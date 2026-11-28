@@ -1,5 +1,6 @@
 import { handleAccountRequest, type AccountEnv } from "../server/account-service";
 import { handleWidgetsRequest } from "../server/widgets-data";
+import { handleLifeRequest, LIFE_API } from "../server/life-store";
 import { handleCommunityRequest } from "../server/community-service";
 import { handleChecklistAiRequest, type ChecklistAiEnv } from "../server/checklist-ai";
 import { handleEditorialRequest, type EditorialEnv } from "../server/editorial-service";
@@ -48,6 +49,7 @@ const worker = {
     if (url.pathname.startsWith("/api/widgets/")) return handleWidgetsRequest(request);
     if (url.pathname.startsWith("/api/assistant/checklist/")) return handleChecklistAiRequest(request, env);
     if (url.pathname.startsWith("/api/community/")) return handleCommunityRequest(request, env);
+    if (url.pathname.startsWith(LIFE_API)) return handleLifeRequest(request, env);
     if (url.pathname.startsWith("/api/account/")) return handleAccountRequest(request, env);
 
     if (url.pathname === "/_vinext/image") {

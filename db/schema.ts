@@ -121,3 +121,21 @@ export const cmsGuideItems = sqliteTable("cms_guide_items", {
   title: text("title").notNull(),
   createdAt: integer("created_at").notNull(),
 }, table => [index("cms_guide_items_area").on(table.area)]);
+
+// Item-level personal records (habits first). Each row belongs to one account and
+// leaves with it; `seq` orders changes so a device only pulls what is new.
+export const lifeItems = sqliteTable("life_items", {
+  accountId: text("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  space: text("space").notNull(),
+  id: text("id").notNull(),
+  kind: text("kind").notNull(),
+  day: text("day"),
+  dataJson: text("data_json").notNull(),
+  deleted: integer("deleted").notNull().default(0),
+  seq: integer("seq").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+}, table => [
+  primaryKey({ columns: [table.accountId, table.space, table.id] }),
+  index("life_items_changes").on(table.accountId, table.space, table.seq),
+  index("life_items_seq").on(table.accountId, table.seq),
+]);

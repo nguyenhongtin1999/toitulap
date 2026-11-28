@@ -55,7 +55,7 @@ test("owner summary covers all areas and marks actionable drafts without exposin
   h.putRelease(legacy.key,{...legacy.bundled.entry,label:"Thẻ web đã cập nhật"},2);
   const response = await h.read(), data = await response.json();
   assert.equal(response.status,200); assert.match(response.headers.get("Cache-Control"),/private/);
-  assert.ok(parseEditorialOverview(data)); assert.equal(data.items.length,122); assert.equal(data.channelsChecked,false);
+  assert.ok(parseEditorialOverview(data)); assert.equal(data.items.length,123); assert.equal(data.channelsChecked,false);
   assert.equal(network.mock.callCount(),0);
   for (const sensitive of ["PRIVATE_BODY_FIXTURE",owner,secret,subject]) assert.ok(!JSON.stringify(data).includes(sensitive));
   assert.ok(data.items.every(item=>item.install.state==="unchecked"));

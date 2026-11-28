@@ -92,6 +92,13 @@
       "when": 1794368854666,
       "tag": "0012_goofy_shen",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795908779739,
+      "tag": "0013_life_items",
+      "breakpoints": true
     }
   ]
 }

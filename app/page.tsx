@@ -46,6 +46,7 @@ import {DEFAULT_LAUNDRY_EDITORIAL, LAUNDRY_EDITORIAL_ID, LAUNDRY_EDITORIAL_SAVED
 import {laundryRemainingSeconds,laundryRestartSeconds,validLaundryMinutes} from '../lib/laundry-tools';
 import {RoommateWorkspace} from "../components/roommate-workspace";
 import {PetWorkspace,type PetExitGuard} from "../components/pet-workspace";
+import {HabitWorkspace} from "../components/habit-workspace";
 import type {HousingTarget} from '../lib/housing-types';
 import {MovingWorkspace} from "../components/moving-workspace";
 import type {WalletSourceRef} from "../lib/wallet-budget-types";
@@ -175,6 +176,7 @@ import {
   Gift,
   HeartPulse,
   PawPrint,
+  CalendarCheck2,
   Home,
   House,
   KeyRound,
@@ -221,6 +223,7 @@ import {
 import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 type MiniAppId = "pets"
+  | "habits"
   | "today"
   | "tasks"
   | "coach"
@@ -427,6 +430,7 @@ const miniAppIcons = {
   pausebuy: CreditCard,
   roommate: House,
   pets: PawPrint,
+  habits: CalendarCheck2,
 } satisfies Record<MiniAppId, LucideIcon>;
 const miniApps: MiniApp[] = MINI_APP_DIRECTORY.map(app => ({...app, keywords: [...app.keywords], Icon: miniAppIcons[app.id]}));
 
@@ -2713,6 +2717,7 @@ function HomePage() {
     }catch(cause){if(latest)setQuickCaptures(latest);return {ok:false,message:cause instanceof Error?cause.message:'Chưa lưu được việc liên kết. Giữ phần đang nhập và thử lại.'};}
   };
   const renderMiniApp = (id: MiniAppId) => {
+    if(id==="habits")return <HabitWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`habits:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="pets")return <PetWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`pets:${account.session.account?.id||'guest'}`} initialHub={petHubLaunch} onHubHandled={()=>setPetHubLaunch(null)} now={now} ready={hydrated&&clockReady} notify={setToast} onOpen={target=>openMiniApp(target,target==='money'?'budget':undefined)} onReminder={draft=>openMiniApp('calendar',undefined,undefined,undefined,{reminderDraft:draft})} onTasks={proposeTasks} onExitGuardChange={registerPetExitGuard}/>;
     if(id==="moving")return <MovingWorkspace initialWardrobeBox={movingBoxLaunch} onWardrobeBoxHandled={()=>setMovingBoxLaunch(null)} onWardrobeExitGuardChange={registerClothingExitGuard} wardrobeLocationId={wardrobeScope?.owner===navigationOwner&&wardrobeScope.app==='moving'?wardrobeScope.id:undefined} onReturnWardrobe={()=>{if(wardrobeScope?.owner===navigationOwner)openMiniApp('clothing',undefined,undefined,undefined,{clothingView:'capsule',wardrobe:{kind:'location',id:wardrobeScope.id}});}} key={'moving:'+navigationOwner} initial={movingView} onViewChange={setMovingView} initialHousing={housingLaunch} onHousingHandled={()=>setHousingLaunch(null)} initialRoom={movingRoomLaunch} initialCost={movingCostLaunch} onCostHandled={()=>setMovingCostLaunch(null)} onLaunchHandled={()=>setMovingRoomLaunch(null)} notify={setToast} onTasks={proposeTasks} onOpen={(target,variant,draft)=>{
       if(target==='documents'&&(variant==='rental'||variant==='residence')){openMiniApp('documents',undefined,undefined,undefined,{paper:{kind:'dossier',id:variant,roomId:draft||undefined}});return;}

@@ -20,6 +20,7 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
     {"id":"notes","group":"Ghi chép & cảm xúc","label":"Ghi nhanh","hint":"Cất một điều khỏi đầu"},
     {"id":"journal","group":"Ghi chép & cảm xúc","label":"Nhật ký","hint":"Hoạt động trong ngày"},
     {"id":"mood","group":"Ghi chép & cảm xúc","label":"Tâm trạng","hint":"Nhịp riêng của bạn"},
+    {"id":"habits","group":"Ghi chép & cảm xúc","label":"Thói quen","hint":"Mỗi ngày một chút"},
     {"id":"transport","group":"Đi lại & giấy tờ","label":"Đi lại","hint":"Chủ động mỗi chuyến đi"},
     {"id":"pack","group":"Đi lại & giấy tờ","label":"Soạn đồ","hint":"Mang đủ, không mang thừa"},
     {"id":"documents","group":"Đi lại & giấy tờ","label":"Giấy tờ","hint":"Không gian hồ sơ riêng"},

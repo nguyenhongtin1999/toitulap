@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { CloudCheck, CloudOff, ShieldCheck, UserRound, ChevronRight, RefreshCw, Download } from 'lucide-react';
 import { appStorage, configureAppStorage, currentRecords, readGuestRecords, subscribeAppStorage, type AppRecords } from '../lib/app-storage';
 import { browserAuth, observeIdentity, logoutIdentity, authErrorMessage } from '../lib/firebase-client';
+import { exportLifeSpaces } from '../lib/life-sync';
+import { LIFE_SPACES } from '../lib/life-spaces';
 import {pendingTab,readPending,listPending,savePending,recoverPending,pendingKey} from '../lib/pending-records.mjs';
 import {readStoredProfileAppearance,sharedAvatarFor,type AvatarProfile,type ProfileAppearance,type SharedAvatar} from '../lib/profile-avatar';
 import {AvatarPhoto} from './avatar-photo';
@@ -186,7 +188,7 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
   };
   const resumeDraft=async(draftTab:string)=>{if(Object.keys(pending.current).length){setError('Hãy lưu hoặc xử lý bản đang mở trước khi phục hồi bản khác.');return;}const draft=readPending(localStorage,accountId.current,draftTab);if(!draft)return;try{savePending(localStorage,accountId.current,tab.current,draft.revision,draft.base,draft.changes);localStorage.removeItem(pendingKey(accountId.current,draftTab));await load();}catch{setError('Chưa phục hồi được. Bản cũ vẫn được giữ trên thiết bị.');}};
   const exportData=()=>{
-    const url=URL.createObjectURL(new Blob([JSON.stringify({app:'Tôi Tự Lập',exportedAt:new Date().toISOString(),data:currentRecords(),deviceTools:readLifeDevice(accountId.current||'guest')},null,2)],{type:'application/json'}));
+    const url=URL.createObjectURL(new Blob([JSON.stringify({app:'Tôi Tự Lập',exportedAt:new Date().toISOString(),data:currentRecords(),deviceTools:readLifeDevice(accountId.current||'guest'),lifeSpaces:exportLifeSpaces(accountId.current||'guest',Object.keys(LIFE_SPACES))},null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='toi-tu-lap-du-lieu.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   if(!session)return <main className="os-page"><div className="device-shadow"/><div className="iphone-shell account-loading-shell"><div className="account-loading-content"><img src="/tro-ly-mascot-transparent.webp" alt="Cò Vàng"/><h1>Tôi Tự Lập</h1><p role={loadingError?'alert':'status'}>{loadingError||'Đang mở không gian của bạn…'}</p>{loadingError&&<button className="account-primary" onClick={()=>void refreshAuthentication().catch(()=>{})}>Kết nối lại</button>}<button className="account-link" onClick={enterGuest}>Mở chế độ xem thử</button></div></div></main>;

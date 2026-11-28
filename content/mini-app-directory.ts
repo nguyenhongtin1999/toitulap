@@ -28,5 +28,6 @@ export const MINI_APP_DIRECTORY = [
   { id: "pack", title: "Soạn đồ nhanh", shortTitle: "Soạn đồ", subtitle: "Mang đủ, không mang thừa", keywords: ["soạn đồ", "sáng mai", "du lịch", "công tác", "checklist", "hành lý"], tone: "violet" },
   { id: "pausebuy", title: "Đừng mua vội", shortTitle: "Mua vội", subtitle: "Dừng 30 giây trước khi chốt", keywords: ["mua sắm", "có nên mua", "giá", "đợi 24 giờ", "chi tiêu", "mua vội"], tone: "pink" },
   { id: "roommate", title: "Sống chung", shortTitle: "Ở ghép", subtitle: "Quy ước rõ, đỡ khó nói", keywords: ["ở ghép", "bạn cùng phòng", "chia tiền", "tiếng ồn", "khách", "bếp chung"], tone: "mint" },
+  {id:"habits",title:"Thói quen",shortTitle:"Thói quen",subtitle:"Mỗi ngày một chút",keywords:["thói quen","habit","điểm danh","chuỗi ngày","dậy sớm","uống nước","đọc sách","tập thể dục","mục tiêu tuần","nếu thì"],tone:"mint"},
   {id:"pets",title:"Thú cưng",shortTitle:"Thú cưng",subtitle:"Chăm bé, giữ nhịp sống",keywords:["thú cưng","nuôi mèo","nuôi chó","chăm bé","thú y","người trông","đồ thú cưng"],tone:"pink"},
 ] as const;
