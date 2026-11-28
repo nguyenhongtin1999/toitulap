@@ -11,7 +11,7 @@ Nhánh `source` chứa toàn bộ mã nguồn. Mỗi lần có commit mới trê
 | `CLOUDFLARE_ACCOUNT_ID` | Không | Chỉ cần khi token thấy nhiều tài khoản Cloudflare. |
 | `ADMIN_GOOGLE_EMAIL` | Không | Email Google đã xác minh của tài khoản Admin duy nhất. |
 
-Biến tùy chọn `R2_BUCKET` (tab Variables) là tên một bucket R2 có sẵn để lưu avatar và ảnh tải lên. Không đặt thì ứng dụng vẫn chạy, chỉ thiếu phần lưu ảnh.
+Avatar và ảnh tải lên dùng R2. Khi R2 đã được bật trên tài khoản Cloudflare và token có thêm quyền **Account → Workers R2 Storage → Edit**, workflow tự tạo bucket `toi-tu-lap-uploads` và gắn vào Worker (đổi tên bằng biến `R2_BUCKET` ở tab Variables). Chưa có R2 thì ứng dụng vẫn được triển khai, chỉ báo "Kho ảnh chưa sẵn sàng" ở phần ảnh.
 
 ## Việc workflow làm
 

@@ -94,6 +94,22 @@ async function resolveAccountId() {
   }
 }
 
+// R2 keeps avatars and uploaded photos. Create the bucket when R2 is enabled on the account
+// and the token has R2 permission; otherwise deploy without it (photo features show "not ready").
+function ensureBucket(name) {
+  try {
+    const list = wrangler(["r2", "bucket", "list"], { capture: true });
+    if (!list.split(/\s+/).includes(name)) wrangler(["r2", "bucket", "create", name]);
+    console.log(`R2 bucket "${name}" sẵn sàng.`);
+    return name;
+  } catch {
+    console.log(
+      `::warning::Chưa dùng được R2 (cần bật R2 trên Cloudflare và thêm quyền Workers R2 Storage · Edit cho token). Triển khai tiếp mà chưa có kho ảnh.`,
+    );
+    return null;
+  }
+}
+
 if (!process.env.CLOUDFLARE_API_TOKEN) fail("Thiếu secret CLOUDFLARE_API_TOKEN.");
 if (!process.env.FIREBASE_WEB_CONFIG) fail("Thiếu secret FIREBASE_WEB_CONFIG.");
 await resolveAccountId();
@@ -130,7 +146,8 @@ config.name = WORKER_NAME;
 if ("topLevelName" in config) config.topLevelName = WORKER_NAME;
 config.workers_dev = true;
 config.d1_databases = [{ binding: "DB", database_name: D1_NAME, database_id: databaseId }];
-config.r2_buckets = process.env.R2_BUCKET ? [{ binding: "BUCKET", bucket_name: process.env.R2_BUCKET }] : [];
+const bucket = ensureBucket(process.env.R2_BUCKET || "toi-tu-lap-uploads");
+config.r2_buckets = bucket ? [{ binding: "BUCKET", bucket_name: bucket }] : [];
 config.vars = { ...(config.vars || {}), ...vars };
 writeFileSync(workerConfigPath, JSON.stringify(config));
 
