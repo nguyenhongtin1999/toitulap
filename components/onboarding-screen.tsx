@@ -36,8 +36,8 @@ type PageProps = {
 
 function Brand() {
   return <span className="onboarding-brand" role="img" aria-label="Tôi Tự Lập"><span className="app-utility-wordmark" aria-hidden="true">
-    <span className="app-utility-logo app-utility-logo-light"><Image src="/toi-tu-lap-header-logo.png" alt="" width={2048} height={682} loading="eager" unoptimized /></span>
-    <span className="app-utility-logo app-utility-logo-dark"><Image src="/toi-tu-lap-header-logo-dark.png" alt="" width={2048} height={682} loading="eager" unoptimized /></span>
+    <span className="app-utility-logo app-utility-logo-light"><Image src="/toi-tu-lap-header-logo.webp" alt="" width={720} height={240} loading="eager" unoptimized /></span>
+    <span className="app-utility-logo app-utility-logo-dark"><Image src="/toi-tu-lap-header-logo-dark.webp" alt="" width={720} height={240} loading="eager" unoptimized /></span>
   </span></span>;
 }
 
@@ -100,7 +100,7 @@ function MapLinks({ branches }: { branches: 2 | 3 }) {
 }
 
 function SceneObject({ kind }: { kind: "money" | "work" | "coach" }) {
-  const image = kind === "money" ? "/onboarding/money-v164.png" : kind === "work" ? "/onboarding/plan-v164.png" : "/onboarding/co-vang-guide-v167.webp";
+  const image = kind === "money" ? "/onboarding/money-v164.webp" : kind === "work" ? "/onboarding/plan-v164.webp" : "/onboarding/co-vang-guide-v167.webp";
   return <div className={"onboarding-scene-object onboarding-scene-object-" + kind}><span className="onboarding-object-disc" /><Image src={image} alt="" width={1254} height={1254} unoptimized loading="lazy" draggable={false} /><Sparkles className="onboarding-object-spark" size={17} strokeWidth={1.4} /></div>;
 }
 

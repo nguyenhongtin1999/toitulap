@@ -27,7 +27,7 @@ function WritingStamp(){
 export function WritingGenzCover(){
  return <section className="writing-genz-cover" aria-label="Soạn lời theo giọng của bạn">
   <span className="writing-genz-tag">SOẠN LỜI · THEO GIỌNG BẠN</span>
-  <div className="writing-genz-cover-focus"><div><h2>Lời của bạn.<br/><span>Rõ ý hơn.</span></h2><p>Chọn một câu mở, sửa cho hợp chuyện của mình.</p></div><div className="writing-genz-cover-art" aria-hidden="true"><img src="/writing-art/messages-v1.png" alt="" width={1254} height={1254} decoding="async"/><WritingStamp/></div></div>
+  <div className="writing-genz-cover-focus"><div><h2>Lời của bạn.<br/><span>Rõ ý hơn.</span></h2><p>Chọn một câu mở, sửa cho hợp chuyện của mình.</p></div><div className="writing-genz-cover-art" aria-hidden="true"><img src="/writing-art/messages-v1.webp" alt="" width={1254} height={1254} decoding="async"/><WritingStamp/></div></div>
   <ol className="writing-genz-cover-steps" aria-label="Cách dùng Soạn lời"><li><span>01</span>Chọn mẫu</li><li><span>02</span>Chỉnh lời</li><li><span>03</span>Sao chép</li></ol>
  </section>;
 }

@@ -94,7 +94,7 @@ import './wellbeing-clarity.css';
 import './privacy-information.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://toi-tu-lap-v78.hongtinh.chatgpt.site"),
+  metadataBase: new URL("https://toi-tu-lap.nguyenhongtin1999.workers.dev"),
   title: "Tôi Tự Lập — Việc nhỏ, cứ để Cò Vàng lo",
   description:
     "Ứng dụng cho đời sống tự lập: sắp xếp công việc, quản lý chi tiêu, chuẩn bị hằng ngày và xử lý tình huống cùng Cò Vàng.",
@@ -109,13 +109,13 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     title: "Tôi Tự Lập",
     description: "Hãy dành năng lượng cho những điều thật sự quan trọng. Việc nhỏ, cứ để Cò Vàng lo.",
-    images: [{ url: "/og.png", width: 1731, height: 909, alt: "Tôi Tự Lập và mascot Cò Vàng" }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Tôi Tự Lập và mascot Cò Vàng" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Tôi Tự Lập",
     description: "Việc nhỏ, cứ để Cò Vàng lo.",
-    images: ["/og.png"],
+    images: ["/og.jpg"],
   },
   icons: {
     icon: "/favicon.svg",

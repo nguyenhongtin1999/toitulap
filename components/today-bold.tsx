@@ -22,7 +22,7 @@ export function TodayBoldHero({context,preview,revision,onRefresh}:{context:Rhyt
  return <div className="today-bold-hero" data-quiet={context.quiet||undefined}>
   <span className="today-bold-tag">{preview?'XEM THỬ · ':''}{context.label}</span>
   <div className="today-bold-hero-focus"><div className="today-bold-hero-copy"><h2>Theo nhịp<br/><span>của bạn.</span></h2><p>{context.quiet?'Nhạc nhẹ, góc yên. Chọn một khoảng hợp mình.':'Ăn gì, nghỉ sao, làm gì cho tiện? Chọn theo ý mình.'}</p></div>
-   <div className="today-bold-desk" aria-hidden="true"><img src={context.quiet?'/today-art/night-desk-v2.png':'/today-art/day-desk-v2.png'} alt="" width={1254} height={1254} decoding="async"/><TodayBoldStamp kind={context.quiet?'rest':'pack'}/></div>
+   <div className="today-bold-desk" aria-hidden="true"><img src={context.quiet?'/today-art/night-desk-v2.webp':'/today-art/day-desk-v2.webp'} alt="" width={1254} height={1254} decoding="async"/><TodayBoldStamp kind={context.quiet?'rest':'pack'}/></div>
   </div>
   <div className="today-bold-hero-footer"><span>{preview?'Hiện tại '+context.time:context.personal?context.range:'Gợi ý theo giờ Việt Nam'}</span><button type="button" onClick={onRefresh} aria-label="Đổi gợi ý trong khung này"><RefreshCw key={revision} data-turn={revision>0||undefined} size={16}/><span>Đổi gợi ý</span></button></div>
  </div>;

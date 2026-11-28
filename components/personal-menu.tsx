@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Accessibility, ArrowDownToLine, ArrowUpRight, Bell, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, ClipboardCheck, Download, FileText, HardDrive, History, Info, LayoutGrid, ListChecks, MessageSquare, Mic, Moon, PencilLine, Plus, Search, Settings2, ShieldAlert, ShieldCheck, Sparkles, Sun, Trash2, WifiOff, X, type LucideIcon } from "lucide-react";
+import { Accessibility, ArrowDownToLine, ArrowUpRight, Bell, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, Download, FileText, HardDrive, History, Info, LayoutGrid, ListChecks, MessageSquare, Mic, Moon, PencilLine, Plus, Search, Settings2, ShieldAlert, ShieldCheck, Sparkles, Sun, Trash2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { appStorage,subscribeAppStorage } from "../lib/app-storage";
 import {SavedWorkspace} from './saved-workspace';
 import type {CollectionSource} from '../lib/collections';
@@ -25,7 +25,6 @@ export type OfflineGuide = { id: string; title: string; category: string; first:
 type OfflinePack = { savedAt: string; guides: OfflineGuide[] };
 const SAVED_KEY = "ttl-os-saved-items";
 const OFFLINE_KEY = "ttl-os-offline-pack";
-const REFLEX_STUDIO_URL = "https://phong-tap-phan-xa-ttl.hongtinh.chatgpt.site";
 
 export function useSavedItems(entries: SavedEntry[], notify: (message: string) => void) {
   const account=useAccount(),owner=account.session.account?.id||'guest';
@@ -202,9 +201,8 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       { Icon: ShieldCheck, title: "Bảo mật và quyền riêng tư", note: "Quyền truy cập và cách dữ liệu được sử dụng", onClick: () => onView("privacy") },
       { Icon: HardDrive, title: "Dữ liệu của bạn", note: "Xem dung lượng, xuất hoặc xóa dữ liệu", onClick: () => onView("data") },
     ] },
-    ...(canEditContent||(account.isMember && account.session.account?.role === "admin") ? [{ title: "Quản trị", items: [
-      ...(canEditContent?[{Icon:PencilLine,title:"Quản trị nội dung",note:"Biên tập Giặt đồ, Thư viện ứng dụng và cẩm nang",href:LAUNDRY_EDITORIAL_PAGE}]:[]),
-      ...(account.isMember&&account.session.account?.role==="admin"?[{ Icon: ClipboardCheck, title: "Phòng tập phản xạ", note: "Soạn và rà soát · Đăng nhập bằng ChatGPT", href: REFLEX_STUDIO_URL }]:[]),
+    ...(canEditContent ? [{ title: "Quản trị", items: [
+      {Icon:PencilLine,title:"Quản trị nội dung",note:"Biên tập Giặt đồ, Thư viện ứng dụng và cẩm nang",href:LAUNDRY_EDITORIAL_PAGE},
     ] }] : []),
     { title: "Trợ giúp và thông tin", items: [
       { Icon: BookOpen, title: "Hướng dẫn bắt đầu", note: "Tìm cách dùng phù hợp với việc đang cần", onClick: () => onView("start") },

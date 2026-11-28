@@ -156,7 +156,7 @@ export function CoachWorkspace({context,messages,mode,onMode,onSend,onOpen,onPre
   </LifeDialog>}
 
   {isNew?<>
-   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><div className="cg-hero-copy"><h2>Chọn một chuyện,<br/>mình cùng gỡ.</h2></div><img src="/tro-ly-mascot-transparent.png" alt="" width={112} height={112} decoding="async"/></section>
+   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><div className="cg-hero-copy"><h2>Chọn một chuyện,<br/>mình cùng gỡ.</h2></div><img src="/tro-ly-mascot-transparent.webp" alt="" width={112} height={112} decoding="async"/></section>
    <section className="cg-start" aria-label="Gợi ý để bắt đầu">
     <div className="cg-section-heading"><h3>{mode==='help'?'Mình giúp gì lúc này?':currentMode.title+' cùng Cò Vàng'}</h3><time>{context.time}</time></div>
     {!context.ready&&<p className="cg-loading" role="status">Đang mở dữ liệu của bạn…</p>}
@@ -173,7 +173,7 @@ export function CoachWorkspace({context,messages,mode,onMode,onSend,onOpen,onPre
      const selectedIndex=picked&&assistantRecordSelection(messages,message.id,picked.selectedChoice)?picked.selectedChoice:undefined;
      const content=message.role==='user'?<><span className="coach-turn-name">Bạn</span><div className="coach-bubble"><p>{message.text}</p>{message.checklist&&<ChecklistChatCard attachment={message.checklist} onOpen={onOpen}/>}</div></>:<>
       <article className={'coach-answer'+(message.detail?.mode==='write'&&!hasDraft?' is-writing':'')}>
-       <div className="coach-answer-header"><span className="cg-answer-avatar"><img src="/co-vang-icon.png" alt="" width={34} height={34}/></span><strong>Cò Vàng</strong>{(!hasDraft||needsSafetyVisible)&&<button type="button" className="coach-copy-action" onClick={()=>copy(message)} aria-label="Sao chép câu trả lời"><Copy size={18} aria-hidden="true"/></button>}</div>
+       <div className="coach-answer-header"><span className="cg-answer-avatar"><img src="/co-vang-icon.webp" alt="" width={34} height={34}/></span><strong>Cò Vàng</strong>{(!hasDraft||needsSafetyVisible)&&<button type="button" className="coach-copy-action" onClick={()=>copy(message)} aria-label="Sao chép câu trả lời"><Copy size={18} aria-hidden="true"/></button>}</div>
        {hasDraft?<>{needsSafetyVisible&&<>{message.detail&&<h3 className="cg-answer-title">{message.detail.title}</h3>}<p className="coach-answer-text">{message.text}</p>{!!message.detail?.steps.length&&<ol className="cg-answer-steps">{message.detail.steps.map((step,index)=><li key={index}><span>{index+1}</span><p>{step}</p></li>)}</ol>}</>}{renderDraft(message)}</>:<>
        {message.detail&&<h3 className="cg-answer-title">{message.detail.title}</h3>}<p className="coach-answer-text">{message.text}</p>
        {message.detail?.progress&&<CoachAnswerProgress progress={message.detail.progress}/>}

@@ -49,7 +49,7 @@ export function HomeMomentCard({id,onOpen,renderAppIcon}:CardProps){
  if(id==='departure')return <article className="hero-widget home-moment moment-departure" data-home-moment="departure">
   <span className="moment-kicker">TRƯỚC KHI RA NGOÀI</span>
   <div className="moment-departure-copy"><h2>Ra ngoài,<br/><em>sẵn sàng.</em></h2><p>Đồ dùng, trang phục, giấy tờ.</p></div>
-  <img className="moment-departure-art" src="/packing-art/weekender-v1.png" alt="" width={1254} height={1254} loading="lazy" decoding="async" draggable={false}/>
+  <img className="moment-departure-art" src="/packing-art/weekender-v1.webp" alt="" width={1254} height={1254} loading="lazy" decoding="async" draggable={false}/>
   <div className="moment-tools" role="group" aria-label="Chuẩn bị trước khi đi">{HOME_DEPARTURE_TOOLS.map(tool=><button type="button" key={tool.id} onClick={()=>onOpen({kind:'app',app:tool.id})}><span className="moment-source-icon" aria-hidden="true">{renderAppIcon(tool.id)}</span><span>{tool.label}</span></button>)}</div>
  </article>;
  if(id==='space')return <article className="hero-widget home-moment moment-space" data-home-moment="space">

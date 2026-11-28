@@ -244,15 +244,15 @@ export function ScreenLockView({ controller, notifications, readIds, selectedId,
       <header className="secure-lock-heading">
         <span className="app-utility-wordmark secure-lock-wordmark" role="img" aria-label="Tôi Tự Lập">
           <span className="app-utility-logo app-utility-logo-light">
-            <Image src="/toi-tu-lap-header-logo.png?v=d3c3e3c4b897" alt="" width={2048} height={682} priority unoptimized />
+            <Image src="/toi-tu-lap-header-logo.webp" alt="" width={720} height={240} priority unoptimized />
           </span>
           <span className="app-utility-logo app-utility-logo-dark">
-            <Image src="/toi-tu-lap-header-logo-dark.png?v=684d0b050c6f" alt="" width={2048} height={682} priority unoptimized />
+            <Image src="/toi-tu-lap-header-logo-dark.webp" alt="" width={720} height={240} priority unoptimized />
           </span>
         </span>
         <small><LockKeyhole size={13} /> MÀN HÌNH ĐÃ KHOÁ</small>
       </header>
-      <div className="secure-lock-pin"><span className="secure-lock-mascot" aria-hidden="true"><Image src="/tro-ly-mascot-transparent.png" alt="" width={180} height={180} priority unoptimized /></span><h1 className={selectedId ? "notice-target" : undefined}>{selectedId ? "Nhập mã để mở thông báo" : "Nhập mã để mở khoá"}</h1><PinPad controller={controller} /></div>
+      <div className="secure-lock-pin"><span className="secure-lock-mascot" aria-hidden="true"><Image src="/tro-ly-mascot-transparent.webp" alt="" width={180} height={180} priority unoptimized /></span><h1 className={selectedId ? "notice-target" : undefined}>{selectedId ? "Nhập mã để mở thông báo" : "Nhập mã để mở khoá"}</h1><PinPad controller={controller} /></div>
       <section className={`secure-lock-notices ${notifications.length ? "" : "is-empty"}`} aria-label="Thông báo gần đây">
         <header><div><Bell size={16} /><strong>Thông báo gần đây</strong></div><span>{notifications.length}</span></header>
         <div className="secure-lock-notice-stack" role="region" aria-label="Danh sách thông báo gần đây" tabIndex={notifications.length > 2 ? 0 : undefined}>

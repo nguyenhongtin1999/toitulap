@@ -29,7 +29,7 @@ function LaundryStamp(){
 }
 
 export function LaundryCover({children}:{children?:ReactNode}){
- return <section className="laundry-genz-cover"><span className="laundry-genz-tag">Giặt giũ an tâm</span><div className="laundry-genz-cover-focus"><div><h2>Giữ màu.<br/><span>Giữ form.</span></h2><p>Xem nhãn đồ và hướng dẫn của máy trước khi chọn cách giặt.</p></div><div className="laundry-genz-cover-art" aria-hidden="true"><img src="/laundry-art/wash-day-v1.png" alt="" width={1254} height={1254} decoding="async"/><LaundryStamp/></div></div>{children}</section>;
+ return <section className="laundry-genz-cover"><span className="laundry-genz-tag">Giặt giũ an tâm</span><div className="laundry-genz-cover-focus"><div><h2>Giữ màu.<br/><span>Giữ form.</span></h2><p>Xem nhãn đồ và hướng dẫn của máy trước khi chọn cách giặt.</p></div><div className="laundry-genz-cover-art" aria-hidden="true"><img src="/laundry-art/wash-day-v1.webp" alt="" width={1254} height={1254} decoding="async"/><LaundryStamp/></div></div>{children}</section>;
 }
 
 export function LaundryTimer({seconds,durationMinutes,clock,running,onToggle,onDurationChange,onStartTimer}:{seconds:number;durationMinutes?:number;clock:string;running:boolean;onToggle:()=>void;onDurationChange?:(minutes:number)=>void;onStartTimer?:(minutes:number)=>void}){

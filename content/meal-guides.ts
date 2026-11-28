@@ -5,13 +5,13 @@ export type MealGuide = {
 };
 
 export const MEAL_COVERS:Record<MealMiniAppId,{image:string;alt:string;eyebrow:string;title:string;description:string}> = {
-  recipes:{image:'/meal-assets/noodles.png',alt:'Một tô bún nóng với rau và nước dùng',eyebrow:'MÓN DỄ NẤU',title:'Bữa ngon bắt đầu từ món quen',description:'Chọn theo thời gian, nguyên liệu và túi tiền của bạn.'},
-  plan:{image:'/meal-assets/bowl.jpg',alt:'Một món ăn được bày trong tô trên bàn',eyebrow:'TỪNG BỮA, TỪNG NGÀY',title:'Hôm nay mình ăn gì?',description:'Chọn trước vài bữa. Để phần còn lại linh hoạt.'},
-  pantry:{image:'/meal-assets/produce.jpg',alt:'Chanh, hành và tỏi tại một sạp chợ Hà Nội',eyebrow:'NGUYÊN LIỆU ĐANG CÓ',title:'Nhìn lại bếp trước khi mua',description:'Ghi lượng, nơi cất và ngày muốn kiểm tra.'},
-  nutrition:{image:'/meal-assets/bowl.jpg',alt:'Một tô salad minh họa món ăn nhiều loại nguyên liệu',eyebrow:'HIỂU BỮA ĂN CỦA MÌNH',title:'Đa dạng hơn, không cầu kỳ hơn',description:'Nhìn nhóm thực phẩm, đọc nhãn và đổi món.'},
+  recipes:{image:'/meal-assets/noodles.webp',alt:'Một tô bún nóng với rau và nước dùng',eyebrow:'MÓN DỄ NẤU',title:'Bữa ngon bắt đầu từ món quen',description:'Chọn theo thời gian, nguyên liệu và túi tiền của bạn.'},
+  plan:{image:'/meal-assets/bowl.webp',alt:'Một món ăn được bày trong tô trên bàn',eyebrow:'TỪNG BỮA, TỪNG NGÀY',title:'Hôm nay mình ăn gì?',description:'Chọn trước vài bữa. Để phần còn lại linh hoạt.'},
+  pantry:{image:'/meal-assets/produce.webp',alt:'Chanh, hành và tỏi tại một sạp chợ Hà Nội',eyebrow:'NGUYÊN LIỆU ĐANG CÓ',title:'Nhìn lại bếp trước khi mua',description:'Ghi lượng, nơi cất và ngày muốn kiểm tra.'},
+  nutrition:{image:'/meal-assets/bowl.webp',alt:'Một tô salad minh họa món ăn nhiều loại nguyên liệu',eyebrow:'HIỂU BỮA ĂN CỦA MÌNH',title:'Đa dạng hơn, không cầu kỳ hơn',description:'Nhìn nhóm thực phẩm, đọc nhãn và đổi món.'},
   water:{image:'/meal-assets/water.jpg',alt:'Một ly nước uống trên bàn',eyebrow:'THÓI QUEN NHỎ',title:'Một ngụm, rồi ghi lại',description:'Ghi đúng lượng bạn đã uống. Mốc riêng do bạn chọn.'},
-  shopping:{image:'/meal-assets/produce.jpg',alt:'Một sạp chợ với chanh, hành và tỏi',eyebrow:'MUA ĐÚNG PHẦN CẦN',title:'Đi chợ với một danh sách gọn',description:'Kiểm tra tủ lạnh, chọn nguyên liệu, rồi mới mua.'},
-  saved:{image:'/meal-assets/rolls.png',alt:'Gỏi cuốn tôm được bày trên đĩa',eyebrow:'MÓN MUỐN NẤU LẠI',title:'Giữ những bữa bạn thích',description:'Từ công thức đã lưu đến một bữa được chọn.'}
+  shopping:{image:'/meal-assets/produce.webp',alt:'Một sạp chợ với chanh, hành và tỏi',eyebrow:'MUA ĐÚNG PHẦN CẦN',title:'Đi chợ với một danh sách gọn',description:'Kiểm tra tủ lạnh, chọn nguyên liệu, rồi mới mua.'},
+  saved:{image:'/meal-assets/rolls.webp',alt:'Gỏi cuốn tôm được bày trên đĩa',eyebrow:'MÓN MUỐN NẤU LẠI',title:'Giữ những bữa bạn thích',description:'Từ công thức đã lưu đến một bữa được chọn.'}
 };
 
 export const MEAL_COLLECTIONS = [

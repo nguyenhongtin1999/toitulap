@@ -49,22 +49,22 @@ export const TASK_TEMPLATES:TaskTemplate[]=[
   {title:'Chọn món quen, bổ sung đúng phần thiếu',notes:'Có thể cơm và một món, mì hoặc món trộn bạn biết làm. Chọn theo dụng cụ trong bếp; mua thêm chỉ khi cần cho bữa này.'},
   {title:'Nấu và dọn bữa theo món đã chọn',notes:'Làm theo công thức phù hợp, chuẩn bị bát đũa và ăn. Nếu không còn sức nấu, đổi sang bữa mua sẵn cũng được; sửa bước này cho đúng cách bạn chọn.'},
  ]},
- {id:'meal-three',category:'meal',title:'Chốt sẵn 3 bữa ngày bận',benefit:'Đến bữa có lựa chọn sẵn, không phải nghĩ lại từ đầu.',when:'Có vài buổi học hoặc ca làm nối nhau sắp tới.',outcome:'Ba bữa có món dự kiến và nguyên liệu đã sẵn.',tag:'Chuẩn bị vừa đủ',photo:'/meal-assets/bowl.jpg',tool:'meal',toolLabel:'Xem món dễ chuẩn bị',toolView:'recipes',steps:[
+ {id:'meal-three',category:'meal',title:'Chốt sẵn 3 bữa ngày bận',benefit:'Đến bữa có lựa chọn sẵn, không phải nghĩ lại từ đầu.',when:'Có vài buổi học hoặc ca làm nối nhau sắp tới.',outcome:'Ba bữa có món dự kiến và nguyên liệu đã sẵn.',tag:'Chuẩn bị vừa đủ',photo:'/meal-assets/bowl.webp',tool:'meal',toolLabel:'Xem món dễ chuẩn bị',toolView:'recipes',steps:[
   {title:'Chọn món theo ba bữa sắp tới',notes:'Dùng lịch học hoặc ca làm thật để chọn bữa tiện nấu. Có thể xen bữa mua sẵn; không cần nấu cả ba bữa cùng lúc.'},
   {title:'Mua phần nguyên liệu còn thiếu',notes:'Đối chiếu đồ trong bếp, số người ăn và lượng cần dùng. Bỏ món không nằm trong ba bữa này khỏi danh sách mua.'},
   {title:'Sắp đồ theo bữa và giữ thực đơn dễ xem',notes:'Bảo quản theo loại thực phẩm và hướng dẫn phù hợp. Ghi bữa nào ăn món gì; chỉ sơ chế phần bạn biết bảo quản an toàn.'},
  ]},
- {id:'meal-lunchbox',category:'meal',title:'Chuẩn bị cơm mang đi',benefit:'Có bữa mang theo và cách giữ món phù hợp đến giờ ăn.',when:'Muốn mang cơm và nơi đến có điều kiện giữ bữa phù hợp.',outcome:'Bữa ăn, hộp và đồ dùng đã trong túi mang theo.',tag:'Hộp • thìa • túi',photo:'/meal-assets/breakfast.jpg',tool:'pack',toolLabel:'Kiểm đồ mang cùng',steps:[
+ {id:'meal-lunchbox',category:'meal',title:'Chuẩn bị cơm mang đi',benefit:'Có bữa mang theo và cách giữ món phù hợp đến giờ ăn.',when:'Muốn mang cơm và nơi đến có điều kiện giữ bữa phù hợp.',outcome:'Bữa ăn, hộp và đồ dùng đã trong túi mang theo.',tag:'Hộp • thìa • túi',photo:'/meal-assets/breakfast.webp',tool:'pack',toolLabel:'Kiểm đồ mang cùng',steps:[
   {title:'Kiểm cách giữ bữa ở nơi đến',notes:'Xem có tủ lạnh và nơi hâm không. Món cần lạnh dùng túi cách nhiệt với nguồn lạnh; không giữ được phù hợp thì mua bữa ở nơi đến.'},
   {title:'Chuẩn bị món và hộp mang theo',notes:'Nấu món quen, dùng hộp sạch kín. Món cần lạnh giữ trong tủ lạnh trước khi mang; món giữ nóng dùng hộp cách nhiệt phù hợp.'},
   {title:'Rà túi cơm trước lúc đi',notes:'Cho hộp, thìa đũa và khăn vào túi. Với bữa cần lạnh, dùng túi cách nhiệt có ít nhất hai nguồn lạnh; đến nơi thì cất vào tủ lạnh nếu có.'},
  ]},
- {id:'meal-market',category:'meal',title:'Đi chợ đúng thứ cần',benefit:'Mua theo bữa sẽ ăn, tránh mua trùng rồi bỏ quên.',when:'Sắp đi chợ, siêu thị hoặc đặt thực phẩm.',outcome:'Đồ cần cho các bữa đã mua và cất đúng chỗ.',tag:'Đủ dùng, không mua trùng',photo:'/meal-assets/produce.jpg',steps:[
+ {id:'meal-market',category:'meal',title:'Đi chợ đúng thứ cần',benefit:'Mua theo bữa sẽ ăn, tránh mua trùng rồi bỏ quên.',when:'Sắp đi chợ, siêu thị hoặc đặt thực phẩm.',outcome:'Đồ cần cho các bữa đã mua và cất đúng chỗ.',tag:'Đủ dùng, không mua trùng',photo:'/meal-assets/produce.webp',steps:[
   {title:'Rà bếp, chốt danh sách theo bữa',notes:'Chọn bữa và số người ăn, trừ đồ còn dùng được trong tủ. Ghi lượng cần mua và nhóm món theo quầy cho dễ lấy.'},
   {title:'Mua theo danh sách và kiểm giá thực tế',notes:'So lượng, giá và tình trạng món tại nơi mua. Món chưa có có thể thay bằng nguyên liệu phù hợp hoặc để lại.'},
   {title:'Kiểm đồ nhận và cất theo loại thực phẩm',notes:'Rà món thiếu hoặc không đúng, giữ hoá đơn nếu cần phản hồi. Sắp đồ cần dùng trước ở chỗ dễ thấy, bảo quản theo hướng dẫn phù hợp.'},
  ]},
- {id:'meal-no-cook',category:'meal',title:'Chọn bữa khi không muốn nấu',benefit:'Chọn một bữa hợp túi tiền, bớt lướt quán mãi.',when:'Bận, mệt hoặc không có bếp.',outcome:'Có bữa ăn đã nhận, đúng lựa chọn và mức chi của bạn.',tag:'Hôm nay ăn tiện',photo:'/meal-assets/noodles.png',steps:[
+ {id:'meal-no-cook',category:'meal',title:'Chọn bữa khi không muốn nấu',benefit:'Chọn một bữa hợp túi tiền, bớt lướt quán mãi.',when:'Bận, mệt hoặc không có bếp.',outcome:'Có bữa ăn đã nhận, đúng lựa chọn và mức chi của bạn.',tag:'Hôm nay ăn tiện',photo:'/meal-assets/noodles.webp',steps:[
   {title:'Chọn bữa, kiểm giá cuối',notes:'Chọn quán quen và món hợp mình. So giá cuối gồm phí giao, nơi nhận và phần ăn; không mua thêm chỉ để đạt ưu đãi.'},
   {title:'Mua bữa và kiểm món khi nhận',notes:'Bạn tự đặt hoặc mua tại nơi bán. Rà phần ăn, món cần tránh theo nhu cầu của mình; nếu đơn sai, phản hồi với nơi bán qua kênh đang dùng.'},
  ]},

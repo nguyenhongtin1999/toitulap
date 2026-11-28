@@ -8,7 +8,7 @@ type Video=typeof EXPLORE_VIDEOS[number];
 type Podcast=typeof EXPLORE_PODCASTS[number];
 
 export function ExploreEditorialCard({item,onOpen,action,featured=false}:{item:Editorial;onOpen:()=>void;action?:ReactNode;featured?:boolean}){
- return <article className={'ex-editorial'+(featured?' ex-editorial-featured':'')}><header><span className="ex-avatar ex-brand"><img src="/co-vang-icon.png" alt="" width={35} height={35}/></span><div><strong>Tôi Tự Lập</strong><small>Ban biên tập · {item.topic}</small></div>{action}</header><button type="button" className="ex-editorial-open" aria-label={'Đọc '+item.title} onClick={onOpen}><div className="ex-editorial-image"><img src={item.image} alt={item.alt} width={380} height={205} loading="lazy"/><span>{item.topic}</span></div><div className="ex-editorial-copy"><h4>{item.title}</h4><p>{item.intro}</p><span>Đọc và thử ngay<ArrowUpRight size={15}/></span></div></button></article>;
+ return <article className={'ex-editorial'+(featured?' ex-editorial-featured':'')}><header><span className="ex-avatar ex-brand"><img src="/co-vang-icon.webp" alt="" width={35} height={35}/></span><div><strong>Tôi Tự Lập</strong><small>Ban biên tập · {item.topic}</small></div>{action}</header><button type="button" className="ex-editorial-open" aria-label={'Đọc '+item.title} onClick={onOpen}><div className="ex-editorial-image"><img src={item.image} alt={item.alt} width={380} height={205} loading="lazy"/><span>{item.topic}</span></div><div className="ex-editorial-copy"><h4>{item.title}</h4><p>{item.intro}</p><span>Đọc và thử ngay<ArrowUpRight size={15}/></span></div></button></article>;
 }
 
 export function ExploreVideoCard({item,onOpen,action}:{item:Video;onOpen:()=>void;action?:ReactNode}){

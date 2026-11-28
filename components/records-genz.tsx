@@ -12,13 +12,13 @@ export function RecordSticker({kind}:{kind:'journal'|'calendar'}){
 export function RecordRecapCover({day,title,description,calendar=false,onNote,disabled=false}:{day:string;title:string;description:ReactNode;calendar?:boolean;onNote?:()=>void;disabled?:boolean}){
  return <header className="activity-recap-cover records-genz-cover" data-cover={calendar?'calendar':'journal'}>
   <span className="records-genz-tag">{calendar?'XEM LẠI NGÀY NÀY':'NHẬT KÝ CỦA BẠN'}</span>
-  <div className="records-genz-cover-focus"><div className="activity-cover-copy"><h2>{title}</h2><p>{description}</p></div><div className="records-genz-cover-art" aria-hidden="true"><img src="/record-art/journal-desk-v1.png" alt="" width={1254} height={1254} decoding="async"/><RecordSticker kind="journal"/></div></div>
+  <div className="records-genz-cover-focus"><div className="activity-cover-copy"><h2>{title}</h2><p>{description}</p></div><div className="records-genz-cover-art" aria-hidden="true"><img src="/record-art/journal-desk-v1.webp" alt="" width={1254} height={1254} decoding="async"/><RecordSticker kind="journal"/></div></div>
   <div className="records-genz-cover-footer"><span className="records-genz-date-ticket"><strong>{Number(day.slice(-2))}</strong><span>tháng {Number(day.slice(5,7))}<small>{day.slice(0,4)}</small></span></span>{onNote&&<button type="button" className="records-genz-note-shortcut" disabled={disabled} onClick={onNote}><PenLine size={16}/><span>Ghi chú riêng</span><ArrowUpRight size={15}/></button>}</div>
  </header>;
 }
 
 export function RecordCalendarHeading({year,month}:{year:string;month:number}){
- return <div className="records-genz-calendar-cover"><div><span className="records-genz-tag">LỊCH CỦA BẠN · {year}</span><h2>Tháng <strong>{month}</strong></h2><p>Giữ những mốc mình muốn nhớ.</p></div><div className="records-genz-calendar-art" aria-hidden="true"><img src="/record-art/calendar-desk-v1.png" alt="" width={1254} height={1254} decoding="async"/><RecordSticker kind="calendar"/></div></div>;
+ return <div className="records-genz-calendar-cover"><div><span className="records-genz-tag">LỊCH CỦA BẠN · {year}</span><h2>Tháng <strong>{month}</strong></h2><p>Giữ những mốc mình muốn nhớ.</p></div><div className="records-genz-calendar-art" aria-hidden="true"><img src="/record-art/calendar-desk-v1.webp" alt="" width={1254} height={1254} decoding="async"/><RecordSticker kind="calendar"/></div></div>;
 }
 
 const appKinds:Record<string,DayStickerKind>={meal:'meal',shopping:'home',pack:'keys',homecare:'home',money:'money',calendar:'event',tasks:'work',work:'work',checklist:'planner',today:'work',journal:'planner'};

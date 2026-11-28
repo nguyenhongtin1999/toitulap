@@ -24,11 +24,11 @@ test('the discovery set is finite and tool routes are explicit rather than infer
  for(const value of [...DAY_RELIEF_STORIES,...DAY_RELIEF_TOOLS]){assert.equal('task' in value,false);assert.equal('dueOn' in value,false);assert.equal('duration' in value,false);assert.equal('completedAt' in value,false);}
 });
 
-test('every Today cover and tool has bundled artwork, including actual transparent PNG stickers',()=>{
+test('every Today cover and tool has bundled artwork, including actual transparent WebP stickers',()=>{
  assert.ok(existsSync(new URL('../public'+DAY_STICKER_ATLAS,import.meta.url)));
  for(const item of [...DAY_RELIEF_STORIES,...DAY_RELIEF_TOOLS]){
   assert.ok(item.tag.trim());const art=DAY_CARD_ART[item.sticker];assert.ok(art,item.id);
-  if('src' in art){const bytes=readFileSync(new URL('../public'+art.src,import.meta.url));assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(bytes.readUInt32BE(16),1254);assert.equal(bytes.readUInt32BE(20),1254);assert.equal(bytes[25],6,'RGBA artwork must retain its alpha channel');}
+  if('src' in art){const bytes=readFileSync(new URL('../public'+art.src,import.meta.url));assert.equal(bytes.subarray(0,4).toString('latin1'),'RIFF');assert.equal(bytes.subarray(8,16).toString('latin1'),'WEBPVP8X');assert.ok(bytes[20]&0x10,'artwork must retain its alpha channel');const w=bytes.readUIntLE(24,3)+1,h=bytes.readUIntLE(27,3)+1;assert.equal(w,h);assert.ok(w>=1024,'sharp enough on 3x screens');}
  }
 });
 

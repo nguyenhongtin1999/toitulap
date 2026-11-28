@@ -123,7 +123,7 @@ export function PantryWorkspace({notify,onShopping,view,onViewChange,initialReco
    <MiniFridgeModel onOpenPantry={()=>open('pantry')} suspended={kitchenBusy||!!panel||!!guide||!!recipe||!!item||!!meal||!!missing}/>
    <MiniKitchenModel initialPractice={practiceLaunch} onOpenRecipes={()=>open('recipes')} suspended={kitchenBusy||!!panel||!!guide||!!recipe||!!item||!!meal||!!missing}/>
    <MealStarterShelf recipes={suggestions} favorites={os.favorites} onOpen={openRecipe} onFavorite={favorite} onBrowse={()=>open('recipes')} onPreferences={()=>setPanel('control')}/>
-   {collections()}<section className="meal-home-guide"><div><span className="meal-kicker">ĐỌC MỘT CHÚT, NẤU NHẸ HƠN</span><h3>Việc nhỏ cho bữa hôm nay</h3><p>Kiểm tra tủ lạnh, chọn một món quen, chuẩn bị đúng phần cần.</p><button onClick={()=>setGuide(publishedGuides.find(g=>g.id==='pantry-check')!)}><BookOpen size={17}/>Một lượt kiểm tra tủ lạnh</button></div><img src="/meal-assets/produce.jpg" alt="Chanh và các loại củ gia vị ở chợ" loading="lazy"/></section>
+   {collections()}<section className="meal-home-guide"><div><span className="meal-kicker">ĐỌC MỘT CHÚT, NẤU NHẸ HƠN</span><h3>Việc nhỏ cho bữa hôm nay</h3><p>Kiểm tra tủ lạnh, chọn một món quen, chuẩn bị đúng phần cần.</p><button onClick={()=>setGuide(publishedGuides.find(g=>g.id==='pantry-check')!)}><BookOpen size={17}/>Một lượt kiểm tra tủ lạnh</button></div><img src="/meal-assets/produce.webp" alt="Chanh và các loại củ gia vị ở chợ" loading="lazy"/></section>
  </>}
  {(view==='recipes'||view==='saved')&&<>
    {view==='saved'&&<div className="meal-saved-summary"><Bookmark size={18}/><strong>{os.favorites.length} công thức đã lưu</strong><span>Không mất khi đổi bộ lọc</span></div>}

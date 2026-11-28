@@ -71,7 +71,7 @@ export function DayActivityRecap({index,day,now,onOpen,onEntry,calendar=false}:{
  </section>;
 }
 
-const surveyArt=(id:string)=>id.startsWith('sleep')?{photo:'/house-assets/bedroom.webp',alt:'Một góc giường cạnh cửa sổ',tone:'blue',label:'Giấc ngủ'}:['breakfast','lunch','dinner'].includes(id)?{photo:id==='breakfast'?'/meal-assets/breakfast.jpg':'/meal-assets/bowl.jpg',alt:'Một bữa ăn trên bàn',tone:'yellow',label:'Bữa ăn'}:{photo:'/house-assets/living.webp',alt:'Góc sinh hoạt có cây xanh',tone:'mint',label:'Nhịp sống'};
+const surveyArt=(id:string)=>id.startsWith('sleep')?{photo:'/house-assets/bedroom.webp',alt:'Một góc giường cạnh cửa sổ',tone:'blue',label:'Giấc ngủ'}:['breakfast','lunch','dinner'].includes(id)?{photo:id==='breakfast'?'/meal-assets/breakfast.webp':'/meal-assets/bowl.webp',alt:'Một bữa ăn trên bàn',tone:'yellow',label:'Bữa ăn'}:{photo:'/house-assets/living.webp',alt:'Góc sinh hoạt có cây xanh',tone:'mint',label:'Nhịp sống'};
 const surveyName=(id:string)=>({'sleep-quality':'Ngủ thế nào?','sleep-duration':'Ngủ bao lâu?',breakfast:'Bữa sáng',lunch:'Bữa trưa',dinner:'Bữa tối',workday:'Học / làm',rest:'Khoảng nghỉ',movement:'Di chuyển','evening-actual':'Buổi tối'}[id]||id);
 
 function ReviewSurvey({day,now,rhythm,editQuestion,onEditHandled,onSave,disabled}:{day:string;now:Date;rhythm:ReturnType<typeof dayRhythm>;editQuestion:string|null;onEditHandled:()=>void;onSave:(question:string,answer:string,baseline:string|null,food?:string)=>boolean;disabled:boolean}){

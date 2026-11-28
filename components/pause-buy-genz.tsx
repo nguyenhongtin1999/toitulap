@@ -8,7 +8,7 @@ function PauseBuyStamp(){
 }
 
 export function PauseBuyCover(){
- return <section className="pausebuy-genz-cover" aria-label="Đừng mua vội"><span className="pausebuy-genz-tag">ĐỪNG MUA VỘI</span><div className="pausebuy-genz-cover-focus"><div><h2>Thích rồi.<br/><span>Nghĩ chút.</span></h2><p>Đặt giá món cạnh mức chi của bạn. Rồi chọn theo ý mình.</p></div><div className="pausebuy-genz-cover-art" aria-hidden="true"><img src="/pause-buy-art/shopping-pause-v1.png" alt="" width={1254} height={1254} decoding="async"/><PauseBuyStamp/></div></div><div className="pausebuy-genz-cover-footer"><span>Giá rõ hơn.</span><span>Quyết định là của bạn.</span></div></section>;
+ return <section className="pausebuy-genz-cover" aria-label="Đừng mua vội"><span className="pausebuy-genz-tag">ĐỪNG MUA VỘI</span><div className="pausebuy-genz-cover-focus"><div><h2>Thích rồi.<br/><span>Nghĩ chút.</span></h2><p>Đặt giá món cạnh mức chi của bạn. Rồi chọn theo ý mình.</p></div><div className="pausebuy-genz-cover-art" aria-hidden="true"><img src="/pause-buy-art/shopping-pause-v1.webp" alt="" width={1254} height={1254} decoding="async"/><PauseBuyStamp/></div></div><div className="pausebuy-genz-cover-footer"><span>Giá rõ hơn.</span><span>Quyết định là của bạn.</span></div></section>;
 }
 
 function ratioText(value:number|null){

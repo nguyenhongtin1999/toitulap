@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {FUEL_SNAPSHOT,formatDong,localDateVN,maintenanceStatus,moneyValue,numberValue,repairCost,searchTransport,snapshotAge,transportFold,transportView,tripCost} from '../lib/transport-os.mjs';
+import {FUEL_SNAPSHOT,liveFuelView,formatDong,localDateVN,maintenanceStatus,moneyValue,numberValue,repairCost,searchTransport,snapshotAge,transportFold,transportView,tripCost} from '../lib/transport-os.mjs';
 const trip={mode:'fuel',distance:'20',rate:'2',price:'25000',roundTrip:false,extras:'5000',reserve:'10',days:'22',budget:'15000'};
 test('Vietnamese decimal input has strict bounded semantics, including unknown blank',()=>{
  for(const x of ['',null,undefined,'-1','NaN','Infinity','1e3','1,000,000','1.2345','<b>2</b>','2 000'])assert.equal(numberValue(x),null);
@@ -15,11 +15,11 @@ test('monetary entries reject signs, ambiguous separators and pasted labels with
  assert.equal(repairCost([{name:'Phụ tùng',qty:'1',price:'25.000'}]).ready,false);
 });
 test('snapshot labels actual official grade, unit and dates; no fake refresh',()=>{
- assert.match(FUEL_SNAPSHOT.url,/^https:\/\/moit.gov.vn\//);assert.equal(FUEL_SNAPSHOT.effectiveAt,'2026-10-01T15:00:00+07:00');assert.equal(FUEL_SNAPSHOT.checkedAt,'02/10/2026');
- assert.deepEqual(FUEL_SNAPSHOT.prices.map(x=>[x.name,x.price,x.change]),[['E5 RON92',26569,172],['E10 RON95-III',27189,102],['Điêzen 0,05S',29717,-780]]);
+ assert.match(FUEL_SNAPSHOT.url,/^https:\/\/moit.gov.vn\//);assert.equal(FUEL_SNAPSHOT.effectiveAt,'2026-11-26T15:00:00+07:00');assert.equal(FUEL_SNAPSHOT.checkedAt,'29/11/2026');assert.equal(FUEL_SNAPSHOT.period,'26/11/2026');
+ assert.deepEqual(FUEL_SNAPSHOT.prices.map(x=>[x.name,x.price,x.change]),[['E5 RON92',18391,-185],['E10 RON95-III',19056,-44],['Điêzen 0,05S',24965,-1382]]);
 });
 test('price snapshot cannot claim fresh before its date and warns after seven days',()=>{
- assert.equal(snapshotAge('bad'),'unknown');assert.equal(snapshotAge('2026-09-30'),'unknown');assert.equal(snapshotAge('2026-10-02T00:00:00Z'),'dated');assert.equal(snapshotAge('2026-10-08T08:00:00Z'),'stale');
+ assert.equal(snapshotAge('bad'),'unknown');assert.equal(snapshotAge('2026-11-25'),'unknown');assert.equal(snapshotAge('2026-11-27T00:00:00Z'),'dated');assert.equal(snapshotAge('2026-12-03T09:00:00Z'),'stale');assert.equal(snapshotAge('2026-12-03T09:00:00Z','2026-12-03T15:00:00+07:00'),'dated');
 });
 test('fuel calculation separates expenditure, reserve, month and budget',()=>{
  const t=tripCost(trip);assert.equal(t.ready,true);assert.equal(t.units,.4);assert.equal(t.travel,10000);assert.equal(t.base,15000);assert.equal(t.buffer,1500);assert.equal(t.total,16500);assert.equal(t.monthly,363000);assert.equal(t.shortfall,1500);
@@ -70,9 +70,20 @@ test('Spotlight finds Vietnamese without diacritics, searches guide body and han
 test('transport owns eight functional mini apps and reuses the existing shell and accessible sheets',()=>{
  const source=readFileSync(new URL('../components/transport-workspace.tsx',import.meta.url),'utf8'),catalog=readFileSync(new URL('../content/transport-catalog.ts',import.meta.url),'utf8'),root=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8');
  for(const id of ['fuel','trip','repair','incident','garage','transit','prepare','learn']){assert.match(catalog,new RegExp(`id:'${id}'`));assert.match(source,new RegExp(`view==='${id}'`));}
- assert.match(source,/LifeDialog/);assert.match(source,/tripCost\(/);assert.match(source,/repairCost\(rows/);assert.match(source,/onExitGuardChange\(draft/);assert.match(source,/TextExport/);assert.match(source,/tel:112/);assert.match(source,/không cập nhật trực tiếp/);
+ assert.match(source,/LifeDialog/);assert.match(source,/tripCost\(/);assert.match(source,/repairCost\(rows/);assert.match(source,/onExitGuardChange\(draft/);assert.match(source,/TextExport/);assert.match(source,/tel:112/);assert.match(source,/không phải giá tại cây xăng/);assert.match(source,/const fuel=useLatestFuel\(\)/);
  assert.doesNotMatch(source,/className="(?:iphone-shell|status-bar|dynamic-island)"/);assert.doesNotMatch(source,/localStorage|fetch\(|navigator\.geolocation/);assert.match(root,/transportExitGuard.current\(leave\)/);assert.match(root,/Về tổng quan Đi lại/);
 });
 test('transport styling supports shared dark tokens, fixed center header, readable text and reduced motion',()=>{
  const css=readFileSync(new URL('../app/transport-os.css',import.meta.url),'utf8');assert.match(css,/data-theme="dark"/);assert.match(css,/grid-template-columns:86px minmax\(0,1fr\) 86px/);assert.match(css,/font-size:1rem/);assert.match(css,/prefers-reduced-motion/);
+});
+
+test('Đi lại uses the latest complete Bộ Công Thương reading and keeps the bundled copy otherwise',()=>{
+ const live={status:'live',effectiveAt:'2026-12-03T15:00:00+07:00',checkedAt:Date.parse('2026-12-03T09:05:00Z'),url:'https://moit.gov.vn/tin-tuc/ky-3-12.html',prices:[{id:'e5',price:18100},{id:'e10',price:18800},{id:'diesel',price:24500}]};
+ const v=liveFuelView(live);
+ assert.equal(v.period,'03/12/2026');assert.equal(v.periodTime,'15:00');assert.equal(v.checkedAt,'03/12/2026');assert.equal(v.url,live.url);
+ assert.deepEqual(v.prices.map(p=>[p.name,p.price,p.change]),[['E5 RON92',18100,null],['E10 RON95-III',18800,null],['Điêzen 0,05S',24500,null]]);
+ const same=liveFuelView({...live,effectiveAt:FUEL_SNAPSHOT.effectiveAt,prices:FUEL_SNAPSHOT.prices});
+ assert.deepEqual(same.prices.map(p=>p.change),FUEL_SNAPSHOT.prices.map(p=>p.change));
+ for(const bad of [null,{...live,status:'reference'},{...live,effectiveAt:'2026-10-01T15:00:00+07:00'},{...live,effectiveAt:'x'},{...live,prices:live.prices.slice(0,2)},{...live,prices:[{id:'e5',price:-1},{id:'e10',price:18800},{id:'diesel',price:24500}]}])assert.equal(liveFuelView(bad),null);
+ assert.equal(liveFuelView({...live,url:'https://evil.example/x'}).url,FUEL_SNAPSHOT.url);
 });

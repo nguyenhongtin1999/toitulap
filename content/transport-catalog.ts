@@ -11,7 +11,7 @@ export const TRANSPORT_APPS:{id:TransportTool;title:string;note:string;tone:stri
  {id:'learn',title:'Cẩm nang',note:'Việc nhỏ giúp đi chủ động',tone:'amber'},
 ];
 export const TRANSPORT_SOURCES={
- fuel:{label:'Bộ Công Thương · Điều hành 01/10/2026',url:'https://moit.gov.vn/tin-tuc/mot-so-thong-tin-dang-chu-y-ve-dieu-hanh-gia-xang-dau-ngay-1-10.html'},
+ fuel:{label:'Bộ Công Thương · Điều hành 26/11/2026',url:'https://moit.gov.vn/tin-tuc/thong-tin-ve-viec-dieu-hanh-gia-xang-dau-ngay-26-11-2026.html'},
  emergency:{label:'Báo điện tử Chính phủ · Tổng đài 112',url:'https://xaydungchinhsach.chinhphu.vn/tong-dai-so-112-tiep-nhan-24-7-cac-thong-tin-ve-su-co-thien-tai-tham-hoa-119250902150528929.htm'},
  rain:{label:'Honda Việt Nam · Sử dụng xe trong mùa mưa',url:'https://www.honda.com.vn/cau-hoi-thuong-gap?category=phu-tung&category_child=tu-van-su-dung-xe-may&category_tab=su-dung-xe'},
  bus:{label:'Trung tâm Quản lý giao thông công cộng TP.HCM · Tìm đường',url:'https://buyttphcm.com.vn/RouteFinding'},

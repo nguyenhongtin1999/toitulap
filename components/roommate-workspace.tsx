@@ -56,7 +56,7 @@ export function RoommateWorkspace({topics,agreements,onToggle,onDraft,onExport,o
    <span className="roommate-genz-tag">MỘT NHÀ · NHIỀU CÁ TÍNH</span>
    <div className="roommate-genz-cover-focus">
     <div><h2 id="roommate-genz-title">Ở cùng.<br/><span>Dễ thở hơn.</span></h2><p>Nói rõ chuyện chung, để mỗi người đều có khoảng riêng.</p></div>
-    <div className="roommate-genz-cover-art" aria-hidden="true"><img src="/roommate-art/shared-corner-v1.png" alt="" width={1254} height={1254} decoding="async"/><SharedHomeSticker/></div>
+    <div className="roommate-genz-cover-art" aria-hidden="true"><img src="/roommate-art/shared-corner-v1.webp" alt="" width={1254} height={1254} decoding="async"/><SharedHomeSticker/></div>
    </div>
    <div className="roommate-genz-record">
     <div className="roommate-genz-record-top"><div><span>BẢN GHI CỦA BẠN</span><strong aria-live="polite" aria-atomic="true">{selectedCount}<span>/{topics.length} chủ đề</span></strong></div><span className="roommate-genz-record-mark" aria-hidden="true"><ReceiptText size={24}/></span></div>
