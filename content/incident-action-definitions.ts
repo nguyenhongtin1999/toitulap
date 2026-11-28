@@ -25,7 +25,7 @@ export const INCIDENT_ACTION_DEFINITIONS: Record<string, IncidentActionDefinitio
       linkedTools: book.related.map(tool => ({target: tool.target, label: tool.label})),
       sourceReferences: book.sources.map(source => ({...source})),
       result: branch.finish?.result || book.resolution.checks.join(' '), avoid: branch.finish?.avoid || incident.avoid,
-      contentVersion: 'life-2026-10-17.sab-1', reviewedAt: '2026-10-17', expiresAt: null, publicationStatus: 'published',
+      contentVersion: 'life-2026-11-28.sab-1', reviewedAt: '2026-11-28', expiresAt: null, publicationStatus: 'published',
     };
     // Contact the bank before collecting supplementary details. Independent actions remain accessible.
     if (incident.id === 'scam' && branch.id === 'money-sent') definition.workflowNodes = [definition.workflowNodes[1], definition.workflowNodes[0], definition.workflowNodes[2]];

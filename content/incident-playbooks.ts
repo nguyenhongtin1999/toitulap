@@ -1,7 +1,7 @@
 import type {IncidentPlaybook} from '../lib/incident-playbook-types';
 import {INCIDENT_LIFE_GUIDES} from './incident-life-cases';
 import {INCIDENT_OBSTACLES} from './incident-obstacles';
-export const INCIDENT_REVIEWED_AT='17/10/2026';
+export const INCIDENT_REVIEWED_AT='28/11/2026';
 /** Everyday / recovery workflows. Stable incident IDs preserve existing records. */
 export const INCIDENT_PLAYBOOKS:Record<string,IncidentPlaybook>=Object.fromEntries(Object.entries(INCIDENT_LIFE_GUIDES).map(([id,guide])=>{
  const first=guide.cases[0];

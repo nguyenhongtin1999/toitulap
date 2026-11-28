@@ -191,7 +191,7 @@ await waitFor(() => document.querySelectorAll('.il-stage[data-action-done]').len
 assert.equal(stages()[0].id, 'il-scam-money-sent-stage-1');
 assert.ok(!stages()[0].hasAttribute('data-action-done'), 'old receipt confirmation never becomes a bank confirmation');
 assert.ok(stages()[1].hasAttribute('data-action-done'));
-assert.match(stages()[0].textContent!, /Báo ngân hàng nơi bạn chuyển tiền/);
+assert.match(stages()[0].textContent!, /Gọi ngân hàng của bạn yêu cầu tra soát/);
 await mount('scam', 'money-sent', 'another-owner');
 await waitFor(() => !!confirm(0) && !confirm(0)!.hasAttribute('disabled'), 'another owner ready');
 assert.equal(document.querySelectorAll('.il-stage[data-action-done]').length, 0);
