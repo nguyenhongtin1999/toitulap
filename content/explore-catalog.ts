@@ -1,0 +1,12 @@
+export const EXPLORE_EDITORIAL = [
+ {id:'editorial:one-corner',topic:'Nhà cửa',title:'Một góc nhỏ gọn. Một ngày nhẹ hơn.',intro:'Không cần dọn cả căn phòng. Bắt đầu từ chiếc bàn bạn sẽ dùng hôm nay.',image:'/house-assets/bedroom.webp',alt:'Góc phòng ngủ gọn gàng',steps:['Cất ba món đang nằm sai chỗ.','Lau mặt bàn và để lại món bạn cần dùng.','Dừng lại sau năm phút. Góc nhỏ này đã đủ tốt.'],tool:'homecare',cta:'Thử dọn một góc'},
+ {id:'editorial:first-meal',topic:'Bữa ăn',title:'Bữa đầu tiên ở một mình, cứ đơn giản thôi.',intro:'Một món quen, một ít rau, và chỉ nấu lượng mình ăn. Bạn không cần một căn bếp hoàn hảo để bắt đầu.',image:'/meal-assets/bowl.jpg',alt:'Một bát thức ăn cho bữa ăn đơn giản',steps:['Xem món nào đang có trong bếp.','Chọn một món quen và lượng vừa đủ.','Cất phần còn lại đúng cách sau bữa ăn.'],tool:'meal',cta:'Chọn món từ căn bếp'},
+] as const;
+export const EXPLORE_VIDEOS = [
+ {id:'video:money',title:'5 điều quản lý tài chính làm thay đổi cuộc đời tôi',creator:'The Present Writer',topic:'Tiền bạc',youtube:'QJPs4KDl_VM',image:'/meal-assets/coffee.png',alt:'Tách cà phê trên bàn',description:'Một góc nhìn về thói quen chi tiêu và việc chủ động với tiền của mình.',source:'https://thepresentwriter.com/5-dieu-quan-ly-tai-chinh-lam-thay-doi-cuoc-doi-toi/',tool:'money'},
+ {id:'video:planner',title:'Lên kế hoạch cho ngày mới',creator:'The Present Writer',topic:'Nếp sống',youtube:'DpRC_7uK9tU',image:'/assets/mood-corner.webp',alt:'Góc ngồi yên tĩnh',description:'Video trong hướng dẫn The Present Day Planner: sắp xếp việc cần làm và dành chỗ để nhìn lại.',source:'https://thepresentwriter.com/day-planner-how-to/',tool:'today'},
+] as const;
+export const EXPLORE_PODCASTS = [
+ {id:'podcast:present',name:'The Present Writer',creator:'Chi Nguyễn',episode:'Nỗi sợ trưởng thành và tuổi tác',tag:'Trưởng thành',image:'/assets/mood-corner.webp',alt:'Góc thư giãn yên tĩnh',spotify:'29aZqWEIR2NIfnJswp9Ehm',source:'https://thepresentwriter.com/podcast/',description:'Một cuộc trò chuyện để chậm lại và suy ngẫm về hành trình trưởng thành.'},
+ {id:'podcast:tun',name:'Đắp Chăn Nằm Nghe Tun Kể',creator:'Tun Cảm Ơn',episode:'Tiếng vỡ của tâm hồn',tag:'Tâm sự',image:'/assets/mood-cloud.webp',alt:'Khung cảnh mây thư thái',spotify:'005ORCiLzIcTc7aREkVXCw',source:'https://podcasts.apple.com/vn/podcast/id1613101635',description:'Dành một khoảng nghỉ để lắng nghe những câu chuyện về cảm xúc và cuộc sống.'},
+] as const;

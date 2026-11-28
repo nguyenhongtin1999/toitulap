@@ -1,0 +1,25 @@
+import { ChevronLeft, Home, MoreHorizontal } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+export function MiniAppHeader({ app, onClose, onMore, trailing, leading, collectionAction, homeExit = true, centered = true, closeLabel = 'Về Màn hình chính' }: {
+  app: { id: string; title: string; subtitle: string };
+  onClose: () => void;
+  onMore: () => void;
+  trailing?: ReactNode;
+  leading?: ReactNode;
+  collectionAction?: ReactNode;
+  homeExit?: boolean;
+  centered?: boolean;
+  closeLabel?: string;
+}) {
+  return <header className={`mini-app-header${collectionAction?' has-collection-action':''}${leading ? ' has-leading-action' : ''}${centered ? ' is-centered' : ''}`}>
+    <div className="mini-app-header-leading">
+      <button type="button" className="round-icon-button back-button" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+        {homeExit ? <Home size={21} aria-hidden="true" /> : <ChevronLeft size={23} aria-hidden="true" />}
+      </button>
+      {leading}
+    </div>
+    <div className="mini-app-heading"><span>{app.subtitle}</span><strong>{app.title}</strong></div>
+    <div className="mini-app-header-trailing">{collectionAction}{trailing ?? <button type="button" className="round-icon-button" onClick={onMore} aria-label={`Tác vụ nhanh cho ${app.title}`}><MoreHorizontal size={22} aria-hidden="true" /></button>}</div>
+  </header>;
+}

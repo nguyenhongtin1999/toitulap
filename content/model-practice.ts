@@ -1,0 +1,121 @@
+import type {ModelGuideKind} from './model-guides';
+export type PracticeStep={expect:string;target:string;prompt:string;why:string;choices?:{id:string;label:string}[];inset?:{id:string;step:number}};
+export type PracticeLesson={id:string;kind:ModelGuideKind;title:string;done:string;steps:PracticeStep[]};
+const choice=(id:string,label:string)=>({id,label});
+export const MODEL_PRACTICE:PracticeLesson[]=[
+ {id:'washer-drawer',kind:'laundry',title:'Nhận đúng ngăn',done:'Bạn đã tìm được ba khoang. Trên máy thật, đối chiếu ký hiệu vì vị trí có thể khác.',steps:[
+  {expect:'drawer-open',target:'drawer',prompt:'Chạm ngăn chất giặt trên máy để kéo ra.',why:'Ngăn mở ra để nhìn thấy các khoang bên trong.'},
+  {expect:'compartment-main',target:'compartment-main',prompt:'Tìm và chạm khoang II — giặt chính.',why:'II là ngăn giặt chính trên mô hình này.'},
+  {expect:'compartment-softener',target:'compartment-softener',prompt:'Bây giờ chạm khoang hình hoa — nước xả.',why:'Vạch MAX là giới hạn chứa, không phải lượng luôn cần dùng.'},
+  {expect:'compartment-prewash',target:'compartment-prewash',prompt:'Chạm khoang I — giặt sơ.',why:'Chỉ dùng giặt sơ khi chương trình và hướng dẫn máy có yêu cầu.'},
+  {expect:'drawer-closed',target:'drawer',prompt:'Chạm mặt ngăn kéo để đóng lại.',why:'Đóng ngăn trước khi chạy máy.'},
+ ]},
+ {id:'washer-cycle',kind:'laundry',title:'Thử một mẻ giặt',done:'Đồ đã ra giỏ. Vắt giảm nước; bạn vẫn cần phơi hoặc sấy theo nhãn đồ.',steps:[
+  {expect:'loaded',target:'load',prompt:'Bấm “Cho đồ vào” và nhìn đường đi từ giỏ vào lồng.',why:'Đồ được đưa vào lồng, rồi cửa đóng lại.'},
+  {expect:'soap-added',target:'soap',prompt:'Thử “Thêm chất giặt” trên mô hình.',why:'Hình chỉ mô phỏng thao tác; lượng thật lấy theo sản phẩm và máy.'},
+  {expect:'running',target:'start',prompt:'Chạm nút chạy trên máy.',why:'Cửa khóa trong lúc chu trình đang chạy.'},
+  {expect:'phase-wash',target:'drum',prompt:'Khi sẵn sàng, bấm “Tiếp tục” để xem nước vào lồng và bước giặt.',why:'Giặt dùng nước, chất giặt và chuyển động của lồng.'},
+  {expect:'phase-rinse',target:'drum',prompt:'Bấm “Tiếp tục” để quan sát máy giặt, xả nước rồi chuyển sang giũ.',why:'Giũ dùng nước mới để đưa chất giặt còn lại ra khỏi đồ.'},
+  {expect:'phase-spin',target:'drum',prompt:'Bấm “Tiếp tục” để xem lượt giũ kết thúc, máy xả nước rồi vắt.',why:'Vắt quay để giảm nước trong vải; chưa làm đồ khô hẳn.'},
+  {expect:'unloaded',target:'door',prompt:'Bấm “Tiếp tục”, chờ mẻ mẫu xong rồi chạm cửa lấy đồ ra.',why:'Mẻ mẫu đã về giỏ; bước tiếp theo ngoài đời là làm khô phù hợp.'},
+ ]},
+ {id:'washer-dose',kind:'laundry',title:'Thử đong chất giặt',done:'Bạn đã đong và đổ lượng mẫu. Khi giặt thật, dùng liều trên chai của bạn.',steps:[
+  {expect:'loaded',target:'load',prompt:'Cho đồ mẫu vào lồng trước.',why:'Đây là mẻ mẫu để thử cách đong, không phải liều khuyên dùng.'},
+  {expect:'drawer-open',target:'drawer',prompt:'Mở ngăn chất giặt trên mô hình.',why:'Tìm đúng khoang trước khi đổ.'},
+  {expect:'measured',target:'measure',prompt:'Nhãn mẫu: 30 ml. Mỗi lần thêm 10 ml — hãy đong đủ.',why:'30 ml và nắp 10 ml là số liệu bài tập, không áp cho mọi chai.'},
+  {expect:'compartment-main',target:'compartment-main',prompt:'Đã đong đủ. Chạm khoang II trên máy để đổ.',why:'Chất giặt mẫu đi vào khoang giặt chính.'},
+  {expect:'soap-added',target:'soap',prompt:'Quan sát chất giặt được đổ và ngăn đóng lại.',why:'Đong theo nhãn sản phẩm; nhiều bọt không chứng minh sạch hơn.'},
+ ]},
+ {id:'washer-sort',kind:'laundry',title:'Ghép ba món mẫu',done:'Đã tách áo mới và món chỉ giặt tay. Bài tập không thay mẻ hoặc tủ cá nhân.',steps:[
+  {expect:'sort-new',target:'load',prompt:'Có áo mới màu xanh, khăn sáng và áo chỉ giặt tay. Chọn việc đầu tiên.',why:'Áo mới vẫn có thể ra màu sau một lần xả; chưa chứng minh an toàn để ghép.',choices:[choice('sort-all','Cho cả ba vào máy'),choice('sort-new','Để áo mới ra riêng')]},
+  {expect:'sort-hand',target:'load',prompt:'Áo sáng ghi chỉ giặt tay. Có túi giặt thì cho máy được không?',why:'Túi chỉ giúp bảo vệ; không đổi hướng dẫn giặt trên nhãn.',choices:[choice('sort-bag','Có túi là được'),choice('sort-hand','Giữ món giặt tay ngoài máy')]},
+  {expect:'sort-label',target:'load',prompt:'Trước khi giặt khăn sáng còn lại, xem điều gì?',why:'Màu tương tự chưa đủ. Cần đối chiếu tất cả nhãn và yêu cầu chăm.',choices:[choice('sort-label','Đối chiếu nhãn và sách máy')]},
+  {expect:'sort-pairs',target:'load',prompt:'Ba món cùng màu, một cặp khác cách chăm: so với một áo đại diện đã đủ chưa?',why:'Đối chiếu mọi cặp và nhãn của từng món trước khi ghép mẻ thật.',choices:[choice('sort-pairs','Xem lại mọi cặp trong nhóm')]},
+ ]},
+ {id:'washer-bags',kind:'laundry',title:'Túi vừa với món',done:'Bạn đã chọn túi có khoảng trống và cách đỡ form. Kiểu túi không thay nhãn giặt.',steps:[
+  {expect:'bag-small',target:'load',prompt:'Đôi tất mẫu nhỏ dễ lạc. Bạn chọn cách nào?',why:'Túi mềm phù hợp giúp giữ món nhỏ cùng nhau; luôn theo nhãn.',choices:[choice('bag-small','Túi mềm cho món nhỏ')]},
+  {expect:'bag-room',target:'load',prompt:'Món có dây cần giảm xoắn. Chọn cách xếp túi.',why:'Không nhồi chặt; giữ khoảng trống phù hợp hướng dẫn túi và máy.',choices:[choice('bag-stuffed','Nhồi đầy cho gọn'),choice('bag-room','Chừa khoảng trống')]},
+  {expect:'bag-shape',target:'load',prompt:'Món cần giữ form trong ví dụ cho phép giặt máy.',why:'Chọn cách nâng đỡ phù hợp món; không ép gập chỉ để vừa túi.',choices:[choice('bag-shape','Túi nâng đỡ, không ép form')]},
+  {expect:'bag-label',target:'load',prompt:'Đổi sang túi nâng đỡ có làm nhãn chỉ giặt tay thành giặt máy được không?',why:'Loại túi không thay nhãn; món chỉ giặt tay vẫn ở ngoài máy.',choices:[choice('bag-label','Giữ đúng cách giặt trên nhãn')]},
+ ]},
+ {id:'washer-drying',kind:'laundry',title:'Sau mẻ vẫn còn bước',done:'Mẻ mẫu đã được xử lý từng món. Chưa có đồ thật nào được ghi sạch, khô hay sẵn sàng.',steps:[
+  {expect:'unloaded',target:'door',prompt:'Máy mẫu đã kết thúc. Chạm cửa để lấy đồ mẫu ra trước khi chuyển phơi.',why:'Ngoài đời, kiểm tra máy đã dừng và tự xác nhận đã lấy đồ; hết hẹn giờ chưa làm bước này thay bạn.'},
+  {expect:'dry-label',target:'load',prompt:'Áo len mẫu vừa giặt còn nặng nước. Chọn bước tiếp theo.',why:'Theo nhãn, đỡ và phơi phẳng đồ len dễ giãn; không kết luận khô từ thời gian.',choices:[choice('dry-label','Xem nhãn và chọn cách phơi')]},
+  {expect:'dry-one',target:'load',prompt:'Một áo đã khô; hai món còn ẩm hoặc cần chăm.',why:'Kiểm tra cạp, túi và đường may. Chỉ món được kiểm tra rõ mới vào bước cất.',choices:[choice('dry-all','Ghi cả ba sẵn sàng'),choice('dry-one','Chỉ mở cất món đã kiểm tra')]},
+  {expect:'dry-fresh',target:'load',prompt:'Trước khi cất áo đã khô mẫu, bạn xác nhận điều gì?',why:'Cần kiểm tra mới: khô, không còn việc chăm và nơi sẽ cất. Hoàn thành bài không xác nhận đồ thật.',choices:[choice('dry-fresh','Tự xác nhận riêng áo ở bước cất')]},
+ ]},
+ {id:'closet-hang',kind:'wardrobe',title:'Treo hay gấp?',done:'Áo dệt kim ở ngăn; áo khoác len dệt thoi trên móc. Luôn xem nhãn món thật.',steps:[
+  {expect:'door-open',target:'door',prompt:'Chạm cửa tủ để mở.',why:'Trong tủ là hai món mẫu có kết cấu khác nhau.'},
+  {expect:'pick-knit',target:'item:practice-knit',prompt:'Chạm áo len dệt kim màu kem.',why:'Với mẫu dệt kim này, gấp nhẹ giúp tránh dồn trọng lượng lên vai.'},
+  {expect:'drawer-open',target:'drawer-0',prompt:'Mở ngăn 1 để chuẩn bị cất áo.',why:'Mặt ngăn sẽ đỡ áo đã gấp.'},
+  {expect:'fold-knit',target:'drawer-0',prompt:'Chọn cách cất chiếc áo dệt kim đang cầm.',why:'Áo mẫu đã gấp và đặt vào ngăn, thay vì tiếp tục treo.',choices:[choice('hang-knit','Treo trên móc'),choice('fold-knit','Gấp vào ngăn')]},
+  {expect:'pick-coat',target:'item:practice-coat',prompt:'Chọn áo khoác len dệt thoi màu xanh trong ngăn.',why:'Áo khoác dệt thoi có thể dùng móc phù hợp; không áp một cách cho mọi đồ len.'},
+  {expect:'hang-coat',target:'rail',prompt:'Đưa áo khoác mẫu lên móc phù hợp.',why:'Móc có dáng hoặc đệm phù hợp đỡ vai áo khoác mẫu.',choices:[choice('fold-coat','Ép gọn vào ngăn'),choice('hang-coat','Treo lên móc')]},
+ ]},
+ {id:'closet-store',kind:'wardrobe',title:'Lấy áo dễ hơn',done:'Bạn đã nhấc đúng một áo và thử chia nhóm thấp. Điều chỉnh theo ngăn thật của bạn.',steps:[
+  {expect:'drawer-open',target:'drawer-0',prompt:'Mở ngăn 1 để nhìn ba áo mẫu đang xếp chồng.',why:'Món ở giữa có áo phía trên che đường lấy.'},
+  {expect:'pick-middle',target:'item:practice-middle',prompt:'Chọn áo xanh ở giữa chồng.',why:'Muốn lấy áo này, cần nhấc lớp nằm trên trước.'},
+  {expect:'lift-top',target:'item:practice-top',prompt:'Nhấc áo trên cùng để mở đường lấy.',why:'Hình tách lớp áo trên; không tạo thêm một chiếc áo.',choices:[choice('lift-middle','Kéo áo giữa ngay'),choice('lift-top','Nhấc áo trên cùng')]},
+  {expect:'lift-middle',target:'item:practice-middle',prompt:'Bây giờ lấy áo giữa ra.',why:'Đường lấy đã thoáng sau khi nhấc áo phía trên.',choices:[choice('lift-middle','Lấy áo giữa')]},
+  {expect:'group-low',target:'drawer-0',prompt:'Thử cất lại thành hai nhóm thấp.',why:'Nhóm ít lớp giúp bạn tiếp cận từng món dễ hơn trong ngăn mẫu.',choices:[choice('group-low','Chia hai nhóm thấp')]},
+  {expect:'box-pull',target:'box',prompt:'Kéo hộp mở ra để nhìn đường lấy áo.',why:'Hộp mở có thể giúp tiếp cận nhóm phía sau.',choices:[choice('box-pull','Kéo hộp mẫu ra')]},
+  {expect:'box-take',target:'item:practice-middle',prompt:'Lấy áo xanh khi hộp đã được kéo ra.',why:'Thử đường lấy thay vì chỉ xem hình xếp gọn.',choices:[choice('box-take','Lấy áo xanh trong hộp')]},
+  {expect:'box-return',target:'box',prompt:'Trả áo và đẩy hộp về khu mẫu.',why:'Đồ thật và vị trí cá nhân không đổi khi kết thúc bài.',choices:[choice('box-return','Đẩy hộp mẫu vào')]},
+ ]},
+ {id:'closet-outfit',kind:'wardrobe',title:'Một quần, ba bộ',done:'Ba bộ vẫn dùng cùng quần navy. Khi mặc thật, kiểm tra nơi đến và độ thoải mái.',steps:[
+  {expect:'drawer-open',target:'drawer-0',prompt:'Mở ngăn 1 và tìm chiếc quần navy.',why:'Giữ một món để thấy rõ những phần còn lại thay đổi.'},
+  {expect:'pick-pants',target:'item:trouser-navy',prompt:'Chạm chiếc quần navy trong ngăn.',why:'Các bộ sau cùng giữ nguyên chiếc quần này.'},
+  {expect:'outfit-work',target:'rail',prompt:'Thử bộ đi làm và nhìn các món trong tủ đổi theo.',why:'Sơ mi và loafer là ví dụ; đối chiếu yêu cầu nơi bạn đến.',choices:[choice('outfit-work','Thử đi làm')]},
+  {expect:'outfit-weekend',target:'rail',prompt:'Đổi áo, giày và túi cho cuối tuần.',why:'Quần giữ nguyên, các món còn lại đổi sang áo thun và sneaker.',choices:[choice('outfit-weekend','Thử cuối tuần')]},
+  {expect:'outfit-move',target:'rail',prompt:'Thử thêm lớp khoác cho lúc di chuyển.',why:'Chỉ giữ lớp ngoài khi điều kiện thực tế cần; có thể tháo khi nóng.',choices:[choice('outfit-move','Thử di chuyển')]},
+ ]},
+ {id:'closet-season',kind:'wardrobe',title:'Thử hộp trái mùa',done:'Đã thử với đồ mẫu. Mở Nơi cất nếu muốn tự ghi hộp thật; chưa có món cá nhân nào đổi.',steps:[
+  {expect:'season-review',target:'rail',prompt:'Xem nhóm đồ mẫu trước khi cất lâu.',why:'Món còn ẩm hoặc cần chăm vẫn ở ngoài nhóm cất.',choices:[choice('season-review','Tách món còn cần chăm')],inset:{id:'closet-season',step:0}},
+  {expect:'season-label',target:'drawer-0',prompt:'Chọn nhãn dễ tìm cho hộp mẫu.',why:'Nhãn mô tả nhóm, không thêm món vào tủ của bạn.',choices:[choice('season-label','Áo khoác trái mùa')],inset:{id:'closet-season',step:1}},
+  {expect:'season-retrieve',target:'drawer-0',prompt:'Thử lấy một áo mẫu khỏi hộp.',why:'Đường lấy cần đủ thuận tiện với nơi cất thật.',choices:[choice('season-retrieve','Lấy thử một áo')],inset:{id:'closet-season',step:2}},
+  {expect:'season-return',target:'drawer-0',prompt:'Trả áo mẫu về nhóm đã đặt tên.',why:'Bạn vẫn tự quyết định tạo hộp thật qua Nơi cất.',choices:[choice('season-return','Trả áo về hộp mẫu')],inset:{id:'closet-season',step:3}},
+ ]},
+ {id:'closet-putaway',kind:'wardrobe',title:'Thử cất sau giặt',done:'Chỉ áo hồng mẫu được cất. Hai áo còn chờ chăm; tủ cá nhân không đổi.',steps:[
+  {expect:'putaway-damp',target:'rail',prompt:'Áo xanh mẫu còn ẩm: có cất ngay không?',why:'Cần làm khô theo nhãn trước, chưa ghi sẵn sàng.',choices:[choice('putaway-all','Cất cả ba'),choice('putaway-damp','Giữ áo xanh chờ khô')],inset:{id:'closet-putaway',step:0}},
+  {expect:'putaway-iron',target:'rail',prompt:'Áo kem mẫu đã khô nhưng cần ủi.',why:'Giữ việc chăm; phải đối chiếu nhãn và sách máy trước khi dùng nhiệt.',choices:[choice('putaway-iron','Giữ việc ủi đang chờ')],inset:{id:'closet-putaway',step:1}},
+  {expect:'putaway-one',target:'drawer-0',prompt:'Chọn áo hồng đã tự kiểm tra để cất mẫu.',why:'Chỉ một món được xác nhận trong lượt này.',choices:[choice('putaway-one','Cất áo hồng mẫu')],inset:{id:'closet-putaway',step:2}},
+  {expect:'putaway-review',target:'drawer-0',prompt:'Đối chiếu lại ba tình trạng mẫu.',why:'Xem xong bài không xác nhận đã cất đồ thật.',choices:[choice('putaway-review','Một áo đã cất, hai áo chờ chăm')],inset:{id:'closet-putaway',step:3}},
+ ]},
+ {id:'case-access',kind:'packing',title:'Xếp sao dễ lấy?',done:'Bạn đã lấy thử sạc. Món cần giữa đường có thể để trong túi mang theo, tùy cách đi lại.',steps:[
+  {expect:'case-open',target:'lid',prompt:'Chạm vali để đặt nằm xuống và mở nắp.',why:'Vali chỉ mở sau khi đã nằm xuống.'},
+  {expect:'pick-charger',target:'item:charger',prompt:'Chọn sạc trong các vật dụng mẫu.',why:'Thời điểm cần dùng giúp bạn chọn nơi đặt món đồ.'},
+  {expect:'packed-charger',target:'move',prompt:'Xếp sạc vào ngăn thiết bị để thử.',why:'Sạc và dây thuộc cùng nhóm thiết bị trong ví dụ.'},
+  {expect:'unpacked-charger',target:'move',prompt:'Chọn lại sạc đã xếp, rồi “Lấy ra” để thử đường lấy.',why:'Lấy được món cần dùng mới giúp bạn đánh giá cách xếp.'},
+  {expect:'carry-charger',target:'source',prompt:'Nếu cần sạc giữa đường, bạn muốn cất ở đâu?',why:'Túi mang theo là một phương án dễ tiếp cận mà không phải mở vali.',choices:[choice('bury-charger','Vùi dưới quần áo'),choice('carry-charger','Túi mang theo')],inset:{id:'case-access',step:2}},
+ ]},
+ {id:'case-fold',kind:'packing',title:'Thử gấp, thử cuộn',done:'Bạn đã thao tác với áo mẫu rồi xếp vào vali. Thử lại bằng áo thật để chọn cách phù hợp.',steps:[
+  {expect:'case-open',target:'lid',prompt:'Mở vali để bắt đầu thử với áo mẫu.',why:'Phần xếp đồ diễn ra khi thân nằm và nắp đã mở.'},
+  {expect:'pick-shirt',target:'item:tops',prompt:'Chọn áo thun mẫu. Phần cận cảnh sẽ hiện ngay cạnh vali.',why:'Bắt đầu từ áo trải phẳng để nhìn rõ cổ, tay và gấu.',inset:{id:'case-fold',step:0}},
+  {expect:'fold-sides',target:'fold',prompt:'Gập tay và hai bên áo vào trong.',why:'Áo mẫu tạo thành dải gọn; chiều rộng thực tế tùy món và ngăn.',choices:[choice('fold-sides','Gập hai bên')],inset:{id:'case-fold',step:0}},
+  {expect:'fold-body',target:'fold',prompt:'Thử gấp gấu áo về phía thân trên.',why:'Đây là cách gấp mẫu, không phải kết quả ít nhăn cho mọi chất liệu.',choices:[choice('fold-body','Gấp thân áo')],inset:{id:'case-fold',step:1}},
+  {expect:'roll-body',target:'fold',prompt:'So sánh thêm cách cuộn từ dải áo đã gập hai bên.',why:'Cuộn với độ chặt vừa phải rồi đối chiếu bằng áo của bạn.',choices:[choice('roll-body','Thử cuộn áo')],inset:{id:'case-fold',step:2}},
+  {expect:'packed-shirt',target:'move',prompt:'Bấm “Xếp vào” để đưa áo mẫu vào ngăn quần áo.',why:'Áo đi từ vùng thao tác vào ngăn; hình không đo sức chứa vali.',inset:{id:'case-fold',step:3}},
+ ]},
+ {id:'case-arrival',kind:'packing',title:'Đêm đầu chuyển trọ',done:'Bạn đã thử lấy bộ đêm đầu trước khi mở hết đồ. Tự sửa các món theo nơi ở mới.',steps:[
+  {expect:'case-open',target:'lid',prompt:'Mở vali mẫu cho chuyến chuyển trọ.',why:'Nhóm dùng ngay nên được nhận ra trước khi mở mọi đồ đạc.'},
+  {expect:'pick-kit',target:'item:move_first_night',prompt:'Chọn túi “Bộ dùng đêm đầu” trong vật dụng mẫu.',why:'Ví dụ nhóm đồ ngủ, vệ sinh cá nhân và sạc. Tự bỏ món không cần.'},
+  {expect:'packed-kit',target:'move',prompt:'Xếp túi mẫu vào ngăn đồ cá nhân.',why:'Đây là một túi được gom sẵn trong bài tập, không tự thêm đồ vào danh sách của bạn.'},
+  {expect:'unpacked-kit',target:'move',prompt:'Chọn lại túi vừa xếp, rồi lấy ra như lúc mới tới nơi.',why:'Bạn có thể lấy nhóm dùng ngay trước khi sắp toàn bộ phòng.'},
+  {expect:'keep-kit',target:'source',prompt:'Đến nơi muộn, bạn sẽ để nhóm này thế nào?',why:'Để túi đêm đầu tách ra ở chỗ dễ lấy và bạn kiểm soát được.',choices:[choice('bury-kit','Lẫn vào các thùng'),choice('keep-kit','Để riêng, dễ lấy')],inset:{id:'case-arrival',step:2}},
+ ]},
+];
+export const practiceLessons=(kind:ModelGuideKind)=>MODEL_PRACTICE.filter(l=>l.kind===kind);
+export const PRACTICE_WRONG:Record<string,string>={
+ 'sort-all':'Trong ba món mẫu, áo mới có thể ra màu và một món chỉ giặt tay. Chưa cho chung vào máy.',
+ 'sort-bag':'Túi không thay nhãn giặt tay; giữ món này ngoài máy.',
+ 'bag-stuffed':'Không nhồi chặt; chọn cách có khoảng trống phù hợp món và hướng dẫn túi.',
+ 'dry-auto':'Hẹn giờ không phải cảm biến máy. Cần xác nhận đã lấy đồ thật rồi mới sang phơi.',
+ 'dry-all':'Hai món mẫu còn chờ. Chỉ mở cất món đã kiểm tra rõ.',
+ 'compartment-softener':'Hình hoa là khoang nước xả. Lượt này hãy tìm đúng khoang được nhắc.',
+ 'compartment-prewash':'I là giặt sơ trên máy mẫu. Hãy đối chiếu khoang đang cần.',
+ 'hang-knit':'Với áo dệt kim mẫu này, trọng lượng dồn vào vai khi treo. Thử gấp nhẹ vào ngăn.',
+ 'fold-coat':'Mẫu áo khoác dệt thoi này dùng móc phù hợp. Không cần ép chặt vào ngăn.',
+ 'lift-middle':'Áo phía trên đang chắn đường. Nhấc lớp trên trước rồi thử lại.',
+ 'bury-charger':'Vùi sâu sẽ phải mở nhiều lớp. Thử nơi lấy được giữa đường.',
+ 'bury-kit':'Đồ dùng ngay sẽ khó tìm nếu lẫn vào thùng. Thử tách túi riêng.',
+};

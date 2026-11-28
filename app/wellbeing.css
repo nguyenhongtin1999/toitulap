@@ -1,0 +1,33 @@
+.wellbeing-app { padding-bottom: 2rem; }
+.wellbeing-heading { padding: .35rem 0 .75rem; }
+.wellbeing-heading > span { display: flex; align-items: center; gap: .5rem; color: var(--life-accent); font-size: .875rem; font-weight: 700; line-height: 1.5; }
+.wellbeing-heading h2 { margin: .8rem 0 .65rem; font-size: 1.8rem; font-weight: 750; line-height: 1.2; letter-spacing: -.035em; }
+.wellbeing-app p { margin: 0; color: var(--life-muted); font-size: 1rem; line-height: 1.6; }
+.mood-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin: .75rem 0 1.2rem; }
+.mood-options button { display: flex; align-items: center; gap: .8rem; min-height: 5rem; padding: 1rem; color: var(--life-text); border: 1px solid var(--life-border); border-radius: 1.3rem; background: var(--life-surface); font-size: 1rem; font-weight: 650; line-height: 1.4; text-align: left; }
+.mood-options button svg { flex: 0 0 auto; color: var(--life-accent); }
+.mood-options button.selected { border-color: var(--life-accent); background: var(--life-tint); }
+.mood-response { padding: 1.25rem; margin-bottom: 1.15rem; background: var(--life-tint); border: 1px solid var(--life-border); border-radius: 1.5rem; }
+.mood-response > span { display: block; color: var(--life-accent); font-size: .875rem; font-weight: 650; line-height: 1.5; }
+.mood-response h3 { margin: .65rem 0 .5rem; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+.wellbeing-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.wellbeing-shortcut { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 1.1rem; border: 1px solid var(--life-border); background: var(--life-surface); color: var(--life-text); border-radius: 1.3rem; text-align: left; }
+.wellbeing-shortcut-icon { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; background: var(--life-soft); color: var(--life-accent); border-radius: 1rem; }
+.wellbeing-shortcut strong { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.wellbeing-shortcut small { font-size: .875rem; font-weight: 450; line-height: 1.5; color: var(--life-muted); }
+.wellbeing-shortcut.blue .wellbeing-shortcut-icon { background: #e1eeff; color: #1557ba; }
+.wellbeing-shortcut.green .wellbeing-shortcut-icon { background: #dff4e9; color: #166047; }
+.wellbeing-shortcut.gold .wellbeing-shortcut-icon { background: #fff1c5; color: #715400; }
+.wellbeing-shortcut.purple .wellbeing-shortcut-icon { background: #eae4ff; color: #6443be; }
+.health-shortcuts { margin-top: .75rem; }
+.health-day-link { display: flex; align-items: center; gap: 1rem; width: 100%; margin-top: 1rem; padding: 1.2rem; border: 1px solid var(--life-border); border-radius: 1.3rem; background: var(--life-soft); color: var(--life-text); text-align: left; }
+.health-day-link > svg { color: var(--life-accent); flex: 0 0 auto; }
+.health-day-link > span { display: grid; gap: .4rem; }
+.health-day-link strong { font-size: 1rem; line-height: 1.4; }
+.health-day-link small { font-size: .875rem; line-height: 1.5; color: var(--life-muted); }
+.wellbeing-app .wellbeing-caption { margin-top: 1.25rem; font-size: .875rem; }
+.iphone-shell[data-theme="dark"] .wellbeing-shortcut.blue .wellbeing-shortcut-icon { background: #233958; color: #a7c9ff; }
+.iphone-shell[data-theme="dark"] .wellbeing-shortcut.green .wellbeing-shortcut-icon { background: #203e35; color: #94dfbd; }
+.iphone-shell[data-theme="dark"] .wellbeing-shortcut.gold .wellbeing-shortcut-icon { background: #43391e; color: #ffda70; }
+.iphone-shell[data-theme="dark"] .wellbeing-shortcut.purple .wellbeing-shortcut-icon { background: #373054; color: #ccb8ff; }
+@media (max-width: 360px) { .mood-options button { gap: .55rem; padding: .8rem; } .wellbeing-shortcut { padding: .9rem; } }

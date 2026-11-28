@@ -1,0 +1,161 @@
+import type { Metadata, Viewport } from "next";
+import { AppViewportGuard } from "../components/app-viewport-guard";
+import "./fonts.css";
+import "./globals.css";
+import "./accounts.css";
+import "./control-center.css";
+import "./screen-lock.css";
+import "./avatar-frames.css";
+import "./life-tools.css";
+import "./everyday.css";
+import "./workspace-redesign.css";
+import "./quick-start.css";
+import "./meal-os.css";
+import "./wallet-os.css";
+import "./papers-os.css";
+import "./departure.css";
+import "./wellbeing.css";
+import "./health-os.css";
+import "./transport-os.css";
+import "./mood-os.css";
+import "./clothing-os.css";
+import "./house-os.css";
+import "./desk-focus.css";
+import "./kitchen-upgrade.css";
+import "./home-utilities.css";
+import "./paper-note.css";
+import "./home-explore.css";
+import "./home-checklist.css";
+import "./home-apps.css";
+import "./home-wallpaper.css";
+import "./today-view.css";
+import "./day-actions.css";
+import "./relief.css";
+import "./day-collage.css";
+import "./task-templates.css";
+import "./today-home.css";
+import "./today-rhythm.css";
+import "./day-activity.css";
+import "./coach-workspace.css";
+import "./app-foundations.css";
+import "./app-viewport.css";
+import "./system-back-gesture.css";
+import "./onboarding.css";
+import "./clothing-bold.css";
+import "./house-genz.css";
+import "./house-cleaning.css";
+import "./house-desk.css";
+import "./desk-decor.css";
+import "./wallet-genz.css";
+import "./wallet-budget.css";
+import "./mood-genz.css";
+import "./today-bold.css";
+import "./records-genz.css";
+import "./packing-genz.css";
+import "./packing-colorfigure.css";
+import "./writing-genz.css";
+import "./pause-buy-genz.css";
+import "./laundry-genz.css";
+import "./laundry-atelier.css";
+import "./laundry-machine.css";
+import "./notes-genz.css";
+import "./transport-genz.css";
+import "./roommate-genz.css";
+import "./moving-genz.css";
+import "./housing-upgrade.css";
+
+import "./pet-genz.css";
+import "./incident-detail.css";
+import "./incident-aurora.css";
+import "./incident-playbook.css";
+import "./incident-life.css";
+import "./incident-tickets.css";
+import "./incident-search.css";
+import "./incident-detail-refresh.css";
+import "./incident-action-flow.css";
+import "./health-aurora.css";
+import "./health-paper-glass.css";
+import "./health-home-cards.css";
+import "./health-shortcuts-refresh.css";
+import "./shopping-paper-glass.css";
+import "./meal-discovery.css";
+import "./task-hub.css";
+import "./task-hub-library.css";
+import "./collections.css";
+import "./saved-library.css";
+import "./profile-workspace.css";
+import "./profile-social.css";
+import "./profile-mobile.css";
+import "./profile-navigation.css";
+import "./profile-models.css";
+import "./home-highlights.css";
+import "./app-library.css";
+import './wellbeing-clarity.css';
+import './privacy-information.css';
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://toi-tu-lap-v78.hongtinh.chatgpt.site"),
+  title: "Tôi Tự Lập — Việc nhỏ, cứ để Cò Vàng lo",
+  description:
+    "Ứng dụng cho đời sống tự lập: sắp xếp công việc, quản lý chi tiêu, chuẩn bị hằng ngày và xử lý tình huống cùng Cò Vàng.",
+  applicationName: "Tôi Tự Lập",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Tôi Tự Lập",
+  },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    title: "Tôi Tự Lập",
+    description: "Hãy dành năng lượng cho những điều thật sự quan trọng. Việc nhỏ, cứ để Cò Vàng lo.",
+    images: [{ url: "/og.png", width: 1731, height: 909, alt: "Tôi Tự Lập và mascot Cò Vàng" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tôi Tự Lập",
+    description: "Việc nhỏ, cứ để Cò Vàng lo.",
+    images: ["/og.png"],
+  },
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  minimumScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#E2EAF8" },
+    { media: "(prefers-color-scheme: dark)", color: "#080A10" },
+  ],
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="vi" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var m=localStorage.getItem("ttl-os-appearance")||"light";var d=m==="dark"||((m==="auto"||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";document.documentElement.dataset.reduceMotion=localStorage.getItem("ttl-os-reduce-motion")||"false"}catch(e){}`,
+          }}
+        />
+      </head>
+      <body
+        className="antialiased"
+      >
+        <AppViewportGuard />
+        {children}
+      </body>
+    </html>
+  );
+}

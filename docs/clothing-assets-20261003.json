@@ -1,0 +1,230 @@
+{
+  "date": "2026-10-03",
+  "purpose": "Original clothing inspiration flat lays; not commercial products or AI try-on.",
+  "assets": [
+    {
+      "id": "clean",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one clean off-white plain short-sleeve crewneck tee; charcoal straight-leg trousers laid full length; one matching pair of plain white low-top sneakers; a small black crossbody bag with its strap visible.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "98ec6ba117231b92b8f57c5bbdfbf6e691e511a6a174a03661a884b73be962be",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Pass visual inspection. Off-white plain short-sleeve tee, full charcoal straight trousers, matching white sneaker pair and black crossbody are visible with clean gaps, realistic seams and fabric. No readable text, logo, body or crop observed.",
+      "site_path": "public/clothing-assets/clean.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 45202,
+      "site_sha256": "1a3b2049b1739c662f0a51471236a9e6181690d059f4790bd1cb78d3551f978e",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    },
+    {
+      "id": "office",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one sky-blue lightweight button-up shirt laid flat; navy straight-leg trousers laid full length; one matching pair of plain black loafers; a black tote bag with both handles visible.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "818ab337cfe13590fca67d72902005d869901aff85432a7f3cccba47f19f95c4",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Pass visual inspection. Sky-blue lightweight button-up, full navy straight trousers, black loafer pair and black tote are entirely visible. Cohesive light-grey background and soft daylight. Shirt is long sleeve; the requested office brief did not prescribe a sleeve length. No readable branding observed.",
+      "site_path": "public/clothing-assets/office.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 37564,
+      "site_sha256": "9e7458cdcf08a7f42c230f94aa3b7157644ff63208c820eed8e2f54b6ddb8501",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    },
+    {
+      "id": "denim",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one indigo denim short-sleeve overshirt laid flat and open; a separate plain white short-sleeve tee clearly positioned beside it, not underneath it; off-white straight-leg trousers laid full length; one matching pair of plain black sneakers; a cream canvas bag with handles visible.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "57141b4861b99491c04fbd341cfdc6fc830dbbd0098184cf7d06b39c282a7ac9",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Usable with composition caveat. Indigo short-sleeve overshirt, separate white tee, full off-white trousers, black sneaker pair and cream canvas bag are all present. The overshirt sleeve slightly overlaps the white tee's left sleeve, so the small-gaps/full-separate-silhouette constraint is imperfect. No readable branding observed.",
+      "site_path": "public/clothing-assets/denim.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 55334,
+      "site_sha256": "8368f687e83cd1dabc0c2c439c1235a57c32d868a611d6853691c969041f4c5c",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    },
+    {
+      "id": "sporty",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one plain cobalt-blue sports jersey, with no numbers and no logos; charcoal-black relaxed full-length trousers; one matching pair of silver-and-white sneakers; a small black crossbody bag with its strap visible.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "adad02923bba9f2f32810ed530b0aebcab45c6e725cd4035fe509b702db69388",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Pass visual inspection. Plain cobalt jersey has no number or logo; full relaxed charcoal-black trousers, matching silver-white sneakers and black crossbody are visible. Strong blue accent, realistic textile and soft neutral studio background. No cropped objects observed.",
+      "site_path": "public/clothing-assets/sporty.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 58002,
+      "site_sha256": "2921f00e223c6e285ad68a7bef7e119de621b21f6ff9936dea41739b7382578b",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    },
+    {
+      "id": "preppy",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one ivory knit vest; a separate plain white short-sleeve collared shirt clearly positioned beside the vest, not underneath it; a charcoal pleated midi skirt with full hem visible; one matching pair of plain black loafers; a small burgundy bag.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "3249d90d59c4c090d701416b3bc83d2b0c14044e19eaeeb0a42a953dd177ea5b",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Usable with branding caveat. Ivory knit vest and separate white short-sleeve collared shirt, full charcoal pleated midi skirt, black loafer pair and burgundy small bag are clear with clean gaps. A very faint embossed squiggle is visible near the upper centre of the burgundy bag; no readable brand can be identified, but strict no-mark review should consider it. No other unwanted text or body observed.",
+      "site_path": "public/clothing-assets/preppy.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 53052,
+      "site_sha256": "b9cb32c860700e8c8b52f5e197b4ae23d5d9cba810d4234f906544733e32fdcf",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    },
+    {
+      "id": "soft",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one pastel-blue loose short-sleeve midi dress laid flat with its full silhouette and hem visible; one matching pair of plain white sneakers; a cream canvas bag with handles visible.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "4d706963d620eb414b5d0b93e3614af58587c416b346364e8f61d87188487b69",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Pass visual inspection. Pastel-blue loose short-sleeve midi dress, matching plain white sneaker pair and cream canvas bag are fully visible. Dress has a subtle waist drawstring and gathered lower tier; realistic light fabric and soft daylight. No readable branding observed.",
+      "site_path": "public/clothing-assets/soft.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 50174,
+      "site_sha256": "71f8579ee8bdbcb7588792dba0fd8e8f656171350a0757a6848e2f77aef94093",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    },
+    {
+      "id": "evening",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one modest black sleeveless midi dress with a high simple neckline, laid flat with its full silhouette and hem visible; one matching pair of plain black low block-heel shoes; a small silver bag; one simple silver necklace laid separately.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "571509a8586ee506730289a40d54c7a4b22adf71caff12dfa207e86e218737f0",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Pass visual inspection. Modest high-neck black sleeveless midi dress, black low block-heel shoe pair, small silver bag and simple silver necklace are all fully visible and separate. Rich fabric detail, soft daylight and cohesive pale-grey backdrop. No readable branding observed.",
+      "site_path": "public/clothing-assets/evening.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 27012,
+      "site_sha256": "a61e963a76283b6c75a83a61fabc06ebdbd105b0dbfd1d4d698329197c35bbcb",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    },
+    {
+      "id": "utility",
+      "prompt": "Use case: product-mockup\nAsset type: original outfit-inspiration catalog photograph\nPrimary request: one photorealistic studio top-down fashion flat lay, portrait 4:5 composition, output 1024 by 1280 pixels.\nScene/backdrop: continuous pale light-grey matte neutral backdrop, subtle realistic surface, cohesive clean catalogue style.\nStyle/medium: real studio product photography, natural fabric grain, believable sewing, gentle creases, soft daylight, subtle contact shadows.\nComposition/framing: exactly one complete outfit; arrange every garment laid flat with its entire outer silhouette visible, full length pieces, both shoes shown as a matching pair; small clean gaps between items. All objects fully inside the frame with a modest margin. Overhead camera, no perspective distortion.\nConstraints: the requested garments and accessories only. Separate garments remain distinct, no hidden items, no cropped edges. All apparel and accessories plain and unbranded.\nAvoid: person, mannequin, human body or body parts, hanger, packaging, props, text, typography, labels, numbers, logos, brand marks, watermark, interface, collage, duplicated clothing, extra shoes. These are original style inspirations, not existing commercial products or reproductions of factual fashion trends.\nSubject: one lightweight olive overshirt laid flat and open; a separate plain white short-sleeve tee clearly positioned beside it, not underneath it; stone-coloured cargo trousers laid full length; one matching pair of grey walking shoes; a black backpack with its full silhouette visible.",
+      "generator": "image_gen.imagegen",
+      "original_dimensions": [
+        1122,
+        1402
+      ],
+      "original_sha256": "37faa4ee65b6e2d6ebf5e97427d3096696035e59bc7bbcff80b3047f4041a9dc",
+      "provenance": {
+        "method": "built-in image_gen.imagegen",
+        "intent": "new original generation",
+        "input_images": [],
+        "generation_requests_for_this_asset": 1,
+        "retries": 0,
+        "variants": 0,
+        "transparent_background": false
+      },
+      "assessment": "Pass visual inspection. Olive lightweight overshirt and separate white tee, full stone cargo trousers, grey walking-shoe pair and black backpack are complete. Plausible pockets, stitching and fabric, neutral backdrop, small object gaps. No readable branding observed.",
+      "site_path": "public/clothing-assets/utility.webp",
+      "site_dimensions": [
+        800,
+        1000
+      ],
+      "site_bytes": 57318,
+      "site_sha256": "21b43b4a0348d5a8b092120c4887c5b1b42b3feaaf026d026c9e9915fac06758",
+      "site_processing": "Format conversion and resize only, no crop or creative edit."
+    }
+  ]
+}

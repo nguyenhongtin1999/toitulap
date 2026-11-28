@@ -1,0 +1,31 @@
+{
+  "reviewedAt": "2026-11-04",
+  "launchTarget": "2027-01-01",
+  "earlyStoreVisibilityAccepted": true,
+  "publisherModel": "unconfirmed-after-retaining-health-features",
+  "gates": {
+    "publisherEligibilityConfirmed": false,
+    "googleDeveloperAccountVerified": false,
+    "appleDeveloperAccountVerified": false,
+    "privacyOperatorAndContactConfirmed": false,
+    "privacyUrlAccessibleWithoutLogin": false,
+    "dataSafetyAndAppPrivacySubmitted": false,
+    "accountDeletionAutomatedTests": true,
+    "accountDeletionLiveRehearsal": false,
+    "nativeNetworkAndSdkAudit": false,
+    "androidSignedBundle": false,
+    "iosSignedBuild": false,
+    "realDeviceAcceptance": false,
+    "backupRestoreDrill": false,
+    "healthEditorialReview": false,
+    "ugcModerationAndBlockingReady": false
+  },
+  "evidence": {
+    "accountDeletionIsolatedWorker": {
+      "date": "2026-11-09",
+      "passed": 7,
+      "failed": 0,
+      "report": "release/account-deletion-rehearsal.json"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+import {GUIDES} from './guides.ts';
+
+export const DAY_RELIEF_TOOLS=[
+ {id:'food',title:'Ăn gì cho đỡ nghĩ?',value:'Món ăn, nguyên liệu, cách nấu ở cùng một chỗ.',app:'meal',view:'recipes',label:'Xem món phù hợp',icon:'meal',tone:'mint',sticker:'meal',tag:'Bữa ăn'},
+ {id:'words',title:'Khó mở lời?',value:'Sửa mẫu theo ý mình, khỏi viết từ đầu.',app:'message',view:'',label:'Mở mẫu lời nhắn',icon:'writing',tone:'pink',sticker:'words',tag:'Lời nhắn'},
+ {id:'bill',title:'Chia tiền cho rõ',value:'Tách phần chung, phần riêng; xem bản đối chiếu.',app:'money',view:'bill',label:'Chia hoá đơn',icon:'money',tone:'blue',sticker:'money',tag:'Tiền bạc'},
+ {id:'pack',title:'Ra cửa đỡ quên',value:'Soạn theo chuyến đi, giữ lại phần đã kiểm tra.',app:'pack',view:'',label:'Xem đồ cần mang',icon:'packing',tone:'violet',sticker:'pack',tag:'Trước khi đi'},
+] as const;
+
+const stories=[
+ {id:'keys',guide:'cnt_home_landing_zone_v1',topic:'Ở trọ & nhà cửa',title:'Ra cửa, đỡ tìm chìa khoá',value:'Trả đồ về một chỗ cố định, lần sau dễ lấy hơn.',peek:'Một khay hoặc móc gần lối ra là đủ để thử. Chọn chỗ kín đáo, không cản cửa.',image:'/house-assets/entry.webp',alt:'Ảnh minh hoạ một khay để đồ trên tủ gần cửa',app:'homecare',view:'',label:'Xem góc để đồ',tone:'blue',sticker:'keys',tag:'Đồ về đúng chỗ'},
+ {id:'roommate',guide:'cnt_communication_shared_space_v1',topic:'Ở ghép',title:'Nhắc chuyện nhỏ, dễ nghe hơn',value:'Nói rõ một chuyện đang vướng, rồi đề nghị cách cùng sửa.',peek:'“Bếp còn chén từ hôm qua, mình khó nấu tối nay. Mình chia nhau dọn trước 7 giờ được không?”',image:'/house-assets/kitchen.webp',alt:'Ảnh minh hoạ một góc bếp có chén trên giá cạnh bồn rửa',app:'message',view:'',label:'Soạn lời theo ý mình',tone:'pink',sticker:'words',tag:'Nói rõ một chuyện'},
+ {id:'food',guide:'cnt_food_shop_3days_v1',topic:'Bữa ăn',title:'Đi chợ, xem tủ lạnh trước',value:'Nhìn đồ đang có, rồi mới chọn thứ cần mua.',peek:'Một nguyên liệu dùng cho vài món quen sẽ giúp danh sách ngắn hơn. Chưa cần chốt cả tuần.',image:'/meal-assets/produce.jpg',alt:'Ảnh minh hoạ nguyên liệu tại sạp chợ',app:'meal',view:'pantry',label:'Xem tủ lạnh của mình',tone:'mint',sticker:'meal',tag:'Xem đồ trước khi mua'},
+ {id:'late',guide:'cnt_work_report_delay_v1',topic:'Đi học & đi làm',title:'Báo chậm, nói cho rõ',value:'Một lời báo ngắn có mốc, đỡ phải giải thích lại.',peek:'Nêu phần đang chậm, ảnh hưởng và một mốc mới thực tế. Không cần viết một lời xin lỗi thật dài.',image:'/checklist-art/focus-v1.webp',alt:'Ảnh minh hoạ góc làm việc có máy tính và sổ ghi chú',app:'message',view:'',label:'Mở mẫu để sửa',tone:'violet',sticker:'work',tag:'Một mốc mới, rõ hơn'},
+ {id:'renew',guide:'cnt_money_recurring_review_v1',topic:'Tiền lặt vặt',title:'Khoản nào đang tự gia hạn?',value:'Xem phí và ngày gia hạn để tự chọn giữ, đổi hay huỷ.',peek:'Mở kênh chính thức của dịch vụ để xem phí và ngày gia hạn. Chưa rõ thì giữ một ghi chú để xem lại.',image:'',alt:'',app:'notes',view:'',label:'Cất một ghi chú',tone:'yellow',sticker:'money',tag:'Rà lại khoản lặp lại'},
+ {id:'support',guide:'cnt_mind_ask_one_support_v1',topic:'Chuyện khó nói',title:'Nhờ một việc cụ thể',value:'Tìm người hỗ trợ mà không cần kể hết mọi chuyện.',peek:'“Bạn có tiện giúp mình xem lại chuyện này không?” Chọn người bạn thấy an toàn; để họ có quyền từ chối.',image:'/assets/mood-corner.webp',alt:'Minh hoạ một góc dịu có sổ, tai nghe và cây xanh',app:'message',view:'',label:'Soạn một lời nhờ',tone:'pink',sticker:'words',tag:'Một lời nhờ nhỏ'},
+] as const;
+export const DAY_RELIEF_STORIES=stories.map(story=>({...story,guideContent:GUIDES.find(guide=>guide.id===story.guide)!}));

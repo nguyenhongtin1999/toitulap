@@ -1,0 +1,109 @@
+/* Giặt đồ joins the established pastel paper and die-cut illustration system. */
+:root .iphone-shell .laundry-genz {
+ --lg-ink:#202227;--lg-muted:#55535e;--lg-paper:#fffdf7;--lg-canvas:#f7f6f1;--lg-soft:#edeaf4;--lg-line:#bcb7c7;
+ --lg-blue:#345bdd;--lg-label:#263a9d;--lg-blue-soft:#e9edff;--lg-yellow:#ffd51e;--lg-lilac:#ddd1fc;--lg-lime:#dbe6ad;--lg-peach:#f6d4ce;--lg-sky:#bedcff;
+ --lg-pop-ink:#202227;--lg-pop-muted:#4b4655;--lg-cut:#ffffff;--lg-shadow:#20222714;
+ --lg-card-shadow:0 0 0 2px var(--lg-cut),0 5px 0 #2022271c,0 12px 20px var(--lg-shadow);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .laundry-genz {
+ --lg-ink:#f5f4ee;--lg-muted:#c0bfcd;--lg-paper:#24252c;--lg-canvas:#191a20;--lg-soft:#30323d;--lg-line:#625d71;--lg-label:#c1cffc;--lg-blue-soft:#293249;--lg-shadow:#00000035;
+}
+:root .iphone-shell .mini-app-screen .laundry-genz {
+ --app-surface:var(--lg-paper);--app-soft:var(--lg-soft);--app-edge:var(--lg-line);--app-line:var(--lg-line);--app-shadow:var(--lg-card-shadow);--app-gutter:18px;
+ --life-surface:var(--lg-paper);--life-soft:var(--lg-soft);--life-border:var(--lg-line);--life-text:var(--lg-ink);--life-muted:var(--lg-muted);--life-accent:var(--lg-label);--life-tint:var(--lg-blue-soft);
+ container-type:inline-size;container-name:laundry;padding:15px 18px 29px;background-color:var(--lg-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;color:var(--lg-ink);line-height:1.6;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .laundry-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell .laundry-genz :is(button,summary):focus-visible {outline:2px solid var(--lg-label);outline-offset:4px}
+:root .iphone-shell .laundry-genz button {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* The appliance still life is decorative; live time is HTML from the existing timer. */
+:root .iphone-shell .laundry-genz-cover {padding:13px 15px;margin:1px 0 25px;border:1px solid #20222740;border-radius:26px;background:var(--lg-lilac);color:#202227;box-shadow:var(--lg-card-shadow)}
+:root .iphone-shell .laundry-genz-tag {display:inline-flex;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#fffdf799;color:#202227;font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.035em}
+:root .iphone-shell .laundry-genz-cover-focus {display:grid;grid-template-columns:minmax(0,1fr) min(46%,158px);gap:6px;align-items:center;margin:10px 0 12px;min-width:0}
+:root .iphone-shell .laundry-genz-cover-focus h2 {margin:0 0 10px;color:#202227;font-size:clamp(1.5rem,8cqw,2rem);font-weight:850;line-height:1.12;letter-spacing:-.06em}
+:root .iphone-shell .laundry-genz-cover-focus h2>span {color:#263a9d}
+:root .iphone-shell .laundry-genz-cover-focus p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.65;text-wrap:pretty}
+:root .iphone-shell .laundry-genz-cover-art {position:relative;min-width:0;padding-bottom:12px;pointer-events:none;user-select:none}
+:root .iphone-shell .laundry-genz-cover-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #20222718);transform:rotate(3deg)}
+:root .iphone-shell .laundry-genz-stamp {position:absolute;right:-5px;bottom:0;width:72px;transform:rotate(-7deg);filter:drop-shadow(0 3px 3px #20222720);pointer-events:none}
+:root .iphone-shell .laundry-genz-stamp>svg {display:block;width:100%;height:auto}
+:root .iphone-shell .laundry-genz-stamp>span {position:absolute;inset:30% 13%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;color:#202227}
+:root .iphone-shell .laundry-genz-stamp strong {font-size:.625rem;font-weight:900;line-height:1.1;letter-spacing:-.035em;white-space:nowrap}
+
+/* Four illustrated options choose a guide, without changing the running countdown. */
+:root .iphone-shell .laundry-genz-picker {margin:24px 0}
+:root .iphone-shell .laundry-genz-section-heading {margin:0 1px 14px}
+:root .iphone-shell .laundry-genz-section-heading>span {display:block;color:var(--lg-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .laundry-genz-section-heading h3 {margin:5px 0 0;color:var(--lg-ink);font-size:1.1875rem;font-weight:800;line-height:1.35;letter-spacing:-.045em}
+:root .iphone-shell .laundry-genz-types {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:root .iphone-shell .laundry-genz-types>button {display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:119px;padding:10px 12px 11px;border:1px solid #20222740;border-radius:20px;background:var(--lg-sky);color:#202227;box-shadow:0 0 0 2px var(--lg-cut),0 4px 0 #2022271c,0 9px 16px var(--lg-shadow);text-align:left}
+:root .iphone-shell .laundry-genz-types>button[data-kind=white] {background:#fffdf7}
+:root .iphone-shell .laundry-genz-types>button[data-kind=delicate] {background:var(--lg-peach)}
+:root .iphone-shell .laundry-genz-types>button[data-kind=unknown] {background:var(--lg-lime)}
+:root .iphone-shell .laundry-genz-types>button[aria-pressed=true] {border-color:#263a9d;background:var(--lg-yellow);box-shadow:inset 0 0 0 1px #263a9d,0 0 0 2px var(--lg-cut),0 4px 0 #263a9d,0 9px 16px var(--lg-shadow)}
+:root .iphone-shell .laundry-genz-types>button:focus-visible {outline-color:#263a9d}
+:root .iphone-shell .laundry-genz-types .laundry-genz-type-art {display:block;flex:none;width:54px;height:50px;pointer-events:none;transform:rotate(-5deg);filter:drop-shadow(0 3px 3px #20222715)}
+:root .iphone-shell .laundry-genz-types button>span {display:grid;gap:4px;min-width:0}
+:root .iphone-shell .laundry-genz-types strong {color:#202227;font-size:.9375rem;font-weight:800;line-height:1.4;letter-spacing:-.035em}
+:root .iphone-shell .laundry-genz-types small {color:#4b4655;font-size:.6875rem;line-height:1.55;font-weight:450;overflow-wrap:anywhere}
+
+/* A paper guide gives each existing step room to read, with no completion marks. */
+:root .iphone-shell .laundry-genz-guide {padding:15px 14px 6px;margin:27px 0 20px;border:1px solid var(--lg-line);border-radius:23px;background:var(--lg-paper);color:var(--lg-ink);box-shadow:var(--lg-card-shadow)}
+:root .iphone-shell .laundry-genz-guide>header {display:grid;grid-template-columns:63px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:15px}
+:root .iphone-shell .laundry-genz-guide-art {display:grid;place-items:center;padding:4px;border:1px dashed #20222740;border-radius:14px;background:var(--lg-lilac);transform:rotate(-4deg);pointer-events:none}
+:root .iphone-shell .laundry-genz-guide-art>.laundry-genz-type-art {display:block;width:53px;height:52px}
+:root .iphone-shell .laundry-genz-guide header>div>span {display:block;color:var(--lg-label);font-size:.5625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .laundry-genz-guide h3 {margin:4px 0 5px;color:var(--lg-ink);font-size:1.1875rem;line-height:1.35;font-weight:800;letter-spacing:-.04em}
+:root .iphone-shell .laundry-genz-guide header p {margin:0;color:var(--lg-muted);font-size:.75rem;line-height:1.6}
+:root .iphone-shell .laundry-genz-guide>ol {padding:0;margin:0;list-style:none;border-top:1px dashed var(--lg-line)}
+:root .iphone-shell .laundry-genz-guide li {display:flex;align-items:flex-start;gap:11px;padding:14px 0;border-bottom:1px solid var(--lg-line)}
+:root .iphone-shell .laundry-genz-guide li:last-child {border:0}
+:root .iphone-shell .laundry-genz-guide li>span {display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #20222735;border-radius:8px;background:var(--lg-lilac);color:#263a9d;font-size:.6875rem;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums;transform:rotate(-3deg)}
+:root .iphone-shell .laundry-genz-guide li:nth-child(2)>span {background:var(--lg-sky);transform:rotate(2deg)}
+:root .iphone-shell .laundry-genz-guide li:nth-child(3)>span {background:var(--lg-lime);transform:rotate(-2deg)}
+:root .iphone-shell .laundry-genz-guide li>p {margin:3px 0 0;flex:1;min-width:0;color:var(--lg-ink);font-size:.9375rem;font-weight:650;line-height:1.6;letter-spacing:-.015em;overflow-wrap:anywhere}
+:root .iphone-shell .laundry-genz-notes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 25px}
+:root .iphone-shell .laundry-genz-notes>article {padding:13px 12px 14px;border:1px solid #20222735;border-radius:18px;background:var(--lg-lime);color:#202227;box-shadow:0 0 0 2px var(--lg-cut),0 3px 0 #20222718}
+:root .iphone-shell .laundry-genz-notes>article:nth-child(2) {background:var(--lg-peach);transform:rotate(1deg)}
+:root .iphone-shell .laundry-genz-notes article>span {display:inline-block;padding:3px 5px;border:1px solid #20222735;border-radius:5px;background:#fffdf799;color:#263a9d;font-size:.5625rem;font-weight:800;line-height:1.6;letter-spacing:.035em}
+:root .iphone-shell .laundry-genz-notes p {margin:9px 0 0;color:#4b4655;font-size:.8125rem;line-height:1.65;overflow-wrap:anywhere}
+
+/* A compact paper timer lives inside the cover, using only the shared countdown. */
+:root .iphone-shell .laundry-genz-timer {padding:10px 12px 11px;margin:12px 0 0;border:1px solid #20222740;border-radius:17px;background:#fffdf7;color:#202227;box-shadow:0 3px 0 #20222718}
+:root .iphone-shell .laundry-genz-timer>header {display:flex;align-items:center;gap:7px;margin-bottom:8px}
+:root .iphone-shell .laundry-genz-timer-icon {display:grid;place-items:center;flex:none;width:27px;height:27px;border:1px solid #20222735;border-radius:7px;background:#ffd51e;color:#263a9d;transform:rotate(-4deg)}
+:root .iphone-shell .laundry-genz-timer h3 {flex:1;min-width:0;margin:0;color:#4b4655;font-size:.6875rem;font-weight:750;line-height:1.5;letter-spacing:-.015em}
+:root .iphone-shell .laundry-genz-timer-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+:root .iphone-shell .laundry-genz-timer-face {display:grid;justify-items:start;gap:3px;min-width:0;color:#263a9d}
+:root .iphone-shell .laundry-genz-timer-face>span {display:inline-flex;align-items:center;gap:5px;color:#55535e;font-size:.625rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .laundry-genz-timer-face>span::before {content:"";display:block;flex:none;width:5px;height:5px;border-radius:50%;background:#55535e}
+:root .iphone-shell .laundry-genz-timer-face[data-running=true]>span::before {background:#345bdd}
+:root .iphone-shell .laundry-genz-timer-face time {display:block;max-width:100%;color:#263a9d;font-size:clamp(1.8rem,10cqw,2.6rem);font-weight:850;line-height:1.08;letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .laundry-genz-timer-face>small {color:#55535e;font-size:.5625rem;font-weight:450;line-height:1.5;letter-spacing:.035em}
+:root .iphone-shell .laundry-genz .laundry-genz-timer-row>.life-primary {display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;max-width:128px;padding:10px 11px;margin:0;border:1px solid #263a9d;border-radius:12px;background:#345bdd;color:#ffffff;box-shadow:0 3px 0 #263a9d;font-size:.75rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .laundry-genz .laundry-genz-timer-row:has(.laundry-genz-timer-face[data-running=true])>.life-primary {border-color:#20222740;background:#ffd51e;color:#202227;box-shadow:0 3px 0 #20222725}
+:root .iphone-shell .laundry-genz-timer button:focus-visible {outline-color:#263a9d}
+:root .iphone-shell .laundry-genz-timer>p {margin:10px 0 0;color:#55535e;font-size:.6875rem;line-height:1.65}
+
+@container laundry (max-width:305px) {
+ :root .iphone-shell .laundry-genz-cover {padding:12px}
+ :root .iphone-shell .laundry-genz-cover-focus {grid-template-columns:minmax(0,1fr) 43%;gap:4px}
+ :root .iphone-shell .laundry-genz-cover-focus h2 {font-size:1.5rem}
+ :root .iphone-shell .laundry-genz-cover-focus p {font-size:.75rem}
+ :root .iphone-shell .laundry-genz-stamp {width:65px;right:-4px}
+ :root .iphone-shell .laundry-genz-types {gap:10px}
+ :root .iphone-shell .laundry-genz-types>button {padding:10px;min-height:116px}
+ :root .iphone-shell .laundry-genz-types .laundry-genz-type-art {width:51px;height:47px}
+ :root .iphone-shell .laundry-genz-types small {font-size:.625rem}
+ :root .iphone-shell .laundry-genz-guide {padding-inline:12px}
+ :root .iphone-shell .laundry-genz-notes {gap:10px}
+ :root .iphone-shell .laundry-genz-notes>article {padding-inline:10px}
+}
+@media (max-width:360px) {
+ :root .iphone-shell .mini-app-screen .laundry-genz {--app-gutter:15px;padding-inline:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell .laundry-genz *, :root .iphone-shell .laundry-genz *::before, :root .iphone-shell .laundry-genz *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+html[data-reduce-motion=true] .iphone-shell .laundry-genz *,html[data-reduce-motion=true] .iphone-shell .laundry-genz *::before,html[data-reduce-motion=true] .iphone-shell .laundry-genz *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}

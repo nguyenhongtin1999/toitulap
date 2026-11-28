@@ -1,0 +1,40 @@
+.departure-app { padding-bottom: 2rem; }
+.departure-app h2 { font-size: clamp(1.65rem, 7vw, 2rem); line-height: 1.2; letter-spacing: -.035em; margin: .75rem 0; }
+.departure-app h3 { margin: 0; font-size: 1.125rem; line-height: 1.4; }
+.departure-app p { font-size: 1rem; line-height: 1.6; margin: .625rem 0 0; color: var(--life-muted); }
+.departure-kicker { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 700; line-height: 1.5; }
+.clothing-cover { overflow: hidden; background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 1.6rem; }
+.clothing-cover img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
+.clothing-cover > div { padding: 1.3rem; }
+.clothing-cover .departure-kicker { color: var(--life-accent); }
+.departure-context { margin: 1.6rem 0; }
+.departure-context .life-chips { margin-bottom: .5rem; }
+.departure-checklist { padding: 1.25rem; background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 1.5rem; }
+.departure-checklist header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.departure-checklist header span { display: block; font-size: .875rem; font-weight: 650; color: var(--life-muted); margin-bottom: .35rem; }
+.departure-checklist header > strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; color: var(--life-accent); }
+.departure-checklist progress { display: block; width: 100%; height: .35rem; margin: 1rem 0 .5rem; accent-color: var(--life-accent); background: var(--life-soft); border: 0; border-radius: 1rem; overflow: hidden; }
+.departure-checklist progress::-webkit-progress-bar { background: var(--life-soft); }
+.departure-checklist progress::-webkit-progress-value { background: var(--life-accent); }
+.departure-checklist progress::-moz-progress-bar { background: var(--life-accent); }
+.departure-app .departure-checklist label { display: flex; align-items: flex-start; gap: .8rem; padding: 1rem 0; margin: 0; border-bottom: 1px solid var(--life-border); cursor: pointer; }
+.departure-checklist label:last-of-type { border: 0; padding-bottom: .4rem; }
+.departure-checklist input { margin-top: .2rem; }
+.departure-checklist label > span { display: grid; gap: .4rem; }
+.departure-checklist label strong { font-size: 1rem; line-height: 1.5; font-weight: 650; }
+.departure-checklist label small { font-size: .875rem; line-height: 1.55; color: var(--life-muted); font-weight: 450; }
+.departure-checklist label:has(input:checked) strong { color: var(--life-muted); }
+.departure-reset { padding: .65rem 0; border: 0; background: transparent; color: var(--life-accent); font-size: .875rem; font-weight: 600; margin-top: .5rem; }
+.departure-tools { display: grid; gap: .6rem; margin-top: 1.25rem; }
+.departure-tool { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 1rem; border: 1px solid var(--life-border); border-radius: 1.125rem; background: var(--life-surface); color: var(--life-text); text-align: left; }
+.departure-tool > svg { color: var(--life-accent); flex-shrink: 0; }
+.departure-tool > span { display: grid; gap: .35rem; }
+.departure-tool strong { font-size: 1rem; line-height: 1.4; }
+.departure-tool small { font-size: .875rem; line-height: 1.5; color: var(--life-muted); }
+.transport-hero { padding: 1.5rem; border-radius: 1.6rem; background: #1d4fba; color: #fff; }
+.transport-hero p { color: #e3ecff; }
+.transport-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 1rem 0 .5rem; }
+.transport-modes button { display: grid; place-items: center; align-content: center; gap: .5rem; min-height: 5.2rem; padding: .65rem .35rem; background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 1rem; color: var(--life-muted); font-size: .875rem; font-weight: 600; line-height: 1.5; }
+.transport-modes button.selected { border-color: var(--life-accent); color: var(--life-accent); background: var(--life-tint); }
+.iphone-shell[data-theme="dark"] .transport-hero { background: #183975; }
+@media (max-width: 360px) { .departure-checklist, .clothing-cover > div, .transport-hero { padding: 1rem; } }

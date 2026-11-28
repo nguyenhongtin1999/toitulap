@@ -1,0 +1,45 @@
+{
+  "reviewedAt": "2026-11-09",
+  "baselineWebVersion": 518,
+  "baselineSource": "0e0093e4a89813d206cb48f238a7d8174cb7cd8a",
+  "baseline": {
+    "passed": 2,
+    "failed": 4
+  },
+  "mode": "local Worker, D1 and R2 emulators",
+  "workerSha256": "af8e932b4a062950b48382ee8fcea14ae3e8aa0232b40361429963d677cae547",
+  "identityProvider": "local fixture; no Firebase account or production request",
+  "migrations": 11,
+  "checks": [
+    {
+      "name": "A01 · từ chối sai chủ tài khoản, xác nhận, nguồn và đăng nhập cũ",
+      "passed": true
+    },
+    {
+      "name": "A02 · khởi động lại giữa chừng; lỗi kho ảnh và dịch vụ đăng nhập giữ đúng tiến độ",
+      "passed": true
+    },
+    {
+      "name": "A03 · đăng ký xong trước: không tạo phiếu xoá trỏ tới một chủ sở hữu rỗng",
+      "passed": true
+    },
+    {
+      "name": "A04 · ghi yêu cầu xoá trước: đăng ký đang chờ không tạo dữ liệu mồ côi",
+      "passed": true
+    },
+    {
+      "name": "A05 · yêu cầu đăng ký đã xác thực không thể tạo lại hồ sơ sau khi xoá xong",
+      "passed": true
+    },
+    {
+      "name": "A06 · sai danh tính tiếp tục không làm gỡ dữ liệu đã lưu",
+      "passed": true
+    },
+    {
+      "name": "A07 · phiếu cũ sai chủ phải được xác nhận lại và có thể tiếp tục đúng",
+      "passed": true
+    }
+  ],
+  "deletionCalls": 7,
+  "productionRehearsal": false
+}

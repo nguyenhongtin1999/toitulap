@@ -1,0 +1,149 @@
+/* Compact native previews. The retained calendar has no overrides in this file. */
+.home-moment{--hm-ink:#232630;--hm-muted:#61626b;--hm-line:#30323f1a;--hm-paper:#fffdf8;--hm-surface:#fffdfa;--hm-accent:#3456a7;container-type:inline-size}
+:root .iphone-shell .widget-carousel .home-moment{position:relative;isolation:isolate;width:100%;height:200px;min-height:200px;overflow:hidden;padding:12px 13px 37px;border:1px solid #ffffffc7;border-radius:24px;background:var(--hm-bg);color:var(--hm-ink);box-shadow:0 5px 14px #20253513,inset 0 1px 0 #ffffff9c}
+.home-moment h2{position:relative;margin:0;color:var(--hm-ink);font-size:clamp(20px,7.2cqi,24px);font-weight:800;line-height:1.15;letter-spacing:-.045em}
+.home-moment h2 em{font-style:normal}
+.moment-kicker{position:relative;z-index:1;display:block;font-size:8px;font-weight:800;line-height:16px;letter-spacing:.065em;white-space:nowrap}
+.moment-top{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:6px}
+.home-moment button{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.home-moment button:active{transform:scale(.98)}
+.home-moment .moment-browse{display:flex;min-height:26px;align-items:center;justify-content:flex-end;gap:3px;margin:-5px 0;padding:0 1px 0 6px;border:0;background:transparent;color:var(--hm-accent);font-size:9px;font-weight:700;white-space:nowrap}
+.moment-browse svg{flex:none}
+.moment-meal{--hm-bg:radial-gradient(ellipse at 100% 0,#ffe4b866,transparent 65%),linear-gradient(130deg,#fffaf0,#f6e9d7);--hm-accent:#8d5229;--hm-meal-arrow:#f6e5c8}
+.moment-meal h2{position:absolute;top:34px;right:13px;left:13px;font-size:clamp(20px,7.8cqi,24px);line-height:1.1;white-space:nowrap}
+.moment-meal h2 em{color:var(--hm-accent)}
+.moment-meal-menu{position:absolute;inset:63px 13px 37px;display:grid;min-width:0;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+.home-moment .moment-meal-row{display:grid;min-width:0;min-height:0;overflow:hidden;grid-template-columns:56px minmax(0,1fr) 24px;gap:8px;align-items:center;padding:3px 7px 3px 3px;border:1px solid var(--hm-line);border-radius:12px;background:var(--hm-paper);color:var(--hm-ink);box-shadow:0 2px 4px #59463309;text-align:left}
+.moment-meal-thumb{position:relative;display:block;min-height:0;align-self:stretch;overflow:hidden;border-radius:8px}
+.moment-meal-thumb img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 58%;pointer-events:none;user-select:none}
+.moment-meal-detail{display:grid;min-width:0;gap:2px}
+.moment-meal-detail strong{display:block;overflow:hidden;font-size:11px;font-weight:750;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.moment-meal-detail small{display:flex;align-items:center;gap:4px;color:var(--hm-muted);font-size:9px;font-weight:500;line-height:1.2;white-space:nowrap}
+.moment-meal-detail small svg{flex:none}
+.moment-meal-arrow{display:grid;width:24px;height:24px;place-items:center;border:1px solid var(--hm-line);border-radius:8px;background:var(--hm-meal-arrow);color:var(--hm-accent)}
+.moment-departure{--hm-bg:radial-gradient(ellipse at 90% 32%,#ffffffcc,transparent 64%),linear-gradient(130deg,#edf4ff,#d5e4fb);--hm-accent:#2d55aa}
+.moment-departure-copy{position:relative;z-index:2;max-width:60%;margin-top:8px}
+.moment-departure-copy h2{font-size:clamp(23px,8.3cqi,27px);line-height:1.02}
+.moment-departure-copy h2 em{color:var(--hm-accent)}
+.moment-departure-copy p{margin:6px 0 0;color:var(--hm-muted);font-size:9.5px;line-height:1.4;white-space:nowrap}
+.moment-departure-art{position:absolute;z-index:1;top:14px;right:8px;width:124px;height:105px;object-fit:contain;transform:rotate(4deg);filter:drop-shadow(0 4px 4px #29477913);pointer-events:none;user-select:none}
+.moment-tools{position:absolute;z-index:3;right:13px;bottom:37px;left:13px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.moment-tools>button{display:flex;min-width:0;min-height:40px;align-items:center;justify-content:center;gap:5px;padding:5px 4px;border:1px solid var(--hm-line);border-radius:12px;background:var(--hm-paper);color:var(--hm-ink);font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 5px #29477909}
+.moment-source-icon{display:block;flex:none;width:24px;height:24px}
+.moment-source-icon .app-glyph{width:24px;height:24px;border-radius:8px;box-shadow:0 2px 4px #24335426,inset 0 1px 0 #ffffff73}
+.moment-source-icon .app-glyph>svg{width:14px;height:14px}
+.moment-space{--hm-bg:#24352f;--hm-ink:#fffdf5;--hm-accent:#ffe18b}
+:root .iphone-shell .widget-carousel .moment-space{border-color:#ffffff76}
+.moment-space-photo,.moment-space-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+.moment-space-photo{z-index:-2;object-fit:cover;object-position:center 55%}
+.moment-space-shade{z-index:-1;background:linear-gradient(90deg,#12251be8,#15271ca1 46%,#15271c0d 100%),linear-gradient(0deg,#15271ca6,transparent 85%)}
+.moment-space>.moment-kicker{color:#fff6d2}
+.moment-space h2{margin-top:12px;color:#fffdf5;font-size:clamp(23px,8.4cqi,29px);line-height:1.05;text-shadow:0 2px 5px #00000024}
+.moment-space h2 em{color:#ffe18b}
+.moment-space-actions{position:absolute;right:13px;bottom:37px;left:13px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.moment-space-actions>button{display:flex;min-width:0;min-height:37px;align-items:center;justify-content:center;gap:5px;padding:0 7px;border:1px solid #fff1c8;border-radius:11px;background:#ffe8a7;color:#2e352c;font-size:10.5px;font-weight:750;white-space:nowrap}
+.moment-space-actions>button+button{border-color:#ffffff70;background:#1b2c25c7;color:#fffdf3;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.moment-situations{--hm-bg:linear-gradient(130deg,#fff5ed,#f2e4ed);--hm-accent:#805273}
+:root .iphone-shell .widget-carousel .moment-situations{display:grid;grid-template-rows:16px 25px minmax(0,1fr);gap:5px}
+.moment-cases{display:grid;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+.moment-cases>button{display:flex;min-width:0;min-height:0;align-items:center;gap:4px;padding:2px 5px 2px 2px;border:1px solid var(--hm-line);border-radius:12px;background:var(--hm-paper);color:var(--hm-ink);text-align:left;box-shadow:0 2px 4px #35253c09}
+.moment-cases img{display:block;width:36px;height:36px;flex:none;object-fit:contain;pointer-events:none;user-select:none}
+.moment-cases>button>span{flex:1;min-width:0;font-size:10.5px;font-weight:700;line-height:1.25}
+.moment-cases>button>svg{flex:none;color:var(--hm-accent)}
+.iphone-shell[data-theme=dark] .home-moment{--hm-ink:#f5f5f1;--hm-muted:#bfc7d5;--hm-line:#e0e7ff21;--hm-paper:#212a3a;--hm-surface:#283249}
+.iphone-shell[data-theme=dark] .moment-meal{--hm-bg:linear-gradient(130deg,#332f2a,#41372b);--hm-accent:#f1cb9b;--hm-paper:#272725;--hm-meal-arrow:#44372b}
+.iphone-shell[data-theme=dark] .moment-departure{--hm-bg:radial-gradient(ellipse at 90% 32%,#729bd124,transparent 64%),linear-gradient(130deg,#25334c,#2e4160);--hm-accent:#bdd4ff;--hm-paper:#1f2c42}
+.iphone-shell[data-theme=dark] .moment-situations{--hm-bg:linear-gradient(130deg,#352d38,#3d3046);--hm-accent:#e2bfdc;--hm-paper:#28222f}
+:root .iphone-shell[data-theme=dark] .widget-carousel .home-moment{border-color:#e0e7ff2b;box-shadow:0 5px 15px #00000029,inset 0 1px 0 #ffffff0b}
+@media(max-height:760px){:root .iphone-shell .widget-carousel .home-moment{height:196px;min-height:196px}}
+@container(max-width:285px){.moment-kicker{font-size:7px}.home-moment .moment-browse{font-size:8px}.moment-departure-art{right:0;width:113px}.moment-tools>button{gap:3px;font-size:9px}.moment-cases>button{gap:2px;padding-right:3px}.moment-cases img{width:30px;height:32px}.moment-cases>button>span{font-size:9.5px}.moment-space-actions>button{font-size:9.5px;gap:3px}}
+
+/* Selected concepts 02, 07, 21, 45 and 66. Keep the retained five slides intact. */
+.moment-promo{--hp-kicker:#7156ac;--hp-cta:#7056b5;--hp-cta-ink:#fff;--hp-preview:#fffefa;--hp-shadow:#39265b1f}
+:root .iphone-shell .widget-carousel .home-moment.moment-promo{padding:0;border:0}
+.moment-promo>.moment-kicker{position:absolute;top:16px;left:18px;right:10px;color:var(--hp-kicker);font-size:7.5px;letter-spacing:.075em}
+.moment-promo-copy{position:absolute;z-index:2;top:39px;left:18px;width:65%}
+.home-moment .moment-promo-copy h2{font-size:clamp(18px,6.6cqi,23px);line-height:1.15;letter-spacing:-.04em}
+.moment-promo-copy p{margin:9px 0 0;color:var(--hm-muted);font-size:clamp(9px,3.1cqi,11px);font-weight:500;line-height:1.4}
+.home-moment .moment-promo-cta{position:absolute;z-index:3;left:18px;bottom:39px;display:inline-flex;max-width:76%;height:26px;align-items:center;justify-content:center;gap:5px;padding:0 10px;border:0;border-radius:8px;background:var(--hp-cta);color:var(--hp-cta-ink);font-size:clamp(9px,3.1cqi,11px);font-weight:750;line-height:1;white-space:nowrap}
+.moment-promo-cta::after{content:"";position:absolute;inset:-9px 0}
+.moment-promo-cta svg{flex:none}
+.moment-promo-art{position:absolute;z-index:1;top:39px;right:-3px;width:42%;height:126px;object-fit:contain;pointer-events:none;user-select:none}
+.moment-tasks{--hm-bg:#eee9ff;--hm-muted:#655c78;--hp-task-back:#d7caee;--hp-task-line:#7056b512}
+.moment-task-content{position:absolute;inset:38px 21px 38px 18px;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px}
+.moment-tasks .moment-promo-copy{position:static;display:flex;min-width:0;width:auto;flex-direction:column;align-items:flex-start}
+.home-moment.moment-tasks .moment-promo-copy h2{font-size:clamp(16px,5.9cqi,21.5px);line-height:1.12}
+.moment-tasks .moment-promo-copy p{margin:7px 0 0;font-size:clamp(9px,2.9cqi,10.5px);line-height:1.35}
+.home-moment.moment-tasks .moment-promo-cta{position:relative;left:auto;bottom:auto;flex:none;max-width:100%;height:26px;margin-top:auto;font-size:clamp(9px,2.9cqi,10.5px)}
+/* The rear sheet belongs to the stack; the opaque face stays above it. */
+.moment-task-stack{position:relative;z-index:1;min-width:0;align-self:center;transform:rotate(-3deg);pointer-events:none}
+.moment-task-stack::before{content:"";position:absolute;z-index:-1;inset:4px -6px -2px 4px;border-radius:13px;background:var(--hp-task-back);transform:rotate(7deg)}
+.moment-task-preview{position:relative;z-index:0;display:grid;min-height:108px;gap:9px;padding:11px 9px;border:1px solid var(--hp-task-line);border-radius:13px;background:var(--hp-preview);box-shadow:0 6px 14px var(--hp-shadow)}
+.moment-task-preview strong{font-size:9.5px;line-height:1.2;white-space:nowrap}
+.moment-task-preview>span{display:flex;align-items:center;gap:6px;color:var(--hm-muted);font-size:9.5px;line-height:1.2;white-space:nowrap}
+.moment-task-preview svg{width:13px;height:13px;flex:none;color:#65a77e}
+.moment-task-preview>span:nth-of-type(2) svg{color:#c5974e}.moment-task-preview>span:nth-of-type(3) svg{color:#6599a8}
+:root .iphone-shell .widget-carousel .moment-pro{--hm-bg:linear-gradient(120deg,#111318,#29292b);--hm-ink:#fff9ec;--hm-muted:#c6bcaa;--hp-kicker:#c8ac75;--hp-cta:#e8c88e;--hp-cta-ink:#24221d}
+.home-moment.moment-pro .moment-promo-copy h2{font-size:clamp(23px,7.6cqi,27px)}
+.moment-pro h2>strong{display:block;margin-top:0;color:#e9c682;font-size:clamp(45px,16cqi,59px);font-weight:800;line-height:1;letter-spacing:-.06em}
+.moment-pro .moment-promo-art{top:29px;right:-6px;width:48%;height:143px}
+.moment-bill{--hm-bg:#e0f0e6;--hm-muted:#526e60;--hp-kicker:#51836c;--hp-cta:#346c53}
+:root .iphone-shell .widget-carousel .moment-bill{--hp-kicker:#51836c;--hp-cta:#346c53}
+.moment-gift{--hm-bg:#f4e3dd;--hm-muted:#756369}
+:root .iphone-shell .widget-carousel .moment-gift{--hp-kicker:#ab7d81;--hp-cta:#9b717a}
+.moment-gift .moment-promo-art{left:0;right:auto;top:37px;width:43%;height:129px}
+.moment-gift .moment-promo-copy{left:45%;width:52%}
+.home-moment.moment-gift .moment-promo-copy h2{font-size:clamp(20px,7.2cqi,26px)}
+.moment-gift .moment-promo-copy p{margin-top:4px}
+.home-moment.moment-gift .moment-promo-cta{left:45%;bottom:37px;max-width:53%;padding:0 8px}
+.moment-repair{--hm-bg:#f2e0d8;--hm-muted:#786259}
+:root .iphone-shell .widget-carousel .moment-repair{--hp-kicker:#ac7f6b;--hp-cta:#a47761}
+.moment-repair .moment-promo-art{top:39px;right:-2px;width:41%;height:126px}
+.widget-carousel-meter{min-width:var(--wc-marks-width,0px)}
+:root .iphone-shell .widget-carousel:has(.widget-carousel-slide.is-active .moment-pro) .widget-carousel-footer{--wc-ink:#f4e7c9;--wc-muted:#bcae8f;--wc-mark:#706d65;--wc-button-ink:#f4e7c9;--wc-button-bg:#ffffff12;--wc-button-border:#f4e7c942;--wc-button-shadow:#00000014}
+:root .iphone-shell .widget-carousel:has(.widget-carousel-slide.is-active .moment-pro) .widget-carousel-mark.is-current{background:var(--wc-ink)}
+.iphone-shell[data-theme=dark] .moment-tasks{--hm-bg:#29223f;--hm-muted:#c5bfd5}
+:root .iphone-shell[data-theme=dark] .widget-carousel .moment-tasks{--hp-kicker:#c8b7fb;--hp-cta:#b4a1ef;--hp-cta-ink:#1e1736;--hp-preview:#373049;--hp-shadow:#00000029;--hp-task-back:#493c64;--hp-task-line:#c1ade52b}
+.iphone-shell[data-theme=dark] .moment-bill{--hm-bg:#213c33;--hm-muted:#bfd5ca}
+:root .iphone-shell[data-theme=dark] .widget-carousel .moment-bill{--hp-kicker:#a9d0b7;--hp-cta:#b6d7a8;--hp-cta-ink:#203f2d}
+.iphone-shell[data-theme=dark] .moment-gift{--hm-bg:#453038;--hm-muted:#d7c0c9}
+:root .iphone-shell[data-theme=dark] .widget-carousel .moment-gift{--hp-kicker:#e5bec7;--hp-cta:#dcb5c2;--hp-cta-ink:#442c35}
+.iphone-shell[data-theme=dark] .moment-repair{--hm-bg:#45322c;--hm-muted:#d9c3b6}
+:root .iphone-shell[data-theme=dark] .widget-carousel .moment-repair{--hp-kicker:#e7bfa8;--hp-cta:#ddbaa0;--hp-cta-ink:#422b1f}
+@container(max-width:285px){.moment-promo>.moment-kicker{left:14px;font-size:6.8px}.moment-promo-copy{left:14px}.home-moment .moment-promo-cta{left:14px;padding:0 8px}.moment-task-content{right:18px;left:14px;gap:10px}.moment-task-preview{padding:11px 7px}.moment-task-preview strong,.moment-task-preview>span{font-size:9px}.moment-task-preview>span{gap:4px}.moment-gift .moment-promo-copy,.home-moment.moment-gift .moment-promo-cta{left:45%}}
+
+.iphone-shell .home-promo-dialog{--ht-bg:#fffcf5;--ht-ink:#293331;--ht-muted:#74776b;--ht-line:#dcded0;--ht-soft:#f1f1e5;--ht-accent:#687d59;--ht-on-accent:#fffdf0;container-type:inline-size;background:var(--ht-bg);color:var(--ht-ink);border-color:var(--ht-line)}
+.iphone-shell .home-repair-dialog{--ht-soft:#f5e7dd;--ht-accent:#95705b;--ht-line:#e2d6ca}
+.home-promo-dialog>header h3{color:var(--ht-ink);font-size:18px}
+.home-tool-intro{display:flex;align-items:center;gap:10px;margin:0 0 18px}
+.home-tool-intro>img{flex:none;width:78px;height:86px;object-fit:contain}
+.home-tool-intro>div{min-width:0}.home-tool-intro span{color:var(--ht-accent);font-size:9px;font-weight:800;letter-spacing:.06em}
+.home-tool-intro h4{margin:5px 0;color:var(--ht-ink);font-size:20px;line-height:1.2;letter-spacing:-.04em}
+.home-tool-intro p,.home-tool-caption{margin:6px 0 0;color:var(--ht-muted);font-size:12px;line-height:1.5}
+.home-tool-form{display:grid;gap:14px}
+.home-tool-form label{display:grid;min-width:0;gap:7px;color:var(--ht-ink);font-size:12px;font-weight:700}
+.home-tool-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+.home-tool-form :is(input,textarea,select){display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:43px;margin:0;padding:10px 11px;border:1px solid var(--ht-line);border-radius:11px;background:var(--ht-bg);color:var(--ht-ink);font:inherit;font-size:16px;font-weight:400;line-height:1.4}
+.home-tool-form :is(input,textarea)::placeholder{color:var(--ht-muted);opacity:.8}
+.home-tool-form input[type=date]{min-inline-size:0;-webkit-min-logical-width:0}
+.home-tool-form textarea{resize:vertical}.home-tool-form :is(input,textarea,select,button):focus-visible{outline:2px solid var(--ht-accent);outline-offset:3px}
+.home-gift-directions{min-width:0;margin:0;padding:0;border:0}
+.home-gift-directions legend{margin:0 0 8px;padding:0;color:var(--ht-ink);font-size:12px;font-weight:700}
+.home-gift-directions>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-gift-directions button{position:relative;display:grid;min-width:0;align-content:start;gap:6px;padding:11px;border:1px solid var(--ht-line);border-radius:13px;background:var(--ht-soft);color:var(--ht-ink);text-align:left;touch-action:manipulation}
+.home-gift-directions button strong{display:block;padding-right:6px;font-size:12px;line-height:1.3}
+.home-gift-directions button small{color:var(--ht-muted);font-size:11px;line-height:1.4}
+.home-gift-directions button[aria-pressed=true]{border-color:var(--ht-accent);box-shadow:inset 0 0 0 1px var(--ht-accent)}
+.home-gift-directions button>svg{position:absolute;top:5px;right:5px;color:var(--ht-accent)}
+.home-tool-error{margin:0;color:var(--danger,#a43b3b);font-size:13px;line-height:1.4}
+.home-promo-dialog .home-tool-save{width:100%;min-height:46px;justify-content:center;border-color:var(--ht-accent);background:var(--ht-accent);color:var(--ht-on-accent);font-size:14px}
+.home-tool-leaving{margin-bottom:15px;padding:12px;border:1px solid var(--ht-line);border-radius:13px;background:var(--ht-soft);font-size:13px}
+.home-tool-leaving>div{display:flex;gap:8px;margin-top:10px}.home-tool-leaving .life-secondary{min-height:40px;flex:1;font-size:12px}
+.home-tool-saved{margin-top:22px;padding-top:15px;border-top:1px solid var(--ht-line)}
+.home-tool-saved summary{min-height:34px;font-size:13px;font-weight:750;touch-action:manipulation}
+.home-tool-saved>div{display:grid;gap:8px;margin-top:9px}
+.home-tool-saved button{display:flex;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--ht-line);border-radius:11px;background:var(--ht-soft);color:var(--ht-ink);text-align:left;touch-action:manipulation}
+.home-tool-saved button>span{display:grid;gap:5px;min-width:0}.home-tool-saved strong{font-size:12px;line-height:1.4;overflow-wrap:anywhere}.home-tool-saved small{color:var(--ht-muted);font-size:11px}.home-tool-saved svg{flex:none}
+.iphone-shell[data-theme=dark] .home-promo-dialog{--ht-bg:#29342f;--ht-ink:#f0eee0;--ht-muted:#c0cbb8;--ht-line:#53634e;--ht-soft:#344332;--ht-accent:#c3d4a7;--ht-on-accent:#2d4026}
+.iphone-shell[data-theme=dark] .home-repair-dialog{--ht-bg:#3c302a;--ht-line:#715745;--ht-soft:#4c3b2e;--ht-accent:#dbb792;--ht-on-accent:#3d2b1d;--ht-muted:#d9c4b3}
+@container(max-width:290px){.home-tool-pair{grid-template-columns:minmax(0,1fr)}.home-tool-intro>img{width:61px;height:75px}.home-tool-intro h4{font-size:18px}.home-gift-directions>div{grid-template-columns:minmax(0,1fr)}}

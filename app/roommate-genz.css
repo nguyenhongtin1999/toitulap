@@ -1,0 +1,117 @@
+/* Ở ghép: a warm shared-home cover, topic cards and the user's private record. */
+:root .iphone-shell .roommate-genz {
+ --rg-ink:#202227;--rg-muted:#55535e;--rg-paper:#fffdf7;--rg-canvas:#f7f6f1;--rg-soft:#edeaf4;--rg-line:#bcb7c7;
+ --rg-blue:#345bdd;--rg-label:#263a9d;--rg-blue-soft:#e9edff;--rg-yellow:#ffd51e;--rg-lilac:#ddd1fc;--rg-lime:#dbe6ad;--rg-peach:#f6d4ce;--rg-sky:#bedcff;
+ --rg-cut:#fffdf7;--rg-shadow:#20222714;--rg-card-shadow:0 0 0 2px var(--rg-cut),0 5px 0 #2022271c,0 12px 20px var(--rg-shadow);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .roommate-genz {
+ --rg-ink:#f5f4ee;--rg-muted:#c0bfcd;--rg-paper:#24252c;--rg-canvas:#191a20;--rg-soft:#30323d;--rg-line:#625d71;--rg-label:#c1cffc;--rg-blue-soft:#293249;--rg-shadow:#00000035;
+}
+:root .iphone-shell .mini-app-screen .roommate-genz {
+ --app-surface:var(--rg-paper);--app-soft:var(--rg-soft);--app-edge:var(--rg-line);--app-line:var(--rg-line);--app-shadow:var(--rg-card-shadow);--app-gutter:18px;
+ --ink:var(--rg-ink);--ink-secondary:var(--rg-muted);--canvas:var(--rg-canvas);--cobalt:var(--rg-label);
+ display:flex;flex-direction:column;gap:25px;min-width:0;container-type:inline-size;container-name:roommate;padding:15px 18px 29px;background-color:var(--rg-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;color:var(--rg-ink);line-height:1.6;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .roommate-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell .roommate-genz button {font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+:root .iphone-shell .roommate-genz button:focus-visible {outline:2px solid var(--rg-label);outline-offset:4px}
+
+/* The illustration carries no status. All counts come from the existing saved selection. */
+:root .iphone-shell .roommate-genz-cover {padding:13px 15px 15px;margin:1px 0 0;border:1px solid #20222740;border-radius:26px;background:var(--rg-peach);color:#202227;box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .roommate-genz-tag {display:inline-flex;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#fffdf7aa;color:#202227;font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.025em}
+:root .iphone-shell .roommate-genz-cover-focus {display:grid;grid-template-columns:minmax(0,1fr) min(46%,158px);gap:6px;align-items:center;margin:12px 0 18px;min-width:0}
+:root .iphone-shell .roommate-genz-cover-focus h2 {margin:0 0 11px;color:#202227;font-size:clamp(1.5rem,8cqw,2rem);font-weight:850;line-height:1.14;letter-spacing:-.055em}
+:root .iphone-shell .roommate-genz-cover-focus h2>span {color:#263a9d}
+:root .iphone-shell .roommate-genz-cover-focus p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.65;text-wrap:pretty}
+:root .iphone-shell .roommate-genz-cover-art {position:relative;min-width:0;padding-bottom:20px;pointer-events:none;user-select:none}
+:root .iphone-shell .roommate-genz-cover-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #20222718);transform:rotate(2deg)}
+:root .iphone-shell .roommate-genz-sticker {position:absolute;right:0;bottom:0;display:flex;gap:5px;align-items:center;padding:7px 8px;border:2px solid #fffdf7;border-radius:9px;background:#ffd51e;color:#202227;box-shadow:0 3px 0 #20222724;transform:rotate(-7deg)}
+:root .iphone-shell .roommate-genz-sticker>svg {flex:none}
+:root .iphone-shell .roommate-genz-sticker>span {font-size:.5625rem;font-weight:650;line-height:1.55;letter-spacing:.01em;white-space:nowrap}
+:root .iphone-shell .roommate-genz-sticker strong {font-weight:900}
+:root .iphone-shell .roommate-genz-record {padding:13px 12px 12px;border:1px solid #20222740;border-radius:16px;background:#fffdf7;color:#202227}
+:root .iphone-shell .roommate-genz-record-top {display:flex;align-items:center;justify-content:space-between;gap:10px}
+:root .iphone-shell .roommate-genz-record-top>div>span {display:block;color:#55535e;font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .roommate-genz-record-top strong {display:block;margin-top:2px;color:#263a9d;font-size:1.75rem;font-weight:850;line-height:1.3;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .roommate-genz-record-top strong>span {margin-left:4px;color:#55535e;font-size:.8125rem;font-weight:650;letter-spacing:0}
+:root .iphone-shell .roommate-genz-record-mark {display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid #20222735;border-radius:12px;background:#ddd1fc;color:#263a9d;transform:rotate(6deg)}
+:root .iphone-shell .roommate-genz-meter {display:flex;gap:5px;margin:12px 0 9px}
+:root .iphone-shell .roommate-genz-meter>span {flex:1;height:8px;border:1px solid #bcb7c7;border-radius:3px;background:#edeaf4}
+:root .iphone-shell .roommate-genz-meter>span[data-checked=true] {border-color:#263a9d;background:#345bdd}
+:root .iphone-shell .roommate-genz-record>p {margin:0;color:#55535e;font-size:.6875rem;line-height:1.65}
+
+/* Four spacious cards keep recording and drafting as distinct, labelled actions. */
+:root .iphone-shell .roommate-genz-section-heading {margin:0 1px 15px}
+:root .iphone-shell .roommate-genz-section-heading>span {display:block;color:var(--rg-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .roommate-genz-section-heading h3 {margin:5px 0 0;color:var(--rg-ink);font-size:1.1875rem;font-weight:800;line-height:1.35;letter-spacing:-.04em}
+:root .iphone-shell .roommate-genz-section-heading p {margin:7px 0 0;color:var(--rg-muted);font-size:.8125rem;line-height:1.65}
+:root .iphone-shell .roommate-genz-topics {display:grid;gap:15px}
+:root .iphone-shell .roommate-genz-topic {min-width:0;padding:13px 13px 12px;border:1px solid #20222740;border-radius:21px;background:var(--rg-lilac);color:#202227;box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .roommate-genz-topic[data-topic=kitchen] {background:var(--rg-yellow)}
+:root .iphone-shell .roommate-genz-topic[data-topic=bills] {background:var(--rg-lime)}
+:root .iphone-shell .roommate-genz-topic[data-topic=guests] {background:var(--rg-sky)}
+:root .iphone-shell .roommate-genz-topic-main {display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;gap:10px;min-height:91px;margin-bottom:12px}
+:root .iphone-shell .roommate-genz-topic-main>div {min-width:0}
+:root .iphone-shell .roommate-genz-topic-number {display:inline-block;padding:3px 5px;border:1px solid #20222735;border-radius:5px;background:#fffdf799;color:#263a9d;font-size:.5625rem;font-weight:800;line-height:1.5;letter-spacing:.04em}
+:root .iphone-shell .roommate-genz-topic-main h4 {margin:7px 0 5px;color:#202227;font-size:1.0625rem;font-weight:800;line-height:1.4;letter-spacing:-.025em}
+:root .iphone-shell .roommate-genz-topic-main p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.6;overflow-wrap:anywhere}
+:root .iphone-shell .roommate-genz-topic-art {display:block;flex:none;width:76px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 3px #20222712)}
+:root .iphone-shell .roommate-genz-topic-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-top:11px;border-top:1px dashed #20222740}
+:root .iphone-shell .roommate-genz-topic-actions>button {display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:46px;padding:10px 7px;border:1px solid #263a9d;border-radius:11px;background:#fffdf7;color:#263a9d;font-size:.75rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .roommate-genz-topic-actions>button>svg {flex:none}
+:root .iphone-shell .roommate-genz-topic-actions>.roommate-genz-check[aria-pressed=true] {background:#263a9d;color:#fffdf7;box-shadow:0 2px 0 #20222725}
+:root .iphone-shell .roommate-genz-topic-actions>.roommate-genz-draft {border-color:#20222740;background:#fffdf7aa}
+:root .iphone-shell .roommate-genz-topic-actions>button:focus-visible {outline-color:#263a9d}
+
+/* Existing tools open on demand; these links don't create bills or chores. */
+:root .iphone-shell .roommate-genz-tools>div {display:grid;gap:10px}
+:root .iphone-shell .roommate-genz-tools>div>button {display:flex;align-items:center;gap:11px;min-width:0;width:100%;padding:12px;border:1px solid var(--rg-line);border-radius:17px;background:var(--rg-paper);color:var(--rg-ink);box-shadow:0 3px 0 var(--rg-shadow);text-align:left}
+:root .iphone-shell .roommate-genz-tool-icon {display:grid;place-items:center;flex:none;width:52px;height:52px;border:1px solid #20222735;border-radius:12px;background:#dbe6ad;transform:rotate(-4deg)}
+:root .iphone-shell .roommate-genz-tools button:nth-child(2) .roommate-genz-tool-icon {background:#ffd51e;transform:rotate(3deg)}
+:root .iphone-shell .roommate-genz-tool-icon>.roommate-genz-topic-art {width:43px;height:43px}
+:root .iphone-shell .roommate-genz-tools button>span:nth-child(2) {display:grid;flex:1;gap:4px;min-width:0}
+:root .iphone-shell .roommate-genz-tools strong {color:var(--rg-ink);font-size:.9375rem;font-weight:750;line-height:1.4}
+:root .iphone-shell .roommate-genz-tools small {color:var(--rg-muted);font-size:.75rem;line-height:1.5}
+:root .iphone-shell .roommate-genz-tools button>svg {flex:none;color:var(--rg-label)}
+
+/* A quiet lilac note and a downloadable paper copy keep ownership explicit. */
+:root .iphone-shell .roommate-genz-boundaries {display:flex;align-items:flex-start;gap:12px;padding:17px 14px;border:1px solid #20222740;border-radius:21px;background:var(--rg-lilac);color:#202227;box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .roommate-genz-boundary-icon {display:grid;place-items:center;flex:none;width:40px;height:43px;margin-top:2px;border:2px solid #fffdf7;border-radius:11px;background:#ffd51e;color:#263a9d;box-shadow:0 3px 0 #20222718;transform:rotate(-6deg)}
+:root .iphone-shell .roommate-genz-boundaries>div {min-width:0}
+:root .iphone-shell .roommate-genz-boundaries>div>span {display:block;color:#263a9d;font-size:.5625rem;font-weight:800;line-height:1.7;letter-spacing:.01em}
+:root .iphone-shell .roommate-genz-boundaries h3 {margin:7px 0 9px;color:#202227;font-size:1.0625rem;font-weight:800;line-height:1.4;letter-spacing:-.025em}
+:root .iphone-shell .roommate-genz-boundaries p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .roommate-genz-export {padding:17px 14px 15px;border:1px solid var(--rg-line);border-radius:21px;background:var(--rg-paper);color:var(--rg-ink);box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .roommate-genz-export-top {display:flex;align-items:center;gap:11px}
+:root .iphone-shell .roommate-genz-export-top>span {display:grid;place-items:center;flex:none;width:45px;height:45px;border:1px dashed #20222755;border-radius:11px;background:#bedcff;color:#263a9d;transform:rotate(-5deg)}
+:root .iphone-shell .roommate-genz-export-top>div {min-width:0}
+:root .iphone-shell .roommate-genz-export-top>div>span {display:block;color:var(--rg-label);font-size:.5625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .roommate-genz-export h3 {margin:4px 0 0;color:var(--rg-ink);font-size:1.0625rem;font-weight:800;line-height:1.4;letter-spacing:-.025em}
+:root .iphone-shell .roommate-genz-export>p {margin:14px 0;color:var(--rg-muted);font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .roommate-genz-export>button {display:flex;align-items:center;gap:8px;width:100%;min-height:49px;padding:12px 11px;border:1px solid #263a9d;border-radius:13px;background:#345bdd;color:#fff;font-size:.875rem;font-weight:750;line-height:1.5;box-shadow:0 3px 0 #263a9d;text-align:left}
+:root .iphone-shell .roommate-genz-export>button>span {flex:1;min-width:0}
+:root .iphone-shell .roommate-genz-export>button>svg {flex:none}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ :root .iphone-shell .roommate-genz button {transition:transform .15s ease,box-shadow .15s ease}
+ :root .iphone-shell .roommate-genz button:hover {transform:translateY(-1px)}
+ :root .iphone-shell .roommate-genz button:active {transform:translateY(1px)}
+}
+@container roommate (max-width:305px) {
+ :root .iphone-shell .roommate-genz-cover {padding-inline:12px}
+ :root .iphone-shell .roommate-genz-cover-focus {grid-template-columns:minmax(0,1fr) 42%;gap:3px}
+ :root .iphone-shell .roommate-genz-topic {padding-inline:11px}
+ :root .iphone-shell .roommate-genz-topic-main {grid-template-columns:minmax(0,1fr) 65px;gap:7px}
+ :root .iphone-shell .roommate-genz-topic-main>.roommate-genz-topic-art {width:65px}
+ :root .iphone-shell .roommate-genz-topic-actions {gap:7px}
+ :root .iphone-shell .roommate-genz-topic-actions>button {gap:4px;padding-inline:5px}
+ :root .iphone-shell .roommate-genz-draft>svg:last-child {display:none}
+ :root .iphone-shell .roommate-genz-boundaries {gap:9px;padding-inline:12px}
+}
+@media (max-width:360px) {
+ :root .iphone-shell .mini-app-screen .roommate-genz {--app-gutter:15px;padding-inline:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell .roommate-genz,:root .iphone-shell .roommate-genz * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+:is(html,.iphone-shell)[data-reduce-motion=true] .roommate-genz,:is(html,.iphone-shell)[data-reduce-motion=true] .roommate-genz * {animation:none!important;transition:none!important;scroll-behavior:auto!important}

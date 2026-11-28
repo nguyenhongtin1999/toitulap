@@ -1,0 +1,244 @@
+/* Readable phone typography and touch targets for the personal profile. */
+.ps-space,.ps-public,.ps-dialog {
+  --pm-body:16px;
+  --pm-label:14px;
+  --pm-small:13px;
+  --pm-caption:12px;
+  font-size:var(--pm-body);
+  line-height:1.65;
+}
+/* Keep the owner's identity card at the v454 scale from profile-social.css. */
+.ps-space>.ps-profile-card {line-height:1.5;margin-bottom:20px}
+.ps-public .ps-cover-stamp {font-size:9px;letter-spacing:1.3px}
+.ps-public .ps-persona {padding:0 18px 20px}
+.ps-public .ps-persona .pr-avatar-row {gap:10px;min-height:88px;margin-top:-32px}
+.ps-public .ps-persona .pr-avatar {width:88px;height:88px;min-width:88px}
+.ps-persona .ps-avatar-decorate {
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  min-width:0;min-height:39px;padding:6px 0 6px 6px;margin:0 0 3px;
+  border:0;border-radius:0;background:transparent;color:var(--ps-strong);
+  font-size:11px;font-weight:600;line-height:1.5;
+}
+.ps-avatar-decorate-icon {
+  position:relative;display:grid;place-items:center;flex:none;
+  width:23px;height:24px;
+}
+.ps-avatar-decorate-icon>svg:first-child {width:18px;height:18px;transform:rotate(-10deg)}
+.ps-avatar-decorate-icon>svg:last-child {position:absolute;right:-1px;top:0;width:8px;height:8px}
+.ps-avatar-decorate>span:nth-child(2) {white-space:nowrap}
+.ps-avatar-decorate>svg {width:11px;height:11px;flex:none;opacity:.65}
+@media(hover:hover) {
+  .ps-avatar-decorate:hover>span:nth-child(2) {text-decoration:underline;text-underline-offset:4px}
+}
+.ps-public .ps-name-row {margin-top:16px;gap:12px}
+.ps-public .ps-name-row h2 {font-size:30px;line-height:1.3;letter-spacing:-1px}
+.ps-public .ps-name-row>button {width:44px;height:44px}
+.ps-public .ps-name-row>button svg {width:20px;height:20px}
+.ps-public .pr-bio {font-size:16px;line-height:1.7;margin-top:10px}
+:is(.ps-public,.ps-space .pr-content) .ps-interest-row {gap:8px;margin-top:12px}
+:is(.ps-public,.ps-space .pr-content) .ps-interest-row>span,
+:is(.ps-public,.ps-space .pr-content) .ps-interest-row>button {
+  font-size:13px;padding:7px 10px;border-radius:9px;line-height:1.5;
+}
+:is(.ps-public,.ps-space .pr-content) .ps-interest-row>button {min-height:44px;gap:6px;font-size:14px}
+:is(.ps-public,.ps-space .pr-content) .ps-interest-row>button svg {width:15px;height:15px}
+:is(.ps-space,.ps-public) .pr-section-head {gap:12px;margin-bottom:12px;min-height:44px}
+:is(.ps-space,.ps-public) .pr-section-head h3 {font-size:18px;line-height:1.4;letter-spacing:-.4px}
+:is(.ps-space,.ps-public) .pr-section-head>span {font-size:12px;gap:5px}
+:is(.ps-space,.ps-public) .pr-section-head>span svg {width:13px;height:13px}
+:is(.ps-space,.ps-public) .pr-section-head>button {min-width:44px;min-height:44px;margin:0}
+.ps-highlights {margin:2px 0 24px}
+.ps-highlights .pr-section-head h3 {display:flex;flex-direction:column;gap:4px}
+.ps-highlights .pr-section-head h3>span {font-size:12px;margin:0;line-height:1.5}
+.ps-highlights .pr-section-head h3 {min-width:0}
+.ps-space .ps-highlight-add {display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--ps-line);border-radius:14px;background:var(--ps-paper);color:var(--ps-strong);box-shadow:0 3px 10px #25273a06}
+.ps-space .ps-highlight-add:active {background:var(--ps-tint)}
+.ps-highlight-empty {min-height:124px;padding:16px;gap:12px;border-radius:18px}
+.ps-highlight-empty strong {font-size:16px;line-height:1.5;letter-spacing:-.3px}
+.ps-highlight-empty small {font-size:13px;line-height:1.6;margin-top:6px}
+.ps-highlight-empty .ps-mini-collage {width:56px;transform:scale(.92);transform-origin:left center}
+.ps-highlight-chevron {flex:none;color:var(--ps-strong)}
+.ps-highlight-scroll {--ps-highlight-width:140px;--ps-highlight-height:176px;gap:12px;padding:3px 1px 8px}
+.ps-highlight {flex-basis:var(--ps-highlight-width);height:var(--ps-highlight-height);border-radius:15px}
+.ps-highlight-label {font-size:14px;padding:22px 9px 9px;line-height:1.5}
+.ps-highlight-label small {font-size:11px;line-height:1.5;gap:4px}
+.ps-highlight-new {
+  --ps-add-line:#92959f66;
+  gap:12px;padding:16px 12px;border:1px dashed var(--ps-add-line);
+  background:var(--profile-soft);color:var(--ps-muted);
+  box-shadow:none;text-align:center;
+  transition:border-color .2s,background-color .2s;
+}
+.ps-highlight-new>span {
+  width:42px;height:42px;margin:0;border:0;border-radius:50%;
+  background:var(--ps-paper);color:var(--ps-muted);box-shadow:0 2px 7px #1a1d2908;
+}
+.ps-highlight-new strong {font-size:13px;font-weight:500;line-height:1.5}
+[data-theme=dark] .ps-highlight-new {--ps-add-line:#bcc0ce55}
+@media(hover:hover) {
+  .ps-highlight-new:hover {border-color:var(--ps-muted);background:var(--profile-surface)}
+}
+.ps-private-shelf {margin-bottom:14px}
+.ps-library-links {gap:12px}
+.ps-library-links>button,.ps-library-links>button.identity-saved-entry {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:46px auto;
+  align-items:start;gap:12px 8px;min-height:145px;padding:15px 14px;border-radius:18px;
+}
+.ps-library-links>button>span:first-child {grid-column:1;grid-row:1}
+.ps-library-links>button>span:nth-child(2) {grid-column:1/-1;grid-row:2;min-width:0}
+.ps-library-links>button>svg {grid-column:2;grid-row:1;align-self:center;width:17px;height:17px}
+.ps-library-links strong {font-size:16px;line-height:1.5;letter-spacing:-.3px}
+.ps-library-links small {font-size:13px;line-height:1.6;margin-top:5px}
+.ps-folder-mini {width:52px;height:46px}
+.ps-folder-mini>.cf-folder {width:50px;transform:translate(-1px,0) rotate(-6deg)}
+.ps-saved-mini {width:43px;height:46px;border-radius:11px}
+.ps-saved-mini>svg {width:30px;height:30px}
+.ps-social-links {margin-bottom:16px;gap:12px}
+.ps-social-links>button {min-height:46px;font-size:14px;gap:7px;border-radius:12px}
+.ps-social-links>button>svg:first-child {width:18px;height:18px}
+.ps-social-links small {font-size:12px}
+.ps-tabs {grid-template-columns:1.45fr .65fr 1.05fr .85fr;margin-bottom:18px}
+.ps-tabs>button {font-size:14px;gap:5px;min-height:52px;padding:12px 2px}
+.ps-tabs>button>svg {width:15px;height:15px}
+.ps-space .pr-content {gap:18px}
+.ps-composer-card {padding:14px 14px 0;border-radius:18px}
+.ps-composer-card>button {font-size:16px;min-height:48px;gap:12px}
+.ps-composer-card .pr-small-avatar {width:38px;height:38px;font-size:13px}
+.ps-composer-card>div {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;padding:4px 0}
+.ps-composer-card>div>button {min-height:44px;font-size:13px;gap:6px}
+.ps-composer-card>div>button>svg {width:16px;height:16px;flex:none}
+.ps-feed-filters {gap:8px}
+.ps-feed-filters>button {font-size:14px;min-height:44px;padding:8px 12px;border-radius:10px}
+.ps-feed-filters h3 {font-size:18px}
+.ps-feed-filters h3>span {font-size:14px}
+.ps-feed-controls>button {width:44px;height:44px;flex:none}
+.ps-empty {padding:24px 12px 30px}
+.ps-empty .pr-empty-art {margin-bottom:20px;transform:scale(1.1)}
+.ps-empty h3 {font-size:20px;line-height:1.5;letter-spacing:-.6px}
+.ps-empty p {font-size:15px;line-height:1.75;max-width:320px;margin:10px 0 20px}
+.ps-empty>button {min-height:48px;padding:12px 15px;font-size:14px;gap:8px;border-radius:12px}
+:is(.ps-space,.ps-public) .pr-post {padding:18px 16px;border-radius:20px}
+:is(.ps-space,.ps-public) .pr-post>header {gap:10px}
+:is(.ps-space,.ps-public) .pr-post>header strong {font-size:15px;line-height:1.5}
+:is(.ps-space,.ps-public) .pr-post>header small {font-size:12px;line-height:1.6;margin-top:4px}
+:is(.ps-space,.ps-public) .pr-small-avatar {width:38px;height:38px;font-size:13px}
+:is(.ps-space,.ps-public) .pr-post>header>button {width:44px;height:44px;margin:0 -6px 0 0}
+:is(.ps-space,.ps-public) .pr-post-body {font-size:16px!important;line-height:1.75!important}
+:is(.ps-space,.ps-public) .ps-moment-status .pr-post-body {font-size:21px!important;line-height:1.65!important}
+.ps-moment-meta {margin:14px 0 10px;gap:7px}
+.ps-moment-meta>span {font-size:12px;padding:5px 8px;gap:5px;border-radius:7px}
+:is(.ps-space,.ps-public) .pr-post>footer {gap:16px;margin-top:16px;padding-top:8px;flex-wrap:wrap}
+:is(.ps-space,.ps-public) .pr-post>footer>span,:is(.ps-space,.ps-public) .pr-post>footer>button {font-size:13px;min-height:40px;gap:6px}
+.ps-space .pr-composer {padding:15px 14px;gap:12px}
+.ps-space .pr-composer strong {font-size:15px;line-height:1.6}
+.ps-space .pr-composer small {font-size:13px;line-height:1.6;margin-top:4px}
+.ps-space .pr-note-glyph {width:40px;height:40px}
+.ps-space .pr-note,.ps-space .pr-about {padding:18px 16px;border-radius:18px}
+.ps-space .pr-note>header,.ps-space .pr-note>header>small {font-size:12px;line-height:1.6}
+.ps-space .pr-note>p {font-size:16px;line-height:1.75;margin:14px 0}
+.ps-space .pr-note>footer>span,.ps-space .pr-note>footer>button {font-size:12px;line-height:1.6;min-height:40px}
+.ps-space .pr-about h3 {font-size:18px;line-height:1.5}
+.ps-space .pr-about>header {gap:9px;margin-bottom:14px}
+.ps-space .pr-about>header>button {min-width:44px;min-height:44px}
+.ps-space .pr-about>p {font-size:16px;line-height:1.75}
+.ps-space .pr-about dl>div {font-size:14px;line-height:1.7;padding:12px 0;gap:14px}
+.ps-space .pr-about dt {flex:0 1 44%}
+.ps-space .pr-about dd {min-width:0;flex:1}
+.ps-space .pr-about-line {font-size:14px;gap:8px;line-height:1.7}
+.ps-space .pr-friend-code {font-size:14px;letter-spacing:.6px}
+.ps-space .pr-about-hint {font-size:13px;line-height:1.7;margin-top:12px}
+.ps-space .pr-about-hint>svg {width:14px;height:14px;vertical-align:middle}
+.ps-space .pr-text-link,.ps-share-panel .pr-text-link {min-height:44px;font-size:14px!important;line-height:1.6;gap:8px}
+.ps-milestones summary {font-size:16px;min-height:58px;padding:16px;gap:10px}
+.ps-milestones summary small {font-size:14px}
+.ps-milestones>div {gap:12px;padding:0 16px 16px}
+.ps-milestones .pr-done {padding:12px;gap:10px}
+.ps-milestones .pr-done strong {font-size:14px;line-height:1.7}
+.ps-space .pr-caption {font-size:14px;line-height:1.75}
+:is(.ps-space,.ps-public) .pr-more {font-size:14px!important;min-height:48px;padding:12px;gap:8px}
+.ps-space .pr-notice {font-size:14px;line-height:1.7;padding:14px;flex-wrap:wrap}
+.ps-space .pr-notice>button {font-size:14px;min-height:44px}
+.ps-space .pr-loading {font-size:14px;line-height:1.7}
+.ps-space .pr-search {min-height:48px;padding-inline:12px;gap:10px}
+.ps-space .pr-search>button {min-width:44px;min-height:44px}
+/* Dialogs use the same reading scale; fields remain 16px to avoid iOS zoom. */
+.ps-form {font-size:16px;gap:22px;line-height:1.7}
+.ps-dialog .ps-form {gap:22px}
+.ps-dialog .ps-kind button {font-size:14px;min-height:44px}
+.ps-dialog .ps-field,.ps-dialog label.ps-field {font-size:14px;line-height:1.6;gap:9px}
+.ps-dialog .ps-field small,.ps-dialog .ps-form small,.ps-dialog .ps-count {font-size:12px;line-height:1.7}
+.ps-dialog .ps-field :is(input:not([type=file]),textarea,select) {font-size:16px;min-height:48px;padding:12px}
+.ps-dialog .ps-field-pair {gap:12px}
+.ps-dialog .ps-audience legend {font-size:14px;margin-bottom:10px}
+.ps-dialog .ps-audience button {font-size:13px;min-height:82px;gap:8px;padding:12px 5px;line-height:1.5}
+.ps-dialog .ps-audience button>svg:first-child {width:18px;height:18px}
+.ps-dialog .ps-audience>small {font-size:12px;line-height:1.7}
+.ps-dialog .ps-moods {gap:8px;padding-bottom:8px}
+.ps-dialog .ps-moods button {font-size:14px;min-height:44px;padding:9px 11px;gap:7px}
+.ps-dialog .ps-photo-add {font-size:13px;gap:7px}
+.ps-dialog .ps-photo-picker>div>button {width:36px;height:36px}
+.ps-dialog .ps-pin {padding:14px;gap:14px}
+.ps-dialog .ps-pin strong {font-size:15px}
+.ps-dialog .ps-pin small {font-size:12px;line-height:1.7;margin-top:3px}
+.ps-dialog .ps-help,.ps-dialog .ps-error {font-size:13px;line-height:1.75}
+.ps-dialog .ps-submit>small {font-size:12px;line-height:1.6}
+.ps-dialog .ps-submit>button {font-size:16px;min-height:50px;border-radius:13px;gap:8px}
+.ps-dialog .ps-themes {gap:8px;justify-content:space-between;max-width:284px;padding:3px}
+.ps-dialog .ps-themes>button {width:44px;height:44px;flex:none}
+.ps-dialog .ps-interests {gap:8px}
+.ps-dialog .ps-interests>button {min-height:44px;font-size:14px;padding:10px 12px;gap:5px}
+.ps-dialog .ps-custom-interest>button {width:46px;height:48px}
+.ps-dialog .ps-cover-upload {font-size:12px;min-height:44px;padding:9px;gap:6px}
+.ps-dialog .ps-remove-photos {gap:12px;margin-top:-14px;min-height:44px}
+.ps-dialog .ps-remove-photos>button {font-size:13px;min-height:44px}
+.ps-dialog .ps-discard h4,.ps-dialog .ps-share-panel>h4 {font-size:23px;line-height:1.4}
+.ps-dialog .ps-discard>p,.ps-dialog .ps-share-panel>p {font-size:16px;line-height:1.75}
+.ps-dialog .pr-dialog-actions>button,.pr-post-dialog .pr-dialog-actions>button {font-size:15px;min-height:48px;line-height:1.6}
+.ps-dialog .ps-public-link {font-size:14px;min-height:48px;padding:11px;line-height:1.6}
+.ps-dialog .pr-more {font-size:14px!important;min-height:48px;padding:12px}
+.ps-dialog .ps-lightbox>button {width:44px;height:44px}
+.ps-dialog .ps-lightbox>span {font-size:13px;padding:4px 9px}
+.ps-dialog .ps-detail-meta>strong {font-size:16px}
+.ps-dialog .ps-detail-meta>small {font-size:13px;gap:6px}
+.ps-dialog .ps-detail-body {font-size:17px;line-height:1.75}
+.ps-dialog .ps-mood-label {font-size:14px;padding:6px 10px}
+.pr-post-dialog .pr-post-menu>button {font-size:16px;min-height:58px;gap:12px}
+.pr-post-dialog .pr-post-editor {font-size:15px;line-height:1.75}
+.pr-post-dialog .pr-post-editor blockquote {font-size:15px;line-height:1.7}
+/* The shared profile uses the same typography without owner-only controls. */
+.ps-public .ps-status-bubble {font-size:13px!important;min-height:44px;padding:10px;line-height:1.6}
+.ps-public .ps-public-nav {font-size:14px;min-height:56px;padding:12px 16px}
+.ps-public .ps-public-nav>small {font-size:11px}
+.ps-public .ps-public-counts {font-size:14px;gap:24px;flex-wrap:wrap}
+.ps-public .ps-public-counts strong {font-size:25px}
+.ps-public .ps-public-meta {font-size:14px;line-height:1.75;padding:14px 4px}
+.ps-public .ps-public-tabs>button {font-size:15px;min-height:48px;padding:11px}
+.ps-public .ps-public-empty {font-size:16px;line-height:1.75}
+.ps-public .ps-public-link {font-size:14px;min-height:48px;padding:10px}
+/* Keep the Avatar destination readable as well as the entry point. */
+.pr-workspace .frame-option strong {font-size:14px;line-height:1.5}
+.pr-workspace .frame-option small {font-size:12px;line-height:1.5}
+.pr-workspace .frame-preview-caption p,.pr-workspace .frame-premium-note {font-size:14px;line-height:1.7}
+.pr-workspace .frame-collection-heading h3 {font-size:18px}
+@media(max-width:360px) {
+  .ps-public .ps-persona {padding-inline:16px}
+  .ps-persona .ps-avatar-decorate {font-size:10px;gap:5px}
+  .ps-public .ps-name-row h2 {font-size:28px}
+  .ps-tabs>button {font-size:13px;gap:4px}
+  .ps-tabs>button>svg {width:13px;height:13px}
+  .ps-highlight-empty {padding:14px;gap:10px}
+  .ps-highlight-empty strong {font-size:15px}
+  .ps-library-links {gap:10px}
+  .ps-library-links>button,.ps-library-links>button.identity-saved-entry {padding:14px 12px;gap:10px 6px}
+  .ps-library-links strong {font-size:15px}
+  .ps-library-links small {font-size:12px}
+  .ps-composer-card {padding:12px 12px 0}
+  .ps-composer-card>div>button {font-size:12px;gap:5px}
+  .ps-composer-card>div>button>svg {width:15px;height:15px}
+  .ps-dialog .ps-field-pair {grid-template-columns:minmax(0,1fr)}
+}
+.app-profile .mini-app-header .mini-app-heading strong {font-size:18px;line-height:1.35}
+.app-profile .mini-app-header .mini-app-heading>span {font-size:12px;line-height:1.5}
+:is(.ps-space,.ps-public) .pr-section-head h3>span {font-size:13px}
+.ps-highlight-label small {font-size:12px}
+.ps-public .ps-public-nav>small {font-size:12px}

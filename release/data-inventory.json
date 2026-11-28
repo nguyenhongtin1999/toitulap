@@ -1,0 +1,426 @@
+{
+  "reviewedAt": "2026-11-04",
+  "basis": "Source inventory, not native network traffic measurement",
+  "accountRecordCount": 43,
+  "accountRecords": [
+    {
+      "key": "ttl-life-clothing-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "clothing",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-consent-v1",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-diary-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "diary",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-finance-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "finance",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-guides-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "guides",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-home-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "home",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-moving-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "moving",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-packing-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "packing",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-pantry-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "pantry",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-papers-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "papers",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-pets-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "pets",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-shopping-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "shopping",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-life-writing-v1",
+      "guest": "Browser localStorage",
+      "member": "Device by owner; account only with explicit group consent",
+      "consentGroup": "writing",
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-action-profile",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-appearance",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-calendar-checks",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-checklists-v1",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-coach-history-v1",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-collections-v1",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-completed",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-custom-reminders",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-day-mode",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-documents",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-first-relief-seen-v1",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-home-apps",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-home-wallpaper",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-incident-tickets",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-laundry-receipts-v1",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-menu-large-text",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-notification-dismissed",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-notification-read",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-offline-pack",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-pack-checks",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-quick-captures",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-quick-favorites",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-reduce-motion",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-roommate-agreements",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-saved-items",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-saved-weekly-insight",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-tool-state",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-user-profile",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-widgets",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    },
+    {
+      "key": "ttl-os-widgets-layout-version",
+      "guest": "Browser localStorage",
+      "member": "Account sync for members",
+      "consentGroup": null,
+      "sensitivity": "May contain personal data or sensitive free text; classify actual use",
+      "source": "lib/account-data.mjs; lib/life-records.mjs; components/life-workspace.tsx"
+    }
+  ],
+  "deviceStores": [
+    {
+      "store": "ttl-guest-data-v1",
+      "scope": "guest application records"
+    },
+    {
+      "store": "ttl-life-device-v1:<owner>",
+      "scope": "life tools and consent"
+    },
+    {
+      "store": "ttl-pending-v1:<owner>:<tab>",
+      "scope": "unsent changes and recovery"
+    },
+    {
+      "store": "ttl-screen-pin-v1:<owner>",
+      "scope": "salted PIN verifier; not full-data encryption"
+    },
+    {
+      "store": "ttl-clothing-before-upgrade-v1:<owner>",
+      "scope": "legacy wardrobe backup"
+    },
+    {
+      "store": "ttl-profile-model-decor-v1:<owner>",
+      "scope": "model decoration preferences"
+    },
+    {
+      "store": "IndexedDB toi-tu-lap-music",
+      "scope": "owner tracks and collections, binary audio"
+    },
+    {
+      "store": "IndexedDB toi-tu-lap-recent-screens",
+      "scope": "owner screen snapshots, may include private UI content"
+    },
+    {
+      "store": "sessionStorage ttl-delete-ticket-v1:<owner>",
+      "scope": "random deletion continuation capability; no Firebase token stored here"
+    }
+  ],
+  "serverStores": [
+    "D1 accounts/account_data/account_files and community/checklist tables",
+    "R2 uploaded account and community images",
+    "Firebase Authentication identities",
+    "D1 account_deletions/account_deletion_files only while deletion is incomplete",
+    "D1 account_deletion_generation contains one global counter, without personal identifiers",
+    "D1 account_uploads while an upload is active or a blob cleanup needs retry; unresolved operations prevent deletion completion"
+  ],
+  "providers": [
+    {
+      "name": "Firebase/Google",
+      "purpose": "authentication, email/SMS/provider login"
+    },
+    {
+      "name": "Cloudflare",
+      "purpose": "application delivery, D1, R2"
+    },
+    {
+      "name": "OpenAI",
+      "purpose": "optional online checklist analysis after disclosure and per-request consent"
+    },
+    {
+      "name": "browser speech provider",
+      "purpose": "voice transcription if chosen; provider depends on browser"
+    },
+    {
+      "name": "Open-Meteo / official fuel sources",
+      "purpose": "city weather and public fuel data"
+    }
+  ],
+  "unverified": [
+    "production SDK/network traffic",
+    "hosting access gate for a public privacy URL",
+    "operator identity/contact",
+    "infrastructure logs and backup retention",
+    "native permissions and data paths on actual devices"
+  ]
+}

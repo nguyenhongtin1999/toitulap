@@ -1,0 +1,403 @@
+/* Restore the compact, blurred Control Center and keep every control app-native. */
+.system-overlay.control-center {
+  display: flex;
+  flex-direction: column;
+  padding: max(48px, calc(28px + env(safe-area-inset-top))) 17px max(15px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  color: #fff;
+  background: #242638;
+}
+.iphone-shell[data-theme="dark"] .control-center .overlay-blur-bg {
+  background: radial-gradient(circle at 93% 0%, #66446f 0, transparent 40%), radial-gradient(circle at 5% 55%, #213e6b 0, transparent 46%), linear-gradient(150deg, #272538, #111b2c 60%, #222137);
+  filter: none;
+}
+.control-center .overlay-blur-bg { pointer-events: none; }
+.control-center .cc-header {
+  flex: none;
+  gap: 14px;
+  min-height: 64px;
+  padding: 0 2px 8px;
+}
+.control-center .cc-header .cc-heading { display: flex; min-width: 0; flex-direction: row; align-items: center; gap: 12px; }
+.control-center .cc-heading-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgba(154,112,0,.15);
+  border-radius: 16px;
+  background: #ffdb43;
+  color: #302508;
+  box-shadow: inset 0 1px 0 #fff8, 0 7px 15px rgba(165,128,15,.13);
+}
+.control-center .cc-header h2 { margin: 0; font-size: 26px; line-height: 1.1; letter-spacing: -.045em; font-weight: 760; overflow-wrap: anywhere; }
+.control-center .cc-header > .cc-close {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff29;
+  border-radius: 15px;
+  background: #ffffff18;
+  color: #fff;
+  box-shadow: 0 3px 10px #090e1926;
+  backdrop-filter: blur(15px);
+}
+.control-center .cc-header > .cc-close:hover { background: #ffffff27; }
+.control-center .cc-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 1px 20px;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.control-center .cc-content::-webkit-scrollbar { display: none; }
+.control-center button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.control-center :is(button,select):focus-visible { outline: 3px solid #ffdc65; outline-offset: 2px; }
+.control-center .cc-header > button:focus-visible { outline: 2px solid #b8c8e9; outline-offset: 3px; box-shadow: 0 0 0 4px #45557a55; }
+.control-center button { transition: background .18s ease, transform .18s ease; }
+.control-center button:active { transform: scale(.97); }
+.control-center .cc-glass,
+.control-center .control-shortcuts button {
+  border: 1px solid #ffffff31;
+  background: #171b2aba;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 12px 28px #070b1b2e;
+  backdrop-filter: blur(24px) saturate(1.1);
+  -webkit-backdrop-filter: blur(24px) saturate(1.1);
+}
+.cc-mosaic { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-template-rows: repeat(2, 87px); gap: 9px; }
+.cc-today { grid-row: span 2; display: flex; min-width: 0; flex-direction: column; padding: 11px 9px 7px; border-radius: 24px; }
+.cc-eyebrow { display: block; padding-left: 4px; color: #d6dbee; font-size: .75rem; font-weight: 800; letter-spacing: .09em; }
+.cc-today button { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; min-height: 63px; color: #f6f8ff; text-align: left; }
+.cc-today button + button { border-top: 1px solid #ffffff26; }
+.cc-today button > span:nth-child(2) { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.cc-today button strong, .cc-mini strong { font-size: .85rem; line-height: 1.25; font-weight: 680; }
+.cc-today button small, .cc-mini small { overflow: hidden; color: #c1c8dc; font-size: .72rem; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.cc-today button > svg:last-child { flex: none; color: #b4bfd5; }
+.cc-round { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 50%; }
+.cc-blue { background: #3c69bd; color: #fff; }
+.cc-violet { background: #7863c0; color: #fff; }
+.cc-yellow { background: #ffda5e; color: #242b3a; }
+.cc-pink { background: #9c5488; color: #fff; }
+.cc-mini { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 10px; border-radius: 23px; color: #f6f8ff; text-align: left; }
+.cc-mini > span:last-child { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.cc-mini .cc-round { width: 36px; height: 36px; }
+
+.control-center .cc-music {
+  position: relative;
+  overflow: hidden;
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 93% -24%, #bb83dc7a, transparent 45%),
+    radial-gradient(circle at 4% 108%, #4768bd77, transparent 55%),
+    linear-gradient(145deg, #292a4ded, #171b33f2 66%, #20283ced);
+}
+.cc-music::after { position: absolute; top: -55px; right: -48px; width: 166px; height: 166px; border: 1px solid #ffffff18; border-radius: 50%; box-shadow: 0 0 0 24px #ffffff08, 0 0 0 50px #ffffff07; content: ""; pointer-events: none; }
+.cc-music > * { position: relative; z-index: 1; }
+.cc-music-top, .cc-music-top > div, .cc-music-record, .cc-music-controls, .cc-music-tools, .cc-music-volume, .cc-music-queue-toggle { display: flex; align-items: center; }
+.cc-music-top { justify-content: space-between; gap: 8px; }
+.cc-music-top > div { min-width: 0; gap: 6px; color: #f8f9ff; font-size: .75rem; font-weight: 800; letter-spacing: .07em; white-space: nowrap; }
+.cc-music-top > div > svg { color: #ffe07a; }
+.cc-music-local { padding: 3px 5px; border: 1px solid #ffffff25; border-radius: 5px; color: #c7cbe5; font-size: .58rem; letter-spacing: .03em; }
+.cc-music-add { display: flex; flex: none; align-items: center; gap: 3px; min-height: 35px; padding: 4px 8px; border: 1px solid #ffffff2a; border-radius: 11px; background: #ffffff16; color: #f7f6ff; font-size: .72rem; font-weight: 670; }
+.cc-music-add:disabled, .cc-music-empty button:disabled { opacity: .55; cursor: wait; }
+.cc-music-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cc-music-record { min-width: 0; gap: 12px; margin: 13px 0 11px; }
+.cc-music-art { position: relative; display: grid; flex: none; width: 64px; height: 64px; place-items: center; overflow: hidden; border: 1px solid #ffffff58; border-radius: 18px; background: radial-gradient(circle at 22% 16%, #f7d179, #bc74ae 36%, #614a9d 72%, #273777); box-shadow: inset 0 1px 0 #ffffff80, 0 9px 20px #10102577; }
+.cc-music-art::before { position: absolute; inset: 8px; border: 1px solid #ffffff65; border-radius: 50%; box-shadow: inset 0 0 0 8px #161a4055, inset 0 0 0 12px #ffffff3c, 0 0 0 3px #ffffff28; content: ""; }
+.cc-music-art.playing::before { animation: cc-record-spin 5s linear infinite; background: conic-gradient(from 0deg,#ffffff18,transparent 23%,#ffffff38 28%,transparent 33%,#ffffff24 67%,transparent); }
+.cc-music-art span { z-index: 1; display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #252a4abf; color: #ffebac; }
+@keyframes cc-record-spin { to { transform: rotate(360deg); } }
+.cc-music-caption { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.cc-music-caption > span { color: #efdcaf; font-size: .66rem; font-weight: 800; letter-spacing: .11em; }
+.cc-music-caption strong { overflow: hidden; color: #fff; font-size: 1rem; line-height: 1.25; font-weight: 730; text-overflow: ellipsis; white-space: nowrap; }
+.cc-music-caption small { overflow: hidden; color: #ced3e9; font-size: .73rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.cc-music-track-number { align-self: flex-start; flex: none; padding: 4px 6px; border-radius: 7px; background: #ffffff20; color: #e7e9f4; font-size: .68rem; font-variant-numeric: tabular-nums; }
+.cc-music-progress input, .cc-music-volume input { display: block; width: 100%; height: 5px; margin: 0; border-radius: 99px; appearance: none; background: linear-gradient(to right,#ffe28b 0 var(--music-progress),#ffffff43 var(--music-progress) 100%); cursor: pointer; }
+.cc-music-progress input::-webkit-slider-thumb, .cc-music-volume input::-webkit-slider-thumb { width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; appearance: none; background: #ffe18a; box-shadow: 0 1px 5px #0007; }
+.cc-music-progress input::-moz-range-thumb, .cc-music-volume input::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: #ffe18a; }
+.cc-music-progress input:disabled { opacity: .5; cursor: default; }
+.cc-music-progress > div { display: flex; justify-content: space-between; margin-top: 7px; color: #c4cce2; font-size: .68rem; font-variant-numeric: tabular-nums; }
+.cc-music-controls { justify-content: space-between; gap: 5px; margin-top: 1px; }
+.cc-music-controls button { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border-radius: 50%; color: #e3e8f7; }
+.cc-music-controls button.selected { color: #ffe285; background: #ffffff17; }
+.cc-music-controls .cc-music-play { width: 52px; height: 52px; background: linear-gradient(150deg,#fff3bf,#ffd56d); color: #25263a; box-shadow: inset 0 1px 0 #fff, 0 7px 15px #090d2480; }
+.cc-music-tools { justify-content: space-between; gap: 10px; margin-top: 5px; padding-top: 10px; border-top: 1px solid #ffffff2a; }
+.cc-music-volume { flex: 1; min-width: 0; gap: 7px; }
+.cc-music-volume button { display: grid; flex: none; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #e0e6f5; }
+.cc-music-volume input { max-width: 100px; }
+.cc-music-queue-toggle { flex: none; gap: 5px; min-height: 36px; padding: 4px 8px; border: 1px solid #ffffff2c; border-radius: 10px; color: #e8ebf7; font-size: .73rem; }
+.cc-music-queue-toggle.open { background: #ffffff24; }
+.cc-music-empty { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #ffffff30; }
+.cc-music-empty button { display: flex; flex: none; align-items: center; gap: 5px; min-height: 42px; padding: 7px 11px; border-radius: 12px; background: #ffe081; color: #24283a; font-size: .78rem; font-weight: 740; }
+.cc-music-empty > span { color: #cbd1e9; font-size: .7rem; line-height: 1.35; text-align: right; }
+.cc-music-queue { margin-top: 12px; padding-top: 12px; border-top: 1px solid #ffffff30; }
+.cc-music-queue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.cc-music-queue-head strong { font-size: .85rem; }
+.cc-music-queue-head small { color: #c8d0e5; font-size: .69rem; }
+.cc-music-queue-list { max-height: 210px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff55 transparent; }
+.cc-music-queue-list > div { display: flex; align-items: center; gap: 4px; min-width: 0; border-radius: 12px; }
+.cc-music-queue-list > div.active { background: #ffffff18; }
+.cc-music-queue-list > div > button:first-child { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 51px; padding: 6px; color: #fff; text-align: left; }
+.cc-music-queue-list > div > button:first-child > span:first-child { display: grid; flex: none; width: 26px; place-items: center; color: #ffe58e; font-size: .7rem; }
+.cc-music-queue-list > div > button:first-child > span:last-child { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.cc-music-queue-list strong, .cc-music-queue-list small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-music-queue-list strong { font-size: .77rem; }
+.cc-music-queue-list small { color: #c4cbe0; font-size: .68rem; }
+.cc-music-remove { display: grid; flex: none; width: 38px; height: 42px; place-items: center; color: #d5d8e7; }
+.cc-music-queue p { margin: 9px 0 1px; color: #c6cce0; font-size: .68rem; line-height: 1.4; }
+.cc-music-message { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin: 8px 0 0; color: #e8e9ff; font-size: .73rem; }
+.cc-music-message.error { color: #ffe2b6; }
+.cc-music-message button { width: 24px; height: 24px; color: inherit; font-size: 1.1rem; }
+
+.cc-player { margin-top: 10px; padding: 12px 15px 10px; border-radius: 23px; }
+.cc-player-head, .cc-player-main, .cc-sound { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cc-player-head > span:first-child { display: flex; align-items: center; gap: 6px; color: #d7dcf2; font-size: .75rem; font-weight: 800; letter-spacing: .09em; }
+.cc-player-head > span:last-child { color: #d1d6e7; font-size: .75rem; }
+.cc-player-head .cc-running { color: #ffe184 !important; }
+.cc-player-main { margin: 8px 0; }
+.cc-player-detail { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; color: #fff; text-align: left; }
+.cc-player-detail strong { font-size: 2.15rem; line-height: 1.1; font-weight: 680; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.cc-player-detail small { display: flex; align-items: center; max-width: 100%; overflow: hidden; color: #c4cce0; font-size: .75rem; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+.cc-player-detail small svg { flex: none; }
+.cc-play { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: #ffdb60; color: #20283a; box-shadow: inset 0 1px 0 #fff8, 0 5px 18px #0003; }
+.cc-sound { padding-top: 7px; border-top: 1px solid #ffffff24; }
+.cc-sound > span { display: flex; align-items: center; gap: 6px; color: #d1d9ee; font-size: .75rem; }
+.cc-sound select { max-width: 52%; padding: 6px 22px 6px 9px; border: 1px solid #ffffff30; border-radius: 10px; background: #ffffff22; color: #fff; font: inherit; font-size: .75rem; cursor: pointer; }
+.cc-sound option { color: #172033; }
+.cc-lock { display: grid; grid-template-columns: 43px minmax(0,1fr) auto; align-items: center; gap: 8px 10px; margin-top: 10px; padding: 12px 13px; border-radius: 22px; }
+.cc-lock-symbol { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #ffe9ac52; border-radius: 14px; background: linear-gradient(145deg,#ffe6a0,#d6a654); color: #222845; box-shadow: 0 5px 17px #0003; }
+.cc-lock-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.cc-lock-copy > span { color: #efdcae; font-size: .62rem; font-weight: 800; letter-spacing: .065em; }
+.cc-lock-copy strong { color: #fff; font-size: .91rem; line-height: 1.25; }
+.cc-lock-copy small { overflow: hidden; color: #c7cde1; font-size: .72rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.cc-lock-main { min-height: 37px; padding: 0 10px; border-radius: 11px; background: #ffdc7b; color: #26304a; font-size: .75rem; font-weight: 800; white-space: nowrap; box-shadow: inset 0 1px 0 #fff9, 0 5px 15px #0002; }
+.cc-lock-manage { display: flex; grid-column: 2 / -1; justify-content: flex-end; align-items: center; gap: 9px; margin-top: -1px; color: #a8b2ce; }
+.cc-lock-manage button { min-height: 29px; padding: 2px 5px; color: #e0e5f3; font-size: .72rem; font-weight: 670; }
+.control-center .appearance-panel { margin-top: 10px; }
+.control-center .appearance-copy span,
+.control-center .control-mode-panel > div:first-child span { color: #cbd1e1; font-size: .7rem; }
+.control-center .appearance-copy strong,
+.control-center .control-mode-panel > div:first-child strong { font-size: .86rem; }
+.control-center .appearance-switch button { min-height: 52px; font-size: .75rem; }
+.control-center .appearance-switch button span { color: inherit; font-size: .75rem; letter-spacing: 0; }
+.control-center .control-mode-panel { min-height: 76px; }
+.control-center .day-mode-switch.dark-switch { width: 168px; height: 50px; }
+.control-center .day-mode-switch button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .74rem; }
+.control-center .day-mode-switch button span { color: inherit; font-size: .74rem; letter-spacing: 0; }
+.control-center .day-mode-switch button.active { color: #172033; }
+.control-center .control-shortcuts { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+.control-center .control-shortcuts button { min-height: 74px; padding: 7px 2px; border-radius: 18px; }
+.control-center .control-shortcuts span { color: #f4f7ff; font-size: .75rem; letter-spacing: 0; }
+.control-center .cc-account { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 61px; margin-top: 10px; padding: 10px 13px; border-radius: 18px; color: #f6f8ff; text-align: left; }
+.cc-account > svg:first-child { flex: none; color: #ffde75; }
+.cc-account > span { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.cc-account strong { font-size: .85rem; font-weight: 690; }
+.cc-account small { color: #c6cce0; font-size: .73rem; }
+.cc-account .cc-sync-warning { color: #ffd886; }
+.cc-account > svg:last-child { flex: none; color: #bac2d5; }
+
+@media (max-width: 360px) {
+  .system-overlay.control-center { padding-right: 13px; padding-left: 13px; }
+  .cc-mosaic { gap: 7px; }
+  .cc-today button > svg:last-child { display: none; }
+  .cc-today button strong, .cc-mini strong { font-size: .78rem; }
+  .cc-mini { gap: 6px; padding: 7px; }
+  .cc-mini .cc-round { width: 32px; height: 32px; }
+  .cc-lock { grid-template-columns: 38px minmax(0,1fr) auto; gap: 7px; padding: 10px; }
+  .cc-lock-symbol { width: 38px; height: 38px; }
+  .cc-lock-main { padding: 0 8px; }
+  .control-center .appearance-panel { grid-template-columns: 74px minmax(0,1fr); padding-right: 8px; padding-left: 9px; }
+  .control-center .day-mode-switch.dark-switch { width: 151px; }
+  .cc-music-local { display: none; }
+  .cc-music { padding: 12px; }
+  .cc-music-art { width: 56px; height: 56px; }
+  .cc-music-add span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .control-center button { transition: none; }
+  .cc-music-art.playing::before { animation: none; }
+}
+
+/* The player stays small until its library is opened. */
+.control-center .cc-music { padding: 11px 13px 10px; }
+.cc-music-top > div.cc-music-actions { display: flex; gap: 5px; letter-spacing: 0; }
+.cc-music-top .cc-music-add, .cc-music-library-button { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 30px; padding: 3px 7px; border: 1px solid #ffffff30; border-radius: 9px; background: #ffffff16; color: #f7f7ff; font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.cc-music-library-button.open { background: #ffffff2b; }
+.cc-music-record { gap: 9px; margin: 8px 0 9px; }
+.cc-music-art { width: 46px; height: 46px; border-radius: 13px; }
+.cc-music-art::before { inset: 6px; box-shadow: inset 0 0 0 5px #161a4055, inset 0 0 0 8px #ffffff3c, 0 0 0 2px #ffffff28; }
+.cc-music-art span { width: 22px; height: 22px; }
+.cc-music-caption { gap: 1px; }
+.cc-music-caption > span { overflow: hidden; font-size: .6rem; text-overflow: ellipsis; white-space: nowrap; }
+.cc-music-caption strong { font-size: .89rem; }
+.cc-music-caption small { font-size: .69rem; }
+.cc-music-track-number { font-size: .62rem; }
+.cc-music-progress > div { margin-top: 4px; font-size: .63rem; }
+.cc-music-controls { justify-content: center; gap: clamp(8px, 5vw, 20px); margin-top: 3px; }
+.cc-music-controls button { width: 32px; height: 32px; }
+.cc-music-controls .cc-music-play { width: 38px; height: 38px; }
+.cc-music-controls button:disabled { opacity: .45; cursor: default; }
+.cc-music-library { margin-top: 9px; padding-top: 10px; border-top: 1px solid #ffffff32; }
+.cc-music-library-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.cc-music-library-head > strong { font-size: .81rem; }
+.cc-music-library .cc-music-volume { flex: none; gap: 4px; }
+.cc-music-library .cc-music-volume button { width: 25px; height: 25px; }
+.cc-music-library .cc-music-volume input { width: 66px; }
+.cc-music-tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 3px; padding: 3px; border: 1px solid #ffffff1e; border-radius: 11px; background: #060c2252; }
+.cc-music-tabs button { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 33px; border-radius: 8px; color: #cbd2e8; font-size: .72rem; font-weight: 690; }
+.cc-music-tabs button.active { background: #ffffff28; color: #fff; box-shadow: 0 2px 9px #070b2140; }
+.cc-music-tabs button span { color: inherit; font-size: .63rem; opacity: .7; }
+.cc-music-list, .cc-music-collections { max-height: 210px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff60 transparent; }
+.cc-music-list { margin-top: 7px; }
+.cc-music-collections { margin-top: 8px; }
+.cc-music-list > div { display: flex; align-items: center; min-width: 0; border-radius: 10px; }
+.cc-music-list > div.active { background: #ffffff16; }
+.cc-music-list > div > button:first-child { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 5px 6px; color: #fff; text-align: left; }
+.cc-music-row-icon { display: grid; flex: none; width: 27px; place-items: center; color: #ffe590; font-size: .7rem; }
+.cc-music-list > div > button:first-child > span:last-child, .cc-music-collections button > span:nth-child(2) { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 2px; }
+.cc-music-list strong, .cc-music-list small, .cc-music-collections strong, .cc-music-collections small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-music-list strong, .cc-music-collections strong { font-size: .75rem; }
+.cc-music-list small, .cc-music-collections small { color: #c5cce2; font-size: .66rem; }
+.cc-music-list .cc-music-remove { flex: none; width: 33px; height: 40px; color: #ced5e6; }
+.cc-music-collections button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 51px; padding: 5px; border-radius: 11px; color: #f7f9ff; text-align: left; }
+.cc-music-collections button + button { border-top: 1px solid #ffffff1c; }
+.cc-music-collection-art { display: grid; flex: none; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: linear-gradient(145deg,#8e76c2,#344f88); color: #fff1bf; }
+.cc-music-new { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 37px; margin-top: 8px; border: 1px dashed #ffffff65; border-radius: 10px; color: #fff0ba; font-size: .74rem; font-weight: 750; }
+.cc-music-form { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+.cc-music-form input { flex: 1; min-width: 0; height: 37px; padding: 0 9px; border: 1px solid #ffffff57; border-radius: 9px; outline: none; background: #0c17398a; color: #fff; font: inherit; font-size: .75rem; }
+.cc-music-form input:focus { border-color: #c0d2ff; box-shadow: 0 0 0 2px #aec9ee48; }
+.cc-music-form button { display: grid; min-width: 36px; height: 37px; place-items: center; border-radius: 9px; background: #ffffff25; color: #fff; font-size: .73rem; }
+.cc-music-form button[type="submit"] { padding: 0 10px; background: #ffdf83; color: #24304b; font-weight: 800; }
+.cc-music-collection-head { display: flex; align-items: center; gap: 5px; min-width: 0; margin-top: 8px; }
+.cc-music-collection-head > button { display: grid; flex: none; width: 29px; height: 30px; place-items: center; border-radius: 9px; color: #e5e9f8; }
+.cc-music-collection-head > span { display: flex; align-items: center; gap: 6px; min-width: 0; color: #ffe49e; }
+.cc-music-collection-head strong { overflow: hidden; color: #fff; font-size: .81rem; text-overflow: ellipsis; white-space: nowrap; }
+.cc-music-collection-head small { flex: none; color: #c5cce2; font-size: .67rem; }
+.cc-music-collection-actions { display: flex; align-items: center; gap: 5px; margin: 7px 0 2px; }
+.cc-music-collection-actions button { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 34px; padding: 4px 8px; border: 1px solid #ffffff30; border-radius: 9px; color: #f1f3ff; font-size: .7rem; white-space: nowrap; }
+.cc-music-collection-actions button:first-child { background: #ffdc7b; color: #222a3b; font-weight: 770; }
+.cc-music-collection-actions button:disabled { opacity: .5; }
+.cc-music-check { display: grid; flex: none; width: 19px; height: 19px; place-items: center; border: 1px solid #bac9e2; border-radius: 6px; }
+.cc-music-check.checked { border-color: #ffe39d; background: #ffe39d; color: #253552; }
+.cc-music-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; padding: 8px; border-radius: 10px; background: #753e4a75; font-size: .7rem; }
+.cc-music-confirm span { flex: 1 1 100%; }
+.cc-music-confirm button { padding: 5px 12px; border-radius: 7px; background: #ffffff2c; color: #fff; font-weight: 700; }
+.cc-music-hint, .cc-music-storage { margin: 8px 2px 2px; color: #c5cde3; font-size: .68rem; line-height: 1.4; }
+.cc-music-storage { margin-top: 12px; padding-top: 8px; border-top: 1px solid #ffffff22; }
+
+/* Light mode uses daylight glass and navy ink throughout the entire center. */
+.iphone-shell[data-theme="light"] .system-overlay.control-center {
+  color: #182744;
+  background: #e9eef8;
+}
+.iphone-shell[data-theme="light"] .control-center .overlay-blur-bg {
+  background: radial-gradient(circle at 92% 3%, #ffe6b3 0, transparent 38%), radial-gradient(circle at 0% 46%, #dce3ff 0, transparent 49%), radial-gradient(circle at 82% 86%, #f5dfea 0, transparent 43%), linear-gradient(160deg,#f8faff,#eaf1fb 56%,#f6f2f8);
+  filter: none;
+}
+.iphone-shell[data-theme="light"] .control-center .overlay-blur-bg::after { background: linear-gradient(180deg,#ffffff29,#dce6f119); backdrop-filter: blur(20px) saturate(1.1); }
+.iphone-shell[data-theme="light"] .control-center .cc-header h2 { color: #142342; }
+.iphone-shell[data-theme="light"] .control-center .cc-header > .cc-close { border-color: rgba(43,58,79,.11); background: rgba(255,255,255,.91); color: #17202e; box-shadow: 0 3px 10px rgba(38,50,70,.06); }
+.iphone-shell[data-theme="light"] .control-center .cc-header > .cc-close:hover { background: #fff; }
+.iphone-shell[data-theme="light"] .control-center .cc-header > button:focus-visible { outline-color: #5573a7; box-shadow: 0 0 0 4px #839ec540; }
+@media (max-width: 359px) {
+  .control-center .cc-header h2 { font-size: 21px; }
+  .control-center .cc-header .cc-heading { gap: 9px; }
+}
+.iphone-shell[data-theme="light"] .control-center .cc-glass,
+.iphone-shell[data-theme="light"] .control-center .control-shortcuts button {
+  border-color: #ffffffed;
+  background: #ffffffbe;
+  box-shadow: inset 0 1px 0 #fff, 0 9px 23px #51648c20;
+  backdrop-filter: blur(25px) saturate(1.15);
+}
+.iphone-shell[data-theme="light"] .control-center :is(.cc-eyebrow,.cc-player-head > span:first-child,.appearance-copy span,.control-mode-panel > div:first-child span) { color: #627396; }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-today button,.cc-mini,.cc-player-detail,.cc-account,.control-mode-panel,.control-shortcuts button) { color: #213351; }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-today button small,.cc-mini small,.cc-player-head > span:last-child,.cc-player-detail small,.cc-sound > span,.cc-account small,.cc-account > svg:last-child) { color: #667895; }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-today button > svg:last-child,.cc-account > svg:first-child) { color: #476cad; }
+.iphone-shell[data-theme="light"] .control-center .cc-today button + button { border-color: #e1e8f1; }
+.iphone-shell[data-theme="light"] .control-center .cc-blue { background: #dbeaff; color: #3165ac; }
+.iphone-shell[data-theme="light"] .control-center .cc-lock { border-color: #ffffffed; background: #ffffffbe; box-shadow: inset 0 1px 0 #fff, 0 9px 23px #51648c20; }
+.iphone-shell[data-theme="light"] .control-center .cc-lock-copy > span { color: #8a682d; }
+.iphone-shell[data-theme="light"] .control-center .cc-lock-copy strong { color: #1b2d4d; }
+.iphone-shell[data-theme="light"] .control-center .cc-lock-copy small { color: #647795; }
+.iphone-shell[data-theme="light"] .control-center .cc-lock-main { background: #263f72; color: #fff; box-shadow: 0 5px 13px #33518a33; }
+.iphone-shell[data-theme="light"] .control-center .cc-lock-manage { color: #8695aa; }
+.iphone-shell[data-theme="light"] .control-center .cc-lock-manage button { color: #425d88; }
+.iphone-shell[data-theme="light"] .control-center .cc-violet { background: #ece4fc; color: #7452ad; }
+.iphone-shell[data-theme="light"] .control-center .cc-yellow { background: #fff0c7; color: #9a6726; }
+.iphone-shell[data-theme="light"] .control-center .cc-pink { background: #fce5f0; color: #a24e80; }
+.iphone-shell[data-theme="light"] .control-center .cc-music {
+  border-color: #ffffff;
+  background: radial-gradient(circle at 97% -18%,#d9e3ff,transparent 48%), radial-gradient(circle at 2% 110%,#fce6e8,transparent 51%),linear-gradient(135deg,#fffefaed,#f6f8ffed 65%,#f8f2ffed);
+  box-shadow: inset 0 1px 0 #fff,0 12px 30px #516b9428;
+}
+.iphone-shell[data-theme="light"] .control-center .cc-music::after { border-color: #7f98c01f; box-shadow: 0 0 0 24px #7395c10c,0 0 0 50px #7395c108; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-top > div:first-child,
+.iphone-shell[data-theme="light"] .control-center .cc-music-caption strong,
+.iphone-shell[data-theme="light"] .control-center .cc-music-library-head,
+.iphone-shell[data-theme="light"] .control-center .cc-music-list > div > button:first-child,
+.iphone-shell[data-theme="light"] .control-center .cc-music-collections button,
+.iphone-shell[data-theme="light"] .control-center .cc-music-collection-head strong { color: #1b2d4d; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-top > div:first-child svg { color: #ae792e; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-caption > span,
+.iphone-shell[data-theme="light"] .control-center .cc-music-collection-head > span { color: #956a45; }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-music-caption small,.cc-music-progress > div,.cc-music-list small,.cc-music-collections small,.cc-music-collection-head small,.cc-music-hint,.cc-music-storage) { color: #647795; }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-music-add,.cc-music-library-button,.cc-music-track-number,.cc-music-collection-actions button,.cc-music-form button) { border-color: #dce4f1; background: #ffffffa9; color: #395375; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-library-button.open { background: #e5edff; color: #315aa0; }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-music-library,.cc-music-storage) { border-color: #dae3ef; }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-music-progress input,.cc-music-volume input) { background: linear-gradient(to right,#678dcc 0 var(--music-progress),#dce5f2 var(--music-progress) 100%); }
+.iphone-shell[data-theme="light"] .control-center :is(.cc-music-progress input::-webkit-slider-thumb,.cc-music-volume input::-webkit-slider-thumb) { background: #678dcc; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-controls button { color: #4e6385; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-controls button.selected { background: #e3edff; color: #345ca0; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-controls .cc-music-play { background: linear-gradient(145deg,#375e9b,#263e76); color: #fff; box-shadow: 0 5px 14px #42639e49; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-tabs { border-color: #dbe4f0; background: #eaf0f9; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-tabs button { color: #697b97; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-tabs button.active { background: #fff; color: #284770; box-shadow: 0 2px 8px #7186a930; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-list > div.active { background: #eaf0fb; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-row-icon { color: #5577b3; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-list .cc-music-remove { color: #6980a1; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-collections button + button { border-color: #e4eaf3; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-new { border-color: #9db4d3; color: #315c9e; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-collection-head > button { color: #496991; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-collection-actions button:first-child,
+.iphone-shell[data-theme="light"] .control-center .cc-music-form button[type="submit"] { background: #365e9d; color: #fff; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-form input { border-color: #bccbe2; background: #fff; color: #213351; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-check { border-color: #879cbc; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-check.checked { border-color: #3f68a7; background: #3f68a7; color: #fff; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-confirm { background: #fff0ef; color: #743f4b; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-confirm button { background: #f9d9d7; color: #743f4b; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-message { color: #48638c; }
+.iphone-shell[data-theme="light"] .control-center .cc-music-message.error { color: #a54642; }
+.iphone-shell[data-theme="light"] .control-center .cc-player { border-color: #fff; background: linear-gradient(125deg,#ffffffdd,#f8faffcc); }
+.iphone-shell[data-theme="light"] .control-center .cc-player-head .cc-running { color: #a7791e !important; }
+.iphone-shell[data-theme="light"] .control-center .cc-play { background: #365e9c; color: #fff; }
+.iphone-shell[data-theme="light"] .control-center .cc-sound { border-color: #e1e7f1; }
+.iphone-shell[data-theme="light"] .control-center .cc-sound select { border-color: #cfdaeb; background: #f8faff; color: #263b5c; }
+.iphone-shell[data-theme="light"] .control-center .appearance-panel,
+.iphone-shell[data-theme="light"] .control-center .control-mode-panel { border-color: #fff; background: #ffffffbd; color: #213351; box-shadow: inset 0 1px 0 #fff,0 9px 23px #51648c20; }
+.iphone-shell[data-theme="light"] .control-center .appearance-panel::after { opacity: .5; }
+.iphone-shell[data-theme="light"] .control-center .appearance-switch { border-color: #dce5f1; background: #eaf0f8; box-shadow: inset 0 1px 4px #b4c5df43; }
+.iphone-shell[data-theme="light"] .control-center .appearance-switch button { color: #647796; }
+.iphone-shell[data-theme="light"] .control-center .appearance-switch button.active { border-color: #fff; background: #fff; color: #294c80; box-shadow: 0 3px 10px #7388a729; }
+.iphone-shell[data-theme="light"] .control-center .day-mode-switch.dark-switch { background: #eaf0f8; }
+.iphone-shell[data-theme="light"] .control-center .day-mode-switch button { color: #637797; }
+.iphone-shell[data-theme="light"] .control-center .day-mode-switch button.active { background: #fff; color: #294c80; box-shadow: 0 3px 9px #7388a729; }
+.iphone-shell[data-theme="light"] .control-center .control-shortcuts button { color: #47699f; }
+.iphone-shell[data-theme="light"] .control-center .control-shortcuts span { color: #354969; }
+.iphone-shell[data-theme="light"] .control-center .cc-account { border-color: #fff; background: #ffffffcf; }
+.iphone-shell[data-theme="light"] .control-center .cc-account .cc-sync-warning { color: #9f5a33; }
+
+@media (max-width: 360px) {
+  .cc-music-top .cc-music-add span, .cc-music-library-button span { display: none; }
+  .cc-music-top .cc-music-add, .cc-music-library-button { width: 31px; padding: 3px; }
+  .cc-music-art { width: 44px; height: 44px; }
+}

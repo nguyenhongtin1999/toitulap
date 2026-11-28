@@ -1,0 +1,300 @@
+/* Ví: tactile paper, die-cut money objects and the shared v222 sticker palette. */
+.iphone-shell .wallet-genz,.wallet-genz-sheet {
+ --wg-ink:#202227;--wg-muted:#55535e;--wg-paper:#fffdf7;--wg-canvas:#f7f6f1;--wg-soft:#edeaf4;--wg-line:#bcb7c7;--wg-shadow:#20222714;
+ --wg-blue:#345bdd;--wg-blue-label:#263a9d;--wg-blue-soft:#e9edff;--wg-yellow:#ffd51e;--wg-lime:#dbe6ad;--wg-lilac:#ddd1fc;--wg-peach:#f6d4ce;--wg-sky:#bedcff;
+ --wg-pop-ink:#202227;--wg-pop-muted:#4b4655;--wg-cut:#ffffff;--wg-danger:#a53225;--wg-success:#21694e;
+ --wg-card-shadow:0 0 0 2px var(--wg-cut),0 4px 0 #20222720,0 10px 18px var(--wg-shadow);
+ --life-surface:var(--wg-paper);--life-soft:var(--wg-soft);--life-border:var(--wg-line);--life-text:var(--wg-ink);--life-muted:var(--wg-muted);--life-accent:var(--wg-blue);--life-tint:var(--wg-blue-soft);
+ --ink:var(--wg-ink);--ink-secondary:var(--wg-muted);--glass-high:var(--wg-paper);--glass-medium:var(--wg-soft);--glass-stroke:var(--wg-line);--canvas:var(--wg-canvas);--success:var(--wg-success);
+ color:var(--wg-ink);line-height:1.55;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.wallet-genz,.wallet-genz-sheet) {
+ --wg-ink:#f5f4ee;--wg-muted:#c0bfcd;--wg-paper:#24252c;--wg-canvas:#191a20;--wg-soft:#30323d;--wg-line:#625d71;--wg-shadow:#00000035;--wg-blue-label:#c1cffc;--wg-blue-soft:#293249;--wg-danger:#ffb7a8;--wg-success:#acd9bf;
+}
+.iphone-shell .wallet-genz {container-type:inline-size;container-name:wallet;min-width:0;padding:15px 18px 25px;background-color:var(--wg-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px}
+/* Opt this workspace into its own palette after the shared foundation layer. */
+:root .iphone-shell .mini-app-screen .wallet-genz {
+ --app-surface:var(--wg-paper);--app-soft:var(--wg-soft);--app-edge:var(--wg-line);--app-line:var(--wg-line);--app-shadow:none;--app-panel-radius:19px;
+ --life-surface:var(--wg-paper);--life-soft:var(--wg-soft);--life-border:var(--wg-line);--life-text:var(--wg-ink);--life-muted:var(--wg-muted);--life-accent:var(--wg-blue);--life-tint:var(--wg-blue-soft);
+}
+:root .iphone-shell .mini-app-screen .wallet-genz .wallet-widget-stack {border-radius:22px;border-color:var(--wg-line);box-shadow:var(--wg-card-shadow)}
+:root .iphone-shell .mini-app-screen .wallet-genz .life-primary {background:var(--wg-blue);color:#ffffff}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .wallet-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+.wallet-genz .wallet-os-page {gap:23px;min-width:0}
+.wallet-genz :is(button,input,select,textarea),.wallet-genz-sheet :is(button,input,select,textarea) {font:inherit}
+.wallet-genz :is(button,summary),.wallet-genz-sheet :is(button,summary) {touch-action:manipulation}
+.wallet-genz :is(button,summary):focus-visible,.wallet-genz-sheet :is(button,summary):focus-visible {outline:2px solid var(--wg-blue-label);outline-offset:4px}
+.wallet-genz .wallet-os-section {margin-bottom:13px;gap:8px}
+.wallet-genz .wallet-os-section h3 {font-size:1.0625rem;font-weight:800;letter-spacing:-.035em;line-height:1.35}
+.wallet-genz .wallet-os-section>span {font-size:.6875rem;line-height:1.5;color:var(--wg-muted)}
+.wallet-genz .wallet-os-section>button {display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;font-size:.75rem;font-weight:650;color:var(--wg-blue-label)}
+.wallet-genz-tag {display:inline-flex;align-items:center;gap:6px;justify-self:start;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:var(--wg-yellow);color:var(--wg-pop-ink);font-size:.625rem!important;font-weight:800!important;letter-spacing:.025em;line-height:1.5}
+
+/* A balance on a sheet of paper: illustrations never stand in for real amounts. */
+.wallet-genz .wallet-os-balance {--ink:#202227;--ink-secondary:#4b4655;--life-border:#20222735;position:relative;padding:13px 14px 16px;border:1px solid #20222745;border-radius:25px;background:var(--wg-yellow);color:var(--wg-pop-ink);box-shadow:var(--wg-card-shadow);overflow:visible}
+.wallet-genz .wallet-os-balance-top {gap:8px}
+.wallet-genz .wallet-os-balance-top>span {color:var(--wg-pop-ink);background:#fffdf780}
+.wallet-genz .wallet-os-balance-top>button {flex:none;width:44px;height:44px;border:1px solid #20222735;border-radius:14px;background:#fffdf7;color:var(--wg-pop-ink);box-shadow:0 2px 0 #20222720}
+.wallet-genz-balance-heading {display:grid;grid-template-columns:minmax(0,1fr) min(46%,158px);align-items:center;gap:5px;margin:2px 0 12px;min-width:0}
+.wallet-genz .wallet-genz-balance-heading h2 {margin:0;font-size:1.8rem;font-weight:850;letter-spacing:-.06em;line-height:1.05;color:var(--wg-pop-ink)}
+.wallet-genz-balance-heading h2>span {color:#263a9d}
+.wallet-genz .wallet-genz-balance-heading p {margin:8px 0 0;font-size:.75rem;line-height:1.55;color:var(--wg-pop-muted)}
+.wallet-genz-desk {position:relative;min-width:0;padding-bottom:6px;pointer-events:none}
+.wallet-genz-desk-art {display:block;width:100%;height:auto;max-height:115px;filter:drop-shadow(0 4px 3px #20222714);pointer-events:none;user-select:none}
+.wallet-genz-desk>.wallet-genz-sticker {position:absolute;width:54px;right:-4px;bottom:0;--wg-sticker-size:.49rem;--wg-sticker-fill:#345bdd;--wg-sticker-ink:#ffffff}
+.wallet-genz-balance-paper {padding:12px 13px 0;background:#fffdf7;border:1px solid #20222735;border-radius:16px;box-shadow:0 3px 0 #20222712}
+.wallet-genz .wallet-balance-label {margin:0;font-size:.8125rem;color:var(--wg-pop-muted);line-height:1.5}
+.wallet-genz .wallet-os-hero-value {min-height:44px;width:100%;margin:3px 0 0;font-size:clamp(1.6rem,7vw,2rem)!important;font-weight:800!important;letter-spacing:-.045em;color:var(--wg-pop-ink);line-height:1.35;text-wrap:pretty}
+.wallet-genz .wallet-os-start {background:var(--wg-blue);border:1px solid #263a9d;border-radius:11px;box-shadow:0 2px 0 #263a9d;min-height:44px;margin:10px 0 6px;font-size:.875rem!important}
+.wallet-genz .wallet-balance-foot {font-size:.6875rem;line-height:1.5;color:var(--wg-pop-muted)}
+.wallet-genz .wallet-balance-foot>button {display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;color:#263a9d;font-size:.6875rem;font-weight:650}
+.wallet-genz .wallet-os-balance-metrics {gap:10px;padding-top:14px;margin-top:15px;border-color:#20222735}
+.wallet-genz .wallet-os-balance-metrics>div {min-width:0}
+.wallet-genz .wallet-os-balance-metrics>div+div {padding-left:10px;border-color:#20222735}
+.wallet-genz .wallet-os-balance-metrics span {font-size:.6875rem;line-height:1.5;color:var(--wg-pop-muted)}
+.wallet-genz .wallet-os-balance-metrics strong {font-size:.9375rem;font-weight:800;line-height:1.5;color:var(--wg-pop-ink)}
+.wallet-genz .wallet-os-balance-metrics strong.money-negative {color:#a53225}
+.wallet-genz .wallet-os-quick {gap:9px}
+.wallet-genz .wallet-os-quick>button {min-height:49px;min-width:0;padding:8px 6px;border-color:#20222735;border-radius:13px;font-size:.75rem;font-weight:750;line-height:1.4;background:var(--wg-lilac);color:var(--wg-pop-ink);box-shadow:0 0 0 2px var(--wg-cut),0 3px 0 #2022271c}
+.wallet-genz .wallet-os-quick>button:nth-child(2) {background:var(--wg-lime)}
+.wallet-genz .wallet-os-quick>button:nth-child(3) {background:var(--wg-sky)}
+.wallet-genz .wallet-os-quick>button>svg {width:17px;color:var(--wg-pop-ink)}
+
+/* Four main tools, followed by a compact row of the remaining real tools. */
+.wallet-genz-tool-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px;min-width:0}
+.wallet-genz-tool-grid>button {--wg-tool-paper:var(--wg-yellow);position:relative;display:grid;gap:9px;min-width:0;min-height:157px;padding:12px 13px 14px;border:1px solid #20222740;border-radius:20px;background:var(--wg-tool-paper);color:var(--wg-pop-ink);box-shadow:var(--wg-card-shadow);text-align:left}
+.wallet-genz-tool-grid>button[data-wallet-tool=cash] {--wg-tool-paper:var(--wg-sky)}
+.wallet-genz-tool-grid>button[data-wallet-tool=bill] {--wg-tool-paper:var(--wg-peach)}
+.wallet-genz-tool-grid>button[data-wallet-tool=fund] {--wg-tool-paper:var(--wg-lilac)}
+.wallet-genz-tool-art {display:flex;align-items:flex-start;justify-content:space-between;gap:4px;min-width:0}
+.wallet-genz-art {display:block;flex:none;width:78px;height:61px;max-width:100%;pointer-events:none;user-select:none;filter:drop-shadow(0 3px 3px #20222710)}
+.wallet-genz-tool-art>.wallet-genz-art {width:86px;height:67px;transform:rotate(-3deg)}
+.wallet-genz-tool-art>svg:last-child {flex:none;width:25px;height:25px;padding:4px;border:1px solid #20222735;border-radius:9px;background:#fffdf770;color:var(--wg-pop-ink)}
+.wallet-genz-tool-copy {display:grid;gap:5px;min-width:0}
+.wallet-genz-tool-copy strong {font-size:1.0625rem;line-height:1.3;font-weight:800;letter-spacing:-.035em}
+.wallet-genz-tool-copy small {font-size:.75rem;line-height:1.5;color:var(--wg-pop-muted)}
+.wallet-genz-mini-apps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0;padding-top:19px}
+.wallet-genz-mini-apps>button {display:grid;align-content:start;justify-items:center;gap:6px;min-height:91px;min-width:0;padding:8px 3px;border:1px solid var(--wg-line);border-radius:15px;background:var(--wg-paper);color:var(--wg-ink);box-shadow:0 0 0 2px var(--wg-cut),0 3px 0 #2022271c;text-align:center}
+.wallet-genz-mini-apps .wallet-genz-art {width:56px;height:44px}
+.wallet-genz-mini-apps>button>span {font-size:.6875rem;font-weight:700;line-height:1.5}
+.wallet-genz .wallet-genz-glyph,.wallet-genz-sheet .wallet-genz-glyph {width:61px;height:57px;border:1px dashed var(--wg-line);border-radius:14px;background:var(--wg-blue-soft);color:var(--wg-ink);box-shadow:none}
+.wallet-genz-glyph .wallet-genz-art {width:53px;height:42px}
+.wallet-genz .wallet-genz-glyph.small,.wallet-genz-sheet .wallet-genz-glyph.small {width:47px;height:44px;border-radius:11px}
+.wallet-genz-glyph.small .wallet-genz-art {width:43px;height:34px}
+
+/* Recorded summaries: the expense card has artwork, not a goal/progress ring. */
+.wallet-genz .wallet-widget-stack {padding:13px 14px 7px;border:1px solid var(--wg-line);border-radius:22px;background:var(--wg-paper);box-shadow:var(--wg-card-shadow)}
+.wallet-genz .wallet-widget-stack .wallet-os-section {margin-bottom:3px}
+.wallet-genz .wallet-os-eyebrow {font-size:.625rem;letter-spacing:.035em;color:var(--wg-muted)}
+.wallet-genz .wallet-stack-card {grid-template-columns:72px minmax(0,1fr);gap:13px;min-height:99px;padding:7px 0 12px}
+.wallet-genz .wallet-progress-ring {width:72px;height:72px;background:radial-gradient(closest-side,var(--wg-paper) 78%,transparent 79%),conic-gradient(var(--wg-blue) var(--wallet-progress),var(--wg-soft) 0)}
+.wallet-genz .wallet-progress-ring>.wallet-genz-art {width:50px;height:39px}
+.wallet-genz-stack-art {display:grid;place-items:center;width:72px;height:72px;border:1px dashed var(--wg-line);border-radius:17px;background:var(--wg-blue-soft);transform:rotate(-3deg)}
+.wallet-genz-stack-art>.wallet-genz-art {width:65px;height:51px}
+.wallet-genz .wallet-stack-card>div>span {font-size:.75rem;color:var(--wg-muted)}
+.wallet-genz .wallet-stack-card strong {font-size:1.25rem;line-height:1.45;font-weight:800}
+.wallet-genz .wallet-stack-card p {font-size:.75rem;line-height:1.6;color:var(--wg-muted)}
+.wallet-genz .wallet-stack-dots {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border:1px solid var(--wg-line);border-radius:13px;background:var(--wg-soft);margin-top:0}
+.wallet-genz .wallet-stack-dots>button {display:flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:0;min-height:44px;padding:6px 3px;border-radius:9px;color:var(--wg-muted);font-size:.6875rem;line-height:1.4;font-weight:650}
+.wallet-genz .wallet-stack-dots>button>span {width:4px;height:4px;flex:none;background:var(--wg-muted)}
+.wallet-genz .wallet-stack-dots>button[aria-pressed=true] {background:var(--wg-paper);color:var(--wg-blue-label);box-shadow:0 2px 3px var(--wg-shadow)}
+.wallet-genz .wallet-stack-dots>button[aria-pressed=true]>span {width:4px;border-radius:50%;background:var(--wg-blue-label)}
+.wallet-genz .wallet-os-mini-widgets {gap:12px}
+.wallet-genz .wallet-os-mini-widgets>button {position:relative;gap:5px;min-width:0;padding:12px;border:1px solid var(--wg-line);border-radius:19px;background:var(--wg-paper);box-shadow:var(--wg-card-shadow);color:var(--wg-ink)}
+.wallet-genz .wallet-os-mini-widgets .wallet-genz-art {width:62px;height:49px;margin-bottom:4px}
+.wallet-genz .wallet-os-mini-widgets span {font-size:.6875rem;color:var(--wg-muted)}
+.wallet-genz .wallet-os-mini-widgets strong {font-size:1.25rem;line-height:1.4;font-weight:800}
+.wallet-genz .wallet-os-mini-widgets small {font-size:.75rem;line-height:1.6;color:var(--wg-muted)}
+.wallet-genz .wallet-os-mini-widgets>button>svg:last-child {position:absolute;right:10px;top:13px;color:var(--wg-blue-label)}
+.wallet-genz .wallet-os-priority-row {border-color:var(--wg-line);border-radius:15px;background:var(--wg-paper);min-height:79px}
+.wallet-genz .wallet-os-priority-row>svg {color:var(--wg-blue-label)}
+.wallet-genz .wallet-os-priority-row strong {font-size:.875rem;line-height:1.5;font-weight:700;color:var(--wg-ink)}
+.wallet-genz .wallet-os-priority-row small {font-size:.75rem;line-height:1.6;color:var(--wg-muted)}
+.wallet-genz .wallet-os-priority-row.warning {border-left:4px solid var(--wg-danger);border-color:var(--wg-danger)}
+.wallet-genz .wallet-os-priority-row.warning>svg {color:var(--wg-danger)}
+.wallet-genz .wallet-os-empty,.wallet-genz .wallet-list-empty {gap:8px;border:1px dashed var(--wg-line);border-radius:19px;background:var(--wg-paper);padding:17px 15px}
+.wallet-genz .wallet-os-empty>.wallet-genz-art {width:82px;height:64px}
+.wallet-genz .wallet-os-empty strong {font-size:.875rem;color:var(--wg-ink);line-height:1.5}
+.wallet-genz .wallet-os-empty p,.wallet-genz .wallet-list-empty p {font-size:.8125rem;line-height:1.65;color:var(--wg-muted);margin:3px 0}
+.wallet-genz .wallet-list-empty>.life-primary {margin-top:7px}
+.wallet-genz .wallet-os-note {font-size:.6875rem;line-height:1.7;color:var(--wg-muted);padding:12px;border:1px dashed var(--wg-line);border-radius:13px;background:var(--wg-paper)}
+
+/* Individual workspaces share illustrated covers but retain their own forms. */
+.wallet-genz .wallet-genz-heading {--ink-secondary:#4b4655;display:grid;grid-template-columns:minmax(0,1fr) 81px;gap:12px;align-items:center;padding:15px 13px;border:1px solid #20222735;border-radius:22px;background:var(--wg-yellow);color:var(--wg-pop-ink);box-shadow:var(--wg-card-shadow)}
+.wallet-genz .wallet-genz-heading.heading-cash,.wallet-genz .wallet-genz-heading.heading-small {background:var(--wg-sky)}
+.wallet-genz .wallet-genz-heading.heading-bill,.wallet-genz .wallet-genz-heading.heading-outing {background:var(--wg-peach)}
+.wallet-genz .wallet-genz-heading.heading-fund,.wallet-genz .wallet-genz-heading.heading-learn {background:var(--wg-lilac)}
+.wallet-genz .wallet-genz-heading.heading-compare {background:var(--wg-lime)}
+.wallet-genz .wallet-genz-heading .wallet-genz-tag {background:#fffdf790;color:var(--wg-pop-ink);font-size:.5625rem!important;letter-spacing:.025em}
+.wallet-genz .wallet-genz-heading h2 {margin:10px 0 6px;font-size:1.5rem;font-weight:850;letter-spacing:-.055em;line-height:1.15;color:var(--wg-pop-ink)}
+.wallet-genz .wallet-genz-heading p {margin:0;font-size:.8125rem;line-height:1.6;color:var(--wg-pop-muted)}
+.wallet-genz-heading-art {display:grid;place-items:center;width:81px;height:83px;border:1px dashed #20222735;border-radius:15px;background:#fffdf770;transform:rotate(4deg);pointer-events:none}
+.wallet-genz-heading-art>.wallet-genz-art {width:79px;height:62px}
+.wallet-genz .wallet-tool-body {gap:16px;margin-top:22px;min-width:0}
+.wallet-genz :is(.life-card,.life-details,.wallet-overview,.wallet-recorded-summary) {border-color:var(--wg-line);border-radius:19px;background:var(--wg-paper);box-shadow:none}
+.wallet-genz .wallet-tool-body .wallet-overview {background:var(--wg-paper);border-top:4px solid var(--wg-yellow);box-shadow:0 4px 0 var(--wg-soft)}
+.wallet-genz .wallet-tool-body[data-wallet-tool=cash] .wallet-overview {border-top-color:var(--wg-sky)}
+.wallet-genz .wallet-overview header .life-icon {width:44px;min-height:44px;border:1px solid var(--wg-line);background:var(--wg-soft);border-radius:12px;color:var(--wg-blue-label)}
+.wallet-genz .wallet-balance-value {font-size:1.75rem;font-weight:800;overflow-wrap:anywhere;letter-spacing:-.04em;line-height:1.4}
+.wallet-genz .wallet-allocation>div {min-width:0}
+.wallet-genz .wallet-allocation strong {font-size:1rem}
+.wallet-genz .wallet-tool-body .life-section-title h3 {font-size:1rem;font-weight:750;letter-spacing:-.025em}
+.wallet-genz .wallet-tool-body .life-text-button {min-height:44px;font-size:.75rem;font-weight:700;color:var(--wg-blue-label)}
+.wallet-genz .wallet-record {grid-template-columns:38px minmax(0,1fr) minmax(75px,.8fr);border-color:var(--wg-line);background:var(--wg-paper);border-radius:15px;gap:9px;padding:13px 11px}
+.wallet-genz .wallet-record b {max-width:none;font-size:.875rem;line-height:1.55;color:var(--wg-ink);justify-self:end}
+.wallet-genz .wallet-record-copy strong {font-size:.875rem;line-height:1.5;font-weight:750}
+.wallet-genz .wallet-record-copy small {font-size:.6875rem;line-height:1.6;color:var(--wg-muted)}
+.wallet-genz .wallet-record-icon {width:36px;height:39px;background:var(--wg-lilac);color:var(--wg-pop-ink);border:1px solid #20222730;border-radius:10px}
+.wallet-genz .wallet-record.is-paid .wallet-record-icon {background:var(--wg-lime);color:var(--wg-pop-ink)}
+.wallet-genz .wallet-date-stamp {width:35px;min-height:49px;gap:4px;border:1px solid #20222735;background:var(--wg-sky);color:var(--wg-pop-ink);border-radius:10px}
+.wallet-genz .wallet-date-stamp strong {font-size:1rem;font-weight:800}
+.wallet-genz .wallet-date-stamp small {font-size:.5625rem;color:var(--wg-pop-muted)}
+.wallet-genz .wallet-tool-body[data-wallet-tool=cash] .wallet-record[data-kind=income] b {color:var(--wg-success)}
+.wallet-genz .wallet-tool-body[data-wallet-tool=cash] .wallet-record-list,.wallet-genz .wallet-tool-body[data-wallet-tool=bill] .wallet-record-list {border-color:var(--wg-line);background:var(--wg-paper)}
+.wallet-genz .wallet-tool-body[data-wallet-tool=bill] .wallet-record-icon {background:var(--wg-peach);color:var(--wg-pop-ink)}
+.wallet-genz .wallet-tool-body[data-wallet-tool=bill] .wallet-record {padding:13px 0}
+.wallet-genz :is(.wallet-bill-methods,.wallet-expense-scope) {padding:4px;border-color:var(--wg-line);background:var(--wg-soft);border-radius:13px}
+.wallet-genz :is(.wallet-bill-methods,.wallet-expense-scope)>button {min-height:44px;font-size:.75rem;color:var(--wg-muted)}
+.wallet-genz :is(.wallet-bill-methods,.wallet-expense-scope)>button[aria-pressed=true] {background:var(--wg-paper);color:var(--wg-blue-label)}
+.wallet-genz .wallet-receipt-summary {position:relative;border-color:var(--wg-line);border-radius:16px;background:var(--wg-paper);border-bottom:4px dotted var(--wg-line);padding:18px;box-shadow:0 0 0 2px var(--wg-cut),0 4px 0 var(--wg-soft)}
+.wallet-genz .wallet-receipt-heading {font-size:.6875rem;color:var(--wg-muted);border-color:var(--wg-line)}
+.wallet-genz .wallet-receipt-heading svg {color:var(--wg-blue-label)}
+.wallet-genz .wallet-receipt-total {border-color:var(--wg-line);font-size:.875rem}
+.wallet-genz .wallet-receipt-total strong {font-size:1.65rem;font-weight:800;letter-spacing:-.045em}
+.wallet-genz .wallet-tool-body[data-wallet-tool=bill] .everyday-bill-share {border-color:var(--wg-line);border-left:4px solid var(--wg-peach);background:var(--wg-paper);border-radius:14px}
+.wallet-genz .everyday-bill-share header {font-size:.875rem;line-height:1.6}
+.wallet-genz .wallet-goal-summary {--ink:#202227;--ink-secondary:#4b4655;grid-template-columns:80px minmax(0,1fr);gap:13px;padding:16px 13px;border:1px solid #20222735;background:var(--wg-lilac);color:var(--wg-pop-ink);border-radius:22px;box-shadow:var(--wg-card-shadow)}
+.wallet-genz .wallet-goal-ring {width:80px;height:80px;background:radial-gradient(closest-side,#fffdf7 78%,transparent 79%),conic-gradient(var(--wg-blue) var(--wallet-progress),#20222720 0);color:var(--wg-pop-ink)}
+.wallet-genz .wallet-goal-ring>svg {color:#263a9d}
+.wallet-genz .wallet-goal-ring strong {font-size:1.125rem;font-weight:800}
+.wallet-genz .wallet-goal-summary>div>strong {font-size:1.25rem;line-height:1.5;font-weight:800}
+.wallet-genz .wallet-goal-summary p,.wallet-genz .wallet-goal-summary>div>span {font-size:.75rem;line-height:1.65;color:var(--wg-pop-muted)}
+.wallet-genz .wallet-tool-body[data-wallet-tool=fund]>.life-card {border-top:1px solid var(--wg-line)}
+.wallet-genz .wallet-trip-ticket {--ink:#202227;--ink-secondary:#4b4655;border:1px solid #20222735;border-radius:22px;background:var(--wg-peach);color:var(--wg-pop-ink);box-shadow:var(--wg-card-shadow)}
+.wallet-genz .wallet-trip-ticket header,.wallet-genz .wallet-trip-ticket>p {border-color:#20222735}
+.wallet-genz .wallet-trip-ticket header>svg {color:#263a9d}
+.wallet-genz .wallet-trip-total>strong {font-size:1.7rem;font-weight:800;line-height:1.5}
+.wallet-genz .wallet-recorded-summary {border-left:5px solid var(--wg-sky)}
+.wallet-genz .wallet-recorded-summary>strong {font-size:1.8rem;font-weight:800;line-height:1.5}
+.wallet-genz .wallet-recorded-summary p {font-size:.8125rem;line-height:1.6}
+.wallet-genz .wallet-compare-grid article {--ink-secondary:#4b4655;padding:14px 11px;border:1px solid #20222735;background:var(--wg-lime);color:var(--wg-pop-ink);border-radius:15px;min-width:0}
+.wallet-genz .wallet-compare-grid article+article {background:var(--wg-peach)}
+.wallet-genz .wallet-compare-grid strong {font-size:1.8rem;font-weight:800;line-height:1.3}
+.wallet-genz .wallet-compare-grid p {font-size:.75rem;line-height:1.65;color:var(--wg-pop-muted)}
+.wallet-genz .money-negative {color:var(--wg-danger)}
+.wallet-genz :is(.life-primary,.life-secondary,.life-add),.wallet-genz-sheet :is(.life-primary,.life-secondary) {min-height:44px;border-radius:12px;font-size:.8125rem;font-weight:700;line-height:1.5}
+.wallet-genz .life-primary,.wallet-genz-sheet .life-primary {background:var(--wg-blue);border-color:#263a9d;color:#ffffff;box-shadow:0 3px 0 #263a9d,inset 0 1px 0 #ffffff35}
+.wallet-genz .life-secondary,.wallet-genz-sheet .life-secondary {background:var(--wg-paper);border-color:var(--wg-line);color:var(--wg-blue-label);box-shadow:0 2px 0 var(--wg-soft)}
+.wallet-genz .life-add {background:var(--wg-blue-soft);border:1px dashed var(--wg-line);color:var(--wg-blue-label)}
+.wallet-genz .life-details>summary,.wallet-genz-sheet .life-details>summary {min-height:44px;font-size:.8125rem;font-weight:650;line-height:1.6}
+.wallet-genz .life-chips button,.wallet-genz-sheet .life-chips button {min-height:44px;padding:8px 11px;border-radius:10px;background:var(--wg-soft);border-color:var(--wg-line);color:var(--wg-ink);font-size:.75rem}
+.wallet-genz .life-chips button[aria-pressed=true],.wallet-genz-sheet .life-chips button[aria-pressed=true] {background:var(--wg-blue-soft);color:var(--wg-blue-label);border-color:var(--wg-blue-label)}
+.wallet-genz :is(input:not([type=checkbox]):not([type=radio]),select),.wallet-genz-sheet :is(input:not([type=checkbox]):not([type=radio]),select) {min-height:44px;background:var(--wg-paper);color:var(--wg-ink);border-color:var(--wg-line);border-radius:11px;font-size:.875rem}
+.wallet-genz :is(input,select):focus-visible,.wallet-genz-sheet :is(input,select):focus-visible {outline:2px solid var(--wg-blue-label);outline-offset:2px}
+.wallet-genz .life-caption,.wallet-genz-sheet .life-caption {font-size:.75rem;line-height:1.7;color:var(--wg-muted)}
+.wallet-genz .workspace-footer {margin-top:21px;color:var(--wg-muted)}
+
+/* Short guides feel like folded notes. Every card opens the existing guide. */
+.wallet-genz .wallet-guide-shelf {margin-top:2px}
+.wallet-genz-guides {display:grid;gap:12px;min-width:0}
+.wallet-genz-guide-card {display:grid;gap:11px;min-width:0;padding:13px 12px;border:1px solid var(--wg-line);border-radius:17px;background:var(--wg-paper);color:var(--wg-ink);box-shadow:0 0 0 2px var(--wg-cut),0 3px 0 #20222718;text-align:left}
+.wallet-genz-guide-top {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.625rem;line-height:1.5;color:var(--wg-muted)}
+.wallet-genz-guide-top>span:first-child {padding:4px 7px;background:var(--wg-lilac);border:1px solid #20222725;border-radius:6px;color:var(--wg-pop-ink);font-weight:700}
+.wallet-genz-guide-card[data-wallet-topic=budget] .wallet-genz-guide-top>span:first-child {background:var(--wg-yellow)}
+.wallet-genz-guide-card[data-wallet-topic=cash] .wallet-genz-guide-top>span:first-child,.wallet-genz-guide-card[data-wallet-topic=small] .wallet-genz-guide-top>span:first-child {background:var(--wg-sky)}
+.wallet-genz-guide-card[data-wallet-topic=bill] .wallet-genz-guide-top>span:first-child,.wallet-genz-guide-card[data-wallet-topic=outing] .wallet-genz-guide-top>span:first-child {background:var(--wg-peach)}
+.wallet-genz-guide-card[data-wallet-topic=compare] .wallet-genz-guide-top>span:first-child {background:var(--wg-lime)}
+.wallet-genz-guide-top>span:last-child {display:flex;align-items:center;gap:5px;flex:none}
+.wallet-genz-guide-focus {display:grid;grid-template-columns:53px minmax(0,1fr);gap:11px;align-items:center;min-width:0}
+.wallet-genz-guide-focus>.wallet-genz-art {width:53px;height:42px}
+.wallet-genz-guide-focus>span {display:grid;gap:6px;min-width:0}
+.wallet-genz-guide-focus strong {font-size:.875rem;font-weight:750;letter-spacing:-.015em;line-height:1.5;color:var(--wg-ink)}
+.wallet-genz-guide-focus small {font-size:.75rem;line-height:1.65;color:var(--wg-muted)}
+.wallet-genz-guides.is-compact {grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 11px}
+.wallet-genz-guides.is-compact>.wallet-genz-guide-card:first-child {grid-column:1/-1;background:var(--wg-blue-soft);border-color:var(--wg-line)}
+.wallet-genz-guides.is-compact>.wallet-genz-guide-card:not(:first-child) .wallet-genz-guide-focus {grid-template-columns:minmax(0,1fr);gap:7px}
+.wallet-genz-guides.is-compact>.wallet-genz-guide-card:not(:first-child) .wallet-genz-guide-focus>.wallet-genz-art {display:none}
+.wallet-genz-guide-link {display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--wg-line);padding-top:9px;font-size:.6875rem;font-weight:650;line-height:1.5;color:var(--wg-blue-label)}
+.wallet-genz .wallet-handbook {display:grid;gap:13px;min-width:0}
+.wallet-genz .wallet-handbook-filters {padding:4px 3px 8px;gap:8px}
+.wallet-genz .wallet-handbook-filters>button {min-height:44px;padding:8px 11px;border-color:var(--wg-line);border-radius:11px;background:var(--wg-paper);color:var(--wg-muted);font-size:.75rem}
+.wallet-genz .wallet-handbook-filters>button[aria-pressed=true] {background:var(--wg-yellow);color:var(--wg-pop-ink);border-color:#20222740;box-shadow:0 3px 0 #2022271c}
+.wallet-genz .wallet-os-search,.wallet-genz-sheet .wallet-os-search {border:1px solid var(--wg-line);border-radius:13px;background:var(--wg-paper);color:var(--wg-muted)}
+.wallet-genz .wallet-os-search input,.wallet-genz-sheet .wallet-os-search input {border:0;border-radius:0;background:none;box-shadow:none;min-height:48px;padding:10px 0;outline:0;font-size:.875rem;color:var(--wg-ink)}
+.wallet-genz .wallet-os-search:focus-within,.wallet-genz-sheet .wallet-os-search:focus-within {outline:2px solid var(--wg-blue-label);outline-offset:3px}
+
+/* Portal sheets carry their own tokens; styling cannot leak into other apps. */
+.wallet-genz-sheet {background:var(--wg-paper);border-color:var(--wg-line);border-radius:24px}
+.wallet-genz-sheet>header {border-color:var(--wg-line)}
+.wallet-genz-sheet>header h3 {font-size:1rem;font-weight:750;letter-spacing:-.025em;color:var(--wg-ink)}
+.wallet-genz-sheet>header .life-icon {width:44px;min-height:44px;background:var(--wg-soft);border-color:var(--wg-line);border-radius:12px;color:var(--wg-ink)}
+.wallet-genz-sheet .wallet-os-sheet {color:var(--wg-ink);--life-border:var(--wg-line);--life-tint:var(--wg-blue-soft)}
+.wallet-genz-sheet .wallet-guide-row {padding:12px;border-color:var(--wg-line);background:var(--wg-paper);border-radius:14px}
+.wallet-genz-sheet .wallet-guide-row strong {font-size:.875rem;line-height:1.5;font-weight:700;color:var(--wg-ink)}
+.wallet-genz-sheet .wallet-guide-row small {font-size:.75rem;line-height:1.65;color:var(--wg-muted)}
+.wallet-genz-sheet .wallet-control-grid>button {min-height:130px;border:1px solid #20222735;border-radius:18px;background:var(--wg-lilac);color:var(--wg-pop-ink);box-shadow:0 0 0 2px var(--wg-cut),0 3px 0 #20222718}
+.wallet-genz-sheet .wallet-control-grid>button:nth-child(2) {background:var(--wg-sky)}
+.wallet-genz-sheet .wallet-control-grid>button:nth-child(3) {background:var(--wg-yellow)}
+.wallet-genz-sheet .wallet-control-grid>button:nth-child(4) {background:var(--wg-peach)}
+.wallet-genz-sheet .wallet-control-grid>button>svg {color:#263a9d}
+.wallet-genz-sheet .wallet-control-grid>button[aria-pressed=true] {outline:2px solid #263a9d;outline-offset:-4px}
+.wallet-genz-sheet .wallet-control-grid strong {font-size:.875rem;line-height:1.5;font-weight:750}
+.wallet-genz-sheet .wallet-control-grid small {font-size:.75rem;line-height:1.6;color:var(--wg-pop-muted)}
+.wallet-genz-sheet .wallet-control-actions>button {min-height:48px;border-color:var(--wg-line);background:var(--wg-soft);border-radius:12px;font-size:.875rem}
+.wallet-genz-sheet .wallet-control-actions svg {color:var(--wg-blue-label)}
+.wallet-genz-sheet .wallet-os-switcher>button {border-color:var(--wg-line);background:var(--wg-paper);padding:13px 11px;border-radius:17px}
+.wallet-genz-sheet .wallet-switcher-preview {font-size:.75rem;line-height:1.65;background:var(--wg-blue-soft)}
+.wallet-genz-sheet .wallet-guide-reader {color:var(--wg-ink)}
+.wallet-genz-guide-cover {display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:9px;align-items:center;padding:14px 12px;border:1px solid #20222735;border-radius:18px;background:var(--wg-sky);color:var(--wg-pop-ink);box-shadow:0 0 0 2px var(--wg-cut),0 3px 0 #2022271c;margin:12px 0 20px}
+.wallet-genz-guide-cover[data-wallet-topic=fund] {background:var(--wg-lilac)}
+.wallet-genz-guide-cover[data-wallet-topic=bill],.wallet-genz-guide-cover[data-wallet-topic=outing] {background:var(--wg-peach)}
+.wallet-genz-guide-cover .wallet-genz-tag {font-size:.5625rem!important;background:#fffdf7}
+.wallet-genz-guide-cover p {margin:9px 0 0;font-size:.875rem;line-height:1.65;color:var(--wg-pop-muted)}
+.wallet-genz-sheet .wallet-guide-reader ol {padding-left:28px;counter-reset:wallet-guide}
+.wallet-genz-sheet .wallet-guide-reader ol>li {font-size:.875rem;line-height:1.75;padding:0 0 15px 5px;border-bottom:1px dashed var(--wg-line)}
+.wallet-genz-sheet .wallet-guide-reader ol>li::marker {color:var(--wg-blue-label);font-weight:800}
+.wallet-genz-sheet .wallet-guide-reader ul {background:var(--wg-blue-soft);border:1px dashed var(--wg-line);border-radius:14px}
+.wallet-genz-sheet .wallet-guide-reader ul li {font-size:.8125rem;line-height:1.65}
+.wallet-genz-sheet .wallet-guide-reader ul svg {color:var(--wg-blue-label)}
+
+/* Decorative stickers are not controls, badges or monetary results. */
+.wallet-genz-sticker {--wg-sticker-fill:#ffd51e;--wg-sticker-ink:#202227;--wg-sticker-size:.65rem;position:relative;display:block;flex:none;width:70px;aspect-ratio:144/112;transform:rotate(-7deg);filter:drop-shadow(0 3px 1px #20222718) drop-shadow(0 5px 5px #20222710);pointer-events:none;user-select:none}
+.wallet-genz-sticker>svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wallet-genz-sticker>span {position:absolute;inset:23% 13%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;color:var(--wg-sticker-ink)}
+.wallet-genz-sticker strong {font-size:var(--wg-sticker-size);line-height:1.05;letter-spacing:-.05em;font-weight:850;white-space:nowrap}
+.wallet-genz-sticker.sticker-fund,.wallet-genz-sticker.sticker-learn {--wg-sticker-fill:#ddd1fc;transform:rotate(6deg)}
+.wallet-genz-sticker.sticker-cash,.wallet-genz-sticker.sticker-small {--wg-sticker-fill:#bedcff}
+.wallet-genz-sticker.sticker-bill,.wallet-genz-sticker.sticker-outing {--wg-sticker-fill:#f6d4ce;transform:rotate(5deg)}
+.wallet-genz-sticker.sticker-compare {--wg-sticker-fill:#dbe6ad}
+.wallet-genz :is(.wallet-genz-tool-grid>button,.wallet-genz-mini-apps>button,.wallet-genz-guide-card,.wallet-os-quick>button,.wallet-stack-dots>button),.wallet-genz-sheet :is(button) {transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
+.wallet-genz :is(.wallet-genz-tool-grid>button,.wallet-genz-mini-apps>button,.wallet-genz-guide-card,.wallet-os-quick>button):active {transform:translateY(2px) scale(.99)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .wallet-genz :is(.wallet-genz-tool-grid>button,.wallet-genz-guide-card):hover {transform:translateY(-2px);box-shadow:0 0 0 2px var(--wg-cut),0 6px 0 #20222720,0 14px 22px var(--wg-shadow)}
+}
+.wallet-genz .wallet-os-navigation {gap:10px;bottom:14px}
+.wallet-genz .wallet-os-tools button {background:var(--wg-paper);border-color:var(--wg-line);border-radius:14px;color:var(--wg-blue-label);box-shadow:0 0 0 2px var(--wg-cut),0 3px 0 #20222720}
+.wallet-genz .wallet-os-dock {border-color:var(--wg-line);border-radius:22px;background:var(--wg-paper);box-shadow:var(--wg-card-shadow);backdrop-filter:none}
+.wallet-genz .wallet-os-dock>button {color:var(--wg-muted);font-size:.6875rem;min-height:55px;border-radius:13px;font-weight:650;line-height:1.4}
+.wallet-genz .wallet-os-dock>button[aria-current=page] {background:var(--wg-yellow);color:var(--wg-pop-ink);box-shadow:0 2px 0 #20222724}
+@container wallet (width < 325px) {
+ .wallet-genz .wallet-genz-balance-heading h2 {font-size:1.6rem}
+ .wallet-genz-balance-heading {grid-template-columns:minmax(0,1fr) min(44%,137px)}
+ .wallet-genz .wallet-os-balance {padding-inline:11px}
+ .wallet-genz-balance-paper {padding-inline:10px}
+ .wallet-genz .wallet-os-quick {gap:7px}
+ .wallet-genz .wallet-os-quick>button {font-size:.6875rem;padding-inline:4px;gap:4px}
+ .wallet-genz-tool-grid {gap:13px 10px}
+ .wallet-genz-tool-grid>button {padding-inline:10px;min-height:150px}
+ .wallet-genz-tool-art>.wallet-genz-art {width:75px;height:59px}
+ .wallet-genz-tool-copy strong {font-size:1rem}
+ .wallet-genz .wallet-genz-heading {grid-template-columns:minmax(0,1fr) 70px;gap:8px}
+ .wallet-genz-heading-art {width:70px;height:75px}
+ .wallet-genz-heading-art>.wallet-genz-art {width:68px;height:53px}
+ .wallet-genz .wallet-genz-heading h2 {font-size:1.35rem}
+ .wallet-genz .wallet-record {grid-template-columns:34px minmax(0,1fr) minmax(70px,.75fr);gap:7px;padding-inline:9px}
+ .wallet-genz .wallet-tool-body[data-wallet-tool=compare]>section.life-card:first-of-type {grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce) {
+ .wallet-genz *,.wallet-genz *::before,.wallet-genz *::after,.wallet-genz-sheet *,.wallet-genz-sheet *::before,.wallet-genz-sheet *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .wallet-genz button:active,.wallet-genz-sheet button:active {transform:none}
+}

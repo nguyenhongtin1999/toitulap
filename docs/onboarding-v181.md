@@ -1,0 +1,9 @@
+# Onboarding v181 — navigation, named progress and a consistent assistant scene
+
+Back now includes the visible label “Trở về” beside its chevron. It shares the primary button's 52px height, 20px corners, 15px type and weight, with both controls at 48px on short screens. The wider yellow primary action remains flexible; the secondary action keeps a neutral surface. Skip uses a compact rounded rectangle with a double chevron and a 44px touch target.
+
+The header progress is divided into five separate tracks labelled Chào mừng, Đời sống, Tiền bạc, Việc & lịch and Cò Vàng. Earlier, current and upcoming stages have distinct states. The count reads 1 / 5 through 5 / 5, and assistive technology receives the current screen name. Track fills follow native scrolling. They are passive indicators, so navigation remains available through swipe, Back, Next and keyboard.
+
+The fifth screen now shares the preview panel, app header, typography, responsive object grid, mascot scale, lighting and entrance system used by the other feature screens. Its example conversation sits beside Cò Vàng, followed by the suggested Ăn uống tool and a separate Sự Cố card. The question, reply and suggestion appear in order. Existing copy, actual tool destinations, optional account-free entry and the completion marker remain in use. Screens one to four retain their artwork, including the v176 welcome illustration.
+
+The v180 fix remains: entrance animations are prepared before arrival, and seen scenes retain their timelines on return. Validation passes TypeScript, all 19 onboarding/navigation checks, DOM interaction QA for forward/back/rapid navigation/interrupted swipes/resize/reduced motion, scoped CSS/keyframe checks and button/track width calculations from 320px to 430px. Production build and archive checks precede publication. Browser rendering and physical-device Safari remain unverified because the supported browser control is unavailable.

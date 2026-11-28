@@ -1,0 +1,17 @@
+'use client';
+import {ArrowUpRight,ChevronDown,ChevronLeft,ChevronRight,Pause,Play,RotateCcw} from 'lucide-react';
+import type {KitchenState} from '../lib/mini-kitchen-state';
+import {kitchenRecipe,kitchenRecipeBatchIndex} from '../lib/mini-kitchen-recipes';
+import {KitchenRecipeBatchContinuation} from './mini-kitchen-recipes';
+import {kitchenPresentationSlide,presentationLast} from '../lib/mini-kitchen-presentation';
+
+export function KitchenPresentationControls({state,disabled,onAction}:{state:KitchenState;disabled:boolean;onAction:(event:string)=>void}){
+ const recipe=kitchenRecipe(state)!,batch=kitchenRecipeBatchIndex(state),p=state.recipe!.presentation!,slide=kitchenPresentationSlide(p,recipe,batch),last=presentationLast(p,recipe),intro=p.kind==='ingredients';
+ if(intro)return <div className="mk-showcase-controls mk-overview-controls" data-showcase-controls="ingredients"><div className="mk-overview-start"><span><b>{recipe.servings} người ăn</b><small>Nguyên liệu đã sơ chế</small></span><button type="button" className="mk-next" disabled={disabled} onClick={()=>onAction('presentation:start')}>Bắt đầu nấu<ArrowUpRight size={16}/></button></div><details className="mk-overview-amounts"><summary>Định lượng &amp; sơ chế<ChevronDown size={14}/></summary><dl>{recipe.ingredients.map(item=><div key={item.id}><dt>{item.name}<b>{item.amount}</b></dt><dd>{item.prep}</dd></div>)}</dl></details></div>;
+ return <div className="mk-showcase-controls" data-showcase-controls={p.kind}>
+  <div className="mk-showcase-caption"><span>{slide.eyebrow}</span><b>{recipe.batches>1?`Thành phẩm mẫu · mẻ ${batch}/${recipe.batches}`:'Thành phẩm từ lượt thực hành của bạn'}</b></div>
+  <div className="mk-showcase-timeline"><progress aria-label="Tiến trình xem lại món đã nấu" max={last+1} value={p.index+(p.complete?1:p.progress)}/><span>{p.index+1}/{last+1}</span></div>
+  <div className="mk-showcase-navigation" role="group" aria-label="Điều khiển trình chiếu bếp nhỏ"><button type="button" disabled={disabled||p.index===0} aria-label="Phần trình chiếu trước" onClick={()=>onAction('presentation:prev')}><ChevronLeft size={20}/></button><button type="button" className="mk-showcase-play" disabled={disabled} aria-label={p.complete?'Xem lại trình chiếu':p.playing?'Tạm dừng trình chiếu':'Phát trình chiếu'} onClick={()=>onAction(p.complete?'presentation:restart':p.playing?'presentation:pause':'presentation:play')}>{p.complete?<RotateCcw size={16}/>:p.playing?<Pause size={16}/>:<Play size={16}/>}<span>{p.complete?'Xem lại':p.playing?'Tạm dừng':'Tiếp tục xem'}</span></button><button type="button" disabled={disabled||p.index===last} aria-label="Phần trình chiếu tiếp theo" onClick={()=>onAction('presentation:next')}><ChevronRight size={20}/></button></div>
+  <div className="mk-review-facts"><span><b>{recipe.servings} người</b><small>Khẩu phần cả bữa</small></span><span><b>{recipe.batches>1?recipe.cook:recipe.total}</b><small>{recipe.batches>1?'Nấu mỗi mẻ':'Thời gian tham khảo'}</small></span><span><b>{recipe.batches>1?`${batch}/${recipe.batches} mẻ`:`${recipe.ingredients.length} phần`}</b><small>{recipe.batches>1?'Đã thực hành':'Nguyên liệu đã dùng'}</small></span></div><KitchenRecipeBatchContinuation state={state} disabled={disabled} onAction={onAction}/><button type="button" className="mk-next" disabled={disabled} onClick={()=>onAction('presentation:close')}>Trở lại góc bếp<ArrowUpRight size={16}/></button>
+ </div>;
+}

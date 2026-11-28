@@ -1,0 +1,9 @@
+export type HousingKind='visit'|'observation'|'commute'|'question'|'lease'|'session'|'inventory'|'meter';
+export type HousingTarget={kind:'room'|HousingKind;id:string};
+export type HousingRecord={id:string;kind:HousingKind;roomId:string;revision:number;updatedAt:number;[key:string]:any};
+export type HousingDraft={id:string;kind:string;recordId:string;data:string;baseline:string;at:number};
+export type HousingState={version:1;stage:'search'|'visit'|'sign'|'receive';compareIds:string[];records:HousingRecord[];drafts:HousingDraft[]};
+export type HousingRoomReview={sourceUrl:string;sourceNote:string;contactAlias:string;status:'considering'|'parked';monthlyExtras:{id:string;title:string;amount:string}[]};
+export type HousingPayment={id:string;day:string;amountVnd:number;note:string};
+export type HousingDeduction={id:string;day:string;title:string;amountVnd:number|null;status:'proposed'|'agreed'|'disputed';note:string;history?:Omit<HousingDeduction,'history'>[]};
+export type HousingLedger={revision:number;roomId:string;depositRef:string;initial:boolean;legacySettled:boolean;payments:HousingPayment[];deductions:HousingDeduction[]};

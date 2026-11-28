@@ -1,0 +1,9 @@
+# Onboarding v180 — welcome illustration and stable entrances
+
+WelcomeArt and its 54 illustration style rules are restored from v176, commit 7a00f14a277485bae7d18e3b27f48e01f669141c. This returns the circular halo, dotted orbit and four horizontal feature stickers. Current welcome copy, header progress and wide navigation buttons remain in place. Screens two to five retain their v179 artwork, including the fifth screen restored from v171.
+
+The flash came from adding entrance animations only after scrolling settled: the incoming page was already visible, then its first keyframes hid it. Every entrance now exists from the first render with backwards/forwards fill and stays paused at its first frame until the page arrives. Revealed pages retain their animation state for the rest of this onboarding session. Back navigation, repeated scroll events and resizing never remove or reattach an entrance. Replay opens a fresh session with the original sequences.
+
+Native scroll snapping, immediate navigation controls, focus management, inert inactive pages and tool destinations remain in use. App and system reduced-motion settings remove animations and reveal the final content, including both checklist checkmarks. No demonstration writes or completes a user record.
+
+Validation: TypeScript; 19 onboarding/navigation checks; CSS/keyframe parsing; exact source comparison with v176 welcome art and unchanged v179 feature scenes. DOM interaction QA covers forward/back, tiny scroll offsets, repeated settling, rapid navigation, interrupted/cancelled swipes, resizing during a transition, both motion preferences, preserved illustration/copy nodes, handoff and restored focus. Production build and matching archive checks precede publication. Browser rendering and physical-device Safari remain unverified because the supported browser control is unavailable.

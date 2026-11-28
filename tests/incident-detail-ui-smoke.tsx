@@ -1,0 +1,33 @@
+import React from 'react';
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {IncidentDetailPage} from '../components/incident-detail-page';
+import {INCIDENT_PLAYBOOKS} from '../content/incident-playbooks';
+import {INCIDENTS} from '../content/incident-catalog';
+import type {IncidentTicket} from '../lib/incident-types';
+const nodes=(tree:any):any[]=>tree==null||typeof tree!=='object'?[]:Array.isArray(tree)?tree.flatMap(nodes):[tree,...nodes(tree.props?.children)];
+const text=(tree:any):string=>tree==null||typeof tree==='boolean'?'':Array.isArray(tree)?tree.map(text).join(''):typeof tree==='object'?text(tree.props?.children):String(tree);
+const button=(tree:any,label:string)=>{const found=nodes(tree).find(n=>n.type==='button'&&text(n).startsWith(label));assert.ok(found,label);return found;};
+let renders=0,actions=0;
+assert.equal(INCIDENTS.length,12);assert.equal(new Set(INCIDENTS.map(i=>i.id)).size,12);
+for(const incident of INCIDENTS)for(const dark of [false,true]){
+ const changes:any[]=[],tabs:string[]=[],toggles:string[]=[];let created=0,downloaded=0,help=0,saved=0;
+ const props={incident,ready:true,onTab:(tab:'guide'|'ticket')=>tabs.push(tab),onCreate:()=>{created++;},onToggle:(step:string)=>toggles.push(step),onUpdate:(patch:Partial<IncidentTicket>)=>changes.push(patch),onSave:async()=>{saved++;},onDownload:()=>{downloaded++;},onHelp:()=>{help++;},onDraft:()=>{},onNote:()=>{},onOpenTool:()=>{}};
+ const render=(tree:any)=>{const html=renderToStaticMarkup(<div className="iphone-shell" data-theme={dark?'dark':'light'}>{tree}</div>);renders++;assert.doesNotMatch(html,/role="dialog"|aria-modal|sheet-backdrop|NaN|undefined/);assert.equal(nodes(tree).filter(n=>n.type==='h1').length,1);return html;};
+ const guide=IncidentDetailPage({...props,tab:'guide'}),html=render(guide);
+ const visibleText=text(guide);for(const value of [incident.title,INCIDENT_PLAYBOOKS[incident.id].intro,...INCIDENT_PLAYBOOKS[incident.id].branches[0].workflow!.flatMap(s=>[s.title,...(s.actions||[s.body]),s.check])])assert.ok(visibleText.includes(value),incident.id+': '+value);
+ assert.match(html,/3 bước xử lý/);assert.equal(nodes(guide).filter(n=>n.props?.className==='il-stage ip-glass').length,3);assert.equal(created,0);assert.equal(changes.length,0);
+ button(guide,'Phiếu của tôi').props.onClick();button(guide,'Tạo phiếu').props.onClick();button(guide,'Tải hướng dẫn').props.onClick();nodes(guide).find(n=>n.props?.['aria-label']==='Danh bạ trợ giúp').props.onClick();actions+=4;
+ assert.deepEqual(tabs,['ticket']);assert.equal(created,1);assert.equal(downloaded,1);assert.equal(help,1);assert.doesNotMatch(html,/Tất cả sự cố/);assert.match(html,new RegExp('/incident-art/'+incident.id+'-v1\\.webp'));
+ const empty=IncidentDetailPage({...props,tab:'ticket'});assert.match(render(empty),/Một chỗ ghi việc đang xử lý/);assert.equal(nodes(empty).filter(n=>n.type==='textarea').length,0);
+ const ticket:IncidentTicket={incidentId:incident.id,completedSteps:[...incident.steps],contact:'Người đã liên hệ',evidence:'Nơi cất bằng chứng',checkpoint:'Ngày mai',safe:false};
+ const before=JSON.stringify(ticket),record=IncidentDetailPage({...props,tab:'ticket',ticket}),recordHtml=render(record);
+ assert.match(recordHtml,/Phiếu đang mở/);assert.doesNotMatch(recordHtml,/Bạn ghi nhận đang an toàn<\/h2>/);assert.equal(JSON.stringify(ticket),before);
+ assert.ok(!nodes(record).some(n=>n.props?.role==='progressbar'));assert.match(recordHtml,/không tính là tiến độ lộ trình mới/);
+ const checks=nodes(record).filter(n=>n.type==='input'&&n.props.type==='checkbox');assert.equal(checks.length,incident.steps.length);checks[0].props.onChange();assert.deepEqual(toggles,[incident.steps[0]]);assert.equal(changes.length,0);
+ const fields=nodes(record).filter(n=>n.type==='textarea');fields[0].props.onChange({target:{value:'Liên hệ vừa sửa'}});fields[1].props.onChange({target:{value:'Mô tả vừa sửa'}});button(record,'Tôi tự nhận thấy').props.onClick();await button(record,'Lưu bản ghi').props.onClick();actions+=5;
+ assert.deepEqual(changes,[{contact:'Liên hệ vừa sửa'},{evidence:'Mô tả vừa sửa'},{safe:true}]);assert.equal(saved,1);assert.equal(JSON.stringify(ticket),before);
+ const safe=IncidentDetailPage({...props,tab:'ticket',ticket:{...ticket,safe:true}});assert.match(render(safe),/Bạn ghi nhận đang an toàn/);
+ const blocked=IncidentDetailPage({...props,tab:'ticket',ticket,ready:false});render(blocked);assert.ok(button(blocked,'Lưu bản ghi').props.disabled);assert.ok(nodes(blocked).filter(n=>n.type==='textarea'||n.type==='input').every(n=>n.props.disabled));
+}
+console.log(`PASS: ${renders} SSR/controller renders and ${actions} callback actions across all 12 incidents and both themes; full guide content, explicit ticket creation, retained fields and independently reported safety. This does not exercise browser layout or focus.`);

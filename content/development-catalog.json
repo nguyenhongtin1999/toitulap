@@ -1,0 +1,1859 @@
+[
+  {
+    "item_id": "P00",
+    "title": "Hỗ trợ, không quyết định/kiểm soát thay",
+    "line_start": 1,
+    "line_end": 2,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "Ứng dụng nhằm mục đích phục vụ, chỉ hỗ trợ bạn không có khả năng quyết định cuộc đời thay bạn, app “Tôi Tự Lập” ý nghĩa cho sự tự lập là nằm ở chính bạn, sự hành động và tự giác nằm ở chính bạn. Chúng tôi không có quyền kiểm soát, không quản lí, không thúc ép.”",
+    "canonical_id": null,
+    "planned_phase": "Nền",
+    "scope": "Quyền sửa/bỏ qua, xem trước, không ép chuỗi; áp dụng toàn app",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ làm nguyên tắc bắt buộc: hỗ trợ, không kiểm soát.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A01",
+    "title": "Bạn muốn xử lý vấn đề nào?",
+    "line_start": 3,
+    "line_end": 4,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "-Bạn muốn xử lý vấn đề nào?",
+    "canonical_id": null,
+    "planned_phase": "Đ1",
+    "scope": "Cửa vào theo vấn đề; tối đa ba gợi ý liên quan",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ cửa vào theo vấn đề; kế thừa Bản 24.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A02",
+    "title": "Soạn đồ ra riêng/du lịch/công tác",
+    "line_start": 5,
+    "line_end": 6,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Soạn đồ nhanh (Ra riêng, du lịch, đi công tác)",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Mở rộng Soạn đồ, mẫu theo bối cảnh; nhiều chuyến lưu riêng",
+    "editorial_status": "planned",
+    "implementation": {
+      "status": "available",
+      "as_of": "2026-09-28",
+      "note": "Soạn đồ có năm hoàn cảnh và lưu tối đa tám bản."
+    },
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ; dùng chung công cụ Soạn đồ theo DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "A03",
+    "title": "Giải quyết bất tiện hằng ngày",
+    "line_start": 7,
+    "line_end": 8,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "-Các tính năng có thể giải quyết sự bất tiện trong đời sống hàng ngày.",
+    "canonical_id": null,
+    "planned_phase": "Nền",
+    "scope": "Tiêu chí chọn tính năng: một kết quả rõ trong ít bước",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ làm tiêu chí chọn tính năng, không phải một công cụ riêng.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A04",
+    "title": "Hỏi nhanh – Đáp lẹ",
+    "line_start": 9,
+    "line_end": 10,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Hỏi nhanh - Đáp lẹ.",
+    "canonical_id": null,
+    "planned_phase": "Đ1/Đ4",
+    "scope": "Tìm hướng dẫn đã duyệt trước; AI tự chọn sau",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Giữ; hướng dẫn đã duyệt và tìm kiếm trước, AI có giới hạn.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A05",
+    "title": "Trợ lý Cò Vàng",
+    "line_start": 11,
+    "line_end": 12,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- “Trợ lý Cò Vàng” sẽ giúp bạn giải quyết những vấn đề nhỏ trong cuộc sống!",
+    "canonical_id": null,
+    "planned_phase": "Đ1/Đ4",
+    "scope": "Bộ điều hướng và mẫu có giới hạn; bổ sung AI theo mục 6.5",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ; không hứa giải quyết mọi việc, theo hợp đồng Bản 04.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A06",
+    "title": "Quà theo tâm trạng",
+    "line_start": 13,
+    "line_end": 14,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Nhận quà theo tâm trạng.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Postcard/âm thanh/gợi ý tự chọn, không quà ngẫu nhiên trả phí",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Tùy chọn/gộp góc nghỉ; DX30.",
+      "reference_review": [
+        "DX30"
+      ]
+    }
+  },
+  {
+    "item_id": "A07",
+    "title": "Bộ não thứ hai",
+    "line_start": 15,
+    "line_end": 16,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Dễ bị sao nhãng và quá tải thông tin-hãy để ứng dụng là bộ não thứ 2 của bạn trong việc ghi nhớ và xử lý thông tin.",
+    "canonical_id": null,
+    "planned_phase": "Đ1",
+    "scope": "Hộp ghi nhanh + tìm lại + Đã lưu + chuyển Việc có xác nhận",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp ghi nhanh/tìm lại; tránh lời hứa ghi nhớ mọi thứ; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "A08",
+    "title": "Túi dự phòng",
+    "line_start": 17,
+    "line_end": 18,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Túi dự phòng.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Mẫu Soạn đồ tùy hoàn cảnh; phần khẩn cấp rà riêng",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp mẫu Soạn đồ, phần khẩn có nguồn; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "A09",
+    "title": "Xả stress",
+    "line_start": 19,
+    "line_end": 20,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Xả tress.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Khoảng nghỉ có điểm kết thúc, không hứa điều trị",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ khoảng nghỉ tự chọn, không hứa điều trị; DX13, DX30.",
+      "reference_review": [
+        "DX13",
+        "DX30"
+      ]
+    }
+  },
+  {
+    "item_id": "A10",
+    "title": "Chống quên",
+    "line_start": 21,
+    "line_end": 22,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Hội chứng hay quên (Chống quên).",
+    "canonical_id": null,
+    "planned_phase": "Đ1/Đ3",
+    "scope": "Đỡ quên: ghi nhanh, nhắc tự chọn; bỏ cách gọi hội chứng",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Đổi “hội chứng” thành “Đỡ quên”; gộp ghi nhanh/nhắc; DX13, DX31.",
+      "reference_review": [
+        "DX13",
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "A11",
+    "title": "Dùng khi mất mạng",
+    "line_start": 23,
+    "line_end": 24,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Khi mất mạng vẫn sử dụng app (do người dùng lưu trữ)",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Gói tải tự chọn và ghi cục bộ; kiểm thử mở lại offline",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Sửa phạm vi offline; DX15.",
+      "reference_review": [
+        "DX15"
+      ]
+    }
+  },
+  {
+    "item_id": "A12",
+    "title": "Ghi chú ý tưởng",
+    "line_start": 25,
+    "line_end": 26,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Ghi chú ý tưởng: Ghi lại ý tưởng thoáng qua",
+    "canonical_id": "cnt_daily_quick_note_v1",
+    "planned_phase": "Đ1",
+    "scope": "Nhãn Ý tưởng trong Hộp ghi nhanh; không ép thành Việc",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ nhãn Ý tưởng trong ghi nhanh; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "A13",
+    "title": "Chi tiêu vô hình",
+    "line_start": 27,
+    "line_end": 28,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Chi tiêu vô hình.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Tổng các khoản nhỏ/gia hạn đã ghi, có nguồn và kỳ",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ tổng khoản nhỏ/gia hạn đã ghi; không tự phát hiện chi ngoài app.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A14",
+    "title": "Tháp dinh dưỡng",
+    "line_start": 29,
+    "line_end": 30,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Tháp dinh dưỡng / thực phẩm.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Nội dung giáo dục có nguồn, nhóm đối tượng rõ",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ giáo dục có nguồn/nhóm đối tượng; DX03, DX19.",
+      "reference_review": [
+        "DX03",
+        "DX19"
+      ]
+    }
+  },
+  {
+    "item_id": "A15",
+    "title": "% năng lượng cho công việc",
+    "line_start": 31,
+    "line_end": 32,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Hỏi: Công việc chiếm bao nhiêu % năng lượng của bạn trong ngày.",
+    "canonical_id": null,
+    "planned_phase": "Đ1",
+    "scope": "Tự ước lượng, tùy chọn, không thang đo y tế",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Tự ước lượng, tùy chọn, không đo y tế; DX12.",
+      "reference_review": [
+        "DX12"
+      ]
+    }
+  },
+  {
+    "item_id": "A16",
+    "title": "Sở thích bảo mật để gợi ý",
+    "line_start": 33,
+    "line_end": 34,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Sở thích của bạn được bảo mật và dùng để gợi ý chủ đề mà bạn quan tâm.",
+    "canonical_id": null,
+    "planned_phase": "Đ0/Đ3",
+    "scope": "Chọn/xóa sở thích; đồng ý riêng cho dùng gợi ý/đồng bộ",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Nói rõ nơi lưu, mục đích và quyền xóa; DX16.",
+      "reference_review": [
+        "DX16"
+      ]
+    }
+  },
+  {
+    "item_id": "A17",
+    "title": "Nhắc Việc/bài đã lưu",
+    "line_start": 35,
+    "line_end": 36,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Tạo thông báo lời nhắc cho việc cần làm, các bài viết đã lưu cần xem lại.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Nhắc một lần/lặp, giờ yên lặng, hoãn/tắt",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ nhắc tự chọn; phụ thuộc nền tảng, không suy không dùng; DX15, DX25.",
+      "reference_review": [
+        "DX15",
+        "DX25"
+      ]
+    }
+  },
+  {
+    "item_id": "A18",
+    "title": "Tổng kết cuối tháng",
+    "line_start": 37,
+    "line_end": 38,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Thông báo và tổng kế cuối tháng.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Nhìn lại dữ liệu đã ghi, không suy diễn phần thiếu",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp tổng kết từ dữ liệu được phép; không suy “sống tốt”; DX31, DX33.",
+      "reference_review": [
+        "DX31",
+        "DX33"
+      ]
+    }
+  },
+  {
+    "item_id": "A19",
+    "title": "Mục tiêu đầu/giữa tháng",
+    "line_start": 39,
+    "line_end": 40,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Lập kế hoạch mục tiêu đầu tháng, giữa tháng.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Một mục tiêu + lần tự xem lại; nối mẫu dự án 7 ngày",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ mục tiêu tự chọn, không bắt theo đầu/giữa tháng; DX26.",
+      "reference_review": [
+        "DX26"
+      ]
+    }
+  },
+  {
+    "item_id": "A20",
+    "title": "Bài viết/video meme có ích",
+    "line_start": 41,
+    "line_end": 42,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- bài viết & video meme có nội dung và bài học, mẹo dành cho người dùng.",
+    "canonical_id": null,
+    "planned_phase": "Đ3/Đ5",
+    "scope": "Nội dung ngắn có quyền dùng, phụ đề, một mẹo cụ thể",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Tùy chọn, có điểm kết thúc; không biến thành feed vô hạn; DX30.",
+      "reference_review": [
+        "DX30"
+      ]
+    }
+  },
+  {
+    "item_id": "A21",
+    "title": "Không giao thêm việc",
+    "line_start": 43,
+    "line_end": 44,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Người dùng không muốn mở app để bị giao thêm việc. App phải giúp họ ra quyết định nhanh hơn.",
+    "canonical_id": null,
+    "planned_phase": "Nền",
+    "scope": "Mặc định gợi ý; thêm Việc là chọn riêng, có hoàn tác",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Giữ; dùng để sửa B05 theo DX11.",
+      "reference_review": [
+        "DX11"
+      ]
+    }
+  },
+  {
+    "item_id": "A22",
+    "title": "Chọn lúc rảnh để nghỉ",
+    "line_start": 45,
+    "line_end": 46,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Chọn thời điểm người dùng rảnh rỗi để mở tính năng xả tress hoặc làm gì đó",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Khung giờ do người dùng đặt, không tự dò lịch riêng",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ quyền chọn nghỉ; không tự chiếm lịch hoặc giao việc thư giãn.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A23",
+    "title": "Luyện tính nhẩm",
+    "line_start": 47,
+    "line_end": 48,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Công cụ: Luyện tính nhẩm nhanh.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Lượt ngắn, có đáp án/cách tính, không bảng hạng bắt buộc",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Tùy chọn, ưu tiên sau công cụ lõi; DX30.",
+      "reference_review": [
+        "DX30"
+      ]
+    }
+  },
+  {
+    "item_id": "A24",
+    "title": "Bảng giá đi chợ",
+    "line_start": 49,
+    "line_end": 50,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Bảng giá để đi chợ/mua sắm.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Sổ giá tự ghi theo ngày/nơi/đơn vị; không giả giá trực tiếp",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Có nguồn giá/ngày/nơi hoặc do người dùng nhập; DX10.",
+      "reference_review": [
+        "DX10"
+      ]
+    }
+  },
+  {
+    "item_id": "A25",
+    "title": "Chống trộm",
+    "line_start": 51,
+    "line_end": 52,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Chống trộm.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Giữ đồ an tâm: checklist và liên hệ; không hứa giám sát nền",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Định nghĩa lại thành checklist giữ đồ; DX14.",
+      "reference_review": [
+        "DX14"
+      ]
+    }
+  },
+  {
+    "item_id": "A26",
+    "title": "Cần mua gì?",
+    "line_start": 53,
+    "line_end": 54,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "\\- Cần mua gì? (Được phân chia thành nhiều loại: Cần thiết, cần có, để mua sau,…).",
+    "canonical_id": "cnt_daily_shopping_v1",
+    "planned_phase": "Đ1",
+    "scope": "Danh sách ba mức cần; nối bếp/chuyển phòng/Soạn đồ",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ danh sách mua; kiểm tra đồ đã có và ngân sách trước.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "A27",
+    "title": "Năng lượng cảm xúc/động lực",
+    "line_start": 55,
+    "line_end": 56,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "-Công cụ: nhận biết năng lượng giới hạn trong ngày (năng lượng cảm xúc, năng lượng cảm hứng và động lực)",
+    "canonical_id": null,
+    "planned_phase": "Đ1",
+    "scope": "Mức tự báo, gợi ý vừa sức; không suy luận năng lực con người",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Tự khai báo nhẹ, không hồ sơ tâm lý; DX12.",
+      "reference_review": [
+        "DX12"
+      ]
+    }
+  },
+  {
+    "item_id": "A28",
+    "title": "Postcard động lực/chữa lành",
+    "line_start": 57,
+    "line_end": 58,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "-Kênh: postcards động lực và chữa lành.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Một chút nhẹ lòng, thông điệp cụ thể không ép tích cực",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Đổi cách gọi chữa lành; gộp góc nghỉ; DX13, DX30.",
+      "reference_review": [
+        "DX13",
+        "DX30"
+      ]
+    }
+  },
+  {
+    "item_id": "A29",
+    "title": "Giảm/tăng cân",
+    "line_start": 59,
+    "line_end": 60,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "-Công cụ hỗ trợ: Giảm Cân - Tăng cân (Tool: Sức khỏe)",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Theo dõi tự chọn và nội dung được duyệt; không mặc định mục tiêu cân",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "deferred_requires_operations_or_review",
+      "decision": "Hoãn kế hoạch cá nhân chuyên sâu đến khi có duyệt; DX03, DX19.",
+      "reference_review": [
+        "DX03",
+        "DX19"
+      ]
+    }
+  },
+  {
+    "item_id": "A30",
+    "title": "Món từ đồ dự trữ, tránh lặp, lịch sử/rau",
+    "line_start": 61,
+    "line_end": 62,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "-Gợi ý món ăn theo đồ dự trữ của bạn (Hãy chọn món ăn mà bạn chốt để hôm sau app sẽ không đề xuất nữa, và làm dữ liệu lịch sử món ăn và theo dõi về tình hình sức khỏe ăn uống là đủ chất hay thiếu chất để đề xuất lựa chọn món ăn + phù hợp với sở thích, ví dụ: đối với những người lười ăn rau sẽ có chủ đề bài tập ăn rau thú vị.:",
+    "canonical_id": null,
+    "planned_phase": "Đ2/Đ4",
+    "scope": "Kho đồ → chốt bữa → món thiếu → đã nấu; dinh dưỡng chuyên sâu riêng",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ gợi ý món; bỏ kết luận thiếu chất, phân biệt chốt/đã ăn; DX03, DX04, DX13.",
+      "reference_review": [
+        "DX03",
+        "DX04",
+        "DX13"
+      ]
+    }
+  },
+  {
+    "item_id": "A31",
+    "title": "Đua top tiết kiệm",
+    "line_start": 63,
+    "line_end": 68,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "-Cộng đồng, đua top: Chiến thần tiết kiệm.\n\n\n\nTool về tiền bạc và chống cháy ví:",
+    "canonical_id": null,
+    "planned_phase": "Đ5",
+    "scope": "Thử thách mục tiêu riêng tự nguyện; đánh giá trước khi mở cạnh tranh",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "excluded_public_ranking",
+      "decision": "Bỏ xếp hạng tiết kiệm công khai; DX27.",
+      "reference_review": [
+        "DX27"
+      ]
+    }
+  },
+  {
+    "item_id": "M01",
+    "title": "Quỹ khẩn cấp/10.000đ mỗi ngày",
+    "line_start": 69,
+    "line_end": 74,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1.Tool “Quỹ khẩn cấp/ tích góp 10.000đ/ngày”.\n\nApp giúp tạo quỹ nhỏ bằng cách nhắc để dành 5k/10k/20k mỗi ngày tùy khả năng.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Sổ để dành do người dùng xác nhận; mức linh hoạt/tạm nghỉ",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ quỹ tự chọn; nguồn đã nêu tùy khả năng, không ép hằng ngày; DX26.",
+      "reference_review": [
+        "DX26"
+      ]
+    }
+  },
+  {
+    "item_id": "M02",
+    "title": "Chia tiền sau lương",
+    "line_start": 75,
+    "line_end": 82,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2.Tool “Chia tiền sau khi nhận lương”\n\nNgười dùng nhập lương/tháng, app tự chia tiền phòng, ăn uống, đi lại, tiết kiệm, nợ, giải trí và dự phòng.\n\nTrên card ghi: Hãy làm ngay khi Lương về! -> Hãy nhập số tiền lương mà bạn nhận được trong tháng này, app sẽ tự chia đều chi phí cho các nhu cầu thiết yếu,…",
+    "canonical_id": "cnt_daily_income_plan_v1",
+    "planned_phase": "Đ1",
+    "scope": "Chia theo khoản đã cam kết; hiện thiếu; không chia đều",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Bỏ chia đều mặc định; DX05.",
+      "reference_review": [
+        "DX05"
+      ]
+    }
+  },
+  {
+    "item_id": "M03",
+    "title": "Dự báo cháy ví",
+    "line_start": 83,
+    "line_end": 88,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3.Tool “Cảnh báo khả năng cháy ví”\n\nApp dự báo tuần nào trong tháng dễ thiếu tiền dựa trên lịch tiền phòng, tiền điện nước, lịch đi chơi, ngày lễ và thói quen chi tiêu.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Dòng tiền theo ngày đã nhập; phân biệt chắc chắn/dự kiến",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Đổi thành dự kiến theo khoản/ngày đã nhập; DX06.",
+      "reference_review": [
+        "DX06"
+      ]
+    }
+  },
+  {
+    "item_id": "M04",
+    "title": "Tiền trước khi rủ đi chơi",
+    "line_start": 89,
+    "line_end": 94,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4.Tool “Tính tiền trước khi bạn rủ đi chơi” ⚒️\n\nNgười dùng nhập địa điểm, số người, dự kiến ăn/uống/di chuyển; app tính trước mỗi người cần bao nhiêu.",
+    "canonical_id": "cnt_daily_outing_cost_v1",
+    "planned_phase": "Đ1",
+    "scope": "Ước tính tổng/người, chi phí chưa biết, không giá giả",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ dự toán cuộc hẹn; ghi rõ ước tính và khoản còn thiếu.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "M05",
+    "title": "Có nên vay?",
+    "line_start": 95,
+    "line_end": 100,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5.Tool “Tôi có nên vay không?”\n\nChủ yếu không khuyến khích vay, chỉ giúp người dùng nhìn rõ: vay bao nhiêu, trả khi nào, ảnh hưởng tiền ăn/tiền phòng ra sao.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Mô phỏng nghĩa vụ trả và tiền còn; rà công thức/phí",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Giữ tính khoản trả; sửa tên/lời kết luận; DX09.",
+      "reference_review": [
+        "DX09"
+      ]
+    }
+  },
+  {
+    "item_id": "M06",
+    "title": "Chia hóa đơn",
+    "line_start": 101,
+    "line_end": 106,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "6.Tool “chia tiền hóa đơn cho nhóm”\n\nChụp/nhập hóa đơn ăn uống, app sẽ tự chia theo người, theo món, theo phần trăm hoặc chia đều.",
+    "canonical_id": "cnt_daily_split_bill_v1",
+    "planned_phase": "Đ1/Đ4",
+    "scope": "Nhập tay, đều/món/tỷ lệ, tổng khớp; OCR có xác nhận sau",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ tính chia, kiểm tra OCR/tổng/làm tròn; DX36.",
+      "reference_review": [
+        "DX36"
+      ]
+    }
+  },
+  {
+    "item_id": "M07",
+    "title": "Món đồ so với sinh hoạt",
+    "line_start": 107,
+    "line_end": 114,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "7.Tool “so sánh tiền mua một món đồ với tiền sinh hoạt”\n\nVí dụ món 600.000đ = bao nhiêu bữa ăn, bao nhiêu ngày sống, bao nhiêu phần trăm tiền tháng. (Để người dùng tự so sánh món đồ này có nên mua hay không? Có xứng đáng không? Tránh mua một cách lãng phí).\n\n\n\nTool ăn uống, bếp núc, dinh dưỡng cơ bản:",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Dùng mức chi tự nhập; phương án mua/để sau do người dùng chọn",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "So sánh với ngân sách cá nhân, không phán xét lãng phí; DX10.",
+      "reference_review": [
+        "DX10"
+      ]
+    }
+  },
+  {
+    "item_id": "F01",
+    "title": "Tủ đồ khô sinh tồn",
+    "line_start": 115,
+    "line_end": 120,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1.Tool “Tủ đồ khô sinh tồn”\n\nChecklist đồ nên có trong phòng: gạo, mì, trứng, đồ hộp, gia vị, yến mạch, bánh mì, đậu hũ, nước uống.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Kho chia nhóm bảo quản; sửa danh sách mẫu theo nguồn",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Sửa phân loại đồ dự trữ/bảo quản; DX01.",
+      "reference_review": [
+        "DX01"
+      ]
+    }
+  },
+  {
+    "item_id": "F02",
+    "title": "Không có tủ lạnh",
+    "line_start": 121,
+    "line_end": 126,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2.Tool “Thực đơn không cần tủ lạnh”\n\nDành cho người mới thuê phòng chưa có tủ lạnh.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Món theo thiết bị/điều kiện; rà bảo quản trước mở",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ nhu cầu, cần nội dung bảo quản được duyệt; DX18.",
+      "reference_review": [
+        "DX18"
+      ]
+    }
+  },
+  {
+    "item_id": "F03",
+    "title": "Đồ sắp hư",
+    "line_start": 127,
+    "line_end": 136,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3.Tool cảnh báo“Đồ trong tủ sắp hư”\n\nNgười dùng ghi ngày mua trứng, rau, thịt, sữa; app nhắc món nào nên dùng trước.\n\n\n\nTool dọn phòng, giặt giũ, vệ sinh cá nhân:",
+    "canonical_id": null,
+    "planned_phase": "Đ2/Đ3",
+    "scope": "Nhắc kiểm tra theo hạn/ngày người dùng ghi; không chứng nhận an toàn",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Đổi thành nhắc kiểm tra, không kết luận sắp hỏng; DX02.",
+      "reference_review": [
+        "DX02"
+      ]
+    }
+  },
+  {
+    "item_id": "H01",
+    "title": "Phòng bừa vì đâu?",
+    "line_start": 137,
+    "line_end": 142,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1.Tool “Phòng bừa vì đâu?”\n\nNgười dùng chọn nguyên nhân: quá nhiều đồ, không có chỗ cất, lười giặt, rác nhiều, bàn học bừa; app đưa giải pháp đúng nguyên nhân.",
+    "canonical_id": null,
+    "planned_phase": "Đ1",
+    "scope": "Chọn trở ngại rồi mở kế hoạch ngắn trong Nhà ở",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ chọn khó khăn, bỏ từ lười; DX13.",
+      "reference_review": [
+        "DX13"
+      ]
+    }
+  },
+  {
+    "item_id": "H02",
+    "title": "Lịch vệ sinh 15 ngày",
+    "line_start": 143,
+    "line_end": 148,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2.Tool “Lịch vệ sinh phòng 15 ngày”\n\nChia việc theo ngày: đổ rác, lau bàn, giặt ga, vệ sinh toilet, lau quạt, sắp đồ.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Mẫu tùy chọn, bỏ/đổi ngày, không ép lịch cố định",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ lịch mẫu tùy chỉnh; DX26.",
+      "reference_review": [
+        "DX26"
+      ]
+    }
+  },
+  {
+    "item_id": "H03",
+    "title": "Nguồn mùi hôi",
+    "line_start": 149,
+    "line_end": 154,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3.Tool “Tìm nguồn mùi hôi trong phòng”\n\nApp hỏi: mùi ẩm, mùi cống, mùi rác, mùi quần áo, mùi giày; rồi đưa checklist xử lý.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Checklist quan sát; tách dấu hiệu nguy hiểm và chuyển trợ giúp",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ tìm dấu hiệu, không chẩn đoán chắc nguồn mùi; DX18.",
+      "reference_review": [
+        "DX18"
+      ]
+    }
+  },
+  {
+    "item_id": "H04",
+    "title": "Toilet tối giản",
+    "line_start": 155,
+    "line_end": 160,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4.Tool “Vệ sinh toilet tối giản”\n\nChecklist 5-10 phút cho người thuê phòng có toilet riêng.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Nội dung dùng vật dụng theo nhãn, rà lưu ý hóa chất",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Giữ hướng dẫn vệ sinh cụ thể có nguồn/giới hạn; không sinh cách pha hóa chất tùy ý.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "H05",
+    "title": "Giặt chăn ga gối",
+    "line_start": 161,
+    "line_end": 166,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5.Tool “Lịch giặt chăn ga gối”\n\nNhắc theo tuần/tháng, phù hợp người hay quên.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Nhắc lặp do người dùng đặt, hoãn/tắt, không mặc định mọi người cùng lịch",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ hướng dẫn theo nhãn/vật liệu và điều kiện phơi, không đặt lịch chung bắt buộc.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "H06",
+    "title": "Cứu đồ mốc",
+    "line_start": 167,
+    "line_end": 172,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "6.Tool “Cứu đồ bị mốc”\n\nGợi ý xử lý quần áo bị mốc nhẹ, phòng ẩm, tủ đồ có mùi.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Phạm vi vật liệu/mức hư rõ; không hứa cứu được mọi món",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Sửa lời hứa cứu đồ, duyệt hướng dẫn trước phát hành; DX18.",
+      "reference_review": [
+        "DX18"
+      ]
+    }
+  },
+  {
+    "item_id": "H07",
+    "title": "Khách sắp đến",
+    "line_start": 173,
+    "line_end": 182,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "7.Tool “Checklist phòng trước khi có khách đến”\n\nDọn nhanh 10 phút trước khi bạn/người yêu/người thân ghé. \n\n\n\nTool thuê phòng, ở trọ, chuyển nhà:",
+    "canonical_id": "cnt_daily_guest_reset_v1",
+    "planned_phase": "Đ1",
+    "scope": "Bản dọn ngắn, ưu tiên vùng cần dùng, có điểm dừng",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ checklist nhanh khi có khách; không tạo nghĩa vụ phòng phải hoàn hảo.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "R01",
+    "title": "Tổng chi phí chuyển",
+    "line_start": 183,
+    "line_end": 188,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1.Tool “tính tổng chi phí chuyển phòng”\n\nTính tiền cọc, xe chở đồ, đồ cần mua thêm, tiền vệ sinh, tiền lắp internet, tiền phát sinh.",
+    "canonical_id": "cnt_move_cost_plan_v1",
+    "planned_phase": "Đ2",
+    "scope": "Chi/cọc giữ/cọc dự kiến hoàn tách riêng",
+    "editorial_status": "implementation_reviewed",
+    "implementation": {
+      "status": "available",
+      "as_of": "2026-09-28",
+      "note": "Chi phí và cọc tách riêng; đưa sang Ví theo lựa chọn."
+    },
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ tổng chi phí chuyển phòng, có khoản phát sinh/ước tính.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "R02",
+    "title": "Trả phòng không mất cọc",
+    "line_start": 189,
+    "line_end": 194,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2.Tool “Checklist trả phòng không mất cọc”\n\nDọn phòng, chụp hiện trạng, trả chìa khóa, thanh toán điện nước, hỏi điều kiện hoàn cọc.",
+    "canonical_id": "cnt_room_handover_notes_v1",
+    "planned_phase": "Đ2",
+    "scope": "Đổi tên bàn giao/đối chiếu cọc; nguồn theo địa phương, không bảo đảm",
+    "editorial_status": "implementation_reviewed",
+    "implementation": {
+      "status": "partial",
+      "as_of": "2026-09-28",
+      "note": "Ghi chú chuẩn bị bàn giao; chưa có biên bản ký hoặc tư vấn tranh chấp."
+    },
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Đổi tên, bỏ bảo đảm hoàn cọc; DX07.",
+      "reference_review": [
+        "DX07"
+      ]
+    }
+  },
+  {
+    "item_id": "R03",
+    "title": "Tin báo chuyển",
+    "line_start": 195,
+    "line_end": 200,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3.Tool “Tin nhắn báo chuyển đi cho chủ trọ”\n\nAI viết tin nhắn lịch sự, rõ ngày chuyển, tiền cọc, điện nước, tình trạng phòng.",
+    "canonical_id": "cnt_daily_move_message_v1",
+    "planned_phase": "Đ1",
+    "scope": "Mẫu sửa được, ngày do người dùng nhập; đối chiếu thỏa thuận",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Giữ mẫu tin; gộp bộ soạn, người dùng tự gửi; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "R04",
+    "title": "Đi xem phòng hỏi gì?",
+    "line_start": 201,
+    "line_end": 206,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4.Tool “Đi xem phòng cần hỏi gì?”\n\nApp tạo danh sách câu hỏi để hỏi chủ trọ ngay tại chỗ.",
+    "canonical_id": "cnt_room_questions_v1",
+    "planned_phase": "Đ2",
+    "scope": "Checklist theo nhu cầu, lưu điều chưa xác minh",
+    "editorial_status": "implementation_reviewed",
+    "implementation": {
+      "status": "available",
+      "as_of": "2026-09-28",
+      "note": "Bảng câu hỏi/tiêu chí, lưu điều chưa kiểm tra."
+    },
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ câu hỏi khi xem phòng, thêm chỗ ghi câu trả lời/điểm chưa rõ.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "R05",
+    "title": "Một mình hay ở ghép",
+    "line_start": 207,
+    "line_end": 212,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5.Tool “So sánh ở một mình hay ở ghép”\n\nApp tính chi phí, riêng tư, rủi ro, trách nhiệm, khả năng tiết kiệm.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "So sánh chi phí/riêng tư/trách nhiệm, trọng số tự chọn",
+    "editorial_status": "planned",
+    "implementation": {
+      "status": "partial",
+      "as_of": "2026-09-28",
+      "note": "So sánh chi phí và tiêu chí theo phòng; chưa có mô hình riêng phân chia trách nhiệm ở ghép."
+    },
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ so sánh theo nhu cầu; không chọn thay người dùng.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "R06",
+    "title": "Đồ cần mua khi chuyển",
+    "line_start": 213,
+    "line_end": 218,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "6\\. Tool “Checklist đồ cần mua khi chuyển phòng”\n\nTự động chia: bắt buộc, nên có, chưa cần mua vội.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Mẫu dùng chung Cần mua gì, ba mức ưu tiên",
+    "editorial_status": "planned",
+    "implementation": {
+      "status": "available",
+      "as_of": "2026-09-28",
+      "note": "Danh sách đồ cần thêm và xem trước sang Cần mua."
+    },
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp mẫu mua/soạn đồ, giảm nhãn bắt buộc; DX26, DX31.",
+      "reference_review": [
+        "DX26",
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "R07",
+    "title": "Định giá đáng thuê",
+    "line_start": 219,
+    "line_end": 224,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "7\\. Tool “Định giá phòng có đáng thuê không?”\n\nNgười dùng nhập giá, diện tích, tiện ích, điện nước, khoảng cách, an ninh; app gợi ý nên cân nhắc hay không.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Đổi thành so sánh theo nhu cầu, không giả định giá thị trường",
+    "editorial_status": "planned",
+    "implementation": {
+      "status": "partial",
+      "as_of": "2026-09-28",
+      "note": "So sánh nhu cầu do người dùng ghi; không định giá hoặc xác minh thị trường."
+    },
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Đổi định giá thành so sánh; DX08.",
+      "reference_review": [
+        "DX08"
+      ]
+    }
+  },
+  {
+    "item_id": "R08",
+    "title": "Kiểm kê trước khi chuyển",
+    "line_start": 225,
+    "line_end": 238,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "8\\. Tool “Kiểm kê đồ trước khi chuyển”\n\nDanh sách đồ cá nhân, đồ bếp, giấy tờ, đồ điện tử, đồ dễ vỡ.\n\n\n\n⸻\n\n\n\nTool an toàn, sự cố, khẩn cấp",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Danh mục/phòng/thùng, trạng thái đã chuyển; ảnh riêng nếu có",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ kiểm kê; dùng chung danh sách, không tạo bản dữ liệu lặp; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "S01",
+    "title": "Trước khi ngủ",
+    "line_start": 239,
+    "line_end": 244,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1\\. Tool “Checklist trước khi ngủ”\n\nKhóa cửa, tắt bếp, rút ổ cắm nguy hiểm, sạc an toàn, điện thoại đủ pin.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Checklist đã rà, tùy đồ trong phòng, không kéo thao tác nguy hiểm",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ checklist tự chọn trước ngủ; không hứa bảo đảm an toàn.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "S02",
+    "title": "Rời phòng dài ngày",
+    "line_start": 245,
+    "line_end": 250,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2\\. Tool “Checklist trước khi rời phòng dài ngày”\n\nTắt điện, rút ổ cắm, đổ rác, khóa cửa, kiểm tra vòi nước, báo chủ trọ nếu cần.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Nối Soạn đồ; lưu ý thiết bị phải duy trì hoạt động, tránh “tắt mọi thứ”",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Sửa ngắt thiết bị theo bối cảnh; DX17.",
+      "reference_review": [
+        "DX17"
+      ]
+    }
+  },
+  {
+    "item_id": "S03",
+    "title": "Số khẩn cấp của tôi",
+    "line_start": 251,
+    "line_end": 256,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3\\. Tool “Số khẩn cấp đã lưu của tôi”\n\nLưu người thân, chủ trọ, bạn gần nhất, công an khu vực, bệnh viện/nhà thuốc gần nhất.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Người dùng tự lưu liên hệ; số công cộng kiểm tra địa phương; chạm gọi do người dùng",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ số chính thức/cá nhân, chức năng số và ngày rà; DX24.",
+      "reference_review": [
+        "DX24"
+      ]
+    }
+  },
+  {
+    "item_id": "S04",
+    "title": "Mất giấy tờ",
+    "line_start": 257,
+    "line_end": 262,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4\\. Tool “Tôi bị mất giấy tờ”\n\nChecklist khóa thẻ, báo mất, tìm lại, chuẩn bị thông tin làm lại.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Cây tình huống và nguồn thủ tục hiện hành, không thu ảnh định danh mặc định",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ; kế thừa Bản 07, thủ tục cần nguồn cập nhật.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "S05",
+    "title": "Người lạ gõ cửa",
+    "line_start": 263,
+    "line_end": 268,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5\\. Tool “Có người lạ gõ cửa”\n\nHướng dẫn ứng xử an toàn, không mở cửa vội, gọi chủ trọ/người thân nếu nghi ngờ.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Nội dung an toàn đã rà, lối liên hệ; không tự báo công an",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ hướng dẫn an toàn đã duyệt, không đối đầu hoặc mở cửa theo suy đoán app.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "S06",
+    "title": "Điện an toàn?",
+    "line_start": 269,
+    "line_end": 274,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "6\\. Tool “điện có an toàn không?”\n\nNgười dùng tự trả lời checklist: có mùi khét, nóng, chập chờn, cắm quá nhiều thiết bị; app khuyên ngắt điện/gọi thợ khi rủi ro.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Nhận diện dấu hiệu cần trợ giúp, không chứng nhận hay hướng dẫn sửa điện",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Đổi tên nhận biết dấu hiệu; không chứng nhận điện an toàn; DX17.",
+      "reference_review": [
+        "DX17"
+      ]
+    }
+  },
+  {
+    "item_id": "S07",
+    "title": "Mưa bão/ngập",
+    "line_start": 275,
+    "line_end": 288,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "7\\. Tool “Mưa bão / ngập nước”\n\nNhắc chuẩn bị đồ khô, sạc dự phòng, kiểm tra đường đi, kê đồ điện lên cao.\n\n\n\n⸻\n\n\n\nTool giấy tờ, học tập, công việc:",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Checklist đã duyệt + nguồn cảnh báo; không suy ra thời tiết trực tiếp",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ hướng dẫn và kênh chính thức; không tự nhận có cảnh báo thời gian thực.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "W01",
+    "title": "Hồ sơ xin việc",
+    "line_start": 289,
+    "line_end": 290,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1\\. Tool tạo “Hồ sơ xin việc”",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Bộ mục và bản nháp; không bắt lưu CCCD; xuất có xem trước",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ checklist hồ sơ; không yêu cầu giấy tờ không cần thiết hoặc hứa được tuyển.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "W02",
+    "title": "Chuẩn bị phỏng vấn",
+    "line_start": 291,
+    "line_end": 294,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2\\. Tool “Tôi cần chuẩn bị gì khi đi phỏng vấn?”\n\nChecklist trang phục, giấy tờ, đường đi, câu hỏi thường gặp, chi phí di chuyển.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Nối Soạn đồ, đường đi tự nhập và câu hỏi theo vai trò",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ chuẩn bị phỏng vấn theo vị trí/bối cảnh, không chấm điểm con người.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "W03",
+    "title": "Tóm tắt hợp đồng",
+    "line_start": 295,
+    "line_end": 298,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3\\. Tool “Tóm tắt hợp đồng lao động”\n\nAI đọc điều khoản cơ bản: lương, thử việc, nghỉ phép, phạt, thời gian làm, quyền lợi.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Trích điều khoản có vị trí; dữ liệu riêng; rà pháp lý, không kết luận thay luật sư",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Cần trích nguồn, giới hạn và quyền dữ liệu; DX20.",
+      "reference_review": [
+        "DX20"
+      ]
+    }
+  },
+  {
+    "item_id": "W04",
+    "title": "Xin nghỉ phép",
+    "line_start": 299,
+    "line_end": 302,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4\\. Tool “Xin nghỉ phép nói sao?”\n\nAI viết tin nhắn/email xin nghỉ học/nghỉ làm lịch sự.",
+    "canonical_id": null,
+    "planned_phase": "Đ1",
+    "scope": "Mẫu Soạn lời, không tự gửi hay thêm lý do không có thật",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Giữ mẫu xin nghỉ; gộp bộ soạn, không tự gửi; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "W05",
+    "title": "Ngày đầu đi làm",
+    "line_start": 303,
+    "line_end": 306,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5\\. Tool “Checklist ngày đầu đi làm”\n\nTrang phục, đường đi, giấy tờ, tài khoản, ăn trưa, giờ vào làm, người liên hệ.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Checklist theo nơi làm, lưu liên hệ/mốc tự nhập",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Giữ checklist ngày đầu, cho sửa theo nơi làm việc.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "W06",
+    "title": "Chi phí đi làm",
+    "line_start": 307,
+    "line_end": 310,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "6\\. Tool “Tính chi phí đi làm mỗi tháng”\n\nXăng xe, gửi xe, ăn trưa, cafe, đồng phục, phát sinh.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Số ngày, khoản cố định/biến đổi; dùng chung bộ tính tiền",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ tính tổng chi phí đi làm từ dữ liệu người dùng.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "W07",
+    "title": "Cân bằng học/làm/thêm",
+    "line_start": 311,
+    "line_end": 324,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "7\\. Tool “Cân bằng học/làm/thêm”\n\nNgười dùng nhập lịch, app cảnh báo quá tải và gợi ý giảm việc.\n\n\n\n⸻\n\n\n\nTool quan hệ xã hội, ở ghép, gia đình, người yêu",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Lịch tự nhập và thời gian trùng; ngưỡng tự đặt, không chẩn đoán quá tải",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ nhìn lịch/xung đột, không tự quyết định ưu tiên cuộc sống.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "G01",
+    "title": "Rủ nấu chung/chia nguyên liệu tiền",
+    "line_start": 325,
+    "line_end": 328,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1\\. Tool “Rủ bạn cùng nấu ăn tiết kiệm”\n\nTính chi phí nấu chung, chia nguyên liệu, chia tiền. (Chia sẻ nhau thông qua app)",
+    "canonical_id": null,
+    "planned_phase": "Đ1/Đ5",
+    "scope": "Bản riêng + Soạn lời trước; chia sẻ trong nhóm có quyền sau",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ kế hoạch chung tự nguyện, kiểm tra phần chia và quyền chia sẻ; DX36.",
+      "reference_review": [
+        "DX36"
+      ]
+    }
+  },
+  {
+    "item_id": "G02",
+    "title": "Bảng phân công chia sẻ",
+    "line_start": 329,
+    "line_end": 340,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2\\. Tool “Bảng phân công, chia việc phòng chung” (Chia sẻ nhau thông qua app)\n\n\n\n⸻\n\n\n\nTool sức khỏe, tinh thần, đời sống cá nhân",
+    "canonical_id": null,
+    "planned_phase": "Đ5",
+    "scope": "Kế thừa mẫu riêng v64; nhóm, lời mời, nhận việc và lịch sử thay đổi",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Giữ nhu cầu, phải có quyền thành viên/xử lý sửa chung; DX36.",
+      "reference_review": [
+        "DX36"
+      ]
+    }
+  },
+  {
+    "item_id": "B01",
+    "title": "Hôm nay không ổn",
+    "line_start": 341,
+    "line_end": 346,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1\\. Tool gợi ý theo tâm trạng, ví dụ: “Hôm nay tôi thấy không ổn”\n\nCheck-in nhanh, app phân loại: mệt, stress tiền, cô đơn, nhớ nhà, quá tải, mâu thuẫn.",
+    "canonical_id": null,
+    "planned_phase": "Đ1",
+    "scope": "Tự chọn điều đang vướng; gợi ý nhẹ, không dán nhãn tâm lý",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ hỗ trợ nhẹ tự chọn; dùng đường trợ giúp đã duyệt khi cần.",
+      "reference_review": []
+    }
+  },
+  {
+    "item_id": "B02",
+    "title": "Routine ngủ lại",
+    "line_start": 347,
+    "line_end": 352,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2\\. Tool “Routine ngủ lại”\n\nGợi ý kéo giờ ngủ về bình thường sau nhiều ngày thức khuya.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Nhật ký tự chọn + hướng dẫn đã rà, không phác đồ cá nhân tự động",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Giới hạn giáo dục chung, không điều trị tự động; DX19.",
+      "reference_review": [
+        "DX19"
+      ]
+    }
+  },
+  {
+    "item_id": "B03",
+    "title": "Bệnh một mình",
+    "line_start": 353,
+    "line_end": 358,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3\\. Tool “Tôi bị bệnh một mình”\n\nChecklist: đo nhiệt độ, uống nước, gọi ai, khi nào cần đi khám, chuẩn bị giấy tờ/tiền.",
+    "canonical_id": null,
+    "planned_phase": "Đ4",
+    "scope": "Nội dung và chuyển trợ giúp theo nguồn y tế đã kiểm tra",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Kế thừa Bản 17, duyệt chuyên môn; DX19.",
+      "reference_review": [
+        "DX19"
+      ]
+    }
+  },
+  {
+    "item_id": "B04",
+    "title": "Nhật ký một phút",
+    "line_start": 359,
+    "line_end": 364,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4\\. Tool “Nhật ký 1 phút”\n\nMỗi ngày ghi 1 dòng: hôm nay lo gì, biết ơn gì, việc nhỏ đã làm.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Một dòng tự do, riêng tư, xuất/xóa riêng, không chấm điểm cảm xúc",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ nhật ký ngắn riêng tư, không ép ghi mỗi ngày; DX16.",
+      "reference_review": [
+        "DX16"
+      ]
+    }
+  },
+  {
+    "item_id": "B05",
+    "title": "Ngày quá tải",
+    "line_start": 365,
+    "line_end": 380,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5\\. Tool “Chế độ ngày quá tải” \n\nApp tự giảm nhiệm vụ còn 1-2 việc nhỏ, ưu tiên ăn/ngủ/an toàn. Cho đến khi người dùng hết việc quá tải,\n\nApp nói: “Dạo này có vẻ bạn đang quá tải. Tuần này mình giảm nhiệm vụ xuống 1 việc/ngày nhé.”\n\n\n\n⸻\n\n\n\nTool ngày lễ, quà tặng, phong tục:",
+    "canonical_id": "cnt_daily_gentle_day_v1",
+    "planned_phase": "Đ1",
+    "scope": "Nhẹ hôm nay do người dùng bật, xem 1–2 việc, không sửa hạn",
+    "editorial_status": "implementation_reviewed",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "narrow_scope",
+      "decision": "Đổi tự giảm việc thành chế độ do người dùng bật; DX11.",
+      "reference_review": [
+        "DX11"
+      ]
+    }
+  },
+  {
+    "item_id": "T01",
+    "title": "Ngân sách Tết",
+    "line_start": 381,
+    "line_end": 386,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1\\. Tool “Tết này cần bao nhiêu tiền?”\n\nTính vé xe, quà, lì xì, đồ mới, đồ trưng Tết, đi chơi, tiền sau Tết.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Mẫu ngân sách gồm trước/trong/sau Tết, không áp mức “đúng”",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp mẫu ngân sách mùa Tết, không công cụ tiền riêng; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "T02",
+    "title": "Chia lì xì",
+    "line_start": 387,
+    "line_end": 392,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2\\. Tool “Chia tiền lì xì”\n\nNgười dùng nhập tổng ngân sách, app chia theo nhóm: ông bà, cha mẹ, em nhỏ, cháu, họ hàng.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Nhóm/người/mức tự chọn, tổng trong ngân sách; không mặc định nghĩa vụ",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp mẫu phân bổ tiền, không quy chuẩn phải lì xì; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "T03",
+    "title": "Quà Tết vừa tiền",
+    "line_start": 393,
+    "line_end": 398,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3\\. Tool “Mua quà Tết vừa túi tiền”\n\nGợi ý quà cho gia đình/người lớn theo ngân sách 200k, 500k, 1 triệu.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Loại quà theo ngân sách/sở thích; giá có nguồn/ngày nếu giới thiệu sản phẩm",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp mẫu danh sách mua/quà theo ngân sách; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "T04",
+    "title": "Về quê ăn Tết",
+    "line_start": 399,
+    "line_end": 404,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4\\. Tool “Checklist về quê ăn Tết”\n\nVé xe, hành lý, quà, giấy tờ, khóa phòng, dọn rác, tắt điện, gửi đồ quan trọng.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Mẫu Soạn đồ + rời phòng đã duyệt; nhiều chuyến",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp mẫu Soạn đồ về quê; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "T05",
+    "title": "Cúng lễ tối giản",
+    "line_start": 405,
+    "line_end": 410,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5\\. Tool “Cúng lễ bản tối giản”\n\nHướng dẫn tham khảo cho Ông Công Ông Táo, giao thừa, rằm, Vu Lan; luôn nhắc phong tục khác nhau theo gia đình/vùng miền.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Nội dung tham khảo có nguồn/vùng, không bắt buộc",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Tùy chọn, theo tập quán người dùng; không quy định lễ bắt buộc; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "T06",
+    "title": "Quà 8/3",
+    "line_start": 411,
+    "line_end": 416,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "6\\. Tool “8/3 tặng gì?”\n\nGợi ý quà cho mẹ, người yêu, bạn thân, đồng nghiệp theo ngân sách và mức thân thiết.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Mẫu chọn quà theo quan hệ và ý người nhận; không áp giới/chi tiêu",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp mẫu quà tặng; không tạo nghĩa vụ giới/tài chính; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "T07",
+    "title": "Lời chúc không sến",
+    "line_start": 417,
+    "line_end": 422,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "7\\. Tool “Lời chúc không sến”\n\nAI viết lời chúc Tết, 8/3, 20/10, Valentine, sinh nhật theo giọng tự nhiên.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Mẫu Soạn lời theo giọng/dịp, AI tùy chọn sau",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp bộ soạn lời chúc; không cần AI cho mọi câu; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "T08",
+    "title": "Cẩm nang phong tục",
+    "line_start": 423,
+    "line_end": 438,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "8\\. Tool: Cẩm nang phong tục\n\nApp nên trình bày cẩn thận như sau:\n\n“Phong tục có thể khác theo vùng miền, gia đình và niềm tin. Đây là hướng dẫn tham khảo, không bắt buộc.”\n\n\n\n⸻\n\n\n\nTool cộng đồng, chia sẻ, nhận diện app:",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Nêu khác biệt gia đình/vùng/niềm tin, tách mô tả khỏi khuyến nghị",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ tham khảo có vùng/bối cảnh/nguồn, không coi mọi phong tục là chuẩn chung; DX31.",
+      "reference_review": [
+        "DX31"
+      ]
+    }
+  },
+  {
+    "item_id": "C01",
+    "title": "Mẹo một phút cộng đồng",
+    "line_start": 439,
+    "line_end": 444,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "1\\. Tool “Mẹo nhanh 1 phút từ cộng đồng”\n\nMỗi ngày hiện 1 mẹo ngắn: tiết kiệm, nấu ăn, ở ghép, thuê phòng, sự cố.",
+    "canonical_id": null,
+    "planned_phase": "Đ5",
+    "scope": "Nội dung biên tập trước, gửi bài/kiểm duyệt/tác giả sau",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "deferred_requires_operations_or_review",
+      "decision": "Hoãn cộng đồng mở, dùng bài biên tập trước; DX28.",
+      "reference_review": [
+        "DX28"
+      ]
+    }
+  },
+  {
+    "item_id": "C02",
+    "title": "Hỏi ẩn danh",
+    "line_start": 445,
+    "line_end": 450,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "2\\. Tool “Hỏi ẩn danh”\n\nNgười dùng hỏi vấn đề tế nhị: tiền, ở ghép, gia đình, người yêu; có kiểm duyệt và AI tóm tắt.",
+    "canonical_id": null,
+    "planned_phase": "Đ5",
+    "scope": "Biệt danh với người đọc, báo cáo/chặn, giới hạn spam, kiểm duyệt",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "deferred_requires_operations_or_review",
+      "decision": "Hoãn mở cộng đồng, nói rõ phạm vi ẩn danh; DX16, DX28.",
+      "reference_review": [
+        "DX16",
+        "DX28"
+      ]
+    }
+  },
+  {
+    "item_id": "C03",
+    "title": "Người từng trải",
+    "line_start": 451,
+    "line_end": 456,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "3\\. Tool “Người từng trải”\n\nNgười đã sống tự lập lâu hơn chia sẻ kinh nghiệm, không đóng vai chuyên gia.",
+    "canonical_id": null,
+    "planned_phase": "Đ5",
+    "scope": "Hồ sơ kinh nghiệm tự khai, không danh hiệu chuyên gia tự phong",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "deferred_requires_operations_or_review",
+      "decision": "Hoãn đến khi có vận hành; giữ ranh giới trải nghiệm cá nhân/chuyên môn; DX28.",
+      "reference_review": [
+        "DX28"
+      ]
+    }
+  },
+  {
+    "item_id": "C04",
+    "title": "Cảnh báo lừa đảo",
+    "line_start": 457,
+    "line_end": 462,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "4\\. Tool “Cảnh báo lừa đảo đời sống”\n\nCộng đồng gửi tình huống: lừa cọc phòng, việc làm thêm, chuyển khoản, đồ cũ, sửa chữa.",
+    "canonical_id": null,
+    "planned_phase": "Đ5",
+    "scope": "Tình huống đã ẩn dữ liệu nhận diện, kiểm chứng và phản hồi",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "deferred_requires_operations_or_review",
+      "decision": "Hoãn nguồn cộng đồng mở, giữ tình huống biên tập đã xác minh; DX28.",
+      "reference_review": [
+        "DX28"
+      ]
+    }
+  },
+  {
+    "item_id": "C05",
+    "title": "Checklist thành ảnh",
+    "line_start": 463,
+    "line_end": 468,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "5\\. Tool “Xuất checklist thành ảnh”\n\nTạo ảnh checklist đẹp để chia sẻ lên story/Zalo, có logo “Tôi Tự Lập”.",
+    "canonical_id": null,
+    "planned_phase": "Đ2",
+    "scope": "Xem trước, chọn mục, ẩn thông tin riêng, logo không che nội dung",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ xuất ảnh có xem trước/ẩn thông tin riêng; DX36.",
+      "reference_review": [
+        "DX36"
+      ]
+    }
+  },
+  {
+    "item_id": "C06",
+    "title": "Bản đồ nỗi lo",
+    "line_start": 469,
+    "line_end": 474,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "6\\. Tool “Bản đồ nỗi lo”\n\nNgười dùng chọn nỗi lo hiện tại: hết tiền, phòng bừa, cô đơn, chủ trọ, ở ghép; app hiện mẹo và câu chuyện tương tự.",
+    "canonical_id": null,
+    "planned_phase": "Đ1/Đ5",
+    "scope": "Danh mục vấn đề riêng tư; mẹo đã duyệt trước, chuyện cộng đồng sau",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "retain",
+      "decision": "Giữ bộ chọn nhu cầu/tìm bài; hoãn phần cộng đồng, không cần bản đồ địa lý; DX28.",
+      "reference_review": [
+        "DX28"
+      ]
+    }
+  },
+  {
+    "item_id": "C07",
+    "title": "Báo cáo sống ổn mỗi tuần",
+    "line_start": 475,
+    "line_end": 477,
+    "source_document": "doi-song-2026-09-28.md",
+    "source_text": "7\\. Tool “Báo cáo sống ổn mỗi tuần”\n\nTổng kết: tiền, phòng, ăn uống, giấc ngủ, tâm trạng, việc đã làm, điểm cần cải thiện tuần sau.",
+    "canonical_id": null,
+    "planned_phase": "Đ3",
+    "scope": "Nhìn lại phần dữ liệu đã ghi; không điểm số tổng con người",
+    "editorial_status": "planned",
+    "scope_review": {
+      "reviewed_at": "2026-09-29",
+      "status": "merge_into_existing_tool",
+      "decision": "Gộp tổng kết; chỉ dữ liệu đã ghi, không chấm điểm sống ổn; DX31, DX33.",
+      "reference_review": [
+        "DX31",
+        "DX33"
+      ]
+    }
+  }
+]

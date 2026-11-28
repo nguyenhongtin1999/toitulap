@@ -1,0 +1,392 @@
+/* Sức khoẻ: expressive editorial layouts with Aurora and frosted-glass materials.
+   Workspace and portal panels share tokens; medical content and tool state stay in their existing modules. */
+:root .iphone-shell :is(.mini-app-screen.app-health,.health-aurora-dialog){
+ --hg-ink:#23263a;--hg-muted:#535f74;--hg-label:#4941af;--hg-focus:#4941af;--hg-danger:#a32f53;--hg-teal:#246b68;
+ --hg-glass:rgba(255,255,255,.8);--hg-strong:rgba(255,255,255,.95);--hg-soft:rgba(236,238,255,.64);--hg-line:rgba(150,163,192,.38);--hg-hairline:rgba(83,97,144,.18);--hg-rim:rgba(255,255,255,.86);--hg-tint:rgba(123,109,222,.1);--hg-dock:#f9faff;--hg-dock-active:#eeecfa;
+ --hg-shadow:0 12px 28px rgba(63,73,125,.085),inset 0 1px 0 var(--hg-rim);--hg-primary:linear-gradient(115deg,#5151cc,#6958d3);
+ --app-surface:var(--hg-glass);--app-soft:var(--hg-soft);--app-edge:var(--hg-line);--app-line:var(--hg-hairline);--app-shadow:var(--hg-shadow);
+ --hp-coral:#ff947c;--hp-lilac:#e5ddfc;--hp-mint:#dbefe5;--hp-lemon:#f6edb2;--hp-paper:#fffcf5;--hp-tile-ink:#302b44;--hp-tile-muted:#59536b;
+ --hp-cover-bg:radial-gradient(ellipse at 110% 20%,#dfcdfa80,transparent 60%),radial-gradient(ellipse at -10% 100%,#ffc9b64d,transparent 65%),#f6f0ff;--hp-cover-border:#d2c8e5;--hp-cover-ink:#29263d;--hp-cover-accent:#974732;--hp-cover-muted:#5c566f;--hp-cover-label:#605179;
+ --hp-cover-control-bg:#ffffffb3;--hp-cover-control-border:#c8bfdc;--hp-cover-control-ink:#51456d;--hp-cover-focus:var(--hg-focus);
+ --hp-contact-bg:radial-gradient(ellipse at 100% 0,#d9d8f780,transparent 75%),#eff4fe;--hp-contact-ink:var(--hg-ink);--hp-contact-muted:var(--hg-muted);
+ color:var(--hg-ink);color-scheme:light;
+}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) :is(.mini-app-screen.app-health,.health-aurora-dialog){
+ --hg-muted:#bac4df;--hg-label:#cbc8ff;--hg-focus:#cbc8ff;--hg-danger:#ffbed2;--hg-teal:#a5ddd5;
+ --hg-glass:rgba(27,33,55,.72);--hg-strong:rgba(34,40,65,.94);--hg-soft:rgba(133,150,215,.09);--hg-line:rgba(217,225,255,.17);--hg-hairline:rgba(202,215,255,.12);--hg-rim:rgba(255,255,255,.09);--hg-tint:rgba(166,149,255,.13);--hg-dock:#222841;--hg-dock-active:#393858;
+ --hg-shadow:0 14px 32px rgba(2,6,22,.24),inset 0 1px 0 var(--hg-rim);
+ --hp-coral:#ffac96;--hp-lilac:#3a3255;--hp-mint:#203e3a;--hp-lemon:#423c29;--hp-paper:#242b41;--hp-tile-ink:#f1edff;--hp-tile-muted:#c5bed7;
+ --hg-ink:#f4f6ff;--hp-cover-bg:radial-gradient(ellipse at 110% 20%,#896ac04f,transparent 60%),radial-gradient(ellipse at -10% 100%,#ff947c1f,transparent 65%),#26243c;--hp-cover-border:#ffffff26;--hp-cover-ink:#fff;--hp-cover-accent:#ffad96;--hp-cover-muted:#e1daef;--hp-cover-label:#e4ddff;
+ --hp-cover-control-bg:#ffffff0f;--hp-cover-control-border:#ffffff24;--hp-cover-control-ink:#f1ebff;--hp-cover-focus:#ffe6b6;
+ --hp-contact-bg:radial-gradient(ellipse at 100% 0,#7e65ac66,transparent 75%),#29283f;--hp-contact-ink:#fff;--hp-contact-muted:#e2dbef;
+ color-scheme:dark;
+}
+:root .iphone-shell .mini-app-screen.app-health{background:radial-gradient(ellipse at -12% 12%,rgba(147,114,237,.25),transparent 46%),radial-gradient(ellipse at 108% 38%,rgba(87,205,225,.22),transparent 43%),radial-gradient(ellipse at 85% 0,rgba(240,161,207,.21),transparent 38%),linear-gradient(160deg,#f8f9fe,#eef3fc 72%,#f5f0fb)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-health{background:radial-gradient(ellipse at -10% 10%,rgba(123,83,221,.27),transparent 45%),radial-gradient(ellipse at 112% 40%,rgba(42,161,185,.18),transparent 43%),radial-gradient(ellipse at 88% -5%,rgba(194,95,157,.14),transparent 39%),linear-gradient(165deg,#12172b,#0b1324 76%,#15162c)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet){--h-card:var(--hg-glass);--h-line:var(--hg-line);--h-soft:var(--hg-soft);--h-accent:var(--hg-label);--h-muted:var(--hg-muted);--h-rose:var(--hg-danger);--h-teal:var(--hg-teal);--h-violet:var(--hg-label);--h-danger:var(--hg-danger);color:var(--hg-ink);font-size:.875rem;line-height:1.75}
+:root .iphone-shell .mini-app-screen.app-health>.mini-app-scroll>.health-os{container-type:inline-size;min-width:0;padding:17px 17px 12px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) *{box-sizing:border-box;min-width:0}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) :is(button,a,input,textarea){font-family:inherit;-webkit-tap-highlight-color:transparent}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) :is(button,a){touch-action:manipulation}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) button{min-height:44px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) :is(button,a,input,textarea,summary):focus-visible{outline:2px solid var(--hg-focus);outline-offset:4px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) :is(h2,h3,h4,p){overflow-wrap:anywhere}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) h3{font-size:1.0625rem;font-weight:780;line-height:1.5;letter-spacing:-.03em}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) p{color:var(--hg-muted);font-size:.90625rem;line-height:1.85}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-caption{font-size:.75rem!important;line-height:1.85!important;color:var(--hg-muted)!important}
+:root .iphone-shell .app-health :is(.health-home,.health-main){gap:21px;animation:none}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-kicker{font-size:.5625rem;font-weight:780;line-height:1.7;letter-spacing:.055em;color:var(--hg-label)}
+/* Surface defaults must yield to each card's paired background and text colors. */
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) :where(.health-summary,.health-page-heading,.health-widget,.health-panel,.health-guide,.health-quick-panels>button,.health-app-grid>button,.health-contact-card,.health-insurance-pass,.health-medicine-cover,.health-sos,.health-link-list>button,.health-switcher>button,.health-empty){border:1px solid var(--hg-line);background:var(--hg-glass);box-shadow:var(--hg-shadow);backdrop-filter:blur(18px) saturate(1.16);-webkit-backdrop-filter:blur(18px) saturate(1.16)}
+:root .iphone-shell .app-health .mini-app-header{border-bottom-color:var(--hg-hairline);background:var(--hg-strong);color:var(--hg-ink)}
+:root .iphone-shell .app-health .mini-app-heading>strong{color:var(--hg-ink)}
+:root .iphone-shell .app-health .mini-app-heading>span{color:var(--hg-muted)}
+:root .iphone-shell .app-health .mini-app-header .round-icon-button{border-color:var(--hg-hairline);background:var(--hg-strong);color:var(--hg-ink)}
+
+/* The shared top cover puts search and controls beside the page's context. */
+:root .iphone-shell .app-health .health-emergency-strip{gap:9px;padding:9px 10px;margin-bottom:17px;border-color:color-mix(in srgb,var(--hg-danger) 18%,var(--hg-line));border-radius:18px;background:color-mix(in srgb,var(--hg-danger) 5%,var(--hg-strong));box-shadow:inset 0 1px 0 var(--hg-rim);color:var(--hg-danger)}
+:root .iphone-shell .app-health .health-emergency-strip>span{font-size:.75rem;line-height:1.75;font-weight:550}
+:root .iphone-shell .app-health .health-emergency-strip>button{flex:none;min-width:44px;min-height:44px;padding:7px;border:1px solid color-mix(in srgb,var(--hg-danger) 16%,transparent);border-radius:12px;background:color-mix(in srgb,var(--hg-danger) 8%,var(--hg-strong));color:var(--hg-danger);font-size:.9375rem;font-weight:780}
+:root .iphone-shell .app-health :is(.health-summary,.health-page-heading){padding:15px 17px 17px;border-radius:27px;background:var(--hg-glass)}
+:root .iphone-shell .app-health :is(.health-summary-top,.health-page-top){display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0}
+:root .iphone-shell .app-health .health-utilities{display:flex;flex:none;justify-content:flex-end;gap:6px;margin:0;padding:0}
+:root .iphone-shell .app-health .health-utilities>button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--hg-line);border-radius:12px;background:var(--hg-strong);box-shadow:inset 0 1px 0 var(--hg-rim);color:var(--hg-label)}
+:root .iphone-shell .app-health .health-utilities>button>svg{width:18px;height:18px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) .health-glass-art{display:block;flex:none;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 6px 7px #544e9a12);pointer-events:none;user-select:none}
+:root .iphone-shell .app-health .health-summary{position:relative;overflow:hidden;padding:15px 18px 18px;border-color:var(--hp-cover-border);border-radius:29px;background:var(--hp-cover-bg);box-shadow:var(--hg-shadow)}
+:root .iphone-shell .app-health .health-summary .health-kicker{color:var(--hp-cover-label);font-size:.5625rem;font-weight:700;letter-spacing:.07em}
+:root .iphone-shell .app-health .health-summary .health-utilities>button{border-color:var(--hp-cover-control-border);background:var(--hp-cover-control-bg);color:var(--hp-cover-control-ink);box-shadow:inset 0 1px 0 #ffffff12}
+:root .iphone-shell .app-health .health-summary-heading{position:relative;display:block;min-height:207px;margin:16px 0 0;padding:11px 0 12px}
+:root .iphone-shell .app-health .health-summary-heading>div:first-child{position:relative;z-index:2;width:57%;pointer-events:none}
+:root .iphone-shell .app-health .health-summary-heading h2{margin:0;font-size:clamp(1.875rem,10.6cqi,2.625rem);line-height:1.16;font-weight:850;letter-spacing:-.065em;color:var(--hp-cover-ink);text-wrap:initial}
+:root .iphone-shell .app-health .health-summary-heading h2>span{display:block;color:var(--hp-cover-accent)}
+:root .iphone-shell .app-health .health-summary-heading p{margin-top:16px;color:var(--hp-cover-muted);font-size:.75rem;line-height:1.85}
+:root .iphone-shell .app-health .health-hero-visual{position:absolute;right:-18px;top:24px;width:53%;height:183px;pointer-events:none}
+:root .iphone-shell .app-health .health-hero-visual>img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 10px #150e292c);transform:rotate(-7deg)}
+:root .iphone-shell .app-health .health-hero-sticker{position:absolute;right:5px;bottom:3px;display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #ffffff78;border-radius:9px;background:#f6edb2;color:#3d3643;box-shadow:0 4px 10px #110c262a;font-size:.5rem;font-weight:800;letter-spacing:.035em;line-height:1.65;transform:rotate(6deg)}
+:root .iphone-shell .app-health .health-summary-actions{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr);margin-top:5px;gap:8px}
+:root .iphone-shell .app-health .health-summary-actions>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 7px;border:1px solid var(--hp-cover-control-border);border-radius:13px;background:var(--hp-cover-control-bg);color:var(--hp-cover-control-ink);font-size:.75rem;font-weight:720;line-height:1.6;box-shadow:inset 0 1px 0 #ffffff0c}
+:root .iphone-shell .app-health .health-summary-actions>button:last-child{justify-content:space-between;gap:5px;border-color:#ffc5b4;background:#ffac96;color:#392a37;box-shadow:inset 0 1px 0 #ffffff5c}
+:root .iphone-shell .app-health .health-summary :is(button,a):focus-visible{outline-color:var(--hp-cover-focus)}
+:root .iphone-shell .app-health .health-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:-5px;padding:0 3px}
+:root .iphone-shell .app-health .health-shortcuts>button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:5px 2px;border-radius:13px;color:var(--hg-ink);font-size:.6875rem;font-weight:700;line-height:1.65}
+:root .iphone-shell .app-health .health-shortcuts>button>span{display:grid;place-items:center;flex:none;width:33px;height:35px;border:1px solid var(--hg-line);border-radius:12px;background:var(--hp-mint);box-shadow:inset 0 1px 0 var(--hg-rim);color:var(--hp-tile-ink);transform:rotate(-5deg)}
+:root .iphone-shell .app-health .health-shortcuts>button:nth-child(2)>span{background:var(--hp-lilac);transform:rotate(5deg)}
+:root .iphone-shell .app-health .health-shortcuts>button:nth-child(3)>span{background:var(--hp-lemon);transform:rotate(-4deg)}
+:root .iphone-shell .app-health .health-shortcuts svg{width:17px;height:17px}
+:root .iphone-shell .app-health .health-page-heading{display:block;position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 100%,var(--hp-lilac),transparent 74%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-page-heading[data-tone=teal]{background:radial-gradient(ellipse at 100% 100%,var(--hp-mint),transparent 75%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-page-heading[data-tone=amber]{background:radial-gradient(ellipse at 100% 100%,var(--hp-lemon),transparent 75%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-page-number{display:block;margin:5px 0 12px;color:var(--hg-label);font-size:.5rem;font-weight:750;line-height:1.7;letter-spacing:.06em}
+:root .iphone-shell .app-health .health-page-body{display:grid;grid-template-columns:minmax(0,1fr) 41%;gap:8px;align-items:center;min-height:151px;margin-top:6px}
+:root .iphone-shell .app-health .health-page-body h2{margin:0;color:var(--hg-ink);font-size:clamp(1.8125rem,10cqi,2.375rem);font-weight:850;line-height:1.18;letter-spacing:-.055em;text-wrap:balance}
+:root .iphone-shell .app-health .health-page-body p{margin:12px 0 0;font-size:.8125rem;line-height:1.85}
+:root .iphone-shell .app-health .health-page-art{display:grid;place-items:center;position:relative;isolation:isolate;min-height:124px}
+:root .iphone-shell .app-health .health-page-art::before{position:absolute;z-index:-1;width:92%;aspect-ratio:1;border:1px solid var(--hg-line);border-radius:34% 43% 36% 41%;background:var(--hg-glass);box-shadow:inset 0 1px 0 var(--hg-rim);content:'';transform:rotate(-12deg)}
+:root .iphone-shell .app-health .health-page-art>.health-glass-art{width:112%;max-width:145px;transform:rotate(6deg)}
+
+/* Actual recorded values remain separate from decorative artwork. */
+:root .iphone-shell .app-health .health-widget-stack{min-width:0}
+:root .iphone-shell .app-health .health-widget{min-height:0;padding:18px 17px 12px;border-radius:25px;background:radial-gradient(ellipse at 100% 0,rgba(224,155,191,.12),transparent 70%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-widget-1{background:radial-gradient(ellipse at 100% 0,rgba(112,187,227,.17),transparent 70%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-widget-2{background:radial-gradient(ellipse at 100% 0,rgba(117,198,179,.13),transparent 70%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-widget-label{gap:7px;color:var(--hg-label);font-size:.625rem;font-weight:780;line-height:1.7;letter-spacing:.045em}
+:root .iphone-shell .app-health .health-widget-value{gap:13px;margin:15px 0}
+:root .iphone-shell .app-health .health-widget-value>strong{color:var(--hg-ink);font-size:2.75rem;font-weight:800;line-height:1.12;letter-spacing:-.055em;overflow-wrap:anywhere}
+:root .iphone-shell .app-health .health-widget-value small{color:var(--hg-muted);font-size:.9375rem;font-weight:550}
+:root .iphone-shell .app-health .health-widget-value>span{flex:none;max-width:48%;color:var(--hg-muted);font-size:.75rem;line-height:1.75}
+:root .iphone-shell .app-health .health-widget p{margin:7px 0 5px;font-size:.75rem;line-height:1.8}
+:root .iphone-shell .app-health .health-widget>button{min-height:44px;padding:9px 0 4px;color:var(--hg-label);font-size:.75rem;font-weight:720;line-height:1.7}
+:root .iphone-shell .app-health .health-progress{height:7px;border:1px solid var(--hg-hairline);background:var(--hg-soft)}
+:root .iphone-shell .app-health .health-progress>span{background:var(--hg-primary);transition:none}
+:root .iphone-shell .app-health .health-stack-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-height:48px;padding:0 1px 12px}
+:root .iphone-shell .app-health .health-stack-controls>span{color:var(--hg-ink);font-size:1rem;font-weight:780;line-height:1.65;letter-spacing:-.03em}
+:root .iphone-shell .app-health .health-stack-controls>div{display:flex;gap:3px;padding:3px;border:1px solid var(--hg-line);border-radius:12px;background:var(--hg-glass)}
+:root .iphone-shell .app-health .health-stack-controls button{width:auto;min-width:43px;min-height:44px;padding:8px 9px;border-radius:9px;background:transparent;color:var(--hg-muted)}
+:root .iphone-shell .app-health .health-stack-controls button>span{display:block;width:auto;height:auto;border-radius:0;background:transparent;color:inherit;font-size:.625rem;font-weight:700;line-height:1.6}
+:root .iphone-shell .app-health .health-stack-controls button.active{background:var(--hp-lilac);color:var(--hp-tile-ink);box-shadow:inset 0 1px 0 var(--hg-rim)}
+:root .iphone-shell .app-health .health-stack-controls button.active>span{width:auto;background:transparent}
+:root .iphone-shell .app-health .health-heading-row{gap:10px;margin:0;align-items:flex-end}
+:root .iphone-shell .app-health .health-heading-row h3{margin:3px 0 0;font-size:1.3125rem;font-weight:820;line-height:1.4;letter-spacing:-.045em}
+:root .iphone-shell .app-health .health-section-eyebrow{display:block;font-size:.5rem;font-weight:750;line-height:1.9;letter-spacing:.065em;color:var(--hg-muted)}
+:root .iphone-shell .app-health .health-heading-row>button{display:flex;align-items:center;gap:5px;flex:none;min-height:44px;padding:6px 0;color:var(--hg-label);font-size:.6875rem;font-weight:720}
+:root .iphone-shell .app-health .health-tool-count{flex:none;align-self:center;padding:6px 8px;border:1px solid var(--hg-line);border-radius:9px;background:var(--hg-glass);color:var(--hg-label);font-size:.5625rem;font-weight:700;line-height:1.7;transform:rotate(5deg)}
+:root .iphone-shell .app-health :is(.health-tool-section,.health-prep-section,.health-reading-section){display:grid;gap:16px;min-width:0}
+:root .iphone-shell .app-health .health-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"daily visit" "daily online" "insurance medicine" "prevent prevent" "emergency learn";gap:12px;padding:0}
+:root .iphone-shell .app-health .health-app-grid>button{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:9px;min-height:166px;overflow:hidden;padding:40px 14px 15px;border-radius:23px;background:var(--hg-glass);color:var(--hp-tile-ink);text-align:left;box-shadow:inset 0 1px 0 var(--hg-rim),0 6px 16px #27203f08}
+:root .iphone-shell .app-health .health-tool-top{position:absolute;inset:11px 12px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;color:inherit}
+:root .iphone-shell .app-health .health-tool-index{color:inherit;font-size:.5625rem;font-weight:700;line-height:1.5;opacity:.65}
+:root .iphone-shell .app-health .health-tool-top>svg{width:23px;height:23px;padding:3px;border:1px solid currentColor;border-radius:50%;opacity:.6}
+:root .iphone-shell .app-health .health-app-grid>button>.health-glass-art{align-self:center;width:88px;height:70px;max-width:100%;filter:drop-shadow(0 6px 6px #544e9a17)}
+:root .iphone-shell .app-health .health-tool-copy{display:grid;gap:5px;width:100%;text-align:left}
+:root .iphone-shell .app-health .health-tool-copy>strong{font-size:1rem;font-weight:800;line-height:1.45;letter-spacing:-.035em}
+:root .iphone-shell .app-health .health-tool-copy>small{color:var(--hp-tile-muted);font-size:.75rem;font-weight:450;line-height:1.75}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=daily]{grid-area:daily;justify-content:center;gap:19px;min-height:299px;padding-top:45px;background:var(--hp-coral);color:#392b3d}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=daily]>.health-glass-art{width:132px;height:121px;max-width:112%;transform:rotate(-9deg)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=daily] strong{font-size:1.5rem;line-height:1.25;letter-spacing:-.05em}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=daily] small{color:#573b4a;font-size:.78125rem}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=visit]{grid-area:visit;background:var(--hp-lilac)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=online]{grid-area:online;background:var(--hp-mint)}
+:root .iphone-shell .app-health .health-app-grid>button:is([data-health-tool=visit],[data-health-tool=online]){min-height:144px;padding-top:75px}
+:root .iphone-shell .app-health .health-app-grid>button:is([data-health-tool=visit],[data-health-tool=online])>.health-glass-art{position:absolute;top:29px;right:18px;width:58px;height:46px;transform:rotate(8deg)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=insurance]{grid-area:insurance;background:var(--hp-paper)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=medicine]{grid-area:medicine;background:var(--hp-lemon)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=prevent]{grid-area:prevent;justify-content:center;min-height:126px;padding:29px 115px 18px 17px;background:var(--hp-mint)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=prevent]>.health-glass-art{position:absolute;right:21px;top:30px;width:86px;height:82px;transform:rotate(8deg)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=prevent]>.health-tool-top{right:15px;left:17px;top:10px}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=emergency]{grid-area:emergency;border-color:color-mix(in srgb,var(--hg-danger) 24%,var(--hg-line));background:color-mix(in srgb,var(--hg-danger) 7%,var(--hg-strong));color:var(--hg-danger)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=emergency] small{color:var(--hg-danger)}
+:root .iphone-shell .app-health .health-app-grid>button[data-health-tool=learn]{grid-area:learn;background:var(--hp-lilac)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) .health-glyph{display:grid;place-items:center;position:relative;width:61px;height:58px;border:0;border-radius:0;background:transparent;box-shadow:none}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) .health-glyph.small{width:49px;height:47px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) .health-glyph>.health-glass-art{width:100%;height:100%;object-fit:contain}
+/* Paper ticket and insurance row. */
+:root .iphone-shell .app-health .health-quick-panels{grid-template-columns:minmax(0,1fr);gap:12px}
+:root .iphone-shell .app-health .health-quick-panels>button{position:relative;gap:0;padding:0;border-radius:23px;overflow:hidden;color:var(--hg-ink)}
+:root .iphone-shell .app-health .health-quick-panels .health-prep-ticket{display:grid;grid-template-columns:minmax(0,1fr) 94px;background:var(--hp-paper);text-align:left}
+:root .iphone-shell .app-health .health-ticket-copy{display:grid;gap:10px;min-height:164px;padding:19px}
+:root .iphone-shell .app-health .health-ticket-label{display:flex;align-items:center;gap:6px;color:var(--hg-label);font-size:.5625rem;font-weight:780;line-height:1.6;letter-spacing:.05em}
+:root .iphone-shell .app-health .health-ticket-copy>strong{font-size:1.375rem;font-weight:820;line-height:1.3;letter-spacing:-.04em}
+:root .iphone-shell .app-health .health-ticket-copy>small{font-size:.75rem;line-height:1.8;color:var(--hg-muted)}
+:root .iphone-shell .app-health .health-ticket-stub{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;align-self:stretch;padding:13px 10px;border-left:1px dashed var(--hg-hairline);background:var(--hp-lilac)}
+:root .iphone-shell .app-health .health-ticket-stub>.health-glass-art{width:76px;height:76px;transform:rotate(9deg)}
+:root .iphone-shell .app-health .health-ticket-stub>svg:last-child{width:31px;height:31px;padding:5px;border:1px solid var(--hg-line);border-radius:50%;background:var(--hg-glass);color:var(--hg-label)}
+:root .iphone-shell .app-health .health-ticket-stub::before,:root .iphone-shell .app-health .health-ticket-stub::after{position:absolute;left:-8px;width:15px;height:15px;border:1px solid var(--hg-line);border-radius:50%;background:var(--hp-paper);content:''}
+:root .iphone-shell .app-health .health-ticket-stub::before{top:-8px}
+:root .iphone-shell .app-health .health-ticket-stub::after{bottom:-8px}
+:root .iphone-shell .app-health .health-quick-panels .health-insurance-shortcut{display:grid;grid-template-columns:65px minmax(0,1fr) 23px;align-items:center;gap:12px;min-height:102px;padding:13px 14px;background:var(--hg-glass)}
+:root .iphone-shell .app-health .health-insurance-shortcut>.health-glass-art{width:65px;height:62px;transform:rotate(-5deg)}
+:root .iphone-shell .app-health .health-insurance-shortcut>span{display:grid;gap:6px}
+:root .iphone-shell .app-health .health-insurance-shortcut strong{font-size:.9375rem;font-weight:780;line-height:1.5}
+:root .iphone-shell .app-health .health-insurance-shortcut small{font-size:.75rem;line-height:1.8;color:var(--hg-muted)}
+:root .iphone-shell .app-health .health-insurance-shortcut>svg:last-child{color:var(--hg-label)}
+
+/* Every tool and guide shares the same hierarchy, glass surface and text scale. */
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-panel{padding:18px 16px;border-radius:24px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-panel>h3{margin:0 0 13px;color:var(--hg-ink);font-size:1.0625rem;font-weight:780;line-height:1.5}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) :is(.health-primary,.health-secondary){gap:8px;min-height:48px;padding:12px;border:1px solid #6c67d4;border-radius:13px;background:var(--hg-primary);box-shadow:inset 0 1px 0 #ffffff28,0 6px 14px #5151cc22;color:#fff;font-size:.8125rem;font-weight:720;line-height:1.7}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-secondary{border-color:var(--hg-line);background:var(--hg-strong);box-shadow:inset 0 1px 0 var(--hg-rim);color:var(--hg-label)}
+:root .iphone-shell .app-health .health-daily-grid{gap:11px}
+:root .iphone-shell .app-health .health-daily-grid>button{gap:9px;min-height:141px;padding:15px 13px;border:1px solid var(--hg-line);border-radius:19px;background:var(--hg-soft);box-shadow:inset 0 1px 0 var(--hg-rim);color:var(--hg-ink)}
+:root .iphone-shell .app-health .health-daily-grid strong{font-size:.9375rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .app-health .health-daily-grid span{font-size:.75rem;line-height:1.75;color:var(--hg-muted)}
+:root .iphone-shell .app-health :is(.health-care-row,.health-online-boundary,.health-prevent-focus){gap:12px}
+:root .iphone-shell .app-health :is(.health-care-row,.health-online-boundary,.health-prevent-focus)>svg{padding:5px;width:39px;height:41px;border:1px solid var(--hg-line);border-radius:12px;background:var(--hg-tint);color:var(--hg-label)}
+:root .iphone-shell .app-health .health-os :is(.health-care-row,.health-online-boundary,.health-prevent-focus)>.health-glass-art{width:39px;height:41px}
+:root .iphone-shell .app-health :is(.health-care-row,.health-online-boundary,.health-prevent-focus) strong{font-size:.9375rem;font-weight:720;line-height:1.65}
+:root .iphone-shell .app-health .health-segments{gap:4px;padding:5px;border:1px solid var(--hg-line);border-radius:16px;background:var(--hg-glass);box-shadow:inset 0 1px 0 var(--hg-rim)}
+:root .iphone-shell .app-health .health-segments>button{min-height:46px;padding:9px 4px;border:1px solid transparent;border-radius:11px;font-size:.75rem;font-weight:650;line-height:1.6;color:var(--hg-muted)}
+:root .iphone-shell .app-health .health-segments>button[aria-pressed=true]{border-color:var(--hg-line);background:var(--hg-tint);box-shadow:inset 0 1px 0 var(--hg-rim),0 3px 9px #544e9a0b;color:var(--hg-label);font-weight:750}
+:root .iphone-shell .app-health .health-check-status{gap:9px;margin:4px 0 11px;color:var(--hg-label);font-size:.75rem;line-height:1.7}
+:root .iphone-shell .app-health .health-check-status>strong{flex:none;padding:3px 7px;border:1px solid var(--hg-line);border-radius:8px;background:var(--hg-tint);font-size:.71875rem;font-weight:750}
+:root .iphone-shell .app-health .health-checklist>label{gap:12px;min-height:59px;padding:15px 0;border-bottom-color:var(--hg-hairline);font-size:.875rem;line-height:1.85}
+:root .iphone-shell .app-health .health-checklist input{width:25px;height:26px;margin-top:2px;border-radius:8px;accent-color:#6559ce}
+:root .iphone-shell .app-health .health-checklist>label.checked>span{color:var(--hg-ink)}
+/* Full-width editorial covers alternate with square and horizontal stories. */
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guides{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide{gap:8px;min-height:207px;overflow:hidden;padding:13px 14px 45px;border-radius:23px;background:var(--hg-glass);color:var(--hg-ink)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide.category-daily{background:color-mix(in srgb,var(--hp-lilac) 50%,var(--hg-glass))}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide.category-prevent{background:color-mix(in srgb,var(--hp-mint) 50%,var(--hg-glass))}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide>.health-guide-art{display:block;align-self:center;width:82px;height:69px;margin-bottom:2px;pointer-events:none}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide-art>:is(.health-glass-art,img){display:block;width:100%;height:100%;object-fit:contain}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide>.health-guide-category{font-size:.5625rem;font-weight:700;line-height:1.8;color:var(--hg-label)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide strong{font-size:1rem;font-weight:800;line-height:1.5;letter-spacing:-.035em}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide small{font-size:.75rem;line-height:1.8;color:var(--hg-muted)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide-open{position:absolute;right:13px;bottom:12px;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--hg-line);border-radius:50%;background:var(--hg-strong);color:var(--hg-label)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guide:only-child{grid-column:1/-1}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child{grid-column:1/-1;justify-content:center;min-height:211px;padding:24px 43% 47px 20px;background:var(--hp-lilac);color:var(--hp-tile-ink)}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child>.health-guide-art{position:absolute;top:26px;right:4px;width:45%;height:163px;transform:rotate(6deg)}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child strong{font-size:1.375rem;line-height:1.32;letter-spacing:-.045em}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child :is(small,.health-guide-category){color:var(--hp-tile-muted)}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child>.health-guide-category{margin-bottom:2px;font-size:.5625rem}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:is(:nth-child(4n+3),:last-child:nth-child(2)){display:grid;grid-template-columns:75px minmax(0,1fr);grid-template-areas:"art category" "art title" "art note";grid-column:1/-1;gap:5px 14px;min-height:139px;padding:18px 20px 30px 14px;background:var(--hp-paper)}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:is(:nth-child(4n+3),:last-child:nth-child(2))>.health-guide-art{grid-area:art;align-self:center;width:75px;height:85px;margin:0}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:is(:nth-child(4n+3),:last-child:nth-child(2))>.health-guide-category{grid-area:category}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:is(:nth-child(4n+3),:last-child:nth-child(2))>strong{grid-area:title}
+:root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:is(:nth-child(4n+3),:last-child:nth-child(2))>small{grid-area:note}
+:root .iphone-shell .app-health .health-contact-card{padding:21px 17px;border-radius:25px;background:radial-gradient(ellipse at 100% 0,rgba(120,188,223,.14),transparent 70%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-contact-card h3{font-size:1.25rem;font-weight:780;line-height:1.4}
+:root .iphone-shell .app-health .health-contact-card>small{margin-top:12px;font-size:.75rem;line-height:1.85;color:var(--hg-muted)}
+:root .iphone-shell .app-health .health-steps{gap:13px;margin:10px 0 15px;counter-reset:care-step;list-style:none}
+:root .iphone-shell .app-health .health-steps>li{min-height:0;padding:13px 12px 13px 51px;border:1px solid var(--hg-hairline);border-radius:17px;background:var(--hg-soft)}
+:root .iphone-shell .app-health .health-steps>li::before{top:15px;left:12px;width:27px;height:30px;border:1px solid var(--hg-line);border-radius:10px;background:var(--hg-glass);color:var(--hg-label);box-shadow:inset 0 1px 0 var(--hg-rim);font-size:.6875rem;font-weight:780}
+:root .iphone-shell .app-health .health-steps strong{font-size:.875rem;font-weight:720;line-height:1.7}
+:root .iphone-shell .app-health .health-steps p{margin:7px 0 0;font-size:.8125rem;line-height:1.85}
+:root .iphone-shell .app-health .health-link-list{gap:11px}
+:root .iphone-shell .app-health .health-link-list>button{gap:12px;padding:17px 14px;border-radius:21px;color:var(--hg-ink)}
+:root .iphone-shell .app-health .health-link-list strong{font-size:.9375rem;line-height:1.65}
+:root .iphone-shell .app-health .health-link-list small{font-size:.75rem;line-height:1.85;color:var(--hg-muted)}
+:root .iphone-shell .app-health .health-insurance-pass{position:relative;padding:22px 18px;border-radius:26px;background:radial-gradient(ellipse at 100% 0,rgba(159,144,233,.22),transparent 68%),var(--hg-glass);color:var(--hg-ink)}
+:root .iphone-shell .app-health .health-insurance-pass>svg{width:43px;height:46px;padding:8px;border:1px solid var(--hg-line);border-radius:14px;background:var(--hg-tint);color:var(--hg-label)}
+:root .iphone-shell .app-health .health-os .health-insurance-pass>.health-glass-art{width:43px;height:46px}
+:root .iphone-shell .app-health .health-insurance-pass>span{margin-top:16px;color:var(--hg-label);font-size:.625rem;font-weight:780;line-height:1.7}
+:root .iphone-shell .app-health .health-insurance-pass h3{font-size:1.5rem;font-weight:780;line-height:1.28;letter-spacing:-.04em}
+:root .iphone-shell .app-health .health-insurance-pass p{color:var(--hg-muted);font-size:.8125rem}
+:root .iphone-shell .app-health .health-insurance-pass small{color:var(--hg-muted);font-size:.75rem;line-height:1.85}
+:root .iphone-shell .app-health .health-route{gap:8px}
+:root .iphone-shell .app-health .health-route>span{padding:11px 12px;border:1px solid var(--hg-line);border-radius:13px;background:var(--hg-soft);color:var(--hg-label);font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .app-health .health-medicine-cover{gap:15px;padding:20px 17px;border-radius:25px;background:radial-gradient(ellipse at 0 0,rgba(224,183,120,.14),transparent 70%),var(--hg-glass)}
+:root .iphone-shell .app-health .health-medicine-cover>svg{width:48px;height:51px;padding:9px;border:1px solid var(--hg-line);border-radius:15px;background:var(--hg-strong);color:var(--hg-label)}
+:root .iphone-shell .app-health .health-os .health-medicine-cover>.health-glass-art{width:48px;height:51px}
+:root .iphone-shell .app-health .health-medicine-cover h3{font-size:1.5rem;font-weight:780;line-height:1.3}
+:root .iphone-shell .app-health .health-sos{padding:22px 18px;border-color:color-mix(in srgb,var(--hg-danger) 23%,var(--hg-line));border-radius:27px;background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--hg-danger) 9%,transparent),transparent 72%),var(--hg-strong)}
+:root .iphone-shell .app-health .health-sos>span{font-size:.625rem;font-weight:780;line-height:1.75;letter-spacing:.045em;color:var(--hg-danger)}
+:root .iphone-shell .app-health .health-sos>strong{margin:15px 0;color:var(--hg-danger);font-size:4rem;font-weight:800;line-height:1.1;letter-spacing:-.06em}
+:root .iphone-shell .app-health .health-sos h3{font-size:1.375rem;font-weight:780;line-height:1.4}
+:root .iphone-shell .app-health .health-call{gap:9px;min-height:52px;border:1px solid #ad3857;border-radius:14px;background:linear-gradient(115deg,#b03757,#ad3d68);box-shadow:inset 0 1px 0 #ffffff24,0 6px 14px #a32f5320;color:#fff;font-size:.9375rem;font-weight:750;line-height:1.6}
+:root .iphone-shell .app-health .health-sos>small{margin-top:13px;color:var(--hg-muted);font-size:.78125rem;line-height:1.85}
+
+/* Search, reading and references use the same components inside and outside panels. */
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-search-field{gap:9px;min-height:49px;padding:11px 12px;border:1px solid var(--hg-line);border-radius:14px;background:var(--hg-strong);box-shadow:inset 0 1px 0 var(--hg-rim)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-search-field input{font-size:16px;line-height:1.65;color:var(--hg-ink)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-search-field:focus-within{outline:2px solid var(--hg-focus);outline-offset:3px}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-filter-chips{display:flex;flex-wrap:nowrap;gap:8px;max-width:100%;padding:4px 3px 9px;overflow-x:auto;overflow-y:hidden;scroll-padding-inline:3px;scrollbar-width:thin;scrollbar-color:var(--hg-hairline) transparent;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-filter-chips>button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:7px;min-width:max-content;min-height:44px;white-space:nowrap;padding:10px 12px;border:1px solid var(--hg-line);border-radius:12px;background:var(--hg-glass);color:var(--hg-muted);font-size:.75rem;font-weight:650;line-height:1.6}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-filter-chips>button>svg{display:block;flex:none;width:16px;height:16px;stroke-width:1.9}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-filter-chips>button>span{display:block;flex:none;white-space:nowrap;line-height:inherit}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-filter-chips>button[aria-pressed=true]{border-color:#6c67d4;background:var(--hg-primary);box-shadow:inset 0 1px 0 #ffffff28,0 5px 12px #5151cc20;color:#fff}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-sources{padding:17px 14px;border:1px solid var(--hg-line);border-radius:21px;background:var(--hg-soft)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-sources>span{font-size:.625rem;font-weight:750;line-height:1.8;letter-spacing:.015em;color:var(--hg-muted)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-sources>a{gap:10px;min-height:44px;padding:13px 0;border-bottom-color:var(--hg-hairline);font-size:.8125rem;line-height:1.8;color:var(--hg-label)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-sources>p{font-size:.75rem;line-height:1.85}
+:root .iphone-shell .app-health .health-boundary{margin:20px 0 10px!important;padding:0 3px;color:var(--hg-muted);font-size:.75rem!important;line-height:1.85!important}
+/* A single opaque paint surface avoids clipped sticky/backdrop layers on iOS. */
+:root .iphone-shell .app-health .health-dock{position:sticky;bottom:10px;z-index:8;gap:3px;margin-top:16px;padding:7px 5px;border:1px solid var(--hg-line);border-radius:23px;background:var(--hg-dock);box-shadow:0 12px 28px #252b501b,inset 0 1px 0 var(--hg-rim);isolation:isolate;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root .iphone-shell .app-health .health-dock>button{position:relative;isolation:isolate;overflow:hidden;gap:4px;min-height:53px;padding:6px 1px;border:1px solid transparent;border-radius:15px;background:var(--hg-dock);color:var(--hg-muted);transition:none}
+:root .iphone-shell .app-health .health-dock>button>svg{display:block;flex:none;width:20px;height:20px}
+:root .iphone-shell .app-health .health-dock>button>span{display:block;white-space:nowrap;font-size:.625rem;font-weight:650;line-height:1.6}
+:root .iphone-shell .app-health .health-dock>button[aria-current=page]{border-color:var(--hg-line);background:var(--hg-dock-active);box-shadow:inset 0 1px 0 var(--hg-rim);color:var(--hg-label)}
+:root .iphone-shell .app-health .health-dock>button:last-child{color:var(--hg-danger)}
+:root .iphone-shell .app-health .health-dock>button.sos{background:color-mix(in srgb,var(--hg-danger) 8%,var(--hg-strong));border-color:color-mix(in srgb,var(--hg-danger) 15%,var(--hg-line))}
+
+/* Portal panels have a fixed header and one independent scroll area. */
+:root .iphone-shell .life-editor.health-aurora-dialog{container-type:inline-size;display:flex;flex-direction:column;gap:0;max-height:min(86dvh,calc(100% - 32px));padding:0;overflow:hidden;border:1px solid var(--hg-line);border-radius:27px;background:radial-gradient(ellipse at 100% 0,rgba(129,180,229,.1),transparent 65%),var(--hg-strong);box-shadow:0 20px 64px #0f173638,inset 0 1px 0 var(--hg-rim);backdrop-filter:blur(24px) saturate(1.16);-webkit-backdrop-filter:blur(24px) saturate(1.16);color:var(--hg-ink);--life-surface:var(--hg-glass);--life-soft:var(--hg-soft);--life-border:var(--hg-hairline);--life-text:var(--hg-ink);--life-muted:var(--hg-muted);--life-accent:var(--hg-label)}
+:root .iphone-shell .health-aurora-dialog>header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex:none;gap:12px;margin:0;padding:14px 16px;border-bottom:1px solid var(--hg-hairline);background:var(--hg-strong)}
+:root .iphone-shell .health-aurora-dialog>header h3{flex:1;margin:0;color:var(--hg-ink);font-size:1rem;font-weight:750;line-height:1.55;letter-spacing:-.025em;overflow-wrap:anywhere}
+:root .iphone-shell .health-aurora-dialog>header>.life-icon{align-self:flex-start;flex:none;width:44px;height:44px;border:1px solid var(--hg-line);border-radius:13px;background:var(--hg-soft);color:var(--hg-label)}
+:root .iphone-shell .health-aurora-dialog>.life-editor-scroll-body{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;min-width:0;padding:17px 16px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:17px;-webkit-overflow-scrolling:touch}
+:root .iphone-shell .health-aurora-dialog>.life-editor-scroll-body:focus-visible{outline:2px solid var(--hg-focus);outline-offset:-3px}
+:root .iphone-shell .health-aurora-dialog .health-sheet{display:grid;gap:16px;padding:0 0 3px}
+:root .iphone-shell .health-aurora-dialog .health-sheet>p{margin:0}
+:root .iphone-shell .health-aurora-dialog .health-sheet h4{margin:0;color:var(--hg-ink);font-size:.9375rem;font-weight:750;line-height:1.6}
+:root .iphone-shell .health-aurora-dialog .health-guide-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid var(--hg-line);border-radius:19px;background:var(--hg-soft);color:var(--hg-label);font-size:.75rem;font-weight:650;line-height:1.9}
+:root .iphone-shell .health-aurora-dialog .health-guide-meta>.health-glass-art{width:76px;height:69px}
+:root .iphone-shell .health-aurora-dialog .health-guide-body{display:grid;gap:17px}
+:root .iphone-shell .health-aurora-dialog .health-guide-body>p{margin:0;font-size:.9375rem;line-height:1.95;color:var(--hg-muted)}
+:root .iphone-shell .health-aurora-dialog .health-guide-body>p:first-child{font-size:1rem;font-weight:550;color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .health-search-apps{gap:10px}
+:root .iphone-shell .health-aurora-dialog .health-search-apps>button{gap:11px;min-height:75px;padding:12px;border:1px solid var(--hg-line);border-radius:18px;background:var(--hg-glass);box-shadow:inset 0 1px 0 var(--hg-rim);color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .health-search-apps strong{font-size:.875rem;font-weight:750;line-height:1.6}
+:root .iphone-shell .health-aurora-dialog .health-search-apps small{font-size:.75rem;line-height:1.8;color:var(--hg-muted)}
+:root .iphone-shell .health-aurora-dialog .health-control-grid{gap:12px}
+:root .iphone-shell .health-aurora-dialog .health-control-grid>button{gap:11px;min-height:145px;padding:16px 13px;border:1px solid var(--hg-line);border-radius:21px;background:var(--hg-glass);box-shadow:var(--hg-shadow);color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .health-control-grid svg{width:34px;height:37px;padding:5px;border:1px solid var(--hg-line);border-radius:11px;background:var(--hg-tint);color:var(--hg-label)}
+:root .iphone-shell .health-aurora-dialog .health-control-grid strong{font-size:.875rem;font-weight:750;line-height:1.55}
+:root .iphone-shell .health-aurora-dialog .health-control-grid small{font-size:.75rem;line-height:1.8;color:var(--hg-muted)}
+:root .iphone-shell .health-aurora-dialog .health-switcher{gap:12px}
+:root .iphone-shell .health-aurora-dialog .health-switcher>button{gap:10px;padding:16px 13px;border-radius:22px;color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .health-switcher strong{font-size:.9375rem;font-weight:750;line-height:1.6}
+:root .iphone-shell .health-aurora-dialog .health-switcher p{font-size:.75rem;line-height:1.8}
+:root .iphone-shell .health-aurora-dialog .health-switcher>button>span:last-child{color:var(--hg-label);font-size:.75rem;line-height:1.8}
+:root .iphone-shell .health-aurora-dialog .health-note-warning{gap:9px;margin:0;padding:14px;border:1px solid var(--hg-line);border-radius:17px;background:var(--hg-soft);font-size:.8125rem!important;line-height:1.9!important;color:var(--hg-ink)!important}
+:root .iphone-shell .health-aurora-dialog .health-note-warning>svg{margin-top:3px;color:var(--hg-label)}
+:root .iphone-shell .health-aurora-dialog .health-note-form{gap:17px}
+:root .iphone-shell .health-aurora-dialog .health-note-form>label{gap:9px;font-size:.8125rem;font-weight:720;line-height:1.8;color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .health-note-form textarea{min-height:88px;max-height:260px;padding:12px;border:1px solid var(--hg-hairline);border-radius:13px;background:var(--hg-strong);font-size:16px;font-weight:400;line-height:1.8;color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .health-sheet .life-details{padding:14px;border:1px solid var(--hg-line);border-radius:18px;background:var(--hg-soft);color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .health-sheet .life-details>summary{min-height:44px;font-size:.8125rem;font-weight:700;line-height:1.8;color:var(--hg-label);cursor:pointer}
+:root .iphone-shell .health-aurora-dialog .everyday-export-preview{margin:13px 0;padding:12px;border:1px solid var(--hg-hairline);border-radius:13px;background:var(--hg-strong);font-size:.8125rem;line-height:1.9;color:var(--hg-ink)}
+:root .iphone-shell .health-aurora-dialog .life-actions>.life-secondary{min-height:44px;border:1px solid var(--hg-line);border-radius:12px;background:var(--hg-strong);font-size:.75rem;line-height:1.7;color:var(--hg-label)}
+:root .iphone-shell .health-aurora-dialog .health-exit-actions{gap:10px}
+:root .iphone-shell .health-aurora-dialog .health-sheet .health-discard{border-color:color-mix(in srgb,var(--hg-danger) 22%,var(--hg-line));background:color-mix(in srgb,var(--hg-danger) 5%,var(--hg-strong));box-shadow:none;color:var(--hg-danger)}
+:root .iphone-shell .health-aurora-dialog .health-clear-confirm{gap:11px;padding:14px;border:1px solid var(--hg-line);border-radius:18px;background:var(--hg-soft)}
+:root .iphone-shell .health-aurora-dialog .health-text-button{min-height:44px;color:var(--hg-danger);font-size:.8125rem;font-weight:650;line-height:1.8}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-empty{gap:14px;padding:27px 16px;border-radius:24px;color:var(--hg-ink)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-empty>svg{color:var(--hg-label)}
+:root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-empty strong{font-size:1.0625rem;font-weight:750;line-height:1.6}
+
+/* Per-view treatments keep the health tools distinct. */
+:root .iphone-shell .app-health .health-daily-grid>button:first-child{display:grid;grid-template-columns:44px minmax(0,1fr);gap:3px 13px;grid-column:1/-1;align-items:center;min-height:107px;padding:19px 15px;background:var(--hp-mint)}
+:root .iphone-shell .app-health .health-daily-grid>button:first-child>svg{grid-row:1/3;width:44px;height:48px;padding:10px;border:1px solid var(--hg-line);border-radius:16px;background:var(--hg-glass);transform:rotate(-7deg)}
+:root .iphone-shell .app-health .health-daily-grid>button:first-child>strong{font-size:1.1875rem;letter-spacing:-.035em}
+:root .iphone-shell .app-health .health-daily-grid>button:nth-child(2){background:var(--hp-lemon)}
+:root .iphone-shell .app-health .health-daily-grid>button:nth-child(3){background:var(--hp-paper)}
+:root .iphone-shell .app-health .health-daily-grid>button:last-child{grid-column:1/-1;min-height:105px;background:var(--hp-lilac)}
+:root .iphone-shell .app-health .health-os[data-view=visit]>.health-main>.health-panel:first-of-type{border-top:5px solid var(--hp-lilac);background:var(--hp-paper);border-radius:21px 21px 25px 25px}
+:root .iphone-shell .app-health .health-os[data-view=visit] .health-checklist>label{padding:17px 0}
+:root .iphone-shell .app-health .health-os[data-view=medicine]>.health-main>.health-panel:first-of-type{border-top:5px solid var(--hp-lemon);background:var(--hp-paper)}
+:root .iphone-shell .app-health .health-contact-card{border-color:var(--hp-cover-border);background:var(--hp-contact-bg);color:var(--hp-contact-ink)}
+:root .iphone-shell .app-health .health-contact-card :is(.health-kicker,p,small){color:var(--hp-contact-muted)}
+:root .iphone-shell .app-health .health-contact-card h3{color:var(--hp-contact-ink);font-size:1.5rem;line-height:1.35;letter-spacing:-.04em}
+:root .iphone-shell .app-health .health-contact-card>.health-primary{border-color:#ffc5b4;background:#ffac96;color:#392a37;box-shadow:inset 0 1px 0 #ffffff4d}
+:root .iphone-shell .app-health .health-contact-card>a:focus-visible{outline-color:var(--hp-cover-focus)}
+:root .iphone-shell .app-health .health-insurance-pass{background:linear-gradient(125deg,var(--hp-lilac),color-mix(in srgb,var(--hp-mint) 35%,var(--hp-lilac)));color:var(--hp-tile-ink)}
+:root .iphone-shell .app-health .health-insurance-pass>svg{transform:rotate(-6deg)}
+:root .iphone-shell .app-health .health-medicine-cover{background:var(--hp-lemon);color:var(--hp-tile-ink)}
+:root .iphone-shell .app-health .health-medicine-cover>svg{transform:rotate(8deg)}
+:root .iphone-shell .app-health .health-os[data-view=home] .health-dock>button[aria-current=page]{border-color:#ffcab8;background:#ffac96;color:#392a37}
+:root .iphone-shell .health-aurora-dialog>header{border-bottom:3px solid var(--hp-lilac)}
+:root .iphone-shell .health-aurora-dialog .health-note-form{counter-reset:note-field}
+:root .iphone-shell .health-aurora-dialog .health-note-form>label{position:relative;padding:15px;border:1px solid var(--hg-line);border-radius:19px;background:var(--hp-paper);counter-increment:note-field}
+:root .iphone-shell .health-aurora-dialog .health-note-form>label::before{position:absolute;top:12px;right:13px;color:var(--hg-label);font-size:.5625rem;font-weight:750;line-height:1.7;content:counter(note-field,decimal-leading-zero);opacity:.55}
+:root .iphone-shell .health-aurora-dialog .health-note-field-label{display:block;padding-right:23px}
+:root .iphone-shell .health-aurora-dialog .health-note-form textarea{margin-top:2px}
+
+/* Reset named areas at narrow sizes so no implicit columns can appear. */
+@container (max-width:290px){
+ :root .iphone-shell .app-health :is(.health-summary,.health-page-heading){padding-inline:14px}
+ :root .iphone-shell .app-health .health-summary-heading{min-height:191px}
+ :root .iphone-shell .app-health .health-summary-heading h2{font-size:1.9375rem}
+ :root .iphone-shell .app-health .health-hero-visual{right:-13px;top:27px;width:52%;height:158px}
+ :root .iphone-shell .app-health .health-hero-sticker{font-size:.4375rem;right:0;bottom:0;padding:6px 7px}
+ :root .iphone-shell .app-health .health-summary-actions>button{padding-inline:6px;font-size:.6875rem}
+ :root .iphone-shell .app-health .health-shortcuts{gap:3px;padding:0}
+ :root .iphone-shell .app-health .health-shortcuts>button{gap:5px;font-size:.625rem}
+ :root .iphone-shell .app-health .health-heading-row h3{font-size:1.1875rem}
+ :root .iphone-shell .app-health .health-app-grid{gap:10px}
+ :root .iphone-shell .app-health .health-app-grid>button{padding-inline:12px}
+ :root .iphone-shell .app-health .health-tool-copy>strong{font-size:.9375rem}
+ :root .iphone-shell .app-health .health-tool-copy>small{font-size:.6875rem}
+ :root .iphone-shell .app-health .health-app-grid>button[data-health-tool=prevent]{padding-right:99px}
+ :root .iphone-shell .app-health .health-app-grid>button[data-health-tool=prevent]>.health-glass-art{right:12px;width:77px}
+ :root .iphone-shell .app-health .health-widget-value>strong{font-size:2.35rem}
+ :root .iphone-shell .app-health .health-ticket-copy{padding:16px}
+ :root .iphone-shell .app-health .health-ticket-copy>strong{font-size:1.1875rem}
+ :root .iphone-shell .app-health .health-quick-panels .health-prep-ticket{grid-template-columns:minmax(0,1fr) 80px}
+ :root .iphone-shell .app-health .health-ticket-stub>.health-glass-art{width:65px;height:65px}
+ :root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child{padding-left:16px;min-height:210px}
+ :root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child strong{font-size:1.1875rem}
+ :root .iphone-shell .health-aurora-dialog .health-control-grid{gap:9px}
+ :root .iphone-shell .health-aurora-dialog .health-control-grid>button{padding:14px 11px}
+}
+@container (max-width:250px){
+ :root .iphone-shell .app-health .health-app-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:none}
+ :root .iphone-shell .app-health .health-app-grid>button[data-health-tool]{grid-area:auto;min-height:154px}
+ :root .iphone-shell .app-health .health-app-grid>button[data-health-tool=daily]{min-height:250px}
+ :root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog .health-sheet) .health-guides{grid-template-columns:minmax(0,1fr)}
+ :root .iphone-shell .app-health .health-summary-heading h2{font-size:1.6875rem}
+ :root .iphone-shell .app-health .health-summary-heading>div:first-child{width:60%}
+ :root .iphone-shell .app-health .health-summary-heading p{font-size:.6875rem}
+ :root .iphone-shell .app-health .health-hero-visual{top:42px;width:49%}
+ :root .iphone-shell .app-health .health-hero-sticker{display:none}
+ :root .iphone-shell .app-health .health-shortcuts>button{flex-direction:column;min-height:78px}
+ :root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child{padding-right:20px;padding-bottom:134px}
+ :root .iphone-shell .app-health .health-guides[data-layout=editorial]>.health-guide:first-child>.health-guide-art{top:auto;bottom:5px;right:8px;width:120px;height:115px}
+}
+@media (hover:hover) and (pointer:fine){
+ :root .iphone-shell .app-health :is(.health-app-grid>button,.health-guide,.health-quick-panels>button,.health-shortcuts>button){transition:transform .16s ease,box-shadow .16s ease}
+ :root .iphone-shell .app-health :is(.health-app-grid>button,.health-guide,.health-quick-panels>button):hover{transform:translateY(-3px);box-shadow:0 11px 23px #33234716,inset 0 1px 0 var(--hg-rim)}
+}
+:root .iphone-shell .app-health :is(.health-app-grid>button,.health-guide,.health-shortcuts>button):active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){
+ :root .iphone-shell :is(.app-health .health-os,.health-aurora-dialog) :is(button,a){transition:none!important}
+ :root .iphone-shell .app-health :is(.health-app-grid>button,.health-guide,.health-shortcuts>button):is(:active,:hover){transform:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :root .iphone-shell :is(.mini-app-screen.app-health,.health-aurora-dialog){--hg-glass:rgba(255,255,255,.96);--hg-strong:#fff}
+ :root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) :is(.mini-app-screen.app-health,.health-aurora-dialog){--hg-glass:#1d253d;--hg-strong:#252e48}
+}
+@media (prefers-reduced-transparency:reduce){
+ :root .iphone-shell :is(.mini-app-screen.app-health,.health-aurora-dialog){--hg-glass:rgba(255,255,255,.97);--hg-strong:#fff}
+ :root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) :is(.mini-app-screen.app-health,.health-aurora-dialog){--hg-glass:#1d253d;--hg-strong:#252e48}
+}

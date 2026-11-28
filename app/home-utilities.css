@@ -1,0 +1,324 @@
+/* Page 3 uses the shared Home Screen wallpaper. */
+/* The Home Screen keeps one clipping surface throughout horizontal swipes. */
+.utilities-page { --uw-text:#18283e; --uw-muted:#56647a; --uw-border:#213d601a; --uw-accent:#126ea1; color:var(--uw-text); container-type:inline-size; font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif; font-size:1rem; padding-top:4px; }
+.utilities-page *, .uw-sheet *, .uw-music-sheet * { min-width:0; }
+.utilities-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:3px 1px 19px; }
+.utilities-heading p { margin:0 0 4px; color:#375b72; font-size:.875rem; line-height:1.45; font-weight:550; }
+.utilities-heading h2 { margin:0; color:#142d43; font-size:2.25rem; line-height:1.15; font-weight:780; letter-spacing:-.045em; }
+.uw-page-refresh { display:grid; place-items:center; width:46px; height:46px; flex:0 0 auto; color:#285470; border:1px solid #ffffffc7; border-radius:50%; background:linear-gradient(140deg,#ffffffc4,#ffffff4f); box-shadow:inset 0 1px 1px #fff,0 6px 18px #204c7020; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); cursor:pointer; }
+.uw-page-refresh:disabled { opacity:.5; cursor:default; }
+.utilities-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.utility-widget { --uw-fallback:#f5f9ff; position:relative; display:flex; flex-direction:column; border-radius:28px; padding:16px; background:linear-gradient(138deg,#fffffff0,#f4f9ffbd); border:1px solid #ffffffbd; box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px #ffffff54,0 10px 22px #17477120,0 2px 3px #1434580a; backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6); isolation:isolate; }
+.utility-widget button { border:0; background:none; color:inherit; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; touch-action:manipulation; font:inherit; transition:background .18s,transform .18s,opacity .18s; }
+.utility-widget button:disabled { cursor:default; opacity:.42; }
+.utility-widget button:focus-visible, .uw-page-refresh:focus-visible { outline:3px solid #146cba; outline-offset:4px; border-radius:12px; }
+.utility-widget button:active:not(:disabled), .uw-page-refresh:active:not(:disabled) { transform:scale(.965); }
+.uw-topline { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:32px; }
+.uw-topline h3 { display:flex; align-items:center; gap:6px; margin:0; font-size:.9375rem; line-height:1.35; font-weight:720; letter-spacing:-.025em; }
+.uw-topline h3 svg { flex:0 0 auto; }
+.utility-widget .uw-icon-button { position:relative; display:grid; place-items:center; width:32px; height:32px; padding:0; border:1px solid #ffffff70; border-radius:50%; background:#ffffff59; flex:0 0 auto; }
+.uw-icon-button::before { content:""; position:absolute; inset:-6px; border-radius:50%; }
+.utility-widget .uw-icon-button:hover { background:#ffffff9c; }
+
+/* Weather keeps its blue surface by app theme; sunset only changes the weather icon. */
+.utility-calendar-weather { --uw-fallback:#2c83bd; grid-column:1/-1; padding:16px 16px 0; color:#fff; background:radial-gradient(ellipse at 100% -20%,#67d3ddbc,transparent 67%),linear-gradient(130deg,#267cc9f2,#215b9bef); border-color:#c4edff82; box-shadow:inset 0 1px 1px #ffffff91,0 12px 24px #225c9826; }
+.uw-agenda-top { display:grid; grid-template-columns:1.18fr 1fr; gap:16px; padding-bottom:15px; }
+.uw-weather { display:flex; flex-direction:column; }
+.uw-weather-city { display:flex; align-items:center; gap:5px; padding:0; width:100%; min-height:26px; font-size:.9375rem!important; line-height:1.35; font-weight:650!important; }
+.uw-weather-city svg { flex:0 0 auto; opacity:.84; }
+.uw-weather-reading { display:grid; grid-template-columns:1fr auto; align-items:center; padding:5px 0 0; width:100%; flex:1; }
+.uw-temperature { display:flex; align-items:flex-start; white-space:nowrap; }
+.uw-temperature strong { font-size:3.75rem; line-height:1.08; letter-spacing:-.06em; font-weight:350; font-variant-numeric:tabular-nums; }
+.uw-temperature > span { font-size:2rem; line-height:1.3; font-weight:350; margin-left:2px; }
+.uw-weather-glyph { color:#fff1aa; filter:drop-shadow(0 4px 9px #17406528); }
+.uw-weather-reading > b { grid-column:1/-1; font-size:.875rem; line-height:1.35; font-weight:600; margin-top:4px; }
+.uw-weather-reading > small { grid-column:1/-1; font-size:.75rem; line-height:1.45; color:#edf7ff; margin-top:3px; }
+.uw-weather-source { display:block; font-size:.75rem; line-height:1.45; color:#dbedfc; margin-top:9px; }
+.uw-calendar { display:flex; flex-direction:column; min-width:min-content; color:#1e3650; background:linear-gradient(145deg,#fffffff0,#ffffffbf); border:1px solid #ffffffb0; border-radius:21px; padding:12px 12px 10px; box-shadow:inset 0 1px 1px #fff,0 5px 16px #144b7620; }
+.utility-widget .uw-calendar-date { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 0 8px; width:100%; flex:1; }
+.uw-calendar-date > span { color:#c84b58; font-size:.75rem; font-weight:750; line-height:1.5; letter-spacing:.06em; text-transform:uppercase; }
+.uw-calendar-date > strong { font-size:4.125rem; line-height:1; font-weight:650; letter-spacing:-.055em; margin:2px 0; font-variant-numeric:tabular-nums; }
+.uw-calendar-date > b { font-size:.875rem; line-height:1.4; font-weight:600; text-transform:capitalize; }
+.utility-widget .uw-calendar-lunar { display:flex; align-items:center; justify-content:center; gap:5px; width:100%; padding:9px 0 1px; border-top:1px solid #254b7314; color:#52647b; white-space:nowrap; }
+.uw-calendar-lunar svg { color:#c35a66; flex:0 0 auto; }
+.uw-calendar-lunar > span { display:flex; align-items:baseline; gap:4px; white-space:nowrap; }
+.uw-calendar-lunar small { font-size:.75rem; line-height:1.3; }
+.uw-calendar-lunar b { display:flex; align-items:baseline; gap:4px; font-size:.875rem; line-height:1.35; font-weight:700; color:#8b4351; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.uw-calendar-lunar em { font-style:normal; font-size:.75rem; font-weight:500; }
+.uw-week { --uw-week-line:#ffffff24; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:0; margin:0 -16px; padding:7px 10px 8px; border-top:1px solid var(--uw-week-line); border-radius:0 0 27px 27px; background:linear-gradient(100deg,#ffffff10,#ffffff22); }
+.uw-week > div { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; padding:1px 0; }
+.uw-week > div + div::before { content:""; position:absolute; top:-7px; bottom:-8px; left:0; width:1px; background:var(--uw-week-line); pointer-events:none; }
+.uw-week > div > span { display:grid; place-items:center; width:32px; min-height:18px; font-size:.75rem; line-height:1; font-weight:500; color:#e3f0ff; }
+.uw-forecast-reading { display:flex; align-items:center; justify-content:center; gap:2px; min-height:16px; }
+.uw-forecast-reading > b { font-size:.75rem; line-height:1.1; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.uw-week .uw-forecast-glyph { display:grid; place-items:center; flex:0 0 auto; width:16px; height:16px; color:#fff1aa; }
+.uw-forecast-glyph svg { width:16px; height:16px; }
+.uw-week > div.today > span { color:#ffea9b; font-weight:750; }
+.uw-week > div.today::after { content:""; position:absolute; bottom:-4px; left:50%; width:18px; height:2px; border-radius:2px; background:#ffea9b; transform:translateX(-50%); pointer-events:none; }
+
+/* Music and ideas restored to their full-width cards. */
+.utility-music { border-radius:30px; --uw-fallback:#a84069; grid-column:1/-1; color:#fff; background:radial-gradient(ellipse at 0% 100%,#eb807cc2,transparent 65%),radial-gradient(ellipse at 100% 0%,#a874c98a,transparent 75%),linear-gradient(125deg,#bd537fbf,#8d456fe0); border-color:#f8d4e17a; box-shadow:0 12px 30px #8b3e6020,inset 0 1px 1px #ffd7e299; padding:18px 20px 12px; }
+.utility-music .uw-topline { flex-wrap:wrap; gap:8px; }
+.utility-music .uw-topline h3 { font-size:.875rem; }
+.utility-widget .uw-music-library { display:flex; align-items:center; justify-content:center; gap:7px; padding:9px 11px; min-height:44px; border:1px solid #ffffff4a; border-radius:15px; background:linear-gradient(140deg,#ffffff28,#ffffff10); color:#fff3f7; box-shadow:inset 0 1px 1px #ffffff40; font-size:.875rem; font-weight:600; }
+.uw-music-library svg { flex:0 0 auto; }
+.uw-music-library span { white-space:nowrap; }
+.utility-widget .uw-music-library:hover { background:#ffffff30; }
+.uw-music-main { display:flex; align-items:center; gap:13px; padding:9px 0; }
+.uw-music-art { width:65px; height:65px; flex:0 0 auto; display:grid; place-items:center; border-radius:19px; color:#fff8f2; background:linear-gradient(145deg,#ffbea59e,#ffe1c329 55%,#d074ba70); box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #fff3,0 7px 15px #73305d26; border:1px solid #ffd9e35c; }
+.uw-music-art.playing { background:linear-gradient(145deg,#ffe2a2b5,#f298bcb5 55%,#be8fd1b0); }
+.uw-music-track { display:flex; flex:1; flex-direction:column; gap:5px; }
+.uw-music-track > span { font-size:.75rem; line-height:1.2; font-weight:600; color:#ffe2eb; letter-spacing:.04em; }
+.uw-music-track strong { font-size:1.0625rem; line-height:1.4; font-weight:700; letter-spacing:-.025em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.uw-music-track small { font-size:.75rem; line-height:1.5; color:#f5d8e6; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.utility-widget .uw-play { width:56px; height:56px; padding:0; display:grid; place-items:center; flex:0 0 auto; color:#9e3f65; background:linear-gradient(145deg,#fff6f5,#ffe9eb); border-radius:50%; box-shadow:0 5px 14px #73244b22,inset 0 1px 1px #fff; border:1px solid #ffffffa8; }
+.utility-widget .uw-play:disabled { opacity:.55; }
+.uw-music-progress { padding:0 1px; }
+.uw-music-progress input { display:block; width:100%; height:22px; margin:0; appearance:none; -webkit-appearance:none; background:transparent; cursor:pointer; touch-action:none; }
+.uw-music-progress input::-webkit-slider-runnable-track { height:4px; border-radius:4px; background:linear-gradient(to right,#fff3f5 0 var(--uw-progress),#ffffff3b var(--uw-progress) 100%); }
+.uw-music-progress input::-moz-range-track { height:4px; border-radius:4px; background:#ffffff3b; }
+.uw-music-progress input::-moz-range-progress { height:4px; border-radius:4px; background:#fff3f5; }
+.uw-music-progress input::-webkit-slider-thumb { width:12px; height:12px; border-radius:50%; background:#fff4f5; appearance:none; -webkit-appearance:none; margin-top:-4px; box-shadow:0 2px 4px #72354b26; }
+.uw-music-progress input::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:#fff4f5; }
+.uw-music-progress input:focus-visible { outline:2px solid #ffeaf2; outline-offset:2px; border-radius:6px; }
+.uw-music-progress input:disabled { opacity:.5; cursor:default; }
+.uw-music-progress > div { display:flex; justify-content:space-between; font-size:.75rem; line-height:1.3; color:#f4dbe6; font-variant-numeric:tabular-nums; }
+.uw-music-controls { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:8px; margin:9px 0 2px; }
+.uw-music-controls .uw-music-transport { display:flex; align-items:center; justify-content:center; gap:12px; }
+.uw-music-controls button { display:grid; place-items:center; width:44px; height:44px; flex:0 0 auto; border-radius:50%; padding:0; }
+.uw-music-controls button[aria-pressed="true"] { color:#fff6c9; background:#ffffff21; }
+.utility-widget .uw-music-add { display:flex; align-items:center; justify-content:center; gap:5px; width:auto; padding:6px 9px; color:#fff0f5; font-size:.75rem; font-weight:600; white-space:nowrap; }
+.uw-music-add svg { flex:0 0 auto; }
+.uw-music-message { margin:9px 0 3px; font-size:.75rem; line-height:1.55; color:#fff0f4; }
+.utility-notes { border-radius:30px; --uw-fallback:#fff6ce; grid-column:1/-1; color:#504127; background:radial-gradient(ellipse at 100% 0,#ffe09266,transparent 70%),linear-gradient(145deg,#fffdf0df,#fff3cbb3); border-color:#fff5d6d6; padding:18px 20px; }
+.utility-notes .uw-topline h3 { font-size:1rem; }
+.uw-note-icon { display:grid; place-items:center; color:#8f681d; background:linear-gradient(145deg,#ffdf84,#fff0b673); border:1px solid #fff2c4; border-radius:12px; width:33px; height:33px; margin-right:2px; box-shadow:inset 0 1px 1px #fff8; }
+.uw-note-count { font-size:.75rem!important; color:#8a744c!important; padding:8px 0; min-height:34px; }
+.uw-note-count > span { font-weight:700; font-variant-numeric:tabular-nums; }
+.uw-note-empty { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:7px; width:100%; padding:18px 55px 20px 0; }
+.uw-note-empty strong { font-size:1.1875rem; line-height:1.4; font-weight:650; letter-spacing:-.03em; }
+.uw-note-empty > span { font-size:.875rem; line-height:1.55; color:#86724e; }
+.uw-note-empty > svg { position:absolute; right:0; top:19px; color:#c79a45; opacity:.54; transform:rotate(-9deg); }
+.uw-notes-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.uw-notes-bottom button { min-height:42px; padding:9px 0; font-size:.75rem; font-weight:600; color:#816730; }
+.utility-widget .uw-note-capture { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:9px 14px; border-radius:30px; background:linear-gradient(140deg,#ffdc79cc,#ffebaa9c); color:#6c4b13; border:1px solid #fff2c8; box-shadow:inset 0 1px 1px #fff9,0 3px 8px #88671e12; font-size:.875rem; }
+/* Prices stay legible. Food photography belongs to the selected recipe only. */
+.utility-fuel,.utility-food { min-height:268px; }
+.utility-fuel .uw-topline h3 { color:#226657; }
+.utility-fuel .uw-icon-button { color:#397565; background:#d5ebe752; border-color:#cfe8df9c; }
+.uw-fuel-prices { display:flex; flex-direction:column; align-items:flex-start; flex:1; width:100%; padding:15px 0 10px; }
+.uw-fuel-grade { font-size:.8125rem; line-height:1.35; color:#5d6c77; font-weight:550; }
+.uw-fuel-prices > strong { font-size:2rem; line-height:1.16; font-weight:730; letter-spacing:-.055em; color:#1c5448; margin:5px 0 2px; font-variant-numeric:tabular-nums; }
+.uw-fuel-unit { color:#687984; font-size:.75rem; line-height:1.4; }
+.uw-fuel-secondary { display:flex; flex-direction:column; gap:5px; width:100%; margin-top:15px; font-size:.75rem; line-height:1.4; color:#62737a; }
+.uw-fuel-secondary b { font-weight:450; }
+.uw-fuel-secondary em { color:#294f48; font-size:.875rem; font-style:normal; font-weight:650; }
+.uw-fuel-footer { display:flex; flex-direction:column; gap:4px; width:100%; padding:10px 0 0; border-top:1px solid var(--uw-border)!important; font-size:.75rem!important; line-height:1.4; }
+.uw-fuel-footer > span { font-weight:600; color:#466d62; }
+.uw-fuel-footer small { font-size:.75rem; color:#687c75; }
+.uw-fuel-footer .uw-caution { color:#826c35; }
+.utility-food .uw-topline h3 { color:#865323; font-size:.875rem; gap:5px; }
+.uw-food-preview { display:flex; flex-direction:column; align-items:flex-start; width:100%; padding:7px 0 12px; flex:1; }
+.uw-food-art { position:relative; display:grid; place-items:center; width:100%; height:83px; margin-bottom:10px; border-radius:19px; background:linear-gradient(140deg,#ffe9bfc7,#ffd7a59c); border:1px solid #fff9e0b0; overflow:hidden; box-shadow:inset 0 1px 1px #fff8; }
+.uw-food-dish { display:grid; place-items:center; width:100%; height:100%; }
+.uw-food-dish > span { font-size:3rem; line-height:1; filter:drop-shadow(0 5px 5px #9d6b2529); }
+.uw-food-art img { width:100%; height:100%; object-fit:cover; }
+.uw-food-art.food-green { background:linear-gradient(140deg,#e0f5cbbb,#c9e4b59c); }
+.uw-food-art.food-purple { background:linear-gradient(140deg,#e8ddf7c7,#d9c8ed9c); }
+.uw-food-art.food-pink { background:linear-gradient(140deg,#ffdee8c7,#ffcbd89c); }
+.uw-food-art.food-blue { background:linear-gradient(140deg,#d6eff8c7,#bdddF49c); }
+.uw-food-preview > strong { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:.9375rem; line-height:1.4; min-height:2.8em; font-weight:650; letter-spacing:-.02em; }
+.uw-food-preview > small { color:#7b6955; font-size:.75rem; line-height:1.4; margin-top:5px; }
+.utility-widget .uw-food-shuffle { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px; padding:9px 8px; border-radius:24px; border:1px solid #ffffffa6; background:linear-gradient(140deg,#ffe6c4bd,#fce4cfa8); color:#855226; box-shadow:inset 0 1px 1px #fff; font-size:.875rem; font-weight:650; white-space:nowrap; }
+.utility-food.shuffling .uw-food-preview,.utility-food.shuffling .uw-food-shuffle { opacity:1; cursor:wait; }
+.utility-food.shuffling .uw-food-dish { animation:uw-food-toss .34s cubic-bezier(.2,.75,.3,1) both; }
+.uw-food-sparkle { position:absolute; top:9px; right:10px; color:#fff6c9; filter:drop-shadow(0 1px 3px #725e3933); animation:uw-food-sparkle .8s ease-in-out infinite; }
+.uw-food-progress { position:absolute; inset:auto 0 0; height:3px; background:linear-gradient(90deg,#ffd26c,#fff1bb); transform-origin:left; animation:uw-food-progress 3s linear both; }
+.utility-food.shuffling .uw-food-shuffle-icon { animation:uw-food-mix .65s ease-in-out infinite; }
+@keyframes uw-food-toss { 0% { opacity:.5; transform:translateY(10px) rotate(-8deg) scale(.87); } 60% { opacity:1; transform:translateY(-4px) rotate(3deg) scale(1.04); } 100% { opacity:1; transform:translateY(0) rotate(0) scale(1); } }
+@keyframes uw-food-mix { 0%,100% { transform:rotate(-12deg); } 50% { transform:rotate(15deg); } }
+@keyframes uw-food-sparkle { 0%,100% { opacity:.45; transform:scale(.85); } 50% { opacity:1; transform:scale(1.1); } }
+@keyframes uw-food-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+
+/* A compact set of actual health records, followed by the seven-day chart. */
+.utility-health { grid-column:1/-1; padding:16px 18px 10px; }
+.utility-health .uw-topline h3 svg { color:#de5575; }
+.utility-widget .uw-health-details { display:grid; place-items:center; padding:6px 11px; border:1px solid #ffffffc4; background:#ffffff73; color:#62738b; border-radius:22px; min-height:34px; font-size:.75rem; font-weight:600; }
+.uw-health-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:14px 0 17px; gap:8px; }
+.uw-health-metrics > button { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:0 8px; border-right:1px solid var(--uw-border); }
+.uw-health-metrics > button:first-child { padding-left:0; }
+.uw-health-metrics > button:last-child { border-right:0; padding-right:0; }
+.uw-metric-icon { display:grid; place-items:center; width:30px; height:30px; border-radius:10px; border:1px solid #ffffffa1; }
+.uw-metric-icon.water { color:#2585b7; background:#94ddf036; }
+.uw-metric-icon.meals { color:#c77a2e; background:#f3bb5830; }
+.uw-metric-icon.journal { color:#9867bc; background:#d3b5f33b; }
+.uw-health-metrics strong { font-size:1.8125rem; font-weight:700; line-height:1.15; letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.uw-health-metrics strong small { font-size:.75rem; font-weight:550; color:#64748b; letter-spacing:0; margin-left:3px; }
+.uw-health-metrics button > span:last-child { font-size:.875rem; color:#5b6d82; line-height:1.4; }
+.uw-health-chart { display:flex; align-items:center; gap:17px; padding:13px 0 15px; border-block:1px solid var(--uw-border); }
+.uw-health-chart > span { max-width:78px; flex:0 0 78px; font-size:.75rem; line-height:1.5; color:#62738b; }
+.uw-water-bars { display:flex; align-items:flex-end; justify-content:space-between; gap:9px; flex:1; }
+.uw-water-bars > div { display:flex; flex:1; flex-direction:column; align-items:center; gap:6px; }
+.uw-water-bars > div > span { position:relative; width:100%; max-width:12px; height:34px; border-radius:5px; background:#5999c417; overflow:hidden; }
+.uw-water-bars i { position:absolute; inset-inline:0; bottom:0; width:100%; background:linear-gradient(to top,#71aecd,#92d2e3); border-radius:5px; }
+.uw-water-bars .today i { background:linear-gradient(to top,#378fbe,#54ced1); }
+.uw-water-bars small { color:#64738a; font-size:.75rem; line-height:1.25; }
+.uw-water-bars .today small { color:#167b9e; font-weight:650; }
+.uw-health-link { display:flex; align-items:center; justify-content:space-between; gap:9px; min-height:40px; width:100%; padding:10px 0 0; color:#2b7498!important; font-size:.8125rem!important; font-weight:600!important; line-height:1.4; }
+.uw-health-link small { color:#677588; font-size:.75rem; font-weight:400; }
+.uw-receipt { min-height:18px; font-size:.75rem; line-height:1.55; color:#345675; margin:14px 3px 0; }
+.uw-spinning { animation:uw-spin 1.2s linear infinite; }
+@keyframes uw-spin { to { transform:rotate(360deg); } }
+/* Paging is the transition: cards keep their opacity and position throughout it. */
+
+/* Sheets reuse the app's dialog focus and account boundaries. */
+.iphone-shell .life-editor:has(.uw-sheet),.iphone-shell .life-editor:has(.uw-music-sheet) { border-radius:32px; border-color:#ffffffb0; background:linear-gradient(140deg,#fffffff0,#f2f5ffed); box-shadow:0 18px 50px #283e6633,inset 0 1px 1px #fff; backdrop-filter:blur(30px); -webkit-backdrop-filter:blur(30px); }
+.life-editor:has(.uw-sheet) > header,.life-editor:has(.uw-music-sheet) > header { margin-bottom:18px; }
+.life-editor:has(.uw-sheet) > header h3,.life-editor:has(.uw-music-sheet) > header h3 { font-size:1.25rem; letter-spacing:-.035em; }
+.life-editor:has(.uw-sheet) > header button,.life-editor:has(.uw-music-sheet) > header button { width:40px; height:40px; flex:0 0 auto; border-radius:50%; border:1px solid #dce3ee; }
+.uw-sheet { font-size:1rem; line-height:1.6; color:var(--life-text); }
+.uw-sheet-caption { color:var(--life-muted); font-size:.8125rem; line-height:1.7; margin:14px 0; }
+.uw-sheet h4 { margin:22px 0 11px; font-size:1rem; font-weight:700; }
+.uw-sheet-actions { display:flex; flex-wrap:wrap; gap:10px; margin:21px 0 8px; }
+.uw-sheet-actions button { display:flex; flex:1 1 130px; align-items:center; justify-content:center; gap:7px; border:1px solid var(--life-border); border-radius:30px; padding:12px 10px; background:var(--life-soft); color:var(--life-text); min-height:46px; font-size:.875rem; font-weight:600; }
+.uw-sheet-actions .primary { background:linear-gradient(140deg,#5386f0,#4166d8); border-color:#ffffff38; color:#fff; box-shadow:inset 0 1px 0 #ffffff3d,0 4px 12px #4268d820; }
+.uw-sheet-error { color:#a7334b; font-size:.875rem; background:#fbe8ef; border-radius:17px; padding:13px; }
+.uw-city-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.uw-city-options button { display:flex; align-items:center; justify-content:space-between; gap:7px; min-height:48px; padding:11px 14px; border:1px solid var(--life-border); border-radius:17px; color:var(--life-text); background:var(--life-soft); font-size:.875rem; }
+.uw-city-options button.selected { color:var(--life-accent); background:var(--life-tint); border-color:#7692e0; }
+.uw-weather-detail { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:20px; padding:27px 15px; border-radius:25px; background:linear-gradient(150deg,#387ec8,#2861a9); color:#fff; }
+.uw-weather-detail svg { color:#ffebad; }
+.uw-weather-detail strong { font-size:3.875rem; font-weight:400; letter-spacing:-.05em; line-height:1.1; }
+.uw-weather-detail span { font-size:1rem; font-weight:500; }
+.uw-weather-detail small { font-size:.8125rem; color:#e3efff; }
+.uw-source-link { display:flex; align-items:center; justify-content:center; padding:12px 0; color:var(--life-accent); font-size:.8125rem; text-decoration:none; }
+.uw-sheet-tag { display:inline-block; padding:7px 11px; background:var(--life-tint); color:var(--life-accent); border-radius:30px; font-size:.8125rem; font-weight:600; }
+.uw-fuel-detail { margin:16px 0; }
+.uw-fuel-detail > div { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:15px 0; border-bottom:1px solid var(--life-border); font-size:.9375rem; }
+.uw-fuel-detail strong { font-size:1.375rem; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+.uw-fuel-detail small { font-size:.75rem; font-weight:400; color:var(--life-muted); }
+.uw-ingredients { border:1px solid var(--life-border); border-radius:18px; padding:6px 15px; }
+.uw-ingredients > div { display:flex; justify-content:space-between; gap:13px; padding:10px 0; font-size:.9375rem; }
+.uw-ingredients strong { font-weight:550; color:var(--life-muted); }
+.uw-recipe-steps { padding-left:22px; }
+.uw-recipe-steps li { padding-left:5px; margin:14px 0; font-size:.9375rem; line-height:1.75; }
+.uw-health-totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.uw-health-totals > span { display:flex; flex-direction:column; gap:8px; color:var(--life-muted); background:var(--life-soft); border-radius:17px; padding:15px 10px; font-size:.75rem; line-height:1.4; }
+.uw-health-totals strong { color:var(--life-text); font-size:.9375rem; font-weight:650; }
+.uw-health-table { border:1px solid var(--life-border); border-radius:18px; overflow:hidden; margin-top:22px; }
+.uw-health-table > div { display:grid; grid-template-columns:.75fr 1.3fr .75fr .85fr; gap:7px; padding:13px 10px; border-bottom:1px solid var(--life-border); font-size:.75rem; line-height:1.5; }
+.uw-health-table > div:first-child { color:var(--life-muted); background:var(--life-soft); }
+.uw-health-table > div:last-child { border-bottom:0; }
+.uw-health-table svg { color:#4a967f; }
+.uw-music-sheet .cc-music { background:linear-gradient(145deg,#965a7a,#4b405f); border-color:#ffffff20; color:#fff; box-shadow:none; border-radius:23px; }
+.uw-music-sheet .cc-music-caption strong,.uw-music-sheet .cc-music-list strong { color:#fff; }
+.uw-music-sheet .cc-music-caption small,.uw-music-sheet .cc-music-caption > span,.uw-music-sheet .cc-music-progress > div,.uw-music-sheet .cc-music-list small { color:#eadfea; }
+.uw-music-sheet .cc-music-library { background:transparent; }
+
+/* Dark mode retains the same hierarchy and clear content layers. */
+.iphone-shell[data-theme="dark"] .utilities-page { --uw-text:#eff5ff; --uw-muted:#bac8dc; --uw-border:#d4e5ff1d; }
+.iphone-shell[data-theme="dark"] .utilities-heading h2 { color:#eff6ff; }
+.iphone-shell[data-theme="dark"] .utilities-heading p { color:#b8d4e5; }
+.iphone-shell[data-theme="dark"] .uw-page-refresh { color:#d0ecff; background:linear-gradient(140deg,#ffffff26,#ffffff0e); border-color:#ffffff35; box-shadow:inset 0 1px 1px #ffffff2b,0 5px 16px #0002; }
+.iphone-shell[data-theme="dark"] .utility-widget { --uw-fallback:#263449; background:linear-gradient(140deg,#3d526dbb,#263449d6); border-color:#e0edff33; box-shadow:inset 0 1px 1px #ffffff30,0 10px 24px #0002; }
+.iphone-shell[data-theme="dark"] .utility-calendar-weather { --uw-fallback:#164b83; background:radial-gradient(ellipse at 100% 0,#64b4ff38,transparent 68%),linear-gradient(130deg,#1e5da1f2,#123d73f5); border-color:#acd9ff40; box-shadow:inset 0 1px 1px #ffffff30,0 12px 24px #061b3c38; }
+.iphone-shell[data-theme="dark"] .uw-calendar { color:#edf6ff; background:linear-gradient(140deg,#ffffff21,#ffffff0d); border-color:#ffffff37; box-shadow:inset 0 1px 1px #ffffff24,0 5px 14px #0b234323; }
+.iphone-shell[data-theme="dark"] .uw-calendar-date > span { color:#ffacb8; }
+.iphone-shell[data-theme="dark"] .utility-widget .uw-calendar-lunar { color:#c1d0e2; border-color:#ffffff20; }
+.iphone-shell[data-theme="dark"] .uw-calendar-lunar b { color:#ffbdc8; }
+.iphone-shell[data-theme="dark"] .uw-calendar-lunar svg { color:#ffacb8; }
+.iphone-shell[data-theme="dark"] .utility-fuel .uw-topline h3,.iphone-shell[data-theme="dark"] .uw-fuel-prices > strong { color:#9fe5ca; }
+.iphone-shell[data-theme="dark"] .utility-fuel .uw-icon-button { background:#ffffff12; border-color:#ffffff2b; color:#b4e7d9; }
+.iphone-shell[data-theme="dark"] .uw-fuel-grade,.iphone-shell[data-theme="dark"] .uw-fuel-unit,.iphone-shell[data-theme="dark"] .uw-fuel-secondary { color:#bbcecc; }
+.iphone-shell[data-theme="dark"] .uw-fuel-secondary em { color:#dcefe5; }
+.iphone-shell[data-theme="dark"] .uw-fuel-footer > span,.iphone-shell[data-theme="dark"] .uw-fuel-footer small { color:#bbd4cb; }
+.iphone-shell[data-theme="dark"] .uw-fuel-footer .uw-caution { color:#e7cf96; }
+.iphone-shell[data-theme="dark"] .utility-food .uw-topline h3 { color:#ffd09e; }
+.iphone-shell[data-theme="dark"] .uw-food-preview > small { color:#d1c9ba; }
+.iphone-shell[data-theme="dark"] .utility-widget .uw-food-shuffle { color:#f9d8b2; background:linear-gradient(140deg,#af845638,#976a4130); border-color:#ffddb033; box-shadow:inset 0 1px 1px #ffffff25; }
+.iphone-shell[data-theme="dark"] .utility-health .uw-topline h3 svg { color:#fa94ac; }
+.iphone-shell[data-theme="dark"] .utility-widget .uw-health-details { color:#cfdef1; background:#ffffff12; border-color:#ffffff25; }
+.iphone-shell[data-theme="dark"] .uw-health-metrics button > span:last-child,.iphone-shell[data-theme="dark"] .uw-health-metrics strong small,.iphone-shell[data-theme="dark"] .uw-health-chart > span,.iphone-shell[data-theme="dark"] .uw-water-bars small,.iphone-shell[data-theme="dark"] .uw-health-link small { color:#bbccde; }
+.iphone-shell[data-theme="dark"] .uw-metric-icon { border-color:#ffffff26; }
+.iphone-shell[data-theme="dark"] .uw-metric-icon.water { color:#99d6f1; background:#66bfec21; }
+.iphone-shell[data-theme="dark"] .uw-metric-icon.meals { color:#e8ba80; background:#eeb77321; }
+.iphone-shell[data-theme="dark"] .uw-metric-icon.journal { color:#d6b0f5; background:#c597ed21; }
+.iphone-shell[data-theme="dark"] .uw-water-bars > div > span { background:#b7dfff16; }
+.iphone-shell[data-theme="dark"] .uw-water-bars .today small { color:#95dfef; }
+.iphone-shell[data-theme="dark"] .uw-health-link { color:#a2daf5!important; }
+.iphone-shell[data-theme="dark"] .uw-receipt { color:#c1d9f1; }
+.iphone-shell[data-theme="dark"] .life-editor:has(.uw-sheet),.iphone-shell[data-theme="dark"] .life-editor:has(.uw-music-sheet) { background:linear-gradient(140deg,#2e3e55ee,#1e2c41f5); border-color:#ffffff35; }
+.iphone-shell[data-theme="dark"] .life-editor:has(.uw-sheet) > header button,.iphone-shell[data-theme="dark"] .life-editor:has(.uw-music-sheet) > header button { border-color:#ffffff2b; }
+.iphone-shell[data-theme="dark"] .uw-sheet-error { color:#f5b3c4; background:#792b4340; }
+.uw-music-sheet .cc-music { background:linear-gradient(145deg,#2d3d5f,#191f38); }
+.iphone-shell[data-theme="dark"] .utility-music { --uw-fallback:#834065; background:radial-gradient(ellipse at 0% 100%,#b971694d,transparent 65%),linear-gradient(125deg,#a357808f,#693854cc); border-color:#f4acc23d; }
+.iphone-shell[data-theme="dark"] .utility-notes { --uw-fallback:#403b2e; color:#f2e5c9; background:linear-gradient(145deg,#62512a8f,#403a2cad); border-color:#edd6972e; }
+.iphone-shell[data-theme="dark"] .uw-note-icon { color:#f1dca1; background:linear-gradient(145deg,#b3893866,#a382362b); border-color:#ffdf783d; }
+.iphone-shell[data-theme="dark"] .uw-note-count,.iphone-shell[data-theme="dark"] .uw-note-empty > span,.iphone-shell[data-theme="dark"] .uw-notes-bottom > button { color:#d2be91!important; }
+.iphone-shell[data-theme="dark"] .utility-widget .uw-note-capture { color:#f4d99c; background:linear-gradient(140deg,#a87e345c,#be94452e); border-color:#e3bf7438; box-shadow:inset 0 1px 1px #fff2; }
+@container (max-width:340px) {
+  .utility-widget { padding:14px; border-radius:25px; }
+  .utility-calendar-weather { padding:14px 14px 0; }
+  .uw-agenda-top { gap:10px; grid-template-columns:1.1fr 1fr; }
+  .uw-temperature strong { font-size:3.25rem; }
+  .uw-weather-glyph svg { width:32px; height:32px; }
+  .uw-calendar { padding:10px; border-radius:18px; }
+  .uw-calendar-date > strong { font-size:3.875rem; }
+  .uw-week { margin:0 -14px; border-radius:0 0 24px 24px; }
+  .uw-forecast-reading { gap:1px; }
+  .uw-week .uw-forecast-glyph,.uw-forecast-glyph svg { width:14px; height:14px; }
+  .uw-topline h3 { font-size:.875rem; gap:5px; }
+  .uw-fuel-prices > strong { font-size:1.875rem; }
+  .uw-health-metrics { gap:5px; }
+  .uw-health-metrics > button { padding:0 5px; }
+  .uw-health-metrics strong { font-size:1.625rem; }
+  .uw-health-metrics button > span:last-child { font-size:.875rem; }
+  .uw-water-bars { gap:5px; }
+  .uw-music-main { gap:10px; }
+  .uw-music-art { width:56px; height:56px; border-radius:17px; }
+  .uw-music-controls { grid-template-columns:36px minmax(0,1fr) auto; gap:4px; }
+  .uw-music-controls .uw-music-transport { gap:8px; }
+  .uw-music-controls > button { width:36px; }
+  .uw-music-transport > button { width:40px; }
+  .utility-widget .uw-play { width:52px; height:52px; }
+}
+@container (max-width:300px) {
+  .utility-music,.utility-notes,.utility-fuel,.utility-food { grid-column:1/-1; min-height:0; }
+  .uw-food-art { height:135px; }
+  .uw-health-metrics { grid-template-columns:1fr; }
+  .uw-health-metrics > button { display:grid; grid-template-columns:30px 1fr; gap:8px 12px; padding:10px 0; border-right:0; }
+  .uw-health-metrics button > span:last-child { grid-column:2; }
+  .uw-health-chart { flex-direction:column; align-items:stretch; }
+  .uw-health-chart > span { max-width:none; flex:0 0 auto; }
+  .uw-health-table > div { overflow-wrap:anywhere; }
+  .uw-health-totals { grid-template-columns:1fr; }
+}
+@container (max-width:295px) {
+  .uw-music-track { flex:1; }
+  .uw-music-controls .uw-music-transport { gap:4px; }
+  .uw-music-transport > button { width:36px; }
+  .utility-widget .uw-play { width:50px; height:50px; }
+  .utility-widget .uw-music-add { padding:6px 5px; gap:4px; }
+  .utility-notes .uw-topline { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .uw-spinning { animation:none; }
+  .utility-food.shuffling .uw-food-dish,.utility-food.shuffling .uw-food-shuffle-icon,.uw-food-sparkle,.uw-food-progress { animation:none; }
+  .uw-food-progress { transform:scaleX(1); }
+  .utility-widget button { transition:none; }
+  .utility-widget button:active { transform:none; }
+}
+[data-reduce-motion="true"] .uw-spinning { animation:none; }
+[data-reduce-motion="true"] .utility-food.shuffling .uw-food-dish,[data-reduce-motion="true"] .utility-food.shuffling .uw-food-shuffle-icon,[data-reduce-motion="true"] .uw-food-sparkle,[data-reduce-motion="true"] .uw-food-progress { animation:none; }
+[data-reduce-motion="true"] .uw-food-progress { transform:scaleX(1); }
+@media (prefers-reduced-transparency:reduce) {
+  .utility-widget { background:var(--uw-fallback)!important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .uw-calendar { background:#edf5fc; }
+  .iphone-shell[data-theme="dark"] .uw-calendar { background:#364962; }
+}
+@supports not (backdrop-filter:blur(1px)) { .utility-widget { background:var(--uw-fallback)!important; } }
+@media (prefers-contrast:more) {
+  .utility-widget { background:var(--uw-fallback)!important; border-color:currentColor; }
+  .utilities-page { --uw-muted:#41506b; }
+  .iphone-shell[data-theme="dark"] .utilities-page { --uw-muted:#d2deef; }
+}

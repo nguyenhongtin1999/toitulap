@@ -1,0 +1,81 @@
+/* Scoped Incident search: one focus surface, illustrated previews and compact shortcuts. */
+:root .iphone-shell .life-editor.incident-search-dialog{
+ --iq-paper:#f4f4fc;--iq-card:#fff;--iq-soft:#ebeafa;--iq-ink:#252c45;--iq-muted:#5a647d;--iq-accent:#4941af;--iq-line:#d8d9ee;--iq-rim:#fff;
+ --iq-focus:#8277c3;--iq-focus-wash:#7365c514;--iq-rose:#ffe7ef;--iq-rose-ink:#a32c52;--iq-gold:#fff1d2;--iq-gold-ink:#80581c;--iq-mint:#def3ea;--iq-mint-ink:#286652;--iq-blue:#e7effb;--iq-blue-ink:#325c91;
+ --life-accent:var(--iq-accent);--life-text:var(--iq-ink);--life-muted:var(--iq-muted);
+ display:flex;flex-direction:column;gap:0;width:100%;height:min(680px,calc(100% - 24px));max-height:min(88dvh,calc(100% - 24px));min-height:0;padding:0;overflow:hidden;border:1px solid var(--iq-line);border-radius:26px;background:var(--iq-paper);box-shadow:0 20px 64px #0f173638,inset 0 1px 0 var(--iq-rim);color:var(--iq-ink);
+}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .life-editor.incident-search-dialog{
+ --iq-paper:#1d253d;--iq-card:#252e48;--iq-soft:#323956;--iq-ink:#f1f3ff;--iq-muted:#bec8e3;--iq-accent:#cbc8ff;--iq-line:#454d6a;--iq-rim:#ffffff17;
+ --iq-focus:#b9afff;--iq-focus-wash:#b8adff1a;--iq-rose:#4a3045;--iq-rose-ink:#ffc4d6;--iq-gold:#453b2c;--iq-gold-ink:#ffe3a6;--iq-mint:#2a423e;--iq-mint-ink:#b6ead6;--iq-blue:#2c3c56;--iq-blue-ink:#c2d8ff;
+}
+:root .iphone-shell .incident-search-dialog *{box-sizing:border-box;min-width:0}
+:root .iphone-shell .incident-search-dialog>header{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;flex:none;gap:10px;margin:0;padding:10px 15px 8px;border-bottom:0;background:linear-gradient(125deg,var(--iq-soft),var(--iq-paper) 75%)}
+:root .iphone-shell .incident-search-dialog>header h3{flex:1;margin:0;color:var(--iq-ink);font-size:1.0625rem;font-weight:780;line-height:1.5;letter-spacing:-.025em}
+:root .iphone-shell .incident-search-dialog>header>.life-icon{flex:none;width:44px;height:44px;border:1px solid var(--iq-line);border-radius:50%;background:var(--iq-card);box-shadow:inset 0 1px 0 var(--iq-rim);color:var(--iq-accent)}
+:root .iphone-shell .incident-search-layout{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+:root .iphone-shell .incident-search-controls{display:grid;flex:none;gap:9px;padding:10px 15px;border-bottom:1px solid var(--iq-line);background:var(--iq-paper)}
+:root .iphone-shell .incident-search-form{display:flex;align-items:center;gap:0;min-height:47px;margin:0;padding:0 2px 0 12px;border:1px solid var(--iq-line);border-radius:15px;background:var(--iq-card);box-shadow:inset 0 1px 0 var(--iq-rim)}
+:root .iphone-shell .incident-search-form:focus-within{border-color:var(--iq-focus);box-shadow:0 0 0 3px var(--iq-focus-wash),inset 0 1px 0 var(--iq-rim)}
+:root .iphone-shell .incident-search-form>.incident-search-field{display:flex;flex:1;align-items:center;gap:9px;margin:0;padding:0;color:var(--iq-accent)}
+:root .iphone-shell .incident-search-field>svg{display:block;flex:none}
+:root .iphone-shell .incident-search-field>input[type=search]{display:block;flex:1;width:100%;min-width:0;min-height:45px;margin:0;padding:9px 0;border:0;border-radius:8px;background:var(--iq-card);color:var(--iq-ink);box-shadow:none;font-family:inherit;font-size:1rem;font-weight:450;line-height:1.65;-webkit-appearance:none;appearance:none}
+:root .iphone-shell .incident-search-field>input::placeholder{color:var(--iq-muted);opacity:1}
+:root .iphone-shell .incident-search-field>input::-webkit-search-cancel-button{-webkit-appearance:none}
+:root .iphone-shell .incident-search-clear{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:12px;background:var(--iq-card);color:var(--iq-muted)}
+:root .iphone-shell .incident-search-filters{display:flex;flex:none;gap:6px;margin:-3px -4px;padding:3px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--iq-line) transparent}
+:root .iphone-shell .incident-search-filters>button{display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto;gap:5px;min-height:44px;padding:8px 9px;border:1px solid var(--iq-line);border-radius:12px;background:var(--iq-card);color:var(--iq-muted);font-family:inherit;font-size:.71875rem;font-weight:700;line-height:1.7;white-space:nowrap}
+:root .iphone-shell .incident-search-filters>button[aria-pressed=true]{border-color:#6859c9;background:linear-gradient(115deg,#5751c4,#6c54c8);box-shadow:0 3px 8px #5751c41c,inset 0 1px 0 #ffffff29;color:#fff}
+:root .iphone-shell .incident-search-summary{min-height:17px;margin:0;color:var(--iq-muted);font-size:.6875rem;line-height:1.65}
+:root .iphone-shell .incident-search-results{display:flex;flex:1 1 auto;flex-direction:column;gap:17px;min-height:0;margin:0;padding:14px 15px max(18px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:14px;-webkit-overflow-scrolling:touch}
+:root .iphone-shell .incident-search-results>*{flex-shrink:0}
+:root .iphone-shell .incident-search-suggestions>span{display:block;margin-bottom:6px;color:var(--iq-muted);font-size:.5625rem;font-weight:750;line-height:1.6;letter-spacing:.045em}
+:root .iphone-shell .incident-search-suggestions>div{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;margin:-4px;padding:4px;scroll-padding-inline:4px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--iq-line) transparent}
+:root .iphone-shell .incident-search-suggestions button{display:inline-flex;align-items:center;flex:none;gap:7px;min-height:44px;padding:8px 10px;border:1px solid var(--iq-line);border-radius:13px;background:var(--iq-card);color:var(--iq-accent);font-family:inherit;font-size:.71875rem;font-weight:650;line-height:1.7;white-space:nowrap}
+:root .iphone-shell .incident-search-group-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:25px;margin:0 0 8px}
+:root .iphone-shell .incident-search-group-heading>h4{margin:0;color:var(--iq-ink);font-size:.90625rem;font-weight:780;line-height:1.5;letter-spacing:-.025em}
+:root .iphone-shell .incident-search-group-heading>span{color:var(--iq-muted);font-size:.6875rem;line-height:1.7;white-space:nowrap}
+:root .iphone-shell .incident-search-more{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:3px;min-height:44px;margin:0;padding:8px 0 8px 8px;border:0;border-radius:10px;background:transparent;color:var(--iq-accent);font-family:inherit;font-size:.6875rem;font-weight:700;line-height:1.7;white-space:nowrap}
+:root .iphone-shell .incident-search-rows{overflow:hidden;border:1px solid var(--iq-line);border-radius:18px;background:var(--iq-card);box-shadow:0 5px 15px #34447107}
+:root .iphone-shell .incident-search-rows>button{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;margin:0;padding:11px 10px;border:0;border-top:1px solid var(--iq-line);background:var(--iq-card);color:var(--iq-ink);font-family:inherit;text-align:left}
+:root .iphone-shell .incident-search-rows>button:first-child{border-top:0}
+:root .iphone-shell .incident-search-result-icon{display:grid;place-items:center;flex:none;width:36px;height:38px;border:1px solid var(--iq-line);border-radius:12px;background:var(--iq-soft);color:var(--iq-accent)}
+:root .iphone-shell .incident-search-dialog [data-search-kind=incident]>.incident-search-result-icon{border:0;background:transparent}
+:root .iphone-shell .incident-search-result-icon>img{display:block;width:44px;height:44px;object-fit:contain}
+:root .iphone-shell .incident-search-result-copy{display:grid;flex:1;gap:4px;min-width:0}
+:root .iphone-shell .incident-search-result-copy>small{color:var(--iq-accent);font-size:.59375rem;font-weight:650;line-height:1.6}
+:root .iphone-shell .incident-search-result-copy>strong{color:var(--iq-ink);font-size:.84375rem;font-weight:750;line-height:1.6;overflow-wrap:anywhere}
+:root .iphone-shell .incident-search-result-copy>span{color:var(--iq-muted);font-size:.71875rem;font-weight:450;line-height:1.75;overflow-wrap:anywhere}
+:root .iphone-shell .incident-search-rows>button>svg{display:block;flex:none;color:var(--iq-accent)}
+:root .iphone-shell .incident-search-rows[data-layout=cards],:root .iphone-shell .incident-search-rows[data-layout=shortcuts]{display:grid;gap:9px;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none}
+:root .iphone-shell .incident-search-rows[data-layout=cards]{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root .iphone-shell .incident-search-rows[data-layout=cards]>button{--iq-tile-wash:var(--iq-soft);position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:0;min-height:108px;padding:12px 11px;border:1px solid var(--iq-line);border-radius:18px;background:radial-gradient(ellipse at 100% 0,var(--iq-tile-wash),transparent 85%),var(--iq-card);box-shadow:inset 0 1px 0 var(--iq-rim),0 4px 10px #34447107}
+:root .iphone-shell .incident-search-rows[data-layout=cards]>button[data-tone=coral]{--iq-tile-wash:var(--iq-rose)}
+:root .iphone-shell .incident-search-rows[data-layout=cards]>button[data-tone=yellow]{--iq-tile-wash:var(--iq-gold)}
+:root .iphone-shell .incident-search-rows[data-layout=cards]>button[data-tone=mint]{--iq-tile-wash:var(--iq-mint)}
+:root .iphone-shell .incident-search-rows[data-layout=cards]>button[data-tone=blue]{--iq-tile-wash:var(--iq-blue)}
+:root .iphone-shell .incident-search-rows[data-layout=cards] .incident-search-result-icon{position:absolute;top:8px;right:8px;width:57px;height:57px}
+:root .iphone-shell .incident-search-rows[data-layout=cards] .incident-search-result-icon>img{width:57px;height:57px}
+:root .iphone-shell .incident-search-rows[data-layout=cards] .incident-search-result-copy{flex:none;gap:3px;width:100%;padding-top:41px}
+:root .iphone-shell .incident-search-rows[data-layout=cards] .incident-search-result-copy>small{max-width:calc(100% - 62px);font-size:.5625rem;line-height:1.5}
+:root .iphone-shell .incident-search-rows[data-layout=cards] .incident-search-result-copy>strong{font-size:.8125rem;line-height:1.5}
+:root .iphone-shell .incident-search-rows[data-layout=cards] .incident-search-result-copy>span,:root .iphone-shell .incident-search-rows[data-layout=shortcuts] .incident-search-result-copy>span{display:none}
+:root .iphone-shell .incident-search-rows[data-layout=shortcuts]{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+:root .iphone-shell .incident-search-rows[data-layout=shortcuts]>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:10px 3px;border:1px solid var(--iq-line);border-radius:16px;background:var(--iq-card);box-shadow:inset 0 1px 0 var(--iq-rim);text-align:center}
+:root .iphone-shell .incident-search-rows[data-layout=shortcuts] .incident-search-result-icon{width:32px;height:34px;border-color:transparent;border-radius:11px}
+:root .iphone-shell .incident-search-rows[data-layout=shortcuts] .incident-search-result-copy{flex:none;width:100%}
+:root .iphone-shell .incident-search-rows[data-layout=shortcuts] .incident-search-result-copy>strong{font-size:.6875rem;font-weight:700;line-height:1.5}
+:root .iphone-shell .incident-search-dialog :is([data-tool-id=help],[data-tool-id=message],[data-tool-id=health])>.incident-search-result-icon{background:var(--iq-rose);color:var(--iq-rose-ink)}
+:root .iphone-shell .incident-search-dialog [data-tool-id=notes]>.incident-search-result-icon{background:var(--iq-gold);color:var(--iq-gold-ink)}
+:root .iphone-shell .incident-search-dialog [data-tool-id=money]>.incident-search-result-icon{background:var(--iq-mint);color:var(--iq-mint-ink)}
+:root .iphone-shell .incident-search-dialog :is([data-tool-id=documents],[data-tool-id=transport],[data-tool-id=calendar])>.incident-search-result-icon{background:var(--iq-blue);color:var(--iq-blue-ink)}
+:root .iphone-shell .incident-search-empty{display:flex;flex-direction:column;align-items:center;gap:12px;margin:6px 0;padding:22px 14px;border:1px solid var(--iq-line);border-radius:22px;background:var(--iq-card);text-align:center}
+:root .iphone-shell .incident-search-empty>span{display:grid;place-items:center;width:56px;height:58px;border-radius:19px;background:var(--iq-soft);color:var(--iq-accent)}
+:root .iphone-shell .incident-search-empty>h4{margin:0;color:var(--iq-ink);font-size:1rem;font-weight:750;line-height:1.6}
+:root .iphone-shell .incident-search-empty>p,:root .iphone-shell .incident-search-note{margin:0;color:var(--iq-muted);font-size:.75rem;line-height:1.85}
+:root .iphone-shell .incident-search-empty>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+:root .iphone-shell .incident-search-empty button{min-height:44px;padding:9px 11px;border:1px solid var(--iq-line);border-radius:12px;background:var(--iq-soft);color:var(--iq-accent);font-family:inherit;font-size:.75rem;font-weight:650;line-height:1.7}
+:root .iphone-shell .incident-search-dialog :is(button,.incident-search-results):focus-visible{outline:2px solid var(--iq-accent);outline-offset:3px}
+:root .iphone-shell .incident-search-dialog :is(.incident-search-results,.incident-search-rows>button):focus-visible{outline-offset:-3px}
+:root .iphone-shell .incident-search-dialog .incident-search-field>input[type=search]:focus-visible{outline:none;box-shadow:none}
+@media(hover:hover) and (pointer:fine){:root .iphone-shell .incident-search-rows[data-layout=rows]>button:hover{background:var(--iq-soft)}}

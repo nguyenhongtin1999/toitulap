@@ -1,0 +1,8 @@
+{
+  "sdkConfigured": false,
+  "javaMajor": "17",
+  "missing": [
+    "Android SDK Platform 36",
+    "JDK 21 or later (Android Studio bundled JDK)"
+  ]
+}

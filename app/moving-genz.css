@@ -1,0 +1,226 @@
+/* Chuyển phòng: a moving-day cover, three entry cards, and practical paper records. */
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) {
+ --mg-ink:#202227;--mg-muted:#55535e;--mg-paper:#fffdf7;--mg-canvas:#f7f6f1;--mg-soft:#edeaf4;--mg-line:#bcb7c7;
+ --mg-blue:#345bdd;--mg-label:#263a9d;--mg-blue-soft:#e9edff;--mg-yellow:#ffd51e;--mg-lilac:#ddd1fc;--mg-lime:#dbe6ad;--mg-peach:#f6d4ce;--mg-sky:#bedcff;
+ --mg-error:#a52a40;--mg-cut:#fffdf7;--mg-shadow:#20222714;--mg-card-shadow:0 0 0 2px var(--mg-cut),0 5px 0 #2022271c,0 12px 20px var(--mg-shadow);
+ color:var(--mg-ink);line-height:1.6;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.moving-genz,.moving-genz-dialog) {
+ --mg-ink:#f5f4ee;--mg-muted:#c0bfcd;--mg-paper:#24252c;--mg-canvas:#191a20;--mg-soft:#30323d;--mg-line:#625d71;--mg-label:#c1cffc;--mg-blue-soft:#293249;--mg-error:#ffbac6;--mg-shadow:#00000035;
+}
+:root .iphone-shell .mini-app-screen .moving-genz,:root .iphone-shell .moving-genz-dialog {
+ --life-surface:var(--mg-paper);--life-soft:var(--mg-soft);--life-border:var(--mg-line);--life-text:var(--mg-ink);--life-muted:var(--mg-muted);--life-accent:var(--mg-label);--life-tint:var(--mg-blue-soft);
+ --ink:var(--mg-ink);--ink-secondary:var(--mg-muted);--cobalt:var(--mg-label);--canvas:var(--mg-canvas);
+}
+:root .iphone-shell .mini-app-screen .moving-genz {
+ --app-surface:var(--mg-paper);--app-soft:var(--mg-soft);--app-edge:var(--mg-line);--app-line:var(--mg-line);--app-shadow:var(--mg-card-shadow);--app-gutter:18px;
+ container-type:inline-size;container-name:moving;min-width:0;padding:15px 18px 29px;background-color:var(--mg-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .moving-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell .moving-genz:has(>.workspace-body)>.everyday-heading {display:none}
+:root .iphone-shell .moving-genz>.everyday-heading h2 {color:var(--mg-ink);font-size:1.5rem}
+:root .iphone-shell .moving-genz>.workspace-body {display:flex;flex-direction:column;gap:19px;min-width:0;animation:none}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) :is(button,input,textarea,select,summary,[tabindex]):focus-visible {outline:2px solid var(--mg-label);outline-offset:3px}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) button {font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) button:disabled {opacity:.5;cursor:not-allowed}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .life-caption {color:var(--mg-muted);font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .moving-genz>.tool-evidence {padding:13px 14px;margin:23px 0 0;border:1px dashed var(--mg-line);border-radius:14px;background:var(--mg-paper);font-size:.6875rem;line-height:1.7}
+
+/* Save/conflict controls remain in their original place and keep their original behavior. */
+:root .iphone-shell .moving-genz>.life-save {margin:0 0 14px}
+:root .iphone-shell .moving-genz .life-save-toggle {min-height:44px;padding:7px 2px;color:var(--mg-muted);font-size:.75rem;line-height:1.5}
+:root .iphone-shell .moving-genz .life-save-toggle>svg:first-child {color:var(--mg-label)}
+:root .iphone-shell .moving-genz .life-save-detail {padding:14px;border:1px solid var(--mg-line);border-radius:16px;background:var(--mg-paper)}
+:root .iphone-shell .moving-genz .life-save-detail p {color:var(--mg-muted);font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .moving-genz .life-save p[role=alert] {color:var(--mg-error)}
+
+/* A 3D moving-day still life and two real, unscored snapshots. */
+:root .iphone-shell .moving-genz-cover {padding:13px 15px 15px;margin:1px 0 2px;border:1px solid #20222740;border-radius:26px;background:var(--mg-sky);color:#202227;box-shadow:var(--mg-card-shadow)}
+:root .iphone-shell .moving-genz-tag {display:inline-flex;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#fffdf7aa;color:#202227;font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.015em}
+:root .iphone-shell .moving-genz-cover-focus {display:grid;grid-template-columns:minmax(0,1fr) min(46%,158px);gap:6px;align-items:center;margin:12px 0 18px;min-width:0}
+:root .iphone-shell .moving-genz-cover-focus h2 {margin:0 0 11px;color:#202227;font-size:clamp(1.5rem,8cqw,2rem);font-weight:850;line-height:1.14;letter-spacing:-.055em}
+:root .iphone-shell .moving-genz-cover-focus h2>span {color:#263a9d}
+:root .iphone-shell .moving-genz-cover-focus p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.65;text-wrap:pretty}
+:root .iphone-shell .moving-genz-cover-art {position:relative;min-width:0;padding-bottom:20px;pointer-events:none;user-select:none}
+:root .iphone-shell .moving-genz-cover-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #20222718);transform:rotate(2deg)}
+:root .iphone-shell .moving-genz-sticker {position:absolute;right:0;bottom:0;display:flex;gap:5px;align-items:center;padding:7px 8px;border:2px solid #fffdf7;border-radius:9px;background:#ffd51e;color:#202227;box-shadow:0 3px 0 #20222724;transform:rotate(-7deg)}
+:root .iphone-shell .moving-genz-sticker>svg {flex:none}
+:root .iphone-shell .moving-genz-sticker>span {font-size:.5625rem;font-weight:650;line-height:1.55;letter-spacing:.01em;white-space:nowrap}
+:root .iphone-shell .moving-genz-sticker strong {font-weight:900}
+:root .iphone-shell .moving-genz-snapshot {display:grid;grid-template-columns:minmax(75px,.65fr) minmax(0,1.35fr);gap:12px;margin:0;padding:13px 12px;border:1px solid #20222740;border-radius:16px;background:#fffdf7;color:#202227}
+:root .iphone-shell .moving-genz-snapshot>div+div {padding-left:12px;border-left:1px dashed #bcb7c7}
+:root .iphone-shell .moving-genz-snapshot dt {color:#55535e;font-size:.5625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .moving-genz-snapshot dd {margin:5px 0 0;color:#263a9d;font-size:.8125rem;font-weight:750;line-height:1.5;overflow-wrap:anywhere}
+:root .iphone-shell .moving-genz-snapshot strong {font-size:1.75rem;font-weight:850;line-height:1.2;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .moving-genz-snapshot strong>span {margin-left:3px;color:#55535e;font-size:.875rem;font-weight:650;letter-spacing:0}
+:root .iphone-shell .moving-genz-snapshot small {display:block;margin-top:4px;color:#55535e;font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .moving-genz-art {display:block;flex:none;width:65px;height:auto;pointer-events:none;filter:drop-shadow(0 3px 3px #20222712)}
+
+/* The three buttons are entries, not completed steps or a rental commitment. */
+:root .iphone-shell .moving-genz-nav {margin:2px 0}
+:root .iphone-shell .moving-genz-nav>span {display:block;margin:0 1px 10px;color:var(--mg-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.02em}
+:root .iphone-shell .moving-genz-nav>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+:root .iphone-shell .moving-genz-nav button {position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:106px;min-width:0;padding:10px 8px;border:1px solid var(--mg-line);border-radius:16px;background:var(--mg-paper);color:var(--mg-ink);text-align:left;box-shadow:0 3px 0 var(--mg-shadow)}
+:root .iphone-shell .moving-genz-nav button>.moving-genz-art {width:37px;height:36px}
+:root .iphone-shell .moving-genz-nav button>span {color:inherit;font-size:.75rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .moving-genz-nav button>small {position:absolute;top:10px;right:8px;color:var(--mg-muted);font-size:.5625rem;font-weight:750;line-height:1.5;font-variant-numeric:tabular-nums}
+:root .iphone-shell .moving-genz-nav button[aria-pressed=true] {border-color:#263a9d;background:#ffd51e;color:#202227;box-shadow:inset 0 0 0 1px #263a9d,0 3px 0 #263a9d}
+:root .iphone-shell .moving-genz-nav button[aria-pressed=true]>small {color:#263a9d}
+:root .iphone-shell .moving-genz-chapter {display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:10px;padding:17px 15px;border:1px solid #20222740;border-radius:24px;background:var(--mg-lilac);color:#202227;box-shadow:var(--mg-card-shadow)}
+:root .iphone-shell .moving-genz-chapter[data-view=handover] {background:var(--mg-peach)}
+:root .iphone-shell .moving-genz-chapter>div>span {display:block;color:#263a9d;font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.02em}
+:root .iphone-shell .moving-genz-chapter h2 {margin:10px 0;color:#202227;font-size:clamp(1.45rem,7.8cqw,1.9rem);font-weight:850;line-height:1.15;letter-spacing:-.05em}
+:root .iphone-shell .moving-genz-chapter em {color:#263a9d;font-style:normal}
+:root .iphone-shell .moving-genz-chapter p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.65}
+:root .iphone-shell .moving-genz-chapter>.moving-genz-art {width:88px;transform:rotate(5deg)}
+
+/* Room records and their honest unknowns, with a sticky comparison label column. */
+:root .iphone-shell .moving-genz .life-section-title {gap:10px;margin:3px 1px 0}
+:root .iphone-shell .moving-genz .life-section-title h3 {color:var(--mg-ink);font-size:1rem;font-weight:800;line-height:1.5;letter-spacing:-.025em}
+:root .iphone-shell .moving-genz .life-section-title>.life-primary {flex:none;padding-inline:11px;font-size:.8125rem}
+:root .iphone-shell .moving-genz-section-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 1px}
+:root .iphone-shell .moving-genz-section-heading>div {min-width:0}
+:root .iphone-shell .moving-genz-section-heading>div>span {display:block;color:var(--mg-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.02em}
+:root .iphone-shell .moving-genz-section-heading h3 {margin:5px 0 0;color:var(--mg-ink);font-size:1.1875rem;font-weight:800;line-height:1.4;letter-spacing:-.04em}
+:root .iphone-shell .moving-genz-section-heading>.moving-genz-art {width:56px;height:54px}
+:root .iphone-shell .moving-genz .moving-genz-empty {position:relative;margin:0;padding:21px 16px 17px;border:1px dashed var(--mg-line);border-radius:22px;background:var(--mg-paper);color:var(--mg-ink);text-align:left;box-shadow:0 4px 0 var(--mg-shadow)}
+:root .iphone-shell .moving-genz-empty-art {display:grid;place-items:center;width:74px;height:72px;margin-bottom:16px;border:1px solid #20222735;border-radius:16px;background:#ddd1fc;transform:rotate(-5deg)}
+:root .iphone-shell .moving-genz-empty-art>.moving-genz-art {width:61px;height:60px}
+:root .iphone-shell .moving-genz-empty>span:nth-child(2) {display:block;color:var(--mg-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .moving-genz-empty h3 {margin:7px 0 10px;color:var(--mg-ink);font-size:1.1875rem;font-weight:800;line-height:1.4;letter-spacing:-.035em}
+:root .iphone-shell .moving-genz-empty>p {margin:0;color:var(--mg-muted);font-size:.875rem;line-height:1.7}
+:root .iphone-shell .moving-genz-empty>div {display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}
+:root .iphone-shell .moving-genz-empty>div>span {padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#dbe6ad;color:#263a9d;font-size:.6875rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .moving-genz-empty>div>span:nth-child(2) {background:#bedcff}
+:root .iphone-shell .moving-genz-empty>div>span:nth-child(3) {background:#f6d4ce}
+:root .iphone-shell .moving-genz-compare-hint {display:flex;align-items:center;gap:8px;margin:-7px 1px -8px;color:var(--mg-muted);font-size:.6875rem;line-height:1.65}
+:root .iphone-shell .moving-genz-compare-hint>svg {flex:none;color:var(--mg-label)}
+:root .iphone-shell .moving-genz .moving-table-scroll {width:100%;min-width:0;margin:0;border:1px solid var(--mg-line);border-radius:19px;background:var(--mg-paper);box-shadow:var(--mg-card-shadow)}
+:root .iphone-shell .moving-genz .moving-table {font-size:.875rem;line-height:1.65;color:var(--mg-ink)}
+:root .iphone-shell .moving-genz .moving-table :is(th,td) {min-width:174px;max-width:224px;padding:13px 12px;border-color:var(--mg-line);overflow-wrap:anywhere}
+:root .iphone-shell .moving-genz .moving-table th:first-child {position:sticky;left:0;z-index:1;width:112px;min-width:112px;max-width:132px;background:var(--mg-soft);color:var(--mg-ink);font-size:.75rem;font-weight:700;box-shadow:2px 0 0 var(--mg-shadow)}
+:root .iphone-shell .moving-genz .moving-table thead th {background:var(--mg-blue-soft)}
+:root .iphone-shell .moving-genz .moving-table thead th:first-child {background:var(--mg-blue-soft);z-index:2}
+:root .iphone-shell .moving-genz .moving-table thead button {min-height:46px;color:var(--mg-ink);font-size:.9375rem;font-weight:800;line-height:1.5}
+:root .iphone-shell .moving-genz .moving-table td>strong {color:var(--mg-label);font-size:1.0625rem;font-weight:800;line-height:1.4;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .moving-genz .moving-table :is(small,caption) {color:var(--mg-muted);font-size:.75rem;line-height:1.65}
+:root .iphone-shell .moving-genz .moving-table caption {padding:13px;background:var(--mg-paper)}
+:root .iphone-shell .moving-genz .moving-rating {padding:4px 8px;border:1px solid var(--mg-line);border-radius:8px;background:var(--mg-soft);color:var(--mg-ink);font-size:.75rem;line-height:1.5}
+:root .iphone-shell .moving-genz .moving-rating.is-unknown {border-style:dashed;color:var(--mg-muted)}
+:root .iphone-shell .moving-genz .moving-rating.is-yes {border-color:#20222735;background:#dbe6ad;color:#202227}
+:root .iphone-shell .moving-genz .moving-rating.is-no {border-color:#20222735;background:#f6d4ce;color:#202227}
+:root .iphone-shell .moving-genz .moving-table .life-secondary[aria-pressed=true] {border-color:#263a9d;background:#263a9d;color:#fffdf7}
+
+/* Forms, summaries and records stay on readable paper in either appearance. */
+:root .iphone-shell .moving-genz .life-card {margin:0;padding:16px 14px;border:1px solid var(--mg-line);border-radius:21px;background:var(--mg-paper);color:var(--mg-ink);box-shadow:var(--mg-card-shadow)}
+:root .iphone-shell .moving-genz .life-card h3 {color:var(--mg-ink)}
+:root .iphone-shell .moving-genz .moving-plan-heading {gap:12px;background:#ddd1fc;border-color:#20222740;color:#202227}
+:root .iphone-shell .moving-genz .moving-plan-heading>.moving-genz-art {width:63px;height:61px}
+:root .iphone-shell .moving-genz .moving-plan-heading>div {min-width:0}
+:root .iphone-shell .moving-genz .moving-plan-heading>div>span {display:block;color:#263a9d;font-size:.5625rem;font-weight:800;line-height:1.65;letter-spacing:.025em}
+:root .iphone-shell .moving-genz .moving-plan-heading h3 {margin:5px 0;color:#202227;font-size:1rem;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+:root .iphone-shell .moving-genz .moving-plan-heading p {margin:0;color:#4b4655;font-size:.75rem;line-height:1.65}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) label {color:var(--mg-ink);font-size:.875rem;font-weight:650;line-height:1.6}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) :is(input:not([type=checkbox]),textarea,select) {min-width:0;width:100%;padding:12px;border:1px solid var(--mg-line);border-radius:12px;background:var(--mg-soft);color:var(--mg-ink);font-size:1rem;line-height:1.5;box-shadow:none}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) :is(input,textarea)::placeholder {color:var(--mg-muted);opacity:1}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) input[type=checkbox] {accent-color:#345bdd}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .everyday-amount-input>span {color:var(--mg-muted)}
+:root .iphone-shell .moving-genz .moving-genz-plan-form>.moving-genz-section-heading {margin-bottom:16px}
+:root .iphone-shell .moving-genz .moving-genz-supplies>.life-text-button {display:flex;justify-content:space-between;width:100%;min-height:44px;padding-block:11px;border-top:1px dashed var(--mg-line)}
+:root .iphone-shell .moving-genz .everyday-result {padding:17px 15px;margin:0;border:1px solid #20222740;border-radius:22px;background:#ffd51e;color:#202227;box-shadow:var(--mg-card-shadow)}
+:root .iphone-shell .moving-genz .everyday-result>span {color:#4b4655;font-size:.75rem;font-weight:750;line-height:1.6}
+:root .iphone-shell .moving-genz .everyday-result>strong {margin:9px 0;color:#263a9d;font-size:clamp(1.5rem,8.5cqw,2rem);font-weight:850;line-height:1.3;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .moving-genz .everyday-result>p {margin:9px 0 0;color:#4b4655;font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .moving-genz .moving-refund {padding:13px 14px;margin:0;border:1px solid var(--mg-line);border-left:4px solid #ffd51e;border-radius:14px;background:var(--mg-blue-soft);color:var(--mg-ink);font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .moving-genz .everyday-list {gap:11px;margin:0}
+:root .iphone-shell .moving-genz .everyday-list:empty {display:none}
+:root .iphone-shell .moving-genz .everyday-row {gap:10px;min-width:0;padding:13px 11px;border:1px solid var(--mg-line);border-radius:18px;background:var(--mg-paper);box-shadow:0 3px 0 var(--mg-shadow)}
+:root .iphone-shell .moving-genz .everyday-row-main {min-height:46px;gap:5px;color:var(--mg-ink)}
+:root .iphone-shell .moving-genz .everyday-row-main strong {color:var(--mg-ink);font-size:.9375rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .moving-genz .everyday-row-main :is(span,small) {color:var(--mg-muted);font-size:.75rem;line-height:1.65}
+:root .iphone-shell .moving-genz-cost-mark {display:grid;place-items:center;flex:none;width:37px;height:42px;border:1px solid #20222735;border-radius:10px;background:#bedcff;transform:rotate(-4deg)}
+:root .iphone-shell .moving-genz-cost-mark[data-kind=deposit] {background:#ddd1fc}
+:root .iphone-shell .moving-genz-cost-mark[data-kind=refund] {background:#dbe6ad}
+:root .iphone-shell .moving-genz-cost-mark>.moving-genz-art {width:33px;height:33px}
+:root .iphone-shell .moving-genz .moving-tool-links {display:grid;gap:13px;margin:0}
+:root .iphone-shell .moving-genz .moving-tool-links>button {display:grid;grid-template-columns:54px minmax(0,1fr);column-gap:11px;row-gap:5px;align-items:center;min-height:91px;padding:13px 12px;border:1px solid #20222740;border-radius:19px;background:#dbe6ad;color:#202227;box-shadow:var(--mg-card-shadow)}
+:root .iphone-shell .moving-genz .moving-tool-links>button:nth-child(2) {background:#ddd1fc}
+:root .iphone-shell .moving-genz .moving-tool-links>button:nth-child(3) {background:#f6d4ce}
+:root .iphone-shell .moving-genz .moving-tool-links .moving-genz-art {grid-row:1/span 2;width:54px;height:54px}
+:root .iphone-shell .moving-genz .moving-tool-links strong {grid-column:2;color:#202227;font-size:.9375rem;font-weight:800;line-height:1.5;letter-spacing:-.015em}
+:root .iphone-shell .moving-genz .moving-tool-links span {grid-column:2;color:#4b4655;font-size:.75rem;line-height:1.6}
+:root .iphone-shell .moving-genz .moving-tool-links button:focus-visible {outline-color:#263a9d}
+
+/* Bàn giao is the user's own record; checking an item doesn't confirm another party. */
+:root .iphone-shell .moving-genz .moving-genz-handover-note {border-color:#20222740;background:#ddd1fc;color:#202227}
+:root .iphone-shell .moving-genz-handover-note .moving-genz-section-heading>div>span {color:#263a9d}
+:root .iphone-shell .moving-genz .moving-genz-handover-note h3 {color:#202227;font-size:1.0625rem;line-height:1.4}
+:root .iphone-shell .moving-genz .moving-genz-handover-note>.life-caption {margin:13px 0;color:#4b4655;font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .moving-genz .moving-genz-handover-note>.life-kicker {display:inline-flex;max-width:100%;padding:6px 9px;border:1px solid #20222735;border-radius:8px;background:#fffdf7;color:#263a9d;font-size:.75rem;font-weight:800;line-height:1.5;letter-spacing:0;font-variant-numeric:tabular-nums}
+:root .iphone-shell .moving-genz .moving-genz-handover-list .task-board-check {display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;border:1px solid var(--mg-line);border-radius:12px;background:var(--mg-soft);color:var(--mg-label)}
+:root .iphone-shell .moving-genz .moving-genz-handover-list .task-board-check[aria-pressed=true] {border-color:#263a9d;background:#263a9d;color:#fffdf7}
+:root .iphone-shell .moving-genz .moving-genz-handover-list .task-board-check>span {display:block;width:15px;height:15px;border:1.5px solid var(--mg-muted);border-radius:4px;background:transparent}
+:root .iphone-shell .moving-genz .moving-genz-handover-list [data-checked=true] {border-color:var(--mg-label)}
+
+/* Existing disclosure, editing and confirmation controls keep their original semantics. */
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) :is(.life-primary,.life-secondary) {min-height:46px;padding:12px 13px;border-radius:12px;font-size:.875rem;font-weight:750;line-height:1.5}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .life-primary {border:1px solid #263a9d;background:#345bdd;color:#fff;box-shadow:0 3px 0 #263a9d}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .life-secondary {border:1px solid var(--mg-line);background:var(--mg-soft);color:var(--mg-label)}
+:root .iphone-shell .moving-genz .life-secondary.full {margin-top:0}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .life-text-button {min-height:44px;color:var(--mg-label);font-size:.8125rem;font-weight:700;line-height:1.6}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .life-icon {width:44px;height:44px;border:1px solid var(--mg-line);border-radius:12px;background:var(--mg-soft);color:var(--mg-label)}
+:root .iphone-shell .moving-genz .life-details {margin:0;padding:14px;border:1px solid var(--mg-line);border-radius:17px;background:var(--mg-paper);color:var(--mg-ink)}
+:root .iphone-shell .moving-genz .life-details>summary {min-height:44px;padding:10px 0;color:var(--mg-ink);font-size:.875rem;font-weight:750;line-height:1.6;cursor:pointer}
+:root .iphone-shell .moving-genz .life-details>summary::marker {color:var(--mg-label)}
+:root .iphone-shell .moving-genz .life-details>p {color:var(--mg-muted);font-size:.8125rem;line-height:1.7;overflow-wrap:anywhere}
+:root .iphone-shell .moving-genz .life-chips {gap:8px;margin:13px 0 3px}
+:root .iphone-shell .moving-genz .life-chips>button {min-height:44px;padding:10px 11px;border:1px solid var(--mg-line);border-radius:11px;background:var(--mg-soft);color:var(--mg-ink);font-size:.75rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .moving-genz .life-chips>button[aria-pressed=true] {border-color:#263a9d;background:#ffd51e;color:#202227;box-shadow:0 2px 0 #20222720}
+:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .life-actions {gap:11px;margin-top:0}
+:root .iphone-shell .moving-genz .life-card .life-actions,:root .iphone-shell .moving-genz .life-details .life-actions,:root .iphone-shell .moving-genz-dialog .life-actions {margin-top:16px}
+:root .iphone-shell .moving-genz-export {padding:15px 14px;border:1px solid var(--mg-line);border-radius:21px;background:var(--mg-paper);box-shadow:var(--mg-card-shadow)}
+:root .iphone-shell .moving-genz-export-heading {display:flex;align-items:center;gap:11px;margin-bottom:12px}
+:root .iphone-shell .moving-genz-export-heading>.moving-genz-art {width:48px;height:46px}
+:root .iphone-shell .moving-genz-export-heading>div {flex:1;min-width:0}
+:root .iphone-shell .moving-genz-export-heading>div>span {display:block;color:var(--mg-label);font-size:.5625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .moving-genz-export-heading h3 {margin:5px 0 0;color:var(--mg-ink);font-size:1rem;font-weight:800;line-height:1.4;letter-spacing:-.025em}
+:root .iphone-shell .moving-genz-export-heading>svg:last-child {flex:none;color:var(--mg-label)}
+:root .iphone-shell .moving-genz .moving-genz-export>.life-details {padding:4px 0 0;border:0;border-top:1px dashed var(--mg-line);border-radius:0;background:transparent}
+:root .iphone-shell .moving-genz .everyday-export-preview {padding:13px;border:1px solid var(--mg-line);border-radius:13px;background:var(--mg-soft);color:var(--mg-ink);font-size:.875rem;line-height:1.7}
+:root .iphone-shell .life-editor.moving-genz-dialog {container-type:inline-size;container-name:moving-dialog;padding:19px 16px;border:1px solid var(--mg-line);border-radius:26px;background:var(--mg-paper);color:var(--mg-ink);box-shadow:0 0 0 2px var(--mg-cut),0 20px 60px #00000035}
+:root .iphone-shell .moving-genz-dialog>header {gap:12px;padding-bottom:14px;border-bottom:1px dashed var(--mg-line)}
+:root .iphone-shell .moving-genz-dialog>header>h3 {color:var(--mg-ink);font-size:1.125rem;font-weight:800;line-height:1.4;letter-spacing:-.025em}
+:root .iphone-shell .moving-genz-dialog .life-checkline {min-height:44px;gap:11px;align-items:flex-start;padding:9px 0;color:var(--mg-ink);font-size:.875rem;line-height:1.65}
+:root .iphone-shell .moving-genz-dialog .life-checkline>input {margin-top:3px}
+:root .iphone-shell .moving-genz-dialog .life-checkline small {color:var(--mg-muted);font-size:.75rem;line-height:1.7}
+:root .iphone-shell .moving-genz-dialog>p {color:var(--mg-muted);font-size:.875rem;line-height:1.7;overflow-wrap:anywhere}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.moving-genz,.moving-genz-dialog) :is(input,select,textarea) {color-scheme:dark}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ :root .iphone-shell .moving-genz :is(.moving-genz-nav,.moving-tool-links) button {transition:transform .15s ease,box-shadow .15s ease}
+ :root .iphone-shell .moving-genz :is(.moving-genz-nav,.moving-tool-links) button:not(:disabled):hover {transform:translateY(-1px)}
+}
+@container moving (max-width:305px) {
+ :root .iphone-shell .moving-genz-cover {padding-inline:12px}
+ :root .iphone-shell .moving-genz-cover-focus {grid-template-columns:minmax(0,1fr) 43%;gap:4px}
+ :root .iphone-shell .moving-genz-nav>div {gap:7px}
+ :root .iphone-shell .moving-genz-nav button {padding-inline:7px}
+ :root .iphone-shell .moving-genz-nav button>span {font-size:.6875rem}
+ :root .iphone-shell .moving-genz-chapter {grid-template-columns:minmax(0,1fr) 72px;padding-inline:12px}
+ :root .iphone-shell .moving-genz-chapter>.moving-genz-art {width:72px}
+ :root .iphone-shell .moving-genz .life-section-title {flex-wrap:wrap}
+ :root .iphone-shell .moving-genz .life-section-title>.life-primary {flex:1 1 100%}
+ :root .iphone-shell .moving-genz .moving-genz-costs .everyday-row {column-gap:8px;flex-wrap:wrap}
+ :root .iphone-shell .moving-genz .moving-genz-costs .everyday-row-main {flex-basis:calc(100% - 49px)}
+ :root .iphone-shell .moving-genz .moving-genz-costs .life-icon {margin-left:auto}
+}
+@container (max-width:305px) {
+ :root .iphone-shell :is(.moving-genz,.moving-genz-dialog) .everyday-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:360px) {
+ :root .iphone-shell .mini-app-screen .moving-genz {--app-gutter:15px;padding-inline:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell :is(.moving-genz,.moving-genz-dialog),:root .iphone-shell :is(.moving-genz,.moving-genz-dialog) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+:is(html,.iphone-shell)[data-reduce-motion=true] :is(.moving-genz,.moving-genz-dialog),:is(html,.iphone-shell)[data-reduce-motion=true] :is(.moving-genz,.moving-genz-dialog) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}

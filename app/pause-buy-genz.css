@@ -1,0 +1,138 @@
+/* Mua vội has its own comparison page, using the accepted paper and sticker palette. */
+:root .iphone-shell .pausebuy-genz {
+ --pb-ink:#202227;--pb-muted:#55535e;--pb-paper:#fffdf7;--pb-canvas:#f7f6f1;--pb-soft:#edeaf4;--pb-line:#bcb7c7;--pb-danger:#a3321c;
+ --pb-blue:#345bdd;--pb-label:#263a9d;--pb-blue-soft:#e9edff;--pb-yellow:#ffd51e;--pb-lilac:#ddd1fc;--pb-lime:#dbe6ad;--pb-peach:#f6d4ce;--pb-sky:#bedcff;
+ --pb-pop-ink:#202227;--pb-pop-muted:#4b4655;--pb-cut:#ffffff;--pb-shadow:#20222714;
+ --pb-card-shadow:0 0 0 2px var(--pb-cut),0 5px 0 #2022271c,0 12px 20px var(--pb-shadow);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .pausebuy-genz {
+ --pb-ink:#f5f4ee;--pb-muted:#c0bfcd;--pb-paper:#24252c;--pb-canvas:#191a20;--pb-soft:#30323d;--pb-line:#625d71;--pb-label:#c1cffc;--pb-blue-soft:#293249;--pb-shadow:#00000035;--pb-danger:#ffbcaa;
+}
+:root .iphone-shell .mini-app-screen .pausebuy-genz {
+ --app-surface:var(--pb-paper);--app-soft:var(--pb-soft);--app-edge:var(--pb-line);--app-line:var(--pb-line);--app-shadow:var(--pb-card-shadow);--app-gutter:18px;
+ --life-surface:var(--pb-paper);--life-soft:var(--pb-soft);--life-border:var(--pb-line);--life-text:var(--pb-ink);--life-muted:var(--pb-muted);--life-accent:var(--pb-label);--life-tint:var(--pb-blue-soft);
+ container-type:inline-size;container-name:pausebuy;padding:15px 18px 29px;background-color:var(--pb-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;color:var(--pb-ink);line-height:1.6;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .pausebuy-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell .pausebuy-genz :is(button,input,summary):focus-visible {outline:2px solid var(--pb-label);outline-offset:4px}
+:root .iphone-shell .pausebuy-genz :is(button,summary) {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root .iphone-shell .pausebuy-genz button:disabled {opacity:.5;cursor:default}
+
+/* A shopping still life introduces reflection without an invented timer or score. */
+:root .iphone-shell .pausebuy-genz-cover {padding:13px 15px 13px;margin:1px 0 24px;border:1px solid #20222740;border-radius:26px;background:var(--pb-sky);color:#202227;box-shadow:var(--pb-card-shadow)}
+:root .iphone-shell .pausebuy-genz-tag {display:inline-flex;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#fffdf799;color:#202227;font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.035em}
+:root .iphone-shell .pausebuy-genz-cover-focus {display:grid;grid-template-columns:minmax(0,1fr) min(45%,155px);gap:6px;align-items:center;margin:9px 0 12px;min-width:0}
+:root .iphone-shell .pausebuy-genz-cover-focus h2 {margin:0 0 10px;color:#202227;font-size:clamp(1.5rem,8cqw,2rem);font-weight:850;line-height:1.12;letter-spacing:-.06em}
+:root .iphone-shell .pausebuy-genz-cover-focus h2>span {color:#263a9d}
+:root .iphone-shell .pausebuy-genz-cover-focus p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.65;text-wrap:pretty}
+:root .iphone-shell .pausebuy-genz-cover-art {position:relative;min-width:0;padding-bottom:12px;pointer-events:none;user-select:none}
+:root .iphone-shell .pausebuy-genz-cover-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #20222718);transform:rotate(3deg)}
+:root .iphone-shell .pausebuy-genz-stamp {position:absolute;right:-4px;bottom:0;width:67px;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #20222720);pointer-events:none}
+:root .iphone-shell .pausebuy-genz-stamp>svg {display:block;width:100%;height:auto}
+:root .iphone-shell .pausebuy-genz-stamp>span {position:absolute;inset:29% 17%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;color:#202227}
+:root .iphone-shell .pausebuy-genz-stamp strong {font-size:.6875rem;font-weight:900;line-height:1.1;letter-spacing:-.035em;white-space:nowrap}
+:root .iphone-shell .pausebuy-genz-cover-footer {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px dashed #20222740;color:#4b4655;font-size:.625rem;font-weight:700;line-height:1.6}
+
+/* Name and price lead the form; the user's own comparison costs stay optional. */
+:root .iphone-shell .pausebuy-genz-form {padding:15px 14px 13px;margin:22px 0 25px;border:1px solid var(--pb-line);border-radius:23px;background:var(--pb-paper);color:var(--pb-ink);box-shadow:0 3px 0 #20222714}
+:root .iphone-shell .pausebuy-genz-section-heading {margin:0 1px 16px}
+:root .iphone-shell .pausebuy-genz-section-heading>span {display:block;color:var(--pb-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .pausebuy-genz-section-heading h3 {margin:5px 0 0;color:var(--pb-ink);font-size:1.1875rem;font-weight:800;line-height:1.35;letter-spacing:-.045em}
+:root .iphone-shell .pausebuy-genz-section-heading>p {margin:7px 0 0;color:var(--pb-muted);font-size:.75rem;line-height:1.6}
+:root .iphone-shell .pausebuy-genz label {display:block;margin:14px 0 8px;color:var(--pb-ink);font-size:.8125rem;font-weight:650;line-height:1.6}
+:root .iphone-shell .pausebuy-genz input {display:block;box-sizing:border-box;width:100%;max-width:100%;min-inline-size:0;margin-top:6px;padding:11px 12px;border:1px solid var(--pb-line);border-radius:12px;background:var(--pb-soft);color:var(--pb-ink);font-size:1rem;line-height:1.5;box-shadow:none}
+:root .iphone-shell .pausebuy-genz input::placeholder {color:var(--pb-muted);opacity:1}
+:root .iphone-shell .pausebuy-genz .everyday-amount-input input {font-variant-numeric:tabular-nums}
+:root .iphone-shell .pausebuy-genz .everyday-amount-input>span {right:13px;top:50%;color:var(--pb-muted);font-size:.875rem}
+:root .iphone-shell .pausebuy-genz-price {padding:1px 12px 12px;margin:15px 0 17px;border:1px solid var(--pb-line);border-radius:16px;background:var(--pb-blue-soft)}
+:root .iphone-shell .pausebuy-genz-price label {margin-top:10px;color:var(--pb-label)}
+:root .iphone-shell .pausebuy-genz-price .everyday-amount-input input {padding:11px 12px;border-color:var(--pb-line);background:var(--pb-paper);color:var(--pb-ink);font-size:1.375rem;line-height:1.4;font-weight:750;letter-spacing:-.035em}
+:root .iphone-shell .pausebuy-genz-bases {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding-top:14px;border-top:1px dashed var(--pb-line)}
+:root .iphone-shell .pausebuy-genz-bases>span {grid-column:1/-1;font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em;color:var(--pb-label)}
+:root .iphone-shell .pausebuy-genz-bases>p {grid-column:1/-1;margin:6px 0 0;color:var(--pb-muted);font-size:.75rem;line-height:1.65}
+:root .iphone-shell .pausebuy-genz-form>.life-caption {margin:13px 1px 0;color:var(--pb-muted);font-size:.6875rem;line-height:1.7}
+:root .iphone-shell .pausebuy-genz-review {margin-top:17px;padding:12px;border:1px solid var(--pb-line);border-radius:16px;background:var(--pb-soft);color:var(--pb-ink)}
+:root .iphone-shell .pausebuy-genz-review>strong {display:block;font-size:.875rem;font-weight:750;line-height:1.55}
+:root .iphone-shell .pausebuy-genz-review>p {margin:7px 0 12px;color:var(--pb-muted);font-size:.75rem;line-height:1.65}
+:root .iphone-shell .pausebuy-genz-review dl {margin:0;padding:10px;border:1px solid var(--pb-line);border-radius:11px;background:var(--pb-paper)}
+:root .iphone-shell .pausebuy-genz-review dl>div {display:grid;grid-template-columns:65px minmax(0,1fr);gap:8px;padding:4px 0;font-size:.75rem;line-height:1.65}
+:root .iphone-shell .pausebuy-genz-review dt {color:var(--pb-muted)}
+:root .iphone-shell .pausebuy-genz-review dd {margin:0;text-align:right;color:var(--pb-ink);font-weight:650;overflow-wrap:anywhere}
+:root .iphone-shell .pausebuy-genz-review .life-actions>button {min-width:0;flex:1 1 110px;font-size:.75rem}
+
+/* Results are arithmetic comparisons, including real zero and explicit missing values. */
+:root .iphone-shell .pausebuy-genz-results {margin:25px 0 22px}
+:root .iphone-shell .pausebuy-genz-ratios {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:root .iphone-shell .pausebuy-genz-ratios>article {padding:11px 12px 13px;border:1px solid #20222740;border-radius:21px;background:var(--pb-lilac);color:#202227;box-shadow:var(--pb-card-shadow);min-width:0}
+:root .iphone-shell .pausebuy-genz-ratios>article:nth-child(2) {background:var(--pb-lime)}
+:root .iphone-shell .pausebuy-genz-ratio-top {display:flex;flex-direction:column;gap:9px;align-items:flex-start}
+:root .iphone-shell .pausebuy-genz-ratio-top>span {color:#4b4655;font-size:.75rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .pausebuy-genz-ratio-top>.wallet-genz-art {display:block;width:55px;height:43px;pointer-events:none;transform:rotate(-4deg);filter:drop-shadow(0 3px 3px #20222714)}
+:root .iphone-shell .pausebuy-genz-ratio-top>.today-bold-illustration {display:block;width:55px;height:43px;pointer-events:none;transform:rotate(-4deg)}
+:root .iphone-shell .pausebuy-genz-ratios article>strong {display:block;margin:11px 0 6px;color:#263a9d;font-size:clamp(1.6rem,8cqw,2rem);font-weight:850;line-height:1.15;letter-spacing:-.06em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:root .iphone-shell .pausebuy-genz-ratios strong>small {font-size:.8125rem;font-weight:650;letter-spacing:-.025em;white-space:nowrap}
+:root .iphone-shell .pausebuy-genz-ratios article>p {margin:0;color:#4b4655;font-size:.6875rem;line-height:1.65;overflow-wrap:anywhere}
+:root .iphone-shell .pausebuy-genz-result-note {margin:16px 2px 0;color:var(--pb-muted);font-size:.6875rem;line-height:1.7}
+
+/* The only purchase-related action is the user's explicit save into the existing Later list. */
+:root .iphone-shell .pausebuy-genz-defer {padding:14px 14px 15px;margin:24px 0;border:1px solid var(--pb-line);border-radius:22px;background:var(--pb-paper);color:var(--pb-ink);box-shadow:0 3px 0 #20222712}
+:root .iphone-shell .pausebuy-genz-defer>div {display:flex;align-items:center;gap:12px;margin-bottom:13px}
+:root .iphone-shell .pausebuy-genz-defer>div>.wallet-genz-art {display:block;flex:none;box-sizing:content-box;width:55px;height:45px;padding:3px;border:1px dashed #20222740;border-radius:13px;background:var(--pb-peach);transform:rotate(-4deg);pointer-events:none}
+:root .iphone-shell .pausebuy-genz-defer>div>span {min-width:0;flex:1}
+:root .iphone-shell .pausebuy-genz-defer h3 {margin:0 0 6px;font-size:1rem;font-weight:800;line-height:1.4;letter-spacing:-.035em;color:var(--pb-ink)}
+:root .iphone-shell .pausebuy-genz-defer p {margin:0;color:var(--pb-muted);font-size:.75rem;line-height:1.65;overflow-wrap:anywhere}
+:root .iphone-shell .pausebuy-genz-defer>.life-caption {margin-top:12px}
+:root .iphone-shell .pausebuy-genz .pausebuy-genz-receipt {display:flex;align-items:flex-start;gap:7px;padding:11px;margin-top:14px;border:1px solid #20222740;border-radius:12px;background:var(--pb-lime);color:#263a9d;font-size:.75rem;line-height:1.65}
+:root .iphone-shell .pausebuy-genz-receipt>svg {flex:none;margin-top:2px}
+:root .iphone-shell .pausebuy-genz .life-primary {min-height:46px;padding:12px;border:1px solid #263a9d;border-radius:13px;background:var(--pb-blue);color:#ffffff;box-shadow:0 3px 0 #263a9d;font-size:.8125rem;font-weight:750;line-height:1.6}
+:root .iphone-shell .pausebuy-genz .life-secondary {min-height:46px;padding:12px;border:1px solid var(--pb-line);border-radius:13px;background:var(--pb-soft);color:var(--pb-ink);font-size:.8125rem;font-weight:700;line-height:1.6}
+:root .iphone-shell .pausebuy-genz .life-text-button {min-height:44px;color:var(--pb-label);font-size:.8125rem;line-height:1.6}
+:root .iphone-shell .pausebuy-genz .pausebuy-genz-error {margin:17px 0;padding:12px 13px;border:1px solid var(--pb-line);border-radius:15px;background:var(--pb-paper);color:var(--pb-danger);font-size:.8125rem;line-height:1.7;overflow-wrap:anywhere}
+
+/* Optional questions are readable prompts, without checks, scores or saved conclusions. */
+:root .iphone-shell .pausebuy-genz-questions {margin:23px 0;padding:4px 13px;border:1px solid var(--pb-line);border-radius:20px;background:var(--pb-paper);color:var(--pb-ink)}
+:root .iphone-shell .pausebuy-genz-questions>summary {display:flex;align-items:center;gap:11px;min-height:76px;padding:9px 0;list-style:none;cursor:pointer}
+:root .iphone-shell .pausebuy-genz-questions>summary::-webkit-details-marker {display:none}
+:root .iphone-shell .pausebuy-genz-questions summary>.wallet-genz-art {display:block;flex:none;width:47px;height:43px;pointer-events:none;transform:rotate(-4deg)}
+:root .iphone-shell .pausebuy-genz-questions summary>span {flex:1;min-width:0}
+:root .iphone-shell .pausebuy-genz-questions summary strong {display:block;font-size:.875rem;font-weight:750;line-height:1.45;color:var(--pb-ink)}
+:root .iphone-shell .pausebuy-genz-questions summary small {display:block;margin-top:4px;font-size:.6875rem;line-height:1.55;color:var(--pb-muted)}
+:root .iphone-shell .pausebuy-genz-questions>summary::after {content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--pb-label);border-bottom:1.5px solid var(--pb-label);transform:rotate(45deg)}
+:root .iphone-shell .pausebuy-genz-questions[open]>summary::after {transform:rotate(225deg)}
+:root .iphone-shell .pausebuy-genz-questions>ol {padding:0;margin:2px 0 8px;border-top:1px dashed var(--pb-line);list-style:none}
+:root .iphone-shell .pausebuy-genz-questions li {display:flex;align-items:flex-start;gap:10px;padding:13px 0;border-bottom:1px solid var(--pb-line)}
+:root .iphone-shell .pausebuy-genz-questions li:last-child {border:0}
+:root .iphone-shell .pausebuy-genz-questions li>span {display:grid;place-items:center;width:27px;height:27px;flex:none;border:1px solid #20222735;border-radius:7px;background:var(--pb-lilac);color:#263a9d;font-size:.625rem;font-weight:800}
+:root .iphone-shell .pausebuy-genz-questions li>p {margin:2px 0 0;font-size:.8125rem;line-height:1.65;color:var(--pb-ink)}
+
+:root .iphone-shell .pausebuy-genz-legacy {margin:21px 0;padding:3px 13px 12px;border:1px dashed var(--pb-line);border-radius:17px;background:var(--pb-paper);color:var(--pb-ink)}
+:root .iphone-shell .pausebuy-genz-legacy>summary {min-height:44px;padding:10px 0;font-size:.8125rem;font-weight:650;line-height:1.6;color:var(--pb-ink);cursor:pointer}
+:root .iphone-shell .pausebuy-genz-legacy p {margin:8px 0;font-size:.8125rem;line-height:1.65;color:var(--pb-muted);overflow-wrap:anywhere}
+:root .iphone-shell .pausebuy-genz-legacy p strong {color:var(--pb-ink)}
+:root .iphone-shell .pausebuy-genz .workspace-footer {margin-top:27px;border-top:1px dashed var(--pb-line)}
+:root .iphone-shell .pausebuy-genz .life-save {margin:14px 1px;color:var(--pb-muted);font-size:.75rem}
+:root .iphone-shell .pausebuy-genz .life-save-toggle {min-height:44px;color:var(--pb-muted)}
+:root .iphone-shell .pausebuy-genz .life-save-detail {border-color:var(--pb-line);background:var(--pb-paper);color:var(--pb-ink)}
+:root .iphone-shell .pausebuy-genz .life-save-detail p {color:var(--pb-muted);font-size:.8125rem;line-height:1.7}
+:root .iphone-shell .pausebuy-genz .life-save p[role=alert] {color:var(--pb-danger)}
+:root .iphone-shell .pausebuy-genz .life-details summary {min-height:44px;padding:10px 0;color:var(--pb-ink);font-size:.8125rem;line-height:1.6}
+:root .iphone-shell .pausebuy-genz .life-caption {color:var(--pb-muted);font-size:.75rem;line-height:1.7}
+:root .iphone-shell .pausebuy-genz .workspace-alert {padding:12px 13px;margin-bottom:15px;border-color:var(--pb-line);border-radius:15px;background:var(--pb-paper);color:var(--pb-ink);font-size:.8125rem;line-height:1.7}
+
+@container pausebuy (max-width:305px) {
+ :root .iphone-shell .pausebuy-genz-cover {padding:12px}
+ :root .iphone-shell .pausebuy-genz-cover-focus {grid-template-columns:minmax(0,1fr) 43%;gap:4px}
+ :root .iphone-shell .pausebuy-genz-cover-focus h2 {font-size:1.5rem}
+ :root .iphone-shell .pausebuy-genz-cover-focus p {font-size:.75rem}
+ :root .iphone-shell .pausebuy-genz-stamp {width:61px;right:-4px}
+ :root .iphone-shell .pausebuy-genz-form {padding-inline:12px}
+ :root .iphone-shell .pausebuy-genz-ratios {gap:10px}
+ :root .iphone-shell .pausebuy-genz-ratios>article {padding-inline:10px}
+}
+@media (max-width:360px) {
+ :root .iphone-shell .mini-app-screen .pausebuy-genz {--app-gutter:15px;padding-inline:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell .pausebuy-genz *, :root .iphone-shell .pausebuy-genz *::before, :root .iphone-shell .pausebuy-genz *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+html[data-reduce-motion=true] .iphone-shell .pausebuy-genz *,html[data-reduce-motion=true] .iphone-shell .pausebuy-genz *::before,html[data-reduce-motion=true] .iphone-shell .pausebuy-genz *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}

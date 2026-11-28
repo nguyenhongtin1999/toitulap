@@ -1,0 +1,39 @@
+import React from 'react';
+import assert from 'node:assert/strict';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {CLOTHING_LOOKS,CLOTHING_PIECES} from '../content/clothing-catalog';
+import type {ClothingBoard} from '../lib/clothing-types';
+import {CLOTHING_SAMPLE_SLOTS,CLOTHING_SAMPLE_FINISHES} from '../lib/clothing-sample-bench.mjs';
+import {ClothingSampleBench,ClothingSampleBenchView,ClothingArchiveKeyring} from '../components/clothing-sample-bench';
+import {ClothingFinishPicker} from '../components/clothing-color-desk';
+
+const noop=()=>{},events:string[]=[],nodes=(element:any):any[]=>!element||typeof element!=='object'?[]:Array.isArray(element)?element.flatMap(nodes):[element,...nodes(element.props?.children),...nodes(element.props?.front),...nodes(element.props?.back)];
+const controls=(element:any)=>nodes(element).filter(node=>node.type==='button'),selection={...CLOTHING_LOOKS[0].selection};
+const bench={selection,catalog:CLOTHING_PIECES,locked:[] as string[],wardrobe:{},onlyOwned:false,still:false,message:'',quick:<div>Phần đổi ngẫu nhiên hiện có</div>,onApply:(slot:string,id:string,expected:any)=>{assert.deepEqual(expected,selection);assert.notEqual(expected,selection);events.push('apply:'+slot+':'+id);return true;},onUnlock:(slot:string)=>events.push('unlock:'+slot),onCloset:()=>events.push('closet'),slot:'shoes' as const,pickedId:'loafer-black',showCurrent:false,finish:'rose',onSlot:(slot:string)=>events.push('slot:'+slot),onPick:(id:string)=>events.push('pick:'+id),onStep:(step:number)=>events.push('step:'+step),onFace:(current:boolean)=>events.push('face:'+current),onFinish:(id:string)=>events.push('finish:'+id)};
+const element=ClothingSampleBenchView(bench),buttons=controls(element),apply=buttons.find(button=>button.props['aria-label']==='Áp dụng món đã xem thử: Loafer đen')!;
+assert.equal(apply.props.disabled,false);assert.equal(events.length,0);assert.match(renderToStaticMarkup(element),/BẢN THỬ/);assert.match(renderToStaticMarkup(element),/Chưa ghi trạng thái/);
+const select=nodes(element).find(node=>node.type==='select');assert.equal(select.props.value,'loafer-black');select.props.onChange({target:{value:'sneaker-black'}});buttons.find(button=>button.props['aria-label']==='Xem món thử tiếp theo')!.props.onClick();assert.deepEqual(events.splice(0),['pick:sneaker-black','step:1']);
+apply.props.onClick();assert.deepEqual(events.splice(0),['apply:shoes:loafer-black']);assert.deepEqual(selection,CLOTHING_LOOKS[0].selection);
+buttons.find(button=>button.props['aria-label']==='Xem thử nhóm túi')!.props.onClick();assert.deepEqual(events.splice(0),['slot:bag']);
+const faces=nodes(element).find(node=>node.props?.className==='clothing-sample-faces');controls(faces)[0].props.onClick();controls(faces)[1].props.onClick();assert.deepEqual(events.splice(0),['face:true','face:false']);
+const current=ClothingSampleBenchView({...bench,showCurrent:true}),currentApply=controls(current).find(button=>button.props['aria-label']==='Áp dụng món đã xem thử: Loafer đen')!;assert.equal(currentApply.props.disabled,true);currentApply.props.onClick();assert.equal(events.length,0);assert.match(renderToStaticMarkup(current),/BẢN HIỆN TẠI/);assert.match(renderToStaticMarkup(current),/Mở Bản thử/);
+const held=ClothingSampleBenchView({...bench,locked:['shoes']});assert.equal(controls(held).find(button=>button.props['aria-label']==='Áp dụng món đã xem thử: Loafer đen')!.props.disabled,true);controls(nodes(held).find(node=>node.props?.className==='clothing-sample-block'))[0].props.onClick();assert.deepEqual(events.splice(0),['unlock:shoes']);
+const noChoice=ClothingSampleBenchView({...bench,onlyOwned:true});assert.equal(nodes(noChoice).filter(node=>node.type==='select').length,0);controls(nodes(noChoice).find(node=>node.props?.className==='clothing-sample-block'))[0].props.onClick();assert.deepEqual(events.splice(0),['closet']);
+const removed=ClothingSampleBenchView({...bench,pickedId:'removed'});assert.match(renderToStaticMarkup(removed),/Chọn lại món/);assert.equal(nodes(removed).find(node=>node.type==='select').props.value,'');assert.equal(controls(removed).find(button=>button.props.className==='clothing-primary clothing-full')!.props.disabled,true);
+for(const finish of CLOTHING_SAMPLE_FINISHES){const picker=ClothingFinishPicker({selected:finish.id,onPick:id=>events.push(id),label:'Màu màn hình',finishes:CLOTHING_SAMPLE_FINISHES});assert.equal(controls(picker).length,5);assert.equal(controls(picker).filter(button=>button.props['aria-pressed']).length,1);controls(picker).find(button=>button.props['aria-pressed'])!.props.onClick();assert.deepEqual(events.splice(0),[finish.id]);}
+
+const board=(id:string,day:string):ClothingBoard=>({id,day,name:'Bộ '+id,note:'',occasion:'Đi học',selection:{...selection}}),boards=[board('first',''),board('later','2026-10-19')],before=JSON.stringify(boards);
+const archive={boards,pins:[CLOTHING_LOOKS[0].id],looks:CLOTHING_LOOKS,still:false,active:'boards' as const,dateScope:'all' as const,onBoards:()=>events.push('boards'),onPins:()=>events.push('pins'),onUndated:()=>events.push('undated')};
+const keyring=ClothingArchiveKeyring(archive),keys=controls(keyring);assert.equal(keys.length,3);assert.deepEqual(keys.map(button=>button.props['aria-label']),['Mở bản phối · 2 bộ','Mở đã ghim · 1 ghim','Mở chưa có ngày · 1 bộ']);for(const button of keys)button.props.onClick();assert.deepEqual(events.splice(0),['boards','pins','undated']);assert.equal(keys.filter(button=>button.props['aria-pressed']).length,1);
+const undated=ClothingArchiveKeyring({...archive,dateScope:'undated'});assert.equal(controls(undated).find(button=>button.props['aria-label']==='Mở chưa có ngày · 1 bộ')!.props['aria-pressed'],true);
+const empty=ClothingArchiveKeyring({...archive,boards:[],pins:[]});assert.equal(controls(empty).filter(button=>button.props.disabled).length,1);assert.equal(JSON.stringify(boards),before);
+const own={id:'own-my-shoes',slot:'shoes' as const,name:'Giày cá nhân',color:'Trắng',hex:'#fafafa',note:'',image:'data:image/jpeg;base64,/9j/AA=='},catalog=[...CLOTHING_PIECES,own];
+const personal=renderToStaticMarkup(ClothingSampleBenchView({...bench,catalog,pickedId:own.id,wardrobe:{[own.id]:'ready'}}));assert.match(personal,/ĐỒ BẠN ĐÃ THÊM/);assert.match(personal,/data:image\/jpeg/);assert.match(personal,/Đã ghi: Sẵn sàng/);
+let screens=0;
+const verify=(element:React.ReactNode,dark:boolean,still:boolean)=>{const html=renderToStaticMarkup(<div className="iphone-shell" data-theme={dark?'dark':'light'}><div className={'clothing-os'+(still?' clothing-still':'')}>{element}</div></div>);screens++;assert.doesNotMatch(html,/undefined|NaN|Infinity|Lorem ipsum/);for(const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g))assert.ok(/aria-label=/.test(match[1])||match[2].replace(/<[^>]*>/g,'').trim().length);};
+for(const finish of CLOTHING_SAMPLE_FINISHES)for(const dark of [false,true])for(const still of [false,true]){
+ for(const item of CLOTHING_SAMPLE_SLOTS)for(const data of [{onlyOwned:false,pickedId:''},{onlyOwned:true,pickedId:''},{locked:['shoes','bag','layer'],pickedId:''},{selection:CLOTHING_LOOKS[5].selection,pickedId:''},{pickedId:'removed'},{catalog,pickedId:own.id,wardrobe:{[own.id]:'ready' as const}}])verify(<ClothingSampleBenchView {...bench} {...data} slot={item.id as 'shoes'|'bag'|'layer'} still={still} finish={finish.id}/>,dark,still);
+ for(const data of [{},{boards:[],pins:[]},{active:'pins' as const},{dateScope:'undated' as const}])verify(<ClothingArchiveKeyring {...archive} {...data} still={still}/>,dark,still);
+}
+assert.match(renderToStaticMarkup(<ClothingSampleBench {...bench}/>),/clothing-sample-monitor-volume/);
+console.log(JSON.stringify({sample_and_archive_screens:screens,preview_does_not_apply:true,exact_item_and_archive_callbacks:true,browser_layout_tested:false}));

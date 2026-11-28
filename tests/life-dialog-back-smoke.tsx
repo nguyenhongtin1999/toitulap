@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {LifeDialog} from '../components/life-dialog';
+const frame:any={index:0,refs:[],back:null};(globalThis as any).__dialogBackHarness=frame;
+const calls:string[]=[];
+const nodes=(n:any):any[]=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap(nodes):[n,...nodes(n.props?.children)];
+const render=(onBack?:()=>void,closing=false,onClose=()=>calls.push('close'))=>{frame.index=0;return LifeDialog({title:'Thử Trở về',onClose,onBack,closing,children:'Nội dung'});};
+let tree=render();frame.back();assert.deepEqual(calls,['close']);
+tree=render(()=>calls.push('step'));frame.back();assert.deepEqual(calls,['close','step']);
+const close=nodes(tree).find(n=>n.type==='button'&&n.props['aria-label']==='Đóng');assert.ok(close);close.props.onClick();assert.equal(calls.at(-1),'close');
+tree=render(()=>calls.push('latest-step'));frame.back();assert.equal(calls.at(-1),'latest-step');
+const count=calls.length;render(()=>calls.push('must-not-run'),true);frame.back();assert.equal(calls.length,count);
+render(undefined,false,()=>calls.push('new-close'));frame.back();assert.equal(calls.at(-1),'new-close');
+console.log('PASS: actual LifeDialog binds local Back, uses the latest callback, keeps X as Close, preserves the default close action and consumes Back while closing. Browser focus and keyboard events are not exercised.');

@@ -1,0 +1,398 @@
+:root .iphone-shell .mini-kitchen-model{--mk-paper:#fffcf3;--mk-ink:#324a43;--mk-muted:#65776a;--mk-line:#d0dace;--mk-soft:#eef1e6;--mk-accent:#5c735c;--mk-gold:#e4c36f;margin:20px 0;border:1px solid var(--mk-line);border-radius:25px;background:var(--mk-paper);color:var(--mk-ink);box-shadow:0 8px 25px #28453309;isolation:isolate;min-width:0;overflow:hidden;font-family:inherit}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-kitchen-model{--mk-paper:#29312a;--mk-ink:#eef0de;--mk-muted:#b8c6b5;--mk-line:#52614d;--mk-soft:#354132;--mk-accent:#cad5b0;--mk-gold:#b89a52;box-shadow:0 8px 25px #0002}
+:root .iphone-shell .mini-kitchen-model *{box-sizing:border-box}
+:root .iphone-shell .mini-kitchen-model button{font:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit;box-shadow:none}
+:root .iphone-shell .mini-kitchen-model button:disabled{opacity:.44;cursor:default}
+:root .iphone-shell .mini-kitchen-model :is(button,a,summary,canvas,[data-kitchen-part^="cabinet-"]):focus-visible{outline:2px solid var(--mk-accent);outline-offset:3px}
+:root .iphone-shell .mini-kitchen-model :is(h3,h4,p){color:inherit}
+:root .iphone-shell .mini-kitchen-model .mk-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 16px 12px}
+:root .iphone-shell .mini-kitchen-model .mk-heading>div{min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-heading>div>span{display:flex;gap:6px;align-items:center;font-size:.5625rem;letter-spacing:.06em;font-weight:750;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-heading h3{font-size:1.4rem;line-height:1.35;letter-spacing:-.035em;margin:5px 0 2px;font-weight:750}
+:root .iphone-shell .mini-kitchen-model .mk-heading p{font-size:.75rem;line-height:1.6;margin:0;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-stamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:none;width:55px;height:55px;border:1px solid #c7b269;border-radius:17px;background:#f0dfa0;color:#6d693e;transform:rotate(6deg)}
+:root .iphone-shell .mini-kitchen-model .mk-stamp small{font-size:.4375rem;letter-spacing:.05em;font-weight:750}
+:root .iphone-shell .mini-kitchen-model .mk-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 12px 11px;padding:4px;border:1px solid var(--mk-line);border-radius:14px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-mode>button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:8px 5px;border:0;border-radius:10px;background:none;font-size:.75rem;font-weight:650;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-mode>button[aria-pressed=true]{background:var(--mk-paper);color:var(--mk-ink);box-shadow:0 2px 5px #2b3d1c0c}
+:root .iphone-shell .mini-kitchen-model .mk-catalogue{margin:0 12px 12px;padding:11px;border:1px solid var(--mk-line);border-radius:16px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-catalogue>b{display:block;margin:0 0 9px;font-size:.8125rem;font-weight:700;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-catalogue-filters{display:flex;gap:4px;margin-bottom:7px}
+:root .iphone-shell .mini-kitchen-model .mk-catalogue-filters>button{flex:1;min-width:0;min-height:44px;padding:5px 3px;border:1px solid transparent;border-radius:9px;background:none;color:var(--mk-muted);font-size:.6875rem;line-height:1.4}
+:root .iphone-shell .mini-kitchen-model .mk-catalogue-filters>button[aria-pressed=true]{border-color:var(--mk-line);background:var(--mk-paper);color:var(--mk-ink);font-weight:700}
+:root .iphone-shell .mini-kitchen-model .mk-lesson-list{max-height:min(360px,54vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:2px}
+:root .iphone-shell .mini-kitchen-model .mk-lesson-list>button{display:flex;align-items:center;gap:10px;min-height:70px;width:100%;margin-top:6px;padding:10px;border:1px solid var(--mk-line);border-radius:12px;background:var(--mk-paper);text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-lesson-list>button>span{display:grid;place-items:center;flex:none;width:34px;height:38px;border-radius:10px;background:var(--mk-soft);color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-lesson-list>button>div{flex:1;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-catalogue strong{display:block;font-size:.8125rem;line-height:1.5;font-weight:700}
+:root .iphone-shell .mini-kitchen-model .mk-catalogue small{display:block;margin-top:3px;font-size:.6875rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-lesson-list>button>svg{flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-stage{margin:0 9px;border:1px solid var(--mk-line);border-radius:18px;background:linear-gradient(150deg,#f2efe4,#e8ecdf 67%,#e0e6d7);overflow:hidden;min-width:0}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-kitchen-model .mk-stage{background:linear-gradient(150deg,#364231,#3e4a37 67%,#34432f)}
+:root .iphone-shell .mini-kitchen-model .mk-stage-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding:12px 12px 0;font-size:.5rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-stage-meta>span:first-child{font-weight:700;letter-spacing:.025em}
+:root .iphone-shell .mini-kitchen-model .mk-stage>h4{font-size:1.125rem;line-height:1.4;font-weight:750;letter-spacing:-.025em;margin:8px 12px 0;overflow-wrap:anywhere;text-wrap:pretty}
+:root .iphone-shell .mini-kitchen-model .mk-viewport{position:relative;height:clamp(280px,82vw,350px);min-height:280px;isolation:isolate;overflow:hidden}
+:root .iphone-shell .mini-kitchen-model .mk-viewport>svg,:root .iphone-shell .mini-kitchen-model .mk-viewport>canvas{display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;font-family:inherit;overflow:hidden}
+:root .iphone-shell .mini-kitchen-model .mk-viewport>canvas{position:absolute;inset:0;opacity:0;pointer-events:none;cursor:grab;outline-offset:-3px}
+:root .iphone-shell .mini-kitchen-model .mk-viewport>canvas:active{cursor:grabbing}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-kitchen-spatial=ready]>canvas{opacity:1;pointer-events:auto}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-kitchen-spatial=ready]>svg{visibility:hidden;pointer-events:none}
+:root .iphone-shell .mini-kitchen-model .mk-view-badge{position:absolute;top:10px;left:11px;padding:5px 7px;border:1px solid #c5cdb4aa;border-radius:7px;background:var(--mk-paper);font-size:.5rem;line-height:1.5;letter-spacing:.05em;font-weight:750;color:var(--mk-accent);pointer-events:none}
+:root .iphone-shell .mini-kitchen-model .mk-face{position:absolute;top:2px;right:10px;min-height:44px;padding:7px;border:0;background:none;font-size:.625rem;font-weight:650;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model [data-kitchen-act]{cursor:pointer}
+:root .iphone-shell .mini-kitchen-model .mk-pin{position:absolute;z-index:2;width:44px;height:44px;padding:0;transform:translate(-50%,-50%);border:0;border-radius:50%;background:none}
+:root .iphone-shell .mini-kitchen-model .mk-pin[hidden]{display:none!important}
+:root .iphone-shell .mini-kitchen-model .mk-pin:disabled{opacity:1}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-kitchen-spatial=loading] .mk-pin{display:none}
+:root .iphone-shell .mini-kitchen-model .mk-coach{position:relative;margin:3px 10px 0;padding:5px 11px 9px;border:1px solid var(--mk-line);border-radius:16px;background:var(--mk-paper);box-shadow:0 4px 12px #2b492512}
+:root .iphone-shell .mini-kitchen-model .mk-coach:before{content:"";position:absolute;left:25px;top:-5px;width:8px;height:8px;transform:rotate(45deg);background:var(--mk-paper);border-top:1px solid var(--mk-line);border-left:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-coach-top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-right:-6px}
+:root .iphone-shell .mini-kitchen-model .mk-coach-top>span{display:flex;align-items:center;gap:5px;min-width:0;font-size:.6875rem;line-height:1.5;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-coach-top>span>svg{flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-coach-top>div{display:flex;flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-coach-top button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:7px;border:0;background:none;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-message>p{font-size:.8125rem;line-height:1.6;margin:0 0 6px;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-message>strong{display:block;font-size:.875rem;line-height:1.6;font-weight:650;overflow-wrap:anywhere}
+:root .iphone-shell .mini-kitchen-model .mk-message>strong>svg{vertical-align:middle}
+:root .iphone-shell .mini-kitchen-model .mk-progress{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:.625rem;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-progress>span{flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-progress>progress{flex:1;width:0;min-width:0;height:4px;appearance:none;-webkit-appearance:none;background:var(--mk-soft);border:0;border-radius:4px;overflow:hidden}
+:root .iphone-shell .mini-kitchen-model .mk-progress>progress::-webkit-progress-bar{background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-progress>progress::-webkit-progress-value{background:var(--mk-gold);border-radius:4px}
+:root .iphone-shell .mini-kitchen-model .mk-progress>progress::-moz-progress-bar{background:var(--mk-gold);border-radius:4px}
+:root .iphone-shell .mini-kitchen-model .mk-next{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-top:10px;padding:11px 12px;border:0;border-radius:12px;background:var(--mk-ink);color:var(--mk-paper);font-size:.8125rem;line-height:1.5;font-weight:650;text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-next>svg{flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-next:disabled{opacity:.65}
+:root .iphone-shell .mini-kitchen-model .mk-answers{display:grid;gap:7px;margin-top:10px}
+:root .iphone-shell .mini-kitchen-model .mk-answers>button{min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--mk-line);border-radius:12px;background:var(--mk-soft);font-size:.8125rem;line-height:1.6;text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-takeaway{margin:10px 0 0;padding:10px 11px;border:1px solid var(--mk-line);border-radius:11px;background:var(--mk-soft);font-size:.8125rem;line-height:1.65}
+:root .iphone-shell .mini-kitchen-model .mk-takeaway>b{display:block;margin-bottom:3px;font-size:.6875rem;font-weight:750;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model :is(.mk-knowledge,.mk-view-tools,.mk-manual,.mk-colours,.mk-sources)>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 0;list-style:none;cursor:pointer;font-size:.75rem;line-height:1.5;font-weight:650;touch-action:manipulation;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model summary::-webkit-details-marker{display:none}
+:root .iphone-shell .mini-kitchen-model details[open]>summary>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-kitchen-model .mk-knowledge{margin-top:9px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-knowledge p{margin:3px 0 10px;font-size:.8125rem;line-height:1.7;overflow-wrap:anywhere}
+:root .iphone-shell .mini-kitchen-model .mk-knowledge .mk-sample-note{color:var(--mk-muted);font-size:.75rem}
+:root .iphone-shell .mini-kitchen-model .mk-knowledge a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:10px 0;font-size:.6875rem;line-height:1.6;color:var(--mk-accent);text-decoration:underline;text-underline-offset:3px}
+:root .iphone-shell .mini-kitchen-model .mk-retry{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 0;border:0;background:none;font-size:.75rem;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-voice-error{font-size:.75rem;line-height:1.6;margin:7px 0;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 6px;padding:7px 10px;font-size:.625rem;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar>span{display:flex;align-items:center;gap:5px;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar>span>i{width:6px;height:6px;border-radius:50%;background:#829d7f;flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar>span.is-on>i{background:#b88b38}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar>span.is-hot>i{background:#b77858}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar>div{display:flex;align-items:center;gap:4px}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;border:0;border-radius:10px;background:var(--mk-paper);padding:7px;font-size:.6875rem;font-weight:650;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-actionbar button.mk-stop{padding-inline:10px}
+:root .iphone-shell .mini-kitchen-model .mk-levels{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 10px 9px;padding:8px 10px;border:1px solid var(--mk-line);border-radius:12px;background:var(--mk-paper);font-size:.75rem;font-weight:650}
+:root .iphone-shell .mini-kitchen-model .mk-levels>span>small{display:block;margin-top:3px;color:var(--mk-muted);font-size:.625rem;font-weight:400}
+:root .iphone-shell .mini-kitchen-model .mk-levels>div{display:flex;align-items:center;gap:3px}
+:root .iphone-shell .mini-kitchen-model .mk-levels button{display:grid;place-items:center;width:44px;height:44px;padding:6px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-levels output{min-width:34px;text-align:center;font-size:.875rem;font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-kitchen-model .mk-view-tools{margin:0 10px 7px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-view-tools>summary>span{display:flex;align-items:center;gap:6px;font-size:.625rem;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-view-tools[open]>summary>span>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-kitchen-model .mk-view-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+:root .iphone-shell .mini-kitchen-model .mk-view-presets>button{min-width:0;min-height:44px;padding:7px 3px;border:1px solid var(--mk-line);border-radius:9px;background:var(--mk-paper);font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-zoom-row{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:.625rem;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-zoom-row>div{display:flex;align-items:center;flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-zoom-row button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:5px;border:0;background:none}
+:root .iphone-shell .mini-kitchen-model .mk-zoom-row output{font-size:.625rem;font-variant-numeric:tabular-nums;min-width:33px;text-align:center}
+:root .iphone-shell .mini-kitchen-model .mk-fallback-note{margin:0;padding:0 12px 9px;font-size:.625rem;line-height:1.6;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-fallback-note>button{min-height:44px;margin-left:5px;padding:5px;border:0;background:none;color:var(--mk-accent);font-size:inherit;text-decoration:underline}
+:root .iphone-shell .mini-kitchen-model :is(.mk-manual,.mk-colours){margin:10px 12px 0;padding:0 11px;border:1px solid var(--mk-line);border-radius:14px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-manual>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:10px}
+:root .iphone-shell .mini-kitchen-model .mk-manual button{min-height:44px;min-width:0;padding:8px 5px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-paper);font-size:.75rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-colours>summary>span{display:flex;flex-direction:column;gap:1px}
+:root .iphone-shell .mini-kitchen-model .mk-colours>summary small{font-size:.625rem;font-weight:400;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-colours>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-bottom:10px}
+:root .iphone-shell .mini-kitchen-model .mk-colours button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:62px;padding:7px 2px;border:1px solid transparent;border-radius:10px;background:none}
+:root .iphone-shell .mini-kitchen-model .mk-colours button[aria-pressed=true]{border-color:var(--mk-accent);background:var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-colours i{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;box-shadow:inset 0 0 0 1px #465b3e33;color:#425442}
+:root .iphone-shell .mini-kitchen-model .mk-colours small{font-size:.625rem;line-height:1.5;font-weight:600;text-align:center}
+:root .iphone-shell .mini-kitchen-model .mk-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 14px 0;font-size:.5625rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-footer button{display:flex;align-items:center;gap:5px;min-height:44px;padding:7px 0;border:0;background:none;font-size:.6875rem;font-weight:650;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-sources{margin:0 14px 9px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-sources p{font-size:.75rem;line-height:1.7;margin:3px 0 8px;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-sources a{display:block;min-height:44px;padding:10px 0;font-size:.6875rem;line-height:1.6;color:var(--mk-accent)}
+@media(prefers-reduced-motion:reduce){:root .iphone-shell .mini-kitchen-model *{scroll-behavior:auto}}
+/* Vietnamese cooking practice, scoped to the existing model card. */
+:root .iphone-shell .mini-kitchen-model .mk-dish-library{margin:0 12px 12px}
+:root .iphone-shell .mini-kitchen-model .mk-dish-entry{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;padding:11px;border:1px solid var(--mk-line);border-radius:16px;background:var(--mk-soft);text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-dish-entry-icon{display:grid;place-items:center;flex:none;width:39px;height:42px;border-radius:12px;background:var(--mk-paper);color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-dish-entry>span:nth-child(2){flex:1;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-dish-entry strong{display:block;font-size:.8125rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-dish-entry small{display:block;margin-top:3px;font-size:.6875rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-dish-entry>svg{flex:none;transition:transform .2s}
+:root .iphone-shell .mini-kitchen-model .mk-dish-entry[aria-expanded=true]>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-kitchen-model .mk-dish-scroll{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--mk-line) transparent;padding:10px 1px 8px}
+:root .iphone-shell .mini-kitchen-model .mk-dish-scroll>button{flex:0 0 69%;min-width:0;max-width:255px;padding:0 11px 11px;border:1px solid var(--mk-line);border-radius:16px;overflow:hidden;background:var(--mk-paper);text-align:left;scroll-snap-align:start}
+:root .iphone-shell .mini-kitchen-model .mk-dish-scroll>button[aria-pressed=true]{border-color:var(--mk-accent);box-shadow:inset 0 0 0 1px var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-dish-art{position:relative;display:block;margin:0 -11px 9px;background:linear-gradient(140deg,#e5ead4,#f3e8c9);height:99px;overflow:hidden}
+:root .iphone-shell .mini-kitchen-model .mk-dish-art>svg{display:block;width:100%;height:100%}
+:root .iphone-shell .mini-kitchen-model .mk-dish-art>i{position:absolute;left:9px;top:8px;font-size:.625rem;line-height:1.5;font-weight:700;font-style:normal;color:#5b7051}
+:root .iphone-shell .mini-kitchen-model .mk-dish-scroll>button>small{display:block;font-size:.5625rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-dish-scroll>button>strong{display:block;margin:4px 0 7px;font-size:.9375rem;line-height:1.5;letter-spacing:-.02em}
+:root .iphone-shell .mini-kitchen-model .mk-dish-scroll>button>span:last-child{display:flex;align-items:center;gap:4px;font-size:.625rem;line-height:1.5;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-dish-scroll>button>span:last-child>svg:last-child{margin-left:auto}
+:root .iphone-shell .mini-kitchen-model .mk-recipe-prep{margin:10px 12px;border:1px solid var(--mk-line);border-radius:15px;background:var(--mk-soft);overflow:hidden}
+:root .iphone-shell .mini-kitchen-model .mk-recipe-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:12px 7px;border-bottom:1px solid var(--mk-line);text-align:center}
+:root .iphone-shell .mini-kitchen-model .mk-recipe-overview>span+span{border-left:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-recipe-overview b{display:block;font-size:.75rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-recipe-overview small{display:block;margin-top:3px;font-size:.625rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model :is(.mk-prep-open,.mk-ingredients){padding:0 11px}
+:root .iphone-shell .mini-kitchen-model .mk-prep-open>h4{margin:12px 0 7px;font-size:.875rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model :is(.mk-ingredients,.mk-full-recipe,.mk-real-timer)>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;list-style:none;min-height:48px;font-size:.75rem;line-height:1.6;font-weight:650;color:var(--mk-accent);cursor:pointer}
+:root .iphone-shell .mini-kitchen-model .mk-ingredients>summary small{display:block;font-weight:400;font-size:.625rem;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model :is(.mk-recipe-note,.mk-measures){font-size:.75rem;line-height:1.7;margin:9px 0 12px;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list{display:grid;gap:7px}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list>div{border:1px solid var(--mk-line);border-radius:11px;padding:3px 9px 7px;background:var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list>div.is-current{border-color:var(--mk-accent);box-shadow:inset 0 0 0 1px var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list button{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:5px 0;border:0;background:none;text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list button:disabled{opacity:1;cursor:default}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list i{display:grid;place-items:center;flex:none;width:23px;height:23px;border:1px solid #334c4333;border-radius:8px;color:#fff}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list button>span{flex:1;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list strong{display:block;font-size:.8125rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list small{display:block;font-size:.6875rem;line-height:1.6;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list p{margin:0 0 2px 31px;font-size:.75rem;line-height:1.65;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-step-info{margin-top:10px;padding:10px 0 0;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-step-info>span{display:block;margin-bottom:7px;font-size:.6875rem;font-weight:650;color:var(--mk-accent);line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-step-info>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 8px}
+:root .iphone-shell .mini-kitchen-model .mk-step-info>div>b{display:flex;align-items:center;gap:5px;font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-step-info>div>small{font-size:.625rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-step-info>p{margin:7px 0 0;font-size:.75rem;line-height:1.65;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-step-info>p>strong{display:block;font-size:.625rem;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-step-info>p.mk-now-ingredient{display:flex;align-items:center;gap:7px;margin:0 0 8px;padding:8px;border-radius:9px;background:var(--mk-soft);color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-now-ingredient>i{flex:none;width:15px;height:15px;border-radius:5px;border:1px solid #334c4333}
+:root .iphone-shell .mini-kitchen-model .mk-now-ingredient>b{font-size:.75rem;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer{margin-top:8px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer>summary{font-size:.6875rem;justify-content:flex-start;font-weight:600}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer>summary>svg:last-child{margin-left:auto}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer>div{display:flex;align-items:center;gap:5px}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer output{flex:1;min-width:70px;font-size:1.4rem;line-height:1.4;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:7px 9px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-soft);font-size:.6875rem}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer p{margin:8px 0 0;font-size:.6875rem;line-height:1.7;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-full-recipe{margin:10px 12px 0;padding:0 11px;border:1px solid var(--mk-line);border-radius:14px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-full-recipe>p{font-size:.75rem;line-height:1.7;margin:0 0 12px;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-full-recipe ol{padding-left:20px;margin:0 0 8px;font-size:.75rem;line-height:1.7}
+:root .iphone-shell .mini-kitchen-model .mk-full-recipe li{padding-left:3px;margin:0 0 12px}
+:root .iphone-shell .mini-kitchen-model .mk-full-recipe li>strong{font-size:.75rem;font-weight:650}
+:root .iphone-shell .mini-kitchen-model .mk-full-recipe li>p{margin:3px 0 0;font-size:.75rem;line-height:1.7;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-full-recipe a{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;font-size:.6875rem;line-height:1.6;color:var(--mk-accent);text-decoration:underline;text-underline-offset:3px}
+:root .iphone-shell .mini-kitchen-model .mk-dish-goal{margin:6px 12px 0;font-size:.75rem;line-height:1.6;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-dish-goal>span{display:block;margin-top:4px;font-size:.625rem;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-controls{margin-top:12px;padding-top:11px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-caption>span{display:block;font-size:.5625rem;letter-spacing:.04em;font-weight:700;line-height:1.6;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-caption>b{display:block;margin-top:4px;font-size:.875rem;line-height:1.6;font-weight:650;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-timeline{display:flex;align-items:center;gap:10px;margin:10px 0}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-timeline>progress{flex:1;min-width:0;width:0;height:4px;appearance:none;-webkit-appearance:none;border:0;background:var(--mk-soft);border-radius:4px;overflow:hidden}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-timeline>progress::-webkit-progress-bar{background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-timeline>progress::-webkit-progress-value{background:var(--mk-gold);border-radius:4px}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-timeline>progress::-moz-progress-bar{background:var(--mk-gold);border-radius:4px}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-timeline>span{flex:none;font-size:.625rem;line-height:1.5;font-variant-numeric:tabular-nums;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-navigation{display:flex;align-items:center;justify-content:center;gap:8px}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-navigation>button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:8px;border:1px solid var(--mk-line);border-radius:11px;background:var(--mk-soft);font-size:.75rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-navigation>.mk-showcase-play{flex:1;max-width:190px;padding-inline:12px;background:var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-showcase-hint{margin:9px 0 2px;font-size:.6875rem;line-height:1.6;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-review-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px;padding:11px 4px;border:1px solid var(--mk-line);border-radius:12px;background:var(--mk-soft);text-align:center}
+:root .iphone-shell .mini-kitchen-model .mk-review-facts>span+span{border-left:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-review-facts b{display:block;font-size:.6875rem;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-review-facts small{display:block;margin-top:3px;font-size:.5625rem;line-height:1.6;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-showcase]{background:radial-gradient(ellipse at 50% 42%,#fff9e478,transparent 68%);height:clamp(280px,82vw,350px)}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-showcase=ingredients]{height:400px;--mk-overview-top:88px;--mk-overview-height:232px;background:radial-gradient(ellipse at 53% 45%,#fffdf6a8,transparent 64%),linear-gradient(155deg,color-mix(in srgb,var(--mk-soft) 75%,transparent),var(--mk-paper))}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-showcase=ingredients][data-ingredient-count="5"]{height:400px;--mk-overview-top:88px;--mk-overview-height:242px}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-showcase=ingredients][data-ingredient-count="2"]{height:320px;--mk-overview-top:64px;--mk-overview-height:194px}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-kitchen-model .mk-viewport[data-showcase=ingredients]{background:radial-gradient(ellipse at 53% 45%,#a6ae8c13,transparent 65%),var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-viewport[data-showcase=ingredients]>svg,:root .iphone-shell .mini-kitchen-model .mk-viewport[data-showcase=ingredients]>canvas{position:absolute;left:0;top:var(--mk-overview-top);height:var(--mk-overview-height);bottom:auto}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-overview{position:absolute;inset:0;z-index:2;pointer-events:none}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-arrows [data-ingredient-arrow]{fill:none;stroke:var(--mk-accent);stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;opacity:.7;vector-effect:non-scaling-stroke}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-label{position:absolute;box-sizing:border-box;padding:0 2px;border:0;background:none;text-align:center;color:var(--mk-ink);overflow-wrap:anywhere;text-shadow:0 1px 4px var(--mk-paper),0 0 8px var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-label b{display:block;font-size:.71875rem;line-height:1.35;font-weight:700;letter-spacing:-.015em}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-label span{display:block;margin-top:3px;font-size:.6875rem;line-height:1.4;font-weight:500;color:var(--mk-muted);font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-label i{display:block;font-style:normal}
+:root .iphone-shell .mini-kitchen-model .mk-serving-prep{margin:12px 12px 2px}
+:root .iphone-shell .mini-kitchen-model .mk-serving-picker{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--mk-line);border-radius:14px;background:var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-serving-picker>div:first-child{min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-serving-picker>div:first-child>b{display:block;font-size:.75rem;line-height:1.5;font-weight:700}
+:root .iphone-shell .mini-kitchen-model .mk-serving-picker>div:first-child>small{display:block;margin-top:3px;color:var(--mk-muted);font-size:.625rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-serving-counter{display:flex;align-items:center;gap:2px;flex:none;padding:2px;border:1px solid var(--mk-line);border-radius:12px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-serving-counter>button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;border:0;border-radius:9px;background:var(--mk-paper);color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-serving-counter>button:disabled{opacity:.35}
+:root .iphone-shell .mini-kitchen-model .mk-serving-counter>output{display:block;min-width:36px;text-align:center;color:var(--mk-ink);font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-kitchen-model .mk-serving-counter>output>b{display:block;font-size:1rem;font-weight:750;line-height:1.3}
+:root .iphone-shell .mini-kitchen-model .mk-serving-counter>output>small{display:block;font-size:.5625rem;line-height:1.3;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-portion-note{margin:7px 2px 0;color:var(--mk-muted);font-size:.625rem;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-overview-start{display:flex;align-items:center;justify-content:space-between;gap:12px}
+:root .iphone-shell .mini-kitchen-model .mk-overview-start>span{flex:1;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-overview-start b{display:block;font-size:.8125rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-overview-start small{display:block;margin-top:2px;font-size:.625rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-overview-start>.mk-next{width:auto;margin:0;min-width:146px;padding-inline:13px}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts{margin-top:10px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:.6875rem;font-weight:600;color:var(--mk-muted);cursor:pointer;list-style:none}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts dl{margin:0 0 6px}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts dl>div{padding:9px 0;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts dt{font-size:.75rem;line-height:1.5;font-weight:650}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts dt>b{display:block;margin-top:2px;font-size:.6875rem;font-weight:500;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-overview-amounts dd{margin:4px 0 0;font-size:.6875rem;line-height:1.6;color:var(--mk-muted)}
+/* Cooking methods: result first, a single live step, details on demand. */
+:root .iphone-shell .mini-kitchen-model .mk-method-library{margin:0 12px 12px;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry{display:flex;align-items:center;gap:10px;width:100%;min-height:79px;padding:12px 10px;border:1px solid var(--mk-line);border-radius:16px;background:linear-gradient(125deg,color-mix(in srgb,var(--mk-gold) 20%,var(--mk-paper)),var(--mk-soft));text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry>span:first-child{display:grid;place-items:center;width:38px;height:43px;flex:none;border-radius:12px;background:var(--mk-paper);color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry>span:nth-child(2){flex:1;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry small{display:block;font-size:.5rem;font-weight:750;letter-spacing:.045em;line-height:1.5;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry strong{display:block;font-size:.875rem;font-weight:750;line-height:1.5;margin:3px 0;overflow-wrap:anywhere}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry em{display:block;font-size:.625rem;line-height:1.6;font-style:normal;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry>svg{flex:none;transition:transform .2s}
+:root .iphone-shell .mini-kitchen-model .mk-method-entry[aria-expanded=true]>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-kitchen-model .mk-method-browser{padding:10px 0 0}
+:root .iphone-shell .mini-kitchen-model .mk-method-filters{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px;padding:2px 0}
+:root .iphone-shell .mini-kitchen-model .mk-method-filters>button{flex:1;min-width:max-content;min-height:44px;padding:7px;border:1px solid transparent;border-radius:10px;background:var(--mk-soft);font-size:.625rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-filters>button[aria-pressed=true]{border-color:var(--mk-accent);color:var(--mk-ink);font-weight:750;background:var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:min(430px,55vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 2px 5px}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid>button{position:relative;display:flex;flex-direction:column;min-width:0;padding:0 9px 9px;border:1px solid var(--mk-line);border-radius:14px;background:var(--mk-paper);text-align:left;overflow:hidden}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid>button[aria-pressed=true]{border-color:var(--mk-accent);box-shadow:inset 0 0 0 1px var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid>button>svg{display:block;flex:none;width:100%;height:68px;color:var(--mk-accent);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--mk-gold) 25%,transparent),transparent 70%)}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid>button>span{display:flex;flex-direction:column;flex:1;min-width:0;width:100%}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid strong{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.875rem;line-height:1.5;font-weight:750}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid small{display:block;font-size:.6875rem;line-height:1.6;margin:3px 0 7px;color:var(--mk-muted);overflow-wrap:anywhere}
+:root .iphone-shell .mini-kitchen-model .mk-method-grid em{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:auto;padding-top:4px;font-size:.5625rem;font-style:normal;line-height:1.5;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-sample{margin:6px 12px 0;font-size:.75rem;line-height:1.6;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-method-sample>span{display:block;color:var(--mk-muted);font-size:.625rem;line-height:1.5;margin-top:3px}
+:root .iphone-shell .mini-kitchen-model .mk-method-step{margin-top:10px;padding-top:10px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-facts{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:.625rem;line-height:1.6;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-facts>span{display:flex;align-items:center;gap:5px;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-facts>span:first-child{font-weight:700;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-step>p{display:flex;align-items:flex-start;gap:7px;margin:9px 0 0;font-size:.75rem;line-height:1.65;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-step>p>svg{flex:none;margin-top:3px;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-step b{display:block;font-size:.625rem;line-height:1.5;font-weight:700;margin-bottom:3px;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook{margin:11px 12px 0;padding:0 11px;border:1px solid var(--mk-line);border-radius:15px;background:var(--mk-soft);min-width:0}
+:root .iphone-shell .mini-kitchen-model :is(.mk-method-guidebook,.mk-method-sources,.mk-method-safety)>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;list-style:none;font-size:.75rem;line-height:1.5;font-weight:700;color:var(--mk-accent);cursor:pointer}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook>summary>span{display:flex;align-items:center;gap:7px}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook p{margin:0 0 11px;font-size:.75rem;line-height:1.7;color:var(--mk-muted);overflow-wrap:anywhere}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook b{display:block;margin-bottom:4px;font-size:.6875rem;line-height:1.5;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-method-real{padding:10px;border:1px solid var(--mk-line);border-radius:11px;background:var(--mk-paper);margin:0 0 10px}
+:root .iphone-shell .mini-kitchen-model .mk-method-real>p:last-child{margin-bottom:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook dl{margin:0 0 10px}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook dl>div{padding:9px 0;border-bottom:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook dt{display:flex;align-items:center;gap:6px;font-size:.6875rem;font-weight:700;color:var(--mk-accent);line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook dd{margin:5px 0 0;font-size:.75rem;line-height:1.7;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-principle{padding:9px 10px;border-left:2px solid var(--mk-gold);background:var(--mk-paper);border-radius:0 9px 9px 0}
+:root .iphone-shell .mini-kitchen-model .mk-method-fixes{padding:10px 0 0;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-fixes strong{display:block;font-size:.6875rem;line-height:1.6;color:var(--mk-ink);margin:7px 0 3px}
+:root .iphone-shell .mini-kitchen-model .mk-method-safety{border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-safety>summary{font-size:.6875rem}
+:root .iphone-shell .mini-kitchen-model .mk-method-guidebook .mk-method-footnote{font-size:.6875rem;margin-top:10px}
+:root .iphone-shell .mini-kitchen-model .mk-method-sources{border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-sources>summary{font-size:.6875rem;font-weight:500}
+:root .iphone-shell .mini-kitchen-model :is(.mk-method-sources,.mk-method-safety) a{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:44px;font-size:.6875rem;line-height:1.6;color:var(--mk-accent);text-decoration:underline;text-underline-offset:3px}
+:root .iphone-shell .mini-kitchen-model :is(.mk-method-entry,.mk-method-grid) svg{flex-shrink:0}
+@media(prefers-reduced-motion:reduce){:root .iphone-shell .mini-kitchen-model .mk-method-entry>svg{transition:none}}
+/* Outcome-based discovery and pauseable, replayable practice. */
+:root .iphone-shell .mini-kitchen-model .mk-method-intent{font-size:.8125rem;font-weight:700;line-height:1.6;margin:1px 1px 8px;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-method-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible;margin-bottom:6px}
+:root .iphone-shell .mini-kitchen-model .mk-method-filters>button{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;padding:8px 10px;font-size:.6875rem;text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-method-filters small{display:grid;place-items:center;flex:none;min-width:21px;min-height:21px;border-radius:7px;background:var(--mk-paper);font-size:.5625rem;font-weight:700;line-height:1;color:var(--mk-muted);font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-kitchen-model .mk-method-filter-note{margin:7px 1px 8px;font-size:.6875rem;line-height:1.6;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-compare{border-block:1px solid var(--mk-line);margin:0 1px 8px}
+:root .iphone-shell .mini-kitchen-model .mk-method-compare>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;list-style:none;cursor:pointer;font-size:.6875rem;line-height:1.5;font-weight:650;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-compare>summary>span{display:flex;align-items:center;gap:7px}
+:root .iphone-shell .mini-kitchen-model .mk-method-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px}
+:root .iphone-shell .mini-kitchen-model .mk-method-pairs>button{min-width:0;min-height:44px;padding:6px 7px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-soft);font-size:.625rem;line-height:1.5;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-pairs>button[aria-pressed=true]{border-color:var(--mk-accent);background:var(--mk-paper);font-weight:700;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison>p{font-size:.6875rem;line-height:1.6;margin:0 0 8px;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison section{display:flex;flex-direction:column;min-width:0;padding:9px 8px 3px;border:1px solid var(--mk-line);border-radius:12px;background:var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison h5{margin:0 0 8px;color:var(--mk-ink);font-size:.875rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison dl{margin:0 0 6px;flex:1}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison dt{color:var(--mk-accent);font-size:.5625rem;font-weight:750;line-height:1.6;margin:0 0 3px}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison dd{margin:0 0 9px;color:var(--mk-muted);font-size:.6875rem;line-height:1.65;overflow-wrap:anywhere}
+:root .iphone-shell .mini-kitchen-model .mk-method-comparison section>button{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--mk-line);background:none;color:var(--mk-accent);font-size:.625rem;font-weight:700;line-height:1.5;text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-method-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+:root .iphone-shell .mini-kitchen-model .mk-method-controls>button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:0;min-height:44px;padding:8px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-soft);font-size:.6875rem;font-weight:600;line-height:1.5;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-controls>button[aria-pressed=true]{background:var(--mk-ink);color:var(--mk-paper);border-color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-method-controls>button>svg{flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-method-heat-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+:root .iphone-shell .mini-kitchen-model .mk-method-heat-options>button{min-width:0;min-height:48px;padding:8px 4px;text-align:center;font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-heat-options>button[aria-pressed=true]{border-color:var(--mk-accent);background:color-mix(in srgb,var(--mk-gold) 25%,var(--mk-paper));font-weight:750}
+:root .iphone-shell .mini-kitchen-model .mk-method-step[data-heat-trial=true]{border-top-color:var(--mk-gold)}
+:root .iphone-shell .mini-kitchen-model [data-heat-trial=true] .mk-method-facts>span:first-child{padding:3px 7px;border:1px solid var(--mk-line);border-radius:7px;background:color-mix(in srgb,var(--mk-gold) 20%,var(--mk-paper))}
+/* Preparation, hands-on application and device-local practice recovery. */
+:root .iphone-shell .mini-kitchen-model .mk-method-application{margin:10px 0 7px;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-practice-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}
+:root .iphone-shell .mini-kitchen-model :is(.mk-practice-modes,.mk-method-setting)>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+:root .iphone-shell .mini-kitchen-model :is(.mk-practice-modes,.mk-method-setting) button{min-width:0;min-height:44px;padding:7px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-paper);color:var(--mk-muted);font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model :is(.mk-practice-modes,.mk-method-setting) button[aria-pressed=true]{background:var(--mk-accent);border-color:var(--mk-accent);color:var(--mk-paper);font-weight:700}
+:root .iphone-shell .mini-kitchen-model .mk-method-preparation{border:1px solid var(--mk-line);border-radius:13px;overflow:hidden;background:var(--mk-paper)}
+:root .iphone-shell .mini-kitchen-model .mk-method-preparation>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:9px 11px;list-style:none;cursor:pointer;font-size:.75rem;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-method-preparation>summary>span{display:grid;grid-template-columns:16px minmax(0,1fr);gap:3px 7px;align-items:center;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-preparation>summary small{grid-column:2;color:var(--mk-muted);font-size:.625rem;line-height:1.5;font-weight:500}
+:root .iphone-shell .mini-kitchen-model .mk-method-prep-content{padding:0 11px 11px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-serving{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 0;border-bottom:1px solid var(--mk-line);font-size:.75rem;font-weight:700}
+:root .iphone-shell .mini-kitchen-model .mk-method-serving small{display:block;margin-top:3px;font-size:.625rem;font-weight:400;color:var(--mk-muted);line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-serving>div{display:flex;align-items:center;flex:none;gap:2px}
+:root .iphone-shell .mini-kitchen-model .mk-method-serving button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-soft);color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-serving output{width:25px;text-align:center;font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-kitchen-model .mk-method-setting{padding:10px 0;border-bottom:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-setting>b{display:block;font-size:.6875rem;color:var(--mk-ink);margin-bottom:6px}
+:root .iphone-shell .mini-kitchen-model .mk-method-setting>small{display:block;font-size:.625rem;line-height:1.6;color:var(--mk-muted);margin-top:5px}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredient-heading{padding:12px 0 3px}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredient-heading>strong{display:block;font-size:.875rem;color:var(--mk-ink);line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredient-heading>span{display:block;font-size:.625rem;color:var(--mk-muted);margin-top:4px;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredients{list-style:none;margin:0;padding:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredients>li{padding:9px 0;border-bottom:1px solid var(--mk-line);min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredients>li>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.75rem;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredients strong{font-weight:600;min-width:0}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredients b{color:var(--mk-accent);font-size:.6875rem;text-align:right;max-width:60%;font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-kitchen-model .mk-method-ingredients small{display:block;color:var(--mk-muted);font-size:.625rem;line-height:1.65;margin-top:4px}
+:root .iphone-shell .mini-kitchen-model .mk-method-prep-content>p{font-size:.75rem;line-height:1.7;color:var(--mk-muted);margin:10px 0 0}
+:root .iphone-shell .mini-kitchen-model .mk-method-prep-content>p>b{display:block;margin-bottom:4px;font-size:.6875rem;color:var(--mk-ink)}
+:root .iphone-shell .mini-kitchen-model .mk-method-prep-content>.mk-method-batch-note{font-size:.6875rem;padding:8px;border-radius:9px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-method-timing-note{display:flex;align-items:flex-start;gap:7px;padding-top:9px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-timing-note>svg{flex:none;margin-top:3px;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-locked{display:block;margin-top:9px;font-size:.625rem;color:var(--mk-muted);line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-method-batch{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 9px;padding:8px 2px;font-size:.625rem;line-height:1.6;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-batch>b{color:var(--mk-accent);font-weight:600}
+:root .iphone-shell .mini-kitchen-model .mk-method-apply{display:flex;width:100%;align-items:center;justify-content:space-between;gap:9px;padding:10px 12px;border:1px solid var(--mk-accent);border-radius:12px;background:var(--mk-accent);color:var(--mk-paper);text-align:left;min-height:56px}
+:root .iphone-shell .mini-kitchen-model .mk-method-apply strong{display:block;font-size:.75rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-apply small{display:block;font-size:.625rem;line-height:1.6;font-weight:400;margin-top:3px;opacity:.88}
+:root .iphone-shell .mini-kitchen-model .mk-cook-along-note{padding:10px 11px;margin:0;border-left:2px solid var(--mk-gold);border-radius:0 9px 9px 0;background:var(--mk-paper);font-size:.6875rem;line-height:1.7;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-method-related>summary{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:44px;font-size:.6875rem;color:var(--mk-accent);cursor:pointer;list-style:none}
+:root .iphone-shell .mini-kitchen-model .mk-method-related button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:7px;min-height:48px;padding:9px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-paper);color:var(--mk-accent);text-align:left}
+:root .iphone-shell .mini-kitchen-model .mk-method-related strong{display:block;font-size:.75rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-related small{display:block;margin-top:4px;font-size:.625rem;line-height:1.6;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model :is(.mk-method-apply,.mk-method-related button)>svg{flex:none}
+:root .iphone-shell .mini-kitchen-model .mk-method-solo{margin:9px 0 0}
+:root .iphone-shell .mini-kitchen-model .mk-method-hint{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%;border:1px solid var(--mk-line);border-radius:9px;background:var(--mk-soft);font-size:.6875rem;font-weight:650;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-solo>p{font-size:.6875rem;line-height:1.6;color:var(--mk-muted);margin:8px 0}
+:root .iphone-shell .mini-kitchen-model .mk-method-solo>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-top:7px}
+:root .iphone-shell .mini-kitchen-model .mk-method-solo>div+div{margin-top:7px;border-top:1px solid var(--mk-line)}
+:root .iphone-shell .mini-kitchen-model .mk-method-solo>div>button{min-width:0;min-height:44px;padding:7px;border:1px solid var(--mk-line);border-radius:9px;background:var(--mk-paper);color:var(--mk-ink);font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer{padding:10px;margin-top:10px;border:1px solid var(--mk-line);border-radius:11px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:7px}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer>div>span{display:flex;align-items:center;gap:6px;font-size:.6875rem;font-weight:650;color:var(--mk-accent)}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer output{font-size:1.125rem;font-weight:750;color:var(--mk-ink);font-variant-numeric:tabular-nums;line-height:1.3}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer>p{font-size:.625rem;line-height:1.6;color:var(--mk-muted);margin:7px 0}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer>div:last-child{display:flex;align-items:stretch;gap:5px}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:6px;border:1px solid var(--mk-line);border-radius:8px;background:var(--mk-paper);color:var(--mk-accent);font-size:.625rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-method-timer button:first-child{flex:1}
+:root .iphone-shell .mini-kitchen-model .mk-next-batch{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:46px;margin-top:9px;padding:8px 10px;border:1px solid var(--mk-accent);border-radius:10px;background:var(--mk-soft);color:var(--mk-accent);font-size:.75rem;font-weight:700}
+:root .iphone-shell .mini-kitchen-model .mk-practice-resume{margin:0 12px 12px;padding:11px;border:1px solid var(--mk-line);border-radius:14px;background:var(--mk-soft)}
+:root .iphone-shell .mini-kitchen-model .mk-practice-resume b{display:block;color:var(--mk-ink);font-size:.8125rem;line-height:1.5}
+:root .iphone-shell .mini-kitchen-model .mk-practice-resume span{display:block;margin-top:4px;color:var(--mk-accent);font-size:.75rem;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-practice-resume small{display:block;margin-top:4px;color:var(--mk-muted);font-size:.625rem;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-practice-resume>div+div{display:flex;gap:6px;margin-top:8px}
+:root .iphone-shell .mini-kitchen-model .mk-practice-resume button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:7px 10px;border:1px solid var(--mk-line);border-radius:9px;background:var(--mk-paper);color:var(--mk-accent);font-size:.6875rem;font-weight:650}
+:root .iphone-shell .mini-kitchen-model .mk-practice-resume button:first-child{flex:1}
+:root .iphone-shell .mini-kitchen-model .mk-progress-unavailable{margin:0 12px 10px;color:var(--mk-muted);font-size:.6875rem;line-height:1.6}
+/* Total preparation stays in the overview; active instructions describe one measured batch. */
+:root .iphone-shell .mini-kitchen-model .mk-recipe-batch-status{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px 9px;padding:9px 10px;margin:9px 0 3px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-soft);color:var(--mk-accent);font-size:.6875rem;line-height:1.6}
+:root .iphone-shell .mini-kitchen-model .mk-recipe-batch-status>span{font-size:.625rem;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-recipe-batch-note{padding:9px 10px;margin:8px 0;border-left:2px solid var(--mk-gold);border-radius:0 9px 9px 0;background:var(--mk-soft);font-size:.6875rem;line-height:1.7;color:var(--mk-muted)}
+:root .iphone-shell .mini-kitchen-model .mk-ingredient-list .mk-recipe-total{font-size:.625rem;font-weight:400;color:var(--mk-muted);margin-top:4px}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer>.mk-timer-readout{justify-content:space-between;gap:8px;padding-bottom:8px}
+:root .iphone-shell .mini-kitchen-model .mk-timer-readout>span{font-size:.625rem;line-height:1.5;color:var(--mk-muted);text-align:right}
+:root .iphone-shell .mini-kitchen-model .mk-real-timer>.mk-timer-actions{display:grid;grid-template-columns:minmax(0,1fr) 44px 64px;gap:5px}
+:root .iphone-shell .mini-kitchen-model .mk-timer-actions>button{min-width:0;padding:7px 5px;font-size:.6875rem;line-height:1.5}

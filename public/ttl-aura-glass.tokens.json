@@ -1,0 +1,299 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "meta": {
+    "name": "TTL AURA GLASS",
+    "version": "1.0.0",
+    "source": "Approximate visual tokens derived from the two supplied reference images",
+    "platform": [
+      "ios",
+      "android",
+      "web"
+    ]
+  },
+  "color": {
+    "canvas": {
+      "base": {
+        "$value": "#F7F8FC",
+        "$type": "color"
+      },
+      "cool": {
+        "$value": "#E2EAF8",
+        "$type": "color"
+      },
+      "lavender": {
+        "$value": "#E7E1FA",
+        "$type": "color"
+      },
+      "blush": {
+        "$value": "#F6DFE8",
+        "$type": "color"
+      },
+      "sky": {
+        "$value": "#D6E5FA",
+        "$type": "color"
+      }
+    },
+    "glass": {
+      "high": {
+        "$value": "rgba(255,255,255,0.78)",
+        "$type": "color"
+      },
+      "medium": {
+        "$value": "rgba(255,255,255,0.62)",
+        "$type": "color"
+      },
+      "low": {
+        "$value": "rgba(255,255,255,0.46)",
+        "$type": "color"
+      },
+      "stroke": {
+        "$value": "rgba(255,255,255,0.76)",
+        "$type": "color"
+      }
+    },
+    "ink": {
+      "primary": {
+        "$value": "#111318",
+        "$type": "color"
+      },
+      "secondary": {
+        "$value": "#666A74",
+        "$type": "color"
+      },
+      "tertiary": {
+        "$value": "#9095A1",
+        "$type": "color"
+      }
+    },
+    "action": {
+      "cobalt": {
+        "$value": "#3C55F5",
+        "$type": "color"
+      },
+      "blue": {
+        "$value": "#2C86F6",
+        "$type": "color"
+      },
+      "violet": {
+        "$value": "#7454E8",
+        "$type": "color"
+      }
+    },
+    "brand": {
+      "yellow": {
+        "$value": "#FFD51E",
+        "$type": "color"
+      },
+      "orange": {
+        "$value": "#FF7B2E",
+        "$type": "color"
+      }
+    },
+    "semantic": {
+      "voiceRed": {
+        "$value": "#FF3F64",
+        "$type": "color"
+      },
+      "success": {
+        "$value": "#35B77A",
+        "$type": "color"
+      },
+      "warning": {
+        "$value": "#F1A73B",
+        "$type": "color"
+      },
+      "danger": {
+        "$value": "#E74B55",
+        "$type": "color"
+      },
+      "offline": {
+        "$value": "#7C8494",
+        "$type": "color"
+      }
+    }
+  },
+  "space": {
+    "1": {
+      "$value": 4,
+      "$type": "dimension"
+    },
+    "2": {
+      "$value": 8,
+      "$type": "dimension"
+    },
+    "3": {
+      "$value": 12,
+      "$type": "dimension"
+    },
+    "4": {
+      "$value": 16,
+      "$type": "dimension"
+    },
+    "5": {
+      "$value": 20,
+      "$type": "dimension"
+    },
+    "6": {
+      "$value": 24,
+      "$type": "dimension"
+    },
+    "8": {
+      "$value": 32,
+      "$type": "dimension"
+    },
+    "10": {
+      "$value": 40,
+      "$type": "dimension"
+    },
+    "12": {
+      "$value": 48,
+      "$type": "dimension"
+    }
+  },
+  "radius": {
+    "xs": {
+      "$value": 12,
+      "$type": "dimension"
+    },
+    "sm": {
+      "$value": 16,
+      "$type": "dimension"
+    },
+    "md": {
+      "$value": 20,
+      "$type": "dimension"
+    },
+    "lg": {
+      "$value": 26,
+      "$type": "dimension"
+    },
+    "xl": {
+      "$value": 32,
+      "$type": "dimension"
+    },
+    "2xl": {
+      "$value": 40,
+      "$type": "dimension"
+    },
+    "round": {
+      "$value": 999,
+      "$type": "dimension"
+    }
+  },
+  "size": {
+    "screenPadding": {
+      "$value": 20,
+      "$type": "dimension"
+    },
+    "touchTarget": {
+      "$value": 44,
+      "$type": "dimension"
+    },
+    "iconButton": {
+      "$value": 48,
+      "$type": "dimension"
+    },
+    "mainCircularAction": {
+      "$value": 60,
+      "$type": "dimension"
+    },
+    "searchHeight": {
+      "$value": 54,
+      "$type": "dimension"
+    },
+    "composerMinHeight": {
+      "$value": 76,
+      "$type": "dimension"
+    },
+    "tabBarHeight": {
+      "$value": 72,
+      "$type": "dimension"
+    }
+  },
+  "blur": {
+    "small": {
+      "$value": 16,
+      "$type": "dimension"
+    },
+    "medium": {
+      "$value": 24,
+      "$type": "dimension"
+    },
+    "large": {
+      "$value": 36,
+      "$type": "dimension"
+    },
+    "overlay": {
+      "$value": 44,
+      "$type": "dimension"
+    }
+  },
+  "motion": {
+    "press": {
+      "$value": "100ms",
+      "$type": "duration"
+    },
+    "expand": {
+      "$value": "220ms",
+      "$type": "duration"
+    },
+    "transition": {
+      "$value": "320ms",
+      "$type": "duration"
+    },
+    "celebrationMax": {
+      "$value": "900ms",
+      "$type": "duration"
+    },
+    "easingStandard": {
+      "$value": "cubic-bezier(0.2,0.8,0.2,1)",
+      "$type": "cubicBezier"
+    },
+    "easingEnter": {
+      "$value": "cubic-bezier(0.16,1,0.3,1)",
+      "$type": "cubicBezier"
+    }
+  },
+  "typography": {
+    "displayXL": {
+      "fontSize": 38,
+      "lineHeight": 42,
+      "fontWeight": 700
+    },
+    "displayL": {
+      "fontSize": 32,
+      "lineHeight": 36,
+      "fontWeight": 700
+    },
+    "title": {
+      "fontSize": 24,
+      "lineHeight": 30,
+      "fontWeight": 700
+    },
+    "section": {
+      "fontSize": 20,
+      "lineHeight": 26,
+      "fontWeight": 650
+    },
+    "cardTitle": {
+      "fontSize": 16,
+      "lineHeight": 22,
+      "fontWeight": 600
+    },
+    "body": {
+      "fontSize": 14,
+      "lineHeight": 20,
+      "fontWeight": 400
+    },
+    "meta": {
+      "fontSize": 12,
+      "lineHeight": 16,
+      "fontWeight": 500
+    },
+    "button": {
+      "fontSize": 14,
+      "lineHeight": 18,
+      "fontWeight": 600
+    }
+  }
+}

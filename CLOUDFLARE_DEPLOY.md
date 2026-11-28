@@ -1,0 +1,24 @@
+# Triển khai lên Cloudflare Workers bằng GitHub Actions
+
+Nhánh `source` chứa toàn bộ mã nguồn. Mỗi lần có commit mới trên nhánh này, workflow `.github/workflows/deploy-cloudflare.yml` sẽ build và triển khai ứng dụng đầy đủ (đăng nhập Firebase, đồng bộ qua D1) lên Cloudflare Workers.
+
+## Secrets cần có (Settings → Secrets and variables → Actions)
+
+| Tên | Bắt buộc | Nội dung |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Có | Token tạo từ mẫu **Edit Cloudflare Workers**, thêm quyền **Account → D1 → Edit**. |
+| `FIREBASE_WEB_CONFIG` | Có | Nguyên khối `firebaseConfig` của ứng dụng web trong Firebase console (Project settings → General → Your apps). |
+| `CLOUDFLARE_ACCOUNT_ID` | Không | Chỉ cần khi token thấy nhiều tài khoản Cloudflare. |
+| `ADMIN_GOOGLE_EMAIL` | Không | Email Google đã xác minh của tài khoản Admin duy nhất. |
+
+Biến tùy chọn `R2_BUCKET` (tab Variables) là tên một bucket R2 có sẵn để lưu avatar và ảnh tải lên. Không đặt thì ứng dụng vẫn chạy, chỉ thiếu phần lưu ảnh.
+
+## Việc workflow làm
+
+1. `npm ci` cho dự án và `mobile/`, rồi `npm run build`.
+2. `scripts/cloudflare/deploy.mjs`: tạo D1 `toi-tu-lap-db` nếu chưa có, áp dụng 13 migration trong `drizzle/` (wrangler ghi nhớ migration đã chạy), gắn D1 và cấu hình Firebase vào Worker, rồi `wrangler deploy`.
+3. Địa chỉ `https://toi-tu-lap.<tên-miền-con>.workers.dev` hiện trong phần tóm tắt của lần chạy.
+
+Sau lần triển khai đầu, thêm tên miền `toi-tu-lap.<tên-miền-con>.workers.dev` vào Firebase → Authentication → Settings → Authorized domains.
+
+Trang quản trị nội dung (`/quan-tri/noi-dung`) dựa vào đăng nhập của ChatGPT Sites nên không hoạt động trên Cloudflare; để trống `TTL_CONTENT_EDITOR_EMAIL` để nó luôn bị khóa.

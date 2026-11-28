@@ -1,0 +1,150 @@
+/* Quick notes: a stationery shelf in the app's established pastel / die-cut system. */
+:root .iphone-shell .notes-genz {
+ --ng-ink:#202227;--ng-muted:#55535e;--ng-paper:#fffdf7;--ng-canvas:#f7f6f1;--ng-soft:#edeaf4;--ng-line:#bcb7c7;
+ --ng-blue:#345bdd;--ng-label:#263a9d;--ng-blue-soft:#e9edff;--ng-yellow:#ffd51e;--ng-lilac:#ddd1fc;--ng-lime:#dbe6ad;--ng-peach:#f6d4ce;--ng-sky:#bedcff;
+ --ng-cut:#fffdf7;--ng-shadow:#20222714;--ng-card-shadow:0 0 0 2px var(--ng-cut),0 5px 0 #2022271c,0 12px 20px var(--ng-shadow);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .notes-genz {
+ --ng-ink:#f5f4ee;--ng-muted:#c0bfcd;--ng-paper:#24252c;--ng-canvas:#191a20;--ng-soft:#30323d;--ng-line:#625d71;--ng-label:#c1cffc;--ng-blue-soft:#293249;--ng-shadow:#00000035;
+}
+:root .iphone-shell .mini-app-screen .notes-genz {
+ --app-surface:var(--ng-paper);--app-soft:var(--ng-soft);--app-edge:var(--ng-line);--app-line:var(--ng-line);--app-shadow:var(--ng-card-shadow);--app-gutter:18px;
+ --life-surface:var(--ng-paper);--life-soft:var(--ng-soft);--life-border:var(--ng-line);--life-text:var(--ng-ink);--life-muted:var(--ng-muted);--life-accent:var(--ng-label);--life-tint:var(--ng-blue-soft);
+ container-type:inline-size;container-name:quick-notes;padding:15px 18px 29px;background-color:var(--ng-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;color:var(--ng-ink);line-height:1.6;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .notes-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell .notes-genz :is(button,input):focus-visible {outline:2px solid var(--ng-label);outline-offset:3px}
+:root .iphone-shell .notes-genz button {font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root .iphone-shell .notes-genz-board {min-width:0}
+
+/* One clear entry to the existing paper editor, with no decorative fake notes. */
+:root .iphone-shell .notes-genz-cover {padding:13px 15px 12px;margin:1px 0 28px;border:1px solid #20222740;border-radius:26px;background:var(--ng-sky);color:#202227;box-shadow:var(--ng-card-shadow)}
+:root .iphone-shell .notes-genz-tag {display:inline-flex;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#fffdf7aa;color:#202227;font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.035em}
+:root .iphone-shell .notes-genz-cover-focus {display:grid;grid-template-columns:minmax(0,1fr) min(46%,158px);gap:6px;align-items:center;margin:9px 0 13px;min-width:0}
+:root .iphone-shell .notes-genz-cover-focus h2 {margin:0 0 10px;color:#202227;font-size:clamp(1.5rem,8cqw,2rem);font-weight:850;line-height:1.12;letter-spacing:-.06em}
+:root .iphone-shell .notes-genz-cover-focus h2>span {color:#263a9d}
+:root .iphone-shell .notes-genz-cover-focus p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.65;text-wrap:pretty}
+:root .iphone-shell .notes-genz-cover-art {position:relative;min-width:0;padding-bottom:12px;pointer-events:none;user-select:none}
+:root .iphone-shell .notes-genz-cover-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #20222718);transform:rotate(3deg)}
+:root .iphone-shell .notes-genz-stamp {position:absolute;right:-5px;bottom:0;width:69px;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #20222720);pointer-events:none}
+:root .iphone-shell .notes-genz-stamp>svg {display:block;width:100%;height:auto}
+:root .iphone-shell .notes-genz-stamp>span {position:absolute;inset:29% 13%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:#202227}
+:root .iphone-shell .notes-genz-stamp strong {font-size:.625rem;font-weight:900;line-height:1.1;letter-spacing:-.035em;white-space:nowrap}
+:root .iphone-shell .notes-genz-new {display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:49px;padding:12px 14px;border:1px solid #263a9d;border-radius:14px;background:#345bdd;color:#fff;box-shadow:0 3px 0 #263a9d;font-size:.9375rem;font-weight:750;line-height:1.4}
+:root .iphone-shell .notes-genz-new>span {display:flex;align-items:center;gap:8px}
+:root .iphone-shell .notes-genz-new:focus-visible {outline-color:#263a9d}
+:root .iphone-shell .notes-genz-tools {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 2px 0;color:#4b4655}
+:root .iphone-shell .notes-genz-tools>span {display:flex;align-items:center;gap:5px;font-size:.6875rem;font-weight:650;line-height:1.5;white-space:nowrap}
+
+/* Counts and filters describe real records. Search precedes the category rail. */
+:root .iphone-shell .notes-genz-shelf-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 1px 17px}
+:root .iphone-shell .notes-genz-shelf-heading>div {min-width:0;flex:1}
+:root .iphone-shell .notes-genz-shelf-heading>div>span {display:block;color:var(--ng-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .notes-genz-shelf-heading h2 {margin:5px 0 0;color:var(--ng-ink);font-size:1.1875rem;font-weight:800;line-height:1.35;letter-spacing:-.045em}
+:root .iphone-shell .notes-genz-count {display:grid;justify-items:center;flex:none;gap:1px;min-width:57px;max-width:96px;padding:6px 8px;border:1px solid #20222735;border-radius:11px;background:var(--ng-lilac);color:#263a9d;box-shadow:0 0 0 2px var(--ng-cut),0 3px 0 #20222718;transform:rotate(3deg)}
+:root .iphone-shell .notes-genz-count strong {color:#263a9d;font-size:1.3125rem;font-weight:850;line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .notes-genz-count small {color:#4b4655;font-size:.5625rem;line-height:1.5;white-space:nowrap}
+:root .iphone-shell .notes-genz .notes-genz-search {display:flex;align-items:center;gap:9px;min-height:48px;margin:0 0 12px;padding:0 13px;border:1px solid var(--ng-line);border-radius:15px;background:var(--ng-paper);box-shadow:0 2px 0 var(--ng-shadow);color:var(--ng-muted)}
+:root .iphone-shell .notes-genz .notes-genz-search>svg {flex:none}
+:root .iphone-shell .notes-genz .notes-genz-search input {flex:1;min-width:0;width:100%;min-height:46px;margin:0;padding:10px 0;border:0;border-radius:0;background:transparent;color:var(--ng-ink);font-size:1rem;font-weight:450;line-height:1.5;box-shadow:none;outline:none}
+:root .iphone-shell .notes-genz .notes-genz-search input::placeholder {color:var(--ng-muted);opacity:1}
+:root .iphone-shell .notes-genz .notes-genz-search:focus-within {border-color:var(--ng-label);box-shadow:0 0 0 1px var(--ng-label)}
+:root .iphone-shell .notes-genz .notes-genz-search input:focus-visible {outline:none}
+:root .iphone-shell .notes-genz-search>button {display:grid;place-items:center;flex:none;width:38px;min-height:44px;margin-right:-8px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--ng-muted)}
+:root .iphone-shell .notes-genz .notes-genz-filters {display:flex;align-items:stretch;gap:5px;margin:0 0 18px;padding:4px;border:1px solid var(--ng-line);border-radius:16px;background:var(--ng-paper);overflow-x:auto;scrollbar-width:none}
+:root .iphone-shell .notes-genz .notes-genz-filters>button {display:flex;justify-content:center;align-items:center;gap:4px;flex:1 0 auto;min-width:0;min-height:44px;padding:9px 7px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ng-muted);font-size:.75rem;font-weight:700;line-height:1.45;white-space:nowrap}
+:root .iphone-shell .notes-genz .notes-genz-filters>button:last-child {flex:0 0 40px;padding-inline:8px}
+:root .iphone-shell .notes-genz .notes-genz-filters>button[aria-pressed=true] {border-color:#20222735;background:var(--ng-yellow);color:#202227;box-shadow:0 2px 0 #20222718}
+:root .iphone-shell .notes-genz .notes-genz-filters>button>span {font-size:.625rem;font-weight:750;color:inherit;font-variant-numeric:tabular-nums}
+:root .iphone-shell .notes-genz-results-heading {display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 1px 15px}
+:root .iphone-shell .notes-genz-results-heading h3 {margin:0;color:var(--ng-ink);font-size:.875rem;font-weight:750;line-height:1.5;letter-spacing:-.02em}
+:root .iphone-shell .notes-genz-results-heading>span {flex:none;color:var(--ng-muted);font-size:.6875rem;font-variant-numeric:tabular-nums;line-height:1.5}
+
+/* DOM and reading order run down each column. Tiles retain the saved paper colour. */
+:root .iphone-shell .notes-genz .task-board-list {display:block;columns:2;column-gap:13px;padding:5px 3px 0;margin:0 -3px}
+:root .iphone-shell .notes-genz .notes-genz-note {display:block;break-inside:avoid;margin:0 0 17px;padding:0;min-width:0}
+:root .iphone-shell .notes-genz-card {--ng-note:#f6e59c;--ng-note-fold:#dfcd7d;position:relative;isolation:isolate;display:block;min-width:0;border:1px solid #20222730;border-radius:6px 12px 19px 8px;background:var(--ng-note);color:#202227;box-shadow:0 0 0 2px var(--ng-cut),0 4px 0 #2022271c,0 9px 16px var(--ng-shadow)}
+:root .iphone-shell .notes-genz-card[data-paper=cream] {--ng-note:#f8f4e8;--ng-note-fold:#ded8c7}
+:root .iphone-shell .notes-genz-card[data-paper=rose] {--ng-note:#f5d4da;--ng-note-fold:#dcb5bf}
+:root .iphone-shell .notes-genz-card[data-paper=mint] {--ng-note:#d9e8cf;--ng-note-fold:#b9cda9}
+:root .iphone-shell .notes-genz-card[data-paper=sky] {--ng-note:#d6e4f1;--ng-note-fold:#b1c7dc}
+:root .iphone-shell .notes-genz-card::after {content:"";position:absolute;right:0;bottom:0;width:19px;height:19px;border-radius:0 0 16px 0;background:linear-gradient(135deg,var(--ng-note-fold) 45%,#fffdf7aa 49%,transparent 52%);pointer-events:none;z-index:2}
+:root .iphone-shell .notes-genz-tape {position:absolute;left:31%;top:-7px;z-index:2;width:37%;height:14px;border:1px solid #ffffff80;background:#fffdf799;transform:rotate(-4deg);pointer-events:none}
+:root .iphone-shell .notes-genz-card-open {display:flex;flex-direction:column;gap:0;min-width:0;width:100%;min-height:174px;margin:0;padding:18px 12px 13px;border:0;border-radius:inherit;background:transparent;color:#202227;text-align:left}
+:root .iphone-shell .notes-genz-card-kind {display:flex;align-items:center;gap:4px;max-width:100%;margin:0 0 10px;color:#4b4655;font-size:.625rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .notes-genz-card-kind>svg {flex:none;color:#263a9d}
+:root .iphone-shell .notes-genz-card-title {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:#202227;font-size:.9375rem;font-weight:800;line-height:1.5;letter-spacing:-.025em;overflow-wrap:anywhere}
+:root .iphone-shell .notes-genz-card-preview {display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:9px 0 0;color:#4b4655;font-size:.8125rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+:root .iphone-shell .notes-genz-sketch {display:block;width:100%;height:62px;margin:11px 0 2px;border-top:1px dashed #20222725;padding-top:6px;pointer-events:none}
+:root .iphone-shell .notes-genz-card-meta {display:flex;justify-content:space-between;align-items:center;gap:5px;width:100%;padding-top:17px;margin-top:auto;color:#4b4655;font-size:.5625rem;line-height:1.55}
+:root .iphone-shell .notes-genz-card-meta>span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root .iphone-shell .notes-genz-card-meta>svg {flex:none;color:#263a9d}
+:root .iphone-shell .notes-genz-card-restore {display:flex;align-items:center;justify-content:center;gap:5px;width:calc(100% - 20px);min-height:44px;margin:0 10px 10px;padding:8px 5px;border:1px solid #20222735;border-radius:10px;background:#fffdf799;color:#263a9d;font-size:.6875rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .notes-genz-card :is(button):focus-visible {outline-color:#263a9d}
+:root .iphone-shell .notes-genz .task-show-more {display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;margin:0 0 18px;padding:11px 12px;border:1px solid var(--ng-line);border-radius:14px;background:var(--ng-paper);color:var(--ng-label);font-size:.8125rem;font-weight:700;line-height:1.5}
+:root .iphone-shell .notes-genz .task-save-note {margin:18px 1px 0;color:var(--ng-muted);font-size:.75rem;line-height:1.65}
+:root .iphone-shell .notes-genz .life-undo {margin:0 0 16px;border-radius:14px;border-color:var(--ng-line);background:var(--ng-blue-soft);color:var(--ng-ink);font-size:.8125rem;line-height:1.6}
+:root .iphone-shell .notes-genz .life-undo button {min-height:44px;color:var(--ng-label)}
+
+/* Empty, search, idea, archive and trash states never invent saved content. */
+:root .iphone-shell .notes-genz-empty {position:relative;display:grid;justify-items:center;gap:0;padding:23px 20px 25px;border:1px dashed var(--ng-line);border-radius:23px;background:var(--ng-paper);color:var(--ng-ink);text-align:center}
+:root .iphone-shell .notes-genz-empty-art {display:block;width:101px;height:84px;margin:0 0 12px;pointer-events:none;transform:rotate(-3deg)}
+:root .iphone-shell .notes-genz-empty h3 {margin:0;color:var(--ng-ink);font-size:1.125rem;font-weight:800;line-height:1.45;letter-spacing:-.035em}
+:root .iphone-shell .notes-genz-empty p {max-width:265px;margin:10px 0 0;color:var(--ng-muted);font-size:.875rem;line-height:1.75;text-wrap:pretty}
+:root .iphone-shell .notes-genz-empty-new {display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;margin:19px 0 0;padding:11px 15px;border:1px solid #20222735;border-radius:12px;background:var(--ng-yellow);color:#202227;font-size:.8125rem;font-weight:750;line-height:1.5;box-shadow:0 3px 0 #20222718}
+:root .iphone-shell .notes-genz-empty-new:focus-visible {outline-color:var(--ng-label)}
+:root .iphone-shell .notes-genz-empty-corner {position:absolute;top:15px;right:15px;color:var(--ng-muted)}
+
+/* Portaled editor: appearance only; keyboard sizing, history, drawing and save stay intact. */
+:root .iphone-shell .notes-genz-paper {background:#161a2bde}
+:root .iphone-shell .notes-genz-paper .pn-dialog {--pn-tool:#fffdf7;--pn-tool-text:#202227;--pn-tool-muted:#55535e;--pn-tool-line:#bcb7c7;color:#fffdf7}
+:root .iphone-shell .notes-genz-paper .pn-header {margin-bottom:9px}
+:root .iphone-shell .notes-genz-paper .pn-header h2 {color:#fffdf7;font-weight:750;letter-spacing:-.03em}
+:root .iphone-shell .notes-genz-paper .pn-close {width:42px;height:42px;background:#fffdf71c;border:1px solid #fffdf74d;box-shadow:none}
+:root .iphone-shell .notes-genz-paper .pn-toolbox {border:1px solid #fffdf7;border-radius:19px;box-shadow:0 0 0 2px #fffdf740,0 4px 0 #0003,0 10px 22px #0003}
+:root .iphone-shell .notes-genz-paper .pn-paper {transform:rotate(-.4deg);border:1px solid #20222730;border-radius:6px 9px 5px 6px}
+:root .iphone-shell .notes-genz-paper .pn-paper-meta {color:#4b4655}
+:root .iphone-shell .notes-genz-paper .pn-title {font-size:1.25rem;font-weight:800;line-height:1.5;letter-spacing:-.03em}
+:root .iphone-shell .notes-genz-paper .pn-title::placeholder {color:#55535e;opacity:1;font-size:1rem;font-weight:500}
+:root .iphone-shell .notes-genz-paper .pn-editor[data-empty=true]::before {color:#55535e;opacity:1}
+:root .iphone-shell .notes-genz-paper .pn-paper-bottom {color:#4b4655}
+:root .iphone-shell .notes-genz-paper .pn-tabs button {min-height:42px;color:var(--pn-tool-muted);padding:8px 10px}
+:root .iphone-shell .notes-genz-paper .pn-tabs button[aria-pressed=true],:root .iphone-shell .notes-genz-paper .pn-format-row button[aria-pressed=true],:root .iphone-shell .notes-genz-paper .pn-draw-tools button[aria-pressed=true],:root .iphone-shell .notes-genz-paper .pn-patterns button[aria-pressed=true] {background:#ffd51e;color:#202227;box-shadow:inset 0 0 0 1px #20222735}
+:root .iphone-shell .notes-genz-paper .pn-format-row button {min-height:40px}
+:root .iphone-shell .notes-genz-paper .pn-type-options select {background:var(--pn-tool);font-size:.8125rem;min-height:36px}
+:root .iphone-shell .notes-genz-paper .pn-help {color:#f5f4ee;line-height:1.6}
+:root .iphone-shell .notes-genz-paper .pn-help[data-error=true] {color:#ffdf82}
+:root .iphone-shell .notes-genz-paper .pn-save {min-height:48px;background:#ffd51e;color:#202227;border:1px solid #fffdf7;border-radius:14px;font-weight:800;box-shadow:0 3px 0 #0003}
+:root .iphone-shell .notes-genz-paper .pn-later {min-height:48px;background:#fffdf71c;border:1px solid #fffdf74d;border-radius:14px;color:#fffdf7}
+:root .iphone-shell .notes-genz-paper .pn-dialog :is(button,select):focus-visible {outline:2px solid #345bdd;outline-offset:3px}
+:root .iphone-shell .notes-genz-paper .pn-actions button:focus-visible,:root .iphone-shell .notes-genz-paper .pn-header button:focus-visible {outline-color:#fffdf7}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .notes-genz-paper .pn-dialog {--pn-tool:#24252c;--pn-tool-text:#f5f4ee;--pn-tool-muted:#c0bfcd;--pn-tool-line:#625d71}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .notes-genz-paper .pn-toolbox {border-color:#625d71}
+:root .iphone-shell .notes-genz-paper .pn-dialog[data-compact=true] .pn-tabs button {min-height:34px;padding-block:5px}
+:root .iphone-shell .notes-genz-paper .pn-dialog[data-compact=true] .pn-format-row button {min-height:34px}
+
+/* The management sheet belongs only to quick notes; shared task sheets retain their UI. */
+:root .iphone-shell .notes-genz-manage {--life-surface:#fffdf7;--life-soft:#edeaf4;--life-border:#bcb7c7;--life-text:#202227;--life-muted:#55535e;--life-accent:#263a9d;--life-tint:#e9edff;background:var(--life-surface);color:var(--life-text);border-radius:24px;border:1px solid var(--life-border)}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .notes-genz-manage {--life-surface:#24252c;--life-soft:#30323d;--life-border:#625d71;--life-text:#f5f4ee;--life-muted:#c0bfcd;--life-accent:#c1cffc;--life-tint:#293249}
+:root .iphone-shell .notes-genz-manage :is(input,textarea,select) {font-size:1rem;border-radius:12px}
+:root .iphone-shell .notes-genz-manage .life-primary {min-height:46px;border-radius:12px;background:#345bdd;color:#fff;border:1px solid #263a9d}
+:root .iphone-shell .notes-genz-manage .life-secondary {min-height:44px;border-radius:12px}
+:root .iphone-shell .notes-genz-manage :is(button,input,textarea,select):focus-visible {outline:2px solid var(--life-accent);outline-offset:3px}
+
+@container quick-notes (max-width:305px) {
+ :root .iphone-shell .notes-genz-cover {padding:12px}
+ :root .iphone-shell .notes-genz-cover-focus {grid-template-columns:minmax(0,1fr) 43%;gap:4px}
+ :root .iphone-shell .notes-genz-tools>span {gap:3px;font-size:.625rem}
+ :root .iphone-shell .notes-genz .notes-genz-filters {gap:2px;padding:3px}
+ :root .iphone-shell .notes-genz .notes-genz-filters>button {padding-inline:5px;font-size:.6875rem}
+ :root .iphone-shell .notes-genz .task-board-list {columns:1}
+ :root .iphone-shell .notes-genz-card-open {min-height:154px;padding:19px 15px 14px}
+ :root .iphone-shell .notes-genz-card-title {font-size:1rem}
+}
+@media (max-width:360px) {
+ :root .iphone-shell .mini-app-screen .notes-genz {padding-inline:15px}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell :is(.notes-genz,.notes-genz-paper,.notes-genz-manage) *, :root .iphone-shell :is(.notes-genz,.notes-genz-paper,.notes-genz-manage) *::before, :root .iphone-shell :is(.notes-genz,.notes-genz-paper,.notes-genz-manage) *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+html[data-reduce-motion=true] .iphone-shell :is(.notes-genz,.notes-genz-paper,.notes-genz-manage) *, .iphone-shell[data-reduce-motion=true] :is(.notes-genz,.notes-genz-paper,.notes-genz-manage) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}

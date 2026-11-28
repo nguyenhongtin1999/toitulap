@@ -1,0 +1,27 @@
+/* Keep the app at its layout scale while allowing native scrolling.
+   Local image editors still handle their own pointer gestures. */
+html,
+body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Preserve deliberately larger controls and the note editor's text size. */
+.auth-otp-input { --app-input-font-size: 1.75rem; }
+.calculator-card input { --app-input-font-size: 17px; }
+.pn-dialog .pn-title { --app-input-font-size: 1.5rem; }
+.pn-editor { --app-input-font-size: var(--pn-size, 18px); }
+
+@media (any-pointer: coarse) {
+  /* iOS can zoom the whole viewport when a small editable field receives focus.
+     Apply the floor to forms, search, dates and editable notes in every portal. */
+  html body :is(
+    input:not(:where([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"])),
+    textarea,
+    select,
+    [contenteditable]:not([contenteditable="false"])
+  ) {
+    font-size: max(16px, var(--app-input-font-size, 1em)) !important;
+  }
+}

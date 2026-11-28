@@ -1,0 +1,28 @@
+{
+  "name": "toi-tu-lap-android-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "vite build --config vite.config.ts",
+    "sync": "cap sync android",
+    "android": "cap open android",
+    "verify": "node scripts/verify.mjs",
+    "android:check": "node scripts/check-sdk.mjs",
+    "android:debug": "node scripts/check-sdk.mjs && npm run build && npm run sync && cd android && ./gradlew assembleDebug",
+    "android:release": "node ../scripts/check-release-readiness.mjs && node scripts/check-sdk.mjs && npm run build && npm run sync && cd android && ./gradlew bundleRelease"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.0",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/filesystem": "8.1.5",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0"
+  }
+}

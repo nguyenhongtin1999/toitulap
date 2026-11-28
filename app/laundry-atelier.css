@@ -1,0 +1,447 @@
+/* Laundry only. The shared header, app navigation and left-edge Back are untouched. */
+:root .iphone-shell :is(.laundry-atelier,.laundry-atelier-dialog){--la-ink:#252632;--la-muted:#626274;--la-label:#334baf;--la-line:#d5d6e2;--la-paper:#fffdf9;--la-glass:rgba(255,255,255,.78);--la-soft:#f1eff8;--la-blue-soft:#eef1ff;--la-aura:#dcd4fa;--la-green:#e4edda;--la-peach:#fae3de;--la-card-edge:#ffffffc9;--la-shadow:#3d346c12;--la-stop:#813a36;--life-text:var(--la-ink);--life-muted:var(--la-muted);--life-border:var(--la-line);--life-surface:var(--la-paper);--life-accent:var(--la-label);color-scheme:light}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) :is(.laundry-atelier,.laundry-atelier-dialog){--la-ink:#f3f2f9;--la-muted:#bcbacc;--la-label:#c1caff;--la-line:#565369;--la-paper:#282731;--la-glass:rgba(43,42,54,.88);--la-soft:#35323f;--la-blue-soft:#343d5b;--la-aura:#3f355c;--la-green:#344334;--la-peach:#4a363c;--la-card-edge:#77708580;--la-shadow:#00000030;--la-stop:#ffc4bd;color-scheme:dark}
+:root .iphone-shell .mini-app-screen .laundry-atelier{background-color:var(--lg-canvas);background-image:radial-gradient(ellipse at 0 15%,var(--la-aura),transparent 48%),radial-gradient(ellipse at 100% 65%,var(--la-green),transparent 46%);background-size:auto}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) *{box-sizing:border-box;min-width:0}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) :is(h3,h4,p,strong,small,a,summary,li){overflow-wrap:anywhere}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) :is(button,input,select,textarea,summary){font-family:inherit}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) :is(button,a,summary){min-height:44px;touch-action:manipulation}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--la-label);outline-offset:3px}
+:root .iphone-shell .laundry-studio{margin-top:28px}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) .la-eyebrow{display:block;font-size:.59375rem;line-height:1.8;letter-spacing:.035em;font-weight:800;color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-section-heading{margin:0 1px 17px}
+:root .iphone-shell .laundry-studio .la-section-heading h3{font-size:1.3125rem;line-height:1.55;font-weight:800;letter-spacing:-.045em;margin:4px 0 0;color:var(--la-ink)}
+:root .iphone-shell .laundry-studio .la-secondary-heading{margin-top:31px}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) .la-art{display:block;pointer-events:none;user-select:none}
+:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) .la-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #4a426419);-webkit-user-drag:none}
+:root .iphone-shell .laundry-studio :is(.la-feature,.la-story,.la-utility){position:relative;width:100%;border:1px solid var(--la-card-edge);border-radius:25px;text-align:left;color:var(--la-ink);background:var(--la-glass);box-shadow:inset 0 1px 0 #ffffff50,0 8px 25px var(--la-shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer}
+:root .iphone-shell .laundry-studio .la-feature{display:grid;grid-template-columns:minmax(0,1fr) 45%;align-items:center;gap:0;min-height:220px;padding:19px 14px 17px 18px;overflow:hidden;background:radial-gradient(ellipse at 95% 25%,var(--la-aura),transparent 80%),var(--la-glass)}
+:root .iphone-shell .laundry-studio .la-feature-copy{position:relative;display:flex;flex-direction:column;align-items:flex-start;z-index:1}
+:root .iphone-shell .laundry-studio .la-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid var(--la-line);border-radius:7px;font-size:.5rem;line-height:1.7;letter-spacing:.01em;white-space:nowrap;font-weight:800;background:var(--la-paper);color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-feature-copy>strong{font-size:1.4375rem;line-height:1.3;letter-spacing:-.055em;font-weight:850;margin:12px 0 8px;color:var(--la-ink)}
+:root .iphone-shell .laundry-studio .la-feature-copy>small{font-size:.75rem;line-height:1.8;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-card-action{display:flex;align-items:center;gap:8px;min-height:34px;margin-top:14px;color:var(--la-label);font-size:.71875rem;line-height:1.65;font-weight:800}
+:root .iphone-shell .laundry-studio .la-feature>.la-art{width:122%;aspect-ratio:1;margin-left:-5%;transform:rotate(2deg)}
+:root .iphone-shell .laundry-studio .la-story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+:root .iphone-shell .laundry-studio .la-story{display:flex;flex-direction:column;align-items:flex-start;padding:14px 13px 43px;overflow:hidden;background:radial-gradient(ellipse at 50% 0,var(--la-peach),transparent 78%),var(--la-glass)}
+:root .iphone-shell .laundry-studio .la-story[data-tone=sage]{background:radial-gradient(ellipse at 50% 0,var(--la-green),transparent 85%),var(--la-glass)}
+:root .iphone-shell .laundry-studio .la-story>.la-eyebrow{min-height:29px;font-size:.53125rem;line-height:1.8}
+:root .iphone-shell .laundry-studio .la-story>.la-art{width:100%;aspect-ratio:1;margin:0 0 10px;transform:rotate(-3deg)}
+:root .iphone-shell .laundry-studio .la-story[data-tone=sage]>.la-art{transform:rotate(2deg)}
+:root .iphone-shell .laundry-studio .la-story>strong{font-size:1rem;line-height:1.55;font-weight:800;letter-spacing:-.035em;color:var(--la-ink)}
+:root .iphone-shell .laundry-studio .la-story>small{display:block;margin:6px 0 0;font-size:.71875rem;line-height:1.8;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-card-arrow{position:absolute;bottom:11px;right:12px;display:grid;place-items:center;width:29px;height:29px;border:1px solid var(--la-line);border-radius:50%;background:var(--la-paper);color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-utility-list{display:grid;gap:12px}
+:root .iphone-shell .laundry-studio .la-utility{display:grid;grid-template-columns:74px minmax(0,1fr) 18px;gap:12px;align-items:center;min-height:107px;padding:11px 13px 11px 9px;border-radius:21px;background:linear-gradient(110deg,var(--la-soft),transparent 70%),var(--la-glass)}
+:root .iphone-shell .laundry-studio .la-utility>.la-art{width:80px;height:80px}
+:root .iphone-shell .laundry-studio .la-utility strong{display:block;font-size:.96875rem;line-height:1.65;font-weight:800;letter-spacing:-.025em;color:var(--la-ink)}
+:root .iphone-shell .laundry-studio .la-utility small{display:block;font-size:.71875rem;line-height:1.85;margin-top:4px;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-utility>svg{color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+:root .iphone-shell .laundry-studio .la-related>button{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border:1px solid var(--la-line);border-radius:13px;background:var(--la-glass);color:var(--la-label);font-size:.71875rem;font-weight:750;line-height:1.8}
+:root .iphone-shell .laundry-atelier .la-quick-guides{margin:30px 0 0;padding-top:0;border:0;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .la-quick-guides-heading{margin:0 1px 20px}
+:root .iphone-shell .laundry-atelier .la-quick-guides-heading .la-eyebrow{display:block;font-size:.59375rem;line-height:1.8;letter-spacing:.035em;font-weight:800;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .la-quick-guides-heading h3{font-size:1.3125rem;line-height:1.4;font-weight:800;letter-spacing:-.04em;color:var(--la-ink);margin:5px 0 0}
+:root .iphone-shell .laundry-atelier .la-quick-guides :is(.laundry-genz-picker,.laundry-genz-guide,.laundry-genz-notes){min-width:0;box-sizing:border-box}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-picker{margin:0 0 24px}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-section-heading{margin:0 1px 13px}
+:root .iphone-shell .laundry-atelier .la-quick-guides :is(.laundry-genz-section-heading>span,.laundry-genz-guide header>div>span){font-size:.59375rem;line-height:1.8;color:var(--lg-label);letter-spacing:.025em}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-section-heading h3{font-size:1.0625rem;line-height:1.5;color:var(--lg-ink);margin:4px 0 0;letter-spacing:-.025em}
+/* Keep v493's solid pastels, cut-out borders and yellow selection from laundry-genz.css. */
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-types{gap:12px}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-types>button{position:relative;min-height:140px;padding:13px;border-radius:20px;gap:8px;touch-action:manipulation;cursor:pointer}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-types :is(button:focus-visible){outline:2px solid #263a9d;outline-offset:3px}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-types .laundry-genz-type-art{width:84px;height:70px;object-fit:contain;transform:none;filter:drop-shadow(0 4px 5px #20222718)}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-types strong{font-size:.96875rem;line-height:1.5;letter-spacing:-.025em;color:#202227}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-types small{font-size:.71875rem;line-height:1.7;color:#4b4655}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-types .la-type-selected{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#263a9d;color:#fffdf7}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-guide{margin:24px 0 20px;padding:16px 15px 5px}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-guide-art>.laundry-genz-type-art{width:53px;height:53px;object-fit:contain}
+:root .iphone-shell .laundry-atelier .la-quick-guides :is(.laundry-genz-guide-art,.laundry-genz-guide li>span){transform:none}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-guide h3{font-size:1.1875rem;line-height:1.4;color:var(--lg-ink);margin:4px 0}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-guide header p{color:var(--lg-muted);font-size:.75rem;line-height:1.75}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-guide li>p{font-size:.875rem;line-height:1.8;font-weight:550;color:var(--lg-ink);margin-top:0}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-notes{gap:12px;margin:20px 0 25px}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-notes>article{padding:15px 13px;border:1px solid #20222735;border-radius:18px;background:var(--lg-lime);color:#202227;transform:none}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-notes>article:nth-child(2){background:var(--lg-peach)}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-notes article>header{display:flex;align-items:center;gap:7px;min-height:26px;margin:0 0 9px}
+:root .iphone-shell .laundry-atelier .la-quick-guides .la-note-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;border:1px solid #ffffffb3;border-radius:9px;background:#ffffff66;color:#263a9d}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-notes h4{margin:0;color:#263a9d;font-size:.8125rem;line-height:1.45;font-weight:800;letter-spacing:-.015em}
+:root .iphone-shell .laundry-atelier .la-quick-guides .laundry-genz-notes p{font-size:.8125rem;line-height:1.8;color:#4b4655;margin:0}
+
+/* The timer is a compact tool below the two situations, outside the visual cover. */
+:root .iphone-shell .laundry-studio .la-timer-slot{margin:26px 0 0}
+:root .iphone-shell .laundry-atelier .la-timer-slot .laundry-genz-timer{margin:0;padding:16px 15px;border-radius:22px;background:var(--la-glass);border:1px solid var(--la-line);box-shadow:0 7px 20px var(--la-shadow);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .la-timer-slot .laundry-genz-timer h3{color:var(--la-muted);font-size:.75rem}
+:root .iphone-shell .laundry-atelier .la-timer-slot .laundry-genz-timer-face>span,:root .iphone-shell .laundry-atelier .la-timer-slot .laundry-genz-timer-face>small{color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier .la-timer-slot .laundry-genz-timer-face time{color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .la-timer-slot .laundry-genz-timer>p{color:var(--la-muted);font-size:.6875rem;line-height:1.85}
+:root .iphone-shell .laundry-atelier .la-timer-settings{margin:13px 0 0;border-top:1px dashed var(--la-line);padding-top:5px}
+:root .iphone-shell .laundry-atelier .la-timer-settings>summary{min-height:44px;font-size:.71875rem;line-height:1.8;font-weight:750;padding:10px 0;color:var(--la-label);cursor:pointer}
+:root .iphone-shell .laundry-atelier .la-timer-settings>p{font-size:.71875rem;line-height:1.8;color:var(--la-muted);margin:0 0 12px}
+:root .iphone-shell .laundry-atelier .la-timer-presets{display:flex;flex-wrap:wrap;gap:7px}
+:root .iphone-shell .laundry-atelier .la-timer-presets>button{min-height:44px;padding:8px 10px;border:1px solid var(--la-line);border-radius:9px;background:var(--la-blue-soft);color:var(--la-label);font-size:.6875rem;line-height:1.8;font-weight:750}
+:root .iphone-shell .laundry-atelier .la-timer-settings>label{display:block;font-size:.75rem;line-height:1.8;font-weight:650;color:var(--la-ink);margin:12px 0}
+:root .iphone-shell .laundry-atelier .la-timer-settings input{display:block;width:100%;min-height:46px;font-size:1rem;padding:10px 12px;margin-top:6px;border:1px solid var(--la-line);border-radius:11px;background:var(--la-paper);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .la-timer-settings>.life-secondary{width:100%;min-height:44px;padding:10px 12px;border:1px solid #263a9d;border-radius:11px;background:#345bdd;color:white;font-size:.75rem;line-height:1.8;font-weight:750;box-shadow:0 2px 0 #263a9d}
+
+/* One scrollable illustrated tool per dialog; behavior stays in LifeDialog. */
+:root .iphone-shell .life-editor.laundry-atelier-dialog{display:flex;flex-direction:column;padding:0;border:1px solid var(--la-line);border-radius:26px;background:var(--la-paper);background-image:radial-gradient(ellipse at 0 0,var(--la-aura),transparent 55%);color:var(--la-ink);overflow:hidden;box-shadow:0 22px 60px #0005;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+:root .iphone-shell .laundry-atelier-dialog>header{display:flex;align-items:center;gap:10px;flex:none;padding:14px 16px;margin:0;border-bottom:1px solid var(--la-line);background:var(--la-glass)}
+:root .iphone-shell .laundry-atelier-dialog>header h3{font-size:1.0625rem;line-height:1.6;font-weight:800;letter-spacing:-.035em;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog>header>.life-icon{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--la-line);background:var(--la-paper);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog>.life-editor-scroll-body{min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:17px 16px 24px;overscroll-behavior:contain;scroll-padding-block:17px;-webkit-overflow-scrolling:touch}
+:root .iphone-shell .laundry-atelier-dialog>.life-editor-scroll-body:focus-visible{outline:2px solid var(--la-label);outline-offset:-3px}
+/* Care dialogs are portalled into the phone shell: retain the Laundry panel chrome. */
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog{--wc-paper:var(--la-paper);--wc-ink:var(--la-ink);--wc-muted:var(--la-muted);--wc-line:var(--la-line);--wc-mint:var(--la-green);--wc-blue:var(--la-blue-soft);--wc-lilac:var(--la-aura);--wc-yellow:var(--la-aura)}
+:root .iphone-shell .life-editor.laundry-atelier-dialog.la-care-dialog{max-height:92%!important;background:radial-gradient(ellipse at 0 0,var(--la-aura),transparent 55%),var(--la-paper)!important}
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog>header{padding:14px 16px!important;justify-content:space-between}
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog>header h3{flex:1;min-width:0;margin:0}
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog>header>.life-icon{display:grid;place-items:center;min-height:44px;padding:0;line-height:1}
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog>.life-editor-scroll-body{padding:17px 16px 24px!important;scroll-padding-block:17px;-webkit-overflow-scrolling:touch}
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog>.life-editor-footer{padding:12px 16px max(12px,env(safe-area-inset-bottom))!important;background:var(--la-glass);border-color:var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog :is(.clothing-primary,.clothing-secondary){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:47px;padding:12px 13px;border:1px solid #263a9d;border-radius:12px;background:#345bdd;color:#fff!important;font-size:.8125rem;line-height:1.8;font-weight:750;box-shadow:0 3px 0 #263a9d}
+:root .iphone-shell .laundry-atelier-dialog.la-care-dialog .clothing-secondary{border-color:var(--la-line);background:var(--la-paper);color:var(--la-label)!important;box-shadow:0 2px 0 var(--la-shadow)}
+:root .iphone-shell .laundry-atelier-dialog .la-sheet{font-size:.875rem;line-height:1.85;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-tool-cover{display:grid;grid-template-columns:minmax(0,1fr) 43%;gap:7px;align-items:center;min-height:123px;margin:0 0 22px;padding:11px 11px 11px 14px;border:1px solid var(--la-line);border-radius:19px;background:radial-gradient(ellipse at 95% 50%,var(--la-aura),transparent 90%),var(--la-glass)}
+:root .iphone-shell .laundry-atelier-dialog .la-tool-cover[data-tool=stains]{background:radial-gradient(ellipse at 90% 50%,#e6b8a540,transparent 90%),var(--la-glass)}
+:root .iphone-shell .laundry-atelier-dialog .la-tool-cover[data-tool=dry]{background:radial-gradient(ellipse at 90% 50%,var(--la-green),transparent 90%),var(--la-glass)}
+:root .iphone-shell .laundry-atelier-dialog .la-tool-cover p{margin:7px 0 0;font-size:.8125rem;line-height:1.8;font-weight:650;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-tool-cover>.la-art{width:100%;aspect-ratio:1;transform:rotate(-3deg)}
+:root .iphone-shell .laundry-atelier-dialog :is(.la-help,.la-intro){font-size:.75rem;line-height:1.9;color:var(--la-muted);margin:10px 0 17px}
+:root .iphone-shell .laundry-atelier-dialog :is(.life-primary,.life-secondary){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:47px;padding:12px 13px;border:1px solid #263a9d;border-radius:12px;background:#345bdd;color:#fff;font-size:.8125rem;line-height:1.8;font-weight:750;box-shadow:0 3px 0 #263a9d;cursor:pointer}
+:root .iphone-shell .laundry-atelier-dialog .life-secondary{border-color:var(--la-line);background:var(--la-paper);color:var(--la-label);box-shadow:0 2px 0 var(--la-shadow)}
+:root .iphone-shell .laundry-atelier-dialog .life-text-button{display:flex;align-items:center;gap:7px;padding:9px 0;color:var(--la-label);font-size:.75rem;line-height:1.8;font-weight:700;background:transparent;border:0}
+:root .iphone-shell .laundry-atelier-dialog button:disabled{opacity:.45;cursor:not-allowed}
+:root .iphone-shell .laundry-atelier-dialog .la-full{width:100%;margin:13px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-choice-field h4{font-size:1.125rem;line-height:1.65;font-weight:800;letter-spacing:-.03em;color:var(--la-ink);margin:12px 0 15px}
+:root .iphone-shell .laundry-atelier-dialog .la-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root .iphone-shell .laundry-atelier-dialog .la-choices:has(button[data-value=special]){grid-template-columns:minmax(0,1fr)}
+:root .iphone-shell .laundry-atelier-dialog .la-choices>button{display:flex;align-items:center;gap:8px;justify-content:space-between;min-height:68px;padding:12px 11px;text-align:left;font-size:.8125rem;font-weight:650;line-height:1.8;color:var(--la-ink);border:1px solid var(--la-line);border-radius:13px;background:var(--la-glass)}
+:root .iphone-shell .laundry-atelier-dialog .la-choices>button[aria-pressed=true]{border-color:var(--la-label);background:var(--la-blue-soft);color:var(--la-label);box-shadow:inset 0 0 0 1px var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-choices>button>svg{flex:none}
+:root .iphone-shell .laundry-atelier-dialog .la-choices>button:is([data-value=light],[data-value=dark],[data-value=new])::before{content:"";display:block;width:20px;height:20px;flex:none;border:1px solid var(--la-line);border-radius:50%;background:#fffdf7}
+:root .iphone-shell .laundry-atelier-dialog .la-choices>button[data-value=dark]::before{background:#263550}
+:root .iphone-shell .laundry-atelier-dialog .la-choices>button[data-value=new]::before{background:linear-gradient(120deg,#f6b8a8 33%,#c5a9ee 33%,#c5a9ee 66%,#d8e7a5 66%)}
+:root .iphone-shell .laundry-atelier-dialog .la-progress-caption{display:flex;justify-content:space-between;gap:10px;font-size:.59375rem;line-height:1.8;font-weight:750;color:var(--la-muted);margin:0 0 8px}
+:root .iphone-shell .laundry-atelier-dialog .la-progress-caption>span:first-child{color:var(--la-label);white-space:nowrap}
+:root .iphone-shell .laundry-atelier-dialog .la-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:19px}
+:root .iphone-shell .laundry-atelier-dialog .la-progress>span{display:block;height:5px;border-radius:5px;background:var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog .la-progress>span[data-filled]{background:#7487df}
+:root .iphone-shell .laundry-atelier-dialog .la-wizard-actions{display:flex;gap:10px;margin:22px 0 8px}
+:root .iphone-shell .laundry-atelier-dialog .la-wizard-actions>.life-primary{flex:1}
+:root .iphone-shell .laundry-atelier-dialog .la-summary-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+:root .iphone-shell .laundry-atelier-dialog .la-summary-chips>span{padding:5px 9px;border:1px solid var(--la-line);border-radius:8px;background:var(--la-glass);color:var(--la-muted);font-size:.625rem;line-height:1.8}
+:root .iphone-shell .laundry-atelier-dialog .la-result{margin:17px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-result h3{margin:7px 0 16px;font-size:1.25rem;line-height:1.6;font-weight:800;letter-spacing:-.035em;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-steps{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
+:root .iphone-shell .laundry-atelier-dialog .la-steps>li{display:flex;align-items:flex-start;gap:11px;padding:13px 12px;border:1px solid var(--la-line);border-radius:14px;background:var(--la-glass)}
+:root .iphone-shell .laundry-atelier-dialog .la-steps>li>span{display:grid;place-items:center;flex:none;width:27px;height:27px;margin-top:1px;border-radius:8px;color:var(--la-label);background:var(--la-blue-soft);font-size:.625rem;line-height:1.8;font-weight:800}
+:root .iphone-shell .laundry-atelier-dialog .la-steps p{margin:0;color:var(--la-ink);font-size:.8125rem;line-height:1.95}
+:root .iphone-shell .laundry-atelier-dialog .la-notice{display:flex;align-items:flex-start;gap:9px;padding:13px 12px;border:1px dashed var(--la-line);border-radius:13px;background:var(--la-soft);color:var(--la-ink);font-size:.75rem;line-height:1.9;margin:18px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-notice>svg{flex:none;margin-top:4px;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-notice[data-tone=stop]{border-style:solid;color:var(--la-stop)}
+:root .iphone-shell .laundry-atelier-dialog .la-notice p{margin:7px 0 0}
+:root .iphone-shell .laundry-atelier-dialog .la-search{display:flex;align-items:center;gap:9px;padding:0 12px;margin:16px 0 11px;border:1px solid var(--la-line);border-radius:12px;background:var(--la-paper);color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-search>input{display:block;width:100%;min-height:48px;padding:11px 0;margin:0;border:0;background:transparent;color:var(--la-ink);font-size:1rem;line-height:1.5;box-shadow:none}
+:root .iphone-shell .laundry-atelier-dialog :is(input,textarea)::placeholder{color:var(--la-muted);opacity:1;font-size:.75rem}
+:root .iphone-shell .laundry-atelier-dialog .la-chips{display:flex;gap:7px;overflow-x:auto;max-width:100%;padding:5px 2px 9px;margin:11px 0;scrollbar-width:none;overscroll-behavior-x:contain}
+:root .iphone-shell .laundry-atelier-dialog .la-chips>button{flex:none;min-height:44px;border:1px solid var(--la-line);border-radius:10px;background:var(--la-paper);color:var(--la-muted);font-size:.71875rem;line-height:1.8;font-weight:750;padding:9px 11px;white-space:nowrap}
+:root .iphone-shell .laundry-atelier-dialog .la-chips>button[aria-pressed=true]{background:#345bdd;border-color:#263a9d;color:#fff;box-shadow:0 2px 0 #263a9d}
+:root .iphone-shell .laundry-atelier-dialog .la-guide{border:1px solid var(--la-line);border-radius:16px;background:var(--la-glass);margin:12px 0;overflow:hidden}
+:root .iphone-shell .laundry-atelier-dialog .la-guide>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:15px 12px;cursor:pointer}
+:root .iphone-shell .laundry-atelier-dialog .la-guide>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .laundry-atelier-dialog .la-guide>summary>span:not(.la-guide-category){flex:1}
+:root .iphone-shell .laundry-atelier-dialog .la-guide>summary>svg{flex:none;color:var(--la-label);transition:transform .2s}
+:root .iphone-shell .laundry-atelier-dialog .la-guide[open]>summary>svg{transform:rotate(180deg)}
+:root .iphone-shell .laundry-atelier-dialog .la-guide-category{display:grid;place-items:center;flex:none;width:28px;height:33px;border-radius:9px;background:var(--la-blue-soft);font-size:.59375rem;font-weight:800;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-guide strong{display:block;font-size:.84375rem;line-height:1.8;font-weight:750;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-guide small{display:block;margin-top:3px;color:var(--la-muted);font-size:.6875rem;line-height:1.85}
+:root .iphone-shell .laundry-atelier-dialog .la-guide-body{padding:0 12px 6px;border-top:1px solid var(--la-line);font-size:.8125rem;line-height:1.9}
+:root .iphone-shell .laundry-atelier-dialog .la-guide-body .la-steps>li{border:0;padding:4px 0;background:transparent}
+:root .iphone-shell .laundry-atelier-dialog .la-avoid{font-size:.75rem;line-height:1.9;color:var(--la-muted);margin:17px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-sources{border-top:1px solid var(--la-line);margin:18px 0 5px;padding:4px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-sources>summary{display:flex;align-items:center;gap:7px;list-style:none;min-height:44px;padding:9px 0;font-size:.6875rem;line-height:1.8;font-weight:750;color:var(--la-label);cursor:pointer}
+:root .iphone-shell .laundry-atelier-dialog .la-sources>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .laundry-atelier-dialog .la-sources>summary>svg:last-child{margin-left:auto}
+:root .iphone-shell .laundry-atelier-dialog :is(.la-sources>a,.la-source-directory>a){display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:44px;padding:10px 0;color:var(--la-label);font-size:.71875rem;line-height:1.85;text-decoration:underline;text-underline-offset:3px}
+:root .iphone-shell .laundry-atelier-dialog :is(.la-sources>a,.la-source-directory>a)>svg{flex:none}
+:root .iphone-shell .laundry-atelier-dialog .la-source-directory>a{border-bottom:1px solid var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog .la-label-explanation{display:flex;align-items:center;gap:14px;padding:15px 13px;border:1px solid var(--la-line);border-radius:17px;background:var(--la-blue-soft);margin:17px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-label-explanation>svg{flex:none;width:60px;height:58px;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-label-explanation h4{font-size:.875rem;font-weight:800;line-height:1.8;margin:0 0 5px;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-label-explanation p{font-size:.75rem;line-height:1.9;margin:0;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-symbol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-symbol-grid>button{display:flex;align-items:flex-start;flex-direction:column;gap:8px;text-align:left;padding:12px 11px;min-height:121px;border:1px solid var(--la-line);border-radius:14px;background:var(--la-glass);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-symbol-grid>button[aria-pressed=true]{background:var(--la-blue-soft);border-color:var(--la-label);box-shadow:inset 0 0 0 1px var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-symbol-grid svg{width:47px;height:45px;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-symbol-grid strong{font-size:.75rem;line-height:1.85;font-weight:700}
+:root .iphone-shell .laundry-atelier-dialog .la-checklist{border:1px solid var(--la-line);border-radius:17px;background:var(--la-glass);padding:15px 13px;margin:17px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-checklist>header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding-bottom:12px}
+:root .iphone-shell .laundry-atelier-dialog .la-checklist h4{font-size:1rem;line-height:1.7;font-weight:800;margin:0;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-checklist>header>span{font-size:.625rem;line-height:1.8;color:var(--la-label);font-weight:750}
+:root .iphone-shell .laundry-atelier-dialog .la-checklist>label{display:flex;align-items:flex-start;gap:11px;margin:0;padding:13px 0;border-top:1px solid var(--la-line);font-size:.8125rem;line-height:1.9;color:var(--la-ink);font-weight:500}
+:root .iphone-shell .laundry-atelier-dialog .la-checklist input{width:23px;height:23px;flex:none;margin-top:3px;accent-color:#345bdd}
+:root .iphone-shell .laundry-atelier-dialog .la-section-title{font-size:1.0625rem;line-height:1.8;letter-spacing:-.025em;font-weight:800;color:var(--la-ink);margin:25px 0 13px}
+:root .iphone-shell .laundry-atelier-dialog .la-price{padding:17px 15px;border:1px solid var(--la-line);border-radius:20px;background:linear-gradient(130deg,var(--la-blue-soft),var(--la-soft));margin:17px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-price>strong{display:block;margin:10px 0;color:var(--la-ink);font-size:2rem;font-weight:800;line-height:1.35;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .laundry-atelier-dialog .la-price>p{font-size:.75rem;line-height:1.85;margin:0;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-money-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 11px}
+:root .iphone-shell .laundry-atelier-dialog .la-field{display:block;margin:10px 0;font-size:.75rem;line-height:1.9;color:var(--la-ink);font-weight:700}
+:root .iphone-shell .laundry-atelier-dialog .la-field :is(input,select,textarea){display:block;width:100%;min-height:48px;border:1px solid var(--la-line);border-radius:11px;padding:11px 10px;margin-top:7px;font-size:1rem;line-height:1.5;background:var(--la-paper);color:var(--la-ink);box-shadow:none}
+:root .iphone-shell .laundry-atelier-dialog .la-field select{padding-right:26px}
+:root .iphone-shell .laundry-atelier-dialog .la-empty{padding:25px 16px;border:1px dashed var(--la-line);border-radius:18px;background:var(--la-glass);text-align:center;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-empty>svg{margin:auto;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-empty h3{font-size:1rem;line-height:1.8;margin:12px 0 7px;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-empty p{font-size:.75rem;line-height:1.9}
+:root .iphone-shell .laundry-atelier-dialog .la-session-note{padding-top:8px;margin:25px 0 0;border-top:1px solid var(--la-line);font-size:.6875rem;line-height:1.9;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-session-note>summary{min-height:44px;padding:10px 0;color:var(--la-muted);font-weight:650;cursor:pointer}
+:root .iphone-shell .laundry-atelier-dialog .la-session-note p{margin:5px 0 10px}
+:root .iphone-shell .laundry-atelier-dialog .life-details{margin:20px 0;color:var(--la-muted);font-size:.75rem;line-height:1.9}
+:root .iphone-shell .laundry-atelier-dialog .life-details>summary{min-height:44px;color:var(--la-label);padding:10px 0;line-height:1.8;font-weight:700}
+:root .iphone-shell .laundry-atelier-dialog .everyday-export-preview{padding:13px 12px;border:1px solid var(--la-line);border-radius:12px;background:var(--la-paper);color:var(--la-ink);font-size:.8125rem;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+
+@container laundry (max-width:305px){:root .iphone-shell .laundry-studio .la-feature{padding:16px 11px 15px 14px;grid-template-columns:minmax(0,1fr) 44%}:root .iphone-shell .laundry-studio .la-feature-copy>strong{font-size:1.25rem}:root .iphone-shell .laundry-studio .la-pill{font-size:.46875rem;gap:3px}:root .iphone-shell .laundry-studio .la-story-grid{gap:11px}:root .iphone-shell .laundry-studio .la-story{padding-inline:11px}:root .iphone-shell .laundry-studio .la-story>strong{font-size:.9375rem}:root .iphone-shell .laundry-studio .la-utility{grid-template-columns:61px minmax(0,1fr) 16px;gap:9px;padding-left:6px}:root .iphone-shell .laundry-studio .la-utility>.la-art{width:65px;height:70px}:root .iphone-shell .laundry-studio .la-utility strong{font-size:.875rem}}
+@media(max-width:330px){:root .iphone-shell .laundry-atelier-dialog .la-choices{grid-template-columns:minmax(0,1fr)}:root .iphone-shell .laundry-atelier-dialog .la-money-fields{grid-template-columns:minmax(0,1fr)}}
+@media(hover:hover){:root .iphone-shell .laundry-studio :is(.la-feature,.la-story,.la-utility):hover{border-color:var(--la-label);box-shadow:0 10px 30px var(--la-shadow)}}
+@media(prefers-reduced-motion:reduce){:root .iphone-shell :is(.laundry-studio,.laundry-atelier-dialog) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce){:root .iphone-shell :is(.laundry-studio .la-feature,.laundry-studio .la-story,.laundry-studio .la-utility,.life-editor.laundry-atelier-dialog){background:var(--la-paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .iphone-shell :is(.laundry-studio .la-feature,.laundry-studio .la-story,.laundry-studio .la-utility,.life-editor.laundry-atelier-dialog){background:var(--la-paper)}}
+
+/* Shop item counts support a concrete handover note; they are separate from billed kilograms. */
+:root .iphone-shell .laundry-atelier-dialog .la-inventory{border:1px solid var(--la-line);border-radius:18px;margin:23px 0;background:var(--la-glass);overflow:hidden}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 13px;list-style:none;cursor:pointer;min-height:65px}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory>summary>span{flex:1}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory>summary strong{display:block;font-size:.875rem;line-height:1.8;font-weight:750;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory>summary small{display:block;margin-top:4px;font-size:.6875rem;line-height:1.85;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory>summary>svg{flex:none;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory[open]>summary>svg{transform:rotate(180deg)}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory-body{padding:0 13px 8px;border-top:1px solid var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory-total{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 13px;padding:9px 0;margin-top:8px;border-top:1px dashed var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory-total>strong{font-size:.8125rem;line-height:1.8;color:var(--la-label);font-weight:800}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory-error{font-size:.75rem;line-height:1.9;color:var(--la-stop);margin:10px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-inventory input[aria-invalid=true]{border-color:var(--la-stop);outline-color:var(--la-stop)}
+
+/* Linked tools return to the selected source guide while preserving its draft and scroll. */
+:root .iphone-shell .laundry-atelier-dialog .la-return-context{display:flex;align-items:center;gap:11px;width:100%;padding:12px;margin:0 0 16px;min-height:59px;text-align:left;border:1px solid var(--la-line);border-radius:14px;background:var(--la-glass);color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-return-context>svg{flex:none}
+:root .iphone-shell .laundry-atelier-dialog .la-return-context small{display:block;font-size:.53125rem;line-height:1.8;letter-spacing:.025em;color:var(--la-muted);font-weight:750}
+:root .iphone-shell .laundry-atelier-dialog .la-return-context strong{display:block;margin-top:4px;font-size:.8125rem;line-height:1.8;font-weight:750;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-next-actions{margin:22px 0;padding-top:9px;border-top:1px solid var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog .la-next-actions h4{font-size:.875rem;font-weight:800;line-height:1.8;margin:12px 0;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-next-actions>.la-full{margin:6px 0}
+
+/* Illustrated additions use the same Aurora surfaces and readable glass tokens. */
+:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature){display:grid;grid-template-columns:41% minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:14px 16px 14px 9px;margin:13px 0;min-height:170px;text-align:left;border:1px solid var(--la-card-edge);border-radius:24px;background:radial-gradient(ellipse at 0 60%,var(--la-aura),transparent 78%),var(--la-glass);box-shadow:inset 0 1px 0 #ffffff50,0 8px 25px var(--la-shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--la-ink);cursor:pointer}
+:root .iphone-shell .laundry-studio .la-wide-tool[data-tone=sage]{background:radial-gradient(ellipse at 0 60%,var(--la-green),transparent 78%),var(--la-glass)}
+:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>.la-art{width:112%;aspect-ratio:1;margin-left:-4%;transform:rotate(-2deg)}
+:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>span:not(.la-art){display:block}
+:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>span>small{display:block;font-size:.5rem;line-height:1.85;letter-spacing:.025em;color:var(--la-label);font-weight:800}
+:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>span>strong{display:block;font-size:1.1875rem;line-height:1.4;letter-spacing:-.035em;font-weight:850;margin:8px 0;color:var(--la-ink)}
+:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>span>span{display:block;font-size:.71875rem;line-height:1.85;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>span>b{display:flex;align-items:center;gap:5px;margin-top:11px;font-size:.65625rem;line-height:1.8;color:var(--la-label);font-weight:800}
+:root .iphone-shell .laundry-studio .la-care-feature{grid-template-columns:minmax(0,1fr) 47%;padding:17px 8px 17px 17px;margin-top:28px;background:radial-gradient(ellipse at 100% 50%,var(--la-peach),transparent 83%),var(--la-glass);overflow:hidden}
+:root .iphone-shell .laundry-studio .la-care-feature>.la-art{width:111%;margin-left:-6%;transform:rotate(2deg)}
+:root .iphone-shell .laundry-studio .la-receipt-entry{display:grid;grid-template-columns:27px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;padding:17px 14px;margin:15px 0;border:1px dashed var(--la-label);border-radius:19px;background:var(--la-blue-soft);color:var(--la-label);text-align:left}
+:root .iphone-shell .laundry-studio .la-receipt-entry strong{display:block;font-size:.875rem;line-height:1.8;font-weight:800}
+:root .iphone-shell .laundry-studio .la-receipt-entry small{display:block;font-size:.6875rem;line-height:1.85;color:var(--la-muted);margin-top:4px}
+:root .iphone-shell .laundry-atelier-dialog .la-pair-fields{display:grid;gap:17px;margin:20px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-garment{min-width:0;margin:0;padding:5px 13px 14px;border:1px solid var(--la-line);border-radius:18px;background:var(--la-glass)}
+:root .iphone-shell .laundry-atelier-dialog .la-garment>legend{padding:0 7px;color:var(--la-label);font-size:.875rem;font-weight:800;line-height:1.8}
+:root .iphone-shell .laundry-atelier-dialog .la-garment>legend>span{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border-radius:50%;background:var(--la-blue-soft);margin-right:8px;font-size:.625rem;font-variant-numeric:tabular-nums}
+:root .iphone-shell .laundry-atelier-dialog .la-confirm-line{display:flex;gap:12px;align-items:flex-start;margin:20px 0;padding:14px 12px;border:1px solid var(--la-line);border-radius:14px;background:var(--la-glass);color:var(--la-ink);font-size:.8125rem;line-height:1.9}
+:root .iphone-shell .laundry-atelier-dialog .la-confirm-line>input{width:23px;height:23px;margin-top:3px;flex:none;accent-color:#345bdd}
+:root .iphone-shell .laundry-atelier-dialog .la-field input[aria-invalid=true]{border-color:var(--la-stop)}
+:root .iphone-shell .laundry-atelier-dialog .la-input-caption{display:block;margin-top:8px;color:var(--la-muted);font-size:.6875rem;line-height:1.9;font-weight:500}
+:root .iphone-shell .laundry-atelier-dialog .la-dose-result{margin:23px 0;padding:21px 16px;border:1px solid var(--la-line);border-radius:23px;background:radial-gradient(ellipse at 100% 0,var(--la-green),transparent 75%),var(--la-glass);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-dose-result>strong{display:block;font-size:2.75rem;font-weight:850;letter-spacing:-.05em;line-height:1.5;margin:4px 0;font-variant-numeric:tabular-nums}
+:root .iphone-shell .laundry-atelier-dialog .la-dose-result>strong>small{font-size:1.125rem;letter-spacing:0;font-weight:650}
+:root .iphone-shell .laundry-atelier-dialog .la-dose-result>p{font-size:.8125rem;line-height:1.9;margin:7px 0 0}
+:root .iphone-shell .laundry-atelier-dialog .la-dose-result>p>span{color:var(--la-muted);font-size:.71875rem}
+:root .iphone-shell .laundry-atelier-dialog .la-cost-summary{border-top:1px solid var(--la-line);padding:8px 0 13px;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-cost-summary p{font-size:.8125rem;line-height:1.9;margin:11px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-cost-summary strong{color:var(--la-label);font-weight:800}
+:root .iphone-shell .laundry-atelier-dialog .la-cost-summary small{font-size:.6875rem;line-height:1.9;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-care-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:19px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-care-picker>button{display:flex;align-items:flex-start;gap:8px;min-height:73px;padding:12px 9px;text-align:left;border:1px solid var(--la-line);border-radius:13px;background:var(--la-glass);font-size:.75rem;line-height:1.8;font-weight:650;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-care-picker>button>span{flex:1}
+:root .iphone-shell .laundry-atelier-dialog .la-care-picker>button>svg{flex:none;margin-top:3px;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-care-picker>button[aria-pressed=true]{background:var(--la-blue-soft);border-color:var(--la-label);box-shadow:inset 0 0 0 1px var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-care-detail{padding:18px 0 0;margin-top:23px;border-top:1px solid var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog .la-care-detail>h3{font-size:1.375rem;line-height:1.55;font-weight:850;letter-spacing:-.04em;color:var(--la-ink);margin:8px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-status{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--la-line);border-radius:12px;padding:13px 11px;font-size:.75rem;line-height:1.9;color:var(--la-label);background:var(--la-blue-soft)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-status>svg{flex:none;margin-top:4px}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-card{display:grid;grid-template-columns:37px minmax(0,1fr) 17px;align-items:center;gap:10px;width:100%;padding:16px 12px;margin:12px 0;text-align:left;border:1px solid var(--la-line);border-radius:17px;background:var(--la-glass);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-card strong{display:block;font-size:.875rem;line-height:1.8;font-weight:800}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-card small{display:block;font-size:.6875rem;line-height:1.9;color:var(--la-muted);margin-top:3px}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-icon{display:flex;align-items:center;justify-content:center;background:var(--la-blue-soft);width:37px;height:43px;border-radius:10px;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-heading{border:1px solid var(--la-line);border-radius:20px;padding:18px 14px;margin:14px 0 24px;background:linear-gradient(130deg,var(--la-blue-soft),var(--la-soft));color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-heading>h3{font-size:1.3125rem;line-height:1.6;letter-spacing:-.035em;font-weight:850;margin:9px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-heading>p{font-size:.8125rem;line-height:1.9;margin:8px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-heading>small{font-size:.6875rem;line-height:1.85;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-heading .la-receipt-note{white-space:pre-wrap;margin-top:17px;padding-top:12px;border-top:1px solid var(--la-line);font-size:.75rem}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-compare{padding:16px 13px;border:1px solid var(--la-line);border-radius:18px;background:var(--la-glass);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-compare h4{font-size:1rem;line-height:1.75;font-weight:800;margin:8px 0 14px}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-count{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid var(--la-line)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-count>span{flex:1}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-count strong{display:block;font-size:.8125rem;font-weight:750;line-height:1.8}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-count small{display:block;font-size:.6875rem;line-height:1.85;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-count input{width:67px;min-height:48px;border:1px solid var(--la-line);border-radius:11px;font-size:1rem;padding:11px;text-align:center;font-variant-numeric:tabular-nums;background:var(--la-paper);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-count input[aria-invalid=true]{border-color:var(--la-stop)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-difference{border-top:1px dashed var(--la-line);padding-top:13px;font-size:.8125rem;line-height:1.9;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-receipt-difference p{font-size:.75rem;color:var(--la-muted);margin:6px 0 0}
+:root .iphone-shell .laundry-atelier-dialog .la-delete-confirm{border:1px solid var(--la-line);border-radius:14px;padding:13px;margin:20px 0;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-delete-confirm p{font-size:.75rem;line-height:1.9;margin:0 0 13px}
+:root .iphone-shell .laundry-atelier-dialog .la-delete-confirm button{margin:4px 7px 4px 0}
+@container laundry (max-width:305px){:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature){gap:8px;padding-right:12px}:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>span>strong{font-size:1.0625rem}:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature)>span>small{font-size:.46875rem}}
+@media(max-width:330px){:root .iphone-shell .laundry-atelier-dialog .la-care-picker{grid-template-columns:minmax(0,1fr)}}
+@media(hover:hover){:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature):hover{border-color:var(--la-label);box-shadow:0 10px 30px var(--la-shadow)}}
+@media(prefers-reduced-transparency:reduce){:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature){background:var(--la-paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .iphone-shell .laundry-studio :is(.la-wide-tool,.la-care-feature){background:var(--la-paper)}}
+
+/* Find a tool quickly; the situation shelf shows one illustrated route at a time. */
+:root .iphone-shell .laundry-studio .la-directory-search{margin:0 0 22px}
+:root .iphone-shell .laundry-studio .la-directory-search .la-search{display:flex;align-items:center;gap:10px;width:100%;padding:5px 6px 5px 15px;margin:0;min-height:56px;border:1px solid var(--la-line);border-radius:18px;background:var(--la-glass);box-shadow:0 3px 12px var(--la-shadow);color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-directory-search .la-search:focus-within{border-color:var(--la-label);box-shadow:0 0 0 3px var(--la-blue-soft)}
+:root .iphone-shell .laundry-studio .la-directory-search .la-search-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+:root .iphone-shell .laundry-studio .la-directory-search .la-search input{flex:1;display:block;width:100%;min-width:0;min-height:44px;padding:9px 0;margin:0;border:0;border-radius:0;background:transparent;color:var(--la-ink);font-size:16px;font-weight:500;line-height:1.5;box-shadow:none;outline:0;appearance:none;-webkit-appearance:none}
+:root .iphone-shell .laundry-studio .la-directory-search .la-search input:focus-visible{outline:0;box-shadow:none}
+:root .iphone-shell .laundry-studio .la-directory-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+:root .iphone-shell .laundry-studio .la-directory-search input::placeholder{color:var(--la-muted);font-size:.8125rem;opacity:1}
+:root .iphone-shell .laundry-studio .la-directory-search .la-search>svg{flex:none}
+:root .iphone-shell .laundry-studio .la-directory-search .la-clear-search{display:grid;place-items:center;flex:none;width:44px;min-height:44px;padding:0;border:0;border-radius:13px;background:var(--la-soft);color:var(--la-muted);cursor:pointer}
+:root .iphone-shell .laundry-studio .la-search-suggestions{margin-top:14px}
+:root .iphone-shell .laundry-studio .la-search-suggestions>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px}
+:root .iphone-shell .laundry-studio .la-search-suggestions h4{font-size:.8125rem;line-height:1.5;font-weight:750;color:var(--la-ink);margin:0}
+:root .iphone-shell .laundry-studio .la-search-suggestions>header>span{display:flex;align-items:center;gap:2px;font-size:.625rem;line-height:1.6;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-suggestion-rail{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc((100% - 28px)/2);gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding-inline:2px;scrollbar-width:none;padding:3px 2px 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 2px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(90deg,transparent,#000 2px,#000 calc(100% - 12px),transparent)}
+:root .iphone-shell .laundry-studio .la-suggestion-rail::-webkit-scrollbar{display:none}
+:root .iphone-shell .laundry-studio .la-suggestion-rail>button{display:flex;align-items:center;gap:8px;scroll-snap-align:start;min-height:53px;padding:8px;text-align:left;border:1px solid var(--la-card-edge);border-radius:15px;background:var(--la-glass);box-shadow:0 2px 6px var(--la-shadow);color:var(--la-ink);cursor:pointer}
+:root .iphone-shell .laundry-studio .la-suggestion-rail>button>span{display:grid;place-items:center;flex:none;width:30px;height:32px;border-radius:10px;background:var(--la-soft);color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-suggestion-rail>button[data-tone=sage]>span{background:var(--la-green)}
+:root .iphone-shell .laundry-studio .la-suggestion-rail>button[data-tone=peach]>span{background:var(--la-peach)}
+:root .iphone-shell .laundry-studio .la-suggestion-rail>button>strong{flex:1;font-size:.78125rem;line-height:1.5;font-weight:650;white-space:nowrap;letter-spacing:-.025em}
+:root .iphone-shell .laundry-studio .la-suggestion-rail>button>svg{flex:none;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-suggestion-rail>button[data-editorial]>strong{white-space:normal;overflow-wrap:anywhere;min-width:0}
+:root .iphone-shell .laundry-studio .la-suggestion-rail .la-editorial-icon{width:30px;height:32px;object-fit:cover;border-radius:10px}
+:root .iphone-shell .laundry-studio .la-editorial-save{display:flex;align-items:center;justify-content:flex-end;margin-top:12px}
+:root .iphone-shell .laundry-studio .la-editorial-save button{min-height:44px}
+:root .iphone-shell .laundry-studio .la-directory-search .la-full{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:46px;margin:12px 0 0;padding:10px 12px;border:1px solid var(--la-line);border-radius:13px;background:var(--la-paper);color:var(--la-label);font-size:.8125rem;line-height:1.6;font-weight:700}
+:root .iphone-shell .laundry-studio .la-search-count{font-size:.8125rem;line-height:1.7;color:var(--la-muted);margin:17px 2px 10px}
+:root .iphone-shell .laundry-studio .la-search-count>strong{color:var(--la-label);font-weight:800}
+:root .iphone-shell .laundry-studio .la-search-hits{display:grid;gap:9px;padding:0;margin:0;list-style:none}
+:root .iphone-shell .laundry-studio .la-search-hits>li>button{display:flex;align-items:center;justify-content:space-between;gap:11px;width:100%;min-height:104px;padding:14px 12px;text-align:left;border:1px solid var(--la-card-edge);border-radius:18px;background:var(--la-glass);box-shadow:0 4px 16px var(--la-shadow);color:var(--la-ink);cursor:pointer}
+:root .iphone-shell .laundry-studio .la-search-hits .la-hit-icon{display:grid;place-items:center;align-self:flex-start;flex:none;width:39px;height:41px;margin-top:3px;border-radius:13px;background:var(--la-blue-soft);color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-search-hits .la-hit-icon[data-kind=stain]{background:var(--la-peach)}
+:root .iphone-shell .laundry-studio .la-search-hits .la-hit-icon[data-kind=care]{background:var(--la-green)}
+:root .iphone-shell .laundry-studio .la-search-hits .la-hit-copy{flex:1}
+:root .iphone-shell .laundry-studio .la-search-hits small{display:block;font-size:.625rem;line-height:1.5;font-weight:700;color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-search-hits strong{display:block;font-size:.875rem;line-height:1.55;font-weight:750;margin:3px 0 4px}
+:root .iphone-shell .laundry-studio .la-search-hits .la-hit-copy>span{display:block;font-size:.75rem;line-height:1.65;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-search-hits svg{flex:none;color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-search-empty{display:grid;grid-template-columns:34px minmax(0,1fr);gap:11px;padding:16px 14px;border:1px dashed var(--la-line);border-radius:18px;background:var(--la-glass);color:var(--la-ink)}
+:root .iphone-shell .laundry-studio .la-search-empty>span{display:grid;place-items:center;width:34px;height:37px;border-radius:11px;background:var(--la-soft);color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-search-empty strong{font-size:.875rem;line-height:1.5;font-weight:700}
+:root .iphone-shell .laundry-studio .la-search-empty p{font-size:.75rem;line-height:1.7;margin:5px 0 0;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-search-empty>button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--la-line);border-radius:12px;background:var(--la-paper);color:var(--la-label);font-size:.8125rem;font-weight:700}
+@container laundry (max-width:320px){:root .iphone-shell .laundry-studio .la-suggestion-rail{grid-auto-columns:165px}}
+:root .iphone-shell .laundry-studio .la-situation-spotlight{margin:26px 0}
+:root .iphone-shell .laundry-studio .la-situation-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border:1px solid var(--la-line);border-radius:14px;background:var(--la-glass)}
+:root .iphone-shell .laundry-studio .la-situation-tabs>button{padding:9px 5px;min-height:44px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--la-muted);font-size:.6875rem;line-height:1.75;font-weight:750}
+:root .iphone-shell .laundry-studio .la-situation-tabs>button[aria-pressed=true]{border-color:var(--la-label);background:var(--la-blue-soft);color:var(--la-label);box-shadow:0 2px 7px var(--la-shadow)}
+:root .iphone-shell .laundry-studio .la-situation-card{display:grid;grid-template-columns:minmax(0,1fr) 44%;align-items:center;gap:8px;min-height:210px;width:100%;padding:20px 9px 20px 17px;margin-top:12px;overflow:hidden;text-align:left;border:1px solid var(--la-card-edge);border-radius:25px;background:radial-gradient(ellipse at 100% 30%,var(--la-peach),transparent 83%),var(--la-glass);box-shadow:inset 0 1px 0 #ffffff50,0 8px 25px var(--la-shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--la-ink)}
+:root .iphone-shell .laundry-studio .la-situation-card[data-kind=rescue]{background:radial-gradient(ellipse at 100% 30%,var(--la-aura),transparent 83%),var(--la-glass)}
+:root .iphone-shell .laundry-studio .la-situation-card[data-kind=compare]{background:radial-gradient(ellipse at 100% 30%,var(--la-green),transparent 83%),var(--la-glass)}
+:root .iphone-shell .laundry-studio .la-situation-card>.la-art{width:117%;aspect-ratio:1;margin-left:-5%;transform:rotate(2deg)}
+:root .iphone-shell .laundry-studio .la-situation-copy{position:relative;z-index:1}
+:root .iphone-shell .laundry-studio .la-situation-copy>small{display:block;font-size:.5rem;line-height:1.9;font-weight:800;letter-spacing:.02em;color:var(--la-label)}
+:root .iphone-shell .laundry-studio .la-situation-copy>strong{display:block;font-size:1.3125rem;line-height:1.4;font-weight:850;letter-spacing:-.04em;margin:9px 0;color:var(--la-ink)}
+:root .iphone-shell .laundry-studio .la-situation-copy>span{display:block;font-size:.71875rem;line-height:1.85;color:var(--la-muted)}
+:root .iphone-shell .laundry-studio .la-situation-copy>b{display:flex;align-items:center;gap:7px;font-size:.6875rem;line-height:1.8;color:var(--la-label);font-weight:800;margin-top:13px}
+:root .iphone-shell .laundry-atelier-dialog .la-progress[data-steps="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+:root .iphone-shell .laundry-atelier-dialog .la-progress[data-steps="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root .iphone-shell .laundry-atelier-dialog .la-situation-wizard .la-choices{grid-template-columns:minmax(0,1fr)}
+:root .iphone-shell .laundry-atelier-dialog .la-situation-wizard .la-choices>button{min-height:62px}
+:root .iphone-shell .laundry-atelier-dialog .la-inline-total{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:16px 12px;margin:20px 0;border:1px dashed var(--la-label);border-radius:14px;background:var(--la-blue-soft);color:var(--la-label);font-size:.75rem;line-height:1.9}
+:root .iphone-shell .laundry-atelier-dialog .la-inline-total>strong{font-size:1rem;font-variant-numeric:tabular-nums;font-weight:850}
+:root .iphone-shell .laundry-atelier-dialog .la-comparison-totals{display:grid;gap:12px;margin:21px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-comparison-totals>article{padding:17px 13px;border:1px solid var(--la-line);border-radius:17px;background:linear-gradient(120deg,var(--la-blue-soft),var(--la-glass));color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier-dialog .la-comparison-totals article>span{display:block;font-size:.5625rem;line-height:1.85;font-weight:800;letter-spacing:.035em;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier-dialog .la-comparison-totals strong{display:block;font-size:1.75rem;line-height:1.5;letter-spacing:-.045em;font-weight:850;font-variant-numeric:tabular-nums;margin:7px 0}
+:root .iphone-shell .laundry-atelier-dialog .la-comparison-totals small{display:block;font-size:.71875rem;line-height:1.9;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier-dialog .la-comparison-time{padding:14px 12px;margin:20px 0;border:1px solid var(--la-line);border-radius:13px;background:var(--la-glass);font-size:.8125rem;line-height:1.9;color:var(--la-ink)}
+@container laundry (max-width:305px){:root .iphone-shell .laundry-studio .la-situation-copy>strong{font-size:1.125rem}:root .iphone-shell .laundry-studio .la-situation-copy>small{font-size:.46875rem}:root .iphone-shell .laundry-studio .la-situation-card{padding-left:13px}}
+@media(hover:hover){:root .iphone-shell .laundry-studio :is(.la-situation-card,.la-search-hits>li>button):hover{border-color:var(--la-label);box-shadow:0 10px 30px var(--la-shadow)}}
+@media(prefers-reduced-transparency:reduce){:root .iphone-shell .laundry-studio .la-situation-card{background:var(--la-paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .iphone-shell .laundry-studio .la-situation-card{background:var(--la-paper)}}
+
+/* Keep search from discarding the independent timer's input. */
+:root .iphone-shell .laundry-studio .la-home-tools[hidden]{display:none}
+:root .iphone-shell .laundry-atelier .la-timer-settings>.la-timer-error{color:var(--la-stop)}
+:root .iphone-shell .laundry-atelier .la-timer-presets>button[aria-pressed=true]{border-color:var(--la-label);box-shadow:inset 0 0 0 1px var(--la-label)}
+
+/* Optional records and garment care use the same palette and card rhythm as the tools. */
+:root .iphone-shell .laundry-atelier :is(.lf-optional,.wc-mode-laundry,.wc-mode-laundry *){box-sizing:border-box;min-width:0}
+:root .iphone-shell .laundry-atelier :is(.lf-optional,.wc-mode-laundry) :is(button,summary){font-family:inherit;touch-action:manipulation;cursor:pointer}
+:root .iphone-shell .laundry-atelier :is(.lf-optional,.wc-mode-laundry) :is(button,summary):focus-visible{outline:2px solid var(--la-label);outline-offset:3px}
+:root .iphone-shell .laundry-atelier .lf-optional{margin:18px 0 28px}
+:root .iphone-shell .laundry-atelier .lf-optional-details{border:1px solid var(--la-card-edge);border-radius:22px;background:linear-gradient(115deg,var(--la-blue-soft),transparent 78%),var(--la-glass);box-shadow:inset 0 1px 0 #ffffff50,0 7px 22px var(--la-shadow)}
+:root .iphone-shell .laundry-atelier .lf-optional-details>summary{gap:11px;padding:13px 12px 13px 9px;min-height:110px;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .lf-optional-details>summary>.lf-optional-art{display:block;flex:none;width:68px;height:76px}
+:root .iphone-shell .laundry-atelier .lf-optional-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 5px var(--la-shadow))}
+:root .iphone-shell .laundry-atelier .lf-optional-details>summary>.lf-optional-copy{display:grid;gap:4px;flex:1}
+:root .iphone-shell .laundry-atelier .lf-optional-kicker{font-size:.59375rem;line-height:1.7;letter-spacing:.035em;font-weight:800;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .lf-optional-details>summary strong{font-size:1rem;line-height:1.5;font-weight:800;letter-spacing:-.025em}
+:root .iphone-shell .laundry-atelier .lf-optional-details>summary small{font-size:.75rem;line-height:1.7;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier .lf-optional-details>summary>svg{box-sizing:content-box;padding:7px;border:1px solid var(--la-line);border-radius:50%;background:var(--la-paper);color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .lf-optional-details[open]>summary>svg{transform:rotate(180deg)}
+:root .iphone-shell .laundry-atelier .lf-workspace{--lf-paper:var(--la-paper);--lf-ink:var(--la-ink);--lf-muted:var(--la-muted);--lf-line:var(--la-line);--lf-mint:var(--la-blue-soft);--lf-yellow:var(--la-aura)}
+:root .iphone-shell .laundry-atelier .lf-optional-details>.lf-workspace{padding:17px 15px 19px;border-color:var(--la-line);gap:14px}
+:root .iphone-shell .laundry-atelier .lf-optional-details .lf-heading h3{font-size:1.125rem;line-height:1.5;margin:0 0 7px}
+:root .iphone-shell .laundry-atelier .lf-optional-details :is(.lf-heading p,.lf-optional-help){font-size:.8125rem;line-height:1.8;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier .lf-optional-help{padding:12px;border:1px solid var(--la-line);border-radius:13px;background:var(--la-paper)}
+:root .iphone-shell .laundry-atelier .lf-optional .lf-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+:root .iphone-shell .laundry-atelier .lf-optional :is(.lf-primary,.lf-secondary){min-height:46px;font-size:.8125rem;border-radius:13px;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .lf-optional .lf-primary{background:var(--la-aura);border-color:var(--la-line)}
+:root .iphone-shell .laundry-atelier .lf-optional .lf-secondary{background:var(--la-paper)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry,:root .iphone-shell .laundry-atelier .wc-mode-laundry :is(.wc-guide-card,.wc-run-card){--wc-paper:var(--la-paper);--wc-ink:var(--la-ink);--wc-muted:var(--la-muted);--wc-line:var(--la-line);--wc-mint:var(--la-green);--wc-blue:var(--la-blue-soft);--wc-lilac:var(--la-aura);--wc-yellow:var(--la-aura);color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry{margin:28px 0}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry>.wc-section-heading{gap:12px;margin:0 1px 16px}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-section-heading h3{font-size:1.3125rem;line-height:1.4;letter-spacing:-.04em;font-weight:800;margin:5px 0 7px;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-kicker{font-size:.59375rem;line-height:1.8;letter-spacing:.035em;font-weight:800;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-section-heading p{font-size:.8125rem;line-height:1.8;margin:0;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .la-care-art{display:block;flex:none;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 5px 6px var(--la-shadow))}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 28px}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick>button{position:relative;gap:6px;padding:14px 13px;border:1px solid var(--la-card-edge);border-radius:22px;background:radial-gradient(ellipse at 70% 0,var(--la-green),transparent 90%),var(--la-glass);box-shadow:inset 0 1px 0 #ffffff50,0 7px 22px var(--la-shadow)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick>button:nth-child(2){background:radial-gradient(ellipse at 70% 0,var(--la-aura),transparent 90%),var(--la-glass)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick>button>svg{width:74px;height:70px;align-self:center;margin-bottom:5px;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick strong{font-size:.96875rem;line-height:1.5;letter-spacing:-.025em;overflow-wrap:anywhere}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick small{font-size:.71875rem;line-height:1.7;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .la-care-action{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:auto;padding-top:11px;font-size:.6875rem;line-height:1.7;font-weight:750;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .la-care-action>svg{flex:none;width:15px;height:15px}
+:root .iphone-shell .laundry-atelier .la-care-library{margin-top:28px}
+:root .iphone-shell .laundry-atelier .la-care-library>.wc-section-heading{align-items:flex-start;gap:15px;margin:0 1px 16px}
+:root .iphone-shell .laundry-atelier .la-care-notebook{display:block;flex:none;width:82px;height:82px;object-fit:contain;filter:drop-shadow(0 5px 6px var(--la-shadow))}
+:root .iphone-shell .laundry-atelier .wc-mode-laundry .la-care-quick-art{display:block;width:96px;height:90px;object-fit:contain;align-self:center;margin:0 0 5px;filter:drop-shadow(0 5px 6px var(--la-shadow))}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-guide-rail{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:0;overflow:visible}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-guide-card{display:grid;grid-template-columns:68px minmax(0,1fr) 17px;align-items:center;gap:12px;min-height:122px;width:100%;padding:13px 12px 13px 9px;border:1px solid var(--la-card-edge);border-radius:21px;background:linear-gradient(110deg,var(--la-blue-soft),transparent 78%),var(--la-glass);box-shadow:inset 0 1px 0 #ffffff50,0 6px 20px var(--la-shadow)}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-guide-card:nth-child(even){background:linear-gradient(110deg,var(--la-peach),transparent 78%),var(--la-glass)}
+:root .iphone-shell .laundry-atelier .la-care-library .la-care-card-art{display:block;height:78px;width:68px;object-fit:contain;filter:drop-shadow(0 5px 6px var(--la-shadow))}
+:root .iphone-shell .wc-dialog .laundry-atelier-article-art{display:block;width:100%;height:170px;object-fit:contain;margin:0 auto 16px;filter:drop-shadow(0 5px 7px #3d346c16)}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-guide-card>.wc-card-copy{gap:5px}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-card-copy>small{font-size:.625rem;line-height:1.7;font-weight:650;color:var(--la-label)}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-card-copy>strong{font-size:.96875rem;line-height:1.5;letter-spacing:-.025em;color:var(--la-ink)}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-card-copy>span{font-size:.75rem;line-height:1.75;color:var(--la-muted)}
+:root .iphone-shell .laundry-atelier .la-care-library .wc-guide-card>svg:last-child{align-self:center;color:var(--la-label)}
+@media(max-width:360px){:root .iphone-shell .laundry-atelier .lf-optional-details>summary{gap:8px}:root .iphone-shell .laundry-atelier .lf-optional-details>summary>.lf-optional-art{width:52px;height:65px}:root .iphone-shell .laundry-atelier .wc-mode-laundry .la-care-art{width:70px;height:78px}:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick{gap:9px}:root .iphone-shell .laundry-atelier .wc-mode-laundry .wc-quick>button{padding:13px 10px}:root .iphone-shell .laundry-atelier .la-care-library .wc-guide-card{grid-template-columns:52px minmax(0,1fr) 16px;gap:9px}:root .iphone-shell .laundry-atelier .la-care-library .la-care-card-art{width:52px;height:68px}:root .iphone-shell .laundry-atelier .la-care-notebook{width:66px;height:74px}}
+
+/* Keep the compact v490 cover; enlarge its contents within the existing footprint. */
+:root .iphone-shell .laundry-atelier .laundry-genz-cover{margin-bottom:0;padding:12px 15px}
+:root .iphone-shell .laundry-atelier .laundry-genz-cover-focus{grid-template-columns:minmax(0,1fr) min(34%,112px);margin:8px 0 0}
+:root .iphone-shell .laundry-atelier .laundry-genz-cover-focus h2{font-size:1.8rem;line-height:1.1;margin-bottom:2.75px}
+:root .iphone-shell .laundry-atelier .laundry-genz-cover-art>img{transform:rotate(3deg) scale(1.12);transform-origin:center}
+:root .iphone-shell .laundry-atelier .laundry-genz-cover-focus p{font-size:.8125rem;line-height:1.55}
+:root .iphone-shell .laundry-atelier .laundry-genz-stamp{transform:scale(.7);transform-origin:bottom right}
+:root .iphone-shell .laundry-studio{margin-top:23px}

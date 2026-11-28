@@ -1,0 +1,339 @@
+/* Working surfaces for the seven everyday pages. The app's existing glass,
+   cobalt icons and yellow actions carry through without a second page hero. */
+.workspace-v69 {
+  --life-surface: rgba(255,255,255,.82);
+  --life-soft: rgba(232,237,247,.75);
+  --life-border: rgba(41,56,87,.09);
+  --life-text: #192235;
+  --life-muted: #606b7e;
+  --life-accent: #3c55da;
+  --life-tint: #eaf0ff;
+  --workspace-shadow: 0 6px 22px #34496e07, inset 0 1px 0 #ffffffaa;
+  padding-top: 16px;
+  line-height: 1.5;
+}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .workspace-v69 {
+  --life-surface: rgba(31,37,51,.88);
+  --life-soft: rgba(48,57,76,.8);
+  --life-border: rgba(222,231,255,.1);
+  --life-text: #f0f3fa;
+  --life-muted: #b3bdce;
+  --life-accent: #acbeff;
+  --life-tint: #2a3654;
+  --workspace-shadow: 0 6px 22px #0000000d, inset 0 1px 0 #ffffff05;
+}
+.workspace-v69 :is(h2,h3,p) { overflow-wrap: anywhere; }
+.workspace-v69 h2 { font-size: 1.4rem; line-height: 1.3; letter-spacing: -.035em; }
+.workspace-v69 h3 { font-size: 1.0625rem; line-height: 1.4; letter-spacing: -.02em; }
+.workspace-v69 .life-card { border-radius: 22px; padding: 18px; box-shadow: var(--workspace-shadow); }
+.workspace-v69 .life-primary { box-shadow: none; background: #ffda46; color: #24283b; border: 1px solid #edc530; border-radius: 14px; min-height: 44px; padding: 11px 15px; }
+.workspace-v69 .life-secondary { background: var(--life-surface); box-shadow: none; min-height: 44px; padding: 10px 13px; }
+.workspace-v69 .life-icon { border: 0; border-radius: 50%; width: 42px; height: 42px; background: var(--life-soft); }
+.workspace-v69 :is(.life-primary,.life-secondary,.life-icon,.wallet-record,.life-guide-open) { transition: background .16s ease, transform .16s ease; }
+.workspace-v69 :is(.life-primary,.life-secondary):active { transform: scale(.98); }
+.workspace-v69 .life-section-title { margin: 21px 0 12px; }
+.workspace-v69 .life-caption { font-size: .875rem; line-height: 1.6; }
+.workspace-v69 .life-chips button[aria-pressed="true"],.life-editor .life-chips button[aria-pressed="true"] { background: var(--life-tint); border-color: var(--life-accent); color: var(--life-text); }
+.workspace-v69 .life-search { margin: 0 0 14px; border-radius: 16px; box-shadow: var(--workspace-shadow); min-height: 50px; }
+.workspace-v69 .life-search input { min-width: 0; outline-offset: 0; }
+.workspace-v69 .life-search:focus-within { border-color: var(--life-accent); }
+.workspace-overline { display: block; font-size: .8125rem; line-height: 1.5; font-weight: 550; color: var(--life-muted); }
+.workspace-hint { margin: 12px 1px; font-size: .8125rem; line-height: 1.55; color: var(--life-muted); }
+.workspace-subtitle { margin: 20px 0 12px; }
+.workspace-alert { padding: 13px 15px; background: #fff0e8; color: #a63822; border: 1px solid #e7c3b5; border-radius: 14px; font-size: .875rem; }
+.workspace-segment { display: flex; gap: 3px; padding: 4px; border: 1px solid var(--life-border); background: var(--life-soft); border-radius: 15px; }
+.workspace-segment button { display: flex; align-items: center; justify-content: center; flex: 1; gap: 6px; padding: 9px 10px; min-height: 40px; border-radius: 11px; border: 0; background: transparent; color: var(--life-muted); font-size: .875rem; line-height: 1.3; font-weight: 650; }
+.workspace-segment button[aria-pressed="true"] { background: var(--life-surface); color: var(--life-text); box-shadow: 0 2px 6px #15213d0a; }
+.workspace-progress { height: 5px; overflow: hidden; background: var(--life-soft); border-radius: 10px; }
+.workspace-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--life-accent); transition: width .2s ease; }
+.workspace-app-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; color: #fff; background: linear-gradient(145deg,#678dfb,#4165db); box-shadow: inset 0 1px 0 #ffffff60,0 4px 9px #4165db1a; }
+.workspace-app-icon.tone-green { background: linear-gradient(145deg,#45b895,#1f8b76); }
+.workspace-app-icon.tone-violet { background: linear-gradient(145deg,#b185f5,#7854cf); }
+.workspace-footer { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--life-border); }
+.workspace-footer .life-save { margin: 0; }
+.workspace-footer .life-save-toggle { font-size: .8125rem; min-height: 42px; }
+.workspace-footer .workspace-explanation { margin: 0; }
+.workspace-explanation > summary { color: var(--life-muted); font-size: .8125rem; }
+.workspace-menu { display: grid; gap: 9px; }
+.workspace-menu > button { display: flex; align-items: center; gap: 16px; border: 1px solid var(--life-border); border-radius: 18px; background: var(--life-soft); color: var(--life-text); padding: 17px; text-align: left; min-height: 78px; }
+.workspace-menu > button > svg { color: var(--life-accent); flex: none; }
+.workspace-menu span { display: grid; gap: 4px; }
+.workspace-menu strong { font-size: 1rem; }
+.workspace-menu small { color: var(--life-muted); font-size: .875rem; line-height: 1.5; }
+
+/* Explore: one catalogue with a separate, recognisable tool shelf. */
+.explore-mode { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+.explore-mode .workspace-segment { flex: 1; }
+.life-discovery .life-category-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px; margin: 0 -2px; padding: 3px 2px 10px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.life-discovery .life-category-chips::-webkit-scrollbar { display: none; }
+.life-discovery .life-category-chips button { flex: none; white-space: nowrap; border-radius: 30px; padding: 8px 13px; min-height: 40px; }
+.life-discovery .life-category-chips button[aria-pressed="true"] { color: var(--life-accent); border-color: transparent; background: var(--life-tint); }
+.explore-catalog > .life-section-title { margin-top: 10px; }
+.life-discovery .life-guide-grid { gap: 9px; }
+.life-discovery .life-guide-card { --topic: #4167bd; --topic-bg: #e5edff; border-radius: 20px; box-shadow: var(--workspace-shadow); }
+.life-discovery .topic-home { --topic: #25866f; --topic-bg: #def3eb; }
+.life-discovery .topic-money { --topic: #3d68c4; --topic-bg: #e3edff; }
+.life-discovery .topic-meal { --topic: #af6420; --topic-bg: #fff0d8; }
+.life-discovery .topic-talk { --topic: #9a55a5; --topic-bg: #f3e4fa; }
+.life-discovery .topic-learn { --topic: #7357bf; --topic-bg: #ece7fc; }
+.life-discovery .life-guide-open { display: flex; align-items: flex-start; gap: 13px; padding: 17px 42px 17px 15px; min-height: 124px; }
+.life-discovery .life-guide-symbol { display: grid; place-items: center; width: 52px; height: 58px; border-radius: 17px; background: var(--topic-bg); color: var(--topic); flex: none; }
+.life-discovery .guide-card-copy { display: block; flex: 1; }
+.life-discovery .life-guide-category { display: block; font-size: .75rem; line-height: 1.5; color: var(--life-muted); font-weight: 550; }
+.life-discovery .life-guide-open h3 { max-width: none; margin: 4px 0 8px; font-size: 1rem; line-height: 1.45; letter-spacing: -.015em; font-weight: 700; }
+.guide-card-time { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: .8125rem; color: var(--life-muted); }
+.life-discovery .life-guide-bookmark { right: 3px; top: 8px; min-width: 38px; height: 40px; }
+.life-discovery .life-guide-bookmark.is-saved { color: var(--life-accent); }
+.life-discovery .explore-interests { margin: 23px 0 0; }
+.explore-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.explore-tool-grid > button { display: flex; flex-direction: column; align-items: flex-start; min-height: 160px; padding: 17px; border: 1px solid var(--life-border); border-radius: 22px; background: var(--life-surface); color: var(--life-text); text-align: left; box-shadow: var(--workspace-shadow); }
+.explore-tool-grid strong { margin: 14px 0 4px; font-size: 1rem; }
+.explore-tool-grid button > span:last-child { font-size: .8125rem; color: var(--life-muted); line-height: 1.5; }
+.tool-color-1 .workspace-app-icon { background: linear-gradient(145deg,#b185f5,#7854cf); }
+.tool-color-2 .workspace-app-icon { background: linear-gradient(145deg,#45b895,#1f8b76); }
+.tool-color-3 .workspace-app-icon { background: linear-gradient(145deg,#ffc352,#e29a23); color: #593b05; }
+.workspace-v69.life-guide-detail .life-toolbar { margin-top: 0; justify-content: flex-end; }
+.workspace-v69 .life-guide-heading { padding: 10px 2px 4px; }
+.workspace-v69 .life-guide-heading h2 { font-size: 1.65rem; }
+.workspace-v69 .life-guide-heading p { font-size: 1rem; margin: 10px 0; }
+.workspace-v69 .life-guide-heading .life-kicker { letter-spacing: 0; text-transform: none; color: var(--life-accent); font-size: .875rem; }
+.guide-context { border-top: 1px solid var(--life-border); border-bottom: 1px solid var(--life-border); }
+.guide-context .life-summary { background: transparent; padding: 0 2px 10px; }
+.guide-context .life-summary p { font-size: 1rem; }
+.workspace-v69 .life-checklist { gap: 0; }
+.workspace-v69 .life-checklist button { align-items: center; border: 0; border-radius: 0; border-bottom: 1px solid var(--life-border); background: transparent; padding: 16px 0; }
+.workspace-v69 .life-checklist button:last-child { border-bottom: 0; }
+.workspace-v69 .life-checklist strong { font-size: 1rem; line-height: 1.5; }
+.workspace-v69 .life-checklist button > span { width: 30px; height: 30px; border-radius: 10px; }
+
+/* Tasks: useful list groups, quick capture, no dashboard before the list. */
+.tasks-app .task-board-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 3px 0 17px; padding: 0; background: none; border: 0; }
+.tasks-app .task-board-header h2 { margin: 3px 0 0; font-size: 1.4rem; }
+.tasks-app .task-board-header .life-primary { flex: none; }
+.tasks-app .task-board-filters { padding: 0 0 12px; margin: 0; gap: 5px; }
+.tasks-app .task-board-filters button { border: 0; border-radius: 12px; padding: 10px; min-height: 42px; background: transparent; font-size: .875rem; }
+.tasks-app .task-board-filters button.selected { color: var(--life-accent); background: var(--life-tint); }
+.tasks-app .task-board-filters button span { color: inherit; background: none; font-size: .75rem; }
+.tasks-app .life-search { margin: 1px 0 16px; min-height: 46px; }
+.tasks-app .life-search input { padding: 9px 0; }
+.tasks-app .task-board-list { gap: 8px; }
+.task-group-heading { margin: 12px 2px 9px; font-size: .875rem!important; font-weight: 650; color: var(--life-muted); }
+.task-row-group:first-child .task-group-heading { margin-top: 0; }
+.tasks-app .task-board-row { padding: 12px; border-radius: 18px; box-shadow: var(--workspace-shadow); gap: 9px; align-items: center; }
+.tasks-app .task-board-row .life-icon { width: 30px; background: none; }
+.workspace-v69 .task-board-check { flex: none; width: 38px; height: 38px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 50%; }
+.workspace-v69 .task-board-check > span { display: block; width: 23px; height: 23px; border: 1.7px solid #9aa8bf; border-radius: 50%; }
+.workspace-v69 .task-board-check[aria-pressed="true"] { background: var(--life-tint); color: var(--life-accent); }
+.tasks-app .task-board-body strong { font-size: 1rem; line-height: 1.5; }
+.tasks-app .task-board-body > span { font-size: .8125rem; line-height: 1.5; margin-top: 3px; }
+.tasks-app .task-note-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .875rem; margin: 6px 0 0; color: var(--life-muted); }
+.tasks-app .task-save-note { margin-top: 20px; font-size: .8125rem; }
+.tasks-app .task-board-empty { border: 0; padding: 26px 18px; background: var(--life-surface); border-radius: 22px; }
+.task-related { margin: 20px 0; padding: 16px 0 0; border-top: 1px solid var(--life-border); }
+.task-related h3 { margin: 0 0 12px; }
+.task-related-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.task-related-grid button { display: flex; flex-direction: column; align-items: center; gap: 8px; border: 1px solid var(--life-border); border-radius: 17px; background: var(--life-surface); color: var(--life-accent); padding: 15px 7px; min-height: 85px; }
+.task-related-grid span { display: block; }
+.task-related-grid strong { color: var(--life-text); font-size: .875rem; }
+.task-related-grid :is(small,svg:last-child) { display: none; }
+
+/* Today: calendar date, one short list and two compact entry points. */
+.day-navigation { display: flex; align-items: center; gap: 7px; margin-bottom: 18px; }
+.day-navigation .workspace-segment { flex: 1; }
+.day-navigation .workspace-segment button { gap: 5px; padding-inline: 7px; }
+.day-navigation > .life-icon { width: 38px; height: 42px; flex: none; }
+.day-navigation > .life-icon[aria-pressed="true"] { color: var(--life-accent); background: var(--life-tint); }
+.day-date-line { display: flex; align-items: center; gap: 13px; margin: 20px 2px; }
+.day-date-number { font-size: 2.7rem; line-height: 1; letter-spacing: -.065em; font-weight: 750; color: var(--life-accent); }
+.day-date-line > div:nth-child(2) { flex: 1; }
+.day-date-line h2 { font-size: 1.125rem; margin: 4px 0 0; }
+.day-date-line > div > span { color: var(--life-muted); font-size: .8125rem; text-transform: capitalize; }
+.day-done-count { display: inline-flex; align-items: center; gap: 4px; color: var(--life-muted); font-size: .75rem; white-space: nowrap; }
+.today-task-surface { background: var(--life-surface); border: 1px solid var(--life-border); box-shadow: var(--workspace-shadow); border-radius: 23px; padding: 19px 16px 2px; }
+.today-task-surface > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 13px; }
+.today-task-surface h3 { margin: 3px 0 0; font-size: 1.125rem; }
+.day-light-toggle { display: flex; align-items: center; justify-content: center; gap: 5px; border: 0; background: var(--life-soft); color: var(--life-muted); border-radius: 30px; padding: 9px 10px; min-height: 40px; font-size: .8125rem; font-weight: 600; flex: none; }
+.day-light-toggle.selected { background: var(--life-tint); color: var(--life-accent); }
+.today-task-list > article { display: flex; align-items: center; gap: 7px; padding: 16px 1px; border-bottom: 1px solid var(--life-border); }
+.today-task-list > article:first-child { padding-top: 12px; }
+.today-task-list > article:last-child { border-bottom: 0; }
+.today-task-list article > div { flex: 1; }
+.today-task-list strong { display: block; font-size: 1rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.today-task-list article > div > span { display: block; font-size: .8125rem; color: var(--life-muted); margin-top: 4px; }
+.today-task-list .is-first .task-board-check > span { border-color: var(--life-accent); }
+.today-task-surface > footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--life-border); }
+.today-empty { padding: 15px 0 24px; }
+.today-empty > svg { color: #c79411; margin-bottom: 0; }
+.today-empty p { font-size: 1rem; color: var(--life-muted); line-height: 1.5; margin: 8px 0 16px; }
+.day-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 14px 0 22px; }
+.day-shortcuts > button { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; border: 1px solid var(--life-border); border-radius: 20px; background: var(--life-surface); color: var(--life-text); padding: 16px; text-align: left; box-shadow: var(--workspace-shadow); }
+.day-shortcuts .workspace-app-icon { width: 38px; height: 38px; border-radius: 12px; }
+.day-shortcuts strong,.day-shortcuts small { display: block; }
+.day-shortcuts strong { font-size: .9375rem; }
+.day-shortcuts small { font-size: .8125rem; margin-top: 4px; color: var(--life-muted); }
+.day-mood { padding: 2px; }
+.day-mood .life-section-title { margin-top: 0; }
+.day-mood .life-section-title svg { color: var(--life-muted); flex: none; }
+.day-mood .life-chips { flex-wrap: nowrap; margin: 10px 0; gap: 7px; }
+.day-mood .life-chips button { flex: 1; padding: 10px 6px; font-size: .875rem; }
+.day-reminder-link { width: 100%; display: flex; align-items: center; gap: 12px; border: 1px solid var(--life-border); background: var(--life-surface); color: var(--life-accent); border-radius: 16px; padding: 15px; text-align: left; }
+.day-reminder-link strong,.day-reminder-link small { display: block; }
+.day-reminder-link strong { font-size: .9375rem; color: var(--life-text); }
+.day-reminder-link small { font-size: .8125rem; color: var(--life-muted); margin-top: 3px; }
+
+/* Calendar: actual dates and repeat occurrences, followed by the selected day. */
+.calendar-surface { background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 23px; padding: 17px 13px 12px; box-shadow: var(--workspace-shadow); }
+.calendar-month-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 4px 16px; }
+.calendar-month-heading h2 { margin: 2px 0 0; font-size: 1.45rem; }
+.calendar-month-actions { display: flex; align-items: center; gap: 3px; }
+.calendar-month-actions .life-icon { width: 32px; height: 40px; background: transparent; }
+.calendar-month-actions .life-text-button { font-size: .8125rem; padding: 10px 6px; }
+.calendar-week-labels,.calendar-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px; text-align: center; }
+.calendar-week-labels { margin-bottom: 7px; color: var(--life-muted); font-size: .75rem; }
+.calendar-week-labels > span { padding: 3px 0; }
+.calendar-days > button { border: 0; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; background: transparent; color: var(--life-text); font-size: .9375rem; font-weight: 550; padding: 5px 2px; }
+.calendar-days > button.outside-month { color: var(--life-muted); opacity: .65; }
+.calendar-days > button.is-today { color: var(--life-accent); box-shadow: inset 0 0 0 1px var(--life-accent); }
+.calendar-days > button[aria-pressed="true"] { background: #ffdc57; color: #202638; box-shadow: none; opacity: 1; font-weight: 750; }
+.calendar-days i { display: block; width: 4px; height: 4px; border-radius: 50%; background: transparent; }
+.calendar-days i.has-events { background: currentColor; }
+.calendar-agenda-heading h3 { margin-top: 2px!important; }
+.calendar-agenda { display: grid; gap: 8px; }
+.calendar-event { display: flex; align-items: center; gap: 12px; background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 18px; padding: 14px 12px; }
+.calendar-event time { align-self: flex-start; margin-top: 4px; color: var(--life-accent); font-size: .875rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.calendar-event-body { flex: 1; padding: 0; border: 0; background: transparent; color: var(--life-text); text-align: left; }
+.calendar-event-body strong { display: block; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
+.calendar-event-body > span { display: block; margin-top: 5px; color: var(--life-muted); font-size: .8125rem; }
+.calendar-event > .life-icon { width: 36px; height: 38px; }
+.calendar-event.is-seen { background: color-mix(in srgb,var(--life-surface),transparent 15%); }
+.calendar-empty { display: flex; align-items: center; gap: 14px; padding: 20px 17px; border-radius: 20px; background: var(--life-surface); border: 1px solid var(--life-border); }
+.calendar-empty > svg { color: var(--life-accent); flex: none; }
+.calendar-empty strong { font-size: .9375rem; }
+.calendar-empty p { font-size: .875rem; color: var(--life-muted); margin: 4px 0 0; }
+.calendar-settings,.calendar-pending { border-top: 1px solid var(--life-border); padding: 7px 0; margin: 12px 0 0; }
+.calendar-settings > summary,.calendar-pending > summary { padding-left: 3px; }
+.calendar-manage-row { display: flex; align-items: center; width: 100%; text-align: left; gap: 12px; padding: 14px 1px; border: 0; border-bottom: 1px solid var(--life-border); background: none; color: var(--life-text); }
+.calendar-manage-row > span:first-child { flex: 1; }
+.calendar-manage-row strong,.calendar-manage-row small { display: block; }
+.calendar-manage-row strong { font-size: .9375rem; }
+.calendar-manage-row small,.calendar-manage-row > span:last-child { font-size: .8125rem; color: var(--life-muted); }
+
+/* Home: keep the chosen space in view; the room picker lives in a panel. */
+.home-zone-surface { background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 23px; padding: 19px; box-shadow: var(--workspace-shadow); }
+.home-zone-surface > header { display: flex; align-items: center; gap: 12px; }
+.home-zone-surface header > div { flex: 1; }
+.home-zone-surface h2 { margin: 3px 0 0; font-size: 1.35rem; }
+.home-zone-surface header .life-secondary { padding: 8px 10px; font-size: .8125rem; flex: none; }
+.home-zone-surface > p { margin: 18px 0 14px; font-size: 1rem; color: var(--life-text); }
+.home-zone-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 11px; font-size: .8125rem; color: var(--life-muted); }
+.home-zone-meta span:first-child { display: flex; align-items: center; gap: 5px; }
+.home-zone-surface .workspace-progress > span { background: #359e84; }
+.home-mode-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 2px; }
+.home-mode-row > span { font-size: .875rem; color: var(--life-muted); }
+.home-mode-row .workspace-segment { max-width: 72%; }
+.home-mode-row .workspace-segment button { padding-inline: 10px; white-space: nowrap; }
+.workspace-v69 .home-steps-card { margin-top: 0; }
+.workspace-v69 .home-steps-card .life-section-title { margin: 0 0 6px; }
+.home-steps-card .life-section-title > svg { color: var(--life-muted); }
+.home-steps-card .life-definition { font-size: .875rem; }
+.home-zone-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.home-zone-picker > button { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 16px; border: 1px solid var(--life-border); background: var(--life-soft); color: var(--life-text); border-radius: 19px; text-align: left; }
+.home-zone-picker strong { font-size: 1rem; line-height: 1.5; margin: 12px 0 3px; }
+.home-zone-picker button > span:last-of-type { font-size: .8125rem; color: var(--life-muted); }
+.home-zone-picker button > svg { position: absolute; top: 14px; right: 12px; }
+.home-zone-picker button[aria-pressed="true"] { border-color: var(--life-accent); background: var(--life-tint); }
+
+/* Packing: progress, three small tabs, then the actual checklist. */
+.pack-welcome { display: flex; align-items: center; gap: 15px; margin: 4px 2px 19px; }
+.pack-welcome h2 { margin: 0 0 4px; font-size: 1.35rem; }
+.pack-welcome p { color: var(--life-muted); font-size: .875rem; margin: 0; }
+.workspace-v69 .pack-setup { margin-top: 0; }
+.pack-setup > label:first-child { margin-top: 0; }
+.pack-duration { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.pack-duration button { padding: 10px 5px; font-size: .875rem; }
+.life-app .pack-day-input,.life-editor .pack-day-input { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.life-app .pack-day-input input,.life-editor .pack-day-input input { width: 88px; margin: 0; }
+.pack-progress-card { padding: 18px; background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 23px; box-shadow: var(--workspace-shadow); }
+.pack-progress-card > header { display: flex; align-items: center; gap: 12px; }
+.pack-progress-card > header > div { flex: 1; }
+.pack-progress-card h2 { margin: 0 0 4px; font-size: 1.2rem; line-height: 1.4; }
+.pack-progress-card header > div > span { font-size: .8125rem; color: var(--life-muted); }
+.pack-progress-card header .workspace-app-icon { width: 44px; height: 44px; border-radius: 14px; }
+.pack-progress-card header .life-icon { width: 36px; height: 38px; }
+.pack-progress-copy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 12px; }
+.pack-progress-copy > strong { font-size: 1.75rem; font-weight: 750; line-height: 1.2; }
+.pack-progress-copy strong > span { color: var(--life-muted); font-size: .8125rem; font-weight: 500; margin-left: 4px; }
+.pack-progress-copy > span { color: var(--life-muted); font-size: .75rem; text-align: right; max-width: 100px; }
+.workspace-v69 .life-rounds { margin: 17px 0 20px; gap: 3px; border-radius: 15px; padding: 4px; }
+.workspace-v69 .life-rounds button { min-height: 43px; justify-content: center; font-size: .875rem; padding: 9px 5px; border-radius: 11px; }
+.workspace-v69 .life-rounds button.selected { color: var(--life-text); }
+.workspace-v69 .life-item-list { gap: 8px; }
+.workspace-v69 .life-pack-item { padding: 12px; border-radius: 17px; box-shadow: var(--workspace-shadow); }
+.workspace-v69 .life-item-info strong { font-size: 1rem; }
+.workspace-v69 .life-item-info span { font-size: .8125rem; }
+.workspace-v69 .life-item-check { border-radius: 50%; background: transparent; border: 0; }
+.pack-unchecked { width: 22px; height: 22px; border: 1.7px solid #9aa8bf; border-radius: 50%; }
+.workspace-v69 .state-packed .life-item-check { color: #208369; background: #def3eb; }
+.workspace-v69 .packing-trips { margin: 20px 0 12px; border: 1px solid var(--life-border); border-radius: 18px; padding: 13px 15px; background: var(--life-surface); }
+.packing-trips > summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.packing-trips summary span { min-width: 0; }
+.packing-trips summary small { display: block; font-size: .75rem; font-weight: 500; color: var(--life-muted); text-transform: none; margin-bottom: 3px; }
+.packing-trips summary strong { font-size: .9375rem; display: block; overflow-wrap: anywhere; }
+.packing-trips summary em { font-size: .75rem; color: var(--life-muted); font-style: normal; flex: none; }
+
+/* Wallet: compact records with transactional editing in a panel. */
+.wallet-navigation { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; margin: 0 0 17px; }
+.wallet-navigation > button { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 74px; padding: 11px 3px; border: 1px solid transparent; border-radius: 17px; background: transparent; color: var(--life-muted); font-size: .8125rem; line-height: 1.4; font-weight: 600; }
+.wallet-navigation > button[aria-pressed="true"] { color: var(--life-accent); background: var(--life-surface); border-color: var(--life-border); box-shadow: var(--workspace-shadow); }
+.wallet-overview { padding: 19px; border: 1px solid var(--life-border); background: var(--life-surface); border-radius: 24px; box-shadow: var(--workspace-shadow); }
+.wallet-overview > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wallet-overview > header > span { display: flex; align-items: center; gap: 7px; color: var(--life-muted); font-size: .875rem; }
+.wallet-overview > header .life-icon { width: 35px; height: 36px; }
+.wallet-balance-value { display: block; margin: 13px 0 18px; font-size: clamp(1.65rem,7.5vw,2.2rem); letter-spacing: -.045em; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.3; overflow-wrap: anywhere; }
+.wallet-add-balance { display: flex; align-items: center; gap: 8px; border: 0; background: var(--life-tint); color: var(--life-accent); border-radius: 14px; width: 100%; padding: 16px 13px; margin: 12px 0 18px; text-align: left; font-size: 1rem; font-weight: 650; }
+.wallet-period { font-size: .8125rem; color: var(--life-muted); margin: -9px 0 16px; }
+.wallet-allocation { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-top: 1px solid var(--life-border); padding-top: 17px; gap: 14px; }
+.wallet-allocation > div + div { padding-left: 15px; border-left: 1px solid var(--life-border); }
+.wallet-allocation span { display: block; font-size: .8125rem; color: var(--life-muted); }
+.wallet-allocation strong { display: block; font-size: 1rem; font-weight: 650; margin-top: 5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.wallet-unknown { color: var(--life-muted); margin: 12px 0 0; font-size: .8125rem; }
+.wallet-record-list { display: grid; gap: 8px; }
+.wallet-record { display: grid; grid-template-columns: 36px minmax(0,1fr) minmax(65px,auto); align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--life-surface); border: 1px solid var(--life-border); border-radius: 17px; padding: 14px 12px; color: var(--life-text); min-height: 78px; }
+.wallet-record-icon { display: grid; place-items: center; width: 36px; height: 40px; border-radius: 12px; background: var(--life-tint); color: var(--life-accent); }
+.wallet-record-copy strong { display: block; font-size: 1rem; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.wallet-record-copy small { display: block; color: var(--life-muted); font-size: .75rem; line-height: 1.5; margin-top: 4px; }
+.wallet-record b { font-size: .875rem; font-weight: 650; text-align: right; max-width: 112px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.wallet-record.is-paid .wallet-record-icon,.wallet-record-icon.is-income { color: #207760; background: #def3eb; }
+.wallet-record.is-paid .wallet-record-copy strong { color: var(--life-muted); }
+.wallet-list-empty { display: flex; flex-direction: column; align-items: flex-start; padding: 22px 18px; border: 1px solid var(--life-border); background: var(--life-surface); border-radius: 21px; color: var(--life-muted); }
+.wallet-list-empty > svg { color: var(--life-accent); }
+.wallet-list-empty p { font-size: 1rem; margin: 11px 0 16px; line-height: 1.55; }
+.wallet-template { padding: 8px 0; margin: 14px 0 0; }
+.workspace-v69 .wallet-settings { padding: 7px 17px; margin: 0 0 15px; }
+.wallet-settings > summary { min-height: 44px; }
+.workspace-v69 .everyday-result { background: var(--life-surface); border-radius: 22px; padding: 20px; box-shadow: var(--workspace-shadow); }
+.workspace-v69 .everyday-result > strong { color: var(--life-text); }
+.workspace-v69 .everyday-result.has-warning > strong { color: #b03928; }
+.workspace-v69 .everyday-bill-share header { flex-wrap: wrap; }
+.workspace-v69 .everyday-empty { border-style: solid; }
+.workspace-v69 .everyday-tabs { margin-top: 3px; }
+
+@media (max-width: 380px) {
+ .workspace-v69 { padding-left: 14px; padding-right: 14px; }
+ .day-navigation .workspace-segment button { flex-direction: column; padding: 8px 5px; gap: 3px; }
+ .tasks-app .task-board-header h2 { font-size: 1.2rem; }
+ .tasks-app .task-board-header .life-primary { padding: 10px; }
+ .life-discovery .life-guide-open { padding-left: 12px; gap: 10px; }
+ .life-discovery .life-guide-symbol { width: 43px; height: 52px; border-radius: 14px; }
+ .home-zone-surface { padding: 16px; }
+ .home-zone-surface .workspace-app-icon { width: 40px; height: 44px; }
+ .home-mode-row > span { max-width: 62px; }
+ .wallet-record { grid-template-columns: 30px minmax(0,1fr) minmax(58px,auto); gap: 8px; padding: 12px 10px; }
+ .wallet-record-icon { width: 30px; }
+ .wallet-record b { max-width: 91px; }
+ .day-done-count { max-width: 65px; white-space: normal; }
+ .pack-progress-card { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .workspace-v69 *, .workspace-progress > span { animation: none!important; transition: none!important; scroll-behavior: auto!important; }
+}

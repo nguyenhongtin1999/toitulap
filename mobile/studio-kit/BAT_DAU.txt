@@ -1,0 +1,32 @@
+TÔI TỰ LẬP · GÓI ANDROID STUDIO v522
+
+Đây là dự án để tạo APK cài thử, không phải tệp APK có sẵn.
+Gói có phần giao diện đã biên dịch; không cần cài Node.js để tạo APK.
+
+Trên Windows
+1. Giải nén vào một thư mục ngắn, ví dụ C:\TTL522.
+2. Trong Android Studio → SDK Manager, cài Android SDK Platform 36,
+   Android SDK Build-Tools 36.0.0 và Android SDK Platform-Tools.
+   Cần JDK 21 đầy đủ. Script ưu tiên JDK của Android Studio nếu đúng bản.
+3. Chạy TAO_APK_THU.cmd. Sau khi kiểm tra chữ ký và phiên bản,
+   script tạo tệp Toi-Tu-Lap-v522-debug.apk ngay trong thư mục này.
+   Lần đầu Gradle cần Internet. Nếu lỗi, xem BUILD_APK.log.
+4. Cài lên Android của bạn, hoặc mở thư mục android trong Android Studio
+   và Run. Không gỡ bản đang dùng nếu còn dữ liệu chưa sao lưu.
+
+Nếu muốn dùng máy ảo
+- Cài Android SDK Command-line Tools (latest) trong SDK Manager.
+- Trên Windows x64, chạy TAO_APK_VA_MAY_AO.cmd.
+- Script cho bạn tự đọc và quyết định về điều khoản Android SDK.
+  Khi đủ SDK, công cụ tạo APK trước rồi mới cài vào máy ảo riêng.
+
+Thử đồng bộ nội dung
+- Mở Giặt đồ → chạm ô tìm kiếm → Gợi ý nhanh → Máy không vắt.
+- Nút Đồng bộ ở thanh dưới cho biết tình trạng kết nối và số bản.
+- Khi kho đọc chưa mở, ứng dụng dùng thẻ có sẵn. Không cần đăng nhập.
+- Sau khi kho đọc được mở và bạn gửi một bản từ trang quản trị, bấm
+  Đồng bộ, kiểm tra tiêu đề mới và thử lại khi điện thoại mất mạng.
+- Để kiểm tra khôi phục, khôi phục bản cũ trên web, gửi phiên bản đó
+  đến bản cài, rồi bấm Đồng bộ lần nữa.
+
+Gói chỉ dành cho thử nghiệm; không dùng tệp debug để nộp Google Play.

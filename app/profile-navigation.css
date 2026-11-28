@@ -1,0 +1,51 @@
+/* Profile tabs keep their natural widths and scroll within the phone. */
+.ps-tabs-wrap {
+  position:sticky;top:0;z-index:10;min-width:0;margin-bottom:18px;
+  border-bottom:1px solid var(--profile-line);
+  background:var(--pr-tab-bg);backdrop-filter:blur(14px);
+}
+.ps-space .ps-tabs {
+  position:relative;top:auto;z-index:auto;display:flex;gap:20px;
+  width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;
+  padding:0 4px;margin:0;border:0;background:transparent;backdrop-filter:none;
+  scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:16px;
+}
+.ps-tabs::-webkit-scrollbar {display:none}
+.ps-space .ps-tabs>button {
+  flex:0 0 auto;gap:7px;min-height:54px;padding:14px 3px 16px;
+  font-size:14px;line-height:1.5;white-space:nowrap;
+}
+.ps-space .ps-tabs>button>svg {width:16px;height:16px}
+.ps-space .ps-tabs>button[aria-selected=true]:after {left:0;right:0;bottom:0;height:3px}
+.ps-tabs-wrap:before,.ps-tabs-wrap:after {
+  content:'';position:absolute;top:0;bottom:1px;width:20px;z-index:2;
+  pointer-events:none;opacity:0;
+}
+.ps-tabs-wrap:before {left:0;background:linear-gradient(90deg,var(--pr-tab-bg),transparent)}
+.ps-tabs-wrap:after {right:0;background:linear-gradient(270deg,var(--pr-tab-bg),transparent)}
+.ps-tabs-wrap[data-left=true]:before,.ps-tabs-wrap[data-right=true]:after {opacity:1}
+
+/* Two calm filter segments, with a separate refresh action. */
+.ps-feed-controls {min-width:0;gap:10px}
+.ps-feed-filters.ps-audience-filter {
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);
+  flex:0 1 276px;min-width:0;gap:4px;padding:4px;
+  border:1px solid var(--profile-line);border-radius:14px;background:var(--profile-soft);
+}
+.ps-audience-filter>button {
+  justify-content:center;min-width:0;min-height:38px;gap:6px;padding:7px 8px;
+  border:1px solid transparent;border-radius:10px;
+  font-size:13px;line-height:1.5;font-weight:500;white-space:nowrap;
+  background:transparent;color:var(--ps-muted);
+}
+.ps-audience-filter>button>svg {width:14px;height:14px;flex:none}
+.ps-audience-filter>button[aria-pressed=true] {
+  background:var(--ps-paper);border-color:var(--profile-line);
+  color:var(--ps-ink);font-weight:650;box-shadow:0 1px 4px #151a2910;
+}
+.ps-audience-filter>button[aria-pressed=true]>svg {color:var(--ps-strong)}
+.ps-feed-controls>button {
+  width:44px;height:44px;border:1px solid var(--profile-line);border-radius:12px;
+  background:var(--profile-surface);color:var(--ps-muted);
+}
+.ps-feed-controls>button>svg {width:17px;height:17px}

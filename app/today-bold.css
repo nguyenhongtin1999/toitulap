@@ -1,0 +1,243 @@
+/* Hôm nay follows the accepted Mặc gì / Ví / Tâm trạng sticker system. */
+.iphone-shell :is(.today-bold,.today-bold-sheet,.life-day-page:has(.today-bold)) {
+ --tb-blue:#345bdd;--tb-label:#263a9d;--tb-blue-soft:#e9edff;--tb-yellow:#ffd51e;--tb-lime:#dbe6ad;--tb-lilac:#ddd1fc;--tb-peach:#f6d4ce;--tb-sky:#bedcff;
+ --tb-paper:#fffdf7;--tb-ink:#202227;--tb-muted:#55535e;--tb-line:#bcb7c7;--tb-soft:#edeaf4;--tb-canvas:#f7f6f1;--tb-shadow:#20222714;
+ --tb-pop-ink:#202227;--tb-pop-muted:#4b4655;--tb-cut:#ffffff;--tb-card-shadow:0 0 0 2px var(--tb-cut),0 5px 0 #2022271c,0 12px 20px var(--tb-shadow);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.today-bold,.today-bold-sheet,.life-day-page:has(.today-bold)) {
+ --tb-label:#c1cffc;--tb-blue-soft:#293249;--tb-paper:#24252c;--tb-ink:#f5f4ee;--tb-muted:#c0bfcd;--tb-line:#625d71;--tb-soft:#30323d;--tb-canvas:#191a20;--tb-shadow:#00000035;
+}
+:root .iphone-shell .mini-app-screen .life-day-page:has(.today-bold) {
+ --life-text:var(--tb-ink);--life-muted:var(--tb-muted);--life-surface:var(--tb-paper);--life-soft:var(--tb-soft);--life-border:var(--tb-line);--life-accent:var(--tb-label);
+ --app-surface:var(--tb-paper);--app-soft:var(--tb-soft);--app-edge:var(--tb-line);--app-line:var(--tb-line);--app-shadow:var(--tb-card-shadow);
+ padding:15px 18px 26px;background-color:var(--tb-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;color:var(--tb-ink);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .life-day-page:has(.today-bold) {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell .mini-app-screen .today-home.today-bold {
+ --th-ink:var(--tb-ink);--th-muted:var(--tb-muted);--th-paper:var(--tb-paper);--th-soft:var(--tb-soft);--th-line:var(--tb-line);--th-accent:var(--tb-label);--th-shadow:var(--tb-card-shadow);
+ gap:25px;min-width:0;line-height:1.6;
+}
+:root .iphone-shell .today-bold :is(button,a,input,textarea,select,summary):focus-visible,:root .iphone-shell .today-bold-sheet :is(button,a,input,textarea,select,summary):focus-visible {outline:2px solid var(--tb-label);outline-offset:4px}
+:root .iphone-shell .today-bold :is(button,a),:root .iphone-shell .today-bold-sheet :is(button,a) {touch-action:manipulation}
+:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation {gap:9px;margin-bottom:19px}
+:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation .workspace-segment {gap:4px;padding:4px;border:1px solid var(--tb-line);border-radius:16px;background:var(--tb-paper)}
+:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation .workspace-segment button {min-height:44px;border-radius:12px;font-size:.8125rem;color:var(--tb-muted)}
+:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation .workspace-segment button[aria-pressed=true] {background:var(--tb-yellow);color:var(--tb-pop-ink);box-shadow:0 2px 0 #2022271c}
+:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation>.life-icon {width:44px;min-height:44px;border:1px solid var(--tb-line);border-radius:14px;background:var(--tb-paper);color:var(--tb-label)}
+:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation button:focus-visible {outline:2px solid var(--tb-label);outline-offset:4px}
+:root .iphone-shell .life-day-page:has(.today-bold) .workspace-footer {margin-top:27px;border-top:1px dashed var(--tb-line)}
+:root .iphone-shell .today-bold-tag {display:inline-flex;align-items:center;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:var(--tb-yellow);color:var(--tb-pop-ink);font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.025em}
+
+/* A composed daily cover: actual context and local artwork, with no invented metrics. */
+:root .iphone-shell .today-bold .rhythm-intro {gap:15px}
+:root .iphone-shell .today-bold .rhythm-clockline {gap:9px;padding:0 1px}
+:root .iphone-shell .today-bold .rhythm-clockline>span {gap:5px;color:var(--tb-muted)}
+:root .iphone-shell .today-bold .rhythm-clockline time {font-size:1.0625rem;font-weight:800;letter-spacing:-.03em;color:var(--tb-ink)}
+:root .iphone-shell .today-bold .rhythm-clockline small {font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .today-bold .rhythm-clockline>button {min-height:44px;padding:8px 10px;border:1px solid var(--tb-line);border-radius:13px;background:var(--tb-paper);color:var(--tb-label);font-size:.6875rem;box-shadow:0 2px 0 #20222716}
+:root .iphone-shell .today-bold-hero {padding:13px 15px 9px;border:1px solid #263a9d;border-radius:23px 30px 25px 30px;background:var(--tb-blue);color:#fffdf7;box-shadow:var(--tb-card-shadow);min-width:0}
+:root .iphone-shell .today-bold-hero>.today-bold-tag {background:var(--tb-yellow)}
+:root .iphone-shell .today-bold-hero-focus {display:grid;grid-template-columns:minmax(0,1fr) min(47%,174px);align-items:center;gap:5px;margin-top:6px;min-width:0}
+:root .iphone-shell .today-bold-hero-copy {min-width:0;padding:2px 0 7px}
+:root .iphone-shell .today-bold .today-bold-hero h2 {margin:0;font-size:clamp(1.65rem,8.8cqw,2.1rem);line-height:1.06;font-weight:850;letter-spacing:-.06em;color:#fffdf7}
+:root .iphone-shell .today-bold-hero h2>span {color:var(--tb-yellow)}
+:root .iphone-shell .today-bold .today-bold-hero p {margin:10px 0 0;color:#fffdf7;font-size:.75rem;font-weight:400;line-height:1.6}
+:root .iphone-shell .today-bold-desk {position:relative;isolation:isolate;min-width:0;padding-bottom:8px;pointer-events:none;user-select:none}
+:root .iphone-shell .today-bold-desk::before {content:"";position:absolute;z-index:-1;inset:9% 4% 8%;border:2px solid #ffffff;border-radius:43% 54% 37% 48%;background:#fffdf7;transform:rotate(-7deg);box-shadow:0 4px 0 #263a9d66}
+:root .iphone-shell .today-bold-desk>img {display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px #16265d35)}
+:root .iphone-shell .today-bold-desk>.today-bold-stamp {position:absolute;width:61px;right:-5px;bottom:3px;transform:rotate(10deg);--tb-stamp-paper:var(--tb-lime);--tb-stamp-ink:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold-hero[data-quiet] .today-bold-desk>.today-bold-stamp {--tb-stamp-paper:var(--tb-peach);width:65px;right:-3px}
+:root .iphone-shell .today-bold-hero-footer {display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;margin-top:5px;border-top:1px dashed #fffdf765}
+:root .iphone-shell .today-bold-hero-footer>span {min-width:0;font-size:.625rem;line-height:1.6;color:#fffdf7}
+:root .iphone-shell .today-bold-hero-footer>button {display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;flex:none;padding:5px 8px;border:1px solid #ffffff75;border-radius:11px;background:#263a9d;color:#fffdf7;font-size:.6875rem;font-weight:650}
+:root .iphone-shell .today-bold-hero-footer>button svg[data-turn] {animation:today-refresh .45s ease both}
+:root .iphone-shell .today-bold-hero button:focus-visible {outline-color:#fffdf7}
+:root .iphone-shell .today-bold .rhythm-rail {gap:9px;padding:4px 3px 9px}
+:root .iphone-shell .today-bold .rhythm-rail button {display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;justify-items:center;gap:3px 4px;flex-basis:4.8rem;min-height:64px;padding:8px 7px;border:1px solid var(--tb-line);border-radius:13px;background:var(--tb-paper);color:var(--tb-muted);box-shadow:0 0 0 2px var(--tb-cut),0 3px 0 #20222718}
+:root .iphone-shell .today-bold .rhythm-rail button>svg {color:var(--tb-label)}
+:root .iphone-shell .today-bold .rhythm-rail button>span {font-size:.6875rem;line-height:1.4;justify-self:start}
+:root .iphone-shell .today-bold .rhythm-rail b {grid-column:1/-1;font-size:.75rem;line-height:1.45;color:var(--tb-muted);font-weight:600}
+:root .iphone-shell .today-bold .rhythm-rail button[aria-pressed=true] {background:var(--tb-yellow);border-color:#20222745;color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .rhythm-rail button[aria-pressed=true] :is(b,svg) {color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .rhythm-rail i {top:4px;right:4px;width:4px;height:4px;background:var(--tb-label)}
+:root .iphone-shell .today-bold .rhythm-rail button[aria-pressed=true] i {background:#263a9d}
+:root .iphone-shell .today-bold .rhythm-back-now {margin:0;padding:8px;min-height:44px;border:1px dashed var(--tb-line);border-radius:13px;background:var(--tb-soft);color:var(--tb-label);font-size:.75rem}
+
+/* Die-cut labels and existing illustrations are reused throughout the page. */
+:root .iphone-shell .today-bold-stamp {display:block;position:relative;width:65px;flex:none;pointer-events:none;filter:drop-shadow(0 3px 3px #2022271c);user-select:none}
+:root .iphone-shell .today-bold-stamp>svg {display:block;width:100%;height:auto}
+:root .iphone-shell .today-bold-stamp>span {position:absolute;inset:23% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--tb-stamp-ink,#202227);text-align:center;transform:rotate(-5deg)}
+:root .iphone-shell .today-bold-stamp strong {font-size:.6875rem;font-weight:900;line-height:1.08;letter-spacing:-.035em;white-space:nowrap}
+:root .iphone-shell .today-bold-illustration {position:relative;display:block;width:100px;height:88px;max-width:100%;pointer-events:none;user-select:none;min-width:0}
+:root .iphone-shell .today-bold-illustration>:is(.mood-genz-art,.wallet-genz-art) {display:block;width:100%;height:100%;max-width:100%;filter:drop-shadow(0 4px 3px #20222718)}
+:root .iphone-shell .today-bold-illustration>.day-sticker {display:block;position:static;width:100%;height:100%;transform:none;filter:drop-shadow(0 4px 4px #20222718)}
+:root .iphone-shell .today-bold-illustration .day-sticker>img {display:block;width:100%;height:100%;object-fit:contain}
+
+/* The featured card shares the compact photo-and-caption proportions of Mặc gì. */
+:root .iphone-shell .today-bold .today-feature {--tb-tile:var(--tb-lime);padding:13px 14px 9px;border:1px solid #20222740;border-radius:25px;background:var(--tb-tile);color:var(--tb-pop-ink);box-shadow:var(--tb-card-shadow);overflow:visible}
+:root .iphone-shell .today-bold .today-feature[data-tone=blue] {--tb-tile:var(--tb-sky)}
+:root .iphone-shell .today-bold .today-feature[data-tone=yellow] {--tb-tile:#ffed99}
+:root .iphone-shell .today-bold .today-feature[data-tone=pink] {--tb-tile:var(--tb-peach)}
+:root .iphone-shell .today-bold .today-feature[data-tone=violet] {--tb-tile:var(--tb-lilac)}
+:root .iphone-shell .today-bold-feature-top {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+:root .iphone-shell .today-bold-feature-top>.today-bold-tag {font-size:.5625rem;max-width:72%;background:#fffdf7}
+:root .iphone-shell .today-bold-feature-top>span:last-child {flex:none;font-size:.625rem;color:var(--tb-pop-muted);font-weight:550}
+:root .iphone-shell .today-bold-feature-focus {display:grid;grid-template-columns:minmax(0,1fr) min(34%,125px);gap:10px;align-items:center;min-width:0;padding-bottom:5px}
+:root .iphone-shell .today-bold-feature-copy {min-width:0}
+:root .iphone-shell .today-bold .today-bold-feature-copy h2 {margin:0;font-size:clamp(1.3rem,6.5cqw,1.6rem);font-weight:850;letter-spacing:-.045em;line-height:1.2;text-wrap:balance;color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .today-bold-feature-copy .today-feature-value {margin:8px 0 0;font-size:.8125rem;line-height:1.65;color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold .today-feature-source {margin:0 0 6px;color:var(--tb-pop-muted);font-size:.6875rem}
+:root .iphone-shell .today-bold-feature-label {display:inline-block;max-width:100%;margin-top:10px;padding:4px 7px;border:1px solid #20222735;border-radius:6px;background:#fffdf77d;font-size:.625rem;font-weight:650;line-height:1.55;color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold-feature-art {position:relative;min-width:0;min-height:118px;padding-bottom:7px;pointer-events:none;transform:rotate(3deg)}
+:root .iphone-shell .today-bold-feature-art>img {display:block;width:100%;height:130px;object-fit:cover;border:4px solid white;border-radius:15px;background:#fffdf7;box-shadow:0 4px 0 #20222720,0 6px 12px #2022271a;transform:rotate(-5deg)}
+:root .iphone-shell .today-bold-feature-art>.day-sticker {position:absolute;right:-4px;bottom:-2px;width:76px;height:76px;transform:rotate(7deg);filter:drop-shadow(0 4px 4px #20222724)}
+:root .iphone-shell .today-bold-feature-art>.today-bold-illustration {width:100%;height:108px;transform:rotate(-5deg)}
+:root .iphone-shell .today-bold-feature-art>.today-bold-stamp {position:absolute;right:-5px;bottom:0;width:52px;transform:rotate(9deg);--tb-stamp-paper:var(--tb-blue);--tb-stamp-ink:#ffffff}
+:root .iphone-shell .today-bold-feature-art>.today-bold-stamp strong {font-size:.5625rem}
+:root .iphone-shell .today-bold .today-feature-copy {padding:10px 0 0}
+:root .iphone-shell .today-bold .today-choice-list {gap:8px;margin-top:0;padding:10px;border:1px solid #20222735;border-radius:17px;background:#fffdf7;box-shadow:0 3px 0 #20222712}
+:root .iphone-shell .today-bold .today-choice {gap:9px;min-height:66px;padding:9px 8px;border:1px solid #c9c5ce;border-radius:12px;background:#fffdf7;color:var(--tb-pop-ink);box-shadow:none}
+:root .iphone-shell .today-bold .today-choice[data-recommended] {background:#fff1af;border-color:#a18a32;box-shadow:inset 3px 0 #345bdd}
+:root .iphone-shell .today-bold .today-choice-glyph {align-self:center;width:31px;height:34px;border:1px solid #20222725;border-radius:10px;background:var(--tb-tile);color:#263a9d}
+:root .iphone-shell .today-bold .today-choice-glyph b {font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums}
+:root .iphone-shell .today-bold .today-choice[data-recommended] .today-choice-glyph {background:var(--tb-blue);border-color:#263a9d;color:#ffffff}
+:root .iphone-shell .today-bold .today-choice-copy strong {font-size:.875rem;line-height:1.45;font-weight:750;padding:0;color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .today-choice-copy>span {margin-top:4px;font-size:.75rem;line-height:1.6;color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold-choice-end {display:grid;align-content:space-between;justify-items:end;gap:8px;flex:none;align-self:stretch;color:#263a9d}
+:root .iphone-shell .today-bold .today-choice-badge {position:static;padding:2px 4px;border:1px solid #20222730;border-radius:5px;background:var(--tb-yellow);color:var(--tb-pop-ink);font-size:.5625rem;font-weight:800;line-height:1.5}
+:root .iphone-shell .today-bold-choice-end>svg {margin-top:auto}
+:root .iphone-shell .today-bold .today-choice-note {margin:9px 1px 0;font-size:.6875rem;line-height:1.6;color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold .today-choice-change {margin-top:8px;padding:6px 3px;min-height:44px;border-top:1px dashed #20222735;border-radius:0;font-size:.75rem!important;color:#263a9d}
+:root .iphone-shell .today-bold .today-feature-actions {margin-top:5px;gap:8px}
+:root .iphone-shell .today-bold .today-feature-open {min-height:46px;background:var(--tb-blue);border:1px solid #263a9d;border-radius:13px;color:#ffffff;font-size:.8125rem!important;box-shadow:0 3px 0 #263a9d}
+:root .iphone-shell .today-bold .today-feature-skip {min-height:44px;font-size:.6875rem!important;color:var(--tb-pop-muted)}
+
+/* Compact pastel cards mix with full-width menus and photo stories. All choices remain visible. */
+:root .iphone-shell .today-bold .today-section-heading {margin:0 1px 14px;gap:8px}
+:root .iphone-shell .today-bold .today-section-heading h3 {font-size:1.125rem;font-weight:800;letter-spacing:-.045em;line-height:1.4;color:var(--tb-ink)}
+:root .iphone-shell .today-bold .today-section-heading>span {font-size:.625rem;color:var(--tb-muted)}
+:root .iphone-shell .today-bold :is(.rhythm-idea-grid,.rhythm-more-list) {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px}
+:root .iphone-shell .today-bold .today-suggestion {--tb-tile:var(--tb-lime);padding:13px;border:1px solid #20222735;border-radius:21px;background:var(--tb-tile);box-shadow:var(--tb-card-shadow);color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .today-suggestion[data-tone=blue] {--tb-tile:var(--tb-sky)}
+:root .iphone-shell .today-bold .today-suggestion[data-tone=yellow] {--tb-tile:#ffed99}
+:root .iphone-shell .today-bold .today-suggestion[data-tone=pink] {--tb-tile:var(--tb-peach)}
+:root .iphone-shell .today-bold .today-suggestion[data-tone=violet] {--tb-tile:var(--tb-lilac)}
+:root .iphone-shell .today-bold .today-suggestion[data-wide] {grid-column:1/-1}
+:root .iphone-shell .today-bold .today-suggestion-heading {display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px}
+:root .iphone-shell .today-bold .today-suggestion[data-wide] .today-suggestion-heading {display:grid;grid-template-columns:minmax(0,1fr) min(29%,103px);gap:12px;align-items:center}
+:root .iphone-shell .today-bold .today-suggestion-tag {padding:3px 6px;border:1px solid #20222735;border-radius:6px;background:#fffdf799;color:var(--tb-pop-muted);font-size:.625rem;font-weight:650;transform:rotate(-1deg)}
+:root .iphone-shell .today-bold .today-suggestion h3 {margin:8px 0 6px;color:var(--tb-pop-ink);font-size:1.125rem;font-weight:800;line-height:1.3;letter-spacing:-.04em}
+:root .iphone-shell .today-bold .today-suggestion-copy p {font-size:.8125rem;line-height:1.6;color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold .today-suggestion-copy>small {color:var(--tb-pop-muted);font-size:.625rem}
+:root .iphone-shell .today-bold .today-suggestion-art {align-self:start;position:relative;width:100%;height:76px;min-height:0;max-height:none;border-radius:12px;background:transparent;box-shadow:none}
+:root .iphone-shell .today-bold .today-suggestion-art>.today-bold-illustration {width:90px;height:76px;max-width:100%;transform:rotate(-4deg)}
+:root .iphone-shell .today-bold .today-suggestion[data-wide] .today-suggestion-art {align-self:center;height:88px}
+:root .iphone-shell .today-bold .today-suggestion[data-wide] .today-suggestion-art>.today-bold-illustration {width:100%;height:88px}
+:root .iphone-shell .today-bold .today-suggestion[data-layout=photo] .today-suggestion-art {height:112px;border:3px solid white;border-radius:14px;box-shadow:0 4px 0 #20222720;transform:rotate(3deg)}
+:root .iphone-shell .today-bold .today-suggestion[data-layout=photo] .today-suggestion-art>img {border-radius:10px;object-fit:cover}
+:root .iphone-shell .today-bold .today-suggestion-art>.day-sticker {width:55px;height:55px;right:-7px;bottom:-7px}
+:root .iphone-shell .today-bold .today-suggestion-options {gap:5px;margin-top:12px;padding:7px;border:1px solid #20222735;border-radius:14px;background:#fffdf7;box-shadow:0 2px 0 #20222710}
+:root .iphone-shell .today-bold .today-suggestion-options>button {gap:8px;min-height:55px;padding:7px 3px;border:0;border-radius:8px;background:#fffdf7;color:var(--tb-pop-ink);text-align:left}
+:root .iphone-shell .today-bold .today-suggestion-options>button+button {border-top:1px dashed #bcb7c7}
+:root .iphone-shell .today-bold .today-suggestion-options>button:hover {background:#f1eff7}
+:root .iphone-shell .today-bold .today-suggestion-glyph {align-self:center;width:27px;min-height:28px;border:1px solid #20222725;border-radius:8px;background:var(--tb-tile);color:#263a9d}
+:root .iphone-shell .today-bold .today-suggestion[data-layout=menu] .today-suggestion-glyph {background:var(--tb-tile)}
+:root .iphone-shell .today-bold .today-suggestion-option-copy strong {font-size:.8125rem;font-weight:750;line-height:1.45;color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .today-suggestion-option-copy>span {font-size:.75rem;line-height:1.55;color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold .today-suggestion-option-tag {max-width:4rem;padding:2px 4px;border:1px solid #20222725;border-radius:5px;background:#edeaf4;color:#4b4655;font-size:.5625rem;line-height:1.5}
+:root .iphone-shell .today-bold .today-suggestion-options>button>svg {color:#263a9d}
+:root .iphone-shell .today-bold .today-suggestion:not([data-wide]) .today-suggestion-options {padding:5px}
+:root .iphone-shell .today-bold .today-suggestion:not([data-wide]) .today-suggestion-glyph {display:none}
+:root .iphone-shell .today-bold .today-suggestion[data-layout=compact] .today-suggestion-art,:root .iphone-shell .today-bold .today-suggestion[data-layout=compact] .today-suggestion-copy {grid-column:auto;grid-row:auto}
+:root .iphone-shell .today-bold .today-suggestion-note {margin:9px 1px 0;color:var(--tb-pop-muted);font-size:.6875rem;line-height:1.6}
+
+/* Genuine dates and optional answers remain connected to the existing data flows. */
+:root .iphone-shell .today-bold .today-near-date {margin:0;border:1px solid var(--tb-line);border-radius:18px;background:var(--tb-paper);box-shadow:var(--tb-card-shadow)}
+:root .iphone-shell .today-bold .today-date-glyph {background:var(--tb-lilac);color:#263a9d;border-radius:12px}
+:root .iphone-shell .today-bold .today-date-dismiss {width:44px;min-height:44px}
+:root .iphone-shell .today-bold .rhythm-countdown {margin:0;padding:13px 14px;border:1px solid var(--tb-line);border-radius:20px;background:var(--tb-paper);box-shadow:var(--tb-card-shadow)}
+:root .iphone-shell .today-bold .rhythm-timer-icon {background:var(--tb-yellow);color:var(--tb-pop-ink);border-color:#20222735;border-radius:13px}
+:root .iphone-shell .today-bold .rhythm-countdown strong {font-size:1.0625rem;font-weight:800;letter-spacing:-.035em;color:var(--tb-ink)}
+:root .iphone-shell .today-bold .rhythm-countdown button {color:var(--tb-label);min-height:44px}
+:root .iphone-shell .today-bold .rhythm-pulse {padding:13px 14px 14px;border:1px solid #20222735;border-radius:23px;background:var(--tb-peach);color:var(--tb-pop-ink);box-shadow:var(--tb-card-shadow)}
+:root .iphone-shell .today-bold .rhythm-pulse-top {margin:0;gap:8px;border-bottom:1px dashed #20222735;padding-bottom:7px}
+:root .iphone-shell .today-bold .rhythm-pulse-top>span {color:var(--tb-pop-muted);font-size:.625rem;font-weight:800}
+:root .iphone-shell .today-bold .rhythm-paper-dot {width:9px;height:9px;border:1px solid #20222735;border-radius:2px;background:var(--tb-yellow);transform:rotate(-9deg)}
+:root .iphone-shell .today-bold .rhythm-pulse-top>button {min-height:44px;padding:5px 8px;border:1px solid #20222735;border-radius:11px;background:#fffdf780;color:#263a9d;font-size:.6875rem}
+:root .iphone-shell .today-bold-pulse-heading {display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:9px;align-items:center;min-width:0;margin:10px 0 4px}
+:root .iphone-shell .today-bold .today-bold-pulse-heading h3 {margin:0;color:var(--tb-pop-ink);font-size:1.1875rem;font-weight:800;line-height:1.3;letter-spacing:-.04em}
+:root .iphone-shell .today-bold-pulse-heading>.today-bold-illustration {width:76px;height:64px;transform:rotate(5deg)}
+:root .iphone-shell .today-bold .rhythm-pulse-note,:root .iphone-shell .today-bold .rhythm-pulse-paused p {font-size:.8125rem;color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold .rhythm-pulse-paused strong {color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .rhythm-answer-options {gap:7px}
+:root .iphone-shell .today-bold .rhythm-answer-options>button {min-height:44px;padding:9px 10px;border:1px solid #20222735;border-radius:12px;background:#fffdf7;color:var(--tb-pop-ink);font-size:.75rem}
+:root .iphone-shell .today-bold .rhythm-answer-options>button[aria-pressed=true] {background:var(--tb-blue);border-color:#263a9d;color:#ffffff}
+:root .iphone-shell .today-bold .rhythm-answer-receipt {padding:10px 12px;border:1px solid #20222735;border-radius:13px;background:#fffdf7;color:#263a9d;font-size:.8125rem}
+:root .iphone-shell .today-bold .rhythm-pulse-links>button,:root .iphone-shell .today-bold .rhythm-pulse-extra>button,:root .iphone-shell .today-bold .rhythm-pulse-paused>button {color:#263a9d;font-size:.6875rem}
+:root .iphone-shell .today-bold .rhythm-pulse-extra {border-color:#20222735}
+:root .iphone-shell .today-bold .rhythm-storage-note {color:var(--tb-pop-muted);font-size:.6875rem;line-height:1.7}
+:root .iphone-shell .today-bold .rhythm-food-form :is(label,label>span) {color:var(--tb-pop-muted)}
+:root .iphone-shell .today-bold .rhythm-food-form input {border-color:#20222735;background:#fffdf7;color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold .rhythm-food-form button {color:#263a9d}
+:root .iphone-shell .today-bold .today-choice-empty {border:1px dashed var(--tb-line);border-radius:22px;background:var(--tb-paper);color:var(--tb-ink)}
+:root .iphone-shell .today-bold .today-choice-empty button {min-height:44px;background:var(--tb-yellow);color:var(--tb-pop-ink);border-color:#20222735}
+:root .iphone-shell .today-bold .today-load-note,:root .iphone-shell .today-bold .rhythm-preview-note {border-color:var(--tb-line);border-radius:15px;background:var(--tb-paper);color:var(--tb-muted)}
+:root .iphone-shell .today-bold :is(.today-feature,.today-suggestion,.rhythm-pulse) button:focus-visible {outline-color:#263a9d}
+
+/* Drawers inherit the same paper surfaces and blue actions. */
+:root .iphone-shell .life-editor.rhythm-dialog.today-bold-sheet {
+ --life-text:var(--tb-ink);--life-muted:var(--tb-muted);--life-surface:var(--tb-paper);--life-soft:var(--tb-soft);--life-border:var(--tb-line);--life-accent:var(--tb-label);
+ background:var(--tb-paper);color:var(--tb-ink);border-color:var(--tb-line);
+}
+:root .iphone-shell .today-bold-sheet>header h3 {font-weight:800;letter-spacing:-.04em}
+:root .iphone-shell .today-bold-sheet>header .life-icon {border:1px solid var(--tb-line);border-radius:13px;background:var(--tb-soft);color:var(--tb-ink);width:44px;height:44px}
+:root .iphone-shell .today-bold-sheet .rhythm-settings-intro {padding:12px 13px;border:1px solid #20222735;border-radius:15px;background:var(--tb-sky);color:var(--tb-pop-muted);font-size:.8125rem}
+:root .iphone-shell .today-bold-sheet .rhythm-settings-group legend {font-size:.9375rem;font-weight:800;letter-spacing:-.035em}
+:root .iphone-shell .today-bold-sheet .rhythm-profile-options>button {min-height:48px;border-radius:13px}
+:root .iphone-shell .life-editor.today-bold-sheet .rhythm-settings-form :is(.rhythm-profile-options,.rhythm-weekdays)>button[aria-pressed=true],:root .iphone-shell .life-editor.today-bold-sheet .rhythm-settings-actions>.primary,:root .iphone-shell .life-editor.today-bold-sheet .rhythm-sheet button[aria-pressed=true] {background:var(--tb-blue);border-color:#263a9d;color:#ffffff}
+:root .iphone-shell .today-bold-sheet .rhythm-settings-actions>button {min-height:48px;border-radius:14px}
+:root .iphone-shell .today-bold-sheet .rhythm-time-control {grid-template-columns:minmax(0,1fr) 44px}
+:root .iphone-shell .today-bold-sheet .rhythm-clear-time {width:44px;min-height:44px}
+:root .iphone-shell .life-editor.today-bold-sheet .rhythm-time-control input {border-color:var(--tb-line);background:var(--tb-paper);color:var(--tb-ink)}
+:root .iphone-shell .today-bold-sheet .rhythm-question-toggle input:checked+.rhythm-switch-track {background:var(--tb-blue)}
+:root .iphone-shell .today-bold-sheet .rhythm-sheet-actions>.primary {background:var(--tb-blue);border-color:#263a9d;color:#ffffff}
+:root .iphone-shell .today-bold-sheet .rhythm-guide>img {border:3px solid white;box-shadow:0 3px 0 #2022271c}
+:root .iphone-shell .today-bold-sheet .rhythm-guide li>b {background:var(--tb-lilac);color:var(--tb-pop-ink)}
+:root .iphone-shell .today-bold-sheet .rhythm-stat-bar i>b {background:var(--tb-blue)}
+:root .iphone-shell .today-bold-sheet .rhythm-stats-empty {border:1px dashed var(--tb-line);border-radius:18px;background:var(--tb-soft)}
+
+@container todayhome (max-width:340px) {
+ :root .iphone-shell .today-bold :is(.rhythm-idea-grid,.rhythm-more-list) {grid-template-columns:minmax(0,1fr)}
+ :root .iphone-shell .today-bold .today-suggestion-heading {display:grid;grid-template-columns:minmax(0,1fr) min(27%,90px);gap:10px;align-items:center}
+ :root .iphone-shell .today-bold .today-suggestion-art {height:76px;align-self:center}
+ :root .iphone-shell .today-bold .today-suggestion:not([data-wide]) .today-suggestion-glyph {display:grid}
+ :root .iphone-shell .today-bold .today-suggestion:not([data-wide]) .today-suggestion-options {padding:7px}
+ :root .iphone-shell .today-bold .today-bold-hero h2 {font-size:1.75rem}
+ :root .iphone-shell .today-bold-hero {padding-inline:12px}
+ :root .iphone-shell .today-bold .today-feature {padding-inline:12px}
+ :root .iphone-shell .today-bold-feature-focus {gap:8px}
+ :root .iphone-shell .today-bold .today-bold-feature-copy h2 {font-size:1.35rem}
+ :root .iphone-shell .today-bold .today-choice-list {padding:8px}
+ :root .iphone-shell .today-bold .today-choice {padding:8px 6px;gap:7px}
+ :root .iphone-shell .today-bold .today-choice-copy strong {padding-right:0;font-size:.8125rem}
+ :root .iphone-shell .today-bold .today-date-glyph {display:grid}
+}
+@container todayhome (max-width:280px) {
+ :root .iphone-shell .today-bold .rhythm-clockline {flex-wrap:wrap}
+ :root .iphone-shell .today-bold .today-bold-hero h2 {font-size:1.5rem}
+ :root .iphone-shell .today-bold-hero-focus {grid-template-columns:minmax(0,1fr) 42%}
+ :root .iphone-shell .today-bold-hero-footer {align-items:flex-start}
+ :root .iphone-shell .today-bold-hero-footer>span {padding-top:8px}
+ :root .iphone-shell .today-bold .today-choice-glyph {display:none}
+ :root .iphone-shell .today-bold-feature-focus {grid-template-columns:minmax(0,1fr) 30%}
+ :root .iphone-shell .today-bold-feature-top {align-items:flex-start}
+ :root .iphone-shell .today-bold-feature-top>span:last-child {font-size:.5625rem;padding-top:5px}
+ :root .iphone-shell .today-bold .today-suggestion[data-wide] .today-suggestion-heading {grid-template-columns:minmax(0,1fr) min(25%,70px);gap:8px}
+ :root .iphone-shell .today-bold .today-bold-feature-copy h2 {font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell .today-bold *,:root .iphone-shell .today-bold-sheet * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ :root .iphone-shell .today-bold button:active,:root .iphone-shell .today-bold-sheet button:active {transform:none}
+}
+html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) button:active {transform:none}

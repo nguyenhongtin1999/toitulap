@@ -1,0 +1,10 @@
+import {readFile,stat} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const config=await readFile(new URL('../capacitor.config.ts',import.meta.url),'utf8');
+assert.doesNotMatch(config,/\burl\s*:/,'A production web URL must not replace the local bundle');
+assert.doesNotMatch(config,/cleartext:\s*true|allowMixedContent:\s*true/);
+assert.match(config,/webDir:'dist'/);
+const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');assert.match(html,/type="module"/);assert.doesNotMatch(html,/terminal\.local|chatgpt\.site/);
+assert.ok((await stat(new URL('../android/app/src/main/AndroidManifest.xml',import.meta.url))).isFile());
+const manifest=await readFile(new URL('../android/app/src/main/AndroidManifest.xml',import.meta.url),'utf8');assert.doesNotMatch(manifest,/READ_CONTACTS|ACCESS_FINE_LOCATION|RECORD_AUDIO|READ_EXTERNAL_STORAGE/);
+console.log('Android prototype verified: local assets, no remote server.url, no broad sensitive permissions. Native binary/device QA remains separate.');

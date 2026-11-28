@@ -1,0 +1,7 @@
+# Bộ sưu tập · phần đầu trang
+
+Theo ảnh IMG_2801.jpeg, bỏ nhãn “GÓC RIÊNG CỦA BẠN” và hàng nút trở về “Trang cá nhân” bên trong Bộ sưu tập. Điều hướng trở về trên thanh tiêu đề ứng dụng tiếp tục xử lý qua `PrivateProfile`.
+
+Tiêu đề “Bộ sưu tập của tôi” nằm trên một dòng, bỏ ngắt dòng bắt buộc và dấu chấm trang trí. Cỡ chữ được tăng từ 22 lên 24 px; màn hình nhỏ tăng từ 20 lên 22 px. Cột trái gồm tiêu đề và mô tả hiện có. Nút tạo mới bên phải cao 64 px, rộng 68 px (60 × 60 px trên màn hình nhỏ), căn giữa theo chiều cao chung của tiêu đề và mô tả. Nút dùng nền sáng nhẹ, góc bo và minh hoạ thư mục vàng pastel với thẻ màu; dấu cộng nổi tròn ở góc dưới bên phải. Bỏ dòng chữ riêng dưới minh hoạ để cụm nút gọn, cân đối với cột chữ. Tên truy cập và tooltip là “Một bộ sưu tập mới”. Toàn bộ cụm minh hoạ là một nút mở biểu mẫu tạo bộ sưu tập hiện có; có trạng thái nhấn, focus và tắt khi lỗi lưu trữ. Màu nền, viền và thư mục có phiên bản tối tương ứng, chỉ áp dụng trong phần đầu trang.
+
+Kiểm tra bằng trình duyệt ở 390 px và 320 px: tiêu đề cỡ 24/22 px có chiều cao đúng một dòng, không tràn cột hoặc chạm nút; nút nằm trong chiều rộng phần đầu trang và lệch tâm dọc với cột chữ dưới 0,01 px. Kiểm tra trực quan sáng/tối ở 320 px và sáng ở 390 px. Kích hoạt nút bằng bàn phím mở đúng bảng “Một bộ sưu tập mới”; đóng bảng giữ trạng thái danh sách. Nút trở về trên thanh tiêu đề vẫn dùng luồng điều hướng đã kiểm tra. Kiểm tra dùng dữ liệu khách xem thử, không tạo hoặc sửa bộ sưu tập.

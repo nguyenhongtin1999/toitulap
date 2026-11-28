@@ -1,0 +1,26 @@
+/* Additions only: retain the v515 health and mood visual systems. */
+.health-purpose-link,.mood-purpose-link{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:64px;padding:12px 14px;text-align:left;border:1px solid var(--glass-stroke);border-radius:18px;background:var(--glass-high);color:var(--ink)}
+.health-purpose-link>svg,.mood-purpose-link>svg{flex:none;color:var(--cobalt)}
+.health-purpose-link>span,.mood-purpose-link>span:first-of-type{flex:1;min-width:0}
+.health-purpose-link strong,.mood-purpose-link strong{display:block;font-size:13px;line-height:1.5;font-weight:700}
+.health-purpose-link small,.mood-purpose-link small{display:block;font-size:12px;line-height:1.5;color:var(--ink-secondary)}
+.iphone-shell .mood-purpose-link{border-color:var(--mg-line);background:var(--mg-paper);color:var(--mg-ink)}
+.mood-purpose-link small{color:var(--mg-muted)}
+.health-boundary p{margin:0 0 6px;font-size:12px;line-height:1.65}
+.health-boundary button{font:inherit;color:var(--h-accent);text-decoration:underline;text-underline-offset:3px;min-height:38px}
+.cs-sensitive-notice,.mood-save-disclosure{padding:14px;margin:14px 0;border:1px solid var(--glass-stroke);border-radius:16px;background:var(--glass-high);color:var(--ink)}
+.cs-sensitive-notice>strong{display:block;font-size:14px;line-height:1.5}
+.cs-sensitive-notice p,.mood-genz-sheet .mood-save-disclosure p{font-size:13px;line-height:1.65;margin:8px 0 12px;color:var(--ink-secondary)}
+.iphone-shell label.wellbeing-consent{display:flex;align-items:flex-start;gap:10px;padding:10px 0;min-height:44px;cursor:pointer;font-size:13px;line-height:1.6;font-weight:600;color:inherit}
+.iphone-shell label.wellbeing-consent>input{width:20px!important;height:20px!important;min-height:20px!important;flex:0 0 20px;margin:2px 0 0!important;padding:0!important;accent-color:var(--cobalt);appearance:auto;-webkit-appearance:checkbox}
+.iphone-shell label.wellbeing-consent>span{min-width:0;flex:1}
+.mood-genz-sheet .mood-save-disclosure{border-color:var(--mg-line);background:var(--mg-soft);color:var(--mg-ink)}
+.mood-genz-sheet .mood-save-disclosure p{color:var(--mg-muted)}
+
+/* A bounded scrolling body keeps long Mood panels and their close control usable. */
+.iphone-shell .life-editor.mood-genz-sheet[data-scroll-body]{display:flex;flex-direction:column;min-height:0;max-height:calc(100% - 24px);padding:0;overflow:hidden;background:var(--mg-paper)}
+.iphone-shell .life-editor.mood-genz-sheet[data-scroll-body]>header{display:flex;flex:none;align-items:center;gap:12px;margin:0;padding:15px 17px;border-bottom:1px solid var(--mg-line);background:var(--mg-paper)}
+.iphone-shell .life-editor.mood-genz-sheet[data-scroll-body]>header h3{flex:1;min-width:0;margin:0;overflow-wrap:anywhere}
+.iphone-shell .life-editor.mood-genz-sheet[data-scroll-body]>header .life-icon{flex:none}
+.iphone-shell .mood-genz-sheet[data-scroll-body]>.life-editor-scroll-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 17px 24px;scroll-padding-block:16px;touch-action:pan-y}
+.iphone-shell .mood-genz-sheet .mood-sheet>.mood-card+.mood-card{margin-top:12px}

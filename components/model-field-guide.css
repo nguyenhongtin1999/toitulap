@@ -1,0 +1,92 @@
+/* Only the guide entry and its reader; host pages and existing model controls keep their layout. */
+:root .iphone-shell .model-field-guide{--mg-ink:#293a36;--mg-muted:#65746c;--mg-paper:#fffdf6;--mg-soft:#edf2e9;--mg-line:#ced8c9;--mg-accent:#3e6a5a;--mg-board:#f2eee2;min-width:0;color:var(--mg-ink);font-family:inherit}
+:root .iphone-shell .model-field-guide[data-kind=wardrobe]{--mg-soft:#edf0fa;--mg-line:#d0d5e6;--mg-accent:#495d9b;--mg-ink:#303749;--mg-muted:#656d82}
+:root .iphone-shell .model-field-guide[data-kind=packing]{--mg-soft:#f3ebe2;--mg-line:#ded2c5;--mg-accent:#8b614c;--mg-ink:#3f3933;--mg-muted:#796e63}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .model-field-guide{--mg-ink:#eef1e9;--mg-muted:#b4c0b6;--mg-paper:#252e2b;--mg-soft:#303e37;--mg-line:#506357;--mg-accent:#b4d6c2;--mg-board:#dcdcca}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .model-field-guide[data-kind=wardrobe]{--mg-paper:#292e3c;--mg-soft:#343c51;--mg-line:#56617c;--mg-accent:#c2cdf4;--mg-ink:#edf0ff;--mg-muted:#c0c7dc;--mg-board:#d6dae2}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .model-field-guide[data-kind=packing]{--mg-paper:#302b27;--mg-soft:#42382f;--mg-line:#756353;--mg-accent:#e1c0a7;--mg-ink:#f5ebdf;--mg-muted:#d2c1b0;--mg-board:#dfd5c2}
+:root .iphone-shell .model-field-guide *{box-sizing:border-box}
+:root .iphone-shell .model-field-guide button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:none}
+:root .iphone-shell .model-field-guide button:disabled{opacity:.35;cursor:default}
+:root .iphone-shell .model-field-guide :is(button,summary,a):focus-visible{outline:2px solid var(--mg-accent);outline-offset:3px}
+:root .iphone-shell .model-field-guide .mfg-entry{margin:13px 0;padding:12px 10px 10px;border:1px solid var(--mg-line);border-radius:17px;background:var(--mg-soft)}
+:root .iphone-shell .la-machine-model>.model-field-guide{padding:0 16px}
+:root .iphone-shell .packing-genz-figure-cover>.model-field-guide{margin:0 3px}
+:root .iphone-shell .model-field-guide .mfg-entry-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+:root .iphone-shell .model-field-guide .mfg-entry-top>span{display:flex;align-items:center;gap:6px;color:var(--mg-accent)}
+:root .iphone-shell .model-field-guide .mfg-entry-top strong{font-size:.75rem;letter-spacing:-.02em;font-weight:750}
+:root .iphone-shell .model-field-guide .mfg-entry-top small{font-size:.5625rem;color:var(--mg-muted)}
+:root .iphone-shell .model-field-guide .mfg-entry-top>button{display:flex;align-items:center;justify-content:center;gap:4px;background:transparent;color:var(--mg-accent);border:0;min-width:44px;min-height:44px;font-size:.6875rem}
+:root .iphone-shell .model-field-guide .mfg-lesson-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:root .iphone-shell .model-field-guide .mfg-lesson-list>button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;min-height:85px;padding:10px 8px;text-align:left;border:1px solid var(--mg-line);border-radius:11px;background:var(--mg-paper);color:var(--mg-ink)}
+:root .iphone-shell .model-field-guide .mfg-lesson-number{display:flex;align-items:center;gap:4px;font-size:.5625rem;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.08em;color:var(--mg-accent)}
+:root .iphone-shell .model-field-guide .mfg-lesson-list strong{font-size:.71875rem;line-height:1.5;font-weight:650;padding-right:2px;overflow-wrap:anywhere}
+:root .iphone-shell .model-field-guide .mfg-lesson-list>button>svg:last-child{position:absolute;right:6px;top:7px;opacity:.55}
+:root .iphone-shell .model-field-guide .mfg-empty{font-size:.6875rem;line-height:1.6;margin:8px 1px;color:var(--mg-muted)}
+:root .iphone-shell .model-field-guide .mfg-empty>button{color:var(--mg-accent);padding:7px;border:0;background:none;text-decoration:underline}
+:root .iphone-shell .model-guide-dialog{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--life-surface);--life-surface:#fffdf6;--life-text:#293a36;--life-soft:#edf2e9;--life-border:#ced8c9;--life-accent:#3e6a5a}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .model-guide-dialog{--life-surface:#252e2b;--life-text:#eef1e9;--life-soft:#303e37;--life-border:#506357;--life-accent:#b4d6c2}
+:root .iphone-shell .model-guide-dialog>header{flex:none;margin:0;padding:14px 16px;border-bottom:1px solid var(--life-border)}
+:root .iphone-shell .model-guide-dialog>header>h3{font-size:.875rem;color:var(--life-text)}
+:root .iphone-shell .model-guide-dialog>.life-editor-scroll-body{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:12px 16px 18px;overscroll-behavior:contain;scroll-padding-block:16px;-webkit-overflow-scrolling:touch}
+:root .iphone-shell .model-guide-dialog>.life-editor-footer{flex:none;min-width:0;padding:7px 14px 11px;border-top:1px solid var(--life-border);background:var(--life-surface)}
+:root .iphone-shell .model-field-guide.mfg-reader{margin:-2px -2px 0;isolation:isolate}
+:root .iphone-shell .model-field-guide .mfg-chapters{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:3px 1px 8px;scroll-padding:1px;overscroll-behavior-x:contain}
+:root .iphone-shell .model-field-guide .mfg-chapters>button{display:flex;align-items:center;gap:5px;flex:none;min-height:44px;border-radius:10px;background:transparent;border:1px solid var(--mg-line);color:var(--mg-muted);padding:7px 9px;font-size:.6875rem}
+:root .iphone-shell .model-field-guide .mfg-chapters>button>span{font-size:.5rem;font-weight:750;opacity:.8}
+:root .iphone-shell .model-field-guide .mfg-chapters>button[aria-pressed=true]{background:var(--mg-soft);color:var(--mg-accent);border-color:var(--mg-accent)}
+:root .iphone-shell .model-field-guide .mfg-lesson-heading{padding:10px 1px 9px}
+:root .iphone-shell .model-field-guide .mfg-kicker{font-size:.5625rem;letter-spacing:.09em;font-weight:750;color:var(--mg-accent)}
+:root .iphone-shell .model-field-guide .mfg-lesson-heading>h3{font-size:1.25rem;line-height:1.3;letter-spacing:-.045em;margin:6px 0;font-weight:800;color:var(--mg-ink)}
+:root .iphone-shell .model-field-guide .mfg-lesson-heading>p{font-size:.6875rem;line-height:1.6;color:var(--mg-muted);margin:0}
+:root .iphone-shell .model-field-guide .mfg-board{position:relative;background:var(--mg-board);border:1px solid #a5ae9c3d;border-radius:18px;overflow:hidden;color:#405347;contain:layout paint}
+:root .iphone-shell .model-field-guide .mfg-scene{display:block;width:100%;height:auto;aspect-ratio:350/245;max-height:260px;user-select:none;-webkit-user-select:none;font-family:inherit}
+:root .iphone-shell .model-field-guide .mfg-svg-label{fill:#405347;font-size:8px;letter-spacing:.45px;font-weight:700}
+:root .iphone-shell .model-field-guide .mfg-board-note{display:block;padding:4px 3px 7px;text-align:center;font-size:.53125rem;line-height:1.5;letter-spacing:.025em;color:#536454;pointer-events:none}
+:root .iphone-shell .model-field-guide .mfg-hotspot{cursor:pointer}
+:root .iphone-shell .model-field-guide .mfg-hotspot:focus-visible{outline:2px solid #426d60;outline-offset:3px}
+:root .iphone-shell .model-field-guide .mfg-explore{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;padding:9px 10px;margin:7px 0 0;border:1px solid var(--mg-line);border-radius:12px;background:var(--mg-soft);color:var(--mg-accent);font-size:.75rem;line-height:1.5}
+:root .iphone-shell .model-field-guide .mfg-explore>svg{flex:none}
+:root .iphone-shell .model-field-guide .mfg-step-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:9px 0 0}
+:root .iphone-shell .model-field-guide .mfg-step-tabs>button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:51px;padding:6px 2px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mg-muted);font-size:.625rem;line-height:1.4;overflow-wrap:anywhere}
+:root .iphone-shell .model-field-guide .mfg-step-tabs>button>span{font-size:.53125rem;font-weight:750;font-variant-numeric:tabular-nums}
+:root .iphone-shell .model-field-guide .mfg-step-tabs>button[aria-current=step]{background:var(--mg-soft);border-color:var(--mg-line);color:var(--mg-accent)}
+:root .iphone-shell .model-field-guide .mfg-step-copy{padding:14px 2px 7px;min-height:131px}
+:root .iphone-shell .model-field-guide .mfg-step-count{font-size:.5rem;letter-spacing:.08em;color:var(--mg-accent);font-weight:750}
+:root .iphone-shell .model-field-guide .mfg-step-copy h4{font-size:.9375rem;line-height:1.5;letter-spacing:-.025em;margin:6px 0;font-weight:750;color:var(--mg-ink)}
+:root .iphone-shell .model-field-guide .mfg-step-copy p{font-size:.8125rem;line-height:1.7;color:var(--mg-muted);margin:0}
+:root .iphone-shell .model-field-guide .mfg-step-copy .mfg-peek-note{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:.625rem;color:var(--mg-accent)}
+:root .iphone-shell .model-field-guide :is(.mfg-why,.mfg-evidence){border:1px solid var(--mg-line);background:var(--mg-soft);border-radius:12px;margin:7px 0;overflow:hidden}
+:root .iphone-shell .model-field-guide :is(.mfg-why,.mfg-evidence)>summary{list-style:none;display:flex;gap:6px;align-items:center;min-height:44px;padding:9px 11px;font-size:.75rem;font-weight:650;color:var(--mg-accent);cursor:pointer}
+:root .iphone-shell .model-field-guide :is(.mfg-why,.mfg-evidence)>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .model-field-guide :is(.mfg-why,.mfg-evidence)>summary>svg:last-child{margin-left:auto}
+:root .iphone-shell .model-field-guide :is(.mfg-why,.mfg-evidence)[open]>summary>svg:last-child{transform:rotate(90deg)}
+:root .iphone-shell .model-field-guide :is(.mfg-why,.mfg-evidence)>p{font-size:.75rem;line-height:1.75;padding:0 11px 11px;margin:0;color:var(--mg-muted)}
+:root .iphone-shell .model-field-guide .mfg-evidence{background:none}
+:root .iphone-shell .model-field-guide .mfg-evidence>small{display:block;font-size:.5625rem;line-height:1.7;padding:0 11px 9px;color:var(--mg-muted)}
+:root .iphone-shell .model-field-guide .mfg-evidence>a{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:10px 11px;font-size:.6875rem;color:var(--mg-accent);text-decoration:none;border-top:1px solid var(--mg-line);min-height:44px}
+:root .iphone-shell .model-field-guide .mfg-reader-footer{min-width:0}
+:root .iphone-shell .model-field-guide .mfg-transport{display:flex;align-items:center;justify-content:space-between;gap:6px}
+:root .iphone-shell .model-field-guide .mfg-transport>div{display:flex;gap:2px}
+:root .iphone-shell .model-field-guide .mfg-transport button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--mg-accent);font-size:.75rem;font-weight:650}
+:root .iphone-shell .model-field-guide .mfg-transport button[aria-pressed=true]{background:var(--mg-soft)}
+:root .iphone-shell .model-field-guide .mfg-actions{display:flex;align-items:center;gap:5px;margin-top:6px}
+:root .iphone-shell .model-field-guide .mfg-actions>button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:8px 10px;font-size:.6875rem;font-weight:650;line-height:1.5;color:var(--mg-accent);background:var(--mg-soft);border:1px solid var(--mg-line);border-radius:11px}
+:root .iphone-shell .model-field-guide .mfg-actions>.mfg-copy-button{flex:0 0 44px;padding:7px;min-width:44px}
+:root .iphone-shell .model-field-guide .mfg-actions>.mfg-tool{margin-left:auto;max-width:55%;background:var(--mg-accent);color:var(--mg-paper);border-color:transparent}
+:root .iphone-shell .model-field-guide .mfg-message{font-size:.6875rem;line-height:1.6;color:var(--mg-muted);margin:7px 2px 0}
+:root .iphone-shell .model-field-guide .mfg-message:empty{display:none}
+:root .iphone-shell .model-field-guide .mfg-outfit{position:relative;height:240px;padding:12px 11px 26px}
+:root .iphone-shell .model-field-guide .mfg-outfit .clothing-outfit-canvas{position:relative!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:126px 57px!important;gap:3px!important;width:100%!important;height:190px!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important}
+:root .iphone-shell .model-field-guide .mfg-outfit .clothing-canvas-piece{position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;width:auto!important;height:auto!important;inset:auto!important;transform:none!important;gap:2px!important}
+:root .iphone-shell .model-field-guide .mfg-outfit .slot-top{grid-area:1/1}
+:root .iphone-shell .model-field-guide .mfg-outfit .slot-bottom{grid-area:1/2}
+:root .iphone-shell .model-field-guide .mfg-outfit .slot-layer{grid-area:1/3}
+:root .iphone-shell .model-field-guide .mfg-outfit .slot-shoes{grid-area:2/1/3/3}
+:root .iphone-shell .model-field-guide .mfg-outfit .slot-bag{grid-area:2/3}
+:root .iphone-shell .model-field-guide .mfg-outfit .clothing-canvas-piece>svg{width:auto!important;height:82%!important;max-width:85%!important;filter:none!important}
+:root .iphone-shell .model-field-guide .mfg-outfit .clothing-canvas-piece>span{position:static!important;font-size:.4375rem!important;line-height:1.4!important;text-align:center!important;color:#405347!important;background:none!important;padding:0!important;max-width:100%!important}
+:root .iphone-shell .model-field-guide .mfg-outfit-anchor{display:block;position:absolute;bottom:17px;left:0;right:0;text-align:center;font-size:.53125rem;font-weight:700;color:#405347}
+:root .iphone-shell .model-field-guide[data-playing] .mfg-spin{transform-origin:175px 130px;animation:mfg-spin 2s linear infinite}
+@keyframes mfg-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){:root .iphone-shell .model-field-guide *{animation:none!important;scroll-behavior:auto!important}}

@@ -1,0 +1,1 @@
+ALTER TABLE `community_profiles` ADD `avatar_updated_at` integer DEFAULT 0 NOT NULL;

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "created_date": "2026-10-03",
+  "generation": {
+    "tool": "built-in image_gen.imagegen",
+    "parallel_batch": true,
+    "calls": 8,
+    "variants_per_asset": 1,
+    "retries": 0
+  },
+  "purpose": "Original decorative interior inspiration for a Vietnamese home-decor gallery.",
+  "disclaimer": "AI-generated decorative concepts, not photographs of verified actual homes and not architecture, installation, engineering, or safety instructions.",
+  "asset_count": 8,
+  "assets": [
+    {
+      "id": "bedroom",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-877e560c-361b-4a31-bad1-23988763d9da.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "e85b2476c5bfd49e21c4247b8cdd6d495a80e1e19180b9d181489b2298def95b",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a compact bedroom with a low simple light-wood bed and gently rumpled blue cotton bedding, a light wood nightstand, and a small removable abstract artwork leaning on the nightstand or floor rather than drilled into the wall. A narrow realistic room with daylight softened through simple curtains. Show real linen and wood grain, calm and restful.",
+      "assessment": {
+        "summary": "Photorealistic compact bedroom: low light-wood bed, blue bedding, light-wood nightstand, leaning artwork, and natural window daylight. Appropriate attainable styling.",
+        "caveats": []
+      },
+      "served_path": "public/house-assets/bedroom.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 101392,
+      "served_sha256": "e2a06e079c1171855b19c7ead49eb7b11853f5174883f54759922101dc7498fe"
+    },
+    {
+      "id": "desk",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-e2c70b98-3f9e-4098-9258-a6738bbdb420.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "003d21bf454374b7141e893f9e6007d59fc0c919962927a99cade91e464fb2f5",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a small tidy working desk corner with a light wood desk, a comfortable practical chair, a closed plain unbranded laptop, practically organized cables neatly tucked beneath the desk, a simple blue task lamp, and one small plant. Show a useful uncluttered desktop, ordinary achievable furnishings and bright natural daylight. No active screens.",
+      "assessment": {
+        "summary": "Photorealistic small daylight work corner with light-wood desk, upholstered chair, closed laptop, blue task lamp, small plant, and discreet cable routing.",
+        "caveats": [
+          "Tiny incidental pseudo-text appears on book spines; no prominent text or identifiable brand."
+        ]
+      },
+      "served_path": "public/house-assets/desk.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 102926,
+      "served_sha256": "d54e0ebfbe7fb82fab4ad554d33a4b19af3e0ace4f6af1c32e637d26af6474cb"
+    },
+    {
+      "id": "porch",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-7ff383b5-38b5-4258-a6a6-546bc73b0cca.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "7dd1a3c219c23128cd765e53472e75336ce48c24039d7ea61861d704bfa623cf",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a sheltered tiled Vietnamese front porch with a simple roof visible enough to feel protected, two modest woven seats, a planter set safely to the side, and a clearly open walk path toward an unobstructed doorway. Peaceful natural daylight, subtle ceramic floor tile texture, real woven chair material, warm and familiar rather than resort-like.",
+      "assessment": {
+        "summary": "Photorealistic sheltered Vietnamese tiled porch with woven seating, planters to the sides, and a clear central route to the doorway.",
+        "caveats": [
+          "Slightly more generous in scale than a very small rental porch; a glimpse of the interior hall is visible through the open doorway."
+        ]
+      },
+      "served_path": "public/house-assets/porch.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 164002,
+      "served_sha256": "ff2160081f3272c0624e3999bba27ebd58b31fc55fe993832948023236ec8445"
+    },
+    {
+      "id": "living",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-a0e54196-c9ec-4eaf-a5d6-4a33e803f42d.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "d52ab5bf9b8851c049cd4f4403177e1091b6cbeb6eac2515493bda0104cf4fb9",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a small apartment living nook with a compact blue fabric sofa, a warm wood low coffee table, a simple freestanding shelf with modest household objects, and pleasant window daylight. A realistic compact Vietnamese young-adult apartment, attractive comfortable woven upholstery, carefully composed but attainable furnishings and clear floor circulation.",
+      "assessment": {
+        "summary": "Photorealistic compact blue-sofa living nook with warm low wood table, shelf, natural fabrics, daylight, and visibly open floor circulation.",
+        "caveats": [
+          "Tiny incidental pseudo-text appears on shelf books and a tabletop book."
+        ]
+      },
+      "served_path": "public/house-assets/living.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 131308,
+      "served_sha256": "591d95f699987b729fc40efa9062286972b94f700e59bf67e8dc3260d88dc727"
+    },
+    {
+      "id": "kitchen",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-cab69fc1-69d3-48dc-a414-c443e67f0d4a.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "ef531907b4f414adbb258891c35304a9e404e2c86ef63af2cb6e22cd69b18b8b",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a compact clean kitchen corner with a clearly usable food preparation countertop, a practical drying rack near a sink, small sensible storage, and neutral ceramic wall tile. Show a modest compact Vietnamese urban kitchen with real matte tile, simple light-wood cabinets and uncluttered preparation space. Natural window daylight, practical ordinary scale.",
+      "assessment": {
+        "summary": "Photorealistic compact clean kitchen corner with sink-side drying rack, usable countertop, modest storage, neutral tile, and natural daylight.",
+        "caveats": [
+          "Small incidental bottle labeling and appliance control markings are visible; they are not prominent branding."
+        ]
+      },
+      "served_path": "public/house-assets/kitchen.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 82630,
+      "served_sha256": "658b3cea5df5c1856f4a2f55f0566112eca1a99675d55d9490dc868673b1baa9"
+    },
+    {
+      "id": "entry",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-b719b6a9-4c5f-452d-90f8-b1c9b5b610e2.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "1b2ceaac25affb03f6300d4efefb6a33e12babcadd033ac7ac132e1035e2054a",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a small home entryway with low shoe storage, a small tray for keys, and a reusable plain fabric tote hanging from a freestanding hook stand. Clearly show an unblocked doorway and a clear floor walking path. Modest light-wood furniture, warm off-white walls and calm natural daylight, a realistic small Vietnamese rental entrance.",
+      "assessment": {
+        "summary": "Photorealistic small entryway with low shoe storage, key tray, reusable tote on freestanding hook stand, and a visibly unobstructed doorway.",
+        "caveats": []
+      },
+      "served_path": "public/house-assets/entry.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 81928,
+      "served_sha256": "711712641163081fc7857be6064d1affd2d56199dc5d481162f70c13dcb87c36"
+    },
+    {
+      "id": "bath",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-923b81ac-3ec5-41b4-b0c2-192b06d8ad4d.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "6e869b3e87cd1e4efc4ac77345c793c4efabb150aab58610f8cd3627e866bf44",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a compact clean bathroom with pale blue ceramic tile and neatly folded white towels, a simple neatly organized shelf and a safe clear uncluttered floor. Show a modest sink area and useful bathroom storage in natural daylight. No electrical appliances, no exposed unsafe electrical items. Realistic attainable compact Vietnamese home, matte tile and real soft cotton.",
+      "assessment": {
+        "summary": "Photorealistic compact bathroom with pale blue tile, white towels, organized storage, clear main floor area, and no electrical appliances.",
+        "caveats": [
+          "A small bath mat and hamper are present; image is decorative inspiration and does not verify slip resistance or bathroom safety."
+        ]
+      },
+      "served_path": "public/house-assets/bath.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 93108,
+      "served_sha256": "690d4f57b8a1248be5296d148569a5d0c33de1f1051a8e7afd805996c0c4ecb6"
+    },
+    {
+      "id": "balcony",
+      "source_generated_path": "/workspace/scratch/b241379283ce/generated_images/exec-3b6e3408-93f0-44df-b4e5-12ded7ba4f3a.png",
+      "mime_type": "image/png",
+      "width": 1448,
+      "height": 1086,
+      "aspect_ratio": "4:3",
+      "sha256": "9f5640a2bb147a206985ba36a5472a3b8638090b32a6677c4d7b79f12e20219c",
+      "prompt": "Use case: photorealistic-natural\nAsset type: original interior inspiration photograph for a Vietnamese home decor app\nScene/backdrop: a realistic, attainable compact Vietnamese urban rental or modest young adult home, neither a luxury property nor a mansion.\nStyle/medium: photorealistic interior editorial photography with honest everyday textures, refined but approachable, natural daylight, restrained warm-neutral styling, no artificial CGI gloss.\nComposition/framing: one room only, carefully composed eye-level view with realistic perspective and straight architecture, landscape 4:3 image around 1280x960 pixels. Show enough floor and surroundings to communicate the usable compact space.\nMaterials/textures: genuine woven fabric, subtly grained light wood, matte ceramic where appropriate; a quiet and cohesive light neutral palette with appropriate blue accents.\nConstraints: original decorative concept, not a verified actual home or engineering instructions. No people. No visible text, no logos, no watermarks. No UI, screen capture, labels, collage, montage, split panels, or multiple rooms. Comfortable and practical, not luxury staging.\nPrimary request: a small Vietnamese apartment balcony with a visibly secure tall railing, one compact outdoor chair, and a few plants in pots on the floor safely away from the railing. A clear walking passage must remain visible. Daylight, real ceramic pots and modest ordinary finishes. No hanging pots or plants mounted on the rail, no objects balanced on railing, no unsafe clutter.",
+      "assessment": {
+        "summary": "Photorealistic compact apartment balcony with tall-looking railing, outdoor chair, floor-standing plants, clear passage, and no hanging or railing-mounted pots.",
+        "caveats": [
+          "Floor pots are closer to the railing than requested; railing strength, height, and practical safety cannot be verified from this generated concept."
+        ]
+      },
+      "served_path": "public/house-assets/balcony.webp",
+      "served_width": 1024,
+      "served_height": 768,
+      "served_bytes": 136710,
+      "served_sha256": "06166dd617cddbc4a47ea086b01b0e1c972ec998ebd1b1b1807d0b9753ea0e42"
+    }
+  ],
+  "integration": {
+    "method": "aspect-preserving resize to 1024 x 768 and WebP quality 83, no crops or creative edits",
+    "style": "room-led editorial interiors in the existing iPhone-like shell",
+    "review": "All originals reviewed by asset agent; owner inspected bedroom, desk, porch and balcony integrations. Minor incidental book-spine marks accepted; scenes remain inspiration only."
+  }
+}
+

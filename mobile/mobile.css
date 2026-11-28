@@ -1,0 +1,7 @@
+html,body,#root{margin:0;width:100%;min-height:100%;overscroll-behavior:none}
+#root .os-page{padding:0;min-height:calc(100dvh - 44px);height:calc(100dvh - 44px);display:block;background:var(--canvas)}
+#root .os-page>.device-shadow{display:none}
+#root .iphone-shell{width:100%;max-width:none;height:calc(100dvh - 44px);min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none;margin:0}
+.prototype-toolbar{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:44px;padding:4px 10px max(4px,env(safe-area-inset-bottom));background:#202227;color:#fff;font:10px/1.4 Arial,sans-serif;border-top:1px solid #ffffff30}
+.prototype-toolbar span{flex:1;min-width:0}.prototype-toolbar button{padding:7px 10px;min-height:32px;flex:none;background:#ffd51e;color:#202227;border:0;border-radius:9px;font-size:11px;font-weight:700}
+.prototype-status{flex:1;min-width:0;display:grid}.prototype-status span,.prototype-status strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.prototype-status span{color:#d0d0d5}.prototype-status strong{font-weight:700}.prototype-toolbar .prototype-sync{background:#34363d;color:#fff}.prototype-toolbar button:disabled{opacity:.55}

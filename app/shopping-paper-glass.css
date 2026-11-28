@@ -1,0 +1,136 @@
+/* Cần mua: the approved paper, Aurora and glass language, below the shared header. */
+:root .iphone-shell :is(.app-shopping .mini-app-scroll,.app-shopping .shopping-paper,.shopping-glass-dialog){
+ --sp-ink:#202227;--sp-muted:#565362;--sp-label:#263a9d;--sp-focus:#345bdd;
+ --sp-glass:rgba(255,253,247,.8);--sp-solid:#fffdf7;--sp-soft:#eeeaf7;--sp-line:rgba(94,87,115,.24);--sp-hairline:rgba(94,87,115,.16);
+ --sp-canvas:#f7f6f1;--sp-cut:#fff;--sp-foot:#2022271a;--sp-shadow:#39344812;
+ --sp-lilac:#ddd1fc;--sp-sage:#dbe6ad;--sp-sky:#bedcff;--sp-yellow:#ffd51e;
+ --sp-wash-a:#ddd1fc45;--sp-wash-b:#bedcff3d;--sp-wash-c:#dbe6ad40;
+ --sp-aura-a:#bba5ee4d;--sp-aura-b:#a4d1c733;
+ --sp-card-shadow:0 0 0 2px var(--sp-cut),0 4px 0 var(--sp-foot),0 12px 24px var(--sp-shadow);
+ --life-surface:var(--sp-glass);--life-soft:var(--sp-soft);--life-border:var(--sp-line);--life-text:var(--sp-ink);--life-muted:var(--sp-muted);--life-accent:var(--sp-label);--life-tint:var(--sp-wash-b);
+ color:var(--sp-ink);color-scheme:light;
+}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) :is(.app-shopping .mini-app-scroll,.app-shopping .shopping-paper,.shopping-glass-dialog){
+ --sp-ink:#f5f4ee;--sp-muted:#c0bfcd;--sp-label:#c1cffc;--sp-focus:#c1cffc;
+ --sp-glass:rgba(36,37,44,.85);--sp-solid:#2d2e38;--sp-soft:#33323f;--sp-line:rgba(183,178,205,.32);--sp-hairline:rgba(183,178,205,.2);
+ --sp-canvas:#191a20;--sp-cut:#36353f;--sp-foot:#00000032;--sp-shadow:#0000002b;
+ --sp-wash-a:#b191e817;--sp-wash-b:#8bb9ee14;--sp-wash-c:#aec47014;
+ --sp-aura-a:#8266b830;--sp-aura-b:#518e861f;
+ color-scheme:dark;
+}
+:root .iphone-shell .app-shopping .mini-app-scroll{background:radial-gradient(ellipse at 100% 0,var(--sp-aura-a),transparent 43%),radial-gradient(ellipse at -10% 70%,var(--sp-aura-b),transparent 45%),var(--sp-canvas)}
+:root .iphone-shell .app-shopping .shopping-paper{container:shopping-paper / inline-size;padding:19px 17px 28px;font-size:.875rem;line-height:1.75}
+:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) *{box-sizing:border-box;min-width:0}
+:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) :is(button,input,select,textarea,summary){font-family:inherit}
+:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--sp-focus);outline-offset:4px}
+:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) :is(button,a,summary){touch-action:manipulation;min-height:44px}
+:root .iphone-shell .shopping-paper :is(h2,h3,h4,p,strong,small,span){overflow-wrap:anywhere}
+:root .iphone-shell .shopping-paper :is(.shopping-cover,.shopping-toolbar,.everyday-row,.everyday-empty,.shopping-share){border:1px solid var(--sp-line);background:var(--sp-glass);box-shadow:var(--sp-card-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root .iphone-shell .shopping-paper .shopping-kicker{display:block;font-size:.59375rem;line-height:1.8;font-weight:800;letter-spacing:.045em;color:var(--sp-label)}
+
+/* A useful overview, with the tote as a separate decorative object. */
+:root .iphone-shell .shopping-paper .shopping-cover{padding:19px 19px 12px;border-radius:28px;background:linear-gradient(120deg,var(--sp-wash-c),var(--sp-wash-a)),var(--sp-glass);margin:0 0 24px}
+:root .iphone-shell .shopping-paper .shopping-cover-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:6px;margin:6px 0 10px;min-height:160px}
+:root .iphone-shell .shopping-paper .shopping-cover-main h2{font-size:clamp(1.875rem,8cqi,2.375rem);line-height:1.25;letter-spacing:-.055em;font-weight:850;margin:9px 0 13px;color:var(--sp-ink)}
+:root .iphone-shell .shopping-paper .shopping-cover-main p{font-size:.8125rem;line-height:1.85;color:var(--sp-muted);margin:0}
+:root .iphone-shell .shopping-paper .shopping-cover-art{display:block;width:100%;max-width:195px;height:auto;transform:rotate(4deg);pointer-events:none;user-select:none;filter:drop-shadow(0 7px 6px var(--sp-shadow))}
+:root .iphone-shell .shopping-paper .shopping-cover-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--sp-line);padding-top:9px}
+:root .iphone-shell .shopping-paper .shopping-cover-bottom>div{display:flex;flex-wrap:wrap;column-gap:17px;row-gap:4px}
+:root .iphone-shell .shopping-paper .shopping-cover-bottom>div>span{font-size:.71875rem;color:var(--sp-muted);line-height:1.6}
+:root .iphone-shell .shopping-paper .shopping-cover-bottom b{font-size:1.0625rem;font-weight:800;color:var(--sp-ink);font-variant-numeric:tabular-nums;margin-right:3px}
+:root .iphone-shell .shopping-paper .shopping-paper-sticker{position:relative;display:block;flex:none;width:74px;height:57px;transform:rotate(-8deg);pointer-events:none;user-select:none}
+:root .iphone-shell .shopping-paper .shopping-paper-sticker>svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 0 var(--sp-foot))}
+:root .iphone-shell .shopping-paper .shopping-paper-sticker>span{position:absolute;inset:13px 15px 10px 9px;display:grid;place-content:center;font-size:.59375rem;font-weight:900;line-height:1.3;letter-spacing:-.02em;text-align:center;color:#202227}
+
+/* Search and add stay together; the filters form a horizontally scrollable strip. */
+:root .iphone-shell .shopping-paper .shopping-toolbar{padding:12px 12px 0;border-radius:22px;margin:0 0 23px}
+:root .iphone-shell .shopping-paper .everyday-search-row{gap:9px;align-items:stretch}
+:root .iphone-shell .shopping-paper .everyday-search-row .life-search{display:flex;align-items:center;gap:7px;min-height:47px;margin:0;padding:0 11px;border:1px solid var(--sp-line);border-radius:12px;background:var(--sp-solid);color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .everyday-search-row .life-search>svg{flex:none}
+:root .iphone-shell .shopping-paper .everyday-search-row .life-search>input{display:block;flex:1;width:100%;min-width:0;margin:0;padding:10px 0;border:0;border-radius:0;background:transparent;color:var(--sp-ink);font-size:1rem;line-height:1.5;outline-offset:2px;box-shadow:none}
+:root .iphone-shell .shopping-paper .everyday-search-row .life-search>input::placeholder{color:var(--sp-muted);font-size:.75rem}
+:root .iphone-shell .shopping-paper .everyday-search-row>.life-primary{margin:0;padding-inline:10px;gap:5px;font-size:.75rem}
+:root .iphone-shell .shopping-paper .everyday-tabs{margin:11px -7px 0;padding:3px 0 12px;mask-image:linear-gradient(to right,transparent,#000 7px,#000 calc(100% - 7px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 7px,#000 calc(100% - 7px),transparent)}
+:root .iphone-shell .shopping-paper .everyday-tabs>div{gap:7px;padding:2px 8px 4px}
+:root .iphone-shell .shopping-paper .everyday-tabs button{min-height:44px;padding:10px 12px;border-radius:11px;font-size:.75rem;background:var(--sp-solid);border-color:var(--sp-line);color:var(--sp-muted);box-shadow:0 2px 0 var(--sp-foot)}
+:root .iphone-shell .shopping-paper .everyday-tabs button[aria-pressed=true]{background:#345bdd;color:#fff;border-color:#263a9d;box-shadow:0 2px 0 #263a9d}
+
+/* The estimate is a receipt, with the missing-price explanation beside the amount. */
+:root .iphone-shell .shopping-paper .everyday-result{position:relative;margin:0 0 27px;padding:17px 18px 16px;border:1px solid var(--sp-line);border-radius:5px 20px 20px 5px;background:linear-gradient(110deg,var(--sp-wash-b),transparent),var(--sp-glass);box-shadow:var(--sp-card-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root .iphone-shell .shopping-paper .everyday-result::before{content:'';position:absolute;top:13px;bottom:13px;left:6px;border-left:1px dashed var(--sp-line)}
+:root .iphone-shell .shopping-paper .everyday-result>span{font-size:.6875rem;font-weight:700;color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .everyday-result>strong{margin:8px 0;font-size:clamp(1.5rem,7.3cqi,2rem);font-weight:850;color:var(--sp-ink);line-height:1.35;letter-spacing:-.04em}
+:root .iphone-shell .shopping-paper .everyday-result>p{margin:0;font-size:.75rem;line-height:1.8;color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .shopping-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px}
+:root .iphone-shell .shopping-paper .shopping-list-heading h3{margin:3px 0 0;font-size:1.1875rem;line-height:1.5;font-weight:800;letter-spacing:-.035em;color:var(--sp-ink)}
+:root .iphone-shell .shopping-paper .shopping-list-heading>svg{flex:none;color:var(--sp-label);transform:rotate(-9deg)}
+:root .iphone-shell .shopping-paper .shopping-edit-hint{font-size:.71875rem;line-height:1.8;color:var(--sp-muted);margin:6px 3px 0}
+:root .iphone-shell .shopping-paper .everyday-list{gap:13px;margin:13px 0 22px}
+:root .iphone-shell .shopping-paper .everyday-row{gap:11px;padding:13px 12px;border-radius:19px;align-items:center}
+:root .iphone-shell .shopping-paper .task-board-check{width:44px;height:44px;flex:0 0 44px;border-radius:13px;border:1px solid var(--sp-line);background:var(--sp-solid);color:var(--sp-label);box-shadow:0 2px 0 var(--sp-foot)}
+:root .iphone-shell .shopping-paper .task-board-check>span{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--sp-muted)}
+:root .iphone-shell .shopping-paper .is-bought .task-board-check{background:var(--sp-sage);color:#243622;border-color:#7a8758}
+:root .iphone-shell .shopping-paper .is-bought .everyday-row-main>strong{text-decoration:line-through;text-decoration-thickness:1px;color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .is-deleted{border-style:dashed}
+:root .iphone-shell .shopping-paper .everyday-row-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:8px;row-gap:7px;padding:2px 0;color:var(--sp-ink)}
+:root .iphone-shell .shopping-paper .everyday-row-main>strong{grid-column:1;grid-row:1;font-size:.90625rem;font-weight:750;line-height:1.65}
+:root .iphone-shell .shopping-paper .everyday-row-main .shopping-item-meta{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;font-size:.75rem;line-height:1.7;color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .everyday-row-main .shopping-need-badge{display:inline-block;padding:2px 7px;border-radius:6px;border:1px solid #20222733;background:var(--sp-sage);color:#303820;font-size:.625rem;font-weight:750;line-height:1.65}
+:root .iphone-shell .shopping-paper .everyday-row[data-need=now] .shopping-need-badge{background:#faf1ca;color:#4d4122}
+:root .iphone-shell .shopping-paper .everyday-row[data-need=later] .shopping-need-badge{background:#eee7fc;color:#4b3d65}
+:root .iphone-shell .shopping-paper .everyday-row-main .shopping-item-price{grid-column:2;grid-row:1;max-width:14ch;text-align:right;font-size:.75rem;font-weight:750;line-height:2;color:var(--sp-label);font-variant-numeric:tabular-nums}
+:root .iphone-shell .shopping-paper .everyday-row-main>small{grid-column:1/-1;display:block;padding-top:5px;border-top:1px solid var(--sp-hairline);font-size:.6875rem;line-height:1.8;color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .shopping-price-note{padding:11px 13px;margin:0;border:1px dashed var(--sp-line);border-radius:12px;background:var(--sp-wash-b);color:var(--sp-muted);font-size:.75rem;line-height:1.8}
+:root .iphone-shell .shopping-paper .everyday-empty{padding:24px 18px;border-radius:22px;text-align:center;margin:15px 0 23px;background:linear-gradient(120deg,var(--sp-wash-c),transparent),var(--sp-glass)}
+:root .iphone-shell .shopping-paper .everyday-empty>svg{margin:0 auto 13px;color:var(--sp-label)}
+:root .iphone-shell .shopping-paper .everyday-empty h4{font-size:1.0625rem;line-height:1.6;font-weight:800;color:var(--sp-ink);margin:0 0 8px}
+:root .iphone-shell .shopping-paper .everyday-empty p{font-size:.8125rem;line-height:1.85;max-width:30ch;margin:0 auto 18px;color:var(--sp-muted)}
+
+/* Buttons, export and storage use the same hierarchy without changing their actions. */
+:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) :is(.life-primary,.life-secondary){min-height:47px;padding:11px 13px;border-radius:12px;border:1px solid #263a9d;background:#345bdd;color:#fff;font-size:.8125rem;line-height:1.7;font-weight:750;box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 #263a9d}
+:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) .life-secondary{background:var(--sp-solid);color:var(--sp-label);border-color:var(--sp-line);box-shadow:0 2px 0 var(--sp-foot)}
+:root .iphone-shell .shopping-paper .shopping-actions{display:grid;gap:14px;margin-top:23px}
+:root .iphone-shell .shopping-paper .shopping-actions>.life-secondary{justify-content:space-between;padding-inline:16px;margin:0}
+:root .iphone-shell .shopping-paper .shopping-actions>.life-text-button{justify-self:center;min-height:44px;font-size:.75rem;color:var(--sp-label)}
+:root .iphone-shell .shopping-paper .shopping-share{border-radius:22px;margin:0;padding:18px 15px}
+:root .iphone-shell .shopping-paper .shopping-share h3{font-size:1.0625rem;line-height:1.6;margin:6px 0 10px;color:var(--sp-ink);font-weight:800}
+:root .iphone-shell .shopping-paper .shopping-share .life-caption{font-size:.75rem;line-height:1.85;color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .everyday-export-preview{background:var(--sp-solid);border:1px solid var(--sp-line);font-size:.8125rem;line-height:1.85}
+:root .iphone-shell .shopping-paper .life-undo{border-color:var(--sp-line);background:var(--sp-solid);color:var(--sp-ink);font-size:.75rem;line-height:1.7;gap:8px}
+:root .iphone-shell .shopping-paper .life-undo button{min-height:44px;color:var(--sp-label)}
+:root .iphone-shell .shopping-paper>.life-save{margin-top:27px;border-top:1px solid var(--sp-hairline);padding-top:10px}
+:root .iphone-shell .shopping-paper .life-save-toggle{min-height:44px;font-size:.6875rem;line-height:1.8;color:var(--sp-muted)}
+:root .iphone-shell .shopping-paper .life-save-detail{background:var(--sp-glass);border-color:var(--sp-line)}
+:root .iphone-shell .shopping-paper .tool-evidence{font-size:.6875rem;line-height:1.9;color:var(--sp-muted);margin-top:13px}
+
+/* Portal dialog owns its palette; it is outside the app's DOM subtree. */
+:root .iphone-shell .life-editor.shopping-glass-dialog{display:flex;flex-direction:column;padding:0;overflow:hidden;border-color:var(--sp-line);border-radius:25px;background:var(--sp-glass);color:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-cut),0 18px 50px #0003;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+:root .iphone-shell .shopping-glass-dialog>header{flex:none;margin:0;padding:14px 16px;border-bottom:1px solid var(--sp-line);background:var(--sp-solid);gap:10px}
+:root .iphone-shell .shopping-glass-dialog>header h3{font-size:1.0625rem;line-height:1.65;font-weight:800;letter-spacing:-.03em;color:var(--sp-ink)}
+:root .iphone-shell .shopping-glass-dialog>header>.life-icon{width:44px;height:44px;border:1px solid var(--sp-line);border-radius:50%;background:var(--sp-glass);color:var(--sp-ink)}
+:root .iphone-shell .shopping-glass-dialog>.life-editor-scroll-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:15px 16px 23px;overscroll-behavior:contain;scroll-padding-block:18px;-webkit-overflow-scrolling:touch}
+:root .iphone-shell .shopping-glass-dialog>.life-editor-scroll-body:focus-visible{outline:2px solid var(--sp-focus);outline-offset:-3px}
+:root .iphone-shell .shopping-glass-dialog .shopping-editor-note{margin:0 0 15px;padding:10px 12px;border:1px dashed var(--sp-line);border-radius:11px;background:var(--sp-wash-b);color:var(--sp-muted);font-size:.75rem;line-height:1.85}
+:root .iphone-shell .shopping-glass-dialog label{font-size:.8125rem;line-height:1.8;font-weight:700;color:var(--sp-ink);margin:14px 0 8px}
+:root .iphone-shell .shopping-glass-dialog :is(input,select){min-height:48px;border-radius:12px;border-color:var(--sp-line);background:var(--sp-solid);color:var(--sp-ink);font-size:1rem;padding:11px 12px;line-height:1.5}
+:root .iphone-shell .shopping-glass-dialog input::placeholder{color:var(--sp-muted);opacity:1;font-size:.8125rem}
+:root .iphone-shell .shopping-glass-dialog .life-details{padding:2px 12px;border:1px solid var(--sp-line);border-radius:12px;background:var(--sp-glass)}
+:root .iphone-shell .shopping-glass-dialog .life-details summary{font-size:.75rem;line-height:1.8;color:var(--sp-label);padding-block:12px}
+:root .iphone-shell .shopping-glass-dialog .life-actions{padding-top:15px;border-top:1px solid var(--sp-hairline);gap:12px}
+
+@container shopping-paper (max-width:320px){
+ :root .iphone-shell .shopping-paper .shopping-cover{padding-inline:15px}
+ :root .iphone-shell .shopping-paper .shopping-cover-main{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);min-height:150px}
+ :root .iphone-shell .shopping-paper .shopping-cover-main h2{font-size:1.875rem}
+ :root .iphone-shell .shopping-paper .shopping-cover-main p{font-size:.75rem}
+ :root .iphone-shell .shopping-paper .shopping-cover-bottom>div{display:grid;gap:3px}
+ :root .iphone-shell .shopping-paper .everyday-row-main{grid-template-columns:minmax(0,1fr)}
+ :root .iphone-shell .shopping-paper .everyday-row-main .shopping-item-price{grid-column:1;grid-row:auto;max-width:none;text-align:left;line-height:1.65}
+ :root .iphone-shell .shopping-paper .everyday-search-row{flex-wrap:wrap}
+ :root .iphone-shell .shopping-paper .everyday-search-row .life-search{flex-basis:100%}
+ :root .iphone-shell .shopping-paper .everyday-search-row>.life-primary{flex:1}
+}
+@media(max-width:360px){:root .iphone-shell .app-shopping .shopping-paper{padding-inline:14px}:root .iphone-shell .shopping-glass-dialog .everyday-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce){:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog){--sp-glass:var(--sp-solid)}:root .iphone-shell .shopping-paper :is(.shopping-cover,.shopping-toolbar,.everyday-row,.everyday-empty,.shopping-share,.everyday-result),:root .iphone-shell .life-editor.shopping-glass-dialog{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog){--sp-glass:var(--sp-solid)}}

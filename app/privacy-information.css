@@ -1,0 +1,21 @@
+.legal-document{min-height:100dvh;background:var(--canvas,#f7f6f1);color:var(--ink,#202227);padding:28px max(18px,calc((100vw - 800px)/2));font-family:var(--font-body,Arial,sans-serif)}
+.legal-brand{display:inline-flex;padding:10px 0 20px;color:var(--cobalt,#345bdd);font-weight:700}
+.privacy-information{color:var(--ink);line-height:1.75;overflow-wrap:anywhere}
+.privacy-information header>span{font-size:11px;letter-spacing:.04em;font-weight:700;color:var(--ink-secondary)}
+.privacy-information h1{font-size:28px;line-height:1.25;letter-spacing:-.04em;margin:12px 0}
+.privacy-information h2{font-size:18px;line-height:1.4;font-weight:750;margin:0 0 14px}
+.privacy-information p,.privacy-information dd{font-size:14px;margin:9px 0;color:var(--ink-secondary)}
+.privacy-information section,.privacy-publication-state{padding:20px;border:1px solid var(--glass-stroke,#bcb7c7);border-radius:20px;background:var(--glass-high,#fffdf7);margin:16px 0;scroll-margin-top:20px}
+.privacy-publication-state{background:color-mix(in srgb,var(--cobalt,#345bdd) 7%,var(--canvas,#f7f6f1));font-size:14px}
+.privacy-information nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.privacy-information nav a{font-size:12px;padding:7px 10px;border:1px solid var(--glass-stroke,#bcb7c7);border-radius:12px;background:var(--glass-high,#fffdf7);color:var(--ink)}
+.privacy-information dt{font-size:12px;text-transform:uppercase;font-weight:700;color:var(--cobalt,#345bdd);margin-top:16px}
+.privacy-information dd{margin-left:0}
+.privacy-information a{color:var(--cobalt,#345bdd);text-decoration:underline;text-underline-offset:3px}
+.privacy-information .privacy-action{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.account-deletion{padding:20px;border:1px solid var(--glass-stroke);border-radius:20px;background:var(--glass-high);color:var(--ink);margin:18px 0}
+.account-deletion h3{font-size:18px;margin:0 0 10px}.account-deletion p{font-size:14px;line-height:1.7;color:var(--ink-secondary)}
+.account-deletion label{display:grid;gap:8px;font-size:13px;font-weight:650;margin:16px 0}
+.account-deletion input{width:100%;min-height:48px;border:1px solid var(--glass-stroke);border-radius:13px;padding:10px;background:var(--canvas);color:var(--ink);font-size:16px}
+.account-deletion .deletion-actions{display:flex;gap:10px;flex-wrap:wrap}.account-deletion button{min-height:44px;padding:10px 14px;border:1px solid var(--glass-stroke);border-radius:13px;font-weight:700;background:var(--glass-high);color:var(--ink)}
+.account-deletion .deletion-destructive{background:#9e273d;color:#fff;border-color:#9e273d}.account-deletion button:disabled{opacity:.45;cursor:not-allowed}

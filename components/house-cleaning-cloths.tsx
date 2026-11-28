@@ -1,0 +1,20 @@
+'use client';
+import {useEffect,useState} from 'react';
+import type {CleaningCloths} from '../lib/house-types';
+import {LifeDialog} from './life-dialog';
+type Result={ok:boolean;message:string};
+type Props={value?:CleaningCloths|null;onSave:(value:{clean:number|null;used:number|null}|null)=>Result;onDraft:(value:string)=>void;onKeepDraft?:()=>void;initialDraft?:string};
+export function HouseCleaningCloths({value,onSave,onDraft,onKeepDraft,initialDraft}:Props){
+ const [open,setOpen]=useState(!!initialDraft),[clean,setClean]=useState(initialDraft?JSON.parse(initialDraft).cloths.clean:''),[used,setUsed]=useState(initialDraft?JSON.parse(initialDraft).cloths.used:''),[baseline,setBaseline]=useState(''),[error,setError]=useState(''),[discard,setDiscard]=useState(false),[remove,setRemove]=useState(false);
+ const sig=JSON.stringify({clean,used}),dirty=open&&sig!==baseline;
+ useEffect(()=>{if(open)onDraft(dirty?JSON.stringify({cloths:{clean,used}}):'');},[open,clean,used,baseline]);
+ const show=()=>{const a=value?.clean==null?'':String(value.clean),b=value?.used==null?'':String(value.used);setClean(a);setUsed(b);setBaseline(JSON.stringify({clean:a,used:b}));setError('');setOpen(true);};
+ const close=()=>{if(dirty){setDiscard(true);return;}onDraft('');setOpen(false);};
+ const save=(removeValue=false)=>{if(!removeValue&&(!/^(?:\d{1,3})?$/.test(clean)||!/^(?:\d{1,3})?$/.test(used)||(!clean&&!used))){setError('Nhập số nguyên từ 0 đến 999 cho ít nhất một mục; để trống nếu chưa biết.');return;}const result=onSave(removeValue?null:{clean:clean===''?null:Number(clean),used:used===''?null:Number(used)});if(!result.ok){setError(result.message);return;}onDraft('');setOpen(false);setRemove(false);setDiscard(false);};
+ const count=(n:number|null|undefined)=>n==null?'chưa ghi':String(n);
+ return <><details className="hc-details"><summary>Số khăn · tùy chọn</summary><p>{value?`Khăn sạch: ${count(value.clean)} · khăn đã dùng: ${count(value.used)}.`:'Bạn có thể ghi số khăn nếu thấy hữu ích; chưa ghi không có nghĩa là bằng 0.'} Các số do bạn tự cập nhật, không tự trừ khi đổi khăn.</p><button type="button" className="hc-inline" onClick={show}>{value?'Sửa số khăn':'Ghi số khăn'} →</button></details>
+ {open&&<LifeDialog className="house-genz-sheet hc-panel" title="Số khăn bạn muốn theo dõi" onClose={close} scrollBody><div className="hc-dialog"><p>Để trống khi chưa biết. Các số không tự thay đổi trong lượt dọn hoặc khi mở Giặt đồ.</p><label>Khăn sạch phù hợp<input inputMode="numeric" maxLength={3} value={clean} onChange={e=>setClean(e.target.value)} placeholder="Chưa ghi"/></label><label>Khăn đã dùng<input inputMode="numeric" maxLength={3} value={used} onChange={e=>setUsed(e.target.value)} placeholder="Chưa ghi"/></label>{error&&<p className="hc-error" role="alert">{error}</p>}<button type="button" className="hc-primary" onClick={()=>save()}>Lưu số đã nhập</button>{value&&<button type="button" className="hc-inline" onClick={()=>setRemove(true)}>Ngừng theo dõi số khăn</button>}</div></LifeDialog>}
+ {discard&&<LifeDialog className="house-genz-sheet hc-panel" title="Bỏ số chưa lưu?" onClose={()=>setDiscard(false)} scrollBody><div className="hc-dialog"><p>Số vừa nhập chưa được lưu.</p><button type="button" className="house-secondary" onClick={()=>setDiscard(false)}>Tiếp tục nhập</button>{onKeepDraft&&<button type="button" className="hc-primary" onClick={()=>{setOpen(false);onKeepDraft();}}>Giữ bản nháp và đóng</button>}<button type="button" className="hc-primary" onClick={()=>{onDraft('');setDiscard(false);setOpen(false);}}>Bỏ phần chưa lưu</button></div></LifeDialog>}
+ {remove&&<LifeDialog className="house-genz-sheet hc-panel" title="Ngừng theo dõi?" onClose={()=>setRemove(false)} scrollBody><div className="hc-dialog"><p>Số khăn đã ghi sẽ được xóa khỏi phần theo dõi. Các lượt dọn không thay đổi.</p><button type="button" className="house-secondary" onClick={()=>setRemove(false)}>Giữ lại</button><button type="button" className="hc-primary" onClick={()=>save(true)}>Ngừng theo dõi</button></div></LifeDialog>}
+ </>;
+}

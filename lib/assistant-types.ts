@@ -1,0 +1,17 @@
+import type {ChecklistChatAttachment} from './checklist-chat';
+export type AssistantScope='plans'|'life'|'wellbeing'|'community';
+export type AssistantPreferences=Record<AssistantScope,boolean>;
+export type AssistantAction={label:string;appId?:string;destination?:string;variant?:string;recordId?:string;recordKind?:'task'|'reminder'|'packing'|'payment'|'meal'|'pantry'|'paper'|'dossier'|'checklist';incidentId?:string};
+export type AssistantSource={id:string;title:string;state:'ready'|'empty'|'disabled'|'conflict'|'unavailable'|'loading';summary:string;scope:AssistantScope|null;action:AssistantAction;updatedAt:number|null};
+export type AssistantTaskFact={title:string;dueOn:string;state:'pending'|'done'|'archived'|'waiting'|'intention';plan?:{name:string;outcome:string;done:number;total:number;parked:number;waiting?:number;intentions?:number;remaining:{id:string;title:string;dueOn:string}[]}};
+export type AssistantFact={id:string;sourceId:string;text:string;day?:string;action?:AssistantAction;task?:AssistantTaskFact;meal?:{title:string;slot:string;status:string}};
+export type AssistantSuggestion={id:string;title:string;note:string;prompt:string;icon:string;tone:string;sourceIds:string[]};
+export type AssistantDaily={phase:string;label:string;quiet:boolean;slot:string|null;personal:boolean;basis:string;sourceIds:string[];mealEaten:boolean;eveningPreference?:string;countdown?:{title:string;time:string;minutes:number;departure?:string;prepareMinutes?:number;sourceIds:string[];action:AssistantAction}};
+export type AssistantRecordMatch={title:string;note:string;sourceId:string;action:AssistantAction;task?:AssistantTaskFact;meal?:AssistantFact['meal']};
+export type AssistantLookup={term:string;sourceIds:string[];kind:string|null;blockedIds:string[];total:number;matches:AssistantRecordMatch[];focused?:boolean};
+export type AssistantContext={version:1;at:number;day:string;time:string;ready:boolean;preferences:AssistantPreferences;remembered:boolean;sources:AssistantSource[];facts:AssistantFact[];counts:Record<string,number>;alerts:AssistantSuggestion[];daily?:AssistantDaily;lookup?:AssistantLookup};
+export type AssistantChoice={title:string;note:string;action:AssistantAction;sourceIds:string[]};
+export type AssistantProgress={label:string;done:number;total:number;parked?:number};
+export type AssistantDetail={title:string;mode:string;sourceIds:string[];steps:string[];followUps:string[];actions:AssistantAction[];at:number;progress?:AssistantProgress;choices?:AssistantChoice[]};
+export type AssistantReply={text:string;action?:AssistantAction;quickRequest?:string;quickAt?:number;detail?:AssistantDetail};
+export type AssistantMessage=AssistantReply&{id:number;role:'assistant'|'user';replyTo?:number;selectedChoice?:number;checklist?:ChecklistChatAttachment};

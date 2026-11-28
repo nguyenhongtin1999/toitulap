@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {mock} from 'node:test';
+import React,{useState} from 'react';
+import {parseHTML} from 'linkedom';
+import {LauncherIconButton} from '../components/app-icon-button';
+import {AppQuickActionPanel} from '../components/app-quick-action-panel';
+import {SYSTEM_BACK_EVENT} from '../lib/system-back';
+const {window,document}=parseHTML('<html><body><div class="iphone-shell"><div class="account-underlay"><div role="dialog" aria-modal="true" id="source-library"></div><main id="root"></main></div></div></body></html>');
+Object.assign(globalThis,{window,document,IS_REACT_ACT_ENVIRONMENT:true});Object.defineProperty(document,'hidden',{value:false,writable:true});Object.defineProperty(document,'activeElement',{value:null,writable:true});
+const focusOptions:unknown[]=[];(window.HTMLElement.prototype as any).focus=function(options:unknown){Object.defineProperty(document,'activeElement',{value:this,writable:true});focusOptions.push(options);};
+mock.timers.enable({apis:['setTimeout']});const {createRoot}=await import('react-dom/client'),root=createRoot(document.querySelector('#root')!);
+const app={id:'laundry',title:'Giặt đồ',shortTitle:'Giặt đồ',subtitle:'Chăm đồ đúng cách'},routes:string[]=[],actions:string[]=[];let opens=0;
+function Fixture(){const[show,setShow]=useState(false);return <><LauncherIconButton app={app} icon={<i/>} onOpen={id=>routes.push(id)} onQuickActions={()=>{opens++;setShow(true);}}/>{show&&<AppQuickActionPanel app={app} icon={<i/>} onClose={()=>setShow(false)} onAction={id=>{actions.push(id);setShow(false);}}/>}</>;}
+const node=(s:string)=>{const e=document.querySelector<HTMLElement>(s);assert.ok(e,s);return e;};
+const emit=async(el:Element|Document|Window,type:string,patch:object={})=>React.act(async()=>{const e=new window.Event(type,{bubbles:true,cancelable:true});Object.assign(e,patch);el.dispatchEvent(e);});
+const point=(patch:object={})=>({pointerId:1,isPrimary:true,button:0,clientX:120,clientY:400,pointerType:'touch',...patch});
+const pointer=async(el:Element,type:string,patch:object={})=>emit(el,type,point(patch));
+const click=async(el:Element)=>{await pointer(el,'pointerdown');await pointer(el,'pointerup');await emit(el,'click',{detail:1});};
+const icon=()=>node('.home-app-icon'),modal=()=>document.querySelector('.quick-action-menu');
+const hold=async()=>{icon().focus();await pointer(icon(),'pointerdown');await React.act(async()=>mock.timers.tick(520));assert.ok(modal());};
+await React.act(async()=>root.render(<Fixture/>));await click(icon());assert.deepEqual(routes,['laundry']);routes.length=0;
+await hold();assert.equal(opens,1);assert.equal(node('.account-underlay').inert,true);assert.equal(document.activeElement,modal());
+await pointer(node('.quick-action-list button'),'pointerup');await emit(node('.quick-action-list button'),'click',{detail:1});await emit(node('.quick-action-list button'),'click',{detail:0});
+await pointer(node('.quick-action-backdrop'),'pointerup');await emit(node('.quick-action-backdrop'),'click',{detail:1});await emit(icon(),'click',{detail:1});await emit(icon(),'click',{detail:1});assert.equal(actions.length,0);assert.equal(routes.length,0);assert.ok(modal());
+await emit(icon(),'contextmenu');assert.equal(opens,1);await click(node('.quick-action-cancel'));assert.equal(modal(),null);assert.equal(node('.account-underlay').inert,false);assert.equal(document.activeElement,icon());assert.ok(focusOptions.some((x:any)=>x?.preventScroll));
+await pointer(icon(),'pointerdown',{button:2,pointerType:'mouse'});await emit(icon(),'contextmenu');assert.ok(modal());await emit(icon(),'click',{detail:1});assert.equal(routes.length,0);await emit(node('.quick-action-menu'),SYSTEM_BACK_EVENT);assert.equal(modal(),null);
+await emit(icon(),'keydown',{key:'F10',shiftKey:true});assert.ok(modal());const action=node('.quick-action-list button');action.focus();await emit(action,'click',{detail:0});assert.deepEqual(actions,['plan']);assert.equal(modal(),null);
+await hold();await click(node('.quick-action-list button:nth-child(2)'));assert.deepEqual(actions,['plan','dose']);assert.equal(modal(),null);
+await hold();await click(node('.quick-action-list button:last-child'));assert.equal(actions.at(-1),'related-search');assert.equal(modal(),null);
+for(const cancel of ['move','pointercancel','second','blur']){await pointer(icon(),'pointerdown');if(cancel==='move')await pointer(icon(),'pointermove',{clientY:430});else if(cancel==='second')await pointer(icon(),'pointerdown',{pointerId:2,isPrimary:false});else if(cancel==='blur')await emit(window,'blur');else await pointer(icon(),'pointercancel');await React.act(async()=>mock.timers.tick(600));await emit(icon(),'click',{detail:1});assert.equal(modal(),null,cancel);assert.equal(routes.length,0,cancel);}
+await hold();await emit(document,'keydown',{key:'Escape'});assert.equal(modal(),null);await hold();await click(node('.quick-action-backdrop'));assert.equal(modal(),null);
+await pointer(icon(),'pointerdown');await React.act(async()=>root.unmount());await React.act(async()=>mock.timers.tick(1000));assert.equal(document.querySelector('.quick-action-menu'),null);assert.equal(routes.length,0);mock.timers.reset();
+console.log('PASS: native tap/hold/context menu; trailing clicks blocked; fresh actions; scroll/multitouch/blur cancellation; Back/Escape/focus/inert cleanup.');

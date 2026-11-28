@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import React,{useState} from 'react';
+import {parseHTML} from 'linkedom';
+import {LaundryWorkspace} from '../components/laundry-workspace';
+import {fixture} from './wardrobe-care-ui-fixture';
+import {emptyClothing} from '../lib/clothing-records.mjs';
+const {window,document}=parseHTML('<html><body><div class="iphone-shell"><main id="root"></main></div></body></html>');
+Object.assign(globalThis,{window,document,IS_REACT_ACT_ENVIRONMENT:true});
+(window.Element.prototype as any).getClientRects=()=>[{width:360,height:700}];
+(window.Element.prototype as any).scrollTo=()=>{};
+const {createRoot}=await import('react-dom/client');
+const root=createRoot(document.getElementById('root')!);
+fixture.values.clothing=emptyClothing() as any;
+const original=JSON.stringify(fixture.values.clothing),writes=fixture.writes;
+const starts:number[]=[];
+function Harness(){const [timer,setTimer]=useState({seconds:2100,running:false,duration:35});return <LaundryWorkspace type="Áo màu" onTypeChange={()=>{}} seconds={timer.seconds} durationMinutes={timer.duration} clock={`${timer.seconds/60}:00`} running={timer.running} onToggle={()=>setTimer(t=>({...t,running:!t.running}))} onStartTimer={minutes=>{starts.push(minutes);setTimer({seconds:minutes*60,duration:minutes,running:true});}}/>;}
+const props=(el:any)=>el[Object.keys(el).find(k=>k.startsWith('__reactProps$'))!];
+const node=(selector:string)=>{const n=document.querySelector<HTMLElement>(selector);assert.ok(n,selector);return n;};
+const click=(label:string)=>React.act(async()=>{const b=Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(x=>x.getAttribute('aria-label')===label||x.textContent?.trim()===label);assert.ok(b,label);assert.equal(b.disabled,false);b.dispatchEvent(new window.Event('click',{bubbles:true}));});
+await React.act(async()=>root.render(<Harness/>));
+const clock=()=>node('.la-timer-settings');
+assert.equal(clock().hasAttribute('open'),false);
+assert.equal(document.querySelector('.lf-optional-details')?.hasAttribute('open'),false);
+// LinkeDOM does not implement the native summary toggle; set the corresponding open state.
+await React.act(async()=>clock().setAttribute('open',''));
+assert.equal(clock().hasAttribute('open'),true);
+await click('90 phút');await click('Bắt đầu đếm 90 phút');
+assert.deepEqual(starts,[90]);assert.ok(node('[role="timer"]').textContent?.includes('90:00'));
+await click('Tạm dừng hẹn giờ');assert.equal(clock().hasAttribute('open'),true,'Pausing must preserve the open editor');
+const input=()=>node('.la-direct-timer-settings input') as HTMLInputElement;
+await React.act(async()=>props(input()).onChange({target:{value:'0'}}));
+const invalid=node('.laundry-genz-timer-row>button') as HTMLButtonElement;assert.equal(invalid.disabled,true);
+await React.act(async()=>props(invalid).onClick());assert.deepEqual(starts,[90]);
+await React.act(async()=>props(input()).onChange({target:{value:'60'}}));await click('Bắt đầu đếm 60 phút');assert.deepEqual(starts,[90,60]);
+await click('Tạm dừng hẹn giờ');assert.equal(clock().hasAttribute('open'),true);
+assert.equal(fixture.writes,writes);assert.equal(JSON.stringify(fixture.values.clothing),original,'Quick support must not create runs or change wardrobe availability');
+await React.act(async()=>root.unmount());console.log('PASS: direct minutes start, invalid input, pause stays open, opt-in tracking and zero wardrobe writes.');

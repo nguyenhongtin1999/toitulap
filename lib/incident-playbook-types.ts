@@ -1,0 +1,10 @@
+export type IncidentSource={label:string;url:string;scope:string};
+export type IncidentWorkflowStep={title:string;body:string;actions?:string[];check:string};
+export type IncidentObstacle={id:string;stage:0|1|2;title:string;next:string;actions?:string[];ask:string;expect:string};
+export type IncidentBranch={id:string;label:string;aliases?:string[];title:string;actions:string[];caution?:string;links?:{label:string;url:string}[];workflow?:[IncidentWorkflowStep,IncidentWorkflowStep,IncidentWorkflowStep];tool?:IncidentTool;finish?:{result:string;fallback:string;avoid:string};toolAt?:number;obstacles?:IncidentObstacle[]};
+export type IncidentField={id:string;label:string;placeholder:string};
+export type IncidentToolKind='record'|'budget'|'rent'|'eta'|'grounding'|'quote'|'checklist'|'bill';
+export type IncidentTool={kind:IncidentToolKind;title:string;description:string;fields?:IncidentField[];items?:string[]};
+export type IncidentToolTarget='money'|'documents'|'health'|'transport'|'mood';
+export type IncidentMessageScenario='support'|'landlord'|'work';
+export type IncidentPlaybook={intro:string;escalation:{title:string;signals:string[];action:string;call?:'112'|'114'|'115'};branches:IncidentBranch[];steps:[{body:string;check:string},{body:string;check:string},{body:string;check:string}];avoid:string[];resolution:{checks:string[];next:string;prevent:string};tool:IncidentTool;message:{title:string;draft:string;scenario:IncidentMessageScenario};related:{target:IncidentToolTarget;label:string;detail:string}[];sources:IncidentSource[]};

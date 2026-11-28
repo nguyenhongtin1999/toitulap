@@ -1,0 +1,230 @@
+/* Đi lại: pastel stationery, outlined objects and clear controls in the shared app shell. */
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) {
+ --tr-ink:#202227;--tr-muted:#55535e;--tr-paper:#fffdf7;--tr-canvas:#f7f6f1;--tr-soft:#edeaf4;--tr-line:#bcb7c7;
+ --tr-blue:#345bdd;--tr-label:#263a9d;--tr-blue-soft:#e9edff;--tr-yellow:#ffd51e;--tr-lilac:#ddd1fc;--tr-lime:#dbe6ad;--tr-peach:#f6d4ce;--tr-sky:#bedcff;
+ --tr-cut:#fffdf7;--tr-shadow:#20222714;--tr-card-shadow:0 0 0 2px var(--tr-cut),0 5px 0 #2022271c,0 12px 20px var(--tr-shadow);
+ --t-card:var(--tr-paper);--t-soft:var(--tr-soft);--t-line:var(--tr-line);--t-muted:var(--tr-muted);--t-teal:#275b4a;--t-amber:#765016;--t-red:#a52a40;
+ --ink:var(--tr-ink);--ink-secondary:var(--tr-muted);--canvas:var(--tr-canvas);--cobalt:var(--tr-label);
+ --life-text:var(--tr-ink);--life-muted:var(--tr-muted);--life-surface:var(--tr-paper);--life-soft:var(--tr-soft);--life-border:var(--tr-line);--life-accent:var(--tr-label);--life-tint:var(--tr-blue-soft);
+ color:var(--tr-ink);line-height:1.6;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) {
+ --tr-ink:#f5f4ee;--tr-muted:#c0bfcd;--tr-paper:#24252c;--tr-canvas:#191a20;--tr-soft:#30323d;--tr-line:#625d71;--tr-label:#c1cffc;--tr-blue-soft:#293249;--tr-shadow:#00000035;
+ --t-teal:#b7dcc7;--t-amber:#f3d49a;--t-red:#ffbac6;
+}
+:root .iphone-shell .mini-app-screen .transport-genz {
+ --app-surface:var(--tr-paper);--app-soft:var(--tr-soft);--app-edge:var(--tr-line);--app-line:var(--tr-line);--app-shadow:var(--tr-card-shadow);--app-gutter:18px;
+ --t-card:var(--tr-paper);--t-soft:var(--tr-soft);--t-line:var(--tr-line);--t-muted:var(--tr-muted);
+ container-type:inline-size;container-name:transport;min-width:0;padding:15px 18px 27px;background-color:var(--tr-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .transport-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) :is(button,a,input,textarea,select):focus-visible {outline:2px solid var(--tr-label);outline-offset:3px}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) button {font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root .iphone-shell .transport-genz .transport-home {display:flex;flex-direction:column;gap:24px;animation:none}
+:root .iphone-shell .transport-genz .transport-main {gap:19px;animation:none}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) p {color:var(--tr-muted);line-height:1.7}
+:root .iphone-shell .transport-genz .transport-session {margin:0 1px;color:var(--tr-muted);font-size:.75rem!important;line-height:1.65!important}
+
+/* A single 3D cover and the two actions that start a trip. */
+:root .iphone-shell .transport-genz-cover {order:0;padding:13px 15px 8px;margin:1px 0 0;border:1px solid #20222740;border-radius:26px;background:var(--tr-lime);color:#202227;box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell .transport-genz-tag {display:inline-flex;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#fffdf7aa;color:#202227;font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.025em}
+:root .iphone-shell .transport-genz-cover-focus {display:grid;grid-template-columns:minmax(0,1fr) min(46%,158px);gap:6px;align-items:center;margin:10px 0 13px;min-width:0}
+:root .iphone-shell .transport-genz-cover-focus h2 {margin:0 0 10px;color:#202227;font-size:clamp(1.5rem,8cqw,2rem);font-weight:850;line-height:1.12;letter-spacing:-.06em}
+:root .iphone-shell .transport-genz-cover-focus h2>span {color:#263a9d}
+:root .iphone-shell .transport-genz-cover-focus p {margin:0;color:#4b4655;font-size:.8125rem;line-height:1.65;text-wrap:pretty}
+:root .iphone-shell .transport-genz-cover-art {position:relative;min-width:0;padding-bottom:12px;pointer-events:none;user-select:none}
+:root .iphone-shell .transport-genz-cover-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #20222718);transform:rotate(2deg)}
+:root .iphone-shell .transport-genz-stamp {position:absolute;right:-5px;bottom:0;width:78px;transform:rotate(-8deg);filter:drop-shadow(0 3px 3px #20222720);pointer-events:none}
+:root .iphone-shell .transport-genz-stamp>svg {display:block;width:100%;height:auto}
+:root .iphone-shell .transport-genz-stamp>span {position:absolute;inset:28% 13%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;color:#202227}
+:root .iphone-shell .transport-genz-stamp strong {font-size:.5625rem;font-weight:900;line-height:1.2;letter-spacing:-.035em;white-space:nowrap}
+:root .iphone-shell .transport-genz-start {display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:49px;padding:12px 14px;border:1px solid #263a9d;border-radius:14px;background:#345bdd;color:#fff;box-shadow:0 3px 0 #263a9d;font-size:.9375rem;font-weight:750;line-height:1.4}
+:root .iphone-shell .transport-genz-prepare-link {display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:46px;padding:12px 3px 8px;border:0;background:transparent;color:#263a9d;text-align:left;font-size:.75rem;font-weight:700;line-height:1.5}
+:root .iphone-shell .transport-genz-prepare-link>svg {flex:none}
+:root .iphone-shell .transport-genz-cover button:focus-visible {outline-color:#263a9d}
+
+/* Quick entries preserve the repair and incident flows, without making a call. */
+:root .iphone-shell .transport-genz-quick {order:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+:root .iphone-shell .transport-genz-quick>button {position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:141px;padding:12px;border:1px solid #20222740;border-radius:20px;background:var(--tr-sky);color:#202227;box-shadow:0 0 0 2px var(--tr-cut),0 4px 0 #2022271c,0 9px 16px var(--tr-shadow);text-align:left}
+:root .iphone-shell .transport-genz-quick>button:nth-child(2) {background:var(--tr-peach)}
+:root .iphone-shell .transport-genz-quick .transport-genz-tool-art {width:53px;height:50px}
+:root .iphone-shell .transport-genz-quick>button>span {display:grid;gap:5px;min-width:0}
+:root .iphone-shell .transport-genz-quick strong {color:#202227;font-size:.9375rem;font-weight:800;line-height:1.4;letter-spacing:-.025em}
+:root .iphone-shell .transport-genz-quick small {color:#4b4655;font-size:.6875rem;font-weight:450;line-height:1.6}
+:root .iphone-shell .transport-genz-quick>button>svg:last-child {position:absolute;top:14px;right:12px;color:#263a9d}
+:root .iphone-shell .transport-genz-quick button:focus-visible {outline-color:#263a9d}
+
+/* The same three real snapshots, with labelled controls replacing tiny dots. */
+:root .iphone-shell .transport-genz .transport-genz-glance {order:2;gap:10px;min-width:0}
+:root .iphone-shell .transport-genz-glance>header {gap:10px;margin:0 1px 2px}
+:root .iphone-shell .transport-genz-glance .transport-kicker {color:var(--tr-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .transport-genz-glance>header>button {min-height:42px;padding:8px 10px;border:1px solid var(--tr-line);border-radius:11px;background:var(--tr-paper);color:var(--tr-label);font-size:.75rem;font-weight:750;white-space:nowrap}
+:root .iphone-shell .mini-app-screen .transport-genz .transport-widget {padding:16px;border:1px solid #20222740;border-radius:20px;background:var(--tr-lilac);color:#202227;box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell .transport-genz .transport-widget.fuel-widget {background:var(--tr-peach)}
+:root .iphone-shell .transport-genz .transport-widget.garage-widget {background:var(--tr-sky)}
+:root .iphone-shell .transport-genz .transport-widget>span {color:#4b4655;font-size:.625rem;font-weight:750;letter-spacing:.025em;line-height:1.6}
+:root .iphone-shell .transport-genz .transport-widget>span>svg {width:17px;height:17px;flex:none;color:#263a9d}
+:root .iphone-shell .transport-genz .transport-widget>div {margin:11px 0 8px}
+:root .iphone-shell .transport-genz .transport-widget>div>strong {color:#263a9d;font-size:clamp(1.3rem,7.8cqw,1.85rem);font-weight:850;line-height:1.3;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .transport-genz .transport-widget>div>svg {color:#263a9d;flex:none}
+:root .iphone-shell .transport-genz .transport-widget p {margin:0 0 10px;color:#4b4655;font-size:.8125rem;line-height:1.65}
+:root .iphone-shell .transport-genz .transport-widget>small {display:block;padding-top:9px;border-top:1px dashed #20222740;color:#4b4655;font-size:.6875rem;line-height:1.6}
+:root .iphone-shell .transport-genz .transport-widget:focus-visible {outline-color:#263a9d}
+:root .iphone-shell .transport-genz-glance-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border:1px solid var(--tr-line);border-radius:14px;background:var(--tr-paper)}
+:root .iphone-shell .transport-genz-glance-choices>button {min-height:44px;padding:9px 4px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--tr-muted);font-size:.6875rem;font-weight:700;line-height:1.5}
+:root .iphone-shell .transport-genz-glance-choices>button[aria-pressed=true] {border-color:#20222735;background:#ffd51e;color:#202227;box-shadow:0 2px 0 #20222718}
+
+/* Eight illustrated entries remain connected to the eight existing tools. */
+:root .iphone-shell .transport-genz-shelf {order:3;margin:2px 0 0}
+:root .iphone-shell .transport-genz-section-heading {margin:0 1px 17px}
+:root .iphone-shell .transport-genz-section-heading>span {display:block;color:var(--tr-label);font-size:.625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .transport-genz-section-heading h3 {margin:5px 0 0;color:var(--tr-ink);font-size:1.1875rem;font-weight:800;line-height:1.35;letter-spacing:-.045em}
+:root .iphone-shell .transport-genz-tool-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 13px}
+:root .iphone-shell .transport-genz-tool-grid>button {position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:132px;gap:5px;padding:12px;border:1px solid var(--tr-line);border-radius:19px;background:var(--tr-paper);color:var(--tr-ink);box-shadow:0 0 0 2px var(--tr-cut),0 3px 0 #2022271c,0 8px 15px var(--tr-shadow);text-align:left}
+:root .iphone-shell .transport-genz-tool-grid>button>.transport-genz-tool-art {width:55px;height:52px;margin-bottom:3px;padding:1px;border-radius:12px;background:#ddd1fc;transform:rotate(-3deg)}
+:root .iphone-shell .transport-genz-tool-grid>button:is([data-tool=fuel],[data-tool=learn])>.transport-genz-tool-art {background:#f6e59c}
+:root .iphone-shell .transport-genz-tool-grid>button:is([data-tool=prepare],[data-tool=garage])>.transport-genz-tool-art {background:#dbe6ad}
+:root .iphone-shell .transport-genz-tool-grid>button:is([data-tool=repair],[data-tool=transit])>.transport-genz-tool-art {background:#bedcff}
+:root .iphone-shell .transport-genz-tool-grid>button[data-tool=incident]>.transport-genz-tool-art {background:#f6d4ce}
+:root .iphone-shell .transport-genz-tool-grid strong {color:var(--tr-ink);font-size:.9375rem;font-weight:800;line-height:1.4;letter-spacing:-.025em}
+:root .iphone-shell .transport-genz-tool-grid small {color:var(--tr-muted);font-size:.6875rem;font-weight:450;line-height:1.65;overflow-wrap:anywhere}
+:root .iphone-shell .transport-genz-card-arrow {position:absolute;right:12px;top:15px;color:var(--tr-label)}
+:root .iphone-shell .transport-genz-tool-art {display:block;flex:none;pointer-events:none;filter:drop-shadow(0 3px 3px #20222715)}
+
+/* A small paper guide adds context to the quote calculator. */
+:root .iphone-shell .transport-genz-quote {order:4;padding:16px;border:1px solid #20222740;border-radius:22px;background:#ddd1fc;color:#202227;box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell .transport-genz-quote-top {display:grid;grid-template-columns:minmax(0,1fr) 69px;gap:8px;align-items:center}
+:root .iphone-shell .transport-genz-quote-top>div>span {display:block;color:#4b4655;font-size:.5625rem;font-weight:800;line-height:1.6;letter-spacing:.025em}
+:root .iphone-shell .transport-genz-quote h3 {margin:7px 0 0;color:#202227;font-size:1.0625rem;font-weight:800;line-height:1.45;letter-spacing:-.035em}
+:root .iphone-shell .transport-genz-quote .transport-genz-tool-art {width:69px;height:65px;transform:rotate(5deg)}
+:root .iphone-shell .transport-genz-quote-parts {display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+:root .iphone-shell .transport-genz-quote-parts>span {padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:#fffdf799;color:#4b4655;font-size:.625rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .transport-genz-quote>button {display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:45px;width:100%;padding:11px 0 0;border:0;border-top:1px dashed #20222740;margin-top:13px;background:transparent;color:#263a9d;font-size:.8125rem;font-weight:750;line-height:1.6;text-align:left}
+:root .iphone-shell .transport-genz-quote>button:focus-visible {outline-color:#263a9d}
+
+/* Inner screens use the same paper, fields, object headings and actual result values. */
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-genz-glyph {width:67px;height:64px;padding:4px;border:1px solid #20222735;border-radius:15px;background:#ddd1fc;box-shadow:0 0 0 2px var(--tr-cut),0 3px 0 #20222718;transform:rotate(-3deg)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-genz-glyph.small {width:47px;height:45px;border-radius:12px;padding:2px}
+:root .iphone-shell .transport-genz-glyph>.transport-genz-tool-art {width:100%;height:100%}
+:root .iphone-shell .transport-genz .transport-view-heading {padding:2px 1px 4px;gap:13px}
+:root .iphone-shell .transport-genz .transport-view-heading .transport-kicker {color:var(--tr-label);font-size:.625rem;font-weight:800}
+:root .iphone-shell .transport-genz .transport-view-heading h2 {margin:4px 0 0;color:var(--tr-ink);font-size:1.5rem;line-height:1.3;font-weight:850;letter-spacing:-.05em}
+:root .iphone-shell .transport-genz .transport-view-heading p {margin:5px 0 0;font-size:.8125rem;line-height:1.6}
+:root .iphone-shell .mini-app-screen .transport-genz .transport-panel,:root .iphone-shell .transport-genz-dialog .transport-panel {padding:17px;gap:14px;border:1px solid var(--tr-line);border-radius:22px;background:var(--tr-paper);box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-panel>h3 {color:var(--tr-ink);font-size:1.0625rem;font-weight:800;line-height:1.45;letter-spacing:-.03em}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-kicker {color:var(--tr-label)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-field {gap:7px;font-size:.8125rem;line-height:1.65;color:var(--tr-ink);font-weight:650}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-field :is(input,textarea,select) {min-height:48px;border-radius:12px;border-color:var(--tr-line);background:var(--tr-soft);color:var(--tr-ink);font-size:1rem;line-height:1.5}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-field>div {border-radius:12px;background:var(--tr-soft);border-color:var(--tr-line)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-field>div>input {border:0;border-radius:0;background:transparent}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-field :is(input,textarea)::placeholder {color:var(--tr-muted);opacity:1}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-field small {padding-right:10px;color:var(--tr-muted);font-size:.75rem}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-segments {background:var(--tr-soft);border:1px solid var(--tr-line);gap:4px;border-radius:14px}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-segments>button {min-height:48px;padding:9px 5px;font-size:.75rem;line-height:1.5;color:var(--tr-muted);border-radius:10px}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-segments>button[aria-pressed=true] {color:#202227;background:#ffd51e;box-shadow:inset 0 0 0 1px #20222735,0 2px 0 #20222718}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-toggle {font-size:.875rem;line-height:1.6}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) :is(.transport-toggle,.transport-checks) input {accent-color:#345bdd}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-result {padding:19px 17px;border:1px solid #20222740;border-radius:23px;background:#ddd1fc;color:#202227;box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-result>span {color:#4b4655;font-size:.625rem;font-weight:800;letter-spacing:.025em}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-result>strong {color:#263a9d;font-size:clamp(1.6rem,9cqw,2.2rem);font-weight:850;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.055em}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-result :is(p,dt) {color:#4b4655;font-size:.8125rem;line-height:1.65}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-result dd {color:#202227;font-size:.8125rem;line-height:1.65;font-weight:750;overflow-wrap:anywhere;max-width:50%}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-result dl>div {border-color:#20222735;gap:10px}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-primary {min-height:47px;border:1px solid #263a9d;border-radius:13px;background:#345bdd;color:#fff;box-shadow:0 3px 0 #263a9d;font-size:.875rem;line-height:1.5;font-weight:750}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-secondary {min-height:45px;border:1px solid var(--tr-line);border-radius:13px;background:var(--tr-soft);color:var(--tr-label);font-size:.875rem;line-height:1.55;font-weight:700}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-text-button {min-height:44px;color:var(--tr-label);line-height:1.5}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-notice {padding:14px 15px;border:1px solid var(--tr-line);border-left:4px solid #ffd51e;border-radius:16px;background:var(--tr-soft);color:var(--tr-ink)!important;line-height:1.7!important}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-notice p {color:var(--tr-ink)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-sources {padding-top:13px;border-top:1px dashed var(--tr-line)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-sources>span {color:var(--tr-muted);font-size:.625rem;line-height:1.6}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) :is(.transport-sources a,.transport-link) {min-height:44px;color:var(--tr-label);font-size:.8125rem;line-height:1.65}
+:root .iphone-shell .transport-genz .transport-price-stamp {padding:14px;border:1px solid var(--tr-line);border-radius:17px;background:var(--tr-soft);color:var(--tr-label)}
+:root .iphone-shell .transport-genz .transport-price-stamp strong {font-size:.9375rem}
+:root .iphone-shell .transport-genz .transport-price-stamp span {font-size:.75rem;line-height:1.6}
+:root .iphone-shell .transport-genz .transport-price-list>div>strong {font-size:1.25rem;color:var(--tr-label);font-variant-numeric:tabular-nums}
+:root .iphone-shell .transport-genz .transport-price-list button {min-height:44px;font-size:.8125rem}
+:root .iphone-shell .transport-genz .transport-quote-row {padding:16px 0;border-color:var(--tr-line)}
+:root .iphone-shell .transport-genz .transport-quote-row>header {padding-bottom:8px;border-bottom:1px dashed var(--tr-line)}
+:root .iphone-shell .transport-genz .transport-quote-row>header>span {color:var(--tr-label);font-size:.625rem;font-weight:800}
+:root .iphone-shell .transport-genz .transport-quote-row>header>button {width:42px;height:42px;border:1px solid var(--tr-line);color:var(--tr-muted);background:var(--tr-soft);border-radius:11px}
+:root .iphone-shell .transport-genz-repair-cover {display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:7px;padding:16px 15px;border:1px solid #20222740;border-radius:22px;background:#bedcff;color:#202227;box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell .transport-genz-repair-cover span {display:block;color:#4b4655;font-size:.5625rem;line-height:1.6;font-weight:800;letter-spacing:.025em}
+:root .iphone-shell .transport-genz-repair-cover h3 {margin:7px 0 0;color:#202227;font-size:1.125rem;font-weight:800;line-height:1.5;letter-spacing:-.035em}
+:root .iphone-shell .transport-genz-repair-cover>.transport-genz-tool-art {width:78px;height:74px;transform:rotate(4deg)}
+:root .iphone-shell .transport-genz .transport-safety {padding:19px 17px;border:1px solid #20222740;border-radius:23px;background:#f6d4ce;color:#202227;box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell .transport-genz .transport-safety>svg {color:#a52a40}
+:root .iphone-shell .transport-genz .transport-safety h3 {color:#202227;font-size:1.375rem;font-weight:850;line-height:1.4}
+:root .iphone-shell .transport-genz .transport-safety p {color:#4b4655;font-size:.875rem;line-height:1.75}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) :is(.transport-safety button,.transport-emergency-call) {min-height:48px;border:1px solid #a52a40;border-radius:13px;background:#a52a40;color:#fff;font-size:.875rem;font-weight:750;line-height:1.55}
+:root .iphone-shell .transport-genz .transport-incident-grid>button {min-height:99px;padding:12px;border-radius:15px;background:var(--tr-soft);color:var(--tr-label)}
+:root .iphone-shell .transport-genz .transport-incident-grid>button[aria-pressed=true] {border-color:#a52a40;background:#f6d4ce;color:#a52a40}
+:root .iphone-shell .transport-genz .transport-incident-grid>button[aria-pressed=true] strong {color:#202227}
+:root .iphone-shell .transport-genz .transport-incident-grid strong {font-size:.8125rem;line-height:1.55}
+:root .iphone-shell .transport-genz .transport-steps {gap:15px;list-style-type:decimal-leading-zero;padding-left:26px}
+:root .iphone-shell .transport-genz .transport-steps li {font-size:.9375rem;line-height:1.75}
+:root .iphone-shell .transport-genz .transport-steps li::marker {color:var(--tr-label);font-weight:800;font-size:.8125rem}
+:root .iphone-shell .transport-genz .transport-checks {gap:7px}
+:root .iphone-shell .transport-genz .transport-checks>label {padding:12px 10px;border:1px solid var(--tr-line);border-radius:13px;background:var(--tr-paper);font-size:.875rem;line-height:1.65}
+:root .iphone-shell .transport-genz .transport-checks>label.checked {color:#202227;border-color:#20222740;background:#dbe6ad}
+:root .iphone-shell .transport-genz .transport-progress strong {color:var(--tr-label);font-weight:850;font-variant-numeric:tabular-nums}
+:root .iphone-shell .transport-genz .transport-panel>progress {height:8px;accent-color:#345bdd}
+:root .iphone-shell .transport-genz .transport-maintenance {padding:14px;border:1px dashed var(--tr-line);border-radius:15px;background:var(--tr-soft)}
+:root .iphone-shell .transport-genz .transport-maintenance strong {font-size:1rem;line-height:1.6;color:var(--tr-label)}
+:root .iphone-shell .transport-genz .transport-linked {border-radius:17px;background:var(--tr-paper);border-color:var(--tr-line)}
+:root .iphone-shell .transport-genz .transport-linked>button {min-height:48px;padding:14px;font-size:.875rem;font-weight:650;line-height:1.6;color:var(--tr-label)}
+:root .iphone-shell .transport-genz .transport-transit-ticket {padding:18px 16px;grid-template-columns:67px minmax(0,1fr);gap:11px;border:1px solid #20222740;border-radius:22px;background:#bedcff;color:#202227;box-shadow:var(--tr-card-shadow)}
+:root .iphone-shell .transport-genz .transport-transit-ticket>.transport-genz-tool-art {width:67px;height:64px}
+:root .iphone-shell .transport-genz .transport-transit-ticket .transport-kicker {color:#4b4655;font-size:.625rem}
+:root .iphone-shell .transport-genz .transport-transit-ticket h3 {color:#202227;font-size:1.125rem;font-weight:800;line-height:1.5}
+:root .iphone-shell .transport-genz .transport-ticket-stops {border-top-color:#20222755;color:#263a9d;font-size:.8125rem;font-weight:650}
+
+/* Search, guides and portaled dialogs share the same palette. */
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-search-field {min-height:49px;padding:10px 13px;border:1px solid var(--tr-line);border-radius:14px;background:var(--tr-paper)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-search-field input {font-size:1rem;line-height:1.6;color:var(--tr-ink)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-search-field input::placeholder {color:var(--tr-muted);opacity:1}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-categories {gap:7px;padding-bottom:7px}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-categories>button {min-height:44px;border-radius:11px;padding:9px 12px;background:var(--tr-paper);color:var(--tr-muted);font-size:.8125rem}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-categories>button[aria-pressed=true] {background:#ffd51e;border-color:#20222740;color:#202227}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-guides {gap:12px}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-guides>button {padding:15px;border:1px solid var(--tr-line);border-radius:17px;background:var(--tr-paper);box-shadow:0 3px 0 var(--tr-shadow)}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-guides>button>span {color:var(--tr-label);font-size:.625rem;font-weight:750;line-height:1.6}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-guides strong {color:var(--tr-ink);font-size:.9375rem;font-weight:800;line-height:1.55}
+:root .iphone-shell :is(.transport-genz,.transport-genz-dialog) .transport-guides small {color:var(--tr-muted);font-size:.8125rem;line-height:1.65}
+:root .iphone-shell .transport-genz-dialog {background:var(--tr-paper);border:1px solid var(--tr-line);border-radius:24px;color:var(--tr-ink)}
+:root .iphone-shell .transport-genz-dialog .transport-sheet {--t-card:var(--tr-paper);--t-soft:var(--tr-soft);--t-line:var(--tr-line);--t-muted:var(--tr-muted);color:var(--tr-ink)}
+:root .iphone-shell .transport-genz-dialog .transport-control-grid>button {padding:15px;border:1px solid var(--tr-line);border-radius:17px;background:var(--tr-soft)}
+:root .iphone-shell .transport-genz-dialog .transport-control-grid strong {font-size:.9375rem;line-height:1.5;color:var(--tr-ink)}
+:root .iphone-shell .transport-genz-dialog .transport-control-grid small {font-size:.75rem;line-height:1.65;color:var(--tr-muted)}
+:root .iphone-shell .transport-genz-dialog .transport-switcher>button {padding:14px;border-radius:18px;background:var(--tr-soft)}
+:root .iphone-shell .transport-genz-dialog .transport-switcher strong {font-size:.9375rem;line-height:1.5}
+:root .iphone-shell .transport-genz-dialog .transport-switcher p {font-size:.8125rem;line-height:1.65}
+:root .iphone-shell .transport-genz-dialog .transport-search-apps>button {padding:11px;border-radius:15px;background:var(--tr-soft);border-color:var(--tr-line)}
+:root .iphone-shell .transport-genz-dialog .transport-search-apps strong {font-size:.9375rem;line-height:1.5}
+:root .iphone-shell .transport-genz-dialog .transport-search-apps small {font-size:.75rem;line-height:1.65;color:var(--tr-muted)}
+
+/* Existing navigation is retained; the floating controls and dock gain tactile edges. */
+:root .iphone-shell .transport-genz-footer {padding:0 16px 11px;background:none}
+:root .iphone-shell .transport-genz-footer .transport-toolbar {gap:8px;padding:7px 0}
+:root .iphone-shell .transport-genz-footer .transport-toolbar>button {width:43px;height:43px;border:1px solid var(--tr-line);background:var(--tr-paper);color:var(--tr-label);box-shadow:0 0 0 2px var(--tr-cut),0 3px 0 #20222720}
+:root .iphone-shell .transport-genz-footer .transport-dock {gap:3px;padding:6px;border:1px solid var(--tr-line);border-radius:23px;background:var(--tr-paper);box-shadow:0 0 0 2px var(--tr-cut),0 4px 0 #20222720,0 10px 25px var(--tr-shadow)}
+:root .iphone-shell .transport-genz-footer .transport-dock>button {min-height:55px;gap:5px;padding:8px 2px;border-radius:16px;color:var(--tr-muted)}
+:root .iphone-shell .transport-genz-footer .transport-dock>button[aria-current=page] {color:#202227;background:#ffd51e;box-shadow:inset 0 0 0 1px #20222735}
+:root .iphone-shell .transport-genz-footer .transport-dock span {font-size:.6875rem;line-height:1.4;font-weight:750}
+
+@container transport (max-width:305px) {
+ :root .iphone-shell .transport-genz-cover {padding:12px 12px 7px}
+ :root .iphone-shell .transport-genz-cover-focus {grid-template-columns:minmax(0,1fr) 43%;gap:4px}
+ :root .iphone-shell .transport-genz-quick {gap:11px}
+ :root .iphone-shell .transport-genz-quick>button {padding:11px;min-height:146px}
+ :root .iphone-shell .transport-genz .transport-field-pair {grid-template-columns:minmax(0,1fr)}
+ :root .iphone-shell .transport-genz .transport-result dd {max-width:52%;flex:1}
+ :root .iphone-shell .transport-genz-glance-choices>button {font-size:.625rem}
+}
+@media (max-width:360px) {
+ :root .iphone-shell .mini-app-screen .transport-genz {--app-gutter:15px;padding-inline:15px}
+ :root .iphone-shell .transport-genz-footer {padding-inline:13px}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *, :root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *::before, :root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+html[data-reduce-motion=true] .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *, .iphone-shell[data-reduce-motion=true] :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}

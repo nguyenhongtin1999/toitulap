@@ -1,0 +1,194 @@
+:root .iphone-shell .mini-fridge-model{--fm-paper:#fffdf5;--fm-ink:#2f4948;--fm-muted:#667c76;--fm-line:#cedcd1;--fm-soft:#edf3e8;--fm-blue:#dcebf0;--fm-accent:#496f71;margin:20px 0;border:1px solid var(--fm-line);border-radius:25px;background:var(--fm-paper);box-shadow:0 7px 25px #29484909;color:var(--fm-ink);font-family:inherit;overflow:hidden;min-width:0;isolation:isolate}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-fridge-model{--fm-paper:#252e2d;--fm-ink:#edf1df;--fm-muted:#bac8bd;--fm-line:#4b6058;--fm-soft:#33423b;--fm-blue:#354a50;--fm-accent:#c4daca;box-shadow:0 8px 25px #0002}
+:root .iphone-shell .mini-fridge-model *{box-sizing:border-box}
+:root .iphone-shell .mini-fridge-model button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:inherit;box-shadow:none}
+:root .iphone-shell .mini-fridge-model button:disabled{opacity:.42;cursor:default}
+:root .iphone-shell .mini-fridge-model button:focus-visible,:root .iphone-shell .mini-fridge-model a:focus-visible,:root .iphone-shell .mini-fridge-model summary:focus-visible{outline:2px solid var(--fm-accent);outline-offset:3px}
+:root .iphone-shell .mini-fridge-model .fm-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:19px 17px 10px}
+:root .iphone-shell .mini-fridge-model .fm-eyebrow{display:flex;align-items:center;gap:6px;font-size:.5625rem;letter-spacing:.07em;font-weight:750;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-heading h3{font-size:1.4rem;letter-spacing:-.04em;font-weight:750;line-height:1.3;margin:5px 0 3px;color:var(--fm-ink)}
+:root .iphone-shell .mini-fridge-model .fm-heading p{font-size:.75rem;line-height:1.6;color:var(--fm-muted);margin:0}
+:root .iphone-shell .mini-fridge-model .fm-stamp{display:grid;place-content:center;text-align:center;width:49px;height:49px;border:1px dashed #9a9d60;border-radius:50%;transform:rotate(9deg);background:#ede3a9;color:#646541;font-size:.5rem;line-height:1.5;letter-spacing:.06em;font-weight:750;flex:none}
+:root .iphone-shell .mini-fridge-model .fm-stage{margin:0 9px;border:1px solid var(--fm-line);border-radius:18px;overflow:hidden;background:linear-gradient(150deg,#f4f1e9,#e9ece5 65%,#e1e8e0);color:#4f6c64}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-fridge-model .fm-stage{background:linear-gradient(150deg,#34413c,#3c4b43 65%,#314641);color:#cfdbca}
+:root .iphone-shell .mini-fridge-model .fm-scene-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 11px 0;font-size:.5rem;font-weight:700;letter-spacing:.04em}
+:root .iphone-shell .mini-fridge-model .fm-scene-meta>span:last-child{font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-fridge-model .fm-viewport{position:relative;height:clamp(250px,78vw,330px);max-height:100vw;min-height:250px;isolation:isolate}
+:root .iphone-shell .mini-fridge-model .fm-viewport>svg,:root .iphone-shell .mini-fridge-model .fm-viewport>canvas{display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;overflow:hidden;font-family:inherit}
+:root .iphone-shell .mini-fridge-model .fm-viewport>canvas{position:absolute;inset:0;opacity:0;pointer-events:none;outline-offset:-3px;cursor:grab}
+:root .iphone-shell .mini-fridge-model .fm-viewport>canvas:active{cursor:grabbing}
+:root .iphone-shell .mini-fridge-model .fm-viewport[data-fridge-spatial=ready]>canvas{opacity:1;pointer-events:auto}
+:root .iphone-shell .mini-fridge-model .fm-viewport[data-fridge-spatial=ready]>svg{visibility:hidden;pointer-events:none}
+:root .iphone-shell .mini-fridge-model .fm-viewport>canvas:focus-visible{outline:2px solid var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-spatial-badge{position:absolute;left:11px;top:10px;padding:5px 8px;border:1px solid #ffffff55;border-radius:7px;background:#fff7;color:#4f6c64;font-size:.5rem;font-weight:750;letter-spacing:.06em;pointer-events:none}
+:root .iphone-shell .mini-fridge-model .fm-spatial-tools{margin:0 10px 7px;border-top:1px solid var(--fm-line)}
+:root .iphone-shell .mini-fridge-model .fm-spatial-tools>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 3px;list-style:none;cursor:pointer;font-size:.75rem;font-weight:650;color:var(--fm-ink);touch-action:manipulation}
+:root .iphone-shell .mini-fridge-model .fm-spatial-tools>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .mini-fridge-model .fm-spatial-tools>summary>span{display:flex;align-items:center;gap:6px;font-size:.625rem;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-spatial-tools[open]>summary>span>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-fridge-model .fm-spatial-panel{padding-top:4px;border-top:1px solid var(--fm-line)}
+:root .iphone-shell .mini-fridge-model .fm-view-row{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+:root .iphone-shell .mini-fridge-model .fm-view-row p{font-size:.5625rem;line-height:1.6;margin:0;color:inherit}
+:root .iphone-shell .mini-fridge-model .fm-view-row button{display:grid;place-items:center;min-width:44px;min-height:44px;padding:5px;border:0;background:transparent;border-radius:9px;font-size:.6875rem;font-weight:650}
+:root .iphone-shell .mini-fridge-model .fm-view-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;flex:1}
+:root .iphone-shell .mini-fridge-model .fm-view-presets button[aria-pressed=true]{background:var(--fm-paper);box-shadow:inset 0 0 0 1px var(--fm-line)}
+:root .iphone-shell .mini-fridge-model .fm-zoom{display:flex;align-items:center;flex:none}
+:root .iphone-shell .mini-fridge-model .fm-zoom output{font-size:.625rem;width:36px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+:root .iphone-shell .mini-fridge-model .fm-detail-row{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--fm-line);font-size:.5625rem;color:inherit}
+:root .iphone-shell .mini-fridge-model .fm-detail-row>span{min-width:0;line-height:1.5}
+:root .iphone-shell .mini-fridge-model .fm-detail-row button{display:flex;align-items:center;gap:5px;min-height:44px;padding:6px 4px;border:0;background:transparent;font-size:.6875rem;font-weight:700;white-space:nowrap}
+:root .iphone-shell .mini-fridge-model .fm-spatial-fallback{padding:0 12px 6px;margin:0;color:inherit;font-size:.5625rem;line-height:1.6}
+:root .iphone-shell .mini-fridge-model .fm-spatial-fallback button{min-height:44px;margin-left:4px;border:0;background:transparent;text-decoration:underline;font-size:inherit;padding:4px}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-fridge-model .fm-spatial-badge{background:#253c35a1;color:#dbe7d4;border-color:#d8e4d333}
+:root .iphone-shell .mini-fridge-model [data-fridge-act]{cursor:pointer}
+:root .iphone-shell .mini-fridge-model .fm-stage-bottom{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:0 11px 8px;font-size:.5625rem;line-height:1.5}
+:root .iphone-shell .mini-fridge-model .fm-hardware{display:flex;gap:6px;padding:10px 15px 4px}
+:root .iphone-shell .mini-fridge-model .fm-hardware button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:8px 10px;border:1px solid var(--fm-line);background:var(--fm-soft);border-radius:12px;font-size:.6875rem;font-weight:600}
+:root .iphone-shell .mini-fridge-model .fm-hardware button:first-child{flex:1;background:var(--fm-blue)}
+:root .iphone-shell .mini-fridge-model .fm-hardware button:nth-child(3){flex:1.1;font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-fridge-model .fm-hardware button.fm-freezer-switch{width:44px;flex:none;padding:8px;background:var(--fm-blue)}
+:root .iphone-shell .mini-fridge-model .fm-hardware button>svg{flex:none}
+:root .iphone-shell .mini-fridge-model .fm-coach{position:relative;margin:12px 15px 0;border:1px solid var(--fm-line);border-radius:16px;background:var(--fm-soft);padding:5px 11px 11px}
+:root .iphone-shell .mini-fridge-model .fm-coach:before{content:"";position:absolute;left:25px;top:-5px;width:8px;height:8px;transform:rotate(45deg);border-left:1px solid var(--fm-line);border-top:1px solid var(--fm-line);background:var(--fm-soft)}
+:root .iphone-shell .mini-fridge-model .fm-coach-top{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-right:-6px}
+:root .iphone-shell .mini-fridge-model .fm-coach-top>span{display:flex;align-items:center;gap:6px;font-size:.5625rem;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-coach-top>div{display:flex}
+:root .iphone-shell .mini-fridge-model .fm-coach-top button{display:grid;place-items:center;min-width:36px;min-height:36px;padding:6px;border:0;background:none;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-message>p{font-size:.75rem;line-height:1.65;margin:1px 0 5px;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-message>strong{display:block;font-size:.8125rem;line-height:1.65;font-weight:650;color:var(--fm-ink)}
+:root .iphone-shell .mini-fridge-model .fm-message>strong>svg{vertical-align:middle}
+:root .iphone-shell .mini-fridge-model .fm-lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+:root .iphone-shell .mini-fridge-model .fm-lessons>button{min-height:44px;min-width:0;padding:6px 4px;border:1px solid var(--fm-line);border-radius:10px;background:var(--fm-paper);font-size:.5625rem;font-weight:650;line-height:1.5;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-progress{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px;font-size:.625rem;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-progress button{display:flex;gap:3px;align-items:center;min-height:30px;padding:4px 0 4px 5px;border:0;background:none;font-size:inherit;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-voice-error{font-size:.6875rem;line-height:1.6;margin:7px 0 0;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-next{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;width:calc(100% - 30px);margin:8px 15px 0;padding:11px 13px;border:1px solid var(--fm-line);border-radius:12px;background:var(--fm-blue);font-size:.75rem;font-weight:650;line-height:1.5;text-align:left}
+:root .iphone-shell .mini-fridge-model .fm-answer{display:flex;gap:6px;margin:8px 15px 0}
+:root .iphone-shell .mini-fridge-model .fm-answer button{flex:1;min-width:0;min-height:44px;padding:9px;border:1px solid var(--fm-line);border-radius:11px;background:var(--fm-blue);font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .mini-fridge-model .fm-food-tools{margin:14px 15px 0;border-top:1px solid var(--fm-line);padding-top:12px}
+:root .iphone-shell .mini-fridge-model .fm-section-label{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:7px;font-size:.625rem}
+:root .iphone-shell .mini-fridge-model .fm-section-label>span{font-size:.5625rem;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-section-label>button{display:flex;align-items:center;gap:4px;min-height:40px;border:0;background:none;padding:5px 0;font-size:.5625rem;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-foods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+:root .iphone-shell .mini-fridge-model .fm-foods>button{display:flex;align-items:center;gap:6px;min-height:51px;min-width:0;padding:8px 6px;border:1px solid var(--fm-line);border-radius:11px;background:var(--fm-paper);text-align:left}
+:root .iphone-shell .mini-fridge-model .fm-foods>button[aria-pressed=true]{background:var(--fm-soft);border-color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-foods>button>span:nth-child(2){flex:1;min-width:0}
+:root .iphone-shell .mini-fridge-model .fm-foods b{display:block;font-size:.625rem;line-height:1.5;font-weight:650}
+:root .iphone-shell .mini-fridge-model .fm-foods small{display:block;margin-top:2px;font-size:.5rem;line-height:1.5;color:var(--fm-muted);overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-foods>button>svg{flex:none;width:12px}
+:root .iphone-shell .mini-fridge-model .fm-food-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#97b1bb}
+:root .iphone-shell .mini-fridge-model .fm-kind-rice{background:#c7a681}
+:root .iphone-shell .mini-fridge-model .fm-kind-greens{background:#89a77c}
+:root .iphone-shell .mini-fridge-model .fm-selected{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:9px;padding:8px 0}
+:root .iphone-shell .mini-fridge-model .fm-selected>span{min-width:0}
+:root .iphone-shell .mini-fridge-model .fm-selected b{display:block;font-size:.6875rem;font-weight:650;line-height:1.5}
+:root .iphone-shell .mini-fridge-model .fm-selected small{display:block;font-size:.5625rem;line-height:1.5;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-selected>button{flex:none;min-height:44px;padding:8px 10px;border:1px solid var(--fm-line);border-radius:10px;background:var(--fm-soft);font-size:.625rem}
+:root .iphone-shell .mini-fridge-model .fm-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+:root .iphone-shell .mini-fridge-model .fm-zones>button{min-width:0;min-height:60px;padding:8px 5px;border:1px solid var(--fm-line);border-radius:11px;background:var(--fm-soft);text-align:left}
+:root .iphone-shell .mini-fridge-model .fm-zones b{display:block;font-size:.625rem;line-height:1.5;font-weight:650}
+:root .iphone-shell .mini-fridge-model .fm-zones small{display:block;font-size:.5rem;line-height:1.5;color:var(--fm-muted);margin-top:2px}
+:root .iphone-shell .mini-fridge-model .fm-zones button[aria-pressed=true]{border-color:var(--fm-accent);background:var(--fm-blue)}
+:root .iphone-shell .mini-fridge-model .fm-footer{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:11px 15px 0;font-size:.5625rem;line-height:1.5;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-footer button{display:flex;align-items:center;gap:4px;min-height:40px;padding:6px 0;border:0;background:none;font-size:.625rem;font-weight:650;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-sources{margin:0 15px 10px;border-top:1px solid var(--fm-line);font-size:.625rem;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-sources>summary{display:flex;justify-content:space-between;align-items:center;list-style:none;min-height:38px;cursor:pointer}
+:root .iphone-shell .mini-fridge-model .fm-sources>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .mini-fridge-model .fm-sources p{font-size:.625rem;line-height:1.65;margin:0 0 6px}
+:root .iphone-shell .mini-fridge-model .fm-sources a{display:block;padding:5px 0;color:var(--fm-accent);line-height:1.6}
+@media(prefers-reduced-motion:reduce){:root .iphone-shell .mini-fridge-model *{scroll-behavior:auto}}
+
+:root .iphone-shell .mini-fridge-model .fm-look{margin:10px 12px;border:1px solid var(--fm-line);border-radius:15px;background:var(--fm-soft);overflow:hidden}
+:root .iphone-shell .mini-fridge-model .fm-look-toggle{display:flex;align-items:center;gap:9px;width:100%;min-height:58px;padding:9px 10px;border:0;background:transparent;text-align:left}
+:root .iphone-shell .mini-fridge-model .fm-look-icon{display:grid;place-items:center;width:33px;height:33px;border-radius:10px;background:var(--fm-paper);color:var(--fm-accent);flex:none}
+:root .iphone-shell .mini-fridge-model .fm-look-toggle>span:nth-child(2){min-width:0;flex:1}
+:root .iphone-shell .mini-fridge-model .fm-look-toggle b{display:block;font-size:.6875rem;line-height:1.5;font-weight:700}
+:root .iphone-shell .mini-fridge-model .fm-look-toggle small{display:block;font-size:.5625rem;line-height:1.5;color:var(--fm-muted);margin-top:2px}
+:root .iphone-shell .mini-fridge-model .fm-look-toggle>svg{flex:none;transition:transform .18s}
+:root .iphone-shell .mini-fridge-model .fm-look-toggle[aria-expanded=true]>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-fridge-model .fm-look-chip{width:23px;height:23px;border-radius:50%;box-shadow:inset 0 0 0 1px #243c3633;flex:none}
+:root .iphone-shell .mini-fridge-model [data-metallic=true]{background-image:linear-gradient(125deg,#fff9 0%,#fff0 28%,#fff9 43%,#fff0 56%,#71511b33 77%,#fff6 100%)}
+:root .iphone-shell .mini-fridge-model .fm-look-panel{padding:0 9px 9px;border-top:1px solid var(--fm-line)}
+:root .iphone-shell .mini-fridge-model .fm-look-label{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;font-size:.625rem;line-height:1.5}
+:root .iphone-shell .mini-fridge-model .fm-look-label b{font-weight:650}
+:root .iphone-shell .mini-fridge-model .fm-look-label>span{font-size:.5rem;color:var(--fm-muted);text-align:right}
+:root .iphone-shell .mini-fridge-model .fm-look-label>button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border:0;background:none;font-size:.5625rem;color:var(--fm-accent);padding:0 2px}
+:root .iphone-shell .mini-fridge-model .fm-look-colours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+:root .iphone-shell .mini-fridge-model .fm-look-colours>button{min-width:0;min-height:61px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 2px;border:1px solid transparent;border-radius:10px;background:none}
+:root .iphone-shell .mini-fridge-model .fm-look-colours>button[aria-pressed=true]{border-color:var(--fm-accent);background:var(--fm-paper)}
+:root .iphone-shell .mini-fridge-model .fm-look-colours>button>span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;box-shadow:inset 0 0 0 1px #243c3633;color:#344c45}
+:root .iphone-shell .mini-fridge-model .fm-look-colours small{font-size:.5rem;font-weight:600;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-look-decorations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+:root .iphone-shell .mini-fridge-model .fm-look-decorations>button{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:7px 4px 6px;border:1px solid var(--fm-line);border-radius:12px;background:var(--fm-paper)}
+:root .iphone-shell .mini-fridge-model .fm-look-decorations>button[aria-pressed=true]{border-color:var(--fm-accent);box-shadow:inset 0 0 0 1px var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-look-preview{display:block;width:100%;height:86px;pointer-events:none}
+:root .iphone-shell .mini-fridge-model .fm-look-preview>svg{display:block;width:100%;height:100%}
+:root .iphone-shell .mini-fridge-model .fm-look-name{display:grid;place-content:center;min-height:30px;font-size:.5625rem;line-height:1.4;font-weight:650;text-align:center;overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-look-selected{position:absolute;top:5px;right:5px;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--fm-ink);color:var(--fm-paper)}
+:root .iphone-shell .mini-fridge-model .fm-look-caption{margin:9px 0 0;text-align:center;font-size:.5rem;line-height:1.6;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-learning-mode{display:grid;grid-template-columns:1fr 1.25fr;gap:4px;margin:4px 12px 9px;padding:4px;border:1px solid var(--fm-line);border-radius:13px;background:var(--fm-soft)}
+:root .iphone-shell .mini-fridge-model .fm-learning-mode>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 5px;border:0;border-radius:9px;background:none;font-size:.6875rem;font-weight:650;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-learning-mode>button[aria-pressed=true]{background:var(--fm-paper);color:var(--fm-ink);box-shadow:0 1px 4px #203a2810}
+:root .iphone-shell .mini-fridge-model .fm-learning-mode>button>span{padding:2px 5px;border-radius:5px;background:var(--fm-blue);font-size:.5rem}
+:root .iphone-shell .mini-fridge-model .fm-topics{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 12px 10px;scroll-snap-type:x proximity;scroll-padding-inline:12px}
+:root .iphone-shell .mini-fridge-model .fm-topics::-webkit-scrollbar{display:none}
+:root .iphone-shell .mini-fridge-model .fm-topics>button{display:flex;align-items:center;gap:7px;flex:0 0 43%;min-width:0;min-height:52px;border:1px solid var(--fm-line);border-radius:12px;padding:8px 9px;background:var(--fm-paper);font-size:.75rem;line-height:1.45;font-weight:650;scroll-snap-align:start;white-space:normal;text-align:left;overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-topics>button>svg{flex:none;width:16px;height:16px}
+:root .iphone-shell .mini-fridge-model .fm-topics>button[aria-pressed=true]{background:var(--fm-blue);border-color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue{margin:0 12px 12px;padding:11px;border:1px solid var(--fm-line);border-radius:14px;background:var(--fm-soft)}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-section-label{margin:0;font-size:.75rem;flex-wrap:wrap}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-section-label>span{font-size:.5rem;font-weight:400;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-lessons{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-lessons>button{min-height:65px;padding:10px;text-align:left;font-size:.8125rem;line-height:1.5;overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-lessons>button b{display:block;font-weight:650}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-lessons>button>span{display:block;margin-top:5px;font-size:.75rem;line-height:1.6;font-weight:400;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-lessons>button small{display:block;margin-top:8px;font-size:.625rem;font-weight:500;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-lesson-catalogue .fm-lessons>button:last-child:nth-child(odd){grid-column:1/-1}
+:root .iphone-shell .mini-fridge-model .fm-result{padding:9px 12px 0}
+:root .iphone-shell .mini-fridge-model .fm-result>h4{font-size:1.125rem;line-height:1.4;font-weight:750;letter-spacing:-.025em;margin:0;color:var(--fm-ink);overflow-wrap:anywhere;text-wrap:pretty}
+:root .iphone-shell .mini-fridge-model .fm-cold-reference{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 9px;margin:7px 12px 0;padding:0;background:none;font-size:.625rem;line-height:1.5}
+:root .iphone-shell .mini-fridge-model .fm-cold-reference>span{font-size:.5rem;letter-spacing:.03em;font-weight:650;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-cold-reference>b{font-weight:650;white-space:nowrap}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock>.fm-coach{margin:7px 10px 12px;padding:5px 11px 11px;background:var(--fm-paper);box-shadow:0 3px 10px #173c2710}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock>.fm-coach:before{background:var(--fm-paper)}
+:root .iphone-shell .mini-fridge-model .fm-coach-top>span{font-size:.6875rem;line-height:1.4;min-width:0}
+:root .iphone-shell .mini-fridge-model .fm-coach-top>span>svg{flex:none}
+:root .iphone-shell .mini-fridge-model .fm-coach-top>div{flex:none}
+:root .iphone-shell .mini-fridge-model .fm-coach-top button{min-width:44px;min-height:44px}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-message>p{font-size:.8125rem;line-height:1.6;margin:0 0 6px}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-message>strong{font-size:.875rem;line-height:1.6;overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-takeaway{margin:10px 0 0;padding:10px 11px;border:1px solid var(--fm-line);border-radius:11px;background:var(--fm-soft);color:var(--fm-ink);font-size:.8125rem;line-height:1.65;overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-takeaway>b{display:block;margin-bottom:3px;font-size:.6875rem;line-height:1.5;font-weight:750;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-apply{font-size:.8125rem;line-height:1.7;color:var(--fm-muted);margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--fm-line)}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-next{width:100%;margin:10px 0 0;background:var(--fm-ink);color:var(--fm-paper);border:0;font-size:.8125rem;min-height:48px;padding:11px 12px}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-next>svg{flex:none}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-next:disabled{opacity:.65}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-answer{display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:10px 0 0;gap:7px}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-answer>button{display:block;font-size:.8125rem;line-height:1.6;min-height:48px;padding:10px 12px;background:var(--fm-soft);border-color:var(--fm-line);text-align:left;overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-progress{gap:10px;margin-top:9px;font-size:.625rem}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-progress>span{flex:none}
+:root .iphone-shell .mini-fridge-model .fm-learning-dock .fm-progress>.fm-step-meter{flex:1;min-width:0;width:auto;margin:0}
+:root .iphone-shell .mini-fridge-model .fm-knowledge{margin-top:9px;border-top:1px solid var(--fm-line)}
+:root .iphone-shell .mini-fridge-model .fm-knowledge>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:10px 0;list-style:none;cursor:pointer;font-size:.75rem;line-height:1.5;font-weight:650;color:var(--fm-accent);touch-action:manipulation}
+:root .iphone-shell .mini-fridge-model .fm-knowledge>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .mini-fridge-model .fm-knowledge>summary>svg{flex:none}
+:root .iphone-shell .mini-fridge-model .fm-knowledge[open]>summary>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-fridge-model .fm-knowledge-content{padding:0 0 3px;font-size:.8125rem;line-height:1.7;color:var(--fm-ink);overflow-wrap:anywhere}
+:root .iphone-shell .mini-fridge-model .fm-knowledge-content>h5{margin:9px 0 4px;font-size:.8125rem;line-height:1.6;font-weight:750;color:var(--fm-ink)}
+:root .iphone-shell .mini-fridge-model .fm-knowledge-content>p{margin:0}
+:root .iphone-shell .mini-fridge-model .fm-knowledge-content>ol{display:grid;gap:7px;margin:7px 0 10px;padding-left:22px;list-style:decimal}
+:root .iphone-shell .mini-fridge-model .fm-knowledge-content li{padding-left:3px}
+:root .iphone-shell .mini-fridge-model .fm-knowledge-content li::marker{font-weight:700;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-knowledge-content>.fm-apply{margin-top:10px;color:var(--fm-muted)}
+:root .iphone-shell .mini-fridge-model .fm-retry{display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 0;border:0;background:none;font-size:.75rem;font-weight:650;color:var(--fm-accent)}
+:root .iphone-shell .mini-fridge-model .fm-step-meter{display:block;width:100%;height:4px;border:0;border-radius:5px;appearance:none;-webkit-appearance:none;background:var(--fm-soft);overflow:hidden;margin-top:5px}
+:root .iphone-shell .mini-fridge-model .fm-step-meter::-webkit-progress-bar{background:var(--fm-soft)}
+:root .iphone-shell .mini-fridge-model .fm-step-meter::-webkit-progress-value{background:#c4a04c;border-radius:5px}
+:root .iphone-shell .mini-fridge-model .fm-step-meter::-moz-progress-bar{background:#c4a04c;border-radius:5px}
+:root .iphone-shell .mini-fridge-model .fm-guide-source{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:10px 0;font-size:.6875rem;line-height:1.6;color:var(--fm-accent);text-decoration:underline;text-underline-offset:3px}
+:root .iphone-shell .mini-fridge-model .fm-guide-marker{position:absolute;z-index:2;display:block;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;touch-action:manipulation}
+:root .iphone-shell .mini-fridge-model .fm-guide-marker[hidden]{display:none!important}
+:root .iphone-shell .mini-fridge-model .fm-guide-marker:disabled{opacity:1;cursor:default}
+:root .iphone-shell .mini-fridge-model .fm-viewport[data-fridge-spatial=loading] .fm-guide-marker{display:none}
+
+:root .iphone-shell .mini-fridge-model .fm-guide-front{position:absolute;right:9px;top:6px;min-height:44px;padding:5px 8px;border:1px solid var(--fm-line);border-radius:9px;background:var(--fm-paper);color:var(--fm-ink);font-size:.625rem;font-weight:650;z-index:3}

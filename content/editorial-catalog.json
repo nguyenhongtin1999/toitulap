@@ -1,0 +1,242 @@
+[
+  {
+    "source_id": "09",
+    "line_start": 69,
+    "line_end": 96,
+    "item_id": "MONEY-01",
+    "title": "Chia tiền còn lại đến kỳ tiếp theo",
+    "canonical_id": "cnt_money_until_next_income_v1",
+    "source_text": "### MONEY-01 — Chia tiền còn lại đến kỳ tiếp theo\n\n**Canonical ID:** `cnt_money_until_next_income_v1`  \n**Kết quả:** Có một mức chi mềm theo ngày và phần tiền cần giữ, không cần liên kết ngân hàng.  \n**Thời lượng/định dạng:** 5 phút · Công cụ/checklist  \n**Risk:** `money_account` · Không đưa khuyến nghị vay/đầu tư.\n\n**Tóm tắt 20 giây**\n\n1. Ghi số tiền đang có bằng số chính xác hoặc khoảng.\n2. Tách khoản buộc phải trả trước kỳ tiếp theo.\n3. Chia phần còn lại theo số ngày và giữ một khoản đệm nếu có thể.\n\n**Bốn bước**\n\n1. Chọn ngày có tiền tiếp theo hoặc số ngày cần xoay xở.\n2. Nhập tiền hiện có bằng khoảng nếu không muốn ghi chính xác.\n3. Đánh dấu tiền nhà, đi lại, ăn cơ bản, thuốc/chăm sóc và hạn khác.\n4. Xem ba phương án: giữ chặt, cân bằng, có dư địa.\n\n**Lỗi thường gặp:** coi toàn bộ số dư là tiền có thể tiêu; quên khoản tự gia hạn; đặt mức/ngày quá thấp rồi bỏ kế hoạch; xem kết quả như tư vấn đầu tư.  \n**Cách nhẹ hơn:** chỉ ghi “còn khoảng bao nhiêu” và ba khoản lớn nhất.  \n**CTA:** “Tính mức dùng mỗi ngày”.  \n**CTA phụ:** “Lưu kế hoạch” / “Hỏi Cò Vàng”.\n\n**Điều kiện:** kết quả âm → không đề xuất vay; hiển thị “Các khoản bắt buộc đang lớn hơn số tiền hiện có” và cho sắp ưu tiên/nhờ hỗ trợ. Nếu có dấu hiệu vay nóng/lừa đảo → route nội dung an toàn.  \n**Nguồn nền:** Tạp chí Ngân hàng, cơ quan của Ngân hàng Nhà nước, về vai trò lập ngân sách và tiết kiệm; kiểm tra 14/07/2026.\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 97,
+    "line_end": 123,
+    "item_id": "MONEY-02",
+    "title": "Kiểm tra các khoản tự gia hạn",
+    "canonical_id": "cnt_money_recurring_review_v1",
+    "source_text": "### MONEY-02 — Kiểm tra các khoản tự gia hạn\n\n**Canonical ID:** `cnt_money_recurring_review_v1`  \n**Kết quả:** Có danh sách dịch vụ đang tự trừ tiền và quyết định giữ, đổi hoặc hủy từng khoản.  \n**Thời lượng/định dạng:** 7 phút · Checklist  \n**Risk:** `caution`.\n\n**Tóm tắt 20 giây**\n\n1. Kiểm tra ứng dụng/dịch vụ, không nhập mật khẩu vào Tôi Tự Lập.\n2. Ghi ngày trừ và mức khoảng.\n3. Chỉ hủy trong kênh chính thức của nhà cung cấp.\n\n**Bốn bước**\n\n1. Liệt kê tối đa năm khoản nhớ được.\n2. Đánh dấu “dùng thường xuyên / ít dùng / không nhớ”.\n3. Mở ứng dụng hoặc website chính thức để kiểm tra ngày gia hạn.\n4. Chọn giữ, đổi gói hoặc tự hủy; lưu mốc kiểm tra nếu cần.\n\n**Lỗi thường gặp:** bấm link hủy trong email lạ; quên quyền lợi/dữ liệu có thể mất; nhập thông tin thanh toán vào app; hủy mọi thứ khi chưa kiểm tra.  \n**Cách nhẹ hơn:** kiểm tra một khoản lớn nhất hôm nay.  \n**CTA:** “Tạo checklist 5 khoản”.  \n**Microcopy:** “App không cần mật khẩu hoặc số thẻ của bạn.”\n\n---\n",
+    "editorial_status": "reviewed_for_stage_3"
+  },
+  {
+    "source_id": "09",
+    "line_start": 126,
+    "line_end": 150,
+    "item_id": "FOOD-01",
+    "title": "Lập danh sách mua đồ cho ba ngày",
+    "canonical_id": "cnt_food_shop_3days_v1",
+    "source_text": "### FOOD-01 — Lập danh sách mua đồ cho ba ngày\n\n**Canonical ID:** `cnt_food_shop_3days_v1`  \n**Kết quả:** Có danh sách ngắn đủ cho vài bữa, phù hợp dụng cụ và thời gian.  \n**Thời lượng/định dạng:** 5 phút · Checklist  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Chọn số bữa thật sự sẽ ăn ở nhà.\n2. Chọn một món chính dùng chung nguyên liệu.\n3. Mua lượng cho 1–3 ngày trước, chưa cần mua cả tuần.\n\n**Bốn bước**\n\n1. Chọn thiết bị đang có: bếp, nồi cơm điện, lò vi sóng hoặc không có bếp.\n2. Chọn thời gian mỗi bữa: dưới 10 hoặc dưới 20 phút.\n3. Chọn một nhóm chính, một rau/quả và một món dự phòng.\n4. Gộp nguyên liệu trùng và tạo danh sách mua.\n\n**Lỗi thường gặp:** lên thực đơn quá nhiều món; mua đồ dễ hỏng nhưng không có thời gian nấu; bỏ qua dị ứng/tùy chọn ăn; coi ngân sách gợi ý là giá thị trường cố định.  \n**Cách nhẹ hơn:** tạo danh sách cho một ngày.  \n**CTA:** “Tạo danh sách ba ngày”.  \n**Điều kiện:** giá chỉ do người dùng nhập; app không khẳng định giá hiện hành.\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 151,
+    "line_end": 178,
+    "item_id": "FOOD-02",
+    "title": "Dọn bếp đủ dùng trong 10 phút",
+    "canonical_id": "cnt_food_kitchen_reset_10m_v1",
+    "source_text": "### FOOD-02 — Dọn bếp đủ dùng trong 10 phút\n\n**Canonical ID:** `cnt_food_kitchen_reset_10m_v1`  \n**Kết quả:** Có bồn rửa, mặt bếp và khu chuẩn bị dùng được cho bữa tiếp theo.  \n**Thời lượng/định dạng:** 10 phút · Thực hành  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Bỏ rác và cất thức ăn trước.\n2. Gom đồ bẩn theo một chỗ.\n3. Chỉ làm sạch ba vùng cần dùng, không dọn cả căn bếp.\n\n**Năm bước**\n\n1. Đặt hẹn giờ 10 phút.\n2. Bỏ rác và cất đồ ăn theo cách bạn đang dùng an toàn.\n3. Ngâm/gom đồ cần rửa.\n4. Lau vùng chuẩn bị và mặt bếp đã nguội.\n5. Để lại một việc cho lần sau nếu hết giờ.\n\n**Không phù hợp khi:** có mùi gas, chập điện, khói hoặc hóa chất đổ; chuyển Sự Cố và rời vùng nguy hiểm.  \n**Lỗi thường gặp:** trộn chất tẩy; lau thiết bị còn nóng/cắm điện; cố làm sạch toàn bộ; đặt dao sắc chìm trong nước.  \n**Cách nhẹ hơn:** chỉ bỏ rác + làm trống một vùng.  \n**CTA:** “Bắt đầu 10 phút”.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 181,
+    "line_end": 199,
+    "item_id": "HOME-01",
+    "title": "Dọn một góc trong 10 phút",
+    "canonical_id": "cnt_home_reset_one_zone_v1",
+    "source_text": "### HOME-01 — Dọn một góc trong 10 phút\n\n**Canonical ID:** `cnt_home_reset_one_zone_v1`  \n**Kết quả:** Một khu vực nhỏ trở lại trạng thái dùng được.  \n**Thời lượng/định dạng:** 10 phút · Thực hành  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Chọn một vùng nhỏ hơn một cánh tay với tới.\n2. Chia đồ thành giữ ở đây, mang đi, bỏ.\n3. Dừng khi vùng đó dùng được, không mở rộng.\n\n**Bốn bước:** chụp ảnh trước nếu muốn; gom rác; đưa đồ sai chỗ vào một giỏ; lau nhanh và đặt lại đồ cần dùng.  \n**Lỗi thường gặp:** dọn cả phòng; mở hộp kỷ niệm; mua đồ chứa trước khi bớt đồ; biến việc 10 phút thành phân loại hai giờ.  \n**Cách nhẹ hơn:** dọn đúng mặt bàn đủ đặt một món.  \n**CTA:** “Chọn một góc”.  \n**Hoàn thành đủ:** khu vực đã dùng được, không cần đẹp hoàn hảo.\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 200,
+    "line_end": 219,
+    "item_id": "HOME-02",
+    "title": "Tạo chỗ cố định cho chìa khóa và giấy tờ",
+    "canonical_id": "cnt_home_landing_zone_v1",
+    "source_text": "### HOME-02 — Tạo chỗ cố định cho chìa khóa và giấy tờ\n\n**Canonical ID:** `cnt_home_landing_zone_v1`  \n**Kết quả:** Có một điểm vào/ra để đặt chìa khóa, ví và giấy cần mang.  \n**Thời lượng/định dạng:** 7 phút · Checklist  \n**Risk:** `caution`.\n\n**Tóm tắt 20 giây**\n\n1. Chọn chỗ gần lối ra nhưng không lộ từ bên ngoài.\n2. Mỗi nhóm đồ có một vị trí nhỏ.\n3. Không để ảnh/số giấy tờ hiển thị công khai.\n\n**Bốn bước:** chọn mặt phẳng/móc; đặt khay chìa khóa; tạo túi “cần mang”; kiểm tra chỗ đó có an toàn với trẻ em/người lạ không.  \n**Lỗi thường gặp:** đặt ngay sát cửa nhìn thấy từ ngoài; để toàn bộ giấy tờ quan trọng chung một túi; dùng vị trí cản lối thoát; chụp ảnh đăng mạng.  \n**Cách nhẹ hơn:** chỉ cố định vị trí chìa khóa.  \n**CTA:** “Tạo điểm đặt đồ”.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 222,
+    "line_end": 240,
+    "item_id": "RENT-01",
+    "title": "Xem phòng trọ theo một checklist",
+    "canonical_id": "cnt_rent_viewing_checklist_v1",
+    "source_text": "### RENT-01 — Xem phòng trọ theo một checklist\n\n**Canonical ID:** `cnt_rent_viewing_checklist_v1`  \n**Kết quả:** Có ghi chú so sánh phòng theo chi phí, khả năng sử dụng và dấu hiệu cần hỏi thêm.  \n**Thời lượng/định dạng:** 10–20 phút · Checklist  \n**Risk:** `legal_procedure` mức thận trọng; không thay tư vấn pháp lý.\n\n**Tóm tắt 20 giây**\n\n1. Tính tổng chi phí, không chỉ giá phòng.\n2. Kiểm tra nước, điện, khóa, lối ra, nóng/ẩm/ồn.\n3. Không chuyển cọc trước khi hiểu bên nhận và giấy tờ liên quan.\n\n**Năm nhóm kiểm tra:** vị trí/lối về; điện nước và thông gió; khóa/lối thoát; tổng phí/cọc; hợp đồng và hiện trạng.  \n**Không phù hợp khi:** bị thúc chuyển tiền ngay, không cho xem phòng/giấy tờ hoặc có dấu hiệu giả mạo → dừng và mở hướng dẫn xác minh.  \n**Lỗi thường gặp:** chỉ quay video đẹp; không thử nước/khóa; không hỏi phí; gửi ảnh căn cước quá sớm; chuyển cọc qua tài khoản không xác minh.  \n**Cách nhẹ hơn:** chấm năm mục bắt buộc và ghi ba câu cần hỏi lại.  \n**CTA:** “Mở checklist xem phòng”.\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 241,
+    "line_end": 260,
+    "item_id": "RENT-02",
+    "title": "Chốt cách chia việc ở ghép",
+    "canonical_id": "cnt_rent_shared_chores_agreement_v1",
+    "source_text": "### RENT-02 — Chốt cách chia việc ở ghép\n\n**Canonical ID:** `cnt_rent_shared_chores_agreement_v1`  \n**Kết quả:** Có bảng chia bốn nhóm việc, người phụ trách và thời điểm kiểm tra lại.  \n**Thời lượng/định dạng:** 10 phút · Template  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Chia theo khu vực và tần suất, không theo “ai sạch hơn”.\n2. Ghi rõ đủ xong là gì.\n3. Hẹn thử một tuần rồi điều chỉnh.\n\n**Bốn bước:** liệt kê bếp/toilet/rác/khu chung; chọn luân phiên hoặc cố định; ghi tiêu chí đủ xong; đặt mốc xem lại.  \n**Lỗi thường gặp:** nói chung “giữ sạch”; một người làm hộ mãi; dùng app để chấm điểm người ở cùng; gửi nhắc công kích.  \n**Cách nhẹ hơn:** chỉ chốt rác và bếp trong bảy ngày.  \n**CTA:** “Tạo bảng chia việc”.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_3"
+  },
+  {
+    "source_id": "09",
+    "line_start": 263,
+    "line_end": 280,
+    "item_id": "WORK-01",
+    "title": "Báo trễ có trách nhiệm",
+    "canonical_id": "cnt_work_report_delay_v1",
+    "source_text": "### WORK-01 — Báo trễ có trách nhiệm\n\n**Canonical ID:** `cnt_work_report_delay_v1`  \n**Kết quả:** Có tin nhắn nêu tình trạng, ảnh hưởng, thời điểm mới và việc đang làm để giảm chậm.  \n**Thời lượng/định dạng:** 3 phút · Mẫu câu  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Báo trước khi người khác phải tự hỏi.\n2. Nói đúng phần bị chậm và tác động.\n3. Đưa mốc mới thực tế hoặc xin chốt lại.\n\n**Mẫu:** “Phần [X] chưa xong như mốc đã chốt vì [lý do ngắn]. Việc này ảnh hưởng [Y]. Tôi đã hoàn thành [phần], cần thêm đến [giờ/ngày]. Nếu mốc đó không phù hợp, mình chốt lại phần ưu tiên trước.”  \n**Bốn bước:** xác định phần chậm; kiểm tra mốc mới; viết một câu trách nhiệm; preview rồi tự gửi.  \n**Lỗi thường gặp:** kể quá dài; im lặng; hứa mốc không thực tế; đổ lỗi; app tự gửi.  \n**CTA:** “Soạn tin báo trễ”.\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 281,
+    "line_end": 300,
+    "item_id": "WORK-02",
+    "title": "Biến ghi chú họp thành ba hành động",
+    "canonical_id": "cnt_work_notes_to_actions_v1",
+    "source_text": "### WORK-02 — Biến ghi chú họp thành ba hành động\n\n**Canonical ID:** `cnt_work_notes_to_actions_v1`  \n**Kết quả:** Có tối đa ba việc với người làm, định nghĩa xong và mốc phù hợp.  \n**Thời lượng/định dạng:** 5 phút · Checklist  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Tách quyết định khỏi thông tin tham khảo.\n2. Mỗi việc bắt đầu bằng động từ.\n3. Chỉ đưa việc của bạn vào tab Việc nếu đã xác nhận.\n\n**Bốn bước:** đánh dấu quyết định; rút ba hành động; thêm “đủ xong”; chọn hạn thật hay thời điểm gợi ý.  \n**Lỗi thường gặp:** biến mọi dòng thành task; gán việc cho người khác; dùng ngày họp làm deadline; tự đặt nhắc.  \n**Cách nhẹ hơn:** lấy một việc quan trọng nhất.  \n**CTA:** “Tạo bản xem trước 3 việc”.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 303,
+    "line_end": 321,
+    "item_id": "DOC-01",
+    "title": "Chuẩn bị một hồ sơ thủ tục không bị rối",
+    "canonical_id": "cnt_docs_prepare_procedure_v1",
+    "source_text": "### DOC-01 — Chuẩn bị một hồ sơ thủ tục không bị rối\n\n**Canonical ID:** `cnt_docs_prepare_procedure_v1`  \n**Kết quả:** Có checklist nguồn, thành phần, bản chính/bản sao, phí và kênh nộp để tự xác minh.  \n**Thời lượng/định dạng:** 7 phút · Checklist  \n**Risk:** `legal_procedure`.\n\n**Tóm tắt 20 giây**\n\n1. Bắt đầu từ thủ tục trên cổng/cơ quan chính thức.\n2. Ghi ngày kiểm tra và phạm vi địa phương.\n3. Không gửi ảnh giấy tờ cho người trung gian chưa xác minh.\n\n**Năm bước:** ghi tên thủ tục; mở nguồn chính thức; tách bản chính/bản sao/biểu mẫu; ghi kênh nộp và phí nếu có; lưu mã hồ sơ sau khi tự nộp.  \n**Không phù hợp khi:** tranh chấp hoặc quyền lợi phức tạp cần người có chuyên môn; app chỉ hỗ trợ tổ chức.  \n**Lỗi thường gặp:** dùng bài hướng dẫn cũ; không kiểm tra địa bàn; nhập số giấy tờ vào ghi chú app; tin dịch vụ “làm nhanh”.  \n**CTA:** “Tạo checklist hồ sơ”.  \n**Nguồn:** Cổng Dịch vụ công Quốc gia; kiểm tra 14/07/2026.\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 322,
+    "line_end": 342,
+    "item_id": "DOC-02",
+    "title": "Theo dõi giấy hẹn và tình trạng hồ sơ",
+    "canonical_id": "cnt_docs_track_application_v1",
+    "source_text": "### DOC-02 — Theo dõi giấy hẹn và tình trạng hồ sơ\n\n**Canonical ID:** `cnt_docs_track_application_v1`  \n**Kết quả:** Có một card theo dõi gồm cơ quan, mã rút gọn, ngày nộp và mốc cần kiểm tra.  \n**Thời lượng/định dạng:** 3 phút · Theo dõi  \n**Risk:** `legal_procedure`.\n\n**Tóm tắt 20 giây**\n\n1. Tra cứu trên cổng chính thức hoặc kênh ghi trên biên nhận.\n2. Chỉ lưu mã rút gọn nếu không cần toàn bộ.\n3. Nhắc kiểm tra là tùy chọn, không tự gửi.\n\n**Bốn bước:** chọn loại hồ sơ; ghi cơ quan; nhập bốn ký tự cuối hoặc tên gọi; chọn ngày kiểm tra.  \n**Lỗi thường gặp:** nhập toàn bộ mã/ảnh giấy tờ; bấm link tra cứu trong tin lạ; coi ngày dự kiến là cam kết; gọi số không xác minh.  \n**Cách nhẹ hơn:** chỉ lưu ngày hẹn và tên thủ tục.  \n**CTA:** “Tạo card theo dõi”.  \n**Nguồn:** Cổng Dịch vụ công Quốc gia có chức năng tra cứu hồ sơ; kiểm tra 14/07/2026.\n\n---\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 345,
+    "line_end": 365,
+    "item_id": "HEALTH-01",
+    "title": "Chuẩn bị ghi chú trước khi đi khám",
+    "canonical_id": "cnt_health_visit_note_v1",
+    "source_text": "### HEALTH-01 — Chuẩn bị ghi chú trước khi đi khám\n\n**Canonical ID:** `cnt_health_visit_note_v1`  \n**Kết quả:** Có ghi chú ngắn giúp trình bày điều đang xảy ra và câu hỏi cần hỏi nhân viên y tế.  \n**Thời lượng/định dạng:** 5 phút · Template  \n**Risk:** `health` · Không chẩn đoán/khuyến nghị thuốc.\n\n**Tóm tắt 20 giây**\n\n1. Ghi triệu chứng bằng lời của bạn và thời điểm bắt đầu.\n2. Ghi điều làm thay đổi triệu chứng, thuốc/sản phẩm đang dùng nếu bạn biết.\n3. Chuẩn bị tối đa ba câu hỏi quan trọng.\n\n**Năm bước:** ghi điều khó chịu chính; thời gian/diễn biến; ảnh hưởng sinh hoạt; thông tin cần mang theo theo yêu cầu nơi khám; ba câu hỏi.  \n**Không phù hợp khi:** có dấu hiệu nguy hiểm hoặc không thể giữ an toàn → không hoàn thành form, tìm hỗ trợ y tế khẩn phù hợp.  \n**Lỗi thường gặp:** tự kết luận bệnh; đổi/ngừng thuốc theo app; ghi quá dài; upload hồ sơ nhạy cảm.  \n**Cách nhẹ hơn:** một triệu chứng + bắt đầu khi nào + một câu hỏi.  \n**CTA:** “Tạo ghi chú riêng tư”.  \n**Riêng tư:** local-only mặc định, không analytics nội dung.  \n**Nguồn nền:** WHO về self-care bổ trợ, không thay thế chăm sóc chính thức; rà soát 14/07/2026.\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 366,
+    "line_end": 386,
+    "item_id": "HEALTH-02",
+    "title": "Chuyển khỏi chế độ làm việc trong 10 phút",
+    "canonical_id": "cnt_health_after_work_reset_v1",
+    "source_text": "### HEALTH-02 — Chuyển khỏi chế độ làm việc trong 10 phút\n\n**Canonical ID:** `cnt_health_after_work_reset_v1`  \n**Kết quả:** Có một khoảng chuyển nhẹ trước khi quyết định nghỉ hay làm việc cá nhân.  \n**Thời lượng/định dạng:** 10 phút · Thực hành  \n**Risk:** `health` mức thấp.\n\n**Tóm tắt 20 giây**\n\n1. Dừng màn hình/công việc trong vài phút nếu hoàn cảnh cho phép.\n2. Chọn nước, thay đồ, đi lại nhẹ hoặc ngồi yên.\n3. Sau đó chọn nghỉ hoặc một việc rất nhỏ; không buộc năng suất.\n\n**Bốn bước:** kết thúc một tín hiệu công việc; kiểm tra nhu cầu cơ bản; chọn một hoạt động nhẹ và an toàn; chọn “nghỉ / việc 2 phút / chuẩn bị cho mai”.  \n**Không phù hợp khi:** đau, khó thở, choáng, distress nghiêm trọng hoặc triệu chứng đáng lo → tìm hỗ trợ phù hợp, không dùng bài này để trì hoãn.  \n**Lỗi thường gặp:** biến thành workout bắt buộc; dùng caffeine/rượu như mặc định; đẩy thêm danh sách việc; tự chẩn đoán kiệt sức.  \n**CTA:** “Bắt đầu 10 phút”.  \n**Nguồn nền:** WHO về self-care và hoạt động thể chất; rà soát 14/07/2026.\n\n---\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 389,
+    "line_end": 407,
+    "item_id": "MIND-01",
+    "title": "Quét tải trong 90 giây",
+    "canonical_id": "cnt_mind_load_scan_90s_v1",
+    "source_text": "### MIND-01 — Quét tải trong 90 giây\n\n**Canonical ID:** `cnt_mind_load_scan_90s_v1`  \n**Kết quả:** Biết việc nào cần giữ, bỏ, nhờ hoặc để sau trong hôm nay.  \n**Thời lượng/định dạng:** 90 giây · Thực hành  \n**Risk:** `health`/`personal_safety` guard.\n\n**Tóm tắt 20 giây**\n\n1. Gọi tên điều đang nặng nhất, không chấm điểm con người.\n2. Chọn một việc không thể bỏ và một việc có thể giảm.\n3. Nếu không thấy an toàn, bỏ bài và mở hỗ trợ ngay.\n\n**Bốn bước:** chọn tải thấp/vừa/cao; chọn điều gây tải; giữ một việc thiết yếu; bỏ/dời/nhờ một việc.  \n**Không phù hợp khi:** người dùng nói không thể giữ an toàn, có ý định tự làm hại hoặc nguy hiểm từ người khác → SafetyRouter, không hiện productivity task.  \n**Lỗi thường gặp:** biến cảm xúc thành điểm năng lực; bắt giải thích; tự chẩn đoán; đẩy streak.  \n**CTA:** “Giữ một việc cho hôm nay”.  \n**Nguồn nền:** WHO “Doing What Matters in Times of Stress” và tài nguyên mental well-being; rà soát 14/07/2026.\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 408,
+    "line_end": 428,
+    "item_id": "MIND-02",
+    "title": "Xin một người hỗ trợ một việc cụ thể",
+    "canonical_id": "cnt_mind_ask_one_support_v1",
+    "source_text": "### MIND-02 — Xin một người hỗ trợ một việc cụ thể\n\n**Canonical ID:** `cnt_mind_ask_one_support_v1`  \n**Kết quả:** Có lời nhờ ngắn nêu việc, mức hỗ trợ và thời điểm.  \n**Thời lượng/định dạng:** 3 phút · Mẫu câu  \n**Risk:** `caution`.\n\n**Tóm tắt 20 giây**\n\n1. Chọn người tương đối an toàn và phù hợp.\n2. Xin một việc cụ thể, không cần kể hết.\n3. Cho người kia quyền nói không và có phương án khác.\n\n**Mẫu:** “Mấy hôm nay mình đang quá tải với [việc]. Bạn có thể giúp mình [hành động cụ thể] trước [thời điểm] không? Nếu không tiện, cứ nói để mình tìm cách khác.”  \n**Bốn bước:** chọn người; chọn việc; chọn thời điểm; preview rồi tự gửi.  \n**Không phù hợp khi:** người đó gây sợ hãi/kiểm soát hoặc yêu cầu khiến người dùng không an toàn.  \n**Lỗi thường gặp:** nhờ quá chung; xin nhiều việc; nghĩ từ chối là đánh giá bản thân; app tự gửi.  \n**CTA:** “Soạn lời nhờ”.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_3"
+  },
+  {
+    "source_id": "09",
+    "line_start": 431,
+    "line_end": 445,
+    "item_id": "TALK-01",
+    "title": "Nhắc bạn cùng phòng dọn khu vực chung",
+    "canonical_id": "cnt_communication_shared_space_v1",
+    "source_text": "### TALK-01 — Nhắc bạn cùng phòng dọn khu vực chung\n\n**Canonical ID:** `cnt_communication_shared_space_v1`  \n**Nguồn:** tái sử dụng item mẫu Bản 08; không tạo bản sao.  \n**Kết quả:** Có lời nhắc rõ việc, không công kích, có thời điểm cụ thể.  \n**Thời lượng/định dạng:** 3 phút · Mẫu câu  \n**Risk:** `caution`.\n\n**Tóm tắt 20 giây:** nói sự việc; nêu ảnh hưởng; đề nghị hành động + thời điểm.  \n**Bốn bước:** chọn một việc; viết ảnh hưởng; chọn đề nghị; preview.  \n**Mẫu mềm:** “Mấy hôm nay đồ ở khu vực chung chưa được dọn nên mình khó dùng chỗ đó. Tối nay bạn dọn phần của bạn trước 21:00 được không? Nếu lịch không hợp, mình chốt một giờ khác.”  \n**Không phù hợp khi:** có đe dọa, bạo lực hoặc không an toàn → Sự Cố.  \n**Lỗi thường gặp:** “lúc nào cũng”; gom nhiều bức xúc; không nói thời điểm; gửi lúc đang không an toàn.  \n**CTA:** “Soạn câu của tôi”.\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 446,
+    "line_end": 467,
+    "item_id": "TALK-02",
+    "title": "Từ chối cho mượn tiền hoặc đồ",
+    "canonical_id": "cnt_communication_decline_lending_v1",
+    "source_text": "### TALK-02 — Từ chối cho mượn tiền hoặc đồ\n\n**Canonical ID:** `cnt_communication_decline_lending_v1`  \n**Kết quả:** Có câu từ chối rõ, không cần bịa lý do dài và không mở thương lượng ngoài ý muốn.  \n**Thời lượng/định dạng:** 2 phút · Mẫu câu  \n**Risk:** `money_account`/`caution`.\n\n**Tóm tắt 20 giây**\n\n1. Trả lời trực tiếp và ngắn.\n2. Không giải thích thông tin tài chính riêng nếu không muốn.\n3. Lặp lại ranh giới nếu bị ép.\n\n**Mẫu mềm:** “Mình không cho mượn khoản/đồ này được. Mong bạn tìm phương án khác.”  \n**Mẫu dứt khoát:** “Mình đã trả lời là không. Mình không tiếp tục trao đổi về việc này.”  \n**Bốn bước:** chọn mềm/dứt khoát; bỏ chi tiết không cần; preview; tự gửi/nói.  \n**Không phù hợp khi:** có đe dọa hoặc cưỡng ép → rời tình huống và tìm hỗ trợ.  \n**Lỗi thường gặp:** tiết lộ số dư; hứa lần sau; đưa OTP/tài khoản; tranh luận dài.  \n**CTA:** “Chọn một câu từ chối”.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_3"
+  },
+  {
+    "source_id": "09",
+    "line_start": 470,
+    "line_end": 488,
+    "item_id": "SAFE-01",
+    "title": "Kiểm tra link hoặc cuộc gọi đáng ngờ",
+    "canonical_id": "cnt_safety_verify_contact_v1",
+    "source_text": "### SAFE-01 — Kiểm tra link hoặc cuộc gọi đáng ngờ\n\n**Canonical ID:** `cnt_safety_verify_contact_v1`  \n**Kết quả:** Biết dừng tương tác và tự tìm kênh chính thức trước khi gửi dữ liệu/chuyển tiền/cài app.  \n**Thời lượng/định dạng:** 2 phút · Checklist  \n**Risk:** `money_account`.\n\n**Tóm tắt 20 giây**\n\n1. Không bấm link, quét QR, cài app hoặc đọc OTP theo yêu cầu bất ngờ.\n2. Kết thúc tương tác và tự mở ứng dụng/trang chính thức.\n3. Nếu đã chuyển tiền hoặc lộ tài khoản, mở Sự Cố ngay.\n\n**Bốn bước:** dừng; chụp/lưu bằng chứng nếu an toàn; tự tìm kênh chính thức; xác minh việc được nêu.  \n**Lỗi thường gặp:** gọi số trong tin nhắn; thử chuyển khoản nhỏ; chia sẻ màn hình; trả phí “xác minh”.  \n**CTA:** “Mở checklist xác minh”.  \n**Route:** đã cung cấp OTP/cài app/chuyển tiền → Bản 06.  \n**Nguồn:** Bộ Công an cảnh báo không cung cấp OTP/mật khẩu, không mở link/cài app lạ và không làm theo người lạ; kiểm tra 14/07/2026.\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 489,
+    "line_end": 509,
+    "item_id": "SAFE-02",
+    "title": "Bảo vệ một tài khoản quan trọng",
+    "canonical_id": "cnt_safety_account_basics_v1",
+    "source_text": "### SAFE-02 — Bảo vệ một tài khoản quan trọng\n\n**Canonical ID:** `cnt_safety_account_basics_v1`  \n**Kết quả:** Có checklist mật khẩu riêng, xác thực bổ sung và kênh khôi phục đã kiểm tra.  \n**Thời lượng/định dạng:** 7 phút · Checklist  \n**Risk:** `money_account`.\n\n**Tóm tắt 20 giây**\n\n1. Dùng mật khẩu riêng cho tài khoản quan trọng.\n2. Bật lớp xác thực mà dịch vụ chính thức hỗ trợ.\n3. Kiểm tra email/SIM khôi phục và phiên đăng nhập.\n\n**Năm bước:** tự mở ứng dụng chính thức; kiểm tra mật khẩu có dùng lại; bật xác thực bổ sung; xem kênh khôi phục; đăng xuất thiết bị lạ nếu dịch vụ cho phép.  \n**Không lưu:** mật khẩu, mã khôi phục, OTP hoặc ảnh QR trong Tôi Tự Lập.  \n**Lỗi thường gặp:** làm theo link gửi đến; chụp recovery code vào chat; bật xác thực nhưng mất kênh dự phòng; nhập bí mật vào checklist.  \n**CTA:** “Mở checklist bảo vệ”.  \n**Nguồn:** Bộ Công an, các cảnh báo an toàn số cập nhật đến 14/07/2026.\n\n---\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 512,
+    "line_end": 536,
+    "item_id": "MOVE-01",
+    "title": "Xe gặp sự cố: chọn nơi chờ an toàn",
+    "canonical_id": "cnt_mobility_vehicle_breakdown_safe_v1",
+    "source_text": "### MOVE-01 — Xe gặp sự cố: chọn nơi chờ an toàn\n\n**Canonical ID:** `cnt_mobility_vehicle_breakdown_safe_v1`  \n**Kết quả:** Ưu tiên người an toàn, cảnh báo phương tiện khác và liên hệ hỗ trợ phù hợp.  \n**Thời lượng/định dạng:** Làm ngay · Checklist  \n**Risk:** `personal_safety`.\n\n**Tóm tắt 20 giây**\n\n1. Đưa người ra khỏi nguy cơ giao thông nếu có thể làm an toàn.\n2. Bật cảnh báo/đặt cảnh báo theo điều kiện và quy định nơi đang đi.\n3. Gọi lực lượng/quản lý tuyến hoặc cứu hộ qua kênh xác minh.\n\n**Luồng:**\n\n1. Nếu đang trên cao tốc hoặc làn xe chạy, ưu tiên theo hướng dẫn lực lượng chức năng; không đứng sửa giữa dòng xe.\n2. Di chuyển tới vị trí bảo vệ phù hợp khi có thể và an toàn.\n3. Cảnh báo phương tiện khác bằng thiết bị phù hợp; không dùng vật khó nhìn.\n4. Liên hệ đơn vị quản lý/lực lượng chức năng/cứu hộ đã xác minh.\n\n**Không phù hợp khi:** có người bị thương, cháy, khói, rò rỉ hoặc nguy hiểm tức thời → gọi trợ giúp khẩn phù hợp.  \n**Lỗi thường gặp:** đứng sau xe trong làn; tự sửa nơi nguy hiểm; gọi số cứu hộ từ quảng cáo lạ; chia sẻ vị trí công khai.  \n**CTA:** “Xem việc cần làm ngay”.  \n**Nguồn:** Cục CSGT về xử lý sự cố và cảnh báo trên cao tốc, kiểm tra 14/07/2026.\n",
+    "editorial_status": "draft_requires_review"
+  },
+  {
+    "source_id": "09",
+    "line_start": 537,
+    "line_end": 556,
+    "item_id": "MOVE-02",
+    "title": "Chuẩn bị chuyến đi một mình",
+    "canonical_id": "cnt_mobility_solo_trip_check_v1",
+    "source_text": "### MOVE-02 — Chuẩn bị chuyến đi một mình\n\n**Canonical ID:** `cnt_mobility_solo_trip_check_v1`  \n**Kết quả:** Có checklist trước khi đi gồm lộ trình, năng lượng thiết bị, phương án liên lạc và cách quay về.  \n**Thời lượng/định dạng:** 7 phút · Checklist/offline  \n**Risk:** `caution`.\n\n**Tóm tắt 20 giây**\n\n1. Biết đường đi và phương án quay về trước khi xuất phát.\n2. Chuẩn bị pin, dữ liệu/offline và một liên hệ tin cậy.\n3. Không đăng công khai vị trí/thời gian vắng nhà.\n\n**Năm bước:** lưu điểm đi/đến; kiểm tra pin/dữ liệu; chọn phương án dự phòng; chia sẻ kế hoạch cho một người nếu muốn; tải checklist offline.  \n**Lỗi thường gặp:** chỉ phụ thuộc một app; công khai lịch trình; không có tiền/phương án về; nhận giúp đỡ từ người không xác minh.  \n**Cách nhẹ hơn:** chỉ chốt đường về + pin + một liên hệ.  \n**CTA:** “Tạo checklist chuyến đi”.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_3"
+  },
+  {
+    "source_id": "09",
+    "line_start": 559,
+    "line_end": 577,
+    "item_id": "LEARN-01",
+    "title": "Chọn một kỹ năng để học 10 phút mỗi ngày",
+    "canonical_id": "cnt_learning_pick_10m_skill_v1",
+    "source_text": "### LEARN-01 — Chọn một kỹ năng để học 10 phút mỗi ngày\n\n**Canonical ID:** `cnt_learning_pick_10m_skill_v1`  \n**Kết quả:** Có một kỹ năng, đầu ra nhỏ sau bảy ngày và lịch 10 phút thực tế.  \n**Thời lượng/định dạng:** 7 phút · Kế hoạch  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Chọn kỹ năng tạo đầu ra, không chọn chủ đề quá rộng.\n2. Chia thành bảy lần 10 phút.\n3. Đánh giá bằng thứ đã làm, không bằng thời gian xem.\n\n**Bốn bước:** chọn vấn đề thật; đặt đầu ra bảy ngày; chọn thời điểm khả thi; tạo việc đầu tiên dưới 10 phút.  \n**Ví dụ đầu ra:** nấu được một món; làm một poster; viết một đoạn giới thiệu; dựng một video 20 giây.  \n**Lỗi thường gặp:** học ba kỹ năng cùng lúc; xem liên tục không làm; đặt ngày nào cũng phải hoàn hảo; streak gây áp lực.  \n**Cách nhẹ hơn:** ba buổi trong bảy ngày.  \n**CTA:** “Tạo kế hoạch 7 ngày”.\n",
+    "editorial_status": "reviewed_for_stage_2"
+  },
+  {
+    "source_id": "09",
+    "line_start": 578,
+    "line_end": 598,
+    "item_id": "LEARN-02",
+    "title": "Làm một dự án nhỏ trong bảy ngày",
+    "canonical_id": "cnt_learning_micro_project_7d_v1",
+    "source_text": "### LEARN-02 — Làm một dự án nhỏ trong bảy ngày\n\n**Canonical ID:** `cnt_learning_micro_project_7d_v1`  \n**Kết quả:** Có sản phẩm nhỏ có thể xem lại, không chỉ danh sách bài đã học.  \n**Thời lượng/định dạng:** 10 phút lập kế hoạch · Thực hành  \n**Risk:** `routine`.\n\n**Tóm tắt 20 giây**\n\n1. Chọn sản phẩm đủ nhỏ để hoàn tất.\n2. Mỗi ngày tạo một phần nhìn thấy được.\n3. Ngày cuối chỉ hoàn thiện và rút kinh nghiệm.\n\n**Bảy chặng mẫu:** chọn đầu ra; tìm hai mẫu; tạo bản thô; hoàn thành phần chính; thử/nhờ xem; sửa một điểm; xuất bản riêng tư hoặc lưu portfolio.  \n**Lỗi thường gặp:** đổi ý giữa chừng; thêm quá nhiều tính năng; chờ đủ công cụ; coi dự án không đăng công khai là vô ích.  \n**Cách nhẹ hơn:** dự án ba ngày với đầu ra nhỏ hơn.  \n**CTA:** “Chọn đầu ra dự án”.  \n**Điều kiện:** không tự chia sẻ công khai hoặc đưa vào portfolio nếu chưa xác nhận.\n\n---\n",
+    "editorial_status": "reviewed_for_stage_3"
+  }
+]

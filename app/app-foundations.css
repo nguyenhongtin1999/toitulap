@@ -1,0 +1,131 @@
+/* Shared foundations follow the home screen and Incident glass surfaces.
+   Feature CSS owns layouts and semantic colors; this layer replaces legacy
+   page palettes and normalizes ordinary panels after those styles load. */
+.iphone-shell {
+  --app-canvas: radial-gradient(circle at 90% 8%, rgba(116,84,232,.13), transparent 32%), linear-gradient(175deg, #f8f9fd, #edf1f8 72%);
+  --app-surface: var(--glass-high);
+  --app-soft: color-mix(in srgb, var(--glass-medium) 78%, var(--canvas-cool));
+  --app-edge: var(--glass-stroke);
+  --app-line: color-mix(in srgb, var(--ink) 10%, transparent);
+  --app-rim: rgba(255,255,255,.8);
+  --app-shadow: 0 9px 22px rgba(42,50,78,.065), inset 0 1px 0 var(--app-rim);
+  --app-panel-radius: 28px;
+  --app-tile-radius: 21px;
+  --app-gutter: 17px;
+}
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) {
+  --app-canvas: radial-gradient(circle at 93% 4%, rgba(131,92,255,.12), transparent 35%), radial-gradient(circle at 0% 83%, rgba(30,126,255,.08), transparent 42%), linear-gradient(175deg, #0c1018, #080b11 72%);
+  --app-surface: var(--dark-surface);
+  --app-soft: var(--dark-surface-soft);
+  --app-edge: var(--dark-stroke);
+  --app-rim: rgba(255,255,255,.04);
+  --app-shadow: 0 10px 25px rgba(0,0,0,.18), inset 0 1px 0 var(--app-rim);
+}
+:root .iphone-shell .mini-app-screen {background:var(--app-canvas);}
+
+/* One palette for the tools that previously declared their own light/dark ink. */
+:root .iphone-shell .mini-app-screen :is(.life-app,.workspace-v69,.wallet-os,.papers-os) {
+  --life-surface: var(--app-surface);
+  --life-soft: var(--app-soft);
+  --life-border: var(--app-line);
+  --life-text: var(--ink);
+  --life-muted: var(--ink-secondary);
+  --life-accent: var(--cobalt);
+  --life-tint: color-mix(in srgb, var(--cobalt) 10%, var(--canvas));
+  --workspace-shadow: var(--app-shadow);
+}
+:root .iphone-shell .mini-app-screen .today-home {
+  --th-ink: var(--ink);
+  --th-muted: var(--ink-secondary);
+  --th-paper: var(--app-surface);
+  --th-soft: var(--app-soft);
+  --th-line: var(--app-line);
+  --th-accent: var(--cobalt);
+  --th-shadow: var(--app-shadow);
+}
+:root .iphone-shell .mini-app-screen :is(.meal-os,.mood-os) {
+  --m-card: var(--app-surface);
+  --m-border: var(--app-edge);
+  --m-line: var(--app-line);
+  --m-soft: var(--app-soft);
+  --m-muted: var(--ink-secondary);
+}
+:root .iphone-shell .mini-app-screen :is(.health-os,.house-os) {
+  --h-card: var(--app-surface);
+  --h-line: var(--app-line);
+  --h-soft: var(--app-soft);
+  --h-muted: var(--ink-secondary);
+}
+:root .iphone-shell .mini-app-screen .clothing-os {
+  --c-card: var(--app-surface);
+  --c-line: var(--app-line);
+  --c-soft: var(--app-soft);
+  --c-muted: var(--ink-secondary);
+}
+:root .iphone-shell .mini-app-screen .transport-os {
+  --t-card: var(--app-surface);
+  --t-line: var(--app-line);
+  --t-soft: var(--app-soft);
+  --t-muted: var(--ink-secondary);
+}
+:root .iphone-shell .mini-app-screen .papers-os {
+  --paper-border: var(--app-line);
+  --paper-soft: var(--app-soft);
+  --paper-muted: var(--ink-secondary);
+}
+:root .iphone-shell .mini-app-screen.app-coach,
+:root .iphone-shell .mini-app-screen .coach-workspace {
+  --cg-ink: var(--ink);
+  --cg-muted: var(--ink-secondary);
+  --cg-line: var(--app-line);
+  --cg-surface: var(--app-surface);
+  --cg-paper: var(--app-surface);
+  --cg-soft: var(--app-soft);
+  --cg-shadow: var(--app-shadow);
+  --cg-rim: var(--app-rim);
+}
+
+/* The shared header ends above every body, including Coach's fixed toolbar. */
+:root .iphone-shell .mini-app-screen > .mini-app-scroll > :is(
+  .mini-app-content,.meal-os,.health-os,.transport-os,.mood-os,.clothing-os,.house-os
+) {
+  padding-inline: var(--app-gutter);
+  padding-top: 17px;
+}
+.iphone-shell .coach-toolbar-host {padding-inline:var(--app-gutter);}
+.iphone-shell .app-coach .coach-chat-composer {padding-inline:var(--app-gutter);}
+
+/* Large panels and small tiles share two levels of rounding and elevation.
+   Illustrated covers, gauges, alerts, receipts and the Incident reference
+   keep their dedicated shapes and state colors. */
+:root .iphone-shell .mini-app-screen :is(
+  .life-card,.calendar-surface,.today-task-surface,.home-zone-surface,
+  .pack-progress-card,.wallet-widget-stack,.wallet-month-summary,
+  .papers-widget-stack,.papers-group,.papers-archive,
+  .health-panel,.health-widget,.transport-panel,.transport-widget,
+  .mood-card,.mood-cover-card,.mood-widget,
+  .clothing-card,.clothing-palette-card,.clothing-widget,
+  .house-card,.house-plan,.house-widget,.today-feature,.coach-answer
+) {
+  border-color: var(--app-edge);
+  border-radius: var(--app-panel-radius);
+  box-shadow: var(--app-shadow);
+}
+:root .iphone-shell .mini-app-screen :is(
+  .life-guide-card,.clothing-look,.house-look,
+  .today-resume,.today-choice,.cg-suggestion,.cg-earlier-answer
+) {
+  border-color: var(--app-edge);
+  border-radius: var(--app-tile-radius);
+  box-shadow: var(--app-shadow);
+}
+:root .iphone-shell .mini-app-screen :is(.clothing-widget,.house-widget) {
+  background: var(--app-surface);
+}
+:root .iphone-shell .mini-app-screen :is(.life-primary,.quick-primary,.quick-submit) {
+  background: var(--yellow);
+  color: #302714;
+}
+@media (max-width:360px) {
+  .iphone-shell {--app-gutter:14px;}
+}

@@ -1,0 +1,62 @@
+/* v507 glass category cards, regrouped with every app available directly. */
+.app-library-regroup { outline: none; }
+.app-library-regroup > header h1 {
+  margin: 3px 0 0; font-size: 24px; font-weight: 780;
+  line-height: 1.2; letter-spacing: -.045em;
+}
+.app-library-regroup .app-library-search input {
+  width: 100%; min-width: 0; font-size: 12px; border-radius: 0;
+  box-shadow: none; -webkit-appearance: none; appearance: none;
+}
+.app-library-regroup input[type="search"]::-webkit-search-cancel-button { display: none; }
+.app-library-regroup .app-library-folders { align-items: start; }
+.app-library-regroup .app-library-folder { min-height: 0; padding: 12px 10px; }
+.app-library-regroup .app-library-folder > header { min-height: 32px; gap: 4px; }
+.app-library-regroup .app-library-folder h2 {
+  margin: 0; font-size: 11px; line-height: 1.35; font-weight: 780; letter-spacing: -.025em;
+}
+.app-library-regroup .app-library-folder > header span {
+  margin-top: 4px; font-size: 8px; line-height: 1.4; white-space: normal; overflow: visible;
+}
+.app-library-regroup .app-library-folder > header em { width: 21px; height: 21px; font-size: 9px; border-radius: 8px; }
+.app-library-regroup .app-library-folder > .app-library-app-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 4px; margin-top: 11px;
+}
+.app-library-regroup .app-library-folder > .app-library-app-grid[data-count="3"] { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.app-library-regroup .app-library-app { min-width: 0; padding: 0; color: inherit; gap: 5px; }
+.app-library-regroup .app-library-app > span:last-child {
+  width: 100%; font-size: 9px; line-height: 1.35; font-weight: 650;
+  white-space: normal; overflow: visible; overflow-wrap: anywhere; text-overflow: clip;
+}
+.app-library-regroup .app-glyph { width: 44px; height: 44px; border-radius: 14px; }
+.app-library-regroup [data-count="3"] .app-library-app > span:last-child { font-size: 8px; }
+.app-library-regroup .app-glyph > svg { width: 23px; height: 23px; }
+.app-library-regroup .app-library-hint { font-size: 9px; line-height: 1.6; margin: 15px 0 0; }
+.app-library-regroup .app-library-result-count { display: block; padding: 14px 14px 7px; font-size: 9px; }
+.app-library-regroup .app-library-results > button {
+  min-height: 72px; grid-template-columns: 42px minmax(0,1fr) 16px; gap: 11px; padding: 10px 13px;
+}
+.app-library-regroup .app-library-results strong { font-size: 13px; line-height: 1.4; }
+.app-library-regroup .app-library-results small { margin-top: 3px; font-size: 10px; line-height: 1.5; }
+.app-library-regroup .app-library-empty { min-height: 180px; padding: 22px 15px; }
+.app-library-regroup .app-library-empty strong { font-size: 14px; }
+.app-library-regroup .app-library-empty > span { font-size: 11px; line-height: 1.6; }
+.app-library-regroup button { -webkit-tap-highlight-color: transparent; }
+.app-library-regroup :is(.app-library-app,.app-library-result) { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.app-library-regroup button:focus-visible,
+.app-library-regroup .app-library-scroll:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 10px; }
+.app-library-regroup .app-library-search:focus-within { border-color: rgba(255,255,255,.7); box-shadow: 0 0 0 2px rgba(255,255,255,.1); }
+.app-library-regroup .app-glyph { transition: transform 150ms ease; }
+.app-library-regroup .app-library-app:active .app-glyph { transform: scale(.94); }
+@media (max-width: 600px) {
+  .app-library-regroup .app-library-search input { font-size: 16px; }
+}
+@media (max-width: 360px) {
+  .app-library-regroup .app-library-folder { padding: 11px 9px; border-radius: 23px; }
+  .app-library-regroup .app-library-folder > header { min-height: 50px; }
+  .app-library-regroup .app-library-folder > .app-library-app-grid[data-count] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .app-library-regroup .app-library-app-grid[data-count] .app-library-app > span:last-child { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-library-regroup .app-glyph { transition: none; }
+}

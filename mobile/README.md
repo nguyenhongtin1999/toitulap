@@ -1,0 +1,47 @@
+# Tôi Tự Lập — Android prototype · Trình đọc nội dung v2
+
+Đã dựng từ giao diện hiện tại, giữ Sức khoẻ/Tâm trạng theo v517 và các cập nhật riêng tư mới. Đây là **bản thử chế độ khách**, không phải AAB/IPA đã ký hoặc bản đủ điều kiện nộp kho.
+
+## Đã làm và đã kiểm tra
+
+- Tạo dự án Capacitor 8.6.0 cho Android, mã ứng dụng tạm `vn.toitulap.prototype`.
+- Build React/Vite thành tài sản cục bộ trong `mobile/dist`; đồng bộ vào Android. Không có `server.url` trỏ tới website đang chạy.
+- Đóng gói lại minh hoạ, font và nội dung có sẵn; dùng lại công cụ/logic hiện tại.
+- Chế độ khách rõ ràng; các API tài khoản, cộng đồng và phân tích trực tuyến không được nối trong prototype. Không sao chép cookie hoặc khoá máy chủ sản xuất vào app.
+- Cầu nối nút Back Android; xuất bản sao dữ liệu khách vào thư mục riêng của app, rồi mở bảng chia sẻ do người dùng chọn.
+- AndroidManifest chỉ có INTERNET. Không thêm quyền danh bạ, vị trí, micro, ảnh toàn bộ máy hoặc quyền đọc bộ nhớ rộng.
+- Kiểm tra `npm run verify` đã đạt. Phần giao diện đã build; đồng bộ Capacitor đã đạt. Chưa chạy plugin trên thiết bị thật.
+
+## Mở bằng Android Studio trên máy của bạn
+
+1. Cài Android Studio phiên bản tương thích Capacitor 8 (tối thiểu 2025.2.1), SDK Platform 36, Build Tools và dùng JDK đi kèm phù hợp (21 trở lên).
+2. Tại thư mục gốc dự án: `npm ci`. Tại `mobile`: `npm ci`.
+3. Trong `mobile`, chạy `npm run build`, `npm run sync`, rồi `npm run android`.
+4. Trong Android Studio, chờ Gradle sync; chọn điện thoại Android đã bật USB debugging, rồi Run. Máy sẽ yêu cầu bạn cho phép kết nối USB.
+5. Kiểm tra mở lại sau khi đóng tiến trình, dữ liệu khách, đổi sáng/tối, âm thanh, mô hình, bàn phím và Back. Dùng dữ liệu thử trước.
+
+Có thể kiểm tra môi trường bằng `npm run android:check`. Khi đủ SDK/JDK, trên Linux/macOS chạy `npm run android:debug`; trên Windows có thể build trực tiếp trong Android Studio hoặc dùng `gradlew.bat assembleDebug` tại `mobile/android` sau build/sync.
+
+## Nội dung qua máy chủ
+
+Build bằng VITE_TTL_CONTENT_ORIGIN=https://ttl-noi-dung-ban-cai.hongtinh.chatgpt.site npm run build rồi npm run sync.
+
+- Giữ nguyên thẻ Máy không vắt qua API v1.
+- Trình đọc v2 hỗ trợ cẩm nang Khám phá, Nhà ở, Mặc gì, Ăn uống và thẻ ứng dụng, thẻ gợi ý đã xuất bản rồi chọn gửi.
+- Khi mất mạng vẫn dùng bản hợp lệ gần nhất. Sau khi đồng bộ, áp dụng bản mới và lệnh thu hồi; không hồi sinh bản cũ. Bản xuất ngoại tuyến được tải riêng không tự bị xoá.
+- Không kèm cookie, khoá ghi hoặc danh tính máy chủ. Chỉ cho GET các endpoint đọc và ảnh trên origin cấu hình.
+- Bản APK cũ cần build và cài lại để dùng trình đọc v2.
+
+## Giới hạn cần hoàn thiện trước production
+
+- Môi trường tạo dự án chỉ có JDK 17 và không có Android SDK 36; chưa tạo được APK/AAB ở đây.
+- Chưa có đăng nhập Google/Apple native, API origin/cross-origin và cơ chế token native. Chưa thay đổi chính sách cùng nguồn của máy chủ web.
+- Dữ liệu công cụ/nhạc vẫn dùng localStorage/IndexedDB của WebView; chưa hoàn tất di chuyển sang kho native bền vững, mã hoá, phục hồi hoặc lưu nhạc nền.
+- Xuất tệp native mới được nối ở thanh thử nghiệm. Không khẳng định mọi nút tải PDF/ICS/JSON/nhạc của web đã có adapter native.
+- Chưa có kiểm thử thiết bị thật, app icon/splash production, ký phát hành hoặc đăng ký package chính thức.
+- iOS chưa được tạo/biên dịch; cần môi trường macOS/Xcode và thiết bị kiểm thử.
+- Tài khoản kho, pháp nhân phù hợp phạm vi sức khoẻ, chính sách hoàn chỉnh, khai báo dữ liệu, UGC và nghiệm thu vẫn là điều kiện mở.
+
+`npm run android:release` phải qua kiểm tra `release/readiness.json`; Gradle của prototype cũng chặn bundleRelease/assembleRelease. Cần một cấu hình production riêng sau khi các điều kiện được xác minh, không sửa trạng thái thành đạt khi chưa có bằng chứng.
+
+Nguồn chính thức: https://capacitorjs.com/docs/getting-started/environment-setup và https://capacitorjs.com/docs/config .

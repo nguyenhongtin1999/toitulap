@@ -1,0 +1,10 @@
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smart-model-guide{--sg-paper:var(--fm-paper,var(--mk-paper));--sg-ink:var(--fm-ink,var(--mk-ink));--sg-line:var(--fm-line,var(--mk-line));--sg-halo:#fffcf3a6;position:absolute;inset:0;z-index:2;pointer-events:none}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) :is(.mini-fridge-model,.mini-kitchen-model) .smart-model-guide{--sg-halo:#16282199}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smg-caption{position:absolute;left:0;top:0;display:block;width:max-content;max-width:min(42%,112px);padding:5px 8px;border:1px solid var(--sg-line);border-radius:8px;background:var(--sg-paper);color:var(--sg-ink);box-shadow:0 2px 6px #162c2310;font-size:.6875rem;line-height:1.45;font-weight:650;overflow-wrap:anywhere;visibility:hidden;pointer-events:none}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smart-model-guide>.smg-point{position:absolute;z-index:1;width:44px;height:44px;min-height:44px;min-width:44px;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-50%);pointer-events:auto;touch-action:manipulation}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smg-point[hidden]{display:none!important}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smart-model-guide>.smg-point:disabled{opacity:1;pointer-events:none}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smg-leader{position:absolute;inset:0;display:block;width:100%;height:100%;visibility:hidden;pointer-events:none;overflow:hidden}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smg-leader>path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smg-leader>.smg-arrow-halo{stroke:var(--sg-halo);stroke-width:2.6;opacity:.65}
+:root .iphone-shell :is(.mini-fridge-model,.mini-kitchen-model) .smg-leader>.smg-arrow{stroke:var(--sg-ink);stroke-width:1.1;opacity:.78}

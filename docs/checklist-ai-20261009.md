@@ -1,0 +1,31 @@
+# Phân tích checklist với Cò Vàng
+
+Nhãn nút đóng có việc còn chờ là “Đóng · Tiếp tục sau”; nhãn trên thẻ có việc còn chờ là “Chưa hoàn tất”, dùng màu --ck-accent của từng thẻ giống các trạng thái kiểm tra. “Chưa kiểm tra” giữ nguyên.
+
+Nút Cò Vàng ở bên phải Tùy chọn khác chỉ có ở life-pulse, workspace-ready, home-ready, spending-pulse, weekly-review, weekly-rest, interview và buy-smart. Đây là nội dung tự nhìn lại hoặc cần suy xét. Checklist thực hiện nhanh, giấy tờ, sức khỏe/sự cố và mẫu riêng không được tự gắn AI.
+
+Luồng chỉ phân tích lượt đã kiểm tra/trả lời đủ, có ít nhất một mục áp dụng và đã lưu. Dữ liệu dùng gồm ID mẫu/lượt, thời điểm cập nhật, trạng thái/câu trả lời, ghi chú của các mục và tên kết quả đã lưu. Không gửi toàn bộ hồ sơ, LifeValues, các bản ghi liên kết, phản hồi khảo sát khác hoặc cuộc trò chuyện. Đổi lượt/dữ liệu/chủ tài khoản hoặc dừng/đóng vô hiệu hóa phản hồi đang chờ. Kết quả chỉ giữ trong phần đang mở, không ghi tự động vào tiến độ hay lịch sử và không tự thực hiện công việc.
+
+Theo yêu cầu mới ngày 09-10-2026, khi dịch vụ AI chưa có cấu hình, nút phân tích trả bản giả lập từ quy tắc trên máy chủ. Giao diện giữ một đoạn ngắn gồm nhận định có căn cứ và gợi ý cụ thể, kèm nhãn “Phân tích giả lập”; mode=simulated trong phản hồi. Nhận định riêng cho tám mẫu giải thích vì sao nên ưu tiên một việc; nếu các câu trả lời liên quan cùng còn thiếu thì tổng hợp chúng thành một điểm cần xử lý. Kết quả đã lưu được dùng làm điểm bắt đầu, không bị xem như chưa ghi nhận; chỉ trích tên kết quả tối đa 70 ký tự. Gợi ý ưu tiên mục cần xử lý, rồi mục đang chờ; nếu các mục áp dụng đã được kiểm tra thì kết luận và gợi ý theo từng mẫu, không tự nhận công việc thực tế đã xong. Phần không áp dụng được loại khỏi căn cứ, không suy ra đã đáp ứng toàn bộ mẫu. Thông báo chờ kết nối, câu giới thiệu mục đích, bảng “Dữ liệu dùng để phân tích” và các danh sách nhận xét/gợi ý lặp lại vẫn được ẩn. Không gọi mô hình hoặc gửi dữ liệu tới OpenAI, không liệt kê số lượng hoặc trích dài ghi chú/kết quả. Tham chiếu mục vẫn được kiểm tra nội bộ. Làm lại đổi góc nhìn trong cùng dữ liệu và cho phép gửi lại ngay; lượt mới hoặc câu trả lời thay đổi tạo căn cứ mới.
+
+Ba nút icon ở dưới bên phải câu trả lời gồm thích, không thích và làm lại. Thích/không thích chọn loại trừ nhau và có thể bỏ chọn; icon đã chọn được tô đặc bằng màu --ck-accent, không có nền hoặc ô vuông khi chọn/hover/chạm. Vùng bấm vẫn 44px; chỉ focus bàn phím có vòng tròn để nhận biết vị trí, hiệu ứng chuyển nhẹ tôn trọng prefers-reduced-motion. Lựa chọn chỉ giữ cho câu trả lời đang mở, không tuyên bố đã gửi góp ý tới AI hoặc lưu vào hồ sơ. Phân tích lại thành công đặt lại đánh giá; nếu lỗi thì giữ câu trả lời trước. Hủy/bỏ phản hồi cũ và cách ly tài khoản áp dụng ở cả hai chế độ.
+
+Máy chủ xác thực Firebase và tài khoản nội bộ, kiểm tra cùng chủ tài khoản, nguồn yêu cầu và quyền phân tích. Admin có quyền tương đương Pro, xác định từ tài khoản Google đã xác minh khớp ADMIN_GOOGLE_EMAIL trên máy chủ. Thành viên khác vẫn cần quyền gói còn hiệu lực, kể cả bản giả lập. Khung avatar, role/plan do trình duyệt gửi hoặc email chưa xác minh không mở quyền. Mô tả giới hạn chỉ nói Plus/Pro theo yêu cầu, không quảng bá Admin trong giao diện. Chế độ được máy chủ quyết định; yêu cầu khác chế độ bị từ chối để không chuyển từ giả lập sang gửi OpenAI mà chưa có sự đồng ý phù hợp. Chế độ live yêu cầu đồng ý riêng trước khi gửi và dùng khóa yêu cầu D1; không lưu prompt hoặc câu trả lời.
+
+Nút “Đăng ký gói” ở thông báo giới hạn mở trang Gói thành viên bên trong ứng dụng. Có lựa chọn Plus/Pro và nút trên thanh tiêu đề quay lại đúng nội dung checklist. Giá, thời hạn và thanh toán chưa có nên trang ghi “Đăng ký gói sắp mở”; chọn gói chỉ thay nội dung xem, không tự cấp quyền hoặc tạo đăng ký trả phí.
+
+## Kích hoạt
+
+Bản hiện tại có phân tích giả lập theo yêu cầu; dịch vụ AI và hệ thống thanh toán sẽ nối sau. Trước khi trả lời bằng AI thật cần:
+
+- Cấu hình OPENAI_API_KEY dưới dạng secret bằng Sites; không đưa khóa vào mã nguồn, trình duyệt, hosting.json hoặc hội thoại.
+- Cấu hình CHECKLIST_AI_MODEL là model có Responses API và Structured Outputs.
+- Với tài khoản thành viên, cấp các quyền đăng ký đã được xác minh trong CHECKLIST_AI_ENTITLEMENTS, cũng là cấu hình máy chủ. Object có khóa account ID và giá trị {plan: "plus" hoặc "pro", status: "active", expiresAt: thời điểm hết hạn bằng epoch milliseconds}. Không có, hủy hoặc hết hạn đều bị chặn. Admin đã xác minh không cần grant đăng ký này. Khi xây dựng hệ thống thanh toán, thay nguồn grant bằng quyền đăng ký từ dịch vụ đó; không thêm nút tự đổi gói ở trình duyệt.
+
+Khi có cả cấu hình khóa và model, chuyển sang mode=live; giao diện cần đồng ý gửi OpenAI. Lỗi của dịch vụ thật không được tự thay bằng giả lập. Quyền Admin và thành viên vẫn kiểm tra trên máy chủ ở từng yêu cầu. D1 giới hạn gửi đồng thời/tần suất chỉ áp dụng cho mô hình thật; phân tích giả lập không chiếm khóa đó.
+
+Adapter dùng https://api.openai.com/v1/responses, text.format json_schema strict, store:false và giới hạn đầu ra. Kiểm tra trạng thái completed, refusal, kích thước và itemIds có trong lượt trước khi hiển thị. store:false không phải tuyên bố không có lưu giữ ở mọi lớp của nhà cung cấp. Tài liệu: https://developers.openai.com/api/docs/guides/structured-outputs và https://developers.openai.com/api/docs/guides/migrate-to-responses.
+
+## Xác minh
+
+Kiểm tra quyền tài khoản/Admin, dữ liệu không áp dụng/chưa trả lời, giả mạo gói/chủ tài khoản, hết hạn, đồng ý, CSRF, chế độ thay đổi, gửi đồng thời và lỗi/từ chối/sai căn cứ. Test giả lập phủ cả tám mẫu, một đoạn có nhận định và gợi ý không quá 420 ký tự, quan hệ giữa câu trả lời, kết quả đã lưu, các mục bỏ qua, thứ tự ưu tiên cần xử lý/chờ/đã kiểm tra và làm lại ngay; xác nhận không gọi mô hình và không thay bản ghi. Test nhà cung cấp/xác thực bên ngoài được mô phỏng riêng; không dùng khóa thật hoặc gọi AI tính phí. Kiểm tra tương tác React bằng JSDOM cho giao diện rút gọn, các phần đã ẩn, chế độ live/giả lập, icon đánh giá tô đặc/bỏ chọn/đổi lựa chọn/đặt lại, làm lại, chuyển tài khoản, hủy/bỏ phản hồi cũ, trang chọn gói và nút quay lại. Chưa kiểm tra trực quan trên Safari/iPhone thật. Migration 0005 cho khóa yêu cầu vẫn giữ nguyên, không có schema mới trong bản này.

@@ -1,0 +1,37 @@
+# Mini-fridge · results before reading
+
+## User-facing change
+
+The fridge card leads with a concrete task outcome above the model rather than an abstract fact heading below it. The six exploration choices describe what the user can do: contain raw-fish drips, store rice after a meal, separate cut vegetables, check cooling, choose a thawing location and leave room for cold air. The initial choice is the raw-fish example, which has a visible, actionable sequence. The five practice titles and short catalogue descriptions likewise state the skill being practised. A course keeps its overall outcome visible while its current instruction and teaching marker advance.
+
+The Cò Vàng bubble directly below the image contains the current instruction, immediate feedback and one next action or the current question. It does not require opening reading material. Explanations, three memorable real-kitchen actions, context and the primary source sit in the native “Cách áp dụng trong bếp thật” disclosure, closed by default. A new topic starts collapsed; ordinary rerenders retain the reader's choice. Completion shows a short account of what was practised on the sample, with the fuller real-world application in the disclosure. Optional narration leads with the outcome and reads the current feedback and instruction rather than automatically reciting the optional article.
+
+On small screens, the outcome choices form a compact horizontal rail with wrapping labels and a glimpse of the next choice. The image height is bounded at 250–330 CSS px. Main instructions are 14 px, optional body copy 13 px and result headings 18 px at the normal root size. Answer choices stack in one column with a 48 px minimum height. The next-action button keeps its place while a door, lid or box is moving and remains disabled until the motion completes. Optional camera presets, zoom buttons and food inspection are folded into “Góc nhìn & thu phóng”; direct model gestures remain available. Interactive disclosure summaries and the modified camera controls have at least 44 px touch targets.
+
+## Content review
+
+The hierarchy follows the [ONS guidance on frontloading and optional accordions](https://service-manual.ons.gov.uk/content/writing-for-users/structuring-content) and [GOV.UK guidance on concise interface copy](https://www.gov.uk/service-manual/design/writing-for-user-interfaces). Touch sizes follow the [W3C enhanced target-size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html); this does not claim whole-page WCAG conformance.
+
+Food copy was checked against the existing primary sources on 23 October 2026: [FDA temperatures and circulation](https://www.fda.gov/consumers/consumer-updates/are-you-storing-food-safely), [Safefood refrigerator layout](https://www.safefood.net/food-safety/storing-food-safely/storing-food-fridge), [FSA cooked rice](https://www.gov.uk/government/publications/home-food-fact-checker/home-food-fact-checker#rice), [FDA cut produce](https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely), and [FSA freezing and thawing](https://www.gov.uk/government/publications/how-to-chill-freeze-and-defrost-food-safely/how-to-chill-freeze-and-defrost-food-safely). Food is explicitly a sample; reference temperatures are not measurements of the user's refrigerator. No safety guarantee or instant cooling/thawing is implied. The rice time guidance retains its storage conditions and one-reheat limit.
+
+## Scope and verification
+
+Changes are restricted to the fridge card, its teaching copy, controller presentation and relevant tests. The surrounding Ăn uống page is untouched. Two doors with left handles, the exact v399 food geometry/materials, gold finish, front/side prints, low raw-food tray and fixed orbit are preserved. Teaching state remains in memory; only the pre-existing appearance preference writes to storage. Pantry records are not modified.
+
+46 relevant tests pass, including actual React flows for five courses, native geometry and ray/physics checks, wrong answers, hidden/offscreen/modal suspension, restoration of exploration, optional speech, context recovery and appearance/resource preservation. Added DOM checks verify result-before-model order, action/feedback outside disclosures, collapsed defaults, retaining a reader's opened disclosure on an ordinary render, resetting it for a new topic, and opening camera options without recreating the model. TypeScript checking and Safari-target compilation pass.
+
+Direct mobile browser layout and device WebGL rendering remain unverified because of the existing browser URL-policy restriction. The DOM fixtures do not measure rendered layout; the 3D fixture replaces the GPU boundary. No alternate browser or route was used to bypass the restriction.
+
+Test command: `node --test tests/mini-fridge-learning.test.mjs tests/mini-fridge.test.mjs tests/mini-fridge-3d.test.mjs tests/mini-fridge-two-door.test.mjs tests/mini-fridge-appearance.test.mjs tests/mini-fridge-camera-stability.test.mjs tests/meal-os.test.mjs tests/meal-discovery.test.mjs`.
+
+## Follow-up · instructions follow the actual state
+
+The short instruction, primary action and model marker now come from the same learning flow. Exploration points to the door before asking for an internal part, to the loose lid before storage, and to the destination once the chosen box is covered. After the sample reaches its place, the text confirms its arrangement and offers a guided practice rather than continuing to request the completed action. Vegetables taken out to the table can be put back through the same primary action.
+
+Courses keep their result heading while recovering from an unexpected action. If a user closes the lower door halfway through, the instruction and marker both ask them to reopen it without losing or skipping the current step. If another box was selected, the next action identifies the required box before continuing. During a hinge, lid or transfer animation, the instruction describes the wait and the marker cannot trigger another action. A completed course shows one concise “Dùng với tủ thật” takeaway outside the optional article.
+
+Narration introduces the result when the user enables speech, then reads the current instruction and feedback without repeating the whole heading on every transition. It omits redundant movement feedback while an animation is in progress and includes the short real-kitchen takeaway on completion. Speech remains opt-in and stops when suspended.
+
+This applies the concise, corrective feedback principle in [W3C's user-notification tutorial](https://www.w3.org/WAI/tutorials/forms/notifications/) to the model's teaching flow. No new food-safety claim, real-food measurement or saved learning record is introduced. Model geometry, v399 food assets, camera behavior and the surrounding Ăn uống page remain unchanged.
+
+All 48 relevant tests pass. New checks execute each exploration flow through both the actual marker action and primary button action, verify they produce identical state, and verify the moving state has no next action. Course recovery is covered in both the pure state flow and the actual SVG/native-3D React cards, including closing/reopening the door after selecting the wrong box. DOM checks confirm that the completion takeaway is outside the disclosure. Narration checks confirm that the introduction appears on enabling speech and is not repeated on a subsequent step. The device-browser and GPU verification limits above still apply.

@@ -1,0 +1,275 @@
+/* Nhật ký and Lịch share the accepted paper, pastel and die-cut illustration system. */
+.iphone-shell :is(.records-genz,.records-genz-sheet,:is(.life-day-page,.life-calendar-page):has(.records-genz)) {
+ --rg-ink:#202227;--rg-muted:#55535e;--rg-paper:#fffdf7;--rg-canvas:#f7f6f1;--rg-soft:#edeaf4;--rg-line:#bcb7c7;
+ --rg-blue:#345bdd;--rg-label:#263a9d;--rg-blue-soft:#e9edff;--rg-yellow:#ffd51e;--rg-lilac:#ddd1fc;--rg-lime:#dbe6ad;--rg-peach:#f6d4ce;--rg-sky:#bedcff;
+ --rg-pop-ink:#202227;--rg-pop-muted:#4b4655;--rg-cut:#ffffff;--rg-shadow:#20222714;
+ --rg-card-shadow:0 0 0 2px var(--rg-cut),0 5px 0 #2022271c,0 12px 20px var(--rg-shadow);
+ --life-text:var(--rg-ink);--life-muted:var(--rg-muted);--life-surface:var(--rg-paper);--life-soft:var(--rg-soft);--life-border:var(--rg-line);--life-accent:var(--rg-label);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.records-genz,.records-genz-sheet,:is(.life-day-page,.life-calendar-page):has(.records-genz)) {
+ --rg-ink:#f5f4ee;--rg-muted:#c0bfcd;--rg-paper:#24252c;--rg-canvas:#191a20;--rg-soft:#30323d;--rg-line:#625d71;--rg-label:#c1cffc;--rg-blue-soft:#293249;--rg-shadow:#00000035;
+}
+:root .iphone-shell .mini-app-screen :is(.life-day-page,.life-calendar-page):has(.records-genz) {
+ --app-surface:var(--rg-paper);--app-soft:var(--rg-soft);--app-edge:var(--rg-line);--app-line:var(--rg-line);--app-shadow:var(--rg-card-shadow);
+ --life-text:var(--rg-ink);--life-muted:var(--rg-muted);--life-surface:var(--rg-paper);--life-soft:var(--rg-soft);--life-border:var(--rg-line);--life-accent:var(--rg-label);--life-tint:var(--rg-blue-soft);
+ padding:15px 18px 26px;background-color:var(--rg-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;color:var(--rg-ink);
+}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.life-day-page,.life-calendar-page):has(.records-genz) {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation {gap:9px;margin-bottom:21px}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation .workspace-segment {gap:4px;padding:4px;border:1px solid var(--rg-line);border-radius:16px;background:var(--rg-paper)}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation .workspace-segment button {min-height:44px;border-radius:12px;color:var(--rg-muted);font-size:.8125rem}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation .workspace-segment button[aria-pressed=true] {background:var(--rg-yellow);color:var(--rg-pop-ink);box-shadow:0 2px 0 #2022271c}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation>.life-icon {width:44px;min-height:44px;border:1px solid var(--rg-line);border-radius:14px;background:var(--rg-paper);color:var(--rg-label)}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .workspace-footer {margin-top:27px;border-top:1px dashed var(--rg-line)}
+:root .iphone-shell .records-genz {min-width:0;container-type:inline-size;container-name:records;line-height:1.6;color:var(--rg-ink)}
+:root .iphone-shell .records-genz :is(button,input,textarea,select,a,summary):focus-visible,:root .iphone-shell .records-genz-sheet :is(button,input,textarea,select,a,summary):focus-visible,:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation button:focus-visible {outline:2px solid var(--rg-label);outline-offset:4px}
+:root .iphone-shell .records-genz :is(button,summary),:root .iphone-shell .records-genz-sheet :is(button,summary) {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root .iphone-shell .records-genz button:disabled,:root .iphone-shell .records-genz-sheet button:disabled {opacity:.5;cursor:default}
+:root .iphone-shell .records-genz-tag {display:inline-flex;align-items:center;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:var(--rg-yellow);color:var(--rg-pop-ink);font-size:.625rem;font-weight:800;letter-spacing:.025em;line-height:1.5}
+:root .iphone-shell .records-genz-sticker {display:block;position:relative;width:65px;flex:none;pointer-events:none;user-select:none;filter:drop-shadow(0 3px 3px #2022271c)}
+:root .iphone-shell .records-genz-sticker>svg {display:block;width:100%;height:auto}
+:root .iphone-shell .records-genz-sticker>span {position:absolute;inset:23% 12%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#202227;transform:rotate(-5deg);text-align:center}
+:root .iphone-shell .records-genz-sticker.sticker-calendar>span {color:#ffffff}
+:root .iphone-shell .records-genz-sticker strong {font-size:.6875rem;font-weight:900;letter-spacing:-.035em;line-height:1.08;white-space:nowrap}
+
+/* Journal: the day selector and a real date ticket introduce the recap. */
+:root .iphone-shell .records-genz-journal .activity-day-picker {gap:8px;margin:0;padding:7px;border:1px solid var(--rg-line);border-radius:18px;background:var(--rg-paper);box-shadow:0 3px 0 #20222716}
+:root .iphone-shell .records-genz .activity-day-picker>button {border:1px solid var(--rg-line);border-radius:13px;background:var(--rg-soft);color:var(--rg-label);width:44px;height:44px}
+:root .iphone-shell .records-genz .activity-day-picker label>span {font-size:.625rem;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-day-picker input {min-width:0;min-inline-size:0;width:100%;max-width:100%;margin:0;padding:5px 0;background:transparent;color:var(--rg-ink);font-size:1rem;border:0;box-shadow:none;appearance:none;-webkit-appearance:none}
+:root .iphone-shell .records-genz .activity-day-picker input::-webkit-date-and-time-value {text-align:center}
+:root .iphone-shell .records-genz .activity-day-links {gap:7px;margin:8px 0 19px}
+:root .iphone-shell .records-genz .activity-day-links button {min-height:44px;padding:7px 10px;color:var(--rg-label);font-size:.75rem;font-weight:650;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-paper)}
+:root .iphone-shell .records-genz .activity-saved-dates {gap:7px;padding:4px 3px 9px;margin:0 0 19px}
+:root .iphone-shell .records-genz .activity-saved-dates button {min-height:44px;border-color:var(--rg-line);border-radius:12px;background:var(--rg-paper);color:var(--rg-ink);font-size:.75rem}
+:root .iphone-shell .records-genz .activity-saved-dates button[aria-pressed=true] {background:var(--rg-yellow);border-color:#20222735;color:var(--rg-pop-ink)}
+:root .iphone-shell .records-genz .activity-recap {gap:22px;color:var(--rg-ink)}
+:root .iphone-shell .records-genz .records-genz-cover {display:block;min-width:0;padding:13px 15px 12px;border:1px solid #20222735;border-radius:25px;background:var(--rg-lilac);color:var(--rg-pop-ink);box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .records-genz-cover-focus {display:grid;grid-template-columns:minmax(0,1fr) min(44%,152px);gap:8px;align-items:center;min-width:0;margin:6px 0}
+:root .iphone-shell .records-genz .activity-cover-copy h2 {margin:0 0 10px;font-size:clamp(1.4rem,7.4cqw,1.85rem);font-weight:850;line-height:1.15;letter-spacing:-.055em;color:var(--rg-pop-ink);text-wrap:balance}
+:root .iphone-shell .records-genz .activity-cover-copy p {margin:0;font-size:.8125rem;line-height:1.65;color:var(--rg-pop-muted)}
+:root .iphone-shell .records-genz-cover-art {position:relative;min-width:0;padding-bottom:9px;pointer-events:none;user-select:none}
+:root .iphone-shell .records-genz-cover-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 5px 5px #2022271c)}
+:root .iphone-shell .records-genz-cover-art>.records-genz-sticker {position:absolute;right:-5px;bottom:2px;width:62px;transform:rotate(9deg)}
+:root .iphone-shell .records-genz-cover-footer {display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:9px;border-top:1px dashed #20222735}
+:root .iphone-shell .records-genz-date-ticket {display:flex;align-items:center;gap:7px;min-width:0;padding:6px 10px;border:1px solid #20222735;border-radius:10px;background:#fffdf7;color:var(--rg-pop-ink);transform:rotate(-2deg);box-shadow:0 2px 0 #2022271a}
+:root .iphone-shell .records-genz-date-ticket>strong {font-size:1.75rem;font-weight:850;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .records-genz-date-ticket>span {font-size:.625rem;line-height:1.5;font-weight:650;color:var(--rg-pop-muted)}
+:root .iphone-shell .records-genz-date-ticket small {display:block;font-size:.625rem;font-weight:400}
+:root .iphone-shell .records-genz .records-genz-note-shortcut {display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:9px 10px;border:1px solid #263a9d;border-radius:13px;background:var(--rg-blue);color:#fffdf7;box-shadow:0 3px 0 #263a9d;font-size:.75rem;font-weight:750;line-height:1.5}
+:root .iphone-shell .records-genz .records-genz-cover button:focus-visible {outline-color:#263a9d}
+
+/* A readable timeline: source illustrations decorate real activity, never count browsing. */
+:root .iphone-shell .records-genz .activity-section-title {gap:8px;margin:3px 1px -7px}
+:root .iphone-shell .records-genz .activity-section-title>div>span {font-size:.625rem;color:var(--rg-label);font-weight:750}
+:root .iphone-shell .records-genz .activity-section-title h3 {font-size:1.125rem;font-weight:800;letter-spacing:-.04em;line-height:1.4;margin:4px 0 0;color:var(--rg-ink)}
+:root .iphone-shell .records-genz .activity-section-title>span {font-size:.6875rem;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-part-tabs {gap:7px}
+:root .iphone-shell .records-genz .activity-part-tabs button {min-height:44px;padding:9px 10px;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-paper);color:var(--rg-muted);font-size:.75rem;font-weight:650}
+:root .iphone-shell .records-genz .activity-part-tabs button[aria-pressed=true] {background:var(--rg-yellow);color:var(--rg-pop-ink);border-color:#20222735;box-shadow:0 2px 0 #20222716}
+:root .iphone-shell .records-genz .activity-period h4 {gap:6px;margin:0 0 13px 3px;font-size:.8125rem;color:var(--rg-label)}
+:root .iphone-shell .records-genz .activity-period+.activity-period {margin-top:26px}
+:root .iphone-shell .records-genz .activity-period ol {margin-left:10px;border-left:2px solid var(--rg-line)}
+:root .iphone-shell .records-genz .activity-period li {padding:0 0 16px 18px}
+:root .iphone-shell .records-genz .activity-timeline-mark {left:-10px;top:19px;width:18px;height:18px;border:3px solid var(--rg-canvas);background:var(--rg-blue);color:#ffffff}
+:root .iphone-shell .records-genz .activity-period li[data-source=confirmed] .activity-timeline-mark {background:var(--rg-lilac);color:var(--rg-pop-ink)}
+:root .iphone-shell .records-genz .activity-timeline-card {display:grid;grid-template-columns:49px minmax(0,1fr);gap:10px;align-items:start;padding:12px 13px 8px;border:1px solid var(--rg-line);border-radius:19px;background:var(--rg-paper);box-shadow:0 0 0 2px var(--rg-cut),0 4px 0 #20222714,0 9px 17px var(--rg-shadow)}
+:root .iphone-shell .records-genz-source-art {display:grid;place-items:center;max-width:100%;padding:3px;border:1px dashed var(--rg-line);border-radius:12px;background:var(--rg-blue-soft);transform:rotate(-3deg);pointer-events:none;user-select:none}
+:root .iphone-shell .records-genz-source-art>.today-bold-illustration {width:43px;height:43px}
+:root .iphone-shell .records-genz-event-copy {min-width:0}
+:root .iphone-shell .records-genz .activity-row-meta {gap:4px;font-size:.625rem;line-height:1.55;margin:0 0 6px;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-row-meta>span:last-child {padding:3px 5px;border:1px solid var(--rg-line);border-radius:6px;background:var(--rg-soft);color:var(--rg-muted)}
+:root .iphone-shell .records-genz .records-genz-event-copy>strong {display:block;font-size:.9375rem;font-weight:800;line-height:1.45;letter-spacing:-.025em;overflow-wrap:anywhere;color:var(--rg-ink)}
+:root .iphone-shell .records-genz .records-genz-event-copy>p {margin:5px 0 3px;font-size:.8125rem;line-height:1.6;color:var(--rg-muted);overflow-wrap:anywhere}
+:root .iphone-shell .records-genz .activity-timeline-card footer {gap:5px}
+:root .iphone-shell .records-genz .activity-timeline-card footer small {font-size:.625rem;line-height:1.65;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-timeline-card footer button {min-height:44px;padding:7px 3px;color:var(--rg-label);font-size:.75rem;font-weight:700}
+:root .iphone-shell .records-genz .activity-more-button {min-height:44px;padding:10px 13px;border:1px solid var(--rg-line);border-radius:13px;background:var(--rg-paper);color:var(--rg-label);font-size:.75rem}
+
+/* Optional recall becomes a small paper card with the familiar illustration language. */
+:root .iphone-shell .records-genz .activity-survey {--survey-bg:var(--rg-yellow);--survey-border:#20222735;--survey-ink:#202227;--survey-muted:#4b4655;--survey-surface:#fffdf7;gap:13px;padding:14px 15px 11px;border:1px solid var(--survey-border);border-radius:24px;background:var(--survey-bg);box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .records-genz .activity-survey[data-tone=blue] {--survey-bg:var(--rg-sky)}
+:root .iphone-shell .records-genz .activity-survey[data-tone=mint] {--survey-bg:var(--rg-lime)}
+:root .iphone-shell .records-genz .activity-survey>header {gap:7px}
+:root .iphone-shell .records-genz .activity-survey>header>div>span {font-size:.625rem;font-weight:800;color:var(--survey-muted)}
+:root .iphone-shell .records-genz .activity-survey h3 {margin-top:5px;font-size:1.125rem;font-weight:850;line-height:1.3;letter-spacing:-.045em;color:var(--survey-ink)}
+:root .iphone-shell .records-genz .activity-survey-date {font-size:.8125rem;padding:7px 9px;border:1px solid #20222735;border-radius:9px;background:#fffdf7;color:var(--survey-ink);box-shadow:0 2px 0 #20222716}
+:root .iphone-shell .records-genz .activity-survey-intro {font-size:.8125rem;line-height:1.65;color:var(--survey-muted)}
+:root .iphone-shell .records-genz .activity-question-picker {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+:root .iphone-shell .records-genz .activity-question-picker button {justify-content:center;min-height:44px;padding:8px 4px;border:1px solid #20222735;border-radius:11px;background:#fffdf799;color:var(--survey-ink);font-size:.6875rem;line-height:1.5}
+:root .iphone-shell .records-genz .activity-question-picker button[aria-pressed=true] {background:var(--rg-blue);border-color:#263a9d;color:#fffdf7;box-shadow:0 2px 0 #263a9d}
+:root .iphone-shell .records-genz .activity-survey-question {grid-template-columns:79px minmax(0,1fr);gap:12px;padding:11px;border:1px solid #20222735;border-radius:17px;background:#fffdf7;margin:1px 0 0}
+:root .iphone-shell .records-genz-question-art {display:grid;place-items:center;min-width:0;width:100%;height:75px;border-radius:12px;background:var(--survey-bg);pointer-events:none}
+:root .iphone-shell .records-genz-question-art>.today-bold-illustration {width:75px;height:69px;transform:rotate(-4deg)}
+:root .iphone-shell .records-genz .activity-survey-question small {font-size:.625rem;line-height:1.6;color:var(--survey-muted)}
+:root .iphone-shell .records-genz .activity-survey-question h4 {margin:5px 0 0;font-size:1rem;font-weight:800;line-height:1.35;letter-spacing:-.035em;color:var(--survey-ink)}
+:root .iphone-shell .records-genz .activity-survey-options {gap:7px}
+:root .iphone-shell .records-genz .activity-survey-options button {min-height:48px;padding:11px 8px;border:1px solid #20222735;border-radius:13px;background:#fffdf7;color:var(--survey-ink);font-size:.8125rem;line-height:1.5}
+:root .iphone-shell .records-genz .activity-survey-options button[aria-pressed=true] {border-color:#263a9d;box-shadow:inset 0 0 0 1px #263a9d;background:var(--rg-blue);color:#ffffff}
+:root .iphone-shell .records-genz .activity-survey-links {gap:11px}
+:root .iphone-shell .records-genz .activity-survey-links button {font-size:.75rem;color:#263a9d;text-decoration-color:#263a9d55}
+:root .iphone-shell .records-genz .activity-survey-receipt {padding:11px 12px;border:1px solid #20222735;border-radius:13px;background:#fffdf7;color:#263a9d;font-size:.875rem;line-height:1.6}
+:root .iphone-shell .records-genz .activity-survey>footer {border-color:#20222735;color:var(--survey-muted)}
+:root .iphone-shell .records-genz .activity-survey>footer>span {font-size:.6875rem}
+:root .iphone-shell .records-genz .activity-survey>footer button {min-height:44px;font-size:.75rem;color:#263a9d}
+:root .iphone-shell .records-genz .activity-survey :is(button,input):focus-visible {outline-color:#263a9d}
+:root .iphone-shell .records-genz .activity-food-form label {color:var(--survey-ink)}
+:root .iphone-shell .records-genz .activity-food-form label>span {font-size:.6875rem;color:var(--survey-muted)}
+:root .iphone-shell .records-genz .activity-food-form input {font-size:1rem;border-color:#20222735;border-radius:12px;background:#fffdf7;color:var(--survey-ink)}
+:root .iphone-shell .records-genz .activity-food-form button {min-height:44px;border:1px solid #20222735;border-radius:12px;background:#fffdf7;color:#263a9d;font-size:.75rem}
+
+/* Personal notes and data controls remain calm, readable and independently editable. */
+:root .iphone-shell .records-genz :is(.activity-notes,.activity-data,.activity-intentions) {padding:10px 14px;border:1px solid var(--rg-line);border-radius:19px;background:var(--rg-paper);box-shadow:0 3px 0 #20222712}
+:root .iphone-shell .records-genz :is(.activity-notes,.activity-data,.activity-intentions) summary {min-height:48px;font-size:.8125rem;line-height:1.5;color:var(--rg-ink)}
+:root .iphone-shell .records-genz :is(.activity-notes,.activity-data,.activity-intentions) summary>svg {color:var(--rg-label);flex:none}
+:root .iphone-shell .records-genz .activity-notes summary small {font-size:.625rem;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-notes article {padding:12px 0;border-color:var(--rg-line)}
+:root .iphone-shell .records-genz .activity-notes article header {font-size:.75rem;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-notes article p {font-size:.875rem;line-height:1.7;color:var(--rg-ink)}
+:root .iphone-shell .records-genz .activity-notes article button {min-height:44px;color:var(--rg-label);font-size:.75rem}
+:root .iphone-shell .records-genz .activity-note-add {min-height:46px;border:1px solid #263a9d;border-radius:13px;background:var(--rg-blue);color:#fffdf7;font-size:.8125rem;box-shadow:0 2px 0 #263a9d}
+:root .iphone-shell .records-genz .activity-data>p,:root .iphone-shell .records-genz .activity-intentions p {font-size:.8125rem;line-height:1.7;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-data>div {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root .iphone-shell .records-genz .activity-data button {min-height:44px;justify-content:center;padding:10px 7px;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-soft);color:var(--rg-label);font-size:.6875rem}
+:root .iphone-shell .records-genz .activity-intentions p strong {color:var(--rg-ink)}
+:root .iphone-shell .records-genz .activity-intentions p span,:root .iphone-shell .records-genz .activity-intentions>small {color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-caption,:root .iphone-shell .records-genz .activity-status {font-size:.8125rem;line-height:1.65;color:var(--rg-muted)}
+:root .iphone-shell .records-genz .activity-status {padding:12px 14px;border:1px solid var(--rg-line);border-radius:14px;background:var(--rg-soft)}
+
+/* Calendar: a yellow cover wraps a precise, real Monday-first month grid. */
+:root .iphone-shell .records-genz-calendar .calendar-surface {padding:12px 10px 10px;border:1px solid #20222740;border-radius:25px;background:var(--rg-yellow);color:var(--rg-pop-ink);box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .records-genz-calendar .calendar-month-heading {display:grid;gap:12px;margin:0 2px 12px;min-width:0}
+:root .iphone-shell .records-genz-calendar-cover {display:grid;grid-template-columns:minmax(0,1fr) min(37%,124px);align-items:center;gap:8px;min-width:0}
+:root .iphone-shell .records-genz-calendar-cover>div {min-width:0}
+:root .iphone-shell .records-genz-calendar-cover .records-genz-tag {background:#fffdf799}
+:root .iphone-shell .records-genz-calendar .records-genz-calendar-cover h2 {display:flex;align-items:baseline;gap:8px;margin:9px 0 7px;color:var(--rg-pop-ink);font-size:1.3rem;font-weight:750;line-height:1.2;letter-spacing:-.035em}
+:root .iphone-shell .records-genz-calendar-cover h2>strong {font-size:3.15rem;font-weight:850;line-height:1;letter-spacing:-.075em;font-variant-numeric:tabular-nums}
+:root .iphone-shell .records-genz-calendar-cover p {margin:0;font-size:.75rem;line-height:1.6;color:var(--rg-pop-muted)}
+:root .iphone-shell .records-genz-calendar-art {position:relative;min-width:0;padding-bottom:7px;pointer-events:none;user-select:none}
+:root .iphone-shell .records-genz-calendar-art>img {display:block;width:100%;height:auto;filter:drop-shadow(0 4px 4px #20222714)}
+:root .iphone-shell .records-genz-calendar-art>.records-genz-sticker {position:absolute;width:49px;right:-3px;bottom:0;transform:rotate(8deg)}
+:root .iphone-shell .records-genz-calendar-art .records-genz-sticker strong {font-size:.5rem}
+:root .iphone-shell .records-genz-calendar .calendar-month-actions {display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:9px;min-width:0;padding:5px;border:1px solid #20222735;border-radius:14px;background:#fffdf77a}
+:root .iphone-shell .records-genz-calendar .calendar-month-actions .life-icon {width:44px;height:44px;min-height:44px;padding:0;border:1px solid #20222735;border-radius:11px;background:#fffdf7;color:#263a9d}
+:root .iphone-shell .records-genz-calendar .calendar-month-actions .life-text-button {min-height:44px;padding:9px;border:1px solid #263a9d;border-radius:11px;background:var(--rg-blue);color:#ffffff;font-size:.75rem;font-weight:750}
+:root .iphone-shell .records-genz-calendar .calendar-month-actions button:focus-visible {outline-color:#263a9d}
+:root .iphone-shell .records-genz-calendar-paper {padding:9px 7px 7px;border:1px solid #20222735;border-radius:17px;background:#fffdf7;box-shadow:0 3px 0 #20222716}
+:root .iphone-shell .records-genz-calendar .calendar-week-labels {margin-bottom:6px;color:#55535e;font-size:.6875rem;font-weight:750}
+:root .iphone-shell .records-genz-calendar .calendar-week-labels>span {padding:5px 0}
+:root .iphone-shell .records-genz-calendar .calendar-week-labels>span:last-child {color:#263a9d}
+:root .iphone-shell .records-genz-calendar .calendar-days {gap:3px 2px}
+:root .iphone-shell .records-genz-calendar .calendar-days>button {min-height:48px;gap:4px;padding:5px 1px;border-radius:12px;color:#202227;font-size:.9375rem;font-weight:600;background:transparent}
+:root .iphone-shell .records-genz-calendar .calendar-days>button.outside-month {color:#635f6d;opacity:1;font-weight:400}
+:root .iphone-shell .records-genz-calendar .calendar-days>button.is-today {color:#263a9d;background:#e9edff;box-shadow:inset 0 0 0 1.5px #345bdd;font-weight:800}
+:root .iphone-shell .records-genz-calendar .calendar-days>button[aria-pressed=true] {color:#ffffff;background:var(--rg-blue);box-shadow:0 2px 0 #263a9d;font-weight:800;opacity:1}
+:root .iphone-shell .records-genz-calendar .calendar-day-marks {gap:4px;min-height:5px}
+:root .iphone-shell .records-genz-calendar .calendar-day-marks i {width:4px;height:4px;background:transparent}
+:root .iphone-shell .records-genz-calendar .calendar-day-marks i.has-events {background:#345bdd;border-radius:50%}
+:root .iphone-shell .records-genz-calendar .calendar-day-marks i.has-records {background:#7153a3;border-radius:1px}
+:root .iphone-shell .records-genz-calendar .calendar-days>button[aria-pressed=true] i.has-events {background:#ffd51e}
+:root .iphone-shell .records-genz-calendar .calendar-days>button[aria-pressed=true] i.has-records {background:#ffffff}
+:root .iphone-shell .records-genz-calendar .calendar-days>button:focus-visible {outline-color:#263a9d;outline-offset:1px}
+:root .iphone-shell .records-genz-calendar .calendar-record-legend {justify-content:center;gap:13px;margin:14px 0 19px;font-size:.625rem;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-calendar .calendar-record-legend i {background:#345bdd;width:5px;height:5px}
+:root .iphone-shell .records-genz-calendar .calendar-record-legend span:nth-child(2) i {background:#7153a3;border-radius:1px}
+:root .iphone-shell .records-genz-calendar .calendar-agenda-heading {gap:8px;margin:23px 1px 13px;align-items:center}
+:root .iphone-shell .records-genz-calendar .calendar-agenda-heading .workspace-overline {font-size:.625rem;line-height:1.6;color:var(--rg-label);font-weight:750;letter-spacing:.025em}
+:root .iphone-shell .records-genz-calendar .calendar-agenda-heading h3 {font-size:1.125rem;font-weight:800;letter-spacing:-.04em;line-height:1.45;color:var(--rg-ink)}
+:root .iphone-shell .records-genz-calendar .calendar-agenda-heading .life-primary {flex:none;min-height:46px;gap:4px;padding:10px 11px;border:1px solid #263a9d;border-radius:13px;background:var(--rg-blue);color:#ffffff;box-shadow:0 3px 0 #263a9d;font-size:.75rem;font-weight:750}
+:root .iphone-shell .records-genz-calendar .calendar-agenda {gap:14px}
+:root .iphone-shell .records-genz-calendar .calendar-event {gap:9px;padding:13px 12px;border:1px solid var(--rg-line);border-radius:19px;background:var(--rg-paper);box-shadow:0 0 0 2px var(--rg-cut),0 4px 0 #20222714,0 8px 16px var(--rg-shadow)}
+:root .iphone-shell .records-genz-calendar .calendar-event time {margin:2px 0 0;padding:6px 7px;border:1px solid #20222735;border-radius:8px;background:var(--rg-lilac);color:#263a9d;font-size:.75rem;font-weight:800;line-height:1.4;flex:none;transform:rotate(-2deg)}
+:root .iphone-shell .records-genz-calendar .calendar-event-body {min-width:0;color:var(--rg-ink)}
+:root .iphone-shell .records-genz-calendar .calendar-event-body strong {font-size:.875rem;font-weight:800;line-height:1.45;letter-spacing:-.025em}
+:root .iphone-shell .records-genz-calendar .calendar-event-body>span {font-size:.6875rem;line-height:1.6;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-calendar .calendar-event>.life-icon {flex:none;width:44px;min-height:44px;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-soft);color:var(--rg-label)}
+:root .iphone-shell .records-genz-calendar .calendar-event.is-seen {background:var(--rg-paper)}
+:root .iphone-shell .records-genz-calendar .calendar-empty {gap:10px;padding:13px 14px;border:1px solid #20222735;border-radius:20px;background:var(--rg-lime);color:var(--rg-pop-ink);box-shadow:var(--rg-card-shadow)}
+:root .iphone-shell .records-genz-calendar .records-genz-empty-art {display:block;width:76px;height:76px;flex:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #20222713)}
+:root .iphone-shell .records-genz-calendar .calendar-empty strong {font-size:.9375rem;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+:root .iphone-shell .records-genz-calendar .calendar-empty p {font-size:.75rem;line-height:1.6;color:var(--rg-pop-muted)}
+:root .iphone-shell .records-genz-calendar .workspace-hint {margin:14px 1px 21px;font-size:.6875rem;line-height:1.7;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-day-recap {margin:22px 0;padding:0 13px;border:1px solid var(--rg-line);border-radius:18px;background:var(--rg-paper)}
+:root .iphone-shell .records-genz-day-recap>summary {display:flex;align-items:center;gap:9px;min-height:70px;padding:11px 1px;list-style:none;cursor:pointer;color:var(--rg-label)}
+:root .iphone-shell .records-genz-day-recap>summary::-webkit-details-marker {display:none}
+:root .iphone-shell .records-genz-day-recap>summary>span {flex:1;min-width:0}
+:root .iphone-shell .records-genz-day-recap>summary strong {display:block;font-size:.875rem;font-weight:750;line-height:1.4;color:var(--rg-ink)}
+:root .iphone-shell .records-genz-day-recap summary small {display:block;margin-top:4px;font-size:.6875rem;line-height:1.5;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-day-recap>summary>svg {flex:none}
+:root .iphone-shell .records-genz-day-recap[open]>summary>svg:last-child {transform:rotate(90deg)}
+:root .iphone-shell .records-genz-day-recap-body {padding:9px 1px 15px;min-width:0}
+:root .iphone-shell .records-genz-calendar .records-genz-day-recap-body .records-genz-cover {padding-inline:12px;box-shadow:0 3px 0 #20222714}
+:root .iphone-shell .records-genz-calendar .records-genz-day-recap-body .activity-cover-copy h2 {font-size:1.3rem}
+:root .iphone-shell .records-genz-calendar :is(.calendar-settings,.calendar-pending) {margin:14px 0 0;padding:2px 13px 7px;border:1px solid var(--rg-line);border-radius:17px;background:var(--rg-paper)}
+:root .iphone-shell .records-genz-calendar :is(.calendar-settings,.calendar-pending)>summary {min-height:51px;padding:11px 0;font-size:.8125rem;font-weight:750;color:var(--rg-ink);line-height:1.5}
+:root .iphone-shell .records-genz-calendar .calendar-manage-row {gap:8px;padding:12px 1px;border-color:var(--rg-line);color:var(--rg-ink)}
+:root .iphone-shell .records-genz-calendar .calendar-manage-row strong {font-size:.8125rem;line-height:1.5}
+:root .iphone-shell .records-genz-calendar .calendar-manage-row small,:root .iphone-shell .records-genz-calendar .calendar-manage-row>span:last-child {font-size:.625rem;line-height:1.6;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-calendar .life-secondary {min-height:44px;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-soft);color:var(--rg-label);font-size:.75rem}
+:root .iphone-shell .records-genz-calendar .life-caption {font-size:.75rem;line-height:1.7;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-calendar .calendar-settings h3 {font-size:.9375rem;font-weight:800;color:var(--rg-ink)}
+:root .iphone-shell .records-genz-calendar label {font-size:.75rem;color:var(--rg-ink)}
+:root .iphone-shell .records-genz-calendar input {min-height:44px;width:100%;min-width:0;min-inline-size:0;font-size:1rem;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-soft);color:var(--rg-ink);box-shadow:none}
+
+/* Editors and source-history controls preserve the existing dialog focus and save behavior. */
+:root .iphone-shell .life-editor.records-genz-sheet {--life-text:var(--rg-ink);--life-muted:var(--rg-muted);--life-surface:var(--rg-paper);--life-soft:var(--rg-soft);--life-border:var(--rg-line);--life-accent:var(--rg-label);background:var(--rg-paper);border-color:var(--rg-line);color:var(--rg-ink);line-height:1.6}
+:root .iphone-shell .records-genz-sheet>header h3 {font-weight:800;letter-spacing:-.04em}
+:root .iphone-shell .records-genz-sheet>header .life-icon {width:44px;height:44px;border:1px solid var(--rg-line);border-radius:13px;background:var(--rg-soft);color:var(--rg-ink)}
+:root .iphone-shell .records-genz-sheet label {font-size:.8125rem;color:var(--rg-ink)}
+:root .iphone-shell .records-genz-sheet :is(input,textarea,select) {width:100%;min-width:0;min-inline-size:0;min-height:46px;font-size:1rem;border:1px solid var(--rg-line);border-radius:13px;background:var(--rg-soft);color:var(--rg-ink);box-shadow:none}
+:root .iphone-shell .records-genz-sheet input[type=checkbox] {width:auto;min-height:auto;accent-color:var(--rg-blue)}
+:root .iphone-shell .records-genz-sheet .life-primary {min-height:46px;border:1px solid #263a9d;border-radius:13px;background:var(--rg-blue);color:#fffdf7;box-shadow:0 2px 0 #263a9d;font-size:.8125rem}
+:root .iphone-shell .records-genz-sheet .life-secondary {min-height:44px;border:1px solid var(--rg-line);border-radius:13px;background:var(--rg-soft);color:var(--rg-label);font-size:.75rem}
+:root .iphone-shell .records-genz-sheet .life-caption {font-size:.75rem;line-height:1.7;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-sheet .activity-history>p {font-size:.8125rem;line-height:1.7;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-sheet .activity-history-tabs {gap:7px}
+:root .iphone-shell .records-genz-sheet .activity-history-tabs button {min-height:44px;padding:9px 10px;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-soft);color:var(--rg-ink);font-size:.75rem}
+:root .iphone-shell .records-genz-sheet .activity-history-tabs button[aria-pressed=true] {border-color:#263a9d;background:var(--rg-blue);color:#ffffff}
+:root .iphone-shell .records-genz-sheet .activity-history-list small {font-size:.6875rem;color:var(--rg-muted)}
+:root .iphone-shell .records-genz-sheet .activity-history-list strong {font-size:.875rem;color:var(--rg-ink)}
+:root .iphone-shell .records-genz-sheet .activity-history-list button {border-color:var(--rg-line);border-radius:12px;background:var(--rg-soft);color:var(--rg-label)}
+:root .iphone-shell .records-genz-sheet .activity-more-button {min-height:44px;padding:10px 12px;border:1px solid var(--rg-line);border-radius:13px;background:var(--rg-soft);color:var(--rg-label);font-size:.75rem}
+:root .iphone-shell .records-genz-sheet .activity-delete-confirm {border:1px solid var(--rg-line);border-radius:16px;background:var(--rg-soft);color:var(--rg-ink)}
+:root .iphone-shell .records-genz-sheet .activity-delete-confirm button {min-height:44px;border:1px solid var(--rg-line);border-radius:12px;background:var(--rg-paper);color:var(--rg-ink);font-size:.75rem}
+
+@container records (max-width:320px) {
+ :root .iphone-shell .records-genz .records-genz-cover {padding-inline:12px}
+ :root .iphone-shell .records-genz-cover-focus {grid-template-columns:minmax(0,1fr) min(40%,126px);gap:7px}
+ :root .iphone-shell .records-genz .activity-cover-copy h2 {font-size:1.5rem}
+ :root .iphone-shell .records-genz .records-genz-note-shortcut {gap:4px;padding:9px 8px;font-size:.6875rem}
+ :root .iphone-shell .records-genz .records-genz-note-shortcut>svg:last-child {display:none}
+ :root .iphone-shell .records-genz .activity-timeline-card {grid-template-columns:39px minmax(0,1fr);gap:8px;padding:11px 10px 7px}
+ :root .iphone-shell .records-genz-source-art>.today-bold-illustration {width:34px;height:37px}
+ :root .iphone-shell .records-genz .activity-survey {padding:13px 12px 10px}
+ :root .iphone-shell .records-genz .activity-survey-question {grid-template-columns:63px minmax(0,1fr);gap:9px;padding:9px}
+ :root .iphone-shell .records-genz-question-art>.today-bold-illustration {width:61px;height:62px}
+ :root .iphone-shell .records-genz .activity-survey-question h4 {font-size:.9375rem}
+ :root .iphone-shell .records-genz-calendar .calendar-surface {padding-inline:8px}
+ :root .iphone-shell .records-genz-calendar-cover {grid-template-columns:minmax(0,1fr) min(33%,105px)}
+ :root .iphone-shell .records-genz-calendar-cover h2>strong {font-size:2.7rem}
+ :root .iphone-shell .records-genz-calendar .calendar-event {gap:7px;padding-inline:9px}
+ :root .iphone-shell .records-genz-calendar .calendar-event time {padding:6px 5px;font-size:.6875rem}
+ :root .iphone-shell .records-genz-calendar .calendar-event-body strong {font-size:.8125rem}
+ :root .iphone-shell .records-genz-calendar .calendar-empty {padding:12px;gap:8px}
+ :root .iphone-shell .records-genz-calendar .records-genz-empty-art {width:63px;height:63px}
+ :root .iphone-shell .records-genz-calendar .calendar-empty strong {font-size:.875rem}
+}
+@container records (max-width:260px) {
+ :root .iphone-shell .records-genz .activity-question-picker {grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root .iphone-shell .records-genz .activity-timeline-card {grid-template-columns:minmax(0,1fr)}
+ :root .iphone-shell .records-genz .activity-timeline-card>.records-genz-source-art {display:none}
+ :root .iphone-shell .records-genz .activity-data>div {grid-template-columns:minmax(0,1fr)}
+ :root .iphone-shell .records-genz .activity-cover-copy h2 {font-size:1.35rem}
+ :root .iphone-shell .records-genz-cover-footer {flex-wrap:wrap}
+ :root .iphone-shell .records-genz .records-genz-note-shortcut {flex:1}
+ :root .iphone-shell .records-genz .activity-survey-options {grid-template-columns:minmax(0,1fr)}
+ :root .iphone-shell .records-genz-calendar .calendar-agenda-heading {flex-wrap:wrap;gap:10px}
+ :root .iphone-shell .records-genz-calendar .calendar-event {flex-wrap:wrap}
+ :root .iphone-shell .records-genz-calendar .calendar-event-body {flex-basis:calc(100% - 65px)}
+}
+@media (prefers-reduced-motion:reduce) {
+ :root .iphone-shell .records-genz *,:root .iphone-shell .records-genz-sheet * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ :root .iphone-shell .records-genz button:active,:root .iphone-shell .records-genz-sheet button:active {transform:none}
+}
+html[data-reduce-motion=true] :is(.records-genz,.records-genz-sheet) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-reduce-motion=true] :is(.records-genz,.records-genz-sheet) button:active {transform:none}

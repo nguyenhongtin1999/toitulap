@@ -1,0 +1,32 @@
+import { HOME_APP_NAME } from '../lib/app-names.mjs';
+
+// Canonical copy used by the launcher, library and editorial studio.
+export const MINI_APP_DIRECTORY = [
+  {id:"moving",title:"Chỗ ở & chuyển phòng",shortTitle:"Chuyển phòng",subtitle:"So sánh, chuẩn bị và bàn giao",keywords:["chuyển phòng","chuyển nhà","tìm trọ","so sánh phòng","bàn giao","tiền cọc","ra riêng"],tone:"blue"},
+  {id:"mentalMath",title:"Tính nhẩm một chút",shortTitle:"Tính nhẩm",subtitle:"Thử một lượt ngắn",keywords:["tính nhẩm","cộng trừ","nhân","luyện"],tone:"yellow"},
+  {id:"shopping",title:"Cần mua gì?",shortTitle:"Cần mua",subtitle:"Chọn món cần trước",keywords:["mua sắm","danh sách mua","giá","để sau"],tone:"mint"},
+  {id:"notes",title:"Hộp ghi nhanh",shortTitle:"Ghi nhanh",subtitle:"Cất một điều khỏi đầu",keywords:["ý tưởng","ghi chú","nhớ","khay riêng"],tone:"blue"},
+  {id:"journal",title:"Nhật ký và nhìn lại",shortTitle:"Nhật ký",subtitle:"Hoạt động trong ngày",keywords:["tâm trạng","nhật ký","mục tiêu tháng","nhìn lại","báo cáo"],tone:"pink"},
+  { id: "today", title: "Hôm nay", shortTitle: "Hôm nay", subtitle: "Hoạt động hằng ngày", keywords: ["khám phá nhẹ", "gỡ rối", "mẹo đời sống", "chuẩn bị ngày mai"], tone: "blue" },
+  { id: "tasks", title: "Việc", shortTitle: "Việc", subtitle: "Mọi dự định, về một chỗ", keywords: ["checklist", "to do", "dự định", "dang dở", "đang chờ", "tiến độ", "hoàn thành"], tone: "violet" },
+  { id: "coach", title: "Cò Vàng", shortTitle: "Cò Vàng", subtitle: "Trợ lý hành động", keywords: ["gỡ rối", "không biết làm gì", "mệt", "quá tải", "hỏi Cò Vàng"], tone: "yellow" },
+  { id: "explore", title: "Khám phá", shortTitle: "Khám phá", subtitle: "Cộng đồng, học nhanh và thư giãn", keywords: ["hướng dẫn", "kỹ năng sống", "thư viện", "cộng đồng", "video", "podcast", "mini game"], tone: "mint" },
+  { id: "profile", title: "Tôi", shortTitle: "Tôi", subtitle: "Trang cá nhân", keywords: ["hồ sơ", "cá nhân", "giới thiệu", "ảnh đại diện", "ghi chép"], tone: "ink" },
+  { id: "incident", title: "Trung tâm Sự Cố", shortTitle: "Sự Cố", subtitle: "Xử lý việc cần ngay", keywords: ["nghi lừa đảo", "otp", "quên chìa", "hết tiền", "điện nước gas", "đi muộn", "mất điện thoại", "mất giấy tờ", "xe hỏng", "tiền trọ", "cháy ngập", "ốm một mình", "khẩn cấp", "an toàn số"], tone: "coral" },
+  { id: "money", title: "Ví tự lập", shortTitle: "Ví", subtitle: "Chủ động từng khoản tiền", keywords: ["chia tiền", "ngân sách", "ghi chi", "tiền mỗi ngày", "cuối tháng", "chi tiêu"], tone: "mint" },
+  { id: "meal", title: "Ăn uống", shortTitle: "Ăn uống", subtitle: "Bếp nhỏ của bạn", keywords: ["ăn gì", "nấu ăn", "bữa tối", "món nhanh", "trứng cơm mì", "đói", "dinh dưỡng", "thực đơn", "tủ lạnh", "nước uống"], tone: "yellow" },
+  { id: "clothing", title: "Mặc gì", shortTitle: "Mặc gì", subtitle: "Tủ đồ của bạn", keywords: ["trang phục", "quần áo", "phối đồ", "mặc", "giày", "đi học", "đi làm", "đi chơi"], tone: "pink" },
+  { id: "transport", title: "Đi lại", shortTitle: "Đi lại", subtitle: "Chủ động mỗi chuyến đi", keywords: ["di chuyển", "đi lại", "đi bộ", "xe cá nhân", "xe buýt", "phương tiện", "chuyến đi", "giá xăng", "sửa xe", "cứu hộ", "xe điện", "chi phí"], tone: "blue" },
+  { id: "mood", title: "Tâm trạng", shortTitle: "Tâm trạng", subtitle: "Nhịp riêng của bạn", keywords: ["cảm xúc", "tâm trạng", "vui", "mệt", "căng thẳng", "nhật ký", "mood", "stress", "thư giãn", "xả lòng", "thở", "bạn bè", "động lực", "góc nhẹ lòng"], tone: "violet" },
+  { id: "health", title: "Sức khoẻ", shortTitle: "Sức khoẻ", subtitle: "Chăm sóc mình mỗi ngày", keywords: ["sức khoẻ", "sức khỏe", "chăm sóc bản thân", "uống nước", "dinh dưỡng", "bữa ăn", "lịch chăm sóc", "đi khám", "BHYT", "thuốc", "phòng bệnh", "khẩn cấp", "hỗ trợ trực tuyến"], tone: "coral" },
+  { id: "homecare", title: HOME_APP_NAME, shortTitle: HOME_APP_NAME, subtitle: "Góc sống của bạn", keywords: ["nhà dễ thở", "decor", "trang trí", "phòng ngủ", "bàn làm việc", "hiên nhà", "đồ thiết yếu", "vệ sinh", "sắp xếp", "dọn phòng", "dọn nhà", "bàn bếp giường", "việc nhà", "2 phút"], tone: "blue" },
+  { id: "message", title: "Soạn lời", shortTitle: "Soạn lời", subtitle: "Tin nhắn khó nói", keywords: ["nhắn chủ trọ", "đổi ca", "từ chối", "ở cùng", "giao tiếp", "viết tin nhắn"], tone: "pink" },
+  { id: "laundry", title: "Giặt đồ", shortTitle: "Giặt đồ", subtitle: "Chăm đồ đúng cách", keywords: ["trợ lý giặt đồ", "áo trắng", "áo màu", "đồ mỏng", "nhãn giặt", "hẹn giờ giặt"], tone: "violet" },
+  { id: "documents", title: "Giấy tờ", shortTitle: "Giấy tờ", subtitle: "Không gian hồ sơ riêng", keywords: ["mất giấy tờ", "cccd", "hồ sơ", "làm thủ tục", "đi phỏng vấn", "thuê trọ", "bản photo"], tone: "ink" },
+  { id: "focus", title: "Focus", shortTitle: "Focus", subtitle: "Một nhịp tập trung", keywords: ["học tập", "hẹn giờ", "pomodoro", "tập trung", "25 phút"], tone: "coral" },
+  { id: "calendar", title: "Lịch nhỏ", shortTitle: "Lịch", subtitle: "Hoạt động & lịch hẹn", keywords: ["lịch", "nhắc điện nước", "tiền trọ", "giặt đồ", "chuẩn bị", "mốc tuần"], tone: "blue" },
+  { id: "pack", title: "Soạn đồ nhanh", shortTitle: "Soạn đồ", subtitle: "Mang đủ, không mang thừa", keywords: ["soạn đồ", "sáng mai", "du lịch", "công tác", "checklist", "hành lý"], tone: "violet" },
+  { id: "pausebuy", title: "Đừng mua vội", shortTitle: "Mua vội", subtitle: "Dừng 30 giây trước khi chốt", keywords: ["mua sắm", "có nên mua", "giá", "đợi 24 giờ", "chi tiêu", "mua vội"], tone: "pink" },
+  { id: "roommate", title: "Sống chung", shortTitle: "Ở ghép", subtitle: "Quy ước rõ, đỡ khó nói", keywords: ["ở ghép", "bạn cùng phòng", "chia tiền", "tiếng ồn", "khách", "bếp chung"], tone: "mint" },
+  {id:"pets",title:"Thú cưng",shortTitle:"Thú cưng",subtitle:"Chăm bé, giữ nhịp sống",keywords:["thú cưng","nuôi mèo","nuôi chó","chăm bé","thú y","người trông","đồ thú cưng"],tone:"pink"},
+] as const;

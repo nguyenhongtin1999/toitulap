@@ -1,0 +1,35 @@
+import type {IncidentActionDefinition, IncidentActionSession, IncidentSafetyKind} from './incident-action-types';
+import type {IncidentToolDraft} from './incident-tools';
+
+export type IncidentDetailActionFlow = {
+  caseId: string;
+  definition: IncidentActionDefinition;
+  session?: IncidentActionSession;
+  ready: boolean;
+  saving: boolean;
+  error: string;
+  problem: string | null;
+  changed: boolean;
+  done: number;
+  currentStage: number;
+  complete: boolean;
+  safetyKind: IncidentSafetyKind | null;
+  restoreKey: string;
+  toolDraft?: IncidentToolDraft;
+  resumeCase?: {id: string; label: string};
+  available: (stage: number) => boolean;
+  confirm: (stage: number) => Promise<{ok: boolean; nextStage?: number}>;
+  cannot: (stage: number) => Promise<boolean>;
+  pause: () => Promise<boolean>;
+  resume: () => Promise<boolean>;
+  wait: () => Promise<boolean>;
+  resolve: () => Promise<boolean>;
+  unresolved: () => Promise<boolean>;
+  stop: () => Promise<boolean>;
+  refresh: () => Promise<boolean>;
+  saveNote: (note: string) => void;
+  safety: (kind: IncidentSafetyKind) => void;
+  leaveSafety: () => Promise<void>;
+  reload: () => Promise<void>;
+  reviewCoach: () => void;
+};
