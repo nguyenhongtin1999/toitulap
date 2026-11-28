@@ -72,8 +72,31 @@ function ensureDatabase() {
   return id;
 }
 
+// Find the account the token can reach, so CLOUDFLARE_ACCOUNT_ID is not needed for one account.
+async function resolveAccountId() {
+  if (process.env.CLOUDFLARE_ACCOUNT_ID || process.env.WRANGLER_BIN) return;
+  try {
+    const response = await fetch("https://api.cloudflare.com/client/v4/accounts?per_page=50", {
+      headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
+    });
+    const body = await response.json();
+    const accounts = Array.isArray(body?.result) ? body.result : [];
+    if (accounts.length === 1) {
+      process.env.CLOUDFLARE_ACCOUNT_ID = accounts[0].id;
+      console.log(`Tài khoản Cloudflare: ${accounts[0].name}`);
+    } else if (accounts.length > 1) {
+      fail("Token thấy nhiều tài khoản Cloudflare. Thêm secret CLOUDFLARE_ACCOUNT_ID để chọn một tài khoản.");
+    } else if (!response.ok) {
+      fail(`Cloudflare từ chối token (HTTP ${response.status}). Kiểm tra lại secret CLOUDFLARE_API_TOKEN.`);
+    }
+  } catch (error) {
+    console.log(`Không tự tìm được Account ID (${error.message}); để wrangler tự xác định.`);
+  }
+}
+
 if (!process.env.CLOUDFLARE_API_TOKEN) fail("Thiếu secret CLOUDFLARE_API_TOKEN.");
 if (!process.env.FIREBASE_WEB_CONFIG) fail("Thiếu secret FIREBASE_WEB_CONFIG.");
+await resolveAccountId();
 
 const vars = firebaseVars(process.env.FIREBASE_WEB_CONFIG);
 const admin = process.env.ADMIN_GOOGLE_EMAIL?.trim();
