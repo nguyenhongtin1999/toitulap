@@ -9,7 +9,11 @@
 //   ADMIN_GOOGLE_EMAIL     optional: verified Google email of the single Admin account
 //   R2_BUCKET              optional: an existing R2 bucket name for avatars and uploads
 //   WORKER_NAME, D1_NAME   optional overrides
+//
+// The admin content pages need TTL_CONTENT_MFA_KEY (encrypts each editor's authenticator secret).
+// It is generated once on Cloudflare as a Worker secret and never printed or stored in the repo.
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -94,6 +98,36 @@ async function resolveAccountId() {
   }
 }
 
+// Create the admin pages' encryption key once. Rotating it would unlink every authenticator,
+// so an existing key is always kept.
+async function ensureEditorialKey() {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  if (process.env.WRANGLER_BIN) return;
+  if (!account) {
+    console.log("::warning::Chưa xác định được tài khoản Cloudflare nên chưa tạo khoá xác thực hai bước cho trang Quản trị.");
+    return;
+  }
+  const url = `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${WORKER_NAME}/secrets`;
+  const headers = { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` };
+  try {
+    const listed = await (await fetch(url, { headers })).json();
+    if (!listed?.success || !Array.isArray(listed.result)) throw new Error("không đọc được danh sách secret");
+    if (listed.result.some((secret) => secret?.name === "TTL_CONTENT_MFA_KEY")) {
+      console.log("Khoá xác thực hai bước của trang Quản trị: đã có.");
+      return;
+    }
+    const created = await (await fetch(url, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "TTL_CONTENT_MFA_KEY", text: randomBytes(32).toString("hex"), type: "secret_text" }),
+    })).json();
+    if (!created?.success) throw new Error("Cloudflare từ chối tạo secret");
+    console.log("Khoá xác thực hai bước của trang Quản trị: đã tạo (chỉ lưu trên Cloudflare).");
+  } catch (error) {
+    console.log(`::warning::Chưa tạo được khoá xác thực hai bước cho trang Quản trị (${error.message}).`);
+  }
+}
+
 // R2 keeps avatars and uploaded photos. Create the bucket when R2 is enabled on the account
 // and the token has R2 permission; otherwise deploy without it (photo features show "not ready").
 function ensureBucket(name) {
@@ -160,4 +194,5 @@ if (url && process.env.GITHUB_STEP_SUMMARY) {
     `## Đã triển khai\n\n${url}\n\nThêm \`${new URL(url).hostname}\` vào Firebase → Authentication → Settings → Authorized domains.\n`,
   );
 }
+await ensureEditorialKey();
 console.log(url ? `Ứng dụng: ${url}` : "Đã triển khai.");

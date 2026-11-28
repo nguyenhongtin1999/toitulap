@@ -8,16 +8,17 @@ import { EDITORIAL_OVERVIEW_PATH, OVERVIEW_AREAS, filterOverview, parseEditorial
 import { CMS_READ, blankCmsGuide, cmsReviewDay } from "../lib/guide-cms.ts";
 import { DEFAULT_LAUNDRY_EDITORIAL, LAUNDRY_EDITORIAL_PATH } from "../lib/laundry-editorial.ts";
 import { handleEditorialOverview } from "../server/editorial-overview.ts";
+import { firebaseSubject, firebaseTestEnv, mockNetwork, signedIn } from "./firebase-identity-fixture.mjs";
 
 const owner = "editor@example.test", now = Date.parse("2026-11-15T18:00:00.000Z"), feed = "https://native.example.test";
-const secret = "d".repeat(64), subject = "dashboard-fixture";
+const secret = "d".repeat(64), subject = firebaseSubject("dashboard-fixture");
 function harness() {
   const sql = new DatabaseSync(":memory:");
   for (const file of readdirSync(new URL("../drizzle/", import.meta.url)).filter(name=>name.endsWith(".sql")).sort()) {
     sql.exec(readFileSync(new URL("../drizzle/"+file, import.meta.url), "utf8"));
   }
   const env = {
-    TTL_CONTENT_EDITOR_EMAIL: owner, TTL_NATIVE_EDITORIAL_ORIGIN: feed, TTL_NATIVE_EDITORIAL_WRITE_KEY: secret,
+    ...firebaseTestEnv, ADMIN_GOOGLE_EMAIL: owner, TTL_NATIVE_EDITORIAL_ORIGIN: feed, TTL_NATIVE_EDITORIAL_WRITE_KEY: secret,
     DB: { prepare(query) {
       let args = []; return { bind(...v) { args = v; return this; }, async all() { return { results: sql.prepare(query).all(...args) }; } };
     } },
@@ -26,7 +27,7 @@ function harness() {
   const putRelease = (key, entry, rev, action="publish") => sql.prepare("INSERT INTO editorial_releases (content_key,revision,entry_json,action,published_at,actor) VALUES (?,?,?,?,?,?)")
     .run(key, rev, JSON.stringify(entry), action, now-3000, owner);
   const read = (query="", role="owner", method="GET", e=env) => handleEditorialOverview(new Request("https://ttl.example.test"+EDITORIAL_OVERVIEW_PATH+query, {
-    method, headers: role === "guest" ? {} : { "oai-authenticated-user-id": subject, "oai-authenticated-user-email": role === "owner" ? owner : "visitor@example.test" },
+    method, headers: role === "guest" ? {} : role === "owner" ? signedIn(owner, "dashboard-fixture") : signedIn("visitor@example.test", "visitor"),
   }), e, now);
   return { sql, env, putDraft, putRelease, read };
 }
@@ -34,7 +35,7 @@ const titled=(area,index=0)=>CMS_GUIDE_SEEDS.filter(d=>d.area===area)[index];
 
 test("owner summary covers all areas and marks actionable drafts without exposing full draft, actor or secrets", async t => {
   const h = harness(); t.after(()=>h.sql.close());
-  const network = mock.method(globalThis, "fetch", async () => { throw new Error("Overview should not check channels without a request"); });
+  const network = mockNetwork(async () => { throw new Error("Overview should not check channels without a request"); });
   t.after(()=>network.mock.restore());
   assert.equal((await h.read("?native=1","guest")).status,401);
   assert.equal((await h.read("?native=1","viewer")).status,403);
@@ -83,7 +84,7 @@ test("delivery reconciliation distinguishes actual lag, content mismatch, ahead,
   const card=(c,entry,revision=2)=>({kind:"card",id:c.id,area:c.area,revision,publishedAt:now-3000,snapshot:{schemaVersion:1,revision,entry}});
   const sets={explore:[guide(withdrawn,2)],meal:[guide({...different,title:"Nội dung khác"})],clothing:[guide(aligned)],apps:[card(app,cardEntry),card(nextApp,nextApp.bundled.entry,4)]};
   const paths=new Set();
-  const network=mock.method(globalThis,"fetch",async(input,options)=>{
+  const network=mockNetwork(async(input,options)=>{
     const url=new URL(input); paths.add(url.pathname);
     assert.equal(url.origin,feed);assert.equal(options.credentials,"omit");
     assert.notEqual(options.method,"POST");assert.equal(options.body,undefined);assert.ok(!new Headers(options.headers).has("Authorization"));

@@ -8,12 +8,12 @@ import { publishedLaundryEdits } from "../lib/editorial-release-review.ts";
 import { editorialCardsFor, editorialFeedArea, matchEditorialRoute } from "../lib/editorial-directory.ts";
 import { EDITORIAL_CATALOG_PATH, catalogItem, editorialCatalogArea, type EditorialCatalog } from "../lib/editorial-catalog.ts";
 import { HttpError, bodyJson, boundedBody, type AccountEnv } from "./account-service.ts";
+import { IdentityError, isAdminIdentity, requestIdentity, type FirebaseEnv } from "./firebase-identity.ts";
 import { editorialMfaUri, isEditorialMfaKey, isEditorialOtp, matchEditorialOtp, newEditorialMfaSecret, openEditorialMfa, sealEditorialMfa } from "./editorial-mfa.ts";
 import { makeNativeMedia, rasterMime, readNativeBounded } from "./native-editorial-contract.ts";
 import { deliverNativeEditorial, nativeEditorialTarget, readNativeEditorial, type NativeEditorialPublisherEnv } from "./native-editorial-publish.ts";
 
-export type EditorialEnv = Pick<AccountEnv, "DB" | "BUCKET"> & NativeEditorialPublisherEnv & {
-  TTL_CONTENT_EDITOR_EMAIL?: string;
+export type EditorialEnv = Pick<AccountEnv, "DB" | "BUCKET"> & FirebaseEnv & NativeEditorialPublisherEnv & {
   TTL_CONTENT_MFA_KEY?: string;
 };
 type DraftRow = { revision: number; entry_json: string; updated_at: number };
@@ -49,13 +49,19 @@ function headersFor(request: Request, publicRead: boolean) {
 function reply(request: Request, data: unknown, status = 200, publicRead = false) {
   return Response.json(data, { status, headers: headersFor(request, publicRead) });
 }
-export function requireOwner(request: Request, env: EditorialEnv) {
-  const subject = request.headers.get("oai-authenticated-user-id")?.trim();
-  const email = request.headers.get("oai-authenticated-user-email")?.trim().toLowerCase();
-  if (!subject || !email) fail(401, "Hãy đăng nhập bằng tài khoản ChatGPT quản trị.");
-  const owner = env.TTL_CONTENT_EDITOR_EMAIL?.trim().toLowerCase();
-  if (!owner || email !== owner) fail(403, "Tài khoản này không có quyền biên tập.");
-  return { subject, email };
+// Editors are the app's own administrator: the Google account in ADMIN_GOOGLE_EMAIL, verified
+// by Firebase on every request. Identity headers sent by the browser are never trusted.
+export async function requireOwner(request: Request, env: EditorialEnv) {
+  let identity: Awaited<ReturnType<typeof requestIdentity>>;
+  try {
+    identity = await requestIdentity(request, env);
+  } catch (error) {
+    if (error instanceof IdentityError && error.status === 503) fail(503, error.message);
+    fail(401, "Phiên đăng nhập đã hết hạn. Hãy mở ứng dụng và đăng nhập lại.");
+  }
+  if (!identity) fail(401, "Hãy đăng nhập trong ứng dụng bằng tài khoản Google quản trị.");
+  if (!isAdminIdentity(identity, env)) fail(403, "Tài khoản này không có quyền biên tập.");
+  return { subject: identity.id, email: identity.email.trim().toLowerCase() };
 }
 export function checkAdminMutation(request: Request) {
   if (request.headers.get("Origin") !== new URL(request.url).origin ||
@@ -228,7 +234,7 @@ export async function handleEditorialRequest(request: Request, env: EditorialEnv
   const publicRead = !!feedArea || webList || route?.read === true;
   try {
     if (path === EDITORIAL_CATALOG_PATH) {
-      requireOwner(request, env);
+      await requireOwner(request, env);
       if (request.method !== "GET") fail(405, "Danh mục này chỉ hỗ trợ đọc trạng thái.");
       const area = editorialCatalogArea(new URL(request.url).searchParams.get("area"));
       if (!area) fail(400, "Hãy chọn một khu vực nội dung hợp lệ.");
@@ -257,7 +263,7 @@ export async function handleEditorialRequest(request: Request, env: EditorialEnv
       if (suffix.startsWith("/images/")) return await readImage(request, env, card, suffix.slice(8), false);
       fail(404, "Không tìm thấy nội dung.");
     }
-    const actor = requireOwner(request, env);
+    const actor = await requireOwner(request, env);
     if (!card.native && (suffix === "/native" || suffix === "/native-status")) fail(404, "Thẻ này chỉ xuất bản trên web.");
     if (request.method === "GET" && suffix === "/native-status") {
       const target = nativeEditorialTarget(env);

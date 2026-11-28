@@ -161,7 +161,7 @@ mode = "denied";
 await click(node(".ce-catalog-refresh"));
 assert.equal(scope().querySelector(".ce-fields"), null, "Expired authorization hides the private editor immediately");
 assert.equal(scope().querySelector(".ce-catalog"), null);
-assert.ok(node(".ce-entry a").getAttribute("href")?.startsWith("/signin-with-chatgpt?return_to="));
+assert.equal(node(".ce-entry a").getAttribute("href"), "/");
 mode = "offline";
 await React.act(async () => document.dispatchEvent(new window.Event("visibilitychange")));
 assert.equal(scope().querySelector(".ce-fields"), null, "A failed background refresh cannot reopen an authorization-locked editor");

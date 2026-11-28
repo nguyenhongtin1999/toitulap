@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, CircleCheck, Clock3, FileText, FlaskConical, ImagePlus, LayoutGrid, LockKeyhole, Moon, RotateCcw, Search, ShieldCheck, Smartphone, Sun, WashingMachine, X } from "lucide-react";
 import {
   EDITORIAL_IMAGE_MAX, EDITORIAL_IMAGE_TYPES, EDITORIAL_LIMITS, LAUNDRY_EDITORIAL_CARDS,
-  LAUNDRY_EDITORIAL_PAGE, cardImagePath, editorialImagePath, parseCardEntry, type EditorialAdmin, type EditorialCard, type EditorialEntry,
+  cardImagePath, editorialImagePath, parseCardEntry, type EditorialAdmin, type EditorialCard, type EditorialEntry,
   type LaundryEditorialEntries, type LaundryEditorialEntry, type LaundryEditorialId, type LaundryEditorialNativeStatus,
 } from "../lib/laundry-editorial";
 import { editorialEntryDifferences, nativeReleaseRelation } from "../lib/editorial-release-review";
@@ -17,6 +17,7 @@ import { useEditorialCatalog, type EditorialCatalogRead } from "./use-editorial-
 import {GuideCmsStudio} from "./guide-cms-studio";
 import {CmsCardDelivery} from "./cms-card-delivery";
 import {guideArea} from "../lib/guide-cms";
+import { editorialFetch, EDITORIAL_APP_HOME, EDITORIAL_SIGN_IN_HINT } from "../lib/editorial-session";
 
 type EditorForm = { label: string; hint: string; keywords: string; position: number; imageId: string | null };
 type Setup = { setupKey: string; uri: string; expiresAt: number };
@@ -35,7 +36,7 @@ const normalizeForm = (form: EditorForm, card: EditorialCard) => parseCardEntry(
 
 async function requestCard<T>(base: string, suffix = "", options?: RequestOptions, signal?: AbortSignal): Promise<T> {
   const isUpload = options && "file" in options;
-  const res = await fetch(base + suffix, {
+  const res = await editorialFetch(base + suffix, {
     method: options ? "POST" : "GET",
     cache: "no-store",
     credentials: "same-origin",
@@ -318,7 +319,7 @@ function EditorialCardStudio({ card, catalog, setCatalog, select, activity, refr
       }
     });
   }
-  const signIn = "/signin-with-chatgpt?return_to=" + encodeURIComponent(LAUNDRY_EDITORIAL_PAGE);
+  const signIn = EDITORIAL_APP_HOME;
   const authReady = state?.authenticator === "enabled";
   const validOtp = /^\d{6}$/.test(otp);
 
@@ -337,8 +338,8 @@ function EditorialCardStudio({ card, catalog, setCatalog, select, activity, refr
       {notice && <div className="ce-banner ce-success" role="status"><CircleCheck size={18}/>{notice}</div>}
       {!state || denied ? <section className="ce-card ce-entry">
         <ShieldCheck size={32}/><h2>{busy ? "Đang kiểm tra quyền…" : denied ? "Chỉ dành cho người quản trị" : "Chưa mở được kho nội dung"}</h2>
-        <p>{denied ? "Dùng đúng tài khoản ChatGPT của chủ ứng dụng." : "Bạn có thể thử tải lại trang."}</p>
-        {!busy && (denied ? <a className="ce-primary" href={signIn} target="_top">Đăng nhập bằng ChatGPT<ArrowUpRight size={16}/></a> : <button className="ce-primary" onClick={() => void reload()}>Thử lại</button>)}
+        <p>{denied ? EDITORIAL_SIGN_IN_HINT : "Bạn có thể thử tải lại trang."}</p>
+        {!busy && (denied ? <a className="ce-primary" href={signIn} target="_top">Mở ứng dụng để đăng nhập<ArrowUpRight size={16}/></a> : <button className="ce-primary" onClick={() => void reload()}>Thử lại</button>)}
       </section> : <>
         <section className="ce-card ce-catalog" aria-labelledby="ce-catalog-title">
           <header className="ce-card-head"><div><p className="ce-kicker">DANH MỤC</p><h2 id="ce-catalog-title">Chọn thẻ để biên tập</h2></div></header>
@@ -390,7 +391,7 @@ function EditorialCardStudio({ card, catalog, setCatalog, select, activity, refr
             {qr && <img className="ce-qr" src={qr} alt="Mã QR để liên kết ứng dụng xác thực" width={168} height={168}/>}
             <form onSubmit={confirmSetup} className="ce-fields">
               <p>Quét mã QR hoặc nhập khóa sau trong ứng dụng xác thực. Khóa thiết lập hết hạn lúc {dateText(setup.expiresAt)}.</p>
-              <code className="ce-key">{setup.setupKey}</code>
+              <code className="ce-key">{setup.setupKey}</code><a className="ce-secondary" href={setup.uri}>Thêm vào ứng dụng xác thực trên máy này</a>
               <label>Mã 6 chữ số<input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))}/></label>
               <div className="ce-actions"><button className="ce-secondary" type="button" disabled={!!busy} onClick={() => { setSetup(null); setQr(""); setOtp(""); }}>Đóng</button><button className="ce-primary" disabled={!!busy || !validOtp}>Xác nhận liên kết</button></div>
             </form>

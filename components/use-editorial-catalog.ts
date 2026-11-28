@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EDITORIAL_CATALOG_PATH, parseEditorialCatalog, type EditorialCatalog } from "../lib/editorial-catalog";
 import type { EditorialArea } from "../lib/laundry-editorial";
+import { editorialFetch } from "../lib/editorial-session";
 
 export type EditorialCatalogRead = { phase: "loading" | "ready" | "error"; data: EditorialCatalog | null; error: string; locked?: 401 | 403 };
 export function useEditorialCatalog(area: EditorialArea) {
@@ -18,7 +19,7 @@ export function useEditorialCatalog(area: EditorialArea) {
     void (async () => {
       let locked: 401 | 403 | undefined;
       try {
-        const response = await fetch(EDITORIAL_CATALOG_PATH + "?area=" + area, {
+        const response = await editorialFetch(EDITORIAL_CATALOG_PATH + "?area=" + area, {
           credentials: "same-origin", cache: "no-store", signal: attempt.signal,
         });
         if (!response.ok) {

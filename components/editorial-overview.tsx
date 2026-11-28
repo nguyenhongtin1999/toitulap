@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ArrowLeft, ArrowUpRight, BookOpen, ChevronRight, Clock3, FileText, Globe, LayoutGrid, LockKeyhole, RefreshCw, Search, ShieldCheck, Smartphone, WashingMachine, X } from "lucide-react";
 import { DRAFT_STATUS, EDITORIAL_OVERVIEW_PATH, INSTALL_STATUS, OVERVIEW_AREAS, OVERVIEW_FILTERS, WEB_STATUS, filterOverview, isDeliveryNeeded, isDeliveryProblem, isPendingDraft, isVisibleRelease, parseEditorialOverview, type EditorialOverview as OverviewData, type EditorialRef, type OverviewFilter, type OverviewItem } from "../lib/editorial-overview";
 import { EDITORIAL_AREA_LABELS } from "../lib/editorial-directory";
-import { LAUNDRY_EDITORIAL_PAGE, type EditorialArea } from "../lib/laundry-editorial";
+import type { EditorialArea } from "../lib/laundry-editorial";
 import { dateText } from "./editorial-release-overview";
+import { editorialFetch, EDITORIAL_APP_HOME, EDITORIAL_SIGN_IN_HINT } from "../lib/editorial-session";
 
 const PAGE_SIZE = 12;
 type OverviewRead = { data: OverviewData | null; loading: boolean; locked: boolean; error: string };
@@ -21,7 +22,7 @@ function useOverview(active: boolean) {
     setResult(old => ({ ...old, loading: true, error: "" }));
     void (async () => {
       try {
-        const response = await fetch(EDITORIAL_OVERVIEW_PATH + (channels ? "?native=1" : ""), {
+        const response = await editorialFetch(EDITORIAL_OVERVIEW_PATH + (channels ? "?native=1" : ""), {
           credentials: "same-origin", cache: "no-store", redirect: "manual", signal: request.signal,
         });
         if (last.current !== request) return;
@@ -86,8 +87,8 @@ export function EditorialOverview({ active, navigation, onOpen, notice }: {
       {navigation}
       {notice && <p className="ce-banner ce-error" role="status">{notice}</p>}
       {locked ? <section className="ce-card ce-entry">
-        <ShieldCheck size={32}/><h2>Chỉ dành cho người quản trị</h2><p>Đăng nhập bằng tài khoản ChatGPT của chủ ứng dụng.</p>
-        <a className="ce-primary" href={"/signin-with-chatgpt?return_to="+encodeURIComponent(LAUNDRY_EDITORIAL_PAGE)} target="_top">Đăng nhập bằng ChatGPT <ArrowUpRight size={16}/></a>
+        <ShieldCheck size={32}/><h2>Chỉ dành cho người quản trị</h2><p>{EDITORIAL_SIGN_IN_HINT}</p>
+        <a className="ce-primary" href={EDITORIAL_APP_HOME} target="_top">Mở ứng dụng để đăng nhập <ArrowUpRight size={16}/></a>
       </section> : !data ? <section className="ce-card ce-entry" aria-busy={loading}>
         {loading ? <><Clock3 size={28}/><h2>Đang đọc danh mục…</h2></> : <><h2>Chưa mở được tổng quan</h2><p role="alert">{error}</p><button type="button" className="ce-secondary" onClick={() => refresh(false)}><RefreshCw size={16}/> Thử lại</button></>}
       </section> : <>

@@ -14,6 +14,7 @@ import { acceptEditorialSnapshot, isNativeEditorialRead, parseEditorialOrigin, r
 import { handleEditorialRequest } from "../server/editorial-service.ts";
 import { EDITORIAL_CATALOG_PATH, parseEditorialCatalog, catalogItem } from "../lib/editorial-catalog.ts";
 import { matchEditorialOtp, openEditorialMfa, sealEditorialMfa } from "../server/editorial-mfa.ts";
+import { firebaseTestEnv, mockNetwork, signedIn } from "./firebase-identity-fixture.mjs";
 
 const origin = "https://editorial.test";
 const owner = "publisher@example.test";
@@ -57,7 +58,7 @@ function harness() {
         return image ? { body: new Blob([image.bytes]).stream(), httpMetadata: { contentType: image.type } } : null;
       },
     },
-    TTL_CONTENT_EDITOR_EMAIL: owner,
+    ...firebaseTestEnv, ADMIN_GOOGLE_EMAIL: owner,
     TTL_CONTENT_MFA_KEY: "b6".repeat(32),
   };
   const request = (path, { method = "GET", json, file, type, role = "owner", now = start, headers = {} } = {}) => {
@@ -66,7 +67,7 @@ function harness() {
       method,
       headers: {
         Origin: origin, "X-TTL-Editorial": "1",
-        ...(identity ? { "oai-authenticated-user-email": identity, "oai-authenticated-user-id": identity + "-subject" } : {}),
+        ...(identity ? signedIn(identity, identity + "-subject") : {}),
         ...(json ? { "Content-Type": "application/json" } : type ? { "Content-Type": type } : {}),
         ...headers,
       },
@@ -175,7 +176,7 @@ test("only the owner can read fresh native status; the read never forwards crede
   h.env.TTL_NATIVE_EDITORIAL_ORIGIN = "https://isolated-feed.test";
   h.env.TTL_NATIVE_EDITORIAL_WRITE_KEY = "a6".repeat(32);
   let upstream = () => Response.json({ ...DEFAULT_LAUNDRY_EDITORIAL, internal: "never expose" });
-  const network = mock.method(globalThis, "fetch", async (url, init) => {
+  const network = mockNetwork(async (url, init) => {
     assert.equal(url.href, h.env.TTL_NATIVE_EDITORIAL_ORIGIN + LAUNDRY_EDITORIAL_PATH);
     assert.equal(init.method, "GET");
     assert.equal(init.credentials, "omit");
@@ -461,7 +462,7 @@ test("offline reader keeps the last valid snapshot and reconnects after either s
   };
   const original = Object.fromEntries(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true });
-  const fetchMock = mock.method(globalThis, "fetch", async () => Response.json(reverted));
+  const fetchMock = mockNetwork(async () => Response.json(reverted));
   let closeFirst, closeSecond;
   try {
     closeFirst = subscribeEditorial(() => {});
@@ -493,7 +494,7 @@ test("a separately confirmed native send uses only the live card and leaves the 
   const secret = await enableMfa(h);
   h.env.TTL_NATIVE_EDITORIAL_ORIGIN = "https://isolated-feed.test";
   h.env.TTL_NATIVE_EDITORIAL_WRITE_KEY = "e3".repeat(32);
-  const network = mock.method(globalThis, "fetch", async (url, init) => {
+  const network = mockNetwork(async (url, init) => {
     assert.equal(url.href, "https://isolated-feed.test/api/native-editorial/v1/publish");
     assert.equal(init.method, "POST");
     assert.equal(init.redirect, "error");

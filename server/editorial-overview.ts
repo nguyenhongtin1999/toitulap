@@ -77,7 +77,7 @@ const reply = (data: unknown, status = 200) => Response.json(data, {
 });
 export async function handleEditorialOverview(request: Request, env: EditorialEnv, now = Date.now()) {
   try {
-    requireOwner(request, env);
+    await requireOwner(request, env);
     const url = new URL(request.url);
     if (url.pathname !== EDITORIAL_OVERVIEW_PATH || url.search && url.search !== "?native=1") return reply({ error: "Yêu cầu không hợp lệ." }, 400);
     if (request.method !== "GET") return reply({ error: "Bảng tổng quan chỉ hỗ trợ đọc." }, 405);

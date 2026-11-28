@@ -62,7 +62,7 @@ export async function handleGuideCmsRequest(request:Request,env:EditorialEnv,now
   const url=new URL(request.url),publicRead=url.pathname.startsWith(CMS_READ+"/"),root=publicRead?CMS_READ:CMS_ADMIN;
   const [area,raw,...rest]=url.pathname.slice(root.length+1).split("/").map(decodeURIComponent);
   if(!cmsArea(area))fail(404,"Không tìm thấy khu vực.");
-  const actor=publicRead?null:requireOwner(request,env),db=env.DB??fail(503,"Kho nội dung chưa sẵn sàng.");
+  const actor=publicRead?null:await requireOwner(request,env),db=env.DB??fail(503,"Kho nội dung chưa sẵn sàng.");
   if(publicRead){
    if(request.method!=="GET"||url.search)fail(405,"Chỉ hỗ trợ đọc nội dung đã xuất bản.");
    const channel=await cmsPublicChannel(db,area);if(!raw)return reply(channel);

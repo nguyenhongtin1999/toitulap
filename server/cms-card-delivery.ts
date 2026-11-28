@@ -10,7 +10,7 @@ import {deliverCmsRecord,readCmsNative} from "./guide-cms-transport.ts";
 function fail(status:number,text:string):never{throw new HttpError(status,text);}
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store, private","Vary":"Cookie","X-Content-Type-Options":"nosniff"}});
 export async function handleCmsCardDelivery(request:Request,env:EditorialEnv,now=Date.now()){
- try{const actor=requireOwner(request,env),url=new URL(request.url),[area,id,action,...extra]=url.pathname.slice(CMS_CARD_ADMIN.length+1).split("/").map(decodeURIComponent);
+ try{const actor=await requireOwner(request,env),url=new URL(request.url),[area,id,action,...extra]=url.pathname.slice(CMS_CARD_ADMIN.length+1).split("/").map(decodeURIComponent);
   const card=cmsArea(area)?editorialCardsFor(area).find(c=>c.id===id):null;if(!card||extra.length||url.search)fail(404,"Không tìm thấy thẻ.");
   const target=nativeEditorialTarget(env);if(!target)return reply({state:"not-configured"});
   if(request.method==="GET"&&action==="status"){const c=await readCmsNative(target,card.area);return reply(c?{state:"ready",revision:c.records.find(r=>r.kind==="card"&&r.id===card.id)?.revision??0}:{state:"unavailable"});}
