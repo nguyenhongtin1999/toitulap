@@ -41,7 +41,7 @@ for(const dark of [false,true]){
   if(current.length)assert.equal(text(current[0]),({home:'Tổng quan',visit:'Đi khám',learn:'Đọc',emergency:'Khẩn cấp'} as Record<string,string>)[view]);
   if(view==='home'){
    assert.doesNotMatch(html,/health-emergency-strip|Mở hướng dẫn cấp cứu 115|Cần cấp cứu\? Đừng chờ tư vấn online/);
-   const cards=nodes(tree).filter(n=>n.props?.['data-health-tool']);assert.equal(cards.length,8);
+   const cards=nodes(tree).filter(n=>n.props?.['data-health-tool']);assert.equal(cards.length,9);
    for(const card of cards){const image=nodes(card).find(n=>n.type==='img');assert.ok(image);assert.equal(image.props.src,HEALTH_TOOL_ILLUSTRATIONS[card.props['data-health-tool'] as keyof typeof HEALTH_TOOL_ILLUSTRATIONS]);assert.equal(image.props.alt,'');}
    const cover=nodes(tree).find(n=>n.props?.className==='health-hero-visual');assert.equal(nodes(cover).find(n=>n.type==='img').props.src,'/health-art/care-your-way-v1.webp');
    const sleepCard=nodes(tree).find(n=>n.props?.['data-guide-id']==='sleep');assert.equal(nodes(sleepCard).find(n=>n.type==='img').props.src,'/health-art/quiet-night-v1.webp');

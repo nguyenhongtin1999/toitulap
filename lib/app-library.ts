@@ -32,7 +32,7 @@ export const APP_LIBRARY_GROUPS = [
   {title:'Ghi chép & cảm xúc', note:'Nhớ, viết, giữ nhịp & nhìn lại', tone:'violet', ids:['notes','journal','mood','habits']},
   {title:'Đi lại & giấy tờ', note:'Chuẩn bị trước khi đi', tone:'blue', ids:['transport','pack','documents']},
   {title:'Trợ giúp & an toàn', note:'Hỏi đáp & xử lý sự cố', tone:'coral', ids:['coach','incident']},
-  {title:'Khám phá & kết nối', note:'Chia sẻ theo cách riêng', tone:'mint', ids:['explore','message','profile']},
+  {title:'Khám phá & kết nối', note:'Chia sẻ theo cách riêng', tone:'mint', ids:['explore','message','people','profile']},
 ] as const satisfies readonly LibraryGroup[];
 
 export function normalizeLibraryQuery(value: string) {

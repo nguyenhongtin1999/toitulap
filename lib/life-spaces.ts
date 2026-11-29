@@ -219,6 +219,157 @@ export function normalizeJar(_id: string, day: string | null, data: unknown): Sa
   return !name || target === null || saved === null || deadline === undefined ? null : { name, target, saved, deadline, note: text(data.note, 200) };
 }
 
+// Sổ sức khoẻ (ported from medications, medication_logs, appointments, vaccinations, health_metrics,
+// symptom_logs and the sleep columns of wellness_logs). Records only what the person types; no advice.
+export const MED_SLOTS = ['sang', 'trua', 'chieu', 'toi'] as const;
+export const APPOINTMENT_KINDS = ['kham', 'taikham', 'xetnghiem', 'nhakhoa', 'khac'] as const;
+export const METRIC_TYPES = ['weight', 'bp', 'glucose', 'pulse', 'temp'] as const;
+export type MedSlot = typeof MED_SLOTS[number];
+export type Medication = { name: string; dosage: string; slots: MedSlot[]; startDate: string; endDate: string | null; expiry: string | null; note: string; active: boolean };
+export type MedLog = { medId: string; slot: MedSlot };
+export type Appointment = { title: string; kind: typeof APPOINTMENT_KINDS[number]; time: string | null; place: string; note: string; done: boolean };
+export type Vaccination = { name: string; dose: string; place: string; nextDate: string | null; note: string };
+export type HealthMetric = { type: typeof METRIC_TYPES[number]; value: number; value2: number | null; time: string | null; note: string };
+export type Symptom = { name: string; severity: number; endDate: string | null; medication: string; note: string };
+export type SleepLog = { bed: string | null; wake: string | null; quality: number | null; napMinutes: number | null; note: string };
+export const MED_ID = /^m[a-z0-9]{10,32}$/;
+export const MED_LOG_ID = /^ml-(m[a-z0-9]{10,32})-(\d{4})(\d{2})(\d{2})-(sang|trua|chieu|toi)$/;
+export const APPOINTMENT_ID = /^a[a-z0-9]{10,32}$/;
+export const VACCINE_ID = /^v[a-z0-9]{10,32}$/;
+export const METRIC_ID = /^h[a-z0-9]{10,32}$/;
+export const SYMPTOM_ID = /^y[a-z0-9]{10,32}$/;
+export const SLEEP_ID = /^sl-(\d{4})(\d{2})(\d{2})$/;
+const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
+const clock = (value: unknown) => value == null || value === '' ? null : typeof value === 'string' && CLOCK.test(value) ? value : undefined;
+const level = (value: unknown, min = 1, max = 5) => value == null ? null : Number.isInteger(value) && (value as number) >= min && (value as number) <= max ? value as number : undefined;
+const idDay = (match: RegExpExecArray | null, from = 1) => match ? `${match[from]}-${match[from + 1]}-${match[from + 2]}` : null;
+const METRIC_RANGES: Record<typeof METRIC_TYPES[number], { min: number; max: number; step: number; second?: { min: number; max: number } }> = {
+  weight: { min: 2, max: 400, step: 0.1 }, bp: { min: 50, max: 260, step: 1, second: { min: 30, max: 200 } }, glucose: { min: 1, max: 40, step: 0.1 }, pulse: { min: 20, max: 250, step: 1 }, temp: { min: 30, max: 45, step: 0.1 },
+};
+const measured = (value: unknown, min: number, max: number, step: number) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max ? (step < 1 ? Math.round(value * 10) / 10 : Math.round(value)) : null;
+
+export function normalizeMedication(_id: string, day: string | null, data: unknown): Medication | null {
+  if (day !== null || !obj(data) || !Array.isArray(data.slots)) return null;
+  const name = text(data.name, 80), slots = MED_SLOTS.filter(slot => (data.slots as unknown[]).includes(slot)), endDate = optDay(data.endDate), expiry = optDay(data.expiry);
+  if (!name || !slots.length || slots.length !== data.slots.length || !validDay(data.startDate) || endDate === undefined || expiry === undefined || (endDate !== null && endDate < data.startDate)) return null;
+  return { name, dosage: text(data.dosage, 60), slots, startDate: data.startDate, endDate, expiry, note: text(data.note, 300), active: data.active !== false };
+}
+export function normalizeMedLog(id: string, day: string | null, data: unknown): MedLog | null {
+  const match = MED_LOG_ID.exec(id);
+  if (!match || !validDay(day) || idDay(match, 2) !== day || !obj(data) || data.medId !== match[1] || data.slot !== match[5]) return null;
+  return { medId: match[1], slot: match[5] as MedSlot };
+}
+export function normalizeAppointment(_id: string, day: string | null, data: unknown): Appointment | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const title = text(data.title, 80), time = clock(data.time);
+  if (!title || time === undefined || !inList(APPOINTMENT_KINDS, data.kind)) return null;
+  return { title, kind: data.kind, time, place: text(data.place, 120), note: text(data.note, 300), done: data.done === true };
+}
+export function normalizeVaccination(_id: string, day: string | null, data: unknown): Vaccination | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const name = text(data.name, 80), nextDate = optDay(data.nextDate);
+  if (!name || nextDate === undefined || (nextDate !== null && nextDate <= day)) return null;
+  return { name, dose: text(data.dose, 40), place: text(data.place, 120), nextDate, note: text(data.note, 300) };
+}
+export function normalizeMetric(_id: string, day: string | null, data: unknown): HealthMetric | null {
+  if (!validDay(day) || !obj(data) || !inList(METRIC_TYPES, data.type)) return null;
+  const range = METRIC_RANGES[data.type], value = measured(data.value, range.min, range.max, range.step), time = clock(data.time);
+  const value2 = range.second ? measured(data.value2, range.second.min, range.second.max, 1) : data.value2 == null ? null : undefined;
+  if (value === null || time === undefined || value2 === undefined || (range.second && (value2 === null || value2 >= value))) return null;
+  return { type: data.type, value, value2: value2 ?? null, time, note: text(data.note, 200) };
+}
+export function normalizeSymptom(_id: string, day: string | null, data: unknown): Symptom | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const name = text(data.name, 80), severity = level(data.severity), endDate = optDay(data.endDate);
+  if (!name || severity == null || endDate === undefined || (endDate !== null && endDate < day)) return null;
+  return { name, severity, endDate, medication: text(data.medication, 120), note: text(data.note, 300) };
+}
+export function normalizeSleep(id: string, day: string | null, data: unknown): SleepLog | null {
+  if (!validDay(day) || idDay(SLEEP_ID.exec(id)) !== day || !obj(data)) return null;
+  const bed = clock(data.bed), wake = clock(data.wake), quality = level(data.quality), nap = level(data.napMinutes, 0, 600);
+  if (bed === undefined || wake === undefined || quality === undefined || nap === undefined) return null;
+  const note = text(data.note, 200);
+  if (bed === null && wake === null && quality === null && nap === null && !note) return null;
+  return { bed, wake, quality, napMinutes: nap, note };
+}
+
+// Nhật ký cảm xúc: one entry a day (ported from wellness_logs.mood and energy_logs).
+export const MOOD_FEELINGS = ['joy', 'steady', 'tired', 'tense', 'sad', 'lonely', 'angry', 'mixed'] as const;
+export type MoodEntry = { feeling: typeof MOOD_FEELINGS[number]; energy: number | null; note: string };
+export const MOOD_ENTRY_ID = /^md-(\d{4})(\d{2})(\d{2})$/;
+export function normalizeMoodEntry(id: string, day: string | null, data: unknown): MoodEntry | null {
+  if (!validDay(day) || idDay(MOOD_ENTRY_ID.exec(id)) !== day || !obj(data) || !inList(MOOD_FEELINGS, data.feeling)) return null;
+  const energy = level(data.energy);
+  return energy === undefined ? null : { feeling: data.feeling, energy, note: text(data.note, 600) };
+}
+
+// Giữ liên lạc (ported from contacts, contact_logs and important_dates, with the lunar calendar).
+export const PERSON_RELATIONS = ['family', 'friend', 'work', 'other'] as const;
+export const CONTACT_KINDS = ['call', 'message', 'meet', 'other'] as const;
+export const DATE_KINDS = ['birthday', 'anniversary', 'memorial', 'other'] as const;
+export type Person = { name: string; relation: typeof PERSON_RELATIONS[number]; phone: string; cycleDays: number; note: string };
+export type ContactLog = { personId: string; kind: typeof CONTACT_KINDS[number]; note: string };
+export type ImportantDate = { title: string; kind: typeof DATE_KINDS[number]; month: number; dayOfMonth: number; year: number | null; lunar: boolean; leap: boolean; remindDays: number; personId: string | null; note: string };
+export const PERSON_ID = /^p[a-z0-9]{10,32}$/;
+export const CONTACT_LOG_ID = /^k[a-z0-9]{10,32}$/;
+export const DATE_ID = /^e[a-z0-9]{10,32}$/;
+const SOLAR_MAX = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+export function normalizePerson(_id: string, day: string | null, data: unknown): Person | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), phone = text(data.phone, 20), cycle = level(data.cycleDays, 0, 365);
+  if (!name || !inList(PERSON_RELATIONS, data.relation) || (phone && !/^[+\d][\d .-]{2,19}$/.test(phone)) || cycle == null) return null;
+  return { name, relation: data.relation, phone, cycleDays: cycle, note: text(data.note, 300) };
+}
+export function normalizeContactLog(_id: string, day: string | null, data: unknown): ContactLog | null {
+  if (!validDay(day) || !obj(data) || typeof data.personId !== 'string' || !PERSON_ID.test(data.personId) || !inList(CONTACT_KINDS, data.kind)) return null;
+  return { personId: data.personId, kind: data.kind, note: text(data.note, 200) };
+}
+export function normalizeImportantDate(_id: string, day: string | null, data: unknown): ImportantDate | null {
+  if (day !== null || !obj(data) || !inList(DATE_KINDS, data.kind)) return null;
+  const title = text(data.title, 80), month = level(data.month, 1, 12), dom = level(data.dayOfMonth, 1, 31), remind = level(data.remindDays, 0, 30);
+  const year = data.year == null ? null : level(data.year, 1900, 2100);
+  const lunar = data.lunar === true, leap = lunar && data.leap === true;
+  const personId = data.personId == null ? null : typeof data.personId === 'string' && PERSON_ID.test(data.personId) ? data.personId : undefined;
+  if (!title || month == null || dom == null || remind == null || year === undefined || personId === undefined) return null;
+  if (lunar ? dom > 30 : dom > SOLAR_MAX[month - 1]!) return null;
+  return { title, kind: data.kind, month, dayOfMonth: dom, year, lunar, leap, remindDays: remind, personId, note: text(data.note, 200) };
+}
+
+// Thú cưng: lịch tiêm, tẩy giun, thuốc của bé và thức ăn còn lại (ported from pet_care_schedules,
+// pet_medications, pet_medication_logs and pets.food_*). Pets themselves stay in the Thú cưng record.
+export const PET_CARE_KINDS = ['vaccine', 'deworm', 'flea', 'checkup', 'other'] as const;
+export type PetCareItem = { petId: string; kind: typeof PET_CARE_KINDS[number]; name: string; dueDate: string; doneDate: string | null; repeatMonths: number; note: string };
+export type PetMed = { petId: string; name: string; dosesPerDay: number; startDate: string; endDate: string | null; note: string };
+export type PetDose = { medId: string; dose: number };
+export type PetFood = { petId: string; name: string; stockGrams: number; dailyGrams: number; updatedOn: string };
+const PET_REF = /^[a-z0-9][a-z0-9-]{0,63}$/;
+export const PET_CARE_ID = /^c[a-z0-9]{10,32}$/;
+export const PET_MED_ID = /^q[a-z0-9]{10,32}$/;
+export const PET_DOSE_ID = /^pd-(q[a-z0-9]{10,32})-(\d{4})(\d{2})(\d{2})-([1-6])$/;
+export const PET_FOOD_ID = /^f[a-z0-9]{10,32}$/;
+const petRef = (value: unknown): value is string => typeof value === 'string' && PET_REF.test(value);
+export function normalizePetCare(_id: string, day: string | null, data: unknown): PetCareItem | null {
+  if (day !== null || !obj(data) || !petRef(data.petId) || !inList(PET_CARE_KINDS, data.kind) || !validDay(data.dueDate)) return null;
+  const name = text(data.name, 80), done = optDay(data.doneDate), repeat = level(data.repeatMonths, 0, 36);
+  return !name || done === undefined || repeat == null ? null : { petId: data.petId, kind: data.kind, name, dueDate: data.dueDate, doneDate: done, repeatMonths: repeat, note: text(data.note, 200) };
+}
+export function normalizePetMed(_id: string, day: string | null, data: unknown): PetMed | null {
+  if (day !== null || !obj(data) || !petRef(data.petId) || !validDay(data.startDate)) return null;
+  const name = text(data.name, 80), doses = level(data.dosesPerDay, 1, 6), end = optDay(data.endDate);
+  if (!name || doses == null || end === undefined || (end !== null && end < data.startDate)) return null;
+  return { petId: data.petId, name, dosesPerDay: doses, startDate: data.startDate, endDate: end, note: text(data.note, 200) };
+}
+export function normalizePetDose(id: string, day: string | null, data: unknown): PetDose | null {
+  const match = PET_DOSE_ID.exec(id);
+  if (!match || !validDay(day) || idDay(match, 2) !== day || !obj(data) || data.medId !== match[1] || data.dose !== Number(match[5])) return null;
+  return { medId: match[1], dose: Number(match[5]) };
+}
+export function normalizePetFood(_id: string, day: string | null, data: unknown): PetFood | null {
+  if (day !== null || !obj(data) || !petRef(data.petId) || !validDay(data.updatedOn)) return null;
+  const stock = level(data.stockGrams, 0, 100000), daily = level(data.dailyGrams, 1, 5000);
+  return stock == null || daily == null ? null : { petId: data.petId, name: text(data.name, 60), stockGrams: stock, dailyGrams: daily, updatedOn: data.updatedOn };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -232,6 +383,35 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       installment: { idPattern: INSTALLMENT_ID, maxItems: 40, maxBytes: 900, normalize: normalizeInstallment },
       debt: { idPattern: DEBT_ID, maxItems: 100, maxBytes: 3600, normalize: normalizeDebt },
       jar: { idPattern: JAR_ID, maxItems: 40, maxBytes: 600, normalize: normalizeJar },
+    },
+  },
+  petcare: {
+    kinds: {
+      care: { idPattern: PET_CARE_ID, maxItems: 600, maxBytes: 600, normalize: normalizePetCare },
+      pmed: { idPattern: PET_MED_ID, maxItems: 100, maxBytes: 500, normalize: normalizePetMed },
+      pdose: { idPattern: PET_DOSE_ID, maxItems: 10000, maxBytes: 120, normalize: normalizePetDose },
+      food: { idPattern: PET_FOOD_ID, maxItems: 20, maxBytes: 300, normalize: normalizePetFood },
+    },
+  },
+  health: {
+    kinds: {
+      med: { idPattern: MED_ID, maxItems: 60, maxBytes: 800, normalize: normalizeMedication },
+      medlog: { idPattern: MED_LOG_ID, maxItems: 20000, maxBytes: 120, normalize: normalizeMedLog },
+      appt: { idPattern: APPOINTMENT_ID, maxItems: 500, maxBytes: 800, normalize: normalizeAppointment },
+      vax: { idPattern: VACCINE_ID, maxItems: 200, maxBytes: 800, normalize: normalizeVaccination },
+      metric: { idPattern: METRIC_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeMetric },
+      symptom: { idPattern: SYMPTOM_ID, maxItems: 1000, maxBytes: 900, normalize: normalizeSymptom },
+      sleep: { idPattern: SLEEP_ID, maxItems: 4000, maxBytes: 400, normalize: normalizeSleep },
+    },
+  },
+  mood: {
+    kinds: { entry: { idPattern: MOOD_ENTRY_ID, maxItems: 4000, maxBytes: 1600, normalize: normalizeMoodEntry } },
+  },
+  people: {
+    kinds: {
+      person: { idPattern: PERSON_ID, maxItems: 300, maxBytes: 700, normalize: normalizePerson },
+      contact: { idPattern: CONTACT_LOG_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeContactLog },
+      date: { idPattern: DATE_ID, maxItems: 500, maxBytes: 600, normalize: normalizeImportantDate },
     },
   },
   chores: {

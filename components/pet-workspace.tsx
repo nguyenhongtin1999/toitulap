@@ -8,6 +8,7 @@ import {membershipPlan} from '../lib/membership.mjs';
 import {EverydayShell,AmountInput,TextExport} from './everyday-shared';
 import {LifeDialog} from './life-dialog';
 import {ShoppingHandoff} from './shopping-handoff';
+import {PetCareBook} from './pet-care-book';
 import {PetDashboard,PetBookTabs,PetCostBreakdown,PetObservations,PetMemories,PetDiscovery,type PetBookView,type PetLinkedTool} from './pet-sections';
 import {PetArt,PetCover,PetEmpty,PetHeading,PetTabs,type PetView} from './pet-genz';
 import {PetCardTop,PetPersonalSpace,PetRemembranceFields,PetMoreDialog,PetShareDialog,type PetPhotoDraft,type PetRemembranceDraft} from './pet-identity';
@@ -118,6 +119,7 @@ export function PetWorkspace({now,ready,notify,onOpen,onReminder,onTasks,onExitG
    <div className="pet-list">{costs?.rows.map(row=><article className="pet-supply" key={row.id}><button type="button" className="pet-record-main" onClick={()=>open({kind:'cost',row:{...row}})}><small>{dateLabel(row.day)} · {PET_COST_CATEGORIES[row.category]}</small><strong>{row.title}</strong><span>{row.amount===''?'Chưa nhập tiền':money(Number(row.amount))}</span></button><button type="button" className="life-icon" aria-label={'Xóa khoản '+row.title} onClick={()=>removeRow('costs',pet.id,row.id,row.title)}><Trash2 size={17}/></button></article>)}</div>
    <p className="pet-caption">Chỉ cộng khoản của {pet.name} trong tháng đang xem. Không tự trừ tiền hoặc ghi sang Ví.</p><button type="button" className="life-text-button" onClick={()=>onOpen('money')}>Mở Ví để tự cân đối<ArrowUpRight size={15}/></button>
    </>}
+   {book==='care'&&<PetCareBook key={pet.id} pet={{id:pet.id,name:pet.name}} notify={notify}/>}
    {book==='observe'&&<PetObservations key={pet.id} state={state} pet={pet} onNew={newObservation} onEdit={row=>open({kind:'observation',row})} onDelete={row=>removeExtra('observations',pet.id,row.id,'Lần quan sát '+dateLabel(row.day))}/>}
   </>}
   {pet&&view==='memories'&&<PetMemories key={pet.id} state={state} pet={pet} onNew={newMemory} onEdit={row=>open({kind:'memory',row})} onDelete={row=>removeExtra('memories',pet.id,row.id,row.title)}/>}

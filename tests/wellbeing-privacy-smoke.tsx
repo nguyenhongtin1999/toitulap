@@ -19,8 +19,8 @@ const button=(tree:any,label:string)=>{const value=nodes(tree).find(n=>n.type===
 const healthProps={view:'home',isDark:false,onViewChange:(v:string)=>views.push(v),onOpen(){},onMeal(){},onAppearance(){},onExitGuardChange(){}};
 // All eight health tools and all existing catalogue pointers remain usable.
 setup();let tree=render(HealthWorkspace,healthProps);
-const tools=nodes(tree).filter(n=>n.props?.['data-health-tool']);assert.equal(tools.length,8);
-for(const tool of tools)tool.props.onClick();assert.equal(views.length,8);
+const tools=nodes(tree).filter(n=>n.props?.['data-health-tool']);assert.equal(tools.length,9);
+for(const tool of tools)tool.props.onClick();assert.equal(views.length,9);
 // Clear the temporary preparation without deleting any saved collection or diary data.
 button(tree,'Thông tin tham khảo · Công cụ tự ghiCông dụng, nguồn và cách giữ riêng dữ liệu').props.onClick();
 tree=render(HealthWorkspace,healthProps);button(tree,'Xoá toàn bộ bản tạm Sức khoẻ').props.onClick();

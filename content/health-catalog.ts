@@ -1,7 +1,8 @@
-export type HealthTool = 'daily' | 'visit' | 'online' | 'insurance' | 'medicine' | 'prevent' | 'emergency' | 'learn';
+export type HealthTool = 'daily' | 'records' | 'visit' | 'online' | 'insurance' | 'medicine' | 'prevent' | 'emergency' | 'learn';
 export type HealthView = 'home' | HealthTool;
 export const HEALTH_APPS: { id: HealthTool; title: string; note: string; tone: string }[] = [
   { id: 'daily', title: 'Nhịp sống', note: 'Nước, bữa ăn, nghỉ ngơi', tone: 'rose' },
+  { id: 'records', title: 'Sổ sức khoẻ', note: 'Thuốc, lịch khám, chỉ số, giấc ngủ', tone: 'teal' },
   { id: 'visit', title: 'Đi khám', note: 'Chuẩn bị trước khi đến', tone: 'blue' },
   { id: 'online', title: 'Hỗ trợ', note: 'Tìm đúng kênh liên hệ', tone: 'teal' },
   { id: 'insurance', title: 'BHYT', note: 'Giấy tờ & tra cứu', tone: 'violet' },

@@ -30,13 +30,13 @@ const overrides: Record<string,Partial<Omit<LibraryApp,'id'>>> = {
   documents:{title:'Giấy tờ',shortTitle:'Giấy tờ',subtitle:'Giữ giấy tờ cần thiết'},
 };
 const apps: LibraryApp<(typeof groupedIds)[number]>[] = groupedIds.map(id => ({id,title:id,shortTitle:id,subtitle:'Công cụ hằng ngày',keywords:[],...overrides[id]}));
-assert.equal(apps.length,28);
+assert.equal(apps.length,29);
 assert.deepEqual(searchLibraryApps(apps,'  NHA   O ').map(a=>a.id),['homecare']);
 assert.deepEqual(searchLibraryApps(apps,'giat do').map(a=>a.id),['laundry']);
 assert.deepEqual(searchLibraryApps(apps,'khan vet').map(a=>a.id),['laundry']);
 assert.deepEqual(searchLibraryApps(apps,'giay to').map(a=>a.id),['documents']);
 assert.equal(searchLibraryApps(apps,'không có từ này').length,0);
-assert.equal(searchLibraryApps(apps,'   ').length,28);
+assert.equal(searchLibraryApps(apps,'   ').length,29);
 const overlaps = [{id:'other',title:'Lời nhắn',shortTitle:'Lời nhắn',subtitle:'Cho bạn',keywords:[]}, ...apps];
 assert.equal(searchLibraryApps(overlaps,'nha o')[0].id,'homecare','An exact app name ranks before incidental keyword matches');
 
@@ -80,7 +80,7 @@ const systemBack = async () => {
 };
 await render();
 assert.equal(host.querySelectorAll('.app-library-folder').length,8);
-assert.equal(host.querySelectorAll('.app-library-app-grid .app-library-app').length,28);
+assert.equal(host.querySelectorAll('.app-library-app-grid .app-library-app').length,29);
 assert.equal(host.querySelectorAll('.app-library-more,.app-library-group-panel').length,0);
 assert.deepEqual(Array.from(host.querySelectorAll('.app-library-folder header em')).map(n=>Number(n.textContent)),groups.map(g=>g.ids.length));
 for (const button of host.querySelectorAll('.app-library-app-grid button')) {

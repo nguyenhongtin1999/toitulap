@@ -28,6 +28,7 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
     {"id":"incident","group":"Trợ giúp & an toàn","label":"Sự Cố","hint":"Xử lý việc cần ngay"},
     {"id":"explore","group":"Khám phá & kết nối","label":"Khám phá","hint":"Cộng đồng, học nhanh và thư giãn"},
     {"id":"message","group":"Khám phá & kết nối","label":"Soạn lời","hint":"Tin nhắn khó nói"},
+    {"id":"people","group":"Khám phá & kết nối","label":"Liên lạc","hint":"Hỏi thăm & ngày quan trọng"},
     {"id":"profile","group":"Khám phá & kết nối","label":"Tôi","hint":"Trang cá nhân"},
   ],
   explore: [

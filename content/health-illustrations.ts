@@ -3,6 +3,7 @@ import type {HealthGuide,HealthTool} from './health-catalog';
 /** One coherent art family across home cards, tool covers, search and dialogs. */
 export const HEALTH_TOOL_ILLUSTRATIONS:Record<HealthTool,string>={
  daily:'/health-art/daily-studio-v5.webp',
+ records:'/health-art/privacy-studio-v5.webp',
  visit:'/health-art/visit-studio-v5.webp',
  online:'/health-art/online-studio-v5.webp',
  insurance:'/health-art/insurance-studio-v5.webp',
