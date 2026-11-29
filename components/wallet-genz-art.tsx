@@ -2,7 +2,7 @@ import type {WalletTool} from '../content/wallet-guides';
 
 /* Die-cut objects use the same ink, white edges and palette as Nhà / Mặc gì. */
 export function WalletIllustration({id:tool}:{id:WalletTool}){
- const id=tool==='ledger'?'small':tool==='recurring'?'cash':tool==='debt'?'compare':tool;
+ const id=tool==='ledger'?'small':tool==='recurring'?'cash':tool==='debt'?'compare':tool==='saving'?'fund':tool==='wealth'?'budget':tool==='sidejob'?'cash':tool==='event'?'outing':tool;
  return <svg className={'wallet-genz-art art-'+tool} data-wallet-art={tool} viewBox="0 0 144 112" fill="none" aria-hidden="true" focusable="false">
   <ellipse cx="73" cy="99" rx="49" ry="6" fill="#202227" fillOpacity=".12"/>
   <g stroke="#ffffff" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round">
@@ -38,7 +38,7 @@ export function WalletDeskArt(){
  </svg>;
 }
 
-const LABELS:Record<WalletTool|'home',string[]>={home:['VÍ','TỰ LẬP'],budget:['TÁCH','RÕ'],cash:['THU','& CHI'],bill:['CHIA','RÕ'],fund:['TỪNG','CHÚT'],outing:['ĐI','CHILL'],small:['ĐÃ','GHI'],ledger:['SỔ','CHI TIÊU'],recurring:['ĐÚNG','HẠN'],debt:['RÕ','RÀNG'],compare:['NGHĨ','CHÚT'],learn:['MẸO','NHỎ']};
+const LABELS:Record<WalletTool|'home',string[]>={home:['VÍ','TỰ LẬP'],saving:['BỎ','ỐNG'],wealth:['NHÌN','XA'],sidejob:['LÀM','THÊM'],event:['DỰ','TÍNH'],budget:['TÁCH','RÕ'],cash:['THU','& CHI'],bill:['CHIA','RÕ'],fund:['TỪNG','CHÚT'],outing:['ĐI','CHILL'],small:['ĐÃ','GHI'],ledger:['SỔ','CHI TIÊU'],recurring:['ĐÚNG','HẠN'],debt:['RÕ','RÀNG'],compare:['NGHĨ','CHÚT'],learn:['MẸO','NHỎ']};
 export function WalletSticker({id='home'}:{id?:WalletTool|'home'}){
  const shape=['home','fund','compare'].includes(id)?'M27 19C41 4 62 8 74 18C97 3 122 16 122 36C143 52 132 77 115 82C117 104 90 111 73 99C48 111 23 100 24 80C4 68 5 43 24 36C20 27 22 23 27 19Z':'M23 18H121V29H132V83H121V96H23V83H12V29H23Z';
  return <span className={'wallet-genz-sticker sticker-'+id} aria-hidden="true"><svg viewBox="0 0 144 112" fill="none" focusable="false"><path d={shape} fill="var(--wg-sticker-fill)" stroke="#ffffff" strokeWidth="7" strokeLinejoin="round"/><path d={shape} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2"/></svg><span>{LABELS[id].map(line=><strong key={line}>{line}</strong>)}</span></span>;

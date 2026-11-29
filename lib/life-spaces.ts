@@ -113,8 +113,8 @@ export const CATEGORY_SLUGS: Record<typeof EXPENSE_CATEGORIES[number], string> =
 export const INCOME_SOURCES = ['Lương', 'Thưởng', 'Làm thêm', 'Kinh doanh', 'Được tặng', 'Khác'] as const;
 export const PAYMENT_METHODS = ['cash', 'transfer', 'card', 'ewallet'] as const;
 export const EXPENSE_EMOTIONS = ['vui', 'binh-thuong', 'buon', 'cang-thang', 'buon-chan', 'tu-thuong', 'ap-luc-xa-hoi'] as const;
-export type Expense = { amount: number; category: typeof EXPENSE_CATEGORIES[number]; note: string; method: typeof PAYMENT_METHODS[number] | null; emotion: typeof EXPENSE_EMOTIONS[number] | null };
-export type Income = { amount: number; source: typeof INCOME_SOURCES[number]; note: string };
+export type Expense = { amount: number; category: typeof EXPENSE_CATEGORIES[number]; note: string; method: typeof PAYMENT_METHODS[number] | null; emotion: typeof EXPENSE_EMOTIONS[number] | null; eventId?: string; eventItemId?: string };
+export type Income = { amount: number; source: typeof INCOME_SOURCES[number]; note: string; sideId?: string };
 export type CategoryBudget = { category: typeof EXPENSE_CATEGORIES[number]; limit: number };
 export type ExpenseTemplate = { name: string; amount: number; category: typeof EXPENSE_CATEGORIES[number]; note: string; uses: number };
 export const EXPENSE_ID = /^x[a-z0-9]{10,32}$/;
@@ -131,12 +131,14 @@ export function normalizeExpense(_id: string, day: string | null, data: unknown)
   const method = data.method == null ? null : inList(PAYMENT_METHODS, data.method) ? data.method : undefined;
   const emotion = data.emotion == null ? null : inList(EXPENSE_EMOTIONS, data.emotion) ? data.emotion : undefined;
   if (method === undefined || emotion === undefined) return null;
-  return { amount, category: data.category, note: text(data.note, 200), method, emotion };
+  // Optional link to an event budget (only kept when the event id is well formed).
+  const link = typeof data.eventId === 'string' && EVENT_ID.test(data.eventId) ? { eventId: data.eventId, ...(typeof data.eventItemId === 'string' && EVENT_ITEM_ID.exec(data.eventItemId)?.[1] === data.eventId ? { eventItemId: data.eventItemId } : {}) } : {};
+  return { amount, category: data.category, note: text(data.note, 200), method, emotion, ...link };
 }
 export function normalizeIncome(_id: string, day: string | null, data: unknown): Income | null {
   if (!validDay(day) || !obj(data)) return null;
   const amount = vnd(data.amount);
-  return amount !== null && inList(INCOME_SOURCES, data.source) ? { amount, source: data.source, note: text(data.note, 200) } : null;
+  return amount !== null && inList(INCOME_SOURCES, data.source) ? { amount, source: data.source, note: text(data.note, 200), ...(typeof data.sideId === 'string' && SIDE_ID.test(data.sideId) ? { sideId: data.sideId } : {}) } : null;
 }
 export function normalizeBudget(id: string, day: string | null, data: unknown): CategoryBudget | null {
   const match = BUDGET_ID.exec(id);
@@ -674,6 +676,122 @@ export function normalizeWeek(id: string, day: string | null, data: unknown): We
   return good.length || review.notGood || review.lesson || review.nextFocus ? review : null;
 }
 
+// Tiền bổ sung (ported from no_spend_days, savings_challenges_52, net_worth_assets/snapshots,
+// investments/investment_values, retirement profile, income_sources, work_places/work_shifts
+// and event_budgets/event_budget_items).
+export const NO_SPEND_ID = /^ns-(\d{4})(\d{2})(\d{2})$/;
+export const C52_ID = /^c52-[a-z0-9]{8,24}$/;
+export const ASSET_ID = /^n[a-z0-9]{10,32}$/;
+export const NET_WORTH_ID = /^nw-(\d{4})(\d{2})$/;
+export const INVEST_ID = /^v[a-z0-9]{10,32}$/;
+export const INVEST_VALUE_ID = /^vv-(v[a-z0-9]{10,32})-(\d{4})(\d{2})(\d{2})$/;
+export const RETIRE_ID = /^rt-profile$/;
+export const SIDE_ID = /^o[a-z0-9]{10,32}$/;
+export const PLACE_ID = /^p[a-z0-9]{10,32}$/;
+export const SHIFT_ID = /^f[a-z0-9]{10,32}$/;
+export const SETTLE_ID = /^st-(p[a-z0-9]{10,32})-(\d{4})(\d{2})$/;
+export const EVENT_ID = /^e[a-z0-9]{10,32}$/;
+export const EVENT_ITEM_ID = /^ei-(e[a-z0-9]{10,32})-[a-z0-9]{4,12}$/;
+export const ASSET_KINDS = ['cash', 'bank', 'gold', 'vehicle', 'property', 'other'] as const;
+export const INVEST_KINDS = ['savings', 'gold', 'stocks', 'fund', 'other'] as const;
+export const SIDE_KINDS = ['freelance', 'sales', 'content', 'tutor', 'other'] as const;
+export type NoSpendDay = { note: string };
+export type Challenge52 = { mode: 'asc' | 'desc'; base: number; jarId: string | null; autoRecord: boolean; startDate: string; marked: number[] };
+export type Asset = { name: string; kind: typeof ASSET_KINDS[number]; amount: number; note: string };
+export type NetWorthSnapshot = { jars: number; assets: number; investments: number; debts: number; net: number };
+export type Investment = { name: string; kind: typeof INVEST_KINDS[number]; principal: number; startDate: string; note: string; status: 'active' | 'closed'; closedValue: number | null; closedDate: string | null; maturityDate: string | null; interestRate: number | null; termMonths: number | null };
+export type InvestValue = { investId: string; value: number };
+export type RetireProfile = { birthYear: number; gender: 'male' | 'female'; yearsContributed: number; avgSalary: number; retirementAge: number; desiredMonthly: number; stillContributing: boolean };
+export type SideSource = { name: string; kind: typeof SIDE_KINDS[number]; note: string };
+export type WorkPlace = { name: string; hourlyRate: number; sideId: string | null; note: string };
+export type WorkShift = { placeId: string; placeName: string; start: string; end: string; rate: number; bonus: number; note: string };
+export type ShiftSettlement = { incomeId: string; amount: number };
+export type EventBudget = { name: string; eventDate: string | null; note: string; closed: boolean };
+export type EventItem = { eventId: string; name: string; planned: number; sort: number };
+const signedVnd = (value: unknown) => Number.isSafeInteger(value) && Math.abs(value as number) <= 1_000_000_000_000 ? value as number : null;
+const order = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 10000 ? value as number : 0;
+const mondayDay = (value: unknown) => validDay(value) && new Date(value + 'T00:00:00Z').getUTCDay() === 1;
+export function normalizeNoSpend(id: string, day: string | null, data: unknown): NoSpendDay | null {
+  return validDay(day) && idDay(NO_SPEND_ID.exec(id)) === day && obj(data) ? { note: text(data.note, 100) } : null;
+}
+export function normalizeChallenge52(_id: string, day: string | null, data: unknown): Challenge52 | null {
+  if (day !== null || !obj(data) || (data.mode !== 'asc' && data.mode !== 'desc') || !mondayDay(data.startDate) || !Array.isArray(data.marked) || data.marked.length > 52) return null;
+  const base = Number.isSafeInteger(data.base) && (data.base as number) >= 1000 && (data.base as number) <= 10_000_000 ? data.base as number : null;
+  const marked = [...new Set(data.marked as unknown[])];
+  if (base === null || marked.length !== data.marked.length || !marked.every(w => Number.isInteger(w) && (w as number) >= 1 && (w as number) <= 52)) return null;
+  const jarId = data.jarId == null ? null : typeof data.jarId === 'string' && JAR_ID.test(data.jarId) ? data.jarId : undefined;
+  if (jarId === undefined) return null;
+  return { mode: data.mode, base, jarId, autoRecord: jarId !== null && data.autoRecord === true, startDate: data.startDate as string, marked: (marked as number[]).sort((a, b) => a - b) };
+}
+export function normalizeAsset(_id: string, day: string | null, data: unknown): Asset | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), amount = vnd0(data.amount);
+  return !name || amount === null || !inList(ASSET_KINDS, data.kind) ? null : { name, kind: data.kind, amount, note: text(data.note, 200) };
+}
+export function normalizeNetWorth(id: string, day: string | null, data: unknown): NetWorthSnapshot | null {
+  if (!NET_WORTH_ID.test(id) || day !== null || !obj(data)) return null;
+  const [jars, assets, investments, debts, net] = ['jars', 'assets', 'investments', 'debts', 'net'].map(k => signedVnd(data[k]));
+  if ([jars, assets, investments, debts, net].some(v => v === null) || jars! < 0 || assets! < 0 || investments! < 0 || debts! < 0 || net !== jars! + assets! + investments! - debts!) return null;
+  return { jars: jars!, assets: assets!, investments: investments!, debts: debts!, net: net! };
+}
+export function normalizeInvestment(_id: string, day: string | null, data: unknown): Investment | null {
+  if (day !== null || !obj(data) || !inList(INVEST_KINDS, data.kind) || !validDay(data.startDate) || (data.status !== 'active' && data.status !== 'closed')) return null;
+  const name = text(data.name, 60), principal = vnd0(data.principal);
+  const closedValue = data.status === 'closed' ? vnd0(data.closedValue) : null, closedDate = data.status === 'closed' ? optDay(data.closedDate) : null;
+  const maturityDate = data.kind === 'savings' ? optDay(data.maturityDate) : null;
+  const rate = data.kind !== 'savings' || data.interestRate == null ? null : typeof data.interestRate === 'number' && data.interestRate >= 0 && data.interestRate <= 30 ? Math.round(data.interestRate * 100) / 100 : undefined;
+  const term = data.kind !== 'savings' || data.termMonths == null ? null : Number.isInteger(data.termMonths) && (data.termMonths as number) >= 1 && (data.termMonths as number) <= 120 ? data.termMonths as number : undefined;
+  if (!name || principal === null || (data.status === 'closed' && (closedValue === null || !closedDate)) || closedDate === undefined || maturityDate === undefined || rate === undefined || term === undefined) return null;
+  return { name, kind: data.kind, principal, startDate: data.startDate, note: text(data.note, 300), status: data.status, closedValue, closedDate: closedDate ?? null, maturityDate, interestRate: rate, termMonths: term };
+}
+export function normalizeInvestValue(id: string, day: string | null, data: unknown): InvestValue | null {
+  const match = INVEST_VALUE_ID.exec(id);
+  if (!match || !validDay(day) || idDay(match, 2) !== day || !obj(data) || data.investId !== match[1]) return null;
+  const value = vnd0(data.value);
+  return value === null ? null : { investId: match[1], value };
+}
+export function normalizeRetire(id: string, day: string | null, data: unknown): RetireProfile | null {
+  if (!RETIRE_ID.test(id) || day !== null || !obj(data) || (data.gender !== 'male' && data.gender !== 'female')) return null;
+  const birthYear = Number.isInteger(data.birthYear) && (data.birthYear as number) >= 1940 && (data.birthYear as number) <= 2015 ? data.birthYear as number : null;
+  const years = typeof data.yearsContributed === 'number' && data.yearsContributed >= 0 && data.yearsContributed <= 50 ? Math.round(data.yearsContributed * 2) / 2 : null;
+  const age = Number.isInteger(data.retirementAge) && (data.retirementAge as number) >= 40 && (data.retirementAge as number) <= 75 ? data.retirementAge as number : null;
+  const salary = vnd0(data.avgSalary), desired = vnd0(data.desiredMonthly);
+  if (birthYear === null || years === null || age === null || salary === null || desired === null) return null;
+  return { birthYear, gender: data.gender, yearsContributed: years, avgSalary: salary, retirementAge: age, desiredMonthly: desired, stillContributing: data.stillContributing !== false };
+}
+export function normalizeSide(_id: string, day: string | null, data: unknown): SideSource | null {
+  if (day !== null || !obj(data) || !inList(SIDE_KINDS, data.kind)) return null;
+  const name = text(data.name, 60);
+  return name ? { name, kind: data.kind, note: text(data.note, 200) } : null;
+}
+export function normalizePlace(_id: string, day: string | null, data: unknown): WorkPlace | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), rate = vnd(data.hourlyRate);
+  const sideId = data.sideId == null ? null : typeof data.sideId === 'string' && SIDE_ID.test(data.sideId) ? data.sideId : undefined;
+  return !name || rate === null || rate > 10_000_000 || sideId === undefined ? null : { name, hourlyRate: rate, sideId, note: text(data.note, 200) };
+}
+export function normalizeShift(_id: string, day: string | null, data: unknown): WorkShift | null {
+  if (!validDay(day) || !obj(data) || typeof data.placeId !== 'string' || !PLACE_ID.test(data.placeId)) return null;
+  const start = clock(data.start), end = clock(data.end), rate = vnd(data.rate), bonus = vnd0(data.bonus ?? 0), placeName = text(data.placeName, 60);
+  return !start || !end || start === end || rate === null || rate > 10_000_000 || bonus === null || !placeName ? null : { placeId: data.placeId, placeName, start, end, rate, bonus, note: text(data.note, 200) };
+}
+export function normalizeSettlement(id: string, day: string | null, data: unknown): ShiftSettlement | null {
+  if (!SETTLE_ID.test(id) || day !== null || !obj(data) || typeof data.incomeId !== 'string' || !INCOME_ID.test(data.incomeId)) return null;
+  const amount = vnd(data.amount);
+  return amount === null ? null : { incomeId: data.incomeId, amount };
+}
+export function normalizeEvent(_id: string, day: string | null, data: unknown): EventBudget | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 80), eventDate = optDay(data.eventDate);
+  return !name || eventDate === undefined ? null : { name, eventDate, note: text(data.note, 300), closed: data.closed === true };
+}
+export function normalizeEventItem(id: string, day: string | null, data: unknown): EventItem | null {
+  const match = EVENT_ITEM_ID.exec(id);
+  if (!match || day !== null || !obj(data) || data.eventId !== match[1]) return null;
+  const name = text(data.name, 60), planned = vnd0(data.planned ?? 0);
+  return !name || planned === null ? null : { eventId: match[1], name, planned, sort: order(data.sort) };
+}
+
 // Cai thói quen xấu và thời gian màn hình (ported from quit_habits, quit_logs, screen_logs).
 export type QuitHabit = { name: string; dailyCost: number; startDate: string; note: string; archived: boolean };
 export type QuitLog = { quitId: string; kind: 'craving' | 'slip'; note: string };
@@ -714,6 +832,19 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       installment: { idPattern: INSTALLMENT_ID, maxItems: 40, maxBytes: 900, normalize: normalizeInstallment },
       debt: { idPattern: DEBT_ID, maxItems: 100, maxBytes: 3600, normalize: normalizeDebt },
       jar: { idPattern: JAR_ID, maxItems: 40, maxBytes: 600, normalize: normalizeJar },
+      nospend: { idPattern: NO_SPEND_ID, maxItems: 4000, maxBytes: 160, normalize: normalizeNoSpend },
+      c52: { idPattern: C52_ID, maxItems: 5, maxBytes: 600, normalize: normalizeChallenge52 },
+      asset: { idPattern: ASSET_ID, maxItems: 100, maxBytes: 400, normalize: normalizeAsset },
+      networth: { idPattern: NET_WORTH_ID, maxItems: 600, maxBytes: 200, normalize: normalizeNetWorth },
+      invest: { idPattern: INVEST_ID, maxItems: 200, maxBytes: 700, normalize: normalizeInvestment },
+      investvalue: { idPattern: INVEST_VALUE_ID, maxItems: 10000, maxBytes: 120, normalize: normalizeInvestValue },
+      retire: { idPattern: RETIRE_ID, maxItems: 1, maxBytes: 300, normalize: normalizeRetire },
+      side: { idPattern: SIDE_ID, maxItems: 30, maxBytes: 400, normalize: normalizeSide },
+      place: { idPattern: PLACE_ID, maxItems: 30, maxBytes: 400, normalize: normalizePlace },
+      shift: { idPattern: SHIFT_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeShift },
+      settle: { idPattern: SETTLE_ID, maxItems: 2000, maxBytes: 120, normalize: normalizeSettlement },
+      event: { idPattern: EVENT_ID, maxItems: 100, maxBytes: 600, normalize: normalizeEvent },
+      eventitem: { idPattern: EVENT_ITEM_ID, maxItems: 2000, maxBytes: 200, normalize: normalizeEventItem },
     },
   },
   learning: {

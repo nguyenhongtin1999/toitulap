@@ -194,6 +194,9 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('money', 'jar-full', 'Hũ đầy', 'Để dành đủ số mục tiêu của một hũ.', of<SavingsJar>(books.money, 'jar').filter(j => j.data.saved >= j.data.target).length, 1);
   add('money', 'debt-free', 'Nhẹ gánh', 'Trả xong một khoản nợ.', owedDone, 1);
   add('money', 'bills-10', 'Hoá đơn đều đặn', 'Ghi đã trả hoá đơn 10 lần.', of<unknown>(books.money, 'billpay').length, 10);
+  add('money', 'nospend-7', 'Bảy ngày không chi', 'Đánh dấu 7 ngày không chi tiêu.', of<unknown>(books.money, 'nospend').length, 7);
+  add('money', 'c52-26', 'Nửa chặng 52 tuần', 'Bỏ ống 26 tuần trong thử thách 52 tuần.', Math.max(0, ...of<{ marked: number[] }>(books.money, 'c52').map(c => c.data.marked.length)), 26);
+  add('money', 'networth-3', 'Nhìn xa', 'Lưu mốc tài sản ròng 3 tháng.', of<unknown>(books.money, 'networth').length, 3);
 
   const chores = of<Chore>(books.chores, 'chore');
   add('home', 'chores-3', 'Nhà có lịch', 'Lên lịch cho 3 việc nhà.', chores.length, 3);

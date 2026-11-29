@@ -8,6 +8,8 @@ import {WorkspaceAlert,WorkspaceFooter} from './everyday-shared';
 import {FinanceWorkspace,type FinanceAction} from './finance-workspace';
 import {LedgerWorkspace,LedgerHomeCard} from './ledger-workspace';
 import {DebtWorkspace,DueSoonCard,RecurringWorkspace} from './commitments-workspace';
+import {SavingWorkspace,WealthWorkspace} from './saving-wealth';
+import {EventBudgetWorkspace,SideJobWorkspace} from './sidejob-event';
 import {localDay as todayKey} from '../lib/task-board';
 import {money} from '../lib/everyday';
 import {localDay} from '../lib/task-board';
@@ -75,6 +77,10 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
     {view==='ledger'&&<LedgerWorkspace notify={notify}/>}
     {view==='recurring'&&<RecurringWorkspace notify={notify}/>}
     {view==='debt'&&<DebtWorkspace notify={notify}/>}
+    {view==='saving'&&<SavingWorkspace notify={notify}/>}
+    {view==='wealth'&&<WealthWorkspace notify={notify}/>}
+    {view==='sidejob'&&<SideJobWorkspace notify={notify}/>}
+    {view==='event'&&<EventBudgetWorkspace notify={notify}/>}
     {view==='cash'&&<div className="wallet-os-quick"><button onClick={()=>edit('expense')}><ArrowUpRight size={19}/>Thêm chi</button><button onClick={()=>edit('income')}><ArrowDownLeft size={19}/>Thêm thu</button></div>}
     {view==='learn'&&<section className="wallet-handbook"><div className="wb-payday-series"><div className="wallet-os-section"><h3>Khi tiền vừa về</h3><span>8 bài thực hành</span></div><p className="wb-muted">Chia phần và xem lại theo nhịp nhận tiền của bạn.</p><WalletGenZGuides compact guides={PAYDAY_GUIDES} onOpen={openGuide}/></div><label className="wallet-os-search"><Search size={20}/><input value={learnQuery} maxLength={120} onChange={e=>setLearnQuery(e.target.value)} placeholder="Tìm một tình huống dùng Ví" aria-label="Tìm trong sổ tay Ví"/></label><nav className="wallet-handbook-filters" aria-label="Chủ đề sổ tay"><button aria-pressed={guideFilter==='all'} onClick={()=>setGuideFilter('all')}>Tất cả</button>{WALLET_APPS.filter(a=>a.id!=='learn').map(a=><button key={a.id} aria-pressed={guideFilter===a.id} onClick={()=>setGuideFilter(a.id)}>{a.title}</button>)}</nav><div className="wallet-os-section"><h3>{guideFilter==='all'?'Sổ tay dùng Ví':titleOf(guideFilter)}</h3><span>{learnGuides.length} hướng dẫn</span></div><WalletGenZGuides guides={learnGuides} onOpen={openGuide}/>{!learnGuides.length&&<div className="wallet-os-empty"><Search size={25}/><strong>Chưa có hướng dẫn phù hợp</strong><p>Thử từ khóa ngắn hơn hoặc chọn Tất cả.</p><button className="life-secondary" onClick={()=>{setLearnQuery('');setGuideFilter('all');}}>Xem tất cả hướng dẫn</button></div>}</section>}
    </>}</div>
