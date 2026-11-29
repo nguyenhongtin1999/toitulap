@@ -10,9 +10,13 @@ import { amountOf, vnd } from '../lib/ledger';
 import { BOOK_STATUS_LABELS, CHALLENGE_IDEAS, bookChange, bookViews, bucketChange, bucketViews, cardsOf, challengeChange, challengeViews, courseChange, courseViews, deckChange, deckViews, deleteBook, deleteCourse, deleteDeck, deleteGoal, dueCards, goalChange, goalViews, lessonChange, logReading, motto, mottoChange, newCard, parseCards, practiceChange, quoteChange, quotesOf, readingWeek, reviewCard, toggleCheckin, updateGoal } from '../lib/growth';
 import { addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
+import { ContentPanel, ProjectsPanel, VisionPanel, WatchPanel } from './growth-more';
 
-type Tab = 'books' | 'courses' | 'cards' | 'goals' | 'challenges' | 'bucket';
-const TABS: [Tab, string][] = [['books', 'Sách'], ['courses', 'Khoá học'], ['cards', 'Thẻ ghi nhớ'], ['goals', 'Mục tiêu'], ['challenges', 'Thử thách'], ['bucket', 'Muốn trải nghiệm']];
+type Tab = 'books' | 'watch' | 'courses' | 'cards' | 'vision' | 'goals' | 'challenges' | 'bucket' | 'projects' | 'content';
+const TABS: [Tab, string][] = [['books', 'Sách'], ['watch', 'Chờ xem/đọc'], ['courses', 'Khoá học'], ['cards', 'Thẻ ghi nhớ'], ['vision', 'Tầm nhìn'], ['goals', 'Mục tiêu'], ['challenges', 'Thử thách'], ['bucket', 'Muốn trải nghiệm'], ['projects', 'Dự án'], ['content', 'Lịch nội dung']];
+// Ba nhóm để thanh tab không quá dài: học, mục tiêu, dự án.
+const GROUPS: [string, string, Tab[]][] = [['learn', 'Học', ['books', 'watch', 'courses', 'cards']], ['aim', 'Mục tiêu', ['vision', 'goals', 'challenges', 'bucket']], ['make', 'Dự án', ['projects', 'content']]];
+const LEARN_TABS: Tab[] = ['books', 'watch', 'courses', 'cards'];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const num = (raw: string) => { const t = raw.trim().replace(/\./g, '').replace(',', '.'); return t && /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
 const fmt = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
@@ -53,7 +57,12 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
       <button type="button" className="growth-motto" onClick={() => setMottoEdit(yearMotto)}>{yearMotto ? `“${yearMotto}”` : 'Viết một câu cho năm nay'}</button>
       <div className="growth-stats"><span><strong>{week.finishedThisYear}</strong><small>sách đọc xong</small></span><span><strong>{week.streak}</strong><small>ngày đọc liền</small></span><span><strong>{totalDue}</strong><small>thẻ cần ôn</small></span><span><strong>{goalList.filter(g => !g.goal.done).length}</strong><small>mục tiêu</small></span></div>
     </section>
-    <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+    <div className="life-chips growth-groups" role="group" aria-label="Nhóm">{GROUPS.map(([id, label, tabs]) => <button type="button" key={id} aria-pressed={tabs.includes(tab)} className={tabs.includes(tab) ? 'selected' : ''} onClick={() => { if (!tabs.includes(tab)) setTab(tabs[0]!); }}>{label}</button>)}</div>
+    <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{TABS.filter(([id]) => GROUPS.find(g => g[2].includes(tab))![2].includes(id)).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+    {tab === 'watch' && <WatchPanel space={learning} today={today} notify={notify} />}
+    {tab === 'projects' && <ProjectsPanel space={goals} today={today} notify={notify} />}
+    {tab === 'content' && <ContentPanel space={goals} today={today} notify={notify} />}
+    {tab === 'vision' && <VisionPanel space={goals} today={today} notify={notify} />}
 
     {tab === 'books' && <section className="life-records">
       <div className="records-card"><h3><BookOpen size={18} aria-hidden="true" />7 ngày qua: {week.total} phút đọc</h3><ul className="sleep-bars">{week.days.map(d => <li key={d.day}><span className="growth-bar"><i><b style={{ height: Math.min(100, d.minutes / 60 * 100) + '%' }} /></i><small>{d.day === today ? 'Nay' : shortDate(d.day)}</small></span></li>)}</ul></div>
@@ -113,7 +122,7 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
       <button type="button" className="life-secondary commit-add" onClick={() => setDlg({ kind: 'bucket', id: null, title: '', category: '', cost: '', note: '', doneOn: '', reflection: '' })}><Mountain size={17} aria-hidden="true" />Thêm điều muốn trải nghiệm</button>
     </section>}
 
-    <LifeSyncCard space={['books', 'courses', 'cards'].includes(tab) ? learning : goals} what={['books', 'courses', 'cards'].includes(tab) ? 'sách, khoá học và thẻ' : 'mục tiêu và thử thách'} stored={['books', 'courses', 'cards'].includes(tab) ? 'Sách, lần đọc, trích dẫn, khoá học, bài, buổi học và thẻ ghi nhớ' : 'Mục tiêu, tiến độ, thử thách, danh sách trải nghiệm và câu của năm'} notify={notify} />
+    <LifeSyncCard space={LEARN_TABS.includes(tab) ? learning : goals} what={LEARN_TABS.includes(tab) ? 'sách, khoá học và thẻ' : 'mục tiêu, dự án và thử thách'} stored={LEARN_TABS.includes(tab) ? 'Sách, lần đọc, trích dẫn, khoá học, bài, buổi học, thẻ ghi nhớ và danh sách chờ xem/đọc' : 'Mục tiêu, tiến độ, thử thách, trải nghiệm, dự án, lịch nội dung, bảng tầm nhìn, lộ trình 30 ngày và câu của năm'} notify={notify} />
 
     {mottoEdit !== null && <LifeDialog title={`Câu của năm ${year}`} onClose={() => setMottoEdit(null)} className="habits-sheet" footer={<Footer onCancel={() => setMottoEdit(null)} onSave={() => { if (G([mottoChange(year, mottoEdit)], 'Đã lưu câu của năm.')) setMottoEdit(null); }} />}><label>Một câu nhắc mình cả năm<input maxLength={160} value={mottoEdit} placeholder="Sống chậm, tiêu ít, học nhiều" onChange={e => setMottoEdit(e.target.value)} /></label></LifeDialog>}
 

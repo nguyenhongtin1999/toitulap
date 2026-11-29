@@ -53,3 +53,12 @@ test('an overdue lent item and a gift in three days join the deadlines and open 
   const gift = morningBriefing({ people: people.slice(1) }, T, 8, new Set(), kit)[0];
   assert.deepEqual([gift.title, gift.target], ['Quà Sinh nhật mẹ: còn 2 ngày, chưa mua', 'gifts']);
 });
+
+test('a planned workout shows under health when nothing else is due, and goes once logged', async () => {
+  const { planChange, logFromPlan } = await import('../lib/workouts.ts');
+  const plan = ok('health', planChange(null, { name: 'Chạy bộ sáng', kind: 'chay-bo', weekdays: [0], minutes: 30, note: '' }));
+  const [item] = morningBriefing({ health: [plan] }, T, 8, new Set(), kit);
+  assert.deepEqual([item.group, item.title, item.target], ['health', 'Lịch tập hôm nay: Chạy bộ sáng', 'workout']);
+  const done = ok('health', logFromPlan({ id: plan.id, day: null, data: plan.data }, T));
+  assert.deepEqual(morningBriefing({ health: [plan, done] }, T, 8, new Set(), kit), []);
+});

@@ -9,9 +9,10 @@ import { useLifeSpace } from './use-life-space';
 import { APPOINTMENT_KINDS, MED_SLOTS, METRIC_TYPES, type Appointment, type HealthMetric, type LifeChange, type MedSlot } from '../lib/life-spaces';
 import { APPOINTMENT_LABELS, METRIC_INFO, SLOT_LABELS, appointmentChange, decimal, deleteMedicine, dosesOn, healthToday, hoursText, medChange, medViews, metricChange, metricText, metricsByType, pastAppointments, sleepChange, sleepMinutes, sleepWeek, symptomChange, symptomViews, toggleDose, upcomingVisits, vaccinations, vaccineChange, visitSummary, addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
+import { WorkoutPanel } from './workout-panel';
 
-type Tab = 'meds' | 'visits' | 'metrics' | 'symptoms' | 'sleep' | 'water';
-const TABS: [Tab, string][] = [['meds', 'Thuốc'], ['water', 'Nước & năng lượng'], ['sleep', 'Giấc ngủ'], ['visits', 'Lịch hẹn'], ['metrics', 'Chỉ số'], ['symptoms', 'Triệu chứng']];
+type Tab = 'meds' | 'visits' | 'metrics' | 'symptoms' | 'sleep' | 'water' | 'workout';
+const TABS: [Tab, string][] = [['meds', 'Thuốc'], ['water', 'Nước & năng lượng'], ['sleep', 'Giấc ngủ'], ['workout', 'Tập luyện'], ['visits', 'Lịch hẹn'], ['metrics', 'Chỉ số'], ['symptoms', 'Triệu chứng']];
 // A card elsewhere (Hôm nay) can ask the book to open on one tab.
 const opening: { tab: Tab | null } = { tab: null };
 export const openHealthTab = (tab: Tab) => { opening.tab = tab; };
@@ -160,7 +161,9 @@ export function HealthRecords() {
     {tab === 'water' && <WaterEnergyPanel items={items} today={today} apply={apply} />}
 
     <div className="records-tools"><button type="button" className="life-secondary" onClick={() => setSummary(true)}><ClipboardList size={17} aria-hidden="true" />Tóm tắt để mang đi khám</button></div>
-    <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, nước uống và pin năng lượng" notify={setMessage} />
+    {tab === 'workout' && <WorkoutPanel space={health} today={today} notify={setMessage} />}
+
+    <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, pin năng lượng và buổi tập" notify={setMessage} />
     {items.length > 0 && <button type="button" className="life-text-button records-erase" onClick={() => setErase(true)}>Xoá toàn bộ sổ sức khoẻ</button>}
 
     {summary && <LifeDialog title="Tóm tắt sức khoẻ" onClose={() => setSummary(false)} className="habits-sheet" scrollBody><p className="life-caption">Do bạn tự ghi. Mở cho nhân viên y tế xem cùng, hoặc sao chép, tải về bên dưới.</p><pre className="records-summary">{visitSummary(items, today)}</pre><TextExport title="Tóm tắt sức khoẻ" text={visitSummary(items, today)} /></LifeDialog>}

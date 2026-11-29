@@ -1831,6 +1831,17 @@ function HomePage() {
 
 
 
+  // Links from Lộ trình 30 ngày and Nhìn lại to the right place in another app.
+  const openLifeTarget = (app: string, view?: string) => {
+    if (app === 'money') openMiniApp('money', view);
+    else if (app === 'meal') openMiniApp('meal', undefined, (view || 'home') as MealView);
+    else if (app === 'homecare') openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' ? 'homebook' : 'chores' });
+    else if (app === 'health') openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' });
+    else if (app === 'transport') openMiniApp('transport', undefined, undefined, undefined, { transportView: 'garage' });
+    else if (app === 'documents') openMiniApp('documents', undefined, undefined, undefined, { papersView: 'warranty' });
+    else if (app === 'mood') openMiniApp('mood', undefined, undefined, undefined, view ? { moodView: view as MoodView } : undefined);
+    else openMiniApp(app as MiniAppId, undefined, undefined, undefined, view ? { quickView: view } : undefined);
+  };
   const openMiniApp = (id: MiniAppId, walletView?: string, targetMealView?: MealView, homeZone?:string, launch?:{wardrobeBoxId?:string;wardrobeScopeId?:string;wardrobe?:WardrobeTarget;laundryWardrobe?:WardrobeTarget&{pieceId?:string};housing?:HousingTarget;quickView?:string;quickIntent?:'incident-search'|'incident-tickets'|'help'|'coach-history';profileModel?:ProfileModelId;clothingView?:ClothingView;houseTask?:HouseTaskTarget;petHub?:{petId:string;view?:string};laundryReceiptId?:string;laundryRunId?:string;laundryTool?:'plan'|'dose'|'dry'|'rescue';laundryCleaning?:{runId:string;region:string};checklist?:ChecklistLocation;buyingDishId?:string;shoppingItemId?:string;movingCostId?:string;taskId?:string;planTemplateId?:string;planLibrary?:boolean;recipeFilter?:'all'|'pantry';recipeCollection?:'morning'|'noheat';reminderId?:string;reminderDraft?:ReminderHandoffDraft;packingItemId?:string;packingTripId?:string;paymentId?:string;roomId?:string;meal?:{kind:'meal'|'pantry'|'recipe'|'portion';id:string;slot?:'sang'|'trua'|'toi'|'phu'};paper?:{kind:'paper'|'dossier'|'form'|'draft';id:string;roomId?:string};papersView?:'vault'|'dossiers'|'forms'|'learn'|'warranty'|'digital';movingView?:'rooms'|'plan'|'handover';houseView?:HouseView;explore?:Omit<ExploreLaunch,'nonce'>;healthView?:HealthView;transportView?:TransportView;moodView?:MoodView;writing?:Omit<WritingSeed,'id'|'owner'>;note?:{title:string;body:string;source?:string}}) => {
     const owner = account.session.account?.id || 'guest';
     const enter = () => {
@@ -2733,8 +2744,8 @@ function HomePage() {
     }catch(cause){if(latest)setQuickCaptures(latest);return {ok:false,message:cause instanceof Error?cause.message:'Chưa lưu được việc liên kết. Giữ phần đang nhập và thử lại.'};}
   };
   const renderMiniApp = (id: MiniAppId) => {
-    if(id==="progress")return <ProgressWorkspace key={`progress:${account.session.account?.id||'guest'}`} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} onOpenArea={area=>area==='home'?openMiniApp('homecare',undefined,undefined,undefined,{houseView:'chores'}):area==='health'?openMiniApp('health',undefined,undefined,undefined,{healthView:'records'}):openMiniApp(area==='learning'?'growth':area)}/>;
-    if(id==="reflect")return <ReflectWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`reflect:${account.session.account?.id||'guest'}`} notify={setToast}/>;
+    if(id==="progress")return <ProgressWorkspace key={`progress:${account.session.account?.id||'guest'}`} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} onOpenApp={openLifeTarget} onOpenArea={area=>area==='home'?openMiniApp('homecare',undefined,undefined,undefined,{houseView:'chores'}):area==='health'?openMiniApp('health',undefined,undefined,undefined,{healthView:'records'}):openMiniApp(area==='learning'?'growth':area)}/>;
+    if(id==="reflect")return <ReflectWorkspace onOpenApp={openLifeTarget} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`reflect:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="growth")return <GrowthWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`growth:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="people")return <PeopleWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`people:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="habits")return <HabitWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`habits:${account.session.account?.id||'guest'}`} notify={setToast}/>;
@@ -2775,6 +2786,7 @@ function HomePage() {
       else if(action.kind==='house:homebook')openMiniApp('homecare',undefined,undefined,undefined,{houseView:'homebook'});
       else if(action.kind==='papers:warranty')openMiniApp('documents',undefined,undefined,undefined,{papersView:'warranty'});
       else if(action.kind==='habits:quit')openMiniApp('habits',undefined,undefined,undefined,{quickView:'quit'});
+      else if(action.kind==='reflect:month'||action.kind==='reflect:year')openMiniApp('reflect',undefined,undefined,undefined,{quickView:action.kind.slice(8)});
       else if(action.kind==='people:lend'||action.kind==='people:gifts')openMiniApp('people',undefined,undefined,undefined,{quickView:action.kind.slice(7)});
       else openMiniApp(action.appId as MiniAppId,action.kind==='money'?"budget":undefined);
     }}/>;

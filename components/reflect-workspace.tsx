@@ -3,6 +3,8 @@ import { useState, type ChangeEvent } from 'react';
 import { BookHeart, Camera, ChevronRight, Lock, Mail, Plus, Scale, Search, Sparkles, X } from 'lucide-react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { LifeDialog } from './life-dialog';
+import { monthlyRitual, ritualDue, yearEndGuide } from '../lib/review';
+import { MonthRitualPanel, YearPanel, type OpenApp } from './review-panels';
 import { LifeSyncCard } from './life-sync-card';
 import { useAccount } from './account-provider';
 import { useLifeSpace } from './use-life-space';
@@ -11,8 +13,8 @@ import { DECISION_TOPICS, allPhotoIds, decisionChange, decisions, letterChange, 
 import { addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
 
-type Tab = 'memories' | 'letters' | 'decisions' | 'weeks';
-const TABS: [Tab, string][] = [['memories', 'Ký ức'], ['letters', 'Thư tương lai'], ['decisions', 'Quyết định'], ['weeks', 'Tổng kết tuần']];
+type Tab = 'memories' | 'letters' | 'decisions' | 'weeks' | 'month' | 'year';
+const TABS: [Tab, string][] = [['memories', 'Ký ức'], ['letters', 'Thư tương lai'], ['decisions', 'Quyết định'], ['weeks', 'Tổng kết tuần'], ['month', 'Đầu tháng'], ['year', 'Nhìn lại năm']];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}/${day.slice(0, 4)}`;
 const intOr = (raw: string) => raw.trim() ? Number(raw) : null;
 type MemoryForm = { id: string | null; title: string; story: string; year: string; month: string; day: string; approx: boolean; people: string; place: string; photos: string[]; error: string };
@@ -34,7 +36,7 @@ async function shrink(file: File): Promise<Blob> {
   throw new Error('Ảnh quá lớn, chọn ảnh khác.');
 }
 
-export function ReflectWorkspace({ notify, initialQuick }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null }) {
+export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null; onOpenApp?: OpenApp }) {
   const space = useLifeSpace('reflect');
   const account = useAccount();
   const accountId = account.session.account?.id ?? '';
@@ -138,7 +140,10 @@ export function ReflectWorkspace({ notify, initialQuick }: { notify: (message: s
       {!reviewWeek && <button type="button" className="life-secondary commit-add" onClick={() => openWeek(mondayOf(today))}><Plus size={17} aria-hidden="true" />Tổng kết tuần này</button>}
     </section>}
 
-    <LifeSyncCard space={space} what="ký ức và bài học" stored="Ký ức, thư gửi tương lai, quyết định và tổng kết tuần" notify={notify} offNote="Ảnh ký ức chỉ có trong tài khoản nên cũng sẽ bị xoá." beforeDisable={async () => { const ids = allPhotoIds(items); if (!ids.length) return; await removePhotos(ids); const r = space.apply(withoutPhotos(items)); if (!r.ok) throw new Error(r.reason); }} />
+    {tab === 'month' && <MonthRitualPanel reflect={space} today={today} notify={notify} onOpenApp={onOpenApp} />}
+    {tab === 'year' && <YearPanel reflect={space} today={today} notify={notify} onOpenApp={onOpenApp} />}
+
+    <LifeSyncCard space={space} what="ký ức và bài học" stored="Ký ức, thư gửi tương lai, quyết định, tổng kết tuần, nghi thức đầu tháng và tổng kết cuối năm" notify={notify} offNote="Ảnh ký ức chỉ có trong tài khoản nên cũng sẽ bị xoá." beforeDisable={async () => { const ids = allPhotoIds(items); if (!ids.length) return; await removePhotos(ids); const r = space.apply(withoutPhotos(items)); if (!r.ok) throw new Error(r.reason); }} />
 
     {open && <LifeDialog title={open.data.title} onClose={() => setViewing(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setViewing(null)}>Đóng</button><button type="button" className="life-primary" onClick={() => { setViewing(null); setMemory({ id: open.id, title: open.data.title, story: open.data.story, year: open.data.year === null ? '' : String(open.data.year), month: open.data.month === null ? '' : String(open.data.month), day: open.data.dayOfMonth === null ? '' : String(open.data.dayOfMonth), approx: open.data.approx, people: open.data.people, place: open.data.place, photos: open.data.photos, error: '' }); }}>Sửa</button></div>}>
       <p className="life-caption">{memoryWhen(open.data)}{open.data.place ? ` · ${open.data.place}` : ''}{open.data.people ? ` · cùng ${open.data.people}` : ''}</p>
@@ -193,11 +198,16 @@ export function ReflectWorkspace({ notify, initialQuick }: { notify: (message: s
 }
 
 // Hôm nay: letters to open, decisions to look back on, the weekly review, "ngày này năm xưa".
-export function ReflectTodayCard({ today, onOpen }: { today: string; onOpen: () => void }) {
-  const space = useLifeSpace('reflect');
-  if (!space.ready) return null;
+export function ReflectTodayCard({ today, onOpen }: { today: string; onOpen: (view?: 'month' | 'year') => void }) {
+  const space = useLifeSpace('reflect'), money = useLifeSpace('money'), habits = useLifeSpace('habits'), goals = useLifeSpace('goals');
+  if (!space.ready || !money.ready || !habits.ready || !goals.ready) return null;
   const view = reflectToday(space.items, today);
-  const rows = [
+  // Đầu tháng trong tuần đầu; tổng kết cuối năm từ 15/12 tới 10/1.
+  const md = today.slice(5), yearEndYear = md >= '12-15' ? today.slice(0, 4) : md <= '01-10' ? String(Number(today.slice(0, 4)) - 1) : null;
+  const guide = yearEndYear ? yearEndGuide({ reflect: space.items, goals: goals.items }, yearEndYear) : null;
+  const rows: { key: string; title: string; detail: string; view?: 'month' | 'year' }[] = [
+    ...(ritualDue({ money: money.items, habits: habits.items, reflect: space.items }, today) ? [{ key: 'ritual', title: 'Nghi thức đầu tháng', detail: `${monthlyRitual({ money: money.items, habits: habits.items, reflect: space.items }, today.slice(0, 7), today).done}/4 bước · nhìn lại, ngân sách, hoá đơn, trọng tâm`, view: 'month' as const }] : []),
+    ...(guide && guide.pct < 100 ? [{ key: 'yearend', title: `Tổng kết năm ${guide.year}`, detail: `Đã xong ${guide.pct}% · tiền bạc, dọn nhà, quà Tết, tầm nhìn ${guide.next}`, view: 'year' as const }] : []),
     ...view.memories.slice(0, 1).map(m => ({ key: m.id, title: `Ngày này năm ${m.data.year}: ${m.data.title}`, detail: '' })),
     ...view.letters.map(l => ({ key: l.id, title: `Thư đã đến ngày mở: ${l.letter.title}`, detail: '' })),
     ...view.decisions.slice(0, 2).map(d => ({ key: d.id, title: `Nhìn lại: ${d.d.title}`, detail: 'Quyết định đến hẹn' })),
@@ -206,6 +216,6 @@ export function ReflectTodayCard({ today, onOpen }: { today: string; onOpen: () 
   if (!rows.length) return null;
   return <section className="today-daily-card people-today" aria-labelledby="reflect-today-title">
     <header><span id="reflect-today-title"><BookHeart size={17} aria-hidden="true" />Nhìn lại</span></header>
-    <ul>{rows.map(r => <li key={r.key}><button type="button" onClick={onOpen}><span className="due-soon-text"><strong>{r.title}</strong>{r.detail && <small>{r.detail}</small>}</span><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
+    <ul>{rows.map(r => <li key={r.key}><button type="button" onClick={() => onOpen(r.view)}><span className="due-soon-text"><strong>{r.title}</strong>{r.detail && <small>{r.detail}</small>}</span><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
   </section>;
 }

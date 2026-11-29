@@ -10,11 +10,12 @@ import { challengeViews } from './growth.ts';
 import { healthToday } from './health-records.ts';
 import { quitViews } from './quit.ts';
 import { giftViews, lentViews } from './circle.ts';
+import { workoutWeek } from './workouts.ts';
 import { WATER_DEFAULT_GOAL, waterOn, type WaterRow } from './wellness.ts';
 
 export type BriefGroup = 'streak' | 'deadlines' | 'health' | 'challenge' | 'ifthen' | 'quit';
-export const BRIEF_GROUPS: [BriefGroup, string][] = [['streak', 'Giữ chuỗi thói quen'], ['deadlines', 'Hạn chót 3 ngày tới'], ['health', 'Thuốc, lịch khám, nước'], ['challenge', 'Thử thách hôm nay'], ['ifthen', 'Kế hoạch nếu – thì'], ['quit', 'Cai thói quen']];
-export type BriefTarget = 'habits' | 'recurring' | 'debt' | 'garage' | 'home' | 'papers' | 'health' | 'growth' | 'quit' | 'lend' | 'gifts';
+export const BRIEF_GROUPS: [BriefGroup, string][] = [['streak', 'Giữ chuỗi thói quen'], ['deadlines', 'Hạn chót 3 ngày tới'], ['health', 'Thuốc, lịch khám, nước, lịch tập'], ['challenge', 'Thử thách hôm nay'], ['ifthen', 'Kế hoạch nếu – thì'], ['quit', 'Cai thói quen']];
+export type BriefTarget = 'habits' | 'recurring' | 'debt' | 'garage' | 'home' | 'papers' | 'health' | 'growth' | 'quit' | 'lend' | 'gifts' | 'workout';
 export type BriefItem = { group: BriefGroup; title: string; text: string; target: BriefTarget };
 export type BriefBooks = Partial<Record<'habits' | 'money' | 'garage' | 'home' | 'papers' | 'goals' | 'health' | 'quit' | 'people', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 type KitInfo = Parameters<typeof homeDue>[2];
@@ -47,6 +48,10 @@ export function morningBriefing(books: BriefBooks, today: string, hour: number, 
     else if (hour >= 14 && (books.water ?? []).length) {
       const water = waterOn(books.water ?? [], today), goal = books.waterGoal || WATER_DEFAULT_GOAL;
       if (water < goal / 2) items.push({ group: 'health', title: `Mới uống ${water.toLocaleString('vi-VN')}/${goal.toLocaleString('vi-VN')} ml nước`, text: 'Rót thêm một ly nhé.', target: 'health' });
+    }
+    if (!items.some(i => i.group === 'health')) {
+      const plan = workoutWeek(books.health ?? [], today).dueToday[0];
+      if (plan) items.push({ group: 'health', title: `Lịch tập hôm nay: ${plan.data.name}`, text: `${plan.data.minutes} phút. Tập xong chạm để ghi.`, target: 'workout' });
     }
   }
   if (!off.has('challenge')) {

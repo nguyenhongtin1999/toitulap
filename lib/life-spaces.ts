@@ -945,6 +945,148 @@ export function normalizeCalmRun(id: string, day: string | null, data: unknown):
   return { startDate: data.startDate, days, finishedAt, completedRuns, totalAnswers };
 }
 
+// ---- Đợt 7.4 ----
+const KEY = /^[a-z0-9]{4,16}$/;
+const flags = <K extends string>(value: unknown, keys: readonly K[]) => {
+  if (value == null) return {} as Partial<Record<K, boolean>>;
+  if (!obj(value)) return null;
+  const out: Partial<Record<K, boolean>> = {};
+  for (const [k, v] of Object.entries(value)) { if (!(keys as readonly string[]).includes(k) || typeof v !== 'boolean') return null; if (v) out[k as K] = true; }
+  return out;
+};
+
+// Chờ xem/đọc (ported from watchlist_items).
+export const WATCH_KINDS = ['phim', 'sach', 'bai-viet', 'video'] as const;
+export const WATCH_PRIORITIES = ['cao', 'thuong', 'thap'] as const;
+export type WatchItem = { title: string; kind: typeof WATCH_KINDS[number]; estMinutes: number; priority: typeof WATCH_PRIORITIES[number]; note: string; doneDate: string | null };
+export const WATCH_ID = /^wl[a-z0-9]{10,32}$/;
+export function normalizeWatch(_id: string, day: string | null, data: unknown): WatchItem | null {
+  if (day !== null || !obj(data) || !inList(WATCH_KINDS, data.kind) || !inList(WATCH_PRIORITIES, data.priority)) return null;
+  const title = text(data.title, 120), est = count(data.estMinutes ?? 0, 10000), doneDate = optDay(data.doneDate);
+  return !title || est === null || doneDate === undefined ? null : { title, kind: data.kind, estMinutes: est, priority: data.priority, note: text(data.note, 300), doneDate };
+}
+
+// Dự án cá nhân có mốc (ported from projects, project_milestones, project_tasks), kept as one record.
+export type ProjectMilestone = { key: string; title: string };
+export type ProjectTask = { key: string; milestone: string | null; title: string; done: boolean; doneDate: string | null };
+export type Project = { name: string; description: string; deadline: string | null; status: 'active' | 'done'; doneDate: string | null; milestones: ProjectMilestone[]; tasks: ProjectTask[] };
+export const PROJECT_ID = /^pj[a-z0-9]{10,32}$/;
+export function normalizeProject(_id: string, day: string | null, data: unknown): Project | null {
+  if (day !== null || !obj(data) || (data.status !== 'active' && data.status !== 'done') || !Array.isArray(data.milestones) || !Array.isArray(data.tasks)) return null;
+  const name = text(data.name, 80), deadline = optDay(data.deadline), doneDate = optDay(data.doneDate);
+  if (!name || deadline === undefined || doneDate === undefined || data.milestones.length > 20 || data.tasks.length > 80) return null;
+  const milestones: ProjectMilestone[] = [], tasks: ProjectTask[] = [];
+  for (const m of data.milestones) {
+    if (!obj(m) || typeof m.key !== 'string' || !KEY.test(m.key) || milestones.some(x => x.key === m.key)) return null;
+    const title = text(m.title, 80); if (!title) return null;
+    milestones.push({ key: m.key, title });
+  }
+  for (const t of data.tasks) {
+    if (!obj(t) || typeof t.key !== 'string' || !KEY.test(t.key) || tasks.some(x => x.key === t.key)) return null;
+    const title = text(t.title, 120), when = optDay(t.doneDate), milestone = t.milestone == null ? null : typeof t.milestone === 'string' && milestones.some(m => m.key === t.milestone) ? t.milestone : undefined;
+    if (!title || when === undefined || milestone === undefined) return null;
+    const done = t.done === true;
+    tasks.push({ key: t.key, milestone, title, done, doneDate: done ? when : null });
+  }
+  return { name, description: text(data.description, 400), deadline, status: data.status, doneDate: data.status === 'done' ? doneDate : null, milestones, tasks };
+}
+
+// Lịch nội dung sáng tạo (ported from content_items).
+export const CONTENT_STATUSES = ['idea', 'draft', 'filmed', 'published'] as const;
+export type ContentItem = { title: string; platform: string; plannedDate: string | null; status: typeof CONTENT_STATUSES[number]; publishedDate: string | null; note: string };
+export const CONTENT_ID = /^ct[a-z0-9]{10,32}$/;
+export function normalizeContent(_id: string, day: string | null, data: unknown): ContentItem | null {
+  if (day !== null || !obj(data) || !inList(CONTENT_STATUSES, data.status)) return null;
+  const title = text(data.title, 120), platform = text(data.platform, 30), plannedDate = optDay(data.plannedDate), publishedDate = optDay(data.publishedDate);
+  if (!title || !platform || plannedDate === undefined || publishedDate === undefined) return null;
+  return { title, platform, plannedDate, status: data.status, publishedDate: data.status === 'published' ? publishedDate : null, note: text(data.note, 400) };
+}
+
+// Bảng tầm nhìn năm (ported from vision_boards, vision_items); the year motto stays in motto-YYYY.
+export type VisionItem = { key: string; kind: 'goal' | 'inspiration'; goalId: string | null; title: string; note: string };
+export type VisionBoard = { focusNote: string; items: VisionItem[] };
+export const VISION_ID = /^vb-(\d{4})$/;
+export function normalizeVision(id: string, day: string | null, data: unknown): VisionBoard | null {
+  if (!VISION_ID.test(id) || day !== null || !obj(data) || !Array.isArray(data.items) || data.items.length > 24) return null;
+  const items: VisionItem[] = [];
+  for (const it of data.items) {
+    if (!obj(it) || typeof it.key !== 'string' || !KEY.test(it.key) || items.some(x => x.key === it.key) || (it.kind !== 'goal' && it.kind !== 'inspiration')) return null;
+    const title = text(it.title, 100), goalId = it.kind === 'goal' ? (typeof it.goalId === 'string' && GOAL_ID.test(it.goalId) ? it.goalId : undefined) : null;
+    if (!title || goalId === undefined) return null;
+    items.push({ key: it.key, kind: it.kind, goalId, title, note: text(it.note, 300) });
+  }
+  return { focusNote: text(data.focusNote, 400), items };
+}
+
+// Lộ trình 30 ngày (ported from the package's program_30 and program_30_s2 settings).
+export type Program30Mark = { note: string; markedDate: string };
+export type Program30Run = { startDate: string | null; marks: Record<string, Program30Mark>; finishedAt: string | null; runs: number };
+export const PROGRAM30_ID = /^p30-(s1|s2)$/;
+export function normalizeProgram30(id: string, day: string | null, data: unknown): Program30Run | null {
+  if (!PROGRAM30_ID.test(id) || day !== null || !obj(data) || !obj(data.marks)) return null;
+  const startDate = data.startDate == null ? null : validDay(data.startDate) ? data.startDate : undefined, finishedAt = optDay(data.finishedAt), runs = count(data.runs ?? 0, 1000);
+  if (startDate === undefined || finishedAt === undefined || runs === null) return null;
+  const marks: Record<string, Program30Mark> = {};
+  for (const [k, v] of Object.entries(data.marks as Record<string, unknown>)) {
+    if (!/^([1-9]|[12]\d|30)$/.test(k) || !obj(v) || !validDay(v.markedDate) || startDate === null || v.markedDate < startDate) return null;
+    marks[k] = { note: text(v.note, 300), markedDate: v.markedDate };
+  }
+  if (startDate === null && finishedAt !== null) return null;
+  return { startDate, marks, finishedAt, runs };
+}
+
+// Sổ tập luyện (ported from workout_templates, workout_logs, workout_packages).
+export const WORKOUT_KINDS = ['chay-bo', 'gym', 'yoga', 'dap-xe', 'boi', 'the-luc', 'di-bo', 'khac'] as const;
+export type WorkoutPlan = { name: string; kind: typeof WORKOUT_KINDS[number]; weekdays: number[]; minutes: number; note: string };
+export type WorkoutLog = { name: string; kind: typeof WORKOUT_KINDS[number]; minutes: number; planId: string | null; packageId: string | null; note: string };
+export type WorkoutPackage = { name: string; total: number; usedBefore: number; expiry: string | null; active: boolean; note: string };
+export const WORKOUT_PLAN_ID = /^wp[a-z0-9]{10,32}$/;
+export const WORKOUT_LOG_ID = /^wo[a-z0-9]{10,32}$/;
+export const WORKOUT_PACKAGE_ID = /^wk[a-z0-9]{10,32}$/;
+export function normalizeWorkoutPlan(_id: string, day: string | null, data: unknown): WorkoutPlan | null {
+  if (day !== null || !obj(data) || !inList(WORKOUT_KINDS, data.kind) || !Array.isArray(data.weekdays) || data.weekdays.length > 7) return null;
+  const name = text(data.name, 60), minutes = count(data.minutes, 600);
+  if (!name || !minutes || !data.weekdays.every(d => Number.isInteger(d) && d >= 0 && d <= 6) || new Set(data.weekdays).size !== data.weekdays.length) return null;
+  return { name, kind: data.kind, weekdays: [...data.weekdays as number[]].sort((a, b) => a - b), minutes, note: text(data.note, 200) };
+}
+export function normalizeWorkoutLog(_id: string, day: string | null, data: unknown): WorkoutLog | null {
+  if (!validDay(day) || !obj(data) || !inList(WORKOUT_KINDS, data.kind)) return null;
+  const name = text(data.name, 60), minutes = count(data.minutes, 1440);
+  const planId = data.planId == null ? null : typeof data.planId === 'string' && WORKOUT_PLAN_ID.test(data.planId) ? data.planId : undefined;
+  const packageId = data.packageId == null ? null : typeof data.packageId === 'string' && WORKOUT_PACKAGE_ID.test(data.packageId) ? data.packageId : undefined;
+  return !name || !minutes || planId === undefined || packageId === undefined ? null : { name, kind: data.kind, minutes, planId, packageId, note: text(data.note, 200) };
+}
+export function normalizeWorkoutPackage(_id: string, day: string | null, data: unknown): WorkoutPackage | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), total = count(data.total, 1000), usedBefore = count(data.usedBefore ?? 0, 1000), expiry = optDay(data.expiry);
+  return !name || !total || usedBefore === null || usedBefore > total || expiry === undefined ? null : { name, total, usedBefore, expiry, active: data.active !== false, note: text(data.note, 200) };
+}
+
+// Nghi thức đầu tháng và tổng kết cuối năm (ported from the package's monthly ritual and year-end guide).
+export const RITUAL_CHECKS = ['review', 'budget', 'bills'] as const;
+export type MonthRitual = { checks: Partial<Record<typeof RITUAL_CHECKS[number], boolean>>; focus: string };
+export const RITUAL_ID = /^rt-(\d{4})(0[1-9]|1[0-2])$/;
+export function normalizeRitual(id: string, day: string | null, data: unknown): MonthRitual | null {
+  if (!RITUAL_ID.test(id) || day !== null || !obj(data)) return null;
+  const checks = flags(data.checks, RITUAL_CHECKS);
+  return checks ? { checks, focus: text(data.focus, 300) } : null;
+}
+export const YEAR_END_CHECKS = ['moneyReport', 'budgets', 'gifts', 'dates', 'story'] as const;
+export const YEAR_END_ROOMS = ['phong-khach', 'bep', 'phong-ngu', 'phong-tam', 'ban-cong-kho'] as const;
+export type YearEnd = { checks: Partial<Record<typeof YEAR_END_CHECKS[number], boolean>>; cleaning: Partial<Record<typeof YEAR_END_ROOMS[number], boolean[]>> };
+export const YEAR_END_ID = /^ye-(\d{4})$/;
+export function normalizeYearEnd(id: string, day: string | null, data: unknown): YearEnd | null {
+  if (!YEAR_END_ID.test(id) || day !== null || !obj(data)) return null;
+  const checks = flags(data.checks, YEAR_END_CHECKS);
+  if (!checks || (data.cleaning != null && !obj(data.cleaning))) return null;
+  const cleaning: YearEnd['cleaning'] = {};
+  for (const [room, list] of Object.entries((data.cleaning ?? {}) as Record<string, unknown>)) {
+    if (!inList(YEAR_END_ROOMS, room) || !Array.isArray(list) || list.length !== 4 || !list.every(v => typeof v === 'boolean')) return null;
+    cleaning[room] = list as boolean[];
+  }
+  return { checks, cleaning };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -983,6 +1125,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       practice: { idPattern: PRACTICE_ID, maxItems: 20000, maxBytes: 400, normalize: normalizePractice },
       deck: { idPattern: DECK_ID, maxItems: 100, maxBytes: 400, normalize: normalizeDeck },
       card: { idPattern: CARD_ID2, maxItems: 10000, maxBytes: 1300, normalize: normalizeFlashcard },
+      watch: { idPattern: WATCH_ID, maxItems: 1000, maxBytes: 700, normalize: normalizeWatch },
     },
   },
   goals: {
@@ -992,6 +1135,10 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       challenge: { idPattern: CHALLENGE_ID, maxItems: 200, maxBytes: 6000, normalize: normalizeChallenge },
       bucket: { idPattern: BUCKET_ID, maxItems: 300, maxBytes: 1000, normalize: normalizeBucket },
       motto: { idPattern: MOTTO_ID, maxItems: 100, maxBytes: 300, normalize: normalizeMotto },
+      project: { idPattern: PROJECT_ID, maxItems: 100, maxBytes: 16000, normalize: normalizeProject },
+      content: { idPattern: CONTENT_ID, maxItems: 2000, maxBytes: 900, normalize: normalizeContent },
+      vision: { idPattern: VISION_ID, maxItems: 100, maxBytes: 12000, normalize: normalizeVision },
+      program: { idPattern: PROGRAM30_ID, maxItems: 2, maxBytes: 14000, normalize: normalizeProgram30 },
     },
   },
   reflect: {
@@ -1000,6 +1147,8 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       letter: { idPattern: LETTER_ID, maxItems: 200, maxBytes: 13000, normalize: normalizeLetter },
       decision: { idPattern: DECISION_ID, maxItems: 500, maxBytes: 4500, normalize: normalizeDecision },
       week: { idPattern: WEEK_ID, maxItems: 1000, maxBytes: 2000, normalize: normalizeWeek },
+      ritual: { idPattern: RITUAL_ID, maxItems: 1200, maxBytes: 500, normalize: normalizeRitual },
+      yearend: { idPattern: YEAR_END_ID, maxItems: 100, maxBytes: 700, normalize: normalizeYearEnd },
     },
   },
   garage: {
@@ -1057,6 +1206,9 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       water: { idPattern: WATER_ID, maxItems: 4000, maxBytes: 60, normalize: normalizeWater },
       energy: { idPattern: ENERGY_ID, maxItems: 4000, maxBytes: 120, normalize: normalizeEnergy },
       pref: { idPattern: HEALTH_PREF_ID, maxItems: 1, maxBytes: 60, normalize: normalizeHealthPref },
+      wplan: { idPattern: WORKOUT_PLAN_ID, maxItems: 40, maxBytes: 500, normalize: normalizeWorkoutPlan },
+      wlog: { idPattern: WORKOUT_LOG_ID, maxItems: 10000, maxBytes: 500, normalize: normalizeWorkoutLog },
+      wpack: { idPattern: WORKOUT_PACKAGE_ID, maxItems: 100, maxBytes: 500, normalize: normalizeWorkoutPackage },
     },
   },
   mood: {

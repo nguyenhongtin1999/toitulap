@@ -28,7 +28,7 @@ export function MorningBriefingCard({ today, onOpen }: { today: string; onOpen: 
   const hour = new Date().getHours();
   const offKey = BRIEF_GROUPS.filter(([g]) => !groups[g][0]).map(([g]) => g).join(',');
   const items = useMemo(() => morningBriefing({ habits: habits.items, money: money.items, garage: garage.items, home: home.items, papers: papers.items, goals: goals.items, health: health.items, quit: quit.items, people: people.items, water: water.rows, waterGoal: water.goal }, today, hour, new Set(offKey.split(',').filter(Boolean) as BriefGroup[]), KIT_INFO),
-    [habits.items, money.items, garage.items, home.items, papers.items, goals.items, health.items, quit.items, water.rows, water.goal, today, hour, offKey]);
+    [habits.items, money.items, garage.items, home.items, papers.items, goals.items, health.items, quit.items, people.items, water.rows, water.goal, today, hour, offKey]);
   const offCount = offKey ? offKey.split(',').length : 0;
   if (![habits, money, garage, home, papers, goals, health, quit, people].every(s => s.ready)) return null;
   const title = hour < 12 ? 'Bản tin sáng' : 'Bản tin hôm nay';
