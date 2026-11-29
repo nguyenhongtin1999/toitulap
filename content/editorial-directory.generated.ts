@@ -23,6 +23,7 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
     {"id":"reflect","group":"Ghi chép & cảm xúc","label":"Ký ức","hint":"Ký ức, thư tương lai, quyết định"},
     {"id":"growth","group":"Học & tiến bộ","label":"Học tập","hint":"Sách, thẻ ôn, mục tiêu, thử thách"},
     {"id":"habits","group":"Học & tiến bộ","label":"Thói quen","hint":"Mỗi ngày một chút"},
+    {"id":"progress","group":"Học & tiến bộ","label":"Tiến độ","hint":"Điểm tuần, huy hiệu, cấp độ"},
     {"id":"coach","group":"Học & tiến bộ","label":"Cò Vàng","hint":"Trợ lý hành động"},
     {"id":"transport","group":"Đi lại, giấy tờ & sự cố","label":"Đi lại","hint":"Chủ động mỗi chuyến đi"},
     {"id":"pack","group":"Đi lại, giấy tờ & sự cố","label":"Soạn đồ","hint":"Mang đủ, không mang thừa"},

@@ -364,3 +364,77 @@
 .challenge-dots li[data-done]{background:#1f9d6b;border-color:#1f9d6b}
 .challenge-dots li[data-today]{outline:2px solid #e0a100;outline-offset:1px}
 .life-scale>div.people-date{grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:0}
+/* Điểm Tự Lập */
+.progress-hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:6px 0 4px;padding:18px;border-radius:24px;border:1px solid rgba(30,110,90,.14);background:linear-gradient(135deg,#e1f5ee,#e6efff);color:#173a33}
+.iphone-shell[data-theme="dark"] .progress-hero{background:linear-gradient(135deg,#183a33,#1d2b47);color:#e6f7f1;border-color:rgba(150,230,210,.15)}
+.progress-hero .habits-kicker{color:inherit;opacity:.7}
+.progress-hero h2{margin:2px 0 6px;font-size:1.3rem;font-weight:820;letter-spacing:-.02em}
+.progress-ring-wrap{position:relative;width:108px;height:108px;flex:none}
+.progress-ring-wrap>span{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;line-height:1}
+.progress-ring-wrap strong{font-size:2rem;font-weight:850;letter-spacing:-.03em}
+.progress-ring-wrap small{font-size:.72rem;opacity:.7;margin-top:2px}
+.progress-ring-wrap.small{width:58px;height:58px}
+.progress-ring-wrap.small strong{font-size:1.15rem}
+.score-ring{width:100%;height:100%}
+.score-ring circle{fill:none;stroke-width:10}
+.score-ring-track{stroke:rgba(20,60,50,.1)}
+.iphone-shell[data-theme="dark"] .score-ring-track{stroke:rgba(255,255,255,.12)}
+.score-ring-value{stroke:#1f9d6b;stroke-linecap:round}
+.progress-delta{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(40,60,80,.1);color:#4a5868;font-size:.76rem;font-weight:720}
+.progress-delta[data-up]{background:rgba(31,157,107,.14);color:#157452}
+.iphone-shell[data-theme="dark"] .progress-delta{color:#c4cfdc;background:rgba(255,255,255,.1)}
+.iphone-shell[data-theme="dark"] .progress-delta[data-up]{color:#8be3bd}
+.progress-level-line{display:flex;align-items:center;gap:5px;margin:8px 0 0;font-size:.84rem;opacity:.85}
+.progress-explain{margin:0 0 10px;font-size:.92rem;line-height:1.5}
+.progress-tip{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 13px;border-radius:16px;background:var(--life-tint);border:1px solid var(--life-border)}
+.progress-tip>span{display:grid;gap:3px;flex:1}
+.progress-tip strong{font-size:.88rem}
+.progress-tip small{font-size:.8rem;line-height:1.45;color:var(--life-muted)}
+.progress-tip button{display:inline-flex;align-items:center;gap:2px;flex:none}
+.score-areas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.score-areas li{display:grid;gap:7px;padding:12px 13px;border-radius:16px;background:var(--life-surface);border:1px solid var(--life-border)}
+.score-areas li>div{display:flex;align-items:center;gap:8px}
+.score-areas li>div strong{font-size:.92rem;font-weight:760}
+.score-areas li>div b{margin-left:auto;font-size:1.05rem;font-weight:820}
+.score-areas li[data-empty]>div b{font-size:.78rem;font-weight:650;color:var(--life-muted)}
+.score-areas li[data-empty] .ledger-bar{opacity:.5}
+.score-areas small{font-size:.78rem;line-height:1.45;color:var(--life-muted)}
+.score-weight{padding:1px 7px;border-radius:999px;background:var(--life-soft);font-size:.7rem;font-weight:700;color:var(--life-muted)}
+.progress-trend .growth-bar em{font-style:normal;font-size:.72rem;font-weight:750;min-height:1em}
+.badge-grid{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.badge-grid li{display:grid;align-content:start;gap:4px;padding:12px;border-radius:16px;background:var(--life-surface);border:1px solid var(--life-border);color:var(--life-muted)}
+.badge-grid li[data-unlocked]{background:linear-gradient(160deg,#fff6d6,#ffeec4);border-color:#f0d27a;color:#4a3a10}
+.iphone-shell[data-theme="dark"] .badge-grid li[data-unlocked]{background:linear-gradient(160deg,#3d3417,#352a12);border-color:#7a6326;color:#f7e7b4}
+.badge-grid strong{font-size:.86rem;font-weight:780;color:var(--life-text);line-height:1.3}
+.badge-grid li[data-unlocked] strong{color:inherit}
+.badge-grid small{font-size:.74rem;line-height:1.4}
+.badge-grid .ledger-bar{margin-top:4px}
+.badge-count{font-weight:700}
+.badge-medal{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--life-soft);color:var(--life-muted);margin-bottom:2px}
+.badge-grid li[data-unlocked] .badge-medal{background:#ffd51e;color:#5a4300}
+.level-ladder{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.level-ladder li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--life-border);background:var(--life-surface)}
+.level-ladder li>span:nth-child(2){display:grid;gap:2px;flex:1}
+.level-ladder strong{font-size:.9rem}
+.level-ladder small{font-size:.76rem;color:var(--life-muted)}
+.level-dot{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--life-soft);color:var(--life-muted)}
+.level-ladder li[data-state="past"] .level-dot{background:rgba(31,157,107,.16);color:#1f9d6b}
+.level-ladder li[data-state="now"]{border-color:#1f9d6b;background:rgba(31,157,107,.08)}
+.level-ladder li[data-state="now"] .level-dot{background:#1f9d6b;color:#fff}
+.level-ladder li[data-state="next"]{opacity:.7}
+.progress-toggle{margin:16px 2px 8px}
+.score-today-main{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left}
+.score-today-main>span:nth-child(2){display:grid;gap:2px;flex:1}
+.score-today-main strong{font-size:.95rem}
+.score-today-main small{font-size:.8rem;color:var(--life-muted)}
+.score-today .score-ring circle{stroke-width:11}
+/* Sao lưu các sổ */
+.life-backup .personal-prose h3{display:flex;align-items:center;gap:6px}
+.life-backup-books{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.life-backup-books li{display:grid;gap:1px;padding:8px 10px;border-radius:12px;background:var(--personal-soft,rgba(120,130,150,.1));font-size:12px}
+.life-backup-books small{color:var(--personal-muted);font-size:11px}
+.life-backup .personal-primary+.personal-primary{margin-top:8px}
+.life-backup-pick{cursor:pointer}
+.life-backup-plan{margin:4px 0 0!important;font-size:12px!important;font-weight:650}
+.life-backup-plan[data-problem],.life-backup-error{color:#b4372a}
+.sleep-bars.progress-trend{grid-template-columns:repeat(8,1fr);gap:5px}

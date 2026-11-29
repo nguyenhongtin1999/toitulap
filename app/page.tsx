@@ -50,6 +50,7 @@ import {HabitWorkspace} from "../components/habit-workspace";
 import {PeopleWorkspace} from "../components/people-workspace";
 import {GrowthWorkspace} from "../components/growth-workspace";
 import {ReflectWorkspace} from "../components/reflect-workspace";
+import {ProgressWorkspace} from "../components/progress-workspace";
 import type {HousingTarget} from '../lib/housing-types';
 import {MovingWorkspace} from "../components/moving-workspace";
 import type {WalletSourceRef} from "../lib/wallet-budget-types";
@@ -183,6 +184,7 @@ import {
   HeartHandshake,
   Sprout,
   BookHeart,
+  Trophy,
   Home,
   House,
   KeyRound,
@@ -233,6 +235,7 @@ type MiniAppId = "pets"
   | "people"
   | "growth"
   | "reflect"
+  | "progress"
   | "today"
   | "tasks"
   | "coach"
@@ -443,6 +446,7 @@ const miniAppIcons = {
   people: HeartHandshake,
   growth: Sprout,
   reflect: BookHeart,
+  progress: Trophy,
 } satisfies Record<MiniAppId, LucideIcon>;
 const miniApps: MiniApp[] = MINI_APP_DIRECTORY.map(app => ({...app, keywords: [...app.keywords], Icon: miniAppIcons[app.id]}));
 
@@ -2729,6 +2733,7 @@ function HomePage() {
     }catch(cause){if(latest)setQuickCaptures(latest);return {ok:false,message:cause instanceof Error?cause.message:'Chưa lưu được việc liên kết. Giữ phần đang nhập và thử lại.'};}
   };
   const renderMiniApp = (id: MiniAppId) => {
+    if(id==="progress")return <ProgressWorkspace key={`progress:${account.session.account?.id||'guest'}`} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} onOpenArea={area=>area==='home'?openMiniApp('homecare',undefined,undefined,undefined,{houseView:'chores'}):area==='health'?openMiniApp('health',undefined,undefined,undefined,{healthView:'records'}):openMiniApp(area==='learning'?'growth':area)}/>;
     if(id==="reflect")return <ReflectWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`reflect:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="growth")return <GrowthWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`growth:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="people")return <PeopleWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`people:${account.session.account?.id||'guest'}`} notify={setToast}/>;

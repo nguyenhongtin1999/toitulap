@@ -1,0 +1,225 @@
+// Điểm Tự Lập, cấp độ và huy hiệu (ported from the package's getSelfScore, levelFor and
+// computeAchievements). Everything is worked out on the device from the books the person keeps,
+// so nothing extra is stored or sent, and a book that is not used is simply left out.
+import type { Challenge, Chore, Debt, Expense, Habit, Income, LifeItem, SavingsJar, CategoryBudget, Book, Flashcard, Goal, BucketItem, Course, Decision, SleepLog, Appointment, SafetyCheck, Medication } from './life-spaces.ts';
+import { addDays, sleepMinutes, activeOn, medLogId } from './health-records.ts';
+import { longestStreak } from './habits.ts';
+
+export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood', readonly LifeItem[]>>;
+export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
+export const AREAS: { key: AreaKey; label: string; weight: number; app: string; tip: string }[] = [
+  { key: 'habits', label: 'Thói quen', weight: 30, app: 'habits', tip: 'Điểm danh một thói quen nhỏ hôm nay, kể cả khi chỉ làm phiên bản ngắn.' },
+  { key: 'money', label: 'Tiền bạc', weight: 20, app: 'money', tip: 'Ghi các khoản chi hôm nay và xem nhóm nào đang vượt nhịp ngân sách.' },
+  { key: 'home', label: 'Nhà cửa & việc nhà', weight: 20, app: 'homecare', tip: 'Chọn một việc nhà đến hạn, làm trong 15 phút rồi đánh dấu xong.' },
+  { key: 'health', label: 'Sức khoẻ', weight: 15, app: 'health', tip: 'Ghi giờ ngủ đêm qua và đánh dấu thuốc đã uống, nếu có.' },
+  { key: 'learning', label: 'Học & đọc', weight: 15, app: 'growth', tip: 'Đọc hoặc học 20 phút rồi ghi lại số phút.' },
+];
+
+const of = <T>(items: readonly LifeItem[] | undefined, kind: string) => (items ?? []).filter(item => item.kind === kind).map(item => ({ id: item.id, day: item.day, data: item.data as unknown as T }));
+const inRange = (day: string | null | undefined, from: string, to: string) => !!day && day >= from && day <= to;
+const pct = (n: number) => Math.max(0, Math.min(100, Math.round(n * 100)));
+const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ';
+export function mondayOf(day: string) {
+  const weekday = new Date(day + 'T00:00:00Z').getUTCDay();
+  return addDays(day, -((weekday + 6) % 7));
+}
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000);
+
+export type AreaScore = { key: AreaKey; label: string; weight: number; score: number | null; detail: string };
+export type WeekScore = { weekStart: string; weekEnd: string; total: number | null; areas: AreaScore[] };
+
+// One week, counted up to `today` when the week is still running.
+export function scoreWeek(books: ScoreBooks, weekStart: string, today: string): WeekScore {
+  const weekEnd = addDays(weekStart, 6), end = weekEnd < today ? weekEnd : today;
+  const scores: Record<AreaKey, { score: number | null; detail: string }> = {
+    habits: { score: null, detail: 'Chưa có thói quen nào để theo dõi.' },
+    money: { score: null, detail: 'Chưa có ngân sách hoặc khoản thu trong tháng để đối chiếu.' },
+    home: { score: null, detail: 'Không có việc nhà nào đến hạn trong tuần.' },
+    health: { score: null, detail: 'Chưa ghi giấc ngủ hay thuốc trong tuần.' },
+    learning: { score: null, detail: 'Chưa ghi phút đọc hay học trong tuần. Mốc tham khảo là 150 phút.' },
+  };
+  if (end >= weekStart) {
+    // Thói quen: lượt đã điểm danh trên lượt cần làm (mục tiêu tuần, hoặc mỗi ngày).
+    const checks = new Map<string, Set<string>>();
+    for (const c of of<{ habitId: string }>(books.habits, 'check')) if (c.day && inRange(c.day, weekStart, end)) {
+      if (!checks.has(c.data.habitId)) checks.set(c.data.habitId, new Set());
+      checks.get(c.data.habitId)!.add(c.day);
+    }
+    let need = 0, got = 0;
+    for (const h of of<Habit>(books.habits, 'habit')) {
+      if (h.data.createdDay > end) continue;
+      const from = h.data.createdDay > weekStart ? h.data.createdDay : weekStart, active = daysBetween(from, end) + 1;
+      const expected = h.data.weeklyTarget === null ? active : Math.min(h.data.weeklyTarget, active);
+      need += expected; got += Math.min(expected, checks.get(h.id)?.size ?? 0);
+    }
+    if (need) scores.habits = { score: pct(got / need), detail: `Đã điểm danh ${got}/${need} lượt cần làm trong tuần.` };
+
+    // Tiền bạc: chi trong các nhóm có ngân sách so với nhịp của tháng; nếu chưa đặt thì so với khoản thu.
+    const month = end.slice(0, 7), monthStart = month + '-01';
+    const expenses = of<Expense>(books.money, 'expense').filter(e => inRange(e.day, monthStart, end));
+    const budgets = of<CategoryBudget>(books.money, 'budget');
+    const income = of<Income>(books.money, 'income').filter(e => inRange(e.day, monthStart, end)).reduce((s, e) => s + e.data.amount, 0);
+    const spent = expenses.reduce((s, e) => s + e.data.amount, 0);
+    if (budgets.length) {
+      const limit = budgets.reduce((s, b) => s + b.data.limit, 0), cats = new Set(budgets.map(b => b.data.category));
+      const used = expenses.filter(e => cats.has(e.data.category)).reduce((s, e) => s + e.data.amount, 0);
+      const [y = 1970, m = 1] = month.split('-').map(Number), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const expected = Number(end.slice(8, 10)) / days, actual = used / limit;
+      scores.money = { score: actual <= expected ? 100 : Math.max(0, Math.round(100 - (actual - expected) * 100)), detail: `Nhóm có ngân sách: đã chi ${vnd(used)} / ${vnd(limit)}, ${actual <= expected ? 'đang trong nhịp tháng' : 'đang nhanh hơn nhịp tháng'}.` };
+    } else if (income > 0) {
+      scores.money = { score: Math.max(0, Math.min(100, Math.round(50 + (income - spent) / income * 100))), detail: `Từ đầu tháng: thu ${vnd(income)}, chi ${vnd(spent)}.` };
+    } else if (spent > 0) scores.money.detail = `Đã chi ${vnd(spent)} từ đầu tháng. Đặt ngân sách trong Ví tự lập để được chấm mảng này.`;
+
+    // Nhà cửa: việc nhà xong trong tuần trên tổng việc xong và việc đến hạn chưa làm.
+    let done = 0, due = 0;
+    for (const c of of<Chore>(books.chores, 'chore')) {
+      const finished = c.data.repeat === 'none' ? inRange(c.data.doneDate, weekStart, end) : inRange(c.data.lastDoneDate, weekStart, end) || inRange(c.data.prevLastDoneDate, weekStart, end);
+      if (finished) done++;
+      else if ((c.data.repeat !== 'none' || c.data.doneDate === null) && c.data.dueDate !== null && c.data.dueDate <= end) due++;
+    }
+    if (done + due) scores.home = { score: pct(done / (done + due)), detail: `Đã xong ${done} việc nhà, còn ${due} việc đến hạn chưa làm.` };
+
+    // Sức khoẻ: giấc ngủ trung bình so với 8 tiếng, và thuốc đã uống so với lịch.
+    const parts: number[] = [], notes: string[] = [];
+    const slept = of<SleepLog>(books.health, 'sleep').filter(s => inRange(s.day, weekStart, end)).map(s => sleepMinutes(s.data)).filter((m): m is number => m !== null);
+    if (slept.length) { const avg = slept.reduce((s, m) => s + m, 0) / slept.length; parts.push(Math.min(1, avg / 480)); notes.push(`ngủ trung bình ${Math.floor(avg / 60)} giờ ${String(Math.round(avg % 60)).padStart(2, '0')}`); }
+    const logs = new Set(of<unknown>(books.health, 'medlog').map(l => l.id));
+    let planned = 0, taken = 0;
+    for (const med of of<Medication>(books.health, 'med')) for (let day = weekStart; day <= end; day = addDays(day, 1)) {
+      if (!activeOn(med.data, day)) continue;
+      for (const slot of med.data.slots) { planned++; if (logs.has(medLogId(med.id, day, slot))) taken++; }
+    }
+    if (planned) { parts.push(taken / planned); notes.push(`uống thuốc ${taken}/${planned} lần theo lịch`); }
+    if (parts.length) scores.health = { score: pct(parts.reduce((s, p) => s + p, 0) / parts.length), detail: `Tuần này: ${notes.join(', ')}.` };
+
+    // Học & đọc: phút đọc sách và phút học, mốc 150 phút mỗi tuần.
+    const minutes = [...of<{ minutes: number }>(books.learning, 'read'), ...of<{ minutes: number }>(books.learning, 'practice')].filter(r => inRange(r.day, weekStart, end)).reduce((s, r) => s + r.data.minutes, 0);
+    if (minutes > 0) scores.learning = { score: Math.min(100, Math.round(minutes / 150 * 100)), detail: `Đã đọc và học ${minutes} phút trong tuần (mốc tham khảo 150 phút).` };
+  }
+  const areas = AREAS.map(a => ({ key: a.key, label: a.label, weight: a.weight, ...scores[a.key] }));
+  let weight = 0, sum = 0;
+  for (const a of areas) if (a.score !== null) { weight += a.weight; sum += a.score * a.weight; }
+  return { weekStart, weekEnd, total: weight ? Math.round(sum / weight) : null, areas };
+}
+
+export type SelfScore = WeekScore & { deltaPrev: number | null; strongest: AreaScore | null; weakest: AreaScore | null; explanation: string; trend: { weekStart: string; total: number | null }[] };
+export function selfScore(books: ScoreBooks, today: string, weeks = 8): SelfScore {
+  const monday = mondayOf(today);
+  const trend = Array.from({ length: weeks }, (_, i) => scoreWeek(books, addDays(monday, -7 * (weeks - 1 - i)), today));
+  const cur = trend[trend.length - 1]!, prev = trend[trend.length - 2];
+  const scored = cur.areas.filter((a): a is AreaScore & { score: number } => a.score !== null);
+  const strongest = scored.length >= 2 ? [...scored].sort((a, b) => b.score - a.score || b.weight - a.weight)[0]! : null;
+  const weakest = scored.length >= 2 ? [...scored].sort((a, b) => a.score - b.score || b.weight - a.weight)[0]! : null;
+  const deltaPrev = cur.total !== null && prev?.total != null ? cur.total - prev.total : null;
+  const explanation = cur.total === null
+    ? 'Tuần này chưa đủ dữ liệu. Điểm danh một thói quen, ghi một khoản chi hoặc giờ ngủ là điểm sẽ hiện ra.'
+    : strongest && weakest && strongest.key !== weakest.key
+      ? `“${strongest.label}” đang kéo điểm lên (${strongest.score}). “${weakest.label}” đang thấp nhất (${weakest.score}), cải thiện mảng này tăng điểm nhanh nhất.`
+      : `Mới có ${scored.length} mảng có dữ liệu. Ghi thêm ở các mảng còn trống để điểm phản ánh đủ tuần của bạn.`;
+  return { ...cur, deltaPrev, strongest, weakest, explanation, trend: trend.map(w => ({ weekStart: w.weekStart, total: w.total })) };
+}
+
+// Cấp độ: mỗi lần điểm danh thói quen hoặc thử thách là một điểm kinh nghiệm.
+export const LEVELS = [
+  { min: 0, name: 'Hạt mầm', desc: 'Mới gieo những thói quen đầu tiên' },
+  { min: 7, name: 'Mầm non', desc: 'Đã nảy mầm, giữ nhịp đều nhé' },
+  { min: 21, name: 'Cây con', desc: 'Ba tuần bền bỉ, rễ đã bám chắc' },
+  { min: 50, name: 'Cây xanh', desc: 'Tán lá đang xoè rộng mỗi ngày' },
+  { min: 100, name: 'Cây cổ thụ', desc: 'Một trăm lần điểm danh, vững như cổ thụ' },
+  { min: 200, name: 'Khu vườn rực rỡ', desc: 'Thói quen nở hoa thành lối sống' },
+] as const;
+export function levelOf(books: ScoreBooks) {
+  const xp = of<unknown>(books.habits, 'check').length + of<Challenge>(books.goals, 'challenge').reduce((s, c) => s + c.data.checkins.length, 0);
+  let index = 0;
+  LEVELS.forEach((level, i) => { if (xp >= level.min) index = i; });
+  const level = LEVELS[index]!, next = LEVELS[index + 1] ?? null;
+  return { xp, index, level, next, toNext: next ? next.min - xp : 0, progress: next ? Math.round((xp - level.min) / (next.min - level.min) * 100) : 100 };
+}
+
+export type BadgeGroup = 'habits' | 'money' | 'home' | 'health' | 'learning' | 'goals' | 'life' | 'score';
+export const BADGE_GROUPS: Record<BadgeGroup, string> = { habits: 'Thói quen', money: 'Tiền bạc', home: 'Nhà cửa', health: 'Sức khoẻ', learning: 'Học & đọc', goals: 'Mục tiêu', life: 'Đời sống', score: 'Điểm tuần' };
+export type Badge = { key: string; group: BadgeGroup; name: string; desc: string; current: number; target: number; unlocked: boolean };
+
+// Huy hiệu tính lại từ dữ liệu đang có mỗi lần mở, nên xoá dữ liệu thì huy hiệu liên quan cũng mất.
+export function badges(books: ScoreBooks, today: string, trend: { total: number | null }[]): Badge[] {
+  const list: Omit<Badge, 'unlocked'>[] = [];
+  const add = (group: BadgeGroup, key: string, name: string, desc: string, current: number, target: number) => list.push({ group, key, name, desc, current: Math.max(0, current), target });
+
+  const habitChecks = of<{ habitId: string }>(books.habits, 'check'), habits = of<Habit>(books.habits, 'habit');
+  const byHabit = new Map<string, Set<string>>(), byDay = new Map<string, Set<string>>();
+  for (const c of habitChecks) if (c.day) {
+    if (!byHabit.has(c.data.habitId)) byHabit.set(c.data.habitId, new Set()); byHabit.get(c.data.habitId)!.add(c.day);
+    if (!byDay.has(c.day)) byDay.set(c.day, new Set()); byDay.get(c.day)!.add(c.data.habitId);
+  }
+  const best = Math.max(0, ...[...byHabit.values()].map(longestStreak));
+  // Ngày trọn vẹn: mọi thói quen đã có vào ngày đó đều được điểm danh (cần từ 2 thói quen).
+  let perfect = 0;
+  for (const [day, done] of byDay) { const existing = habits.filter(h => h.data.createdDay <= day); if (existing.length >= 2 && existing.every(h => done.has(h.id))) perfect++; }
+  add('habits', 'habit-first', 'Bước đầu tiên', 'Điểm danh thói quen lần đầu.', habitChecks.length, 1);
+  add('habits', 'streak-7', 'Một tuần liền mạch', 'Giữ một thói quen 7 ngày liên tiếp.', best, 7);
+  add('habits', 'streak-21', 'Ba tuần bền bỉ', 'Giữ một thói quen 21 ngày liên tiếp.', best, 21);
+  add('habits', 'streak-66', 'Thành nếp', 'Giữ một thói quen 66 ngày liên tiếp.', best, 66);
+  add('habits', 'checks-100', 'Trăm lần điểm danh', 'Tổng cộng 100 lần điểm danh thói quen.', habitChecks.length, 100);
+  add('habits', 'perfect-1', 'Ngày trọn vẹn', 'Một ngày làm đủ mọi thói quen (từ 2 thói quen).', perfect, 1);
+  add('habits', 'perfect-7', 'Bảy ngày trọn vẹn', '7 ngày làm đủ mọi thói quen.', perfect, 7);
+
+  const expenses = of<Expense>(books.money, 'expense'), incomes = of<Income>(books.money, 'income'), budgets = of<CategoryBudget>(books.money, 'budget');
+  const moneyDays = new Set([...expenses, ...incomes].map(e => e.day));
+  let goodMonths = 0;
+  if (budgets.length) {
+    const cats = new Map(budgets.map(b => [b.data.category, b.data.limit])), months = new Set(expenses.map(e => e.day!.slice(0, 7)));
+    for (const month of months) {
+      if (month >= today.slice(0, 7)) continue;
+      const spent = new Map<string, number>();
+      for (const e of expenses) if (e.day!.startsWith(month) && cats.has(e.data.category)) spent.set(e.data.category, (spent.get(e.data.category) ?? 0) + e.data.amount);
+      if ([...cats].every(([cat, limit]) => (spent.get(cat) ?? 0) <= limit)) goodMonths++;
+    }
+  }
+  const owedDone = of<Debt>(books.money, 'debt').filter(d => d.data.kind === 'owe' && d.data.payments.reduce((s, p) => s + p.amount, 0) >= d.data.total).length;
+  add('money', 'expense-first', 'Ghi chép đầu tiên', 'Ghi khoản chi đầu tiên vào Ví.', expenses.length, 1);
+  add('money', 'money-days-30', 'Ba mươi ngày rõ tiền', 'Có ghi thu hoặc chi trong 30 ngày khác nhau.', moneyDays.size, 30);
+  add('money', 'budget-set', 'Có kế hoạch chi', 'Đặt ngân sách cho ít nhất một nhóm chi.', budgets.length, 1);
+  add('money', 'budget-month', 'Tháng trong ngân sách', 'Một tháng đã qua mà mọi nhóm đều không vượt ngân sách.', goodMonths, 1);
+  add('money', 'jar-full', 'Hũ đầy', 'Để dành đủ số mục tiêu của một hũ.', of<SavingsJar>(books.money, 'jar').filter(j => j.data.saved >= j.data.target).length, 1);
+  add('money', 'debt-free', 'Nhẹ gánh', 'Trả xong một khoản nợ.', owedDone, 1);
+  add('money', 'bills-10', 'Hoá đơn đều đặn', 'Ghi đã trả hoá đơn 10 lần.', of<unknown>(books.money, 'billpay').length, 10);
+
+  const chores = of<Chore>(books.chores, 'chore');
+  add('home', 'chores-3', 'Nhà có lịch', 'Lên lịch cho 3 việc nhà.', chores.length, 3);
+  add('home', 'safety-3', 'Nhà an toàn', 'Kiểm tra 3 mục an toàn trong Sổ nhà.', of<SafetyCheck>(books.home, 'safety').filter(s => s.data.status !== 'missing').length, 3);
+  add('home', 'meter-3', 'Theo dõi điện nước', 'Ghi chỉ số điện hoặc nước 3 tháng.', of<unknown>(books.home, 'meter').length, 3);
+  add('home', 'service-1', 'Xe được chăm', 'Ghi một lần bảo dưỡng xe.', of<unknown>(books.garage, 'service').length, 1);
+  add('home', 'papers-5', 'Giấy tờ gọn gàng', 'Lưu 5 mục bảo hành, bảo hiểm hoặc thẻ.', ['warranty', 'policy', 'card'].reduce((s, k) => s + of<unknown>(books.papers, k).length, 0), 5);
+
+  const sleeps = of<SleepLog>(books.health, 'sleep').map(s => sleepMinutes(s.data)).filter((m): m is number => m !== null);
+  add('health', 'sleep-7', 'Biết mình ngủ ra sao', 'Ghi giấc ngủ 7 đêm.', sleeps.length, 7);
+  add('health', 'sleep-good-7', 'Ngủ đủ giấc', '7 đêm ngủ từ 7 tiếng trở lên.', sleeps.filter(m => m >= 420).length, 7);
+  add('health', 'meds-30', 'Uống thuốc đúng giờ', 'Đánh dấu đã uống thuốc 30 lần.', of<unknown>(books.health, 'medlog').length, 30);
+  add('health', 'appt-1', 'Đi khám đúng hẹn', 'Đánh dấu xong một lịch khám.', of<Appointment>(books.health, 'appt').filter(a => a.data.done).length, 1);
+  add('health', 'mood-14', 'Hiểu cảm xúc', 'Ghi tâm trạng 14 ngày.', of<unknown>(books.mood, 'entry').length, 14);
+  add('health', 'evening-7', 'Khép lại ngày', 'Viết buổi tối 7 lần.', of<unknown>(books.evening, 'entry').length, 7);
+
+  const booksDone = of<Book>(books.learning, 'book').filter(b => b.data.status === 'done').length;
+  add('learning', 'book-1', 'Cuốn sách đầu tiên', 'Đọc xong một cuốn sách.', booksDone, 1);
+  add('learning', 'book-5', 'Kệ sách nhỏ', 'Đọc xong 5 cuốn sách.', booksDone, 5);
+  add('learning', 'read-600', 'Mười giờ đọc', 'Tổng cộng 600 phút đọc sách.', of<{ minutes: number }>(books.learning, 'read').reduce((s, r) => s + r.data.minutes, 0), 600);
+  add('learning', 'cards-100', 'Trí nhớ bền', 'Ôn thẻ ghi nhớ 100 lượt.', of<Flashcard>(books.learning, 'card').reduce((s, c) => s + c.data.reviews, 0), 100);
+  add('learning', 'course-1', 'Học đến nơi', 'Hoàn thành một khoá học.', of<Course>(books.learning, 'course').filter(c => c.data.status === 'done').length, 1);
+
+  const challenges = of<Challenge>(books.goals, 'challenge');
+  add('goals', 'goal-1', 'Về đích', 'Đạt một mục tiêu.', of<Goal>(books.goals, 'goal').filter(g => g.data.done).length, 1);
+  add('goals', 'challenge-1', 'Thử thách hoàn thành', 'Làm đủ số ngày của một thử thách.', challenges.filter(c => c.data.status === 'done' || c.data.checkins.length >= c.data.days).length, 1);
+  add('goals', 'bucket-1', 'Đã trải nghiệm', 'Làm được một điều trong danh sách muốn trải nghiệm.', of<BucketItem>(books.goals, 'bucket').filter(b => b.data.doneOn).length, 1);
+
+  add('life', 'memory-10', 'Người giữ ký ức', 'Cất 10 ký ức.', of<unknown>(books.reflect, 'memory').length, 10);
+  add('life', 'letter-1', 'Gửi mình tương lai', 'Viết một lá thư cho tương lai.', of<unknown>(books.reflect, 'letter').length, 1);
+  add('life', 'decision-review-1', 'Nhìn lại để khôn hơn', 'Nhìn lại một quyết định đã ghi.', of<Decision>(books.reflect, 'decision').filter(d => d.data.reviewedOn).length, 1);
+  add('life', 'week-4', 'Bốn tuần tổng kết', 'Viết tổng kết 4 tuần.', of<unknown>(books.reflect, 'week').length, 4);
+  add('life', 'contact-10', 'Giữ kết nối', 'Ghi 10 lần liên lạc với người thân, bạn bè.', of<unknown>(books.people, 'contact').length, 10);
+
+  let run = 0, bestRun = 0;
+  for (const w of trend) { run = w.total !== null && w.total >= 70 ? run + 1 : 0; bestRun = Math.max(bestRun, run); }
+  add('score', 'score-70', 'Tuần vững vàng', 'Một tuần đạt Điểm Tự Lập từ 70 (trong 8 tuần gần nhất).', trend.some(w => w.total !== null && w.total >= 70) ? 1 : 0, 1);
+  add('score', 'score-70-4', 'Bốn tuần vững vàng', '4 tuần liền đạt từ 70 điểm.', bestRun, 4);
+  return list.map(b => ({ ...b, current: Math.min(b.current, b.target), unlocked: b.current >= b.target }));
+}

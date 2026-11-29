@@ -5,21 +5,23 @@ import { LifeSpaceStore, lifeDeviceKey, type LifeSnapshot } from '../lib/life-sy
 import type { LifeChange } from '../lib/life-spaces';
 
 const stores = new Map<string, LifeSpaceStore>();
+// The shared store for one space and owner, also used by backup and restore.
+export function lifeStoreFor(space: string, owner: string, member: boolean) {
+  const key = `${space}|${owner}`;
+  let found = stores.get(key);
+  if (!found) { found = new LifeSpaceStore(space, owner, member); stores.set(key, found); }
+  return found;
+}
+export const lifeOwner = (account: ReturnType<typeof useAccount>) => account.isMember && account.session.account?.id ? account.session.account.id : 'guest';
 const loading: LifeSnapshot = { items: [], mode: 'unknown', status: 'idle', message: '', pending: 0, ready: false };
 const noop = () => () => {};
 
 // One store per space and owner, shared by every screen that shows the same records.
 export function useLifeSpace(space: string) {
   const account = useAccount();
-  const owner = account.isMember && account.session.account?.id ? account.session.account.id : 'guest';
+  const owner = lifeOwner(account);
   const member = owner !== 'guest';
-  const store = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    const key = `${space}|${owner}`;
-    let found = stores.get(key);
-    if (!found) { found = new LifeSpaceStore(space, owner, member); stores.set(key, found); }
-    return found;
-  }, [space, owner, member]);
+  const store = useMemo(() => typeof window === 'undefined' ? null : lifeStoreFor(space, owner, member), [space, owner, member]);
   const snapshot = useSyncExternalStore(store?.subscribe ?? noop, store?.snapshot ?? (() => loading), () => loading);
   useEffect(() => {
     if (!store) return;

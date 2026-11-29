@@ -14,10 +14,11 @@ import { HealthTodayCard } from './health-records';
 import { PeopleTodayCard } from './people-workspace';
 import { GrowthTodayCard } from './growth-workspace';
 import { ReflectTodayCard } from './reflect-workspace';
+import { SelfScoreTodayCard } from './progress-workspace';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
-export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople, onOpenGrowth, onOpenReflect }: { today: string; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (target: DueTarget) => void; onOpenHealth: () => void; onOpenPeople: () => void; onOpenGrowth: () => void; onOpenReflect: () => void }) {
+export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople, onOpenGrowth, onOpenReflect, onOpenProgress }: { today: string; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (target: DueTarget) => void; onOpenHealth: () => void; onOpenPeople: () => void; onOpenGrowth: () => void; onOpenReflect: () => void; onOpenProgress: () => void }) {
   const habits = useLifeSpace('habits'), chores = useLifeSpace('chores');
   const [notice, setNotice] = useState('');
   const habitList = useMemo(() => habitViews(habits.items, today), [habits.items, today]);
@@ -33,6 +34,7 @@ export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney
     <PeopleTodayCard today={today} onOpen={onOpenPeople} />
     <GrowthTodayCard today={today} onOpen={onOpenGrowth} />
     <ReflectTodayCard today={today} onOpen={onOpenReflect} />
+    <SelfScoreTodayCard today={today} onOpen={onOpenProgress} />
     {habitList.length ? <div className="today-daily-card">
       <header><span><Repeat size={17} aria-hidden="true" />Thói quen hôm nay</span><strong>{done}/{habitList.length}</strong></header>
       <ul>{habitList.map(view => <li key={view.id} data-tone={view.habit.tone}>

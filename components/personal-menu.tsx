@@ -9,6 +9,10 @@ import {OfflineKitExport} from "./offline-kit-export";
 import {PrivacyInformation} from './privacy-information';
 import {AccountDeletion} from './account-deletion';
 import {DataRestore} from "./data-restore";
+import {LifeBooksBackup} from "./life-backup";
+import {lifeOwner} from "./use-life-space";
+import {exportLifeSpaces} from "../lib/life-sync";
+import {LIFE_SPACES} from "../lib/life-spaces";
 import {ChecklistSurveyProfile} from "./checklist-surveys";
 import {LAUNDRY_EDITORIAL_ADMIN_PATH,LAUNDRY_EDITORIAL_PAGE} from "../lib/laundry-editorial";
 import {isNativeEditorialClient} from "../lib/editorial-client";
@@ -169,7 +173,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     } catch { notify("Chưa lưu được cẩm nang. Kiểm tra dung lượng và thử lại."); }
   };
   const exportData = () => {
-    try { downloadFile(JSON.stringify({ app: "Tôi Tự Lập", formatVersion: 1, exportedAt: new Date().toISOString(), data: readAppData(appStorage), deviceTools: readLifeDevice(account.session.account?.id || "guest") }, null, 2), "toi-tu-lap-du-lieu.json", "application/json"); notify("Đã tạo bản xuất dữ liệu. Kiểm tra mục Tải xuống."); }
+    try { downloadFile(JSON.stringify({ app: "Tôi Tự Lập", formatVersion: 1, exportedAt: new Date().toISOString(), data: readAppData(appStorage), deviceTools: readLifeDevice(account.session.account?.id || "guest"), lifeSpaces: exportLifeSpaces(lifeOwner(account), Object.keys(LIFE_SPACES)) }, null, 2), "toi-tu-lap-du-lieu.json", "application/json"); notify("Đã tạo bản xuất dữ liệu. Kiểm tra mục Tải xuống."); }
     catch { notify("Chưa xuất được dữ liệu trên trình duyệt này."); }
   };
   const saveFeedback = () => {
@@ -282,7 +286,8 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     {view === "data" && <>
       <div className="personal-page-intro"><h2>Dữ liệu, bạn giữ quyền.</h2><p>Quản lý dữ liệu của Tôi Tự Lập trong {storagePlace}.</p></div>
       <section className="personal-storage"><HardDrive size={25} /><strong>{(storageInfo.bytes / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}<small> KB</small></strong><span>{storageInfo.count} nhóm dữ liệu ứng dụng</span><p>Dung lượng dữ liệu hiện có, không bao gồm ảnh tài khoản và tệp đã tải.</p></section>
-      <Section title="BẢN XUẤT CỦA BẠN"><article className="personal-prose"><h3>Xuất dữ liệu dạng JSON</h3><p>Gồm checklist, ghi chú, mục đã lưu và cài đặt hiện có. Tệp có thể chứa nội dung cá nhân, hãy cất ở nơi phù hợp. Bạn có thể nhập lại từng nhóm có xem trước bên dưới.</p><button className="personal-primary" onClick={exportData}><Download size={17} />Xuất dữ liệu</button></article></Section>
+      <Section title="BẢN XUẤT CỦA BẠN"><article className="personal-prose"><h3>Xuất dữ liệu dạng JSON</h3><p>Gồm checklist, ghi chú, mục đã lưu, cài đặt và các sổ ghi chép hiện có. Tệp có thể chứa nội dung cá nhân, hãy cất ở nơi phù hợp. Bạn có thể nhập lại từng nhóm có xem trước bên dưới.</p><button className="personal-primary" onClick={exportData}><Download size={17} />Xuất dữ liệu</button></article></Section>
+      <LifeBooksBackup/>
       <AccountDeletion/>
       <p className="personal-caption">Phiên Focus giữ riêng trên thiết bị này, không nằm trong bản sao lưu hay đồng bộ tài khoản. Phần chuẩn bị chỗ làm và nơi cất đồ được giữ trong dữ liệu Nhà ở.</p><DataRestore/><Section title="XÓA DỮ LIỆU"><article className="personal-prose"><h3>Bắt đầu lại trong {storagePlace}</h3><p>Xóa checklist, ghi chú, tùy chọn, mục đã lưu và bản đọc ngoại tuyến trong ứng dụng. {account.isMember ? "Thao tác được đồng bộ và áp dụng cho tài khoản trên các thiết bị. Tài khoản đăng ký vẫn còn." : "Chỉ áp dụng cho dữ liệu xem thử trên trình duyệt này."} Bản công cụ lưu riêng trên thiết bị này cũng sẽ bị xóa. Bản lưu riêng trên thiết bị khác và tệp đã tải về không bị xóa.</p>{!confirmDelete ? <button className="personal-danger-button" onClick={() => setConfirmDelete(true)}><Trash2 size={16} />Xóa dữ liệu ứng dụng…</button> : <div className="personal-confirm"><label>Không thể hoàn tác. Nhập <strong>XÓA</strong> để xác nhận.<input aria-label="Nhập XÓA để xác nhận" value={deleteWord} onChange={event => setDeleteWord(event.target.value)} autoComplete="off" /></label><div className="personal-button-pair"><button onClick={() => { setConfirmDelete(false); setDeleteWord(""); }}>Hủy</button><button disabled={deleteWord !== "XÓA"} onClick={async () => { try { clearAppData(appStorage); await account.flush(); clearLifeDevice(account.session.account?.id || "guest"); const prefix=pendingPrefix(account.session.account?.id||"guest");for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key); window.location.reload(); } catch { notify("Chưa xóa xong. Kiểm tra thông báo đồng bộ và thử lại."); } }}>Xóa vĩnh viễn</button></div></div>}</article></Section>
     </>}
