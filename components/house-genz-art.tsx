@@ -1,7 +1,7 @@
 import type {HouseSpace,HouseView} from '../lib/house-types';
 
 export type HouseArtKind=Exclude<HouseView,'home'>;
-const stickerText:Record<HouseArtKind|'home',string[]>={home:['NHÀ','CÓ GU'],decor:['GÓC','CÓ GU'],clean:['DỌN','NHẸ'],organize:['SẮP','GỌN'],essentials:['ĐỦ','DÙNG'],objects:['THỬ','MÀU'],chores:['TỪNG','CHÚT'],fix:['BIẾT','DỪNG'],guides:['MẸO','NHỎ']};
+const stickerText:Record<HouseArtKind|'home',string[]>={home:['NHÀ','CÓ GU'],decor:['GÓC','CÓ GU'],clean:['DỌN','NHẸ'],organize:['SẮP','GỌN'],essentials:['ĐỦ','DÙNG'],objects:['THỬ','MÀU'],chores:['TỪNG','CHÚT'],homebook:['SỔ','NHÀ'],fix:['BIẾT','DỪNG'],guides:['MẸO','NHỎ']};
 export function HouseSticker({kind='home'}:{kind?:HouseArtKind|'home'}){
  const round=['clean','essentials','chores'].includes(kind);
  const path=round?'M28 19C40 6 60 7 73 17C94 4 123 16 122 35C145 51 134 76 117 81C119 106 88 112 72 99C47 112 22 99 23 80C2 69 3 42 25 35C18 27 21 21 28 19Z':'M21 17H123V29H134V83H123V97H21V83H10V29H21Z';

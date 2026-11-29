@@ -1,9 +1,11 @@
-export type PapersTool='forms'|'vault'|'dossiers'|'expiry'|'copies'|'study'|'work'|'housing'|'learn';
+export type PapersTool='forms'|'vault'|'dossiers'|'expiry'|'warranty'|'digital'|'copies'|'study'|'work'|'housing'|'learn';
 export const PAPERS_APPS:{id:PapersTool;title:string;note:string;tone:string}[]=[
  {id:'forms',title:'Mẫu điền',note:'Điền, lưu nháp, xem trước và in',tone:'blue'},
  {id:'vault',title:'Tủ giấy tờ',note:'Nhớ loại giấy và nơi cất',tone:'blue'},
  {id:'dossiers',title:'Hồ sơ',note:'Chuẩn bị theo thủ tục',tone:'teal'},
  {id:'expiry',title:'Lịch hạn',note:'Ngày bạn ghi, việc cần xem',tone:'red'},
+ {id:'warranty',title:'Bảo hành & thẻ',note:'Bảo hành, bảo hiểm, thẻ thành viên',tone:'teal'},
+ {id:'digital',title:'Di sản số',note:'Tài khoản và người tin cậy',tone:'violet'},
  {id:'copies',title:'Bản sao',note:'Photo, chứng thực, bản điện tử',tone:'violet'},
  {id:'study',title:'Đi học',note:'Nhập học và hồ sơ học tập',tone:'orange'},
  {id:'work',title:'Đi làm',note:'Phỏng vấn, nhận việc, hợp đồng',tone:'slate'},

@@ -47,7 +47,7 @@ test('export retains full notes, real checked steps, inventory and manual cost r
  const text=houseExport(os,looks,essentials,objects,[...clean,...organize],spaces);assert.ok(text.includes(os.project.name));assert.ok(text.includes(os.project.note));assert.ok(text.includes('Phí lắp đặt × 2: Chưa biết giá'));assert.ok(text.includes('Đã có, không tính mua mới'));assert.ok(text.includes(clean[0].steps[0]));assert.ok(!text.includes(clean[0].steps[1]));assert.ok(text.includes('Đèn pin khi cần: Đã có'));
 });
 test('all visible catalog routes, rooms, steps, images and suggested objects resolve',()=>{
- assert.equal(apps.length,8);assert.equal(looks.length,12);assert.equal(essentials.length,35);assert.equal(guides.length,24);
+ assert.equal(apps.length,9);assert.equal(looks.length,12);assert.equal(essentials.length,35);assert.equal(guides.length,24);
  for(const space of spaces){assert.ok(looks.some(l=>l.space===space.id),space.id);assert.ok(clean.some(p=>p.space===space.id),space.id);assert.ok(organize.some(p=>p.space===space.id),space.id);}
  for(const look of looks){assert.ok(existsSync(new URL('../public'+look.image,import.meta.url)),look.id);for(const id of look.objects)assert.ok(objects.some(o=>o.id===id),id);}
  for(const guide of guides)assert.ok(apps.some(a=>a.id===guide.target),guide.id);

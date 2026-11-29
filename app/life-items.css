@@ -282,3 +282,29 @@
 .pet-doses{display:flex;flex-wrap:wrap;gap:4px 16px}
 .pet-doses .dose-row{width:auto;min-height:40px}
 .records-summary{margin:8px 0 12px;padding:12px 14px;border-radius:14px;background:var(--life-soft,#eef1f6);font:inherit;font-size:.86rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Sổ xe */
+.records-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 2px 8px}
+.records-head h3{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:1.05rem;font-weight:800}
+.records-head span{font-size:.76rem;color:var(--life-muted)}
+.vehicle-book{margin:0 0 18px}
+.vehicle-card{display:grid;gap:10px}
+.vehicle-km{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--life-soft)}
+.vehicle-km>span{flex:1;display:grid;gap:1px}
+.vehicle-km small{font-size:.74rem;color:var(--life-muted)}
+.vehicle-km strong{font-size:1.1rem;font-weight:800}
+.vehicle-km .life-secondary{min-height:38px;padding:0 12px;font-size:.84rem}
+.vehicle-due{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px}
+.vehicle-due>span:first-child{display:grid;gap:1px;min-width:0}
+.vehicle-due strong{font-size:.9rem}
+.vehicle-due small{font-size:.76rem;color:var(--life-muted)}
+.records-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:var(--life-soft)}
+.records-row>span{display:grid;gap:2px;min-width:0}
+.records-row strong{font-size:.9rem;font-weight:700}
+.records-row small{font-size:.76rem;color:var(--life-muted)}
+.price-book{margin:18px 0 8px}
+.price-search{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.legacy-intro p strong{color:var(--life-text)}
+.records-plain button.dose-row{justify-content:flex-start;gap:11px;padding:8px 12px}
+.life-records .life-text-button{border:0;background:none;padding:6px 2px;color:var(--life-accent,#254fd8);font-weight:740;font-size:.88rem;display:inline-flex;align-items:center;gap:5px}
+.life-records .life-secondary{font-weight:720}

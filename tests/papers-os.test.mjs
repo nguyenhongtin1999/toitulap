@@ -43,7 +43,7 @@ test('Spotlight finds accent-insensitive contents but not archive',()=>{
  assert.equal(papersView('removed-app'),'home');assert.equal(papersView('housing'),'housing');
 });
 test('catalog keeps sourced procedures separate from receiving-institution-dependent dossiers',()=>{
- assert.equal(PAPERS_APPS.length,9);assert.equal(PAPER_TEMPLATES.length,12);assert.equal(PAPER_GUIDES.length,16);
+ assert.equal(PAPERS_APPS.length,11);assert.equal(PAPER_TEMPLATES.length,12);assert.equal(PAPER_GUIDES.length,16);
  assert.equal(PAPER_TEMPLATES.filter(t=>t.group==='Thủ tục').length,5);
  for(const t of PAPER_TEMPLATES){assert.equal(new Set(t.items.map(i=>i.id)).size,t.items.length);if(t.group==='Thủ tục')assert.ok(t.sources.length);for(const s of t.sources){const u=new URL(s.url);assert.ok(u.protocol==='https:'&&(u.hostname.endsWith('.gov.vn')||u.hostname==='xaydungchinhsach.chinhphu.vn'));}}
 });

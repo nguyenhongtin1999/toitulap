@@ -5,7 +5,7 @@ export const TRANSPORT_APPS:{id:TransportTool;title:string;note:string;tone:stri
  {id:'trip',title:'Chuyến đi',note:'Xăng, điện, vé & dự phòng',tone:'blue'},
  {id:'repair',title:'Sửa xe',note:'Tách từng khoản báo giá',tone:'teal'},
  {id:'incident',title:'Sự cố',note:'An toàn trước, xe sau',tone:'red'},
- {id:'garage',title:'Xe của tôi',note:'Mốc chăm sóc do bạn đặt',tone:'violet'},
+ {id:'garage',title:'Xe của tôi',note:'Sổ xe, bảo dưỡng, mốc km, xăng',tone:'violet'},
  {id:'transit',title:'Công cộng',note:'Tuyến, chuyến cuối & vé',tone:'blue'},
  {id:'prepare',title:'Trước khi đi',note:'Một lượt kiểm tra vừa đủ',tone:'teal'},
  {id:'learn',title:'Cẩm nang',note:'Việc nhỏ giúp đi chủ động',tone:'amber'},

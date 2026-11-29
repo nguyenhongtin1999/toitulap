@@ -9,13 +9,13 @@ import { choreChange, choreViews, lastDoneViews, toggleChore } from '../lib/chor
 import { EVENING_KINDS, emptyEvening, eveningChange, eveningDone, eveningFor, recentEvenings, suggestedKind, type EveningEntry, type EveningKind } from '../lib/evening';
 import { choreMeta } from './chore-board';
 import { QuickLog } from './quick-log';
-import { DueSoonCard } from './commitments-workspace';
+import { DueSoonCard, type DueTarget } from './commitments-workspace';
 import { HealthTodayCard } from './health-records';
 import { PeopleTodayCard } from './people-workspace';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
-export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople }: { today: string; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (tool: 'recurring' | 'debt') => void; onOpenHealth: () => void; onOpenPeople: () => void }) {
+export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople }: { today: string; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (target: DueTarget) => void; onOpenHealth: () => void; onOpenPeople: () => void }) {
   const habits = useLifeSpace('habits'), chores = useLifeSpace('chores');
   const [notice, setNotice] = useState('');
   const habitList = useMemo(() => habitViews(habits.items, today), [habits.items, today]);
@@ -26,7 +26,7 @@ export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney
   const say = (result: { ok: boolean; reason?: string }, message: string) => setNotice(result.ok ? message : result.reason || 'Chưa lưu được.');
   return <section className="today-daily" aria-label="Việc hằng ngày">
     <QuickLog today={today} compact />
-    <DueSoonCard today={today} onOpen={onOpenMoney} />
+    <DueSoonCard today={today} onOpen={onOpenMoney} scope="all" />
     <HealthTodayCard today={today} onOpen={onOpenHealth} />
     <PeopleTodayCard today={today} onOpen={onOpenPeople} />
     {habitList.length ? <div className="today-daily-card">

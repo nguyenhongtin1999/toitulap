@@ -1,4 +1,4 @@
-import {House,Images,SprayCan,PackageCheck,Boxes,LampDesk,ListChecks,ShieldCheck,BookOpen,BedDouble,Table2,Armchair,UtensilsCrossed,DoorOpen,Bath,Flower2,Sun} from 'lucide-react';
+import {House,Images,SprayCan,PackageCheck,Boxes,LampDesk,ListChecks,ShieldCheck,BookOpen,NotebookTabs,BedDouble,Table2,Armchair,UtensilsCrossed,DoorOpen,Bath,Flower2,Sun} from 'lucide-react';
 import type {HouseSpace,HouseView} from '../lib/house-types';
 export type {HouseView} from '../lib/house-types';
 export const HOUSE_SPACES:{id:HouseSpace;title:string;Icon:typeof House}[]=[
@@ -11,6 +11,7 @@ export const HOUSE_APPS:{id:Exclude<HouseView,'home'>;title:string;note:string;I
  {id:'organize',title:'Sắp xếp',note:'Đồ có nơi quay về',Icon:Boxes,tone:'violet'},
  {id:'objects',title:'Trang trí',note:'Moodboard và dự tính',Icon:LampDesk,tone:'coral'},
  {id:'chores',title:'Việc nhà',note:'Việc định kỳ & lần cuối làm',Icon:ListChecks,tone:'mint'},
+ {id:'homebook',title:'Sổ nhà',note:'Sửa chữa, điện nước, an toàn, thuê nhà',Icon:NotebookTabs,tone:'blue'},
  {id:'fix',title:'Xử lý nhỏ',note:'Biết khi nào cần giúp',Icon:ShieldCheck,tone:'coral'},
  {id:'guides',title:'Cẩm nang',note:'Mẹo cho nơi mình ở',Icon:BookOpen,tone:'violet'}
 ];

@@ -37,6 +37,7 @@ export const LifeSaveStatus=({group})=>h('div',{'data-save-group':group},'Lưu t
   await writeFile(account,`export const useAccount=()=>({session:{account:null}});`);
   await writeFile(dialog,`import {createElement as h} from ${JSON.stringify(react)};
 export const LifeDialog=({title,onClose,children,className,scrollBody,initialFocus})=>h('section',{className,role:'dialog','data-scroll-body':scrollBody,'data-initial-focus':initialFocus},h('h3',null,title),h('button',{'aria-label':'Đóng',onClick:onClose},'Đóng'),children);`);
+  const priceBook=dir+'/price-book.mjs';await writeFile(priceBook,`import {createElement as h} from ${JSON.stringify(react)};export const PriceBook=()=>h('section',{'data-test-price-book':true},'Sổ giá chợ');`);
   const outfile=dir+'/smoke.mjs';
   await build({entryPoints:[new URL('./shopping-ui-smoke.tsx',import.meta.url).pathname],outfile,bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',logLevel:'warning',plugins:[{name:'shopping-controller',setup(b){
    b.onResolve({filter:/node_modules\/react\/index\.js$/},a=>({path:a.path,external:true}));
@@ -44,6 +45,7 @@ export const LifeDialog=({title,onClose,children,className,scrollBody,initialFoc
    b.onResolve({filter:/(^|\/)life-workspace$/},()=>({path:life}));
    b.onResolve({filter:/(^|\/)account-provider$/},()=>({path:account}));
    b.onResolve({filter:/(^|\/)life-dialog$/},()=>({path:dialog}));
+   b.onResolve({filter:/(^|\/)price-book$/},()=>({path:priceBook}));
   }}]});
   const result=await promisify(execFile)(process.execPath,[outfile],{cwd:new URL('../',import.meta.url),maxBuffer:1024*1024});
   console.log(result.stdout.trim());

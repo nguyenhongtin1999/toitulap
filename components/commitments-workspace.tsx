@@ -8,6 +8,12 @@ import { EXPENSE_CATEGORIES, INSTALLMENT_PLATFORMS, type LifeChange, type LifeIt
 import { amountOf, vnd } from '../lib/ledger';
 import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, debtOrder, debtViews, dueSoon, installmentChange, installmentDue, jarChange, jarViews, monthlyCommitments, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type Debt, type DebtView, type DueState, type Installment, type JarView, type SubView, type Subscription } from '../lib/commitments';
 import { dayKey } from '../lib/habits';
+import { garageDue } from '../lib/vehicle-book';
+import { homeDue } from '../lib/home-book';
+import { papersDue } from '../lib/papers-book';
+import { KIT_ITEMS } from '../content/home-book';
+
+const KIT_DUE_INFO = Object.fromEntries(Object.entries(KIT_ITEMS).map(([k, v]) => [k, { name: v.name, recommended: v.recommended }]));
 
 type Category = typeof EXPENSE_CATEGORIES[number];
 type Notify = (message: string) => void;
@@ -321,13 +327,24 @@ export function SavingsJars({ notify }: { notify: Notify }) {
 }
 
 // ---------------------------------------------------------------- Sắp đến hạn (Hôm nay và Ví)
-export function DueSoonCard({ today, onOpen, horizon = 3 }: { today: string; onOpen: (tool: 'recurring' | 'debt') => void; horizon?: number }) {
-  const money = useLifeSpace('money');
-  const list = useMemo(() => dueSoon(money.items, today, horizon), [money.items, today, horizon]);
+export type DueTarget = 'recurring' | 'debt' | 'garage' | 'home' | 'papers';
+type AnyDue = { key: string; title: string; detail: string; due: DueState; target: DueTarget };
+// Ví shows money only; Hôm nay also gathers vehicle papers and care, the home book and paper expiries.
+export function DueSoonCard({ today, onOpen, horizon = 3, scope = 'money' }: { today: string; onOpen: (target: DueTarget) => void; horizon?: number; scope?: 'money' | 'all' }) {
+  const money = useLifeSpace('money'), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers');
+  const list = useMemo(() => {
+    const rows: AnyDue[] = dueSoon(money.items, today, horizon).map(d => ({ key: d.key + d.kind, title: d.title, detail: vnd(d.amount), due: d.due, target: d.tool }));
+    if (scope === 'all') {
+      rows.push(...garageDue(garage.items, today).map(d => ({ ...d, target: 'garage' as const })));
+      rows.push(...homeDue(home.items, today, KIT_DUE_INFO).map(d => ({ ...d, target: 'home' as const })));
+      rows.push(...papersDue(papers.items, today).map(d => ({ ...d, target: 'papers' as const })));
+    }
+    return rows.sort((a, b) => a.due.daysLeft - b.due.daysLeft || a.title.localeCompare(b.title, 'vi'));
+  }, [money.items, garage.items, home.items, papers.items, today, horizon, scope]);
   if (!money.ready || !list.length) return null;
   return <section className="today-daily-card due-soon" aria-labelledby="due-soon-title">
     <header><span id="due-soon-title"><CalendarClock size={17} aria-hidden="true" />Sắp đến hạn</span><strong>{list.length}</strong></header>
-    <ul>{list.slice(0, 5).map(item => <li key={item.key + item.kind}><button type="button" onClick={() => onOpen(item.tool)}><span className="due-soon-text"><strong>{item.title}</strong><small>{vnd(item.amount)}</small></span><DueChip due={item.due} /><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
-    {list.length > 5 && <p className="life-caption">Và {list.length - 5} khoản khác.</p>}
+    <ul>{list.slice(0, 6).map(item => <li key={item.key}><button type="button" onClick={() => onOpen(item.target)}><span className="due-soon-text"><strong>{item.title}</strong>{item.detail && <small>{item.detail}</small>}</span><DueChip due={item.due} /><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
+    {list.length > 6 && <p className="life-caption">Và {list.length - 6} khoản khác.</p>}
   </section>;
 }

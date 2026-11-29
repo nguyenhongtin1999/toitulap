@@ -1,4 +1,4 @@
-export type HouseView='home'|'decor'|'clean'|'essentials'|'organize'|'objects'|'chores'|'fix'|'guides';
+export type HouseView='home'|'decor'|'clean'|'essentials'|'organize'|'objects'|'chores'|'homebook'|'fix'|'guides';
 export type HouseSpace='bedroom'|'desk'|'porch'|'living'|'kitchen'|'entry'|'bath'|'balcony';
 export type HouseItemStatus='have'|'need'|'later';
 export type HouseCostItem={id:string;name:string;quantity:number;price:string;owned:boolean};

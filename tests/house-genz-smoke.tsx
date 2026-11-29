@@ -31,7 +31,7 @@ for(const space of HOUSE_SPACES){
  assert.ok(html.includes(`data-house-room="${space.id}"`));assert.ok(html.includes(space.title));
 }
 const apps=HouseGenZApps({onNavigate:id=>events.push(id)});
-for(const button of controls(apps))button.props.onClick();assert.deepEqual(events.splice(0),['decor','clean','organize','essentials','objects','chores','fix','guides']);
+for(const button of controls(apps))button.props.onClick();assert.deepEqual(events.splice(0),['decor','clean','organize','essentials','objects','chores','homebook','fix','guides']);
 const look=HOUSE_LOOKS[1],decor=HouseGenZDecor({look,pinned:true,onOpen:item=>events.push('open:'+item.id),onPin:()=>events.push('pin'),onStudio:()=>events.push('objects')});
 for(const button of controls(decor))button.props.onClick();assert.deepEqual(events.splice(0),['pin','open:'+look.id,'open:'+look.id,'objects']);
 assert.equal(controls(decor).find(b=>b.props['aria-pressed'])!.props['aria-label'],'Bỏ ghim '+look.title);

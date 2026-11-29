@@ -370,6 +370,155 @@ export function normalizePetFood(_id: string, day: string | null, data: unknown)
   return stock == null || daily == null ? null : { petId: data.petId, name: text(data.name, 60), stockGrams: stock, dailyGrams: daily, updatedOn: data.updatedOn };
 }
 
+// Sổ xe (ported from vehicles, vehicle_services, vehicle_km_milestones, vehicle_registrations, fuel_logs).
+export const VEHICLE_TYPES = ['motorbike', 'car', 'ebike', 'bicycle', 'other'] as const;
+export const VEHICLE_PAPER_KINDS = ['inspection', 'roadfee', 'insurance', 'license', 'other'] as const;
+export type Vehicle = { name: string; type: typeof VEHICLE_TYPES[number]; plate: string; currentKm: number | null; kmOn: string | null; note: string };
+export type VehicleService = { vehicleId: string; title: string; km: number | null; cost: number; nextDate: string | null; nextKm: number | null; note: string; expenseId: string | null };
+export type KmPlan = { vehicleId: string; name: string; intervalKm: number; lastDoneKm: number | null; note: string };
+export type VehiclePaper = { vehicleId: string; kind: typeof VEHICLE_PAPER_KINDS[number]; expiry: string; fee: number | null; note: string };
+export type FuelLog = { vehicleId: string; liters: number; amount: number; km: number | null; full: boolean; note: string };
+export const VEHICLE_ID = /^v[a-z0-9]{10,32}$/;
+const VEHICLE_SERVICE_ID = /^s[a-z0-9]{10,32}$/, KM_PLAN_ID = /^k[a-z0-9]{10,32}$/, VEHICLE_PAPER_ID = /^p[a-z0-9]{10,32}$/, FUEL_ID = /^f[a-z0-9]{10,32}$/;
+const km = (value: unknown) => value == null ? null : Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 2_000_000 ? value as number : undefined;
+const vehicleRef = (value: unknown): value is string => typeof value === 'string' && VEHICLE_ID.test(value);
+export function normalizeVehicle(_id: string, day: string | null, data: unknown): Vehicle | null {
+  if (day !== null || !obj(data) || !inList(VEHICLE_TYPES, data.type)) return null;
+  const name = text(data.name, 60), current = km(data.currentKm), on = optDay(data.kmOn);
+  return !name || current === undefined || on === undefined ? null : { name, type: data.type, plate: text(data.plate, 20), currentKm: current, kmOn: current === null ? null : on, note: text(data.note, 300) };
+}
+export function normalizeVehicleService(_id: string, day: string | null, data: unknown): VehicleService | null {
+  if (!validDay(day) || !obj(data) || !vehicleRef(data.vehicleId)) return null;
+  const title = text(data.title, 80), at = km(data.km), cost = vnd0(data.cost), nextDate = optDay(data.nextDate), nextKm = km(data.nextKm);
+  const expenseId = data.expenseId == null ? null : typeof data.expenseId === 'string' && EXPENSE_ID.test(data.expenseId) ? data.expenseId : undefined;
+  if (!title || at === undefined || cost === null || nextDate === undefined || nextKm === undefined || expenseId === undefined) return null;
+  if ((nextDate !== null && nextDate <= day) || (nextKm !== null && at !== null && nextKm <= at)) return null;
+  return { vehicleId: data.vehicleId, title, km: at, cost, nextDate, nextKm, note: text(data.note, 300), expenseId };
+}
+export function normalizeKmPlan(_id: string, day: string | null, data: unknown): KmPlan | null {
+  if (day !== null || !obj(data) || !vehicleRef(data.vehicleId)) return null;
+  const name = text(data.name, 60), interval = level(data.intervalKm, 100, 100000), last = km(data.lastDoneKm);
+  return !name || interval == null || last === undefined ? null : { vehicleId: data.vehicleId, name, intervalKm: interval, lastDoneKm: last, note: text(data.note, 200) };
+}
+export function normalizeVehiclePaper(_id: string, day: string | null, data: unknown): VehiclePaper | null {
+  if (day !== null || !obj(data) || !vehicleRef(data.vehicleId) || !inList(VEHICLE_PAPER_KINDS, data.kind) || !validDay(data.expiry)) return null;
+  const fee = data.fee == null ? null : vnd(data.fee);
+  return data.fee != null && fee === null ? null : { vehicleId: data.vehicleId, kind: data.kind, expiry: data.expiry, fee, note: text(data.note, 200) };
+}
+export function normalizeFuel(_id: string, day: string | null, data: unknown): FuelLog | null {
+  if (!validDay(day) || !obj(data) || !vehicleRef(data.vehicleId)) return null;
+  const liters = typeof data.liters === 'number' && Number.isFinite(data.liters) && data.liters >= 0.1 && data.liters <= 500 ? Math.round(data.liters * 100) / 100 : null;
+  const amount = vnd(data.amount), at = km(data.km);
+  return liters === null || amount === null || at === undefined ? null : { vehicleId: data.vehicleId, liters, amount, km: at, full: data.full === true, note: text(data.note, 200) };
+}
+
+// Sổ nhà (ported from home_repairs, utility_readings, home_handbook_entries, home_safety_checks,
+// emergency_kit_items, plants, plant_care_logs and rental_contracts).
+export const HOME_INFO_GROUPS = ['power', 'network', 'schedule', 'devices'] as const;
+export const SAFETY_KEYS = ['fire-extinguisher', 'smoke-detector', 'electrical', 'gas-valve', 'door-lock', 'medical-kit', 'flashlight'] as const;
+export const KIT_KEYS = ['water', 'dry-food', 'meds', 'flashlight', 'power', 'cash', 'documents'] as const;
+export const CHECKOUT_KEYS = ['kiem-tra-hu-hong', 'chot-dien-nuoc', 'don-ve-sinh', 'tra-chia-khoa', 'thanh-toan-du', 'nhan-lai-coc', 'chup-anh-ban-giao', 'cap-nhat-dia-chi'] as const;
+export type HomeRepair = { area: string; device: string; title: string; cost: number; repairer: string; phone: string; warrantyUntil: string | null; note: string };
+export type MeterReading = { kind: 'dien' | 'nuoc'; reading: number; note: string };
+export type HomeInfo = { group: typeof HOME_INFO_GROUPS[number]; label: string; value: string; note: string };
+export type SafetyCheck = { status: 'ok' | 'fix' | 'missing'; checkedOn: string; note: string };
+export type KitItem = { quantity: number | null; expiry: string | null; note: string };
+export type Plant = { name: string; waterDays: number; fertDays: number | null; lastWater: string | null; lastFert: string | null; note: string };
+export type Lease = { address: string; landlord: string; phone: string; rent: number; deposit: number; startDate: string; endDate: string | null; payDay: number; checks: string[]; note: string };
+const REPAIR_ID = /^r[a-z0-9]{10,32}$/, INFO_ID = /^i[a-z0-9]{10,32}$/, PLANT_ID = /^p[a-z0-9]{10,32}$/, LEASE_ID = /^l[a-z0-9]{10,32}$/;
+export const METER_ID = /^m-(dien|nuoc)-(\d{4})(\d{2})$/;
+export const SAFETY_ID = /^sf-([a-z-]{3,24})$/;
+export const KIT_ID = /^kt-([a-z-]{3,24})$/;
+const phoneText = (value: unknown) => { const t = text(value, 20); return !t || /^[+\d][\d .-]{2,19}$/.test(t) ? t : undefined; };
+export function normalizeRepair(_id: string, day: string | null, data: unknown): HomeRepair | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const title = text(data.title, 100), cost = vnd0(data.cost), phone = phoneText(data.phone), until = optDay(data.warrantyUntil);
+  if (!title || cost === null || phone === undefined || until === undefined || (until !== null && until < day)) return null;
+  return { area: text(data.area, 40), device: text(data.device, 60), title, cost, repairer: text(data.repairer, 60), phone, warrantyUntil: until, note: text(data.note, 300) };
+}
+export function normalizeMeter(id: string, day: string | null, data: unknown): MeterReading | null {
+  const match = METER_ID.exec(id);
+  if (!match || day !== null || !obj(data) || data.kind !== match[1] || Number(match[3]) < 1 || Number(match[3]) > 12) return null;
+  const reading = typeof data.reading === 'number' && Number.isFinite(data.reading) && data.reading >= 0 && data.reading <= 10_000_000 ? Math.round(data.reading * 10) / 10 : null;
+  return reading === null ? null : { kind: match[1] as MeterReading['kind'], reading, note: text(data.note, 200) };
+}
+export function normalizeHomeInfo(_id: string, day: string | null, data: unknown): HomeInfo | null {
+  if (day !== null || !obj(data) || !inList(HOME_INFO_GROUPS, data.group)) return null;
+  const label = text(data.label, 60), value = text(data.value, 200);
+  return !label || !value ? null : { group: data.group, label, value, note: text(data.note, 200) };
+}
+export function normalizeSafety(id: string, day: string | null, data: unknown): SafetyCheck | null {
+  const match = SAFETY_ID.exec(id);
+  if (!match || !inList(SAFETY_KEYS, match[1]) || day !== null || !obj(data) || !inList(['ok', 'fix', 'missing'] as const, data.status) || !validDay(data.checkedOn)) return null;
+  return { status: data.status, checkedOn: data.checkedOn, note: text(data.note, 200) };
+}
+export function normalizeKit(id: string, day: string | null, data: unknown): KitItem | null {
+  const match = KIT_ID.exec(id);
+  if (!match || !inList(KIT_KEYS, match[1]) || day !== null || !obj(data)) return null;
+  const quantity = data.quantity == null ? null : Number.isInteger(data.quantity) && (data.quantity as number) >= 0 && (data.quantity as number) <= 100_000_000 ? data.quantity as number : undefined, expiry = optDay(data.expiry);
+  return quantity === undefined || expiry === undefined ? null : { quantity, expiry, note: text(data.note, 200) };
+}
+export function normalizePlant(_id: string, day: string | null, data: unknown): Plant | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), water = level(data.waterDays, 1, 60), fert = data.fertDays == null ? null : level(data.fertDays, 7, 180), lastWater = optDay(data.lastWater), lastFert = optDay(data.lastFert);
+  return !name || water == null || fert === undefined || (data.fertDays != null && fert === null) || lastWater === undefined || lastFert === undefined ? null : { name, waterDays: water, fertDays: fert, lastWater, lastFert, note: text(data.note, 200) };
+}
+export function normalizeLease(_id: string, day: string | null, data: unknown): Lease | null {
+  if (day !== null || !obj(data) || !validDay(data.startDate) || !Array.isArray(data.checks)) return null;
+  const address = text(data.address, 160), phone = phoneText(data.phone), rent = vnd0(data.rent), deposit = vnd0(data.deposit), end = optDay(data.endDate), payDay = level(data.payDay, 1, 31);
+  const checks = CHECKOUT_KEYS.filter(k => (data.checks as unknown[]).includes(k));
+  if (!address || phone === undefined || rent === null || deposit === null || end === undefined || payDay == null || checks.length !== data.checks.length || (end !== null && end < data.startDate)) return null;
+  return { address, landlord: text(data.landlord, 60), phone, rent, deposit, startDate: data.startDate, endDate: end, payDay, checks, note: text(data.note, 300) };
+}
+
+// Giấy tờ: bảo hành, bảo hiểm, thẻ thành viên, tài khoản số (ported from documents.kind=warranty,
+// insurance_policies, membership_cards, digital_accounts, digital_trusted_people). Never passwords.
+export const POLICY_KINDS = ['health', 'life', 'vehicle', 'home', 'travel', 'other'] as const;
+export const ACCOUNT_CATEGORIES = ['mail', 'social', 'bank', 'wallet', 'work', 'cloud', 'shopping', 'other'] as const;
+export type Warranty = { name: string; category: string; serial: string; store: string; purchased: string | null; until: string | null; receiptAt: string; note: string };
+export type Policy = { kind: typeof POLICY_KINDS[number]; company: string; number: string; yearlyFee: number | null; renewal: string | null; claimsPhone: string; note: string; active: boolean };
+export type MemberCard = { name: string; number: string; points: number | null; pointsExpiry: string | null; cardExpiry: string | null; benefits: string; note: string };
+export type DigitalAccount = { service: string; login: string; category: typeof ACCOUNT_CATEGORIES[number]; status: 'active' | 'rare' | 'closed'; lastUsed: string | null; wish: '' | 'close' | 'keep' | 'handover'; note: string };
+export type TrustedPerson = { name: string; phone: string; role: string };
+const WARRANTY_ID = /^w[a-z0-9]{10,32}$/, POLICY_ID = /^b[a-z0-9]{10,32}$/, CARD_ID = /^c[a-z0-9]{10,32}$/, ACCOUNT_ID = /^a[a-z0-9]{10,32}$/, TRUSTED_ID = /^t[a-z0-9]{10,32}$/;
+export function normalizeWarranty(_id: string, day: string | null, data: unknown): Warranty | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 80), purchased = optDay(data.purchased), until = optDay(data.until);
+  if (!name || purchased === undefined || until === undefined || (purchased && until && until < purchased)) return null;
+  return { name, category: text(data.category, 40), serial: text(data.serial, 60), store: text(data.store, 80), purchased, until, receiptAt: text(data.receiptAt, 120), note: text(data.note, 300) };
+}
+export function normalizePolicy(_id: string, day: string | null, data: unknown): Policy | null {
+  if (day !== null || !obj(data) || !inList(POLICY_KINDS, data.kind)) return null;
+  const company = text(data.company, 80), fee = data.yearlyFee == null ? null : vnd(data.yearlyFee), renewal = optDay(data.renewal), phone = phoneText(data.claimsPhone);
+  if (!company || (data.yearlyFee != null && fee === null) || renewal === undefined || phone === undefined) return null;
+  return { kind: data.kind, company, number: text(data.number, 40), yearlyFee: fee, renewal, claimsPhone: phone, note: text(data.note, 300), active: data.active !== false };
+}
+export function normalizeCard(_id: string, day: string | null, data: unknown): MemberCard | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), points = data.points == null ? null : Number.isInteger(data.points) && (data.points as number) >= 0 && (data.points as number) <= 1e9 ? data.points as number : undefined, pe = optDay(data.pointsExpiry), ce = optDay(data.cardExpiry);
+  return !name || points === undefined || pe === undefined || ce === undefined ? null : { name, number: text(data.number, 40), points, pointsExpiry: pe, cardExpiry: ce, benefits: text(data.benefits, 200), note: text(data.note, 200) };
+}
+export function normalizeAccount(_id: string, day: string | null, data: unknown): DigitalAccount | null {
+  if (day !== null || !obj(data) || !inList(ACCOUNT_CATEGORIES, data.category) || !inList(['active', 'rare', 'closed'] as const, data.status) || !inList(['', 'close', 'keep', 'handover'] as const, data.wish)) return null;
+  const service = text(data.service, 60), last = optDay(data.lastUsed);
+  return !service || last === undefined ? null : { service, login: text(data.login, 80), category: data.category, status: data.status, lastUsed: last, wish: data.wish, note: text(data.note, 300) };
+}
+export function normalizeTrusted(_id: string, day: string | null, data: unknown): TrustedPerson | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), phone = phoneText(data.phone);
+  return !name || phone === undefined ? null : { name, phone, role: text(data.role, 160) };
+}
+
+// Sổ giá chợ (ported from price_logs).
+export const PRICE_UNITS = ['kg', 'lạng', 'quả', 'vỉ', 'hộp', 'gói', 'chai', 'lít', 'bó', 'con', 'cái', 'phần'] as const;
+export type PriceLog = { item: string; price: number; unit: typeof PRICE_UNITS[number]; store: string; note: string };
+const PRICE_ID = /^p[a-z0-9]{10,32}$/;
+export function normalizePrice(_id: string, day: string | null, data: unknown): PriceLog | null {
+  if (!validDay(day) || !obj(data) || !inList(PRICE_UNITS, data.unit)) return null;
+  const item = text(data.item, 60), price = vnd(data.price);
+  return !item || price === null ? null : { item, price, unit: data.unit, store: text(data.store, 60), note: text(data.note, 200) };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -384,6 +533,38 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       debt: { idPattern: DEBT_ID, maxItems: 100, maxBytes: 3600, normalize: normalizeDebt },
       jar: { idPattern: JAR_ID, maxItems: 40, maxBytes: 600, normalize: normalizeJar },
     },
+  },
+  garage: {
+    kinds: {
+      vehicle: { idPattern: VEHICLE_ID, maxItems: 10, maxBytes: 600, normalize: normalizeVehicle },
+      service: { idPattern: VEHICLE_SERVICE_ID, maxItems: 2000, maxBytes: 700, normalize: normalizeVehicleService },
+      kmplan: { idPattern: KM_PLAN_ID, maxItems: 100, maxBytes: 400, normalize: normalizeKmPlan },
+      vpaper: { idPattern: VEHICLE_PAPER_ID, maxItems: 100, maxBytes: 400, normalize: normalizeVehiclePaper },
+      fuel: { idPattern: FUEL_ID, maxItems: 5000, maxBytes: 400, normalize: normalizeFuel },
+    },
+  },
+  home: {
+    kinds: {
+      repair: { idPattern: REPAIR_ID, maxItems: 500, maxBytes: 900, normalize: normalizeRepair },
+      meter: { idPattern: METER_ID, maxItems: 600, maxBytes: 300, normalize: normalizeMeter },
+      info: { idPattern: INFO_ID, maxItems: 120, maxBytes: 600, normalize: normalizeHomeInfo },
+      safety: { idPattern: SAFETY_ID, maxItems: 7, maxBytes: 400, normalize: normalizeSafety },
+      kit: { idPattern: KIT_ID, maxItems: 7, maxBytes: 400, normalize: normalizeKit },
+      plant: { idPattern: PLANT_ID, maxItems: 60, maxBytes: 500, normalize: normalizePlant },
+      lease: { idPattern: LEASE_ID, maxItems: 10, maxBytes: 1200, normalize: normalizeLease },
+    },
+  },
+  papers: {
+    kinds: {
+      warranty: { idPattern: WARRANTY_ID, maxItems: 300, maxBytes: 900, normalize: normalizeWarranty },
+      policy: { idPattern: POLICY_ID, maxItems: 60, maxBytes: 800, normalize: normalizePolicy },
+      card: { idPattern: CARD_ID, maxItems: 60, maxBytes: 700, normalize: normalizeCard },
+      account: { idPattern: ACCOUNT_ID, maxItems: 300, maxBytes: 700, normalize: normalizeAccount },
+      trusted: { idPattern: TRUSTED_ID, maxItems: 10, maxBytes: 400, normalize: normalizeTrusted },
+    },
+  },
+  prices: {
+    kinds: { price: { idPattern: PRICE_ID, maxItems: 10000, maxBytes: 400, normalize: normalizePrice } },
   },
   petcare: {
     kinds: {
