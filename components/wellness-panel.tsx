@@ -1,4 +1,5 @@
 'use client';
+import { ArticleLink } from './life-article';
 import { useMemo, useState } from 'react';
 import { BatteryMedium, ChevronRight, Droplets, Plus, Undo2 } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
@@ -60,6 +61,7 @@ export function WaterEnergyPanel({ items, today, apply }: { items: readonly Life
       <ul className="sleep-bars water-week">{week.days.map(d => <li key={d.day}><span className="growth-bar"><em>{d.energyAvg !== null ? `⚡${dec(Math.round(d.energyAvg * 10) / 10)}` : ''}</em><i><b style={{ height: Math.min(100, Math.round(d.water / week.goal * 100)) + '%' }} /></i><small>{d.day === today ? 'Nay' : shortDate(d.day)}</small></span></li>)}</ul>
       <p className="life-caption">{week.waterAvg === null ? 'Cột xanh là lượng nước so với mốc, số trên cột là pin trung bình.' : `Trung bình ${ml(week.waterAvg)} mỗi ngày đã ghi, ${week.goalDays}/7 ngày đủ mốc.`}{low && week.energyAvg !== null ? ` Pin thấp nhất vào buổi ${ENERGY_PARTS.find(([p]) => p === low[0])![1].toLowerCase()} (${dec(Math.round(low[1]! * 10) / 10)}/5).` : ''}</p>
     </div>
+    <ArticleLink id="pin-co-the" />
     <label className="commit-check"><input type="checkbox" checked={shown} onChange={e => setShown(e.target.checked)} />Hiện nước và năng lượng ở trang Hôm nay</label>
     <p className="life-caption">2 lít là mức tham khảo. Nhu cầu thật tuỳ cơ thể, thời tiết và vận động; nếu bác sĩ dặn hạn chế nước, hãy làm theo bác sĩ.</p>
     {message && <p className="day-visually-hidden" role="status">{message}</p>}

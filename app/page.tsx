@@ -51,6 +51,7 @@ import {PeopleWorkspace} from "../components/people-workspace";
 import {GrowthWorkspace} from "../components/growth-workspace";
 import {ReflectWorkspace} from "../components/reflect-workspace";
 import {ProgressWorkspace} from "../components/progress-workspace";
+import {openHealthTab} from "../components/health-records";
 import type {HousingTarget} from '../lib/housing-types';
 import {MovingWorkspace} from "../components/moving-workspace";
 import type {WalletSourceRef} from "../lib/wallet-budget-types";
@@ -1836,7 +1837,7 @@ function HomePage() {
     if (app === 'money') openMiniApp('money', view);
     else if (app === 'meal') openMiniApp('meal', undefined, (view || 'home') as MealView);
     else if (app === 'homecare') openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' ? 'homebook' : 'chores' });
-    else if (app === 'health') openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' });
+    else if (app === 'health') { if (view) openHealthTab(view as Parameters<typeof openHealthTab>[0]); openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' }); }
     else if (app === 'transport') openMiniApp('transport', undefined, undefined, undefined, { transportView: 'garage' });
     else if (app === 'documents') openMiniApp('documents', undefined, undefined, undefined, { papersView: 'warranty' });
     else if (app === 'mood') openMiniApp('mood', undefined, undefined, undefined, view ? { moodView: view as MoodView } : undefined);
@@ -2786,6 +2787,7 @@ function HomePage() {
       else if(action.kind==='house:homebook')openMiniApp('homecare',undefined,undefined,undefined,{houseView:'homebook'});
       else if(action.kind==='papers:warranty')openMiniApp('documents',undefined,undefined,undefined,{papersView:'warranty'});
       else if(action.kind==='habits:quit')openMiniApp('habits',undefined,undefined,undefined,{quickView:'quit'});
+      else if(action.kind.startsWith('life:'))openLifeTarget(action.appId as string,action.kind.slice(5)||undefined);
       else if(action.kind==='reflect:month'||action.kind==='reflect:year')openMiniApp('reflect',undefined,undefined,undefined,{quickView:action.kind.slice(8)});
       else if(action.kind==='people:lend'||action.kind==='people:gifts')openMiniApp('people',undefined,undefined,undefined,{quickView:action.kind.slice(7)});
       else openMiniApp(action.appId as MiniAppId,action.kind==='money'?"budget":undefined);

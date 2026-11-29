@@ -7,7 +7,7 @@ import { longestStreak } from './habits.ts';
 import { WATER_DEFAULT_GOAL, type WaterRow } from './wellness.ts';
 import { quitViews, screenLimit } from './quit.ts';
 
-export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
+export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
 export const AREAS: { key: AreaKey; label: string; weight: number; app: string; tip: string }[] = [
   { key: 'habits', label: 'Thói quen', weight: 30, app: 'habits', tip: 'Điểm danh một thói quen nhỏ hôm nay, kể cả khi chỉ làm phiên bản ngắn.' },
@@ -239,5 +239,38 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   for (const w of trend) { run = w.total !== null && w.total >= 70 ? run + 1 : 0; bestRun = Math.max(bestRun, run); }
   add('score', 'score-70', 'Tuần vững vàng', 'Một tuần đạt Điểm Tự Lập từ 70 (trong 8 tuần gần nhất).', trend.some(w => w.total !== null && w.total >= 70) ? 1 : 0, 1);
   add('score', 'score-70-4', 'Bốn tuần vững vàng', '4 tuần liền đạt từ 70 điểm.', bestRun, 4);
+
+  // Đợt 7.5: huy hiệu cho các phần mới (tập luyện, dự án, quà, bếp riêng, lộ trình…).
+  const wlogs = of<{ minutes: number }>(books.health, 'wlog');
+  add('health', 'workout-1', 'Buổi tập đầu tiên', 'Ghi buổi tập đầu tiên.', wlogs.length, 1);
+  add('health', 'workout-20', 'Thân thể bền bỉ', 'Ghi 20 buổi tập.', wlogs.length, 20);
+  add('health', 'workout-600', 'Mười giờ vận động', 'Tổng cộng 600 phút tập luyện.', wlogs.reduce((n, l) => n + l.data.minutes, 0), 600);
+  add('health', 'energy-7', 'Hiểu pin cơ thể', 'Ghi pin năng lượng 7 ngày.', of<unknown>(books.health, 'energy').length, 7);
+  add('health', 'calm-7', 'Bảy ngày bình yên', 'Đi hết Góc Bình Yên 7 ngày.', of<{ completedRuns: number }>(books.mood, 'calm').reduce((n, c) => n + c.data.completedRuns, 0), 1);
+  add('learning', 'watch-10', 'Rảnh có chủ đích', 'Xem hoặc đọc xong 10 mục trong danh sách chờ.', of<{ doneDate: string | null }>(books.learning, 'watch').filter(w => w.data.doneDate).length, 10);
+  add('learning', 'program-30', 'Chặng 30 ngày', 'Đi trọn một lượt Lộ trình 30 ngày.', of<{ runs: number }>(books.goals, 'program').reduce((n, p) => n + p.data.runs, 0), 1);
+  const projects = of<{ status: string }>(books.goals, 'project');
+  add('goals', 'project-1', 'Dự án đầu tiên', 'Tạo một dự án có mốc.', projects.length, 1);
+  add('goals', 'project-done-1', 'Dự án về đích', 'Hoàn thành một dự án.', projects.filter(p => p.data.status === 'done').length, 1);
+  const visions = of<{ items: { kind: string }[] }>(books.goals, 'vision');
+  add('goals', 'vision-1', 'Có tầm nhìn năm', 'Ghim ít nhất một mục lên bảng tầm nhìn.', visions.filter(v => v.data.items.length > 0).length, 1);
+  add('goals', 'vision-3', 'Tầm nhìn có mục tiêu', 'Ghim 3 mục tiêu lên bảng tầm nhìn của một năm.', Math.max(0, ...visions.map(v => v.data.items.filter(i => i.kind === 'goal').length)), 3);
+  add('goals', 'content-10', 'Đăng đều tay', 'Đăng 10 bài trong Lịch nội dung.', of<{ status: string }>(books.goals, 'content').filter(c => c.data.status === 'published').length, 10);
+  const weeklyDone = of<{ area: AreaKey; status: string }>(books.goals, 'weekly').filter(w => w.data.status === 'accepted').filter(w => { const start = `${w.id.slice(3, 7)}-${w.id.slice(7, 9)}-${w.id.slice(9, 11)}`; const sc = scoreWeek(books, start, today).areas.find(a => a.key === w.data.area)?.score; return sc != null && sc >= 70; }).length;
+  add('score', 'weekly-1', 'Tuần thử thách đầu tiên', 'Hoàn thành một tuần thử thách.', weeklyDone, 1);
+  add('score', 'weekly-4', 'Bốn tuần bứt mảng yếu', 'Hoàn thành 4 tuần thử thách.', weeklyDone, 4);
+  const dishes = of<{ cookCount: number }>(books.kitchen, 'dish');
+  add('home', 'dish-5', 'Món tủ của tôi', 'Ghi 5 món bạn nấu quen tay.', dishes.length, 5);
+  add('home', 'cook-20', 'Bếp nhà đỏ lửa', 'Tổng cộng 20 lần nấu món tủ.', dishes.reduce((n, d) => n + d.data.cookCount, 0), 20);
+  add('home', 'eatery-5', 'Sổ quán ngon', 'Ghi 5 quán đã thử.', of<{ status: string }>(books.kitchen, 'eatery').filter(e => e.data.status === 'tried').length, 5);
+  add('home', 'host-1', 'Chủ nhà chu đáo', 'Xong trọn việc chuẩn bị cho một buổi tiếp khách.', of<{ checklist: { done: boolean }[] }>(books.kitchen, 'host').filter(h => h.data.checklist.length > 0 && h.data.checklist.every(c => c.done)).length, 1);
+  add('life', 'gift-1', 'Tấm lòng đầu tiên', 'Tặng món quà đầu tiên đã ghi trong sổ quà.', of<{ status: string }>(books.people, 'gift').filter(g => g.data.status === 'given').length, 1);
+  add('life', 'gift-5', 'Người tặng quà chu đáo', 'Tặng 5 món quà đã ghi.', of<{ status: string }>(books.people, 'gift').filter(g => g.data.status === 'given').length, 5);
+  add('life', 'lend-back-3', 'Đồ về đúng chủ', '3 món cho mượn đã được trả lại.', of<{ returnedDate: string | null }>(books.people, 'lend').filter(l => l.data.returnedDate).length, 3);
+  add('life', 'social-10', 'Hiểu pin xã hội', 'Ghi 10 buổi gặp kèm mức pin.', of<unknown>(books.people, 'social').length, 10);
+  add('life', 'ritual-3', 'Ba tháng có nghi thức', 'Làm đủ 4 bước đầu tháng trong 3 tháng.', of<{ checks: Record<string, boolean>; focus: string }>(books.reflect, 'ritual').filter(r => r.data.checks.review && r.data.checks.budget && r.data.checks.bills && r.data.focus).length, 3);
+  add('life', 'yearend-1', 'Khép năm gọn gàng', 'Làm xong các việc kiểm tra và dọn nhà của tổng kết cuối năm.', of<{ checks: Record<string, boolean>; cleaning: Record<string, boolean[]> }>(books.reflect, 'yearend').filter(y => ['moneyReport', 'budgets', 'gifts', 'dates', 'story'].every(k => y.data.checks[k]) && Object.values(y.data.cleaning).flat().filter(Boolean).length >= 20).length, 1);
+  add('life', 'letter-co-1', 'Thư từ Cò', 'Đọc một lá thư Cò gửi.', of<{ read: boolean }>(books.coach, 'letter').filter(l => l.data.read).length, 1);
+  add('life', 'auto-1', 'Tự động hoá đầu tiên', 'Một quy tắc tự động đã chạy cho bạn.', of<{ log: unknown[] }>(books.coach, 'auto').reduce((n, a) => n + a.data.log.length, 0), 1);
   return list.map(b => ({ ...b, current: Math.min(b.current, b.target), unlocked: b.current >= b.target }));
 }

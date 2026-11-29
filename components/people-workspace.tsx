@@ -10,6 +10,7 @@ import { CONTACT_LABELS, CYCLE_OPTIONS, DATE_LABELS, RELATION_LABELS, contactCha
 import { lunarToSolar, lunarYearName, solarToLunar } from '../lib/lunar';
 import { dayKey } from '../lib/habits';
 import { BatteryPanel, GiftPanel, LendPanel } from './people-more';
+import { ArticleLink } from './life-article';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 type PersonForm = { id: string | null; name: string; relation: Person['relation']; phone: string; cycleDays: number; note: string; bdDay: string; bdMonth: string; bdYear: string; bdLunar: boolean; error: string };
@@ -96,6 +97,7 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
         <span className="due-chip" data-tone={view.daysLeft === 0 ? 'today' : view.daysLeft <= view.date.remindDays ? 'soon' : 'later'}>{view.label}</span></button></li>)}</ul>
       {!dates.length && <p className="commit-empty">Sinh nhật, ngày cưới, ngày giỗ ông bà… Ghi được cả ngày âm lịch, app tự đổi ra ngày dương mỗi năm.</p>}
       <button type="button" className="life-secondary commit-add" onClick={() => setDateForm(blankDate())}><CalendarHeart size={17} aria-hidden="true" />Thêm ngày quan trọng</button>
+      <ArticleLink id="ngay-quan-trong" />
       <p className="life-caption">Ngày âm lịch đổi theo lịch Việt Nam (múi giờ +7). Giỗ ngày 30 rơi vào tháng thiếu thì tính ngày 29.</p>
     </section>}
 

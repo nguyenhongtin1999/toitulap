@@ -1,4 +1,5 @@
 'use client';
+import { ArticleLink } from './life-article';
 import { useMemo, useState, type ReactNode } from 'react';
 import { CalendarClock, ChevronRight, Copy, PiggyBank, Plus, Undo2 } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
@@ -245,6 +246,7 @@ export function DebtWorkspace({ notify }: { notify: Notify }) {
       <ol>{ordered.map(view => <li key={view.id}><span>{view.debt.title}</span><small>{vnd(view.remaining)}{view.debt.rate !== null ? ` · ${String(view.debt.rate).replace('.', ',')}%` : ''}</small></li>)}</ol>
       <p className="life-caption">{order === 'rate' ? 'Trả tối thiểu mọi khoản, dồn phần dư vào khoản lãi cao nhất: tổng lãi phải trả thường ít nhất.' : 'Trả tối thiểu mọi khoản, dồn phần dư vào khoản nhỏ nhất: xong sớm từng khoản, dễ giữ nhịp.'}{order === 'rate' ? ' Khoản chưa ghi lãi xếp sau.' : ''}</p>
     </section>}
+    <ArticleLink id="tra-no" />
     <LifeSyncCard space={money} what="sổ nợ" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
 
     {pay && <LifeDialog title={pay.view.debt.kind === 'owe' ? 'Ghi một lần trả' : 'Ghi một lần nhận lại'} onClose={() => setPay(null)} className="habits-sheet" footer={<Footer onCancel={() => setPay(null)} onSave={() => { const amount = amountOf(pay.amount); if (!amount) { notify('Nhập số tiền.'); return; } const change = addDebtPayment(pay.view, pay.day, amount); if (typeof change === 'string') { notify(change); return; } if (apply([change], `Đã ghi ${vnd(amount)} cho ${pay.view.debt.title}.`, true)) setPay(null); }} />}>

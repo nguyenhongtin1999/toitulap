@@ -7,6 +7,10 @@ import { YEAR_END_ROOMS, type LifeChange } from '../lib/life-spaces';
 import { YEAR_END_ROOM_ITEMS, monthLabel, monthlyRitual, ritualChange, ritualCheck, yearEndCheck, yearEndGuide, yearEndToggleClean, yearReview, yearStory } from '../lib/review';
 import { minutesText } from '../lib/growth-more';
 import { vnd } from '../lib/ledger';
+import { currentPeriod, periodReport, previousPeriod, reportHtml, type PeriodType } from '../lib/print-report';
+import { useCoachBooks } from './coach-card';
+import { ArticleLink } from './life-article';
+import { Printer } from 'lucide-react';
 
 export type OpenApp = (app: string, view?: string) => void;
 type Space = ReturnType<typeof useLifeSpace>;
@@ -46,6 +50,7 @@ export function MonthRitualPanel({ reflect, today, notify, onOpenApp }: { reflec
       {focus === null ? <button type="button" className="ritual-focus" onClick={() => setFocus(r.ritual.focus)}>{r.ritual.focus ? `“${r.ritual.focus}”` : 'Chạm để viết một điều muốn tập trung tháng này'}</button>
         : <><textarea className="ritual-input" rows={2} maxLength={300} aria-label="Trọng tâm tháng" value={focus} placeholder="Nấu ăn ở nhà 5 ngày mỗi tuần" onChange={e => setFocus(e.target.value)} /><div className="life-actions"><button type="button" className="life-secondary" onClick={() => setFocus(null)}>Huỷ</button><button type="button" className="life-primary" onClick={() => { if (apply([ritualChange(month, { ...r.ritual, focus: focus.trim() })], 'Đã lưu trọng tâm tháng.')) setFocus(null); }}>Lưu</button></div></>}
     </Step>
+    <ArticleLink id="dau-thang" />
     {r.pastFocus.length > 0 && <><h3 className="records-subhead">Trọng tâm các tháng trước</h3><ul className="records-plain">{r.pastFocus.map(p => <li key={p.month}><span><strong>{monthLabel(p.month)}</strong><small>{p.focus}</small></span></li>)}</ul></>}
   </section>;
 }
@@ -59,6 +64,14 @@ export function YearPanel({ reflect, today, notify, onOpenApp }: { reflect: Spac
   const [room, setRoom] = useState<typeof YEAR_END_ROOMS[number] | null>(null);
   const r = useMemo(() => yearReview({ habits: habits.items, money: money.items, learning: learning.items, goals: goals.items, health: health.items, reflect: reflect.items, mood: mood.items, kitchen: kitchen.items, water: water.rows, waterGoal: water.goal }, year), [habits.items, money.items, learning.items, goals.items, health.items, reflect.items, mood.items, kitchen.items, water.rows, water.goal, year]);
   const g = useMemo(() => yearEndGuide({ reflect: reflect.items, goals: goals.items }, year), [reflect.items, goals.items, year]);
+  const all = useCoachBooks();
+  const printReport = (type: PeriodType, period: string) => {
+    const html = reportHtml(periodReport({ ...all.books, reflect: reflect.items }, type, period, today), today);
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    const w = window.open(url, '_blank');
+    if (!w) { const a = document.createElement('a'); a.href = url; a.download = `bao-cao-${period}.html`; a.click(); notify('Đã tải báo cáo. Mở tệp rồi bấm In hoặc lưu PDF.'); }
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
   if (![habits, money, learning, goals, health, mood, kitchen].every(s => s.ready) || !water.ready) return <p role="status">Đang mở…</p>;
   const apply = (changes: LifeChange[], done: string) => { const res = reflect.apply(changes); notify(res.ok ? done : res.reason); return res.ok; };
   const check = (key: Parameters<typeof yearEndCheck>[2], done: string) => { if (!g.state.checks[key]) apply([yearEndCheck(reflect.items, year, key)], done); };
@@ -72,6 +85,8 @@ export function YearPanel({ reflect, today, notify, onOpenApp }: { reflect: Spac
   ] as [string, string][]).filter(([, v]) => v !== '–' && v !== '0');
   return <section className="life-records" aria-label="Nhìn lại năm">
     <div className="life-chips" role="group" aria-label="Năm">{[thisYear, lastYear].map(y => <button type="button" key={y} aria-pressed={year === y} className={year === y ? 'selected' : ''} onClick={() => setYear(y)}>Năm {y}</button>)}</div>
+    <div className="records-card print-card"><h3><Printer size={17} aria-hidden="true" />Báo cáo để in</h3><p className="life-caption">Mở một trang báo cáo gọn để in hoặc lưu PDF. Báo cáo tạo ngay trên máy, không gửi đi đâu.</p>
+      <div className="life-chips">{([['month', currentPeriod('month', today), 'Tháng này'], ['month', previousPeriod('month', currentPeriod('month', today)), 'Tháng trước'], ['quarter', currentPeriod('quarter', today), 'Quý này'], ['year', year, `Năm ${year}`]] as [PeriodType, string, string][]).map(([type, period, label]) => <button type="button" key={label} disabled={!all.ready} onClick={() => printReport(type, period)}>{label}</button>)}</div></div>
     <div className="year-hero"><span className="habits-kicker">NHÌN LẠI NĂM {year}</span><h3>{r.hasData ? `${fmt(r.activeDays)} ngày bạn đã chăm cho cuộc sống của mình` : 'Năm này chưa có nhiều dữ liệu'}</h3>{r.bestMonth && <p>Tháng chăm nhất: tháng {Number(r.bestMonth.month.slice(5))} với {r.bestMonth.checkins} lần điểm danh.</p>}</div>
     {stats.length > 0 && <ul className="year-stats">{stats.map(([label, value]) => <li key={label}><small>{label}</small><b>{value}</b></li>)}</ul>}
     {(r.totalIncome > 0 || r.totalSpent > 0) && <div className="records-card"><h3>Thu chi 12 tháng</h3><ol className="year-months" aria-label="Thu chi theo tháng">{r.months.map(m => <li key={m.month}><span><i data-kind="income" style={{ height: `${Math.round(m.income / peak * 100)}%` }} /><i data-kind="spent" style={{ height: `${Math.round(m.spent / peak * 100)}%` }} /></span><small>{Number(m.month.slice(5))}</small></li>)}</ol><p className="life-caption"><span className="year-key" data-kind="income" /> Thu <span className="year-key" data-kind="spent" /> Chi</p></div>}
@@ -99,6 +114,7 @@ export function YearPanel({ reflect, today, notify, onOpenApp }: { reflect: Spac
       <p className="life-caption">{g.hasMotto ? 'Đã có câu cho năm mới' : 'Chưa có câu cho năm mới'} · {g.visionItems}/3 mục trên bảng tầm nhìn.</p>
       {onOpenApp && <div className="ritual-actions"><button type="button" className="life-secondary" onClick={() => onOpenApp('growth', 'vision')}>Mở bảng tầm nhìn<ChevronRight size={14} aria-hidden="true" /></button></div>}
     </Step>
+    <ArticleLink id="nhin-lai-nam" />
     <p className="life-caption">Mọi con số tính từ dữ liệu bạn đã ghi trên máy này hoặc trong tài khoản, không ước đoán.</p>
   </section>;
 }

@@ -8,10 +8,12 @@ import { useMealWater } from './wellness-panel';
 import { AREAS, BADGE_GROUPS, LEVELS, badges, levelOf, selfScore, type AreaKey, type Badge, type BadgeGroup, type ScoreBooks } from '../lib/self-score';
 import { dayKey } from '../lib/habits';
 import { Program30Panel, RecordsPanel, TimelinePanel, type OpenApp } from './progress-more';
+import { LettersPanel, WeeklyChallengeCard } from './coach-panels';
+import { ArticleLink } from './life-article';
 import { openHealthTab } from './health-records';
 
-type Tab = 'week' | 'road' | 'records' | 'timeline' | 'badges' | 'level';
-const TABS: [Tab, string][] = [['week', 'Tuần này'], ['road', 'Lộ trình 30 ngày'], ['records', 'Kỷ lục'], ['timeline', 'Mốc đời'], ['badges', 'Huy hiệu'], ['level', 'Cấp độ']];
+type Tab = 'week' | 'letters' | 'road' | 'records' | 'timeline' | 'badges' | 'level';
+const TABS: [Tab, string][] = [['week', 'Tuần này'], ['letters', 'Thư của Cò'], ['road', 'Lộ trình 30 ngày'], ['records', 'Kỷ lục'], ['timeline', 'Mốc đời'], ['badges', 'Huy hiệu'], ['level', 'Cấp độ']];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 export const useScoreCardShown = () => useDeviceToggle('ttl-self-score-today-v1');
@@ -19,13 +21,13 @@ export const useScoreCardShown = () => useDeviceToggle('ttl-self-score-today-v1'
 function useScoreBooks(all: boolean): { books: ScoreBooks; ready: boolean } {
   const habits = useLifeSpace('habits'), money = useLifeSpace('money'), chores = useLifeSpace('chores'), health = useLifeSpace('health'), learning = useLifeSpace('learning'), goals = useLifeSpace('goals');
   // Extra books only feed the badges; the Hôm nay card reads the five scored areas.
-  const reflect = useLifeSpace(all ? 'reflect' : 'habits'), people = useLifeSpace(all ? 'people' : 'habits'), garage = useLifeSpace(all ? 'garage' : 'habits'), home = useLifeSpace(all ? 'home' : 'habits'), papers = useLifeSpace(all ? 'papers' : 'habits'), evening = useLifeSpace(all ? 'evening' : 'habits'), mood = useLifeSpace(all ? 'mood' : 'habits'), quit = useLifeSpace(all ? 'quit' : 'habits');
+  const reflect = useLifeSpace(all ? 'reflect' : 'habits'), people = useLifeSpace(all ? 'people' : 'habits'), garage = useLifeSpace(all ? 'garage' : 'habits'), home = useLifeSpace(all ? 'home' : 'habits'), papers = useLifeSpace(all ? 'papers' : 'habits'), evening = useLifeSpace(all ? 'evening' : 'habits'), mood = useLifeSpace(all ? 'mood' : 'habits'), quit = useLifeSpace(all ? 'quit' : 'habits'), kitchen = useLifeSpace(all ? 'kitchen' : 'habits'), coach = useLifeSpace(all ? 'coach' : 'habits');
   const water = useMealWater();
-  const list = [habits, money, chores, health, learning, goals, reflect, people, garage, home, papers, evening, mood, quit];
+  const list = [habits, money, chores, health, learning, goals, reflect, people, garage, home, papers, evening, mood, quit, kitchen, coach];
   const books = useMemo<ScoreBooks>(() => ({
     habits: habits.items, money: money.items, chores: chores.items, health: health.items, learning: learning.items, goals: goals.items, water: water.rows, waterGoal: water.goal,
-    ...(all ? { reflect: reflect.items, people: people.items, garage: garage.items, home: home.items, papers: papers.items, evening: evening.items, mood: mood.items, quit: quit.items } : {}),
-  }), [all, habits.items, money.items, chores.items, health.items, learning.items, goals.items, reflect.items, people.items, garage.items, home.items, papers.items, evening.items, mood.items, quit.items, water.rows, water.goal]);
+    ...(all ? { reflect: reflect.items, people: people.items, garage: garage.items, home: home.items, papers: papers.items, evening: evening.items, mood: mood.items, quit: quit.items, kitchen: kitchen.items, coach: coach.items } : {}),
+  }), [all, habits.items, money.items, chores.items, health.items, learning.items, goals.items, reflect.items, people.items, garage.items, home.items, papers.items, evening.items, mood.items, quit.items, kitchen.items, coach.items, water.rows, water.goal]);
   return { books, ready: list.every(s => s.ready) };
 }
 
@@ -37,8 +39,7 @@ function Ring({ value }: { value: number | null }) {
 export function ProgressWorkspace({ onOpenArea, onOpenApp, initialQuick }: { onOpenArea?: (area: AreaKey) => void; onOpenApp?: OpenApp; initialQuick?: QuickViewLaunch | null }) {
   const today = dayKey(new Date());
   const { books, ready } = useScoreBooks(true);
-  const kitchen = useLifeSpace('kitchen'), goalsSpace = useLifeSpace('goals');
-  const p30Books = useMemo(() => ({ ...books, kitchen: kitchen.items }), [books, kitchen.items]);
+  const goalsSpace = useLifeSpace('goals'), coachSpace = useLifeSpace('coach');
   const openApp: OpenApp | undefined = onOpenApp && ((app, view) => { if (app === 'health' && view) openHealthTab(view as Parameters<typeof openHealthTab>[0]); onOpenApp(app, app === 'health' ? undefined : view); });
   const [tab, setTab] = useState<Tab>(() => (TABS.some(([id]) => id === initialQuick?.view) ? initialQuick!.view as Tab : 'week'));
   const [filter, setFilter] = useState<'all' | 'got' | 'near'>('all');
@@ -46,7 +47,7 @@ export function ProgressWorkspace({ onOpenArea, onOpenApp, initialQuick }: { onO
   const score = useMemo(() => selfScore(books, today), [books, today]);
   const level = useMemo(() => levelOf(books), [books]);
   const list = useMemo(() => badges(books, today, score.trend), [books, today, score.trend]);
-  if (!ready || !kitchen.ready) return <div className="mini-app-content life-app progress-app"><p role="status">Đang mở…</p></div>;
+  if (!ready) return <div className="mini-app-content life-app progress-app"><p role="status">Đang mở…</p></div>;
   const got = list.filter(b => b.unlocked).length;
   const near = (b: Badge) => !b.unlocked && b.current / b.target >= 0.5;
   const visible = list.filter(b => filter === 'all' || (filter === 'got' ? b.unlocked : near(b)));
@@ -66,6 +67,7 @@ export function ProgressWorkspace({ onOpenArea, onOpenApp, initialQuick }: { onO
     <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
 
     {tab === 'week' && <section className="life-records" aria-label="Tuần này">
+      <WeeklyChallengeCard goals={goalsSpace} books={books} today={today} />
       <p className="progress-explain">{score.explanation}</p>
       {weakTip && score.total !== null && <div className="progress-tip"><span><strong>Gợi ý tuần này · {weakTip.label}</strong><small>{weakTip.tip}</small></span>{onOpenArea && <button type="button" className="life-secondary" onClick={() => onOpenArea(weakTip.key)}>Mở<ChevronRight size={15} aria-hidden="true" /></button>}</div>}
       <ul className="score-areas">{score.areas.map(a => <li key={a.key} data-empty={a.score === null || undefined}>
@@ -76,10 +78,12 @@ export function ProgressWorkspace({ onOpenArea, onOpenApp, initialQuick }: { onO
       <div className="records-card"><h3>8 tuần gần đây</h3>
         <ul className="sleep-bars progress-trend">{score.trend.map(w => <li key={w.weekStart}><span className="growth-bar"><em>{w.total ?? ''}</em><i><b style={{ height: (w.total ?? 0) / maxTrend * 100 + '%' }} /></i><small>{w.weekStart === score.weekStart ? 'Nay' : shortDate(w.weekStart)}</small></span></li>)}</ul>
       </div>
+      <ArticleLink id="diem-tu-lap" />
       <p className="life-caption">Điểm chỉ nhìn nhịp sinh hoạt trong tuần, không đánh giá con người bạn. Mảng bạn chưa dùng không bị tính, trọng số chia lại cho các mảng còn lại. Mọi phép tính làm ngay trên máy này.</p>
     </section>}
 
-    {tab === 'road' && <Program30Panel goals={goalsSpace} books={p30Books} today={today} onOpenApp={openApp} />}
+    {tab === 'letters' && <LettersPanel coach={coachSpace} books={books} today={today} />}
+    {tab === 'road' && <Program30Panel goals={goalsSpace} books={books} today={today} onOpenApp={openApp} />}
     {tab === 'records' && <RecordsPanel books={books} today={today} />}
     {tab === 'timeline' && <TimelinePanel books={books} today={today} />}
 

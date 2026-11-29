@@ -4,6 +4,7 @@ import { Check, ChevronRight, Lock, Medal, Route, Sparkles } from 'lucide-react'
 import type { useLifeSpace } from './use-life-space';
 import { P30_TASKS, p30Change, p30Close, p30Mark, p30Reset, p30RunOf, p30Signals, p30Start, p30View, type P30Books, type P30Season, type P30Target } from '../lib/program30';
 import { MILESTONE_LABELS, lifeTimeline, personalRecords, type MilestoneKind, type RecordBooks } from '../lib/records';
+import { ArticleLink } from './life-article';
 
 type Space = ReturnType<typeof useLifeSpace>;
 export type OpenApp = (app: string, view?: string) => void;
@@ -37,6 +38,7 @@ export function Program30Panel({ goals, books, today, onOpenApp }: { goals: Spac
     <ol className="p30-preview">{P30_TASKS[season].slice(0, 5).map((t, i) => <li key={i}><b>{i + 1}</b><span><strong>{t.title}</strong><small>{t.area}</small></span></li>)}</ol>
     <button type="button" className="life-primary commit-add" onClick={() => save(p30Start(today, run), `Ngày 1 của ${label.toLowerCase()} đã mở. Bắt đầu thôi!`)}>Bắt đầu từ hôm nay</button>
     {message && <p className="life-caption" role="status">{message}</p>}
+    <ArticleLink id="lo-trinh-30" />
   </section>;
   const detail = pick !== null ? view.days[pick - 1]! : view.next ?? (view.currentDay ? view.days[view.currentDay - 1]! : null);
   const canMark = !!detail && !!view.next && detail.dayIndex === view.next.dayIndex && !run!.finishedAt;

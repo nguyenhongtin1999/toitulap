@@ -6,6 +6,7 @@ import type { useLifeSpace } from './use-life-space';
 import { CONTENT_STATUSES, WATCH_KINDS, WATCH_PRIORITIES, type ContentItem, type LifeChange, type WatchItem } from '../lib/life-spaces';
 import { CONTENT_PLATFORMS, CONTENT_STATUS_LABELS, PROJECT_TEMPLATES, WATCH_KIND_LABELS, WATCH_PRIORITY_LABELS, contentChange, contentMonth, contentStats, contentStatusChange, contentViews, minutesText, nextContentStatus, projectAddMilestone, projectAddTask, projectChange, projectFromTemplate, projectMoveMilestone, projectRemoveMilestone, projectRemoveTask, projectStatusChange, projectToggleTask, projectViews, visionAdd, visionChange, visionViews, watchChange, watchDoneChange, watchPick, watchViews } from '../lib/growth-more';
 import { motto, mottoChange } from '../lib/growth';
+import { ArticleLink } from './life-article';
 
 type Space = ReturnType<typeof useLifeSpace>;
 type Props = { space: Space; today: string; notify: (message: string) => void };
@@ -94,6 +95,7 @@ export function ProjectsPanel({ space, today, notify }: Props) {
     <button type="button" className="life-secondary commit-add" onClick={() => setForm({ id: null, name: '', description: '', deadline: '', error: '' })}><FolderKanban size={17} aria-hidden="true" />Tạo dự án</button>
     <div className="life-chips">{PROJECT_TEMPLATES.filter(t => !views.some(v => v.data.name === t.name)).map(t => <button type="button" key={t.name} onClick={() => { const c = projectChange(null, projectFromTemplate(t)); if (apply([c], `Đã tạo “${t.name}” từ mẫu.`)) setOpenId(c.id); }}><Plus size={14} aria-hidden="true" />Mẫu: {t.name}</button>)}</div>
     {done.length > 0 && <><h4 className="ledger-subhead">Đã xong ({done.length})</h4><ul className="commit-list">{done.map(row)}</ul></>}
+    <ArticleLink id="du-an" />
 
     {form && <LifeDialog title={form.id ? 'Sửa dự án' : 'Dự án mới'} onClose={() => setForm(null)} className="habits-sheet" footer={<Actions onCancel={() => setForm(null)} onSave={saveForm} />}>
       <label>Tên dự án<input maxLength={80} value={form.name} placeholder="Học tiếng Anh giao tiếp" onChange={e => setForm({ ...form, name: e.target.value, error: '' })} /></label>
@@ -199,6 +201,7 @@ export function VisionPanel({ space, today, notify }: Props) {
       {it.kind === 'goal' && (it.goal ? <><i className="ledger-bar" data-limit><b style={{ width: (it.pct ?? 0) + '%' }} /></i><small>{it.goal.done ? 'Đã đạt' : it.pct !== null ? `${it.pct}%` : 'Chưa có con số'}</small></> : <small>Mục tiêu gốc đã xoá</small>)}
     </button>)}</div>
     {!v.items.length && <p className="commit-empty">Ghim các mục tiêu của năm và những điều truyền cảm hứng: một chuyến đi, một kỹ năng, một người bạn muốn trở thành.</p>}
+    <ArticleLink id="tam-nhin" />
     <div className="life-actions gm-vision-add"><button type="button" className="life-secondary" onClick={() => setForm({ key: null, kind: 'inspiration', goalId: null, title: '', note: '', error: '' })}><Sparkles size={15} aria-hidden="true" />Thêm cảm hứng</button>{v.unpinned.length > 0 && <button type="button" className="life-secondary" onClick={() => setForm({ key: null, kind: 'goal', goalId: v.unpinned[0]!.id, title: v.unpinned[0]!.title, note: '', error: '' })}><Flag size={15} aria-hidden="true" />Ghim mục tiêu</button>}</div>
 
     {mottoEdit !== null && <LifeDialog title={`Câu của năm ${year}`} onClose={() => setMottoEdit(null)} className="habits-sheet" footer={<Actions onCancel={() => setMottoEdit(null)} onSave={() => { if (apply([mottoChange(year, mottoEdit)], 'Đã lưu câu của năm.')) setMottoEdit(null); }} />}><label>Một câu nhắc mình cả năm<input maxLength={160} value={mottoEdit} placeholder="Sống chậm, tiêu ít, học nhiều" onChange={e => setMottoEdit(e.target.value)} /></label></LifeDialog>}

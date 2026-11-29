@@ -6,6 +6,7 @@ import type { useLifeSpace } from './use-life-space';
 import { WORKOUT_KINDS, type LifeChange, type WorkoutPlan } from '../lib/life-spaces';
 import { WEEKDAY_LABELS, WEEK_PRESETS, WORKOUT_KIND_LABELS, deletePack, deletePlan, logChange, logFromPlan, packChange, packageViews, planChange, weekdaysText, workoutWeek } from '../lib/workouts';
 import { addDays } from '../lib/health-records';
+import { ArticleLink } from './life-article';
 
 type Space = ReturnType<typeof useLifeSpace>;
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -68,6 +69,7 @@ export function WorkoutPanel({ space, today, notify }: { space: Space; today: st
     {!packs.length && <p className="commit-empty">Mua gói gym, yoga hay bơi theo buổi? Ghi lại để biết còn bao nhiêu buổi và hạn dùng.</p>}
     <button type="button" className="life-secondary commit-add" onClick={() => setPack({ id: null, name: '', total: '', usedBefore: '', expiry: '', active: true, note: '', error: '' })}><Ticket size={17} aria-hidden="true" />Thêm gói buổi tập</button>
 
+    <ArticleLink id="tap-luyen" />
     {w.recent.length > 0 && <><h3 className="records-subhead">Đã tập gần đây</h3><ul className="records-plain">{w.recent.map(l => <li key={l.id}><button type="button" onClick={() => setLog({ id: l.id, day: l.day!, name: l.data.name, kind: l.data.kind, minutes: String(l.data.minutes), planId: l.data.planId, packageId: l.data.packageId, note: l.data.note, error: '' })}><span><strong>{l.data.name}</strong><small>{shortDate(l.day!)} · {l.data.minutes} phút · {WORKOUT_KIND_LABELS[l.data.kind]}{l.data.packageId ? ` · trừ gói ${packs.find(p => p.id === l.data.packageId)?.data.name ?? ''}` : ''}</small></span></button></li>)}</ul></>}
 
     {log && <LifeDialog title={log.id ? 'Buổi tập' : 'Ghi buổi tập'} onClose={() => setLog(null)} className="habits-sheet" scrollBody footer={<Actions onDelete={log.id ? () => { if (apply([{ id: log.id!, deleted: true }], 'Đã xoá buổi tập.')) setLog(null); } : undefined} onCancel={() => setLog(null)} onSave={saveLog} />}>

@@ -1087,6 +1087,49 @@ export function normalizeYearEnd(id: string, day: string | null, data: unknown):
   return { checks, cleaning };
 }
 
+// ---- Đợt 7.5 ----
+// Thử thách theo tuần (ported from weekly_challenge): one record per Monday.
+export const WEEKLY_AREAS = ['habits', 'money', 'home', 'health', 'learning'] as const;
+export type WeeklyChallenge = { area: typeof WEEKLY_AREAS[number]; status: 'suggested' | 'accepted' | 'declined'; basedOn: 'last' | 'current' };
+export const WEEKLY_ID = /^wc-(\d{4})(\d{2})(\d{2})$/;
+export function normalizeWeekly(id: string, day: string | null, data: unknown): WeeklyChallenge | null {
+  const m = WEEKLY_ID.exec(id);
+  if (!m || day !== null || !obj(data) || !inList(WEEKLY_AREAS, data.area) || !['suggested', 'accepted', 'declined'].includes(data.status as string) || (data.basedOn !== 'last' && data.basedOn !== 'current')) return null;
+  const monday = `${m[1]}-${m[2]}-${m[3]}`;
+  if (!validDay(monday) || new Date(monday + 'T00:00:00Z').getUTCDay() !== 1) return null;
+  return { area: data.area, status: data.status as WeeklyChallenge['status'], basedOn: data.basedOn };
+}
+
+// Thư của Cò (ported from companion letters): written once for an ended week or month, then kept.
+export type CoachLetter = { kind: 'week' | 'month'; periodLabel: string; periodEnd: string; title: string; body: string; score: number | null; createdDate: string; read: boolean };
+export const COACH_LETTER_ID = /^cl-(week-\d{8}|month-\d{6})$/;
+export function normalizeCoachLetter(id: string, day: string | null, data: unknown): CoachLetter | null {
+  const m = COACH_LETTER_ID.exec(id);
+  if (!m || day !== null || !obj(data) || (data.kind !== 'week' && data.kind !== 'month') || !m[1]!.startsWith(data.kind) || !validDay(data.periodEnd) || !validDay(data.createdDate)) return null;
+  const title = text(data.title, 120), body = text(data.body, 3000), periodLabel = text(data.periodLabel, 60), score = data.score == null ? null : count(data.score, 100);
+  if (!title || !body || !periodLabel || (data.score != null && score === null)) return null;
+  return { kind: data.kind, periodLabel, periodEnd: data.periodEnd, title, body, score, createdDate: data.createdDate, read: data.read === true };
+}
+
+// Quy tắc tự động (ported from automation_rules and automation_log).
+export const AUTO_RULES = ['budgetCut', 'pantryShopping', 'billNotice', 'streakRescue'] as const;
+export type AutoLogEntry = { rule: typeof AUTO_RULES[number]; key: string; date: string; message: string };
+export type AutoState = { rules: Record<typeof AUTO_RULES[number], boolean>; log: AutoLogEntry[]; hidden: boolean };
+export const AUTO_STATE_ID = /^ar-state$/;
+export function normalizeAutoState(id: string, day: string | null, data: unknown): AutoState | null {
+  if (!AUTO_STATE_ID.test(id) || day !== null || !obj(data) || !obj(data.rules) || !Array.isArray(data.log) || data.log.length > 40) return null;
+  const rules = {} as AutoState['rules'];
+  for (const r of AUTO_RULES) { const v = (data.rules as Record<string, unknown>)[r]; if (typeof v !== 'boolean') return null; rules[r] = v; }
+  const log: AutoLogEntry[] = [];
+  for (const e of data.log) {
+    if (!obj(e) || !inList(AUTO_RULES, e.rule) || !validDay(e.date)) return null;
+    const key = text(e.key, 160), message = text(e.message, 400);
+    if (!key || !message) return null;
+    log.push({ rule: e.rule, key, date: e.date, message });
+  }
+  return { rules, log, hidden: data.hidden === true };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1139,6 +1182,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       content: { idPattern: CONTENT_ID, maxItems: 2000, maxBytes: 900, normalize: normalizeContent },
       vision: { idPattern: VISION_ID, maxItems: 100, maxBytes: 12000, normalize: normalizeVision },
       program: { idPattern: PROGRAM30_ID, maxItems: 2, maxBytes: 14000, normalize: normalizeProgram30 },
+      weekly: { idPattern: WEEKLY_ID, maxItems: 600, maxBytes: 120, normalize: normalizeWeekly },
     },
   },
   reflect: {
@@ -1227,6 +1271,12 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       gotgift: { idPattern: GIFT_GOT_ID, maxItems: 1000, maxBytes: 700, normalize: normalizeGiftGot },
       social: { idPattern: SOCIAL_ID, maxItems: 5000, maxBytes: 600, normalize: normalizeSocial },
       socialgoal: { idPattern: SOCIAL_GOAL_ID, maxItems: 1, maxBytes: 60, normalize: normalizeSocialGoal },
+    },
+  },
+  coach: {
+    kinds: {
+      letter: { idPattern: COACH_LETTER_ID, maxItems: 200, maxBytes: 4000, normalize: normalizeCoachLetter },
+      auto: { idPattern: AUTO_STATE_ID, maxItems: 1, maxBytes: 20000, normalize: normalizeAutoState },
     },
   },
   kitchen: {

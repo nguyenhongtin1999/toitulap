@@ -750,3 +750,57 @@
 .ritual-actions .life-text-button{display:inline-flex;align-items:center;gap:2px}
 .gm-task{display:grid;gap:1px}
 .gm-task .gm-done-date{font-size:.74rem;font-weight:600}
+
+/* Đợt 7.5: bài đọc, Cò gợi ý, thư của Cò, thử thách tuần, báo cáo in, gói nội dung */
+.article-link{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:11px 13px;border-radius:14px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-text);text-align:left}
+.article-link svg{flex:0 0 auto;color:var(--life-accent)}
+.article-link span{display:grid;gap:1px;min-width:0}
+.article-link strong{font-size:.88rem;font-weight:700;line-height:1.35}
+.article-link small{font-size:.76rem;color:var(--life-muted)}
+.article-link.is-compact{width:auto;margin:0;padding:6px 10px;border-radius:10px;gap:6px}
+.article-link.is-compact strong{font-size:.78rem;font-weight:650}
+.article-sheet .article-para{margin:0 0 12px;line-height:1.65;font-size:.95rem}
+.article-tips{margin:4px 0 12px;padding-left:20px;display:grid;gap:4px;list-style:disc}
+.article-tips li{display:list-item}
+.article-source{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--life-accent)}
+.coach-card header .coach-settings{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--life-soft,#eef1f6);color:var(--life-muted,#657087)}
+.coach-letter{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:11px 12px;border:0;border-radius:14px;background:linear-gradient(135deg,#fff1cf,#ffe6ee);color:#4a2f12;text-align:left}
+.iphone-shell[data-theme="dark"] .coach-letter{background:linear-gradient(135deg,#43361a,#3f2230);color:#ffecc9}
+.coach-letter span{flex:1;display:grid;gap:1px}.coach-letter small{opacity:.8;font-size:.78rem}
+.coach-card .coach-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.coach-card .coach-list li{display:flex;gap:10px;align-items:flex-start;padding:11px 10px 11px 12px;border-radius:14px;background:var(--life-soft,#eef1f6)}
+.coach-list li[data-tone="warn"]{background:rgba(224,160,27,.14)}.coach-list li[data-tone="good"]{background:rgba(61,157,108,.14)}
+.coach-card .coach-list li>.coach-icon{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--life-surface,#fff);color:var(--life-accent,#254fd8)}
+.coach-card .coach-list li>div{flex:1;min-width:0;display:grid;gap:3px}
+.coach-list strong{font-size:.9rem;line-height:1.35}
+.coach-list p{margin:0;font-size:.84rem;line-height:1.5;color:var(--life-muted,#657087)}
+.coach-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px}
+.coach-actions .life-text-button{display:inline-flex;align-items:center;gap:2px;padding:4px 0}
+.coach-dismiss{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--life-muted,#657087)}
+.coach-more{margin-top:6px}
+.coach-rule{align-items:flex-start;margin:8px 0}
+.coach-rule span{display:grid;gap:2px}.coach-rule small{color:var(--life-muted);font-weight:500}
+.coach-log li>span{display:grid;gap:2px}.coach-log small{color:var(--life-muted)}
+.coach-letters li[data-unread] .commit-main strong{color:var(--life-accent)}
+.coach-letters strong svg{vertical-align:-2px}
+.weekly-card{display:flex;gap:12px;align-items:flex-start;padding:15px;border-radius:18px;margin:0 0 12px;background:linear-gradient(135deg,#eef0ff,#fff3e2);color:#2a2b45}
+.weekly-card[data-state="done"]{background:linear-gradient(135deg,#dff4e7,#f2f8d9);color:#1d4a33}
+.weekly-card[data-state="declined"]{opacity:.8}
+.iphone-shell[data-theme="dark"] .weekly-card{background:linear-gradient(135deg,#24284a,#3a2f20);color:#eceeff}
+.iphone-shell[data-theme="dark"] .weekly-card[data-state="done"]{background:#1c3a2b;color:#dff5e8}
+.weekly-card>div{flex:1;min-width:0;display:grid;gap:5px}
+.weekly-card strong{font-size:1.05rem;font-weight:820}
+.weekly-card p{margin:0;font-size:.86rem;line-height:1.5;opacity:.88}
+.weekly-card small{font-size:.8rem;opacity:.85}
+.weekly-history{display:block}
+.print-card h3{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+.print-card .life-chips{margin:8px 0 0}
+.content-pack .pack-group{border:1px solid var(--life-border,rgba(20,35,65,.12));border-radius:12px;padding:8px 12px;margin:10px 0}
+.content-pack .pack-group legend{font-weight:700;font-size:.85rem;padding:0 4px}
+.content-pack .pack-group small{color:var(--life-muted,#657087)}
+.content-pack .personal-prose h3{display:flex;align-items:center;gap:6px}
+.content-pack .personal-primary{margin-top:8px}
+.content-pack .commit-check{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.content-pack .pack-preview{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--personal-soft,rgba(120,130,150,.1))}
+.content-pack .pack-preview p{margin:0 0 6px}
+.content-pack .pack-preview .life-text-button{margin-top:6px;border:0;background:none;color:var(--personal-muted);font-weight:650;padding:4px 0}

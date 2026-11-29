@@ -8,6 +8,7 @@ import type { LifeChange } from '../lib/life-spaces';
 import { QUIT_IDEAS, deleteQuit, hoursText, limitChange, parseMinutes, quitChange, quitLogChange, quitViews, screenChange, screenWeek } from '../lib/quit';
 import { addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
+import { ArticleLink } from './life-article';
 
 const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ';
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -55,6 +56,7 @@ export function QuitPanel({ notify }: { notify: (message: string) => void }) {
     {!active.length && <p className="commit-empty">Chọn một thói quen muốn bỏ. Mỗi ngày không trượt được tính, trượt một lần thì chuỗi làm lại từ hôm sau, các ngày tốt trước đó vẫn được giữ.</p>}
     <div className="life-chips">{QUIT_IDEAS.filter(([name]) => !active.some(v => v.habit.name === name)).map(([name, cost]) => <button type="button" key={name} onClick={() => open(undefined, name, cost)}><Plus size={14} aria-hidden="true" />{name}</button>)}<button type="button" onClick={() => open()}><Plus size={14} aria-hidden="true" />Tự đặt</button></div>
     {done.length > 0 && <><h3 className="records-subhead">Đã cất</h3><ul className="records-plain">{done.map(v => <li key={v.id}><button type="button" onClick={() => open(v)}><span><strong>{v.habit.name}</strong><small>Kỷ lục {v.bestStreak} ngày · {v.cleanDays} ngày không trượt</small></span></button></li>)}</ul></>}
+    <ArticleLink id="cai-thoi-quen" />
     <LifeSyncCard space={space} what="cai thói quen và giờ màn hình" stored="Thói quen đang cai, cơn thèm, lần trượt, số phút dùng điện thoại và giới hạn" notify={notify} />
 
     {form && <LifeDialog title={form.id ? form.name || 'Cai thói quen' : 'Bắt đầu cai'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{form.id ? <button type="button" className="life-secondary" onClick={() => { if (apply(deleteQuit(space.items, form.id!), 'Đã xoá.')) setForm(null); }}>Xoá</button> : <button type="button" className="life-secondary" onClick={() => setForm(null)}>Huỷ</button>}<button type="button" className="life-primary" onClick={save}>Lưu</button></div>}>
@@ -97,6 +99,7 @@ export function ScreenPanel({ notify }: { notify: (message: string) => void }) {
     <div className="screen-actions"><button type="button" className="life-secondary commit-add" onClick={() => setEntry({ day: addDays(today, -1), text: w.yesterday !== null ? String(w.yesterday) : '', error: '' })}><Smartphone size={17} aria-hidden="true" />Ghi giờ dùng hôm qua</button>
       <button type="button" className="life-text-button" onClick={() => setLimitEdit(String(w.limit))}><Ban size={15} aria-hidden="true" />Đổi giới hạn</button></div>
     <p className="life-caption">Xem số giờ trong Cài đặt → Thời gian sử dụng (iPhone) hoặc Sức khoẻ kỹ thuật số (Android), rồi ghi vào đây. App không tự đọc điện thoại của bạn.</p>
+    <ArticleLink id="man-hinh" />
     <LifeSyncCard space={space} what="cai thói quen và giờ màn hình" stored="Thói quen đang cai, cơn thèm, lần trượt, số phút dùng điện thoại và giới hạn" notify={notify} />
     {entry && <LifeDialog title={`Giờ dùng điện thoại ${entry.day === today ? 'hôm nay' : entry.day === addDays(today, -1) ? 'hôm qua' : shortDate(entry.day)}`} onClose={() => setEntry(null)} className="habits-sheet" footer={<div className="life-actions">{w.days.find(d => d.day === entry.day)?.minutes != null ? <button type="button" className="life-secondary" onClick={() => { if (apply([screenChange(entry.day, null)], 'Đã xoá.')) setEntry(null); }}>Xoá</button> : <button type="button" className="life-secondary" onClick={() => setEntry(null)}>Huỷ</button>}<button type="button" className="life-primary" onClick={saveEntry}>Lưu</button></div>}>
       <label>Tổng thời gian (ví dụ 150, 2g30)<input inputMode="text" value={entry.text} autoComplete="off" onChange={e => setEntry({ ...entry, text: e.target.value, error: '' })} /></label>
