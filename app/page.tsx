@@ -48,6 +48,8 @@ import {RoommateWorkspace} from "../components/roommate-workspace";
 import {PetWorkspace,type PetExitGuard} from "../components/pet-workspace";
 import {HabitWorkspace} from "../components/habit-workspace";
 import {PeopleWorkspace} from "../components/people-workspace";
+import {GrowthWorkspace} from "../components/growth-workspace";
+import {ReflectWorkspace} from "../components/reflect-workspace";
 import type {HousingTarget} from '../lib/housing-types';
 import {MovingWorkspace} from "../components/moving-workspace";
 import type {WalletSourceRef} from "../lib/wallet-budget-types";
@@ -179,6 +181,8 @@ import {
   PawPrint,
   CalendarCheck2,
   HeartHandshake,
+  Sprout,
+  BookHeart,
   Home,
   House,
   KeyRound,
@@ -227,6 +231,8 @@ import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useL
 type MiniAppId = "pets"
   | "habits"
   | "people"
+  | "growth"
+  | "reflect"
   | "today"
   | "tasks"
   | "coach"
@@ -435,6 +441,8 @@ const miniAppIcons = {
   pets: PawPrint,
   habits: CalendarCheck2,
   people: HeartHandshake,
+  growth: Sprout,
+  reflect: BookHeart,
 } satisfies Record<MiniAppId, LucideIcon>;
 const miniApps: MiniApp[] = MINI_APP_DIRECTORY.map(app => ({...app, keywords: [...app.keywords], Icon: miniAppIcons[app.id]}));
 
@@ -2721,6 +2729,8 @@ function HomePage() {
     }catch(cause){if(latest)setQuickCaptures(latest);return {ok:false,message:cause instanceof Error?cause.message:'Chưa lưu được việc liên kết. Giữ phần đang nhập và thử lại.'};}
   };
   const renderMiniApp = (id: MiniAppId) => {
+    if(id==="reflect")return <ReflectWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`reflect:${account.session.account?.id||'guest'}`} notify={setToast}/>;
+    if(id==="growth")return <GrowthWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`growth:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="people")return <PeopleWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`people:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="habits")return <HabitWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`habits:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="pets")return <PetWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`pets:${account.session.account?.id||'guest'}`} initialHub={petHubLaunch} onHubHandled={()=>setPetHubLaunch(null)} now={now} ready={hydrated&&clockReady} notify={setToast} onOpen={target=>openMiniApp(target,target==='money'?'budget':undefined)} onReminder={draft=>openMiniApp('calendar',undefined,undefined,undefined,{reminderDraft:draft})} onTasks={proposeTasks} onExitGuardChange={registerPetExitGuard}/>;

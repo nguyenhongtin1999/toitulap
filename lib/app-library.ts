@@ -29,10 +29,10 @@ export const APP_LIBRARY_GROUPS = [
   {title:'Tiền & mua sắm', note:'Chi tiêu có tính toán', tone:'mint', ids:['money','shopping','pausebuy','mentalMath']},
   {title:'Nhà ở & sinh hoạt', note:'Chăm nhà & sống chung', tone:'violet', ids:['homecare','laundry','moving','roommate']},
   {title:'Chăm sóc hằng ngày', note:'Ăn, mặc & chăm bé', tone:'coral', ids:['meal','clothing','health','pets']},
-  {title:'Ghi chép & cảm xúc', note:'Nhớ, viết, giữ nhịp & nhìn lại', tone:'violet', ids:['notes','journal','mood','habits']},
-  {title:'Đi lại & giấy tờ', note:'Chuẩn bị trước khi đi', tone:'blue', ids:['transport','pack','documents']},
-  {title:'Trợ giúp & an toàn', note:'Hỏi đáp & xử lý sự cố', tone:'coral', ids:['coach','incident']},
-  {title:'Khám phá & kết nối', note:'Chia sẻ theo cách riêng', tone:'mint', ids:['explore','message','people','profile']},
+  {title:'Ghi chép & cảm xúc', note:'Nhớ, viết, ký ức & nhìn lại', tone:'violet', ids:['notes','journal','mood','reflect']},
+  {title:'Học & tiến bộ', note:'Đọc, học, giữ nhịp & hỏi đáp', tone:'mint', ids:['growth','habits','coach']},
+  {title:'Đi lại, giấy tờ & sự cố', note:'Chuẩn bị trước, xử lý khi có chuyện', tone:'blue', ids:['transport','pack','documents','incident']},
+  {title:'Khám phá & kết nối', note:'Chia sẻ theo cách riêng', tone:'coral', ids:['explore','message','people','profile']},
 ] as const satisfies readonly LibraryGroup[];
 
 export function normalizeLibraryQuery(value: string) {

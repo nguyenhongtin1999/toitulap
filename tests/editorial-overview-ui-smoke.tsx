@@ -68,7 +68,7 @@ const fold=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace
 await React.act(async()=>root.render(<EditorialWorkspace/>));
 assert.deepEqual(requests,[EDITORIAL_OVERVIEW_PATH]);
 assert.equal(scope().querySelectorAll(".ce-desk-row").length,12);
-assert.match(node(".ce-desk-result").textContent??"",/123 nội dung/);
+assert.match(node(".ce-desk-result").textContent??"",/125 nội dung/);
 await click(button("Kiểm tra kho bản cài"));
 assert.ok(requests.includes(EDITORIAL_OVERVIEW_PATH+"?native=1"));
 assert.match(node(".ce-desk-channel [role=status]").textContent??"", /1 mục cần gửi\./);

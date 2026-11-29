@@ -5,12 +5,14 @@ import { LifeDialog } from './life-dialog';
 import type { useLifeSpace } from './use-life-space';
 
 // Same choice for every moved tool: kept on this device until the person turns saving on.
-export function LifeSyncCard({ space, what, stored, notify }: { space: ReturnType<typeof useLifeSpace>; what: string; stored: string; notify: (message: string) => void }) {
+// beforeDisable runs first when saving to the account is turned off (for records that only exist there, such as photos).
+export function LifeSyncCard({ space, what, stored, notify, beforeDisable, offNote }: { space: ReturnType<typeof useLifeSpace>; what: string; stored: string; notify: (message: string) => void; beforeDisable?: () => Promise<void>; offNote?: string }) {
   const [ask, setAsk] = useState<'on' | 'off' | null>(null);
   const offline = space.status === 'offline' || space.status === 'error';
   const confirm = () => {
     const choice = ask; setAsk(null);
-    void (choice === 'on' ? space.enableAccount() : space.disableAccount()).then(() => notify(choice === 'on' ? 'Đã bật lưu vào tài khoản.' : `Đã xoá bản trong tài khoản. Máy này vẫn giữ ${what}.`));
+    const run = choice === 'on' ? space.enableAccount() : (beforeDisable ? beforeDisable() : Promise.resolve()).then(() => space.disableAccount());
+    void run.then(() => notify(choice === 'on' ? 'Đã bật lưu vào tài khoản.' : `Đã xoá bản trong tài khoản. Máy này vẫn giữ ${what}.`), () => notify('Chưa ngừng được. Kiểm tra kết nối rồi thử lại.'));
   };
   return <>
     {!space.member ? <section className="life-sync-card"><Smartphone size={20} aria-hidden="true" /><div><strong>Đang lưu trên trình duyệt này</strong><p>Đăng nhập để giữ {what} khi đổi máy.</p></div></section>
@@ -23,7 +25,7 @@ export function LifeSyncCard({ space, what, stored, notify }: { space: ReturnTyp
     {ask && <LifeDialog title={ask === 'on' ? `Lưu ${what} vào tài khoản?` : 'Ngừng lưu vào tài khoản?'} onClose={() => setAsk(null)} footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setAsk(null)}>Để sau</button><button type="button" className="life-primary" onClick={confirm}>{ask === 'on' ? 'Lưu vào tài khoản' : 'Ngừng và xoá bản tài khoản'}</button></div>}>
       {ask === 'on'
         ? <p>{stored} sẽ được lưu vào tài khoản, để mở được trên điện thoại hoặc máy khác. Bạn có thể tắt và xoá bản trong tài khoản bất cứ lúc nào.</p>
-        : <p>Bản {what} trong tài khoản sẽ bị xoá. Máy này vẫn giữ đủ; các máy khác sẽ không cập nhật nữa.</p>}
+        : <p>Bản {what} trong tài khoản sẽ bị xoá. Máy này vẫn giữ đủ; các máy khác sẽ không cập nhật nữa.{offNote ? ` ${offNote}` : ''}</p>}
     </LifeDialog>}
   </>;
 }

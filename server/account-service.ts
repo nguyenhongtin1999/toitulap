@@ -157,6 +157,8 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
       if(profile.name) await db.prepare('UPDATE accounts SET display_name = ? WHERE id = ?').bind(profile.name,account.id).run();
       return json({data,revision:updated.revision,updatedAt,membership:membershipFromGrants(env.CHECKLIST_AI_ENTITLEMENTS,account.id)});
     }
+    // Ký ức photos: account-only, one object per photo, kept until the memory or the account is deleted.
+    if(path==='/api/account/memory-photo') return await memoryPhoto(request,env);
     const imageKind=path==='/api/account/avatar'?'avatar':path==='/api/account/wallpaper'?'wallpaper':null;
     if(imageKind && request.method==='POST') {
       const {account}=await accountFor(request,env),db=dbFor(env);
@@ -169,7 +171,7 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
       const bytes=await file.arrayBuffer(),b=new Uint8Array(bytes);
       const valid=(file.type==='image/jpeg'&&b[0]===255&&b[1]===216&&b[2]===255)||(file.type==='image/png'&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v))||(file.type==='image/webp'&&String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP');
       if(!valid) throw new HttpError(400,'Nội dung ảnh không hợp lệ.');
-      const count=await db.prepare('SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND created_at > ?').bind(account.id,Date.now()-3600000).first<{count:number}>();
+      const count=await db.prepare("SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND created_at > ? AND object_key NOT LIKE 'memories/%'").bind(account.id,Date.now()-3600000).first<{count:number}>();
       if((count?.count||0)>=20) throw new HttpError(429,'Bạn đã đổi nhiều ảnh trong giờ qua. Hãy thử lại sau.');
       const id=crypto.randomUUID(),key=`${imageKind}s/${account.id}/${id}`;
       await ownedUpload(env,account.id,key,async()=>{
@@ -192,4 +194,48 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
     console.error('Account request failed',error instanceof Error?error.message:'unknown');
     return json({error:'Chưa kết nối được dữ liệu tài khoản. Thay đổi của bạn vẫn đang ở phiên này; hãy thử lại.'},503);
   }
+}
+
+export const MEMORY_PHOTO_LIMITS={bytes:1_000_000,perHour:40,total:600} as const;
+const PHOTO_ID_RE=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+function validImage(type:string,b:Uint8Array){
+  return (type==='image/jpeg'&&b[0]===255&&b[1]===216&&b[2]===255)||(type==='image/png'&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v))||(type==='image/webp'&&String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP');
+}
+async function memoryPhoto(request:Request,env:AccountEnv):Promise<Response>{
+  const {account}=await accountFor(request,env),db=dbFor(env),prefix=`memories/${account.id}/`;
+  if(!env.BUCKET) throw new HttpError(503,'Chưa kết nối được kho ảnh.');
+  if(request.method==='POST'){
+    if(Number(request.headers.get('Content-Length')||0)>MEMORY_PHOTO_LIMITS.bytes+50_000) throw new HttpError(413,'Ảnh tối đa 1 MB.');
+    const bytesBody=await boundedBody(request,MEMORY_PHOTO_LIMITS.bytes+50_000);
+    let form:FormData;try{form=await new Response(bytesBody,{headers:{'Content-Type':request.headers.get('Content-Type')||''}}).formData();}catch{throw new HttpError(400,'Tệp tải lên không đúng định dạng.');}
+    const file=form.get('file');
+    if(!(file instanceof File)||file.size>MEMORY_PHOTO_LIMITS.bytes||!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new HttpError(400,'Chọn ảnh JPG, PNG hoặc WebP tối đa 1 MB.');
+    const bytes=await file.arrayBuffer();
+    if(!validImage(file.type,new Uint8Array(bytes))) throw new HttpError(400,'Nội dung ảnh không hợp lệ.');
+    const recent=await db.prepare('SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND created_at > ? AND object_key LIKE ?').bind(account.id,Date.now()-3600000,prefix+'%').first<{count:number}>();
+    if((recent?.count||0)>=MEMORY_PHOTO_LIMITS.perHour) throw new HttpError(429,'Bạn đã thêm nhiều ảnh trong giờ qua. Hãy thử lại sau.');
+    const total=await db.prepare('SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND object_key LIKE ?').bind(account.id,prefix+'%').first<{count:number}>();
+    if((total?.count||0)>=MEMORY_PHOTO_LIMITS.total) throw new HttpError(409,`Đã đủ ${MEMORY_PHOTO_LIMITS.total} ảnh ký ức. Xoá bớt ảnh cũ trước khi thêm.`);
+    const id=crypto.randomUUID(),key=prefix+id;
+    await ownedUpload(env,account.id,key,async()=>{
+      await env.BUCKET!.put(key,bytes,{httpMetadata:{contentType:file.type}});
+      await db.prepare('INSERT INTO account_files (id, account_id, object_key, content_type, created_at) VALUES (?, ?, ?, ?, ?)').bind(id,account.id,key,file.type,Date.now()).run();
+    });
+    return json({id},201);
+  }
+  const id=new URL(request.url).searchParams.get('id')||'';
+  if(!PHOTO_ID_RE.test(id)) throw new HttpError(404,'Không tìm thấy ảnh.');
+  const file=await db.prepare('SELECT object_key, content_type FROM account_files WHERE id = ? AND account_id = ?').bind(id,account.id).first<{object_key:string;content_type:string}>();
+  if(!file||file.object_key!==prefix+id) throw new HttpError(404,'Không tìm thấy ảnh.');
+  if(request.method==='GET'){
+    const object=await env.BUCKET.get(file.object_key);
+    if(!object) throw new HttpError(404,'Không tìm thấy ảnh.');
+    return new Response(object.body,{headers:{'Content-Type':file.content_type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'"}});
+  }
+  if(request.method==='DELETE'){
+    await env.BUCKET.delete(file.object_key);
+    await db.prepare('DELETE FROM account_files WHERE id = ? AND account_id = ?').bind(id,account.id).run();
+    return json({ok:true});
+  }
+  throw new HttpError(405,'Không hỗ trợ.');
 }

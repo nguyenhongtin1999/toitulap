@@ -519,6 +519,139 @@ export function normalizePrice(_id: string, day: string | null, data: unknown): 
   return !item || price === null ? null : { item, price, unit: data.unit, store: text(data.store, 60), note: text(data.note, 200) };
 }
 
+// Học tập (ported from reading_books, reading_sessions, book_quotes, courses, course_lessons,
+// course_practice_logs, flashcard_decks, flashcards).
+export const BOOK_STATUSES = ['want', 'reading', 'paused', 'done'] as const;
+export const CARD_GRADES = ['again', 'hard', 'good', 'easy'] as const;
+export type Book = { title: string; author: string; totalPages: number | null; currentPage: number; status: typeof BOOK_STATUSES[number]; genre: string; rating: number | null; note: string; finishedOn: string | null };
+export type ReadSession = { bookId: string; minutes: number; pages: number };
+export type BookQuote = { bookId: string; text: string; page: number | null };
+export type Course = { title: string; source: string; status: 'active' | 'done'; examDate: string | null; note: string };
+export type Lesson = { courseId: string; title: string; order: number; doneOn: string | null };
+export type Practice = { courseId: string; minutes: number; note: string };
+export type Deck = { name: string; note: string };
+export type Flashcard = { deckId: string; front: string; back: string; interval: number; due: string; reviews: number; lastGrade: typeof CARD_GRADES[number] | null };
+export const BOOK_ID = /^b[a-z0-9]{10,32}$/, COURSE_ID = /^c[a-z0-9]{10,32}$/, DECK_ID = /^d[a-z0-9]{10,32}$/;
+const READ_ID = /^r[a-z0-9]{10,32}$/, QUOTE_ID = /^q[a-z0-9]{10,32}$/, LESSON_ID = /^l[a-z0-9]{10,32}$/, PRACTICE_ID = /^p[a-z0-9]{10,32}$/, CARD_ID2 = /^k[a-z0-9]{10,32}$/;
+const ref = (pattern: RegExp) => (value: unknown): value is string => typeof value === 'string' && pattern.test(value);
+const count = (value: unknown, max: number) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max ? value as number : null;
+export function normalizeBook(_id: string, day: string | null, data: unknown): Book | null {
+  if (day !== null || !obj(data) || !inList(BOOK_STATUSES, data.status)) return null;
+  const title = text(data.title, 120), total = data.totalPages == null ? null : count(data.totalPages, 20000), current = count(data.currentPage, 20000), rating = level(data.rating), finished = optDay(data.finishedOn);
+  if (!title || (data.totalPages != null && !total) || current === null || rating === undefined || finished === undefined || (total !== null && current > total)) return null;
+  return { title, author: text(data.author, 80), totalPages: total, currentPage: current, status: data.status, genre: text(data.genre, 40), rating, note: text(data.note, 600), finishedOn: finished };
+}
+export function normalizeReadSession(_id: string, day: string | null, data: unknown): ReadSession | null {
+  if (!validDay(day) || !obj(data) || !ref(BOOK_ID)(data.bookId)) return null;
+  const minutes = count(data.minutes, 1440), pages = count(data.pages, 3000);
+  return minutes === null || pages === null || (minutes === 0 && pages === 0) ? null : { bookId: data.bookId, minutes, pages };
+}
+export function normalizeQuote(_id: string, day: string | null, data: unknown): BookQuote | null {
+  if (!obj(data) || (day !== null && !validDay(day)) || !ref(BOOK_ID)(data.bookId)) return null;
+  const quote = text(data.text, 600), page = data.page == null ? null : count(data.page, 20000);
+  return !quote || page === null && data.page != null ? null : { bookId: data.bookId, text: quote, page };
+}
+export function normalizeCourse(_id: string, day: string | null, data: unknown): Course | null {
+  if (day !== null || !obj(data) || !inList(['active', 'done'] as const, data.status)) return null;
+  const title = text(data.title, 100), exam = optDay(data.examDate);
+  return !title || exam === undefined ? null : { title, source: text(data.source, 80), status: data.status, examDate: exam, note: text(data.note, 400) };
+}
+export function normalizeLesson(_id: string, day: string | null, data: unknown): Lesson | null {
+  if (day !== null || !obj(data) || !ref(COURSE_ID)(data.courseId)) return null;
+  const title = text(data.title, 120), order = count(data.order, 10000), done = optDay(data.doneOn);
+  return !title || order === null || done === undefined ? null : { courseId: data.courseId, title, order, doneOn: done };
+}
+export function normalizePractice(_id: string, day: string | null, data: unknown): Practice | null {
+  if (!validDay(day) || !obj(data) || !ref(COURSE_ID)(data.courseId)) return null;
+  const minutes = count(data.minutes, 1440);
+  return !minutes ? null : { courseId: data.courseId, minutes, note: text(data.note, 200) };
+}
+export function normalizeDeck(_id: string, day: string | null, data: unknown): Deck | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60);
+  return !name ? null : { name, note: text(data.note, 200) };
+}
+export function normalizeFlashcard(_id: string, day: string | null, data: unknown): Flashcard | null {
+  if (day !== null || !obj(data) || !ref(DECK_ID)(data.deckId) || !validDay(data.due)) return null;
+  const front = text(data.front, 300), back = text(data.back, 600), interval = count(data.interval, 365), reviews = count(data.reviews, 100000);
+  const grade = data.lastGrade == null ? null : inList(CARD_GRADES, data.lastGrade) ? data.lastGrade : undefined;
+  return !front || !back || interval === null || reviews === null || grade === undefined ? null : { deckId: data.deckId, front, back, interval, due: data.due, reviews, lastGrade: grade };
+}
+
+// Mục tiêu (ported from goals, goal_progress_logs, challenges, bucket_list_items, vision_boards.motto).
+export type Goal = { title: string; detail: string; unit: string; target: number | null; current: number; deadline: string | null; done: boolean; archived: boolean };
+export type GoalProgress = { goalId: string; value: number };
+export type Challenge = { title: string; why: string; days: number; startDate: string; checkins: string[]; status: 'active' | 'done' | 'stopped' };
+export type BucketItem = { title: string; category: string; cost: number | null; note: string; doneOn: string | null; reflection: string };
+export type YearMotto = { text: string };
+export const GOAL_ID = /^g[a-z0-9]{10,32}$/;
+export const GOAL_PROGRESS_ID = /^gp-(g[a-z0-9]{10,32})-(\d{4})(\d{2})(\d{2})$/;
+const CHALLENGE_ID = /^h[a-z0-9]{10,32}$/, BUCKET_ID = /^w[a-z0-9]{10,32}$/;
+export const MOTTO_ID = /^motto-(\d{4})$/;
+const amountNum = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1e12 ? Math.round(value * 100) / 100 : null;
+export function normalizeGoal(_id: string, day: string | null, data: unknown): Goal | null {
+  if (day !== null || !obj(data)) return null;
+  const title = text(data.title, 100), target = data.target == null ? null : amountNum(data.target), current = amountNum(data.current), deadline = optDay(data.deadline);
+  if (!title || (data.target != null && (target === null || target <= 0)) || current === null || current < 0 || deadline === undefined) return null;
+  return { title, detail: text(data.detail, 400), unit: text(data.unit, 20), target, current, deadline, done: data.done === true, archived: data.archived === true };
+}
+export function normalizeGoalProgress(id: string, day: string | null, data: unknown): GoalProgress | null {
+  const match = GOAL_PROGRESS_ID.exec(id);
+  if (!match || !validDay(day) || idDay(match, 2) !== day || !obj(data) || data.goalId !== match[1]) return null;
+  const value = amountNum(data.value);
+  return value === null || value < 0 ? null : { goalId: match[1], value };
+}
+export function normalizeChallenge(_id: string, day: string | null, data: unknown): Challenge | null {
+  if (day !== null || !obj(data) || !validDay(data.startDate) || !Array.isArray(data.checkins) || data.checkins.length > 400 || !inList(['active', 'done', 'stopped'] as const, data.status)) return null;
+  const title = text(data.title, 80), days = level(data.days, 3, 365);
+  const checkins = [...new Set(data.checkins as unknown[])];
+  if (!title || days == null || checkins.length !== data.checkins.length || !checkins.every(d => validDay(d) && (d as string) >= (data.startDate as string))) return null;
+  return { title, why: text(data.why, 200), days, startDate: data.startDate, checkins: (checkins as string[]).sort(), status: data.status };
+}
+export function normalizeBucket(_id: string, day: string | null, data: unknown): BucketItem | null {
+  if (day !== null || !obj(data)) return null;
+  const title = text(data.title, 100), cost = data.cost == null ? null : vnd(data.cost), done = optDay(data.doneOn);
+  return !title || (data.cost != null && cost === null) || done === undefined ? null : { title, category: text(data.category, 40), cost, note: text(data.note, 300), doneOn: done, reflection: text(data.reflection, 300) };
+}
+export function normalizeMotto(id: string, day: string | null, data: unknown): YearMotto | null {
+  if (!MOTTO_ID.test(id) || day !== null || !obj(data)) return null;
+  const t = text(data.text, 160);
+  return t ? { text: t } : null;
+}
+
+// Nhìn lại (ported from memories, future_letters, decisions, weekly_reviews). Memory photos live in the
+// account's file store; an item only keeps their ids.
+export type Memory = { title: string; story: string; year: number | null; month: number | null; dayOfMonth: number | null; approx: boolean; people: string; place: string; photos: string[] };
+export type FutureLetter = { title: string; body: string; openOn: string; opened: boolean };
+export type Decision = { title: string; topic: string; decision: string; reason: string; expected: string; reviewOn: string | null; reviewedOn: string | null; outcome: string; rating: number | null; lesson: string };
+export type WeekReview = { good: string[]; notGood: string; lesson: string; nextFocus: string };
+const MEMORY_ID = /^m[a-z0-9]{10,32}$/, LETTER_ID = /^l[a-z0-9]{10,32}$/, DECISION_ID = /^d[a-z0-9]{10,32}$/;
+export const WEEK_ID = /^w-(\d{4})(\d{2})(\d{2})$/;
+export const PHOTO_ID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+export function normalizeMemory(_id: string, day: string | null, data: unknown): Memory | null {
+  if (day !== null || !obj(data) || !Array.isArray(data.photos) || data.photos.length > 6 || !data.photos.every(p => typeof p === 'string' && PHOTO_ID.test(p))) return null;
+  const title = text(data.title, 100), year = data.year == null ? null : level(data.year, 1900, 2100), month = data.month == null ? null : level(data.month, 1, 12), dom = data.dayOfMonth == null ? null : level(data.dayOfMonth, 1, 31);
+  if (!title || year === undefined || month === undefined || dom === undefined || (month !== null && year === null) || (dom !== null && month === null)) return null;
+  return { title, story: text(data.story, 4000), year, month, dayOfMonth: dom, approx: data.approx === true && year !== null, people: text(data.people, 120), place: text(data.place, 120), photos: [...new Set(data.photos as string[])] };
+}
+export function normalizeLetter(_id: string, day: string | null, data: unknown): FutureLetter | null {
+  if (!validDay(day) || !obj(data) || !validDay(data.openOn) || (data.openOn as string) <= day) return null;
+  const title = text(data.title, 100), body = text(data.body, 6000);
+  return !title || !body ? null : { title, body, openOn: data.openOn as string, opened: data.opened === true };
+}
+export function normalizeDecision(_id: string, day: string | null, data: unknown): Decision | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const title = text(data.title, 100), review = optDay(data.reviewOn), reviewed = optDay(data.reviewedOn), rating = level(data.rating);
+  if (!title || review === undefined || reviewed === undefined || rating === undefined || (review !== null && review <= day)) return null;
+  return { title, topic: text(data.topic, 30), decision: text(data.decision, 600), reason: text(data.reason, 600), expected: text(data.expected, 400), reviewOn: review, reviewedOn: reviewed, outcome: text(data.outcome, 600), rating, lesson: text(data.lesson, 400) };
+}
+export function normalizeWeek(id: string, day: string | null, data: unknown): WeekReview | null {
+  if (!validDay(day) || idDay(WEEK_ID.exec(id)) !== day || new Date(day + 'T00:00:00Z').getUTCDay() !== 1 || !obj(data) || !Array.isArray(data.good) || data.good.length > 3) return null;
+  const good = (data.good as unknown[]).map(g => text(g, 200)).filter(Boolean);
+  const review = { good, notGood: text(data.notGood, 300), lesson: text(data.lesson, 300), nextFocus: text(data.nextFocus, 300) };
+  return good.length || review.notGood || review.lesson || review.nextFocus ? review : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -532,6 +665,35 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       installment: { idPattern: INSTALLMENT_ID, maxItems: 40, maxBytes: 900, normalize: normalizeInstallment },
       debt: { idPattern: DEBT_ID, maxItems: 100, maxBytes: 3600, normalize: normalizeDebt },
       jar: { idPattern: JAR_ID, maxItems: 40, maxBytes: 600, normalize: normalizeJar },
+    },
+  },
+  learning: {
+    kinds: {
+      book: { idPattern: BOOK_ID, maxItems: 1000, maxBytes: 1200, normalize: normalizeBook },
+      read: { idPattern: READ_ID, maxItems: 20000, maxBytes: 200, normalize: normalizeReadSession },
+      quote: { idPattern: QUOTE_ID, maxItems: 3000, maxBytes: 900, normalize: normalizeQuote },
+      course: { idPattern: COURSE_ID, maxItems: 200, maxBytes: 800, normalize: normalizeCourse },
+      lesson: { idPattern: LESSON_ID, maxItems: 5000, maxBytes: 400, normalize: normalizeLesson },
+      practice: { idPattern: PRACTICE_ID, maxItems: 20000, maxBytes: 400, normalize: normalizePractice },
+      deck: { idPattern: DECK_ID, maxItems: 100, maxBytes: 400, normalize: normalizeDeck },
+      card: { idPattern: CARD_ID2, maxItems: 10000, maxBytes: 1300, normalize: normalizeFlashcard },
+    },
+  },
+  goals: {
+    kinds: {
+      goal: { idPattern: GOAL_ID, maxItems: 200, maxBytes: 900, normalize: normalizeGoal },
+      gprog: { idPattern: GOAL_PROGRESS_ID, maxItems: 20000, maxBytes: 150, normalize: normalizeGoalProgress },
+      challenge: { idPattern: CHALLENGE_ID, maxItems: 200, maxBytes: 6000, normalize: normalizeChallenge },
+      bucket: { idPattern: BUCKET_ID, maxItems: 300, maxBytes: 1000, normalize: normalizeBucket },
+      motto: { idPattern: MOTTO_ID, maxItems: 100, maxBytes: 300, normalize: normalizeMotto },
+    },
+  },
+  reflect: {
+    kinds: {
+      memory: { idPattern: MEMORY_ID, maxItems: 1000, maxBytes: 9000, normalize: normalizeMemory },
+      letter: { idPattern: LETTER_ID, maxItems: 200, maxBytes: 13000, normalize: normalizeLetter },
+      decision: { idPattern: DECISION_ID, maxItems: 500, maxBytes: 4500, normalize: normalizeDecision },
+      week: { idPattern: WEEK_ID, maxItems: 1000, maxBytes: 2000, normalize: normalizeWeek },
     },
   },
   garage: {
