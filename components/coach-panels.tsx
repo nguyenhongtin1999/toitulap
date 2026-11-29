@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Flag, Mail, MailOpen } from 'lucide-react';
+import { Flag, HeartHandshake, Mail, MailOpen } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import type { useLifeSpace } from './use-life-space';
 import { AREAS, type ScoreBooks } from '../lib/self-score';
 import { WEEKLY_DEFS, WEEKLY_TARGET, letterReadChange, letterViews, missingLetters, weeklyChange, weeklyView } from '../lib/coach';
+import { COMMIT_EXAMPLES, COMMIT_TARGETS, commitChange, commitDelete, commitView } from '../lib/week-commit';
+import { WEEKLY_AREAS, type WeekCommitment } from '../lib/life-spaces';
 
 type Space = ReturnType<typeof useLifeSpace>;
 const short = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -50,5 +52,41 @@ export function WeeklyChallengeCard({ goals, books, today }: { goals: Space; boo
       {v.history.length > 0 && <small className="weekly-history">Đã đạt {v.completedCount} tuần. Gần đây: {v.history.slice(0, 3).map(h => `tuần ${short(h.monday)} ${h.completed ? 'đạt' : 'chưa đạt'}`).join(', ')}.</small>}
       {message && <small role="status">{message}</small>}
     </div>
+  </div>;
+}
+
+// Cam kết tuần: một câu tự viết, một mảng và mốc điểm; cuối tuần điểm mảng đó cho biết đã giữ lời chưa.
+export function CommitCard({ goals, books, today }: { goals: Space; books: ScoreBooks; today: string }) {
+  const v = useMemo(() => commitView({ ...books, goals: goals.items }, today), [books, goals.items, today]);
+  const [form, setForm] = useState<(WeekCommitment & { error: string }) | null>(null);
+  const [message, setMessage] = useState('');
+  const save = () => {
+    if (!form) return;
+    if (!form.text.trim()) { setForm({ ...form, error: 'Viết một câu cam kết cụ thể, ví dụ như dòng gợi ý.' }); return; }
+    const r = goals.apply([commitChange(v.monday, { text: form.text.trim(), area: form.area, target: form.target })]);
+    if (r.ok) { setForm(null); setMessage('Đã ghi cam kết tuần này.'); } else setForm({ ...form, error: r.reason });
+  };
+  const c = v.current;
+  return <div className="records-card commit-card" data-met={c?.met || undefined}>
+    <h3><HeartHandshake size={18} aria-hidden="true" />Cam kết tuần {short(v.monday)} – {short(v.sunday)}</h3>
+    {c ? <>
+      <blockquote>“{c.text}”</blockquote>
+      <small className="life-caption">Mảng {areaLabel(c.area).toLowerCase()} · mốc {c.target} điểm · còn {v.daysLeft} ngày</small>
+      <i className="ledger-bar" data-limit><b style={{ width: Math.min(100, Math.round((c.score ?? 0) / c.target * 100)) + '%' }} /></i>
+      <p className="life-caption">{c.score === null ? 'Mảng này chưa có dữ liệu trong tuần.' : c.met ? `Đã tới mốc: ${c.score}/${c.target} điểm. Giữ nhịp tới hết tuần nhé.` : `Đang ${c.score}/${c.target} điểm.`}</p>
+      <div className="ritual-actions"><button type="button" className="life-text-button" onClick={() => setForm({ ...c, error: '' })}>Sửa</button><button type="button" className="life-text-button" onClick={() => { const r = goals.apply([commitDelete(v.monday)]); setMessage(r.ok ? 'Đã xoá cam kết tuần này.' : r.reason); }}>Xoá</button></div>
+    </> : <>
+      <p className="life-caption">Tự viết một lời hứa nhỏ cho tuần này. Cuối tuần, điểm của mảng bạn chọn cho biết đã giữ lời hay chưa.</p>
+      <button type="button" className="life-primary commit-add" onClick={() => setForm({ text: '', area: 'habits', target: 70, error: '' })}>Viết cam kết tuần này</button>
+    </>}
+    {v.pastCount > 0 && <small className="weekly-history">Đã giữ lời {v.metCount}/{v.pastCount} tuần. Gần đây: {v.history.slice(0, 3).map(h => `tuần ${short(h.monday)} ${h.met ? 'đạt' : h.final === null ? 'chưa có dữ liệu' : `${h.final}/${h.c.target}`}`).join(', ')}.</small>}
+    {message && <small role="status">{message}</small>}
+    {form && <LifeDialog title="Cam kết tuần này" onClose={() => setForm(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setForm(null)}>Huỷ</button><button type="button" className="life-primary" onClick={save}>Lưu cam kết</button></div>}>
+      <fieldset className="life-scale"><legend>Mảng muốn giữ</legend><div className="life-chips">{WEEKLY_AREAS.map(a => <button type="button" key={a} className={form.area === a ? 'selected' : ''} aria-pressed={form.area === a} onClick={() => setForm({ ...form, area: a })}>{areaLabel(a)}</button>)}</div></fieldset>
+      <label>Lời cam kết<textarea rows={3} maxLength={200} value={form.text} placeholder={COMMIT_EXAMPLES[form.area]} onChange={e => setForm({ ...form, text: e.target.value, error: '' })} /></label>
+      <fieldset className="life-scale"><legend>Mốc điểm của mảng cuối tuần</legend><div className="life-chips">{COMMIT_TARGETS.map(t => <button type="button" key={t} className={form.target === t ? 'selected' : ''} aria-pressed={form.target === t} onClick={() => setForm({ ...form, target: t })}>{t} điểm</button>)}</div></fieldset>
+      <p className="life-caption">Mốc vừa sức dễ giữ hơn mốc cao. Điểm mảng được tính như ở thẻ Điểm Tự Lập.</p>
+      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
+    </LifeDialog>}
   </div>;
 }

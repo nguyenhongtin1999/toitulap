@@ -18,6 +18,7 @@ import { ReflectTodayCard } from './reflect-workspace';
 import { SelfScoreTodayCard } from './progress-workspace';
 import { MorningBriefingCard } from './morning-briefing';
 import { CoachTodayCard } from './coach-card';
+import { DayBlocksCard } from './day-blocks';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
@@ -33,6 +34,7 @@ export function TodayDailyCards({ onOpenApp, today, onOpenHabits, onOpenChores, 
   return <section className="today-daily" aria-label="Việc hằng ngày">
     <MorningBriefingCard today={today} onOpen={target => target === 'habits' ? onOpenHabits() : target === 'health' ? onOpenHealth() : target === 'workout' ? (openHealthTab('workout'), onOpenHealth()) : target === 'growth' ? onOpenGrowth() : target === 'quit' ? onOpenQuit() : target === 'lend' || target === 'gifts' ? onOpenPeople(target) : onOpenMoney(target)} />
     {onOpenApp && <CoachTodayCard today={today} onOpen={onOpenApp} />}
+    <DayBlocksCard today={today} />
     <QuickLog today={today} compact />
     <DueSoonCard today={today} onOpen={onOpenMoney} scope="all" />
     <HealthTodayCard today={today} onOpen={onOpenHealth} />

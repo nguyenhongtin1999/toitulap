@@ -7,7 +7,7 @@ import { longestStreak } from './habits.ts';
 import { WATER_DEFAULT_GOAL, type WaterRow } from './wellness.ts';
 import { quitViews, screenLimit } from './quit.ts';
 
-export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
+export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
 export const AREAS: { key: AreaKey; label: string; weight: number; app: string; tip: string }[] = [
   { key: 'habits', label: 'Thói quen', weight: 30, app: 'habits', tip: 'Điểm danh một thói quen nhỏ hôm nay, kể cả khi chỉ làm phiên bản ngắn.' },
@@ -272,5 +272,22 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('life', 'yearend-1', 'Khép năm gọn gàng', 'Làm xong các việc kiểm tra và dọn nhà của tổng kết cuối năm.', of<{ checks: Record<string, boolean>; cleaning: Record<string, boolean[]> }>(books.reflect, 'yearend').filter(y => ['moneyReport', 'budgets', 'gifts', 'dates', 'story'].every(k => y.data.checks[k]) && Object.values(y.data.cleaning).flat().filter(Boolean).length >= 20).length, 1);
   add('life', 'letter-co-1', 'Thư từ Cò', 'Đọc một lá thư Cò gửi.', of<{ read: boolean }>(books.coach, 'letter').filter(l => l.data.read).length, 1);
   add('life', 'auto-1', 'Tự động hoá đầu tiên', 'Một quy tắc tự động đã chạy cho bạn.', of<{ log: unknown[] }>(books.coach, 'auto').reduce((n, a) => n + a.data.log.length, 0), 1);
+  // Giai đoạn 8: khung giờ, cam kết tuần, thẻ tín dụng, món lớn, giấc mơ, thời gian cho mình.
+  const blocks = of<{ done: boolean }>(books.plan, 'block');
+  add('life', 'blocks-1', 'Ngày có khung giờ', 'Xếp khung giờ đầu tiên cho một ngày.', blocks.length, 1);
+  add('life', 'blocks-done-30', 'Làm đúng giờ', 'Đánh dấu xong 30 khung giờ.', blocks.filter(b => b.data.done).length, 30);
+  const commits = of<{ area: AreaKey; target: number }>(books.goals, 'commit');
+  const thisMonday = mondayOf(today);
+  const commitsMet = commits.filter(c => { const start = `${c.id.slice(3, 7)}-${c.id.slice(7, 9)}-${c.id.slice(9, 11)}`; if (start >= thisMonday) return false; const sc = scoreWeek(books, start, today).areas.find(a => a.key === c.data.area)?.score ?? null; return sc !== null && sc >= c.data.target; }).length;
+  add('score', 'commit-1', 'Lời hứa với mình', 'Viết cam kết tuần đầu tiên.', commits.length, 1);
+  add('score', 'commit-met-4', 'Giữ lời bốn tuần', 'Đạt mốc cam kết trong 4 tuần.', commitsMet, 4);
+  add('money', 'card-clean-1', 'Thẻ sạch nợ', 'Trả hết dư nợ một thẻ tín dụng đã ghi.', of<{ debt: number; payments: unknown[] }>(books.money, 'ccard').filter(c => c.data.debt === 0 && c.data.payments.length > 0).length, 1);
+  const buys = of<{ target: number; adds: { amount: number }[] }>(books.money, 'bigbuy');
+  add('money', 'bigbuy-1', 'Món lớn có kế hoạch', 'Lập kế hoạch để dành cho một món đồ lớn.', buys.length, 1);
+  add('money', 'bigbuy-done-1', 'Đủ tiền mua món lớn', 'Để dành đủ tiền cho một kế hoạch mua món lớn.', buys.filter(b => b.data.adds.reduce((n, a) => n + a.amount, 0) >= b.data.target).length, 1);
+  add('health', 'dream-7', 'Người giữ giấc mơ', 'Ghi lại 7 giấc mơ.', of<unknown>(books.health, 'dream').length, 7);
+  const meTimes = of<{ minutes: number }>(books.mood, 'metime');
+  add('life', 'metime-10', 'Mười khoảng cho mình', 'Ghi 10 lần dành thời gian cho bản thân.', meTimes.length, 10);
+  add('life', 'metime-600', 'Mười giờ cho mình', 'Tổng cộng 600 phút dành cho bản thân.', meTimes.reduce((n, m) => n + m.data.minutes, 0), 600);
   return list.map(b => ({ ...b, current: Math.min(b.current, b.target), unlocked: b.current >= b.target }));
 }

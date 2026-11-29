@@ -9,6 +9,8 @@ import { personViews } from './people.ts';
 import { courseViews } from './growth.ts';
 import { screenLimit } from './quit.ts';
 import { billViews } from './commitments.ts';
+import { commitId, commitLine } from './week-commit.ts';
+import { purchaseViews } from './money-plans.ts';
 
 type Row<T> = { id: string; day: string | null; data: T };
 const of = <T>(items: readonly LifeItem[] | undefined, kind: string): Row<T>[] => (items ?? []).filter(item => item.kind === kind).map(item => ({ id: item.id, day: item.day, data: item.data as unknown as T }));
@@ -89,6 +91,15 @@ export function smartSuggestions(b: CoachBooks, today: string): Suggestion[] {
     const days = Array.from({ length: 7 }, (_, i) => addDays(today, -1 - i)), done = days.reduce((s, d) => s + (checksByDay.get(d) ?? 0), 0), rate = done / (habits.length * 7);
     if (rate >= 0.8) out.push({ key: 'habits-good', tone: 'good', title: `7 ngày qua bạn giữ ${Math.round(rate * 100)}% thói quen`, text: 'Nhịp rất tốt. Giữ nguyên, đừng thêm việc mới vội.', target: { app: 'habits' } });
   }
+  // 13) Đầu tuần chưa có cam kết tuần (chỉ khi đã từng viết, để không làm phiền người chưa dùng).
+  const weekday = new Date(today + 'T00:00:00Z').getUTCDay(), monday = mondayOf(today);
+  const commits = (b.goals ?? []).filter(i => i.kind === 'commit');
+  if ((weekday === 1 || weekday === 2) && commits.length && !commits.some(c => c.id === commitId(monday))) out.push({ key: 'commit-week', tone: 'info', title: 'Viết cam kết cho tuần này', text: 'Một câu cụ thể, một mảng muốn giữ. Cuối tuần điểm của mảng đó cho biết bạn đã giữ lời chưa.', target: { app: 'progress', view: 'week' } });
+  // 14) Kế hoạch mua món lớn chậm hơn nhịp đã đặt từ một tháng tiền góp trở lên.
+  for (const v of purchaseViews(b.money ?? [], today)) if (!v.bought && !v.ready && v.behind >= v.p.monthly) { out.push({ key: `bigbuy-${v.id}`, tone: 'info', title: `“${v.p.name}” chậm nhịp ${vnd(v.behind)}`, text: `Theo kế hoạch ${vnd(v.p.monthly)} mỗi tháng, đến nay nên có ${vnd(v.expected)}; bạn đang có ${vnd(v.saved)}. Góp thêm hoặc dời ngày dự kiến cho vừa sức.`, target: { app: 'money', view: 'bigbuy' } }); break; }
+  // 15) Từ thứ Năm, tuần này chưa có khoảng nào cho mình (chỉ khi đã từng ghi).
+  const meTimes = (b.mood ?? []).filter(i => i.kind === 'metime');
+  if ((weekday === 0 || weekday >= 4) && meTimes.length && !meTimes.some(m => m.day! >= monday)) out.push({ key: 'metime-none', tone: 'info', title: 'Tuần này chưa có khoảng nào cho mình', text: 'Mười phút đi dạo, nghe nhạc hay ngồi yên cũng tính. Ghi lại để thấy tuần mình có chỗ thở.', target: { app: 'mood', view: 'joy' } });
   return out;
 }
 
@@ -182,6 +193,7 @@ export function composeLetter(b: CoachBooks, kind: 'week' | 'month', from: strin
   if (p.sleeps.length) { const a = avg(p.sleeps)!; bodyBits.push(`ngủ trung bình ${Math.floor(a / 60)} giờ ${Math.round(a % 60)} phút`); }
   if (p.workouts.length) bodyBits.push(`tập ${p.workouts.length} buổi, ${p.workouts.reduce((s, w) => s + w.data.minutes, 0)} phút`);
   if (bodyBits.length) paras.push(`Về cơ thể: bạn ${bodyBits.join(', ')}.`);
+  if (kind === 'week') { const line = commitLine(b, from, today); if (line) paras.push(line); }
   if (weakest && strongest && weakest.label !== strongest.label && weakest.score < 60) paras.push(`${kind === 'week' ? 'Tuần tới' : 'Tháng tới'}, nếu chỉ chọn một việc, Cò gợi ý chăm thêm mảng ${weakest.label.toLowerCase()}: ${AREAS.find(a => a.label === weakest.label)!.tip.charAt(0).toLowerCase() + AREAS.find(a => a.label === weakest.label)!.tip.slice(1)}`);
   paras.push('Cò vẫn ở đây. Hẹn bạn ở lá thư sau.');
   const id = kind === 'week' ? `cl-week-${from.replace(/-/g, '')}` : `cl-month-${from.slice(0, 7).replace('-', '')}`;

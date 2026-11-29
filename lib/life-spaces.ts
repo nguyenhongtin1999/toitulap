@@ -1130,6 +1130,98 @@ export function normalizeAutoState(id: string, day: string | null, data: unknown
   return { rules, log, hidden: data.hidden === true };
 }
 
+// Khung giờ trong ngày (ported from time_blocks and time_block_templates). Times are HH:MM, 24 giờ.
+export const BLOCK_SOURCES = ['habit', 'chore', 'custom'] as const;
+export type TimeBlock = { start: string; end: string | null; title: string; source: typeof BLOCK_SOURCES[number]; sourceId: string | null; done: boolean };
+export type BlockTemplateRow = { weekday: number; start: string; end: string | null; title: string };
+export type BlockTemplate = { name: string; blocks: BlockTemplateRow[] };
+export const TIME_BLOCK_ID = /^tb[a-z0-9]{10,32}$/, BLOCK_TEMPLATE_ID = /^tt[a-z0-9]{10,32}$/;
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+// A start, and an end that is either absent or later the same day.
+const timeRange = (start: unknown, end: unknown): { start: string; end: string | null } | null => {
+  if (typeof start !== 'string' || !HHMM.test(start)) return null;
+  if (end == null || end === '') return { start, end: null };
+  return typeof end === 'string' && HHMM.test(end) && end > start ? { start, end } : null;
+};
+export function normalizeTimeBlock(_id: string, day: string | null, data: unknown): TimeBlock | null {
+  if (!validDay(day) || !obj(data) || !inList(BLOCK_SOURCES, data.source)) return null;
+  const range = timeRange(data.start, data.end), title = text(data.title, 120);
+  if (!range || !title) return null;
+  const sourceId = data.source !== 'custom' && typeof data.sourceId === 'string' && LIFE_ITEM_ID.test(data.sourceId) ? data.sourceId : null;
+  return { ...range, title, source: data.source, sourceId, done: data.done === true };
+}
+export function normalizeBlockTemplate(_id: string, day: string | null, data: unknown): BlockTemplate | null {
+  if (day !== null || !obj(data) || !Array.isArray(data.blocks) || !data.blocks.length || data.blocks.length > 70) return null;
+  const name = text(data.name, 60), blocks: BlockTemplateRow[] = [];
+  for (const b of data.blocks) {
+    if (!obj(b) || !Number.isInteger(b.weekday) || (b.weekday as number) < 0 || (b.weekday as number) > 6) return null;
+    const range = timeRange(b.start, b.end), title = text(b.title, 120);
+    if (!range || !title) return null;
+    blocks.push({ weekday: b.weekday as number, ...range, title });
+  }
+  return name ? { name, blocks } : null;
+}
+
+// Cam kết tuần (ported from weekly_commitments): một câu tự viết, một mảng điểm và mốc cần đạt.
+export type WeekCommitment = { text: string; area: typeof WEEKLY_AREAS[number]; target: number };
+export const COMMIT_ID = /^ck-(\d{4})(\d{2})(\d{2})$/;
+export function normalizeCommitment(id: string, day: string | null, data: unknown): WeekCommitment | null {
+  const m = COMMIT_ID.exec(id);
+  if (!m || day !== null || !obj(data) || !inList(WEEKLY_AREAS, data.area) || !Number.isInteger(data.target) || (data.target as number) < 30 || (data.target as number) > 100) return null;
+  const monday = `${m[1]}-${m[2]}-${m[3]}`, words = text(data.text, 200);
+  if (!validDay(monday) || new Date(monday + 'T00:00:00Z').getUTCDay() !== 1 || !words) return null;
+  return { text: words, area: data.area, target: data.target as number };
+}
+
+// Thẻ tín dụng (ported from credit_cards). Only the last 4 digits are kept, never the full card number.
+export type CardPayment = { day: string; amount: number };
+export type CreditCard = { bank: string; last4: string; limit: number; statementDay: number; dueDay: number; debt: number; note: string; payments: CardPayment[] };
+export const CREDIT_CARD_ID = /^cc[a-z0-9]{10,32}$/;
+const monthDay = (value: unknown) => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 28 ? value as number : null;
+export function normalizeCreditCard(_id: string, day: string | null, data: unknown): CreditCard | null {
+  if (day !== null || !obj(data) || typeof data.last4 !== 'string' || !/^\d{4}$/.test(data.last4) || !Array.isArray(data.payments) || data.payments.length > 120) return null;
+  const bank = text(data.bank, 60), limit = vnd(data.limit), debt = vnd0(data.debt), statementDay = monthDay(data.statementDay), dueDay = monthDay(data.dueDay);
+  if (!bank || limit === null || debt === null || statementDay === null || dueDay === null) return null;
+  const payments: CardPayment[] = [];
+  for (const p of data.payments) { const amount = obj(p) ? vnd(p.amount) : null; if (!obj(p) || !validDay(p.day) || amount === null) return null; payments.push({ day: p.day, amount }); }
+  return { bank, last4: data.last4, limit, statementDay, dueDay, debt, note: text(data.note, 200), payments };
+}
+
+// Kế hoạch mua món lớn (ported from big_purchase_plans): mục tiêu, mức để dành mỗi tháng và các lần góp.
+export type PurchaseAdd = { day: string; amount: number };
+export type BigPurchase = { name: string; target: number; monthly: number; startDate: string; note: string; adds: PurchaseAdd[]; boughtDay: string | null };
+export const BIG_PURCHASE_ID = /^ml[a-z0-9]{10,32}$/;
+export function normalizeBigPurchase(_id: string, day: string | null, data: unknown): BigPurchase | null {
+  if (day !== null || !obj(data) || !validDay(data.startDate) || !Array.isArray(data.adds) || data.adds.length > 400) return null;
+  const name = text(data.name, 80), target = vnd(data.target), monthly = vnd(data.monthly), boughtDay = optDay(data.boughtDay);
+  if (!name || target === null || monthly === null || boughtDay === undefined) return null;
+  const adds: PurchaseAdd[] = [];
+  let total = 0;
+  for (const a of data.adds) {
+    if (!obj(a) || !validDay(a.day) || !Number.isSafeInteger(a.amount) || a.amount === 0 || Math.abs(a.amount as number) > 2_000_000_000) return null;
+    total += a.amount as number; if (total < 0) return null;
+    adds.push({ day: a.day, amount: a.amount as number });
+  }
+  return { name, target, monthly, startDate: data.startDate, note: text(data.note, 300), adds, boughtDay };
+}
+
+// Nhật ký giấc mơ (ported from dream_logs) và thời gian cho mình (ported from me_time_logs).
+export const DREAM_TAGS = ['Vui vẻ', 'Bình yên', 'Ấm áp', 'Bay bổng', 'Kỳ lạ', 'Hồi hộp', 'Lo lắng', 'Sợ hãi', 'Buồn', 'Mơ hồ'] as const;
+export type Dream = { text: string; tags: typeof DREAM_TAGS[number][] };
+export const DREAM_ID = /^dr[a-z0-9]{10,32}$/;
+export function normalizeDream(_id: string, day: string | null, data: unknown): Dream | null {
+  if (!validDay(day) || !obj(data) || !Array.isArray(data.tags) || data.tags.length > 3) return null;
+  const words = text(data.text, 1500), tags = [...new Set(data.tags)];
+  return words && tags.every(t => inList(DREAM_TAGS, t)) ? { text: words, tags: tags as Dream['tags'] } : null;
+}
+export type MeTime = { activity: string; minutes: number; note: string };
+export const ME_TIME_ID = /^mt[a-z0-9]{10,32}$/;
+export function normalizeMeTime(_id: string, day: string | null, data: unknown): MeTime | null {
+  if (!validDay(day) || !obj(data) || !Number.isInteger(data.minutes) || (data.minutes as number) < 1 || (data.minutes as number) > 1440) return null;
+  const activity = text(data.activity, 60);
+  return activity ? { activity, minutes: data.minutes as number, note: text(data.note, 200) } : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1156,6 +1248,8 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       settle: { idPattern: SETTLE_ID, maxItems: 2000, maxBytes: 120, normalize: normalizeSettlement },
       event: { idPattern: EVENT_ID, maxItems: 100, maxBytes: 600, normalize: normalizeEvent },
       eventitem: { idPattern: EVENT_ITEM_ID, maxItems: 2000, maxBytes: 200, normalize: normalizeEventItem },
+      ccard: { idPattern: CREDIT_CARD_ID, maxItems: 20, maxBytes: 6000, normalize: normalizeCreditCard },
+      bigbuy: { idPattern: BIG_PURCHASE_ID, maxItems: 50, maxBytes: 16000, normalize: normalizeBigPurchase },
     },
   },
   learning: {
@@ -1183,6 +1277,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       vision: { idPattern: VISION_ID, maxItems: 100, maxBytes: 12000, normalize: normalizeVision },
       program: { idPattern: PROGRAM30_ID, maxItems: 2, maxBytes: 14000, normalize: normalizeProgram30 },
       weekly: { idPattern: WEEKLY_ID, maxItems: 600, maxBytes: 120, normalize: normalizeWeekly },
+      commit: { idPattern: COMMIT_ID, maxItems: 600, maxBytes: 400, normalize: normalizeCommitment },
     },
   },
   reflect: {
@@ -1253,12 +1348,14 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       wplan: { idPattern: WORKOUT_PLAN_ID, maxItems: 40, maxBytes: 500, normalize: normalizeWorkoutPlan },
       wlog: { idPattern: WORKOUT_LOG_ID, maxItems: 10000, maxBytes: 500, normalize: normalizeWorkoutLog },
       wpack: { idPattern: WORKOUT_PACKAGE_ID, maxItems: 100, maxBytes: 500, normalize: normalizeWorkoutPackage },
+      dream: { idPattern: DREAM_ID, maxItems: 3000, maxBytes: 1800, normalize: normalizeDream },
     },
   },
   mood: {
     kinds: {
       entry: { idPattern: MOOD_ENTRY_ID, maxItems: 4000, maxBytes: 1600, normalize: normalizeMoodEntry },
       calm: { idPattern: CALM_RUN_ID, maxItems: 1, maxBytes: 6000, normalize: normalizeCalmRun },
+      metime: { idPattern: ME_TIME_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeMeTime },
     },
   },
   people: {
@@ -1301,6 +1398,12 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       log: { idPattern: QUIT_LOG_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeQuitLog },
       screen: { idPattern: SCREEN_ID, maxItems: 4000, maxBytes: 60, normalize: normalizeScreen },
       limit: { idPattern: SCREEN_LIMIT_ID, maxItems: 1, maxBytes: 60, normalize: normalizeScreenLimit },
+    },
+  },
+  plan: {
+    kinds: {
+      block: { idPattern: TIME_BLOCK_ID, maxItems: 20000, maxBytes: 400, normalize: normalizeTimeBlock },
+      tpl: { idPattern: BLOCK_TEMPLATE_ID, maxItems: 20, maxBytes: 9000, normalize: normalizeBlockTemplate },
     },
   },
   habits: {

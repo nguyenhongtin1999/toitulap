@@ -13,6 +13,7 @@ import {uid} from '../lib/everyday';
 import {useLife,LifeSaveStatus} from './life-workspace';
 import {MoodJournal} from './mood-journal';
 import {CalmProgram} from './calm-program';
+import {MeTimePanel} from './me-dream';
 import {LifeDialog} from './life-dialog';
 import {useAccount} from './account-provider';
 import {MoodToolArt,MoodFeelingArt,MoodSticker} from './mood-genz-art';
@@ -124,6 +125,7 @@ export function MoodWorkspace({view:rawView,onViewChange,isDark,onAppearance,onO
   <section className="mood-joy-card"><MoodSticker id="joy"/><span className="mood-joy-emoji" aria-hidden="true">{JOY_CARDS[joyIndex].emoji}</span><span className="mood-kicker">GỢI Ý NHỎ</span><h3>{JOY_CARDS[joyIndex].title}</h3><p>{JOY_CARDS[joyIndex].text}</p><button className="mood-secondary" onClick={()=>setJoyIndex(nextMoodIndex(joyIndex,JOY_CARDS.length))}><Shuffle size={17}/>Rút gợi ý khác</button>{joyIndex===5&&<button className="mood-inline-action" onClick={()=>navigate('friends')}>Mở câu hỏi Cùng bạn</button>}</section>
   <section className="mood-card"><h3>Một điều mình muốn giữ lại</h3><label>Hôm nay có điều gì dễ chịu với mình?<textarea rows={4} maxLength={500} value={joyNote} onChange={e=>setJoyNote(e.target.value)} placeholder="Một bữa cơm, một câu nói, một khoảng nghỉ… hoặc chưa có gì cũng được."/></label><button className="mood-primary" disabled={!joyNote.trim()||savedTexts.includes(joyRecord)} onClick={()=>previewJournal(joyRecord)}>Xem trước để lưu Nhật ký</button></section>
   <div className="mood-joy-grid">{JOY_CARDS.map((x,i)=><button key={x.title} aria-pressed={joyIndex===i} onClick={()=>setJoyIndex(i)}><span aria-hidden="true">{x.emoji}</span><strong>{x.title}</strong></button>)}</div>
+  <MeTimePanel/>
  </div>}
  {view==='guides'&&<div className="mood-main">
   {header('CẨM NANG','Hiểu mình. Hiểu nhau.','Gợi ý thực hành ngắn, chọn theo nhu cầu và hoàn cảnh của bạn.')}

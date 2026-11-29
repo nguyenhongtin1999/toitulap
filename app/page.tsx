@@ -52,6 +52,7 @@ import {GrowthWorkspace} from "../components/growth-workspace";
 import {ReflectWorkspace} from "../components/reflect-workspace";
 import {ProgressWorkspace} from "../components/progress-workspace";
 import {openHealthTab} from "../components/health-records";
+import {openSavingTab} from "../components/saving-wealth";
 import type {HousingTarget} from '../lib/housing-types';
 import {MovingWorkspace} from "../components/moving-workspace";
 import type {WalletSourceRef} from "../lib/wallet-budget-types";
@@ -1834,7 +1835,8 @@ function HomePage() {
 
   // Links from Lộ trình 30 ngày and Nhìn lại to the right place in another app.
   const openLifeTarget = (app: string, view?: string) => {
-    if (app === 'money') openMiniApp('money', view);
+    if (app === 'money' && view === 'bigbuy') { openSavingTab('bigbuy'); openMiniApp('money', 'saving'); }
+    else if (app === 'money') openMiniApp('money', view);
     else if (app === 'meal') openMiniApp('meal', undefined, (view || 'home') as MealView);
     else if (app === 'homecare') openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' ? 'homebook' : 'chores' });
     else if (app === 'health') { if (view) openHealthTab(view as Parameters<typeof openHealthTab>[0]); openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' }); }

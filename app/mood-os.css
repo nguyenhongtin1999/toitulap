@@ -70,3 +70,21 @@
 .calm-restart{justify-self:start;margin-top:8px;border:0;background:none;padding:6px 0;color:var(--m-muted);font-size:.82rem;text-decoration:underline}
 .calm-confirm{margin-top:8px;padding:12px;border-radius:14px;border:1px dashed var(--m-line)}
 .calm-confirm p{margin:0 0 8px!important;font-size:.86rem}
+/* Thời gian cho mình (giai đoạn 8) */
+.metime-panel{display:grid;gap:10px}
+.metime-panel h3{margin:2px 0 0!important}
+.metime-panel>p{margin:0!important;line-height:1.55}
+.metime-week{list-style:none;margin:4px 0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.metime-week li{display:grid;gap:4px;justify-items:center;color:var(--m-muted)}
+.metime-week i{display:flex;align-items:flex-end;width:100%;height:64px;border-radius:10px;background:var(--m-soft);border:1px solid var(--m-line);overflow:hidden}
+.metime-week b{display:block;width:100%;background:#3d9d6c;border-radius:8px 8px 0 0}
+.metime-week li[data-today] small{color:var(--ink);font-weight:800}
+.metime-week li[data-future]{opacity:.5}
+.metime-week small{font-size:.72rem}
+.metime-field{display:grid;gap:6px;font-size:.86rem;font-weight:700}
+.metime-field input{width:100%;padding:10px 12px;border:1px solid var(--m-line);border-radius:14px;background:var(--m-card);color:var(--ink);font:inherit;font-weight:400}
+.metime-recent{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.metime-recent li{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--m-soft);font-size:.84rem}
+.metime-recent li span{color:var(--m-muted);font-size:.78rem}
+.metime-recent li small{color:var(--m-muted)}
+.metime-recent button{border:0;background:none;color:var(--m-muted);padding:4px;display:grid;place-items:center}

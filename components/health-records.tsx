@@ -10,6 +10,7 @@ import { APPOINTMENT_KINDS, MED_SLOTS, METRIC_TYPES, type Appointment, type Heal
 import { APPOINTMENT_LABELS, METRIC_INFO, SLOT_LABELS, appointmentChange, decimal, deleteMedicine, dosesOn, healthToday, hoursText, medChange, medViews, metricChange, metricText, metricsByType, pastAppointments, sleepChange, sleepMinutes, sleepWeek, symptomChange, symptomViews, toggleDose, upcomingVisits, vaccinations, vaccineChange, visitSummary, addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
 import { WorkoutPanel } from './workout-panel';
+import { DreamPanel } from './me-dream';
 
 type Tab = 'meds' | 'visits' | 'metrics' | 'symptoms' | 'sleep' | 'water' | 'workout';
 const TABS: [Tab, string][] = [['meds', 'Thuốc'], ['water', 'Nước & năng lượng'], ['sleep', 'Giấc ngủ'], ['workout', 'Tập luyện'], ['visits', 'Lịch hẹn'], ['metrics', 'Chỉ số'], ['symptoms', 'Triệu chứng']];
@@ -156,6 +157,7 @@ export function HealthRecords() {
       </div>
       <button type="button" className="life-secondary commit-add" onClick={() => openSleep(today)}><Plus size={17} aria-hidden="true" />Ghi giấc ngủ đêm qua</button>
       <p className="life-caption">Chạm một cột để ghi hoặc sửa đêm đó. Ngày ghi là buổi sáng bạn thức dậy.</p>
+      <DreamPanel space={health} today={today} notify={setMessage} />
     </section>}
 
     {tab === 'water' && <WaterEnergyPanel items={items} today={today} apply={apply} />}
@@ -163,7 +165,7 @@ export function HealthRecords() {
     <div className="records-tools"><button type="button" className="life-secondary" onClick={() => setSummary(true)}><ClipboardList size={17} aria-hidden="true" />Tóm tắt để mang đi khám</button></div>
     {tab === 'workout' && <WorkoutPanel space={health} today={today} notify={setMessage} />}
 
-    <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, pin năng lượng và buổi tập" notify={setMessage} />
+    <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, giấc mơ, pin năng lượng và buổi tập" notify={setMessage} />
     {items.length > 0 && <button type="button" className="life-text-button records-erase" onClick={() => setErase(true)}>Xoá toàn bộ sổ sức khoẻ</button>}
 
     {summary && <LifeDialog title="Tóm tắt sức khoẻ" onClose={() => setSummary(false)} className="habits-sheet" scrollBody><p className="life-caption">Do bạn tự ghi. Mở cho nhân viên y tế xem cùng, hoặc sao chép, tải về bên dưới.</p><pre className="records-summary">{visitSummary(items, today)}</pre><TextExport title="Tóm tắt sức khoẻ" text={visitSummary(items, today)} /></LifeDialog>}

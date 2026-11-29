@@ -1,12 +1,13 @@
 'use client';
 import { useState, type ReactNode } from 'react';
-import { CalendarCheck, Landmark, PiggyBank, Plus, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
+import { CalendarCheck, Landmark, PiggyBank, Plus, RefreshCw, ShoppingBag, TrendingDown, TrendingUp } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
 import { ASSET_KINDS, INVEST_KINDS, type Asset, type Challenge52, type Investment, type LifeChange, type LifeItem, type RetireProfile, type SavingsJar } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey, monthGrid } from '../lib/habits';
+import { addToPurchase, etaLabel, purchaseChange, purchaseViews, type PurchaseView } from '../lib/money-plans';
 import { ASSET_LABELS, INVEST_LABELS, RETIRE_DEFAULT_AGE, assetChange, c52Target, c52Views, deleteInvest, investChange, investValueChange, investViews, markWeek, mondayOf, netWorth, newC52, noSpendView, renewSaving, retireChange, retirementPlan, snapshotChange, snapshots, toggleNoSpend, weekAmount } from '../lib/money-more';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -26,11 +27,15 @@ function useMoney(notify: (m: string) => void) {
 const Sync = ({ space, notify }: { space: ReturnType<typeof useLifeSpace>; notify: (m: string) => void }) => <LifeSyncCard space={space} what="sổ tiền" stored="Chi tiêu, khoản thu, hóa đơn, nợ, hũ, ngày không chi, thử thách tiết kiệm, tài sản, đầu tư, hưu trí, ca làm thêm và ngân sách sự kiện" notify={notify} />;
 const Stat = ({ label, value, tone }: { label: string; value: ReactNode; tone?: string }) => <span data-tone={tone}><small>{label}</small><strong>{value}</strong></span>;
 
-// ---------- Tiết kiệm: ngày không chi & thử thách 52 tuần ----------
+// ---------- Tiết kiệm: ngày không chi, thử thách 52 tuần & mua món lớn ----------
+type SavingTab = 'nospend' | 'c52' | 'bigbuy';
+// A card elsewhere (Cò gợi ý) can ask this screen to open on one tab.
+const opening: { tab: SavingTab | null } = { tab: null };
+export const openSavingTab = (tab: SavingTab) => { opening.tab = tab; };
 export function SavingWorkspace({ notify }: { notify: (m: string) => void }) {
   const { space, apply, items } = useMoney(notify);
   const today = dayKey(new Date());
-  const [tab, setTab] = useState<'nospend' | 'c52'>('nospend');
+  const [tab, setTab] = useState<SavingTab>(() => { const t = opening.tab ?? 'nospend'; opening.tab = null; return t; });
   const [setup, setSetup] = useState<{ base: string; mode: Challenge52['mode']; jarId: string; auto: boolean; error: string } | null>(null);
   if (!space.ready) return <p role="status">Đang mở…</p>;
   const ns = noSpendView(items, today), challenges = c52Views(items, today);
@@ -43,7 +48,7 @@ export function SavingWorkspace({ notify }: { notify: (m: string) => void }) {
     if (apply([newC52({ mode: setup.mode, base, jarId: setup.jarId || null, autoRecord: !!setup.jarId && setup.auto, startDate: mondayOf(today), marked: [] })], 'Đã bắt đầu thử thách 52 tuần.')) setSetup(null);
   };
   return <section className="life-records money-more" aria-label="Tiết kiệm">
-    <Tabs tabs={[['nospend', 'Ngày không chi'], ['c52', 'Thử thách 52 tuần']]} value={tab} onChange={setTab} />
+    <Tabs tabs={[['nospend', 'Ngày không chi'], ['c52', 'Thử thách 52 tuần'], ['bigbuy', 'Mua món lớn']]} value={tab} onChange={setTab} />
     {tab === 'nospend' && <>
       <div className="records-card mm-hero"><CalendarCheck size={22} aria-hidden="true" /><div className="money-stats"><Stat label="Chuỗi hiện tại" value={`${ns.streak} ngày`} /><Stat label="Kỷ lục" value={`${ns.best} ngày`} /><Stat label={`Tháng ${m + 1}`} value={`${ns.thisMonth} ngày`} /></div></div>
       <button type="button" className={ns.todayMarked ? 'life-secondary commit-add' : 'life-primary commit-add'} onClick={() => apply([toggleNoSpend(items, today)], ns.todayMarked ? 'Đã bỏ đánh dấu hôm nay.' : 'Tuyệt, thêm một ngày không chi tiêu.')}>{ns.todayMarked ? 'Bỏ đánh dấu hôm nay' : 'Hôm nay không chi tiêu'}</button>
@@ -67,6 +72,7 @@ export function SavingWorkspace({ notify }: { notify: (m: string) => void }) {
         <p className="life-caption">Mỗi tuần bỏ một khoản tăng dần: tuần 1 bỏ 10k, tuần 2 bỏ 20k… Sau 52 tuần có khoảng {vnd(c52Target(10000))}.</p>
         <button type="button" className="life-primary commit-add" onClick={() => setSetup({ base: '10000', mode: 'asc', jarId: '', auto: true, error: '' })}><Plus size={17} aria-hidden="true" />Bắt đầu từ tuần này</button></div>}
     </>}
+    {tab === 'bigbuy' && <BigBuyPanel items={items} today={today} apply={apply} />}
     <Sync space={space} notify={notify} />
     {setup && <LifeDialog title="Thử thách 52 tuần" onClose={() => setSetup(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setSetup(null)} onSave={start} saveLabel="Bắt đầu" />}>
       <label>Số tiền tuần nhỏ nhất<input inputMode="text" value={setup.base} onChange={e => setSetup({ ...setup, base: e.target.value, error: '' })} /></label>
@@ -78,6 +84,73 @@ export function SavingWorkspace({ notify }: { notify: (m: string) => void }) {
       {setup.error && <p className="habits-error" role="alert">{setup.error}</p>}
     </LifeDialog>}
   </section>;
+}
+
+// Mua món lớn (ported from big_purchase_plans): giá mục tiêu, mức để dành mỗi tháng, các lần góp.
+type BuyForm = { id: string | null; name: string; target: string; monthly: string; startDate: string; note: string; saved: string; error: string };
+function BigBuyPanel({ items, today, apply }: { items: readonly LifeItem[]; today: string; apply: (changes: LifeChange[], done: string) => boolean }) {
+  const views = purchaseViews(items, today);
+  const [form, setForm] = useState<BuyForm | null>(null);
+  const [add, setAdd] = useState<{ v: PurchaseView; amount: string; out: boolean; error: string } | null>(null);
+  const [buy, setBuy] = useState<PurchaseView | null>(null);
+  const plan = form ? (() => { const t = amountOf(form.target), m = amountOf(form.monthly), have = form.saved.trim() ? amountOf(form.saved) ?? 0 : 0; return t && m ? Math.max(0, Math.ceil((t - have) / m)) : null; })() : null;
+  const save = () => {
+    if (!form) return;
+    const name = form.name.trim(), target = amountOf(form.target), monthly = amountOf(form.monthly), have = form.saved.trim() ? amountOf(form.saved) : 0;
+    if (!name || !target || !monthly) { setForm({ ...form, error: 'Nhập tên món, giá mục tiêu và số tiền để dành mỗi tháng.' }); return; }
+    if (have === null || have > target * 2) { setForm({ ...form, error: 'Số tiền đã có chưa hợp lệ.' }); return; }
+    const old = form.id ? views.find(v => v.id === form.id)?.p : null;
+    const p = old ? { ...old, name, target, monthly, startDate: form.startDate, note: form.note.trim() } : { name, target, monthly, startDate: form.startDate, note: form.note.trim(), adds: have ? [{ day: today, amount: have }] : [], boughtDay: null };
+    if (apply([purchaseChange(form.id, p)], form.id ? 'Đã lưu kế hoạch.' : `Đã lập kế hoạch cho ${name}.`)) setForm(null);
+  };
+  const saveAdd = () => {
+    if (!add) return;
+    const amount = amountOf(add.amount);
+    const r = addToPurchase(add.v.p, (amount ?? 0) * (add.out ? -1 : 1), today);
+    if (!r.ok) { setAdd({ ...add, error: r.reason }); return; }
+    if (apply([purchaseChange(add.v.id, r.p)], add.out ? `Đã rút ${vnd(amount!)} khỏi ${add.v.p.name}.` : `Đã góp ${vnd(amount!)} cho ${add.v.p.name}.`)) setAdd(null);
+  };
+  const markBought = (v: PurchaseView, asExpense: boolean) => {
+    const changes: LifeChange[] = [purchaseChange(v.id, { ...v.p, boughtDay: today })];
+    if (asExpense) changes.push({ id: 'x' + Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''), kind: 'expense', day: today, data: { amount: v.p.target, category: 'Mua sắm', note: v.p.name, method: null, emotion: null } });
+    if (apply(changes, asExpense ? `Chúc mừng! Đã ghi khoản chi ${vnd(v.p.target)} cho ${v.p.name}.` : `Chúc mừng bạn đã mua ${v.p.name}!`)) setBuy(null);
+  };
+  const open = views.filter(v => !v.bought), done = views.filter(v => v.bought);
+  return <>
+    <p className="life-caption">Với món đắt như xe, laptop hay tủ lạnh: đặt giá mục tiêu và số tiền để dành mỗi tháng, app tính khi nào đủ tiền.</p>
+    {open.map(v => <div key={v.id} className="records-card bigbuy-card" data-ready={v.ready || undefined}>
+      <header className="c52-head"><span><small>{v.p.name}</small><strong>{vnd(v.saved)}</strong></span><span><small>Mục tiêu</small><strong>{vnd(v.p.target)}</strong></span></header>
+      <i className="ledger-bar"><b style={{ width: v.pct + '%' }} /></i>
+      <p className="life-caption">{v.ready ? 'Đã đủ tiền. Mua khi bạn sẵn sàng, không cần vội.' : `Còn ${vnd(v.left)} · ${vnd(v.p.monthly)} mỗi tháng thì đủ vào ${etaLabel(v.eta)} (khoảng ${v.monthsLeft} tháng).`}{!v.ready && v.behind > 0 ? ` Đang chậm ${vnd(v.behind)} so với nhịp đã đặt.` : !v.ready && v.expected > 0 ? ' Đang đúng nhịp.' : ''}</p>
+      <div className="life-actions bigbuy-actions">
+        {v.ready ? <button type="button" className="life-primary" onClick={() => setBuy(v)}><ShoppingBag size={16} aria-hidden="true" />Đã mua</button> : <button type="button" className="life-primary" onClick={() => setAdd({ v, amount: String(v.p.monthly), out: false, error: '' })}><Plus size={16} aria-hidden="true" />Góp thêm</button>}
+        <button type="button" className="life-secondary" onClick={() => setForm({ id: v.id, name: v.p.name, target: String(v.p.target), monthly: String(v.p.monthly), startDate: v.p.startDate, note: v.p.note, saved: '', error: '' })}>Sửa</button>
+        {v.saved > 0 && <button type="button" className="life-text-button" onClick={() => setAdd({ v, amount: '', out: true, error: '' })}>Rút bớt</button>}
+      </div>
+    </div>)}
+    {!open.length && <div className="records-card"><h3><ShoppingBag size={18} aria-hidden="true" />Món lớn đang muốn mua</h3><p className="life-caption">Chưa có kế hoạch nào. Tách tiền cho món lớn ra khỏi chi tiêu hằng ngày để không phải mua trả góp.</p></div>}
+    <button type="button" className="life-secondary commit-add" onClick={() => setForm({ id: null, name: '', target: '', monthly: '', startDate: today, note: '', saved: '', error: '' })}><Plus size={17} aria-hidden="true" />Lập kế hoạch mới</button>
+    {done.length > 0 && <details className="commit-form-more"><summary>Đã mua ({done.length})</summary><ul className="records-plain">{done.map(v => <li key={v.id}><span>{v.p.name}</span><strong>{vnd(v.p.target)} · {shortDate(v.p.boughtDay!)}</strong></li>)}</ul></details>}
+
+    {form && <LifeDialog title={form.id ? 'Sửa kế hoạch' : 'Kế hoạch mua món lớn'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá kế hoạch.')) setForm(null); } : undefined} />}>
+      <label>Món muốn mua<input maxLength={80} value={form.name} placeholder="Laptop mới, xe máy, tủ lạnh…" onChange={e => setForm({ ...form, name: e.target.value, error: '' })} /></label>
+      <label>Giá mục tiêu<input inputMode="decimal" value={form.target} placeholder="25tr" onChange={e => setForm({ ...form, target: e.target.value, error: '' })} /></label>
+      <label>Để dành mỗi tháng<input inputMode="decimal" value={form.monthly} placeholder="2tr" onChange={e => setForm({ ...form, monthly: e.target.value, error: '' })} /></label>
+      {!form.id && <label>Đã có sẵn (tuỳ chọn)<input inputMode="decimal" value={form.saved} placeholder="0" onChange={e => setForm({ ...form, saved: e.target.value, error: '' })} /></label>}
+      <label>Bắt đầu từ<input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value || today })} /></label>
+      <label>Ghi chú<input maxLength={300} value={form.note} placeholder="Mẫu, nơi mua, lý do…" onChange={e => setForm({ ...form, note: e.target.value })} /></label>
+      {plan !== null && <p className="life-caption">{plan === 0 ? 'Đã đủ tiền ngay từ đầu.' : `Với mức này, khoảng ${plan} tháng nữa là đủ.`}</p>}
+      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
+    </LifeDialog>}
+    {add && <LifeDialog title={add.out ? `Rút bớt · ${add.v.p.name}` : `Góp thêm · ${add.v.p.name}`} onClose={() => setAdd(null)} className="habits-sheet" footer={<Footer onCancel={() => setAdd(null)} onSave={saveAdd} saveLabel={add.out ? 'Rút' : 'Góp'} />}>
+      <label>Số tiền<input inputMode="decimal" value={add.amount} onChange={e => setAdd({ ...add, amount: e.target.value, error: '' })} /></label>
+      {amountOf(add.amount) ? <p className="life-caption">= {vnd(amountOf(add.amount)!)}. {add.out ? 'Ghi khi bạn dùng tạm tiền này vào việc khác.' : 'Chỉ ghi trong kế hoạch, không đổi Sổ chi tiêu.'}</p> : null}
+      {add.error && <p className="habits-error" role="alert">{add.error}</p>}
+    </LifeDialog>}
+    {buy && <LifeDialog title={`Đã mua ${buy.p.name}?`} onClose={() => setBuy(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => markBought(buy, false)}>Chỉ đánh dấu</button><button type="button" className="life-primary" onClick={() => markBought(buy, true)}>Ghi khoản chi {big(buy.p.target)}</button></div>}>
+      <p className="life-caption">Ghi khoản chi {vnd(buy.p.target)} danh mục Mua sắm hôm nay, hoặc chỉ đánh dấu đã mua nếu bạn sẽ tự ghi giá thật.</p>
+    </LifeDialog>}
+  </>;
 }
 
 // ---------- Tài sản ròng, đầu tư, hưu trí ----------

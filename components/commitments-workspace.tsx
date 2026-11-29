@@ -1,7 +1,7 @@
 'use client';
 import { ArticleLink } from './life-article';
 import { useMemo, useState, type ReactNode } from 'react';
-import { CalendarClock, ChevronRight, Copy, PiggyBank, Plus, Undo2 } from 'lucide-react';
+import { CalendarClock, ChevronRight, Copy, CreditCard as CardIcon, PiggyBank, Plus, Undo2 } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
@@ -9,6 +9,7 @@ import { EXPENSE_CATEGORIES, INSTALLMENT_PLATFORMS, type LifeChange, type LifeIt
 import { amountOf, vnd } from '../lib/ledger';
 import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, debtOrder, debtViews, dueSoon, installmentChange, installmentDue, jarChange, jarViews, monthlyCommitments, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type Debt, type DebtView, type DueState, type Installment, type JarView, type SubView, type Subscription } from '../lib/commitments';
 import { dayKey } from '../lib/habits';
+import { cardChange, cardLabel, cardTotals, cardViews, payCard, type CardView } from '../lib/money-plans';
 import { garageDue } from '../lib/vehicle-book';
 import { homeDue } from '../lib/home-book';
 import { papersDue } from '../lib/papers-book';
@@ -52,6 +53,10 @@ const Footer = ({ onDelete, onCancel, onSave, saveLabel = 'Lưu' }: { onDelete?:
 const copy = (value: string, what: string, notify: Notify) => { void navigator.clipboard?.writeText(value).then(() => notify(`Đã chép ${what}.`), () => notify('Chưa chép được. Giữ ngón tay lên chữ để chọn.')); };
 
 // ---------------------------------------------------------------- Hóa đơn & định kỳ
+type RecurringTab = 'bill' | 'sub' | 'inst' | 'card';
+// A card elsewhere (Sắp đến hạn) can ask this screen to open on one tab.
+const opening: { tab: RecurringTab | null } = { tab: null };
+export const openRecurringTab = (tab: RecurringTab) => { opening.tab = tab; };
 type BillForm = { id: string | null; name: string; amount: string; dueDay: number; category: Category; note: string; payeeName: string; payeeBank: string; payeeAccount: string; payeeContent: string; error: string };
 type SubForm = { id: string | null; name: string; kind: Subscription['kind']; amount: string; cycle: Subscription['cycle']; nextRenewal: string; category: Category; note: string; status: Subscription['status']; trialEnd: string; registrar: string; autoRenew: boolean; error: string };
 type InstForm = { id: string | null; name: string; platform: Installment['platform']; total: string; perPeriod: string; periods: string; dueDay: number; startDate: string; fee: string; paidPeriods: string; category: Category; note: string; error: string };
@@ -60,13 +65,13 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
   const { money, apply, undoBar } = useMoney(notify);
   const today = dayKey(new Date());
   const m = useMemo(() => monthlyCommitments(money.items, today), [money.items, today]);
-  const [tab, setTab] = useState<'bill' | 'sub' | 'inst'>('bill');
+  const [tab, setTab] = useState<RecurringTab>(() => { const t = opening.tab ?? 'bill'; opening.tab = null; return t; });
   const [bill, setBill] = useState<BillForm | null>(null);
   const [sub, setSub] = useState<SubForm | null>(null);
   const [inst, setInst] = useState<InstForm | null>(null);
   const [paying, setPaying] = useState<{ view: BillView; amount: string } | null>(null);
   if (!money.ready) return <p role="status">Đang mở hóa đơn…</p>;
-  const counts = { bill: m.bills.length, sub: m.subs.filter(v => v.sub.status !== 'cancelled').length, inst: m.insts.filter(v => v.next).length };
+  const counts = { bill: m.bills.length, sub: m.subs.filter(v => v.sub.status !== 'cancelled').length, inst: m.insts.filter(v => v.next).length, card: money.items.filter(i => i.kind === 'ccard' && (i.data as { debt: number }).debt > 0).length };
 
   const saveBill = () => {
     if (!bill) return;
@@ -96,7 +101,7 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
       <div><small>Tháng này còn phải trả</small><strong>{vnd(m.unpaid)}</strong><em>{m.unpaidCount ? `${m.unpaidCount} khoản chưa đánh dấu` : 'Không còn khoản nào'}</em></div>
       <div><small>Cố định mỗi tháng</small><strong>{vnd(m.fixed)}</strong><em>Hóa đơn, đăng ký và trả góp</em></div>
     </section>
-    <div className="commit-tabs" role="tablist" aria-label="Loại khoản">{([['bill', 'Hóa đơn'], ['sub', 'Đăng ký'], ['inst', 'Trả góp']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{counts[id] > 0 && <small>{counts[id]}</small>}</button>)}</div>
+    <div className="commit-tabs" role="tablist" aria-label="Loại khoản">{([['bill', 'Hóa đơn'], ['sub', 'Đăng ký'], ['inst', 'Trả góp'], ['card', 'Thẻ tín dụng']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{counts[id] > 0 && <small>{counts[id]}</small>}</button>)}</div>
     {undoBar}
 
     {tab === 'bill' && <section aria-label="Hóa đơn hằng tháng">
@@ -141,6 +146,8 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
       {!m.insts.length && <p className="commit-empty">Chưa có khoản trả góp nào.</p>}
       <button type="button" className="life-secondary commit-add" onClick={() => setInst({ id: null, name: '', platform: 'spaylater', total: '', perPeriod: '', periods: '6', dueDay: 10, startDate: today, fee: '', paidPeriods: '0', category: 'Mua sắm', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Thêm khoản trả góp</button>
     </section>}
+
+    {tab === 'card' && <CardsTab items={money.items} today={today} apply={apply} />}
 
     <LifeSyncCard space={money} what="hóa đơn và các khoản định kỳ" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
 
@@ -195,6 +202,71 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
       {inst.error && <p className="habits-error" role="alert">{inst.error}</p>}
     </LifeDialog>}
   </div>;
+}
+
+// Thẻ tín dụng (ported from credit_cards): hạn mức, ngày sao kê, hạn trả và dư nợ do bạn tự cập nhật.
+type CardForm = { id: string | null; bank: string; last4: string; limit: string; debt: string; statementDay: number; dueDay: number; note: string; payments: CardView['card']['payments']; error: string };
+const CARD_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
+function CardsTab({ items, today, apply }: { items: readonly LifeItem[]; today: string; apply: (changes: LifeChange[], message: string, undoable?: boolean) => boolean }) {
+  const views = useMemo(() => cardViews(items, today), [items, today]), totals = cardTotals(views);
+  const [form, setForm] = useState<CardForm | null>(null);
+  const [pay, setPay] = useState<{ view: CardView; amount: string; asExpense: boolean; error: string } | null>(null);
+  const save = () => {
+    if (!form) return;
+    const bank = form.bank.trim(), limit = amountOf(form.limit), debt = form.debt.trim() ? amountOf(form.debt) : 0;
+    if (!bank) { setForm({ ...form, error: 'Nhập tên ngân hàng.' }); return; }
+    if (!/^\d{4}$/.test(form.last4)) { setForm({ ...form, error: 'Nhập đúng 4 số cuối của thẻ.' }); return; }
+    if (!limit) { setForm({ ...form, error: 'Nhập hạn mức lớn hơn 0.' }); return; }
+    if (debt === null) { setForm({ ...form, error: 'Dư nợ chưa đọc được.' }); return; }
+    if (apply([cardChange(form.id, { bank, last4: form.last4, limit, debt, statementDay: form.statementDay, dueDay: form.dueDay, note: form.note.trim(), payments: form.payments })], form.id ? 'Đã lưu thẻ.' : `Đã thêm thẻ ${bank} ••${form.last4}.`)) setForm(null);
+  };
+  const confirmPay = () => {
+    if (!pay) return;
+    const amount = amountOf(pay.amount);
+    const r = payCard({ id: pay.view.id, card: pay.view.card }, amount ?? 0, today, pay.asExpense);
+    if (!r.ok) { setPay({ ...pay, error: r.reason }); return; }
+    if (apply(r.changes, r.left > 0 ? `Đã ghi trả ${vnd(amount!)}, dư nợ còn ${vnd(r.left)}.` : `Đã ghi trả ${vnd(amount!)}. Thẻ đã sạch nợ.`, true)) setPay(null);
+  };
+  return <section aria-label="Thẻ tín dụng">
+    <p className="life-caption">Ghi hạn mức, ngày sao kê, hạn trả và dư nợ để được nhắc trước hạn. Chỉ lưu 4 số cuối, không bao giờ lưu số thẻ đầy đủ hay mã bảo mật.</p>
+    {views.length > 0 && <section className="ledger-summary" aria-label="Tổng các thẻ">
+      <div><small>Tổng dư nợ</small><strong>{vnd(totals.debt)}</strong><em>{totals.usedPct}% tổng hạn mức</em></div>
+      <div><small>Tổng hạn mức</small><strong>{vnd(totals.limit)}</strong><em>{views.length} thẻ</em></div>
+    </section>}
+    <ul className="commit-list">{views.map(v => <li key={v.id} data-done={v.card.debt === 0 || undefined}>
+      <button type="button" className="commit-main" onClick={() => setForm({ id: v.id, ...v.card, limit: String(v.card.limit), debt: String(v.card.debt), error: '' })}>
+        <span><strong><CardIcon size={15} aria-hidden="true" /> {cardLabel(v.card)}</strong><small>{v.card.debt ? `Dư nợ ${vnd(v.card.debt)} / ${vnd(v.card.limit)}` : `Không có dư nợ · hạn mức ${vnd(v.card.limit)}`} · sao kê ngày {v.card.statementDay}, hạn trả ngày {v.card.dueDay}</small></span>
+        {v.due ? <DueChip due={v.due} /> : <span className="due-chip" data-tone="done">Sạch nợ</span>}
+      </button>
+      <i className="ledger-bar" data-limit data-over={v.usedPct > 100 || undefined}><b style={{ width: Math.min(100, v.usedPct) + '%' }} /></i>
+      <div className="commit-row-actions">
+        <small className="life-caption">Đã dùng {v.usedPct}% hạn mức{v.lastPayment ? ` · trả gần nhất ${vnd(v.lastPayment.amount)} ngày ${shortDate(v.lastPayment.day)}` : ''}</small>
+        {v.card.debt > 0 && <button type="button" className="life-secondary" onClick={() => setPay({ view: v, amount: String(v.card.debt), asExpense: false, error: '' })}>Ghi lần trả</button>}
+      </div>
+    </li>)}</ul>
+    {!views.length && <p className="commit-empty">Chưa ghi thẻ tín dụng nào. Nếu bạn có thẻ, ghi ngày sao kê và hạn trả để được nhắc trước 3 ngày ở trang Hôm nay.</p>}
+    <button type="button" className="life-secondary commit-add" onClick={() => setForm({ id: null, bank: '', last4: '', limit: '', debt: '', statementDay: 20, dueDay: 5, note: '', payments: [], error: '' })}><Plus size={17} aria-hidden="true" />Thêm thẻ</button>
+    <p className="life-caption">Ngày sao kê và hạn trả xem trên sao kê hoặc app ngân hàng. Dư nợ do bạn cập nhật; ghi một lần trả sẽ tự trừ vào dư nợ.</p>
+
+    {form && <LifeDialog title={form.id ? 'Sửa thẻ' : 'Thêm thẻ tín dụng'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá thẻ.', true)) setForm(null); } : undefined} />}>
+      <label>Ngân hàng<input maxLength={60} value={form.bank} placeholder="Vietcombank, TPBank…" onChange={e => setForm({ ...form, bank: e.target.value, error: '' })} /></label>
+      <label>4 số cuối<input inputMode="numeric" maxLength={4} value={form.last4} placeholder="1234" onChange={e => setForm({ ...form, last4: e.target.value.replace(/\D/g, '').slice(0, 4), error: '' })} /></label>
+      <MoneyField label="Hạn mức" value={form.limit} onChange={limit => setForm({ ...form, limit, error: '' })} placeholder="30tr" />
+      <MoneyField label="Dư nợ hiện tại" value={form.debt} onChange={debt => setForm({ ...form, debt, error: '' })} placeholder="0 nếu chưa dùng" />
+      <label>Ngày chốt sao kê<select value={form.statementDay} onChange={e => setForm({ ...form, statementDay: Number(e.target.value) })}>{CARD_DAYS.map(d => <option key={d} value={d}>Ngày {d}</option>)}</select></label>
+      <label>Hạn thanh toán<select value={form.dueDay} onChange={e => setForm({ ...form, dueDay: Number(e.target.value) })}>{CARD_DAYS.map(d => <option key={d} value={d}>Ngày {d}</option>)}</select></label>
+      <label>Ghi chú<input maxLength={200} value={form.note} placeholder="Thẻ chính, hoàn tiền siêu thị…" onChange={e => setForm({ ...form, note: e.target.value })} /></label>
+      {form.payments.length > 0 && <details className="commit-form-more"><summary>Các lần trả ({form.payments.length})</summary><ul className="records-plain">{form.payments.slice(0, 12).map((p, i) => <li key={i}><span>{longDate(p.day)}</span><strong>{vnd(p.amount)}</strong></li>)}</ul></details>}
+      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
+    </LifeDialog>}
+    {pay && <LifeDialog title={`Trả thẻ ${cardLabel(pay.view.card)}`} onClose={() => setPay(null)} className="habits-sheet" footer={<Footer onCancel={() => setPay(null)} onSave={confirmPay} saveLabel="Ghi đã trả" />}>
+      <p className="life-caption">Dư nợ hiện tại {vnd(pay.view.card.debt)}.</p>
+      <MoneyField label="Số tiền vừa trả" value={pay.amount} onChange={amount => setPay({ ...pay, amount, error: '' })} />
+      <label className="commit-check"><input type="checkbox" checked={pay.asExpense} onChange={e => setPay({ ...pay, asExpense: e.target.checked })} />Cũng ghi vào Sổ chi tiêu</label>
+      <p className="life-caption">{pay.asExpense ? 'Lần trả này thành một khoản chi danh mục Hóa đơn hôm nay.' : 'Để trống nếu bạn đã ghi các món quẹt thẻ lúc mua, tránh tính chi hai lần.'}</p>
+      {pay.error && <p className="habits-error" role="alert">{pay.error}</p>}
+    </LifeDialog>}
+  </section>;
 }
 
 // ---------------------------------------------------------------- Nợ & cho vay
@@ -330,12 +402,12 @@ export function SavingsJars({ notify }: { notify: Notify }) {
 
 // ---------------------------------------------------------------- Sắp đến hạn (Hôm nay và Ví)
 export type DueTarget = 'recurring' | 'debt' | 'garage' | 'home' | 'papers';
-type AnyDue = { key: string; title: string; detail: string; due: DueState; target: DueTarget };
+type AnyDue = { key: string; title: string; detail: string; due: DueState; target: DueTarget; card?: boolean };
 // Ví shows money only; Hôm nay also gathers vehicle papers and care, the home book and paper expiries.
 export function DueSoonCard({ today, onOpen, horizon = 3, scope = 'money' }: { today: string; onOpen: (target: DueTarget) => void; horizon?: number; scope?: 'money' | 'all' }) {
   const money = useLifeSpace('money'), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers');
   const list = useMemo(() => {
-    const rows: AnyDue[] = dueSoon(money.items, today, horizon).map(d => ({ key: d.key + d.kind, title: d.title, detail: vnd(d.amount), due: d.due, target: d.tool }));
+    const rows: AnyDue[] = dueSoon(money.items, today, horizon).map(d => ({ key: d.key + d.kind, title: d.title, detail: vnd(d.amount), due: d.due, target: d.tool, card: d.kind === 'card' }));
     if (scope === 'all') {
       rows.push(...garageDue(garage.items, today).map(d => ({ ...d, target: 'garage' as const })));
       rows.push(...homeDue(home.items, today, KIT_DUE_INFO).map(d => ({ ...d, target: 'home' as const })));
@@ -346,7 +418,7 @@ export function DueSoonCard({ today, onOpen, horizon = 3, scope = 'money' }: { t
   if (!money.ready || !list.length) return null;
   return <section className="today-daily-card due-soon" aria-labelledby="due-soon-title">
     <header><span id="due-soon-title"><CalendarClock size={17} aria-hidden="true" />Sắp đến hạn</span><strong>{list.length}</strong></header>
-    <ul>{list.slice(0, 6).map(item => <li key={item.key}><button type="button" onClick={() => onOpen(item.target)}><span className="due-soon-text"><strong>{item.title}</strong>{item.detail && <small>{item.detail}</small>}</span><DueChip due={item.due} /><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
+    <ul>{list.slice(0, 6).map(item => <li key={item.key}><button type="button" onClick={() => { if (item.card) openRecurringTab('card'); onOpen(item.target); }}><span className="due-soon-text"><strong>{item.title}</strong>{item.detail && <small>{item.detail}</small>}</span><DueChip due={item.due} /><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
     {list.length > 6 && <p className="life-caption">Và {list.length - 6} khoản khác.</p>}
   </section>;
 }
