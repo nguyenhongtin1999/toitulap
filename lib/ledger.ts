@@ -8,7 +8,7 @@ export const EMOTION_LABELS = { vui: 'Vui vẻ', 'binh-thuong': 'Bình thường
 export const QUICK_EXAMPLES = ['chi 35k cơm trưa', 'chi 1tr2 tiền điện', 'thu 500k làm thêm', 'điểm danh đọc sách'] as const;
 
 export const stripVi = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
-export const vnd = (n: number) => n.toLocaleString('vi-VN') + ' ₫';
+export const vnd = (n: number) => n.toLocaleString('vi-VN') + '\u00a0₫';
 
 function numberFromToken(raw: string) {
   if (/^\d{1,3}(\.\d{3})+$/.test(raw)) return Number(raw.replace(/\./g, ''));
@@ -44,6 +44,9 @@ const EXPENSE_KEYWORDS: [Expense['category'], string[]][] = [
   ['Ăn uống', ['com', 'an trua', 'an toi', 'an sang', 'bua', 'pho', 'bun', 'banh', 'tra sua', 'ca phe', 'cafe', 'di cho', 'sieu thi', 'thit', 'rau', 'trai cay', 'do an', 'thuc pham', 'xoi', 'chao', 'lau', 'an vat', 'uong']],
   ['Mua sắm', ['mua', 'ao', 'quan', 'giay', 'dep', 'my pham', 'do dung', 'thiet bi']],
 ];
+// Amount typed in a form: plain digits, or the same words Ghi nhanh understands (35k, 1tr2…).
+export const amountOf = (raw: string) => { const t = raw.trim(); if (!t) return null; if (/^\d+$/.test(t)) return Number(t) || null; return parseMoneyToken(t)?.amount ?? null; };
+
 export function guessExpenseCategory(note: string): Expense['category'] {
   const padded = ` ${stripVi(note)} `;
   for (const [category, keys] of EXPENSE_KEYWORDS) if (keys.some(key => padded.includes(` ${key} `) || padded.includes(` ${key}`))) return category;

@@ -132,3 +132,59 @@
 .ledger-template-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.86rem}
 .iphone-shell[data-theme="dark"] .ledger-day li button[data-kind="income"] b{color:#5fd3a2}
 .iphone-shell[data-theme="dark"] :is(.ledger-summary em[data-up],.ledger-categories li em){color:#ff9b80}
+
+/* Hóa đơn & định kỳ, Nợ & cho vay, hũ tiết kiệm */
+.due-chip{flex:0 0 auto;display:inline-block;padding:4px 9px;border-radius:999px;font-size:.74rem;font-weight:760;white-space:nowrap;background:var(--life-soft);color:var(--life-muted)}
+.due-chip[data-tone="late"]{background:#fde3dc;color:#b42c12}
+.due-chip[data-tone="today"]{background:#fff0c2;color:#7a5200}
+.due-chip[data-tone="soon"]{background:#e2ebff;color:#2347b8}
+.due-chip[data-tone="done"]{background:#dcf3e8;color:#16704a}
+.iphone-shell[data-theme="dark"] .due-chip[data-tone="late"]{background:#4a2620;color:#ffb3a1}
+.iphone-shell[data-theme="dark"] .due-chip[data-tone="today"]{background:#45391a;color:#ffd77a}
+.iphone-shell[data-theme="dark"] .due-chip[data-tone="soon"]{background:#24345c;color:#b9ccff}
+.iphone-shell[data-theme="dark"] .due-chip[data-tone="done"]{background:#1d3d30;color:#8fe0bb}
+.commit-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:14px 0 10px;padding:4px;border-radius:16px;background:var(--life-soft)}
+.commit-tabs button{min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--life-muted);font-weight:720;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.commit-tabs button[aria-selected="true"]{background:var(--life-surface);color:var(--life-text);box-shadow:0 1px 4px rgba(20,35,65,.12)}
+.commit-tabs small{min-width:20px;padding:1px 6px;border-radius:999px;background:var(--life-tint,#e5ecff);color:var(--life-accent,#254fd8);font-size:.72rem;font-weight:800}
+.commit .life-caption{margin:6px 2px 10px}
+.commit-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.commit-list>li{padding:12px 13px;border-radius:16px;background:var(--life-surface);border:1px solid var(--life-border);display:grid;gap:9px}
+.commit-list>li[data-done]{opacity:.72}
+.commit-main{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:none;color:var(--life-text);text-align:left}
+.commit-main>span:first-child{display:grid;gap:3px;min-width:0}
+.commit-main strong{font-size:.97rem;font-weight:760;overflow-wrap:anywhere}
+.commit-main small{font-size:.8rem;color:var(--life-muted);line-height:1.4}
+.commit-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--life-soft);color:var(--life-muted);font-style:normal;font-size:.7rem;font-weight:760;vertical-align:2px}
+.commit-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.commit-row-actions .life-secondary{min-height:40px;padding:0 14px;font-size:.88rem}
+.commit-row-actions small{font-size:.78rem;color:var(--life-muted)}
+.commit-payee{flex-basis:100%}
+.commit-payee summary{cursor:pointer;font-size:.84rem;font-weight:720;color:var(--life-accent,#254fd8);padding:4px 0}
+.commit-payee button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:9px 11px;border-radius:12px;border:0;background:var(--life-soft);color:var(--life-text);text-align:left;font-size:.88rem}
+.commit-payee button span{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}
+.commit-payee button small{font-size:.72rem;color:var(--life-muted)}
+.commit-empty{margin:4px 0 10px;padding:16px;border-radius:16px;border:1px dashed var(--life-border);color:var(--life-muted);font-size:.88rem;text-align:center}
+.commit-add{width:100%;margin:10px 0 4px;gap:6px}
+.commit-form-more{margin:4px 0}
+.commit-form-more summary{cursor:pointer;font-weight:720;padding:8px 0}
+.commit-check{display:flex!important;align-items:center;gap:10px;flex-direction:row!important}
+.commit-check input{width:20px;height:20px}
+.commit-order{margin-top:16px;padding:14px;border-radius:18px;background:var(--life-surface);border:1px solid var(--life-border)}
+.commit-order h3{margin:0 0 4px;font-size:.98rem;font-weight:780}
+.commit-order .life-chips{margin:8px 0}
+.commit-order ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.commit-order li{font-size:.9rem}
+.commit-order li small{display:block;color:var(--life-muted);font-size:.78rem}
+.commit-undo{margin:0 0 10px}
+:is(.commit,.ledger) .life-text-button{border:0;background:none;padding:6px 2px;color:var(--life-accent,#254fd8);font-weight:740;font-size:.88rem}
+.jars{margin-top:18px}
+.jars-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jars-head h3{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:1rem;font-weight:780}
+.jar-pct{flex:0 0 auto;font-weight:800;font-size:.9rem;color:var(--life-accent,#254fd8)}
+.due-soon li button{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;text-align:left}
+.due-soon li button>.due-soon-text{flex:1;min-width:0;display:grid;gap:1px}
+.due-soon li button strong{font-size:.92rem;font-weight:700;overflow-wrap:anywhere}
+.due-soon li button small{font-size:.78rem;color:var(--life-muted,#657087)}
+.wallet-workspace .due-soon,.ledger-home-card+.due-soon{margin:0 0 12px}
+.iphone-shell[data-theme="dark"] .commit,.iphone-shell[data-theme="dark"] .due-soon{--life-surface:#202735;--life-soft:#293243;--life-border:rgba(220,230,255,.12);--life-text:#f1f4fa;--life-muted:#acb8cc;--life-accent:#a5bbff;--life-tint:#293c66}

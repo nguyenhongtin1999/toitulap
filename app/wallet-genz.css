@@ -122,9 +122,9 @@
 /* Individual workspaces share illustrated covers but retain their own forms. */
 .wallet-genz .wallet-genz-heading {--ink-secondary:#4b4655;display:grid;grid-template-columns:minmax(0,1fr) 81px;gap:12px;align-items:center;padding:15px 13px;border:1px solid #20222735;border-radius:22px;background:var(--wg-yellow);color:var(--wg-pop-ink);box-shadow:var(--wg-card-shadow)}
 .wallet-genz .wallet-genz-heading.heading-cash,.wallet-genz .wallet-genz-heading.heading-small {background:var(--wg-sky)}
-.wallet-genz .wallet-genz-heading.heading-bill,.wallet-genz .wallet-genz-heading.heading-outing {background:var(--wg-peach)}
+.wallet-genz .wallet-genz-heading.heading-bill,.wallet-genz .wallet-genz-heading.heading-outing,.wallet-genz .wallet-genz-heading.heading-recurring {background:var(--wg-peach)}
 .wallet-genz .wallet-genz-heading.heading-fund,.wallet-genz .wallet-genz-heading.heading-learn {background:var(--wg-lilac)}
-.wallet-genz .wallet-genz-heading.heading-compare {background:var(--wg-lime)}
+.wallet-genz .wallet-genz-heading.heading-compare,.wallet-genz .wallet-genz-heading.heading-debt {background:var(--wg-lime)}
 .wallet-genz .wallet-genz-heading .wallet-genz-tag {background:#fffdf790;color:var(--wg-pop-ink);font-size:.5625rem!important;letter-spacing:.025em}
 .wallet-genz .wallet-genz-heading h2 {margin:10px 0 6px;font-size:1.5rem;font-weight:850;letter-spacing:-.055em;line-height:1.15;color:var(--wg-pop-ink)}
 .wallet-genz .wallet-genz-heading p {margin:0;font-size:.8125rem;line-height:1.6;color:var(--wg-pop-muted)}
@@ -264,8 +264,8 @@
 .wallet-genz-sticker strong {font-size:var(--wg-sticker-size);line-height:1.05;letter-spacing:-.05em;font-weight:850;white-space:nowrap}
 .wallet-genz-sticker.sticker-fund,.wallet-genz-sticker.sticker-learn {--wg-sticker-fill:#ddd1fc;transform:rotate(6deg)}
 .wallet-genz-sticker.sticker-cash,.wallet-genz-sticker.sticker-small {--wg-sticker-fill:#bedcff}
-.wallet-genz-sticker.sticker-bill,.wallet-genz-sticker.sticker-outing {--wg-sticker-fill:#f6d4ce;transform:rotate(5deg)}
-.wallet-genz-sticker.sticker-compare {--wg-sticker-fill:#dbe6ad}
+.wallet-genz-sticker.sticker-bill,.wallet-genz-sticker.sticker-outing,.wallet-genz-sticker.sticker-recurring {--wg-sticker-fill:#f6d4ce;transform:rotate(5deg)}
+.wallet-genz-sticker.sticker-compare,.wallet-genz-sticker.sticker-debt {--wg-sticker-fill:#dbe6ad}
 .wallet-genz :is(.wallet-genz-tool-grid>button,.wallet-genz-mini-apps>button,.wallet-genz-guide-card,.wallet-os-quick>button,.wallet-stack-dots>button),.wallet-genz-sheet :is(button) {transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
 .wallet-genz :is(.wallet-genz-tool-grid>button,.wallet-genz-mini-apps>button,.wallet-genz-guide-card,.wallet-os-quick>button):active {transform:translateY(2px) scale(.99)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {

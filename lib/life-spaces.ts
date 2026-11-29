@@ -152,6 +152,73 @@ export function normalizeTemplate(_id: string, day: string | null, data: unknown
   return { name, amount, category: data.category, note: text(data.note, 200), uses };
 }
 
+// Hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm (ported from bills, bill_payments, subscriptions,
+// installments, debts and savings_jars). A paid bill or a paid period also writes a normal expense.
+export const INSTALLMENT_PLATFORMS = ['spaylater', 'ewallet', 'credit', 'app', 'store', 'other'] as const;
+export type Bill = { name: string; amount: number; dueDay: number; category: typeof EXPENSE_CATEGORIES[number]; note: string; payeeName: string; payeeBank: string; payeeAccount: string; payeeContent: string };
+export type BillPayment = { billId: string; month: string; amount: number; expenseId: string | null };
+export type Subscription = { name: string; kind: 'service' | 'domain'; amount: number; cycle: 'monthly' | 'yearly'; nextRenewal: string; category: typeof EXPENSE_CATEGORIES[number]; note: string; status: 'active' | 'trial' | 'cancelled'; trialEnd: string | null; registrar: string; autoRenew: boolean };
+export type Installment = { name: string; platform: typeof INSTALLMENT_PLATFORMS[number]; total: number; perPeriod: number; periods: number; dueDay: number; startDate: string; fee: number | null; paidPeriods: number; category: typeof EXPENSE_CATEGORIES[number]; note: string };
+export type DebtPayment = { day: string; amount: number };
+export type Debt = { title: string; kind: 'owe' | 'lent'; counterparty: string; total: number; dueDate: string | null; rate: number | null; note: string; payments: DebtPayment[] };
+export type SavingsJar = { name: string; target: number; saved: number; deadline: string | null; note: string };
+export const BILL_ID = /^b[a-z0-9]{10,32}$/;
+export const BILL_PAY_ID = /^bp-(b[a-z0-9]{10,32})-(\d{4})(\d{2})$/;
+export const SUB_ID = /^s[a-z0-9]{10,32}$/;
+export const INSTALLMENT_ID = /^g[a-z0-9]{10,32}$/;
+export const DEBT_ID = /^d[a-z0-9]{10,32}$/;
+export const JAR_ID = /^j[a-z0-9]{10,32}$/;
+const dueDayOf = (value: unknown) => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 31 ? value as number : null;
+const vnd0 = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= 2_000_000_000 ? value as number : null;
+const optDay = (value: unknown) => value == null || value === '' ? null : validDay(value) ? value : undefined;
+
+export function normalizeBill(_id: string, day: string | null, data: unknown): Bill | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), amount = vnd(data.amount), dueDay = dueDayOf(data.dueDay);
+  if (!name || amount === null || dueDay === null || !inList(EXPENSE_CATEGORIES, data.category)) return null;
+  return { name, amount, dueDay, category: data.category, note: text(data.note, 200), payeeName: text(data.payeeName, 80), payeeBank: text(data.payeeBank, 60), payeeAccount: text(data.payeeAccount, 40), payeeContent: text(data.payeeContent, 120) };
+}
+export function normalizeBillPayment(id: string, day: string | null, data: unknown): BillPayment | null {
+  const match = BILL_PAY_ID.exec(id);
+  if (!match || !validDay(day) || !obj(data)) return null;
+  const month = `${match[2]}-${match[3]}`, amount = vnd(data.amount);
+  if (data.billId !== match[1] || data.month !== month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || amount === null) return null;
+  const expenseId = data.expenseId == null ? null : typeof data.expenseId === 'string' && EXPENSE_ID.test(data.expenseId) ? data.expenseId : undefined;
+  return expenseId === undefined ? null : { billId: match[1], month, amount, expenseId };
+}
+export function normalizeSubscription(_id: string, day: string | null, data: unknown): Subscription | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), amount = vnd(data.amount), trialEnd = optDay(data.trialEnd);
+  if (!name || amount === null || !inList(['service', 'domain'] as const, data.kind) || !inList(['monthly', 'yearly'] as const, data.cycle) || !validDay(data.nextRenewal)) return null;
+  if (!inList(EXPENSE_CATEGORIES, data.category) || !inList(['active', 'trial', 'cancelled'] as const, data.status) || trialEnd === undefined) return null;
+  if (data.status === 'trial' && trialEnd === null) return null;
+  return { name, kind: data.kind, amount, cycle: data.cycle, nextRenewal: data.nextRenewal, category: data.category, note: text(data.note, 200), status: data.status, trialEnd, registrar: data.kind === 'domain' ? text(data.registrar, 60) : '', autoRenew: data.autoRenew === true };
+}
+export function normalizeInstallment(_id: string, day: string | null, data: unknown): Installment | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), total = vnd(data.total), perPeriod = vnd(data.perPeriod), dueDay = dueDayOf(data.dueDay), fee = data.fee == null ? null : vnd0(data.fee);
+  const periods = Number.isInteger(data.periods) && (data.periods as number) >= 1 && (data.periods as number) <= 120 ? data.periods as number : null;
+  if (!name || total === null || perPeriod === null || dueDay === null || periods === null || fee === undefined || (data.fee != null && fee === null)) return null;
+  if (!inList(INSTALLMENT_PLATFORMS, data.platform) || !validDay(data.startDate) || !inList(EXPENSE_CATEGORIES, data.category)) return null;
+  const paid = Number.isInteger(data.paidPeriods) && (data.paidPeriods as number) >= 0 && (data.paidPeriods as number) <= periods ? data.paidPeriods as number : null;
+  return paid === null ? null : { name, platform: data.platform, total, perPeriod, periods, dueDay, startDate: data.startDate, fee, paidPeriods: paid, category: data.category, note: text(data.note, 200) };
+}
+export function normalizeDebt(_id: string, day: string | null, data: unknown): Debt | null {
+  if (day !== null || !obj(data)) return null;
+  const title = text(data.title, 80), total = vnd(data.total), dueDate = optDay(data.dueDate);
+  const rate = data.rate == null ? null : typeof data.rate === 'number' && Number.isFinite(data.rate) && data.rate >= 0 && data.rate <= 200 ? Math.round(data.rate * 100) / 100 : undefined;
+  if (!title || total === null || !inList(['owe', 'lent'] as const, data.kind) || dueDate === undefined || rate === undefined || !Array.isArray(data.payments) || data.payments.length > 60) return null;
+  const payments: DebtPayment[] = [];
+  for (const row of data.payments) { if (!obj(row) || !validDay(row.day) || vnd(row.amount) === null) return null; payments.push({ day: row.day, amount: row.amount as number }); }
+  if (payments.reduce((sum, row) => sum + row.amount, 0) > total) return null;
+  return { title, kind: data.kind, counterparty: text(data.counterparty, 60), total, dueDate, rate, note: text(data.note, 200), payments };
+}
+export function normalizeJar(_id: string, day: string | null, data: unknown): SavingsJar | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), target = vnd(data.target), saved = vnd0(data.saved), deadline = optDay(data.deadline);
+  return !name || target === null || saved === null || deadline === undefined ? null : { name, target, saved, deadline, note: text(data.note, 200) };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -159,6 +226,12 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       income: { idPattern: INCOME_ID, maxItems: 6000, maxBytes: 500, normalize: normalizeIncome },
       budget: { idPattern: BUDGET_ID, maxItems: 9, maxBytes: 200, normalize: normalizeBudget },
       template: { idPattern: TEMPLATE_ID, maxItems: 40, maxBytes: 500, normalize: normalizeTemplate },
+      bill: { idPattern: BILL_ID, maxItems: 60, maxBytes: 1200, normalize: normalizeBill },
+      billpay: { idPattern: BILL_PAY_ID, maxItems: 3000, maxBytes: 300, normalize: normalizeBillPayment },
+      sub: { idPattern: SUB_ID, maxItems: 80, maxBytes: 900, normalize: normalizeSubscription },
+      installment: { idPattern: INSTALLMENT_ID, maxItems: 40, maxBytes: 900, normalize: normalizeInstallment },
+      debt: { idPattern: DEBT_ID, maxItems: 100, maxBytes: 3600, normalize: normalizeDebt },
+      jar: { idPattern: JAR_ID, maxItems: 40, maxBytes: 600, normalize: normalizeJar },
     },
   },
   chores: {

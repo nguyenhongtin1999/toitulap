@@ -2749,6 +2749,7 @@ function HomePage() {
         else openMiniApp(route.app);
       }
       else if(action.kind==='house-chores')openMiniApp('homecare',undefined,undefined,undefined,{houseView:'chores'});
+      else if(action.kind.startsWith('wallet:'))openMiniApp('money',action.kind.slice(7));
       else openMiniApp(action.appId as MiniAppId,action.kind==='money'?"budget":undefined);
     }}/>;
     if (id === "mentalMath") return <MentalMath initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null}/>;

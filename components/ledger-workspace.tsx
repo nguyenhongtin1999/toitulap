@@ -6,12 +6,11 @@ import { LifeSyncCard } from './life-sync-card';
 import { QuickLog } from './quick-log';
 import { useLifeSpace } from './use-life-space';
 import { EXPENSE_CATEGORIES, EXPENSE_EMOTIONS, INCOME_SOURCES, PAYMENT_METHODS } from '../lib/life-spaces';
-import { EMOTION_LABELS, METHOD_LABELS, budgetChange, expenseChange, incomeChange, monthOf, monthRows, monthSummary, parseMoneyToken, shiftMonth, templateChange, templatesOf, vnd, type Expense, type Income, type LedgerRow } from '../lib/ledger';
+import { EMOTION_LABELS, METHOD_LABELS, amountOf, budgetChange, expenseChange, incomeChange, monthOf, monthRows, monthSummary, shiftMonth, templateChange, templatesOf, vnd, type Expense, type Income, type LedgerRow } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
 
 type Form = { id: string | null; kind: 'expense' | 'income'; amount: string; day: string; category: Expense['category']; source: Income['source']; note: string; method: Expense['method']; emotion: Expense['emotion']; error: string };
 const blank = (kind: Form['kind'], day: string): Form => ({ id: null, kind, amount: '', day, category: 'Ăn uống', source: 'Lương', note: '', method: null, emotion: null, error: '' });
-const amountOf = (raw: string) => { const t = raw.trim(); if (!t) return null; if (/^\d+$/.test(t)) return Number(t); return parseMoneyToken(t)?.amount ?? null; };
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase('vi-VN') + s.slice(1);
 const dayLabel = (day: string, today: string) => day === today ? 'Hôm nay' : cap(new Date(day + 'T12:00:00').toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' }));
 
@@ -85,7 +84,7 @@ export function LedgerWorkspace({ notify }: { notify: (message: string) => void 
     <section className="ledger-days" aria-label="Các khoản trong tháng">{days.map(group => <div key={group.day} className="ledger-day"><h4><span>{dayLabel(group.day, today)}</span>{group.spent > 0 && <small>−{vnd(group.spent)}</small>}</h4>
       <ul>{group.rows.map(row => <li key={row.id}><button type="button" onClick={() => edit(row)} data-kind={row.kind}><span><strong>{cap(row.title)}</strong>{row.detail && <small>{row.detail}</small>}</span><b>{row.kind === 'expense' ? '−' : '+'}{vnd(row.amount)}</b></button></li>)}</ul></div>)}</section>
 
-    <LifeSyncCard space={money} what="sổ chi tiêu" stored="Các khoản thu, chi, hạn mức và mẫu chi lặp lại" notify={notify} />
+    <LifeSyncCard space={money} what="sổ chi tiêu" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
 
     {form && <LifeDialog title={form.id ? 'Sửa khoản' : form.kind === 'expense' ? 'Ghi khoản chi' : 'Ghi khoản thu'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{form.id ? <button type="button" className="life-secondary" onClick={() => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá khoản này.')) setForm(null); }}>Xoá</button> : <button type="button" className="life-secondary" onClick={() => setForm(null)}>Huỷ</button>}<button type="button" className="life-primary" onClick={saveForm}>Lưu</button></div>}>
       {!form.id && <div className="life-chips" role="group" aria-label="Loại khoản">{(['expense', 'income'] as const).map(k => <button type="button" key={k} className={form.kind === k ? 'selected' : ''} aria-pressed={form.kind === k} onClick={() => setForm({ ...form, kind: k })}>{k === 'expense' ? 'Khoản chi' : 'Khoản thu'}</button>)}</div>}
