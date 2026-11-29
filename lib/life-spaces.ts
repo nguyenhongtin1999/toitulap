@@ -107,7 +107,60 @@ export function normalizeEvening(id: string, day: string | null, data: unknown):
   return entry.note || entry.gratitude.length || entry.oneLine || entry.learned ? entry : null;
 }
 
+// Sổ chi tiêu (ported from the package's expenses, incomes, category_budgets, expense_templates).
+export const EXPENSE_CATEGORIES = ['Ăn uống', 'Đi lại', 'Nhà ở', 'Mua sắm', 'Hóa đơn', 'Sức khỏe', 'Học tập', 'Giải trí', 'Khác'] as const;
+export const CATEGORY_SLUGS: Record<typeof EXPENSE_CATEGORIES[number], string> = { 'Ăn uống': 'an-uong', 'Đi lại': 'di-lai', 'Nhà ở': 'nha-o', 'Mua sắm': 'mua-sam', 'Hóa đơn': 'hoa-don', 'Sức khỏe': 'suc-khoe', 'Học tập': 'hoc-tap', 'Giải trí': 'giai-tri', 'Khác': 'khac' };
+export const INCOME_SOURCES = ['Lương', 'Thưởng', 'Làm thêm', 'Kinh doanh', 'Được tặng', 'Khác'] as const;
+export const PAYMENT_METHODS = ['cash', 'transfer', 'card', 'ewallet'] as const;
+export const EXPENSE_EMOTIONS = ['vui', 'binh-thuong', 'buon', 'cang-thang', 'buon-chan', 'tu-thuong', 'ap-luc-xa-hoi'] as const;
+export type Expense = { amount: number; category: typeof EXPENSE_CATEGORIES[number]; note: string; method: typeof PAYMENT_METHODS[number] | null; emotion: typeof EXPENSE_EMOTIONS[number] | null };
+export type Income = { amount: number; source: typeof INCOME_SOURCES[number]; note: string };
+export type CategoryBudget = { category: typeof EXPENSE_CATEGORIES[number]; limit: number };
+export type ExpenseTemplate = { name: string; amount: number; category: typeof EXPENSE_CATEGORIES[number]; note: string; uses: number };
+export const EXPENSE_ID = /^x[a-z0-9]{10,32}$/;
+export const INCOME_ID = /^i[a-z0-9]{10,32}$/;
+export const TEMPLATE_ID = /^t[a-z0-9]{10,32}$/;
+export const BUDGET_ID = /^bud-([a-z-]{3,12})$/;
+const vnd = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 1 && (value as number) <= 2_000_000_000 ? value as number : null;
+const inList = <T extends readonly string[]>(list: T, value: unknown): value is T[number] => typeof value === 'string' && (list as readonly string[]).includes(value);
+
+export function normalizeExpense(_id: string, day: string | null, data: unknown): Expense | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const amount = vnd(data.amount);
+  if (amount === null || !inList(EXPENSE_CATEGORIES, data.category)) return null;
+  const method = data.method == null ? null : inList(PAYMENT_METHODS, data.method) ? data.method : undefined;
+  const emotion = data.emotion == null ? null : inList(EXPENSE_EMOTIONS, data.emotion) ? data.emotion : undefined;
+  if (method === undefined || emotion === undefined) return null;
+  return { amount, category: data.category, note: text(data.note, 200), method, emotion };
+}
+export function normalizeIncome(_id: string, day: string | null, data: unknown): Income | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const amount = vnd(data.amount);
+  return amount !== null && inList(INCOME_SOURCES, data.source) ? { amount, source: data.source, note: text(data.note, 200) } : null;
+}
+export function normalizeBudget(id: string, day: string | null, data: unknown): CategoryBudget | null {
+  const match = BUDGET_ID.exec(id);
+  if (!match || day !== null || !obj(data) || !inList(EXPENSE_CATEGORIES, data.category) || CATEGORY_SLUGS[data.category] !== match[1]) return null;
+  const limit = vnd(data.limit);
+  return limit === null ? null : { category: data.category, limit };
+}
+export function normalizeTemplate(_id: string, day: string | null, data: unknown): ExpenseTemplate | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 60), amount = vnd(data.amount);
+  if (!name || amount === null || !inList(EXPENSE_CATEGORIES, data.category)) return null;
+  const uses = Number.isSafeInteger(data.uses) && (data.uses as number) >= 0 ? Math.min(data.uses as number, 1_000_000) : 0;
+  return { name, amount, category: data.category, note: text(data.note, 200), uses };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
+  money: {
+    kinds: {
+      expense: { idPattern: EXPENSE_ID, maxItems: 30000, maxBytes: 600, normalize: normalizeExpense },
+      income: { idPattern: INCOME_ID, maxItems: 6000, maxBytes: 500, normalize: normalizeIncome },
+      budget: { idPattern: BUDGET_ID, maxItems: 9, maxBytes: 200, normalize: normalizeBudget },
+      template: { idPattern: TEMPLATE_ID, maxItems: 40, maxBytes: 500, normalize: normalizeTemplate },
+    },
+  },
   chores: {
     kinds: {
       chore: { idPattern: CHORE_ID, maxItems: 200, maxBytes: 1200, normalize: normalizeChore },

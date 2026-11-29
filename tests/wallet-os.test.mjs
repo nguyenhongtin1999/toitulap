@@ -38,8 +38,8 @@ test('Spotlight finds Vietnamese without accents, guides and real records withou
  assert.equal(searchWallet(f,WALLET_APPS,WALLET_GUIDES,'unfindable xyz').apps.length,0);
  assert.equal(searchWallet(f,WALLET_APPS,WALLET_GUIDES,'').lines.length,0);assert.equal(JSON.stringify(f),before);
 });
-test('eight mini apps have actionable guides and use the shared shell and consent boundaries',()=>{
- assert.equal(WALLET_APPS.length,8);assert.equal(WALLET_GUIDES.length,29);assert.equal(new Set(WALLET_GUIDES.map(g=>g.id)).size,29);
+test('nine mini apps have actionable guides and use the shared shell and consent boundaries',()=>{
+ assert.equal(WALLET_APPS.length,9);assert.equal(WALLET_GUIDES.length,32);assert.equal(new Set(WALLET_GUIDES.map(g=>g.id)).size,32);
  for(const app of WALLET_APPS.filter(a=>a.id!=='learn'))assert.equal(WALLET_GUIDES.filter(g=>g.app===app.id&&!g.series).length,3);
  assert.ok(WALLET_GUIDES.every(g=>g.steps.length===3&&g.check.length===3));
  const component=readFileSync(new URL('../components/wallet-workspace.tsx',import.meta.url),'utf8'),page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8'),css=readFileSync(new URL('../app/wallet-os.css',import.meta.url),'utf8');

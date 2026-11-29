@@ -8,6 +8,7 @@ import { habitViews, toggleCheck } from '../lib/habits';
 import { choreChange, choreViews, lastDoneViews, toggleChore } from '../lib/chores';
 import { EVENING_KINDS, emptyEvening, eveningChange, eveningDone, eveningFor, recentEvenings, suggestedKind, type EveningEntry, type EveningKind } from '../lib/evening';
 import { choreMeta } from './chore-board';
+import { QuickLog } from './quick-log';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
@@ -21,6 +22,7 @@ export function TodayDailyCards({ today, onOpenHabits, onOpenChores }: { today: 
   const done = habitList.filter(view => view.doneToday).length;
   const say = (result: { ok: boolean; reason?: string }, message: string) => setNotice(result.ok ? message : result.reason || 'Chưa lưu được.');
   return <section className="today-daily" aria-label="Việc hằng ngày">
+    <QuickLog today={today} compact />
     {habitList.length ? <div className="today-daily-card">
       <header><span><Repeat size={17} aria-hidden="true" />Thói quen hôm nay</span><strong>{done}/{habitList.length}</strong></header>
       <ul>{habitList.map(view => <li key={view.id} data-tone={view.habit.tone}>

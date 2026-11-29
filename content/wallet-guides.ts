@@ -1,19 +1,23 @@
 import {PAYDAY_GUIDES} from './wallet-payday-guides.ts';
 export {PAYDAY_GUIDES};
-export type WalletTool='budget'|'cash'|'bill'|'fund'|'outing'|'small'|'compare'|'learn';
+export type WalletTool='budget'|'cash'|'ledger'|'bill'|'fund'|'outing'|'small'|'compare'|'learn';
 export const WALLET_APPS:{id:WalletTool;title:string;note:string;tone:string;eyebrow:string}[]=[
  {id:'budget',title:'Kỳ này',note:'Kế hoạch nhận tiền & sáu hũ linh hoạt',tone:'blue',eyebrow:'LẬP PHƯƠNG ÁN'},
  {id:'cash',title:'Dòng tiền',note:'Lịch thu, chi & số dư dự tính',tone:'green',eyebrow:'THEO LỊCH BẠN NHẬP'},
+ {id:'ledger',title:'Sổ chi tiêu',note:'Ghi nhanh thu chi, hạn mức theo danh mục',tone:'blue',eyebrow:'GHI ĐỦ · NHÌN RÕ'},
  {id:'bill',title:'Chia tiền',note:'Chia đều, theo món hoặc tỷ lệ',tone:'orange',eyebrow:'CÙNG ĐỐI CHIẾU'},
  {id:'fund',title:'Quỹ nhỏ',note:'Ghi tiền đã thực sự để riêng',tone:'purple',eyebrow:'MỤC TIÊU CỦA BẠN'},
  {id:'outing',title:'Đi chơi',note:'Tính trước chi phí buổi hẹn',tone:'pink',eyebrow:'CHƯA PHẢI HÓA ĐƠN'},
  {id:'small',title:'Chi đã ghi',note:'Nhìn lại khoản đã phát sinh',tone:'blue',eyebrow:'CHỈ NHỮNG KHOẢN ĐÃ GHI'},
  {id:'compare',title:'Cân nhắc mua',note:'Đặt giá món cạnh sinh hoạt',tone:'green',eyebrow:'MỘT PHÉP SO SÁNH'},
- {id:'learn',title:'Sổ tay',note:'29 hướng dẫn cho các tình huống dùng Ví',tone:'purple',eyebrow:'MỖI LẦN MỘT BƯỚC'},
+ {id:'learn',title:'Sổ tay',note:'32 hướng dẫn cho các tình huống dùng Ví',tone:'purple',eyebrow:'MỖI LẦN MỘT BƯỚC'},
 ];
 export type WalletGuide={id:string;app:Exclude<WalletTool,'learn'>;title:string;note:string;steps:string[];check:string[];series?:'payday';source?:{url:string;title:string}};
 export const WALLET_GUIDES:WalletGuide[]=[
  ...PAYDAY_GUIDES,
+ {id:'ledger-quick',app:'ledger',title:'Ghi một khoản trong 5 giây',note:'Gõ đúng một câu, xem trước rồi mới lưu.',steps:['Mở Sổ chi tiêu và gõ vào ô Ghi nhanh: “chi 35k cơm trưa”, “chi 1tr2 tiền điện” hoặc “thu 500k làm thêm”.','Đọc dòng “Sẽ ghi” bên dưới: số tiền, danh mục và ghi chú. Nếu danh mục chưa đúng, chạm danh mục khác ngay ở đó.','Bấm Ghi. Ghi nhầm thì bấm Hoàn tác ngay, hoặc mở khoản trong danh sách để sửa, xoá.'],check:['Câu bắt đầu bằng “chi” hoặc “thu”','Số tiền có k, tr hoặc triệu','Danh mục đúng trước khi lưu']},
+ {id:'ledger-limit',app:'ledger',title:'Đặt hạn mức cho danh mục hay vượt',note:'Một con số mỗi tháng để tự nhìn, không phải lệnh cấm.',steps:['Xem tháng trước ở Sổ chi tiêu: danh mục nào chiếm phần lớn nhất.','Chạm danh mục đó, nhập hạn mức tháng, ví dụ 3tr cho Ăn uống.','Thanh chuyển đỏ khi chi vượt. Khi đó xem lại vài khoản gần nhất trong danh mục, không cần cắt hết.'],check:['Bắt đầu với 1–2 danh mục','Hạn mức dựa trên số tháng trước','Xem lại vào cuối tháng']},
+ {id:'ledger-repeat',app:'ledger',title:'Khoản lặp lại: một chạm là xong',note:'Gửi xe, cà phê, vé xe buýt… không phải gõ lại mỗi ngày.',steps:['Bấm “Mẫu mới” trong phần Chi lặp lại, đặt tên và số tiền, ví dụ “Gửi xe” 5k.','Mỗi lần chi, chạm mẫu đó: khoản được ghi cho hôm nay với đúng danh mục.','Mẫu dùng nhiều tự xếp lên đầu. Mẫu không còn dùng thì xoá trong “Mẫu mới”.'],check:['Chỉ tạo mẫu cho khoản lặp thật','Kiểm tra số tiền khi giá đổi','Xoá mẫu cũ']},
  {id:'balance',app:'budget',title:'Bắt đầu từ tiền thực có',note:'Một số dư rõ ràng, không cần khai báo lương.',steps:['Mở Kỳ này để lập kế hoạch nhận tiền hoặc nhập số hiện có từ màn hình Ví. Chọn ngày cuối nếu đã biết.','Khoản thu chưa nhận hoặc tiền cọc chưa hoàn không được tự cộng vào số dư này.','Sau khi một khoản thực tế phát sinh, cập nhật lại số dư. Đánh dấu “Đã phát sinh” chỉ bỏ khoản khỏi dự tính, không làm thay phép cập nhật số dư.'],check:['Đối chiếu số tiền hiện có','Chọn kỳ nếu cần','Không tính hai lần khoản đã trả']},
  {id:'reserve',app:'budget',title:'Tách các khoản cần dành',note:'Tên khoản trước, số tiền khi bạn đã biết.',steps:['Lập kế hoạch với sáu hũ rồi thêm các khoản cần dành vào hũ phù hợp. Mẫu chỉ có tên, không tự điền tiền.','Nhập số tiền của từng khoản cần dành. Ô trống là chưa biết; nhập 0 nghĩa là khoản có giá bằng 0.','Sau đối chiếu, phần chưa phân bằng tiền hiện có trừ phần cần giữ tiếp. Phần đã chi hoặc đưa vào quỹ có liên kết không được trừ thêm; khoản chưa biết vẫn báo riêng.'],check:['Kiểm tra khoản chưa nhập tiền','Phân biệt còn thiếu với còn dư','Không xem phần chưa phân là tiền ngân hàng đo được']},
  {id:'cash-plan',app:'cash',title:'Đọc lịch thu & chi',note:'Dự tính phụ thuộc chính những dòng bạn ghi.',steps:['Thêm khoản thu hoặc chi với tên, ngày và số tiền dự kiến. Có thể lưu ô trống để bổ sung sau.','Bảng dự tính đi theo ngày, bắt đầu từ số dư bạn nhập. Chỉ dùng khoản có đủ ngày và số tiền, chưa phát sinh và không sau ngày cuối kỳ.','Ngày đã qua nhưng khoản chưa đánh dấu vẫn nằm trong dự tính. Kiểm tra lại xem khoản đã thực sự xảy ra chưa trước khi dùng kết quả.'],check:['Đủ ngày và số tiền','Kiểm tra khoản thu chưa về','Đối chiếu những ngày đã qua']},
