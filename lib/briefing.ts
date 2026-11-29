@@ -9,13 +9,14 @@ import { habitViews } from './habits.ts';
 import { challengeViews } from './growth.ts';
 import { healthToday } from './health-records.ts';
 import { quitViews } from './quit.ts';
-import { waterGoal, waterOn } from './wellness.ts';
+import { giftViews, lentViews } from './circle.ts';
+import { WATER_DEFAULT_GOAL, waterOn, type WaterRow } from './wellness.ts';
 
 export type BriefGroup = 'streak' | 'deadlines' | 'health' | 'challenge' | 'ifthen' | 'quit';
 export const BRIEF_GROUPS: [BriefGroup, string][] = [['streak', 'Giữ chuỗi thói quen'], ['deadlines', 'Hạn chót 3 ngày tới'], ['health', 'Thuốc, lịch khám, nước'], ['challenge', 'Thử thách hôm nay'], ['ifthen', 'Kế hoạch nếu – thì'], ['quit', 'Cai thói quen']];
-export type BriefTarget = 'habits' | 'recurring' | 'debt' | 'garage' | 'home' | 'papers' | 'health' | 'growth' | 'quit';
+export type BriefTarget = 'habits' | 'recurring' | 'debt' | 'garage' | 'home' | 'papers' | 'health' | 'growth' | 'quit' | 'lend' | 'gifts';
 export type BriefItem = { group: BriefGroup; title: string; text: string; target: BriefTarget };
-export type BriefBooks = Partial<Record<'habits' | 'money' | 'garage' | 'home' | 'papers' | 'goals' | 'health' | 'quit', readonly LifeItem[]>>;
+export type BriefBooks = Partial<Record<'habits' | 'money' | 'garage' | 'home' | 'papers' | 'goals' | 'health' | 'quit' | 'people', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 type KitInfo = Parameters<typeof homeDue>[2];
 const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ';
 const more = (n: number, what: string) => n > 0 ? ` Và ${n} ${what} khác.` : '';
@@ -33,6 +34,8 @@ export function morningBriefing(books: BriefBooks, today: string, hour: number, 
       ...garageDue(books.garage ?? [], today).map(d => ({ title: d.title, label: d.due.label, days: d.due.daysLeft, target: 'garage' as const })),
       ...homeDue(books.home ?? [], today, kit).map(d => ({ title: d.title, label: d.due.label, days: d.due.daysLeft, target: 'home' as const })),
       ...papersDue(books.papers ?? [], today).map(d => ({ title: d.title, label: d.due.label, days: d.due.daysLeft, target: 'papers' as const })),
+      ...lentViews(books.people ?? [], today).filter(v => !v.returned && v.daysLeft !== null).map(v => ({ title: `${v.data.borrower} mượn ${v.data.itemName}`, label: v.label, days: v.daysLeft!, target: 'lend' as const })),
+      ...giftViews(books.people ?? [], today).filter(v => v.data.status !== 'given' && v.daysLeft !== null && v.daysLeft >= 0).map(v => ({ title: `Quà ${v.data.occasion}`, label: v.data.status === 'bought' ? `${v.label}, đã mua` : `${v.label}, chưa mua`, days: v.daysLeft!, target: 'gifts' as const })),
     ].filter(d => d.days <= 3).sort((a, b) => a.days - b.days || a.title.localeCompare(b.title, 'vi'));
     if (due.length) items.push({ group: 'deadlines', title: `${due[0]!.title}: ${due[0]!.label.toLowerCase()}`, text: due.length > 1 ? `Còn ${due.length - 1} khoản khác đến hạn trong 3 ngày.` : 'Xử lý sớm để khỏi trễ.', target: due[0]!.target });
   }
@@ -41,8 +44,8 @@ export function morningBriefing(books: BriefBooks, today: string, hour: number, 
     const visitToday = h.visits.find(v => v.due.daysLeft === 0);
     if (visitToday) items.push({ group: 'health', title: `Hôm nay: ${visitToday.title}`, text: visitToday.detail || 'Lịch khám trong Sổ sức khoẻ.', target: 'health' });
     else if (h.left > 0) items.push({ group: 'health', title: `Còn ${h.left} liều thuốc hôm nay`, text: `Đã uống ${h.total - h.left}/${h.total}.`, target: 'health' });
-    else if (hour >= 14 && (books.health ?? []).some(i => i.kind === 'water')) {
-      const water = waterOn(books.health ?? [], today), goal = waterGoal(books.health ?? []);
+    else if (hour >= 14 && (books.water ?? []).length) {
+      const water = waterOn(books.water ?? [], today), goal = books.waterGoal || WATER_DEFAULT_GOAL;
       if (water < goal / 2) items.push({ group: 'health', title: `Mới uống ${water.toLocaleString('vi-VN')}/${goal.toLocaleString('vi-VN')} ml nước`, text: 'Rót thêm một ly nhé.', target: 'health' });
     }
   }

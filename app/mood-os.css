@@ -41,3 +41,32 @@
 .mood-still :is(.mood-home,.mood-main){animation:none}.mood-still .mood-breath-orb{transition:none;transform:none!important}
 .iphone-shell[data-theme=dark] .mood-os.mood-backdrop-peach{--m-soft:color-mix(in srgb,#e6a783 13%,var(--canvas))}.iphone-shell[data-theme=dark] .mood-os.mood-backdrop-sage{--m-soft:color-mix(in srgb,#91bba8 14%,var(--canvas))}
 @keyframes mood-entry{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.mood-home,.mood-main{animation:none}.mood-breath-orb{transition:none;transform:none!important}}@media(max-width:360px){.mood-os{padding-left:11px;padding-right:11px}.mood-welcome h2{font-size:1.45rem}.mood-welcome>img{width:88px;height:88px}.mood-breath-orb{width:205px;height:205px}.mood-friend-card>img{width:90px;height:90px}.mood-glyph{width:52px;height:52px}.mood-friends-heading>img{width:94px;height:94px}.mood-friends-heading h2{font-size:1.375rem}.mood-sound-head{gap:9px}.mood-sound-glyph{width:54px;height:54px;border-radius:19px}}
+
+/* Góc Bình Yên 7 ngày */
+.calm-program{margin-top:14px;display:grid;gap:4px}
+.calm-kicker{display:inline-flex;align-items:center;gap:6px;font-weight:750!important;letter-spacing:.04em}
+.calm-themes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.calm-themes span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:var(--m-soft);border:1px solid var(--m-line);font-size:.8rem}
+.calm-themes b{font-size:.72rem;color:var(--m-muted)}
+.calm-dots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;list-style:none;margin:8px 0 4px;padding:0}
+.calm-dots li{height:30px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--m-line);background:var(--m-soft);color:var(--m-muted);font-size:.8rem;font-weight:750}
+.calm-dots li[data-status="done"]{background:var(--m-accent);border-color:var(--m-accent);color:#fff}
+.calm-dots li[data-status="open"]{border:2px solid var(--m-accent);color:var(--ink);background:var(--m-card)}
+.calm-dots li[data-status="waiting"]{border-style:dashed;color:var(--ink)}
+.calm-dots li[data-status="locked"]{opacity:.55}
+.calm-day{display:grid;gap:4px;margin-top:6px}
+.calm-day h3{margin:4px 0 2px!important}
+.calm-day>p{line-height:1.6}
+.calm-activity{display:grid;gap:4px;justify-items:start;padding:12px 14px;border-radius:16px;background:var(--m-soft);border:1px solid var(--m-line)}
+.calm-activity span{font-size:.75rem;font-weight:750;color:var(--m-muted);text-transform:uppercase;letter-spacing:.04em}
+.calm-activity p{margin:0!important;font-size:.9rem;line-height:1.55}
+.calm-program .calm-question{display:grid;gap:8px;margin:12px 0 4px;font-size:.92rem;font-weight:700;line-height:1.45}
+.calm-program .calm-question textarea{width:100%;padding:11px 12px;border:1px solid var(--m-line);border-radius:14px;background:var(--m-card);color:var(--ink);font:inherit;font-weight:400;resize:vertical}
+.calm-program .mood-primary:disabled{opacity:.5}
+.calm-answers{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.calm-answers button{width:100%;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--m-line);background:var(--m-card);color:var(--ink)}
+.calm-answers strong{font-size:.82rem}
+.calm-answers span{font-size:.82rem;color:var(--m-muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.calm-restart{justify-self:start;margin-top:8px;border:0;background:none;padding:6px 0;color:var(--m-muted);font-size:.82rem;text-decoration:underline}
+.calm-confirm{margin-top:8px;padding:12px;border-radius:14px;border:1px dashed var(--m-line)}
+.calm-confirm p{margin:0 0 8px!important;font-size:.86rem}

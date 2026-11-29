@@ -1,16 +1,29 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { BatteryMedium, ChevronRight, Droplets, Minus, Plus } from 'lucide-react';
+import { BatteryMedium, ChevronRight, Droplets, Plus, Undo2 } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
+import { useLife } from './life-workspace';
 import { useDeviceToggle } from './device-toggle';
 import type { LifeChange, LifeItem } from '../lib/life-spaces';
-import { ENERGY_LABELS, ENERGY_PARTS, addWater, energyOn, goalChange, partOfDay, setEnergy, waterOn, wellnessWeek, type EnergyPart } from '../lib/wellness';
+import { mealOS } from '../lib/meal-os.mjs';
+import type { Pantry, MealOS } from '../lib/everyday';
+import { ENERGY_LABELS, ENERGY_PARTS, addMealWater, energyOn, legacyWater, moveLegacyWater, partOfDay, setEnergy, setMealWaterGoal, waterGoalOf, waterGoalSet, waterOn, wellnessWeek, type EnergyPart } from '../lib/wellness';
 
 const ml = (n: number) => n.toLocaleString('vi-VN') + ' ml';
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const dec = (n: number) => String(n).replace('.', ',');
 export const useWellnessCardShown = () => useDeviceToggle('ttl-wellness-today-v1');
+
+// Sổ nước chung với app Ăn uống (mục Uống nước).
+export function useMealWater() {
+  const life = useLife();
+  const pantry = life.values.pantry as Pantry;
+  const os = mealOS(pantry) as MealOS;
+  const ready = life.ready && !life.conflicts.pantry;
+  const save = (next: MealOS) => ready && life.set('pantry', { ...pantry, os: next, updatedAt: Date.now() }, { base: pantry });
+  return { ready, rows: os.water, goal: waterGoalOf(os), goalSet: waterGoalSet(os), add: (day: string, amount: number) => save(addMealWater(os, day, amount)), setGoal: (amount: number) => save(setMealWaterGoal(os, amount)), move: (legacy: ReturnType<typeof legacyWater>) => save(moveLegacyWater(os, legacy)) };
+}
 
 function EnergyRow({ label, value, onPick }: { label: string; value: number | null; onPick: (v: number | null) => void }) {
   return <div className="energy-row" role="group" aria-label={`Pin năng lượng buổi ${label.toLowerCase()}`}><span>{label}</span>
@@ -20,17 +33,24 @@ function EnergyRow({ label, value, onPick }: { label: string; value: number | nu
 
 // Tab "Nước & năng lượng" trong Sổ sức khoẻ.
 export function WaterEnergyPanel({ items, today, apply }: { items: readonly LifeItem[]; today: string; apply: (changes: LifeChange[], done: string) => boolean }) {
-  const week = useMemo(() => wellnessWeek(items, today), [items, today]);
+  const water = useMealWater();
+  const week = useMemo(() => wellnessWeek(items, water.rows, water.goal, today), [items, water.rows, water.goal, today]);
+  const legacy = useMemo(() => legacyWater(items), [items]);
   const [goalEdit, setGoalEdit] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
   const [shown, setShown] = useWellnessCardShown();
-  const water = waterOn(items, today), energy = energyOn(items, today);
+  const todayMl = waterOn(water.rows, today), energy = energyOn(items, today);
   const low = (Object.entries(week.byPart) as [EnergyPart, number | null][]).filter(([, v]) => v !== null).sort((a, b) => a[1]! - b[1]!)[0];
+  const add = (amount: number, done: string) => setMessage(water.add(today, amount) ? done : 'Chưa lưu được nước uống. Kiểm tra trạng thái lưu của Ăn uống.');
   return <section aria-label="Nước và năng lượng">
+    {legacy.length > 0 && <div className="records-card"><p className="life-caption">Có {legacy.filter(l => l.day).length} ngày nước đã ghi ở bản trước của tab này. Nước giờ dùng chung sổ với app Ăn uống.</p>
+      <button type="button" className="life-secondary" onClick={() => { if (water.move(legacy) && apply(legacy.map(l => ({ id: l.id, deleted: true as const })), 'Đã chuyển sang sổ nước chung.')) setMessage(''); }}>Chuyển sang sổ nước chung</button></div>}
     <div className="records-card water-card">
-      <header className="water-head"><Droplets size={20} aria-hidden="true" /><span><small>Nước hôm nay</small><strong>{ml(water)} <em>/ {ml(week.goal)}</em></strong></span></header>
-      <i className="ledger-bar water-bar"><b style={{ width: Math.min(100, Math.round(water / week.goal * 100)) + '%' }} /></i>
-      <div className="water-actions"><button type="button" className="life-secondary" onClick={() => apply([addWater(items, today, 250)], 'Đã cộng 250 ml.')}><Plus size={15} aria-hidden="true" />1 ly · 250 ml</button><button type="button" className="life-secondary" onClick={() => apply([addWater(items, today, 500)], 'Đã cộng 500 ml.')}><Plus size={15} aria-hidden="true" />1 chai · 500 ml</button><button type="button" className="life-text-button" disabled={!water} aria-label="Bớt 250 ml" onClick={() => apply([addWater(items, today, -250)], 'Đã bớt 250 ml.')}><Minus size={15} aria-hidden="true" />250</button></div>
-      <button type="button" className="life-text-button" onClick={() => setGoalEdit(String(week.goal))}>Đổi mục tiêu mỗi ngày</button>
+      <header className="water-head"><Droplets size={20} aria-hidden="true" /><span><small>Nước hôm nay</small><strong>{ml(todayMl)} <em>/ {ml(week.goal)}</em></strong></span></header>
+      <i className="ledger-bar water-bar"><b style={{ width: Math.min(100, Math.round(todayMl / week.goal * 100)) + '%' }} /></i>
+      <div className="water-actions"><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => add(250, 'Đã cộng 250 ml.')}><Plus size={15} aria-hidden="true" />1 ly · 250 ml</button><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => add(500, 'Đã cộng 500 ml.')}><Plus size={15} aria-hidden="true" />1 chai · 500 ml</button><button type="button" className="life-text-button" disabled={!todayMl || !water.ready} onClick={() => add(-1, 'Đã bỏ lần ghi gần nhất.')}><Undo2 size={15} aria-hidden="true" />Bỏ lần vừa ghi</button></div>
+      <button type="button" className="life-text-button" onClick={() => setGoalEdit(String(water.goalSet ? water.goal : ''))}>{water.goalSet ? 'Đổi mốc nước mỗi ngày' : 'Đặt mốc riêng (đang dùng 2.000 ml tham khảo)'}</button>
+      <p className="life-caption">Dùng chung với mục Uống nước của app Ăn uống.</p>
     </div>
     <div className="records-card"><h3><BatteryMedium size={18} aria-hidden="true" />Pin năng lượng hôm nay</h3>
       {ENERGY_PARTS.map(([part, label]) => <EnergyRow key={part} label={label} value={energy?.[part] ?? null} onPick={v => apply([setEnergy(items, today, part, v)], v ? `Đã ghi pin buổi ${label.toLowerCase()}: ${v}/5.` : 'Đã bỏ mức đã ghi.')} />)}
@@ -38,12 +58,13 @@ export function WaterEnergyPanel({ items, today, apply }: { items: readonly Life
     </div>
     <div className="records-card"><h3>7 ngày gần đây</h3>
       <ul className="sleep-bars water-week">{week.days.map(d => <li key={d.day}><span className="growth-bar"><em>{d.energyAvg !== null ? `⚡${dec(Math.round(d.energyAvg * 10) / 10)}` : ''}</em><i><b style={{ height: Math.min(100, Math.round(d.water / week.goal * 100)) + '%' }} /></i><small>{d.day === today ? 'Nay' : shortDate(d.day)}</small></span></li>)}</ul>
-      <p className="life-caption">{week.waterAvg === null ? 'Cột xanh là lượng nước so với mục tiêu, số trên cột là pin trung bình.' : `Trung bình ${ml(week.waterAvg)} mỗi ngày đã ghi, ${week.goalDays}/7 ngày đủ mục tiêu.`}{low && week.energyAvg !== null ? ` Pin thấp nhất vào buổi ${ENERGY_PARTS.find(([p]) => p === low[0])![1].toLowerCase()} (${dec(Math.round(low[1]! * 10) / 10)}/5).` : ''}</p>
+      <p className="life-caption">{week.waterAvg === null ? 'Cột xanh là lượng nước so với mốc, số trên cột là pin trung bình.' : `Trung bình ${ml(week.waterAvg)} mỗi ngày đã ghi, ${week.goalDays}/7 ngày đủ mốc.`}{low && week.energyAvg !== null ? ` Pin thấp nhất vào buổi ${ENERGY_PARTS.find(([p]) => p === low[0])![1].toLowerCase()} (${dec(Math.round(low[1]! * 10) / 10)}/5).` : ''}</p>
     </div>
     <label className="commit-check"><input type="checkbox" checked={shown} onChange={e => setShown(e.target.checked)} />Hiện nước và năng lượng ở trang Hôm nay</label>
     <p className="life-caption">2 lít là mức tham khảo. Nhu cầu thật tuỳ cơ thể, thời tiết và vận động; nếu bác sĩ dặn hạn chế nước, hãy làm theo bác sĩ.</p>
-    {goalEdit !== null && <LifeDialog title="Mục tiêu nước mỗi ngày" onClose={() => setGoalEdit(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setGoalEdit(null)}>Huỷ</button><button type="button" className="life-primary" onClick={() => { const n = Number(goalEdit.replace(/\D/g, '')); if (n >= 500 && n <= 6000 && apply([goalChange(n)], `Mục tiêu mới: ${ml(n)}.`)) setGoalEdit(null); }}>Lưu</button></div>}>
-      <label>Số ml mỗi ngày (500–6.000)<input inputMode="numeric" value={goalEdit} onChange={e => setGoalEdit(e.target.value)} /></label>
+    {message && <p className="day-visually-hidden" role="status">{message}</p>}
+    {goalEdit !== null && <LifeDialog title="Mốc nước mỗi ngày" onClose={() => setGoalEdit(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setGoalEdit(null)}>Huỷ</button><button type="button" className="life-primary" onClick={() => { const n = Number(goalEdit.replace(/\D/g, '')); if (n >= 500 && n <= 5000 && water.setGoal(n)) { setGoalEdit(null); setMessage(`Mốc mới: ${ml(n)}.`); } }}>Lưu</button></div>}>
+      <label>Số ml mỗi ngày (500–5.000)<input inputMode="numeric" value={goalEdit} onChange={e => setGoalEdit(e.target.value)} /></label>
       <div className="life-chips">{[1500, 2000, 2500, 3000].map(n => <button type="button" key={n} className={goalEdit === String(n) ? 'selected' : ''} onClick={() => setGoalEdit(String(n))}>{ml(n)}</button>)}</div>
     </LifeDialog>}
   </section>;
@@ -52,17 +73,19 @@ export function WaterEnergyPanel({ items, today, apply }: { items: readonly Life
 // Thẻ nhỏ ở Hôm nay: cộng nước một chạm và ghi pin của buổi hiện tại.
 export function WaterEnergyTodayCard({ today, onOpen }: { today: string; onOpen: () => void }) {
   const health = useLifeSpace('health');
+  const water = useMealWater();
   const [shown] = useWellnessCardShown();
   const [notice, setNotice] = useState('');
   if (!health.ready || !shown) return null;
-  const items = health.items, week = wellnessWeek(items, today), water = waterOn(items, today);
+  const items = health.items, todayMl = waterOn(water.rows, today);
   const part = partOfDay(new Date().getHours()), label = ENERGY_PARTS.find(([p]) => p === part)![1];
   const value = energyOn(items, today)?.[part] ?? null;
   const run = (change: LifeChange) => { const r = health.apply([change]); setNotice(r.ok ? '' : r.reason); };
+  const drink = (amount: number) => setNotice(water.add(today, amount) ? '' : 'Chưa lưu được nước uống.');
   return <section className="today-daily-card water-today" aria-labelledby="water-today-title">
-    <header><span id="water-today-title"><Droplets size={17} aria-hidden="true" />Nước & năng lượng</span><strong>{ml(water)}</strong></header>
-    <i className="ledger-bar water-bar" aria-hidden="true"><b style={{ width: Math.min(100, Math.round(water / week.goal * 100)) + '%' }} /></i>
-    <div className="water-actions"><button type="button" className="life-secondary" onClick={() => run(addWater(items, today, 250))}><Plus size={15} aria-hidden="true" />250 ml</button><button type="button" className="life-secondary" onClick={() => run(addWater(items, today, 500))}><Plus size={15} aria-hidden="true" />500 ml</button><small>Mục tiêu {ml(week.goal)}</small></div>
+    <header><span id="water-today-title"><Droplets size={17} aria-hidden="true" />Nước & năng lượng</span><strong>{ml(todayMl)}</strong></header>
+    <i className="ledger-bar water-bar" aria-hidden="true"><b style={{ width: Math.min(100, Math.round(todayMl / water.goal * 100)) + '%' }} /></i>
+    <div className="water-actions"><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => drink(250)}><Plus size={15} aria-hidden="true" />250 ml</button><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => drink(500)}><Plus size={15} aria-hidden="true" />500 ml</button><small>Mốc {ml(water.goal)}</small></div>
     <EnergyRow label={label} value={value} onPick={v => run(setEnergy(items, today, part, v))} />
     {notice && <p className="habits-error" role="alert">{notice}</p>}
     <button type="button" className="today-daily-open" onClick={onOpen}>Xem 7 ngày<ChevronRight size={16} aria-hidden="true" /></button>

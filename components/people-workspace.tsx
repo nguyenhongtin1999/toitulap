@@ -9,11 +9,14 @@ import { CONTACT_KINDS, DATE_KINDS, PERSON_RELATIONS, type ContactLog, type Impo
 import { CONTACT_LABELS, CYCLE_OPTIONS, DATE_LABELS, RELATION_LABELS, contactChange, cycleLabel, dateChange, dateText, dateViews, deletePerson, lastText, peopleToday, personChange, personViews, type PersonView } from '../lib/people';
 import { lunarToSolar, lunarYearName, solarToLunar } from '../lib/lunar';
 import { dayKey } from '../lib/habits';
+import { BatteryPanel, GiftPanel, LendPanel } from './people-more';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 type PersonForm = { id: string | null; name: string; relation: Person['relation']; phone: string; cycleDays: number; note: string; bdDay: string; bdMonth: string; bdYear: string; bdLunar: boolean; error: string };
 type DateForm = { id: string | null; title: string; kind: ImportantDate['kind']; day: string; month: string; year: string; lunar: boolean; leap: boolean; remindDays: number; personId: string; note: string; error: string };
 type LogForm = { view: PersonView; kind: ContactLog['kind']; day: string; note: string };
+type PeopleTab = 'people' | 'dates' | 'lend' | 'gifts' | 'battery';
+const PEOPLE_TABS: [PeopleTab, string][] = [['people', 'Mọi người'], ['dates', 'Ngày quan trọng'], ['lend', 'Cho mượn'], ['gifts', 'Quà'], ['battery', 'Pin xã hội']];
 const intOr = (raw: string) => raw.trim() ? Number(raw) : null;
 
 function birthdayOf(form: PersonForm): { ok: true; date: Pick<ImportantDate, 'month' | 'dayOfMonth' | 'year' | 'lunar'> | null } | { ok: false } {
@@ -30,7 +33,7 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
   const dates = useMemo(() => dateViews(space.items, today), [space.items, today]);
   const blankPerson = (): PersonForm => ({ id: null, name: '', relation: 'family', phone: '', cycleDays: 30, note: '', bdDay: '', bdMonth: '', bdYear: '', bdLunar: false, error: '' });
   const blankDate = (): DateForm => ({ id: null, title: '', kind: 'birthday', day: '', month: '', year: '', lunar: false, leap: false, remindDays: 3, personId: '', note: '', error: '' });
-  const [tab, setTab] = useState<'people' | 'dates'>(() => initialQuick?.view === 'dates' ? 'dates' : 'people');
+  const [tab, setTab] = useState<PeopleTab>(() => PEOPLE_TABS.some(([id]) => id === initialQuick?.view) ? initialQuick!.view as PeopleTab : 'people');
   const [personForm, setPersonForm] = useState<PersonForm | null>(() => initialQuick?.view === 'new' ? blankPerson() : null);
   const [dateForm, setDateForm] = useState<DateForm | null>(null);
   const [log, setLog] = useState<LogForm | null>(null);
@@ -73,7 +76,7 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
       <h2>{due.length ? `${due.length} người đến lúc hỏi thăm` : people.length ? 'Mọi người đều đã được hỏi thăm' : 'Những người bạn muốn giữ liên lạc'}</h2>
       <p>{soon.length ? `${soon[0].date.title}: ${soon[0].label.toLowerCase()}.` : 'Thêm sinh nhật, ngày giỗ hoặc kỷ niệm để được nhắc trước.'}</p>
     </section>
-    <div className="commit-tabs" role="tablist" aria-label="Phần">{([['people', 'Mọi người', people.length], ['dates', 'Ngày quan trọng', dates.length]] as const).map(([id, label, n]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{n > 0 && <small>{n}</small>}</button>)}</div>
+    <div className="commit-tabs commit-tabs-scroll" role="tablist" aria-label="Phần">{PEOPLE_TABS.map(([id, label]) => [id, label, id === 'people' ? people.length : id === 'dates' ? dates.length : 0] as const).map(([id, label, n]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{n > 0 && <small>{n}</small>}</button>)}</div>
 
     {tab === 'people' && <section aria-label="Mọi người" className="people-section">
       <ul className="commit-list">{people.map(view => <li key={view.id}>
@@ -96,7 +99,11 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
       <p className="life-caption">Ngày âm lịch đổi theo lịch Việt Nam (múi giờ +7). Giỗ ngày 30 rơi vào tháng thiếu thì tính ngày 29.</p>
     </section>}
 
-    <LifeSyncCard space={space} what="danh bạ giữ liên lạc" stored="Tên, số điện thoại, lần liên lạc và ngày quan trọng bạn đã ghi" notify={notify} />
+    {tab === 'lend' && <LendPanel space={space} today={today} notify={notify} />}
+    {tab === 'gifts' && <GiftPanel space={space} today={today} notify={notify} />}
+    {tab === 'battery' && <BatteryPanel space={space} today={today} notify={notify} />}
+
+    <LifeSyncCard space={space} what="danh bạ giữ liên lạc" stored="Tên, số điện thoại, lần liên lạc, ngày quan trọng, đồ cho mượn, quà tặng và pin xã hội bạn đã ghi" notify={notify} />
 
     {open && <LifeDialog title={open.person.name} onClose={() => setDetail(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => { setDetail(null); editPerson(open); }}>Sửa</button><button type="button" className="life-primary" onClick={() => { setDetail(null); setLog({ view: open, kind: 'call', day: today, note: '' }); }}>Ghi đã liên lạc</button></div>}>
       <p className="life-caption">{RELATION_LABELS[open.person.relation]} · {cycleLabel(open.person.cycleDays)}{open.person.phone ? ` · ${open.person.phone}` : ''}</p>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { morningBriefing } from '../lib/briefing.ts';
 import { checkLifeChange } from '../lib/life-spaces.ts';
 import { quitChange } from '../lib/quit.ts';
-import { addWater } from '../lib/wellness.ts';
+import { addMealWater } from '../lib/wellness.ts';
 
 const T = '2026-11-29';
 const ok = (space, c) => { const r = checkLifeChange(space, c); assert.equal(r.ok, true, JSON.stringify(c)); return r.change; };
@@ -21,7 +21,7 @@ test('items come in priority order, at most five, and groups can be turned off',
     habits: [habit(HA, { name: 'Uống nước' }), habit(HB, { name: 'Đọc sách', ifTrigger: 'ăn tối xong', ifAction: 'đọc 10 trang' }), check(HA, '2026-11-27'), check(HA, '2026-11-28'), check(HB, '2026-11-28')],
     money: [ok('money', { id: 'bdien00000001', kind: 'bill', day: null, data: { name: 'Tiền điện', amount: 500000, dueDay: 30, category: 'Hóa đơn', note: '', payeeName: '', payeeBank: '', payeeAccount: '', payeeContent: '' } })],
     goals: [ok('goals', { id: 'hchallenge001', kind: 'challenge', day: null, data: { title: 'Đi bộ 20 phút', why: '', days: 30, startDate: '2026-11-16', checkins: ['2026-11-28'], status: 'active' } })],
-    health: [ok('health', addWater([], T, 250))],
+    water: addMealWater({ water: [], preferences: { waterGoal: 0 } }, T, 250).water,
     quit: [ok('quit', quitChange('qmilktea00001', { name: 'Trà sữa', dailyCost: 35000, startDate: '2026-11-20', note: '', archived: false }))],
   };
   const items = morningBriefing(books, T, 15, new Set(), kit);
@@ -36,4 +36,20 @@ test('items come in priority order, at most five, and groups can be turned off',
   assert.deepEqual(fewer.map(i => i.group), ['challenge', 'ifthen', 'quit'], 'water only after 14h');
   assert.match(fewer[2].title, /ngày thứ 10 không trượt/);
   assert.match(fewer[2].text, /350\.000 đ/);
+});
+
+test('an overdue lent item and a gift in three days join the deadlines and open the people app', async () => {
+  const { lentChange, giftChange } = await import('../lib/circle.ts');
+  const people = [
+    ok('people', lentChange(null, { itemName: 'Máy khoan', borrower: 'Anh Tuấn', personId: null, borrowedDate: '2026-11-01', dueDate: '2026-11-25', returnedDate: null, note: '' })),
+    ok('people', giftChange(null, { recipient: 'Mẹ', personId: null, occasion: 'Sinh nhật mẹ', occasionDate: '2026-12-01', idea: '', budget: 0, actual: null, status: 'pending', note: '' })),
+    ok('people', giftChange(null, { recipient: 'Bố', personId: null, occasion: 'Tết', occasionDate: '2027-02-06', idea: '', budget: 0, actual: null, status: 'pending', note: '' })),
+  ];
+  const [item] = morningBriefing({ people }, T, 8, new Set(), kit);
+  assert.equal(item.group, 'deadlines');
+  assert.equal(item.title, 'Anh Tuấn mượn Máy khoan: quá hẹn 4 ngày');
+  assert.equal(item.target, 'lend');
+  assert.equal(item.text, 'Còn 1 khoản khác đến hạn trong 3 ngày.');
+  const gift = morningBriefing({ people: people.slice(1) }, T, 8, new Set(), kit)[0];
+  assert.deepEqual([gift.title, gift.target], ['Quà Sinh nhật mẹ: còn 2 ngày, chưa mua', 'gifts']);
 });

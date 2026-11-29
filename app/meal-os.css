@@ -341,3 +341,30 @@ html[data-reduce-motion="true"] .meal-main,html[data-reduce-motion="true"] .life
 .meal-reader-checklist svg{flex:none;margin-top:3px;color:var(--m-green)}
 .iphone-shell[data-theme="dark"] .meal-idea-button{background:linear-gradient(130deg,#4e3b24,#352e20);color:#ffd8a4;border-color:#ecc89127}
 @media(max-width:360px){.meal-app-cover{min-height:170px}.meal-app-cover>div:last-child{padding:17px 15px;max-width:92%}.meal-app-cover h3{font-size:1.35rem}.meal-custom-water{gap:7px;flex-wrap:wrap}.meal-custom-water>button{flex:1}.meal-plan-summary{gap:5px;padding:12px 9px}.meal-plan-summary strong{font-size:1rem}}
+
+/* Bếp riêng: món tủ, quán ngon, tiếp khách */
+.kitchen-book .commit-tabs{margin-top:2px}
+.kitchen-book .kb-stars{display:inline-flex;gap:2px;color:#e0a01b;flex:0 0 auto}
+.kitchen-book .kb-stars button{border:0;background:none;padding:4px;color:inherit;min-width:36px;min-height:36px;display:grid;place-items:center}
+.kitchen-book .kb-meta{display:flex;align-items:center;gap:4px;margin:2px 0 6px;color:var(--life-muted);font-size:.86rem}
+.kitchen-book .kb-actions{flex-wrap:wrap;margin:10px 0}
+.kitchen-book .kb-actions button{display:inline-flex;align-items:center;gap:6px}
+.kitchen-book .kb-bullets,.kitchen-book .kb-steps{margin:4px 0 10px;padding-left:20px;display:grid;gap:5px;line-height:1.5}
+.kitchen-book .kb-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kitchen-book .kb-search{margin:0 0 6px}
+.kitchen-book .kb-area{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--life-muted)}
+.kitchen-book .kb-area select{flex:1}
+.kitchen-book .kb-pick{display:grid;gap:3px;margin:10px 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,#fff1e2,#fde8f0);color:#4a2a1c}
+.iphone-shell[data-theme="dark"] .kitchen-book .kb-pick{background:linear-gradient(135deg,#3d2a1f,#3a2030);color:#ffe9dc}
+.kitchen-book .kb-pick span{font-size:.75rem;font-weight:760;letter-spacing:.03em;text-transform:uppercase;opacity:.75}
+.kitchen-book .kb-pick strong{font-size:1.15rem}
+.kitchen-book .kb-pick small{font-size:.84rem;opacity:.85}
+.kitchen-book .kb-menu{list-style:none;margin:4px 0 8px;padding:0;display:grid;gap:6px}
+.kitchen-book .kb-menu li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:var(--life-soft)}
+.kitchen-book .kb-menu button{border:0;background:none;color:var(--life-muted);font-size:.84rem;text-decoration:underline}
+.kitchen-book .kb-checks{list-style:none;margin:4px 0 6px;padding:0;display:grid;gap:4px}
+.kitchen-book .kb-checks li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kitchen-book .kb-checks .commit-check{margin:4px 0;flex:1}
+.kitchen-book .kb-addcheck{display:flex;gap:8px;margin:4px 0 12px}
+.kitchen-book .kb-addcheck input{flex:1;min-width:0}
+.kitchen-book .records-plain button>.kb-stars{margin-left:auto}

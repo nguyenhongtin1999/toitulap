@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Newspaper, SlidersHorizontal } from 'lucide-
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
 import { useDeviceToggle } from './device-toggle';
+import { useMealWater } from './wellness-panel';
 import { BRIEF_GROUPS, morningBriefing, type BriefGroup, type BriefTarget } from '../lib/briefing';
 import { KIT_ITEMS } from '../content/home-book';
 
@@ -19,16 +20,17 @@ function useGroupToggles() {
 
 // Bản tin sáng ở đầu Hôm nay: vài việc quan trọng nhất, theo thứ tự ưu tiên cố định.
 export function MorningBriefingCard({ today, onOpen }: { today: string; onOpen: (target: BriefTarget) => void }) {
-  const habits = useLifeSpace('habits'), money = useLifeSpace('money'), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers'), goals = useLifeSpace('goals'), health = useLifeSpace('health'), quit = useLifeSpace('quit');
+  const habits = useLifeSpace('habits'), money = useLifeSpace('money'), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers'), goals = useLifeSpace('goals'), health = useLifeSpace('health'), quit = useLifeSpace('quit'), people = useLifeSpace('people');
   const groups = useGroupToggles();
+  const water = useMealWater();
   const [open, setOpen] = useDeviceToggle('ttl-brief-open-v1');
   const [settings, setSettings] = useState(false);
   const hour = new Date().getHours();
   const offKey = BRIEF_GROUPS.filter(([g]) => !groups[g][0]).map(([g]) => g).join(',');
-  const items = useMemo(() => morningBriefing({ habits: habits.items, money: money.items, garage: garage.items, home: home.items, papers: papers.items, goals: goals.items, health: health.items, quit: quit.items }, today, hour, new Set(offKey.split(',').filter(Boolean) as BriefGroup[]), KIT_INFO),
-    [habits.items, money.items, garage.items, home.items, papers.items, goals.items, health.items, quit.items, today, hour, offKey]);
+  const items = useMemo(() => morningBriefing({ habits: habits.items, money: money.items, garage: garage.items, home: home.items, papers: papers.items, goals: goals.items, health: health.items, quit: quit.items, people: people.items, water: water.rows, waterGoal: water.goal }, today, hour, new Set(offKey.split(',').filter(Boolean) as BriefGroup[]), KIT_INFO),
+    [habits.items, money.items, garage.items, home.items, papers.items, goals.items, health.items, quit.items, water.rows, water.goal, today, hour, offKey]);
   const offCount = offKey ? offKey.split(',').length : 0;
-  if (![habits, money, garage, home, papers, goals, health, quit].every(s => s.ready)) return null;
+  if (![habits, money, garage, home, papers, goals, health, quit, people].every(s => s.ready)) return null;
   const title = hour < 12 ? 'Bản tin sáng' : 'Bản tin hôm nay';
   return <section className="today-daily-card briefing" aria-labelledby="briefing-title" data-open={open || undefined}>
     <header><button type="button" className="briefing-toggle" aria-expanded={open} onClick={() => setOpen(!open)}><span id="briefing-title"><Newspaper size={17} aria-hidden="true" />{title}</span><small>{items.length ? `${items.length} điều nên làm` : 'Hôm nay nhẹ nhàng'}</small><ChevronDown size={16} aria-hidden="true" /></button>

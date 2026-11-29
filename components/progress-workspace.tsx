@@ -4,6 +4,7 @@ import { Award, ChevronRight, Lock, Sprout, TrendingDown, TrendingUp, Trophy } f
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { useLifeSpace } from './use-life-space';
 import { useDeviceToggle } from './device-toggle';
+import { useMealWater } from './wellness-panel';
 import { AREAS, BADGE_GROUPS, LEVELS, badges, levelOf, selfScore, type AreaKey, type Badge, type BadgeGroup, type ScoreBooks } from '../lib/self-score';
 import { dayKey } from '../lib/habits';
 
@@ -17,11 +18,12 @@ function useScoreBooks(all: boolean): { books: ScoreBooks; ready: boolean } {
   const habits = useLifeSpace('habits'), money = useLifeSpace('money'), chores = useLifeSpace('chores'), health = useLifeSpace('health'), learning = useLifeSpace('learning'), goals = useLifeSpace('goals');
   // Extra books only feed the badges; the Hôm nay card reads the five scored areas.
   const reflect = useLifeSpace(all ? 'reflect' : 'habits'), people = useLifeSpace(all ? 'people' : 'habits'), garage = useLifeSpace(all ? 'garage' : 'habits'), home = useLifeSpace(all ? 'home' : 'habits'), papers = useLifeSpace(all ? 'papers' : 'habits'), evening = useLifeSpace(all ? 'evening' : 'habits'), mood = useLifeSpace(all ? 'mood' : 'habits'), quit = useLifeSpace(all ? 'quit' : 'habits');
+  const water = useMealWater();
   const list = [habits, money, chores, health, learning, goals, reflect, people, garage, home, papers, evening, mood, quit];
   const books = useMemo<ScoreBooks>(() => ({
-    habits: habits.items, money: money.items, chores: chores.items, health: health.items, learning: learning.items, goals: goals.items,
+    habits: habits.items, money: money.items, chores: chores.items, health: health.items, learning: learning.items, goals: goals.items, water: water.rows, waterGoal: water.goal,
     ...(all ? { reflect: reflect.items, people: people.items, garage: garage.items, home: home.items, papers: papers.items, evening: evening.items, mood: mood.items, quit: quit.items } : {}),
-  }), [all, habits.items, money.items, chores.items, health.items, learning.items, goals.items, reflect.items, people.items, garage.items, home.items, papers.items, evening.items, mood.items, quit.items]);
+  }), [all, habits.items, money.items, chores.items, health.items, learning.items, goals.items, reflect.items, people.items, garage.items, home.items, papers.items, evening.items, mood.items, quit.items, water.rows, water.goal]);
   return { books, ready: list.every(s => s.ready) };
 }
 

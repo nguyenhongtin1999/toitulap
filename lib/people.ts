@@ -64,7 +64,9 @@ export const dateChange = (id: string | null, date: ImportantDate): LifeChange =
 // Removing a person removes their check-ins and unlinks (keeps) their dates.
 export function deletePerson(items: readonly LifeItem[], personId: string): LifeChange[] {
   return [{ id: personId, deleted: true }, ...items.filter(item => item.kind === 'contact' && (item.data as unknown as ContactLog).personId === personId).map(item => ({ id: item.id, deleted: true as const })),
-    ...items.filter(item => item.kind === 'date' && (item.data as unknown as ImportantDate).personId === personId).map(item => dateChange(item.id, { ...(item.data as unknown as ImportantDate), personId: null }))];
+    ...items.filter(item => item.kind === 'date' && (item.data as unknown as ImportantDate).personId === personId).map(item => dateChange(item.id, { ...(item.data as unknown as ImportantDate), personId: null })),
+    // Lent items and gifts keep the typed name; only the link to the deleted person goes.
+    ...items.filter(item => (item.kind === 'lend' || item.kind === 'gift') && item.data.personId === personId).map(item => ({ id: item.id, kind: item.kind, day: item.day, data: { ...item.data, personId: null } }))];
 }
 
 // For Hôm nay: dates inside their reminder window (at least today) and people due for a check-in.

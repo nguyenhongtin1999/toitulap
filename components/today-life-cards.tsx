@@ -20,7 +20,7 @@ import { MorningBriefingCard } from './morning-briefing';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
-export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople, onOpenGrowth, onOpenReflect, onOpenProgress, onOpenQuit }: { today: string; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (target: DueTarget) => void; onOpenHealth: () => void; onOpenPeople: () => void; onOpenGrowth: () => void; onOpenReflect: () => void; onOpenProgress: () => void; onOpenQuit: () => void }) {
+export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople, onOpenGrowth, onOpenReflect, onOpenProgress, onOpenQuit }: { today: string; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (target: DueTarget) => void; onOpenHealth: () => void; onOpenPeople: (view?: 'lend' | 'gifts') => void; onOpenGrowth: () => void; onOpenReflect: () => void; onOpenProgress: () => void; onOpenQuit: () => void }) {
   const habits = useLifeSpace('habits'), chores = useLifeSpace('chores');
   const [notice, setNotice] = useState('');
   const habitList = useMemo(() => habitViews(habits.items, today), [habits.items, today]);
@@ -30,12 +30,12 @@ export function TodayDailyCards({ today, onOpenHabits, onOpenChores, onOpenMoney
   const done = habitList.filter(view => view.doneToday).length;
   const say = (result: { ok: boolean; reason?: string }, message: string) => setNotice(result.ok ? message : result.reason || 'Chưa lưu được.');
   return <section className="today-daily" aria-label="Việc hằng ngày">
-    <MorningBriefingCard today={today} onOpen={target => target === 'habits' ? onOpenHabits() : target === 'health' ? onOpenHealth() : target === 'growth' ? onOpenGrowth() : target === 'quit' ? onOpenQuit() : onOpenMoney(target)} />
+    <MorningBriefingCard today={today} onOpen={target => target === 'habits' ? onOpenHabits() : target === 'health' ? onOpenHealth() : target === 'growth' ? onOpenGrowth() : target === 'quit' ? onOpenQuit() : target === 'lend' || target === 'gifts' ? onOpenPeople(target) : onOpenMoney(target)} />
     <QuickLog today={today} compact />
     <DueSoonCard today={today} onOpen={onOpenMoney} scope="all" />
     <HealthTodayCard today={today} onOpen={onOpenHealth} />
     <WaterEnergyTodayCard today={today} onOpen={() => { openHealthTab('water'); onOpenHealth(); }} />
-    <PeopleTodayCard today={today} onOpen={onOpenPeople} />
+    <PeopleTodayCard today={today} onOpen={() => onOpenPeople()} />
     <GrowthTodayCard today={today} onOpen={onOpenGrowth} />
     <ReflectTodayCard today={today} onOpen={onOpenReflect} />
     <SelfScoreTodayCard today={today} onOpen={onOpenProgress} />

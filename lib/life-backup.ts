@@ -5,8 +5,8 @@ import { LIFE_SPACES, checkLifeChange, lifeKindLimit, type LifeChange, type Life
 
 export const LIFE_BOOK_LABELS: Record<string, string> = {
   habits: 'Thói quen', quit: 'Cai thói quen & màn hình', chores: 'Việc nhà', evening: 'Viết buổi tối', money: 'Ví tự lập',
-  health: 'Sổ sức khoẻ', mood: 'Tâm trạng', people: 'Giữ liên lạc', petcare: 'Chăm thú cưng',
-  garage: 'Sổ xe', home: 'Sổ nhà', papers: 'Giấy tờ & bảo hành', prices: 'Sổ giá',
+  health: 'Sổ sức khoẻ', mood: 'Tâm trạng', people: 'Giữ liên lạc, quà & đồ cho mượn', kitchen: 'Món tủ, quán ngon & tiếp khách', petcare: 'Chăm thú cưng',
+  garage: 'Sổ xe', home: 'Sổ nhà', papers: 'Giấy tờ & bảo hành', prices: 'Sổ giá & đơn online',
   learning: 'Sách, khoá học & thẻ', goals: 'Mục tiêu & thử thách', reflect: 'Ký ức & bài học',
 };
 export const LIFE_BOOKS = Object.keys(LIFE_SPACES).sort((a, b) => Object.keys(LIFE_BOOK_LABELS).indexOf(a) - Object.keys(LIFE_BOOK_LABELS).indexOf(b));

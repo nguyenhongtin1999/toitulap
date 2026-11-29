@@ -819,6 +819,132 @@ export function normalizeScreenLimit(id: string, day: string | null, data: unkno
   return Number.isInteger(data.minutes) && (data.minutes as number) >= 15 && (data.minutes as number) <= 1440 ? { minutes: data.minutes as number } : null;
 }
 
+// Cho mượn đồ, sổ quà tặng và pin xã hội (ported from lent_items, gifts, received_gifts,
+// social_battery_logs). They live beside people so a borrower or recipient can be linked.
+export const SOCIAL_KINDS = ['friends', 'family', 'colleagues', 'date', 'other'] as const;
+export const GIFT_STATUSES = ['pending', 'bought', 'given'] as const;
+export type LentItem = { itemName: string; borrower: string; personId: string | null; borrowedDate: string; dueDate: string | null; returnedDate: string | null; note: string };
+export type GiftPlan = { recipient: string; personId: string | null; occasion: string; occasionDate: string | null; idea: string; budget: number; actual: number | null; status: typeof GIFT_STATUSES[number]; note: string };
+export type GiftGot = { giver: string; occasion: string; giftName: string; receivedDate: string; thanked: boolean; note: string };
+export type SocialLog = { title: string; kind: typeof SOCIAL_KINDS[number]; energy: number; note: string };
+export type SocialGoal = { weeklyGoal: number };
+export const LENT_ID = /^ln[a-z0-9]{10,32}$/;
+export const GIFT_ID = /^gf[a-z0-9]{10,32}$/;
+export const GIFT_GOT_ID = /^gr[a-z0-9]{10,32}$/;
+export const SOCIAL_ID = /^sb[a-z0-9]{10,32}$/;
+export const SOCIAL_GOAL_ID = /^sb-goal$/;
+const personRef = (value: unknown) => value == null || value === '' ? null : typeof value === 'string' && PERSON_ID.test(value) ? value : undefined;
+export function normalizeLent(_id: string, day: string | null, data: unknown): LentItem | null {
+  if (day !== null || !obj(data) || !validDay(data.borrowedDate)) return null;
+  const itemName = text(data.itemName, 80), borrower = text(data.borrower, 60), personId = personRef(data.personId), dueDate = optDay(data.dueDate), returnedDate = optDay(data.returnedDate);
+  if (!itemName || !borrower || personId === undefined || dueDate === undefined || returnedDate === undefined) return null;
+  if ((dueDate && dueDate < data.borrowedDate) || (returnedDate && returnedDate < data.borrowedDate)) return null;
+  return { itemName, borrower, personId, borrowedDate: data.borrowedDate, dueDate, returnedDate, note: text(data.note, 300) };
+}
+export function normalizeGift(_id: string, day: string | null, data: unknown): GiftPlan | null {
+  if (day !== null || !obj(data) || !inList(GIFT_STATUSES, data.status)) return null;
+  const recipient = text(data.recipient, 60), occasion = text(data.occasion, 60), personId = personRef(data.personId), occasionDate = optDay(data.occasionDate);
+  const budget = vnd0(data.budget ?? 0), actual = data.actual == null ? null : vnd0(data.actual);
+  if (!recipient || !occasion || personId === undefined || occasionDate === undefined || budget === null || (data.actual != null && actual === null)) return null;
+  return { recipient, personId, occasion, occasionDate, idea: text(data.idea, 120), budget, actual, status: data.status, note: text(data.note, 300) };
+}
+export function normalizeGiftGot(_id: string, day: string | null, data: unknown): GiftGot | null {
+  if (day !== null || !obj(data) || !validDay(data.receivedDate)) return null;
+  const giver = text(data.giver, 60), giftName = text(data.giftName, 80);
+  return !giver || !giftName ? null : { giver, occasion: text(data.occasion, 60), giftName, receivedDate: data.receivedDate, thanked: data.thanked === true, note: text(data.note, 300) };
+}
+export function normalizeSocial(_id: string, day: string | null, data: unknown): SocialLog | null {
+  if (!validDay(day) || !obj(data) || !inList(SOCIAL_KINDS, data.kind) || !Number.isInteger(data.energy) || (data.energy as number) < -2 || (data.energy as number) > 2) return null;
+  const title = text(data.title, 80);
+  return title ? { title, kind: data.kind, energy: data.energy as number, note: text(data.note, 300) } : null;
+}
+export function normalizeSocialGoal(id: string, day: string | null, data: unknown): SocialGoal | null {
+  if (!SOCIAL_GOAL_ID.test(id) || day !== null || !obj(data)) return null;
+  return Number.isInteger(data.weeklyGoal) && (data.weeklyGoal as number) >= 1 && (data.weeklyGoal as number) <= 14 ? { weeklyGoal: data.weeklyGoal as number } : null;
+}
+
+// Đơn hàng online (ported from online_orders); kept beside the price book.
+export const ORDER_STATUSES = ['da-dat', 'dang-giao', 'da-nhan', 'da-huy'] as const;
+export type OnlineOrder = { itemName: string; shop: string; price: number; orderDate: string; expectedDate: string | null; status: typeof ORDER_STATUSES[number]; receivedDate: string | null; note: string };
+export const ORDER_ID = /^od[a-z0-9]{10,32}$/;
+export function normalizeOrder(_id: string, day: string | null, data: unknown): OnlineOrder | null {
+  if (day !== null || !obj(data) || !validDay(data.orderDate) || !inList(ORDER_STATUSES, data.status)) return null;
+  const itemName = text(data.itemName, 80), price = vnd0(data.price ?? 0), expectedDate = optDay(data.expectedDate), receivedDate = optDay(data.receivedDate);
+  if (!itemName || price === null || expectedDate === undefined || receivedDate === undefined) return null;
+  return { itemName, shop: text(data.shop, 60), price, orderDate: data.orderDate, expectedDate, status: data.status, receivedDate: data.status === 'da-nhan' ? receivedDate : null, note: text(data.note, 300) };
+}
+
+// Món tủ của tôi, sổ quán ngon và tiếp khách (ported from custom_recipes + recipe_stats,
+// restaurants and guest_events).
+export const EATERY_STATUSES = ['tried', 'want'] as const;
+export type MyDish = { name: string; minutes: number | null; cost: number | null; servings: number | null; ingredients: string[]; steps: string[]; note: string; rating: number; cookCount: number; lastCooked: string | null };
+export type Eatery = { name: string; area: string; status: typeof EATERY_STATUSES[number]; bestDish: string; rating: number | null; avgPrice: number | null; lastVisit: string | null; wantReason: string; wantSource: string; note: string };
+export type HostMenuItem = { ref: string; title: string };
+export type HostCheck = { key: string; label: string; done: boolean };
+export type HostEvent = { title: string; eventDate: string; guestCount: number; note: string; menu: HostMenuItem[]; checklist: HostCheck[]; shoppingAdded: boolean };
+export const DISH_ID = /^d[a-z0-9]{10,32}$/;
+export const EATERY_ID = /^r[a-z0-9]{10,32}$/;
+export const HOST_ID = /^g[a-z0-9]{10,32}$/;
+const HOST_REF = /^(r:[a-z0-9-]{1,40}|d:d[a-z0-9]{10,32})$/;
+const HOST_KEY = /^[a-z0-9-]{1,24}$/;
+const lines = (value: unknown, maxRows: number, maxLen: number) => Array.isArray(value) ? value.slice(0, maxRows).map(row => text(row, maxLen)).filter(Boolean) : [];
+const optInt = (value: unknown, min: number, max: number) => value == null || value === '' ? null : Number.isInteger(value) && (value as number) >= min && (value as number) <= max ? value as number : undefined;
+export function normalizeDish(_id: string, day: string | null, data: unknown): MyDish | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 80), minutes = optInt(data.minutes, 1, 1440), cost = optInt(data.cost, 0, 50_000_000), servings = optInt(data.servings, 1, 50);
+  const rating = data.rating == null ? 0 : optInt(data.rating, 0, 5), cookCount = count(data.cookCount ?? 0, 100000), lastCooked = optDay(data.lastCooked);
+  if (!name || minutes === undefined || cost === undefined || servings === undefined || rating == null || cookCount === null || lastCooked === undefined) return null;
+  return { name, minutes, cost, servings, ingredients: lines(data.ingredients, 30, 80), steps: lines(data.steps, 15, 300), note: text(data.note, 300), rating, cookCount, lastCooked };
+}
+export function normalizeEatery(_id: string, day: string | null, data: unknown): Eatery | null {
+  if (day !== null || !obj(data) || !inList(EATERY_STATUSES, data.status)) return null;
+  const name = text(data.name, 80), area = text(data.area, 60), rating = optInt(data.rating, 1, 5), avgPrice = optInt(data.avgPrice, 0, 50_000_000), lastVisit = optDay(data.lastVisit);
+  if (!name || !area || rating === undefined || avgPrice === undefined || lastVisit === undefined) return null;
+  const tried = data.status === 'tried';
+  return { name, area, status: data.status, bestDish: tried ? text(data.bestDish, 80) : '', rating: tried ? rating : null, avgPrice, lastVisit: tried ? lastVisit : null, wantReason: tried ? '' : text(data.wantReason, 160), wantSource: tried ? '' : text(data.wantSource, 80), note: text(data.note, 300) };
+}
+export function normalizeHost(_id: string, day: string | null, data: unknown): HostEvent | null {
+  if (day !== null || !obj(data) || !validDay(data.eventDate) || !Number.isInteger(data.guestCount) || (data.guestCount as number) < 1 || (data.guestCount as number) > 50) return null;
+  const title = text(data.title, 80);
+  if (!title || !Array.isArray(data.menu) || !Array.isArray(data.checklist)) return null;
+  const menu: HostMenuItem[] = [], checklist: HostCheck[] = [];
+  for (const row of data.menu.slice(0, 12)) {
+    if (!obj(row) || typeof row.ref !== 'string' || !HOST_REF.test(row.ref) || menu.some(m => m.ref === row.ref)) return null;
+    const label = text(row.title, 80); if (!label) return null;
+    menu.push({ ref: row.ref, title: label });
+  }
+  for (const row of data.checklist.slice(0, 20)) {
+    if (!obj(row) || typeof row.key !== 'string' || !HOST_KEY.test(row.key) || checklist.some(c => c.key === row.key)) return null;
+    const label = text(row.label, 120); if (!label) return null;
+    checklist.push({ key: row.key, label, done: row.done === true });
+  }
+  return { title, eventDate: data.eventDate, guestCount: data.guestCount as number, note: text(data.note, 300), menu, checklist, shoppingAdded: data.shoppingAdded === true };
+}
+
+// Góc Bình Yên 7 ngày (ported from the package's calm_program_7 setting).
+export type CalmDay = { answer: string; completedDate: string };
+export type CalmRun = { startDate: string; days: Record<string, CalmDay>; finishedAt: string | null; completedRuns: number; totalAnswers: number };
+export const CALM_RUN_ID = /^cm-run$/;
+export function normalizeCalmRun(id: string, day: string | null, data: unknown): CalmRun | null {
+  if (!CALM_RUN_ID.test(id) || day !== null || !obj(data) || !validDay(data.startDate) || !obj(data.days)) return null;
+  const finishedAt = optDay(data.finishedAt), completedRuns = count(data.completedRuns ?? 0, 10000), totalAnswers = count(data.totalAnswers ?? 0, 100000);
+  if (finishedAt === undefined || completedRuns === null || totalAnswers === null) return null;
+  const days: Record<string, CalmDay> = {};
+  for (let n = 1; n <= 7; n++) {
+    const row = (data.days as Record<string, unknown>)[String(n)];
+    if (row === undefined) continue;
+    if (!obj(row) || !validDay(row.completedDate) || row.completedDate < data.startDate) return null;
+    const answer = text(row.answer, 600); if (!answer) return null;
+    days[String(n)] = { answer, completedDate: row.completedDate };
+  }
+  for (const key of Object.keys(data.days as object)) if (!/^[1-7]$/.test(key)) return null;
+  // Days are done in order: no gaps before the last finished day.
+  const done = Object.keys(days).map(Number).sort((a, b) => a - b);
+  if (done.some((n, i) => n !== i + 1)) return null;
+  if (finishedAt !== null && done.length !== 7) return null;
+  return { startDate: data.startDate, days, finishedAt, completedRuns, totalAnswers };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -906,7 +1032,10 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
     },
   },
   prices: {
-    kinds: { price: { idPattern: PRICE_ID, maxItems: 10000, maxBytes: 400, normalize: normalizePrice } },
+    kinds: {
+      price: { idPattern: PRICE_ID, maxItems: 10000, maxBytes: 400, normalize: normalizePrice },
+      order: { idPattern: ORDER_ID, maxItems: 2000, maxBytes: 800, normalize: normalizeOrder },
+    },
   },
   petcare: {
     kinds: {
@@ -931,13 +1060,28 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
     },
   },
   mood: {
-    kinds: { entry: { idPattern: MOOD_ENTRY_ID, maxItems: 4000, maxBytes: 1600, normalize: normalizeMoodEntry } },
+    kinds: {
+      entry: { idPattern: MOOD_ENTRY_ID, maxItems: 4000, maxBytes: 1600, normalize: normalizeMoodEntry },
+      calm: { idPattern: CALM_RUN_ID, maxItems: 1, maxBytes: 6000, normalize: normalizeCalmRun },
+    },
   },
   people: {
     kinds: {
       person: { idPattern: PERSON_ID, maxItems: 300, maxBytes: 700, normalize: normalizePerson },
       contact: { idPattern: CONTACT_LOG_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeContactLog },
       date: { idPattern: DATE_ID, maxItems: 500, maxBytes: 600, normalize: normalizeImportantDate },
+      lend: { idPattern: LENT_ID, maxItems: 500, maxBytes: 800, normalize: normalizeLent },
+      gift: { idPattern: GIFT_ID, maxItems: 1000, maxBytes: 900, normalize: normalizeGift },
+      gotgift: { idPattern: GIFT_GOT_ID, maxItems: 1000, maxBytes: 700, normalize: normalizeGiftGot },
+      social: { idPattern: SOCIAL_ID, maxItems: 5000, maxBytes: 600, normalize: normalizeSocial },
+      socialgoal: { idPattern: SOCIAL_GOAL_ID, maxItems: 1, maxBytes: 60, normalize: normalizeSocialGoal },
+    },
+  },
+  kitchen: {
+    kinds: {
+      dish: { idPattern: DISH_ID, maxItems: 300, maxBytes: 9000, normalize: normalizeDish },
+      eatery: { idPattern: EATERY_ID, maxItems: 1000, maxBytes: 1200, normalize: normalizeEatery },
+      host: { idPattern: HOST_ID, maxItems: 300, maxBytes: 4000, normalize: normalizeHost },
     },
   },
   chores: {

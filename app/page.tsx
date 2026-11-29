@@ -2775,6 +2775,7 @@ function HomePage() {
       else if(action.kind==='house:homebook')openMiniApp('homecare',undefined,undefined,undefined,{houseView:'homebook'});
       else if(action.kind==='papers:warranty')openMiniApp('documents',undefined,undefined,undefined,{papersView:'warranty'});
       else if(action.kind==='habits:quit')openMiniApp('habits',undefined,undefined,undefined,{quickView:'quit'});
+      else if(action.kind==='people:lend'||action.kind==='people:gifts')openMiniApp('people',undefined,undefined,undefined,{quickView:action.kind.slice(7)});
       else openMiniApp(action.appId as MiniAppId,action.kind==='money'?"budget":undefined);
     }}/>;
     if (id === "mentalMath") return <MentalMath initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null}/>;

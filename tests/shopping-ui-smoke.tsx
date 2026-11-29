@@ -35,7 +35,7 @@ for(const dark of [false,true]){
   const {tree}=render({0:filter},items,dark);
   assert.equal(nodes(tree).filter(n=>n.type==='article').length,expected,filter);
   const nav=nodes(tree).find(n=>n.type==='nav');assert.ok(nav);
-  assert.equal(nodes(nav).filter(n=>n.type==='button').length,7);
+  assert.equal(nodes(nav).filter(n=>n.type==='button').length,8);
   assert.equal(nodes(nav).filter(n=>n.props?.['aria-pressed']===true).length,1);
  }
  const {tree,html}=render({},items,dark);assert.match(html,/1 món chưa có giá/);assert.match(text(tree),/90[.\s]000/);

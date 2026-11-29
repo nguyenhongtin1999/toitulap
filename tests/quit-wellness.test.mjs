@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkLifeChange } from '../lib/life-spaces.ts';
 import { deleteQuit, hoursText, limitChange, parseMinutes, quitChange, quitLogChange, quitViews, screenChange, screenLimit, screenWeek } from '../lib/quit.ts';
-import { addWater, goalChange, partOfDay, setEnergy, waterGoal, waterOn, wellnessWeek } from '../lib/wellness.ts';
+import { addMealWater, legacyWater, moveLegacyWater, partOfDay, setEnergy, setMealWaterGoal, waterGoalOf, waterGoalSet, waterOn, wellnessWeek } from '../lib/wellness.ts';
 import { scoreWeek } from '../lib/self-score.ts';
 
 const T = '2026-11-29';
@@ -12,40 +12,55 @@ const store = (space, changes, items = []) => {
   return [...map.values()];
 };
 
-test('water adds up per day, never below zero, and the goal can change', () => {
-  let items = store('health', [addWater([], T, 250)]);
-  items = store('health', [addWater(items, T, 500)], items);
-  assert.equal(waterOn(items, T), 750);
-  items = store('health', [addWater(items, T, -1000)], items);
-  assert.equal(waterOn(items, T), 0);
-  assert.equal(items.length, 0, 'zero removes the row');
-  assert.equal(waterGoal(items), 2000);
-  items = store('health', [goalChange(2500)], items);
-  assert.equal(waterGoal(items), 2500);
-  assert.equal(checkLifeChange('health', goalChange(100)).ok, false);
-  assert.equal(checkLifeChange('health', { id: 'wt-20261129', kind: 'water', day: '2026-11-28', data: { ml: 100 } }).ok, false, 'id and day must match');
+const os0 = () => ({ water: [], preferences: { waterGoal: 0, budget: 40000 } });
+test('water goes into the shared meal log and the goal falls back to 2 litres', () => {
+  let os = addMealWater(os0(), T, 250);
+  os = addMealWater(os, T, 500);
+  os = addMealWater(os, '2026-11-28', 300);
+  assert.equal(waterOn(os.water, T), 750);
+  assert.equal(os.water.every(w => w.ml >= 1 && w.ml <= 2000 && w.id), true);
+  os = addMealWater(os, T, -1);
+  assert.equal(waterOn(os.water, T), 250, 'undo removes the latest entry of that day');
+  assert.equal(os.preferences.budget, 40000, 'other meal settings stay');
+  assert.deepEqual([waterGoalOf(os), waterGoalSet(os)], [2000, false]);
+  os = setMealWaterGoal(os, 2500);
+  assert.deepEqual([waterGoalOf(os), waterGoalSet(os)], [2500, true]);
+  let big = { ...os0(), water: Array.from({ length: 1150 }, (_, i) => ({ id: 'w' + i, day: i < 100 ? '2024-01-01' : T, ml: 100 })) };
+  big = addMealWater(big, T, 200);
+  assert.ok(big.water.length <= 1101, 'old rows are trimmed before the 1.200 limit');
+  assert.equal(big.water.some(w => w.day === '2024-01-01'), false);
+});
+
+test('rows written by the earlier health tab move into the shared log', () => {
+  const legacyItems = store('health', [{ id: 'wt-20261128', kind: 'water', day: '2026-11-28', data: { ml: 2600 } }, { id: 'hp-water', kind: 'pref', day: null, data: { waterGoalMl: 2400 } }]);
+  const legacy = legacyWater(legacyItems);
+  const os = moveLegacyWater(os0(), legacy);
+  assert.equal(waterOn(os.water, '2026-11-28'), 2600);
+  assert.equal(os.water.length, 2, 'split into entries of at most 2.000 ml');
+  assert.equal(waterGoalOf(os), 2400);
 });
 
 test('energy keeps three parts of the day and the week sums up', () => {
   let items = store('health', [setEnergy([], T, 'morning', 4)]);
   items = store('health', [setEnergy(items, T, 'evening', 2)], items);
-  items = store('health', [addWater(items, '2026-11-28', 2000), addWater(items, T, 1000)], items);
-  const w = wellnessWeek(items, T);
+  let os = addMealWater(os0(), '2026-11-28', 2000); os = addMealWater(os, T, 1000);
+  const w = wellnessWeek(items, os.water, 2000, T);
   assert.equal(w.energyAvg, 3);
   assert.equal(w.byPart.morning, 4);
   assert.equal(w.byPart.afternoon, null);
   assert.equal(w.goalDays, 1);
   assert.equal(w.waterAvg, 1500);
-  items = store('health', [setEnergy(items, T, 'morning', null), setEnergy(items, T, 'evening', null)], items);
-  assert.equal(items.some(i => i.kind === 'energy'), true, 'second change was built from the old row');
+  items = store('health', [setEnergy(items, T, 'morning', null)], items);
+  assert.equal(items.some(i => i.kind === 'energy'), true, 'evening is still there');
   assert.equal(partOfDay(7), 'morning'); assert.equal(partOfDay(13), 'afternoon'); assert.equal(partOfDay(21), 'evening');
   assert.equal(checkLifeChange('health', { id: 'en-20261129', kind: 'energy', day: T, data: { morning: 6, afternoon: null, evening: null } }).ok, false);
 });
 
 test('water and energy feed the health area of the week score', () => {
-  const items = store('health', [addWater([], '2026-11-27', 1000), addWater([], '2026-11-28', 2000), setEnergy([], '2026-11-28', 'morning', 4)]);
-  const health = scoreWeek({ health: items }, '2026-11-23', T).areas.find(a => a.key === 'health');
-  // water 1500/2000 = 0,75; energy 4/5 = 0,8 => 78
+  const items = store('health', [setEnergy([], '2026-11-28', 'morning', 4)]);
+  let os = addMealWater(os0(), '2026-11-27', 1000); os = addMealWater(os, '2026-11-28', 1500); os = addMealWater(os, '2026-11-28', 500);
+  const health = scoreWeek({ health: items, water: os.water, waterGoal: 0 }, '2026-11-23', T).areas.find(a => a.key === 'health');
+  // water per day: 1000 and 2000 → avg 1500/2000 = 0,75; energy 4/5 = 0,8 => 78
   assert.equal(health.score, 78);
   assert.match(health.detail, /nước 1\.500\/2\.000 ml/);
 });
