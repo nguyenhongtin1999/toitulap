@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { Check, ChevronLeft, ChevronRight, Flame, Pencil, Plus, Trash2 } from 'lucide-react';
 import { LifeSyncCard } from './life-sync-card';
+import { QuitPanel, ScreenPanel } from './quit-workspace';
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
 import { HABIT_TONES, type HabitTone } from '../lib/life-spaces';
@@ -25,7 +26,7 @@ function useToday() {
   return today;
 }
 
-export function HabitWorkspace({ notify, initialQuick }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null }) {
+function BuildHabits({ notify, initialQuick }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null }) {
   const space = useLifeSpace('habits');
   const today = useToday();
   const views = useMemo(() => habitViews(space.items, today), [space.items, today]);
@@ -156,4 +157,15 @@ function HabitDetail({ view, today, onClose, onToggle, onEdit, onRemove, onAdapt
     </div>
     {h.note && <p className="life-caption">Ghi chú: {h.note}</p>}
   </LifeDialog>;
+}
+
+type Section = 'build' | 'quit' | 'screen';
+const SECTIONS: [Section, string][] = [['build', 'Xây thói quen'], ['quit', 'Cai thói quen'], ['screen', 'Màn hình']];
+// Thói quen tốt, thói quen muốn bỏ và giờ dùng điện thoại nằm chung một chỗ.
+export function HabitWorkspace({ notify, initialQuick }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null }) {
+  const [section, setSection] = useState<Section>(() => initialQuick?.view === 'quit' || initialQuick?.view === 'screen' ? initialQuick.view : 'build');
+  return <>
+    <div className="mini-app-content life-app habits-sections"><div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{SECTIONS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={section === id} onClick={() => setSection(id)}>{label}</button>)}</div></div>
+    {section === 'build' ? <BuildHabits notify={notify} initialQuick={initialQuick} /> : <div className="mini-app-content life-app habits-app">{section === 'quit' ? <QuitPanel notify={notify} /> : <ScreenPanel notify={notify} />}</div>}
+  </>;
 }

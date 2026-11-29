@@ -4,7 +4,7 @@
 import { LIFE_SPACES, checkLifeChange, lifeKindLimit, type LifeChange, type LifeItem } from './life-spaces.ts';
 
 export const LIFE_BOOK_LABELS: Record<string, string> = {
-  habits: 'Thói quen', chores: 'Việc nhà', evening: 'Viết buổi tối', money: 'Ví tự lập',
+  habits: 'Thói quen', quit: 'Cai thói quen & màn hình', chores: 'Việc nhà', evening: 'Viết buổi tối', money: 'Ví tự lập',
   health: 'Sổ sức khoẻ', mood: 'Tâm trạng', people: 'Giữ liên lạc', petcare: 'Chăm thú cưng',
   garage: 'Sổ xe', home: 'Sổ nhà', papers: 'Giấy tờ & bảo hành', prices: 'Sổ giá',
   learning: 'Sách, khoá học & thẻ', goals: 'Mục tiêu & thử thách', reflect: 'Ký ức & bài học',

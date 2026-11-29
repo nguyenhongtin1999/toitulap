@@ -1,8 +1,9 @@
 'use client';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState } from 'react';
 import { Award, ChevronRight, Lock, Sprout, TrendingDown, TrendingUp, Trophy } from 'lucide-react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { useLifeSpace } from './use-life-space';
+import { useDeviceToggle } from './device-toggle';
 import { AREAS, BADGE_GROUPS, LEVELS, badges, levelOf, selfScore, type AreaKey, type Badge, type BadgeGroup, type ScoreBooks } from '../lib/self-score';
 import { dayKey } from '../lib/habits';
 
@@ -10,25 +11,17 @@ type Tab = 'week' | 'badges' | 'level';
 const TABS: [Tab, string][] = [['week', 'Tuần này'], ['badges', 'Huy hiệu'], ['level', 'Cấp độ']];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
-// Whether the score card shows on Hôm nay; kept on this device only.
-const CARD_KEY = 'ttl-self-score-today-v1';
-const cardListeners = new Set<() => void>();
-const readCard = () => { try { return localStorage.getItem(CARD_KEY) !== 'off'; } catch { return true; } };
-export function useScoreCardShown() {
-  const shown = useSyncExternalStore(listener => { cardListeners.add(listener); return () => { cardListeners.delete(listener); }; }, readCard, () => true);
-  const set = (on: boolean) => { try { if (on) localStorage.removeItem(CARD_KEY); else localStorage.setItem(CARD_KEY, 'off'); } catch { /* storage blocked: keep the default */ } cardListeners.forEach(l => l()); };
-  return [shown, set] as const;
-}
+export const useScoreCardShown = () => useDeviceToggle('ttl-self-score-today-v1');
 
 function useScoreBooks(all: boolean): { books: ScoreBooks; ready: boolean } {
   const habits = useLifeSpace('habits'), money = useLifeSpace('money'), chores = useLifeSpace('chores'), health = useLifeSpace('health'), learning = useLifeSpace('learning'), goals = useLifeSpace('goals');
   // Extra books only feed the badges; the Hôm nay card reads the five scored areas.
-  const reflect = useLifeSpace(all ? 'reflect' : 'habits'), people = useLifeSpace(all ? 'people' : 'habits'), garage = useLifeSpace(all ? 'garage' : 'habits'), home = useLifeSpace(all ? 'home' : 'habits'), papers = useLifeSpace(all ? 'papers' : 'habits'), evening = useLifeSpace(all ? 'evening' : 'habits'), mood = useLifeSpace(all ? 'mood' : 'habits');
-  const list = [habits, money, chores, health, learning, goals, reflect, people, garage, home, papers, evening, mood];
+  const reflect = useLifeSpace(all ? 'reflect' : 'habits'), people = useLifeSpace(all ? 'people' : 'habits'), garage = useLifeSpace(all ? 'garage' : 'habits'), home = useLifeSpace(all ? 'home' : 'habits'), papers = useLifeSpace(all ? 'papers' : 'habits'), evening = useLifeSpace(all ? 'evening' : 'habits'), mood = useLifeSpace(all ? 'mood' : 'habits'), quit = useLifeSpace(all ? 'quit' : 'habits');
+  const list = [habits, money, chores, health, learning, goals, reflect, people, garage, home, papers, evening, mood, quit];
   const books = useMemo<ScoreBooks>(() => ({
     habits: habits.items, money: money.items, chores: chores.items, health: health.items, learning: learning.items, goals: goals.items,
-    ...(all ? { reflect: reflect.items, people: people.items, garage: garage.items, home: home.items, papers: papers.items, evening: evening.items, mood: mood.items } : {}),
-  }), [all, habits.items, money.items, chores.items, health.items, learning.items, goals.items, reflect.items, people.items, garage.items, home.items, papers.items, evening.items, mood.items]);
+    ...(all ? { reflect: reflect.items, people: people.items, garage: garage.items, home: home.items, papers: papers.items, evening: evening.items, mood: mood.items, quit: quit.items } : {}),
+  }), [all, habits.items, money.items, chores.items, health.items, learning.items, goals.items, reflect.items, people.items, garage.items, home.items, papers.items, evening.items, mood.items, quit.items]);
   return { books, ready: list.every(s => s.ready) };
 }
 

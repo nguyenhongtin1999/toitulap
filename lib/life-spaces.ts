@@ -293,6 +293,28 @@ export function normalizeSleep(id: string, day: string | null, data: unknown): S
   return { bed, wake, quality, napMinutes: nap, note };
 }
 
+// Nước uống và pin năng lượng (ported from wellness_logs.water_ml and energy_logs): one row a day each.
+export type WaterLog = { ml: number };
+export type EnergyLog = { morning: number | null; afternoon: number | null; evening: number | null };
+export type HealthPref = { waterGoalMl: number };
+export const WATER_ID = /^wt-(\d{4})(\d{2})(\d{2})$/;
+export const ENERGY_ID = /^en-(\d{4})(\d{2})(\d{2})$/;
+export const HEALTH_PREF_ID = /^hp-water$/;
+export function normalizeWater(id: string, day: string | null, data: unknown): WaterLog | null {
+  if (!validDay(day) || idDay(WATER_ID.exec(id)) !== day || !obj(data)) return null;
+  return Number.isInteger(data.ml) && (data.ml as number) >= 0 && (data.ml as number) <= 10000 ? { ml: data.ml as number } : null;
+}
+export function normalizeEnergy(id: string, day: string | null, data: unknown): EnergyLog | null {
+  if (!validDay(day) || idDay(ENERGY_ID.exec(id)) !== day || !obj(data)) return null;
+  const morning = level(data.morning), afternoon = level(data.afternoon), evening = level(data.evening);
+  if (morning === undefined || afternoon === undefined || evening === undefined || (morning === null && afternoon === null && evening === null)) return null;
+  return { morning, afternoon, evening };
+}
+export function normalizeHealthPref(id: string, day: string | null, data: unknown): HealthPref | null {
+  if (!HEALTH_PREF_ID.test(id) || day !== null || !obj(data)) return null;
+  return Number.isInteger(data.waterGoalMl) && (data.waterGoalMl as number) >= 500 && (data.waterGoalMl as number) <= 6000 ? { waterGoalMl: data.waterGoalMl as number } : null;
+}
+
 // Nhật ký cảm xúc: one entry a day (ported from wellness_logs.mood and energy_logs).
 export const MOOD_FEELINGS = ['joy', 'steady', 'tired', 'tense', 'sad', 'lonely', 'angry', 'mixed'] as const;
 export type MoodEntry = { feeling: typeof MOOD_FEELINGS[number]; energy: number | null; note: string };
@@ -652,6 +674,33 @@ export function normalizeWeek(id: string, day: string | null, data: unknown): We
   return good.length || review.notGood || review.lesson || review.nextFocus ? review : null;
 }
 
+// Cai thói quen xấu và thời gian màn hình (ported from quit_habits, quit_logs, screen_logs).
+export type QuitHabit = { name: string; dailyCost: number; startDate: string; note: string; archived: boolean };
+export type QuitLog = { quitId: string; kind: 'craving' | 'slip'; note: string };
+export type ScreenLog = { minutes: number };
+export type ScreenLimit = { minutes: number };
+export const QUIT_ID = /^q[a-z0-9]{10,32}$/;
+export const QUIT_LOG_ID = /^u[a-z0-9]{10,32}$/;
+export const SCREEN_ID = /^sc-(\d{4})(\d{2})(\d{2})$/;
+export const SCREEN_LIMIT_ID = /^sc-limit$/;
+export function normalizeQuit(_id: string, day: string | null, data: unknown): QuitHabit | null {
+  if (day !== null || !obj(data) || !validDay(data.startDate)) return null;
+  const name = text(data.name, 60), cost = data.dailyCost == null ? 0 : Number.isSafeInteger(data.dailyCost) && (data.dailyCost as number) >= 0 && (data.dailyCost as number) <= 10_000_000 ? data.dailyCost as number : null;
+  return !name || cost === null ? null : { name, dailyCost: cost, startDate: data.startDate, note: text(data.note, 300), archived: data.archived === true };
+}
+export function normalizeQuitLog(_id: string, day: string | null, data: unknown): QuitLog | null {
+  if (!validDay(day) || !obj(data) || typeof data.quitId !== 'string' || !QUIT_ID.test(data.quitId) || (data.kind !== 'craving' && data.kind !== 'slip')) return null;
+  return { quitId: data.quitId, kind: data.kind, note: text(data.note, 200) };
+}
+export function normalizeScreen(id: string, day: string | null, data: unknown): ScreenLog | null {
+  if (!validDay(day) || idDay(SCREEN_ID.exec(id)) !== day || !obj(data)) return null;
+  return Number.isInteger(data.minutes) && (data.minutes as number) >= 0 && (data.minutes as number) <= 1440 ? { minutes: data.minutes as number } : null;
+}
+export function normalizeScreenLimit(id: string, day: string | null, data: unknown): ScreenLimit | null {
+  if (!SCREEN_LIMIT_ID.test(id) || day !== null || !obj(data)) return null;
+  return Number.isInteger(data.minutes) && (data.minutes as number) >= 15 && (data.minutes as number) <= 1440 ? { minutes: data.minutes as number } : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -745,6 +794,9 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       metric: { idPattern: METRIC_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeMetric },
       symptom: { idPattern: SYMPTOM_ID, maxItems: 1000, maxBytes: 900, normalize: normalizeSymptom },
       sleep: { idPattern: SLEEP_ID, maxItems: 4000, maxBytes: 400, normalize: normalizeSleep },
+      water: { idPattern: WATER_ID, maxItems: 4000, maxBytes: 60, normalize: normalizeWater },
+      energy: { idPattern: ENERGY_ID, maxItems: 4000, maxBytes: 120, normalize: normalizeEnergy },
+      pref: { idPattern: HEALTH_PREF_ID, maxItems: 1, maxBytes: 60, normalize: normalizeHealthPref },
     },
   },
   mood: {
@@ -765,6 +817,14 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
   },
   evening: {
     kinds: { entry: { idPattern: EVENING_ID, maxItems: 4000, maxBytes: 3600, normalize: normalizeEvening } },
+  },
+  quit: {
+    kinds: {
+      quit: { idPattern: QUIT_ID, maxItems: 30, maxBytes: 600, normalize: normalizeQuit },
+      log: { idPattern: QUIT_LOG_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeQuitLog },
+      screen: { idPattern: SCREEN_ID, maxItems: 4000, maxBytes: 60, normalize: normalizeScreen },
+      limit: { idPattern: SCREEN_LIMIT_ID, maxItems: 1, maxBytes: 60, normalize: normalizeScreenLimit },
+    },
   },
   habits: {
     kinds: {

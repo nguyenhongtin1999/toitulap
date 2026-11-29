@@ -438,3 +438,65 @@
 .life-backup-plan{margin:4px 0 0!important;font-size:12px!important;font-weight:650}
 .life-backup-plan[data-problem],.life-backup-error{color:#b4372a}
 .sleep-bars.progress-trend{grid-template-columns:repeat(8,1fr);gap:5px}
+/* Nước & năng lượng */
+.water-head{display:flex;align-items:center;gap:10px;color:#1f74c4}
+.water-head span{display:grid;gap:1px;color:var(--life-text)}
+.water-head small{font-size:.78rem;color:var(--life-muted)}
+.water-head strong{font-size:1.35rem;font-weight:840;letter-spacing:-.02em}
+.water-head em{font-style:normal;font-size:.9rem;font-weight:650;color:var(--life-muted)}
+.water-bar{margin:10px 0}
+.water-bar b{background:#3a8fe0}
+.water-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.water-actions button{display:inline-flex;align-items:center;gap:4px}
+.water-actions small{margin-left:auto;font-size:.76rem;color:var(--life-muted)}
+.water-card .life-text-button{margin-top:8px}
+.energy-row{display:grid;grid-template-columns:44px repeat(5,1fr) 86px;align-items:center;gap:6px;padding:6px 0}
+.energy-row>span{font-size:.86rem;font-weight:720}
+.energy-row>small{font-size:.74rem;color:var(--life-muted);text-align:right}
+.energy-row button{height:30px;padding:0;border:0;background:none;display:grid;place-items:center}
+.energy-row button i{display:block;width:100%;height:14px;border-radius:5px;background:var(--life-soft);border:1px solid var(--life-border)}
+.energy-row button.on i{background:#f2b705;border-color:#d9a300}
+.energy-row button[aria-pressed="true"] i{box-shadow:0 0 0 2px rgba(242,183,5,.35)}
+.water-week .growth-bar b{background:#3a8fe0}
+.water-week .growth-bar em{font-style:normal;font-size:.66rem;font-weight:700;color:#b88400;min-height:1em}
+.iphone-shell[data-theme="dark"] .water-week .growth-bar em{color:#f2c94c}
+.water-today .energy-row{margin-top:6px}
+/* Cai thói quen & màn hình */
+.habits-sections{padding-bottom:0!important}
+.habits-sections .records-tabs{margin-bottom:0}
+.quit-summary{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#e5f6ec,#fff5d6);color:#1d4a33}
+.iphone-shell[data-theme="dark"] .quit-summary{background:linear-gradient(135deg,#1c3a2b,#3a3420);color:#dff5e8}
+.quit-summary span{display:grid;gap:1px}
+.quit-summary strong{font-size:1.2rem;font-weight:840}
+.quit-summary small{font-size:.78rem;opacity:.8}
+.quit-streak{display:grid;justify-items:center;align-content:center;min-width:58px;padding:6px 8px;border-radius:14px;background:rgba(242,140,40,.12);color:#c4561a;line-height:1.1}
+.quit-streak b{font-size:1.35rem;font-weight:850}
+.quit-streak small{font-size:.68rem}
+.quit-card[data-slipped] .quit-streak{background:var(--life-soft);color:var(--life-muted)}
+.quit-note{font-size:.78rem;color:var(--life-muted)}
+.quit-log li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.quit-log li>span{display:grid;gap:1px}
+.screen-bars b{background:#7b6fe0}
+.screen-bars b[data-over]{background:#e0703a}
+.screen-actions{display:flex;align-items:center;gap:10px}
+.screen-actions .commit-add{flex:1;margin:0}
+.screen-actions .life-text-button{display:inline-flex;align-items:center;gap:4px;flex:none}
+/* Bản tin sáng */
+.briefing{background:linear-gradient(160deg,#fff8e6,var(--life-surface) 60%)}
+.iphone-shell[data-theme="dark"] .briefing{background:linear-gradient(160deg,#3a3118,var(--life-surface) 60%)}
+.briefing>header{display:flex;align-items:center;gap:6px}
+.briefing-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:left}
+.briefing-toggle>span{display:inline-flex;align-items:center;gap:7px;font-weight:780}
+.briefing-toggle small{margin-left:auto;font-size:.78rem;color:var(--life-muted);font-weight:650}
+.briefing-toggle svg:last-child{transition:transform .2s;color:var(--life-muted)}
+.briefing[data-open] .briefing-toggle svg:last-child{transform:rotate(180deg)}
+.briefing-settings{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:0;background:var(--life-soft);color:var(--life-muted)}
+.briefing-date{margin:6px 0 4px;font-size:.78rem;color:var(--life-muted);text-transform:capitalize}
+.briefing-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.briefing-list button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;background:none;color:inherit;text-align:left}
+.briefing-list b{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#ffd51e;color:#4a3800;font-size:.78rem}
+.briefing-list span{display:grid;gap:2px;flex:1;min-width:0}
+.briefing-list strong{font-size:.9rem;line-height:1.35}
+.briefing-list small{font-size:.78rem;color:var(--life-muted);line-height:1.4}
+.briefing-list li+li{border-top:1px dashed var(--life-border)}
+.quit-panel .life-chips button{display:inline-flex;align-items:center;gap:5px}

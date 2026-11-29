@@ -1,17 +1,19 @@
 // Điểm Tự Lập, cấp độ và huy hiệu (ported from the package's getSelfScore, levelFor and
 // computeAchievements). Everything is worked out on the device from the books the person keeps,
 // so nothing extra is stored or sent, and a book that is not used is simply left out.
-import type { Challenge, Chore, Debt, Expense, Habit, Income, LifeItem, SavingsJar, CategoryBudget, Book, Flashcard, Goal, BucketItem, Course, Decision, SleepLog, Appointment, SafetyCheck, Medication } from './life-spaces.ts';
+import type { WaterLog, EnergyLog, ScreenLog, Challenge, Chore, Debt, Expense, Habit, Income, LifeItem, SavingsJar, CategoryBudget, Book, Flashcard, Goal, BucketItem, Course, Decision, SleepLog, Appointment, SafetyCheck, Medication } from './life-spaces.ts';
 import { addDays, sleepMinutes, activeOn, medLogId } from './health-records.ts';
 import { longestStreak } from './habits.ts';
+import { waterGoal } from './wellness.ts';
+import { quitViews, screenLimit } from './quit.ts';
 
-export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood', readonly LifeItem[]>>;
+export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit', readonly LifeItem[]>>;
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
 export const AREAS: { key: AreaKey; label: string; weight: number; app: string; tip: string }[] = [
   { key: 'habits', label: 'Thói quen', weight: 30, app: 'habits', tip: 'Điểm danh một thói quen nhỏ hôm nay, kể cả khi chỉ làm phiên bản ngắn.' },
   { key: 'money', label: 'Tiền bạc', weight: 20, app: 'money', tip: 'Ghi các khoản chi hôm nay và xem nhóm nào đang vượt nhịp ngân sách.' },
   { key: 'home', label: 'Nhà cửa & việc nhà', weight: 20, app: 'homecare', tip: 'Chọn một việc nhà đến hạn, làm trong 15 phút rồi đánh dấu xong.' },
-  { key: 'health', label: 'Sức khoẻ', weight: 15, app: 'health', tip: 'Ghi giờ ngủ đêm qua và đánh dấu thuốc đã uống, nếu có.' },
+  { key: 'health', label: 'Sức khoẻ', weight: 15, app: 'health', tip: 'Ghi giờ ngủ đêm qua, cộng nước uống và đánh dấu thuốc nếu có.' },
   { key: 'learning', label: 'Học & đọc', weight: 15, app: 'growth', tip: 'Đọc hoặc học 20 phút rồi ghi lại số phút.' },
 ];
 
@@ -35,7 +37,7 @@ export function scoreWeek(books: ScoreBooks, weekStart: string, today: string): 
     habits: { score: null, detail: 'Chưa có thói quen nào để theo dõi.' },
     money: { score: null, detail: 'Chưa có ngân sách hoặc khoản thu trong tháng để đối chiếu.' },
     home: { score: null, detail: 'Không có việc nhà nào đến hạn trong tuần.' },
-    health: { score: null, detail: 'Chưa ghi giấc ngủ hay thuốc trong tuần.' },
+    health: { score: null, detail: 'Chưa ghi giấc ngủ, nước uống, năng lượng hay thuốc trong tuần.' },
     learning: { score: null, detail: 'Chưa ghi phút đọc hay học trong tuần. Mốc tham khảo là 150 phút.' },
   };
   if (end >= weekStart) {
@@ -90,6 +92,10 @@ export function scoreWeek(books: ScoreBooks, weekStart: string, today: string): 
       for (const slot of med.data.slots) { planned++; if (logs.has(medLogId(med.id, day, slot))) taken++; }
     }
     if (planned) { parts.push(taken / planned); notes.push(`uống thuốc ${taken}/${planned} lần theo lịch`); }
+    const water = of<WaterLog>(books.health, 'water').filter(w => inRange(w.day, weekStart, end));
+    if (water.length) { const avg = water.reduce((s, w) => s + w.data.ml, 0) / water.length, goal = waterGoal(books.health ?? []); parts.push(Math.min(1, avg / goal)); notes.push(`nước ${Math.round(avg).toLocaleString('vi-VN')}/${goal.toLocaleString('vi-VN')} ml mỗi ngày đã ghi`); }
+    const energy = of<EnergyLog>(books.health, 'energy').filter(e => inRange(e.day, weekStart, end)).flatMap(e => [e.data.morning, e.data.afternoon, e.data.evening]).filter((v): v is number => v !== null);
+    if (energy.length) { const avg = energy.reduce((s, v) => s + v, 0) / energy.length; parts.push(avg / 5); notes.push(`pin năng lượng ${String(Math.round(avg * 10) / 10).replace('.', ',')}/5`); }
     if (parts.length) scores.health = { score: pct(parts.reduce((s, p) => s + p, 0) / parts.length), detail: `Tuần này: ${notes.join(', ')}.` };
 
     // Học & đọc: phút đọc sách và phút học, mốc 150 phút mỗi tuần.
@@ -162,6 +168,11 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('habits', 'checks-100', 'Trăm lần điểm danh', 'Tổng cộng 100 lần điểm danh thói quen.', habitChecks.length, 100);
   add('habits', 'perfect-1', 'Ngày trọn vẹn', 'Một ngày làm đủ mọi thói quen (từ 2 thói quen).', perfect, 1);
   add('habits', 'perfect-7', 'Bảy ngày trọn vẹn', '7 ngày làm đủ mọi thói quen.', perfect, 7);
+  const quits = quitViews(books.quit ?? [], today), limit = screenLimit(books.quit ?? []);
+  const bestClean = Math.max(0, ...quits.map(q => q.bestStreak));
+  add('habits', 'quit-7', 'Một tuần không trượt', 'Giữ 7 ngày liền không trượt khi cai một thói quen.', bestClean, 7);
+  add('habits', 'quit-30', 'Một tháng tự do', 'Giữ 30 ngày liền không trượt.', bestClean, 30);
+  add('habits', 'screen-7', 'Làm chủ màn hình', 'Ghi 7 ngày dùng điện thoại không quá giới hạn.', of<ScreenLog>(books.quit, 'screen').filter(r => r.data.minutes <= limit).length, 7);
 
   const expenses = of<Expense>(books.money, 'expense'), incomes = of<Income>(books.money, 'income'), budgets = of<CategoryBudget>(books.money, 'budget');
   const moneyDays = new Set([...expenses, ...incomes].map(e => e.day));
@@ -198,6 +209,8 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('health', 'appt-1', 'Đi khám đúng hẹn', 'Đánh dấu xong một lịch khám.', of<Appointment>(books.health, 'appt').filter(a => a.data.done).length, 1);
   add('health', 'mood-14', 'Hiểu cảm xúc', 'Ghi tâm trạng 14 ngày.', of<unknown>(books.mood, 'entry').length, 14);
   add('health', 'evening-7', 'Khép lại ngày', 'Viết buổi tối 7 lần.', of<unknown>(books.evening, 'entry').length, 7);
+  const goal = waterGoal(books.health ?? []);
+  add('health', 'water-7', 'Đủ nước', '7 ngày uống đủ mục tiêu nước.', of<WaterLog>(books.health, 'water').filter(w => w.data.ml >= goal).length, 7);
 
   const booksDone = of<Book>(books.learning, 'book').filter(b => b.data.status === 'done').length;
   add('learning', 'book-1', 'Cuốn sách đầu tiên', 'Đọc xong một cuốn sách.', booksDone, 1);
