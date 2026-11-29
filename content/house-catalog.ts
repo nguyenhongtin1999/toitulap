@@ -10,7 +10,7 @@ export const HOUSE_APPS:{id:Exclude<HouseView,'home'>;title:string;note:string;I
  {id:'essentials',title:'Thiết yếu',note:'Món thực sự cần',Icon:PackageCheck,tone:'blue'},
  {id:'organize',title:'Sắp xếp',note:'Đồ có nơi quay về',Icon:Boxes,tone:'violet'},
  {id:'objects',title:'Trang trí',note:'Moodboard và dự tính',Icon:LampDesk,tone:'coral'},
- {id:'chores',title:'Việc nhà',note:'Tiếp tục vùng đang dọn',Icon:ListChecks,tone:'mint'},
+ {id:'chores',title:'Việc nhà',note:'Việc định kỳ & lần cuối làm',Icon:ListChecks,tone:'mint'},
  {id:'fix',title:'Xử lý nhỏ',note:'Biết khi nào cần giúp',Icon:ShieldCheck,tone:'coral'},
  {id:'guides',title:'Cẩm nang',note:'Mẹo cho nơi mình ở',Icon:BookOpen,tone:'violet'}
 ];

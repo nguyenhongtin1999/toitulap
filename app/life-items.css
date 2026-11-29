@@ -1,0 +1,66 @@
+/* Việc nhà định kỳ, Lần cuối làm, thẻ Hôm nay và Viết buổi tối (moved from the package). */
+.chore-board{padding-bottom:0}
+.chore-section{margin:14px 0}
+.chore-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.chore-head h3{margin:4px 0 0}
+.chore-head .life-secondary{min-height:40px;padding:8px 12px;gap:6px;flex:0 0 auto}
+.chore-kicker{display:block;font-size:.72rem;font-weight:780;letter-spacing:.07em;color:var(--life-muted)}
+.chore-list,.lastdone-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chore-list li,.lastdone-list li{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:16px;background:var(--life-soft);border:1px solid transparent}
+.chore-list li[data-overdue],.lastdone-list li[data-overdue]{border-color:rgba(217,84,47,.35);background:color-mix(in srgb,#ffe8e0 55%,var(--life-soft))}
+.iphone-shell[data-theme="dark"] .chore-list li[data-overdue],.iphone-shell[data-theme="dark"] .lastdone-list li[data-overdue]{background:#3a2620;border-color:rgba(255,155,128,.35)}
+.chore-list li[data-done]{opacity:.72}
+.chore-check{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:2.5px solid #1f9d6b;background:var(--life-surface);color:#fff;display:grid;place-items:center;padding:0}
+.chore-check[aria-pressed="true"]{background:#1f9d6b}
+.chore-main{flex:1;min-width:0;display:grid;gap:3px;text-align:left;background:none;border:0;padding:0;color:inherit}
+.chore-main strong{font-size:.98rem;font-weight:740;overflow-wrap:anywhere}
+.chore-main span{font-size:.8rem;color:var(--life-muted)}
+[data-overdue] .chore-main span{color:#c2361b;font-weight:650}
+.iphone-shell[data-theme="dark"] [data-overdue] .chore-main span{color:#ff9b80}
+.lastdone-mark{min-height:38px;padding:7px 11px;gap:5px;font-size:.8rem;flex:0 0 auto}
+.lastdone-today{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700;color:#1f9d6b;flex:0 0 auto}
+.chore-notice{font-size:.85rem;color:var(--life-muted);margin:8px 2px}
+
+.today-daily{display:grid;gap:10px;margin:12px 0}
+.today-daily-card{padding:15px 16px;border-radius:20px;background:var(--life-surface,rgba(255,255,255,.86));border:1px solid var(--life-border,rgba(20,35,65,.1))}
+.today-daily-card header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.today-daily-card header span{display:inline-flex;align-items:center;gap:7px;font-weight:760;font-size:.95rem}
+.today-daily-card header strong{font-size:.9rem;color:var(--life-muted,#657087)}
+.today-daily-card ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.today-daily-card li{display:flex;align-items:center;gap:11px;min-height:44px;--hb:#1f9d6b}
+.today-daily-card li[data-tone="blue"]{--hb:#2f6fe4}.today-daily-card li[data-tone="yellow"]{--hb:#b07c00}.today-daily-card li[data-tone="coral"]{--hb:#d9542f}.today-daily-card li[data-tone="violet"]{--hb:#7148dc}
+.today-daily-card li>span{flex:1;min-width:0;font-size:.93rem;line-height:1.35}
+.today-daily-card li small{display:inline-flex;align-items:center;gap:3px;font-size:.78rem;color:var(--life-muted,#657087)}
+.today-daily-sub{display:block!important}
+.today-daily-card li[data-overdue] .today-daily-sub{color:#c2361b}
+.today-daily-check{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--hb);background:transparent;color:#fff;display:grid;place-items:center;padding:0}
+.today-daily-check[aria-pressed="true"]{background:var(--hb)}
+.today-daily-icon{flex:0 0 auto;margin:0 9px;color:#c2361b}
+.today-daily-open{display:flex;align-items:center;justify-content:flex-end;gap:4px;width:100%;margin-top:6px;background:none;border:0;color:var(--life-accent,#254fd8);font-weight:700;font-size:.85rem;padding:6px 0 0}
+.today-daily-invite{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 15px;border-radius:18px;border:1px dashed var(--life-border,rgba(20,35,65,.18));background:transparent;color:inherit}
+.today-daily-invite span{flex:1;display:grid;gap:2px}.today-daily-invite small{color:var(--life-muted,#657087);font-size:.8rem}
+
+.today-evening{margin:14px 0;padding:16px;border-radius:20px;background:var(--life-surface,rgba(255,255,255,.86));border:1px solid var(--life-border,rgba(20,35,65,.1))}
+.today-evening header{display:grid;gap:3px}
+.today-evening header span{display:inline-flex;align-items:center;gap:7px;font-size:1rem}
+.today-evening header small{color:var(--life-muted,#657087);font-size:.82rem}
+.today-evening .life-chips{margin:12px 0 10px}
+.today-evening .life-chips button{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:7px 12px}
+.today-evening-field{display:grid;gap:8px;font-size:.9rem;font-weight:700}
+.today-evening-field input,.today-evening-field textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:13px;border:1px solid var(--life-border,rgba(20,35,65,.12));background:var(--life-soft,#edf1f7);color:inherit;font:inherit;font-weight:500;font-size:1rem}
+.today-evening-lines{display:grid;gap:7px}
+.today-evening .life-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.today-evening .life-text-button{display:inline-flex;align-items:center;gap:5px}
+.evening-history{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:12px}
+.evening-history li{padding:12px 14px;border-radius:14px;background:var(--life-soft)}
+.evening-history strong{display:block;font-size:.85rem;margin-bottom:4px;text-transform:capitalize}
+.evening-history p{margin:4px 0 0;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+.evening-history em{font-style:normal;font-weight:700;color:var(--life-muted)}
+.evening-note{white-space:pre-wrap}
+/* The Today page is not inside .life-app, so the cards carry the same tokens themselves. */
+.today-daily,.today-evening{--life-surface:rgba(255,255,255,.86);--life-soft:#edf1f7;--life-border:rgba(20,35,65,.10);--life-text:#172036;--life-muted:#657087;--life-accent:#254fd8;--life-tint:#e9efff;color:var(--life-text)}
+.iphone-shell[data-theme="dark"] :is(.today-daily,.today-evening){--life-surface:#202735;--life-soft:#293243;--life-border:rgba(220,230,255,.12);--life-text:#f1f4fa;--life-muted:#acb8cc;--life-accent:#a5bbff;--life-tint:#293c66}
+.iphone-shell[data-theme="dark"] .today-daily-card li{--hb:#5fd3a2}
+.iphone-shell[data-theme="dark"] .today-daily-card li[data-tone="blue"]{--hb:#8fb4ff}.iphone-shell[data-theme="dark"] .today-daily-card li[data-tone="yellow"]{--hb:#ffd25e}.iphone-shell[data-theme="dark"] .today-daily-card li[data-tone="coral"]{--hb:#ff9b80}.iphone-shell[data-theme="dark"] .today-daily-card li[data-tone="violet"]{--hb:#bca6ff}
+.iphone-shell[data-theme="dark"] .today-daily-check[aria-pressed="true"]{color:#11161f}
+.iphone-shell[data-theme="dark"] .today-daily-card li[data-overdue] .today-daily-sub,.iphone-shell[data-theme="dark"] .today-daily-icon{color:#ff9b80}

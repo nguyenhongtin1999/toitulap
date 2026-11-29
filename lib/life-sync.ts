@@ -162,7 +162,7 @@ export class LifeSpaceStore {
       if (total === 0 && this.state.cursor > 0 && !Object.keys(this.state.pending).length) {
         // The account copy was removed from another device: keep this device's copy, stop syncing.
         this.persist({ ...this.state, mode: 'device', cursor: 0, pending: {} });
-        this.status = 'idle'; this.message = 'Bản trong tài khoản đã được xoá từ thiết bị khác. Thói quen hiện chỉ lưu trên máy này.'; this.emit(); return;
+        this.status = 'idle'; this.message = 'Bản trong tài khoản đã được xoá từ thiết bị khác. Phần này hiện chỉ lưu trên máy này.'; this.emit(); return;
       }
       if (!this.persist({ ...this.state, cursor, items })) throw new Error('Máy này đã hết chỗ lưu.');
       this.status = Object.keys(this.state.pending).length ? 'saving' : 'saved'; this.message = ''; this.emit();

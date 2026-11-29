@@ -64,7 +64,59 @@ export function normalizeHabitCheck(id: string, day: string | null, data: unknow
   return { habitId: match[1] };
 }
 
+// Việc nhà định kỳ và Lần cuối làm (ported from the package's chores and last_done_items).
+export const CHORE_AREAS = ['Nhà ở', 'Bếp', 'Phòng tắm', 'Giặt ủi', 'Sân vườn', 'Cá nhân', 'Khác'] as const;
+export const CHORE_REPEATS = ['none', 'daily', 'weekly', 'monthly'] as const;
+export const LAST_DONE_CATEGORIES = ['Nhà cửa', 'Cá nhân', 'Xe cộ', 'Khác'] as const;
+export type Chore = {
+  title: string; area: typeof CHORE_AREAS[number]; repeat: typeof CHORE_REPEATS[number];
+  dueDate: string | null; doneDate: string | null; lastDoneDate: string | null;
+  prevDueDate: string | null; prevLastDoneDate: string | null; createdDay: string; order: number;
+};
+export type LastDone = { name: string; category: typeof LAST_DONE_CATEGORIES[number]; suggestedDays: number; lastDoneDate: string | null; note: string };
+export const CHORE_ID = /^c[a-z0-9]{10,32}$/;
+export const LAST_DONE_ID = /^l[a-z0-9]{10,32}$/;
+const dayOrNull = (value: unknown): string | null | undefined => value === null || value === undefined ? null : validDay(value) ? value : undefined;
+
+export function normalizeChore(_id: string, day: string | null, data: unknown): Chore | null {
+  if (day !== null || !obj(data)) return null;
+  const title = text(data.title, 120);
+  if (!title || !CHORE_AREAS.includes(data.area as Chore['area']) || !CHORE_REPEATS.includes(data.repeat as Chore['repeat']) || !validDay(data.createdDay)) return null;
+  const days = ['dueDate', 'doneDate', 'lastDoneDate', 'prevDueDate', 'prevLastDoneDate'].map(key => dayOrNull(data[key]));
+  if (days.some(value => value === undefined)) return null;
+  const [dueDate, doneDate, lastDoneDate, prevDueDate, prevLastDoneDate] = days as (string | null)[];
+  const order = Number.isInteger(data.order) && (data.order as number) >= 0 && (data.order as number) <= 100000 ? data.order as number : 0;
+  return { title, area: data.area as Chore['area'], repeat: data.repeat as Chore['repeat'], dueDate, doneDate: data.repeat === 'none' ? doneDate : null, lastDoneDate, prevDueDate, prevLastDoneDate, createdDay: data.createdDay as string, order };
+}
+export function normalizeLastDone(_id: string, day: string | null, data: unknown): LastDone | null {
+  if (day !== null || !obj(data)) return null;
+  const name = text(data.name, 120), lastDoneDate = dayOrNull(data.lastDoneDate);
+  if (!name || !LAST_DONE_CATEGORIES.includes(data.category as LastDone['category']) || lastDoneDate === undefined) return null;
+  if (!Number.isInteger(data.suggestedDays) || (data.suggestedDays as number) < 1 || (data.suggestedDays as number) > 3650) return null;
+  return { name, category: data.category as LastDone['category'], suggestedDays: data.suggestedDays as number, lastDoneDate, note: text(data.note, 300) };
+}
+
+// Viết buổi tối: one record per day with four optional parts (note, three good things, one line, learned).
+export type EveningEntry = { note: string; gratitude: string[]; oneLine: string; learned: string };
+export const EVENING_ID = /^e(\d{4}-\d{2}-\d{2})$/;
+export function normalizeEvening(id: string, day: string | null, data: unknown): EveningEntry | null {
+  const match = EVENING_ID.exec(id);
+  if (!match || !validDay(day) || match[1] !== day || !obj(data)) return null;
+  const gratitude = Array.isArray(data.gratitude) ? data.gratitude.slice(0, 3).map(item => text(item, 200)).filter(Boolean) : [];
+  const entry = { note: text(data.note, 1500), gratitude, oneLine: text(data.oneLine, 200), learned: text(data.learned, 300) };
+  return entry.note || entry.gratitude.length || entry.oneLine || entry.learned ? entry : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
+  chores: {
+    kinds: {
+      chore: { idPattern: CHORE_ID, maxItems: 200, maxBytes: 1200, normalize: normalizeChore },
+      lastdone: { idPattern: LAST_DONE_ID, maxItems: 100, maxBytes: 1000, normalize: normalizeLastDone },
+    },
+  },
+  evening: {
+    kinds: { entry: { idPattern: EVENING_ID, maxItems: 4000, maxBytes: 3600, normalize: normalizeEvening } },
+  },
   habits: {
     kinds: {
       habit: { idPattern: HABIT_ID, maxItems: 60, maxBytes: 1600, normalize: normalizeHabit },

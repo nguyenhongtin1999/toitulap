@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
-import { Check, ChevronLeft, ChevronRight, Cloud, CloudOff, Flame, Pencil, Plus, Smartphone, Trash2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Flame, Pencil, Plus, Trash2 } from 'lucide-react';
+import { LifeSyncCard } from './life-sync-card';
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
 import { HABIT_TONES, type HabitTone } from '../lib/life-spaces';
@@ -32,7 +33,6 @@ export function HabitWorkspace({ notify, initialQuick }: { notify: (message: str
   const [editor, setEditor] = useState<{ id: string | null; form: Form; error: string } | null>(() => initialQuick?.view === 'new' ? { id: null, form: blank(), error: '' } : null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<HabitView | null>(null);
-  const [syncAsk, setSyncAsk] = useState<'on' | 'off' | null>(null);
   const open = views.find(view => view.id === openId) ?? null;
   const done = views.filter(view => view.doneToday).length;
 
@@ -93,7 +93,7 @@ export function HabitWorkspace({ notify, initialQuick }: { notify: (message: str
     {views.length === 0 ? <section className="life-card habits-empty" aria-labelledby="habits-suggest-title">
       <h3 id="habits-suggest-title">Gợi ý để bắt đầu</h3>
       <div className="life-chips">{HABIT_SUGGESTIONS.map(name => <button type="button" key={name} onClick={() => startEdit(null, name)}>{name}</button>)}</div>
-    </section> : <ul className="habits-list">{views.map(view => <li key={view.id} className={`habit-row tone-${view.habit.tone}`} data-done={view.doneToday || undefined}>
+    </section> : <ul className="habits-list">{views.map(view => <li key={view.id} className="habit-row" data-tone={view.habit.tone} data-done={view.doneToday || undefined}>
       <button type="button" className="habit-check" aria-pressed={view.doneToday} aria-label={`${view.doneToday ? 'Bỏ đánh dấu' : 'Đánh dấu đã làm'} ${view.habit.name} hôm nay`} onClick={() => toggle(view, today)}>{view.doneToday && <Check size={22} strokeWidth={3} aria-hidden="true" />}</button>
       <button type="button" className="habit-main" onClick={() => setOpenId(view.id)}>
         <strong>{view.habit.name}</strong>
@@ -104,12 +104,12 @@ export function HabitWorkspace({ notify, initialQuick }: { notify: (message: str
     </li>)}</ul>}
 
     <button type="button" className="life-primary full habits-add" onClick={() => startEdit(null)}><Plus size={18} aria-hidden="true" />Thêm thói quen</button>
-    <SyncCard space={space} onAsk={setSyncAsk} />
+    <LifeSyncCard space={space} what="thói quen" stored="Tên thói quen, ghi chú và những ngày đã đánh dấu" notify={notify} />
 
     {editor && <LifeDialog title={editor.id ? 'Sửa thói quen' : 'Thêm thói quen'} onClose={() => setEditor(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setEditor(null)}>Huỷ</button><button type="button" className="life-primary" onClick={saveEditor}>Lưu</button></div>}>
       <label>Tên thói quen<input maxLength={80} value={editor.form.name} placeholder="Ví dụ: Đọc sách 15 phút" onChange={e => setEditor({ ...editor, error: '', form: { ...editor.form, name: e.target.value } })} /></label>
       {!editor.id && !editor.form.name && <div className="life-chips habits-suggest">{HABIT_SUGGESTIONS.slice(0, 6).map(name => <button type="button" key={name} onClick={() => setEditor({ ...editor, form: { ...editor.form, name } })}>{name}</button>)}</div>}
-      <fieldset className="habits-tones"><legend>Màu</legend>{HABIT_TONES.map(tone => <button type="button" key={tone} className={`tone-${tone}`} aria-pressed={editor.form.tone === tone} aria-label={HABIT_TONE_LABELS[tone]} onClick={() => setEditor({ ...editor, form: { ...editor.form, tone } })}>{editor.form.tone === tone && <Check size={16} strokeWidth={3} aria-hidden="true" />}</button>)}</fieldset>
+      <fieldset className="habits-tones"><legend>Màu</legend>{HABIT_TONES.map(tone => <button type="button" key={tone} data-tone={tone} aria-pressed={editor.form.tone === tone} aria-label={HABIT_TONE_LABELS[tone]} onClick={() => setEditor({ ...editor, form: { ...editor.form, tone } })}>{editor.form.tone === tone && <Check size={16} strokeWidth={3} aria-hidden="true" />}</button>)}</fieldset>
       <label>Mục tiêu mỗi tuần<select value={editor.form.weeklyTarget} onChange={e => setEditor({ ...editor, form: { ...editor.form, weeklyTarget: e.target.value } })}><option value="">Không đặt</option>{WEEKLY.map(n => <option key={n} value={n}>{n === 7 ? 'Mỗi ngày' : `${n} ngày mỗi tuần`}</option>)}</select></label>
       <fieldset className="habits-plan-fields"><legend>Kế hoạch “nếu – thì” (tuỳ chọn)</legend><p className="life-caption">Gắn thói quen với một việc bạn vẫn làm, ví dụ: Nếu đánh răng tối xong, thì đọc 2 trang sách.</p>
         <label>Nếu…<input maxLength={120} value={editor.form.ifTrigger} placeholder="đánh răng tối xong" onChange={e => setEditor({ ...editor, form: { ...editor.form, ifTrigger: e.target.value } })} /></label>
@@ -125,23 +125,7 @@ export function HabitWorkspace({ notify, initialQuick }: { notify: (message: str
       <p>“{removing.habit.name}” và {removing.total} ngày đã đánh dấu sẽ bị xoá{space.mode === 'account' ? ' khỏi máy này và tài khoản' : ' khỏi máy này'}. Không hoàn tác được.</p>
     </LifeDialog>}
 
-    {syncAsk && <LifeDialog title={syncAsk === 'on' ? 'Lưu thói quen vào tài khoản?' : 'Ngừng lưu vào tài khoản?'} onClose={() => setSyncAsk(null)} footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setSyncAsk(null)}>Để sau</button><button type="button" className="life-primary" onClick={() => { const ask = syncAsk; setSyncAsk(null); void (ask === 'on' ? space.enableAccount() : space.disableAccount()).then(() => notify(ask === 'on' ? 'Đã bật lưu vào tài khoản.' : 'Đã xoá bản trong tài khoản. Máy này vẫn giữ thói quen.')); }}>{syncAsk === 'on' ? 'Lưu vào tài khoản' : 'Ngừng và xoá bản tài khoản'}</button></div>}>
-      {syncAsk === 'on'
-        ? <p>Tên thói quen, ghi chú và những ngày đã đánh dấu sẽ được lưu vào tài khoản, để mở được trên điện thoại hoặc máy khác. Bạn có thể tắt và xoá bản trong tài khoản bất cứ lúc nào.</p>
-        : <p>Bản thói quen trong tài khoản sẽ bị xoá. Máy này vẫn giữ đủ thói quen và lịch sử; các máy khác sẽ không cập nhật nữa.</p>}
-    </LifeDialog>}
   </div>;
-}
-
-function SyncCard({ space, onAsk }: { space: ReturnType<typeof useLifeSpace>; onAsk: (ask: 'on' | 'off') => void }) {
-  if (!space.member) return <section className="habits-sync"><Smartphone size={20} aria-hidden="true" /><div><strong>Đang lưu trên trình duyệt này</strong><p>Đăng nhập để giữ thói quen khi đổi máy.</p></div></section>;
-  if (space.mode !== 'account') return <section className="habits-sync"><Smartphone size={20} aria-hidden="true" /><div><strong>Đang lưu trên máy này</strong><p>{space.message || 'Chỉ máy này thấy thói quen của bạn.'}</p><button type="button" className="life-secondary" disabled={space.mode === 'unknown'} onClick={() => onAsk('on')}>Lưu vào tài khoản</button></div></section>;
-  const offline = space.status === 'offline' || space.status === 'error';
-  return <section className="habits-sync" data-state={space.status}>{offline ? <CloudOff size={20} aria-hidden="true" /> : <Cloud size={20} aria-hidden="true" />}<div>
-    <strong>{space.status === 'saving' ? 'Đang lưu vào tài khoản…' : offline ? 'Chưa gửi được lên tài khoản' : 'Đã lưu vào tài khoản'}</strong>
-    <p role={offline ? 'alert' : undefined}>{space.message || (space.pending ? `${space.pending} thay đổi đang chờ gửi.` : 'Mở trên máy khác cũng thấy cùng thói quen.')}</p>
-    <div className="life-actions">{offline && <button type="button" className="life-secondary" onClick={() => void space.retry()}>Thử lại</button>}<button type="button" className="life-text-button" onClick={() => onAsk('off')}>Ngừng lưu vào tài khoản</button></div>
-  </div></section>;
 }
 
 function HabitDetail({ view, today, onClose, onToggle, onEdit, onRemove, onAdapt }: { view: HabitView; today: string; onClose: () => void; onToggle: (day: string) => void; onEdit: () => void; onRemove: () => void; onAdapt: (accept: boolean) => void }) {
@@ -150,7 +134,7 @@ function HabitDetail({ view, today, onClose, onToggle, onEdit, onRemove, onAdapt
   const move = (step: number) => setMonth(({ y, m }) => { const d = new Date(y, m + step, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
   const last7 = Array.from({ length: 7 }, (_, i) => shiftDay(today, -i)).filter(day => view.dates.has(day)).length;
   const isCurrent = `${month.y}-${String(month.m + 1).padStart(2, '0')}` >= today.slice(0, 7);
-  return <LifeDialog title={h.name} onClose={onClose} className={`habits-sheet tone-${h.tone}`} scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={onRemove}><Trash2 size={16} aria-hidden="true" />Xoá</button><button type="button" className="life-primary" onClick={onEdit}><Pencil size={16} aria-hidden="true" />Sửa</button></div>}>
+  return <LifeDialog title={h.name} onClose={onClose} className={`habits-sheet hb-tone-${h.tone}`} scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={onRemove}><Trash2 size={16} aria-hidden="true" />Xoá</button><button type="button" className="life-primary" onClick={onEdit}><Pencil size={16} aria-hidden="true" />Sửa</button></div>}>
     <dl className="habits-stats">
       <div><dt>Chuỗi hiện tại</dt><dd>{view.streak} ngày</dd></div>
       <div><dt>Dài nhất</dt><dd>{view.best} ngày</dd></div>

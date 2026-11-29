@@ -2748,6 +2748,7 @@ function HomePage() {
         else if(route.app==='message')openMiniApp('message',undefined,undefined,undefined,'writing' in route?{writing:route.writing}:undefined);
         else openMiniApp(route.app);
       }
+      else if(action.kind==='house-chores')openMiniApp('homecare',undefined,undefined,undefined,{houseView:'chores'});
       else openMiniApp(action.appId as MiniAppId,action.kind==='money'?"budget":undefined);
     }}/>;
     if (id === "mentalMath") return <MentalMath initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null}/>;

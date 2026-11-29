@@ -1,15 +1,15 @@
 /* Thói quen: uses the shared life-app tokens; tone colours follow the app's icon palette. */
 .habits-app,.habits-sheet{--hb:#1f9d6b;--hb-soft:#e3f6ee}
-.habits-app .tone-mint,.habits-sheet.tone-mint,.habits-tones .tone-mint{--hb:#1f9d6b;--hb-soft:#e3f6ee}
-.habits-app .tone-blue,.habits-sheet.tone-blue,.habits-tones .tone-blue{--hb:#2f6fe4;--hb-soft:#e6efff}
-.habits-app .tone-yellow,.habits-sheet.tone-yellow,.habits-tones .tone-yellow{--hb:#b07c00;--hb-soft:#fff2c9}
-.habits-app .tone-coral,.habits-sheet.tone-coral,.habits-tones .tone-coral{--hb:#d9542f;--hb-soft:#ffe8e0}
-.habits-app .tone-violet,.habits-sheet.tone-violet,.habits-tones .tone-violet{--hb:#7148dc;--hb-soft:#efe9ff}
-.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) .tone-mint,.iphone-shell[data-theme="dark"] .habits-sheet.tone-mint{--hb:#5fd3a2;--hb-soft:#1c3a2f}
-.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) .tone-blue,.iphone-shell[data-theme="dark"] .habits-sheet.tone-blue{--hb:#8fb4ff;--hb-soft:#21304d}
-.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) .tone-yellow,.iphone-shell[data-theme="dark"] .habits-sheet.tone-yellow{--hb:#ffd25e;--hb-soft:#3a3118}
-.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) .tone-coral,.iphone-shell[data-theme="dark"] .habits-sheet.tone-coral{--hb:#ff9b80;--hb-soft:#41251e}
-.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) .tone-violet,.iphone-shell[data-theme="dark"] .habits-sheet.tone-violet{--hb:#bca6ff;--hb-soft:#2e2646}
+.habits-app [data-tone="mint"],.habits-sheet.hb-tone-mint,.habits-sheet [data-tone="mint"]{--hb:#1f9d6b;--hb-soft:#e3f6ee}
+.habits-app [data-tone="blue"],.habits-sheet.hb-tone-blue,.habits-sheet [data-tone="blue"]{--hb:#2f6fe4;--hb-soft:#e6efff}
+.habits-app [data-tone="yellow"],.habits-sheet.hb-tone-yellow,.habits-sheet [data-tone="yellow"]{--hb:#b07c00;--hb-soft:#fff2c9}
+.habits-app [data-tone="coral"],.habits-sheet.hb-tone-coral,.habits-sheet [data-tone="coral"]{--hb:#d9542f;--hb-soft:#ffe8e0}
+.habits-app [data-tone="violet"],.habits-sheet.hb-tone-violet,.habits-sheet [data-tone="violet"]{--hb:#7148dc;--hb-soft:#efe9ff}
+.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) [data-tone="mint"],.iphone-shell[data-theme="dark"] .habits-sheet.hb-tone-mint{--hb:#5fd3a2;--hb-soft:#1c3a2f}
+.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) [data-tone="blue"],.iphone-shell[data-theme="dark"] .habits-sheet.hb-tone-blue{--hb:#8fb4ff;--hb-soft:#21304d}
+.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) [data-tone="yellow"],.iphone-shell[data-theme="dark"] .habits-sheet.hb-tone-yellow{--hb:#ffd25e;--hb-soft:#3a3118}
+.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) [data-tone="coral"],.iphone-shell[data-theme="dark"] .habits-sheet.hb-tone-coral{--hb:#ff9b80;--hb-soft:#41251e}
+.iphone-shell[data-theme="dark"] :is(.habits-app,.habits-sheet) [data-tone="violet"],.iphone-shell[data-theme="dark"] .habits-sheet.hb-tone-violet{--hb:#bca6ff;--hb-soft:#2e2646}
 
 .habits-today{margin:6px 0 14px;padding:20px;border-radius:24px;background:var(--life-surface);border:1px solid var(--life-border)}
 .habits-kicker{display:block;font-size:.75rem;font-weight:780;letter-spacing:.06em;color:var(--life-muted);text-transform:uppercase}
@@ -38,13 +38,13 @@
 .habits-add{gap:8px;margin-top:16px}
 .habits-empty h3{margin-bottom:4px}
 
-.habits-sync{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:15px 16px;border-radius:18px;background:var(--life-soft);color:var(--life-text)}
-.habits-sync svg{flex:0 0 auto;margin-top:2px;color:var(--life-muted)}
-.habits-sync strong{display:block;font-size:.92rem}
-.habits-sync p{margin:4px 0 0;font-size:.84rem;line-height:1.5;color:var(--life-muted)}
-.habits-sync .life-secondary,.habits-sync .life-actions{margin-top:10px}
-.habits-sync[data-state="offline"],.habits-sync[data-state="error"]{background:#fff3e8}
-.iphone-shell[data-theme="dark"] .habits-sync[data-state="offline"],.iphone-shell[data-theme="dark"] .habits-sync[data-state="error"]{background:#3a2a1d}
+.life-sync-card{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;padding:15px 16px;border-radius:18px;background:var(--life-soft);color:var(--life-text)}
+.life-sync-card svg{flex:0 0 auto;margin-top:2px;color:var(--life-muted)}
+.life-sync-card strong{display:block;font-size:.92rem}
+.life-sync-card p{margin:4px 0 0;font-size:.84rem;line-height:1.5;color:var(--life-muted)}
+.life-sync-card .life-secondary,.life-sync-card .life-actions{margin-top:10px}
+.life-sync-card[data-state="offline"],.life-sync-card[data-state="error"]{background:#fff3e8}
+.iphone-shell[data-theme="dark"] .life-sync-card[data-state="offline"],.iphone-shell[data-theme="dark"] .life-sync-card[data-state="error"]{background:#3a2a1d}
 
 .habits-sheet label{display:grid;gap:6px;margin:0 0 14px;font-size:.88rem;font-weight:700}
 .habits-sheet input,.habits-sheet select,.habits-sheet textarea{width:100%;min-height:46px;padding:11px 13px;border-radius:13px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-text);font:inherit;font-weight:500;font-size:1rem}

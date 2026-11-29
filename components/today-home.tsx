@@ -18,6 +18,7 @@ import {vietnamNow} from '../lib/quick-start.mjs';
 import type {TodayFeature} from '../content/today-content';
 import type {PersonalTask} from '../lib/task-board';
 import type {DayAction} from './day-action-view';
+import {TodayDailyCards,EveningCard} from './today-life-cards';
 
 type Props={items:PersonalTask[];now:Date;ready:boolean;useHistory:boolean;onOpen:(action:DayAction)=>void;onOpenTasks:()=>void;notify:(message:string)=>void};
 const sameTarget=(a:DayAction,b:DayAction)=>a.kind===b.kind&&a.appId===b.appId&&a.recordId===b.recordId;
@@ -34,16 +35,18 @@ export function TodayFeatureCard({feature,onOpen,onSkip}:{feature:TodayFeature;o
 }
 
 /** Presentation has no writes to tasks, checklists or other account records. */
-export function TodayHomeContent({feature,priority,dateLabel,revision,onRefresh,onSkip,onHidePriority,onOpen,notice,intro,countdown,pulse,suggestions=[],quiet=false}:{feature:TodayFeature|null;priority:DayAction|null;dateLabel:string;revision:number;onRefresh:()=>void;onSkip:()=>void;onHidePriority:()=>void;onOpen:Props['onOpen'];notice?:string;intro?:ReactNode;countdown?:ReactNode;pulse?:ReactNode;suggestions?:TodayFeature[];quiet?:boolean}){
+export function TodayHomeContent({feature,priority,dateLabel,revision,onRefresh,onSkip,onHidePriority,onOpen,notice,intro,countdown,pulse,daily,evening,suggestions=[],quiet=false}:{feature:TodayFeature|null;priority:DayAction|null;dateLabel:string;revision:number;onRefresh:()=>void;onSkip:()=>void;onHidePriority:()=>void;onOpen:Props['onOpen'];notice?:string;intro?:ReactNode;countdown?:ReactNode;pulse?:ReactNode;daily?:ReactNode;evening?:ReactNode;suggestions?:TodayFeature[];quiet?:boolean}){
  return <div className="today-home today-bold" data-quiet={quiet||undefined}>
   {intro||<div className="today-home-topline"><span><Sun size={17}/>{dateLabel}</span><button type="button" onClick={onRefresh} aria-label="Đổi gợi ý Hôm nay"><RefreshCw key={revision} size={17} data-turn={revision>0||undefined}/><span>Đổi gợi ý</span></button></div>}
   {notice&&<p className="today-load-note" role="status">{notice}</p>}
   {priority&&<div className="today-near-date"><button className="today-date-open" onClick={()=>onOpen(priority)}><span className="today-date-glyph"><CalendarDays size={21}/></span><span><small>{priority.source} · {priority.reason}</small><strong>{priority.title}</strong></span><ChevronRight size={18}/></button><button className="today-date-dismiss" onClick={onHidePriority} aria-label="Ẩn mốc này trong lần xem"><X size={16}/></button></div>}
   {countdown}
+  {daily}
   {feature?<TodayFeatureCard feature={feature} onOpen={onOpen} onSkip={onSkip}/>:<section className="today-choice-empty"><RefreshCw size={25}/><h3>Đã xem hết gợi ý cho khung này</h3><button type="button" onClick={onRefresh}>Xem lại gợi ý</button></section>}
   <span className="day-visually-hidden" role="status" aria-live="polite">{feature?'Gợi ý: '+feature.title:'Đã xem hết gợi ý.'}</span>
   <RhythmIdeas features={suggestions.slice(0,2)} onOpen={onOpen}/>
   {pulse}
+  {evening}
   {suggestions.length>2&&<RhythmMoreIdeas key={feature?.key||'empty'} features={suggestions.slice(2)} onOpen={onOpen}/>}
  </div>;
 }
@@ -78,7 +81,9 @@ export function TodayHome(props:Props){
  const remove=(row:RhythmAnswer)=>{try{return persist(deleteRhythmAnswer(dayRhythm(life.values.diary.rhythm),row.day,row.question,JSON.stringify(row)));}catch(cause){setSaveError((cause as Error).message);return false;}};
  const question=context.clockPhase==='overnight'?'night-intent':rhythmQuestion(context.phase);
  const storageLabel=account.isMember&&life.consent.diary?'Lưu cùng Nhật ký theo lựa chọn đồng bộ hiện tại.':'Lưu riêng trên trình duyệt này, theo bản Nhật ký của bạn.';
- return <><TodayHomeContent feature={feature} priority={priority&&priority.id!==hiddenDate&&(!countdown||!sameTarget(priority,countdown.action))?priority:null} dateLabel={dateLabel} revision={revision} onRefresh={refresh} onSkip={skip} onHidePriority={()=>setHiddenDate(priority?.id||null)} onOpen={open} quiet={context.quiet} suggestions={suggestions} intro={<RhythmHeader context={context} preview={preview} dateLabel={dateLabel} revision={revision} onPreview={setPreview} onSettings={()=>setPanel('settings')} onRefresh={refresh}/>} countdown={countdown?<RhythmCountdownCard countdown={countdown} onOpen={open}/>:undefined} pulse={!preview?<RhythmPulse key={owner+day+question} rhythm={rhythm} day={day} question={question} onSave={answer} onStats={()=>setPanel('stats')} onSettings={()=>setPanel('settings')} disabled={!ownedReady||!!life.conflicts.diary} storageLabel={storageLabel}/>:<p className="rhythm-preview-note">{context.label} · Xem thử. Câu hỏi và lịch của bạn vẫn ở khung hiện tại.</p>} notice={saveError||(snapshot?.owner===owner&&snapshot.error?'Chưa đọc được lượt Checklist đã lưu. Bản lưu vẫn được giữ; các công cụ khác có thể mở bình thường.':undefined)}/>
+ const localDay=`${props.now.getFullYear()}-${String(props.now.getMonth()+1).padStart(2,'0')}-${String(props.now.getDate()).padStart(2,'0')}`;
+ const openApp=(appId:string,kind:string,title:string)=>props.onOpen({id:appId,kind,title,reason:'',label:'Mở '+title,appId,source:title});
+ return <><TodayHomeContent daily={<TodayDailyCards today={localDay} onOpenHabits={()=>openApp('habits','app','Thói quen')} onOpenChores={()=>openApp('homecare','house-chores','Việc nhà')}/>} evening={!preview?<EveningCard today={localDay} notify={props.notify}/>:undefined} feature={feature} priority={priority&&priority.id!==hiddenDate&&(!countdown||!sameTarget(priority,countdown.action))?priority:null} dateLabel={dateLabel} revision={revision} onRefresh={refresh} onSkip={skip} onHidePriority={()=>setHiddenDate(priority?.id||null)} onOpen={open} quiet={context.quiet} suggestions={suggestions} intro={<RhythmHeader context={context} preview={preview} dateLabel={dateLabel} revision={revision} onPreview={setPreview} onSettings={()=>setPanel('settings')} onRefresh={refresh}/>} countdown={countdown?<RhythmCountdownCard countdown={countdown} onOpen={open}/>:undefined} pulse={!preview?<RhythmPulse key={owner+day+question} rhythm={rhythm} day={day} question={question} onSave={answer} onStats={()=>setPanel('stats')} onSettings={()=>setPanel('settings')} disabled={!ownedReady||!!life.conflicts.diary} storageLabel={storageLabel}/>:<p className="rhythm-preview-note">{context.label} · Xem thử. Câu hỏi và lịch của bạn vẫn ở khung hiện tại.</p>} notice={saveError||(snapshot?.owner===owner&&snapshot.error?'Chưa đọc được lượt Checklist đã lưu. Bản lưu vẫn được giữ; các công cụ khác có thể mở bình thường.':undefined)}/>
  {panel==='settings'&&<RhythmSettingsDialog value={rhythm.settings} onSave={saveSettings} onClose={()=>setPanel(null)} storageLabel={storageLabel}/>}
  {panel==='stats'&&<RhythmStatsDialog rhythm={rhythm} day={day} onDelete={remove} onClose={()=>setPanel(null)}/>}
  {panel==='music'&&<RhythmMusicDialog onClose={()=>setPanel(null)}/>}
