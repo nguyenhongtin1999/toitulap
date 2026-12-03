@@ -8,7 +8,7 @@ import {WorkspaceAlert,WorkspaceFooter} from './everyday-shared';
 import {FinanceWorkspace,type FinanceAction} from './finance-workspace';
 import {LedgerWorkspace,LedgerHomeCard} from './ledger-workspace';
 import {DebtWorkspace,DueSoonCard,RecurringWorkspace} from './commitments-workspace';
-import {SavingWorkspace,WealthWorkspace} from './saving-wealth';
+import {SavingWorkspace,WealthWorkspace,openSavingTab} from './saving-wealth';
 import {EventBudgetWorkspace,SideJobWorkspace} from './sidejob-event';
 import {localDay as todayKey} from '../lib/task-board';
 import {money} from '../lib/everyday';
@@ -74,7 +74,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
   {life.ready&&!life.conflicts.finance?<>
    <div className="wallet-os-page">{view==='home'?home:<>
     <WalletGenZHeading id={view}/>
-    {view==='ledger'&&<LedgerWorkspace notify={notify}/>}
+    {view==='ledger'&&<LedgerWorkspace notify={notify} onOpenWish={()=>{openSavingTab('wish');open('saving');}} onOpenTool={tool=>open(tool)}/>}
     {view==='recurring'&&<RecurringWorkspace notify={notify}/>}
     {view==='debt'&&<DebtWorkspace notify={notify}/>}
     {view==='saving'&&<SavingWorkspace notify={notify}/>}

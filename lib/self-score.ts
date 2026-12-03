@@ -14,6 +14,7 @@ import { kitRows, safetyRows } from './home-book.ts';
 import { KIT_ITEMS } from '../content/home-book.ts';
 import { readCount, readTopics } from './library.ts';
 import { CHECKOUT_KEYS } from './life-spaces.ts';
+import { moneyBadgeCounts } from './money-insights.ts';
 
 export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
@@ -354,6 +355,13 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('money', 'networth-positive', 'Tài sản ròng dương', 'Mốc tài sản ròng gần nhất lớn hơn 0.', nets.length && nets[nets.length - 1].data.net > 0 ? 1 : 0, 1);
   add('money', 'nospend-streak-3', 'Ba ngày không chi', 'Giữ 3 ngày liên tiếp không chi tiêu.', longestStreak(nospendDays), 3);
   add('money', 'method-10', 'Rõ cách trả tiền', 'Ghi cách trả (tiền mặt, chuyển khoản, thẻ, ví) cho 10 khoản chi.', expenses.filter(e => e.data.method).length, 10);
+  // GĐ10.1: danh sách chờ mua và ngân sách tháng.
+  const mb = moneyBadgeCounts(books.money ?? [], today);
+  add('money', 'wish-first', 'Biết chờ trước khi mua', 'Cho món đầu tiên vào Danh sách chờ mua và để luật chờ làm việc.', mb.wishes, 1);
+  add('money', 'wish-drop-1', 'Thoát mua lần đầu', 'Hết giờ chờ và quyết định thôi không mua một món.', mb.dropped, 1);
+  add('money', 'wish-drop-5', 'Năm lần thắng cơn muốn', 'Thôi không mua 5 món sau khi hết giờ chờ.', mb.dropped, 5);
+  add('money', 'wish-kept-1m', 'Giữ lại một triệu', 'Tổng số tiền giữ lại nhờ luật chờ đạt 1.000.000 đ.', mb.escapedTotal, 1_000_000);
+  add('money', 'month-budget-ok', 'Chi tiêu có kỷ luật', 'Có một tháng đã qua tổng chi nằm trong ngân sách tháng.', mb.monthsInBudget, 1);
 
   add('goals', 'goal-3', 'Ba lần chạm đích', 'Đạt 3 mục tiêu.', of<Goal>(books.goals, 'goal').filter(g => g.data.done).length, 3);
 

@@ -1403,6 +1403,31 @@ export function normalizeArticleState(_id: string, day: string | null, data: unk
   return { saved: data.saved, readOn };
 }
 
+// Giai đoạn 10.1 · Ngân sách tổng cho cả tháng và danh sách chờ mua (luật chờ 24/48/72 giờ).
+export type MonthBudget = { limit: number };
+export const MONTH_BUDGET_ID = /^mbudget$/;
+export function normalizeMonthBudget(_id: string, day: string | null, data: unknown): MonthBudget | null {
+  if (day !== null || !obj(data)) return null;
+  const limit = vnd(data.limit);
+  return limit === null ? null : { limit };
+}
+export const WISH_WAITS = [24, 48, 72] as const;
+export type Wish = { name: string; price: number; reason: string; category: typeof EXPENSE_CATEGORIES[number]; waitHours: typeof WISH_WAITS[number]; addedAt: number; decision: 'bought' | 'dropped' | null; decidedOn: string | null; expenseId: string | null };
+export const WISH_ID = /^wl[a-z0-9]{10,32}$/;
+const MS_2020 = 1_577_836_800_000, MS_2100 = 4_102_444_800_000;
+export function normalizeWish(_id: string, day: string | null, data: unknown): Wish | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const name = text(data.name, 80), price = vnd(data.price);
+  if (!name || price === null || !inList(EXPENSE_CATEGORIES, data.category) || !(WISH_WAITS as readonly unknown[]).includes(data.waitHours)) return null;
+  if (!Number.isSafeInteger(data.addedAt) || (data.addedAt as number) < MS_2020 || (data.addedAt as number) > MS_2100) return null;
+  const decision = data.decision == null ? null : data.decision === 'bought' || data.decision === 'dropped' ? data.decision : undefined;
+  if (decision === undefined) return null;
+  const decidedOn = decision === null ? null : validDay(data.decidedOn) ? data.decidedOn : undefined;
+  const expenseId = decision === 'bought' && typeof data.expenseId === 'string' && EXPENSE_ID.test(data.expenseId) ? data.expenseId : null;
+  if (decidedOn === undefined) return null;
+  return { name, price, reason: text(data.reason, 200), category: data.category, waitHours: data.waitHours as Wish['waitHours'], addedAt: data.addedAt as number, decision, decidedOn, expenseId };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1434,6 +1459,8 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       recur: { idPattern: RECUR_ID, maxItems: 60, maxBytes: 900, normalize: normalizeRecur },
       runway: { idPattern: RUNWAY_SETTINGS_ID, maxItems: 1, maxBytes: 200, normalize: normalizeRunwaySettings },
       runwaysnap: { idPattern: RUNWAY_SNAP_ID, maxItems: 600, maxBytes: 80, normalize: normalizeRunwaySnap },
+      mbudget: { idPattern: MONTH_BUDGET_ID, maxItems: 1, maxBytes: 60, normalize: normalizeMonthBudget },
+      wish: { idPattern: WISH_ID, maxItems: 300, maxBytes: 700, normalize: normalizeWish },
     },
   },
   learning: {

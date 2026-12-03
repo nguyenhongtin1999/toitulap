@@ -8,6 +8,13 @@ import { useLifeSpace } from './use-life-space';
 import { EXPENSE_CATEGORIES, EXPENSE_EMOTIONS, INCOME_SOURCES, PAYMENT_METHODS } from '../lib/life-spaces';
 import { EMOTION_LABELS, METHOD_LABELS, amountOf, budgetChange, expenseChange, incomeChange, monthOf, monthRows, monthSummary, shiftMonth, templateChange, templatesOf, vnd, type Expense, type Income, type LedgerRow } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
+import { EmotionNudge, LedgerBudgetTab, LedgerReportTab } from './ledger-insights';
+import { emotionNudge, weeklyBudget } from '../lib/money-insights';
+
+type LedgerTab = 'book' | 'budget' | 'report';
+// Cò or another screen can ask the ledger to open on one tab (same pattern as openSavingTab).
+const opening: { tab: LedgerTab | null } = { tab: null };
+export const openLedgerTab = (tab: LedgerTab) => { opening.tab = tab; };
 
 type Form = { id: string | null; kind: 'expense' | 'income'; amount: string; day: string; category: Expense['category']; source: Income['source']; note: string; method: Expense['method']; emotion: Expense['emotion']; error: string };
 const blank = (kind: Form['kind'], day: string): Form => ({ id: null, kind, amount: '', day, category: 'Ăn uống', source: 'Lương', note: '', method: null, emotion: null, error: '' });
@@ -18,18 +25,22 @@ export function LedgerHomeCard({ onOpen }: { onOpen: () => void }) {
   const money = useLifeSpace('money');
   const today = dayKey(new Date());
   const s = useMemo(() => monthSummary(money.items, monthOf(today), today), [money.items, today]);
+  const week = useMemo(() => weeklyBudget(money.items, today)?.total ?? null, [money.items, today]);
   if (!money.ready) return null;
   return <button type="button" className="ledger-home-card" onClick={onOpen}>
     <span className="ledger-home-kicker">SỔ CHI TIÊU · THÁNG {Number(today.slice(5, 7))}</span>
     <span className="ledger-home-row"><span><small>Đã chi</small><strong>{vnd(s.spent)}</strong></span><span><small>Đã thu</small><strong>{vnd(s.income)}</strong></span></span>
+    {week && <span className="ledger-home-week" data-over={week.remaining < 0 || undefined}>{week.remaining >= 0 ? `Tuần này còn an toàn ${vnd(week.remaining)}` : `Tuần này đã vượt ${vnd(-week.remaining)}`}</span>}
     <span className="ledger-home-note">{s.count ? `${s.count} khoản đã ghi${s.overBudget ? ` · ${s.overBudget} danh mục vượt hạn mức` : ''}` : 'Ghi khoản đầu tiên: “chi 35k cơm trưa”'}<ChevronRight size={16} aria-hidden="true" /></span>
   </button>;
 }
 
-export function LedgerWorkspace({ notify }: { notify: (message: string) => void }) {
+export function LedgerWorkspace({ notify, onOpenWish, onOpenTool }: { notify: (message: string) => void; onOpenWish?: () => void; onOpenTool?: (tool: string) => void }) {
   const money = useLifeSpace('money');
   const today = dayKey(new Date());
   const [month, setMonth] = useState(monthOf(today));
+  const [tab, setTab] = useState<LedgerTab>(() => { const t = opening.tab ?? 'book'; opening.tab = null; return t; });
+  const [nudge, setNudge] = useState<string | null>(null);
   const [form, setForm] = useState<Form | null>(null);
   const [limitFor, setLimitFor] = useState<{ category: Expense['category']; value: string } | null>(null);
   const [templateForm, setTemplateForm] = useState<{ name: string; amount: string; category: Expense['category']; error: string } | null>(null);
@@ -46,7 +57,11 @@ export function LedgerWorkspace({ notify }: { notify: (message: string) => void 
     const change = form.kind === 'expense'
       ? expenseChange(form.id, form.day, { amount, category: form.category, note: form.note.trim(), method: form.method, emotion: form.emotion })
       : incomeChange(form.id, form.day, { amount, source: form.source, note: form.note.trim() });
-    if (apply([change], form.id ? 'Đã lưu thay đổi.' : `Đã ghi ${form.kind === 'expense' ? 'khoản chi' : 'khoản thu'} ${vnd(amount)}.`)) setForm(null);
+    if (apply([change], form.id ? 'Đã lưu thay đổi.' : `Đã ghi ${form.kind === 'expense' ? 'khoản chi' : 'khoản thu'} ${vnd(amount)}.`)) {
+      // Chỉ nhắc sau khi GHI MỚI một khoản lớn lúc tâm trạng xuống; khoản chi đã lưu xong rồi.
+      if (!form.id && form.kind === 'expense') setNudge(emotionNudge({ amount, emotion: form.emotion }));
+      setForm(null);
+    }
   };
   const edit = (row: LedgerRow) => setForm(row.kind === 'expense'
     ? { ...blank('expense', row.day), id: row.id, amount: String(row.amount), category: (row.data as Expense).category, note: (row.data as Expense).note, method: (row.data as Expense).method, emotion: (row.data as Expense).emotion }
@@ -65,7 +80,12 @@ export function LedgerWorkspace({ notify }: { notify: (message: string) => void 
       <div><small>Đã thu</small><strong>{vnd(summary.income)}</strong><em>{summary.income || summary.spent ? `Chênh lệch ${summary.income - summary.spent >= 0 ? '+' : '−'}${vnd(Math.abs(summary.income - summary.spent))}` : 'Chưa có khoản nào'}</em></div>
       {summary.days > 0 && summary.spent > 0 && <p>Trung bình {vnd(summary.dailyAverage)} mỗi ngày.</p>}
     </section>
+    <div className="commit-tabs records-tabs ledger-tabs" role="tablist" aria-label="Phần của Sổ chi tiêu">{([['book', 'Khoản đã ghi'], ['budget', 'Ngân sách'], ['report', 'Phân tích']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+    {tab === 'budget' && <LedgerBudgetTab items={money.items} month={month} summary={summary} today={today} apply={apply} onEditLimit={(category, limit) => setLimitFor({ category, value: limit ? String(limit) : '' })} />}
+    {tab === 'report' && <LedgerReportTab items={money.items} month={month} today={today} notify={notify} onOpenTool={onOpenTool} />}
+    {tab === 'book' && <>
     {month === monthOf(today) && <QuickLog today={today} />}
+    {nudge && <EmotionNudge text={nudge} onClose={() => setNudge(null)} onOpenWish={onOpenWish ? () => { setNudge(null); onOpenWish(); } : undefined} />}
     <div className="ledger-actions"><button type="button" className="life-secondary" onClick={() => setForm(blank('expense', today))}><ArrowUpRight size={17} aria-hidden="true" />Ghi chi</button><button type="button" className="life-secondary" onClick={() => setForm(blank('income', today))}><ArrowDownLeft size={17} aria-hidden="true" />Ghi thu</button></div>
 
     {month === monthOf(today) && <section className="ledger-templates" aria-labelledby="ledger-templates-title"><h3 id="ledger-templates-title">Chi lặp lại · một chạm</h3>
@@ -73,18 +93,14 @@ export function LedgerWorkspace({ notify }: { notify: (message: string) => void 
       {templates.length > 0 && <p className="life-caption">Chạm một mẫu để ghi ngay hôm nay. Mẫu dùng nhiều xếp trước; sửa hoặc xoá mẫu trong “Mẫu mới”.</p>}
     </section>}
 
-    <section className="ledger-categories" aria-labelledby="ledger-cat-title"><header><h3 id="ledger-cat-title">Theo danh mục</h3><button type="button" className="life-text-button" onClick={() => setLimitFor({ category: 'Ăn uống', value: '' })}><Target size={15} aria-hidden="true" />Đặt hạn mức</button></header>
-      {summary.categories.length ? <ul>{summary.categories.map(row => { const pct = row.limit ? Math.min(100, Math.round(row.spent / row.limit * 100)) : Math.round(row.share * 100); const over = row.limit !== null && row.spent > row.limit; return <li key={row.category}><button type="button" onClick={() => setLimitFor({ category: row.category, value: row.limit ? String(row.limit) : '' })}>
-        <span><strong>{row.category}</strong><small>{vnd(row.spent)}{row.limit ? ` / ${vnd(row.limit)}` : ` · ${Math.round(row.share * 100)}%`}</small></span>
-        <i className="ledger-bar" data-over={over || undefined} data-limit={row.limit ? true : undefined}><b style={{ width: pct + '%' }} /></i>
-        {over && <em>Vượt {vnd(row.spent - row.limit!)}</em>}
-      </button></li>; })}</ul> : <p className="life-caption">Chưa có khoản chi trong tháng này.</p>}
-    </section>
+    {summary.overBudget > 0 && <button type="button" className="ledger-over-link" onClick={() => setTab('budget')}><Target size={15} aria-hidden="true" />{summary.overBudget} danh mục đã vượt hạn mức · Xem Ngân sách</button>}
 
     <section className="ledger-days" aria-label="Các khoản trong tháng">{days.map(group => <div key={group.day} className="ledger-day"><h4><span>{dayLabel(group.day, today)}</span>{group.spent > 0 && <small>−{vnd(group.spent)}</small>}</h4>
       <ul>{group.rows.map(row => <li key={row.id}><button type="button" onClick={() => edit(row)} data-kind={row.kind}><span><strong>{cap(row.title)}</strong>{row.detail && <small>{row.detail}</small>}</span><b>{row.kind === 'expense' ? '−' : '+'}{vnd(row.amount)}</b></button></li>)}</ul></div>)}</section>
 
-    <LifeSyncCard space={money} what="sổ chi tiêu" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
+    </>}
+
+    <LifeSyncCard space={money} what="sổ chi tiêu" stored="Thu chi, hạn mức, ngân sách tháng, mẫu chi, hóa đơn, đăng ký, trả góp, nợ, hũ tiết kiệm và danh sách chờ mua" notify={notify} />
 
     {form && <LifeDialog title={form.id ? 'Sửa khoản' : form.kind === 'expense' ? 'Ghi khoản chi' : 'Ghi khoản thu'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{form.id ? <button type="button" className="life-secondary" onClick={() => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá khoản này.')) setForm(null); }}>Xoá</button> : <button type="button" className="life-secondary" onClick={() => setForm(null)}>Huỷ</button>}<button type="button" className="life-primary" onClick={saveForm}>Lưu</button></div>}>
       {!form.id && <div className="life-chips" role="group" aria-label="Loại khoản">{(['expense', 'income'] as const).map(k => <button type="button" key={k} className={form.kind === k ? 'selected' : ''} aria-pressed={form.kind === k} onClick={() => setForm({ ...form, kind: k })}>{k === 'expense' ? 'Khoản chi' : 'Khoản thu'}</button>)}</div>}

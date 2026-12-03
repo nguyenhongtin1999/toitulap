@@ -54,6 +54,7 @@ import {ProgressWorkspace} from "../components/progress-workspace";
 import {openHealthTab} from "../components/health-records";
 import {openHomeBookTab} from "../components/home-book";
 import {openSavingTab, openWealthTab} from "../components/saving-wealth";
+import {openLedgerTab} from "../components/ledger-workspace";
 import {openRecurringTab} from "../components/commitments-workspace";
 import type {HousingTarget} from '../lib/housing-types';
 import {MovingWorkspace} from "../components/moving-workspace";
@@ -1837,7 +1838,8 @@ function HomePage() {
 
   // Links from Lộ trình 30 ngày and Nhìn lại to the right place in another app.
   const openLifeTarget = (app: string, view?: string) => {
-    if (app === 'money' && view === 'bigbuy') { openSavingTab('bigbuy'); openMiniApp('money', 'saving'); }
+    if (app === 'money' && (view === 'bigbuy' || view === 'wish')) { openSavingTab(view); openMiniApp('money', 'saving'); }
+    else if (app === 'money' && (view === 'ledger-budget' || view === 'ledger-report')) { openLedgerTab(view === 'ledger-budget' ? 'budget' : 'report'); openMiniApp('money', 'ledger'); }
     else if (app === 'money' && (view === 'cashplan' || view === 'moneyyear' || view === 'runway')) { openWealthTab(view === 'runway' ? 'runway' : 'cashplan'); openMiniApp('money', 'wealth'); }
     else if (app === 'money' && view === 'recurring-auto') { openRecurringTab('auto'); openMiniApp('money', 'recurring'); }
     else if (app === 'money') openMiniApp('money', view);
@@ -2865,7 +2867,7 @@ function HomePage() {
 
     if (id === "pack") return <PackingWorkspace key={`pack:${account.session.account?.id||'guest'}`} initialItem={packingLaunch} onLaunchHandled={()=>setPackingLaunch(null)} initialTrip={packingTripLaunch} onTripHandled={()=>setPackingTripLaunch(null)} notify={setToast} onTask={(title,source)=>proposeTasks([title],source)}/>;
 
-    if (id === "pausebuy") return <PauseBuyWorkspace onOpenBudget={()=>openMiniApp('money','budget')} key={`pausebuy:${account.session.account?.id||'guest'}`} notify={setToast}/>;
+    if (id === "pausebuy") return <PauseBuyWorkspace onOpenBudget={()=>openMiniApp('money','budget')} onOpenWish={()=>{openSavingTab('wish');openMiniApp('money','saving');}} key={`pausebuy:${account.session.account?.id||'guest'}`} notify={setToast}/>;
 
     if (id === "roommate") return <RoommateWorkspace topics={roommateTopics} agreements={roommateAgreements} onToggle={toggleRoommateAgreement} onDraft={draftRoommateMessage} onBills={()=>openMiniApp("money","bill")} onChores={()=>openMiniApp("homecare",undefined,undefined,undefined,{houseView:"chores"})} onExport={() => exportToolText("toi-tu-lap-quy-uoc-o-ghep.txt",checklistText("Quy ước ở ghép",roommateTopics.map(t=>t.title),roommateTopics.filter(t=>roommateAgreements.includes(t.id)).map(t=>t.title),"Bản ghi riêng theo lời bạn; chưa phải xác nhận của người ở cùng."))}/>;
 

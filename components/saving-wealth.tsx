@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CalendarCheck, Landmark, PiggyBank, Plus, RefreshCw, ShoppingBag, TrendingDown, TrendingUp } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
@@ -9,6 +9,7 @@ import { amountOf, vnd } from '../lib/ledger';
 import { dayKey, monthGrid } from '../lib/habits';
 import { addToPurchase, etaLabel, purchaseChange, purchaseViews, type PurchaseView } from '../lib/money-plans';
 import { CashPlanPanel, RunwayPanel } from './cash-plan-panels';
+import { WishList } from './wish-list';
 import { ASSET_LABELS, INVEST_LABELS, RETIRE_DEFAULT_AGE, assetChange, c52Target, c52Views, deleteInvest, investChange, investValueChange, investViews, markWeek, mondayOf, netWorth, newC52, noSpendView, renewSaving, retireChange, retirementPlan, snapshotChange, snapshots, toggleNoSpend, weekAmount } from '../lib/money-more';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -18,18 +19,21 @@ const k = (n: number) => n >= 1_000_000 ? `${String(Math.round(n / 100_000) / 10
 const pct = (n: number) => String(n).replace('.', ',') + '%';
 const Footer = ({ onDelete, onCancel, onSave, saveLabel = 'Lưu' }: { onDelete?: () => void; onCancel: () => void; onSave: () => void; saveLabel?: string }) => <div className="life-actions">{onDelete ? <button type="button" className="life-secondary" onClick={onDelete}>Xoá</button> : <button type="button" className="life-secondary" onClick={onCancel}>Huỷ</button>}<button type="button" className="life-primary" onClick={onSave}>{saveLabel}</button></div>;
 function Tabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (t: T) => void }) {
-  return <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={value === id} onClick={() => onChange(id)}>{label}</button>)}</div>;
+  // Keep the chosen tab visible when the row scrolls sideways (e.g. opened straight on "Chờ mua").
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => { const box = row.current, tab = box?.querySelector<HTMLElement>('[aria-selected="true"]'); if (!box || !tab) return; const a = box.getBoundingClientRect(), b = tab.getBoundingClientRect(); if (b.left < a.left || b.right > a.right) box.scrollLeft += b.left - a.left - 12; }, [value]);
+  return <div ref={row} className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={value === id} onClick={() => onChange(id)}>{label}</button>)}</div>;
 }
 function useMoney(notify: (m: string) => void) {
   const space = useLifeSpace('money');
   const apply = (changes: LifeChange[], done: string) => { const r = space.apply(changes); notify(r.ok ? done : r.reason); return r.ok; };
   return { space, apply, items: space.items as readonly LifeItem[] };
 }
-const Sync = ({ space, notify }: { space: ReturnType<typeof useLifeSpace>; notify: (m: string) => void }) => <LifeSyncCard space={space} what="sổ tiền" stored="Chi tiêu, khoản thu, hóa đơn, nợ, hũ, ngày không chi, thử thách tiết kiệm, tài sản, đầu tư, hưu trí, ca làm thêm và ngân sách sự kiện" notify={notify} />;
+const Sync = ({ space, notify }: { space: ReturnType<typeof useLifeSpace>; notify: (m: string) => void }) => <LifeSyncCard space={space} what="sổ tiền" stored="Chi tiêu, khoản thu, hóa đơn, nợ, hũ, ngày không chi, thử thách tiết kiệm, danh sách chờ mua, tài sản, đầu tư, hưu trí, ca làm thêm và ngân sách sự kiện" notify={notify} />;
 const Stat = ({ label, value, tone }: { label: string; value: ReactNode; tone?: string }) => <span data-tone={tone}><small>{label}</small><strong>{value}</strong></span>;
 
-// ---------- Tiết kiệm: ngày không chi, thử thách 52 tuần & mua món lớn ----------
-type SavingTab = 'nospend' | 'c52' | 'bigbuy';
+// ---------- Tiết kiệm: ngày không chi, thử thách 52 tuần, mua món lớn & danh sách chờ mua ----------
+type SavingTab = 'nospend' | 'c52' | 'bigbuy' | 'wish';
 // A card elsewhere (Cò gợi ý) can ask this screen to open on one tab.
 const opening: { tab: SavingTab | null } = { tab: null };
 export const openSavingTab = (tab: SavingTab) => { opening.tab = tab; };
@@ -49,7 +53,8 @@ export function SavingWorkspace({ notify }: { notify: (m: string) => void }) {
     if (apply([newC52({ mode: setup.mode, base, jarId: setup.jarId || null, autoRecord: !!setup.jarId && setup.auto, startDate: mondayOf(today), marked: [] })], 'Đã bắt đầu thử thách 52 tuần.')) setSetup(null);
   };
   return <section className="life-records money-more" aria-label="Tiết kiệm">
-    <Tabs tabs={[['nospend', 'Ngày không chi'], ['c52', 'Thử thách 52 tuần'], ['bigbuy', 'Mua món lớn']]} value={tab} onChange={setTab} />
+    <Tabs tabs={[['nospend', 'Ngày không chi'], ['c52', 'Thử thách 52 tuần'], ['bigbuy', 'Mua món lớn'], ['wish', 'Chờ mua']]} value={tab} onChange={setTab} />
+    {tab === 'wish' && <WishList items={items} apply={apply} today={today} notify={notify} />}
     {tab === 'nospend' && <>
       <div className="records-card mm-hero"><CalendarCheck size={22} aria-hidden="true" /><div className="money-stats"><Stat label="Chuỗi hiện tại" value={`${ns.streak} ngày`} /><Stat label="Kỷ lục" value={`${ns.best} ngày`} /><Stat label={`Tháng ${m + 1}`} value={`${ns.thisMonth} ngày`} /></div></div>
       <button type="button" className={ns.todayMarked ? 'life-secondary commit-add' : 'life-primary commit-add'} onClick={() => apply([toggleNoSpend(items, today)], ns.todayMarked ? 'Đã bỏ đánh dấu hôm nay.' : 'Tuyệt, thêm một ngày không chi tiêu.')}>{ns.todayMarked ? 'Bỏ đánh dấu hôm nay' : 'Hôm nay không chi tiêu'}</button>

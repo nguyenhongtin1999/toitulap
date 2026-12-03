@@ -14,6 +14,7 @@ import { purchaseViews } from './money-plans.ts';
 import { cashForecast, moneyYear, processRecurring } from './cash-plan.ts';
 import { deepCleanViews } from './home-more.ts';
 import { calmWeek } from './calm.ts';
+import { weeklyBudget, wishViews } from './money-insights.ts';
 
 type Row<T> = { id: string; day: string | null; data: T };
 const of = <T>(items: readonly LifeItem[] | undefined, kind: string): Row<T>[] => (items ?? []).filter(item => item.kind === kind).map(item => ({ id: item.id, day: item.day, data: item.data as unknown as T }));
@@ -27,7 +28,7 @@ export type CoachBooks = ScoreBooks & Partial<Record<'kitchen' | 'coach' | 'peop
 export type Suggestion = { key: string; tone: 'good' | 'warn' | 'info'; title: string; text: string; target: { app: string; view?: string } | null };
 
 // ---- Gợi ý thông minh ----
-export function smartSuggestions(b: CoachBooks, today: string): Suggestion[] {
+export function smartSuggestions(b: CoachBooks, today: string, nowMs = Date.now()): Suggestion[] {
   const out: Suggestion[] = [];
   const habits = of<Habit>(b.habits, 'habit'), checks = of<{ habitId: string }>(b.habits, 'check');
   const checksByDay = new Map<string, number>();
@@ -59,7 +60,13 @@ export function smartSuggestions(b: CoachBooks, today: string): Suggestion[] {
   // 4) Ngân sách sắp chạm.
   const budgets = of<CategoryBudget>(b.money, 'budget');
   const near = budgets.map(x => ({ cat: x.data.category, limit: x.data.limit, spent: [...expenses].filter(e => e.day!.startsWith(month) && e.data.category === x.data.category).reduce((s, e) => s + e.data.amount, 0) })).filter(x => x.spent >= x.limit * 0.8).sort((a, c) => c.spent / c.limit - a.spent / a.limit)[0];
-  if (near) out.push({ key: `budget-${near.cat}`, tone: 'warn', title: near.spent > near.limit ? `“${near.cat}” đã vượt ngân sách` : `“${near.cat}” đã dùng ${Math.round(near.spent / near.limit * 100)}% ngân sách`, text: `${vnd(near.spent)} / ${vnd(near.limit)} trong tháng. ${near.spent > near.limit ? 'Tạm dừng các khoản không cần thiết ở nhóm này tới cuối tháng.' : `Còn ${vnd(near.limit - near.spent)} cho ${diff(today, new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).toISOString().slice(0, 10))} ngày còn lại.`}`, target: { app: 'money', view: 'budget' } });
+  if (near) out.push({ key: `budget-${near.cat}`, tone: 'warn', title: near.spent > near.limit ? `“${near.cat}” đã vượt ngân sách` : `“${near.cat}” đã dùng ${Math.round(near.spent / near.limit * 100)}% ngân sách`, text: `${vnd(near.spent)} / ${vnd(near.limit)} trong tháng. ${near.spent > near.limit ? 'Tạm dừng các khoản không cần thiết ở nhóm này tới cuối tháng.' : `Còn ${vnd(near.limit - near.spent)} cho ${diff(today, new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).toISOString().slice(0, 10))} ngày còn lại.`}`, target: { app: 'money', view: 'ledger-budget' } });
+  // 4b) Ngân sách tuần (GĐ10.1): đã vượt phần của tuần, hoặc đã dùng từ 80% khi tuần chưa hết.
+  const week = weeklyBudget(b.money ?? [], today);
+  if (week?.total && (week.total.pace === 'over' || week.total.pace === 'ahead' && week.total.spent >= week.total.allocation * 0.8 && week.daysLeft >= 2)) out.push({ key: 'week-budget', tone: week.total.pace === 'over' ? 'warn' : 'info', title: week.total.pace === 'over' ? 'Tuần này đã vượt phần ngân sách' : 'Tuần này đang chi nhanh hơn nhịp', text: `Đã chi ${vnd(week.total.spent)} trên ${vnd(week.total.allocation)} dành cho tuần này (${short(week.from)}–${short(week.to)}). ${week.total.pace === 'over' ? 'Mấy ngày còn lại ưu tiên khoản thiết yếu là đủ.' : `Còn ${week.daysLeft} ngày, mỗi ngày khoảng ${vnd(week.total.perDay)} là vừa.`}`, target: { app: 'money', view: 'ledger-budget' } });
+  // 4c) Món trong Danh sách chờ mua đã hết giờ chờ.
+  const readyWishes = wishViews(b.money ?? [], nowMs).filter(v => !v.wish.decision && v.ready);
+  if (readyWishes.length) out.push({ key: 'wish-ready', tone: 'info', title: readyWishes.length === 1 ? `“${readyWishes[0]!.wish.name}” đã hết giờ chờ` : `${readyWishes.length} món đã hết giờ chờ`, text: 'Giờ là lúc quyết: vẫn thấy cần thì mua, không còn muốn thì bấm “Thôi” để giữ lại tiền.', target: { app: 'money', view: 'wish' } });
   // 5) Nước 7 ngày qua thấp.
   const water = new Map<string, number>();
   for (const w of b.water ?? []) if (w.day >= addDays(today, -7) && w.day < today) water.set(w.day, (water.get(w.day) ?? 0) + w.ml);
@@ -141,7 +148,7 @@ export function runRules(b: CoachBooks, state: AutoState, pantry: readonly Pantr
   if (state.rules.budgetCut) {
     const expenses = of<Expense>(b.money, 'expense').filter(e => e.day!.startsWith(month));
     const worst = of<CategoryBudget>(b.money, 'budget').map(x => ({ cat: x.data.category, limit: x.data.limit, spent: expenses.filter(e => e.data.category === x.data.category).reduce((s, e) => s + e.data.amount, 0) })).filter(x => x.limit > 0 && x.spent >= x.limit * 0.8).sort((a, c) => c.spent / c.limit - a.spent / a.limit)[0];
-    if (worst) { const over = worst.spent >= worst.limit; notices.push({ rule: 'budgetCut', key: `budgetCut|${month}|${worst.cat}|${over ? 'over' : 'near'}`, message: over ? `“${worst.cat}” đã vượt ngân sách: ${vnd(worst.spent)} / ${vnd(worst.limit)}. Tạm dừng khoản không cần thiết ở nhóm này tới cuối tháng.` : `“${worst.cat}” đã dùng ${Math.round(worst.spent / worst.limit * 100)}% ngân sách tháng, còn ${vnd(worst.limit - worst.spent)}.`, target: { app: 'money', view: 'budget' } }); }
+    if (worst) { const over = worst.spent >= worst.limit; notices.push({ rule: 'budgetCut', key: `budgetCut|${month}|${worst.cat}|${over ? 'over' : 'near'}`, message: over ? `“${worst.cat}” đã vượt ngân sách: ${vnd(worst.spent)} / ${vnd(worst.limit)}. Tạm dừng khoản không cần thiết ở nhóm này tới cuối tháng.` : `“${worst.cat}” đã dùng ${Math.round(worst.spent / worst.limit * 100)}% ngân sách tháng, còn ${vnd(worst.limit - worst.spent)}.`, target: { app: 'money', view: 'ledger-budget' } }); }
   }
   if (state.rules.pantryShopping) {
     const pending = new Set(shopping.filter(s => !s.bought && !s.deletedAt).map(s => s.title.trim().toLowerCase()));
