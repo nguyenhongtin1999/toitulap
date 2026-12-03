@@ -10,6 +10,7 @@ import { amountOf, vnd } from '../lib/ledger';
 import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, debtOrder, debtViews, dueSoon, installmentChange, installmentDue, jarChange, jarViews, monthlyCommitments, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type Debt, type DebtView, type DueState, type Installment, type JarView, type SubView, type Subscription } from '../lib/commitments';
 import { dayKey } from '../lib/habits';
 import { cardChange, cardLabel, cardTotals, cardViews, payCard, type CardView } from '../lib/money-plans';
+import { RecurAutoTab, RecurringRunner } from './cash-plan-panels';
 import { garageDue } from '../lib/vehicle-book';
 import { homeDue } from '../lib/home-book';
 import { papersDue } from '../lib/papers-book';
@@ -53,7 +54,7 @@ const Footer = ({ onDelete, onCancel, onSave, saveLabel = 'Lưu' }: { onDelete?:
 const copy = (value: string, what: string, notify: Notify) => { void navigator.clipboard?.writeText(value).then(() => notify(`Đã chép ${what}.`), () => notify('Chưa chép được. Giữ ngón tay lên chữ để chọn.')); };
 
 // ---------------------------------------------------------------- Hóa đơn & định kỳ
-type RecurringTab = 'bill' | 'sub' | 'inst' | 'card';
+type RecurringTab = 'bill' | 'sub' | 'inst' | 'card' | 'auto';
 // A card elsewhere (Sắp đến hạn) can ask this screen to open on one tab.
 const opening: { tab: RecurringTab | null } = { tab: null };
 export const openRecurringTab = (tab: RecurringTab) => { opening.tab = tab; };
@@ -71,7 +72,7 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
   const [inst, setInst] = useState<InstForm | null>(null);
   const [paying, setPaying] = useState<{ view: BillView; amount: string } | null>(null);
   if (!money.ready) return <p role="status">Đang mở hóa đơn…</p>;
-  const counts = { bill: m.bills.length, sub: m.subs.filter(v => v.sub.status !== 'cancelled').length, inst: m.insts.filter(v => v.next).length, card: money.items.filter(i => i.kind === 'ccard' && (i.data as { debt: number }).debt > 0).length };
+  const counts = { bill: m.bills.length, sub: m.subs.filter(v => v.sub.status !== 'cancelled').length, inst: m.insts.filter(v => v.next).length, card: money.items.filter(i => i.kind === 'ccard' && (i.data as { debt: number }).debt > 0).length, auto: money.items.filter(i => i.kind === 'recur' && (i.data as { active: boolean }).active).length };
 
   const saveBill = () => {
     if (!bill) return;
@@ -101,7 +102,7 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
       <div><small>Tháng này còn phải trả</small><strong>{vnd(m.unpaid)}</strong><em>{m.unpaidCount ? `${m.unpaidCount} khoản chưa đánh dấu` : 'Không còn khoản nào'}</em></div>
       <div><small>Cố định mỗi tháng</small><strong>{vnd(m.fixed)}</strong><em>Hóa đơn, đăng ký và trả góp</em></div>
     </section>
-    <div className="commit-tabs" role="tablist" aria-label="Loại khoản">{([['bill', 'Hóa đơn'], ['sub', 'Đăng ký'], ['inst', 'Trả góp'], ['card', 'Thẻ tín dụng']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{counts[id] > 0 && <small>{counts[id]}</small>}</button>)}</div>
+    <div className="commit-tabs is-scroll" role="tablist" aria-label="Loại khoản">{([['bill', 'Hóa đơn'], ['sub', 'Đăng ký'], ['inst', 'Trả góp'], ['card', 'Thẻ tín dụng'], ['auto', 'Tự ghi']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{counts[id] > 0 && <small>{counts[id]}</small>}</button>)}</div>
     {undoBar}
 
     {tab === 'bill' && <section aria-label="Hóa đơn hằng tháng">
@@ -148,6 +149,8 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
     </section>}
 
     {tab === 'card' && <CardsTab items={money.items} today={today} apply={apply} />}
+    {tab === 'auto' && <RecurAutoTab items={money.items} today={today} apply={apply} />}
+    <RecurringRunner />
 
     <LifeSyncCard space={money} what="hóa đơn và các khoản định kỳ" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
 

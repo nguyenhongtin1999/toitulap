@@ -1222,6 +1222,33 @@ export function normalizeMeTime(_id: string, day: string | null, data: unknown):
   return activity ? { activity, minutes: data.minutes as number, note: text(data.note, 200) } : null;
 }
 
+// Thu/chi định kỳ tự ghi (ported from recurring_items): lương, phí tự trừ… Đến kỳ thì tự ghi
+// thành khoản thu/chi thật (mode auto) hoặc chờ bạn xác nhận (mode confirm).
+export type RecurItem = { kind: 'expense' | 'income'; title: string; amount: number; category: string; note: string; frequency: 'monthly' | 'weekly'; dayOfMonth: number | null; weekday: number | null; nextDate: string; mode: 'auto' | 'confirm'; active: boolean; lastDate: string | null };
+export const RECUR_ID = /^rc[a-z0-9]{10,32}$/;
+export function normalizeRecur(_id: string, day: string | null, data: unknown): RecurItem | null {
+  if (day !== null || !obj(data) || (data.kind !== 'expense' && data.kind !== 'income') || (data.frequency !== 'monthly' && data.frequency !== 'weekly') || (data.mode !== 'auto' && data.mode !== 'confirm') || !validDay(data.nextDate)) return null;
+  const title = text(data.title, 80), amount = vnd(data.amount), lastDate = optDay(data.lastDate);
+  const category = data.kind === 'income' ? (inList(INCOME_SOURCES, data.category) ? data.category : null) : (inList(EXPENSE_CATEGORIES, data.category) ? data.category : null);
+  if (!title || amount === null || !category || lastDate === undefined) return null;
+  const dayOfMonth = data.frequency === 'monthly' ? (Number.isInteger(data.dayOfMonth) && (data.dayOfMonth as number) >= 1 && (data.dayOfMonth as number) <= 28 ? data.dayOfMonth as number : null) : null;
+  const weekday = data.frequency === 'weekly' ? (Number.isInteger(data.weekday) && (data.weekday as number) >= 0 && (data.weekday as number) <= 6 ? data.weekday as number : null) : null;
+  if (data.frequency === 'monthly' ? dayOfMonth === null : weekday === null) return null;
+  return { kind: data.kind, title, amount, category, note: text(data.note, 200), frequency: data.frequency, dayOfMonth, weekday, nextDate: data.nextDate, mode: data.mode, active: data.active !== false, lastDate };
+}
+
+// Đường băng tài chính (ported from runway_settings / runway_history): cài đặt và một mốc mỗi tháng.
+export type RunwaySettings = { factor: 100 | 80 | 50; cutPercent: number; goalMonths: number };
+export const RUNWAY_SETTINGS_ID = /^rw-settings$/, RUNWAY_SNAP_ID = /^rw-(\d{4})(0[1-9]|1[0-2])$/;
+export function normalizeRunwaySettings(_id: string, day: string | null, data: unknown): RunwaySettings | null {
+  if (day !== null || !obj(data) || (data.factor !== 100 && data.factor !== 80 && data.factor !== 50)) return null;
+  if (!Number.isInteger(data.cutPercent) || (data.cutPercent as number) < 0 || (data.cutPercent as number) > 90 || !Number.isInteger(data.goalMonths) || (data.goalMonths as number) < 1 || (data.goalMonths as number) > 60) return null;
+  return { factor: data.factor, cutPercent: data.cutPercent as number, goalMonths: data.goalMonths as number };
+}
+export function normalizeRunwaySnap(_id: string, day: string | null, data: unknown): { months: number } | null {
+  return day === null && obj(data) && typeof data.months === 'number' && Number.isFinite(data.months) && data.months >= 0 && data.months <= 9999 ? { months: Math.round(data.months * 10) / 10 } : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1250,6 +1277,9 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       eventitem: { idPattern: EVENT_ITEM_ID, maxItems: 2000, maxBytes: 200, normalize: normalizeEventItem },
       ccard: { idPattern: CREDIT_CARD_ID, maxItems: 20, maxBytes: 6000, normalize: normalizeCreditCard },
       bigbuy: { idPattern: BIG_PURCHASE_ID, maxItems: 50, maxBytes: 16000, normalize: normalizeBigPurchase },
+      recur: { idPattern: RECUR_ID, maxItems: 60, maxBytes: 900, normalize: normalizeRecur },
+      runway: { idPattern: RUNWAY_SETTINGS_ID, maxItems: 1, maxBytes: 200, normalize: normalizeRunwaySettings },
+      runwaysnap: { idPattern: RUNWAY_SNAP_ID, maxItems: 600, maxBytes: 80, normalize: normalizeRunwaySnap },
     },
   },
   learning: {

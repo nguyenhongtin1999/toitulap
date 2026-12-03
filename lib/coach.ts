@@ -11,6 +11,7 @@ import { screenLimit } from './quit.ts';
 import { billViews } from './commitments.ts';
 import { commitId, commitLine } from './week-commit.ts';
 import { purchaseViews } from './money-plans.ts';
+import { cashForecast, moneyYear, processRecurring } from './cash-plan.ts';
 
 type Row<T> = { id: string; day: string | null; data: T };
 const of = <T>(items: readonly LifeItem[] | undefined, kind: string): Row<T>[] => (items ?? []).filter(item => item.kind === kind).map(item => ({ id: item.id, day: item.day, data: item.data as unknown as T }));
@@ -20,7 +21,7 @@ const short = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5
 const avg = (xs: number[]) => xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null;
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export type CoachBooks = ScoreBooks & Partial<Record<'kitchen' | 'coach' | 'people' | 'quit' | 'goals' | 'learning' | 'home', readonly LifeItem[]>>;
+export type CoachBooks = ScoreBooks & Partial<Record<'kitchen' | 'coach' | 'people' | 'quit' | 'goals' | 'learning' | 'home' | 'papers' | 'garage', readonly LifeItem[]>>;
 export type Suggestion = { key: string; tone: 'good' | 'warn' | 'info'; title: string; text: string; target: { app: string; view?: string } | null };
 
 // ---- Gợi ý thông minh ----
@@ -97,6 +98,15 @@ export function smartSuggestions(b: CoachBooks, today: string): Suggestion[] {
   if ((weekday === 1 || weekday === 2) && commits.length && !commits.some(c => c.id === commitId(monday))) out.push({ key: 'commit-week', tone: 'info', title: 'Viết cam kết cho tuần này', text: 'Một câu cụ thể, một mảng muốn giữ. Cuối tuần điểm của mảng đó cho biết bạn đã giữ lời chưa.', target: { app: 'progress', view: 'week' } });
   // 14) Kế hoạch mua món lớn chậm hơn nhịp đã đặt từ một tháng tiền góp trở lên.
   for (const v of purchaseViews(b.money ?? [], today)) if (!v.bought && !v.ready && v.behind >= v.p.monthly) { out.push({ key: `bigbuy-${v.id}`, tone: 'info', title: `“${v.p.name}” chậm nhịp ${vnd(v.behind)}`, text: `Theo kế hoạch ${vnd(v.p.monthly)} mỗi tháng, đến nay nên có ${vnd(v.expected)}; bạn đang có ${vnd(v.saved)}. Góp thêm hoặc dời ngày dự kiến cho vừa sức.`, target: { app: 'money', view: 'bigbuy' } }); break; }
+  // 16) Thu/chi định kỳ đang chờ xác nhận.
+  const waiting = processRecurring(b.money ?? [], today).pending;
+  if (waiting.length) out.push({ key: 'recur-confirm', tone: 'info', title: `${waiting.length} khoản định kỳ chờ xác nhận`, text: `${waiting.slice(0, 3).map(w => w.row.r.title).join(', ')} đã tới kỳ. Ghi hoặc bỏ qua để sổ đúng.`, target: { app: 'money', view: 'recurring-auto' } });
+  // 17) Dự báo 30 ngày có ngày số dư xuống dưới 0 (chỉ khi đã có số dư tiền mặt, tài khoản).
+  const fc = cashForecast(b.money ?? [], today);
+  if (fc.hasBalance && fc.firstNegative) out.push({ key: 'cash-negative', tone: 'warn', title: `Dự báo hụt tiền ngày ${Number(fc.firstNegative.slice(8, 10))}/${Number(fc.firstNegative.slice(5, 7))}`, text: `Theo số dư hiện có, mức chi thường ngày và các khoản sắp đến hạn, số dư có thể xuống dưới 0. Xem Lịch tiền để biết khoản nào nặng nhất.`, target: { app: 'money', view: 'cashplan' } });
+  // 18) Tháng tới nặng tiền (từ 1,5 lần mức trung bình 12 tháng trở lên).
+  const year = moneyYear(b, today);
+  if (year.heavyNext) out.push({ key: 'heavy-month', tone: 'info', title: `Tháng ${Number(year.heavyNext.month.slice(5, 7))} nặng tiền: ${vnd(year.heavyNext.total)}`, text: `Cao hơn hẳn mức trung bình ${vnd(year.avg)} mỗi tháng của 12 tháng tới. Để dành dần từ tháng này cho nhẹ.`, target: { app: 'money', view: 'moneyyear' } });
   // 15) Từ thứ Năm, tuần này chưa có khoảng nào cho mình (chỉ khi đã từng ghi).
   const meTimes = (b.mood ?? []).filter(i => i.kind === 'metime');
   if ((weekday === 0 || weekday >= 4) && meTimes.length && !meTimes.some(m => m.day! >= monday)) out.push({ key: 'metime-none', tone: 'info', title: 'Tuần này chưa có khoảng nào cho mình', text: 'Mười phút đi dạo, nghe nhạc hay ngồi yên cũng tính. Ghi lại để thấy tuần mình có chỗ thở.', target: { app: 'mood', view: 'joy' } });

@@ -18,11 +18,11 @@ const SUGGESTION_ARTICLES: Record<string, string> = { 'fund-thin': 'quy-du-phong
 
 // The books the suggestions and rules read; loaded once for the card.
 export function useCoachBooks() {
-  const s = { habits: useLifeSpace('habits'), money: useLifeSpace('money'), chores: useLifeSpace('chores'), health: useLifeSpace('health'), learning: useLifeSpace('learning'), goals: useLifeSpace('goals'), people: useLifeSpace('people'), quit: useLifeSpace('quit'), mood: useLifeSpace('mood'), home: useLifeSpace('home'), kitchen: useLifeSpace('kitchen'), coach: useLifeSpace('coach') };
+  const s = { habits: useLifeSpace('habits'), money: useLifeSpace('money'), chores: useLifeSpace('chores'), health: useLifeSpace('health'), learning: useLifeSpace('learning'), goals: useLifeSpace('goals'), people: useLifeSpace('people'), quit: useLifeSpace('quit'), mood: useLifeSpace('mood'), papers: useLifeSpace('papers'), garage: useLifeSpace('garage'), home: useLifeSpace('home'), kitchen: useLifeSpace('kitchen'), coach: useLifeSpace('coach') };
   const water = useMealWater();
   const ready = Object.values(s).every(x => x.ready) && water.ready;
-  const books = useMemo<CoachBooks>(() => ({ habits: s.habits.items, money: s.money.items, chores: s.chores.items, health: s.health.items, learning: s.learning.items, goals: s.goals.items, people: s.people.items, quit: s.quit.items, mood: s.mood.items, home: s.home.items, kitchen: s.kitchen.items, coach: s.coach.items, water: water.rows, waterGoal: water.goal }),
-    [s.habits.items, s.money.items, s.chores.items, s.health.items, s.learning.items, s.goals.items, s.people.items, s.quit.items, s.mood.items, s.home.items, s.kitchen.items, s.coach.items, water.rows, water.goal]);
+  const books = useMemo<CoachBooks>(() => ({ habits: s.habits.items, money: s.money.items, chores: s.chores.items, health: s.health.items, learning: s.learning.items, goals: s.goals.items, people: s.people.items, quit: s.quit.items, mood: s.mood.items, papers: s.papers.items, garage: s.garage.items, home: s.home.items, kitchen: s.kitchen.items, coach: s.coach.items, water: water.rows, waterGoal: water.goal }),
+    [s.habits.items, s.money.items, s.chores.items, s.health.items, s.learning.items, s.goals.items, s.people.items, s.quit.items, s.mood.items, s.papers.items, s.garage.items, s.home.items, s.kitchen.items, s.coach.items, water.rows, water.goal]);
   return { books, ready, coach: s.coach };
 }
 

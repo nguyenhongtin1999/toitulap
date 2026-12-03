@@ -8,6 +8,7 @@ import { ASSET_KINDS, INVEST_KINDS, type Asset, type Challenge52, type Investmen
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey, monthGrid } from '../lib/habits';
 import { addToPurchase, etaLabel, purchaseChange, purchaseViews, type PurchaseView } from '../lib/money-plans';
+import { CashPlanPanel, RunwayPanel } from './cash-plan-panels';
 import { ASSET_LABELS, INVEST_LABELS, RETIRE_DEFAULT_AGE, assetChange, c52Target, c52Views, deleteInvest, investChange, investValueChange, investViews, markWeek, mondayOf, netWorth, newC52, noSpendView, renewSaving, retireChange, retirementPlan, snapshotChange, snapshots, toggleNoSpend, weekAmount } from '../lib/money-more';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -156,10 +157,13 @@ function BigBuyPanel({ items, today, apply }: { items: readonly LifeItem[]; toda
 // ---------- Tài sản ròng, đầu tư, hưu trí ----------
 type InvForm = { id: string | null; name: string; kind: Investment['kind']; principal: string; startDate: string; note: string; maturityDate: string; interestRate: string; termMonths: string; error: string };
 type RetireForm = { birthYear: string; gender: RetireProfile['gender']; years: string; salary: string; age: string; desired: string; still: boolean; error: string };
+type WealthTab = 'networth' | 'invest' | 'retire' | 'runway' | 'cashplan';
+const wealthOpening: { tab: WealthTab | null } = { tab: null };
+export const openWealthTab = (tab: WealthTab) => { wealthOpening.tab = tab; };
 export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
   const { space, apply, items } = useMoney(notify);
   const today = dayKey(new Date());
-  const [tab, setTab] = useState<'networth' | 'invest' | 'retire'>('networth');
+  const [tab, setTab] = useState<WealthTab>(() => { const t = wealthOpening.tab ?? 'networth'; wealthOpening.tab = null; return t; });
   const [asset, setAsset] = useState<{ id: string | null; name: string; kind: Asset['kind']; amount: string; note: string; error: string } | null>(null);
   const [inv, setInv] = useState<InvForm | null>(null);
   const [value, setValue] = useState<{ id: string; name: string; value: string; day: string; close: boolean; error: string } | null>(null);
@@ -172,6 +176,7 @@ export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
   const plan = profile ? retirementPlan(profile, today, active.reduce((s, v) => s + v.value, 0)) : null;
   const top = Math.max(1, ...snaps.slice(-12).map(s => Math.abs(s.net)));
 
+  const addCash = () => { setTab('networth'); setAsset({ id: null, name: '', kind: 'bank', amount: '', note: '', error: '' }); };
   const saveAsset = () => {
     if (!asset) return;
     const amount = asset.amount.trim() ? amountOf(asset.amount) : 0;
@@ -202,7 +207,9 @@ export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
   };
 
   return <section className="life-records money-more" aria-label="Tài sản">
-    <Tabs tabs={[['networth', 'Tài sản ròng'], ['invest', 'Đầu tư'], ['retire', 'Hưu trí']]} value={tab} onChange={setTab} />
+    <Tabs tabs={[['networth', 'Tài sản ròng'], ['invest', 'Đầu tư'], ['retire', 'Hưu trí'], ['runway', 'Đường băng'], ['cashplan', 'Lịch tiền']]} value={tab} onChange={setTab} />
+    {tab === 'runway' && <RunwayPanel items={items} today={today} apply={apply} onAddCash={addCash} />}
+    {tab === 'cashplan' && <CashPlanPanel items={items} today={today} onAddCash={addCash} />}
     {tab === 'networth' && <>
       <div className="records-card mm-hero networth"><Landmark size={22} aria-hidden="true" /><span><small>Tài sản ròng ước tính</small><strong data-negative={nw.net < 0 || undefined}>{vnd(nw.net)}</strong></span></div>
       <ul className="records-plain money-break">

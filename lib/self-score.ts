@@ -6,6 +6,7 @@ import { addDays, sleepMinutes, activeOn, medLogId } from './health-records.ts';
 import { longestStreak } from './habits.ts';
 import { WATER_DEFAULT_GOAL, type WaterRow } from './wellness.ts';
 import { quitViews, screenLimit } from './quit.ts';
+import { runwayView } from './cash-plan.ts';
 
 export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
@@ -289,5 +290,8 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   const meTimes = of<{ minutes: number }>(books.mood, 'metime');
   add('life', 'metime-10', 'Mười khoảng cho mình', 'Ghi 10 lần dành thời gian cho bản thân.', meTimes.length, 10);
   add('life', 'metime-600', 'Mười giờ cho mình', 'Tổng cộng 600 phút dành cho bản thân.', meTimes.reduce((n, m) => n + m.data.minutes, 0), 600);
+  // Giai đoạn 9.1: thu chi tự ghi và đường băng tài chính.
+  add('money', 'recur-1', 'Tiền tự vào sổ', 'Thêm một khoản thu hoặc chi định kỳ tự ghi.', of<unknown>(books.money, 'recur').length, 1);
+  add('money', 'runway-3', 'Đường băng ba tháng', 'Khoản đệm đủ chi phí sống 3 tháng.', Math.floor(runwayView(books.money ?? [], today).months ?? 0), 3);
   return list.map(b => ({ ...b, current: Math.min(b.current, b.target), unlocked: b.current >= b.target }));
 }

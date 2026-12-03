@@ -52,7 +52,8 @@ import {GrowthWorkspace} from "../components/growth-workspace";
 import {ReflectWorkspace} from "../components/reflect-workspace";
 import {ProgressWorkspace} from "../components/progress-workspace";
 import {openHealthTab} from "../components/health-records";
-import {openSavingTab} from "../components/saving-wealth";
+import {openSavingTab, openWealthTab} from "../components/saving-wealth";
+import {openRecurringTab} from "../components/commitments-workspace";
 import type {HousingTarget} from '../lib/housing-types';
 import {MovingWorkspace} from "../components/moving-workspace";
 import type {WalletSourceRef} from "../lib/wallet-budget-types";
@@ -1836,6 +1837,8 @@ function HomePage() {
   // Links from Lộ trình 30 ngày and Nhìn lại to the right place in another app.
   const openLifeTarget = (app: string, view?: string) => {
     if (app === 'money' && view === 'bigbuy') { openSavingTab('bigbuy'); openMiniApp('money', 'saving'); }
+    else if (app === 'money' && (view === 'cashplan' || view === 'moneyyear' || view === 'runway')) { openWealthTab(view === 'runway' ? 'runway' : 'cashplan'); openMiniApp('money', 'wealth'); }
+    else if (app === 'money' && view === 'recurring-auto') { openRecurringTab('auto'); openMiniApp('money', 'recurring'); }
     else if (app === 'money') openMiniApp('money', view);
     else if (app === 'meal') openMiniApp('meal', undefined, (view || 'home') as MealView);
     else if (app === 'homecare') openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' ? 'homebook' : 'chores' });

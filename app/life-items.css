@@ -848,3 +848,46 @@
 .iphone-shell[data-theme="dark"] .day-blocks-card li[data-now]{background:rgba(143,180,255,.12)}
 .iphone-shell[data-theme="dark"] .dream-row em{background:rgba(255,255,255,.08)}
 .dream-panel .dream-more{display:block;margin:0 0 4px}
+
+/* Giai đoạn 9.1: thu chi tự ghi, đường băng, lịch tiền */
+.recur-amount{font-size:.9rem;font-weight:780;font-variant-numeric:tabular-nums;white-space:nowrap}
+.recur-amount[data-kind="income"]{color:#1f8a5b}
+.recur-pending h3{margin:0 0 6px}
+.recur-pending .commit-row-actions{gap:10px}
+.recur-add{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}
+.recur-add button{display:inline-flex;align-items:center;gap:5px}
+.runway-hero,.cash-safe{position:relative}
+.runway-hero em,.cash-safe em{display:block;font-style:normal;font-size:.8rem;opacity:.75;margin-top:2px}
+.runway-hero .life-icon{position:absolute;top:10px;right:10px}
+.runway-hero[data-low] strong,.cash-safe[data-low] strong{color:#c2410c}
+.runway-sum{font-weight:780;border-top:1px solid var(--life-border,rgba(20,35,65,.12));padding-top:6px}
+.runway-goal h3{margin:0 0 6px}
+.runway-trend{list-style:none;margin:6px 0 10px;padding:0;display:grid;grid-template-columns:repeat(12,1fr);gap:5px;align-items:end}
+.runway-trend li{display:grid;gap:3px;justify-items:center;color:var(--life-muted)}
+.runway-trend i{display:flex;align-items:flex-end;width:100%;height:56px;border-radius:8px;background:var(--life-soft,#eef1f6);overflow:hidden}
+.runway-trend b{display:block;width:100%;background:var(--life-accent,#254fd8);border-radius:6px 6px 0 0}
+.runway-trend small{font-size:.7rem}
+.cash-chart{margin:0 0 10px;padding:12px}
+.cash-chart svg{display:block;width:100%;height:84px}
+.cash-line{fill:none;stroke:var(--life-accent,#254fd8);stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.cash-zero{stroke:#d9542f;stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.cash-chart figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:.78rem;color:var(--life-muted)}
+.cash-upcoming li[data-kind="in"] b{color:#1f8a5b}
+.money-year-warn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(224,160,27,.15);font-size:.86rem;line-height:1.5}
+.money-year{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.money-year>li>button{width:100%;display:grid;grid-template-columns:92px 1fr auto 16px;align-items:center;gap:8px;padding:9px 10px;border:0;border-radius:12px;background:var(--life-soft,#eef1f6);color:var(--life-text);text-align:left;font-size:.84rem}
+.money-year>li>button i{display:block;height:8px;border-radius:999px;background:var(--life-surface,#fff);overflow:hidden}
+.money-year>li>button b{display:block;height:100%;border-radius:999px;background:var(--life-accent,#254fd8)}
+.money-year>li[data-heavy]>button b{background:#e0a01b}
+.money-year>li>button strong{font-variant-numeric:tabular-nums;font-weight:750}
+.money-year>li>button[aria-expanded="true"] svg{transform:rotate(180deg)}
+.money-year>li>ul{list-style:none;margin:4px 0 6px;padding:0 6px;display:grid;gap:4px}
+.money-year>li>ul li{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;padding:4px 4px;border-bottom:1px dashed var(--life-border,rgba(20,35,65,.12))}
+.money-year>li>ul b{font-weight:650;white-space:nowrap}
+.iphone-shell[data-theme="dark"] .money-year>li>button i{background:rgba(255,255,255,.08)}
+.iphone-shell[data-theme="dark"] .recur-amount[data-kind="income"],.iphone-shell[data-theme="dark"] .cash-upcoming li[data-kind="in"] b{color:#6fd3a0}
+.commit-tabs.is-scroll{display:flex;overflow-x:auto;scrollbar-width:none}
+.commit-tabs.is-scroll::-webkit-scrollbar{display:none}
+.commit-tabs.is-scroll button{flex:0 0 auto;padding:0 12px;white-space:nowrap}
+.recur-icon{flex:none;color:var(--life-muted)}
+.money-year>li>button{grid-template-columns:106px 1fr auto 16px}
