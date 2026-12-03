@@ -548,7 +548,7 @@ export const LIBRARY: LibraryArticle[] = [
   "season": null,
   "body": [
    "Phần lớn cảm giác 'bận rộn hỗn loạn' không đến từ nhiều việc, mà từ việc không biết việc gì sắp đến hạn. Chỉ cần mỗi tối chủ nhật (hoặc sáng thứ 2) dành 5 phút nhìn qua cả tuần: hóa đơn nào đến hạn, việc nhà nào phải làm, hạn chót nào đang chờ — bạn sẽ chủ động thay vì bị động chạy theo.",
-   "Lịch nhỏ gộp những thứ có ngày vào một chỗ: việc đến hạn, hoá đơn, ngày quan trọng. Chạm vào từng ngày của tuần tới để xem chi tiết, và xử lý sớm những ngày bị dồn quá nhiều bằng cách làm trước một phần.",
+   "Mỗi tối chủ nhật, mở Lịch tiền 30 ngày trong Ví tự lập để thấy hoá đơn rơi vào ngày nào, Lịch ngày để xếp giờ, và Lịch nhỏ để đặt lời nhắc cho những mốc dễ quên. Ngày nào bị dồn quá nhiều thì làm trước một phần.",
    "Nguyên tắc nhỏ: nếu một ngày có từ 3 việc đến hạn trở lên, hãy chuyển bớt một việc sang ngày trống hơn ngay khi thấy — đừng đợi đến đúng ngày đó mới xoay xở."
   ],
   "target": {
@@ -628,7 +628,7 @@ export const LIBRARY: LibraryArticle[] = [
   "season": null,
   "body": [
    "Não bộ không được thiết kế để tập trung 4 giờ liên tục, nhưng nó làm rất tốt những chặng ngắn có đích rõ ràng. Kỹ thuật Pomodoro chia việc thành các phiên 25 phút tập trung tuyệt đối — tắt thông báo, để điện thoại xa tầm tay — xen kẽ 5 phút nghỉ thật sự (đứng dậy, uống nước, nhìn xa).",
-   "Điểm mấu chốt không nằm ở con số 25, mà ở cam kết 'chỉ một việc duy nhất trong phiên này'. Viết tên việc ra trước khi bấm giờ trong Focus: hết phiên, bạn thấy rõ hôm nay mình đã 'sâu' được bao nhiêu phút — con số tăng dần chính là động lực.",
+   "Điểm mấu chốt không nằm ở con số 25, mà ở cam kết 'chỉ một việc duy nhất trong phiên này'. Viết tên việc ra trước khi bấm giờ trong Focus: mỗi phiên gắn với đúng một việc, xong thì đánh dấu việc đó — từng việc nhỏ được làm trọn chính là động lực.",
    "Nếu 25 phút vẫn dài, bắt đầu bằng phiên 15 phút. Nếu việc cần dòng chảy dài (viết, học, lập trình), thử phiên 45–50 phút. Quan trọng là hết phiên thì nghỉ, kể cả khi đang hăng — nghỉ đúng lúc giúp phiên sau vào việc nhanh hơn nhiều."
   ],
   "target": {
@@ -933,7 +933,7 @@ export const LIBRARY: LibraryArticle[] = [
   "body": [
    "Người sống một mình thường chỉ phát hiện giấy tờ hết hạn đúng lúc cần dùng gấp: thẻ căn cước tới tuổi phải đổi khi đi làm thủ tục ngân hàng, bằng lái ô tô hết hạn khi bị kiểm tra, bảo hiểm xe hết hạn đúng lúc va quệt. Mỗi loại có thời hạn khác nhau — thẻ căn cước phải cấp đổi khi đủ 14, 25, 40 và 60 tuổi; bằng lái xe máy hạng A1, A không thời hạn, còn bằng ô tô hạng B có thời hạn 10 năm; hộ chiếu phổ thông của người lớn có hạn 10 năm.",
    "Cách phòng bị động: liệt kê toàn bộ giấy tờ và đồ bảo hành vào một danh sách kèm ngày hết hạn, đặt mốc nhắc trước 30 ngày để kịp đặt lịch làm mới. Chụp ảnh/scan mặt trước sau của từng giấy tờ lưu ở nơi an toàn — khi mất giấy tờ thật, bản chụp giúp tra cứu số và làm lại nhanh hơn nhiều.",
-   "Giấy tờ trong Tôi Tự Lập giữ đúng việc đó: ghi tên, số, ngày hết hạn; app nhắc ở trang Hôm nay khi sắp đến hạn. Từ tháng 6/2025, khi đi khám bạn có thể dùng thẻ căn cước gắn chip hoặc ứng dụng VNeID, VssID thay thẻ BHYT giấy."
+   "Giấy tờ trong Tôi Tự Lập giữ đúng việc đó: ghi tên, số và ngày hết hạn ở một chỗ, nhìn là biết món nào sắp tới hạn. Từ tháng 6/2025, khi đi khám bạn có thể dùng thẻ căn cước gắn chip hoặc ứng dụng VNeID, VssID thay thẻ BHYT giấy."
   ],
   "target": {
    "app": "documents",
