@@ -8,6 +8,7 @@ import {HealthPaperSticker,HealthPaperObject} from './health-paper-art';
 import {HealthToolCardArt} from './health-tool-card-art';
 import {useLife} from './life-workspace';
 import {HealthRecords} from './health-records';
+import {EmergencyCardPanel} from './wellbeing-health';
 import {TextExport} from './everyday-shared';
 import {localDay} from '../lib/task-board';
 import {mealOS,waterTotal} from '../lib/meal-os.mjs';
@@ -103,6 +104,7 @@ export function HealthWorkspace({view:rawView,onViewChange,isDark,onAppearance,o
    </>}
    {view==='emergency'&&<>
     <section className="health-sos"><span>CẤP CỨU Y TẾ · VIỆT NAM</span><strong>115</strong><h3>Ưu tiên gọi hỗ trợ.</h3><p>Bất tỉnh, không thở bình thường, khó thở nặng hoặc dấu hiệu đột quỵ: liên hệ cấp cứu ngay, không chờ tư vấn trong app.</p><a href="tel:115" className="health-call"><Phone size={23}/>Gọi cấp cứu 115</a><small>Nút mở chức năng gọi của thiết bị. App không thực hiện hay xác nhận cuộc gọi và không điều phối xe.</small></section>
+    <EmergencyCardPanel/>
     <Section title="Nói rõ với tổng đài"><ol className="health-steps"><li><strong>Vị trí và đường tiếp cận</strong><p>Địa chỉ, điểm dễ nhận biết, tầng hoặc lối vào nếu có.</p></li><li><strong>Tình trạng bạn quan sát được</strong><p>Việc vừa xảy ra, số người cần giúp, còn đáp ứng và thở hay không.</p></li><li><strong>Số để liên hệ lại</strong><p>Giữ kết nối và làm theo hướng dẫn của điều phối viên; nhờ người đón đội hỗ trợ nếu có thể.</p></li></ol><p className="health-caption">Không chờ điền phiếu, chuẩn bị BHYT hoặc tìm đủ dấu hiệu. Đây không phải hướng dẫn sơ cứu đầy đủ; tổng đài và nhân viên y tế hướng dẫn tình huống cụ thể.</p></Section>
     <GuideCards guides={related(['stroke','dengue'])} onSelect={showGuide}/><SourceLinks ids={['emergency','stroke']}/>
    </>}

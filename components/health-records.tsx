@@ -10,11 +10,12 @@ import { APPOINTMENT_KINDS, MED_SLOTS, METRIC_TYPES, type Appointment, type Heal
 import { APPOINTMENT_LABELS, METRIC_INFO, SLOT_LABELS, appointmentChange, decimal, deleteMedicine, dosesOn, healthToday, hoursText, medChange, medViews, metricChange, metricText, metricsByType, pastAppointments, sleepChange, sleepMinutes, sleepWeek, symptomChange, symptomViews, toggleDose, upcomingVisits, vaccinations, vaccineChange, visitSummary, addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
 import { WorkoutPanel } from './workout-panel';
+import { CorrelationPanel, NapPanel, SleepRegularityCard } from './wellbeing-health';
 import { DreamPanel } from './me-dream';
 import { BodyPanel, EnergyHourPanel, HealthCsvButton, PillWeekPanel, SickPlanPanel, WaterSchedulePanel } from './health-more';
 
-type Tab = 'meds' | 'visits' | 'metrics' | 'symptoms' | 'sleep' | 'water' | 'workout';
-const TABS: [Tab, string][] = [['meds', 'Thuốc'], ['water', 'Nước & năng lượng'], ['sleep', 'Giấc ngủ'], ['workout', 'Tập luyện'], ['visits', 'Lịch hẹn'], ['metrics', 'Chỉ số'], ['symptoms', 'Triệu chứng']];
+type Tab = 'meds' | 'visits' | 'metrics' | 'symptoms' | 'sleep' | 'water' | 'workout' | 'insights';
+const TABS: [Tab, string][] = [['meds', 'Thuốc'], ['water', 'Nước & năng lượng'], ['sleep', 'Giấc ngủ'], ['workout', 'Tập luyện'], ['visits', 'Lịch hẹn'], ['metrics', 'Chỉ số'], ['symptoms', 'Triệu chứng'], ['insights', 'Tương quan']];
 // A card elsewhere (Hôm nay) can ask the book to open on one tab.
 const opening: { tab: Tab | null } = { tab: null };
 export const openHealthTab = (tab: Tab) => { opening.tab = tab; };
@@ -161,12 +162,15 @@ export function HealthRecords() {
       </div>
       <button type="button" className="life-secondary commit-add" onClick={() => openSleep(today)}><Plus size={17} aria-hidden="true" />Ghi giấc ngủ đêm qua</button>
       <p className="life-caption">Chạm một cột để ghi hoặc sửa đêm đó. Ngày ghi là buổi sáng bạn thức dậy.</p>
+      <SleepRegularityCard items={items} today={today} />
+      <NapPanel items={items} today={today} apply={apply} />
       <DreamPanel space={health} today={today} notify={setMessage} />
     </section>}
 
     {tab === 'water' && <><WaterEnergyPanel items={items} today={today} apply={apply} /><WaterSchedulePanel items={items} apply={apply} today={today} /><EnergyHourPanel items={items} today={today} /></>}
 
     <div className="records-tools"><button type="button" className="life-secondary" onClick={() => setSummary(true)}><ClipboardList size={17} aria-hidden="true" />Tóm tắt để mang đi khám</button><HealthCsvButton items={items} /></div>
+    {tab === 'insights' && <CorrelationPanel health={items} today={today} />}
     {tab === 'workout' && <WorkoutPanel space={health} today={today} notify={setMessage} />}
 
     <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, giấc mơ, pin năng lượng và buổi tập" notify={setMessage} />

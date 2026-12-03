@@ -1,4 +1,5 @@
 'use client';
+import { YearJournalButton } from './memory-print';
 import { useMemo, useState, type ReactNode } from 'react';
 import { CalendarCheck, Check, ChevronRight, Copy, Sparkles } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
@@ -93,6 +94,8 @@ export function YearPanel({ reflect, today, notify, onOpenApp }: { reflect: Spac
     {r.booksFinished.length > 0 && <p className="life-caption">Sách đã đọc xong: {r.booksFinished.join(', ')}.</p>}
     {(r.goalsDone.length > 0 || r.challengesDone.length > 0) && <p className="life-caption">Đã hoàn thành: {[...r.goalsDone, ...r.challengesDone].join(', ')}.</p>}
     {r.hasData && <div className="records-card year-story"><h3><Sparkles size={17} aria-hidden="true" />Năm {year} của tôi</h3><pre>{story.split('\n').slice(1).join('\n')}</pre><div className="life-actions"><button type="button" className="life-secondary" onClick={() => { const fail = () => notify('Chưa chép được, bạn có thể chọn và chép tay.'); const done = () => { if (!g.state.checks.story) apply([yearEndCheck(reflect.items, year, 'story')], 'Đã chép đoạn tóm tắt.'); else notify('Đã chép đoạn tóm tắt.'); }; if (navigator.clipboard) navigator.clipboard.writeText(story).then(done, fail); else fail(); }}><Copy size={15} aria-hidden="true" />Chép đoạn này</button>{!g.state.checks.story && <button type="button" className="life-primary" onClick={() => check('story', 'Đã đọc lại năm của mình.')}>Đã đọc lại</button>}</div></div>}
+
+    <YearJournalButton year={year} reflect={reflect.items} today={today} notify={notify} />
 
     <h3 className="records-subhead">Tổng kết cuối năm {year} · {g.pct}%</h3>
     <i className="ledger-bar" data-limit><b style={{ width: g.pct + '%' }} /></i>

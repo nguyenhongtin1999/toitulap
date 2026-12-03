@@ -14,6 +14,7 @@ import { purchaseViews } from './money-plans.ts';
 import { cashForecast, moneyYear, processRecurring } from './cash-plan.ts';
 import { deepCleanViews } from './home-more.ts';
 import { calmWeek } from './calm.ts';
+import { lowMoodToday } from './wellbeing-more.ts';
 import { weeklyBudget, wishViews } from './money-insights.ts';
 import { TAX_PAPERS, bonusId, checklistOf, currentSettlement, investExtras, taxCheckId, tetEvent, tetInfo, tripSavings } from './money-long.ts';
 import type { EventBudget } from './life-spaces.ts';
@@ -134,6 +135,9 @@ export function smartSuggestions(b: CoachBooks, today: string, nowMs = Date.now(
   // Góc Bình Yên: đã đặt mục tiêu tuần mà tới thứ Sáu vẫn chưa được nửa.
   const calm = calmWeek(b.mood ?? [], today);
   if (calm.goal && (weekday === 0 || weekday >= 5) && (calm.pct ?? 0) < 50) out.push({ key: 'calm-week', tone: 'info', title: `Tuần này mới ${calm.minutes}/${calm.goal} phút bình yên`, text: 'Một phiên thở 5 phút hay một phiên Ngủ ngon trước khi ngủ là đủ để nhích lên, không cần bù hết.', target: { app: 'mood', view: 'peace' } });
+  // Góc Bình Yên: hôm nay tâm trạng ghi Buồn, Căng, Bực, Cô đơn hoặc năng lượng thấp, mà chưa thử phiên Buông bỏ.
+  const heavy = lowMoodToday(b.mood ?? [], today);
+  if (heavy.low && !heavy.released) out.push({ key: 'release-low', tone: 'info', title: 'Hôm nay có vẻ hơi nặng lòng', text: 'Thử phiên Buông bỏ vài phút: nghe mưa, viết ra điều đang đè nặng rồi để nó trôi đi. Những gì bạn viết không được lưu lại.', target: { app: 'mood', view: 'peace-release' } });
   // Dọn sâu: phòng đã quá kỳ (chỉ phòng bạn đã lên lịch).
   const dirty = deepCleanViews(b.home ?? [], today).filter(r => r.due && r.daysLeft !== null).sort((x, y) => x.daysLeft! - y.daysLeft!);
   if (dirty.length) out.push({ key: `deepclean-${dirty[0].room}`, tone: 'info', title: `Tới kỳ dọn sâu ${dirty[0].label.toLowerCase()}`, text: dirty[0].daysLeft! < 0 ? `Đã quá ${-dirty[0].daysLeft!} ngày so với lịch ${dirty[0].d!.cycleMonths} tháng một lần. Chia nhỏ: mỗi ngày tick vài việc trong danh sách.` : 'Hôm nay tới kỳ. Chia nhỏ: mỗi ngày tick vài việc trong danh sách.', target: { app: 'homecare', view: 'deepclean' } });

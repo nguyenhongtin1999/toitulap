@@ -1307,6 +1307,18 @@ export function normalizeSick(id: string, day: string | null, data: unknown): Si
   const dishIds = (data.dishIds as unknown[]).filter((d): d is string => typeof d === 'string' && /^[dr]:[a-z0-9-]{2,40}$/.test(d));
   return dishIds.length === data.dishIds.length ? { contacts, meds: text(data.meds, 600), dishIds, pause: text(data.pause, 300) } : null;
 }
+// Thẻ khẩn cấp (ported from the package's emergency_info): what a stranger or a medic needs to know.
+// It stays in the health book, so it is on this device until the person saves the book to their account.
+export const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
+export type EmergencyCard = { bloodType: typeof BLOOD_TYPES[number] | null; allergies: string; conditions: string; medications: string; contactName: string; contactPhone: string; contactRelation: string; note: string };
+export const EMERGENCY_ID = /^emg-card$/;
+export function normalizeEmergency(id: string, day: string | null, data: unknown): EmergencyCard | null {
+  if (!EMERGENCY_ID.test(id) || day !== null || !obj(data)) return null;
+  const bloodType = data.bloodType == null || data.bloodType === '' ? null : (BLOOD_TYPES as readonly unknown[]).includes(data.bloodType) ? data.bloodType as EmergencyCard['bloodType'] : undefined;
+  if (bloodType === undefined) return null;
+  const card: EmergencyCard = { bloodType, allergies: text(data.allergies, 200), conditions: text(data.conditions, 200), medications: text(data.medications, 300), contactName: text(data.contactName, 60), contactPhone: text(data.contactPhone, 20).replace(/[^0-9+ ]/g, '').trim(), contactRelation: text(data.contactRelation, 40), note: text(data.note, 300) };
+  return card.bloodType || Object.entries(card).some(([k, v]) => k !== 'bloodType' && v) ? card : null;
+}
 // Thực đơn tuần (ported from meal_plans): một món cho mỗi buổi của mỗi ngày.
 export const MEAL_SLOTS = ['sang', 'trua', 'toi', 'phu'] as const;
 export type MealPlanEntry = { ref: string | null; title: string; note: string };
@@ -1392,13 +1404,17 @@ export function normalizeCalmQuote(_id: string, day: string | null, data: unknow
 }
 export const CALM_SOUNDS = ['rain', 'ocean', 'fire', 'soft', 'fan'] as const;
 export const BREATH_KEYS = ['box', '478', 'even'] as const;
-export type CalmCorner = { name: string; sound: typeof CALM_SOUNDS[number]; volume: number; breath: typeof BREATH_KEYS[number]; minutes: number };
+// sound2 and pad are the second layer and the soft music pad of a mix; both are optional so older corners still read.
+export type CalmCorner = { name: string; sound: typeof CALM_SOUNDS[number]; volume: number; breath: typeof BREATH_KEYS[number]; minutes: number; sound2?: typeof CALM_SOUNDS[number]; pad?: true };
 export const CALM_CORNER_ID = /^cc[a-z0-9]{10,32}$/;
 export function normalizeCalmCorner(_id: string, day: string | null, data: unknown): CalmCorner | null {
   if (day !== null || !obj(data) || !(CALM_SOUNDS as readonly unknown[]).includes(data.sound) || !(BREATH_KEYS as readonly unknown[]).includes(data.breath)) return null;
   const name = text(data.name, 40), volume = level(data.volume, 5, 100), minutes = level(data.minutes, 1, 120);
   if (!name || volume == null || minutes == null) return null;
-  return { name, sound: data.sound as CalmCorner['sound'], volume, breath: data.breath as CalmCorner['breath'], minutes };
+  const corner: CalmCorner = { name, sound: data.sound as CalmCorner['sound'], volume, breath: data.breath as CalmCorner['breath'], minutes };
+  if (data.sound2 != null && data.sound2 !== '') { if (!(CALM_SOUNDS as readonly unknown[]).includes(data.sound2) || data.sound2 === data.sound) return null; corner.sound2 = data.sound2 as CalmCorner['sound']; }
+  if (data.pad === true) corner.pad = true;
+  return corner;
 }
 
 // Giai đoạn 9.4 · Thư viện tự lập: bài đã đọc và bài lưu để đọc sau (chỉ id bài, ngày đọc).
@@ -1649,6 +1665,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       waterplan: { idPattern: WATER_PLAN_ID, maxItems: 1, maxBytes: 120, normalize: normalizeWaterPlan },
       waterslot: { idPattern: WATER_SLOT_ID, maxItems: 4000, maxBytes: 160, normalize: normalizeWaterSlots },
       sick: { idPattern: SICK_ID, maxItems: 2, maxBytes: 8000, normalize: normalizeSick },
+      emergency: { idPattern: EMERGENCY_ID, maxItems: 1, maxBytes: 1400, normalize: normalizeEmergency },
     },
   },
   mood: {

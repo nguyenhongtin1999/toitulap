@@ -9,6 +9,7 @@ import { LifeSyncCard } from './life-sync-card';
 import { useAccount } from './account-provider';
 import { useLifeSpace } from './use-life-space';
 import type { LifeChange, Memory, MemoryTag } from '../lib/life-spaces';
+import { DecisionTopicStats, MemoryPhotoCard, MemoryPrintButton, OnThisDayCard } from './memory-print';
 import { MEMORY_TAG_OPTIONS, MemoryInterviewPanel, MemoryModes, MemoryPeoplePlaces, MemoryPromptCard, MemoryStages, MemoryTagFilter, MemoryVisitCard, type MemoryMode, type MemoryPrefill } from './memory-more';
 import { MEMORY_TAG_LABELS, draftDone, interviewState, memoryProfile, stageOf, tagOf, usedPeople, usedPlaces, MEMORY_STAGES } from '../lib/memories';
 import { DECISION_TOPICS, allPhotoIds, decisionChange, decisions, letterChange, letters, memoryChange, memoryWhen, memoryYears, mondayOf, photoUrl, reflectToday, topicLabel, weekChange, weekToReview, weeks, withoutPhotos } from '../lib/reflect';
@@ -120,6 +121,7 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
       {mode === 'years' && items.some(i => i.kind === 'memory') && <label className="life-search price-search"><Search size={17} aria-hidden="true" /><input aria-label="Tìm ký ức" value={query} placeholder="Tên, người, nơi chốn…" onChange={e => setQuery(e.target.value)} /></label>}
       {mode === 'years' && <>
       <MemoryTagFilter items={items} tag={tagFilter} onTag={setTagFilter} />
+      {!query && !tagFilter && <OnThisDayCard items={items} today={today} onOpen={setViewing} />}
       {!query && !tagFilter && <MemoryVisitCard items={items} today={today} onOpen={setViewing} />}
       {shownYears.map(g => <div key={g.year}><h3 className="records-subhead">{g.year}</h3><ul className="memory-grid">{g.list.map(m => <li key={m.id}><button type="button" onClick={() => setViewing(m.id)}>
         {m.data.photos[0] && canPhoto ? <img src={photoUrl(m.data.photos[0])} alt="" loading="lazy" /> : <span className="memory-placeholder" aria-hidden="true"><BookHeart size={22} /></span>}
@@ -127,6 +129,7 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
       {!shownYears.length && <p className="commit-empty">{query || tagFilter ? 'Không thấy ký ức nào khớp.' : 'Lần đầu đi làm, chuyến đi với bạn thân, bữa cơm ở nhà ngoại… Ghi lại khi còn nhớ rõ.'}</p>}
       <button type="button" className="life-secondary commit-add" onClick={() => setMemory(blankMemory(today.slice(0, 4)))}><Plus size={17} aria-hidden="true" />Cất một ký ức</button>
       <MemoryPromptCard today={today} onWrite={p => setMemory(blankMemory('', p))} />
+      <MemoryPrintButton items={items} today={today} notify={notify} />
       </>}
       {mode === 'stages' && <><MemoryTagFilter items={items} tag={tagFilter} onTag={setTagFilter} /><MemoryStages items={items} apply={apply} onOpen={setViewing} tag={tagFilter} /></>}
       {mode === 'people' && <MemoryPeoplePlaces items={items} onOpen={setViewing} />}
@@ -144,6 +147,7 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
     </section>}
 
     {tab === 'decisions' && <section className="life-records" aria-label="Quyết định">
+      <DecisionTopicStats items={items} />
       {dec.average !== null && <p className="life-caption">Bạn tự chấm các quyết định đã nhìn lại: trung bình {String(dec.average).replace('.', ',')}/5.</p>}
       <ul className="commit-list">{dec.rows.map(r => <li key={r.id}><button type="button" className="commit-main" onClick={() => setDecision({ id: r.id, decidedOn: r.decidedOn, ...r.d, reviewOn: r.d.reviewOn ?? '', error: '' })}>
         <span><strong>{r.d.title}</strong><small>{topicLabel(r.d.topic)} · {shortDate(r.decidedOn)} · {r.d.decision}</small>{r.d.reviewedOn && <small>Nhìn lại {shortDate(r.d.reviewedOn)}{r.d.rating ? ` · ${'★'.repeat(r.d.rating)}` : ''}{r.d.lesson ? ` · ${r.d.lesson}` : ''}</small>}</span>
@@ -169,6 +173,7 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
       <p className="memory-meta"><span>{MEMORY_TAG_LABELS[tagOf(open.data)]}</span>{birthYear && openStage && openStage.stage !== 'unknown' && <span>{MEMORY_STAGES.find(x => x.key === openStage.stage)!.label}{openStage.age !== null ? ` · năm bạn ${openStage.age} tuổi` : ''}</span>}</p>
       {canPhoto && open.data.photos.length > 0 && <div className="memory-photos">{open.data.photos.map(id => <img key={id} src={photoUrl(id)} alt="" loading="lazy" />)}</div>}
       {open.data.story ? <p className="memory-story">{open.data.story}</p> : <p className="life-caption">Chưa kể câu chuyện.</p>}
+      {canPhoto && <MemoryPhotoCard key={open.id} memory={open.data} accountId={accountId} />}
     </LifeDialog>}
 
     {memory && <LifeDialog title={memory.id ? 'Sửa ký ức' : 'Cất một ký ức'} onClose={() => setMemory(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{memory.id ? <button type="button" className="life-secondary" disabled={busy} onClick={() => void deleteMemory(memory.id!, memory.photos)}>Xoá</button> : <button type="button" className="life-secondary" onClick={() => setMemory(null)}>Huỷ</button>}<button type="button" className="life-primary" disabled={busy} onClick={saveMemory}>Lưu</button></div>}>

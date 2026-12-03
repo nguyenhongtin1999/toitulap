@@ -144,6 +144,8 @@ export function detailLabel(log: CalmLog) {
   if (log.kind === 'breath') return breathPattern(log.detail).label;
   if (log.kind === 'meditation') return meditation(log.detail).label;
   if (log.kind === 'guided') return GUIDED_PRESETS.find(p => p.key === log.detail)?.label ?? 'Phiên chủ đích';
+  // Một bản trộn ghi "rain-ocean-pad": hai lớp âm và đệm nhạc.
+  if (log.detail.includes('-')) return log.detail.split('-').map(k => k === 'pad' ? 'đệm nhạc' : CALM_SOUND_LABELS[k as CalmCorner['sound']] ?? 'âm thanh').join(' + ');
   return CALM_SOUND_LABELS[log.detail as CalmCorner['sound']] ?? 'Âm thanh';
 }
 export const fmtMinutes = (seconds: number) => seconds < 60 ? `${seconds} giây` : `${Math.round(seconds / 60)} phút`;

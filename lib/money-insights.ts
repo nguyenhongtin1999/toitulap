@@ -148,7 +148,7 @@ export function periodCompare(items: readonly LifeItem[], today: string) {
 
 // ---------- Chi theo thứ trong tuần (từ đầu tháng của 2 tháng trước tới hôm nay) ----------
 // Hoá đơn định kỳ (khoản chi tự ghi khi trả hoá đơn) không tính: chúng rơi vào ngày đến hạn, không phải thói quen chi.
-const billExpenseIds = (items: readonly LifeItem[]) => new Set(of<BillPayment>(items, 'billpay').map(p => p.data.expenseId).filter((id): id is string => !!id));
+export const billExpenseIds = (items: readonly LifeItem[]) => new Set(of<BillPayment>(items, 'billpay').map(p => p.data.expenseId).filter((id): id is string => !!id));
 export function weekdaySpending(items: readonly LifeItem[], today: string) {
   const bills = billExpenseIds(items), from = `${shiftMonth(today.slice(0, 7), -2)}-01`, rows = between(items, from, today).filter(e => !bills.has(e.id));
   const occurrences = [0, 0, 0, 0, 0, 0, 0];

@@ -17,6 +17,7 @@ import { CHECKOUT_KEYS } from './life-spaces.ts';
 import { moneyBadgeCounts } from './money-insights.ts';
 import { longBadgeCounts } from './money-long.ts';
 import { splitBadgeCounts } from './split-groups.ts';
+import { wellbeingBadgeCounts } from './wellbeing-more.ts';
 
 export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
@@ -393,6 +394,13 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('health', 'sick-rest-3', 'Biết nghỉ khi ốm', 'Bật chế độ ngày ốm đủ 3 ngày.', sickMode(healthItems).days.length, 3);
   add('health', 'pills-90', 'Uống thuốc đều 90%', 'Tuần này uống từ 90% số liều tới hôm nay.', pillWeek(healthItems, mondayOf(today), today).week ?? 0, 90);
   add('health', 'sleep-mood-10', 'Đủ dữ liệu nhìn mối liên hệ', 'Có 10 ngày ghi cả giấc ngủ và tâm trạng.', [...sleepDays].filter(d => moodDays.has(d)).length, 10);
+  const wb = wellbeingBadgeCounts({ health: books.health, mood: books.mood, reflect: books.reflect, money: books.money, water: books.water, waterGoal: books.waterGoal }, today);
+  add('health', 'emergency-card', 'Thẻ khẩn cấp sẵn sàng', 'Điền thẻ thông tin khẩn cấp trong Sức khoẻ.', wb.emergency, 1);
+  add('health', 'nap-10', 'Giấc trưa có ghi', 'Ghi giấc ngủ trưa đủ 10 ngày.', wb.napDays, 10);
+  add('health', 'sleep-regular', 'Giờ ngủ đều đặn', 'Trong 30 ngày có từ 10 đêm ghi giờ ngủ, giờ đi ngủ lệch trung bình không quá 45 phút.', wb.sleepRegular, 1);
+  add('life', 'insight-4', 'Hiểu mình qua dữ liệu', 'Đủ 10 ngày dữ liệu cho cả 4 cặp tương quan.', wb.pairsReady, 4);
+  add('life', 'calm-mix-1', 'Bản phối của riêng mình', 'Nghe một phiên trộn hai lớp âm hoặc có đệm nhạc.', wb.calmMix, 1);
+  add('life', 'decision-topics-3', 'Nhìn nhiều phía', 'Ghi quyết định ở 3 chủ đề khác nhau.', wb.decisionTopics, 3);
 
   const cards = of<Flashcard>(books.learning, 'card'), courses = of<Course>(books.learning, 'course');
   add('learning', 'quote-5', 'Sưu tầm câu hay', 'Lưu 5 trích dẫn từ sách.', cnt(books.learning, 'quote'), 5);

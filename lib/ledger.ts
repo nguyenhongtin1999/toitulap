@@ -5,7 +5,7 @@ export type { CategoryBudget, Expense, ExpenseTemplate, Income } from './life-sp
 
 export const METHOD_LABELS = { cash: 'Tiền mặt', transfer: 'Chuyển khoản', card: 'Thẻ', ewallet: 'Ví điện tử' } as const;
 export const EMOTION_LABELS = { vui: 'Vui vẻ', 'binh-thuong': 'Bình thường', buon: 'Buồn', 'cang-thang': 'Căng thẳng', 'buon-chan': 'Buồn chán', 'tu-thuong': 'Tự thưởng', 'ap-luc-xa-hoi': 'Áp lực bạn bè/xã hội' } as const;
-export const QUICK_EXAMPLES = ['chi 35k cơm trưa', 'chi 1tr2 tiền điện', 'thu 500k làm thêm', 'điểm danh đọc sách'] as const;
+export const QUICK_EXAMPLES = ['chi 35k cơm trưa', 'chi 1tr2 tiền điện', 'thu 500k làm thêm', 'điểm danh đọc sách', 'ký ức: bữa cơm cả nhà'] as const;
 
 export const stripVi = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 export const vnd = (n: number) => n.toLocaleString('vi-VN') + '\u00a0₫';
@@ -88,6 +88,7 @@ export type QuickResult =
   | { kind: 'expense'; expense: Expense; summary: string }
   | { kind: 'income'; income: Income; summary: string }
   | { kind: 'habit'; habitId: string; name: string; summary: string }
+  | { kind: 'memory'; title: string; story: string; summary: string }
   | { kind: 'unknown'; summary: string };
 
 // Understand one short sentence. Nothing is saved here: the screen shows the result first.
@@ -103,6 +104,13 @@ export function parseQuickLog(input: string, habits: readonly QuickHabit[] = [],
     const emotion = guessExpenseEmotion(raw);
     return { kind: 'expense', expense: { amount: money.amount, category, note, method: null, emotion }, summary: `Chi ${vnd(money.amount)} · ${category}${note ? ` · ${note}` : ''}` };
   }
+  // “Ký ức: bữa cơm cả nhà ở quê” cất một ký ức mang ngày hôm nay vào Ký ức & bài học.
+  if (/^ky uc(\s*[:\-–]|\s|$)/.test(t)) {
+    const rest = raw.replace(/^\S+\s*\S+?(?:\s*[:\-–]\s*|\s+|$)/, '').replace(/\s+/g, ' ').trim();
+    if (!rest) return { kind: 'unknown', summary: 'Ghi điều muốn nhớ sau “Ký ức:”, ví dụ “Ký ức: bữa cơm cả nhà ở quê”.' };
+    const cap = rest.charAt(0).toLocaleUpperCase('vi') + rest.slice(1), cut = cap.length > 100 ? cap.slice(0, 90).replace(/\s+\S*$/, '') + '…' : cap;
+    return { kind: 'memory', title: cut, story: cap.length > 100 ? cap.slice(0, 4000) : '', summary: `Cất ký ức “${cut}” · hôm nay` };
+  }
   const prefix = ['diem danh', 'da xong', 'hoan thanh', 'xong thoi quen', 'xong'].find(starts);
   if (prefix) {
     const rest = t.slice(prefix.length).trim().replace(/^thoi quen\s+/, '');
@@ -117,7 +125,7 @@ export function parseQuickLog(input: string, habits: readonly QuickHabit[] = [],
     if (!found && !rest && habits.length === 1) found = habits[0];
     return found ? { kind: 'habit', habitId: found.id, name: found.name, summary: `Điểm danh “${found.name}” hôm nay` } : { kind: 'unknown', summary: `Chưa tìm thấy thói quen “${rest}”. Gõ đúng tên, ví dụ “điểm danh ${habits[0]!.name.toLowerCase()}”.` };
   }
-  return { kind: 'unknown', summary: 'Mình chưa hiểu câu này. Bắt đầu bằng “chi”, “thu” hoặc “điểm danh”.' };
+  return { kind: 'unknown', summary: 'Mình chưa hiểu câu này. Bắt đầu bằng “chi”, “thu”, “điểm danh” hoặc “ký ức:”.' };
 }
 
 export type MonthSummary = {

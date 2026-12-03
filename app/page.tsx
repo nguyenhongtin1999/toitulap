@@ -33,6 +33,7 @@ import type { ClothingView } from "../content/clothing-catalog";
 import { TransportWorkspace, type TransportExitGuard } from "../components/transport-workspace";
 import type { TransportView } from "../content/transport-catalog";
 import { MoodWorkspace, type MoodExitGuard, type MoodLive } from "../components/wellbeing-workspace";
+import { openPeacePreset } from "../components/peace-corner";
 import type { MoodView } from "../content/mood-catalog";
 import { HealthWorkspace, type HealthExitGuard } from "../components/health-workspace";
 import type { HealthView } from "../content/health-catalog";
@@ -1849,7 +1850,7 @@ function HomePage() {
     else if (app === 'health') { if (view) openHealthTab(view as Parameters<typeof openHealthTab>[0]); openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' }); }
     else if (app === 'transport') openMiniApp('transport', undefined, undefined, undefined, { transportView: 'garage' });
     else if (app === 'documents') openMiniApp('documents', undefined, undefined, undefined, { papersView: 'warranty' });
-    else if (app === 'mood') openMiniApp('mood', undefined, undefined, undefined, view ? { moodView: view as MoodView } : undefined);
+    else if (app === 'mood') { if (view === 'peace-release') openPeacePreset('buong-bo'); openMiniApp('mood', undefined, undefined, undefined, view ? { moodView: (view === 'peace-release' ? 'peace' : view) as MoodView } : undefined); }
     else openMiniApp(app as MiniAppId, undefined, undefined, undefined, view ? { quickView: view } : undefined);
   };
   const openMiniApp = (id: MiniAppId, walletView?: string, targetMealView?: MealView, homeZone?:string, launch?:{wardrobeBoxId?:string;wardrobeScopeId?:string;wardrobe?:WardrobeTarget;laundryWardrobe?:WardrobeTarget&{pieceId?:string};housing?:HousingTarget;quickView?:string;quickIntent?:'incident-search'|'incident-tickets'|'help'|'coach-history';profileModel?:ProfileModelId;clothingView?:ClothingView;houseTask?:HouseTaskTarget;petHub?:{petId:string;view?:string};laundryReceiptId?:string;laundryRunId?:string;laundryTool?:'plan'|'dose'|'dry'|'rescue';laundryCleaning?:{runId:string;region:string};checklist?:ChecklistLocation;buyingDishId?:string;shoppingItemId?:string;movingCostId?:string;taskId?:string;planTemplateId?:string;planLibrary?:boolean;recipeFilter?:'all'|'pantry';recipeCollection?:'morning'|'noheat';reminderId?:string;reminderDraft?:ReminderHandoffDraft;packingItemId?:string;packingTripId?:string;paymentId?:string;roomId?:string;meal?:{kind:'meal'|'pantry'|'recipe'|'portion';id:string;slot?:'sang'|'trua'|'toi'|'phu'};paper?:{kind:'paper'|'dossier'|'form'|'draft';id:string;roomId?:string};papersView?:'vault'|'dossiers'|'forms'|'learn'|'warranty'|'digital';movingView?:'rooms'|'plan'|'handover';houseView?:HouseView;explore?:Omit<ExploreLaunch,'nonce'>;healthView?:HealthView;transportView?:TransportView;moodView?:MoodView;writing?:Omit<WritingSeed,'id'|'owner'>;note?:{title:string;body:string;source?:string}}) => {
