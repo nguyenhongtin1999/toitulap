@@ -1,10 +1,11 @@
-import {Smile,Wind,NotebookPen,Headphones,Sprout,Users,PartyPopper,BookOpen,type LucideIcon} from 'lucide-react';
-export type MoodView='home'|'feelings'|'relax'|'release'|'atmosphere'|'step'|'friends'|'joy'|'guides';
+import {Smile,Wind,Waves,NotebookPen,Headphones,Sprout,Users,PartyPopper,BookOpen,type LucideIcon} from 'lucide-react';
+export type MoodView='home'|'feelings'|'relax'|'release'|'atmosphere'|'step'|'friends'|'joy'|'guides'|'peace';
 export type MoodTool={id:Exclude<MoodView,'home'>;title:string;note:string;Icon:LucideIcon;tone:string;keywords?:string[]};
 export const MOOD_TOOLS:MoodTool[]=[
  {id:'feelings',title:'Cảm xúc',note:'Gọi tên điều đang có',Icon:Smile,tone:'pink',keywords:['vui','bình yên','mệt','căng','buồn','cô đơn','bực','lẫn lộn','check-in']},
  {id:'relax',title:'Thả lỏng',note:'Thở nhẹ, trở về hiện tại',Icon:Wind,tone:'mint',keywords:['stress','căng thẳng','xả stress','bài thở','thư giãn']},
  {id:'release',title:'Xả lòng',note:'Viết điều khó nói',Icon:NotebookPen,tone:'peach',keywords:['buồn','bực','nhớ nhà','giải toả','nhật ký','lá thư','xả stress']},
+ {id:'peace',title:'Góc Bình Yên',note:'Thở, thiền, phiên ngủ ngon',Icon:Waves,tone:'blue',keywords:['bình yên','thiền','ngủ ngon','thở 4-7-8','thở hộp','tĩnh tâm','mất ngủ','lo âu','buông bỏ']},
  {id:'atmosphere',title:'Không khí',note:'Một góc dễ chịu',Icon:Headphones,tone:'violet',keywords:['âm thanh','mưa','nhớ nhà','phòng trọ','thư giãn']},
  {id:'step',title:'Một bước',note:'Bắt đầu vừa sức',Icon:Sprout,tone:'green',keywords:['động lực','mệt','ít sức','quá tải','bắt đầu']},
  {id:'friends',title:'Cùng bạn',note:'Lắng nghe và kết nối',Icon:Users,tone:'blue',keywords:['cô đơn','bạn bè','lời nhắn','lời hẹn','trò chuyện']},

@@ -6,6 +6,7 @@ export function MoodToolArt({id}:{id:MoodView}){
   <ellipse cx="73" cy="99" rx="47" ry="6" fill="#202227" fillOpacity=".1"/>
   <g stroke="#ffffff" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round">
    {id==='home'?<><path d="M32 75C9 70 14 42 33 40C25 17 53 5 66 23C82 1 114 12 114 35C137 31 141 62 123 71C130 90 103 102 87 90C70 105 40 98 32 75Z" fill="#ddd1fc"/><path d="M55 58C44 35 71 31 78 45C93 27 116 40 107 59L78 86Z" fill="#f6d4ce"/></>:
+    id==='peace'?<><circle cx="96" cy="34" r="20" fill="#ffe7a3"/><path d="M14 72C34 60 52 60 72 72C92 84 110 84 130 72V96H14Z" fill="#bedcff"/><path d="M30 70C30 52 44 40 58 40C72 40 82 52 82 70Z" fill="#dbe6ad"/></>:
     id==='feelings'?<><path d="M22 24L83 14L95 83L34 96Z" fill="#f6d4ce"/><circle cx="89" cy="67" r="30" fill="#ffd51e"/></>:
     id==='relax'?<><path d="M27 61C8 57 14 31 33 34C39 10 69 12 79 32C98 13 124 24 119 45C138 54 125 76 107 76H36C21 77 16 71 27 61Z" fill="#dbe6ad"/><path d="M71 99C67 74 98 64 110 78C95 81 98 106 71 99Z" fill="#bedcff"/></>:
     id==='release'?<><path d="M31 22L101 14L111 94L41 102Z" fill="#ddd1fc"/><path d="M39 22L108 34L97 98L28 86Z" fill="#fffdf7"/><path d="M109 24L122 33L75 98L62 103L64 89Z" fill="#ffd51e"/></>:
@@ -17,6 +18,7 @@ export function MoodToolArt({id}:{id:MoodView}){
   </g>
   <g stroke="#202227" strokeOpacity=".38" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round">
    {id==='home'?<><path d="M32 75C9 70 14 42 33 40C25 17 53 5 66 23C82 1 114 12 114 35C137 31 141 62 123 71C130 90 103 102 87 90C70 105 40 98 32 75Z"/><path d="M37 49Q43 44 49 49M60 44Q66 39 71 44" stroke="#202227" strokeOpacity="1" strokeWidth="2.3"/><path d="M45 58Q53 66 61 57" stroke="#202227" strokeOpacity="1" strokeWidth="2"/><path d="M55 58C44 35 71 31 78 45C93 27 116 40 107 59L78 86Z"/><path d="M43 74L59 68M109 72L98 65" stroke="#345bdd" strokeOpacity="1" strokeWidth="4"/></>:
+    id==='peace'?<><circle cx="96" cy="34" r="20"/><path d="M14 72C34 60 52 60 72 72C92 84 110 84 130 72"/><path d="M30 70C30 52 44 40 58 40C72 40 82 52 82 70"/><path d="M26 86C40 80 52 80 66 86M80 88C92 83 104 83 116 88" stroke="#345bdd" strokeOpacity="1" strokeWidth="2.4"/></>:
     id==='feelings'?<><path d="M22 24L83 14L95 83L34 96Z"/><circle cx="57" cy="49" r="22" fill="#fffdf7"/><path d="M47 44V47M66 41V44M48 59Q57 66 67 55" stroke="#202227" strokeOpacity="1" strokeWidth="2.4"/><circle cx="89" cy="67" r="30"/><path d="M77 62V64M100 62V64M77 79Q88 72 100 79" stroke="#202227" strokeOpacity="1" strokeWidth="2.4"/><path d="M90 29L101 17M108 35L125 31" stroke="#345bdd" strokeOpacity="1" strokeWidth="3"/></>:
     id==='relax'?<><path d="M27 61C8 57 14 31 33 34C39 10 69 12 79 32C98 13 124 24 119 45C138 54 125 76 107 76H36C21 77 16 71 27 61Z"/><path d="M44 46Q50 51 56 46M77 46Q83 51 89 46" stroke="#202227" strokeOpacity="1" strokeWidth="2.3"/><path d="M62 60H73" stroke="#202227" strokeOpacity="1" strokeWidth="2"/><path d="M17 86H47Q57 86 57 92M106 80H123Q135 80 131 89" stroke="#345bdd" strokeOpacity="1" strokeWidth="3"/><path d="M71 99C67 74 98 64 110 78C95 81 98 106 71 99Z"/><path d="M74 98L98 80"/></>:
     id==='release'?<><path d="M31 22L101 14L111 94L41 102Z"/><path d="M39 22L108 34L97 98L28 86Z"/><path d="M44 37L89 45M42 50L84 58M40 62L72 68M39 75L62 79" stroke="#345bdd" strokeOpacity="1" strokeWidth="2.5"/><path d="M109 24L122 33L75 98L62 103L64 89Z"/><path d="M105 32L117 41M64 89L75 98"/><path d="M63 97L69 101L62 103Z" fill="#202227" stroke="none"/></>:
@@ -52,7 +54,7 @@ export function MoodFeelingArt({id}:{id:string}){
  </svg>;
 }
 
-const words:Record<MoodView,string[]>={home:['GÓC','NHỎ'],feelings:['ĐƯỢC','LÀ MÌNH'],relax:['CHẬM','MỘT NHỊP'],release:['VIẾT','XUỐNG'],atmosphere:['GÓC','DỄ CHỊU'],step:['VỪA','SỨC'],friends:['CÓ','NHAU'],joy:['ĐIỀU','NHỎ'],guides:['HIỂU','MÌNH']};
+const words:Record<MoodView,string[]>={home:['GÓC','NHỎ'],feelings:['ĐƯỢC','LÀ MÌNH'],relax:['CHẬM','MỘT NHỊP'],release:['VIẾT','XUỐNG'],atmosphere:['GÓC','DỄ CHỊU'],step:['VỪA','SỨC'],friends:['CÓ','NHAU'],joy:['ĐIỀU','NHỎ'],guides:['HIỂU','MÌNH'],peace:['BÌNH','YÊN']};
 export function MoodSticker({id='home'}:{id?:MoodView}){
  const path=['home','relax','joy'].includes(id)?'M28 19C42 4 62 7 74 18C98 3 121 15 123 35C144 51 134 76 117 82C118 105 90 111 74 99C48 111 23 99 24 80C3 68 5 43 24 35C20 29 22 23 28 19Z':'M23 18H121V29H133V83H121V97H23V83H11V29H23Z';
  return <span className={'mood-genz-sticker sticker-'+id} aria-hidden="true"><svg viewBox="0 0 144 112" fill="none" focusable="false"><path d={path} fill="var(--mg-sticker-fill)" stroke="#ffffff" strokeWidth="7" strokeLinejoin="round"/><path d={path} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2"/></svg><span>{words[id].map(word=><strong key={word}>{word}</strong>)}</span></span>;

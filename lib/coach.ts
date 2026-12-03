@@ -13,6 +13,7 @@ import { commitId, commitLine } from './week-commit.ts';
 import { purchaseViews } from './money-plans.ts';
 import { cashForecast, moneyYear, processRecurring } from './cash-plan.ts';
 import { deepCleanViews } from './home-more.ts';
+import { calmWeek } from './calm.ts';
 
 type Row<T> = { id: string; day: string | null; data: T };
 const of = <T>(items: readonly LifeItem[] | undefined, kind: string): Row<T>[] => (items ?? []).filter(item => item.kind === kind).map(item => ({ id: item.id, day: item.day, data: item.data as unknown as T }));
@@ -111,6 +112,9 @@ export function smartSuggestions(b: CoachBooks, today: string): Suggestion[] {
   // 15) Từ thứ Năm, tuần này chưa có khoảng nào cho mình (chỉ khi đã từng ghi).
   const meTimes = (b.mood ?? []).filter(i => i.kind === 'metime');
   if ((weekday === 0 || weekday >= 4) && meTimes.length && !meTimes.some(m => m.day! >= monday)) out.push({ key: 'metime-none', tone: 'info', title: 'Tuần này chưa có khoảng nào cho mình', text: 'Mười phút đi dạo, nghe nhạc hay ngồi yên cũng tính. Ghi lại để thấy tuần mình có chỗ thở.', target: { app: 'mood', view: 'joy' } });
+  // Góc Bình Yên: đã đặt mục tiêu tuần mà tới thứ Sáu vẫn chưa được nửa.
+  const calm = calmWeek(b.mood ?? [], today);
+  if (calm.goal && (weekday === 0 || weekday >= 5) && (calm.pct ?? 0) < 50) out.push({ key: 'calm-week', tone: 'info', title: `Tuần này mới ${calm.minutes}/${calm.goal} phút bình yên`, text: 'Một phiên thở 5 phút hay một phiên Ngủ ngon trước khi ngủ là đủ để nhích lên, không cần bù hết.', target: { app: 'mood', view: 'peace' } });
   // Dọn sâu: phòng đã quá kỳ (chỉ phòng bạn đã lên lịch).
   const dirty = deepCleanViews(b.home ?? [], today).filter(r => r.due && r.daysLeft !== null).sort((x, y) => x.daysLeft! - y.daysLeft!);
   if (dirty.length) out.push({ key: `deepclean-${dirty[0].room}`, tone: 'info', title: `Tới kỳ dọn sâu ${dirty[0].label.toLowerCase()}`, text: dirty[0].daysLeft! < 0 ? `Đã quá ${-dirty[0].daysLeft!} ngày so với lịch ${dirty[0].d!.cycleMonths} tháng một lần. Chia nhỏ: mỗi ngày tick vài việc trong danh sách.` : 'Hôm nay tới kỳ. Chia nhỏ: mỗi ngày tick vài việc trong danh sách.', target: { app: 'homecare', view: 'deepclean' } });

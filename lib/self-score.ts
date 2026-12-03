@@ -8,6 +8,7 @@ import { WATER_DEFAULT_GOAL, type WaterRow } from './wellness.ts';
 import { quitViews, screenLimit } from './quit.ts';
 import { runwayView } from './cash-plan.ts';
 import { bodyProfile, sickPlan, waterPlan } from './health-more.ts';
+import { interviewState, memoryProfile, stageOf } from './memories.ts';
 
 export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
@@ -301,5 +302,12 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('health', 'sickplan-1', 'Sẵn sàng ngày ốm', 'Soạn kế hoạch ngày ốm khi còn khoẻ.', sickPlan(health) ? 1 : 0, 1);
   add('home', 'meal-week-14', 'Tuần ăn có kế hoạch', 'Xếp trước 14 bữa trong thực đơn tuần.', of<unknown>(books.kitchen, 'mealplan').length, 14);
   add('home', 'deepclean-3', 'Nhà sạch từ gốc', 'Hoàn thành 3 lần dọn sâu theo phòng.', of<{ logs: string[] }>(books.home, 'deepclean').reduce((n, d) => n + d.data.logs.length, 0), 3);
+  // Giai đoạn 9.3: Góc Bình Yên và ký ức.
+  const calmLogs = of<{ seconds: number }>(books.mood, 'calmlog');
+  add('life', 'calm-60', 'Một giờ bình yên', 'Tổng cộng 60 phút trong Góc Bình Yên.', Math.floor(calmLogs.reduce((n, l) => n + l.data.seconds, 0) / 60), 60);
+  add('life', 'calm-10', 'Khách quen Góc Bình Yên', 'Hoàn thành 10 phiên thở, thiền hay phiên chủ đích.', calmLogs.length, 10);
+  add('life', 'memory-interview-1', 'Người kể chuyện', 'Xong một buổi phỏng vấn ký ức cùng Cò.', interviewState(books.reflect ?? []).sessions, 1);
+  const birth = memoryProfile(books.reflect ?? []).birthYear;
+  add('life', 'memory-stages-3', 'Dòng đời có hình', 'Có ký ức ở 3 chặng đời khác nhau (cần năm sinh).', birth ? new Set(of<{ year: number | null }>(books.reflect, 'memory').map(m => stageOf(m.data.year, birth).stage).filter(s => s !== 'unknown')).size : 0, 3);
   return list.map(b => ({ ...b, current: Math.min(b.current, b.target), unlocked: b.current >= b.target }));
 }

@@ -8,7 +8,9 @@ import { MonthRitualPanel, YearPanel, type OpenApp } from './review-panels';
 import { LifeSyncCard } from './life-sync-card';
 import { useAccount } from './account-provider';
 import { useLifeSpace } from './use-life-space';
-import type { LifeChange, Memory } from '../lib/life-spaces';
+import type { LifeChange, Memory, MemoryTag } from '../lib/life-spaces';
+import { MEMORY_TAG_OPTIONS, MemoryInterviewPanel, MemoryModes, MemoryPeoplePlaces, MemoryPromptCard, MemoryStages, MemoryTagFilter, MemoryVisitCard, type MemoryMode, type MemoryPrefill } from './memory-more';
+import { MEMORY_TAG_LABELS, draftDone, interviewState, memoryProfile, stageOf, tagOf, usedPeople, usedPlaces, MEMORY_STAGES } from '../lib/memories';
 import { DECISION_TOPICS, allPhotoIds, decisionChange, decisions, letterChange, letters, memoryChange, memoryWhen, memoryYears, mondayOf, photoUrl, reflectToday, topicLabel, weekChange, weekToReview, weeks, withoutPhotos } from '../lib/reflect';
 import { addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
@@ -17,7 +19,8 @@ type Tab = 'memories' | 'letters' | 'decisions' | 'weeks' | 'month' | 'year';
 const TABS: [Tab, string][] = [['memories', 'Ký ức'], ['letters', 'Thư tương lai'], ['decisions', 'Quyết định'], ['weeks', 'Tổng kết tuần'], ['month', 'Đầu tháng'], ['year', 'Nhìn lại năm']];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}/${day.slice(0, 4)}`;
 const intOr = (raw: string) => raw.trim() ? Number(raw) : null;
-type MemoryForm = { id: string | null; title: string; story: string; year: string; month: string; day: string; approx: boolean; people: string; place: string; photos: string[]; error: string };
+type MemoryForm = { id: string | null; title: string; story: string; year: string; month: string; day: string; approx: boolean; people: string; place: string; photos: string[]; tag: MemoryTag; draftId: string | null; error: string };
+const blankMemory = (year: string, p?: Partial<MemoryPrefill>): MemoryForm => ({ id: null, title: p?.title ?? '', story: p?.story ?? '', year, month: '', day: '', approx: false, people: '', place: '', photos: [], tag: p?.tag ?? 'other', draftId: p?.draftId ?? null, error: '' });
 type LetterForm = { title: string; body: string; openOn: string; error: string };
 type DecisionForm = { id: string | null; decidedOn: string; title: string; topic: string; decision: string; reason: string; expected: string; reviewOn: string; reviewedOn: string | null; outcome: string; rating: number | null; lesson: string; error: string };
 type WeekForm = { monday: string; good: string[]; notGood: string; lesson: string; nextFocus: string };
@@ -43,7 +46,9 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
   const today = dayKey(new Date());
   const [tab, setTab] = useState<Tab>(() => (TABS.some(([id]) => id === initialQuick?.view) ? initialQuick!.view as Tab : 'memories'));
   const [query, setQuery] = useState('');
-  const [memory, setMemory] = useState<MemoryForm | null>(() => initialQuick?.view === 'new' ? { id: null, title: '', story: '', year: '', month: '', day: '', approx: false, people: '', place: '', photos: [], error: '' } : null);
+  const [memory, setMemory] = useState<MemoryForm | null>(() => initialQuick?.view === 'new' ? blankMemory('') : null);
+  const [mode, setMode] = useState<MemoryMode>('years');
+  const [tagFilter, setTagFilter] = useState<MemoryTag | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [letter, setLetter] = useState<LetterForm | null>(null);
   const [reading, setReading] = useState<string | null>(null);
@@ -77,8 +82,9 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
     const title = memory.title.trim(), year = intOr(memory.year), month = intOr(memory.month), dom = intOr(memory.day);
     if (!title) { setMemory({ ...memory, error: 'Đặt tên cho ký ức.' }); return; }
     if ((month !== null && year === null) || (dom !== null && month === null)) { setMemory({ ...memory, error: 'Ghi năm trước, rồi tháng, rồi ngày (có thể bỏ trống phần chưa nhớ).' }); return; }
-    const data: Memory = { title, story: memory.story.trim(), year, month, dayOfMonth: dom, approx: memory.approx, people: memory.people.trim(), place: memory.place.trim(), photos: memory.photos };
-    if (!apply([memoryChange(memory.id, data)], memory.id ? 'Đã lưu ký ức.' : `Đã cất ký ức “${title}”.`)) { setMemory({ ...memory, error: 'Ngày tháng chưa đúng hoặc năm ngoài 1900–2100.' }); return; }
+    const data: Memory = { title, story: memory.story.trim(), year, month, dayOfMonth: dom, approx: memory.approx, people: memory.people.trim(), place: memory.place.trim(), photos: memory.photos, tag: memory.tag };
+    const fromDraft = memory.draftId && !memory.id ? [draftDone(interviewState(items), memory.draftId, true)] : [];
+    if (!apply([memoryChange(memory.id, data), ...fromDraft], memory.id ? 'Đã lưu ký ức.' : `Đã cất ký ức “${title}”.`)) { setMemory({ ...memory, error: 'Ngày tháng chưa đúng hoặc năm ngoài 1900–2100.' }); return; }
     setMemory(null);
   };
   const deleteMemory = async (id: string, photos: string[]) => {
@@ -92,7 +98,11 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
     if (decision.reviewOn && decision.reviewOn <= decision.decidedOn) { setDecision({ ...decision, error: 'Ngày nhìn lại phải sau ngày quyết định.' }); return; }
     if (apply([decisionChange(decision.id, decision.decidedOn, { title, topic: decision.topic, decision: text, reason: decision.reason.trim(), expected: decision.expected.trim(), reviewOn: decision.reviewOn || null, reviewedOn: decision.reviewedOn, outcome: decision.outcome.trim(), rating: decision.rating, lesson: decision.lesson.trim() })], 'Đã lưu quyết định.')) setDecision(null);
   };
-  const open = viewing ? years.flatMap(g => g.list).find(m => m.id === viewing) ?? null : null;
+  const shownYears = tagFilter ? years.map(g => ({ ...g, list: g.list.filter(m => tagOf(m.data) === tagFilter) })).filter(g => g.list.length) : years;
+  const openItem = viewing ? items.find(i => i.id === viewing && i.kind === 'memory') : undefined;
+  const open = openItem ? { id: openItem.id, data: openItem.data as unknown as Memory } : null;
+  const birthYear = memoryProfile(items).birthYear, openStage = open ? stageOf(open.data.year, birthYear) : null;
+  const places = usedPlaces(items).slice(0, 8), people = usedPeople(items).slice(0, 8);
   const reviewWeek = weekToReview(items, today);
   const openWeek = (monday: string) => { const w = reviews.find(r => r.monday === monday)?.review; setWeek({ monday, good: [...(w?.good ?? []), '', '', ''].slice(0, 3), notGood: w?.notGood ?? '', lesson: w?.lesson ?? '', nextFocus: w?.nextFocus ?? '' }); };
   const readLetter = reading ? [...mail.ready, ...mail.opened].find(l => l.id === reading) ?? null : null;
@@ -106,12 +116,21 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
     <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{id === 'letters' && mail.ready.length > 0 && <small>{mail.ready.length}</small>}{id === 'decisions' && dec.due.length > 0 && <small>{dec.due.length}</small>}</button>)}</div>
 
     {tab === 'memories' && <section className="life-records" aria-label="Ký ức">
-      {items.some(i => i.kind === 'memory') && <label className="life-search price-search"><Search size={17} aria-hidden="true" /><input aria-label="Tìm ký ức" value={query} placeholder="Tên, người, nơi chốn…" onChange={e => setQuery(e.target.value)} /></label>}
-      {years.map(g => <div key={g.year}><h3 className="records-subhead">{g.year}</h3><ul className="memory-grid">{g.list.map(m => <li key={m.id}><button type="button" onClick={() => setViewing(m.id)}>
+      <MemoryModes mode={mode} onMode={setMode} badge={interviewState(items).drafts.length} />
+      {mode === 'years' && items.some(i => i.kind === 'memory') && <label className="life-search price-search"><Search size={17} aria-hidden="true" /><input aria-label="Tìm ký ức" value={query} placeholder="Tên, người, nơi chốn…" onChange={e => setQuery(e.target.value)} /></label>}
+      {mode === 'years' && <>
+      <MemoryTagFilter items={items} tag={tagFilter} onTag={setTagFilter} />
+      {!query && !tagFilter && <MemoryVisitCard items={items} today={today} onOpen={setViewing} />}
+      {shownYears.map(g => <div key={g.year}><h3 className="records-subhead">{g.year}</h3><ul className="memory-grid">{g.list.map(m => <li key={m.id}><button type="button" onClick={() => setViewing(m.id)}>
         {m.data.photos[0] && canPhoto ? <img src={photoUrl(m.data.photos[0])} alt="" loading="lazy" /> : <span className="memory-placeholder" aria-hidden="true"><BookHeart size={22} /></span>}
         <span><strong>{m.data.title}</strong><small>{memoryWhen(m.data)}{m.data.place ? ` · ${m.data.place}` : ''}</small></span></button></li>)}</ul></div>)}
-      {!years.length && <p className="commit-empty">{query ? 'Không thấy ký ức nào khớp.' : 'Lần đầu đi làm, chuyến đi với bạn thân, bữa cơm ở nhà ngoại… Ghi lại khi còn nhớ rõ.'}</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setMemory({ id: null, title: '', story: '', year: today.slice(0, 4), month: '', day: '', approx: false, people: '', place: '', photos: [], error: '' })}><Plus size={17} aria-hidden="true" />Cất một ký ức</button>
+      {!shownYears.length && <p className="commit-empty">{query || tagFilter ? 'Không thấy ký ức nào khớp.' : 'Lần đầu đi làm, chuyến đi với bạn thân, bữa cơm ở nhà ngoại… Ghi lại khi còn nhớ rõ.'}</p>}
+      <button type="button" className="life-secondary commit-add" onClick={() => setMemory(blankMemory(today.slice(0, 4)))}><Plus size={17} aria-hidden="true" />Cất một ký ức</button>
+      <MemoryPromptCard today={today} onWrite={p => setMemory(blankMemory('', p))} />
+      </>}
+      {mode === 'stages' && <><MemoryTagFilter items={items} tag={tagFilter} onTag={setTagFilter} /><MemoryStages items={items} apply={apply} onOpen={setViewing} tag={tagFilter} /></>}
+      {mode === 'people' && <MemoryPeoplePlaces items={items} onOpen={setViewing} />}
+      {mode === 'interview' && <MemoryInterviewPanel items={items} apply={apply} onDraft={p => setMemory(blankMemory('', p))} />}
       {!canPhoto && <p className="life-caption">{space.member ? 'Muốn thêm ảnh, bật “Lưu vào tài khoản” bên dưới: ảnh được cất trong tài khoản của bạn trên Cloudflare.' : 'Đăng nhập và bật lưu vào tài khoản để thêm ảnh cho ký ức.'}</p>}
     </section>}
 
@@ -145,8 +164,9 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
 
     <LifeSyncCard space={space} what="ký ức và bài học" stored="Ký ức, thư gửi tương lai, quyết định, tổng kết tuần, nghi thức đầu tháng và tổng kết cuối năm" notify={notify} offNote="Ảnh ký ức chỉ có trong tài khoản nên cũng sẽ bị xoá." beforeDisable={async () => { const ids = allPhotoIds(items); if (!ids.length) return; await removePhotos(ids); const r = space.apply(withoutPhotos(items)); if (!r.ok) throw new Error(r.reason); }} />
 
-    {open && <LifeDialog title={open.data.title} onClose={() => setViewing(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setViewing(null)}>Đóng</button><button type="button" className="life-primary" onClick={() => { setViewing(null); setMemory({ id: open.id, title: open.data.title, story: open.data.story, year: open.data.year === null ? '' : String(open.data.year), month: open.data.month === null ? '' : String(open.data.month), day: open.data.dayOfMonth === null ? '' : String(open.data.dayOfMonth), approx: open.data.approx, people: open.data.people, place: open.data.place, photos: open.data.photos, error: '' }); }}>Sửa</button></div>}>
+    {open && <LifeDialog title={open.data.title} onClose={() => setViewing(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setViewing(null)}>Đóng</button><button type="button" className="life-primary" onClick={() => { setViewing(null); setMemory({ id: open.id, title: open.data.title, story: open.data.story, year: open.data.year === null ? '' : String(open.data.year), month: open.data.month === null ? '' : String(open.data.month), day: open.data.dayOfMonth === null ? '' : String(open.data.dayOfMonth), approx: open.data.approx, people: open.data.people, place: open.data.place, photos: open.data.photos, tag: tagOf(open.data), draftId: null, error: '' }); }}>Sửa</button></div>}>
       <p className="life-caption">{memoryWhen(open.data)}{open.data.place ? ` · ${open.data.place}` : ''}{open.data.people ? ` · cùng ${open.data.people}` : ''}</p>
+      <p className="memory-meta"><span>{MEMORY_TAG_LABELS[tagOf(open.data)]}</span>{birthYear && openStage && openStage.stage !== 'unknown' && <span>{MEMORY_STAGES.find(x => x.key === openStage.stage)!.label}{openStage.age !== null ? ` · năm bạn ${openStage.age} tuổi` : ''}</span>}</p>
       {canPhoto && open.data.photos.length > 0 && <div className="memory-photos">{open.data.photos.map(id => <img key={id} src={photoUrl(id)} alt="" loading="lazy" />)}</div>}
       {open.data.story ? <p className="memory-story">{open.data.story}</p> : <p className="life-caption">Chưa kể câu chuyện.</p>}
     </LifeDialog>}
@@ -155,8 +175,11 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
       <label>Tên ký ức<input maxLength={100} value={memory.title} placeholder="Lần đầu tự nấu Tết xa nhà" onChange={e => setMemory({ ...memory, title: e.target.value, error: '' })} /></label>
       <fieldset className="life-scale"><legend>Khi nào (bỏ trống phần không nhớ)</legend><div className="people-date"><input aria-label="Ngày" inputMode="numeric" placeholder="Ngày" value={memory.day} onChange={e => setMemory({ ...memory, day: e.target.value.replace(/\D/g, '').slice(0, 2), error: '' })} /><input aria-label="Tháng" inputMode="numeric" placeholder="Tháng" value={memory.month} onChange={e => setMemory({ ...memory, month: e.target.value.replace(/\D/g, '').slice(0, 2), error: '' })} /><input aria-label="Năm" inputMode="numeric" placeholder="Năm" value={memory.year} onChange={e => setMemory({ ...memory, year: e.target.value.replace(/\D/g, '').slice(0, 4), error: '' })} /></div></fieldset>
       <label className="commit-check"><input type="checkbox" checked={memory.approx} onChange={e => setMemory({ ...memory, approx: e.target.checked })} />Chỉ nhớ khoảng năm</label>
+      <fieldset className="life-scale"><legend>Chủ đề</legend><div className="life-chips">{MEMORY_TAG_OPTIONS.map(([t, label]) => <button type="button" key={t} aria-pressed={memory.tag === t} className={memory.tag === t ? 'selected' : ''} onClick={() => setMemory({ ...memory, tag: t })}>{label}</button>)}</div></fieldset>
       <label>Kể lại<textarea rows={6} maxLength={4000} value={memory.story} placeholder="Chuyện gì đã xảy ra, mình đã cảm thấy thế nào…" onChange={e => setMemory({ ...memory, story: e.target.value })} /></label>
       <div className="records-two"><label>Cùng ai<input maxLength={120} value={memory.people} onChange={e => setMemory({ ...memory, people: e.target.value })} /></label><label>Ở đâu<input maxLength={120} value={memory.place} onChange={e => setMemory({ ...memory, place: e.target.value })} /></label></div>
+      {people.length > 0 && <div className="memory-quick"><small>Người đã ghi, chạm để thêm:</small><div className="life-chips">{people.filter(n => !memory.people.toLocaleLowerCase('vi').includes(n.toLocaleLowerCase('vi'))).map(n => <button type="button" key={n} onClick={() => setMemory({ ...memory, people: memory.people.trim() ? `${memory.people.trim().replace(/,$/, '')}, ${n}` : n })}>{n}</button>)}</div></div>}
+      {places.length > 0 && !memory.place.trim() && <div className="memory-quick"><small>Nơi chốn đã dùng, chạm để điền đúng cách viết cũ:</small><div className="life-chips">{places.map(n => <button type="button" key={n} onClick={() => setMemory({ ...memory, place: n })}>{n}</button>)}</div></div>}
       {canPhoto ? <div className="memory-edit-photos">{memory.photos.map(id => <span key={id}><img src={photoUrl(id)} alt="" /><button type="button" aria-label="Bỏ ảnh này" onClick={() => setMemory({ ...memory, photos: memory.photos.filter(p => p !== id) })}><X size={14} /></button></span>)}
         {memory.photos.length < 6 && <label className="memory-add-photo"><Camera size={20} aria-hidden="true" /><span>{busy ? 'Đang tải…' : 'Thêm ảnh'}</span><input type="file" accept="image/*" disabled={busy} onChange={e => void addPhoto(e)} /></label>}</div>
         : <p className="life-caption">Thêm ảnh khi đã bật lưu vào tài khoản.</p>}

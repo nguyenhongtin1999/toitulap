@@ -651,7 +651,9 @@ export function normalizeMotto(id: string, day: string | null, data: unknown): Y
 
 // Nhìn lại (ported from memories, future_letters, decisions, weekly_reviews). Memory photos live in the
 // account's file store; an item only keeps their ids.
-export type Memory = { title: string; story: string; year: number | null; month: number | null; dayOfMonth: number | null; approx: boolean; people: string; place: string; photos: string[] };
+export const MEMORY_TAGS = ['childhood', 'family', 'school', 'friends', 'love', 'homeland', 'milestone', 'other'] as const;
+export type MemoryTag = typeof MEMORY_TAGS[number];
+export type Memory = { title: string; story: string; year: number | null; month: number | null; dayOfMonth: number | null; approx: boolean; people: string; place: string; photos: string[]; tag?: MemoryTag };
 export type FutureLetter = { title: string; body: string; openOn: string; opened: boolean };
 export type Decision = { title: string; topic: string; decision: string; reason: string; expected: string; reviewOn: string | null; reviewedOn: string | null; outcome: string; rating: number | null; lesson: string };
 export type WeekReview = { good: string[]; notGood: string; lesson: string; nextFocus: string };
@@ -662,7 +664,8 @@ export function normalizeMemory(_id: string, day: string | null, data: unknown):
   if (day !== null || !obj(data) || !Array.isArray(data.photos) || data.photos.length > 6 || !data.photos.every(p => typeof p === 'string' && PHOTO_ID.test(p))) return null;
   const title = text(data.title, 100), year = data.year == null ? null : level(data.year, 1900, 2100), month = data.month == null ? null : level(data.month, 1, 12), dom = data.dayOfMonth == null ? null : level(data.dayOfMonth, 1, 31);
   if (!title || year === undefined || month === undefined || dom === undefined || (month !== null && year === null) || (dom !== null && month === null)) return null;
-  return { title, story: text(data.story, 4000), year, month, dayOfMonth: dom, approx: data.approx === true && year !== null, people: text(data.people, 120), place: text(data.place, 120), photos: [...new Set(data.photos as string[])] };
+  const tag = (MEMORY_TAGS as readonly unknown[]).includes(data.tag) ? data.tag as MemoryTag : 'other';
+  return { title, story: text(data.story, 4000), year, month, dayOfMonth: dom, approx: data.approx === true && year !== null, people: text(data.people, 120), place: text(data.place, 120), photos: [...new Set(data.photos as string[])], tag };
 }
 export function normalizeLetter(_id: string, day: string | null, data: unknown): FutureLetter | null {
   if (!validDay(day) || !obj(data) || !validDay(data.openOn) || (data.openOn as string) <= day) return null;
@@ -1328,6 +1331,68 @@ export function normalizeDeepClean(_id: string, day: string | null, data: unknow
   return { cycleMonths: data.cycleMonths as number, lastDone, tasks, logs: [...new Set(data.logs as string[])].sort().reverse() };
 }
 
+// Giai đoạn 9.3 · Ký ức: năm sinh để chia chặng đời (settings memory_birth_year) và buổi phỏng vấn ký ức cùng Cò (memory_interview).
+export type MemoryProfile = { birthYear: number | null };
+export const MEMORY_PROFILE_ID = /^mb-settings$/;
+export function normalizeMemoryProfile(_id: string, day: string | null, data: unknown): MemoryProfile | null {
+  if (day !== null || !obj(data)) return null;
+  const birthYear = level(data.birthYear, 1900, 2100);
+  return birthYear === undefined ? null : { birthYear };
+}
+export const INTERVIEW_TOPIC_KEYS = ['childhood', 'family', 'school', 'friends', 'homeland'] as const;
+export type InterviewAnswer = { question: string; title: string; answer: string; skipped: boolean };
+export type MemoryDraft = { id: string; title: string; story: string; tag: MemoryTag };
+export type MemoryInterview = { topic: typeof INTERVIEW_TOPIC_KEYS[number] | null; answers: InterviewAnswer[]; drafts: MemoryDraft[]; sessions: number; created: number; topicsDone: string[] };
+export const MEMORY_INTERVIEW_ID = /^mi-state$/;
+export function normalizeMemoryInterview(_id: string, day: string | null, data: unknown): MemoryInterview | null {
+  if (day !== null || !obj(data) || !Array.isArray(data.answers) || data.answers.length > 6 || !Array.isArray(data.drafts) || data.drafts.length > 12 || !Array.isArray(data.topicsDone)) return null;
+  const topic = data.topic == null ? null : (INTERVIEW_TOPIC_KEYS as readonly unknown[]).includes(data.topic) ? data.topic as MemoryInterview['topic'] : undefined;
+  const sessions = level(data.sessions, 0, 10000) ?? 0, created = level(data.created, 0, 100000) ?? 0;
+  if (topic === undefined) return null;
+  const answers: InterviewAnswer[] = [];
+  for (const a of data.answers) { if (!obj(a)) return null; const question = text(a.question, 200), title = text(a.title, 100); if (!question || !title) return null; answers.push({ question, title, answer: a.skipped === true ? '' : text(a.answer, 2000), skipped: a.skipped === true }); }
+  const drafts: MemoryDraft[] = [];
+  for (const d of data.drafts) { if (!obj(d) || typeof d.id !== 'string' || !/^[a-z0-9]{6,20}$/.test(d.id)) return null; const title = text(d.title, 100); if (!title) return null; drafts.push({ id: d.id, title, story: text(d.story, 2000), tag: (MEMORY_TAGS as readonly unknown[]).includes(d.tag) ? d.tag as MemoryTag : 'other' }); }
+  const topicsDone = [...new Set((data.topicsDone as unknown[]).filter((t): t is string => (INTERVIEW_TOPIC_KEYS as readonly unknown[]).includes(t)))];
+  return { topic, answers: topic ? answers : [], drafts, sessions, created, topicsDone };
+}
+
+// Giai đoạn 9.3 · Góc Bình Yên (ported from calm_sessions, calm_week_goal_minutes, calm_quotes, calm_corners).
+// Nội dung “thả trôi” không bao giờ được ghi: phiên chỉ có loại, thời lượng, cảm xúc trước và mức bình yên sau.
+export const CALM_KINDS = ['breath', 'meditation', 'guided', 'scene'] as const;
+export type CalmLog = { kind: typeof CALM_KINDS[number]; seconds: number; moodBefore: number | null; peaceAfter: number | null; detail: string };
+export const CALM_LOG_ID = /^cl[a-z0-9]{10,32}$/;
+export function normalizeCalmLog(_id: string, day: string | null, data: unknown): CalmLog | null {
+  if (!validDay(day) || !obj(data) || !(CALM_KINDS as readonly unknown[]).includes(data.kind) || !Number.isInteger(data.seconds) || (data.seconds as number) < 10 || (data.seconds as number) > 14400) return null;
+  const moodBefore = level(data.moodBefore), peaceAfter = level(data.peaceAfter), detail = text(data.detail, 30);
+  if (moodBefore === undefined || peaceAfter === undefined || (detail && !/^[a-z0-9-]+$/.test(detail))) return null;
+  return { kind: data.kind as CalmLog['kind'], seconds: data.seconds as number, moodBefore, peaceAfter, detail };
+}
+export type CalmSettings = { weekGoal: number | null };
+export const CALM_SETTINGS_ID = /^cg-settings$/;
+export function normalizeCalmSettings(_id: string, day: string | null, data: unknown): CalmSettings | null {
+  if (day !== null || !obj(data)) return null;
+  const weekGoal = level(data.weekGoal, 10, 1000);
+  return weekGoal === undefined ? null : { weekGoal };
+}
+export type CalmQuote = { text: string };
+export const CALM_QUOTE_ID = /^cq[a-z0-9]{10,32}$/;
+export function normalizeCalmQuote(_id: string, day: string | null, data: unknown): CalmQuote | null {
+  if (day !== null || !obj(data)) return null;
+  const words = text(data.text, 200);
+  return words ? { text: words } : null;
+}
+export const CALM_SOUNDS = ['rain', 'ocean', 'fire', 'soft', 'fan'] as const;
+export const BREATH_KEYS = ['box', '478', 'even'] as const;
+export type CalmCorner = { name: string; sound: typeof CALM_SOUNDS[number]; volume: number; breath: typeof BREATH_KEYS[number]; minutes: number };
+export const CALM_CORNER_ID = /^cc[a-z0-9]{10,32}$/;
+export function normalizeCalmCorner(_id: string, day: string | null, data: unknown): CalmCorner | null {
+  if (day !== null || !obj(data) || !(CALM_SOUNDS as readonly unknown[]).includes(data.sound) || !(BREATH_KEYS as readonly unknown[]).includes(data.breath)) return null;
+  const name = text(data.name, 40), volume = level(data.volume, 5, 100), minutes = level(data.minutes, 1, 120);
+  if (!name || volume == null || minutes == null) return null;
+  return { name, sound: data.sound as CalmCorner['sound'], volume, breath: data.breath as CalmCorner['breath'], minutes };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1397,6 +1462,8 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       week: { idPattern: WEEK_ID, maxItems: 1000, maxBytes: 2000, normalize: normalizeWeek },
       ritual: { idPattern: RITUAL_ID, maxItems: 1200, maxBytes: 500, normalize: normalizeRitual },
       yearend: { idPattern: YEAR_END_ID, maxItems: 100, maxBytes: 700, normalize: normalizeYearEnd },
+      mprofile: { idPattern: MEMORY_PROFILE_ID, maxItems: 1, maxBytes: 200, normalize: normalizeMemoryProfile },
+      minterview: { idPattern: MEMORY_INTERVIEW_ID, maxItems: 1, maxBytes: 48000, normalize: normalizeMemoryInterview },
     },
   },
   garage: {
@@ -1471,6 +1538,10 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       entry: { idPattern: MOOD_ENTRY_ID, maxItems: 4000, maxBytes: 1600, normalize: normalizeMoodEntry },
       calm: { idPattern: CALM_RUN_ID, maxItems: 1, maxBytes: 6000, normalize: normalizeCalmRun },
       metime: { idPattern: ME_TIME_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeMeTime },
+      calmlog: { idPattern: CALM_LOG_ID, maxItems: 5000, maxBytes: 300, normalize: normalizeCalmLog },
+      calmset: { idPattern: CALM_SETTINGS_ID, maxItems: 1, maxBytes: 200, normalize: normalizeCalmSettings },
+      calmquote: { idPattern: CALM_QUOTE_ID, maxItems: 60, maxBytes: 800, normalize: normalizeCalmQuote },
+      calmcorner: { idPattern: CALM_CORNER_ID, maxItems: 6, maxBytes: 400, normalize: normalizeCalmCorner },
     },
   },
   people: {
