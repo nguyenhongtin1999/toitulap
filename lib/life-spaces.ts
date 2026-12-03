@@ -1393,6 +1393,16 @@ export function normalizeCalmCorner(_id: string, day: string | null, data: unkno
   return { name, sound: data.sound as CalmCorner['sound'], volume, breath: data.breath as CalmCorner['breath'], minutes };
 }
 
+// Giai đoạn 9.4 · Thư viện tự lập: bài đã đọc và bài lưu để đọc sau (chỉ id bài, ngày đọc).
+export type ArticleState = { saved: boolean; readOn: string | null };
+export const ARTICLE_STATE_ID = /^ar-[a-z0-9-]{3,60}$/;
+export function normalizeArticleState(_id: string, day: string | null, data: unknown): ArticleState | null {
+  if (day !== null || !obj(data) || typeof data.saved !== 'boolean') return null;
+  const readOn = data.readOn == null ? null : validDay(data.readOn) ? data.readOn as string : undefined;
+  if (readOn === undefined || (!data.saved && readOn === null)) return null;
+  return { saved: data.saved, readOn };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1437,6 +1447,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       deck: { idPattern: DECK_ID, maxItems: 100, maxBytes: 400, normalize: normalizeDeck },
       card: { idPattern: CARD_ID2, maxItems: 10000, maxBytes: 1300, normalize: normalizeFlashcard },
       watch: { idPattern: WATCH_ID, maxItems: 1000, maxBytes: 700, normalize: normalizeWatch },
+      artread: { idPattern: ARTICLE_STATE_ID, maxItems: 300, maxBytes: 120, normalize: normalizeArticleState },
     },
   },
   goals: {
