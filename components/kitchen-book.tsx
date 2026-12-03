@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { ChefHat, Dices, MapPin, PartyPopper, Plus, ShoppingBasket, Star, Trash2, Users } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
+import { MealWeekPanel } from './home-more';
 import { useLifeSpace } from './use-life-space';
 import type { Eatery, HostEvent, LifeChange, MyDish } from '../lib/life-spaces';
 import { dishChange, dishCookedChange, dishRateChange, dishSummary, dishViews, eateryAreas, eateryChange, eateryPick, eateryTriedChange, eateryViews, hostChange, hostDefaultChecklist, hostIngredients, hostKey, hostToggleChange, hostViews, splitLines, type DishSort, type EateryFilter } from '../lib/kitchen-book';
@@ -10,8 +11,8 @@ import { amountOf, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
 import type { Recipe } from '../content/meal-catalog';
 
-export type KitchenTab = 'dishes' | 'eateries' | 'hosting';
-const TABS: [KitchenTab, string][] = [['dishes', 'Món tủ của tôi'], ['eateries', 'Quán ngon'], ['hosting', 'Tiếp khách']];
+export type KitchenTab = 'dishes' | 'week' | 'eateries' | 'hosting';
+const TABS: [KitchenTab, string][] = [['dishes', 'Món tủ của tôi'], ['week', 'Thực đơn tuần'], ['eateries', 'Quán ngon'], ['hosting', 'Tiếp khách']];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const intOrNull = (raw: string) => raw.trim() && /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : null;
 const moneyOrNull = (raw: string) => raw.trim() ? amountOf(raw) : null;
@@ -169,7 +170,7 @@ export function KitchenBook({ initial, onClose, notify, recipes, onAddShopping }
   if (!body) {
     const pick = seed === null ? null : eateryPick(space.items, today, area, seed);
     body = !space.ready ? <p role="status">Đang mở…</p> : <div className="kb-home">
-      <div className="commit-tabs" role="tablist" aria-label="Bếp riêng">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+      <div className="commit-tabs records-tabs" role="tablist" aria-label="Bếp riêng">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
       {tab === 'dishes' && <section aria-label="Món tủ của tôi">
         <div className="circle-summary"><ChefHat size={20} aria-hidden="true" /><span><strong>{summary.count ? `${summary.count} món của riêng bạn` : 'Món tủ của riêng bạn'}</strong><small>{summary.count ? `Đã nấu ${summary.cooked} lần · tháng này ${summary.thisMonth} món` : 'Ghi những món bạn nấu quen tay, kèm nguyên liệu và cách làm.'}</small></span></div>
         {summary.forgotten.length > 0 && <p className="life-caption">Lâu rồi chưa nấu: {summary.forgotten.slice(0, 3).map(d => d.data.name).join(', ')}.</p>}
@@ -197,7 +198,8 @@ export function KitchenBook({ initial, onClose, notify, recipes, onAddShopping }
         {!hosts.length && <p className="commit-empty">Có khách tới nhà? Lên thực đơn từ Món tủ và công thức, đánh dấu việc chuẩn bị, rồi đẩy nguyên liệu sang Cần mua.</p>}
         <button type="button" className="life-secondary commit-add" onClick={() => openHost()}><PartyPopper size={17} aria-hidden="true" />Lên kế hoạch tiếp khách</button>
       </section>}
-      <LifeSyncCard space={space} what="bếp riêng" stored="Món tủ tự ghi, quán ngon và các buổi tiếp khách" notify={notify} />
+      {tab === 'week' && <MealWeekPanel recipes={recipes} onAddShopping={onAddShopping} notify={notify} />}
+      <LifeSyncCard space={space} what="bếp riêng" stored="Món tủ tự ghi, thực đơn tuần, quán ngon và các buổi tiếp khách" notify={notify} />
     </div>;
   }
   return <LifeDialog title={title} onClose={onClose} onBack={mode ? back : undefined} className="habits-sheet kitchen-book" scrollBody footer={footer}>{body}</LifeDialog>;

@@ -52,6 +52,7 @@ import {GrowthWorkspace} from "../components/growth-workspace";
 import {ReflectWorkspace} from "../components/reflect-workspace";
 import {ProgressWorkspace} from "../components/progress-workspace";
 import {openHealthTab} from "../components/health-records";
+import {openHomeBookTab} from "../components/home-book";
 import {openSavingTab, openWealthTab} from "../components/saving-wealth";
 import {openRecurringTab} from "../components/commitments-workspace";
 import type {HousingTarget} from '../lib/housing-types';
@@ -1841,7 +1842,7 @@ function HomePage() {
     else if (app === 'money' && view === 'recurring-auto') { openRecurringTab('auto'); openMiniApp('money', 'recurring'); }
     else if (app === 'money') openMiniApp('money', view);
     else if (app === 'meal') openMiniApp('meal', undefined, (view || 'home') as MealView);
-    else if (app === 'homecare') openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' ? 'homebook' : 'chores' });
+    else if (app === 'homecare') { if (view === 'deepclean') openHomeBookTab('clean'); openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' || view === 'deepclean' ? 'homebook' : 'chores' }); }
     else if (app === 'health') { if (view) openHealthTab(view as Parameters<typeof openHealthTab>[0]); openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' }); }
     else if (app === 'transport') openMiniApp('transport', undefined, undefined, undefined, { transportView: 'garage' });
     else if (app === 'documents') openMiniApp('documents', undefined, undefined, undefined, { papersView: 'warranty' });

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { KeyRound, Phone, Plus, ShieldCheck, UserRoundCheck } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
+import { StashPanel } from './home-more';
 import { TextExport } from './everyday-shared';
 import { useLifeSpace } from './use-life-space';
 import { ACCOUNT_CATEGORIES, POLICY_KINDS, type DigitalAccount, type LifeChange, type Policy } from '../lib/life-spaces';
@@ -11,7 +12,7 @@ import { ACCOUNT_LABELS, POLICY_LABELS, STATUS_LABELS, WISH_LABELS, accountChang
 import { dayKey } from '../lib/habits';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}/${day.slice(0, 4)}`;
-const STORED = 'Bảo hành, bảo hiểm, thẻ thành viên, danh sách tài khoản số và người tin cậy';
+const STORED = 'Bảo hành, bảo hiểm, thẻ thành viên, nơi cất đồ, danh sách tài khoản số và người tin cậy';
 type WForm = { id: string | null; name: string; category: string; serial: string; store: string; purchased: string; until: string; receiptAt: string; note: string; error: string };
 type PForm = { id: string | null; kind: Policy['kind']; company: string; number: string; fee: string; renewal: string; claimsPhone: string; note: string; active: boolean; error: string };
 type CForm = { id: string | null; name: string; number: string; points: string; pointsExpiry: string; cardExpiry: string; benefits: string; note: string; error: string };
@@ -24,7 +25,7 @@ function Footer({ onDelete, onCancel, onSave }: { onDelete?: () => void; onCance
 export function WarrantyBook({ notify }: { notify: (message: string) => void }) {
   const space = useLifeSpace('papers');
   const today = dayKey(new Date());
-  const [tab, setTab] = useState<'warranty' | 'policy' | 'card'>('warranty');
+  const [tab, setTab] = useState<'warranty' | 'policy' | 'card' | 'stash'>('warranty');
   const ws = useMemo(() => warranties(space.items, today), [space.items, today]);
   const ps = useMemo(() => policies(space.items, today), [space.items, today]);
   const cs = useMemo(() => cards(space.items, today), [space.items, today]);
@@ -54,7 +55,7 @@ export function WarrantyBook({ notify }: { notify: (message: string) => void }) 
     if (apply([cardChange(c.id, { name, number: c.number.trim(), points, pointsExpiry: c.pointsExpiry || null, cardExpiry: c.cardExpiry || null, benefits: c.benefits.trim(), note: c.note.trim() })], 'Đã lưu thẻ.')) setC(null);
   };
   return <section className="life-records papers-book">
-    <div className="commit-tabs" role="tablist" aria-label="Phần">{([['warranty', 'Bảo hành', ws.length], ['policy', 'Bảo hiểm', ps.length], ['card', 'Thẻ thành viên', cs.length]] as const).map(([id, label, n]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{n > 0 && <small>{n}</small>}</button>)}</div>
+    <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{([['warranty', 'Bảo hành', ws.length], ['policy', 'Bảo hiểm', ps.length], ['card', 'Thẻ thành viên', cs.length], ['stash', 'Nơi cất đồ', 0]] as const).map(([id, label, n]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{n > 0 && <small>{n}</small>}</button>)}</div>
     {tab === 'warranty' && <>
       <ul className="commit-list">{ws.map(x => <li key={x.id} data-done={!x.active && !!x.w.until || undefined}><button type="button" className="commit-main" onClick={() => setW({ id: x.id, ...x.w, purchased: x.w.purchased ?? '', until: x.w.until ?? '', error: '' })}>
         <span><strong>{x.w.name}</strong><small>{[x.w.category, x.w.store, x.w.purchased ? `mua ${shortDate(x.w.purchased)}` : ''].filter(Boolean).join(' · ')}</small>{x.w.receiptAt && <small>Hoá đơn, phiếu BH: {x.w.receiptAt}</small>}</span>
@@ -78,6 +79,7 @@ export function WarrantyBook({ notify }: { notify: (message: string) => void }) 
       {!cs.length && <p className="commit-empty">Thẻ siêu thị, nhà sách, rạp phim… và điểm sắp hết hạn để kịp dùng.</p>}
       <button type="button" className="life-secondary commit-add" onClick={() => setC({ id: null, name: '', number: '', points: '', pointsExpiry: '', cardExpiry: '', benefits: '', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Thêm thẻ</button>
     </>}
+    {tab === 'stash' && <StashPanel notify={notify} />}
     <LifeSyncCard space={space} what="bảo hành và các thẻ" stored={STORED} notify={notify} />
 
     {w && <LifeDialog title={w.id ? 'Sửa' : 'Món có bảo hành'} onClose={() => setW(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setW(null)} onSave={saveW} onDelete={w.id ? () => { if (apply([{ id: w.id!, deleted: true }], 'Đã xoá.')) setW(null); } : undefined} />}>

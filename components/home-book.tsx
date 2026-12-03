@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Check, Droplets, Hammer, Home, Leaf, Phone, Plus, ShieldCheck, Zap } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
+import { DeepCleanPanel, ElectricForecastCard } from './home-more';
 import { useLifeSpace } from './use-life-space';
 import { CHECKOUT_ITEMS, INFO_GROUPS, KIT_ITEMS, SAFETY_ITEMS } from '../content/home-book';
 import { CHECKOUT_KEYS, HOME_INFO_GROUPS, type HomeInfo, type KitItem, type LifeChange, type MeterReading, type SafetyCheck } from '../lib/life-spaces';
@@ -12,8 +13,11 @@ import { dayKey } from '../lib/habits';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}/${day.slice(0, 4)}`;
 const monthText = (m: string) => `Tháng ${Number(m.slice(5))}/${m.slice(0, 4)}`;
-type Tab = 'repairs' | 'meters' | 'info' | 'safety' | 'plants' | 'lease';
-const TABS: [Tab, string][] = [['repairs', 'Sửa chữa'], ['meters', 'Điện nước'], ['info', 'Thông tin nhà'], ['safety', 'An toàn'], ['plants', 'Cây xanh'], ['lease', 'Thuê nhà']];
+type Tab = 'repairs' | 'meters' | 'clean' | 'info' | 'safety' | 'plants' | 'lease';
+const opening: { tab: Tab | null } = { tab: null };
+export const openHomeBookTab = (tab: Tab) => { opening.tab = tab; };
+const takeOpening = (): Tab => { const tab = opening.tab ?? 'repairs'; opening.tab = null; return tab; };
+const TABS: [Tab, string][] = [['repairs', 'Sửa chữa'], ['meters', 'Điện nước'], ['clean', 'Dọn sâu'], ['info', 'Thông tin nhà'], ['safety', 'An toàn'], ['plants', 'Cây xanh'], ['lease', 'Thuê nhà']];
 type RepairForm = { id: string | null; day: string; title: string; area: string; device: string; cost: string; repairer: string; phone: string; warrantyUntil: string; note: string; error: string };
 type MeterForm = { kind: MeterReading['kind']; month: string; reading: string; note: string; error: string };
 type InfoForm = { id: string | null; group: HomeInfo['group']; label: string; value: string; note: string; error: string };
@@ -25,7 +29,7 @@ export function HomeBook() {
   const [message, notify] = useState('');
   const home = useLifeSpace('home');
   const today = dayKey(new Date());
-  const [tab, setTab] = useState<Tab>('repairs');
+  const [tab, setTab] = useState<Tab>(takeOpening);
   const items = home.items;
   const repairList = useMemo(() => repairs(items, today), [items, today]);
   const power = useMemo(() => meterRows(items, 'dien'), [items]), water = useMemo(() => meterRows(items, 'nuoc'), [items]);
@@ -96,12 +100,15 @@ export function HomeBook() {
     </>}
 
     {tab === 'meters' && <>
+      <ElectricForecastCard />
       {([['dien', 'Điện', 'kWh', power, Zap], ['nuoc', 'Nước', 'm³', water, Droplets]] as const).map(([kind, label, unit, rows, Icon]) => <div key={kind} className="records-card"><h3><Icon size={18} aria-hidden="true" />{label}</h3>
         {rows.length ? <ul className="records-plain">{rows.slice(0, 6).map(r => <li key={r.id}><button type="button" onClick={() => setMeter({ kind, month: r.month, reading: String(r.reading).replace('.', ','), note: r.note, error: '' })}><span><strong>{monthText(r.month)}: {String(r.reading).replace('.', ',')}</strong><small>{r.usage === null ? 'Lần ghi đầu' : `Dùng ${String(r.usage).replace('.', ',')} ${unit}${r.months > 1 ? ` trong ${r.months} tháng` : ''}`}</small></span></button></li>)}</ul> : <p className="life-caption">Ghi chỉ số trên công tơ mỗi tháng để biết đã dùng bao nhiêu.</p>}
         <button type="button" className="life-secondary commit-add" onClick={() => setMeter({ kind, month: thisMonth, reading: '', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Ghi chỉ số {label.toLowerCase()}</button>
       </div>)}
       <p className="life-caption">Số đã dùng = chỉ số tháng này trừ lần ghi trước. Đối chiếu với hoá đơn của bên cung cấp hoặc chủ nhà.</p>
     </>}
+
+    {tab === 'clean' && <DeepCleanPanel notify={notify} />}
 
     {tab === 'info' && <>
       {info.map(group => <div key={group.group} className="records-card"><h3>{INFO_GROUPS[group.group].label}</h3><p className="life-caption">{INFO_GROUPS[group.group].hint}</p>

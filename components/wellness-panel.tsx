@@ -10,6 +10,7 @@ import type { LifeChange, LifeItem } from '../lib/life-spaces';
 import { mealOS } from '../lib/meal-os.mjs';
 import type { Pantry, MealOS } from '../lib/everyday';
 import { ENERGY_LABELS, ENERGY_PARTS, addMealWater, energyOn, legacyWater, moveLegacyWater, partOfDay, setEnergy, setMealWaterGoal, waterGoalOf, waterGoalSet, waterOn, wellnessWeek, type EnergyPart } from '../lib/wellness';
+import { waterSlotView } from '../lib/health-more';
 
 const ml = (n: number) => n.toLocaleString('vi-VN') + ' ml';
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -54,7 +55,7 @@ export function WaterEnergyPanel({ items, today, apply }: { items: readonly Life
       <p className="life-caption">Dùng chung với mục Uống nước của app Ăn uống.</p>
     </div>
     <div className="records-card"><h3><BatteryMedium size={18} aria-hidden="true" />Pin năng lượng hôm nay</h3>
-      {ENERGY_PARTS.map(([part, label]) => <EnergyRow key={part} label={label} value={energy?.[part] ?? null} onPick={v => apply([setEnergy(items, today, part, v)], v ? `Đã ghi pin buổi ${label.toLowerCase()}: ${v}/5.` : 'Đã bỏ mức đã ghi.')} />)}
+      {ENERGY_PARTS.map(([part, label]) => <EnergyRow key={part} label={label} value={energy?.[part] ?? null} onPick={v => apply([setEnergy(items, today, part, v, new Date().getHours())], v ? `Đã ghi pin buổi ${label.toLowerCase()}: ${v}/5.` : 'Đã bỏ mức đã ghi.')} />)}
       <p className="life-caption">1 là cạn pin, 5 là đầy pin. Ghi vài tuần sẽ thấy buổi nào bạn hay mệt.</p>
     </div>
     <div className="records-card"><h3>7 ngày gần đây</h3>
@@ -84,11 +85,15 @@ export function WaterEnergyTodayCard({ today, onOpen }: { today: string; onOpen:
   const value = energyOn(items, today)?.[part] ?? null;
   const run = (change: LifeChange) => { const r = health.apply([change]); setNotice(r.ok ? '' : r.reason); };
   const drink = (amount: number) => setNotice(water.add(today, amount) ? '' : 'Chưa lưu được nước uống.');
+  // Khung nước chỉ hiện khi bạn đã đặt lịch uống nước trong Sổ sức khoẻ.
+  const slots = items.some(i => i.id === 'wsch-settings') ? waterSlotView(items, water.goal, today, `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`) : null;
   return <section className="today-daily-card water-today" aria-labelledby="water-today-title">
     <header><span id="water-today-title"><Droplets size={17} aria-hidden="true" />Nước & năng lượng</span><strong>{ml(todayMl)}</strong></header>
     <i className="ledger-bar water-bar" aria-hidden="true"><b style={{ width: Math.min(100, Math.round(todayMl / water.goal * 100)) + '%' }} /></i>
     <div className="water-actions"><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => drink(250)}><Plus size={15} aria-hidden="true" />250 ml</button><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => drink(500)}><Plus size={15} aria-hidden="true" />500 ml</button><small>Mốc {ml(water.goal)}</small></div>
-    <EnergyRow label={label} value={value} onPick={v => run(setEnergy(items, today, part, v))} />
+    {slots && slots.next && <p className="life-caption water-next">Khung nước tiếp theo {slots.next.time} · khoảng {slots.next.ml} ml · đã xong {slots.done}/{slots.slots.length} khung</p>}
+    {slots && !slots.next && <p className="life-caption water-next">Đủ các khung nước hôm nay.</p>}
+    <EnergyRow label={label} value={value} onPick={v => run(setEnergy(items, today, part, v, new Date().getHours()))} />
     {notice && <p className="habits-error" role="alert">{notice}</p>}
     <button type="button" className="today-daily-open" onClick={onOpen}>Xem 7 ngày<ChevronRight size={16} aria-hidden="true" /></button>
   </section>;

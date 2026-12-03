@@ -11,6 +11,7 @@ import { APPOINTMENT_LABELS, METRIC_INFO, SLOT_LABELS, appointmentChange, decima
 import { dayKey } from '../lib/habits';
 import { WorkoutPanel } from './workout-panel';
 import { DreamPanel } from './me-dream';
+import { BodyPanel, EnergyHourPanel, HealthCsvButton, PillWeekPanel, SickPlanPanel, WaterSchedulePanel } from './health-more';
 
 type Tab = 'meds' | 'visits' | 'metrics' | 'symptoms' | 'sleep' | 'water' | 'workout';
 const TABS: [Tab, string][] = [['meds', 'Thuốc'], ['water', 'Nước & năng lượng'], ['sleep', 'Giấc ngủ'], ['workout', 'Tập luyện'], ['visits', 'Lịch hẹn'], ['metrics', 'Chỉ số'], ['symptoms', 'Triệu chứng']];
@@ -25,7 +26,7 @@ const Chip = ({ tone, children }: { tone: string; children: string }) => <span c
 const Scale = ({ label, value, onChange, low, high }: { label: string; value: number | null; onChange: (v: number | null) => void; low: string; high: string }) => <fieldset className="life-scale"><legend>{label}</legend><div>{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} aria-pressed={value === n} className={value === n ? 'selected' : ''} onClick={() => onChange(value === n ? null : n)}>{n}</button>)}</div><small><span>{low}</span><span>{high}</span></small></fieldset>;
 const Footer = ({ onDelete, onCancel, onSave }: { onDelete?: () => void; onCancel: () => void; onSave: () => void }) => <div className="life-actions">{onDelete ? <button type="button" className="life-secondary" onClick={onDelete}>Xoá</button> : <button type="button" className="life-secondary" onClick={onCancel}>Huỷ</button>}<button type="button" className="life-primary" onClick={onSave}>Lưu</button></div>;
 
-type MedForm = { id: string | null; name: string; dosage: string; slots: MedSlot[]; startDate: string; endDate: string; expiry: string; note: string; active: boolean; error: string };
+type MedForm = { id: string | null; name: string; dosage: string; slots: MedSlot[]; startDate: string; endDate: string; expiry: string; note: string; active: boolean; times: Partial<Record<MedSlot, string>>; error: string };
 type ApptForm = { id: string | null; title: string; kind: Appointment['kind']; date: string; time: string; place: string; note: string; done: boolean; error: string };
 type VaxForm = { id: string | null; name: string; dose: string; date: string; place: string; nextDate: string; note: string; error: string };
 type MetricForm = { id: string | null; type: HealthMetric['type']; value: string; value2: string; date: string; time: string; note: string; error: string };
@@ -62,7 +63,7 @@ export function HealthRecords() {
     const name = med.name.trim();
     if (!name || !med.slots.length || !med.startDate) { setMed({ ...med, error: 'Nhập tên thuốc, chọn ít nhất một buổi và ngày bắt đầu.' }); return; }
     if (med.endDate && med.endDate < med.startDate) { setMed({ ...med, error: 'Ngày dừng phải sau ngày bắt đầu.' }); return; }
-    if (apply([medChange(med.id, { name, dosage: med.dosage.trim(), slots: MED_SLOTS.filter(s => med.slots.includes(s)), startDate: med.startDate, endDate: med.endDate || null, expiry: med.expiry || null, note: med.note.trim(), active: med.active })], med.id ? 'Đã lưu thuốc.' : `Đã thêm ${name}.`)) setMed(null);
+    if (apply([medChange(med.id, { name, dosage: med.dosage.trim(), slots: MED_SLOTS.filter(s => med.slots.includes(s)), startDate: med.startDate, endDate: med.endDate || null, expiry: med.expiry || null, note: med.note.trim(), active: med.active, times: Object.fromEntries(med.slots.filter(sl => med.times[sl]).map(sl => [sl, med.times[sl]!])) })], med.id ? 'Đã lưu thuốc.' : `Đã thêm ${name}.`)) setMed(null);
   };
   const saveAppt = () => {
     if (!appt) return;
@@ -108,12 +109,14 @@ export function HealthRecords() {
       {doses.length > 0 && <div className="records-card"><h3><Pill size={18} aria-hidden="true" />Hôm nay</h3>
         {doses.map(group => <div key={group.slot} className="dose-group"><h4>{SLOT_LABELS[group.slot]}</h4><ul>{group.rows.map(row => <li key={row.id}><button type="button" className="dose-row" aria-pressed={row.taken} onClick={() => apply([toggleDose(row, today)], row.taken ? `Đã bỏ dấu ${row.name} buổi ${SLOT_LABELS[row.slot].toLowerCase()}.` : `Đã đánh dấu ${row.name} buổi ${SLOT_LABELS[row.slot].toLowerCase()}.`)}><span className="dose-box">{row.taken && <Check size={16} aria-hidden="true" />}</span><span><strong>{row.name}</strong>{row.dosage && <small>{row.dosage}</small>}</span></button></li>)}</ul></div>)}
       </div>}
-      <ul className="commit-list">{meds.map(view => <li key={view.id} data-done={!view.today || undefined}><button type="button" className="commit-main" onClick={() => setMed({ id: view.id, ...view.med, endDate: view.med.endDate ?? '', expiry: view.med.expiry ?? '', error: '' })}>
-        <span><strong>{view.med.name}</strong><small>{[view.med.dosage, view.med.slots.map(s => SLOT_LABELS[s].toLowerCase()).join(', '), view.med.endDate ? `đến ${shortDate(view.med.endDate)}` : 'chưa có ngày dừng'].filter(Boolean).join(' · ')}{!view.med.active ? ' · đã ngừng' : ''}</small>{view.planned7 > 0 && <small>7 ngày qua: đánh dấu {view.taken7}/{view.planned7} lần</small>}</span>
+      <ul className="commit-list">{meds.map(view => <li key={view.id} data-done={!view.today || undefined}><button type="button" className="commit-main" onClick={() => setMed({ id: view.id, ...view.med, endDate: view.med.endDate ?? '', expiry: view.med.expiry ?? '', times: view.med.times ?? {}, error: '' })}>
+        <span><strong>{view.med.name}</strong><small>{[view.med.dosage, view.med.slots.map(s => SLOT_LABELS[s].toLowerCase() + (view.med.times?.[s] ? ` ${view.med.times[s]}` : '')).join(', '), view.med.endDate ? `đến ${shortDate(view.med.endDate)}` : 'chưa có ngày dừng'].filter(Boolean).join(' · ')}{!view.med.active ? ' · đã ngừng' : ''}</small>{view.planned7 > 0 && <small>7 ngày qua: đánh dấu {view.taken7}/{view.planned7} lần</small>}</span>
         {view.expiry && <Chip tone={view.expiry.tone === 'later' ? 'soon' : view.expiry.tone}>{view.expiry.label}</Chip>}
       </button></li>)}</ul>
       {!meds.length && <p className="commit-empty">Chưa có thuốc nào. Thêm thuốc đang dùng theo đơn để đánh dấu mỗi buổi và mang danh sách khi đi khám.</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setMed({ id: null, name: '', dosage: '', slots: ['sang'], startDate: today, endDate: '', expiry: '', note: '', active: true, error: '' })}><Plus size={17} aria-hidden="true" />Thêm thuốc</button>
+      <button type="button" className="life-secondary commit-add" onClick={() => setMed({ id: null, name: '', dosage: '', slots: ['sang'], startDate: today, endDate: '', expiry: '', note: '', active: true, times: {}, error: '' })}><Plus size={17} aria-hidden="true" />Thêm thuốc</button>
+      <PillWeekPanel items={items} apply={apply} today={today} />
+      <SickPlanPanel items={items} apply={apply} today={today} />
       <p className="life-caption">App chỉ ghi lại thuốc và lần bạn tự đánh dấu. App không kê thuốc, không tính liều và không dò tương tác; liều dùng theo đơn và hướng dẫn của bác sĩ, dược sĩ.</p>
     </section>}
 
@@ -130,6 +133,7 @@ export function HealthRecords() {
     </section>}
 
     {tab === 'metrics' && <section aria-label="Chỉ số">
+      <BodyPanel items={items} apply={apply} />
       <div className="life-chips">{METRIC_TYPES.map(type => <button type="button" key={type} onClick={() => setMetric({ id: null, type, value: '', value2: '', date: today, time: '', note: '', error: '' })}><Plus size={14} aria-hidden="true" />{METRIC_INFO[type].label}</button>)}</div>
       {metrics.map(group => { const info = METRIC_INFO[group.type], last = group.rows[0]!, line = group.rows.slice(0, 14).reverse(); const vals = line.map(r => r.metric.value), min = Math.min(...vals), max = Math.max(...vals); return <div key={group.type} className="records-card metric-card">
         <header><span><small>{info.label}</small><strong>{metricText(last.metric)} <em>{info.unit}</em></strong><small>{longDate(last.day)}{last.metric.time ? ` · ${last.metric.time}` : ''} · {group.rows.length} lần đo</small></span>
@@ -160,9 +164,9 @@ export function HealthRecords() {
       <DreamPanel space={health} today={today} notify={setMessage} />
     </section>}
 
-    {tab === 'water' && <WaterEnergyPanel items={items} today={today} apply={apply} />}
+    {tab === 'water' && <><WaterEnergyPanel items={items} today={today} apply={apply} /><WaterSchedulePanel items={items} apply={apply} today={today} /><EnergyHourPanel items={items} today={today} /></>}
 
-    <div className="records-tools"><button type="button" className="life-secondary" onClick={() => setSummary(true)}><ClipboardList size={17} aria-hidden="true" />Tóm tắt để mang đi khám</button></div>
+    <div className="records-tools"><button type="button" className="life-secondary" onClick={() => setSummary(true)}><ClipboardList size={17} aria-hidden="true" />Tóm tắt để mang đi khám</button><HealthCsvButton items={items} /></div>
     {tab === 'workout' && <WorkoutPanel space={health} today={today} notify={setMessage} />}
 
     <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, giấc mơ, pin năng lượng và buổi tập" notify={setMessage} />
@@ -175,6 +179,7 @@ export function HealthRecords() {
       <label>Tên thuốc<input maxLength={80} value={med.name} placeholder="Tên trên đơn hoặc vỉ thuốc" onChange={e => setMed({ ...med, name: e.target.value, error: '' })} /></label>
       <label>Liều theo đơn (tuỳ chọn)<input maxLength={60} value={med.dosage} placeholder="1 viên, sau ăn…" onChange={e => setMed({ ...med, dosage: e.target.value })} /></label>
       <fieldset className="life-scale"><legend>Uống vào buổi</legend><div className="life-chips">{MED_SLOTS.map(slot => <button type="button" key={slot} aria-pressed={med.slots.includes(slot)} className={med.slots.includes(slot) ? 'selected' : ''} onClick={() => setMed({ ...med, slots: med.slots.includes(slot) ? med.slots.filter(s => s !== slot) : [...med.slots, slot], error: '' })}>{SLOT_LABELS[slot]}</button>)}</div></fieldset>
+      {med.slots.length > 0 && <div className="dose-times">{MED_SLOTS.filter(sl => med.slots.includes(sl)).map(sl => <label key={sl}>Giờ uống buổi {SLOT_LABELS[sl].toLowerCase()} (tuỳ chọn)<input type="time" value={med.times[sl] ?? ''} onChange={e => setMed({ ...med, times: { ...med.times, [sl]: e.target.value } })} /></label>)}</div>}
       <label>Bắt đầu<input type="date" value={med.startDate} onChange={e => setMed({ ...med, startDate: e.target.value, error: '' })} /></label>
       <label>Dừng (nếu đơn ghi số ngày)<input type="date" min={med.startDate} value={med.endDate} onChange={e => setMed({ ...med, endDate: e.target.value, error: '' })} /></label>
       <label>Hạn dùng trên vỉ, hộp (tuỳ chọn)<input type="date" value={med.expiry} onChange={e => setMed({ ...med, expiry: e.target.value })} /></label>

@@ -7,6 +7,7 @@ import { longestStreak } from './habits.ts';
 import { WATER_DEFAULT_GOAL, type WaterRow } from './wellness.ts';
 import { quitViews, screenLimit } from './quit.ts';
 import { runwayView } from './cash-plan.ts';
+import { bodyProfile, sickPlan, waterPlan } from './health-more.ts';
 
 export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
@@ -293,5 +294,12 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   // Giai đoạn 9.1: thu chi tự ghi và đường băng tài chính.
   add('money', 'recur-1', 'Tiền tự vào sổ', 'Thêm một khoản thu hoặc chi định kỳ tự ghi.', of<unknown>(books.money, 'recur').length, 1);
   add('money', 'runway-3', 'Đường băng ba tháng', 'Khoản đệm đủ chi phí sống 3 tháng.', Math.floor(runwayView(books.money ?? [], today).months ?? 0), 3);
+  // Giai đoạn 9.2: sức khoẻ & nhà bổ sung (không có huy hiệu cho Nơi cất đồ: mục đó chỉ hiện khi bạn tự mở).
+  const health = books.health ?? [], slotsNeed = waterPlan(health).count;
+  add('health', 'body-1', 'Biết số đo của mình', 'Nhập chiều cao để xem BMI theo lần cân gần nhất.', bodyProfile(health).heightCm ? 1 : 0, 1);
+  add('health', 'water-slots-7', 'Uống nước đúng khung', 'Xong đủ các khung nước trong 7 ngày.', of<{ marks: number[] }>(health, 'waterslot').filter(w => w.data.marks.length >= slotsNeed).length, 7);
+  add('health', 'sickplan-1', 'Sẵn sàng ngày ốm', 'Soạn kế hoạch ngày ốm khi còn khoẻ.', sickPlan(health) ? 1 : 0, 1);
+  add('home', 'meal-week-14', 'Tuần ăn có kế hoạch', 'Xếp trước 14 bữa trong thực đơn tuần.', of<unknown>(books.kitchen, 'mealplan').length, 14);
+  add('home', 'deepclean-3', 'Nhà sạch từ gốc', 'Hoàn thành 3 lần dọn sâu theo phòng.', of<{ logs: string[] }>(books.home, 'deepclean').reduce((n, d) => n + d.data.logs.length, 0), 3);
   return list.map(b => ({ ...b, current: Math.min(b.current, b.target), unlocked: b.current >= b.target }));
 }

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarRange, Check, ChevronRight, LayoutTemplate, Plus, Trash2 } from 'lucide-react';
+import { CalendarRange, Check, ChevronRight, LayoutTemplate, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
@@ -10,6 +10,9 @@ import { addDays } from '../lib/health-records';
 import { mondayOf } from '../lib/self-score';
 import { BLOCK_SOURCE_LABELS, applyTemplate, blockChange, blockDelete, blockGaps, blockProblem, blocksOn, blockToggle, nowAndNext, templateChange, templateViews, weekTemplateRows, type BlockRow } from '../lib/day-blocks';
 import type { TimeBlock } from '../lib/life-spaces';
+import { energyByHour, goldenStart } from '../lib/health-more';
+
+const GOLDEN_TITLE = 'Tập trung sâu · giờ vàng';
 
 const nowHHMM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const span = (b: TimeBlock) => b.end ? `${b.start}–${b.end}` : b.start;
@@ -55,13 +58,15 @@ const blank = (start = '08:00'): Draft => ({ id: null, title: '', start, end: ''
 
 // Bảng xếp giờ: hôm nay hoặc ngày mai, gợi ý từ thói quen và việc nhà, khoảng trống, mẫu tuần.
 export function DayPlanner({ day: firstDay, today, onClose }: { day: string; today: string; onClose: () => void }) {
-  const plan = useLifeSpace('plan'), habits = useLifeSpace('habits'), chores = useLifeSpace('chores');
+  const plan = useLifeSpace('plan'), habits = useLifeSpace('habits'), chores = useLifeSpace('chores'), health = useLifeSpace('health');
   const [day, setDay] = useState(firstDay);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [tplName, setTplName] = useState('');
   const [message, setMessage] = useState('');
   const rows = useMemo(() => blocksOn(plan.items, day), [plan.items, day]);
   const gaps = useMemo(() => blockGaps(rows), [rows]);
+  // Giờ vàng từ pin năng lượng theo giờ: gợi ý một phiên 25 phút vào giờ trống đầu tiên của khung đó.
+  const golden = useMemo(() => { const g = energyByHour(health.items, today).golden; if (!g || rows.some(r => r.data.title === GOLDEN_TITLE)) return null; const now = new Date(), at = goldenStart(g, rows.map(r => r.data), day === today ? now.getHours() * 60 + now.getMinutes() : day < today ? 24 * 60 : null); return at.taken ? null : { ...g, start: at.start }; }, [health.items, today, rows, day]);
   const templates = useMemo(() => templateViews(plan.items), [plan.items]);
   const picks = useMemo(() => {
     const placed = new Set(rows.map(r => r.data.sourceId).filter(Boolean));
@@ -97,6 +102,7 @@ export function DayPlanner({ day: firstDay, today, onClose }: { day: string; tod
       <button type="button" className="day-plan-main" onClick={() => setDraft({ id: row.id, title: row.data.title, start: row.data.start, end: row.data.end ?? '', source: row.data.source, sourceId: row.data.sourceId, done: row.data.done, error: '' })}><b>{span(row.data)}</b><span>{row.data.title}</span>{row.data.source !== 'custom' && <small>{BLOCK_SOURCE_LABELS[row.data.source]}</small>}</button>
       <button type="button" className="coach-dismiss" aria-label={`Xoá khung giờ ${row.data.title}`} onClick={() => say(plan.apply([blockDelete(row.id)]), `Đã xoá ${row.data.title}.`)}><Trash2 size={15} /></button>
     </li>)}</ol> : <p className="life-caption">{day === today ? 'Hôm nay' : 'Ngày này'} chưa có khung giờ nào. Thêm một khung, hoặc chạm một việc gợi ý bên dưới.</p>}
+    {golden && !draft && <div className="day-plan-golden"><Sparkles size={16} aria-hidden="true" /><span>Giờ vàng của bạn là {golden.label.toLowerCase()} ({golden.from}–{golden.to} giờ).</span><button type="button" className="life-text-button" onClick={() => { const [h, m] = golden.start.split(':').map(Number), end = `${String(h + Math.floor((m + 25) / 60)).padStart(2, '0')}:${String((m + 25) % 60).padStart(2, '0')}`; say(plan.apply([blockChange(null, day, { start: golden.start, end, title: GOLDEN_TITLE, source: 'custom', sourceId: null, done: false })]), `Đã thêm 25 phút tập trung lúc ${golden.start}.`); }}>Thêm 25 phút lúc {golden.start}</button></div>}
     {gaps.length > 0 && <p className="life-caption day-plan-gaps">Khoảng trống: {gaps.slice(0, 3).map(g => <button type="button" key={g.start} className="life-text-button" onClick={() => setDraft({ ...blank(g.start), end: g.end })}>{g.start}–{g.end}</button>)}</p>}
     {draft ? <div className="records-card day-plan-form">
       <label>Việc<input maxLength={120} value={draft.title} placeholder="Đi chợ, học tiếng Anh, gọi về nhà…" onChange={e => setDraft({ ...draft, title: e.target.value, source: 'custom', sourceId: null, error: '' })} /></label>

@@ -32,12 +32,16 @@ export function moveLegacyWater<T extends MealWater>(os: T, legacy: ReturnType<t
   return next;
 }
 export const energyOn = (items: readonly LifeItem[], day: string) => (items.find(i => i.id === energyId(day))?.data as unknown as EnergyLog | undefined) ?? null;
-export type EnergyPart = keyof EnergyLog;
+export type EnergyPart = 'morning' | 'afternoon' | 'evening';
 export const ENERGY_PARTS: [EnergyPart, string][] = [['morning', 'Sáng'], ['afternoon', 'Chiều'], ['evening', 'Tối']];
 export const ENERGY_LABELS = ['', 'Cạn pin', 'Yếu', 'Bình thường', 'Khá', 'Đầy pin'];
 export const partOfDay = (hour: number): EnergyPart => hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-export function setEnergy(items: readonly LifeItem[], day: string, part: EnergyPart, value: number | null): LifeChange {
-  const next: EnergyLog = { ...(energyOn(items, day) ?? { morning: null, afternoon: null, evening: null }), [part]: value };
+// `hour` is when the level was tapped (0–23); it feeds the energy-by-hour chart. A cleared level drops its hour.
+export function setEnergy(items: readonly LifeItem[], day: string, part: EnergyPart, value: number | null, hour: number | null = null): LifeChange {
+  const cur = energyOn(items, day) ?? { morning: null, afternoon: null, evening: null };
+  const hours = { ...(cur.hours ?? {}) };
+  if (value === null) delete hours[part]; else if (hour !== null) hours[part] = hour;
+  const next: EnergyLog = { morning: cur.morning, afternoon: cur.afternoon, evening: cur.evening, [part]: value, ...(Object.keys(hours).length ? { hours } : {}) };
   return next.morning === null && next.afternoon === null && next.evening === null ? { id: energyId(day), deleted: true } : { id: energyId(day), kind: 'energy', day, data: next };
 }
 export function wellnessWeek(items: readonly LifeItem[], water: readonly WaterRow[], goal: number, today: string) {

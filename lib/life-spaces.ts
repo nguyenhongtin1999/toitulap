@@ -227,7 +227,7 @@ export const MED_SLOTS = ['sang', 'trua', 'chieu', 'toi'] as const;
 export const APPOINTMENT_KINDS = ['kham', 'taikham', 'xetnghiem', 'nhakhoa', 'khac'] as const;
 export const METRIC_TYPES = ['weight', 'bp', 'glucose', 'pulse', 'temp'] as const;
 export type MedSlot = typeof MED_SLOTS[number];
-export type Medication = { name: string; dosage: string; slots: MedSlot[]; startDate: string; endDate: string | null; expiry: string | null; note: string; active: boolean };
+export type Medication = { name: string; dosage: string; slots: MedSlot[]; startDate: string; endDate: string | null; expiry: string | null; note: string; active: boolean; times?: Partial<Record<MedSlot, string>> };
 export type MedLog = { medId: string; slot: MedSlot };
 export type Appointment = { title: string; kind: typeof APPOINTMENT_KINDS[number]; time: string | null; place: string; note: string; done: boolean };
 export type Vaccination = { name: string; dose: string; place: string; nextDate: string | null; note: string };
@@ -254,7 +254,10 @@ export function normalizeMedication(_id: string, day: string | null, data: unkno
   if (day !== null || !obj(data) || !Array.isArray(data.slots)) return null;
   const name = text(data.name, 80), slots = MED_SLOTS.filter(slot => (data.slots as unknown[]).includes(slot)), endDate = optDay(data.endDate), expiry = optDay(data.expiry);
   if (!name || !slots.length || slots.length !== data.slots.length || !validDay(data.startDate) || endDate === undefined || expiry === undefined || (endDate !== null && endDate < data.startDate)) return null;
-  return { name, dosage: text(data.dosage, 60), slots, startDate: data.startDate, endDate, expiry, note: text(data.note, 300), active: data.active !== false };
+  // Giờ uống cho từng buổi (hộp thuốc tuần); chỉ giữ giờ của buổi đang chọn.
+  const times: Partial<Record<MedSlot, string>> = {};
+  if (obj(data.times)) for (const slot of slots) { const t = (data.times as Record<string, unknown>)[slot]; if (typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t)) times[slot] = t; }
+  return { name, dosage: text(data.dosage, 60), slots, startDate: data.startDate, endDate, expiry, note: text(data.note, 300), active: data.active !== false, ...(Object.keys(times).length ? { times } : {}) };
 }
 export function normalizeMedLog(id: string, day: string | null, data: unknown): MedLog | null {
   const match = MED_LOG_ID.exec(id);
@@ -297,7 +300,7 @@ export function normalizeSleep(id: string, day: string | null, data: unknown): S
 
 // Nước uống và pin năng lượng (ported from wellness_logs.water_ml and energy_logs): one row a day each.
 export type WaterLog = { ml: number };
-export type EnergyLog = { morning: number | null; afternoon: number | null; evening: number | null };
+export type EnergyLog = { morning: number | null; afternoon: number | null; evening: number | null; hours?: Partial<Record<'morning' | 'afternoon' | 'evening', number>> };
 export type HealthPref = { waterGoalMl: number };
 export const WATER_ID = /^wt-(\d{4})(\d{2})(\d{2})$/;
 export const ENERGY_ID = /^en-(\d{4})(\d{2})(\d{2})$/;
@@ -310,7 +313,10 @@ export function normalizeEnergy(id: string, day: string | null, data: unknown): 
   if (!validDay(day) || idDay(ENERGY_ID.exec(id)) !== day || !obj(data)) return null;
   const morning = level(data.morning), afternoon = level(data.afternoon), evening = level(data.evening);
   if (morning === undefined || afternoon === undefined || evening === undefined || (morning === null && afternoon === null && evening === null)) return null;
-  return { morning, afternoon, evening };
+  // Giờ đã ghi từng buổi (0–23), chỉ giữ cho buổi có mức: dùng cho biểu đồ năng lượng theo giờ.
+  const hours: Partial<Record<'morning' | 'afternoon' | 'evening', number>> = {}, levels = { morning, afternoon, evening };
+  if (obj(data.hours)) for (const part of ['morning', 'afternoon', 'evening'] as const) { const h = (data.hours as Record<string, unknown>)[part]; if (levels[part] !== null && Number.isInteger(h) && (h as number) >= 0 && (h as number) <= 23) hours[part] = h as number; }
+  return { morning, afternoon, evening, ...(Object.keys(hours).length ? { hours } : {}) };
 }
 export function normalizeHealthPref(id: string, day: string | null, data: unknown): HealthPref | null {
   if (!HEALTH_PREF_ID.test(id) || day !== null || !obj(data)) return null;
@@ -1249,6 +1255,79 @@ export function normalizeRunwaySnap(_id: string, day: string | null, data: unkno
   return day === null && obj(data) && typeof data.months === 'number' && Number.isFinite(data.months) && data.months >= 0 && data.months <= 9999 ? { months: Math.round(data.months * 10) / 10 } : null;
 }
 
+// Chiều cao và cân nặng mục tiêu (ported from health_height_cm / health_weight_goal_kg).
+export type BodyProfile = { heightCm: number | null; goalKg: number | null };
+export const BODY_ID = /^hp-body$/;
+const bounded = (v: unknown, lo: number, hi: number) => v === null ? null : typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v * 10) / 10 : undefined;
+export function normalizeBody(_id: string, day: string | null, data: unknown): BodyProfile | null {
+  if (day !== null || !obj(data)) return null;
+  const heightCm = bounded(data.heightCm, 100, 250), goalKg = bounded(data.goalKg, 20, 300);
+  return heightCm === undefined || goalKg === undefined || (heightCm === null && goalKg === null) ? null : { heightCm, goalKg };
+}
+// Lịch uống nước theo khung (ported from water_slot_marks + water_* settings).
+export type WaterPlan = { wake: string; sleep: string; count: number };
+export type WaterSlotMarks = { marks: number[]; ml: number };
+export const WATER_PLAN_ID = /^wsch-settings$/, WATER_SLOT_ID = /^wsl-(\d{4})(\d{2})(\d{2})$/;
+const HH = /^([01]\d|2[0-3]):[0-5]\d$/;
+export function normalizeWaterPlan(_id: string, day: string | null, data: unknown): WaterPlan | null {
+  if (day !== null || !obj(data) || typeof data.wake !== 'string' || typeof data.sleep !== 'string' || !HH.test(data.wake) || !HH.test(data.sleep) || data.sleep <= data.wake) return null;
+  return Number.isInteger(data.count) && (data.count as number) >= 4 && (data.count as number) <= 12 ? { wake: data.wake, sleep: data.sleep, count: data.count as number } : null;
+}
+export function normalizeWaterSlots(id: string, day: string | null, data: unknown): WaterSlotMarks | null {
+  if (!validDay(day) || idDay(WATER_SLOT_ID.exec(id)) !== day || !obj(data) || !Array.isArray(data.marks) || data.marks.length > 12) return null;
+  const marks = [...new Set(data.marks)].filter((m): m is number => Number.isInteger(m) && (m as number) >= 0 && (m as number) < 12).sort((a, b) => a - b);
+  return marks.length === data.marks.length && Number.isInteger(data.ml) && (data.ml as number) >= 50 && (data.ml as number) <= 2000 ? { marks, ml: data.ml as number } : null;
+}
+// Kế hoạch ngày ốm (ported from sick_plan / sick_mode / sick_days settings).
+export type SickContact = { name: string; phone: string; relation: string };
+export type SickPlan = { contacts: SickContact[]; meds: string; dishIds: string[]; pause: string };
+export type SickMode = { since: string | null; days: string[] };
+export const SICK_ID = /^sick-(plan|mode)$/;
+export function normalizeSick(id: string, day: string | null, data: unknown): SickPlan | SickMode | null {
+  if (day !== null || !obj(data)) return null;
+  if (id === 'sick-mode') {
+    const since = optDay(data.since);
+    if (since === undefined || !Array.isArray(data.days) || data.days.length > 400 || !data.days.every(validDay)) return null;
+    return { since, days: [...new Set(data.days as string[])].sort() };
+  }
+  if (!Array.isArray(data.contacts) || data.contacts.length > 5 || !Array.isArray(data.dishIds) || data.dishIds.length > 12) return null;
+  const contacts: SickContact[] = [];
+  for (const c of data.contacts) { if (!obj(c)) return null; const name = text(c.name, 60); if (!name) return null; contacts.push({ name, phone: text(c.phone, 20).replace(/[^0-9+ ]/g, ''), relation: text(c.relation, 40) }); }
+  const dishIds = (data.dishIds as unknown[]).filter((d): d is string => typeof d === 'string' && /^[dr]:[a-z0-9-]{2,40}$/.test(d));
+  return dishIds.length === data.dishIds.length ? { contacts, meds: text(data.meds, 600), dishIds, pause: text(data.pause, 300) } : null;
+}
+// Thực đơn tuần (ported from meal_plans): một món cho mỗi buổi của mỗi ngày.
+export const MEAL_SLOTS = ['sang', 'trua', 'toi', 'phu'] as const;
+export type MealPlanEntry = { ref: string | null; title: string; note: string };
+export const MEAL_PLAN_ID = /^mp-(\d{4})(\d{2})(\d{2})-(sang|trua|toi|phu)$/;
+export function normalizeMealPlan(id: string, day: string | null, data: unknown): MealPlanEntry | null {
+  const m = MEAL_PLAN_ID.exec(id);
+  if (!m || !validDay(day) || `${m[1]}-${m[2]}-${m[3]}` !== day || !obj(data)) return null;
+  const title = text(data.title, 80), ref = data.ref === null || data.ref === undefined ? null : typeof data.ref === 'string' && /^[dr]:[a-z0-9-]{2,40}$/.test(data.ref) ? data.ref : undefined;
+  return title && ref !== undefined ? { ref, title, note: text(data.note, 120) } : null;
+}
+// Nơi cất đồ quan trọng (ported from storage_items). Không bao giờ hiện ra Hôm nay hay gợi ý.
+export const STASH_GROUPS = ['keys', 'docs', 'devices', 'money', 'other'] as const;
+export type StashItem = { name: string; place: string; group: typeof STASH_GROUPS[number]; note: string };
+export const STASH_ID = /^sc[a-z0-9]{10,32}$/;
+export function normalizeStash(_id: string, day: string | null, data: unknown): StashItem | null {
+  if (day !== null || !obj(data) || !inList(STASH_GROUPS, data.group)) return null;
+  const name = text(data.name, 80), place = text(data.place, 160);
+  return name && place ? { name, place, group: data.group, note: text(data.note, 200) } : null;
+}
+// Dọn sâu theo phòng (ported from deep_clean_rooms / tasks / logs).
+export const CLEAN_ROOMS = ['phong-ngu', 'bep', 'phong-tam', 'phong-khach', 'ban-cong'] as const;
+export type DeepClean = { cycleMonths: number; lastDone: string | null; tasks: { text: string; done: boolean }[]; logs: string[] };
+export const DEEP_CLEAN_ID = /^dc-(phong-ngu|bep|phong-tam|phong-khach|ban-cong)$/;
+export function normalizeDeepClean(_id: string, day: string | null, data: unknown): DeepClean | null {
+  if (day !== null || !obj(data) || !Number.isInteger(data.cycleMonths) || (data.cycleMonths as number) < 1 || (data.cycleMonths as number) > 24) return null;
+  const lastDone = optDay(data.lastDone);
+  if (lastDone === undefined || !Array.isArray(data.tasks) || data.tasks.length > 20 || !Array.isArray(data.logs) || data.logs.length > 24 || !data.logs.every(validDay)) return null;
+  const tasks: DeepClean['tasks'] = [];
+  for (const t of data.tasks) { if (!obj(t)) return null; const words = text(t.text, 80); if (!words) return null; tasks.push({ text: words, done: t.done === true }); }
+  return { cycleMonths: data.cycleMonths as number, lastDone, tasks, logs: [...new Set(data.logs as string[])].sort().reverse() };
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1337,6 +1416,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       safety: { idPattern: SAFETY_ID, maxItems: 7, maxBytes: 400, normalize: normalizeSafety },
       kit: { idPattern: KIT_ID, maxItems: 7, maxBytes: 400, normalize: normalizeKit },
       plant: { idPattern: PLANT_ID, maxItems: 60, maxBytes: 500, normalize: normalizePlant },
+      deepclean: { idPattern: DEEP_CLEAN_ID, maxItems: 5, maxBytes: 3000, normalize: normalizeDeepClean },
       lease: { idPattern: LEASE_ID, maxItems: 10, maxBytes: 1200, normalize: normalizeLease },
     },
   },
@@ -1347,6 +1427,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       card: { idPattern: CARD_ID, maxItems: 60, maxBytes: 700, normalize: normalizeCard },
       account: { idPattern: ACCOUNT_ID, maxItems: 300, maxBytes: 700, normalize: normalizeAccount },
       trusted: { idPattern: TRUSTED_ID, maxItems: 10, maxBytes: 400, normalize: normalizeTrusted },
+      stash: { idPattern: STASH_ID, maxItems: 200, maxBytes: 600, normalize: normalizeStash },
     },
   },
   prices: {
@@ -1379,6 +1460,10 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       wlog: { idPattern: WORKOUT_LOG_ID, maxItems: 10000, maxBytes: 500, normalize: normalizeWorkoutLog },
       wpack: { idPattern: WORKOUT_PACKAGE_ID, maxItems: 100, maxBytes: 500, normalize: normalizeWorkoutPackage },
       dream: { idPattern: DREAM_ID, maxItems: 3000, maxBytes: 1800, normalize: normalizeDream },
+      body: { idPattern: BODY_ID, maxItems: 1, maxBytes: 120, normalize: normalizeBody },
+      waterplan: { idPattern: WATER_PLAN_ID, maxItems: 1, maxBytes: 120, normalize: normalizeWaterPlan },
+      waterslot: { idPattern: WATER_SLOT_ID, maxItems: 4000, maxBytes: 160, normalize: normalizeWaterSlots },
+      sick: { idPattern: SICK_ID, maxItems: 2, maxBytes: 8000, normalize: normalizeSick },
     },
   },
   mood: {
@@ -1411,6 +1496,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       dish: { idPattern: DISH_ID, maxItems: 300, maxBytes: 9000, normalize: normalizeDish },
       eatery: { idPattern: EATERY_ID, maxItems: 1000, maxBytes: 1200, normalize: normalizeEatery },
       host: { idPattern: HOST_ID, maxItems: 300, maxBytes: 4000, normalize: normalizeHost },
+      mealplan: { idPattern: MEAL_PLAN_ID, maxItems: 6000, maxBytes: 400, normalize: normalizeMealPlan },
     },
   },
   chores: {
