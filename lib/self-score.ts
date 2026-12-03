@@ -15,6 +15,8 @@ import { KIT_ITEMS } from '../content/home-book.ts';
 import { readCount, readTopics } from './library.ts';
 import { CHECKOUT_KEYS } from './life-spaces.ts';
 import { moneyBadgeCounts } from './money-insights.ts';
+import { longBadgeCounts } from './money-long.ts';
+import { splitBadgeCounts } from './split-groups.ts';
 
 export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
@@ -362,6 +364,15 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('money', 'wish-drop-5', 'Năm lần thắng cơn muốn', 'Thôi không mua 5 món sau khi hết giờ chờ.', mb.dropped, 5);
   add('money', 'wish-kept-1m', 'Giữ lại một triệu', 'Tổng số tiền giữ lại nhờ luật chờ đạt 1.000.000 đ.', mb.escapedTotal, 1_000_000);
   add('money', 'month-budget-ok', 'Chi tiêu có kỷ luật', 'Có một tháng đã qua tổng chi nằm trong ngân sách tháng.', mb.monthsInBudget, 1);
+  // GĐ10.2: tự do tài chính, chuyến đi, chia tiền nhóm, thưởng Tết, quyết toán thuế.
+  const ml = longBadgeCounts(books.money ?? [], today), sg = splitBadgeCounts(books.money ?? []);
+  add('money', 'fi-25', 'Một phần tư đường tự do', 'Tài sản ròng đạt 25% mục tiêu tự do tài chính.', ml.fiPct, 25);
+  add('money', 'trip-save-1', 'Để dành cho chuyến đi', 'Đặt mục tiêu tiết kiệm cho một chuyến đi.', ml.tripTargets, 1);
+  add('money', 'trip-save-full', 'Đủ tiền lên đường', 'Để dành đủ 100% mục tiêu cho một chuyến đi.', ml.tripFull, 1);
+  add('money', 'split-group-1', 'Chia tiền rõ ràng', 'Tạo nhóm chia tiền đầu tiên.', sg.groups, 1);
+  add('money', 'split-balanced-1', 'Sòng phẳng', 'Một nhóm chia tiền về cân bằng, không ai nợ ai.', sg.balanced, 1);
+  add('money', 'tet-plan-1', 'Thưởng Tết có kế hoạch', 'Lên kế hoạch chia thưởng Tết trong Trung tâm Tết.', ml.bonusPlans, 1);
+  add('money', 'tax-ready-1', 'Hồ sơ quyết toán đủ', 'Đánh dấu đủ 6 loại giấy tờ quyết toán thuế của một năm.', ml.taxReady, 1);
 
   add('goals', 'goal-3', 'Ba lần chạm đích', 'Đạt 3 mục tiêu.', of<Goal>(books.goals, 'goal').filter(g => g.data.done).length, 3);
 

@@ -15,6 +15,8 @@ import { cashForecast, moneyYear, processRecurring } from './cash-plan.ts';
 import { deepCleanViews } from './home-more.ts';
 import { calmWeek } from './calm.ts';
 import { weeklyBudget, wishViews } from './money-insights.ts';
+import { TAX_PAPERS, bonusId, checklistOf, currentSettlement, investExtras, taxCheckId, tetEvent, tetInfo, tripSavings } from './money-long.ts';
+import type { EventBudget } from './life-spaces.ts';
 
 type Row<T> = { id: string; day: string | null; data: T };
 const of = <T>(items: readonly LifeItem[] | undefined, kind: string): Row<T>[] => (items ?? []).filter(item => item.kind === kind).map(item => ({ id: item.id, day: item.day, data: item.data as unknown as T }));
@@ -67,6 +69,16 @@ export function smartSuggestions(b: CoachBooks, today: string, nowMs = Date.now(
   // 4c) Món trong Danh sách chờ mua đã hết giờ chờ.
   const readyWishes = wishViews(b.money ?? [], nowMs).filter(v => !v.wish.decision && v.ready);
   if (readyWishes.length) out.push({ key: 'wish-ready', tone: 'info', title: readyWishes.length === 1 ? `“${readyWishes[0]!.wish.name}” đã hết giờ chờ` : `${readyWishes.length} món đã hết giờ chờ`, text: 'Giờ là lúc quyết: vẫn thấy cần thì mua, không còn muốn thì bấm “Thôi” để giữ lại tiền.', target: { app: 'money', view: 'wish' } });
+  // 4d) GĐ10.2: khoản đầu tư lâu chưa cập nhật, chuyến đi để dành chưa đủ, hạn quyết toán, Tết gần kề.
+  const money = b.money ?? [];
+  const stale = investExtras(money, today).stale;
+  if (stale.length) out.push({ key: 'invest-stale', tone: 'info', title: stale.length === 1 ? `“${stale[0]!.name}” ${stale[0]!.days} ngày chưa cập nhật` : `${stale.length} khoản đầu tư lâu chưa cập nhật`, text: 'Ghi giá trị mới để tài sản ròng và phân bổ danh mục còn đúng.', target: { app: 'money', view: 'invest' } });
+  const behindTrip = money.filter(i => i.kind === 'event').map(i => ({ ev: i.data as unknown as EventBudget, s: tripSavings(i.data as unknown as EventBudget, today) })).find(t => t.s?.behind);
+  if (behindTrip?.s) out.push({ key: 'trip-behind', tone: 'warn', title: `${behindTrip.ev.name}: mới để dành ${behindTrip.s.pct}%`, text: `Còn ${behindTrip.s.daysTo} ngày tới ngày đi, còn thiếu ${vnd(behindTrip.s.left)}. Bớt một khoản không gấp tuần này để bù vào nhé.`, target: { app: 'money', view: 'event' } });
+  const settle = currentSettlement(today), papers = checklistOf(money, taxCheckId(settle.taxYear));
+  if (money.some(i => i.id === taxCheckId(settle.taxYear)) && papers.length < TAX_PAPERS.length && settle.selfDays >= 0 && settle.selfDays <= 30) out.push({ key: 'tax-settle', tone: 'warn', title: `Còn ${settle.selfDays} ngày tới hạn tự quyết toán thuế`, text: `Giấy tờ đã chuẩn bị ${papers.length}/${TAX_PAPERS.length}. Xem lại danh sách trong Thuế TNCN.`, target: { app: 'money', view: 'tax' } });
+  const tet = tetInfo(today);
+  if (tet && tet.days > 0 && tet.days <= 45 && !money.some(i => i.id === bonusId(tet.lunarYear)) && !tetEvent(money, tet.lunarYear)) out.push({ key: 'tet-plan', tone: 'info', title: `Tết còn ${tet.days} ngày`, text: 'Chia trước thưởng Tết và đặt ngân sách Tết để không bị cuốn theo mua sắm cuối năm.', target: { app: 'money', view: 'tet' } });
   // 5) Nước 7 ngày qua thấp.
   const water = new Map<string, number>();
   for (const w of b.water ?? []) if (w.day >= addDays(today, -7) && w.day < today) water.set(w.day, (water.get(w.day) ?? 0) + w.ml);

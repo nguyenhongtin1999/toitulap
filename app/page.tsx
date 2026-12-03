@@ -1841,6 +1841,7 @@ function HomePage() {
     if (app === 'money' && (view === 'bigbuy' || view === 'wish')) { openSavingTab(view); openMiniApp('money', 'saving'); }
     else if (app === 'money' && (view === 'ledger-budget' || view === 'ledger-report')) { openLedgerTab(view === 'ledger-budget' ? 'budget' : 'report'); openMiniApp('money', 'ledger'); }
     else if (app === 'money' && (view === 'cashplan' || view === 'moneyyear' || view === 'runway')) { openWealthTab(view === 'runway' ? 'runway' : 'cashplan'); openMiniApp('money', 'wealth'); }
+    else if (app === 'money' && view === 'invest') { openWealthTab('invest'); openMiniApp('money', 'wealth'); }
     else if (app === 'money' && view === 'recurring-auto') { openRecurringTab('auto'); openMiniApp('money', 'recurring'); }
     else if (app === 'money') openMiniApp('money', view);
     else if (app === 'meal') openMiniApp('meal', undefined, (view || 'home') as MealView);

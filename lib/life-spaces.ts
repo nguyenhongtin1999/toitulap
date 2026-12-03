@@ -715,7 +715,9 @@ export type SideSource = { name: string; kind: typeof SIDE_KINDS[number]; note: 
 export type WorkPlace = { name: string; hourlyRate: number; sideId: string | null; note: string };
 export type WorkShift = { placeId: string; placeName: string; start: string; end: string; rate: number; bonus: number; note: string };
 export type ShiftSettlement = { incomeId: string; amount: number };
-export type EventBudget = { name: string; eventDate: string | null; note: string; closed: boolean };
+// A trip is an event with a return date, a destination and its own savings goal (GĐ10.2).
+export type TripInfo = { destination: string; endDate: string | null; savingsTarget: number | null; saved: number };
+export type EventBudget = { name: string; eventDate: string | null; note: string; closed: boolean; trip?: TripInfo };
 export type EventItem = { eventId: string; name: string; planned: number; sort: number };
 const signedVnd = (value: unknown) => Number.isSafeInteger(value) && Math.abs(value as number) <= 1_000_000_000_000 ? value as number : null;
 const order = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 10000 ? value as number : 0;
@@ -792,7 +794,13 @@ export function normalizeSettlement(id: string, day: string | null, data: unknow
 export function normalizeEvent(_id: string, day: string | null, data: unknown): EventBudget | null {
   if (day !== null || !obj(data)) return null;
   const name = text(data.name, 80), eventDate = optDay(data.eventDate);
-  return !name || eventDate === undefined ? null : { name, eventDate, note: text(data.note, 300), closed: data.closed === true };
+  if (!name || eventDate === undefined) return null;
+  const ev: EventBudget = { name, eventDate, note: text(data.note, 300), closed: data.closed === true };
+  if (data.trip == null) return ev;
+  if (!obj(data.trip)) return null;
+  const endDate = optDay(data.trip.endDate), target = data.trip.savingsTarget == null ? null : vnd(data.trip.savingsTarget), saved = vnd0(data.trip.saved ?? 0);
+  if (endDate === undefined || (data.trip.savingsTarget != null && target === null) || saved === null || (endDate && eventDate && endDate < eventDate)) return null;
+  return { ...ev, trip: { destination: text(data.trip.destination, 80), endDate, savingsTarget: target, saved } };
 }
 export function normalizeEventItem(id: string, day: string | null, data: unknown): EventItem | null {
   const match = EVENT_ITEM_ID.exec(id);
@@ -1428,6 +1436,72 @@ export function normalizeWish(_id: string, day: string | null, data: unknown): W
   return { name, price, reason: text(data.reason, 200), category: data.category, waitHours: data.waitHours as Wish['waitHours'], addedAt: data.addedAt as number, decision, decidedOn, expenseId };
 }
 
+// Giai đoạn 10.2 · Thưởng Tết, chuẩn bị Tết, hồ sơ quyết toán thuế và chia tiền nhóm.
+export const BONUS_KEYS = ['savings', 'gifts', 'debt', 'spending'] as const;
+type BonusKey = typeof BONUS_KEYS[number];
+export type BonusApplied = { day: string; amount: number; target: string };
+export type TetBonus = { months: number; shares: Record<BonusKey, number>; received: number | null; receivedOn: string | null; applied: Partial<Record<BonusKey, BonusApplied>> };
+export const TET_BONUS_ID = /^tb-(20\d\d)$/;
+export function normalizeTetBonus(_id: string, day: string | null, data: unknown): TetBonus | null {
+  if (day !== null || !obj(data) || !obj(data.shares) || !obj(data.applied ?? {})) return null;
+  const months = data.months;
+  if (typeof months !== 'number' || months < 0 || months > 5 || Math.round(months * 4) !== months * 4) return null;
+  const shares = {} as Record<BonusKey, number>;
+  for (const key of BONUS_KEYS) { const v = data.shares[key]; if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 100) return null; shares[key] = v as number; }
+  const received = data.received == null ? null : vnd(data.received), receivedOn = optDay(data.receivedOn);
+  if ((data.received != null && received === null) || receivedOn === undefined || (received === null) !== (receivedOn === null)) return null;
+  const applied: TetBonus['applied'] = {}, raw = (data.applied ?? {}) as Record<string, unknown>;
+  for (const key of BONUS_KEYS) {
+    const a = raw[key];
+    if (a == null) continue;
+    if (!obj(a) || !validDay(a.day) || vnd0(a.amount) === null) return null;
+    applied[key] = { day: a.day, amount: a.amount as number, target: text(a.target, 80) };
+  }
+  return { months, shares, received, receivedOn, applied };
+}
+// Checklists keyed by year: what is already done before Tết, and which papers are ready for the tax settlement.
+export type YearChecklist = { done: string[] };
+export const TET_PREP_ID = /^tp-(20\d\d)$/;
+export const TAX_CHECK_ID = /^tc-(20\d\d)$/;
+export function normalizeChecklist(_id: string, day: string | null, data: unknown): YearChecklist | null {
+  if (day !== null || !obj(data) || !Array.isArray(data.done) || data.done.length > 30) return null;
+  const done = data.done.filter((k): k is string => typeof k === 'string' && /^[a-z0-9-]{2,24}$/.test(k));
+  return done.length === data.done.length ? { done: [...new Set(done)] } : null;
+}
+export const SPLIT_KINDS = ['house', 'trip', 'party', 'custom'] as const;
+export type SplitGroup = { name: string; kind: typeof SPLIT_KINDS[number]; members: string[]; me: string; note: string };
+export type SplitExpense = { groupId: string; title: string; amount: number; payer: string; participants: string[]; expenseId: string | null };
+export type SplitSettle = { groupId: string; from: string; to: string; amount: number };
+export const SPLIT_GROUP_ID = /^kg[a-z0-9]{10,24}$/;
+export const SPLIT_EXP_ID = /^kx[a-z0-9]{10,24}$/;
+export const SPLIT_SETTLE_ID = /^ks[a-z0-9]{10,24}$/;
+const personName = (value: unknown) => typeof value === 'string' && value.trim().length >= 1 && value.trim().length <= 30 ? value.trim() : null;
+function names(value: unknown, min: number, max: number) {
+  if (!Array.isArray(value) || value.length < min || value.length > max) return null;
+  const list = value.map(personName);
+  if (list.some(n => n === null)) return null;
+  const clean = list as string[];
+  return new Set(clean.map(n => n.toLocaleLowerCase('vi'))).size === clean.length ? clean : null;
+}
+export function normalizeSplitGroup(_id: string, day: string | null, data: unknown): SplitGroup | null {
+  if (day !== null || !obj(data) || !inList(SPLIT_KINDS, data.kind)) return null;
+  const name = text(data.name, 60), members = names(data.members, 2, 12), me = personName(data.me);
+  if (!name || !members || !me || !members.includes(me)) return null;
+  return { name, kind: data.kind, members, me, note: text(data.note, 200) };
+}
+export function normalizeSplitExpense(_id: string, day: string | null, data: unknown): SplitExpense | null {
+  if (!validDay(day) || !obj(data) || typeof data.groupId !== 'string' || !SPLIT_GROUP_ID.test(data.groupId)) return null;
+  const title = text(data.title, 80), amount = vnd(data.amount), payer = personName(data.payer), participants = names(data.participants, 1, 12);
+  if (!title || amount === null || !payer || !participants) return null;
+  const expenseId = typeof data.expenseId === 'string' && EXPENSE_ID.test(data.expenseId) ? data.expenseId : null;
+  return { groupId: data.groupId, title, amount, payer, participants, expenseId };
+}
+export function normalizeSplitSettle(_id: string, day: string | null, data: unknown): SplitSettle | null {
+  if (!validDay(day) || !obj(data) || typeof data.groupId !== 'string' || !SPLIT_GROUP_ID.test(data.groupId)) return null;
+  const from = personName(data.from), to = personName(data.to), amount = vnd(data.amount);
+  return from && to && amount !== null && from.toLocaleLowerCase('vi') !== to.toLocaleLowerCase('vi') ? { groupId: data.groupId, from, to, amount } : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1452,7 +1526,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       place: { idPattern: PLACE_ID, maxItems: 30, maxBytes: 400, normalize: normalizePlace },
       shift: { idPattern: SHIFT_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeShift },
       settle: { idPattern: SETTLE_ID, maxItems: 2000, maxBytes: 120, normalize: normalizeSettlement },
-      event: { idPattern: EVENT_ID, maxItems: 100, maxBytes: 600, normalize: normalizeEvent },
+      event: { idPattern: EVENT_ID, maxItems: 100, maxBytes: 800, normalize: normalizeEvent },
       eventitem: { idPattern: EVENT_ITEM_ID, maxItems: 2000, maxBytes: 200, normalize: normalizeEventItem },
       ccard: { idPattern: CREDIT_CARD_ID, maxItems: 20, maxBytes: 6000, normalize: normalizeCreditCard },
       bigbuy: { idPattern: BIG_PURCHASE_ID, maxItems: 50, maxBytes: 16000, normalize: normalizeBigPurchase },
@@ -1461,6 +1535,12 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       runwaysnap: { idPattern: RUNWAY_SNAP_ID, maxItems: 600, maxBytes: 80, normalize: normalizeRunwaySnap },
       mbudget: { idPattern: MONTH_BUDGET_ID, maxItems: 1, maxBytes: 60, normalize: normalizeMonthBudget },
       wish: { idPattern: WISH_ID, maxItems: 300, maxBytes: 700, normalize: normalizeWish },
+      tetbonus: { idPattern: TET_BONUS_ID, maxItems: 20, maxBytes: 900, normalize: normalizeTetBonus },
+      tetprep: { idPattern: TET_PREP_ID, maxItems: 20, maxBytes: 600, normalize: normalizeChecklist },
+      taxcheck: { idPattern: TAX_CHECK_ID, maxItems: 20, maxBytes: 600, normalize: normalizeChecklist },
+      sgroup: { idPattern: SPLIT_GROUP_ID, maxItems: 60, maxBytes: 900, normalize: normalizeSplitGroup },
+      sexp: { idPattern: SPLIT_EXP_ID, maxItems: 3000, maxBytes: 900, normalize: normalizeSplitExpense },
+      ssettle: { idPattern: SPLIT_SETTLE_ID, maxItems: 2000, maxBytes: 300, normalize: normalizeSplitSettle },
     },
   },
   learning: {

@@ -7,6 +7,8 @@ import {LifeSaveStatus,useLife} from './life-workspace';
 import {WorkspaceAlert,WorkspaceFooter} from './everyday-shared';
 import {FinanceWorkspace,type FinanceAction} from './finance-workspace';
 import {LedgerWorkspace,LedgerHomeCard} from './ledger-workspace';
+import {TaxWorkspace,TetHomeCard,TetWorkspace} from './money-long';
+import {SplitGroupWorkspace} from './split-groups';
 import {DebtWorkspace,DueSoonCard,RecurringWorkspace} from './commitments-workspace';
 import {SavingWorkspace,WealthWorkspace,openSavingTab} from './saving-wealth';
 import {EventBudgetWorkspace,SideJobWorkspace} from './sidejob-event';
@@ -54,6 +56,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
    <div className="wallet-balance-foot"><span>{f.end?`Kỳ đến ${shortDate(f.end)}`:'Chưa chọn ngày cuối kỳ'}</span><button onClick={()=>edit('balance')}>Chỉnh sửa<ArrowUpRight size={14}/></button></div></div>
    <div className="wallet-os-balance-metrics"><div><span>Cần dành riêng</span><strong className="wallet-os-value">{amount(s.budget.reserved)}</strong></div><div><span>{s.budget.remaining!==null&&s.budget.remaining<0?'Còn thiếu':'Còn chưa phân'}</span><strong className={`wallet-os-value${s.budget.remaining!==null&&s.budget.remaining<0?' money-negative':''}`}>{s.budget.remaining===null&&f.budget?.activeId?(privateAmounts?'••••':'Chờ đối chiếu'):amount(s.budget.remaining===null?null:Math.abs(s.budget.remaining))}</strong></div></div>
   </section>
+  <TetHomeCard onOpen={()=>open('tet')}/>
   <LedgerHomeCard onOpen={()=>open('ledger')}/>
   <DueSoonCard today={todayKey()} horizon={7} onOpen={tool=>open(tool)}/>
   <div className="wallet-os-quick"><button onClick={()=>{open('cash');edit('expense');}}><ArrowUpRight size={19}/>Ghi chi</button><button onClick={()=>{open('cash');edit('income');}}><ArrowDownLeft size={19}/>Ghi thu</button><button onClick={()=>{open('budget');edit('reserve');}}><Plus size={19}/>Dành riêng</button></div>
@@ -81,6 +84,9 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
     {view==='wealth'&&<WealthWorkspace notify={notify}/>}
     {view==='sidejob'&&<SideJobWorkspace notify={notify}/>}
     {view==='event'&&<EventBudgetWorkspace notify={notify}/>}
+    {view==='group'&&<SplitGroupWorkspace notify={notify}/>}
+    {view==='tax'&&<TaxWorkspace notify={notify}/>}
+    {view==='tet'&&<TetWorkspace notify={notify} onOpen={tool=>open(tool)}/>}
     {view==='cash'&&<div className="wallet-os-quick"><button onClick={()=>edit('expense')}><ArrowUpRight size={19}/>Thêm chi</button><button onClick={()=>edit('income')}><ArrowDownLeft size={19}/>Thêm thu</button></div>}
     {view==='learn'&&<section className="wallet-handbook"><div className="wb-payday-series"><div className="wallet-os-section"><h3>Khi tiền vừa về</h3><span>8 bài thực hành</span></div><p className="wb-muted">Chia phần và xem lại theo nhịp nhận tiền của bạn.</p><WalletGenZGuides compact guides={PAYDAY_GUIDES} onOpen={openGuide}/></div><label className="wallet-os-search"><Search size={20}/><input value={learnQuery} maxLength={120} onChange={e=>setLearnQuery(e.target.value)} placeholder="Tìm một tình huống dùng Ví" aria-label="Tìm trong sổ tay Ví"/></label><nav className="wallet-handbook-filters" aria-label="Chủ đề sổ tay"><button aria-pressed={guideFilter==='all'} onClick={()=>setGuideFilter('all')}>Tất cả</button>{WALLET_APPS.filter(a=>a.id!=='learn').map(a=><button key={a.id} aria-pressed={guideFilter===a.id} onClick={()=>setGuideFilter(a.id)}>{a.title}</button>)}</nav><div className="wallet-os-section"><h3>{guideFilter==='all'?'Sổ tay dùng Ví':titleOf(guideFilter)}</h3><span>{learnGuides.length} hướng dẫn</span></div><WalletGenZGuides guides={learnGuides} onOpen={openGuide}/>{!learnGuides.length&&<div className="wallet-os-empty"><Search size={25}/><strong>Chưa có hướng dẫn phù hợp</strong><p>Thử từ khóa ngắn hơn hoặc chọn Tất cả.</p><button className="life-secondary" onClick={()=>{setLearnQuery('');setGuideFilter('all');}}>Xem tất cả hướng dẫn</button></div>}</section>}
    </>}</div>

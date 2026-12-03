@@ -1,12 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { BriefcaseBusiness, CalendarHeart, ChevronLeft, ChevronRight, Link2, Plus } from 'lucide-react';
+import { BriefcaseBusiness, CalendarHeart, ChevronLeft, ChevronRight, Link2, Plane, Plus } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
-import { EXPENSE_CATEGORIES, SIDE_KINDS, type Expense, type LifeChange, type LifeItem, type SideSource, type WorkPlace } from '../lib/life-spaces';
+import { EXPENSE_CATEGORIES, SIDE_KINDS, type EventBudget, type Expense, type LifeChange, type LifeItem, type SideSource, type WorkPlace } from '../lib/life-spaces';
 import { amountOf, expenseChange, incomeChange, shiftMonth as nextMonth, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
+import { tripNights, tripSavings, tripWith } from '../lib/money-long';
 import { EVENT_IDEAS, SIDE_LABELS, deleteEvent, deleteEventItem, eventChange, eventItemChange, eventViews, linkExpense, placeChange, recentExpenses, settleMonth, shiftChange, shiftMinutes, shiftMonth, shiftPay, sideChange, sideViews, unsettleMonth } from '../lib/money-more';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -123,7 +124,8 @@ export function EventBudgetWorkspace({ notify }: { notify: (m: string) => void }
   const { space, apply, items } = useMoney(notify);
   const today = dayKey(new Date());
   const [openId, setOpenId] = useState<string | null>(null);
-  const [form, setForm] = useState<{ id: string | null; name: string; date: string; note: string; lines: string; closed: boolean; error: string } | null>(null);
+  const [form, setForm] = useState<{ id: string | null; name: string; date: string; note: string; lines: string; closed: boolean; trip: boolean; destination: string; endDate: string; target: string; error: string } | null>(null);
+  const [saving, setSaving] = useState<{ eventId: string; sign: 1 | -1; amount: string; error: string } | null>(null);
   const [line, setLine] = useState<{ eventId: string; id: string | null; name: string; planned: string; sort: number; error: string } | null>(null);
   const [spend, setSpend] = useState<SpendForm | null>(null);
   const [linking, setLinking] = useState<string | null>(null);
@@ -132,11 +134,23 @@ export function EventBudgetWorkspace({ notify }: { notify: (m: string) => void }
   const saveForm = () => {
     if (!form) return;
     if (!form.name.trim()) { setForm({ ...form, error: 'Đặt tên cho sự kiện.' }); return; }
-    const id = form.id ?? null, changes: LifeChange[] = [];
-    const ev = eventChange(id, { name: form.name.trim(), eventDate: form.date || null, note: form.note.trim(), closed: form.closed });
+    const target = form.trip && form.target.trim() ? amountOf(form.target) : null;
+    if (form.trip && form.target.trim() && !target) { setForm({ ...form, error: 'Mục tiêu tiết kiệm chưa đúng, ví dụ 5tr.' }); return; }
+    if (form.trip && form.endDate && form.date && form.endDate < form.date) { setForm({ ...form, error: 'Ngày về phải sau ngày đi.' }); return; }
+    const id = form.id ?? null, changes: LifeChange[] = [], before = form.id ? events.find(e => e.id === form.id)?.ev : undefined;
+    const base: EventBudget = { name: form.name.trim(), eventDate: form.date || null, note: form.note.trim(), closed: form.closed };
+    const ev = eventChange(id, form.trip ? tripWith(base, { destination: form.destination.trim(), endDate: form.endDate || null, savingsTarget: target, saved: before?.trip?.saved ?? 0 }) : base);
     changes.push(ev);
     if (!form.id) form.lines.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 20).forEach((name, i) => changes.push(eventItemChange(ev.id, null, { name: name.slice(0, 60), planned: 0, sort: i })));
     if (apply(changes, form.id ? 'Đã lưu.' : 'Đã tạo sự kiện. Đặt số tiền dự kiến cho từng hạng mục nhé.')) { setForm(null); if (!form.id) setOpenId(ev.id); }
+  };
+  const saveSaving = () => {
+    if (!saving) return;
+    const amount = amountOf(saving.amount), row = events.find(e => e.id === saving.eventId);
+    if (!amount || !row?.ev.trip) { setSaving({ ...saving, error: 'Ghi số tiền, ví dụ 500k.' }); return; }
+    const next = Math.max(0, row.ev.trip.saved + saving.sign * amount);
+    if (saving.sign < 0 && amount > row.ev.trip.saved) { setSaving({ ...saving, error: `Mới để dành ${vnd(row.ev.trip.saved)}, không rút quá số này.` }); return; }
+    if (apply([eventChange(row.id, tripWith(row.ev, { saved: next }))], saving.sign > 0 ? `Đã để dành thêm ${vnd(amount)} cho chuyến đi.` : `Đã rút ${vnd(amount)}.`)) setSaving(null);
   };
   const saveLine = () => {
     if (!line) return;
@@ -154,30 +168,44 @@ export function EventBudgetWorkspace({ notify }: { notify: (m: string) => void }
 
   return <section className="life-records money-more" aria-label="Ngân sách sự kiện">
     {!open ? <>
-      <ul className="commit-list">{events.map(e => <li key={e.id} data-done={e.ev.closed || undefined}><button type="button" className="commit-main" onClick={() => setOpenId(e.id)}><span><strong>{e.ev.name}</strong><small>{e.planned ? `Đã chi ${vnd(e.spent)} / dự kiến ${vnd(e.planned)}` : `Đã chi ${vnd(e.spent)}`}{e.ev.eventDate ? ` · ${shortDate(e.ev.eventDate)}/${e.ev.eventDate.slice(0, 4)}` : ''}</small></span>
+      <ul className="commit-list">{events.map(e => <li key={e.id} data-done={e.ev.closed || undefined}><button type="button" className="commit-main" onClick={() => setOpenId(e.id)}><span><strong>{e.ev.trip && <Plane size={14} aria-label="Chuyến đi" />}{e.ev.name}</strong><small>{e.planned ? `Đã chi ${vnd(e.spent)} / dự kiến ${vnd(e.planned)}` : `Đã chi ${vnd(e.spent)}`}{e.ev.eventDate ? ` · ${shortDate(e.ev.eventDate)}/${e.ev.eventDate.slice(0, 4)}` : ''}</small></span>
         {e.ev.closed ? <span className="due-chip" data-tone="done">Đã xong</span> : e.daysTo !== null ? <span className="due-chip" data-tone={e.daysTo < 0 ? 'done' : e.daysTo <= 14 ? 'soon' : 'later'}>{e.daysTo < 0 ? 'Đã qua' : e.daysTo === 0 ? 'Hôm nay' : `Còn ${e.daysTo} ngày`}</span> : null}</button>
         {e.planned > 0 && <i className="ledger-bar" data-limit><b data-over={e.spent > e.planned || undefined} style={{ width: Math.min(100, Math.round(e.spent / e.planned * 100)) + '%' }} /></i>}</li>)}</ul>
       {!events.length && <p className="commit-empty">Tết, đám cưới bạn, sinh nhật, chuyến đi… Chia hạng mục, đặt số dự kiến và gắn các khoản chi để biết còn bao nhiêu.</p>}
-      <div className="life-chips">{EVENT_IDEAS.map(([name, lines]) => <button type="button" key={name} onClick={() => setForm({ id: null, name, date: '', note: '', lines: lines.join('\n'), closed: false, error: '' })}><Plus size={14} aria-hidden="true" />{name}</button>)}<button type="button" onClick={() => setForm({ id: null, name: '', date: '', note: '', lines: '', closed: false, error: '' })}><Plus size={14} aria-hidden="true" />Tự đặt</button></div>
+      <div className="life-chips">{EVENT_IDEAS.map(([name, lines]) => <button type="button" key={name} onClick={() => setForm({ id: null, name, date: '', note: '', lines: lines.join('\n'), closed: false, trip: name === 'Chuyến đi', destination: '', endDate: '', target: '', error: '' })}><Plus size={14} aria-hidden="true" />{name}</button>)}<button type="button" onClick={() => setForm({ id: null, name: '', date: '', note: '', lines: '', closed: false, trip: false, destination: '', endDate: '', target: '', error: '' })}><Plus size={14} aria-hidden="true" />Tự đặt</button></div>
     </> : <>
       <button type="button" className="life-text-button event-back" onClick={() => setOpenId(null)}><ChevronLeft size={16} aria-hidden="true" />Tất cả sự kiện</button>
       <div className="records-card mm-hero"><CalendarHeart size={22} aria-hidden="true" /><div className="money-stats"><span><small>Dự kiến</small><strong>{big(open.planned)}</strong></span><span><small>Đã chi</small><strong>{big(open.spent)}</strong></span><span data-tone={open.left < 0 ? 'down' : undefined}><small>{open.left < 0 ? 'Vượt' : 'Còn lại'}</small><strong>{big(Math.abs(open.left))}</strong></span></div></div>
       <h3 className="records-subhead">{open.ev.name}{open.ev.eventDate ? ` · ${shortDate(open.ev.eventDate)}/${open.ev.eventDate.slice(0, 4)}` : ''}</h3>
+      {open.ev.trip && <TripBlock ev={open.ev} planned={open.planned} today={today} onAdjust={sign => setSaving({ eventId: open.id, sign, amount: '', error: '' })} onSetTarget={() => setForm({ id: open.id, name: open.ev.name, date: open.ev.eventDate ?? '', note: open.ev.note, lines: '', closed: open.ev.closed, trip: true, destination: open.ev.trip!.destination, endDate: open.ev.trip!.endDate ?? '', target: open.planned ? String(open.planned) : '', error: '' })} />}
       <ul className="commit-list">{open.rows.map(r => <li key={r.id}><button type="button" className="commit-main" onClick={() => setLine({ eventId: open.id, id: r.id, name: r.item.name, planned: r.item.planned ? String(r.item.planned) : '', sort: r.item.sort, error: '' })}><span><strong>{r.item.name}</strong><small>{vnd(r.spent)}{r.item.planned ? ` / ${vnd(r.item.planned)}` : ' · chưa đặt dự kiến'}</small></span>{r.over && <span className="due-chip" data-tone="late">Vượt {vnd(r.spent - r.item.planned)}</span>}</button>
         {r.item.planned > 0 && <i className="ledger-bar" data-limit><b data-over={r.over || undefined} style={{ width: Math.min(100, Math.round(r.spent / r.item.planned * 100)) + '%' }} /></i>}</li>)}</ul>
       {open.loose > 0 && <p className="life-caption">Chưa xếp hạng mục: {vnd(open.loose)}.</p>}
       <div className="commit-row-actions"><button type="button" className="life-primary" onClick={() => setSpend({ eventId: open.id, itemId: open.rows[0]?.id ?? '', amount: '', day: today, category: 'Mua sắm', note: '', error: '' })}><Plus size={15} aria-hidden="true" />Ghi khoản chi</button><button type="button" className="life-secondary" onClick={() => setLinking(open.id)}><Link2 size={15} aria-hidden="true" />Gắn khoản đã ghi</button><button type="button" className="life-text-button" onClick={() => setLine({ eventId: open.id, id: null, name: '', planned: '', sort: open.rows.length, error: '' })}>Thêm hạng mục</button></div>
       {open.expenses.length > 0 && <><h4 className="ledger-subhead">Khoản chi đã gắn</h4><ul className="records-plain event-expenses">{open.expenses.map(x => <li key={x.id}><span><strong>{x.data.note || x.data.category}</strong><small>{shortDate(x.day)} · {open.rows.find(r => r.id === x.data.eventItemId)?.item.name ?? 'Chưa xếp hạng mục'}</small></span><b>{vnd(x.data.amount)}</b><button type="button" className="life-text-button" onClick={() => apply([linkExpense(x.id, x.day, x.data, null)], 'Đã gỡ khỏi sự kiện. Khoản chi vẫn trong sổ.')}>Gỡ</button></li>)}</ul></>}
-      <button type="button" className="life-text-button" onClick={() => setForm({ id: open.id, name: open.ev.name, date: open.ev.eventDate ?? '', note: open.ev.note, lines: '', closed: open.ev.closed, error: '' })}>Sửa sự kiện</button>
+      <button type="button" className="life-text-button" onClick={() => setForm({ id: open.id, name: open.ev.name, date: open.ev.eventDate ?? '', note: open.ev.note, lines: '', closed: open.ev.closed, trip: !!open.ev.trip, destination: open.ev.trip?.destination ?? '', endDate: open.ev.trip?.endDate ?? '', target: open.ev.trip?.savingsTarget ? String(open.ev.trip.savingsTarget) : '', error: '' })}>Sửa sự kiện</button>
     </>}
     <Sync space={space} notify={notify} />
 
     {form && <LifeDialog title={form.id ? 'Sửa sự kiện' : 'Sự kiện mới'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onDelete={form.id ? () => { if (apply(deleteEvent(items, form.id!), 'Đã xoá sự kiện. Các khoản chi vẫn trong Sổ chi tiêu.')) { setForm(null); setOpenId(null); } } : undefined} onSave={saveForm} />}>
       <label>Tên sự kiện<input maxLength={80} value={form.name} placeholder="Tết 2027, đám cưới Lan…" onChange={e => setForm({ ...form, name: e.target.value, error: '' })} /></label>
-      <label>Ngày diễn ra (tuỳ chọn)<input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></label>
+      <label className="commit-check"><input type="checkbox" checked={form.trip} onChange={e => setForm({ ...form, trip: e.target.checked })} />Đây là chuyến đi</label>
+      <label>{form.trip ? 'Ngày đi' : 'Ngày diễn ra (tuỳ chọn)'}<input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value, error: '' })} /></label>
+      {form.trip && <>
+        <label>Ngày về (tuỳ chọn)<input type="date" value={form.endDate} min={form.date || undefined} onChange={e => setForm({ ...form, endDate: e.target.value, error: '' })} /></label>
+        <label>Điểm đến (tuỳ chọn)<input maxLength={80} value={form.destination} placeholder="Đà Lạt" onChange={e => setForm({ ...form, destination: e.target.value })} /></label>
+        <label>Mục tiêu tiết kiệm cho chuyến đi (tuỳ chọn)<input inputMode="text" value={form.target} placeholder="5tr" onChange={e => setForm({ ...form, target: e.target.value, error: '' })} /></label>
+        <p className="life-caption">Mục tiêu tiết kiệm tách riêng với số dự kiến chi: số đã để dành vẫn giữ khi bạn sửa mục tiêu.</p>
+      </>}
       {!form.id && <label>Hạng mục (mỗi dòng một mục)<textarea rows={4} value={form.lines} placeholder={'Quà\nĂn uống\nĐi lại'} onChange={e => setForm({ ...form, lines: e.target.value })} /></label>}
       {form.id && <label className="commit-check"><input type="checkbox" checked={form.closed} onChange={e => setForm({ ...form, closed: e.target.checked })} />Sự kiện đã xong</label>}
       {form.error && <p className="habits-error" role="alert">{form.error}</p>}
+    </LifeDialog>}
+    {saving && <LifeDialog title={saving.sign > 0 ? 'Để dành thêm cho chuyến đi' : 'Rút ra khỏi phần đã để dành'} onClose={() => setSaving(null)} className="habits-sheet" footer={<Footer onCancel={() => setSaving(null)} onSave={saveSaving} />}>
+      <label>Số tiền<input inputMode="text" value={saving.amount} placeholder="500k" onChange={e => setSaving({ ...saving, amount: e.target.value, error: '' })} /></label>
+      {amountOf(saving.amount) !== null && <p className="life-caption">= {vnd(amountOf(saving.amount)!)}</p>}
+      <p className="life-caption">Chỉ ghi số đã để dành riêng cho chuyến đi, không chuyển tiền thật.</p>
+      {saving.error && <p className="habits-error" role="alert">{saving.error}</p>}
     </LifeDialog>}
     {line && <LifeDialog title={line.id ? 'Sửa hạng mục' : 'Thêm hạng mục'} onClose={() => setLine(null)} className="habits-sheet" footer={<Footer onCancel={() => setLine(null)} onDelete={line.id ? () => { if (apply(deleteEventItem(items, line.eventId, line.id!), 'Đã xoá hạng mục.')) setLine(null); } : undefined} onSave={saveLine} />}>
       <label>Hạng mục<input maxLength={60} value={line.name} onChange={e => setLine({ ...line, name: e.target.value, error: '' })} /></label>
@@ -196,4 +224,18 @@ export function EventBudgetWorkspace({ notify }: { notify: (m: string) => void }
       <ul className="records-plain event-expenses">{recentExpenses(items, today).filter(x => x.data.eventId !== linking).slice(0, 60).map(x => <li key={x.id}><span><strong>{x.data.note || x.data.category}</strong><small>{shortDate(x.day)} · {x.data.category}{x.data.eventId ? ' · đang ở sự kiện khác' : ''}</small></span><b>{vnd(x.data.amount)}</b><button type="button" className="life-secondary" onClick={() => apply([linkExpense(x.id, x.day, x.data, linking)], 'Đã gắn vào sự kiện.')}>Gắn</button></li>)}</ul>
     </LifeDialog>}
   </section>;
+}
+
+function TripBlock({ ev, planned, today, onAdjust, onSetTarget }: { ev: EventBudget; planned: number; today: string; onAdjust: (sign: 1 | -1) => void; onSetTarget: () => void }) {
+  const s = tripSavings(ev, today), nights = tripNights(ev), t = ev.trip!;
+  return <div className="records-card trip-card">
+    <p className="trip-line"><Plane size={16} aria-hidden="true" />{t.destination || 'Chuyến đi'}{ev.eventDate ? ` · ${shortDate(ev.eventDate)}${t.endDate ? ` → ${shortDate(t.endDate)}` : ''}` : ''}{nights !== null ? ` · ${nights + 1} ngày ${nights} đêm` : ''}</p>
+    {s ? <>
+      {s.behind && <p className="ml-alert-inline" role="status">Còn {s.daysTo} ngày tới ngày đi mà mới để dành {s.pct}%. Còn thiếu {vnd(s.left)}.</p>}
+      <div className="money-stats"><span><small>Đã để dành</small><strong>{vnd(s.saved)}</strong></span><span><small>Mục tiêu</small><strong>{vnd(s.target)}</strong></span><span data-tone={s.full ? 'up' : undefined}><small>{s.full ? 'Đã đủ' : 'Còn thiếu'}</small><strong>{s.full ? `${s.pct}%` : vnd(s.left)}</strong></span></div>
+      <i className="ledger-bar" data-limit><b style={{ width: s.pct + '%' }} /></i>
+      <div className="commit-row-actions"><button type="button" className="life-secondary" onClick={() => onAdjust(1)}>Để dành thêm</button>{s.saved > 0 && <button type="button" className="life-text-button" onClick={() => onAdjust(-1)}>Rút ra</button>}</div>
+    </> : <><p className="life-caption">Đặt mục tiêu tiết kiệm riêng cho chuyến đi{planned ? ` (gợi ý: bằng số dự kiến chi ${vnd(planned)})` : ''} để biết mỗi tuần cần để dành bao nhiêu.</p><button type="button" className="life-secondary" onClick={onSetTarget}>Đặt mục tiêu tiết kiệm</button></>}
+    <p className="life-caption">Danh sách đồ cần mang nằm ở mục Soạn đồ.</p>
+  </div>;
 }

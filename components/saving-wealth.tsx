@@ -10,6 +10,7 @@ import { dayKey, monthGrid } from '../lib/habits';
 import { addToPurchase, etaLabel, purchaseChange, purchaseViews, type PurchaseView } from '../lib/money-plans';
 import { CashPlanPanel, RunwayPanel } from './cash-plan-panels';
 import { WishList } from './wish-list';
+import { CompoundPanel, FreedomCard, InvestExtras } from './money-long';
 import { ASSET_LABELS, INVEST_LABELS, RETIRE_DEFAULT_AGE, assetChange, c52Target, c52Views, deleteInvest, investChange, investValueChange, investViews, markWeek, mondayOf, netWorth, newC52, noSpendView, renewSaving, retireChange, retirementPlan, snapshotChange, snapshots, toggleNoSpend, weekAmount } from '../lib/money-more';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -162,7 +163,7 @@ function BigBuyPanel({ items, today, apply }: { items: readonly LifeItem[]; toda
 // ---------- Tài sản ròng, đầu tư, hưu trí ----------
 type InvForm = { id: string | null; name: string; kind: Investment['kind']; principal: string; startDate: string; note: string; maturityDate: string; interestRate: string; termMonths: string; error: string };
 type RetireForm = { birthYear: string; gender: RetireProfile['gender']; years: string; salary: string; age: string; desired: string; still: boolean; error: string };
-type WealthTab = 'networth' | 'invest' | 'retire' | 'runway' | 'cashplan';
+type WealthTab = 'networth' | 'invest' | 'compound' | 'retire' | 'runway' | 'cashplan';
 const wealthOpening: { tab: WealthTab | null } = { tab: null };
 export const openWealthTab = (tab: WealthTab) => { wealthOpening.tab = tab; };
 export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
@@ -212,7 +213,8 @@ export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
   };
 
   return <section className="life-records money-more" aria-label="Tài sản">
-    <Tabs tabs={[['networth', 'Tài sản ròng'], ['invest', 'Đầu tư'], ['retire', 'Hưu trí'], ['runway', 'Đường băng'], ['cashplan', 'Lịch tiền']]} value={tab} onChange={setTab} />
+    <Tabs tabs={[['networth', 'Tài sản ròng'], ['invest', 'Đầu tư'], ['compound', 'Lãi kép'], ['retire', 'Hưu trí'], ['runway', 'Đường băng'], ['cashplan', 'Lịch tiền']]} value={tab} onChange={setTab} />
+    {tab === 'compound' && <CompoundPanel />}
     {tab === 'runway' && <RunwayPanel items={items} today={today} apply={apply} onAddCash={addCash} />}
     {tab === 'cashplan' && <CashPlanPanel items={items} today={today} onAddCash={addCash} />}
     {tab === 'networth' && <>
@@ -223,6 +225,7 @@ export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
         <li><span>Tài sản tự ghi</span><b>{vnd(nw.assets)}</b></li>
         <li data-minus={nw.debts > 0 || undefined}><span>Nợ còn phải trả</span><b>{nw.debts > 0 ? `− ${vnd(nw.debts)}` : vnd(0)}</b></li>
       </ul>
+      <FreedomCard items={items} today={today} />
       <h3 className="records-subhead">Tài sản tự ghi</h3>
       <ul className="commit-list">{assets.map(a => <li key={a.id}><button type="button" className="commit-main" onClick={() => setAsset({ id: a.id, name: a.a.name, kind: a.a.kind, amount: String(a.a.amount), note: a.a.note, error: '' })}><span><strong>{a.a.name}</strong><small>{ASSET_LABELS[a.a.kind]}{a.a.note ? ` · ${a.a.note}` : ''}</small></span><span className="jar-pct">{vnd(a.a.amount)}</span></button></li>)}</ul>
       <button type="button" className="life-secondary commit-add" onClick={() => setAsset({ id: null, name: '', kind: 'bank', amount: '', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Thêm tài sản</button>
@@ -234,6 +237,7 @@ export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
     </>}
     {tab === 'invest' && <>
       {invs.length > 0 && <div className="records-card mm-hero"><TrendingUp size={22} aria-hidden="true" /><div className="money-stats"><Stat label="Tiền gốc" value={big(active.reduce((s, v) => s + v.inv.principal, 0))} /><Stat label="Giá trị hiện tại" value={big(active.reduce((s, v) => s + v.value, 0))} /><Stat label="Lãi/lỗ" tone={active.reduce((s, v) => s + v.gain, 0) < 0 ? 'down' : 'up'} value={big(active.reduce((s, v) => s + v.gain, 0))} /></div></div>}
+      <InvestExtras items={items} today={today} />
       <ul className="commit-list">{invs.map(v => <li key={v.id} data-done={v.inv.status === 'closed' || undefined}><button type="button" className="commit-main" onClick={() => setInv({ id: v.id, name: v.inv.name, kind: v.inv.kind, principal: String(v.inv.principal), startDate: v.inv.startDate, note: v.inv.note, maturityDate: v.inv.maturityDate ?? '', interestRate: v.inv.interestRate != null ? String(v.inv.interestRate).replace('.', ',') : '', termMonths: v.inv.termMonths ? String(v.inv.termMonths) : '', error: '' })}>
         <span><strong>{v.inv.name}</strong><small>{INVEST_LABELS[v.inv.kind]} · gốc {vnd(v.inv.principal)}{v.inv.interestRate != null ? ` · ${pct(v.inv.interestRate)}/năm` : ''}{v.inv.status === 'closed' && v.inv.closedDate ? ` · đã chốt ${longDate(v.inv.closedDate)}` : ` · cập nhật ${shortDate(v.updated)}`}</small></span>
         <span className="invest-value"><b>{vnd(v.value)}</b><small data-tone={v.gain < 0 ? 'down' : 'up'}>{v.gain >= 0 ? <TrendingUp size={12} aria-hidden="true" /> : <TrendingDown size={12} aria-hidden="true" />}{v.gainPct !== null ? pct(v.gainPct) : ''}</small></span></button>
