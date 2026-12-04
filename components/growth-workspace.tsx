@@ -11,6 +11,7 @@ import { BOOK_STATUS_LABELS, CHALLENGE_IDEAS, bookChange, bookViews, bucketChang
 import { addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
 import { ContentPanel, ProjectsPanel, VisionPanel, WatchPanel } from './growth-more';
+import { FlipCard } from './motion-cards';
 
 type Tab = 'books' | 'watch' | 'courses' | 'cards' | 'vision' | 'goals' | 'challenges' | 'bucket' | 'projects' | 'content';
 const TABS: [Tab, string][] = [['books', 'Sách'], ['watch', 'Chờ xem/đọc'], ['courses', 'Khoá học'], ['cards', 'Thẻ ghi nhớ'], ['vision', 'Tầm nhìn'], ['goals', 'Mục tiêu'], ['challenges', 'Thử thách'], ['bucket', 'Muốn trải nghiệm'], ['projects', 'Dự án'], ['content', 'Lịch nội dung']];
@@ -37,7 +38,7 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
   const challenges = challengeViews(goals.items, today);
   const bucket = bucketViews(goals.items);
   const [dlg, setDlg] = useState<null | { kind: string; [key: string]: unknown }>(null);
-  const [review, setReview] = useState<{ deckId: string | null; flipped: boolean; done: number } | null>(null);
+  const [review, setReview] = useState<{ deckId: string | null; turns: number; done: number } | null>(null);
   const [mottoEdit, setMottoEdit] = useState<string | null>(null);
   if (!learning.ready || !goals.ready) return <div className="mini-app-content life-app growth-app"><p role="status">Đang mở…</p></div>;
   const L = (changes: LifeChange[], message: string) => { const r = learning.apply(changes); notify(r.ok ? message : r.reason); return r.ok; };
@@ -85,9 +86,9 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
     </section>}
 
     {tab === 'cards' && <section className="life-records">
-      {totalDue > 0 && <button type="button" className="life-primary commit-add" onClick={() => setReview({ deckId: null, flipped: false, done: 0 })}>Ôn {totalDue} thẻ hôm nay</button>}
+      {totalDue > 0 && <button type="button" className="life-primary commit-add" onClick={() => setReview({ deckId: null, turns: 0, done: 0 })}>Ôn {totalDue} thẻ hôm nay</button>}
       <ul className="commit-list">{decks.map(d => <li key={d.id}><button type="button" className="commit-main" onClick={() => setDlg({ kind: 'deck', id: d.id, name: d.deck.name, note: d.deck.note, text: '' })}><span><strong>{d.deck.name}</strong><small>{d.total} thẻ · {d.learned} thẻ đã nhớ lâu</small></span>{d.due > 0 && <span className="due-chip" data-tone="soon">{d.due} cần ôn</span>}</button>
-        {d.due > 0 && <div className="commit-row-actions"><button type="button" className="life-secondary" onClick={() => setReview({ deckId: d.id, flipped: false, done: 0 })}>Ôn bộ này</button></div>}</li>)}</ul>
+        {d.due > 0 && <div className="commit-row-actions"><button type="button" className="life-secondary" onClick={() => setReview({ deckId: d.id, turns: 0, done: 0 })}>Ôn bộ này</button></div>}</li>)}</ul>
       {!decks.length && <p className="commit-empty">Tạo bộ thẻ: từ vựng, công thức, câu hỏi phỏng vấn… Thẻ nhớ tốt sẽ giãn ra, thẻ hay quên sẽ quay lại sớm.</p>}
       <button type="button" className="life-secondary commit-add" onClick={() => setDlg({ kind: 'deck', id: null, name: '', note: '', text: '' })}><Layers size={17} aria-hidden="true" />Bộ thẻ mới</button>
     </section>}
@@ -166,8 +167,8 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
       <label>Thêm thẻ (mỗi dòng: mặt trước | mặt sau)<textarea rows={5} value={s('text')} placeholder={'apple | quả táo\nborrow | mượn'} onChange={e => set({ text: e.target.value })} /></label>
       {s('text').trim() && <p className="life-caption">Đọc được {parseCards(s('text')).length} thẻ.</p>}{err}
     </LifeDialog>}
-    {review && <LifeDialog title={card ? `Ôn thẻ · còn ${queue.length}` : 'Ôn xong'} onClose={() => setReview(null)} className="habits-sheet flash-sheet" footer={card ? (review.flipped ? <div className="flash-grades">{([['again', 'Quên'], ['hard', 'Khó'], ['good', 'Nhớ'], ['easy', 'Dễ']] as const).map(([g, label]) => <button type="button" key={g} data-grade={g} onClick={() => { L([reviewCard(card.id, card.data, g, today)], ''); setReview({ ...review, flipped: false, done: review.done + 1 }); }}>{label}</button>)}</div> : <button type="button" className="life-primary full" onClick={() => setReview({ ...review, flipped: true })}>Xem mặt sau</button>) : <button type="button" className="life-primary full" onClick={() => setReview(null)}>Xong</button>}>
-      {card ? <div className="flash-card"><p className="flash-front">{card.data.front}</p>{review.flipped && <p className="flash-back">{card.data.back}</p>}</div> : <p className="flash-done">Đã ôn {review.done} thẻ. Hẹn gặp lại các thẻ vào ngày đến lượt.</p>}
+    {review && <LifeDialog title={card ? `Ôn thẻ · còn ${queue.length}` : 'Ôn xong'} onClose={() => setReview(null)} className="habits-sheet flash-sheet" footer={card ? (review.turns % 2 === 1 ? <div className="flash-grades">{([['again', 'Quên'], ['hard', 'Khó'], ['good', 'Nhớ'], ['easy', 'Dễ']] as const).map(([g, label]) => <button type="button" key={g} data-grade={g} onClick={() => { L([reviewCard(card.id, card.data, g, today)], ''); setReview({ ...review, turns: 0, done: review.done + 1 }); }}>{label}</button>)}</div> : <button type="button" className="life-primary full" onClick={() => setReview({ ...review, turns: review.turns + 1 })}>Xem mặt sau</button>) : <button type="button" className="life-primary full" onClick={() => setReview(null)}>Xong</button>}>
+      {card ? <FlipCard key={`${card.id}:${review.done}`} turns={review.turns} eyebrow={decks.find(d => d.id === card.data.deckId)?.deck.name ?? 'Thẻ ghi nhớ'} front={card.data.front} back={card.data.back} onFlip={() => setReview({ ...review, turns: review.turns + 1 })} /> : <p className="flash-done">Đã ôn {review.done} thẻ. Hẹn gặp lại các thẻ vào ngày đến lượt.</p>}
     </LifeDialog>}
     {dlg?.kind === 'goal' && <LifeDialog title={dlg.id ? 'Sửa mục tiêu' : 'Mục tiêu'} onClose={close} className="habits-sheet" scrollBody footer={<Footer onCancel={close} onDelete={dlg.id ? () => { if (G(deleteGoal(goals.items, String(dlg.id)), 'Đã xoá mục tiêu.')) close(); } : undefined} onSave={() => { const title = s('title').trim(), target = s('target') ? num(s('target')) : null, current = num(String(dlg.current ?? 0)) ?? 0; if (!title || (s('target') && !target)) { set({ error: 'Nhập mục tiêu; con số đích lớn hơn 0.' }); return; } if (G([goalChange(dlg.id as string | null, { title, detail: s('detail').trim(), unit: s('unit').trim(), target, current, deadline: s('deadline') || null, done: Boolean(dlg.done) || (target !== null && current >= target), archived: false } as Goal)], dlg.id ? 'Đã lưu.' : `Đã thêm mục tiêu.`)) close(); }} />}>
       <label>Mục tiêu<input maxLength={100} value={s('title')} placeholder="Đọc 12 cuốn sách năm nay" onChange={e => set({ title: e.target.value })} /></label>

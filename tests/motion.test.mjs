@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { SPRINGS, css, springAt, springLinear } from '../scripts/motion-springs.mjs';
 import { balanceRanges, balanceSeries, sparkPath } from '../lib/wallet-widget.ts';
 import { agendaNowY } from '../lib/day-blocks.ts';
+import { notifyStackLayout, stampCard, stampSeed, walletStackLayout } from '../lib/card-stacks.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -14,7 +15,7 @@ test('Lò xo kiểu SwiftUI theo thông số Motionary: tệp CSS sinh ra khớp
   assert.equal(springAt(0, 0.5, 0.8), 0);
   for (const [name, r, z] of SPRINGS) {
     const { duration, linear } = springLinear(r, z), v = linear.slice(7, -1).split(', ').map(Number);
-    assert.ok(duration >= 300 && duration <= 900, name);
+    assert.ok(duration >= 300 && duration <= 1000, name);
     assert.equal(v[0], 0, name); assert.equal(v.at(-1), 1, name);
     assert.ok(Math.max(...v) < 1.2, name);
     assert.match(src('app/motion-springs.css'), new RegExp(`--mo-${name}: linear\\(`), name);
@@ -117,4 +118,85 @@ test('Lịch trong ngày (Day Agenda): đường bây giờ đi theo giờ thậ
   assert.match(css, /\.mw-agenda-block\[data-past\]\{opacity:\.55\}/);
   // Giảm chuyển động (hệ thống hoặc tuỳ chọn trong app): lật, trượt và giãn khung đổi ngay.
   for (const gate of ['@media (prefers-reduced-motion: reduce){.mw-balance-inner,.mw-range-pill,.mw-agenda-block', 'html[data-reduce-motion="true"] :is(.mw-balance-inner,.mw-range-pill,.mw-agenda-block']) assert.ok(css.includes(gate), gate);
+});
+
+test('Chồng thẻ Ví và chồng thông báo: vị trí đúng thông số Motionary', () => {
+  const fan = walletStackLayout(3, null);
+  assert.deepEqual(fan.slots.map(x => x.y), [0, 46, 92]); assert.equal(fan.height, 92 + 168);
+  assert.deepEqual(fan.slots.map(x => x.z), [1, 2, 3]);
+  const pick = walletStackLayout(3, 1);
+  assert.deepEqual(pick.slots[1], { y: 0, scale: 1, z: 4, covered: false });
+  assert.deepEqual([pick.slots[0].y, pick.slots[2].y], [178, 188]);
+  assert.deepEqual([pick.slots[0].scale, pick.slots[2].scale], [0.9, 0.93]);
+  assert.equal(pick.height, 178 + 10 + 46);
+  assert.deepEqual(walletStackLayout(4, 0).slots.slice(1).map(x => x.scale), [0.9, 0.93, 0.96]);
+  assert.equal(walletStackLayout(3, 7).height, fan.height, 'chọn ngoài phạm vi thì coi như xoè');
+
+  const shut = notifyStackLayout(4, false);
+  assert.deepEqual(shut.slots.map(x => x.y), [0, 12, 24, 24]);
+  assert.deepEqual(shut.slots.map(x => x.scale), [1, 0.95, 0.9, 0.9]);
+  assert.deepEqual(shut.slots.map(x => x.hidden), [false, false, false, true]);
+  assert.equal(shut.height, 64 + 24);
+  const open = notifyStackLayout(4, true);
+  assert.deepEqual(open.slots.map(x => x.y), [0, 70, 140, 210]); assert.equal(open.height, 4 * 70 - 6);
+  assert.equal(notifyStackLayout(2, false).height, 64 + 12);
+});
+
+test('Thẻ đóng dấu: mỗi ngày trong chuỗi một dấu, đủ 8 là trọn chặng', () => {
+  const days = (end, n) => new Set(Array.from({ length: n }, (_, i) => { const d = new Date(end + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - i); return d.toISOString().slice(0, 10); }));
+  const today = '2026-12-05';
+  const empty = stampCard(new Set(), today);
+  assert.equal(empty.filled, 0); assert.equal(empty.next, 0); assert.equal(empty.slots[0].day, today); assert.equal(empty.slots[0].today, true);
+  // Hôm nay chưa làm, chuỗi 3 ngày đến hôm qua: 3 dấu, ô thứ 4 là hôm nay.
+  const three = stampCard(days('2026-12-04', 3), today);
+  assert.equal(three.filled, 3); assert.equal(three.next, 3); assert.equal(three.slots[0].day, '2026-12-02'); assert.equal(three.slots[3].day, today);
+  assert.deepEqual(three.slots.map(x => x.stamped), [true, true, true, false, false, false, false, false]);
+  // Làm cả hôm nay: 4 dấu, không còn ô để đóng hôm nay.
+  const four = stampCard(days(today, 4), today);
+  assert.equal(four.filled, 4); assert.equal(four.next, -1); assert.equal(four.slots[3].today, true);
+  const full = stampCard(days(today, 8), today);
+  assert.equal(full.full, true); assert.equal(full.fresh, false); assert.equal(full.chapter, 1); assert.equal(full.filled, 8);
+  // Đủ chặng đến hôm qua, hôm nay chưa làm: mặt trước là chặng mới, hôm nay là ô đầu.
+  const fresh = stampCard(days('2026-12-04', 8), today);
+  assert.equal(fresh.fresh, true); assert.equal(fresh.filled, 0); assert.equal(fresh.next, 0); assert.equal(fresh.slots[0].day, today);
+  const nine = stampCard(days(today, 9), today);
+  assert.equal(nine.chapter, 2); assert.equal(nine.filled, 1); assert.equal(nine.full, false);
+  // Đứt chuỗi thì về 0.
+  assert.equal(stampCard(days('2026-12-02', 5), today).filled, 0);
+  const a = stampSeed('2026-12-05'), b = stampSeed('2026-12-05');
+  assert.deepEqual(a, b); assert.ok(Math.abs(a.tilt) <= 12); assert.equal(a.specks.length, 7);
+  assert.ok(a.specks.every(p => { const r = Math.hypot(p.x, p.y); return r >= 20.5 && r <= 29.5; }), 'giọt mực văng 3–11 khỏi vành dấu');
+  assert.notDeepEqual(stampSeed('2026-12-06').tilt, a.tilt);
+});
+
+test('Đợt 3: thẻ lật, chồng thẻ Ví, chồng thông báo và thẻ đóng dấu được nối đúng chỗ', () => {
+  const cards = src('components/motion-cards.tsx'), css = src('app/motion-cards.css');
+  assert.match(cards, /MIT, © 2026 Feiyu \(Alan\) Chang/); assert.match(css, /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
+  for (const name of ['FlipCard', 'WalletStackWidget', 'NotifyStack', 'StampCardWidget']) assert.match(cards, new RegExp(`export function ${name}\\(`), name);
+  for (const spring of ['cardflip', 'wallet', 'notify', 'reward']) assert.match(css, new RegExp(`var\\(--mo-${spring}-dur,`), spring);
+  assert.match(css, /calc\(var\(--i,0\) \* 35ms\)/, 'chồng thẻ Ví lệch nhau 35 ms');
+  assert.match(cards, /\['--d' as string\]: `\$\{order \* 40\}ms`/, 'chồng thông báo lệch nhau 40 ms, thu lại theo thứ tự ngược');
+  assert.match(css, /@keyframes mc-slam\{from\{opacity:0;transform:rotate\(var\(--tilt,0deg\)\) scale\(2\.4\)\}\}/);
+  assert.match(css, /\.mc-stamp-mark\[data-fresh\]\{animation:mc-slam \.16s/);
+  for (const gate of ['@media (prefers-reduced-motion: reduce){:root .mc-flip .mc-flip-inner', 'html[data-reduce-motion="true"] :is(.mc-flip .mc-flip-inner']) assert.ok(css.includes(gate), gate);
+  assert.match(src('app/layout.tsx'), /import '\.\/motion-widgets\.css';\nimport '\.\/motion-cards\.css';/);
+  assert.match(src('web-pages/app-styles.ts'), /import "\.\.\/app\/motion-widgets\.css";\nimport "\.\.\/app\/motion-cards\.css";/);
+  // Thẻ ghi nhớ: lật bằng chạm thẻ hoặc nút, chấm điểm xong thì thẻ mới mở ở mặt trước.
+  const growth = src('components/growth-workspace.tsx');
+  assert.match(growth, /<FlipCard key=\{`\$\{card\.id\}:\$\{review\.done\}`\} turns=\{review\.turns\}/);
+  assert.match(growth, /setReview\(\{ \.\.\.review, turns: 0, done: review\.done \+ 1 \}\)/);
+  assert.doesNotMatch(growth, /review\.flipped/);
+  // Ví: ba thẻ cũ thành chồng thẻ, mỗi thẻ vẫn mở đúng công cụ.
+  const wallet = src('components/wallet-workspace.tsx');
+  assert.match(wallet, /<WalletStackWidget cards=\{stackCards\} selected=\{stack>=0\?stack:null\}/);
+  for (const tool of ['budget', 'fund', 'small']) assert.match(wallet, new RegExp(`onOpen:\\(\\)=>open\\('${tool}'\\)`), tool);
+  // Hôm nay: việc hẹn làm tiếp vẫn mở và dời được, nhiều việc thì xếp chồng.
+  const today = src('components/fixes-today.tsx');
+  assert.match(today, /<NotifyStack items=\{items\} expanded=\{expanded\}/);
+  assert.match(today, /onOpen: \(\) => onOpen\('fixes', 'fix:' \+ row\.fix\.ref\)/);
+  assert.match(today, /onSnooze: \(\) => snooze\(i\)/);
+  // Thói quen: chạm thẻ đóng dấu là đánh dấu hôm nay, như nút tròn.
+  const habit = src('components/habit-workspace.tsx');
+  assert.match(habit, /const stamp = stampCard\(view\.dates, today\);/);
+  assert.match(habit, /onStamp=\{\(\) => onToggle\(today\)\}/);
 });

@@ -46,6 +46,10 @@ export const SPRINGS = [
   ['pill', 0.4, 0.8, 'showcase.finance-card: viên chọn khoảng thời gian trượt', 'cubic-bezier(.25,1.2,.5,1)'],
   ['flip', 0.6, 0.78, 'showcase.finance-card: lật thẻ 180°', 'cubic-bezier(.3,1.25,.55,1)'],
   ['agenda', 0.45, 0.78, 'showcase.calendar-agenda: khung giờ giãn ra, khung khác co lại', 'cubic-bezier(.3,1.25,.55,1)'],
+  ['cardflip', 0.7, 0.78, 'cards.flip: thẻ ghi nhớ lật 180°, luôn quay cùng một chiều', 'cubic-bezier(.3,1.22,.55,1)'],
+  ['wallet', 0.5, 0.8, 'cards.wallet-stack: thẻ trượt lên đầu, thẻ khác xếp gọn xuống đáy', 'cubic-bezier(.25,1.2,.5,1)'],
+  ['notify', 0.5, 0.78, 'cards.notification-stack: chồng thông báo xoè thành danh sách', 'cubic-bezier(.3,1.25,.55,1)'],
+  ['reward', 0.62, 0.7, 'cards.stamp-card: thẻ đủ dấu lật sang mặt thưởng', 'cubic-bezier(.3,1.4,.6,1)'],
 ];
 
 export function css() {

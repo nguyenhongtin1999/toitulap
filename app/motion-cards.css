@@ -1,0 +1,117 @@
+/* Thẻ tương tác theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations),
+   MIT License, Copyright (c) 2026 Feiyu (Alan) Chang. Làm lại bằng CSS cho Tôi Tự Lập.
+   Lò xo lấy từ motion-springs.css: --mo-cardflip, --mo-wallet, --mo-notify, --mo-reward. */
+.mc-number{font-variant-numeric:tabular-nums}
+
+/* Flip Card: thẻ ghi nhớ */
+.mc-flip{perspective:900px;margin:2px 0 4px}
+:root .mc-flip .mc-flip-inner{position:relative;display:grid;width:100%;min-height:220px;margin:0;padding:0;border:0;border-radius:22px;background:none;box-shadow:none;color:#fff;font:inherit;text-align:center;transform-style:preserve-3d;transition:transform var(--mo-cardflip-dur,.89s) var(--mo-cardflip,ease);-webkit-tap-highlight-color:transparent;cursor:pointer}
+.mc-flip-face{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:220px;padding:16px 18px 15px;border-radius:22px;background:linear-gradient(150deg,#2D2D33,#17171A);box-shadow:0 10px 18px rgb(0 0 0 / .18),inset 0 0 0 1px rgb(255 255 255 / .09);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.mc-flip-back{transform:rotateY(180deg)}
+.mc-flip-eyebrow{align-self:stretch;display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:700;letter-spacing:1.2px;line-height:12px;text-transform:uppercase;color:rgb(255 255 255 / .55)}
+.mc-flip-eyebrow span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-flip-eyebrow span:last-child{color:#FFB45C;white-space:nowrap}
+.mc-flip-front{flex:1;display:grid;place-items:center;font-size:1.45rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.mc-flip-hint{font-size:11px;font-weight:650;color:rgb(255 255 255 / .45)}
+.mc-flip-ask{font-size:.92rem;font-weight:700;line-height:1.35;color:rgb(255 255 255 / .55);overflow-wrap:anywhere}
+.mc-flip-answer{flex:1;display:grid;place-items:center;padding-bottom:10px;font-size:1.15rem;font-weight:650;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.mc-flip-holo{position:absolute;right:16px;bottom:14px;width:30px;height:21px;border-radius:5px;background:conic-gradient(from 40deg,#8FDCFF,#C8F560,#FFB45C,#FF8AD0,#8FDCFF);opacity:.7}
+
+/* Wallet Stack: chồng thẻ Ví */
+.mc-wallet{position:relative;list-style:none;margin:6px 0 4px;padding:0;overflow-x:visible;overflow-y:clip;transition:height var(--mo-wallet-dur,.64s) var(--mo-wallet,ease)}
+.mc-wallet-card{position:absolute;left:0;right:0;top:0;height:168px;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#3A3C45,#1C1D22);box-shadow:0 6px 12px rgb(0 0 0 / .2),inset 0 0 0 1px rgb(255 255 255 / .1);transform-origin:50% 0;transition:transform var(--mo-wallet-dur,.64s) var(--mo-wallet,ease) calc(var(--i,0) * 35ms),filter .3s}
+.mc-wallet-card::before{content:"";position:absolute;right:-38px;top:-52px;width:150px;height:150px;border-radius:50%;background:rgb(255 255 255 / .08);pointer-events:none}
+.mc-wallet-card[data-tone="sun"]{background:linear-gradient(135deg,#FFDA55,#F4B400);color:#2A1F00;box-shadow:0 6px 12px rgb(0 0 0 / .16),inset 0 0 0 1px rgb(0 0 0 / .06)}
+.mc-wallet-card[data-tone="sun"]::before{background:rgb(255 255 255 / .28)}
+.mc-wallet-card[data-tone="violet"]{background:linear-gradient(135deg,#A08AF7,#6A4FD6)}
+.mc-wallet-card[data-tucked]{filter:brightness(.96)}
+:root .mc-wallet .mc-wallet-head{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:46px;min-height:0;margin:0;padding:0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.mc-wallet-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:rgb(255 255 255 / .2)}
+.mc-wallet-card[data-tone="sun"] .mc-wallet-icon{background:rgb(0 0 0 / .08)}
+.mc-wallet-name{flex:1;min-width:0;font-size:14px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-wallet-amount{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc-wallet-body{position:relative;display:flex;flex-direction:column;gap:9px;height:122px;padding:2px 14px 13px}
+.mc-wallet-body p{margin:0;font-size:12.5px;line-height:1.4;opacity:.85}
+.mc-wallet-bar{display:block;height:6px;border-radius:3px;background:rgb(255 255 255 / .22);overflow:hidden}
+.mc-wallet-card[data-tone="sun"] .mc-wallet-bar{background:rgb(0 0 0 / .1)}
+.mc-wallet-bar i{display:block;height:100%;border-radius:inherit;background:currentColor}
+.mc-wallet-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:650}
+.mc-wallet-foot span{min-width:0;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .mc-wallet .mc-wallet-foot button{display:inline-flex;align-items:center;gap:2px;flex:none;width:auto;height:30px;min-height:0;margin:0;padding:0 10px 0 12px;border:0;border-radius:15px;background:rgb(255 255 255 / .2);box-shadow:none;color:inherit;font:inherit;font-size:12px;font-weight:750}
+.mc-wallet-card[data-tone="sun"] .mc-wallet-foot button{background:rgb(0 0 0 / .1)}
+.mc-wallet-tip{font-size:.75rem;color:var(--wg-muted,var(--life-muted))}
+
+/* Notification Stack: việc hẹn làm tiếp trên Hôm nay */
+:root .mc-notify-pill{position:relative;display:grid;width:auto;height:26px;min-height:0;margin:0;padding:0 11px;border:0;border-radius:13px;background:var(--life-soft,#eef1f6);box-shadow:none;color:var(--life-text);font:inherit;font-size:12px;font-weight:700;white-space:nowrap}
+.mc-notify-pill span{grid-area:1/1;align-self:center;justify-self:center;opacity:0;transition:opacity .2s}
+.mc-notify-pill span[data-on]{opacity:1}
+.mc-notify{position:relative;margin:2px 0 8px;transition:height var(--mo-notify-dur,.64s) var(--mo-notify,ease)}
+.today-daily-card .mc-notify ul{display:block;list-style:none;margin:0;padding:0}
+.today-daily-card .mc-notify .mc-notify-card{position:absolute;left:0;right:0;top:0;display:block;height:64px;min-height:0;border-radius:18px;background:var(--life-surface,#fff);box-shadow:0 4px 10px rgb(0 0 0 / .08),inset 0 0 0 1px var(--life-border,rgb(20 35 65 / .1));transform-origin:50% 0;transition:transform var(--mo-notify-dur,.64s) var(--mo-notify,ease) var(--d,0ms),opacity .3s var(--d,0ms)}
+.mc-notify-card[data-gone]{opacity:0;pointer-events:none}
+.mc-notify-tint{position:absolute;inset:0;border-radius:inherit;background:rgb(255 138 31 / .14);transition:opacity .3s var(--d,0ms);pointer-events:none}
+.mc-notify-card[data-shown] .mc-notify-tint{opacity:0}
+.mc-notify-content{position:absolute;inset:0;display:flex;align-items:center;gap:10px;padding:0 9px 0 11px;opacity:0;transition:opacity .3s var(--d,0ms)}
+.mc-notify-card[data-shown] .mc-notify-content{opacity:1}
+.mc-notify-card:not([data-shown]) .mc-notify-content{pointer-events:none}
+.mc-notify-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:linear-gradient(#FFB45C,#FF6A1F);color:#fff}
+:root .mc-notify .mc-notify-open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:auto;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--life-text);font:inherit;text-align:left}
+.mc-notify-open strong{max-width:100%;font-size:14px;font-weight:750;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-notify-open small{max-width:100%;font-size:12px;line-height:15px;color:var(--life-muted,#657087);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-notify-card[data-late] .mc-notify-open small{color:#c2361b}
+:root .mc-notify .mc-notify-snooze{flex:none;width:auto;height:28px;min-height:0;margin:0;padding:0 10px;border:0;border-radius:14px;background:var(--life-soft,#eef1f6);box-shadow:none;color:var(--life-text);font:inherit;font-size:12px;font-weight:700}
+:root .mc-notify .mc-notify-more{position:absolute;left:0;right:0;top:58px;bottom:0;z-index:60;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
+
+/* Stamp Card: chuỗi thói quen */
+.mc-stamp{display:grid;justify-items:center;gap:6px;margin:2px 0 12px}
+.mc-stamp-jolt,.mc-stamp-lift{width:100%;max-width:300px}
+.mc-stamp-lift{perspective:900px}
+:root .mc-stamp .mc-stamp-card{position:relative;display:grid;width:100%;aspect-ratio:264/166;min-height:0;margin:0;padding:0;border:0;border-radius:20px;background:none;box-shadow:none;font:inherit;text-align:left;transform-style:preserve-3d;transition:transform var(--mo-reward-dur,.91s) var(--mo-reward,ease);-webkit-tap-highlight-color:transparent}
+.mc-stamp button.mc-stamp-card{cursor:pointer}
+.mc-stamp-face{grid-area:1/1;position:relative;display:flex;flex-direction:column;min-width:0;padding:15px 18px 16px;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 10px 14px rgb(0 0 0 / .18),inset 0 0 0 1px rgb(0 0 0 / .08)}
+.mc-stamp-front{background:linear-gradient(135deg,#FCF6E8,#F0E4CC);color:#4A3424}
+.mc-stamp-head{display:flex;align-items:baseline;gap:8px}
+.mc-stamp-head strong{flex:1;min-width:0;font-family:ui-serif,"New York",Georgia,serif;font-size:17px;font-weight:800;line-height:21px}
+.mc-stamp-head span{font-size:12px;font-weight:700;line-height:15px;opacity:.6;font-variant-numeric:tabular-nums}
+.mc-stamp-front>small{margin-top:2px;font-size:10px;font-weight:500;line-height:12px;opacity:.6}
+.mc-stamp-grid{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);row-gap:9px;justify-items:center}
+.mc-stamp-slot{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.2px dashed rgb(74 52 36 / .28);color:rgb(74 52 36 / .3)}
+.mc-stamp-slot[data-next]{border-color:rgb(178 58 43 / .65);color:#B23A2B}
+.mc-stamp-slot em{font-style:normal;font-size:7.5px;font-weight:800;letter-spacing:.2px;line-height:1;text-transform:uppercase;text-align:center}
+.mc-stamp-mark{position:absolute;inset:-1.2px;display:grid;place-items:center;color:#B23A2B;opacity:.9;transform:rotate(var(--tilt,0deg))}
+.mc-stamp-ring{position:absolute;inset:0}
+.mc-stamp-specks{position:absolute;left:50%;top:50%;margin:-32.4px 0 0 -32.4px;fill:rgb(178 58 43 / .78);overflow:visible;pointer-events:none}
+.mc-stamp-reward{transform:rotateY(180deg);align-items:center;justify-content:center;gap:5px;background:linear-gradient(135deg,#F6D98A,#D9A441 55%,#9C6A1E);color:#3D2608;text-align:center;isolation:isolate;box-shadow:0 10px 14px rgb(0 0 0 / .18),inset 0 0 0 1px rgb(255 255 255 / .45)}
+.mc-stamp-reward strong{font-family:ui-serif,"New York",Georgia,serif;font-size:22px;font-weight:800;line-height:27px}
+.mc-stamp-reward small{font-size:10.5px;font-weight:650;line-height:13px;opacity:.75}
+.mc-stamp-sweep{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255 / .7) 50%,transparent 65%);mix-blend-mode:plus-lighter;transform:translateX(-100%);pointer-events:none}
+.mc-stamp-sparkles{position:absolute;left:50%;top:50%;width:0;height:0;color:#fff;pointer-events:none}
+.mc-stamp-sparkles svg{position:absolute;left:-7px;top:-7px;opacity:0}
+.mc-stamp-hint{margin:0;font-size:.8rem;line-height:1.35;color:var(--life-muted,#657087);text-align:center}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-motion="true"])) .mc-flip[data-lift="a"]{animation:mc-lift-a .72s ease-in-out}
+  :where(html:not([data-reduce-motion="true"])) .mc-flip[data-lift="b"]{animation:mc-lift-b .72s ease-in-out}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-lift[data-lift="a"]{animation:mc-lift-a .8s ease-in-out}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-lift[data-lift="b"]{animation:mc-lift-b .8s ease-in-out}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-jolt[data-jolt="a"]{animation:mc-jolt-a .45s ease-out}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-jolt[data-jolt="b"]{animation:mc-jolt-b .45s ease-out}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-mark[data-fresh]{animation:mc-slam .16s cubic-bezier(.7,0,1,.5) backwards}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-specks[data-fresh] circle{animation:mc-splat .22s ease-out .16s backwards}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-slot[data-next]{animation:mc-next 1.6s ease-in-out infinite}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-sweep[data-on]{animation:mc-sweep .8s cubic-bezier(.4,0,.2,1) forwards}
+  :where(html:not([data-reduce-motion="true"])) .mc-stamp-sparkles[data-on] svg{animation:mc-spark .9s cubic-bezier(.3,1.3,.6,1) forwards}
+}
+@keyframes mc-lift-a{0%,100%{transform:none}45%{transform:scale(1.08);filter:drop-shadow(0 16px 16px rgb(0 0 0 / .22))}}
+@keyframes mc-lift-b{0%,100%{transform:none}45%{transform:scale(1.08);filter:drop-shadow(0 16px 16px rgb(0 0 0 / .22))}}
+@keyframes mc-jolt-a{0%,100%{transform:none}11%{transform:scale(.975) rotate(.8deg)}45%{transform:scale(1.006) rotate(-.25deg)}}
+@keyframes mc-jolt-b{0%,100%{transform:none}11%{transform:scale(.975) rotate(-.8deg)}45%{transform:scale(1.006) rotate(.25deg)}}
+@keyframes mc-slam{from{opacity:0;transform:rotate(var(--tilt,0deg)) scale(2.4)}}
+@keyframes mc-splat{from{opacity:0;transform:translate(calc(var(--x) * -.55),calc(var(--y) * -.55)) scale(1.25)}}
+@keyframes mc-next{50%{box-shadow:0 0 0 4px rgb(178 58 43 / .14)}}
+@keyframes mc-sweep{to{transform:translateX(100%)}}
+@keyframes mc-spark{0%{opacity:1;transform:rotate(var(--a)) translateX(24px) scale(.3)}55%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(92px) scale(1)}}
+
+/* Giảm chuyển động (hệ thống hoặc tuỳ chọn trong app): lật, trượt, xoè đổi ngay. */
+@media (prefers-reduced-motion: reduce){:root .mc-flip .mc-flip-inner,.mc-wallet,.mc-wallet-card,.mc-notify,.today-daily-card .mc-notify .mc-notify-card,.mc-notify-tint,.mc-notify-content,:root .mc-stamp .mc-stamp-card{transition-duration:1ms;transition-delay:0s}}
+html[data-reduce-motion="true"] :is(.mc-flip .mc-flip-inner,.mc-wallet,.mc-wallet-card,.mc-notify,.today-daily-card .mc-notify .mc-notify-card,.mc-notify-tint,.mc-notify-content,.mc-stamp .mc-stamp-card){transition-duration:1ms;transition-delay:0s}

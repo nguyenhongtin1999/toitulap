@@ -8,6 +8,8 @@ import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
 import { HABIT_TONES, type HabitTone } from '../lib/life-spaces';
 import { HABIT_SUGGESTIONS, HABIT_TONE_LABELS, dayKey, habitChange, habitViews, monthGrid, newHabitId, removeHabit, shiftDay, toggleCheck, type Habit, type HabitView } from '../lib/habits';
+import { StampCardWidget } from './motion-cards';
+import { stampCard } from '../lib/card-stacks';
 
 type Form = { name: string; note: string; tone: HabitTone; weeklyTarget: string; ifTrigger: string; ifAction: string; dailyTarget: string; dailyUnit: string };
 const blank = (name = ''): Form => ({ name, note: '', tone: 'mint', weeklyTarget: '', ifTrigger: '', ifAction: '', dailyTarget: '', dailyUnit: '' });
@@ -135,7 +137,9 @@ function HabitDetail({ view, today, onClose, onToggle, onEdit, onRemove, onAdapt
   const move = (step: number) => setMonth(({ y, m }) => { const d = new Date(y, m + step, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
   const last7 = Array.from({ length: 7 }, (_, i) => shiftDay(today, -i)).filter(day => view.dates.has(day)).length;
   const isCurrent = `${month.y}-${String(month.m + 1).padStart(2, '0')}` >= today.slice(0, 7);
+  const stamp = stampCard(view.dates, today);
   return <LifeDialog title={h.name} onClose={onClose} className={`habits-sheet hb-tone-${h.tone}`} scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={onRemove}><Trash2 size={16} aria-hidden="true" />Xoá</button><button type="button" className="life-primary" onClick={onEdit}><Pencil size={16} aria-hidden="true" />Sửa</button></div>}>
+    <StampCardWidget title="Thẻ chuỗi ngày" slots={stamp.slots} filled={stamp.filled} size={stamp.size} full={stamp.full} chapter={stamp.chapter} streak={stamp.streak} best={view.best} next={stamp.next} onStamp={() => onToggle(today)} />
     <dl className="habits-stats">
       <div><dt>Chuỗi hiện tại</dt><dd>{view.streak} ngày</dd></div>
       <div><dt>Dài nhất</dt><dd>{view.best} ngày</dd></div>

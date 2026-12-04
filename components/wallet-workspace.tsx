@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {ArrowDownLeft,ArrowUpRight,BookOpen,CalendarDays,Check,Eye,EyeOff,Home,Layers3,Moon,PiggyBank,Plus,ReceiptText,Search,Settings2,ShieldCheck,Sun,WalletCards,type LucideIcon} from 'lucide-react';
 import type {WalletOpenSource,WalletTaskRequest,WalletTaskResult} from './wallet-budget-extras';
 import {LifeDialog} from './life-dialog';
@@ -20,6 +20,7 @@ import {walletView,walletInsights,searchWallet} from '../lib/wallet-os.mjs';
 import {WALLET_APPS,WALLET_GUIDES,PAYDAY_GUIDES,type WalletTool,type WalletGuide} from '../content/wallet-guides';
 import {WalletIllustration,WalletDeskArt,WalletSticker} from './wallet-genz-art';
 import {LiveBalanceWidget} from './motion-widgets-plan';
+import {WalletStackWidget,type WalletCard} from './motion-cards';
 import {WalletGenZHeading,WalletGenZTools,WalletGenZGuides,WalletGenZGuideCover} from './wallet-genz';
 
 export type WalletView='home'|WalletTool;
@@ -29,7 +30,7 @@ function Glyph({id,small=false}:{id:WalletTool;small?:boolean}){return <span cla
 
 export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,onAppearance,initialItem,onLaunchHandled,onOpenSource,onWalletTask,walletTasks=[]}:{view:string;onViewChange:(v:WalletView)=>void;notify:(s:string)=>void;onTask:(s:string,source:string)=>void;isDark:boolean;onAppearance:()=>void;initialItem?:{id:string;nonce:number}|null;onLaunchHandled?:()=>void;onOpenSource?:WalletOpenSource;onWalletTask?:(request:WalletTaskRequest)=>WalletTaskResult;walletTasks?:import('../lib/task-board').PersonalTask[]}){
  const life=useLife(),f=life.values.finance,today=localDay(),view=walletView(rawView) as WalletView;
- const [panel,setPanel]=useState<'search'|'control'|'switcher'|null>(null),[query,setQuery]=useState(''),[privateAmounts,setPrivateAmounts]=useState(false),[stack,setStack]=useState(0),[recents,setRecents]=useState<WalletTool[]>([]),[guide,setGuide]=useState<WalletGuide|null>(null),[action,setAction]=useState<FinanceAction>(),[guideFilter,setGuideFilter]=useState<WalletTool|'all'>('all'),[learnQuery,setLearnQuery]=useState('');
+ const [panel,setPanel]=useState<'search'|'control'|'switcher'|null>(null),[query,setQuery]=useState(''),[privateAmounts,setPrivateAmounts]=useState(false),[stack,setStack]=useState(-1),[recents,setRecents]=useState<WalletTool[]>([]),[guide,setGuide]=useState<WalletGuide|null>(null),[action,setAction]=useState<FinanceAction>(),[guideFilter,setGuideFilter]=useState<WalletTool|'all'>('all'),[learnQuery,setLearnQuery]=useState('');
  const counter=useRef(0),pageRef=useRef<HTMLDivElement>(null),s=walletInsights(f,today),search=searchWallet(f,WALLET_APPS,WALLET_GUIDES,query);
  const consumedLaunch=useRef<number|null>(null);
  useEffect(()=>{if(!life.ready||life.conflicts.finance||!initialItem||consumedLaunch.current===initialItem.nonce)return;consumedLaunch.current=initialItem.nonce;const line=f.lines.find(l=>l.id===initialItem.id);if(!line&&initialItem.id.startsWith('cycle:')){const id=initialItem.id.slice(6);if(f.budget?.cycles.some(c=>c.id===id)||id.startsWith('document:')&&f.budget?.documents?.some(d=>d.id===id.slice(9))||id.startsWith('review:')&&f.budget?.notes?.some(n=>n.id===id.slice(7))){setPanel(null);onViewChange('budget');setAction({id:++counter.current,type:'cycle',cycleId:id});}else notify('Kế hoạch này không còn trong Ví.');}else if(line){setPanel(null);setAction({id:++counter.current,type:'line',line:{...line}});}else notify('Khoản này không còn trong bản ghi Ví.');onLaunchHandled?.();},[life.ready,life.conflicts.finance,initialItem?.nonce,f.lines]);
@@ -41,13 +42,14 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
  const openGuide=(g:WalletGuide)=>{setPanel(null);setGuide(g);};
  const shelves=(app?:WalletTool)=><section className="wallet-guide-shelf"><div className="wallet-os-section"><h3>{app?'Dùng công cụ này rõ hơn':'Sổ tay tiền nhỏ'}</h3>{!app&&<button onClick={()=>open('learn')}>Xem sổ tay<ArrowUpRight size={15}/></button>}</div><WalletGenZGuides compact guides={WALLET_GUIDES.filter(g=>!app||g.app===app).slice(0,3)} onOpen={openGuide}/></section>;
  const stackNames=['Kỳ này','Quỹ nhỏ','Chi tháng này'];
- const stackWidget=<section className={`wallet-widget-stack wallet-stack-${stack}`} aria-label="Chồng widget Ví">
-  <div className="wallet-os-section"><span className="wallet-os-eyebrow"><Layers3 size={15}/> THEO GHI CHÉP</span><button onClick={()=>setStack((stack+1)%3)} aria-label="Đổi widget tiếp theo">{stack+1} / 3</button></div>
-  <button className="wallet-stack-card" onClick={()=>open(['budget','fund','small'][stack])}>
-   <div className={stack===2?'wallet-genz-stack-art':'wallet-progress-ring'} style={{'--wallet-progress':`${stack===0?s.reserveProgress??0:stack===1?s.progress??0:0}%`} as CSSProperties} aria-hidden="true"><WalletIllustration id={stack===0?'budget':stack===1?'fund':'small'}/></div>
-   <div><span>{stack===0?'Khoản cần dành':stack===1?f.fund.title||'Quỹ nhỏ':`Tháng ${Number(today.slice(5,7))}`}</span><strong className="wallet-os-value">{amount(stack===0?s.budget.reserved:stack===1?s.saved:s.spent)}</strong><p>{stack===0?`${s.budget.unknown} khoản còn thiếu số tiền`:stack===1?s.progress===null?'Chưa đặt mục tiêu':`Đã ghi ${s.progress}% mục tiêu tự đặt`:`${s.spentCount} khoản đã phát sinh${s.spentUnknown?` · ${s.spentUnknown} khoản thiếu tiền`:''}`}</p></div>
-  </button>
-  <nav className="wallet-stack-dots" aria-label="Chọn widget">{stackNames.map((name,i)=><button key={name} aria-label={`Widget ${name}`} aria-pressed={stack===i} onClick={()=>setStack(i)}><span/>{name}</button>)}</nav>
+ const stackCards:WalletCard[]=[
+  {id:'budget',name:'Kỳ này',amount:amount(s.budget.reserved),note:`Cần dành riêng trong kỳ${s.budget.unknown?` · ${s.budget.unknown} khoản còn thiếu số tiền`:''}`,meta:f.end?`Kỳ đến ${shortDate(f.end)}`:'Chưa chọn ngày cuối kỳ',progress:s.reserveProgress??null,tone:'sun',icon:<WalletCards size={15}/>,openLabel:'Mở Kỳ này',onOpen:()=>open('budget')},
+  {id:'fund',name:f.fund.title||'Quỹ nhỏ',amount:amount(s.saved),note:s.progress===null?'Chưa đặt mục tiêu cho quỹ':`Đã ghi ${s.progress}% mục tiêu tự đặt`,meta:'Quỹ dự phòng & hũ tiết kiệm',progress:s.progress??null,tone:'violet',icon:<PiggyBank size={15}/>,openLabel:'Mở Quỹ nhỏ',onOpen:()=>open('fund')},
+  {id:'small',name:`Chi tháng ${Number(today.slice(5,7))}`,amount:amount(s.spent),note:`${s.spentCount} khoản đã phát sinh${s.spentUnknown?` · ${s.spentUnknown} khoản thiếu tiền`:''}`,meta:'Chỉ những khoản đã ghi',progress:null,tone:'graphite',icon:<ReceiptText size={15}/>,openLabel:'Mở Chi đã ghi',onOpen:()=>open('small')},
+ ];
+ const stackWidget=<section className="wallet-widget-stack mc-wallet-shell" aria-label="Chồng thẻ Ví">
+  <div className="wallet-os-section"><span className="wallet-os-eyebrow"><Layers3 size={15}/> THEO GHI CHÉP</span>{stack>=0?<button onClick={()=>setStack(-1)}>Xoè cả 3</button>:<span className="mc-wallet-tip">Chạm một thẻ</span>}</div>
+  <WalletStackWidget cards={stackCards} selected={stack>=0?stack:null} onSelect={i=>setStack(i===null?-1:i)}/>
  </section>;
  const home=<>
   <section className="wallet-os-balance"><div className="wallet-os-balance-top"><span className="wallet-genz-tag">VÍ TỰ LẬP</span><button aria-label={privateAmounts?'Hiện số tiền trên widget':'Ẩn số tiền trên widget'} aria-pressed={privateAmounts} onClick={()=>setPrivateAmounts(!privateAmounts)}>{privateAmounts?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>
