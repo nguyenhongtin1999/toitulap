@@ -1,11 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Flame, Heart, Moon, Pause, Play, Plus, Quote, Shuffle, SkipForward, Square, Trash2, Waves, Wind } from 'lucide-react';
+import { Flame, Heart, Maximize2, Moon, Pause, Play, Plus, Quote, Shuffle, SkipForward, Square, Trash2, Waves, Wind, X } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
 import { createCalmMixer } from '../lib/calm-mixer.mjs';
-import { CalmSceneCanvas } from './calm-scene-canvas';
+import { CalmSceneCanvas, SCENE_LABELS, type Scene } from './calm-scene-canvas';
 import { calmRunOf } from '../lib/calm-program';
 import { FEELING_LABELS, comma, lowMoodToday, mixDetail, moodEntryOf, moodTodayChange, programSummary } from '../lib/wellbeing-more';
 import { localDay } from '../lib/task-board';
@@ -27,6 +27,11 @@ export const openPeacePreset = (preset: string) => { opening.preset = preset; };
 const short = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 // Đồng hồ phiên: cộng dồn theo performance.now nên tạm dừng/tiếp tục không lệch.
+function SceneChips({ value, onPick }: { value: 'auto' | Scene; onPick: (v: 'auto' | Scene) => void }) {
+  const list: ['auto' | Scene, string][] = [['auto', 'Theo âm thanh'], ...(Object.entries(SCENE_LABELS) as [Scene, string][])];
+  return <div className="mood-chips peace-scene-chips" role="group" aria-label="Chọn cảnh">{list.map(([k, l]) => <button type="button" key={k} aria-pressed={value === k} onClick={() => onPick(k)}>{l}</button>)}</div>;
+}
+
 function useClock(onTick: { current: ((elapsed: number) => void) | null }) {
   const [elapsed, setElapsed] = useState(0), [running, setRunning] = useState(false);
   const base = useRef(0), from = useRef<number | null>(null);
@@ -85,6 +90,9 @@ export function PeaceCorner() {
   const sound = useSound();
   const [pick, setPick] = useState<SoundPick>({ sound: 'rain', volume: 40, minutes: 15, breath: 'even', sound2: null, level2: 60, pad: false, padLevel: 60 });
   const [sceneMeta, setSceneMeta] = useState<{ sound: Sound; minutes: number; name: string; detail: string; label: string } | null>(null);
+  // Cảnh có thể chọn riêng (vd. nghe mưa mà nhìn rừng); "Theo âm thanh" thì đi theo lớp âm chính.
+  const [sceneKey, setSceneKey] = useState<'auto' | Scene>('auto'), [full, setFull] = useState(false);
+  useEffect(() => { if (!full) return; const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [full]);
   const [cornerForm, setCornerForm] = useState<{ id: string | null; name: string; error: string } | null>(null);
 
   const items = mood.items;
@@ -143,7 +151,7 @@ export function PeaceCorner() {
 
   // ---- âm thanh / góc riêng (phiên "scene")
   const stopScene = (ask = true) => {
-    const seconds = scene.read(), meta = sceneMeta; scene.reset(); sound.stop(); setSceneMeta(null);
+    const seconds = scene.read(), meta = sceneMeta; scene.reset(); sound.stop(); setSceneMeta(null); setFull(false);
     if (meta) finish({ kind: 'scene', detail: meta.detail, seconds }, ask);
   };
   const startScene = (p: SoundPick, name: string) => {
@@ -232,7 +240,7 @@ export function PeaceCorner() {
       </> : step && <>
         <ol className="peace-steps is-live">{steps.map((s, i) => <li key={i} data-state={i < stepIdx ? 'done' : i === stepIdx ? 'now' : undefined}>{s.label}</li>)}</ol>
         {step.type === 'breath' && <BreathOrb pattern={step.pattern} elapsed={stepElapsed} running={main.running} />}
-        {(step.type === 'scene' || step.type === 'sleep') && <CalmSceneCanvas scene={step.sound} label={`Cảnh ${CALM_SOUND_LABELS[step.sound].toLowerCase()}`} />}
+        {(step.type === 'scene' || step.type === 'sleep') && <CalmSceneCanvas scene={step.sound} withCo label={`Cảnh ${CALM_SOUND_LABELS[step.sound].toLowerCase()}`} />}
         {(step.type === 'scene' || step.type === 'sleep') && <div className="peace-scene-live"><Waves size={22} aria-hidden="true" /><strong>{CALM_SOUND_LABELS[step.sound]}</strong><span>{step.type === 'sleep' ? 'Âm nhỏ dần rồi tự tắt, không chuông báo. Cứ ngủ đi.' : 'Chỉ nghe thôi, không cần làm gì.'}</span><small>còn {fmtClock(stepSeconds(step) - stepElapsed)}</small></div>}
         {step.type === 'release' && <div className="peace-release">
           <p className="mood-meta">Viết ra điều đang nặng lòng rồi thả trôi. Chữ ở đây <b>không được lưu</b> ở bất cứ đâu.</p>
@@ -245,7 +253,10 @@ export function PeaceCorner() {
 
     {tab === 'corner' && <section className="mood-card peace-panel" aria-label="Âm thanh và góc riêng">
       <h3>Âm thanh thư giãn</h3>
-      {sceneMeta && <CalmSceneCanvas scene={sceneMeta.sound} label={`Cảnh ${sceneMeta.label.toLowerCase()} đang phát`} />}
+      {sceneMeta && <>
+        <CalmSceneCanvas scene={sceneKey === 'auto' ? sceneMeta.sound : sceneKey} withCo label={`Cảnh ${(sceneKey === 'auto' ? sceneMeta.label : SCENE_LABELS[sceneKey]).toLowerCase()} đang phát`} />
+        <div className="peace-scene-tools"><SceneChips value={sceneKey} onPick={setSceneKey} /><button type="button" className="mood-secondary" onClick={() => setFull(true)}><Maximize2 size={16} aria-hidden="true" />Toàn cảnh</button></div>
+      </>}
       <p className="peace-layer">Lớp chính</p>
       <div className="mood-chips" role="group" aria-label="Lớp âm chính">{CALM_SOUNDS.map(s => <button type="button" key={s} aria-pressed={pick.sound === s} onClick={() => remix({ ...pick, sound: s, sound2: pick.sound2 === s ? null : pick.sound2 })}>{CALM_SOUND_LABELS[s]}</button>)}</div>
       <label>Âm lượng chung {pick.volume}%<input type="range" min={5} max={100} step={5} value={pick.volume} onChange={e => { const v = Number(e.target.value); setPick({ ...pick, volume: v }); if (sceneMeta) sound.volume(v / 100); }} /></label>
@@ -301,6 +312,11 @@ export function PeaceCorner() {
       <fieldset className="life-scale"><legend>Bài thở đi kèm</legend><div className="life-chips">{BREATH_PATTERNS.map(p => <button type="button" key={p.key} aria-pressed={pick.breath === p.key} className={pick.breath === p.key ? 'selected' : ''} onClick={() => setPick({ ...pick, breath: p.key })}>{p.label}</button>)}</div></fieldset>
       {cornerForm.error && <p className="habits-error" role="alert">{cornerForm.error}</p>}
     </LifeDialog>}
+    {full && sceneMeta && typeof document !== 'undefined' && createPortal(<div className="peace-full" role="dialog" aria-modal="true" aria-label="Toàn cảnh Bình Yên">
+      <CalmSceneCanvas scene={sceneKey === 'auto' ? sceneMeta.sound : sceneKey} withCo big label={`Cảnh ${(sceneKey === 'auto' ? sceneMeta.label : SCENE_LABELS[sceneKey]).toLowerCase()}`} />
+      <div className="peace-full-top"><span><strong>{sceneMeta.name}</strong><small>{sceneMeta.label} · còn {fmtClock(sceneMeta.minutes * 60 - scene.elapsed)}</small></span><button type="button" aria-label="Đóng toàn cảnh" onClick={() => setFull(false)}><X size={20} aria-hidden="true" /></button></div>
+      <div className="peace-full-bottom"><SceneChips value={sceneKey} onPick={setSceneKey} /><button type="button" className="peace-full-stop" onClick={() => stopScene()}><Square size={15} aria-hidden="true" />Kết thúc phiên</button></div>
+    </div>, document.body)}
     {step?.type === 'sleep' && typeof document !== 'undefined' && createPortal(<button type="button" className="peace-sleep-veil" onClick={() => endGuided(false)}><Moon size={22} aria-hidden="true" /><span>Chạm để dừng</span><small>còn {fmtClock(stepSeconds(step) - stepElapsed)}</small></button>, document.body)}
   </div>;
 }

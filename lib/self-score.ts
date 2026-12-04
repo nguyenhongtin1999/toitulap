@@ -18,8 +18,9 @@ import { moneyBadgeCounts } from './money-insights.ts';
 import { longBadgeCounts } from './money-long.ts';
 import { splitBadgeCounts } from './split-groups.ts';
 import { wellbeingBadgeCounts } from './wellbeing-more.ts';
+import { tidyBadgeCounts, type ToolCounts } from './tidy-more.ts';
 
-export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number };
+export type ScoreBooks = Partial<Record<'habits' | 'money' | 'chores' | 'health' | 'learning' | 'goals' | 'reflect' | 'people' | 'garage' | 'home' | 'papers' | 'evening' | 'mood' | 'quit' | 'kitchen' | 'coach' | 'plan' | 'prices', readonly LifeItem[]>> & { water?: readonly WaterRow[]; waterGoal?: number; tools?: ToolCounts };
 export type AreaKey = 'habits' | 'money' | 'home' | 'health' | 'learning';
 export const AREAS: { key: AreaKey; label: string; weight: number; app: string; tip: string }[] = [
   { key: 'habits', label: 'Thói quen', weight: 30, app: 'habits', tip: 'Điểm danh một thói quen nhỏ hôm nay, kể cả khi chỉ làm phiên bản ngắn.' },
@@ -398,9 +399,33 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   add('health', 'emergency-card', 'Thẻ khẩn cấp sẵn sàng', 'Điền thẻ thông tin khẩn cấp trong Sức khoẻ.', wb.emergency, 1);
   add('health', 'nap-10', 'Giấc trưa có ghi', 'Ghi giấc ngủ trưa đủ 10 ngày.', wb.napDays, 10);
   add('health', 'sleep-regular', 'Giờ ngủ đều đặn', 'Trong 30 ngày có từ 10 đêm ghi giờ ngủ, giờ đi ngủ lệch trung bình không quá 45 phút.', wb.sleepRegular, 1);
-  add('life', 'insight-4', 'Hiểu mình qua dữ liệu', 'Đủ 10 ngày dữ liệu cho cả 4 cặp tương quan.', wb.pairsReady, 4);
+  add('life', 'insight-4', 'Hiểu mình qua dữ liệu', 'Đủ 10 ngày dữ liệu cho 4 cặp tương quan.', wb.pairsReady, 4);
   add('life', 'calm-mix-1', 'Bản phối của riêng mình', 'Nghe một phiên trộn hai lớp âm hoặc có đệm nhạc.', wb.calmMix, 1);
   add('life', 'decision-topics-3', 'Nhìn nhiều phía', 'Ghi quyết định ở 3 chủ đề khác nhau.', wb.decisionTopics, 3);
+  // GĐ10.7: huy hiệu cho những tính năng app đã có.
+  const td = tidyBadgeCounts(books, today);
+  add('money', 'bill-first', 'Hoá đơn đầu tiên', 'Ghi đã trả hoá đơn định kỳ lần đầu.', td.firstBill, 1);
+  add('money', 'trial-resolved-1', 'Không bị trừ tiền oan', 'Xử lý một gói dùng thử khi hết hạn: chuyển sang trả phí hoặc huỷ.', td.trialsResolved, 1);
+  add('money', 'cash-set', 'Nhìn trước 30 ngày', 'Ghi số dư tiền mặt hoặc tài khoản trong Tài sản ròng để Dự báo dòng tiền có điểm xuất phát.', td.cashSet, 1);
+  add('money', 'price-first', 'Biết giá chợ', 'Ghi giá đi chợ đầu tiên.', td.priceLogs, 1);
+  add('money', 'price-5', 'Rành giá 5 món', 'Theo dõi giá của 5 món đi chợ khác nhau.', td.priceItems, 5);
+  add('money', 'orders-5', 'Nhận hàng có theo dõi', 'Nhận đủ 5 đơn hàng online đã ghi.', td.ordersReceived, 5);
+  add('learning', 'practice-600', 'Mười giờ luyện tập', 'Tổng cộng 600 phút luyện tập khoá học.', td.practiceMinutes, 600);
+  add('goals', 'inspire-3', 'Góc cảm hứng', 'Ghi 3 điều truyền cảm hứng vào Bảng tầm nhìn.', td.inspirations, 3);
+  add('goals', 'archive-1', 'Gọn gàng ngăn nắp', 'Lưu trữ một mục tiêu hoặc thử thách đã xong.', td.archived, 1);
+  add('goals', 'content-idea-1', 'Ý tưởng đầu tiên lên lịch', 'Thêm ý tưởng đầu tiên vào Lịch nội dung.', td.contentIdeas, 1);
+  add('goals', 'content-pub-1', 'Bài đăng đầu tiên lên sóng', 'Đưa một nội dung tới trạng thái Đã đăng.', td.contentPublished, 1);
+  add('goals', 'content-ontime-5', 'Đăng bài đúng hẹn', 'Có 5 nội dung đăng không muộn hơn ngày dự kiến.', td.contentOnTime, 5);
+  add('life', 'contacts-on-track-3', 'Tình thân bền chặt', 'Có 3 người trong Giữ liên lạc đang đúng chu kỳ.', td.contactsOnTrack, 3);
+  add('life', 'evening-streak-7', 'Bảy tối liên tiếp', 'Viết nhật ký tối 7 ngày liền không đứt.', td.eveningStreak, 7);
+  add('life', 'lost-ready-3', 'Mất đồ vẫn bình tĩnh', 'Điền đủ 3 thông tin chuẩn bị sẵn khi mất đồ: tổng đài ngân hàng, IMEI, nơi để bản sao giấy tờ.', td.lostFilled, 3);
+  add('health', 'wpack-1', 'Mua gói có kế hoạch', 'Ghi gói buổi tập đầu tiên (gym, yoga, lớp học…).', td.workoutPacks, 1);
+  add('health', 'wpack-used-1', 'Dùng trọn gói tập', 'Dùng hết số buổi của một gói tập.', td.packsUsedUp, 1);
+  add('health', 'nap-1', 'Chợp mắt có ghi', 'Ghi giấc ngủ trưa đầu tiên.', td.napFirst, 1);
+  add('home', 'pantry-1', 'Tủ bếp có đồ', 'Ghi món đồ dự trữ đầu tiên vào Tủ bếp.', td.pantryItems, 1);
+  add('home', 'pantry-15', 'Kho dự trữ đầy đủ', 'Có 15 món đồ trong Tủ bếp.', td.pantryItems, 15);
+  add('home', 'bought-10', 'Đi chợ có danh sách', 'Mua 10 món qua Danh sách đi chợ.', td.bought, 10);
+  add('home', 'pack-ready-1', 'Đóng gói gọn gàng', 'Soạn xong toàn bộ đồ cần mang cho một chuyến đi.', td.packReady, 1);
 
   const cards = of<Flashcard>(books.learning, 'card'), courses = of<Course>(books.learning, 'course');
   add('learning', 'quote-5', 'Sưu tầm câu hay', 'Lưu 5 trích dẫn từ sách.', cnt(books.learning, 'quote'), 5);

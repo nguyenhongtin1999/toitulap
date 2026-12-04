@@ -9,7 +9,7 @@ import { LifeSyncCard } from './life-sync-card';
 import { useAccount } from './account-provider';
 import { useLifeSpace } from './use-life-space';
 import type { LifeChange, Memory, MemoryTag } from '../lib/life-spaces';
-import { DecisionTopicStats, MemoryPhotoCard, MemoryPrintButton, OnThisDayCard } from './memory-print';
+import { DecisionTopicStats, MemoryCard, MemoryPrintButton, OnThisDayCard } from './memory-print';
 import { MEMORY_TAG_OPTIONS, MemoryInterviewPanel, MemoryModes, MemoryPeoplePlaces, MemoryPromptCard, MemoryStages, MemoryTagFilter, MemoryVisitCard, type MemoryMode, type MemoryPrefill } from './memory-more';
 import { MEMORY_TAG_LABELS, draftDone, interviewState, memoryProfile, stageOf, tagOf, usedPeople, usedPlaces, MEMORY_STAGES } from '../lib/memories';
 import { DECISION_TOPICS, allPhotoIds, decisionChange, decisions, letterChange, letters, memoryChange, memoryWhen, memoryYears, mondayOf, photoUrl, reflectToday, topicLabel, weekChange, weekToReview, weeks, withoutPhotos } from '../lib/reflect';
@@ -173,7 +173,7 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
       <p className="memory-meta"><span>{MEMORY_TAG_LABELS[tagOf(open.data)]}</span>{birthYear && openStage && openStage.stage !== 'unknown' && <span>{MEMORY_STAGES.find(x => x.key === openStage.stage)!.label}{openStage.age !== null ? ` · năm bạn ${openStage.age} tuổi` : ''}</span>}</p>
       {canPhoto && open.data.photos.length > 0 && <div className="memory-photos">{open.data.photos.map(id => <img key={id} src={photoUrl(id)} alt="" loading="lazy" />)}</div>}
       {open.data.story ? <p className="memory-story">{open.data.story}</p> : <p className="life-caption">Chưa kể câu chuyện.</p>}
-      {canPhoto && <MemoryPhotoCard key={open.id} memory={open.data} accountId={accountId} />}
+      <MemoryCard key={open.id} memory={open.data} accountId={canPhoto ? accountId : null} birthYear={birthYear} />
     </LifeDialog>}
 
     {memory && <LifeDialog title={memory.id ? 'Sửa ký ức' : 'Cất một ký ức'} onClose={() => setMemory(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{memory.id ? <button type="button" className="life-secondary" disabled={busy} onClick={() => void deleteMemory(memory.id!, memory.photos)}>Xoá</button> : <button type="button" className="life-secondary" onClick={() => setMemory(null)}>Huỷ</button>}<button type="button" className="life-primary" disabled={busy} onClick={saveMemory}>Lưu</button></div>}>

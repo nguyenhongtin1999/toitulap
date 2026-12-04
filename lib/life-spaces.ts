@@ -510,6 +510,14 @@ export type Policy = { kind: typeof POLICY_KINDS[number]; company: string; numbe
 export type MemberCard = { name: string; number: string; points: number | null; pointsExpiry: string | null; cardExpiry: string | null; benefits: string; note: string };
 export type DigitalAccount = { service: string; login: string; category: typeof ACCOUNT_CATEGORIES[number]; status: 'active' | 'rare' | 'closed'; lastUsed: string | null; wish: '' | 'close' | 'keep' | 'handover'; note: string };
 export type TrustedPerson = { name: string; phone: string; role: string };
+// Chuẩn bị sẵn khi mất đồ: số tổng đài khoá thẻ, IMEI/seri máy, nơi để bản sao giấy tờ. Chỉ hiện ở Tình huống khẩn.
+export type LostInfo = { bankHotline: string; phoneSerial: string; backupDocsLocation: string; note: string };
+export const LOST_INFO_ID = /^lost-guide$/;
+export function normalizeLostInfo(id: string, day: string | null, data: unknown): LostInfo | null {
+  if (!LOST_INFO_ID.test(id) || day !== null || !obj(data)) return null;
+  const info: LostInfo = { bankHotline: text(data.bankHotline, 20).replace(/[^0-9+ ]/g, '').trim(), phoneSerial: text(data.phoneSerial, 40), backupDocsLocation: text(data.backupDocsLocation, 120), note: text(data.note, 300) };
+  return Object.values(info).some(v => v) ? info : null;
+}
 const WARRANTY_ID = /^w[a-z0-9]{10,32}$/, POLICY_ID = /^b[a-z0-9]{10,32}$/, CARD_ID = /^c[a-z0-9]{10,32}$/, ACCOUNT_ID = /^a[a-z0-9]{10,32}$/, TRUSTED_ID = /^t[a-z0-9]{10,32}$/;
 export function normalizeWarranty(_id: string, day: string | null, data: unknown): Warranty | null {
   if (day !== null || !obj(data)) return null;
@@ -716,7 +724,9 @@ export type WorkPlace = { name: string; hourlyRate: number; sideId: string | nul
 export type WorkShift = { placeId: string; placeName: string; start: string; end: string; rate: number; bonus: number; note: string };
 export type ShiftSettlement = { incomeId: string; amount: number };
 // A trip is an event with a return date, a destination and its own savings goal (GĐ10.2).
-export type TripInfo = { destination: string; endDate: string | null; savingsTarget: number | null; saved: number };
+// tasks: việc cần làm trước chuyến đi (đặt vé, nhờ trông nhà…), tối đa 20 việc.
+export type TripTask = { title: string; done: boolean };
+export type TripInfo = { destination: string; endDate: string | null; savingsTarget: number | null; saved: number; tasks?: TripTask[] };
 export type EventBudget = { name: string; eventDate: string | null; note: string; closed: boolean; trip?: TripInfo };
 export type EventItem = { eventId: string; name: string; planned: number; sort: number };
 const signedVnd = (value: unknown) => Number.isSafeInteger(value) && Math.abs(value as number) <= 1_000_000_000_000 ? value as number : null;
@@ -800,7 +810,14 @@ export function normalizeEvent(_id: string, day: string | null, data: unknown): 
   if (!obj(data.trip)) return null;
   const endDate = optDay(data.trip.endDate), target = data.trip.savingsTarget == null ? null : vnd(data.trip.savingsTarget), saved = vnd0(data.trip.saved ?? 0);
   if (endDate === undefined || (data.trip.savingsTarget != null && target === null) || saved === null || (endDate && eventDate && endDate < eventDate)) return null;
-  return { ...ev, trip: { destination: text(data.trip.destination, 80), endDate, savingsTarget: target, saved } };
+  const trip: TripInfo = { destination: text(data.trip.destination, 80), endDate, savingsTarget: target, saved };
+  if (data.trip.tasks != null) {
+    if (!Array.isArray(data.trip.tasks) || data.trip.tasks.length > 20) return null;
+    const tasks: TripTask[] = [];
+    for (const t of data.trip.tasks) { if (!obj(t)) return null; const title = text(t.title, 80); if (!title || tasks.some(x => x.title.toLocaleLowerCase('vi') === title.toLocaleLowerCase('vi'))) return null; tasks.push({ title, done: t.done === true }); }
+    if (tasks.length) trip.tasks = tasks;
+  }
+  return { ...ev, trip };
 }
 export function normalizeEventItem(id: string, day: string | null, data: unknown): EventItem | null {
   const match = EVENT_ITEM_ID.exec(id);
@@ -1542,7 +1559,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       place: { idPattern: PLACE_ID, maxItems: 30, maxBytes: 400, normalize: normalizePlace },
       shift: { idPattern: SHIFT_ID, maxItems: 10000, maxBytes: 400, normalize: normalizeShift },
       settle: { idPattern: SETTLE_ID, maxItems: 2000, maxBytes: 120, normalize: normalizeSettlement },
-      event: { idPattern: EVENT_ID, maxItems: 100, maxBytes: 800, normalize: normalizeEvent },
+      event: { idPattern: EVENT_ID, maxItems: 100, maxBytes: 2800, normalize: normalizeEvent },
       eventitem: { idPattern: EVENT_ITEM_ID, maxItems: 2000, maxBytes: 200, normalize: normalizeEventItem },
       ccard: { idPattern: CREDIT_CARD_ID, maxItems: 20, maxBytes: 6000, normalize: normalizeCreditCard },
       bigbuy: { idPattern: BIG_PURCHASE_ID, maxItems: 50, maxBytes: 16000, normalize: normalizeBigPurchase },
@@ -1628,6 +1645,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       card: { idPattern: CARD_ID, maxItems: 60, maxBytes: 700, normalize: normalizeCard },
       account: { idPattern: ACCOUNT_ID, maxItems: 300, maxBytes: 700, normalize: normalizeAccount },
       trusted: { idPattern: TRUSTED_ID, maxItems: 10, maxBytes: 400, normalize: normalizeTrusted },
+      lostinfo: { idPattern: LOST_INFO_ID, maxItems: 1, maxBytes: 900, normalize: normalizeLostInfo },
       stash: { idPattern: STASH_ID, maxItems: 200, maxBytes: 600, normalize: normalizeStash },
     },
   },

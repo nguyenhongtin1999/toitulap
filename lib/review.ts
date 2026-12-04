@@ -1,5 +1,6 @@
 // Nghi thức đầu tháng, nhìn lại năm và tổng kết cuối năm (ported from the package's monthly
 // ritual, year review and year-end guide). Everything is read from the books on the device.
+import { yearCalm, yearMemories } from './tidy-more.ts';
 import type { Book, Challenge, Expense, Goal, Habit, Income, LifeChange, LifeItem, MonthRitual, ReadSession, SleepLog, WorkoutLog, YearEnd } from './life-spaces.ts';
 import { RITUAL_CHECKS, YEAR_END_CHECKS, YEAR_END_ROOMS } from './life-spaces.ts';
 import { monthSummary, shiftMonth } from './ledger.ts';
@@ -73,10 +74,12 @@ export function yearReview(books: ReviewBooks, year: string) {
     memories: of<{ year: number | null }>(books.reflect, 'memory').filter(m => String(m.data.year) === year).length,
     moodDays: of(books.mood, 'entry').filter(m => inYear(m.day)).length,
     dishesCooked: of<{ lastCooked: string | null; name: string }>(books.kitchen, 'dish').filter(d => inYear(d.data.lastCooked)).length,
-    hasData: checks.length > 0 || totalSpent > 0 || totalIncome > 0,
+    calm: yearCalm(books.mood, year), memory: yearMemories(books.reflect, year),
+    hasData: checks.length > 0 || totalSpent > 0 || totalIncome > 0 || calmAny(books.mood, year) || (books.reflect ?? []).some(i => i.kind === 'memory' && (i.data as { year?: unknown }).year === Number(year)),
   };
 }
 export type YearReview = ReturnType<typeof yearReview>;
+const calmAny = (mood: readonly LifeItem[] | undefined, year: string) => (mood ?? []).some(i => i.kind === 'calmlog' && !!i.day?.startsWith(year + '-'));
 // A few lines to read back or share; only numbers the person recorded.
 export function yearStory(r: YearReview) {
   const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ';
@@ -86,7 +89,9 @@ export function yearStory(r: YearReview) {
   if (r.booksFinished.length) lines.push(`• Đọc xong ${r.booksFinished.length} cuốn sách${r.pagesRead ? `, ${r.pagesRead.toLocaleString('vi-VN')} trang` : ''}.`);
   if (r.workouts) lines.push(`• Tập ${r.workouts} buổi, tổng ${Math.round(r.workoutMinutes / 60)} giờ.`);
   if (r.goalsDone.length || r.challengesDone.length) lines.push(`• Hoàn thành ${r.goalsDone.length} mục tiêu và ${r.challengesDone.length} thử thách.`);
-  if (r.memories) lines.push(`• Ghi lại ${r.memories} ký ức của năm.`);
+  if (r.calm) lines.push(`• Bình yên: ${r.calm.minutes} phút qua ${r.calm.sessions} phiên${r.calm.avgPeace !== null ? `, mức bình yên trung bình ${String(r.calm.avgPeace).replace('.', ',')}/5` : ''}; yên nhất là tháng ${r.calm.bestMonth}.`);
+  if (r.memory) lines.push(`• Ký ức: ${r.memory.total} ký ức của năm, nổi bật nhất là “${r.memory.featured.title}”.`);
+  else if (r.memories) lines.push(`• Ghi lại ${r.memories} ký ức của năm.`);
   return lines.join('\n');
 }
 

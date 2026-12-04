@@ -11,6 +11,10 @@ import { APPOINTMENT_LABELS, METRIC_INFO, SLOT_LABELS, appointmentChange, decima
 import { dayKey } from '../lib/habits';
 import { WorkoutPanel } from './workout-panel';
 import { CorrelationPanel, NapPanel, SleepRegularityCard } from './wellbeing-health';
+import { emergencyFilled, emergencyOf, emergencyText } from '../lib/wellbeing-more';
+
+// Tóm tắt mang đi khám: thẻ khẩn cấp (nếu đã điền) đứng đầu, rồi phần sổ sức khoẻ.
+const summaryWithCard = (items: Parameters<typeof visitSummary>[0], today: string) => { const card = emergencyOf(items); return [emergencyFilled(card) ? emergencyText(card!) : '', visitSummary(items, today)].filter(Boolean).join('\n\n'); };
 import { DreamPanel } from './me-dream';
 import { BodyPanel, EnergyHourPanel, HealthCsvButton, PillWeekPanel, SickPlanPanel, WaterSchedulePanel } from './health-more';
 
@@ -176,7 +180,7 @@ export function HealthRecords() {
     <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, giấc mơ, pin năng lượng và buổi tập" notify={setMessage} />
     {items.length > 0 && <button type="button" className="life-text-button records-erase" onClick={() => setErase(true)}>Xoá toàn bộ sổ sức khoẻ</button>}
 
-    {summary && <LifeDialog title="Tóm tắt sức khoẻ" onClose={() => setSummary(false)} className="habits-sheet" scrollBody><p className="life-caption">Do bạn tự ghi. Mở cho nhân viên y tế xem cùng, hoặc sao chép, tải về bên dưới.</p><pre className="records-summary">{visitSummary(items, today)}</pre><TextExport title="Tóm tắt sức khoẻ" text={visitSummary(items, today)} /></LifeDialog>}
+    {summary && <LifeDialog title="Tóm tắt sức khoẻ" onClose={() => setSummary(false)} className="habits-sheet" scrollBody><p className="life-caption">Do bạn tự ghi. Mở cho nhân viên y tế xem cùng, hoặc sao chép, tải về bên dưới.</p><pre className="records-summary">{summaryWithCard(items, today)}</pre><TextExport title="Tóm tắt sức khoẻ" text={summaryWithCard(items, today)} /></LifeDialog>}
     {erase && <LifeDialog title="Xoá toàn bộ sổ sức khoẻ?" onClose={() => setErase(false)} footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setErase(false)}>Giữ lại</button><button type="button" className="life-primary" onClick={() => { if (apply(items.map(item => ({ id: item.id, deleted: true as const })), 'Đã xoá toàn bộ sổ sức khoẻ.')) setErase(false); }}>Xoá hết</button></div>}><p>{items.length} mục trên máy này{health.mode === 'account' ? ' và trong tài khoản' : ''} sẽ bị xoá. Không hoàn tác được.</p></LifeDialog>}
 
     {med && <LifeDialog title={med.id ? 'Sửa thuốc' : 'Thêm thuốc'} onClose={() => setMed(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setMed(null)} onSave={saveMed} onDelete={med.id ? () => { if (apply(deleteMedicine(items, med.id!), `Đã xoá ${med.name} và các lần đánh dấu.`)) setMed(null); } : undefined} />}>

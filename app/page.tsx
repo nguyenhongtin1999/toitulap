@@ -34,6 +34,8 @@ import { TransportWorkspace, type TransportExitGuard } from "../components/trans
 import type { TransportView } from "../content/transport-catalog";
 import { MoodWorkspace, type MoodExitGuard, type MoodLive } from "../components/wellbeing-workspace";
 import { openPeacePreset } from "../components/peace-corner";
+import { LostPrepPanel } from "../components/lost-prep";
+import { LOST_INCIDENTS } from "../lib/tidy-more";
 import type { MoodView } from "../content/mood-catalog";
 import { HealthWorkspace, type HealthExitGuard } from "../components/health-workspace";
 import type { HealthView } from "../content/health-catalog";
@@ -2736,6 +2738,7 @@ function HomePage() {
   );
 
   const openWalletSource=(source:WalletSourceRef)=>{
+    if(source.app==='pack'){openMiniApp('pack');return;}
     if(source.app==='shopping'){openMiniApp('shopping',undefined,undefined,undefined,{shoppingItemId:source.id});return;}
     if(source.app==='moving'){openMiniApp('moving',undefined,undefined,undefined,{movingView:'plan',movingCostId:source.id});return;}
     if(source.app==='homecare'){openMiniApp('homecare',undefined,undefined,undefined,{houseView:'objects',houseTask:{kind:'project'}});return;}
@@ -2826,7 +2829,7 @@ function HomePage() {
       activeQuickId={activeQuickId} onQuick={messageId=>{requestCoachMessageScroll(messageId);setActiveQuickId(messageId);}}
       renderDraft={renderCoachDraft} renderAppIcon={appId=>{const app=appById[appId as MiniAppId];return app?<AppGlyph app={app} size="small"/>:null;}} notify={setToast}/>;
 
-    if (id === "incident"&&activeIncident&&incidentScreen.kind==='detail') return <IncidentDetailPage owner={navigationOwner} onCoach={context=>{openMiniApp('coach');setCoachInput(context);}} key={navigationOwner+':'+activeIncident.id} incident={activeIncident} tab={incidentScreen.tab} ticket={activeIncidentTicket} ready={hydrated}
+    if (id === "incident"&&activeIncident&&incidentScreen.kind==='detail') return <IncidentDetailPage prep={LOST_INCIDENTS.includes(activeIncident.id)?<LostPrepPanel/>:undefined} owner={navigationOwner} onCoach={context=>{openMiniApp('coach');setCoachInput(context);}} key={navigationOwner+':'+activeIncident.id} incident={activeIncident} tab={incidentScreen.tab} ticket={activeIncidentTicket} ready={hydrated}
       guideLaunch={incidentGuideLaunchForOwner(incidentGuideLaunch,navigationOwner)} onGuideLaunchHandled={nonce=>{if(navigationOwnerRef.current===navigationOwner)setIncidentGuideLaunch(current=>current?.owner===navigationOwner&&current.nonce===nonce?null:current);}}
       initialWorkspace={readIncidentWorkspace(incidentSessionRef.current,navigationOwner,activeIncident.id)} onWorkspaceChange={workspace=>{if(navigationOwnerRef.current===navigationOwner)incidentSessionRef.current=rememberIncidentWorkspace(incidentSessionRef.current,navigationOwner,activeIncident.id,workspace);}}
       onKeep={request=>keepIncidentOutput(activeIncident,request)} onReminder={draft=>{if(navigationOwnerRef.current===navigationOwner)openMiniApp('calendar',undefined,undefined,undefined,{reminderDraft:draft});}}

@@ -83,7 +83,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
     {view==='saving'&&<SavingWorkspace notify={notify}/>}
     {view==='wealth'&&<WealthWorkspace notify={notify}/>}
     {view==='sidejob'&&<SideJobWorkspace notify={notify}/>}
-    {view==='event'&&<EventBudgetWorkspace notify={notify}/>}
+    {view==='event'&&<EventBudgetWorkspace notify={notify} onOpenPacking={onOpenSource?()=>onOpenSource({app:'pack',type:'trip',id:'',revision:0}):undefined}/>}
     {view==='group'&&<SplitGroupWorkspace notify={notify}/>}
     {view==='tax'&&<TaxWorkspace notify={notify}/>}
     {view==='tet'&&<TetWorkspace notify={notify} onOpen={tool=>open(tool)}/>}

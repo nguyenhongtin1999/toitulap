@@ -48,7 +48,7 @@ export function spearman(xs: readonly number[], ys: readonly number[]) {
 }
 
 export const CORRELATION_DAYS = 180, CORRELATION_MIN = 10;
-export type PairKey = 'sleep-mood' | 'water-energy' | 'spend-mood' | 'calm-sleep';
+export type PairKey = 'sleep-mood' | 'water-energy' | 'spend-mood' | 'calm-sleep' | 'nap-energy';
 export type Strength = 'none' | 'weak' | 'clear';
 export type PairResult = { key: PairKey; title: string; n: number; enough: boolean; rho: number | null; strength: Strength | null; text: string; split: { highLabel: string; high: string; lowLabel: string; low: string } | null };
 export type CorrelationInput = { health?: readonly LifeItem[]; mood?: readonly LifeItem[]; money?: readonly LifeItem[]; water?: readonly WaterRow[]; waterGoal?: number };
@@ -59,6 +59,7 @@ const PAIR_TEXT: Record<PairKey, { title: string; up: string; down: string }> = 
   'water-energy': { title: 'Nước uống và pin năng lượng', up: 'ngày uống nhiều nước hơn thì pin năng lượng thường cao hơn', down: 'ngày uống nhiều nước hơn thì pin năng lượng thường thấp hơn' },
   'spend-mood': { title: 'Chi tiêu và tâm trạng', up: 'ngày chi nhiều hơn thường là ngày tâm trạng tốt hơn', down: 'ngày chi nhiều hơn thường là ngày tâm trạng kém hơn' },
   'calm-sleep': { title: 'Bình Yên và giấc ngủ', up: 'ngày có nhiều phút Bình Yên hơn thì đêm đó thường ngủ dài hơn', down: 'ngày có nhiều phút Bình Yên hơn thì đêm đó thường ngủ ngắn hơn' },
+  'nap-energy': { title: 'Ngủ trưa và pin buổi chiều', up: 'giấc trưa dài hơn thì pin buổi chiều thường cao hơn', down: 'giấc trưa dài hơn thì pin buổi chiều thường thấp hơn' },
 };
 
 function pairResult(key: PairKey, pairs: { x: number; y: number }[], split: (pairs: { x: number; y: number }[]) => PairResult['split'], extraNeed = '') {
@@ -109,7 +110,12 @@ export function correlations(input: CorrelationInput, today: string): PairResult
   const calmDays = calmPairs.filter(p => p.x > 0).length, quietDays = calmPairs.length - calmDays;
   const calmSleep = pairResult('calm-sleep', calmPairs, p => { const on = p.filter(q => q.x > 0).map(q => q.y), off = p.filter(q => q.x === 0).map(q => q.y); return on.length >= 3 && off.length >= 3 ? { highLabel: 'Sau ngày có phiên', high: hoursLabel(avg(on)!), lowLabel: 'Sau ngày không có', low: hoursLabel(avg(off)!) } : null; },
     calmPairs.length >= CORRELATION_MIN && (calmDays < 3 || quietDays < 3) ? (calmDays < 3 ? `Cần ít nhất 3 ngày có phiên Bình Yên trước đêm đã ghi giấc ngủ (đang có ${calmDays}).` : 'Ngày nào cũng có phiên Bình Yên nên chưa có ngày để so.') : '');
-  return [sleepMood, waterEnergy, spendMood, calmSleep];
+  // Chỉ những ngày có ghi giấc trưa và pin buổi chiều; chia nhóm 30 phút trở xuống và trên 30 phút.
+  const napAfternoon = new Map<string, number>(), napDay = new Map<string, number>();
+  for (const r of of<EnergyLog>(input.health, 'energy')) if (r.day && typeof r.data.afternoon === 'number') napAfternoon.set(r.day, r.data.afternoon);
+  for (const r of of<SleepLog>(input.health, 'sleep')) if (r.day && (r.data.napMinutes ?? 0) > 0) napDay.set(r.day, r.data.napMinutes!);
+  const napEnergy = pairResult('nap-energy', join(napDay, napAfternoon, today), p => { const long = p.filter(q => q.x > 30).map(q => q.y), short = p.filter(q => q.x <= 30).map(q => q.y); return long.length >= 3 && short.length >= 3 ? { highLabel: 'Ngủ trưa trên 30 phút', high: score(avg(long)!), lowLabel: 'Từ 30 phút trở xuống', low: score(avg(short)!) } : null; });
+  return [sleepMood, waterEnergy, spendMood, calmSleep, napEnergy];
 }
 
 // ---------- Độ đều giấc ngủ (thống kê theo vòng tròn 24 giờ, nên 23:30 và 00:30 cách nhau 1 giờ) ----------

@@ -1,5 +1,6 @@
 'use client';
 import { YearJournalButton } from './memory-print';
+import { KIND_LABELS } from '../lib/calm';
 import { useMemo, useState, type ReactNode } from 'react';
 import { CalendarCheck, Check, ChevronRight, Copy, Sparkles } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
@@ -95,6 +96,13 @@ export function YearPanel({ reflect, today, notify, onOpenApp }: { reflect: Spac
     {(r.goalsDone.length > 0 || r.challengesDone.length > 0) && <p className="life-caption">Đã hoàn thành: {[...r.goalsDone, ...r.challengesDone].join(', ')}.</p>}
     {r.hasData && <div className="records-card year-story"><h3><Sparkles size={17} aria-hidden="true" />Năm {year} của tôi</h3><pre>{story.split('\n').slice(1).join('\n')}</pre><div className="life-actions"><button type="button" className="life-secondary" onClick={() => { const fail = () => notify('Chưa chép được, bạn có thể chọn và chép tay.'); const done = () => { if (!g.state.checks.story) apply([yearEndCheck(reflect.items, year, 'story')], 'Đã chép đoạn tóm tắt.'); else notify('Đã chép đoạn tóm tắt.'); }; if (navigator.clipboard) navigator.clipboard.writeText(story).then(done, fail); else fail(); }}><Copy size={15} aria-hidden="true" />Chép đoạn này</button>{!g.state.checks.story && <button type="button" className="life-primary" onClick={() => check('story', 'Đã đọc lại năm của mình.')}>Đã đọc lại</button>}</div></div>}
 
+    {(r.calm || r.memory) && <div className="records-card year-calm">
+      <h3>Bình yên & ký ức năm {year}</h3>
+      {r.calm && <><dl className="peace-sum-grid"><div><dt>Thời gian bình yên</dt><dd>{r.calm.minutes} phút</dd></div><div><dt>Số phiên</dt><dd>{r.calm.sessions}</dd></div><div><dt>Yên sau phiên</dt><dd>{r.calm.avgPeace !== null ? `${String(r.calm.avgPeace).replace('.', ',')}/5` : 'Chưa chấm'}</dd></div><div><dt>Tháng yên nhất</dt><dd>Tháng {r.calm.bestMonth}</dd></div></dl>
+        <p className="life-caption">{(['breath', 'meditation', 'guided', 'scene'] as const).filter(k => r.calm!.byKind[k]).map(k => `${KIND_LABELS[k]} ${r.calm!.byKind[k]}`).join(' · ')}. Tháng {r.calm.bestMonth} bạn dành {r.calm.bestMonthMinutes} phút cho Bình Yên.</p></>}
+      {r.memory && <><p className="life-caption"><b>{r.memory.total} ký ức</b> của năm{r.memory.stage ? `, chặng ${r.memory.stage.toLowerCase()}${r.memory.age !== null ? ` (${r.memory.age} tuổi)` : ''}` : ''}: {r.memory.byTag.map(t => `${t.label.toLowerCase()} (${t.count})`).join(', ')}.</p>
+        <p className="year-calm-featured"><span>Nổi bật</span><strong>{r.memory.featured.title}</strong><small>{r.memory.featured.why}</small></p></>}
+    </div>}
     <YearJournalButton year={year} reflect={reflect.items} today={today} notify={notify} />
 
     <h3 className="records-subhead">Tổng kết cuối năm {year} · {g.pct}%</h3>

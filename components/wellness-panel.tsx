@@ -5,6 +5,7 @@ import { BatteryMedium, ChevronRight, Droplets, Plus, Undo2 } from 'lucide-react
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
 import { useLife } from './life-workspace';
+import { QuickBreath } from './quick-breath';
 import { useDeviceToggle } from './device-toggle';
 import type { LifeChange, LifeItem } from '../lib/life-spaces';
 import { mealOS } from '../lib/meal-os.mjs';
@@ -94,6 +95,7 @@ export function WaterEnergyTodayCard({ today, onOpen }: { today: string; onOpen:
     {slots && slots.next && <p className="life-caption water-next">Khung nước tiếp theo {slots.next.time} · khoảng {slots.next.ml} ml · đã xong {slots.done}/{slots.slots.length} khung</p>}
     {slots && !slots.next && <p className="life-caption water-next">Đủ các khung nước hôm nay.</p>}
     <EnergyRow label={label} value={value} onPick={v => run(setEnergy(items, today, part, v, new Date().getHours()))} />
+    <QuickBreath today={today} />
     {notice && <p className="habits-error" role="alert">{notice}</p>}
     <button type="button" className="today-daily-open" onClick={onOpen}>Xem 7 ngày<ChevronRight size={16} aria-hidden="true" /></button>
   </section>;

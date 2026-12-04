@@ -1457,3 +1457,67 @@
 .iphone-shell[data-theme="dark"] .otd-card b{color:#c4a5ef}.iphone-shell[data-theme="dark"] .otd-card li[data-round] b{color:#f0c060}
 .iphone-shell[data-theme="dark"] .topic-bars i b{background:#9b7be6}
 .iphone-shell[data-theme="dark"] .nap-week i b{background:#c58a14}
+
+/* GĐ10.7 · Thở 60 giây ở Hôm nay */
+.quick-breath{margin:8px 0 2px}
+.quick-breath-start{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:1px dashed var(--life-border);border-radius:14px;background:transparent;color:var(--life-text);font:inherit;text-align:left}
+.quick-breath-start>svg{color:#3f7fb0;flex:none}.quick-breath-start span{display:grid}.quick-breath-start small{color:var(--life-muted);font-size:.76rem}
+.quick-breath-run{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--life-soft)}
+.quick-breath-run span{display:grid}.quick-breath-run small{color:var(--life-muted);font-variant-numeric:tabular-nums}
+.quick-breath-orb{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#cfe6f7,#6fa8d6);animation:qb-breathe 10s ease-in-out infinite}
+@keyframes qb-breathe{0%,100%{transform:scale(.72)}50%{transform:scale(1.08)}}
+.quick-breath-rate p{margin:4px 0;font-weight:700;font-size:.9rem}
+html[data-reduce-motion="true"] .quick-breath-orb{animation:none}
+@media (prefers-reduced-motion:reduce){.quick-breath-orb,.calm-co{animation:none}}
+/* Cảnh Bình Yên: Cò, chọn cảnh, toàn cảnh */
+.peace-scene-box{position:relative}
+.peace-scene-box .peace-canvas{margin-bottom:8px}
+.calm-co{position:absolute;right:12px;bottom:14px;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));animation:co-bob 4s ease-in-out infinite;pointer-events:none}
+@keyframes co-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+html[data-reduce-motion="true"] .calm-co{animation:none}
+.peace-scene-tools{display:grid;gap:8px;margin:0 0 12px}
+.peace-scene-tools>button{justify-self:start}
+.peace-scene-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.peace-scene-chips button{flex:none}
+.peace-full{position:fixed;inset:0;z-index:2000;display:grid;background:#0b0f1a;color:#f3f5fb}
+.peace-full .peace-scene-box{position:absolute;inset:0}
+.peace-full .peace-canvas{width:100%;height:100%;margin:0;border-radius:0}
+.peace-full .calm-co{width:110px;height:110px;right:24px;bottom:120px}
+.peace-full-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:max(18px,env(safe-area-inset-top)) 18px 30px;background:linear-gradient(rgba(0,0,0,.45),transparent)}
+.peace-full-top span{display:grid}.peace-full-top small{opacity:.8;font-variant-numeric:tabular-nums}
+.peace-full-top button{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff}
+.peace-full-bottom{position:absolute;left:0;right:0;bottom:0;display:grid;gap:10px;padding:30px 16px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.peace-full-bottom .mood-chips button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+.peace-full-bottom .mood-chips button[aria-pressed="true"]{background:#fff;color:#1b2033}
+.peace-full-stop{justify-self:center;display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border:0;border-radius:999px;background:#fff;color:#1b2033;font:inherit;font-weight:700}
+/* Chuyến đi: việc trước chuyến đi, mở Soạn đồ */
+.trip-tasks{margin-top:10px;padding-top:10px;border-top:1px solid var(--life-border)}
+.trip-tasks h4{margin:0 0 6px;font-size:.9rem}.trip-tasks h4 small{font-weight:600;color:var(--life-muted)}
+.trip-tasks ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.trip-tasks li{display:flex;align-items:center;gap:6px}
+.trip-tasks li label{flex:1;display:flex;align-items:center;gap:8px;font-size:.88rem}
+.trip-tasks li input{width:18px;height:18px;margin:0;accent-color:#2f7d5b}
+.trip-tasks li span[data-done]{text-decoration:line-through;color:var(--life-muted)}
+.trip-tasks li>button{flex:none;width:auto;padding:4px;border:0;background:none;color:var(--life-muted)}
+.trip-task-add{display:flex;gap:6px}.trip-task-add input{flex:1;min-width:0}
+.trip-ideas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.trip-ideas small{color:var(--life-muted);font-size:.76rem}
+.trip-ideas button{width:auto;padding:5px 9px;border:1px solid var(--life-border);border-radius:999px;background:var(--life-surface);color:var(--life-text);font:inherit;font-size:.78rem}
+.trip-ideas .trip-ideas-all{border-style:dashed}
+.trip-pack{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 10px;border-radius:12px;background:var(--life-soft);font-size:.84rem}
+.trip-pack span{flex:1}.trip-pack button{flex:none;width:auto}
+/* Nhìn lại năm: Bình yên & ký ức */
+.year-calm h3{margin:0 0 8px}
+.year-calm-featured{display:grid;gap:1px;margin:6px 0 0;padding:9px 11px;border-radius:12px;background:var(--life-soft)}
+.year-calm-featured span{font-size:.7rem;font-weight:780;letter-spacing:.05em;text-transform:uppercase;color:#7b4fd6}
+.year-calm-featured small{color:var(--life-muted)}
+.iphone-shell[data-theme="dark"] .year-calm-featured span{color:#c4a5ef}
+.iphone-shell[data-theme="dark"] .quick-breath-start>svg{color:#8cc0e8}
+/* Tình huống khẩn: chuẩn bị sẵn khi mất đồ */
+.lost-prep{display:grid;gap:8px;padding:14px;border:1px solid var(--ia-hairline,var(--life-border));border-radius:17px;background:var(--ia-soft,var(--life-soft))}
+.lost-prep header{display:flex;align-items:center;gap:8px}.lost-prep header strong{flex:1}.lost-prep header small{font-weight:700;color:var(--ia-muted,var(--life-muted))}
+.lost-prep p{margin:0;font-size:.88rem}
+.lost-prep dl{display:grid;gap:6px;margin:0}.lost-prep dl div{display:grid;grid-template-columns:130px 1fr;gap:8px}
+.lost-prep dt{font-size:.8rem;color:var(--ia-muted,var(--life-muted))}.lost-prep dd{margin:0;font-weight:650;overflow-wrap:anywhere}
+.lost-prep dd a{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.lost-prep>button{justify-self:start;width:auto}

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { BriefcaseBusiness, CalendarHeart, ChevronLeft, ChevronRight, Link2, Plane, Plus } from 'lucide-react';
+import { BriefcaseBusiness, CalendarHeart, ChevronLeft, ChevronRight, Link2, Luggage, Plane, Plus, X } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
@@ -8,6 +8,7 @@ import { EXPENSE_CATEGORIES, SIDE_KINDS, type EventBudget, type Expense, type Li
 import { amountOf, expenseChange, incomeChange, shiftMonth as nextMonth, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
 import { tripNights, tripSavings, tripWith } from '../lib/money-long';
+import { TRIP_TASK_LIMIT, addTripTasks, missingTripIdeas, removeTripTask, toggleTripTask, tripTaskProgress, tripTasks } from '../lib/tidy-more';
 import { EVENT_IDEAS, SIDE_LABELS, deleteEvent, deleteEventItem, eventChange, eventItemChange, eventViews, linkExpense, placeChange, recentExpenses, settleMonth, shiftChange, shiftMinutes, shiftMonth, shiftPay, sideChange, sideViews, unsettleMonth } from '../lib/money-more';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -120,7 +121,7 @@ export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
 
 // ---------- Ngân sách sự kiện ----------
 type SpendForm = { eventId: string; itemId: string; amount: string; day: string; category: Expense['category']; note: string; error: string };
-export function EventBudgetWorkspace({ notify }: { notify: (m: string) => void }) {
+export function EventBudgetWorkspace({ notify, onOpenPacking }: { notify: (m: string) => void; onOpenPacking?: () => void }) {
   const { space, apply, items } = useMoney(notify);
   const today = dayKey(new Date());
   const [openId, setOpenId] = useState<string | null>(null);
@@ -177,7 +178,7 @@ export function EventBudgetWorkspace({ notify }: { notify: (m: string) => void }
       <button type="button" className="life-text-button event-back" onClick={() => setOpenId(null)}><ChevronLeft size={16} aria-hidden="true" />Tất cả sự kiện</button>
       <div className="records-card mm-hero"><CalendarHeart size={22} aria-hidden="true" /><div className="money-stats"><span><small>Dự kiến</small><strong>{big(open.planned)}</strong></span><span><small>Đã chi</small><strong>{big(open.spent)}</strong></span><span data-tone={open.left < 0 ? 'down' : undefined}><small>{open.left < 0 ? 'Vượt' : 'Còn lại'}</small><strong>{big(Math.abs(open.left))}</strong></span></div></div>
       <h3 className="records-subhead">{open.ev.name}{open.ev.eventDate ? ` · ${shortDate(open.ev.eventDate)}/${open.ev.eventDate.slice(0, 4)}` : ''}</h3>
-      {open.ev.trip && <TripBlock ev={open.ev} planned={open.planned} today={today} onAdjust={sign => setSaving({ eventId: open.id, sign, amount: '', error: '' })} onSetTarget={() => setForm({ id: open.id, name: open.ev.name, date: open.ev.eventDate ?? '', note: open.ev.note, lines: '', closed: open.ev.closed, trip: true, destination: open.ev.trip!.destination, endDate: open.ev.trip!.endDate ?? '', target: open.planned ? String(open.planned) : '', error: '' })} />}
+      {open.ev.trip && <TripBlock ev={open.ev} planned={open.planned} today={today} onOpenPacking={onOpenPacking} onTasks={next => apply([eventChange(open.id, next)], 'Đã cập nhật việc trước chuyến đi.')} onAdjust={sign => setSaving({ eventId: open.id, sign, amount: '', error: '' })} onSetTarget={() => setForm({ id: open.id, name: open.ev.name, date: open.ev.eventDate ?? '', note: open.ev.note, lines: '', closed: open.ev.closed, trip: true, destination: open.ev.trip!.destination, endDate: open.ev.trip!.endDate ?? '', target: open.planned ? String(open.planned) : '', error: '' })} />}
       <ul className="commit-list">{open.rows.map(r => <li key={r.id}><button type="button" className="commit-main" onClick={() => setLine({ eventId: open.id, id: r.id, name: r.item.name, planned: r.item.planned ? String(r.item.planned) : '', sort: r.item.sort, error: '' })}><span><strong>{r.item.name}</strong><small>{vnd(r.spent)}{r.item.planned ? ` / ${vnd(r.item.planned)}` : ' · chưa đặt dự kiến'}</small></span>{r.over && <span className="due-chip" data-tone="late">Vượt {vnd(r.spent - r.item.planned)}</span>}</button>
         {r.item.planned > 0 && <i className="ledger-bar" data-limit><b data-over={r.over || undefined} style={{ width: Math.min(100, Math.round(r.spent / r.item.planned * 100)) + '%' }} /></i>}</li>)}</ul>
       {open.loose > 0 && <p className="life-caption">Chưa xếp hạng mục: {vnd(open.loose)}.</p>}
@@ -226,7 +227,7 @@ export function EventBudgetWorkspace({ notify }: { notify: (m: string) => void }
   </section>;
 }
 
-function TripBlock({ ev, planned, today, onAdjust, onSetTarget }: { ev: EventBudget; planned: number; today: string; onAdjust: (sign: 1 | -1) => void; onSetTarget: () => void }) {
+function TripBlock({ ev, planned, today, onAdjust, onSetTarget, onTasks, onOpenPacking }: { ev: EventBudget; planned: number; today: string; onAdjust: (sign: 1 | -1) => void; onSetTarget: () => void; onTasks: (next: EventBudget) => boolean; onOpenPacking?: () => void }) {
   const s = tripSavings(ev, today), nights = tripNights(ev), t = ev.trip!;
   return <div className="records-card trip-card">
     <p className="trip-line"><Plane size={16} aria-hidden="true" />{t.destination || 'Chuyến đi'}{ev.eventDate ? ` · ${shortDate(ev.eventDate)}${t.endDate ? ` → ${shortDate(t.endDate)}` : ''}` : ''}{nights !== null ? ` · ${nights + 1} ngày ${nights} đêm` : ''}</p>
@@ -236,6 +237,21 @@ function TripBlock({ ev, planned, today, onAdjust, onSetTarget }: { ev: EventBud
       <i className="ledger-bar" data-limit><b style={{ width: s.pct + '%' }} /></i>
       <div className="commit-row-actions"><button type="button" className="life-secondary" onClick={() => onAdjust(1)}>Để dành thêm</button>{s.saved > 0 && <button type="button" className="life-text-button" onClick={() => onAdjust(-1)}>Rút ra</button>}</div>
     </> : <><p className="life-caption">Đặt mục tiêu tiết kiệm riêng cho chuyến đi{planned ? ` (gợi ý: bằng số dự kiến chi ${vnd(planned)})` : ''} để biết mỗi tuần cần để dành bao nhiêu.</p><button type="button" className="life-secondary" onClick={onSetTarget}>Đặt mục tiêu tiết kiệm</button></>}
-    <p className="life-caption">Danh sách đồ cần mang nằm ở mục Soạn đồ.</p>
+    <TripTasks ev={ev} onTasks={onTasks} />
+    <div className="trip-pack"><Luggage size={16} aria-hidden="true" /><span>Đồ cần mang soạn ở mục Soạn đồ, có mẫu theo hoàn cảnh.</span>{onOpenPacking && <button type="button" className="life-secondary" onClick={onOpenPacking}>Mở Soạn đồ</button>}</div>
+  </div>;
+}
+
+// Việc cần làm trước chuyến đi: gợi ý sẵn vài việc hay quên, thêm việc riêng, tick khi xong.
+function TripTasks({ ev, onTasks }: { ev: EventBudget; onTasks: (next: EventBudget) => boolean }) {
+  const [draft, setDraft] = useState(''), [error, setError] = useState('');
+  const tasks = tripTasks(ev), ideas = missingTripIdeas(ev), progress = tripTaskProgress(ev);
+  const add = (titles: readonly string[]) => { const r = addTripTasks(ev, titles); if (!r.added) { setError(r.full ? `Tối đa ${TRIP_TASK_LIMIT} việc cho một chuyến.` : 'Việc này đã có trong danh sách.'); return; } setError(r.full ? `Đã thêm ${r.added} việc; danh sách đã đủ ${TRIP_TASK_LIMIT} việc.` : ''); if (onTasks(r.ev)) setDraft(''); };
+  return <div className="trip-tasks">
+    <h4>Việc trước chuyến đi{progress.total ? <small> · xong {progress.done}/{progress.total}</small> : null}</h4>
+    {tasks.length > 0 && <ul>{tasks.map((task, i) => <li key={task.title}><label><input type="checkbox" checked={task.done} onChange={() => onTasks(toggleTripTask(ev, i))} /><span data-done={task.done || undefined}>{task.title}</span></label><button type="button" aria-label={`Xoá việc ${task.title}`} onClick={() => onTasks(removeTripTask(ev, i))}><X size={14} aria-hidden="true" /></button></li>)}</ul>}
+    <form className="trip-task-add" onSubmit={e => { e.preventDefault(); add([draft]); }}><input value={draft} maxLength={80} placeholder="Thêm việc, vd. gửi chìa khoá cho bạn" aria-label="Việc cần làm trước chuyến đi" onChange={e => { setDraft(e.target.value); setError(''); }} /><button type="submit" className="life-secondary" disabled={!draft.trim()}>Thêm</button></form>
+    {ideas.length > 0 && <div className="trip-ideas"><small>Hay quên:</small>{ideas.slice(0, 4).map(x => <button type="button" key={x} onClick={() => add([x])}>+ {x}</button>)}{ideas.length > 1 && <button type="button" className="trip-ideas-all" onClick={() => add(ideas)}>Thêm cả {ideas.length} việc</button>}</div>}
+    {error && <p className="habits-error" role="alert">{error}</p>}
   </div>;
 }

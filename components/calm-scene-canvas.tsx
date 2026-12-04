@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-type Scene = 'rain' | 'ocean' | 'fire' | 'soft' | 'fan';
+export type Scene = 'rain' | 'ocean' | 'fire' | 'soft' | 'fan' | 'forest';
+// Tên cảnh khi chọn riêng; "Theo âm thanh" thì cảnh đi theo lớp âm chính.
+export const SCENE_LABELS: Record<Scene, string> = { rain: 'Mưa bên cửa sổ', ocean: 'Biển hoàng hôn', forest: 'Rừng xanh', soft: 'Trời sao đêm', fire: 'Lửa trại', fan: 'Gió nhẹ' };
 // Số giả ngẫu nhiên có hạt giống, để cảnh giống nhau mỗi lần mở.
 const seeded = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-// Cảnh vẽ bằng canvas đi cùng âm thanh: mưa rơi, sóng biển, lửa, đêm sao (nền trầm), gió quạt.
-// Không ảnh, không tải gì. Khi máy bật giảm chuyển động thì chỉ vẽ một khung đứng yên.
-export function CalmSceneCanvas({ scene, label }: { scene: Scene; label: string }) {
+// Cảnh vẽ bằng canvas đi cùng âm thanh: mưa rơi, sóng biển, rừng xanh, lửa, đêm sao (nền trầm), gió quạt.
+// Không tải gì từ ngoài. Khi máy bật giảm chuyển động thì chỉ vẽ một khung đứng yên, Cò cũng đứng yên.
+export function CalmSceneCanvas({ scene, label, withCo = false, big = false }: { scene: Scene; label: string; withCo?: boolean; big?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current, ctx = canvas?.getContext('2d');
@@ -24,6 +26,9 @@ export function CalmSceneCanvas({ scene, label }: { scene: Scene; label: string 
     const stars = Array.from({ length: 70 }, () => ({ x: rand(), y: rand() * 0.75, r: 0.5 + rand() * 1.3, p: rand() * Math.PI * 2 }));
     const embers = Array.from({ length: 36 }, () => ({ x: 0.36 + rand() * 0.28, y: rand(), v: 0.08 + rand() * 0.14, p: rand() * Math.PI * 2 }));
     const streams = Array.from({ length: 14 }, () => ({ y: 0.12 + rand() * 0.76, s: 0.03 + rand() * 0.05, o: rand(), a: 0.18 + rand() * 0.3 }));
+    const trees = Array.from({ length: 9 }, (_, i) => ({ x: (i + 0.3 * rand()) / 8.6, h: 0.42 + rand() * 0.3, w: 0.09 + rand() * 0.05, p: rand() * 6.28, layer: i % 2 }));
+    const flies = Array.from({ length: 22 }, () => ({ x: rand(), y: 0.45 + rand() * 0.45, p: rand() * 6.28, s: 0.4 + rand() * 0.6 }));
+    const leaves = Array.from({ length: 10 }, () => ({ x: rand(), o: rand(), s: 0.04 + rand() * 0.05, p: rand() * 6.28 }));
     const sky = (top: string, bottom: string) => { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, top); g.addColorStop(1, bottom); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
 
     const draw = (t: number) => {
@@ -58,6 +63,18 @@ export function CalmSceneCanvas({ scene, label }: { scene: Scene; label: string 
         });
         ctx.fillStyle = '#3a2418'; ctx.fillRect(cx - w * 0.2, base, w * 0.4, 7);
         for (const e of embers) { const y = base - ((e.y + t * e.v) % 1) * h * 0.8, x = e.x * w + Math.sin(t + e.p) * 10; ctx.fillStyle = `rgba(255,190,110,${0.7 * (y / base)})`; ctx.fillRect(x, y, 2, 2); }
+      } else if (scene === 'forest') {
+        sky('#d9ecd0', '#5f8f62');
+        // Tia nắng xiên qua tán lá.
+        for (let i = 0; i < 4; i++) { const x = w * (0.15 + i * 0.22), g = ctx.createLinearGradient(x, 0, x + w * 0.2, h); g.addColorStop(0, `rgba(255,248,214,${0.22 + 0.06 * Math.sin(t * 0.4 + i)})`); g.addColorStop(1, 'rgba(255,248,214,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + w * 0.06, 0); ctx.lineTo(x + w * 0.26, h); ctx.lineTo(x + w * 0.16, h); ctx.fill(); }
+        for (const layer of [0, 1]) for (const tr of trees.filter(x => x.layer === layer)) {
+          const sway = Math.sin(t * 0.6 + tr.p) * (layer ? 5 : 3), base = h * (layer ? 0.98 : 0.9), top = base - h * tr.h * (layer ? 1 : 0.8), cx = tr.x * w;
+          ctx.fillStyle = layer ? '#3f6e44' : '#7aa877';
+          ctx.beginPath(); ctx.moveTo(cx - w * tr.w, base); ctx.quadraticCurveTo(cx - w * tr.w * 0.4 + sway, (base + top) / 2, cx + sway, top); ctx.quadraticCurveTo(cx + w * tr.w * 0.4 + sway, (base + top) / 2, cx + w * tr.w, base); ctx.fill();
+        }
+        ctx.fillStyle = '#35603a'; ctx.fillRect(0, h * 0.95, w, h * 0.05);
+        for (const l of leaves) { const y = ((l.o + t * l.s) % 1.1) * h - 10, x = l.x * w + Math.sin(t * 1.3 + l.p) * 14; ctx.fillStyle = 'rgba(226,176,72,.8)'; ctx.beginPath(); ctx.ellipse(x, y, 4, 2, Math.sin(t + l.p), 0, Math.PI * 2); ctx.fill(); }
+        for (const f of flies) { const a = 0.3 + 0.7 * Math.max(0, Math.sin(t * f.s * 2 + f.p)), x = f.x * w + Math.sin(t * 0.5 + f.p) * 12, y = f.y * h + Math.cos(t * 0.4 + f.p) * 8; ctx.fillStyle = `rgba(250,255,170,${a})`; ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill(); }
       } else if (scene === 'soft') {
         sky('#121933', '#2c2f57');
         for (const s of stars) { ctx.fillStyle = `rgba(240,236,255,${0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.9 + s.p))})`; ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill(); }
@@ -83,5 +100,9 @@ export function CalmSceneCanvas({ scene, label }: { scene: Scene; label: string 
     observer?.observe(canvas);
     return () => { cancelAnimationFrame(raf); observer?.disconnect(); };
   }, [scene]);
-  return <canvas ref={ref} className="peace-canvas" role="img" aria-label={label} />;
+  return <div className="peace-scene-box" data-big={big || undefined}>
+    <canvas ref={ref} className="peace-canvas" role="img" aria-label={label} />
+    {/* eslint-disable-next-line @next/next/no-img-element -- ảnh Cò nhỏ có sẵn trong app */}
+    {withCo && <img className="calm-co" src="/island-co-vang.webp" alt="" width={140} height={140} />}
+  </div>;
 }

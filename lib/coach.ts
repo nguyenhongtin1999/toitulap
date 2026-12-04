@@ -15,6 +15,7 @@ import { cashForecast, moneyYear, processRecurring } from './cash-plan.ts';
 import { deepCleanViews } from './home-more.ts';
 import { calmWeek } from './calm.ts';
 import { lowMoodToday } from './wellbeing-more.ts';
+import { calmCount, calmLetterParagraph } from './tidy-more.ts';
 import { weeklyBudget, wishViews } from './money-insights.ts';
 import { TAX_PAPERS, bonusId, checklistOf, currentSettlement, investExtras, taxCheckId, tetEvent, tetInfo, tripSavings } from './money-long.ts';
 import type { EventBudget } from './life-spaces.ts';
@@ -204,7 +205,8 @@ const periodBooks = (b: CoachBooks, from: string, to: string) => {
 };
 export function composeLetter(b: CoachBooks, kind: 'week' | 'month', from: string, to: string, today: string): { id: string; letter: CoachLetter } | null {
   const p = periodBooks(b, from, to);
-  if (p.checks.length + p.expenses.length + p.incomes.length + p.water.length + p.sleeps.length + p.workouts.length + p.moods.length === 0) return null;
+  // Phiên Bình Yên cũng tính là hoạt động: tuần chỉ có phiên Bình Yên vẫn có thư.
+  if (p.checks.length + p.expenses.length + p.incomes.length + p.water.length + p.sleeps.length + p.workouts.length + p.moods.length + calmCount(b.mood, from, to) === 0) return null;
   const days = diff(from, to) + 1, word = kind === 'week' ? 'tuần' : 'tháng';
   const label = kind === 'week' ? `Tuần ${short(from)} – ${short(to)}` : `Tháng ${Number(from.slice(5, 7))}/${from.slice(0, 4)}`;
   // Điểm: tuần lấy Điểm Tự Lập của tuần; tháng lấy trung bình các tuần bắt đầu trong tháng.
@@ -236,6 +238,7 @@ export function composeLetter(b: CoachBooks, kind: 'week' | 'month', from: strin
   if (bodyBits.length) paras.push(`Về cơ thể: bạn ${bodyBits.join(', ')}.`);
   if (kind === 'week') { const line = commitLine(b, from, today); if (line) paras.push(line); }
   if (weakest && strongest && weakest.label !== strongest.label && weakest.score < 60) paras.push(`${kind === 'week' ? 'Tuần tới' : 'Tháng tới'}, nếu chỉ chọn một việc, Cò gợi ý chăm thêm mảng ${weakest.label.toLowerCase()}: ${AREAS.find(a => a.label === weakest.label)!.tip.charAt(0).toLowerCase() + AREAS.find(a => a.label === weakest.label)!.tip.slice(1)}`);
+  if (kind === 'week') { const calm = calmLetterParagraph(b.mood, from, to); if (calm) paras.push(calm); }
   paras.push('Cò vẫn ở đây. Hẹn bạn ở lá thư sau.');
   const id = kind === 'week' ? `cl-week-${from.replace(/-/g, '')}` : `cl-month-${from.slice(0, 7).replace('-', '')}`;
   return { id, letter: { kind, periodLabel: label, periodEnd: to, title: kind === 'week' ? `Thư tuần ${short(from)} – ${short(to)}` : `Thư tháng ${Number(from.slice(5, 7))}/${from.slice(0, 4)}`, body: paras.join('\n\n'), score, createdDate: today, read: false } };

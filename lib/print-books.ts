@@ -1,6 +1,6 @@
 // Bản in: dòng thời gian ký ức và nhật ký một năm, thành một trang HTML tự đứng để mở rồi chọn In
 // (hoặc Lưu thành PDF). Mọi chữ đều được thoát ký tự; không kèm ảnh vì ảnh chỉ nằm trong tài khoản.
-import type { Decision, EveningEntry, LifeItem, Memory, MoodEntry, WeekReview } from './life-spaces.ts';
+import type { Decision, Dream, EveningEntry, LifeItem, Memory, MoodEntry, WeekReview } from './life-spaces.ts';
 import { MEMORY_STAGES, MEMORY_TAG_LABELS, stageOf, tagOf } from './memories.ts';
 import { memoryWhen, topicLabel } from './reflect.ts';
 import { FEELING_LABELS } from './wellbeing-more.ts';
@@ -53,14 +53,17 @@ export function memoryTimelineHtml(items: readonly LifeItem[], birthYear: number
 }
 
 // Nhật ký một năm: theo tháng, mỗi ngày có tâm trạng và nhật ký tối; kèm ký ức, tổng kết tuần và quyết định của năm đó.
-export function yearJournalHtml(year: string, books: { evening?: readonly LifeItem[]; mood?: readonly LifeItem[]; reflect?: readonly LifeItem[] }, today: string) {
+export function yearJournalHtml(year: string, books: { evening?: readonly LifeItem[]; mood?: readonly LifeItem[]; reflect?: readonly LifeItem[]; health?: readonly LifeItem[] }, today: string) {
   const inYear = (day: string | null) => !!day && day.startsWith(year + '-') && day <= today;
   const evening = new Map(of<EveningEntry>(books.evening, 'entry').filter(r => inYear(r.day)).map(r => [r.day!, r.data]));
   const mood = new Map(of<MoodEntry>(books.mood, 'entry').filter(r => inYear(r.day)).map(r => [r.day!, r.data]));
   const memories = of<Memory>(books.reflect, 'memory').filter(r => r.data.year === Number(year)).map(r => r.data);
   const weeks = of<WeekReview>(books.reflect, 'week').filter(r => inYear(r.day)).sort((a, b) => a.day!.localeCompare(b.day!));
   const decisions = of<Decision>(books.reflect, 'decision').filter(r => inYear(r.day)).sort((a, b) => a.day!.localeCompare(b.day!));
-  const days = [...new Set([...evening.keys(), ...mood.keys()])].sort();
+  // Giấc mơ giữ thứ tự đã ghi trong ngày.
+  const dreams = new Map<string, Dream[]>();
+  for (const r of of<Dream>(books.health, 'dream').filter(r => inYear(r.day))) dreams.set(r.day!, [...(dreams.get(r.day!) ?? []), r.data]);
+  const days = [...new Set([...evening.keys(), ...mood.keys(), ...dreams.keys()])].sort();
   const gratitude = [...evening.values()].reduce((s, e) => s + e.gratitude.length, 0);
 
   const dayBlock = (day: string) => {
@@ -70,6 +73,7 @@ export function yearJournalHtml(year: string, books: { evening?: readonly LifeIt
     if (e?.note) parts.push(para(e.note));
     if (e?.gratitude.length) parts.push(`<p class="label">Biết ơn</p><ol>${e.gratitude.map(g => `<li>${esc(g)}</li>`).join('')}</ol>`);
     if (e?.learned) parts.push(`<p class="label">Học được</p>${para(e.learned)}`);
+    for (const d of dreams.get(day) ?? []) parts.push(`<p class="label">Giấc mơ${d.tags.length ? ` · ${esc(d.tags.join(', '))}` : ''}</p>${para(d.text)}`);
     return `<article><h3>${dayLabel(day)}</h3>${parts.join('')}</article>`;
   };
   const sections: string[] = [];
@@ -88,7 +92,7 @@ export function yearJournalHtml(year: string, books: { evening?: readonly LifeIt
     ];
     sections.push(`<section><h2>Tháng ${month}<small>${mDays.length ? `${mDays.length} ngày có ghi` : ''}</small></h2>${blocks.join('')}</section>`);
   }
-  const summary = `<p class="summary"><span>${days.length} ngày có ghi</span><span>${gratitude} điều biết ơn</span><span>${memories.length} ký ức</span><span>${weeks.length} tổng kết tuần</span><span>${decisions.length} quyết định</span></p>`;
+  const summary = `<p class="summary"><span>${days.length} ngày có ghi</span><span>${gratitude} điều biết ơn</span><span>${memories.length} ký ức</span><span>${[...dreams.values()].reduce((n, l) => n + l.length, 0)} giấc mơ</span><span>${weeks.length} tổng kết tuần</span><span>${decisions.length} quyết định</span></p>`;
   const body = sections.length ? summary + sections.join('') : '<p class="empty">Năm này chưa có nhật ký, tâm trạng hay ký ức nào.</p>';
-  return page(`Nhật ký năm ${year}`, 'TÔI TỰ LẬP · NHẬT KÝ', `Từ nhật ký tối, tâm trạng, ký ức, tổng kết tuần và quyết định bạn đã ghi trong năm ${year}.`, body, today);
+  return page(`Nhật ký năm ${year}`, 'TÔI TỰ LẬP · NHẬT KÝ', `Từ nhật ký tối, tâm trạng, giấc mơ, ký ức, tổng kết tuần và quyết định bạn đã ghi trong năm ${year}.`, body, today);
 }
