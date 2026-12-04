@@ -31,7 +31,8 @@ export const APP_LIBRARY_GROUPS = [
   {title:'Chăm sóc hằng ngày', note:'Ăn, mặc & chăm bé', tone:'coral', ids:['meal','clothing','health','pets']},
   {title:'Ghi chép & cảm xúc', note:'Nhớ, viết, ký ức & nhìn lại', tone:'violet', ids:['notes','journal','mood','reflect']},
   {title:'Học & tiến bộ', note:'Đọc, học, giữ nhịp & điểm tuần', tone:'mint', ids:['growth','habits','progress','coach']},
-  {title:'Đi lại, giấy tờ & sự cố', note:'Chuẩn bị trước, xử lý khi có chuyện', tone:'blue', ids:['transport','pack','documents','incident']},
+  {title:'Đi lại & giấy tờ', note:'Chuẩn bị trước khi ra ngoài', tone:'blue', ids:['transport','pack','documents']},
+  {title:'Gỡ rối & sự cố', note:'Trục trặc nhỏ, việc cần ngay', tone:'coral', ids:['fixes','incident']},
   {title:'Khám phá & kết nối', note:'Chia sẻ theo cách riêng', tone:'coral', ids:['explore','message','people','profile']},
 ] as const satisfies readonly LibraryGroup[];
 

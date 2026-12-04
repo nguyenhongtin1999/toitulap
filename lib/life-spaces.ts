@@ -1444,6 +1444,19 @@ export function normalizeArticleState(_id: string, day: string | null, data: unk
   return { saved: data.saved, readOn };
 }
 
+// Giai đoạn 11.1 · Gỡ rối nhanh: bài đã lưu, bước đã làm và ngày đánh dấu đã xử lý (chỉ mã bài, không có nội dung riêng).
+export type FixState = { saved: boolean; steps: number[]; doneOn: string | null };
+export const FIX_STATE_ID = /^fx-(?:r\d{2}-\d{2}|n\d{3})$/;
+export const FIX_STEP_MAX = 8;
+export function normalizeFixState(_id: string, day: string | null, data: unknown): FixState | null {
+  if (day !== null || !obj(data) || typeof data.saved !== 'boolean' || !Array.isArray(data.steps) || data.steps.length > FIX_STEP_MAX) return null;
+  const steps = data.steps as unknown[];
+  if (!steps.every(s => Number.isInteger(s) && (s as number) >= 0 && (s as number) < FIX_STEP_MAX) || new Set(steps).size !== steps.length) return null;
+  const doneOn = data.doneOn == null ? null : validDay(data.doneOn) ? data.doneOn : undefined;
+  if (doneOn === undefined || (!data.saved && !steps.length && doneOn === null)) return null;
+  return { saved: data.saved, steps: (steps as number[]).slice().sort((a, b) => a - b), doneOn };
+}
+
 // Giai đoạn 10.1 · Ngân sách tổng cho cả tháng và danh sách chờ mua (luật chờ 24/48/72 giờ).
 export type MonthBudget = { limit: number };
 export const MONTH_BUDGET_ID = /^mbudget$/;
@@ -1745,6 +1758,9 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       block: { idPattern: TIME_BLOCK_ID, maxItems: 20000, maxBytes: 400, normalize: normalizeTimeBlock },
       tpl: { idPattern: BLOCK_TEMPLATE_ID, maxItems: 20, maxBytes: 9000, normalize: normalizeBlockTemplate },
     },
+  },
+  fixes: {
+    kinds: { fix: { idPattern: FIX_STATE_ID, maxItems: 300, maxBytes: 120, normalize: normalizeFixState } },
   },
   habits: {
     kinds: {

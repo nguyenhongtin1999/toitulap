@@ -34,4 +34,5 @@ export const MINI_APP_DIRECTORY = [
   {id:"people",title:"Giữ liên lạc",shortTitle:"Liên lạc",subtitle:"Hỏi thăm & ngày quan trọng",keywords:["giữ liên lạc","hỏi thăm","gọi về nhà","sinh nhật","ngày giỗ","âm lịch","kỷ niệm","bạn bè","gia đình","danh bạ"],tone:"pink"},
   {id:"habits",title:"Thói quen",shortTitle:"Thói quen",subtitle:"Mỗi ngày một chút",keywords:["thói quen","habit","điểm danh","chuỗi ngày","dậy sớm","uống nước","đọc sách","tập thể dục","mục tiêu tuần","nếu thì"],tone:"mint"},
   {id:"pets",title:"Thú cưng",shortTitle:"Thú cưng",subtitle:"Chăm bé, giữ nhịp sống",keywords:["thú cưng","nuôi mèo","nuôi chó","chăm bé","thú y","người trông","đồ thú cưng"],tone:"pink"},
+  {id:"fixes",title:"Gỡ rối nhanh",shortTitle:"Gỡ rối",subtitle:"Trục trặc nhỏ, gỡ từng bước",keywords:["gỡ rối","trục trặc","sửa nhanh","wifi","đồng hồ nước","bồn cầu","đổi số điện thoại","pdf","in bị mất chữ","sơn tường","đo rèm","tiền cọc"],tone:"mint"},
 ] as const;

@@ -18,7 +18,7 @@ Object.defineProperty(document,'activeElement',{value:null,writable:true});
 (window.HTMLElement.prototype as any).focus=function(){Object.defineProperty(document,'activeElement',{value:this,writable:true});};
 mock.timers.enable({apis:['setTimeout']});
 const groups = APP_LIBRARY_GROUPS;
-assert.equal(groups.length,8);
+assert.equal(groups.length,9);
 assert.ok(groups.every(group=>group.ids.length>=2&&group.ids.length<=4));
 const actualIds = MINI_APP_DIRECTORY.map(app=>app.id);
 const groupedIds = groups.flatMap(group=>[...group.ids]);
@@ -30,13 +30,13 @@ const overrides: Record<string,Partial<Omit<LibraryApp,'id'>>> = {
   documents:{title:'Giấy tờ',shortTitle:'Giấy tờ',subtitle:'Giữ giấy tờ cần thiết'},
 };
 const apps: LibraryApp<(typeof groupedIds)[number]>[] = groupedIds.map(id => ({id,title:id,shortTitle:id,subtitle:'Công cụ hằng ngày',keywords:[],...overrides[id]}));
-assert.equal(apps.length,32);
+assert.equal(apps.length,33);
 assert.deepEqual(searchLibraryApps(apps,'  NHA   O ').map(a=>a.id),['homecare']);
 assert.deepEqual(searchLibraryApps(apps,'giat do').map(a=>a.id),['laundry']);
 assert.deepEqual(searchLibraryApps(apps,'khan vet').map(a=>a.id),['laundry']);
 assert.deepEqual(searchLibraryApps(apps,'giay to').map(a=>a.id),['documents']);
 assert.equal(searchLibraryApps(apps,'không có từ này').length,0);
-assert.equal(searchLibraryApps(apps,'   ').length,32);
+assert.equal(searchLibraryApps(apps,'   ').length,33);
 const overlaps = [{id:'other',title:'Lời nhắn',shortTitle:'Lời nhắn',subtitle:'Cho bạn',keywords:[]}, ...apps];
 assert.equal(searchLibraryApps(overlaps,'nha o')[0].id,'homecare','An exact app name ranks before incidental keyword matches');
 
@@ -79,15 +79,15 @@ const systemBack = async () => {
   assert.equal(event.defaultPrevented,true);
 };
 await render();
-assert.equal(host.querySelectorAll('.app-library-folder').length,8);
-assert.equal(host.querySelectorAll('.app-library-app-grid .app-library-app').length,32);
+assert.equal(host.querySelectorAll('.app-library-folder').length,9);
+assert.equal(host.querySelectorAll('.app-library-app-grid .app-library-app').length,33);
 assert.equal(host.querySelectorAll('.app-library-more,.app-library-group-panel').length,0);
 assert.deepEqual(Array.from(host.querySelectorAll('.app-library-folder header em')).map(n=>Number(n.textContent)),groups.map(g=>g.ids.length));
 for (const button of host.querySelectorAll('.app-library-app-grid button')) {
   await act(async()=>{button.dispatchEvent(new window.Event('click',{bubbles:true}));});
 }
 assert.deepEqual([...opened].sort(),[...groupedIds].sort(),'Every icon directly launches its correct app once');
-assert.equal(host.querySelectorAll('.app-library-folder').length,8);
+assert.equal(host.querySelectorAll('.app-library-folder').length,9);
 await render('NHA O');
 assert.equal(host.querySelectorAll('.app-library-results > button').length,1);
 assert.equal(host.querySelector('.app-library-results strong')!.textContent,'Nhà ở');
@@ -97,7 +97,7 @@ await escape();
 assert.equal(query,'','Escape clears active search first');
 assert.equal(closed,0);
 await render();
-assert.equal(host.querySelectorAll('.app-library-folder').length,8);
+assert.equal(host.querySelectorAll('.app-library-folder').length,9);
 await render('không có từ này');
 assert.equal(host.querySelectorAll('.app-library-results > button').length,0);
 assert.ok(host.textContent?.includes('Chưa tìm thấy ứng dụng'));
@@ -108,7 +108,7 @@ await systemBack();
 assert.equal(query,'','System Back clears search first');
 assert.equal(closed,0);
 await render('   ');
-assert.equal(host.querySelectorAll('.app-library-folder').length,8);
+assert.equal(host.querySelectorAll('.app-library-folder').length,9);
 const before=opened.length;
 await act(async()=>{host.querySelector('form')!.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));});
 assert.equal(opened.length,before,'Submitting empty search never opens an arbitrary app');
@@ -158,7 +158,7 @@ assert.equal(scrollMemory.overviewTop,173);
 assert.equal(opened.length,beforeLaunch+1);
 
 await hold('money');
-assert.equal(host.querySelectorAll('.app-library-folder').length,8,'The library remains mounted under the shared panel');
+assert.equal(host.querySelectorAll('.app-library-folder').length,9,'The library remains mounted under the shared panel');
 assert.equal(document.querySelector<HTMLElement>('.account-underlay')!.inert,true);
 assert.equal(document.activeElement,modal());
 const routesBeforeRelease=opened.length;
@@ -186,7 +186,7 @@ assert.equal(quickOpened.length,quickBeforeDrag,'Native vertical scrolling cance
 assert.equal(modal(),null);assert.equal(opened.length,routesBeforeRelease);
 await emit(icon('laundry'),'keydown',{key:'F10',shiftKey:true});assert.ok(modal());
 await emit(modal()!,SYSTEM_BACK_EVENT);assert.equal(modal(),null);
-assert.equal(host.querySelectorAll('.app-library-folder').length,8,'Back closes only the quick-action panel');
+assert.equal(host.querySelectorAll('.app-library-folder').length,9,'Back closes only the quick-action panel');
 
 await render('giat do');await hold('laundry');
 assert.equal(host.querySelectorAll('.app-library-results > button').length,1,'Search results also offer the shared panel');

@@ -255,7 +255,7 @@ test("app library and all four handbook shelves use their own authenticated edit
   const h = harness();
   const app = editorialWebCard("apps", "laundry");
   const guide = editorialWebCard("explore", GUIDES[0].id);
-  assert.deepEqual(WEB_EDITORIAL_AREAS.map(area => editorialCardsFor(area).length), [32, 25, 24, 20, 21]);
+  assert.deepEqual(WEB_EDITORIAL_AREAS.map(area => editorialCardsFor(area).length), [33, 25, 24, 20, 21]);
   const ids = WEB_EDITORIAL_AREAS.flatMap(area => editorialCardsFor(area).map(card => card.id));
   assert.equal(new Set(ids).size, ids.length);
   const read = async area => {

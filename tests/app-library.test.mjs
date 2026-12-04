@@ -6,7 +6,7 @@ import {promisify} from 'node:util';
 import assert from 'node:assert/strict';
 import {transform} from 'lightningcss';
 
-test('eight restored category cards expose every app directly and retain search and Back behavior', async () => {
+test('nine category cards expose every app directly and retain search and Back behavior', async () => {
   const runtime = new URL('../.sites-runtime/', import.meta.url);
   await mkdir(runtime, {recursive:true});
   const dir = await mkdtemp(new URL('app-library-', runtime));
