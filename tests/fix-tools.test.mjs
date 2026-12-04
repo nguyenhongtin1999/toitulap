@@ -228,3 +228,18 @@ test('Công cụ N cần nguồn (GĐ11.5): ngày nhắc, so hợp đồng, đ�
   }
   assert.match(toolFor('N016').outcomes[3], /15 phút[^]*115/); assert.match(toolFor('N007').outcomes[2], /không làm lạnh được/);
 });
+
+test('Chuyển tiếp (GĐ11.6): N015, N005 đưa số sang N003; N004, N012 mở bản nháp trong Soạn lời', () => {
+  const run = (ref, v) => runTool(toolFor(ref), v, '2026-12-04');
+  const share = run('N015', { start: '10', end: '20', bill: '100.000', people: '3' });
+  assert.deepEqual(share.handoff.values, { must: '33.333' }); assert.equal(toolNumber(share.handoff.values.must), 33333); assert.equal(share.handoff.ref, 'N003'); assert.match(share.handoff.note, /chưa gồm phần lẻ 1 ₫/);
+  assert.equal(run('N015', { start: '20', end: '10', bill: '100.000', people: '3' }).handoff, undefined);
+  const send = run('N005', { income: '8.000.000', must: '5.600.000', send: '1.500.000' });
+  assert.deepEqual(send.handoff.values, { must: '5.600.000' }); assert.equal(toolNumber(send.handoff.values.must), 5600000); assert.match(send.handoff.note, /bỏ bớt khoản đã trả/);
+  // Ô đích phải có thật trong công cụ N003.
+  assert.ok(toolFor('N003').fields.some(f => f.key === 'must'));
+  const fee = run('N004', { item: 'phí vệ sinh', amount: '150.000' });
+  assert.equal(fee.draft.scenario, 'landlord'); assert.equal(fee.draft.text, fee.body);
+  const guests = run('N012', { people: '3', notice: 'trước 2 tiếng' });
+  assert.equal(guests.draft.scenario, 'roommate'); assert.match(guests.draft.text, /trước 2 tiếng/); assert.doesNotMatch(guests.draft.text, /đã đồng ý/);
+});

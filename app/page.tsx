@@ -2596,6 +2596,7 @@ function HomePage() {
   const openFixTarget=(target:FixOpen)=>{
     if(target.app==='incident'){const incident=target.view?incidentById[target.view as keyof typeof incidentById]:undefined;if(incident)openIncidentPlaybook(incident);else openMiniApp('incident');return;}
     if(target.via==='life'){openLifeTarget(target.app,target.view);return;}
+    if(target.app==='message'&&target.draft){openMiniApp('message',undefined,undefined,undefined,{writing:{scenario:target.view||'support',draft:target.draft.slice(0,3000),source:'Gỡ rối nhanh'}});return;}
     openQuickView(target.app,target.view,'Gỡ rối nhanh');
   };
 

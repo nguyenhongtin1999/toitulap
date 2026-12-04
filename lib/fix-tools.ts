@@ -3,7 +3,9 @@
 import { EVN_SOURCE, electricCost, vatFor } from './home-more.ts';
 
 export type ToolField = { key: string; label: string; type: 'number' | 'text' | 'textarea'; hint: string; unit?: string; optional?: boolean; max?: number; rows?: number };
-export type ToolResult = { headline: string; rows?: [string, string][]; body?: string; details: string; tone?: 'ok' | 'warn' };
+// handoff: đưa một số đã tính sang công cụ của bài khác (chỉ điền ô trống, người dùng tự kiểm tra); draft: mở bản nháp trong Soạn lời.
+export type ToolHandoff = { ref: string; label: string; values: Record<string, string>; note: string };
+export type ToolResult = { headline: string; rows?: [string, string][]; body?: string; details: string; tone?: 'ok' | 'warn'; handoff?: ToolHandoff; draft?: { scenario: string; text: string } };
 export type ToolContext = { month: string; today: string | null };
 export type FixTool =
   | { kind: 'calc'; ref: string; fields: ToolField[]; compute: (v: Record<string, string>, ctx: ToolContext) => ToolResult; note: string }
@@ -214,10 +216,12 @@ export const FIX_TOOLS: FixTool[] = [
     const keepKnown = blank(v.keep) === false, room = n(v.income) - n(v.must) - (keepKnown ? positive(v.keep) : 0), send = positive(v.send), after = room - send;
     const rows: [string, string][] = [['Phần còn lại tạm tính', money(room)], ['Dự phòng', keepKnown ? money(positive(v.keep)) : 'chưa rõ'], ['Mức muốn gửi', money(send)]];
     const note = keepKnown ? '' : 'Bạn chưa nhập khoản dự phòng nên đây là tạm tính. ';
-    if (room <= 0) return { headline: 'Chưa còn phần dư sau chi thiết yếu', tone: 'warn', rows, details: note + 'Kỳ này nên nói trước với gia đình rằng chưa gửi được hoặc gửi ít hơn. Không vay hay cắt tiền ăn, thuốc, tiền nhà để gửi.' };
-    if (after < 0) return { headline: 'Vượt ' + money(-after) + ' so với phần còn lại', tone: 'warn', rows, details: note + 'Thử giảm mức gửi hoặc đổi nhịp gửi và bàn trước với gia đình. Không vay hay cắt tiền ăn, thuốc, tiền nhà để gửi.',
+    const handoff: ToolHandoff | undefined = n(v.must) > 0 ? { ref: 'N003', label: 'Dùng chi phí thiết yếu cho bài “Tiêu quá tay”', values: { must: Math.round(n(v.must)).toLocaleString('vi-VN') },
+      note: 'Chi phí thiết yếu ' + money(n(v.must)) + ' từ bài gửi tiền về nhà. Kỳ lương có thể khác số ngày còn lại: bỏ bớt khoản đã trả hoặc chưa đến hạn.' } : undefined;
+    if (room <= 0) return { headline: 'Chưa còn phần dư sau chi thiết yếu', tone: 'warn', rows, handoff, details: note + 'Kỳ này nên nói trước với gia đình rằng chưa gửi được hoặc gửi ít hơn. Không vay hay cắt tiền ăn, thuốc, tiền nhà để gửi.' };
+    if (after < 0) return { headline: 'Vượt ' + money(-after) + ' so với phần còn lại', tone: 'warn', rows, handoff, details: note + 'Thử giảm mức gửi hoặc đổi nhịp gửi và bàn trước với gia đình. Không vay hay cắt tiền ăn, thuốc, tiền nhà để gửi.',
       body: 'Kỳ này con chưa gửi được như dự định vì còn phải giữ tiền cho các khoản thiết yếu. Con tính lại xong sẽ báo nhà mình mức gửi nhé.' };
-    return { headline: 'Còn ' + money(after) + ' sau khi gửi', rows, details: note + 'Đây là phương án để bạn tự cân nhắc, chưa phải mức gửi an toàn. Công cụ không chuyển tiền.',
+    return { headline: 'Còn ' + money(after) + ' sau khi gửi', rows, handoff, details: note + 'Đây là phương án để bạn tự cân nhắc, chưa phải mức gửi an toàn. Công cụ không chuyển tiền.',
       body: `Kỳ này con dự định gửi về ${money(send)}. Nếu thu nhập thay đổi, con sẽ báo lại sớm để nhà mình cùng tính.` };
   }, 'Tạm tính theo số bạn nhập; sửa lời nhắn cho đúng cách xưng hô trong nhà.'),
   calc('N015', [F('start', 'Chỉ số đầu kỳ', '1.240', 'kWh/m³'), F('end', 'Chỉ số cuối kỳ', '1.325', 'kWh/m³'), F('bill', 'Tổng tiền trên hoá đơn', '480.000', '₫'), F('people', 'Số người chia đều', '3', 'người')], v => {
@@ -226,11 +230,14 @@ export const FIX_TOOLS: FixTool[] = [
       details: 'Số cuối nhỏ hơn số đầu: có thể đã thay công tơ hoặc ghi nhầm. Chưa chốt tiền; xem lại ảnh công tơ cùng chủ trọ và cả phòng.' };
     const each = Math.floor(bill / people), rest = bill - each * people;
     return { headline: money(each) + ' / người', rows: [['Lượng dùng', fix(end - start, 2) + ' (đơn vị công tơ)'], ['Tổng hoá đơn', money(bill)], ['Số người', fix(people, 0) + ' người'], ...(rest > 0 ? [['Phần lẻ', money(rest) + ', cả phòng chọn một người trả'] as [string, string]] : [])],
+      handoff: { ref: 'N003', label: 'Dùng phần của bạn cho bài “Tiêu quá tay”', values: { must: each.toLocaleString('vi-VN') },
+        note: 'Phần của bạn ' + money(each) + (rest > 0 ? ', chưa gồm phần lẻ ' + money(rest) : '') + ' từ bảng chia điện nước. Chỉ dùng khi khoản này của bạn và chưa trả.' },
       details: 'Chia theo tổng hoá đơn bạn nhập, không tự áp giá điện nước. Chỉ chia đều khi cả phòng đã đồng ý; chia theo tỷ lệ thì dùng Ví · Chia tiền ở ghép.' };
   }),
   calc('N012', [F('people', 'Số người ở cùng phòng', '3', 'người'), F('notice', 'Khách ghé ngắn: báo trước bao lâu', 'trước 2 tiếng, nhắn trong nhóm', undefined, 'text', true), F('overnight', 'Khách ở qua đêm', 'báo trước 1 ngày, tối đa 2 đêm', undefined, 'text', true), F('private', 'Khu vực riêng, không dẫn khách vào', 'giường và tủ của từng người', undefined, 'textarea', true)], v => {
     const people = Math.min(8, Math.max(2, Math.round(n(v.people)))), open = 'chưa thống nhất';
-    return { headline: 'Bản nháp cho ' + people + ' người', rows: [['Trạng thái', 'Đề xuất, chưa phải quy ước']],
+    const proposal = `Mình đề xuất vài điều về khách đến chơi để cả phòng cùng góp ý: khách ghé ngắn ${text(v.notice, open)}; khách ở qua đêm ${text(v.overnight, open)}; khu vực riêng ${text(v.private, open)}; đông người thì hỏi ý cả phòng trước. Mọi người thấy chỗ nào cần sửa thì nói nhé.`;
+    return { headline: 'Bản nháp cho ' + people + ' người', rows: [['Trạng thái', 'Đề xuất, chưa phải quy ước']], draft: { scenario: 'roommate', text: proposal },
       body: `BẢN NHÁP QUY ƯỚC KHÁCH ĐẾN CHƠI\n\n1. Khách ghé ngắn: ${text(v.notice, open)}.\n2. Khách ở qua đêm: ${text(v.overnight, open)}.\n3. Khu vực riêng: ${text(v.private, open)}.\n4. Đông người: hỏi ý cả phòng trước.\n5. Giữ yên tĩnh và vệ sinh khu chung sau khi khách về.\n\nPHẢN HỒI\n` + Array.from({ length: people }, (_, i) => `Người ${i + 1}: □ Đồng ý  □ Cần sửa  □ Chưa hỏi`).join('\n'),
       details: 'Chỉ coi là quy ước khi mọi người đã đồng ý; đối chiếu nội quy nhà trọ hoặc hợp đồng thuê. Không cần lưu tên hay số điện thoại của khách.' };
   }, FORM),
@@ -260,11 +267,12 @@ export const FIX_TOOLS: FixTool[] = [
   // GĐ11.5 · công cụ N cần nguồn, câu chữ theo nguồn đã kiểm ngày 4/12/2026. Không kết luận "an toàn" hay "đúng luật".
   calc('N004', [F('item', 'Tên khoản phí', 'phí vệ sinh', undefined, 'text'), F('amount', 'Số tiền được yêu cầu', '150.000', '₫'), F('basis', 'Căn cứ đã tìm thấy', 'Điều 5 hợp đồng, tin nhắn 2/12', undefined, 'text', true), F('due', 'Hạn họ yêu cầu trả', '10/12', undefined, 'text', true)], v => {
     const item = text(v.item, 'khoản phí'), found = !blank(v.basis), amount = money(positive(v.amount));
+    const body = found
+      ? `Chào anh/chị, em có nhận thông báo khoản ${item} ${amount}. Em thấy khoản này ghi ở ${text(v.basis)}. Anh/chị cho em xin cách tính và chứng từ (hoá đơn, biên nhận) để em đối chiếu ạ. Em cảm ơn.`
+      : `Chào anh/chị, em có nhận thông báo khoản ${item} ${amount}. Em chưa tìm thấy khoản này trong hợp đồng hay thoả thuận của mình. Anh/chị cho em xin cách tính, thời gian áp dụng và chứng từ (hoá đơn, biên nhận) để em đối chiếu ạ. Em cảm ơn.`;
     return { headline: found ? 'Có căn cứ để đối chiếu' : 'Chưa tìm thấy căn cứ', tone: found ? undefined : 'warn',
       rows: [['Khoản', item], ['Số tiền', amount], ['Hạn trả', text(v.due, 'chưa rõ')], ['Căn cứ', found ? text(v.basis) : 'chưa tìm thấy']],
-      body: found
-        ? `Chào anh/chị, em có nhận thông báo khoản ${item} ${amount}. Em thấy khoản này ghi ở ${text(v.basis)}. Anh/chị cho em xin cách tính và chứng từ (hoá đơn, biên nhận) để em đối chiếu ạ. Em cảm ơn.`
-        : `Chào anh/chị, em có nhận thông báo khoản ${item} ${amount}. Em chưa tìm thấy khoản này trong hợp đồng hay thoả thuận của mình. Anh/chị cho em xin cách tính, thời gian áp dụng và chứng từ (hoá đơn, biên nhận) để em đối chiếu ạ. Em cảm ơn.`,
+      body, draft: { scenario: 'landlord', text: body },
       details: 'Phiếu chỉ giúp đối chiếu, không kết luận khoản phí đúng hay sai luật. Mỗi khoản làm một phiếu riêng. Bị đe doạ hay giữ đồ: báo Công an xã/phường hoặc gọi 113.' };
   }, 'Sửa lời nhắn cho đúng cách xưng hô; giữ lại câu trả lời của người thu.'),
   calc('N026', [F('name', 'Tên giấy tờ', 'Bằng lái B', undefined, 'text', true), F('expiry', 'Ngày hết hạn in trên giấy (ngày/tháng/năm)', '30/06/2027', undefined, 'text'), F('lead', 'Nhắc trước bao nhiêu ngày', '30', 'ngày')], (v, ctx) => {

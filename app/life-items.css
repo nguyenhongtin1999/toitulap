@@ -1657,3 +1657,37 @@ html[data-reduce-motion="true"] .calm-co{animation:none}
 .fix-sources a svg{flex:none}
 .iphone-shell[data-theme="dark"] .fix-tag.fix-verified{color:#9dbcf2;background:#18233a}
 .iphone-shell[data-theme="dark"] .fix-sources a{color:#9dbcf2}
+
+/* GĐ11.6 · Làm tiếp: đang làm dở, hẹn làm tiếp, chuyển tiếp giữa công cụ */
+.fixes-progress{margin:4px 0 12px}
+.fixes-progress ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fix-resume{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid #f0d9a8;background:#fff8e8;color:var(--life-text);font:inherit;cursor:pointer}
+.fix-resume>span:first-child{flex:1;min-width:0;display:grid;gap:3px}
+.fix-resume strong{font-size:.92rem;line-height:1.35}
+.fix-resume small{font-size:.78rem;color:#8a5a00}
+.fix-resume-go{display:inline-flex;align-items:center;gap:2px;font-size:.82rem;font-weight:760;color:#8a5a00;white-space:nowrap}
+.fix-tag.fix-follow{background:#fff2d6;color:#8a5a00;display:inline-flex;align-items:center;gap:4px}
+.fix-later{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:#fff8e8;border:1px solid #f0d9a8}
+.fix-later p{display:flex;gap:8px;margin:0;font-size:.86rem;line-height:1.45;color:var(--life-text)}
+.fix-later p svg{flex:0 0 auto;margin-top:2px;color:#8a5a00}
+.fix-later-actions{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.fix-later-actions .life-text-button{padding:4px 0;font-size:.84rem}
+.fix-later-actions .life-secondary{min-height:38px;padding:6px 12px;font-size:.84rem}
+.fix-tool-actions{display:flex;flex-wrap:wrap;gap:4px 16px}
+.fix-tool-actions .life-text-button{padding:4px 0}
+.fix-handoff{margin-top:4px;gap:6px}
+.fix-prefill{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;padding:10px 12px;border-radius:12px;background:#eef5ff;border:1px solid #d3e3fb;margin-bottom:10px}
+.fix-prefill svg{margin-top:2px;color:#254fd8}
+.fix-prefill p{margin:0;font-size:.82rem;line-height:1.45;color:var(--life-text)}
+.fix-prefill p strong{display:block;font-size:.86rem}
+.fix-prefill .life-text-button{grid-column:2;justify-self:start;padding:2px 0;font-size:.82rem}
+.fixes-today li{gap:6px}
+.fixes-today .fixes-today-open{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;background:none;border:0;padding:4px 0;color:var(--life-text);font:inherit;font-size:.93rem;line-height:1.35;cursor:pointer}
+.fixes-today .fixes-today-open>span{flex:1;min-width:0}
+.fixes-today .fixes-today-snooze{flex:0 0 auto;font-size:.8rem;padding:4px 2px}
+.today-daily-more{margin:6px 0 0;font-size:.8rem;color:var(--life-muted,#657087)}
+.iphone-shell[data-theme="dark"] .fix-resume,.iphone-shell[data-theme="dark"] .fix-later{background:#2d2414;border-color:#5a4520}
+.iphone-shell[data-theme="dark"] .fix-resume small,.iphone-shell[data-theme="dark"] .fix-resume-go,.iphone-shell[data-theme="dark"] .fix-later p svg{color:#f0c46a}
+.iphone-shell[data-theme="dark"] .fix-tag.fix-follow{background:#3a2e14;color:#f0c46a}
+.iphone-shell[data-theme="dark"] .fix-prefill{background:#18233a;border-color:#2b3b5c}
+.iphone-shell[data-theme="dark"] .fix-prefill svg{color:#8fb2ff}

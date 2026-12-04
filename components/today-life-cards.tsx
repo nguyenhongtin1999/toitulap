@@ -22,6 +22,7 @@ import { DayBlocksCard } from './day-blocks';
 import { RecurringRunner } from './cash-plan-panels';
 import { SickTodayCard } from './health-more';
 import { MealTodayCard } from './home-more';
+import { FixFollowTodayCard } from './fixes-today';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
@@ -43,6 +44,7 @@ export function TodayDailyCards({ onOpenApp, today, onOpenHabits, onOpenChores, 
     <DayBlocksCard today={today} />
     <QuickLog today={today} compact />
     <DueSoonCard today={today} onOpen={onOpenMoney} scope="all" />
+    {onOpenApp && <FixFollowTodayCard today={today} onOpen={onOpenApp} />}
     <HealthTodayCard today={today} onOpen={onOpenHealth} />
     <WaterEnergyTodayCard today={today} onOpen={() => { openHealthTab('water'); onOpenHealth(); }} />
     <PeopleTodayCard today={today} onOpen={() => onOpenPeople()} />

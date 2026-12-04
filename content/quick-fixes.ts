@@ -4,7 +4,7 @@
 // GĐ11.5: 8 công cụ N cần nguồn, viết lại theo nguồn đã kiểm ngày 4/12/2026.
 // Sinh tự động bằng gen-quick-fixes.py, không sửa tay.
 export type FixGroup = "suco" | "nha" | "tien" | "so" | "an" | "suckhoe" | "viec" | "giat" | "noi" | "di" | "giayto" | "mua";
-export type FixOpen = { app: string; view?: string; via?: 'life'; label: string };
+export type FixOpen = { app: string; view?: string; via?: 'life'; label: string; draft?: string };
 export type FixSource = { label: string; url: string };
 export type QuickFix = { ref: string; title: string; group: FixGroup; app: string | null; care: boolean; covered: boolean; steps: string[]; light: string; outcome: string; caution: string; open?: FixOpen; tags?: string[]; checked?: string; sources?: FixSource[] };
 export const FIX_REVIEWED_AT = '2026-12-04';

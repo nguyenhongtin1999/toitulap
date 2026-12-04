@@ -1445,7 +1445,18 @@ export function normalizeArticleState(_id: string, day: string | null, data: unk
 }
 
 // Giai đoạn 11.1 · Gỡ rối nhanh: bài đã lưu, bước đã làm và ngày đánh dấu đã xử lý (chỉ mã bài, không có nội dung riêng).
-export type FixState = { saved: boolean; steps: number[]; doneOn: string | null };
+// GĐ11.6 · Làm tiếp: ngày hẹn làm tiếp do người dùng chọn ("continue") hoặc ngày hỏi lại khi đang chờ phản hồi ("waiting"),
+// và ngày gần nhất tích bước. Không lưu nội dung tin nhắn, số tiền hay dữ liệu của công cụ.
+export type FixFollow = { kind: 'continue' | 'waiting'; on: string; since: string };
+export type FixState = { saved: boolean; steps: number[]; doneOn: string | null; follow?: FixFollow | null; touchedOn?: string | null };
+export const FIX_FOLLOW_MAX_DAYS = 60;
+const dayGap = (from: string, to: string) => (Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000;
+export function normalizeFixFollow(value: unknown): FixFollow | null | undefined {
+  if (value == null) return null;
+  if (!obj(value) || (value.kind !== 'continue' && value.kind !== 'waiting') || !validDay(value.on) || !validDay(value.since)) return undefined;
+  const gap = dayGap(value.since, value.on);
+  return gap >= 0 && gap <= FIX_FOLLOW_MAX_DAYS ? { kind: value.kind, on: value.on, since: value.since } : undefined;
+}
 export const FIX_STATE_ID = /^fx-(?:r\d{2}-\d{2}|n\d{3})$/;
 export const FIX_STEP_MAX = 8;
 export function normalizeFixState(_id: string, day: string | null, data: unknown): FixState | null {
@@ -1453,8 +1464,9 @@ export function normalizeFixState(_id: string, day: string | null, data: unknown
   const steps = data.steps as unknown[];
   if (!steps.every(s => Number.isInteger(s) && (s as number) >= 0 && (s as number) < FIX_STEP_MAX) || new Set(steps).size !== steps.length) return null;
   const doneOn = data.doneOn == null ? null : validDay(data.doneOn) ? data.doneOn : undefined;
-  if (doneOn === undefined || (!data.saved && !steps.length && doneOn === null)) return null;
-  return { saved: data.saved, steps: (steps as number[]).slice().sort((a, b) => a - b), doneOn };
+  const follow = normalizeFixFollow(data.follow), touchedOn = data.touchedOn == null ? null : validDay(data.touchedOn) ? data.touchedOn : undefined;
+  if (doneOn === undefined || follow === undefined || touchedOn === undefined || (!data.saved && !steps.length && doneOn === null && !follow)) return null;
+  return { saved: data.saved, steps: (steps as number[]).slice().sort((a, b) => a - b), doneOn, ...(follow ? { follow } : {}), ...(touchedOn ? { touchedOn } : {}) };
 }
 
 // Giai đoạn 11.2 · Phiếu kết quả của một bài gỡ rối: phần người dùng điền theo mẫu (ô điền, ô tích, lựa chọn).
@@ -1777,7 +1789,7 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
   },
   fixes: {
     kinds: {
-      fix: { idPattern: FIX_STATE_ID, maxItems: 300, maxBytes: 120, normalize: normalizeFixState },
+      fix: { idPattern: FIX_STATE_ID, maxItems: 300, maxBytes: 240, normalize: normalizeFixState },
       slip: { idPattern: SLIP_STATE_ID, maxItems: 200, maxBytes: 9000, normalize: normalizeSlipState },
     },
   },

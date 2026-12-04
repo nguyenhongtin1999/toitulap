@@ -13,7 +13,7 @@ import { APP_QUICK_ACTIONS } from '../lib/app-quick-actions.ts';
 import { APP_LIBRARY_GROUPS } from '../lib/app-library.ts';
 import { LIFE_BOOK_LABELS } from '../lib/life-backup.ts';
 import { checkLifeChange, normalizeFixState } from '../lib/life-spaces.ts';
-import { filterFixes, findQuickFixes, fixChange, fixStateId, fixStates, fixSummary, fixesForApp, parseFixLaunch, toggleFixDone, toggleFixSaved, toggleFixStep, emptyFixState, NO_FIX_FILTER } from '../lib/quick-fixes.ts';
+import { FOLLOW_CHOICES, addDays, clearFixFollow, filterFixes, findQuickFixes, fixChange, fixFollowsDue, fixStateId, fixStates, fixSummary, fixesForApp, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, emptyFixState, NO_FIX_FILTER } from '../lib/quick-fixes.ts';
 
 const N_CHECKED = ['N004', 'N006', 'N007', 'N014', 'N016', 'N026', 'N027', 'N028'];
 const HIGH = ['R05-04', 'R09-03', 'R09-04', 'R10-02', 'R11-03', 'R13-02', 'R17-02', 'R17-03', 'R18-03', 'R19-01', 'R19-02', 'R20-04', 'R20-05', 'R21-02', 'R22-01', 'R22-05'];
@@ -150,4 +150,47 @@ test('Ứng dụng Gỡ rối có lối vào: thư viện, tác vụ nhanh, Cò 
   assert.equal(LIFE_BOOK_LABELS.fixes, 'Gỡ rối nhanh');
   assert.match(src('lib/assistant-catalog.mjs'), /app\('fixes','Gỡ rối nhanh'/);
   assert.match(src('components/app-quick-action-panel.tsx'), /app\.id==='fixes'\?0:fixesForApp\(app\.id\)\.length/);
+});
+
+test('Làm tiếp (GĐ11.6): chỉ việc đã hẹn và đến ngày mới lên Hôm nay; không lưu nội dung riêng', () => {
+  const fix = QUICK_FIXES.find(f => f.ref === 'N014'), other = QUICK_FIXES.find(f => f.ref === 'R06-02');
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.deepEqual(FOLLOW_CHOICES.map(c => [c.kind, c.days]), [['continue', 1], ['continue', 7], ['waiting', 3]]);
+  // Hẹn hỏi lại sau 3 ngày: lưu được, chưa đến ngày thì không hiện.
+  let s = setFixFollow(emptyFixState(), 'waiting', 3, '2026-12-04');
+  assert.deepEqual(s.follow, { kind: 'waiting', on: '2026-12-07', since: '2026-12-04' });
+  const change = fixChange(fix, s);
+  assert.deepEqual(change.data, { saved: false, steps: [], doneOn: null, follow: { kind: 'waiting', on: '2026-12-07', since: '2026-12-04' } });
+  assert.equal(checkLifeChange('fixes', change).ok, true);
+  const states = fixStates([change]);
+  assert.equal(fixFollowsDue(states, '2026-12-06').length, 0);
+  const due = fixFollowsDue(states, '2026-12-09');
+  assert.equal(due.length, 1); assert.equal(due[0].late, 2); assert.equal(due[0].fix.ref, 'N014');
+  // Dời sang mai giữ loại hẹn và ngày bắt đầu chờ; xong việc thì bỏ hẹn; bỏ hẹn thì bản ghi trống bị xoá.
+  assert.deepEqual(snoozeFixFollow(s, '2026-12-09').follow, { kind: 'waiting', on: '2026-12-10', since: '2026-12-04' });
+  const done = toggleFixDone(s, '2026-12-08');
+  assert.equal(done.follow, undefined); assert.equal(done.doneOn, '2026-12-08');
+  assert.equal(fixFollowsDue(fixStates([fixChange(fix, { ...s, doneOn: '2026-12-08' })]), '2026-12-09').length, 0);
+  assert.deepEqual(fixChange(fix, clearFixFollow(s)), { id: 'fx-n014', deleted: true });
+  // Bản ghi cũ (không có follow) vẫn đọc được; follow sai bị từ chối.
+  assert.deepEqual(normalizeFixState('fx-n014', null, { saved: true, steps: [0], doneOn: null }), { saved: true, steps: [0], doneOn: null });
+  for (const follow of [{ kind: 'later', on: '2026-12-07', since: '2026-12-04' }, { kind: 'waiting', on: '2026-12-01', since: '2026-12-04' }, { kind: 'waiting', on: '2027-03-01', since: '2026-12-04' }, { kind: 'waiting', on: '2026-12-07' }])
+    assert.equal(normalizeFixState('fx-n014', null, { saved: false, steps: [], doneOn: null, follow }), null, JSON.stringify(follow));
+  assert.equal(normalizeFixState('fx-n014', null, { saved: true, steps: [], doneOn: null, touchedOn: 'hôm qua' }), null);
+  // Đang làm dở: có bước, có hẹn hoặc phiếu đang điền; bài đã xong thì không tính. Bài có hẹn xếp trước.
+  const stepped = toggleFixStep(emptyFixState(), 1, other.steps.length, '2026-12-04');
+  assert.equal(stepped.touchedOn, '2026-12-04');
+  const all = fixStates([fixChange(other, stepped), change]);
+  const slips = new Map([['fs-r03-01', { values: ['500.000'], checks: [], choices: [-1], updatedOn: '2026-12-03' }]]);
+  assert.deepEqual(fixesInProgress(all, slips).map(p => [p.fix.ref, p.tab]), [['N014', 'steps'], ['R06-02', 'steps'], ['R03-01', 'slip']]);
+  assert.equal(fixesInProgress(new Map([[fixStateId(other), { ...stepped, doneOn: '2026-12-04' }]]), new Map()).length, 0);
+  // Lời hỏi lại: chỉ là bản nháp có chỗ để người dùng điền.
+  const d = followDraft(fix, s.follow);
+  assert.equal(d.scenario, 'landlord'); assert.match(d.text, /\[việc\][^]*4\/12/);
+  assert.equal(followDraft(other, s.follow).scenario, 'support');
+  // Gắn vào Hôm nay và Soạn lời.
+  assert.match(src('components/today-life-cards.tsx'), /<FixFollowTodayCard today=\{today\} onOpen=\{onOpenApp\} \/>/);
+  assert.match(src('components/fixes-today.tsx'), /fixFollowsDue\(fixStates\(space\.items\), today\)/);
+  assert.match(src('components/fixes-today.tsx'), /if \(!space\.ready \|\| !due\.length\) return null;/);
+  assert.match(src('app/page.tsx'), /if\(target\.app==='message'&&target\.draft\)\{openMiniApp\('message'/);
 });

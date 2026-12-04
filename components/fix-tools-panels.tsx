@@ -1,8 +1,8 @@
 'use client';
 // Gỡ rối nhanh (GĐ11.2): công cụ tính/biểu mẫu/chọn tình huống và phiếu kết quả của một bài.
 import { useMemo, useState } from 'react';
-import { Check, ClipboardCopy, Eraser, Save, ShieldAlert } from 'lucide-react';
-import { runTool, toolResultText, type FixTool } from '../lib/fix-tools';
+import { ArrowRightLeft, Check, ClipboardCopy, Eraser, MessageSquareText, Save, ShieldAlert, X } from 'lucide-react';
+import { runTool, toolResultText, type FixTool, type ToolHandoff } from '../lib/fix-tools';
 import { fitSlip, pickSlipChoice, setSlipValue, slipEmpty, slipProgress, slipText, toggleSlipCheck, type ParsedSlip } from '../lib/fix-slips';
 import type { SlipState } from '../lib/life-spaces';
 
@@ -11,8 +11,13 @@ async function copy(text: string, notify: (message: string) => void, done: strin
   catch { notify('Chưa sao chép được. Bạn có thể chạm giữ để chọn chữ.'); }
 }
 
-export function FixToolPanel({ tool, today, notify }: { tool: FixTool; today: string; notify: (message: string) => void }) {
-  const [values, setValues] = useState<Record<string, string>>({});
+// Dữ liệu điền sẵn từ bài khác chỉ nằm trong bộ nhớ của màn hình này; người dùng kiểm tra rồi giữ hoặc bỏ.
+export type ToolPrefill = { from: string; values: Record<string, string>; note: string };
+export function FixToolPanel({ tool, today, notify, prefill, onHandoff, onDraft, onDropPrefill }: { tool: FixTool; today: string; notify: (message: string) => void; prefill?: ToolPrefill | null; onHandoff?: (handoff: ToolHandoff) => void; onDraft?: (draft: { scenario: string; text: string }) => void; onDropPrefill?: () => void }) {
+  const known = tool.kind === 'calc' ? new Set(tool.fields.map(f => f.key)) : new Set<string>();
+  const seed = prefill ? Object.fromEntries(Object.entries(prefill.values).filter(([k, v]) => known.has(k) && v.trim())) : {};
+  const [values, setValues] = useState<Record<string, string>>(seed);
+  const [filled, setFilled] = useState<string[]>(Object.keys(seed));
   const [pick, setPick] = useState<number | null>(null);
   const result = useMemo(() => tool.kind === 'calc' ? runTool(tool, values, today) : null, [tool, values, today]);
   if (tool.kind === 'select') return <section className="fix-tool" aria-label="Chọn tình huống">
@@ -20,7 +25,9 @@ export function FixToolPanel({ tool, today, notify }: { tool: FixTool; today: st
     <div className="fix-tool-options" role="group" aria-label={tool.question}>{tool.options.map((option, i) => <button type="button" key={option} aria-pressed={pick === i} onClick={() => setPick(pick === i ? null : i)}>{pick === i && <Check size={15} aria-hidden="true" />}{option}</button>)}</div>
     {pick !== null ? <div className="fix-tool-result" role="status"><p>{tool.outcomes[pick]}</p><small>{tool.note}</small></div> : <p className="fix-tool-wait">Chọn một dòng gần với bạn nhất để xem cách làm.</p>}
   </section>;
+  const unfill = () => { setValues(v => Object.fromEntries(Object.entries(v).filter(([k]) => !filled.includes(k)))); setFilled([]); onDropPrefill?.(); notify('Đã bỏ phần điền sẵn.'); };
   return <section className="fix-tool" aria-label="Công cụ">
+    {prefill && filled.length > 0 && <div className="fix-prefill" role="status"><ArrowRightLeft size={16} aria-hidden="true" /><p><strong>Điền sẵn từ “{prefill.from}”</strong>{prefill.note} Kiểm tra lại trước khi dùng.</p><button type="button" className="life-text-button" onClick={unfill}><X size={15} aria-hidden="true" />Bỏ điền sẵn</button></div>}
     <div className="fix-tool-fields">{tool.fields.map(field => <label key={field.key} className={field.type === 'textarea' ? 'wide' : undefined}>
       <span>{field.label}{field.optional ? ' (tuỳ chọn)' : ''}</span>
       <span className="fix-tool-input">{field.type === 'textarea'
@@ -33,7 +40,11 @@ export function FixToolPanel({ tool, today, notify }: { tool: FixTool; today: st
       {result.rows && <dl>{result.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       {result.body && <pre>{result.body}</pre>}
       <small>{result.details}</small>
-      <button type="button" className="life-text-button" onClick={() => void copy(toolResultText(result), notify, 'Đã sao chép kết quả.')}><ClipboardCopy size={15} aria-hidden="true" />Sao chép kết quả</button>
+      <div className="fix-tool-actions">
+        <button type="button" className="life-text-button" onClick={() => void copy(toolResultText(result), notify, 'Đã sao chép kết quả.')}><ClipboardCopy size={15} aria-hidden="true" />Sao chép kết quả</button>
+        {result.draft && onDraft && <button type="button" className="life-text-button" onClick={() => onDraft(result.draft!)}><MessageSquareText size={15} aria-hidden="true" />Sửa trong Soạn lời</button>}
+      </div>
+      {result.handoff && onHandoff && <button type="button" className="life-secondary full fix-handoff" onClick={() => onHandoff(result.handoff!)}><ArrowRightLeft size={16} aria-hidden="true" />{result.handoff.label}</button>}
     </div> : <p className="fix-tool-wait">Nhập đủ các ô để xem kết quả. Số mờ trong ô chỉ là ví dụ.</p>}
     <p className="fix-tool-note">{tool.note} Số liệu chỉ dùng trên máy này, không được lưu.</p>
   </section>;
