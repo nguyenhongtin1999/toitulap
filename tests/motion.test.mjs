@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SPRINGS, css, springAt, springLinear } from '../scripts/motion-springs.mjs';
+import { balanceRanges, balanceSeries, sparkPath } from '../lib/wallet-widget.ts';
+import { agendaNowY } from '../lib/day-blocks.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -62,4 +64,57 @@ test('Widget Motionary đợt 1: ly nước, vòng thói quen, hoa thở, mặt 
   assert.match(widgets, /new IntersectionObserver/); assert.match(widgets, /prefers-reduced-motion: reduce/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
   assert.match(src('app/layout.tsx'), /import '\.\/motion-widgets\.css';/); assert.match(src('web-pages/app-styles.ts'), /import "\.\.\/app\/motion-widgets\.css";/);
+});
+
+test('Thẻ số dư (Live Balance Card): đường dự tính chỉ dựa trên số dư và lịch thu chi đã nhập', () => {
+  assert.deepEqual(balanceRanges('2026-12-04', null).map(r => r.label), ['7 ngày', '14 ngày', '30 ngày']);
+  assert.deepEqual(balanceRanges('2026-12-04', '2026-12-31').at(-1), { id: 'end', label: 'Cả kỳ', days: 27 });
+  assert.equal(balanceRanges('2026-12-04', '2026-12-04').length, 3);
+  const projection = [{ day: '2026-12-10', balance: 7_000_000 }, { day: '2026-12-06', balance: 9_000_000 }, { day: '2026-12-25', balance: 12_000_000 }];
+  const week = balanceSeries(10_000_000, projection, '2026-12-04', 7);
+  assert.equal(week.points.length, 8); assert.equal(week.points[0].value, 10_000_000);
+  assert.equal(week.points[2].value, 9_000_000); assert.equal(week.end, '2026-12-11');
+  assert.equal(week.last, 7_000_000); assert.equal(week.diff, -3_000_000); assert.equal(week.percent, -30); assert.equal(week.moves, true);
+  const month = balanceSeries(10_000_000, projection, '2026-12-04', 30);
+  assert.equal(month.last, 12_000_000); assert.equal(month.percent, 20);
+  // Không có khoản nào trong khoảng xem: đường phẳng, không bày phần trăm thay đổi.
+  const flat = balanceSeries(10_000_000, [], '2026-12-04', 7);
+  assert.equal(flat.moves, false); assert.ok(flat.points.every(p => p.value === 10_000_000));
+  assert.equal(balanceSeries(0, projection, '2026-12-04', 7).percent, null);
+  const path = sparkPath(week.points.map(p => p.value), 280, 64);
+  assert.match(path.line, /^M0\.0,/); assert.match(path.area, / Z$/); assert.equal(path.tip.x, 280);
+  assert.ok(path.tip.y > 32, 'số dư giảm thì đầu đường nằm thấp');
+  assert.equal(sparkPath([5, 5, 5], 280, 64).tip.y, 32);
+});
+
+test('Lịch trong ngày (Day Agenda): đường bây giờ đi theo giờ thật, kể cả khi một khung đang mở rộng', () => {
+  const spans = [{ start: '08:00', end: '09:00' }, { start: '10:00', end: null }, { start: '13:00', end: '14:00' }];
+  const even = [46, 46, 46];
+  assert.equal(agendaNowY(spans, even, 8 * 60 + 30), 23);
+  assert.equal(agendaNowY(spans, even, 10 * 60 + 15), 52 + 23);
+  assert.ok(agendaNowY(spans, even, 9 * 60 + 30) > 46 && agendaNowY(spans, even, 9 * 60 + 30) < 52);
+  assert.ok(agendaNowY(spans, even, 7 * 60) <= 0);
+  assert.equal(agendaNowY(spans, even, 23 * 60), 46 * 3 + 6 * 2 + 4);
+  // Khung thứ hai mở rộng 82, các khung khác co 28: đường vẫn ở giữa khung đang diễn ra.
+  assert.equal(agendaNowY(spans, [28, 82, 28], 10 * 60 + 15), 34 + 41);
+  assert.equal(agendaNowY([], [], 600), 0);
+
+  const plan = src('components/motion-widgets-plan.tsx'), css = src('app/motion-widgets.css');
+  assert.match(plan, /MIT, © 2026 Feiyu \(Alan\) Chang/);
+  for (const name of ['LiveBalanceWidget', 'DayAgendaWidget']) assert.match(plan, new RegExp(`export function ${name}\\(`), name);
+  assert.match(plan, /const NORMAL = 46, OPEN = 82, SQUEEZED = 28;/);
+  for (const spring of ['flip', 'pill', 'agenda']) assert.match(css, new RegExp(`var\\(--mo-${spring},ease\\)`), spring);
+  assert.match(css, /\.mw-balance\[data-flipped\] \.mw-balance-inner\{transform:rotateY\(180deg\)\}/);
+  assert.match(css, /animation:mw-draw \.7s ease-out/);
+  // Ví: chưa có số dư vẫn mời nhập như cũ; đã có thì thẻ số dư lấy đúng số liệu và vẫn mở được ô sửa.
+  const wallet = src('components/wallet-workspace.tsx');
+  assert.match(wallet, /\{s\.budget\.balance===null\?<><div className="wallet-genz-balance-paper">/);
+  assert.match(wallet, /<LiveBalanceWidget balance=\{s\.budget\.balance\} hidden=\{privateAmounts\} format=\{money\} today=\{today\} end=\{f\.end\|\|null\} projection=\{s\.projection\} onToggleHidden=\{\(\)=>setPrivateAmounts\(!privateAmounts\)\} onEdit=\{\(\)=>edit\('balance'\)\}/);
+  // Hôm nay: một chạm vẫn đánh dấu xong qua blockToggle, vẫn mở được trình xếp khung giờ.
+  const blocks = src('components/day-blocks.tsx');
+  assert.match(blocks, /<DayAgendaWidget today=\{today\} now=\{now\}/);
+  assert.match(blocks, /onToggle=\{id => \{ const row = rows\.find\(r => r\.id === id\); if \(row\) toggle\(row\); \}\} onOpenPlanner=\{\(\) => setOpen\(today\)\}/);
+  assert.match(css, /\.mw-agenda-block\[data-past\]\{opacity:\.55\}/);
+  // Giảm chuyển động (hệ thống hoặc tuỳ chọn trong app): lật, trượt và giãn khung đổi ngay.
+  for (const gate of ['@media (prefers-reduced-motion: reduce){.mw-balance-inner,.mw-range-pill,.mw-agenda-block', 'html[data-reduce-motion="true"] :is(.mw-balance-inner,.mw-range-pill,.mw-agenda-block']) assert.ok(css.includes(gate), gate);
 });

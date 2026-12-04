@@ -82,3 +82,21 @@ export function blockStats(items: readonly LifeItem[]) {
   const blocks = items.filter(i => i.kind === 'block').map(i => i.data as unknown as TimeBlock);
   return { total: blocks.length, done: blocks.filter(b => b.done).length, days: new Set(items.filter(i => i.kind === 'block').map(i => i.day)).size };
 }
+
+// Lịch dạng Day Agenda (Motionary): vị trí dọc của đường "bây giờ" theo chiều cao từng khung (đã giãn/co).
+// Trong một khung thì theo tỉ lệ thời gian đã qua của khung; giữa hai khung thì theo khoảng trống giữa chúng.
+export function agendaNowY(spans: readonly Span[], heights: readonly number[], now: number, gap = 6) {
+  if (!spans.length) return 0;
+  const tops: number[] = [];
+  let y = 0;
+  for (const h of heights) { tops.push(y); y += h + gap; }
+  const total = y - gap, dayEnd = Math.max(...spans.map(spanEnd)) + 30;
+  let prevEnd = toMin(spans[0]!.start) - 30, prevBottom = -4;
+  for (let i = 0; i < spans.length; i++) {
+    const s = toMin(spans[i]!.start), e = spanEnd(spans[i]!);
+    if (now < s) return prevBottom + (tops[i]! - prevBottom) * Math.max(0, (now - prevEnd) / Math.max(s - prevEnd, 1));
+    if (now < e) return tops[i]! + heights[i]! * ((now - s) / Math.max(e - s, 1));
+    prevEnd = Math.max(prevEnd, e); prevBottom = Math.max(prevBottom, tops[i]! + heights[i]!);
+  }
+  return prevBottom + (total + 4 - prevBottom) * Math.min((now - prevEnd) / Math.max(dayEnd - prevEnd, 1), 1);
+}

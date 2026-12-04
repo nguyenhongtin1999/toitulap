@@ -19,6 +19,7 @@ import {billRemaining} from '../lib/wallet-budget.mjs';
 import {walletView,walletInsights,searchWallet} from '../lib/wallet-os.mjs';
 import {WALLET_APPS,WALLET_GUIDES,PAYDAY_GUIDES,type WalletTool,type WalletGuide} from '../content/wallet-guides';
 import {WalletIllustration,WalletDeskArt,WalletSticker} from './wallet-genz-art';
+import {LiveBalanceWidget} from './motion-widgets-plan';
 import {WalletGenZHeading,WalletGenZTools,WalletGenZGuides,WalletGenZGuideCover} from './wallet-genz';
 
 export type WalletView='home'|WalletTool;
@@ -51,10 +52,10 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
  const home=<>
   <section className="wallet-os-balance"><div className="wallet-os-balance-top"><span className="wallet-genz-tag">VÍ TỰ LẬP</span><button aria-label={privateAmounts?'Hiện số tiền trên widget':'Ẩn số tiền trên widget'} aria-pressed={privateAmounts} onClick={()=>setPrivateAmounts(!privateAmounts)}>{privateAmounts?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>
    <div className="wallet-genz-balance-heading"><div><h2>Tiền rõ.<br/>Đầu nhẹ<span>.</span></h2><p>Từ những khoản bạn ghi.</p></div><div className="wallet-genz-desk"><WalletDeskArt/><WalletSticker/></div></div>
-   <div className="wallet-genz-balance-paper"><span className="wallet-balance-label">Tiền thực có của bạn</span>
+   {s.budget.balance===null?<><div className="wallet-genz-balance-paper"><span className="wallet-balance-label">Tiền thực có của bạn</span>
    {s.budget.balance===null?<button className="wallet-os-start" onClick={()=>edit('balance')}><Plus size={20}/>Nhập số tiền hiện có</button>:<button className="wallet-os-hero-value wallet-os-value" aria-label="Sửa số tiền hiện có" onClick={()=>edit('balance')}>{amount(s.budget.balance)}</button>}
    <div className="wallet-balance-foot"><span>{f.end?`Kỳ đến ${shortDate(f.end)}`:'Chưa chọn ngày cuối kỳ'}</span><button onClick={()=>edit('balance')}>Chỉnh sửa<ArrowUpRight size={14}/></button></div></div>
-   <div className="wallet-os-balance-metrics"><div><span>Cần dành riêng</span><strong className="wallet-os-value">{amount(s.budget.reserved)}</strong></div><div><span>{s.budget.remaining!==null&&s.budget.remaining<0?'Còn thiếu':'Còn chưa phân'}</span><strong className={`wallet-os-value${s.budget.remaining!==null&&s.budget.remaining<0?' money-negative':''}`}>{s.budget.remaining===null&&f.budget?.activeId?(privateAmounts?'••••':'Chờ đối chiếu'):amount(s.budget.remaining===null?null:Math.abs(s.budget.remaining))}</strong></div></div>
+   <div className="wallet-os-balance-metrics"><div><span>Cần dành riêng</span><strong className="wallet-os-value">{amount(s.budget.reserved)}</strong></div><div><span>{s.budget.remaining!==null&&s.budget.remaining<0?'Còn thiếu':'Còn chưa phân'}</span><strong className={`wallet-os-value${s.budget.remaining!==null&&s.budget.remaining<0?' money-negative':''}`}>{s.budget.remaining===null&&f.budget?.activeId?(privateAmounts?'••••':'Chờ đối chiếu'):amount(s.budget.remaining===null?null:Math.abs(s.budget.remaining))}</strong></div></div></>:<LiveBalanceWidget balance={s.budget.balance} hidden={privateAmounts} format={money} today={today} end={f.end||null} projection={s.projection} onToggleHidden={()=>setPrivateAmounts(!privateAmounts)} onEdit={()=>edit('balance')} back={{reserved:amount(s.budget.reserved),remainingLabel:s.budget.remaining!==null&&s.budget.remaining<0?'Còn thiếu':'Còn chưa phân',remaining:s.budget.remaining===null&&f.budget?.activeId?(privateAmounts?'••••':'Chờ đối chiếu'):amount(s.budget.remaining===null?null:Math.abs(s.budget.remaining)),period:f.end?`Kỳ đến ${shortDate(f.end)}`:'Chưa chọn cuối kỳ',pending:s.pending.length}}/>}
   </section>
   <TetHomeCard onOpen={()=>open('tet')}/>
   <LedgerHomeCard onOpen={()=>open('ledger')}/>

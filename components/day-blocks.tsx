@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CalendarRange, Check, ChevronRight, LayoutTemplate, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
+import { DayAgendaWidget } from './motion-widgets-plan';
 import { useLifeSpace } from './use-life-space';
 import { habitViews } from '../lib/habits';
 import { choreViews } from '../lib/chores';
@@ -43,11 +44,8 @@ export function DayBlocksCard({ today }: { today: string }) {
   return <section className="today-daily-card day-blocks-card" aria-labelledby="day-blocks-title">
     <header><span id="day-blocks-title"><CalendarRange size={17} aria-hidden="true" />Khung giờ hôm nay</span><strong>{done}/{rows.length}</strong></header>
     {(current || next) && <p className="day-blocks-now">{current ? <>Đang diễn ra: <b>{current.data.title}</b>{current.data.end ? ` đến ${current.data.end}` : ''}</> : <>Tiếp theo lúc {next!.data.start}: <b>{next!.data.title}</b></>}</p>}
-    <ul>{rows.map(row => <li key={row.id} data-now={row.id === current?.id || undefined}>
-      <button type="button" className="today-daily-check" aria-pressed={row.data.done} aria-label={`${row.data.done ? 'Bỏ đánh dấu' : 'Đánh dấu xong'} ${row.data.title}`} onClick={() => toggle(row)}><Check size={15} aria-hidden="true" /></button>
-      <span>{row.data.title}<small className="today-daily-sub">{span(row.data)}{row.data.source !== 'custom' ? ` · ${BLOCK_SOURCE_LABELS[row.data.source]}` : ''}</small></span>
-    </li>)}</ul>
-    <button type="button" className="today-daily-open" onClick={() => setOpen(today)}>Xếp khung giờ<ChevronRight size={16} aria-hidden="true" /></button>
+    <DayAgendaWidget today={today} now={now} rows={rows.map(row => ({ id: row.id, title: row.data.title, start: row.data.start, end: row.data.end, done: row.data.done, source: row.data.source, sourceLabel: BLOCK_SOURCE_LABELS[row.data.source] }))}
+      onToggle={id => { const row = rows.find(r => r.id === id); if (row) toggle(row); }} onOpenPlanner={() => setOpen(today)} />
     {notice && <p className="day-visually-hidden" role="status">{notice}</p>}
     {sheet}
   </section>;

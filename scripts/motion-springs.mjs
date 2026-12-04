@@ -43,6 +43,9 @@ export const SPRINGS = [
   ['fill', 0.35, 0.75, 'inputs.todo-check: vòng tròn đổ đầy', 'cubic-bezier(.3,1.3,.6,1)'],
   ['stamp', 0.4, 0.7, 'inputs.todo-check: dấu tích đóng xuống 180% → 100%', 'cubic-bezier(.3,1.4,.6,1)'],
   ['bouncy', 0.5, 0.7, 'inputs.checkbox-draw, feedback.success-check: nén rồi bật lại', 'cubic-bezier(.3,1.45,.6,1)'],
+  ['pill', 0.4, 0.8, 'showcase.finance-card: viên chọn khoảng thời gian trượt', 'cubic-bezier(.25,1.2,.5,1)'],
+  ['flip', 0.6, 0.78, 'showcase.finance-card: lật thẻ 180°', 'cubic-bezier(.3,1.25,.55,1)'],
+  ['agenda', 0.45, 0.78, 'showcase.calendar-agenda: khung giờ giãn ra, khung khác co lại', 'cubic-bezier(.3,1.25,.55,1)'],
 ];
 
 export function css() {
