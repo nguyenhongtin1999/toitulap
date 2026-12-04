@@ -23,6 +23,7 @@ import { RecurringRunner } from './cash-plan-panels';
 import { SickTodayCard } from './health-more';
 import { MealTodayCard } from './home-more';
 import { FixFollowTodayCard } from './fixes-today';
+import { HabitRingWidget } from './motion-widgets';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
@@ -51,8 +52,8 @@ export function TodayDailyCards({ onOpenApp, today, onOpenHabits, onOpenChores, 
     <GrowthTodayCard today={today} onOpen={onOpenGrowth} />
     <ReflectTodayCard today={today} onOpen={view => onOpenReflect(view)} />
     <SelfScoreTodayCard today={today} onOpen={onOpenProgress} />
-    {habitList.length ? <div className="today-daily-card">
-      <header><span><Repeat size={17} aria-hidden="true" />Thói quen hôm nay</span><strong>{done}/{habitList.length}</strong></header>
+    {habitList.length ? <div className="today-daily-card habits-today">
+      <HabitRingWidget done={done} total={habitList.length} best={Math.max(0, ...habitList.map(view => view.streak))} onOpen={onOpenHabits} />
       <ul>{habitList.map(view => <li key={view.id} data-tone={view.habit.tone}>
         <button type="button" className="today-daily-check" aria-pressed={view.doneToday} aria-label={`${view.doneToday ? 'Bỏ đánh dấu' : 'Đánh dấu đã làm'} ${view.habit.name}`} onClick={() => say(habits.apply([toggleCheck(view.id, today, view.doneToday)]), view.doneToday ? `Đã bỏ đánh dấu “${view.habit.name}”.` : `Đã đánh dấu “${view.habit.name}”.`)}>{view.doneToday && <Check size={16} strokeWidth={3} aria-hidden="true" />}</button>
         <span>{view.habit.name}</span>{view.streak > 0 && <small><Flame size={13} aria-hidden="true" />{view.streak}</small>}

@@ -1,7 +1,8 @@
 'use client';
+import { WaterGlassWidget } from './motion-widgets';
 import { ArticleLink } from './life-article';
 import { useMemo, useState } from 'react';
-import { BatteryMedium, ChevronRight, Droplets, Plus, Undo2 } from 'lucide-react';
+import { BatteryMedium, ChevronRight, Droplets, Undo2 } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
 import { useLife } from './life-workspace';
@@ -44,14 +45,13 @@ export function WaterEnergyPanel({ items, today, apply }: { items: readonly Life
   const [shown, setShown] = useWellnessCardShown();
   const todayMl = waterOn(water.rows, today), energy = energyOn(items, today);
   const low = (Object.entries(week.byPart) as [EnergyPart, number | null][]).filter(([, v]) => v !== null).sort((a, b) => a[1]! - b[1]!)[0];
-  const add = (amount: number, done: string) => setMessage(water.add(today, amount) ? done : 'Chưa lưu được nước uống. Kiểm tra trạng thái lưu của Ăn uống.');
+  const add = (amount: number, done: string) => { const ok = !!water.add(today, amount); setMessage(ok ? done : 'Chưa lưu được nước uống. Kiểm tra trạng thái lưu của Ăn uống.'); return ok; };
   return <section aria-label="Nước và năng lượng">
     {legacy.length > 0 && <div className="records-card"><p className="life-caption">Có {legacy.filter(l => l.day).length} ngày nước đã ghi ở bản trước của tab này. Nước giờ dùng chung sổ với app Ăn uống.</p>
       <button type="button" className="life-secondary" onClick={() => { if (water.move(legacy) && apply(legacy.map(l => ({ id: l.id, deleted: true as const })), 'Đã chuyển sang sổ nước chung.')) setMessage(''); }}>Chuyển sang sổ nước chung</button></div>}
     <div className="records-card water-card">
-      <header className="water-head"><Droplets size={20} aria-hidden="true" /><span><small>Nước hôm nay</small><strong>{ml(todayMl)} <em>/ {ml(week.goal)}</em></strong></span></header>
-      <i className="ledger-bar water-bar"><b style={{ width: Math.min(100, Math.round(todayMl / week.goal * 100)) + '%' }} /></i>
-      <div className="water-actions"><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => add(250, 'Đã cộng 250 ml.')}><Plus size={15} aria-hidden="true" />1 ly · 250 ml</button><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => add(500, 'Đã cộng 500 ml.')}><Plus size={15} aria-hidden="true" />1 chai · 500 ml</button><button type="button" className="life-text-button" disabled={!todayMl || !water.ready} onClick={() => add(-1, 'Đã bỏ lần ghi gần nhất.')}><Undo2 size={15} aria-hidden="true" />Bỏ lần vừa ghi</button></div>
+      <WaterGlassWidget ml={todayMl} goal={week.goal} disabled={!water.ready} onAdd={amount => add(amount, `Đã cộng ${amount} ml.`)} />
+      <div className="water-actions"><button type="button" className="life-text-button" disabled={!todayMl || !water.ready} onClick={() => add(-1, 'Đã bỏ lần ghi gần nhất.')}><Undo2 size={15} aria-hidden="true" />Bỏ lần vừa ghi</button></div>
       <button type="button" className="life-text-button" onClick={() => setGoalEdit(String(water.goalSet ? water.goal : ''))}>{water.goalSet ? 'Đổi mốc nước mỗi ngày' : 'Đặt mốc riêng (đang dùng 2.000 ml tham khảo)'}</button>
       <p className="life-caption">Dùng chung với mục Uống nước của app Ăn uống.</p>
     </div>
@@ -85,13 +85,12 @@ export function WaterEnergyTodayCard({ today, onOpen }: { today: string; onOpen:
   const part = partOfDay(new Date().getHours()), label = ENERGY_PARTS.find(([p]) => p === part)![1];
   const value = energyOn(items, today)?.[part] ?? null;
   const run = (change: LifeChange) => { const r = health.apply([change]); setNotice(r.ok ? '' : r.reason); };
-  const drink = (amount: number) => setNotice(water.add(today, amount) ? '' : 'Chưa lưu được nước uống.');
+  const drink = (amount: number) => { const ok = !!water.add(today, amount); setNotice(ok ? '' : 'Chưa lưu được nước uống.'); return ok; };
   // Khung nước chỉ hiện khi bạn đã đặt lịch uống nước trong Sổ sức khoẻ.
   const slots = items.some(i => i.id === 'wsch-settings') ? waterSlotView(items, water.goal, today, `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`) : null;
   return <section className="today-daily-card water-today" aria-labelledby="water-today-title">
     <header><span id="water-today-title"><Droplets size={17} aria-hidden="true" />Nước & năng lượng</span><strong>{ml(todayMl)}</strong></header>
-    <i className="ledger-bar water-bar" aria-hidden="true"><b style={{ width: Math.min(100, Math.round(todayMl / water.goal * 100)) + '%' }} /></i>
-    <div className="water-actions"><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => drink(250)}><Plus size={15} aria-hidden="true" />250 ml</button><button type="button" className="life-secondary" disabled={!water.ready} onClick={() => drink(500)}><Plus size={15} aria-hidden="true" />500 ml</button><small>Mốc {ml(water.goal)}</small></div>
+    <WaterGlassWidget ml={todayMl} goal={water.goal} disabled={!water.ready} onAdd={drink} />
     {slots && slots.next && <p className="life-caption water-next">Khung nước tiếp theo {slots.next.time} · khoảng {slots.next.ml} ml · đã xong {slots.done}/{slots.slots.length} khung</p>}
     {slots && !slots.next && <p className="life-caption water-next">Đủ các khung nước hôm nay.</p>}
     <EnergyRow label={label} value={value} onPick={v => run(setEnergy(items, today, part, v, new Date().getHours()))} />

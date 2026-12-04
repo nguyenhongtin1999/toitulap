@@ -94,6 +94,7 @@ import "./home-highlights.css";
 import "./app-library.css";
 import './wellbeing-clarity.css';
 import './privacy-information.css';
+import './motion-widgets.css';
 import './motion-springs.css';
 import './motion.css';
 

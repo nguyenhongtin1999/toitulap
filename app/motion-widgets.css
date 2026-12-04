@@ -1,0 +1,88 @@
+/* Widget theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations), MIT License,
+   Copyright (c) 2026 Feiyu (Alan) Chang. Kiểu "Signature" của bản gốc: thẻ tối bóng, viền mảnh, điểm nhấn cam. */
+.mw-card{--mw-accent:#FF8A1F;--mw-hot:#FF5A1F;--mw-soft:#FFB45C;--mw-lime:#C8F560;--mw-mint:#4FE3B0;--mw-ink:#0B0B0D;--mw-dim:rgb(255 255 255 / .55);position:relative;display:flex;gap:12px;padding:16px;border-radius:26px;background:linear-gradient(#222226,#17171A);color:#fff;box-shadow:0 12px 22px rgb(0 0 0 / .28);box-sizing:border-box;font-family:ui-rounded,"SF Pro Rounded",var(--font-geist-sans),system-ui,sans-serif;margin:2px 0 10px}
+.mw-card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(rgb(255 255 255 / .16),rgb(255 255 255 / .03));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.iphone-shell[data-theme="dark"] .mw-card{box-shadow:0 14px 22px rgb(0 0 0 / .45)}
+.mw-card button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.mw-eyebrow{display:flex;align-items:center;gap:6px;min-width:0;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;line-height:12px;color:var(--mw-dim);white-space:nowrap}
+.mw-eyebrow-icon{display:grid;color:var(--mw-accent)}.mw-spacer{flex:1}
+.mw-number{font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;display:inline-block}
+.mw-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 12px;border:0;border-radius:18px;background:linear-gradient(#8FDCFF,#4FA8FF);box-shadow:0 4px 8px rgb(79 168 255 / .4);color:var(--mw-ink)!important;font-size:13px;font-weight:700;white-space:nowrap}
+.mw-pill:disabled{opacity:.5}.mw-pill-ghost{background:rgb(255 255 255 / .1);box-shadow:none;color:#fff!important;height:34px;padding:0 18px}
+
+/* Water Glass Tracker */
+.mw-water{align-items:center;gap:16px}
+.mw-glass{position:relative;flex:0 0 auto;width:112px;height:172px;padding:0;border:0;background:none}
+.mw-glass canvas{position:absolute;inset:0;width:112px;height:172px}
+.mw-goal-line{position:absolute;left:12px;right:12px;height:10px;display:flex;align-items:center;gap:4px;color:rgb(255 255 255 / .75)}
+.mw-goal-line i{flex:1;border-top:1.2px dashed rgb(255 255 255 / .6)}
+.mw-water[data-reached] .mw-goal-line{color:rgb(11 11 13 / .7)}.mw-water[data-reached] .mw-goal-line i{border-color:rgb(11 11 13 / .55)}
+.mw-glass-shine{position:absolute;left:16.5px;top:24.7px;width:5px;height:106.6px;border-radius:2.5px;background:linear-gradient(rgb(255 255 255 / .34),rgb(255 255 255 / .02));transform:rotate(-4.6deg);pointer-events:none}
+.mw-drop{position:absolute;left:48px;top:-9px;width:16px;height:18px;display:grid;place-items:center;color:#7CC6FF;transform-origin:50% 100%;pointer-events:none}
+.mw-drop svg{margin:-3px}
+.mw-water-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.mw-water-value{display:flex;align-items:baseline;gap:3px}.mw-water-value strong{font-size:34px;line-height:41px}.mw-water-value small{font-size:12px;font-weight:700;color:var(--mw-dim)}
+.mw-water-goal{font-size:12px;font-weight:600;line-height:14px;color:var(--mw-dim);white-space:nowrap;transition:color .5s}
+.mw-water[data-reached] .mw-water-value strong,.mw-water[data-reached] .mw-water-goal{color:var(--mw-lime)}
+.mw-drops{display:grid;grid-template-columns:repeat(8,12px);column-gap:3px;row-gap:5px;min-height:13px;align-content:start}
+.mw-drops span{display:grid;place-items:center;width:12px;height:13px;color:rgb(255 255 255 / .14);transform:scale(.8);transition:transform .45s cubic-bezier(.3,1.6,.5,1),color .3s}
+.mw-drops span svg{flex-shrink:0;margin:-3px}
+.mw-drops span[data-on]{color:#5FC4FF;transform:none}.mw-water[data-reached] .mw-drops span[data-on]{color:var(--mw-lime)}
+.mw-water-actions{display:flex;gap:6px;flex-wrap:wrap}.mw-water-actions .mw-pill{flex:1;padding:0 8px}
+
+/* Daily Steps Ring → vòng thói quen */
+.mw-ring{flex-direction:column;align-items:stretch;gap:8px}
+.mw-ring-dial{position:relative;align-self:center;width:168px;height:168px;padding:0;border:0;background:none;border-radius:50%;transform-origin:50% 50%}
+.mw-ring-track{position:absolute;inset:20px;border-radius:50%;box-shadow:0 0 0 7px rgb(255 255 255 / .07),inset 0 0 0 7px rgb(255 255 255 / .07)}
+.mw-ring-dial canvas{position:absolute;inset:0;width:168px;height:168px;filter:drop-shadow(0 0 9px rgb(255 138 31 / .45))}
+.mw-ring-head{position:absolute;left:50%;top:50%;width:0;height:0}
+.mw-ring-head i{position:absolute;left:-7px;top:-71px;width:14px;height:14px;border-radius:50%;background:var(--mw-soft);box-shadow:3px 0 3px rgb(0 0 0 / .45)}
+.mw-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mw-ring-glyph{display:grid;height:18px;align-items:center;color:var(--mw-accent);transition:color .4s}
+.mw-ring[data-reached] .mw-ring-glyph{color:var(--mw-lime)}
+.mw-ring-center strong{font-size:32px;line-height:38px}.mw-ring-center strong small{font-size:16px;color:var(--mw-dim);font-weight:600}
+.mw-ring-pct{font-size:11px;font-weight:700;color:var(--mw-dim);font-variant-numeric:tabular-nums}
+.mw-ring-chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mw-lime);white-space:nowrap}
+.mw-ring-pulse{position:absolute;inset:16px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--mw-lime);pointer-events:none}
+.mw-burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.mw-burst i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:var(--mw-lime);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0}
+.mw-ring-stats{display:flex;gap:8px}.mw-ring-stats span{flex:1;display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap}
+.mw-ring-stats b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}.mw-ring-stats small{font-size:10px;font-weight:600;color:var(--mw-dim)}
+.habits-today>.mw-card{margin-top:0}
+
+/* Breathing Flower Guide */
+.mw-breath{flex-direction:column;align-items:center;gap:6px}.mw-breath>.mw-eyebrow{align-self:stretch}
+.mw-flower{position:relative;width:100%;max-width:248px;height:170px}
+.mw-flower-halo{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:var(--mw-mint);filter:blur(34px)}
+.mw-flower-orbit{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .07)}
+.mw-flower-petals{position:absolute;left:50%;top:50%;width:0;height:0;isolation:isolate;filter:drop-shadow(0 0 14px rgb(79 227 176 / .35))}
+.mw-flower-petals i{position:absolute;left:0;top:0;border-radius:50%;background:linear-gradient(#C8F560,#21D4A8);opacity:.5;mix-blend-mode:screen}
+.mw-breath-cue{display:flex;align-items:baseline;gap:8px;height:36px}.mw-cue{font-size:24px;font-weight:700;line-height:36px;white-space:nowrap}
+.mw-breath-cue strong{font-size:24px;line-height:36px;color:var(--mw-mint)}
+.mw-breath-dots{display:flex;gap:7px;padding-top:2px}
+.mw-breath-dots span{position:relative;width:6px;height:6px;border-radius:3px;overflow:hidden;background:rgb(255 255 255 / .14);transition:width .45s cubic-bezier(.3,1.3,.6,1),background-color .45s}
+.mw-breath-dots span[data-on]{background:var(--mw-mint)}.mw-breath-dots span[data-now]{width:18px}
+.mw-breath-dots span i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--mw-mint)}
+.quick-breath[data-phase="run"] .mw-breath{margin:0}
+
+/* Focus Timer Dial */
+.mw-focus{flex-direction:column;align-items:stretch;gap:6px;max-width:320px;margin:20px auto 16px}
+.mw-dial{position:relative;align-self:center;width:220px;height:220px}
+.mw-dial-halo{position:absolute;inset:44px;border-radius:50%;background:var(--mw-accent);filter:blur(30px)}
+.mw-dial canvas{position:absolute;inset:0;width:220px;height:220px}
+.mw-dial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mw-dial-center strong{font-size:40px;line-height:46px}.mw-dial-center small{font-size:12px;font-weight:600;color:var(--mw-dim);max-width:130px;text-align:center}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-motion="true"])) .mw-roll{animation:mo-digits var(--mo-digits-dur,.78s) var(--mo-digits,ease-out) backwards}
+  :where(html:not([data-reduce-motion="true"])) .mw-roll-down{animation:mw-roll-down .35s cubic-bezier(.2,.8,.3,1) backwards}
+  :where(html:not([data-reduce-motion="true"])) .mw-cue{animation:mw-blur-replace .5s ease-in-out backwards}
+  :where(html:not([data-reduce-motion="true"])) .mw-ring-chip{animation:mw-pop .5s cubic-bezier(.3,1.5,.6,1) backwards}
+  :where(html:not([data-reduce-motion="true"])) .mw-burst i{animation:mw-spark .9s cubic-bezier(.2,.7,.4,1) forwards}
+  :where(html:not([data-reduce-motion="true"])) .mw-focus[data-pop] .mw-dial{animation:mw-dial-pop .7s cubic-bezier(.3,1.5,.6,1)}
+}
+@keyframes mw-roll-down{from{opacity:0;transform:translateY(-.45em);filter:blur(3px)}}
+@keyframes mw-blur-replace{from{opacity:0;filter:blur(8px);transform:scale(.9)}}
+@keyframes mw-pop{from{opacity:0;transform:scale(.6)}}
+@keyframes mw-spark{0%{opacity:1;transform:translate(0,0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 18px)) scale(1)}}
+@keyframes mw-dial-pop{0%{transform:scale(1);filter:brightness(1)}25%{transform:scale(1.06);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}

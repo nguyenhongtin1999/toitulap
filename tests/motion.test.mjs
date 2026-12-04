@@ -38,3 +38,28 @@ test('Chuyển động chỉ chạy khi không bật giảm chuyển động, c�
   assert.match(src('components/motion-touch.tsx'), /setTimeout\(\(\) => el\.removeAttribute\('data-motion-tap'\), 1000\)/);
   assert.match(src('components/fix-tools-panels.tsx'), /<strong key=\{result\.headline\} className="fix-tool-headline">/);
 });
+
+test('Widget Motionary đợt 1: ly nước, vòng thói quen, hoa thở, mặt đồng hồ tập trung gắn đúng chỗ', () => {
+  const widgets = src('components/motion-widgets.tsx'), css = src('app/motion-widgets.css');
+  for (const name of ['WaterGlassWidget', 'HabitRingWidget', 'BreathFlowerWidget', 'FocusDialWidget']) assert.match(widgets, new RegExp(`export function ${name}\\(`), name);
+  assert.match(widgets, /MIT, © 2026 Feiyu \(Alan\) Chang/); assert.match(css, /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
+  // Thông số chuyển động của bản gốc.
+  assert.match(widgets, /useSpring\(Math\.min\(ml \/ capacity, 1\), 0\.6, 0\.6, 300\)/);
+  assert.match(widgets, /useSpring\(ratio, 0\.9, 0\.85\)/);
+  assert.match(widgets, /rotate\(\$\{\(calm \? 0 : 120 \* amount\) - 90\}deg\)/);
+  assert.match(widgets, /for \(let i = 0; i < 60; i\+\+\)/);
+  // Dữ liệu vẫn đi qua sổ cũ: thêm nước gọi water.add, thói quen giữ nút tích cũ, thở vẫn ghi phiên, Focus giữ nhãn trợ năng.
+  const wellness = src('components/wellness-panel.tsx');
+  assert.match(wellness, /<WaterGlassWidget ml=\{todayMl\} goal=\{water\.goal\} disabled=\{!water\.ready\} onAdd=\{drink\} \/>/);
+  assert.match(wellness, /const drink = \(amount: number\) => \{ const ok = !!water\.add\(today, amount\);/);
+  assert.match(wellness, /<WaterGlassWidget ml=\{todayMl\} goal=\{week\.goal\}/);
+  const today = src('components/today-life-cards.tsx');
+  assert.match(today, /<HabitRingWidget done=\{done\} total=\{habitList\.length\} best=\{Math\.max\(0, \.\.\.habitList\.map\(view => view\.streak\)\)\} onOpen=\{onOpenHabits\} \/>/);
+  assert.match(today, /className="today-daily-check" aria-pressed=\{view\.doneToday\}/);
+  assert.match(src('components/quick-breath.tsx'), /<BreathFlowerWidget startedAt=\{startedAt\} seconds=\{QUICK_BREATH_SECONDS\} onStop=\{stop\} \/>/);
+  assert.match(src('components/focus-workspace.tsx'), /<FocusDialWidget seconds=\{c\.seconds\} duration=\{s\.duration\} running=\{c\.running\} ariaLabel=\{`Còn \$\{time\(c\.seconds\)\}\. \$\{FOCUS_STATES\[s\.state\]\}`\}/);
+  // Vòng lặp vẽ chỉ chạy khi widget đang thấy, và tắt khi giảm chuyển động.
+  assert.match(widgets, /new IntersectionObserver/); assert.match(widgets, /prefers-reduced-motion: reduce/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
+  assert.match(src('app/layout.tsx'), /import '\.\/motion-widgets\.css';/); assert.match(src('web-pages/app-styles.ts'), /import "\.\.\/app\/motion-widgets\.css";/);
+});

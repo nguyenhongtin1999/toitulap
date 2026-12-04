@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Square, Wind } from 'lucide-react';
+import { Wind } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
+import { BreathFlowerWidget } from './motion-widgets';
 import { calmLogChange, PEACE_LABELS } from '../lib/calm';
 import { QUICK_BREATH_MIN, QUICK_BREATH_SECONDS, moodBeforeFromToday, quickBreathLog } from '../lib/tidy-more';
 
@@ -12,9 +13,9 @@ export function QuickBreath({ today }: { today: string }) {
   const [phase, setPhase] = useState<'idle' | 'run' | 'rate'>('idle');
   const [elapsed, setElapsed] = useState(0), [message, setMessage] = useState('');
   const started = useRef(0);
+  const [startedAt, setStartedAt] = useState(0);
   useEffect(() => {
     if (phase !== 'run') return;
-    started.current = performance.now();
     const id = window.setInterval(() => {
       const s = (performance.now() - started.current) / 1000;
       setElapsed(Math.min(QUICK_BREATH_SECONDS, s));
@@ -33,14 +34,9 @@ export function QuickBreath({ today }: { today: string }) {
     setMessage(r.ok ? `Đã ghi ${Math.round(log!.seconds)} giây thở vào Góc Bình Yên.` : r.reason ?? 'Chưa lưu được.');
     setPhase('idle'); setElapsed(0);
   };
-  const inhale = Math.floor(elapsed / 5) % 2 === 0, left = Math.max(0, Math.ceil(QUICK_BREATH_SECONDS - elapsed));
   return <div className="quick-breath" data-phase={phase}>
-    {phase === 'idle' && <button type="button" className="quick-breath-start" onClick={() => { setMessage(''); setElapsed(0); setPhase('run'); }}><Wind size={17} aria-hidden="true" /><span><strong>Thở 60 giây</strong><small>Nhịp đều: hít 5, thở 5</small></span></button>}
-    {phase === 'run' && <div className="quick-breath-run" role="timer" aria-live="polite">
-      <i className="quick-breath-orb" aria-hidden="true" />
-      <span><strong>{inhale ? 'Hít vào' : 'Thở ra'}</strong><small>Còn {left} giây</small></span>
-      <button type="button" className="life-secondary" onClick={stop}><Square size={14} aria-hidden="true" />Dừng</button>
-    </div>}
+    {phase === 'idle' && <button type="button" className="quick-breath-start" onClick={() => { setMessage(''); setElapsed(0); started.current = performance.now(); setStartedAt(started.current); setPhase('run'); }}><Wind size={17} aria-hidden="true" /><span><strong>Thở 60 giây</strong><small>Nhịp đều: hít 5, thở 5</small></span></button>}
+    {phase === 'run' && <BreathFlowerWidget startedAt={startedAt} seconds={QUICK_BREATH_SECONDS} onStop={stop} />}
     {phase === 'rate' && <div className="quick-breath-rate">
       <p>Giờ bạn thấy yên đến đâu?</p>
       <div className="peace-rating" role="group" aria-label="Mức bình yên sau khi thở">{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} onClick={() => save(n)}><b>{n}</b><small>{PEACE_LABELS[n]}</small></button>)}</div>

@@ -2,8 +2,8 @@
 
 ## Motionary · iOS motion dictionary
 
-Thông số lò xo và thiết kế chuyển động trong `app/motion.css`, `app/motion-springs.css` và `scripts/motion-springs.mjs`
-làm lại theo https://github.com/alanfeiyuchang/motionary-ios-animations.
+Thông số lò xo, thiết kế chuyển động và các widget trong `app/motion.css`, `app/motion-springs.css`,
+`app/motion-widgets.css`, `components/motion-widgets.tsx` và `scripts/motion-springs.mjs` làm lại theo https://github.com/alanfeiyuchang/motionary-ios-animations.
 
 ```
 MIT License
