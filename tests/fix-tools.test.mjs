@@ -12,8 +12,8 @@ const HUB = new Set(QUICK_FIXES.map(f => f.ref));
 const covered = new Set(QUICK_FIXES.filter(f => f.covered).map(f => f.ref));
 
 test('Công cụ và phiếu chỉ gắn với bài đang có; bài đã có công cụ trong app không có công cụ trùng', () => {
-  assert.equal(FIX_TOOLS.length, 29);
-  assert.equal(new Set(FIX_TOOLS.map(t => t.ref)).size, 29);
+  assert.equal(FIX_TOOLS.length, 38);
+  assert.equal(new Set(FIX_TOOLS.map(t => t.ref)).size, 38);
   for (const t of FIX_TOOLS) { assert.ok(HUB.has(t.ref), t.ref); assert.equal(covered.has(t.ref), false, t.ref); }
   assert.equal(FIX_SLIPS.length, 57);
   for (const s of FIX_SLIPS) assert.ok(HUB.has(s.ref), s.ref);
@@ -146,7 +146,7 @@ test('Phiếu lưu vào sổ "fixes", chép ra chữ và xoá khi trống', () =
   // Bài có phiếu đã lưu hiện trong "Đã lưu".
   const slips = new Map([['fs-r03-01', change.data]]);
   assert.deepEqual(filterFixes({ ...NO_FIX_FILTER, saved: true }, new Map(), undefined, slips).map(f => f.ref), ['R03-01']);
-  assert.deepEqual(fixSummary(new Map(), undefined, slips), { total: 90, saved: 0, done: 0, slips: 1, kept: 1 });
+  assert.deepEqual(fixSummary(new Map(), undefined, slips), { total: 102, saved: 0, done: 0, slips: 1, kept: 1 });
 });
 
 test('Công cụ của bài rủi ro cao không bao giờ báo "an toàn"', () => {
@@ -165,4 +165,37 @@ test('Công cụ của bài rủi ro cao không bao giờ báo "an toàn"', () =
   assert.match(toolFor('R20-05').outcomes[2], /112 hoặc 114/);
   assert.match(toolFor('R22-05').outcomes[0], /114/);
   assert.match(toolFor('R18-03').outcomes[2], /48 giờ/);
+});
+
+test('Công cụ N (GĐ11.4) khớp ví dụ trong đặc tả và không kết luận "đủ tiền"', () => {
+  const run = (ref, v) => runTool(toolFor(ref), v, '2026-12');
+  // N003: 700.000 − 250.000, 5 ngày → 90.000/ngày; thiếu thì không hiện mức chi/ngày.
+  const n3 = run('N003', { cash: '700.000', days: '5', must: '250.000' });
+  assert.match(n3.headline, /^90\.000 ₫ \/ ngày/); assert.match(n3.details, /tạm tính/); assert.ok(n3.rows.some(([k, v]) => k === 'Dự phòng' && v === 'chưa rõ'));
+  const short = run('N003', { cash: '200.000', days: '5', must: '280.000' });
+  assert.equal(short.headline, 'Đang thiếu 80.000 ₫'); assert.equal(short.tone, 'warn'); assert.doesNotMatch(JSON.stringify(short), /\/ ngày/);
+  assert.equal(run('N003', { cash: '700.000', days: '0', must: '250.000' }).headline, 'Kiểm tra lại số ngày');
+  assert.equal(run('N003', { cash: '700.000', days: '5' }), null);
+  // N005: 8tr − 5,6tr − 0,6tr = 1,8tr; gửi 1,5tr còn 0,3tr; gửi 2,1tr vượt 0,3tr.
+  const n5 = run('N005', { income: '8.000.000', must: '5.600.000', keep: '600.000', send: '1.500.000' });
+  assert.equal(n5.headline, 'Còn 300.000 ₫ sau khi gửi'); assert.match(n5.body, /1\.500\.000 ₫/);
+  const over = run('N005', { income: '8.000.000', must: '5.600.000', keep: '600.000', send: '2.100.000' });
+  assert.equal(over.headline, 'Vượt 300.000 ₫ so với phần còn lại'); assert.equal(over.tone, 'warn');
+  assert.match(run('N005', { income: '8.000.000', must: '5.600.000', send: '1.500.000' }).details, /tạm tính/);
+  // N015: 1.240 → 1.325 = 85; 480.000 / 3 = 160.000; phần lẻ có người nhận; số giảm thì "Cần đối chiếu".
+  const n15 = run('N015', { start: '1.240', end: '1.325', bill: '480.000', people: '3' });
+  assert.equal(n15.headline, '160.000 ₫ / người'); assert.ok(n15.rows.some(([k, v]) => k === 'Lượng dùng' && v.startsWith('85')));
+  assert.ok(run('N015', { start: '10', end: '20', bill: '100.000', people: '3' }).rows.some(([k]) => k === 'Phần lẻ'));
+  assert.equal(run('N015', { start: '1.325', end: '1.240', bill: '480.000', people: '3' }).headline, 'Cần đối chiếu');
+  // Bản nháp quy ước không tự điền "đồng ý"; sổ tay ngày đầu giữ tối đa ba việc.
+  const guests = run('N012', { people: '3' });
+  assert.equal((guests.body.match(/□ Chưa hỏi/g) || []).length, 3); assert.match(guests.body, /chưa thống nhất/);
+  const day = run('N021', { first: 'a\nb\nc\nd' });
+  assert.match(day.body, /3\. c/); assert.doesNotMatch(day.body, /4\. d/); assert.match(day.details, /mật khẩu/);
+  assert.match(run('N045', { skill: 'Nấu cơm', goal: '3 bước' }).body, /2 phút · Chuẩn bị/);
+  for (const t of FIX_TOOLS.filter(x => x.ref.startsWith('N'))) {
+    const all = JSON.stringify(t) + (t.kind === 'calc' ? t.compute.toString() : '');
+    assert.doesNotMatch(all, /vay (thêm|ngay)|mức an toàn là|(?<!kết luận )bạn (đã )?đủ tiền|streak|8 ly|2 lít/i, t.ref);
+  }
+  assert.match(toolFor('N013').outcomes[2], /Không cần đối thoại trực tiếp/);
 });

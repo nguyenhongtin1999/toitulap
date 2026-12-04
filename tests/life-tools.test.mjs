@@ -40,12 +40,18 @@ test('long trips start from seven-day suggestions; ready is never inferred from 
 });
 
 test('message scenarios generate editable content with different tones and sensible missing-field fallbacks',()=>{
- for(const scenario of ['roommate','landlord','work','decline','support']){
+ for(const scenario of ['roommate','landlord','work','decline','support','reschedule']){
   const gentle=composeMessage({...emptyWriting(),scenario}),direct=composeMessage({...emptyWriting(),scenario,tone:'direct'});
   assert.notEqual(gentle,direct);assert.doesNotMatch(gentle,/giúp mình Mình|undefined|null/);
  }
  const draft=composeMessage({...emptyWriting(),scenario:'work',subject:'bản tổng hợp',when:'chiều mai'});
  assert.match(draft,/bản tổng hợp/);assert.match(draft,/chiều mai/);
+ // Đổi lịch hẹn (GĐ11.4, N038): có giờ thay thế thì đưa ra để người kia chọn; chưa có thì hỏi mở, không ép.
+ const move=composeMessage({...emptyWriting(),scenario:'reschedule',subject:'buổi gặp chiều thứ Bảy',impact:'mình bị trùng lịch làm',when:'9h Chủ nhật hoặc 19h thứ Hai'});
+ assert.match(move,/^Mình xin lỗi vì cần đổi lịch buổi gặp chiều thứ Bảy\. Mình bị trùng lịch làm\. Mình có thể vào 9h Chủ nhật hoặc 19h thứ Hai; bạn thấy giờ nào tiện hơn\?/);
+ const open=composeMessage({...emptyWriting(),scenario:'reschedule',tone:'direct'});
+ assert.match(open,/^Mình cần đổi lịch buổi hẹn của mình\. Bạn thấy khi nào tiện thì báo mình nhé\.$/);
+ assert.doesNotMatch(move+open,/phải chọn/);
 });
 
 test('record validation allows the published shopping flow but rejects malformed or oversized input',()=>{

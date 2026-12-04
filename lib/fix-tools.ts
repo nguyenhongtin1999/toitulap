@@ -1,4 +1,4 @@
-// Công cụ đi kèm bài Gỡ rối nhanh (GĐ11.2), chép lại từ gói v26.19 (config.js) thành hàm thuần.
+// Công cụ đi kèm bài Gỡ rối nhanh (GĐ11.2–11.4), chép lại từ gói v26.19 (config.js, đặc tả N) thành hàm thuần.
 // Chỉ tính trên số người dùng nhập, không gửi đi đâu và không lưu; tiền điện dùng bảng giá EVN đã kiểm chứng của app.
 import { EVN_SOURCE, electricCost, vatFor } from './home-more.ts';
 
@@ -22,6 +22,7 @@ export const toolMoney = (v: number) => Math.round(v).toLocaleString('vi-VN') + 
 export const toolFixed = (v: number, d = 1) => Number.isFinite(v) ? v.toLocaleString('vi-VN', { maximumFractionDigits: d }) : '—';
 const money = toolMoney, fix = toolFixed;
 const text = (v: unknown, fallback = '—') => String(v ?? '').trim() || fallback;
+const blank = (v: unknown) => String(v ?? '').trim() === '';
 const F = (key: string, label: string, hint: string, unit?: string, type: ToolField['type'] = 'number', optional = false): ToolField => ({ key, label, type, hint, ...(unit ? { unit } : {}), ...(optional ? { optional } : {}) });
 const CALC = 'Kết quả là ước tính theo số liệu bạn nhập.';
 const FORM = 'Đây là khung gợi ý theo điều bạn nhập; bạn tự chọn và sửa.';
@@ -163,6 +164,63 @@ export const FIX_TOOLS: FixTool[] = [
     'Bấm nút khẩn cấp hoặc dùng điện thoại trong cabin; gọi số cứu hộ dán trong thang hoặc 114, báo toà nhà, vị trí thang và số người.',
     'Gọi 114 và nói rõ có người bị thương hoặc khó thở; cần cấp cứu thì gọi thêm 115.',
     'Không cạy cửa, không trèo qua cửa hé hay nóc cabin. Đứng tránh cửa và chờ cứu hộ.'], 'Theo khuyến cáo của Cảnh sát PCCC và CNCH.'),
+  // GĐ11.4 · công cụ N (gói P9). Ô tuỳ chọn để trống là "chưa rõ", không tính là 0; không bao giờ kết luận "đủ tiền" hay "an toàn".
+  calc('N003', [F('cash', 'Số tiền còn dùng được', '700.000', '₫'), F('days', 'Số ngày tới kỳ có tiền tiếp theo', '5', 'ngày'), F('must', 'Tổng khoản bắt buộc (trọ, đi lại, ăn cơ bản)', '250.000', '₫'), F('keep', 'Khoản dự phòng muốn giữ (để trống nếu chưa rõ)', '100.000', '₫', 'number', true)], v => {
+    const days = n(v.days), keepKnown = blank(v.keep) === false, flex = n(v.cash) - n(v.must) - (keepKnown ? positive(v.keep) : 0);
+    const keepRow: [string, string] = ['Dự phòng', keepKnown ? money(positive(v.keep)) : 'chưa rõ'];
+    if (days < 1 || days > 62) return { headline: 'Kiểm tra lại số ngày', tone: 'warn', rows: [keepRow], details: 'Số ngày nên từ 1 đến 62. Nếu chưa chắc ngày có tiền, hãy lấy mốc muộn nhất.' };
+    if (flex < 0) return { headline: 'Đang thiếu ' + money(-flex), tone: 'warn', rows: [['Tiền còn dùng được', money(n(v.cash))], ['Khoản bắt buộc', money(n(v.must))], keepRow],
+      details: 'Đánh dấu khoản có thể xin dời hay chia nhỏ (ví dụ hỏi chủ trọ) hoặc tìm hỗ trợ an toàn từ người thân. Không vay nóng, vay lãi cao, không cắt tiền ăn hay thuốc.' };
+    return { headline: money(flex / days) + ' / ngày (tham khảo)', rows: [['Phần linh hoạt', money(flex)], keepRow, ['Số ngày', fix(days, 0) + ' ngày']],
+      details: (keepKnown ? '' : 'Bạn chưa nhập khoản dự phòng nên đây là tạm tính. ') + 'Đây là mức tham khảo cho phần chi linh hoạt, chưa phải kết luận bạn đủ tiền.' };
+  }),
+  calc('N005', [F('income', 'Thu nhập thực nhận kỳ này (không đều thì lấy mức thấp)', '8.000.000', '₫'), F('must', 'Chi phí thiết yếu và khoản đến hạn', '5.600.000', '₫'), F('keep', 'Khoản dự phòng muốn giữ (để trống nếu chưa rõ)', '600.000', '₫', 'number', true), F('send', 'Mức muốn gửi về nhà', '1.500.000', '₫')], v => {
+    const keepKnown = blank(v.keep) === false, room = n(v.income) - n(v.must) - (keepKnown ? positive(v.keep) : 0), send = positive(v.send), after = room - send;
+    const rows: [string, string][] = [['Phần còn lại tạm tính', money(room)], ['Dự phòng', keepKnown ? money(positive(v.keep)) : 'chưa rõ'], ['Mức muốn gửi', money(send)]];
+    const note = keepKnown ? '' : 'Bạn chưa nhập khoản dự phòng nên đây là tạm tính. ';
+    if (room <= 0) return { headline: 'Chưa còn phần dư sau chi thiết yếu', tone: 'warn', rows, details: note + 'Kỳ này nên nói trước với gia đình rằng chưa gửi được hoặc gửi ít hơn. Không vay hay cắt tiền ăn, thuốc, tiền nhà để gửi.' };
+    if (after < 0) return { headline: 'Vượt ' + money(-after) + ' so với phần còn lại', tone: 'warn', rows, details: note + 'Thử giảm mức gửi hoặc đổi nhịp gửi và bàn trước với gia đình. Không vay hay cắt tiền ăn, thuốc, tiền nhà để gửi.',
+      body: 'Kỳ này con chưa gửi được như dự định vì còn phải giữ tiền cho các khoản thiết yếu. Con tính lại xong sẽ báo nhà mình mức gửi nhé.' };
+    return { headline: 'Còn ' + money(after) + ' sau khi gửi', rows, details: note + 'Đây là phương án để bạn tự cân nhắc, chưa phải mức gửi an toàn. Công cụ không chuyển tiền.',
+      body: `Kỳ này con dự định gửi về ${money(send)}. Nếu thu nhập thay đổi, con sẽ báo lại sớm để nhà mình cùng tính.` };
+  }, 'Tạm tính theo số bạn nhập; sửa lời nhắn cho đúng cách xưng hô trong nhà.'),
+  calc('N015', [F('start', 'Chỉ số đầu kỳ', '1.240', 'kWh/m³'), F('end', 'Chỉ số cuối kỳ', '1.325', 'kWh/m³'), F('bill', 'Tổng tiền trên hoá đơn', '480.000', '₫'), F('people', 'Số người chia đều', '3', 'người')], v => {
+    const start = n(v.start), end = n(v.end), bill = Math.round(positive(v.bill)), people = Math.min(20, Math.round(positive(v.people, 1)));
+    if (end < start) return { headline: 'Cần đối chiếu', tone: 'warn', rows: [['Chỉ số đầu', fix(start, 2)], ['Chỉ số cuối', fix(end, 2)]],
+      details: 'Số cuối nhỏ hơn số đầu: có thể đã thay công tơ hoặc ghi nhầm. Chưa chốt tiền; xem lại ảnh công tơ cùng chủ trọ và cả phòng.' };
+    const each = Math.floor(bill / people), rest = bill - each * people;
+    return { headline: money(each) + ' / người', rows: [['Lượng dùng', fix(end - start, 2) + ' (đơn vị công tơ)'], ['Tổng hoá đơn', money(bill)], ['Số người', fix(people, 0) + ' người'], ...(rest > 0 ? [['Phần lẻ', money(rest) + ', cả phòng chọn một người trả'] as [string, string]] : [])],
+      details: 'Chia theo tổng hoá đơn bạn nhập, không tự áp giá điện nước. Chỉ chia đều khi cả phòng đã đồng ý; chia theo tỷ lệ thì dùng Ví · Chia tiền ở ghép.' };
+  }),
+  calc('N012', [F('people', 'Số người ở cùng phòng', '3', 'người'), F('notice', 'Khách ghé ngắn: báo trước bao lâu', 'trước 2 tiếng, nhắn trong nhóm', undefined, 'text', true), F('overnight', 'Khách ở qua đêm', 'báo trước 1 ngày, tối đa 2 đêm', undefined, 'text', true), F('private', 'Khu vực riêng, không dẫn khách vào', 'giường và tủ của từng người', undefined, 'textarea', true)], v => {
+    const people = Math.min(8, Math.max(2, Math.round(n(v.people)))), open = 'chưa thống nhất';
+    return { headline: 'Bản nháp cho ' + people + ' người', rows: [['Trạng thái', 'Đề xuất, chưa phải quy ước']],
+      body: `BẢN NHÁP QUY ƯỚC KHÁCH ĐẾN CHƠI\n\n1. Khách ghé ngắn: ${text(v.notice, open)}.\n2. Khách ở qua đêm: ${text(v.overnight, open)}.\n3. Khu vực riêng: ${text(v.private, open)}.\n4. Đông người: hỏi ý cả phòng trước.\n5. Giữ yên tĩnh và vệ sinh khu chung sau khi khách về.\n\nPHẢN HỒI\n` + Array.from({ length: people }, (_, i) => `Người ${i + 1}: □ Đồng ý  □ Cần sửa  □ Chưa hỏi`).join('\n'),
+      details: 'Chỉ coi là quy ước khi mọi người đã đồng ý; đối chiếu nội quy nhà trọ hoặc hợp đồng thuê. Không cần lưu tên hay số điện thoại của khách.' };
+  }, FORM),
+  select('N013', 'Nói chuyện trực tiếp với bạn cùng phòng có ổn không?', ['Ổn, chỉ hơi ngại mở lời', 'Chưa chắc ai đã dùng', 'Lo bị đe doạ hoặc căng thẳng'], [
+    'Nói điều đã thấy và điều mong muốn, không đoán ý: “Mình thấy [món đồ] được dùng khi chưa hỏi mình. Lần sau bạn hỏi trước giúp mình nhé.” Bạn có thể soạn sẵn trong Soạn lời.',
+    'Hỏi để làm rõ, không kết tội: “Bạn có dùng [món đồ] của mình không? Nếu cần thì cứ hỏi mình trước nhé.”',
+    'Không cần đối thoại trực tiếp lúc này. Cất riêng đồ quan trọng, nhờ chủ nhà hoặc người thân hỗ trợ; có nguy hiểm thì gọi 113.'], 'Lời nhắn chỉ là bản nháp; việc trao đổi xong khi đã nói chuyện ngoài đời.'),
+  calc('N021', [F('hours', 'Giờ làm', '8:30 – 17:30', undefined, 'text', true), F('contact', 'Người có thể hỏi (tên hoặc vai trò)', 'chị trưởng nhóm', undefined, 'text', true), F('first', 'Việc đầu tiên cần làm (mỗi dòng một việc, tối đa ba)', 'Nhận máy và tài khoản', undefined, 'textarea'), F('questions', 'Điều chưa rõ, ghi thành câu hỏi', 'Nghỉ trưa lúc mấy giờ?', undefined, 'textarea', true)], v => {
+    const list = (s: string) => String(s ?? '').split('\n').map(x => x.trim()).filter(Boolean);
+    const first = list(v.first), questions = list(v.questions);
+    return { headline: 'Sổ tay ngày đầu đi làm', rows: [['Giờ làm', text(v.hours, 'chưa rõ')], ['Người có thể hỏi', text(v.contact, 'chưa rõ')]],
+      body: `VIỆC ĐẦU TIÊN\n${first.length ? first.slice(0, 3).map((x, i) => `${i + 1}. ${x}`).join('\n') : '(chưa ghi)'}${first.length > 3 ? '\n(Ba việc là đủ cho hôm nay; việc khác để sau.)' : ''}\n\nCÂU HỎI CẦN HỎI LẠI\n${questions.length ? questions.map(x => '□ ' + x).join('\n') : '(chưa có)'}\n\nCUỐI NGÀY\nMột điều đã làm được:\nMột điều cần hỏi ngày mai:`,
+      details: 'Không ghi mật khẩu, mã đăng nhập, dữ liệu khách hàng hay tài liệu nội bộ. Sổ tay không thay buổi hướng dẫn an toàn lao động.' };
+  }, FORM),
+  select('N041', 'Bạn nghĩ vì sao mình hay bấm hoãn?', ['Ngủ chưa đủ', 'Ngủ đủ nhưng khó tỉnh', 'Thói quen, chưa rõ lý do'], [
+    'Thử đi ngủ sớm hơn một chút thay vì đặt thêm chuông. Đừng cắt bớt giờ ngủ để dậy sớm hơn.',
+    'Để báo thức xa giường để phải đứng dậy mới tắt được, rồi mở rèm hoặc bật đèn ngay.',
+    'Chuẩn bị từ tối một việc đầu tiên cho buổi sáng (cốc nước, quần áo) và ghi vài sáng xem còn bấm hoãn không; quên ghi một ngày cũng không sao.'], 'Mỗi lần chỉ thử một thay đổi. Mệt kéo dài hoặc buồn ngủ khi lái xe thì nên đi khám.'),
+  select('N042', 'Điều gì hay khiến bạn lướt tiếp?', ['Nội dung này nối sang nội dung khác', 'Tin nhắn và thông báo', 'Buồn chán hoặc khó ngủ'], [
+    'Đặt điểm dừng là “hết nội dung này” hoặc một giờ cụ thể, rồi úp điện thoại xuống và làm việc thay thế 2 phút.',
+    'Bật chế độ ngủ hoặc tập trung, vẫn cho cuộc gọi của người thân lọt qua; sạc máy xa giường.',
+    'Chọn một việc nhẹ như đọc vài trang sách hay chuẩn bị đồ cho mai. Khó ngủ kéo dài thì nên hỏi bác sĩ.'], 'Thử một tối rồi ghi cảm nhận; không cần chuỗi ngày liên tiếp.'),
+  calc('N045', [F('skill', 'Kỹ năng muốn thử', 'nấu cơm bằng nồi thường', undefined, 'text'), F('goal', 'Thấy được gì sau 10 phút', 'viết ra 3 bước và thử bước đầu', undefined, 'text'), F('stuck', 'Trở ngại lần trước, nếu có', 'không nhớ tỉ lệ nước', undefined, 'text', true)], v => ({
+    headline: 'Buổi 10 phút: ' + text(v.skill, 'kỹ năng mới'),
+    body: `ĐẦU RA SAU BUỔI\n${text(v.goal, '(viết một điều nhìn thấy được)')}${blank(v.stuck) ? '' : `\nLần này để ý: ${text(v.stuck)}`}\n\n2 phút · Chuẩn bị tài liệu, dụng cụ\n6 phút · Làm thử\n2 phút · Đối chiếu với đầu ra, sửa một lỗi\n\nSAU BUỔI\n□ Đã thử  □ Còn vướng  □ Cần làm nhẹ hơn\nMệt thì chỉ làm 2 phút chuẩn bị là đủ.`,
+    details: 'Đã thử khác với thành thạo. Kỹ năng có rủi ro như điện, gas hay sơ cứu cần học theo hướng dẫn an toàn.' }), FORM),
 ];
 
 export const toolFor = (ref: string) => FIX_TOOLS.find(t => t.ref === ref.toUpperCase()) ?? null;

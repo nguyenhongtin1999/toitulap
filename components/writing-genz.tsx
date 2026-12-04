@@ -12,6 +12,7 @@ export const WRITING_SCENARIOS:Array<{id:string;label:string;art:DayStickerKind}
  {id:'leave',label:'Xin nghỉ',art:'planner'},
  {id:'cook',label:'Rủ nấu chung',art:'meal'},
  {id:'wish',label:'Lời chúc',art:'words'},
+ {id:'reschedule',label:'Đổi lịch hẹn',art:'planner'},
 ];
 
 const QUICK_STARTS=[

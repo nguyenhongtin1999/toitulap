@@ -17,9 +17,12 @@ import { filterFixes, findQuickFixes, fixChange, fixStateId, fixStates, fixSumma
 const HIGH = ['R05-04', 'R09-03', 'R09-04', 'R10-02', 'R11-03', 'R13-02', 'R17-02', 'R17-03', 'R18-03', 'R19-01', 'R19-02', 'R20-04', 'R20-05', 'R21-02', 'R22-01', 'R22-05'];
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('Gỡ rối nhanh có đủ 90 bài; 16 bài rủi ro cao đều đã kiểm chứng và ghi nguồn', () => {
-  assert.equal(QUICK_FIXES.length, 90);
-  assert.equal(new Set(QUICK_FIXES.map(f => f.ref)).size, 90);
+test('Gỡ rối nhanh có đủ 102 bài; 16 bài rủi ro cao đều đã kiểm chứng và ghi nguồn', () => {
+  assert.equal(QUICK_FIXES.length, 102);
+  assert.equal(new Set(QUICK_FIXES.map(f => f.ref)).size, 102);
+  // GĐ11.4: 12 công cụ N không cần kiểm chứng nguồn; 8 công cụ N cần nguồn (GĐ11.5) chưa vào.
+  assert.deepEqual(QUICK_FIXES.filter(f => f.ref.startsWith('N')).map(f => f.ref).sort(), ['N003', 'N005', 'N012', 'N013', 'N015', 'N021', 'N030', 'N038', 'N041', 'N042', 'N044', 'N045']);
+  for (const ref of ['N004', 'N006', 'N007', 'N014', 'N016', 'N026', 'N027', 'N028']) assert.equal(QUICK_FIXES.some(f => f.ref === ref), false, ref);
   for (const ref of HIGH) {
     const f = QUICK_FIXES.find(x => x.ref === ref);
     assert.ok(f, ref);
@@ -38,7 +41,7 @@ test('Gỡ rối nhanh có đủ 90 bài; 16 bài rủi ro cao đều đã kiể
   const groups = new Set(FIX_GROUPS.map(g => g.id));
   for (const g of groups) assert.ok(QUICK_FIXES.some(f => f.group === g), g);
   for (const f of QUICK_FIXES) {
-    assert.match(f.ref, /^R\d{2}-\d{2}$/);
+    assert.match(f.ref, /^(R\d{2}-\d{2}|N\d{3})$/);
     assert.ok(groups.has(f.group), f.ref);
     assert.ok(f.title.length > 10 && f.light && f.outcome, f.ref);
     assert.ok(f.steps.length >= 2 && f.steps.length <= 5 && f.steps.every(s => s.trim().length > 8), f.ref);
@@ -59,9 +62,12 @@ test('Nút "Mở …" của mỗi bài trỏ đúng công cụ đang có', () =>
     money: WALLET_APPS.map(a => a.id), meal: ['recipes', 'pantry', 'plan'], laundry: ['plan', 'dose', 'dry'], homecare: ['clean', 'essentials', 'decor', 'chores'],
     moving: ['rooms', 'plan', 'handover'], transport: TRANSPORT_APPS.map(a => a.id), clothing: CLOTHING_APPS.map(a => a.id), message: writing, people: peopleTabs,
     calendar: ['new-reminder'], tasks: ['library'], notes: ['new'], incident: INCIDENTS.map(i => i.id), health: HEALTH_APPS.map(a => a.id),
+    documents: ['vault', 'dossiers', 'forms'], habits: ['today', 'new', 'quit'], growth: ['cards', 'goals', 'watch'],
   };
-  const life = { homecare: ['meters', 'repairs', 'safety'], documents: ['warranty'] };
-  assert.ok(writing.includes('leave') && peopleTabs.includes('gifts'));
+  const life = { homecare: ['meters', 'repairs', 'safety'], documents: ['warranty'], health: ['water'] };
+  assert.ok(writing.includes('leave') && writing.includes('reschedule') && peopleTabs.includes('gifts'));
+  for (const [app, views] of Object.entries(quick)) for (const view of views) if (['documents', 'habits', 'growth'].includes(app)) assert.ok(APP_QUICK_ACTIONS[app].some(a => a.target?.view === view), `${app}/${view}`);
+  assert.match(src('components/health-records.tsx'), /\['water', 'Nước & năng lượng'\]/);
   for (const f of QUICK_FIXES) {
     if (!f.open) continue;
     const { app, view, via, label } = f.open;
@@ -86,7 +92,7 @@ test('Tìm bài không dấu, ưu tiên tiêu đề, lọc theo khu, theo ứng 
   assert.ok(refs('tiền cọc').includes('R06-05'));
   assert.ok(refs('nhan giat').includes('R19-03'));
   assert.deepEqual(refs('xyz khong co'), []);
-  assert.equal(findQuickFixes('  ').length, 90);
+  assert.equal(findQuickFixes('  ').length, 102);
   assert.equal(fixesForApp('laundry').length, 6);
   assert.ok(fixesForApp('homecare').length >= 10);
   assert.deepEqual(fixesForApp('nope'), []);
@@ -119,7 +125,7 @@ test('Sổ "fixes": lưu bài, tích bước, đánh dấu xử lý; bài trốn
   assert.equal(checkLifeChange('fixes', change).ok, true);
   const states = fixStates([{ ...change }, { id: 'fx-r01-01', kind: 'fix', day: null, data: { saved: false, steps: [], doneOn: null } }]);
   assert.equal(states.size, 1);
-  assert.deepEqual(fixSummary(states), { total: 90, saved: 1, done: 1, slips: 0, kept: 1 });
+  assert.deepEqual(fixSummary(states), { total: 102, saved: 1, done: 1, slips: 0, kept: 1 });
   // Bỏ hết thì xoá bản ghi; dữ liệu sai bị từ chối.
   assert.deepEqual(fixChange(fix, emptyFixState()), { id: 'fx-r06-02', deleted: true });
   assert.equal(checkLifeChange('fixes', { id: 'fx-r06-02', deleted: true }).ok, true);

@@ -7,7 +7,7 @@ import type {PersonalTask} from './task-board.ts';
 export type WritingSeed={id:number;scenario?:string;draft?:string;source?:string;owner?:string};
 export type WritingPreview={scenario:string;draft:string;source:string;beforeDraft:string};
 export type WritingUndo={before:Writing;after:Writing};
-const scenarios=new Set(['roommate','landlord','work','decline','support','move','leave','cook','wish']);
+const scenarios=new Set(['roommate','landlord','work','decline','support','move','leave','cook','wish','reschedule']);
 
 export function writingSeedForOwner(seed:WritingSeed|undefined,owner:string){
  return seed&&seed.owner===owner&&Number.isSafeInteger(seed.id)&&seed.id>0?seed:undefined;
