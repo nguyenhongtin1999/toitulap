@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { QUICK_FIXES } from '../content/quick-fixes.ts';
 import { FIX_SLIPS } from '../content/fix-slips.ts';
-import { FIX_TOOLS, runTool, toolFor, toolNumber, toolReady, toolResultText } from '../lib/fix-tools.ts';
+import { FIX_TOOLS, compareTexts, toolDate, toolDay, runTool, toolFor, toolNumber, toolReady, toolResultText } from '../lib/fix-tools.ts';
 import { emptySlip, fitSlip, hasSlip, parseSlip, pickSlipChoice, setSlipValue, slipChange, slipEmpty, slipFor, slipProgress, slipStates, slipText, toggleSlipCheck } from '../lib/fix-slips.ts';
 import { SLIP_LIMITS, checkLifeChange, normalizeSlipState } from '../lib/life-spaces.ts';
 import { electricCost } from '../lib/home-more.ts';
@@ -12,8 +12,8 @@ const HUB = new Set(QUICK_FIXES.map(f => f.ref));
 const covered = new Set(QUICK_FIXES.filter(f => f.covered).map(f => f.ref));
 
 test('Công cụ và phiếu chỉ gắn với bài đang có; bài đã có công cụ trong app không có công cụ trùng', () => {
-  assert.equal(FIX_TOOLS.length, 38);
-  assert.equal(new Set(FIX_TOOLS.map(t => t.ref)).size, 38);
+  assert.equal(FIX_TOOLS.length, 44);
+  assert.equal(new Set(FIX_TOOLS.map(t => t.ref)).size, 44);
   for (const t of FIX_TOOLS) { assert.ok(HUB.has(t.ref), t.ref); assert.equal(covered.has(t.ref), false, t.ref); }
   assert.equal(FIX_SLIPS.length, 57);
   for (const s of FIX_SLIPS) assert.ok(HUB.has(s.ref), s.ref);
@@ -146,7 +146,7 @@ test('Phiếu lưu vào sổ "fixes", chép ra chữ và xoá khi trống', () =
   // Bài có phiếu đã lưu hiện trong "Đã lưu".
   const slips = new Map([['fs-r03-01', change.data]]);
   assert.deepEqual(filterFixes({ ...NO_FIX_FILTER, saved: true }, new Map(), undefined, slips).map(f => f.ref), ['R03-01']);
-  assert.deepEqual(fixSummary(new Map(), undefined, slips), { total: 102, saved: 0, done: 0, slips: 1, kept: 1 });
+  assert.deepEqual(fixSummary(new Map(), undefined, slips), { total: 110, saved: 0, done: 0, slips: 1, kept: 1 });
 });
 
 test('Công cụ của bài rủi ro cao không bao giờ báo "an toàn"', () => {
@@ -198,4 +198,33 @@ test('Công cụ N (GĐ11.4) khớp ví dụ trong đặc tả và không kết 
     assert.doesNotMatch(all, /vay (thêm|ngay)|mức an toàn là|(?<!kết luận )bạn (đã )?đủ tiền|streak|8 ly|2 lít/i, t.ref);
   }
   assert.match(toolFor('N013').outcomes[2], /Không cần đối thoại trực tiếp/);
+});
+
+test('Công cụ N cần nguồn (GĐ11.5): ngày nhắc, so hợp đồng, đối chiếu phí không kết luận thay người dùng', () => {
+  const run = (ref, v, when = '2026-12-04') => runTool(toolFor(ref), v, when);
+  // N026: 30/06/2027 trừ 30 ngày = 31/05/2027; 31/02 không tồn tại; chưa rõ hạn thì không đặt lịch ảo; đã qua hạn thì cảnh báo.
+  const due = run('N026', { expiry: '30/06/2027', lead: '30' });
+  assert.equal(due.headline, 'Nhắc vào 31/05/2027'); assert.ok(due.rows.some(([k, v]) => k === 'Còn lại' && v === '208 ngày'));
+  assert.equal(toolDay('31/02/2027'), null); assert.equal(toolDate(toolDay('29/02/2028')), '29/02/2028');
+  assert.equal(run('N026', { expiry: '31/02/2027', lead: '30' }).headline, 'Ngày không hợp lệ');
+  assert.equal(run('N026', { lead: '30' }).headline, 'Chưa rõ ngày hết hạn');
+  assert.equal(run('N026', { expiry: '01/12/2026', lead: '7' }).headline, 'Đã hết hạn từ 01/12/2026');
+  assert.equal(run('N026', { expiry: '20/12/2026', lead: '30' }).tone, 'warn');
+  assert.equal(run('N026', { expiry: '30/06/2027', lead: '30' }, '2026-12').rows.some(([k]) => k === 'Còn lại'), false);
+  // N028: thấy chỗ đổi ngày, chỗ thêm phí; không có "không khác biệt" giả khi thiếu một bản.
+  const diff = run('N028', { before: 'Tiền thuê 3.000.000 đồng/tháng. Trả trước ngày 5 hằng tháng.', after: 'Tiền thuê 3.000.000 đồng/tháng. Trả trước ngày 3 hằng tháng. Phí vệ sinh 50.000 đồng/tháng.' });
+  assert.equal(diff.headline, '2 chỗ khác nhau'); assert.equal(diff.tone, 'warn'); assert.match(diff.body, /ĐỔI \(số hoặc ngày khác\)\n   Cũ: Trả trước ngày 5/); assert.match(diff.body, /THÊM\n   Mới: Phí vệ sinh/);
+  assert.equal(run('N028', { before: 'Một điều khoản.' }).headline, 'Dán đủ cả bản cũ và bản mới để so');
+  assert.equal(compareTexts('A. B.', 'A. B.').changes.length, 0);
+  assert.equal(compareTexts('A. B. C.', 'A. C.').changes[0].kind, 'Bỏ');
+  assert.ok(toolFor('N028').fields.filter(f => f.type === 'textarea').every(f => f.max === 6000));
+  // N004: chưa có căn cứ thì chỉ hỏi lại, không kết luận đúng/sai luật.
+  const fee = run('N004', { item: 'phí vệ sinh', amount: '150.000' });
+  assert.equal(fee.headline, 'Chưa tìm thấy căn cứ'); assert.match(fee.body, /xin cách tính, thời gian áp dụng và chứng từ/);
+  assert.equal(run('N004', { item: 'tiền điện', amount: '300.000', basis: 'hoá đơn EVN' }).headline, 'Có căn cứ để đối chiếu');
+  for (const ref of ['N004', 'N006', 'N007', 'N016', 'N026', 'N028']) {
+    const t = toolFor(ref), all = JSON.stringify(t) + (t.kind === 'calc' ? t.compute.toString() : '');
+    assert.doesNotMatch(all, /an toàn để ăn|chắc chắn an toàn|hợp pháp|trái luật|bạn nên ký/i, ref);
+  }
+  assert.match(toolFor('N016').outcomes[3], /15 phút[^]*115/); assert.match(toolFor('N007').outcomes[2], /không làm lạnh được/);
 });

@@ -11,10 +11,10 @@ async function copy(text: string, notify: (message: string) => void, done: strin
   catch { notify('Chưa sao chép được. Bạn có thể chạm giữ để chọn chữ.'); }
 }
 
-export function FixToolPanel({ tool, month, notify }: { tool: FixTool; month: string; notify: (message: string) => void }) {
+export function FixToolPanel({ tool, today, notify }: { tool: FixTool; today: string; notify: (message: string) => void }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const [pick, setPick] = useState<number | null>(null);
-  const result = useMemo(() => tool.kind === 'calc' ? runTool(tool, values, month) : null, [tool, values, month]);
+  const result = useMemo(() => tool.kind === 'calc' ? runTool(tool, values, today) : null, [tool, values, today]);
   if (tool.kind === 'select') return <section className="fix-tool" aria-label="Chọn tình huống">
     <h3>{tool.question}</h3>
     <div className="fix-tool-options" role="group" aria-label={tool.question}>{tool.options.map((option, i) => <button type="button" key={option} aria-pressed={pick === i} onClick={() => setPick(pick === i ? null : i)}>{pick === i && <Check size={15} aria-hidden="true" />}{option}</button>)}</div>
@@ -24,7 +24,7 @@ export function FixToolPanel({ tool, month, notify }: { tool: FixTool; month: st
     <div className="fix-tool-fields">{tool.fields.map(field => <label key={field.key} className={field.type === 'textarea' ? 'wide' : undefined}>
       <span>{field.label}{field.optional ? ' (tuỳ chọn)' : ''}</span>
       <span className="fix-tool-input">{field.type === 'textarea'
-        ? <textarea rows={2} maxLength={300} placeholder={field.hint} value={values[field.key] ?? ''} onChange={e => setValues(v => ({ ...v, [field.key]: e.target.value }))} />
+        ? <textarea rows={field.rows ?? 2} maxLength={field.max ?? 300} placeholder={field.hint} value={values[field.key] ?? ''} onChange={e => setValues(v => ({ ...v, [field.key]: e.target.value }))} />
         : <input inputMode={field.type === 'number' ? 'decimal' : undefined} maxLength={field.type === 'number' ? 16 : 120} placeholder={field.hint} value={values[field.key] ?? ''} onChange={e => setValues(v => ({ ...v, [field.key]: e.target.value }))} />}
         {field.unit && <em>{field.unit}</em>}</span>
     </label>)}</div>

@@ -97,7 +97,7 @@ function FixDetail({ fix, state, slip, onClose, onChange, onOpen, onSaveSlip, no
     <div className="fix-detail">
       <div className="fix-tags"><span className="fix-tag" data-group={fix.group}>{fixGroupLabel(fix.group)}</span>{fix.care && <span className="fix-tag fix-care"><ShieldAlert size={13} aria-hidden="true" />Cần cẩn thận</span>}{fix.checked && <span className="fix-tag fix-verified"><BadgeCheck size={13} aria-hidden="true" />Đã kiểm chứng {shortDay(fix.checked)}/{fix.checked.slice(0, 4)}</span>}{state.doneOn && <span className="fix-tag fix-done">Đã xử lý {shortDay(state.doneOn)}</span>}</div>
       {tabs.length > 1 && <div className="workspace-segment fix-tabs" role="tablist" aria-label="Nội dung bài">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} data-active={tab === id || undefined} onClick={() => setTab(id)}>{label}</button>)}</div>}
-      {tab === 'tool' && tool && <FixToolPanel tool={tool} month={today.slice(0, 7)} notify={notify} />}
+      {tab === 'tool' && tool && <FixToolPanel tool={tool} today={today} notify={notify} />}
       {tab === 'slip' && template && <FixSlipPanel key={fix.ref} slip={template} saved={slip} onSave={onSaveSlip} notify={notify} />}
       {tab === 'steps' && <>
       {fix.covered && fix.open && <section className="fix-covered"><strong>App đã có công cụ cho việc này</strong><p>Các bước dưới đây là bản tóm tắt nhanh; ghi và theo dõi trong công cụ sẽ tiện hơn.</p><button type="button" className="life-secondary" onClick={() => onOpen(fix.open!)}>{fix.open.label}<ChevronRight size={16} aria-hidden="true" /></button></section>}

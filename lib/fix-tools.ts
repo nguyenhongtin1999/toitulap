@@ -2,9 +2,9 @@
 // Chỉ tính trên số người dùng nhập, không gửi đi đâu và không lưu; tiền điện dùng bảng giá EVN đã kiểm chứng của app.
 import { EVN_SOURCE, electricCost, vatFor } from './home-more.ts';
 
-export type ToolField = { key: string; label: string; type: 'number' | 'text' | 'textarea'; hint: string; unit?: string; optional?: boolean };
+export type ToolField = { key: string; label: string; type: 'number' | 'text' | 'textarea'; hint: string; unit?: string; optional?: boolean; max?: number; rows?: number };
 export type ToolResult = { headline: string; rows?: [string, string][]; body?: string; details: string; tone?: 'ok' | 'warn' };
-export type ToolContext = { month: string };
+export type ToolContext = { month: string; today: string | null };
 export type FixTool =
   | { kind: 'calc'; ref: string; fields: ToolField[]; compute: (v: Record<string, string>, ctx: ToolContext) => ToolResult; note: string }
   | { kind: 'select'; ref: string; question: string; options: string[]; outcomes: string[]; note: string };
@@ -23,6 +23,42 @@ export const toolFixed = (v: number, d = 1) => Number.isFinite(v) ? v.toLocaleSt
 const money = toolMoney, fix = toolFixed;
 const text = (v: unknown, fallback = '—') => String(v ?? '').trim() || fallback;
 const blank = (v: unknown) => String(v ?? '').trim() === '';
+// Ngày dd/mm/yyyy (hoặc d-m-yyyy) thành số ngày tính từ 1/1/1970; ngày không tồn tại như 31/02 trả về null.
+export function toolDay(value: unknown) {
+  const m = String(value ?? '').trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+  if (!m) return null;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])], t = Date.UTC(y, mo - 1, d), x = new Date(t);
+  return y >= 1900 && y <= 2200 && x.getUTCDate() === d && x.getUTCMonth() === mo - 1 ? t / 86400000 : null;
+}
+const isoDay = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86400000;
+export const toolDate = (day: number) => { const x = new Date(day * 86400000); return `${String(x.getUTCDate()).padStart(2, '0')}/${String(x.getUTCMonth() + 1).padStart(2, '0')}/${x.getUTCFullYear()}`; };
+// So hai văn bản theo đoạn (câu hoặc dòng): giữ nguyên, thêm, bỏ, đổi. Chỉ so chữ, không hiểu nghĩa.
+export type TextChange = { kind: 'Đổi' | 'Thêm' | 'Bỏ'; old: string; now: string; numbers: boolean };
+const segments = (s: string) => String(s ?? '').replace(/\r/g, '').split(/\n+|(?<=[.;!?])\s+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+const digits = (s: string) => (s.match(/\d[\d.,/:-]*/g) ?? []).join(' ');
+export function compareTexts(before: string, after: string, limit = 300) {
+  const a = segments(before), b = segments(after), cut = a.length > limit || b.length > limit;
+  const x = a.slice(0, limit), y = b.slice(0, limit), key = (t: string) => t.toLocaleLowerCase('vi-VN');
+  const L = Array.from({ length: x.length + 1 }, () => new Array<number>(y.length + 1).fill(0));
+  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = key(x[i]) === key(y[j]) && x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const changes: TextChange[] = []; let same = 0, gone: string[] = [], added: string[] = [];
+  const flush = () => {
+    const n = Math.max(gone.length, added.length);
+    for (let k = 0; k < n; k++) {
+      const o = gone[k] ?? '', w = added[k] ?? '';
+      changes.push({ kind: o && w ? 'Đổi' : o ? 'Bỏ' : 'Thêm', old: o, now: w, numbers: !!(o && w) && digits(o) !== digits(w) });
+    }
+    gone = []; added = [];
+  };
+  let i = 0, j = 0;
+  while (i < x.length || j < y.length) {
+    if (i < x.length && j < y.length && x[i] === y[j]) { flush(); same++; i++; j++; }
+    else if (j < y.length && (i >= x.length || L[i][j + 1] >= L[i + 1][j])) added.push(y[j++]);
+    else gone.push(x[i++]);
+  }
+  flush();
+  return { same, changes, cut, empty: !a.length || !b.length };
+}
 const F = (key: string, label: string, hint: string, unit?: string, type: ToolField['type'] = 'number', optional = false): ToolField => ({ key, label, type, hint, ...(unit ? { unit } : {}), ...(optional ? { optional } : {}) });
 const CALC = 'Kết quả là ước tính theo số liệu bạn nhập.';
 const FORM = 'Đây là khung gợi ý theo điều bạn nhập; bạn tự chọn và sửa.';
@@ -54,7 +90,7 @@ export const FIX_TOOLS: FixTool[] = [
     return { headline: fix(dpi, 0) + ' DPI ước tính', rows: [['Độ phân giải ảnh', fix(n(v.px), 0) + ' × ' + fix(n(v.py), 0) + ' px'], ['Kích thước in', fix(n(v.w)) + ' × ' + fix(n(v.h)) + ' cm']],
       details: 'Chất lượng thực tế còn tùy độ nét gốc, nén ảnh, khoảng cách xem và thiết bị in.' };
   }),
-  calc('R16-05', [F('watts', 'Công suất thiết bị', '850', 'W'), F('hours', 'Giờ dùng mỗi ngày', '2', 'giờ'), F('days', 'Số ngày dùng mỗi tháng', '25', 'ngày'), F('base', 'Nhà bạn đang dùng khoảng', '150', 'kWh/tháng'), F('rate', 'Đơn giá riêng nếu chủ trọ thu (để trống nếu theo giá bậc)', '3.500', '₫/kWh', 'number', true)], (v, ctx) => {
+  calc('R16-05', [F('watts', 'Công suất thiết bị', '850', 'W'), F('hours', 'Giờ dùng mỗi ngày', '2', 'giờ'), F('days', 'Số ngày dùng mỗi tháng', '25', 'ngày'), F('base', 'Nhà bạn đang dùng khoảng', '150', 'kWh/tháng'), F('rate', 'Đơn giá riêng nếu chủ trọ thu, để trống nếu theo giá bậc', '3.500', '₫/kWh', 'number', true)], (v, ctx) => {
     const add = positive(v.watts) * positive(v.hours) * positive(v.days) / 1000, rate = positive(v.rate);
     if (rate > 0) {
       const cost = add * rate;
@@ -165,7 +201,7 @@ export const FIX_TOOLS: FixTool[] = [
     'Gọi 114 và nói rõ có người bị thương hoặc khó thở; cần cấp cứu thì gọi thêm 115.',
     'Không cạy cửa, không trèo qua cửa hé hay nóc cabin. Đứng tránh cửa và chờ cứu hộ.'], 'Theo khuyến cáo của Cảnh sát PCCC và CNCH.'),
   // GĐ11.4 · công cụ N (gói P9). Ô tuỳ chọn để trống là "chưa rõ", không tính là 0; không bao giờ kết luận "đủ tiền" hay "an toàn".
-  calc('N003', [F('cash', 'Số tiền còn dùng được', '700.000', '₫'), F('days', 'Số ngày tới kỳ có tiền tiếp theo', '5', 'ngày'), F('must', 'Tổng khoản bắt buộc (trọ, đi lại, ăn cơ bản)', '250.000', '₫'), F('keep', 'Khoản dự phòng muốn giữ (để trống nếu chưa rõ)', '100.000', '₫', 'number', true)], v => {
+  calc('N003', [F('cash', 'Số tiền còn dùng được', '700.000', '₫'), F('days', 'Số ngày tới kỳ có tiền tiếp theo', '5', 'ngày'), F('must', 'Tổng khoản bắt buộc (trọ, đi lại, ăn cơ bản)', '250.000', '₫'), F('keep', 'Khoản dự phòng muốn giữ, để trống nếu chưa rõ', '100.000', '₫', 'number', true)], v => {
     const days = n(v.days), keepKnown = blank(v.keep) === false, flex = n(v.cash) - n(v.must) - (keepKnown ? positive(v.keep) : 0);
     const keepRow: [string, string] = ['Dự phòng', keepKnown ? money(positive(v.keep)) : 'chưa rõ'];
     if (days < 1 || days > 62) return { headline: 'Kiểm tra lại số ngày', tone: 'warn', rows: [keepRow], details: 'Số ngày nên từ 1 đến 62. Nếu chưa chắc ngày có tiền, hãy lấy mốc muộn nhất.' };
@@ -174,7 +210,7 @@ export const FIX_TOOLS: FixTool[] = [
     return { headline: money(flex / days) + ' / ngày (tham khảo)', rows: [['Phần linh hoạt', money(flex)], keepRow, ['Số ngày', fix(days, 0) + ' ngày']],
       details: (keepKnown ? '' : 'Bạn chưa nhập khoản dự phòng nên đây là tạm tính. ') + 'Đây là mức tham khảo cho phần chi linh hoạt, chưa phải kết luận bạn đủ tiền.' };
   }),
-  calc('N005', [F('income', 'Thu nhập thực nhận kỳ này (không đều thì lấy mức thấp)', '8.000.000', '₫'), F('must', 'Chi phí thiết yếu và khoản đến hạn', '5.600.000', '₫'), F('keep', 'Khoản dự phòng muốn giữ (để trống nếu chưa rõ)', '600.000', '₫', 'number', true), F('send', 'Mức muốn gửi về nhà', '1.500.000', '₫')], v => {
+  calc('N005', [F('income', 'Thu nhập thực nhận kỳ này (không đều thì lấy mức thấp)', '8.000.000', '₫'), F('must', 'Chi phí thiết yếu và khoản đến hạn', '5.600.000', '₫'), F('keep', 'Khoản dự phòng muốn giữ, để trống nếu chưa rõ', '600.000', '₫', 'number', true), F('send', 'Mức muốn gửi về nhà', '1.500.000', '₫')], v => {
     const keepKnown = blank(v.keep) === false, room = n(v.income) - n(v.must) - (keepKnown ? positive(v.keep) : 0), send = positive(v.send), after = room - send;
     const rows: [string, string][] = [['Phần còn lại tạm tính', money(room)], ['Dự phòng', keepKnown ? money(positive(v.keep)) : 'chưa rõ'], ['Mức muốn gửi', money(send)]];
     const note = keepKnown ? '' : 'Bạn chưa nhập khoản dự phòng nên đây là tạm tính. ';
@@ -221,6 +257,58 @@ export const FIX_TOOLS: FixTool[] = [
     headline: 'Buổi 10 phút: ' + text(v.skill, 'kỹ năng mới'),
     body: `ĐẦU RA SAU BUỔI\n${text(v.goal, '(viết một điều nhìn thấy được)')}${blank(v.stuck) ? '' : `\nLần này để ý: ${text(v.stuck)}`}\n\n2 phút · Chuẩn bị tài liệu, dụng cụ\n6 phút · Làm thử\n2 phút · Đối chiếu với đầu ra, sửa một lỗi\n\nSAU BUỔI\n□ Đã thử  □ Còn vướng  □ Cần làm nhẹ hơn\nMệt thì chỉ làm 2 phút chuẩn bị là đủ.`,
     details: 'Đã thử khác với thành thạo. Kỹ năng có rủi ro như điện, gas hay sơ cứu cần học theo hướng dẫn an toàn.' }), FORM),
+  // GĐ11.5 · công cụ N cần nguồn, câu chữ theo nguồn đã kiểm ngày 4/12/2026. Không kết luận "an toàn" hay "đúng luật".
+  calc('N004', [F('item', 'Tên khoản phí', 'phí vệ sinh', undefined, 'text'), F('amount', 'Số tiền được yêu cầu', '150.000', '₫'), F('basis', 'Căn cứ đã tìm thấy', 'Điều 5 hợp đồng, tin nhắn 2/12', undefined, 'text', true), F('due', 'Hạn họ yêu cầu trả', '10/12', undefined, 'text', true)], v => {
+    const item = text(v.item, 'khoản phí'), found = !blank(v.basis), amount = money(positive(v.amount));
+    return { headline: found ? 'Có căn cứ để đối chiếu' : 'Chưa tìm thấy căn cứ', tone: found ? undefined : 'warn',
+      rows: [['Khoản', item], ['Số tiền', amount], ['Hạn trả', text(v.due, 'chưa rõ')], ['Căn cứ', found ? text(v.basis) : 'chưa tìm thấy']],
+      body: found
+        ? `Chào anh/chị, em có nhận thông báo khoản ${item} ${amount}. Em thấy khoản này ghi ở ${text(v.basis)}. Anh/chị cho em xin cách tính và chứng từ (hoá đơn, biên nhận) để em đối chiếu ạ. Em cảm ơn.`
+        : `Chào anh/chị, em có nhận thông báo khoản ${item} ${amount}. Em chưa tìm thấy khoản này trong hợp đồng hay thoả thuận của mình. Anh/chị cho em xin cách tính, thời gian áp dụng và chứng từ (hoá đơn, biên nhận) để em đối chiếu ạ. Em cảm ơn.`,
+      details: 'Phiếu chỉ giúp đối chiếu, không kết luận khoản phí đúng hay sai luật. Mỗi khoản làm một phiếu riêng. Bị đe doạ hay giữ đồ: báo Công an xã/phường hoặc gọi 113.' };
+  }, 'Sửa lời nhắn cho đúng cách xưng hô; giữ lại câu trả lời của người thu.'),
+  calc('N026', [F('name', 'Tên giấy tờ', 'Bằng lái B', undefined, 'text', true), F('expiry', 'Ngày hết hạn in trên giấy (ngày/tháng/năm)', '30/06/2027', undefined, 'text'), F('lead', 'Nhắc trước bao nhiêu ngày', '30', 'ngày')], (v, ctx) => {
+    const name = text(v.name, 'Giấy tờ'), lead = Math.round(n(v.lead));
+    if (blank(v.expiry)) return { headline: 'Chưa rõ ngày hết hạn', tone: 'warn', rows: [['Giấy tờ', name]],
+      details: 'Việc tiếp theo: xem ngày in trên giấy tờ hoặc hỏi nơi cấp. Chưa có ngày thì chưa đặt lịch nhắc.' };
+    const end = toolDay(v.expiry);
+    if (end === null) return { headline: 'Ngày không hợp lệ', tone: 'warn', rows: [['Bạn nhập', text(v.expiry)]], details: 'Nhập theo dạng ngày/tháng/năm, ví dụ 30/06/2027. Kiểm tra ngày có tồn tại không (như 31/02).' };
+    if (lead < 1 || lead > 365) return { headline: 'Chọn từ 1 đến 365 ngày', tone: 'warn', rows: [['Hết hạn', toolDate(end)]], details: 'Mốc nhắc thường dùng: 90, 30 hoặc 7 ngày trước hạn.' };
+    const now = ctx.today ? isoDay(ctx.today) : null, left = now === null ? null : end - now, remind = end - lead;
+    const rows: [string, string][] = [...(blank(v.name) ? [] : [['Giấy tờ', name] as [string, string]]), ['Hết hạn', toolDate(end)], ...(left === null ? [] : [['Còn lại', left < 0 ? 'đã quá ' + fix(-left, 0) + ' ngày' : fix(left, 0) + ' ngày'] as [string, string]])];
+    const marks = [90, 30, 7].filter(d => now === null || end - d >= now).map(d => `${d} ngày trước: ${toolDate(end - d)}`);
+    if (left !== null && left < 0) return { headline: 'Đã hết hạn từ ' + toolDate(end), tone: 'warn', rows,
+      details: 'Không coi giấy tờ còn hiệu lực. Tra thủ tục cấp đổi hiện hành ở nơi cấp hoặc Cổng Dịch vụ công Quốc gia.' };
+    const late = now !== null && remind < now;
+    return { headline: late ? 'Mốc nhắc đã qua, nên chuẩn bị ngay' : 'Nhắc vào ' + toolDate(remind), tone: late ? 'warn' : undefined, rows: [...rows, ['Mốc nhắc', toolDate(remind)]],
+      ...(marks.length ? { body: 'CÁC MỐC GỢI Ý\n' + marks.join('\n') } : {}),
+      details: 'Mốc nhắc là ngày bắt đầu chuẩn bị, không phải hạn chót. Tự đặt nhắc trên lịch điện thoại, hoặc ghi ngày vào Giấy tờ · Lịch hạn.' };
+  }, 'Chỉ tính ngày theo điều bạn nhập; không cần số căn cước hay số hộ chiếu.'),
+  select('N006', 'Bạn định mua gì cho hôm nay?', ['Thịt, cá, trứng, sữa tươi, đồ ăn chín', 'Đồ hộp, đồ gói còn nguyên', 'Rau củ quả nguyên, bánh mì, đồ khô', 'Đồ đã mở hoặc đồ ăn thừa'], [
+    'Mua sát giờ nấu, lượng vừa ăn hết trong bữa. Đồ chín để ngoài quá 2 giờ, hoặc 1 giờ khi trời trên 32°C, thì bỏ; không giữ qua đêm.',
+    'Đọc nhãn: ghi “bảo quản lạnh” (Keep Refrigerated) thì không mua để cất ở phòng. Không mua hộp phồng, rỉ nặng, móp sâu; cất nơi khô mát, xa bếp.',
+    'Để nơi khô thoáng, tránh nắng và xa bếp; mua lượng vừa đủ dùng.',
+    'Đồ hộp đã mở phải cất lạnh theo nhãn; không có tủ lạnh thì chỉ mở lượng ăn hết một lần. Đồ ăn thừa để ngoài quá 2 giờ, hoặc 1 giờ khi trên 32°C, thì bỏ.'], 'Theo USDA FSIS và FoodSafety.gov. Không nếm để thử.'),
+  select('N007', 'Bạn có gì để giữ bữa trưa?', ['Túi giữ nhiệt và ít nhất hai túi đá hoặc chai nước đông đá', 'Hộp giữ nhiệt cho món nóng', 'Chỉ có hộp kín hoặc túi không có đá'], [
+    'Đặt một nguồn lạnh dưới, một nguồn trên món ăn; tới nơi có tủ lạnh thì cất vào. Ăn xong bỏ phần thừa. Đây là phương án để cân nhắc, không phải cam đoan an toàn.',
+    'Cho món đang nóng vào hộp giữ nhiệt và đóng kín tới giờ ăn. Ăn xong bỏ phần thừa.',
+    'Chưa đủ điều kiện để mang món dễ hỏng như cơm có thịt, cá, trứng: hộp kín hay túi không đá không làm lạnh được. Mang trái cây nguyên, bánh mì, đồ hộp chưa mở, hoặc mua đồ ăn gần giờ ăn.'], 'Theo USDA FSIS: món dễ hỏng để ngoài quá 2 giờ, hoặc 1 giờ khi trên 32°C như trong cốp xe nắng, thì bỏ.'),
+  select('N016', 'Cống đang thế nào?', ['Một chỗ chảy chậm, thấy rác hoặc tóc ở lưới chắn', 'Nhiều chỗ cùng chậm hoặc nước thải trào ngược', 'Nước gần ổ điện hoặc thiết bị điện', 'Mùi hoá chất mạnh hoặc đã đổ chất thông cống'], [
+    'Đeo găng, nhấc lưới chắn và gỡ rác, tóc nhìn thấy được; không thò tay sâu, không tháo ống. Chưa đỡ thì chụp ảnh và báo chủ trọ hoặc thợ.',
+    'Có thể là đường ống chung: ngừng xả nước ở các chỗ đó, tránh chạm nước thải và báo ngay chủ trọ hoặc quản lý toà nhà.',
+    'Không chạm nước và ổ điện. Chỉ ngắt cầu dao khi bạn đứng ở chỗ hoàn toàn khô, rồi báo chủ trọ và thợ điện.',
+    'Không đổ thêm hay trộn chất tẩy rửa nào. Mở cửa thông gió, ra khỏi phòng nếu khó chịu. Dính da, mắt thì rửa nước sạch ít nhất 15 phút; khó thở hay nuốt phải thì gọi 115. Báo thợ tên sản phẩm đã đổ.'], 'Theo CDC, Sở Y tế bang Washington và MedlinePlus: không trộn thuốc tẩy với chất thông cống, axit hay chất tẩy rửa khác.'),
+  calc('N028', [F('before', 'Bản cũ: dán đoạn cần so', 'Tiền thuê trả trước ngày 5 hằng tháng.', undefined, 'textarea', false), F('after', 'Bản mới: dán đoạn tương ứng', 'Tiền thuê trả trước ngày 3 hằng tháng.', undefined, 'textarea', false), F('from', 'Ai gửi bản mới, ngày nào', 'chủ nhà gửi qua Zalo 3/12', undefined, 'text', true)].map(f => f.type === 'textarea' ? { ...f, max: 6000, rows: 5 } : f), v => {
+    const r = compareTexts(v.before, v.after);
+    if (r.empty) return { headline: 'Dán đủ cả bản cũ và bản mới để so', tone: 'warn', details: 'Bản là ảnh chụp hay PDF scan thì chưa so được; hãy chép lại đúng đoạn chữ cần so.' };
+    const count = (k: TextChange['kind']) => r.changes.filter(c => c.kind === k).length, shown = r.changes.slice(0, 20);
+    const body = shown.map((c, i) => `${i + 1}. ${c.kind.toUpperCase()}${c.numbers ? ' (số hoặc ngày khác)' : ''}${c.old ? `\n   Cũ: ${c.old}` : ''}${c.now ? `\n   Mới: ${c.now}` : ''}`).join('\n\n')
+      + (r.changes.length > shown.length ? `\n\nCòn ${r.changes.length - shown.length} chỗ khác chưa hiện; so từng phần nhỏ hơn.` : '') + (r.cut ? '\n\nVăn bản dài quá 300 đoạn: chỉ so phần đầu.' : '');
+    return { headline: r.changes.length ? r.changes.length + ' chỗ khác nhau' : 'Không thấy chữ nào khác trong phần đã dán', tone: r.changes.some(c => c.numbers) ? 'warn' : undefined,
+      rows: [['Đoạn giữ nguyên', fix(r.same, 0)], ['Đổi', fix(count('Đổi'), 0)], ['Thêm', fix(count('Thêm'), 0)], ['Bỏ', fix(count('Bỏ'), 0)], ...(blank(v.from) ? [] : [['Bản mới', text(v.from)] as [string, string]])],
+      ...(body ? { body } : {}),
+      details: 'Chỉ so chữ trong phần bạn dán, không phải tư vấn pháp lý. Đọc lại cả đoạn về tiền, phí, hạn, nghĩa vụ, phạt và chấm dứt hợp đồng; bảng, ảnh, phụ lục tách rời chưa được so.' };
+  }, 'Nội dung bạn dán chỉ xử lý trên máy này và không được lưu.'),
 ];
 
 export const toolFor = (ref: string) => FIX_TOOLS.find(t => t.ref === ref.toUpperCase()) ?? null;
@@ -229,8 +317,9 @@ export function toolReady(tool: Extract<FixTool, { kind: 'calc' }>, values: Reco
   return tool.fields.filter(f => !f.optional && f.type === 'number').every(f => String(values[f.key] ?? '').trim() !== '')
     && (tool.fields.some(f => f.type === 'number' && !f.optional) || tool.fields.some(f => String(values[f.key] ?? '').trim()));
 }
-export function runTool(tool: Extract<FixTool, { kind: 'calc' }>, values: Record<string, string>, month: string): ToolResult | null {
-  return toolReady(tool, values) ? tool.compute(values, { month }) : null;
+// "when" là ngày hôm nay (yyyy-mm-dd) hoặc chỉ tháng (yyyy-mm).
+export function runTool(tool: Extract<FixTool, { kind: 'calc' }>, values: Record<string, string>, when: string): ToolResult | null {
+  return toolReady(tool, values) ? tool.compute(values, { month: when.slice(0, 7), today: /^\d{4}-\d{2}-\d{2}$/.test(when) ? when : null }) : null;
 }
 // Chữ của kết quả để chép vào phiếu hay gửi đi.
 export function toolResultText(result: ToolResult) {
