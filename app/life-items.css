@@ -1588,3 +1588,63 @@ html[data-reduce-motion="true"] .calm-co{animation:none}
 .iphone-shell[data-theme="dark"] .fix-steps button[aria-pressed="true"]{background:#1a2b22;border-color:#2f5040}
 .iphone-shell[data-theme="dark"] .fix-steps button[aria-pressed="true"] .fix-step-no{background:#5fae86;color:#0e1a14}
 .iphone-shell[data-theme="dark"] .fix-light{background:#2c2614}.iphone-shell[data-theme="dark"] .fix-light>svg{color:#e8c46a}
+/* Gỡ rối nhanh: công cụ & phiếu (GĐ11.2) */
+.fix-tabs{margin:2px 0 0}
+.fix-tool,.fix-slip-panel{display:grid;gap:10px}
+.fix-tool h3,.fix-variants h3{margin:2px 0 0;font-size:.98rem}
+.fix-tool-options{display:flex;flex-wrap:wrap;gap:7px}
+.fix-tool-options button{display:inline-flex;align-items:center;gap:5px;width:auto;padding:9px 12px;border:1px solid var(--life-border);border-radius:13px;background:var(--life-surface);color:var(--life-text);font:inherit;font-size:.86rem;font-weight:650;text-align:left}
+.fix-tool-options button[aria-pressed="true"]{background:#e9f6ef;border-color:#9fd1b6;color:#1f6b48}
+.fix-tool-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fix-tool-fields label{display:grid;gap:5px;margin:0;font-size:.8rem;font-weight:650;color:var(--life-muted)}
+.fix-tool-fields label.wide{grid-column:1/-1}
+.fix-tool-input{display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--life-border);border-radius:12px;background:var(--life-soft)}
+.life-editor .fix-tool-input input:not([type="checkbox"]),.life-editor .fix-tool-input textarea,.fix-tool-input input,.fix-tool-input textarea{flex:1;min-width:0;margin:0;padding:10px 0;border:0;background:none;box-shadow:none;color:var(--life-text);font:inherit;font-size:.95rem}
+.fix-tool-input textarea{resize:vertical;min-height:52px}
+.fix-tool-input em{flex:none;font-style:normal;font-size:.76rem;color:var(--life-muted)}
+.fix-tool-result{display:grid;gap:6px;padding:13px 14px;border-radius:14px;background:#eef8f2;border:1px solid #cfe8da}
+.fix-tool-result[data-tone="warn"]{background:#fff1e6;border-color:#f3cfb3}
+.fix-tool-result>strong{font-size:1.15rem;letter-spacing:-.02em}
+.fix-tool-result p{margin:0;font-size:.92rem;line-height:1.5}
+.fix-tool-result dl{margin:0;display:grid;gap:3px}
+.fix-tool-result dl div{display:flex;justify-content:space-between;gap:10px;font-size:.86rem}
+.fix-tool-result dt{color:var(--life-muted)}.fix-tool-result dd{margin:0;font-weight:700;text-align:right}
+.fix-tool-result pre{margin:2px 0;white-space:pre-wrap;font:inherit;font-size:.86rem;line-height:1.5}
+.fix-tool-result small{color:var(--life-muted);font-size:.78rem;line-height:1.45}
+.fix-tool-result .life-text-button{justify-self:start;padding:4px 0}
+.fix-tool-wait,.fix-tool-note{margin:0;font-size:.8rem;color:var(--life-muted);line-height:1.45}
+.fix-variant{margin:2px 0 0;display:grid;gap:6px;padding:11px 13px;border-radius:13px;background:var(--life-soft)}
+.fix-variant dt{font-size:.7rem;font-weight:780;letter-spacing:.05em;text-transform:uppercase;color:var(--life-muted)}
+.fix-variant dd{margin:1px 0 0;font-size:.88rem;line-height:1.45}
+.fix-slip{display:grid;gap:8px;padding:14px;border-radius:16px;background:#fffdf6;border:1px dashed #d9c58f;box-shadow:0 1px 0 #00000008}
+.fix-slip header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:1px dashed #e4d6aa}
+.fix-slip header strong{font-size:.86rem;letter-spacing:.04em;text-transform:uppercase}
+.fix-slip header small{font-weight:700;color:var(--life-muted)}
+.fix-slip-line{display:flex;align-items:flex-start;gap:8px;font-size:.88rem;line-height:1.45}
+.fix-slip-line>span{padding-top:2px}
+.fix-slip-parts{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.life-editor input.fix-slip-blank:not([type="checkbox"]),.fix-slip-blank{flex:1 1 120px;min-width:90px;width:auto;margin:0;padding:6px 8px;border:0;border-bottom:1.5px solid #cdb979;border-radius:6px 6px 0 0;background:#fbf4de;color:var(--life-text);font:inherit;font-size:.88rem;box-shadow:none}
+.fix-slip-box{flex:none;display:grid;place-items:center;width:24px;height:24px;padding:0;border:1.5px solid #b9a463;border-radius:7px;background:#fff;color:#fff}
+.fix-slip-box[aria-checked="true"]{background:#2f7d5b;border-color:#2f7d5b}
+.fix-slip-choice{display:grid;gap:6px;font-size:.88rem}
+.fix-slip-choice>span{font-weight:650}
+.fix-slip-choice>div{display:flex;flex-wrap:wrap;gap:6px}
+.fix-slip-choice button{width:auto;padding:6px 10px;border:1px solid #d9c58f;border-radius:999px;background:#fff;color:var(--life-text);font:inherit;font-size:.82rem}
+.fix-slip-choice button[aria-pressed="true"]{background:#2f7d5b;border-color:#2f7d5b;color:#fff}
+.fix-slip-note{margin:0;font-size:.82rem;line-height:1.45;color:#6b5a2a}
+.fix-slip-privacy{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0;font-size:.78rem;color:var(--life-muted)}
+.fix-slip-actions{flex-wrap:wrap}.fix-slip-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iphone-shell[data-theme="dark"] .fix-tool-options button[aria-pressed="true"]{background:#1a2b22;border-color:#2f5040;color:#8fd4b0}
+.iphone-shell[data-theme="dark"] .fix-tool-result{background:#16271f;border-color:#2b4537}
+.iphone-shell[data-theme="dark"] .fix-tool-result[data-tone="warn"]{background:#33241a;border-color:#5a3a26}
+.iphone-shell[data-theme="dark"] .fix-slip{background:#23201a;border-color:#5b4d2a}
+.iphone-shell[data-theme="dark"] .fix-slip header{border-color:#4a3f24}
+.iphone-shell[data-theme="dark"] .life-editor input.fix-slip-blank:not([type="checkbox"]){background:#2c2818;border-color:#7a6633}
+.iphone-shell[data-theme="dark"] .fix-slip-box{background:#1b1a16;border-color:#8a7540}
+.iphone-shell[data-theme="dark"] .fix-slip-box[aria-checked="true"]{background:#5fae86;border-color:#5fae86;color:#0e1a14}
+.iphone-shell[data-theme="dark"] .fix-slip-choice button{background:#1b1a16;border-color:#5b4d2a}
+.iphone-shell[data-theme="dark"] .fix-slip-choice button[aria-pressed="true"]{background:#5fae86;border-color:#5fae86;color:#0e1a14}
+.iphone-shell[data-theme="dark"] .fix-slip-note{color:#d8c58f}
+.fix-tabs button[data-active]{background:var(--life-surface);color:var(--life-text);box-shadow:0 2px 6px #15213d0a}
+.fix-tool-input:focus-within{border-color:var(--life-accent)}
+.life-editor .fix-tool-input input:focus,.life-editor .fix-tool-input textarea:focus{outline:none}

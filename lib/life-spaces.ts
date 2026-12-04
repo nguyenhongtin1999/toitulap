@@ -1457,6 +1457,22 @@ export function normalizeFixState(_id: string, day: string | null, data: unknown
   return { saved: data.saved, steps: (steps as number[]).slice().sort((a, b) => a - b), doneOn };
 }
 
+// Giai đoạn 11.2 · Phiếu kết quả của một bài gỡ rối: phần người dùng điền theo mẫu (ô điền, ô tích, lựa chọn).
+export type SlipState = { values: string[]; checks: number[]; choices: number[]; updatedOn: string };
+export const SLIP_STATE_ID = /^fs-r\d{2}-\d{2}$/;
+export const SLIP_LIMITS = { blanks: 16, valueChars: 160, checks: 12, choices: 6, options: 8 } as const;
+export function normalizeSlipState(_id: string, day: string | null, data: unknown): SlipState | null {
+  if (day !== null || !obj(data) || !Array.isArray(data.values) || !Array.isArray(data.checks) || !Array.isArray(data.choices) || !validDay(data.updatedOn)) return null;
+  const values = data.values as unknown[], checks = data.checks as unknown[], choices = data.choices as unknown[];
+  if (values.length > SLIP_LIMITS.blanks || checks.length > SLIP_LIMITS.checks || choices.length > SLIP_LIMITS.choices) return null;
+  if (!values.every(v => typeof v === 'string' && v.length <= SLIP_LIMITS.valueChars)) return null;
+  if (!checks.every(c => Number.isInteger(c) && (c as number) >= 0 && (c as number) < SLIP_LIMITS.checks) || new Set(checks).size !== checks.length) return null;
+  if (!choices.every(c => Number.isInteger(c) && (c as number) >= -1 && (c as number) < SLIP_LIMITS.options)) return null;
+  const clean = (values as string[]).map(v => v.trim());
+  if (!clean.some(Boolean) && !checks.length && !(choices as number[]).some(c => c >= 0)) return null;
+  return { values: clean, checks: (checks as number[]).slice().sort((a, b) => a - b), choices: choices as number[], updatedOn: data.updatedOn };
+}
+
 // Giai đoạn 10.1 · Ngân sách tổng cho cả tháng và danh sách chờ mua (luật chờ 24/48/72 giờ).
 export type MonthBudget = { limit: number };
 export const MONTH_BUDGET_ID = /^mbudget$/;
@@ -1760,7 +1776,10 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
     },
   },
   fixes: {
-    kinds: { fix: { idPattern: FIX_STATE_ID, maxItems: 300, maxBytes: 120, normalize: normalizeFixState } },
+    kinds: {
+      fix: { idPattern: FIX_STATE_ID, maxItems: 300, maxBytes: 120, normalize: normalizeFixState },
+      slip: { idPattern: SLIP_STATE_ID, maxItems: 200, maxBytes: 9000, normalize: normalizeSlipState },
+    },
   },
   habits: {
     kinds: {

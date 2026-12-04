@@ -58,8 +58,11 @@ export const toggleFixDone = (state: FixState, today: string): FixState => ({ ..
 
 export type FixFilter = { query: string; group: FixGroup | null; saved: boolean; app: string | null };
 export const NO_FIX_FILTER: FixFilter = { query: '', group: null, saved: false, app: null };
-export function filterFixes(filter: FixFilter, states: ReadonlyMap<string, FixState>, list: readonly QuickFix[] = QUICK_FIXES) {
-  return findQuickFixes(filter.query, list).filter(f => (!filter.group || f.group === filter.group) && (!filter.app || f.app === filter.app) && (!filter.saved || fixStateOf(states, f).saved));
+// "Đã lưu" gồm bài đã lưu và bài có phiếu đã lưu.
+const slipKey = (fix: QuickFix) => 'fs-' + fix.ref.toLowerCase();
+const kept = (fix: QuickFix, states: ReadonlyMap<string, FixState>, slips: ReadonlyMap<string, unknown>) => fixStateOf(states, fix).saved || slips.has(slipKey(fix));
+export function filterFixes(filter: FixFilter, states: ReadonlyMap<string, FixState>, list: readonly QuickFix[] = QUICK_FIXES, slips: ReadonlyMap<string, unknown> = new Map()) {
+  return findQuickFixes(filter.query, list).filter(f => (!filter.group || f.group === filter.group) && (!filter.app || f.app === filter.app) && (!filter.saved || kept(f, states, slips)));
 }
 
 // Lối vào từ nơi khác: "saved", "g:<khu>", "app:<ứng dụng>", "fix:<mã bài>".
@@ -75,8 +78,8 @@ export function parseFixLaunch(view: string | null | undefined): FixLaunch {
   return { filter, open: null };
 }
 
-export function fixSummary(states: ReadonlyMap<string, FixState>, list: readonly QuickFix[] = QUICK_FIXES) {
-  let saved = 0, done = 0;
-  for (const fix of list) { const s = fixStateOf(states, fix); if (s.saved) saved++; if (s.doneOn) done++; }
-  return { total: list.length, saved, done };
+export function fixSummary(states: ReadonlyMap<string, FixState>, list: readonly QuickFix[] = QUICK_FIXES, slipMap: ReadonlyMap<string, unknown> = new Map()) {
+  let saved = 0, done = 0, slips = 0, keptCount = 0;
+  for (const fix of list) { const s = fixStateOf(states, fix); if (s.saved) saved++; if (s.doneOn) done++; if (slipMap.has(slipKey(fix))) slips++; if (kept(fix, states, slipMap)) keptCount++; }
+  return { total: list.length, saved, done, slips, kept: keptCount };
 }

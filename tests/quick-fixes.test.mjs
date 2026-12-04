@@ -102,7 +102,7 @@ test('Sổ "fixes": lưu bài, tích bước, đánh dấu xử lý; bài trốn
   assert.equal(checkLifeChange('fixes', change).ok, true);
   const states = fixStates([{ ...change }, { id: 'fx-r01-01', kind: 'fix', day: null, data: { saved: false, steps: [], doneOn: null } }]);
   assert.equal(states.size, 1);
-  assert.deepEqual(fixSummary(states), { total: 74, saved: 1, done: 1 });
+  assert.deepEqual(fixSummary(states), { total: 74, saved: 1, done: 1, slips: 0, kept: 1 });
   // Bỏ hết thì xoá bản ghi; dữ liệu sai bị từ chối.
   assert.deepEqual(fixChange(fix, emptyFixState()), { id: 'fx-r06-02', deleted: true });
   assert.equal(checkLifeChange('fixes', { id: 'fx-r06-02', deleted: true }).ok, true);

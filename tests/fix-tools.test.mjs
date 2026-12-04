@@ -1,0 +1,145 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { QUICK_FIXES } from '../content/quick-fixes.ts';
+import { FIX_SLIPS } from '../content/fix-slips.ts';
+import { FIX_TOOLS, runTool, toolFor, toolNumber, toolReady, toolResultText } from '../lib/fix-tools.ts';
+import { emptySlip, fitSlip, hasSlip, parseSlip, pickSlipChoice, setSlipValue, slipChange, slipEmpty, slipFor, slipProgress, slipStates, slipText, toggleSlipCheck } from '../lib/fix-slips.ts';
+import { SLIP_LIMITS, checkLifeChange, normalizeSlipState } from '../lib/life-spaces.ts';
+import { electricCost } from '../lib/home-more.ts';
+import { filterFixes, fixSummary, NO_FIX_FILTER } from '../lib/quick-fixes.ts';
+
+const HUB = new Set(QUICK_FIXES.map(f => f.ref));
+const covered = new Set(QUICK_FIXES.filter(f => f.covered).map(f => f.ref));
+
+test('Công cụ và phiếu chỉ gắn với bài đang có; bài đã có công cụ trong app không có công cụ trùng', () => {
+  assert.equal(FIX_TOOLS.length, 21);
+  assert.equal(new Set(FIX_TOOLS.map(t => t.ref)).size, 21);
+  for (const t of FIX_TOOLS) { assert.ok(HUB.has(t.ref), t.ref); assert.equal(covered.has(t.ref), false, t.ref); }
+  assert.equal(FIX_SLIPS.length, 43);
+  for (const s of FIX_SLIPS) assert.ok(HUB.has(s.ref), s.ref);
+  assert.equal(toolFor('r16-05')?.ref, 'R16-05');
+  assert.equal(toolFor('R10-02'), null, 'bài rủi ro cao chưa có công cụ');
+  assert.equal(hasSlip('R17-02'), false);
+  for (const t of FIX_TOOLS) {
+    if (t.kind === 'select') { assert.equal(t.options.length, t.outcomes.length, t.ref); assert.ok(t.options.length >= 2); continue; }
+    assert.ok(t.fields.length >= 3 && new Set(t.fields.map(f => f.key)).size === t.fields.length, t.ref);
+    for (const f of t.fields) assert.ok(f.label && f.hint, t.ref + ':' + f.key);
+    assert.doesNotMatch(JSON.stringify(t.fields) + t.note, /HTML/);
+  }
+});
+
+test('Số kiểu Việt Nam đọc đúng; kết quả chỉ hiện khi đủ ô', () => {
+  assert.equal(toolNumber('2.500.000'), 2500000);
+  assert.equal(toolNumber('2 500 000'), 2500000);
+  assert.equal(toolNumber('1,8'), 1.8);
+  assert.equal(toolNumber('3.5'), 3.5);
+  assert.equal(toolNumber('abc'), 0);
+  assert.equal(toolNumber(''), 0);
+  const t = toolFor('R01-01');
+  assert.equal(toolReady(t, { cash: '2.500.000', days: '20' }), false);
+  assert.equal(runTool(t, { cash: '2.500.000', days: '20' }, '2026-12'), null);
+  const r = runTool(t, { cash: '2.500.000', days: '20', rent: '900.000' }, '2026-12');
+  assert.equal(r.headline, '80.000 ₫ / ngày');
+  assert.equal(r.tone, undefined);
+  const short = runTool(t, { cash: '500000', days: '10', rent: '900000' }, '2026-12');
+  assert.equal(short.headline, '0 ₫ / ngày'); assert.equal(short.tone, 'warn'); assert.match(short.details, /chưa đủ/);
+  // Biểu mẫu toàn chữ hiện khi có ít nhất một ô.
+  const form = toolFor('R02-02');
+  assert.equal(runTool(form, {}, '2026-12'), null);
+  assert.match(runTool(form, { main: 'trứng' }, '2026-12').body, /NGUYÊN LIỆU CHÍNH\ntrứng/);
+  assert.match(toolResultText(r), /^80\.000 ₫ \/ ngày\nTiền sau khoản bắt buộc: 1\.600\.000 ₫/);
+});
+
+test('Các phép tính giữ đúng công thức của gói', () => {
+  const run = (ref, v) => runTool(toolFor(ref), v, '2026-12');
+  assert.equal(run('R18-02', { w: '4', h: '3', exclude: '2', layers: '2', coverage: '10', reserve: '10' }).headline, '2,2 lít sơn');
+  assert.equal(run('R20-02', { w: '150', h: '180', side: '15', drop: '20', full: '1,8' }).headline, '324 cm vải ngang');
+  assert.equal(run('R16-03', { px: '3024', py: '4032', w: '30', h: '40' }).headline, '256 DPI ước tính');
+  assert.equal(run('R08-02', { roomw: '145', roomd: '80', itemw: '120', itemd: '60' }).tone, 'ok');
+  assert.equal(run('R17-04', { boxw: '90', boxh: '190', doorw: '85', doorh: '200' }).tone, 'warn');
+  assert.equal(run('R07-02', { plan: '120000', data: '12', quota: '30' }).headline, 'Dùng 40% dung lượng gói');
+  const repair = run('R04-02', { repair: '350000', fresh: '1000000', life: '8' });
+  assert.deepEqual(repair.rows.at(-1), ['Tiền sửa so với giá mới', '35%']);
+  const cook = run('R16-02', { dish1: 'Canh', min1: '12', dish2: 'Trứng', min2: '8', dish3: 'Rau', min3: '10' });
+  assert.equal(cook.headline, '30 phút dùng bếp'); assert.match(cook.body, /1\. Canh: 12 phút\n2\. Rau: 10 phút\n3\. Trứng: 8 phút/);
+});
+
+test('Tiền điện thiết bị dùng bảng giá bậc EVN của app (phần tăng thêm, kèm thuế GTGT)', () => {
+  const t = toolFor('R16-05');
+  const r = runTool(t, { watts: '850', hours: '2', days: '25', base: '150' }, '2026-12');
+  const diff = electricCost(192.5).total - electricCost(150).total;
+  assert.equal(r.rows[0][1], '42,5 kWh');
+  assert.equal(r.rows[1][1], Math.round(diff).toLocaleString('vi-VN') + ' ₫');
+  assert.equal(r.headline, '≈ ' + Math.round(diff * 1.08).toLocaleString('vi-VN') + ' ₫ / tháng');
+  assert.match(r.details, /Quyết định 2892\/QĐ-BCT/);
+  assert.equal(runTool(t, { watts: '850', hours: '2', days: '25', base: '150' }, '2027-01').rows[2][0], 'Thuế GTGT 10%');
+  const flat = runTool(t, { watts: '1000', hours: '1', days: '30', base: '150', rate: '3.500' }, '2026-12');
+  assert.equal(flat.headline, '105.000 ₫ / tháng');
+  assert.equal(runTool(t, { watts: '850', hours: '2', days: '25' }, '2026-12'), null, 'cần số điện đang dùng');
+});
+
+test('Mẫu phiếu đọc thành ô điền, ô tích, lựa chọn và ghi chú', () => {
+  for (const s of FIX_SLIPS) {
+    const p = parseSlip(s);
+    assert.ok(p.blanks <= SLIP_LIMITS.blanks && p.checks <= SLIP_LIMITS.checks && p.choices <= SLIP_LIMITS.choices, s.ref);
+    assert.ok(p.blanks + p.checks + p.choices > 0, s.ref);
+    for (const l of p.lines) if (l.kind === 'choice') assert.ok(l.options.length <= SLIP_LIMITS.options, s.ref);
+    assert.ok(p.variants.length >= 1, s.ref);
+  }
+  const a = slipFor('R01-01');
+  assert.equal(a.title, 'PHIẾU SỐNG ĐẾN NGÀY CÓ TIỀN');
+  assert.equal(a.blanks, 5); assert.equal(a.checks, 0);
+  assert.equal(a.lines.at(-1).kind, 'note');
+  const b = slipFor('R03-01');
+  const choice = b.lines.find(l => l.kind === 'choice');
+  assert.deepEqual(choice, { kind: 'choice', choice: 0, label: 'Quyết định của tôi', options: ['mua', 'đợi', 'bỏ qua'] });
+  assert.ok(b.lines.some(l => l.kind === 'fill' && l.parts.some(p => 'text' in p && p.text.startsWith('Nếu không mua hôm nay'))));
+  const c = slipFor('R07-03');
+  const order = c.lines.find(l => l.kind === 'fill' && l.parts[0].text === 'Thứ tự dự kiến: ');
+  assert.equal(order.parts.filter(p => 'blank' in p).length, 3);
+  const d = slipFor('R01-02');
+  assert.equal(d.checks, 5); assert.ok(d.lines.slice(0, 5).every(l => l.kind === 'fill' && l.check !== null));
+  const e = slipFor('R19-03');
+  assert.equal(e.lines[0].parts[1].hint, 'nhiệt độ / tay / máy / không giặt');
+  // "a/b/c" không cách là ghi chú, không phải lựa chọn.
+  assert.equal(slipFor('R08-04').lines.at(-1).kind, 'note');
+  assert.equal(slipFor('R12-04').lines[1].kind, 'choice');
+});
+
+test('Phiếu lưu vào sổ "fixes", chép ra chữ và xoá khi trống', () => {
+  const slip = slipFor('R03-01');
+  let st = emptySlip(slip);
+  assert.ok(slipEmpty(st));
+  st = setSlipValue(st, 0, '  1.200.000 ₫ ');
+  st = pickSlipChoice(st, 0, 1);
+  assert.equal(pickSlipChoice(st, 0, 1).choices[0], -1, 'chạm lần hai bỏ chọn');
+  assert.deepEqual(slipProgress(slip, st), { done: 2, total: slip.blanks + slip.choices });
+  const change = slipChange('R03-01', st, '2026-12-04');
+  assert.equal(change.id, 'fs-r03-01'); assert.equal(change.data.values[0], '1.200.000 ₫');
+  assert.equal(checkLifeChange('fixes', change).ok, true);
+  const text = slipText(slip, st);
+  assert.match(text, /^QUYẾT ĐỊNH MUA HAY KHÔNG\nGiá cuối cùng và phí: 1\.200\.000 ₫\nMức tiền có thể chi: …/);
+  assert.match(text, /Quyết định của tôi: đợi/);
+  const checks = slipFor('R09-05');
+  assert.match(slipText(checks, toggleSlipCheck(emptySlip(checks), 1)), /☐ Bọc từng món[^\n]*\n☑ Đệm đủ/);
+  assert.deepEqual(slipChange('R03-01', emptySlip(slip), '2026-12-04'), { id: 'fs-r03-01', deleted: true });
+  const map = slipStates([{ id: 'fs-r03-01', kind: 'slip', day: null, data: change.data }, { id: 'fs-r03-01x', kind: 'slip', day: null, data: change.data }]);
+  assert.equal(map.size, 1);
+  // Phiếu cũ không khớp mẫu mới được cắt cho vừa, không mất cả phiếu.
+  const fitted = fitSlip(slip, { values: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], checks: [0, 9], choices: [7], updatedOn: '2026-12-01' });
+  assert.equal(fitted.values.length, slip.blanks); assert.deepEqual(fitted.checks, []); assert.deepEqual(fitted.choices, [-1]);
+  // Dữ liệu sai bị từ chối.
+  const base = { values: ['x'], checks: [], choices: [], updatedOn: '2026-12-04' };
+  assert.ok(normalizeSlipState('fs-r03-01', null, base));
+  assert.equal(normalizeSlipState('fs-r03-01', null, { ...base, values: ['x'.repeat(161)] }), null);
+  assert.equal(normalizeSlipState('fs-r03-01', null, { ...base, values: Array(17).fill('x') }), null);
+  assert.equal(normalizeSlipState('fs-r03-01', null, { ...base, checks: [1, 1] }), null);
+  assert.equal(normalizeSlipState('fs-r03-01', null, { ...base, choices: [8] }), null);
+  assert.equal(normalizeSlipState('fs-r03-01', null, { ...base, updatedOn: 'hôm nay' }), null);
+  assert.equal(normalizeSlipState('fs-r03-01', null, { values: [' '], checks: [], choices: [-1], updatedOn: '2026-12-04' }), null);
+  assert.equal(checkLifeChange('fixes', { id: 'fs-n003', kind: 'slip', day: null, data: base }).ok, false);
+  // Bài có phiếu đã lưu hiện trong "Đã lưu".
+  const slips = new Map([['fs-r03-01', change.data]]);
+  assert.deepEqual(filterFixes({ ...NO_FIX_FILTER, saved: true }, new Map(), undefined, slips).map(f => f.ref), ['R03-01']);
+  assert.deepEqual(fixSummary(new Map(), undefined, slips), { total: 74, saved: 0, done: 0, slips: 1, kept: 1 });
+});
