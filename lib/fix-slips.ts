@@ -16,7 +16,8 @@ const CHOICE = /^([^:[\]]{2,60}): (.+)$/;
 export function parseSlip(source: FixSlipSource): ParsedSlip {
   let blanks = 0, checks = 0, choices = 0;
   const lines: SlipLine[] = source.lines.map(raw => {
-    const boxed = raw.startsWith(BOX), text = boxed ? raw.slice(BOX.length).trim() : raw.trim();
+    // "□ …" và dòng đánh số "1. …" (các bước khẩn cấp) đều là ô tích được.
+    const boxed = raw.startsWith(BOX) || /^\d+\.\s/.test(raw), text = raw.startsWith(BOX) ? raw.slice(BOX.length).trim() : raw.trim();
     if (/\[[^\]]*\]/.test(text)) {
       const parts: SlipPart[] = [];
       let last = 0;

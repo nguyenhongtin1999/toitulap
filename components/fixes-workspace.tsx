@@ -1,7 +1,7 @@
 'use client';
 // Gỡ rối nhanh (GĐ11.1): tìm bài theo việc đang trục trặc, làm từng bước, lưu bài cần giữ.
 import { useMemo, useState } from 'react';
-import { Bookmark, BookmarkCheck, Check, ChevronRight, Feather, Search, ShieldAlert, Wrench, X } from 'lucide-react';
+import { BadgeCheck, Bookmark, BookmarkCheck, Check, ChevronRight, ExternalLink, Feather, Search, ShieldAlert, Wrench, X } from 'lucide-react';
 import { toolFor } from '../lib/fix-tools';
 import { slipChange, slipFor, slipStateId, slipStates } from '../lib/fix-slips';
 import { FixSlipPanel, FixToolPanel } from './fix-tools-panels';
@@ -70,12 +70,12 @@ export function FixesWorkspace({ notify, onOpen, initialQuick }: { notify: (mess
         <span className="fix-row-body">
           <span className="fix-row-group">{fixGroupLabel(fix.group)}</span>
           <strong>{fix.title}</strong>
-          <span className="fix-row-meta">{fix.steps.length} bước{toolFor(fix.ref) ? ' · Có công cụ' : fix.covered ? ' · Có công cụ trong app' : ''}{slip ? ' · Phiếu đã lưu' : slipFor(fix.ref) ? ' · Có phiếu' : ''}{fix.care ? ' · Cần cẩn thận' : ''}{s.doneOn ? ` · Đã xử lý ${shortDay(s.doneOn)}` : s.steps.length ? ` · Đã làm ${s.steps.length}/${fix.steps.length}` : ''}</span>
+          <span className="fix-row-meta">{fix.steps.length} bước{toolFor(fix.ref) ? ' · Có công cụ' : fix.covered ? ' · Có công cụ trong app' : ''}{slip ? ' · Phiếu đã lưu' : slipFor(fix.ref) ? ' · Có phiếu' : ''}{fix.checked ? ' · Đã kiểm chứng' : fix.care ? ' · Cần cẩn thận' : ''}{s.doneOn ? ` · Đã xử lý ${shortDay(s.doneOn)}` : s.steps.length ? ` · Đã làm ${s.steps.length}/${fix.steps.length}` : ''}</span>
         </span>
         {s.saved ? <BookmarkCheck size={18} className="fix-row-saved" aria-label="Đã lưu" /> : <ChevronRight size={18} aria-hidden="true" />}
       </button></li>;
     })}</ul> : <section className="life-card fixes-empty"><Search size={24} aria-hidden="true" /><h3>{filter.saved ? 'Chưa lưu bài nào' : 'Chưa có bài phù hợp'}</h3><p>{filter.saved ? 'Mở một bài rồi chọn “Lưu bài” hoặc lưu phiếu để xem lại nhanh ở đây.' : 'Thử từ khác, ví dụ “wifi”, “tiền cọc” hoặc “nhãn giặt”.'}</p>{(filter.query || filter.group || filter.app || filter.saved) && <button type="button" className="life-secondary" onClick={() => setFilter({ query: '', group: null, saved: false, app: null })}>Xem tất cả bài</button>}</section>}
-    <p className="fixes-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ. Những tình huống rủi ro cao như điện, nước tràn, thực phẩm hay thuốc chỉ được thêm sau khi đã kiểm chứng với nguồn chính thức.</p>
+    <p className="fixes-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ. Bài có nhãn “Đã kiểm chứng” là tình huống rủi ro cao, được viết lại theo nguồn chính thức và ghi rõ nguồn; quy định có thể thay đổi, hãy mở nguồn để xem bản mới nhất. Khẩn cấp: 112 cứu nạn, 113 công an, 114 cứu hoả, 115 cấp cứu.</p>
     <LifeSyncCard space={space} what="các bài gỡ rối đã lưu" stored="Bài đã lưu, bước đã làm và ngày đã xử lý" notify={notify} />
     {open && <FixDetail fix={open} state={fixStateOf(states, open)} slip={slips.get(slipStateId(open.ref)) ?? null} onClose={() => setOpenRef(null)}
       onChange={(next, message) => save(open, next, message)} onSaveSlip={state => saveSlip(open, state)} notify={notify}
@@ -95,7 +95,7 @@ function FixDetail({ fix, state, slip, onClose, onChange, onOpen, onSaveSlip, no
     <button type="button" className="life-primary" aria-pressed={!!state.doneOn} onClick={() => onChange(toggleFixDone(state, today), state.doneOn ? undefined : 'Đã đánh dấu xử lý xong.')}><Check size={17} aria-hidden="true" />{state.doneOn ? 'Bỏ đánh dấu' : 'Đã xử lý xong'}</button>
   </div>}>
     <div className="fix-detail">
-      <div className="fix-tags"><span className="fix-tag" data-group={fix.group}>{fixGroupLabel(fix.group)}</span>{fix.care && <span className="fix-tag fix-care"><ShieldAlert size={13} aria-hidden="true" />Cần cẩn thận</span>}{state.doneOn && <span className="fix-tag fix-done">Đã xử lý {shortDay(state.doneOn)}</span>}</div>
+      <div className="fix-tags"><span className="fix-tag" data-group={fix.group}>{fixGroupLabel(fix.group)}</span>{fix.care && <span className="fix-tag fix-care"><ShieldAlert size={13} aria-hidden="true" />Cần cẩn thận</span>}{fix.checked && <span className="fix-tag fix-verified"><BadgeCheck size={13} aria-hidden="true" />Đã kiểm chứng {shortDay(fix.checked)}/{fix.checked.slice(0, 4)}</span>}{state.doneOn && <span className="fix-tag fix-done">Đã xử lý {shortDay(state.doneOn)}</span>}</div>
       {tabs.length > 1 && <div className="workspace-segment fix-tabs" role="tablist" aria-label="Nội dung bài">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} data-active={tab === id || undefined} onClick={() => setTab(id)}>{label}</button>)}</div>}
       {tab === 'tool' && tool && <FixToolPanel tool={tool} month={today.slice(0, 7)} notify={notify} />}
       {tab === 'slip' && template && <FixSlipPanel key={fix.ref} slip={template} saved={slip} onSave={onSaveSlip} notify={notify} />}
@@ -109,6 +109,7 @@ function FixDetail({ fix, state, slip, onClose, onChange, onOpen, onSaveSlip, no
       <section className="fix-light"><Feather size={18} aria-hidden="true" /><div><strong>Cách nhẹ hơn</strong><p>{fix.light}</p></div></section>
       <dl className="fix-facts"><div><dt>Kết quả mong đợi</dt><dd>{fix.outcome}</dd></div>{fix.caution && <div className="fix-caution"><dt>Lưu ý</dt><dd>{fix.caution}</dd></div>}</dl>
       </>}
+      {fix.sources && fix.sources.length > 0 && <section className="fix-sources" aria-label="Nguồn đã kiểm"><h3>Nguồn đã kiểm{fix.checked ? ` · ${shortDay(fix.checked)}/${fix.checked.slice(0, 4)}` : ''}</h3><ul>{fix.sources.map(src => <li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer">{src.label}<ExternalLink size={13} aria-hidden="true" /></a></li>)}</ul></section>}
       {!fix.covered && fix.open && <button type="button" className="life-secondary full fix-open" onClick={() => onOpen(fix.open!)}>{fix.open.label}<ChevronRight size={16} aria-hidden="true" /></button>}
     </div>
   </LifeDialog>;

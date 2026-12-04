@@ -129,6 +129,40 @@ export const FIX_TOOLS: FixTool[] = [
     'Nếu có thể thao tác an toàn, thử quan sát phao và nút xả; không tự tháo khi chưa hiểu cấu tạo.',
     'Tránh để nước tiếp cận thiết bị điện, khóa van cấp nếu an toàn và liên hệ thợ.',
     'Ghi lại thời điểm và âm thanh, tìm nơi nước đang chảy; nhờ thợ khi chưa xác định.']),
+  // GĐ11.3 · công cụ của bài rủi ro cao, câu chữ theo nguồn đã kiểm ngày 4/12/2026.
+  calc('R17-02', [F('p1', 'Công suất thiết bị 1', '800', 'W'), F('p2', 'Công suất thiết bị 2', '1500', 'W'), F('p3', 'Công suất thiết bị 3', '0', 'W', 'number', true), F('rated', 'Định mức ghi trên ổ cắm / ổ nối', '2200', 'W')], v => {
+    const sum = positive(v.p1) + positive(v.p2) + positive(v.p3), rated = positive(v.rated), over = rated > 0 && sum > rated;
+    return { headline: fix(sum, 0) + ' W dùng cùng lúc', tone: over ? 'warn' : undefined, rows: [['Định mức bạn nhập', fix(rated, 0) + ' W'], ['So với định mức', over ? 'VƯỢT ' + fix(sum - rated, 0) + ' W' : 'Chưa vượt định mức ghi trên ổ']],
+      details: over ? 'Không dùng các thiết bị này cùng lúc qua ổ này; chuyển thiết bị công suất lớn sang ổ khác.' : 'Chưa vượt định mức không có nghĩa là an toàn: Cảnh sát PCCC khuyến cáo không cắm nhiều thiết bị công suất lớn vào cùng một ổ. Ổ nóng, có mùi khét thì ngừng dùng.' };
+  }, 'Đây chỉ là phép cộng công suất, không phải kiểm tra an toàn điện.'),
+  select('R17-03', 'Xe đang có biểu hiện nào?', ['Bấm đề không quay, đèn yếu hoặc không sáng', 'Đề quay nhưng máy không nổ', 'Có khói, mùi khét hoặc mùi xăng'], [
+    'Kiểm tra khoá điện ở On, chân chống bên đã gạt lên và đã bóp phanh khi đề. Vẫn không quay thì có thể do cầu chì hoặc bình điện (lỏng cực, yếu); nhờ cửa hàng ủy nhiệm kiểm tra.',
+    'Kiểm tra còn xăng và làm lại đúng các bước khởi động; nếu đèn báo lỗi động cơ sáng thì đưa xe tới cửa hàng ủy nhiệm sớm.',
+    'Dừng thử khởi động, tránh xa xe và nguồn lửa; có cháy thì gọi 114.'], 'Theo sách hướng dẫn Honda Vision; dòng xe khác hãy xem sách hướng dẫn của xe bạn.'),
+  select('R18-03', 'Tủ lạnh đã mất điện bao lâu?', ['Dưới 4 giờ, cửa giữ đóng', 'Hơn 4 giờ hoặc không rõ', 'Đồ trong ngăn đá đã mềm'], [
+    'Giữ cửa đóng; đồ ở ngăn mát thường vẫn an toàn. Có nhiệt kế thì kiểm tra lại khi có điện: dưới 4°C là ổn.',
+    'Bỏ đồ dễ hỏng như thịt, cá, trứng, sữa, đồ ăn thừa. Không nếm để thử. Còn phân vân thì bỏ.',
+    'Đồ còn tinh thể đá hoặc còn lạnh dưới 4°C thì có thể cấp đông lại hoặc nấu ngay; đồ đã ấm thì bỏ. Ngăn đá đầy giữ lạnh khoảng 48 giờ, đầy nửa khoảng 24 giờ nếu cửa đóng.'], 'Theo hướng dẫn của CDC và FoodSafety.gov.'),
+  select('R19-01', 'Máy lạnh đang chảy nước ở đâu?', ['Nước nhỏ từ dàn lạnh xuống sàn', 'Nước gần ổ cắm hoặc dây điện', 'Có mùi khét, tia lửa hoặc âm thanh bất thường'], [
+    'Tắt máy, hứng nước và ghi vị trí nước nhỏ để báo thợ. Thường do ống thoát nước tắc hoặc dàn lạnh bẩn; không tự tháo mặt nạ hay chạm bộ phận điện.',
+    'Không chạm vùng nước hay ổ điện. Chỉ ngắt điện khi đứng ở chỗ hoàn toàn khô, rồi gọi người có chuyên môn.',
+    'Tránh xa máy, không chạy tiếp hay tự sửa; có cháy thì gọi 114.'], 'Nguyên nhân thường gặp theo Panasonic và Midea Việt Nam.'),
+  select('R20-05', 'Tình trạng nước hiện tại?', ['Nước mới gần cửa, còn lối ra an toàn', 'Nước đã chạm ổ điện hoặc thiết bị', 'Nước dâng nhanh hoặc lối ra không an toàn'], [
+    'Ngắt cầu dao tổng khi còn đứng ở chỗ khô, rút phích và kê đồ điện lên cao, chuẩn bị đưa người lên chỗ cao.',
+    'Không chạm thiết bị, ổ cắm và không lội vào để ngắt cầu dao. Ra khỏi vùng nước rồi báo điện lực hoặc gọi 114.',
+    'Ưu tiên tính mạng: lên chỗ cao nhất có thể, không lội qua dòng chảy, gọi 112 hoặc 114 và báo số người, vị trí.'], 'Theo khuyến cáo của ngành điện; 112 là số tìm kiếm cứu nạn, 114 là cứu nạn cứu hộ.'),
+  select('R21-02', 'Máy giặt rung lắc đến mức nào?', ['Rung hơn thường ngày', 'Rung mạnh, máy xê dịch hoặc đập vào tường', 'Có mùi khét, rò nước hoặc dấu hiệu điện bất thường'], [
+    'Thường do đồ dồn một phía. Chờ máy dừng hẳn, dàn đều đồ rồi vắt lại.',
+    'Dừng chương trình, chờ lồng dừng hẳn. Máy mới lắp: kiểm tra đã tháo ốc giữ lồng giặt chưa; bỏ chân đế lỏng hoặc vật kê, chỉnh chân máy cho cân bằng. Vẫn rung thì gọi bảo hành.',
+    'Ngừng dùng, tránh chạm nước và dây điện; ngắt điện từ chỗ khô rồi gọi thợ hoặc bảo hành.'], 'Theo hướng dẫn của Samsung Việt Nam.'),
+  select('R22-01', 'Tình trạng điện thoại của bạn?', ['Pin hao nhanh nhưng máy bình thường', 'Máy hay tắt đột ngột dù còn pin', 'Pin phồng, máy nóng bất thường hoặc có mùi lạ'], [
+    'Xem mục Pin trong Cài đặt: ứng dụng tốn pin, độ sáng, kết nối; cập nhật phần mềm rồi theo dõi vài ngày.',
+    'Kiểm tra tình trạng pin (máy Samsung: Samsung Members › Hỗ trợ › Trạng thái pin) và mang tới trung tâm bảo hành kiểm tra.',
+    'Ngừng sạc, ngừng dùng, để máy xa vật dễ cháy; không tự tháo pin. Mang tới trung tâm bảo hành.'], 'Pin phồng hoặc nóng bất thường luôn ưu tiên an toàn.'),
+  select('R22-05', 'Bạn đang ở tình huống nào?', ['Thang dừng, vẫn liên lạc được', 'Có người bị thương hoặc khó thở', 'Thấy cửa hé hoặc muốn tự mở'], [
+    'Bấm nút khẩn cấp hoặc dùng điện thoại trong cabin; gọi số cứu hộ dán trong thang hoặc 114, báo toà nhà, vị trí thang và số người.',
+    'Gọi 114 và nói rõ có người bị thương hoặc khó thở; cần cấp cứu thì gọi thêm 115.',
+    'Không cạy cửa, không trèo qua cửa hé hay nóc cabin. Đứng tránh cửa và chờ cứu hộ.'], 'Theo khuyến cáo của Cảnh sát PCCC và CNCH.'),
 ];
 
 export const toolFor = (ref: string) => FIX_TOOLS.find(t => t.ref === ref.toUpperCase()) ?? null;

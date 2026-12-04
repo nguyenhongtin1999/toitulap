@@ -1854,7 +1854,7 @@ function HomePage() {
     else if (app === 'money' && view === 'recurring-auto') { openRecurringTab('auto'); openMiniApp('money', 'recurring'); }
     else if (app === 'money') openMiniApp('money', view);
     else if (app === 'meal') openMiniApp('meal', undefined, (view || 'home') as MealView);
-    else if (app === 'homecare') { if (view === 'deepclean') openHomeBookTab('clean'); else if (view === 'meters' || view === 'repairs') openHomeBookTab(view); openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' || view === 'deepclean' || view === 'meters' || view === 'repairs' ? 'homebook' : 'chores' }); }
+    else if (app === 'homecare') { if (view === 'deepclean') openHomeBookTab('clean'); else if (view === 'meters' || view === 'repairs' || view === 'safety') openHomeBookTab(view); openMiniApp('homecare', undefined, undefined, undefined, { houseView: view === 'homebook' || view === 'deepclean' || view === 'meters' || view === 'repairs' || view === 'safety' ? 'homebook' : 'chores' }); }
     else if (app === 'health') { if (view) openHealthTab(view as Parameters<typeof openHealthTab>[0]); openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' }); }
     else if (app === 'transport') openMiniApp('transport', undefined, undefined, undefined, { transportView: 'garage' });
     else if (app === 'documents') openMiniApp('documents', undefined, undefined, undefined, { papersView: 'warranty' });

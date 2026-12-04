@@ -1648,3 +1648,12 @@ html[data-reduce-motion="true"] .calm-co{animation:none}
 .fix-tabs button[data-active]{background:var(--life-surface);color:var(--life-text);box-shadow:0 2px 6px #15213d0a}
 .fix-tool-input:focus-within{border-color:var(--life-accent)}
 .life-editor .fix-tool-input input:focus,.life-editor .fix-tool-input textarea:focus{outline:none}
+/* Gỡ rối nhanh: bài đã kiểm chứng (GĐ11.3) */
+.fix-tag.fix-verified{color:#1f5fae;background:#e8f1fd}
+.fix-sources{display:grid;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid var(--life-border);background:var(--life-surface)}
+.fix-sources h3{margin:0;font-size:.8rem;font-weight:780;letter-spacing:.04em;text-transform:uppercase;color:var(--life-muted)}
+.fix-sources ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.fix-sources a{display:inline-flex;align-items:center;gap:5px;font-size:.84rem;line-height:1.4;color:#1f5fae;text-decoration:none;overflow-wrap:anywhere}
+.fix-sources a svg{flex:none}
+.iphone-shell[data-theme="dark"] .fix-tag.fix-verified{color:#9dbcf2;background:#18233a}
+.iphone-shell[data-theme="dark"] .fix-sources a{color:#9dbcf2}

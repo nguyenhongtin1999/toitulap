@@ -12,14 +12,16 @@ const HUB = new Set(QUICK_FIXES.map(f => f.ref));
 const covered = new Set(QUICK_FIXES.filter(f => f.covered).map(f => f.ref));
 
 test('Công cụ và phiếu chỉ gắn với bài đang có; bài đã có công cụ trong app không có công cụ trùng', () => {
-  assert.equal(FIX_TOOLS.length, 21);
-  assert.equal(new Set(FIX_TOOLS.map(t => t.ref)).size, 21);
+  assert.equal(FIX_TOOLS.length, 29);
+  assert.equal(new Set(FIX_TOOLS.map(t => t.ref)).size, 29);
   for (const t of FIX_TOOLS) { assert.ok(HUB.has(t.ref), t.ref); assert.equal(covered.has(t.ref), false, t.ref); }
-  assert.equal(FIX_SLIPS.length, 43);
+  assert.equal(FIX_SLIPS.length, 57);
   for (const s of FIX_SLIPS) assert.ok(HUB.has(s.ref), s.ref);
   assert.equal(toolFor('r16-05')?.ref, 'R16-05');
-  assert.equal(toolFor('R10-02'), null, 'bài rủi ro cao chưa có công cụ');
-  assert.equal(hasSlip('R17-02'), false);
+  assert.equal(toolFor('R10-02'), null);
+  assert.equal(hasSlip('R17-02'), true); assert.equal(hasSlip('R99-01'), false);
+  // Giữ lại: so khớp từ khoá dị ứng (dễ trấn an sai), soạn hành lý (đã có Soạn đồ), ghi chú đi khám (đã có Sức khoẻ · Đi khám).
+  for (const ref of ['R20-04', 'R19-02', 'R09-04']) assert.equal(toolFor(ref), null, ref);
   for (const t of FIX_TOOLS) {
     if (t.kind === 'select') { assert.equal(t.options.length, t.outcomes.length, t.ref); assert.ok(t.options.length >= 2); continue; }
     assert.ok(t.fields.length >= 3 && new Set(t.fields.map(f => f.key)).size === t.fields.length, t.ref);
@@ -104,6 +106,9 @@ test('Mẫu phiếu đọc thành ô điền, ô tích, lựa chọn và ghi ch�
   // "a/b/c" không cách là ghi chú, không phải lựa chọn.
   assert.equal(slipFor('R08-04').lines.at(-1).kind, 'note');
   assert.equal(slipFor('R12-04').lines[1].kind, 'choice');
+  // Các bước khẩn cấp đánh số cũng tích được.
+  const flood = slipFor('R20-05');
+  assert.equal(flood.checks, 4); assert.equal(flood.lines[0].kind, 'check'); assert.match(flood.lines[0].text, /^1\. Giữ người/);
 });
 
 test('Phiếu lưu vào sổ "fixes", chép ra chữ và xoá khi trống', () => {
@@ -141,5 +146,23 @@ test('Phiếu lưu vào sổ "fixes", chép ra chữ và xoá khi trống', () =
   // Bài có phiếu đã lưu hiện trong "Đã lưu".
   const slips = new Map([['fs-r03-01', change.data]]);
   assert.deepEqual(filterFixes({ ...NO_FIX_FILTER, saved: true }, new Map(), undefined, slips).map(f => f.ref), ['R03-01']);
-  assert.deepEqual(fixSummary(new Map(), undefined, slips), { total: 74, saved: 0, done: 0, slips: 1, kept: 1 });
+  assert.deepEqual(fixSummary(new Map(), undefined, slips), { total: 90, saved: 0, done: 0, slips: 1, kept: 1 });
+});
+
+test('Công cụ của bài rủi ro cao không bao giờ báo "an toàn"', () => {
+  const t = toolFor('R17-02');
+  const under = runTool(t, { p1: '800', p2: '1000', rated: '2200' }, '2026-12');
+  assert.equal(under.tone, undefined, 'không tô xanh khi chưa vượt');
+  assert.match(under.details, /không có nghĩa là an toàn/);
+  assert.equal(under.rows[1][1], 'Chưa vượt định mức ghi trên ổ');
+  const over = runTool(t, { p1: '2000', p2: '1500', p3: '', rated: '2200' }, '2026-12');
+  assert.equal(over.tone, 'warn'); assert.equal(over.rows[1][1], 'VƯỢT 1.300 W');
+  for (const ref of ['R17-03', 'R18-03', 'R19-01', 'R20-05', 'R21-02', 'R22-01', 'R22-05']) {
+    const tool = toolFor(ref);
+    assert.equal(tool.kind, 'select', ref);
+    assert.doesNotMatch(tool.outcomes.join(' ') + tool.note, /an toàn để (ăn|dùng)|chắc chắn an toàn/, ref);
+  }
+  assert.match(toolFor('R20-05').outcomes[2], /112 hoặc 114/);
+  assert.match(toolFor('R22-05').outcomes[0], /114/);
+  assert.match(toolFor('R18-03').outcomes[2], /48 giờ/);
 });
