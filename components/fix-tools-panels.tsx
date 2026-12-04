@@ -36,7 +36,7 @@ export function FixToolPanel({ tool, today, notify, prefill, onHandoff, onDraft,
         {field.unit && <em>{field.unit}</em>}</span>
     </label>)}</div>
     {result ? <div className="fix-tool-result" data-tone={result.tone} role="status">
-      <strong>{result.headline}</strong>
+      <strong key={result.headline} className="fix-tool-headline">{result.headline}</strong>
       {result.rows && <dl>{result.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
       {result.body && <pre>{result.body}</pre>}
       <small>{result.details}</small>

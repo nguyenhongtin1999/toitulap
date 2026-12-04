@@ -94,6 +94,8 @@ import "./home-highlights.css";
 import "./app-library.css";
 import './wellbeing-clarity.css';
 import './privacy-information.css';
+import './motion-springs.css';
+import './motion.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://toi-tu-lap.nguyenhongtin1999.workers.dev"),

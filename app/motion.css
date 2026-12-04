@@ -1,0 +1,125 @@
+/* Chuyển động theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations),
+   MIT License, Copyright (c) 2026 Feiyu (Alan) Chang. Làm lại bằng CSS với đúng thông số lò xo của từng hiệu ứng
+   (biến --mo-* trong motion-springs.css). Chỉ chạy khi máy không bật "giảm chuyển động" và app không bật
+   tuỳ chọn giảm chuyển động. Hiệu ứng tích chỉ chạy ngay sau khi người dùng chạm (thuộc tính data-motion-tap
+   do components/motion-touch.tsx gắn trong 1 giây), không chạy lại mỗi lần mở màn hình. */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* buttons.press-scale · nhấn lún ngay, nhả ra bật lại bằng lò xo spring(0.35, 0.6). */
+  :where(html:not([data-reduce-motion="true"])) :is(.life-primary, .life-secondary, .life-chips button, .fix-tool-options button, .workspace-segment button, .fix-later-actions .life-secondary) {
+    --mo-press-scale: .94;
+    transition: transform var(--mo-press-dur) var(--mo-press), filter .25s ease, background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  :where(html:not([data-reduce-motion="true"])) :is(.fix-row, .fix-resume, .today-daily-invite, .app-library-app, .fixes-today-open) {
+    --mo-press-scale: .975;
+    transition: transform var(--mo-press-dur) var(--mo-press), filter .25s ease, background-color .16s ease;
+  }
+  :where(html:not([data-reduce-motion="true"])) :is(.life-primary, .life-secondary, .life-chips button, .fix-tool-options button, .workspace-segment button, .fix-row, .fix-resume, .today-daily-invite, .app-library-app, .fixes-today-open):active:not(:disabled) {
+    transform: scale(var(--mo-press-scale));
+    filter: brightness(.97);
+    transition-duration: 70ms, 70ms, .16s, .16s, .16s;
+    transition-timing-function: ease-out;
+  }
+
+  /* morph.staggered-transition · thẻ lần lượt nổi lên 24 px, từ 92%, rõ dần từ mờ 8 px, cách nhau 60 ms. */
+  /* Thứ tự trong danh sách (--mo-i) quyết định độ trễ, nên quy tắc chuyển động không ghi đè độ trễ. */
+  :is(.today-daily, .fixes-progress ul, .fixes-list) > :nth-child(2) { --mo-i: 1; }
+  :is(.today-daily, .fixes-progress ul, .fixes-list) > :nth-child(3) { --mo-i: 2; }
+  :is(.today-daily, .fixes-progress ul, .fixes-list) > :nth-child(4) { --mo-i: 3; }
+  :is(.today-daily, .fixes-list) > :nth-child(5) { --mo-i: 4; }
+  :is(.today-daily, .fixes-list) > :nth-child(6) { --mo-i: 5; }
+  :is(.today-daily, .fixes-list) > :nth-child(7) { --mo-i: 6; }
+  :is(.today-daily, .fixes-list) > :nth-child(8) { --mo-i: 7; }
+  :where(html:not([data-reduce-motion="true"])) :is(.today-daily > :nth-child(-n+8), .fixes-progress li:nth-child(-n+4), .fixes-app:has(.fixes-search input:placeholder-shown) .fixes-list > li:nth-child(-n+8)) {
+    animation: mo-rise var(--mo-stagger-dur) var(--mo-stagger) calc(var(--mo-i, 0) * 60ms) backwards;
+    transform-origin: 50% 0;
+  }
+  /* Kết quả công cụ hiện ra theo cùng nhịp. */
+  :where(html:not([data-reduce-motion="true"])) .fix-tool-result {
+    animation: mo-rise var(--mo-stagger-dur) var(--mo-stagger) backwards;
+    transform-origin: 50% 0;
+  }
+
+  /* text.numeric-counter · con số kết quả cuộn lên và rõ dần mỗi lần đổi, spring(duration 0.6, bounce 0.15). */
+  :where(html:not([data-reduce-motion="true"])) .fix-tool-headline {
+    display: inline-block;
+    animation: mo-digits var(--mo-digits-dur) var(--mo-digits) backwards;
+  }
+
+  /* feedback.toast · thông báo trượt vào, phóng 86% → 100%, rõ dần từ mờ 10 px, spring(0.45, 0.72). */
+  :where(html:not([data-reduce-motion="true"])) :is(.ios-toast, .ck-toast) {
+    animation: mo-toast-in var(--mo-toast-dur) var(--mo-toast) backwards;
+  }
+
+  /* navigation.bottom-sheet · tấm trượt lên và dừng đúng chỗ, spring(0.42, 0.82); nền tối dần.
+     Dùng :where để tấm nào đã có chuyển động riêng vẫn giữ chuyển động của nó. */
+  :where(html:not([data-reduce-motion="true"]) .life-editor:not([data-closing])) {
+    animation: mo-sheet-in var(--mo-sheet-dur) var(--mo-sheet) backwards;
+  }
+  :where(html:not([data-reduce-motion="true"]) .life-editor-backdrop:not([data-closing])) {
+    animation: mo-dim .28s ease-out backwards;
+  }
+
+  /* inputs.todo-check · bước vừa tích: vòng tròn đổ đầy, 180 ms sau dấu tích đóng xuống 180% → 100%,
+     một vệt màu quét ngang hàng trong 320 ms. */
+  :where(html:not([data-reduce-motion="true"])) .fix-steps button { position: relative; isolation: isolate; overflow: hidden; }
+  :where(html:not([data-reduce-motion="true"])) .fix-steps button[aria-pressed="true"][data-motion-tap] .fix-step-no {
+    animation: mo-fill var(--mo-fill-dur) var(--mo-fill) backwards;
+  }
+  :where(html:not([data-reduce-motion="true"])) .fix-steps button[aria-pressed="true"][data-motion-tap] .fix-step-no svg {
+    animation: mo-stamp var(--mo-stamp-dur) var(--mo-stamp) 180ms backwards;
+  }
+  :where(html:not([data-reduce-motion="true"])) .fix-steps button[aria-pressed="true"][data-motion-tap]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: #2f7d5b26;
+    transform-origin: 0 50%;
+    animation: mo-wash .62s ease-out forwards;
+    pointer-events: none;
+  }
+
+  /* inputs.checkbox-draw · ô tích nén 85% rồi bật lại, 80 ms sau nét tích tự vẽ trong 280 ms như bút. */
+  :where(html:not([data-reduce-motion="true"])) :is(.today-daily-check[aria-pressed="true"], .fix-slip-box[aria-checked="true"])[data-motion-tap] {
+    animation: mo-squash var(--mo-bouncy-dur) var(--mo-bouncy) backwards;
+  }
+  /* Nút chọn rộng nên chỉ nén nhẹ 96%. */
+  :where(html:not([data-reduce-motion="true"])) .fix-tool-options button[aria-pressed="true"][data-motion-tap] {
+    animation: mo-squash-soft var(--mo-bouncy-dur) var(--mo-bouncy) backwards;
+  }
+  :where(html:not([data-reduce-motion="true"])) :is(.today-daily-check[aria-pressed="true"], .fix-slip-box[aria-checked="true"], .fix-tool-options button[aria-pressed="true"])[data-motion-tap] svg :is(path, polyline) {
+    stroke-dasharray: 32;
+    animation: mo-ink .28s cubic-bezier(.55, 0, .25, 1) 80ms backwards;
+  }
+
+  /* feedback.success-check · "Đã xử lý xong": nút nảy lên bằng lò xo, toả một vòng sáng, dấu tích vẽ trong 0,3 s. */
+  :where(html:not([data-reduce-motion="true"])) .fix-sheet .life-actions .life-primary[aria-pressed="true"][data-motion-tap] {
+    animation: mo-bloom var(--mo-bouncy-dur) var(--mo-bouncy) backwards, mo-ring .6s ease-out;
+  }
+  :where(html:not([data-reduce-motion="true"])) .fix-sheet .life-actions .life-primary[aria-pressed="true"][data-motion-tap] svg :is(path, polyline) {
+    stroke-dasharray: 32;
+    animation: mo-ink .3s ease-out 120ms backwards;
+  }
+
+  /* feedback.error-shake · lời báo lỗi lắc ngang như lắc đầu (mỗi nhịp nhỏ dần) và rơi xuống 6 px. */
+  :where(html:not([data-reduce-motion="true"])) :is(.habits-error, .ck-error, .cs-error, .hc-error, .day-action-error, .wc-error, .rq-error, .ps-error) {
+    animation: mo-shake .42s cubic-bezier(.36, .07, .19, .97) backwards, mo-drop .3s ease-out backwards;
+  }
+}
+
+@keyframes mo-rise { from { opacity: 0; transform: translateY(24px) scale(.92); filter: blur(8px); } }
+@keyframes mo-digits { from { opacity: 0; transform: translateY(.45em); filter: blur(3px); } }
+@keyframes mo-toast-in { from { opacity: 0; transform: translateY(90px) scale(.86); filter: blur(10px); } }
+@keyframes mo-sheet-in { from { transform: translateY(calc(100% + 24px)); } }
+@keyframes mo-dim { from { background-color: transparent; } }
+@keyframes mo-fill { from { transform: scale(.6); } }
+@keyframes mo-stamp { from { opacity: 0; transform: scale(1.8); } }
+@keyframes mo-wash { 0% { transform: scaleX(0); opacity: 1; } 52% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes mo-squash { from { transform: scale(.85); } }
+@keyframes mo-squash-soft { from { transform: scale(.96); } }
+@keyframes mo-ink { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@keyframes mo-bloom { from { transform: scale(.94); } }
+@keyframes mo-ring { from { box-shadow: 0 0 0 0 #2f7d5b66; } to { box-shadow: 0 0 0 14px #2f7d5b00; } }
+@keyframes mo-shake { 0%, 100% { transform: translateX(0); } 14% { transform: translateX(-10px); } 32% { transform: translateX(8px); } 50% { transform: translateX(-6px); } 68% { transform: translateX(3px); } 84% { transform: translateX(-1px); } }
+@keyframes mo-drop { from { opacity: 0; translate: 0 -6px; } }
