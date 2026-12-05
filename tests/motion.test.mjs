@@ -246,3 +246,27 @@ test('Đợt 4: Gỡ rối thành thẻ accordion, các góc Hôm nay thành lư
   assert.match(src('components/health-records.tsx'), /health\.apply\(\[toggleDose\(row, today\)\]\)/);
   assert.match(src('components/growth-workspace.tsx'), /goals\.apply\(\[toggleCheckin\(c\.id, c\.challenge, today\)\]\)/);
 });
+
+test('Widget và thẻ Motionary có bản sáng: giao diện sáng nền giấy chữ mực, giao diện tối giữ kiểu Signature', () => {
+  const css = src('app/motion-widgets.css'), cards = src('app/motion-cards.css'), widgets = src('components/motion-widgets.tsx');
+  const dark = ':is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell)';
+  // Mặc định (sáng): mực gần đen trên nền trắng; tối: mực trắng trên nền than chì.
+  assert.match(css, /\.mw-card\{[^}]*--mw-fg:23 23 26;--mw-text:#17171A;[^}]*--mw-surface:linear-gradient\(#FFFFFF,#F6F6F9\)/);
+  assert.ok(css.includes(`${dark} .mw-card{--mw-fg:255 255 255;--mw-text:#fff;`), 'giao diện tối giữ thẻ tối');
+  assert.match(css, /background:var\(--mw-surface\);color:var\(--mw-text\);box-shadow:var\(--mw-shadow\)/);
+  // Không còn màu trắng cố định ngoài khối giao diện tối và vệt sáng trên thành ly.
+  const rest = css.split('\n').filter(l => !l.includes(dark) && !l.trimStart().startsWith('--mw-rim-a:rgb(255') && !l.startsWith('.mw-glass-shine'));
+  assert.deepEqual(rest.filter(l => /rgb\(255 255 255 \/|color:#fff\b/.test(l)), []);
+  // Chữ màu chanh, bạc hà và liên kết dùng bản đậm khi nền sáng.
+  for (const v of ['--mw-lime-ink', '--mw-mint-ink', '--mw-link']) assert.match(css, new RegExp(`color:var\\(${v}\\)`), v);
+  assert.match(css, /mix-blend-mode:var\(--mw-petal-blend\)/, 'cánh hoa thở hoà màu kiểu nhân trên nền sáng, kiểu sáng trên nền tối');
+  // Canvas vẽ bằng mực của giao diện và vẽ lại khi đổi sáng/tối.
+  assert.match(widgets, /getComputedStyle\(el\)\.getPropertyValue\('--mw-fg'\)/);
+  assert.match(widgets, /attributeFilter: \['data-theme'\]/);
+  assert.doesNotMatch(widgets, /rgb\(255 255 255/);
+  // Thẻ ghi nhớ: giấy trắng khi sáng, than chì khi tối; thẻ Ví thứ ba màu trời khi sáng.
+  assert.match(cards, /\.mc-flip\{[^}]*--mc-face:linear-gradient\(150deg,#FFFFFF,#F4F4F8\);--mc-ink:#17171A/);
+  assert.ok(cards.includes(`${dark} .mc-flip{--mc-face:linear-gradient(150deg,#2D2D33,#17171A);--mc-ink:#fff`));
+  assert.match(cards, /\.mc-wallet-card\[data-tone="graphite"\]\{background:linear-gradient\(135deg,#6CB8FF,#2F6FE0\)\}/);
+  assert.ok(cards.includes(`${dark} .mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#3A3C45,#1C1D22)}`));
+});

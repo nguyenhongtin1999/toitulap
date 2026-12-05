@@ -70,6 +70,24 @@ function useSpring(target: number, response: number, damping: number, delayMs = 
   return value;
 }
 
+// Mực của giao diện (biến --mw-fg của thẻ): trắng trên thẻ tối, gần đen trên thẻ sáng. Vẽ canvas theo mực này
+// và vẽ lại khi người dùng đổi giao diện sáng/tối.
+function useInk(ref: React.RefObject<Element | null>) {
+  const [ink, setInk] = useState('23 23 26');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => setInk(getComputedStyle(el).getPropertyValue('--mw-fg').trim() || '23 23 26');
+    const id = window.setTimeout(read, 0);
+    const mo = typeof MutationObserver === 'undefined' ? null : new MutationObserver(read);
+    const shell = el.closest('.iphone-shell');
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    if (shell) mo?.observe(shell, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => { window.clearTimeout(id); mo?.disconnect(); };
+  }, [ref]);
+  return ink;
+}
+
 export function WidgetEyebrow({ icon, title, trailing }: { icon?: ReactNode; title: string; trailing?: ReactNode }) {
   return <div className="mw-eyebrow">{icon && <span className="mw-eyebrow-icon">{icon}</span>}<span>{title}</span><span className="mw-spacer" />{trailing != null && <span>{trailing}</span>}</div>;
 }
@@ -101,6 +119,7 @@ export function WaterGlassWidget({ ml, goal, disabled, onAdd, cups = [250, 500] 
   const calm = reducedMotion();
   const now = useFrame(!calm || !!drop, box);
   const t = now || 0;
+  const ink = useInk(box), light = ink !== '255 255 255';
   useEffect(() => {
     const el = canvas.current, g = el?.getContext('2d');
     if (!el || !g) return;
@@ -108,7 +127,7 @@ export function WaterGlassWidget({ ml, goal, disabled, onAdd, cups = [250, 500] 
     if (el.width !== GW * dpr) { el.width = GW * dpr; el.height = GH * dpr; }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, GW, GH);
     const since = drop ? t - drop.at - 0.3 : -1, kick = since >= 0 ? 7 * Math.exp(-2.6 * since) : 0, amp = calm ? 0 : 3.5;
-    tumbler(g, 0); g.fillStyle = 'rgb(255 255 255 / .05)'; g.fill();
+    tumbler(g, 0); g.fillStyle = `rgb(${ink} / ${light ? 0.035 : 0.05})`; g.fill();
     g.save(); tumbler(g, 5); g.clip();
     wave(g, level, -t * 1.7 + 1.3, amp * 0.7 + kick * 0.6, 1.7); g.fillStyle = mixHex(0x8fd8ff, 0x9be86a, mix, 0.45 + 0.05 * mix); g.fill();
     wave(g, level, t * 2.3, amp + kick, 1.2);
@@ -128,7 +147,7 @@ export function WaterGlassWidget({ ml, goal, disabled, onAdd, cups = [250, 500] 
       g.arc(GW / 2 + vx * since, GH * (1 - drop.splashLevel) - (vy * since - 210 * since * since), r, 0, Math.PI * 2); g.fill();
     }
     g.restore(); g.globalAlpha = 1;
-    tumbler(g, 0); const rim = g.createLinearGradient(0, 0, 0, GH); rim.addColorStop(0, 'rgb(255 255 255 / .55)'); rim.addColorStop(1, 'rgb(255 255 255 / .14)');
+    tumbler(g, 0); const rim = g.createLinearGradient(0, 0, 0, GH); rim.addColorStop(0, `rgb(${ink} / ${light ? 0.34 : 0.55})`); rim.addColorStop(1, `rgb(${ink} / ${light ? 0.12 : 0.14})`);
     g.strokeStyle = rim; g.lineWidth = 1.6; g.stroke();
   });
   useEffect(() => { if (!drop) return; const id = window.setTimeout(() => setDrop(null), 1100); return () => window.clearTimeout(id); }, [drop]);
@@ -249,6 +268,7 @@ export function FocusDialWidget({ seconds, duration, running, label, minutesLabe
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const calm = reducedMotion();
   const t = useFrame(running && !calm, box) || 0;
+  const ink = useInk(box);
   const target = duration ? Math.min(Math.max(seconds / duration, 0), 1) : 0;
   const fraction = useSpring(target, running ? 0.2 : 0.7, running ? 0.8 : 0.7);
   const zero = duration > 0 && seconds <= 0;
@@ -267,12 +287,12 @@ export function FocusDialWidget({ seconds, duration, running, label, minutesLabe
     for (let i = 0; i < 60; i++) {
       const p = i / 60, a = start + p * 2 * Math.PI, lit = p < fraction - 0.0001, major = i % 5 === 0;
       const r1 = 98, r2 = major ? 89 : 92;
-      let color = lit ? SIGNATURE.accent : 'rgb(255 255 255 / .16)';
+      let color = lit ? SIGNATURE.accent : `rgb(${ink} / .16)`;
       if (lit && sweep >= 0) { const d = Math.abs(p - sweep * fraction); if (d < 0.04) color = mixHex(0xff8a1f, 0xffffff, 1 - d / 0.04); }
       g.strokeStyle = color; g.lineWidth = major ? 2.4 : 1.4; g.lineCap = 'round';
       g.beginPath(); g.moveTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1); g.lineTo(c + Math.cos(a) * r2, c + Math.sin(a) * r2); g.stroke();
     }
-    g.strokeStyle = 'rgb(255 255 255 / .07)'; g.lineWidth = 13; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = `rgb(${ink} / .07)`; g.lineWidth = 13; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
     if (fraction > 0.001) {
       const grad = typeof g.createConicGradient === 'function' ? g.createConicGradient(start, c, c) : null;
       if (grad) { grad.addColorStop(0, SIGNATURE.accentSoft); grad.addColorStop(Math.max(fraction, 0.05) * 0.5, SIGNATURE.accent); grad.addColorStop(Math.max(fraction, 0.05), SIGNATURE.accentHot); }

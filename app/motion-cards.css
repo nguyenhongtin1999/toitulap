@@ -4,16 +4,19 @@
 .mc-number{font-variant-numeric:tabular-nums}
 
 /* Flip Card: thẻ ghi nhớ */
-.mc-flip{perspective:900px;margin:2px 0 4px}
-:root .mc-flip .mc-flip-inner{position:relative;display:grid;width:100%;min-height:220px;margin:0;padding:0;border:0;border-radius:22px;background:none;box-shadow:none;color:#fff;font:inherit;text-align:center;transform-style:preserve-3d;transition:transform var(--mo-cardflip-dur,.89s) var(--mo-cardflip,ease);-webkit-tap-highlight-color:transparent;cursor:pointer}
-.mc-flip-face{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:220px;padding:16px 18px 15px;border-radius:22px;background:linear-gradient(150deg,#2D2D33,#17171A);box-shadow:0 10px 18px rgb(0 0 0 / .18),inset 0 0 0 1px rgb(255 255 255 / .09);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.mc-flip{perspective:900px;margin:2px 0 4px;
+  /* Giao diện sáng: thẻ giấy trắng như thẻ ghi chú thật; giao diện tối giữ thẻ than chì. */
+  --mc-face:linear-gradient(150deg,#FFFFFF,#F4F4F8);--mc-ink:#17171A;--mc-dim:rgb(23 23 26 / .5);--mc-faint:rgb(23 23 26 / .42);--mc-tag:#D9620B;--mc-rim:rgb(23 23 26 / .09);--mc-drop:0 10px 20px rgb(31 35 60 / .12)}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .mc-flip{--mc-face:linear-gradient(150deg,#2D2D33,#17171A);--mc-ink:#fff;--mc-dim:rgb(255 255 255 / .55);--mc-faint:rgb(255 255 255 / .45);--mc-tag:#FFB45C;--mc-rim:rgb(255 255 255 / .09);--mc-drop:0 10px 18px rgb(0 0 0 / .18)}
+:root .mc-flip .mc-flip-inner{position:relative;display:grid;width:100%;min-height:220px;margin:0;padding:0;border:0;border-radius:22px;background:none;box-shadow:none;color:var(--mc-ink);font:inherit;text-align:center;transform-style:preserve-3d;transition:transform var(--mo-cardflip-dur,.89s) var(--mo-cardflip,ease);-webkit-tap-highlight-color:transparent;cursor:pointer}
+.mc-flip-face{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:220px;padding:16px 18px 15px;border-radius:22px;background:var(--mc-face);box-shadow:var(--mc-drop),inset 0 0 0 1px var(--mc-rim);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .mc-flip-back{transform:rotateY(180deg)}
-.mc-flip-eyebrow{align-self:stretch;display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:700;letter-spacing:1.2px;line-height:12px;text-transform:uppercase;color:rgb(255 255 255 / .55)}
+.mc-flip-eyebrow{align-self:stretch;display:flex;justify-content:space-between;gap:10px;font-size:10px;font-weight:700;letter-spacing:1.2px;line-height:12px;text-transform:uppercase;color:var(--mc-dim)}
 .mc-flip-eyebrow span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mc-flip-eyebrow span:last-child{color:#FFB45C;white-space:nowrap}
+.mc-flip-eyebrow span:last-child{color:var(--mc-tag);white-space:nowrap}
 .mc-flip-front{flex:1;display:grid;place-items:center;font-size:1.45rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
-.mc-flip-hint{font-size:11px;font-weight:650;color:rgb(255 255 255 / .45)}
-.mc-flip-ask{font-size:.92rem;font-weight:700;line-height:1.35;color:rgb(255 255 255 / .55);overflow-wrap:anywhere}
+.mc-flip-hint{font-size:11px;font-weight:650;color:var(--mc-faint)}
+.mc-flip-ask{font-size:.92rem;font-weight:700;line-height:1.35;color:var(--mc-dim);overflow-wrap:anywhere}
 .mc-flip-answer{flex:1;display:grid;place-items:center;padding-bottom:10px;font-size:1.15rem;font-weight:650;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .mc-flip-holo{position:absolute;right:16px;bottom:14px;width:30px;height:21px;border-radius:5px;background:conic-gradient(from 40deg,#8FDCFF,#C8F560,#FFB45C,#FF8AD0,#8FDCFF);opacity:.7}
 
@@ -24,6 +27,9 @@
 .mc-wallet-card[data-tone="sun"]{background:linear-gradient(135deg,#FFDA55,#F4B400);color:#2A1F00;box-shadow:0 6px 12px rgb(0 0 0 / .16),inset 0 0 0 1px rgb(0 0 0 / .06)}
 .mc-wallet-card[data-tone="sun"]::before{background:rgb(255 255 255 / .28)}
 .mc-wallet-card[data-tone="violet"]{background:linear-gradient(135deg,#A08AF7,#6A4FD6)}
+/* Giao diện sáng: thẻ thứ ba màu trời thay cho thẻ than chì; giao diện tối giữ thẻ than chì. */
+.mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#6CB8FF,#2F6FE0)}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#3A3C45,#1C1D22)}
 .mc-wallet-card[data-tucked]{filter:brightness(.96)}
 :root .mc-wallet .mc-wallet-head{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:46px;min-height:0;margin:0;padding:0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
 .mc-wallet-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:rgb(255 255 255 / .2)}
