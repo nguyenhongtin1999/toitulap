@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SPRINGS, css, springAt, springLinear } from '../scripts/motion-springs.mjs';
-import { balanceRanges, balanceSeries, sparkPath } from '../lib/wallet-widget.ts';
+import { balanceRanges, balanceSeries, forecastBars, shortMoney, sparkPath } from '../lib/wallet-widget.ts';
 import { agendaNowY } from '../lib/day-blocks.ts';
 import { bentoLayout, notifyStackLayout, stampCard, stampSeed, walletStackLayout } from '../lib/card-stacks.ts';
 
@@ -107,10 +107,7 @@ test('Lịch trong ngày (Day Agenda): đường bây giờ đi theo giờ thậ
   for (const spring of ['flip', 'pill', 'agenda']) assert.match(css, new RegExp(`var\\(--mo-${spring},ease\\)`), spring);
   assert.match(css, /\.mw-balance\[data-flipped\] \.mw-balance-inner\{transform:rotateY\(180deg\)\}/);
   assert.match(css, /animation:mw-draw \.7s ease-out/);
-  // Ví: chưa có số dư vẫn mời nhập như cũ; đã có thì thẻ số dư lấy đúng số liệu và vẫn mở được ô sửa.
-  const wallet = src('components/wallet-workspace.tsx');
-  assert.match(wallet, /\{s\.budget\.balance===null\?<><div className="wallet-genz-balance-paper">/);
-  assert.match(wallet, /<LiveBalanceWidget balance=\{s\.budget\.balance\} hidden=\{privateAmounts\} format=\{money\} today=\{today\} end=\{f\.end\|\|null\} projection=\{s\.projection\} onToggleHidden=\{\(\)=>setPrivateAmounts\(!privateAmounts\)\} onEdit=\{\(\)=>edit\('balance'\)\}/);
+  // Ví (Bento Sống): thẻ số dư Motionary được thay bằng khối số dư + cột dự tính theo mẫu đã duyệt; widget vẫn còn để dùng nơi khác.
   // Hôm nay: một chạm vẫn đánh dấu xong qua blockToggle, vẫn mở được trình xếp khung giờ.
   const blocks = src('components/day-blocks.tsx');
   assert.match(blocks, /<DayAgendaWidget today=\{today\} now=\{now\}/);
@@ -269,4 +266,44 @@ test('Widget và thẻ Motionary có bản sáng: giao diện sáng nền giấy
   assert.ok(cards.includes(`${dark} .mc-flip{--mc-face:linear-gradient(150deg,#2D2D33,#17171A);--mc-ink:#fff`));
   assert.match(cards, /\.mc-wallet-card\[data-tone="graphite"\]\{background:linear-gradient\(135deg,#6CB8FF,#2F6FE0\)\}/);
   assert.ok(cards.includes(`${dark} .mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#3A3C45,#1C1D22)}`));
+});
+
+test('Bento Sống · Ví: cột dự tính 7 ngày chỉ dựa trên số dư và lịch thu chi đã nhập', () => {
+  const projection = [{ day: '2026-12-05', balance: 9_000_000 }, { day: '2026-12-09', balance: 8_350_000 }, { day: '2026-12-10', balance: 23_350_000 }];
+  const f = forecastBars(12_500_000, projection, '2026-12-03');
+  assert.deepEqual(f.bars.map(b => b.day.slice(5)), ['12-04', '12-05', '12-06', '12-07', '12-08', '12-09', '12-10']);
+  assert.deepEqual(f.bars.map(b => b.label), ['12,5', '9', '9', '9', '9', '8,4', '23,4']);
+  assert.deepEqual(f.bars.map(b => b.tone), ['ink', 'ink', 'ink', 'ink', 'ink', 'ink', 'high']);
+  assert.ok(f.bars.every(b => b.height >= 34 && b.height <= 100)); assert.equal(Math.max(...f.bars.map(b => b.height)), 100);
+  assert.equal(f.percent, 86.8); assert.deepEqual(f.lowest, { day: '2026-12-09', value: 8_350_000 });
+  // Không có lịch thu chi: cột bằng nhau, không có điểm thấp nhất, không bày phần trăm.
+  const flat = forecastBars(5_000_000, [], '2026-12-03');
+  assert.equal(flat.moves, false); assert.equal(flat.lowest, null); assert.ok(flat.bars.every(b => b.tone === 'ink' && b.height === flat.bars[0].height));
+  // Dự tính âm thì cột báo đỏ.
+  assert.equal(forecastBars(1_000_000, [{ day: '2026-12-04', balance: -500_000 }], '2026-12-03').bars[0].tone, 'neg');
+  assert.equal(shortMoney(650_000), '650k'); assert.equal(shortMoney(-2_000_000), '−2'); assert.equal(shortMoney(12_540_000), '12,5');
+});
+
+test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, nút và thanh đáy theo mẫu', () => {
+  const tokens = src('app/bento.css'), css = src('app/wallet-bento.css'), top = src('components/wallet-bento.tsx'), wallet = src('components/wallet-workspace.tsx');
+  for (const f of [tokens, css, top]) assert.match(f, /ScreenBench/);
+  assert.match(tokens, /MIT License, Copyright \(c\) 2026 ScreenBench/);
+  assert.match(tokens, /\.bento \{[^}]*--bt-canvas: #ECEBE7;[^}]*--bt-accent: #D8EE2E;/);
+  assert.match(tokens, /html\[data-theme="dark"\] \.iphone-shell\) \.bento \{[^}]*--bt-canvas: #111113;/);
+  for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /wallet-genz\.css";\n\s*import "(\.\/|\.\.\/app\/)bento\.css";\n\s*import "(\.\/|\.\.\/app\/)wallet-bento\.css";/, file);
+  // Bảng màu cũ của Ví nối vào quy chuẩn Bento, mạnh hơn khối giao diện tối cũ.
+  assert.match(css, /:root \.iphone-shell :is\(\.wallet-genz, \.wallet-genz-sheet\)\.bento \{[^}]*--wg-paper: var\(--bt-surface\);[^}]*--wg-card-shadow: none;/);
+  assert.match(css, /\.wallet-os-dock \{ display: flex;[^}]*border-radius: var\(--bt-pill\); background: var\(--bt-dock\);/);
+  assert.match(css, /\.wallet-os-dock > button\[aria-current="page"\] > span \{ position: static;/, 'mục đang mở có chữ');
+  assert.match(css, /animation: wb-grow/); assert.match(css, /prefers-reduced-motion: no-preference/);
+  // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm và điều khiển ở đầu trang.
+  assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento"/);
+  assert.match(wallet, /<WalletBentoTop balance=\{s\.budget\.balance\} hidden=\{privateAmounts\}/);
+  assert.match(wallet, /onExpense=\{\(\)=>\{open\('cash'\);edit\('expense'\);\}\} onIncome=\{\(\)=>\{open\('cash'\);edit\('income'\);\}\}/);
+  assert.match(wallet, /onReserve=\{\(\)=>\{open\('budget'\);edit\('reserve'\);\}\}/);
+  assert.match(wallet, /onEditBalance=\{\(\)=>edit\('balance'\)\}/);
+  assert.match(wallet, /<WalletBentoTools onSearch=/);
+  assert.doesNotMatch(wallet, /wallet-os-tools/);
+  assert.match(top, /aria-label="Trung tâm điều khiển Ví"/); assert.match(top, /aria-label="Tìm kiếm trong Ví"/);
+  assert.match(top, /Nhập số tiền hiện có/); assert.match(top, /Chưa có khoản cần đối chiếu/);
 });

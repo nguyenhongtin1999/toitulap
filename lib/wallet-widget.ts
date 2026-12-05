@@ -40,3 +40,27 @@ export function sparkPath(values: readonly number[], w: number, h: number) {
   d += ` L${tip.x.toFixed(1)},${tip.y.toFixed(1)}`;
   return { line: d, area: `${d} L${w},${h} L0,${h} Z`, tip };
 }
+
+// Bento Sống · Ví: cột dự tính từng ngày (kiểu cột viên thuốc của ScreenBench · Soft Wallet).
+// Mỗi cột là số dư dự tính cuối ngày, theo đúng lịch thu chi đã nhập; cột cao nhất sáng màu, cột âm báo đỏ.
+export type ForecastBar = { day: string; value: number; label: string; height: number; tone: 'ink' | 'high' | 'neg' };
+export function shortMoney(v: number) {
+  const a = Math.abs(v), sign = v < 0 ? '−' : '';
+  if (a >= 1_000_000) return sign + (Math.round(a / 100_000) / 10).toLocaleString('vi-VN');
+  if (a >= 1_000) return sign + Math.round(a / 1_000).toLocaleString('vi-VN') + 'k';
+  return sign + a.toLocaleString('vi-VN');
+}
+export function forecastBars(balance: number, projection: readonly ProjectionPoint[], today: string, days = 7, min = 34, max = 100) {
+  const series = balanceSeries(balance, projection, today, days);
+  const pts = series.points.slice(1), values = pts.map(p => p.value);
+  const hi = Math.max(...values, 0), lo = Math.min(...values, hi > 0 ? hi * 0.35 : 0), span = hi - lo;
+  const top = Math.max(...values);
+  const bars: ForecastBar[] = pts.map(p => ({
+    day: p.day, value: p.value, label: shortMoney(p.value),
+    height: Math.round(span > 0 ? min + ((p.value - lo) / span) * (max - min) : (min + max) / 2),
+    tone: p.value < 0 ? 'neg' : series.moves && p.value === top && top > balance ? 'high' : 'ink',
+  }));
+  const low = pts.reduce((a, p) => (p.value < a.value ? p : a), pts[0]!);
+  return { bars, moves: series.moves, end: series.end, last: series.last, percent: series.percent, diff: series.diff, lowest: series.moves && low.value < balance ? low : null };
+}
+export const daysUntil = (today: string, end: string) => gap(today, end);
