@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { SPRINGS, css, springAt, springLinear } from '../scripts/motion-springs.mjs';
 import { balanceRanges, balanceSeries, sparkPath } from '../lib/wallet-widget.ts';
 import { agendaNowY } from '../lib/day-blocks.ts';
-import { notifyStackLayout, stampCard, stampSeed, walletStackLayout } from '../lib/card-stacks.ts';
+import { bentoLayout, notifyStackLayout, stampCard, stampSeed, walletStackLayout } from '../lib/card-stacks.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -199,4 +199,50 @@ test('Đợt 3: thẻ lật, chồng thẻ Ví, chồng thông báo và thẻ đ
   const habit = src('components/habit-workspace.tsx');
   assert.match(habit, /const stamp = stampCard\(view\.dates, today\);/);
   assert.match(habit, /onStamp=\{\(\) => onToggle\(today\)\}/);
+});
+
+test('Lưới bento: hai cột, ô lẻ trải ngang; chọn một ô thì ô đó lớn lên, ô khác thành dải giữ thứ tự', () => {
+  const grid = bentoLayout(4, null, 350, 240);
+  assert.deepEqual(grid.frames.map(f => [f.x, f.y, f.w, f.h]), [[0, 0, 170, 112], [180, 0, 170, 112], [0, 122, 170, 112], [180, 122, 170, 112]]);
+  assert.equal(grid.height, 234);
+  const three = bentoLayout(3, null, 350, 240);
+  assert.deepEqual(three.frames[2], { x: 0, y: 122, w: 350, h: 112 }, 'ô lẻ cuối trải hết bề ngang');
+  const pick = bentoLayout(4, 2, 350, 240);
+  assert.deepEqual(pick.frames[2], { x: 0, y: 0, w: 350, h: 240 });
+  assert.deepEqual([0, 1, 3].map(i => [pick.frames[i].x, pick.frames[i].y, pick.frames[i].h]), [[0, 250, 62], [120, 250, 62], [240, 250, 62]]);
+  assert.equal(pick.frames[0].w, 110); assert.equal(pick.height, 240 + 10 + 62);
+  const two = bentoLayout(2, 1, 350, 200);
+  assert.deepEqual(two.frames[0], { x: 0, y: 210, w: 350, h: 62 }); assert.equal(two.height, 272);
+});
+
+test('Đợt 4: Gỡ rối thành thẻ accordion, các góc Hôm nay thành lưới bento', () => {
+  const ex = src('components/motion-expand.tsx'), css = src('app/motion-expand.css');
+  assert.match(ex, /MIT, © 2026 Feiyu \(Alan\) Chang/); assert.match(css, /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
+  for (const name of ['AccordionCard', 'StepBars', 'TodayTileCard', 'BentoToday']) assert.match(ex, new RegExp(`export function ${name}\\(`), name);
+  assert.match(ex, /inert=\{!open\}/, 'phần chi tiết đang thu không nhận chạm và không đọc');
+  assert.match(css, /\.mx-acc\[data-recede\]\{transform:scale\(\.97\);opacity:\.6\}/);
+  assert.match(css, /grid-template-rows var\(--mo-accordion-dur,\.65s\) var\(--mo-accordion,ease\)/);
+  assert.match(css, /\.mx-tile\[data-state="hero"\] \.mx-tile-glyph\{transform:scale\(1\.4\)/);
+  assert.match(css, /animation:mx-rise \.3s ease-out \.15s backwards/);
+  for (const gate of ['@media (prefers-reduced-motion: reduce){.mx-acc,.mx-acc-panel', 'html[data-reduce-motion="true"] :is(.mx-acc,.mx-acc-panel']) assert.ok(css.includes(gate), gate);
+  assert.match(src('app/layout.tsx'), /import '\.\/motion-cards\.css';\nimport '\.\/motion-expand\.css';/);
+  assert.match(src('web-pages/app-styles.ts'), /import "\.\.\/app\/motion-cards\.css";\nimport "\.\.\/app\/motion-expand\.css";/);
+  // Gỡ rối: chạm để xem trước, nút trong thẻ mới mở bài; công cụ và phiếu mở thẳng đúng tab.
+  const fixes = src('components/fixes-workspace.tsx');
+  assert.match(fixes, /<AccordionCard key=\{fix\.ref\} className="fix-acc"/);
+  assert.match(fixes, /onClick=\{\(\) => openFix\(fix\.ref\)\}/);
+  assert.match(fixes, /openFix\(fix\.ref, 'tool'\)/); assert.match(fixes, /openFix\(fix\.ref, 'slip'\)/);
+  assert.match(fixes, /Cách nhẹ hơn: \{fix\.light\}/);
+  // Hôm nay: mỗi góc vẫn chỉ hiện khi có việc; một góc thì vẫn là thẻ như cũ.
+  const today = src('components/today-life-cards.tsx');
+  assert.match(today, /\{corners\.length > 1 \? <BentoToday tiles=\{corners\} \/> : corners\.map\(tile => <TodayTileCard key=\{tile\.id\} tile=\{tile\} \/>\)\}/);
+  for (const [file, hook, guard] of [
+    ['components/health-records.tsx', 'useHealthTodayTile', /if \(!health\.ready \|\| \(!view\.total && !view\.visits\.length\)\) return null;/],
+    ['components/people-workspace.tsx', 'usePeopleTodayTile', /if \(!space\.ready \|\| \(!view\.dates\.length && !view\.people\.length\)\) return null;/],
+    ['components/growth-workspace.tsx', 'useGrowthTodayTile', /if \(!learning\.ready \|\| !goals\.ready \|\| \(!view\.due && !view\.challenges\.length && !view\.reading\)\) return null;/],
+    ['components/reflect-workspace.tsx', 'useReflectTodayTile', /if \(!rows\.length\) return null;/],
+  ]) { const code = src(file); assert.match(code, new RegExp(`export function ${hook}\\(`), hook); assert.match(code, guard, hook); assert.match(today, new RegExp(`${hook}\\(today`), hook); }
+  // Các thao tác cũ trong thẻ vẫn còn: uống thuốc, điểm danh thử thách.
+  assert.match(src('components/health-records.tsx'), /health\.apply\(\[toggleDose\(row, today\)\]\)/);
+  assert.match(src('components/growth-workspace.tsx'), /goals\.apply\(\[toggleCheckin\(c\.id, c\.challenge, today\)\]\)/);
 });

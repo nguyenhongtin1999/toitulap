@@ -1,0 +1,74 @@
+/* Thẻ mở rộng theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations),
+   MIT License, Copyright (c) 2026 Feiyu (Alan) Chang. Làm lại bằng CSS cho Tôi Tự Lập.
+   Lò xo lấy từ motion-springs.css: --mo-accordion (0.5/0.82), --mo-bento (0.5/0.8). */
+
+/* Accordion Cards: danh sách Gỡ rối nhanh */
+.mx-acc{border:1px solid var(--life-border,rgb(20 35 65 / .1));border-radius:20px;background:var(--life-surface,#fff);color:var(--life-text);box-shadow:0 4px 8px rgb(0 0 0 / .05);overflow:hidden;transition:transform var(--mo-accordion-dur,.65s) var(--mo-accordion,ease),opacity .35s,box-shadow .35s}
+.mx-acc[data-open]{box-shadow:0 10px 18px rgb(0 0 0 / .14)}
+.mx-acc[data-recede]{transform:scale(.97);opacity:.6}
+:root .mx-acc .mx-acc-head{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;margin:0;padding:12px 14px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.mx-acc-main{flex:1;min-width:0;display:grid}
+.mx-acc-head>svg{flex:none;color:var(--life-muted,#657087)}
+.mx-acc-head>.fix-row-saved{color:#2f7d5b}
+.mx-acc-chev{transition:transform var(--mo-accordion-dur,.65s) var(--mo-accordion,ease)}
+.mx-acc[data-open] .mx-acc-chev{transform:rotate(180deg)}
+.mx-acc-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--mo-accordion-dur,.65s) var(--mo-accordion,ease)}
+.mx-acc[data-open] .mx-acc-panel{grid-template-rows:1fr}
+.mx-acc-clip{min-height:0;overflow:hidden}
+.mx-acc-body{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px;opacity:0;transform:translateY(-10px);transition:opacity .2s,transform var(--mo-accordion-dur,.65s) var(--mo-accordion,ease)}
+.mx-acc-body::before{content:"";height:1px;background:var(--life-border,rgb(20 35 65 / .1))}
+.mx-acc[data-open] .mx-acc-body{opacity:1;transform:none;transition:opacity .35s .06s,transform var(--mo-accordion-dur,.65s) var(--mo-accordion,ease)}
+.mx-steps{display:flex;gap:4px;height:6px}
+.mx-steps i{flex:1;border-radius:3px;background:var(--life-border,rgb(20 35 65 / .12));transform-origin:0 50%}
+.mx-steps i[data-done]{background:var(--g,#2f9e6b)}
+.fix-acc{--g:#2f7d5b}
+.fix-acc[data-group="tien"]{--g:#9a6a00}.fix-acc[data-group="so"]{--g:#3563b8}.fix-acc[data-group="an"]{--g:#b4552d}.fix-acc[data-group="giat"]{--g:#7b4fd6}.fix-acc[data-group="noi"]{--g:#b33f70}
+.iphone-shell[data-theme="dark"] .fix-acc{--g:#7fd1a8}
+.iphone-shell[data-theme="dark"] .fix-acc[data-group="tien"]{--g:#e8c46a}.iphone-shell[data-theme="dark"] .fix-acc[data-group="so"]{--g:#9dbcf2}.iphone-shell[data-theme="dark"] .fix-acc[data-group="an"]{--g:#f0a37f}.iphone-shell[data-theme="dark"] .fix-acc[data-group="giat"]{--g:#c4a5ef}.iphone-shell[data-theme="dark"] .fix-acc[data-group="noi"]{--g:#ef9fc0}
+.fix-acc .fix-row-group{color:var(--g)}
+.fix-acc-notes{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fix-acc-notes li{position:relative;padding-left:13px;font-size:.84rem;line-height:1.45;color:var(--life-muted,#657087)}
+.fix-acc-notes li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--g)}
+.fix-acc-notes li[data-main]{color:var(--life-text)}
+.fix-acc-actions{display:flex;flex-wrap:wrap;gap:8px}
+.fix-acc-actions>button{flex:1 1 130px;min-height:42px}
+
+/* Bento Expand: các góc trên Hôm nay */
+.today-daily-card.mx-bento-card{padding:0;border:0;background:none;box-shadow:none}
+.mx-bento{position:relative;transition:height var(--mo-bento-dur,.64s) var(--mo-bento,ease)}
+.mx-tile{position:absolute;left:0;top:0;border-radius:22px;overflow:hidden;background:var(--life-surface,#fff);box-shadow:inset 0 0 0 1px var(--life-border,rgb(20 35 65 / .1)),0 4px 8px rgb(0 0 0 / .06);transition:transform var(--mo-bento-dur,.64s) var(--mo-bento,ease),width var(--mo-bento-dur,.64s) var(--mo-bento,ease),height var(--mo-bento-dur,.64s) var(--mo-bento,ease),border-radius .3s,box-shadow .3s}
+.mx-bento:not([data-ready]) .mx-tile{transition:none}
+.mx-tile[data-state="mini"]{border-radius:18px}
+.mx-tile[data-state="hero"]{box-shadow:inset 0 0 0 1px var(--life-border,rgb(20 35 65 / .1)),0 10px 16px rgb(0 0 0 / .14)}
+.mx-tile-inner{display:flex;flex-direction:column;height:100%}
+.mx-tile[data-state="hero"] .mx-tile-inner{height:auto}
+:root .mx-bento .mx-tile-head{position:relative;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:0;margin:0;padding:14px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--life-text);font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.mx-tile[data-state="mini"] .mx-tile-head{align-items:center;justify-content:center;padding:0}
+.mx-tile[data-state="mini"][data-wide] .mx-tile-head{flex-direction:row;gap:8px}
+.mx-tile-label{display:none;font-size:14px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-tile[data-wide] .mx-tile-label{display:block}
+.mx-tile[data-state="hero"] .mx-tile-head{flex:none;padding-bottom:10px}
+.mx-tile-glyph{display:block;transform-origin:0 0;transition:transform var(--mo-bento-dur,.64s) var(--mo-bento,ease),margin var(--mo-bento-dur,.64s) var(--mo-bento,ease)}
+.mx-tile[data-state="hero"] .mx-tile-glyph{transform:scale(1.4);margin-bottom:16px}
+.mx-tile[data-state="mini"] .mx-tile-glyph{transform:scale(.8);transform-origin:50% 50%}
+.mx-glyph{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#fff}
+.mx-tile-text{display:grid;gap:2px;width:100%;min-width:0;margin-top:auto}
+.mx-tile-text strong{font-size:15px;font-weight:750;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-tile-text small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:16px;color:var(--life-muted,#657087)}
+.mx-tile[data-state="hero"] .mx-tile-text strong{font-size:20px;line-height:25px}
+.mx-tile-count{position:absolute;right:12px;top:12px;padding:3px 8px;border-radius:99px;background:var(--life-soft,#eef1f6);font-size:12px;font-weight:750;line-height:16px;font-variant-numeric:tabular-nums}
+.mx-tile[data-state="hero"] .mx-tile-count{right:40px;top:14px}
+.mx-tile-chev{position:absolute;right:14px;top:17px;color:var(--life-muted,#657087);transform:rotate(180deg)}
+.mx-tile-body{display:grid;gap:2px;padding:0 14px 14px}
+:root .mx-bento .mx-tile-open{justify-self:start;display:inline-flex;align-items:center;gap:2px;width:auto;height:34px;min-height:0;margin:8px 0 0;padding:0 11px 0 14px;border:0;border-radius:17px;background:var(--life-soft,#eef1f6);box-shadow:none;color:var(--life-text);font:inherit;font-size:13px;font-weight:750}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-motion="true"])) .mx-acc[data-open] .mx-steps i{animation:mx-bar .42s cubic-bezier(.25,1.1,.5,1) calc(.08s + var(--k,0) * 30ms) backwards}
+  :where(html:not([data-reduce-motion="true"])) .mx-tile-body{animation:mx-rise .3s ease-out .15s backwards}
+}
+@keyframes mx-bar{from{opacity:0;transform:scaleX(.15)}}
+@keyframes mx-rise{from{opacity:0;transform:translateY(10px)}}
+
+/* Giảm chuyển động (hệ thống hoặc tuỳ chọn trong app): giãn, co, đổi ô diễn ra ngay. */
+@media (prefers-reduced-motion: reduce){.mx-acc,.mx-acc-panel,.mx-acc-body,.mx-acc[data-open] .mx-acc-body,.mx-acc-chev,.mx-bento,.mx-tile,.mx-tile-glyph{transition-duration:1ms;transition-delay:0s}}
+html[data-reduce-motion="true"] :is(.mx-acc,.mx-acc-panel,.mx-acc-body,.mx-acc[data-open] .mx-acc-body,.mx-acc-chev,.mx-bento,.mx-tile,.mx-tile-glyph){transition-duration:1ms;transition-delay:0s}

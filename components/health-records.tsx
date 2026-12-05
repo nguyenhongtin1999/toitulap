@@ -6,6 +6,7 @@ import { LifeSyncCard } from './life-sync-card';
 import { TextExport } from './everyday-shared';
 import { WaterEnergyPanel } from './wellness-panel';
 import { useLifeSpace } from './use-life-space';
+import { TodayTileCard, type TodayTile } from './motion-expand';
 import { APPOINTMENT_KINDS, MED_SLOTS, METRIC_TYPES, type Appointment, type HealthMetric, type LifeChange, type MedSlot } from '../lib/life-spaces';
 import { APPOINTMENT_LABELS, METRIC_INFO, SLOT_LABELS, appointmentChange, decimal, deleteMedicine, dosesOn, healthToday, hoursText, medChange, medViews, metricChange, metricText, metricsByType, pastAppointments, sleepChange, sleepMinutes, sleepWeek, symptomChange, symptomViews, toggleDose, upcomingVisits, vaccinations, vaccineChange, visitSummary, addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
@@ -246,16 +247,28 @@ export function HealthRecords() {
 }
 
 // Hôm nay: medicines still to mark and visits within a week. Hidden when there is nothing.
-export function HealthTodayCard({ today, onOpen }: { today: string; onOpen: () => void }) {
+// Góc Sức khoẻ trên Hôm nay: dùng chung cho thẻ đứng riêng và ô trong lưới bento.
+export function useHealthTodayTile(today: string, onOpen: () => void): TodayTile | null {
   const health = useLifeSpace('health');
   const view = useMemo(() => healthToday(health.items, today), [health.items, today]);
   const [notice, setNotice] = useState('');
   if (!health.ready || (!view.total && !view.visits.length)) return null;
-  return <section className="today-daily-card health-today" aria-labelledby="health-today-title">
-    <header><span id="health-today-title"><Pill size={17} aria-hidden="true" />Sức khoẻ hôm nay</span>{view.total > 0 && <strong>{view.total - view.left}/{view.total}</strong>}</header>
+  const left = view.total ? `Còn ${view.left}/${view.total} liều thuốc` : '';
+  const visit = view.visits[0];
+  return {
+    id: 'health', className: 'health-today', title: 'Sức khoẻ hôm nay', short: 'Sức khoẻ', icon: Pill, colors: ['#FF7AA2', '#FF8A5B'],
+    count: view.total > 0 ? `${view.total - view.left}/${view.total}` : undefined,
+    line: [view.total && !view.left ? 'Đã uống đủ thuốc hôm nay' : left, visit ? `${visit.title} · ${visit.due.label}` : ''].filter(Boolean).join(' · '),
+    body: <>
     {view.doses.length > 0 && <ul>{view.doses.flatMap(group => group.rows.map(row => <li key={row.id}><button type="button" className="dose-row" aria-pressed={row.taken} onClick={() => { const r = health.apply([toggleDose(row, today)]); setNotice(r.ok ? '' : r.reason); }}><span className="dose-box">{row.taken && <Check size={16} aria-hidden="true" />}</span><span><strong>{row.name}</strong><small>{SLOT_LABELS[group.slot]}{row.dosage ? ` · ${row.dosage}` : ''}</small></span></button></li>))}</ul>}
     {view.visits.map(row => <button type="button" key={row.id + row.kind} className="health-today-visit" onClick={onOpen}><Stethoscope size={16} aria-hidden="true" /><span><strong>{row.title}</strong><small>{longDate(row.date)}{row.detail ? ` · ${row.detail}` : ''}</small></span><span className="due-chip" data-tone={row.due.tone}>{row.due.label}</span></button>)}
     {notice && <p className="habits-error" role="alert">{notice}</p>}
-    <button type="button" className="life-text-button" onClick={onOpen}>Mở Sổ sức khoẻ</button>
-  </section>;
+    </>,
+    footer: <button type="button" className="life-text-button" onClick={onOpen}>Mở Sổ sức khoẻ</button>,
+    openLabel: 'Mở Sổ sức khoẻ', onOpen,
+  };
+}
+export function HealthTodayCard({ today, onOpen }: { today: string; onOpen: () => void }) {
+  const tile = useHealthTodayTile(today, onOpen);
+  return tile ? <TodayTileCard tile={tile} /> : null;
 }

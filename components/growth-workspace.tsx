@@ -12,6 +12,7 @@ import { addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
 import { ContentPanel, ProjectsPanel, VisionPanel, WatchPanel } from './growth-more';
 import { FlipCard } from './motion-cards';
+import { TodayTileCard, type TodayTile } from './motion-expand';
 
 type Tab = 'books' | 'watch' | 'courses' | 'cards' | 'vision' | 'goals' | 'challenges' | 'bucket' | 'projects' | 'content';
 const TABS: [Tab, string][] = [['books', 'Sách'], ['watch', 'Chờ xem/đọc'], ['courses', 'Khoá học'], ['cards', 'Thẻ ghi nhớ'], ['vision', 'Tầm nhìn'], ['goals', 'Mục tiêu'], ['challenges', 'Thử thách'], ['bucket', 'Muốn trải nghiệm'], ['projects', 'Dự án'], ['content', 'Lịch nội dung']];
@@ -197,16 +198,26 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
 }
 
 // Hôm nay: cards to review, today's challenge ticks, the book in progress.
-export function GrowthTodayCard({ today, onOpen }: { today: string; onOpen: () => void }) {
+// Góc Học & mục tiêu trên Hôm nay: dùng chung cho thẻ đứng riêng và ô trong lưới bento.
+export function useGrowthTodayTile(today: string, onOpen: () => void): TodayTile | null {
   const learning = useLifeSpace('learning'), goals = useLifeSpace('goals');
   const view = useMemo(() => ({ due: dueCards(learning.items, null, today).length, reading: bookViews(learning.items).find(b => b.book.status === 'reading') ?? null, challenges: challengeViews(goals.items, today).filter(c => c.challenge.status === 'active' && c.started && !c.over) }), [learning.items, goals.items, today]);
   const [notice, setNotice] = useState('');
   if (!learning.ready || !goals.ready || (!view.due && !view.challenges.length && !view.reading)) return null;
-  return <section className="today-daily-card growth-today" aria-labelledby="growth-today-title">
-    <header><span id="growth-today-title"><GraduationCap size={17} aria-hidden="true" />Học & mục tiêu</span></header>
+  const left = view.challenges.filter(c => !c.checkedToday).length;
+  return {
+    id: 'growth', className: 'growth-today', title: 'Học & mục tiêu', short: 'Học & mục tiêu', icon: GraduationCap, colors: ['#FFC94D', '#FF8A1F'],
+    line: [view.due ? `${view.due} thẻ cần ôn` : '', view.challenges.length ? (left ? `${left} thử thách chưa điểm danh` : 'Đã điểm danh thử thách') : '', !view.due && !view.challenges.length && view.reading ? `Đang đọc ${view.reading.book.title}` : ''].filter(Boolean).join(' · '),
+    body: <>
     <ul>{view.challenges.map(c => <li key={c.id}><button type="button" className="dose-row" aria-pressed={c.checkedToday} onClick={() => { const r = goals.apply([toggleCheckin(c.id, c.challenge, today)]); setNotice(r.ok ? '' : r.reason); }}><span className="dose-box">{c.checkedToday && <Check size={16} aria-hidden="true" />}</span><span><strong>{c.challenge.title}</strong><small>Ngày {c.dayNo}/{c.challenge.days}</small></span></button></li>)}
       {view.due > 0 && <li><button type="button" className="health-today-visit" onClick={onOpen}><Layers size={16} aria-hidden="true" /><span><strong>{view.due} thẻ cần ôn</strong><small>Vài phút là xong</small></span></button></li>}
       {view.reading && <li><button type="button" className="health-today-visit" onClick={onOpen}><BookOpen size={16} aria-hidden="true" /><span><strong>{view.reading.book.title}</strong><small>{view.reading.progress !== null ? `Đã đọc ${view.reading.progress}%` : 'Đang đọc'}</small></span></button></li>}</ul>
     {notice && <p className="habits-error" role="alert">{notice}</p>}
-  </section>;
+    </>,
+    openLabel: 'Mở Học & mục tiêu', onOpen,
+  };
+}
+export function GrowthTodayCard({ today, onOpen }: { today: string; onOpen: () => void }) {
+  const tile = useGrowthTodayTile(today, onOpen);
+  return tile ? <TodayTileCard tile={tile} /> : null;
 }

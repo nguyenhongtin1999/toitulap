@@ -61,3 +61,23 @@ export function stampSeed(day: string) {
   });
   return { tilt, specks };
 }
+
+// Lưới bento (cards.bento-expand): chưa chọn thì hai cột, ô lẻ cuối trải hết bề ngang.
+// Chọn một ô thì ô đó thành ô lớn ở trên (cao theo nội dung), các ô khác thu thành dải ô nhỏ ở dưới, giữ nguyên thứ tự.
+export type BentoFrame = { x: number; y: number; w: number; h: number };
+export function bentoLayout(count: number, selected: number | null, width: number, heroHeight: number, gap = 10, tile = 112, strip = 62) {
+  const half = (width - gap) / 2;
+  if (selected === null || selected < 0 || selected >= count) {
+    const frames: BentoFrame[] = Array.from({ length: count }, (_, i) => {
+      const wide = count % 2 === 1 && i === count - 1;
+      return { x: wide ? 0 : (i % 2) * (half + gap), y: Math.floor(i / 2) * (tile + gap), w: wide ? width : half, h: tile };
+    });
+    return { frames, height: count ? Math.ceil(count / 2) * (tile + gap) - gap : 0 };
+  }
+  const others = Array.from({ length: count }, (_, i) => i).filter(i => i !== selected);
+  const w = others.length ? (width - gap * (others.length - 1)) / others.length : 0;
+  const frames: BentoFrame[] = [];
+  frames[selected] = { x: 0, y: 0, w: width, h: heroHeight };
+  others.forEach((index, slot) => { frames[index] = { x: slot * (w + gap), y: heroHeight + gap, w, h: strip }; });
+  return { frames, height: others.length ? heroHeight + gap + strip : heroHeight };
+}

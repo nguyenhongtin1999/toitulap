@@ -14,6 +14,7 @@ import { dayKey } from '../lib/habits';
 import { useLifeSpace } from './use-life-space';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
+import { AccordionCard, StepBars } from './motion-expand';
 
 const appName = (id: string) => MINI_APP_DIRECTORY.find(app => app.id === id)?.shortTitle ?? '';
 const shortDay = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -25,6 +26,7 @@ export function FixesWorkspace({ notify, onOpen, initialQuick }: { notify: (mess
   const [filter, setFilter] = useState<FixFilter>(() => parseFixLaunch(initialQuick?.view).filter);
   const [openRef, setOpenRef] = useState<string | null>(() => parseFixLaunch(initialQuick?.view).open);
   const [startTab, setStartTab] = useState<DetailTab>('steps');
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<(ToolPrefill & { ref: string }) | null>(null);
   // A new shortcut (Tác vụ nhanh, Tìm kiếm) while the app is already open applies its filter once.
   const nonce = initialQuick?.nonce;
@@ -82,16 +84,27 @@ export function FixesWorkspace({ notify, onOpen, initialQuick }: { notify: (mess
       </button></li>)}</ul>
     </section>}
     <div className="life-section-title"><h3>{heading}</h3><small role="status">{list.length} bài</small></div>
-    {list.length > 0 ? <ul className="fixes-list">{list.map(fix => {
-      const s = fixStateOf(states, fix), slip = slips.has(slipStateId(fix.ref));
-      return <li key={fix.ref}><button type="button" className="fix-row" data-group={fix.group} onClick={() => openFix(fix.ref)}>
-        <span className="fix-row-body">
+    {list.length > 0 ? <ul className="fixes-list" data-open={expanded && list.some(f => f.ref === expanded) || undefined}>{list.map(fix => {
+      const s = fixStateOf(states, fix), slip = slips.has(slipStateId(fix.ref)), open = expanded === fix.ref;
+      const next = s.doneOn ? null : fix.steps.findIndex((_, k) => !s.steps.includes(k));
+      return <AccordionCard key={fix.ref} className="fix-acc" data={{ 'data-group': fix.group }} open={open} recede={!!expanded && !open && list.some(f => f.ref === expanded)}
+        onToggle={() => setExpanded(open ? null : fix.ref)}
+        head={<span className="fix-row-body">
           <span className="fix-row-group">{fixGroupLabel(fix.group)}</span>
           <strong>{fix.title}</strong>
           <span className="fix-row-meta">{fix.steps.length} bước{toolFor(fix.ref) ? ' · Có công cụ' : fix.covered ? ' · Có công cụ trong app' : ''}{slip ? ' · Phiếu đã lưu' : slipFor(fix.ref) ? ' · Có phiếu' : ''}{fix.checked ? ' · Đã kiểm chứng' : fix.care ? ' · Cần cẩn thận' : ''}{s.doneOn ? ` · Đã xử lý ${shortDay(s.doneOn)}` : s.steps.length ? ` · Đã làm ${s.steps.length}/${fix.steps.length}` : ''}</span>
-        </span>
-        {s.saved ? <BookmarkCheck size={18} className="fix-row-saved" aria-label="Đã lưu" /> : <ChevronRight size={18} aria-hidden="true" />}
-      </button></li>;
+        </span>}
+        side={s.saved ? <BookmarkCheck size={18} className="fix-row-saved" aria-label="Đã lưu" /> : undefined}>
+        <StepBars total={fix.steps.length} done={fix.steps.map((_, k) => s.steps.includes(k))} />
+        <ul className="fix-acc-notes">
+          <li data-main>{s.doneOn ? `Đã xử lý ngày ${shortDay(s.doneOn)}.` : next !== null && next >= 0 ? `Bước ${next + 1}: ${fix.steps[next]}` : 'Đã làm hết các bước.'}</li>
+          <li>Cách nhẹ hơn: {fix.light}</li>
+        </ul>
+        <div className="fix-acc-actions">
+          <button type="button" className="life-primary" onClick={() => openFix(fix.ref)}>{s.steps.length && !s.doneOn ? 'Làm tiếp bài này' : 'Mở bài'}</button>
+          {toolFor(fix.ref) ? <button type="button" className="life-secondary" onClick={() => openFix(fix.ref, 'tool')}>Dùng công cụ</button> : slipFor(fix.ref) ? <button type="button" className="life-secondary" onClick={() => openFix(fix.ref, 'slip')}>Điền phiếu</button> : null}
+        </div>
+      </AccordionCard>;
     })}</ul> : <section className="life-card fixes-empty"><Search size={24} aria-hidden="true" /><h3>{filter.saved ? 'Chưa lưu bài nào' : 'Chưa có bài phù hợp'}</h3><p>{filter.saved ? 'Mở một bài rồi chọn “Lưu bài” hoặc lưu phiếu để xem lại nhanh ở đây.' : 'Thử từ khác, ví dụ “wifi”, “tiền cọc” hoặc “nhãn giặt”.'}</p>{(filter.query || filter.group || filter.app || filter.saved) && <button type="button" className="life-secondary" onClick={() => setFilter({ query: '', group: null, saved: false, app: null })}>Xem tất cả bài</button>}</section>}
     <p className="fixes-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ. Bài có nhãn “Đã kiểm chứng” là tình huống rủi ro cao, được viết lại theo nguồn chính thức và ghi rõ nguồn; quy định có thể thay đổi, hãy mở nguồn để xem bản mới nhất. Khẩn cấp: 112 cứu nạn, 113 công an, 114 cứu hoả, 115 cấp cứu.</p>
     <LifeSyncCard space={space} what="các bài gỡ rối đã lưu" stored="Bài đã lưu, bước đã làm, ngày hẹn làm tiếp và ngày đã xử lý" notify={notify} />

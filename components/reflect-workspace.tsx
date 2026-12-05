@@ -8,6 +8,7 @@ import { MonthRitualPanel, YearPanel, type OpenApp } from './review-panels';
 import { LifeSyncCard } from './life-sync-card';
 import { useAccount } from './account-provider';
 import { useLifeSpace } from './use-life-space';
+import { TodayTileCard, type TodayTile } from './motion-expand';
 import type { LifeChange, Memory, MemoryTag } from '../lib/life-spaces';
 import { DecisionTopicStats, MemoryCard, MemoryPrintButton, OnThisDayCard } from './memory-print';
 import { MEMORY_TAG_OPTIONS, MemoryInterviewPanel, MemoryModes, MemoryPeoplePlaces, MemoryPromptCard, MemoryStages, MemoryTagFilter, MemoryVisitCard, type MemoryMode, type MemoryPrefill } from './memory-more';
@@ -226,7 +227,8 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
 }
 
 // Hôm nay: letters to open, decisions to look back on, the weekly review, "ngày này năm xưa".
-export function ReflectTodayCard({ today, onOpen }: { today: string; onOpen: (view?: 'month' | 'year') => void }) {
+// Góc Nhìn lại trên Hôm nay: dùng chung cho thẻ đứng riêng và ô trong lưới bento.
+export function useReflectTodayTile(today: string, onOpen: (view?: 'month' | 'year') => void): TodayTile | null {
   const space = useLifeSpace('reflect'), money = useLifeSpace('money'), habits = useLifeSpace('habits'), goals = useLifeSpace('goals');
   if (!space.ready || !money.ready || !habits.ready || !goals.ready) return null;
   const view = reflectToday(space.items, today);
@@ -242,8 +244,16 @@ export function ReflectTodayCard({ today, onOpen }: { today: string; onOpen: (vi
     ...(view.week ? [{ key: 'week', title: 'Tổng kết tuần', detail: '5 phút: điều tốt, bài học, tuần sau' }] : []),
   ];
   if (!rows.length) return null;
-  return <section className="today-daily-card people-today" aria-labelledby="reflect-today-title">
-    <header><span id="reflect-today-title"><BookHeart size={17} aria-hidden="true" />Nhìn lại</span></header>
+  return {
+    id: 'reflect', className: 'people-today', title: 'Nhìn lại', short: 'Nhìn lại', icon: BookHeart, colors: ['#7C8BFF', '#B07BFF'],
+    line: rows[0]!.title + (rows.length > 1 ? ` · thêm ${rows.length - 1}` : ''),
+    body: <>
     <ul>{rows.map(r => <li key={r.key}><button type="button" onClick={() => onOpen(r.view)}><span className="due-soon-text"><strong>{r.title}</strong>{r.detail && <small>{r.detail}</small>}</span><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
-  </section>;
+    </>,
+    openLabel: 'Mở Nhìn lại', onOpen: () => onOpen(rows[0]!.view),
+  };
+}
+export function ReflectTodayCard({ today, onOpen }: { today: string; onOpen: (view?: 'month' | 'year') => void }) {
+  const tile = useReflectTodayTile(today, onOpen);
+  return tile ? <TodayTileCard tile={tile} /> : null;
 }

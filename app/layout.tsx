@@ -96,6 +96,7 @@ import './wellbeing-clarity.css';
 import './privacy-information.css';
 import './motion-widgets.css';
 import './motion-cards.css';
+import './motion-expand.css';
 import './motion-springs.css';
 import './motion.css';
 

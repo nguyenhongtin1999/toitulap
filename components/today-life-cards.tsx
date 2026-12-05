@@ -10,11 +10,11 @@ import { EVENING_KINDS, emptyEvening, eveningChange, eveningDone, eveningFor, re
 import { choreMeta } from './chore-board';
 import { QuickLog } from './quick-log';
 import { DueSoonCard, type DueTarget } from './commitments-workspace';
-import { HealthTodayCard, openHealthTab } from './health-records';
+import { openHealthTab, useHealthTodayTile } from './health-records';
 import { WaterEnergyTodayCard } from './wellness-panel';
-import { PeopleTodayCard } from './people-workspace';
-import { GrowthTodayCard } from './growth-workspace';
-import { ReflectTodayCard } from './reflect-workspace';
+import { usePeopleTodayTile } from './people-workspace';
+import { useGrowthTodayTile } from './growth-workspace';
+import { useReflectTodayTile } from './reflect-workspace';
 import { SelfScoreTodayCard } from './progress-workspace';
 import { MorningBriefingCard } from './morning-briefing';
 import { CoachTodayCard } from './coach-card';
@@ -24,6 +24,7 @@ import { SickTodayCard } from './health-more';
 import { MealTodayCard } from './home-more';
 import { FixFollowTodayCard } from './fixes-today';
 import { HabitRingWidget } from './motion-widgets';
+import { BentoToday, TodayTileCard, type TodayTile } from './motion-expand';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
@@ -33,6 +34,13 @@ export function TodayDailyCards({ onOpenApp, today, onOpenHabits, onOpenChores, 
   const habitList = useMemo(() => habitViews(habits.items, today), [habits.items, today]);
   const dueChores = useMemo(() => choreViews(chores.items, today).filter(view => view.due || (view.done && view.chore.lastDoneDate === today)), [chores.items, today]);
   const overdueLast = useMemo(() => lastDoneViews(chores.items, today).filter(view => view.overdue), [chores.items, today]);
+  // Các góc chỉ hiện khi hôm nay có việc; từ hai góc trở lên thì gom thành lưới bento (Motionary · cards.bento-expand).
+  const corners = [
+    useHealthTodayTile(today, onOpenHealth),
+    usePeopleTodayTile(today, () => onOpenPeople()),
+    useGrowthTodayTile(today, onOpenGrowth),
+    useReflectTodayTile(today, view => onOpenReflect(view)),
+  ].filter((tile): tile is TodayTile => tile !== null);
   if (!habits.ready || !chores.ready) return null;
   const done = habitList.filter(view => view.doneToday).length;
   const say = (result: { ok: boolean; reason?: string }, message: string) => setNotice(result.ok ? message : result.reason || 'Chưa lưu được.');
@@ -46,11 +54,8 @@ export function TodayDailyCards({ onOpenApp, today, onOpenHabits, onOpenChores, 
     <QuickLog today={today} compact />
     <DueSoonCard today={today} onOpen={onOpenMoney} scope="all" />
     {onOpenApp && <FixFollowTodayCard today={today} onOpen={onOpenApp} />}
-    <HealthTodayCard today={today} onOpen={onOpenHealth} />
+    {corners.length > 1 ? <BentoToday tiles={corners} /> : corners.map(tile => <TodayTileCard key={tile.id} tile={tile} />)}
     <WaterEnergyTodayCard today={today} onOpen={() => { openHealthTab('water'); onOpenHealth(); }} />
-    <PeopleTodayCard today={today} onOpen={() => onOpenPeople()} />
-    <GrowthTodayCard today={today} onOpen={onOpenGrowth} />
-    <ReflectTodayCard today={today} onOpen={view => onOpenReflect(view)} />
     <SelfScoreTodayCard today={today} onOpen={onOpenProgress} />
     {habitList.length ? <div className="today-daily-card habits-today">
       <HabitRingWidget done={done} total={habitList.length} best={Math.max(0, ...habitList.map(view => view.streak))} onOpen={onOpenHabits} />
