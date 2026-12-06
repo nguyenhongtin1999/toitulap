@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowDownLeft,ArrowUpRight,BookOpen,CalendarDays,Check,Eye,EyeOff,Home,Layers3,Moon,PiggyBank,Plus,ReceiptText,Search,ShieldCheck,Sun,WalletCards,type LucideIcon} from 'lucide-react';
+import {ArrowDownLeft,ArrowUpRight,BookOpen,CalendarDays,Check,Eye,EyeOff,Home,Layers3,Moon,PiggyBank,Plus,ReceiptText,Search,Settings2,ShieldCheck,Sun,WalletCards,type LucideIcon} from 'lucide-react';
 import type {WalletOpenSource,WalletTaskRequest,WalletTaskResult} from './wallet-budget-extras';
 import {LifeDialog} from './life-dialog';
 import {LifeSaveStatus,useLife} from './life-workspace';
@@ -18,8 +18,8 @@ import {localDay} from '../lib/task-board';
 import {billRemaining} from '../lib/wallet-budget.mjs';
 import {walletView,walletInsights,searchWallet} from '../lib/wallet-os.mjs';
 import {WALLET_APPS,WALLET_GUIDES,PAYDAY_GUIDES,type WalletTool,type WalletGuide} from '../content/wallet-guides';
-import {WalletIllustration} from './wallet-genz-art';
-import {WalletBentoTools,WalletBentoTop} from './wallet-bento';
+import {WalletIllustration,WalletDeskArt,WalletSticker} from './wallet-genz-art';
+import {WalletBalanceCard,WalletDueCard,WalletForecastCard} from './wallet-home-cards';
 import {WalletStackWidget,type WalletCard} from './motion-cards';
 import {WalletGenZHeading,WalletGenZTools,WalletGenZGuides,WalletGenZGuideCover} from './wallet-genz';
 
@@ -54,14 +54,16 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
  const remainingNegative=s.budget.remaining!==null&&s.budget.remaining<0;
  const dueLines=s.pending.slice(0,3).map((line:NonNullable<FinanceAction['line']>)=>({id:line.id,title:line.title||'Khoản chưa đặt tên',day:line.day,kind:line.kind,amountText:line.amount!==''?(line.kind==='income'?'+':'−')+amount(line.kind==='reserve'?billRemaining(f,line):Number(line.amount)):'Chưa nhập tiền'}));
  const home=<>
-  <WalletBentoTop balance={s.budget.balance} hidden={privateAmounts} today={today} end={f.end||''} projection={s.projection} amount={amount}
-   reserved={amount(s.budget.reserved)} remainingLabel={remainingNegative?'Còn thiếu':'Còn chưa phân'} remainingNegative={remainingNegative}
-   remaining={s.budget.remaining===null&&f.budget?.activeId?(privateAmounts?'••••':'Chờ đối chiếu'):amount(s.budget.remaining===null?null:Math.abs(s.budget.remaining))}
-   due={dueLines} dueCount={s.pending.length} unknown={s.budget.unknown} shortfall={s.firstShortfall?{day:s.firstShortfall.day,text:amount(Math.abs(s.firstShortfall.balance))}:null}
-   onToggleHidden={()=>setPrivateAmounts(!privateAmounts)} onEditBalance={()=>edit('balance')} onExpense={()=>{open('cash');edit('expense');}} onIncome={()=>{open('cash');edit('income');}}
-   onReserve={()=>{open('budget');edit('reserve');}} onOpenCash={()=>open('cash')} onOpenBudget={()=>open('budget')}
-   onOpenLine={id=>{const line=s.pending.find((l:NonNullable<FinanceAction['line']>)=>l.id===id);open('cash');if(line)edit('line',line);}}
-   onSearch={()=>{setQuery('');setPanel('search');}} onControl={()=>setPanel('control')}/>
+  <section className="wallet-os-balance"><div className="wallet-os-balance-top"><span className="wallet-genz-tag">VÍ TỰ LẬP</span><button aria-label={privateAmounts?'Hiện số tiền trên widget':'Ẩn số tiền trên widget'} aria-pressed={privateAmounts} onClick={()=>setPrivateAmounts(!privateAmounts)}>{privateAmounts?<EyeOff size={19}/>:<Eye size={19}/>}</button></div>
+   <div className="wallet-genz-balance-heading"><div><h2>Tiền rõ.<br/>Đầu nhẹ<span>.</span></h2><p>Từ những khoản bạn ghi.</p></div><div className="wallet-genz-desk"><WalletDeskArt/><WalletSticker/></div></div>
+   <WalletBalanceCard balance={s.budget.balance} hidden={privateAmounts} today={today} end={f.end||''} projection={s.projection} amount={amount}
+    reserved={amount(s.budget.reserved)} remainingLabel={remainingNegative?'Còn thiếu':'Còn chưa phân'} remainingNegative={remainingNegative}
+    remaining={s.budget.remaining===null&&f.budget?.activeId?(privateAmounts?'••••':'Chờ đối chiếu'):amount(s.budget.remaining===null?null:Math.abs(s.budget.remaining))}
+    onEditBalance={()=>edit('balance')} onExpense={()=>{open('cash');edit('expense');}} onIncome={()=>{open('cash');edit('income');}} onReserve={()=>{open('budget');edit('reserve');}}/>
+  </section>
+  {s.budget.balance!==null&&<WalletForecastCard balance={s.budget.balance} hidden={privateAmounts} today={today} projection={s.projection} amount={amount} onOpenCash={()=>open('cash')}/>}
+  <WalletDueCard today={today} due={dueLines} dueCount={s.pending.length} unknown={s.budget.unknown} shortfall={s.firstShortfall?{day:s.firstShortfall.day,text:amount(Math.abs(s.firstShortfall.balance))}:null}
+   onOpenCash={()=>open('cash')} onOpenBudget={()=>open('budget')} onOpenLine={id=>{const line=s.pending.find((l:NonNullable<FinanceAction['line']>)=>l.id===id);open('cash');if(line)edit('line',line);}}/>
   <TetHomeCard onOpen={()=>open('tet')}/>
   <LedgerHomeCard onOpen={()=>open('ledger')}/>
   <DueSoonCard today={todayKey()} horizon={7} onOpen={tool=>open(tool)}/>
@@ -71,11 +73,10 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
   {shelves()}
   <p className="wallet-os-note"><ShieldCheck size={16}/>Ví là sổ ghi chép của bạn. Không liên kết ngân hàng, giữ tiền hoặc thực hiện thanh toán.</p>
  </>;
- return <div ref={pageRef} className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento">
+ return <div ref={pageRef} className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz">
   <WorkspaceAlert/>
   {life.ready&&!life.conflicts.finance?<>
    <div className="wallet-os-page">{view==='home'?home:<>
-    <div className="wb-subbar"><WalletBentoTools onSearch={()=>{setQuery('');setPanel('search');}} onControl={()=>setPanel('control')}/></div>
     <WalletGenZHeading id={view}/>
     {view==='ledger'&&<LedgerWorkspace notify={notify} onOpenWish={()=>{openSavingTab('wish');open('saving');}} onOpenTool={tool=>open(tool)}/>}
     {view==='recurring'&&<RecurringWorkspace notify={notify}/>}
@@ -93,23 +94,23 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
    <FinanceWorkspace embedded view={view} onViewChange={open} action={action} notify={notify} onTask={onTask} onOpenSource={onOpenSource} onWalletTask={onWalletTask} walletTasks={walletTasks}/>
    {view!=='home'&&view!=='learn'&&shelves(view)}
    <WorkspaceFooter group="finance"/>
-   <div className="wallet-os-navigation">
+   <div className="wallet-os-navigation"><div className="wallet-os-tools" role="group" aria-label="Công cụ Ví"><button aria-label="Tìm kiếm trong Ví" onClick={()=>{setQuery('');setPanel('search');}}><Search size={20}/></button><button aria-label="Trung tâm điều khiển Ví" onClick={()=>setPanel('control')}><Settings2 size={20}/></button></div>
     <nav className="wallet-os-dock" aria-label="Dock Ví">{[['home','Ví',Home],['cash','Thu chi',CalendarDays],['bill','Chia tiền',ReceiptText],['fund','Quỹ',PiggyBank]].map(([id,label,Icon])=>{const GlyphIcon=Icon as LucideIcon;return <button key={String(id)} aria-current={view===id?'page':undefined} onClick={()=>open(String(id))}><GlyphIcon size={22}/><span>{String(label)}</span></button>;})}<button onClick={()=>setPanel('switcher')} aria-label="Các app Ví gần đây"><Layers3 size={22}/><span>Gần đây</span></button></nav>
    </div>
   </>:<><LifeSaveStatus group="finance"/><p>{life.ready?'Hãy chọn bản ghi muốn tiếp tục trước khi chỉnh Ví.':'Đang mở dữ liệu Ví…'}</p></>}
-  {panel==='search'&&<LifeDialog className="wallet-genz-sheet bento" title="Tìm kiếm trong Ví" onClose={()=>setPanel(null)}><div className="wallet-os-sheet"><label className="wallet-os-search"><Search size={20}/><input autoFocus value={query} maxLength={120} onChange={e=>setQuery(e.target.value)} placeholder="App, khoản tiền hoặc hướng dẫn" aria-label="Tìm app, khoản tiền và hướng dẫn"/></label>
+  {panel==='search'&&<LifeDialog className="wallet-genz-sheet" title="Tìm kiếm trong Ví" onClose={()=>setPanel(null)}><div className="wallet-os-sheet"><label className="wallet-os-search"><Search size={20}/><input autoFocus value={query} maxLength={120} onChange={e=>setQuery(e.target.value)} placeholder="App, khoản tiền hoặc hướng dẫn" aria-label="Tìm app, khoản tiền và hướng dẫn"/></label>
    <h3>Mini app</h3>{search.apps.map((a:typeof WALLET_APPS[number])=><button className="wallet-guide-row" key={a.id} onClick={()=>open(a.id)}><Glyph id={a.id} small/><span><strong>{a.title}</strong><small>{a.note}</small></span></button>)}
    {!!search.lines.length&&<><h3>Khoản đã ghi</h3>{search.lines.map((line:NonNullable<FinanceAction['line']>)=><button className="wallet-guide-row" key={line.id} onClick={()=>{open(line.kind==='reserve'?'budget':'cash');edit('line',line);}}><ReceiptText size={21}/><span><strong>{line.title}</strong><small>{line.paid?'Đã phát sinh / đã trả':'Dự kiến / cần dành'} · {shortDate(line.day)}</small></span></button>)}</>}
    <h3>Sổ tay</h3>{search.guides.map((g:WalletGuide)=><button className="wallet-guide-row" key={g.id} onClick={()=>openGuide(g)}><BookOpen size={20}/><span><strong>{g.title}</strong><small>{g.note}</small></span></button>)}
    {!search.apps.length&&!search.lines.length&&!search.guides.length&&<div className="wallet-os-empty"><Search size={28}/><strong>Chưa tìm thấy</strong><p>Thử một tên khoản ngắn hơn. Có thể tìm không dấu.</p></div>}
   </div></LifeDialog>}
-  {panel==='control'&&<LifeDialog className="wallet-genz-sheet bento" title="Trung tâm điều khiển Ví" onClose={()=>setPanel(null)}><div className="wallet-os-sheet"><div className="wallet-control-grid">
+  {panel==='control'&&<LifeDialog className="wallet-genz-sheet" title="Trung tâm điều khiển Ví" onClose={()=>setPanel(null)}><div className="wallet-os-sheet"><div className="wallet-control-grid">
    <button aria-pressed={privateAmounts} onClick={()=>setPrivateAmounts(!privateAmounts)}>{privateAmounts?<EyeOff size={26}/>:<Eye size={26}/>}<strong>{privateAmounts?'Đang ẩn tiền':'Đang hiện tiền'}</strong><small>Số tiền trên các thẻ tổng quan</small></button>
    <button onClick={onAppearance}>{isDark?<Moon size={26}/>:<Sun size={26}/>}<strong>{isDark?'Dark mode':'Light mode'}</strong><small>Đổi giao diện toàn app</small></button>
    <button onClick={()=>edit('balance')}><WalletCards size={26}/><strong>Số tiền & kỳ</strong><small>Nhập số dư thực tế</small></button>
    <button onClick={()=>{setStack((stack+1)%3);open('home');}}><Layers3 size={26}/><strong>Đổi widget</strong><small>{stackNames[(stack+1)%3]}</small></button>
   </div><h3>Ghi nhanh</h3><div className="wallet-control-actions"><button onClick={()=>{open('cash');edit('income');}}><ArrowDownLeft size={21}/>Khoản thu</button><button onClick={()=>{open('cash');edit('expense');}}><ArrowUpRight size={21}/>Khoản chi</button><button onClick={()=>{open('budget');edit('reserve');}}><Plus size={21}/>Khoản cần dành</button><button onClick={()=>open('fund')}><PiggyBank size={21}/>Ghi vào quỹ</button></div><p className="life-caption">Ẩn widget chỉ là cách trình bày, không thay thế khóa màn hình. Trạng thái này không sửa dữ liệu tiền của bạn.</p><LifeSaveStatus group="finance"/></div></LifeDialog>}
-  {panel==='switcher'&&<LifeDialog className="wallet-genz-sheet bento" title="Các app Ví gần đây" onClose={()=>setPanel(null)}><div className="wallet-os-sheet wallet-os-switcher">{!recents.length?<div className="wallet-os-empty"><Layers3 size={29}/><strong>Chưa mở mini app nào</strong><p>Các app bạn mở sẽ xuất hiện tại đây trong phiên này.</p><button className="life-secondary" onClick={()=>open('budget')}>Mở Kỳ này</button></div>:recents.map(id=><button key={id} onClick={()=>open(id)}><Glyph id={id}/><strong>{titleOf(id)}</strong><small>{WALLET_APPS.find(a=>a.id===id)!.note}</small><span className="wallet-switcher-preview">{id==='budget'?`${f.lines.filter(l=>l.kind==='reserve').length} khoản cần dành`:id==='cash'?`${s.pending.length} khoản theo lịch`:id==='bill'?`${f.bill.lines.length} món · ${f.bill.names.length} người`:id==='fund'?`${f.fund.entries.length} lần ghi quỹ`:id==='outing'?`${f.outing.lines.length} khoản dự tính`:id==='small'?`${s.spentCount} khoản chi tháng này`:id==='compare'?f.compare.title||'Chưa ghi món' :`${WALLET_GUIDES.length} hướng dẫn`}</span></button>)}</div></LifeDialog>}
-  {guide&&<LifeDialog className="wallet-genz-sheet bento" title={guide.title} onClose={()=>setGuide(null)}><article className="wallet-guide-reader"><span className="wallet-os-eyebrow">SỔ TAY · {titleOf(guide.app)}</span><WalletGenZGuideCover guide={guide}/><ol>{guide.steps.map(step=><li key={step}>{step}</li>)}</ol>{guide.source&&<a className="wb-link" href={guide.source.url} target="_blank" rel="noopener noreferrer"><BookOpen size={16}/>{guide.source.title}</a>}<h3>Kiểm tra nhanh</h3><ul>{guide.check.map(item=><li key={item}><Check size={17}/>{item}</li>)}</ul><button className="life-primary full" onClick={()=>{open(guide.app);setGuide(null);}}>Mở {titleOf(guide.app)}</button></article></LifeDialog>}
+  {panel==='switcher'&&<LifeDialog className="wallet-genz-sheet" title="Các app Ví gần đây" onClose={()=>setPanel(null)}><div className="wallet-os-sheet wallet-os-switcher">{!recents.length?<div className="wallet-os-empty"><Layers3 size={29}/><strong>Chưa mở mini app nào</strong><p>Các app bạn mở sẽ xuất hiện tại đây trong phiên này.</p><button className="life-secondary" onClick={()=>open('budget')}>Mở Kỳ này</button></div>:recents.map(id=><button key={id} onClick={()=>open(id)}><Glyph id={id}/><strong>{titleOf(id)}</strong><small>{WALLET_APPS.find(a=>a.id===id)!.note}</small><span className="wallet-switcher-preview">{id==='budget'?`${f.lines.filter(l=>l.kind==='reserve').length} khoản cần dành`:id==='cash'?`${s.pending.length} khoản theo lịch`:id==='bill'?`${f.bill.lines.length} món · ${f.bill.names.length} người`:id==='fund'?`${f.fund.entries.length} lần ghi quỹ`:id==='outing'?`${f.outing.lines.length} khoản dự tính`:id==='small'?`${s.spentCount} khoản chi tháng này`:id==='compare'?f.compare.title||'Chưa ghi món' :`${WALLET_GUIDES.length} hướng dẫn`}</span></button>)}</div></LifeDialog>}
+  {guide&&<LifeDialog className="wallet-genz-sheet" title={guide.title} onClose={()=>setGuide(null)}><article className="wallet-guide-reader"><span className="wallet-os-eyebrow">SỔ TAY · {titleOf(guide.app)}</span><WalletGenZGuideCover guide={guide}/><ol>{guide.steps.map(step=><li key={step}>{step}</li>)}</ol>{guide.source&&<a className="wb-link" href={guide.source.url} target="_blank" rel="noopener noreferrer"><BookOpen size={16}/>{guide.source.title}</a>}<h3>Kiểm tra nhanh</h3><ul>{guide.check.map(item=><li key={item}><Check size={17}/>{item}</li>)}</ul><button className="life-primary full" onClick={()=>{open(guide.app);setGuide(null);}}>Mở {titleOf(guide.app)}</button></article></LifeDialog>}
  </div>;
 }
