@@ -13,7 +13,7 @@ import { dayKey } from '../lib/habits';
 import { ContentPanel, ProjectsPanel, VisionPanel, WatchPanel } from './growth-more';
 import { FlipCard } from './motion-cards';
 import { TodayTileCard, type TodayTile } from './motion-expand';
-import { featuredBook, goalFocus, learnFocus, readingStrip } from '../lib/growth-bento';
+import { goalFocus, learnFocus, readingStrip } from '../lib/growth-bento';
 
 type Tab = 'books' | 'watch' | 'courses' | 'cards' | 'vision' | 'goals' | 'challenges' | 'bucket' | 'projects' | 'content';
 const TABS: [Tab, string][] = [['books', 'Sách'], ['watch', 'Chờ xem/đọc'], ['courses', 'Khoá học'], ['cards', 'Thẻ ghi nhớ'], ['vision', 'Tầm nhìn'], ['goals', 'Mục tiêu'], ['challenges', 'Thử thách'], ['bucket', 'Muốn trải nghiệm'], ['projects', 'Dự án'], ['content', 'Lịch nội dung']];
@@ -21,7 +21,8 @@ const TABS: [Tab, string][] = [['books', 'Sách'], ['watch', 'Chờ xem/đọc']
 const GROUPS: [string, string, Tab[]][] = [['learn', 'Học', ['books', 'watch', 'courses', 'cards']], ['aim', 'Mục tiêu', ['vision', 'goals', 'challenges', 'bucket']], ['make', 'Dự án', ['projects', 'content']]];
 const LEARN_TABS: Tab[] = ['books', 'watch', 'courses', 'cards'];
 const GROUP_ICONS: Record<string, typeof Target> = { learn: GraduationCap, aim: Target, make: FolderKanban };
-const STATUS_TONE: Record<Book['status'], string> = { reading: 'amber', paused: 'lilac', want: 'sky', done: 'mint' };
+// Màu cột phút đọc theo màn Activity của Color Bento; hôm nay luôn là cột đen.
+const BAR_TONES = ['lavender', 'amber', 'lime', 'sky'];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const num = (raw: string) => { const t = raw.trim().replace(/\./g, '').replace(',', '.'); return t && /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
 const fmt = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
@@ -56,40 +57,48 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
   const queue = review ? dueCards(learning.items, review.deckId, today) : [];
   const card = queue[0] ?? null;
   const group = GROUPS.find(g => g[2].includes(tab))![0];
-  const focus = learnFocus(books, courses, decks), aim = goalFocus(goalList), feature = featuredBook(books), strip = readingStrip(week.days, today);
+  const focus = learnFocus(books, courses, decks), aim = goalFocus(goalList), strip = readingStrip(week.days, today), topMinutes = Math.max(1, ...week.days.map(d => d.minutes));
   const openAdd = (target: Tab) => {
     if (target === 'books') setDlg({ kind: 'book', id: null, title: '', author: '', totalPages: '', currentPage: 0, status: 'reading', genre: '', rating: null, note: '', finishedOn: null });
     else if (target === 'courses') setDlg({ kind: 'course', id: null, title: '', source: '', status: 'active', examDate: '', note: '' });
     else if (target === 'cards') setDlg({ kind: 'deck', id: null, name: '', note: '', text: '' });
     else if (target === 'goals') setDlg({ kind: 'goal', id: null, title: '', detail: '', unit: '', target: '', current: 0, deadline: '', done: false, archived: false });
   };
-  const ADD_LABELS: Partial<Record<Tab, string>> = { books: 'Thêm sách', courses: 'Thêm khoá học', cards: 'Bộ thẻ mới', goals: 'Thêm mục tiêu' };
-  const add: [string, () => void] | null = ADD_LABELS[tab] ? [ADD_LABELS[tab]!, () => openAdd(tab)] : null;
+  const ADD_LABELS: Partial<Record<Tab, [string, string]>> = { books: ['Thêm sách', 'Sách'], courses: ['Thêm khoá học', 'Khoá học'], cards: ['Bộ thẻ mới', 'Bộ thẻ'], goals: ['Thêm mục tiêu', 'Mục tiêu'] };
+  const add: [string, () => void, string] | null = ADD_LABELS[tab] ? [ADD_LABELS[tab]![0], () => openAdd(tab), ADD_LABELS[tab]![1]] : null;
 
   return <div className="mini-app-content life-app growth-app">
-    {/* Học & mục tiêu theo màn Kế hoạch của Color Bento (ScreenBench, MIT © 2026 ScreenBench): hàng chào, khối tím có tranh 3D,
-        hàng chọn phần, dải 7 ngày đọc, lưới 2 cột (sách đang đọc, thẻ ghi nhớ, ba nút nhanh), hàng trắng có viên đen, thanh đáy. */}
+    {/* Học & mục tiêu theo màn Activity và Yoga Flow của Color Bento (ScreenBench, MIT © 2026 ScreenBench): đầu trang kiểu Activity,
+        khối Đang học kiểu Yoga Flow (nhãn đen, số lớn, thanh tiến độ), 4 ô số liệu màu, hàng chọn phần dạng viên, cột phút đọc,
+        danh sách trong một thẻ trắng có chấm trạng thái, thanh đáy viên đen. */}
     <header className="gx-head bento">
-      <span className="gx-head-badge" aria-hidden="true"><GraduationCap size={20} /></span>
-      <div><h2>Học & mục tiêu</h2><button type="button" className="gx-motto" onClick={() => setMottoEdit(yearMotto)}>Năm {year} · {yearMotto ? `“${yearMotto}”` : 'Viết một câu cho năm nay'}</button></div>
-      {add && <button type="button" className="gx-add" aria-label={add[0]} onClick={add[1]}><Plus size={21} aria-hidden="true" /></button>}
+      <div><button type="button" className="gx-motto" onClick={() => setMottoEdit(yearMotto)}>NĂM {year} · {yearMotto ? `“${yearMotto}”` : 'VIẾT MỘT CÂU CHO NĂM NAY'}</button><h2>Học & mục tiêu</h2></div>
+      {add && <button type="button" className="gx-add" aria-label={add[0]} onClick={add[1]}><Plus size={16} aria-hidden="true" />{add[2]}</button>}
     </header>
 
-    {group !== 'make' && <section className="gx-hero bento" aria-labelledby="growth-now-title">
-      <div className="gx-hero-text">
-        {group === 'learn' ? <>
-          <h3 id="growth-now-title">{!focus ? <>Bắt đầu<br />học điều mới</> : focus.kind === 'cards' ? <>Ôn {focus.due}<br />thẻ hôm nay</> : focus.kind === 'book' ? <>Đọc tiếp<br />{focus.book.book.title}</> : <>Học tiếp<br />{focus.course.course.title}</>}</h3>
-          <p>{!focus ? 'Thêm cuốn đang đọc, khoá học hay một bộ thẻ.' : focus.kind === 'cards' ? focus.decks.join(' · ') : focus.kind === 'book' ? [focus.book.book.totalPages ? `${focus.book.book.currentPage}/${focus.book.book.totalPages} trang` : `Đang ở trang ${focus.book.book.currentPage}`, focus.book.minutes ? `${focus.book.minutes} phút đã đọc` : ''].filter(Boolean).join(' · ') : focus.course.next ? `Bài tới: ${focus.course.next.data.title}` : `${focus.course.weekMinutes} phút tuần này`}</p>
-          <button type="button" className="gx-cta" onClick={() => !focus ? openAdd('books') : focus.kind === 'cards' ? setReview({ deckId: null, turns: 0, done: 0 }) : focus.kind === 'book' ? setDlg({ kind: 'read', book: focus.book, minutes: '20', page: '' }) : setDlg({ kind: 'practice', courseId: focus.course.id, title: focus.course.course.title, minutes: '30', note: '' })}>{!focus ? <><Plus size={16} aria-hidden="true" />Thêm sách</> : focus.kind === 'cards' ? 'Ôn ngay' : focus.kind === 'book' ? 'Ghi lần đọc' : 'Ghi buổi học'}</button>
-        </> : <>
-          <h3 id="growth-now-title">{aim ? aim.goal.title : <>Đặt một<br />mục tiêu rõ</>}</h3>
-          <p>{!aim ? 'Có con số và ngày, ví dụ đọc 12 cuốn sách năm nay.' : [aim.goal.target !== null ? `${fmt(aim.goal.current)}/${fmt(aim.goal.target)} ${aim.goal.unit}` : 'Chưa có con số', aim.daysLeft === null ? '' : aim.daysLeft < 0 ? 'đã quá hạn' : `còn ${aim.daysLeft} ngày`].filter(Boolean).join(' · ')}</p>
-          {aim && aim.progress !== null && <span className="gx-hero-bar" aria-hidden="true"><i style={{ width: aim.progress + '%' }} /></span>}
-          <button type="button" className="gx-cta" onClick={() => !aim ? openAdd('goals') : aim.goal.target !== null ? setDlg({ kind: 'progress', goal: aim, value: String(aim.goal.current) }) : G([goalChange(aim.id, { ...aim.goal, done: true })], `Chúc mừng: ${aim.goal.title}!`)}>{!aim ? <><Plus size={16} aria-hidden="true" />Thêm mục tiêu</> : aim.goal.target !== null ? 'Cập nhật tiến độ' : 'Đã đạt'}</button>
-        </>}
-      </div>
-      <img className="gx-hero-art" src="/task-art/empty-done-v3.webp" alt="" aria-hidden="true" decoding="async" />
+    {group !== 'make' && <section className="gx-now bento" aria-labelledby="growth-now-title">
+      {group === 'learn' ? <>
+        <span className="gx-now-tag">{!focus ? 'BẮT ĐẦU' : focus.kind === 'cards' ? 'THẺ ĐẾN HẠN' : focus.kind === 'book' ? 'ĐANG ĐỌC' : 'KHOÁ HỌC'}</span>
+        <strong className="gx-now-big" id="growth-now-title">{!focus ? 'Học điều mới' : focus.kind === 'cards' ? <>{focus.due}<small> thẻ</small></> : focus.kind === 'book' ? (focus.book.book.totalPages ? <>{focus.book.book.currentPage}<small>/{focus.book.book.totalPages} trang</small></> : <>Trang {focus.book.book.currentPage}</>) : focus.course.total ? <>{focus.course.done}<small>/{focus.course.total} bài</small></> : <>{focus.course.weekMinutes}<small> phút tuần này</small></>}</strong>
+        <p>{!focus ? 'Thêm cuốn đang đọc, khoá học hay một bộ thẻ.' : focus.kind === 'cards' ? `Cần ôn hôm nay · ${focus.decks.join(' · ')}` : focus.kind === 'book' ? [focus.book.book.title, focus.book.minutes ? `${focus.book.minutes} phút đã đọc` : ''].filter(Boolean).join(' · ') : [focus.course.course.title, focus.course.next ? `bài tới: ${focus.course.next.data.title}` : ''].filter(Boolean).join(' · ')}</p>
+        {focus?.kind === 'book' && focus.book.progress !== null && <span className="gx-now-bar" aria-hidden="true"><i style={{ width: focus.book.progress + '%' }} /></span>}
+        {focus?.kind === 'course' && focus.course.total > 0 && <span className="gx-now-bar" aria-hidden="true"><i style={{ width: Math.round(focus.course.done / focus.course.total * 100) + '%' }} /></span>}
+        <button type="button" className="gx-cta" onClick={() => !focus ? openAdd('books') : focus.kind === 'cards' ? setReview({ deckId: null, turns: 0, done: 0 }) : focus.kind === 'book' ? setDlg({ kind: 'read', book: focus.book, minutes: '20', page: '' }) : setDlg({ kind: 'practice', courseId: focus.course.id, title: focus.course.course.title, minutes: '30', note: '' })}>{!focus ? <><Plus size={16} aria-hidden="true" />Thêm sách</> : focus.kind === 'cards' ? 'Ôn ngay' : focus.kind === 'book' ? 'Ghi lần đọc' : 'Ghi buổi học'}</button>
+      </> : <>
+        <span className="gx-now-tag">{!aim ? 'BẮT ĐẦU' : aim.daysLeft !== null && aim.daysLeft < 0 ? 'ĐÃ QUÁ HẠN' : aim.daysLeft !== null ? `CÒN ${aim.daysLeft} NGÀY` : 'MỤC TIÊU'}</span>
+        <strong className="gx-now-big" id="growth-now-title">{!aim ? 'Mục tiêu rõ' : aim.goal.target !== null ? <>{fmt(aim.goal.current)}<small>/{fmt(aim.goal.target)} {aim.goal.unit}</small></> : aim.goal.title}</strong>
+        <p>{!aim ? 'Có con số và ngày, ví dụ đọc 12 cuốn sách năm nay.' : aim.goal.target !== null ? aim.goal.title : 'Chưa có con số'}</p>
+        {aim && aim.progress !== null && <span className="gx-now-bar" aria-hidden="true"><i style={{ width: aim.progress + '%' }} /></span>}
+        <button type="button" className="gx-cta" onClick={() => !aim ? openAdd('goals') : aim.goal.target !== null ? setDlg({ kind: 'progress', goal: aim, value: String(aim.goal.current) }) : G([goalChange(aim.id, { ...aim.goal, done: true })], `Chúc mừng: ${aim.goal.title}!`)}>{!aim ? <><Plus size={16} aria-hidden="true" />Thêm mục tiêu</> : aim.goal.target !== null ? 'Cập nhật tiến độ' : 'Đã đạt'}</button>
+      </>}
     </section>}
+
+    {group === 'learn' && <div className="gx-stats bento">
+      <button type="button" data-tone="lime" onClick={() => setTab('books')}><span>SÁCH ĐỌC XONG</span><strong>{week.finishedThisYear}</strong><small>trong năm {year}</small></button>
+      <button type="button" data-tone="lavender" onClick={() => setTab('books')}><span>NGÀY ĐỌC LIỀN</span><strong>{week.streak}<em>ngày</em></strong><small>{week.days.filter(d => d.minutes > 0).length} trong 7 ngày qua</small></button>
+      <button type="button" data-tone="amber" onClick={() => totalDue ? setReview({ deckId: null, turns: 0, done: 0 }) : setTab('cards')}><span>THẺ CẦN ÔN</span><strong>{totalDue}</strong><small>{decks.length} bộ thẻ</small></button>
+      <button type="button" data-tone="pink" onClick={() => setTab('goals')}><span>MỤC TIÊU</span><strong>{goalList.filter(g => !g.goal.done).length}</strong><small>đang theo đuổi</small></button>
+    </div>}
 
     <div className="gx-chips bento" role="tablist" aria-label="Phần">{TABS.filter(([id]) => GROUPS.find(g => g[0] === group)![2].includes(id)).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
     {tab === 'watch' && <WatchPanel space={learning} today={today} notify={notify} />}
@@ -98,37 +107,18 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
     {tab === 'vision' && <VisionPanel space={goals} today={today} notify={notify} />}
 
     {tab === 'books' && <section className="life-records gx-section bento">
-      <p className="gx-line">7 ngày qua: {week.total} phút đọc{week.streak > 1 ? ` · liền ${week.streak} ngày` : ''}</p>
-      <div className="gx-week" role="list" aria-label="Phút đọc 7 ngày qua">{strip.map(d => <span role="listitem" key={d.day} data-today={d.today || undefined} data-read={d.minutes > 0 || undefined} aria-label={`${d.label} ${shortDate(d.day)}: ${d.minutes} phút đọc`}><small>{d.label}</small><b>{d.number}</b><em>{d.minutes ? `${d.minutes}′` : ''}</em></span>)}</div>
-      <div className="gx-subhead"><h3>Đang đọc</h3><span>Xong {week.finishedThisYear} cuốn năm {year}</span></div>
-      <div className="gx-bento">
-        {feature ? <button type="button" className="gx-feature" data-tone={STATUS_TONE[feature.book.status]} onClick={() => setDlg({ kind: 'book', id: feature.id, ...feature.book, totalPages: feature.book.totalPages ?? '', rating: feature.book.rating })}>
-          <span className="gx-tag">{BOOK_STATUS_LABELS[feature.book.status]}</span>
-          <strong>{feature.book.title}</strong>
-          <small>{[feature.book.author, feature.book.totalPages ? `${feature.book.currentPage}/${feature.book.totalPages} trang` : feature.book.currentPage ? `Trang ${feature.book.currentPage}` : ''].filter(Boolean).join(' · ') || 'Chưa ghi tác giả'}</small>
-          {feature.progress !== null && <span className="gx-bar" aria-hidden="true"><i style={{ width: feature.progress + '%' }} /></span>}
-          <span className="gx-feature-foot"><span className="gx-mini" aria-hidden="true"><BookOpen size={15} /></span><span><small>Đã đọc</small><b>{feature.minutes ? `${feature.minutes} phút` : 'Chưa ghi lần nào'}</b></span></span>
-        </button> : <button type="button" className="gx-feature" data-tone="mint" onClick={() => openAdd('books')}><span className="gx-tag">Bắt đầu</span><strong>Thêm cuốn đầu tiên</strong><small>Mỗi lần đọc ghi số phút và trang đang tới.</small></button>}
-        <button type="button" className="gx-event" onClick={() => totalDue ? setReview({ deckId: null, turns: 0, done: 0 }) : setTab('cards')}>
-          <span className="gx-tag">Thẻ ghi nhớ</span>
-          <strong>{totalDue} thẻ</strong>
-          <small>{totalDue ? 'cần ôn hôm nay' : decks.length ? 'Không có thẻ đến hạn' : 'Chưa có bộ thẻ nào'}</small>
-        </button>
-        <div className="gx-quick" role="group" aria-label="Thao tác nhanh">
-          {feature && feature.book.status !== 'done' ? <button type="button" aria-label={`Ghi lần đọc ${feature.book.title}`} onClick={() => setDlg({ kind: 'read', book: feature, minutes: '20', page: '' })}><BookOpen size={19} aria-hidden="true" /></button> : <button type="button" aria-label="Thêm sách" onClick={() => openAdd('books')}><Plus size={19} aria-hidden="true" /></button>}
-          {feature ? <button type="button" aria-label={`Trích dẫn từ ${feature.book.title}`} onClick={() => setDlg({ kind: 'quotes', bookId: feature.id, title: feature.book.title, text: '', page: '' })}><Quote size={18} aria-hidden="true" /></button> : <button type="button" aria-label="Mở khoá học" onClick={() => setTab('courses')}><GraduationCap size={19} aria-hidden="true" /></button>}
-          <button type="button" aria-label={totalDue ? `Ôn ${totalDue} thẻ` : 'Mở thẻ ghi nhớ'} onClick={() => totalDue ? setReview({ deckId: null, turns: 0, done: 0 }) : setTab('cards')}><Layers size={19} aria-hidden="true" /></button>
-        </div>
+      <div className="gx-minutes"><div className="gx-minutes-head"><b>Phút đọc 7 ngày qua</b><span>Tổng {week.total} phút</span></div>
+        <div className="gx-minutes-bars" role="list" aria-label="Phút đọc 7 ngày qua">{strip.map((d, i) => <span role="listitem" key={d.day} data-today={d.today || undefined} aria-label={`${d.label} ${shortDate(d.day)}: ${d.minutes} phút`}><i data-tone={d.today ? 'today' : d.minutes ? BAR_TONES[i % BAR_TONES.length] : 'none'} style={{ height: d.minutes ? Math.round(30 + 70 * d.minutes / topMinutes) + '%' : '16%' }}>{d.minutes > 0 && <b>{d.minutes}</b>}</i><small>{d.label}</small></span>)}</div>
       </div>
-      {books.filter(b => b.id !== feature?.id).length > 0 && <><div className="gx-subhead"><h3>Tủ sách</h3><span>{books.length} cuốn</span></div>
-      <ul className="gx-rows">{books.filter(b => b.id !== feature?.id).map(b => <li key={b.id} className="gx-row" data-tone={STATUS_TONE[b.book.status]}>
-        <button type="button" className="gx-row-open" onClick={() => setDlg({ kind: 'book', id: b.id, ...b.book, totalPages: b.book.totalPages ?? '', rating: b.book.rating })}>
-          <span className="gx-row-icon" aria-hidden="true">{b.progress !== null ? `${b.progress}%` : <BookOpen size={18} />}</span>
-          <span className="gx-row-text"><strong>{b.book.title}</strong><small>{[b.book.author, BOOK_STATUS_LABELS[b.book.status], b.book.totalPages ? `${b.book.currentPage}/${b.book.totalPages} trang` : '', b.quotes ? `${b.quotes} trích dẫn` : ''].filter(Boolean).join(' · ')}</small></span>
+      {books.length > 0 && <ul className="gx-list">{books.map(b => <li key={b.id}>
+        <button type="button" className="gx-list-open" onClick={() => setDlg({ kind: 'book', id: b.id, ...b.book, totalPages: b.book.totalPages ?? '', rating: b.book.rating })}>
+          <span className="gx-check" data-state={b.book.status === 'done' ? 'done' : b.book.status === 'reading' ? 'now' : 'next'} aria-hidden="true">{b.book.status === 'done' ? <Check size={15} strokeWidth={3} /> : b.book.status === 'reading' ? <BookOpen size={14} /> : null}</span>
+          <span className="gx-list-main"><strong>{b.book.title}</strong><small>{[b.book.author, b.book.totalPages ? `${b.book.currentPage}/${b.book.totalPages} trang` : BOOK_STATUS_LABELS[b.book.status], b.quotes ? `${b.quotes} trích dẫn` : ''].filter(Boolean).join(' · ')}</small></span>
         </button>
-        <button type="button" className="gx-round" aria-label={`Trích dẫn từ ${b.book.title}`} onClick={() => setDlg({ kind: 'quotes', bookId: b.id, title: b.book.title, text: '', page: '' })}><Quote size={15} aria-hidden="true" /></button>
-        {b.book.status !== 'done' ? <button type="button" className="gx-pill" onClick={() => setDlg({ kind: 'read', book: b, minutes: '20', page: '' })} aria-label={`Ghi lần đọc ${b.book.title}`}>Đọc</button> : <span className="gx-row-note">Đã xong</span>}
-      </li>)}</ul></>}
+        <button type="button" className="gx-round" aria-label={`Trích dẫn từ ${b.book.title}`} onClick={() => setDlg({ kind: 'quotes', bookId: b.id, title: b.book.title, text: '', page: '' })}><Quote size={14} aria-hidden="true" /></button>
+        {b.book.status === 'done' ? <span className="gx-list-value">Xong</span> : <button type="button" className="gx-pill" onClick={() => setDlg({ kind: 'read', book: b, minutes: '20', page: '' })} aria-label={`Ghi lần đọc ${b.book.title}`}>{b.progress !== null ? `${b.progress}%` : 'Đọc'}</button>}
+      </li>)}</ul>}
+      {!books.length && <p className="commit-empty">Thêm cuốn đang đọc hoặc muốn đọc. Mỗi lần đọc ghi số phút và trang đang tới.</p>}
     </section>}
 
     {tab === 'courses' && <section className="life-records gx-section bento">
@@ -146,10 +136,10 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
 
     {tab === 'cards' && <section className="life-records gx-section bento">
       {totalDue > 0 && <div className="gx-review"><span className="gx-tag">HÔM NAY</span><strong>{totalDue}</strong><small>thẻ đến hạn ôn · {decks.filter(d => d.due > 0).length} bộ</small><button type="button" className="gx-cta" onClick={() => setReview({ deckId: null, turns: 0, done: 0 })}>Ôn {totalDue} thẻ hôm nay</button></div>}
-      <ul className="gx-rows">{decks.map(d => <li key={d.id} className="gx-row" data-tone={d.due ? 'amber' : 'sky'}>
-        <button type="button" className="gx-row-open" onClick={() => setDlg({ kind: 'deck', id: d.id, name: d.deck.name, note: d.deck.note, text: '' })}><span className="gx-row-icon" aria-hidden="true"><Layers size={18} /></span><span className="gx-row-text"><strong>{d.deck.name}</strong><small>{d.total} thẻ · {d.learned} thẻ đã nhớ lâu</small></span></button>
-        {d.due > 0 ? <button type="button" className="gx-pill" onClick={() => setReview({ deckId: d.id, turns: 0, done: 0 })} aria-label={`Ôn ${d.due} thẻ của ${d.deck.name}`}>Ôn {d.due}</button> : <span className="gx-row-note">Đã ôn xong</span>}
-      </li>)}</ul>
+      {decks.length > 0 && <ul className="gx-list">{decks.map(d => <li key={d.id}>
+        <button type="button" className="gx-list-open" onClick={() => setDlg({ kind: 'deck', id: d.id, name: d.deck.name, note: d.deck.note, text: '' })}><span className="gx-check" data-state={d.due ? 'now' : 'done'} aria-hidden="true">{d.due ? <Layers size={14} /> : <Check size={15} strokeWidth={3} />}</span><span className="gx-list-main"><strong>{d.deck.name}</strong><small>{d.total} thẻ · {d.learned} thẻ đã nhớ lâu</small></span></button>
+        {d.due > 0 ? <button type="button" className="gx-pill" onClick={() => setReview({ deckId: d.id, turns: 0, done: 0 })} aria-label={`Ôn ${d.due} thẻ của ${d.deck.name}`}>Ôn {d.due}</button> : <span className="gx-list-value">Đã ôn xong</span>}
+      </li>)}</ul>}
       {!decks.length && <p className="commit-empty">Tạo bộ thẻ: từ vựng, công thức, câu hỏi phỏng vấn… Thẻ nhớ tốt sẽ giãn ra, thẻ hay quên sẽ quay lại sớm.</p>}
     </section>}
 

@@ -1,4 +1,4 @@
-// Học & mục tiêu theo màn Kế hoạch của Color Bento (ScreenBench, MIT © 2026 ScreenBench).
+// Học & mục tiêu theo màn Activity và Yoga Flow của Color Bento (ScreenBench, MIT © 2026 ScreenBench).
 // Chỉ chọn và tổng hợp những gì người dùng đã ghi: sách, lần đọc, khoá học, thẻ ghi nhớ, mục tiêu.
 import type { bookViews, courseViews, deckViews, goalViews } from './growth.ts';
 
@@ -18,9 +18,6 @@ export function learnFocus(books: Books, courses: Courses, decks: Decks) {
   if (course) return { kind: 'course' as const, course };
   return null;
 }
-
-/** Cuốn đang đọc cho khối vàng: cuốn đang đọc gần nhất, nếu không thì cuốn tạm dừng hoặc muốn đọc đầu tiên. */
-export const featuredBook = (books: Books) => books.find(b => b.book.status === 'reading') ?? books.find(b => b.book.status === 'paused' || b.book.status === 'want') ?? null;
 
 /** Mục tiêu nên nhìn trước: chưa đạt, có hạn gần nhất (kể cả đã quá hạn), rồi mục tiêu chưa đạt đầu tiên. */
 export function goalFocus(goals: Goals) {

@@ -1,90 +1,78 @@
-/* Học & mục tiêu theo màn Kế hoạch của Color Bento (ScreenBench · Color Bento, MIT, Copyright (c) 2026 ScreenBench, https://screenbench.dev).
-   Hàng chào nhỏ, khối tím có tranh 3D, hàng chọn phần dạng viên, dải 7 ngày đọc, lưới 2 cột (sách đang đọc, thẻ ghi nhớ,
-   khối hồng ba nút tròn), hàng trắng có nút viên đen, khối chanh ôn thẻ, thẻ mục tiêu có thanh tiến độ đen và thanh đáy viên đen.
-   Không viền, không bóng; nền trang, hộp thoại và các phần Chờ xem/đọc, Tầm nhìn, Thử thách, Muốn trải nghiệm, Dự án,
-   Lịch nội dung giữ như cũ. */
-:root .iphone-shell .growth-app .bento { --gx-pink: #EFA8D5; --gx-lavender: linear-gradient(135deg, #B4A7F8 0%, #9E8EF2 100%); min-width: 0; }
-:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .growth-app .bento { --gx-pink: #D98FC0; --gx-lavender: linear-gradient(135deg, #A497F2 0%, #8C7BE6 100%); }
+/* Học & mục tiêu theo màn Activity và Yoga Flow của Color Bento (ScreenBench · Color Bento, MIT, Copyright (c) 2026 ScreenBench, https://screenbench.dev).
+   Đầu trang kiểu Activity (nhãn nhỏ, tiêu đề lớn, viên đen bên phải), khối Đang học kiểu Yoga Flow (nhãn đen, số lớn, thanh tiến độ),
+   4 ô số liệu màu, hàng chọn phần dạng viên, cột phút đọc, danh sách trong một thẻ trắng có chấm trạng thái, khối chanh ôn thẻ,
+   thẻ khoá học và mục tiêu có thanh tiến độ đen, thanh đáy viên đen. Không viền, không bóng; nền trang, hộp thoại và các phần
+   Chờ xem/đọc, Tầm nhìn, Thử thách, Muốn trải nghiệm, Dự án, Lịch nội dung giữ như cũ. */
+:root .iphone-shell .growth-app .bento { --gx-pink: #F2A6D8; --gx-lavender: #A79CF4; --gx-lime: #D8EE2E; --gx-amber: #E5B354; --gx-sky: #9DC4F2; --gx-empty: #E8E8E6; min-width: 0; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .growth-app .bento { --gx-pink: #D98FC0; --gx-lavender: #9488E8; --gx-lime: #CFE526; --gx-amber: #DCA845; --gx-sky: #86B2E8; --gx-empty: #2A2A2F; }
 
-/* Hàng chào: huy hiệu tròn, tên trang, câu của năm (chạm để sửa), nút thêm tròn trắng theo phần đang mở. */
-:root .iphone-shell .growth-app .gx-head { display: flex; align-items: center; gap: 10px; margin: 2px 2px 14px; }
-:root .iphone-shell .growth-app .gx-head > div { flex: 1; display: grid; justify-items: start; min-width: 0; }
-:root .iphone-shell .growth-app .gx-head h2 { margin: 0; font-size: 1rem; line-height: 1.3; font-weight: 750; letter-spacing: -.02em; color: var(--bt-ink); }
-:root .iphone-shell .growth-app .gx-motto { max-width: 100%; margin: 1px 0 0; padding: 0; border: 0; background: none; color: var(--bt-muted); font-size: .75rem; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:root .iphone-shell .growth-app .gx-head-badge { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--bt-accent); color: #121214; }
-:root .iphone-shell .growth-app .gx-add { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--bt-surface); color: var(--bt-ink); box-shadow: 0 4px 12px -4px rgb(0 0 0 / .08); }
+/* Đầu trang: nhãn năm và câu của năm (chạm để sửa), tiêu đề lớn, viên đen thêm mới theo phần đang mở. */
+:root .iphone-shell .growth-app .gx-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 2px 2px 14px; }
+:root .iphone-shell .growth-app .gx-head > div { flex: 1; display: grid; justify-items: start; gap: 2px; min-width: 0; }
+:root .iphone-shell .growth-app .gx-motto { max-width: 100%; padding: 0; border: 0; background: none; color: var(--bt-muted); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root .iphone-shell .growth-app .gx-head h2 { margin: 0; font-size: 1.75rem; line-height: 1.15; font-weight: 800; letter-spacing: -.03em; color: var(--bt-ink); }
+:root .iphone-shell .growth-app .gx-add { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .8125rem; font-weight: 750; }
 
-/* Khối tím: tiêu đề lớn, một dòng chú thích, nút viên đen, tranh 3D bên phải. */
-:root .iphone-shell .growth-app .gx-hero { position: relative; display: flex; align-items: center; min-height: 150px; margin-bottom: 14px; padding: 18px 16px; overflow: hidden; border-radius: 28px; background: var(--gx-lavender); color: #121214; }
-:root .iphone-shell .growth-app .gx-hero-text { position: relative; z-index: 2; display: grid; justify-items: start; gap: 5px; max-width: 60%; }
-:root .iphone-shell .growth-app .gx-hero h3 { margin: 0; font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: #121214; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-:root .iphone-shell .growth-app .gx-hero p { margin: 0; font-size: .75rem; line-height: 1.45; font-weight: 500; color: rgb(18 18 20 / .72); overflow-wrap: anywhere; }
-:root .iphone-shell .growth-app .gx-hero-bar { display: block; width: 100%; height: 6px; overflow: hidden; border-radius: var(--bt-pill); background: rgb(255 255 255 / .45); }
-:root .iphone-shell .growth-app .gx-hero-bar i { display: block; height: 100%; border-radius: inherit; background: #121214; }
-:root .iphone-shell .growth-app .gx-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: var(--bt-pill); background: #121214; color: #FFFFFF; font-size: .8125rem; font-weight: 750; }
-:root .iphone-shell .growth-app .gx-hero-art { position: absolute; right: -6px; top: 50%; width: 150px; height: 132px; object-fit: contain; transform: translateY(-50%); filter: drop-shadow(0 8px 10px rgb(18 18 20 / .18)); pointer-events: none; }
+/* Khối Đang học kiểu Yoga Flow: nhãn đen ở giữa, số rất lớn, một dòng chú thích, thanh tiến độ đen, nút viên đen. */
+:root .iphone-shell .growth-app .gx-now { display: grid; justify-items: center; gap: 8px; margin-bottom: 14px; padding: 24px 18px 20px; border-radius: 26px; background: var(--gx-lavender); color: #121214; text-align: center; }
+:root .iphone-shell .growth-app .gx-now-tag { padding: 4px 11px; border-radius: var(--bt-pill); background: #121214; color: #FFFFFF; font-size: .6875rem; font-weight: 800; letter-spacing: .05em; }
+:root .iphone-shell .growth-app .gx-now-big { max-width: 100%; font-size: 3.25rem; line-height: 1.05; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+:root .iphone-shell .growth-app .gx-now-big small { font-size: 1.125rem; font-weight: 750; letter-spacing: -.01em; }
+:root .iphone-shell .growth-app .gx-now p { max-width: 100%; margin: 0; font-size: .8125rem; font-weight: 600; color: rgb(18 18 20 / .75); overflow-wrap: anywhere; }
+:root .iphone-shell .growth-app .gx-now-bar { display: block; width: 100%; height: 8px; margin-top: 4px; overflow: hidden; border-radius: var(--bt-pill); background: rgb(18 18 20 / .15); }
+:root .iphone-shell .growth-app .gx-now-bar i { display: block; height: 100%; border-radius: inherit; background: #121214; }
+:root .iphone-shell .growth-app .gx-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 20px; border: 0; border-radius: var(--bt-pill); background: #121214; color: #FFFFFF; font-size: .875rem; font-weight: 750; }
+
+/* 4 ô số liệu kiểu Activity: nhãn chữ hoa, số lớn, một dòng phụ. */
+:root .iphone-shell .growth-app .gx-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+:root .iphone-shell .growth-app .gx-stats > button { display: grid; justify-items: start; gap: 4px; min-width: 0; padding: 16px; border: 0; border-radius: var(--bt-r); color: #121214; text-align: left; }
+:root .iphone-shell .growth-app .gx-stats > button[data-tone="lime"] { background: var(--gx-lime); }
+:root .iphone-shell .growth-app .gx-stats > button[data-tone="lavender"] { background: var(--gx-lavender); }
+:root .iphone-shell .growth-app .gx-stats > button[data-tone="amber"] { background: var(--gx-amber); }
+:root .iphone-shell .growth-app .gx-stats > button[data-tone="pink"] { background: var(--gx-pink); }
+:root .iphone-shell .growth-app .gx-stats span { font-size: .6875rem; font-weight: 700; letter-spacing: .05em; opacity: .7; }
+:root .iphone-shell .growth-app .gx-stats strong { font-size: 2.125rem; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .growth-app .gx-stats strong em { margin-left: 4px; font-style: normal; font-size: .9375rem; font-weight: 750; letter-spacing: 0; }
+:root .iphone-shell .growth-app .gx-stats small { font-size: .75rem; font-weight: 600; }
 
 /* Hàng chọn phần: viên đen là phần đang mở, các viên khác trắng. */
 :root .iphone-shell .growth-app .gx-chips { display: flex; gap: 8px; margin: 0 -2px 14px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
 :root .iphone-shell .growth-app .gx-chips > button { flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--bt-pill); background: var(--bt-surface); color: var(--bt-ink); font-size: .8125rem; font-weight: 700; white-space: nowrap; }
 :root .iphone-shell .growth-app .gx-chips > button[aria-selected="true"] { background: var(--bt-primary); color: var(--bt-on-primary); }
 
-/* Dải 7 ngày đọc: cột trắng, hôm nay cột đen, ngày có đọc hiện số phút. */
-:root .iphone-shell .growth-app .gx-line { margin: 0 2px 8px; font-size: .8125rem; font-weight: 650; color: var(--bt-muted); }
-:root .iphone-shell .growth-app .gx-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
-:root .iphone-shell .growth-app .gx-week > span { display: grid; justify-items: center; align-content: center; gap: 1px; padding: 8px 2px 7px; border-radius: 18px; background: var(--bt-surface); color: var(--bt-ink); }
-:root .iphone-shell .growth-app .gx-week small { font-size: .625rem; color: var(--bt-muted); }
-:root .iphone-shell .growth-app .gx-week b { font-size: 1.125rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-:root .iphone-shell .growth-app .gx-week em { min-height: 1.1em; font-style: normal; font-size: .625rem; font-weight: 750; color: #1F6B45; font-variant-numeric: tabular-nums; }
-:root .iphone-shell .growth-app .gx-week > span[data-read]:not([data-today]) { background: var(--bt-mint); color: #121214; }
-:root .iphone-shell .growth-app .gx-week > span[data-read]:not([data-today]) small { color: rgb(18 18 20 / .64); }
-:root .iphone-shell .growth-app .gx-week > span[data-today] { background: var(--bt-primary); color: var(--bt-on-primary); }
-:root .iphone-shell .growth-app .gx-week > span[data-today] :is(small, em) { color: inherit; opacity: .8; }
+/* Cột phút đọc kiểu Daily Minutes: cột màu, hôm nay cột đen (tối: cột sáng), ngày không đọc cột xám thấp. */
+:root .iphone-shell .growth-app .gx-minutes { display: grid; gap: 14px; margin-bottom: 14px; padding: 18px; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); }
+:root .iphone-shell .growth-app .gx-minutes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+:root .iphone-shell .growth-app .gx-minutes-head b { font-size: 1rem; font-weight: 750; }
+:root .iphone-shell .growth-app .gx-minutes-head span { font-size: .75rem; color: var(--bt-muted); }
+:root .iphone-shell .growth-app .gx-minutes-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 124px; }
+:root .iphone-shell .growth-app .gx-minutes-bars > span { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 4px; height: 100%; min-width: 0; }
+:root .iphone-shell .growth-app .gx-minutes-bars i { display: flex; justify-content: center; align-self: end; width: 100%; min-height: 14px; border-radius: 10px; background: var(--gx-empty); color: #121214; transform-origin: bottom; }
+:root .iphone-shell .growth-app .gx-minutes-bars i[data-tone="lavender"] { background: var(--gx-lavender); }
+:root .iphone-shell .growth-app .gx-minutes-bars i[data-tone="amber"] { background: var(--gx-amber); }
+:root .iphone-shell .growth-app .gx-minutes-bars i[data-tone="lime"] { background: var(--gx-lime); }
+:root .iphone-shell .growth-app .gx-minutes-bars i[data-tone="sky"] { background: var(--gx-sky); }
+:root .iphone-shell .growth-app .gx-minutes-bars i[data-tone="today"] { background: var(--bt-primary); color: var(--bt-on-primary); }
+:root .iphone-shell .growth-app .gx-minutes-bars b { padding-top: 6px; font-size: .625rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .growth-app .gx-minutes-bars small { font-size: .625rem; color: var(--bt-muted); }
+:root .iphone-shell .growth-app .gx-minutes-bars > span[data-today] small { font-weight: 800; color: var(--bt-ink); }
 
-/* Tiêu đề phần và viên đen bên phải. */
-:root .iphone-shell .growth-app .gx-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 10px; }
-:root .iphone-shell .growth-app .gx-subhead h3 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--bt-ink); }
-:root .iphone-shell .growth-app .gx-subhead span { padding: 5px 12px; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Danh sách kiểu Yoga Flow: một thẻ trắng, mỗi dòng một chấm trạng thái (đen: xong, chanh: đang làm, vòng rỗng: chờ). */
+:root .iphone-shell .growth-app .gx-list { display: grid; margin: 0 0 16px; padding: 6px 16px; list-style: none; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); }
+:root .iphone-shell .growth-app .gx-list > li { display: flex; align-items: center; gap: 8px; min-height: 68px; }
+:root .iphone-shell .growth-app .gx-list > li + li { border-top: 1px solid var(--bt-line); }
+:root .iphone-shell .growth-app .gx-list-open { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+:root .iphone-shell .growth-app .gx-check { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--bt-line); border-radius: 50%; color: #FFFFFF; }
+:root .iphone-shell .growth-app .gx-check[data-state="done"] { border-color: var(--bt-primary); background: var(--bt-primary); color: var(--bt-on-primary); }
+:root .iphone-shell .growth-app .gx-check[data-state="now"] { border-color: var(--gx-lime); background: var(--gx-lime); color: #121214; }
+:root .iphone-shell .growth-app .gx-list-main { display: grid; gap: 2px; min-width: 0; }
+:root .iphone-shell .growth-app .gx-list-main strong { font-size: .9375rem; font-weight: 750; overflow-wrap: anywhere; }
+:root .iphone-shell .growth-app .gx-list-main small { font-size: .75rem; line-height: 1.4; color: var(--bt-muted); }
+:root .iphone-shell .growth-app .gx-list-value { flex: none; font-size: .75rem; font-weight: 650; color: var(--bt-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .growth-app .gx-round { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--bt-surface-2); color: var(--bt-ink); }
+:root .iphone-shell .growth-app .gx-pill { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .8125rem; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* Lưới 2 cột: khối màu cao bên trái là cuốn đang đọc, khối xanh thẻ ghi nhớ, khối hồng ba nút tròn. */
-:root .iphone-shell .growth-app .gx-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 16px; }
-:root .iphone-shell .growth-app :is(.gx-feature, .gx-event) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding: 16px; border: 0; border-radius: var(--bt-r); color: #121214; text-align: left; }
-:root .iphone-shell .growth-app .gx-feature { --gx-tile: var(--bt-amber); grid-row: 1 / span 2; min-height: 236px; background: var(--gx-tile); }
-:root .iphone-shell .growth-app .gx-feature[data-tone="lilac"] { --gx-tile: var(--bt-lilac); }
-:root .iphone-shell .growth-app .gx-feature[data-tone="sky"] { --gx-tile: var(--bt-sky); }
-:root .iphone-shell .growth-app .gx-feature[data-tone="mint"] { --gx-tile: var(--bt-mint); }
-:root .iphone-shell .growth-app .gx-event { min-height: 150px; background: var(--bt-sky); }
-:root .iphone-shell .growth-app .gx-tag { padding: 3px 9px; border-radius: var(--bt-pill); background: rgb(255 255 255 / .55); font-size: .6875rem; font-weight: 700; color: #121214; }
-:root .iphone-shell .growth-app :is(.gx-feature, .gx-event) > strong { max-width: 100%; margin-top: 4px; font-size: 1.25rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-:root .iphone-shell .growth-app .gx-event > strong { font-size: 1.75rem; }
-:root .iphone-shell .growth-app :is(.gx-feature, .gx-event) > small { font-size: .75rem; line-height: 1.5; color: rgb(18 18 20 / .7); overflow-wrap: anywhere; }
-:root .iphone-shell .growth-app .gx-bar { display: block; width: 100%; height: 6px; margin-top: 4px; overflow: hidden; border-radius: var(--bt-pill); background: rgb(255 255 255 / .55); }
-:root .iphone-shell .growth-app .gx-bar i { display: block; height: 100%; border-radius: inherit; background: #121214; }
-:root .iphone-shell .growth-app .gx-feature-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; }
-:root .iphone-shell .growth-app .gx-feature-foot > span:last-child { display: grid; }
-:root .iphone-shell .growth-app .gx-feature-foot small { font-size: .625rem; color: rgb(18 18 20 / .64); }
-:root .iphone-shell .growth-app .gx-feature-foot b { font-size: .8125rem; font-weight: 750; }
-:root .iphone-shell .growth-app .gx-mini { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #121214; color: #FFFFFF; }
-:root .iphone-shell .growth-app .gx-quick { display: flex; align-items: center; justify-content: space-around; gap: 6px; padding: 12px 10px; border-radius: var(--bt-r); background: var(--gx-pink); }
-:root .iphone-shell .growth-app .gx-quick > button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .72); color: #121214; }
-:root .iphone-shell .growth-app .gx-quick > button:last-child { background: #121214; color: #FFFFFF; }
-
-/* Hàng trắng: vòng tròn màu theo tình trạng (hiện phần trăm đã đọc), tên đậm, chú thích, nút tròn và viên đen. */
-:root .iphone-shell .growth-app .gx-rows { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
-:root .iphone-shell .growth-app .gx-row { --gx-dot: var(--bt-mint); display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 14px; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); }
-:root .iphone-shell .growth-app .gx-row[data-tone="amber"] { --gx-dot: var(--bt-amber); }
-:root .iphone-shell .growth-app .gx-row[data-tone="sky"] { --gx-dot: var(--bt-sky); }
-:root .iphone-shell .growth-app .gx-row[data-tone="lilac"] { --gx-dot: var(--bt-lilac); }
-:root .iphone-shell .growth-app .gx-row-open { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
-:root .iphone-shell .growth-app .gx-row-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--gx-dot); color: #121214; font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-:root .iphone-shell .growth-app .gx-row-text { display: grid; gap: 2px; min-width: 0; }
-:root .iphone-shell .growth-app .gx-row-text strong { font-size: .9375rem; font-weight: 750; overflow-wrap: anywhere; }
-:root .iphone-shell .growth-app .gx-row-text small { font-size: .75rem; line-height: 1.4; color: var(--bt-muted); }
-:root .iphone-shell .growth-app .gx-round { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--bt-surface-2); color: var(--bt-ink); }
-:root .iphone-shell .growth-app .gx-pill { flex: none; min-height: 38px; padding: 0 16px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .8125rem; font-weight: 750; white-space: nowrap; }
-:root .iphone-shell .growth-app .gx-row-note { flex: none; font-size: .75rem; font-weight: 650; color: var(--bt-muted); white-space: nowrap; }
-
-/* Thẻ trắng nhiều thao tác: khoá học và mục tiêu. */
+/* Thẻ trắng nhiều thao tác: khoá học và mục tiêu (thanh tiến độ đen, số lớn, viên còn bao nhiêu ngày). */
 :root .iphone-shell .growth-app .gx-cards { display: grid; gap: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
 :root .iphone-shell .growth-app .gx-card { display: grid; gap: 12px; padding: 16px; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); }
 :root .iphone-shell .growth-app .gx-card[data-done] { opacity: .72; }
@@ -92,20 +80,21 @@
 :root .iphone-shell .growth-app .gx-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 :root .iphone-shell .growth-app .gx-card-top strong { font-size: 1.0625rem; line-height: 1.3; font-weight: 800; letter-spacing: -.015em; overflow-wrap: anywhere; }
 :root .iphone-shell .growth-app .gx-card-top em { flex: none; padding: 4px 10px; border-radius: var(--bt-pill); background: var(--bt-surface-2); font-style: normal; font-size: .6875rem; font-weight: 750; }
-:root .iphone-shell .growth-app .gx-card-top em[data-tone="soon"] { background: var(--bt-accent); color: #121214; }
+:root .iphone-shell .growth-app .gx-card-top em[data-tone="soon"] { background: var(--gx-lime); color: #121214; }
 :root .iphone-shell .growth-app .gx-card-top em[data-tone="late"] { background: var(--bt-danger-soft); color: var(--bt-danger); }
 :root .iphone-shell .growth-app .gx-card-top em[data-tone="done"] { background: var(--bt-primary); color: var(--bt-on-primary); }
 :root .iphone-shell .growth-app .gx-card-open > small { font-size: .75rem; line-height: 1.45; color: var(--bt-muted); }
-:root .iphone-shell .growth-app .gx-card .gx-bar { background: var(--bt-surface-2); }
-:root .iphone-shell .growth-app .gx-card .gx-bar i { background: var(--bt-primary); }
+:root .iphone-shell .growth-app .gx-bar { display: block; width: 100%; height: 8px; margin-top: 4px; overflow: hidden; border-radius: var(--bt-pill); background: var(--bt-surface-2); }
+:root .iphone-shell .growth-app .gx-bar i { display: block; height: 100%; border-radius: inherit; background: var(--bt-primary); }
 :root .iphone-shell .growth-app .gx-goal-value b { font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 :root .iphone-shell .growth-app .gx-goal-value small { font-size: .8125rem; color: var(--bt-muted); }
 :root .iphone-shell .growth-app .gx-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+:root .iphone-shell .growth-app .gx-card-actions .gx-pill { min-height: 38px; padding: 0 16px; }
 :root .iphone-shell .growth-app .gx-ghost { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); font-size: .8125rem; font-weight: 700; }
 
-/* Khối chanh ôn thẻ: số lớn như màn Yoga Flow của Color Bento. */
-:root .iphone-shell .growth-app .gx-review { display: grid; justify-items: center; gap: 4px; margin-bottom: 14px; padding: 20px 16px; border-radius: 28px; background: var(--bt-accent); color: #121214; text-align: center; }
-:root .iphone-shell .growth-app .gx-review .gx-tag { background: #121214; color: #FFFFFF; }
+/* Khối chanh ôn thẻ: số lớn như màn Yoga Flow. */
+:root .iphone-shell .growth-app .gx-review { display: grid; justify-items: center; gap: 4px; margin-bottom: 14px; padding: 22px 16px 20px; border-radius: 26px; background: var(--gx-lime); color: #121214; text-align: center; }
+:root .iphone-shell .growth-app .gx-tag { padding: 4px 11px; border-radius: var(--bt-pill); background: #121214; color: #FFFFFF; font-size: .6875rem; font-weight: 800; letter-spacing: .05em; }
 :root .iphone-shell .growth-app .gx-review strong { font-size: 3.5rem; line-height: 1.05; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 :root .iphone-shell .growth-app .gx-review small { font-size: .8125rem; font-weight: 600; color: rgb(18 18 20 / .72); }
 
@@ -119,8 +108,8 @@
 :root .iphone-shell .growth-app .gx-dock > button:focus-visible { outline: 2px solid var(--bt-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :where(html:not([data-reduce-motion="true"])) .growth-app :is(.gx-bar, .gx-hero-bar) i { animation: gx-fill .6s cubic-bezier(.25, 1, .5, 1) backwards; transform-origin: left; }
-  :where(html:not([data-reduce-motion="true"])) .growth-app .gx-hero-art { animation: gx-float .7s cubic-bezier(.25, 1, .5, 1) backwards; }
+  :where(html:not([data-reduce-motion="true"])) .growth-app :is(.gx-bar, .gx-now-bar) i { animation: gx-fill .6s cubic-bezier(.25, 1, .5, 1) backwards; transform-origin: left; }
+  :where(html:not([data-reduce-motion="true"])) .growth-app .gx-minutes-bars i { animation: gx-grow .55s cubic-bezier(.25, 1.2, .5, 1) backwards; }
 }
 @keyframes gx-fill { from { transform: scaleX(0); } }
-@keyframes gx-float { from { opacity: 0; transform: translateY(-42%) scale(.92); } }
+@keyframes gx-grow { from { transform: scaleY(.1); opacity: 0; } }
