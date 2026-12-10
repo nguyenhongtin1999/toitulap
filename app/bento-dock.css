@@ -1,6 +1,6 @@
 /* Thanh đáy chung Bento Sống (ScreenBench · Color Bento, MIT, Copyright (c) 2026 ScreenBench, https://screenbench.dev).
    Mẫu 3 + Mẫu 4: viên trắng nổi; mục đang mở giãn thành viên màu riêng của trang (tím Liên lạc, đào Ký ức, chanh Học tập,
-   bạc hà Ví, xanh Thói quen, hồng Tâm trạng, vàng Đi lại, xanh ngọc Sức khoẻ, hồng đào Mặc gì, cát Nhà ở) có biểu tượng và chữ đầy đủ; mục khác có biểu tượng và chữ nhỏ; nút tròn cùng màu bên phải để thêm mới. */
+   bạc hà Ví, xanh Thói quen, hồng Tâm trạng, vàng Đi lại, xanh ngọc Sức khoẻ, hồng đào Mặc gì, cát Nhà ở, cam quýt Ăn uống, xanh băng Giấy tờ) có biểu tượng và chữ đầy đủ; mục khác có biểu tượng và chữ nhỏ; nút tròn cùng màu bên phải để thêm mới. */
 /* Viền ngoài nhẹ như các thẻ Tiền thực có, Dự tính 7 ngày, Sắp đến hạn của Ví: nét mảnh, vòng cắt trắng 1px, bóng dán. */
 :root .iphone-shell .bd-wrap { --bd-frame-line: rgb(32 34 39 / .25); --bd-frame-shadow: 0 0 0 1px #FFFFFF, 0 4px 0 rgb(32 34 39 / .125), 0 10px 18px rgb(32 34 39 / .08); --bd-accent: #A79CF4; position: sticky; bottom: 16px; z-index: 15; display: flex; align-items: center; gap: 8px; margin-top: 8px; pointer-events: none; }
 :root .iphone-shell .bd-wrap[data-accent="peach"] { --bd-accent: #FFB899; }
@@ -12,6 +12,8 @@
 :root .iphone-shell .bd-wrap[data-accent="teal"] { --bd-accent: #8EDCD1; }
 :root .iphone-shell .bd-wrap[data-accent="rose"] { --bd-accent: #FFA8B8; }
 :root .iphone-shell .bd-wrap[data-accent="sand"] { --bd-accent: #EBC894; }
+:root .iphone-shell .bd-wrap[data-accent="tangerine"] { --bd-accent: #FFB27A; }
+:root .iphone-shell .bd-wrap[data-accent="ice"] { --bd-accent: #B8D4FF; }
 :root .iphone-shell .bd-dock { flex: 1 1 auto; min-width: 0; display: flex; gap: 2px; height: 62px; box-sizing: border-box; padding: 5px; border-radius: 999px; border: 1px solid var(--bd-frame-line); background: var(--bt-surface); box-shadow: var(--bd-frame-shadow); pointer-events: auto; }
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .bd-wrap { --bd-frame-shadow: 0 0 0 1px #FFFFFF, 0 4px 0 rgb(32 34 39 / .125), 0 10px 18px rgb(0 0 0 / .21); }
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .bd-dock { background: #26262E; }
@@ -33,3 +35,5 @@
 }
 /* Tâm trạng và Đi lại đặt thanh đáy trong lớp chân trang riêng (cùng các nút tìm, điều khiển, gần đây): giữ đúng khoảng cách đáy 16px như các trang khác. */
 :root .iphone-shell :is(.mood-footer, .transport-footer, .clothing-footer, .house-footer) .bd-wrap { margin: 10px 0 3px; }
+/* Ăn uống đặt thanh đáy trong lớp điều hướng dính riêng (cùng nút tìm, điều khiển). */
+:root .iphone-shell .meal-navigation .bd-wrap { position: static; margin: 0; }
