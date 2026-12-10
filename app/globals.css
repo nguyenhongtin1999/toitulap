@@ -120,6 +120,9 @@ p {
   height: min(920px, calc(100dvh - 28px));
   min-height: 680px;
   overflow: hidden;
+  /* Khung app không bao giờ cuộn: clip (khác hidden) không cho trình duyệt cuộn khung khi một tấm hay thông báo
+     đang trượt vào từ dưới mép, nên trang không bị kéo lên rồi giật về trên iPhone. */
+  overflow: clip;
   border: 10px solid #08090c;
   border-radius: 58px;
   background: #eaf0fb;
@@ -4234,6 +4237,8 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   position: absolute;
   z-index: 260;
   inset: 0;
+  overflow: clip;
+  contain: paint;
   display: flex;
   align-items: flex-end;
   background: rgba(12,14,19,.34);
