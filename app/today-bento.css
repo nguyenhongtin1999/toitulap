@@ -1,0 +1,86 @@
+/* Hôm nay theo mẫu đã duyệt ở Ví (Bento Sống, ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench).
+   Bento chỉ cho đầu trang, ba khối Bây giờ, Nhịp 24 giờ, Trước mắt và thanh đáy; bốn phần này dùng viền ngoài kiểu cũ của Hôm nay
+   (nét mảnh, vòng cắt trắng 2px, bóng dán). Bản tin, Ghi nhanh, Nước, thẻ gợi ý và mọi thẻ khác giữ đúng bản Gen Z ban đầu. */
+:root .iphone-shell :is(.today-bold.bento, .hb-dock-wrap.bento) {
+  --hb-frame-line: rgb(32 34 39 / .25); --hb-frame-shadow: 0 0 0 2px #FFFFFF, 0 5px 0 rgb(32 34 39 / .11), 0 12px 20px rgb(32 34 39 / .08);
+}
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) :is(.today-bold.bento, .hb-dock-wrap.bento) {
+  --hb-frame-shadow: 0 0 0 2px #FFFFFF, 0 5px 0 rgb(32 34 39 / .11), 0 12px 20px rgb(0 0 0 / .21);
+}
+
+/* Đầu trang: tên trang, ngày và hai nút tròn. */
+:root .iphone-shell .today-bold.bento .hb-top { display: grid; gap: 12px; min-width: 0; }
+:root .iphone-shell .today-bold.bento .hb-head { display: flex; align-items: center; gap: 10px; }
+:root .iphone-shell .today-bold.bento .hb-head > div { flex: 1; min-width: 0; }
+:root .iphone-shell .today-bold.bento .hb-head h2 { margin: 0; font-size: 1.625rem; line-height: 1.2; font-weight: 800; letter-spacing: -.035em; color: var(--bt-ink); }
+:root .iphone-shell .today-bold.bento .hb-head p { margin: 2px 0 0; font-size: .8125rem; color: var(--bt-muted); }
+:root .iphone-shell .today-bold.bento .hb-tools { display: flex; align-items: center; gap: 8px; }
+:root .iphone-shell .today-bold.bento .hb-round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--bt-surface); color: var(--bt-ink); }
+
+/* Bây giờ: khối trắng, giờ lớn, tranh 3D, cặp nút dính liền và hai con số. */
+:root .iphone-shell .today-bold.bento .hb-now { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: var(--bt-r-lg); background: var(--bt-surface); color: var(--bt-ink); overflow: hidden; }
+:root .iphone-shell .today-bold.bento .hb-eyebrow { max-width: calc(100% - 104px); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; color: var(--bt-muted); }
+:root .iphone-shell .today-bold.bento .hb-clock strong { display: inline-block; font-size: 2.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .today-bold.bento .hb-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--bt-pill); background: var(--bt-accent); color: var(--bt-on-accent); font-size: .75rem; font-weight: 700; line-height: 1.4; }
+:root .iphone-shell .today-bold.bento .hb-chip[data-quiet] { background: var(--bt-lavender); }
+:root .iphone-shell .today-bold.bento .hb-now-art { position: absolute; right: 4px; top: 4px; width: 112px; pointer-events: none; }
+:root .iphone-shell .today-bold.bento .hb-now-art img { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 3px rgb(32 34 39 / .12)); }
+:root .iphone-shell .today-bold.bento .hb-line { margin: 2px 0 0; max-width: calc(100% - 96px); font-size: .8125rem; line-height: 1.5; color: var(--bt-muted); }
+:root .iphone-shell .today-bold.bento .hb-pair { position: relative; display: flex; align-items: center; align-self: stretch; margin-top: 8px; }
+:root .iphone-shell .today-bold.bento .hb-pair > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 46px; border: 1.5px solid var(--bt-ink); border-radius: var(--bt-pill); background: var(--bt-surface); color: var(--bt-ink); font-size: .875rem; font-weight: 700; }
+:root .iphone-shell .today-bold.bento .hb-pair-knot { z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; margin: 0 -6px; border-radius: 50%; background: var(--bt-ink); color: var(--bt-surface); }
+:root .iphone-shell .today-bold.bento .hb-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; align-self: stretch; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--bt-line); }
+:root .iphone-shell .today-bold.bento .hb-facts > span { display: grid; min-width: 0; }
+:root .iphone-shell .today-bold.bento .hb-facts small { font-size: .6875rem; color: var(--bt-muted); }
+:root .iphone-shell .today-bold.bento .hb-facts b { font-size: 1.0625rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .today-bold.bento .hb-facts > button { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border: 0; border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+
+/* Nhịp 24 giờ và Trước mắt: khối màu, tiêu đề và nút nhỏ. */
+:root .iphone-shell .today-bold.bento :is(.hb-rhythm, .hb-due) { display: grid; gap: 10px; padding: 14px; border-radius: var(--bt-r-lg); color: var(--bt-on-color); }
+:root .iphone-shell .today-bold.bento .hb-rhythm { background: var(--bt-sky); }
+:root .iphone-shell .today-bold.bento .hb-due { background: var(--bt-lilac); }
+:root .iphone-shell .today-bold.bento .hb-module-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+:root .iphone-shell .today-bold.bento .hb-module-head h3 { margin: 0; font-size: 1rem; font-weight: 750; letter-spacing: -.01em; color: var(--bt-on-color); }
+:root .iphone-shell .today-bold.bento .hb-module-head button { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--bt-pill); background: rgb(255 255 255 / .78); color: #141416; font-size: .75rem; font-weight: 650; }
+:root .iphone-shell .today-bold.bento .hb-bars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; align-items: end; height: 126px; }
+:root .iphone-shell .today-bold.bento .hb-bars[data-flat] { height: auto; }
+:root .iphone-shell .today-bold.bento .hb-bar-col { display: grid; justify-items: center; align-content: end; gap: 6px; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: inherit; }
+:root .iphone-shell .today-bold.bento .hb-bar { display: flex; justify-content: center; width: min(34px, 100%); border-radius: 17px; background: #141416; color: #FFFFFF; transform-origin: 50% 100%; }
+:root .iphone-shell .today-bold.bento .hb-bar i { padding-top: 8px; font-style: normal; font-size: .5625rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:root .iphone-shell .today-bold.bento .hb-bar[data-now] { background: #FFFFFF; color: #141416; }
+:root .iphone-shell .today-bold.bento .hb-bar[data-selected]:not([data-now]) { background: var(--bt-accent); color: #141416; }
+:root .iphone-shell .today-bold.bento .hb-bar-col small { font-size: .625rem; color: var(--bt-on-color-muted); white-space: nowrap; }
+:root .iphone-shell .today-bold.bento .hb-bar-col[aria-pressed="true"] small { color: var(--bt-on-color); font-weight: 750; }
+:root .iphone-shell .today-bold.bento .hb-note { margin: 0; font-size: .75rem; line-height: 1.45; color: var(--bt-on-color-muted); }
+:root .iphone-shell .today-bold.bento .hb-due-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--bt-on-color); text-align: left; }
+:root .iphone-shell .today-bold.bento .hb-due-day { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; color: #141416; font-size: .6875rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .today-bold.bento .hb-due-row[data-kind="task"] .hb-due-day { background: #141416; color: #FFFFFF; }
+:root .iphone-shell .today-bold.bento .hb-due-row[data-late] .hb-due-day { background: #C2361B; color: #FFFFFF; }
+:root .iphone-shell .today-bold.bento .hb-due-title { flex: 1; min-width: 0; display: grid; font-size: .875rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+:root .iphone-shell .today-bold.bento .hb-due-title small { font-size: .6875rem; font-weight: 500; color: var(--bt-on-color-muted); }
+:root .iphone-shell .today-bold.bento .hb-due-empty { display: flex; align-items: center; gap: 12px; }
+:root .iphone-shell .today-bold.bento .hb-due-empty img { flex: none; width: 64px; height: auto; }
+:root .iphone-shell .today-bold.bento .hb-due-empty span { display: grid; gap: 2px; font-size: .75rem; color: var(--bt-on-color-muted); }
+:root .iphone-shell .today-bold.bento .hb-due-empty strong { font-size: .9375rem; color: var(--bt-on-color); }
+
+/* Thanh đáy: viên đen nổi, mục đang mở là viên trắng có chữ, mục khác chỉ có biểu tượng. */
+:root .iphone-shell .hb-dock-wrap.bento { position: sticky; bottom: 16px; z-index: 15; display: grid; margin-top: 18px; pointer-events: none; }
+:root .iphone-shell .hb-dock-wrap.bento .hb-dock { display: flex; align-items: center; justify-content: space-between; gap: 2px; height: 64px; padding: 7px; box-sizing: border-box; border-radius: var(--bt-pill); background: var(--bt-dock); pointer-events: auto; }
+:root .iphone-shell .hb-dock-wrap.bento .hb-dock > button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 50px; height: 50px; padding: 0; border: 0; border-radius: var(--bt-pill); background: none; color: var(--bt-dock-ink); font-size: .875rem; font-weight: 700; }
+:root .iphone-shell .hb-dock-wrap.bento .hb-dock > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root .iphone-shell .hb-dock-wrap.bento .hb-dock > button[aria-current="page"] { width: auto; padding: 0 18px; background: var(--bt-dock-active); color: var(--bt-dock-active-ink); }
+:root .iphone-shell .hb-dock-wrap.bento .hb-dock > button[aria-current="page"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+:root .iphone-shell .hb-dock-wrap.bento .hb-dock > button:focus-visible { outline: 2px solid var(--bt-accent); outline-offset: 2px; }
+
+/* Viền ngoài kiểu cũ chỉ cho ba khối mới và thanh đáy. */
+:root .iphone-shell .today-bold.bento :is(.hb-now, .hb-rhythm, .hb-due),
+:root .iphone-shell .hb-dock-wrap.bento .hb-dock { border: 1px solid var(--hb-frame-line); box-shadow: var(--hb-frame-shadow); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-motion="true"])) .today-bold.bento .hb-bar { animation: hb-grow .55s cubic-bezier(.25, 1.2, .5, 1) calc(var(--k, 0) * 40ms) backwards; }
+}
+@keyframes hb-grow { from { transform: scaleY(.12); opacity: 0; } }
+@container (max-width: 340px) {
+  :root .iphone-shell .today-bold.bento .hb-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  :root .iphone-shell .today-bold.bento .hb-facts > button { grid-column: 1 / -1; justify-content: center; }
+}

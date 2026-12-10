@@ -53,6 +53,7 @@ import "./wallet-budget.css";
 import "./mood-genz.css";
 import "./today-bold.css";
 import "./records-genz.css";
+import "./today-bento.css";
 import "./packing-genz.css";
 import "./packing-colorfigure.css";
 import "./writing-genz.css";
