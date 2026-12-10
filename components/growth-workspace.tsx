@@ -14,6 +14,7 @@ import { ContentPanel, ProjectsPanel, VisionPanel, WatchPanel } from './growth-m
 import { FlipCard } from './motion-cards';
 import { TodayTileCard, type TodayTile } from './motion-expand';
 import { goalFocus, learnFocus, readingStrip } from '../lib/growth-bento';
+import { contentViews, projectViews, watchViews } from '../lib/growth-more';
 
 type Tab = 'books' | 'watch' | 'courses' | 'cards' | 'vision' | 'goals' | 'challenges' | 'bucket' | 'projects' | 'content';
 const TABS: [Tab, string][] = [['books', 'Sách'], ['watch', 'Chờ xem/đọc'], ['courses', 'Khoá học'], ['cards', 'Thẻ ghi nhớ'], ['vision', 'Tầm nhìn'], ['goals', 'Mục tiêu'], ['challenges', 'Thử thách'], ['bucket', 'Muốn trải nghiệm'], ['projects', 'Dự án'], ['content', 'Lịch nội dung']];
@@ -24,6 +25,9 @@ const GROUP_ICONS: Record<string, typeof Target> = { learn: GraduationCap, aim: 
 // Màu cột phút đọc theo màn Activity của Color Bento; hôm nay luôn là cột đen.
 const BAR_TONES = ['lavender', 'amber', 'lime', 'sky'];
 const GROUP_TITLES: Record<string, string> = { learn: 'Việc học', aim: 'Mục tiêu', make: 'Dự án' };
+// Ảnh minh hoạ 3D (cùng bộ ảnh của app) cho khối Đang học và từng ô phần.
+const ART: Record<Tab, string> = { books: '/growth-art/book-v1.webp', watch: '/growth-art/listen-v1.webp', courses: '/growth-art/course-v1.webp', cards: '/growth-art/cards-v1.webp', vision: '/growth-art/vision-v1.webp', goals: '/growth-art/goals-v1.webp', challenges: '/growth-art/challenge-v1.webp', bucket: '/growth-art/bucket-v1.webp', projects: '/growth-art/project-v1.webp', content: '/growth-art/content-v1.webp' };
+const TILE_TONES = ['lime', 'sky', 'amber', 'pink'];
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const num = (raw: string) => { const t = raw.trim().replace(/\./g, '').replace(',', '.'); return t && /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
 const fmt = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
@@ -59,6 +63,20 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
   const card = queue[0] ?? null;
   const group = GROUPS.find(g => g[2].includes(tab))![0];
   const focus = learnFocus(books, courses, decks), aim = goalFocus(goalList), strip = readingStrip(week.days, today), topMinutes = Math.max(1, ...week.days.map(d => d.minutes));
+  const watch = watchViews(learning.items, today), projects = projectViews(goals.items, today), content = contentViews(goals.items, today);
+  const readingNow = books.filter(b => b.book.status === 'reading').length;
+  const tileInfo: Record<Tab, [number | null, string]> = {
+    books: [readingNow, `đang đọc · ${week.finishedThisYear} xong năm nay`],
+    watch: [watch.pending.length, 'đang chờ'],
+    courses: [courses.filter(c => c.course.status === 'active').length, 'đang học'],
+    cards: [totalDue, totalDue ? 'thẻ cần ôn hôm nay' : `thẻ cần ôn · ${decks.length} bộ`],
+    vision: [null, `Bảng năm ${year}`],
+    goals: [goalList.filter(g => !g.goal.done).length, 'đang theo đuổi'],
+    challenges: [challenges.filter(c => c.challenge.status === 'active').length, 'đang làm'],
+    bucket: [bucket.open.length, 'điều muốn làm'],
+    projects: [projects.filter(p => p.data.status === 'active').length, 'đang chạy'],
+    content: [content.open.length, 'bài chưa đăng'],
+  };
   const openAdd = (target: Tab) => {
     if (target === 'books') setDlg({ kind: 'book', id: null, title: '', author: '', totalPages: '', currentPage: 0, status: 'reading', genre: '', rating: null, note: '', finishedOn: null });
     else if (target === 'courses') setDlg({ kind: 'course', id: null, title: '', source: '', status: 'active', examDate: '', note: '' });
@@ -78,6 +96,7 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
     </header>
 
     {group !== 'make' && <section className="gx-now bento" aria-labelledby="growth-now-title">
+      <img className="gx-now-art" src={group === 'aim' ? ART.goals : focus?.kind === 'cards' ? ART.cards : focus?.kind === 'course' ? ART.courses : ART.books} alt="" aria-hidden="true" decoding="async" />
       {group === 'learn' ? <>
         <span className="gx-now-tag">{!focus ? 'BẮT ĐẦU' : focus.kind === 'cards' ? 'THẺ ĐẾN HẠN' : focus.kind === 'book' ? 'ĐANG ĐỌC' : 'KHOÁ HỌC'}</span>
         <strong className="gx-now-big" id="growth-now-title" data-plain={!focus || undefined}>{!focus ? 'Học điều mới' : focus.kind === 'cards' ? <>{focus.due}<small> thẻ</small></> : focus.kind === 'book' ? (focus.book.book.totalPages ? <>{focus.book.book.currentPage}<small>/{focus.book.book.totalPages} trang</small></> : <>Trang {focus.book.book.currentPage}</>) : focus.course.total ? <>{focus.course.done}<small>/{focus.course.total} bài</small></> : <>{focus.course.weekMinutes}<small> phút tuần này</small></>}</strong>
@@ -94,14 +113,11 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
       </>}
     </section>}
 
-    {group === 'learn' && <div className="gx-stats bento">
-      <button type="button" data-tone="lime" aria-label={`Sách đọc xong trong năm ${year}: ${week.finishedThisYear}`} onClick={() => setTab('books')}><span>SÁCH XONG</span><strong>{week.finishedThisYear}</strong></button>
-      <button type="button" data-tone="lavender" aria-label={`Đọc liền ${week.streak} ngày, ${week.days.filter(d => d.minutes > 0).length} trong 7 ngày qua`} onClick={() => setTab('books')}><span>NGÀY LIỀN</span><strong>{week.streak}</strong></button>
-      <button type="button" data-tone="amber" aria-label={`Thẻ cần ôn: ${totalDue}, ${decks.length} bộ thẻ`} onClick={() => totalDue ? setReview({ deckId: null, turns: 0, done: 0 }) : setTab('cards')}><span>THẺ ÔN</span><strong>{totalDue}</strong></button>
-      <button type="button" data-tone="pink" aria-label={`Mục tiêu đang theo đuổi: ${goalList.filter(g => !g.goal.done).length}`} onClick={() => setTab('goals')}><span>MỤC TIÊU</span><strong>{goalList.filter(g => !g.goal.done).length}</strong></button>
-    </div>}
-
-    <div className="gx-chips bento" role="tablist" aria-label="Phần">{TABS.filter(([id]) => GROUPS.find(g => g[0] === group)![2].includes(id)).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+    <div className="gx-tiles bento" role="tablist" aria-label="Phần">{TABS.filter(([id]) => GROUPS.find(g => g[0] === group)![2].includes(id)).map(([id, label], i) => { const [n, caption] = tileInfo[id]; return <button type="button" role="tab" key={id} aria-selected={tab === id} data-tone={TILE_TONES[i % TILE_TONES.length]} onClick={() => setTab(id)}>
+      <span className="gx-tile-label">{label}</span>
+      <span className="gx-tile-value">{n !== null && <strong>{n}</strong>}<small>{caption}</small></span>
+      <img src={ART[id]} alt="" aria-hidden="true" decoding="async" />
+    </button>; })}</div>
     {tab === 'watch' && <WatchPanel space={learning} today={today} notify={notify} />}
     {tab === 'projects' && <ProjectsPanel space={goals} today={today} notify={notify} />}
     {tab === 'content' && <ContentPanel space={goals} today={today} notify={notify} />}
@@ -117,7 +133,7 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
         {b.book.status === 'done' ? <span className="gx-list-value">Xong</span> : <button type="button" className="gx-pill" onClick={() => setDlg({ kind: 'read', book: b, minutes: '20', page: '' })} aria-label={`Ghi lần đọc ${b.book.title}`}>{b.progress !== null ? `${b.progress}%` : 'Đọc'}</button>}
       </li>)}</ul>}
       {!books.length && <p className="commit-empty">Thêm cuốn đang đọc hoặc muốn đọc. Mỗi lần đọc ghi số phút và trang đang tới.</p>}
-      {books.length > 0 && <div className="gx-minutes"><div className="gx-minutes-head"><b>Phút đọc 7 ngày qua</b><span>Tổng {week.total} phút</span></div>
+      {books.length > 0 && <div className="gx-minutes"><div className="gx-minutes-head"><b>Phút đọc 7 ngày qua</b><span>Tổng {week.total} phút · đọc liền {week.streak} ngày</span></div>
         <div className="gx-minutes-bars" role="list" aria-label="Phút đọc 7 ngày qua">{strip.map((d, i) => <span role="listitem" key={d.day} data-today={d.today || undefined} aria-label={`${d.label} ${shortDate(d.day)}: ${d.minutes} phút`}><i data-tone={d.today ? 'today' : d.minutes ? BAR_TONES[i % BAR_TONES.length] : 'none'} style={{ height: d.minutes ? Math.round(30 + 70 * d.minutes / topMinutes) + '%' : '16%' }}>{d.minutes > 0 && <b>{d.minutes}</b>}</i><small>{d.label}</small></span>)}</div>
       </div>}
     </section>}
