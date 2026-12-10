@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
-import { Check, ChevronLeft, ChevronRight, Flame, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Ban, Check, ChevronLeft, ChevronRight, Flame, Pencil, Plus, Repeat, Smartphone, Trash2 } from 'lucide-react';
 import { LifeSyncCard } from './life-sync-card';
 import { QuitPanel, ScreenPanel } from './quit-workspace';
 import { LifeDialog } from './life-dialog';
@@ -10,6 +10,7 @@ import { HABIT_TONES, type HabitTone } from '../lib/life-spaces';
 import { HABIT_SUGGESTIONS, HABIT_TONE_LABELS, dayKey, habitChange, habitViews, monthGrid, newHabitId, removeHabit, shiftDay, toggleCheck, type Habit, type HabitView } from '../lib/habits';
 import { StampCardWidget } from './motion-cards';
 import { stampCard } from '../lib/card-stacks';
+import { habitWeek, recentDays } from '../lib/habit-bento';
 
 type Form = { name: string; note: string; tone: HabitTone; weeklyTarget: string; ifTrigger: string; ifAction: string; dailyTarget: string; dailyUnit: string };
 const blank = (name = ''): Form => ({ name, note: '', tone: 'mint', weeklyTarget: '', ifTrigger: '', ifAction: '', dailyTarget: '', dailyUnit: '' });
@@ -38,6 +39,7 @@ function BuildHabits({ notify, initialQuick }: { notify: (message: string) => vo
   const [removing, setRemoving] = useState<HabitView | null>(null);
   const open = views.find(view => view.id === openId) ?? null;
   const done = views.filter(view => view.doneToday).length;
+  const nextUp = views.find(view => !view.doneToday) ?? null, week = habitWeek(views), recent = recentDays(views, today);
 
   const apply = (changes: Parameters<typeof space.apply>[0]) => {
     const result = space.apply(changes);
@@ -86,27 +88,48 @@ function BuildHabits({ notify, initialQuick }: { notify: (message: string) => vo
 
   if (!space.ready) return <div className="mini-app-content life-app habits-app"><p role="status">Đang mở thói quen…</p></div>;
   return <div className="mini-app-content life-app habits-app">
-    <section className="habits-today" aria-labelledby="habits-today-title">
-      <span className="habits-kicker">HÔM NAY · {dateLabel(today)}</span>
-      <h2 id="habits-today-title">{views.length ? `${done}/${views.length} thói quen` : 'Bắt đầu một thói quen nhỏ'}</h2>
-      <div className="habits-progress" role="progressbar" aria-label="Thói quen đã làm hôm nay" aria-valuemin={0} aria-valuemax={views.length || 1} aria-valuenow={done}><i style={{ width: `${views.length ? Math.round(done / views.length * 100) : 0}%` }} /></div>
-      <p>{!views.length ? 'Chọn một việc nhỏ làm được mỗi ngày. Chạm vào vòng tròn khi đã làm.' : done === views.length ? 'Đã xong hết hôm nay. Giữ nhịp như vậy nhé!' : 'Chạm vào vòng tròn khi đã làm. Chạm vào tên để xem lịch và sửa.'}</p>
+    {/* Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench): đầu trang, khối hôm nay, thẻ từng thói quen, 30 ngày gần đây. */}
+    <header className="hx-head bento">
+      <div><h2>Thói quen</h2><p>{views.length ? `${week.count} thói quen · tuần này ${week.done}/${week.target} lần` : 'Chưa có thói quen nào'}</p></div>
+      <button type="button" className="hx-add" aria-label="Thêm thói quen" onClick={() => startEdit(null)}><Plus size={22} aria-hidden="true" /></button>
+    </header>
+
+    <section className="hx-today bento" aria-labelledby="habits-today-title">
+      <span className="hx-ring" role="progressbar" aria-label="Thói quen đã làm hôm nay" aria-valuemin={0} aria-valuemax={views.length || 1} aria-valuenow={done} style={{ ['--p' as string]: views.length ? done / views.length : 0 } as CSSProperties}>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" /><circle cx="50" cy="50" r="42" pathLength={100} /></svg>
+        <b>{views.length ? `${done}/${views.length}` : '0'}</b>
+      </span>
+      <div>
+        <span className="hx-kicker">HÔM NAY · {dateLabel(today).toUpperCase()}</span>
+        <h3 id="habits-today-title">{!views.length ? 'Bắt đầu một thói quen nhỏ' : nextUp ? `Còn ${nextUp.habit.name}` : 'Đã xong hết hôm nay'}</h3>
+        {!views.length ? <button type="button" className="hx-cta" onClick={() => startEdit(null)}><Plus size={16} aria-hidden="true" />Thêm thói quen</button>
+          : nextUp ? <button type="button" className="hx-cta" onClick={() => toggle(nextUp, today)} aria-label={`Đánh dấu xong ${nextUp.habit.name} hôm nay`}><Check size={16} strokeWidth={3} aria-hidden="true" />Đánh dấu xong</button>
+          : <p>Giữ nhịp như vậy nhé!</p>}
+      </div>
     </section>
 
     {views.length === 0 ? <section className="life-card habits-empty" aria-labelledby="habits-suggest-title">
       <h3 id="habits-suggest-title">Gợi ý để bắt đầu</h3>
       <div className="life-chips">{HABIT_SUGGESTIONS.map(name => <button type="button" key={name} onClick={() => startEdit(null, name)}>{name}</button>)}</div>
-    </section> : <ul className="habits-list">{views.map(view => <li key={view.id} className="habit-row" data-tone={view.habit.tone} data-done={view.doneToday || undefined}>
-      <button type="button" className="habit-check" aria-pressed={view.doneToday} aria-label={`${view.doneToday ? 'Bỏ đánh dấu' : 'Đánh dấu đã làm'} ${view.habit.name} hôm nay`} onClick={() => toggle(view, today)}>{view.doneToday && <Check size={22} strokeWidth={3} aria-hidden="true" />}</button>
-      <button type="button" className="habit-main" onClick={() => setOpenId(view.id)}>
-        <strong>{view.habit.name}</strong>
-        <span className="habit-meta"><Flame size={14} aria-hidden="true" />{view.streak ? `${view.streak} ngày liên tiếp` : 'Chưa có chuỗi'}{view.habit.weeklyTarget ? ` · ${view.weekDone}/${view.habit.weeklyTarget} ngày tuần này` : ''}{view.habit.dailyTarget !== null ? ` · ${unitText(view.habit, view.habit.dailyTarget)}/ngày` : ''}</span>
-        {view.habit.ifTrigger && view.habit.ifAction && <span className="habit-plan">Nếu {view.habit.ifTrigger}, thì {view.habit.ifAction}</span>}
-        <span className="habit-week" aria-label={`Tuần này: ${view.weekDone} ngày đã làm`}>{view.week.map(d => <i key={d.day} data-done={d.done || undefined} data-today={d.day === today || undefined} data-future={d.future || undefined}>{d.label}</i>)}</span>
-      </button>
-    </li>)}</ul>}
+    </section> : <ul className="hx-list bento">{views.map(view => {
+      const stage = stampCard(view.dates, today);
+      return <li key={view.id} className="hx-card" data-tone={view.habit.tone} data-done={view.doneToday || undefined}>
+        <div className="hx-card-top">
+          <button type="button" className="hx-main" onClick={() => setOpenId(view.id)}>
+            <strong>{view.habit.name}</strong>
+            <span className="hx-meta">{view.streak ? <><Flame size={13} aria-hidden="true" />Chuỗi {view.streak} ngày · {stage.full ? `trọn chặng ${stage.chapter}` : stage.chapter > 1 ? `chặng ${stage.chapter}` : `dài nhất ${view.best} ngày`}</> : view.best ? `Dài nhất ${view.best} ngày` : 'Chưa có chuỗi'}{view.habit.weeklyTarget ? ` · ${view.weekDone}/${view.habit.weeklyTarget} ngày tuần này` : ''}{view.habit.dailyTarget !== null ? ` · ${unitText(view.habit, view.habit.dailyTarget)}/ngày` : ''}</span>
+            {view.habit.ifTrigger && view.habit.ifAction && <span className="habit-plan">Nếu {view.habit.ifTrigger}, thì {view.habit.ifAction}</span>}
+          </button>
+          <button type="button" className="hx-state" aria-pressed={view.doneToday} aria-label={`${view.doneToday ? 'Bỏ đánh dấu' : 'Đánh dấu đã làm'} ${view.habit.name} hôm nay`} onClick={() => toggle(view, today)}>{view.doneToday ? 'Đã xong' : 'Chưa làm'}</button>
+        </div>
+        <span className="hx-stage" aria-label={`Chặng ${stage.chapter || 1}: ${stage.filled}/${stage.size} ngày`}>{stage.slots.map(slot => <i key={slot.day} data-done={slot.stamped || undefined} data-today={slot.today || undefined}>{slot.stamped && slot.today && <Check size={16} strokeWidth={3} aria-hidden="true" />}</i>)}</span>
+      </li>;
+    })}</ul>}
 
-    <button type="button" className="life-primary full habits-add" onClick={() => startEdit(null)}><Plus size={18} aria-hidden="true" />Thêm thói quen</button>
+    {views.length > 0 && <section className="hx-recent bento" aria-labelledby="habits-recent-title">
+      <div className="hx-recent-head"><h3 id="habits-recent-title">30 ngày gần đây</h3><span>Đậm: đủ cả {views.length}{views.length > 1 ? ' · Xanh: một phần' : ''}</span></div>
+      <div className="hx-recent-grid" role="img" aria-label={`30 ngày gần đây: ${recent.filter(d => d.level === 'all').length} ngày đủ mọi thói quen, ${recent.filter(d => d.level === 'some').length} ngày làm một phần`}>{recent.map(cell => <i key={cell.day} data-level={cell.level} data-today={cell.today || undefined} />)}</div>
+    </section>}
     <LifeSyncCard space={space} what="thói quen" stored="Tên thói quen, ghi chú và những ngày đã đánh dấu" notify={notify} />
 
     {editor && <LifeDialog title={editor.id ? 'Sửa thói quen' : 'Thêm thói quen'} onClose={() => setEditor(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setEditor(null)}>Huỷ</button><button type="button" className="life-primary" onClick={saveEditor}>Lưu</button></div>}>
@@ -164,12 +187,12 @@ function HabitDetail({ view, today, onClose, onToggle, onEdit, onRemove, onAdapt
 }
 
 type Section = 'build' | 'quit' | 'screen';
-const SECTIONS: [Section, string][] = [['build', 'Xây thói quen'], ['quit', 'Cai thói quen'], ['screen', 'Màn hình']];
+const SECTIONS: [Section, string, typeof Repeat][] = [['build', 'Thói quen', Repeat], ['quit', 'Cai thói quen', Ban], ['screen', 'Màn hình', Smartphone]];
 // Thói quen tốt, thói quen muốn bỏ và giờ dùng điện thoại nằm chung một chỗ.
 export function HabitWorkspace({ notify, initialQuick }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null }) {
   const [section, setSection] = useState<Section>(() => initialQuick?.view === 'quit' || initialQuick?.view === 'screen' ? initialQuick.view : 'build');
   return <>
-    <div className="mini-app-content life-app habits-sections"><div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{SECTIONS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={section === id} onClick={() => setSection(id)}>{label}</button>)}</div></div>
     {section === 'build' ? <BuildHabits notify={notify} initialQuick={initialQuick} /> : <div className="mini-app-content life-app habits-app">{section === 'quit' ? <QuitPanel notify={notify} /> : <ScreenPanel notify={notify} />}</div>}
+    <nav className="hx-dock-wrap bento" aria-label="Phần"><div className="hx-dock">{SECTIONS.map(([id, label, Icon]) => <button type="button" key={id} aria-current={section === id ? 'page' : undefined} onClick={() => setSection(id)}><Icon size={21} aria-hidden="true" /><span>{label}</span></button>)}</div></nav>
   </>;
 }

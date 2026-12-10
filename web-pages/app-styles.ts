@@ -66,6 +66,7 @@ import "../app/moving-genz.css";
 import "../app/housing-upgrade.css";
 import "../app/pet-genz.css";
 import "../app/habits.css";
+import "../app/habit-bento.css";
 import "../app/life-items.css";
 import "../app/incident-detail.css";
 import "../app/incident-aurora.css";

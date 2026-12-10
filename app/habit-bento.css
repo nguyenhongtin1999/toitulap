@@ -1,0 +1,68 @@
+/* Thói quen theo mẫu Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench).
+   Đầu trang có nút thêm tròn đen, khối hôm nay màu chanh có vòng tiến độ, thẻ màu cho từng thói quen với chặng 8 ngày,
+   bảng 30 ngày gần đây và thanh đáy viên đen. Nền trang, hộp thoại và thẻ lưu trữ giữ như cũ. */
+:root .iphone-shell .habits-app .bento { min-width: 0; }
+
+/* Đầu trang. */
+:root .iphone-shell .habits-app .hx-head { display: flex; align-items: center; gap: 12px; margin: 2px 0 14px; }
+:root .iphone-shell .habits-app .hx-head > div { flex: 1; min-width: 0; }
+:root .iphone-shell .habits-app .hx-head h2 { margin: 0; font-size: 1.75rem; line-height: 1.2; font-weight: 800; letter-spacing: -.035em; color: var(--bt-ink); }
+:root .iphone-shell .habits-app .hx-head p { margin: 2px 0 0; font-size: .875rem; color: var(--bt-muted); }
+:root .iphone-shell .habits-app .hx-add { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--bt-primary); color: var(--bt-on-primary); }
+
+/* Hôm nay: khối chanh, vòng tiến độ, thói quen kế tiếp và nút đánh dấu xong. */
+:root .iphone-shell .habits-app .hx-today { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; margin-bottom: 14px; padding: 18px; border-radius: var(--bt-r-lg); background: var(--bt-accent); color: #141416; }
+:root .iphone-shell .habits-app .hx-ring { position: relative; display: grid; place-items: center; width: 108px; height: 108px; }
+:root .iphone-shell .habits-app .hx-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+:root .iphone-shell .habits-app .hx-ring circle { fill: none; stroke-width: 10; }
+:root .iphone-shell .habits-app .hx-ring circle:first-child { stroke: rgb(20 20 22 / .14); }
+:root .iphone-shell .habits-app .hx-ring circle:last-child { stroke: #141416; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); transition: stroke-dashoffset .5s cubic-bezier(.25, 1, .5, 1); }
+:root .iphone-shell .habits-app .hx-ring b { position: relative; font-size: 1.625rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .habits-app .hx-today > div { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+:root .iphone-shell .habits-app .hx-kicker { font-size: .6875rem; font-weight: 800; letter-spacing: .06em; color: rgb(20 20 22 / .72); }
+:root .iphone-shell .habits-app .hx-today h3 { margin: 0; font-size: 1.25rem; line-height: 1.3; font-weight: 800; letter-spacing: -.02em; color: #141416; overflow-wrap: anywhere; }
+:root .iphone-shell .habits-app .hx-today p { margin: 0; font-size: .875rem; color: rgb(20 20 22 / .74); }
+:root .iphone-shell .habits-app .hx-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0 18px; border: 0; border-radius: var(--bt-pill); background: #141416; color: #FFFFFF; font-size: .875rem; font-weight: 750; }
+
+/* Thẻ từng thói quen: khối màu theo màu đã chọn, viên trạng thái, chặng 8 ngày. */
+:root .iphone-shell .habits-app .hx-list { display: grid; gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
+:root .iphone-shell .habits-app .hx-card { --hx-tile: var(--bt-mint); display: grid; gap: 14px; padding: 16px; border-radius: var(--bt-r); background: var(--hx-tile); color: #141416; }
+:root .iphone-shell .habits-app .hx-card[data-tone="blue"] { --hx-tile: var(--bt-sky); }
+:root .iphone-shell .habits-app .hx-card[data-tone="yellow"] { --hx-tile: var(--bt-amber); }
+:root .iphone-shell .habits-app .hx-card[data-tone="coral"] { --hx-tile: var(--bt-peach); }
+:root .iphone-shell .habits-app .hx-card[data-tone="violet"] { --hx-tile: var(--bt-lilac); }
+:root .iphone-shell .habits-app .hx-card-top { display: flex; align-items: flex-start; gap: 10px; }
+:root .iphone-shell .habits-app .hx-main { flex: 1; display: grid; justify-items: start; gap: 3px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+:root .iphone-shell .habits-app .hx-main strong { font-size: 1.125rem; line-height: 1.3; font-weight: 750; letter-spacing: -.015em; overflow-wrap: anywhere; }
+:root .iphone-shell .habits-app .hx-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: .8125rem; line-height: 1.45; color: rgb(20 20 22 / .74); }
+:root .iphone-shell .habits-app .hx-main .habit-plan { margin-top: 4px; background: rgb(255 255 255 / .6); color: #141416; }
+:root .iphone-shell .habits-app .hx-state { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--bt-pill); background: #FFFFFF; color: #141416; font-size: .8125rem; font-weight: 750; }
+:root .iphone-shell .habits-app .hx-state[aria-pressed="true"] { background: #141416; color: #FFFFFF; }
+:root .iphone-shell .habits-app .hx-stage { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+:root .iphone-shell .habits-app .hx-stage i { display: grid; place-items: center; width: 100%; max-width: 40px; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .5); color: #141416; }
+:root .iphone-shell .habits-app .hx-stage i[data-done] { background: #141416; }
+:root .iphone-shell .habits-app .hx-stage i[data-today]:not([data-done]) { background: rgb(255 255 255 / .3); border: 2px dashed rgb(20 20 22 / .55); }
+:root .iphone-shell .habits-app .hx-stage i[data-today][data-done] { background: #FFFFFF; }
+
+/* 30 ngày gần đây: đen là đủ mọi thói quen, xanh là một phần, ô có viền là hôm nay. */
+:root .iphone-shell .habits-app .hx-recent { display: grid; gap: 12px; margin-bottom: 14px; padding: 16px; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); }
+:root .iphone-shell .habits-app .hx-recent-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+:root .iphone-shell .habits-app .hx-recent-head h3 { margin: 0; font-size: 1rem; font-weight: 750; color: var(--bt-ink); }
+:root .iphone-shell .habits-app .hx-recent-head span { font-size: .75rem; color: var(--bt-muted); }
+:root .iphone-shell .habits-app .hx-recent-grid { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 5px; }
+:root .iphone-shell .habits-app .hx-recent-grid i { aspect-ratio: 1; border-radius: 6px; background: var(--bt-surface-2); }
+:root .iphone-shell .habits-app .hx-recent-grid i[data-level="some"] { background: var(--bt-sky); }
+:root .iphone-shell .habits-app .hx-recent-grid i[data-level="all"] { background: var(--bt-primary); }
+:root .iphone-shell .habits-app .hx-recent-grid i[data-today] { outline: 2px solid var(--bt-ink); outline-offset: 1px; }
+
+/* Thanh đáy: viên đen nổi, phần đang mở là viên trắng có chữ, phần khác chỉ có biểu tượng. */
+:root .iphone-shell .hx-dock-wrap.bento { position: sticky; bottom: 16px; z-index: 15; display: grid; margin: 4px 16px 0; pointer-events: none; }
+:root .iphone-shell .hx-dock-wrap.bento .hx-dock { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 64px; padding: 7px; box-sizing: border-box; border-radius: var(--bt-pill); background: var(--bt-dock); box-shadow: 0 10px 24px rgb(0 0 0 / .22); pointer-events: auto; }
+:root .iphone-shell .hx-dock-wrap.bento .hx-dock > button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 50px; height: 50px; padding: 0; border: 0; border-radius: var(--bt-pill); background: none; color: var(--bt-dock-ink); font-size: .875rem; font-weight: 700; }
+:root .iphone-shell .hx-dock-wrap.bento .hx-dock > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root .iphone-shell .hx-dock-wrap.bento .hx-dock > button[aria-current="page"] { width: auto; padding: 0 18px; background: var(--bt-dock-active); color: var(--bt-dock-active-ink); }
+:root .iphone-shell .hx-dock-wrap.bento .hx-dock > button[aria-current="page"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+:root .iphone-shell .hx-dock-wrap.bento .hx-dock > button:focus-visible { outline: 2px solid var(--bt-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { :root .iphone-shell .habits-app .hx-ring circle:last-child { transition: none; } }
+:where(html[data-reduce-motion="true"]) .habits-app .hx-ring circle:last-child { transition: none; }
