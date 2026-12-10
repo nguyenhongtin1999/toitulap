@@ -291,16 +291,17 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   assert.match(tokens, /\.bento \{[^}]*--bt-canvas: #ECEBE7;[^}]*--bt-accent: #D8EE2E;/);
   assert.match(tokens, /html\[data-theme="dark"\] \.iphone-shell\) \.bento \{[^}]*--bt-canvas: #111113;/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /wallet-genz\.css";\n\s*import "(\.\/|\.\.\/app\/)bento\.css";\n\s*import "(\.\/|\.\.\/app\/)wallet-bento\.css";/, file);
-  // Bảng màu cũ của Ví nối vào quy chuẩn Bento, mạnh hơn khối giao diện tối cũ.
-  assert.match(css, /:root \.iphone-shell :is\(\.wallet-genz, \.wallet-genz-sheet\)\.bento \{[^}]*--wg-paper: var\(--bt-surface\);[^}]*--wg-card-shadow: none;/);
+  // Ô công cụ, thẻ Tết, Sổ chi tiêu và các thẻ, nút khác giữ đúng bản Gen Z ban đầu: không ghi đè bảng màu --wg-* hay thẻ cũ.
+  assert.doesNotMatch(css, /--wg-[a-z-]+\s*:/);
+  for (const old of ['.wallet-genz-tool-grid', '.wallet-genz-mini-apps', '.ml-tet-home', '.wallet-widget-stack', '.life-card', '.wallet-os-quick', '.wallet-control-grid', '.life-primary']) assert.ok(!css.includes(old), old);
   assert.match(css, /\.wallet-os-dock \{ display: flex;[^}]*border-radius: var\(--bt-pill\); background: var\(--bt-dock\);/);
   assert.match(css, /\.wallet-os-dock > button\[aria-current="page"\] > span \{ position: static;/, 'mục đang mở có chữ');
   assert.match(css, /animation: wb-grow/); assert.match(css, /prefers-reduced-motion: no-preference/);
-  // Viền ngoài thẻ giữ kiểu Ví cũ: nét mảnh, vòng cắt trắng, bóng dán; cả bốn phần mới và thanh đáy.
+  // Viền ngoài kiểu Ví cũ chỉ cho Tiền thực có, Dự tính 7 ngày, Sắp đến hạn và thanh đáy.
   assert.match(css, /--wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb\(32 34 39 \/ \.125\), 0 10px 18px/);
-  const frame = css.match(/:is\(\.wb-balance, \.wb-forecast, \.wb-due, \.wallet-os-dock,[^{]*\{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
+  const frame = css.match(/:is\(\.wb-balance, \.wb-forecast, \.wb-due, \.wallet-os-dock\) \{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
   assert.ok(frame, 'quy tắc viền ngoài thẻ');
-  for (const card of ['.wallet-genz-tool-grid > button', '.wallet-genz-mini-apps > button', '.wallet-guide-shelf .wallet-genz-guide-card', '.wallet-control-grid > button']) assert.ok(frame[0].includes(card), card);
+  assert.equal((css.match(/var\(--wb-frame-shadow\)/g) || []).length, 1, 'các thẻ khác giữ đúng Bento Sống');
   assert.ok(css.indexOf(frame[0]) > css.lastIndexOf('.wallet-os-dock { display: flex;'), 'viền cũ đứng sau quy tắc bỏ viền của Bento');
   // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm và điều khiển ở đầu trang.
   assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento"/);

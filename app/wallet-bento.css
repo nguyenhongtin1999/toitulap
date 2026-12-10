@@ -1,12 +1,7 @@
 /* Ví theo Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench).
-   Nối bảng màu cũ của Ví (--wg-*) vào bộ quy chuẩn Bento, rồi chỉnh hình khối: bo 24–26px.
-   Riêng viền ngoài các thẻ giữ kiểu Ví cũ: nét mảnh, vòng cắt trắng 2px và bóng dán bên dưới. */
+   Bento chỉ cho đầu trang, Tiền thực có, Dự tính 7 ngày, Sắp đến hạn và thanh đáy; ba khối này và thanh đáy dùng viền ngoài
+   kiểu Ví cũ (nét mảnh, vòng cắt trắng 2px, bóng dán). Ô công cụ, thẻ Tết, Sổ chi tiêu và mọi thẻ, nút khác giữ đúng bản Gen Z ban đầu. */
 :root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento {
-  --wg-ink: var(--bt-ink); --wg-muted: var(--bt-muted); --wg-paper: var(--bt-surface); --wg-canvas: var(--bt-canvas); --wg-soft: var(--bt-surface-2);
-  --wg-line: var(--bt-line); --wg-shadow: transparent; --wg-blue: var(--bt-primary); --wg-blue-label: var(--bt-ink); --wg-blue-soft: var(--bt-surface-2);
-  --wg-yellow: var(--bt-amber); --wg-lime: var(--bt-mint); --wg-lilac: var(--bt-lilac); --wg-peach: var(--bt-peach); --wg-sky: var(--bt-sky);
-  --wg-pop-ink: var(--bt-on-color); --wg-pop-muted: var(--bt-on-color-muted); --wg-cut: transparent; --wg-card-shadow: none;
-  --wg-danger: var(--bt-danger); --wg-success: var(--bt-success);
   --wb-frame-line: rgb(32 34 39 / .25); --wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb(32 34 39 / .125), 0 10px 18px rgb(32 34 39 / .08);
 }
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) :is(.wallet-genz, .wallet-genz-sheet).bento {
@@ -14,40 +9,6 @@
 }
 :root .iphone-shell .mini-app-screen .wallet-genz.bento { background: var(--bt-canvas); background-image: none; padding: 14px 16px 25px; --app-panel-radius: var(--bt-r); }
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-page { gap: 14px; }
-
-/* Khối chung: bo lớn, không viền, không bóng. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento :is(.life-card, .life-details, .wallet-overview, .wallet-recorded-summary, .wallet-widget-stack, .ml-tet-home, .ledger-home-card, .today-daily-card, .wallet-guide-shelf .wallet-genz-guide-card, .wallet-trip-ticket, .wallet-receipt-summary, .wallet-goal-summary, .everyday-bill-share, .wallet-os-empty, .wallet-list-empty, .workspace-footer) {
-  border-color: transparent; box-shadow: none; border-radius: var(--bt-r);
-}
-:root .iphone-shell .mini-app-screen .wallet-genz.bento :is(.life-card, .life-details, .wallet-overview, .wallet-recorded-summary, .wallet-widget-stack, .ledger-home-card, .wallet-genz-guide-card, .wallet-os-empty) { background-color: var(--bt-surface); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-section { margin-bottom: 10px; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-section h3 { font-size: 1.1875rem; font-weight: 750; letter-spacing: -.02em; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-section > button { color: var(--bt-ink); }
-
-/* Nút, chip, ô nhập. */
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento :is(.life-primary, .life-secondary, .life-add) { border: 0; border-radius: var(--bt-pill); box-shadow: none; min-height: 46px; }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento .life-primary { background: var(--bt-primary); color: var(--bt-on-primary); }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento :is(.life-secondary, .life-add) { background: var(--bt-surface-2); color: var(--bt-ink); }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento :is(.life-chips button, .wallet-handbook-filters > button, .wallet-bill-methods > button, .wallet-expense-scope > button) { border: 0; border-radius: var(--bt-pill); background: var(--bt-surface); color: var(--bt-ink); box-shadow: none; }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento :is(.life-chips button, .wallet-handbook-filters > button, .wallet-bill-methods > button, .wallet-expense-scope > button)[aria-pressed="true"] { background: var(--bt-primary); color: var(--bt-on-primary); }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento :is(.wallet-bill-methods, .wallet-expense-scope) { border: 0; border-radius: var(--bt-pill); background: var(--bt-surface-2); box-shadow: none; }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { border: 0; border-radius: var(--bt-r-sm); background: var(--bt-surface-2); box-shadow: none; }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento .wallet-os-search { border: 0; border-radius: var(--bt-pill); background: var(--bt-surface); box-shadow: none; }
-
-/* Đầu trang các công cụ: khối màu có tranh, nhãn chanh. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-genz-heading { border: 0; border-radius: var(--bt-r-lg); box-shadow: none; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-genz-heading h2 { font-size: 1.625rem; font-weight: 800; letter-spacing: -.035em; }
-:root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento .wallet-genz-tag { border: 0; border-radius: var(--bt-pill); padding: 4px 10px; background: var(--bt-accent); color: var(--bt-on-accent); }
-
-/* Công cụ của bạn: 4 khối màu có tranh, công cụ phụ là ô trắng. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-genz-tool-grid { gap: 10px; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-genz-tool-grid > button { border: 0; border-radius: var(--bt-r); box-shadow: none; min-height: 150px; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-genz-tool-art > svg:last-child { border: 0; border-radius: 50%; background: rgb(255 255 255 / .7); color: #141416; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-genz-mini-apps > button { border: 0; border-radius: 20px; box-shadow: none; background: var(--bt-surface); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-mini-widgets > button { border: 0; border-radius: var(--bt-r); box-shadow: none; background: var(--bt-surface); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-widget-stack { padding: 14px; border-radius: var(--bt-r-lg); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-genz-guide-card { border: 0; box-shadow: none; border-radius: var(--bt-r); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-note { border: 0; border-radius: var(--bt-r); background: var(--bt-surface); box-shadow: none; }
 
 /* Thanh đáy: viên đen nổi, mục đang mở là viên trắng có chữ, mục khác chỉ có biểu tượng. */
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-navigation { bottom: 16px; gap: 10px; }
@@ -57,15 +18,6 @@
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button[aria-current="page"] { width: auto; padding: 0 18px; background: var(--bt-dock-active); color: var(--bt-dock-active-ink); }
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button[aria-current="page"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button > svg { width: 21px; height: 21px; }
-
-/* Nút nhanh trong Thu chi: viên đen là việc chính, viên trắng là việc phụ. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-quick > button { min-height: 46px; border: 0; border-radius: var(--bt-pill); background: var(--bt-surface); color: var(--bt-ink); box-shadow: none; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-quick > button:first-child { background: var(--bt-primary); color: var(--bt-on-primary); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-quick > button > svg { color: currentColor; }
-
-/* Trung tâm điều khiển, tìm kiếm và các app gần đây (bảng trượt). */
-:root .iphone-shell .wallet-genz-sheet.bento .wallet-control-grid > button { border: 0; border-radius: var(--bt-r); box-shadow: none; }
-:root .iphone-shell .wallet-genz-sheet.bento :is(.wallet-control-actions > button, .wallet-guide-row, .wallet-os-switcher > button) { border: 0; border-radius: var(--bt-r-sm); background: var(--bt-surface-2); box-shadow: none; }
 
 /* Nút tròn Tìm kiếm và Điều khiển ở đầu trang (không còn nổi trên thanh đáy). */
 .wallet-genz.bento .wb-tools { display: flex; align-items: center; gap: 8px; }
@@ -122,9 +74,9 @@
 .wallet-genz.bento .wb-due-empty span { display: grid; gap: 2px; font-size: .75rem; color: var(--bt-on-color-muted); }
 .wallet-genz.bento .wb-due-empty strong { font-size: .9375rem; color: var(--bt-on-color); }
 
-/* Viền ngoài thẻ theo kiểu Ví cũ (như --wg-card-shadow của wallet-genz.css). Màu, bố cục, bo góc vẫn theo Bento Sống. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento :is(.wb-balance, .wb-forecast, .wb-due, .wallet-os-dock, .life-card, .life-details, .wallet-overview, .wallet-recorded-summary, .wallet-widget-stack, .ml-tet-home, .ledger-home-card, .today-daily-card, .wallet-guide-shelf .wallet-genz-guide-card, .wallet-genz-guide-card, .wallet-trip-ticket, .wallet-receipt-summary, .wallet-goal-summary, .everyday-bill-share, .wallet-os-empty, .wallet-genz-tool-grid > button, .wallet-genz-mini-apps > button, .wallet-os-mini-widgets > button, .wallet-os-note, .wallet-genz-heading, .wallet-record-list:not(:empty), .wallet-list-empty, .wb-fund-overview, .wb-details),
-:root .iphone-shell .wallet-genz-sheet.bento .wallet-control-grid > button { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
+/* Viền ngoài thẻ theo kiểu Ví cũ (như --wg-card-shadow của wallet-genz.css), chỉ cho ba phần Tiền thực có, Dự tính 7 ngày,
+   Sắp đến hạn và thanh đáy. Các thẻ khác giữ đúng Bento Sống. */
+:root .iphone-shell .mini-app-screen .wallet-genz.bento :is(.wb-balance, .wb-forecast, .wb-due, .wallet-os-dock) { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
 
 @media (prefers-reduced-motion: no-preference) {
   :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wb-bar { animation: wb-grow .55s cubic-bezier(.25, 1.2, .5, 1) calc(var(--k, 0) * 40ms) backwards; }
