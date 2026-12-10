@@ -29,7 +29,7 @@ test('Thói quen theo mẫu Bento Sống: đầu trang, khối hôm nay, thẻ m
   const css = src('app/habit-bento.css'), page = src('components/habit-workspace.tsx');
   for (const f of [css, page, src('lib/habit-bento.ts')]) assert.match(f, /ScreenBench/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /habits\.css";\n\s*import "(\.\/|\.\.\/app\/)habit-bento\.css";/, file);
-  for (const part of ['aria-label="Thêm thói quen"', 'Đánh dấu xong', "'Đã xong' : 'Chưa làm'", '30 ngày gần đây', 'className="hx-dock-wrap bento" aria-label="Phần"', 'className="hx-stage"']) assert.ok(page.includes(part), part);
+  for (const part of ["label: 'Thêm thói quen'", 'Đánh dấu xong', "'Đã xong' : 'Chưa làm'", '30 ngày gần đây', '<BentoDock label="Phần" accent="sky"', 'className="hx-stage"']) assert.ok(page.includes(part), part);
   assert.match(page, /onClick=\{\(\) => toggle\(nextUp, today\)\}/, 'Đánh dấu xong ghi đúng thói quen kế tiếp của hôm nay');
   assert.match(page, /const stamp = stampCard\(view\.dates, today\);/); assert.match(page, /onStamp=\{\(\) => onToggle\(today\)\}/);
   assert.doesNotMatch(page, /role="tablist" aria-label="Phần"/, 'thanh đáy thay hàng tab ở đầu trang');

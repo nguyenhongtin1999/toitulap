@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowDownLeft,ArrowUpRight,BookOpen,CalendarDays,Check,Eye,EyeOff,Home,Layers3,Moon,PiggyBank,Plus,ReceiptText,Search,ShieldCheck,Sun,WalletCards,type LucideIcon} from 'lucide-react';
+import {ArrowDownLeft,ArrowUpRight,BookOpen,CalendarDays,Check,Eye,EyeOff,Home,Layers3,Moon,PiggyBank,Plus,ReceiptText,Search,ShieldCheck,Sun,WalletCards} from 'lucide-react';
+import { BentoDock } from './bento-dock';
 import type {WalletOpenSource,WalletTaskRequest,WalletTaskResult} from './wallet-budget-extras';
 import {LifeDialog} from './life-dialog';
 import {LifeSaveStatus,useLife} from './life-workspace';
@@ -93,9 +94,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
    <FinanceWorkspace embedded view={view} onViewChange={open} action={action} notify={notify} onTask={onTask} onOpenSource={onOpenSource} onWalletTask={onWalletTask} walletTasks={walletTasks}/>
    {view!=='home'&&view!=='learn'&&shelves(view)}
    <WorkspaceFooter group="finance"/>
-   <div className="wallet-os-navigation">
-    <nav className="wallet-os-dock" aria-label="Dock Ví">{[['home','Ví',Home],['cash','Thu chi',CalendarDays],['bill','Chia tiền',ReceiptText],['fund','Quỹ',PiggyBank]].map(([id,label,Icon])=>{const GlyphIcon=Icon as LucideIcon;return <button key={String(id)} aria-current={view===id?'page':undefined} onClick={()=>open(String(id))}><GlyphIcon size={22}/><span>{String(label)}</span></button>;})}<button onClick={()=>setPanel('switcher')} aria-label="Các app Ví gần đây"><Layers3 size={22}/><span>Gần đây</span></button></nav>
-   </div>
+   <BentoDock label="Dock Ví" accent="mint" current={view} onPick={id=>open(id)} items={[{id:'home',label:'Ví',icon:Home},{id:'cash',label:'Thu chi',icon:CalendarDays},{id:'bill',label:'Chia tiền',icon:ReceiptText},{id:'fund',label:'Quỹ',icon:PiggyBank},{id:'recent',label:'Các app Ví gần đây',short:'Gần đây',icon:Layers3,onClick:()=>setPanel('switcher')}]} add={{label:'Ghi chi',onClick:()=>edit('expense')}}/>
   </>:<><LifeSaveStatus group="finance"/><p>{life.ready?'Hãy chọn bản ghi muốn tiếp tục trước khi chỉnh Ví.':'Đang mở dữ liệu Ví…'}</p></>}
   {panel==='search'&&<LifeDialog className="wallet-genz-sheet bento" title="Tìm kiếm trong Ví" onClose={()=>setPanel(null)}><div className="wallet-os-sheet"><label className="wallet-os-search"><Search size={20}/><input autoFocus value={query} maxLength={120} onChange={e=>setQuery(e.target.value)} placeholder="App, khoản tiền hoặc hướng dẫn" aria-label="Tìm app, khoản tiền và hướng dẫn"/></label>
    <h3>Mini app</h3>{search.apps.map((a:typeof WALLET_APPS[number])=><button className="wallet-guide-row" key={a.id} onClick={()=>open(a.id)}><Glyph id={a.id} small/><span><strong>{a.title}</strong><small>{a.note}</small></span></button>)}

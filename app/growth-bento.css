@@ -12,7 +12,6 @@
 :root .iphone-shell .growth-app .gx-head > div { flex: 1; display: grid; justify-items: start; gap: 2px; min-width: 0; }
 :root .iphone-shell .growth-app .gx-motto { max-width: 100%; padding: 0; border: 0; background: none; color: var(--bt-muted); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root .iphone-shell .growth-app .gx-head h2 { margin: 0; font-size: 1.75rem; line-height: 1.15; font-weight: 800; letter-spacing: -.03em; color: var(--bt-ink); }
-:root .iphone-shell .growth-app .gx-add { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .8125rem; font-weight: 750; }
 
 /* Khối Đang học kiểu Yoga Flow: nhãn đen, số lớn, chú thích, nút viên đen bên trái; ảnh 3D bên phải; thanh tiến độ ở đáy. */
 :root .iphone-shell .growth-app .gx-now { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 118px; grid-template-areas: "tag art" "big art" "text art" "cta art" "bar bar"; align-items: center; gap: 0 8px; margin-bottom: 12px; padding: 16px 14px 16px 18px; overflow: hidden; border-radius: var(--bt-r-lg); background: var(--gx-lavender); color: #121214; }
@@ -95,13 +94,6 @@
 :root .iphone-shell .growth-app .gx-ghost { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); font-size: .8125rem; font-weight: 700; }
 
 /* Thanh đáy: viên đen nổi, nhóm đang mở là viên trắng có chữ, nhóm khác chỉ có biểu tượng. */
-:root .iphone-shell .growth-app .gx-dock-wrap { position: sticky; bottom: 16px; z-index: 15; display: grid; margin-top: 8px; pointer-events: none; }
-:root .iphone-shell .growth-app .gx-dock { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 64px; padding: 7px; box-sizing: border-box; border-radius: var(--bt-pill); background: var(--bt-dock); box-shadow: 0 10px 24px rgb(0 0 0 / .22); pointer-events: auto; }
-:root .iphone-shell .growth-app .gx-dock > button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 50px; height: 50px; padding: 0; border: 0; border-radius: var(--bt-pill); background: none; color: var(--bt-dock-ink); font-size: .875rem; font-weight: 700; }
-:root .iphone-shell .growth-app .gx-dock > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:root .iphone-shell .growth-app .gx-dock > button[aria-current="page"] { width: auto; padding: 0 18px; background: var(--bt-dock-active); color: var(--bt-dock-active-ink); }
-:root .iphone-shell .growth-app .gx-dock > button[aria-current="page"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-:root .iphone-shell .growth-app .gx-dock > button:focus-visible { outline: 2px solid var(--bt-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
   :where(html:not([data-reduce-motion="true"])) .growth-app :is(.gx-now-art, .gx-tiles img) { animation: gx-pop .5s cubic-bezier(.25, 1.3, .5, 1) backwards; }

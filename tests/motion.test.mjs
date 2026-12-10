@@ -294,15 +294,15 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   // Ô công cụ, thẻ Tết, Sổ chi tiêu và các thẻ, nút khác giữ đúng bản Gen Z ban đầu: không ghi đè bảng màu --wg-* hay thẻ cũ.
   assert.doesNotMatch(css, /--wg-[a-z-]+\s*:/);
   for (const old of ['.wallet-genz-tool-grid', '.wallet-genz-mini-apps', '.ml-tet-home', '.wallet-widget-stack', '.life-card', '.wallet-os-quick', '.wallet-control-grid', '.life-primary']) assert.ok(!css.includes(old), old);
-  assert.match(css, /\.wallet-os-dock \{ display: flex;[^}]*border-radius: var\(--bt-pill\); background: var\(--bt-dock\);/);
-  assert.match(css, /\.wallet-os-dock > button\[aria-current="page"\] > span \{ position: static;/, 'mục đang mở có chữ');
+  // Thanh đáy dùng chung BentoDock (mẫu 3 + 4): màu bạc hà của Ví, nút tròn Ghi chi; không còn kiểu riêng cho dock cũ.
+  assert.match(wallet, /<BentoDock label="Dock Ví" accent="mint"[^\n]*add=\{\{label:'Ghi chi',onClick:\(\)=>edit\('expense'\)\}\}/);
+  assert.ok(!css.includes('.wallet-os-dock'), 'không còn kiểu dock cũ');
   assert.match(css, /animation: wb-grow/); assert.match(css, /prefers-reduced-motion: no-preference/);
   // Viền ngoài kiểu Ví cũ chỉ cho Tiền thực có, Dự tính 7 ngày, Sắp đến hạn và thanh đáy.
   assert.match(css, /--wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb\(32 34 39 \/ \.125\), 0 10px 18px/);
-  const frame = css.match(/:is\(\.wb-balance, \.wb-forecast, \.wb-due, \.wallet-os-dock\) \{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
+  const frame = css.match(/:is\(\.wb-balance, \.wb-forecast, \.wb-due\) \{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
   assert.ok(frame, 'quy tắc viền ngoài thẻ');
   assert.equal((css.match(/var\(--wb-frame-shadow\)/g) || []).length, 1, 'các thẻ khác giữ đúng Bento Sống');
-  assert.ok(css.indexOf(frame[0]) > css.lastIndexOf('.wallet-os-dock { display: flex;'), 'viền cũ đứng sau quy tắc bỏ viền của Bento');
   // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm và điều khiển ở đầu trang.
   assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento"/);
   assert.match(wallet, /<WalletBentoTop balance=\{s\.budget\.balance\} hidden=\{privateAmounts\}/);

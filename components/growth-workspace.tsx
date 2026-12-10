@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { BookOpen, Check, FolderKanban, GraduationCap, Layers, Mountain, Plus, Quote, Target } from 'lucide-react';
+import { BentoDock } from './bento-dock';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
@@ -92,7 +93,6 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
         4 ô số liệu màu trên một hàng, hàng chọn phần dạng viên, danh sách trước rồi mới tới cột phút đọc, thanh đáy viên đen. */}
     <header className="gx-head bento">
       <div><button type="button" className="gx-motto" onClick={() => setMottoEdit(yearMotto)}>NĂM {year} · {yearMotto ? `“${yearMotto}”` : 'VIẾT MỘT CÂU CHO NĂM NAY'}</button><h2>{GROUP_TITLES[group]}</h2></div>
-      {add && <button type="button" className="gx-add" aria-label={add[0]} onClick={add[1]}><Plus size={16} aria-hidden="true" />{add[2]}</button>}
     </header>
 
     {group !== 'make' && <section className="gx-now bento" aria-labelledby="growth-now-title">
@@ -194,7 +194,7 @@ export function GrowthWorkspace({ notify, initialQuick }: { notify: (message: st
 
     <LifeSyncCard space={LEARN_TABS.includes(tab) ? learning : goals} what={LEARN_TABS.includes(tab) ? 'sách, khoá học và thẻ' : 'mục tiêu, dự án và thử thách'} stored={LEARN_TABS.includes(tab) ? 'Sách, lần đọc, trích dẫn, khoá học, bài, buổi học, thẻ ghi nhớ và danh sách chờ xem/đọc' : 'Mục tiêu, tiến độ, thử thách, trải nghiệm, dự án, lịch nội dung, bảng tầm nhìn, lộ trình 30 ngày và câu của năm'} notify={notify} />
 
-    <nav className="gx-dock-wrap bento" aria-label="Nhóm"><div className="gx-dock">{GROUPS.map(([id, label, tabs]) => { const Icon = GROUP_ICONS[id]!; return <button type="button" key={id} aria-current={group === id ? 'page' : undefined} onClick={() => { if (group !== id) setTab(tabs[0]!); }}><Icon size={21} aria-hidden="true" /><span>{label}</span></button>; })}</div></nav>
+    <BentoDock label="Nhóm" accent="lime" current={group} onPick={id => { if (group !== id) setTab(GROUPS.find(g => g[0] === id)![2][0]!); }} items={GROUPS.map(([id, label]) => ({ id, label, icon: GROUP_ICONS[id]! }))} add={add ? { label: add[0], onClick: add[1] } : null} />
 
     {mottoEdit !== null && <LifeDialog title={`Câu của năm ${year}`} onClose={() => setMottoEdit(null)} className="habits-sheet" footer={<Footer onCancel={() => setMottoEdit(null)} onSave={() => { if (G([mottoChange(year, mottoEdit)], 'Đã lưu câu của năm.')) setMottoEdit(null); }} />}><label>Một câu nhắc mình cả năm<input maxLength={160} value={mottoEdit} placeholder="Sống chậm, tiêu ít, học nhiều" onChange={e => setMottoEdit(e.target.value)} /></label></LifeDialog>}
 

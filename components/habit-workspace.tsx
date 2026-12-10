@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { Ban, Check, ChevronLeft, ChevronRight, Flame, Pencil, Plus, Repeat, Smartphone, Trash2 } from 'lucide-react';
+import { BentoDock } from './bento-dock';
 import { LifeSyncCard } from './life-sync-card';
 import { QuitPanel, ScreenPanel } from './quit-workspace';
 import { LifeDialog } from './life-dialog';
@@ -29,7 +30,7 @@ function useToday() {
   return today;
 }
 
-function BuildHabits({ notify, initialQuick }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null }) {
+function BuildHabits({ notify, initialQuick, dock }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null; dock: (add: { label: string; onClick: () => void }) => ReactNode }) {
   const space = useLifeSpace('habits');
   const today = useToday();
   const views = useMemo(() => habitViews(space.items, today), [space.items, today]);
@@ -91,7 +92,6 @@ function BuildHabits({ notify, initialQuick }: { notify: (message: string) => vo
     {/* Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench): đầu trang, khối hôm nay, thẻ từng thói quen, 30 ngày gần đây. */}
     <header className="hx-head bento">
       <div><h2>Thói quen</h2><p>{views.length ? `${week.count} thói quen · tuần này ${week.done}/${week.target} lần` : 'Chưa có thói quen nào'}</p></div>
-      <button type="button" className="hx-add" aria-label="Thêm thói quen" onClick={() => startEdit(null)}><Plus size={22} aria-hidden="true" /></button>
     </header>
 
     <section className="hx-today bento" aria-labelledby="habits-today-title">
@@ -151,6 +151,7 @@ function BuildHabits({ notify, initialQuick }: { notify: (message: string) => vo
       <p>“{removing.habit.name}” và {removing.total} ngày đã đánh dấu sẽ bị xoá{space.mode === 'account' ? ' khỏi máy này và tài khoản' : ' khỏi máy này'}. Không hoàn tác được.</p>
     </LifeDialog>}
 
+    {dock({ label: 'Thêm thói quen', onClick: () => startEdit(null) })}
   </div>;
 }
 
@@ -191,8 +192,8 @@ const SECTIONS: [Section, string, typeof Repeat][] = [['build', 'Thói quen', Re
 // Thói quen tốt, thói quen muốn bỏ và giờ dùng điện thoại nằm chung một chỗ.
 export function HabitWorkspace({ notify, initialQuick }: { notify: (message: string) => void; initialQuick?: QuickViewLaunch | null }) {
   const [section, setSection] = useState<Section>(() => initialQuick?.view === 'quit' || initialQuick?.view === 'screen' ? initialQuick.view : 'build');
+  const dock = (add: { label: string; onClick: () => void } | null) => <BentoDock label="Phần" accent="sky" current={section} onPick={id => setSection(id as Section)} items={SECTIONS.map(([id, label, Icon]) => ({ id, label, icon: Icon }))} add={add} />;
   return <>
-    {section === 'build' ? <BuildHabits notify={notify} initialQuick={initialQuick} /> : <div className="mini-app-content life-app habits-app">{section === 'quit' ? <QuitPanel notify={notify} /> : <ScreenPanel notify={notify} />}</div>}
-    <nav className="hx-dock-wrap bento" aria-label="Phần"><div className="hx-dock">{SECTIONS.map(([id, label, Icon]) => <button type="button" key={id} aria-current={section === id ? 'page' : undefined} onClick={() => setSection(id)}><Icon size={21} aria-hidden="true" /><span>{label}</span></button>)}</div></nav>
+    {section === 'build' ? <BuildHabits notify={notify} initialQuick={initialQuick} dock={dock} /> : <div className="mini-app-content life-app habits-app">{section === 'quit' ? <QuitPanel notify={notify} /> : <ScreenPanel notify={notify} />}{dock(null)}</div>}
   </>;
 }

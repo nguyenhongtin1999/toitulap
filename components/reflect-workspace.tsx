@@ -1,6 +1,7 @@
 'use client';
 import { useState, type ChangeEvent } from 'react';
 import { BookHeart, CalendarHeart, Camera, ChevronRight, Lightbulb, Lock, Mail, Plus, Search, Sparkles, X } from 'lucide-react';
+import { BentoDock } from './bento-dock';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { LifeDialog } from './life-dialog';
 import { monthlyRitual, ritualDue, yearEndGuide } from '../lib/review';
@@ -155,7 +156,6 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
         bo lớn, thanh đáy viên trắng nổi với nhóm đang mở là viên đen. */}
     <header className="rx-head bento">
       <div><span className="rx-kicker">{longToday}</span><h2>{GROUPS.find(g => g[0] === group)![1]}</h2></div>
-      {add && <button type="button" className="rx-add" aria-label={add[0]} onClick={add[2]}><Plus size={16} aria-hidden="true" />{add[1]}</button>}
     </header>
 
     {hero && <section className="rx-hero bento" aria-labelledby="reflect-now-title">
@@ -231,7 +231,7 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
 
     <LifeSyncCard space={space} what="ký ức và bài học" stored="Ký ức, thư gửi tương lai, quyết định, tổng kết tuần, nghi thức đầu tháng và tổng kết cuối năm" notify={notify} offNote="Ảnh ký ức chỉ có trong tài khoản nên cũng sẽ bị xoá." beforeDisable={async () => { const ids = allPhotoIds(items); if (!ids.length) return; await removePhotos(ids); const r = space.apply(withoutPhotos(items)); if (!r.ok) throw new Error(r.reason); }} />
 
-    <nav className="rx-dock-wrap bento" aria-label="Nhóm"><div className="rx-dock">{GROUPS.map(([id, label, tabs]) => { const Icon = GROUP_ICONS[id]!; return <button type="button" key={id} aria-current={group === id ? 'page' : undefined} onClick={() => { if (group !== id) setTab(tabs[0]!); }}><Icon size={21} aria-hidden="true" /><span>{label}</span></button>; })}</div></nav>
+    <BentoDock label="Nhóm" accent="peach" current={group} onPick={id => { if (group !== id) setTab(GROUPS.find(g => g[0] === id)![2][0]!); }} items={GROUPS.map(([id, label]) => ({ id, label, icon: GROUP_ICONS[id]! }))} add={add ? { label: add[0], onClick: add[2] } : null} />
 
     {open && <LifeDialog title={open.data.title} onClose={() => setViewing(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setViewing(null)}>Đóng</button><button type="button" className="life-primary" onClick={() => { setViewing(null); setMemory({ id: open.id, title: open.data.title, story: open.data.story, year: open.data.year === null ? '' : String(open.data.year), month: open.data.month === null ? '' : String(open.data.month), day: open.data.dayOfMonth === null ? '' : String(open.data.dayOfMonth), approx: open.data.approx, people: open.data.people, place: open.data.place, photos: open.data.photos, tag: tagOf(open.data), draftId: null, error: '' }); }}>Sửa</button></div>}>
       <p className="life-caption">{memoryWhen(open.data)}{open.data.place ? ` · ${open.data.place}` : ''}{open.data.people ? ` · cùng ${open.data.people}` : ''}</p>

@@ -11,7 +11,6 @@
 :root .iphone-shell .reflect-app .rx-head > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
 :root .iphone-shell .reflect-app .rx-kicker { color: var(--bt-muted); font-size: .6875rem; font-weight: 700; letter-spacing: .06em; }
 :root .iphone-shell .reflect-app .rx-head h2 { margin: 0; font-family: var(--rx-serif); font-size: 2rem; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; color: var(--bt-ink); }
-:root .iphone-shell .reflect-app .rx-add { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .8125rem; font-weight: 750; }
 
 /* Khối Hôm nay kiểu Calm: nền chuyển màu nhạt, tấm thiệp trắng hơi nghiêng xếp trên một tấm mờ phía sau, ảnh 3D ở góc phải. */
 :root .iphone-shell .reflect-app .rx-hero { position: relative; margin-bottom: 12px; padding: 22px 16px 18px; border-radius: 28px; background: linear-gradient(140deg, var(--rx-wash-a) 0%, var(--rx-wash-b) 100%); }
@@ -135,13 +134,6 @@
 :root .iphone-shell .reflect-app .rx-chip[data-tone="now"] { background: var(--bt-primary); color: var(--bt-on-primary); }
 
 /* Thanh đáy kiểu Calm: viên trắng nổi có bóng nhẹ, nhóm đang mở là viên đen có chữ, nhóm khác chỉ có biểu tượng. */
-:root .iphone-shell .reflect-app .rx-dock-wrap { position: sticky; bottom: 16px; z-index: 15; display: grid; margin-top: 8px; pointer-events: none; }
-:root .iphone-shell .reflect-app .rx-dock { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 64px; padding: 7px; box-sizing: border-box; border-radius: var(--bt-pill); background: var(--bt-surface); box-shadow: 0 12px 28px -8px rgb(40 30 90 / .28); pointer-events: auto; }
-:root .iphone-shell .reflect-app .rx-dock > button { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 50px; height: 50px; padding: 0; border: 0; border-radius: var(--bt-pill); background: none; color: var(--bt-muted); font-size: .875rem; font-weight: 700; }
-:root .iphone-shell .reflect-app .rx-dock > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:root .iphone-shell .reflect-app .rx-dock > button[aria-current="page"] { width: auto; padding: 0 18px; background: var(--bt-primary); color: var(--bt-on-primary); }
-:root .iphone-shell .reflect-app .rx-dock > button[aria-current="page"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-:root .iphone-shell .reflect-app .rx-dock > button:focus-visible { outline: 2px solid var(--bt-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
   :where(html:not([data-reduce-motion="true"])) .reflect-app :is(.rx-hero-art, .rx-tiles img) { animation: rx-pop .5s cubic-bezier(.25, 1.3, .5, 1) backwards; }

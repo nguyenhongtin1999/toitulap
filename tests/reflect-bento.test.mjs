@@ -50,7 +50,7 @@ test('Ký ức & bài học theo Color Bento và Calm: đầu trang, khối Hôm
   assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/); assert.doesNotMatch(css, /border: 1px solid/, 'Color Bento và Calm không viền');
   assert.match(src('THIRD_PARTY_NOTICES.md'), /app\/reflect-bento\.css/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /growth-bento\.css";\n\s*import "(\.\/|\.\.\/app\/)reflect-bento\.css";/, file);
-  for (const part of ['className="rx-head bento"', 'className="rx-hero bento"', 'className="rx-hero-art"', 'className="rx-note"', 'className="rx-tiles bento" role="tablist" aria-label="Phần"', 'aria-selected={tab === id}', 'className="rx-memories"', 'className="rx-list"', 'className="rx-dock-wrap bento" aria-label="Nhóm"', '<MonthRitualPanel', '<YearPanel', '<MemoryModes', '<MemoryInterviewPanel', '<DecisionTopicStats']) assert.ok(page.includes(part), part);
+  for (const part of ['className="rx-head bento"', 'className="rx-hero bento"', 'className="rx-hero-art"', 'className="rx-note"', 'className="rx-tiles bento" role="tablist" aria-label="Phần"', 'aria-selected={tab === id}', 'className="rx-memories"', 'className="rx-list"', '<BentoDock label="Nhóm" accent="peach"', '<MonthRitualPanel', '<YearPanel', '<MemoryModes', '<MemoryInterviewPanel', '<DecisionTopicStats']) assert.ok(page.includes(part), part);
   for (const name of ['memory', 'letter', 'decision', 'week', 'month', 'year']) { assert.ok(page.includes(`'/reflect-art/${name}-v1.webp'`), name); assert.ok(existsSync(new URL(`../public/reflect-art/${name}-v1.webp`, import.meta.url)), name); }
   for (const tag of ['childhood', 'family', 'school', 'friends', 'love', 'homeland', 'milestone', 'other']) { assert.ok(page.includes(`'/reflect-art/tag-${tag}-v1.webp'`), tag); assert.ok(existsSync(new URL(`../public/reflect-art/tag-${tag}-v1.webp`, import.meta.url)), tag); }
   for (const part of ['className="rx-envelopes"', 'className="rx-journey" role="img"', 'className="rx-rhythm"', 'aria-label="Tổng kết 8 tuần gần nhất"', "group === 'review' ? null", '<div className="rx-section bento"><MonthRitualPanel', '<div className="rx-section bento"><YearPanel']) assert.ok(page.includes(part), part);
@@ -60,6 +60,6 @@ test('Ký ức & bài học theo Color Bento và Calm: đầu trang, khối Hôm
   assert.match(css, /--rx-serif: ui-serif/); for (const sel of ['.rx-head h2', '.rx-note-title', '.rx-memory-body strong', '.rx-year']) assert.match(css, new RegExp(sel.replace(/[.]/g, '\\.') + ' \\{[^}]*font-family: var\\(--rx-serif\\)'), sel);
   // Ảnh ký ức vẫn chỉ hiện ở chế độ tài khoản.
   assert.match(page, /m\.data\.photos\[0\] && canPhoto \? <img className="rx-memory-photo" src=\{photoUrl/);
-  assert.ok(page.indexOf('<nav className="rx-dock-wrap') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
+  assert.ok(page.indexOf('<BentoDock') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
   assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
 });

@@ -9,13 +9,6 @@
 }
 
 /* Thanh đáy: viên đen nổi, mục đang mở là viên trắng có chữ, mục khác chỉ có biểu tượng. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-navigation { bottom: 16px; gap: 10px; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock { display: flex; align-items: center; justify-content: space-between; gap: 2px; height: 64px; padding: 7px; box-sizing: border-box; border: 0; border-radius: var(--bt-pill); background: var(--bt-dock); box-shadow: 0 10px 24px rgb(0 0 0 / .22); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button { position: relative; flex: none; flex-direction: row; gap: 7px; width: 50px; min-height: 50px; height: 50px; padding: 0; border-radius: var(--bt-pill); background: none; box-shadow: none; color: var(--bt-dock-ink); font-size: .875rem; font-weight: 700; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button[aria-current="page"] { width: auto; padding: 0 18px; background: var(--bt-dock-active); color: var(--bt-dock-active-ink); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button[aria-current="page"] > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-dock > button > svg { width: 21px; height: 21px; }
 
 /* Nút tròn Tìm kiếm và Điều khiển ở đầu trang (không còn nổi trên thanh đáy). */
 .wallet-genz.bento .wb-tools { display: flex; align-items: center; gap: 8px; }
@@ -74,7 +67,7 @@
 
 /* Viền ngoài thẻ theo kiểu Ví cũ (như --wg-card-shadow của wallet-genz.css), chỉ cho ba phần Tiền thực có, Dự tính 7 ngày,
    Sắp đến hạn và thanh đáy. Các thẻ khác giữ đúng Bento Sống. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento :is(.wb-balance, .wb-forecast, .wb-due, .wallet-os-dock) { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
+:root .iphone-shell .mini-app-screen .wallet-genz.bento :is(.wb-balance, .wb-forecast, .wb-due) { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
 
 @media (prefers-reduced-motion: no-preference) {
   :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wb-bar { animation: wb-grow .55s cubic-bezier(.25, 1.2, .5, 1) calc(var(--k, 0) * 40ms) backwards; }

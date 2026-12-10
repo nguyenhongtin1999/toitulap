@@ -29,7 +29,7 @@ test('Học & mục tiêu theo màn Activity và Yoga Flow của Color Bento: đ
   for (const f of [css, page, src('lib/growth-bento.ts')]) assert.match(f, /ScreenBench/);
   assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/); assert.doesNotMatch(css, /border: 1px solid/, 'Color Bento không viền');
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /people-bento\.css";\n\s*import "(\.\/|\.\.\/app\/)growth-bento\.css";/, file);
-  for (const part of ['className="gx-head bento"', 'className="gx-now bento"', 'className="gx-tiles bento" role="tablist" aria-label="Phần"', 'className="gx-now-art"', 'aria-selected={tab === id}', "learn: 'Việc học', aim: 'Mục tiêu', make: 'Dự án'", 'className="gx-minutes"', 'className="gx-list"', 'className="gx-dock-wrap bento" aria-label="Nhóm"', '<WatchPanel', '<ProjectsPanel', '<ContentPanel', '<VisionPanel']) assert.ok(page.includes(part), part);
+  for (const part of ['className="gx-head bento"', 'className="gx-now bento"', 'className="gx-tiles bento" role="tablist" aria-label="Phần"', 'className="gx-now-art"', 'aria-selected={tab === id}', "learn: 'Việc học', aim: 'Mục tiêu', make: 'Dự án'", 'className="gx-minutes"', 'className="gx-list"', '<BentoDock label="Nhóm" accent="lime"', '<WatchPanel', '<ProjectsPanel', '<ContentPanel', '<VisionPanel']) assert.ok(page.includes(part), part);
   // Không mượn bố cục trang Giữ liên lạc.
   for (const borrowed of ['gx-head-badge', 'gx-quick', 'gx-feature', 'gx-week']) { assert.ok(!page.includes(borrowed), borrowed); assert.ok(!css.includes(borrowed), borrowed); }
   assert.ok(page.indexOf('className="gx-list"') < page.indexOf('className="gx-minutes"'), 'danh sách sách đứng trước cột phút đọc');
@@ -39,6 +39,6 @@ test('Học & mục tiêu theo màn Activity và Yoga Flow của Color Bento: đ
   assert.match(page, /setMottoEdit\(yearMotto\)/, 'câu của năm vẫn sửa được');
   assert.match(page, /<FlipCard key=\{`\$\{card\.id\}:\$\{review\.done\}`\} turns=\{review\.turns\}/, 'ôn thẻ giữ nguyên');
   assert.doesNotMatch(page, /growth-groups|className="growth-hero"/, 'thanh đáy và đầu trang mới thay khối cũ');
-  assert.ok(page.indexOf('<nav className="gx-dock-wrap') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
+  assert.ok(page.indexOf('<BentoDock') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
   assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
 });

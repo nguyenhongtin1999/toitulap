@@ -37,13 +37,13 @@ test('Giữ liên lạc theo mẫu Bento Sống: đầu trang, khối hỏi thă
   const css = src('app/people-bento.css'), page = src('components/people-workspace.tsx');
   for (const f of [css, page, src('lib/people-bento.ts')]) assert.match(f, /ScreenBench/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /life-items\.css";\n\s*import "(\.\/|\.\.\/app\/)people-bento\.css";/, file);
-  for (const part of ["tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người'", 'Hỏi thăm<br />', 'className="px-hero bento"', 'aria-label="7 ngày tới"', 'className="px-bento"', 'className="px-quick"', 'Ngày sắp tới', 'className="px-dock-wrap bento" aria-label="Phần"', '<LendPanel', '<GiftPanel', '<BatteryPanel']) assert.ok(page.includes(part), part);
+  for (const part of ["tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người'", 'Hỏi thăm<br />', 'className="px-hero bento"', 'aria-label="7 ngày tới"', 'className="px-bento"', 'className="px-quick"', 'Ngày sắp tới', '<BentoDock label="Phần" accent="lavender"', '<LendPanel', '<GiftPanel', '<BatteryPanel']) assert.ok(page.includes(part), part);
   assert.match(page, /href=\{`tel:\$\{phoneOf\(next\.view\.person\.phone\)\}`\}/, 'nút Gọi chỉ dùng số người dùng đã lưu');
   assert.match(page, /next \? setLog\(\{ view: next\.view, kind: 'call', day: today, note: '' \}\)/, 'nút đã liên lạc mở hộp ghi như cũ, không tự ghi');
   assert.match(page, /className="px-pill" onClick=\{\(\) => setLog\(\{ view, kind: 'call', day: today, note: '' \}\)\}/);
   assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/); assert.doesNotMatch(css, /border: 1px solid/, 'Color Bento không viền');
   assert.doesNotMatch(page, /className="commit-tabs commit-tabs-scroll" role="tablist"/, 'thanh đáy thay hàng tab ở đầu trang');
-  assert.ok(page.indexOf('<nav className="px-dock-wrap') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
+  assert.ok(page.indexOf('<BentoDock') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
   for (const old of ['.people-hero', '.commit-list', '.habits-sheet', '.life-card']) assert.ok(!css.includes(old), old);
   assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
 });

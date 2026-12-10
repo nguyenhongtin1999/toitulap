@@ -37,7 +37,8 @@ Bộ quy chuẩn Bento Sống và giao diện Ví mới trong `app/bento.css`, `
 phần cột dự tính trong `lib/wallet-widget.ts`, cùng trang Thói quen trong `app/habit-bento.css`, `components/habit-workspace.tsx`, `lib/habit-bento.ts`
 trang Giữ liên lạc trong `app/people-bento.css`, `components/people-workspace.tsx`, `lib/people-bento.ts`,
 trang Học & mục tiêu trong `app/growth-bento.css`, `components/growth-workspace.tsx`, `lib/growth-bento.ts`
-và trang Ký ức & bài học trong `app/reflect-bento.css`, `components/reflect-workspace.tsx`, `lib/reflect-bento.ts` dựng theo hệ thiết kế Color Bento, Soft Wallet và Calm của
+trang Ký ức & bài học trong `app/reflect-bento.css`, `components/reflect-workspace.tsx`, `lib/reflect-bento.ts`
+và thanh đáy chung trong `app/bento-dock.css`, `components/bento-dock.tsx` dựng theo hệ thiết kế Color Bento, Soft Wallet và Calm của
 https://github.com/xintu1314/screenbench (chỉ dùng các hệ miễn phí trong repo).
 
 ```

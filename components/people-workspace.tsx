@@ -1,6 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { BatteryMedium, CalendarHeart, Check, ChevronRight, Gift, Handshake, MessageCircle, Phone, Plus, Users } from 'lucide-react';
+import { BentoDock } from './bento-dock';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
@@ -21,7 +22,7 @@ type LogForm = { view: PersonView; kind: ContactLog['kind']; day: string; note: 
 type PeopleTab = 'people' | 'dates' | 'lend' | 'gifts' | 'battery';
 const PEOPLE_TABS: [PeopleTab, string][] = [['people', 'Mọi người'], ['dates', 'Ngày quan trọng'], ['lend', 'Cho mượn'], ['gifts', 'Quà'], ['battery', 'Pin xã hội']];
 // Thanh đáy: chữ ngắn cho mục đang mở, tên đầy đủ đọc cho trình đọc màn hình.
-const DOCK: Record<PeopleTab, [string, typeof Users]> = { people: ['Mọi người', Users], dates: ['Ngày', CalendarHeart], lend: ['Cho mượn', Handshake], gifts: ['Quà', Gift], battery: ['Pin', BatteryMedium] };
+const DOCK: Record<PeopleTab, [string, typeof Users]> = { people: ['Mọi người', Users], dates: ['Ngày', CalendarHeart], lend: ['Mượn', Handshake], gifts: ['Quà', Gift], battery: ['Pin', BatteryMedium] };
 const TILE_TONE: Record<Person['relation'], string> = { family: 'peach', friend: 'sky', work: 'lilac', other: 'mint' };
 const phoneOf = (phone: string) => phone.replace(/[ .-]/g, '');
 const intOr = (raw: string) => raw.trim() ? Number(raw) : null;
@@ -86,7 +87,6 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
     <header className="px-head bento">
       <span className="px-head-badge" aria-hidden="true"><Users size={20} /></span>
       <div><h2>Giữ liên lạc</h2><p>{longToday} · {lunarToday.day}/{lunarToday.month} âm lịch</p></div>
-      <button type="button" className="px-add" aria-label={tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người'} onClick={() => tab === 'dates' ? setDateForm(blankDate()) : setPersonForm(blankPerson())}><Plus size={21} aria-hidden="true" /></button>
     </header>
 
     <section className="px-hero bento" aria-labelledby="people-now-title">
@@ -156,7 +156,7 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
 
     <LifeSyncCard space={space} what="danh bạ giữ liên lạc" stored="Tên, số điện thoại, lần liên lạc, ngày quan trọng, đồ cho mượn, quà tặng và pin xã hội bạn đã ghi" notify={notify} />
 
-    <nav className="px-dock-wrap bento" aria-label="Phần"><div className="px-dock">{PEOPLE_TABS.map(([id, label]) => { const [short, Icon] = DOCK[id]; return <button type="button" key={id} aria-label={label} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}><Icon size={21} aria-hidden="true" /><span aria-hidden="true">{short}</span></button>; })}</div></nav>
+    <BentoDock label="Phần" accent="lavender" current={tab} onPick={id => setTab(id as PeopleTab)} items={PEOPLE_TABS.map(([id, label]) => ({ id, label, short: DOCK[id][0], icon: DOCK[id][1] }))} add={tab === 'people' || tab === 'dates' ? { label: tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người', onClick: () => tab === 'dates' ? setDateForm(blankDate()) : setPersonForm(blankPerson()) } : null} />
 
     {open && <LifeDialog title={open.person.name} onClose={() => setDetail(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => { setDetail(null); editPerson(open); }}>Sửa</button><button type="button" className="life-primary" onClick={() => { setDetail(null); setLog({ view: open, kind: 'call', day: today, note: '' }); }}>Ghi đã liên lạc</button></div>}>
       <p className="life-caption">{RELATION_LABELS[open.person.relation]} · {cycleLabel(open.person.cycleDays)}{open.person.phone ? ` · ${open.person.phone}` : ''}</p>
