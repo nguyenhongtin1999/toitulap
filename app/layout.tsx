@@ -71,6 +71,7 @@ import "./habits.css";
 import "./habit-bento.css";
 import "./life-items.css";
 import "./people-bento.css";
+import "./growth-bento.css";
 import "./incident-detail.css";
 import "./incident-aurora.css";
 import "./incident-playbook.css";
