@@ -244,10 +244,10 @@ export function ScreenLockView({ controller, notifications, readIds, selectedId,
       <header className="secure-lock-heading">
         <span className="app-utility-wordmark secure-lock-wordmark" role="img" aria-label="Tôi Tự Lập">
           <span className="app-utility-logo app-utility-logo-light">
-            <Image src="/toi-tu-lap-logo-v2.webp" alt="" width={720} height={240} priority unoptimized />
+            <Image src="/toi-tu-lap-logo-v3.webp" alt="" width={720} height={240} priority unoptimized />
           </span>
           <span className="app-utility-logo app-utility-logo-dark">
-            <Image src="/toi-tu-lap-logo-v2.webp" alt="" width={720} height={240} priority unoptimized />
+            <Image src="/toi-tu-lap-logo-v3.webp" alt="" width={720} height={240} priority unoptimized />
           </span>
         </span>
         <small><LockKeyhole size={13} /> MÀN HÌNH ĐÃ KHOÁ</small>
