@@ -126,7 +126,7 @@ let dragPrevented=false;viewport.props.onDragStart({preventDefault:()=>{dragPrev
 const shell=renderToStaticMarkup(<OnboardingScreen isMember={false} onSkip={()=>{}} onFinish={()=>{}}/>);
 assert.match(shell,/role="dialog"/);assert.match(shell,/aria-modal="true"/);
 assert.match(shell,/aria-labelledby="onboarding-title-0"/);assert.match(shell,/aria-describedby="onboarding-description-0"/);
-assert.match(shell,/toi-tu-lap-header-logo.webp/);assert.match(shell,/toi-tu-lap-header-logo-dark.webp/);
+assert.match(shell,/toi-tu-lap-logo-v2.webp/);
 assert.match(shell,/co-vang-welcome-v167.webp/);
 const ids=[...shell.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
 assert.equal(new Set(ids).size,ids.length);
