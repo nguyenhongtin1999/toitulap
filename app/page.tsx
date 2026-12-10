@@ -665,10 +665,10 @@ function AppUtilityBar({ isDark, unreadCount, disabled, onControl, onHome, onNot
       <button type="button" className="app-utility-brand" onClick={onHome} disabled={disabled} aria-label="Về Màn hình chính" title="Về Màn hình chính">
         <span className="app-utility-wordmark" aria-hidden="true">
           <span className="app-utility-logo app-utility-logo-light">
-            <Image src="/toi-tu-lap-logo-v3.webp" alt="" width={720} height={240} priority unoptimized />
+            <Image src="/toi-tu-lap-logo-v4-light.webp" alt="" width={720} height={240} priority unoptimized />
           </span>
           <span className="app-utility-logo app-utility-logo-dark">
-            <Image src="/toi-tu-lap-logo-v3.webp" alt="" width={720} height={240} priority unoptimized />
+            <Image src="/toi-tu-lap-logo-v4-dark.webp" alt="" width={720} height={240} priority unoptimized />
           </span>
         </span>
       </button>
