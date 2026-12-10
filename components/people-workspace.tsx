@@ -1,17 +1,18 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { CalendarHeart, ChevronRight, MessageCircle, Phone, Plus, Users } from 'lucide-react';
+import { BatteryMedium, CalendarHeart, Check, ChevronRight, Gift, Handshake, MessageCircle, Phone, Plus, Users } from 'lucide-react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
 import { TodayTileCard, type TodayTile } from './motion-expand';
 import { CONTACT_KINDS, DATE_KINDS, PERSON_RELATIONS, type ContactLog, type ImportantDate, type LifeChange, type Person } from '../lib/life-spaces';
-import { CONTACT_LABELS, CYCLE_OPTIONS, DATE_LABELS, RELATION_LABELS, contactChange, cycleLabel, dateChange, dateText, dateViews, deletePerson, lastText, peopleToday, personChange, personViews, type PersonView } from '../lib/people';
+import { CONTACT_LABELS, CYCLE_OPTIONS, DATE_LABELS, RELATION_LABELS, contactChange, cycleLabel, dateChange, dateText, dateViews, deletePerson, lastText, peopleToday, personChange, personViews, type DateView, type PersonView } from '../lib/people';
 import { lunarToSolar, lunarYearName, solarToLunar } from '../lib/lunar';
 import { dayKey } from '../lib/habits';
 import { BatteryPanel, GiftPanel, LendPanel } from './people-more';
 import { ArticleLink } from './life-article';
+import { cycleProgress, initialsOf, nextCheckIn, weekAhead } from '../lib/people-bento';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 type PersonForm = { id: string | null; name: string; relation: Person['relation']; phone: string; cycleDays: number; note: string; bdDay: string; bdMonth: string; bdYear: string; bdLunar: boolean; error: string };
@@ -19,6 +20,10 @@ type DateForm = { id: string | null; title: string; kind: ImportantDate['kind'];
 type LogForm = { view: PersonView; kind: ContactLog['kind']; day: string; note: string };
 type PeopleTab = 'people' | 'dates' | 'lend' | 'gifts' | 'battery';
 const PEOPLE_TABS: [PeopleTab, string][] = [['people', 'Mọi người'], ['dates', 'Ngày quan trọng'], ['lend', 'Cho mượn'], ['gifts', 'Quà'], ['battery', 'Pin xã hội']];
+// Thanh đáy: chữ ngắn cho mục đang mở, tên đầy đủ đọc cho trình đọc màn hình.
+const DOCK: Record<PeopleTab, [string, typeof Users]> = { people: ['Mọi người', Users], dates: ['Ngày', CalendarHeart], lend: ['Cho mượn', Handshake], gifts: ['Quà', Gift], battery: ['Pin', BatteryMedium] };
+const TILE_TONE: Record<Person['relation'], string> = { family: 'peach', friend: 'sky', work: 'lilac', other: 'mint' };
+const phoneOf = (phone: string) => phone.replace(/[ .-]/g, '');
 const intOr = (raw: string) => raw.trim() ? Number(raw) : null;
 
 function birthdayOf(form: PersonForm): { ok: true; date: Pick<ImportantDate, 'month' | 'dayOfMonth' | 'year' | 'lunar'> | null } | { ok: false } {
@@ -46,6 +51,7 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
   const soon = dates.filter(d => d.daysLeft <= 30);
   const lunarToday = solarToLunar(today);
   const open = detail ? people.find(p => p.id === detail) ?? null : null;
+  const next = nextCheckIn(people), week = weekAhead(dates, today);
 
   const savePerson = () => {
     if (!personForm) return;
@@ -70,34 +76,66 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
     if (!r.ok) { setDateForm({ ...dateForm, error: 'Ngày tháng chưa hợp lệ, ví dụ 30/2 dương lịch không có.' }); return; }
     notify(dateForm.id ? 'Đã lưu.' : `Đã thêm ${title}.`); setDateForm(null);
   };
+  const editDate = (view: DateView) => setDateForm({ id: view.id, title: view.date.title, kind: view.date.kind, day: String(view.date.dayOfMonth), month: String(view.date.month), year: view.date.year ? String(view.date.year) : '', lunar: view.date.lunar, leap: view.date.leap, remindDays: view.date.remindDays, personId: view.date.personId ?? '', note: view.date.note, error: '' });
   const editPerson = (view: PersonView) => setPersonForm({ id: view.id, ...view.person, bdDay: view.birthday ? String(view.birthday.date.dayOfMonth) : '', bdMonth: view.birthday ? String(view.birthday.date.month) : '', bdYear: view.birthday?.date.year ? String(view.birthday.date.year) : '', bdLunar: view.birthday?.date.lunar ?? false, error: '' });
 
   return <div className="mini-app-content life-app people-app">
-    <section className="people-hero">
-      <span className="habits-kicker">GIỮ LIÊN LẠC · {Number(today.slice(8))}/{Number(today.slice(5, 7))} · {lunarToday.day}/{lunarToday.month} ÂM LỊCH</span>
-      <h2>{due.length ? `${due.length} người đến lúc hỏi thăm` : people.length ? 'Mọi người đều đã được hỏi thăm' : 'Những người bạn muốn giữ liên lạc'}</h2>
-      <p>{soon.length ? `${soon[0].date.title}: ${soon[0].label.toLowerCase()}.` : 'Thêm sinh nhật, ngày giỗ hoặc kỷ niệm để được nhắc trước.'}</p>
-    </section>
-    <div className="commit-tabs commit-tabs-scroll" role="tablist" aria-label="Phần">{PEOPLE_TABS.map(([id, label]) => [id, label, id === 'people' ? people.length : id === 'dates' ? dates.length : 0] as const).map(([id, label, n]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{n > 0 && <small>{n}</small>}</button>)}</div>
+    {/* Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench): đầu trang, khối Đến lúc hỏi thăm, 7 ngày tới, thẻ từng người, thanh đáy. */}
+    <header className="px-head bento">
+      <div><h2>Giữ liên lạc</h2><p>{people.length ? `${people.length} người · ${due.length ? `${due.length} người đến lúc hỏi thăm` : 'ai cũng đúng nhịp'}` : 'Chưa có ai trong danh sách'}</p></div>
+      <button type="button" className="px-add" aria-label={tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người'} onClick={() => tab === 'dates' ? setDateForm(blankDate()) : setPersonForm(blankPerson())}><Plus size={22} aria-hidden="true" /></button>
+    </header>
 
-    {tab === 'people' && <section aria-label="Mọi người" className="people-section">
-      <ul className="commit-list">{people.map(view => <li key={view.id}>
-        <button type="button" className="commit-main" onClick={() => setDetail(view.id)}><span><strong>{view.person.name}<em className="commit-tag">{RELATION_LABELS[view.person.relation]}</em></strong><small>{lastText(view)}{view.person.cycleDays ? ` · ${cycleLabel(view.person.cycleDays).toLowerCase()}` : ''}</small>{view.birthday && view.birthday.daysLeft <= 30 && <small>🎂 {view.birthday.label}</small>}</span>{view.due ? <span className="due-chip" data-tone={view.overdueDays > 7 ? 'late' : 'soon'}>{view.last === null ? 'Chưa hỏi thăm' : 'Đến lúc hỏi thăm'}</span> : <ChevronRight size={17} aria-hidden="true" />}</button>
-        <div className="commit-row-actions">
-          <button type="button" className="life-secondary" onClick={() => setLog({ view, kind: 'call', day: today, note: '' })}>Đã liên lạc</button>
-          {view.person.phone && <><a className="people-link" href={`tel:${view.person.phone.replace(/[ .-]/g, '')}`}><Phone size={16} aria-hidden="true" />Gọi</a><a className="people-link" href={`sms:${view.person.phone.replace(/[ .-]/g, '')}`}><MessageCircle size={16} aria-hidden="true" />Nhắn</a></>}
+    <section className="px-now bento" data-due={next?.due || undefined} aria-labelledby="people-now-title">
+      <span className="px-kicker">{next?.due ? 'ĐẾN LÚC HỎI THĂM' : next ? 'SẮP TỚI LƯỢT' : 'GIỮ LIÊN LẠC'}</span>
+      {next ? <>
+        <div className="px-now-person">
+          <span className="px-avatar" aria-hidden="true">{initialsOf(next.view.person.name)}</span>
+          <div><h3 id="people-now-title">{next.view.person.name}</h3><p>{RELATION_LABELS[next.view.person.relation]} · {next.due ? lastText(next.view) : `còn ${next.daysLeft} ngày tới lượt`} · {cycleLabel(next.view.person.cycleDays).toLowerCase()}</p></div>
         </div>
-      </li>)}</ul>
-      {!people.length && <p className="commit-empty">Thêm bố mẹ, anh chị em, bạn thân… và chọn bao lâu muốn hỏi thăm một lần. App nhắc khi đến lúc, không tự gửi gì.</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setPersonForm(blankPerson())}><Plus size={17} aria-hidden="true" />Thêm người</button>
+        <div className="px-pair">
+          {next.view.person.phone ? <a href={`tel:${phoneOf(next.view.person.phone)}`}><Phone size={16} aria-hidden="true" />Gọi</a> : <button type="button" onClick={() => setDetail(next.view.id)}>Xem</button>}
+          <span className="px-knot" aria-hidden="true"><Check size={13} strokeWidth={3} /></span>
+          <button type="button" onClick={() => setLog({ view: next.view, kind: 'call', day: today, note: '' })}>Đã liên lạc</button>
+        </div>
+        {next.others > 0 && <small className="px-more">Và {next.others} người khác cũng đến lúc hỏi thăm.</small>}
+      </> : <>
+        <h3 id="people-now-title">{people.length ? 'Ai cũng đúng nhịp' : 'Những người bạn muốn giữ liên lạc'}</h3>
+        <p>{people.length ? 'Chưa ai đặt chu kỳ hỏi thăm. Mở một người để chọn bao lâu hỏi thăm một lần.' : 'Thêm bố mẹ, anh chị em, bạn thân… App nhắc khi đến lúc, không tự gửi gì.'}</p>
+        {!people.length && <button type="button" className="px-cta" onClick={() => setPersonForm(blankPerson())}><Plus size={16} aria-hidden="true" />Thêm người</button>}
+      </>}
+      <span className="px-now-art" aria-hidden="true"><img src="/record-art/calendar-desk-v1.webp" alt="" decoding="async" /></span>
+    </section>
+
+    {tab === 'people' && <section aria-label="Mọi người" className="people-section px-section bento">
+      <p className="px-today-line">Hôm nay {shortDate(today)} · {lunarToday.day}/{lunarToday.month} âm lịch</p>
+      <div className="px-week" role="list" aria-label="7 ngày tới">{week.map(cell => <span role="listitem" key={cell.day} data-today={cell.today || undefined} data-mark={cell.marks.length > 0 || undefined} aria-label={`${cell.label} ${shortDate(cell.day)}${cell.marks.length ? ': ' + cell.marks.join(', ') : ''}`}><small>{cell.label}</small><b>{cell.number}</b>{cell.marks.length > 0 && <i aria-hidden="true" />}</span>)}</div>
+      {soon.length > 0 && <>
+        <div className="px-subhead"><h3>Ngày sắp tới</h3>{soon.length > 3 && <button type="button" onClick={() => setTab('dates')}>Xem cả {soon.length}<ChevronRight size={14} aria-hidden="true" /></button>}</div>
+        <ul className="px-dates">{soon.slice(0, 3).map(view => <DateTile key={view.id} view={view} onOpen={() => editDate(view)} />)}</ul>
+      </>}
+      {people.length > 0 && <div className="px-subhead"><h3>Mọi người</h3><span>{due.length ? `${due.length} cần hỏi thăm` : 'Đúng nhịp'}</span></div>}
+      <ul className="px-grid">{people.map(view => {
+        const cycle = cycleProgress(view);
+        return <li key={view.id} className="px-tile" data-tone={TILE_TONE[view.person.relation]} data-due={view.due || undefined}>
+          <button type="button" className="px-tile-open" onClick={() => setDetail(view.id)}>
+            <span className="px-avatar" aria-hidden="true">{initialsOf(view.person.name)}</span>
+            <strong>{view.person.name}</strong>
+            <small>{RELATION_LABELS[view.person.relation]}{view.due ? ' · đến lúc hỏi thăm' : ''}</small>
+            {view.birthday && view.birthday.daysLeft <= 30 && <small className="px-bday">Sinh nhật {view.birthday.label.toLowerCase()}</small>}
+            <span className="px-cycle"><span className="px-cycle-bar" aria-hidden="true"><i style={{ width: `${Math.round((cycle.ratio ?? 0) * 100)}%` }} /></span><small>{cycle.text}</small></span>
+          </button>
+          <div className="px-tile-actions">
+            <button type="button" aria-label={`Ghi đã liên lạc với ${view.person.name}`} onClick={() => setLog({ view, kind: 'call', day: today, note: '' })}><Check size={17} strokeWidth={2.6} aria-hidden="true" /></button>
+            {view.person.phone && <><a aria-label={`Gọi ${view.person.name}`} href={`tel:${phoneOf(view.person.phone)}`}><Phone size={16} aria-hidden="true" /></a><a aria-label={`Nhắn tin cho ${view.person.name}`} href={`sms:${phoneOf(view.person.phone)}`}><MessageCircle size={16} aria-hidden="true" /></a></>}
+          </div>
+        </li>;
+      })}</ul>
     </section>}
 
     {tab === 'dates' && <section aria-label="Ngày quan trọng" className="people-section">
-      <ul className="commit-list">{dates.map(view => <li key={view.id}><button type="button" className="commit-main" onClick={() => setDateForm({ id: view.id, title: view.date.title, kind: view.date.kind, day: String(view.date.dayOfMonth), month: String(view.date.month), year: view.date.year ? String(view.date.year) : '', lunar: view.date.lunar, leap: view.date.leap, remindDays: view.date.remindDays, personId: view.date.personId ?? '', note: view.date.note, error: '' })}>
-        <span><strong>{view.date.title}</strong><small>{DATE_LABELS[view.date.kind]} · {dateText(view.date)}{view.date.lunar ? ` · năm nay ${shortDate(view.next)}` : ''}{view.person ? ` · ${view.person}` : ''}</small></span>
-        <span className="due-chip" data-tone={view.daysLeft === 0 ? 'today' : view.daysLeft <= view.date.remindDays ? 'soon' : 'later'}>{view.label}</span></button></li>)}</ul>
+      <ul className="px-dates bento">{dates.map(view => <DateTile key={view.id} view={view} onOpen={() => editDate(view)} />)}</ul>
       {!dates.length && <p className="commit-empty">Sinh nhật, ngày cưới, ngày giỗ ông bà… Ghi được cả ngày âm lịch, app tự đổi ra ngày dương mỗi năm.</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setDateForm(blankDate())}><CalendarHeart size={17} aria-hidden="true" />Thêm ngày quan trọng</button>
       <ArticleLink id="ngay-quan-trong" />
       <p className="life-caption">Ngày âm lịch đổi theo lịch Việt Nam (múi giờ +7). Giỗ ngày 30 rơi vào tháng thiếu thì tính ngày 29.</p>
     </section>}
@@ -107,6 +145,8 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
     {tab === 'battery' && <BatteryPanel space={space} today={today} notify={notify} />}
 
     <LifeSyncCard space={space} what="danh bạ giữ liên lạc" stored="Tên, số điện thoại, lần liên lạc, ngày quan trọng, đồ cho mượn, quà tặng và pin xã hội bạn đã ghi" notify={notify} />
+
+    <nav className="px-dock-wrap bento" aria-label="Phần"><div className="px-dock">{PEOPLE_TABS.map(([id, label]) => { const [short, Icon] = DOCK[id]; return <button type="button" key={id} aria-label={label} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}><Icon size={21} aria-hidden="true" /><span aria-hidden="true">{short}</span></button>; })}</div></nav>
 
     {open && <LifeDialog title={open.person.name} onClose={() => setDetail(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => { setDetail(null); editPerson(open); }}>Sửa</button><button type="button" className="life-primary" onClick={() => { setDetail(null); setLog({ view: open, kind: 'call', day: today, note: '' }); }}>Ghi đã liên lạc</button></div>}>
       <p className="life-caption">{RELATION_LABELS[open.person.relation]} · {cycleLabel(open.person.cycleDays)}{open.person.phone ? ` · ${open.person.phone}` : ''}</p>
@@ -148,6 +188,15 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
       {dateForm.error && <p className="habits-error" role="alert">{dateForm.error}</p>}
     </LifeDialog>}
   </div>;
+}
+
+// Thẻ một ngày quan trọng: ô ngày lớn, tên dịp, loại, âm lịch, người gắn và số ngày còn lại.
+function DateTile({ view, onOpen }: { view: DateView; onOpen: () => void }) {
+  return <li className="px-date" data-kind={view.date.kind} data-today={view.daysLeft === 0 || undefined}><button type="button" onClick={onOpen}>
+    <span className="px-date-day" aria-hidden="true"><b>{Number(view.next.slice(8, 10))}</b><small>th {Number(view.next.slice(5, 7))}</small></span>
+    <span className="px-date-text"><strong>{view.date.title}</strong><small>{DATE_LABELS[view.date.kind]} · {dateText(view.date)}{view.date.lunar ? ` · năm nay ${shortDate(view.next)}` : ''}{view.person ? ` · ${view.person}` : ''}</small></span>
+    <span className="px-date-left" data-tone={view.daysLeft === 0 ? 'today' : view.daysLeft <= view.date.remindDays ? 'soon' : 'later'}>{view.label}</span>
+  </button></li>;
 }
 
 // Hôm nay: dates in their reminder window and up to three people due for a check-in.

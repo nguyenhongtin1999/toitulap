@@ -34,8 +34,8 @@ SOFTWARE.
 ## ScreenBench
 
 Bộ quy chuẩn Bento Sống và giao diện Ví mới trong `app/bento.css`, `app/wallet-bento.css`, `components/wallet-bento.tsx`
-phần cột dự tính trong `lib/wallet-widget.ts`, cùng trang Thói quen trong `app/habit-bento.css`, `components/habit-workspace.tsx`
-và `lib/habit-bento.ts` dựng theo hệ thiết kế Color Bento và Soft Wallet của
+phần cột dự tính trong `lib/wallet-widget.ts`, cùng trang Thói quen trong `app/habit-bento.css`, `components/habit-workspace.tsx`, `lib/habit-bento.ts`
+và trang Giữ liên lạc trong `app/people-bento.css`, `components/people-workspace.tsx`, `lib/people-bento.ts` dựng theo hệ thiết kế Color Bento và Soft Wallet của
 https://github.com/xintu1314/screenbench (chỉ dùng các hệ miễn phí trong repo).
 
 ```

@@ -68,6 +68,7 @@ import "../app/pet-genz.css";
 import "../app/habits.css";
 import "../app/habit-bento.css";
 import "../app/life-items.css";
+import "../app/people-bento.css";
 import "../app/incident-detail.css";
 import "../app/incident-aurora.css";
 import "../app/incident-playbook.css";
