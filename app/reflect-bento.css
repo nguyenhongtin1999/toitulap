@@ -21,7 +21,7 @@
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .reflect-app .rx-note::before { background: rgb(255 255 255 / .12); }
 :root .iphone-shell .reflect-app .rx-note-tag { max-width: calc(100% - 78px); color: var(--bt-muted); font-size: .625rem; font-weight: 800; letter-spacing: .07em; }
 :root .iphone-shell .reflect-app .rx-note-title { max-width: calc(100% - 70px); font-family: var(--rx-serif); font-size: 1.375rem; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
-:root .iphone-shell .reflect-app .rx-note p { margin: 0; font-size: .8125rem; line-height: 1.5; color: var(--bt-muted); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+:root .iphone-shell .reflect-app .rx-note p { margin: 0; padding-right: 48px; font-size: .8125rem; line-height: 1.5; color: var(--bt-muted); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
 :root .iphone-shell .reflect-app .rx-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; margin-top: 6px; padding: 0 18px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .8125rem; font-weight: 750; }
 
 /* Ô phần màu nhạt có ảnh 3D: tên phần, số lớn và một dòng phụ, ảnh ở góc phải dưới. Ô đang mở đổi sang đen. */
@@ -47,24 +47,70 @@
 /* Thẻ ký ức: thẻ trắng bo lớn, ảnh hoặc ô màu nhạt ở trên, ngày nhỏ, tiêu đề chữ có chân, một đoạn trích. */
 :root .iphone-shell .reflect-app .rx-memories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
 :root .iphone-shell .reflect-app .rx-memories button { display: grid; align-content: start; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); text-align: left; }
-:root .iphone-shell .reflect-app .rx-memories img, :root .iphone-shell .reflect-app .rx-memory-cover { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-:root .iphone-shell .reflect-app .rx-memory-cover { aspect-ratio: 5 / 3; color: var(--rx-ink); }
-:root .iphone-shell .reflect-app .rx-memory-cover svg { box-sizing: content-box; padding: 11px; border-radius: 50%; background: rgb(255 255 255 / .7); }
-:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .reflect-app .rx-memory-cover svg { background: rgb(0 0 0 / .22); }
-:root .iphone-shell .reflect-app .rx-memory-cover[data-tone="lilac"] { background: var(--rx-lilac); }
+:root .iphone-shell .reflect-app .rx-memory-cover { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: var(--rx-lilac); }
 :root .iphone-shell .reflect-app .rx-memory-cover[data-tone="peach"] { background: var(--rx-peach); }
 :root .iphone-shell .reflect-app .rx-memory-cover[data-tone="mint"] { background: var(--rx-mint); }
 :root .iphone-shell .reflect-app .rx-memory-cover[data-tone="sky"] { background: var(--rx-sky); }
+:root .iphone-shell .reflect-app .rx-memory-cover[data-tone="butter"] { background: var(--rx-butter); }
+:root .iphone-shell .reflect-app .rx-memory-cover[data-tone="rose"] { background: var(--rx-rose); }
+:root .iphone-shell .reflect-app .rx-memory-photo { width: 100%; height: 100%; object-fit: cover; }
+:root .iphone-shell .reflect-app .rx-memory-art { width: 62%; height: 78%; object-fit: contain; transform: rotate(-4deg); }
+:root .iphone-shell .reflect-app .rx-memory-cover em { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: var(--bt-pill); background: rgb(255 255 255 / .82); color: #18181B; font-style: normal; font-size: .625rem; font-weight: 800; }
 :root .iphone-shell .reflect-app .rx-memory-body { display: grid; gap: 3px; padding: 10px 12px 13px; }
 :root .iphone-shell .reflect-app .rx-memory-body small { font-size: .625rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; color: var(--bt-muted); }
 :root .iphone-shell .reflect-app .rx-memory-body strong { font-family: var(--rx-serif); font-size: 1rem; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
 :root .iphone-shell .reflect-app .rx-memory-body > span { font-size: .75rem; line-height: 1.45; color: var(--bt-muted); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
-/* Các thẻ có sẵn trong phần Ký ức (cách xem, ký ức ghé thăm, ngày này các năm trước, câu gợi ý) khoác áo trắng không viền. */
+/* Các phần có sẵn (cách xem, tìm, lọc chủ đề, ký ức ghé thăm, ngày này các năm trước, câu gợi ý, chặng đời, người & nơi, phỏng vấn,
+   bản in, đầu tháng, nhìn lại năm) khoác áo Bento Sống: thẻ trắng bo lớn không viền, viên trắng, viên đen là lựa chọn, nút chính đen. */
 :root .iphone-shell .reflect-app .rx-section .memory-modes button { border-color: transparent; background: var(--bt-surface); color: var(--bt-ink); font-weight: 700; }
 :root .iphone-shell .reflect-app .rx-section .memory-modes button[aria-pressed="true"] { border-color: transparent; background: var(--bt-primary); color: var(--bt-on-primary); }
-:root .iphone-shell .reflect-app .rx-section :is(.memory-visit, .memory-prompt, .otd-card) { border-color: transparent; border-radius: var(--bt-r); background: var(--bt-surface); box-shadow: none; }
-:root .iphone-shell .reflect-app .rx-section :is(.memory-visit strong, .memory-prompt p) { font-family: var(--rx-serif); font-weight: 600; }
+:root .iphone-shell .reflect-app .rx-section :is(.memory-visit, .memory-prompt, .otd-card, .records-card, .year-hero, .memory-birth, .year-stats li) { border-color: transparent; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); box-shadow: none; }
+:root .iphone-shell .reflect-app .rx-section .year-hero { background: linear-gradient(140deg, var(--rx-wash-a), var(--rx-wash-b)); }
+:root .iphone-shell .reflect-app .rx-section :is(.memory-visit strong, .memory-prompt p, .records-card h3, .memory-stage h3, .year-hero h3, .records-subhead) { font-family: var(--rx-serif); font-weight: 600; letter-spacing: -.005em; }
+:root .iphone-shell .reflect-app .rx-section :is(.memory-visit-kicker, .otd-card b) { color: var(--bt-muted); }
+:root .iphone-shell .reflect-app .rx-section .otd-card li > :is(button, div) { border-radius: 16px; background: var(--rx-lilac); color: var(--rx-ink); }
+:root .iphone-shell .reflect-app .rx-section .life-search { border-color: transparent; border-radius: var(--bt-pill); background: var(--bt-surface); }
+:root .iphone-shell .reflect-app .rx-section .life-search input { background: transparent; }
+:root .iphone-shell .reflect-app .rx-section .life-chips button { border-color: transparent; border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); }
+:root .iphone-shell .reflect-app .rx-section .life-chips button:is(.selected, [aria-pressed="true"]) { border-color: transparent; background: var(--bt-primary); color: var(--bt-on-primary); }
+:root .iphone-shell .reflect-app .rx-section .memory-tags button { background: var(--bt-surface); }
+:root .iphone-shell .reflect-app .rx-section .life-primary { border-color: transparent; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); box-shadow: none; }
+:root .iphone-shell .reflect-app .rx-section .life-secondary { border-color: transparent; border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); box-shadow: none; }
+:root .iphone-shell .reflect-app .rx-section .life-secondary.commit-add { background: var(--bt-surface); }
+:root .iphone-shell .reflect-app .rx-section .life-text-button { color: var(--bt-ink); }
+:root .iphone-shell .reflect-app .rx-section .memory-stage ol { border-left-color: var(--rx-lilac); }
+:root .iphone-shell .reflect-app .rx-section .memory-stage li button { border-radius: 16px; background: var(--bt-surface); }
+:root .iphone-shell .reflect-app .rx-section .memory-dot { background: var(--bt-primary); box-shadow: 0 0 0 3px var(--bt-canvas); }
+
+/* Thư đang khoá kiểu phong thư: màu đào nhạt, tiêu đề chữ có chân, thanh quãng đường từ ngày viết tới ngày mở. */
+:root .iphone-shell .reflect-app .rx-envelopes { display: grid; gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+:root .iphone-shell .reflect-app .rx-envelopes > li { position: relative; display: grid; gap: 4px; padding: 14px 16px 16px; overflow: hidden; border-radius: var(--bt-r); background: var(--rx-peach); color: var(--rx-ink); }
+:root .iphone-shell .reflect-app .rx-envelopes > li::after { content: ""; position: absolute; top: -46px; left: 50%; width: 120px; height: 120px; border-radius: 22px; z-index: 0; background: rgb(255 255 255 / .28); transform: translateX(-50%) rotate(45deg); pointer-events: none; }
+:root .iphone-shell .reflect-app .rx-envelopes > li > * { position: relative; z-index: 1; }
+:root .iphone-shell .reflect-app .rx-envelope-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+:root .iphone-shell .reflect-app .rx-envelopes .rx-round { background: rgb(255 255 255 / .7); color: #18181B; }
+:root .iphone-shell .reflect-app .rx-envelopes .rx-chip { background: rgb(255 255 255 / .7); color: #18181B; }
+:root .iphone-shell .reflect-app .rx-envelopes strong { font-family: var(--rx-serif); font-size: 1.125rem; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+:root .iphone-shell .reflect-app .rx-envelopes small { font-size: .75rem; opacity: .75; }
+:root .iphone-shell .reflect-app .rx-journey { display: block; height: 6px; margin-top: 8px; overflow: hidden; border-radius: var(--bt-pill); background: rgb(24 24 27 / .1); }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .reflect-app .rx-journey { background: rgb(255 255 255 / .14); }
+:root .iphone-shell .reflect-app .rx-journey i { display: block; height: 100%; border-radius: inherit; background: var(--rx-ink); }
+
+/* Nhịp tổng kết kiểu Weekly Rhythm của Calm: thẻ trắng, số tuần chữ có chân, 8 cột viên (đã tổng kết: xanh bạc hà cao). */
+:root .iphone-shell .reflect-app .rx-rhythm { display: grid; gap: 14px; margin: 0 0 14px; padding: 16px 16px 14px; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); }
+:root .iphone-shell .reflect-app .rx-rhythm-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 10px; }
+:root .iphone-shell .reflect-app .rx-rhythm-head span { grid-column: 1 / -1; color: var(--bt-muted); font-size: .625rem; font-weight: 800; letter-spacing: .07em; }
+:root .iphone-shell .reflect-app .rx-rhythm-head strong { font-family: var(--rx-serif); font-size: 1.75rem; line-height: 1.1; font-weight: 600; }
+:root .iphone-shell .reflect-app .rx-rhythm-head strong small { margin-left: 4px; font-family: inherit; font-size: .9375rem; color: var(--bt-muted); }
+:root .iphone-shell .reflect-app .rx-rhythm-head em { padding: 4px 10px; border-radius: var(--bt-pill); background: var(--rx-mint); color: var(--rx-ink); font-style: normal; font-size: .6875rem; font-weight: 800; }
+:root .iphone-shell .reflect-app .rx-rhythm-bars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; height: 92px; }
+:root .iphone-shell .reflect-app .rx-rhythm-bars > span { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 4px; height: 100%; min-width: 0; }
+:root .iphone-shell .reflect-app .rx-rhythm-bars i { align-self: end; width: 100%; height: 28%; border-radius: 10px; background: var(--bt-surface-2); }
+:root .iphone-shell .reflect-app .rx-rhythm-bars > span[data-done] i { height: 100%; background: #5CCB98; }
+:root .iphone-shell .reflect-app .rx-rhythm-bars > span[data-current]:not([data-done]) i { background: var(--rx-sky); }
+:root .iphone-shell .reflect-app .rx-rhythm-bars small { font-size: .5625rem; color: var(--bt-muted); white-space: nowrap; }
+:root .iphone-shell .reflect-app .rx-rhythm-bars > span[data-current] small { font-weight: 800; color: var(--bt-ink); }
 
 /* Thư đến ngày mở, tuần cần tổng kết: thẻ màu nhạt nổi bật. */
 :root .iphone-shell .reflect-app .rx-ready { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 12px; padding: 14px 16px; border: 0; border-radius: var(--bt-r); color: var(--rx-ink); text-align: left; }
