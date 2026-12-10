@@ -7,8 +7,6 @@
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) :is(.wallet-genz, .wallet-genz-sheet).bento {
   --wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb(32 34 39 / .125), 0 10px 18px rgb(0 0 0 / .21);
 }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento { background: var(--bt-canvas); background-image: none; padding: 14px 16px 25px; --app-panel-radius: var(--bt-r); }
-:root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-page { gap: 14px; }
 
 /* Thanh đáy: viên đen nổi, mục đang mở là viên trắng có chữ, mục khác chỉ có biểu tượng. */
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wallet-os-navigation { bottom: 16px; gap: 10px; }
