@@ -52,6 +52,7 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
   const lunarToday = solarToLunar(today);
   const open = detail ? people.find(p => p.id === detail) ?? null : null;
   const next = nextCheckIn(people), week = weekAhead(dates, today);
+  const longToday = new Date(today + 'T12:00:00Z').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' }).replace(/^./, c => c.toLocaleUpperCase('vi-VN'));
 
   const savePerson = () => {
     if (!personForm) return;
@@ -80,57 +81,66 @@ export function PeopleWorkspace({ notify, initialQuick }: { notify: (message: st
   const editPerson = (view: PersonView) => setPersonForm({ id: view.id, ...view.person, bdDay: view.birthday ? String(view.birthday.date.dayOfMonth) : '', bdMonth: view.birthday ? String(view.birthday.date.month) : '', bdYear: view.birthday?.date.year ? String(view.birthday.date.year) : '', bdLunar: view.birthday?.date.lunar ?? false, error: '' });
 
   return <div className="mini-app-content life-app people-app">
-    {/* Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench): đầu trang, khối Đến lúc hỏi thăm, 7 ngày tới, thẻ từng người, thanh đáy. */}
+    {/* Bento Sống theo màn Kế hoạch của Color Bento (ScreenBench, MIT © 2026 ScreenBench): hàng chào, khối tím có tranh 3D,
+        dải ngày, lưới 2 cột (người cần hỏi thăm, dịp sắp tới, ba nút nhanh), hàng trắng cho từng người, thanh đáy viên đen. */}
     <header className="px-head bento">
-      <div><h2>Giữ liên lạc</h2><p>{people.length ? `${people.length} người · ${due.length ? `${due.length} người đến lúc hỏi thăm` : 'ai cũng đúng nhịp'}` : 'Chưa có ai trong danh sách'}</p></div>
-      <button type="button" className="px-add" aria-label={tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người'} onClick={() => tab === 'dates' ? setDateForm(blankDate()) : setPersonForm(blankPerson())}><Plus size={22} aria-hidden="true" /></button>
+      <span className="px-head-badge" aria-hidden="true"><Users size={20} /></span>
+      <div><h2>Giữ liên lạc</h2><p>{longToday} · {lunarToday.day}/{lunarToday.month} âm lịch</p></div>
+      <button type="button" className="px-add" aria-label={tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người'} onClick={() => tab === 'dates' ? setDateForm(blankDate()) : setPersonForm(blankPerson())}><Plus size={21} aria-hidden="true" /></button>
     </header>
 
-    <section className="px-now bento" data-due={next?.due || undefined} aria-labelledby="people-now-title">
-      <span className="px-kicker">{next?.due ? 'ĐẾN LÚC HỎI THĂM' : next ? 'SẮP TỚI LƯỢT' : 'GIỮ LIÊN LẠC'}</span>
-      {next ? <>
-        <div className="px-now-person">
-          <span className="px-avatar" aria-hidden="true">{initialsOf(next.view.person.name)}</span>
-          <div><h3 id="people-now-title">{next.view.person.name}</h3><p>{RELATION_LABELS[next.view.person.relation]} · {next.due ? lastText(next.view) : `còn ${next.daysLeft} ngày tới lượt`} · {cycleLabel(next.view.person.cycleDays).toLowerCase()}</p></div>
-        </div>
-        <div className="px-pair">
-          {next.view.person.phone ? <a href={`tel:${phoneOf(next.view.person.phone)}`}><Phone size={16} aria-hidden="true" />Gọi</a> : <button type="button" onClick={() => setDetail(next.view.id)}>Xem</button>}
-          <span className="px-knot" aria-hidden="true"><Check size={13} strokeWidth={3} /></span>
-          <button type="button" onClick={() => setLog({ view: next.view, kind: 'call', day: today, note: '' })}>Đã liên lạc</button>
-        </div>
-        {next.others > 0 && <small className="px-more">Và {next.others} người khác cũng đến lúc hỏi thăm.</small>}
-      </> : <>
-        <h3 id="people-now-title">{people.length ? 'Ai cũng đúng nhịp' : 'Những người bạn muốn giữ liên lạc'}</h3>
-        <p>{people.length ? 'Chưa ai đặt chu kỳ hỏi thăm. Mở một người để chọn bao lâu hỏi thăm một lần.' : 'Thêm bố mẹ, anh chị em, bạn thân… App nhắc khi đến lúc, không tự gửi gì.'}</p>
-        {!people.length && <button type="button" className="px-cta" onClick={() => setPersonForm(blankPerson())}><Plus size={16} aria-hidden="true" />Thêm người</button>}
-      </>}
-      <span className="px-now-art" aria-hidden="true"><img src="/record-art/calendar-desk-v1.webp" alt="" decoding="async" /></span>
+    <section className="px-hero bento" aria-labelledby="people-now-title">
+      <div className="px-hero-text">
+        <h3 id="people-now-title">{!next ? (people.length ? <>Ai cũng<br />đúng nhịp</> : <>Thêm người<br />thân đầu tiên</>) : next.due ? <>Hỏi thăm<br />{next.view.person.name}</> : <>Sắp tới lượt<br />{next.view.person.name}</>}</h3>
+        <p>{!next ? (people.length ? 'Chưa ai đặt chu kỳ hỏi thăm.' : 'Bố mẹ, anh chị em, bạn thân… App nhắc khi đến lúc, không tự gửi gì.') : next.due ? `${lastText(next.view)} · ${cycleLabel(next.view.person.cycleDays).toLowerCase()}` : `Còn ${next.daysLeft} ngày · ${cycleLabel(next.view.person.cycleDays).toLowerCase()}`}</p>
+        {people.length > 0 ? <span className="px-stack" aria-label={due.length ? `${due.length} người đến lúc hỏi thăm` : `${people.length} người`}>
+          {(due.length ? due : people).slice(0, 3).map(view => <span key={view.id} aria-hidden="true">{initialsOf(view.person.name)}</span>)}
+          {(due.length || people.length) > 3 && <span className="px-stack-more" aria-hidden="true">+{(due.length || people.length) - 3}</span>}
+        </span> : <button type="button" className="px-cta" onClick={() => setPersonForm(blankPerson())}><Plus size={16} aria-hidden="true" />Thêm người</button>}
+      </div>
+      <img className="px-hero-art" src="/record-art/calendar-desk-v1.webp" alt="" aria-hidden="true" decoding="async" />
     </section>
 
     {tab === 'people' && <section aria-label="Mọi người" className="people-section px-section bento">
-      <p className="px-today-line">Hôm nay {shortDate(today)} · {lunarToday.day}/{lunarToday.month} âm lịch</p>
-      <div className="px-week" role="list" aria-label="7 ngày tới">{week.map(cell => <span role="listitem" key={cell.day} data-today={cell.today || undefined} data-mark={cell.marks.length > 0 || undefined} aria-label={`${cell.label} ${shortDate(cell.day)}${cell.marks.length ? ': ' + cell.marks.join(', ') : ''}`}><small>{cell.label}</small><b>{cell.number}</b>{cell.marks.length > 0 && <i aria-hidden="true" />}</span>)}</div>
-      {soon.length > 0 && <>
-        <div className="px-subhead"><h3>Ngày sắp tới</h3>{soon.length > 3 && <button type="button" onClick={() => setTab('dates')}>Xem cả {soon.length}<ChevronRight size={14} aria-hidden="true" /></button>}</div>
-        <ul className="px-dates">{soon.slice(0, 3).map(view => <DateTile key={view.id} view={view} onOpen={() => editDate(view)} />)}</ul>
-      </>}
-      {people.length > 0 && <div className="px-subhead"><h3>Mọi người</h3><span>{due.length ? `${due.length} cần hỏi thăm` : 'Đúng nhịp'}</span></div>}
-      <ul className="px-grid">{people.map(view => {
-        const cycle = cycleProgress(view);
-        return <li key={view.id} className="px-tile" data-tone={TILE_TONE[view.person.relation]} data-due={view.due || undefined}>
-          <button type="button" className="px-tile-open" onClick={() => setDetail(view.id)}>
-            <span className="px-avatar" aria-hidden="true">{initialsOf(view.person.name)}</span>
-            <strong>{view.person.name}</strong>
-            <small>{RELATION_LABELS[view.person.relation]}{view.due ? ' · đến lúc hỏi thăm' : ''}</small>
-            {view.birthday && view.birthday.daysLeft <= 30 && <small className="px-bday">Sinh nhật {view.birthday.label.toLowerCase()}</small>}
-            <span className="px-cycle"><span className="px-cycle-bar" aria-hidden="true"><i style={{ width: `${Math.round((cycle.ratio ?? 0) * 100)}%` }} /></span><small>{cycle.text}</small></span>
-          </button>
-          <div className="px-tile-actions">
-            <button type="button" aria-label={`Ghi đã liên lạc với ${view.person.name}`} onClick={() => setLog({ view, kind: 'call', day: today, note: '' })}><Check size={17} strokeWidth={2.6} aria-hidden="true" /></button>
-            {view.person.phone && <><a aria-label={`Gọi ${view.person.name}`} href={`tel:${phoneOf(view.person.phone)}`}><Phone size={16} aria-hidden="true" /></a><a aria-label={`Nhắn tin cho ${view.person.name}`} href={`sms:${phoneOf(view.person.phone)}`}><MessageCircle size={16} aria-hidden="true" /></a></>}
+      <div className="px-week" role="list" aria-label="7 ngày tới">{week.map(cell => <span role="listitem" key={cell.day} data-today={cell.today || undefined} aria-label={`${cell.label} ${shortDate(cell.day)}${cell.marks.length ? ': ' + cell.marks.join(', ') : ''}`}><small>{cell.label}</small><b>{cell.number}</b>{cell.marks.length > 0 && <i aria-hidden="true" />}</span>)}</div>
+
+      {(next || soon.length > 0) && <>
+        <div className="px-subhead"><h3>Người thân</h3>{people.length > 0 && <span>Đúng nhịp {people.length - due.length}/{people.length}</span>}</div>
+        <div className="px-bento">
+          {next ? <button type="button" className="px-feature" data-due={next.due || undefined} onClick={() => setDetail(next.view.id)}>
+            <span className="px-tag">{RELATION_LABELS[next.view.person.relation]}</span>
+            <strong>{next.view.person.name}</strong>
+            <small>{next.view.last === null ? 'Chưa ghi lần liên lạc nào' : `Lần cuối ${next.view.daysSince === 0 ? 'hôm nay' : `${next.view.daysSince} ngày trước`}`}<br />{cycleLabel(next.view.person.cycleDays)}</small>
+            <span className="px-feature-foot"><span className="px-mini-avatar" aria-hidden="true">{initialsOf(next.view.person.name)}</span><span><small>{next.due ? 'Đến lúc hỏi thăm' : 'Lượt kế tiếp'}</small><b>{next.due ? (next.view.last === null ? 'Chưa hỏi thăm' : next.view.overdueDays ? `Quá ${next.view.overdueDays} ngày` : 'Đúng hôm nay') : `Còn ${next.daysLeft} ngày`}</b></span></span>
+          </button> : <button type="button" className="px-feature" onClick={() => setPersonForm(blankPerson())}><span className="px-tag">Bắt đầu</span><strong>Thêm người thân</strong><small>Chọn bao lâu muốn hỏi thăm một lần.</small></button>}
+          {soon[0] ? <button type="button" className="px-event" data-kind={soon[0].date.kind} onClick={() => editDate(soon[0]!)}>
+            <span className="px-tag">{DATE_LABELS[soon[0].date.kind]}</span>
+            <strong>{soon[0].date.title}</strong>
+            <small>{shortDate(soon[0].next)}{soon[0].date.lunar ? ` · ${dateText(soon[0].date)}` : ''}<br />{soon[0].label}</small>
+          </button> : <button type="button" className="px-event" onClick={() => { setTab('dates'); setDateForm(blankDate()); }}><span className="px-tag">Ngày quan trọng</span><strong>Thêm một dịp</strong><small>Sinh nhật, ngày giỗ, kỷ niệm…</small></button>}
+          <div className="px-quick" role="group" aria-label={next ? `Liên lạc nhanh với ${next.view.person.name}` : 'Liên lạc nhanh'}>
+            {next?.view.person.phone ? <><a aria-label={`Gọi ${next.view.person.name}`} href={`tel:${phoneOf(next.view.person.phone)}`}><Phone size={19} aria-hidden="true" /></a><a aria-label={`Nhắn tin cho ${next.view.person.name}`} href={`sms:${phoneOf(next.view.person.phone)}`}><MessageCircle size={19} aria-hidden="true" /></a></>
+              : <button type="button" aria-label={next ? `Xem ${next.view.person.name}` : 'Thêm người'} onClick={() => next ? setDetail(next.view.id) : setPersonForm(blankPerson())}>{next ? <ChevronRight size={20} aria-hidden="true" /> : <Plus size={19} aria-hidden="true" />}</button>}
+            <button type="button" aria-label={next ? `Ghi đã liên lạc với ${next.view.person.name}` : 'Thêm ngày quan trọng'} onClick={() => next ? setLog({ view: next.view, kind: 'call', day: today, note: '' }) : setDateForm(blankDate())}>{next ? <Check size={20} strokeWidth={2.6} aria-hidden="true" /> : <CalendarHeart size={19} aria-hidden="true" />}</button>
           </div>
+        </div>
+      </>}
+
+      {people.filter(view => view.id !== next?.view.id).length > 0 && <ul className="px-rows">{people.filter(view => view.id !== next?.view.id).map(view => {
+        const cycle = cycleProgress(view);
+        return <li key={view.id} className="px-row" data-tone={TILE_TONE[view.person.relation]}>
+          <button type="button" className="px-row-open" onClick={() => setDetail(view.id)}>
+            <span className="px-row-avatar" aria-hidden="true">{initialsOf(view.person.name)}</span>
+            <span className="px-row-text"><strong>{view.person.name} · {RELATION_LABELS[view.person.relation]}</strong><small>{view.last === null ? `Chưa liên lạc · ${cycleLabel(view.person.cycleDays).toLowerCase()}` : `${lastText(view)} · ${cycle.text}`}</small></span>
+          </button>
+          {view.due ? <button type="button" className="px-pill" onClick={() => setLog({ view, kind: 'call', day: today, note: '' })} aria-label={`Ghi đã liên lạc với ${view.person.name}`}>Hỏi thăm</button>
+            : <span className="px-row-note">{view.person.cycleDays && view.daysSince !== null ? `Còn ${view.person.cycleDays - view.daysSince} ngày` : 'Không nhắc'}</span>}
         </li>;
-      })}</ul>
+      })}</ul>}
+      {soon.length > 1 && <>
+        <div className="px-subhead"><h3>Ngày sắp tới</h3><button type="button" onClick={() => setTab('dates')}>Tất cả<ChevronRight size={14} aria-hidden="true" /></button></div>
+        <ul className="px-dates">{soon.slice(1, 4).map(view => <DateTile key={view.id} view={view} onOpen={() => editDate(view)} />)}</ul>
+      </>}
     </section>}
 
     {tab === 'dates' && <section aria-label="Ngày quan trọng" className="people-section">
