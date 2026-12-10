@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { SPRINGS, css, springAt, springLinear } from '../scripts/motion-springs.mjs';
 import { balanceRanges, balanceSeries, forecastBars, shortMoney, sparkPath } from '../lib/wallet-widget.ts';
 import { agendaNowY } from '../lib/day-blocks.ts';
@@ -268,7 +268,7 @@ test('Widget và thẻ Motionary có bản sáng: giao diện sáng nền giấy
   assert.ok(cards.includes(`${dark} .mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#3A3C45,#1C1D22)}`));
 });
 
-test('Ví · Dự tính 7 ngày: cột 7 ngày chỉ dựa trên số dư và lịch thu chi đã nhập', () => {
+test('Bento Sống · Ví: cột dự tính 7 ngày chỉ dựa trên số dư và lịch thu chi đã nhập', () => {
   const projection = [{ day: '2026-12-05', balance: 9_000_000 }, { day: '2026-12-09', balance: 8_350_000 }, { day: '2026-12-10', balance: 23_350_000 }];
   const f = forecastBars(12_500_000, projection, '2026-12-03');
   assert.deepEqual(f.bars.map(b => b.day.slice(5)), ['12-04', '12-05', '12-06', '12-07', '12-08', '12-09', '12-10']);
@@ -284,29 +284,32 @@ test('Ví · Dự tính 7 ngày: cột 7 ngày chỉ dựa trên số dư và l�
   assert.equal(shortMoney(650_000), '650k'); assert.equal(shortMoney(-2_000_000), '−2'); assert.equal(shortMoney(12_540_000), '12,5');
 });
 
-test('Ví · bản kết hợp: giữ khung viền Gen Z cũ, chỉ đổi Tiền thực có, Dự tính 7 ngày, Sắp đến hạn và thanh đáy', () => {
-  const css = src('app/wallet-home-cards.css'), cards = src('components/wallet-home-cards.tsx'), wallet = src('components/wallet-workspace.tsx');
-  for (const f of [css, cards]) assert.match(f, /ScreenBench/);
-  assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/);
-  for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /wallet-genz\.css";\n\s*import "(\.\/|\.\.\/app\/)wallet-home-cards\.css";/, file);
-  assert.ok(!existsSync(new URL('../app/bento.css', import.meta.url)) && !existsSync(new URL('../components/wallet-bento.tsx', import.meta.url)), 'bỏ bộ Bento toàn trang');
-  // Khung viền, bóng dán và bảng màu cũ: không ghi đè --wg-*, thẻ mới dùng chính bóng dán cũ.
-  assert.doesNotMatch(css, /--wg-[a-z-]+\s*:/); assert.doesNotMatch(css, /--bt-/);
-  assert.match(css, /\.wh-card \{[^}]*border: 1px solid #20222740;[^}]*box-shadow: var\(--wg-card-shadow\);/);
-  assert.match(css, /\.wallet-os-dock \{ display: flex;[^}]*border: 1px solid var\(--wg-line\);[^}]*background: var\(--wg-paper\); box-shadow: var\(--wg-card-shadow\);/);
-  assert.match(css, /\.wallet-os-dock > button\[aria-current="page"\] \{[^}]*background: var\(--wg-yellow\);/);
+test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, nút và thanh đáy theo mẫu', () => {
+  const tokens = src('app/bento.css'), css = src('app/wallet-bento.css'), top = src('components/wallet-bento.tsx'), wallet = src('components/wallet-workspace.tsx');
+  for (const f of [tokens, css, top]) assert.match(f, /ScreenBench/);
+  assert.match(tokens, /MIT License, Copyright \(c\) 2026 ScreenBench/);
+  assert.match(tokens, /\.bento \{[^}]*--bt-canvas: #ECEBE7;[^}]*--bt-accent: #D8EE2E;/);
+  assert.match(tokens, /html\[data-theme="dark"\] \.iphone-shell\) \.bento \{[^}]*--bt-canvas: #111113;/);
+  for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /wallet-genz\.css";\n\s*import "(\.\/|\.\.\/app\/)bento\.css";\n\s*import "(\.\/|\.\.\/app\/)wallet-bento\.css";/, file);
+  // Bảng màu cũ của Ví nối vào quy chuẩn Bento, mạnh hơn khối giao diện tối cũ.
+  assert.match(css, /:root \.iphone-shell :is\(\.wallet-genz, \.wallet-genz-sheet\)\.bento \{[^}]*--wg-paper: var\(--bt-surface\);[^}]*--wg-card-shadow: none;/);
+  assert.match(css, /\.wallet-os-dock \{ display: flex;[^}]*border-radius: var\(--bt-pill\); background: var\(--bt-dock\);/);
   assert.match(css, /\.wallet-os-dock > button\[aria-current="page"\] > span \{ position: static;/, 'mục đang mở có chữ');
-  assert.match(css, /animation: wh-grow/); assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html\[data-reduce-motion="true"\]/);
-  // Phần còn lại của Ví giữ như cũ: khối vàng, tranh bàn học, nút tìm kiếm và điều khiển nổi, không lớp bento.
-  assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz"/);
-  assert.match(wallet, /<section className="wallet-os-balance">/); assert.match(wallet, /<WalletDeskArt\/><WalletSticker\/>/);
-  assert.match(wallet, /<div className="wallet-os-tools" role="group" aria-label="Công cụ Ví">/);
-  assert.doesNotMatch(wallet, /bento|LiveBalanceWidget|wallet-os-priority/);
-  // Khối Tiền thực có gánh đủ nút ghi chi, ghi thu, dành riêng, sửa số dư.
-  assert.match(wallet, /<WalletBalanceCard balance=\{s\.budget\.balance\} hidden=\{privateAmounts\}/);
+  assert.match(css, /animation: wb-grow/); assert.match(css, /prefers-reduced-motion: no-preference/);
+  // Viền ngoài thẻ giữ kiểu Ví cũ: nét mảnh, vòng cắt trắng, bóng dán; cả bốn phần mới và thanh đáy.
+  assert.match(css, /--wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb\(32 34 39 \/ \.125\), 0 10px 18px/);
+  const frame = css.match(/:is\(\.wb-balance, \.wb-forecast, \.wb-due, \.wallet-os-dock,[^{]*\{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
+  assert.ok(frame, 'quy tắc viền ngoài thẻ');
+  for (const card of ['.wallet-genz-tool-grid > button', '.wallet-genz-mini-apps > button', '.wallet-guide-shelf .wallet-genz-guide-card', '.wallet-control-grid > button']) assert.ok(frame[0].includes(card), card);
+  assert.ok(css.indexOf(frame[0]) > css.lastIndexOf('.wallet-os-dock { display: flex;'), 'viền cũ đứng sau quy tắc bỏ viền của Bento');
+  // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm và điều khiển ở đầu trang.
+  assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento"/);
+  assert.match(wallet, /<WalletBentoTop balance=\{s\.budget\.balance\} hidden=\{privateAmounts\}/);
   assert.match(wallet, /onExpense=\{\(\)=>\{open\('cash'\);edit\('expense'\);\}\} onIncome=\{\(\)=>\{open\('cash'\);edit\('income'\);\}\}/);
   assert.match(wallet, /onReserve=\{\(\)=>\{open\('budget'\);edit\('reserve'\);\}\}/);
   assert.match(wallet, /onEditBalance=\{\(\)=>edit\('balance'\)\}/);
-  assert.match(wallet, /\{s\.budget\.balance!==null&&<WalletForecastCard /); assert.match(wallet, /<WalletDueCard today=\{today\} due=\{dueLines\}/);
-  assert.match(cards, /Nhập số tiền hiện có/); assert.match(cards, /Chưa có khoản cần đối chiếu/); assert.match(cards, /Dự tính còn thiếu tiền/);
+  assert.match(wallet, /<WalletBentoTools onSearch=/);
+  assert.doesNotMatch(wallet, /wallet-os-tools/);
+  assert.match(top, /aria-label="Trung tâm điều khiển Ví"/); assert.match(top, /aria-label="Tìm kiếm trong Ví"/);
+  assert.match(top, /Nhập số tiền hiện có/); assert.match(top, /Chưa có khoản cần đối chiếu/);
 });

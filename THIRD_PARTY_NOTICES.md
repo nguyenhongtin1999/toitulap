@@ -33,8 +33,8 @@ SOFTWARE.
 
 ## ScreenBench
 
-Bố cục bốn phần của Ví (Tiền thực có, Dự tính 7 ngày, Sắp đến hạn, thanh đáy) trong `app/wallet-home-cards.css`,
-`components/wallet-home-cards.tsx` và phần cột dự tính trong `lib/wallet-widget.ts` mượn bố cục Color Bento và Soft Wallet của
+Bộ quy chuẩn Bento Sống và giao diện Ví mới trong `app/bento.css`, `app/wallet-bento.css`, `components/wallet-bento.tsx`
+và phần cột dự tính trong `lib/wallet-widget.ts` dựng theo hệ thiết kế Color Bento và Soft Wallet của
 https://github.com/xintu1314/screenbench (chỉ dùng các hệ miễn phí trong repo).
 
 ```

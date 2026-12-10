@@ -1,0 +1,19 @@
+/* Bento Sống: bộ quy chuẩn thiết kế mới của Tôi Tự Lập (đang thử trên Ví).
+   Dựng theo ScreenBench · Color Bento và Soft Wallet (https://github.com/xintu1314/screenbench),
+   MIT License, Copyright (c) 2026 ScreenBench. Khối màu bo lớn, không đổ bóng, chữ mực đậm, thanh đáy đen nổi. */
+.bento {
+  --bt-canvas: #ECEBE7; --bt-surface: #FFFFFF; --bt-surface-2: #F4F3F0; --bt-ink: #141416; --bt-muted: #5F5E5A; --bt-line: rgb(20 20 22 / .1);
+  --bt-primary: #141416; --bt-on-primary: #FFFFFF; --bt-accent: #D8EE2E; --bt-on-accent: #141416;
+  --bt-amber: #F2C063; --bt-sky: #A9CCF6; --bt-mint: #BFE8D2; --bt-lilac: #CFC7FA; --bt-lavender: #B9AEF6; --bt-peach: #F6C3A8;
+  --bt-on-color: #141416; --bt-on-color-muted: rgb(20 20 22 / .74);
+  --bt-danger: #B3261E; --bt-danger-soft: #FAD9D4; --bt-success: #1F6B45;
+  --bt-dock: #141416; --bt-dock-ink: #FFFFFF; --bt-dock-active: #FFFFFF; --bt-dock-active-ink: #141416;
+  --bt-r-sm: 16px; --bt-r: 24px; --bt-r-lg: 26px; --bt-pill: 999px;
+}
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .bento {
+  --bt-canvas: #111113; --bt-surface: #1F1F23; --bt-surface-2: #2A2A2F; --bt-ink: #F2F2EF; --bt-muted: #A3A39E; --bt-line: rgb(255 255 255 / .1);
+  --bt-primary: #F2F2EF; --bt-on-primary: #141416;
+  --bt-amber: #E3B04F; --bt-sky: #8DB8F0; --bt-mint: #9FD9BC; --bt-lilac: #B3A8F0; --bt-lavender: #A497F2; --bt-peach: #E8A98A;
+  --bt-danger: #FFB4A8; --bt-danger-soft: #4A2420; --bt-success: #8FD9B0;
+  --bt-dock: #26262B; --bt-dock-ink: #F2F2EF; --bt-dock-active: var(--bt-accent); --bt-dock-active-ink: #141416;
+}
