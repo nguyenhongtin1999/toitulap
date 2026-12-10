@@ -36,8 +36,8 @@ type PageProps = {
 
 function Brand() {
   return <span className="onboarding-brand" role="img" aria-label="Tôi Tự Lập"><span className="app-utility-wordmark" aria-hidden="true">
-    <span className="app-utility-logo app-utility-logo-light"><Image src="/toi-tu-lap-logo-v4-light.webp" alt="" width={720} height={240} loading="eager" unoptimized /></span>
-    <span className="app-utility-logo app-utility-logo-dark"><Image src="/toi-tu-lap-logo-v4-dark.webp" alt="" width={720} height={240} loading="eager" unoptimized /></span>
+    <span className="app-utility-logo app-utility-logo-light"><Image src="/toi-tu-lap-logo-v5-light.webp" alt="" width={720} height={240} loading="eager" unoptimized /></span>
+    <span className="app-utility-logo app-utility-logo-dark"><Image src="/toi-tu-lap-logo-v5-dark.webp" alt="" width={720} height={240} loading="eager" unoptimized /></span>
   </span></span>;
 }
 
