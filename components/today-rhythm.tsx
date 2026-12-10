@@ -18,16 +18,23 @@ const questionLabel=(id:string)=>({breakfast:'Bữa sáng',lunch:'Bữa trưa',d
 const shortDate=(day:string)=>new Intl.DateTimeFormat('vi-VN',{day:'numeric',month:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(day+'T12:00:00+07:00'));
 
 export function RhythmHeader({context,preview,dateLabel,revision,onPreview,onSettings,onRefresh}:{context:RhythmContext;preview:string|null;dateLabel:string;revision:number;onPreview:(phase:string|null)=>void;onSettings:()=>void;onRefresh:()=>void}){
+ return <section className="rhythm-intro" aria-label="Gợi ý theo nhịp 24 giờ">
+  <div className="rhythm-clockline"><span><Clock3 size={15}/><time dateTime={context.day+'T'+context.time+':00+07:00'}>{context.time}</time><small>Giờ Việt Nam · {dateLabel}</small></span><button onClick={onSettings} aria-label="Chỉnh giờ sinh hoạt"><Settings2 size={17}/><span>Giờ sinh hoạt</span></button></div>
+  <TodayBoldHero context={context} preview={preview} revision={revision} onRefresh={onRefresh}/>
+  <RhythmRail context={context} preview={preview} onPreview={onPreview}/>
+ </section>;
+}
+
+/** Dải khung giờ để xem thử gợi ý của khung khác; dùng chung cho đầu trang cũ và bản Bento Sống. */
+export function RhythmRail({context,preview,onPreview}:{context:RhythmContext;preview:string|null;onPreview:(phase:string|null)=>void}){
  const rail=useRef<HTMLDivElement>(null),[edges,setEdges]=useState({left:false,right:true});
  const measure=()=>{const el=rail.current;if(el)setEdges({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2});};
  useEffect(()=>{const el=rail.current;if(!el)return;measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();},[]);
  useEffect(()=>{const el=rail.current,chosen=el?.querySelector<HTMLElement>('button[aria-pressed="true"]');if(el&&chosen){const motion=window.matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.reduceMotion==='true';el.scrollTo({left:Math.max(0,chosen.offsetLeft-el.clientWidth/2+chosen.offsetWidth/2),behavior:motion?'instant':'smooth'});}measure();},[context.clockPhase,preview]);
- return <section className="rhythm-intro" aria-label="Gợi ý theo nhịp 24 giờ">
-  <div className="rhythm-clockline"><span><Clock3 size={15}/><time dateTime={context.day+'T'+context.time+':00+07:00'}>{context.time}</time><small>Giờ Việt Nam · {dateLabel}</small></span><button onClick={onSettings} aria-label="Chỉnh giờ sinh hoạt"><Settings2 size={17}/><span>Giờ sinh hoạt</span></button></div>
-  <TodayBoldHero context={context} preview={preview} revision={revision} onRefresh={onRefresh}/>
+ return <>
   <div className="rhythm-rail-wrap" data-left={edges.left||undefined} data-right={edges.right||undefined}><div ref={rail} className="rhythm-rail" role="group" aria-label="Xem gợi ý theo khung giờ" onScroll={measure}>{RHYTHM_PHASES.map(part=>{const selected=(preview||context.clockPhase)===part.id,Icon=phaseIcon(part.id);return <button key={part.id} aria-pressed={selected} onClick={()=>onPreview(part.id===context.clockPhase?null:part.id)}><Icon size={17} aria-hidden="true"/><span>{part.short}</span><b>{part.sample}</b>{part.id===context.clockPhase&&<i aria-label="Khung giờ hiện tại"/>}</button>;})}</div></div>
   {preview&&<button className="rhythm-back-now" onClick={()=>onPreview(null)}><Clock3 size={15}/>Về khung hiện tại<ChevronRight size={15}/></button>}
- </section>;
+ </>;
 }
 
 export function RhythmCountdownCard({countdown,onOpen}:{countdown:RhythmCountdown;onOpen:(action:DayAction)=>void}){
