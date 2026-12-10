@@ -1,6 +1,6 @@
 'use client';
 import { useState, type ChangeEvent } from 'react';
-import { BookHeart, Camera, ChevronRight, Lock, Mail, Plus, Scale, Search, Sparkles, X } from 'lucide-react';
+import { BookHeart, CalendarHeart, Camera, ChevronRight, Lightbulb, Lock, Mail, Plus, Search, Sparkles, X } from 'lucide-react';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { LifeDialog } from './life-dialog';
 import { monthlyRitual, ritualDue, yearEndGuide } from '../lib/review';
@@ -16,9 +16,16 @@ import { MEMORY_TAG_LABELS, draftDone, interviewState, memoryProfile, stageOf, t
 import { DECISION_TOPICS, allPhotoIds, decisionChange, decisions, letterChange, letters, memoryChange, memoryWhen, memoryYears, mondayOf, photoUrl, reflectToday, topicLabel, weekChange, weekToReview, weeks, withoutPhotos } from '../lib/reflect';
 import { addDays } from '../lib/health-records';
 import { dayKey } from '../lib/habits';
+import { reflectFocus, storyExcerpt } from '../lib/reflect-bento';
 
 type Tab = 'memories' | 'letters' | 'decisions' | 'weeks' | 'month' | 'year';
 const TABS: [Tab, string][] = [['memories', 'Ký ức'], ['letters', 'Thư tương lai'], ['decisions', 'Quyết định'], ['weeks', 'Tổng kết tuần'], ['month', 'Đầu tháng'], ['year', 'Nhìn lại năm']];
+// Ba nhóm cho thanh đáy: giữ ký ức, rút bài học, nhìn lại theo tháng và năm.
+const GROUPS: [string, string, Tab[]][] = [['keep', 'Ký ức', ['memories', 'letters']], ['learn', 'Bài học', ['decisions', 'weeks']], ['review', 'Nhìn lại', ['month', 'year']]];
+const GROUP_ICONS: Record<string, typeof BookHeart> = { keep: BookHeart, learn: Lightbulb, review: CalendarHeart };
+// Ảnh minh hoạ 3D (cùng bộ ảnh của app) và màu nhạt kiểu Calm cho từng phần.
+const ART: Record<Tab, string> = { memories: '/reflect-art/memory-v1.webp', letters: '/reflect-art/letter-v1.webp', decisions: '/reflect-art/decision-v1.webp', weeks: '/reflect-art/week-v1.webp', month: '/reflect-art/month-v1.webp', year: '/reflect-art/year-v1.webp' };
+const TONES: Record<Tab, string> = { memories: 'lilac', letters: 'peach', decisions: 'mint', weeks: 'sky', month: 'butter', year: 'rose' };
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}/${day.slice(0, 4)}`;
 const intOr = (raw: string) => raw.trim() ? Number(raw) : null;
 type MemoryForm = { id: string | null; title: string; story: string; year: string; month: string; day: string; approx: boolean; people: string; place: string; photos: string[]; tag: MemoryTag; draftId: string | null; error: string };
@@ -109,26 +116,70 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
   const openWeek = (monday: string) => { const w = reviews.find(r => r.monday === monday)?.review; setWeek({ monday, good: [...(w?.good ?? []), '', '', ''].slice(0, 3), notGood: w?.notGood ?? '', lesson: w?.lesson ?? '', nextFocus: w?.nextFocus ?? '' }); };
   const readLetter = reading ? [...mail.ready, ...mail.opened].find(l => l.id === reading) ?? null : null;
 
-  return <div className="mini-app-content life-app reflect-app">
-    <section className="reflect-hero">
-      <span className="habits-kicker">KÝ ỨC & BÀI HỌC</span>
-      <h2>{todays.memories.length ? `Ngày này năm ${todays.memories[0].data.year}` : 'Giữ lại điều đáng nhớ'}</h2>
-      <p>{todays.memories.length ? todays.memories[0].data.title : todays.letters.length ? `Có ${todays.letters.length} lá thư đã đến ngày mở.` : todays.decisions.length ? `${todays.decisions.length} quyết định đến hẹn nhìn lại.` : 'Ký ức, thư gửi chính mình, quyết định và bài học mỗi tuần.'}</p>
-    </section>
-    <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}{id === 'letters' && mail.ready.length > 0 && <small>{mail.ready.length}</small>}{id === 'decisions' && dec.due.length > 0 && <small>{dec.due.length}</small>}</button>)}</div>
+  const group = GROUPS.find(g => g[2].includes(tab))![0];
+  const longToday = new Date(today + 'T12:00:00Z').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC' }).toLocaleUpperCase('vi-VN');
+  const memoryCount = items.filter(i => i.kind === 'memory').length;
+  const focus = reflectFocus(todays);
+  const openLetter = (l: { id: string; writtenOn: string; letter: (typeof mail.ready)[number]['letter'] }) => { setTab('letters'); setReading(l.id); apply([letterChange(l.id, l.writtenOn, { ...l.letter, opened: true })], 'Đã mở thư.'); };
+  const openDecision = (r: (typeof dec.rows)[number]) => setDecision({ id: r.id, decidedOn: r.decidedOn, ...r.d, reviewOn: r.d.reviewOn ?? '', error: '' });
+  const newMemory = () => setMemory(blankMemory(today.slice(0, 4)));
+  const ADD: Partial<Record<Tab, [string, string, () => void]>> = {
+    memories: ['Cất một ký ức', 'Ký ức', newMemory],
+    letters: ['Viết thư cho tương lai', 'Viết thư', () => setLetter({ title: '', body: '', openOn: addDays(today, 365), error: '' })],
+    decisions: ['Ghi một quyết định', 'Quyết định', () => setDecision({ id: null, decidedOn: today, title: '', topic: 'work', decision: '', reason: '', expected: '', reviewOn: addDays(today, 90), reviewedOn: null, outcome: '', rating: null, lesson: '', error: '' })],
+    weeks: ['Tổng kết tuần này', 'Tuần này', () => openWeek(reviewWeek ?? mondayOf(today))],
+  };
+  const add = ADD[tab];
+  const tileInfo: Record<Tab, [number | null, string]> = {
+    memories: [memoryCount, 'ký ức đã cất'],
+    letters: [mail.sealed.length, mail.ready.length ? `thư đang khoá · ${mail.ready.length} đến ngày mở` : 'thư đang khoá'],
+    decisions: [dec.rows.length, dec.due.length ? `${dec.due.length} đến hẹn nhìn lại` : 'quyết định đã ghi'],
+    weeks: [reviews.length, reviewWeek ? 'tuần đã ghi · tuần này chưa' : 'tuần đã tổng kết'],
+    month: [null, 'Nhìn lại, ngân sách, hoá đơn, trọng tâm'],
+    year: [null, `Tiền bạc, dọn nhà, quà Tết, tầm nhìn ${Number(today.slice(0, 4)) + (today.slice(5) >= '12-15' ? 1 : 0)}`],
+  };
+  const hero = !focus ? { tag: 'HÔM NAY', title: 'Giữ lại điều đáng nhớ', text: 'Lần đầu đi làm, chuyến đi với bạn thân, bữa cơm ở nhà ngoại… Ghi lại khi còn nhớ rõ.', cta: 'Cất một ký ức', art: ART.memories, go: newMemory }
+    : focus.kind === 'letter' ? { tag: 'THƯ ĐÃ ĐẾN NGÀY MỞ', title: focus.item.letter.title, text: `Bạn viết ngày ${shortDate(focus.item.writtenOn)}${focus.more ? ` · thêm ${focus.more} thư` : ''}`, cta: 'Mở thư', art: ART.letters, go: () => openLetter(focus.item) }
+    : focus.kind === 'memory' ? { tag: `NGÀY NÀY NĂM ${focus.item.data.year}`, title: focus.item.data.title, text: focus.item.data.story ? storyExcerpt(focus.item.data.story) : [memoryWhen(focus.item.data), focus.item.data.place].filter(Boolean).join(' · '), cta: 'Đọc lại', art: ART.memories, go: () => setViewing(focus.item.id) }
+    : focus.kind === 'decision' ? { tag: 'ĐẾN HẸN NHÌN LẠI', title: focus.item.d.title, text: `${topicLabel(focus.item.d.topic)} · quyết định ngày ${shortDate(focus.item.decidedOn)}`, cta: 'Nhìn lại', art: ART.decisions, go: () => openDecision(focus.item) }
+    : { tag: 'CUỐI TUẦN', title: `Tổng kết tuần ${shortDate(focus.monday)}`, text: '5 phút: 3 điều làm tốt, 1 điều chưa tốt, 1 bài học.', cta: 'Viết tổng kết', art: ART.weeks, go: () => openWeek(focus.monday) };
 
-    {tab === 'memories' && <section className="life-records" aria-label="Ký ức">
+  return <div className="mini-app-content life-app reflect-app">
+    {/* Ký ức & bài học theo Color Bento và Calm (ScreenBench, MIT © 2026 ScreenBench): đầu trang có nhãn ngày và tiêu đề chữ có chân,
+        khối Hôm nay là tấm thiệp trắng xếp chồng trên nền chuyển màu nhạt kèm ảnh 3D, ô phần màu nhạt có ảnh, thẻ ký ức trắng
+        bo lớn, thanh đáy viên trắng nổi với nhóm đang mở là viên đen. */}
+    <header className="rx-head bento">
+      <div><span className="rx-kicker">{longToday}</span><h2>{GROUPS.find(g => g[0] === group)![1]}</h2></div>
+      {add && <button type="button" className="rx-add" aria-label={add[0]} onClick={add[2]}><Plus size={16} aria-hidden="true" />{add[1]}</button>}
+    </header>
+
+    <section className="rx-hero bento" aria-labelledby="reflect-now-title">
+      <img className="rx-hero-art" src={hero.art} alt="" aria-hidden="true" decoding="async" />
+      <div className="rx-note">
+        <span className="rx-note-tag">{hero.tag}</span>
+        <strong className="rx-note-title" id="reflect-now-title">{hero.title}</strong>
+        <p>{hero.text}</p>
+        <button type="button" className="rx-cta" onClick={hero.go}>{!focus && <Plus size={16} aria-hidden="true" />}{hero.cta}</button>
+      </div>
+    </section>
+
+    <div className="rx-tiles bento" role="tablist" aria-label="Phần">{TABS.filter(([id]) => GROUPS.find(g => g[0] === group)![2].includes(id)).map(([id, label]) => { const [n, caption] = tileInfo[id]; return <button type="button" role="tab" key={id} aria-selected={tab === id} data-tone={TONES[id]} onClick={() => setTab(id)}>
+      <span className="rx-tile-label">{label}</span>
+      <span className="rx-tile-value">{n !== null && <strong>{n}</strong>}<small>{caption}</small></span>
+      <img src={ART[id]} alt="" aria-hidden="true" decoding="async" />
+    </button>; })}</div>
+
+    {tab === 'memories' && <section className="life-records rx-section bento" aria-label="Ký ức">
       <MemoryModes mode={mode} onMode={setMode} badge={interviewState(items).drafts.length} />
       {mode === 'years' && items.some(i => i.kind === 'memory') && <label className="life-search price-search"><Search size={17} aria-hidden="true" /><input aria-label="Tìm ký ức" value={query} placeholder="Tên, người, nơi chốn…" onChange={e => setQuery(e.target.value)} /></label>}
       {mode === 'years' && <>
       <MemoryTagFilter items={items} tag={tagFilter} onTag={setTagFilter} />
-      {!query && !tagFilter && <OnThisDayCard items={items} today={today} onOpen={setViewing} />}
+      {!query && !tagFilter && focus?.kind !== 'memory' && <OnThisDayCard items={items} today={today} onOpen={setViewing} />}
       {!query && !tagFilter && <MemoryVisitCard items={items} today={today} onOpen={setViewing} />}
-      {shownYears.map(g => <div key={g.year}><h3 className="records-subhead">{g.year}</h3><ul className="memory-grid">{g.list.map(m => <li key={m.id}><button type="button" onClick={() => setViewing(m.id)}>
-        {m.data.photos[0] && canPhoto ? <img src={photoUrl(m.data.photos[0])} alt="" loading="lazy" /> : <span className="memory-placeholder" aria-hidden="true"><BookHeart size={22} /></span>}
-        <span><strong>{m.data.title}</strong><small>{memoryWhen(m.data)}{m.data.place ? ` · ${m.data.place}` : ''}</small></span></button></li>)}</ul></div>)}
+      {shownYears.map(g => <div key={g.year}><h3 className="rx-year">{g.year}</h3><ul className="rx-memories">{g.list.map((m, i) => <li key={m.id}><button type="button" onClick={() => setViewing(m.id)}>
+        {m.data.photos[0] && canPhoto ? <img src={photoUrl(m.data.photos[0])} alt="" loading="lazy" /> : <span className="rx-memory-cover" data-tone={['lilac', 'peach', 'mint', 'sky'][i % 4]} aria-hidden="true"><BookHeart size={22} /></span>}
+        <span className="rx-memory-body"><small>{memoryWhen(m.data)}{m.data.place ? ` · ${m.data.place}` : ''}</small><strong>{m.data.title}</strong>{m.data.story && <span>{storyExcerpt(m.data.story, 70)}</span>}</span></button></li>)}</ul></div>)}
       {!shownYears.length && <p className="commit-empty">{query || tagFilter ? 'Không thấy ký ức nào khớp.' : 'Lần đầu đi làm, chuyến đi với bạn thân, bữa cơm ở nhà ngoại… Ghi lại khi còn nhớ rõ.'}</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setMemory(blankMemory(today.slice(0, 4)))}><Plus size={17} aria-hidden="true" />Cất một ký ức</button>
       <MemoryPromptCard today={today} onWrite={p => setMemory(blankMemory('', p))} />
       <MemoryPrintButton items={items} today={today} notify={notify} />
       </>}
@@ -138,36 +189,35 @@ export function ReflectWorkspace({ notify, initialQuick, onOpenApp }: { notify: 
       {!canPhoto && <p className="life-caption">{space.member ? 'Muốn thêm ảnh, bật “Lưu vào tài khoản” bên dưới: ảnh được cất trong tài khoản của bạn trên Cloudflare.' : 'Đăng nhập và bật lưu vào tài khoản để thêm ảnh cho ký ức.'}</p>}
     </section>}
 
-    {tab === 'letters' && <section className="life-records" aria-label="Thư tương lai">
-      {mail.ready.map(l => <button type="button" key={l.id} className="letter-ready" onClick={() => { setReading(l.id); apply([letterChange(l.id, l.writtenOn, { ...l.letter, opened: true })], 'Đã mở thư.'); }}><Mail size={22} aria-hidden="true" /><span><strong>{l.letter.title}</strong><small>Viết ngày {shortDate(l.writtenOn)} · đã đến ngày mở</small></span><ChevronRight size={18} aria-hidden="true" /></button>)}
-      <ul className="commit-list">{mail.sealed.map(l => <li key={l.id}><div className="commit-main"><span><strong><Lock size={14} aria-hidden="true" /> {l.letter.title}</strong><small>Viết {shortDate(l.writtenOn)} · mở ngày {shortDate(l.letter.openOn)}</small></span><span className="due-chip" data-tone="later">Còn {l.daysLeft} ngày</span></div></li>)}</ul>
-      {mail.opened.length > 0 && <><h3 className="records-subhead">Đã mở</h3><ul className="records-plain">{mail.opened.map(l => <li key={l.id}><button type="button" onClick={() => setReading(l.id)}><span><strong>{l.letter.title}</strong><small>Viết {shortDate(l.writtenOn)} · mở {shortDate(l.letter.openOn)}</small></span><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul></>}
+    {tab === 'letters' && <section className="life-records rx-section bento" aria-label="Thư tương lai">
+      {mail.ready.map(l => <button type="button" key={l.id} className="rx-ready" data-tone="peach" onClick={() => openLetter(l)}><span className="rx-round" aria-hidden="true"><Mail size={18} /></span><span><strong>{l.letter.title}</strong><small>Viết ngày {shortDate(l.writtenOn)} · đã đến ngày mở</small></span><ChevronRight size={18} aria-hidden="true" /></button>)}
+      {mail.sealed.length > 0 && <ul className="rx-list">{mail.sealed.map(l => <li key={l.id}><span className="rx-round" aria-hidden="true"><Lock size={15} /></span><span className="rx-list-main"><strong>{l.letter.title}</strong><small>Viết {shortDate(l.writtenOn)} · mở ngày {shortDate(l.letter.openOn)}</small></span><span className="rx-chip">Còn {l.daysLeft} ngày</span></li>)}</ul>}
+      {mail.opened.length > 0 && <><h3 className="rx-year">Đã mở</h3><ul className="rx-list">{mail.opened.map(l => <li key={l.id}><button type="button" className="rx-list-open" onClick={() => setReading(l.id)}><span className="rx-round" aria-hidden="true"><Mail size={15} /></span><span className="rx-list-main"><strong>{l.letter.title}</strong><small>Viết {shortDate(l.writtenOn)} · mở {shortDate(l.letter.openOn)}</small></span><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul></>}
       {!mail.sealed.length && !mail.ready.length && !mail.opened.length && <p className="commit-empty">Viết cho chính mình của một năm sau: điều đang lo, điều đang mong. Thư khoá lại tới đúng ngày mới đọc được.</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setLetter({ title: '', body: '', openOn: addDays(today, 365), error: '' })}><Plus size={17} aria-hidden="true" />Viết thư cho tương lai</button>
       <p className="life-caption">Thư được khoá trong app tới ngày mở. Đây là thư cho chính bạn, không gửi cho ai.</p>
     </section>}
 
-    {tab === 'decisions' && <section className="life-records" aria-label="Quyết định">
+    {tab === 'decisions' && <section className="life-records rx-section bento" aria-label="Quyết định">
       <DecisionTopicStats items={items} />
       {dec.average !== null && <p className="life-caption">Bạn tự chấm các quyết định đã nhìn lại: trung bình {String(dec.average).replace('.', ',')}/5.</p>}
-      <ul className="commit-list">{dec.rows.map(r => <li key={r.id}><button type="button" className="commit-main" onClick={() => setDecision({ id: r.id, decidedOn: r.decidedOn, ...r.d, reviewOn: r.d.reviewOn ?? '', error: '' })}>
-        <span><strong>{r.d.title}</strong><small>{topicLabel(r.d.topic)} · {shortDate(r.decidedOn)} · {r.d.decision}</small>{r.d.reviewedOn && <small>Nhìn lại {shortDate(r.d.reviewedOn)}{r.d.rating ? ` · ${'★'.repeat(r.d.rating)}` : ''}{r.d.lesson ? ` · ${r.d.lesson}` : ''}</small>}</span>
-        {r.due ? <span className="due-chip" data-tone="today">Đến hẹn nhìn lại</span> : r.d.reviewOn && !r.d.reviewedOn ? <span className="due-chip" data-tone="later">Hẹn {shortDate(r.d.reviewOn)}</span> : null}</button></li>)}</ul>
+      {dec.rows.length > 0 && <ul className="rx-list">{dec.rows.map(r => <li key={r.id}><button type="button" className="rx-list-open" onClick={() => openDecision(r)}>
+        <span className="rx-list-main"><strong>{r.d.title}</strong><small>{topicLabel(r.d.topic)} · {shortDate(r.decidedOn)} · {r.d.decision}</small>{r.d.reviewedOn && <small>Nhìn lại {shortDate(r.d.reviewedOn)}{r.d.rating ? ` · ${'★'.repeat(r.d.rating)}` : ''}{r.d.lesson ? ` · ${r.d.lesson}` : ''}</small>}</span>
+        {r.due ? <span className="rx-chip" data-tone="now">Đến hẹn nhìn lại</span> : r.d.reviewOn && !r.d.reviewedOn ? <span className="rx-chip">Hẹn {shortDate(r.d.reviewOn)}</span> : null}</button></li>)}</ul>}
       {!dec.rows.length && <p className="commit-empty">Ghi lại một quyết định lớn: chọn gì, vì sao, mong điều gì. Hẹn ngày nhìn lại để biết mình đã đoán đúng đến đâu.</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setDecision({ id: null, decidedOn: today, title: '', topic: 'work', decision: '', reason: '', expected: '', reviewOn: addDays(today, 90), reviewedOn: null, outcome: '', rating: null, lesson: '', error: '' })}><Scale size={17} aria-hidden="true" />Ghi một quyết định</button>
     </section>}
 
-    {tab === 'weeks' && <section className="life-records" aria-label="Tổng kết tuần">
-      {reviewWeek && <button type="button" className="letter-ready" onClick={() => openWeek(reviewWeek)}><Sparkles size={22} aria-hidden="true" /><span><strong>Tổng kết tuần {shortDate(reviewWeek)}</strong><small>3 điều tốt, 1 điều chưa tốt, 1 bài học</small></span><ChevronRight size={18} aria-hidden="true" /></button>}
-      <ul className="commit-list">{reviews.map(w => <li key={w.id}><button type="button" className="commit-main" onClick={() => openWeek(w.monday)}><span><strong>Tuần {shortDate(w.monday)} – {shortDate(addDays(w.monday, 6))}</strong>{w.review.good.length > 0 && <small>Tốt: {w.review.good.join(' · ')}</small>}{w.review.lesson && <small>Bài học: {w.review.lesson}</small>}{w.review.nextFocus && <small>Tuần sau: {w.review.nextFocus}</small>}</span></button></li>)}</ul>
+    {tab === 'weeks' && <section className="life-records rx-section bento" aria-label="Tổng kết tuần">
+      {reviewWeek && <button type="button" className="rx-ready" data-tone="sky" onClick={() => openWeek(reviewWeek)}><span className="rx-round" aria-hidden="true"><Sparkles size={18} /></span><span><strong>Tổng kết tuần {shortDate(reviewWeek)}</strong><small>3 điều tốt, 1 điều chưa tốt, 1 bài học</small></span><ChevronRight size={18} aria-hidden="true" /></button>}
+      {reviews.length > 0 && <ul className="rx-list">{reviews.map(w => <li key={w.id}><button type="button" className="rx-list-open" onClick={() => openWeek(w.monday)}><span className="rx-list-main"><strong>Tuần {shortDate(w.monday)} – {shortDate(addDays(w.monday, 6))}</strong>{w.review.good.length > 0 && <small>Tốt: {w.review.good.join(' · ')}</small>}{w.review.lesson && <small>Bài học: {w.review.lesson}</small>}{w.review.nextFocus && <small>Tuần sau: {w.review.nextFocus}</small>}</span><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>}
       {!reviews.length && !reviewWeek && <p className="commit-empty">Cuối tuần dành 5 phút: 3 điều làm tốt, 1 điều chưa tốt, 1 bài học và trọng tâm tuần sau.</p>}
-      {!reviewWeek && <button type="button" className="life-secondary commit-add" onClick={() => openWeek(mondayOf(today))}><Plus size={17} aria-hidden="true" />Tổng kết tuần này</button>}
     </section>}
 
     {tab === 'month' && <MonthRitualPanel reflect={space} today={today} notify={notify} onOpenApp={onOpenApp} />}
     {tab === 'year' && <YearPanel reflect={space} today={today} notify={notify} onOpenApp={onOpenApp} />}
 
     <LifeSyncCard space={space} what="ký ức và bài học" stored="Ký ức, thư gửi tương lai, quyết định, tổng kết tuần, nghi thức đầu tháng và tổng kết cuối năm" notify={notify} offNote="Ảnh ký ức chỉ có trong tài khoản nên cũng sẽ bị xoá." beforeDisable={async () => { const ids = allPhotoIds(items); if (!ids.length) return; await removePhotos(ids); const r = space.apply(withoutPhotos(items)); if (!r.ok) throw new Error(r.reason); }} />
+
+    <nav className="rx-dock-wrap bento" aria-label="Nhóm"><div className="rx-dock">{GROUPS.map(([id, label, tabs]) => { const Icon = GROUP_ICONS[id]!; return <button type="button" key={id} aria-current={group === id ? 'page' : undefined} onClick={() => { if (group !== id) setTab(tabs[0]!); }}><Icon size={21} aria-hidden="true" /><span>{label}</span></button>; })}</div></nav>
 
     {open && <LifeDialog title={open.data.title} onClose={() => setViewing(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setViewing(null)}>Đóng</button><button type="button" className="life-primary" onClick={() => { setViewing(null); setMemory({ id: open.id, title: open.data.title, story: open.data.story, year: open.data.year === null ? '' : String(open.data.year), month: open.data.month === null ? '' : String(open.data.month), day: open.data.dayOfMonth === null ? '' : String(open.data.dayOfMonth), approx: open.data.approx, people: open.data.people, place: open.data.place, photos: open.data.photos, tag: tagOf(open.data), draftId: null, error: '' }); }}>Sửa</button></div>}>
       <p className="life-caption">{memoryWhen(open.data)}{open.data.place ? ` · ${open.data.place}` : ''}{open.data.people ? ` · cùng ${open.data.people}` : ''}</p>
