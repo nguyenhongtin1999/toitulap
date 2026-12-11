@@ -222,14 +222,13 @@ export function HouseRoomArt({space}:{space:HouseSpace}){
 const pillowPath='M30 34Q72 26 114 34Q120 62 114 90Q72 98 30 90Q24 62 30 34Z';
 const OBJECTS:Record<string,Art>={
  basket:{base:<>
-  <rect x="18" y="50" width="16" height="12" rx="4" fill={WOOD2}/><rect x="110" y="50" width="16" height="12" rx="4" fill={WOOD2}/>
-  <path d="M30 40H114L109 95Q108 100 103 100H41Q36 100 35 95Z" fill={LIME}/>
-  <path d="M28 34H116V44Q116 48 112 48H32Q28 48 28 44Z" fill="#e7efc6"/>
+  <rect x="65" y="16" width="14" height="10" rx="3" fill={WOOD2}/>
+  <path d="M36 36H108L104 95Q103 100 98 100H46Q41 100 40 95Z" fill={WOOD}/>
+  <rect x="30" y="26" width="84" height="13" rx="6.5" fill={WOOD2}/>
  </>,top:<>
-  <g fill={CREAM} stroke="none"><circle cx="22" cy="56" r="1.2"/><circle cx="30" cy="56" r="1.2"/><circle cx="114" cy="56" r="1.2"/><circle cx="122" cy="56" r="1.2"/></g>
-  <path d="M40 64L42 94M104 64L102 94" fill="none" stroke="#c9d88f" strokeWidth={1.6}/>
-  <rect x="58" y="60" width="28" height="18" rx="3" fill={WOOD} strokeWidth={1.6}/><rect x="62" y="64" width="20" height="10" rx="2" fill={CREAM} strokeWidth={1.2}/>
-  <path d="M34 41H110" fill="none" stroke="#c9d88f" strokeWidth={1.4} strokeDasharray="3 3"/>
+  <g fill="none" stroke="#c08f5c" strokeWidth={1.6}><path d="M40 54H104M41 70H103M42 86H102"/></g>
+  <g fill="none" stroke="#c08f5c" strokeWidth={1.6}>{[[44,96,40,54],[52,92,54,70],[44,96,70,86]].map(([a,b,y1,y2])=>Array.from({length:6},(_,i)=>a+i*((b-a)/5)).map(x=><path key={x+'-'+y1} d={`M${x} ${y1+3}V${y2-3}`}/>))}</g>
+  <rect x="44" y="42" width="12" height="6" rx="3" fill="#b9854f" strokeWidth={1.3}/><rect x="88" y="42" width="12" height="6" rx="3" fill="#b9854f" strokeWidth={1.3}/>
  </>},
  bookend:{base:<>
   <rect x="40" y="30" width="14" height="66" rx="2" fill={PEACH}/>
@@ -269,26 +268,27 @@ const OBJECTS:Record<string,Art>={
   <path d="M42 40V84" stroke="#ffffff" strokeWidth={3}/><path d="M54 21H90" stroke={WOOD2} strokeWidth={1.6}/>
  </>},
  'key-tray':{base:<>
-  <path d="M72 16L120 48V92Q120 99 113 99H31Q24 99 24 92V48Z" fill={WOOD}/>
+  <g transform="rotate(32 62 46)"><rect x="58" y="46" width="8" height="34" rx="2" fill={YEL}/><path d="M66 64H72V68H66ZM66 72H70V76H66Z" fill={YEL}/><circle cx="62" cy="36" r="12" fill={YEL}/></g>
+  <circle cx="88" cy="44" r="9" fill={LAV}/>
+  <rect x="22" y="62" width="100" height="14" rx="7" fill="#d6e8ff"/>
+  <path d="M26 72H118L112 94Q111 98 106 98H38Q33 98 32 94Z" fill={SKY}/>
  </>,top:<>
-  <path d="M72 27L110 52V86Q110 90 106 90H38Q34 90 34 86V52Z" fill="#f3dcbc" strokeWidth={1.5}/>
-  <circle cx="60" cy="62" r="7" fill="none" stroke={INK} strokeWidth={2}/>
-  <circle cx="54" cy="72" r="5.5" fill={YEL} strokeWidth={1.5}/><circle cx="54" cy="72" r="1.8" fill="#f3dcbc" strokeWidth={1}/>
-  <path d="M57 76L68 84L66.5 86L64.5 84.6L63.4 86.4L61.5 85L60.6 86.8L55 79Z" fill={YEL} strokeWidth={1.3}/>
-  <circle cx="68" cy="66" r="5" fill={SKY} strokeWidth={1.5}/><path d="M72 68L84 70L83.6 72.6L81.4 72.3L81 74.6L78.8 74.2L78.4 76.4L71.6 72Z" fill={SKY} strokeWidth={1.3}/>
-  <g strokeWidth={1.3}><circle cx="94" cy="62" r="5" fill="#cfd5e2"/><circle cx="96" cy="76" r="4.2" fill="#e9c46a"/></g>
+  <g transform="rotate(32 62 46)"><circle cx="62" cy="36" r="4.5" fill={CREAM} strokeWidth={1.4}/></g>
+  <path d="M71 40Q78 34 82 40" fill="none" strokeWidth={2}/>
+  <path d="M88 48C84 45 83 42 85 40.5C86.5 39.4 88 40.4 88 41.6C88 40.4 89.5 39.4 91 40.5C93 42 92 45 88 48Z" fill={PEACH} strokeWidth={1.2}/>
+  <rect x="30" y="65" width="84" height="7" rx="3.5" fill="#a7cdf6" strokeWidth={1.3}/>
+  <path d="M40 84H104" fill="none" stroke="#90b9ec" strokeWidth={2}/>
  </>},
  lamp:{base:<>
-  <path d="M50 84Q50 78 58 78H86Q94 78 94 84V94Q94 100 88 100H56Q50 100 50 94Z" fill={WOOD}/>
-  <circle cx="72" cy="48" r="30" fill={CREAM}/>
+  <rect x="30" y="86" width="84" height="12" rx="3" fill={PEACH}/>
+  <rect x="36" y="76" width="72" height="11" rx="3" fill={SKY}/>
+  <path d="M60 74Q60 66 66 66H78Q84 66 84 74V76H60Z" fill={WOOD}/>
+  <rect x="69" y="46" width="6" height="22" fill={WOOD2}/>
+  <path d="M54 16H90L102 48H42Z" fill={CREAM}/>
  </>,top:<>
-  <circle cx="72" cy="52" r="19" fill="#fff3c4" stroke="none"/>
-  <circle cx="72" cy="54" r="10" fill="#ffe7a3" stroke="none"/>
-  <path d="M53 33Q60 25 70 23" fill="none" stroke="#ffffff" strokeWidth={3.4}/>
-  <circle cx="72" cy="48" r="30" fill="none" strokeWidth={2}/>
-  <path d="M60 78H84" fill="none" strokeWidth={1.6}/>
-  <path d="M56 89H88" fill="none" stroke={WOOD2} strokeWidth={2}/>
-  <path d="M94 92Q108 92 110 100" fill="none" strokeWidth={1.8}/>
+  <g fill="none" stroke="#e8e0cf" strokeWidth={1.6}><path d="M60 16L54 48M66 16L63 48M72 16V48M78 16L81 48M84 16L90 48"/></g>
+  <path d="M42 48H102" fill="none" stroke="#ffe066" strokeWidth={3}/>
+  <path d="M44 91H100M48 81H96" fill="none" stroke="#ffffff" strokeWidth={2}/>
  </>},
  organizer:{base:<>
   <rect x="22" y="28" width="100" height="68" rx="7" fill={LAV}/>
@@ -315,19 +315,16 @@ const OBJECTS:Record<string,Art>={
   <rect x="44" y="66" width="56" height="10" rx="4" fill="#fbe7e3"/>
  </>,top:<g fill="none" stroke={STEM} strokeWidth={1.6}><path d="M70 62Q60 48 52 36M74 62Q84 48 92 34M72 60V24"/></g>},
  pot:{base:<>
-  <rect x="16" y="36" width="34" height="62" rx="7" fill={SKY}/>
-  <path d="M62 58H100L96 92H66Z" fill={PEACH}/>
-  <rect x="58" y="52" width="46" height="9" rx="4" fill="#fbe7e3"/>
-  <rect x="60" y="92" width="42" height="7" rx="3.5" fill="#efbdb4"/>
-  <path d="M110 74H130L127 98H113Z" fill={LAV}/>
-  <rect x="108" y="70" width="24" height="7" rx="3" fill="#ebe4ff"/>
-  <path d="M33 36C31 28 34 22 40 20C42 27 39 33 33 36Z" fill={LEAF}/>
-  <path d="M33 36C30 30 25 28 20 30C23 35 28 37 33 36Z" fill={LIME}/>
+  <rect x="102" y="34" width="8" height="34" rx="3" fill={WOOD}/>
+  <path d="M98 66H114L112 84Q106 92 100 84Z" fill="#cfd5e2"/>
+  <rect x="26" y="90" width="72" height="9" rx="4.5" fill="#efbdb4"/>
+  <path d="M34 46H90L84 88Q83 92 78 92H46Q41 92 40 88Z" fill={PEACH}/>
+  <rect x="28" y="36" width="68" height="14" rx="5" fill="#fbe7e3"/>
  </>,top:<>
-  <path d="M20 50H46M20 84H46" fill="none" stroke="#90b9ec" strokeWidth={2}/>
-  <ellipse cx="33" cy="36" rx="13" ry="2.6" fill="#9c7a5b" strokeWidth={1.2}/>
-  <path d="M70 74H92" fill="none" stroke="#e5a89d" strokeWidth={2}/>
-  <circle cx="81" cy="96" r="1.6" fill={INK} stroke="none"/>
+  <ellipse cx="62" cy="38" rx="30" ry="3" fill="#9c7a5b" strokeWidth={1.2}/>
+  <path d="M58 37C56 31 59 27 64 26C65 31 63 35 58 37Z" fill={LEAF} strokeWidth={1.3}/>
+  <path d="M44 64H80" fill="none" stroke="#e5a89d" strokeWidth={2.4}/>
+  <g fill={SKY} strokeWidth={1.2}><path d="M118 22C116 26 116 28 118 28C120 28 120 26 118 22Z"/><path d="M122 32C120 36 120 38 122 38C124 38 124 36 122 32Z"/></g>
  </>},
  print:{base:<>
   <rect x="32" y="14" width="80" height="86" rx="4" fill={WOOD}/>
@@ -340,15 +337,17 @@ const OBJECTS:Record<string,Art>={
   <circle cx="88" cy="38" r="6" fill="#f7a98f" strokeWidth={1.4}/>
  </>},
  throw:{base:<>
-  <rect x="34" y="24" width="76" height="48" rx="16" fill={LAV}/>
-  <rect x="40" y="64" width="64" height="20" rx="8" fill="#ebe4ff"/>
-  <rect x="20" y="50" width="24" height="42" rx="10" fill={LAV}/>
-  <rect x="100" y="50" width="24" height="42" rx="10" fill={LAV}/>
-  <rect x="36" y="90" width="7" height="10" rx="2" fill={WOOD2}/><rect x="101" y="90" width="7" height="10" rx="2" fill={WOOD2}/>
-  <path d="M76 24H100Q112 24 113 36L120 90H98L92 52Q88 36 76 34Z" fill={PEACH}/>
+  <rect x="22" y="42" width="90" height="44" rx="22" fill={SKY}/>
+  <ellipse cx="112" cy="64" rx="12" ry="22" fill="#d6e8ff"/>
  </>,top:<>
-  <g fill="none" stroke="#e5a89d" strokeWidth={2.4}><path d="M86 28L96 40L102 88M94 26L104 38L111 88"/></g>
-  <path d="M100 90V96M104 90V96M108 90V96M112 90V96M116 90V96" fill="none" strokeWidth={1.4}/>
+  <g fill="none" stroke={BLUE} strokeWidth={2.4}><path d="M44 43V85M80 43V85"/></g>
+  <g fill="none" stroke="#e5a89d" strokeWidth={2}><path d="M24 58H110M24 72H110"/></g>
+  <path d="M112 64m-3 0a3 3 0 1 1 3 3a6 6 0 1 1 -6 -6a9 9 0 1 1 9 9" fill="none" stroke="#90b9ec" strokeWidth={1.6}/>
+  <ellipse cx="112" cy="64" rx="12" ry="22" fill="none" strokeWidth={2}/>
+  <rect x="54" y="38" width="9" height="52" rx="3" fill={WOOD2} strokeWidth={1.6}/>
+  <rect x="90" y="38" width="9" height="52" rx="3" fill={WOOD2} strokeWidth={1.6}/>
+  <path d="M58 38Q76 18 94 38" fill="none" stroke={INK} strokeWidth={5.6}/><path d="M58 38Q76 18 94 38" fill="none" stroke={WOOD2} strokeWidth={3}/>
+  <g fill={YEL} strokeWidth={1.2}><rect x="55.5" y="60" width="6" height="7" rx="1.5"/><rect x="91.5" y="60" width="6" height="7" rx="1.5"/></g>
  </>},
  'towel-hook':{base:<>
   <rect x="16" y="22" width="11" height="18" rx="4" fill="#cfd5e2"/><rect x="117" y="22" width="11" height="18" rx="4" fill="#cfd5e2"/>
