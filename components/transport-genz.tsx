@@ -3,7 +3,7 @@ import {TRANSPORT_APPS,type TransportTool,type TransportView} from '../content/t
 
 /** Decorative objects extend the app's existing white-cut vector illustration system. */
 export function TransportToolArt({id}:{id:TransportTool}){
- return <img className="transport-genz-tool-art transport-photo-art" data-transport-art={id} src={'/transport-art/'+id+'-v1.webp'} alt="" aria-hidden="true" draggable={false} decoding="async"/>;
+ return <img className="transport-genz-tool-art transport-photo-art" data-transport-art={id} src={'/transport-art/'+id+'-v2.webp'} alt="" aria-hidden="true" draggable={false} decoding="async"/>;
 }
 
 /** Previous vector set, kept as a fallback reference. */
