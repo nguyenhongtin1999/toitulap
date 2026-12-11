@@ -228,3 +228,4 @@
  :root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *, :root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *::before, :root .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 html[data-reduce-motion=true] .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *, .iphone-shell[data-reduce-motion=true] :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:root .iphone-shell .transport-photo-art{object-fit:contain;object-position:center}

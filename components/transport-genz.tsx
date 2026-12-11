@@ -3,6 +3,11 @@ import {TRANSPORT_APPS,type TransportTool,type TransportView} from '../content/t
 
 /** Decorative objects extend the app's existing white-cut vector illustration system. */
 export function TransportToolArt({id}:{id:TransportTool}){
+ return <img className="transport-genz-tool-art transport-photo-art" data-transport-art={id} src={'/transport-art/'+id+'-v1.webp'} alt="" aria-hidden="true" draggable={false} decoding="async"/>;
+}
+
+/** Previous vector set, kept as a fallback reference. */
+export function TransportToolVector({id}:{id:TransportTool}){
  const body=id==='fuel'?<><path d="M29 24H77V97H23V88H29Z" fill="#fffdf7"/><path d="M35 31H70V56H35Z" fill="#345bdd"/><path d="M77 40H85Q94 40 94 51V77Q94 86 102 86Q109 86 109 78V44L96 26" stroke="#345bdd" strokeWidth="7" strokeLinecap="round"/><path d="M98 23L110 40L104 46L92 30Z" fill="#ffd51e"/><path d="M43 67H61M43 75H61" stroke="#263a9d" strokeWidth="3" strokeLinecap="round"/><path d="M24 97H81" stroke="#263a9d" strokeWidth="5" strokeLinecap="round"/></>:
  id==='trip'?<><path d="M14 33L44 21L82 31L111 17V88L82 102L45 91L14 104Z" fill="#fffdf7"/><path d="M44 22V91M82 31V101" stroke="#bcb7c7" strokeWidth="2"/><path d="M25 84Q30 45 58 69T97 57" stroke="#345bdd" strokeWidth="4" strokeLinecap="round" strokeDasharray="5 6"/><path d="M76 31C76 10 106 10 106 31C106 43 91 57 91 57S76 43 76 31Z" fill="#ffd51e" stroke="#263a9d" strokeWidth="2"/><circle cx="91" cy="30" r="5" fill="#fffdf7"/></>:
  id==='repair'?<><circle cx="50" cy="70" r="29" fill="#202227"/><circle cx="50" cy="70" r="18" fill="#fffdf7"/><circle cx="50" cy="70" r="8" fill="#345bdd"/><path d="M83 14C66 12 57 29 64 42L35 81Q30 89 38 95Q44 100 50 93L81 52C99 57 114 42 109 25L96 38L83 30L85 15Z" fill="#bedcff" stroke="#263a9d" strokeWidth="2"/><circle cx="43" cy="88" r="4" fill="#263a9d"/></>:
