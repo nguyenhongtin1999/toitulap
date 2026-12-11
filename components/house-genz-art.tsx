@@ -35,16 +35,16 @@ const ITEMS:Record<HouseArtKind,Art>={
   <rect x="40" y="22" width="48" height="46" rx="2" fill="none"/>
  </>},
  clean:{base:<>
-  <rect x="56" y="34" width="16" height="14" rx="2" fill={CREAM}/>
-  <path d="M58 32L54 46H60L66 32Z" fill={BLUE}/>
-  <rect x="50" y="18" width="38" height="16" rx="5" fill={BLUE}/>
-  <rect x="86" y="21" width="10" height="9" rx="2" fill={BLUE}/>
-  <rect x="42" y="46" width="44" height="52" rx="9" fill={LIME}/>
+  <path d="M60 34Q57 42 61 47H66Q63 41 65 34Z" fill={BLUE}/>
+  <rect x="57" y="32" width="15" height="18" rx="2" fill={CREAM}/>
+  <path d="M46 58Q46 48 56 48H72Q82 48 82 58V92Q82 98 76 98H52Q46 98 46 92Z" fill={LIME}/>
+  <path d="M86 24H96V32H86Z" fill={BLUE}/>
+  <rect x="50" y="18" width="38" height="16" rx="6" fill={BLUE}/>
   <rect x="94" y="72" width="32" height="10" rx="4" fill={LEAF}/>
   <rect x="94" y="79" width="32" height="18" rx="4" fill={YEL}/>
  </>,top:<>
-  <rect x="50" y="60" width="28" height="24" rx="4" fill={CREAM}/>{check('M57 72L62 77L71 66')}
-  <g fill={SKY} strokeWidth={1.2}><circle cx="104" cy="25" r="2.6"/><circle cx="111" cy="18" r="2"/><circle cx="112" cy="31" r="2"/><circle cx="119" cy="24" r="2.4"/></g>
+  <rect x="52" y="62" width="24" height="22" rx="4" fill={CREAM}/>{check('M58 73L63 78L71 68')}
+  <g fill={SKY} strokeWidth={1.2}><circle cx="103" cy="28" r="2.6"/><circle cx="110" cy="21" r="2"/><circle cx="111" cy="34" r="2"/><circle cx="118" cy="27" r="2.4"/></g>
   <g fill="#e9b800" stroke="none"><circle cx="102" cy="88" r="1.6"/><circle cx="110" cy="91" r="1.6"/><circle cx="118" cy="87" r="1.6"/></g>
  </>},
  organize:{base:<>
@@ -57,13 +57,15 @@ const ITEMS:Record<HouseArtKind,Art>={
   <rect x="58" y="74" width="28" height="13" rx="3" fill={CREAM}/><path d="M64 80.5H80" stroke={BLUE} strokeWidth={2.4}/>
  </>},
  essentials:{base:<>
-  <rect x="56" y="16" width="12" height="34" rx="6" fill={WOOD} transform="rotate(-14 62 40)"/>
-  <path d="M80 46C74 38 74 28 80 22C86 28 86 38 80 46Z" fill={LEAF}/>
-  <path d="M84 46C84 38 88 32 94 30C96 38 92 44 84 46Z" fill={LIME}/>
-  <path d="M44 46V36C44 12 100 12 100 36V46H92V36C92 22 52 22 52 36V46Z" fill={BLUE} fillRule="evenodd"/>
-  <path d="M28 42H116L109 94Q108 100 102 100H42Q36 100 35 94Z" fill={YEL}/>
+  <rect x="44" y="12" width="12" height="40" rx="6" fill={WOOD} transform="rotate(-12 50 40)"/>
+  <rect x="68" y="12" width="9" height="6" rx="2" fill={BLUE}/>
+  <rect x="64" y="17" width="17" height="34" rx="5" fill={SKY}/>
+  <path d="M92 50C84 42 84 28 92 20C100 28 100 42 92 50Z" fill={LEAF}/>
+  <path d="M96 50C96 40 102 32 110 30C112 40 106 48 96 50Z" fill={LIME}/>
+  <path d="M30 42H114L108 96Q107 100 102 100H42Q37 100 36 96Z" fill={YEL}/>
  </>,top:<>
-  <rect x="56" y="58" width="32" height="24" rx="5" fill={CREAM}/>{check('M64 70L69 75L80 64')}
+  <path d="M30 42H114L113 52H31Z" fill="#f0bf00"/>
+  <rect x="56" y="62" width="32" height="24" rx="5" fill={CREAM}/>{check('M64 74L69 79L80 68')}
  </>},
  objects:{base:<>
   <rect x="22" y="14" width="100" height="80" rx="8" fill={WOOD}/>
@@ -75,16 +77,16 @@ const ITEMS:Record<HouseArtKind,Art>={
   <g fill={BLUE} strokeWidth={1.2}><circle cx="54" cy="30" r="3"/><circle cx="96" cy="28" r="3"/><circle cx="64" cy="67" r="3"/></g>
  </>},
  chores:{base:<>
-  <g transform="rotate(24 70 70)">
-   <rect x="66" y="6" width="8" height="58" rx="4" fill={WOOD}/>
-   <rect x="58" y="62" width="24" height="9" rx="3" fill={BLUE}/>
-   <path d="M56 71H84L92 100H48Z" fill={YEL}/>
-  </g>
-  <rect x="108" y="58" width="8" height="20" rx="3" fill={SKY}/>
-  <path d="M90 100L96 76H126L124 96Q123 100 119 100Z" fill={SKY}/>
+  <path d="M28 30Q28 22 36 22H96Q104 22 104 30V86Q104 94 96 94H36Q28 94 28 86Z" fill={CREAM}/>
+  <path d="M28 30Q28 22 36 22H96Q104 22 104 30V40H28Z" fill={PEACH}/>
+  <rect x="44" y="14" width="7" height="16" rx="3.5" fill={BLUE}/><rect x="81" y="14" width="7" height="16" rx="3.5" fill={BLUE}/>
+  <circle cx="106" cy="80" r="19" fill={LIME}/>
  </>,top:<>
-  <g transform="rotate(24 70 70)" fill="none" stroke="#d9a400" strokeWidth={1.8}><path d="M62 75L58 97M70 75V97M78 75L82 97"/></g>
-  <path d="M100 84H120" fill="none" stroke={CREAM} strokeWidth={3}/>
+  <g fill="#efe9dc" strokeWidth={1.2}>{[38,56,74].map(y=>[36,52,68].map(x=><rect key={x+'-'+y} x={x} y={y+10} width="12" height="10" rx="2"/>))}</g>
+  <rect x="68" y="66" width="12" height="10" rx="2" fill={BLUE} strokeWidth={1.2}/>
+  <path d="M71 71L73.5 73.5L77.5 68.5" fill="none" stroke="#ffffff" strokeWidth={2}/>
+  <path d="M96 76A10 10 0 1 1 100 88" fill="none" stroke={STEM} strokeWidth={3}/>
+  <path d="M92 70L96 78L101 71Z" fill={STEM} stroke={STEM} strokeWidth={1.4}/>
  </>},
  homebook:{base:<>
   <path d="M84 6V30L89 26L94 30V6Z" fill={YEL}/>
@@ -98,18 +100,16 @@ const ITEMS:Record<HouseArtKind,Art>={
   <rect x="58" y="80" width="32" height="7" rx="3" fill={CREAM} strokeWidth={1.3}/>
  </>},
  fix:{base:<>
-  <g transform="rotate(-40 72 58)">
-   <rect x="66" y="44" width="12" height="54" rx="6" fill={SKY}/>
-   <path d="M54 34A18 18 0 1 0 90 34A18 18 0 1 0 54 34ZM65 14H79V32H65Z" fill={SKY} fillRule="evenodd"/>
-  </g>
-  <g transform="rotate(40 72 58)">
-   <rect x="69" y="18" width="6" height="44" fill="#cfd5e2"/>
-   <path d="M69 18L72 10L75 18Z" fill="#cfd5e2"/>
-   <rect x="62" y="58" width="20" height="38" rx="7" fill={YEL}/>
-  </g>
+  <rect x="38" y="10" width="4" height="16" fill="#cfd5e2"/>
+  <rect x="34" y="22" width="12" height="24" rx="5" fill={YEL}/>
+  <rect x="98" y="20" width="8" height="26" rx="3" fill={SKY}/>
+  <path d="M93 18A9 9 0 1 0 111 18A9 9 0 1 0 93 18ZM98.5 7H105.5V16H98.5Z" fill={SKY} fillRule="evenodd"/>
+  <path d="M56 42V34Q56 26 64 26H80Q88 26 88 34V42H82V34Q82 32 80 32H64Q62 32 62 34V42Z" fill={BLUE}/>
+  <rect x="24" y="40" width="96" height="58" rx="7" fill={PEACH}/>
  </>,top:<>
-  <g transform="rotate(-40 72 58)"><circle cx="72" cy="88" r="3" fill={CREAM} strokeWidth={1.4}/></g>
-  <g transform="rotate(40 72 58)" fill="none" stroke="#d9a400" strokeWidth={2}><path d="M68 66V88M72 66V88M76 66V88"/></g>
+  <path d="M24 56H120" fill="none"/>
+  <rect x="64" y="50" width="16" height="13" rx="3" fill={YEL}/>
+  <path d="M36 74H54M90 74H108" fill="none" stroke="#e5a89d" strokeWidth={3}/>
  </>},
  guides:{base:<>
   <path d="M72 38C58 30 38 28 18 32V94C38 90 58 92 72 100C86 92 106 90 126 94V32C106 28 86 30 72 38Z" fill={BLUE}/>
@@ -129,7 +129,7 @@ export function HouseItemArt({kind}:{kind:HouseArtKind}){
 const P=(x:number,y:number,z:number)=>(130+108*x-108*y).toFixed(1)+' '+(111+55*x+55*y-89*z).toFixed(1);
 type V=[number,number,number];
 const poly=(ps:V[])=>'M'+ps.map(p=>P(...p)).join('L')+'Z';
-const Face=({ps,fill,...rest}:{ps:V[];fill:string;stroke?:string;strokeWidth?:number})=><path d={poly(ps)} fill={fill} {...rest}/>;
+const Face=({ps,fill,...rest}:{ps:V[];fill:string;stroke?:string;strokeWidth?:number;fillOpacity?:number})=><path d={poly(ps)} fill={fill} {...rest}/>;
 const Box=({x,y,z=0,w,d,h,c}:{x:number;y:number;z?:number;w:number;d:number;h:number;c:[string,string,string]})=><>
  <Face ps={[[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]]} fill={c[1]}/>
  <Face ps={[[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]]} fill={c[2]}/>
@@ -164,17 +164,17 @@ const ROOM:Record<HouseSpace,ReactNode>={
   <Box x={.02} y={.25} z={.12} w={.26} d={.05} h={.08} c={C.blue}/><Box x={.02} y={.72} z={.12} w={.26} d={.05} h={.08} c={C.blue}/>
   <Box x={.46} y={.42} w={.24} d={.24} h={.1} c={C.wood}/><Box x={.54} y={.5} z={.1} w={.06} d={.06} h={.05} c={C.yel}/>
   <IsoPlant x={.86} y={.12}/></>,
- porch:<><Face ps={[[.6,0,0],[.86,0,0],[.86,0,.72],[.6,0,.72]]} fill={PEACH}/><Face ps={[[.6,0,0],[.86,0,0],[.86,0,.72],[.6,0,.72]]} fill="none"/><Box x={.8} y={0} z={.34} w={.03} d={.02} h={.04} c={C.yel}/>
-  <Rug x={.5} y={.55} w={.34} d={.3} fill={YEL}/>
-  <Box x={.12} y={.3} w={.2} d={.2} h={.12} c={C.yel}/><Box x={.12} y={.3} z={.12} w={.05} d={.2} h={.18} c={C.yel}/>
-  <Box x={.42} y={.34} w={.16} d={.16} h={.17} c={C.wood}/>
-  <IsoPlant x={.06} y={.82}/><IsoPlant x={.45} y={.06}/></>,
- balcony:<><Face ps={[[.5,0,0],[.8,0,0],[.8,0,.74],[.5,0,.74]]} fill={SKY}/><Face ps={[[.5,0,0],[.8,0,0],[.8,0,.74],[.5,0,.74]]} fill="none"/>
-  <Box x={.14} y={.3} w={.2} d={.2} h={.12} c={C.lav}/><Box x={.14} y={.3} z={.12} w={.05} d={.2} h={.18} c={C.lav}/>
+ porch:<><Face ps={[[.56,0,0],[.84,0,0],[.84,0,.74],[.56,0,.74]]} fill={PEACH}/><Face ps={[[.6,0,.08],[.8,0,.08],[.8,0,.36],[.6,0,.36]]} fill="#efbdb4"/><Face ps={[[.6,0,.42],[.8,0,.42],[.8,0,.68],[.6,0,.68]]} fill={SKY}/><Box x={.78} y={0} z={.36} w={.03} d={.03} h={.04} c={C.yel}/>
+  <Rug x={.54} y={.06} w={.32} d={.2} fill={YEL}/>
+  <Box x={.03} y={.25} w={.18} d={.5} h={.14} c={C.wood}/><Box x={.03} y={.25} z={.14} w={.04} d={.5} h={.16} c={C.wood}/><Box x={.07} y={.32} z={.14} w={.13} d={.16} h={.04} c={C.lime}/><Box x={.07} y={.52} z={.14} w={.13} d={.16} h={.04} c={C.peach}/>
+  <Box x={.38} y={.42} w={.14} d={.14} h={.16} c={C.wood}/><Box x={.42} y={.46} z={.16} w={.06} d={.06} h={.08} c={C.yel}/>
+  <IsoPlant x={.88} y={.08}/><IsoPlant x={.4} y={.06}/><IsoPlant x={.06} y={.84}/></>,
+ balcony:<><Face ps={[[.52,0,0],[.82,0,0],[.82,0,.76],[.52,0,.76]]} fill={SKY}/><path d={'M'+P(.67,0,0)+'L'+P(.67,0,.76)} strokeWidth={1.6}/><Face ps={[[.52,0,0],[.82,0,0],[.82,0,.76],[.52,0,.76]]} fill="none"/>
+  <Box x={.14} y={.28} w={.2} d={.2} h={.12} c={C.lav}/><Box x={.14} y={.28} z={.12} w={.05} d={.2} h={.18} c={C.lav}/>
   <Box x={.44} y={.36} w={.15} d={.15} h={.17} c={C.wood}/><Box x={.5} y={.42} z={.17} w={.04} d={.04} h={.05} c={C.yel}/>
-  <IsoPlant x={.86} y={.1}/><IsoPlant x={.06} y={.8}/>
-  {[0,.25,.5,.75,.97].map(x=><Box key={x} x={x} y={.97} w={.03} d={.03} h={.3} c={C.cream}/>)}<Box x={0} y={.97} z={.3} w={1} d={.03} h={.03} c={C.cream}/>
-  {[.25,.5,.75].map(y=><Box key={y} x={.97} y={y} w={.03} d={.03} h={.3} c={C.cream}/>)}<Box x={.97} y={0} z={.3} w={.03} d={.97} h={.03} c={C.cream}/></>,
+  <IsoPlant x={.88} y={.08}/><IsoPlant x={.06} y={.76}/>
+  <Face ps={[[0,1,0],[1,1,0],[1,1,.28],[0,1,.28]]} fill="#e8f2ff" fillOpacity={.4}/><Face ps={[[1,0,0],[1,1,0],[1,1,.28],[1,0,.28]]} fill="#e8f2ff" fillOpacity={.4}/>
+  <Box x={0} y={.98} z={.28} w={1} d={.02} h={.025} c={C.wood}/><Box x={.98} y={0} z={.28} w={.02} d={1} h={.025} c={C.wood}/></>,
  kitchen:<><WallWindow/>
   <Box x={.14} y={0} z={.62} w={.3} d={.1} h={.2} c={C.lime}/><Box x={.58} y={0} z={.62} w={.3} d={.1} h={.2} c={C.lime}/>
   <Box x={.1} y={.02} w={.78} d={.22} h={.3} c={C.lime}/><Box x={.09} y={.01} z={.3} w={.8} d={.24} h={.03} c={C.cream}/>
@@ -182,14 +182,15 @@ const ROOM:Record<HouseSpace,ReactNode>={
   <Face ps={[[.36,.06,.331],[.56,.06,.331],[.56,.2,.331],[.36,.2,.331]]} fill={SKY}/><Box x={.45} y={.03} z={.33} w={.02} d={.02} h={.1} c={C.dark}/>
   <Face ps={[[.66,.07,.331],[.74,.07,.331],[.74,.15,.331],[.66,.15,.331]]} fill="#3a4572"/><Face ps={[[.77,.07,.331],[.85,.07,.331],[.85,.15,.331],[.77,.15,.331]]} fill="#3a4572"/>
   <Rug x={.3} y={.45} w={.45} d={.3} fill={PEACH}/><IsoPlant x={.06} y={.82}/></>,
- bath:<><Face ps={[[.5,0,.48],[.78,0,.48],[.78,0,.82],[.5,0,.82]]} fill={SKY}/><Face ps={[[.5,0,.48],[.78,0,.48],[.78,0,.82],[.5,0,.82]]} fill="none"/>
-  <Box x={.5} y={.02} w={.28} d={.18} h={.26} c={C.lav}/><Box x={.49} y={.01} z={.26} w={.3} d={.2} h={.03} c={C.cream}/><Face ps={[[.56,.05,.291],[.72,.05,.291],[.72,.16,.291],[.56,.16,.291]]} fill={SKY}/>
+ bath:<><Face ps={[[.5,0,.48],[.78,0,.48],[.78,0,.84],[.5,0,.84]]} fill={CREAM}/><Face ps={[[.53,0,.51],[.75,0,.51],[.75,0,.81],[.53,0,.81]]} fill={SKY}/><path d={'M'+P(.58,0,.6)+'L'+P(.66,0,.74)+'M'+P(.62,0,.56)+'L'+P(.7,0,.7)} stroke="#ffffff" strokeWidth={2.4}/>
+  <Box x={.5} y={.02} w={.28} d={.18} h={.26} c={C.lav}/><Box x={.49} y={.01} z={.26} w={.3} d={.2} h={.03} c={C.cream}/><Face ps={[[.56,.05,.291],[.72,.05,.291],[.72,.16,.291],[.56,.16,.291]]} fill={SKY}/><Box x={.63} y={.02} z={.29} w={.02} d={.02} h={.07} c={C.dark}/>
+  <Face ps={[[0,.12,.38],[0,.26,.38],[0,.26,.66],[0,.12,.66]]} fill={PEACH}/><Box x={0} y={.1} z={.66} w={.03} d={.18} h={.02} c={C.wood}/>
   <Rug x={.42} y={.42} w={.3} d={.22} fill={PEACH}/>
   <Box x={.02} y={.38} w={.3} d={.56} h={.2} c={C.cream}/><Face ps={[[.06,.42,.201],[.28,.42,.201],[.28,.9,.201],[.06,.9,.201]]} fill={SKY}/>
   <IsoPlant x={.86} y={.1}/></>,
- entry:<><Face ps={[[0,.3,.66],[0,.7,.66],[0,.7,.7],[0,.3,.7]]} fill={WOOD}/>{[.38,.5,.62].map(y=><Box key={y} x={0} y={y} z={.6} w={.04} d={.02} h={.06} c={C.blue}/>)}<Face ps={[[0,.46,.3],[0,.56,.3],[0,.56,.6],[0,.46,.6]]} fill={PEACH}/>
-  <Face ps={[[.45,0,.42],[.7,0,.42],[.7,0,.82],[.45,0,.82]]} fill={SKY}/><Face ps={[[.45,0,.42],[.7,0,.42],[.7,0,.82],[.45,0,.82]]} fill="none"/>
-  <Box x={.36} y={.02} w={.44} d={.16} h={.26} c={C.peach}/><Box x={.44} y={.06} z={.26} w={.12} d={.08} h={.02} c={C.yel}/>
+ entry:<><Box x={0} y={.26} z={.68} w={.03} d={.44} h={.04} c={C.wood}/><Face ps={[[0,.32,.36],[0,.44,.36],[0,.44,.68],[0,.32,.68]]} fill={SKY}/><Face ps={[[0,.52,.4],[0,.64,.4],[0,.64,.68],[0,.52,.68]]} fill={PEACH}/>
+  <Face ps={[[.46,0,.42],[.7,0,.42],[.7,0,.84],[.46,0,.84]]} fill={CREAM}/><Face ps={[[.49,0,.45],[.67,0,.45],[.67,0,.81],[.49,0,.81]]} fill={SKY}/><path d={'M'+P(.53,0,.56)+'L'+P(.6,0,.7)+'M'+P(.56,0,.52)+'L'+P(.63,0,.66)} stroke="#ffffff" strokeWidth={2.4}/>
+  <Box x={.36} y={.02} w={.44} d={.16} h={.26} c={C.peach}/><path d={'M'+P(.58,.18,.03)+'L'+P(.58,.18,.23)} strokeWidth={1.6}/><Box x={.44} y={.06} z={.26} w={.12} d={.08} h={.02} c={C.yel}/>
   <Rug x={.3} y={.5} w={.46} d={.28} fill={YEL}/>
   <Box x={.4} y={.24} w={.08} d={.12} h={.05} c={C.blue}/><Box x={.5} y={.24} w={.08} d={.12} h={.05} c={C.blue}/>
   <IsoPlant x={.06} y={.82}/></>,
@@ -230,10 +231,11 @@ const OBJECTS:Record<string,Art>={
   <rect x="26" y="34" width="92" height="14" rx="4" fill="#fbe7e3"/>
  </>,top:<><rect x="58" y="60" width="28" height="9" rx="4.5" fill="#d99b90"/><rect x="60" y="76" width="24" height="12" rx="2" fill={CREAM} strokeWidth={1.3}/></>},
  cable:{base:<><rect x="0" y="0" width="0" height="0"/></>,top:<>
-  {tube('M36 64C24 64 22 44 40 40C60 36 84 38 96 46C108 54 102 70 86 72C70 74 50 74 40 70','#345bdd',5)}
-  {tube('M86 72C96 72 104 78 106 84','#345bdd',5)}
-  <rect x="100" y="80" width="18" height="14" rx="3" fill={LAV} strokeWidth={2}/><path d="M118 84H124M118 90H124" strokeWidth={2.2}/>
-  <rect x="56" y="34" width="10" height="44" rx="3" fill={YEL} strokeWidth={2}/>
+  <ellipse cx="62" cy="62" rx="32" ry="22" fill="none" stroke="#ffffff" strokeWidth={14}/>
+  {[[32,22],[24,15],[16,9]].map(([rx,ry])=><g key={rx}><ellipse cx="62" cy="62" rx={rx} ry={ry} fill="none" stroke={INK} strokeWidth={9}/><ellipse cx="62" cy="62" rx={rx} ry={ry} fill="none" stroke={BLUE} strokeWidth={5}/></g>)}
+  {tube('M93 66Q104 72 106 82','#345bdd',5)}
+  <rect x="98" y="80" width="18" height="14" rx="3" fill={LAV} strokeWidth={2}/><path d="M116 84H122M116 90H122" strokeWidth={2.2}/>
+  <rect x="56" y="34" width="12" height="56" rx="4" fill={YEL} strokeWidth={2}/>
  </>},
  hook:{base:<>
   <rect x="20" y="30" width="104" height="16" rx="5" fill={WOOD}/>
@@ -262,12 +264,12 @@ const OBJECTS:Record<string,Art>={
   <circle cx="96" cy="70" r="5" fill="#cfd5e2"/>
  </>},
  lamp:{base:<>
-  <rect x="34" y="92" width="44" height="8" rx="4" fill={BLUE}/>
-  <path d="M76 20L104 38Q102 52 88 54L62 36Z" fill={YEL}/>
+  <rect x="68" y="56" width="8" height="34" rx="2" fill={WOOD2}/>
+  <path d="M50 92Q50 86 58 86H86Q94 86 94 92V96Q94 100 90 100H54Q50 100 50 96Z" fill={WOOD}/>
+  <path d="M52 22H92L106 60H38Z" fill={YEL}/>
  </>,top:<>
-  {tube('M56 92L48 62L72 38','#345bdd',4)}
-  <path d="M76 20L104 38Q102 52 88 54L62 36Z" fill={YEL} strokeWidth={2}/>
-  <circle cx="96" cy="50" r="4" fill={CREAM} strokeWidth={1.4}/>
+  <path d="M46 40H98" fill="none" stroke="#f0bf00" strokeWidth={3}/>
+  <path d="M76 60V72" fill="none" strokeWidth={1.6}/><circle cx="76" cy="74" r="2.4" fill={WOOD2} strokeWidth={1.2}/>
  </>},
  organizer:{base:<>
   <rect x="22" y="28" width="100" height="68" rx="7" fill={LAV}/>
@@ -277,9 +279,11 @@ const OBJECTS:Record<string,Art>={
   <g fill={YEL} strokeWidth={1.2}><circle cx="86" cy="46" r="4"/><circle cx="98" cy="50" r="4"/><circle cx="106" cy="43" r="3.4"/></g>
   <rect x="64" y="70" width="44" height="7" rx="3.5" fill={SKY} strokeWidth={1.3}/><rect x="64" y="80" width="34" height="5" rx="2.5" fill={PEACH} strokeWidth={1.2}/>
  </>},
- 'outdoor-cushion':{base:<><path d={pillowPath} fill={LIME}/></>,top:<>
-  <g fill="none" stroke="#c3d47f" strokeWidth={7}><path d="M50 32Q48 62 50 94M72 31V95M94 32Q96 62 94 94"/></g>
-  <path d={pillowPath} fill="none" strokeWidth={2}/><circle cx="72" cy="62" r="3" fill={CREAM} strokeWidth={1.4}/>
+ 'outdoor-cushion':{base:<>
+  <rect x="20" y="46" width="104" height="44" rx="16" fill={LIME}/>
+ </>,top:<>
+  <path d="M30 58H114M30 78H114" fill="none" stroke="#c3d47f" strokeWidth={4}/>
+  <g fill={CREAM} strokeWidth={1.3}><circle cx="46" cy="68" r="3"/><circle cx="72" cy="68" r="3"/><circle cx="98" cy="68" r="3"/></g>
  </>},
  pillow:{base:<><path d={pillowPath} fill={LAV}/></>,top:<>
   <path d="M36 40Q72 33 108 40Q113 62 108 84Q72 91 36 84Q31 62 36 40Z" fill="none" stroke="#b4a3ee" strokeWidth={1.6} strokeDasharray="4 4"/>
