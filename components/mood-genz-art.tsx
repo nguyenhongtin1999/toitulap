@@ -34,13 +34,13 @@ const ART:Record<string,{base:ReactNode;top?:ReactNode}>={
   {face(72,46,'smile',1.1)}<ellipse cx="59" cy="56" rx="4" ry="2.6" fill="#f7a98f"/><ellipse cx="85" cy="56" rx="4" ry="2.6" fill="#f7a98f"/>
  </>},
  relax:{base:<>
-  <circle cx="72" cy="56" r="42" fill="#e8f0c6"/>
- </>,top:<>
-  <circle cx="72" cy="56" r="31" fill="#dbe6ad" stroke={INK} strokeWidth={1.6} strokeOpacity={.35}/>
-  <circle cx="72" cy="56" r="20" fill="#fffdf7" stroke={INK} strokeWidth={2}/>
-  <path d="M63 66C61 54 70 45 82 45C83 57 75 66 63 66Z" fill="#a9d5a0" stroke={INK} strokeWidth={2}/>
-  <path d="M65 64Q71 56 79 49" fill="none" stroke={LEAF} strokeWidth={1.6}/>
- </>},
+  <ellipse cx="72" cy="88" rx="50" ry="11" fill="#bedcff"/>
+  <path d="M72 86C50 86 32 76 26 58C44 55 62 66 72 86Z" fill="#ddd1fc"/>
+  <path d="M72 86C94 86 112 76 118 58C100 55 82 66 72 86Z" fill="#ddd1fc"/>
+  <path d="M72 86C56 78 47 60 51 40C65 48 72 66 72 86Z" fill="#f6d4ce"/>
+  <path d="M72 86C88 78 97 60 93 40C79 48 72 66 72 86Z" fill="#f6d4ce"/>
+  <path d="M72 86C61 74 60 46 72 26C84 46 83 74 72 86Z" fill="#fff0f2"/>
+ </>,top:<g fill="none" stroke={BLUE} strokeWidth={2.4}><path d="M30 92Q38 89 46 92M98 93Q106 90 114 93"/></g>},
  release:{base:<>
   <rect x="30" y="18" width="62" height="76" rx="6" fill="#ddd1fc" transform="rotate(6 61 56)"/>
   <rect x="26" y="20" width="62" height="76" rx="6" fill="#fffdf7" transform="rotate(-5 57 58)"/>

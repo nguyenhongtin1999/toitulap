@@ -8,6 +8,7 @@
 :root .iphone-shell .bd-wrap[data-accent="mint"] { --bd-accent: #8FD9B6; }
 :root .iphone-shell .bd-wrap[data-accent="sky"] { --bd-accent: #9DC4F2; }
 :root .iphone-shell .bd-wrap[data-accent="pink"] { --bd-accent: #F5B3DB; }
+:root .iphone-shell .bd-wrap[data-accent="lilac"] { --bd-accent: #DDD1FC; }
 :root .iphone-shell .bd-wrap[data-accent="amber"] { --bd-accent: #FFD15C; }
 :root .iphone-shell .bd-wrap[data-accent="teal"] { --bd-accent: #8EDCD1; }
 :root .iphone-shell .bd-wrap[data-accent="rose"] { --bd-accent: #FFA8B8; }

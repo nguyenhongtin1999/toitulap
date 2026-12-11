@@ -4,7 +4,7 @@ import { Plus, type LucideIcon } from 'lucide-react';
 // Thanh đáy chung của các trang Bento Sống (Liên lạc, Ký ức, Học tập, Ví, Thói quen): viên trắng nổi, mục đang mở giãn thành
 // viên màu riêng của trang có chữ đầy đủ, mục khác có biểu tượng và chữ nhỏ (mẫu 3); bên phải là nút tròn cùng màu để thêm mới,
 // thay nút + ở đầu trang (mẫu 4). Hệ màu theo Color Bento của ScreenBench (MIT © 2026 ScreenBench).
-export type DockAccent = 'lavender' | 'peach' | 'lime' | 'mint' | 'sky' | 'pink' | 'amber' | 'teal' | 'rose' | 'sand' | 'tangerine' | 'ice';
+export type DockAccent = 'lavender' | 'lilac' | 'peach' | 'lime' | 'mint' | 'sky' | 'pink' | 'amber' | 'teal' | 'rose' | 'sand' | 'tangerine' | 'ice';
 export type DockItem = { id: string; label: string; short?: string; icon: LucideIcon; onClick?: () => void; danger?: boolean };
 
 // Viên màu giãn vừa đủ cho chữ: tên ngắn (Ví, Học) giãn ít để các mục khác đủ chỗ; thanh 5 mục giãn nhiều hơn cho tên dài.
