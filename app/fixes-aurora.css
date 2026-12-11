@@ -192,11 +192,9 @@
 :root .iphone-shell .mini-app-screen.app-fixes .fx-app :is(.section-title,.fx-shelf) h3[tabindex]{scroll-margin-top:112px}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-app>.section-title{scroll-margin-top:112px}
 
-/* Search: one soft ring on the rounded field, never a second box around the input. */
+/* Search: no focus ring or box, the field looks the same while typing. */
 :root .iphone-shell .mini-app-screen.app-fixes .fixes-search input,:root .iphone-shell .mini-app-screen.app-fixes .fixes-search input:is(:focus,:focus-visible){outline:none!important;box-shadow:none!important;border:0;background:transparent}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-app>.fixes-search{transition:border-color .18s ease,box-shadow .18s ease}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-app>.fixes-search:focus-within{border-color:#58b994;box-shadow:0 0 0 3px rgba(31,122,92,.16),var(--ia-shadow)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-app>.fixes-search:focus-within{border-color:#5fcca3;box-shadow:0 0 0 3px rgba(95,204,163,.2),var(--ia-shadow)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-app>.fixes-search:focus-within{border-color:var(--ia-line);outline:none;box-shadow:var(--ia-shadow)}
 
 /* Article page: a full reading page instead of a bottom sheet. */
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article{--fa-accent:#1f7a5c;--fa-accent-ink:#fff;--fa-tint:rgba(214,244,231,.8);--fa-glow:rgba(88,206,160,.32);display:flex;flex-direction:column;gap:16px;min-width:0;color:var(--ia-ink)}
