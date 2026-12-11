@@ -46,5 +46,5 @@ export function WalletSticker({id='home'}:{id?:WalletTool|'home'}){
 
 /* Raster set used only inside Ví; other screens keep WalletIllustration. */
 export function WalletPhoto({id}:{id:WalletTool}){
- return <img className={'wallet-genz-art wallet-photo-art art-'+id} data-wallet-art={id} src={'/wallet-art/'+id+'-v1.webp'} alt="" aria-hidden="true" draggable={false} decoding="async"/>;
+ return <img className={'wallet-genz-art wallet-photo-art art-'+id} data-wallet-art={id} src={'/wallet-art/'+id+'-v2.webp'} alt="" aria-hidden="true" draggable={false} decoding="async"/>;
 }
