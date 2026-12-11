@@ -1236,6 +1236,9 @@ function HomePage() {
   const houseBack=useRef<(()=>void)|null>(null);
   const [houseCanGoBack,setHouseCanGoBack]=useState(false);
   const registerHouseBack=useCallback((back:(()=>void)|null)=>{houseBack.current=back;setHouseCanGoBack(!!back);},[]);
+  const fixesBack=useRef<(()=>void)|null>(null);
+  const [fixesCanGoBack,setFixesCanGoBack]=useState(false);
+  const registerFixesBack=useCallback((back:(()=>void)|null)=>{fixesBack.current=back;setFixesCanGoBack(!!back);},[]);
   const [houseView,setHouseView]=useState<HouseView>("home");
   const [houseLive,setHouseLive]=useState<HouseLive>(null);
   const registerHouseExitGuard=useCallback((guard:HouseExitGuard|null)=>{houseExitGuard.current=guard;},[]);
@@ -1960,9 +1963,10 @@ function HomePage() {
     : activeApp === 'mood' && moodView !== 'home' ? () => setMoodView('home')
     : activeApp === 'clothing' && clothingView !== 'home' ? () => setClothingView('home')
     : activeApp === 'homecare' && houseCanGoBack ? () => houseBack.current?.()
+    : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
-  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack);
-  const appBackLabel = useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
+  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack);
+  const appBackLabel = useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
   const handleAppBack = () => requestHealthExit(() => {
@@ -2781,7 +2785,7 @@ function HomePage() {
     if(id==="growth")return <GrowthWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`growth:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="people")return <PeopleWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`people:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="habits")return <HabitWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`habits:${account.session.account?.id||'guest'}`} notify={setToast}/>;
-    if(id==="fixes")return <FixesWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`fixes:${account.session.account?.id||'guest'}`} notify={setToast} onOpen={openFixTarget}/>;
+    if(id==="fixes")return <FixesWorkspace onBackChange={registerFixesBack} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`fixes:${account.session.account?.id||'guest'}`} notify={setToast} onOpen={openFixTarget}/>;
     if(id==="pets")return <PetWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`pets:${account.session.account?.id||'guest'}`} initialHub={petHubLaunch} onHubHandled={()=>setPetHubLaunch(null)} now={now} ready={hydrated&&clockReady} notify={setToast} onOpen={target=>openMiniApp(target,target==='money'?'budget':undefined)} onReminder={draft=>openMiniApp('calendar',undefined,undefined,undefined,{reminderDraft:draft})} onTasks={proposeTasks} onExitGuardChange={registerPetExitGuard}/>;
     if(id==="moving")return <MovingWorkspace initialWardrobeBox={movingBoxLaunch} onWardrobeBoxHandled={()=>setMovingBoxLaunch(null)} onWardrobeExitGuardChange={registerClothingExitGuard} wardrobeLocationId={wardrobeScope?.owner===navigationOwner&&wardrobeScope.app==='moving'?wardrobeScope.id:undefined} onReturnWardrobe={()=>{if(wardrobeScope?.owner===navigationOwner)openMiniApp('clothing',undefined,undefined,undefined,{clothingView:'capsule',wardrobe:{kind:'location',id:wardrobeScope.id}});}} key={'moving:'+navigationOwner} initial={movingView} onViewChange={setMovingView} initialHousing={housingLaunch} onHousingHandled={()=>setHousingLaunch(null)} initialRoom={movingRoomLaunch} initialCost={movingCostLaunch} onCostHandled={()=>setMovingCostLaunch(null)} onLaunchHandled={()=>setMovingRoomLaunch(null)} notify={setToast} onTasks={proposeTasks} onOpen={(target,variant,draft)=>{
       if(target==='documents'&&(variant==='rental'||variant==='residence')){openMiniApp('documents',undefined,undefined,undefined,{paper:{kind:'dossier',id:variant,roomId:draft||undefined}});return;}
