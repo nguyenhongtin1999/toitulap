@@ -310,3 +310,4 @@
  .mood-genz *,.mood-genz *::before,.mood-genz *::after,.mood-genz-sheet *,.mood-genz-sheet *::before,.mood-genz-sheet *::after,.mood-genz-footer * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .mood-genz button:active,.mood-genz-sheet button:active {transform:none}
 }
+.mood-genz-art .mg-rim *{fill:#fff;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
