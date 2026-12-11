@@ -278,16 +278,15 @@ const OBJECTS:Record<string,Art>={
   <path d="M42 40V84" stroke="#ffffff" strokeWidth={3}/><path d="M54 21H90" stroke={WOOD2} strokeWidth={1.6}/>
  </>},
  'key-tray':{base:<>
-  <path d="M18 64Q20 92 72 92Q124 92 126 64Z" fill="#e5a89d"/>
-  <ellipse cx="72" cy="64" rx="54" ry="20" fill={PEACH}/>
+  <path d="M18 76V86Q18 98 30 98H114Q126 98 126 86V76Z" fill={WOOD2}/>
+  <rect x="18" y="24" width="108" height="64" rx="14" fill={WOOD}/>
  </>,top:<>
-  <ellipse cx="72" cy="64" rx="44" ry="14" fill="#fbe7e3" strokeWidth={1.4}/>
-  <rect x="24" y="52" width="13" height="20" rx="6" fill="#3a3d46" transform="rotate(-24 30 62)"/>
-  <g transform="rotate(-24 30 62)"><circle cx="30" cy="57" r="2.2" fill="#cfd5e2" strokeWidth={1}/><circle cx="30" cy="64" r="2.2" fill="#cfd5e2" strokeWidth={1}/></g>
-  <HouseKey x={46} y={70} a={4} c={YEL}/>
-  <HouseKey x={50} y={56} a={-6} c="#cfd5e2"/>
-  <ellipse cx="42" cy="63" rx="8" ry="9" fill="none" stroke={INK} strokeWidth={2.2}/>
-  <g strokeWidth={1.3}><ellipse cx="106" cy="62" rx="6" ry="4" fill="#e9c46a"/><ellipse cx="104" cy="72" rx="5" ry="3.4" fill="#cfd5e2"/></g>
+  <rect x="27" y="33" width="90" height="46" rx="9" fill="#f3dcbc" strokeWidth={1.5}/>
+  <g transform="translate(52 52) rotate(14) scale(1.45)">
+   <circle cx="-5" cy="0" r="7" fill="none" stroke={INK} strokeWidth={1.6}/>
+   <path d="M-17 3L-11 -2L-5 3V11H-17Z" fill={PEACH} strokeWidth={1.1}/><rect x="-12.5" y="6" width="4" height="5" fill={YEL} strokeWidth={.8}/>
+  </g>
+  <g transform="translate(52 52) rotate(14) scale(1.45)"><HouseKey x={0} y={0} a={0} c={YEL}/></g>
  </>},
  lamp:{base:<>
   <rect x="69" y="50" width="6" height="38" fill={WOOD2}/>
