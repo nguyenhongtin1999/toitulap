@@ -23,11 +23,12 @@ const Sticker=({cls,data,art}:{cls:string;data:Record<string,string>;art:Art})=>
 </svg>;
 const check=(d:string)=><path d={d} fill="none" stroke={BLUE} strokeWidth={3}/>;
 
-const Key=({x,y,a,c}:{x:number;y:number;a:number;c:string})=><g transform={`translate(${x} ${y}) rotate(${a})`}>
- <path d="M8 -3H33L37 0L33 3H29V7H26V3H23V6H20V3H8Z" fill={c} strokeWidth={1.5}/>
- <rect x="6" y="-4.5" width="4" height="9" rx="1" fill={c} strokeWidth={1.4}/>
- <circle r="8" fill={c} strokeWidth={1.6}/><circle r="2.6" fill="#d6e8ff" strokeWidth={1.1}/>
- <path d="M12 0H30" fill="none" stroke="#ffffff" strokeOpacity={.7} strokeWidth={1.2}/>
+const HouseKey=({x,y,a,c}:{x:number;y:number;a:number;c:string})=><g transform={`translate(${x} ${y}) rotate(${a})`}>
+ <path d="M14 -3.2H40L44 -1.6V3.2H14Z" fill={c} strokeWidth={1.4}/>
+ <path d="M17 -3.2L19 -6.4L22 -3.2L25 -6L28 -3.2L31 -5.6L34 -3.2L37 -5L40 -3.2Z" fill={c} strokeWidth={1.3}/>
+ <path d="M16 0.4H40" fill="none" stroke="#ffffff" strokeOpacity={.7} strokeWidth={1.1}/>
+ <rect x="-2" y="-8" width="18" height="16" rx="7" fill={c} strokeWidth={1.6}/>
+ <circle cx="4" cy="0" r="2.6" fill="#fbe7e3" strokeWidth={1.1}/>
 </g>;
 const ITEMS:Record<HouseArtKind,Art>={
  decor:{base:<>
@@ -277,14 +278,16 @@ const OBJECTS:Record<string,Art>={
   <path d="M42 40V84" stroke="#ffffff" strokeWidth={3}/><path d="M54 21H90" stroke={WOOD2} strokeWidth={1.6}/>
  </>},
  'key-tray':{base:<>
-  <circle cx="72" cy="56" r="44" fill={SKY}/>
+  <path d="M18 64Q20 92 72 92Q124 92 126 64Z" fill="#e5a89d"/>
+  <ellipse cx="72" cy="64" rx="54" ry="20" fill={PEACH}/>
  </>,top:<>
-  <circle cx="72" cy="56" r="34" fill="#d6e8ff" strokeWidth={1.5}/>
-  <Key x={56} y={52} a={50} c={YEL}/>
-  <Key x={66} y={54} a={18} c={LAV}/>
-  <circle cx="60" cy="46" r="9" fill="none" stroke={INK} strokeWidth={2.4}/>
-  <path d="M60 37V33" fill="none" strokeWidth={1.8}/>
-  <path d="M50 30L60 22L70 30V40H50Z" fill={PEACH} strokeWidth={1.6}/><rect x="57" y="32" width="6" height="8" fill={YEL} strokeWidth={1.1}/>
+  <ellipse cx="72" cy="64" rx="44" ry="14" fill="#fbe7e3" strokeWidth={1.4}/>
+  <rect x="24" y="52" width="13" height="20" rx="6" fill="#3a3d46" transform="rotate(-24 30 62)"/>
+  <g transform="rotate(-24 30 62)"><circle cx="30" cy="57" r="2.2" fill="#cfd5e2" strokeWidth={1}/><circle cx="30" cy="64" r="2.2" fill="#cfd5e2" strokeWidth={1}/></g>
+  <HouseKey x={46} y={70} a={4} c={YEL}/>
+  <HouseKey x={50} y={56} a={-6} c="#cfd5e2"/>
+  <ellipse cx="42" cy="63" rx="8" ry="9" fill="none" stroke={INK} strokeWidth={2.2}/>
+  <g strokeWidth={1.3}><ellipse cx="106" cy="62" rx="6" ry="4" fill="#e9c46a"/><ellipse cx="104" cy="72" rx="5" ry="3.4" fill="#cfd5e2"/></g>
  </>},
  lamp:{base:<>
   <rect x="69" y="50" width="6" height="38" fill={WOOD2}/>
