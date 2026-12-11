@@ -8,6 +8,7 @@ const face=(x:number,y:number,mood:'smile'|'calm'|'low'|'sleep',s=1)=><g fill="n
  {mood==='sleep'?<path d={`M${x-10*s} ${y} q${4*s} ${4*s} ${8*s} 0 M${x+2*s} ${y} q${4*s} ${4*s} ${8*s} 0`}/>:<><circle cx={x-6*s} cy={y} r={2.2*s} fill={INK} stroke="none"/><circle cx={x+6*s} cy={y} r={2.2*s} fill={INK} stroke="none"/></>}
  {mood==='smile'?<path d={`M${x-7*s} ${y+8*s} q${7*s} ${7*s} ${14*s} 0`}/>:mood==='low'?<path d={`M${x-6*s} ${y+11*s} q${6*s} ${-5*s} ${12*s} 0`}/>:mood==='sleep'?<path d={`M${x-3*s} ${y+9*s} q${3*s} ${2.5*s} ${6*s} 0`}/>:<path d={`M${x-5*s} ${y+9*s} h${10*s}`}/>}
 </g>;
+const tube=(d:string,c:string,w=5)=><><path d={d} fill="none" stroke="#ffffff" strokeWidth={w+9}/><path d={d} fill="none" stroke={INK} strokeWidth={w+4}/><path d={d} fill="none" stroke={c} strokeWidth={w}/></>;
 const ART:Record<string,{base:ReactNode;top?:ReactNode}>={
  home:{base:<>
   <ellipse cx="72" cy="94" rx="40" ry="7" fill="#f6d4ce"/>
@@ -34,13 +35,16 @@ const ART:Record<string,{base:ReactNode;top?:ReactNode}>={
   {face(72,46,'smile',1.1)}<ellipse cx="59" cy="56" rx="4" ry="2.6" fill="#f7a98f"/><ellipse cx="85" cy="56" rx="4" ry="2.6" fill="#f7a98f"/>
  </>},
  relax:{base:<>
-  <ellipse cx="72" cy="88" rx="50" ry="11" fill="#bedcff"/>
-  <path d="M72 86C50 86 32 76 26 58C44 55 62 66 72 86Z" fill="#ddd1fc"/>
-  <path d="M72 86C94 86 112 76 118 58C100 55 82 66 72 86Z" fill="#ddd1fc"/>
-  <path d="M72 86C56 78 47 60 51 40C65 48 72 66 72 86Z" fill="#f6d4ce"/>
-  <path d="M72 86C88 78 97 60 93 40C79 48 72 66 72 86Z" fill="#f6d4ce"/>
-  <path d="M72 86C61 74 60 46 72 26C84 46 83 74 72 86Z" fill="#fff0f2"/>
- </>,top:<g fill="none" stroke={BLUE} strokeWidth={2.4}><path d="M30 92Q38 89 46 92M98 93Q106 90 114 93"/></g>},
+  <circle cx="50" cy="56" r="29" fill="#ffd51e"/>
+ </>,top:<>
+  <path d="M30 66A24 24 0 0 0 66 76" fill="none" stroke="#e9b800" strokeWidth={3} strokeOpacity={.55}/>
+  <g fill="none" stroke={INK} strokeWidth={2.4}><path d="M44 50q4 4 8 0M60 50q4 4 8 0"/></g>
+  <ellipse cx="42" cy="60" rx="4.5" ry="2.8" fill="#f7a98f"/>
+  <ellipse cx="71" cy="64" rx="3.2" ry="3.8" fill={INK}/>
+  {tube('M88 54H104C112 54 114 45 108 43','#8fb4f5',4.5)}
+  {tube('M90 66H124','#345bdd',4.5)}
+  {tube('M88 78H102C110 78 112 87 106 89','#8fb4f5',4.5)}
+ </>},
  release:{base:<>
   <rect x="30" y="18" width="62" height="76" rx="6" fill="#ddd1fc" transform="rotate(6 61 56)"/>
   <rect x="26" y="20" width="62" height="76" rx="6" fill="#fffdf7" transform="rotate(-5 57 58)"/>
