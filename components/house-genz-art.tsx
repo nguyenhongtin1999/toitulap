@@ -23,6 +23,12 @@ const Sticker=({cls,data,art}:{cls:string;data:Record<string,string>;art:Art})=>
 </svg>;
 const check=(d:string)=><path d={d} fill="none" stroke={BLUE} strokeWidth={3}/>;
 
+const Key=({x,y,a,c}:{x:number;y:number;a:number;c:string})=><g transform={`translate(${x} ${y}) rotate(${a})`}>
+ <path d="M8 -3H33L37 0L33 3H29V7H26V3H23V6H20V3H8Z" fill={c} strokeWidth={1.5}/>
+ <rect x="6" y="-4.5" width="4" height="9" rx="1" fill={c} strokeWidth={1.4}/>
+ <circle r="8" fill={c} strokeWidth={1.6}/><circle r="2.6" fill="#d6e8ff" strokeWidth={1.1}/>
+ <path d="M12 0H30" fill="none" stroke="#ffffff" strokeOpacity={.7} strokeWidth={1.2}/>
+</g>;
 const ITEMS:Record<HouseArtKind,Art>={
  decor:{base:<>
   <rect x="32" y="14" width="64" height="62" rx="4" fill={PEACH}/>
@@ -274,13 +280,11 @@ const OBJECTS:Record<string,Art>={
   <circle cx="72" cy="56" r="44" fill={SKY}/>
  </>,top:<>
   <circle cx="72" cy="56" r="34" fill="#d6e8ff" strokeWidth={1.5}/>
-  <circle cx="64" cy="48" r="9" fill="none" stroke={INK} strokeWidth={2.4}/>
-  <circle cx="56" cy="60" r="7" fill={YEL} strokeWidth={1.6}/><circle cx="56" cy="60" r="2.4" fill="#d6e8ff" strokeWidth={1.1}/>
-  <path d="M59 65L74 84L71 86L69 83.4L66.6 85.2L64.6 82.6L62 84.4L54 67Z" fill={YEL} strokeWidth={1.5}/>
-  <circle cx="74" cy="56" r="6" fill={LAV} strokeWidth={1.6}/><circle cx="74" cy="56" r="2" fill="#d6e8ff" strokeWidth={1}/>
-  <path d="M78 60L96 70L94.5 73L92 71.6L90.6 74L88 72.6L86.8 75L75 63Z" fill={LAV} strokeWidth={1.5}/>
-  <path d="M66 38L74 30H88L96 38V48H66Z" fill={PEACH} strokeWidth={1.6}/>
-  <path d="M75 48V41H87V48" fill="none" strokeWidth={1.4}/><rect x="79" y="42" width="4" height="6" fill={YEL} strokeWidth={1}/>
+  <Key x={56} y={52} a={50} c={YEL}/>
+  <Key x={66} y={54} a={18} c={LAV}/>
+  <circle cx="60" cy="46" r="9" fill="none" stroke={INK} strokeWidth={2.4}/>
+  <path d="M60 37V33" fill="none" strokeWidth={1.8}/>
+  <path d="M50 30L60 22L70 30V40H50Z" fill={PEACH} strokeWidth={1.6}/><rect x="57" y="32" width="6" height="8" fill={YEL} strokeWidth={1.1}/>
  </>},
  lamp:{base:<>
   <rect x="69" y="50" width="6" height="38" fill={WOOD2}/>
