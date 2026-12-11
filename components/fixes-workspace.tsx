@@ -1,12 +1,13 @@
 'use client';
 // Gỡ rối nhanh (GĐ11.1): tìm bài theo việc đang trục trặc, làm từng bước, lưu bài cần giữ.
-import { useMemo, useState } from 'react';
-import { BadgeCheck, Bookmark, BookmarkCheck, CalendarClock, Check, ChevronRight, ExternalLink, Feather, MessageSquareText, Search, ShieldAlert, Wrench, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, BadgeCheck, Bookmark, BookmarkCheck, CalendarCheck, CalendarClock, Check, ChevronRight, ClipboardCheck, ExternalLink, Feather, FileText, HeartPulse, House, LayoutGrid, MessageCircle, MessageSquareText, Route, Search, ShieldAlert, Shirt, ShoppingBag, Smartphone, UtensilsCrossed, Wallet, Wrench, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { toolFor, type ToolHandoff } from '../lib/fix-tools';
 import { slipChange, slipFor, slipStateId, slipStates } from '../lib/fix-slips';
 import { FixSlipPanel, FixToolPanel, type ToolPrefill } from './fix-tools-panels';
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
-import { FIX_GROUPS, QUICK_FIXES, type FixOpen, type QuickFix } from '../content/quick-fixes';
+import { FIX_GROUPS, QUICK_FIXES, type FixGroup, type FixOpen, type QuickFix } from '../content/quick-fixes';
 import { MINI_APP_DIRECTORY } from '../content/mini-app-directory';
 import { FOLLOW_CHOICES, clearFixFollow, filterFixes, fixByRef, fixChange, fixGroupLabel, fixStateOf, fixStates, fixSummary, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, type FixFilter } from '../lib/quick-fixes';
 import type { FixState, SlipState } from '../lib/life-spaces';
@@ -17,6 +18,22 @@ import { LifeSyncCard } from './life-sync-card';
 import { AccordionCard, StepBars } from './motion-expand';
 
 const appName = (id: string) => MINI_APP_DIRECTORY.find(app => app.id === id)?.shortTitle ?? '';
+// Same layout language as Sự Cố: each group gets a 3D picture, an icon, a tone and a one-line hint.
+const GROUP_LOOK: Record<FixGroup, { Icon: LucideIcon; tone: string; hint: string }> = {
+  suco: { Icon: ShieldAlert, tone: 'coral', hint: 'Mất nước, ổ cắm quá tải, nước tràn, kẹt thang máy.' },
+  nha: { Icon: House, tone: 'blue', hint: 'Phòng bừa, xem trọ, trả phòng, tường ẩm mốc.' },
+  tien: { Icon: Wallet, tone: 'yellow', hint: 'Ví cuối tháng, khoản tự trừ, trả góp, tiền điện.' },
+  so: { Icon: Smartphone, tone: 'blue', hint: 'Wi-Fi, đổi số, dữ liệu cá nhân, máy rơi nước.' },
+  an: { Icon: UtensilsCrossed, tone: 'yellow', hint: 'Tối nay ăn gì, đồ thừa, tủ lạnh, cứu món.' },
+  suckhoe: { Icon: HeartPulse, tone: 'mint', hint: 'Đi khám, lịch thuốc, ngủ sớm, uống đủ nước.' },
+  viec: { Icon: CalendarCheck, tone: 'violet', hint: 'Sáng bớt vội, việc ngán, lời nhắc, bàn giao.' },
+  giat: { Icon: Shirt, tone: 'coral', hint: 'Đồ có mùi ẩm, vết bẩn, nhãn giặt, giày ướt.' },
+  noi: { Icon: MessageCircle, tone: 'violet', hint: 'Đòi nợ khéo, từ chối, hàng xóm ồn, đổi hẹn.' },
+  di: { Icon: Route, tone: 'mint', hint: 'Chi phí chuyến đi, xe máy, hành lý, gửi đồ.' },
+  giayto: { Icon: FileText, tone: 'blue', hint: 'Bảo hành, ký giấy tờ, PDF nặng, in mất chữ.' },
+  mua: { Icon: ShoppingBag, tone: 'coral', hint: 'Sửa hay mua mới, đổi trả, đồ cũ, đơn thất lạc.' },
+};
+const groupArt = (g: FixGroup) => `/fix-art/${g}-v1.webp`;
 const shortDay = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 export function FixesWorkspace({ notify, onOpen, initialQuick }: { notify: (message: string) => void; onOpen: (target: FixOpen) => void; initialQuick?: QuickViewLaunch | null }) {
@@ -29,6 +46,8 @@ export function FixesWorkspace({ notify, onOpen, initialQuick }: { notify: (mess
   const [expanded, setExpanded] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<(ToolPrefill & { ref: string }) | null>(null);
   // A new shortcut (Tác vụ nhanh, Tìm kiếm) while the app is already open applies its filter once.
+  const listTitle = useRef<HTMLHeadingElement>(null), shelfTitle = useRef<HTMLHeadingElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const nonce = initialQuick?.nonce;
   const [seenNonce, setSeenNonce] = useState(nonce);
   if (nonce !== undefined && nonce !== seenNonce) {
@@ -60,32 +79,43 @@ export function FixesWorkspace({ notify, onOpen, initialQuick }: { notify: (mess
     return result.ok;
   };
   const heading = filter.saved ? 'Bài đã lưu' : filter.group ? fixGroupLabel(filter.group) : filter.query.trim() ? 'Kết quả tìm' : 'Chọn việc đang vướng';
+  const groupCount = (g: FixGroup) => QUICK_FIXES.filter(f => f.group === g).length;
+  const jump = (el: HTMLElement | null) => { el?.focus({ preventScroll: true }); (el?.closest('.section-title') as HTMLElement | null ?? el)?.scrollIntoView({ block: 'start', behavior: 'auto' }); };
+  const pick = (patch: Partial<FixFilter>) => { set(patch); setExpanded(null); requestAnimationFrame(() => { jump(listTitle.current); const chip = document.querySelector<HTMLElement>('.fx-filters > .active'); const row = chip?.parentElement; if (chip && row) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2; }); };
 
-  if (!space.ready) return <div className="mini-app-content life-app fixes-app"><p role="status">Đang mở Gỡ rối nhanh…</p></div>;
-  return <div className="mini-app-content life-app fixes-app">
-    <section className="fixes-cover" aria-labelledby="fixes-cover-title">
-      <span className="fixes-kicker"><Wrench size={14} aria-hidden="true" />GỠ RỐI NHANH · {summary.total} BÀI</span>
-      <h2 id="fixes-cover-title">Trục trặc nhỏ?<br /><span>Gỡ từng bước.</span></h2>
-      <p>Mỗi bài vài bước ngắn, một cách nhẹ hơn và điều cần lưu ý.</p>
-      {(summary.saved > 0 || summary.done > 0 || summary.slips > 0) && <p className="fixes-tally">Đã lưu {summary.saved} · Phiếu {summary.slips} · Đã xử lý {summary.done}</p>}
+  if (!space.ready) return <div className="mini-app-content life-app fixes-app fx-app"><p role="status">Đang mở Gỡ rối nhanh…</p></div>;
+  return <div className="mini-app-content life-app fixes-app fx-app">
+    <section className="fx-safety-card fixes-cover" aria-labelledby="fixes-cover-title">
+      <div className="fx-safety-hero">
+        <div className="fx-safety-copy">
+          <span className="fx-safety-eyebrow"><Wrench size={12} aria-hidden="true" focusable="false" />GỠ RỐI NHANH · {summary.total} BÀI</span>
+          <h2 id="fixes-cover-title">Trục trặc nhỏ? Gỡ từng bước.</h2>
+          <p>Mỗi bài vài bước ngắn, một cách nhẹ hơn và điều cần lưu ý.</p>
+          {(summary.saved > 0 || summary.done > 0 || summary.slips > 0) && <p className="fx-safety-tally fixes-tally">Đã lưu {summary.saved} · Phiếu {summary.slips} · Đã xử lý {summary.done}</p>}
+        </div>
+        <div className="fx-safety-sticker" aria-hidden="true"><img src="/fix-art/hero-v1.webp" alt="" width={300} height={300} decoding="async" draggable={false} /></div>
+      </div>
+      <button type="button" className="fx-safety-help" onClick={() => pick({ saved: true, group: null, query: '', app: null })}>
+        <span className="fx-safety-phone" aria-hidden="true"><Bookmark size={18} focusable="false" /></span>
+        <span className="fx-safety-help-label">Bài đã lưu{summary.kept ? ` · ${summary.kept}` : ''}</span>
+        <ArrowUpRight size={19} aria-hidden="true" focusable="false" />
+      </button>
     </section>
-    <label className="life-search fixes-search"><Search size={19} aria-hidden="true" /><input aria-label="Tìm trong Gỡ rối nhanh" placeholder="Ví dụ: wifi, đồng hồ nước, in mất chữ" value={filter.query} maxLength={60} onChange={e => set({ query: e.target.value })} />{filter.query && <button type="button" className="fixes-clear" aria-label="Xoá từ khoá" onClick={() => set({ query: '' })}><X size={16} aria-hidden="true" /></button>}</label>
+    {progress.length > 0 && <button type="button" className="fx-shelf-jump" onClick={() => jump(shelfTitle.current)}><ClipboardCheck size={20} aria-hidden="true" /><span><strong>Làm tiếp {progress.length} bài đang dở</strong><small>Bước đã làm và ngày hẹn vẫn được giữ</small></span><ChevronRight size={18} aria-hidden="true" /></button>}
+    <div className="section-title"><div><span>{FIX_GROUPS.length} NHÓM · {summary.total} BÀI</span><h3 ref={listTitle} tabIndex={-1}>{browsing ? 'Đang vướng chuyện gì?' : heading}</h3></div><button type="button" aria-label="Tìm trong Gỡ rối nhanh" aria-expanded={searchOpen || !!filter.query} onClick={() => setSearchOpen(o => !o)}><Search size={16} aria-hidden="true" />Tìm</button></div>
+    {(searchOpen || filter.query) && <label className="life-search fixes-search"><Search size={19} aria-hidden="true" /><input aria-label="Tìm trong Gỡ rối nhanh" placeholder="Ví dụ: wifi, đồng hồ nước, in mất chữ" value={filter.query} maxLength={60} autoFocus onChange={e => set({ query: e.target.value })} />{filter.query && <button type="button" className="fixes-clear" aria-label="Xoá từ khoá" onClick={() => set({ query: '' })}><X size={16} aria-hidden="true" /></button>}</label>}
     {filter.app && <div className="fixes-scope" role="status"><span>Bài liên quan <strong>{appName(filter.app)}</strong></span><button type="button" className="life-text-button" onClick={() => set({ app: null })}>Xem tất cả</button></div>}
-    <div className="life-chips life-category-chips fixes-chips" role="group" aria-label="Lọc bài gỡ rối">
-      <button type="button" aria-pressed={!filter.group && !filter.saved} className={!filter.group && !filter.saved ? 'selected' : undefined} onClick={() => set({ group: null, saved: false })}>Tất cả</button>
-      <button type="button" aria-pressed={filter.saved} className={filter.saved ? 'selected' : undefined} onClick={() => set({ saved: !filter.saved, group: null })}>Đã lưu{summary.kept ? ` · ${summary.kept}` : ''}</button>
-      {FIX_GROUPS.map(g => <button type="button" key={g.id} aria-pressed={filter.group === g.id} className={filter.group === g.id ? 'selected' : undefined} onClick={() => set({ group: filter.group === g.id ? null : g.id, saved: false })}>{g.label}</button>)}
-    </div>
-    {browsing && progress.length > 0 && <section className="fixes-progress" aria-labelledby="fixes-progress-title">
-      <div className="life-section-title"><h3 id="fixes-progress-title">Đang làm dở</h3><small>{progress.length} bài</small></div>
-      <ul>{progress.slice(0, 4).map(p => <li key={p.fix.ref}><button type="button" className="fix-resume" onClick={() => openFix(p.fix.ref, p.tab)}>
-        <span><strong>{p.fix.title}</strong><small>{p.state.follow ? `${p.state.follow.kind === 'waiting' ? 'Chờ phản hồi, hỏi lại' : 'Hẹn làm tiếp'} ${shortDay(p.state.follow.on)}` : p.state.steps.length ? `Đã làm ${p.state.steps.length}/${p.fix.steps.length} bước` : 'Phiếu đang điền'}</small></span>
-        <span className="fix-resume-go">Làm tiếp<ChevronRight size={15} aria-hidden="true" /></span>
-      </button></li>)}</ul>
-    </section>}
-    <div className="life-section-title"><h3>{heading}</h3><small role="status">{list.length} bài</small></div>
-    {list.length > 0 ? <ul className="fixes-list" data-open={expanded && list.some(f => f.ref === expanded) || undefined}>{list.map(fix => {
-      const s = fixStateOf(states, fix), slip = slips.has(slipStateId(fix.ref)), open = expanded === fix.ref;
+    <nav className="fx-filters fixes-chips" aria-label="Lọc bài gỡ rối">
+      <button type="button" data-filter="all" aria-pressed={!filter.group && !filter.saved} className={!filter.group && !filter.saved ? 'active' : undefined} onClick={() => set({ group: null, saved: false })}><span className="fx-filter-glyph" aria-hidden="true"><LayoutGrid size={17} aria-hidden="true" focusable="false" /></span><span>Tất cả</span></button>
+      <button type="button" data-filter="saved" aria-pressed={filter.saved} className={filter.saved ? 'active' : undefined} onClick={() => set({ saved: !filter.saved, group: null })}><span className="fx-filter-glyph" aria-hidden="true"><Bookmark size={17} aria-hidden="true" focusable="false" /></span><span>Đã lưu{summary.kept ? ` · ${summary.kept}` : ''}</span></button>
+      {FIX_GROUPS.map(g => { const Icon = GROUP_LOOK[g.id].Icon; return <button type="button" key={g.id} data-filter={g.id} aria-pressed={filter.group === g.id} className={filter.group === g.id ? 'active' : undefined} onClick={() => set({ group: filter.group === g.id ? null : g.id, saved: false })}><span className="fx-filter-glyph" aria-hidden="true"><Icon size={17} aria-hidden="true" focusable="false" /></span><span>{g.label}</span></button>; })}
+    </nav>
+    {browsing ? <section className="fx-grid" aria-label="Chọn nhóm việc đang vướng">{FIX_GROUPS.map(g => { const look = GROUP_LOOK[g.id], Icon = look.Icon; return <button type="button" key={g.id} className={`fx-tile tone-card-${look.tone}`} data-tone={look.tone} data-group={g.id} onClick={() => pick({ group: g.id, saved: false })}>
+      <span className="fx-tile-picture" aria-hidden="true"><img src={groupArt(g.id)} alt="" width={112} height={112} loading="lazy" decoding="async" /><i><Icon size={14} /></i></span>
+      <em>{groupCount(g.id)} bài</em><strong>{g.label}</strong><small>{look.hint}</small><ChevronRight size={16} aria-hidden="true" />
+    </button>; })}</section> : <>
+    <div className="fx-list-head"><small role="status">{list.length} bài</small><button type="button" onClick={() => setFilter({ query: '', group: null, saved: false, app: null })}>Xem tất cả nhóm</button></div>
+    {list.length > 0 ? <ul className="fixes-list" data-open={expanded && list.some(f => f.ref === expanded) || undefined}>{list.map(fix => {      const s = fixStateOf(states, fix), slip = slips.has(slipStateId(fix.ref)), open = expanded === fix.ref;
       const next = s.doneOn ? null : fix.steps.findIndex((_, k) => !s.steps.includes(k));
       return <AccordionCard key={fix.ref} className="fix-acc" data={{ 'data-group': fix.group }} open={open} recede={!!expanded && !open && list.some(f => f.ref === expanded)}
         onToggle={() => setExpanded(open ? null : fix.ref)}
@@ -106,6 +136,15 @@ export function FixesWorkspace({ notify, onOpen, initialQuick }: { notify: (mess
         </div>
       </AccordionCard>;
     })}</ul> : <section className="life-card fixes-empty"><Search size={24} aria-hidden="true" /><h3>{filter.saved ? 'Chưa lưu bài nào' : 'Chưa có bài phù hợp'}</h3><p>{filter.saved ? 'Mở một bài rồi chọn “Lưu bài” hoặc lưu phiếu để xem lại nhanh ở đây.' : 'Thử từ khác, ví dụ “wifi”, “tiền cọc” hoặc “nhãn giặt”.'}</p>{(filter.query || filter.group || filter.app || filter.saved) && <button type="button" className="life-secondary" onClick={() => setFilter({ query: '', group: null, saved: false, app: null })}>Xem tất cả bài</button>}</section>}
+    </>}
+    <section className="fx-shelf fixes-progress" aria-labelledby="fixes-progress-title">
+      <header><span className="fx-shelf-sticker" aria-hidden="true"><ClipboardCheck size={23} /></span><div><small>GIỮ MẠCH VIỆC ĐANG LÀM</small><h3 ref={shelfTitle} tabIndex={-1} id="fixes-progress-title">Bài đang làm dở</h3><p>{progress.length ? `${progress.length} bài · bước đã làm và ngày hẹn được giữ lại` : 'Đánh dấu bước đã làm hoặc hẹn ngày làm tiếp để giữ mạch ở đây.'}</p></div></header>
+      {progress.length > 0 ? <ul className="fx-shelf-list" aria-label="Bài đang làm dở">{progress.slice(0, 6).map(p => <li key={p.fix.ref}><button type="button" className="fx-shelf-row fix-resume" onClick={() => openFix(p.fix.ref, p.tab)}>
+        <span className="fx-shelf-art" aria-hidden="true"><img src={groupArt(p.fix.group)} alt="" width={54} height={54} loading="lazy" decoding="async" /></span>
+        <span className="fx-shelf-copy"><strong>{p.fix.title}</strong><span className="fx-shelf-badge"><CalendarClock size={12} aria-hidden="true" />{p.state.follow ? `${p.state.follow.kind === 'waiting' ? 'Chờ phản hồi, hỏi lại' : 'Hẹn làm tiếp'} ${shortDay(p.state.follow.on)}` : p.state.steps.length ? `Đã làm ${p.state.steps.length}/${p.fix.steps.length} bước` : 'Phiếu đang điền'}</span></span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </button></li>)}</ul> : <div className="fx-shelf-empty"><p>Chọn một bài, làm vài bước rồi quay lại bất cứ lúc nào.</p><button type="button" onClick={() => { setFilter({ query: '', group: null, saved: false, app: null }); requestAnimationFrame(() => jump(listTitle.current)); }}><Search size={16} aria-hidden="true" />Chọn bài</button></div>}
+    </section>
     <p className="fixes-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ. Bài có nhãn “Đã kiểm chứng” là tình huống rủi ro cao, được viết lại theo nguồn chính thức và ghi rõ nguồn; quy định có thể thay đổi, hãy mở nguồn để xem bản mới nhất. Khẩn cấp: 112 cứu nạn, 113 công an, 114 cứu hoả, 115 cấp cứu.</p>
     <LifeSyncCard space={space} what="các bài gỡ rối đã lưu" stored="Bài đã lưu, bước đã làm, ngày hẹn làm tiếp và ngày đã xử lý" notify={notify} />
     {open && <FixDetail key={open.ref} fix={open} state={fixStateOf(states, open)} slip={slips.get(slipStateId(open.ref)) ?? null} startTab={startTab} prefill={prefill?.ref === open.ref ? prefill : null}

@@ -77,6 +77,7 @@ import "../app/incident-aurora.css";
 import "../app/incident-playbook.css";
 import "../app/incident-life.css";
 import "../app/incident-tickets.css";
+import "../app/fixes-aurora.css";
 import "../app/incident-search.css";
 import "../app/incident-detail-refresh.css";
 import "../app/incident-action-flow.css";
