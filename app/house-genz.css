@@ -266,3 +266,4 @@
  .house-genz .house-genz-object-grid {gap:10px}
  .house-genz .house-genz-object-card {padding-inline:8px}
 }
+:is(.house-genz-item-art,.house-genz-object-art,.house-genz-room-art) .hg-rim *{fill:#fff;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
