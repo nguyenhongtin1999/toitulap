@@ -10,23 +10,37 @@ const face=(x:number,y:number,mood:'smile'|'calm'|'low'|'sleep',s=1)=><g fill="n
 </g>;
 const ART:Record<string,{base:ReactNode;top?:ReactNode}>={
  home:{base:<>
-  <path d="M38 84C20 84 14 64 28 57C24 38 44 28 58 36C64 20 92 18 100 36C118 32 132 48 124 62C134 70 128 84 114 84Z" fill="#ddd1fc"/>
-  <path d="M121 46C108 38 104 30 107 24C110 18 118 18 121 25C124 18 132 18 135 24C138 30 134 38 121 46Z" fill="#f6d4ce"/>
- </>,top:<>{face(66,57,'smile',1.05)}<ellipse cx="52" cy="65" rx="5" ry="3" fill="#f6d4ce"/><ellipse cx="80" cy="65" rx="5" ry="3" fill="#f6d4ce"/></>},
+  <ellipse cx="72" cy="94" rx="40" ry="7" fill="#f6d4ce"/>
+  <path d="M98 50H106Q122 50 122 66Q122 84 104 84H98ZM98 58H105Q114 58 114 66Q114 76 104 76H98Z" fill="#ddd1fc" fillRule="evenodd"/>
+  <path d="M38 46H104V76Q104 94 86 94H56Q38 94 38 76Z" fill="#fffdf7"/>
+  <path d="M38 46H104V56H38Z" fill="#ddd1fc"/>
+ </>,top:<><path d="M71 85C62 79 59 73 62 69C65 65 70 66 71 70C72 66 77 65 80 69C83 73 80 79 71 85Z" fill="#f7a98f" stroke={INK} strokeWidth={1.8}/><g fill="none" stroke="#b6a6ee" strokeWidth={3.2}><path d="M58 38C52 31 62 26 56 18M72 36C66 28 76 22 70 12M86 38C80 31 90 26 84 18"/></g></>},
  peace:{base:<>
-  <circle cx="100" cy="36" r="17" fill="#ffe7a3"/>
-  <path d="M26 78C30 58 44 46 60 46C76 46 90 58 94 78Z" fill="#dbe6ad"/>
-  <path d="M16 76C34 68 52 68 72 76C92 84 110 84 128 76V90Q128 98 120 98H24Q16 98 16 90Z" fill="#bedcff"/>
- </>,top:<g fill="none" stroke={BLUE} strokeWidth={2.6}><path d="M30 88C38 84 46 84 54 88M84 90C92 86 100 86 108 90"/><path d="M100 10V14M122 22L119 25M78 22L81 25"/></g>},
+  <rect x="26" y="16" width="92" height="84" rx="16" fill="#cfe2ff"/>
+ </>,top:<>
+  <circle cx="92" cy="40" r="11" fill="#ffe7a3" stroke={INK} strokeWidth={2}/>
+  <path d="M26.9 74C40 60 56 56 70 66C82 58 100 58 117.1 70V82H26.9Z" fill="#dbe6ad" stroke={INK} strokeWidth={2}/>
+  <path d="M26.9 80H117.1V84Q117.1 99.1 102 99.1H42Q26.9 99.1 26.9 84Z" fill="#8fb4f5" stroke={INK} strokeWidth={2}/>
+  <g fill="none" stroke="#fffdf7" strokeWidth={2.6}><path d="M40 89H54M66 92H84M94 88H104"/></g>
+  <rect x="26" y="16" width="92" height="84" rx="16" fill="none" stroke={INK} strokeWidth={2}/>
+ </>},
  feelings:{base:<>
-  <rect x="24" y="20" width="62" height="74" rx="9" fill="#f6d4ce" transform="rotate(-8 55 57)"/>
-  <circle cx="58" cy="52" r="23" fill="#ffd51e"/>
-  <circle cx="97" cy="72" r="19" fill="#bedcff"/>
- </>,top:<>{face(58,49,'smile')}<ellipse cx="46" cy="58" rx="4" ry="2.6" fill="#f7a98f"/><ellipse cx="70" cy="58" rx="4" ry="2.6" fill="#f7a98f"/>{face(97,69,'low',.85)}<g fill="none" stroke={BLUE} strokeWidth={3}><path d="M104 32L111 23M114 42L124 38"/></g></>},
+  <rect x="30" y="30" width="40" height="56" rx="8" fill="#bedcff" transform="rotate(-16 72 108)"/>
+  <rect x="74" y="30" width="40" height="56" rx="8" fill="#dbe6ad" transform="rotate(16 72 108)"/>
+  <rect x="50" y="20" width="44" height="62" rx="9" fill="#ffd51e"/>
+ </>,top:<>
+  <g transform="rotate(-16 72 108)">{face(50,54,'low',.8)}</g>
+  <g transform="rotate(16 72 108)">{face(94,54,'calm',.8)}</g>
+  {face(72,46,'smile',1.1)}<ellipse cx="59" cy="56" rx="4" ry="2.6" fill="#f7a98f"/><ellipse cx="85" cy="56" rx="4" ry="2.6" fill="#f7a98f"/>
+ </>},
  relax:{base:<>
-  <path d="M36 80C20 80 16 62 30 58C28 42 46 34 58 42C64 26 90 24 96 42C112 38 124 52 116 64C126 68 122 80 110 80Z" fill="#dbe6ad"/>
-  <path d="M104 26C110 16 124 14 130 18C126 30 114 34 104 26Z" fill="#bedcff"/>
- </>,top:<>{face(72,58,'sleep',1.1)}<path d="M106 25Q116 21 126 19" fill="none" stroke={LEAF} strokeWidth={1.6}/><g fill="none" stroke={BLUE} strokeWidth={3}><path d="M16 92H52Q60 92 60 86M82 94H116Q124 94 122 87"/></g></>},
+  <circle cx="72" cy="56" r="42" fill="#e8f0c6"/>
+ </>,top:<>
+  <circle cx="72" cy="56" r="31" fill="#dbe6ad" stroke={INK} strokeWidth={1.6} strokeOpacity={.35}/>
+  <circle cx="72" cy="56" r="20" fill="#fffdf7" stroke={INK} strokeWidth={2}/>
+  <path d="M63 66C61 54 70 45 82 45C83 57 75 66 63 66Z" fill="#a9d5a0" stroke={INK} strokeWidth={2}/>
+  <path d="M65 64Q71 56 79 49" fill="none" stroke={LEAF} strokeWidth={1.6}/>
+ </>},
  release:{base:<>
   <rect x="30" y="18" width="62" height="76" rx="6" fill="#ddd1fc" transform="rotate(6 61 56)"/>
   <rect x="26" y="20" width="62" height="76" rx="6" fill="#fffdf7" transform="rotate(-5 57 58)"/>
@@ -49,15 +63,15 @@ const ART:Record<string,{base:ReactNode;top?:ReactNode}>={
   <rect x="46" y="66" width="52" height="11" rx="4" fill="#f6d4ce"/>
   <rect x="14" y="86" width="24" height="14" rx="3" fill="#ffd51e"/>
   <rect x="106" y="76" width="24" height="24" rx="3" fill="#bedcff"/>
- </>,top:<><path d="M72 66V40" fill="none" stroke={LEAF} strokeWidth={3}/><path d="M70 49Q60 44 52 36M74 41Q84 33 95 26" fill="none" stroke={LEAF} strokeWidth={1.6}/><path d="M60 86H80" fill="none" stroke="#fff" strokeWidth={3}/></>},
+ </>,top:<><path d="M72 66V40" fill="none" stroke={LEAF} strokeWidth={3}/><path d="M70 49Q60 44 52 36M74 41Q84 33 95 26" fill="none" stroke={LEAF} strokeWidth={1.6}/></>},
  friends:{base:<>
   <path d="M28 20H86Q94 20 94 28V58Q94 66 86 66H50L36 78V66H28Q20 66 20 58V28Q20 20 28 20Z" fill="#bedcff"/>
   <path d="M64 46H116Q124 46 124 54V82Q124 90 116 90H110V102L96 90H64Q56 90 56 82V54Q56 46 64 46Z" fill="#f6d4ce"/>
- </>,top:<><g fill="none" stroke={BLUE} strokeWidth={3}><path d="M32 34H74M32 45H58"/><path d="M128 28L133 20M14 92L20 89"/></g><path d="M90 81C79 73 77 65 83 61C87 58 90 61 90 64C90 61 93 58 97 61C103 65 101 73 90 81Z" fill="#ffd51e" stroke={INK} strokeWidth={2}/></>},
+ </>,top:<><path d="M32 34H74M32 45H58" fill="none" stroke={BLUE} strokeWidth={3}/><path d="M90 81C79 73 77 65 83 61C87 58 90 61 90 64C90 61 93 58 97 61C103 65 101 73 90 81Z" fill="#ffd51e" stroke={INK} strokeWidth={2}/></>},
  joy:{base:<>
   <g transform="rotate(-6 62 57)"><rect x="29" y="16" width="66" height="80" rx="6" fill="#fffdf7"/><rect x="37" y="24" width="50" height="46" rx="3" fill="#ddd1fc"/></g>
   <path d="M114 18C116 28 120 32 130 34C120 36 116 40 114 50C112 40 108 36 98 34C108 32 112 28 114 18Z" fill="#ffd51e"/>
- </>,top:<><g transform="rotate(-6 62 57)"><circle cx="62" cy="47" r="13" fill="#ffd51e" stroke={INK} strokeWidth={2}/>{face(62,45,'smile',.75)}<path d="M41 83H70" fill="none" stroke={BLUE} strokeWidth={3}/></g><g fill="none" stroke={BLUE} strokeWidth={3}><path d="M14 34L21 38M16 52L22 50M114 78L123 84"/></g></>},
+ </>,top:<><g transform="rotate(-6 62 57)"><circle cx="62" cy="47" r="13" fill="#ffd51e" stroke={INK} strokeWidth={2}/>{face(62,45,'smile',.75)}<path d="M41 83H70" fill="none" stroke={BLUE} strokeWidth={3}/></g></>},
  guides:{base:<>
   <path d="M72 38C58 30 38 28 18 32V94C38 90 58 92 72 100C86 92 106 90 126 94V32C106 28 86 30 72 38Z" fill={BLUE}/>
   <path d="M72 34C60 26 42 24 24 27V86C42 84 60 86 72 94Z" fill="#fffdf7"/>
