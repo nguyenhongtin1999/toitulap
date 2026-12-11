@@ -19,7 +19,7 @@ import {localDay} from '../lib/task-board';
 import {billRemaining} from '../lib/wallet-budget.mjs';
 import {walletView,walletInsights,searchWallet} from '../lib/wallet-os.mjs';
 import {WALLET_APPS,WALLET_GUIDES,PAYDAY_GUIDES,type WalletTool,type WalletGuide} from '../content/wallet-guides';
-import {WalletIllustration} from './wallet-genz-art';
+import {WalletPhoto} from './wallet-genz-art';
 import {WalletBentoTools,WalletBentoTop} from './wallet-bento';
 import {WalletStackWidget,type WalletCard} from './motion-cards';
 import {WalletGenZHeading,WalletGenZTools,WalletGenZGuides,WalletGenZGuideCover} from './wallet-genz';
@@ -27,7 +27,7 @@ import {WalletGenZHeading,WalletGenZTools,WalletGenZGuides,WalletGenZGuideCover}
 export type WalletView='home'|WalletTool;
 const titleOf=(v:string)=>WALLET_APPS.find(a=>a.id===v)?.title||'Ví';
 const shortDate=(v:string)=>v?v.split('-').reverse().join('/'):'Chưa có ngày';
-function Glyph({id,small=false}:{id:WalletTool;small?:boolean}){return <span className={`wallet-os-glyph wallet-genz-glyph${small?' small':''}`}><WalletIllustration id={id}/></span>;}
+function Glyph({id,small=false}:{id:WalletTool;small?:boolean}){return <span className={`wallet-os-glyph wallet-genz-glyph${small?' small':''}`}><WalletPhoto id={id}/></span>;}
 
 export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,onAppearance,initialItem,onLaunchHandled,onOpenSource,onWalletTask,walletTasks=[]}:{view:string;onViewChange:(v:WalletView)=>void;notify:(s:string)=>void;onTask:(s:string,source:string)=>void;isDark:boolean;onAppearance:()=>void;initialItem?:{id:string;nonce:number}|null;onLaunchHandled?:()=>void;onOpenSource?:WalletOpenSource;onWalletTask?:(request:WalletTaskRequest)=>WalletTaskResult;walletTasks?:import('../lib/task-board').PersonalTask[]}){
  const life=useLife(),f=life.values.finance,today=localDay(),view=walletView(rawView) as WalletView;
@@ -68,7 +68,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
   <DueSoonCard today={todayKey()} horizon={7} onOpen={tool=>open(tool)}/>
   <WalletGenZTools onNavigate={open}/>
   {stackWidget}
-  <div className="wallet-os-mini-widgets"><button onClick={()=>open('cash')}><WalletIllustration id="cash"/><span>Theo lịch đã nhập</span><strong>{s.pending.length} khoản</strong><small>{s.firstShortfall?'Có mốc dự tính thiếu tiền':'Mở để đối chiếu từng ngày'}</small><ArrowUpRight size={16}/></button><button onClick={()=>open('bill')}><WalletIllustration id="bill"/><span>Hóa đơn đang tính</span><strong>{f.bill.lines.length} món</strong><small>{f.bill.names.length} người · {f.bill.method==='equal'?'Chia đều':f.bill.method==='items'?'Theo món':'Theo tỷ lệ'}</small><ArrowUpRight size={16}/></button></div>
+  <div className="wallet-os-mini-widgets"><button onClick={()=>open('cash')}><WalletPhoto id="cash"/><span>Theo lịch đã nhập</span><strong>{s.pending.length} khoản</strong><small>{s.firstShortfall?'Có mốc dự tính thiếu tiền':'Mở để đối chiếu từng ngày'}</small><ArrowUpRight size={16}/></button><button onClick={()=>open('bill')}><WalletPhoto id="bill"/><span>Hóa đơn đang tính</span><strong>{f.bill.lines.length} món</strong><small>{f.bill.names.length} người · {f.bill.method==='equal'?'Chia đều':f.bill.method==='items'?'Theo món':'Theo tỷ lệ'}</small><ArrowUpRight size={16}/></button></div>
   {shelves()}
   <p className="wallet-os-note"><ShieldCheck size={16}/>Ví là sổ ghi chép của bạn. Không liên kết ngân hàng, giữ tiền hoặc thực hiện thanh toán.</p>
  </>;

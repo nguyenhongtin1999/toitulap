@@ -3,7 +3,7 @@
 // Phần đầu trang Ví: khối số dư, khối dự tính 7 ngày và khối sắp đến hạn. Chỉ trình bày số liệu người dùng đã ghi.
 import type { CSSProperties, ReactNode } from 'react';
 import { AlertTriangle, ArrowLeftRight, ArrowUpRight, Eye, EyeOff, Plus, Search, Settings2, WalletCards } from 'lucide-react';
-import { WalletIllustration } from './wallet-genz-art';
+import { WalletPhoto } from './wallet-genz-art';
 import { daysUntil, forecastBars, type ProjectionPoint } from '../lib/wallet-widget';
 
 export type BentoDueLine = { id: string; title: string; day: string; kind: string; amountText: string };
@@ -39,7 +39,7 @@ export function WalletBentoTop({ balance, hidden, today, end, projection, amount
         ? <button type="button" className="wb-start" onClick={onEditBalance}><Plus size={18} aria-hidden="true" />Nhập số tiền hiện có</button>
         : <button type="button" className="wb-amount" aria-label={`Sửa số tiền hiện có: ${amount(balance)}`} onClick={onEditBalance}><strong key={hidden ? 'h' : balance} className="mw-roll">{amount(balance)}</strong></button>}
       {chip && <span className="wb-chip" data-flat={!(forecast?.moves && forecast.diff !== 0) || undefined}>{chip}</span>}
-      <span className="wb-balance-art" aria-hidden="true"><WalletIllustration id="budget" /></span>
+      <span className="wb-balance-art" aria-hidden="true"><WalletPhoto id="budget" /></span>
       <div className="wb-pair">
         <button type="button" onClick={onExpense}><Plus size={16} aria-hidden="true" />Ghi chi</button>
         <span className="wb-pair-knot" aria-hidden="true"><ArrowLeftRight size={13} strokeWidth={2.6} /></span>
@@ -65,7 +65,7 @@ export function WalletBentoTop({ balance, hidden, today, end, projection, amount
 
     <section className="wb-due" aria-label="Sắp đến hạn">
       <div className="wb-module-head"><h3>Sắp đến hạn</h3>{dueCount > due.length && <button type="button" onClick={onOpenCash}>Xem cả {dueCount} khoản<ArrowUpRight size={13} aria-hidden="true" /></button>}</div>
-      {rows.length ? rows : <div className="wb-due-empty"><WalletIllustration id="cash" /><span><strong>Chưa có khoản cần đối chiếu</strong><small>Ghi khoản cần dành hoặc lịch thu, chi để Ví xếp chúng tại đây.</small></span></div>}
+      {rows.length ? rows : <div className="wb-due-empty"><WalletPhoto id="cash" /><span><strong>Chưa có khoản cần đối chiếu</strong><small>Ghi khoản cần dành hoặc lịch thu, chi để Ví xếp chúng tại đây.</small></span></div>}
     </section>
   </div>;
 }

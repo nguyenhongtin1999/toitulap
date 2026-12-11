@@ -298,3 +298,4 @@
  .wallet-genz *,.wallet-genz *::before,.wallet-genz *::after,.wallet-genz-sheet *,.wallet-genz-sheet *::before,.wallet-genz-sheet *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .wallet-genz button:active,.wallet-genz-sheet button:active {transform:none}
 }
+.wallet-photo-art{object-fit:contain;object-position:center}

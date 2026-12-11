@@ -43,3 +43,8 @@ export function WalletSticker({id='home'}:{id?:WalletTool|'home'}){
  const shape=['home','fund','compare'].includes(id)?'M27 19C41 4 62 8 74 18C97 3 122 16 122 36C143 52 132 77 115 82C117 104 90 111 73 99C48 111 23 100 24 80C4 68 5 43 24 36C20 27 22 23 27 19Z':'M23 18H121V29H132V83H121V96H23V83H12V29H23Z';
  return <span className={'wallet-genz-sticker sticker-'+id} aria-hidden="true"><svg viewBox="0 0 144 112" fill="none" focusable="false"><path d={shape} fill="var(--wg-sticker-fill)" stroke="#ffffff" strokeWidth="7" strokeLinejoin="round"/><path d={shape} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2"/></svg><span>{LABELS[id].map(line=><strong key={line}>{line}</strong>)}</span></span>;
 }
+
+/* Raster set used only inside Ví; other screens keep WalletIllustration. */
+export function WalletPhoto({id}:{id:WalletTool}){
+ return <img className={'wallet-genz-art wallet-photo-art art-'+id} data-wallet-art={id} src={'/wallet-art/'+id+'-v1.webp'} alt="" aria-hidden="true" draggable={false} decoding="async"/>;
+}
