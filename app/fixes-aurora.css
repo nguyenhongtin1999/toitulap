@@ -354,3 +354,12 @@
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li>button>svg{color:var(--ia-muted)}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-related[data-done]{border-color:color-mix(in srgb,var(--fa-accent) 40%,transparent);box-shadow:0 10px 22px color-mix(in srgb,var(--fa-accent) 14%,transparent)}
 @media (prefers-reduced-motion:reduce){:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-how>svg{transition:none}}
+/* GĐ12.2 · Thời gian và Cần chuẩn bị */
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span[data-kind=time]{border-color:color-mix(in srgb,var(--fa-accent) 30%,transparent);background:var(--fa-tint)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need{gap:10px;padding:15px 16px}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need-head{display:flex;align-items:center;gap:12px}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need-head>span{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;background:var(--fa-tint);color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need h2{font-size:1.0625rem}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need li{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--ia-hairline);border-radius:12px;background:var(--ia-glass-strong);color:var(--ia-ink);font-size:.8125rem;font-weight:650;line-height:1.35}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need li>svg{flex:none;color:var(--fa-accent)}

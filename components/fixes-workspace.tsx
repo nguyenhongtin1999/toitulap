@@ -1,7 +1,7 @@
 'use client';
 // Gỡ rối nhanh (GĐ11.1): tìm bài theo việc đang trục trặc, làm từng bước, lưu bài cần giữ.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowUpRight, BadgeCheck, CheckCircle2, ChevronLeft, Bookmark, BookmarkCheck, CalendarCheck, CalendarClock, Check, ChevronRight, ClipboardCheck, ExternalLink, Feather, FileText, HeartPulse, House, LayoutGrid, MessageCircle, MessageSquareText, Route, Search, ShieldAlert, Shirt, ShoppingBag, Smartphone, UtensilsCrossed, Wallet, Wrench, X, ChevronDown, Copy, LifeBuoy, RotateCcw } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, BadgeCheck, CheckCircle2, ChevronLeft, Bookmark, BookmarkCheck, CalendarCheck, CalendarClock, Check, ChevronRight, ClipboardCheck, ExternalLink, Feather, FileText, HeartPulse, House, LayoutGrid, MessageCircle, MessageSquareText, Route, Search, ShieldAlert, Shirt, ShoppingBag, Smartphone, UtensilsCrossed, Wallet, Wrench, X, ChevronDown, Copy, LifeBuoy, RotateCcw, Clock, PackageCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { toolFor, type ToolHandoff } from '../lib/fix-tools';
 import { slipChange, slipFor, slipStateId, slipStates } from '../lib/fix-slips';
@@ -202,6 +202,7 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
       </div>
       <p className="fx-article-lede">{fix.situation}</p>
       <div className="fx-article-tags">
+        <span data-kind="time"><Clock size={13} aria-hidden="true" />Khoảng {fix.time}</span>
         <span><ClipboardCheck size={13} aria-hidden="true" />{total} bước ngắn</span>
         {tool && <span><Wrench size={13} aria-hidden="true" />{toolLabel}</span>}
         {template && <span><FileText size={13} aria-hidden="true" />Có phiếu</span>}
@@ -221,6 +222,10 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
     {tab === 'tool' && tool && <section className="fx-article-card fx-article-panel"><FixToolPanel tool={tool} today={today} notify={notify} prefill={prefill} onHandoff={onHandoff} onDropPrefill={onDropPrefill} onDraft={d => draft(d.scenario, d.text)} /></section>}
     {tab === 'slip' && template && <section className="fx-article-card fx-article-panel"><FixSlipPanel key={fix.ref} slip={template} saved={slip} onSave={onSaveSlip} notify={notify} /></section>}
     {tab === 'steps' && <>
+      <section className="fx-article-card fx-article-need" aria-labelledby="fx-need-title">
+        <div className="fx-article-need-head"><span aria-hidden="true"><PackageCheck size={19} /></span><div><small>TRƯỚC KHI BẮT ĐẦU</small><h2 id="fx-need-title">Cần chuẩn bị</h2></div></div>
+        <ul>{fix.need.map(n => <li key={n}><Check size={14} aria-hidden="true" />{n}</li>)}</ul>
+      </section>
       <section className="fx-article-card fx-article-steps" aria-labelledby="fx-steps-title">
         <header><div><small>LÀM THEO THỨ TỰ</small><h2 id="fx-steps-title">Từng bước xử lý</h2></div><span className="fx-article-range">01—{two(total)}</span></header>
         <p className="fx-article-hint"><CheckCircle2 size={16} aria-hidden="true" />Chạm vào một bước khi bạn đã làm xong. Tiến độ được giữ lại cho lần sau.</p>

@@ -206,12 +206,12 @@ test('Trang chi tiết bài: tình huống mở bài, cách làm từng bước 
   for (const f of QUICK_FIXES) {
     assert.ok(f.situation.length >= 40 && f.situation.length <= 220 && f.situation !== f.outcome, f.ref);
     assert.ok(f.caution.trim().length > 10, f.ref);
-    if (f.care) {
-      assert.ok(Array.isArray(f.help) && f.help.length >= 1 && f.help.length <= 3 && f.help.every(h => h.includes(':')), f.ref);
-      assert.ok(Array.isArray(f.details) && f.details.length === f.steps.length && f.details.some(Boolean), f.ref);
-    } else {
-      assert.equal(f.help, undefined, f.ref); assert.equal(f.details, undefined, f.ref);
-    }
+    // GĐ12.2: mọi bài đều có cách làm từng bước, thời gian ước tính và thứ cần chuẩn bị; chỉ bài cần cẩn thận có mục gọi người giúp.
+    assert.ok(Array.isArray(f.details) && f.details.length === f.steps.length && f.details.some(Boolean), f.ref);
+    assert.ok(f.time.length >= 1 && f.time.length <= 20, f.ref);
+    assert.ok(f.need.length >= 1 && f.need.length <= 3 && f.need.every(n => n.length >= 3 && n.length <= 40), f.ref);
+    if (f.care) assert.ok(Array.isArray(f.help) && f.help.length >= 1 && f.help.length <= 3 && f.help.every(h => h.includes(':')), f.ref);
+    else assert.equal(f.help, undefined, f.ref);
     if (f.toolStep !== undefined) assert.ok(toolFor(f.ref) && f.toolStep >= 0 && f.toolStep < f.steps.length, f.ref);
     else assert.equal(toolFor(f.ref), null, f.ref);
   }
