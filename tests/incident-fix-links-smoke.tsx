@@ -6,6 +6,9 @@ import {QUICK_FIXES} from '../content/quick-fixes';
 import {incidentFixes,fixIncident} from '../lib/incident-fix-links';
 import {incidentArt} from '../lib/incident-art';
 import {existsSync} from 'node:fs';
+import {INCIDENT_PLAYBOOKS} from '../content/incident-playbooks';
+import {INCIDENT_CASE_PREP} from '../content/incident-case-prep';
+import {incidentText,sourcesCheckedAt} from '../lib/tool-exports.mjs';
 
 const refs=new Set(QUICK_FIXES.map(f=>f.ref));
 let checked=0;
@@ -31,4 +34,23 @@ for(const [ref,target] of Object.entries(FIX_INCIDENT)){
 }
 for(const fix of QUICK_FIXES)if(fix.open?.app==='incident'){assert.ok(fixIncident(fix.ref),fix.ref+': reverse link');assert.equal(fixIncident(fix.ref)!.incident,fix.open.view);}
 assert.equal(fixIncident('R01-02'),null);
-console.log('incident ↔ fix links ok', checked, 'cases');
+// Every case says how long the first part takes and what to have ready.
+let prepared=0;
+for(const incident of INCIDENTS){
+ const book=INCIDENT_PLAYBOOKS[incident.id];assert.deepEqual(Object.keys(INCIDENT_CASE_PREP[incident.id]).sort(),book.branches.map(b=>b.id).sort(),incident.id+': prep for each case');
+ for(const branch of book.branches){
+  assert.ok(branch.estimate&&/\d/.test(branch.estimate.now)&&branch.estimate.now.length<=40,incident.id+':'+branch.id+' estimate');
+  if(branch.estimate.then)assert.ok(branch.estimate.then.length<=60&&branch.estimate.then===branch.estimate.then.toLowerCase().slice(0,1)+branch.estimate.then.slice(1));
+  assert.ok(branch.need&&branch.need.length>=3&&branch.need.length<=4,incident.id+':'+branch.id+' need');
+  assert.equal(new Set(branch.need).size,branch.need.length);for(const item of branch.need)assert.ok(item.length<=60&&!item.endsWith('.'),item);
+  // Wait times that belong to a bank, office or shop are not promised.
+  assert.doesNotMatch(branch.estimate.now+' '+(branch.estimate.then||''),/ngày làm việc|trong vòng \d+ ngày/);
+  const text=incidentText(incident,book,{},branch.id);assert.match(text,new RegExp('Thời gian: khoảng '+branch.estimate.now.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));assert.ok(text.includes('Cần chuẩn bị:\n  • '+branch.need[0]));
+  prepared++;
+ }
+ assert.ok(incidentText(incident,book).includes('Đối chiếu '+sourcesCheckedAt(book)));
+}
+assert.equal(prepared,36);
+assert.equal(sourcesCheckedAt(INCIDENT_PLAYBOOKS.money),'12/12/2026');
+assert.equal(sourcesCheckedAt(INCIDENT_PLAYBOOKS.scam),'28/11/2026');
+console.log('incident ↔ fix links ok', checked, 'cases;', prepared, 'cases prepared');

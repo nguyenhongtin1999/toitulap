@@ -1,6 +1,6 @@
 'use client';
 import {Fragment,useEffect,useRef,useState} from 'react';
-import {AlertTriangle,BookOpen,Check,CheckCircle2,CircleHelp,ChevronDown,ChevronRight,ClipboardCheck,ClipboardList,Clock3,Download,FileText,MessageCircle,Phone,Route,Search,ShieldAlert,ShieldCheck,Wrench,X} from 'lucide-react';
+import {AlertTriangle,BookOpen,Check,CheckCircle2,CircleHelp,ChevronDown,ChevronRight,ClipboardCheck,ClipboardList,Clock3,Download,FileText,Lightbulb,MessageCircle,Phone,Route,Search,ShieldAlert,ShieldCheck,Wrench,X} from 'lucide-react';
 import {incidentArt} from '../lib/incident-art';
 import {incidentFixes} from '../lib/incident-fix-links';
 import {fixArtSrc,fixGroupLabel} from '../lib/quick-fixes';
@@ -152,16 +152,21 @@ export function IncidentDetailPage({prep,onOpenFix,actionFlow,actionRecords,inci
    </section>
    {branch.finish&&<section id={targetId('result')} className="il-finish ip-glass" aria-labelledby="il-finish-title"><div className="ip-section-title"><div><span>KIỂM TRA KẾT QUẢ THỰC TẾ</span><h2 id="il-finish-title" tabIndex={-1} data-il-target="result">Kết quả cần có</h2></div><CheckCircle2 size={24} aria-hidden="true"/></div><p>{branch.finish.result}</p><details><summary><MessageCircle size={16} aria-hidden="true"/>Nếu chưa giải quyết được<ChevronDown size={16} aria-hidden="true"/></summary><p>{branch.finish.fallback}</p></details><div className="il-pitfall"><AlertTriangle size={16} aria-hidden="true"/><p>{branch.finish.avoid}</p></div></section>}
    {actionFlow&&<IncidentFlowFooter flow={actionFlow} onHelp={onHelp} onTicket={()=>onTab('ticket',branch.id)}/>}
-   <section className="incident-detail-followup il-keep">
-    <div className="incident-detail-section-heading"><div><span>GHI VIỆC CÒN PHẢI HỎI LẠI</span><h2>{ticket?'Tiếp tục phiếu của bạn':'Có việc cần hỏi lại?'}</h2></div><IncidentDetailObject kind="followup" className="icx-followup-art"/></div>
-    <p>Ghi ai đã trả lời, họ đồng ý gì và việc còn cần hỏi lại.</p>
-    {followup&&<div className="ip-followup-peek" data-status={followup.status}><span>{INCIDENT_FOLLOWUP_STATUS[followup.status]}</span><p>{followup.task}</p></div>}
-    <button type="button" className="incident-detail-primary" disabled={!ready} onClick={()=>onCreate(branch.id)}><ClipboardCheck size={18} aria-hidden="true"/>{ticket?'Mở phiếu của tôi':'Tạo phiếu theo dõi'}<ChevronRight size={17} aria-hidden="true"/></button>
-    <button type="button" className="incident-detail-download" aria-label={"Tải hướng dẫn TXT: "+branch.label} onClick={()=>onDownload(branch.id)}><Download size={16} aria-hidden="true"/><span>Tải hướng dẫn này (TXT)<small>{branch.label}</small></span></button>
+   <section className="il-after" aria-label="Sau khi xử lý">
+    <p className="il-after-label" aria-hidden="true">SAU KHI XỬ LÝ</p>
+    <div className="incident-detail-followup il-keep">
+     <div className="incident-detail-section-heading"><div><span>GHI VIỆC CÒN PHẢI HỎI LẠI</span><h2>{ticket?'Tiếp tục phiếu của bạn':'Có việc cần hỏi lại?'}</h2></div><IncidentDetailObject kind="followup" className="icx-followup-art"/></div>
+     <p>Ghi ai đã trả lời, họ đồng ý gì và việc còn cần hỏi lại.</p>
+     {followup&&<div className="ip-followup-peek" data-status={followup.status}><span>{INCIDENT_FOLLOWUP_STATUS[followup.status]}</span><p>{followup.task}</p></div>}
+     <button type="button" className="incident-detail-primary" disabled={!ready} onClick={()=>onCreate(branch.id)}><ClipboardCheck size={18} aria-hidden="true"/>{ticket?'Mở phiếu của tôi':'Tạo phiếu theo dõi'}<ChevronRight size={17} aria-hidden="true"/></button>
+    </div>
+    <div className="il-after-list">
+     {onOpenFix&&fixLinks.length>0&&<div className="il-fixes"><div className="il-after-head"><span>ĐỌC NHANH TRONG GỠ RỐI</span><h3 id={'il-fixes-title-'+incident.id}>Bài Gỡ rối liên quan</h3></div><ul aria-labelledby={'il-fixes-title-'+incident.id}>{fixLinks.map(fix=><li key={fix.ref}><button type="button" onClick={()=>onOpenFix(fix.ref)}><span className="il-fix-art" aria-hidden="true"><img src={fixArtSrc(fix)} alt="" width={44} height={44} loading="lazy" decoding="async" draggable={false}/></span><span><small>{fixGroupLabel(fix.group)} · khoảng {fix.time}</small><strong>{fix.title}</strong></span><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul></div>}
+     <details className="il-later"><summary><Lightbulb size={17} aria-hidden="true"/>Giữ lại cho lần sau<ChevronDown size={16} aria-hidden="true"/></summary><p>{life.prevent}</p></details>
+     <IncidentSources book={book}/>
+     <button type="button" className="incident-detail-download" aria-label={"Tải hướng dẫn TXT: "+branch.label} onClick={()=>onDownload(branch.id)}><Download size={16} aria-hidden="true"/><span>Tải hướng dẫn này (TXT)<small>{branch.label}</small></span><ChevronRight size={16} aria-hidden="true"/></button>
+    </div>
    </section>
-   {onOpenFix&&fixLinks.length>0&&<section className="il-fixes ip-glass" aria-labelledby={'il-fixes-title-'+incident.id}><div className="ip-section-title"><div><span>ĐỌC NHANH TRONG GỠ RỐI</span><h2 id={'il-fixes-title-'+incident.id}>Bài Gỡ rối liên quan</h2></div></div><ul>{fixLinks.map(fix=><li key={fix.ref}><button type="button" onClick={()=>onOpenFix(fix.ref)}><span className="il-fix-art" aria-hidden="true"><img src={fixArtSrc(fix)} alt="" width={44} height={44} loading="lazy" decoding="async" draggable={false}/></span><span><small>{fixGroupLabel(fix.group)} · khoảng {fix.time}</small><strong>{fix.title}</strong></span><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul></section>}
-   <details className="il-later"><summary><BookOpen size={17} aria-hidden="true"/>Giữ lại cho lần sau<ChevronDown size={16} aria-hidden="true"/></summary><p>{life.prevent}</p></details>
-   <IncidentSources book={book}/>
    </>}
   </div>:<>
    {actionFlow&&actionRecords&&<IncidentGuideProgress incidentId={incident.id} records={actionRecords} ready={ready} saving={actionFlow.saving} error={actionFlow.error} onReload={()=>void actionFlow.reload()} onGuide={openSavedGuide} onFollowup={onFollowupSave&&!workspace.followup&&!workspace.proposal?startGuideFollowup:undefined} onResumeDraft={workspace.followup&&!workspace.proposal?()=>setFollowupResume(value=>value+1):undefined} draftLabel={book.branches.find(item=>item.id===workspace.followup?.value.caseId)?.label} followupError={guideFollowupError}/>}
