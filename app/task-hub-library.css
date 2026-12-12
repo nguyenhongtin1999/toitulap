@@ -236,3 +236,4 @@
 .task-hub .th-quick-done:active>span{background:var(--th-record-accent);color:#fff}
 .iphone-shell[data-theme=dark] .task-hub .th-record-due[data-due=overdue]{background:#5a2620;color:#ffb3a6}
 .iphone-shell[data-theme=dark] .task-hub .th-record-due[data-due=today]{background:#553a1d;color:#ffcf9a}
+.task-hub .th-shelf-lifted{margin:0 0 8px;padding:0 2px;color:var(--th-muted);font-size:11px;line-height:1.5}
