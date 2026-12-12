@@ -1,7 +1,7 @@
 'use client';
 // Gỡ rối nhanh (GĐ11.1): tìm bài theo việc đang trục trặc, làm từng bước, lưu bài cần giữ.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowUpRight, BadgeCheck, CheckCircle2, ChevronLeft, Bookmark, BookmarkCheck, CalendarCheck, CalendarClock, Check, ChevronRight, ClipboardCheck, ExternalLink, Feather, FileText, HeartPulse, House, LayoutGrid, MessageCircle, MessageSquareText, Route, Search, ShieldAlert, Shirt, ShoppingBag, Smartphone, UtensilsCrossed, Wallet, Wrench, X } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, BadgeCheck, CheckCircle2, ChevronLeft, Bookmark, BookmarkCheck, CalendarCheck, CalendarClock, Check, ChevronRight, ClipboardCheck, ExternalLink, Feather, FileText, HeartPulse, House, LayoutGrid, MessageCircle, MessageSquareText, Route, Search, ShieldAlert, Shirt, ShoppingBag, Smartphone, UtensilsCrossed, Wallet, Wrench, X, ChevronDown, Copy, LifeBuoy, RotateCcw } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { toolFor, type ToolHandoff } from '../lib/fix-tools';
 import { slipChange, slipFor, slipStateId, slipStates } from '../lib/fix-slips';
@@ -9,7 +9,7 @@ import { FixSlipPanel, FixToolPanel, type ToolPrefill } from './fix-tools-panels
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { FIX_GROUPS, QUICK_FIXES, type FixGroup, type FixOpen, type QuickFix } from '../content/quick-fixes';
 import { MINI_APP_DIRECTORY } from '../content/mini-app-directory';
-import { FOLLOW_CHOICES, clearFixFollow, filterFixes, fixByRef, fixChange, fixGroupLabel, fixStateOf, fixStates, fixSummary, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, type FixFilter } from '../lib/quick-fixes';
+import { FOLLOW_CHOICES, clearFixFollow, filterFixes, fixByRef, fixChange, fixGroupLabel, fixStateOf, fixStates, fixSummary, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, type FixFilter, fixStepsText, relatedFixes, resetFixProgress } from '../lib/quick-fixes';
 import type { FixState, SlipState } from '../lib/life-spaces';
 import { dayKey } from '../lib/habits';
 import { useLifeSpace } from './use-life-space';
@@ -94,7 +94,7 @@ export function FixesWorkspace({ notify, onOpen, initialQuick, onBackChange }: {
     <FixArticle key={open.ref} fix={open} state={fixStateOf(states, open)} slip={slips.get(slipStateId(open.ref)) ?? null} startTab={startTab} prefill={prefill?.ref === open.ref ? prefill : null}
       onClose={closeFix}
       onChange={(next, message) => save(open, next, message)} onSaveSlip={state => saveSlip(open, state)} notify={notify}
-      onHandoff={h => handoff(open, h)} onDropPrefill={() => setPrefill(null)}
+      onHandoff={h => handoff(open, h)} onDropPrefill={() => setPrefill(null)} onOpenFix={ref => openFix(ref)}
       onOpen={target => { setOpenRef(null); setPrefill(null); onOpen(target); }} />
   </div>;
   return <div ref={root} className="mini-app-content life-app fixes-app fx-app">
@@ -165,7 +165,11 @@ export function FixesWorkspace({ notify, onOpen, initialQuick, onBackChange }: {
 
 type DetailTab = 'steps' | 'tool' | 'slip';
 const two = (n: number) => String(n).padStart(2, '0');
-function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, onOpen, onSaveSlip, onHandoff, onDropPrefill, notify }: { fix: QuickFix; state: FixState; slip: SlipState | null; startTab: DetailTab; prefill: ToolPrefill | null; onClose: () => void; onChange: (next: FixState, message?: string) => void; onOpen: (target: FixOpen) => void; onSaveSlip: (state: SlipState) => boolean; onHandoff: (handoff: ToolHandoff) => void; onDropPrefill: () => void; notify: (message: string) => void }) {
+// Số khẩn cấp 112–115 trong lời khuyên thành đường gọi nhanh.
+function withTel(text: string) {
+  return text.split(/(?<!\d|\d[.,])(11[2-5])(?!\d|[.,]\d)/).map((part, i) => i % 2 ? <a key={i} href={`tel:${part}`}>{part}</a> : part);
+}
+function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, onOpen, onOpenFix, onSaveSlip, onHandoff, onDropPrefill, notify }: { fix: QuickFix; state: FixState; slip: SlipState | null; startTab: DetailTab; prefill: ToolPrefill | null; onClose: () => void; onChange: (next: FixState, message?: string) => void; onOpen: (target: FixOpen) => void; onOpenFix: (ref: string) => void; onSaveSlip: (state: SlipState) => boolean; onHandoff: (handoff: ToolHandoff) => void; onDropPrefill: () => void; notify: (message: string) => void }) {
   const today = dayKey(new Date());
   const done = state.steps.length, total = fix.steps.length;
   const tool = toolFor(fix.ref), template = slipFor(fix.ref);
@@ -176,7 +180,15 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
   const follow = state.follow && !state.doneOn ? state.follow : null;
   const current = state.doneOn ? -1 : fix.steps.findIndex((_, k) => !state.steps.includes(k));
   const draft = (scenario: string, text: string) => onOpen({ app: 'message', view: scenario, label: 'Soạn lời', draft: text });
-  const tabs: [DetailTab, string, LucideIcon][] = [['steps', 'Các bước', ClipboardCheck], ...(tool ? [['tool', tool.kind === 'select' ? 'Chọn nhanh' : 'Công cụ', Wrench] as [DetailTab, string, LucideIcon]] : []), ...(template ? [['slip', slip ? 'Phiếu ✓' : 'Phiếu', FileText] as [DetailTab, string, LucideIcon]] : [])];
+  const toolLabel = tool?.kind === 'select' ? 'Chọn nhanh' : 'Công cụ';
+  const [openHow, setOpenHow] = useState<number[]>(() => current >= 0 && fix.details?.[current] ? [current] : []);
+  const related = useMemo(() => relatedFixes(fix), [fix]);
+  const emergency = fix.group === 'suco' || fix.group === 'suckhoe' || /(^|\D)11[2-5](\D|$)/.test((fix.help ?? []).join(' '));
+  const copySteps = () => {
+    const copied = () => notify('Đã sao chép các bước. Bạn có thể dán vào tin nhắn.'), fail = () => notify('Chưa sao chép được, hãy thử lại.');
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(fixStepsText(fix)).then(copied, fail); else fail();
+  };
+  const tabs: [DetailTab, string, LucideIcon][] = [['steps', 'Các bước', ClipboardCheck], ...(tool ? [['tool', toolLabel, Wrench] as [DetailTab, string, LucideIcon]] : []), ...(template ? [['slip', slip ? 'Phiếu ✓' : 'Phiếu', FileText] as [DetailTab, string, LucideIcon]] : [])];
   const pct = state.doneOn ? 100 : Math.round(done / total * 100);
   return <article className="fx-article fix-sheet" aria-labelledby="fx-article-title" data-group={fix.group} data-tone={look.tone}>
     <section className="fx-article-hero">
@@ -185,13 +197,13 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
         <span className="fx-article-kicker">GỠ RỐI NHANH</span>
       </div>
       <div className="fx-article-main">
-        <h1 id="fx-article-title" ref={heading} tabIndex={-1}>{fix.title}</h1>
+        <h1 id="fx-article-title" ref={heading} tabIndex={-1} data-long={fix.title.length > 48 || undefined}>{fix.title}</h1>
         <div className="fx-article-art" aria-hidden="true"><span /><img src={groupArt(fix.group)} alt="" width={256} height={256} decoding="async" draggable={false} /></div>
       </div>
-      <p className="fx-article-lede">{fix.outcome}</p>
+      <p className="fx-article-lede">{fix.situation}</p>
       <div className="fx-article-tags">
         <span><ClipboardCheck size={13} aria-hidden="true" />{total} bước ngắn</span>
-        {tool && <span><Wrench size={13} aria-hidden="true" />Có công cụ</span>}
+        {tool && <span><Wrench size={13} aria-hidden="true" />{toolLabel}</span>}
         {template && <span><FileText size={13} aria-hidden="true" />Có phiếu</span>}
         {fix.care && <span className="fix-care" data-kind="care"><ShieldAlert size={13} aria-hidden="true" />Cần cẩn thận</span>}
         {fix.checked && <span data-kind="verified"><BadgeCheck size={13} aria-hidden="true" />Đã kiểm chứng {shortDay(fix.checked)}/{fix.checked.slice(0, 4)}</span>}
@@ -213,13 +225,28 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
         <header><div><small>LÀM THEO THỨ TỰ</small><h2 id="fx-steps-title">Từng bước xử lý</h2></div><span className="fx-article-range">01—{two(total)}</span></header>
         <p className="fx-article-hint"><CheckCircle2 size={16} aria-hidden="true" />Chạm vào một bước khi bạn đã làm xong. Tiến độ được giữ lại cho lần sau.</p>
         <ol className="fix-steps">{fix.steps.map((step, i) => {
-          const on = state.steps.includes(i), now = i === current;
-          return <li key={i} data-state={on ? 'done' : now ? 'current' : 'todo'}><button type="button" aria-pressed={on} onClick={() => onChange(toggleFixStep(state, i, total, today))}>
-            <span className="fix-step-no" aria-hidden="true">{on ? <Check size={16} /> : two(i + 1)}</span>
-            <span className="fx-step-body"><small>{on ? 'ĐÃ LÀM' : now ? 'ĐANG LÀM' : 'TIẾP THEO'} · BƯỚC {i + 1}/{total}</small><span>{step}</span>{(on || now) && <em>{on ? 'Chạm để bỏ đánh dấu' : 'Chạm vào đây khi đã làm xong'}</em>}</span>
-          </button></li>;
+          const on = state.steps.includes(i), now = i === current, how = fix.details?.[i], toolHere = tool && fix.toolStep === i, open = openHow.includes(i);
+          return <li key={i} data-state={on ? 'done' : now ? 'current' : 'todo'} data-more={how || toolHere ? '' : undefined}>
+            <button type="button" aria-pressed={on} onClick={() => onChange(toggleFixStep(state, i, total, today))}>
+              <span className="fix-step-no" aria-hidden="true">{on ? <Check size={16} /> : two(i + 1)}</span>
+              <span className="fx-step-body"><small>{on ? 'ĐÃ LÀM' : now ? 'ĐANG LÀM' : 'TIẾP THEO'} · BƯỚC {i + 1}/{total}</small><span>{step}</span>{(on || now) && <em>{on ? 'Chạm để bỏ đánh dấu' : 'Chạm vào đây khi đã làm xong'}</em>}</span>
+            </button>
+            {(how || toolHere) && <div className="fx-step-more">
+              {how && <button type="button" className="fx-step-how" aria-expanded={open} aria-controls={`fx-how-${i}`} onClick={() => setOpenHow(o => o.includes(i) ? o.filter(k => k !== i) : [...o, i])}>Làm thế nào<ChevronDown size={15} aria-hidden="true" /></button>}
+              {how && open && <p id={`fx-how-${i}`} className="fx-step-detail">{withTel(how)}</p>}
+              {toolHere && <button type="button" className="fx-step-tool" onClick={() => setTab('tool')}><Wrench size={14} aria-hidden="true" />Mở {toolLabel} cho bước này<ChevronRight size={14} aria-hidden="true" /></button>}
+            </div>}
+          </li>;
         })}</ol>
+        <div className="fx-steps-actions">
+          <button type="button" onClick={copySteps}><Copy size={15} aria-hidden="true" />Sao chép các bước</button>
+          {(done > 0 || state.doneOn) && <button type="button" onClick={() => onChange(resetFixProgress(state), 'Đã xoá dấu các bước để làm lại từ đầu.')}><RotateCcw size={15} aria-hidden="true" />Làm lại từ đầu</button>}
+        </div>
       </section>
+      {fix.help && <section className="fx-article-card fx-article-help" aria-labelledby="fx-help-title">
+        <div className="fx-article-help-head"><span aria-hidden="true"><LifeBuoy size={20} /></span><div><small>AN TOÀN TRƯỚC</small><h2 id="fx-help-title">Khi nào dừng lại và gọi người giúp</h2></div></div>
+        <ul>{fix.help.map((h, i) => { const cut = h.indexOf(': '); return <li key={i}><strong>{cut > 0 ? h.slice(0, cut) : h}</strong>{cut > 0 && <span>{withTel(h.slice(cut + 2))}</span>}</li>; })}</ul>
+      </section>}
       <section className="fx-article-card fx-article-result"><div className="fx-article-result-head"><div><small>KIỂM TRA KẾT QUẢ</small><h2>Kết quả cần có</h2></div><span aria-hidden="true"><CheckCircle2 size={22} /></span></div><p>{fix.outcome}</p></section>
       <section className="fx-article-card fx-article-light fix-light"><Feather size={20} aria-hidden="true" /><div><small>NẾU THẤY NHIỀU QUÁ</small><strong>Cách nhẹ hơn</strong><p>{fix.light}</p></div></section>
       {fix.caution && !fix.care && <section className="fx-article-card fx-article-warn"><AlertTriangle size={20} aria-hidden="true" /><div><small>LƯU Ý</small><p>{fix.caution}</p></div></section>}
@@ -237,11 +264,19 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
     </>}
     {fix.sources && fix.sources.length > 0 && <section className="fx-article-card fx-article-sources fix-sources" aria-label="Nguồn đã kiểm"><small>NGUỒN ĐÃ KIỂM{fix.checked ? ` · ${shortDay(fix.checked)}/${fix.checked.slice(0, 4)}` : ''}</small><ul>{fix.sources.map(src => <li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer">{src.label}<ExternalLink size={13} aria-hidden="true" /></a></li>)}</ul></section>}
     {!fix.covered && fix.open && <button type="button" className="fx-article-open fix-open" onClick={() => onOpen(fix.open!)}>{fix.open.label}<ChevronRight size={16} aria-hidden="true" /></button>}
-    <p className="fx-article-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ. Khẩn cấp: 112, 113, 114, 115.</p>
+    {related.length > 0 && <section className="fx-article-card fx-article-related" aria-labelledby="fx-related-title" data-done={state.doneOn ? '' : undefined}>
+      <header><small>{state.doneOn ? 'XONG BÀI NÀY RỒI' : `CÙNG NHÓM ${fixGroupLabel(fix.group).toUpperCase()}`}</small><h2 id="fx-related-title">{state.doneOn ? 'Làm tiếp bài khác?' : 'Bài liên quan'}</h2></header>
+      <ul>{related.map(r => <li key={r.ref}><button type="button" onClick={() => onOpenFix(r.ref)}>
+        {(() => { const RelIcon = GROUP_LOOK[r.group].Icon; return <span className="fx-rel-icon" aria-hidden="true"><RelIcon size={18} /></span>; })()}
+        <span><strong>{r.title}</strong><small>{r.steps.length} bước{r.care ? ' · Cần cẩn thận' : ''}</small></span>
+        <ChevronRight size={16} aria-hidden="true" />
+      </button></li>)}</ul>
+    </section>}
+    {fix.care && <p className="fx-article-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ.{emergency && <> Khẩn cấp: {withTel('112, 113, 114, 115.')}</>}</p>}
     <button type="button" className="fx-article-back" onClick={onClose}><ChevronLeft size={16} aria-hidden="true" />Về danh sách bài</button>
     <div className="fx-article-bar-actions life-actions">
       <button type="button" className="life-secondary" aria-pressed={state.saved} onClick={() => onChange(toggleFixSaved(state), state.saved ? 'Đã bỏ lưu bài.' : 'Đã lưu bài vào Gỡ rối nhanh.')}>{state.saved ? <BookmarkCheck size={17} aria-hidden="true" /> : <Bookmark size={17} aria-hidden="true" />}{state.saved ? 'Đã lưu' : 'Lưu bài'}</button>
-      <button type="button" className="life-primary" aria-pressed={!!state.doneOn} onClick={() => onChange(toggleFixDone(state, today), state.doneOn ? undefined : 'Đã đánh dấu xử lý xong.')}><Check size={17} aria-hidden="true" />{state.doneOn ? 'Bỏ đánh dấu' : 'Đã xử lý xong'}</button>
+      <button type="button" className="life-primary" aria-pressed={!!state.doneOn} onClick={() => onChange(toggleFixDone(state, today), state.doneOn ? undefined : related.length ? 'Đã đánh dấu xử lý xong. Bài liên quan ở cuối trang.' : 'Đã đánh dấu xử lý xong.')}><Check size={17} aria-hidden="true" />{state.doneOn ? 'Bỏ đánh dấu' : 'Đã xử lý xong'}</button>
     </div>
   </article>;
 }

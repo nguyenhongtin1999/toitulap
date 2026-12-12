@@ -32,7 +32,13 @@ test('Gỡ rối nhanh có đủ 110 bài; 24 bài cần nguồn đều đã ki�
     assert.equal(f.checked, '2026-12-04', ref);
     assert.ok(f.sources.length >= 1 && f.sources.every(s => /^https:\/\/[^\s]+$/.test(s.url) && s.label.length > 5), ref);
   }
-  for (const f of QUICK_FIXES.filter(x => !VERIFIED.includes(x.ref))) { assert.equal(f.sources, undefined, f.ref); assert.equal(f.checked, undefined, f.ref); }
+  // GĐ12: 24 bài cần cẩn thận còn lại được kiểm nguồn ngày 12/12/2026; bài không cần cẩn thận vẫn không có nguồn.
+  for (const f of QUICK_FIXES.filter(x => !VERIFIED.includes(x.ref))) {
+    if (!f.care) { assert.equal(f.sources, undefined, f.ref); assert.equal(f.checked, undefined, f.ref); continue; }
+    assert.equal(f.checked, '2026-12-12', f.ref);
+    assert.ok(f.sources.length >= 1 && f.sources.every(s => /^https:\/\/[^\s]+$/.test(s.url) && s.label.length > 5), f.ref);
+  }
+  assert.equal(QUICK_FIXES.filter(f => f.checked === '2026-12-12').length, 24);
   // Số khẩn cấp và mốc cụ thể đã kiểm chứng có mặt đúng bài.
   const text = ref => JSON.stringify(QUICK_FIXES.find(x => x.ref === ref));
   assert.match(text('R05-04'), /2 giờ[^"]*32°C[^"]*1 giờ/); assert.match(text('R05-04'), /3–4 ngày/); assert.match(text('R05-04'), /74°C/);
@@ -193,4 +199,46 @@ test('Làm tiếp (GĐ11.6): chỉ việc đã hẹn và đến ngày mới lên
   assert.match(src('components/fixes-today.tsx'), /fixFollowsDue\(fixStates\(space\.items\), today\)/);
   assert.match(src('components/fixes-today.tsx'), /if \(!space\.ready \|\| !due\.length\) return null;/);
   assert.match(src('app/page.tsx'), /if\(target\.app==='message'&&target\.draft\)\{openMiniApp\('message'/);
+});
+
+test('Trang chi tiết bài: tình huống mở bài, cách làm từng bước và khi nào gọi người giúp', async () => {
+  const { toolFor } = await import('../lib/fix-tools.ts');
+  for (const f of QUICK_FIXES) {
+    assert.ok(f.situation.length >= 40 && f.situation.length <= 220 && f.situation !== f.outcome, f.ref);
+    assert.ok(f.caution.trim().length > 10, f.ref);
+    if (f.care) {
+      assert.ok(Array.isArray(f.help) && f.help.length >= 1 && f.help.length <= 3 && f.help.every(h => h.includes(':')), f.ref);
+      assert.ok(Array.isArray(f.details) && f.details.length === f.steps.length && f.details.some(Boolean), f.ref);
+    } else {
+      assert.equal(f.help, undefined, f.ref); assert.equal(f.details, undefined, f.ref);
+    }
+    if (f.toolStep !== undefined) assert.ok(toolFor(f.ref) && f.toolStep >= 0 && f.toolStep < f.steps.length, f.ref);
+    else assert.equal(toolFor(f.ref), null, f.ref);
+  }
+  // Số liệu mới chỉ nằm ở bài đã có nguồn tương ứng.
+  const text = ref => JSON.stringify(QUICK_FIXES.find(x => x.ref === ref));
+  assert.match(text('R03-03'), /1–2 ngày[^"]*3–4 ngày[^"]*3–5 tuần/);
+  assert.match(text('R12-02'), /2 giờ/);
+  assert.match(text('R21-03'), /22 giờ đến 6 giờ[\s\S]*40 giờ mỗi tháng/);
+  assert.match(text('R04-03'), /3 ngày làm việc/);
+});
+
+test('Chi tiết bài: bài liên quan cùng nhóm, làm lại từ đầu và chép các bước', async () => {
+  const { relatedFixes, resetFixProgress, fixStepsText } = await import('../lib/quick-fixes.ts');
+  for (const f of QUICK_FIXES) {
+    const rel = relatedFixes(f);
+    assert.ok(rel.length >= 1 && rel.length <= 3, f.ref);
+    assert.ok(rel.every(r => r.group === f.group && r.ref !== f.ref), f.ref);
+  }
+  const fix = QUICK_FIXES.find(f => f.ref === 'R17-02');
+  const start = { saved: true, steps: [0, 2], doneOn: '2026-12-12', follow: { kind: 'later', on: '2026-12-13', since: '2026-12-12' } };
+  assert.deepEqual(resetFixProgress(start), { ...start, steps: [], doneOn: null });
+  const text = fixStepsText(fix);
+  assert.ok(text.startsWith(fix.title + '\n1. '));
+  assert.ok(fix.steps.every((s, i) => text.includes(`${i + 1}. ${s}`)));
+  assert.match(text, /Cách nhẹ hơn: .+\nKết quả cần có: .+\nLưu ý: .+\n— Gỡ rối nhanh · Tôi Tự Lập$/);
+  const page = readFileSync(new URL('../components/fixes-workspace.tsx', import.meta.url), 'utf8');
+  assert.match(page, /className="fx-article-lede">\{fix\.situation\}/);
+  assert.match(page, /Khi nào dừng lại và gọi người giúp/);
+  assert.match(page, /aria-expanded=\{open\} aria-controls=\{`fx-how-\$\{i\}`\}/);
 });

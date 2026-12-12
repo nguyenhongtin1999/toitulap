@@ -48,6 +48,18 @@ export function fixChange(fix: QuickFix, next: FixState): LifeChange {
   return { id, kind: 'fix', day: null, data: { saved: next.saved, steps: [...new Set(next.steps)].sort((a, b) => a - b), doneOn: next.doneOn, ...(next.follow ? { follow: next.follow } : {}), ...(next.touchedOn ? { touchedOn: next.touchedOn } : {}) } };
 }
 export const toggleFixSaved = (state: FixState): FixState => ({ ...state, saved: !state.saved });
+// GĐ12 · Trang chi tiết bài: làm lại từ đầu (giữ "Đã lưu" và hẹn làm tiếp), bài liên quan cùng nhóm, chép các bước thành chữ.
+export const resetFixProgress = (state: FixState): FixState => ({ ...state, steps: [], doneOn: null });
+export function relatedFixes(fix: QuickFix, list: readonly QuickFix[] = QUICK_FIXES, n = 3) {
+  const tags = new Set(fix.tags ?? []);
+  return list.filter(f => f.ref !== fix.ref && f.group === fix.group)
+    .map((f, i) => ({ f, i, score: (f.tags ?? []).filter(t => tags.has(t)).length * 2 + (fix.app && f.app === fix.app ? 1 : 0) }))
+    .sort((a, b) => b.score - a.score || a.i - b.i).slice(0, n).map(r => r.f);
+}
+export function fixStepsText(fix: QuickFix) {
+  return [fix.title, ...fix.steps.map((step, i) => `${i + 1}. ${step}`), `Cách nhẹ hơn: ${fix.light}`, `Kết quả cần có: ${fix.outcome}`,
+    ...(fix.caution ? [`Lưu ý: ${fix.caution}`] : []), '— Gỡ rối nhanh · Tôi Tự Lập'].join('\n');
+}
 export function toggleFixStep(state: FixState, step: number, total: number, today?: string): FixState {
   if (!Number.isInteger(step) || step < 0 || step >= total) return state;
   const steps = state.steps.includes(step) ? state.steps.filter(s => s !== step) : [...state.steps, step].sort((a, b) => a - b);
