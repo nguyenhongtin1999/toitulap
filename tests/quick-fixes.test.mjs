@@ -249,9 +249,9 @@ test('Hình theo chủ đề: mọi tên hình đều có tệp 256px trong publ
   for (const slug of used) assert.ok(readFileSync(new URL(`../public/fix-art/t-${slug}.webp`, import.meta.url)).length > 2000, slug);
 });
 
-test('Hình nhóm Gỡ rối (bộ mẫu 2 tươi sáng): đủ 12 nhóm, ảnh 256px nền trong suốt', () => {
+test('Hình nhóm Gỡ rối (bộ sticker Checklist): đủ 12 nhóm, ảnh 256px nền trong suốt', () => {
   const page = readFileSync(new URL('../components/fixes-workspace.tsx', import.meta.url), 'utf8');
-  assert.match(page, /\/fix-art\/\$\{g\}-v3\.webp/);
-  for (const g of FIX_GROUPS) assert.ok(readFileSync(new URL(`../public/fix-art/${g.id}-v3.webp`, import.meta.url)).length > 2000, g.id);
-  assert.ok(fixArtSrc(QUICK_FIXES.find(f => !f.art)).endsWith('-v3.webp'));
+  assert.match(page, /\/fix-art\/\$\{g\}-v4\.webp/);
+  for (const g of FIX_GROUPS) assert.ok(readFileSync(new URL(`../public/fix-art/${g.id}-v4.webp`, import.meta.url)).length > 2000, g.id);
+  assert.ok(fixArtSrc(QUICK_FIXES.find(f => !f.art)).endsWith('-v4.webp'));
 });

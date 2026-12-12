@@ -36,7 +36,7 @@ const GROUP_LOOK: Record<FixGroup, { Icon: LucideIcon; tone: string; hint: strin
   giayto: { Icon: FileText, tone: 'blue', hint: 'Bảo hành, ký giấy tờ, PDF nặng, in mất chữ.' },
   mua: { Icon: ShoppingBag, tone: 'coral', hint: 'Sửa hay mua mới, đổi trả, đồ cũ, đơn thất lạc.' },
 };
-const groupArt = (g: FixGroup) => `/fix-art/${g}-v3.webp`;
+const groupArt = (g: FixGroup) => `/fix-art/${g}-v4.webp`;
 const fixArt = fixArtSrc;
 const shortDay = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
