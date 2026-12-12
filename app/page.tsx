@@ -112,6 +112,7 @@ import {checklistText,incidentText} from "../lib/tool-exports.mjs";
 import {downloadText} from "../components/everyday-shared";
 import {HelpDirectory} from "../components/help-directory";
 import {dueReminders} from "../lib/everyday-reminders.mjs";
+import {nextCalendarMark} from "../lib/calendar-widget.mjs";
 import { TaskBoard } from "../components/task-board";
 import {TaskHub} from '../components/task-hub';
 import type {HubLink,HubSession} from '../lib/task-hub';
@@ -2670,7 +2671,10 @@ function HomePage() {
       <div className="hero-widget calendar-widget">
         <div className="widget-topline"><span>LỊCH NHỎ ĐỜI SỐNG</span><span>{allCalendarReminders.length} mốc đã ghi</span></div>
         <div className="mini-week">{[-3, -2, -1, 0, 1, 2, 3].map((offset) => { const date = new Date(now.getTime() + offset * 86400000); return <span key={offset} className={offset === 0 ? "active" : ""}><small>{({ Sun: "CN", Mon: "T2", Tue: "T3", Wed: "T4", Thu: "T5", Fri: "T6", Sat: "T7" } as Record<string, string>)[new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: APP_TIME_ZONE }).format(date)]}</small><b>{new Intl.DateTimeFormat("vi-VN", { day: "numeric", timeZone: APP_TIME_ZONE }).format(date)}</b></span>; })}</div>
-        <div className="mini-reminder-list">{allCalendarReminders.slice(0, 2).map((item) => <button key={item.id} onClick={() => openMiniApp("calendar")}><span className={`tone-${item.tone}`}><item.Icon size={15} /></span><div><strong>{item.title}</strong><small>{item.time}</small></div></button>)}</div>
+        {(() => { const mark = nextCalendarMark({ reminders: life.values.diary.reminders, custom: customReminders, now: now.getTime() }), idea = todaySuggestion; return <div className="mini-suggest" role="group" aria-label="Gợi ý từ Lịch nhỏ">
+          <button type="button" className="mini-suggest-card" data-kind="mark" data-due={mark?.due || undefined} aria-label={mark ? `Mốc gần nhất: ${mark.title}, ${mark.when}` : "Chưa có mốc nào. Thêm lời nhắc trong Lịch nhỏ"} onClick={() => openMiniApp("calendar")}><small>{mark ? (mark.due ? "ĐẾN GIỜ" : "MỐC GẦN NHẤT") : "CHƯA CÓ MỐC"}</small><span className="mini-suggest-row"><span className="mini-suggest-icon" aria-hidden="true">{mark ? <Bell size={14} /> : <Plus size={15} />}</span><span className="mini-suggest-copy"><strong>{mark ? mark.title : "Thêm lời nhắc đầu tiên"}</strong><em>{mark ? mark.when + (mark.more > 0 ? ` · +${mark.more} mốc` : "") : "Chọn ngày, giờ cần nhớ"}</em></span></span></button>
+          <button type="button" className="mini-suggest-card" data-kind="idea" aria-label={`Gợi ý hôm nay: ${idea.title}, khoảng ${idea.note}`} onClick={() => openMiniApp("today")}><small>GỢI Ý HÔM NAY</small><span className="mini-suggest-row"><span className="mini-suggest-icon" aria-hidden="true"><idea.Icon size={14} /></span><span className="mini-suggest-copy"><strong>{idea.title}</strong><em>Khoảng {idea.note}</em></span></span></button>
+        </div>; })()}
         <button className="widget-open" onClick={() => openMiniApp("calendar")}>Mở Lịch nhỏ <ChevronRight size={17} /></button>
       </div>
     );

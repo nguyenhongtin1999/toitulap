@@ -87,7 +87,7 @@ test('the ten-card carousel keeps the original calendar and inert loop copies',(
 
 test('page one reuses its native app glyphs, calendar and TaskHub navigation',async()=>{
  assert.match(source,/renderAppIcon=\{id=><AppGlyph app=\{appById\[id\]\} size="small"\/>\}/);
- assert.match(source,/calendar=\{renderCalendarWidget\(\)\}/);assert.match(source,/\[-3, -2, -1, 0, 1, 2, 3\]/);assert.match(source,/allCalendarReminders\.slice\(0, 2\)/);assert.match(source,/Mở Lịch nhỏ/);assert.match(source,/onOpen=\{openTaskHubLink\}/);
+ assert.match(source,/calendar=\{renderCalendarWidget\(\)\}/);assert.match(source,/\[-3, -2, -1, 0, 1, 2, 3\]/);assert.match(source,/nextCalendarMark\(\{ reminders: life\.values\.diary\.reminders/);assert.match(source,/Mở Lịch nhỏ/);assert.match(source,/onOpen=\{openTaskHubLink\}/);
  const layout=await readFile(new URL('../app/layout.tsx',import.meta.url),'utf8'),css=await readFile(new URL('../app/home-highlights.css',import.meta.url),'utf8');assert.match(layout,/home-highlights\.css/);assert.match(css,/data-theme=dark/);assert.doesNotMatch(css,/calendar-widget/);
 });
 
