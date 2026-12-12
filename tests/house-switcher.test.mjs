@@ -11,5 +11,8 @@ test('Nhà ở: bỏ nút Tìm và Trung tâm điều khiển nổi; nút Chuy�
  assert.equal((s.match(/<div className="house-search-row">/g)||[]).length,3);
  assert.match(s,/<label className="house-search house-search-inline">.*aria-label="Tìm trong Nhà ở" value=\{homeQuery\}/);
  assert.doesNotMatch(s,/house-search-launch/);
- assert.match(s,/className="house-search-results house-search-results-inline"/);
+ assert.match(s,/function HouseFind\(/);
+ assert.match(s,/role="group" aria-label="Lọc tìm kiếm"/);
+ assert.match(s,/const HOUSE_FIND_SUGGEST=\[/);
+ assert.match(s,/label:'Tất cả'\},\{id:'decor',label:'Decor'\},\{id:'guide',label:'Cẩm nang'\},\{id:'app',label:'Mini app'\}/);
 });

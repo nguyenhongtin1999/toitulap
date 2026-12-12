@@ -44,6 +44,31 @@ const currency=(n:number)=>n.toLocaleString('vi-VN')+' đ';
 const itemStatusLabel:Record<HouseItemStatus,string>={have:'Đã có',need:'Cần chuẩn bị',later:'Để sau'};
 function RoomImage({look,priority=false}:{look:HouseLook;priority?:boolean}){return <Image unoptimized src={look.image} alt={look.alt} width={1024} height={768} priority={priority}/>;}
 
+type HouseFindKind='all'|'decor'|'guide'|'app';
+type HouseFindRow={kind:'decor'|'guide'|'app';id:string;title:string;note:string};
+const HOUSE_FIND_SUGGEST=['Ban công','Bàn làm việc','Phòng ngủ','Đèn','Bếp','Nhà thuê','Cây'];
+const HOUSE_FIND_KINDS:{id:HouseFindKind;label:string}[]=[{id:'all',label:'Tất cả'},{id:'decor',label:'Decor'},{id:'guide',label:'Cẩm nang'},{id:'app',label:'Mini app'}];
+/** Gợi ý và kết quả tìm ngay dưới ô tìm kiếm của Góc sống, có lọc theo loại. Bấm gợi ý/lọc không làm mất focus ô nhập. */
+function HouseFind({query,kind,limit,guides,onKind,onMore,onPick,onOpen}:{query:string;kind:HouseFindKind;limit:number;guides:HouseGuide[];onKind:(k:HouseFindKind)=>void;onMore:()=>void;onPick:(q:string)=>void;onOpen:(r:HouseFindRow)=>void}){
+ const keep=(e:{preventDefault:()=>void})=>e.preventDefault();
+ const q=query.trim();
+ if(!q)return <section className="house-find" aria-label="Gợi ý tìm nhanh"><div className="house-find-head"><strong>Gợi ý tìm nhanh</strong><span>Gõ không dấu cũng được</span></div><div className="house-find-chips">{HOUSE_FIND_SUGGEST.map(t=><button type="button" key={t} onPointerDown={keep} onClick={()=>onPick(t)}><Search size={13} aria-hidden="true"/>{t}</button>)}</div></section>;
+ const all=searchHouse(q,HOUSE_LOOKS,guides,HOUSE_APPS) as HouseFindRow[];
+ const count=(k:HouseFindKind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
+ const active=kind!=='all'&&count(kind)===0?'all':kind,rows=active==='all'?all:all.filter(r=>r.kind===active),shown=rows.slice(0,limit);
+ const look=(id:string)=>HOUSE_LOOKS.find(l=>l.id===id),guide=(id:string)=>guides.find(g=>g.id===id),app=(id:string)=>HOUSE_APPS.find(a=>a.id===id);
+ return <section className="house-find" aria-label="Kết quả tìm trong Nhà ở">
+  <div className="house-find-head"><strong>Kết quả cho “{q}”</strong><span aria-live="polite">{all.length} mục</span></div>
+  {all.length>0&&<div className="house-find-filters" role="group" aria-label="Lọc tìm kiếm">{HOUSE_FIND_KINDS.filter(k=>k.id==='all'||count(k.id)>0).map(k=><button type="button" key={k.id} aria-pressed={active===k.id} onPointerDown={keep} onClick={()=>onKind(k.id)}>{k.label}<span>{count(k.id)}</span></button>)}</div>}
+  {shown.length>0?<ul className="house-find-list">{shown.map(r=>{const l=r.kind==='decor'?look(r.id):undefined,g=r.kind==='guide'?guide(r.id):undefined,a=r.kind==='app'?app(r.id):undefined,AppIcon=a?.Icon;return <li key={r.kind+r.id}><button type="button" onPointerDown={keep} onClick={()=>onOpen(r)}>
+   <span className="house-find-thumb" data-kind={r.kind}>{l?<img src={l.image} alt="" width={96} height={72} loading="lazy" decoding="async" draggable={false}/>:AppIcon?<AppIcon size={19}/>:<BookOpen size={19}/>}</span>
+   <span className="house-find-text"><small data-kind={r.kind}>{r.kind==='decor'?'Decor':r.kind==='guide'?'Cẩm nang':'Mini app'}{l?' · '+l.room:g?.category?' · '+g.category:''}</small><strong>{r.title}</strong><span>{r.note}</span></span>
+   <ChevronRight size={16} aria-hidden="true"/></button></li>;})}</ul>
+  :<div className="house-find-empty"><strong>Chưa thấy kết quả cho “{q}”</strong><p>Thử từ ngắn hơn, hoặc chọn một gợi ý:</p><div className="house-find-chips">{HOUSE_FIND_SUGGEST.slice(0,4).map(t=><button type="button" key={t} onPointerDown={keep} onClick={()=>onPick(t)}><Search size={13} aria-hidden="true"/>{t}</button>)}</div></div>}
+  {rows.length>shown.length&&<button type="button" className="house-find-more" onPointerDown={keep} onClick={onMore}>Xem thêm {Math.min(6,rows.length-shown.length)} kết quả</button>}
+ </section>;
+}
+
 export function HouseWorkspace({onBackChange,onWardrobeChecklist,wardrobeLocationId,onReturnWardrobe,view:requestedView,onViewChange,isDark,onAppearance,onOpen,onExitGuardChange,onLiveChange,onTask,onOpenShopping,onReminder,onOpenCleaningLaundry,legacy,initialTask,onTaskHandled}:Props){
  const life=useLife(),home=life.values.home,empty=useMemo(()=>emptyHouseOS() as HouseOSState,[]),page=useRef<HTMLDivElement>(null),pending=useRef<(()=>void)|null>(null);
  const sharedHome=useRef(home),seenHome=useRef(home);if(seenHome.current!==home){sharedHome.current=home;seenHome.current=home;}
@@ -51,7 +76,7 @@ export function HouseWorkspace({onBackChange,onWardrobeChecklist,wardrobeLocatio
  const deskDecor=((deskDraft||home).deskDecor||emptyDeskDecor()) as DeskDecorState;
  const view:HouseView=requestedView==='home'||HOUSE_APPS.some(a=>a.id===requestedView)?requestedView:'home';
  const [host,setHost]=useState<Element|null>(null),[panel,setPanel]=useState<Panel>(null),[draft,setDraft]=useState<HouseOSState|null>(null),[feedback,setFeedback]=useState(''),[recent,setRecent]=useState<HouseView[]>(['home']),[still,setStill]=useState(false);
- const [homeQuery,setHomeQuery]=useState('');
+ const [homeQuery,setHomeQuery]=useState(''),[homeKind,setHomeKind]=useState<'all'|'decor'|'guide'|'app'>('all'),[homeLimit,setHomeLimit]=useState(6),[homeFocus,setHomeFocus]=useState(false);
  const [cleanDraft,setCleanDraft]=useState<HomeState|null>(null),[cleanInput,setCleanInput]=useState(''),[cleaningExpanded,setCleaningExpanded]=useState(false),[cleaningLaunch,setCleaningLaunch]=useState<string|null>(null),[cleaningStart,setCleaningStart]=useState<'table'|'floor'|'kitchen'|null>(null),[cleanQuery,setCleanQuery]=useState(''),[inventoryScope,setInventoryScope]=useState<'all'|'cleaning'>('all');
  const [taskRoom,setTaskRoom]=useState<HouseSpace|null>(()=>initialTask?.kind==='plan'?[...HOUSE_CLEAN,...HOUSE_ORGANIZE].find(p=>p.id===initialTask.id)?.space||null:null);
  const os=draft||home.os||empty,room=HOUSE_SPACES.find(s=>s.id===((view==='clean'||view==='organize')&&taskRoom?taskRoom:os.room))!,palette=HOUSE_PALETTES.find(p=>p.id===os.palette)!;
@@ -130,8 +155,8 @@ export function HouseWorkspace({onBackChange,onWardrobeChecklist,wardrobeLocatio
  {deskDecorOpen?<HouseDeskDecor key={deskDecorLaunch.nonce} state={deskDecor} initialSaved={deskDecorLaunch.saved} onCommand={deskDecorCommand}/>:<>
 
   <HouseGenZHero space={os.room} onDecor={()=>os.room==='desk'?openDesk():navigate('decor')} onClean={()=>navigate('clean')}/>
-  <div className="house-search-row"><label className="house-search house-search-inline"><Search size={18} aria-hidden="true"/><input type="search" aria-label="Tìm trong Nhà ở" value={homeQuery} onChange={e=>setHomeQuery(e.target.value)} placeholder="Góc decor, đồ dùng, mẹo nhà cửa…" maxLength={100} autoComplete="off" enterKeyHint="search"/>{homeQuery&&<button type="button" className="house-search-clear" aria-label="Xoá từ khoá" onClick={()=>setHomeQuery('')}><X size={16} aria-hidden="true"/></button>}</label>{switcher}</div>
-  {homeQuery.trim()&&(()=>{const results=searchHouse(homeQuery,HOUSE_LOOKS,publishedGuides,HOUSE_APPS) as {kind:string;id:string;title:string;note:string}[];return <div className="house-search-results house-search-results-inline" role="region" aria-label="Kết quả tìm trong Nhà ở">{results.slice(0,6).map(r=><button type="button" key={r.kind+r.id} onClick={()=>{if(r.kind==='decor')showLook(HOUSE_LOOKS.find(l=>l.id===r.id)!);else if(r.kind==='guide')showGuide(publishedGuides.find(g=>g.id===r.id)!);else{setHomeQuery('');navigate(r.id as HouseView);}}}><span className="house-kicker">{r.kind==='decor'?'Decor':r.kind==='guide'?'Cẩm nang':'Mini app'}</span><strong>{r.title}</strong><span>{r.note}</span></button>)}<p className="house-search-count" aria-live="polite">{results.length?(results.length>6?`6/${results.length} kết quả · gõ thêm để thu hẹp`:`${results.length} kết quả`):'Không thấy kết quả. Thử từ khoá ngắn hơn.'}</p></div>;})()}
+  <div className="house-search-row"><label className="house-search house-search-inline"><Search size={18} aria-hidden="true"/><input type="search" aria-label="Tìm trong Nhà ở" value={homeQuery} onChange={e=>{setHomeQuery(e.target.value);setHomeLimit(6);}} onFocus={()=>setHomeFocus(true)} onBlur={()=>setHomeFocus(false)} onKeyDown={e=>{if(e.key==='Escape'){setHomeQuery('');(e.target as HTMLInputElement).blur();}}} placeholder="Góc decor, đồ dùng, mẹo nhà cửa…" maxLength={100} autoComplete="off" enterKeyHint="search"/>{homeQuery&&<button type="button" className="house-search-clear" aria-label="Xoá từ khoá" onPointerDown={e=>e.preventDefault()} onClick={()=>{setHomeQuery('');setHomeKind('all');}}><X size={16} aria-hidden="true"/></button>}</label>{switcher}</div>
+  {(homeFocus||homeQuery.trim())&&<HouseFind query={homeQuery} kind={homeKind} limit={homeLimit} guides={publishedGuides} onKind={k=>{setHomeKind(k);setHomeLimit(6);}} onMore={()=>setHomeLimit(n=>n+6)} onPick={q=>{setHomeQuery(q);setHomeKind('all');setHomeLimit(6);}} onOpen={r=>{if(r.kind==='decor')showLook(HOUSE_LOOKS.find(l=>l.id===r.id)!);else if(r.kind==='guide')showGuide(publishedGuides.find(g=>g.id===r.id)!);else{setHomeQuery('');setHomeFocus(false);navigate(r.id as HouseView);}}}/>}
   <div className="house-section-line"><h3>Thư viện decor</h3><button onClick={()=>{setAllRooms(true);navigate('decor');}}>Xem 12 ý tưởng</button></div>{roomPicker}{os.room==='desk'&&<button className="df-entry house-desk-entry" onClick={openDesk}><div><span className="df-eyebrow">BÀN LÀM VIỆC</span><strong>{deskDecor.saved?deskDecorTitle(deskDecor.saved):'Góc bàn, đúng gu mình.'}</strong><span>Thử màu, ánh sáng và cách bày trí từ đồ đang có.</span><b>{deskDecor.saved?'Tiếp tục phối góc bàn':'Decor góc bàn'} <ChevronRight size={17}/></b></div><span className="hd-entry-art"><HouseRoomArt space="desk"/></span></button>}<HouseGenZDecor look={featured} pinned={os.pins.includes(featured.id)} onOpen={showLook} onPin={()=>pin(featured.id)} onStudio={()=>{if(os.room==='desk'){openDesk();return;}setStudioTab('design');navigate('objects');}}/>
   <HouseGenZLookStrip looks={railLooks} onOpen={showLook}/><p className="house-caption">8 ảnh minh hoạ gốc · Tự đo và kiểm tra điều kiện nơi ở trước khi áp dụng.</p>
   {widgets}<div className="house-section-line"><h3>Nhà ở có những gì?</h3><span>8 mini app</span></div>{appGrid}
