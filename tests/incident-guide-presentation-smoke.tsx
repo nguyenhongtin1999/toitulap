@@ -47,6 +47,12 @@ async function waitFor(check: () => boolean | Promise<boolean>, label: string) {
   for (let i = 0; i < 100; i++) {await act(async () => {await tick();}); if (await check()) return;}
   throw new Error(label + '\n' + document.getElementById('root')?.textContent);
 }
+// linkedom has no <details>: open one the way a tap on its summary would (toggle event).
+async function openDetails(element: Element | null, label: string) {
+  assert.ok(element, label);
+  if (!Object.getOwnPropertyDescriptor(element, 'open')) Object.defineProperty(element, 'open', {configurable: true, get() {return (this as Element).hasAttribute('open');}, set(value) {if (value) (this as Element).setAttribute('open', ''); else (this as Element).removeAttribute('open');}});
+  await act(async () => {element!.setAttribute('open', ''); element!.dispatchEvent(new window.Event('toggle')); await tick();});
+}
 async function click(element: Element | null, label: string) {
   assert.ok(element, label);
   await act(async () => {element!.dispatchEvent(new window.Event('click', {bubbles: true})); await tick();});
@@ -79,8 +85,9 @@ for (const incident of INCIDENTS) for (const branch of INCIDENT_PLAYBOOKS[incide
   await click(document.querySelector('.guide-jump'), 'jump ' + key);
   assert.equal((stages()[0].querySelector('summary') as HTMLElement).style.scrollMarginTop, '188px');
   assert.match(stages()[0].querySelector('summary')!.textContent!, /ĐANG LÀM ·\s*BƯỚC 1 \/ 3/);
-  await click(stages()[0].querySelector('.il-route-next'), 'preview ' + key);
-  assert.match(stages()[0].querySelector('.il-route-next')!.textContent!, /XEM TRƯỚC/);
+  assert.equal(stages()[0].querySelector('.il-route-next'), null, 'no duplicate preview of the next step ' + key);
+  if (!stages()[1].hasAttribute('open')) await openDetails(stages()[1], 'preview ' + key);
+  assert.ok(stages()[1].hasAttribute('open'));
   assert.equal(confirm(1)!.hasAttribute('disabled'), definition.riskLevel !== 'priority', 'priority actions stay independently available ' + key);
   assert.equal((await readIncidentActions(owner))[key], undefined, 'preview never creates a completion ' + key);
 
@@ -176,6 +183,7 @@ for (const incident of INCIDENTS) for (const branch of INCIDENT_PLAYBOOKS[incide
   assert.deepEqual((await readIncidentActions(owner))[key].toolDraft, beforeUpdate.toolDraft);
   await click(document.querySelector('.iflow-outcomes .incident-detail-primary'), 'confirm result again ' + key);
   await waitFor(() => document.querySelector('.iflow-outcomes')?.getAttribute('data-outcome-status') === 'resolved', 'explicitly resolved again ' + key);
+  if (!document.querySelector('.iflow-session-options')) await click(document.querySelector('.iflow-options-toggle'), 'session options ' + key);
   await click(document.querySelector('.iflow-session-options button:last-child'), 'urgent help ' + key);
   await waitFor(() => !!document.querySelector('a[href="tel:112"]'), 'safety gate ' + key);
   await waitFor(async () => (await readIncidentActions(owner))[key].mode === 'safety', 'safety mode saved ' + key);

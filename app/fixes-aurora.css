@@ -364,3 +364,12 @@
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-need ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-need li{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--ia-hairline);border-radius:12px;background:var(--ia-glass-strong);color:var(--ia-ink);font-size:.8125rem;font-weight:650;line-height:1.35}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-need li>svg{flex:none;color:var(--fa-accent)}
+/* Bài có chủ đề trùng Sự Cố: dẫn sang sự cố tương ứng */
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px 14px;background:radial-gradient(ellipse at 100% 0,var(--fa-glow),transparent 60%),var(--ia-glass)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>.fx-inc-art{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--fa-tint)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>.fx-inc-art>img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 4px 6px #544e9a24)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>div{display:grid;gap:3px;min-width:0}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident small{color:var(--fa-accent);font-size:.6875rem;font-weight:800;letter-spacing:.06em}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident h2{margin:0;font-size:1.0625rem;font-weight:800;line-height:1.3}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident p{margin:0;color:var(--ia-muted);font-size:.8125rem;line-height:1.55}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:0;padding:0 16px;border:1px solid color-mix(in srgb,var(--fa-accent) 40%,transparent);border-radius:15px;background:var(--ia-glass-strong);color:var(--fa-accent);font-size:.9375rem;font-weight:800;box-shadow:0 4px 10px rgba(63,73,125,.06)}

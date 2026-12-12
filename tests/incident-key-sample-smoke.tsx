@@ -31,6 +31,12 @@ async function waitFor(check: () => boolean, label: string) {
   for (let i = 0; i < 100; i++) {await act(async () => {await tick();}); if (check()) return;}
   throw new Error('Sample DOM state not reached: ' + label + '\n' + document.getElementById('root')?.textContent);
 }
+// linkedom has no <details>: open one the way a tap on its summary would (toggle event).
+async function openDetails(element: Element | null, label: string) {
+  assert.ok(element, label);
+  if (!Object.getOwnPropertyDescriptor(element, 'open')) Object.defineProperty(element, 'open', {configurable: true, get() {return (this as Element).hasAttribute('open');}, set(value) {if (value) (this as Element).setAttribute('open', ''); else (this as Element).removeAttribute('open');}});
+  await act(async () => {element!.setAttribute('open', ''); element!.dispatchEvent(new window.Event('toggle')); await tick();});
+}
 async function click(element: Element | null, label: string) {
   assert.ok(element, label);
   await act(async () => {element!.dispatchEvent(new window.Event('click', {bubbles: true})); await tick();});
@@ -50,8 +56,8 @@ assert.equal(confirm(0)!.textContent, KEY_INSIDE_CONFIRM_LABELS[0]);
 await click(document.querySelector('.guide-jump'), 'jump to first action');
 assert.equal((stage(0).querySelector('summary') as HTMLElement).style.scrollMarginTop, '188px', 'step jump clears the app header and sticky tabs');
 assert.deepEqual(await readIncidentActions(owner), {}, 'jumping/reading does not create a result');
-assert.match(stage(0).querySelector('.il-route-next')!.textContent!, /XEM TRƯỚC/);
-await click(stage(0).querySelector('.il-route-next'), 'preview next action');
+assert.equal(stage(0).querySelector('.il-route-next'), null, 'the next step is not previewed twice');
+await openDetails(stage(1), 'preview next action');
 assert.ok(stage(1).hasAttribute('open'));
 assert.ok(confirm(1)!.hasAttribute('disabled'));
 assert.ok(stage(1).querySelector('.iflow-caption'));
@@ -114,7 +120,7 @@ for (const scenario of rolloutCases) {
   assert.equal(document.querySelectorAll('.guide-criterion[open]').length, 0);
   await click(document.querySelector('.guide-jump'), 'jump to new case action');
   assert.equal((stage(0).querySelector('summary') as HTMLElement).style.scrollMarginTop, '188px');
-  await click(stage(0).querySelector('.il-route-next'), 'preview new case second step');
+  if (!stage(1).hasAttribute('open')) await openDetails(stage(1), 'preview new case second step');
   assert.ok(confirm(1)!.hasAttribute('disabled'));
   assert.equal((await readIncidentActions(owner))[caseKey], undefined, 'reading a new case creates no completion');
   await click(confirm(0), 'confirm first case-specific action');

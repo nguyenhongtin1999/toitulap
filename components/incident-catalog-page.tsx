@@ -1,6 +1,7 @@
 'use client';
 import {useRef} from 'react';
-import {ArrowDown,ChevronRight,ClipboardCheck,HeartPulse,House,LayoutGrid,Route,Search,SearchX,ShieldAlert} from 'lucide-react';
+import {ArrowDown,CalendarClock,ChevronRight,ClipboardCheck,HeartPulse,House,LayoutGrid,Route,Search,SearchX,ShieldAlert} from 'lucide-react';
+import {incidentArt} from '../lib/incident-art';
 import type {LucideIcon} from 'lucide-react';
 import {IncidentSOSCard} from './incident-sos-card';
 import {IncidentTicketShelf} from './incident-ticket-shelf';
@@ -15,7 +16,7 @@ type Props={
 };
 
 const FILTER_ICONS:Record<'Tất cả'|IncidentCategory,LucideIcon>={
- 'Tất cả':LayoutGrid,'An toàn':ShieldAlert,'Mất mát':SearchX,'Tiền & nhà':House,'Sức khỏe':HeartPulse,'Di chuyển':Route,
+ 'Tất cả':LayoutGrid,'An toàn':ShieldAlert,'Mất mát':SearchX,'Tiền & nhà':House,'Việc & lịch':CalendarClock,'Sức khỏe':HeartPulse,'Di chuyển':Route,
 };
 
 export function IncidentCatalogPage({incidents,filters,filter,ticketIds,tickets,onFilter,onOpen,onHelp,onSearch,ready,ticketFilter,onTicketFilter}:Props){
@@ -27,7 +28,7 @@ export function IncidentCatalogPage({incidents,filters,filter,ticketIds,tickets,
   <div className="section-title"><div><span>12 CHỦ ĐỀ · 36 VƯỚNG MẮC THỰC TẾ</span><h3 ref={libraryTitle} tabIndex={-1}>Việc gì vừa xảy ra?</h3></div><button type="button" aria-label="Tìm trong Sự Cố" aria-haspopup="dialog" onClick={onSearch}><Search size={16} aria-hidden="true"/>Tìm</button></div>
   <nav className="incident-filters" aria-label="Lọc nhóm sự cố">{filters.map(value=>{const Icon=FILTER_ICONS[value];return <button type="button" key={value} className={filter===value?'active':''} data-filter={value} aria-pressed={filter===value} onClick={()=>onFilter(value)}><span className="incident-filter-glyph" aria-hidden="true"><Icon size={17} aria-hidden="true" focusable="false"/></span><span className="incident-filter-label">{value}</span></button>;})}</nav>
   <section className="incident-grid" aria-label="Chọn tình huống cần xử lý">{incidents.map(item=>{const Icon=item.Icon;return <button type="button" key={item.id} className={`incident-tile tone-card-${item.tone}`} data-tone={item.tone} data-incident-id={item.id} onClick={()=>onOpen(item)}>
-   <span className="incident-tile-picture" aria-hidden="true"><img src={'/incident-art/'+item.id+'-v1.webp'} alt="" width={112} height={112} loading="lazy" decoding="async"/><i><Icon size={14}/></i></span>
+   <span className="incident-tile-picture" aria-hidden="true"><img src={incidentArt(item.id)} alt="" width={112} height={112} loading="lazy" decoding="async"/><i><Icon size={14}/></i></span>
    <em>{item.category}</em><strong>{item.title}</strong><small>{item.first}</small><ChevronRight size={16} aria-hidden="true"/>
   </button>;})}</section>
   <IncidentTicketShelf headingRef={ticketTitle} ticketIds={ticketIds} tickets={tickets} filter={ticketFilter} ready={ready} onFilter={onTicketFilter} onOpen={onOpen} onChooseIncident={chooseIncident}/>

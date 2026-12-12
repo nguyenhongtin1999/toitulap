@@ -5,6 +5,7 @@ import {IncidentCatalogPage} from '../components/incident-catalog-page';
 import {IncidentSOSCard} from '../components/incident-sos-card';
 import {IncidentTicketShelf} from '../components/incident-ticket-shelf';
 import {INCIDENTS,INCIDENT_FILTERS} from '../content/incident-catalog';
+import {incidentArt} from '../lib/incident-art';
 import type {Incident,IncidentCategory,IncidentTab,IncidentTicket} from '../lib/incident-types';
 
 const nodes=(tree:any):any[]=>tree==null||typeof tree!=='object'?[]:Array.isArray(tree)?tree.flatMap(nodes):[tree,...nodes(tree.props?.children)];
@@ -24,7 +25,7 @@ for(const filter of INCIDENT_FILTERS)for(const dark of [false,true])for(const ha
  const safetyTree=IncidentSOSCard(safety.props);assert.equal(nodes(safetyTree).filter(n=>n.type==='button').length,1);assert.equal(safetyTree.props['aria-labelledby'],'incident-safety-heading');assert.ok(html.includes('/incident-art/safety-sticker-v1.webp'));const sticker=nodes(safetyTree).find(n=>n.type==='img');assert.ok(sticker);assert.equal(sticker.props.alt,'');assert.equal(sticker.props.draggable,false);
  const tiles=nodes(tree).filter(n=>n.type==='button'&&n.props['data-incident-id']);
  assert.deepEqual(tiles.map(n=>n.props['data-incident-id']),displayed.map(i=>i.id));
- for(const incident of displayed){assert.ok(text(tree).includes(incident.title));assert.ok(text(tree).includes(incident.first));assert.ok(html.includes('/incident-art/'+incident.id+'-v1.webp'));}
+ for(const incident of displayed){assert.ok(text(tree).includes(incident.title));assert.ok(text(tree).includes(incident.first));assert.ok(html.includes(incidentArt(incident.id)));}
  tiles[0].props.onClick();assert.equal(opened[0][0].id,displayed[0].id);assert.equal(opened[0][1],undefined);actions++;
  const filterButtons=nodes(tree).filter(n=>n.type==='button'&&typeof n.props['aria-pressed']==='boolean');
  assert.equal(filterButtons.filter(n=>n.props['aria-pressed']).length,1);assert.equal(text(filterButtons.find(n=>n.props['aria-pressed'])),filter);

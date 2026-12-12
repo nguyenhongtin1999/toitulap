@@ -6,6 +6,8 @@ import { FIX_FOLLOW_MAX_DAYS, FIX_STATE_ID, normalizeFixState, type FixFollow, t
 export const fixFold = (value: string) => value.toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
 export const fixGroupLabel = (group: FixGroup) => FIX_GROUPS.find(g => g.id === group)?.label ?? '';
 export const fixStateId = (fix: Pick<QuickFix, 'ref'>) => 'fx-' + fix.ref.toLowerCase();
+// Hình theo chủ đề của bài (lấy từ bộ hình 3D sẵn có); bài chưa có thì dùng hình nhóm.
+export const fixArtSrc = (fix: QuickFix) => fix.art ? `/fix-art/t-${fix.art}.webp` : `/fix-art/${fix.group}-v1.webp`;
 export const fixByRef = (ref: string) => QUICK_FIXES.find(f => f.ref.toLowerCase() === ref.toLowerCase()) ?? null;
 export const fixesForApp = (app: string, list: readonly QuickFix[] = QUICK_FIXES) => list.filter(f => f.app === app);
 

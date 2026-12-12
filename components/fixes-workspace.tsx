@@ -9,7 +9,11 @@ import { FixSlipPanel, FixToolPanel, type ToolPrefill } from './fix-tools-panels
 import type { QuickViewLaunch } from '../lib/app-quick-actions';
 import { FIX_GROUPS, QUICK_FIXES, type FixGroup, type FixOpen, type QuickFix } from '../content/quick-fixes';
 import { MINI_APP_DIRECTORY } from '../content/mini-app-directory';
-import { FOLLOW_CHOICES, clearFixFollow, filterFixes, fixByRef, fixChange, fixGroupLabel, fixStateOf, fixStates, fixSummary, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, type FixFilter, fixStepsText, relatedFixes, resetFixProgress } from '../lib/quick-fixes';
+import { FOLLOW_CHOICES, clearFixFollow, fixArtSrc, filterFixes, fixByRef, fixChange, fixGroupLabel, fixStateOf, fixStates, fixSummary, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, type FixFilter, fixStepsText, relatedFixes, resetFixProgress } from '../lib/quick-fixes';
+import { fixIncident } from '../lib/incident-fix-links';
+import { incidentArt } from '../lib/incident-art';
+import { INCIDENT_BY_ID } from '../content/incident-catalog';
+import { INCIDENT_LIFE_GUIDES } from '../content/incident-life-cases';
 import type { FixState, SlipState } from '../lib/life-spaces';
 import { dayKey } from '../lib/habits';
 import { useLifeSpace } from './use-life-space';
@@ -33,8 +37,7 @@ const GROUP_LOOK: Record<FixGroup, { Icon: LucideIcon; tone: string; hint: strin
   mua: { Icon: ShoppingBag, tone: 'coral', hint: 'Sửa hay mua mới, đổi trả, đồ cũ, đơn thất lạc.' },
 };
 const groupArt = (g: FixGroup) => `/fix-art/${g}-v1.webp`;
-// Hình theo chủ đề của bài (lấy từ bộ hình 3D sẵn có); bài chưa có thì dùng hình nhóm.
-const fixArt = (fix: QuickFix) => fix.art ? `/fix-art/t-${fix.art}.webp` : groupArt(fix.group);
+const fixArt = fixArtSrc;
 const shortDay = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 export function FixesWorkspace({ notify, onOpen, initialQuick, onBackChange }: { notify: (message: string) => void; onOpen: (target: FixOpen) => void; initialQuick?: QuickViewLaunch | null; onBackChange?: (back: (() => void) | null) => void }) {
@@ -184,6 +187,8 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
   const draft = (scenario: string, text: string) => onOpen({ app: 'message', view: scenario, label: 'Soạn lời', draft: text });
   const toolLabel = tool?.kind === 'select' ? 'Chọn nhanh' : 'Công cụ';
   const [openHow, setOpenHow] = useState<number[]>(() => current >= 0 && fix.details?.[current] ? [current] : []);
+  const linkRef = fixIncident(fix.ref), linkedIncident = linkRef ? INCIDENT_BY_ID[linkRef.incident] : undefined;
+  const linked = linkedIncident ? { incident: linkedIncident, caseId: linkRef!.caseId, caseLabel: INCIDENT_LIFE_GUIDES[linkedIncident.id]?.cases.find(c => c.id === linkRef!.caseId)?.label } : null;
   const related = useMemo(() => relatedFixes(fix), [fix]);
   const emergency = fix.group === 'suco' || fix.group === 'suckhoe' || /(^|\D)11[2-5](\D|$)/.test((fix.help ?? []).join(' '));
   const copySteps = () => {
@@ -270,7 +275,12 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
       </>}</section>}
     </>}
     {fix.sources && fix.sources.length > 0 && <section className="fx-article-card fx-article-sources fix-sources" aria-label="Nguồn đã kiểm"><small>NGUỒN ĐÃ KIỂM{fix.checked ? ` · ${shortDay(fix.checked)}/${fix.checked.slice(0, 4)}` : ''}</small><ul>{fix.sources.map(src => <li key={src.url}><a href={src.url} target="_blank" rel="noopener noreferrer">{src.label}<ExternalLink size={13} aria-hidden="true" /></a></li>)}</ul></section>}
-    {!fix.covered && fix.open && <button type="button" className="fx-article-open fix-open" onClick={() => onOpen(fix.open!)}>{fix.open.label}<ChevronRight size={16} aria-hidden="true" /></button>}
+    {!fix.covered && fix.open && (fix.open.app !== 'incident' || !linked) && <button type="button" className="fx-article-open fix-open" onClick={() => onOpen(fix.open!)}>{fix.open.label}<ChevronRight size={16} aria-hidden="true" /></button>}
+    {linked && !(fix.covered && fix.open?.app === 'incident') && <section className="fx-article-card fx-article-incident" aria-labelledby="fx-incident-title">
+      <span className="fx-inc-art" aria-hidden="true"><img src={incidentArt(linked.incident.id)} alt="" width={64} height={64} loading="lazy" decoding="async" draggable={false} /></span>
+      <div><small>VIỆC LỚN HƠN MỘT BÀI?</small><h2 id="fx-incident-title">{linked.incident.title}</h2><p>{linked.caseLabel ? `Sự Cố có sẵn tình huống “${linked.caseLabel}”: 3 bước, mẫu tin nhắn và phiếu theo dõi.` : 'Sự Cố có 3 bước theo tình huống, mẫu tin nhắn và phiếu theo dõi.'}</p></div>
+      <button type="button" className="life-secondary" onClick={() => onOpen({ app: 'incident', view: linked.incident.id + (linked.caseId ? ':' + linked.caseId : ''), label: 'Mở trong Sự Cố' })}>Mở trong Sự Cố<ChevronRight size={16} aria-hidden="true" /></button>
+    </section>}
     {related.length > 0 && <section className="fx-article-card fx-article-related" aria-labelledby="fx-related-title" data-done={state.doneOn ? '' : undefined}>
       <header><small>{state.doneOn ? 'XONG BÀI NÀY RỒI' : `CÙNG NHÓM ${fixGroupLabel(fix.group).toUpperCase()}`}</small><h2 id="fx-related-title">{state.doneOn ? 'Làm tiếp bài khác?' : 'Bài liên quan'}</h2></header>
       <ul>{related.map(r => <li key={r.ref}><button type="button" onClick={() => onOpenFix(r.ref)}>

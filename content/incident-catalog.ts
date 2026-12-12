@@ -1,4 +1,4 @@
-import {LockKeyhole,KeyRound,CircleDollarSign,CloudRain,Zap,Clock3,Smartphone,FileText,Wrench,House,Flame,HeartPulse} from 'lucide-react';
+import {LockKeyhole,KeyRound,CircleDollarSign,ListChecks,Zap,Clock3,Smartphone,FileText,Wrench,House,Flame,HeartPulse} from 'lucide-react';
 import type {Incident,IncidentCategory} from '../lib/incident-types';
 
 /** steps are legacy persistence keys; current case workflows live in incident-life-cases. */
@@ -39,9 +39,9 @@ export const INCIDENTS: Incident[] = [
   {
     id: "overload",
     title: "Việc dồn, trễ hạn",
-    Icon: CloudRain,
+    Icon: ListChecks,
     tone: "blue",
-    category: "Sức khỏe",
+    category: "Việc & lịch",
     keywords: ["quá tải", "hoảng", "kiệt sức", "mệt", "không làm nổi", "trùng hạn", "phạm vi", "bàn giao", "người duyệt"],
     first: "Chưa rõ yêu cầu, nhiều việc trùng hạn, hoặc tuần nào cũng quá tải.",
     avoid: "Không quyết định việc lớn khi đang hoảng hoặc kiệt sức.",
@@ -63,7 +63,7 @@ export const INCIDENTS: Incident[] = [
     title: "Lỡ hẹn, trễ lịch",
     Icon: Clock3,
     tone: "violet",
-    category: "Di chuyển",
+    category: "Việc & lịch",
     keywords: ["đi muộn", "trễ giờ", "kẹt xe", "không kịp giờ", "lỡ vé", "đổi lịch", "giờ tiếp nhận"],
     first: "Sắp trễ hẹn, lỡ chuyến xe hoặc không kịp nộp việc.",
     avoid: "Không phóng nhanh hoặc vừa lái xe vừa nhắn tin.",
@@ -138,5 +138,5 @@ export const INCIDENTS: Incident[] = [
 ];
 
 export const INCIDENT_BY_ID = Object.fromEntries(INCIDENTS.map((incident) => [incident.id, incident])) as Record<string, Incident>;
-export const INCIDENT_FILTERS: Array<"Tất cả" | IncidentCategory> = ["Tất cả", "An toàn", "Mất mát", "Tiền & nhà", "Sức khỏe", "Di chuyển"];
+export const INCIDENT_FILTERS: Array<"Tất cả" | IncidentCategory> = ["Tất cả", "An toàn", "Mất mát", "Tiền & nhà", "Việc & lịch", "Sức khỏe", "Di chuyển"];
 

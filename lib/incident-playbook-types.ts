@@ -1,4 +1,4 @@
-export type IncidentSource={label:string;url:string;scope:string};
+export type IncidentSource={label:string;url:string;scope:string;/** Ngày đối chiếu riêng (dd/mm/yyyy), nếu khác ngày chung. */checked?:string};
 export type IncidentWorkflowStep={title:string;body:string;actions?:string[];check:string};
 export type IncidentObstacle={id:string;stage:0|1|2;title:string;next:string;actions?:string[];ask:string;expect:string};
 export type IncidentBranch={id:string;label:string;aliases?:string[];title:string;actions:string[];caution?:string;links?:{label:string;url:string}[];workflow?:[IncidentWorkflowStep,IncidentWorkflowStep,IncidentWorkflowStep];tool?:IncidentTool;finish?:{result:string;fallback:string;avoid:string};toolAt?:number;obstacles?:IncidentObstacle[]};

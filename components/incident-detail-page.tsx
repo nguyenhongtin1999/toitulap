@@ -1,6 +1,9 @@
 'use client';
 import {Fragment,useEffect,useRef,useState} from 'react';
 import {AlertTriangle,BookOpen,Check,CheckCircle2,CircleHelp,ChevronDown,ChevronRight,ClipboardCheck,ClipboardList,Clock3,Download,FileText,MessageCircle,Phone,Route,Search,ShieldAlert,ShieldCheck,Wrench,X} from 'lucide-react';
+import {incidentArt} from '../lib/incident-art';
+import {incidentFixes} from '../lib/incident-fix-links';
+import {fixArtSrc,fixGroupLabel} from '../lib/quick-fixes';
 import {incidentEvidence} from '../lib/action-boundaries.mjs';
 import type {Incident,IncidentTab,IncidentTicket} from '../lib/incident-types';
 import {INCIDENT_PLAYBOOKS} from '../content/incident-playbooks';
@@ -28,15 +31,19 @@ import {IncidentStageObstacles} from './incident-stage-obstacles';
 import {incidentCaseMessage} from '../lib/incident-tools';
 import {incidentGuideTargetKey,prepareIncidentGuideTarget,readIncidentGuideTarget,type IncidentGuideLaunch,type IncidentGuideTarget} from '../lib/incident-guide-target';
 
+/** Số khẩn cấp có nêu trong dòng lưu ý; không có số nào thì không hiện nút gọi. */
+const EMERGENCY_LABELS:Record<string,string>={'112':'cứu nạn','113':'công an','114':'cứu hỏa, cứu nạn','115':'cấp cứu'};
+export const incidentEmergencyNumbers=(text:string)=>[...new Set([...text.matchAll(/(?<![\d.,])(11[2-5])(?![\d]|[.,]\d)/g)].map(match=>match[1]))];
+
 type RouteTarget=`stage-${number}`|`obstacle-${string}`|'tool'|'message'|'result';
 
-export type IncidentDetailPageProps={actionRecords?:IncidentActionRecords;actionFlow?:IncidentDetailActionFlow;incident:Incident;tab:IncidentTab;ticket?:IncidentTicket;ready:boolean;onTab:(tab:IncidentTab,caseId?:string,guideTarget?:IncidentGuideTarget)=>void;onCreate:(caseId?:string)=>void;onToggle:(step:string)=>void;onUpdate:(patch:Partial<IncidentTicket>)=>void;onSave:()=>Promise<void>;onDownload:(caseId:string)=>void;onHelp:()=>void;onDraft:(draft:string,scenario?:IncidentMessageScenario)=>void;onNote:(body:string)=>void;onOpenTool:(target:IncidentToolTarget)=>void;initialWorkspace?:IncidentWorkspace;onWorkspaceChange?:(workspace:IncidentWorkspace)=>void;onKeep?:(request:Omit<IncidentCaptureRequest,'incidentId'>)=>IncidentActionResult;onFollowupSave?:(request:IncidentFollowupEditor)=>IncidentActionResult;onReminder?:(draft:IncidentReminderDraft)=>void;calendar?:IncidentCalendarAccess;onDownloadTicket?:()=>void;guideLaunch?:IncidentGuideLaunch;onGuideLaunchHandled?:(nonce:number)=>void;/** Khối riêng do app chèn vào (vd. chuẩn bị sẵn khi mất đồ). */prep?:import('react').ReactNode};
+export type IncidentDetailPageProps={actionRecords?:IncidentActionRecords;actionFlow?:IncidentDetailActionFlow;incident:Incident;tab:IncidentTab;ticket?:IncidentTicket;ready:boolean;onTab:(tab:IncidentTab,caseId?:string,guideTarget?:IncidentGuideTarget)=>void;onCreate:(caseId?:string)=>void;onToggle:(step:string)=>void;onUpdate:(patch:Partial<IncidentTicket>)=>void;onSave:()=>Promise<void>;onDownload:(caseId:string)=>void;onHelp:()=>void;onDraft:(draft:string,scenario?:IncidentMessageScenario)=>void;onNote:(body:string)=>void;onOpenTool:(target:IncidentToolTarget)=>void;initialWorkspace?:IncidentWorkspace;onWorkspaceChange?:(workspace:IncidentWorkspace)=>void;onKeep?:(request:Omit<IncidentCaptureRequest,'incidentId'>)=>IncidentActionResult;onFollowupSave?:(request:IncidentFollowupEditor)=>IncidentActionResult;onReminder?:(draft:IncidentReminderDraft)=>void;calendar?:IncidentCalendarAccess;onDownloadTicket?:()=>void;guideLaunch?:IncidentGuideLaunch;onGuideLaunchHandled?:(nonce:number)=>void;/** Khối riêng do app chèn vào (vd. chuẩn bị sẵn khi mất đồ). */prep?:import('react').ReactNode;/** Mở một bài Gỡ rối nhanh liên quan. */onOpenFix?:(ref:string)=>void};
 
-export function IncidentDetailPage({prep,actionFlow,actionRecords,incident,tab,ticket,ready,onTab,onCreate,onToggle,onUpdate,onSave,onDownload,onHelp,onDraft,onNote,onOpenTool,initialWorkspace,onWorkspaceChange,onKeep,onFollowupSave,onReminder,calendar,onDownloadTicket,guideLaunch,onGuideLaunchHandled}:IncidentDetailPageProps){
+export function IncidentDetailPage({prep,onOpenFix,actionFlow,actionRecords,incident,tab,ticket,ready,onTab,onCreate,onToggle,onUpdate,onSave,onDownload,onHelp,onDraft,onNote,onOpenTool,initialWorkspace,onWorkspaceChange,onKeep,onFollowupSave,onReminder,calendar,onDownloadTicket,guideLaunch,onGuideLaunchHandled}:IncidentDetailPageProps){
  const heading=useRef<HTMLHeadingElement>(null),routeRoot=useRef<HTMLElement>(null),pendingJump=useRef<{incidentId:string;caseId:string;target:RouteTarget;search?:boolean}|null>(null),handledLaunch=useRef<number|null>(null),[saving,setSaving]=useState(false),[foundAt,setFoundAt]=useState<{caseId:string;target:IncidentGuideTarget;title:string;source?:'search'|'return'}|null>(null),Icon=incident.Icon;
- const book=INCIDENT_PLAYBOOKS[incident.id],life=INCIDENT_LIFE_GUIDES[incident.id],[workspace,setWorkspace]=useState(()=>initialWorkspace||emptyIncidentWorkspace(incident.id,incidentTicketCaseId(ticket))),{branchId,tool:toolWorkspace}=workspace;
+ const book=INCIDENT_PLAYBOOKS[incident.id],life=INCIDENT_LIFE_GUIDES[incident.id],calls=incidentEmergencyNumbers(life.boundary),[workspace,setWorkspace]=useState(()=>initialWorkspace||emptyIncidentWorkspace(incident.id,incidentTicketCaseId(ticket))),{branchId,tool:toolWorkspace}=workspace;
  const [followupResume,setFollowupResume]=useState(0),[guideFollowupError,setGuideFollowupError]=useState('');
- const branch=book.branches.find(b=>b.id===branchId)||book.branches[0];
+ const branch=book.branches.find(b=>b.id===branchId)||book.branches[0],fixLinks=incidentFixes(incident.id,branch.id);
  const view=workspace.views?.[branch.id]||{stages:[0],tool:false,message:false,related:false};
  const presentation=actionFlow&&tab==='guide'?incidentGuidePresentation(incident.id,branch.id):undefined,guided=!!presentation;
  const stageOrder=guided&&actionFlow?incidentGuideStageOrder(actionFlow.definition):(branch.workflow||[]).map((_,index)=>index);
@@ -110,7 +117,7 @@ export function IncidentDetailPage({prep,actionFlow,actionRecords,incident,tab,t
  return <article ref={routeRoot} className="mini-app-content incident-detail il-page icx-page" data-tone={incident.tone} data-view={tab} data-action-board={actionFlow?true:undefined} data-guide-presentation={guided||undefined} aria-labelledby={'incident-title-'+incident.id}>
   <header className="incident-detail-hero">
    <div className="incident-detail-hero-top"><span className="incident-detail-category"><Icon size={13} aria-hidden="true"/>{incident.category}</span><span>{tab==='guide'?'GỠ VƯỚNG ĐỜI THƯỜNG':'PHIẾU CỦA BẠN'}</span></div>
-   <div className="icx-cover-focus"><h1 ref={heading} tabIndex={-1} id={'incident-title-'+incident.id}>{incident.title}</h1><div className="incident-detail-art" aria-hidden="true"><span className="icx-photo-edge"/><img className="icx-subject" src={'/incident-art/'+incident.id+'-v1.webp'} alt="" width={192} height={192} decoding="async" fetchPriority="high"/><IncidentDetailSticker kind={tab==='guide'?'steps':'record'}/></div></div>
+   <div className="icx-cover-focus"><h1 ref={heading} tabIndex={-1} id={'incident-title-'+incident.id}>{incident.title}</h1><div className="incident-detail-art" aria-hidden="true"><span className="icx-photo-edge"/><img className="icx-subject" src={incidentArt(incident.id)} alt="" width={192} height={192} decoding="async" fetchPriority="high"/><IncidentDetailSticker kind={tab==='guide'?'steps':'record'}/></div></div>
    <p className="incident-detail-hero-intro">{tab==='guide'?book.intro:ticket?'Giữ kết quả trao đổi và một việc cần kiểm tra tiếp.':'Tạo phiếu khi cần theo dõi một việc chưa giải quyết xong.'}</p>
    {tab==='guide'&&<div className="incident-detail-meta"><span><Route size={14} aria-hidden="true"/>{guided?branch.label+' · 3 bước':'Chọn tình huống → 3 bước xử lý'}</span>{guided&&<button type="button" className="guide-jump" disabled={!actionFlow?.ready} onClick={()=>openRoutePart(actionFlow?.complete?'result':`stage-${actionFlow?.currentStage??0}`)}>{actionFlow?.complete?'Xem kết quả':actionFlow?.session?'Đến bước đang dở':'Xem việc đầu tiên'}<ChevronRight size={15} aria-hidden="true"/></button>}</div>}
   </header>
@@ -120,7 +127,7 @@ export function IncidentDetailPage({prep,actionFlow,actionRecords,incident,tab,t
   </nav>
   {tab==='guide'?<div className="incident-detail-body">
    {actionFlow?.problem?<IncidentFlowToolbar flow={actionFlow} onCase={setBranchId} onHelp={onHelp}/>:actionFlow?.safetyKind?<IncidentSafetyPanel kind={actionFlow.safetyKind} onSelect={actionFlow.safety} onLeave={()=>void actionFlow.leaveSafety()} onHelp={onHelp}/>:<>
-   <aside className="il-boundary"><ShieldAlert size={17} aria-hidden="true"/><p>{life.boundary}</p><button type="button" onClick={onHelp} aria-label="Danh bạ trợ giúp"><Phone size={17} aria-hidden="true"/></button></aside>
+   <aside className="il-boundary" data-calls={calls.length||undefined}><ShieldAlert size={17} aria-hidden="true"/><p>{life.boundary}</p>{calls.length>0&&<div className="il-calls" role="group" aria-label="Gọi khẩn cấp">{calls.map(number=><a key={number} href={'tel:'+number} aria-label={'Gọi '+number+' · '+EMERGENCY_LABELS[number]}><Phone size={15} aria-hidden="true"/>{number}</a>)}</div>}</aside>
    <IncidentSituation book={book} id={incident.id} selected={branchId} onSelect={setBranchId}/>
    {prep}
    <section className="il-route" key={'workflow:'+incident.id+':'+branch.id} aria-labelledby="il-route-title">
@@ -138,7 +145,7 @@ export function IncidentDetailPage({prep,actionFlow,actionRecords,incident,tab,t
       {index===(branch.toolAt??1)&&<IncidentToolbox deviceDraft={guided} key={incident.id+':'+branchId} incident={incident} book={book} branchId={branchId} ready={ready} workspace={toolWorkspace} onWorkspace={setToolWorkspace} onDraft={onDraft} onNote={onNote} onOpenTool={onOpenTool} ticketEvidence={ticket?.evidence??null} onKeep={onKeep} collapsed view={view} onView={setView}/>}
       {actionFlow&&<IncidentFlowStepAction flow={actionFlow} index={index} onConfirmed={next=>{if(next!==undefined){pendingJump.current={incidentId:incident.id,caseId:branch.id,target:`stage-${next}`};setView({stages:[next]});}else openRoutePart('result');}} onFallback={()=>setView({stages:[index],obstacles:[...new Set([...(view.obstacles||[]),...(branch.obstacles||[]).filter(item=>item.stage===index).map(item=>item.id)])]})}/>}
       {(!guided||!(branch.obstacles||[]).some(item=>item.stage===index))&&actionFlow?.session?.unableNodeIds.includes(`${incident.id}:${branch.id}:action-${index+1}`)&&!actionFlow.session.completedNodeIds.includes(`${incident.id}:${branch.id}:action-${index+1}`)&&<aside className="iflow-fallback"><span>HƯỚNG KHÁC KHI CHƯA LÀM ĐƯỢC</span><p>{branch.finish?.fallback}</p><button type="button" className="incident-detail-text-action" onClick={onHelp}><Phone size={16} aria-hidden="true"/>Tìm người hỗ trợ</button></aside>}
-      {next?<button type="button" className="il-route-next" aria-controls={targetId(`stage-${next.index}`)} onClick={()=>openRoutePart(`stage-${next.index}`)}><span><small>{guided?'XEM TRƯỚC':'TIẾP THEO'} · BƯỚC {order+2}</small><strong>{next.step.title}</strong></span><ChevronRight size={18} aria-hidden="true"/></button>:branch.finish&&<button type="button" className="il-route-next" aria-controls={targetId('result')} onClick={()=>openRoutePart('result')}><span><small>ĐỐI CHIẾU VIỆC ĐANG XỬ LÝ</small><strong>Xem kết quả cần có</strong></span><ChevronRight size={18} aria-hidden="true"/></button>}
+      {!next&&branch.finish&&<button type="button" className="il-route-next" aria-controls={targetId('result')} onClick={()=>openRoutePart('result')}><span><small>ĐỐI CHIẾU VIỆC ĐANG XỬ LÝ</small><strong>Xem kết quả cần có</strong></span><ChevronRight size={18} aria-hidden="true"/></button>}
       {!next&&<button type="button" className="il-inline-action" disabled={!ready} onClick={()=>onCreate(branch.id)}><ClipboardList size={16} aria-hidden="true"/>{ticket?'Ghi việc tiếp theo trong phiếu':'Tạo phiếu để theo dõi tiếp'}<ChevronRight size={15} aria-hidden="true"/></button>}
      </div>
     </details></li>;})}</ol>
@@ -152,6 +159,7 @@ export function IncidentDetailPage({prep,actionFlow,actionRecords,incident,tab,t
     <button type="button" className="incident-detail-primary" disabled={!ready} onClick={()=>onCreate(branch.id)}><ClipboardCheck size={18} aria-hidden="true"/>{ticket?'Mở phiếu của tôi':'Tạo phiếu theo dõi'}<ChevronRight size={17} aria-hidden="true"/></button>
     <button type="button" className="incident-detail-download" aria-label={"Tải hướng dẫn TXT: "+branch.label} onClick={()=>onDownload(branch.id)}><Download size={16} aria-hidden="true"/><span>Tải hướng dẫn này (TXT)<small>{branch.label}</small></span></button>
    </section>
+   {onOpenFix&&fixLinks.length>0&&<section className="il-fixes ip-glass" aria-labelledby={'il-fixes-title-'+incident.id}><div className="ip-section-title"><div><span>ĐỌC NHANH TRONG GỠ RỐI</span><h2 id={'il-fixes-title-'+incident.id}>Bài Gỡ rối liên quan</h2></div></div><ul>{fixLinks.map(fix=><li key={fix.ref}><button type="button" onClick={()=>onOpenFix(fix.ref)}><span className="il-fix-art" aria-hidden="true"><img src={fixArtSrc(fix)} alt="" width={44} height={44} loading="lazy" decoding="async" draggable={false}/></span><span><small>{fixGroupLabel(fix.group)} · khoảng {fix.time}</small><strong>{fix.title}</strong></span><ChevronRight size={16} aria-hidden="true"/></button></li>)}</ul></section>}
    <details className="il-later"><summary><BookOpen size={17} aria-hidden="true"/>Giữ lại cho lần sau<ChevronDown size={16} aria-hidden="true"/></summary><p>{life.prevent}</p></details>
    <IncidentSources book={book}/>
    </>}

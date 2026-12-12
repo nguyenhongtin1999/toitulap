@@ -1,7 +1,9 @@
 import React from 'react';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {IncidentDetailPage} from '../components/incident-detail-page';
+import {IncidentDetailPage,incidentEmergencyNumbers} from '../components/incident-detail-page';
+import {INCIDENT_LIFE_GUIDES} from '../content/incident-life-cases';
+import {incidentArt} from '../lib/incident-art';
 import {INCIDENT_PLAYBOOKS} from '../content/incident-playbooks';
 import {INCIDENTS} from '../content/incident-catalog';
 import type {IncidentTicket} from '../lib/incident-types';
@@ -17,8 +19,10 @@ for(const incident of INCIDENTS)for(const dark of [false,true]){
  const guide=IncidentDetailPage({...props,tab:'guide'}),html=render(guide);
  const visibleText=text(guide);for(const value of [incident.title,INCIDENT_PLAYBOOKS[incident.id].intro,...INCIDENT_PLAYBOOKS[incident.id].branches[0].workflow!.flatMap(s=>[s.title,...(s.actions||[s.body]),s.check])])assert.ok(visibleText.includes(value),incident.id+': '+value);
  assert.match(html,/3 bước xử lý/);assert.equal(nodes(guide).filter(n=>n.props?.className==='il-stage ip-glass').length,3);assert.equal(created,0);assert.equal(changes.length,0);
- button(guide,'Phiếu của tôi').props.onClick();button(guide,'Tạo phiếu').props.onClick();button(guide,'Tải hướng dẫn').props.onClick();nodes(guide).find(n=>n.props?.['aria-label']==='Danh bạ trợ giúp').props.onClick();actions+=4;
- assert.deepEqual(tabs,['ticket']);assert.equal(created,1);assert.equal(downloaded,1);assert.equal(help,1);assert.doesNotMatch(html,/Tất cả sự cố/);assert.match(html,new RegExp('/incident-art/'+incident.id+'-v1\\.webp'));
+ button(guide,'Phiếu của tôi').props.onClick();button(guide,'Tạo phiếu').props.onClick();button(guide,'Tải hướng dẫn').props.onClick();actions+=3;
+ const calls=nodes(guide).filter(n=>n.type==='a'&&String(n.props.href).startsWith('tel:')&&n.props['aria-label']?.startsWith('Gọi ')).map(n=>n.props.href.slice(4));assert.deepEqual(calls,incidentEmergencyNumbers(INCIDENT_LIFE_GUIDES[incident.id].boundary),incident.id+': call buttons follow the boundary');for(const number of calls)assert.match(number,/^11[2-5]$/);
+ if(['money','late','scam','lost-documents'].includes(incident.id))assert.equal(calls.length,0,incident.id+': no call button without an emergency number');
+ assert.deepEqual(tabs,['ticket']);assert.equal(created,1);assert.equal(downloaded,1);assert.equal(help,0);assert.doesNotMatch(html,/Tất cả sự cố/);assert.ok(html.includes(incidentArt(incident.id)));
  const empty=IncidentDetailPage({...props,tab:'ticket'});assert.match(render(empty),/Một chỗ ghi việc đang xử lý/);assert.equal(nodes(empty).filter(n=>n.type==='textarea').length,0);
  const ticket:IncidentTicket={incidentId:incident.id,completedSteps:[...incident.steps],contact:'Người đã liên hệ',evidence:'Nơi cất bằng chứng',checkpoint:'Ngày mai',safe:false};
  const before=JSON.stringify(ticket),record=IncidentDetailPage({...props,tab:'ticket',ticket}),recordHtml=render(record);

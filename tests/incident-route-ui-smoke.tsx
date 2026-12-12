@@ -52,9 +52,10 @@ for(const incident of INCIDENTS)for(const branch of INCIDENT_PLAYBOOKS[incident.
  // Native closure is passive: it neither moves focus nor edits the record.
  let tool=nodes(tree).find(n=>n.type===IncidentToolbox);tool.props.onView({tool:false});actions++;tree=render();flush();noJump();
  assert.ok(button(tree,'Soạn tin').props['aria-label'].includes(incidentCaseMessage(incident.id,branch.id,selected.message).title));button(tree,'Soạn tin').props.onClick();actions++;tree=render();flush();checkJump('message');assert.equal(full.find(n=>n.props?.className==='ip-message ip-glass').props.open,true);assert.equal(full.find(n=>n.props?.className==='ip-tool ip-glass').props.open,false);
- for(let index=0;index<3;index++){
-  const next=nodes(tree).filter(n=>n.props?.className==='il-route-next')[index];assert.ok(next);if(index<2)assert.ok(text(next).includes(branch.workflow![index+1].title));next.props.onClick();actions++;tree=render();flush();checkJump(index<2?'stage-'+(index+1):'result');
- }
+ // Later steps open from their own card; only the last step links to the result (no duplicate preview of the next step).
+ assert.equal(nodes(tree).filter(n=>n.props?.className==='il-route-next').length,1);
+ for(let index=1;index<3;index++){const later=nodes(tree).find(n=>n.props?.id==='il-'+incident.id+'-'+branch.id+'-stage-'+index),opened={open:true};later.props.onToggle({target:opened,currentTarget:opened});actions++;tree=render();flush();noJump();}
+ nodes(tree).find(n=>n.props?.className==='il-route-next').props.onClick();actions++;tree=render();flush();checkJump('result');
  assert.ok(nodes(tree).filter(n=>n.props?.className==='il-stage ip-glass').every(n=>n.props.open),'reading ahead must not close the previous stage');assert.equal(full.find(n=>n.props?.['data-il-target']==='result').props.tabIndex,-1);
  // A later theme render or disclosure toggle must not replay an earlier jump.
  tree=render();flush();noJump();

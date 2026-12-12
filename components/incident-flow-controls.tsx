@@ -1,6 +1,6 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
-import {Check, CheckCircle2, ChevronRight, ClipboardCheck, Clock3, CircleHelp, Pause, Play, ShieldAlert, Sparkles} from 'lucide-react';
+import {useEffect, useId, useRef, useState} from 'react';
+import {Check, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Clock3, CircleHelp, Pause, Play, ShieldAlert, SlidersHorizontal, Sparkles} from 'lucide-react';
 import type {IncidentDetailActionFlow} from '../lib/incident-detail-action-flow';
 import {incidentGuidePresentation} from '../lib/incident-guide-presentation';
 import {INCIDENT_ACTION_STATUS_LABELS as STATUS} from '../lib/incident-guide-progress';
@@ -85,12 +85,13 @@ function IncidentFlowOutcomes({flow, onHelp}: {flow: IncidentDetailActionFlow; o
 
 export function IncidentFlowFooter({flow, onHelp, onTicket}: {flow: IncidentDetailActionFlow; onHelp: () => void; onTicket?: () => void}) {
   const guided = !!incidentGuidePresentation(flow.definition.incidentId, flow.caseId);
+  const [options, setOptions] = useState(false), optionsId = useId();
   return <section className="iflow-footer" aria-label="Giữ và tiếp tục việc đang xử lý">
     {flow.complete && <IncidentFlowOutcomes flow={flow} onHelp={onHelp}/>}
     {flow.session && onTicket && <button type="button" className="incident-detail-secondary iflow-ticket-link" disabled={!flow.ready || flow.saving} onClick={onTicket}><ClipboardCheck size={18} aria-hidden="true"/>Xem tiến độ trong Phiếu của tôi<ChevronRight size={16} aria-hidden="true"/></button>}
-    <div className="iflow-utility-actions"><button type="button" disabled={!flow.ready || flow.saving} onClick={flow.reviewCoach}><Sparkles size={17} aria-hidden="true"/>Nhờ Cò Vàng</button>{!guided && flow.session?.status === 'active' && <button type="button" disabled={flow.saving} onClick={() => void flow.pause()}><Pause size={16} aria-hidden="true"/>Tạm dừng</button>}{!guided && flow.session?.status === 'active' && !flow.complete && <button type="button" disabled={flow.saving} onClick={() => void flow.wait()}><Clock3 size={16} aria-hidden="true"/>Chờ kết quả</button>}</div>
+    <div className="iflow-utility-actions" data-row="tools"><button type="button" className="iflow-coach" disabled={!flow.ready || flow.saving} onClick={flow.reviewCoach}><Sparkles size={17} aria-hidden="true"/>Nhờ Cò Vàng</button>{!guided && flow.session?.status === 'active' && <button type="button" disabled={flow.saving} onClick={() => void flow.pause()}><Pause size={16} aria-hidden="true"/>Tạm dừng</button>}{!guided && flow.session?.status === 'active' && !flow.complete && <button type="button" disabled={flow.saving} onClick={() => void flow.wait()}><Clock3 size={16} aria-hidden="true"/>Chờ kết quả</button>}<button type="button" className="iflow-options-toggle" aria-expanded={options} aria-controls={optionsId} onClick={() => setOptions(open => !open)}><SlidersHorizontal size={16} aria-hidden="true"/>Tùy chọn<ChevronDown size={15} aria-hidden="true"/></button></div>
+    {options && <div id={optionsId} className="iflow-session-options" role="group" aria-label="Tùy chọn phiên xử lý">{flow.session && !['stopped','resolved'].includes(flow.session.status) && <button type="button" disabled={flow.saving} onClick={() => void flow.stop()}>Dừng xử lý · giữ bản ghi</button>}<button type="button" onClick={() => flow.safety('general')}><ShieldAlert size={16} aria-hidden="true"/>Đang có dấu hiệu nguy hiểm</button></div>}
     {flow.session && <IncidentFlowNote key={flow.restoreKey} flow={flow}/>}
     {!flow.complete && flow.session?.status === 'unresolved' && <button type="button" className="incident-detail-secondary" onClick={onHelp}>Tìm người hỗ trợ<ChevronRight size={17}/></button>}
-    <details className="iflow-session-options"><summary>Tùy chọn phiên xử lý</summary>{flow.session && !['stopped','resolved'].includes(flow.session.status) && <button type="button" disabled={flow.saving} onClick={() => void flow.stop()}>Dừng xử lý · giữ bản ghi</button>}<button type="button" onClick={() => flow.safety('general')}><ShieldAlert size={16}/>Đang có dấu hiệu nguy hiểm</button></details>
   </section>;
 }

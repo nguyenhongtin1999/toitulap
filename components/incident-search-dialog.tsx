@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,type Ref} from 'react';
 import {ChevronRight,ClipboardCheck,LayoutGrid,Search,SearchX,ShieldAlert,Wrench,X} from 'lucide-react';
+import {incidentArt} from '../lib/incident-art';
 import {LifeDialog} from './life-dialog';
 import {normalizeIncidentQuery,searchIncidentLibrary,type IncidentSearchFilter,type IncidentSearchResult,type IncidentSearchTool} from '../lib/incident-search';
 import type {Incident,IncidentTab,IncidentTicket} from '../lib/incident-types';
@@ -51,7 +52,7 @@ export function IncidentSearchContent({query,filter,tickets,onQuery,onFilter,onC
     return <section key={kind} className="incident-search-group" aria-labelledby={'incident-search-'+kind}>
      <div className="incident-search-group-heading"><h4 id={'incident-search-'+kind}>{title}</h4>{shown.length<found.length?<button type="button" className="incident-search-more" aria-label={`Xem đủ ${found.length} ${kind==='incident'?'sự cố':kind==='tool'?'công cụ':'phiếu'}`} onClick={()=>onFilter(nextFilter)}>Xem đủ {found.length}<ChevronRight size={14} aria-hidden="true"/></button>:<span>{found.length} mục</span>}</div>
      <div className="incident-search-rows" data-layout={layout}>{shown.map(result=>{const Icon=result.Icon,shortcut=layout==='shortcuts',showLabel=!shortcut&&(result.kind!=='tool'||result.label!=='Công cụ hỗ trợ');return <button key={result.id} type="button" data-search-id={result.id} data-search-kind={result.kind} data-tool-id={result.kind==='tool'?result.tool.id:undefined} data-tone={result.kind==='incident'?result.incident.tone:undefined} aria-label={shortcut?result.title:undefined} onClick={()=>choose(result)}>
-      <span className="incident-search-result-icon" aria-hidden="true">{result.kind==='incident'?<img src={'/incident-art/'+result.incident.id+'-v1.webp'} alt="" width={64} height={64} decoding="async" loading="lazy"/>:<Icon size={20}/>}</span>
+      <span className="incident-search-result-icon" aria-hidden="true">{result.kind==='incident'?<img src={incidentArt(result.incident.id)} alt="" width={64} height={64} decoding="async" loading="lazy"/>:<Icon size={20}/>}</span>
       <span className="incident-search-result-copy">{showLabel&&<small>{result.label}</small>}<strong>{shortcut&&result.kind==='tool'?SHORTCUT_LABELS[result.tool.id]||result.title:result.title}</strong><span>{result.description}</span></span>{layout==='rows'&&<ChevronRight size={16} aria-hidden="true"/>}
      </button>;})}</div>
     </section>;

@@ -76,6 +76,7 @@ assert.equal((await readIncidentActions(owner))['rent:before-due'].status, 'acti
 await click(document.querySelector('.iflow-outcomes .incident-detail-primary'), 'explicitly confirm actual resolution');
 await waitFor(() => !!document.querySelector('.iflow-status'), 'resolution committed');
 assert.equal((await readIncidentActions(owner))['rent:before-due'].status, 'resolved');
+await click(document.querySelector('.iflow-options-toggle'), 'session options');
 await click(document.querySelector('.iflow-session-options button:last-child'), 'emergency handoff');
 await waitFor(() => !!document.querySelector('a[href="tel:112"]'), 'immediate emergency contact');
 assert.equal(document.querySelectorAll('.il-workflow').length, 0, 'danger mode takes precedence over workflow');

@@ -70,7 +70,8 @@ export function IncidentGuidedDetail({owner, onCoach, ...props}: Props) {
     <IncidentDetailPage {...props} ready={props.ready&&store.ready} onWorkspaceChange={remember} actionFlow={flow} actionRecords={store.records}
       onDraft={async (...args) => {await store.settle(); props.onDraft(...args);}}
       onNote={async body => {await store.settle(); props.onNote(body);}}
-      onOpenTool={async target => {await store.settle(); props.onOpenTool(target);}}/>
+      onOpenTool={async target => {await store.settle(); props.onOpenTool(target);}}
+      onOpenFix={props.onOpenFix && (async ref => {await store.settle(); props.onOpenFix!(ref);})}/>
     {coachReview && <LifeDialog title="Nhờ Cò Vàng theo tình huống" className="wb-panel iflow-coach-sheet" scrollBody onClose={() => setCoachReview(false)}>
       <p className="life-caption">Xem lại tình huống và các bước bạn đã xác nhận trước khi chuyển sang Cò Vàng.</p><pre>{context}</pre>
       {session?.note && <label><input type="checkbox" checked={includeNote} onChange={event => setIncludeNote(event.target.checked)}/>Kèm ghi chú của tôi</label>}

@@ -2599,7 +2599,7 @@ function HomePage() {
   };
   // Gỡ rối nhanh: nút "Mở …" trong một bài đưa tới đúng công cụ đã có.
   const openFixTarget=(target:FixOpen)=>{
-    if(target.app==='incident'){const incident=target.view?incidentById[target.view as keyof typeof incidentById]:undefined;if(incident)openIncidentPlaybook(incident);else openMiniApp('incident');return;}
+    if(target.app==='incident'){const [incidentId,caseId]=(target.view||'').split(':',2),incident=incidentId?incidentById[incidentId as keyof typeof incidentById]:undefined;if(incident)openIncidentPlaybook(incident,'guide',caseId&&INCIDENT_PLAYBOOKS[incident.id]?.branches.some(branch=>branch.id===caseId)?caseId:undefined);else openMiniApp('incident');return;}
     if(target.via==='life'){openLifeTarget(target.app,target.view);return;}
     if(target.app==='message'&&target.draft){openMiniApp('message',undefined,undefined,undefined,{writing:{scenario:target.view||'support',draft:target.draft.slice(0,3000),source:'Gỡ rối nhanh'}});return;}
     openQuickView(target.app,target.view,'Gỡ rối nhanh');
@@ -2862,7 +2862,7 @@ function HomePage() {
       onTab={(tab,caseId,guideTarget)=>openIncidentPlaybook(activeIncident,tab,caseId,guideTarget,'return')} onCreate={caseId=>createIncidentTicket(activeIncident,caseId)} onToggle={step=>toggleTicketStep(activeIncident.id,step)} onUpdate={patch=>updateIncidentTicket(activeIncident.id,patch)}
       onSave={()=>saveSnapshot('ttl-os-incident-tickets',JSON.stringify(incidentTickets))} onDownload={caseId=>exportToolText('toi-tu-lap-huong-dan-'+activeIncident.id+'-'+caseId+'.txt',incidentText(activeIncident,INCIDENT_PLAYBOOKS[activeIncident.id],INCIDENT_CASE_MESSAGES[activeIncident.id],caseId))} onHelp={()=>setHelpOpen(true)}
       onDraft={(draft,scenario)=>openMiniApp('message',undefined,undefined,undefined,{writing:{scenario:scenario??INCIDENT_PLAYBOOKS[activeIncident.id].message.scenario,draft,source:'Sự cố · '+activeIncident.title}})}
-      onNote={body=>openMiniApp('notes',undefined,undefined,undefined,{note:{title:'Xử lý · '+activeIncident.title,body,source:'Sự cố · '+activeIncident.title}})} onOpenTool={target=>openMiniApp(target)}/>;
+      onNote={body=>openMiniApp('notes',undefined,undefined,undefined,{note:{title:'Xử lý · '+activeIncident.title,body,source:'Sự cố · '+activeIncident.title}})} onOpenTool={target=>openMiniApp(target)} onOpenFix={ref=>openQuickView('fixes','fix:'+ref)}/>;
     if (id === "incident") return <IncidentCatalogPage key={navigationOwner+':incident-catalog'} incidents={filteredIncidents} filters={incidentFilters} filter={incidentFilter} ticketIds={ticketIds} tickets={incidentTickets} ready={hydrated}
       onFilter={setIncidentFilter} onOpen={openIncidentPlaybook} onHelp={()=>setHelpOpen(true)} onSearch={()=>setIncidentSearchOpen(true)}
       ticketFilter={incidentTicketFilter.owner===navigationOwner?incidentTicketFilter.value:'all'} onTicketFilter={value=>{if(hydrated&&navigationOwnerRef.current===navigationOwner)setIncidentTicketFilter({owner:navigationOwner,value});}}/>;

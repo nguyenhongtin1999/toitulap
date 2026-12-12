@@ -32,6 +32,7 @@
 :root .iphone-shell .mini-app-screen.app-incident .incident-filters>button[data-filter="An toàn"]{--if-ink:#9a3b5b;--if-bg:#ffe9ef}
 :root .iphone-shell .mini-app-screen.app-incident .incident-filters>button[data-filter="Mất mát"]{--if-ink:#315b97;--if-bg:#e5effe}
 :root .iphone-shell .mini-app-screen.app-incident .incident-filters>button[data-filter="Tiền & nhà"]{--if-ink:#845b1d;--if-bg:#fff1d3}
+:root .iphone-shell .mini-app-screen.app-incident .incident-filters>button[data-filter="Việc & lịch"]{--if-ink:#5b3fa6;--if-bg:#efe8ff}
 :root .iphone-shell .mini-app-screen.app-incident .incident-filters>button[data-filter="Sức khỏe"]{--if-ink:#256755;--if-bg:#e1f3eb}
 :root .iphone-shell .mini-app-screen.app-incident .incident-filters>button[data-filter="Di chuyển"]{--if-ink:#35667c;--if-bg:#e2f2fa}
 :root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-incident .incident-filters>button{--if-ink:#dbd4ff;--if-bg:#38354f}

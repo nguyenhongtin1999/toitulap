@@ -20,6 +20,17 @@ export const LIFE_SOURCES={
  gplxVneid:{"label": "Cục CSGT · xuất trình giấy phép lái xe qua VNeID", "url": "https://baolaocai.vn/nguoi-dan-duoc-phep-xuat-trinh-giay-phep-lai-xe-qua-vneid-post399050.html", "scope": "Người đang chờ cấp, đổi bằng lái có thể xuất trình bằng lái trên VNeID khi CSGT kiểm tra."},
  evn1558:{"label": "EVN · tổng đài chăm sóc khách hàng 1558", "url": "https://tienphong.vn/chinh-thuc-dua-vao-hoat-dong-so-dien-thoai-tong-dai-cham-soc-khach-hang-evn-1558-post1871872.tpo", "scope": "Tổng đài 1558 dùng chung toàn quốc từ 15/8/2026; ứng dụng EVN CSKH dùng từ 15/6/2026. Số của từng tổng công ty điện lực vẫn dùng được."},
  tenantPower:{"label": "Báo Văn hóa · giá điện cho người thuê trọ", "url": "https://baovanhoa.vn/gia-dien-giam-nguoi-thue-tro-co-duoc-giam-tien-dien.html", "scope": "Biểu giá từ 1/11/2026, cách tính cho người thuê và mức phạt chủ trọ thu sai giá theo Nghị định 133/2026/NĐ-CP. Đối chiếu hợp đồng và hóa đơn gốc."},
+ wageDelay:{"label": "VOV · lương trả chậm, người lao động làm gì", "url": "https://vov.vn/xa-hoi/tra-luong-cham-hoac-thieu-nguoi-lao-dong-duoc-bao-ve-the-nao-post1329773.vov", "scope": "Theo Nghị định 283/2026/NĐ-CP, kể cả lý do bất khả kháng cũng không được chậm lương quá 30 ngày; trả chậm thì phải trả đủ kèm tiền lãi. Đòi lương bằng tin nhắn hoặc email, giữ phiếu lương; chưa xong thì nhờ hòa giải viên lao động.", "checked": "12/12/2026"},
+ loanApp:{"label": "Báo Luật sư Việt Nam · cảnh báo vay tiền online", "url": "https://lsvn.vn/canh-bao-thu-doan-nup-bong-vay-tien-online-de-ep-no-xam-pham-du-lieu-ca-nhan-a181353.html", "scope": "Công an TP. Đà Nẵng (10/2026) khuyên không vay qua ứng dụng, đường link không rõ nguồn gốc và không đưa OTP, thông tin ngân hàng. Bị đe dọa đòi nợ: giữ bằng chứng, báo Công an gần nhất.", "checked": "12/12/2026"},
+ overtime:{"label": "CafeF · làm thêm giờ phải được bạn đồng ý", "url": "https://cafef.vn/tu-10-9-doanh-nghiep-cong-ty-co-the-bi-phat-len-toi-75-trieu-neu-ep-nguoi-lao-dong-lam-viec-nay-188260730101421017.chn", "scope": "Theo Nghị định 283/2026/NĐ-CP (từ 10/9/2026): làm thêm cần người lao động đồng ý, thường không quá 40 giờ/tháng. Ở lại muộn hay trả lời tin nhắn ngoài giờ không có nghĩa là đã đồng ý.", "checked": "12/12/2026"},
+ burnout:{"label": "WHO · kiệt sức vì công việc (burn-out)", "url": "https://www.who.int/news-room/detail/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases", "scope": "Trang tiếng Anh. WHO mô tả burn-out là hậu quả của căng thẳng công việc kéo dài chưa được xử lý và không xếp nó là bệnh. Mệt kéo dài, ảnh hưởng ăn, ngủ: hỏi nhân viên y tế.", "checked": "12/12/2026"},
+ airline:{"label": "Vietnam Airlines · hoàn, đổi vé và chuyến bay bất thường", "url": "https://www.vietnamairlines.com/vn/vi/support/customer-service-plan", "scope": "Muốn hoàn vé thì liên hệ nơi xuất vé; tùy điều kiện giá vé, hoàn vé có thể mất phí hoặc không được hoàn. Đi hãng khác: đọc điều kiện vé của đúng hãng đó.", "checked": "12/12/2026"},
+ rail:{"label": "Báo Nhân Dân · đổi vé tàu trực tuyến", "url": "https://nhandan.vn/ocop/nganh-duong-sat-trien-khai-doi-ve-truc-tuyen-khong-can-ra-ga-post962125.html", "scope": "Từ 15/5/2026, vé cá nhân mua online đổi được ngày, giờ tàu trên dsvn.vn, trước giờ tàu chạy ít nhất 24 giờ, mỗi vé đổi một lần. Vé mua ở quầy thì đổi tại ga.", "checked": "12/12/2026"},
+ roadside:{"label": "Báo Luật sư Việt Nam · xe gặp sự cố trên cao tốc", "url": "https://lsvn.vn/cuc-csgt-luu-y-dat-canh-bao-dung-khoang-cach-khi-xe-gap-su-co-tren-cao-toc-a175742.html", "scope": "Cục CSGT (7/2026): đưa xe vào làn dừng khẩn cấp hoặc chỗ an toàn, bật đèn cảnh báo, đặt biển cảnh báo sau xe ít nhất 150 m, đưa người ra ngoài dải hộ lan.", "checked": "12/12/2026"},
+ floodPower:{"label": "Báo Thanh tra · EVNHCMC: điện sau khi nước rút", "url": "https://thanhtra.com.vn/an-sinh-47AB4F6D9/evnhcmc-huong-dan-phong-tranh-dien-giat-khi-ngap-nuoc-3bb81a8ba.html", "scope": "EVNHCMC (10/2026): không tự cắm điện thử đồ từng bị ngập dù trông đã khô; nhờ thợ điện có chuyên môn kiểm tra. Cầu dao nhảy liên tục thì ngừng dùng, không cố đóng lại.", "checked": "12/12/2026"},
+ floodFood:{"label": "Cổng thông tin Hà Tĩnh · Bộ Y tế: ăn uống sau mưa lũ", "url": "https://hatinh.gov.vn/vi/bai-viet/canh-bao-tu-bo-y-te-sau-bao-so-4-va-mua-lu", "scope": "Cục An toàn thực phẩm (9/2026): không dùng thực phẩm đã ngập nước, nhiễm bẩn; nước nghi ô nhiễm phải xử lý và đun sôi trước khi dùng; ăn chín, uống chín.", "checked": "12/12/2026"},
+ bhytDigital:{"label": "Báo Luật sư Việt Nam · thẻ BHYT điện tử", "url": "https://lsvn.vn/cach-ap-dung-so-bhxh-the-bhyt-dien-tu-a171116.html", "scope": "Theo Thông tư 09/2026/TT-BTC, thẻ BHYT trên VNeID mức 2 hoặc VssID dùng được khi khám và thanh toán; đã xuất trình đúng cách thì cơ sở khám không được đòi thêm bản giấy.", "checked": "12/12/2026"},
+ bhytRefund:{"label": "Báo Luật sư Việt Nam · khi BHXH thanh toán trực tiếp", "url": "https://lsvn.vn/truong-hop-co-quan-bhxh-thanh-toan-truc-tiep-chi-phi-kham-chua-benh-bao-hiem-y-te-a179456.html", "scope": "Theo Điều 54 Nghị định 188/2025/NĐ-CP, thẻ lỗi hoặc sai lệch chưa được sửa khi khám xong là một trường hợp được BHXH thanh toán trực tiếp. Hồ sơ và thời hạn: hỏi BHXH nơi cư trú.", "checked": "12/12/2026"},
 };
 
 export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
@@ -142,7 +153,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
   boundary:"Chỉ tính tiền đang có thật. Tiền được hứa, tiền hoàn chưa về thì chưa cộng vào.",
   prevent:"Giữ một khoản nhỏ đủ ăn, đi lại 3–5 ngày. Ghi riêng tiền đang có, tiền được hứa và tiền đang nợ.",
   related:[{"target": "money", "label": "Mở Ví", "detail": "Ghi khoản thực trả, thực nhận; kiểm tra trước khi ghi để không tính hai lần."}],
-  sources:[],
+  sources:[LIFE_SOURCES.wageDelay,LIFE_SOURCES.loanApp],
   cases:[
    {
     id:"bridge",
@@ -199,7 +210,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
   boundary:"Mệt đến mức không ăn, không ngủ được hoặc thấy mình không ổn: dừng việc, nhắn người thân. Có ý nghĩ làm hại bản thân: gọi 115 hoặc đến cơ sở y tế gần nhất.",
   prevent:"Khi nhận việc mới, hỏi luôn: việc nào được dời hoặc bỏ bớt để làm việc này?",
   related:[{"target": "mood", "label": "Mở Tâm trạng", "detail": "Ghi điều đang khiến bạn quá sức và người có thể nhờ hỗ trợ."}],
-  sources:[],
+  sources:[LIFE_SOURCES.overtime,LIFE_SOURCES.burnout],
   cases:[
    {
     id:"right-now",
@@ -313,7 +324,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
   boundary:"Đừng chạy nhanh hay vừa lái vừa nhắn tin để kịp giờ. Dừng xe ở chỗ an toàn rồi mới gọi.",
   prevent:"Đặt nhắc trước giờ đi 30 phút; lưu mã hẹn, mã vé và số liên hệ ngay khi đặt.",
   related:[{"target": "transport", "label": "Mở Đi lại", "detail": "Xem lại phương tiện hoặc lịch đi để chọn cách di chuyển phù hợp."}],
-  sources:[LIFE_SOURCES.consumer],
+  sources:[LIFE_SOURCES.airline,LIFE_SOURCES.rail,LIFE_SOURCES.consumer],
   cases:[
    {
     id:"not-left",
@@ -488,7 +499,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
   boundary:"Xe hỏng giữa đường: dắt vào lề, bật đèn cảnh báo, đứng xa dòng xe. Có tai nạn, người bị thương: gọi 115 và 113.",
   prevent:"Giữ phiếu sửa, phiếu bảo hành; lưu số một tiệm quen và một dịch vụ cứu hộ đáng tin.",
   related:[{"target": "transport", "label": "Mở Đi lại", "detail": "Xem lại phương tiện hoặc lịch đi để chọn cách di chuyển phù hợp."}],
-  sources:[LIFE_SOURCES.consumer],
+  sources:[LIFE_SOURCES.roadside,LIFE_SOURCES.consumer],
   cases:[
    {
     id:"bike",
@@ -603,7 +614,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
   boundary:"Còn cháy, khói, nước dâng hoặc có người mắc kẹt: gọi 114 (cháy, cứu nạn) hoặc 112. Không quay lại lấy đồ.",
   prevent:"Cất giấy tờ quan trọng trong túi chống nước ở chỗ cao; biết lối thoát và vị trí cầu dao.",
   related:[{"target": "documents", "label": "Mở Giấy tờ", "detail": "Tìm hợp đồng, giấy hẹn hoặc phiếu đã lưu để hỏi lại đúng việc."}, {"target": "money", "label": "Mở Ví", "detail": "Ghi khoản thực trả, thực nhận; kiểm tra trước khi ghi để không tính hai lần."}],
-  sources:[LIFE_SOURCES.civil],
+  sources:[LIFE_SOURCES.floodPower,LIFE_SOURCES.floodFood,LIFE_SOURCES.civil],
   cases:[
    {
     id:"fire",
@@ -660,7 +671,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
   boundary:"Khó thở, đau ngực, ngất, yếu liệt nửa người hoặc chảy máu nhiều: gọi 115 ngay, không tự lái xe.",
   prevent:"Tích hợp thẻ BHYT vào VNeID; lưu số người thân, danh sách thuốc đang dùng và dị ứng trong điện thoại.",
   related:[{"target": "health", "label": "Mở Sức khỏe", "detail": "Giữ kết quả và ngày cần làm tiếp theo hướng dẫn của cơ sở khám."}],
-  sources:[LIFE_SOURCES.bhyt],
+  sources:[LIFE_SOURCES.bhyt,LIFE_SOURCES.bhytDigital,LIFE_SOURCES.bhytRefund],
   cases:[
    {
     id:"mild",
