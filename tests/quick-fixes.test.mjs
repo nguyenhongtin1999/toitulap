@@ -242,3 +242,9 @@ test('Chi tiết bài: bài liên quan cùng nhóm, làm lại từ đầu và c
   assert.match(page, /Khi nào dừng lại và gọi người giúp/);
   assert.match(page, /aria-expanded=\{open\} aria-controls=\{`fx-how-\$\{i\}`\}/);
 });
+
+test('Hình theo chủ đề: mọi tên hình đều có tệp 256px trong public/fix-art', () => {
+  const used = new Set(QUICK_FIXES.filter(f => f.art).map(f => f.art));
+  assert.ok(used.size >= 30);
+  for (const slug of used) assert.ok(readFileSync(new URL(`../public/fix-art/t-${slug}.webp`, import.meta.url)).length > 2000, slug);
+});

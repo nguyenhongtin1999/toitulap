@@ -33,6 +33,8 @@ const GROUP_LOOK: Record<FixGroup, { Icon: LucideIcon; tone: string; hint: strin
   mua: { Icon: ShoppingBag, tone: 'coral', hint: 'Sửa hay mua mới, đổi trả, đồ cũ, đơn thất lạc.' },
 };
 const groupArt = (g: FixGroup) => `/fix-art/${g}-v1.webp`;
+// Hình theo chủ đề của bài (lấy từ bộ hình 3D sẵn có); bài chưa có thì dùng hình nhóm.
+const fixArt = (fix: QuickFix) => fix.art ? `/fix-art/t-${fix.art}.webp` : groupArt(fix.group);
 const shortDay = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 export function FixesWorkspace({ notify, onOpen, initialQuick, onBackChange }: { notify: (message: string) => void; onOpen: (target: FixOpen) => void; initialQuick?: QuickViewLaunch | null; onBackChange?: (back: (() => void) | null) => void }) {
@@ -153,7 +155,7 @@ export function FixesWorkspace({ notify, onOpen, initialQuick, onBackChange }: {
     <section className="fx-shelf fixes-progress" aria-labelledby="fixes-progress-title">
       <header><span className="fx-shelf-sticker" aria-hidden="true"><ClipboardCheck size={23} /></span><div><small>GIỮ MẠCH VIỆC ĐANG LÀM</small><h3 ref={shelfTitle} tabIndex={-1} id="fixes-progress-title">Bài đang làm dở</h3><p>{progress.length ? `${progress.length} bài · bước đã làm và ngày hẹn được giữ lại` : 'Đánh dấu bước đã làm hoặc hẹn ngày làm tiếp để giữ mạch ở đây.'}</p></div></header>
       {progress.length > 0 ? <ul className="fx-shelf-list" aria-label="Bài đang làm dở">{progress.slice(0, 6).map(p => <li key={p.fix.ref}><button type="button" className="fx-shelf-row fix-resume" onClick={() => openFix(p.fix.ref, p.tab)}>
-        <span className="fx-shelf-art" aria-hidden="true"><img src={groupArt(p.fix.group)} alt="" width={54} height={54} loading="lazy" decoding="async" /></span>
+        <span className="fx-shelf-art" aria-hidden="true"><img src={fixArt(p.fix)} alt="" width={54} height={54} loading="lazy" decoding="async" /></span>
         <span className="fx-shelf-copy"><strong>{p.fix.title}</strong><span className="fx-shelf-badge"><CalendarClock size={12} aria-hidden="true" />{p.state.follow ? `${p.state.follow.kind === 'waiting' ? 'Chờ phản hồi, hỏi lại' : 'Hẹn làm tiếp'} ${shortDay(p.state.follow.on)}` : p.state.steps.length ? `Đã làm ${p.state.steps.length}/${p.fix.steps.length} bước` : 'Phiếu đang điền'}</span></span>
         <ChevronRight size={18} aria-hidden="true" />
       </button></li>)}</ul> : <div className="fx-shelf-empty"><p>Chọn một bài, làm vài bước rồi quay lại bất cứ lúc nào.</p><button type="button" onClick={() => { setFilter({ query: '', group: null, saved: false, app: null }); requestAnimationFrame(() => jump(listTitle.current)); }}><Search size={16} aria-hidden="true" />Chọn bài</button></div>}
@@ -198,7 +200,7 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
       </div>
       <div className="fx-article-main">
         <h1 id="fx-article-title" ref={heading} tabIndex={-1} data-long={fix.title.length > 48 || undefined}>{fix.title}</h1>
-        <div className="fx-article-art" aria-hidden="true"><span /><img src={groupArt(fix.group)} alt="" width={256} height={256} decoding="async" draggable={false} /></div>
+        <div className="fx-article-art" aria-hidden="true"><span /><img src={fixArt(fix)} alt="" width={256} height={256} decoding="async" draggable={false} /></div>
       </div>
       <p className="fx-article-lede">{fix.situation}</p>
       <div className="fx-article-tags">
@@ -272,7 +274,7 @@ function FixArticle({ fix, state, slip, startTab, prefill, onClose, onChange, on
     {related.length > 0 && <section className="fx-article-card fx-article-related" aria-labelledby="fx-related-title" data-done={state.doneOn ? '' : undefined}>
       <header><small>{state.doneOn ? 'XONG BÀI NÀY RỒI' : `CÙNG NHÓM ${fixGroupLabel(fix.group).toUpperCase()}`}</small><h2 id="fx-related-title">{state.doneOn ? 'Làm tiếp bài khác?' : 'Bài liên quan'}</h2></header>
       <ul>{related.map(r => <li key={r.ref}><button type="button" onClick={() => onOpenFix(r.ref)}>
-        {(() => { const RelIcon = GROUP_LOOK[r.group].Icon; return <span className="fx-rel-icon" aria-hidden="true"><RelIcon size={18} /></span>; })()}
+        <span className="fx-rel-icon" aria-hidden="true"><img src={fixArt(r)} alt="" width={44} height={44} loading="lazy" decoding="async" draggable={false} /></span>
         <span><strong>{r.title}</strong><small>{r.steps.length} bước{r.care ? ' · Cần cẩn thận' : ''}</small></span>
         <ChevronRight size={16} aria-hidden="true" />
       </button></li>)}</ul>

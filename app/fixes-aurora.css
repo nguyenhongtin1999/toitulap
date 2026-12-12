@@ -347,8 +347,9 @@
 /* Bài liên quan */
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-related>header{display:grid;gap:2px}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-related ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li>button{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0;padding:10px 10px 10px 10px;border:1px solid var(--ia-hairline);border-radius:16px;background:var(--ia-glass-strong);box-shadow:none;color:var(--ia-ink);text-align:left}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related .fx-rel-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fa-tint);color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0;padding:10px;border:1px solid var(--ia-hairline);border-radius:16px;background:var(--ia-glass-strong);box-shadow:none;color:var(--ia-ink);text-align:left}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related .fx-rel-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--fa-tint);color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related .fx-rel-icon>img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 3px 4px #544e9a1f)}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li strong{display:block;font-size:.875rem;font-weight:750;line-height:1.4}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li small{margin-top:2px;color:var(--ia-muted);font-size:.75rem;font-weight:650;letter-spacing:0}
 :root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li>button>svg{color:var(--ia-muted)}
