@@ -38,11 +38,10 @@
 .mood-genz-welcome-top>.mood-genz-tag {background:#fffdf780}
 .mood-genz-heading-top {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .mood-genz .mood-genz-heading-top+div h2 {margin-top:2px}
-.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities {display:flex;flex:none;gap:10px;margin:0;padding:0}
-.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button {position:relative;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #2022274d;border-radius:10px;background:#fffdf7e8;color:#263a9d;box-shadow:inset 0 1px 0 #ffffff,0 2px 0 #2022271f,0 4px 10px #2022270f;cursor:pointer;transition:background-color .15s ease,transform .15s ease}
-.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button::after {content:'';position:absolute;inset:-5px}
-.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button>svg {width:17px;height:17px;stroke-width:2.3}
-.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:active {transform:scale(.94);background:#fffdf7;box-shadow:inset 0 1px 0 #ffffff,0 1px 0 #2022271f}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities {display:flex;flex:none;gap:7px;margin:0;padding:0}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button {position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #2022274d;border-radius:13px;background:#fffdf7e8;color:#263a9d;box-shadow:inset 0 1px 0 #ffffff,0 3px 10px #2022270d;cursor:pointer;transition:background-color .15s ease,transform .15s ease}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button>svg {width:18px;height:18px;stroke-width:2.2}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:active {transform:scale(.95);background:#fffdf7;box-shadow:inset 0 1px 0 #ffffff,0 1px 4px #2022270d}
 @media (hover:hover) {.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:hover {background:#fffdf7}}
 .mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:focus-visible {outline:2px solid #263a9d;outline-offset:2px}
 @media (prefers-reduced-motion:reduce) {.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button {transition:none}.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:active {transform:none}}
