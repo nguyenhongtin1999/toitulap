@@ -12,13 +12,13 @@
 .moment-meal{--hm-bg:radial-gradient(ellipse at 100% 0,#ffe4b866,transparent 65%),linear-gradient(130deg,#fffaf0,#f6e9d7);--hm-accent:#8d5229;--hm-meal-arrow:#f6e5c8}
 .moment-meal h2{position:absolute;top:34px;right:13px;left:13px;font-size:clamp(20px,7.8cqi,24px);line-height:1.1;white-space:nowrap}
 .moment-meal h2 em{color:var(--hm-accent)}
-.moment-meal-menu{position:absolute;inset:63px 13px 37px;display:grid;min-width:0;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
-.home-moment .moment-meal-row{display:grid;min-width:0;min-height:0;overflow:hidden;grid-template-columns:56px minmax(0,1fr) 24px;gap:8px;align-items:center;padding:3px 7px 3px 3px;border:1px solid var(--hm-line);border-radius:12px;background:var(--hm-paper);color:var(--hm-ink);box-shadow:0 2px 4px #59463309;text-align:left}
+.moment-meal-menu{position:absolute;inset:63px 13px 37px;display:grid;min-width:0;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px}
+.home-moment .moment-meal-row{display:grid;min-width:0;min-height:0;overflow:hidden;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:center;padding:3px 6px 3px 3px;border:1px solid var(--hm-line);border-radius:12px;background:var(--hm-paper);color:var(--hm-ink);box-shadow:0 2px 4px #59463309;text-align:left}
 .moment-meal-thumb{position:relative;display:block;min-height:0;align-self:stretch;overflow:hidden;border-radius:8px}
 .moment-meal-thumb img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 58%;pointer-events:none;user-select:none}
 .moment-meal-detail{display:grid;min-width:0;gap:2px}
-.moment-meal-detail strong{display:block;overflow:hidden;font-size:11px;font-weight:750;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
-.moment-meal-detail small{display:flex;align-items:center;gap:4px;color:var(--hm-muted);font-size:9px;font-weight:500;line-height:1.2;white-space:nowrap}
+.moment-meal-detail strong{display:-webkit-box;overflow:hidden;font-size:10px;font-weight:750;line-height:1.2;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+.moment-meal-detail small{display:flex;align-items:center;gap:3px;color:var(--hm-muted);font-size:8.5px;font-weight:500;line-height:1.2;white-space:nowrap}
 .moment-meal-detail small svg{flex:none}
 .moment-meal-arrow{display:grid;width:24px;height:24px;place-items:center;border:1px solid var(--hm-line);border-radius:8px;background:var(--hm-meal-arrow);color:var(--hm-accent)}
 .moment-departure{--hm-bg:radial-gradient(ellipse at 90% 32%,#ffffffcc,transparent 64%),linear-gradient(130deg,#edf4ff,#d5e4fb);--hm-accent:#2d55aa}

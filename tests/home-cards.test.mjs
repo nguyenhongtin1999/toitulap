@@ -32,7 +32,7 @@ test('the rejected decks migrate once; later visits retain hidden cards, order a
 });
 
 test('meal previews use canonical recipe names and times and point to existing illustrated recipes',()=>{
- assert.equal(HOME_MEAL_PICKS.length,2);
+ assert.equal(HOME_MEAL_PICKS.length,4);assert.deepEqual(HOME_MEAL_PICKS.map(row=>row.id),['com-trung','dauhu','yenmach-sua-chua','goicuon']);for(const row of HOME_MEAL_PICKS)assert.match(row.image,/^\/meal-(discovery|assets)\/.+\.webp$/);
  for(const row of HOME_MEAL_PICKS){const recipe=RECIPES.find(item=>item.id===row.id);assert.ok(recipe);assert.equal(row.title,recipe.title);assert.equal(row.minutes,recipe.minutes);}
 });
 

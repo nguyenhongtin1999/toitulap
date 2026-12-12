@@ -42,8 +42,7 @@ export function HomeMomentCard({id,onOpen,renderAppIcon}:CardProps){
   <h2>Bữa này, <em>ăn gì?</em></h2>
   <div className="moment-meal-menu">{HOME_MEAL_PICKS.map(recipe=><button type="button" key={recipe.id} className="moment-meal-row" aria-label={'Xem công thức '+recipe.title+' · khoảng '+recipe.minutes+' phút'} onClick={()=>onOpen({kind:'recipe',id:recipe.id})}>
    <span className="moment-meal-thumb"><img src={recipe.image} alt="" width={768} height={768} loading="lazy" decoding="async" draggable={false}/></span>
-   <span className="moment-meal-detail"><strong>{recipe.title}</strong><small><Clock3 size={10} aria-hidden="true"/>Khoảng {recipe.minutes} phút</small></span>
-   <span className="moment-meal-arrow" aria-hidden="true"><ArrowUpRight size={15}/></span>
+   <span className="moment-meal-detail"><strong>{recipe.title}</strong><small><Clock3 size={10} aria-hidden="true"/>{recipe.minutes} phút</small></span>
   </button>)}</div>
  </article>;
  if(id==='departure')return <article className="hero-widget home-moment moment-departure" data-home-moment="departure">

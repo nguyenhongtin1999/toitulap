@@ -28,9 +28,10 @@ export function restoreHomeCards(raw:string|null,version:string|null):HomeCardId
 }
 
 /** Titles, times and links come from the same recipe records used by Ăn uống. */
-export const HOME_MEAL_PICKS=['com-trung','dauhu'].flatMap(id=>{
- const recipe=RECIPES.find(row=>row.id===id),art=MEAL_STARTER_PICKS.find(row=>row.recipeId===id);
- return recipe&&art?[{id:recipe.id,title:recipe.title,minutes:recipe.minutes,image:art.image}]:[];
+/** Bốn món trên thẻ "Bữa này, ăn gì?" (lưới 2×2). Ảnh lấy từ bộ Món khởi đầu, không có thì dùng ảnh công thức. */
+export const HOME_MEAL_PICKS=['com-trung','dauhu','yenmach-sua-chua','goicuon'].flatMap(id=>{
+ const recipe=RECIPES.find(row=>row.id===id),image=MEAL_STARTER_PICKS.find(row=>row.recipeId===id)?.image||(recipe as {image?:string}|undefined)?.image;
+ return recipe&&image?[{id:recipe.id,title:recipe.title,minutes:recipe.minutes,image}]:[];
 });
 export const HOME_DEPARTURE_TOOLS:{id:HomeSourceApp;label:string}[]=[
  {id:'pack',label:'Soạn đồ'},{id:'clothing',label:'Mặc gì'},{id:'documents',label:'Giấy tờ'},
