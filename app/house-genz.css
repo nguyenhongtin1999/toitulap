@@ -120,6 +120,13 @@
 .house-genz .house-photo-label {font-size:.6875rem;background:#fffdf7;color:#202227;border-color:#20222735}
 .house-genz :is(.house-chips,.house-plan-choices)>button {min-height:44px;font-size:.8125rem;border-radius:13px;font-weight:650;background:var(--hg-paper);border-color:var(--hg-line);color:var(--hg-ink)}
 .house-genz :is(.house-chips,.house-plan-choices)>button[aria-pressed=true] {background:var(--hg-yellow);color:var(--hg-pop-ink);border-color:#20222765}
+.house-genz .house-search-row {display:flex;align-items:stretch;gap:8px;min-width:0}
+.house-genz .house-search-row>.house-search {flex:1 1 auto;min-width:0}
+.house-genz .house-switcher {display:grid;flex:none;place-items:center;width:48px;min-height:48px;padding:0;border:1px solid var(--hg-line);border-radius:16px;background:var(--hg-sky);color:#202227;box-shadow:0 0 0 2px var(--hg-cut),0 3px 0 #20222718;cursor:pointer}
+.house-genz .house-switcher>svg,:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-switcher>svg {color:#202227;stroke:currentColor}
+.house-genz .house-switcher:active {transform:translateY(1px);box-shadow:0 0 0 2px var(--hg-cut),0 1px 0 #20222718}
+.house-genz .house-switcher:focus-visible {outline:2px solid var(--hg-pop-ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce) {.house-genz .house-switcher:active {transform:none}}
 .house-genz .house-search,.house-genz-sheet .house-search {border-radius:16px;background:var(--hg-paper);box-shadow:0 0 0 2px var(--hg-cut),0 3px 0 #20222718;font-size:.875rem;min-height:48px;border-color:var(--hg-line)}
 .house-genz :is(.house-card,.house-plan,.house-inventory article,.house-studio-cover,.house-empty) {border-color:var(--hg-line);border-radius:23px;background:var(--hg-paper);box-shadow:var(--hg-card-shadow)}
 .house-genz :is(.house-card h3,.house-plan-body h3) {font-weight:800;letter-spacing:-.035em}
@@ -158,9 +165,6 @@
 .house-genz .house-cost-result strong {color:var(--hg-pop-ink);font-weight:850}
 .house-genz .house-cost-items article {background:var(--hg-paper);border-radius:17px;border-color:var(--hg-line)}
 .house-genz .house-connected button {min-height:48px;border-radius:14px;font-size:.875rem;font-weight:650;box-shadow:0 2px 0 var(--hg-line)}
-.house-genz-footer .house-utilities>button {width:44px;height:44px;border-radius:14px;background:var(--hg-lilac);border-color:#20222735;color:var(--hg-pop-ink);box-shadow:0 0 0 2px var(--hg-cut),0 3px 0 #20222720;backdrop-filter:none}
-.house-genz-footer .house-utilities>button:nth-child(2) {background:var(--hg-peach)}
-.house-genz-footer .house-utilities>button:nth-child(3) {background:var(--hg-sky)}
 .house-genz-footer .house-dock {border-radius:25px;background:var(--hg-paper);border-color:var(--hg-line);box-shadow:var(--hg-card-shadow);backdrop-filter:none}
 .house-genz-footer .house-dock>button {min-height:48px;color:var(--hg-muted)}
 .house-genz-footer .house-dock>button>span {font-size:.6875rem;font-weight:650}
