@@ -171,6 +171,15 @@ function SourceWorkCard(props:CardProps){
  return <RecordCard {...base} kind={family} label={entry.app==='incident'?'Phiếu đang xử lý':entry.app==='today'?'Dự định đang theo đuổi':'Việc đã lưu'} unit="bước" lead={<span className="th-saved-mark" aria-hidden="true">{entry.stage==='waiting'?<Clock3 size={26}/>:<FileText size={26}/>}</span>}/>;
 }
 
+/** Việc riêng: danh sách dọc gọn để lướt nhanh; nguồn khác giữ thẻ lớn. */
+function TaskRows({entries,today,onOpen,onComplete}:{entries:HubEntry[];today:string;onOpen:(entry:HubEntry)=>void;onComplete?:(entry:HubEntry)=>void}){
+ return <ul className="th-task-list">{entries.map(entry=>{const due=hubDue(entry,today),quick=onComplete&&hubQuickRecord(entry),plan=(entry.total||0)>1;
+  return <li key={entry.id} data-entry-id={entry.id} data-stage={entry.stage} data-due={due?.tone}>
+   {quick?<button type="button" className="th-task-check" aria-label={'Đánh dấu xong: '+entry.title} onClick={()=>onComplete!(entry)}><Check size={13} aria-hidden="true"/></button>:<span className="th-task-mark" aria-hidden="true">{plan?<ListChecks size={15}/>:entry.stage==='waiting'?<Clock3 size={15}/>:<FileText size={15}/>}</span>}
+   <button type="button" className="th-task-open" aria-label={'Xem việc: '+entry.title} onClick={()=>onOpen(entry)}><span><strong>{entry.title}</strong><small>{due?<span className="th-task-due" data-due={due.tone}>{due.label}</span>:<span>{hubDateLabel(entry.dueOn,today)}</span>}<span>{HUB_STAGE_NAMES[entry.stage]}</span>{plan&&<span>{entry.done||0}/{entry.total} bước</span>}{entry.waitingFor&&<span>Chờ: {entry.waitingFor}</span>}</small></span><ChevronRight size={16} aria-hidden="true"/></button>
+  </li>;})}</ul>;
+}
+
 function updateRailButtons(node:HTMLElement){
  const shelf=node.closest('[data-source-shelf]'),previous=shelf?.querySelector<HTMLButtonElement>('[data-rail-previous]'),next=shelf?.querySelector<HTMLButtonElement>('[data-rail-next]');
  if(previous)previous.disabled=node.scrollLeft<2;
@@ -191,14 +200,14 @@ export function TaskHubLibrary({entries,values,extras,today,focused,limit,contex
  return <div className="th-library" data-focused={focused||undefined}>
   {!focused&&<div className="th-library-caption"><span>{groups.size} nguồn có việc</span></div>}
   {[...groups].map(([app,items])=>{
-   const shown=items.slice(0,focused?limit:4),railId='th-work-rail-'+app,unit=app==='checklist'&&items.every(entry=>!entry.records)?'lượt':'mục';
+   const rows=app==='tasks',shown=items.slice(0,focused?limit:rows?5:4),railId='th-work-rail-'+app,unit=app==='checklist'&&items.every(entry=>!entry.records)?'lượt':'mục';
    return <section className="th-source-shelf" data-source-shelf={app} data-source={app} key={app+':'+contextKey} aria-labelledby={'th-source-title-'+app}>
     <header className="th-shelf-heading"><span className="th-shelf-glyph" aria-hidden="true">{renderAppIcon(app,'small')}</span><div><h4 id={'th-source-title-'+app} tabIndex={-1}>{HUB_APP_NAMES[app]}</h4><span>{items.length} {unit} đang giữ</span></div>{focused?<button type="button" className="th-shelf-all" onClick={()=>onSource('all')}><ArrowLeft size={13}/>Mọi nguồn</button>:<button type="button" className="th-shelf-all" aria-label={'Xem '+items.length+' mục của '+HUB_APP_NAMES[app]} onClick={()=>onSource(app)}>Xem tất cả<ArrowUpRight size={13}/></button>}
-     {!focused&&shown.length>1&&<span className="th-rail-navigation"><button type="button" data-rail-previous aria-label={'Cuộn thẻ '+HUB_APP_NAMES[app]+' về trước'} aria-controls={railId} disabled={(railOffsets[app]||0)<2} onClick={event=>moveRail(event.currentTarget,-1)}><ChevronLeft size={14}/></button><button type="button" data-rail-next aria-label={'Cuộn thẻ '+HUB_APP_NAMES[app]+' tiếp theo'} aria-controls={railId} onClick={event=>moveRail(event.currentTarget,1)}><ChevronRight size={14}/></button></span>}
+     {!focused&&!rows&&shown.length>1&&<span className="th-rail-navigation"><button type="button" data-rail-previous aria-label={'Cuộn thẻ '+HUB_APP_NAMES[app]+' về trước'} aria-controls={railId} disabled={(railOffsets[app]||0)<2} onClick={event=>moveRail(event.currentTarget,-1)}><ChevronLeft size={14}/></button><button type="button" data-rail-next aria-label={'Cuộn thẻ '+HUB_APP_NAMES[app]+' tiếp theo'} aria-controls={railId} onClick={event=>moveRail(event.currentTarget,1)}><ChevronRight size={14}/></button></span>}
     </header>
-    <div className={focused?'th-library-grid':'th-source-rail'} id={railId} data-source-rail={!focused||undefined} role="region" aria-label={'Việc từ '+HUB_APP_NAMES[app]} tabIndex={focused||shown.length<2?undefined:0} ref={node=>{if(!node||focused)return;const first=shown[0]?.id||'';if(!node.dataset.positioned){node.scrollLeft=railOffsets[app]||0;node.dataset.positioned='true';}else if(node.dataset.first!==first&&node.scrollLeft){node.scrollLeft=0;onRailScroll(app,0);}node.dataset.first=first;updateRailButtons(node);}} onScroll={focused?undefined:(event:UIEvent<HTMLDivElement>)=>{onRailScroll(app,event.currentTarget.scrollLeft);updateRailButtons(event.currentTarget);}}>
+    {rows?<TaskRows entries={shown} today={today} onOpen={onOpen} onComplete={onComplete}/>:<div className={focused?'th-library-grid':'th-source-rail'} id={railId} data-source-rail={!focused||undefined} role="region" aria-label={'Việc từ '+HUB_APP_NAMES[app]} tabIndex={focused||shown.length<2?undefined:0} ref={node=>{if(!node||focused)return;const first=shown[0]?.id||'';if(!node.dataset.positioned){node.scrollLeft=railOffsets[app]||0;node.dataset.positioned='true';}else if(node.dataset.first!==first&&node.scrollLeft){node.scrollLeft=0;onRailScroll(app,0);}node.dataset.first=first;updateRailButtons(node);}} onScroll={focused?undefined:(event:UIEvent<HTMLDivElement>)=>{onRailScroll(app,event.currentTarget.scrollLeft);updateRailButtons(event.currentTarget);}}>
      {shown.map(entry=><div className="th-library-item" key={entry.id}><SourceWorkCard entry={entry} values={values} extras={extras} today={today} onOpen={()=>onOpen(entry)} onComplete={onComplete}/></div>)}
-    </div>
+    </div>}
     {!focused&&items.length>shown.length&&<button type="button" className="th-shelf-more" onClick={()=>onSource(app)}>Còn {items.length-shown.length} mục khác trong {HUB_APP_NAMES[app]}<ChevronRight size={13}/></button>}
    </section>;
   })}

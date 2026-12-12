@@ -2,7 +2,7 @@ import {cloneElement,isValidElement,type ReactElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import assert from 'node:assert/strict';
 import {TaskHub} from '../components/task-hub';
-import {collectTaskHub,HUB_APP_IDS,HUB_APP_NAMES,type HubSession} from '../lib/task-hub';
+import {collectTaskHub,hubQuickDays,HUB_APP_IDS,HUB_APP_NAMES,type HubSession} from '../lib/task-hub';
 import {localDay,shiftDay,applyTaskAction,type PersonalTask} from '../lib/task-board';
 import {CHECKLIST_TEMPLATES} from '../content/checklist-catalog.mjs';
 import {checklistPeriod} from '../lib/checklists.mjs';
@@ -33,8 +33,8 @@ const render=(values:Record<number,any>={},life:any={},connections:any={},rootRe
  const raw=TaskHub({owner:'owner-A',ready:rootReady,items:records,tickets:{},onChange:next=>{writes++;if(fail)return false;records=next;return true;},notify:m=>events.notices.push(m),onOpen:link=>events.sources.push(link),renderAppIcon:(id,size)=> <span className={'app-glyph glyph-'+size} data-home-glyph={id}/>,receiptIds:[],onUndoImport:()=>{},...props}),effects=[...frame.effects],tree=expand(raw),html=renderToStaticMarkup(raw);renders++;
  assert.doesNotMatch(html,/NaN|undefined|Mẫu việc|Mở theo điều đang cần|task-template-library|th-connections|Việc ở khắp nơi/);return {tree,html,effects,refs:frame.refs};
 };
-let view=render();assert.match(view.html,/Một chỗ trống, cho dự định mới/);assert.match(view.html,/task-art\/work-desk-v2.webp/);assert.equal(records.length,0);assert.equal(writes,0);assert.equal(nodes(view.tree).filter(n=>n.type==='button'&&n.props['aria-pressed']===true).length,1);
-click(view.tree,'Thêm dự định');assert.equal(state(3).item.hub.stage,'intention');assert.equal(writes,0,'opening editor does not save');
+let view=render();assert.match(view.html,/Một chỗ trống, cho dự định mới/);assert.match(view.html,/task-art\/work-desk-v2.webp/);assert.equal(records.length,0);assert.equal(writes,0);assert.equal(nodes(view.tree).filter(n=>n.type==='button'&&n.props['aria-pressed']===true).length,0,'no filters before the first work');assert.equal(nodes(view.tree).some(n=>n.props?.className==='th-stats'||n.props?.className==='th-controls'),false,'an empty page shows no zero counts or controls');assert.equal(nodes(view.tree).filter(n=>n.type==='button'&&/Thêm dự định|Giữ một dự định/.test(text(n))).length,1,'one way to add the first work');
+click(view.tree,'Giữ một dự định');assert.equal(state(3).item.hub.stage,'intention');assert.equal(writes,0,'opening editor does not save');
 const newDraft=state(3);newDraft.item.text='Một dự định thực tế';newDraft.item.notes='Bước nhỏ tiếp theo';
 view=render({3:newDraft});assert.match(view.html,/data-initial-focus="field"/);assert.equal(nodes(view.tree).find(n=>n.props?.role==='dialog').props['data-scroll-body'],true);
 nodes(view.tree).find(n=>n.type==='form').props.onSubmit({preventDefault(){}});assert.equal(records.length,1);assert.equal(records[0].text,'Một dự định thực tế');assert.equal(records[0].hub?.stage,'intention');assert.equal(state(3),null);actions++;
@@ -219,6 +219,20 @@ const dialogEntry=collectTaskHub({items:records,values:{},at}).find(e=>e.id==='t
 for(const context of [{...basic,query:'việc'},{...basic,app:'health'},{...basic,filter:'done'}]){view=render({0:context},dueLife);assert.equal(nodes(view.tree).some(node=>node.props?.['aria-labelledby']==='th-today-title'),false,'explicit searches and filtered views retain their own results');}
 records=[task({id:'only-waiting',hub:{stage:'waiting',app:'health',waitingFor:'Chờ phản hồi',updatedAt:at}})];view=render();assert.equal(nodes(view.tree).some(node=>node.props?.['aria-labelledby']==='th-today-title'),false,'undated waiting work is not presented as due');
 assert.equal(find(view.tree,'Quá hạn: 0').props.disabled,true);assert.equal(find(view.tree,'Đang chờ: 1').props.disabled,false);click(view.tree,'Đang chờ: 1');assert.equal(state(0).filter,'waiting');
+// Detail quick actions: move a due task to tomorrow, or mark it as waiting through the editor.
+records=[task({id:'move-me',text:'Gửi giấy hẹn',dueOn:shiftDay(localDay(),-1),hub:{stage:'doing',app:'tasks',waitingFor:'',updatedAt:at}}),task({id:'later-one',text:'Việc tuần sau',dueOn:shiftDay(localDay(),5),hub:{stage:'intention',app:'tasks',waitingFor:'',updatedAt:at}})];
+let moveEntry=collectTaskHub({items:records,values:{},at}).find(e=>e.id==='task:move-me')!;view=render({2:moveEntry.id});click(view.tree,'Dời sang mai');assert.equal(records.find(r=>r.id==='move-me')!.dueOn,shiftDay(localDay(),1));assert.equal(state(10),'Đã dời sang ngày mai.');
+const laterEntry=collectTaskHub({items:records,values:{},at}).find(e=>e.id==='task:later-one')!;view=render({2:laterEntry.id});assert.equal(nodes(view.tree).some(n=>n.type==='button'&&text(n)==='Dời sang mai'),false,'future work is not moved earlier');
+const writesBeforeWait=writes;click(view.tree,'Đang chờ…');assert.equal(state(3).item.hub.stage,'waiting');assert.equal(writes,writesBeforeWait,'choosing waiting opens the editor first');view=render({2:laterEntry.id,3:state(3)});assert.match(view.html,/Đang chờ điều gì\?/);
+// Quick date choices in the editor.
+const dayChoices=hubQuickDays('2026-12-12');assert.deepEqual(dayChoices.map(c=>c.day),['2026-12-12','2026-12-13','2026-12-19']);assert.equal(dayChoices[2].label,'Cuối tuần sau');assert.deepEqual(hubQuickDays('2026-12-09')[2],{id:'weekend',label:'Cuối tuần',day:'2026-12-12'});assert.equal(hubQuickDays('2026-12-13')[2].day,'2026-12-19');
+records=[];click(render().tree,'Giữ một dự định');let dateDraft=state(3);view=render({3:dateDraft});const chips=nodes(view.tree).find(n=>n.props?.['aria-label']==='Chọn nhanh ngày dự kiến');assert.ok(chips);assert.equal(find(chips,'Không có ngày').props['aria-pressed'],true);click(chips,'Ngày mai');assert.equal(state(3).item.dueOn,shiftDay(localDay(),1));view=render({3:state(3)});assert.equal(find(nodes(view.tree).find(n=>n.props?.['aria-label']==='Chọn nhanh ngày dự kiến'),'Ngày mai').props['aria-pressed'],true);click(view.tree,'Không có ngày');assert.equal(state(3).item.dueOn,'');
+// Việc riêng is a compact list; other sources keep their cards.
+records=[task({id:'own-1',text:'Mua bóng đèn',dueOn:localDay(),hub:{stage:'doing',app:'tasks',waitingFor:'',updatedAt:at}}),task({id:'own-2',text:'Chờ thợ báo giá',hub:{stage:'waiting',app:'tasks',waitingFor:'Thợ gọi lại',updatedAt:at}}),task({id:'other-1',text:'Hẹn khám mắt'})];
+view=render();const list=nodes(view.tree).find(n=>n.props?.className==='th-task-list');assert.ok(list);assert.equal(nodes(list).filter(n=>n.type==='li').length,2);assert.match(text(list),/Hôm nay/);assert.match(text(list),/Chờ: Thợ gọi lại/);
+assert.equal(nodes(view.tree).filter(n=>n.type==='article'&&String(n.props['data-entry-id']).startsWith('task:own')).length,0,'own tasks are rows, not cards');assert.ok(nodes(view.tree).some(n=>n.type==='article'&&n.props['data-entry-id']==='task:other-1'));
+assert.equal(nodes(list).some(n=>n.props?.className==='th-task-check'&&n.props['aria-label']==='Đánh dấu xong: Mua bóng đèn'),true);click(list,'Xem việc: Chờ thợ báo giá');assert.equal(state(2),'task:own-2');
+view=render();click(nodes(view.tree).find(n=>n.props?.className==='th-task-list'),'Đánh dấu xong: Mua bóng đèn');assert.equal(records.find(r=>r.id==='own-1')!.done,true);
 console.log(`Task hub: ${renders} semantic renders and ${actions} actions verified; native source data remains owned by its mini app.`);
 
 // The amount on the prominent native card is the same debt as its detail line.

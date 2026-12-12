@@ -200,3 +200,33 @@
 [data-theme=dark] .task-hub .th-undo-toast{background:#e9edf7;color:#172033}
 [data-theme=dark] .task-hub .th-undo-toast>button{color:#2f5ee8}
 [data-theme=dark] .task-hub .th-undo-toast>button:last-child{color:#5a6377}
+/* Đợt 2: nút nhanh trong chi tiết, chọn nhanh ngày, danh sách Việc riêng, trang trống gọn. */
+.th-quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.th-quick-row:empty{display:none}
+.th-quick-row>button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid var(--th-line);border-radius:11px;background:var(--th-paper);color:var(--th-ink);font-size:12px;font-weight:750}
+.th-quick-row>.th-start{margin-right:0;background:var(--th-soft);color:var(--th-blue)}
+.th-quick-row>button:disabled{opacity:.45}
+.th-editor .th-date-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-6px}
+.th-editor .th-date-chips>button{min-height:40px;padding:6px 12px;border:1px solid var(--th-line);border-radius:999px;background:var(--th-paper);color:var(--th-ink);font-size:12px;font-weight:700}
+.th-editor .th-date-chips>button[aria-pressed=true]{border-color:var(--th-blue);background:var(--th-soft);color:var(--th-blue)}
+.task-hub .th-task-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.task-hub .th-task-list>li{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 4px 4px 10px;border:1px solid var(--th-line);border-radius:15px;background:var(--th-paper);box-shadow:var(--th-shadow)}
+.task-hub .th-task-list>li[data-due=overdue]{border-color:#efc2b8}
+.task-hub .th-task-list>li[data-due=today]{border-color:#f1d2b4}
+.task-hub .th-task-check{position:relative;display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;padding:0;border:2px solid var(--th-blue);border-radius:50%;background:transparent;color:transparent}
+.task-hub .th-task-check::before{content:"";position:absolute;inset:-9px}
+.task-hub .th-task-check:active{background:var(--th-blue);color:#fff}
+.task-hub .th-task-mark{display:grid;place-items:center;flex:0 0 26px;color:var(--th-muted)}
+.task-hub .th-task-open{display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:54px;padding:6px 4px 6px 0;border:0;background:transparent;color:var(--th-ink);text-align:left}
+.task-hub .th-task-open>span{display:grid;gap:3px;flex:1;min-width:0}
+.task-hub .th-task-open strong{overflow:hidden;font-size:13.5px;font-weight:780;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+.task-hub .th-task-open small{display:flex;flex-wrap:wrap;gap:0 6px;color:var(--th-muted);font-size:11px;line-height:1.45}
+.task-hub .th-task-open small>span+span::before{content:"·";margin-right:6px}
+.task-hub .th-task-open>svg{flex:none;color:var(--th-muted)}
+.task-hub .th-task-due{font-weight:800}
+.task-hub .th-task-due[data-due=overdue]{color:#c2412d}
+.task-hub .th-task-due[data-due=today]{color:#b45d10}
+[data-theme=dark] .task-hub .th-task-list>li[data-due=overdue]{border-color:#6b3a33}
+[data-theme=dark] .task-hub .th-task-list>li[data-due=today]{border-color:#6a4a2c}
+[data-theme=dark] .task-hub .th-task-due[data-due=overdue]{color:#ff8a77}
+[data-theme=dark] .task-hub .th-task-due[data-due=today]{color:#ffb267}
