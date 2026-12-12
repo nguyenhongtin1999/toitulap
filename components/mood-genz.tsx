@@ -1,18 +1,19 @@
+import type {ReactNode} from 'react';
 import {ArrowUpRight,ArrowRight,Check} from 'lucide-react';
 import {MOODS,MOOD_TOOLS,type MoodView,type MoodTool,type MoodGuide} from '../content/mood-catalog';
 import type {MoodMoment} from '../content/mood-moments';
 import {MoodToolArt,MoodFeelingArt,MoodSticker} from './mood-genz-art';
 
-export function MoodGenZHero(){
- return <header className="mood-welcome mood-genz-welcome"><span className="mood-genz-tag">GÓC NHẸ LÒNG</span><div className="mood-genz-welcome-focus"><div><h2>Chậm<br/>một nhịp<span>.</span></h2><p>Không cần phải luôn vui.<br/>Lúc này, bạn thế nào?</p></div><div className="mood-genz-welcome-art"><MoodToolArt id="home"/><MoodSticker/></div></div></header>;
+export function MoodGenZHero({utilities}:{utilities?:ReactNode}){
+ return <header className="mood-welcome mood-genz-welcome"><div className="mood-genz-welcome-top"><span className="mood-genz-tag">GÓC NHẸ LÒNG</span>{utilities}</div><div className="mood-genz-welcome-focus"><div><h2>Chậm<br/>một nhịp<span>.</span></h2><p>Không cần phải luôn vui.<br/>Lúc này, bạn thế nào?</p></div><div className="mood-genz-welcome-art"><MoodToolArt id="home"/><MoodSticker/></div></div></header>;
 }
 
 export function MoodGenZFeelings({selected,onToggle}:{selected:string[];onToggle:(id:string)=>void}){
  return <section className="mood-feeling-picker mood-genz-feelings" aria-label="Chọn cảm xúc lúc này"><div className="mood-genz-feeling-top"><span>Lúc này mình đang…</span><small>Chọn nhiều hoặc bỏ qua</small></div><div className="mood-feeling-grid">{MOODS.map(mood=><button type="button" key={mood.id} aria-label={mood.label} aria-pressed={selected.includes(mood.id)} onClick={()=>onToggle(mood.id)}><span className="mood-genz-feeling-object"><MoodFeelingArt id={mood.id}/></span><strong>{mood.label}</strong><span className="mood-genz-feeling-check" aria-hidden="true">{selected.includes(mood.id)&&<Check size={12}/>}</span></button>)}</div></section>;
 }
 
-export function MoodGenZHeading({id,kicker,title,note}:{id:MoodView;kicker:string;title:string;note:string}){
- return <header className={'mood-page-heading mood-genz-heading heading-'+id}><div><span className="mood-genz-tag">{kicker}</span><h2>{title}</h2><p>{note}</p></div><div className="mood-genz-heading-art"><MoodToolArt id={id}/></div></header>;
+export function MoodGenZHeading({id,kicker,title,note,utilities}:{id:MoodView;kicker:string;title:string;note:string;utilities?:ReactNode}){
+ return <header className={'mood-page-heading mood-genz-heading heading-'+id}><div className="mood-genz-heading-top"><span className="mood-genz-tag">{kicker}</span>{utilities}</div><div><h2>{title}</h2><p>{note}</p></div><div className="mood-genz-heading-art"><MoodToolArt id={id}/></div></header>;
 }
 
 export function MoodGenZTools({tools,onNavigate}:{tools:MoodTool[];onNavigate:(id:MoodView)=>void}){

@@ -34,7 +34,15 @@
 
 /* A friendly cover, with the user's choices directly beneath it. */
 .mood-genz .mood-genz-welcome {display:grid;gap:10px;min-width:0;padding:14px 14px 17px;border:1px solid #20222735;border-radius:25px;background:var(--mg-tone);color:var(--mg-pop-ink);box-shadow:var(--mg-card-shadow)}
-.mood-genz-welcome>.mood-genz-tag {background:#fffdf780}
+.mood-genz-welcome-top {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.mood-genz-welcome-top>.mood-genz-tag {background:#fffdf780}
+.mood-genz-heading-top {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.mood-genz .mood-genz-heading-top+div h2 {margin-top:2px}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities {display:flex;flex:none;gap:6px;margin:0;padding:0}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button {display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--mg-line);border-radius:13px;background:var(--mg-paper);color:var(--mg-blue-label);box-shadow:0 0 0 2px var(--mg-cut),0 3px 0 #20222720;cursor:pointer}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:active {transform:translateY(1px);box-shadow:0 0 0 2px var(--mg-cut),0 1px 0 #20222720}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:focus-visible {outline:2px solid var(--mg-blue-label);outline-offset:2px}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-genz-tag {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mood-genz-welcome-focus {display:grid;grid-template-columns:minmax(0,1fr) min(47%,159px);align-items:center;gap:8px;min-width:0}
 .mood-genz .mood-genz-welcome h2 {margin:0;font-size:2rem;font-weight:850;letter-spacing:-.06em;line-height:1.03;color:var(--mg-pop-ink)}
 .mood-genz-welcome h2>span {color:#263a9d}
