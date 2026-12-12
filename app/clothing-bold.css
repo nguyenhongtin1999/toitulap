@@ -22,6 +22,14 @@
 .clothing-bold .clothing-home-intro h2 {font-size:1.85rem;font-weight:800;letter-spacing:-.06em}
 .clothing-bold .clothing-home-intro h2>span {color:var(--bold-blue-label)}
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-bold .clothing-home-intro h2>span {color:var(--bold-blue-label)}
+.clothing-bold .clothing-intro-actions {display:flex;flex:none;gap:10px}
+.clothing-bold .clothing-search-row {display:flex;align-items:stretch;gap:8px;min-width:0}
+.clothing-bold .clothing-search-row>.clothing-search {flex:1 1 auto;min-width:0}
+.clothing-bold .clothing-page-switch {display:grid;flex:none;place-items:center;width:48px;min-height:48px;padding:0;border:1px solid var(--bold-line);border-radius:17px;background:var(--c-card);color:var(--bold-blue-label);box-shadow:0 0 0 2px var(--bold-cut),0 3px 0 #20222718;cursor:pointer}
+.clothing-bold .clothing-page-switch:focus-visible {outline:2px solid var(--bold-blue-label);outline-offset:2px}
+.clothing-bold .clothing-search input,.clothing-bold .clothing-search input:focus,.clothing-bold .clothing-search input:focus-visible {outline:0;box-shadow:none}
+.clothing-bold .clothing-search:focus-within {border-color:var(--bold-blue-label)}
+.clothing-bold .clothing-sheet-note {margin:0;color:var(--c-muted);font-size:.875rem;line-height:1.55}
 .clothing-bold .clothing-home-intro .clothing-round {border:1px solid var(--bold-line);border-radius:15px;background:var(--bold-paper);box-shadow:0 0 0 3px var(--bold-cut),0 4px 8px var(--bold-shadow)}
 .clothing-bold .clothing-kicker {font-size:.6875rem;line-height:1.6;font-weight:550;letter-spacing:.05em}
 .clothing-bold .clothing-caption {font-size:.8125rem;line-height:1.65}
@@ -199,9 +207,6 @@
 .clothing-bold .clothing-collection-photos {background:var(--bold-pop-lilac)}
 .clothing-bold .clothing-collection.lime .clothing-collection-photos {background:var(--bold-pop-lime)}
 .clothing-bold .clothing-collection.paper .clothing-collection-photos {background:var(--bold-pop-peach)}
-.clothing-bold-footer .clothing-utilities>button {border:1px solid #20222735;background:var(--bold-pop-lilac);color:var(--bold-pop-ink);box-shadow:0 0 0 2px var(--bold-cut),0 3px 0 #20222720,0 5px 10px var(--bold-shadow)}
-.clothing-bold-footer .clothing-utilities>button:nth-child(2) {background:var(--bold-pop-peach)}
-.clothing-bold-footer .clothing-utilities>button:nth-child(3) {background:var(--bold-pop-blue)}
 
 @container clothing (width < 325px) {
  .clothing-bold .clothing-home-intro h2 {font-size:1.7rem}
