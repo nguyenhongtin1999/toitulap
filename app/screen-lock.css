@@ -132,7 +132,7 @@
 .secure-setup-note { display: flex; align-items: flex-start; gap: 7px; max-width: 320px; margin: auto 7px 0; padding-top: 13px; color: #dce2f1; font-size: .69rem; line-height: 1.45; text-align: left; }
 .secure-setup-note svg { flex: none; color: #ffe2a1; }
 
-@media (max-height: 900px) {
+@media (max-height: 900px), (max-width: 600px) {
   .secure-lock-content { padding-top: 22px; padding-bottom: 12px; }
   .secure-lock-heading .secure-lock-wordmark { --lock-wordmark-height: 35px; }
   .secure-lock-pin { --lock-mascot-size: clamp(92px,12dvh,106px); --pin-key-size: clamp(66px,9dvh,74px); margin-top: 18px; }
@@ -152,11 +152,11 @@
   .secure-setup-copy { margin-top: 9px; }
   .secure-setup-panel { margin-top: 3px; padding-top: 10px; padding-bottom: 9px; }
 }
-@media (max-height: 760px) {
+@media (max-height: 760px), (max-width: 600px) {
   .secure-lock-pin { --lock-mascot-size: 90px; --pin-key-size: 64px; margin-top: 14px; }
   .secure-lock-pin .secure-pin-grid { gap: 6px 10px; }
 }
-@media (max-height: 720px) {
+@media (max-height: 720px), (max-width: 600px) {
   .secure-lock-content { padding-top: 16px; padding-bottom: 10px; }
   .secure-lock-heading .secure-lock-wordmark { --lock-wordmark-height: 31px; }
   .secure-lock-pin { --lock-mascot-size: 80px; --pin-key-size: 62px; margin-top: 12px; }

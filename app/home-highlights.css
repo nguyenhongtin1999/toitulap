@@ -55,7 +55,7 @@
 .iphone-shell[data-theme=dark] .moment-departure{--hm-bg:radial-gradient(ellipse at 90% 32%,#729bd124,transparent 64%),linear-gradient(130deg,#25334c,#2e4160);--hm-accent:#bdd4ff;--hm-paper:#1f2c42}
 .iphone-shell[data-theme=dark] .moment-situations{--hm-bg:linear-gradient(130deg,#352d38,#3d3046);--hm-accent:#e2bfdc;--hm-paper:#28222f}
 :root .iphone-shell[data-theme=dark] .widget-carousel .home-moment{border-color:#e0e7ff2b;box-shadow:0 5px 15px #00000029,inset 0 1px 0 #ffffff0b}
-@media(max-height:760px){:root .iphone-shell .widget-carousel .home-moment{height:196px;min-height:196px}}
+@media(max-height:760px),(max-width:600px){:root .iphone-shell .widget-carousel .home-moment{height:196px;min-height:196px}}
 @container(max-width:285px){.moment-kicker{font-size:7px}.home-moment .moment-browse{font-size:8px}.moment-departure-art{right:0;width:113px}.moment-tools>button{gap:3px;font-size:9px}.moment-cases>button{gap:2px;padding-right:3px}.moment-cases img{width:30px;height:32px}.moment-cases>button>span{font-size:9.5px}.moment-space-actions>button{font-size:9.5px;gap:3px}}
 
 /* Selected concepts 02, 07, 21, 45 and 66. Keep the retained five slides intact. */

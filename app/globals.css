@@ -39,6 +39,9 @@ html {
   min-height: 100%;
   background: #101218;
   overscroll-behavior: none;
+  /* Khung ứng dụng thiết kế theo px: không để WebView/iOS tự phóng chữ (xoay ngang, ứng dụng gói). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -6122,7 +6125,9 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   }
 }
 
-@media (max-height: 760px) {
+/* Điện thoại luôn dùng cỡ gọn như khi mở trong Safari (màn hình đã trừ thanh trình duyệt). Ứng dụng gói APK/.ipa
+   chạy toàn màn hình nên cao hơn 760px; trước đây vì thế mà thẻ, nút và biểu tượng bị to hơn bản web. */
+@media (max-height: 760px), (max-width: 600px) {
   .home-scroll {
     padding-right: 15px;
     padding-left: 15px;
@@ -7094,7 +7099,7 @@ html[data-theme="dark"] body {
   color: #aab9ff;
 }
 
-@media (max-height: 780px) {
+@media (max-height: 780px), (max-width: 600px) {
   .appearance-panel {
     min-height: 72px;
     margin-top: 8px;
