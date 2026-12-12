@@ -13,7 +13,7 @@ import { APP_QUICK_ACTIONS } from '../lib/app-quick-actions.ts';
 import { APP_LIBRARY_GROUPS } from '../lib/app-library.ts';
 import { LIFE_BOOK_LABELS } from '../lib/life-backup.ts';
 import { checkLifeChange, normalizeFixState } from '../lib/life-spaces.ts';
-import { FOLLOW_CHOICES, addDays, clearFixFollow, filterFixes, findQuickFixes, fixChange, fixFollowsDue, fixStateId, fixStates, fixSummary, fixesForApp, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, emptyFixState, NO_FIX_FILTER } from '../lib/quick-fixes.ts';
+import { FOLLOW_CHOICES, fixArtSrc, addDays, clearFixFollow, filterFixes, findQuickFixes, fixChange, fixFollowsDue, fixStateId, fixStates, fixSummary, fixesForApp, fixesInProgress, followDraft, parseFixLaunch, setFixFollow, snoozeFixFollow, toggleFixDone, toggleFixSaved, toggleFixStep, emptyFixState, NO_FIX_FILTER } from '../lib/quick-fixes.ts';
 
 const N_CHECKED = ['N004', 'N006', 'N007', 'N014', 'N016', 'N026', 'N027', 'N028'];
 const HIGH = ['R05-04', 'R09-03', 'R09-04', 'R10-02', 'R11-03', 'R13-02', 'R17-02', 'R17-03', 'R18-03', 'R19-01', 'R19-02', 'R20-04', 'R20-05', 'R21-02', 'R22-01', 'R22-05'];
@@ -247,4 +247,11 @@ test('Hình theo chủ đề: mọi tên hình đều có tệp 256px trong publ
   const used = new Set(QUICK_FIXES.filter(f => f.art).map(f => f.art));
   assert.ok(used.size >= 30);
   for (const slug of used) assert.ok(readFileSync(new URL(`../public/fix-art/t-${slug}.webp`, import.meta.url)).length > 2000, slug);
+});
+
+test('Hình nhóm Gỡ rối (bộ mẫu 2 tươi sáng): đủ 12 nhóm, ảnh 256px nền trong suốt', () => {
+  const page = readFileSync(new URL('../components/fixes-workspace.tsx', import.meta.url), 'utf8');
+  assert.match(page, /\/fix-art\/\$\{g\}-v3\.webp/);
+  for (const g of FIX_GROUPS) assert.ok(readFileSync(new URL(`../public/fix-art/${g.id}-v3.webp`, import.meta.url)).length > 2000, g.id);
+  assert.ok(fixArtSrc(QUICK_FIXES.find(f => !f.art)).endsWith('-v3.webp'));
 });
