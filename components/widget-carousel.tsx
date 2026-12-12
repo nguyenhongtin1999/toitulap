@@ -17,7 +17,12 @@ export function WidgetCarousel({ items, index, onIndexChange, active }: {
   const changeIndex = useRef(onIndexChange);
   changeIndex.current = onIndexChange;
   const [slot, setSlot] = useState(index + 1);
+  const slotRef = useRef(slot);
+  slotRef.current = slot;
   const [moving, setMoving] = useState(false);
+  // Khi nhảy từ bản sao ở hai đầu về thẻ thật, tắt chuyển động mờ/thu nhỏ của thẻ trong một khung hình,
+  // nếu không thẻ thật bắt đầu từ trạng thái mờ (.58) rồi sáng dần lên: nhấp nháy khi đi 10 → 1 hoặc 1 → 10.
+  const [snapping, setSnapping] = useState(false);
   const [offset, setOffset] = useState(0);
   const [holding, setHolding] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -43,10 +48,18 @@ export function WidgetCarousel({ items, index, onIndexChange, active }: {
   };
 
   const settle = () => {
+    if (slotRef.current !== selected.current + 1) setSnapping(true);
     setSlot(selected.current + 1);
     setMoving(false);
     busy.current = false;
   };
+
+  useLayoutEffect(() => {
+    if (!snapping) return;
+    let second = 0;
+    const first = window.requestAnimationFrame(() => { second = window.requestAnimationFrame(() => setSnapping(false)); });
+    return () => { window.cancelAnimationFrame(first); window.cancelAnimationFrame(second); };
+  }, [snapping]);
 
   // The two inert end copies make the last-to-first transition travel just one card.
   useEffect(() => {
@@ -153,7 +166,7 @@ export function WidgetCarousel({ items, index, onIndexChange, active }: {
       if (Date.now() < suppressClickUntil.current) { event.preventDefault(); event.stopPropagation(); }
     }}>
     <div className={`widget-carousel-viewport${holding ? " is-dragging" : ""}`}>
-      <div className={`widget-carousel-track${moving ? " is-moving" : ""}`}
+      <div className={`widget-carousel-track${moving ? " is-moving" : ""}${snapping ? " is-snapping" : ""}`}
         style={{ transform: `translate3d(calc(${-displayedSlot * 100}% + ${-displayedSlot * 12 + offset}px), 0, 0)` }}
         onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === "transform") settle(); }}>
         {slides.map((item, position) => {

@@ -1439,6 +1439,7 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
 .widget-carousel-track.is-moving { transition: transform 420ms cubic-bezier(.22,.75,.2,1); }
 .widget-carousel-slide { display: flex; flex: 0 0 100%; min-width: 0; opacity: .58; transform: scale(.975); transition: opacity 300ms ease, transform 420ms cubic-bezier(.22,.75,.2,1); }
 .widget-carousel-slide.is-active { opacity: 1; transform: scale(1); }
+.widget-carousel-track.is-snapping .widget-carousel-slide { transition: none; }
 .widget-carousel-footer {
   --wc-ink:#5b687b;--wc-muted:#7d8795;--wc-mark:#bcc5d4;
   --wc-button-ink:#5b687b;--wc-button-bg:rgba(255,253,251,.10);--wc-button-border:rgba(49,69,101,.07);--wc-button-shadow:rgba(58,42,73,.018);
