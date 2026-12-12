@@ -42,7 +42,7 @@ const confirm = (index: number) => stage(index)?.querySelector('.iflow-confirm')
 await renderDetail();
 await waitFor(() => !!confirm(0) && !confirm(0)!.hasAttribute('disabled'), 'first confirmation ready');
 assert.equal(document.querySelectorAll('.il-stage').length, 3);
-assert.equal(document.querySelectorAll('.incident-detail-hero').length, 1);
+assert.equal(document.querySelectorAll('.fx-article-hero').length, 1);
 assert.equal(document.querySelectorAll('.sab-board,.sab-reference,.sab-center').length, 0, 'the rejected replacement layout is absent');
 assert.equal((document.querySelector('[data-ip-field="due"]') as HTMLInputElement).value, '2000000', 'restore tool fields from device record');
 await click(document.querySelector('.il-route-shortcuts button'), 'open original inline tool');
@@ -82,7 +82,7 @@ await waitFor(() => !!document.querySelector('a[href="tel:112"]'), 'immediate em
 assert.equal(document.querySelectorAll('.il-workflow').length, 0, 'danger mode takes precedence over workflow');
 await click(Array.from(document.querySelectorAll('.sab-safety-options button')).find(button => button.textContent === 'Mùi gas') || null, 'gas-specific handoff');
 assert.ok(document.querySelector('a[href="tel:114"]')); assert.equal(help, 0);
-await waitFor(() => !document.querySelector('.iflow-progress-row')?.textContent?.includes('Đang lưu'), 'safety persistence');
+await waitFor(() => !document.querySelector('.fx-article-progress')?.textContent?.includes('Đang lưu'), 'safety persistence');
 await click(Array.from(document.querySelectorAll('.sab-safety button')).find(button => button.textContent?.includes('Tôi đã ở nơi an toàn')) || null, 'explicit safe return');
 await waitFor(() => !!document.querySelector('.iflow-status'), 'safe return preserves paused progress');
 assert.equal(document.querySelectorAll('.il-stage[data-action-done]').length, 3);

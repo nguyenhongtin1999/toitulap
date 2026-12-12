@@ -197,179 +197,179 @@
 :root .iphone-shell .mini-app-screen.app-fixes .fx-app>.fixes-search:focus-within{border-color:var(--ia-line);outline:none;box-shadow:var(--ia-shadow)}
 
 /* Article page: a full reading page instead of a bottom sheet. */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article{--fa-accent:#1f7a5c;--fa-accent-ink:#fff;--fa-tint:rgba(214,244,231,.8);--fa-glow:rgba(88,206,160,.32);display:flex;flex-direction:column;gap:16px;min-width:0;color:var(--ia-ink)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article[data-tone=blue]{--fa-accent:#2f5fc4;--fa-tint:rgba(220,232,255,.85);--fa-glow:rgba(110,150,240,.3)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article[data-tone=coral]{--fa-accent:#bf4a3a;--fa-tint:rgba(255,229,222,.85);--fa-glow:rgba(245,140,120,.3)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article[data-tone=yellow]{--fa-accent:#8a6200;--fa-tint:rgba(255,241,204,.9);--fa-glow:rgba(245,200,90,.34)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article[data-tone=violet]{--fa-accent:#5a47c2;--fa-tint:rgba(234,229,255,.88);--fa-glow:rgba(160,140,240,.3)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article{--fa-accent:#8fe6c3;--fa-accent-ink:#0d241c;--fa-tint:rgba(95,204,163,.16);--fa-glow:rgba(88,206,160,.2)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article[data-tone=blue]{--fa-accent:#a9c4ff;--fa-accent-ink:#101c3a;--fa-tint:rgba(120,160,255,.16);--fa-glow:rgba(110,150,240,.2)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article[data-tone=coral]{--fa-accent:#ffb3a5;--fa-accent-ink:#3a1610;--fa-tint:rgba(255,150,130,.15);--fa-glow:rgba(245,140,120,.2)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article[data-tone=yellow]{--fa-accent:#f3d27a;--fa-accent-ink:#2e2200;--fa-tint:rgba(245,200,90,.15);--fa-glow:rgba(245,200,90,.18)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article[data-tone=violet]{--fa-accent:#cbbfff;--fa-accent-ink:#1f1747;--fa-tint:rgba(170,150,255,.16);--fa-glow:rgba(160,140,240,.2)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article :is(small,h1,h2,p){margin:0}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article small{display:block;color:var(--fa-accent);font-size:.6875rem;font-weight:800;letter-spacing:.06em;line-height:1.4}
-:root .iphone-shell .mini-app-screen.app-fixes :is(.fx-article-hero,.fx-article-card,.fx-article-tabs,.fx-article-bar-actions){position:relative;border:1px solid var(--ia-line);background:var(--ia-glass);box-shadow:0 8px 20px rgba(63,73,125,.06),inset 0 1px 0 var(--ia-rim);backdrop-filter:blur(16px) saturate(1.12);-webkit-backdrop-filter:blur(16px) saturate(1.12)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article{--fa-accent:#1f7a5c;--fa-accent-ink:#fff;--fa-tint:rgba(214,244,231,.8);--fa-glow:rgba(88,206,160,.32);display:flex;flex-direction:column;gap:16px;min-width:0;color:var(--ia-ink)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=blue]{--fa-accent:#2f5fc4;--fa-tint:rgba(220,232,255,.85);--fa-glow:rgba(110,150,240,.3)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=coral]{--fa-accent:#bf4a3a;--fa-tint:rgba(255,229,222,.85);--fa-glow:rgba(245,140,120,.3)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=yellow]{--fa-accent:#8a6200;--fa-tint:rgba(255,241,204,.9);--fa-glow:rgba(245,200,90,.34)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=violet]{--fa-accent:#5a47c2;--fa-tint:rgba(234,229,255,.88);--fa-glow:rgba(160,140,240,.3)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article{--fa-accent:#8fe6c3;--fa-accent-ink:#0d241c;--fa-tint:rgba(95,204,163,.16);--fa-glow:rgba(88,206,160,.2)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=blue]{--fa-accent:#a9c4ff;--fa-accent-ink:#101c3a;--fa-tint:rgba(120,160,255,.16);--fa-glow:rgba(110,150,240,.2)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=coral]{--fa-accent:#ffb3a5;--fa-accent-ink:#3a1610;--fa-tint:rgba(255,150,130,.15);--fa-glow:rgba(245,140,120,.2)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=yellow]{--fa-accent:#f3d27a;--fa-accent-ink:#2e2200;--fa-tint:rgba(245,200,90,.15);--fa-glow:rgba(245,200,90,.18)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article[data-tone=violet]{--fa-accent:#cbbfff;--fa-accent-ink:#1f1747;--fa-tint:rgba(170,150,255,.16);--fa-glow:rgba(160,140,240,.2)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article :is(small,h1,h2,p){margin:0}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article small{display:block;color:var(--fa-accent);font-size:.6875rem;font-weight:800;letter-spacing:.06em;line-height:1.4}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) :is(.fx-article-hero,.fx-article-card,.fx-article-tabs,.fx-article-bar-actions){position:relative;border:1px solid var(--ia-line);background:var(--ia-glass);box-shadow:0 8px 20px rgba(63,73,125,.06),inset 0 1px 0 var(--ia-rim);backdrop-filter:blur(16px) saturate(1.12);-webkit-backdrop-filter:blur(16px) saturate(1.12)}
 /* Hero */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-hero{display:flex;flex-direction:column;gap:12px;padding:18px 18px 16px;border-radius:27px;background:radial-gradient(ellipse at 100% 34%,var(--fa-glow),transparent 62%),radial-gradient(ellipse at 0 0,rgba(177,148,237,.1),transparent 60%),var(--ia-glass)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--fa-accent);color:var(--fa-accent-ink);font-size:.75rem;font-weight:800;line-height:1}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-kicker{color:var(--ia-muted);font-size:.6875rem;font-weight:800;letter-spacing:.08em}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(104px,34cqi,136px);align-items:center;gap:8px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-hero h1{font-size:clamp(1.5rem,7.6cqi,1.875rem);font-weight:800;line-height:1.2;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere;outline:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-art{position:relative;aspect-ratio:1;pointer-events:none;user-select:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-art>span{position:absolute;inset:10%;border:1px solid var(--ia-line);border-radius:26px;background:linear-gradient(140deg,var(--ia-glass-strong),var(--fa-tint) 70%);box-shadow:inset 0 1px 0 var(--ia-rim),0 10px 20px #6561a514;transform:rotate(-7deg)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-art>img{position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 9px #544e9a1f)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-lede{color:var(--ia-muted);font-size:.9375rem;font-weight:550;line-height:1.6}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags{display:flex;flex-wrap:wrap;gap:6px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--ia-line);border-radius:999px;background:var(--ia-glass-strong);color:var(--ia-ink);font-size:.75rem;font-weight:700;line-height:1.2}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span>svg{color:var(--fa-accent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span[data-kind=care]{border-color:#f3c9ab;background:#fff1e6;color:#9a4210}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span[data-kind=care]>svg{color:#c25a17}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span[data-kind=done]{background:var(--fa-accent);border-color:transparent;color:var(--fa-accent-ink)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span[data-kind=done]>svg{color:inherit}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-progress{display:grid;gap:9px;padding-top:12px;border-top:1px dashed var(--ia-hairline)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-progress strong{display:block;font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-progress div>small{margin-top:2px;color:var(--ia-muted);font-size:.8125rem;font-weight:600;letter-spacing:0}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar{display:block;height:8px;overflow:hidden;border-radius:999px;background:var(--ia-soft);box-shadow:inset 0 0 0 1px var(--ia-hairline)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar>i{display:block;height:100%;min-width:8px;border-radius:inherit;background:var(--fa-accent);transition:width .35s ease}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-hero{display:flex;flex-direction:column;gap:12px;padding:18px 18px 16px;border-radius:27px;background:radial-gradient(ellipse at 100% 34%,var(--fa-glow),transparent 62%),radial-gradient(ellipse at 0 0,rgba(177,148,237,.1),transparent 60%),var(--ia-glass)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--fa-accent);color:var(--fa-accent-ink);font-size:.75rem;font-weight:800;line-height:1}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-kicker{color:var(--ia-muted);font-size:.6875rem;font-weight:800;letter-spacing:.08em}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(104px,34cqi,136px);align-items:center;gap:8px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-hero h1{font-size:clamp(1.5rem,7.6cqi,1.875rem);font-weight:800;line-height:1.2;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere;outline:none}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-art{position:relative;aspect-ratio:1;pointer-events:none;user-select:none}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-art>span{position:absolute;inset:10%;border:1px solid var(--ia-line);border-radius:26px;background:linear-gradient(140deg,var(--ia-glass-strong),var(--fa-tint) 70%);box-shadow:inset 0 1px 0 var(--ia-rim),0 10px 20px #6561a514;transform:rotate(-7deg)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-art>img{position:relative;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 9px #544e9a1f)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-lede{color:var(--ia-muted);font-size:.9375rem;font-weight:550;line-height:1.6}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags{display:flex;flex-wrap:wrap;gap:6px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--ia-line);border-radius:999px;background:var(--ia-glass-strong);color:var(--ia-ink);font-size:.75rem;font-weight:700;line-height:1.2}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span>svg{color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span[data-kind=care]{border-color:#f3c9ab;background:#fff1e6;color:#9a4210}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span[data-kind=care]>svg{color:#c25a17}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span[data-kind=done]{background:var(--fa-accent);border-color:transparent;color:var(--fa-accent-ink)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span[data-kind=done]>svg{color:inherit}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-progress{display:grid;gap:9px;padding-top:12px;border-top:1px dashed var(--ia-hairline)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-progress strong{display:block;font-size:.9375rem;font-weight:800;letter-spacing:-.02em}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-progress div>small{margin-top:2px;color:var(--ia-muted);font-size:.8125rem;font-weight:600;letter-spacing:0}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar{display:block;height:8px;overflow:hidden;border-radius:999px;background:var(--ia-soft);box-shadow:inset 0 0 0 1px var(--ia-hairline)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar>i{display:block;height:100%;min-width:8px;border-radius:inherit;background:var(--fa-accent);transition:width .35s ease}
 /* Tabs */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tabs{display:flex;gap:4px;margin:0;padding:5px;border-radius:18px;background:var(--ia-glass-strong)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tabs>button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border:0;border-radius:13px;background:transparent;box-shadow:none;color:var(--ia-muted);font-size:.875rem;font-weight:750}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tabs>button[data-active]{background:var(--fa-accent);color:var(--fa-accent-ink);box-shadow:0 5px 12px rgba(40,60,110,.16)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tabs{display:flex;gap:4px;margin:0;padding:5px;border-radius:18px;background:var(--ia-glass-strong)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tabs>button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border:0;border-radius:13px;background:transparent;box-shadow:none;color:var(--ia-muted);font-size:.875rem;font-weight:750}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tabs>button[data-active]{background:var(--fa-accent);color:var(--fa-accent-ink);box-shadow:0 5px 12px rgba(40,60,110,.16)}
 /* Cards */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-card{display:grid;gap:12px;padding:17px 16px;border-radius:22px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-card h2{font-size:1.125rem;font-weight:800;line-height:1.35;letter-spacing:-.035em}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-card p{font-size:.9375rem;line-height:1.6}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-steps>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-range{flex:none;padding:4px 8px;border:1px solid var(--ia-line);border-radius:9px;background:var(--ia-glass-strong);color:var(--fa-accent);font-size:.75rem;font-weight:800;font-variant-numeric:tabular-nums}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-hint{display:flex;gap:8px;color:var(--ia-muted);font-size:.8125rem!important;font-weight:550;line-height:1.5!important}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-hint>svg{flex:none;margin-top:1px;color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-card{display:grid;gap:12px;padding:17px 16px;border-radius:22px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-card h2{font-size:1.125rem;font-weight:800;line-height:1.35;letter-spacing:-.035em}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-card p{font-size:.9375rem;line-height:1.6}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-steps>header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-range{flex:none;padding:4px 8px;border:1px solid var(--ia-line);border-radius:9px;background:var(--ia-glass-strong);color:var(--fa-accent);font-size:.75rem;font-weight:800;font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-hint{display:flex;gap:8px;color:var(--ia-muted);font-size:.8125rem!important;font-weight:550;line-height:1.5!important}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-hint>svg{flex:none;margin-top:1px;color:var(--fa-accent)}
 /* Steps: number rail on the left, a readable card on the right */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps{display:flex;flex-direction:column;gap:12px;margin:2px 0 0;padding:0;list-style:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li{position:relative}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li:not(:last-child)::after{position:absolute;top:48px;bottom:-12px;left:19px;width:2px;border-radius:2px;background:var(--ia-hairline);content:'';pointer-events:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li[data-state=done]:not(:last-child)::after{background:color-mix(in srgb,var(--fa-accent) 45%,transparent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li>button{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:11px;width:100%;padding:0;border:0;border-radius:18px;background:transparent!important;box-shadow:none;color:var(--ia-ink);text-align:left}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-step-no{display:grid;place-items:center;width:40px;height:42px;margin-top:4px;border:1px solid var(--ia-line);border-radius:13px;background:var(--ia-glass-strong);box-shadow:inset 0 1px 0 var(--ia-rim),0 4px 9px #544e9a0d;color:var(--ia-muted);font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li[data-state=current] .fix-step-no{border-color:transparent;background:var(--fa-tint);color:var(--fa-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--fa-accent) 20%,transparent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps button[aria-pressed=true] .fix-step-no{border-color:transparent;background:var(--fa-accent);color:var(--fa-accent-ink)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-body{display:grid;gap:5px;min-width:0;padding:13px 14px;border:1px solid var(--ia-hairline);border-radius:18px;background:var(--ia-glass-strong);box-shadow:0 5px 14px rgba(63,73,125,.05)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li[data-state=current] .fx-step-body{border-color:color-mix(in srgb,var(--fa-accent) 45%,transparent);box-shadow:0 8px 18px color-mix(in srgb,var(--fa-accent) 14%,transparent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-body>small{color:var(--ia-muted);font-size:.625rem}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li[data-state=current] .fx-step-body>small{color:var(--fa-accent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-body>span{color:var(--ia-ink);font-size:.96875rem;font-weight:620;line-height:1.6;letter-spacing:-.01em;overflow-wrap:anywhere}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-body>em{color:var(--ia-muted);font-size:.75rem;font-style:normal;font-weight:650}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps button[aria-pressed=true] .fx-step-body{background:var(--ia-glass)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps button[aria-pressed=true] .fx-step-body>span{color:var(--ia-muted)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps button[aria-pressed=true] .fx-step-body>small{color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps{display:flex;flex-direction:column;gap:12px;margin:2px 0 0;padding:0;list-style:none}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li{position:relative}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li:not(:last-child)::after{position:absolute;top:48px;bottom:-12px;left:19px;width:2px;border-radius:2px;background:var(--ia-hairline);content:'';pointer-events:none}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li[data-state=done]:not(:last-child)::after{background:color-mix(in srgb,var(--fa-accent) 45%,transparent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li>button{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:11px;width:100%;padding:0;border:0;border-radius:18px;background:transparent!important;box-shadow:none;color:var(--ia-ink);text-align:left}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-step-no{display:grid;place-items:center;width:40px;height:42px;margin-top:4px;border:1px solid var(--ia-line);border-radius:13px;background:var(--ia-glass-strong);box-shadow:inset 0 1px 0 var(--ia-rim),0 4px 9px #544e9a0d;color:var(--ia-muted);font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li[data-state=current] .fix-step-no{border-color:transparent;background:var(--fa-tint);color:var(--fa-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--fa-accent) 20%,transparent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps button[aria-pressed=true] .fix-step-no{border-color:transparent;background:var(--fa-accent);color:var(--fa-accent-ink)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-body{display:grid;gap:5px;min-width:0;padding:13px 14px;border:1px solid var(--ia-hairline);border-radius:18px;background:var(--ia-glass-strong);box-shadow:0 5px 14px rgba(63,73,125,.05)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li[data-state=current] .fx-step-body{border-color:color-mix(in srgb,var(--fa-accent) 45%,transparent);box-shadow:0 8px 18px color-mix(in srgb,var(--fa-accent) 14%,transparent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-body>small{color:var(--ia-muted);font-size:.625rem}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li[data-state=current] .fx-step-body>small{color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-body>span{color:var(--ia-ink);font-size:.96875rem;font-weight:620;line-height:1.6;letter-spacing:-.01em;overflow-wrap:anywhere}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-body>em{color:var(--ia-muted);font-size:.75rem;font-style:normal;font-weight:650}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps button[aria-pressed=true] .fx-step-body{background:var(--ia-glass)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps button[aria-pressed=true] .fx-step-body>span{color:var(--ia-muted)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps button[aria-pressed=true] .fx-step-body>small{color:var(--fa-accent)}
 /* Result, lighter way, warnings */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-result-head>span{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--fa-tint);color:var(--fa-accent);box-shadow:inset 0 1px 0 var(--ia-rim)}
-:root .iphone-shell .mini-app-screen.app-fixes :is(.fx-article-light,.fx-article-warn){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px}
-:root .iphone-shell .mini-app-screen.app-fixes :is(.fx-article-light,.fx-article-warn)>svg{margin-top:1px}
-:root .iphone-shell .mini-app-screen.app-fixes :is(.fx-article-light,.fx-article-warn)>div{display:grid;gap:4px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-light{border-color:#f1dca2;background:rgba(255,248,226,.9)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-light>svg,:root .iphone-shell .mini-app-screen.app-fixes .fx-article-light small{color:#8a6200}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-light strong{font-size:1rem;font-weight:800;letter-spacing:-.02em}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-warn{border-color:#f3c9ab;background:rgba(255,241,232,.92)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-warn>svg,:root .iphone-shell .mini-app-screen.app-fixes .fx-article-warn small{color:#b04a14}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-warn p{color:#5c2a0e;font-weight:560}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-light{border-color:rgba(232,196,106,.28);background:rgba(52,42,16,.88)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes :is(.fx-article-light>svg,.fx-article-light small){color:#e8c46a}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-warn{border-color:rgba(242,180,138,.28);background:rgba(58,34,22,.9)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes :is(.fx-article-warn>svg,.fx-article-warn small){color:#f2b48a}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-warn p{color:#ffe2cf}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-tags>span[data-kind=care]{border-color:rgba(242,180,138,.3);background:#33241a;color:#f2b48a}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-result-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-result-head>span{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--fa-tint);color:var(--fa-accent);box-shadow:inset 0 1px 0 var(--ia-rim)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) :is(.fx-article-light,.fx-article-warn){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) :is(.fx-article-light,.fx-article-warn)>svg{margin-top:1px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) :is(.fx-article-light,.fx-article-warn)>div{display:grid;gap:4px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-light{border-color:#f1dca2;background:rgba(255,248,226,.9)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-light>svg,:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-light small{color:#8a6200}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-light strong{font-size:1rem;font-weight:800;letter-spacing:-.02em}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-warn{border-color:#f3c9ab;background:rgba(255,241,232,.92)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-warn>svg,:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-warn small{color:#b04a14}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-warn p{color:#5c2a0e;font-weight:560}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-light{border-color:rgba(232,196,106,.28);background:rgba(52,42,16,.88)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) :is(.fx-article-light>svg,.fx-article-light small){color:#e8c46a}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-warn{border-color:rgba(242,180,138,.28);background:rgba(58,34,22,.9)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) :is(.fx-article-warn>svg,.fx-article-warn small){color:#f2b48a}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-warn p{color:#ffe2cf}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span[data-kind=care]{border-color:rgba(242,180,138,.3);background:#33241a;color:#f2b48a}
 /* App link */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-app{grid-template-columns:minmax(0,1fr);background:radial-gradient(ellipse at 100% 0,var(--fa-glow),transparent 60%),var(--ia-glass)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-app>div{display:grid;gap:3px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-app strong{font-size:1rem;font-weight:800}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-app p{color:var(--ia-muted);font-size:.875rem}
-:root .iphone-shell .mini-app-screen.app-fixes :is(.fx-article-app>button,.fx-article-open){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:0;padding:0 16px;border:1px solid color-mix(in srgb,var(--fa-accent) 40%,transparent);border-radius:15px;background:var(--ia-glass-strong);color:var(--fa-accent);font-size:.9375rem;font-weight:800;box-shadow:0 4px 10px rgba(63,73,125,.06)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-app{grid-template-columns:minmax(0,1fr);background:radial-gradient(ellipse at 100% 0,var(--fa-glow),transparent 60%),var(--ia-glass)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-app>div{display:grid;gap:3px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-app strong{font-size:1rem;font-weight:800}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-app p{color:var(--ia-muted);font-size:.875rem}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) :is(.fx-article-app>button,.fx-article-open){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:0;padding:0 16px;border:1px solid color-mix(in srgb,var(--fa-accent) 40%,transparent);border-radius:15px;background:var(--ia-glass-strong);color:var(--fa-accent);font-size:.9375rem;font-weight:800;box-shadow:0 4px 10px rgba(63,73,125,.06)}
 /* Follow later */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-later{border-color:#f0d9a8;background:rgba(255,249,234,.9)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-later p{display:flex;gap:9px;font-size:.875rem;line-height:1.55}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-later p>svg{flex:none;margin-top:2px;color:#8a5a00}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-later .fix-later-actions{gap:8px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-later .fix-later-actions>button:not(.life-text-button){min-height:38px;padding:6px 13px;border:1px solid #ead29b;border-radius:999px;background:var(--ia-glass-strong);color:#6e4a00;font-size:.8125rem;font-weight:750}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-later{border-color:rgba(232,196,106,.24);background:rgba(44,38,20,.9)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-later p{color:var(--ia-ink)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-later p>svg{color:#e8c46a}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-later .fix-later-actions>button:not(.life-text-button){border-color:rgba(232,196,106,.3);color:#f3d27a}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later{border-color:#f0d9a8;background:rgba(255,249,234,.9)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later p{display:flex;gap:9px;font-size:.875rem;line-height:1.55}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later p>svg{flex:none;margin-top:2px;color:#8a5a00}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later .fix-later-actions{gap:8px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later .fix-later-actions>button:not(.life-text-button){min-height:38px;padding:6px 13px;border:1px solid #ead29b;border-radius:999px;background:var(--ia-glass-strong);color:#6e4a00;font-size:.8125rem;font-weight:750}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later{border-color:rgba(232,196,106,.24);background:rgba(44,38,20,.9)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later p{color:var(--ia-ink)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later p>svg{color:#e8c46a}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-later .fix-later-actions>button:not(.life-text-button){border-color:rgba(232,196,106,.3);color:#f3d27a}
 /* Sources, note, back */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-sources{gap:8px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-sources>small{color:var(--ia-muted)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-sources a{font-weight:650}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-panel{padding:16px 14px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-note{color:var(--ia-muted);font-size:.75rem;line-height:1.5;text-align:center;padding:0 8px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-back{display:flex;align-items:center;justify-content:center;gap:4px;align-self:center;width:auto;min-height:40px;margin:-6px 0 0;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ia-label);font-size:.875rem;font-weight:750}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-sources{gap:8px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-sources>small{color:var(--ia-muted)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-sources a{font-weight:650}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-panel{padding:16px 14px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-note{color:var(--ia-muted);font-size:.75rem;line-height:1.5;text-align:center;padding:0 8px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-back{display:flex;align-items:center;justify-content:center;gap:4px;align-self:center;width:auto;min-height:40px;margin:-6px 0 0;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ia-label);font-size:.875rem;font-weight:750}
 /* Sticky actions */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar-actions{position:sticky;bottom:10px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;margin:0;padding:7px;border-radius:21px;background:var(--ia-glass-strong);box-shadow:0 12px 28px rgba(40,50,95,.16),inset 0 1px 0 var(--ia-rim)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar-actions>button{min-height:48px;margin:0;border-radius:15px;font-size:.9375rem;font-weight:800}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar-actions>.life-secondary{border:1px solid var(--ia-hairline);background:var(--ia-glass);color:var(--ia-ink)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar-actions>.life-secondary[aria-pressed=true]{color:var(--fa-accent);border-color:color-mix(in srgb,var(--fa-accent) 40%,transparent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar-actions>.life-primary{border:0;background:var(--fa-accent);color:var(--fa-accent-ink);box-shadow:0 6px 14px color-mix(in srgb,var(--fa-accent) 30%,transparent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar-actions>.life-primary[aria-pressed=true]{background:var(--ia-glass);color:var(--fa-accent);border:1px solid color-mix(in srgb,var(--fa-accent) 40%,transparent);box-shadow:none}
-@media (prefers-reduced-motion:reduce){:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar>i{transition:none}}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-bar-actions{background:rgba(255,255,255,.97);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-bar-actions{background:rgba(30,36,60,.97)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tabs>button{gap:5px;padding:0 6px;white-space:nowrap;font-size:.8125rem}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tabs>button>svg{flex:none;width:15px;height:15px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions{position:sticky;bottom:10px;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;margin:0;padding:7px;border-radius:21px;background:var(--ia-glass-strong);box-shadow:0 12px 28px rgba(40,50,95,.16),inset 0 1px 0 var(--ia-rim)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions>button{min-height:48px;margin:0;border-radius:15px;font-size:.9375rem;font-weight:800}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions>.life-secondary{border:1px solid var(--ia-hairline);background:var(--ia-glass);color:var(--ia-ink)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions>.life-secondary[aria-pressed=true]{color:var(--fa-accent);border-color:color-mix(in srgb,var(--fa-accent) 40%,transparent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions>.life-primary{border:0;background:var(--fa-accent);color:var(--fa-accent-ink);box-shadow:0 6px 14px color-mix(in srgb,var(--fa-accent) 30%,transparent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions>.life-primary[aria-pressed=true]{background:var(--ia-glass);color:var(--fa-accent);border:1px solid color-mix(in srgb,var(--fa-accent) 40%,transparent);box-shadow:none}
+@media (prefers-reduced-motion:reduce){:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar>i{transition:none}}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions{background:rgba(255,255,255,.97);backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-bar-actions{background:rgba(30,36,60,.97)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tabs>button{gap:5px;padding:0 6px;white-space:nowrap;font-size:.8125rem}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tabs>button>svg{flex:none;width:15px;height:15px}
 
 /* GĐ12 · Chi tiết bài: tiêu đề dài, cách làm từng bước, gọi người giúp, bài liên quan. */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-hero h1[data-long]{font-size:clamp(1.3125rem,6.4cqi,1.625rem);line-height:1.25;letter-spacing:-.035em}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps>li[data-more]>button .fx-step-body{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-more{display:grid;gap:8px;margin:4px 0 0 51px;padding:10px 14px 12px;border:1px solid var(--ia-hairline);border-radius:6px 6px 18px 18px;background:var(--ia-glass-strong)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps .fx-step-how{display:inline-flex;width:auto;grid-template-columns:none;overflow:visible;text-align:left;align-items:center;gap:5px;justify-self:start;min-height:32px;margin:0;padding:0 2px;border:0;background:none;box-shadow:none;color:var(--fa-accent);font-size:.8125rem;font-weight:800}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-how>svg{transition:transform .2s ease}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-how[aria-expanded=true]>svg{transform:rotate(180deg)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-detail{margin:0;padding:10px 12px;border-radius:12px;background:var(--fa-tint);color:var(--ia-ink);font-size:.9rem;font-weight:520;line-height:1.6}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-detail a,:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help a,:root .iphone-shell .mini-app-screen.app-fixes .fx-article-note a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fix-steps .fx-step-tool{display:flex;width:auto;grid-template-columns:none;overflow:visible;text-align:left;align-items:center;gap:6px;justify-self:start;min-height:36px;margin:0;padding:0 12px;border:1px solid color-mix(in srgb,var(--fa-accent) 35%,transparent);border-radius:999px;background:var(--ia-glass);box-shadow:none;color:var(--fa-accent);font-size:.8125rem;font-weight:800;white-space:nowrap}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-steps-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-steps-actions>button{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:0;padding:0 14px;border:1px solid var(--ia-hairline);border-radius:999px;background:var(--ia-glass-strong);box-shadow:none;color:var(--ia-ink);font-size:.8125rem;font-weight:750}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-steps-actions>button>svg{color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-hero h1[data-long]{font-size:clamp(1.3125rem,6.4cqi,1.625rem);line-height:1.25;letter-spacing:-.035em}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps>li[data-more]>button .fx-step-body{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-more{display:grid;gap:8px;margin:4px 0 0 51px;padding:10px 14px 12px;border:1px solid var(--ia-hairline);border-radius:6px 6px 18px 18px;background:var(--ia-glass-strong)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps .fx-step-how{display:inline-flex;width:auto;grid-template-columns:none;overflow:visible;text-align:left;align-items:center;gap:5px;justify-self:start;min-height:32px;margin:0;padding:0 2px;border:0;background:none;box-shadow:none;color:var(--fa-accent);font-size:.8125rem;font-weight:800}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-how>svg{transition:transform .2s ease}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-how[aria-expanded=true]>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-detail{margin:0;padding:10px 12px;border-radius:12px;background:var(--fa-tint);color:var(--ia-ink);font-size:.9rem;font-weight:520;line-height:1.6}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-detail a,:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help a,:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-note a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fix-steps .fx-step-tool{display:flex;width:auto;grid-template-columns:none;overflow:visible;text-align:left;align-items:center;gap:6px;justify-self:start;min-height:36px;margin:0;padding:0 12px;border:1px solid color-mix(in srgb,var(--fa-accent) 35%,transparent);border-radius:999px;background:var(--ia-glass);box-shadow:none;color:var(--fa-accent);font-size:.8125rem;font-weight:800;white-space:nowrap}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-steps-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-steps-actions>button{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:0;padding:0 14px;border:1px solid var(--ia-hairline);border-radius:999px;background:var(--ia-glass-strong);box-shadow:none;color:var(--ia-ink);font-size:.8125rem;font-weight:750}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-steps-actions>button>svg{color:var(--fa-accent)}
 /* Gọi người giúp */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help{border-color:#f2b9ae;background:linear-gradient(160deg,rgba(255,236,231,.95),rgba(255,246,242,.92))}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help-head{display:flex;align-items:flex-start;gap:12px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help-head>span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;background:#c2412f;color:#fff;box-shadow:0 6px 14px rgba(194,65,47,.25)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help small{color:#b23a28}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help li{display:grid;gap:3px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.75);border:1px solid rgba(194,65,47,.14)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help li>strong{color:#6d1f14;font-size:.875rem;font-weight:800;line-height:1.45}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-help li>span{color:#3d1a14;font-size:.875rem;font-weight:550;line-height:1.55}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-help{border-color:rgba(255,150,130,.3);background:linear-gradient(160deg,rgba(70,30,26,.92),rgba(52,26,24,.92))}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-help small{color:#ffb3a5}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-help li{background:rgba(255,255,255,.06);border-color:rgba(255,150,130,.18)}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-help li>strong{color:#ffd2c8}
-:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-fixes .fx-article-help li>span{color:#f3e1dc}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help{border-color:#f2b9ae;background:linear-gradient(160deg,rgba(255,236,231,.95),rgba(255,246,242,.92))}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help-head{display:flex;align-items:flex-start;gap:12px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help-head>span{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;background:#c2412f;color:#fff;box-shadow:0 6px 14px rgba(194,65,47,.25)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help small{color:#b23a28}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help li{display:grid;gap:3px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.75);border:1px solid rgba(194,65,47,.14)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help li>strong{color:#6d1f14;font-size:.875rem;font-weight:800;line-height:1.45}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help li>span{color:#3d1a14;font-size:.875rem;font-weight:550;line-height:1.55}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help{border-color:rgba(255,150,130,.3);background:linear-gradient(160deg,rgba(70,30,26,.92),rgba(52,26,24,.92))}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help small{color:#ffb3a5}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help li{background:rgba(255,255,255,.06);border-color:rgba(255,150,130,.18)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help li>strong{color:#ffd2c8}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-help li>span{color:#f3e1dc}
 /* Bài liên quan */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related>header{display:grid;gap:2px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0;padding:10px;border:1px solid var(--ia-hairline);border-radius:16px;background:var(--ia-glass-strong);box-shadow:none;color:var(--ia-ink);text-align:left}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related .fx-rel-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--fa-tint);color:var(--fa-accent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related .fx-rel-icon>img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 3px 4px #544e9a1f)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li strong{display:block;font-size:.875rem;font-weight:750;line-height:1.4}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li small{margin-top:2px;color:var(--ia-muted);font-size:.75rem;font-weight:650;letter-spacing:0}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related li>button>svg{color:var(--ia-muted)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-related[data-done]{border-color:color-mix(in srgb,var(--fa-accent) 40%,transparent);box-shadow:0 10px 22px color-mix(in srgb,var(--fa-accent) 14%,transparent)}
-@media (prefers-reduced-motion:reduce){:root .iphone-shell .mini-app-screen.app-fixes .fx-article .fx-step-how>svg{transition:none}}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related>header{display:grid;gap:2px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related li>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0;padding:10px;border:1px solid var(--ia-hairline);border-radius:16px;background:var(--ia-glass-strong);box-shadow:none;color:var(--ia-ink);text-align:left}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related .fx-rel-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--fa-tint);color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related .fx-rel-icon>img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 3px 4px #544e9a1f)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related li strong{display:block;font-size:.875rem;font-weight:750;line-height:1.4}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related li small{margin-top:2px;color:var(--ia-muted);font-size:.75rem;font-weight:650;letter-spacing:0}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related li>button>svg{color:var(--ia-muted)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-related[data-done]{border-color:color-mix(in srgb,var(--fa-accent) 40%,transparent);box-shadow:0 10px 22px color-mix(in srgb,var(--fa-accent) 14%,transparent)}
+@media (prefers-reduced-motion:reduce){:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article .fx-step-how>svg{transition:none}}
 /* GĐ12.2 · Thời gian và Cần chuẩn bị */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-tags>span[data-kind=time]{border-color:color-mix(in srgb,var(--fa-accent) 30%,transparent);background:var(--fa-tint)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need{gap:10px;padding:15px 16px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need-head{display:flex;align-items:center;gap:12px}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need-head>span{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;background:var(--fa-tint);color:var(--fa-accent)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need h2{font-size:1.0625rem}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need li{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--ia-hairline);border-radius:12px;background:var(--ia-glass-strong);color:var(--ia-ink);font-size:.8125rem;font-weight:650;line-height:1.35}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-need li>svg{flex:none;color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-tags>span[data-kind=time]{border-color:color-mix(in srgb,var(--fa-accent) 30%,transparent);background:var(--fa-tint)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-need{gap:10px;padding:15px 16px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-need-head{display:flex;align-items:center;gap:12px}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-need-head>span{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;background:var(--fa-tint);color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-need h2{font-size:1.0625rem}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-need ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-need li{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--ia-hairline);border-radius:12px;background:var(--ia-glass-strong);color:var(--ia-ink);font-size:.8125rem;font-weight:650;line-height:1.35}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-need li>svg{flex:none;color:var(--fa-accent)}
 /* Bài có chủ đề trùng Sự Cố: dẫn sang sự cố tương ứng */
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px 14px;background:radial-gradient(ellipse at 100% 0,var(--fa-glow),transparent 60%),var(--ia-glass)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>.fx-inc-art{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--fa-tint)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>.fx-inc-art>img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 4px 6px #544e9a24)}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>div{display:grid;gap:3px;min-width:0}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident small{color:var(--fa-accent);font-size:.6875rem;font-weight:800;letter-spacing:.06em}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident h2{margin:0;font-size:1.0625rem;font-weight:800;line-height:1.3}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident p{margin:0;color:var(--ia-muted);font-size:.8125rem;line-height:1.55}
-:root .iphone-shell .mini-app-screen.app-fixes .fx-article-incident>button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:0;padding:0 16px;border:1px solid color-mix(in srgb,var(--fa-accent) 40%,transparent);border-radius:15px;background:var(--ia-glass-strong);color:var(--fa-accent);font-size:.9375rem;font-weight:800;box-shadow:0 4px 10px rgba(63,73,125,.06)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px 14px;background:radial-gradient(ellipse at 100% 0,var(--fa-glow),transparent 60%),var(--ia-glass)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident>.fx-inc-art{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--fa-tint)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident>.fx-inc-art>img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 4px 6px #544e9a24)}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident>div{display:grid;gap:3px;min-width:0}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident small{color:var(--fa-accent);font-size:.6875rem;font-weight:800;letter-spacing:.06em}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident h2{margin:0;font-size:1.0625rem;font-weight:800;line-height:1.3}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident p{margin:0;color:var(--ia-muted);font-size:.8125rem;line-height:1.55}
+:root .iphone-shell .mini-app-screen:is(.app-fixes,.app-incident) .fx-article-incident>button{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:0;padding:0 16px;border:1px solid color-mix(in srgb,var(--fa-accent) 40%,transparent);border-radius:15px;background:var(--ia-glass-strong);color:var(--fa-accent);font-size:.9375rem;font-weight:800;box-shadow:0 4px 10px rgba(63,73,125,.06)}

@@ -1,0 +1,93 @@
+/* Sự Cố · trang chi tiết theo cách trình bày của trang bài Gỡ rối (fx-article trong fixes-aurora.css).
+   Lớp này chỉ đè phần trang chi tiết đã đổi bố cục: màu theo nhóm sự cố, thẻ kính, bước dạng cột số. */
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone]{
+ --ia-ink:inherit;--ia-muted:inherit;--ia-ok:inherit;--ia-danger:inherit;--ia-glass:inherit;--ia-glass-strong:inherit;--ia-soft:inherit;
+ --ia-line:inherit;--ia-hairline:inherit;--ia-rim:inherit;--ia-shadow:0 8px 20px rgba(63,73,125,.06),inset 0 1px 0 var(--ia-rim);
+ --ia-label:var(--fa-accent);--ia-focus:var(--fa-accent);--ia-tint:var(--fa-tint);--ia-primary:var(--fa-accent);
+ --icx-canvas:transparent;--icx-solid:var(--ia-glass-strong);--icx-raised:var(--ia-glass-strong);--icx-cut:transparent;--icx-foot:transparent;--icx-shadow:rgba(63,73,125,.06);
+ --icx-card-shadow:var(--ia-shadow);--icx-selected:var(--fa-tint);--icx-step-a:transparent;--icx-step-b:transparent;--icx-step-c:transparent;
+ --icx-aura-a:transparent;--icx-aura-b:transparent;--icx-aura-c:transparent;--id-accent:var(--fa-accent);--id-tint:var(--fa-tint);
+ gap:16px;padding:18px 17px 30px;background:none
+}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone]{--ia-shadow:0 10px 24px rgba(2,6,22,.22),inset 0 1px 0 var(--ia-rim);--icx-shadow:rgba(2,6,22,.22)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-body{gap:16px}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone=ink]{--fa-accent:#3f4a68;--fa-tint:rgba(226,231,243,.9);--fa-glow:rgba(140,155,195,.3)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone=ink]{--fa-accent:#c5cde6;--fa-accent-ink:#161c2e;--fa-tint:rgba(160,175,220,.15);--fa-glow:rgba(140,155,195,.2)}
+
+/* Thẻ chuyển Hướng dẫn / Phiếu của tôi: giữ dính trên đầu, nền gần đặc để chữ bên dưới không lẫn vào */
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-tabs{position:sticky;top:0;z-index:4;display:flex;gap:4px;margin:0;padding:5px;border:1px solid var(--ia-line);border-radius:18px;background:rgba(255,255,255,.97);box-shadow:0 8px 20px rgba(63,73,125,.08),inset 0 1px 0 var(--ia-rim);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15)}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-tabs{background:rgba(30,36,60,.97)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-tabs>button{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border:0;border-radius:13px;background:transparent;box-shadow:none;color:var(--ia-muted);font-size:.875rem;font-weight:750;line-height:1.2;white-space:nowrap}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-tabs>button[aria-current=page]{background:var(--fa-accent);color:var(--fa-accent-ink);box-shadow:0 5px 12px rgba(40,60,110,.16)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-tabs>button>svg{flex:none;color:inherit}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-tabs>button>span{display:inline-grid;place-items:center;padding:2px 4px;border-radius:6px;background:var(--fa-tint);color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-tabs>button[aria-current=page]>span{background:rgba(255,255,255,.22);color:inherit}
+
+/* Đọc trước khi làm: số khẩn cấp thành nút gọi */
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-warn .il-calls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-warn .il-calls>a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:#c2412f;color:#fff;font-size:.9375rem;font-weight:800;line-height:1;text-decoration:none;box-shadow:0 6px 14px rgba(194,65,47,.25)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-warn .il-calls>a>span{font-size:.75rem;font-weight:700}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-warn .il-calls>a{background:#ff9c8a;color:#3a1610;box-shadow:none}
+
+/* Chọn tình huống */
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation>header{display:grid;gap:2px}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-branch-options{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-branch-options>button{display:flex;align-items:center;justify-content:flex-start;gap:10px;min-height:48px;padding:10px 12px;border:1px solid var(--ia-hairline);border-radius:14px;background:var(--ia-glass-strong);box-shadow:none;color:var(--ia-ink);font-size:.875rem;font-weight:700;line-height:1.45;text-align:left}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-branch-options>button[aria-pressed=true]{border-color:color-mix(in srgb,var(--fa-accent) 50%,transparent);background:var(--fa-tint);box-shadow:0 5px 12px color-mix(in srgb,var(--fa-accent) 14%,transparent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-choice-mark{width:22px;height:22px;border:1.5px solid color-mix(in srgb,var(--ia-muted) 45%,transparent);border-radius:50%;background:var(--ia-glass-strong);color:var(--fa-accent-ink)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-branch-options>button[aria-pressed=true] .ip-choice-mark{border-color:transparent;background:var(--fa-accent);color:var(--fa-accent-ink)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-branch-content{margin:0;padding:14px 0 0;border:0;border-top:1px dashed var(--ia-hairline);border-radius:0;background:none;box-shadow:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-branch-content>h3{margin:0;color:var(--ia-ink);font-size:1rem;font-weight:800;line-height:1.45;letter-spacing:-.02em}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-situation .ip-branch-content>ul{display:grid;gap:6px;margin:6px 0 0;padding:0;list-style:none;color:var(--ia-muted);font-size:.9375rem;line-height:1.6}
+
+/* Thẻ các bước: số bước ở cột trái, nội dung bước ở thẻ bên phải */
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-steps .iflow-toolbar{gap:10px;margin:0;padding:0;border:0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-steps .iflow-toolbar:empty{display:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-steps .il-route-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-steps .il-route-shortcuts>button{display:inline-flex;flex:0 1 auto;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:40px;margin:0;padding:6px 14px;border:1px solid color-mix(in srgb,var(--fa-accent) 35%,transparent);border-radius:999px;background:var(--ia-glass-strong);box-shadow:none;color:var(--fa-accent);font-size:.8125rem;font-weight:800;line-height:1.3;text-align:left}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-steps .il-route-shortcuts>button>svg{flex:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-steps .ig-found{margin:0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow{display:flex;flex-direction:column;gap:12px;margin:2px 0 0;padding:0;list-style:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li{position:relative;min-width:0;padding-left:51px}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li:not(:last-child)::after{content:'';position:absolute;top:52px;bottom:-12px;left:19px;width:2px;border-radius:2px;background:var(--ia-hairline);pointer-events:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li[data-state=done]:not(:last-child)::after{background:color-mix(in srgb,var(--fa-accent) 45%,transparent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage{position:relative;overflow:visible;border:1px solid var(--ia-hairline);border-radius:18px;background:var(--ia-glass-strong);box-shadow:0 5px 14px rgba(63,73,125,.05);outline:0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li[data-state=current]>.il-stage{border-color:color-mix(in srgb,var(--fa-accent) 45%,transparent);box-shadow:0 8px 18px color-mix(in srgb,var(--fa-accent) 14%,transparent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 12px 12px 14px;border:0;border-radius:17px;background:none;box-shadow:none;list-style:none;cursor:pointer}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary::-webkit-details-marker{display:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage[open]>summary{border-bottom:1px solid var(--ia-hairline);border-radius:17px 17px 0 0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage[data-il-found]>summary{background:var(--fa-tint);box-shadow:inset 3px 0 var(--fa-accent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary .il-stage-number{position:absolute;top:6px;left:-52px;display:grid;place-items:center;width:40px;height:42px;margin:0;border:1px solid var(--ia-line);border-radius:13px;background:var(--ia-glass-strong);box-shadow:inset 0 1px 0 var(--ia-rim),0 4px 9px #544e9a0d;color:var(--ia-muted);font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;transform:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li[data-state=current]>.il-stage>summary .il-stage-number{border-color:transparent;background:var(--fa-tint);color:var(--fa-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--fa-accent) 20%,transparent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li[data-state=done]>.il-stage>summary .il-stage-number{border-color:transparent;background:var(--fa-accent);color:var(--fa-accent-ink);box-shadow:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary>span:nth-child(2){flex:1;min-width:0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary small{display:block;margin:0 0 3px;color:var(--ia-muted);font-size:.625rem;font-weight:800;line-height:1.4;letter-spacing:.06em}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li:is([data-state=current],[data-state=done])>.il-stage>summary small{color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary strong{display:block;color:var(--ia-ink);font-size:1rem;font-weight:750;line-height:1.45;letter-spacing:-.02em}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li[data-state=done]>.il-stage>summary strong{color:var(--ia-muted)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary>svg{flex:none;width:17px;height:17px;padding:0;border:0;background:none;color:var(--ia-muted);transition:transform .2s ease}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage[open]>summary>svg{transform:rotate(180deg)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>.il-stage-body{display:flex;flex-direction:column;gap:14px;padding:14px}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow .il-actions-list{display:grid;gap:8px;margin:0;padding-left:18px;color:var(--ia-ink);font-size:.9375rem;line-height:1.6}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow .il-actions-list>li::marker{color:var(--fa-accent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow .il-actions-list>li{font-size:.9375rem;line-height:1.6}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow .il-route-next{border-color:var(--ia-hairline);border-radius:14px;background:var(--fa-tint)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-steps .fx-steps-actions>button>svg{color:var(--fa-accent)}
+
+/* Nút chính đi theo màu nhóm như Gỡ rối */
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-primary{border-color:transparent;background:var(--fa-accent);color:var(--fa-accent-ink);box-shadow:0 6px 14px color-mix(in srgb,var(--fa-accent) 28%,transparent)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-primary>svg{color:inherit}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .incident-detail-secondary{border-color:color-mix(in srgb,var(--fa-accent) 35%,transparent);background:var(--ia-glass-strong);color:var(--fa-accent);box-shadow:none}
+
+/* Phiếu theo dõi, nguồn đã kiểm */
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-followup-card .ip-followup-peek{background:var(--ia-glass-strong)}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-followup-card>button>svg:last-child{margin-left:2px}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-sources ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-sources li{display:grid;gap:2px;min-width:0}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-sources a{display:inline-flex;align-items:flex-start;gap:5px;color:#1f5fae;font-size:.875rem;font-weight:700;line-height:1.45;text-decoration:none;overflow-wrap:anywhere}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-sources a>svg{flex:none;margin-top:3px}
+:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-sources li>p{color:var(--ia-muted);font-size:.8125rem;line-height:1.5}
+:root :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell:not([data-theme])) .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .fx-article-sources a{color:#9dbcf2}
+
+@media (prefers-reduced-motion:reduce){:root .iphone-shell .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary>svg{transition:none}}
+:root .iphone-shell[data-reduce-motion=true] .mini-app-screen.app-incident .incident-detail.icx-page.fx-article[data-look=fx][data-tone] .il-workflow>li>.il-stage>summary>svg{transition:none}

@@ -62,7 +62,7 @@ async function mount(incidentId: string, caseId: string, owner: string, theme = 
   root = createRoot(document.getElementById('root')!);
   document.querySelector('.iphone-shell')!.setAttribute('data-theme', theme);
   await act(async () => {root.render(<IncidentGuidedDetail owner={owner} onCoach={() => {}} incident={INCIDENT_BY_ID[incidentId]} tab="guide" ready initialWorkspace={emptyIncidentWorkspace(incidentId, caseId)} onTab={() => {}} onCreate={() => {}} onToggle={() => {}} onUpdate={() => {}} onSave={async () => {}} onDownload={() => {}} onHelp={() => {helpRequests++;}} onDraft={() => {}} onNote={() => {}} onOpenTool={() => {}}/>); await tick();});
-  await waitFor(() => !!document.querySelector('[data-guide-presentation]') && !document.querySelector('.iflow-progress-row')?.textContent?.includes('Đang lưu'), 'ready ' + incidentId + ':' + caseId);
+  await waitFor(() => !!document.querySelector('[data-guide-presentation]') && !document.querySelector('.fx-article-progress')?.textContent?.includes('Đang lưu'), 'ready ' + incidentId + ':' + caseId);
 }
 const stages = () => [...document.querySelectorAll('.il-stage')];
 const confirm = (ordinal: number) => stages()[ordinal].querySelector('.iflow-confirm');
@@ -78,7 +78,7 @@ for (const incident of INCIDENTS) for (const branch of INCIDENT_PLAYBOOKS[incide
   assert.equal(document.querySelectorAll('.guide-criterion').length, 3);
   assert.equal(document.querySelectorAll('.guide-criterion[open]').length, 0);
   assert.equal(document.querySelectorAll('.io-obstacle').length, 0, 'fallbacks stay contextual ' + key);
-  assert.equal(document.querySelectorAll('.incident-detail-hero').length, 1);
+  assert.equal(document.querySelectorAll('.fx-article-hero').length, 1);
   assert.equal(document.querySelectorAll('.sab-board,.sab-center,.sab-reference').length, 0);
   assert.deepEqual(stages().map(stage => stage.id), order.map(index => `il-${incident.id}-${branch.id}-stage-${index}`), 'engine order, stable saved IDs ' + key);
   assert.equal((await readIncidentActions(owner))[key], undefined);

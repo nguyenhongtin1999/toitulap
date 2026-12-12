@@ -18,7 +18,7 @@ for(const incident of INCIDENTS)for(const dark of [false,true]){
  const render=(tree:any)=>{const html=renderToStaticMarkup(<div className="iphone-shell" data-theme={dark?'dark':'light'}>{tree}</div>);renders++;assert.doesNotMatch(html,/role="dialog"|aria-modal|sheet-backdrop|NaN|undefined/);assert.equal(nodes(tree).filter(n=>n.type==='h1').length,1);return html;};
  const guide=IncidentDetailPage({...props,tab:'guide'}),html=render(guide);
  const visibleText=text(guide);for(const value of [incident.title,INCIDENT_PLAYBOOKS[incident.id].intro,...INCIDENT_PLAYBOOKS[incident.id].branches[0].workflow!.flatMap(s=>[s.title,...(s.actions||[s.body]),s.check])])assert.ok(visibleText.includes(value),incident.id+': '+value);
- assert.match(html,/3 bước xử lý/);assert.equal(nodes(guide).filter(n=>n.props?.className==='il-stage ip-glass').length,3);assert.equal(created,0);assert.equal(changes.length,0);
+ assert.match(html,/3 bước xử lý/);assert.equal(nodes(guide).filter(n=>n.props?.className==='il-stage').length,3);assert.equal(created,0);assert.equal(changes.length,0);
  button(guide,'Phiếu của tôi').props.onClick();button(guide,'Tạo phiếu').props.onClick();button(guide,'Tải hướng dẫn').props.onClick();actions+=3;
  const calls=nodes(guide).filter(n=>n.type==='a'&&String(n.props.href).startsWith('tel:')&&n.props['aria-label']?.startsWith('Gọi ')).map(n=>n.props.href.slice(4));assert.deepEqual(calls,incidentEmergencyNumbers(INCIDENT_LIFE_GUIDES[incident.id].boundary),incident.id+': call buttons follow the boundary');for(const number of calls)assert.match(number,/^11[2-5]$/);
  if(['money','late','scam','lost-documents'].includes(incident.id))assert.equal(calls.length,0,incident.id+': no call button without an emergency number');

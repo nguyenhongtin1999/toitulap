@@ -83,6 +83,7 @@ import "./fixes-aurora.css";
 import "./incident-search.css";
 import "./incident-detail-refresh.css";
 import "./incident-action-flow.css";
+import "./incident-fx.css";
 import "./health-aurora.css";
 import "./health-paper-glass.css";
 import "./health-home-cards.css";

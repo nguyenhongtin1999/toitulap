@@ -56,7 +56,7 @@ for(const incident of INCIDENTS)for(const branch of INCIDENT_PLAYBOOKS[incident.
  assert.equal(nodes(tree).filter(n=>n.props?.className==='il-route-next').length,1);
  for(let index=1;index<3;index++){const later=nodes(tree).find(n=>n.props?.id==='il-'+incident.id+'-'+branch.id+'-stage-'+index),opened={open:true};later.props.onToggle({target:opened,currentTarget:opened});actions++;tree=render();flush();noJump();}
  nodes(tree).find(n=>n.props?.className==='il-route-next').props.onClick();actions++;tree=render();flush();checkJump('result');
- assert.ok(nodes(tree).filter(n=>n.props?.className==='il-stage ip-glass').every(n=>n.props.open),'reading ahead must not close the previous stage');assert.equal(full.find(n=>n.props?.['data-il-target']==='result').props.tabIndex,-1);
+ assert.ok(nodes(tree).filter(n=>n.props?.className==='il-stage').every(n=>n.props.open),'reading ahead must not close the previous stage');assert.equal(full.find(n=>n.props?.['data-il-target']==='result').props.tabIndex,-1);
  // A later theme render or disclosure toggle must not replay an earlier jump.
  tree=render();flush();noJump();
  let first=nodes(tree).find(n=>n.props?.id==='il-'+incident.id+'-'+branch.id+'-stage-0');const closed={open:false};first.props.onToggle({target:closed,currentTarget:closed});actions++;tree=render();flush();noJump();assert.equal(nodes(tree).find(n=>n.props?.id==='il-'+incident.id+'-'+branch.id+'-stage-0').props.open,false);
