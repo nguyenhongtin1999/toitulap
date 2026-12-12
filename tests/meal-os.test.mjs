@@ -71,7 +71,8 @@ test('meal navigation shares the shell header and the application theme in both 
  const css=readFileSync(new URL('../app/meal-os.css',import.meta.url),'utf8');
  assert.doesNotMatch(component,/className="meal-head"|className="meal-back"|className="meal-title-dot"/);
  assert.match(component,/className="meal-navigation"/);
- assert.match(component,/className="meal-tools" role="group" aria-label="Công cụ Ăn uống"/);
+ assert.doesNotMatch(component,/className="meal-tools"/);
+ assert.match(component,/useAppTool\('meal'/);
  assert.match(component,/onViewChange\(next\)/);
  assert.match(page,/<MiniAppHeader app=.*onClose=\{goHome\}.*onClick=\{handleAppBack\}/);
  assert.match(page,/meal: 'Về bếp của Ăn uống'/);

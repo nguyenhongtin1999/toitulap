@@ -204,8 +204,6 @@
 
 /* Existing navigation is retained; the floating controls and dock gain tactile edges. */
 :root .iphone-shell .transport-genz-footer {padding:0 16px 11px;background:none}
-:root .iphone-shell .transport-genz-footer .transport-toolbar {gap:8px;padding:7px 0}
-:root .iphone-shell .transport-genz-footer .transport-toolbar>button {width:43px;height:43px;border:1px solid var(--tr-line);background:var(--tr-paper);color:var(--tr-label);box-shadow:0 0 0 2px var(--tr-cut),0 3px 0 #20222720}
 :root .iphone-shell .transport-genz-footer .transport-dock {gap:3px;padding:6px;border:1px solid var(--tr-line);border-radius:23px;background:var(--tr-paper);box-shadow:0 0 0 2px var(--tr-cut),0 4px 0 #20222720,0 10px 25px var(--tr-shadow)}
 :root .iphone-shell .transport-genz-footer .transport-dock>button {min-height:55px;gap:5px;padding:8px 2px;border-radius:16px;color:var(--tr-muted)}
 :root .iphone-shell .transport-genz-footer .transport-dock>button[aria-current=page] {color:#202227;background:#ffd51e;box-shadow:inset 0 0 0 1px #20222735}
@@ -229,3 +227,10 @@
 }
 html[data-reduce-motion=true] .iphone-shell :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) *, .iphone-shell[data-reduce-motion=true] :is(.transport-genz,.transport-genz-dialog,.transport-genz-footer) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 :root .iphone-shell .transport-photo-art{object-fit:contain;object-position:center}
+
+/* Search sheet: keep icon and input on one row inside life dialogs; border marks focus instead of an outline. */
+:is(.life-app,.life-editor) label.transport-search-field{display:flex}
+.transport-search-field input:focus,.transport-search-field input:focus-visible{outline:none!important;box-shadow:none!important}
+.transport-search-field:focus-within{border-color:var(--tr-blue,#2f55d4)}
+.transport-switcher>button[aria-current=page]{border-color:var(--tr-blue)}
+:is(.life-app,.life-editor) label.transport-search-field input{min-height:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;padding:6px 0}
