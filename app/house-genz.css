@@ -138,7 +138,24 @@
 .house-genz .house-find-head>strong {min-width:0;overflow:hidden;color:var(--hg-ink);font-size:.875rem;font-weight:800;letter-spacing:-.01em;text-overflow:ellipsis;white-space:nowrap}
 .house-genz .house-find-head>span {flex:none;color:var(--hg-muted);font-size:.75rem;font-weight:600}
 .house-genz .house-find-chips {display:flex;flex-wrap:wrap;gap:7px}
-.house-genz .house-find-chips>button {display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border:1px solid var(--hg-line);border-radius:999px;background:var(--hg-blue-soft);color:var(--hg-blue-label);font-size:.8125rem;font-weight:700;cursor:pointer}
+.house-genz .house-find-chips>button {--chip-bg:var(--hg-blue-soft);--chip-ink:var(--hg-blue-label);display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 13px 0 4px;border:1px solid color-mix(in srgb,var(--chip-ink) 22%,transparent);border-radius:999px;background:var(--chip-bg);color:var(--chip-ink);font-size:.8125rem;font-weight:750;cursor:pointer}
+.house-genz .house-find-chips>button>span {display:grid;width:28px;height:28px;place-items:center;border-radius:50%;background:var(--chip-ink);color:var(--chip-bg)}
+.house-genz .house-find-chips>button:active {transform:scale(.96)}
+.house-genz .house-find-chips>button[data-tone=teal] {--chip-bg:#dff4ef;--chip-ink:#1d6f60}
+.house-genz .house-find-chips>button[data-tone=blue] {--chip-bg:#e3ecff;--chip-ink:#2c4fb8}
+.house-genz .house-find-chips>button[data-tone=violet] {--chip-bg:#ece5ff;--chip-ink:#5a3fb5}
+.house-genz .house-find-chips>button[data-tone=yellow] {--chip-bg:#fff4c7;--chip-ink:#7a5600}
+.house-genz .house-find-chips>button[data-tone=coral] {--chip-bg:#ffe5df;--chip-ink:#b0402c}
+.house-genz .house-find-chips>button[data-tone=orange] {--chip-bg:#ffecd6;--chip-ink:#9a4f00}
+.house-genz .house-find-chips>button[data-tone=green] {--chip-bg:#e2f4dc;--chip-ink:#2f7a24}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-find-chips>button[data-tone=teal] {--chip-bg:#13332e;--chip-ink:#8fe3d1}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-find-chips>button[data-tone=blue] {--chip-bg:#1d2944;--chip-ink:#a9c2ff}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-find-chips>button[data-tone=violet] {--chip-bg:#2a2445;--chip-ink:#c7b6ff}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-find-chips>button[data-tone=yellow] {--chip-bg:#3a321a;--chip-ink:#ffd96a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-find-chips>button[data-tone=coral] {--chip-bg:#3d221e;--chip-ink:#ffab99}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-find-chips>button[data-tone=orange] {--chip-bg:#3c2a18;--chip-ink:#ffbf7a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .house-genz .house-find-chips>button[data-tone=green] {--chip-bg:#1f3320;--chip-ink:#9be08a}
+@media (prefers-reduced-motion:reduce) {.house-genz .house-find-chips>button:active {transform:none}}
 .house-genz .house-find-filters {display:flex;flex-wrap:wrap;gap:6px}
 .house-genz .house-find-filters>button {display:inline-flex;flex:none;align-items:center;gap:5px;min-height:34px;padding:0 9px 0 11px;border:1px solid var(--hg-line);border-radius:999px;background:transparent;color:var(--hg-ink);font-size:.8125rem;font-weight:700;cursor:pointer}
 .house-genz .house-find-filters>button>span {display:inline-grid;min-width:18px;height:18px;padding:0 5px;place-items:center;border-radius:999px;background:var(--hg-blue-soft);color:var(--hg-blue-label);font-size:.6875rem;font-weight:800}

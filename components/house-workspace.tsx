@@ -9,7 +9,7 @@ import {WardrobeScopeContext} from './wardrobe-scope';
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import Image from 'next/image';
-import {House,Images,SprayCan,Boxes,BookOpen,Bookmark,Search,Layers,X,Sun,Moon,Plus,Trash2,PackageCheck,Palette,Check,ShieldCheck,LampDesk,ChevronRight} from 'lucide-react';
+import {House,Images,SprayCan,Boxes,BookOpen,Bookmark,Search,Layers,X,Flower2,BedDouble,Lightbulb,CookingPot,KeyRound,Leaf,Sun,Moon,Plus,Trash2,PackageCheck,Palette,Check,ShieldCheck,LampDesk,ChevronRight} from 'lucide-react';
 import { BentoDock } from './bento-dock';
 import {HOUSE_APPS,HOUSE_SPACES,HOUSE_LOOKS,HOUSE_PALETTES,HOUSE_CLEAN,HOUSE_ORGANIZE,HOUSE_ESSENTIALS,HOUSE_OBJECTS,HOUSE_FIX,HOUSE_GUIDES,HOUSE_SOURCES,type HouseLook,type HouseGuide,type HousePlan} from '../content/house-catalog';
 import type {HouseTaskTarget} from '../lib/task-hub-navigation';
@@ -46,13 +46,14 @@ function RoomImage({look,priority=false}:{look:HouseLook;priority?:boolean}){ret
 
 type HouseFindKind='all'|'decor'|'guide'|'app';
 type HouseFindRow={kind:'decor'|'guide'|'app';id:string;title:string;note:string};
-const HOUSE_FIND_SUGGEST=['Ban công','Bàn làm việc','Phòng ngủ','Đèn','Bếp','Nhà thuê','Cây'];
+const HOUSE_FIND_SUGGEST:{label:string;Icon:typeof House;tone:string}[]=[{label:'Ban công',Icon:Flower2,tone:'teal'},{label:'Bàn làm việc',Icon:LampDesk,tone:'blue'},{label:'Phòng ngủ',Icon:BedDouble,tone:'violet'},{label:'Đèn',Icon:Lightbulb,tone:'yellow'},{label:'Bếp',Icon:CookingPot,tone:'coral'},{label:'Nhà thuê',Icon:KeyRound,tone:'orange'},{label:'Cây',Icon:Leaf,tone:'green'}];
+const houseFindChip=(t:typeof HOUSE_FIND_SUGGEST[number],keep:(e:{preventDefault:()=>void})=>void,onPick:(q:string)=>void)=><button type="button" key={t.label} data-tone={t.tone} onPointerDown={keep} onClick={()=>onPick(t.label)}><span aria-hidden="true"><t.Icon size={13}/></span>{t.label}</button>;
 const HOUSE_FIND_KINDS:{id:HouseFindKind;label:string}[]=[{id:'all',label:'Tất cả'},{id:'decor',label:'Decor'},{id:'guide',label:'Cẩm nang'},{id:'app',label:'Mini app'}];
 /** Gợi ý và kết quả tìm ngay dưới ô tìm kiếm của Góc sống, có lọc theo loại. Bấm gợi ý/lọc không làm mất focus ô nhập. */
 function HouseFind({query,kind,limit,guides,onKind,onMore,onPick,onOpen}:{query:string;kind:HouseFindKind;limit:number;guides:HouseGuide[];onKind:(k:HouseFindKind)=>void;onMore:()=>void;onPick:(q:string)=>void;onOpen:(r:HouseFindRow)=>void}){
  const keep=(e:{preventDefault:()=>void})=>e.preventDefault();
  const q=query.trim();
- if(!q)return <section className="house-find" aria-label="Gợi ý tìm nhanh"><div className="house-find-head"><strong>Gợi ý tìm nhanh</strong><span>Gõ không dấu cũng được</span></div><div className="house-find-chips">{HOUSE_FIND_SUGGEST.map(t=><button type="button" key={t} onPointerDown={keep} onClick={()=>onPick(t)}><Search size={13} aria-hidden="true"/>{t}</button>)}</div></section>;
+ if(!q)return <section className="house-find" aria-label="Gợi ý tìm nhanh"><div className="house-find-head"><strong>Gợi ý tìm nhanh</strong><span>Gõ không dấu cũng được</span></div><div className="house-find-chips">{HOUSE_FIND_SUGGEST.map(t=>houseFindChip(t,keep,onPick))}</div></section>;
  const all=searchHouse(q,HOUSE_LOOKS,guides,HOUSE_APPS) as HouseFindRow[];
  const count=(k:HouseFindKind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
  const active=kind!=='all'&&count(kind)===0?'all':kind,rows=active==='all'?all:all.filter(r=>r.kind===active),shown=rows.slice(0,limit);
@@ -64,7 +65,7 @@ function HouseFind({query,kind,limit,guides,onKind,onMore,onPick,onOpen}:{query:
    <span className="house-find-thumb" data-kind={r.kind}>{l?<img src={l.image} alt="" width={96} height={72} loading="lazy" decoding="async" draggable={false}/>:AppIcon?<AppIcon size={19}/>:<BookOpen size={19}/>}</span>
    <span className="house-find-text"><small data-kind={r.kind}>{r.kind==='decor'?'Decor':r.kind==='guide'?'Cẩm nang':'Mini app'}{l?' · '+l.room:g?.category?' · '+g.category:''}</small><strong>{r.title}</strong><span>{r.note}</span></span>
    <ChevronRight size={16} aria-hidden="true"/></button></li>;})}</ul>
-  :<div className="house-find-empty"><strong>Chưa thấy kết quả cho “{q}”</strong><p>Thử từ ngắn hơn, hoặc chọn một gợi ý:</p><div className="house-find-chips">{HOUSE_FIND_SUGGEST.slice(0,4).map(t=><button type="button" key={t} onPointerDown={keep} onClick={()=>onPick(t)}><Search size={13} aria-hidden="true"/>{t}</button>)}</div></div>}
+  :<div className="house-find-empty"><strong>Chưa thấy kết quả cho “{q}”</strong><p>Thử từ ngắn hơn, hoặc chọn một gợi ý:</p><div className="house-find-chips">{HOUSE_FIND_SUGGEST.slice(0,4).map(t=>houseFindChip(t,keep,onPick))}</div></div>}
   {rows.length>shown.length&&<button type="button" className="house-find-more" onPointerDown={keep} onClick={onMore}>Xem thêm {Math.min(6,rows.length-shown.length)} kết quả</button>}
  </section>;
 }

@@ -13,6 +13,7 @@ test('Nhà ở: bỏ nút Tìm và Trung tâm điều khiển nổi; nút Chuy�
  assert.doesNotMatch(s,/house-search-launch/);
  assert.match(s,/function HouseFind\(/);
  assert.match(s,/role="group" aria-label="Lọc tìm kiếm"/);
- assert.match(s,/const HOUSE_FIND_SUGGEST=\[/);
+ assert.match(s,/const HOUSE_FIND_SUGGEST:\{label:string;Icon:typeof House;tone:string\}\[\]=\[/);
+ for(const tone of ['teal','blue','violet','yellow','coral','orange','green'])assert.match(s,new RegExp(`tone:'${tone}'`));
  assert.match(s,/label:'Tất cả'\},\{id:'decor',label:'Decor'\},\{id:'guide',label:'Cẩm nang'\},\{id:'app',label:'Mini app'\}/);
 });
