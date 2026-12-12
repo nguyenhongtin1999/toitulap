@@ -7830,6 +7830,17 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .calendar-widget .mini-suggest-card[data-kind=idea] { border: 1px dashed rgba(44,120,230,.38); background: rgba(236,246,255,.66); box-shadow: none; }
 .calendar-widget .mini-suggest-card[data-kind=idea] > small { color: #2a62c4; }
 .calendar-widget .mini-suggest-card[data-kind=idea] .mini-suggest-icon { background: linear-gradient(145deg,#7cc2ff,#3d8bf2); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(44,120,230,.22); }
+.calendar-widget .mini-suggest-card[data-tone=coral] .mini-suggest-icon { background: linear-gradient(145deg,#ff9f8f,#f0563f); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(240,86,63,.24); }
+.calendar-widget .mini-suggest-card[data-tone=mint] .mini-suggest-icon { background: linear-gradient(145deg,#6fe0b4,#1fa874); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(31,168,116,.24); }
+.calendar-widget .mini-suggest-card[data-tone=violet] .mini-suggest-icon { background: linear-gradient(145deg,#b79bff,#7a52ee); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(122,82,238,.24); }
+.calendar-widget .mini-suggest-card[data-tone=yellow] .mini-suggest-icon { background: linear-gradient(145deg,#ffe066,#ffb81f); color: #4a3200; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 3px 8px rgba(214,150,0,.22); }
+.calendar-widget .mini-suggest-card[data-tone=pink] .mini-suggest-icon { background: linear-gradient(145deg,#ff9ccf,#e94a9a); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(233,74,154,.24); }
+.calendar-widget .mini-suggest-card[data-tone=orange] .mini-suggest-icon { background: linear-gradient(145deg,#ffc074,#f5821f); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(245,130,31,.24); }
+.calendar-widget .mini-suggest-card[data-tone=indigo] .mini-suggest-icon { background: linear-gradient(145deg,#8ea2ff,#4a5bd8); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 8px rgba(74,91,216,.24); }
+.calendar-widget .mini-suggest-card[data-kind=idea] .mini-suggest-row { animation: mini-suggest-in 380ms cubic-bezier(.22,.75,.2,1); }
+@keyframes mini-suggest-in { from { opacity: 0; transform: translate3d(0,5px,0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .calendar-widget .mini-suggest-card[data-kind=idea] .mini-suggest-row { animation: none; } }
+html[data-reduce-motion="true"] .calendar-widget .mini-suggest-card[data-kind=idea] .mini-suggest-row { animation: none; }
 .calendar-widget .mini-suggest-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .calendar-widget .mini-suggest-card:active { transform: scale(.97); }
 @media (hover: hover) { .calendar-widget .mini-suggest-card:hover { background: rgba(255,255,255,.9); } .calendar-widget .mini-suggest-card[data-kind=idea]:hover { background: rgba(236,246,255,.9); } }

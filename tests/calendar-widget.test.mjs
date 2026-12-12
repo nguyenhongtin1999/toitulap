@@ -27,6 +27,19 @@ test('Lịch nhỏ đời sống luôn có hai thẻ: mốc gần nhất và g�
  const {readFileSync}=await import('node:fs');
  const page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8');
  assert.match(page,/className="mini-suggest-card" data-kind="mark"/);
- assert.match(page,/className="mini-suggest-card" data-kind="idea"/);
+ assert.match(page,/<CalendarIdeaCard onOpen=/);
  assert.doesNotMatch(page,/mini-reminder-list/);
+});
+
+test('Gợi ý hôm nay tự chuyển, mỗi gợi ý một màu, không mở đầu bằng "Dọn một điểm chạm"',async()=>{
+ const {CALENDAR_IDEAS}=await import('../lib/calendar-widget.mjs');
+ const {readFileSync}=await import('node:fs');
+ assert.ok(CALENDAR_IDEAS.length>=6);
+ assert.notEqual(CALENDAR_IDEAS[0].title,'Dọn một điểm chạm');
+ assert.equal(new Set(CALENDAR_IDEAS.map(i=>i.tone)).size,CALENDAR_IDEAS.length);
+ const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8');
+ for(const {tone} of CALENDAR_IDEAS.filter(i=>i.tone!=='blue'))assert.match(css,new RegExp(`\\.mini-suggest-card\\[data-tone=${tone}\\] \\.mini-suggest-icon`));
+ const card=readFileSync(new URL('../components/calendar-idea-card.tsx',import.meta.url),'utf8');
+ assert.match(card,/setInterval/);assert.match(card,/clearInterval/);
+ for(const {icon} of CALENDAR_IDEAS)assert.match(card,new RegExp(`${icon}:`));
 });
