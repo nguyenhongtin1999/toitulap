@@ -87,7 +87,7 @@ view=render({0:filtered,4:'browse'});assert.equal(text(nodes(view.tree).find(n=>
 view=render({4:'browse'}, {},{},false);assert.equal(find(view.tree,'Thêm dự định cho Sức khoẻ').props.disabled,true);assert.match(view.html,/Đang đọc bản lưu/);
 // Contextual chip counts include only the selected source and query, across each state.
 records=[task({id:'wait-match',text:'Hẹn buổi khám',hub:{stage:'waiting',app:'health',waitingFor:'Chờ lịch',updatedAt:at}}),task({id:'done-match',text:'Hẹn tái khám',done:true}),task({id:'other-source',text:'Hẹn chuyển khoản',hub:{stage:'doing',app:'money',waitingFor:'',updatedAt:at}})];
-view=render({0:{...basic,app:'health',query:'hen'}});let rail=nodes(view.tree).find(n=>n.props?.['aria-label']==='Lọc trạng thái');assert.ok(rail);for(const label of ['Còn giữ1','Đang chờ1','Đã xong1','Đang dở0','Dự định0'])assert.ok(text(rail).includes(label),label);assert.match(text(nodes(view.tree).find(n=>n.props?.className==='th-stats')),/Đang dở/);
+view=render({0:{...basic,app:'health',query:'hen'}});let rail=nodes(view.tree).find(n=>n.props?.['aria-label']==='Lọc trạng thái');assert.ok(rail);for(const label of ['Còn giữ1','Đang chờ1','Đã xong1','Đang dở0','Dự định0'])assert.ok(text(rail).includes(label),label);assert.match(text(nodes(view.tree).find(n=>n.props?.className==='th-stats')),/Quá hạn.*Hôm nay.*Đang chờ/);
 // Persist loaded pages, wait for native sources, then restore the retained route position once.
 records=Array.from({length:28},(_,i)=>task({id:'return-'+i,text:'Việc giữ '+i}));const pageBefore=JSON.stringify(records),pageWrites=writes,retained={...basic,app:'health',visibleLimit:24};const remembered:{value?:HubSession}={};
 const oldWindow=(globalThis as any).window,oldDocument=(globalThis as any).document,frames=new Map<number,()=>void>();let frameId=0,position=0;
@@ -192,35 +192,33 @@ try{
  view=render(dirtyState, {},{},true,backProps,dirtyRefs);cleanup=mountBackEffects(view);registration.action!();actions++;assert.equal(state(5),false);assert.ok(state(3));assert.equal(state(0).app,'health');cleanup.forEach(stop=>stop());assert.equal(registration.action,null,'unmount clears the registered shell action');
  assert.equal(JSON.stringify(records),backRecords);assert.equal(writes,backWrites,'returning and closing a draft never writes source data');
 }finally{frames.clear();(globalThis as any).window=oldWindow;(globalThis as any).document=oldDocument;}
-// Recommendations are real retained work, explain why, and use the same guarded source/detail opening.
-records=[task({id:'suggest-working',text:'Việc mình muốn tiếp tục',hub:{stage:'doing',app:'health',waitingFor:'',updatedAt:at}}),task({id:'suggest-review',text:'Mốc mình đã ghi để xem lại',dueOn:shiftDay(localDay(),-1),hub:{stage:'waiting',app:'laundry',waitingFor:'Chờ tiệm',updatedAt:at}}),task({id:'suggest-idea',text:'Dự định để sau một bước'}),task({id:'suggest-plan',text:'Kế hoạch trong tuần',dueOn:shiftDay(localDay(),3)}),task({id:'suggest-later',text:'Một dự định khác'})];
-const suggestedLife={values:{pantry:{...emptyPantry(),meals:[{id:'suggested-meal',title:'Bữa mình đã chọn cho ngày mai',day:shiftDay(localDay(),1),status:'planned',slot:'trua',ingredients:'',note:''}]}}};
-const suggestionSnapshot=JSON.stringify({records,suggestedLife}),suggestionWrites=writes;
-view=render({},suggestedLife);const suggestions=nodes(view.tree).find(node=>node.props?.['aria-labelledby']==='th-recommendations-title');assert.ok(suggestions);assert.match(text(suggestions),/Đề xuất cho bạn/);assert.doesNotMatch(view.html,/Mốc cần xem/);assert.equal(nodes(suggestions).filter(node=>node.props?.['data-recommendation-id']).length,5);assert.match(text(suggestions),/Xem lại mốc đã qua/);assert.match(text(suggestions),/Chuẩn bị cho ngày mai/);assert.match(text(suggestions),/Tiếp tục việc đang dở/);
-click(view.tree,'Xem đề xuất: Việc mình muốn tiếp tục');assert.equal(state(2),'task:suggest-working');
-view=render({},suggestedLife);click(view.tree,'Xem đề xuất: Bữa mình đã chọn cho ngày mai');assert.deepEqual(events.sources.at(-1),{app:'meal',kind:'meal',recordId:'suggested-meal',view:'plan'});assert.equal(JSON.stringify({records,suggestedLife}),suggestionSnapshot);assert.equal(writes,suggestionWrites);
-// The compact strip has no page controls; swiping still updates the visible position.
-const motionWindow=(globalThis as any).window,motionDocument=(globalThis as any).document;
-let carouselPage:{key:string;index:number};
-try{
- (globalThis as any).window={setInterval:()=>1,clearInterval(){},addEventListener(){},removeEventListener(){}};
- (globalThis as any).document={addEventListener(){},removeEventListener(){}};
- const recommendationRail=nodes(view.tree).find(node=>node.props?.id==='th-recommendation-rail'),railElement={children:Array.from({length:5},(_,i)=>({offsetLeft:9+i*294})),clientWidth:286,scrollLeft:0};
- assert.equal(nodes(view.tree).some(node=>node.props?.['aria-label']==='Chọn gợi ý'),false,'the dot navigation bar is removed');
- railElement.scrollLeft=1176;recommendationRail.props.onScroll({currentTarget:railElement});carouselPage=state(10);assert.equal(carouselPage.index,4);
- view=render({10:carouselPage},suggestedLife);const position=nodes(view.tree).find(node=>node.props?.className==='th-recommendation-position');assert.equal(text(position),'5 / 5');assert.equal(position.props['aria-live'],'off','automatic rotation does not repeatedly announce the counter');
- const returning=nodes(view.tree).find(node=>node.props?.id==='th-recommendation-rail');
- railElement.scrollLeft=99999;returning.props.onScroll({currentTarget:railElement});assert.equal(state(10).index,4,'rubber-band overscroll cannot select a non-existent page');
- view=render({0:{...basic,app:'health'},10:carouselPage},suggestedLife);const cleanups=view.effects.map(effect=>effect());const resetPage=state(10);for(const cleanup of cleanups)if(typeof cleanup==='function')cleanup();
- view=render({10:resetPage},suggestedLife);assert.equal(text(nodes(view.tree).find(node=>node.props?.className==='th-recommendation-position')),'1 / 5','returning from a filtered view matches the remounted strip position');
- assert.equal(JSON.stringify({records,suggestedLife}),suggestionSnapshot);assert.equal(writes,suggestionWrites,'paging suggestions does not change source work');
-}finally{(globalThis as any).window=motionWindow;(globalThis as any).document=motionDocument;}
-assert.doesNotMatch(view.html,/Cuộn ngang để xem/);
-assert.equal(nodes(view.tree).some(node=>node.props?.className==='th-rotation-toggle'),false,'rotation has no play or pause button');
-assert.equal(nodes(view.tree).some(node=>node.props?.className==='th-library-next'),false,'the global next-card button is removed');
-for(const context of [{...basic,query:'việc'},{...basic,app:'health'},{...basic,filter:'done'},{...basic,sort:'date'}]){view=render({0:context},suggestedLife);assert.equal(nodes(view.tree).some(node=>node.props?.['aria-labelledby']==='th-recommendations-title'),false,'explicit searches and filtered views retain their own results');}
-records=[task({id:'only-intention',text:'Dự định chưa chọn ngày'})];view=render({10:carouselPage!});assert.match(view.html,/Thử bắt đầu một dự định/);assert.equal(text(nodes(view.tree).find(node=>node.props?.className==='th-recommendation-position')),'1 / 1');assert.equal(nodes(view.tree).some(node=>node.props?.['aria-label']==='Chọn gợi ý'),false,'a changed result set starts at its first page and a single suggestion needs no page controls');assert.equal(nodes(view.tree).some(node=>node.props?.className==='th-rotation-toggle'),false,'one suggestion needs no rotation control');
-records=[task({id:'only-waiting',hub:{stage:'waiting',app:'health',waitingFor:'Chờ phản hồi',updatedAt:at}})];view=render();assert.equal(nodes(view.tree).some(node=>node.props?.['data-recommendation-id']),false,'undated waiting work is not presented as actionable');
+// The Hôm nay strip lists only overdue and due-today work, oldest first, without moving on its own.
+const yesterday=shiftDay(localDay(),-1),twoDaysAgo=shiftDay(localDay(),-2);
+records=[task({id:'due-working',text:'Việc mình muốn tiếp tục',dueOn:localDay(),hub:{stage:'doing',app:'health',waitingFor:'',updatedAt:at}}),task({id:'due-review',text:'Mốc mình đã ghi để xem lại',dueOn:yesterday,hub:{stage:'waiting',app:'laundry',waitingFor:'Chờ tiệm',updatedAt:at}}),task({id:'due-old',text:'Gửi lại giấy hẹn',dueOn:twoDaysAgo}),task({id:'due-plan',text:'Kế hoạch trong tuần',dueOn:shiftDay(localDay(),3)}),task({id:'due-later',text:'Một dự định khác'})];
+const dueLife={values:{pantry:{...emptyPantry(),meals:[{id:'due-meal',title:'Bữa mình đã chọn cho hôm nay',day:localDay(),status:'planned',slot:'trua',ingredients:'',note:''}]}}};
+const dueSnapshot=JSON.stringify({records,dueLife}),dueWrites=writes;
+view=render({},dueLife);let strip=nodes(view.tree).find(node=>node.props?.['aria-labelledby']==='th-today-title');assert.ok(strip);assert.match(text(strip),/Hôm nay/);
+const rows=nodes(strip).filter(node=>node.type==='li');assert.equal(rows.length,3,'at most three rows');
+assert.deepEqual(rows.map(row=>text(nodes(row).find(n=>n.props?.className==='th-today-open'))).map(value=>value.split('Quá')[0].split('Hôm nay')[0].split('Xem lại')[0]),['Gửi lại giấy hẹn','Mốc mình đã ghi để xem lại','Việc mình muốn tiếp tục'],'oldest overdue first');
+assert.match(text(rows[0]),/Quá hạn 2 ngày/);assert.match(text(rows[1]),/Quá mốc 1 ngày/,'waiting work uses a review date');assert.match(text(rows[2]),/Hôm nay/);
+assert.match(text(strip),/2 quá hạn · 2 đến hạn/);find(strip,'Còn 1 việc có hạn đến hôm nay · Xếp theo ngày');
+assert.equal(nodes(view.tree).some(node=>node.props?.id==='th-recommendation-rail'||node.props?.className==='th-recommendation-position'),false,'no auto-rotating suggestion strip');
+assert.match(text(nodes(view.tree).find(n=>n.props?.className==='th-stats')),/02Quá hạn02Hôm nay01Đang chờ/);
+click(view.tree,'Xem việc hôm nay: Việc mình muốn tiếp tục');assert.equal(state(2),'task:due-working');
+view=render({},dueLife);click(view.tree,'Còn 1 việc có hạn đến hôm nay · Xếp theo ngày');assert.equal(state(0).sort,'date');
+assert.equal(JSON.stringify({records,dueLife}),dueSnapshot);assert.equal(writes,dueWrites,'reading the strip changes no work');
+// Native source work in the strip opens its source and has no completion shortcut.
+view=render({},dueLife);assert.equal(nodes(view.tree).some(n=>n.props?.['aria-label']==='Đánh dấu xong: Bữa mình đã chọn cho hôm nay'),false);
+// Own one-step work completes from the strip or its card, with a single undo notice.
+const noticesBefore=events.notices.length;view=render({},dueLife);click(view.tree,'Đánh dấu xong: Gửi lại giấy hẹn');assert.equal(records.find(r=>r.id==='due-old')!.done,true);assert.equal(events.notices.length,noticesBefore,'no second toast while the inline notice shows');const quickUndo=state(6);assert.ok(quickUndo);assert.equal(state(10),'Đã ghi nhận hoàn thành.');
+view=render({6:quickUndo,10:'Đã ghi nhận hoàn thành.'},dueLife);const toast=nodes(view.tree).find(n=>n.props?.className==='th-undo-toast');assert.ok(toast);assert.match(text(toast),/Đã ghi nhận hoàn thành/);click(toast,'Hoàn tác');assert.equal(records.find(r=>r.id==='due-old')!.done,false);assert.equal(state(6),null);
+view=render({},dueLife);const card=nodes(view.tree).find(n=>n.type==='article'&&n.props['data-entry-id']==='task:due-plan');assert.ok(card);assert.equal(card.props['data-quick'],true);click(card,'Đánh dấu xong: Kế hoạch trong tuần');assert.equal(records.find(r=>r.id==='due-plan')!.done,true);
+const overdueCard=nodes(render({},dueLife).tree).find(n=>n.type==='article'&&n.props['data-entry-id']==='task:due-review');assert.equal(overdueCard.props['data-due'],'overdue');assert.match(text(overdueCard),/Quá mốc 1 ngày/);
+// A dialog hides the inline notice, so its actions keep the app toast.
+const dialogEntry=collectTaskHub({items:records,values:{},at}).find(e=>e.id==='task:due-later')!;view=render({2:dialogEntry.id});const toastsBefore=events.notices.length;click(view.tree,'Hoàn thành Một dự định khác');assert.equal(events.notices.length,toastsBefore+1);view=render({2:dialogEntry.id,6:state(6),10:state(10)});assert.equal(nodes(view.tree).some(n=>n.props?.className==='th-undo-toast'),false,'the notice waits until the dialog closes');
+for(const context of [{...basic,query:'việc'},{...basic,app:'health'},{...basic,filter:'done'}]){view=render({0:context},dueLife);assert.equal(nodes(view.tree).some(node=>node.props?.['aria-labelledby']==='th-today-title'),false,'explicit searches and filtered views retain their own results');}
+records=[task({id:'only-waiting',hub:{stage:'waiting',app:'health',waitingFor:'Chờ phản hồi',updatedAt:at}})];view=render();assert.equal(nodes(view.tree).some(node=>node.props?.['aria-labelledby']==='th-today-title'),false,'undated waiting work is not presented as due');
+assert.equal(find(view.tree,'Quá hạn: 0').props.disabled,true);assert.equal(find(view.tree,'Đang chờ: 1').props.disabled,false);click(view.tree,'Đang chờ: 1');assert.equal(state(0).filter,'waiting');
 console.log(`Task hub: ${renders} semantic renders and ${actions} actions verified; native source data remains owned by its mini app.`);
 
 // The amount on the prominent native card is the same debt as its detail line.

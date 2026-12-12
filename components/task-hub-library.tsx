@@ -22,10 +22,10 @@ import {walletLineRemaining} from '../lib/wallet-ledger.mjs';
 import {DOSSIER_STAGES,dossierProgress} from '../lib/papers-os.mjs';
 import {PET_AWAY_CHECKS} from '../lib/pet-care.mjs';
 import {HOME_PLANS,PACK_STATES,type LifeValues} from '../lib/life-tools';
-import {HUB_APP_NAMES,HUB_STAGE_NAMES,hubDateLabel,type HubEntry,type HubExtras} from '../lib/task-hub';
+import {HUB_APP_NAMES,HUB_STAGE_NAMES,hubDateLabel,hubDue,hubQuickRecord,type HubEntry,type HubExtras} from '../lib/task-hub';
 
 type SourceValues=Partial<LifeValues>;
-type CardProps={entry:HubEntry;values:SourceValues;extras:HubExtras;today:string;onOpen:()=>void};
+type CardProps={entry:HubEntry;values:SourceValues;extras:HubExtras;today:string;onOpen:()=>void;onComplete?:(entry:HubEntry)=>void};
 type PreviewLine={id:string;label:string;meta?:string;done?:boolean};
 
 function Lines({items}:{items:PreviewLine[]}){
@@ -44,12 +44,12 @@ function Progress({entry,unit='mục'}:{entry:HubEntry;unit?:string}){
  return <span className="th-record-progress"><span role="progressbar" aria-label={'Tiến độ '+entry.title} aria-valuenow={done} aria-valuemin={0} aria-valuemax={entry.total}><i style={{width:done/entry.total*100+'%'}}/></span><small>{done}/{entry.total} {unit}</small></span>;
 }
 
-function RecordCard({entry,today,onOpen,kind,label,lead,children,note,unit,action}:{entry:HubEntry;today:string;onOpen:()=>void;kind:string;label:string;lead?:ReactNode;children?:ReactNode;note?:string;unit?:string;action?:string}){
- const description=note===undefined?entry.detail:note;
- return <SourceContentCard kind={kind} label={label} status={HUB_STAGE_NAMES[entry.stage]} title={entry.title} lead={lead} note={description} onOpen={onOpen} ariaLabel={(entry.records?'Xem việc: ':'Mở '+HUB_APP_NAMES[entry.link.app]+': ')+entry.title} entryId={entry.id} app={entry.app} stage={entry.stage} footer={<>
+function RecordCard({entry,today,onOpen,onComplete,kind,label,lead,children,note,unit,action}:{entry:HubEntry;today:string;onOpen:()=>void;onComplete?:(entry:HubEntry)=>void;kind:string;label:string;lead?:ReactNode;children?:ReactNode;note?:string;unit?:string;action?:string}){
+ const description=note===undefined?entry.detail:note,due=hubDue(entry,today),quick=onComplete&&hubQuickRecord(entry);
+ return <SourceContentCard kind={kind} label={label} status={HUB_STAGE_NAMES[entry.stage]} due={due} extra={quick?<button type="button" className="th-quick-done" aria-label={'Đánh dấu xong: '+entry.title} onClick={()=>onComplete!(entry)}><span aria-hidden="true"><Check size={13}/></span>Xong</button>:undefined} title={entry.title} lead={lead} note={description} onOpen={onOpen} ariaLabel={(entry.records?'Xem việc: ':'Mở '+HUB_APP_NAMES[entry.link.app]+': ')+entry.title} entryId={entry.id} app={entry.app} stage={entry.stage} footer={<>
    {entry.waitingFor&&<span className="th-record-wait"><Clock3 size={13}/><span>Chờ: {entry.waitingFor}</span></span>}
    <Progress entry={entry} unit={unit}/>
-   <span className="th-record-footer">{entry.dueOn&&<span data-past={entry.dueOn<today&&entry.stage!=='done'||undefined}><CalendarDays size={12}/>{hubDateLabel(entry.dueOn,today)}</span>}<strong>{action||(entry.records?'Xem việc':'Mở '+HUB_APP_NAMES[entry.link.app])}<ArrowUpRight size={14}/></strong></span>
+   <span className="th-record-footer">{entry.dueOn&&!due&&<span data-past={entry.dueOn<today&&entry.stage!=='done'||undefined}><CalendarDays size={12}/>{hubDateLabel(entry.dueOn,today)}</span>}<strong>{action||(entry.records?'Xem việc':'Mở '+HUB_APP_NAMES[entry.link.app])}<ArrowUpRight size={14}/></strong></span>
   </>}>{children}</SourceContentCard>;
 }
 
@@ -118,7 +118,7 @@ function SourceWorkCard(props:CardProps){
  const {entry,values,extras}=props,base={entry,today:props.today,onOpen:props.onOpen};
  if(entry.records){
   const plan=entry.records.length>1;
-  return <RecordCard {...base} kind={plan?'steps':'note'} label={plan?'Kế hoạch · '+entry.records.length+' bước':entry.stage==='intention'?'Dự định tự ghi':'Việc tự ghi'} unit="bước" lead={<span className="th-note-fold" aria-hidden="true"><FileText size={22}/></span>} note={entry.waitingFor?'':entry.detail}>
+  return <RecordCard {...base} onComplete={props.onComplete} kind={plan?'steps':'note'} label={plan?'Kế hoạch · '+entry.records.length+' bước':entry.stage==='intention'?'Dự định tự ghi':'Việc tự ghi'} unit="bước" lead={<span className="th-note-fold" aria-hidden="true"><FileText size={22}/></span>} note={entry.waitingFor?'':entry.detail}>
    {plan&&<Lines items={entry.records.slice(0,3).map(record=>({id:record.id,label:record.text,done:record.done}))}/>}
   </RecordCard>;
  }
@@ -184,7 +184,7 @@ function moveRail(button:HTMLButtonElement,direction:number){
  rail.scrollBy({left:direction*Math.max(rail.clientWidth*.85,180),behavior:reduced?'auto':'smooth'});
 }
 
-export function TaskHubLibrary({entries,values,extras,today,focused,limit,contextKey,railOffsets,onRailScroll,onOpen,onSource,renderAppIcon}:{entries:HubEntry[];values:SourceValues;extras:HubExtras;today:string;focused:boolean;limit:number;contextKey:string;railOffsets:Record<string,number>;onRailScroll:(app:string,left:number)=>void;onOpen:(entry:HubEntry)=>void;onSource:(app:string)=>void;renderAppIcon:(id:string,size?:'small'|'regular')=>ReactNode}){
+export function TaskHubLibrary({entries,values,extras,today,focused,limit,contextKey,railOffsets,onRailScroll,onOpen,onComplete,onSource,renderAppIcon}:{entries:HubEntry[];values:SourceValues;extras:HubExtras;today:string;focused:boolean;limit:number;contextKey:string;railOffsets:Record<string,number>;onRailScroll:(app:string,left:number)=>void;onOpen:(entry:HubEntry)=>void;onComplete?:(entry:HubEntry)=>void;onSource:(app:string)=>void;renderAppIcon:(id:string,size?:'small'|'regular')=>ReactNode}){
  const groups=new Map<string,HubEntry[]>();
  for(const entry of entries){const group=groups.get(entry.app);if(group)group.push(entry);else groups.set(entry.app,[entry]);}
  if(!entries.length)return null;
@@ -196,8 +196,8 @@ export function TaskHubLibrary({entries,values,extras,today,focused,limit,contex
     <header className="th-shelf-heading"><span className="th-shelf-glyph" aria-hidden="true">{renderAppIcon(app,'small')}</span><div><h4 id={'th-source-title-'+app} tabIndex={-1}>{HUB_APP_NAMES[app]}</h4><span>{items.length} {unit} đang giữ</span></div>{focused?<button type="button" className="th-shelf-all" onClick={()=>onSource('all')}><ArrowLeft size={13}/>Mọi nguồn</button>:<button type="button" className="th-shelf-all" aria-label={'Xem '+items.length+' mục của '+HUB_APP_NAMES[app]} onClick={()=>onSource(app)}>Xem tất cả<ArrowUpRight size={13}/></button>}
      {!focused&&shown.length>1&&<span className="th-rail-navigation"><button type="button" data-rail-previous aria-label={'Cuộn thẻ '+HUB_APP_NAMES[app]+' về trước'} aria-controls={railId} disabled={(railOffsets[app]||0)<2} onClick={event=>moveRail(event.currentTarget,-1)}><ChevronLeft size={14}/></button><button type="button" data-rail-next aria-label={'Cuộn thẻ '+HUB_APP_NAMES[app]+' tiếp theo'} aria-controls={railId} onClick={event=>moveRail(event.currentTarget,1)}><ChevronRight size={14}/></button></span>}
     </header>
-    <div className={focused?'th-library-grid':'th-source-rail'} id={railId} data-source-rail={!focused||undefined} role="region" aria-label={'Việc từ '+HUB_APP_NAMES[app]} tabIndex={focused||shown.length<2?undefined:0} ref={node=>{if(!node||focused)return;if(!node.dataset.positioned){node.scrollLeft=railOffsets[app]||0;node.dataset.positioned='true';}updateRailButtons(node);}} onScroll={focused?undefined:(event:UIEvent<HTMLDivElement>)=>{onRailScroll(app,event.currentTarget.scrollLeft);updateRailButtons(event.currentTarget);}}>
-     {shown.map(entry=><div className="th-library-item" key={entry.id}><SourceWorkCard entry={entry} values={values} extras={extras} today={today} onOpen={()=>onOpen(entry)}/></div>)}
+    <div className={focused?'th-library-grid':'th-source-rail'} id={railId} data-source-rail={!focused||undefined} role="region" aria-label={'Việc từ '+HUB_APP_NAMES[app]} tabIndex={focused||shown.length<2?undefined:0} ref={node=>{if(!node||focused)return;const first=shown[0]?.id||'';if(!node.dataset.positioned){node.scrollLeft=railOffsets[app]||0;node.dataset.positioned='true';}else if(node.dataset.first!==first&&node.scrollLeft){node.scrollLeft=0;onRailScroll(app,0);}node.dataset.first=first;updateRailButtons(node);}} onScroll={focused?undefined:(event:UIEvent<HTMLDivElement>)=>{onRailScroll(app,event.currentTarget.scrollLeft);updateRailButtons(event.currentTarget);}}>
+     {shown.map(entry=><div className="th-library-item" key={entry.id}><SourceWorkCard entry={entry} values={values} extras={extras} today={today} onOpen={()=>onOpen(entry)} onComplete={onComplete}/></div>)}
     </div>
     {!focused&&items.length>shown.length&&<button type="button" className="th-shelf-more" onClick={()=>onSource(app)}>Còn {items.length-shown.length} mục khác trong {HUB_APP_NAMES[app]}<ChevronRight size={13}/></button>}
    </section>;

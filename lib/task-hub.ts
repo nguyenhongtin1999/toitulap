@@ -193,3 +193,27 @@ export function recommendHubEntries(entries:HubEntry[],today:string):{entry:HubE
  return candidates.filter(({entry})=>{if(seen.has(entry.id))return false;seen.add(entry.id);return true;}).slice(0,5).map(({entry,reason})=>({entry,reason}));
 }
 
+
+const ACTIVE_STAGES:HubStage[]=['doing','intention','waiting'];
+const dayGap=(from:string,to:string)=>Math.round((Date.parse(to+'T12:00:00Z')-Date.parse(from+'T12:00:00Z'))/86_400_000);
+export type HubDue={tone:'overdue'|'today';label:string;days:number};
+/** Mốc đã qua hoặc đúng hôm nay của một việc còn giữ. Việc đang chờ dùng chữ "mốc xem lại" thay cho "hạn". */
+export function hubDue(entry:{dueOn:string;stage:HubStage},today:string):HubDue|null{
+ if(!validDay(entry.dueOn)||!ACTIVE_STAGES.includes(entry.stage))return null;
+ const waiting=entry.stage==='waiting';
+ if(entry.dueOn===today)return {tone:'today',label:waiting?'Xem lại hôm nay':'Hôm nay',days:0};
+ if(entry.dueOn>today)return null;
+ const days=dayGap(entry.dueOn,today);
+ return {tone:'overdue',label:(waiting?'Quá mốc ':'Quá hạn ')+days+' ngày',days};
+}
+/** Việc quá hạn trước (lâu nhất trước), rồi việc đến hạn hôm nay; giữ thứ tự sẵn có khi cùng ngày. */
+export function hubDueEntries(entries:HubEntry[],today:string):HubEntry[]{
+ return entries.map((entry,index)=>({entry,index,due:hubDue(entry,today)})).filter(row=>row.due).sort((a,b)=>a.entry.dueOn.localeCompare(b.entry.dueOn)||a.index-b.index).map(row=>row.entry);
+}
+export function hubDueCounts(entries:HubEntry[],today:string){
+ let overdue=0,dueToday=0;
+ for(const entry of entries){const due=hubDue(entry,today);if(due?.tone==='overdue')overdue++;else if(due?.tone==='today')dueToday++;}
+ return {overdue,today:dueToday};
+}
+/** Việc tự ghi một bước, còn mở: được đánh dấu xong ngay trên thẻ. */
+export const hubQuickRecord=(entry:HubEntry)=>entry.records?.length===1&&ACTIVE_STAGES.includes(entry.stage)&&!entry.records[0].done&&!entry.records[0].archivedAt&&!entry.records[0].deletedAt?entry.records[0]:null;

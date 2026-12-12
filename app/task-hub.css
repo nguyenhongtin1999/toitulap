@@ -165,3 +165,38 @@
  .task-hub .th-filters .task-choice-rail{padding-right:13px}
  .th-source-grid{gap:12px 5px}
 }
+/* Rà soát Việc 12/2026: dải Hôm nay, số liệu hạn, lời báo hoàn tác, nút Xong trên thẻ. */
+.task-hub .th-stats>button:disabled{opacity:.62;cursor:default}
+.task-hub .th-stats>button[data-alert] .th-stat-value{color:#ffd76a}
+.task-hub .th-today{margin-bottom:12px;padding:12px 10px 8px;border:1px solid #f1d2b4;border-radius:20px;background:#fff6ec;box-shadow:var(--th-shadow)}
+.task-hub .th-today-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px}
+.task-hub .th-today-heading h4{display:flex;align-items:center;gap:6px;margin:0;color:#8a4a12;font-size:14px;font-weight:820;outline:0}
+.task-hub .th-today-heading small{color:#9b6433;font-size:11px;font-weight:700}
+.task-hub .th-today ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.task-hub .th-today li{display:flex;align-items:center;gap:8px;min-width:0;padding:4px 4px 4px 6px;border:1px solid #f3dcc6;border-radius:14px;background:var(--th-paper)}
+.task-hub .th-today-check{position:relative;display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;padding:0;border:2px solid #d9935a;border-radius:50%;background:transparent;color:transparent}
+.task-hub .th-today-check::before{content:"";position:absolute;inset:-8px}
+.task-hub .th-today-check:active{background:#d9935a;color:#fff}
+.task-hub .th-today-glyph{display:grid;place-items:center;flex:0 0 28px}
+.task-hub .th-today-open{display:flex;align-items:center;gap:6px;flex:1;min-width:0;min-height:48px;padding:4px 4px 4px 2px;border:0;background:transparent;color:var(--th-ink);text-align:left}
+.task-hub .th-today-open>span{display:grid;gap:2px;flex:1;min-width:0}
+.task-hub .th-today-open strong{overflow:hidden;font-size:13px;font-weight:780;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+.task-hub .th-today-open small{color:var(--th-muted);font-size:11px;line-height:1.4}
+.task-hub .th-today-open>svg{flex:none;color:var(--th-muted)}
+.task-hub .th-today-due{font-weight:800}
+.task-hub .th-today-due[data-due=overdue]{color:#c2412d}
+.task-hub .th-today-due[data-due=today]{color:#b45d10}
+.task-hub .th-today-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin-top:4px;padding:6px;border:0;background:transparent;color:#8a4a12;font-size:11px;font-weight:750}
+.task-hub .th-undo-toast{position:sticky;bottom:14px;z-index:5;display:flex;align-items:center;gap:6px;margin-top:-6px;padding:6px 6px 6px 14px;border-radius:15px;background:#20232c;color:#f6f7fb;font-size:12px;line-height:1.5;box-shadow:0 10px 24px #0f172a40}
+.task-hub .th-undo-toast>span{flex:1;min-width:0}
+.task-hub .th-undo-toast>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:6px 10px;border:0;border-radius:11px;background:transparent;color:#a9c0ff;font-size:12px;font-weight:800}
+.task-hub .th-undo-toast>button:last-child{width:40px;padding:0;color:#c5cad6}
+[data-theme=dark] .task-hub .th-today{border-color:#6a4a2c;background:#2a2219}
+[data-theme=dark] .task-hub .th-today li{border-color:#4f3b28}
+[data-theme=dark] .task-hub .th-today-heading h4,[data-theme=dark] .task-hub .th-today-more{color:#ffc58f}
+[data-theme=dark] .task-hub .th-today-heading small{color:#e0a46f}
+[data-theme=dark] .task-hub .th-today-due[data-due=overdue]{color:#ff8a77}
+[data-theme=dark] .task-hub .th-today-due[data-due=today]{color:#ffb267}
+[data-theme=dark] .task-hub .th-undo-toast{background:#e9edf7;color:#172033}
+[data-theme=dark] .task-hub .th-undo-toast>button{color:#2f5ee8}
+[data-theme=dark] .task-hub .th-undo-toast>button:last-child{color:#5a6377}

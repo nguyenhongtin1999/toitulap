@@ -223,3 +223,16 @@
  .task-hub .th-checklist-mini .ck-card-open h5{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.task-hub .th-source-rail{scroll-behavior:auto}}
+/* Kệ thẻ không tự trượt khi thêm việc; mốc hạn ở đầu thẻ; nút Xong cho việc tự ghi. */
+.task-hub .th-source-rail{overflow-anchor:none}
+.task-hub .th-record-tags{display:inline-flex;flex:none;align-items:center;gap:4px}
+.task-hub .th-record-due{padding:3px 6px;border-radius:6px;font-size:9px;font-weight:850;white-space:nowrap}
+.task-hub .th-record-due[data-due=overdue]{background:#fde3dd;color:#b3321f}
+.task-hub .th-record-due[data-due=today]{background:#ffe9cf;color:#a3520c}
+.task-hub .th-record[data-quick] .th-record-footer{padding-left:70px}
+.task-hub .th-quick-done{position:absolute;left:15px;bottom:12px;display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px 0 5px;border:1px solid var(--th-line);border-radius:999px;background:var(--th-paper);color:var(--th-ink);font-size:11px;font-weight:780;box-shadow:0 2px 5px #1e2b4510}
+.task-hub .th-quick-done::before{content:"";position:absolute;inset:-7px}
+.task-hub .th-quick-done>span{display:grid;place-items:center;width:20px;height:20px;border:2px solid var(--th-record-accent);border-radius:50%;color:transparent}
+.task-hub .th-quick-done:active>span{background:var(--th-record-accent);color:#fff}
+.iphone-shell[data-theme=dark] .task-hub .th-record-due[data-due=overdue]{background:#5a2620;color:#ffb3a6}
+.iphone-shell[data-theme=dark] .task-hub .th-record-due[data-due=today]{background:#553a1d;color:#ffcf9a}

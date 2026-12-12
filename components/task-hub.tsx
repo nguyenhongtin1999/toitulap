@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState,type FormEvent,type ReactNode} from 'react';
-import {Archive,ArrowDownUp,ArrowUpRight,CalendarDays,Check,CheckCheck,ChevronDown,ChevronRight,Clock3,Grid2X2,Inbox,Layers3,Play,Plus,RotateCcw,Search,Sparkles,Trash2,X,type LucideIcon} from 'lucide-react';
+import {AlarmClock,Archive,ArrowDownUp,ArrowUpRight,CalendarDays,Check,CheckCheck,ChevronDown,ChevronRight,Clock3,Grid2X2,Inbox,Layers3,Play,Plus,RotateCcw,Search,Sparkles,Trash2,X,type LucideIcon} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {FolderPlus} from 'lucide-react';
 import {SaveToCollection} from './collection-save';
@@ -11,10 +11,9 @@ import {useLife} from './life-workspace';
 import {useTaskHubConnections} from './use-task-hub-connections';
 import {createRecordId} from '../lib/record-id.mjs';
 import {applyTaskAction,localDay,undoTaskAction,type PersonalTask,type TaskAction,type TaskUndo,type TaskHubMeta} from '../lib/task-board';
-import {collectTaskHub,hubCounts,hubFilterCounts,hubDateLabel,selectHubEntries,recommendHubEntries,HUB_APP_IDS,HUB_APP_NAMES,HUB_STAGE_NAMES,type HubEntry,type HubFilter,type HubLink,type HubSession} from '../lib/task-hub';
+import {collectTaskHub,hubCounts,hubFilterCounts,hubDateLabel,selectHubEntries,hubDue,hubDueEntries,hubDueCounts,hubQuickRecord,HUB_APP_IDS,HUB_APP_NAMES,HUB_STAGE_NAMES,type HubEntry,type HubFilter,type HubLink,type HubSession} from '../lib/task-hub';
 import type {IncidentTicket} from '../lib/incident-types';
 import type {LifeGroup} from '../lib/life-tools';
-import {hubRailIndex,startHubAutoRotation} from '../lib/task-hub-rotation';
 
 const CONFLICT_APPS:Record<LifeGroup,string>={packing:'pack',writing:'message',home:'homecare',guides:'explore',shopping:'shopping',finance:'money',diary:'calendar',pantry:'meal',moving:'moving',papers:'documents',clothing:'clothing',pets:'pets'};
 const DEFAULT_SESSION:HubSession={filter:'all',app:'all',query:'',sort:'smart'};
@@ -31,7 +30,8 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
  const [session,setSession]=useState<HubSession>(()=>{const value=initialSession||DEFAULT_SESSION;return {filter:value.filter,app:value.app,query:value.query,sort:value.sort};}),[limit,setLimit]=useState(()=>typeof savedLimit==='number'&&Number.isSafeInteger(savedLimit)&&savedLimit>=12&&savedLimit<=2000?savedLimit:12),[detailId,setDetailId]=useState<string|null>(null),[editor,setEditor]=useState<Editor|null>(null),[sources,setSources]=useState<'browse'|'filter'|null>(null),[discard,setDiscard]=useState(false),[undo,setUndo]=useState<TaskUndo|null>(null),[error,setError]=useState('');
  const [at,setAt]=useState(()=>Date.now());
  const [purge,setPurge]=useState<PersonalTask|null>(null);
- const [recommendationPage,setRecommendationPage]=useState({key:'',index:0});
+ // Lời báo kèm nút Hoàn tác cho thao tác gần nhất (giữ đúng vị trí state cũ của dải đề xuất).
+ const [toastMessage,setToastMessage]=useState('');
  useEffect(()=>{const update=()=>setAt(Date.now());const timer=window.setInterval(update,60_000);window.addEventListener('focus',update);document.addEventListener('visibilitychange',update);return()=>{window.clearInterval(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update);};},[]);
  const today=localDay(new Date(at));
  const entries=useMemo(()=>ready?collectTaskHub({items,values:life.values,extras:connections.extras,tickets,conflicts:life.conflicts,at}):[],[ready,items,life.values,connections.extras,tickets,life.conflicts,at]);
@@ -41,7 +41,7 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
  const filteredSources=selectHubEntries(entries,{...session,app:'all',today});
  const emptyArt=session.query.trim()?'search':['waiting','done','parked','trash'].includes(session.filter)?session.filter:'plans';
  const visibleSourceCounts=Object.fromEntries(HUB_APP_IDS.map(app=>[app,filteredSources.filter(e=>e.app===app).length]));
- const recommendations=session.filter==='all'&&session.app==='all'&&!session.query.trim()&&session.sort==='smart'?recommendHubEntries(selected,today):[];
+ const showToday=session.filter==='all'&&session.app==='all'&&!session.query.trim(),dueEntries=showToday?hubDueEntries(selected,today):[],dueCounts=hubDueCounts(entries,today);
  useEffect(()=>{if(ready&&detailId&&!detail&&!editor)setDetailId(null);},[ready,detailId,detail,editor]);
  const updateSession=(patch:Partial<Omit<HubSession,'visibleLimit'|'railOffsets'>>)=>{if(Object.entries(patch).some(([key,value])=>session[key as keyof HubSession]!==value)){if(['filter','query','sort'].some(key=>key in patch&&patch[key as keyof typeof patch]!==session[key as keyof HubSession]))railOffsets.current={};restored.current=true;setSession(current=>({...current,...patch}));setLimit(12);}};
  useEffect(()=>{onSession?.({...session,visibleLimit:limit,railOffsets:{...railOffsets.current}});},[session,limit,onSession]);
@@ -75,7 +75,7 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
    if(action.type==='save'&&JSON.stringify(current)!==baseline)throw new Error('Việc này đã thay đổi ở bản lưu. Bản nháp vẫn còn; đóng để xem bản mới trước khi sửa lại.');
    if(action.type!=='save'&&!current)throw new Error('Việc này không còn trong bản lưu.');
    const next=applyTaskAction(items,action);if(!onChange(next.items))throw new Error('Chưa lưu được. Nội dung vẫn ở đây; hãy thử lại.');
-   setUndo(next.undo);setError('');notify(message);return true;
+   setUndo(next.undo);setToastMessage(message);setError('');if(detailId&&action.type!=='save'&&action.type!=='purge')notify(message);return true;
   }catch(cause){notifyError((cause as Error).message);return false;}
  };
  const openEditor=(item:PersonalTask)=>{setEditor({item:{...item,hub:item.hub?{...item.hub}:undefined},baseline:JSON.stringify(items.find(value=>value.id===item.id))});setError('');};
@@ -90,14 +90,9 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
  useEffect(()=>{if(!ready||!initialItem||handled.current===initialItem.nonce)return;handled.current=initialItem.nonce;const entry=entries.find(e=>e.records?.some(r=>r.id===initialItem.id));if(entry){setDetailId(entry.id);updateSession({filter:entry.stage==='done'?'done':entry.stage==='parked'?'parked':entry.stage==='trash'?'trash':'all',query:'',app:'all'});}else notify('Việc này không còn trong danh sách.');onLaunchHandled?.();},[ready,initialItem?.nonce,entries]);
  useEffect(()=>{if(!ready||!initialTemplate||handledTemplate.current===initialTemplate.nonce)return;handledTemplate.current=initialTemplate.nonce;create();onTemplateHandled?.();},[ready,initialTemplate?.nonce]);
  const openEntry=(entry:HubEntry)=>{setError('');publishSession();if(entry.records)setDetailId(entry.id);else onOpen(entry.link);};
- const recommendationKey=JSON.stringify(recommendations.map(({entry})=>entry.id)),recommendationRail=useRef<HTMLDivElement|null>(null);
- const recommendationIndex=recommendationPage.key===recommendationKey?Math.min(recommendationPage.index,recommendations.length-1):0;
- useEffect(()=>{setRecommendationPage({key:recommendationKey,index:0});},[recommendationKey]);
- useEffect(()=>{if(ready&&!layerOpen&&recommendationRail.current)return startHubAutoRotation(recommendationRail.current);},[ready,layerOpen,recommendationKey]);
- const rememberRecommendation=(rail:HTMLDivElement)=>{
-  const index=hubRailIndex(rail);
-  setRecommendationPage(current=>current.key===recommendationKey&&current.index===index?current:{key:recommendationKey,index});
- };
+ const completeEntry=(entry:HubEntry)=>{const record=hubQuickRecord(entry);if(record)commit({type:'complete',id:record.id},'Đã ghi nhận hoàn thành.');};
+ const jumpToToday=()=>{updateSession({filter:'all',app:'all',query:''});window.requestAnimationFrame(()=>{const node=root.current,pane=node?.closest<HTMLElement>('.mini-app-scroll'),anchor=node?.querySelector<HTMLElement>('#th-today');if(!pane||!anchor)return;pane.scrollTop=Math.max(0,pane.scrollTop+anchor.getBoundingClientRect().top-pane.getBoundingClientRect().top-124);anchor.querySelector<HTMLElement>('h4')?.focus({preventScroll:true});});};
+ useEffect(()=>{if(!undo||layerOpen)return;const timer=setTimeout(()=>setUndo(null),8000);return()=>clearTimeout(timer);},[undo,layerOpen]);
  const saveEditor=(event?:FormEvent)=>{event?.preventDefault();if(!editor)return;const hub=editorHub;const value:PersonalTask={...editor.item,promoted:true,hub:{...hub,waitingFor:hub.stage==='waiting'?hub.waitingFor:'',updatedAt:Date.now()}};if(commit({type:'save',item:value},editor.baseline?'Đã lưu thay đổi.':'Đã giữ dự định mới.',editor.baseline)){setEditor(null);setDiscard(false);if(!editor.baseline)updateSession({filter:'all',app:'all',query:''});}else setDiscard(false);};
  const undoChange=()=>{if(!undo)return;try{if(!onChange(undoTaskAction(items,undo)))throw new Error('Chưa lưu được thao tác hoàn tác. Hãy thử lại.');setUndo(null);setError('');notify('Đã hoàn tác.');}catch(cause){notifyError((cause as Error).message);}};
  const conflicts=Object.keys(life.conflicts) as LifeGroup[];
@@ -117,12 +112,11 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
  return <div ref={root} className="mini-app-content life-app task-hub" aria-busy={!ready}>
   <header className="th-hero">
    <span className="th-eyebrow">Góc việc cần làm</span>
-   <div className="th-cover-main"><h2 aria-label="Xử lý việc và kế hoạch của bạn.">Xử lý việc và<br/><span>kế hoạch của bạn.</span></h2><p>Trang lưu trữ tổng hợp các nhiệm vụ và công việc của bạn chưa hoàn thành và cần xử lý</p><div className="th-cover-art" aria-hidden="true"><img src="/task-art/work-desk-v2.webp" alt="" width={768} height={768} decoding="async" draggable={false}/></div></div>
-   <div className="th-stats" aria-label="Tổng quan việc đang giữ">{([{id:'doing',label:'Đang dở',Icon:Clock3},{id:'intention',label:'Dự định',Icon:Sparkles},{id:'waiting',label:'Đang chờ',Icon:Inbox}] as const).map(({id,label,Icon})=><button key={id} onClick={()=>updateSession({filter:id,app:'all',query:''})} aria-label={label+': '+counts[id]}><span className="th-stat-value"><Icon size={15}/><strong>{ready?String(counts[id]).padStart(2,'0'):'—'}</strong></span><span className="th-stat-label">{label}</span></button>)}</div>
+   <div className="th-cover-main"><h2 aria-label="Xử lý việc và kế hoạch của bạn.">Xử lý việc và<br/><span>kế hoạch của bạn.</span></h2><p>Việc tự ghi và việc từ các mini app, gom về một chỗ.</p><div className="th-cover-art" aria-hidden="true"><img src="/task-art/work-desk-v2.webp" alt="" width={768} height={768} decoding="async" draggable={false}/></div></div>
+   <div className="th-stats" aria-label="Tổng quan việc đang giữ">{([{id:'overdue',label:'Quá hạn',Icon:AlarmClock,count:dueCounts.overdue},{id:'today',label:'Hôm nay',Icon:CalendarDays,count:dueCounts.today},{id:'waiting',label:'Đang chờ',Icon:Inbox,count:counts.waiting}] as const).map(({id,label,Icon,count})=><button key={id} data-stat={id} data-alert={id==='overdue'&&count>0||undefined} disabled={!ready||id!=='waiting'&&count===0} onClick={()=>id==='waiting'?updateSession({filter:'waiting',app:'all',query:''}):jumpToToday()} aria-label={label+': '+count}><span className="th-stat-value"><Icon size={15}/><strong>{ready?String(count).padStart(2,'0'):'—'}</strong></span><span className="th-stat-label">{label}</span></button>)}</div>
   </header>
 
   {receiptIds.length>0&&<div className="th-notice" role="status"><span>Vừa thêm {receiptIds.length} việc từ mini app.</span><button onClick={onUndoImport}>Hoàn tác</button></div>}
-  {undo&&<div className="th-notice" role="status"><span>Đã cập nhật bản lưu.</span><button onClick={undoChange}><RotateCcw size={14}/>Hoàn tác</button><button aria-label="Ẩn thông báo" onClick={()=>setUndo(null)}><X size={15}/></button></div>}
   {conflicts.length>0&&<aside className="th-source-warning"><strong>Một số nguồn cần bạn đối chiếu</strong><p>Chọn bản muốn giữ trong mini app để hiện các việc ở đây.</p><div>{conflicts.map(group=><button key={group} onClick={()=>onOpen({app:CONFLICT_APPS[group]})}>{HUB_APP_NAMES[CONFLICT_APPS[group]]}<ArrowUpRight size={13}/></button>)}</div></aside>}
   {connections.errors.length>0&&<aside className="th-source-warning" role="status"><strong>Chưa đọc được {connections.errors.join(', ')}</strong><p>Bản lưu được giữ nguyên. Mở mini app để kiểm tra nguồn.</p><div>{connections.errors.map(label=><button key={label} onClick={()=>onOpen({app:label==='Checklist'?'checklist':'laundry'})}>{label}<ArrowUpRight size={13}/></button>)}</div></aside>}
   <section className="th-board" aria-label="Danh sách việc">
@@ -133,13 +127,15 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
    </div>
    <div className="th-results-summary" aria-live="polite"><span>{!ready?'Đang đọc việc đã lưu…':selected.length+' mục'+(session.app!=='all'?' · '+HUB_APP_NAMES[session.app]:'')}</span>{session.sort==='smart'&&<small>Mốc gần trước · việc đang làm trước</small>}</div>
    {error&&!editor&&<p className="th-error" role="alert">{error}</p>}
-   {ready&&recommendations.length>0&&<section className="th-next" aria-labelledby="th-recommendations-title">
-    <div className="th-next-heading"><h4 id="th-recommendations-title"><Sparkles size={16} aria-hidden="true"/>Đề xuất cho bạn</h4><small className="th-recommendation-position" aria-live={recommendations.length<2?'polite':'off'} aria-atomic="true">{recommendationIndex+1} / {recommendations.length}</small></div>
-    <div className="th-recommendation-list" id="th-recommendation-rail" key={recommendationKey} ref={recommendationRail} role="group" aria-label="Gợi ý tự chuyển mỗi 7 giây, có thể vuốt ngang để xem thêm" onScroll={event=>rememberRecommendation(event.currentTarget)}>
-     {recommendations.map(({entry,reason})=><button type="button" className="th-spotlight" key={entry.id} data-recommendation-id={entry.id} aria-label={'Xem đề xuất: '+entry.title} onClick={()=>openEntry(entry)}><span aria-hidden="true">{renderAppIcon(entry.app,'small')}</span><span><strong>{entry.title}</strong><small>{reason} · {HUB_APP_NAMES[entry.app]}</small></span><ArrowUpRight size={15} aria-hidden="true"/></button>)}
-    </div>
+   {ready&&dueEntries.length>0&&<section className="th-today" id="th-today" aria-labelledby="th-today-title">
+    <div className="th-today-heading"><h4 id="th-today-title" tabIndex={-1}><CalendarDays size={16} aria-hidden="true"/>Hôm nay</h4><small>{[dueCounts.overdue&&dueCounts.overdue+' quá hạn',dueCounts.today&&dueCounts.today+' đến hạn'].filter(Boolean).join(' · ')}</small></div>
+    <ul>{dueEntries.slice(0,3).map(entry=>{const due=hubDue(entry,today)!,quick=hubQuickRecord(entry);return <li key={entry.id} data-due={due.tone}>
+     {quick?<button type="button" className="th-today-check" disabled={!ready} aria-label={'Đánh dấu xong: '+entry.title} onClick={()=>completeEntry(entry)}><Check size={14} aria-hidden="true"/></button>:<span className="th-today-glyph" aria-hidden="true">{renderAppIcon(entry.app,'small')}</span>}
+     <button type="button" className="th-today-open" aria-label={'Xem việc hôm nay: '+entry.title} onClick={()=>openEntry(entry)}><span><strong>{entry.title}</strong><small><span className="th-today-due" data-due={due.tone}>{due.label}</span> · {HUB_APP_NAMES[entry.app]}</small></span><ChevronRight size={16} aria-hidden="true"/></button>
+    </li>;})}</ul>
+    {dueEntries.length>3&&<button type="button" className="th-today-more" onClick={()=>updateSession({sort:'date'})}>Còn {dueEntries.length-3} việc có hạn đến hôm nay · Xếp theo ngày<ChevronRight size={14} aria-hidden="true"/></button>}
    </section>}
-   {ready&&<TaskHubLibrary entries={selected} values={life.values} extras={connections.extras} today={today} focused={session.app!=='all'} limit={limit} contextKey={[session.filter,session.query.trim(),session.sort,session.app].join(':')} railOffsets={railOffsets.current} onRailScroll={rememberRail} onOpen={openEntry} onSource={focusSource} renderAppIcon={renderAppIcon}/>}
+   {ready&&<TaskHubLibrary entries={selected} values={life.values} extras={connections.extras} today={today} focused={session.app!=='all'} limit={limit} contextKey={[session.filter,session.query.trim(),session.sort,session.app].join(':')} railOffsets={railOffsets.current} onRailScroll={rememberRail} onOpen={openEntry} onComplete={ready?completeEntry:undefined} onSource={focusSource} renderAppIcon={renderAppIcon}/>}
    {ready&&session.app!=='all'&&selected.length>limit&&<button className="th-load-more" onClick={()=>setLimit(limit+12)}>Xem thêm {Math.min(12,selected.length-limit)} mục<Plus size={16}/></button>}
    {ready&&!selected.length&&<div className="th-empty"><div className="th-empty-art" aria-hidden="true"><img src={'/task-art/empty-'+emptyArt+'-v4.webp'} alt="" width={640} height={640} loading="lazy" decoding="async" draggable={false}/></div><h4>{session.query||session.app!=='all'?'Chưa có việc phù hợp':session.filter==='done'?'Để dành một khoảng cho điều đã xong':session.filter==='all'?'Một chỗ trống, cho dự định mới':'Chưa có mục '+FILTERS.find(f=>f.id===session.filter)?.label.toLowerCase()}</h4><p>{session.query||session.app!=='all'?'Thử từ khoá khác hoặc xem lại mọi nguồn.':'Các việc bạn lưu ở mini app sẽ tự tập hợp ở đây. Bạn cũng có thể bắt đầu bằng một dự định của riêng mình.'}</p>{session.query||session.app!=='all'?<button className="th-secondary" onClick={()=>updateSession({query:'',app:'all'})}>Xem mọi nguồn</button>:<button className="th-primary" onClick={()=>create()}><Plus size={17}/>Giữ một dự định</button>}</div>}
   </section>
@@ -171,6 +167,7 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
     {error&&<p className="th-error" role="alert">{error}</p>}
    </form>
   </LifeDialog>}
+  {undo&&!layerOpen&&<div className="th-undo-toast" role="status"><span>{toastMessage||'Đã cập nhật bản lưu.'}</span><button onClick={undoChange}><RotateCcw size={14}/>Hoàn tác</button><button aria-label="Ẩn thông báo" onClick={()=>setUndo(null)}><X size={15}/></button></div>}
   {purge&&<LifeDialog title="Xoá vĩnh viễn việc này?" onClose={()=>setPurge(null)} className="th-dialog th-discard"><p>“{purge.text}” sẽ được xoá khỏi bản lưu. Thao tác này không có hoàn tác.</p><div className="th-discard-actions"><button className="th-secondary" onClick={()=>setPurge(null)}>Giữ lại</button><button className="th-primary" disabled={!ready} onClick={()=>{if(commit({type:'purge',id:purge.id},'Đã xoá vĩnh viễn việc.'))setPurge(null);}}>Xác nhận xoá</button></div></LifeDialog>}
   {discard&&<LifeDialog title="Giữ thay đổi đang sửa?" onClose={()=>setDiscard(false)} className="th-dialog th-discard"><p>Bản nháp chưa được lưu. Bạn có thể lưu lại hoặc bỏ phần vừa chỉnh.</p><div className="th-discard-actions"><button className="th-secondary" onClick={()=>setDiscard(false)}>Sửa tiếp</button><button className="th-secondary" onClick={()=>{setDiscard(false);setEditor(null);setError('');}}>Bỏ thay đổi</button><button className="th-primary" disabled={!editor?.item.text.trim()||!ready} onClick={()=>saveEditor()}>Lưu lại</button></div></LifeDialog>}
  </div>;
