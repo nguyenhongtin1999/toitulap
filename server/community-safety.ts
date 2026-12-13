@@ -2,8 +2,9 @@ import {bodyJson,HttpError} from './account-service.ts';
 import {COMMUNITY_POST_VISIBILITY} from '../lib/community-activity.mjs';
 
 /** Phiên bản Điều khoản & Quy tắc cộng đồng hiện hành. Đổi chuỗi này khi nội dung điều khoản thay đổi đáng kể. */
-export const COMMUNITY_TERMS_VERSION='2026-12-13';
-export const REPORT_REASONS=['spam','abuse','unsafe','privacy','other'] as const;
+export const COMMUNITY_TERMS_VERSION='2026-12-14';
+export const COMMUNITY_MIN_AGE=16;
+export const REPORT_REASONS=['spam','abuse','unsafe','privacy','underage','other'] as const;
 
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store, private','Vary':'Cookie, Authorization','X-Content-Type-Options':'nosniff'}});
 const validId=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
@@ -63,6 +64,7 @@ export async function handleCommunitySafety(request:Request,db:D1Database,viewer
    if(!viewer)throw new HttpError(401,'Đăng nhập để đồng ý điều khoản.');
    const payload=await bodyJson(request,500);
    if(payload?.version!==COMMUNITY_TERMS_VERSION||payload?.accept!==true)throw new HttpError(400,'Điều khoản đã được cập nhật. Hãy đọc lại bản mới.');
+   if(payload?.ageConfirmed!==true)throw new HttpError(400,`Phần cộng đồng dành cho người từ ${COMMUNITY_MIN_AGE} tuổi trở lên.`);
    await db.prepare('INSERT INTO community_terms(account_id,version,accepted_at) VALUES(?,?,?) ON CONFLICT(account_id) DO UPDATE SET version=excluded.version,accepted_at=excluded.accepted_at').bind(viewer,COMMUNITY_TERMS_VERSION,Date.now()).run();
    return json({accepted:true,version:COMMUNITY_TERMS_VERSION});
   }

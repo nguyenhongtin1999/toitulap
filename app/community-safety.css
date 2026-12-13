@@ -52,3 +52,4 @@
 .cs-settings>.personal-primary{margin-top:6px}
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cs-menu>button.cs-danger>svg:first-child,:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cs-menu>button.cs-danger strong{color:#ff9e8a}
 .cs-sheet button:focus-visible,.cs-more:focus-visible{outline:2px solid var(--ex-accent,#6a4d92);outline-offset:2px}
+.cs-age-note{font-size:12.5px;line-height:1.5;color:var(--ink-secondary,#5d616c);margin:2px 2px 12px}

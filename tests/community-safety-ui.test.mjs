@@ -30,8 +30,8 @@ test('bảng an toàn: báo cáo nội dung, báo cáo tài khoản, chặn có 
 });
 
 test('đồng ý điều khoản không bỏ qua được: phải tick ô và gửi phiên bản hiện hành',()=>{
- assert.match(ui,/disabled=\{!checked\|\|busy\}/);
- assert.match(ui,/body:JSON\.stringify\(\{version:TERMS_VERSION,accept:true\}\)/);
+ assert.match(ui,/disabled=\{!checked\|\|!adult\|\|busy\}/);
+ assert.match(ui,/body:JSON\.stringify\(\{version:TERMS_VERSION,accept:true,ageConfirmed:true\}\)/);
  assert.match(explore,/const publishPost=\(\)=>void terms\.withTerms\(/);
  assert.match(explore,/const publishComment=\(\)=>void terms\.withTerms\(/);
  assert.match(read('components/profile-home.tsx'),/audience!=='private'&&!await terms\.ensure\(\)/);
@@ -44,4 +44,20 @@ test('Cài đặt có danh sách người đã chặn và đọc được điề
  assert.match(read('components/privacy-information.tsx'),/href="\/dieu-khoan"/);
  assert.match(terms,/Xâm hại, bóc lột hoặc tình dục hoá trẻ em/);
  assert.match(terms,/supportEmail/);
+});
+
+test('phần cộng đồng dành cho người từ 16 tuổi: điều khoản, bước xác nhận và lý do báo cáo khớp nhau', async () => {
+  const {readFileSync} = await import('node:fs');
+  const terms = readFileSync(new URL('../content/community-terms.ts', import.meta.url), 'utf8');
+  const safety = readFileSync(new URL('../server/community-safety.ts', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../components/community-safety-ui.tsx', import.meta.url), 'utf8');
+  assert.match(terms, /COMMUNITY_MIN_AGE=16/);
+  assert.match(safety, /COMMUNITY_MIN_AGE=16/);
+  assert.match(terms, /dành cho người từ 16 tuổi trở lên/);
+  assert.doesNotMatch(terms, /13 tuổi/);
+  assert.match(safety, /payload\?\.ageConfirmed!==true/);
+  assert.match(safety, /'privacy','underage','other'/);
+  assert.match(ui, /\{id:'underage',label:'Người dùng dưới 16 tuổi'/);
+  assert.match(ui, /Tôi đủ \{COMMUNITY_MIN_AGE\} tuổi trở lên\./);
+  assert.match(ui, /disabled=\{!checked\|\|!adult\|\|busy\}/);
 });

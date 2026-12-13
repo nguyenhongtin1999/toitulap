@@ -1,11 +1,14 @@
 import {PRIVACY_PUBLICATION} from './privacy-catalog';
 
 /** Đồng bộ với COMMUNITY_TERMS_VERSION ở server/community-safety.ts. */
-export const TERMS_VERSION='2026-12-13';
-export const TERMS_UPDATED_AT='13/12/2026';
+export const TERMS_VERSION='2026-12-14';
+export const TERMS_UPDATED_AT='14/12/2026';
+/** Tuổi tối thiểu để đăng bài, bình luận và tham gia nhóm (đồng bộ với server). */
+export const COMMUNITY_MIN_AGE=16;
 export const TERMS_REVIEW_HOURS=24;
 
 export const TERMS_SUMMARY=[
+ 'Phần cộng đồng dành cho người từ 16 tuổi trở lên.',
  'Tôn trọng mọi người: không quấy rối, đe doạ, bắt nạt, kỳ thị hay xúc phạm.',
  'Không đăng nội dung khiêu dâm, bạo lực, lừa đảo, rác hoặc khuyến khích tự làm hại.',
  'Tuyệt đối không có nội dung xâm hại hoặc bóc lột trẻ em; tài khoản vi phạm bị xoá và có thể được báo cơ quan chức năng.',
@@ -19,7 +22,8 @@ export const TERMS_SECTIONS:{id:string;title:string;body:string[]}[]=[
   `Ứng dụng do ${PRIVACY_PUBLICATION.operatorName} phát triển và vận hành. Cách dữ liệu được lưu và xử lý được nêu ở trang Quyền riêng tư.`,
  ]},
  {id:'account',title:'2. Tài khoản và độ tuổi',body:[
-  'Phần cộng đồng dành cho người từ 13 tuổi trở lên. Nếu bạn chưa đủ 16 tuổi, hãy dùng khi đã có sự đồng ý của cha mẹ hoặc người giám hộ.',
+  'Phần cộng đồng (đăng bài, bình luận, kết bạn, nhóm) dành cho người từ 16 tuổi trở lên. Người chưa đủ 16 tuổi vẫn dùng được các công cụ khác của Tôi Tự Lập, nhưng không dùng phần cộng đồng.',
+  'Nếu thấy một tài khoản có vẻ của người chưa đủ 16 tuổi, hãy báo cáo bằng lý do “Người dùng dưới 16 tuổi”. Khi xác định đúng, chức năng chia sẻ của tài khoản đó bị khoá.',
   'Bạn chịu trách nhiệm về nội dung mình đăng và giữ an toàn cho thiết bị, tài khoản đăng nhập của mình. Không giả mạo người hoặc tổ chức khác.',
  ]},
  {id:'rules',title:'3. Quy tắc cộng đồng: nội dung không được phép',body:[

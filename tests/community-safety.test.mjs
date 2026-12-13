@@ -67,7 +67,8 @@ test('phải đồng ý Điều khoản trước khi chia sẻ với người kh
  assert.equal((await h.request('/posts','A','POST',{body:'Chia sẻ với mọi người',audience:'community',topic:'Chuyện tự lập'})).status,428);
  assert.equal((await h.request('/posts','A','POST',{body:'Ghi riêng cho mình',audience:'private',topic:'Chuyện tự lập'})).status,201);
  assert.equal((await h.request('/terms','A','POST',{version:'cu',accept:true})).status,400);
- assert.equal((await h.request('/terms','A','POST',{version:COMMUNITY_TERMS_VERSION,accept:true})).status,200);
+ assert.equal((await h.request('/terms','A','POST',{version:COMMUNITY_TERMS_VERSION,accept:true})).status,400,'thiếu xác nhận đủ 16 tuổi');
+ assert.equal((await h.request('/terms','A','POST',{version:COMMUNITY_TERMS_VERSION,accept:true,ageConfirmed:true})).status,200);
  assert.equal((await h.request('/posts','A','POST',{body:'Chia sẻ với mọi người',audience:'community',topic:'Chuyện tự lập'})).status,201);
 });
 

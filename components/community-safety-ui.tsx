@@ -3,7 +3,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {Ban,Flag,ShieldCheck,UserX,FileText,ChevronRight} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {communityRequest} from '../lib/community-request.mjs';
-import {TERMS_SECTIONS,TERMS_SUMMARY,TERMS_UPDATED_AT,TERMS_VERSION,TERMS_REVIEW_HOURS} from '../content/community-terms';
+import {COMMUNITY_MIN_AGE,TERMS_SECTIONS,TERMS_SUMMARY,TERMS_UPDATED_AT,TERMS_VERSION,TERMS_REVIEW_HOURS} from '../content/community-terms';
 import {PRIVACY_PUBLICATION} from '../content/privacy-catalog';
 
 export const REPORT_OPTIONS=[
@@ -11,6 +11,7 @@ export const REPORT_OPTIONS=[
  {id:'abuse',label:'Quấy rối hoặc xúc phạm',note:'Bắt nạt, đe doạ, kỳ thị, lời lẽ thù ghét'},
  {id:'unsafe',label:'Nội dung không an toàn',note:'Khiêu dâm, bạo lực, tự làm hại, liên quan trẻ em'},
  {id:'privacy',label:'Lộ thông tin riêng tư',note:'Số điện thoại, địa chỉ, ảnh riêng của người khác'},
+ {id:'underage',label:'Người dùng dưới 16 tuổi',note:'Tài khoản có vẻ của người chưa đủ 16 tuổi'},
  {id:'other',label:'Lý do khác',note:'Mô tả ngắn ở bên dưới'},
 ] as const;
 export type SafetyTarget={kind:'post'|'comment'|'profile';id:string;authorId:string;authorName:string};
@@ -60,17 +61,19 @@ export function TermsInformation({compact=false}:{compact?:boolean}){
 
 /** Bước đồng ý Điều khoản & Quy tắc cộng đồng, không bỏ qua được, trước lần chia sẻ đầu tiên. */
 export function TermsGate({owner,onAccepted,onClose}:{owner:string;onAccepted:()=>void;onClose:()=>void}){
- const [checked,setChecked]=useState(false),[full,setFull]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const accept=async()=>{setBusy(true);setError('');try{await communityRequest('/terms',owner,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:TERMS_VERSION,accept:true})});onAccepted();}catch(e){setError(e instanceof Error?e.message:'Chưa lưu được. Hãy thử lại.');}finally{setBusy(false);}};
+ const [checked,setChecked]=useState(false),[adult,setAdult]=useState(false),[full,setFull]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const accept=async()=>{setBusy(true);setError('');try{await communityRequest('/terms',owner,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:TERMS_VERSION,accept:true,ageConfirmed:true})});onAccepted();}catch(e){setError(e instanceof Error?e.message:'Chưa lưu được. Hãy thử lại.');}finally{setBusy(false);}};
  return <LifeDialog title={full?'Điều khoản & Quy tắc cộng đồng':'Trước khi chia sẻ'} onClose={onClose} onBack={full?()=>setFull(false):undefined} scrollBody><div className="ex-dialog cs-sheet">
   {full?<TermsInformation compact/>:<>
-   <div className="cs-gate-head"><FileText size={22} aria-hidden="true"/><p>Bài viết, bình luận và nhóm hiển thị với người khác. Hãy đọc và đồng ý Quy tắc cộng đồng một lần trước khi chia sẻ.</p></div>
+   <div className="cs-gate-head"><FileText size={22} aria-hidden="true"/><p>Bài viết, bình luận và nhóm hiển thị với người khác. Hãy đọc và đồng ý Quy tắc cộng đồng trước khi chia sẻ.</p></div>
    <ul className="cs-points">{TERMS_SUMMARY.map(t=><li key={t}>{t}</li>)}</ul>
    <button type="button" className="ex-secondary ex-full" onClick={()=>setFull(true)}>Đọc toàn bộ Điều khoản & Quy tắc cộng đồng</button>
   </>}
+  <label className="cs-agree"><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>Tôi đủ {COMMUNITY_MIN_AGE} tuổi trở lên.</span></label>
   <label className="cs-agree"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/><span>Tôi đã đọc và đồng ý Điều khoản sử dụng & Quy tắc cộng đồng.</span></label>
+  <p className="cs-age-note">Chưa đủ {COMMUNITY_MIN_AGE} tuổi? Bạn vẫn dùng được các công cụ khác của Tôi Tự Lập.</p>
   {error&&<p className="ex-notice ex-error" role="alert">{error}</p>}
-  <button type="button" className="ex-primary ex-full" disabled={!checked||busy} onClick={()=>void accept()}>{busy?'Đang lưu…':'Đồng ý và tiếp tục'}</button>
+  <button type="button" className="ex-primary ex-full" disabled={!checked||!adult||busy} onClick={()=>void accept()}>{busy?'Đang lưu…':'Đồng ý và tiếp tục'}</button>
  </div></LifeDialog>;
 }
 
