@@ -35,7 +35,7 @@ test('Tâm trạng: bỏ Trung tâm điều khiển',()=>{
  assert.doesNotMatch(read('app/mood-genz.css'),/\.mood-genz-sheet \.mood-control-grid/);
 });
 
-test('Tâm trạng: thanh đáy không còn nút +, Nhật ký vẫn ở thanh dưới',()=>{
- assert.doesNotMatch(w,/<BentoDock label="Dock Tâm trạng"[^\n]*add=\{\{/);
- assert.match(w,/\{id:'journal',label:'Nhật ký',icon:BookOpen,onClick:\(\)=>onOpen\('journal'\)\}\]\}\/>/);
+test('Tâm trạng: nút + ở thanh đáy mở bảng Chuyển hướng trang',()=>{
+ assert.match(w,/\{id:'journal',label:'Nhật ký',icon:BookOpen,onClick:\(\)=>onOpen\('journal'\)\}\]\} add=\{\{label:'Chuyển hướng trang Tâm trạng',onClick:\(\)=>setPanel\('switcher'\)\}\}\/>/);
+ assert.doesNotMatch(w,/add=\{\{label:'Viết nhật ký'/);
 });
