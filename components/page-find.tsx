@@ -38,15 +38,15 @@ export function PageFind({query,onQuery,ariaLabel,placeholder,suggest,hint='Gõ 
 }
 
 export type SwitchItem={id:string;title:string;note:string;Icon:LucideIcon;tone:string;meta?:string};
-export function PageSwitch({currentId,home,groups,note,onOpen}:{currentId:string;home:{title:string;note:string;Icon?:LucideIcon;tone:string};groups:{title:string;items:SwitchItem[]}[];note:string;onOpen:(id:string)=>void}){
+export function PageSwitch({currentId,home,groups,note,onOpen,showCurrent=true}:{showCurrent?:boolean;currentId:string;home:{title:string;note:string;Icon?:LucideIcon;tone:string};groups:{title:string;items:SwitchItem[]}[];note:string;onOpen:(id:string)=>void}){
  const current=groups.flatMap(g=>g.items).find(i=>i.id===currentId);
  const CurrentIcon=current?.Icon||home.Icon||Home;
  return <div className="page-find csw-switch">
-  <section className="csw-current" data-tone={current?.tone||home.tone} aria-label="Trang đang xem">
+  {showCurrent&&<section className="csw-current" data-tone={current?.tone||home.tone} aria-label="Trang đang xem">
    <span className="csw-current-icon" aria-hidden="true"><CurrentIcon size={22}/></span>
    <span className="csw-current-text"><small>Đang xem</small><strong>{current?.title||home.title}</strong><span>{current?.note||home.note}</span></span>
    {current&&<button type="button" className="csw-home" onClick={()=>onOpen('home')}><Home size={15} aria-hidden="true"/>Trang chính</button>}
-  </section>
+  </section>}
   {groups.map(g=><section className="csw-group" key={g.title} aria-label={g.title}>
    <div className="cf-head"><strong>{g.title}</strong><span>{g.items.length} trang</span></div>
    <div className="csw-grid">{g.items.map(({id,title,note:sub,Icon,tone,meta})=>{const on=currentId===id;return <button type="button" key={id} data-tone={tone} aria-current={on?'page':undefined} onClick={()=>onOpen(id)}>

@@ -19,9 +19,10 @@ test('Tâm trạng dùng bộ tìm kiếm PageFind: gợi ý màu riêng, lọc 
  assert.doesNotMatch(w,/mood-search-results/);
 });
 
-test('Tâm trạng: bảng Chuyển hướng trang có thẻ đang xem, 3 nhóm, mỗi trang một màu',()=>{
- assert.match(w,/\{panel==='switcher'&&<PageSwitch currentId=\{view\}/);
- assert.match(w,/panel==='switcher'\?'Chuyển hướng trang'/);
+test('Tâm trạng: bảng Bắt đầu nhanh không có thẻ Đang xem, 3 nhóm, mỗi trang một màu',()=>{
+ assert.match(w,/panel==='switcher'\?'Bắt đầu nhanh'/);
+ assert.match(w,/<PageSwitch showCurrent=\{false\} currentId=\{view\}/);
+ assert.match(shared,/\{showCurrent&&<section className="csw-current"/);
  const ids=[...w.matchAll(/\{title:'[^']+',ids:\[([^\]]+)\]\}/g)].flatMap(m=>m[1].match(/'(\w+)'/g));
  assert.equal(new Set(ids).size,9);
  const tones=w.match(/MOOD_SWITCH_TONE:Record<.+?>=\{([^}]+)\}/)[1].match(/'(\w+)'/g);
@@ -36,6 +37,6 @@ test('Tâm trạng: bỏ Trung tâm điều khiển',()=>{
 });
 
 test('Tâm trạng: nút + ở thanh đáy mở bảng Chuyển hướng trang',()=>{
- assert.match(w,/\{id:'journal',label:'Nhật ký',icon:BookOpen,onClick:\(\)=>onOpen\('journal'\)\}\]\} add=\{\{label:'Chuyển hướng trang Tâm trạng',onClick:\(\)=>setPanel\('switcher'\)\}\}\/>/);
+ assert.match(w,/\{id:'journal',label:'Nhật ký',icon:BookOpen,onClick:\(\)=>onOpen\('journal'\)\}\]\} add=\{\{label:'Bắt đầu nhanh trong Tâm trạng',onClick:\(\)=>setPanel\('switcher'\)\}\}\/>/);
  assert.doesNotMatch(w,/add=\{\{label:'Viết nhật ký'/);
 });

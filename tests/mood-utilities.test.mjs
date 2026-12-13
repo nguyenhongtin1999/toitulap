@@ -8,9 +8,10 @@ test('Tâm trạng: nút Tìm và Các trang nằm trong thẻ đầu trang, kh�
  assert.match(w,/<MoodGenZHero utilities=\{utilities\}\/>/);
  assert.match(w,/utilities=\{utilities\}\/>;/);
  assert.doesNotMatch(w,/<footer[^>]*>\s*<div className="mood-utilities"/);
- for(const label of ['Tìm trong Tâm trạng','Chuyển hướng trang Tâm trạng'])assert.ok(w.includes(`aria-label="${label}"`));
+ for(const label of ['Tìm trong Tâm trạng','Bắt đầu nhanh trong Tâm trạng'])assert.ok(w.includes(`aria-label="${label}"`));
  assert.doesNotMatch(w,/Trung tâm điều khiển Tâm trạng|Chuyển mini app Tâm trạng|panel==='control'/);
- assert.match(w,/className="mood-pages" aria-label="Chuyển hướng trang Tâm trạng" title="Chuyển hướng trang" onClick=\{\(\)=>setPanel\('switcher'\)\}><Layers size=\{18\} aria-hidden="true"\/><span>Các trang<\/span><\/button>/);
+ assert.match(w,/<button type="button" aria-label="Bắt đầu nhanh trong Tâm trạng" title="Bắt đầu nhanh" onClick=\{\(\)=>setPanel\('switcher'\)\}><Layers size=\{18\} aria-hidden="true"\/><\/button>/);
+ assert.doesNotMatch(w,/<span>Các trang<\/span>/);
  assert.match(g,/className="mood-genz-welcome-top"><span className="mood-genz-tag">GÓC NHẸ LÒNG<\/span>\{utilities\}/);
  assert.match(g,/className="mood-genz-heading-top"><span className="mood-genz-tag">\{kicker\}<\/span>\{utilities\}/);
 });
