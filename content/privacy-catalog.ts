@@ -1,5 +1,5 @@
-// The empty legal identity/contact are release gates, never invented operator details.
-export const PRIVACY_PUBLICATION={reviewedAt:'04/11/2026',operatorName:'',supportEmail:'',publicUrlVerified:false};
+// Operator and public support contact confirmed by the publisher on 13/12/2026 (public support address, not an admin login).
+export const PRIVACY_PUBLICATION={reviewedAt:'13/12/2026',operatorName:'Nguyễn Hồng Tính',operatorKind:'Cá nhân phát triển và vận hành ứng dụng',supportEmail:'apptoitulap@gmail.com',publicUrlVerified:false};
 export const PRIVACY_DATA=[
  {id:'identity',name:'Đăng nhập & tài khoản',data:'Email hoặc số điện thoại, tên hiển thị, mã người dùng và phương thức đăng nhập.',use:'Xác thực, nhận diện chủ sở hữu và khôi phục truy cập.',place:'Firebase Authentication; hồ sơ tài khoản tại máy chủ ứng dụng.',control:'Dùng thử không cần tài khoản. Xoá tài khoản là thao tác riêng với đăng xuất hoặc xoá dữ liệu công cụ.'},
  {id:'profile',name:'Hồ sơ & nội dung chia sẻ',data:'Tên, ảnh đại diện, bìa, tiểu sử, sở thích, trạng thái, bài viết, bình luận và ảnh bạn chọn.',use:'Hiển thị trang cá nhân và kết nối theo phạm vi chia sẻ.',place:'Máy chủ ứng dụng, kho ảnh và thiết bị đang mở.',control:'Nội dung có thể để riêng, cho bạn bè hoặc công khai theo lựa chọn và tính năng. Kiểm tra phạm vi của từng hồ sơ/bài viết; ảnh đã chia sẻ có thể được người xem lưu lại.'},
@@ -12,8 +12,8 @@ export const PRIVACY_DATA=[
  {id:'network',name:'Kết nối dịch vụ ngoài',data:'Tên thành phố bạn chọn, yêu cầu tải trang/ảnh và dữ liệu kỹ thuật cần thiết cho kết nối.',use:'Thời tiết, giá xăng, xác thực, lưu trữ hoặc mở nguồn tham khảo.',place:'Hạ tầng Cloudflare, Firebase/Google, OpenAI khi dùng AI; nguồn thời tiết/giá và website bạn mở.',control:'Không dùng vị trí GPS, camera hoặc danh bạ qua quyền hệ thống ở bản web hiện tại. Chọn tệp/ảnh riêng bằng bộ chọn tệp; website ngoài có chính sách riêng.'},
 ];
 export const PRIVACY_LIMITS=[
- 'Thông tin này mô tả mã nguồn web hiện tại, không phải xác nhận đã đủ điều kiện xét duyệt kho.',
- 'Chưa công bố đầy đủ chủ thể vận hành, địa chỉ liên hệ và thời hạn giữ bản sao lưu hạ tầng. Các thông tin này phải được xác nhận trước khi dùng làm chính sách phát hành chính thức.',
+ 'Thông tin này áp dụng cho Tôi Tự Lập trên web, Android và iOS.',
+ 'Cơ sở dữ liệu của ứng dụng có cơ chế khôi phục theo thời điểm do nhà cung cấp hạ tầng (Cloudflare) quản lý, giữ tối đa 30 ngày. Dữ liệu đã xoá có thể còn trong bản khôi phục này tối đa 30 ngày rồi tự hết hạn; bản khôi phục chỉ dùng để khắc phục sự cố hệ thống, không dùng để lấy lại dữ liệu đã xoá cho mục đích khác.',
  'Xoá tài khoản gỡ dữ liệu chủ sở hữu trong hệ thống ứng dụng và danh tính Firebase theo tiến độ hiển thị. Bản lưu riêng ở thiết bị khác, bản xuất và bản người khác đã lưu cần được xử lý tại nơi lưu.',
  'Khi xoá tài khoản, nhóm do bạn quản lý được gỡ. Bài của thành viên khác trong nhóm được giữ cho chính tác giả dưới dạng riêng tư; không tự chuyển quyền quản trị cho người khác.',
  'Nếu việc xoá bị gián đoạn, hệ thống giữ mã yêu cầu và danh sách tệp cần gỡ để tiếp tục, không báo hoàn tất trước khi dịch vụ đăng nhập xác nhận.',

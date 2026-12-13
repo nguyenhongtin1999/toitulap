@@ -7,7 +7,7 @@
     "publisherEligibilityConfirmed": false,
     "googleDeveloperAccountVerified": false,
     "appleDeveloperAccountVerified": false,
-    "privacyOperatorAndContactConfirmed": false,
+    "privacyOperatorAndContactConfirmed": true,
     "privacyUrlAccessibleWithoutLogin": false,
     "dataSafetyAndAppPrivacySubmitted": false,
     "accountDeletionAutomatedTests": true,
@@ -27,5 +27,6 @@
       "failed": 0,
       "report": "release/account-deletion-rehearsal.json"
     }
-  }
+  },
+  "privacyOperatorConfirmedAt": "2026-12-13"
 }
