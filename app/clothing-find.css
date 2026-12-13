@@ -118,4 +118,38 @@
 .csw-switch .csw-grid>button:last-child:nth-child(odd) .csw-meta{min-height:0}
 
 /* Tâm trạng · nút + mở "Bắt đầu nhanh". */
-.page-find.mood-quick .mood-quick-lead{margin:0;color:var(--cf-muted);font-size:.875rem;line-height:1.55}
+.page-find.mood-quick{gap:18px}
+.mood-quick .mq-live{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"icon text time" "actions actions actions";align-items:center;gap:10px 12px;padding:12px;border:1px solid color-mix(in srgb,var(--chip-ink) 24%,transparent);border-radius:18px;background:var(--chip-bg)}
+.mood-quick .mq-live-icon{grid-area:icon;display:grid;width:40px;height:40px;place-items:center;border-radius:13px;background:var(--chip-ink);color:var(--chip-bg)}
+.mood-quick .mq-live-text{grid-area:text;display:grid;gap:1px;min-width:0}
+.mood-quick .mq-live-text>strong{font-size:.9375rem;font-weight:800}
+.mood-quick .mq-live-text>span{overflow:hidden;color:var(--cf-muted);font-size:.8125rem;text-overflow:ellipsis;white-space:nowrap}
+.mood-quick .mq-live-time{grid-area:time;color:var(--chip-ink);font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums}
+.mood-quick .mq-live-actions{grid-area:actions;display:flex;justify-content:flex-end;gap:8px}
+.mood-quick :is(.mq-solid,.mq-ghost){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font:inherit;font-size:.8125rem;font-weight:800;cursor:pointer}
+.mood-quick .mq-solid{border:1px solid var(--cf-blue);background:var(--cf-blue);color:var(--cf-paper)}
+.mood-quick .mq-ghost{border:1px solid var(--cf-line);background:var(--cf-paper);color:var(--cf-ink)}
+.mood-quick :is(.mq-solid,.mq-ghost):disabled{opacity:.5;cursor:default}
+.mood-quick .mq-checkin{padding:14px;border:1px solid var(--cf-line);border-radius:20px;background:var(--cf-paper)}
+.mood-quick .mq-moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.mood-quick .mq-moods>button{display:grid;justify-items:center;gap:3px;min-height:62px;padding:8px 4px;border:1px solid var(--cf-line);border-radius:15px;background:var(--cf-soft);color:var(--cf-ink);font:inherit;font-size:.75rem;font-weight:750;cursor:pointer;transition:transform .12s ease}
+.mood-quick .mq-moods>button>span{font-size:1.375rem;line-height:1}
+.mood-quick .mq-moods>button[aria-pressed=true]{border-color:var(--cf-blue);background:var(--cf-blue-soft);color:var(--cf-blue);box-shadow:inset 0 0 0 1px var(--cf-blue)}
+.mood-quick .mq-moods>button:active{transform:scale(.96)}
+.mood-quick .mq-energy{display:flex;gap:6px}
+.mood-quick .mq-energy>button{flex:1;min-height:38px;padding:0 8px;border:1px solid var(--cf-line);border-radius:999px;background:transparent;color:var(--cf-ink);font:inherit;font-size:.8125rem;font-weight:750;cursor:pointer}
+.mood-quick .mq-energy>button[aria-pressed=true]{border-color:var(--cf-blue);background:var(--cf-blue);color:var(--cf-paper)}
+.mood-quick .mq-hint{margin:0;color:var(--cf-muted);font-size:.8125rem;line-height:1.5}
+.mood-quick .mq-suggest{display:grid;gap:4px;padding:12px;border-radius:15px;background:var(--cf-soft);animation:cf-in .18s ease-out}
+.mood-quick .mq-suggest>small{color:var(--cf-blue);font-size:.6875rem;font-weight:800;letter-spacing:.02em}
+.mood-quick .mq-suggest>strong{font-size:1rem;font-weight:800}
+.mood-quick .mq-suggest>p{margin:0 0 6px;color:var(--cf-muted);font-size:.8125rem;line-height:1.55}
+.mood-quick .mq-suggest-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mood-quick .mq-pick{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:14px 14px 14px 12px;border:1px solid color-mix(in srgb,var(--chip-ink) 24%,transparent);border-radius:20px;background:var(--chip-bg);color:var(--cf-ink);font:inherit;text-align:left;cursor:pointer}
+.mood-quick .mq-pick-icon{display:grid;width:48px;height:48px;place-items:center;border-radius:15px;background:var(--chip-ink);color:var(--chip-bg)}
+.mood-quick .mq-pick-text{display:grid;gap:2px;min-width:0}
+.mood-quick .mq-pick-text>strong{font-size:.9375rem;font-weight:800}
+.mood-quick .mq-pick-text>span{color:var(--cf-muted);font-size:.8125rem;line-height:1.45}
+.mood-quick .mq-pick-cta{display:inline-flex;align-items:center;gap:4px;color:var(--chip-ink);font-size:.8125rem;font-weight:800;white-space:nowrap}
+.mood-quick button:focus-visible{outline:2px solid var(--cf-blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.mood-quick .mq-moods>button:active{transform:none}.mood-quick .mq-suggest{animation:none}}
