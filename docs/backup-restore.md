@@ -45,6 +45,8 @@ Worker có lịch chạy phút 17 mỗi giờ (`server/media-backup.ts`):
 4. Mỗi ngày đọc lại một bản sao, so MD5 với etag của ảnh gốc.
 5. Không bao giờ ghi hay xoá ở bucket chính.
 
+Kiểm tra nhanh: đẩy nhánh `ops/media-backup-status` (workflow "Kiểm tra sao lưu ảnh", chỉ in số liệu). Lượt đầu ngày 14/12/2026 lúc 00:17 giờ Việt Nam: đạt, bản sao khớp MD5.
+
 Tiến độ nằm ở `_backup/state.json` trong bucket sao lưu (vòng đầy đủ gần nhất, số tệp, số tệp lỗi, lần kiểm tra đọc lại). Tệp này có tên khoá ảnh nên không in ra log công khai.
 
 Lấy lại một ảnh xoá nhầm (biết khoá ảnh từ D1 `account_files.object_key`):
@@ -66,3 +68,7 @@ npx wrangler d1 time-travel restore toi-tu-lap-db --timestamp=<thời điểm RF
 ```
 
 Lệnh restore in ra mã điểm khôi phục trước đó; giữ lại để có thể quay ngược nếu chọn sai thời điểm. Sau khi khôi phục, kiểm tra đăng nhập, đồng bộ và bảng tin trên web.
+
+## Kiểm tra sau khi xoá tài khoản
+
+Đẩy nhánh `ops/deletion-audit` (workflow "Kiểm tra sau khi xoá tài khoản"). Chỉ đọc D1 và R2, chỉ in số đếm: dòng mồ côi, yêu cầu xoá dang dở, ảnh gốc hoặc bản sao ảnh của tài khoản không còn, ảnh không có dòng `account_files` và ngược lại. Diễn tập ngày 14/12/2026 trên web production: sạch.

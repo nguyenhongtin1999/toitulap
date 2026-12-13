@@ -11,7 +11,7 @@
     "privacyUrlAccessibleWithoutLogin": true,
     "dataSafetyAndAppPrivacySubmitted": false,
     "accountDeletionAutomatedTests": true,
-    "accountDeletionLiveRehearsal": false,
+    "accountDeletionLiveRehearsal": true,
     "nativeNetworkAndSdkAudit": false,
     "androidSignedBundle": false,
     "iosSignedBuild": false,
@@ -56,7 +56,25 @@
       "tempDatabaseDeleted": true,
       "productionWrites": 0,
       "report": "docs/backup-restore.md",
-      "remaining": "Ảnh R2: bản sao mỗi giờ sang toi-tu-lap-uploads-backup (server/media-backup.ts); xác nhận vòng đầy đủ đầu tiên sau khi triển khai. Lặp lại diễn tập trước mỗi đợt phát hành lớn"
+      "remaining": "Ảnh R2: bản sao mỗi giờ sang toi-tu-lap-uploads-backup, vòng đầu 14/12/2026 00:17 (giờ VN) đạt, MD5 khớp (scripts/cloudflare/media-backup-status.mjs). Lặp lại diễn tập trước mỗi đợt phát hành lớn"
+    },
+    "accountDeletionLiveRehearsal": {
+      "date": "2026-12-14",
+      "method": "Tạo tài khoản thử trên web production (điện thoại, tab ẩn danh), thêm ảnh đại diện, xoá tài khoản trong Cài đặt → Dữ liệu của bạn",
+      "appResult": "Đã xoá tài khoản và dữ liệu máy chủ; bản riêng trên trình duyệt đã dọn",
+      "audit": "Kiểm tra sau khi xoá tài khoản (run 49138578271): clean",
+      "auditCounts": {
+        "pendingDeletions": 0,
+        "pendingDeletionFiles": 0,
+        "foreignKeyViolations": 0,
+        "orphanUploads": 0,
+        "mainOwnedByDeletedAccounts": 0,
+        "backupOwnedByDeletedAccounts": 0,
+        "mainOwnedWithoutFileRow": 0,
+        "fileRowsWithoutObject": 0
+      },
+      "tool": "scripts/cloudflare/deletion-audit.mjs (chỉ đọc, chỉ in số đếm)",
+      "remaining": "Lặp lại trên bản Android đã ký khi thử thiết bị thật"
     }
   },
   "privacyOperatorConfirmedAt": "2026-12-13",
