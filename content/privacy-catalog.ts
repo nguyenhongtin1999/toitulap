@@ -15,6 +15,7 @@ export const PRIVACY_DATA=[
 export const PRIVACY_LIMITS=[
  'Thông tin này áp dụng cho Tôi Tự Lập trên web, Android và iOS.',
  'Cơ sở dữ liệu của ứng dụng có cơ chế khôi phục theo thời điểm do nhà cung cấp hạ tầng (Cloudflare) quản lý, giữ tối đa 30 ngày. Dữ liệu đã xoá có thể còn trong bản khôi phục này tối đa 30 ngày rồi tự hết hạn; bản khôi phục chỉ dùng để khắc phục sự cố hệ thống, không dùng để lấy lại dữ liệu đã xoá cho mục đích khác.',
+ 'Ảnh bạn tải lên (ảnh đại diện, hình nền, ảnh kỷ niệm, ảnh bài viết) có bản sao dự phòng riêng trên Cloudflare, cập nhật mỗi giờ. Ảnh bạn đã xoá có thể còn trong bản sao tối đa 30 ngày rồi bị xoá hẳn; khi bạn xoá tài khoản, bản sao ảnh của tài khoản được xoá cùng lúc.',
  'Xoá tài khoản gỡ dữ liệu chủ sở hữu trong hệ thống ứng dụng và danh tính Firebase theo tiến độ hiển thị. Bản lưu riêng ở thiết bị khác, bản xuất và bản người khác đã lưu cần được xử lý tại nơi lưu.',
  'Khi xoá tài khoản, nhóm do bạn quản lý được gỡ. Bài của thành viên khác trong nhóm được giữ cho chính tác giả dưới dạng riêng tư; không tự chuyển quyền quản trị cho người khác.',
  'Nếu việc xoá bị gián đoạn, hệ thống giữ mã yêu cầu và danh sách tệp cần gỡ để tiếp tục, không báo hoàn tất trước khi dịch vụ đăng nhập xác nhận.',

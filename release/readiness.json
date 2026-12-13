@@ -56,7 +56,7 @@
       "tempDatabaseDeleted": true,
       "productionWrites": 0,
       "report": "docs/backup-restore.md",
-      "remaining": "Ảnh trên R2 chưa có bản sao riêng; lặp lại diễn tập trước mỗi đợt phát hành lớn"
+      "remaining": "Ảnh R2: bản sao mỗi giờ sang toi-tu-lap-uploads-backup (server/media-backup.ts); xác nhận vòng đầy đủ đầu tiên sau khi triển khai. Lặp lại diễn tập trước mỗi đợt phát hành lớn"
     }
   },
   "privacyOperatorConfirmedAt": "2026-12-13",

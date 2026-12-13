@@ -8,6 +8,7 @@
 //   FIREBASE_WEB_CONFIG    required: the firebaseConfig block copied from the Firebase console
 //   ADMIN_GOOGLE_EMAIL     optional: verified Google email of the single Admin account
 //   R2_BUCKET              optional: an existing R2 bucket name for avatars and uploads
+//   R2_BACKUP_BUCKET       optional: bucket for the hourly photo backup (default: <R2_BUCKET>-backup)
 //   WORKER_NAME, D1_NAME   optional overrides
 //
 // The admin content pages need TTL_CONTENT_MFA_KEY (encrypts each editor's authenticator secret).
@@ -181,7 +182,14 @@ if ("topLevelName" in config) config.topLevelName = WORKER_NAME;
 config.workers_dev = true;
 config.d1_databases = [{ binding: "DB", database_name: D1_NAME, database_id: databaseId }];
 const bucket = ensureBucket(process.env.R2_BUCKET || "toi-tu-lap-uploads");
-config.r2_buckets = bucket ? [{ binding: "BUCKET", bucket_name: bucket }] : [];
+// Bản sao ảnh ở một bucket riêng, cập nhật mỗi giờ bởi lịch chạy của Worker (server/media-backup.ts).
+const backupBucket = bucket ? ensureBucket(process.env.R2_BACKUP_BUCKET || `${bucket}-backup`) : null;
+const MEDIA_BACKUP_CRON = "17 * * * *";
+config.r2_buckets = [
+  ...(bucket ? [{ binding: "BUCKET", bucket_name: bucket }] : []),
+  ...(backupBucket ? [{ binding: "MEDIA_BACKUP", bucket_name: backupBucket }] : []),
+];
+config.triggers = { ...(config.triggers || {}), crons: backupBucket ? [MEDIA_BACKUP_CRON] : [] };
 config.vars = { ...(config.vars || {}), ...vars };
 writeFileSync(workerConfigPath, JSON.stringify(config));
 

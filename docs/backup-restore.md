@@ -5,7 +5,7 @@
 | Dữ liệu | Nơi lưu | Cách khôi phục |
 | --- | --- | --- |
 | Tài khoản, dữ liệu đồng bộ, cộng đồng, báo cáo | Cloudflare D1 `toi-tu-lap-db` | Time Travel: quay về bất kỳ thời điểm nào trong 30 ngày gần nhất |
-| Ảnh đại diện, hình nền, ảnh kỷ niệm, ảnh bài viết | Cloudflare R2 | Chưa có bản sao riêng. Ảnh bị xoá nhầm không lấy lại được |
+| Ảnh đại diện, hình nền, ảnh kỷ niệm, ảnh bài viết, ảnh biên tập | Cloudflare R2 `toi-tu-lap-uploads` | Bản sao mỗi giờ ở bucket `toi-tu-lap-uploads-backup`; ảnh đã xoá còn trong bản sao tối đa 30 ngày (xem dưới) |
 | Danh tính đăng nhập | Firebase Authentication | Do Google quản lý |
 | Dữ liệu chế độ khách | Trên máy người dùng | Người dùng tự xuất bản sao |
 
@@ -34,6 +34,27 @@ Trước khi xuất, workflow đếm `PRAGMA foreign_key_check` trên D1 thật 
 | Ghi vào D1 thật | Không |
 
 Hai lần chạy đầu cùng ngày thất bại ở bước nạp (bảng con đứng trước bảng cha trong bản xuất); đã sửa bằng cách nạp theo thứ tự khoá ngoại. Thời gian khôi phục thực tế bằng Time Travel thường ngắn hơn vì không phải nạp lại từng dòng.
+
+## Sao lưu ảnh (R2)
+
+Worker có lịch chạy phút 17 mỗi giờ (`server/media-backup.ts`):
+
+1. Đọc một đoạn tối đa 1.000 khoá của bucket chính theo thứ tự tên, so với bucket sao lưu.
+2. Chép tệp mới hoặc đã đổi (tối đa 50 tệp mỗi lượt), giữ nguyên loại tệp và ghi `sourceEtag` để lượt sau bỏ qua tệp không đổi.
+3. Tệp không còn ở bucket chính: giữ bản sao 30 ngày rồi xoá. Nếu tài khoản chủ ảnh đã bị xoá thì xoá bản sao ngay. Luồng xoá tài khoản cũng xoá bản sao cùng lúc với ảnh gốc.
+4. Mỗi ngày đọc lại một bản sao, so MD5 với etag của ảnh gốc.
+5. Không bao giờ ghi hay xoá ở bucket chính.
+
+Tiến độ nằm ở `_backup/state.json` trong bucket sao lưu (vòng đầy đủ gần nhất, số tệp, số tệp lỗi, lần kiểm tra đọc lại). Tệp này có tên khoá ảnh nên không in ra log công khai.
+
+Lấy lại một ảnh xoá nhầm (biết khoá ảnh từ D1 `account_files.object_key`):
+
+```
+npx wrangler r2 object get toi-tu-lap-uploads-backup/<khoá> --remote --file anh.tmp
+npx wrangler r2 object put toi-tu-lap-uploads/<khoá> --remote --file anh.tmp --content-type image/jpeg
+```
+
+Nếu dòng `account_files` cũng đã bị xoá, khôi phục D1 về thời điểm trước đó (Time Travel) rồi chép ảnh lại như trên.
 
 ## Khi cần khôi phục thật
 

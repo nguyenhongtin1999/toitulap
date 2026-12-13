@@ -13,6 +13,7 @@ import {CMS_ADMIN,CMS_READ,CMS_CARD_ADMIN} from "../lib/guide-cms";
 import {handleGuideCmsRequest} from "../server/guide-cms-service";
 import {handleCmsCardDelivery} from "../server/cms-card-delivery";
 import { EDITORIAL_CATALOG_PATH } from "../lib/editorial-catalog";
+import { accountsThatExist, runMediaBackup, workersMd5, type MediaBucket } from "../server/media-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
@@ -20,6 +21,7 @@ import handler from "vinext/server/app-router-entry";
 interface Env extends AccountEnv, ChecklistAiEnv, EditorialEnv {
   ASSETS: Fetcher;
   DB: D1Database;
+  MEDIA_BACKUP?: MediaBucket;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -66,6 +68,16 @@ const worker = {
     }
 
     return handler.fetch(request, env, ctx);
+  },
+  // Mỗi giờ: chép ảnh mới/đổi từ R2 chính sang bucket sao lưu (không ghi vào bucket chính).
+  async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (!env.BUCKET || !env.MEDIA_BACKUP) return;
+    const db = env.DB;
+    ctx.waitUntil(runMediaBackup(env.BUCKET as unknown as MediaBucket, env.MEDIA_BACKUP, {
+      accountsThatExist: db ? (ids) => accountsThatExist(db, ids) : undefined,
+      md5: workersMd5,
+    }).then((state) => console.log(`Media backup: copied ${state.lastRun?.copied ?? 0}, purged ${state.lastRun?.purged ?? 0}, failed ${state.lastRun?.failed ?? 0}`))
+      .catch(() => console.error("Media backup failed")));
   },
 };
 

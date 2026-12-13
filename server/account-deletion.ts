@@ -42,7 +42,7 @@ export async function handleAccountDeletion(request:Request,env:AccountEnv):Prom
    if(active?.count)return json({status:'pending',pendingUploads:active.count},202);
    const cleanups=await db.prepare("SELECT id,object_key FROM account_uploads WHERE account_id=? AND state='cleanup' LIMIT 40").bind(job.account_id).all<{id:string;object_key:string}>();
    if(cleanups.results.length&&!env.BUCKET)throw new HttpError(503,'Kho ảnh chưa sẵn sàng. Tiến độ xoá vẫn được giữ; hãy tiếp tục sau.');
-   for(const file of cleanups.results){await env.BUCKET!.delete(file.object_key);await db.prepare('DELETE FROM account_uploads WHERE id=?').bind(file.id).run();}
+   for(const file of cleanups.results){await env.BUCKET!.delete(file.object_key);await env.MEDIA_BACKUP?.delete(file.object_key);await db.prepare('DELETE FROM account_uploads WHERE id=?').bind(file.id).run();}
    const waiting=await db.prepare('SELECT COUNT(*) count FROM account_uploads WHERE account_id=?').bind(job.account_id).first<{count:number}>();
    if(waiting?.count)return json({status:'pending',remaining:waiting.count},202);
    if(!job.prepared)await db.batch([
@@ -56,7 +56,7 @@ export async function handleAccountDeletion(request:Request,env:AccountEnv):Prom
    ]);
    const files=await db.prepare('SELECT object_key FROM account_deletion_files WHERE job_id=? ORDER BY object_key LIMIT 40').bind(job.id).all<{object_key:string}>();
    if(files.results.length&&!env.BUCKET)throw new HttpError(503,'Kho ảnh chưa sẵn sàng. Tiến độ xoá vẫn được giữ; hãy tiếp tục sau.');
-   for(const file of files.results){await env.BUCKET!.delete(file.object_key);await db.prepare('DELETE FROM account_deletion_files WHERE job_id=? AND object_key=?').bind(job.id,file.object_key).run();}
+   for(const file of files.results){await env.BUCKET!.delete(file.object_key);await env.MEDIA_BACKUP?.delete(file.object_key);await db.prepare('DELETE FROM account_deletion_files WHERE job_id=? AND object_key=?').bind(job.id,file.object_key).run();}
    const remaining=await db.prepare('SELECT COUNT(*) count FROM account_deletion_files WHERE job_id=?').bind(job.id).first<{count:number}>();
    if(remaining?.count)return json({status:'pending',remaining:remaining.count},202);
    await identityDelete(input.idToken,apiKey);

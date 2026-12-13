@@ -14,7 +14,7 @@ type Bucket = {
   get(key:string):Promise<{body:ReadableStream;httpMetadata?:{contentType?:string}}|null>;
   delete(key:string):Promise<void>;
 };
-export type AccountEnv = FirebaseEnv & {DB?:D1Database;BUCKET?:Bucket;CHECKLIST_AI_ENTITLEMENTS?:string};
+export type AccountEnv = FirebaseEnv & {DB?:D1Database;BUCKET?:Bucket;MEDIA_BACKUP?:{delete(key:string):Promise<unknown>};CHECKLIST_AI_ENTITLEMENTS?:string};
 type Account = {id:string;subject:string;email:string;phone:string;auth_provider:string;display_name:string;created_at:number};
 type Stored = {data_json:string;revision:number;updated_at:number};
 type Role = 'admin' | 'member';

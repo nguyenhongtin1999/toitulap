@@ -389,6 +389,7 @@
   "serverStores": [
     "D1 accounts/account_data/account_files and community/checklist tables",
     "R2 uploaded account and community images",
+    "R2 backup bucket <bucket>-backup: hourly copy of uploaded images; copies of deleted images kept at most 30 days; removed immediately with account deletion",
     "Firebase Authentication identities",
     "D1 account_deletions/account_deletion_files only while deletion is incomplete",
     "D1 account_deletion_generation contains one global counter, without personal identifiers",
