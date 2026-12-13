@@ -207,7 +207,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
  },
  "overload":{
   intro:"Chưa rõ yêu cầu, nhiều việc trùng hạn, hay tuần nào cũng quá tải? Chọn đúng trường hợp.",
-  boundary:"Mệt đến mức không ăn, không ngủ được hoặc thấy mình không ổn: dừng việc, nhắn người thân. Có ý nghĩ làm hại bản thân: gọi 115 hoặc đến cơ sở y tế gần nhất.",
+  boundary:"Mệt đến mức không ăn, không ngủ được hoặc thấy mình không ổn: dừng việc, nhắn người thân. Có ý nghĩ làm hại bản thân: gọi 113, 115 hoặc đến cơ sở y tế gần nhất.",
   prevent:"Khi nhận việc mới, hỏi luôn: việc nào được dời hoặc bỏ bớt để làm việc này?",
   related:[{"target": "mood", "label": "Mở Tâm trạng", "detail": "Ghi điều đang khiến bạn quá sức và người có thể nhờ hỗ trợ."}],
   sources:[LIFE_SOURCES.overtime,LIFE_SOURCES.burnout],
@@ -496,7 +496,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
  },
  "vehicle":{
   intro:"Xe đã ở chỗ an toàn chưa? Rồi thì chọn: hỏi giá sửa, gọi xe chở, hay sửa xong vẫn lỗi.",
-  boundary:"Xe hỏng giữa đường: dắt vào lề, bật đèn cảnh báo, đứng xa dòng xe. Có tai nạn, người bị thương: gọi 115 và 113.",
+  boundary:"Xe hỏng giữa đường: dắt vào lề, bật đèn cảnh báo, đứng xa dòng xe. Có tai nạn, người bị thương: gọi 113 hoặc 115.",
   prevent:"Giữ phiếu sửa, phiếu bảo hành; lưu số một tiệm quen và một dịch vụ cứu hộ đáng tin.",
   related:[{"target": "transport", "label": "Mở Đi lại", "detail": "Xem lại phương tiện hoặc lịch đi để chọn cách di chuyển phù hợp."}],
   sources:[LIFE_SOURCES.roadside,LIFE_SOURCES.consumer],
@@ -668,7 +668,7 @@ export const INCIDENT_LIFE_GUIDES:Record<string,IncidentLifeGuide>={
  },
  "sick-alone":{
   intro:"Đi khám một mình: chuẩn bị trước, dùng BHYT không cần thẻ giấy, và hỏi rõ trước khi về.",
-  boundary:"Khó thở, đau ngực, ngất, yếu liệt nửa người hoặc chảy máu nhiều: gọi 115 ngay, không tự lái xe.",
+  boundary:"Khó thở, đau ngực, ngất, yếu liệt nửa người hoặc chảy máu nhiều: gọi 113 hoặc 115 ngay, không tự lái xe.",
   prevent:"Tích hợp thẻ BHYT vào VNeID; lưu số người thân, danh sách thuốc đang dùng và dị ứng trong điện thoại.",
   related:[{"target": "health", "label": "Mở Sức khỏe", "detail": "Giữ kết quả và ngày cần làm tiếp theo hướng dẫn của cơ sở khám."}],
   sources:[LIFE_SOURCES.bhyt,LIFE_SOURCES.bhytDigital,LIFE_SOURCES.bhytRefund],

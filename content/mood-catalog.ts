@@ -32,7 +32,7 @@ export const MOOD_SOURCES=[
 /** Số hỗ trợ trong Tâm trạng. Đối chiếu ngày 13/12/2026; giờ trực có thể thay đổi, kiểm tra lại trước mỗi lần phát hành. */
 export const MOOD_HELPLINES_CHECKED='13/12/2026';
 export const MOOD_HELPLINES=[
- {id:'115',name:'Cấp cứu 115',tel:'115',display:'115',when:'24/7',note:'Khi có nguy hiểm đến tính mạng hoặc bạn không thể giữ an toàn cho mình ngay lúc này.',source:''},
+ {id:'115',name:'Cấp cứu 115',tel:'115',display:'115',when:'24/7',note:'Khi có nguy hiểm đến tính mạng hoặc bạn không thể giữ an toàn cho mình ngay lúc này. Từ 01/11/2026 cũng có thể gọi 113.',source:''},
  {id:'ngaymai',name:'Đường dây nóng Ngày Mai',tel:'0963061414',display:'096 306 1414',when:'13:00–20:30 · thứ Tư đến Chủ nhật',note:'Lắng nghe và sơ cứu cảm xúc miễn phí cho người đang buồn chán kéo dài, trầm cảm và người thân của họ.',source:'https://befrienders.org/find-support-now/hotlinen-gaymai/'},
  {id:'111',name:'Tổng đài quốc gia bảo vệ trẻ em',tel:'111',display:'111',when:'24/7 · miễn phí',note:'Dành cho trẻ em, người chưa đủ 16 tuổi và người lớn đang lo cho một em nhỏ.',source:'https://findahelpline.com/organizations/t-ng-dai-di-n-tho-i-qu-c-gia-b-o-v-tr-em-national-child-helpline'},
 ];

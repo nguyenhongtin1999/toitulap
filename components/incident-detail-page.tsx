@@ -32,7 +32,7 @@ import {incidentCaseMessage} from '../lib/incident-tools';
 import {incidentGuideTargetKey,prepareIncidentGuideTarget,readIncidentGuideTarget,type IncidentGuideLaunch,type IncidentGuideTarget} from '../lib/incident-guide-target';
 
 /** Số khẩn cấp có nêu trong dòng lưu ý; không có số nào thì không hiện nút gọi. */
-const EMERGENCY_LABELS:Record<string,string>={'112':'cứu nạn','113':'công an','114':'cứu hỏa, cứu nạn','115':'cấp cứu'};
+const EMERGENCY_LABELS:Record<string,string>={'112':'cứu nạn','113':'công an, cấp cứu y tế','114':'cứu hỏa, cứu nạn','115':'cấp cứu'};
 export const incidentEmergencyNumbers=(text:string)=>[...new Set([...text.matchAll(/(?<![\d.,])(11[2-5])(?![\d]|[.,]\d)/g)].map(match=>match[1]))];
 
 type RouteTarget=`stage-${number}`|`obstacle-${string}`|'tool'|'message'|'result';

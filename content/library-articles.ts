@@ -645,7 +645,7 @@ export const LIBRARY: LibraryArticle[] = [
   "body": [
    "Sống một mình, ngộ độc thực phẩm nguy hiểm hơn hẳn vì không có ai phát hiện sớm. Năm nguyên tắc cơ bản: (1) thịt cá sống và đồ chín để riêng thớt/dao hoặc rửa kỹ giữa hai lượt; (2) đồ chín cho vào tủ lạnh trong vòng 2 giờ sau khi nấu; (3) cơm nguội để quá 1 ngày nên bỏ, hâm lại chỉ hâm 1 lần; (4) trứng, sữa, đồ tươi để ý hạn dùng và dùng trước hạn; (5) rã đông trong ngăn mát hoặc nước lạnh, không để cả ngày ngoài bàn bếp.",
    "Một dấu hiệu cần nhớ: thực phẩm hỏng không phải lúc nào cũng có mùi lạ. 'Thấy vẫn ổn' không phải căn cứ — hạn dùng và thời gian bảo quản mới là căn cứ. Đồ để quên trong tủ lạnh quá 4–5 ngày (với món đã nấu) thì nên bỏ, đừng tiếc.",
-   "Chuẩn bị sẵn trong nhà: dung dịch bù nước oresol, thuốc đau bụng cơ bản và số điện thoại cấp cứu 115. Tự lập là biết tự lo, nhưng cũng là biết lúc nào phải gọi trợ giúp ngay."
+   "Chuẩn bị sẵn trong nhà: dung dịch bù nước oresol, thuốc đau bụng cơ bản và số cấp cứu 113 hoặc 115. Tự lập là biết tự lo, nhưng cũng là biết lúc nào phải gọi trợ giúp ngay."
   ],
   "target": {
    "app": "meal",
@@ -677,7 +677,7 @@ export const LIBRARY: LibraryArticle[] = [
   "body": [
    "Có những thứ chỉ phát huy tác dụng khi đã nằm sẵn trong nhà: băng gạc, băng cá nhân, nước muối sinh lý, thuốc hạ sốt, nhiệt kế, oresol. Mua một lần khoảng vài trăm nghìn, để một hộp cố định trong tầm với — khi bị đứt tay lúc nửa đêm hay sốt cao không đi nổi, bạn sẽ biết ơn chính mình của ngày hôm nay.",
    "Nhóm dự phòng thứ hai là cho sự cố nhà ở: đèn pin (hoặc đèn sạc) khi mất điện, pin dự phòng điện thoại, một can nước sạch 5 lít, vài gói mì và đồ khô đủ ăn 2 ngày khi ốm không ra ngoài được. Phần Túi dự phòng trong Sổ nhà cho ghi số lượng và hạn dùng của từng món để thay mới đúng lúc.",
-   "Cuối cùng, để một tờ giấy trong hộp: số điện thoại người thân gần nhất, số bảo vệ/chủ nhà, số cấp cứu 115 và địa chỉ bệnh viện gần nhất. Lúc hoảng loạn, không ai nhớ nổi số điện thoại cả — giấy và sự chuẩn bị trước sẽ nhớ thay bạn."
+   "Cuối cùng, để một tờ giấy trong hộp: số điện thoại người thân gần nhất, số bảo vệ/chủ nhà, số cấp cứu 113 hoặc 115 và địa chỉ bệnh viện gần nhất. Lúc hoảng loạn, không ai nhớ nổi số điện thoại cả — giấy và sự chuẩn bị trước sẽ nhớ thay bạn."
   ],
   "target": {
    "app": "homecare",

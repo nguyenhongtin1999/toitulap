@@ -162,7 +162,7 @@ export function HealthRecords() {
       </li>)}</ul>
       {!symptoms.length && <p className="commit-empty">Ghi khi có triệu chứng: bắt đầu từ ngày nào, mức độ, đã dùng gì. Đi khám sẽ dễ kể lại hơn.</p>}
       <button type="button" className="life-secondary commit-add" onClick={() => setSymptom({ id: null, name: '', severity: null, start: today, end: '', medication: '', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Ghi triệu chứng</button>
-      <p className="life-caption">Triệu chứng nặng lên, kéo dài hoặc bạn thấy lo: liên hệ cơ sở y tế. Trường hợp khẩn cấp gọi 115.</p>
+      <p className="life-caption">Triệu chứng nặng lên, kéo dài hoặc bạn thấy lo: liên hệ cơ sở y tế. Trường hợp khẩn cấp gọi 113 hoặc 115.</p>
     </section>}
 
     {tab === 'sleep' && <section aria-label="Giấc ngủ">

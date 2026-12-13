@@ -135,7 +135,7 @@ export function SickPlanPanel({ items, apply, today }: { items: readonly LifeIte
         : <button type="button" className="life-secondary" onClick={() => apply([sickSwitch(items, today, true)], 'Đã bật chế độ ngày ốm. Nghỉ ngơi nhé.')}>Bật chế độ ngày ốm</button>}
     </div>
     {mode.days.length > 0 && <p className="life-caption">{mode.since ? `Đang bật từ ${short(mode.since)}. ` : ''}Đã có {mode.days.length} ngày ốm được ghi.</p>}
-    <p className="life-caption">Sốt cao, khó thở hay đau dữ dội thì gọi 115 hoặc đến cơ sở y tế gần nhất, đừng chờ.</p>
+    <p className="life-caption">Sốt cao, khó thở hay đau dữ dội thì gọi 113, 115 hoặc đến cơ sở y tế gần nhất, đừng chờ.</p>
     {form && <LifeDialog title="Kế hoạch ngày ốm" onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-primary" onClick={save}>Lưu</button></div>}>
       <h4 className="ledger-subhead">Người có thể gọi</h4>
       {form.contacts.map((c, i) => <div key={i} className="sick-contact">

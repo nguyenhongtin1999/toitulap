@@ -132,7 +132,7 @@ export const INCIDENTS: Incident[] = [
     category: "Sức khỏe",
     keywords: ["ốm một mình", "sốt", "đau", "khó thở", "chóng mặt", "bhyt", "quầy tiếp nhận", "tái khám", "kết quả xét nghiệm"],
     first: "Chuẩn bị đi khám, dùng BHYT bằng căn cước hoặc VNeID, nhận kết quả.",
-    avoid: "Khó thở, đau ngực, ngất: gọi 115, không tự lái xe.",
+    avoid: "Khó thở, đau ngực, ngất: gọi 113 hoặc 115, không tự lái xe.",
     steps: ["Ghi lại triệu chứng và thời điểm", "Chuẩn bị giấy tờ, nước và điện thoại", "Tìm hỗ trợ y tế khi có dấu hiệu nặng"],
   },
 ];

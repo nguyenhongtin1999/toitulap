@@ -200,7 +200,7 @@ export const FIX_TOOLS: FixTool[] = [
     'Ngừng sạc, ngừng dùng, để máy xa vật dễ cháy; không tự tháo pin. Mang tới trung tâm bảo hành.'], 'Pin phồng hoặc nóng bất thường luôn ưu tiên an toàn.'),
   select('R22-05', 'Bạn đang ở tình huống nào?', ['Thang dừng, vẫn liên lạc được', 'Có người bị thương hoặc khó thở', 'Thấy cửa hé hoặc muốn tự mở'], [
     'Bấm nút khẩn cấp hoặc dùng điện thoại trong cabin; gọi số cứu hộ dán trong thang hoặc 114, báo toà nhà, vị trí thang và số người.',
-    'Gọi 114 và nói rõ có người bị thương hoặc khó thở; cần cấp cứu thì gọi thêm 115.',
+    'Gọi 114 và nói rõ có người bị thương hoặc khó thở; cần cấp cứu thì gọi thêm 113 hoặc 115.',
     'Không cạy cửa, không trèo qua cửa hé hay nóc cabin. Đứng tránh cửa và chờ cứu hộ.'], 'Theo khuyến cáo của Cảnh sát PCCC và CNCH.'),
   // GĐ11.4 · công cụ N (gói P9). Ô tuỳ chọn để trống là "chưa rõ", không tính là 0; không bao giờ kết luận "đủ tiền" hay "an toàn".
   calc('N003', [F('cash', 'Số tiền còn dùng được', '700.000', '₫'), F('days', 'Số ngày tới kỳ có tiền tiếp theo', '5', 'ngày'), F('must', 'Tổng khoản bắt buộc (trọ, đi lại, ăn cơ bản)', '250.000', '₫'), F('keep', 'Khoản dự phòng muốn giữ, để trống nếu chưa rõ', '100.000', '₫', 'number', true)], v => {
@@ -305,7 +305,7 @@ export const FIX_TOOLS: FixTool[] = [
     'Đeo găng, nhấc lưới chắn và gỡ rác, tóc nhìn thấy được; không thò tay sâu, không tháo ống. Chưa đỡ thì chụp ảnh và báo chủ trọ hoặc thợ.',
     'Có thể là đường ống chung: ngừng xả nước ở các chỗ đó, tránh chạm nước thải và báo ngay chủ trọ hoặc quản lý toà nhà.',
     'Không chạm nước và ổ điện. Chỉ ngắt cầu dao khi bạn đứng ở chỗ hoàn toàn khô, rồi báo chủ trọ và thợ điện.',
-    'Không đổ thêm hay trộn chất tẩy rửa nào. Mở cửa thông gió, ra khỏi phòng nếu khó chịu. Dính da, mắt thì rửa nước sạch ít nhất 15 phút; khó thở hay nuốt phải thì gọi 115. Báo thợ tên sản phẩm đã đổ.'], 'Theo CDC, Sở Y tế bang Washington và MedlinePlus: không trộn thuốc tẩy với chất thông cống, axit hay chất tẩy rửa khác.'),
+    'Không đổ thêm hay trộn chất tẩy rửa nào. Mở cửa thông gió, ra khỏi phòng nếu khó chịu. Dính da, mắt thì rửa nước sạch ít nhất 15 phút; khó thở hay nuốt phải thì gọi 113 hoặc 115. Báo thợ tên sản phẩm đã đổ.'], 'Theo CDC, Sở Y tế bang Washington và MedlinePlus: không trộn thuốc tẩy với chất thông cống, axit hay chất tẩy rửa khác.'),
   calc('N028', [F('before', 'Bản cũ: dán đoạn cần so', 'Tiền thuê trả trước ngày 5 hằng tháng.', undefined, 'textarea', false), F('after', 'Bản mới: dán đoạn tương ứng', 'Tiền thuê trả trước ngày 3 hằng tháng.', undefined, 'textarea', false), F('from', 'Ai gửi bản mới, ngày nào', 'chủ nhà gửi qua Zalo 3/12', undefined, 'text', true)].map(f => f.type === 'textarea' ? { ...f, max: 6000, rows: 5 } : f), v => {
     const r = compareTexts(v.before, v.after);
     if (r.empty) return { headline: 'Dán đủ cả bản cũ và bản mới để so', tone: 'warn', details: 'Bản là ảnh chụp hay PDF scan thì chưa so được; hãy chép lại đúng đoạn chữ cần so.' };

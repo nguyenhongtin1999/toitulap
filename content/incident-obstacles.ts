@@ -159,7 +159,7 @@ export const INCIDENT_OBSTACLES:Record<string,Record<string,[IncidentObstacle,In
  },
  "sick-alone":{
   "mild":[
-   stuck("unclear-clinic",0,"Không biết nên khám ở đâu?",["Gọi tổng đài bệnh viện, nói triệu chứng và từ khi nào để được chỉ khoa.", "Tình trạng xấu đi: đến cấp cứu hoặc gọi 115, không chờ."],"Tôi bị [triệu chứng] từ [thời điểm]. Tôi nên đăng ký khám khoa nào, giờ nào và cần mang gì?","Khoa khám, giờ và giấy cần mang."),
+   stuck("unclear-clinic",0,"Không biết nên khám ở đâu?",["Gọi tổng đài bệnh viện, nói triệu chứng và từ khi nào để được chỉ khoa.", "Tình trạng xấu đi: đến cấp cứu hoặc gọi 113, 115, không chờ."],"Tôi bị [triệu chứng] từ [thời điểm]. Tôi nên đăng ký khám khoa nào, giờ nào và cần mang gì?","Khoa khám, giờ và giấy cần mang."),
    stuck("medication-details",1,"Không nhớ tên, liều thuốc đã dùng?",["Mang vỏ thuốc, đơn cũ hoặc ảnh chụp.", "Nói rõ phần không nhớ; không đoán tên hay liều."],"Tôi đã dùng thuốc [mô tả] nhưng không nhớ tên, liều. Tôi mang vỏ thuốc theo để bác sĩ xem được không?","Cách cung cấp thông tin thuốc."),
   ],
   "worse":[

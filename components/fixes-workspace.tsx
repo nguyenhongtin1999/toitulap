@@ -163,7 +163,7 @@ export function FixesWorkspace({ notify, onOpen, initialQuick, onBackChange }: {
         <ChevronRight size={18} aria-hidden="true" />
       </button></li>)}</ul> : <div className="fx-shelf-empty"><p>Chọn một bài, làm vài bước rồi quay lại bất cứ lúc nào.</p><button type="button" onClick={() => { setFilter({ query: '', group: null, saved: false, app: null }); requestAnimationFrame(() => jump(listTitle.current)); }}><Search size={16} aria-hidden="true" />Chọn bài</button></div>}
     </section>
-    <p className="fixes-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ. Bài có nhãn “Đã kiểm chứng” là tình huống rủi ro cao, được viết lại theo nguồn chính thức và ghi rõ nguồn; quy định có thể thay đổi, hãy mở nguồn để xem bản mới nhất. Khẩn cấp: 112 cứu nạn, 113 công an, 114 cứu hoả, 115 cấp cứu.</p>
+    <p className="fixes-note">Bài mang tính tham khảo, không thay thế thợ, bác sĩ, luật sư hay đơn vị cung cấp dịch vụ. Bài có nhãn “Đã kiểm chứng” là tình huống rủi ro cao, được viết lại theo nguồn chính thức và ghi rõ nguồn; quy định có thể thay đổi, hãy mở nguồn để xem bản mới nhất. Khẩn cấp: 112 cứu nạn, 113 công an và cấp cứu y tế, 114 cứu hoả, 115 cấp cứu.</p>
     <LifeSyncCard space={space} what="các bài gỡ rối đã lưu" stored="Bài đã lưu, bước đã làm, ngày hẹn làm tiếp và ngày đã xử lý" notify={notify} />
   </div>;
 }
