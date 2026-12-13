@@ -8,7 +8,7 @@
     "googleDeveloperAccountVerified": false,
     "appleDeveloperAccountVerified": false,
     "privacyOperatorAndContactConfirmed": true,
-    "privacyUrlAccessibleWithoutLogin": false,
+    "privacyUrlAccessibleWithoutLogin": true,
     "dataSafetyAndAppPrivacySubmitted": false,
     "accountDeletionAutomatedTests": true,
     "accountDeletionLiveRehearsal": false,
@@ -28,5 +28,6 @@
       "report": "release/account-deletion-rehearsal.json"
     }
   },
-  "privacyOperatorConfirmedAt": "2026-12-13"
+  "privacyOperatorConfirmedAt": "2026-12-13",
+  "privacyUrlCheckedAt": "2026-12-13"
 }

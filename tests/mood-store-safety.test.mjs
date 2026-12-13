@@ -40,3 +40,13 @@ test('mỗi bài cẩm nang có nguồn riêng hoặc danh sách nguồn tham kh
  assert.ok(withSource>=18,`có nguồn riêng: ${withSource}`);
  assert.match(w,/<details className="mood-guide-sources"><summary>Nguồn tham khảo chung<\/summary>/);
 });
+
+test('Sức khoẻ · Khẩn cấp có đường dây lắng nghe dùng chung dữ liệu với Tâm trạng',()=>{
+ const h=read('components/health-workspace.tsx');
+ assert.match(h,/<Section title="Khi cảm xúc quá nặng">/);
+ assert.match(h,/MOOD_HELPLINES\.filter\(h=>h\.id!=='115'\)\.map/);
+ assert.match(h,/href=\{`tel:\$\{h\.tel\}`\}/);
+ assert.match(h,/onClick=\{\(\)=>onOpen\('mood'\)\}>Mở Tâm trạng<\/button>/);
+ const gates=JSON.parse(read('release/readiness.json')).gates;
+ assert.equal(gates.privacyUrlAccessibleWithoutLogin,true);
+});

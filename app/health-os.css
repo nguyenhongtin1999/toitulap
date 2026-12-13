@@ -64,3 +64,14 @@
 @media(max-width:360px){.health-os{padding-inline:12px}.health-glyph{width:52px;height:52px;border-radius:17px}.health-summary-heading{gap:9px}.health-os h2{font-size:1.45rem}.health-widget{padding:15px}.health-widget-value>strong{font-size:2.1rem}.health-dock>button>span{font-size:.875rem}.health-quick-panels{gap:9px}.health-quick-panels>button{padding:15px 12px}.health-guide{padding:13px 11px 38px}.app-health .mini-app-heading{max-width:160px}}
 @media(prefers-reduced-motion:reduce){.health-home,.health-main{animation:none}.health-progress>span{transition:none}}
 @keyframes health-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+/* Khẩn cấp · Khi cảm xúc quá nặng: đường dây lắng nghe (dùng chung dữ liệu với Tâm trạng). */
+.health-mind-lead{margin:0 0 10px;font-size:.875rem;line-height:1.6}
+.health-mind-lines{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.health-mind-lines>li{display:grid;gap:6px;padding:10px;border:1px solid var(--h-line);border-radius:16px;background:var(--h-card)}
+.health-mind-lines a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:13px;background:var(--h-soft);color:var(--h-accent);text-decoration:none}
+.health-mind-lines a>span{display:grid;line-height:1.25}
+.health-mind-lines strong{font-size:1.0625rem;font-weight:800;font-variant-numeric:tabular-nums}
+.health-mind-lines small{font-size:.75rem;font-weight:700;opacity:.9}
+.health-mind-lines p{margin:0;color:var(--h-muted);font-size:.75rem;line-height:1.6}
+.health-mind-lines p>b{color:inherit;font-weight:750}
+.health-mind-lines a:focus-visible{outline:2px solid var(--h-accent);outline-offset:2px}
