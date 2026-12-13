@@ -28,10 +28,13 @@ export function WalletBentoTop({ balance, hidden, today, projection, amount, res
 
   return <div className="wb-top">
     <section className="wb-balance" aria-label="Số dư của tôi">
-      <div className="wb-balance-head"><span className="wb-eyebrow">SỐ DƯ CỦA TÔI</span><button type="button" className="wb-eye" aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} aria-pressed={hidden} onClick={onToggleHidden}>{hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button></div>
-      {balance === null
-        ? <button type="button" className="wb-start" onClick={onEditBalance}><Plus size={18} aria-hidden="true" />Nhập số tiền hiện có</button>
-        : <button type="button" className="wb-amount" aria-label={`Sửa số tiền hiện có: ${amount(balance)}`} onClick={onEditBalance}><strong key={hidden ? 'h' : balance} className="mw-roll">{amount(balance)}</strong></button>}
+      <span className="wb-eyebrow">SỐ DƯ CỦA TÔI</span>
+      <div className="wb-amount-row">
+        {balance === null
+          ? <button type="button" className="wb-start" onClick={onEditBalance}><Plus size={18} aria-hidden="true" />Nhập số tiền hiện có</button>
+          : <button type="button" className="wb-amount" aria-label={`Sửa số tiền hiện có: ${amount(balance)}`} onClick={onEditBalance}><strong key={hidden ? 'h' : balance} className="mw-roll" data-size={amount(balance).length >= 15 ? 's' : amount(balance).length >= 13 ? 'm' : undefined}>{amount(balance)}</strong></button>}
+        <button type="button" className="wb-eye" aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} aria-pressed={hidden} onClick={onToggleHidden}>{hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button>
+      </div>
       {chip && <span className="wb-chip" data-flat={!(forecast?.moves && forecast.diff !== 0) || undefined}>{chip}</span>}
       <span className="wb-balance-art" aria-hidden="true"><WalletPhoto id="budget" /></span>
       <div className="wb-pair">
