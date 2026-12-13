@@ -1,6 +1,6 @@
 {
-  "reviewedAt": "2026-11-04",
-  "basis": "Source inventory, not native network traffic measurement",
+  "reviewedAt": "2026-12-13",
+  "basis": "Source inventory and host scan of the built Android bundle; not native network traffic measurement on a device",
   "accountRecordCount": 43,
   "accountRecords": [
     {
@@ -392,7 +392,8 @@
     "Firebase Authentication identities",
     "D1 account_deletions/account_deletion_files only while deletion is incomplete",
     "D1 account_deletion_generation contains one global counter, without personal identifiers",
-    "D1 account_uploads while an upload is active or a blob cleanup needs retry; unresolved operations prevent deletion completion"
+    "D1 account_uploads while an upload is active or a blob cleanup needs retry; unresolved operations prevent deletion completion",
+    "D1 community_reports (reporter, reason, content snapshot), community_blocks and community_terms (accepted version/time); removed with the account"
   ],
   "providers": [
     {
@@ -413,13 +414,19 @@
     },
     {
       "name": "Open-Meteo / official fuel sources",
-      "purpose": "city weather and public fuel data"
+      "purpose": "city weather from fixed city coordinates (no GPS); public fuel data via the app server"
+    },
+    {
+      "name": "YouTube (Google)",
+      "purpose": "embedded video player, loaded only when the user opens a video in Khám phá"
+    },
+    {
+      "name": "Spotify",
+      "purpose": "embedded podcast player, loaded only when the user opens a podcast in Khám phá"
     }
   ],
   "unverified": [
     "production SDK/network traffic",
-    "hosting access gate for a public privacy URL",
-    "operator identity/contact",
     "infrastructure logs and backup retention",
     "native permissions and data paths on actual devices"
   ]

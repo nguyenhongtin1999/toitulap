@@ -26,6 +26,23 @@
       "passed": 7,
       "failed": 0,
       "report": "release/account-deletion-rehearsal.json"
+    },
+    "nativeNetworkSourceAudit": {
+      "date": "2026-12-13",
+      "scope": "Android guest build: source scan + host scan of the built bundle",
+      "runtimeHosts": [
+        "api.open-meteo.com",
+        "www.youtube-nocookie.com (on open)",
+        "open.spotify.com (on open)",
+        "editorial content origin (GET, no credentials)"
+      ],
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
+      "thirdPartyScripts": 0,
+      "adsOrAnalyticsSdks": 0,
+      "report": "docs/native-network-audit-20261213.md",
+      "remaining": "Repeat with traffic capture on the final native build after native auth/API is connected"
     }
   },
   "privacyOperatorConfirmedAt": "2026-12-13",
