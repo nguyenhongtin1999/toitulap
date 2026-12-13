@@ -35,3 +35,18 @@ test('ô nhập một dòng, không có viền focus vuông',()=>{
  assert.match(css,/\.cf-field input:focus,\.clothing-find \.cf-field input:focus-visible\{outline:none!important/);
  assert.match(css,/prefers-reduced-motion:reduce/);
 });
+
+test('bảng Chuyển hướng trang Mặc gì: thẻ đang xem, nhóm trang, màu riêng từng trang',()=>{
+ assert.match(workspace,/\{panel==='switcher'&&<ClothingSwitch view=\{view\} apps=\{CLOTHING_APPS\}/);
+ assert.doesNotMatch(workspace,/<div className="clothing-tool-grid">\{CLOTHING_APPS\.map/);
+ assert.match(find,/aria-label="Trang đang xem"/);
+ assert.match(find,/className="csw-home" onClick=\{\(\)=>onOpen\('home'\)\}/);
+ const groups=[...find.matchAll(/\{title:'([^']+)',ids:\[([^\]]+)\]\}/g)];
+ assert.deepEqual(groups.map(g=>g[1]),['Chọn cách mặc','Tủ đồ & chăm sóc','Đọc & lưu lại']);
+ const ids=groups.flatMap(g=>g[2].match(/'(\w+)'/g).map(x=>x.slice(1,-1)));
+ assert.equal(new Set(ids).size,9);
+ const tones=find.match(/CLOTHING_SWITCH_TONE:Record<App\['id'\],string>=\{([^}]+)\}/)[1].match(/'(\w+)'/g);
+ assert.equal(new Set(tones).size,9,'mỗi trang một màu');
+ assert.match(find,/aria-current=\{on\?'page':undefined\}/);
+ assert.match(css,/\.csw-switch \.csw-grid>button:last-child:nth-child\(odd\)\{grid-column:1\/-1/);
+});

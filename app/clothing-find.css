@@ -84,3 +84,30 @@
 .clothing-find .cf-more{min-height:44px;border:1px solid var(--cf-line);border-radius:14px;background:var(--cf-soft);color:var(--cf-blue);font:inherit;font-size:.875rem;font-weight:800;cursor:pointer}
 .clothing-find button:focus-visible{outline:2px solid var(--cf-blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.clothing-find .cf-block{animation:none}.clothing-find .cf-chips>button:active{transform:none}}
+
+/* Mặc gì · Chuyển hướng trang: thẻ trang đang xem, nhóm trang, ô trang có màu riêng và số liệu nhỏ. */
+.clothing-find.csw-switch{gap:16px}
+.csw-switch .csw-current{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 12px 13px 13px;border:1px solid color-mix(in srgb,var(--chip-ink) 24%,transparent);border-radius:20px;background:var(--chip-bg);color:var(--cf-ink);box-shadow:0 0 0 2px var(--cf-cut),0 3px 0 #2022270f}
+.csw-switch .csw-current-icon{display:grid;width:46px;height:46px;place-items:center;border-radius:15px;background:var(--chip-ink);color:var(--chip-bg)}
+.csw-switch .csw-current-text{display:grid;gap:1px;min-width:0}
+.csw-switch .csw-current-text>small{color:var(--chip-ink);font-size:.6875rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.csw-switch .csw-current-text>strong{overflow:hidden;font-size:1.0625rem;font-weight:800;letter-spacing:-.01em;text-overflow:ellipsis;white-space:nowrap}
+.csw-switch .csw-current-text>span{overflow:hidden;color:var(--cf-muted);font-size:.8125rem;text-overflow:ellipsis;white-space:nowrap}
+.csw-switch .csw-home{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border:1px solid var(--cf-line);border-radius:999px;background:var(--cf-paper);color:var(--cf-ink);font:inherit;font-size:.75rem;font-weight:800;white-space:nowrap;cursor:pointer}
+.csw-switch .csw-group{display:grid;gap:9px;min-width:0}
+.csw-switch .csw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.csw-switch .csw-grid>button{display:grid;grid-template-rows:auto 1fr auto;gap:9px;min-width:0;min-height:132px;padding:12px;border:1px solid var(--cf-line);border-radius:18px;background:var(--cf-paper);color:var(--cf-ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+.csw-switch .csw-grid>button:active{transform:scale(.98)}
+.csw-switch .csw-grid>button[aria-current=page]{border-color:var(--chip-ink);background:color-mix(in srgb,var(--chip-bg) 55%,var(--cf-paper))}
+.csw-switch .csw-icon{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:var(--chip-bg);color:var(--chip-ink)}
+.csw-switch .csw-text{display:grid;align-content:start;gap:3px;min-width:0}
+.csw-switch .csw-text>strong{font-size:.9375rem;font-weight:800;letter-spacing:-.01em}
+.csw-switch .csw-text>small{display:-webkit-box;overflow:hidden;color:var(--cf-muted);font-size:.75rem;line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.csw-switch .csw-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:22px;color:var(--chip-ink);font-size:.75rem;font-weight:800}
+.csw-switch .csw-meta>svg{flex:none;margin-left:auto;color:var(--cf-muted)}
+.csw-switch .csw-meta>em{font-style:normal}
+.csw-switch .csw-note{margin:0;color:var(--cf-muted);font-size:.8125rem;line-height:1.5;text-align:center}
+@media (prefers-reduced-motion:reduce){.csw-switch .csw-grid>button:active{transform:none}}
+.csw-switch .csw-grid>button{min-height:118px}
+.csw-switch .csw-grid>button:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;gap:12px;min-height:0}
+.csw-switch .csw-grid>button:last-child:nth-child(odd) .csw-meta{min-height:0}

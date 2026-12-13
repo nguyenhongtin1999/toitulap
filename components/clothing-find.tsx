@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Image from 'next/image';
-import {Search,X,ChevronRight,BookOpen,Briefcase,Heart,Footprints,CloudRain,Plane,WashingMachine,PartyPopper,Shirt,type LucideIcon} from 'lucide-react';
+import {Search,X,ChevronRight,ArrowRight,Home,Bookmark,BookOpen,Briefcase,Heart,Footprints,CloudRain,Plane,WashingMachine,PartyPopper,Shirt,type LucideIcon} from 'lucide-react';
 import {searchClothing} from '../lib/clothing-os.mjs';
 import type {ClothingGuide,ClothingLook,ClothingView} from '../content/clothing-catalog';
 
@@ -53,5 +53,36 @@ export function ClothingFind({query,onQuery,looks,guides,apps,onLook,onGuide,onA
    :<div className="cf-empty"><strong>Chưa thấy kết quả cho “{q}”</strong><p>Thử từ ngắn hơn, hoặc chọn một gợi ý:</p>{chips(CLOTHING_FIND_SUGGEST.slice(0,4))}</div>}
    {rows.length>shown.length&&<button type="button" className="cf-more" onClick={()=>setLimit(n=>n+STEP)}>Xem thêm {Math.min(STEP,rows.length-shown.length)} kết quả</button>}
   </section>}
+ </div>;
+}
+
+type SwitchView=ClothingView;
+/** Nhóm trang và màu riêng của từng trang trong bảng Chuyển hướng trang. */
+export const CLOTHING_SWITCH_GROUPS:{title:string;ids:App['id'][]}[]=[
+ {title:'Chọn cách mặc',ids:['looks','mix','occasion','palette']},
+ {title:'Tủ đồ & chăm sóc',ids:['capsule','care','prepare']},
+ {title:'Đọc & lưu lại',ids:['guides','saved']},
+];
+export const CLOTHING_SWITCH_TONE:Record<App['id'],string>={looks:'blue',mix:'pink',occasion:'teal',palette:'violet',capsule:'indigo',care:'mint',prepare:'orange',guides:'yellow',saved:'coral'};
+
+export function ClothingSwitch({view,apps,meta,onOpen}:{view:SwitchView;apps:App[];meta:Partial<Record<SwitchView,string>>;onOpen:(v:SwitchView)=>void}){
+ const app=(id:App['id'])=>apps.find(a=>a.id===id);
+ const current=view==='home'?undefined:app(view as App['id']);
+ const CurrentIcon=current?.Icon||Home;
+ return <div className="clothing-find csw-switch">
+  <section className="csw-current" data-tone={current?CLOTHING_SWITCH_TONE[current.id]:'yellow'} aria-label="Trang đang xem">
+   <span className="csw-current-icon" aria-hidden="true"><CurrentIcon size={22}/></span>
+   <span className="csw-current-text"><small>Đang xem</small><strong>{current?.title||'Trang chính'}</strong><span>{current?.note||'Gu hôm nay, lookbook và lối tắt'}</span></span>
+   {view!=='home'&&<button type="button" className="csw-home" onClick={()=>onOpen('home')}><Home size={15} aria-hidden="true"/>Trang chính</button>}
+  </section>
+  {CLOTHING_SWITCH_GROUPS.map(g=><section className="csw-group" key={g.title} aria-label={g.title}>
+   <div className="cf-head"><strong>{g.title}</strong><span>{g.ids.length} trang</span></div>
+   <div className="csw-grid">{g.ids.map(id=>{const a=app(id);if(!a)return null;const Icon=id==='saved'?Bookmark:a.Icon,on=view===id;return <button type="button" key={id} data-tone={CLOTHING_SWITCH_TONE[id]} aria-current={on?'page':undefined} onClick={()=>onOpen(id)}>
+    <span className="csw-icon" aria-hidden="true"><Icon size={19}/></span>
+    <span className="csw-text"><strong>{a.title}</strong><small>{a.note}</small></span>
+    <span className="csw-meta">{on?<em>Đang xem</em>:meta[id]?<>{meta[id]}</>:null}<ArrowRight size={15} aria-hidden="true"/></span>
+   </button>;})}</div>
+  </section>)}
+  <p className="csw-note">Chuyển trang không xoá bản phối, tủ đồ hay mục đã lưu.</p>
  </div>;
 }
