@@ -67,9 +67,9 @@
 }
 @keyframes wb-grow { from { transform: scaleY(.12); opacity: 0; } }
 
-/* Nút ẩn/hiện số tiền ở bên phải, cùng hàng với số tiền; ảnh ví giữ vị trí ban đầu. */
+/* Nút ẩn/hiện số tiền nằm ngay sau số tiền; ảnh ví giữ vị trí ban đầu. */
 .wallet-genz.bento .wb-top > .wb-balance { margin-top: 0; }
-.wallet-genz.bento .wb-amount-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: calc(100% - 92px); min-width: 0; }
+.wallet-genz.bento .wb-amount-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: calc(100% - 92px); min-width: 0; }
 .wallet-genz.bento .wb-amount-row > .wb-amount { max-width: calc(100% - 44px); }
 .wallet-genz.bento .wb-eye { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 1px solid var(--bt-line); border-radius: 50%; background: var(--bt-surface-2); color: var(--bt-muted); cursor: pointer; }
 .wallet-genz.bento .wb-eye[aria-pressed="true"] { background: var(--bt-ink); border-color: var(--bt-ink); color: var(--bt-surface); }
@@ -85,6 +85,5 @@
 /* Số dư dài thu nhỏ chữ để không chạm nút mắt và ảnh ví. */
 .wallet-genz.bento .wb-amount strong[data-size="m"] { font-size: 1.75rem; }
 .wallet-genz.bento .wb-amount strong[data-size="s"] { font-size: 1.5rem; }
-/* Khi ẩn số dư, nút mắt nằm ngay cạnh các dấu chấm. */
-.wallet-genz.bento .wb-amount-row[data-hidden] { justify-content: flex-start; gap: 12px; }
+/* Nút mắt luôn nằm ngay sau số tiền hoặc dãy chấm. */
 .wallet-genz.bento .wb-amount strong[data-dots] { letter-spacing: .06em; }

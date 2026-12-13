@@ -37,7 +37,7 @@ test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang
 
 test('thẻ Số dư của bạn: không còn khoảng trống phía trên, mắt ở bên phải, nhãn mới trong panel số tiền',()=>{
  assert.match(css,/\.wallet-genz\.bento \.wb-top > \.wb-balance \{ margin-top: 0; \}/);
- assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: space-between;[^}]*width: calc\(100% - 92px\);/);
+ assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: flex-start; gap: 12px;[^}]*width: calc\(100% - 92px\);/);
  assert.doesNotMatch(css,/\.wb-balance-art \{ top: 50px; \}/);
  assert.doesNotMatch(top,/TIỀN THỰC CÓ/);
  const finance=read('components/finance-workspace.tsx');
@@ -53,7 +53,7 @@ test('số dư dài thu nhỏ chữ để không chạm nút mắt',()=>{
 test('ẩn số dư: mỗi chữ số một dấu chấm, nút mắt nằm cạnh dấu chấm',()=>{
  assert.match(top,/export const balanceDots = \(n: number\) => '•'\.repeat\(String\(Math\.trunc\(Math\.abs\(n\)\)\)\.length\);/);
  assert.match(top,/\{hidden \? balanceDots\(balance\) : amount\(balance\)\}/);
- assert.match(css,/\.wb-amount-row\[data-hidden\] \{ justify-content: flex-start;/);
+ assert.doesNotMatch(css,/justify-content: space-between; gap: 8px; width: calc/);
  const dots=n=>'•'.repeat(String(Math.trunc(Math.abs(n))).length);
  assert.equal(dots(10_000_000),'••••••••');assert.equal(dots(200_000_000).length,9);assert.equal(dots(5_000).length,4);
 });
