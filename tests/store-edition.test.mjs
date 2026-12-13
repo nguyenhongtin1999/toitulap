@@ -29,7 +29,7 @@ test('mặc định là bản đầy đủ; chỉ Android bật bản Google Pla
 test('Sức khoẻ bản Google Play: ba công cụ, nút gọi 115, không mở phần Y tế', () => {
   const ui = read('components/health-workspace.tsx');
   assert.match(ui, /const playTools=\[\{id:'daily'.*\{id:'weight'.*\{id:'sleep'/);
-  assert.match(ui, /health-play-sos.*href="tel:115"/);
+  assert.match(ui, /\{id:'call115',tool:'emergency',title:'Gọi cấp cứu 115'.*go:call115\}/);
   assert.match(ui, /view==='home'&&play\?playHome/);
   assert.match(ui, /play\?<button type="button" aria-label="Gọi cấp cứu 115" onClick=\{call115\}>/);
   const apply = read('lib/store-edition-apply.ts');
