@@ -62,7 +62,7 @@ function BreathOrb({ pattern, elapsed, running }: { pattern: string; elapsed: nu
   return <div className="peace-orb" data-running={running || undefined}><i style={{ transform: `scale(${running ? b.scale : 1})` }} /><strong>{running || elapsed > 0 ? b.phase : 'Sẵn sàng'}</strong><span>{running || elapsed > 0 ? `${b.left} giây · vòng ${b.round}` : breathPattern(pattern).label}</span></div>;
 }
 
-export function PeaceCorner() {
+export function PeaceCorner({ onHelp }: { onHelp?: () => void } = {}) {
   const mood = useLifeSpace('mood');
   const today = localDay();
   const [tab, setTab] = useState<Tab>(() => opening.preset ? 'guided' : 'breath');
@@ -197,7 +197,7 @@ export function PeaceCorner() {
       </div>}
     </section>
 
-    {heavy.low && !heavy.released && !busy && <section className="mood-card peace-release-hint"><Heart size={20} aria-hidden="true" /><div><strong>Lòng đang nặng một chút?</strong><p>Phiên Buông bỏ vài phút: nghe mưa, viết ra điều đang đè nặng rồi thả trôi, khép lại bằng hơi thở 4-7-8. Chữ bạn viết không được lưu.</p><button type="button" className="mood-primary" onClick={openRelease}><Play size={16} />Thử Buông bỏ</button></div></section>}
+    {heavy.low && !heavy.released && !busy && <section className="mood-card peace-release-hint"><Heart size={20} aria-hidden="true" /><div><strong>Lòng đang nặng một chút?</strong><p>Phiên Buông bỏ vài phút: nghe mưa, viết ra điều đang đè nặng rồi thả trôi, khép lại bằng hơi thở 4-7-8. Chữ bạn viết không được lưu.</p><button type="button" className="mood-primary" onClick={openRelease}><Play size={16} />Thử Buông bỏ</button>{onHelp && <button type="button" className="mood-inline-action peace-help-link" onClick={onHelp}>Lòng nặng quá hoặc thấy không an toàn? Xem số cần gọi</button>}</div></section>}
 
     <section className="mood-card peace-week">
       <div className="peace-week-head"><div><span className="mood-kicker">TUẦN NÀY</span><strong>{week.minutes} phút bình yên</strong><small>{week.sessions} phiên{week.goal ? ` · mục tiêu ${week.goal} phút` : ''}{week.streak > 1 ? ` · ${week.streak} tuần liền đạt` : ''}</small></div><button type="button" className="life-text-button" onClick={() => setGoalEdit(week.goal)}>{week.goal ? 'Đổi mục tiêu' : 'Đặt mục tiêu'}</button></div>
@@ -211,10 +211,11 @@ export function PeaceCorner() {
 
     <div className="commit-tabs records-tabs peace-tabs" role="tablist" aria-label="Góc Bình Yên">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
 
-    {tab === 'breath' && <section className="mood-card peace-panel" aria-label="Hơi thở chữa lành">
-      <h3>Hơi thở chữa lành</h3>
+    {tab === 'breath' && <section className="mood-card peace-panel" aria-label="Hơi thở thư giãn">
+      <h3>Hơi thở thư giãn</h3>
       <div className="mood-chips">{BREATH_PATTERNS.map(p => <button type="button" key={p.key} disabled={busy} aria-pressed={pattern === p.key} onClick={() => setPattern(p.key)}>{p.label}</button>)}</div>
       <p className="mood-meta">{breathPattern(pattern).hint}. Thấy chóng mặt thì dừng và thở bình thường.</p>
+      {breathPattern(pattern).phases.some(ph => ph.label === 'Giữ') && <p className="peace-breath-caution" role="note">Bài này có phần giữ hơi. Nếu chóng mặt, khó chịu hoặc khó thở, bỏ phần giữ và thở tự nhiên. Không tập khi đang lái xe hay ở dưới nước. Đây là bài thư giãn, không phải phương pháp điều trị.</p>}
       <BreathOrb pattern={pattern} elapsed={activity === 'breath' ? main.elapsed : 0} running={activity === 'breath' && main.running} />
       <div className="mood-actions">{activity === 'breath' ? <><button type="button" className="mood-secondary" onClick={() => (main.running ? main.pause() : main.start())}>{main.running ? <Pause size={16} /> : <Play size={16} />}{main.running ? 'Tạm dừng' : 'Tiếp tục'}</button><button type="button" className="mood-primary" onClick={() => stopMain()}><Square size={16} />Xong · {fmtClock(main.elapsed)}</button></>
         : <button type="button" className="mood-primary" disabled={busy} onClick={() => { setActivity('breath'); main.reset(); main.start(); }}><Wind size={16} />Bắt đầu thở</button>}</div>

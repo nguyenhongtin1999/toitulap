@@ -309,3 +309,35 @@
 .mood-genz-art .mg-rim *{fill:#fff;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
 
 /* .mood-welcome cũ (mood-os.css) là flex với justify-content:space-between; khi thẻ chuyển sang grid, giá trị này co cột về bề rộng nội dung và để trống mép phải. Cột luôn giãn hết thẻ. */
+
+/* Tâm trạng · Cần hỗ trợ ngay: số gọi trực tiếp (115, Ngày Mai, 111). */
+:is(.mood-genz,.mood-genz-sheet) .mood-help {display:grid;gap:12px;padding:16px;border:1px solid color-mix(in srgb,#c2412d 30%,var(--mg-line));border-radius:22px;background:color-mix(in srgb,#ffe6df 55%,var(--mg-paper));color:var(--mg-ink)}
+:is(.mood-genz,.mood-genz-sheet) .mood-help.is-compact {padding:14px}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-head {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-head>svg {margin-top:2px;color:#b23a26}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-head h3 {margin:0;font-size:1rem;font-weight:800;line-height:1.4}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-head p {margin:4px 0 0;color:var(--mg-muted);font-size:.8125rem;line-height:1.6}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-list {display:grid;gap:8px;margin:0;padding:0;list-style:none}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-list>li {display:grid;gap:6px;padding:10px;border:1px solid var(--mg-line);border-radius:16px;background:var(--mg-paper)}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-call {display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:13px;background:#b23a26;color:#fff;text-decoration:none}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-list>li:not([data-line="115"]) .mood-help-call {background:var(--mg-blue-soft,#e9edff);color:var(--mg-blue-label,#263a9d)}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-call>span {display:grid;line-height:1.25}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-call strong {font-size:1.0625rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-call small {font-size:.75rem;font-weight:700;opacity:.9}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-list>li>p {margin:0;color:var(--mg-muted);font-size:.75rem;line-height:1.6}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-list>li>p>b {color:var(--mg-ink);font-weight:750}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-source {display:inline-flex;align-items:center;gap:4px;justify-self:start;color:var(--mg-blue-label);font-size:.6875rem;font-weight:700}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-note {margin:0;color:var(--mg-muted);font-size:.6875rem;line-height:1.6}
+:is(.mood-genz,.mood-genz-sheet) .mood-help-call:focus-visible,:is(.mood-genz,.mood-genz-sheet) .mood-help-source:focus-visible {outline:2px solid var(--mg-blue-label);outline-offset:2px}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.mood-genz,.mood-genz-sheet) .mood-help {background:color-mix(in srgb,#3d221e 70%,var(--mg-paper));border-color:color-mix(in srgb,#ff9e8a 30%,var(--mg-line))}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.mood-genz,.mood-genz-sheet) .mood-help-head>svg {color:#ff9e8a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.mood-genz,.mood-genz-sheet) .mood-help-list>li[data-line="115"] .mood-help-call {background:#e0533b}
+.mood-genz .mood-help-link>svg {color:#b23a26}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .mood-genz .mood-help-link>svg {color:#ff9e8a}
+/* Cẩm nang: nguồn tham khảo chung cho bài chưa có nguồn riêng. */
+.mood-genz-sheet .mood-guide-sources {display:grid;gap:8px;padding:10px 12px;border:1px solid var(--mg-line);border-radius:14px;background:var(--mg-soft)}
+.mood-genz-sheet .mood-guide-sources>summary {cursor:pointer;color:var(--mg-blue-label);font-size:.8125rem;font-weight:800}
+.mood-genz-sheet .mood-guide-sources[open]>summary {margin-bottom:4px}
+/* Góc Bình Yên: lưu ý cho bài thở có giữ hơi. */
+.mood-genz .peace-breath-caution {margin:0;padding:9px 12px;border-left:3px solid #d08a00;border-radius:10px;background:color-mix(in srgb,#fff4c7 60%,var(--mg-paper));color:var(--mg-ink);font-size:.75rem;line-height:1.6}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .mood-genz .peace-breath-caution {background:color-mix(in srgb,#3a321a 70%,var(--mg-paper));border-left-color:#ffd96a}
