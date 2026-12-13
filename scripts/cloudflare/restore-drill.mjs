@@ -6,7 +6,7 @@
 //   4. Luôn xoá D1 tạm và tệp SQL, kể cả khi lỗi.
 // Báo cáo chỉ có tên bảng và số dòng, không có dữ liệu người dùng.
 import { execFileSync } from "node:child_process";
-import { rmSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +26,8 @@ export function rowsOf(output) {
   const first = Array.isArray(parsed) ? parsed[0] : parsed;
   return first?.results ?? [];
 }
+/** Dữ liệu xuất theo thứ tự tên bảng: hoãn kiểm tra khoá ngoại tới cuối để dòng con có thể đứng trước dòng cha. */
+export const withDeferredKeys = (sql) => /PRAGMA defer_foreign_keys\s*=\s*(true|on|1)/i.test(sql) ? sql : "PRAGMA defer_foreign_keys = true;\n" + sql;
 export const safeTable = (name) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !name.startsWith("sqlite_") && !name.startsWith("_cf_") && name !== "d1_migrations";
 export function compareCounts(source, restored) {
   const tables = [...new Set([...Object.keys(source), ...Object.keys(restored)])].sort();
@@ -60,7 +62,7 @@ function counts(db) {
 
 async function main() {
   const started = Date.now(), temp = `${D1_NAME}-restore-drill-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${Math.random().toString(36).slice(2, 7)}`;
-  const dir = mkdtempSync(join(tmpdir(), "ttl-drill-")), dump = join(dir, "export.sql");
+  const dir = mkdtempSync(join(tmpdir(), "ttl-drill-")), schema = join(dir, "schema.sql"), data = join(dir, "data.sql");
   const report = { date: new Date().toISOString(), database: D1_NAME, timeTravel: null, exportSeconds: null, restoreSeconds: null, tables: [], passed: false, error: null };
   let created = false;
   try {
@@ -69,12 +71,16 @@ async function main() {
     catch { report.timeTravel = { error: "Không đọc được thông tin Time Travel" }; }
     const source = counts(D1_NAME);
     let t = Date.now();
-    wrangler(withConfig(["d1", "export", D1_NAME, "--remote", "--output", dump]));
+    // Xuất riêng cấu trúc và dữ liệu: nạp toàn bộ bảng trước, rồi mới nạp dòng, để khoá ngoại tìm thấy bảng cha.
+    wrangler(withConfig(["d1", "export", D1_NAME, "--remote", "--no-data", "--output", schema]));
+    wrangler(withConfig(["d1", "export", D1_NAME, "--remote", "--no-schema", "--output", data]));
+    writeFileSync(data, withDeferredKeys(readFileSync(data, "utf8")));
     report.exportSeconds = Math.round((Date.now() - t) / 1000);
     wrangler(["d1", "create", temp]); created = true;
     writeConfig(dir, [D1_NAME, temp]);
     t = Date.now();
-    wrangler(withConfig(["d1", "execute", temp, "--remote", "--yes", "--file", dump]));
+    wrangler(withConfig(["d1", "execute", temp, "--remote", "--yes", "--file", schema]));
+    wrangler(withConfig(["d1", "execute", temp, "--remote", "--yes", "--file", data]));
     report.restoreSeconds = Math.round((Date.now() - t) / 1000);
     const result = compareCounts(source, counts(temp));
     report.tables = result.tables; report.passed = result.passed;
