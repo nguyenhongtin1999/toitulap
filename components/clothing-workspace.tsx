@@ -12,10 +12,11 @@ import type {WardrobeLaunch,WardrobeTarget} from '../lib/wardrobe-types';
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {createPortal} from 'react-dom';
 import Image from 'next/image';
+import {ClothingFind} from './clothing-find';
 import {Images,Shirt,MapPin,Bookmark,Shuffle,Search,Layers,Sun,Moon,LockKeyhole,UnlockKeyhole,ClipboardCheck,WashingMachine,Heart,ArrowUpRight,ArrowRight,ChevronRight,ChevronDown,Check,CloudRain,CalendarDays,Plus,RotateCcw,Trash2,Palette,ChevronLeft,Camera} from 'lucide-react';
 import { BentoDock } from './bento-dock';
 import {CLOTHING_APPS,CLOTHING_SLOTS,CLOTHING_PIECES,CLOTHING_LOOKS,CLOTHING_OCCASIONS,CLOTHING_PALETTES,CLOTHING_GUIDES,CLOTHING_CARE,CLOTHING_PREPARE,CLOTHING_SOURCES,type ClothingView,type ClothingSlot,type ClothingSelection,type ClothingLook,type ClothingGuide,type ClothingOccasion,type ClothingPiece} from '../content/clothing-catalog';
-import {clothingView,foldClothing,searchClothing,effectiveClothing,clothingReady,shuffleClothing,capsuleCombinations,recommendClothing,shuffleOwnedClothing,clothingExport} from '../lib/clothing-os.mjs';
+import {clothingView,foldClothing,effectiveClothing,clothingReady,shuffleClothing,capsuleCombinations,recommendClothing,shuffleOwnedClothing,clothingExport} from '../lib/clothing-os.mjs';
 import {CLOTHING_BOARD_LIMIT} from '../lib/clothing-records.mjs';
 import type {ClothingBoard,ClothingState,ClothingWeather} from '../lib/clothing-types';
 import {useLife,LifeSaveStatus} from './life-workspace';
@@ -348,9 +349,7 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
  </>}
  {host&&createPortal(footer,host)}
  {panel&&<LifeDialog title={panel==='search'?'Tìm trong Mặc gì':panel==='control'?'Trung tâm điều khiển':panel==='switcher'?'Chuyển hướng trang':panel==='replace'?'Thử một bộ khác?':panel==='exit'?'Còn bản chưa lưu':panel==='delete'?'Bỏ bản phối này?':panel==='item'?(editingItem?'Sửa món đồ':'Thêm món của bạn'):panel==='schedule'?'Ngày dự định mặc':panel==='delete-piece'?'Bỏ món đồ này?':panel==='reload'?'Tải lại bản trên thiết bị?':'Bản của mình · xem và xuất'} initialFocus={panel==='search'||panel==='schedule'?'field':'first-control'} onClose={()=>{setPanel(null);if(panel==='exit')pending.current=null;}}><div className="clothing-sheet">
- {panel==='search'&&<>
-  <label className="clothing-search"><Search size={18}/><input autoFocus aria-label="Từ khóa trong Mặc gì" placeholder="Outfit, denim, đồ len, đi làm…" value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="clothing-search-results">{searchClothing(query,CLOTHING_LOOKS,publishedGuides,CLOTHING_APPS).slice(0,query?24:8).map(result=><button key={result.kind+'-'+result.id} onClick={()=>{if(result.kind==='look')showLook(CLOTHING_LOOKS.find(l=>l.id===result.id)!);else if(result.kind==='guide')showGuide(publishedGuides.find(g=>g.id===result.id)!);else navigate(result.id as ClothingView);}}><span className="clothing-kicker">{result.kind==='look'?'OUTFIT':result.kind==='guide'?'CẨM NANG':'CÔNG CỤ'}</span><strong>{result.title}</strong><span>{result.note}</span><ArrowUpRight size={16}/></button>)}{query&&!searchClothing(query,CLOTHING_LOOKS,publishedGuides,CLOTHING_APPS).length&&<p>Chưa tìm thấy. Thử từ khóa ngắn hơn.</p>}</div>
- </>}
+ {panel==='search'&&<ClothingFind query={query} onQuery={setQuery} looks={CLOTHING_LOOKS} guides={publishedGuides} apps={CLOTHING_APPS} onLook={showLook} onGuide={showGuide} onApp={id=>navigate(id)}/>}
  {panel==='control'&&<>
   <div className="clothing-control-grid"><button onClick={onAppearance}>{isDark?<Moon size={25}/>:<Sun size={25}/>}<strong>{isDark?'Giao diện tối':'Giao diện sáng'}</strong><span>Đổi cùng toàn ứng dụng</span></button><button aria-pressed={os.still} onClick={()=>patch({still:!os.still})}><Layers size={25}/><strong>{os.still?'Giảm chuyển động':'Chuyển động nhẹ'}</strong><span>Thay đổi cho Mặc gì</span></button><button onClick={()=>setPanel('export')}><Bookmark size={25}/><strong>Xuất lựa chọn</strong><span>Bản phối, tủ đồ và mục ghim</span></button><button onClick={()=>navigate('saved')}><Heart size={25}/><strong>{os.pins.length+os.boards.length} mục đã lưu</strong><span>Xem hoặc chọn ngày mặc</span></button></div><LifeSaveStatus group="clothing"/>
  </>}

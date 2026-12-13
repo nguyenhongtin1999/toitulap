@@ -1,0 +1,86 @@
+/* Mặc gì · tìm kiếm: ô nhập một dòng, gợi ý có icon + màu, outfit ảnh, lọc theo loại, kết quả có ảnh thu nhỏ. */
+.clothing-find{--cf-ink:#202227;--cf-muted:#5d616c;--cf-line:#2022271f;--cf-paper:#fffdf7;--cf-soft:#f5f2ea;--cf-blue:#263a9d;--cf-blue-soft:#e9edff;--cf-cut:#ffffff;display:grid;gap:14px;min-width:0;color:var(--cf-ink)}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find{--cf-ink:#f1f1ee;--cf-muted:#b4b7c0;--cf-line:#ffffff1f;--cf-paper:#1f2228;--cf-soft:#262a31;--cf-blue:#c1cffc;--cf-blue-soft:#293249;--cf-cut:#15171c}
+
+.clothing-find .cf-field,:is(.life-app,.life-editor) .clothing-find label.cf-field{display:flex;align-items:center;gap:10px;min-height:52px;margin:0;padding:0 8px 0 15px;border:1px solid var(--cf-line);border-radius:17px;background:var(--cf-paper);color:var(--cf-muted);font-weight:400;box-shadow:0 0 0 2px var(--cf-cut),0 3px 0 #2022270f;transition:border-color .15s ease}
+.clothing-find .cf-field:focus-within{border-color:var(--cf-blue)}
+.clothing-find .cf-field>svg{flex:none;color:var(--cf-blue)}
+.clothing-find .cf-field input,:is(.life-app,.life-editor) .clothing-find .cf-field input{flex:1;width:100%;min-width:0;min-height:0;margin:0;padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--cf-ink);font:inherit;font-size:1rem;line-height:1.4;-webkit-appearance:none;appearance:none}
+.clothing-find .cf-field input::-webkit-search-cancel-button{display:none}
+.clothing-find .cf-field input::placeholder{color:var(--cf-muted);opacity:.85}
+.clothing-find .cf-field input:focus,.clothing-find .cf-field input:focus-visible{outline:none!important;box-shadow:none!important}
+.clothing-find .cf-clear{display:grid;flex:none;width:34px;height:34px;place-items:center;padding:0;border:0;border-radius:50%;background:var(--cf-soft);color:var(--cf-muted);cursor:pointer}
+.clothing-find .cf-clear:focus-visible{outline:2px solid var(--cf-blue);outline-offset:2px}
+
+.clothing-find .cf-block{display:grid;gap:10px;min-width:0;animation:cf-in .18s ease-out}
+@keyframes cf-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.clothing-find .cf-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.clothing-find .cf-head>strong{min-width:0;overflow:hidden;font-size:.9375rem;font-weight:800;letter-spacing:-.01em;text-overflow:ellipsis;white-space:nowrap}
+.clothing-find .cf-head>span{flex:none;color:var(--cf-muted);font-size:.75rem;font-weight:600}
+
+.clothing-find .cf-chips{display:flex;flex-wrap:wrap;gap:7px}
+.clothing-find .cf-chips>button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px 0 5px;border:1px solid color-mix(in srgb,var(--chip-ink,var(--cf-blue)) 22%,transparent);border-radius:999px;background:var(--chip-bg,var(--cf-blue-soft));color:var(--chip-ink,var(--cf-blue));font:inherit;font-size:.8125rem;font-weight:750;cursor:pointer;transition:transform .12s ease}
+.clothing-find .cf-chips>button>span{display:grid;width:28px;height:28px;place-items:center;border-radius:50%;background:var(--chip-ink,var(--cf-blue));color:var(--chip-bg,var(--cf-blue-soft))}
+.clothing-find .cf-chips>button:active{transform:scale(.96)}
+.clothing-find [data-tone=blue]{--chip-bg:#e3ecff;--chip-ink:#2c4fb8}
+.clothing-find [data-tone=pink]{--chip-bg:#fde4ee;--chip-ink:#b0306a}
+.clothing-find [data-tone=orange]{--chip-bg:#ffecd6;--chip-ink:#9a4f00}
+.clothing-find [data-tone=teal]{--chip-bg:#dff4ef;--chip-ink:#1d6f60}
+.clothing-find [data-tone=green]{--chip-bg:#e2f4dc;--chip-ink:#2f7a24}
+.clothing-find [data-tone=mint]{--chip-bg:#eef4d2;--chip-ink:#566b10}
+.clothing-find [data-tone=violet]{--chip-bg:#ece5ff;--chip-ink:#5a3fb5}
+.clothing-find [data-tone=indigo]{--chip-bg:#e4e8fb;--chip-ink:#2f3f8f}
+.clothing-find [data-tone=yellow]{--chip-bg:#fff4c7;--chip-ink:#7a5600}
+.clothing-find [data-tone=coral]{--chip-bg:#ffe5df;--chip-ink:#b0402c}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=blue]{--chip-bg:#1d2944;--chip-ink:#a9c2ff}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=pink]{--chip-bg:#3a1f2c;--chip-ink:#ffa8cb}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=orange]{--chip-bg:#3c2a18;--chip-ink:#ffbf7a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=teal]{--chip-bg:#13332e;--chip-ink:#8fe3d1}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=green]{--chip-bg:#1f3320;--chip-ink:#9be08a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=mint]{--chip-bg:#2c3317;--chip-ink:#d3e68a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=violet]{--chip-bg:#2a2445;--chip-ink:#c7b6ff}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=indigo]{--chip-bg:#232a4a;--chip-ink:#b6c1ff}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=yellow]{--chip-bg:#3a321a;--chip-ink:#ffd96a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find [data-tone=coral]{--chip-bg:#3d221e;--chip-ink:#ffab99}
+
+.clothing-find .cf-looks{display:grid;grid-auto-flow:column;grid-auto-columns:118px;gap:10px;margin:0 -4px;padding:2px 4px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.clothing-find .cf-looks::-webkit-scrollbar{display:none}
+.clothing-find .cf-looks>button{display:grid;gap:3px;align-content:start;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;scroll-snap-align:start;cursor:pointer}
+.clothing-find .cf-look-img{display:block;aspect-ratio:4/5;overflow:hidden;margin-bottom:5px;border:1px solid var(--cf-line);border-radius:16px;background:var(--cf-soft)}
+.clothing-find .cf-look-img>img{display:block;width:100%;height:100%;object-fit:cover}
+.clothing-find .cf-looks small{color:var(--cf-blue);font-size:.6875rem;font-weight:800;letter-spacing:.02em}
+.clothing-find .cf-looks strong{display:-webkit-box;overflow:hidden;font-size:.8125rem;font-weight:750;line-height:1.35;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+.clothing-find .cf-apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.clothing-find .cf-apps>button{display:flex;align-items:center;gap:10px;min-width:0;min-height:50px;padding:6px 10px 6px 6px;border:1px solid var(--cf-line);border-radius:15px;background:var(--cf-paper);color:var(--cf-ink);font:inherit;font-size:.875rem;font-weight:750;text-align:left;cursor:pointer}
+.clothing-find .cf-apps>button>span{display:grid;flex:none;width:36px;height:36px;place-items:center;border-radius:11px;background:var(--chip-bg,var(--cf-blue-soft));color:var(--chip-ink,var(--cf-blue))}
+
+.clothing-find .cf-filters{display:flex;flex-wrap:wrap;gap:6px}
+.clothing-find .cf-filters>button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 9px 0 12px;border:1px solid var(--cf-line);border-radius:999px;background:transparent;color:var(--cf-ink);font:inherit;font-size:.8125rem;font-weight:750;cursor:pointer}
+.clothing-find .cf-filters>button>span{display:inline-grid;min-width:19px;height:19px;padding:0 5px;place-items:center;border-radius:999px;background:var(--cf-blue-soft);color:var(--cf-blue);font-size:.6875rem;font-weight:800}
+.clothing-find .cf-filters>button[aria-pressed=true]{border-color:var(--cf-blue);background:var(--cf-blue);color:var(--cf-paper)}
+.clothing-find .cf-filters>button[aria-pressed=true]>span{background:var(--cf-paper);color:var(--cf-blue)}
+
+.clothing-find .cf-list{display:grid;margin:0;padding:4px 12px;list-style:none;border:1px solid var(--cf-line);border-radius:18px;background:var(--cf-paper)}
+.clothing-find .cf-list>li+li{border-top:1px dashed var(--cf-line)}
+.clothing-find .cf-list button{display:grid;grid-template-columns:48px minmax(0,1fr) 17px;align-items:center;gap:12px;width:100%;min-height:70px;padding:10px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.clothing-find .cf-list button>svg{color:var(--cf-muted)}
+.clothing-find .cf-thumb{display:grid;width:48px;height:58px;place-items:center;overflow:hidden;border-radius:13px;background:var(--chip-bg,var(--cf-blue-soft));color:var(--chip-ink,var(--cf-blue))}
+.clothing-find .cf-thumb[data-kind=guide]{background:#fff2c2;color:#7a5200}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find .cf-thumb[data-kind=guide]{background:#3a321a;color:#ffd96a}
+.clothing-find .cf-thumb[data-kind=app],.clothing-find .cf-thumb[data-kind=guide]{height:48px}
+.clothing-find .cf-thumb>img{display:block;width:100%;height:100%;object-fit:cover}
+.clothing-find .cf-text{display:grid;gap:2px;min-width:0}
+.clothing-find .cf-text>small{overflow:hidden;color:var(--cf-blue);font-size:.6875rem;font-weight:800;letter-spacing:.02em;text-overflow:ellipsis;white-space:nowrap}
+.clothing-find .cf-text>small[data-kind=guide]{color:#8a5c00}
+.clothing-find .cf-text>small[data-kind=app]{color:#1f6b43}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find .cf-text>small[data-kind=guide]{color:#ffd96a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .clothing-find .cf-text>small[data-kind=app]{color:#9be0b4}
+.clothing-find .cf-text>strong{overflow:hidden;font-size:.9375rem;font-weight:800;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+.clothing-find .cf-text>span{display:-webkit-box;overflow:hidden;color:var(--cf-muted);font-size:.8125rem;line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+.clothing-find .cf-empty{display:grid;gap:6px;padding:18px 16px;border:1px dashed var(--cf-line);border-radius:18px;text-align:left}
+.clothing-find .cf-empty>p{margin:0 0 4px;color:var(--cf-muted);font-size:.875rem}
+.clothing-find .cf-more{min-height:44px;border:1px solid var(--cf-line);border-radius:14px;background:var(--cf-soft);color:var(--cf-blue);font:inherit;font-size:.875rem;font-weight:800;cursor:pointer}
+.clothing-find button:focus-visible{outline:2px solid var(--cf-blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.clothing-find .cf-block{animation:none}.clothing-find .cf-chips>button:active{transform:none}}
