@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const top=read('components/wallet-bento.tsx');
+const wallet=read('components/wallet-workspace.tsx');
+const tools=read('components/use-app-tool.ts');
+const quick=read('components/app-quick-action-panel.tsx');
+const css=read('app/wallet-bento.css');
+
+test('Ví bỏ hàng tiêu đề Ví tự lập cùng 3 nút',()=>{
+ assert.doesNotMatch(top,/<h2>Ví tự lập<\/h2>|Kỳ đến|WalletBentoTools|wb-head/);
+ assert.doesNotMatch(wallet,/wb-subbar|onControl=|panel==='control'/);
+ assert.doesNotMatch(css,/\.wb-head|\.wb-tools|\.wb-subbar/);
+});
+
+test('kính lúp của Ví ở thanh tiêu đề, không có Trung tâm điều khiển trong menu …',()=>{
+ assert.match(tools,/money:\{search:'Tìm kiếm trong Ví'\}/);
+ assert.match(wallet,/useAppTool\('money',tool=>\{if\(tool==='search'\)\{setQuery\(''\);setPanel\('search'\);\}\}\)/);
+ assert.match(quick,/HEADER_TOOL_APPS\[app\.id\]\?\.control&&/);
+});
+
+test('nút ẩn/hiện số tiền nằm trong thẻ Tiền thực có',()=>{
+ assert.match(top,/<section className="wb-balance" aria-label="Tiền thực có">\s*<div className="wb-balance-head"><span className="wb-eyebrow">TIỀN THỰC CÓ<\/span><button type="button" className="wb-eye" aria-label=\{hidden \? 'Hiện số tiền' : 'Ẩn số tiền'\}/);
+ assert.match(css,/\.wb-eye\[aria-pressed="true"\]/);
+});
+
+test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang Ví',()=>{
+ assert.match(wallet,/\{id:'switch',label:'Chuyển hướng trang Ví',short:'Các trang',icon:Layers3,onClick:\(\)=>setPanel\('switcher'\)\}/);
+ assert.match(wallet,/title="Chuyển hướng trang"/);
+ assert.match(wallet,/WALLET_APPS\.map\(\(\{id,note\}\)=><button key=\{id\} aria-current=\{view===id\?'page':undefined\}/);
+ assert.doesNotMatch(wallet,/setRecents|Các app Ví gần đây/);
+ assert.match(css,/:is\(\.life-app, \.life-editor\) label\.wallet-os-search \{ display: flex;/);
+});

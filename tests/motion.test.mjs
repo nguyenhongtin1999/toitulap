@@ -303,14 +303,16 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   const frame = css.match(/:is\(\.wb-balance, \.wb-forecast, \.wb-due\) \{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
   assert.ok(frame, 'quy tắc viền ngoài thẻ');
   assert.equal((css.match(/var\(--wb-frame-shadow\)/g) || []).length, 1, 'các thẻ khác giữ đúng Bento Sống');
-  // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm và điều khiển ở đầu trang.
+  // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm ở thanh tiêu đề, nút ẩn/hiện tiền trong thẻ Tiền thực có.
   assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento"/);
   assert.match(wallet, /<WalletBentoTop balance=\{s\.budget\.balance\} hidden=\{privateAmounts\}/);
   assert.match(wallet, /onExpense=\{\(\)=>\{open\('cash'\);edit\('expense'\);\}\} onIncome=\{\(\)=>\{open\('cash'\);edit\('income'\);\}\}/);
   assert.match(wallet, /onReserve=\{\(\)=>\{open\('budget'\);edit\('reserve'\);\}\}/);
   assert.match(wallet, /onEditBalance=\{\(\)=>edit\('balance'\)\}/);
-  assert.match(wallet, /<WalletBentoTools onSearch=/);
+  assert.doesNotMatch(wallet, /WalletBentoTools|wb-subbar/);
+  assert.match(wallet, /useAppTool\('money'/);
   assert.doesNotMatch(wallet, /wallet-os-tools/);
-  assert.match(top, /aria-label="Trung tâm điều khiển Ví"/); assert.match(top, /aria-label="Tìm kiếm trong Ví"/);
+  assert.doesNotMatch(top, /Trung tâm điều khiển Ví|className="wb-head"/);
+  assert.match(top, /className="wb-balance-head"><span className="wb-eyebrow">TIỀN THỰC CÓ<\/span><button type="button" className="wb-eye"/);
   assert.match(top, /Nhập số tiền hiện có/); assert.match(top, /Chưa có khoản cần đối chiếu/);
 });

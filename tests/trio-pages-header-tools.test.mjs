@@ -28,7 +28,7 @@ test('kính lúp nằm ở thanh tiêu đề cạnh nút … và mở tìm kiế
 });
 
 test('Trung tâm điều khiển chuyển vào menu …',()=>{
- assert.match(quick,/HEADER_TOOL_APPS\[app\.id\]&&<button type="button" className="quick-action-control" onClick=\{e=>run\('app-control',e\)\}/);
+ assert.match(quick,/HEADER_TOOL_APPS\[app\.id\]\?\.control&&<button type="button" className="quick-action-control" onClick=\{e=>run\('app-control',e\)\}/);
  assert.match(quick,/<strong>Trung tâm điều khiển<\/strong>/);
  assert.match(page,/if\(key==='app-control'\)\{setQuickActionApp\(null\);requestAppTool\(app,'control'\);return;\}/);
 });
