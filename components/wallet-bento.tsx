@@ -7,6 +7,8 @@ import { WalletPhoto } from './wallet-genz-art';
 import { forecastBars, type ProjectionPoint } from '../lib/wallet-widget';
 
 export type BentoDueLine = { id: string; title: string; day: string; kind: string; amountText: string };
+/** Ẩn số dư: mỗi chữ số đã nhập là một dấu chấm (10.000.000 đ → 8 chấm). */
+export const balanceDots = (n: number) => '•'.repeat(String(Math.trunc(Math.abs(n))).length);
 const dm = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 export function WalletBentoTop({ balance, hidden, today, projection, amount, reserved, remainingLabel, remaining, remainingNegative, due, dueCount, shortfall, unknown,
@@ -27,12 +29,12 @@ export function WalletBentoTop({ balance, hidden, today, projection, amount, res
   for (const line of due) rows.push(<button type="button" key={line.id} className="wb-due-row" data-income={line.kind === 'income' || undefined} onClick={() => onOpenLine(line.id)}><span className="wb-due-day">{dm(line.day)}</span><span className="wb-due-title">{line.title}{line.day < today && <small>Ngày đã qua, cần đối chiếu</small>}</span><b>{line.amountText}</b></button>);
 
   return <div className="wb-top">
-    <section className="wb-balance" aria-label="Số dư của tôi">
-      <span className="wb-eyebrow">SỐ DƯ CỦA TÔI</span>
-      <div className="wb-amount-row">
+    <section className="wb-balance" aria-label="Số dư của bạn">
+      <span className="wb-eyebrow">SỐ DƯ CỦA BẠN</span>
+      <div className="wb-amount-row" data-hidden={hidden || undefined}>
         {balance === null
           ? <button type="button" className="wb-start" onClick={onEditBalance}><Plus size={18} aria-hidden="true" />Nhập số tiền hiện có</button>
-          : <button type="button" className="wb-amount" aria-label={`Sửa số tiền hiện có: ${amount(balance)}`} onClick={onEditBalance}><strong key={hidden ? 'h' : balance} className="mw-roll" data-size={amount(balance).length >= 15 ? 's' : amount(balance).length >= 13 ? 'm' : undefined}>{amount(balance)}</strong></button>}
+          : <button type="button" className="wb-amount" aria-label={hidden ? 'Sửa số dư hiện có (đang ẩn)' : `Sửa số tiền hiện có: ${amount(balance)}`} onClick={onEditBalance}><strong key={hidden ? 'h' : balance} className="mw-roll" data-dots={hidden || undefined} data-size={hidden ? undefined : amount(balance).length >= 15 ? 's' : amount(balance).length >= 13 ? 'm' : undefined}>{hidden ? balanceDots(balance) : amount(balance)}</strong></button>}
         <button type="button" className="wb-eye" aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} aria-pressed={hidden} onClick={onToggleHidden}>{hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button>
       </div>
       {chip && <span className="wb-chip" data-flat={!(forecast?.moves && forecast.diff !== 0) || undefined}>{chip}</span>}

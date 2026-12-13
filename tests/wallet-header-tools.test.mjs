@@ -22,7 +22,7 @@ test('kính lúp của Ví ở thanh tiêu đề, không có Trung tâm điều 
 });
 
 test('nút ẩn/hiện số tiền nằm trong thẻ Tiền thực có',()=>{
- assert.match(top,/<section className="wb-balance" aria-label="Số dư của tôi">\s*<span className="wb-eyebrow">SỐ DƯ CỦA TÔI<\/span>\s*<div className="wb-amount-row">/);
+ assert.match(top,/<section className="wb-balance" aria-label="Số dư của bạn">\s*<span className="wb-eyebrow">SỐ DƯ CỦA BẠN<\/span>\s*<div className="wb-amount-row" data-hidden=\{hidden \|\| undefined\}>/);
  assert.match(top,/<\/strong><\/button>\}\s*<button type="button" className="wb-eye" aria-label=\{hidden \? 'Hiện số tiền' : 'Ẩn số tiền'\}/);
  assert.match(css,/\.wb-eye\[aria-pressed="true"\]/);
 });
@@ -35,17 +35,37 @@ test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang
  assert.match(css,/:is\(\.life-app, \.life-editor\) label\.wallet-os-search \{ display: flex;/);
 });
 
-test('thẻ Số dư của tôi: không còn khoảng trống phía trên, mắt ở bên phải, nhãn mới trong panel số tiền',()=>{
+test('thẻ Số dư của bạn: không còn khoảng trống phía trên, mắt ở bên phải, nhãn mới trong panel số tiền',()=>{
  assert.match(css,/\.wallet-genz\.bento \.wb-top > \.wb-balance \{ margin-top: 0; \}/);
  assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: space-between;[^}]*width: calc\(100% - 92px\);/);
  assert.doesNotMatch(css,/\.wb-balance-art \{ top: 50px; \}/);
  assert.doesNotMatch(top,/TIỀN THỰC CÓ/);
  const finance=read('components/finance-workspace.tsx');
- assert.match(finance,/<AmountInput label="Nhập số dư hiện tại" value=\{balanceEditor\.balance\}/);
+ assert.match(finance,/<AmountInput label="Nhập số dư hiện tại" max=\{BALANCE_MAX_VND\} value=\{balanceEditor\.balance\}/);
  assert.doesNotMatch(finance,/Tiền thực còn hiện tại/);
 });
 
 test('số dư dài thu nhỏ chữ để không chạm nút mắt',()=>{
- assert.match(top,/data-size=\{amount\(balance\)\.length >= 15 \? 's' : amount\(balance\)\.length >= 13 \? 'm' : undefined\}/);
+ assert.match(top,/data-size=\{hidden \? undefined : amount\(balance\)\.length >= 15 \? 's' : amount\(balance\)\.length >= 13 \? 'm' : undefined\}/);
  assert.match(css,/\.wb-amount strong\[data-size="m"\] \{ font-size: 1\.75rem; \}/);
+});
+
+test('ẩn số dư: mỗi chữ số một dấu chấm, nút mắt nằm cạnh dấu chấm',()=>{
+ assert.match(top,/export const balanceDots = \(n: number\) => '•'\.repeat\(String\(Math\.trunc\(Math\.abs\(n\)\)\)\.length\);/);
+ assert.match(top,/\{hidden \? balanceDots\(balance\) : amount\(balance\)\}/);
+ assert.match(css,/\.wb-amount-row\[data-hidden\] \{ justify-content: flex-start;/);
+ const dots=n=>'•'.repeat(String(Math.trunc(Math.abs(n))).length);
+ assert.equal(dots(10_000_000),'••••••••');assert.equal(dots(200_000_000).length,9);assert.equal(dots(5_000).length,4);
+});
+
+test('số dư nhập tối đa 200 triệu đồng',()=>{
+ const finance=read('components/finance-workspace.tsx'),shared=read('components/everyday-shared.tsx');
+ assert.match(finance,/export const BALANCE_MAX_VND=200_000_000;/);
+ assert.match(finance,/<AmountInput label="Nhập số dư hiện tại" max=\{BALANCE_MAX_VND\}/);
+ assert.match(finance,/disabled=\{amountOverMax\(balanceEditor\.balance,BALANCE_MAX_VND\)\|\|/);
+ assert.match(finance,/onClick=\{\(\)=>\{if\(amountOverMax\(balanceEditor\.balance,BALANCE_MAX_VND\)\)return;/);
+ assert.match(shared,/maxLength=\{max!==undefined\?String\(max\)\.length:11\}/);
+ assert.match(shared,/Số dư nhập tối đa \$\{max\.toLocaleString\('vi-VN'\)\} đ\./);
+ const over=(v,m)=>/^\d+$/.test(v)&&Number(v)>m;
+ assert.equal(over('200000000',200_000_000),false);assert.equal(over('200000001',200_000_000),true);assert.equal(over('',200_000_000),false);
 });

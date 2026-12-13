@@ -85,3 +85,6 @@
 /* Số dư dài thu nhỏ chữ để không chạm nút mắt và ảnh ví. */
 .wallet-genz.bento .wb-amount strong[data-size="m"] { font-size: 1.75rem; }
 .wallet-genz.bento .wb-amount strong[data-size="s"] { font-size: 1.5rem; }
+/* Khi ẩn số dư, nút mắt nằm ngay cạnh các dấu chấm. */
+.wallet-genz.bento .wb-amount-row[data-hidden] { justify-content: flex-start; gap: 12px; }
+.wallet-genz.bento .wb-amount strong[data-dots] { letter-spacing: .06em; }

@@ -18,3 +18,10 @@
 .moving-rating{display:inline-block;padding:4px 9px;border-radius:9px;background:var(--life-soft);font-size:.875rem}.moving-rating.is-yes{background:var(--life-tint);font-weight:650}.moving-rating.is-unknown{color:var(--life-muted);border:1px dashed var(--life-border)}.moving-plan-heading{display:flex;align-items:center;gap:14px}.moving-plan-heading>svg{flex:none;color:var(--life-text)}.moving-plan-heading h3{margin:0}.moving-plan-heading p{margin:4px 0 0;color:var(--life-muted);font-size:.875rem;overflow-wrap:anywhere}.moving-refund{padding:13px 16px;border-left:3px solid var(--life-accent);background:var(--life-soft);border-radius:0 12px 12px 0;font-size:.9375rem;line-height:1.6}
 .moving-tool-links{display:grid;gap:8px;margin:18px 0}.moving-tool-links button{display:grid;gap:8px;padding:17px;background:var(--life-surface);border:1px solid var(--life-border);border-radius:18px;text-align:left;color:var(--life-text);font:inherit}.moving-tool-links strong{font-size:1rem}.moving-tool-links span{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.875rem;color:var(--life-muted)}.life-checkline>span{min-width:0;overflow-wrap:anywhere}.life-checkline small{display:block;font-size:.875rem;color:var(--life-muted);margin-top:5px;line-height:1.5}.packing-trips .everyday-row+.everyday-row{margin-top:8px}.packing-trips .life-details{margin-bottom:0}
 @media(max-width:360px){.moving-table th,.moving-table td{min-width:160px;padding:11px}.moving-table th:first-child{min-width:115px}}
+
+/* Giới hạn số tiền nhập (AmountInput max). */
+.everyday-amount-limit{display:block;margin-top:6px;font-size:.75rem;font-weight:500;line-height:1.45;color:var(--ink-secondary,#5f6370)}
+.everyday-amount-limit[data-over]{color:#b93a26;font-weight:700}
+.everyday-amount-input[data-invalid] input{border-color:#b93a26!important}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .everyday-amount-limit[data-over]{color:#ff9e8a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .everyday-amount-input[data-invalid] input{border-color:#ff9e8a!important}
