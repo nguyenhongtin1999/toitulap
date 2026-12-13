@@ -16,7 +16,7 @@ Avatar và ảnh tải lên dùng R2. Khi R2 đã được bật trên tài kho�
 ## Việc workflow làm
 
 1. `npm ci` cho dự án và `mobile/`, rồi `npm run build`.
-2. `scripts/cloudflare/deploy.mjs`: tạo D1 `toi-tu-lap-db` nếu chưa có, áp dụng 13 migration trong `drizzle/` (wrangler ghi nhớ migration đã chạy), gắn D1 và cấu hình Firebase vào Worker, rồi `wrangler deploy`.
+2. `scripts/cloudflare/deploy.mjs`: tạo D1 `toi-tu-lap-db` nếu chưa có, áp dụng các migration trong `drizzle/` (wrangler ghi nhớ migration đã chạy), gắn D1 và cấu hình Firebase vào Worker, rồi `wrangler deploy`.
 3. Địa chỉ `https://toi-tu-lap.<tên-miền-con>.workers.dev` hiện trong phần tóm tắt của lần chạy.
 
 Sau lần triển khai đầu, thêm tên miền `toi-tu-lap.<tên-miền-con>.workers.dev` vào Firebase → Authentication → Settings → Authorized domains.

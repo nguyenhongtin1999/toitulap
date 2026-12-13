@@ -1,0 +1,53 @@
+import {PRIVACY_PUBLICATION} from './privacy-catalog';
+
+/** Đồng bộ với COMMUNITY_TERMS_VERSION ở server/community-safety.ts. */
+export const TERMS_VERSION='2026-12-13';
+export const TERMS_UPDATED_AT='13/12/2026';
+export const TERMS_REVIEW_HOURS=24;
+
+export const TERMS_SUMMARY=[
+ 'Tôn trọng mọi người: không quấy rối, đe doạ, bắt nạt, kỳ thị hay xúc phạm.',
+ 'Không đăng nội dung khiêu dâm, bạo lực, lừa đảo, rác hoặc khuyến khích tự làm hại.',
+ 'Tuyệt đối không có nội dung xâm hại hoặc bóc lột trẻ em; tài khoản vi phạm bị xoá và có thể được báo cơ quan chức năng.',
+ 'Không đăng thông tin riêng của người khác khi chưa được đồng ý.',
+ `Báo cáo và chặn luôn có sẵn; báo cáo được xem xét trong vòng ${TERMS_REVIEW_HOURS} giờ.`,
+];
+
+export const TERMS_SECTIONS:{id:string;title:string;body:string[]}[]=[
+ {id:'scope',title:'1. Phạm vi',body:[
+  'Điều khoản này áp dụng khi bạn dùng Tôi Tự Lập trên web, Android và iOS, đặc biệt các phần cộng đồng: trang cá nhân, khoảnh khắc, bài viết, ảnh, bình luận, nhóm và kết nối bạn bè.',
+  `Ứng dụng do ${PRIVACY_PUBLICATION.operatorName} phát triển và vận hành. Cách dữ liệu được lưu và xử lý được nêu ở trang Quyền riêng tư.`,
+ ]},
+ {id:'account',title:'2. Tài khoản và độ tuổi',body:[
+  'Phần cộng đồng dành cho người từ 13 tuổi trở lên. Nếu bạn chưa đủ 16 tuổi, hãy dùng khi đã có sự đồng ý của cha mẹ hoặc người giám hộ.',
+  'Bạn chịu trách nhiệm về nội dung mình đăng và giữ an toàn cho thiết bị, tài khoản đăng nhập của mình. Không giả mạo người hoặc tổ chức khác.',
+ ]},
+ {id:'rules',title:'3. Quy tắc cộng đồng: nội dung không được phép',body:[
+  'Xâm hại, bóc lột hoặc tình dục hoá trẻ em dưới mọi hình thức. Đây là nội dung bị cấm tuyệt đối: nội dung bị gỡ ngay, tài khoản bị xoá và có thể được báo cho cơ quan chức năng.',
+  'Nội dung khiêu dâm hoặc gợi dục; hình ảnh riêng tư của người khác khi chưa được đồng ý.',
+  'Quấy rối, đe doạ, bắt nạt, xúc phạm, kỳ thị hoặc kích động thù ghét vì giới tính, dân tộc, tôn giáo, khuyết tật, xu hướng tính dục hay bất kỳ đặc điểm nào.',
+  'Bạo lực cực đoan, khuyến khích tự làm hại hoặc tự tử, hướng dẫn hành vi nguy hiểm.',
+  'Lừa đảo, rác, quảng cáo hoặc bán hàng không được phép, đường dẫn độc hại.',
+  'Thông tin cá nhân của người khác (số điện thoại, địa chỉ, giấy tờ…) khi chưa được họ đồng ý.',
+  'Nội dung vi phạm bản quyền, vi phạm pháp luật Việt Nam hoặc quy định của cửa hàng ứng dụng.',
+  'Ứng dụng tự động chặn một số từ ngữ thô tục trước khi đăng. Việc này không thay thế báo cáo của bạn.',
+ ]},
+ {id:'report',title:'4. Báo cáo, chặn và xử lý vi phạm',body:[
+  'Bạn có thể báo cáo một bài viết, bình luận hoặc tài khoản bằng nút “…” bên cạnh nội dung đó, và chặn một người bất cứ lúc nào. Người bị chặn không được thông báo.',
+  'Khi bạn chặn ai đó, hai người không còn thấy bài, bình luận và trang cá nhân của nhau, không gửi được lời mời kết bạn, và kết nối bạn bè (nếu có) bị gỡ. Bạn bỏ chặn trong Cài đặt › Bảo mật và quyền riêng tư › Người đã chặn.',
+  `Báo cáo được xem xét trong vòng ${TERMS_REVIEW_HOURS} giờ. Tuỳ mức độ, nội dung vi phạm bị gỡ, tính năng chia sẻ của tài khoản bị tạm khoá hoặc tài khoản bị xoá.`,
+ ]},
+ {id:'content',title:'5. Nội dung của bạn',body:[
+  'Bạn giữ quyền với nội dung mình tạo. Khi đăng, bạn cho phép ứng dụng lưu trữ và hiển thị nội dung đó cho đúng những người bạn đã chọn (chỉ mình bạn, bạn bè, nhóm hoặc cộng đồng).',
+  'Bạn có thể sửa hoặc xoá bài viết, bình luận của mình bất cứ lúc nào. Người khác có thể đã xem hoặc lưu lại nội dung trước khi bạn xoá.',
+ ]},
+ {id:'info',title:'6. Thông tin tham khảo',body:[
+  'Nội dung về sức khoẻ, tâm trạng, tiền bạc, giấy tờ trong ứng dụng chỉ để tham khảo và tự chuẩn bị, không thay thế tư vấn của bác sĩ, chuyên gia hay cơ quan có thẩm quyền.',
+ ]},
+ {id:'changes',title:'7. Thay đổi điều khoản',body:[
+  'Khi điều khoản thay đổi đáng kể, ứng dụng sẽ hiển thị bản mới và đề nghị bạn đồng ý lại trước khi tiếp tục chia sẻ.',
+ ]},
+ {id:'contact',title:'8. Liên hệ',body:[
+  `Câu hỏi về điều khoản, khiếu nại về nội dung hoặc yêu cầu gỡ nội dung: ${PRIVACY_PUBLICATION.supportEmail}.`,
+ ]},
+];

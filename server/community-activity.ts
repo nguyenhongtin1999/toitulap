@@ -1,5 +1,6 @@
 import {bodyJson,HttpError} from './account-service.ts';
 import {communityDayStart,PRESENCE_TTL_MS,validCommunityId} from '../lib/community-activity.mjs';
+import {assertClean} from './community-safety.ts';
 
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store, private','Vary':'Cookie, Authorization','X-Content-Type-Options':'nosniff'}});
 const requireViewer=(viewer:string)=>{if(!viewer)throw new HttpError(401,'Đăng nhập để xem vòng tròn của bạn.');};
@@ -73,6 +74,7 @@ export async function handleCommunityActivity(request:Request,db:D1Database,view
   if(path==='/groups'&&request.method==='POST') {
     requireViewer(viewer);const payload=await bodyJson(request,1600);
     if(typeof payload.name!=='string'||payload.name.trim().length<2||payload.name.trim().length>60||typeof payload.description!=='string'||payload.description.trim().length>180)throw new HttpError(400,'Tên nhóm cần 2–60 ký tự, mô tả tối đa 180 ký tự.');
+    assertClean(payload.name,payload.description);
     if(!await profileFor(db,viewer))throw new HttpError(409,'Tạo tên cộng đồng trước khi tạo nhóm.');
     const count=await db.prepare('SELECT COUNT(*) total FROM community_groups WHERE owner_id=?').bind(viewer).first<{total:number}>();
     const joined=await db.prepare('SELECT COUNT(*) total FROM community_group_members WHERE account_id=?').bind(viewer).first<{total:number}>();

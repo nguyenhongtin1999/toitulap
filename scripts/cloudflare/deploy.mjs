@@ -155,7 +155,7 @@ if (admin) vars.ADMIN_GOOGLE_EMAIL = admin;
 const databaseId = ensureDatabase();
 console.log(`D1 "${D1_NAME}": ${databaseId}`);
 
-// Apply the 13 drizzle migrations in file-name order. Wrangler records applied ones.
+// Apply the drizzle migrations in file-name order. Wrangler records applied ones.
 const d1Config = resolve(root, "dist", "d1.wrangler.json");
 writeFileSync(
   d1Config,

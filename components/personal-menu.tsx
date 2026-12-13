@@ -19,6 +19,8 @@ import {LAUNDRY_EDITORIAL_ADMIN_PATH,LAUNDRY_EDITORIAL_PAGE} from "../lib/laundr
 import {isNativeEditorialClient} from "../lib/editorial-client";
 import {pendingPrefix} from "../lib/pending-records.mjs";
 import { AccountSummary, useAccount } from "./account-provider";
+import { BlockedList, TermsInformation } from "./community-safety-ui";
+import { LifeDialog as TermsDialog } from "./life-dialog";
 import { clearAppData, offlineBooklet, parseSavedIds, readAppData,toggleSavedId } from "../lib/personal-library.mjs";
 
 import { clearLifeDevice, readLifeDevice } from "../lib/life-device";
@@ -100,6 +102,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   quickFavorites: string[]; onToggleQuickFavorite: (id: string) => void; unreadCount: number; focusArea: string; timeBudget: string; notify: (message: string) => void;
 }) {
   const account = useAccount();
+  const [termsOpen, setTermsOpen] = useState(false);
   const storagePlace = account.isMember ? "tài khoản của bạn" : "trình duyệt này";
   const root = useRef<HTMLDivElement>(null);
   const [menuQuery, setMenuQuery] = useState("");
@@ -279,9 +282,11 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
 
     {view === "privacy" && <>
       <PrivacyInformation/>
+      <Section title="CỘNG ĐỒNG AN TOÀN"><article className="personal-prose cs-settings"><h3>Người đã chặn</h3><p>Người bị chặn và bạn không thấy bài, bình luận, trang cá nhân của nhau; họ không nhận được thông báo.</p><BlockedList owner={account.isMember ? account.session.account?.id || "" : ""} /><h3>Điều khoản sử dụng & Quy tắc cộng đồng</h3><p>Nội dung không được phép, cách báo cáo, chặn và xử lý vi phạm.</p><button type="button" className="personal-primary" onClick={() => setTermsOpen(true)}>Đọc Điều khoản & Quy tắc cộng đồng</button></article></Section>
       <Section title="KHÔNG GIAN RIÊNG"><article className="personal-prose"><h3>Lưu trong {storagePlace}</h3><p>{account.isMember ? "Hồ sơ và các nhóm dữ liệu cũ được lưu theo tài khoản. Các công cụ đời sống mới chỉ đồng bộ khi bạn bật riêng cho từng nhóm. Bản chờ lưu trên máy giúp phục hồi thay đổi chưa gửi được." : "Bạn đang xem thử. Dữ liệu lưu trong trình duyệt này, chưa thuộc một tài khoản và chưa được đồng bộ."}</p><p>Đăng nhập bằng Google, email hoặc số điện thoại được Firebase xác thực; máy chủ ứng dụng không lưu mật khẩu hay mã OTP. Hãy đăng xuất khi dùng thiết bị chung. Dữ liệu xem thử và bản công cụ trên thiết bị có thể được người dùng chung trình duyệt nhìn thấy. PIN màn khóa không mã hóa các bản này.</p></article><MenuRow Icon={HardDrive} title="Quản lý dữ liệu của tôi" note="Xem dung lượng, xuất và xóa" onClick={() => onView("data")} /></Section>
       <Section title="QUYỀN TRUY CẬP"><article className="personal-prose"><div className="personal-permission"><Mic size={19} /><h3>Micro</h3><span>{permission}</span></div><p>Dùng để nhập giọng nói trong Cò Vàng khi bạn bấm micro. Tùy trình duyệt, âm thanh có thể được dịch vụ nhận dạng giọng nói xử lý qua mạng.</p><p>Thay đổi quyền tại biểu tượng cài đặt trang cạnh thanh địa chỉ → Quyền → Micro. Ứng dụng không thể tự cấp hoặc thu hồi quyền này.</p></article><article className="personal-prose"><h3>Vị trí, camera và danh bạ</h3><p>Phiên bản hiện tại không yêu cầu các quyền này. Trung tâm điều khiển chỉ thay đổi tiện ích trong ứng dụng, không can thiệp cài đặt hệ thống của điện thoại.</p></article></Section>
       <Section title="CÁCH KẾT NỐI" ><article className="personal-prose"><h3>Tìm kiếm & truy cập trang</h3><p>Tìm kiếm lọc nội dung có sẵn trên thiết bị; từ khóa không lưu thành lịch sử. Đăng nhập và đồng bộ tài khoản cần kết nối mạng.</p><p>Ảnh đại diện tài khoản chỉ được tải khi phiên đăng nhập có quyền truy cập. Hồ sơ, bài viết và ảnh có thể được chia sẻ theo lựa chọn riêng tư, bạn bè hoặc công khai. Kiểm tra phạm vi của từng nội dung trước khi lưu hoặc đăng.</p></article></Section>
+      {termsOpen && <TermsDialog title="Điều khoản & Quy tắc cộng đồng" onClose={() => setTermsOpen(false)} scrollBody><div className="ex-dialog cs-sheet"><TermsInformation compact /></div></TermsDialog>}
     </>}
 
     {view === "data" && <>

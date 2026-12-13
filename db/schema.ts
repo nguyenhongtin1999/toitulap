@@ -74,7 +74,16 @@ export const communityReports = sqliteTable('community_reports', {
   reporterId:text('reporter_id').notNull().references(() => accounts.id,{onDelete:'cascade'}),
   reason:text('reason').notNull(),detail:text('detail').notNull().default(''),bodySnapshot:text('body_snapshot').notNull(),
   authorName:text('author_name').notNull(),status:text('status').notNull().default('pending'),createdAt:integer('created_at').notNull(),
-}, table => [uniqueIndex('community_reports_once').on(table.postId,table.reporterId),index('community_reports_status_date').on(table.status,table.createdAt)]);
+  targetKind:text('target_kind').notNull().default('post'),targetId:text('target_id'),
+}, table => [uniqueIndex('community_reports_once').on(table.postId,table.reporterId),index('community_reports_status_date').on(table.status,table.createdAt),uniqueIndex('community_reports_target_once').on(table.targetKind,table.targetId,table.reporterId)]);
+// A block hides both people from each other in feeds, profiles, comments and friend requests.
+export const communityBlocks = sqliteTable('community_blocks', {
+  blockerId:text('blocker_id').notNull().references(() => accounts.id,{onDelete:'cascade'}),blockedId:text('blocked_id').notNull().references(() => accounts.id,{onDelete:'cascade'}),createdAt:integer('created_at').notNull(),
+}, table => [primaryKey({columns:[table.blockerId,table.blockedId]}),index('community_blocks_blocked').on(table.blockedId,table.blockerId)]);
+// Community terms must be accepted once (per version) before sharing with others.
+export const communityTerms = sqliteTable('community_terms', {
+  accountId:text('account_id').primaryKey().references(() => accounts.id,{onDelete:'cascade'}),version:text('version').notNull(),acceptedAt:integer('accepted_at').notNull(),
+});
 
 // A deletion manifest survives account FK cascades until owned blobs and Firebase are gone.
 export const accountDeletions=sqliteTable('account_deletions',{

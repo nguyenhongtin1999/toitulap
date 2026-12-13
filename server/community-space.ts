@@ -3,6 +3,7 @@ import {ownedUpload} from './account-uploads.ts';
 import {COMMUNITY_POST_VISIBILITY} from '../lib/community-activity.mjs';
 import {feedCursor,communityPost} from '../lib/explore-feed.mjs';
 import {momentFields,postPhotos,profileStyle,validateProfileStyle,validMediaId} from '../lib/profile-space.ts';
+import {assertClean,blockedBetween} from './community-safety.ts';
 
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store, private','Vary':'Cookie, Authorization','X-Content-Type-Options':'nosniff'}});
 const parsed=<T>(read:()=>T):T=>{try{return read();}catch(e){throw new HttpError(400,(e as Error).message);}};
@@ -94,6 +95,7 @@ export async function handleCommunitySpace(request:Request,env:AccountEnv,db:D1D
  }
  if(path==='/profiles/me'&&request.method==='PUT'){
   const input=await bodyJson(request,5500),value=parsed(()=>validateProfileStyle(input));
+  assertClean(value.name,value.bio,value.status,...value.interests);
   const current=await db.prepare('SELECT updated_at,avatar_id,cover_id,avatar_updated_at FROM community_profiles WHERE account_id=?').bind(viewer).first<any>();
   if((current?.updated_at||0)!==value.expected)throw new HttpError(409,'Hồ sơ đã thay đổi ở nơi khác. Đóng bảng và mở lại để cập nhật.');
   const assets=[...new Set([value.avatarId,value.coverId].filter(Boolean))] as string[];
@@ -112,6 +114,7 @@ export async function handleCommunitySpace(request:Request,env:AccountEnv,db:D1D
   const owner=publicProfile[1],as=url.searchParams.get('preview')==='public'?'':viewer;
   const profile=await db.prepare('SELECT '+SPACE_PROFILE_COLUMNS+' FROM community_profiles WHERE account_id=?').bind(owner).first<any>();
   if(!profile)throw new HttpError(404,'Trang cá nhân này chưa được thiết lập.');
+  if(viewer&&await blockedBetween(db,viewer,owner))throw new HttpError(404,'Trang cá nhân này không còn hiển thị với bạn.');
   const details=await visibleProfileDetails(db,owner,as,profile.profile_audience),before=feedCursor(url.searchParams.get('before')),values:unknown[]=[owner,as,as,as,as,Date.now()];
   let filter=url.searchParams.get('media')==='photos'?' AND json_array_length(p.photos_json)>0':'';if(before){filter+=' AND (p.created_at<? OR (p.created_at=? AND p.id<?))';values.push(before.at,before.at,before.id);}
   const rows=await db.prepare(SPACE_POST_SELECT+' WHERE p.author_id=? AND '+COMMUNITY_POST_VISIBILITY+' AND p.created_at<=?'+filter+' ORDER BY p.created_at DESC,p.id DESC LIMIT 25').bind(...values).all<any>(),posts=rows.results.slice(0,24),last=posts.at(-1);

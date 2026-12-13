@@ -7,6 +7,7 @@ import { configureNativeEditorial } from "../lib/editorial-client";
 import AppRoot from "../app/page";
 import PrivacyPage from "../app/quyen-rieng-tu/page";
 import DeletionPage from "../app/xoa-tai-khoan/page";
+import TermsPage from "../app/dieu-khoan/page";
 import { AppViewportGuard } from "../components/app-viewport-guard";
 import "./app-styles";
 import "./web.css";
@@ -16,7 +17,7 @@ configureNativeEditorial(null);
 installLocalApi();
 
 // The site lives in a sub-folder, so root links ("/", "/quyen-rieng-tu") become in-page views.
-const PAGES = ["quyen-rieng-tu", "xoa-tai-khoan"] as const;
+const PAGES = ["quyen-rieng-tu", "xoa-tai-khoan", "dieu-khoan"] as const;
 document.addEventListener(
   "click",
   (event) => {
@@ -47,7 +48,7 @@ function WebApp() {
   return (
     <>
       <AppViewportGuard />
-      {hash === "quyen-rieng-tu" ? <PrivacyPage /> : hash === "xoa-tai-khoan" ? <DeletionPage /> : <AppRoot />}
+      {hash === "quyen-rieng-tu" ? <PrivacyPage /> : hash === "xoa-tai-khoan" ? <DeletionPage /> : hash === "dieu-khoan" ? <TermsPage /> : <AppRoot />}
     </>
   );
 }

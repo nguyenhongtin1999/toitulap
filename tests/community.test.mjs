@@ -1,6 +1,7 @@
 import test,{mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
+import {COMMUNITY_TERMS_VERSION} from '../server/community-safety.ts';
 import {readFileSync,readdirSync} from 'node:fs';
 import {handleCommunityRequest} from '../server/community-service.ts';
 import {communityPost,feedCursor,shufflePairs} from '../lib/explore-feed.mjs';
@@ -21,6 +22,7 @@ function harness(){
   const token=[enc({alg:'RS256',kid:'test'}),enc({aud:project,iss:`https://securetoken.google.com/${project}`,sub:who,exp:now+3600,iat:now,auth_time:now-5,firebase:{sign_in_provider:'google.com'}}),id.replaceAll('-','')].join('.');
   identities.set(token,{localId:who,email:`${who}@example.test`,emailVerified:true,displayName:`Người ${who}`});people[who]={id,token};
   sqlite.prepare('INSERT INTO accounts(id,subject,email,display_name,created_at) VALUES(?,?,?,?,?)').run(id,`firebase:${project}:${who}`,`${who}@example.test`,`Người ${who}`,Date.now());
+  sqlite.prepare('INSERT INTO community_terms(account_id,version,accepted_at) VALUES(?,?,?)').run(id,COMMUNITY_TERMS_VERSION,Date.now());
  }
  async function request(path,who=null,method='GET',body,headers={}){
   const h={'X-TTL-Request':'1',Origin:'https://app.test'};if(who){h.Authorization=`Bearer ${people[who].token}`;h['X-TTL-Account']=people[who].id;}if(body!==undefined)h['Content-Type']='application/json';Object.assign(h,headers);

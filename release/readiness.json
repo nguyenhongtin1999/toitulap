@@ -18,7 +18,7 @@
     "realDeviceAcceptance": false,
     "backupRestoreDrill": false,
     "healthEditorialReview": false,
-    "ugcModerationAndBlockingReady": false
+    "ugcModerationAndBlockingReady": true
   },
   "evidence": {
     "accountDeletionIsolatedWorker": {

@@ -49,7 +49,7 @@ export async function handleAccountDeletion(request:Request,env:AccountEnv):Prom
     // All pre-existing PUTs have finished. Intent prevents any new permit.
     db.prepare('INSERT OR IGNORE INTO account_deletion_files(object_key,job_id) SELECT object_key,? FROM account_files WHERE account_id=?').bind(job.id,job.account_id),
     db.prepare("UPDATE community_posts SET group_id=NULL,audience='private' WHERE author_id<>? AND group_id IN (SELECT id FROM community_groups WHERE owner_id=?)").bind(job.account_id,job.account_id),
-    db.prepare('DELETE FROM community_reports WHERE reporter_id=? OR post_id IN (SELECT id FROM community_posts WHERE author_id=?)').bind(job.account_id,job.account_id),
+    db.prepare("DELETE FROM community_reports WHERE reporter_id=? OR post_id IN (SELECT id FROM community_posts WHERE author_id=?) OR (target_kind='profile' AND target_id=?) OR (target_kind='comment' AND target_id IN (SELECT id FROM community_comments WHERE author_id=?))").bind(job.account_id,job.account_id,job.account_id,job.account_id),
     db.prepare("DELETE FROM community_saves WHERE entry_id IN (SELECT 'post:'||id FROM community_posts WHERE author_id=?)").bind(job.account_id),
     db.prepare('DELETE FROM accounts WHERE id=?').bind(job.account_id),
     db.prepare('UPDATE account_deletions SET prepared=1 WHERE id=?').bind(job.id),

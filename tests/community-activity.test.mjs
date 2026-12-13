@@ -1,6 +1,7 @@
 import test,{mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
+import {COMMUNITY_TERMS_VERSION} from '../server/community-safety.ts';
 import {readFileSync,readdirSync} from 'node:fs';
 import {handleCommunityRequest} from '../server/community-service.ts';
 import {communityDayStart,PRESENCE_TTL_MS} from '../lib/community-activity.mjs';
@@ -25,6 +26,7 @@ function harness(){
   const token=[enc({alg:'RS256',kid:'test'}),enc({aud:project,iss:`https://securetoken.google.com/${project}`,sub:id,exp:seconds+3600,iat:seconds,auth_time:seconds-5,firebase:{sign_in_provider:'google.com'}}),id.replaceAll('-','')].join('.');
   identities.set(token,{localId:id,email:`${who}@example.test`,emailVerified:true,displayName:`Người ${who}`});people[who]={id,token};
   sqlite.prepare('INSERT INTO accounts(id,subject,email,display_name,created_at) VALUES(?,?,?,?,?)').run(id,`firebase:${project}:${id}`,`${who}@example.test`,`Người ${who}`,now);
+  sqlite.prepare('INSERT INTO community_terms(account_id,version,accepted_at) VALUES(?,?,?)').run(id,COMMUNITY_TERMS_VERSION,Date.now());
   sqlite.prepare('INSERT INTO community_profiles(account_id,display_name,friend_code,created_at) VALUES(?,?,?,?)').run(id,`Tên ${who}`,id.replaceAll('-','').slice(0,12).toUpperCase(),now);
  }
  async function request(path,who=null,method='GET',body,headers={}){
