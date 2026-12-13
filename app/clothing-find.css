@@ -116,3 +116,6 @@
 .csw-switch .csw-grid>button{min-height:118px}
 .csw-switch .csw-grid>button:last-child:nth-child(odd){grid-column:1/-1;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:auto;align-items:center;gap:12px;min-height:0}
 .csw-switch .csw-grid>button:last-child:nth-child(odd) .csw-meta{min-height:0}
+
+/* Tâm trạng · nút + mở "Bắt đầu nhanh". */
+.page-find.mood-quick .mood-quick-lead{margin:0;color:var(--cf-muted);font-size:.875rem;line-height:1.55}

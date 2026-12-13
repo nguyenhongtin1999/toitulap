@@ -34,3 +34,12 @@ test('Tâm trạng: bỏ Trung tâm điều khiển',()=>{
  assert.doesNotMatch(w,/panel==='control'|mood-control-grid|Trung tâm điều khiển/);
  assert.doesNotMatch(read('app/mood-genz.css'),/\.mood-genz-sheet \.mood-control-grid/);
 });
+
+test('Tâm trạng: nút + mở Bắt đầu nhanh thay vì trùng nút Nhật ký',()=>{
+ assert.match(w,/add=\{\{label:'Bắt đầu nhanh',onClick:\(\)=>setPanel\('quick'\)\}\}/);
+ assert.doesNotMatch(w,/add=\{\{label:'Viết nhật ký'/);
+ assert.match(w,/\{id:'journal',label:'Nhật ký',icon:BookOpen,onClick:\(\)=>onOpen\('journal'\)\}/);
+ for(const t of ['Ghi cảm xúc lúc này','Thở 1 phút','Chọn một khoảng nhỏ','Viết điều khó nói'])assert.ok(w.includes(`title:'${t}'`),t);
+ assert.match(w,/go:\(\)=>\{if\(!running\)\{setDuration\(60\);setElapsed\(0\);\}navigate\('relax'\);\}/);
+ assert.match(w,/panel==='quick'\?'Bắt đầu nhanh'/);
+});

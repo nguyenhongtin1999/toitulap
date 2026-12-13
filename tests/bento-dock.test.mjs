@@ -17,7 +17,7 @@ test('Thanh đáy chung (mẫu 3 + 4): viên trắng, mục đang mở là viên
   assert.match(dock, /const grow = \(text: string, count: number\) => text\.length <= 4 \? 1\.4 : count >= 5 \? 2\.1 : 1\.9;/, 'viên màu giãn vừa đủ cho chữ');
   assert.match(dock, /<button type="button" className="bd-fab" disabled=\{disabled\} aria-label=\{add\.label\}/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /reflect-bento\.css";\n\s*import "(\.\/|\.\.\/app\/)bento-dock\.css";/, file);
-  assert.match(src('components/wellbeing-workspace.tsx'), /add=\{\{label:'Viết nhật ký',onClick:\(\)=>onOpen\('journal'\)\}\}/, 'Tâm trạng: nút tròn viết nhật ký');
+  assert.match(src('components/wellbeing-workspace.tsx'), /add=\{\{label:'Bắt đầu nhanh',onClick:\(\)=>setPanel\('quick'\)\}\}/, 'Tâm trạng: nút tròn mở Bắt đầu nhanh (Nhật ký đã có ở thanh dưới)');
   assert.match(src('components/health-workspace.tsx'), /\{id:'emergency',label:'Khẩn cấp',icon:Phone,danger:true\}/, 'Sức khoẻ: Khẩn cấp vẫn màu đỏ');
   assert.match(css, /\.bd-dock > button\[data-danger\]:not\(\[aria-current="page"\]\) \{ color: #C8321F; \}/);
   assert.match(src('components/clothing-workspace.tsx'), /<BentoDock label="Dock Mặc gì" accent="rose" disabled=\{!life\.ready\|\|!!life\.conflicts\.clothing\}/, 'Mặc gì: khoá thanh đáy khi dữ liệu chưa sẵn sàng');
