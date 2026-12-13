@@ -313,6 +313,6 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   assert.match(wallet, /useAppTool\('money'/);
   assert.doesNotMatch(wallet, /wallet-os-tools/);
   assert.doesNotMatch(top, /Trung tâm điều khiển Ví|className="wb-head"/);
-  assert.match(top, /className="wb-balance-head"><span className="wb-eyebrow">TIỀN THỰC CÓ<\/span><button type="button" className="wb-eye"/);
+  assert.match(top, /className="wb-balance-head"><span className="wb-eyebrow">SỐ DƯ CỦA TÔI<\/span><button type="button" className="wb-eye"/);
   assert.match(top, /Nhập số tiền hiện có/); assert.match(top, /Chưa có khoản cần đối chiếu/);
 });

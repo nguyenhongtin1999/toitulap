@@ -67,9 +67,10 @@
 }
 @keyframes wb-grow { from { transform: scaleY(.12); opacity: 0; } }
 
-/* Nút ẩn/hiện số tiền nằm cạnh nhãn "Tiền thực có". */
-.wallet-genz.bento .wb-balance-head { display: flex; align-items: center; gap: 8px; }
-.wallet-genz.bento .wb-eye { display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: -6px 0; padding: 0; border: 1px solid var(--bt-line); border-radius: 50%; background: var(--bt-surface-2); color: var(--bt-muted); cursor: pointer; }
+/* Nút ẩn/hiện số tiền ở góc phải hàng nhãn "Số dư của tôi"; ảnh ví lùi xuống dưới nút. */
+.wallet-genz.bento .wb-top > .wb-balance { margin-top: 0; }
+.wallet-genz.bento .wb-balance-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.wallet-genz.bento .wb-eye { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: -6px -2px -6px 0; padding: 0; border: 1px solid var(--bt-line); border-radius: 50%; background: var(--bt-surface-2); color: var(--bt-muted); cursor: pointer; }
 .wallet-genz.bento .wb-eye[aria-pressed="true"] { background: var(--bt-ink); border-color: var(--bt-ink); color: var(--bt-surface); }
 .wallet-genz.bento .wb-eye:focus-visible { outline: 2px solid var(--bt-ink); outline-offset: 2px; }
 .wallet-os-switcher > .wallet-switcher-note { grid-column: 1 / -1; margin: 0 0 2px; color: var(--bt-muted, inherit); font-size: .875rem; line-height: 1.55; }
@@ -80,3 +81,4 @@
 :is(.life-app, .life-editor) label.wallet-os-search input { flex: 1; min-height: 48px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .wallet-os-search input:focus, .wallet-os-search input:focus-visible { outline: none !important; box-shadow: none !important; }
 .wallet-genz-sheet .wallet-os-search:focus-within, .wallet-os-search:focus-within { outline: none; border-color: var(--bt-ink, var(--cobalt)); }
+.wallet-genz.bento .wb-balance-art { top: 50px; }

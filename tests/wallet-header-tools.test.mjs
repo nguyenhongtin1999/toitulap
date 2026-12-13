@@ -22,7 +22,7 @@ test('kính lúp của Ví ở thanh tiêu đề, không có Trung tâm điều 
 });
 
 test('nút ẩn/hiện số tiền nằm trong thẻ Tiền thực có',()=>{
- assert.match(top,/<section className="wb-balance" aria-label="Tiền thực có">\s*<div className="wb-balance-head"><span className="wb-eyebrow">TIỀN THỰC CÓ<\/span><button type="button" className="wb-eye" aria-label=\{hidden \? 'Hiện số tiền' : 'Ẩn số tiền'\}/);
+ assert.match(top,/<section className="wb-balance" aria-label="Số dư của tôi">\s*<div className="wb-balance-head"><span className="wb-eyebrow">SỐ DƯ CỦA TÔI<\/span><button type="button" className="wb-eye" aria-label=\{hidden \? 'Hiện số tiền' : 'Ẩn số tiền'\}/);
  assert.match(css,/\.wb-eye\[aria-pressed="true"\]/);
 });
 
@@ -32,4 +32,14 @@ test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang
  assert.match(wallet,/WALLET_APPS\.map\(\(\{id,note\}\)=><button key=\{id\} aria-current=\{view===id\?'page':undefined\}/);
  assert.doesNotMatch(wallet,/setRecents|Các app Ví gần đây/);
  assert.match(css,/:is\(\.life-app, \.life-editor\) label\.wallet-os-search \{ display: flex;/);
+});
+
+test('thẻ Số dư của tôi: không còn khoảng trống phía trên, mắt ở bên phải, nhãn mới trong panel số tiền',()=>{
+ assert.match(css,/\.wallet-genz\.bento \.wb-top > \.wb-balance \{ margin-top: 0; \}/);
+ assert.match(css,/\.wb-balance-head \{ display: flex; align-items: center; justify-content: space-between;[^}]*width: 100%;/);
+ assert.match(css,/\.wallet-genz\.bento \.wb-balance-art \{ top: 50px; \}/);
+ assert.doesNotMatch(top,/TIỀN THỰC CÓ/);
+ const finance=read('components/finance-workspace.tsx');
+ assert.match(finance,/<AmountInput label="Nhập số dư hiện tại" value=\{balanceEditor\.balance\}/);
+ assert.doesNotMatch(finance,/Tiền thực còn hiện tại/);
 });

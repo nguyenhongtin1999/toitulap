@@ -27,8 +27,8 @@ export function WalletBentoTop({ balance, hidden, today, projection, amount, res
   for (const line of due) rows.push(<button type="button" key={line.id} className="wb-due-row" data-income={line.kind === 'income' || undefined} onClick={() => onOpenLine(line.id)}><span className="wb-due-day">{dm(line.day)}</span><span className="wb-due-title">{line.title}{line.day < today && <small>Ngày đã qua, cần đối chiếu</small>}</span><b>{line.amountText}</b></button>);
 
   return <div className="wb-top">
-    <section className="wb-balance" aria-label="Tiền thực có">
-      <div className="wb-balance-head"><span className="wb-eyebrow">TIỀN THỰC CÓ</span><button type="button" className="wb-eye" aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} aria-pressed={hidden} onClick={onToggleHidden}>{hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button></div>
+    <section className="wb-balance" aria-label="Số dư của tôi">
+      <div className="wb-balance-head"><span className="wb-eyebrow">SỐ DƯ CỦA TÔI</span><button type="button" className="wb-eye" aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} aria-pressed={hidden} onClick={onToggleHidden}>{hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button></div>
       {balance === null
         ? <button type="button" className="wb-start" onClick={onEditBalance}><Plus size={18} aria-hidden="true" />Nhập số tiền hiện có</button>
         : <button type="button" className="wb-amount" aria-label={`Sửa số tiền hiện có: ${amount(balance)}`} onClick={onEditBalance}><strong key={hidden ? 'h' : balance} className="mw-roll">{amount(balance)}</strong></button>}
