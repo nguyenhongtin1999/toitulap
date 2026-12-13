@@ -15,3 +15,9 @@ test('Tâm trạng: nút Tìm và Các trang nằm trong thẻ đầu trang, kh�
  assert.match(g,/className="mood-genz-welcome-top"><span className="mood-genz-tag">GÓC NHẸ LÒNG<\/span>\{utilities\}/);
  assert.match(g,/className="mood-genz-heading-top"><span className="mood-genz-tag">\{kicker\}<\/span>\{utilities\}/);
 });
+
+test('thẻ đầu trang Tâm trạng: cột giãn hết thẻ, không chừa khoảng trống bên phải',()=>{
+ const css=read('app/mood-genz.css');
+ assert.match(css,/\.mood-genz \.mood-genz-welcome \{display:grid;grid-template-columns:minmax\(0,1fr\);justify-content:stretch;/);
+ assert.match(css,/\.mood-genz-welcome-art>\.mood-genz-sticker \{position:absolute;right:6px;/);
+});

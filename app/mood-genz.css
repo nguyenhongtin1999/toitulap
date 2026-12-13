@@ -33,7 +33,7 @@
 .mood-genz-art {display:block;flex:none;width:78px;height:61px;max-width:100%;pointer-events:none;user-select:none;filter:drop-shadow(0 3px 3px #20222710)}
 
 /* A friendly cover, with the user's choices directly beneath it. */
-.mood-genz .mood-genz-welcome {display:grid;gap:10px;min-width:0;padding:14px 14px 17px;border:1px solid #20222735;border-radius:25px;background:var(--mg-tone);color:var(--mg-pop-ink);box-shadow:var(--mg-card-shadow)}
+.mood-genz .mood-genz-welcome {display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:10px;min-width:0;padding:14px 14px 17px;border:1px solid #20222735;border-radius:25px;background:var(--mg-tone);color:var(--mg-pop-ink);box-shadow:var(--mg-card-shadow)}
 .mood-genz-welcome-top {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .mood-genz-welcome-top>.mood-genz-tag {background:#fffdf780}
 .mood-genz-heading-top {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
@@ -52,7 +52,7 @@
 .mood-genz .mood-genz-welcome p {margin:10px 0 0;font-size:.8125rem;line-height:1.65;color:var(--mg-pop-muted)}
 .mood-genz-welcome-art {position:relative;min-width:0;pointer-events:none;transform:rotate(-3deg)}
 .mood-genz-welcome-art>.mood-genz-art {width:100%;height:auto;max-height:126px;filter:drop-shadow(0 5px 5px #20222714)}
-.mood-genz-welcome-art>.mood-genz-sticker {position:absolute;right:-4px;bottom:-5px;width:62px;--mg-sticker-size:.59rem;--mg-sticker-fill:#ffd51e;transform:rotate(9deg)}
+.mood-genz-welcome-art>.mood-genz-sticker {position:absolute;right:6px;bottom:-5px;width:62px;--mg-sticker-size:.59rem;--mg-sticker-fill:#ffd51e;transform:rotate(9deg)}
 .mood-genz-feeling-top {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .mood-genz-feeling-top>span {font-size:.875rem;font-weight:750;letter-spacing:-.02em;line-height:1.5}
 .mood-genz-feeling-top>small {font-size:.625rem;line-height:1.6;color:var(--mg-muted)}
@@ -307,3 +307,5 @@
  .mood-genz button:active,.mood-genz-sheet button:active {transform:none}
 }
 .mood-genz-art .mg-rim *{fill:#fff;stroke:#fff;stroke-width:7px;stroke-linejoin:round}
+
+/* .mood-welcome cũ (mood-os.css) là flex với justify-content:space-between; khi thẻ chuyển sang grid, giá trị này co cột về bề rộng nội dung và để trống mép phải. Cột luôn giãn hết thẻ. */
