@@ -1,12 +1,14 @@
 /// <reference types="vite/client" />
 import {createRoot} from 'react-dom/client';
 import {useState,useSyncExternalStore} from 'react';
-import {Capacitor} from '@capacitor/core';
+import {Capacitor,registerPlugin} from '@capacitor/core';
 import {App} from '@capacitor/app';
 import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
 import {Share} from '@capacitor/share';
 import {installLocalApi} from './local-api';
 import {configureStoreEdition} from '../lib/store-edition-apply';
+import {configureNativeApi,configureNativeGoogle,nativeApiOrigin} from '../lib/native-session';
+import {installNativeMedia} from './native-media';
 import {configureNativeEditorial,readEditorialSyncState,refreshEditorial,subscribeEditorialSyncState} from '../lib/editorial-client';
 import AppRoot from '../app/page';
 import PrivacyPage from '../app/quyen-rieng-tu/page';
@@ -16,10 +18,15 @@ import './app-styles';
 import './mobile.css';
 // Bản Google Play (Android) rút gọn Sức khoẻ để đăng bằng tài khoản Cá nhân; iOS giữ bản đầy đủ.
 configureStoreEdition(Capacitor.getPlatform()==='android'?'play':'full');
+// Máy chủ tài khoản/cộng đồng (VITE_TTL_API_ORIGIN) và Web client ID cho đăng nhập Google (VITE_TTL_GOOGLE_WEB_CLIENT_ID)
+// được truyền khi build trên máy của bạn; không lưu trong mã nguồn.
+configureNativeApi(import.meta.env.VITE_TTL_API_ORIGIN);
+configureNativeGoogle({registerPlugin,isPluginAvailable:name=>Capacitor.isPluginAvailable(name),webClientId:import.meta.env.VITE_TTL_GOOGLE_WEB_CLIENT_ID});
 installLocalApi(configureNativeEditorial(import.meta.env.VITE_TTL_CONTENT_ORIGIN));
+installNativeMedia();
 try{document.documentElement.dataset.theme=localStorage.getItem('ttl-os-appearance')==='dark'?'dark':'light';}catch{}
 if(Capacitor.isNativePlatform())void App.addListener('backButton',({canGoBack})=>{if(canGoBack)window.history.back();else void App.minimizeApp();});
-function Prototype(){const [message,setMessage]=useState('Bản thử Android · Chế độ khách'),[busy,setBusy]=useState(false);
+function Prototype(){const [message,setMessage]=useState(nativeApiOrigin()?'Bản thử Android':'Bản thử Android · Chế độ khách'),[busy,setBusy]=useState(false);
  const sync=useSyncExternalStore(subscribeEditorialSyncState,readEditorialSyncState);
  const localCopy=sync.revision?('bản đã lưu '+sync.revision):'bản có sẵn';
  const syncText=sync.phase==='checking'?'Đang kiểm tra nội dung…':sync.phase==='connected'?(sync.revision?'Nội dung đã đồng bộ · Bản '+sync.revision:'Chưa có nội dung mới'):sync.phase==='offline'?'Mất mạng · Dùng '+localCopy:sync.phase==='unavailable'?'Chưa kết nối được · Dùng '+localCopy:'Nội dung có sẵn';

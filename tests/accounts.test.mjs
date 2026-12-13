@@ -422,3 +422,29 @@ test('wallet plans, refunds, linked tasks and private PDF receipts survive fresh
  const broken=structuredClone(finance);broken.lines.find(l=>l.kind==='refund').refundFor='not-the-expense';assert.equal((await h.request('data',{subject:'wallet-a',accountId:a.account.id,method:'PUT',body:{revision:deviceTwo.revision,changes:{'ttl-life-finance-v1':JSON.stringify(broken)}}})).status,400);
  assert.notEqual(a.account.id,b.account.id);
 });
+
+test('app native (https://localhost, capacitor://localhost) gọi API bằng token, không bằng cookie', async () => {
+  const { nativePreflight, withNativeCors, nativeBearerRequest } = await import('../server/native-cors.ts');
+  const h = harness();
+  for (const origin of ['https://localhost', 'capacitor://localhost']) {
+    const subject = 'N' + origin.length;
+    const created = await h.request('register', { subject, method: 'POST', body: { name: 'Người native', data: {} }, headers: { Origin: origin, 'Sec-Fetch-Site': 'cross-site' } });
+    assert.equal(created.status, 201, origin);
+  }
+  // Không có token thì không được thay đổi dữ liệu, kể cả từ nguồn native.
+  assert.equal((await h.request('auth-session', { method: 'DELETE', headers: { Origin: 'https://localhost', 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
+  // Nguồn lạ vẫn bị chặn dù có token.
+  assert.equal((await h.request('register', { subject: 'EVIL', method: 'POST', body: { name: 'x', data: {} }, headers: { Origin: 'https://evil.test' } })).status, 403);
+  const pre = nativePreflight(new Request('https://app.test/api/account/data', { method: 'OPTIONS', headers: { Origin: 'https://localhost' } }));
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('Access-Control-Allow-Origin'), 'https://localhost');
+  assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
+  assert.equal(pre.headers.get('Access-Control-Allow-Credentials'), null);
+  assert.equal(nativePreflight(new Request('https://app.test/api/account/data', { method: 'OPTIONS', headers: { Origin: 'https://evil.test' } })), null);
+  assert.equal(nativePreflight(new Request('https://app.test/quan-tri', { method: 'OPTIONS', headers: { Origin: 'https://localhost' } })), null);
+  const wrapped = withNativeCors(new Request('https://app.test/api/community/feed', { headers: { Origin: 'capacitor://localhost' } }), Response.json({ ok: true }));
+  assert.equal(wrapped.headers.get('Access-Control-Allow-Origin'), 'capacitor://localhost');
+  assert.equal(withNativeCors(new Request('https://app.test/api/community/feed', { headers: { Origin: 'https://evil.test' } }), Response.json({})).headers.get('Access-Control-Allow-Origin'), null);
+  assert.equal(nativeBearerRequest(new Request('https://app.test/', { headers: { Origin: 'https://localhost', Authorization: 'Bearer a.b.c' } })), true);
+  assert.equal(nativeBearerRequest(new Request('https://app.test/', { headers: { Origin: 'https://localhost', Cookie: '__Host-ttl-session=a.b.c' } })), false);
+});

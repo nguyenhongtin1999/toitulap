@@ -1,4 +1,5 @@
 import {handleAccountDeletion,registrationGeneration} from './account-deletion.ts';
+import {nativeBearerRequest} from './native-cors.ts';
 import {ownedUpload} from './account-uploads.ts';
 import { ACCOUNT_KEYS, normalizeRecords, isObject } from '../lib/account-data.mjs';
 import { assertLifeConsent } from '../lib/life-records.mjs';
@@ -22,6 +23,8 @@ const json = (value:unknown,status=200) => Response.json(value,{status,headers:{
 export function dbFor(env:AccountEnv) { if(!env.DB) throw new HttpError(503,'Dịch vụ tài khoản đang được chuẩn bị. Vui lòng thử lại sau.'); return env.DB; }
 export function checkMutation(request:Request) {
   if(request.headers.get('X-TTL-Request')!=='1') throw new HttpError(403,'Yêu cầu không hợp lệ. Hãy mở lại ứng dụng.');
+  // App native gọi chéo nguồn nhưng chỉ bằng token trong header, nên không thể bị trang web khác giả mạo bằng cookie.
+  if(nativeBearerRequest(request)) return;
   const origin=request.headers.get('Origin');
   if((origin && origin!==new URL(request.url).origin)||request.headers.get('Sec-Fetch-Site')==='cross-site') throw new HttpError(403,'Nguồn yêu cầu không hợp lệ.');
 }

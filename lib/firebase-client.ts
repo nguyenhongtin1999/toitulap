@@ -1,5 +1,6 @@
 import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, sendPasswordResetEmail, RecaptchaVerifier, signInWithPhoneNumber, onIdTokenChanged, signOut, type Auth, type User, type ConfirmationResult } from 'firebase/auth';
+import { getAuth, initializeAuth, indexedDBLocalPersistence, signInWithCredential, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, sendPasswordResetEmail, RecaptchaVerifier, signInWithPhoneNumber, onIdTokenChanged, signOut, type Auth, type User, type ConfirmationResult } from 'firebase/auth';
+import { appLinkOrigin, nativeGoogleIdToken, nativeGoogleLogout, nativePlatform, setNativeTokenProvider } from './native-session';
 
 let instance: Promise<Auth | null> | null = null;
 let phoneVerifier: RecaptchaVerifier | null = null;
@@ -11,8 +12,14 @@ export async function browserAuth(): Promise<Auth | null> {
     const config = await response.json() as { ready: boolean; firebase: FirebaseOptions | null };
     if (!config.ready || !config.firebase) { instance = null; return null; }
     const app = getApps().find(item => item.name === 'toi-tu-lap') || initializeApp(config.firebase, 'toi-tu-lap');
-    const auth = getAuth(app); auth.languageCode = 'vi';
+    // Trong app native, bỏ phần mở cửa sổ Google của bản web (không chạy trong WebView) và giữ phiên trong IndexedDB.
+    const native = !!nativePlatform();
+    let auth: Auth;
+    if (native) { try { auth = initializeAuth(app, { persistence: indexedDBLocalPersistence }); } catch { auth = getAuth(app); } }
+    else auth = getAuth(app);
+    auth.languageCode = 'vi';
     await auth.authStateReady();
+    if (native) setNativeTokenProvider(() => auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null));
     return auth;
   })().catch(error => { instance = null; throw error; });
   return instance;
@@ -28,6 +35,7 @@ export async function observeIdentity(callback: (user: User | null) => void) {
 }
 export async function loginGoogle() {
   const auth = await requiredAuth();
+  if (nativePlatform()) return signInWithCredential(auth, GoogleAuthProvider.credential(await nativeGoogleIdToken()));
   const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
   return signInWithPopup(auth, provider);
 }
@@ -41,7 +49,7 @@ export async function registerEmail(name: string, email: string, password: strin
 export async function sendVerification() {
   const auth = await requiredAuth();
   if (!auth.currentUser) throw new Error('Hãy đăng nhập trước.');
-  return sendEmailVerification(auth.currentUser, { url: `${location.origin}/tai-khoan` });
+  return sendEmailVerification(auth.currentUser, { url: `${appLinkOrigin()}/tai-khoan` });
 }
 export async function refreshVerifiedUser() {
   const auth = await requiredAuth();
@@ -50,7 +58,7 @@ export async function refreshVerifiedUser() {
   if (!auth.currentUser.emailVerified && !auth.currentUser.phoneNumber) throw new Error('Email chưa được xác minh. Hãy mở liên kết trong email rồi thử lại.');
 }
 export async function resetEmailPassword(email: string) {
-  try { await sendPasswordResetEmail(await requiredAuth(), email.trim(), { url: `${location.origin}/tai-khoan` }); }
+  try { await sendPasswordResetEmail(await requiredAuth(), email.trim(), { url: `${appLinkOrigin()}/tai-khoan` }); }
   catch (error) { if ((error as {code?:string}).code !== 'auth/user-not-found') throw error; }
 }
 export function normalizePhone(input: string) {
@@ -75,7 +83,7 @@ export async function confirmPhoneCode(code: string) {
   if (!/^\d{6}$/.test(code)) throw new Error('Mã xác minh gồm 6 chữ số.');
   const result = await phoneConfirmation.confirm(code); clearPhoneChallenge(); return result;
 }
-export async function logoutIdentity() { const auth = await browserAuth(); clearPhoneChallenge(); if (auth) await signOut(auth); }
+export async function logoutIdentity() { const auth = await browserAuth(); clearPhoneChallenge(); if (nativePlatform()) await nativeGoogleLogout(); if (auth) await signOut(auth); }
 export function authErrorMessage(error: unknown) {
   const messages: Record<string, string> = {
     'auth/invalid-credential': 'Email hoặc mật khẩu chưa đúng. Vui lòng kiểm tra lại.',

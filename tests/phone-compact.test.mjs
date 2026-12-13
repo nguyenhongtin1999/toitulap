@@ -15,5 +15,5 @@ test('Điện thoại dùng cỡ gọn như bản Safari kể cả khi ứng d�
 
 test('Không để WebView tự phóng chữ',()=>{
  assert.match(read('app/globals.css'),/html \{[^}]*-webkit-text-size-adjust: 100%;[^}]*text-size-adjust: 100%;/);
- assert.match(read('mobile/android/app/src/main/java/vn/toitulap/prototype/MainActivity.java'),/setTextZoom\(100\)/);
+ assert.match(read('mobile/android/app/src/main/java/toitulap/app/MainActivity.java'),/setTextZoom\(100\)/);
 });

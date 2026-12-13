@@ -4,7 +4,7 @@
 
 ## Đã làm và đã kiểm tra
 
-- Tạo dự án Capacitor 8.6.0 cho Android, mã ứng dụng tạm `vn.toitulap.prototype`.
+- Tạo dự án Capacitor 8.6.0 cho Android, mã ứng dụng chính thức `toitulap.app` (không đổi được sau khi đăng lên cửa hàng).
 - Build React/Vite thành tài sản cục bộ trong `mobile/dist`; đồng bộ vào Android. Không có `server.url` trỏ tới website đang chạy.
 - Đóng gói lại minh hoạ, font và nội dung có sẵn; dùng lại công cụ/logic hiện tại.
 - Chế độ khách rõ ràng; các API tài khoản, cộng đồng và phân tích trực tuyến không được nối trong prototype. Không sao chép cookie hoặc khoá máy chủ sản xuất vào app.
@@ -45,3 +45,16 @@ Build bằng VITE_TTL_CONTENT_ORIGIN=https://ttl-noi-dung-ban-cai.hongtinh.chatg
 `npm run android:release` phải qua kiểm tra `release/readiness.json`; Gradle của prototype cũng chặn bundleRelease/assembleRelease. Cần một cấu hình production riêng sau khi các điều kiện được xác minh, không sửa trạng thái thành đạt khi chưa có bằng chứng.
 
 Nguồn chính thức: https://capacitorjs.com/docs/getting-started/environment-setup và https://capacitorjs.com/docs/config .
+
+## Đăng nhập trong app (email, số điện thoại, Google)
+
+App gọi máy chủ bằng token Firebase trong header `Authorization`, không dùng cookie. Máy chủ chỉ nhận gọi chéo nguồn từ `https://localhost` (Android) và `capacitor://localhost` (iOS).
+
+1. Build với địa chỉ máy chủ: `VITE_TTL_API_ORIGIN=https://toi-tu-lap.nguyenhongtin1999.workers.dev npm run build`, rồi `npm run sync`. Không có biến này thì app chạy chế độ khách như trước.
+2. Email và số điện thoại dùng ngay. Kiểm tra trong Firebase Console › Authentication › Settings › Authorized domains có `localhost` (mặc định có sẵn) để mã SMS chạy trong app.
+3. Google (Credential Manager):
+   - Cài plugin trong thư mục `mobile`: `npm install @capgo/capacitor-social-login@^8` rồi `npx cap sync android`.
+   - Google Cloud Console (cùng dự án Firebase) › Credentials › tạo OAuth client loại **Android**: package `toitulap.app`, SHA-1 của khoá debug (`./gradlew signingReport`) và sau này của khoá Play App Signing.
+   - Lấy **Web client ID** (OAuth client loại Web, Firebase tự tạo) và build thêm `VITE_TTL_GOOGLE_WEB_CLIENT_ID=<web client id>`. Đây là mã công khai nhưng không lưu trong repo.
+   - Không có plugin hoặc biến này thì nút Google tự ẩn; email/số điện thoại vẫn dùng được.
+4. Thử trên máy thật: đăng nhập, đăng xuất, tắt mở lại app (phiên giữ trong IndexedDB), đăng bài có ảnh, xem ảnh đại diện. Lỗi `[28444] Developer console is not set up correctly` thường do sai package, SHA-1 hoặc Web client ID.

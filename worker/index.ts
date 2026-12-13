@@ -1,4 +1,5 @@
 import { handleAccountRequest, type AccountEnv } from "../server/account-service";
+import { nativePreflight, withNativeCors } from "../server/native-cors";
 import { handleWidgetsRequest } from "../server/widgets-data";
 import { handleLifeRequest, LIFE_API } from "../server/life-store";
 import { handleCommunityRequest } from "../server/community-service";
@@ -46,11 +47,12 @@ const worker = {
     if(url.pathname.startsWith(CMS_ADMIN+"/")||url.pathname.startsWith(CMS_READ+"/"))return handleGuideCmsRequest(request,env);
     if(url.pathname.startsWith(CMS_CARD_ADMIN+"/"))return handleCmsCardDelivery(request,env);
     if (url.pathname === EDITORIAL_CATALOG_PATH || url.pathname === LAUNDRY_WEB_EDITORIAL_PATH || editorialFeedArea(url.pathname) || matchEditorialRoute(url.pathname)) return handleEditorialRequest(request, env);
-    if (url.pathname.startsWith("/api/widgets/")) return handleWidgetsRequest(request);
-    if (url.pathname.startsWith("/api/assistant/checklist/")) return handleChecklistAiRequest(request, env);
-    if (url.pathname.startsWith("/api/community/")) return handleCommunityRequest(request, env);
-    if (url.pathname.startsWith(LIFE_API)) return handleLifeRequest(request, env);
-    if (url.pathname.startsWith("/api/account/")) return handleAccountRequest(request, env);
+    const preflight = nativePreflight(request, LIFE_API); if (preflight) return preflight;
+    if (url.pathname.startsWith("/api/widgets/")) return withNativeCors(request, await handleWidgetsRequest(request), LIFE_API);
+    if (url.pathname.startsWith("/api/assistant/checklist/")) return withNativeCors(request, await handleChecklistAiRequest(request, env), LIFE_API);
+    if (url.pathname.startsWith("/api/community/")) return withNativeCors(request, await handleCommunityRequest(request, env), LIFE_API);
+    if (url.pathname.startsWith(LIFE_API)) return withNativeCors(request, await handleLifeRequest(request, env), LIFE_API);
+    if (url.pathname.startsWith("/api/account/")) return withNativeCors(request, await handleAccountRequest(request, env), LIFE_API);
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
