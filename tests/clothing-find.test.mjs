@@ -18,7 +18,7 @@ test('gợi ý tìm nhanh có icon và màu riêng, không trùng màu',()=>{
  const tones=[...find.matchAll(/\{label:'[^']+',q:'[^']+',Icon:\w+,tone:'(\w+)'\}/g)].map(m=>m[1]);
  assert.equal(tones.length,8);
  assert.equal(new Set(tones).size,tones.length);
- for(const t of tones)assert.match(css,new RegExp(`\\.clothing-find \\[data-tone=${t}\\]\\{--chip-bg`));
+ for(const t of tones)assert.match(css,new RegExp(`:is\\(\\.clothing-find,\\.page-find\\) \\[data-tone=${t}\\]\\{--chip-bg`));
 });
 
 test('kết quả có lọc theo loại, ảnh thu nhỏ, xem thêm và trạng thái trống',()=>{
@@ -31,8 +31,8 @@ test('kết quả có lọc theo loại, ảnh thu nhỏ, xem thêm và trạng 
 });
 
 test('ô nhập một dòng, không có viền focus vuông',()=>{
- assert.match(css,/:is\(\.life-app,\.life-editor\) \.clothing-find label\.cf-field\{display:flex/);
- assert.match(css,/\.cf-field input:focus,\.clothing-find \.cf-field input:focus-visible\{outline:none!important/);
+ assert.match(css,/:is\(\.life-app,\.life-editor\) :is\(\.clothing-find,\.page-find\) label\.cf-field\{display:flex/);
+ assert.match(css,/\.cf-field input:focus,:is\(\.clothing-find,\.page-find\) \.cf-field input:focus-visible\{outline:none!important/);
  assert.match(css,/prefers-reduced-motion:reduce/);
 });
 

@@ -44,6 +44,10 @@
 .mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:active {transform:scale(.95);background:#fffdf7}
 @media (hover:hover) {.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:hover {background:#fffdf7}}
 .mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:focus-visible {outline:2px solid #263a9d;outline-offset:2px}
+/* Nút "Các trang": cùng chiều cao, viền và màu với kính lúp, thêm nhãn chữ. */
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button.mood-pages {display:inline-flex;gap:7px;width:auto;padding:0 14px 0 12px;font:inherit;font-size:.875rem;font-weight:750;letter-spacing:-.005em;white-space:nowrap}
+.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button.mood-pages>span {color:#20222a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button.mood-pages>span {color:inherit}
 @media (prefers-reduced-motion:reduce) {.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button {transition:none}.mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-utilities>button:active {transform:none}}
 .mood-genz :is(.mood-genz-welcome-top,.mood-genz-heading-top) .mood-genz-tag {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mood-genz-welcome-focus {display:grid;grid-template-columns:minmax(0,1fr) min(47%,159px);align-items:center;gap:8px;min-width:0}
@@ -240,20 +244,6 @@
 .mood-genz-sheet>header {border-color:var(--mg-line)}
 .mood-genz-sheet>header h3 {font-size:1rem;font-weight:750;letter-spacing:-.025em;line-height:1.4;color:var(--mg-ink)}
 .mood-genz-sheet>header .life-icon {width:44px;min-height:44px;border-radius:12px;border-color:var(--mg-line);background:var(--mg-soft);color:var(--mg-ink)}
-.mood-genz-sheet .mood-control-grid>button {gap:8px;min-height:136px;padding:15px 12px;border:1px solid #20222735;border-radius:18px;background:var(--mg-lilac);color:var(--mg-pop-ink);box-shadow:0 0 0 2px var(--mg-cut),0 3px 0 #20222718}
-.mood-genz-sheet .mood-control-grid>button:nth-child(2) {background:var(--mg-peach)}
-.mood-genz-sheet .mood-control-grid>button:nth-child(3) {background:var(--mg-lime)}
-.mood-genz-sheet .mood-control-grid>button:nth-child(4) {background:var(--mg-sky)}
-.mood-genz-sheet .mood-control-grid strong {font-size:.875rem;line-height:1.5;font-weight:750}
-.mood-genz-sheet .mood-control-grid>button>span {font-size:.75rem;line-height:1.65;color:var(--mg-pop-muted)}
-.mood-genz-sheet .mood-control-grid>button>svg {color:#263a9d}
-.mood-genz-sheet .mood-control-grid>button[aria-pressed=true] {outline:2px solid #263a9d;outline-offset:-4px}
-.mood-genz-sheet .mood-switcher>button {padding:14px 12px;border-color:var(--mg-line);border-radius:15px;background:var(--mg-soft)}
-.mood-genz-sheet .mood-switcher small {font-size:.75rem;line-height:1.6;color:var(--mg-muted)}
-.mood-genz-sheet .mood-search-results>button {border-color:var(--mg-line);background:var(--mg-paper);border-radius:14px;padding:12px;min-height:70px}
-.mood-genz-sheet .mood-search-results strong {font-size:.875rem;line-height:1.5;font-weight:750}
-.mood-genz-sheet .mood-search-results small {font-size:.75rem;line-height:1.65;color:var(--mg-muted)}
-.mood-genz-sheet .mood-search-results>button>svg {color:var(--mg-blue-label)}
 .mood-genz-sheet .mood-guide-steps {font-size:.875rem;line-height:1.75;color:var(--mg-ink)}
 .mood-genz-sheet .mood-guide-steps>li {padding:0 0 13px 5px;border-bottom:1px dashed var(--mg-line)}
 .mood-genz-sheet .mood-guide-steps>li::marker {color:var(--mg-blue-label);font-weight:800}
