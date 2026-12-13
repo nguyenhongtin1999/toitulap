@@ -17,6 +17,7 @@ import { emergencyFilled, emergencyOf, emergencyText } from '../lib/wellbeing-mo
 // Tóm tắt mang đi khám: thẻ khẩn cấp (nếu đã điền) đứng đầu, rồi phần sổ sức khoẻ.
 const summaryWithCard = (items: Parameters<typeof visitSummary>[0], today: string) => { const card = emergencyOf(items); return [emergencyFilled(card) ? emergencyText(card!) : '', visitSummary(items, today)].filter(Boolean).join('\n\n'); };
 import { DreamPanel } from './me-dream';
+import { isPlayEdition, PLAY_METRIC_TYPES, PLAY_RECORD_TABS } from '../lib/store-edition';
 import { BodyPanel, EnergyHourPanel, HealthCsvButton, PillWeekPanel, SickPlanPanel, WaterSchedulePanel } from './health-more';
 
 type Tab = 'meds' | 'visits' | 'metrics' | 'symptoms' | 'sleep' | 'water' | 'workout' | 'insights';
@@ -24,7 +25,9 @@ const TABS: [Tab, string][] = [['meds', 'Thuốc'], ['water', 'Nước & năng l
 // A card elsewhere (Hôm nay) can ask the book to open on one tab.
 const opening: { tab: Tab | null } = { tab: null };
 export const openHealthTab = (tab: Tab) => { opening.tab = tab; };
-const takeOpening = (): Tab => { const tab = opening.tab ?? 'meds'; opening.tab = null; return tab; };
+// Bản Google Play chỉ có Nước & năng lượng, Giấc ngủ và Cân nặng (xem lib/store-edition.ts).
+const visibleTabs = (): [Tab, string][] => isPlayEdition() ? TABS.filter(([id]) => (PLAY_RECORD_TABS as readonly string[]).includes(id)).map(([id, label]) => [id, id === 'metrics' ? 'Cân nặng' : label]) : TABS;
+const takeOpening = (): Tab => { const tabs = visibleTabs(), wanted = opening.tab ?? 'meds'; opening.tab = null; return tabs.some(([id]) => id === wanted) ? wanted : tabs[0][0]; };
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const longDate = (day: string) => `${shortDate(day)}/${day.slice(0, 4)}`;
 const num = (raw: string) => { const t = raw.trim().replace(',', '.'); return t && /^\d+(\.\d+)?$/.test(t) ? Number(t) : null; };
@@ -58,7 +61,8 @@ export function HealthRecords() {
   const visits = useMemo(() => upcomingVisits(items, today), [items, today]);
   const past = useMemo(() => pastAppointments(items, today), [items, today]);
   const vaxes = useMemo(() => vaccinations(items), [items]);
-  const metrics = useMemo(() => metricsByType(items), [items]);
+  const play = isPlayEdition(), tabs = visibleTabs(), metricTypes = play ? PLAY_METRIC_TYPES : METRIC_TYPES;
+  const metrics = useMemo(() => metricsByType(items).filter(group => (metricTypes as readonly string[]).includes(group.type)), [items, metricTypes]);
   const symptoms = useMemo(() => symptomViews(items, today), [items, today]);
   const week = useMemo(() => sleepWeek(items, today), [items, today]);
   if (!health.ready) return <p role="status">Đang mở sổ sức khoẻ…</p>;
@@ -108,7 +112,7 @@ export function HealthRecords() {
   const openSleep = (day: string) => { const row = week.rows.find(r => r.day === day)?.log; setSleep({ day, bed: row?.bed ?? '', wake: row?.wake ?? '', quality: row?.quality ?? null, nap: row?.napMinutes == null ? '' : String(row.napMinutes), note: row?.note ?? '', error: '' }); };
 
   return <div className="life-records">
-    <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần của sổ">{TABS.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => { setTab(id); setMessage(''); }}>{label}</button>)}</div>
+    <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần của sổ">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => { setTab(id); setMessage(''); }}>{label}</button>)}</div>
     {message && <p className="quick-log-result" role="status">{message}</p>}
 
     {tab === 'meds' && <section aria-label="Thuốc">
@@ -140,14 +144,14 @@ export function HealthRecords() {
 
     {tab === 'metrics' && <section aria-label="Chỉ số">
       <BodyPanel items={items} apply={apply} />
-      <div className="life-chips">{METRIC_TYPES.map(type => <button type="button" key={type} onClick={() => setMetric({ id: null, type, value: '', value2: '', date: today, time: '', note: '', error: '' })}><Plus size={14} aria-hidden="true" />{METRIC_INFO[type].label}</button>)}</div>
+      <div className="life-chips">{metricTypes.map(type => <button type="button" key={type} onClick={() => setMetric({ id: null, type, value: '', value2: '', date: today, time: '', note: '', error: '' })}><Plus size={14} aria-hidden="true" />{METRIC_INFO[type].label}</button>)}</div>
       {metrics.map(group => { const info = METRIC_INFO[group.type], last = group.rows[0]!, line = group.rows.slice(0, 14).reverse(); const vals = line.map(r => r.metric.value), min = Math.min(...vals), max = Math.max(...vals); return <div key={group.type} className="records-card metric-card">
         <header><span><small>{info.label}</small><strong>{metricText(last.metric)} <em>{info.unit}</em></strong><small>{longDate(last.day)}{last.metric.time ? ` · ${last.metric.time}` : ''} · {group.rows.length} lần đo</small></span>
           {line.length >= 2 && <svg viewBox="0 0 120 40" className="metric-line" aria-label={`${line.length} lần đo gần nhất`} role="img"><polyline fill="none" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={line.map((r, i) => `${(i / (line.length - 1)) * 116 + 2},${max === min ? 20 : 36 - ((r.metric.value - min) / (max - min)) * 32}`).join(' ')} /></svg>}</header>
         <ul className="records-plain">{group.rows.slice(0, 5).map(r => <li key={r.id}><button type="button" onClick={() => setMetric({ id: r.id, type: r.metric.type, value: decimal(r.metric.value), value2: r.metric.value2 == null ? '' : String(r.metric.value2), date: r.day, time: r.metric.time ?? '', note: r.metric.note, error: '' })}><span><strong>{metricText(r.metric)} {info.unit}</strong><small>{longDate(r.day)}{r.metric.time ? ` · ${r.metric.time}` : ''}{r.metric.note ? ` · ${r.metric.note}` : ''}</small></span><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>
       </div>; })}
-      {!metrics.length && <p className="commit-empty">Chọn một chỉ số ở trên để ghi lần đo đầu tiên.</p>}
-      <p className="life-caption">App chỉ lưu số bạn đo, không đánh giá cao hay thấp. Khi đi khám, mang các lần đo để bác sĩ xem cùng.</p>
+      {!metrics.length && <p className="commit-empty">{play ? 'Bấm Cân nặng ở trên để ghi lần cân đầu tiên.' : 'Chọn một chỉ số ở trên để ghi lần đo đầu tiên.'}</p>}
+      <p className="life-caption">{play ? 'App chỉ lưu số bạn tự ghi.' : 'App chỉ lưu số bạn đo, không đánh giá cao hay thấp. Khi đi khám, mang các lần đo để bác sĩ xem cùng.'}</p>
     </section>}
 
     {tab === 'symptoms' && <section aria-label="Triệu chứng">
@@ -174,11 +178,11 @@ export function HealthRecords() {
 
     {tab === 'water' && <><WaterEnergyPanel items={items} today={today} apply={apply} /><WaterSchedulePanel items={items} apply={apply} today={today} /><EnergyHourPanel items={items} today={today} /></>}
 
-    <div className="records-tools"><button type="button" className="life-secondary" onClick={() => setSummary(true)}><ClipboardList size={17} aria-hidden="true" />Tóm tắt để mang đi khám</button><HealthCsvButton items={items} /></div>
+    <div className="records-tools">{!play && <button type="button" className="life-secondary" onClick={() => setSummary(true)}><ClipboardList size={17} aria-hidden="true" />Tóm tắt để mang đi khám</button>}<HealthCsvButton items={items} /></div>
     {tab === 'insights' && <CorrelationPanel health={items} today={today} />}
     {tab === 'workout' && <WorkoutPanel space={health} today={today} notify={setMessage} />}
 
-    <LifeSyncCard space={health} what="sổ sức khoẻ" stored="Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, giấc mơ, pin năng lượng và buổi tập" notify={setMessage} />
+    <LifeSyncCard space={health} what="sổ sức khoẻ" stored={play ? 'Cân nặng, giấc ngủ, giấc mơ, nước và pin năng lượng' : 'Thuốc, lần đánh dấu uống, lịch hẹn, mũi tiêm, chỉ số, triệu chứng, giấc ngủ, giấc mơ, pin năng lượng và buổi tập'} notify={setMessage} />
     {items.length > 0 && <button type="button" className="life-text-button records-erase" onClick={() => setErase(true)}>Xoá toàn bộ sổ sức khoẻ</button>}
 
     {summary && <LifeDialog title="Tóm tắt sức khoẻ" onClose={() => setSummary(false)} className="habits-sheet" scrollBody><p className="life-caption">Do bạn tự ghi. Mở cho nhân viên y tế xem cùng, hoặc sao chép, tải về bên dưới.</p><pre className="records-summary">{summaryWithCard(items, today)}</pre><TextExport title="Tóm tắt sức khoẻ" text={summaryWithCard(items, today)} /></LifeDialog>}

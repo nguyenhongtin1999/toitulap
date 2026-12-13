@@ -19,7 +19,7 @@ export const useCallback=fn=>fn;`);
   await writeFile(sound,'export const useMoodSound=()=>globalThis.__wellbeingSound;');
   const image=dir+'/image.mjs';await writeFile(image,`import {createElement as h} from ${JSON.stringify(react)};export default props=>h('img',props);`);
   const collections=dir+'/collections.mjs';await writeFile(collections,'export const useCollections=()=>globalThis.__wellbeingCollections;');
-  const journal=dir+'/journal.mjs';await writeFile(journal,'export const MoodJournal=()=>null;export const HealthRecords=()=>null;');
+  const journal=dir+'/journal.mjs';await writeFile(journal,'export const MoodJournal=()=>null;export const HealthRecords=()=>null;export const openHealthTab=()=>{};');
   const outfile=dir+'/check.mjs';await build({entryPoints:[new URL('./wellbeing-privacy-smoke.tsx',import.meta.url).pathname],outfile,bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',logLevel:'warning',plugins:[{name:'wellbeing-controller',setup(b){
    b.onResolve({filter:/node_modules\/react\/index\.js$/},args=>({path:args.path,external:true}));
    b.onResolve({filter:/^next\/image$/},()=>({path:image}));

@@ -3,6 +3,7 @@
 import { createRoot } from "react-dom/client";
 import { useSyncExternalStore } from "react";
 import { installLocalApi } from "./local-api";
+import { configureStoreEdition } from "../lib/store-edition-apply";
 import { configureNativeEditorial } from "../lib/editorial-client";
 import AppRoot from "../app/page";
 import PrivacyPage from "../app/quyen-rieng-tu/page";
@@ -15,6 +16,8 @@ import "./web.css";
 // No server here: use the bundled content, as a build with no public feed does.
 configureNativeEditorial(null);
 installLocalApi();
+// Xem trước bản Google Play trên trang thử: ?edition=play. Mặc định vẫn là bản đầy đủ.
+if (new URLSearchParams(window.location.search).get("edition") === "play") configureStoreEdition("play");
 
 // The site lives in a sub-folder, so root links ("/", "/quyen-rieng-tu") become in-page views.
 const PAGES = ["quyen-rieng-tu", "xoa-tai-khoan", "dieu-khoan"] as const;

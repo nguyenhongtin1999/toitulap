@@ -6,6 +6,7 @@ import {App} from '@capacitor/app';
 import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
 import {Share} from '@capacitor/share';
 import {installLocalApi} from './local-api';
+import {configureStoreEdition} from '../lib/store-edition-apply';
 import {configureNativeEditorial,readEditorialSyncState,refreshEditorial,subscribeEditorialSyncState} from '../lib/editorial-client';
 import AppRoot from '../app/page';
 import PrivacyPage from '../app/quyen-rieng-tu/page';
@@ -13,6 +14,8 @@ import DeletionPage from '../app/xoa-tai-khoan/page';
 import {AppViewportGuard} from '../components/app-viewport-guard';
 import './app-styles';
 import './mobile.css';
+// Bản Google Play (Android) rút gọn Sức khoẻ để đăng bằng tài khoản Cá nhân; iOS giữ bản đầy đủ.
+configureStoreEdition(Capacitor.getPlatform()==='android'?'play':'full');
 installLocalApi(configureNativeEditorial(import.meta.env.VITE_TTL_CONTENT_ORIGIN));
 try{document.documentElement.dataset.theme=localStorage.getItem('ttl-os-appearance')==='dark'?'dark':'light';}catch{}
 if(Capacitor.isNativePlatform())void App.addListener('backButton',({canGoBack})=>{if(canGoBack)window.history.back();else void App.minimizeApp();});
