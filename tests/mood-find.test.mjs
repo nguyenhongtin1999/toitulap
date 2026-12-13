@@ -35,32 +35,25 @@ test('Tâm trạng: bỏ Trung tâm điều khiển',()=>{
  assert.doesNotMatch(read('app/mood-genz.css'),/\.mood-genz-sheet \.mood-control-grid/);
 });
 
-test('Tâm trạng: nút + mở Bắt đầu nhanh thay vì trùng nút Nhật ký',()=>{
- assert.match(w,/add=\{\{label:'Bắt đầu nhanh',onClick:\(\)=>setPanel\('quick'\)\}\}/);
+test('Tâm trạng: nút + mở Ghi nhanh cảm xúc thay vì trùng nút Nhật ký',()=>{
+ assert.match(w,/add=\{\{label:'Ghi nhanh cảm xúc',onClick:\(\)=>setPanel\('quick'\)\}\}/);
  assert.doesNotMatch(w,/add=\{\{label:'Viết nhật ký'/);
  assert.match(w,/\{id:'journal',label:'Nhật ký',icon:BookOpen,onClick:\(\)=>onOpen\('journal'\)\}/);
- assert.match(w,/panel==='quick'\?'Bắt đầu nhanh'/);
- assert.match(w,/\{panel==='quick'&&<MoodQuickStart live=\{quickLive\} moods=\{MOODS\} selected=\{selected\} onToggle=\{toggle\}/);
-});
-
-test('Bắt đầu nhanh: đang dở, ghi nhanh cảm xúc, gợi ý theo giờ, 6 việc nhỏ',()=>{
- const q=read('components/mood-quick-start.tsx');
- assert.match(q,/aria-label="Đang dở"/);
- assert.match(q,/Lúc này bạn thấy thế nào\?/);
- assert.match(q,/role="group" aria-label="Cảm xúc lúc này"/);
- assert.match(q,/role="group" aria-label="Sức mình lúc này"/);
- assert.match(q,/\{saved\?'Đã lưu Nhật ký':'Lưu vào Nhật ký'\}/);
- for(const t of ['Thở 1 phút','Chọn một khoảng nhỏ','Viết điều khó nói','Nhắn một người bạn','Âm thanh dịu','Một bước vừa sức'])assert.ok(w.includes(`title:'${t}'`),t);
- const tones=[...w.matchAll(/\{id:'(breathe|moment|release|friends|sound|step)',title:'[^']+',note:(?:'[^']*'|`[^`]*`),Icon:[\w.]+,tone:'(\w+)'/g)].map(m=>m[2]);
- assert.equal(tones.length,6);assert.equal(new Set(tones).size,6);
- assert.match(w,/\.\.\.\(running\?\[\{id:'breath',title:'Bài thở đang chạy'/);
- assert.match(w,/\.\.\.\(sound\.playing\?\[\{id:'sound',title:'Âm thanh góc nhỏ'/);
+ assert.match(w,/panel==='quick'\?'Ghi nhanh cảm xúc'/);
+ assert.match(w,/\{panel==='quick'&&<MoodQuickCompose stamp=\{moodQuickStamp\(new Date\(\)\)\} moods=\{MOODS\} selected=\{selected\} onToggle=\{toggle\} energy=\{energy\} onEnergy=\{setEnergy\} note=\{note\} onNote=\{setNote\}/);
  assert.match(w,/onSave=\{\(\)=>previewJournal\(record\)\}/);
 });
 
-test('gợi ý theo giờ chia 5 khung',async()=>{
- const src=read('components/mood-quick-start.tsx');
- const body=src.match(/export function moodDaypart\(hour:number\)[^{]*\{([\s\S]*?)\n\}/)[1];
- const fn=new Function('hour',body.replace(/:'[a-z|']+'/g,''));
- assert.deepEqual([6,10,11,13,14,17,18,21,22,2,4].map(h=>fn(h)),['morning','morning','noon','noon','afternoon','afternoon','evening','evening','night','night','night']);
+test('Ghi nhanh cảm xúc: 3 bước, cảm xúc, sức, một dòng, lưu qua bước xem trước',()=>{
+ const q=read('components/mood-quick-start.tsx');
+ assert.match(q,/step\(1,selected\.length>0,'Cảm xúc'\)\}\{step\(2,!!energy,'Sức mình'\)\}\{step\(3,!!note\.trim\(\),'Một dòng'\)\}/);
+ assert.match(q,/role="group" aria-label="Cảm xúc lúc này"/);
+ assert.match(q,/role="group" aria-label="Sức mình lúc này"/);
+ assert.match(q,/maxLength=\{QUICK_NOTE_MAX\}/);
+ assert.match(q,/export const QUICK_NOTE_MAX=500;/);
+ assert.match(q,/disabled=\{!ready\|\|saved\}/);
+ assert.match(q,/Xem trước để lưu/);
+ assert.match(q,/Bạn xem lại toàn bộ nội dung trước khi lưu/);
+ const stamp=new Function('d',q.match(/export function moodQuickStamp\(d:Date\)\{([\s\S]*?)\n\}/)[1]);
+ assert.equal(stamp(new Date(2026,11,13,9,5)),'09:05 · 13/12');
 });
