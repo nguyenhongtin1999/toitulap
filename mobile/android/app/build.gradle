@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// Khoá ký bản phát hành nằm trong mobile/android/keystore.properties (không đưa vào git):
+//   storeFile=/đường/dẫn/toi-tu-lap-upload.jks
+//   storePassword=...
+//   keyAlias=upload
+//   keyPassword=...
+def keystoreFile = rootProject.file('keystore.properties')
+def keystore = new Properties()
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
+
 android {
     namespace = "toitulap.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +16,9 @@ android {
         applicationId "toitulap.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 522
-        versionName "0.1.522-pilot"
+        // Mỗi bản tải lên Google Play cần versionCode lớn hơn bản trước: truyền -PttlVersionCode=… khi build.
+        versionCode((project.findProperty('ttlVersionCode') ?: '1') as Integer)
+        versionName(project.findProperty('ttlVersionName') ?: '1.0.0')
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +26,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystore['storeFile']) {
+                storeFile file(keystore['storeFile'])
+                storePassword keystore['storePassword']
+                keyAlias keystore['keyAlias']
+                keyPassword keystore['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig keystore['storeFile'] ? signingConfigs.release : null
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -53,9 +74,14 @@ try {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
 
-// This is an explicitly labelled guest prototype, not an approved production identity/build.
+// Bản phát hành chỉ build được khi mọi mục trong release/readiness.json đã đạt và đã có khoá ký.
 tasks.configureEach { task ->
     if (task.name == 'bundleRelease' || task.name == 'assembleRelease') {
-        task.doFirst { throw new GradleException('Prototype only: complete release/readiness.json, signing, publisher and privacy gates before a production migration.') }
+        task.doFirst {
+            def readiness = new groovy.json.JsonSlurper().parse(rootProject.file('../../release/readiness.json'))
+            def open = readiness.gates.findAll { !it.value }.collect { it.key }
+            if (open) throw new GradleException('Chưa đủ điều kiện phát hành. Các mục còn mở trong release/readiness.json: ' + open.join(', '))
+            if (!keystore['storeFile']) throw new GradleException('Thiếu mobile/android/keystore.properties để ký bản phát hành.')
+        }
     }
 }

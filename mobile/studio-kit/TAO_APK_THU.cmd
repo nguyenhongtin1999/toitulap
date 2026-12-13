@@ -34,7 +34,7 @@ if not exist "%TTL_APK%" goto failed
 if errorlevel 1 goto failed
 "%ANDROID_HOME%\build-tools\36.0.0\aapt2.exe" dump badging "%TTL_APK%" >"%TTL_INFO%" 2>>"%TTL_LOG%"
 if errorlevel 1 goto failed
-findstr /B /L /C:"package: name='vn.toitulap.prototype' versionCode='522' versionName='0.1.522-pilot'" "%TTL_INFO%" >nul
+findstr /B /L /C:"package: name='toitulap.app'" "%TTL_INFO%" >nul
 if errorlevel 1 goto failed
 findstr /B /L /C:"application-debuggable" "%TTL_INFO%" >nul
 if errorlevel 1 goto failed

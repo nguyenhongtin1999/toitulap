@@ -21,8 +21,8 @@ def main():
     web = (assets / "index.html").read_bytes()
     if not any(args.origin.encode() in file.read_bytes() for file in (assets / "assets").glob("index-*.js")):
         raise SystemExit("The verified native origin is missing from the Android web bundle.")
-    if "versionCode 522" not in (android / "app/build.gradle").read_text():
-        raise SystemExit("The Gradle source must have debug version code 522.")
+    if "ttlVersionCode" not in (android / "app/build.gradle").read_text():
+        raise SystemExit("The Gradle source must read its version code from -PttlVersionCode.")
     packages = ["android", "app", "filesystem", "share"]
     exclude = {".gradle", ".git", ".idea", ".DS_Store", "build", "local.properties", "google-services.json"}
     no_keys = {".jks", ".keystore", ".p12", ".pem", ".apk", ".aab"}
@@ -48,7 +48,7 @@ def main():
             for name in ("BAT_DAU.txt", "TAO_APK_THU.cmd", "TAO_APK_VA_MAY_AO.cmd", "AndroidTrial.java"):
                 z.write(mobile / "studio-kit" / name, root + name)
             z.writestr(root + "THONG_TIN_GOI.json", json.dumps({
-                "type": "Android Studio debug project", "versionCode": 522,
+                "type": "Android Studio debug project", "applicationId": "toitulap.app",
                 "expectedAPK": "Toi-Tu-Lap-v522-debug.apk", "readOnlyFeedOrigin": args.origin,
                 "indexSHA256": sha256(web).hexdigest(),
             }, ensure_ascii=False, indent=2))

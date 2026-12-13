@@ -1,4 +1,4 @@
-# Tôi Tự Lập — Android prototype · Trình đọc nội dung v2
+# Tôi Tự Lập — app Android (Capacitor)
 
 Đã dựng từ giao diện hiện tại, giữ Sức khoẻ/Tâm trạng theo v517 và các cập nhật riêng tư mới. Đây là **bản thử chế độ khách**, không phải AAB/IPA đã ký hoặc bản đủ điều kiện nộp kho.
 
@@ -37,7 +37,7 @@ Build bằng VITE_TTL_CONTENT_ORIGIN=https://ttl-noi-dung-ban-cai.hongtinh.chatg
 - Môi trường tạo dự án chỉ có JDK 17 và không có Android SDK 36; chưa tạo được APK/AAB ở đây.
 - Chưa có đăng nhập Google/Apple native, API origin/cross-origin và cơ chế token native. Chưa thay đổi chính sách cùng nguồn của máy chủ web.
 - Dữ liệu công cụ/nhạc vẫn dùng localStorage/IndexedDB của WebView; chưa hoàn tất di chuyển sang kho native bền vững, mã hoá, phục hồi hoặc lưu nhạc nền.
-- Xuất tệp native mới được nối ở thanh thử nghiệm. Không khẳng định mọi nút tải PDF/ICS/JSON/nhạc của web đã có adapter native.
+- Tệp tải xuống từ web (thẻ `<a download>` với blob/data) được ghi vào thư mục riêng của app rồi mở bảng chia sẻ của hệ thống. Cần thử từng nút tải trên máy thật.
 - Chưa có kiểm thử thiết bị thật, app icon/splash production, ký phát hành hoặc đăng ký package chính thức.
 - iOS chưa được tạo/biên dịch; cần môi trường macOS/Xcode và thiết bị kiểm thử.
 - Tài khoản kho, pháp nhân phù hợp phạm vi sức khoẻ, chính sách hoàn chỉnh, khai báo dữ liệu, UGC và nghiệm thu vẫn là điều kiện mở.
@@ -58,3 +58,18 @@ App gọi máy chủ bằng token Firebase trong header `Authorization`, không 
    - Lấy **Web client ID** (OAuth client loại Web, Firebase tự tạo) và build thêm `VITE_TTL_GOOGLE_WEB_CLIENT_ID=<web client id>`. Đây là mã công khai nhưng không lưu trong repo.
    - Không có plugin hoặc biến này thì nút Google tự ẩn; email/số điện thoại vẫn dùng được.
 4. Thử trên máy thật: đăng nhập, đăng xuất, tắt mở lại app (phiên giữ trong IndexedDB), đăng bài có ảnh, xem ảnh đại diện. Lỗi `[28444] Developer console is not set up correctly` thường do sai package, SHA-1 hoặc Web client ID.
+
+## Bản phát hành (AAB cho Google Play)
+
+1. Tạo khoá upload một lần và cất an toàn (mất khoá là không cập nhật được app nếu chưa bật Play App Signing):
+   `keytool -genkeypair -v -keystore toi-tu-lap-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`
+2. Tạo `mobile/android/keystore.properties` (đã nằm trong .gitignore, không đưa lên repo):
+   ```
+   storeFile=/đường/dẫn/toi-tu-lap-upload.jks
+   storePassword=...
+   keyAlias=upload
+   keyPassword=...
+   ```
+3. Build: trong `mobile`, chạy `npm run build && npm run sync`, rồi trong `mobile/android`: `./gradlew bundleRelease -PttlVersionCode=1 -PttlVersionName=1.0.0`. Mỗi lần tải lên Play tăng `ttlVersionCode`.
+4. Gradle từ chối build bản phát hành khi `release/readiness.json` còn mục chưa đạt hoặc thiếu khoá ký.
+5. Ảnh cho trang cửa hàng: `release/store-assets/play-icon-512.png` và `release/store-assets/play-feature-1024x500.png`.
