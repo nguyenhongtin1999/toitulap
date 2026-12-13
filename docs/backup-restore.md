@@ -15,10 +15,25 @@
 
 1. Đọc điểm khôi phục Time Travel hiện tại (chỉ đọc).
 2. Xuất D1 thật ra tệp SQL tạm trên máy chạy GitHub Actions. Trong lúc xuất, D1 có thể chậm vài giây.
-3. Tạo một D1 tạm, nạp tệp vào, so số dòng từng bảng.
+3. Tạo một D1 tạm, nạp cấu trúc trước rồi nạp dữ liệu từng bảng theo thứ tự bảng cha → con (D1 nạp tệp theo đợt nên không dựa vào `PRAGMA defer_foreign_keys`), so số dòng từng bảng.
 4. Xoá D1 tạm và tệp SQL, kể cả khi lỗi.
 
 Báo cáo `restore-drill-report.json` (tải ở trang Actions) chỉ có tên bảng và số dòng. Đạt khi mọi bảng khớp số dòng.
+
+Trước khi xuất, workflow đếm `PRAGMA foreign_key_check` trên D1 thật (chỉ đọc). Dòng con mồ côi không nạp lại được khi khôi phục, nên con số này phải bằng 0.
+
+### Kết quả lần diễn tập 13/12/2026
+
+| Mục | Kết quả |
+|---|---|
+| Số bảng so sánh | 27, tất cả khớp số dòng |
+| Dòng mồ côi (khoá ngoại) | 0 |
+| Thời gian xuất | 3 giây |
+| Thời gian nạp vào D1 tạm | 13 giây |
+| D1 tạm | Đã xoá |
+| Ghi vào D1 thật | Không |
+
+Hai lần chạy đầu cùng ngày thất bại ở bước nạp (bảng con đứng trước bảng cha trong bản xuất); đã sửa bằng cách nạp theo thứ tự khoá ngoại. Thời gian khôi phục thực tế bằng Time Travel thường ngắn hơn vì không phải nạp lại từng dòng.
 
 ## Khi cần khôi phục thật
 

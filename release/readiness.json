@@ -16,7 +16,7 @@
     "androidSignedBundle": false,
     "iosSignedBuild": false,
     "realDeviceAcceptance": false,
-    "backupRestoreDrill": false,
+    "backupRestoreDrill": true,
     "healthEditorialReview": false,
     "ugcModerationAndBlockingReady": true
   },
@@ -43,6 +43,20 @@
       "adsOrAnalyticsSdks": 0,
       "report": "docs/native-network-audit-20261213.md",
       "remaining": "Repeat with traffic capture on the final native build after native auth/API is connected"
+    },
+    "backupRestoreDrill": {
+      "date": "2026-12-13",
+      "workflow": "Diễn tập sao lưu/khôi phục D1 (run 49127548713)",
+      "method": "Export D1 thật (chỉ đọc) → nạp vào D1 tạm theo thứ tự bảng cha → con → so số dòng từng bảng → xoá D1 tạm",
+      "tables": 27,
+      "allRowCountsMatch": true,
+      "foreignKeyViolations": 0,
+      "exportSeconds": 3,
+      "restoreSeconds": 13,
+      "tempDatabaseDeleted": true,
+      "productionWrites": 0,
+      "report": "docs/backup-restore.md",
+      "remaining": "Ảnh trên R2 chưa có bản sao riêng; lặp lại diễn tập trước mỗi đợt phát hành lớn"
     }
   },
   "privacyOperatorConfirmedAt": "2026-12-13",
