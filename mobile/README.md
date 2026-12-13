@@ -61,6 +61,9 @@ App gọi máy chủ bằng token Firebase trong header `Authorization`, không 
 
 ## Bản phát hành (AAB cho Google Play)
 
+Cách nhanh trên Windows: đóng gói bằng `python3 scripts/package-studio-pilot.py --output <zip> --origin https://toi-tu-lap.nguyenhongtin1999.workers.dev --version-code <YYMMDDHH>` (sau khi build với `VITE_TTL_API_ORIGIN`/`VITE_TTL_CONTENT_ORIGIN` và `npm run sync`), rồi trên máy Windows chạy `TAO_BAN_KY_THU.cmd`: tạo khoá ký một lần ở `%USERPROFILE%\ToiTuLap-khoa-ky` (TAO_KHOA_KY.ps1) và build bản ký thử kín đã kiểm tra chữ ký.
+
+
 1. Tạo khoá upload một lần và cất an toàn (mất khoá là không cập nhật được app nếu chưa bật Play App Signing):
    `keytool -genkeypair -v -keystore toi-tu-lap-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`
 2. Tạo `mobile/android/keystore.properties` (đã nằm trong .gitignore, không đưa lên repo):
@@ -72,4 +75,8 @@ App gọi máy chủ bằng token Firebase trong header `Authorization`, không 
    ```
 3. Build: trong `mobile`, chạy `npm run build && npm run sync`, rồi trong `mobile/android`: `./gradlew bundleRelease -PttlVersionCode=1 -PttlVersionName=1.0.0`. Mỗi lần tải lên Play tăng `ttlVersionCode`.
 4. Gradle từ chối build bản phát hành khi `release/readiness.json` còn mục chưa đạt hoặc thiếu khoá ký.
+   - `-PttlTrack=testing`: bản cho thử nội bộ/thử kín trên Google Play, chỉ cần các mục phải xong trước khi giao app cho người thử (`TESTING_GATES` trong `app/build.gradle`). Các mục còn lại (tài khoản cửa hàng, khai báo dữ liệu, thử thiết bị thật, kiểm tra mạng native) làm trên chính bản thử này.
+   - Lên Production: build lại không có `ttlTrack` (mặc định production, mọi mục phải đạt). Không "promote" bản thử.
+   - Tài khoản Google Play cá nhân mới phải chạy thử kín với ít nhất 12 người thử, liên tục 14 ngày, trước khi xin quyền Production.
+   - `-PttlKeystoreProperties=<đường dẫn>`: đọc khoá ký ở ngoài dự án.
 5. Ảnh cho trang cửa hàng: `release/store-assets/play-icon-512.png` và `release/store-assets/play-feature-1024x500.png`.

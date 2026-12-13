@@ -1,32 +1,37 @@
-TÔI TỰ LẬP · GÓI ANDROID STUDIO v522
+TÔI TỰ LẬP · GÓI ANDROID STUDIO
 
-Đây là dự án để tạo APK cài thử, không phải tệp APK có sẵn.
-Gói có phần giao diện đã biên dịch; không cần cài Node.js để tạo APK.
+Gói này là dự án để tạo bản Android trên máy Windows của bạn, không phải tệp
+cài có sẵn. Giao diện đã được biên dịch sẵn, không cần cài Node.js.
 
-Trên Windows
-1. Giải nén vào một thư mục ngắn, ví dụ C:\TTL522.
+CHUẨN BỊ (một lần)
+1. Giải nén vào một thư mục ngắn, ví dụ C:\TTL.
 2. Trong Android Studio → SDK Manager, cài Android SDK Platform 36,
    Android SDK Build-Tools 36.0.0 và Android SDK Platform-Tools.
-   Cần JDK 21 đầy đủ. Script ưu tiên JDK của Android Studio nếu đúng bản.
-3. Chạy TAO_APK_THU.cmd. Sau khi kiểm tra chữ ký và phiên bản,
-   script tạo tệp Toi-Tu-Lap-v522-debug.apk ngay trong thư mục này.
-   Lần đầu Gradle cần Internet. Nếu lỗi, xem BUILD_APK.log.
-4. Cài lên Android của bạn, hoặc mở thư mục android trong Android Studio
-   và Run. Không gỡ bản đang dùng nếu còn dữ liệu chưa sao lưu.
+   Cần JDK 21 đầy đủ. Script ưu tiên JDK đi kèm Android Studio.
 
-Nếu muốn dùng máy ảo
-- Cài Android SDK Command-line Tools (latest) trong SDK Manager.
-- Trên Windows x64, chạy TAO_APK_VA_MAY_AO.cmd.
-- Script cho bạn tự đọc và quyết định về điều khoản Android SDK.
-  Khi đủ SDK, công cụ tạo APK trước rồi mới cài vào máy ảo riêng.
+A. BẢN KÝ CHO THỬ KÍN TRÊN GOOGLE PLAY
+1. Chạy TAO_BAN_KY_THU.cmd.
+2. Lần đầu, script hỏi mật khẩu để tạo khoá ký tải lên. Mật khẩu tối thiểu
+   8 ký tự, chỉ gồm chữ không dấu, số và ký hiệu, không có dấu cách.
+   Khoá được lưu tại C:\Users\<tên bạn>\ToiTuLap-khoa-ky, ngoài thư mục gói,
+   nên các gói sau dùng lại được. HÃY SAO LƯU thư mục này và ghi nhớ mật khẩu.
+   Không gửi khoá hay mật khẩu cho ai, kể cả qua chat.
+3. Script tạo Toi-Tu-Lap-<số phiên bản>-thu-kin.aab và kiểm tra chữ ký.
+   Lần đầu Gradle cần Internet. Nếu lỗi, xem BUILD_AAB.log.
+4. Trong Google Play Console, mở mục Closed testing (Kiểm thử kín), tạo bản
+   phát hành và tải tệp .aab lên. Khi được hỏi, chọn dùng Play App Signing.
+   Tài khoản cá nhân mới cần ít nhất 12 người thử tham gia liên tục 14 ngày
+   trước khi xin quyền phát hành chính thức.
+5. Mỗi gói có một số phiên bản (PHIEN_BAN.txt). Google Play không nhận lại
+   cùng số, nên mỗi lần tải lên cần một gói mới.
+6. Bản này chỉ để thử. Khi lên chính thức (Production), phải tạo bản mới sau
+   khi mọi điều kiện phát hành đã đạt, không "promote" bản thử.
 
-Thử đồng bộ nội dung
-- Mở Giặt đồ → chạm ô tìm kiếm → Gợi ý nhanh → Máy không vắt.
-- Nút Đồng bộ ở thanh dưới cho biết tình trạng kết nối và số bản.
-- Khi kho đọc chưa mở, ứng dụng dùng thẻ có sẵn. Không cần đăng nhập.
-- Sau khi kho đọc được mở và bạn gửi một bản từ trang quản trị, bấm
-  Đồng bộ, kiểm tra tiêu đề mới và thử lại khi điện thoại mất mạng.
-- Để kiểm tra khôi phục, khôi phục bản cũ trên web, gửi phiên bản đó
-  đến bản cài, rồi bấm Đồng bộ lần nữa.
+B. BẢN CÀI THỬ TRÊN MÁY (debug)
+1. Chạy TAO_APK_THU.cmd. Script tạo Toi-Tu-Lap-v522-debug.apk trong thư mục này.
+2. Cài lên Android của bạn, hoặc mở thư mục android trong Android Studio và Run.
+   Không gỡ bản đang dùng nếu còn dữ liệu chưa sao lưu.
+3. Muốn dùng máy ảo: cài Android SDK Command-line Tools (latest), rồi chạy
+   TAO_APK_VA_MAY_AO.cmd trên Windows x64.
 
-Gói chỉ dành cho thử nghiệm; không dùng tệp debug để nộp Google Play.
+Bản debug không dùng để nộp Google Play.

@@ -1,11 +1,12 @@
 apply plugin: 'com.android.application'
 
-// Khoá ký bản phát hành nằm trong mobile/android/keystore.properties (không đưa vào git):
+// Khoá ký bản phát hành nằm trong mobile/android/keystore.properties (không đưa vào git),
+// hoặc ở tệp truyền bằng -PttlKeystoreProperties=… (gói Android Studio để khoá ngoài thư mục gói):
 //   storeFile=/đường/dẫn/toi-tu-lap-upload.jks
 //   storePassword=...
 //   keyAlias=upload
 //   keyPassword=...
-def keystoreFile = rootProject.file('keystore.properties')
+def keystoreFile = project.findProperty('ttlKeystoreProperties') ? new File(project.findProperty('ttlKeystoreProperties') as String) : rootProject.file('keystore.properties')
 def keystore = new Properties()
 if (keystoreFile.exists()) keystoreFile.withInputStream { keystore.load(it) }
 
@@ -74,13 +75,26 @@ try {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
 
-// Bản phát hành chỉ build được khi mọi mục trong release/readiness.json đã đạt và đã có khoá ký.
+// Bản ký chỉ build được khi đủ điều kiện trong release/readiness.json và đã có khoá ký.
+// -PttlTrack=production (mặc định): mọi mục phải đạt.
+// -PttlTrack=testing: bản cho thử nội bộ/thử kín trên Google Play. Chỉ cần các mục phải xong trước khi
+// đưa app cho người thử; các mục còn lại (tài khoản cửa hàng, thử thiết bị thật, kiểm tra mạng native…)
+// được làm trên chính bản thử này. Lên production phải build lại bằng production, không "promote" bản thử.
+def ttlTrack = (project.findProperty('ttlTrack') ?: 'production') as String
+def TESTING_GATES = ['privacyOperatorAndContactConfirmed', 'privacyUrlAccessibleWithoutLogin', 'accountDeletionAutomatedTests', 'accountDeletionLiveRehearsal', 'backupRestoreDrill', 'ugcModerationAndBlockingReady']
 tasks.configureEach { task ->
     if (task.name == 'bundleRelease' || task.name == 'assembleRelease') {
         task.doFirst {
-            def readiness = new groovy.json.JsonSlurper().parse(rootProject.file('../../release/readiness.json'))
-            def open = readiness.gates.findAll { !it.value }.collect { it.key }
-            if (open) throw new GradleException('Chưa đủ điều kiện phát hành. Các mục còn mở trong release/readiness.json: ' + open.join(', '))
+            if (!['production', 'testing'].contains(ttlTrack)) throw new GradleException('ttlTrack chỉ nhận production hoặc testing.')
+            // Gói Android Studio có release/readiness.json cạnh thư mục android; trong kho mã là ../../release.
+            def readinessFile = rootProject.file('../release/readiness.json')
+            if (!readinessFile.exists()) readinessFile = rootProject.file('../../release/readiness.json')
+            def readiness = new groovy.json.JsonSlurper().parse(readinessFile)
+            def missing = TESTING_GATES.findAll { !readiness.gates.containsKey(it) }
+            if (missing) throw new GradleException('release/readiness.json thiếu mục: ' + missing.join(', '))
+            def required = ttlTrack == 'testing' ? readiness.gates.findAll { TESTING_GATES.contains(it.key) } : readiness.gates
+            def open = required.findAll { !it.value }.collect { it.key }
+            if (open) throw new GradleException('Chưa đủ điều kiện cho bản ' + ttlTrack + '. Các mục còn mở trong release/readiness.json: ' + open.join(', '))
             if (!keystore['storeFile']) throw new GradleException('Thiếu mobile/android/keystore.properties để ký bản phát hành.')
         }
     }

@@ -26,7 +26,8 @@ test('bản phát hành: khoá ký ngoài git, versionCode truyền khi build, c
   const gradle = read('mobile/android/app/build.gradle');
   assert.match(gradle, /rootProject\.file\('keystore\.properties'\)/);
   assert.match(gradle, /findProperty\('ttlVersionCode'\)/);
-  assert.match(gradle, /readiness\.gates\.findAll \{ !it\.value \}/);
+  assert.match(gradle, /required\.findAll \{ !it\.value \}/);
+  assert.match(gradle, /ttlTrack == 'testing' \? readiness\.gates\.findAll \{ TESTING_GATES\.contains\(it\.key\) \} : readiness\.gates/);
   assert.doesNotMatch(gradle, /Prototype only/);
   const ignore = read('mobile/android/.gitignore');
   for (const line of ['*.jks', '*.keystore', 'keystore.properties']) assert.ok(ignore.split('\n').includes(line), line);
@@ -37,4 +38,29 @@ test('biểu tượng và màn chờ dùng Cò Vàng, không còn hình mặc đ
   assert.match(read('mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml'), /@mipmap\/ic_launcher_background/);
   assert.match(read('mobile/android/app/src/main/res/values/styles.xml'), /windowSplashScreenBackground">#3F74F2/);
   assert.match(read('mobile/android/app/src/main/res/values/strings.xml'), /<string name="app_name">Tôi Tự Lập<\/string>/);
+});
+
+test('bản ký cho thử kín: chỉ cần các mục trước khi giao người thử, khoá ký nằm ngoài gói và ngoài git', () => {
+  const gradle = read('mobile/android/app/build.gradle');
+  const gates = JSON.parse(read('release/readiness.json')).gates;
+  const testing = gradle.match(/def TESTING_GATES = \[([^\]]+)\]/)[1].match(/'([A-Za-z]+)'/g).map((s) => s.slice(1, -1));
+  for (const gate of testing) assert.ok(gate in gates, gate);
+  for (const later of ['googleDeveloperAccountVerified', 'dataSafetyAndAppPrivacySubmitted', 'realDeviceAcceptance', 'androidSignedBundle', 'nativeNetworkAndSdkAudit']) assert.ok(!testing.includes(later), later);
+  assert.ok(testing.every((gate) => gates[gate] === true), 'các mục cho bản thử đã đạt');
+  assert.match(gradle, /ttlTrack chỉ nhận production hoặc testing/);
+  assert.match(gradle, /findProperty\('ttlKeystoreProperties'\)/);
+  const cmd = read('mobile/studio-kit/TAO_BAN_KY_THU.cmd');
+  assert.match(cmd, /-PttlTrack=testing/);
+  assert.match(cmd, /ToiTuLap-khoa-ky/);
+  assert.match(cmd, /keytool\.exe" -printcert -jarfile/);
+  assert.match(cmd, /\r\n/);
+  const ps = read('mobile/studio-kit/TAO_KHOA_KY.ps1');
+  assert.match(ps, /-storepass:env TTL_KEY_PASS -keypass:env TTL_KEY_PASS/);
+  assert.match(ps, /Read-Host -AsSecureString/);
+  assert.match(ps, /Remove-Item Env:TTL_KEY_PASS/);
+  assert.doesNotMatch(ps, /Write-Host[^\n]*\$pass/);
+  assert.match(ps, /exit 3/, 'không ghi đè khi thư mục khoá thiếu một tệp');
+  const pack = read('mobile/scripts/package-studio-pilot.py');
+  assert.match(pack, /"TAO_BAN_KY_THU\.cmd", "TAO_KHOA_KY\.ps1"/);
+  assert.match(pack, /must not contain keys, key settings or built packages/);
 });
