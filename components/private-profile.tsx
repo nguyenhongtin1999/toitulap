@@ -17,8 +17,8 @@ import type {ExploreLaunch} from './home-explore';
 import type {CollectionSession,CollectionSource} from "../lib/collections";
 import type {PersonalTask} from "../lib/task-board";
 
-type Identity = { name: string; bio: string; location: string; avatar: string; avatarFrame: string; cover: "aura" | "ocean" | "night" };
-const initialIdentity: Identity = { name: "Khách xem thử", bio: "", location: "", avatar: "", avatarFrame: "none", cover: "aura" };
+type Identity = { name: string; bio: string; avatar: string; avatarFrame: string; cover: "aura" | "ocean" | "night" };
+const initialIdentity: Identity = { name: "Khách xem thử", bio: "", avatar: "", avatarFrame: "none", cover: "aura" };
 type Capture = { id: string; text: string; createdAt: string; promoted: boolean; done: boolean };
 
 export function PrivateProfile({ captures, completedTasks, focusArea, timeBudget, supportStyle, onCapture, onPreferences, onOpenTasks, onSaved, onBackChange, notify, collectionSession, onCollectionSession, allTasks, onTasks, onOpenCollectionSource, onOpenCommunity, initialTab='posts', onTabChange, onOpenModelTool }: {
@@ -71,7 +71,6 @@ export function PrivateProfile({ captures, completedTasks, focusArea, timeBudget
       if (value && typeof value.name === "string") setIdentity({
         name: value.name.trim().slice(0, 60) || initialIdentity.name,
         bio: typeof value.bio === "string" ? value.bio.slice(0, 240) : "",
-        location: typeof value.location === "string" ? value.location.slice(0, 80) : "",
         avatar: isProfileAvatar(value.avatar) ? value.avatar : "",
         avatarFrame: normalizeAvatarFrame(value.avatarFrame, admin),
         cover: ["aura", "ocean", "night"].includes(value.cover) ? value.cover : "aura",
@@ -103,7 +102,7 @@ export function PrivateProfile({ captures, completedTasks, focusArea, timeBudget
     }else avatar=value.avatar;
     assertScope();
     setDraft(current => ({ ...current, avatar }));
-    const next = { ...value, avatar, avatarFrame: normalizeAvatarFrame(value.avatarFrame, admin), name: value.name.trim(), bio: value.bio.trim(), location: value.location.trim() };
+    const next = { ...value, avatar, avatarFrame: normalizeAvatarFrame(value.avatarFrame, admin), name: value.name.trim(), bio: value.bio.trim() };
     if(!appStorage.setItem("ttl-os-user-profile", JSON.stringify(next)))throw new Error("Chưa lưu được hồ sơ trên thiết bị. Giữ bản đang chỉnh và thử lại.");
     await account.flush();
     assertScope();setIdentity(next);
@@ -137,7 +136,6 @@ export function PrivateProfile({ captures, completedTasks, focusArea, timeBudget
       }} />
       <label>Tên hiển thị<input required maxLength={60} autoFocus value={draft.name} onChange={event => setDraft(current => ({ ...current, name: event.target.value }))} /></label>
       <label>Giới thiệu<textarea rows={3} maxLength={240} placeholder="Một vài dòng về bạn…" value={draft.bio} onChange={event => setDraft(current => ({ ...current, bio: event.target.value }))} /><small>{draft.bio.length}/240</small></label>
-      <label>Nơi sống <span>· Không bắt buộc</span><input maxLength={80} placeholder="Ví dụ: Cần Thơ" value={draft.location} onChange={event => setDraft(current => ({ ...current, location: event.target.value }))} /></label>
       <fieldset><legend>Màu ảnh bìa</legend><div className="identity-cover-choices">{([{ id: "aura", name: "Ánh sắc" }, { id: "ocean", name: "Đại dương" }, { id: "night", name: "Đêm" }] as const).map(item => <button type="button" key={item.id} className={`identity-cover-${item.id}`} aria-pressed={draft.cover === item.id} onClick={() => setDraft(current => ({ ...current, cover: item.id }))}>{item.name}{draft.cover === item.id && <CheckCircle2 size={16} />}</button>)}</div></fieldset>
       <p className="identity-local-note"><LockKeyhole size={15} /> {account.isMember ? "Hồ sơ và ảnh lưu riêng theo tài khoản, không đăng công khai." : "Hồ sơ xem thử chỉ lưu trong trình duyệt này."}</p>
       {error && <p className="identity-error" role="alert">{error}</p>}

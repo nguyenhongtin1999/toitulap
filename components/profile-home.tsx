@@ -1,6 +1,6 @@
 'use client';
 import {useState,type RefObject} from 'react';
-import {ArrowUpRight,Bookmark,Camera,Check,CheckCircle2,ChevronRight,Copy,FileText,Heart,Image as ImageIcon,Layers3,LockKeyhole,MapPin,MessageCircle,MoreHorizontal,Palette,Pencil,Pin,Plus,RefreshCw,Search,Share2,Sparkles,Trash2,Users,X,type LucideIcon} from 'lucide-react';
+import {ArrowUpRight,Bookmark,Camera,Check,CheckCircle2,ChevronRight,Copy,FileText,Heart,Image as ImageIcon,Layers3,LockKeyhole,MessageCircle,MoreHorizontal,Palette,Pencil,Pin,Plus,RefreshCw,Search,Share2,Sparkles,Trash2,Users,X,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {AvatarFrame} from './avatar-frame';
 import {UserAvatar} from './user-avatar';
@@ -18,7 +18,7 @@ import type {ExploreLaunch} from './home-explore';
 import {useTermsGate} from './community-safety-ui';
 import type {ProfileModelDestination} from '../lib/profile-models';
 
-type Identity={name:string;bio:string;location:string;avatar:string;avatarFrame:string;cover:string};
+type Identity={name:string;bio:string;avatar:string;avatarFrame:string;cover:string};
 type Capture={id:string;text:string;createdAt:string;promoted:boolean;done:boolean};
 const initials=(name:string)=>name.trim().split(/\s+/).slice(-2).map(word=>word[0]).join('').toLocaleUpperCase('vi-VN');
 
@@ -77,7 +77,7 @@ export function ProfileHome({identity,captures,completedTasks,focusArea,timeBudg
    {activeTab==='about'&&<>
     <article className="pr-about"><header><Sparkles size={17}/><h3>Điều làm nên tôi</h3><button onClick={()=>setStyleOpen(true)} aria-label="Chỉnh sửa dấu ấn cá nhân"><Pencil size={14}/></button></header><p>{p?.bio||'Một chút về bạn, những điều bạn yêu, và cảm xúc của hôm nay.'}</p><div className="ps-interest-row">{p?.interests.map(i=><span key={i}>{i}</span>)}</div><small className="pr-about-hint"><AudienceIcon value={p?.profile_audience||'private'}/> Ảnh & giới thiệu: {audienceName(p?.profile_audience||'private')}</small><button className="pr-text-link" onClick={()=>setShare(true)}>Xem & chia sẻ trang cá nhân<ArrowUpRight size={13}/></button></article>
     <article className="pr-about"><header><Users size={17}/><h3>Vòng tròn của tôi</h3></header><dl><div><dt>Tên hiển thị</dt><dd>{p?.display_name||'Chưa thiết lập'}</dd></div>{p&&<div><dt>Mã kết nối</dt><dd className="pr-friend-code">{p.friend_code}</dd></div>}</dl><button className="pr-text-link" onClick={()=>onOpenCommunity({filter:'friends',connect:true})}>Quản lý bạn bè<ArrowUpRight size={13}/></button><button className="pr-text-link" onClick={()=>onOpenCommunity({groups:true})}>Nhóm của tôi<ChevronRight size={13}/></button></article>
-    <article className="pr-about ps-private-about"><header><LockKeyhole size={15}/><h3>Hồ sơ riêng</h3><button onClick={onEdit} aria-label="Chỉnh sửa hồ sơ riêng"><Pencil size={14}/></button></header><p>{identity.bio||'Thông tin và nhịp sống dành cho riêng bạn.'}</p>{identity.location&&<div className="pr-about-line"><MapPin size={13}/>{identity.location}</div>}<dl><div><dt>Đang muốn lo</dt><dd>{focusArea}</dd></div><div><dt>Thời gian phù hợp</dt><dd>{timeBudget}</dd></div><div><dt>Cách nhận hỗ trợ</dt><dd>{supportStyle}</dd></div></dl><button className="pr-text-link" onClick={onPreferences}>Điều chỉnh cách hỗ trợ<ChevronRight size={13}/></button></article>
+    <article className="pr-about ps-private-about"><header><LockKeyhole size={15}/><h3>Hồ sơ riêng</h3><button onClick={onEdit} aria-label="Chỉnh sửa hồ sơ riêng"><Pencil size={14}/></button></header><p>{identity.bio||'Thông tin và nhịp sống dành cho riêng bạn.'}</p><dl><div><dt>Đang muốn lo</dt><dd>{focusArea}</dd></div><div><dt>Thời gian phù hợp</dt><dd>{timeBudget}</dd></div><div><dt>Cách nhận hỗ trợ</dt><dd>{supportStyle}</dd></div></dl><button className="pr-text-link" onClick={onPreferences}>Điều chỉnh cách hỗ trợ<ChevronRight size={13}/></button></article>
     <details className="ps-milestones" open={tab==='milestones'||undefined}><summary><CheckCircle2 size={17}/><span>Những việc đã làm <small>{done.length}</small></span><ChevronRight size={14}/></summary><div><p className="pr-caption">Dấu mốc nhỏ của riêng bạn. Chỉ mình bạn xem được.</p>{done.slice(0,20).map(task=><article className="pr-done" key={task.id}><span><Check size={14}/></span><strong>{task.title}</strong></article>)}{!done.length&&<p className="pr-caption">Khi hoàn thành một việc, dấu mốc ấy sẽ xuất hiện ở đây.</p>}<button className="pr-text-link" onClick={onOpenTasks}>Mở tất cả trong Việc<ArrowUpRight size={13}/></button></div></details>
    </>}
   </section>

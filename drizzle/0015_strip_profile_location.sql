@@ -1,0 +1,2 @@
+-- Bỏ ô "Nơi sống": xoá trường location đã lưu trong hồ sơ riêng (giá trị là chuỗi JSON, giữ nguyên dạng chuỗi).
+UPDATE `account_data` SET `data_json` = json_set(`data_json`, '$."ttl-os-user-profile"', json_remove(json_extract(`data_json`, '$."ttl-os-user-profile"'), '$.location') || '') WHERE json_valid(`data_json`) AND json_valid(json_extract(`data_json`, '$."ttl-os-user-profile"')) AND json_type(json_extract(`data_json`, '$."ttl-os-user-profile"'), '$.location') IS NOT NULL;
