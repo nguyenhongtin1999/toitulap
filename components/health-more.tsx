@@ -9,7 +9,7 @@ import { dayKey } from '../lib/habits';
 import { addDays, dosesOn, toggleDose, SLOT_LABELS } from '../lib/health-records';
 import { mondayOf } from '../lib/self-score';
 import type { LifeChange, LifeItem, SickPlan, WaterPlan } from '../lib/life-spaces';
-import { BMI_BANDS, BMI_SOURCE, GOLDEN_MIN_SAMPLES, SICK_PLAN_EMPTY, bodyChange, bodyView, comma, energyByHour, healthCsv, pillToggle, pillWeek, sickMode, sickPlan, sickPlanChange, sickSwitch, sickTouch, toggleWaterSlot, waterPlanChange, waterPlanProblem, waterSlotView } from '../lib/health-more';
+import { BMI_BANDS, BMI_SOURCE, GOLDEN_MIN_SAMPLES, SICK_PLAN_EMPTY, bodyChange, bodyView, comma, goalTooLow, energyByHour, healthCsv, pillToggle, pillWeek, sickMode, sickPlan, sickPlanChange, sickSwitch, sickTouch, toggleWaterSlot, waterPlanChange, waterPlanProblem, waterSlotView } from '../lib/health-more';
 
 type Apply = (changes: LifeChange[], done: string) => boolean;
 const short = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -25,6 +25,8 @@ export function BodyPanel({ items, apply }: { items: readonly LifeItem[]; apply:
     if (!form) return;
     const heightCm = form.height.trim() ? numIn(form.height) : null, goalKg = form.goal.trim() ? numIn(form.goal) : null;
     if ((form.height.trim() && (heightCm === null || heightCm < 100 || heightCm > 250)) || (form.goal.trim() && (goalKg === null || goalKg < 20 || goalKg > 300))) { setForm({ ...form, error: 'Chiều cao 100–250 cm, cân nặng mục tiêu 20–300 kg.' }); return; }
+    if (goalKg !== null && heightCm === null) { setForm({ ...form, error: 'Nhập chiều cao để đặt cân nặng mục tiêu.' }); return; }
+    if (goalKg !== null && heightCm !== null && goalTooLow(goalKg, heightCm)) { setForm({ ...form, error: 'Mục tiêu này thấp hơn mức cân nặng khoẻ mạnh của người lớn (BMI dưới 18,5), nên app không đặt. Hãy hỏi bác sĩ hoặc chuyên gia dinh dưỡng về mức phù hợp với bạn.' }); return; }
     if (apply([bodyChange({ heightCm, goalKg })], 'Đã lưu.')) setForm(null);
   };
   const lo = Math.min(...v.series.map(s => s.bmi)) - 0.5, hi = Math.max(...v.series.map(s => s.bmi)) + 0.5;
@@ -38,6 +40,7 @@ export function BodyPanel({ items, apply }: { items: readonly LifeItem[]; apply:
         <p className="life-caption">BMI chỉ là con số tham khảo chung cho người lớn, không tính cơ bắp, tuổi hay vóc người, và không thay thế lời khuyên của bác sĩ. Với người châu Á, WHO gợi ý thêm mốc 23 và 27,5 để chú ý sớm. <a href={BMI_SOURCE} target="_blank" rel="noreferrer">Nguồn</a></p>
         {v.series.length > 1 && <ol className="bmi-bars" aria-label={`BMI ${v.series.length} lần cân gần nhất`}>{v.series.map((s, i) => <li key={i} data-mid={s.bmi >= 18.5 && s.bmi < 25 || undefined}><i style={{ height: Math.round(25 + (s.bmi - lo) / (hi - lo) * 75) + '%' }} /><span className="day-visually-hidden">{short(s.day)}: {comma(s.bmi)}</span></li>)}</ol>}
       </>}
+    {v.goalBlocked && <p className="life-caption body-goal-note" role="note">Mục tiêu cân nặng đã lưu thấp hơn mức khoẻ mạnh của người lớn hoặc chưa có chiều cao, nên app không theo dõi tiến độ. Sửa mục tiêu, hoặc hỏi bác sĩ, chuyên gia dinh dưỡng về mức phù hợp.</p>}
     {v.goal && <div className="body-goal"><i className="ledger-bar" data-limit><b style={{ width: v.goal.pct + '%' }} /></i>
       <p className="life-caption">Mục tiêu {comma(v.goal.target)} kg: {v.goal.left === 0 ? 'đã tới.' : v.goal.left > 0 ? `còn ${comma(v.goal.left)} kg (đi được ${v.goal.pct}% từ lần cân đầu).` : `đã qua mục tiêu ${comma(-v.goal.left)} kg.`}</p></div>}
     {form && <LifeDialog title="Chiều cao & mục tiêu" onClose={() => setForm(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-primary" onClick={save}>Lưu</button></div>}>

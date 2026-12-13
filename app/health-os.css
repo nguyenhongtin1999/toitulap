@@ -75,3 +75,5 @@
 .health-mind-lines p{margin:0;color:var(--h-muted);font-size:.75rem;line-height:1.6}
 .health-mind-lines p>b{color:inherit;font-weight:750}
 .health-mind-lines a:focus-visible{outline:2px solid var(--h-accent);outline-offset:2px}
+.health-sos .health-sos-113{margin:10px 0 0;font-size:.8125rem;line-height:1.5;color:var(--ink,#202227)}
+.health-sos .health-sos-113 a{font-weight:800;color:inherit;text-decoration:underline;text-underline-offset:3px}

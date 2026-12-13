@@ -20,6 +20,9 @@ export const BMI_BANDS = [{ max: 18.5, label: 'Thiếu cân' }, { max: 25, label
 export const BMI_SOURCE = 'https://pubmed.ncbi.nlm.nih.gov/14726171/';
 export const bmiOf = (kg: number, cm: number) => round1(kg / ((cm / 100) ** 2));
 export const bmiBand = (bmi: number) => BMI_BANDS.findIndex(b => bmi < b.max);
+// Mục tiêu cân nặng không được dưới ngưỡng thiếu cân của người lớn (WHO): app không đặt hay theo dõi mục tiêu như vậy.
+export const GOAL_MIN_BMI = 18.5;
+export const goalTooLow = (goalKg: number, heightCm: number) => goalKg / ((heightCm / 100) ** 2) < GOAL_MIN_BMI;
 export const bodyProfile = (items: readonly LifeItem[]): BodyProfile => (items.find(i => i.id === 'hp-body')?.data as unknown as BodyProfile | undefined) ?? { heightCm: null, goalKg: null };
 export const bodyChange = (p: BodyProfile): LifeChange => p.heightCm === null && p.goalKg === null ? { id: 'hp-body', deleted: true } : { id: 'hp-body', kind: 'body', day: null, data: p as unknown as Record<string, unknown> };
 export function bodyView(items: readonly LifeItem[]) {
@@ -30,11 +33,12 @@ export function bodyView(items: readonly LifeItem[]) {
   const bmi = latest && profile.heightCm ? bmiOf(latest.kg, profile.heightCm) : null;
   const series = profile.heightCm ? weights.slice(-30).map(w => ({ day: w.day, bmi: bmiOf(w.kg, profile.heightCm!) })) : [];
   let goal: { target: number; left: number; pct: number } | null = null;
-  if (profile.goalKg !== null && latest && first) {
+  const goalBlocked = profile.goalKg !== null && (!profile.heightCm || goalTooLow(profile.goalKg, profile.heightCm));
+  if (profile.goalKg !== null && !goalBlocked && latest && first) {
     const total = first.kg - profile.goalKg, done = first.kg - latest.kg;
     goal = { target: profile.goalKg, left: round1(latest.kg - profile.goalKg), pct: total === 0 ? 100 : Math.max(0, Math.min(100, Math.round(done / total * 100))) };
   }
-  return { profile, latest, count: weights.length, bmi, band: bmi === null ? null : bmiBand(bmi), series, goal };
+  return { profile, latest, count: weights.length, bmi, band: bmi === null ? null : bmiBand(bmi), series, goal, goalBlocked };
 }
 
 // ---------------------------------------------------------------- Lịch uống nước theo khung

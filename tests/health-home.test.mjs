@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkLifeChange } from '../lib/life-spaces.ts';
-import { adherence, bodyChange, bodyView, energyByHour, goldenStart, healthCsv, pillToggle, pillWeek, sickMode, sickSwitch, sickTouch, toggleWaterSlot, waterPlanChange, waterPlanProblem, waterSlotView, waterSlots } from '../lib/health-more.ts';
+import { adherence, bodyChange, bodyView, goalTooLow, energyByHour, goldenStart, healthCsv, pillToggle, pillWeek, sickMode, sickSwitch, sickTouch, toggleWaterSlot, waterPlanChange, waterPlanProblem, waterSlotView, waterSlots } from '../lib/health-more.ts';
 import { cleanChange, cleanDone, cleanSetup, deepCleanViews, electricCost, electricForecast, mealPlanChange, mealPrep, mealWeek, mergeIngredients, splitQty, stashChange, weekText } from '../lib/home-more.ts';
 import { setEnergy } from '../lib/wellness.ts';
 
@@ -20,6 +20,17 @@ test('BMI and weight goal', () => {
   assert.equal(v.bmi, 22.1); assert.equal(v.band, 1);
   assert.deepEqual(v.goal, { target: 60, left: 2.5, pct: 50 });
   assert.deepEqual(v.series.map(s => s.bmi), [23, 22.1]);
+});
+
+test('mục tiêu cân nặng dưới mức thiếu cân không được theo dõi', () => {
+  assert.equal(goalTooLow(53, 170), true);
+  assert.equal(goalTooLow(53.5, 170), false);
+  const low = bodyView(store('health', [bodyChange({ heightCm: 170, goalKg: 45 }), weight('hsamplewgt003', '2026-11-01', 60), weight('hsamplewgt004', T, 58)]));
+  assert.equal(low.goal, null); assert.equal(low.goalBlocked, true);
+  const noHeight = bodyView(store('health', [bodyChange({ heightCm: null, goalKg: 55 }), weight('hsamplewgt005', T, 58)]));
+  assert.equal(noHeight.goal, null); assert.equal(noHeight.goalBlocked, true);
+  const ok = bodyView(store('health', [bodyChange({ heightCm: 170, goalKg: 60 }), weight('hsamplewgt006', '2026-11-01', 66), weight('hsamplewgt007', T, 63)]));
+  assert.equal(ok.goalBlocked, false); assert.deepEqual(ok.goal, { target: 60, left: 3, pct: 50 });
 });
 
 test('water schedule: even slots, tick adds and untick takes back', () => {
@@ -166,4 +177,18 @@ test('coach nudges an overdue deep clean, badges count the new books, stash stay
   const { morningBriefing } = await import('../lib/briefing.ts');
   const brief = JSON.stringify(morningBriefing({ papers, home }, T, 8, new Set(), {}, 20));
   assert.ok(!brief.includes('chị Lan') && !brief.includes('Chìa khoá dự phòng'), 'stash never in the morning briefing');
+});
+
+test('nguồn Sức khoẻ đã kiểm lại cho 2026 và trang Khẩn cấp nêu tổng đài 113', async () => {
+  const { readFileSync } = await import('node:fs');
+  const cat = readFileSync(new URL('../content/health-catalog.ts', import.meta.url), 'utf8');
+  const ui = readFileSync(new URL('../components/health-workspace.tsx', import.meta.url), 'utf8');
+  assert.match(cat, /HEALTH_READ_AT = '13\/12\/2026'/);
+  assert.match(cat, /Thông tư 42\/2026\/TT-BYT/);
+  assert.doesNotMatch(cat, /ttcapcuu115\.medinet|ItemID=24836|ItemID=26146/);
+  assert.match(ui, /href="tel:113"/);
+  assert.match(ui, /href="tel:115"/);
+  const more = readFileSync(new URL('../components/health-more.tsx', import.meta.url), 'utf8');
+  assert.match(more, /goalTooLow\(goalKg, heightCm\)/);
+  assert.match(more, /Nhập chiều cao để đặt cân nặng mục tiêu/);
 });
