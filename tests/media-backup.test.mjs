@@ -144,3 +144,23 @@ test('sao lưu ảnh: lịch chạy, bucket riêng, xoá tài khoản xoá cả 
   const privacy = readFileSync(new URL('../content/privacy-catalog.ts', import.meta.url), 'utf8');
   assert.match(privacy, /bản sao dự phòng[^']*mỗi giờ[^']*30 ngày[^']*xoá tài khoản/);
 });
+
+test('kiểm tra sao lưu ảnh: chỉ in số liệu, không lộ tên khoá ảnh, báo lỗi khi lịch chạy dừng', async () => {
+  const {summarize} = await import('../scripts/cloudflare/media-backup-status.mjs');
+  const now = Date.UTC(2026, 11, 14, 0, 30);
+  const state = {version: 1, cursor: 'memories/acc-secret/abc', missing: {'avatars/acc-secret/old': now - 1000},
+    pass: {startedAt: now - 1000, objects: 3}, purgedThisPass: 0,
+    lastFullPass: {startedAt: now - 5000, finishedAt: now - 2000, objects: 10, bytes: 2_097_152, copied: 10, identical: 10, failed: 0, skippedLarge: 0, keptAfterDelete: 1, purged: 0},
+    lastRun: {at: now - 600_000, copied: 2, purged: 0, failed: 0, complete: false}, lastVerify: {at: now - 2000, ok: true, method: 'md5'}};
+  const summary = summarize(state, now);
+  assert.equal(summary.healthy, true);
+  assert.equal(summary.fullPass.megabytes, 2);
+  assert.equal(summary.keptAfterDelete, 1);
+  assert.doesNotMatch(JSON.stringify(summary), /acc-secret|memories\/|avatars\//);
+  assert.equal(summarize(state, now + 4 * 3_600_000).healthy, false, 'lịch chạy dừng quá 3 giờ');
+  assert.equal(summarize({...state, lastFullPass: {...state.lastFullPass, failed: 1}}, now).healthy, false);
+  assert.equal(summarize({...state, lastFullPass: null}, now).healthy, false);
+  const workflow = readFileSync(new URL('../.github/workflows/media-backup-status.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /branches: \[ops\/media-backup-status\]/);
+  assert.doesNotMatch(workflow, /upload-artifact/);
+});
