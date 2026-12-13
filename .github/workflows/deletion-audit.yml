@@ -1,0 +1,28 @@
+name: Kiểm tra sau khi xoá tài khoản
+
+# Chạy khi đẩy nhánh ops/deletion-audit. Chỉ đọc D1 và R2, chỉ in số đếm
+# (không in mã tài khoản hay tên ảnh).
+on:
+  push:
+    branches: [ops/deletion-audit]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Cài wrangler
+        run: npm ci
+      - name: Kiểm tra
+        run: node scripts/cloudflare/deletion-audit.mjs
