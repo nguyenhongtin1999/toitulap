@@ -14,6 +14,7 @@ button.lw-card { height: 84px; margin-bottom: -22px; padding-bottom: 22px; }
 .lw-name small { font-size: 12px; font-weight: 600; }
 .lw-head img { flex: none; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .18)); }
 .lw-card.is-front { padding-bottom: 16px; box-shadow: 0 -8px 18px rgba(20, 24, 40, .16), 0 22px 34px -18px rgba(20, 24, 40, .45); }
+.lw-card.is-front:focus:not(:focus-visible) { outline: none; }
 .lw-card.is-front .lw-head { padding: 18px 18px 6px; }
 .lw-card.is-front .lw-name strong { font-size: 24px; letter-spacing: -.03em; }
 .lw-card.is-front .lw-head img { width: 64px; height: 64px; }

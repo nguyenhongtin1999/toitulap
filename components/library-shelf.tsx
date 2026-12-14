@@ -1,10 +1,11 @@
 'use client';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Leaf, Search } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
 import { dayKey } from '../lib/habits';
 import { LIBRARY, LIBRARY_TOPICS, SEASON_INFO, libraryArticle, type LibraryArticle, type LibraryTopic } from '../content/library-articles';
 import { articleStates, currentSeason, filterLibrary, libraryProgress, nextArticle, seasonPicks, toggleRead, toggleSaved } from '../lib/library';
+import { guideScrollMargin } from '../lib/incident-guide-presentation';
 
 function ArticleRow({ a, read, saved, onOpen }: { a: LibraryArticle; read: boolean; saved: boolean; onOpen: (id: string) => void }) {
   return <li><button type="button" className="lib-row" data-read={read || undefined} onClick={() => onOpen(a.id)} aria-label={`Đọc bài: ${a.title}`}>
@@ -24,10 +25,10 @@ const WALLET: Record<LibraryTopic, { tone: string; art: string }> = {
 };
 
 /** One topic card in the wallet. Behind cards show a strip; the front card opens its articles. */
-function WalletCard({ topic, read, total, front, children, onPick }: { topic: LibraryTopic; read: number; total: number; front: boolean; children?: ReactNode; onPick: () => void }) {
+function WalletCard({ topic, read, total, front, children, onPick, cardRef }: { topic: LibraryTopic; read: number; total: number; front: boolean; children?: ReactNode; onPick: () => void; cardRef?: Ref<HTMLElement> }) {
   const head = <><span className="lw-name"><strong>{topic}</strong><small>{total} bài, đã đọc {read}</small></span><img src={WALLET[topic].art} alt="" width={front ? 64 : 44} height={front ? 64 : 44} loading="lazy" /></>;
   return front
-    ? <section className={`lw-card is-front lw-${WALLET[topic].tone}`} aria-label={`Chủ đề ${topic}`}><div className="lw-head">{head}</div>{children}</section>
+    ? <section ref={cardRef} tabIndex={-1} className={`lw-card is-front lw-${WALLET[topic].tone}`} aria-label={`Chủ đề ${topic}`}><div className="lw-head">{head}</div>{children}</section>
     : <button type="button" className={`lw-card lw-${WALLET[topic].tone}`} onClick={onPick} aria-label={`Mở thẻ ${topic}, ${total} bài, đã đọc ${read}`}><span className="lw-head">{head}</span></button>;
 }
 
@@ -50,7 +51,19 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
   const front: LibraryTopic = topic ?? LIBRARY_TOPICS[0];
   const [wholeTopic, setWholeTopic] = useState(false);
   const frontArticles = useMemo(() => LIBRARY.filter(a => a.topic === front), [front]);
-  const pick = (t: LibraryTopic) => { setTopic(t); setWholeTopic(false); };
+  const frontRef = useRef<HTMLElement>(null), picked = useRef(false);
+  const pick = (t: LibraryTopic) => { picked.current = true; setTopic(t); setWholeTopic(false); };
+  // After a back card is tapped it becomes the open card at the foot of the stack: bring that card (not the old spot) into view, below the header.
+  useEffect(() => {
+    if (!picked.current) return;
+    picked.current = false;
+    const card = frontRef.current;
+    if (!card) return;
+    card.style.scrollMarginTop = guideScrollMargin(card, 0) + 'px';
+    const still = document.documentElement.dataset.reduceMotion === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    card.focus({ preventScroll: true });
+  }, [topic]);
 
   if (open) {
     const st = states.get(open.id), next = nextArticle(states, open);
@@ -88,7 +101,7 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
     </> : <>
       <div className="lw-stack">
         {LIBRARY_TOPICS.filter(t => t !== front).map(t => { const p = progress.topics.find(x => x.topic === t)!; return <WalletCard key={t} topic={t} read={p.read} total={p.total} front={false} onPick={() => pick(t)} />; })}
-        {(() => { const p = progress.topics.find(x => x.topic === front)!; return <WalletCard topic={front} read={p.read} total={p.total} front onPick={() => undefined}>
+        {(() => { const p = progress.topics.find(x => x.topic === front)!; return <WalletCard topic={front} read={p.read} total={p.total} front cardRef={frontRef} onPick={() => undefined}>
           <ul className="lw-rows">{(wholeTopic ? frontArticles : frontArticles.slice(0, 4)).map(a => { const st = states.get(a.id); return <li key={a.id}><button type="button" onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}`}><span><small>{a.minutes} phút đọc{st?.readOn ? ', đã đọc' : ''}</small><strong>{a.title}</strong></span>{st?.readOn ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</button></li>; })}</ul>
           {frontArticles.length > 4 && <button type="button" className="lw-more" aria-expanded={wholeTopic} onClick={() => setWholeTopic(!wholeTopic)}>{wholeTopic ? 'Thu gọn' : `Xem cả ${frontArticles.length} bài`}<ChevronDown size={16} aria-hidden="true" style={wholeTopic ? { transform: 'rotate(180deg)' } : undefined} /></button>}
         </WalletCard>; })()}

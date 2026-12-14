@@ -107,3 +107,14 @@ test('Thư viện chế độ tối: thẻ dùng tông trầm như Cẩm nang, c
   assert.match(css,/\[data-theme="dark"\] \.lw-card \{ color: var\(--lw-ink\);/);
   assert.match(css,/\[data-theme="dark"\] \.lw-more \{ background: rgba\(255, 255, 255, \.1\); color: var\(--lw-ink\); \}/);
 });
+
+test('Thư viện: chạm thẻ khác thì cuộn tới đúng thẻ vừa mở, dưới thanh tiêu đề, tôn trọng giảm chuyển động', () => {
+  const src=read('components/library-shelf.tsx'),css=read('app/library-wallet.css');
+  assert.match(src,/const pick = \(t: LibraryTopic\) => \{ picked\.current = true; setTopic\(t\);/,'chỉ cuộn khi người dùng chạm chọn thẻ, không cuộn lúc mở trang');
+  assert.match(src,/card\.style\.scrollMarginTop = guideScrollMargin\(card, 0\) \+ 'px';/,'chừa chỗ cho thanh tiêu đề che phía trên');
+  assert.match(src,/card\.scrollIntoView\(\{ block: 'start', behavior: still \? 'auto' : 'smooth' \}\);/);
+  assert.match(src,/prefers-reduced-motion: reduce/);
+  assert.match(src,/card\.focus\(\{ preventScroll: true \}\);/,'đưa tiêu điểm tới thẻ mới mở cho người dùng bàn phím, trình đọc màn hình');
+  assert.match(src,/<section ref=\{cardRef\} tabIndex=\{-1\} className=\{`lw-card is-front/);
+  assert.match(css,/\.lw-card\.is-front:focus:not\(:focus-visible\) \{ outline: none; \}/);
+});
