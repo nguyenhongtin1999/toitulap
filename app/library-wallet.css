@@ -36,6 +36,16 @@ button.lw-card { height: 84px; margin-bottom: -22px; padding-bottom: 22px; }
 .lw-ticket-main strong { font-size: 14px; line-height: 1.35; font-weight: 680; }
 .lw-ticket-stub { display: grid; place-items: center; width: 56px; border-left: 2px dashed #d5dae6; border-radius: 0 18px 18px 0; background: var(--life-surface, #ffffff); color: var(--life-muted); }
 :is(.lw-card, .lw-rows button, .lw-more, .lw-ticket):focus-visible { outline: 3px solid #f5b70a; outline-offset: 2px; }
+/* Dark mode follows the Cẩm nang notebook: muted, darkened tones with a light ink of the same hue instead of the bright sunset gradients. */
+.iphone-shell[data-theme="dark"] .lw-health { --lw-a: #4b2535; --lw-b: #5e2f43; --lw-ink: #ffd5e3; }
+.iphone-shell[data-theme="dark"] .lw-home { --lw-a: #24365a; --lw-b: #2e4570; --lw-ink: #d2e2ff; }
+.iphone-shell[data-theme="dark"] .lw-cook { --lw-a: #4a3222; --lw-b: #5c3f2b; --lw-ink: #ffdcbe; }
+.iphone-shell[data-theme="dark"] .lw-focus { --lw-a: #342c55; --lw-b: #41376a; --lw-ink: #e1d7ff; }
+.iphone-shell[data-theme="dark"] .lw-skills { --lw-a: #1f3d40; --lw-b: #284e52; --lw-ink: #c6efec; }
+.iphone-shell[data-theme="dark"] .lw-money { --lw-a: #1f3e2d; --lw-b: #285039; --lw-ink: #c9eed7; }
+.iphone-shell[data-theme="dark"] .lw-card { color: var(--lw-ink); box-shadow: 0 -6px 14px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.iphone-shell[data-theme="dark"] .lw-card.is-front { box-shadow: 0 -8px 18px rgba(0, 0, 0, .5), 0 22px 34px -18px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.iphone-shell[data-theme="dark"] .lw-more { background: rgba(255, 255, 255, .1); color: var(--lw-ink); }
 .iphone-shell[data-theme="dark"] .lw-rows button { background: #1d212c; color: #eef1f8; }
 .iphone-shell[data-theme="dark"] :is(.lw-rows small, .lw-rows svg) { color: #a9b1c2; }
 .iphone-shell[data-theme="dark"] :is(.lw-ticket-main, .lw-ticket-stub) { background: #1d212c; }
