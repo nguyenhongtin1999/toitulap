@@ -71,7 +71,7 @@ test('dải tab Cẩm nang chỉ cuộn ngang, chữ tab nằm gọn phần nhì
   }
 });
 
-test('Thư viện: sáu màu thẻ dịu bớt nhưng vẫn đậm, chữ trắng đủ tương phản, hàng lọc sát ô tìm kiếm và thẻ', () => {
+test('Thư viện: sáu màu thẻ tươi, sáng hơn bản đầu nhưng không nhạt, chữ trắng đủ tương phản, hàng lọc sát ô tìm kiếm và thẻ', () => {
   const css=read('app/library-wallet.css');
   const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
   const tones=[...css.matchAll(/\.lw-(money|health|home|cook|focus|skills) \{ --lw-bg: (#[0-9a-f]{6}); \}/g)];
@@ -81,6 +81,7 @@ test('Thư viện: sáu màu thẻ dịu bớt nhưng vẫn đậm, chữ trắn
     const ratio=1.05/(lum(bg)+.05);
     assert.ok(ratio>=4.5,`${name}: chữ trắng trên ${bg} chỉ đạt ${ratio.toFixed(2)}`);
     assert.ok(lum(bg)<.2,`${name}: ${bg} không được nhạt thành pastel`);
+    assert.ok(ratio<5,`${name}: ${bg} còn sẫm, có thể sáng hơn mà chữ trắng vẫn rõ`);
   }
   assert.doesNotMatch(css.match(/\.lw-name small \{[^}]*\}/)[0],/opacity/,'chữ nhỏ không làm mờ để giữ tương phản');
   assert.match(css,/\.lw-filters \{[^}]*margin-top: -4px;/);

@@ -17,8 +17,8 @@ button.lw-card { height: 84px; margin-bottom: -22px; padding-bottom: 22px; }
 .lw-card.is-front .lw-head { padding: 18px 18px 6px; }
 .lw-card.is-front .lw-name strong { font-size: 24px; letter-spacing: -.03em; }
 .lw-card.is-front .lw-head img { width: 64px; height: 64px; }
-/* The six topic colours, a quarter less saturated than the first set (same lightness, so white text keeps its contrast). */
-.lw-money { --lw-bg: #357659; } .lw-health { --lw-bg: #b35069; } .lw-home { --lw-bg: #3a5db2; } .lw-cook { --lw-bg: #a66439; } .lw-focus { --lw-bg: #6856b1; } .lw-skills { --lw-bg: #367480; }
+/* The six topic colours: a little less saturated than the first set and as light as white text allows (4.6:1), so they read fresh rather than deep. */
+.lw-money { --lw-bg: #338361; } .lw-health { --lw-bg: #c24c6c; } .lw-home { --lw-bg: #466fd7; } .lw-cook { --lw-bg: #b45d30; } .lw-focus { --lw-bg: #7a63d2; } .lw-skills { --lw-bg: #317f8d; }
 .lw-rows { display: flex; flex-direction: column; gap: 8px; margin: 8px 12px 0; padding: 0; list-style: none; }
 .lw-rows button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 10px 12px 10px 14px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .94); color: #182030; text-align: left; font: inherit; }
 .lw-rows span { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
