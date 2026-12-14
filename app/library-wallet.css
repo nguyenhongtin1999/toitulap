@@ -1,23 +1,24 @@
 /* Thư viện: topics as a stack of wallet cards; the front card opens its articles. Season picks are tickets. */
 .lw-top h3 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -.035em; }
 .lw-top p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
-.lw-filters { flex-wrap: wrap; overflow: visible; margin-top: 10px; }
+.lw-filters { flex-wrap: wrap; overflow: visible; margin-top: -4px; }
 .lw-shelf .lib-search:focus-within { border-color: var(--life-border); }
 .lw-shelf .lib-search input:focus, .lw-shelf .lib-search input:focus-visible { outline: none; box-shadow: none; }
-.lw-stack { display: flex; flex-direction: column; margin: 16px 0 6px; }
+.lw-stack { display: flex; flex-direction: column; margin: -2px 0 6px; }
 .lw-card { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 22px; background: var(--lw-bg); color: #ffffff; text-align: left; font: inherit; box-shadow: 0 -6px 14px rgba(20, 24, 40, .12); }
 button.lw-card { height: 84px; margin-bottom: -22px; padding-bottom: 22px; }
 .lw-card + .lw-card { margin-top: 0; }
 .lw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 0 18px; }
 .lw-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .lw-name strong { font-size: 18px; line-height: 1.2; font-weight: 750; letter-spacing: -.02em; }
-.lw-name small { font-size: 12px; font-weight: 600; opacity: .9; }
+.lw-name small { font-size: 12px; font-weight: 600; }
 .lw-head img { flex: none; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .18)); }
 .lw-card.is-front { padding-bottom: 16px; box-shadow: 0 -8px 18px rgba(20, 24, 40, .16), 0 22px 34px -18px rgba(20, 24, 40, .45); }
 .lw-card.is-front .lw-head { padding: 18px 18px 6px; }
 .lw-card.is-front .lw-name strong { font-size: 24px; letter-spacing: -.03em; }
 .lw-card.is-front .lw-head img { width: 64px; height: 64px; }
-.lw-money { --lw-bg: #0d7a54; } .lw-health { --lw-bg: #c43b65; } .lw-home { --lw-bg: #2c56cc; } .lw-cook { --lw-bg: #b45b14; } .lw-focus { --lw-bg: #6a4bc9; } .lw-skills { --lw-bg: #0b7787; }
+/* The six topic colours, a quarter less saturated than the first set (same lightness, so white text keeps its contrast). */
+.lw-money { --lw-bg: #357659; } .lw-health { --lw-bg: #b35069; } .lw-home { --lw-bg: #3a5db2; } .lw-cook { --lw-bg: #a66439; } .lw-focus { --lw-bg: #6856b1; } .lw-skills { --lw-bg: #367480; }
 .lw-rows { display: flex; flex-direction: column; gap: 8px; margin: 8px 12px 0; padding: 0; list-style: none; }
 .lw-rows button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 10px 12px 10px 14px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .94); color: #182030; text-align: left; font: inherit; }
 .lw-rows span { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
