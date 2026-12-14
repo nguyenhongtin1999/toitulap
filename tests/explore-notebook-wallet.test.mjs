@@ -24,7 +24,7 @@ test('Thư viện là chồng thẻ chủ đề: thẻ trước mở bài, vé �
   assert.match(shelf,/Xem cả \$\{frontArticles\.length\} bài/);
   assert.match(shelf,/aria-expanded=\{wholeTopic\}/);
   for(const [,size] of css.matchAll(/font-size: (\d+)px/g))assert.ok(Number(size)>=12,size);
-  for(const tone of ['money','health','home','cook','focus','skills'])assert.match(css,new RegExp(`\\.lw-${tone} \\{ --lw-bg: #`),tone);
+  for(const tone of ['money','health','home','cook','focus','skills'])assert.match(css,new RegExp(`\\.lw-${tone} \\{ --lw-a: #[0-9a-f]{6}; --lw-b: #`),tone);
 });
 
 test('hai bảng màu mới được nạp ở cả app và bản web, trước motion.css', () => {
@@ -69,4 +69,22 @@ test('dải tab Cẩm nang chỉ cuộn ngang, chữ tab nằm gọn phần nhì
     assert.doesNotMatch(css,/2f5fe3/);
     assert.match(css,/input:focus-visible \{ outline: none; box-shadow: none; \}/);
   }
+});
+
+test('Thư viện: thẻ màu Hoàng hôn, chữ trắng nằm trên tông đậm đủ tương phản, hàng lọc sát ô tìm kiếm và thẻ', () => {
+  const css=read('app/library-wallet.css');
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+  const tones=[...css.matchAll(/\.lw-(health|home|cook|focus|skills|money) \{ --lw-a: (#[0-9a-f]{6}); --lw-b: (#[0-9a-f]{6}); \}/g)];
+  assert.equal(tones.length,6,'đủ sáu chủ đề');
+  assert.equal(new Set(tones.map(t=>t[2])).size,6,'mỗi thẻ một màu riêng');
+  for(const [,name,a,b] of tones){
+    assert.ok(1.05/(lum(a)+.05)>=4.5,`${name}: chữ trắng trên ${a} chưa đủ tương phản`);
+    assert.ok(lum(b)>lum(a),`${name}: ${b} phải sáng hơn ${a}`);
+  }
+  assert.match(css,/\.lw-card \{[^}]*background: linear-gradient\(110deg, var\(--lw-a\) 45%, var\(--lw-b\)\)/,'nửa trái giữ tông đậm sau chữ, chuyển sáng dần sang phải');
+  assert.match(css,/\.lw-more \{[^}]*background: rgba\(255, 255, 255, \.94\); color: var\(--lw-a\);/,'nút Xem cả nằm trên phần sáng nên dùng nền trắng chữ tông đậm');
+  assert.doesNotMatch(css,/--lw-bg/,'bỏ biến màu phẳng cũ');
+  assert.doesNotMatch(css.match(/\.lw-name small \{[^}]*\}/)[0],/opacity/,'chữ nhỏ không làm mờ để giữ tương phản');
+  assert.match(css,/\.lw-filters \{[^}]*margin-top: -4px;/);
+  assert.match(css,/\.lw-stack \{[^}]*margin: -2px 0 6px;/);
 });
