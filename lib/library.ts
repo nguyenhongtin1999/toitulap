@@ -1,6 +1,7 @@
 // Thư viện tự lập: lọc bài theo chủ đề, mùa, từ khoá; ghi bài đã đọc và bài lưu để đọc sau.
 import type { ArticleState, LifeChange, LifeItem } from './life-spaces.ts';
 import { LIBRARY, LIBRARY_TOPICS, seasonForMonth, type LibraryArticle, type LibraryTopic, type SeasonId } from '../content/library-articles.ts';
+import { LIBRARY_POINTS } from '../content/library-points.ts';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
 export const articleStates = (items: readonly LifeItem[]) => new Map(items.filter(i => i.kind === 'artread').map(i => [i.id.slice(3), i.data as unknown as ArticleState]));
@@ -8,6 +9,8 @@ export const articleChange = (id: string, state: ArticleState): LifeChange => !s
 export const toggleRead = (states: Map<string, ArticleState>, id: string, today: string) => { const cur = states.get(id) ?? { saved: false, readOn: null }; return articleChange(id, { ...cur, readOn: cur.readOn ? null : today, saved: cur.readOn ? cur.saved : false }); };
 export const toggleSaved = (states: Map<string, ArticleState>, id: string) => { const cur = states.get(id) ?? { saved: false, readOn: null }; return articleChange(id, { ...cur, saved: !cur.saved }); };
 export const currentSeason = (today: string): SeasonId => seasonForMonth(Number(today.slice(5, 7)) || 1);
+/** The short "Trong bài này" lines for an article (one per paragraph), or none when an article has not been given any. */
+export const articlePoints = (article: LibraryArticle): readonly string[] => LIBRARY_POINTS[article.id] ?? [];
 
 export type LibraryFilter = { topic: LibraryTopic | null; season: SeasonId | null; saved: boolean; unread: boolean; query: string };
 export function filterLibrary(states: Map<string, ArticleState>, f: LibraryFilter): LibraryArticle[] {
