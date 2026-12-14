@@ -118,3 +118,18 @@ test('Thư viện: chạm thẻ khác thì cuộn tới đúng thẻ vừa mở,
   assert.match(src,/<section ref=\{cardRef\} tabIndex=\{-1\} className=\{`lw-card is-front/);
   assert.match(css,/\.lw-card\.is-front:focus:not\(:focus-visible\) \{ outline: none; \}/);
 });
+
+test('Thư viện: vé đúng mùa liền khối, cuống vé kéo hết chiều cao và mang màu chủ đề của bài', () => {
+  const src=read('components/library-shelf.tsx'),css=read('app/library-wallet.css');
+  assert.match(src,/className=\{`lw-ticket lw-\$\{WALLET\[a\.topic\]\.tone\}`\}/,'vé nhận màu theo chủ đề của bài');
+  assert.match(src,/<span className="lw-ticket-body">/);
+  assert.match(src,/aria-label=\{`Đọc bài: \$\{a\.title\}\$\{done \? ', đã đọc' : ''\}`\}/);
+  assert.match(src,/<span className="lw-ticket-stub" aria-hidden="true">/);
+  const body=css.match(/\.lw-ticket-body \{[^}]*\}/)[0];
+  assert.match(body,/display: grid; grid-template-columns: minmax\(0, 1fr\) var\(--stub\);/,'lưới hai cột: cuống vé luôn cao bằng thân vé, kể cả trên Safari');
+  assert.match(body,/-webkit-mask: radial-gradient/,'khía tròn ở hai đầu đường xé');
+  assert.doesNotMatch(css,/\.lw-ticket \{[^}]*display: flex/,'nút vé không còn dùng flex (Safari không kéo giãn cuống vé)');
+  assert.match(css,/\.lw-ticket-stub \{[^}]*background: linear-gradient\(180deg, var\(--lw-a\) 65%/);
+  assert.match(css,/\[data-theme="dark"\] \.lw-ticket-stub \{ background: linear-gradient\(180deg, var\(--lw-a\), var\(--lw-b\)\); color: var\(--lw-ink\); \}/);
+  assert.doesNotMatch(css,/#8fdcb0|#2c7a4b/,'bỏ màu xanh cố định cũ của dòng chủ đề');
+});

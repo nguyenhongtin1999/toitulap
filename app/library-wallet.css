@@ -28,14 +28,22 @@ button.lw-card { height: 84px; margin-bottom: -22px; padding-bottom: 22px; }
 .lw-rows strong { font-size: 14px; line-height: 1.35; font-weight: 680; }
 .lw-rows svg { flex: none; color: #5a6273; }
 .lw-more { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 10px 14px 0; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--lw-a); font-family: inherit; font-size: 14px; font-weight: 650; line-height: 1; }
-.lw-tickets { margin: 22px 0 8px; }
-.lw-tickets h4 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
+/* Season picks: one ticket per article, a notch at each end of the tear line, and a stub in the article's topic colour. */
+.lw-tickets { margin: 24px 0 8px; }
+.lw-tickets h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
+.lw-season-badge { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff6d6; color: #7a5b00; }
 .lw-tickets > p { margin: 4px 0 12px; font-size: 13px; line-height: 1.5; color: var(--life-muted); }
-.lw-ticket { display: flex; width: 100%; min-height: 72px; margin-bottom: 10px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; filter: drop-shadow(0 8px 12px rgba(30, 40, 80, .1)); }
-.lw-ticket-main { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 12px 14px; border-radius: 18px 0 0 18px; background: var(--life-surface, #ffffff); }
-.lw-ticket-main small { color: #2c7a4b; font-size: 12px; font-weight: 700; }
-.lw-ticket-main strong { font-size: 14px; line-height: 1.35; font-weight: 680; }
-.lw-ticket-stub { display: grid; place-items: center; width: 56px; border-left: 2px dashed #d5dae6; border-radius: 0 18px 18px 0; background: var(--life-surface, #ffffff); color: var(--life-muted); }
+.lw-ticket { display: block; width: 100%; margin-bottom: 10px; padding: 0; border: 0; border-radius: 20px; background: none; color: inherit; text-align: left; font: inherit; filter: drop-shadow(0 8px 14px rgba(30, 40, 80, .1)); }
+.lw-ticket-body { --notch: 9px; --stub: 68px; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); min-height: 84px; border-radius: 20px; background: var(--life-surface, #ffffff); overflow: hidden;
+  -webkit-mask: radial-gradient(circle at calc(100% - var(--stub)) 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - var(--stub)) 100%, transparent var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at calc(100% - var(--stub)) 0, transparent var(--notch), #000 calc(var(--notch) + .5px)) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - var(--stub)) 100%, transparent var(--notch), #000 calc(var(--notch) + .5px)) bottom / 100% 51% no-repeat; }
+.lw-ticket-main { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; padding: 14px 14px 14px 16px; }
+.lw-ticket-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lw-ticket-tag { padding: 3px 9px; border-radius: 999px; background: #f1f3f8; background: color-mix(in srgb, var(--lw-a) 10%, #ffffff); color: var(--lw-a); color: color-mix(in srgb, var(--lw-a) 76%, #000000); font-size: 12px; font-weight: 700; line-height: 16px; }
+.lw-ticket-meta small { color: var(--life-muted); font-size: 12px; font-weight: 600; }
+.lw-ticket-main strong { font-size: 15px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; }
+.lw-ticket-stub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: linear-gradient(180deg, var(--lw-a) 65%, var(--lw-b) 150%); color: #ffffff; }
+.lw-ticket-stub small { font-size: 12px; font-weight: 700; }
 :is(.lw-card, .lw-rows button, .lw-more, .lw-ticket):focus-visible { outline: 3px solid #f5b70a; outline-offset: 2px; }
 /* Dark mode follows the Cẩm nang notebook: muted, darkened tones with a light ink of the same hue instead of the bright sunset gradients. */
 .iphone-shell[data-theme="dark"] .lw-health { --lw-a: #4b2535; --lw-b: #5e2f43; --lw-ink: #ffd5e3; }
@@ -49,6 +57,10 @@ button.lw-card { height: 84px; margin-bottom: -22px; padding-bottom: 22px; }
 .iphone-shell[data-theme="dark"] .lw-more { background: rgba(255, 255, 255, .1); color: var(--lw-ink); }
 .iphone-shell[data-theme="dark"] .lw-rows button { background: #1d212c; color: #eef1f8; }
 .iphone-shell[data-theme="dark"] :is(.lw-rows small, .lw-rows svg) { color: #a9b1c2; }
-.iphone-shell[data-theme="dark"] :is(.lw-ticket-main, .lw-ticket-stub) { background: #1d212c; }
-.iphone-shell[data-theme="dark"] .lw-ticket-stub { border-left-color: #3a4152; }
-.iphone-shell[data-theme="dark"] .lw-ticket-main small { color: #8fdcb0; }
+.iphone-shell[data-theme="dark"] .lw-ticket { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .45)); }
+.iphone-shell[data-theme="dark"] .lw-ticket-body { background: #1d212c; }
+.iphone-shell[data-theme="dark"] .lw-ticket-tag { background: rgba(255, 255, 255, .08); color: var(--lw-ink); }
+.iphone-shell[data-theme="dark"] .lw-ticket-meta small { color: #a9b1c2; }
+.iphone-shell[data-theme="dark"] .lw-ticket-main strong { color: #eef1f8; }
+.iphone-shell[data-theme="dark"] .lw-ticket-stub { background: linear-gradient(180deg, var(--lw-a), var(--lw-b)); color: var(--lw-ink); }
+.iphone-shell[data-theme="dark"] .lw-season-badge { background: rgba(242, 197, 92, .14); color: #f2c55c; }
