@@ -118,3 +118,26 @@ test('Thư viện: chạm thẻ khác thì cuộn tới đúng thẻ vừa mở,
   assert.match(src,/<section ref=\{cardRef\} tabIndex=\{-1\} className=\{`lw-card is-front/);
   assert.match(css,/\.lw-card\.is-front:focus:not\(:focus-visible\) \{ outline: none; \}/);
 });
+
+test('Thư viện: thẻ "Nên đọc lúc này" là thẻ trắng viền màu chủ đề, có hình minh hoạ và nút Đọc bài', () => {
+  const src=read('components/library-shelf.tsx'),css=read('app/library-wallet.css');
+  assert.match(src,/className=\{`lw-pick lw-\$\{WALLET\[a\.topic\]\.tone\}`\}/,'màu theo chủ đề của bài được gợi ý');
+  assert.match(src,/<img src=\{WALLET\[a\.topic\]\.art\} alt="" width=\{56\} height=\{56\}/);
+  assert.match(src,/aria-label=\{`Đọc bài: \$\{a\.title\}\$\{done \? ', đã đọc' : ''\}`\}/);
+  assert.match(src,/<span className="lw-pick-go" aria-hidden="true">\{done \? <><Check size=\{16\} \/>Đã đọc<\/> : <>Đọc bài<ArrowRight size=\{16\} \/><\/>\}<\/span>/);
+  assert.doesNotMatch(src+css,/lw-ticket/,'bỏ hẳn kiểu vé cũ');
+  const pick=css.match(/\.lw-pick \{[^}]*\}/)[0];
+  assert.match(pick,/border: 2px solid transparent;/);
+  assert.match(pick,/background: linear-gradient\(#ffffff, #ffffff\) padding-box/,'lòng thẻ trắng đặc, viền màu không nhìn xuyên qua');
+  assert.match(pick,/padding-box, linear-gradient\(120deg, var\(--lw-a\), var\(--lw-b\)\) border-box;/,'viền màu chủ đề, có màu dự phòng khi máy chưa hỗ trợ color-mix');
+  assert.match(css,/\.lw-pick-go \{[^}]*background: var\(--lw-a\); color: #ffffff;/,'chữ trắng trên tông đậm, đạt tương phản');
+  assert.match(css,/\[data-theme="dark"\] \.lw-pick-go \{ background: var\(--lw-b\); color: var\(--lw-ink\); \}/);
+  assert.match(css,/:is\(\.lw-card, \.lw-rows button, \.lw-more, \.lw-pick\):focus-visible/);
+});
+
+test('Thư viện: mục gợi ý theo thời điểm nói bằng lời dễ hiểu, không dùng chữ "vé"', () => {
+  const src=read('components/library-shelf.tsx');
+  assert.doesNotMatch(src,/Vé đúng mùa|Bài đúng mùa/,'người dùng không hiểu "vé đúng mùa"');
+  assert.match(src,/<h4 id="lw-now-title">[\s\S]*?Nên đọc lúc này<\/h4>/);
+  assert.match(src,/<p>\{SEASON_INFO\[season\]\.label\} \(\{SEASON_INFO\[season\]\.months\}\)\. \{SEASON_INFO\[season\]\.hint\}\.<\/p>/,'nói rõ vì sao bài được gợi ý: dịp nào, tháng nào');
+});

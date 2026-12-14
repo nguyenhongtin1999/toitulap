@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Leaf, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Clock, Leaf, Search } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
 import { dayKey } from '../lib/habits';
 import { LIBRARY, LIBRARY_TOPICS, SEASON_INFO, libraryArticle, type LibraryArticle, type LibraryTopic } from '../content/library-articles';
@@ -106,8 +106,13 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
           {frontArticles.length > 4 && <button type="button" className="lw-more" aria-expanded={wholeTopic} onClick={() => setWholeTopic(!wholeTopic)}>{wholeTopic ? 'Thu gọn' : `Xem cả ${frontArticles.length} bài`}<ChevronDown size={16} aria-hidden="true" style={wholeTopic ? { transform: 'rotate(180deg)' } : undefined} /></button>}
         </WalletCard>; })()}
       </div>
-      {picks.length > 0 && <section className="lw-tickets" aria-label="Bài đúng mùa"><h4>Vé đúng mùa: {SEASON_INFO[season].label}</h4><p>{SEASON_INFO[season].hint}.</p>
-        {picks.map(a => <button type="button" key={a.id} className="lw-ticket" onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}`}><span className="lw-ticket-main"><small>{a.topic}, {a.minutes} phút</small><strong>{a.title}</strong></span><span className="lw-ticket-stub">{states.get(a.id)?.readOn ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</span></button>)}
+      {picks.length > 0 && <section className="lw-now" aria-labelledby="lw-now-title"><h4 id="lw-now-title"><span className="lw-season-badge" aria-hidden="true"><Leaf size={15} /></span>Nên đọc lúc này</h4><p>{SEASON_INFO[season].label} ({SEASON_INFO[season].months}). {SEASON_INFO[season].hint}.</p>
+        {picks.map(a => { const done = !!states.get(a.id)?.readOn; return <button type="button" key={a.id} className={`lw-pick lw-${WALLET[a.topic].tone}`} onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}${done ? ', đã đọc' : ''}`}>
+          <img src={WALLET[a.topic].art} alt="" width={56} height={56} loading="lazy" />
+          <span className="lw-pick-tag">{a.topic}</span>
+          <strong>{a.title}</strong>
+          <span className="lw-pick-foot"><span className="lw-pick-time"><Clock size={14} aria-hidden="true" />{a.minutes} phút đọc</span><span className="lw-pick-go" aria-hidden="true">{done ? <><Check size={16} />Đã đọc</> : <>Đọc bài<ArrowRight size={16} /></>}</span></span>
+        </button>; })}
       </section>}
     </>}
     <p className="life-caption">Bài đọc mang tính tham khảo chung. Con số pháp lý, giá cả đã rà lại cho năm 2026; khi cần quyết định lớn, hãy hỏi thêm người có chuyên môn.</p>
