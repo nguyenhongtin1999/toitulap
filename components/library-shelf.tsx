@@ -106,7 +106,7 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
           {frontArticles.length > 4 && <button type="button" className="lw-more" aria-expanded={wholeTopic} onClick={() => setWholeTopic(!wholeTopic)}>{wholeTopic ? 'Thu gọn' : `Xem cả ${frontArticles.length} bài`}<ChevronDown size={16} aria-hidden="true" style={wholeTopic ? { transform: 'rotate(180deg)' } : undefined} /></button>}
         </WalletCard>; })()}
       </div>
-      {picks.length > 0 && <section className="lw-tickets" aria-label="Bài đúng mùa"><h4><span className="lw-season-badge" aria-hidden="true"><Leaf size={15} /></span>Vé đúng mùa: {SEASON_INFO[season].label}</h4><p>{SEASON_INFO[season].hint}.</p>
+      {picks.length > 0 && <section className="lw-tickets" aria-labelledby="lw-now-title"><h4 id="lw-now-title"><span className="lw-season-badge" aria-hidden="true"><Leaf size={15} /></span>Nên đọc lúc này</h4><p>{SEASON_INFO[season].label} ({SEASON_INFO[season].months}). {SEASON_INFO[season].hint}.</p>
         {picks.map(a => { const done = !!states.get(a.id)?.readOn; return <button type="button" key={a.id} className={`lw-ticket lw-${WALLET[a.topic].tone}`} onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}${done ? ', đã đọc' : ''}`}>
           <span className="lw-ticket-body">
             <span className="lw-ticket-main"><span className="lw-ticket-meta"><span className="lw-ticket-tag">{a.topic}</span><small>{a.minutes} phút đọc</small></span><strong>{a.title}</strong></span>

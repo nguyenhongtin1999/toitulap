@@ -133,3 +133,10 @@ test('Thư viện: vé đúng mùa liền khối, cuống vé kéo hết chiều
   assert.match(css,/\[data-theme="dark"\] \.lw-ticket-stub \{ background: linear-gradient\(180deg, var\(--lw-a\), var\(--lw-b\)\); color: var\(--lw-ink\); \}/);
   assert.doesNotMatch(css,/#8fdcb0|#2c7a4b/,'bỏ màu xanh cố định cũ của dòng chủ đề');
 });
+
+test('Thư viện: mục gợi ý theo thời điểm nói bằng lời dễ hiểu, không dùng chữ "vé"', () => {
+  const src=read('components/library-shelf.tsx');
+  assert.doesNotMatch(src,/Vé đúng mùa|Bài đúng mùa/,'người dùng không hiểu "vé đúng mùa"');
+  assert.match(src,/<h4 id="lw-now-title">[\s\S]*?Nên đọc lúc này<\/h4>/);
+  assert.match(src,/<p>\{SEASON_INFO\[season\]\.label\} \(\{SEASON_INFO\[season\]\.months\}\)\. \{SEASON_INFO\[season\]\.hint\}\.<\/p>/,'nói rõ vì sao bài được gợi ý: dịp nào, tháng nào');
+});
