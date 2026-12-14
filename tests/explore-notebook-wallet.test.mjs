@@ -88,3 +88,33 @@ test('Thư viện: thẻ màu Hoàng hôn, chữ trắng nằm trên tông đậ
   assert.match(css,/\.lw-filters \{[^}]*margin-top: -4px;/);
   assert.match(css,/\.lw-stack \{[^}]*margin: -2px 0 6px;/);
 });
+
+test('Thư viện chế độ tối: thẻ dùng tông trầm như Cẩm nang, chữ cùng tông sáng nhạt, không dùng dải màu chói của giao diện sáng', () => {
+  const css=read('app/library-wallet.css'),nb=read('app/guide-notebook.css');
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+  const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+  const dark=[...css.matchAll(/\.iphone-shell\[data-theme="dark"\] \.lw-(health|home|cook|focus|skills|money) \{ --lw-a: (#[0-9a-f]{6}); --lw-b: (#[0-9a-f]{6}); --lw-ink: (#[0-9a-f]{6}); \}/g)];
+  assert.equal(dark.length,6,'đủ sáu chủ đề ở chế độ tối');
+  for(const [,name,a,b,ink] of dark){
+    assert.ok(lum(a)<.06&&lum(b)<.08,`${name}: nền tối phải trầm, không chói`);
+    assert.ok(ratio(a,ink)>=7&&ratio(b,ink)>=7,`${name}: chữ ${ink} cần đọc rõ trên ${a} và ${b}`);
+  }
+  for(const [tone,gn] of [['home','home'],['money','money'],['health','talk'],['cook','work'],['focus','learn']]){
+    const g=nb.match(new RegExp(`\\[data-theme="dark"\\] \\.gn-tone-${gn} \\{ --gn-soft: (#[0-9a-f]{6}); --gn-strong: (#[0-9a-f]{6}); --gn-ink: (#[0-9a-f]{6}); \\}`));
+    const d=dark.find(x=>x[1]===tone);
+    assert.deepEqual([d[2],d[3],d[4]],[g[1],g[2],g[3]],`${tone} dùng đúng màu tối của Cẩm nang (${gn})`);
+  }
+  assert.match(css,/\[data-theme="dark"\] \.lw-card \{ color: var\(--lw-ink\);/);
+  assert.match(css,/\[data-theme="dark"\] \.lw-more \{ background: rgba\(255, 255, 255, \.1\); color: var\(--lw-ink\); \}/);
+});
+
+test('Thư viện: chạm thẻ khác thì cuộn tới đúng thẻ vừa mở, dưới thanh tiêu đề, tôn trọng giảm chuyển động', () => {
+  const src=read('components/library-shelf.tsx'),css=read('app/library-wallet.css');
+  assert.match(src,/const pick = \(t: LibraryTopic\) => \{ picked\.current = true; setTopic\(t\);/,'chỉ cuộn khi người dùng chạm chọn thẻ, không cuộn lúc mở trang');
+  assert.match(src,/card\.style\.scrollMarginTop = guideScrollMargin\(card, 0\) \+ 'px';/,'chừa chỗ cho thanh tiêu đề che phía trên');
+  assert.match(src,/card\.scrollIntoView\(\{ block: 'start', behavior: still \? 'auto' : 'smooth' \}\);/);
+  assert.match(src,/prefers-reduced-motion: reduce/);
+  assert.match(src,/card\.focus\(\{ preventScroll: true \}\);/,'đưa tiêu điểm tới thẻ mới mở cho người dùng bàn phím, trình đọc màn hình');
+  assert.match(src,/<section ref=\{cardRef\} tabIndex=\{-1\} className=\{`lw-card is-front/);
+  assert.match(css,/\.lw-card\.is-front:focus:not\(:focus-visible\) \{ outline: none; \}/);
+});
