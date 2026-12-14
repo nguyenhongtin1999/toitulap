@@ -62,8 +62,6 @@
 .workspace-menu small { color: var(--life-muted); font-size: .875rem; line-height: 1.5; }
 
 /* Explore: one catalogue with a separate, recognisable tool shelf. */
-.explore-mode { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
-.explore-mode .workspace-segment { flex: 1; }
 .life-discovery .life-category-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px; margin: 0 -2px; padding: 3px 2px 10px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .life-discovery .life-category-chips::-webkit-scrollbar { display: none; }
 .life-discovery .life-category-chips button { flex: none; white-space: nowrap; border-radius: 30px; padding: 8px 13px; min-height: 40px; }
@@ -85,10 +83,6 @@
 .life-discovery .life-guide-bookmark { right: 3px; top: 8px; min-width: 38px; height: 40px; }
 .life-discovery .life-guide-bookmark.is-saved { color: var(--life-accent); }
 .life-discovery .explore-interests { margin: 23px 0 0; }
-.explore-tool-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.explore-tool-grid > button { display: flex; flex-direction: column; align-items: flex-start; min-height: 160px; padding: 17px; border: 1px solid var(--life-border); border-radius: 22px; background: var(--life-surface); color: var(--life-text); text-align: left; box-shadow: var(--workspace-shadow); }
-.explore-tool-grid strong { margin: 14px 0 4px; font-size: 1rem; }
-.explore-tool-grid button > span:last-child { font-size: .8125rem; color: var(--life-muted); line-height: 1.5; }
 .tool-color-1 .workspace-app-icon { background: linear-gradient(145deg,#b185f5,#7854cf); }
 .tool-color-2 .workspace-app-icon { background: linear-gradient(145deg,#45b895,#1f8b76); }
 .tool-color-3 .workspace-app-icon { background: linear-gradient(145deg,#ffc352,#e29a23); color: #593b05; }

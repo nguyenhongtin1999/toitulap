@@ -1,4 +1,7 @@
 /* Cẩm nang: a dotted notebook with coloured index tabs and taped paper notes. */
+.gn-searchrow { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; }
+.gn-searchrow > .life-search { flex: 1; min-width: 0; margin: 0; }
+.gn-searchrow > .life-icon { flex: none; }
 .gn-tabs { position: relative; z-index: 1; display: flex; gap: 4px; overflow-x: auto; margin: 6px -2px -14px; padding: 0 14px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .gn-tabs::-webkit-scrollbar { display: none; }
 .gn-tab { flex: none; white-space: nowrap; min-height: 46px; padding: 9px 13px 22px; border: 0; border-radius: 14px 14px 0 0; background: var(--gn-soft); color: var(--gn-ink); font: 650 14px/1.2 inherit; font-family: inherit; transform: translateY(6px); transition: transform .15s; }
@@ -30,6 +33,7 @@
 .gn-save.is-saved { background: rgba(255, 255, 255, .6); }
 .gn-empty { padding: 30px 10px 6px; color: #625b50; text-align: center; }
 .gn-empty h3 { margin: 10px 0 6px; color: #2a2620; }
+.gn-empty > svg { display: block; margin: 0 auto; }
 :is(.gn-tab, .gn-open, .gn-save):focus-visible { outline: 3px solid #2b5bb5; outline-offset: 2px; }
 .iphone-shell[data-theme="dark"] .gn-page { background-color: #24242c; background-image: radial-gradient(#3c3c4a 1.1px, transparent 1.2px); box-shadow: 0 18px 40px -22px #000; }
 .iphone-shell[data-theme="dark"] .gn-head h3, .iphone-shell[data-theme="dark"] .gn-empty h3 { color: #f1ece2; }
