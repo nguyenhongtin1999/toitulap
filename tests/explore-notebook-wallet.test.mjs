@@ -7,7 +7,7 @@ const read=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('Cẩm nang là cuốn sổ: tab chủ đề, tờ giấy dán băng dính, vẫn mở được từng hướng dẫn', () => {
   const lib=read('components/guide-library.tsx'),note=read('components/guide-note.tsx'),css=read('app/guide-notebook.css');
   assert.match(lib,/<div className="gn-tabs" role="group" aria-label="Lọc theo chủ đề">/);
-  assert.match(lib,/<GuideNote key=\{g\.id\} guide=\{g\} index=\{i\} onOpen=\{\(\)=>onSelect\(g\.id\)\} onSave=\{\(\)=>toggleSaved\(g\)\}/);
+  assert.match(lib,/<GuideNote key=\{g\.id\} guide=\{g\} index=\{i\} onOpen=\{\(\)=>openGuide\(g\.id\)\} onSave=\{\(\)=>toggleSaved\(g\)\}/);
   assert.match(note,/aria-pressed=\{saved\}/);
   assert.match(css,/\.gn-page \{[^}]*radial-gradient/);
   for(const [,size] of css.matchAll(/font-size: (\d+)px/g))assert.ok(Number(size)>=12,size);
@@ -149,7 +149,7 @@ test('Thư viện: trang đọc bài kiểu tạp chí, có "Trong bài này", n
   assert.match(page,/activeApp === 'explore' && libraryCanGoBack \? \(\) => libraryBack\.current\?\.\(\)/);
   assert.match(page,/libraryCanGoBack && !exploreCanGoBack \? 'Trở về Thư viện'/);
   assert.match(page,/onLibraryBack=\{registerLibraryBack\}/);
-  assert.match(ws,/hidden=\{view==='library'&&reading\}/,'ẩn thanh Bảng tin, Cẩm nang, Thư viện khi đang đọc');
+  assert.match(ws,/hidden=\{\(view==='library'&&reading\)\|\|\(view==='guides'&&!!selected\)\}/,'ẩn thanh Bảng tin, Cẩm nang, Thư viện khi đang đọc');
   assert.match(css,/\.explore-workspace-switch\[hidden\] \{ display: none; \}/);
   assert.match(src,/className=\{`lib-reader lr-mag lw-\$\{WALLET\[open\.topic\]\.tone\}`\}/,'màu theo chủ đề của bài');
   assert.match(src,/<h3 id="lr-toc-title"><List size=\{16\} aria-hidden="true" \/>Trong bài này<\/h3>/);
@@ -175,4 +175,22 @@ test('Thư viện: mỗi bài có ý chính ngắn cho "Trong bài này", mỗi 
     assert.equal(list.length,paras.length,`${id}: mỗi đoạn một ý`);
     for(const p of list){assert.ok(p.length<=56,`${id}: ý quá dài "${p}"`);assert.doesNotMatch(p,/…|\.$/,`${id}: ý gọn, không cắt cụt`);}
   }
+});
+
+test('Cẩm nang: trang chi tiết kiểu giấy nhớ (27.2 + các bước 27.7), trở về đầu bài và quay lại đúng chỗ', () => {
+  const lib=read('components/guide-library.tsx'),css=read('app/guide-notebook.css'),ws=read('components/explore-workspace.tsx');
+  assert.match(lib,/gd-page gn-tone-\$\{tone\}/,'màu theo nhóm của bài');
+  assert.match(lib,/<CollectionSaveButton compact source=\{\{kind:"guide"/,'giữ nút Bộ sưu tập');
+  assert.match(lib,/aria-label=\{saved\?'Bỏ lưu hướng dẫn':'Lưu hướng dẫn'\}/,'giữ nút Lưu');
+  assert.match(lib,/<section className="gd-quick"[^>]*><span className="gd-tape" aria-hidden="true"\/><h3 id="gd-quick-title">Hiểu nhanh<\/h3>/);
+  assert.match(lib,/className=\{`gd-note gd-c\$\{n%4\}`\} aria-pressed=\{on\} onClick=\{\(\)=>toggleCheck\(String\(n\)\)\}/,'mỗi bước là một tờ giấy nhớ bấm để tích');
+  assert.match(lib,/\{doneSteps\}\/\{guide\.steps\.length\} bước/);
+  assert.match(lib,/Dấu tích giúp bạn tiếp tục\. Không tự tạo việc hoặc tính thành tích\./);
+  assert.match(lib,/if\(selected\)box\.scrollTop=0;else if\(listScroll\.current!=null\)\{box\.scrollTop=listScroll\.current;/);
+  assert.match(ws,/\(view==='guides'&&!!selected\)/,'ẩn thanh chuyển trang khi đọc bài Cẩm nang');
+  assert.match(css,/\.gd-board \{[^}]*radial-gradient\(#e6dfcd 1\.1px, transparent 1\.2px\)/,'trang sổ chấm bi');
+  for(const n of [0,1,2,3])assert.match(css,new RegExp(`\\.gd-c${n} \\{ --note: #[0-9a-f]{6}; --note-ink: #[0-9a-f]{6}; --gn-tape: rgba`),`màu giấy ${n} có băng dính cùng màu`);
+  assert.match(css,/\[data-theme="dark"\] \.gd-board \{ background-color: #24242c;/);
+  assert.match(css,/\.gd-notes > \.gd-note:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1;/,'bài 3 bước: tờ cuối trải hết hàng');
+  assert.match(css,/\.gd-page \.life-caution > summary::-webkit-details-marker \{ display: none; \}/,'mũi tên của Điều cần lưu ý không lòi ra mép trái');
 });

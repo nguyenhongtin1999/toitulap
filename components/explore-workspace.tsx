@@ -12,7 +12,7 @@ export function ExploreWorkspace({ready,active,onOpen,selected,onSelect,guideLib
   const [reading,setReading]=useState(false);
   const registerReader=useCallback((back:(()=>void)|null)=>{setReading(!!back);onLibraryBack?.(back);},[onLibraryBack]);
   return <div className="mini-app-content explore-workspace">
-    <nav className="explore-workspace-switch" aria-label="Không gian Khám phá" hidden={view==='library'&&reading}>
+    <nav className="explore-workspace-switch" aria-label="Không gian Khám phá" hidden={(view==='library'&&reading)||(view==='guides'&&!!selected)}>
       <button aria-pressed={view==='feed'} onClick={()=>{onSelect(null);setView('feed');}}><Compass size={18}/>Bảng tin</button>
       <button aria-pressed={view==='guides'} onClick={()=>setView('guides')}><BookOpen size={18}/>Cẩm nang</button>
       <button aria-pressed={view==='library'} onClick={()=>{onSelect(null);setView('library');}}><Library size={18}/>Thư viện</button>
