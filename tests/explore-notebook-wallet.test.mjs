@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+
+const read=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+
+test('Cẩm nang là cuốn sổ: tab chủ đề, tờ giấy dán băng dính, vẫn mở được từng hướng dẫn', () => {
+  const lib=read('components/guide-library.tsx'),note=read('components/guide-note.tsx'),css=read('app/guide-notebook.css');
+  assert.match(lib,/<div className="gn-tabs" role="group" aria-label="Lọc theo chủ đề">/);
+  assert.match(lib,/<GuideNote key=\{g\.id\} guide=\{g\} index=\{i\} onOpen=\{\(\)=>onSelect\(g\.id\)\} onSave=\{\(\)=>toggleSaved\(g\)\}/);
+  assert.match(note,/aria-pressed=\{saved\}/);
+  assert.match(css,/\.gn-page \{[^}]*radial-gradient/);
+  for(const [,size] of css.matchAll(/font-size: (\d+)px/g))assert.ok(Number(size)>=12,size);
+  assert.match(css,/\.gn-save \{[^}]*width: 40px; height: 40px/);
+  assert.match(css,/prefers-reduced-motion/);
+  assert.ok(existsSync(new URL('../public/incident-art/key-v1.webp',import.meta.url)));
+});
+
+test('Thư viện là chồng thẻ chủ đề: thẻ trước mở bài, vé đúng mùa, bộ lọc vẫn tìm trên cả thư viện', () => {
+  const shelf=read('components/library-shelf.tsx'),css=read('app/library-wallet.css');
+  for(const slug of ['tai-chinh','suc-khoe','nha-cua','nau-an','nang-suat','ky-nang'])assert.ok(existsSync(new URL(`../public/library-art/${slug}.webp`,import.meta.url)),slug);
+  assert.match(shelf,/const filtered = seasonOnly \|\| savedOnly \|\| unreadOnly \|\| !!query\.trim\(\);/);
+  assert.match(shelf,/filterLibrary\(states, \{ topic: null,/);
+  assert.match(shelf,/Xem cả \$\{frontArticles\.length\} bài/);
+  assert.match(shelf,/aria-expanded=\{wholeTopic\}/);
+  for(const [,size] of css.matchAll(/font-size: (\d+)px/g))assert.ok(Number(size)>=12,size);
+  for(const tone of ['money','health','home','cook','focus','skills'])assert.match(css,new RegExp(`\\.lw-${tone} \\{ --lw-bg: #`),tone);
+});
+
+test('hai bảng màu mới được nạp ở cả app và bản web, trước motion.css', () => {
+  for(const [file,prefix] of [['app/layout.tsx','./'],['web-pages/app-styles.ts','../app/']]){
+    const src=read(file);
+    assert.ok(src.includes(`import "${prefix}guide-notebook.css";`)&&src.includes(`import "${prefix}library-wallet.css";`),file);
+    assert.ok(src.indexOf('library-wallet.css')<src.indexOf('motion.css'),file);
+  }
+});

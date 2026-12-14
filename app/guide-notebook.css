@@ -1,0 +1,45 @@
+/* Cẩm nang: a dotted notebook with coloured index tabs and taped paper notes. */
+.gn-tabs { position: relative; z-index: 1; display: flex; gap: 4px; overflow-x: auto; margin: 6px -2px -14px; padding: 0 14px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.gn-tabs::-webkit-scrollbar { display: none; }
+.gn-tab { flex: none; white-space: nowrap; min-height: 46px; padding: 9px 13px 22px; border: 0; border-radius: 14px 14px 0 0; background: var(--gn-soft); color: var(--gn-ink); font: 650 14px/1.2 inherit; font-family: inherit; transform: translateY(6px); transition: transform .15s; }
+.gn-tab[aria-pressed="true"] { transform: translateY(0); background: var(--gn-strong); box-shadow: 0 -3px 8px rgba(60, 50, 30, .08); }
+.gn-tone-all { --gn-soft: #ebe6da; --gn-strong: #fffcf4; --gn-ink: #3a342a; --gn-tape: rgba(220, 205, 170, .8); }
+.gn-tone-home { --gn-soft: #d8e8ff; --gn-strong: #bcd7ff; --gn-ink: #123a6b; --gn-tape: rgba(140, 190, 255, .78); }
+.gn-tone-money { --gn-soft: #d6f3e0; --gn-strong: #b3e8c4; --gn-ink: #124a2b; --gn-tape: rgba(120, 210, 160, .78); }
+.gn-tone-meal { --gn-soft: #fff2a8; --gn-strong: #ffe36e; --gn-ink: #4a3b00; --gn-tape: rgba(255, 196, 80, .8); }
+.gn-tone-talk { --gn-soft: #ffdbe7; --gn-strong: #ffc1d5; --gn-ink: #6b1835; --gn-tape: rgba(255, 150, 190, .78); }
+.gn-tone-work { --gn-soft: #ffe3cc; --gn-strong: #ffcea4; --gn-ink: #5f3510; --gn-tape: rgba(255, 170, 110, .78); }
+.gn-tone-learn { --gn-soft: #e8e0fd; --gn-strong: #d5c7fb; --gn-ink: #35246c; --gn-tape: rgba(180, 160, 250, .78); }
+.gn-page { position: relative; z-index: 2; padding: 20px 14px 24px; border-radius: 24px; background-color: #fffcf4; background-image: radial-gradient(#d9d2c2 1.1px, transparent 1.2px); background-size: 20px 20px; box-shadow: 0 18px 40px -22px rgba(60, 50, 30, .4); }
+.gn-sticker { position: absolute; top: 6px; right: 6px; width: 64px; height: 64px; object-fit: contain; transform: rotate(14deg); filter: drop-shadow(2px 4px 4px rgba(60, 50, 30, .25)); pointer-events: none; }
+.gn-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding-right: 72px; }
+.gn-head h3 { margin: 0; color: #2a2620; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -.03em; }
+.gn-head small { color: #7a705e; font-size: 13px; font-weight: 600; }
+.gn-lead { margin: 6px 0 0; padding-right: 36px; color: #625b50; font-size: 14px; line-height: 1.5; }
+.gn-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; margin-top: 22px; }
+.gn-note { position: relative; min-width: 0; border-radius: 4px 4px 16px 4px; background: var(--gn-soft); color: var(--gn-ink); box-shadow: 0 8px 14px -6px rgba(60, 50, 30, .3); transition: transform .15s; }
+.gn-tilt-0 { transform: rotate(-1.6deg); } .gn-tilt-1 { transform: rotate(1.2deg); } .gn-tilt-2 { transform: rotate(.8deg); } .gn-tilt-3 { transform: rotate(-1deg); }
+.gn-note:active { transform: scale(.98); }
+.gn-tape { position: absolute; top: -9px; left: 50%; width: 58px; height: 18px; margin-left: -29px; background: var(--gn-tape); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.gn-open { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; min-height: 156px; padding: 16px 14px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.gn-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, .65); }
+.gn-category { font-size: 12px; font-weight: 700; opacity: .78; }
+.gn-open strong { font-size: 15px; line-height: 1.3; font-weight: 720; letter-spacing: -.015em; }
+.gn-time { display: flex; align-items: center; gap: 5px; margin-top: auto; font-size: 12px; font-weight: 600; opacity: .82; }
+.gn-save { position: absolute; top: 8px; right: 6px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--gn-ink); }
+.gn-save.is-saved { background: rgba(255, 255, 255, .6); }
+.gn-empty { padding: 30px 10px 6px; color: #625b50; text-align: center; }
+.gn-empty h3 { margin: 10px 0 6px; color: #2a2620; }
+:is(.gn-tab, .gn-open, .gn-save):focus-visible { outline: 3px solid #2b5bb5; outline-offset: 2px; }
+.iphone-shell[data-theme="dark"] .gn-page { background-color: #24242c; background-image: radial-gradient(#3c3c4a 1.1px, transparent 1.2px); box-shadow: 0 18px 40px -22px #000; }
+.iphone-shell[data-theme="dark"] .gn-head h3, .iphone-shell[data-theme="dark"] .gn-empty h3 { color: #f1ece2; }
+.iphone-shell[data-theme="dark"] :is(.gn-head small, .gn-lead, .gn-empty) { color: #bdb4a3; }
+.iphone-shell[data-theme="dark"] .gn-tone-all { --gn-soft: #34322c; --gn-strong: #24242c; --gn-ink: #ece4d4; }
+.iphone-shell[data-theme="dark"] .gn-tone-home { --gn-soft: #24365a; --gn-strong: #2e4570; --gn-ink: #d2e2ff; }
+.iphone-shell[data-theme="dark"] .gn-tone-money { --gn-soft: #1f3e2d; --gn-strong: #285039; --gn-ink: #c9eed7; }
+.iphone-shell[data-theme="dark"] .gn-tone-meal { --gn-soft: #4a4222; --gn-strong: #5c522a; --gn-ink: #ffe9a6; }
+.iphone-shell[data-theme="dark"] .gn-tone-talk { --gn-soft: #4b2535; --gn-strong: #5e2f43; --gn-ink: #ffd5e3; }
+.iphone-shell[data-theme="dark"] .gn-tone-work { --gn-soft: #4a3222; --gn-strong: #5c3f2b; --gn-ink: #ffdcbe; }
+.iphone-shell[data-theme="dark"] .gn-tone-learn { --gn-soft: #342c55; --gn-strong: #41376a; --gn-ink: #e1d7ff; }
+.iphone-shell[data-theme="dark"] :is(.gn-mark, .gn-save.is-saved) { background: rgba(255, 255, 255, .1); }
+@media (prefers-reduced-motion: reduce) { .gn-tab, .gn-note { transition: none; } }

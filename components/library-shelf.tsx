@@ -1,6 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { ArrowLeft, Bookmark, BookmarkCheck, BookOpen, Check, ChevronRight, Leaf, Search } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Leaf, Search } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
 import { dayKey } from '../lib/habits';
 import { LIBRARY, LIBRARY_TOPICS, SEASON_INFO, libraryArticle, type LibraryArticle, type LibraryTopic } from '../content/library-articles';
@@ -14,6 +14,23 @@ function ArticleRow({ a, read, saved, onOpen }: { a: LibraryArticle; read: boole
   </button></li>;
 }
 
+const WALLET: Record<LibraryTopic, { tone: string; art: string }> = {
+  'Tài chính': { tone: 'money', art: '/library-art/tai-chinh.webp' },
+  'Sức khoẻ': { tone: 'health', art: '/library-art/suc-khoe.webp' },
+  'Nhà cửa': { tone: 'home', art: '/library-art/nha-cua.webp' },
+  'Nấu ăn': { tone: 'cook', art: '/library-art/nau-an.webp' },
+  'Năng suất': { tone: 'focus', art: '/library-art/nang-suat.webp' },
+  'Kỹ năng sống': { tone: 'skills', art: '/library-art/ky-nang.webp' },
+};
+
+/** One topic card in the wallet. Behind cards show a strip; the front card opens its articles. */
+function WalletCard({ topic, read, total, front, children, onPick }: { topic: LibraryTopic; read: number; total: number; front: boolean; children?: ReactNode; onPick: () => void }) {
+  const head = <><span className="lw-name"><strong>{topic}</strong><small>{total} bài, đã đọc {read}</small></span><img src={WALLET[topic].art} alt="" width={front ? 64 : 44} height={front ? 64 : 44} loading="lazy" /></>;
+  return front
+    ? <section className={`lw-card is-front lw-${WALLET[topic].tone}`} aria-label={`Chủ đề ${topic}`}><div className="lw-head">{head}</div>{children}</section>
+    : <button type="button" className={`lw-card lw-${WALLET[topic].tone}`} onClick={onPick} aria-label={`Mở thẻ ${topic}, ${total} bài, đã đọc ${read}`}><span className="lw-head">{head}</span></button>;
+}
+
 export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string) => void; focusId?: string | null }) {
   const learning = useLifeSpace('learning');
   const today = dayKey(new Date());
@@ -24,12 +41,16 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
   const season = currentSeason(today);
-  const shown = useMemo(() => filterLibrary(states, { topic, season: seasonOnly ? season : null, saved: savedOnly, unread: unreadOnly, query }), [states, topic, seasonOnly, season, savedOnly, unreadOnly, query]);
+  const shown = useMemo(() => filterLibrary(states, { topic: null, season: seasonOnly ? season : null, saved: savedOnly, unread: unreadOnly, query }), [states, seasonOnly, season, savedOnly, unreadOnly, query]);
   const progress = useMemo(() => libraryProgress(states), [states]);
   const picks = useMemo(() => seasonPicks(states, today).slice(0, 3), [states, today]);
   const open = openId ? libraryArticle(openId) : null;
   const run = (change: Parameters<typeof learning.apply>[0][number], done: string) => { const r = learning.apply([change]); setNotice(r.ok ? done : r.reason); };
-  const filtered = topic !== null || seasonOnly || savedOnly || unreadOnly || !!query.trim();
+  const filtered = seasonOnly || savedOnly || unreadOnly || !!query.trim();
+  const front: LibraryTopic = topic ?? LIBRARY_TOPICS[0];
+  const [wholeTopic, setWholeTopic] = useState(false);
+  const frontArticles = useMemo(() => LIBRARY.filter(a => a.topic === front), [front]);
+  const pick = (t: LibraryTopic) => { setTopic(t); setWholeTopic(false); };
 
   if (open) {
     const st = states.get(open.id), next = nextArticle(states, open);
@@ -52,22 +73,30 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
     </article>;
   }
 
-  return <section className="lib-shelf" aria-label="Thư viện tự lập">
-    <header className="lib-head"><div><span className="ex-eyebrow"><BookOpen size={13} aria-hidden="true" /> THƯ VIỆN TỰ LẬP</span><h3>{LIBRARY.length} bài đọc ngắn, dễ áp dụng</h3><p>Tiền bạc, sức khoẻ, nhà cửa, nấu ăn, năng suất và kỹ năng sống.</p></div>
+  return <section className="lib-shelf lw-shelf" aria-label="Thư viện tự lập">
+    <header className="lib-head lw-top"><div><h3>Thư viện tự lập</h3><p>{LIBRARY.length} bài đọc ngắn về tiền bạc, sức khoẻ, nhà cửa, nấu ăn, năng suất và kỹ năng sống.</p></div>
       <div className="lib-progress" aria-label={`Đã đọc ${progress.read} trên ${progress.total} bài`}><strong>{progress.read}</strong><small>/{progress.total} đã đọc</small></div></header>
     <label className="life-search lib-search"><Search size={16} aria-hidden="true" /><input type="search" value={query} placeholder="Tìm bài: tiền điện, nợ, giấc ngủ…" onChange={e => setQuery(e.target.value)} /></label>
-    <div className="lib-chips" role="group" aria-label="Lọc bài viết">
-      <button type="button" aria-pressed={topic === null} onClick={() => setTopic(null)}>Tất cả</button>
-      {LIBRARY_TOPICS.map(t => <button type="button" key={t} aria-pressed={topic === t} onClick={() => setTopic(topic === t ? null : t)}>{t}</button>)}
+    <div className="lib-chips lw-filters" role="group" aria-label="Lọc bài viết">
       <button type="button" className="is-season" aria-pressed={seasonOnly} onClick={() => setSeasonOnly(!seasonOnly)}><Leaf size={13} aria-hidden="true" />Mùa này: {SEASON_INFO[season].label}</button>
-      <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}><Bookmark size={13} aria-hidden="true" />Đã lưu{progress.saved ? ` · ${progress.saved}` : ''}</button>
+      <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}><Bookmark size={13} aria-hidden="true" />Đã lưu{progress.saved ? `, ${progress.saved}` : ''}</button>
       <button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>Chưa đọc</button>
     </div>
-    {!filtered && picks.length > 0 && <div className="lib-season-box"><span className="ex-eyebrow"><Leaf size={13} aria-hidden="true" /> ĐÚNG MÙA · {SEASON_INFO[season].months.toUpperCase()}</span><p>{SEASON_INFO[season].hint}.</p>
-      <ul className="lib-list">{picks.map(a => <ArticleRow key={a.id} a={a} read={!!states.get(a.id)?.readOn} saved={!!states.get(a.id)?.saved} onOpen={setOpenId} />)}</ul></div>}
-    {!filtered && progress.read > 0 && <ul className="lib-topic-progress" aria-label="Tiến độ đọc theo chủ đề">{progress.topics.map(t => <li key={t.topic}><span>{t.topic}</span><i className="ledger-bar" aria-hidden="true"><b style={{ width: Math.round(t.read / t.total * 100) + '%' }} /></i><small>{t.read}/{t.total}</small></li>)}</ul>}
-    {filtered && <p className="life-caption">{shown.length ? `${shown.length} bài` : 'Không có bài nào khớp. Thử bỏ bớt bộ lọc.'}</p>}
-    <ul className="lib-list">{(filtered ? shown : LIBRARY.filter(a => !picks.includes(a))).map(a => <ArticleRow key={a.id} a={a} read={!!states.get(a.id)?.readOn} saved={!!states.get(a.id)?.saved} onOpen={setOpenId} />)}</ul>
+    {filtered ? <>
+      <p className="life-caption">{shown.length ? `${shown.length} bài` : 'Không có bài nào khớp. Thử bỏ bớt bộ lọc.'}</p>
+      <ul className="lib-list">{shown.map(a => <ArticleRow key={a.id} a={a} read={!!states.get(a.id)?.readOn} saved={!!states.get(a.id)?.saved} onOpen={setOpenId} />)}</ul>
+    </> : <>
+      <div className="lw-stack">
+        {LIBRARY_TOPICS.filter(t => t !== front).map(t => { const p = progress.topics.find(x => x.topic === t)!; return <WalletCard key={t} topic={t} read={p.read} total={p.total} front={false} onPick={() => pick(t)} />; })}
+        {(() => { const p = progress.topics.find(x => x.topic === front)!; return <WalletCard topic={front} read={p.read} total={p.total} front onPick={() => undefined}>
+          <ul className="lw-rows">{(wholeTopic ? frontArticles : frontArticles.slice(0, 4)).map(a => { const st = states.get(a.id); return <li key={a.id}><button type="button" onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}`}><span><small>{a.minutes} phút đọc{st?.readOn ? ', đã đọc' : ''}</small><strong>{a.title}</strong></span>{st?.readOn ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</button></li>; })}</ul>
+          {frontArticles.length > 4 && <button type="button" className="lw-more" aria-expanded={wholeTopic} onClick={() => setWholeTopic(!wholeTopic)}>{wholeTopic ? 'Thu gọn' : `Xem cả ${frontArticles.length} bài`}<ChevronDown size={16} aria-hidden="true" style={wholeTopic ? { transform: 'rotate(180deg)' } : undefined} /></button>}
+        </WalletCard>; })()}
+      </div>
+      {picks.length > 0 && <section className="lw-tickets" aria-label="Bài đúng mùa"><h4>Vé đúng mùa: {SEASON_INFO[season].label}</h4><p>{SEASON_INFO[season].hint}.</p>
+        {picks.map(a => <button type="button" key={a.id} className="lw-ticket" onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}`}><span className="lw-ticket-main"><small>{a.topic}, {a.minutes} phút</small><strong>{a.title}</strong></span><span className="lw-ticket-stub">{states.get(a.id)?.readOn ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</span></button>)}
+      </section>}
+    </>}
     <p className="life-caption">Bài đọc mang tính tham khảo chung. Con số pháp lý, giá cả đã rà lại cho năm 2026; khi cần quyết định lớn, hãy hỏi thêm người có chuyên môn.</p>
   </section>;
 }

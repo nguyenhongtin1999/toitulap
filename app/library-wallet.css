@@ -1,0 +1,39 @@
+/* Thư viện: topics as a stack of wallet cards; the front card opens its articles. Season picks are tickets. */
+.lw-top h3 { margin: 0; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -.035em; }
+.lw-top p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+.lw-filters { flex-wrap: wrap; overflow: visible; margin-top: 10px; }
+.lw-stack { display: flex; flex-direction: column; margin: 16px 0 6px; }
+.lw-card { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 22px; background: var(--lw-bg); color: #ffffff; text-align: left; font: inherit; box-shadow: 0 -6px 14px rgba(20, 24, 40, .12); }
+button.lw-card { height: 84px; margin-bottom: -22px; padding-bottom: 22px; }
+.lw-card + .lw-card { margin-top: 0; }
+.lw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px 0 18px; }
+.lw-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.lw-name strong { font-size: 18px; line-height: 1.2; font-weight: 750; letter-spacing: -.02em; }
+.lw-name small { font-size: 12px; font-weight: 600; opacity: .9; }
+.lw-head img { flex: none; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .18)); }
+.lw-card.is-front { padding-bottom: 16px; box-shadow: 0 -8px 18px rgba(20, 24, 40, .16), 0 22px 34px -18px rgba(20, 24, 40, .45); }
+.lw-card.is-front .lw-head { padding: 18px 18px 6px; }
+.lw-card.is-front .lw-name strong { font-size: 24px; letter-spacing: -.03em; }
+.lw-card.is-front .lw-head img { width: 64px; height: 64px; }
+.lw-money { --lw-bg: #0d7a54; } .lw-health { --lw-bg: #c43b65; } .lw-home { --lw-bg: #2c56cc; } .lw-cook { --lw-bg: #b45b14; } .lw-focus { --lw-bg: #6a4bc9; } .lw-skills { --lw-bg: #0b7787; }
+.lw-rows { display: flex; flex-direction: column; gap: 8px; margin: 8px 12px 0; padding: 0; list-style: none; }
+.lw-rows button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 10px 12px 10px 14px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .94); color: #182030; text-align: left; font: inherit; }
+.lw-rows span { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.lw-rows small { color: #5a6273; font-size: 12px; font-weight: 600; }
+.lw-rows strong { font-size: 14px; line-height: 1.35; font-weight: 680; }
+.lw-rows svg { flex: none; color: #5a6273; }
+.lw-more { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 10px 14px 0; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #ffffff; font: 650 14px/1 inherit; font-family: inherit; }
+.lw-tickets { margin: 22px 0 8px; }
+.lw-tickets h4 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.02em; }
+.lw-tickets > p { margin: 4px 0 12px; font-size: 13px; line-height: 1.5; color: var(--life-muted); }
+.lw-ticket { display: flex; width: 100%; min-height: 72px; margin-bottom: 10px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; filter: drop-shadow(0 8px 12px rgba(30, 40, 80, .1)); }
+.lw-ticket-main { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 12px 14px; border-radius: 18px 0 0 18px; background: var(--life-surface, #ffffff); }
+.lw-ticket-main small { color: #2c7a4b; font-size: 12px; font-weight: 700; }
+.lw-ticket-main strong { font-size: 14px; line-height: 1.35; font-weight: 680; }
+.lw-ticket-stub { display: grid; place-items: center; width: 56px; border-left: 2px dashed #d5dae6; border-radius: 0 18px 18px 0; background: var(--life-surface, #ffffff); color: var(--life-muted); }
+:is(.lw-card, .lw-rows button, .lw-more, .lw-ticket):focus-visible { outline: 3px solid #f5b70a; outline-offset: 2px; }
+.iphone-shell[data-theme="dark"] .lw-rows button { background: #1d212c; color: #eef1f8; }
+.iphone-shell[data-theme="dark"] :is(.lw-rows small, .lw-rows svg) { color: #a9b1c2; }
+.iphone-shell[data-theme="dark"] :is(.lw-ticket-main, .lw-ticket-stub) { background: #1d212c; }
+.iphone-shell[data-theme="dark"] .lw-ticket-stub { border-left-color: #3a4152; }
+.iphone-shell[data-theme="dark"] .lw-ticket-main small { color: #8fdcb0; }
