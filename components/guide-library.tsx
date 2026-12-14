@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {CollectionSaveButton} from './collection-save';
 import {WorkspaceAlert,WorkspaceFooter} from './everyday-shared';
 import {ShoppingHandoff} from './shopping-handoff';
-import {ArrowUpRight,Bookmark,Download,Check,ChevronRight,Search,Sparkles} from 'lucide-react';
+import {ArrowUpRight,Bookmark,BookOpen,Download,Check,ChevronRight,House,MessageCircle,Search,ShoppingBag,Sparkles,WalletCards} from 'lucide-react';
 import {GUIDES,type Guide} from '../content/guides';
 import {LifeSaveStatus,useLife} from './life-workspace';
 import {ProjectPlanner,ChorePlanner} from './guide-plans';
@@ -27,7 +27,7 @@ export function findGuides(query:string,releases:EditorialWebReleases=noReleases
 export function shoppingCheckId(line:string){let hash=2166136261;for(const char of line.trim())hash=Math.imul(hash^char.codePointAt(0)!,16777619);return `item:${(hash>>>0).toString(36)}:${line.trim().length}`;}
 type Props={selected:string|null;onSelect:(id:string|null)=>void;onTool:(target:string,variant?:string)=>void;onTasks:(titles:string[],source:string)=>void};
 export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
- const life=useLife(),r=life.values.guides,[query,setQuery]=useState(''),[category,setCategory]=useState('Tất cả'),[onlySaved,setOnlySaved]=useState(false);
+ const life=useLife(),r=life.values.guides,[query,setQuery]=useState(''),[category,setCategory]=useState('Tất cả'),[onlySaved,setOnlySaved]=useState(false),[view,setView]=useState<'guides'|'tools'>('guides');
  const releases=useWebEditorial('explore');
  const cms=useCmsChannel('explore');
  const allGuides=cmsGuideCollection('explore',orderWebEditorialItems('explore',GUIDES,g=>g.id,releases).map(g=>presentGuide('explore',g,releases)),cms,newExploreGuide);
@@ -39,6 +39,7 @@ export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
  const setNote=(value:string,clearChecks:string[]=[])=>{if(!guide)return;const active=new Set(value.split('\n').filter(x=>x.trim()).slice(0,guide.variant==='recurring'?5:30).map(shoppingCheckId));save({notes:{...r.notes,[guide.id]:value},checks:{...r.checks,[guide.id]:checks.filter(id=>!clearChecks.includes(id)&&(guide.target!=='list'||!id.startsWith('item:')||active.has(id)))}});};
  const toggleCheck=(id:string)=>guide&&save({checks:{...r.checks,[guide.id]:checks.includes(id)?checks.filter(s=>s!==id):[...checks,id]}});
  const categories=['Tất cả',...new Set(allGuides.filter(cmsListed).map(g=>g.category))];
+ const quickTools=[['pack','Soạn đồ',ShoppingBag],['message','Soạn lời',MessageCircle],['money','Tính tiền',WalletCards],['homecare','Dọn một vùng',House],['shopping','Cần mua',ShoppingBag],['notes','Ghi nhanh',BookOpen],['moving','Chuyển phòng',House]] as const;
 
  const filtered=findGuides(query,releases,cms).filter(g=>(category==='Tất cả'||g.category===category)&&(!onlySaved||r.saved.includes(g.id))).sort((a,b)=>Number((r.interests||[]).map(homeAppSourceLabel).includes(b.category))-Number((r.interests||[]).map(homeAppSourceLabel).includes(a.category)));
  if(!life.ready)return <div className="mini-app-content life-app">Đang mở hướng dẫn…</div>;
@@ -55,8 +56,9 @@ export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
  </div>;
  return <div className="mini-app-content life-app life-discovery workspace-v69">
   <WorkspaceAlert/>
-  <div className="gn-searchrow"><label className="life-search explore-search"><Search size={20}/><input aria-label="Tìm trong các hướng dẫn" placeholder="Tìm hướng dẫn…" value={query} onChange={e=>setQuery(e.target.value)}/></label><button className={`life-icon ${onlySaved?'is-saved':''}`} aria-label={onlySaved?'Xem tất cả hướng dẫn':'Xem hướng dẫn đã lưu'} aria-pressed={onlySaved} onClick={()=>setOnlySaved(!onlySaved)}><Bookmark size={19} fill={onlySaved?'currentColor':'none'}/></button></div>
-  <section className="explore-catalog" aria-label="Các hướng dẫn">
+  <label className="life-search explore-search"><Search size={20}/><input aria-label="Tìm trong các hướng dẫn" placeholder="Tìm hướng dẫn…" value={query} onChange={e=>{setQuery(e.target.value);setView('guides');}}/></label>
+  <div className="explore-mode"><div className="workspace-segment" aria-label="Nội dung Khám phá"><button aria-pressed={view==='guides'} onClick={()=>setView('guides')}>Hướng dẫn</button><button aria-pressed={view==='tools'} onClick={()=>setView('tools')}>Công cụ</button></div><button className={`life-icon ${onlySaved&&view==='guides'?'is-saved':''}`} aria-label={onlySaved?'Xem tất cả hướng dẫn':'Xem hướng dẫn đã lưu'} aria-pressed={onlySaved&&view==='guides'} onClick={()=>{setOnlySaved(!onlySaved);setView('guides');}}><Bookmark size={19} fill={onlySaved&&view==='guides'?'currentColor':'none'}/></button></div>
+  {view==='tools'?<section className="explore-tools" aria-label="Công cụ hằng ngày"><p className="workspace-hint">Chọn công cụ cho việc đang cần.</p><div className="explore-tool-grid">{quickTools.map(([id,label,Glyph],i)=><button key={id} className={`tool-color-${i%4}`} onClick={()=>onTool(id)}><span className="workspace-app-icon"><Glyph size={25}/></span><strong>{label}</strong><span>{['Chuẩn bị cho chuyến đi','Viết điều muốn nói','Sắp xếp từng khoản','Bắt đầu từ một góc','Ghi trước khi đi mua','Giữ lại ý tưởng','Chuẩn bị nơi ở mới'][i]}</span></button>)}</div></section>:<section className="explore-catalog" aria-label="Các hướng dẫn">
    <div className="gn-tabs" role="group" aria-label="Lọc theo chủ đề">{categories.map(c=><button key={c} className={'gn-tab gn-tone-'+(c==='Tất cả'?'all':guideTone(c))} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
    <div className="gn-page">
     <img className="gn-sticker" src="/incident-art/key-v1.webp" alt="" width={84} height={84} loading="lazy"/>
@@ -66,7 +68,7 @@ export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
     {filtered.length===0&&<section className="gn-empty"><Search size={26}/><h3>{onlySaved?'Chưa có bài đã lưu phù hợp':'Chưa tìm thấy hướng dẫn'}</h3><p>Thử “dọn bếp”, “báo trễ” hoặc “mua đồ”.</p><button className="life-secondary" onClick={()=>{setQuery('');setCategory('Tất cả');setOnlySaved(false);}}>Xem tất cả</button></section>}
    </div>
    <details className="life-details explore-interests"><summary>Chủ đề bạn quan tâm</summary><p className="life-caption">Các chủ đề đã chọn sẽ được xếp trước.</p><div className="life-chips">{categories.filter(c=>c!=='Tất cả').map(c=><button key={c} aria-pressed={(r.interests||[]).map(homeAppSourceLabel).includes(c)} onClick={()=>save({interests:(r.interests||[]).map(homeAppSourceLabel).includes(c)?r.interests!.filter(x=>homeAppSourceLabel(x)!==c):[...(r.interests||[]),c]})}>{c}</button>)}</div></details>
-  </section>
+  </section>}
   <WorkspaceFooter group="guides"/>
  </div>;
 }

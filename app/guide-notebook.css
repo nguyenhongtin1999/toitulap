@@ -1,13 +1,8 @@
 /* Cẩm nang: a dotted notebook with coloured index tabs and taped paper notes. */
-.gn-searchrow { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; }
-.gn-searchrow > .life-search { flex: 1; min-width: 0; margin: 0; }
-.gn-searchrow > .life-icon { flex: none; }
-.gn-searchrow .life-search:focus-within { border-color: var(--life-border); }
-.gn-searchrow .life-search input:focus, .gn-searchrow .life-search input:focus-visible { outline: none; box-shadow: none; }
-.gn-tabs { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 4px; height: 52px; overflow-x: auto; overflow-y: hidden; margin: 6px -2px -10px; padding: 0 14px; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x; }
+.gn-tabs { position: relative; z-index: 1; display: flex; gap: 4px; overflow-x: auto; margin: 6px -2px -14px; padding: 0 14px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .gn-tabs::-webkit-scrollbar { display: none; }
-.gn-tab { display: flex; align-items: flex-start; flex: none; box-sizing: border-box; height: 46px; margin-top: 6px; white-space: nowrap; padding: 7px 13px 0; border: 0; border-radius: 14px 14px 0 0; background: var(--gn-soft); color: var(--gn-ink); font-family: inherit; font-size: 14px; font-weight: 650; line-height: 18px; }
-.gn-tab[aria-pressed="true"] { height: 52px; margin-top: 0; padding-top: 10px; background: var(--gn-strong); box-shadow: 0 -3px 8px rgba(60, 50, 30, .08); }
+.gn-tab { flex: none; white-space: nowrap; min-height: 46px; padding: 9px 13px 22px; border: 0; border-radius: 14px 14px 0 0; background: var(--gn-soft); color: var(--gn-ink); font: 650 14px/1.2 inherit; font-family: inherit; transform: translateY(6px); transition: transform .15s; }
+.gn-tab[aria-pressed="true"] { transform: translateY(0); background: var(--gn-strong); box-shadow: 0 -3px 8px rgba(60, 50, 30, .08); }
 .gn-tone-all { --gn-soft: #ebe6da; --gn-strong: #fffcf4; --gn-ink: #3a342a; --gn-tape: rgba(220, 205, 170, .8); }
 .gn-tone-home { --gn-soft: #d8e8ff; --gn-strong: #bcd7ff; --gn-ink: #123a6b; --gn-tape: rgba(140, 190, 255, .78); }
 .gn-tone-money { --gn-soft: #d6f3e0; --gn-strong: #b3e8c4; --gn-ink: #124a2b; --gn-tape: rgba(120, 210, 160, .78); }
@@ -33,12 +28,9 @@
 .gn-time { display: flex; align-items: center; gap: 5px; margin-top: auto; font-size: 12px; font-weight: 600; opacity: .82; }
 .gn-save { position: absolute; top: 8px; right: 6px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--gn-ink); }
 .gn-save.is-saved { background: rgba(255, 255, 255, .6); }
-.gn-empty { padding: 16px 10px 6px; color: #625b50; text-align: center; }
-.gn-empty h3 { margin: 8px 0 6px; color: #2a2620; }
-.gn-empty p { margin: 0 0 20px; }
-.gn-empty > svg { display: block; margin: 0 auto; }
-:is(.gn-open, .gn-save):focus-visible { outline: 3px solid #2b5bb5; outline-offset: 2px; }
-.gn-tab:focus-visible { outline: 3px solid #2b5bb5; outline-offset: -3px; }
+.gn-empty { padding: 30px 10px 6px; color: #625b50; text-align: center; }
+.gn-empty h3 { margin: 10px 0 6px; color: #2a2620; }
+:is(.gn-tab, .gn-open, .gn-save):focus-visible { outline: 3px solid #2b5bb5; outline-offset: 2px; }
 .iphone-shell[data-theme="dark"] .gn-page { background-color: #24242c; background-image: radial-gradient(#3c3c4a 1.1px, transparent 1.2px); box-shadow: 0 18px 40px -22px #000; }
 .iphone-shell[data-theme="dark"] .gn-head h3, .iphone-shell[data-theme="dark"] .gn-empty h3 { color: #f1ece2; }
 .iphone-shell[data-theme="dark"] :is(.gn-head small, .gn-lead, .gn-empty) { color: #bdb4a3; }
@@ -50,4 +42,4 @@
 .iphone-shell[data-theme="dark"] .gn-tone-work { --gn-soft: #4a3222; --gn-strong: #5c3f2b; --gn-ink: #ffdcbe; }
 .iphone-shell[data-theme="dark"] .gn-tone-learn { --gn-soft: #342c55; --gn-strong: #41376a; --gn-ink: #e1d7ff; }
 .iphone-shell[data-theme="dark"] :is(.gn-mark, .gn-save.is-saved) { background: rgba(255, 255, 255, .1); }
-@media (prefers-reduced-motion: reduce) { .gn-note { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gn-tab, .gn-note { transition: none; } }
