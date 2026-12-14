@@ -24,8 +24,8 @@ function harness(){
 }
 const uuid="1499d333-1db2-4bd2-aa98-d34aa92f3acf";
 const ready=d=>({...d,description:"Mô tả rõ ràng",steps:[{id:"one",text:"Nội dung bước thứ nhất"}],sources:[{title:"Bản biên soạn đã kiểm tra",url:"https://example.test/source",note:""}],reviewedAt:"2026-11-10"});
-test("90 bundled guide bodies round-trip; invalid URLs, duplicates and invented IDs do not",()=>{
- assert.equal(CMS_GUIDE_SEEDS.length,90);for(const d of CMS_GUIDE_SEEDS)assert.deepEqual(parseCmsGuide(d),d);
+test("98 bundled guide bodies round-trip; invalid URLs, duplicates and invented IDs do not",()=>{
+ assert.equal(CMS_GUIDE_SEEDS.length,98);for(const d of CMS_GUIDE_SEEDS)assert.deepEqual(parseCmsGuide(d),d);
  const d=ready(CMS_GUIDE_SEEDS[0]);assert.deepEqual(cmsPublishIssues(d,"2026-11-11"),[]);assert.ok(cmsPublishIssues({...d,reviewedAt:"2027-01-01"},"2026-11-11").length);
  for(const patch of [{id:"house:../../private"},{reviewedAt:"2026-02-30"},{steps:[{id:"one",text:"x"},{id:"one",text:"y"}]},{sources:[{title:"x",url:"javascript:alert(1)",note:""}]}])assert.equal(parseCmsGuide({...d,...patch}),null);
  assert.notEqual(cmsStepKey("one","old"),cmsStepKey("one","new"));assert.equal(parseCmsGuide({...d,privateNote:"secret"}).privateNote,undefined);

@@ -3,10 +3,11 @@
 import { HEALTH_APPS, HEALTH_GUIDES } from '../content/health-catalog';
 import { QUICK_FIXES } from '../content/quick-fixes';
 import { LIBRARY } from '../content/library-articles';
+import { GUIDES } from '../content/guides';
 import { APP_QUICK_ACTIONS } from './app-quick-actions';
 import { INCIDENT_SEARCH_TOOLS } from './incident-search';
 import { AREAS } from './self-score';
-import { PLAY_RECORDS_APP, isPlayEdition, playKeepsArticle, playKeepsFix, playKeepsGuide, playKeepsHealthTool, setStoreEdition, type StoreEdition } from './store-edition';
+import { PLAY_RECORDS_APP, isPlayEdition, playKeepsArticle, playKeepsExploreGuide, playKeepsFix, playKeepsGuide, playKeepsHealthTool, setStoreEdition, type StoreEdition } from './store-edition';
 
 function keepOnly<T>(list: T[], keep: (item: T) => boolean) { const kept = list.filter(keep); list.splice(0, list.length, ...kept); }
 
@@ -20,6 +21,7 @@ export function configureStoreEdition(next: StoreEdition) {
   for (const guide of HEALTH_GUIDES) if (!playKeepsHealthTool(guide.tool)) guide.tool = 'daily';
   keepOnly(QUICK_FIXES, fix => playKeepsFix(fix.ref));
   keepOnly(LIBRARY, article => playKeepsArticle(article.id));
+  keepOnly(GUIDES, guide => playKeepsExploreGuide(guide.id));
   keepOnly(APP_QUICK_ACTIONS.health, action => action.id === 'daily');
   const tool = INCIDENT_SEARCH_TOOLS.find(t => t.id === 'health') as { description: string; keywords: string[] } | undefined;
   if (tool) { tool.description = 'Nhịp sống, cân nặng và giấc ngủ.'; tool.keywords = tool.keywords.filter(k => !['triệu chứng', 'đi khám', 'bảo hiểm y tế'].includes(k)); }

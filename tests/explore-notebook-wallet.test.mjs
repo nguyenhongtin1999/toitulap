@@ -182,7 +182,9 @@ test('Cẩm nang: trang chi tiết kiểu giấy nhớ (mẫu 27.2, giấy nhớ
   assert.match(lib,/gd-page gn-tone-\$\{tone\}/,'màu theo nhóm của bài');
   assert.match(lib,/<CollectionSaveButton compact source=\{\{kind:"guide"/,'giữ nút Bộ sưu tập');
   assert.match(lib,/aria-label=\{saved\?'Bỏ lưu hướng dẫn':'Lưu hướng dẫn'\}/,'giữ nút Lưu');
-  assert.match(lib,/<section className="gd-quick"[^>]*><span className="gd-tape" aria-hidden="true"\/><h3 id="gd-quick-title">Hiểu nhanh<\/h3>/);
+  assert.match(lib,/<section className="gd-quick" aria-labelledby="gd-quick-title"><h3 id="gd-quick-title">Hiểu nhanh<\/h3>/,'Hiểu nhanh không có miếng dán');
+  assert.match(lib,/<section className="gd-example" aria-labelledby="gd-example-title"><div className="gd-example-head">/,'Ví dụ mẫu không có miếng dán');
+  assert.equal((lib.match(/className="gd-tape"/g)||[]).length,1,'chỉ giấy nhớ từng bước còn băng dính');
   assert.match(lib,/className=\{`gd-note gd-c\$\{n%4\}`\} aria-pressed=\{on\} onClick=\{\(\)=>toggleCheck\(String\(n\)\)\}/,'mỗi bước là một tờ giấy nhớ bấm để tích');
   assert.match(lib,/\{doneSteps\}\/\{guide\.steps\.length\} bước/);
   assert.match(lib,/Dấu tích giúp bạn tiếp tục\. Không tự tạo việc hoặc tính thành tích\./);
@@ -192,6 +194,46 @@ test('Cẩm nang: trang chi tiết kiểu giấy nhớ (mẫu 27.2, giấy nhớ
   assert.doesNotMatch(css.match(/\.gd-board \{[^}]*\}/)[0],/radial-gradient|background/);
   for(const n of [0,1,2,3])assert.match(css,new RegExp(`\\.gd-c${n} \\{ --note: #[0-9a-f]{6}; --note-ink: #[0-9a-f]{6}; --gn-tape: rgba`),`màu giấy ${n} có băng dính cùng màu`);
   assert.match(css,/\[data-theme="dark"\] \.gd-c0 \{ --note: #342c55; --note-ink: #e1d7ff; \}/,'giấy nhớ tông trầm khi tối');
-  assert.match(css,/\.gd-notes > \.gd-note:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1;/,'bài 3 bước: tờ cuối trải hết hàng');
+  assert.match(css,/\.gd-notes \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/,'mỗi tờ giấy nhớ một hàng để đọc được cách làm');
   assert.match(css,/\.gd-page \.life-caution > summary::-webkit-details-marker \{ display: none; \}/,'mũi tên của Điều cần lưu ý không lòi ra mép trái');
+});
+
+test('Cẩm nang 14/12/2026: mỗi bài có cách làm từng bước, mẹo hay, lỗi hay gặp, ví dụ mẫu; bài mới về Sức khoẻ, An toàn, Giấy tờ', async () => {
+  const {GUIDES}=await import('../content/guides.ts');
+  assert.equal(GUIDES.length,33);
+  assert.equal(new Set(GUIDES.map(g=>g.id)).size,33);
+  for(const g of GUIDES){
+    assert.equal(g.how.length,g.steps.length,g.sourceId+': mỗi bước một đoạn cách làm');
+    assert.ok(g.steps.length>=4&&g.steps.length<=5,g.sourceId);
+    for(const step of g.steps)assert.ok([...step].length<=40,g.sourceId+': tên bước ngắn để vừa tờ giấy nhớ');
+    for(const how of g.how)assert.ok(how.length>=30&&how.length<=200,g.sourceId+': cách làm 1–2 câu');
+    assert.equal(g.tips.length,3,g.sourceId);assert.equal(g.mistakes.length,3,g.sourceId);
+    assert.ok(g.example?.title&&g.example.text.length>40,g.sourceId+': có ví dụ mẫu');
+    assert.equal(g.reviewedAt,'2026-12-14');
+    for(const r of g.refs??[])assert.match(r.url,/^https:\/\//);
+  }
+  const cats=new Set(GUIDES.map(g=>g.category));
+  for(const c of ['Sức khoẻ','An toàn','Giấy tờ'])assert.ok(cats.has(c),c);
+  for(const gone of ['Chi tiêu','Nhịp sống','Di chuyển','Nhớ và chuẩn bị'])assert.ok(!cats.has(gone),'gộp chủ đề trùng: '+gone);
+  const by=id=>GUIDES.find(g=>g.sourceId===id);
+  // Số khẩn cấp, cư trú, căn cước, phòng cháy và sốt xuất huyết có nguồn đối chiếu năm 2026.
+  for(const id of ['HEALTH-01','SAFE-01','SAFE-02','SAFE-03','DOC-01','DOC-03'])assert.ok(by(id).refs?.length>=1,id+' có nguồn');
+  assert.match(by('SAFE-03').summary.join(' '),/Từ 1\/11\/2026, gọi 113 cũng được chuyển đến nhân viên y tế/);
+  assert.match(by('DOC-01').how.join(' '),/3 ngày làm việc/);assert.match(by('DOC-01').how.join(' '),/tối đa 2 năm/);
+  assert.match(by('SAFE-02').how.join(' '),/LD số_điện_thoại nội_dung gửi 156 hoặc 5656/);
+  assert.match(by('HEALTH-01').mistakes.join(' '),/aspirin hoặc ibuprofen/);
+  for(const g of GUIDES)assert.doesNotMatch(JSON.stringify(g),/liều \d|\d+ ?mg\b/,g.sourceId+': không ghi liều thuốc');
+  const lib=read('components/guide-library.tsx'),css=read('app/guide-notebook.css'),note=read('components/guide-note.tsx');
+  assert.match(lib,/<span className="gd-note-body"><span className="gd-step">\{step\}<\/span>\{guide\.how\?\.\[n\]&&<span className="gd-how">/);
+  assert.match(lib,/<h3 id="gd-example-title">Ví dụ mẫu<\/h3><button type="button" className="gd-copy"/);
+  assert.match(lib,/navigator\.clipboard\.writeText\(text\)/);
+  assert.match(lib,/Mẹo hay<\/h3>/);assert.match(lib,/Lỗi hay gặp<\/h3>/);
+  assert.match(lib,/<details className="life-details gd-refs"><summary>Nguồn tham khảo<\/summary>/);
+  assert.match(lib,/rel="noopener noreferrer"/);
+  assert.match(note,/category==='Sức khoẻ'\|\|category==='Sức khỏe'\?'care':category==='An toàn'\?'safe':category==='Giấy tờ'\?'docs'/);
+  for(const tone of ['care','safe','docs']){
+    assert.match(css,new RegExp(`^\\.gn-tone-${tone} \\{ --gn-soft: #[0-9a-f]{6};`,'m'),tone);
+    assert.match(css,new RegExp(`\\[data-theme="dark"\\] \\.gn-tone-${tone} \\{`),tone+' tối');
+  }
+  assert.doesNotMatch(css,/translateY/);
 });

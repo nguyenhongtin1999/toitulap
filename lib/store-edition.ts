@@ -14,6 +14,8 @@ export const PLAY_METRIC_TYPES = ['weight'] as const;
 export const PLAY_HEALTH_GUIDES = ['sleep', 'move', 'food'] as const;
 export const PLAY_HIDDEN_FIXES = ['R09-04', 'R11-03'] as const;
 export const PLAY_HIDDEN_ARTICLES = ['the-khan-cap', 'uong-thuoc-dung-buoi', 'lich-kham-dinh-ky'] as const;
+// Cẩm nang guides about symptoms, medicines and first aid belong to Google's "Y tế" group, so the Play edition leaves them out.
+export const PLAY_HIDDEN_EXPLORE_GUIDES = ['cnt_health_sick_alone_v1', 'cnt_health_first_aid_kit_v1'] as const;
 export const PLAY_RECORDS_APP = { title: 'Cân nặng & giấc ngủ', note: 'Ghi cân nặng, giấc ngủ, nước' };
 
 const has = (list: readonly string[], value: string) => list.includes(value);
@@ -21,3 +23,4 @@ export const playKeepsHealthTool = (id: string) => has(PLAY_HEALTH_TOOLS, id);
 export const playKeepsGuide = (id: string) => has(PLAY_HEALTH_GUIDES, id);
 export const playKeepsFix = (ref: string) => !has(PLAY_HIDDEN_FIXES, ref);
 export const playKeepsArticle = (id: string) => !has(PLAY_HIDDEN_ARTICLES, id);
+export const playKeepsExploreGuide = (id: string) => !has(PLAY_HIDDEN_EXPLORE_GUIDES, id);

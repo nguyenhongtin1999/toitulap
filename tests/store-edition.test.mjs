@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {HEALTH_APPS, HEALTH_GUIDES} from '../content/health-catalog.ts';
 import {QUICK_FIXES} from '../content/quick-fixes.ts';
 import {LIBRARY} from '../content/library-articles.ts';
-import {isPlayEdition, playKeepsArticle, playKeepsFix, playKeepsGuide, playKeepsHealthTool, setStoreEdition} from '../lib/store-edition.ts';
+import {GUIDES} from '../content/guides.ts';
+import {isPlayEdition, playKeepsArticle, playKeepsExploreGuide, playKeepsFix, playKeepsGuide, playKeepsHealthTool, setStoreEdition} from '../lib/store-edition.ts';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -16,6 +17,9 @@ test('bản Google Play chỉ giữ công cụ nhóm Sức khoẻ & thể chất
   assert.ok(hiddenFixes.some(t => /thuốc/.test(t)) && hiddenFixes.some(t => /khám/.test(t)));
   assert.deepEqual(LIBRARY.filter(a => !playKeepsArticle(a.id)).map(a => a.id).sort(), ['lich-kham-dinh-ky', 'the-khan-cap', 'uong-thuoc-dung-buoi']);
   for (const fix of QUICK_FIXES.filter(f => f.app === 'health' && playKeepsFix(f.ref))) assert.doesNotMatch(fix.title, /thuốc|khám/i);
+  // Cẩm nang: bài về triệu chứng, thuốc và sơ cứu thuộc nhóm Y tế nên bản Google Play bỏ đi; bài an toàn, giấy tờ vẫn giữ.
+  assert.deepEqual(GUIDES.filter(g => !playKeepsExploreGuide(g.id)).map(g => g.sourceId).sort(), ['HEALTH-01', 'HEALTH-02']);
+  assert.ok(GUIDES.filter(g => playKeepsExploreGuide(g.id)).some(g => g.sourceId === 'SAFE-03'));
 });
 
 test('mặc định là bản đầy đủ; chỉ Android bật bản Google Play', () => {
@@ -33,7 +37,7 @@ test('Sức khoẻ bản Google Play: ba công cụ, nút gọi 115, không mở
   assert.match(ui, /view==='home'&&play\?playHome/);
   assert.match(ui, /play\?<button type="button" aria-label="Gọi cấp cứu 115" onClick=\{call115\}>/);
   const apply = read('lib/store-edition-apply.ts');
-  for (const list of ['HEALTH_APPS', 'HEALTH_GUIDES', 'QUICK_FIXES', 'LIBRARY', 'APP_QUICK_ACTIONS.health']) assert.ok(apply.includes(`keepOnly(${list}`), list);
+  for (const list of ['HEALTH_APPS', 'HEALTH_GUIDES', 'QUICK_FIXES', 'LIBRARY', 'GUIDES', 'APP_QUICK_ACTIONS.health']) assert.ok(apply.includes(`keepOnly(${list}`), list);
   const records = read('components/health-records.tsx');
   assert.match(records, /PLAY_RECORD_TABS/);
   assert.match(records, /\{!play && <button type="button" className="life-secondary" onClick=\{\(\) => setSummary\(true\)\}>/);

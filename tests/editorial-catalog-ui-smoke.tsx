@@ -96,13 +96,13 @@ await setQuery("");
 await click(button("Cẩm nang", ".ce-catalog-areas button"));
 assert.equal(scope().querySelectorAll(".ce-catalog-location select option").length, 4);
 let guideCount = 0;
-for (const [area, expected] of [["house", 24], ["clothing", 20], ["meal", 21], ["explore", 25]] as const) {
+for (const [area, expected] of [["house", 24], ["clothing", 20], ["meal", 21], ["explore", 33]] as const) {
   await change(node(".ce-catalog-location select"), area);
   assert.equal(node(".ce-catalog-grid").getAttribute("data-catalog-area"), area);
   assert.equal(tiles().length, expected);
   guideCount += expected;
 }
-assert.equal(guideCount + 33 + 4, 127, "The two-level navigation still reaches the complete existing catalogue");
+assert.equal(guideCount + 33 + 4, 135, "The two-level navigation still reaches the complete existing catalogue");
 await change(node(".ce-catalog-location select"), "house");
 await click(button("Thẻ gợi ý", ".ce-catalog-areas button"));
 assert.ok(node(".ce-catalog-location output").textContent?.includes("Giặt đồ"));
@@ -177,10 +177,10 @@ assert.equal(held.length, 1);
 assert.ok(node(".ce-catalog-sync").textContent?.includes("Đang tải"));
 await click(button("Cẩm nang", ".ce-catalog-areas button"));
 assert.equal(node(".ce-catalog-grid").getAttribute("data-catalog-area"), "explore");
-assert.equal(tiles().length, 25);
+assert.equal(tiles().length, 33);
 assert.equal(held[0].signal?.aborted, true);
 await React.act(async () => held[0].resolve(Response.json(index("apps"))));
-assert.equal(tiles().length, 25, "A late response from another area cannot replace the active catalogue");
+assert.equal(tiles().length, 33, "A late response from another area cannot replace the active catalogue");
 await click(button("Thư viện ứng dụng", ".ce-catalog-areas button"));
 assert.equal(held.length, 2);
 await React.act(async () => root.unmount());

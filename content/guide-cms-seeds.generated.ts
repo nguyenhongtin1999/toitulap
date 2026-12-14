@@ -6,36 +6,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Dành 10 phút cho một góc",
     "category": "Nhà ở",
-    "description": "Chọn một vùng nhỏ trong tầm tay.",
+    "description": "Chọn một vùng nhỏ bạn dùng hằng ngày: mặt bàn, đầu giường hoặc kệ cạnh cửa.",
     "duration": "10 phút",
     "intro": [
-      "Chọn một vùng nhỏ trong tầm tay.",
-      "Chia đồ thành giữ ở đây, mang đi và bỏ.",
-      "Dừng khi vùng đó dùng được."
+      "Chọn một vùng nhỏ bạn dùng hằng ngày: mặt bàn, đầu giường hoặc kệ cạnh cửa.",
+      "Hẹn giờ 10 phút; hết giờ thì dừng, kể cả khi chưa xong.",
+      "Mục tiêu là dùng được ngay, không cần đẹp như ảnh trên mạng."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Chụp một ảnh trước và sau; nhìn lại sẽ thấy 10 phút làm được nhiều hơn bạn nghĩ.\n• Bật một bài nhạc dài khoảng 10 phút thay cho đồng hồ để bớt nặng nề.\n• Để cố định một giỏ “đồ sai chỗ”; cuối ngày cất một lượt."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Kéo hết đồ ra sàn rồi hết sức, để lại chỗ còn bừa hơn lúc đầu.\n• Dừng lại đọc giấy tờ cũ hoặc xem ảnh trong lúc dọn.\n• Mua hộp đựng trước khi biết mình cần cất bao nhiêu đồ."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: 10 phút cho bàn làm việc",
+        "text": "Phút 0–2: gom rác, mang cốc bẩn ra bếp\nPhút 2–5: sách vở, dây sạc, giấy tờ vào giỏ\nPhút 5–7: lau mặt bàn\nPhút 7–10: đặt lại laptop, đèn, một cây bút; còn lại cho vào ngăn kéo"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Gom rác trong vùng đã chọn"
+        "text": "Chọn góc và hẹn giờ 10 phút\nChọn vùng rộng cỡ một mặt bàn, nơi bạn dùng nhiều nhất. Hẹn giờ để biết việc này có điểm kết thúc."
       },
       {
         "id": "step_1",
-        "text": "Đưa đồ sai chỗ vào một giỏ"
+        "text": "Gom rác trước\nCầm một túi rác đi một vòng: vỏ hộp, giấy, hóa đơn cũ. Bỏ rác nhanh nhất và thấy khác biệt rõ nhất."
       },
       {
         "id": "step_2",
-        "text": "Lau nhanh vùng cần dùng"
+        "text": "Bỏ đồ sai chỗ vào một giỏ\nMón nào thuộc chỗ khác thì bỏ vào một giỏ, chưa cần mang đi cất. Cất từng món sẽ khiến bạn đi lòng vòng và hết giờ."
       },
       {
         "id": "step_3",
-        "text": "Đặt lại những món cần thiết"
+        "text": "Lau mặt phẳng\nKhi mặt bàn đã trống, lau nhanh bằng khăn ẩm. Một mặt phẳng sạch làm cả góc trông gọn hẳn."
+      },
+      {
+        "id": "step_4",
+        "text": "Đặt lại món dùng hằng ngày\nChỉ đặt lại thứ dùng mỗi ngày. Món ít dùng cho vào ngăn kéo hoặc hộp."
       }
     ],
     "checklist": [],
-    "caution": "Không mở rộng thành dọn cả phòng.",
-    "light": "Chỉ cất ba món trên mặt bàn.",
-    "outcome": "Có một khoảng trống dùng được; không cần hoàn hảo.",
+    "caution": "Giữ phạm vi một góc, không mở rộng thành dọn cả phòng. Nếu gặp nấm mốc, côn trùng hoặc dây điện hở, dừng lại và xử lý riêng.",
+    "light": "Chỉ bỏ rác và cất ba món trên mặt bàn.",
+    "outcome": "Có một khoảng trống dùng được ngay; không cần hoàn hảo.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -43,7 +63,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-29",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -52,36 +72,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Tạo chỗ cố định cho chìa khóa và giấy tờ",
     "category": "Nhà ở",
-    "description": "Chọn chỗ gần lối ra nhưng không lộ từ bên ngoài.",
-    "duration": "7 phút",
+    "description": "Chọn một chỗ gần cửa ra vào nhưng không nhìn thấy từ bên ngoài.",
+    "duration": "15 phút",
     "intro": [
-      "Chọn chỗ gần lối ra nhưng không lộ từ bên ngoài.",
-      "Mỗi nhóm đồ có một vị trí nhỏ.",
-      "Không để số hoặc ảnh giấy tờ hiển thị công khai."
+      "Chọn một chỗ gần cửa ra vào nhưng không nhìn thấy từ bên ngoài.",
+      "Mỗi món có một vị trí riêng: chìa khóa, ví, tai nghe, thẻ gửi xe.",
+      "Về nhà là đặt ngay vào chỗ đó; sau vài tuần sẽ thành phản xạ."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Làm thêm một chìa dự phòng và gửi người bạn tin, đừng giấu dưới thảm.\n• Gắn thẻ định vị Bluetooth vào chùm chìa khóa nếu bạn hay quên.\n• Đặt khay ngang tầm tay để không phải cúi."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Chọn chỗ đẹp nhưng không nằm trên đường đi, nên chẳng bao giờ dùng.\n• Treo chìa khóa sát cửa, người ngoài thò tay qua khe là lấy được.\n• Dồn cả căn cước, sổ tiết kiệm, hợp đồng vào túi mang theo hằng ngày."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Bố trí một kệ cạnh cửa",
+        "text": "Móc trên: chìa nhà, chìa xe\nKhay giữa: ví, tai nghe, thẻ gửi xe\nTúi treo: khẩu trang, sạc dự phòng, ô gấp\nGiấy tờ gốc: cất trong tủ, không để ở đây"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn một mặt phẳng hoặc móc phù hợp"
+        "text": "Chọn vị trí gần cửa\nChọn mặt tủ, kệ nhỏ hoặc mảng tường cạnh cửa, nơi bạn đi qua mỗi lần ra vào. Tránh chỗ người ngoài nhìn thấy qua cửa sổ hoặc khe cửa."
       },
       {
         "id": "step_1",
-        "text": "Đặt khay hoặc móc chìa khóa"
+        "text": "Đặt khay và móc treo\nMột khay nhỏ cho ví và tai nghe, một móc cho chìa khóa. Đĩa nhỏ hay hộp bánh cũ cũng dùng được."
       },
       {
         "id": "step_2",
-        "text": "Tạo túi riêng cho đồ cần mang"
+        "text": "Làm một túi “mang theo”\nTúi nhỏ đựng thứ hay quên: khẩu trang, sạc dự phòng, ô gấp. Sáng ra chỉ cần cầm túi."
       },
       {
         "id": "step_3",
-        "text": "Kiểm tra không cản lối đi, không dễ bị lấy từ ngoài"
+        "text": "Kiểm tra lối đi và an toàn\nKhay không cản cửa. Chìa khóa không treo sát cửa đến mức thò tay qua khe là lấy được."
+      },
+      {
+        "id": "step_4",
+        "text": "Tập thói quen “về là đặt”\nHai tuần đầu, dán một mẩu giấy nhắc ở chỗ đó. Về nhà, đặt đồ xuống trước khi làm việc khác."
       }
     ],
     "checklist": [],
-    "caution": "Không gom toàn bộ giấy tờ quan trọng vào một túi mang theo.",
-    "light": "Chỉ cố định vị trí chìa khóa.",
-    "outcome": "Biết đặt và lấy chìa khóa ở đâu.",
+    "caution": "Giấy tờ gốc quan trọng như căn cước, hộ chiếu, hợp đồng nên cất trong tủ có khóa, không để ở khay ra vào. Không ghi địa chỉ nhà lên chùm chìa khóa.",
+    "light": "Chỉ chọn một móc cố định cho chìa khóa.",
+    "outcome": "Bạn biết đặt và lấy chìa khóa ở đâu mà không phải tìm.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -89,7 +129,88 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_safety_room_fire_v1",
+    "area": "explore",
+    "title": "Phòng cháy trong phòng trọ: điện, gas và sạc xe",
+    "category": "An toàn",
+    "description": "Nguy cơ cháy trong phòng trọ thường đến từ điện, gas và việc sạc pin.",
+    "duration": "15 phút",
+    "intro": [
+      "Nguy cơ cháy trong phòng trọ thường đến từ điện, gas và việc sạc pin.",
+      "Không sạc xe điện, pin dự phòng qua đêm khi không có người trông.",
+      "Biết đường thoát và số 114 trước khi cần đến."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Lắp một đầu báo khói dùng pin trong phòng; cảnh báo sớm vài phút là đủ để thoát.\n• Rút sạc khỏi ổ khi pin đã đầy.\n• Khi có cháy: bò thấp dưới khói, sờ tay nắm cửa trước khi mở, không dùng thang máy."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Sạc xe điện trong phòng ngủ hoặc ngay lối thoát duy nhất.\n• Bật đèn, bật quạt để kiểm tra khi ngửi thấy mùi gas.\n• Quay lại lấy đồ khi đám cháy đã lan."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Khi ngửi thấy mùi gas",
+        "text": "1. Bình tĩnh, báo người xung quanh\n2. Che mũi bằng khăn ướt, khóa van bình gas\n3. Mở cửa sổ, cửa ra vào\n4. Không bật hay tắt công tắc, quạt; không dùng lửa hay điện thoại trong phòng\n5. Ra chỗ an toàn rồi mới gọi 114 và đại lý gas\n6. Chỉ quay vào khi đã được xác nhận an toàn"
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Kiểm tra ổ cắm và dây điện\nTìm ổ cắm lỏng, nóng, cháy xém hoặc dây nứt vỏ rồi báo chủ nhà sửa. Không cắm nhiều thiết bị công suất lớn vào cùng một ổ nối."
+      },
+      {
+        "id": "step_1",
+        "text": "Sạc xe và pin an toàn\nDùng đúng bộ sạc của xe, chờ pin nguội khoảng 20 phút sau khi chạy rồi mới sạc. Không sạc qua đêm khi không có ai trông."
+      },
+      {
+        "id": "step_2",
+        "text": "Dùng gas đúng cách\nĐặt bình gas đứng, nơi thoáng, cách bếp ít nhất 1,5 m. Nấu xong khóa van bình trước rồi mới tắt bếp."
+      },
+      {
+        "id": "step_3",
+        "text": "Đi thử đường thoát nạn\nĐi từ phòng ra ngoài theo cầu thang, cửa thoát. Để chìa khóa ở chỗ cố định, lấy được cả khi mất điện."
+      },
+      {
+        "id": "step_4",
+        "text": "Chuẩn bị đồ thoát nạn\nĐể sẵn đèn pin và một chiếc khăn gần cửa. Hỏi chủ nhà chỗ đặt bình chữa cháy và cầu dao tổng."
+      }
+    ],
+    "checklist": [],
+    "caution": "Khi có cháy, ưu tiên thoát ra ngoài rồi gọi 114. Không tự chữa cháy khi lửa đã lớn hoặc khói dày. Sửa điện, gas phải do người có chuyên môn làm.",
+    "light": "Tối nay rút sạc khi pin đầy, không để qua đêm.",
+    "outcome": "Bạn biết đường thoát, cách xử lý khi có mùi gas và không còn sạc qua đêm.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      },
+      {
+        "title": "Cục Cảnh sát PCCC và CNCH khuyến cáo an toàn khi dùng gas (LSVN, 26/11/2026)",
+        "url": "https://lsvn.vn/cuc-canh-sat-pccc-va-cnch-khuyen-cao-an-toan-trong-su-dung-gas-a183076.html",
+        "note": ""
+      },
+      {
+        "title": "Cảnh sát PCCC: không sạc xe điện, pin dự phòng qua đêm khi không có người trông (Báo Lào Cai)",
+        "url": "https://baolaocai.vn/lien-tiep-xay-ra-chay-chung-cu-canh-sat-pccc-ra-canh-bao-quan-trong-post909795.html",
+        "note": ""
+      },
+      {
+        "title": "Cục Cảnh sát PCCC: chờ pin nguội khoảng 20 phút rồi mới sạc (VOV)",
+        "url": "https://vov.vn/tin-nong/nong-24h-cuu-chu-tich-da-nang-phu-nhan-toi-danh-noi-khong-co-thuc-quyen-1045610.vov",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -98,36 +219,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Lập danh sách mua đồ cho ba ngày",
     "category": "Bữa ăn",
-    "description": "Chọn số bữa thực sự ăn ở nhà.",
-    "duration": "5 phút",
+    "description": "Đếm số bữa thực sự ăn ở nhà trong ba ngày tới.",
+    "duration": "10 phút",
     "intro": [
-      "Chọn số bữa thực sự ăn ở nhà.",
-      "Dùng chung nguyên liệu cho vài món đơn giản.",
-      "Bắt đầu với lượng dùng trong 1–3 ngày."
+      "Đếm số bữa thực sự ăn ở nhà trong ba ngày tới.",
+      "Chọn 2–3 món dùng chung nguyên liệu để mua ít mà nấu được nhiều.",
+      "Mở tủ lạnh trước khi viết để không mua trùng."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Rau ăn lá chỉ mua đủ 1–2 ngày; cà rốt, bí, khoai giữ được lâu hơn.\n• Ghi lượng cụ thể như “300 g thịt”, “1 bó rau” thay vì chỉ ghi tên.\n• Chụp ảnh tủ lạnh trước khi đi để xem lại khi đứng ở quầy."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Đi chợ lúc đói và mua theo cảm hứng.\n• Lên bảy món khác nhau cho ba ngày, dư nguyên liệu lẻ.\n• Quên gia vị cơ bản, về nhà mới biết đã hết."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Danh sách cho 4 bữa ở nhà",
+        "text": "Rau quả: 1 bó cải, 3 quả cà chua, 2 củ cà rốt\nThịt cá: 300 g thịt băm, 1 vỉ trứng\nĐồ khô: 1 gói mì dự phòng\nĐã có: gạo, dầu ăn, nước mắm\nMón: canh cải thịt băm, thịt rang cà chua, trứng chiên, mì trứng"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Kiểm tra đồ và dụng cụ đang có"
+        "text": "Đếm số bữa ăn ở nhà\nGhi rõ bữa nào ăn ngoài, bữa nào mang cơm. Ba ngày thường chỉ còn 3–5 bữa cần nấu."
       },
       {
         "id": "step_1",
-        "text": "Chọn một món phù hợp với thời gian nấu"
+        "text": "Kiểm tra tủ lạnh và kệ bếp\nGhi món sắp hết hạn để nấu trước. Xem lại gạo, dầu ăn, nước mắm, trứng."
       },
       {
         "id": "step_2",
-        "text": "Chọn nguyên liệu chính, rau/quả và món dự phòng"
+        "text": "Chọn món dùng chung nguyên liệu\nVí dụ một khay thịt băm: hôm đầu nấu canh, hôm sau rang cà chua. Rau ăn lá dùng trước, củ quả để sau."
       },
       {
         "id": "step_3",
-        "text": "Gộp món trùng, ghi lượng cần mua"
+        "text": "Viết danh sách theo khu\nGom theo nhóm: rau quả, thịt cá, đồ khô. Đi chợ hay siêu thị đều nhanh hơn, ít quên hơn."
+      },
+      {
+        "id": "step_4",
+        "text": "Thêm một món dự phòng\nTrứng, mì hoặc đồ hộp cho hôm mệt không muốn nấu, để không phải gọi đồ ăn ngoài."
       }
     ],
     "checklist": [],
-    "caution": "Tự kiểm tra dị ứng và nhu cầu ăn uống; app không khẳng định giá thị trường.",
-    "light": "Chỉ chuẩn bị cho một ngày.",
-    "outcome": "Một danh sách bạn có thể sửa và mang đi mua.",
+    "caution": "Tự kiểm tra dị ứng và nhu cầu ăn uống của bạn. Thịt cá tươi nên cất tủ lạnh ngay khi về. App không báo giá thị trường.",
+    "light": "Chỉ chuẩn bị cho bữa tối mai.",
+    "outcome": "Có một danh sách đủ cho các bữa đã chọn, mang đi mua được ngay.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -135,7 +276,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -144,36 +285,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Dành 10 phút cho góc bếp",
     "category": "Bữa ăn",
-    "description": "Bỏ rác và cất thức ăn trước.",
+    "description": "Bỏ rác và cất đồ ăn trước, vì đó là thứ dễ gây mùi nhất.",
     "duration": "10 phút",
     "intro": [
-      "Bỏ rác và cất thức ăn trước.",
-      "Gom đồ bẩn về một chỗ.",
-      "Chỉ làm sạch vùng cần dùng cho bữa sau."
+      "Bỏ rác và cất đồ ăn trước, vì đó là thứ dễ gây mùi nhất.",
+      "Gom chén bát bẩn về bồn rửa, để dao sắc riêng.",
+      "Chỉ lau vùng sẽ dùng cho bữa sau."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Rửa chảo khi còn ấm (không nóng bỏng), vết bám trôi nhanh hơn.\n• Để khăn lau và nước rửa chén ngay cạnh bồn, không phải đi tìm.\n• Đổ rác bếp mỗi tối dù túi chưa đầy, tránh kiến và gián."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Trộn nước tẩy javel với chất tẩy có axit hoặc amoniac, có thể sinh khí độc.\n• Thả dao vào chậu nước đục, thò tay vào dễ bị đứt.\n• Để đồ ăn thừa ở nhiệt độ phòng qua đêm."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Thứ tự 10 phút sau bữa tối",
+        "text": "1. Cất đồ ăn thừa vào hộp, bỏ tủ lạnh\n2. Buộc túi rác, để ở cửa\n3. Ngâm nồi, xếp chén vào bồn\n4. Lau bếp và thớt\n5. Rửa ly, chén nếu còn giờ"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Bỏ rác và cất thức ăn phù hợp"
+        "text": "Bỏ rác, cất đồ ăn thừa\nĐồ ăn còn dùng được cho vào hộp có nắp, cất tủ lạnh. Buộc túi rác có thức ăn mang ra ngoài."
       },
       {
         "id": "step_1",
-        "text": "Gom đồ cần rửa, để dao sắc riêng"
+        "text": "Gom chén bát về bồn rửa\nXếp theo loại: ly, chén, nồi. Ngâm nồi bám dính bằng nước ấm. Dao để riêng, không thả vào chậu nước."
       },
       {
         "id": "step_2",
-        "text": "Lau vùng chuẩn bị và mặt bếp đã nguội"
+        "text": "Lau mặt bếp đã nguội\nLau từ chỗ sạch đến chỗ bẩn, gom vụn về một phía. Bếp còn nóng thì để lần sau."
       },
       {
         "id": "step_3",
-        "text": "Dừng, để việc còn lại cho lần sau"
+        "text": "Rửa nhanh hoặc xếp gọn\nCòn thời gian thì rửa ly và chén trước vì nhanh nhất. Không kịp thì xếp gọn vào bồn."
+      },
+      {
+        "id": "step_4",
+        "text": "Dừng khi hết 10 phút\nBồn rửa và vùng chuẩn bị dùng được là đủ. Lau tủ, cọ bếp để buổi khác."
       }
     ],
     "checklist": [],
-    "caution": "Nếu có mùi gas, khói, chập điện hoặc hóa chất đổ, dừng dọn. Không trộn chất tẩy hoặc lau thiết bị còn nóng.",
-    "light": "Bỏ rác và làm trống một vùng.",
-    "outcome": "Bồn rửa và vùng chuẩn bị dùng được.",
+    "caution": "Nếu ngửi thấy mùi gas, thấy khói hoặc dây điện chập, dừng dọn và xử lý an toàn trước. Không trộn các loại chất tẩy, không lau thiết bị còn nóng hoặc đang cắm điện.",
+    "light": "Chỉ bỏ rác và làm trống bồn rửa.",
+    "outcome": "Bồn rửa và vùng chuẩn bị dùng được cho bữa sau.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -181,7 +342,83 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-29",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_health_sick_alone_v1",
+    "area": "explore",
+    "title": "Ốm một mình: tự chăm và biết lúc cần đi khám",
+    "category": "Sức khoẻ",
+    "description": "Khi ốm một mình, việc chính là nghỉ, uống đủ nước và theo dõi dấu hiệu.",
+    "duration": "5 phút chuẩn bị",
+    "intro": [
+      "Khi ốm một mình, việc chính là nghỉ, uống đủ nước và theo dõi dấu hiệu.",
+      "Báo cho một người biết bạn đang ốm để có người hỏi thăm.",
+      "Biết trước dấu hiệu phải đi khám ngay hoặc gọi cấp cứu."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Lưu sẵn địa chỉ phòng và số chủ nhà trong điện thoại, phòng khi cần người đến giúp.\n• Sốt cao thì gửi chìa dự phòng cho người tin cậy hoặc để họ biết cách vào phòng.\n• Vào mùa sốt xuất huyết, sốt cao đột ngột thì nên đi xét nghiệm sớm."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Thấy hết sốt là coi như khỏi; với sốt xuất huyết, giai đoạn nguy hiểm thường đến khi sốt giảm, khoảng ngày 3–7.\n• Tự dùng aspirin hoặc ibuprofen khi chưa loại trừ sốt xuất huyết.\n• Chờ quá lâu vì ngại đi khám một mình."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Dấu hiệu không được chờ",
+        "text": "Gọi cấp cứu (115 hoặc 113):\n• Khó thở, đau tức ngực\n• Lú lẫn, li bì, co giật, khó đánh thức\n• Méo miệng, yếu hoặc tê nửa người, nói khó\n• Tay chân lạnh ẩm, vã mồ hôi, choáng\n\nĐến cơ sở y tế ngay:\n• Sốt cao quá 3 ngày hoặc ngày càng mệt\n• Nôn nhiều, không uống được, rất ít đi tiểu\n• Đau bụng nhiều, chảy máu cam hoặc chân răng, phân đen\n• Sốt kèm cứng cổ hoặc nổi chấm đỏ dưới da"
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Báo một người tin cậy\nNhắn bạn bè hoặc người thân: bạn ốm, đang ở đâu, hẹn nhắn lại lúc mấy giờ. Đến giờ không thấy tin, họ biết cần hỏi thăm."
+      },
+      {
+        "id": "step_1",
+        "text": "Ghi lại triệu chứng\nGhi giờ bắt đầu sốt, nhiệt độ đo được, triệu chứng và thuốc đã dùng. Bác sĩ sẽ hỏi đúng những điều này."
+      },
+      {
+        "id": "step_2",
+        "text": "Uống nước, ăn nhẹ, nghỉ\nĐể chai nước cạnh giường, uống từng ngụm thường xuyên. Ăn cháo, súp, trái cây mềm; đặt đồ ăn giao tận nơi nếu cần."
+      },
+      {
+        "id": "step_3",
+        "text": "Dùng thuốc đúng hướng dẫn\nChỉ dùng thuốc quen dùng, theo đúng hướng dẫn trên hộp hoặc của dược sĩ, bác sĩ. Không tự dùng kháng sinh."
+      },
+      {
+        "id": "step_4",
+        "text": "Theo dõi dấu hiệu nguy hiểm\nĐọc danh sách ở phần Ví dụ mẫu. Có một dấu hiệu là đi khám hoặc gọi cấp cứu ngay, đừng chờ sáng mai."
+      }
+    ],
+    "checklist": [],
+    "caution": "Nội dung giúp bạn tự chăm sóc, không thay cho khám và chẩn đoán. Liều thuốc theo hướng dẫn trên nhãn hoặc của bác sĩ, dược sĩ. Có dấu hiệu nguy hiểm, gọi 115 hoặc 113.",
+    "light": "Nhắn một người: “Mình đang ốm, tối nay mình nhắn lại nhé.”",
+    "outcome": "Có người biết bạn đang ốm, và bạn biết khi nào phải đi khám.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      },
+      {
+        "title": "Thông tư 42/2026/TT-BYT: tiếp nhận yêu cầu cấp cứu qua 113 từ 1/11/2026",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/42-byt.signed.pdf",
+        "note": ""
+      },
+      {
+        "title": "Vinmec: khuyến cáo khi điều trị sốt xuất huyết tại nhà",
+        "url": "https://www.vinmec.com/vi/tin-tuc/thong-tin-suc-khoe/khuyen-cao-khi-dieu-tri-sot-xuat-huyet-tai-nha",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -190,36 +427,52 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Báo trễ có trách nhiệm",
     "category": "Công việc",
-    "description": "Báo trước khi người khác phải tự hỏi.",
-    "duration": "3 phút",
+    "description": "Báo ngay khi biết sẽ trễ, đừng đợi đến sát hạn.",
+    "duration": "5 phút",
     "intro": [
-      "Báo trước khi người khác phải tự hỏi.",
-      "Nói rõ phần bị chậm và tác động.",
-      "Đưa mốc mới thực tế hoặc xin chốt lại."
+      "Báo ngay khi biết sẽ trễ, đừng đợi đến sát hạn.",
+      "Nói rõ phần nào chậm, lý do một câu và ảnh hưởng ra sao.",
+      "Đưa mốc mới thực tế hoặc đề xuất cách xử lý khác."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Báo càng sớm, người khác càng có thời gian xoay xở.\n• Xin lỗi một câu là đủ; phần còn lại dành cho giải pháp.\n• Xong việc thì báo lại ngay để khép lại."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Im lặng đến hạn rồi mới báo.\n• Kể dài lý do cá nhân thay vì nói phương án.\n• Đưa mốc mới quá lạc quan rồi lại trễ."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Tin nhắn gửi trưởng nhóm",
+        "text": "Chào anh Minh, em báo sớm: báo cáo tháng sẽ trễ so với hạn 15h hôm nay. Phần số liệu đã xong, phần nhận xét em cần thêm khoảng nửa ngày vì dữ liệu kho về muộn.\nEm đề xuất gửi trước phần số liệu lúc 15h, phần nhận xét trước 10h sáng mai. Anh thấy vậy có ổn không ạ?"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Xác định phần đang chậm"
+        "text": "Xác định phần đang chậm\nViết cụ thể chậm cả việc hay một phần. “Số liệu xong, phần nhận xét còn thiếu” rõ hơn “em chưa xong”."
       },
       {
         "id": "step_1",
-        "text": "Kiểm tra mốc mới thực tế"
+        "text": "Ước mốc mới có dư phòng\nTính thời gian còn cần rồi cộng thêm khoảng một phần tư. Hứa sớm rồi trễ lần hai còn tệ hơn."
       },
       {
         "id": "step_2",
-        "text": "Nêu việc mình đang làm để giảm chậm"
+        "text": "Đề xuất phương án\nĐưa 1–2 lựa chọn: gửi trước phần đã xong, nhờ thêm người hoặc thu gọn phạm vi. Có lựa chọn thì người nhận quyết nhanh hơn."
       },
       {
         "id": "step_3",
-        "text": "Đọc lại rồi tự quyết định gửi"
+        "text": "Gửi ngắn gọn, đúng người\nGửi trực tiếp cho người cần biết, qua kênh họ hay đọc. Đọc lại một lần: không đổ lỗi, không giải thích dài."
       }
     ],
     "checklist": [],
-    "caution": "Tránh hứa mốc chưa chắc hoặc đổ lỗi; app không tự gửi.",
+    "caution": "Tránh hứa mốc chưa chắc hoặc đổ lỗi cho người khác. Bạn tự quyết định gửi; app không gửi thay.",
     "light": "Báo một phần đang chậm và xin chốt lại mốc.",
-    "outcome": "Có bản tin nhắn nói rõ tình trạng và bước tiếp theo.",
+    "outcome": "Có tin nhắn nói rõ tình trạng, mốc mới và bước tiếp theo.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -227,7 +480,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -236,36 +489,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Biến ghi chú họp thành ba hành động",
     "category": "Công việc",
-    "description": "Tách quyết định khỏi thông tin tham khảo.",
-    "duration": "5 phút",
+    "description": "Làm ngay sau buổi họp, khi bạn còn nhớ rõ.",
+    "duration": "10 phút",
     "intro": [
-      "Tách quyết định khỏi thông tin tham khảo.",
-      "Mỗi việc bắt đầu bằng một động từ.",
-      "Chỉ đưa việc của bạn vào Việc sau khi xác nhận."
+      "Làm ngay sau buổi họp, khi bạn còn nhớ rõ.",
+      "Tách ba loại: quyết định, việc cần làm, thông tin để biết.",
+      "Mỗi việc bắt đầu bằng động từ và có tiêu chí “xong”."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Gửi tóm tắt quyết định cho cả nhóm trong ngày để mọi người hiểu giống nhau.\n• Việc dưới 2 phút thì làm luôn, không cần ghi.\n• Hơn ba việc thì chọn ba việc quan trọng nhất trước."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Chép nguyên ghi chú họp vào danh sách việc.\n• Viết việc mơ hồ như “xem lại”, “tìm hiểu”.\n• Nhận thêm việc trong họp mà không hỏi ưu tiên so với việc đang làm."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Từ ghi chú đến ba việc",
+        "text": "Ghi chú: “Q: chốt ra mắt 20/1. T: khách cũ phản hồi tốt. V: Hà làm banner, mình lo email.”\n\nViệc của mình:\n1. Soạn email ra mắt — xong khi có bản nháp gửi chị Lan, trước thứ Năm\n2. Xin danh sách khách cũ từ Hà — xong khi có tệp\n3. Hẹn 15 phút duyệt email với chị Lan"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Đánh dấu quyết định cần làm"
+        "text": "Đánh dấu ba loại dòng\nĐọc lại ghi chú, đánh Q cho quyết định, V cho việc, T cho thông tin. Đa số sẽ là T, cứ để đó."
       },
       {
         "id": "step_1",
-        "text": "Rút ra tối đa ba hành động của mình"
+        "text": "Lọc việc của chính bạn\nChỉ giữ việc có tên bạn hoặc bạn đã nhận. Việc của người khác thì ghi tên họ, không tự ôm."
       },
       {
         "id": "step_2",
-        "text": "Ghi thế nào là đủ xong"
+        "text": "Viết lại bằng động từ\n“Ngân sách” thành “Gửi bảng ngân sách quý 1 cho chị Lan”. Động từ cho biết bắt đầu từ đâu."
       },
       {
         "id": "step_3",
-        "text": "Chỉ chọn hạn khi có thời hạn thực sự"
+        "text": "Ghi thế nào là xong\nThêm một vế như “đủ 3 phương án” hoặc “được chị Lan xác nhận”. Tiêu chí rõ giúp không làm quá tay."
+      },
+      {
+        "id": "step_4",
+        "text": "Chỉ đặt hạn khi có hạn thật\nHạn có người đang chờ thì ghi vào. Hạn tự đặt cho đẹp thường chỉ thành áp lực."
       }
     ],
     "checklist": [],
-    "caution": "Không biến mọi dòng ghi chú thành việc; không tự giao việc cho người khác.",
+    "caution": "Không biến mọi dòng ghi chú thành việc và không tự giao việc cho người khác. Việc chỉ vào danh sách khi bạn xác nhận.",
     "light": "Chọn một hành động quan trọng nhất.",
-    "outcome": "Có tối đa ba hành động được bạn lựa chọn.",
+    "outcome": "Có tối đa ba hành động rõ ràng, do bạn chọn.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -273,7 +546,88 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_papers_temporary_residence_v1",
+    "area": "explore",
+    "title": "Đăng ký tạm trú khi thuê phòng",
+    "category": "Giấy tờ",
+    "description": "Sống ở chỗ thuê ngoài xã, phường nơi thường trú từ 30 ngày trở lên thì phải đăng ký tạm trú.",
+    "duration": "20 phút",
+    "intro": [
+      "Sống ở chỗ thuê ngoài xã, phường nơi thường trú từ 30 ngày trở lên thì phải đăng ký tạm trú.",
+      "Làm được trên ứng dụng VNeID (tài khoản mức 2) hoặc tại Công an cấp xã nơi thuê.",
+      "Cần chủ nhà đồng ý và giấy tờ chứng minh chỗ ở, như hợp đồng thuê."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Hỏi chủ nhà trước khi ký hợp đồng: họ có hỗ trợ đăng ký tạm trú không.\n• Chụp hợp đồng thuê đủ các trang, rõ nét để đính kèm.\n• Chuyển sang chỗ ở mới thì đăng ký tạm trú lại tại nơi mới."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Nghĩ ở trọ thì không cần đăng ký.\n• Nộp qua đường link lạ hoặc thuê “dịch vụ làm hộ” trên mạng, lộ thông tin cá nhân.\n• Dùng mẫu tờ khai cũ; từ 1/7/2026, mẫu CT01 theo Thông tư 116/2026/TT-BCA."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Tin nhắn hỏi chủ nhà",
+        "text": "Cô ơi, cháu chuẩn bị đăng ký tạm trú cho phòng 302 trên VNeID. Cô giúp cháu xác nhận đồng ý cho cháu đăng ký (ký tờ khai hoặc xác nhận trên VNeID nếu hệ thống yêu cầu), và cho cháu xin ảnh hợp đồng bản cô giữ nếu cần nhé. Cháu cảm ơn cô."
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Kiểm tra bạn có cần đăng ký\nChuyển đến chỗ thuê ở xã, phường khác nơi thường trú và sống từ 30 ngày trở lên thì cần đăng ký. Hỏi chủ nhà xem đã đăng ký giúp chưa."
+      },
+      {
+        "id": "step_1",
+        "text": "Chuẩn bị giấy tờ\nHợp đồng thuê hoặc giấy tờ chứng minh chỗ ở hợp pháp, cùng sự đồng ý của chủ nhà. Giấy tờ đã có trên hệ thống dữ liệu thì không phải nộp lại."
+      },
+      {
+        "id": "step_2",
+        "text": "Nộp hồ sơ trên VNeID\nMở VNeID, chọn Thủ tục hành chính, Đăng ký tạm trú, tạo yêu cầu mới, khai nơi ở và đính kèm giấy tờ theo hướng dẫn. Chưa có VNeID mức 2 thì đến Công an cấp xã."
+      },
+      {
+        "id": "step_3",
+        "text": "Theo dõi kết quả\nHồ sơ đầy đủ được giải quyết trong 3 ngày làm việc. Kết quả báo qua VNeID hoặc tin nhắn; xem lại ở mục thông tin cư trú."
+      },
+      {
+        "id": "step_4",
+        "text": "Ghi hạn và gia hạn đúng lúc\nTạm trú có thời hạn tối đa 2 năm và gia hạn được nhiều lần. Ghi ngày hết hạn, làm gia hạn trước khi hết."
+      }
+    ],
+    "checklist": [],
+    "caution": "Thủ tục và biểu mẫu có thể thay đổi; làm theo hướng dẫn trên VNeID, Cổng Dịch vụ công hoặc của Công an cấp xã. Không đăng ký tạm trú theo quy định có thể bị xử phạt hành chính. Thông tin cập nhật đến 14/12/2026.",
+    "light": "Hỏi chủ nhà hôm nay: phòng mình đã đăng ký tạm trú chưa?",
+    "outcome": "Bạn đã nộp hồ sơ hoặc biết chính xác cần chuẩn bị gì.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      },
+      {
+        "title": "Điều kiện, hồ sơ, thủ tục đăng ký tạm trú theo Luật Cư trú (Thư viện Pháp luật)",
+        "url": "https://thuvienphapluat.vn/phap-luat/dieu-kien-dang-ky-tam-tru-ho-so-thu-tuc-dang-ky-tam-tru-596.html",
+        "note": ""
+      },
+      {
+        "title": "Hướng dẫn thủ tục đăng ký tạm trú tại Công an cấp xã (Báo Lào Cai)",
+        "url": "https://baolaocai.vn/huong-dan-thu-tuc-dang-ky-tam-tru-tai-cong-an-cap-xa-post912742.html",
+        "note": ""
+      },
+      {
+        "title": "Thông tư 116/2026/TT-BCA hướng dẫn Luật Cư trú, hiệu lực 1/7/2026 (LuatVietnam)",
+        "url": "https://luatvietnam.vn/tu-phap/thong-tu-116-2026-tt-bca-quy-dinh-chi-tiet-va-bien-phap-thi-hanh-luat-cu-tru-440199-d1.html",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -282,34 +636,54 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Nhắc bạn cùng phòng dọn khu vực chung",
     "category": "Giao tiếp",
-    "description": "Nói sự việc cụ thể.",
-    "duration": "3 phút",
+    "description": "Nói một việc cụ thể, không gom cả danh sách lỗi.",
+    "duration": "5 phút",
     "intro": [
-      "Nói sự việc cụ thể.",
-      "Nêu ảnh hưởng với mình.",
-      "Đề nghị một hành động và thời điểm."
+      "Nói một việc cụ thể, không gom cả danh sách lỗi.",
+      "Nói ảnh hưởng tới bạn thay vì nhận xét tính cách người kia.",
+      "Kết bằng một đề nghị rõ và hỏi ý họ."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Mở đầu bằng một điều tích cực có thật, như cảm ơn lần trước họ đổ rác giúp.\n• Nói “mình” thay vì “bạn luôn”, “bạn chẳng bao giờ”.\n• Họ đồng ý thì cảm ơn và ghi lại điều đã thống nhất."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Nhắc trong nhóm chat chung khiến người kia bẽ mặt.\n• Lôi chuyện cũ từ tháng trước ra cùng lúc.\n• Nói bóng gió hoặc dán giấy nhắc thay vì nói thẳng."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Tin nhắn nhắc nhẹ",
+        "text": "Tối nay rảnh nói chuyện chút không? Mấy hôm nay chén bát hay để trong bồn qua đêm, sáng mình không có chỗ rửa đồ để nấu cơm mang đi làm. Mình đề nghị ai ăn xong thì rửa trong tối hôm đó, được không? Nếu bạn bận, mình đổi ca đổ rác để bù cũng được."
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn một việc cần nói"
+        "text": "Chọn đúng một chuyện\nChọn chuyện làm bạn khó chịu nhất hoặc lặp lại nhiều nhất, như chén bát để qua đêm. Chuyện khác để lần sau."
       },
       {
         "id": "step_1",
-        "text": "Viết ảnh hưởng cụ thể"
+        "text": "Tả sự việc, không phán xét\n“Chén bát để trong bồn từ tối qua” thay vì “Bạn bừa bộn quá”. Sự việc thì khó cãi, phán xét thì dễ cãi."
       },
       {
         "id": "step_2",
-        "text": "Đưa một đề nghị vừa đủ"
+        "text": "Nói ảnh hưởng tới bạn\n“Sáng mình không có chỗ rửa đồ để nấu” giúp người kia hiểu vì sao việc này quan trọng."
       },
       {
         "id": "step_3",
-        "text": "Đọc lại trước khi tự gửi"
+        "text": "Đề nghị rồi hỏi lại\nĐưa một đề nghị cụ thể như “rửa trong tối hôm đó”, rồi hỏi “bạn thấy sao?”. Câu hỏi mở đường cho họ góp ý."
+      },
+      {
+        "id": "step_4",
+        "text": "Chọn lúc cả hai bình tĩnh\nTránh nói khi đang bực hoặc khi họ vừa đi làm về. Nói trực tiếp hay nhắn tin đều được, miễn là riêng tư."
       }
     ],
     "checklist": [],
-    "caution": "Nếu có đe dọa, bạo lực hoặc không an toàn, ưu tiên trợ giúp thay vì tiếp tục đối thoại.",
+    "caution": "Nếu có đe dọa, bạo lực hoặc bạn thấy không an toàn, ưu tiên rời khỏi tình huống và tìm trợ giúp thay vì tiếp tục đối thoại. Khi nguy hiểm, gọi 113.",
     "light": "Chỉ nói một chuyện trong lần này.",
     "outcome": "Có lời nhắc rõ việc, không công kích.",
     "sources": [
@@ -319,7 +693,88 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_safety_scam_calls_v1",
+    "area": "explore",
+    "title": "Nhận ra cuộc gọi, tin nhắn lừa đảo",
+    "category": "An toàn",
+    "description": "Kẻ lừa đảo tạo cảm giác gấp, sợ hoặc được lợi để bạn làm theo ngay.",
+    "duration": "10 phút",
+    "intro": [
+      "Kẻ lừa đảo tạo cảm giác gấp, sợ hoặc được lợi để bạn làm theo ngay.",
+      "Công an, tòa án không làm việc qua điện thoại hay mạng xã hội để yêu cầu chuyển tiền, cài ứng dụng.",
+      "Không ai có quyền hỏi mã OTP hay mật khẩu của bạn, kể cả “nhân viên ngân hàng”."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Bật xác thực hai lớp cho Zalo, Facebook và email.\n• Hẹn với người thân một câu hỏi riêng để xác minh khi có cuộc gọi lạ xin tiền.\n• Ứng dụng ngân hàng hiện cảnh báo khi chuyển tiền đến tài khoản đáng ngờ thì dừng lại kiểm tra."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Đọc OTP cho “nhân viên ngân hàng” để “hủy giao dịch”.\n• Cài ứng dụng “dịch vụ công”, “VNeID” từ link gửi qua tin nhắn.\n• Sau khi bị lừa, tin người hứa “lấy lại tiền” nếu chuyển thêm phí: đó là lừa đảo lần hai."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Tin nhắn báo cáo số lừa đảo",
+        "text": "LD 0912345678 gia danh cong an yeu cau chuyen tien\n\nGửi đến 156 hoặc 5656 (miễn phí).\nHoặc gọi 156 để báo trực tiếp."
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Nhận ra dấu hiệu\nGọi bạn là nghi phạm, báo trúng thưởng, nhờ chuyển tiền gấp, gửi link lạ, hỏi OTP, bảo cài ứng dụng ngoài kho chính thức. Một dấu hiệu là đủ để dừng."
+      },
+      {
+        "id": "step_1",
+        "text": "Dừng và ngắt liên lạc\nKhông tranh luận, không làm theo. Cúp máy, không bấm link, không quét mã QR lạ."
+      },
+      {
+        "id": "step_2",
+        "text": "Tự xác minh bằng kênh khác\nGọi lại số người thân bạn đã lưu, hoặc tổng đài in trên thẻ ngân hàng. Cuộc gọi video trông như người quen cũng có thể là giả."
+      },
+      {
+        "id": "step_3",
+        "text": "Báo cáo số lừa đảo\nGọi 156, hoặc nhắn theo cú pháp LD số_điện_thoại nội_dung gửi 156 hoặc 5656. Báo cáo miễn phí."
+      },
+      {
+        "id": "step_4",
+        "text": "Nếu đã chuyển tiền hay lộ OTP\nGọi ngay tổng đài ngân hàng để khóa tài khoản, thẻ; đổi mật khẩu; giữ tin nhắn, sao kê; đến công an gần nhất trình báo."
+      }
+    ],
+    "checklist": [],
+    "caution": "Không gửi ảnh căn cước, số tài khoản, OTP cho người lạ. Đã mất tiền thì báo ngân hàng và công an càng sớm càng tốt; cẩn thận với người hứa lấy lại tiền vì đó có thể là lừa đảo lần hai.",
+    "light": "Nhớ một câu: không chuyển tiền, không đọc OTP cho người gọi đến.",
+    "outcome": "Bạn biết dừng, xác minh và báo cáo khi gặp cuộc gọi đáng ngờ.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      },
+      {
+        "title": "Tổng đài 156 tiếp nhận phản ánh cuộc gọi lừa đảo, cuộc gọi rác (Tuổi Trẻ)",
+        "url": "https://tuoitre.vn/phan-anh-ve-cuoc-goi-lua-dao-cuoc-goi-rac-cu-goi-156-20221031192001952.htm",
+        "note": ""
+      },
+      {
+        "title": "Cú pháp LD gửi 156 hoặc 5656 để báo số lừa đảo (Viettel Store, 1/2026)",
+        "url": "https://viettelstore.vn/tin-tuc/bao-cao-so-dien-thoai-lua-dao",
+        "note": ""
+      },
+      {
+        "title": "Bộ Công an: điều tra, xác minh không thông qua mạng xã hội (Nhân Dân)",
+        "url": "https://nhandan.vn/ocop/canh-giac-truoc-cac-cuoc-goi-gia-danh-cong-an-de-lua-dao-chiem-doat-tien-post732057.html",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -328,36 +783,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Chọn một kỹ năng để học 10 phút mỗi ngày",
     "category": "Kỹ năng",
-    "description": "Chọn kỹ năng tạo ra thứ cụ thể.",
-    "duration": "7 phút",
+    "description": "Chọn kỹ năng gắn với một việc thật bạn muốn làm được.",
+    "duration": "10 phút",
     "intro": [
-      "Chọn kỹ năng tạo ra thứ cụ thể.",
-      "Chia thành các lần thực hành nhỏ.",
-      "Nhìn vào thứ đã làm, không chỉ thời gian xem."
+      "Chọn kỹ năng gắn với một việc thật bạn muốn làm được.",
+      "Học bằng cách làm ra thứ nhỏ, không chỉ xem video.",
+      "Gắn 10 phút học vào một thói quen có sẵn."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Làm trước, bí đâu tra đó.\n• Lỡ một ngày thì quay lại hôm sau, không cần học bù.\n• Sau 7 ngày, tự hỏi có muốn tiếp tục không; đổi kỹ năng không phải là thất bại."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Đăng ký cùng lúc ba khóa học.\n• Dành cả buổi đầu để chọn khóa học, chọn ứng dụng.\n• Chỉ xem video hướng dẫn mà không tự làm."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: 7 ngày học bảng tính",
+        "text": "Mục tiêu: bảng chi tiêu tháng có tổng tự động\nNgày 1: tạo bảng 3 cột: ngày, khoản, số tiền\nNgày 2: hàm SUM\nNgày 3: lọc theo khoản\nNgày 4: tô màu khoản lớn\nNgày 5: biểu đồ cột\nNgày 6: nhập chi tiêu tuần này\nNgày 7: sửa một chỗ chưa ưng"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn một vấn đề thật muốn giải quyết"
+        "text": "Bắt đầu từ một vấn đề thật\n“Muốn tự làm bảng chi tiêu” dẫn đến học bảng tính cơ bản. Kỹ năng có mục đích dễ giữ hơn kỹ năng “nên học”."
       },
       {
         "id": "step_1",
-        "text": "Viết đầu ra nhỏ muốn thử trong bảy ngày"
+        "text": "Đặt đầu ra cho 7 ngày\nViết một thứ làm được sau một tuần: bảng tính có công thức tổng, đoạn video 30 giây, 20 câu giao tiếp."
       },
       {
         "id": "step_2",
-        "text": "Chọn thời điểm khả thi"
+        "text": "Gắn vào thói quen có sẵn\nHọc ngay sau một việc bạn luôn làm, như sau bữa tối hay lúc đi xe buýt. Không cần lịch mới."
       },
       {
         "id": "step_3",
-        "text": "Chuẩn bị bước đầu tiên dưới 10 phút"
+        "text": "Chuẩn bị sẵn bước đầu\nTải sẵn tài liệu, mở sẵn tệp. Bước đầu càng dễ, càng ít lý do để hoãn."
+      },
+      {
+        "id": "step_4",
+        "text": "Ghi lại thứ đã làm\nSau mỗi lần, ghi một dòng “hôm nay làm được gì”. Nhìn sản phẩm có động lực hơn đếm số phút."
       }
     ],
     "checklist": [],
-    "caution": "Không cần học nhiều kỹ năng cùng lúc hoặc giữ chuỗi ngày hoàn hảo.",
-    "light": "Thử ba buổi trong bảy ngày, có thể thay đổi.",
-    "outcome": "Biết một bước có thể thử ngay.",
+    "caution": "Không cần học nhiều kỹ năng cùng lúc hay giữ chuỗi ngày hoàn hảo. Nghỉ một hôm không làm mất những gì bạn đã học.",
+    "light": "Thử ba buổi trong bảy ngày, đổi lịch khi cần.",
+    "outcome": "Biết một bước có thể làm ngay hôm nay.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -365,7 +840,73 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_health_first_aid_kit_v1",
+    "area": "explore",
+    "title": "Chuẩn bị hộp thuốc và đồ sơ cứu",
+    "category": "Sức khoẻ",
+    "description": "Một hộp nhỏ đủ xử lý vết thương nhẹ, sốt và mệt thông thường.",
+    "duration": "20 phút",
+    "intro": [
+      "Một hộp nhỏ đủ xử lý vết thương nhẹ, sốt và mệt thông thường.",
+      "Ưu tiên đồ sơ cứu; thuốc chỉ chọn loại bạn đã quen dùng hoặc được dược sĩ tư vấn.",
+      "Kiểm tra hạn dùng sáu tháng một lần."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Thêm một tờ ghi dị ứng thuốc, nhóm máu (nếu biết) và số người cần báo.\n• Giữ thuốc trong vỉ, hộp gốc để biết tên và hạn dùng.\n• Đi xa thì mang theo một túi nhỏ cùng loại."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Trữ kháng sinh để tự uống khi ốm.\n• Bóc thuốc khỏi vỉ, bỏ hộp nên không biết hạn và liều.\n• Đổ cồn hoặc oxy già thẳng vào vết thương; vết xước nhỏ chỉ cần rửa bằng nước sạch hoặc nước muối sinh lý."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Hộp sơ cứu cho một người",
+        "text": "Băng cá nhân các cỡ\nGạc vô trùng, băng cuộn, băng dính y tế\nNước muối sinh lý 0,9%\nDung dịch sát khuẩn\nKéo nhỏ, nhíp, găng tay dùng một lần\nNhiệt kế điện tử\nOresol (vài gói)\nThuốc hạ sốt quen dùng (giữ hộp gốc)\nThuốc riêng đang dùng theo đơn\nTờ ghi: dị ứng, số người cần báo"
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Chọn hộp và chỗ để\nDùng hộp nhựa có nắp, để nơi khô ráo, thoáng mát, dễ lấy. Tránh nhà tắm và gần bếp vì ẩm, nóng."
+      },
+      {
+        "id": "step_1",
+        "text": "Gom đồ sơ cứu cơ bản\nBăng cá nhân, gạc vô trùng, băng cuộn, băng dính y tế, nước muối sinh lý, dung dịch sát khuẩn, kéo nhỏ, nhíp, găng tay dùng một lần."
+      },
+      {
+        "id": "step_2",
+        "text": "Thêm dụng cụ theo dõi\nNhiệt kế điện tử và vài gói oresol. Oresol phải pha đúng lượng nước ghi trên gói."
+      },
+      {
+        "id": "step_3",
+        "text": "Chọn thuốc thông dụng có tư vấn\nThuốc hạ sốt, giảm đau loại bạn từng dùng mà không dị ứng. Chưa chắc thì hỏi dược sĩ, và giữ nguyên hộp có tờ hướng dẫn."
+      },
+      {
+        "id": "step_4",
+        "text": "Ghi hạn dùng, hẹn ngày kiểm tra\nDán lên nắp hộp một tờ ghi các món và hạn dùng sớm nhất. Sáu tháng mở ra kiểm tra một lần."
+      }
+    ],
+    "checklist": [],
+    "caution": "Danh sách để chuẩn bị, không phải đơn thuốc. Dùng thuốc theo hướng dẫn trên nhãn hoặc của bác sĩ, dược sĩ, nhất là khi đang mang thai, có bệnh nền hoặc đang dùng thuốc khác. Vết thương sâu, chảy máu không cầm được hoặc bỏng rộng cần đi cấp cứu.",
+    "light": "Mua một hộp băng cá nhân và một chai nước muối sinh lý.",
+    "outcome": "Có một hộp sơ cứu gọn, biết để ở đâu và khi nào kiểm tra lại.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -373,37 +914,57 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "id": "explore:cnt_money_recurring_review_v1",
     "area": "explore",
     "title": "Kiểm tra các khoản tự gia hạn",
-    "category": "Chi tiêu",
-    "description": "Bắt đầu từ các dịch vụ bạn nhớ đang dùng.",
-    "duration": "7 phút",
+    "category": "Tiền và mua sắm",
+    "description": "Tìm các khoản trừ tiền định kỳ trong sao kê và mục đăng ký trên điện thoại.",
+    "duration": "15 phút",
     "intro": [
-      "Bắt đầu từ các dịch vụ bạn nhớ đang dùng.",
-      "Tự mở kênh chính thức để xem ngày gia hạn và mức phí.",
-      "Bạn chọn giữ, đổi hoặc tự hủy sau khi kiểm tra quyền lợi và dữ liệu."
+      "Tìm các khoản trừ tiền định kỳ trong sao kê và mục đăng ký trên điện thoại.",
+      "Với mỗi khoản, xem ngày gia hạn, mức phí và bạn còn dùng không.",
+      "Quyết định giữ, đổi gói hoặc tự hủy trên kênh chính thức."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Hủy gia hạn thường vẫn dùng được đến hết kỳ đã trả.\n• Gói năm rẻ hơn tính theo tháng, nhưng chỉ đáng khi bạn chắc sẽ dùng cả năm.\n• Gom các dịch vụ về một thẻ để dễ theo dõi."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Đăng ký dùng thử miễn phí rồi quên hủy trước ngày tính phí.\n• Hủy trên trang giả mạo gửi qua tin nhắn.\n• Xóa ứng dụng mà không hủy đăng ký nên vẫn bị trừ tiền."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Năm khoản cần kiểm tra",
+        "text": "Nghe nhạc — 15/1 — giữ (dùng hằng ngày)\nXem phim — 22/1 — chuyển gói chia sẻ\nLưu trữ ảnh — 3/2 — giữ\nỨng dụng tập luyện — 10/2 — tự hủy (không dùng)\nGói cước data — ngày 28 hằng tháng — xem gói thấp hơn"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Liệt kê tối đa năm dịch vụ, chưa cần ghi chính xác hết."
+        "text": "Liệt kê từ sao kê 2–3 tháng\nMở ứng dụng ngân hàng, ví điện tử và mục đăng ký trên App Store hoặc Google Play. Ghi các khoản lặp lại: nhạc, phim, lưu trữ, gói cước."
       },
       {
         "id": "step_1",
-        "text": "Đánh dấu khoản dùng thường xuyên, ít dùng hoặc không nhớ."
+        "text": "Đánh dấu mức độ dùng\nChia ba nhóm: dùng hằng tuần, thỉnh thoảng, gần như không. Nhóm cuối là chỗ tiết kiệm dễ nhất."
       },
       {
         "id": "step_2",
-        "text": "Tự mở ứng dụng hoặc website chính thức để xem ngày và phí."
+        "text": "Xem ngày và phí trên kênh chính thức\nTự mở ứng dụng hoặc website của dịch vụ để xem ngày gia hạn. Không bấm link trong tin nhắn hay email lạ."
       },
       {
         "id": "step_3",
-        "text": "Ghi quyết định giữ, đổi hoặc tự hủy cho từng khoản."
+        "text": "Quyết định cho từng khoản\nGiữ, chuyển gói rẻ hơn, dùng gói chia sẻ hoặc hủy. Trước khi hủy, tải về dữ liệu bạn cần giữ."
+      },
+      {
+        "id": "step_4",
+        "text": "Đặt nhắc trước ngày gia hạn\nKhoản còn phân vân thì đặt lịch nhắc trước ngày gia hạn 2–3 ngày để quyết định lại."
       }
     ],
     "checklist": [],
-    "caution": "Không nhập mật khẩu, OTP hoặc số thẻ. App không truy cập dịch vụ và không tự hủy đăng ký; dấu tích chỉ ghi nhận bạn đã kiểm tra.",
+    "caution": "Không nhập mật khẩu, OTP hoặc số thẻ vào trang lạ. App không truy cập dịch vụ của bạn và không tự hủy đăng ký; dấu tích chỉ ghi nhận bạn đã kiểm tra.",
     "light": "Chỉ kiểm tra một khoản lớn nhất hôm nay.",
-    "outcome": "Biết khoản nào cần giữ hoặc tự kiểm tra lại.",
+    "outcome": "Biết khoản nào giữ, khoản nào cần tự kiểm tra lại hoặc hủy.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -411,7 +972,78 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_papers_keep_documents_v1",
+    "area": "explore",
+    "title": "Cất giữ và sao lưu giấy tờ quan trọng",
+    "category": "Giấy tờ",
+    "description": "Gom bản gốc vào một túi chống nước, cất ở chỗ cố định trong tủ.",
+    "duration": "30 phút",
+    "intro": [
+      "Gom bản gốc vào một túi chống nước, cất ở chỗ cố định trong tủ.",
+      "Tích hợp giấy tờ lên VNeID và giữ bản chụp ở nơi lưu trữ có khóa.",
+      "Mỗi lần gửi bản chụp cho ai, ghi rõ mục đích sử dụng lên ảnh."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Cho một người tin cậy biết bạn cất giấy tờ ở đâu.\n• Giữ riêng một danh sách số giấy tờ (không kèm ảnh) để báo mất nhanh hơn.\n• Khi giấy tờ đã có trên VNeID, nhiều thủ tục không cần nộp lại bản giấy."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Gửi ảnh hai mặt căn cước cho người lạ hoặc vào nhóm chat.\n• Cất toàn bộ bản gốc trong ví mang theo hằng ngày.\n• Để ảnh giấy tờ trong album tự đồng bộ hoặc trên máy không cài khóa màn hình."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Ghi chú lên bản chụp giấy tờ",
+        "text": "“Bản chụp chỉ dùng để làm hợp đồng thuê phòng 302, ngày 14/12/2026”\n\nViết ngang qua ảnh, tránh che số giấy tờ và ảnh chân dung nếu bên nhận cần đối chiếu."
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Liệt kê giấy tờ bạn có\nCăn cước, hộ chiếu, bằng lái, thẻ bảo hiểm y tế, bằng cấp, hợp đồng thuê nhà, hợp đồng lao động, sổ tiết kiệm."
+      },
+      {
+        "id": "step_1",
+        "text": "Gom bản gốc vào một túi\nDùng túi hoặc cặp chống nước, cất trong tủ có khóa. Chỉ mang theo người những gì dùng hằng ngày."
+      },
+      {
+        "id": "step_2",
+        "text": "Tích hợp lên VNeID\nVới tài khoản VNeID mức 2, tích hợp bằng lái, thẻ bảo hiểm y tế và các giấy tờ hệ thống hỗ trợ để dùng bản điện tử."
+      },
+      {
+        "id": "step_3",
+        "text": "Lưu bản chụp an toàn\nChụp hai mặt, rõ nét. Lưu vào thư mục có mật khẩu hoặc dịch vụ lưu trữ có xác thực hai lớp, không để lẫn trong album ảnh."
+      },
+      {
+        "id": "step_4",
+        "text": "Ghi ngày hết hạn\nHộ chiếu, hợp đồng thuê, thẻ bảo hiểm và một số hạng bằng lái có thời hạn. Ghi lại và đặt nhắc trước vài tháng."
+      }
+    ],
+    "checklist": [],
+    "caution": "Không gửi ảnh giấy tờ, số tài khoản hay mã OTP cho người lạ qua điện thoại, tin nhắn, mạng xã hội. Chỉ tải VNeID từ App Store hoặc Google Play.",
+    "light": "Gom các bản gốc không dùng hằng ngày vào một túi, cất vào tủ.",
+    "outcome": "Bản gốc ở một chỗ, có bản điện tử và biết giấy tờ nào sắp hết hạn.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      },
+      {
+        "title": "Công an khuyến cáo không gửi ảnh căn cước, thông tin tài khoản cho người lạ (CafeF, 7/2026)",
+        "url": "https://cafef.vn/cong-an-thong-bao-hinh-anh-khong-nen-gui-qua-zalo-messenger-sms-188260730224632301.chn",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -420,36 +1052,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Chốt cách chia việc ở ghép",
     "category": "Nhà ở",
-    "description": "Chia theo khu vực và tần suất, không chấm ai sạch hơn.",
-    "duration": "10 phút",
+    "description": "Chia theo khu vực và tần suất, không so ai sạch hơn ai.",
+    "duration": "15 phút",
     "intro": [
-      "Chia theo khu vực và tần suất, không chấm ai sạch hơn.",
-      "Ghi tên việc, người phụ trách và thế nào là đủ xong.",
-      "Thử một tuần rồi cùng điều chỉnh."
+      "Chia theo khu vực và tần suất, không so ai sạch hơn ai.",
+      "Mỗi việc ghi người làm và thế nào là “đủ sạch”.",
+      "Thử một tuần rồi cùng ngồi lại chỉnh."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Việc ít ai thích như nhà vệ sinh nên luân phiên, hoặc đổi lấy việc nhẹ hơn nhưng nhiều lần hơn.\n• Một quỹ chung nhỏ cho nước rửa chén, giấy vệ sinh giúp tránh chuyện “lần này ai mua”.\n• Bảng ghi theo tên việc, không ghi tên người làm sai."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Chỉ thống nhất miệng, một tuần sau mỗi người nhớ một kiểu.\n• Đặt tiêu chuẩn theo người kỹ tính nhất nhà.\n• Không có cách đổi ca khi ai đó đi vắng."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Bảng chia việc cho 3 người",
+        "text": "Đổ rác (khi đầy hoặc 2 ngày/lần): luân phiên An → Bình → Chi theo tuần\nBếp: ai nấu người đó lau\nNhà vệ sinh (cọ thứ Bảy): luân phiên theo tuần\nĐồ dùng chung: quỹ 50.000 đ/người/tháng, Bình giữ\nXem lại: tối Chủ nhật tuần sau"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Liệt kê bốn nhóm: bếp, nhà vệ sinh, rác và khu chung."
+        "text": "Liệt kê việc chung\nThường gồm đổ rác, rửa chén chung, lau bếp, nhà vệ sinh, quét lau sàn, mua đồ dùng chung. Hỏi mọi người còn thiếu gì."
       },
       {
         "id": "step_1",
-        "text": "Cùng chọn làm luân phiên hoặc phụ trách cố định."
+        "text": "Chọn cách chia\nLuân phiên theo tuần thì công bằng; phụ trách cố định thì hợp người thích một việc. Có thể kết hợp: rác luân phiên, nhà vệ sinh cố định."
       },
       {
         "id": "step_2",
-        "text": "Thống nhất tiêu chí đủ xong cho từng nhóm."
+        "text": "Thống nhất “đủ sạch”\nViết tiêu chí ngắn: “bồn rửa trống trước khi ngủ”, “đổ rác khi đầy hoặc 2 ngày một lần”. Tiêu chí rõ thì bớt tranh cãi."
       },
       {
         "id": "step_3",
-        "text": "Chọn mốc cả hai cùng xem lại cách chia."
+        "text": "Ghi bảng ở chỗ ai cũng thấy\nDán ở tủ lạnh hoặc ghim trong nhóm chat. Ghi cả cách đổi ca khi ai đó bận."
+      },
+      {
+        "id": "step_4",
+        "text": "Hẹn ngày xem lại\nSau một tuần, mỗi người nói một điều ổn và một điều muốn chỉnh. Sửa bảng, không truy lỗi."
       }
     ],
     "checklist": [],
-    "caution": "Đây là ghi chú riêng, chưa gửi cho người ở cùng. App không giao việc cho người khác và không chấm điểm ai. Nếu cuộc trao đổi không an toàn, dừng lại và tìm người hỗ trợ phù hợp.",
+    "caution": "Đây là bản nháp riêng, chưa gửi cho người ở cùng. App không giao việc cho người khác và không chấm điểm ai. Nếu cuộc trao đổi không an toàn, dừng lại và tìm người hỗ trợ phù hợp.",
     "light": "Chỉ chốt rác và bếp cho tuần đầu.",
-    "outcome": "Có bản nháp phân việc để cùng xem lại.",
+    "outcome": "Có bản chia việc để mọi người cùng xem và sửa.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -457,7 +1109,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -466,36 +1118,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Nhờ một người giúp một việc cụ thể",
     "category": "Giao tiếp",
-    "description": "Chọn người bạn thấy an toàn và phù hợp để hỏi.",
-    "duration": "3 phút",
+    "description": "Chọn người bạn thấy an toàn và có khả năng giúp việc đó.",
+    "duration": "5 phút",
     "intro": [
-      "Chọn người bạn thấy an toàn và phù hợp để hỏi.",
-      "Xin một hành động cụ thể; không cần kể hết mọi chuyện.",
-      "Cho người kia quyền từ chối và để mình tìm cách khác."
+      "Chọn người bạn thấy an toàn và có khả năng giúp việc đó.",
+      "Nhờ một việc cụ thể, có thời gian rõ ràng.",
+      "Cho người kia quyền từ chối; bạn vẫn có thể hỏi người khác."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Nhờ sớm, đừng đợi sát giờ.\n• Nếu ngại, bắt đầu từ việc nhỏ như nhờ mua giúp hộp sữa.\n• Sẵn lòng giúp lại khi họ cần, nhưng không cần “trả” ngay."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Kể dài hoàn cảnh mà không nói rõ cần giúp gì.\n• Hiểu lời từ chối là họ không quý mình.\n• Nhờ nhiều việc trong cùng một tin nhắn."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Lời nhờ ngắn",
+        "text": "Chào Linh, sáng thứ Bảy này khoảng 8h, bạn có thể chở mình đi khám ở bệnh viện gần nhà không? Đi về chắc tầm 2 tiếng. Nếu bạn bận thì cứ nói thật nhé, mình hỏi người khác được. Cảm ơn bạn nhiều!"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn người có thể giúp và cách liên hệ phù hợp."
+        "text": "Gọi tên việc cần giúp\n“Đưa mình đi khám sáng thứ Bảy” dễ nhận lời hơn “dạo này mình mệt quá”. Việc càng cụ thể, người kia càng biết mình giúp được không."
       },
       {
         "id": "step_1",
-        "text": "Gọi tên đúng một việc muốn được hỗ trợ."
+        "text": "Chọn người phù hợp\nNghĩ xem ai ở gần, ai rảnh lúc đó, ai từng giúp việc tương tự. Không nhất thiết phải là người thân nhất."
       },
       {
         "id": "step_2",
-        "text": "Nêu thời điểm và phần bạn cần họ giúp."
+        "text": "Nói rõ thời gian và mức độ\nGhi khi nào, mất bao lâu, như “khoảng 2 tiếng, sáng thứ Bảy”. Người được nhờ sẽ yên tâm hơn."
       },
       {
         "id": "step_3",
-        "text": "Đọc lại lời nhờ rồi tự quyết định có gửi không."
+        "text": "Mở lối từ chối\nThêm một câu như “không tiện thì cứ nói, mình hỏi người khác”. Nhờ vậy cả hai đều thoải mái."
+      },
+      {
+        "id": "step_4",
+        "text": "Cảm ơn và báo lại\nDù họ nhận lời hay không, cảm ơn họ đã đọc. Được giúp xong thì kể lại kết quả để giữ mối quan hệ ấm."
       }
     ],
     "checklist": [],
-    "caution": "Không dùng lời nhờ để tiếp tục tương tác với người khiến bạn sợ hoặc bị kiểm soát. App không tự gửi tin nhắn; đây không phải công cụ hỗ trợ khẩn cấp.",
-    "light": "Chỉ viết: bạn có thể giúp mình một việc cụ thể hôm nay không?",
-    "outcome": "Có một lời nhờ ngắn và rõ.",
+    "caution": "Không dùng lời nhờ để tiếp tục liên lạc với người khiến bạn sợ hoặc kiểm soát bạn. App không tự gửi tin nhắn và không phải công cụ hỗ trợ khẩn cấp; khi nguy hiểm, gọi 113.",
+    "light": "Chỉ viết: “Bạn có thể giúp mình một việc cụ thể hôm nay không?”",
+    "outcome": "Có một lời nhờ ngắn, rõ việc, rõ thời gian.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -503,7 +1175,88 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_safety_emergency_numbers_v1",
+    "area": "explore",
+    "title": "Gọi số khẩn cấp: gọi số nào, nói gì",
+    "category": "An toàn",
+    "description": "113 công an, 114 cháy và cứu nạn, 115 cấp cứu y tế, 112 tìm kiếm cứu nạn khi thiên tai, sự cố.",
+    "duration": "5 phút",
+    "intro": [
+      "113 công an, 114 cháy và cứu nạn, 115 cấp cứu y tế, 112 tìm kiếm cứu nạn khi thiên tai, sự cố.",
+      "Từ 1/11/2026, gọi 113 cũng được chuyển đến nhân viên y tế điều phối cấp cứu; 114, 115 vẫn gọi được.",
+      "Gọi miễn phí. Nói địa chỉ trước tiên."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Ghi thêm số chủ nhà và một hàng xóm vào danh bạ.\n• Chỉ cho bạn cùng phòng cách gọi liên hệ khẩn cấp từ màn hình khóa của bạn.\n• Học sơ cứu cơ bản ở một lớp có người hướng dẫn, nhiều tình huống cần làm ngay trước khi xe đến."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Hoảng nên kể chuyện trước mà quên nói địa chỉ.\n• Cúp máy ngay sau khi nói xong.\n• Gọi thử, gọi đùa vào số khẩn cấp: chiếm đường dây của người cần và có thể bị xử phạt."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Mẫu nói khi gọi",
+        "text": "“Địa chỉ: phòng 302, nhà số 15, ngõ 42 đường Hoa Sữa, gần tiệm thuốc Minh Châu.\nChuyện xảy ra: bạn cùng phòng ngất, gọi không tỉnh, vẫn thở.\nSố người cần giúp: 1.\nSố điện thoại của tôi: 09xx xxx xxx.”"
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Lưu số và liên hệ khẩn cấp\nLưu 113, 114, 115 trong danh bạ. Cài liên hệ khẩn cấp trên điện thoại để người khác gọi được cả khi màn hình đang khóa."
+      },
+      {
+        "id": "step_1",
+        "text": "Biết số nào cho việc gì\nTrộm cướp, đánh nhau, bị đe dọa: 113. Cháy, mắc kẹt, đuối nước: 114. Ốm nặng, tai nạn: 115 hoặc 113. Thiên tai, mất tích: 112."
+      },
+      {
+        "id": "step_2",
+        "text": "Lưu sẵn địa chỉ chính xác\nGhi số nhà, ngõ, tên khu trọ và một mốc dễ tìm như cửa hàng gần đó. Để trong ghi chú, lúc hoảng chỉ cần đọc."
+      },
+      {
+        "id": "step_3",
+        "text": "Khi gọi: địa chỉ trước\nNói địa chỉ, chuyện gì xảy ra, bao nhiêu người cần giúp, tình trạng hiện tại. Trả lời câu hỏi của tổng đài viên, đừng cúp máy trước."
+      },
+      {
+        "id": "step_4",
+        "text": "Trong lúc chờ\nĐể điện thoại gần mình để tổng đài gọi lại được. Nhờ một người ra đầu ngõ đón, mở cổng, bật đèn."
+      }
+    ],
+    "checklist": [],
+    "caution": "Khi có nguy hiểm, gọi ngay, không cần đọc hết hướng dẫn. Các số khẩn cấp đang được tích hợp dần về 113; thông tin cập nhật đến 14/12/2026.",
+    "light": "Lưu 113, 114, 115 vào danh bạ ngay bây giờ.",
+    "outcome": "Bạn biết gọi số nào, nói gì và đã lưu sẵn địa chỉ.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      },
+      {
+        "title": "Thông tư 42/2026/TT-BYT về tiếp nhận thông tin cấp cứu ngoại viện qua 113",
+        "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/42-byt.signed.pdf",
+        "note": ""
+      },
+      {
+        "title": "TP.HCM tích hợp 113, 114, 115 thành Tổng đài 113 (Đại biểu Nhân dân, 3/11/2026)",
+        "url": "https://daibieunhandan.vn/tp-ho-chi-minh-tich-hop-tong-dai-khan-cap-113-114-115-thanh-tong-dai-113-10441635.html",
+        "note": ""
+      },
+      {
+        "title": "Số 112 và cước gọi các số khẩn cấp (Thư viện Pháp luật, 5/2026)",
+        "url": "https://thuvienphapluat.vn/phap-luat/112-la-so-dien-thoai-gi-so-dien-thoai-112-goi-cho-ai-goi-cho-so-112-co-mat-phi-khong-theo-nghi-dinh-225537-268000.html",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -512,34 +1265,54 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Từ chối cho mượn tiền hoặc đồ",
     "category": "Giao tiếp",
-    "description": "Nói ngắn và rõ điều bạn không đồng ý.",
-    "duration": "2 phút",
+    "description": "Câu từ chối ngắn, rõ, không cần lý do dài.",
+    "duration": "3 phút",
     "intro": [
-      "Nói ngắn và rõ điều bạn không đồng ý.",
-      "Không cần tiết lộ số dư hoặc bịa lý do dài.",
-      "Bạn có thể giữ nguyên câu trả lời nếu bị hỏi lại."
+      "Câu từ chối ngắn, rõ, không cần lý do dài.",
+      "Không cần nói số dư hay chuyện tài chính riêng.",
+      "Bị hỏi lại, bạn có thể nhắc lại đúng câu cũ."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Trả lời sớm để người kia kịp tìm nguồn khác.\n• Một quy tắc chung như “mình không cho mượn tiền” giúp dễ nói mà không nhắm vào ai.\n• Nếu vẫn muốn giúp, tặng một khoản nhỏ không cần trả thay vì cho mượn khoản lớn."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Bịa lý do phức tạp rồi bị lộ.\n• Chuyển một nửa số tiền cho đỡ ngại, rồi khó đòi.\n• Gửi ảnh số dư để chứng minh mình không có tiền."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Ba cách nói",
+        "text": "Mềm: “Mình hiểu bạn đang kẹt, nhưng lần này mình không cho mượn được. Mong bạn sớm xoay xở được nhé.”\nDứt khoát: “Mình không cho mượn tiền, kể cả với bạn thân.”\nVới đồ: “Máy ảnh này mình không cho mượn, mình cần giữ nó cẩn thận.”"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn một câu mềm hoặc dứt khoát phù hợp tình huống."
+        "text": "Quyết định trước khi trả lời\nTự hỏi: nếu không lấy lại được, mình có ổn không? Câu trả lời là không thì từ chối."
       },
       {
         "id": "step_1",
-        "text": "Bỏ thông tin tài chính riêng và lời hứa ngoài ý muốn."
+        "text": "Chọn câu ngắn\nMềm: “Lần này mình không giúp được khoản này.” Dứt khoát: “Mình không cho mượn tiền.” Một câu là đủ."
       },
       {
         "id": "step_2",
-        "text": "Đọc lại để câu trả lời không bị hiểu là đang thương lượng."
+        "text": "Bỏ lời hứa mơ hồ\nTránh “để mình xem”, “tháng sau nhé” nếu bạn không định cho mượn. Hứa mơ hồ khiến người kia chờ và hỏi lại."
       },
       {
         "id": "step_3",
-        "text": "Tự chọn gửi, nói trực tiếp hoặc dừng trao đổi."
+        "text": "Gợi ý hướng khác nếu muốn\nCó thể gợi ý hỏi gia đình, quỹ hỗ trợ của trường hoặc công ty. Không bắt buộc."
+      },
+      {
+        "id": "step_4",
+        "text": "Giữ câu trả lời khi bị nài\nNhắc lại câu cũ, giọng bình tĩnh. Bạn không cần thuyết phục người kia đồng ý với lý do của mình."
       }
     ],
     "checklist": [],
-    "caution": "Nếu có đe dọa hay cưỡng ép, ưu tiên rời tình huống an toàn và tìm hỗ trợ. Không đưa OTP, mật khẩu hoặc thông tin tài khoản để giải thích câu trả lời.",
+    "caution": "Nếu bị đe dọa hay ép buộc, ưu tiên rời khỏi tình huống và tìm hỗ trợ. Không đưa OTP, mật khẩu hay thông tin tài khoản để giải thích. Tài khoản người quen nhắn mượn tiền với giọng lạ thì gọi điện xác minh, vì tài khoản có thể đã bị chiếm.",
     "light": "“Mình không cho mượn khoản hoặc món đồ này được.”",
     "outcome": "Có câu từ chối đúng với quyết định của bạn.",
     "sources": [
@@ -549,7 +1322,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -557,35 +1330,55 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "id": "explore:cnt_mobility_solo_trip_check_v1",
     "area": "explore",
     "title": "Chuẩn bị chuyến đi một mình",
-    "category": "Di chuyển",
-    "description": "Biết đường đi và cách quay về trước khi xuất phát.",
-    "duration": "7 phút",
+    "category": "An toàn",
+    "description": "Biết đường đi, đường về và giờ chuyến cuối trước khi đi.",
+    "duration": "15 phút",
     "intro": [
-      "Biết đường đi và cách quay về trước khi xuất phát.",
-      "Kiểm tra pin, dữ liệu và một cách liên lạc dự phòng.",
-      "Chia sẻ kế hoạch riêng với người tin cậy nếu bạn muốn."
+      "Biết đường đi, đường về và giờ chuyến cuối trước khi đi.",
+      "Pin đầy, có sạc dự phòng và bản đồ dùng được khi mất mạng.",
+      "Một người tin cậy biết bạn đi đâu và khi nào về."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Kích hoạt VNeID mức 2: căn cước điện tử dùng được ở nhiều nơi khi lỡ quên thẻ.\n• Đến nơi lạ lúc trời còn sáng nếu được.\n• Đi xe công nghệ thì đối chiếu biển số, tên tài xế trước khi lên."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Đăng vị trí và lịch trình công khai theo thời gian thực.\n• Để tiền, thẻ, giấy tờ chung một chỗ.\n• Tin vào sóng điện thoại ở nơi chưa từng đến."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Tin nhắn chia sẻ kế hoạch",
+        "text": "Mình đi Đà Lạt từ 20 đến 22/12, xe khách 21h tối 20.\nỞ: homestay gần chợ, mình gửi định vị khi đến.\nVề: xe 13h ngày 22, khoảng 21h tới nhà.\nMỗi tối mình nhắn một tin. Đến 22h chưa thấy tin thì gọi mình nhé."
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Lưu điểm đến và phương án quay về ở nơi bạn dùng được."
+        "text": "Lưu điểm đến và đường về\nLưu địa chỉ chỗ ở, điểm hẹn trong ứng dụng bản đồ. Kiểm tra giờ chuyến xe cuối để không bị kẹt."
       },
       {
         "id": "step_1",
-        "text": "Kiểm tra pin, sạc và bản đồ dùng được khi mất mạng nếu cần."
+        "text": "Tải bản đồ ngoại tuyến\nNhiều ứng dụng bản đồ cho tải trước một khu vực. Rất có ích ở nơi sóng yếu hoặc khi hết data."
       },
       {
         "id": "step_2",
-        "text": "Chọn phương án dự phòng nếu đường đi hoặc liên lạc thay đổi."
+        "text": "Chuẩn bị pin và liên lạc\nSạc đầy điện thoại và sạc dự phòng. Ghi một hai số quan trọng ra giấy, phòng khi máy hết pin."
       },
       {
         "id": "step_3",
-        "text": "Tự báo kế hoạch cho người tin cậy nếu muốn và tải bản đọc trước khi đi."
+        "text": "Chia sẻ kế hoạch với người tin cậy\nGửi lịch trình, nơi ở và giờ dự kiến về. Hẹn giờ nhắn “đã đến” để họ biết khi nào cần hỏi thăm."
+      },
+      {
+        "id": "step_4",
+        "text": "Có phương án dự phòng\nBiết một cách về khác nếu lỡ chuyến: xe công nghệ, taxi, chỗ nghỉ gần đó. Để riêng một ít tiền mặt ngoài ví."
       }
     ],
     "checklist": [],
-    "caution": "Không đăng công khai vị trí hoặc thời gian vắng nhà. App không theo dõi vị trí, không liên lạc hộ và không thay thế trợ giúp tại chỗ khi có nguy hiểm.",
+    "caution": "Không đăng công khai vị trí hoặc thời gian vắng nhà. Gặp nguy hiểm, gọi 113 (công an) hoặc 115 (cấp cứu). App không theo dõi vị trí và không liên lạc thay bạn.",
     "light": "Chỉ kiểm tra đường về, pin và một liên hệ tin cậy.",
     "outcome": "Có cách đi, cách về và một phương án dự phòng.",
     "sources": [
@@ -595,7 +1388,83 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "explore:cnt_papers_lost_wallet_phone_v1",
+    "area": "explore",
+    "title": "Mất ví hoặc điện thoại: việc cần làm trong giờ đầu",
+    "category": "Giấy tờ",
+    "description": "Khóa tiền trước: thẻ ngân hàng, ví điện tử, ứng dụng ngân hàng trên máy bị mất.",
+    "duration": "30 phút",
+    "intro": [
+      "Khóa tiền trước: thẻ ngân hàng, ví điện tử, ứng dụng ngân hàng trên máy bị mất.",
+      "Khóa SIM và điện thoại từ xa để người khác không nhận được OTP.",
+      "Sau đó mới làm lại giấy tờ; căn cước cấp lại được trên VNeID."
+    ],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Lưu số tổng đài ngân hàng, nhà mạng ở một chỗ ngoài điện thoại, hoặc nhờ người thân giữ.\n• Bật sẵn tính năng Tìm thiết bị và khóa màn hình bằng mật mã.\n• Vài ngày sau, xem sao kê để phát hiện giao dịch lạ."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Đi tìm ví mấy tiếng rồi mới khóa thẻ.\n• Bấm link trong tin “đã tìm thấy điện thoại của bạn”, thường là bẫy lấy tài khoản iCloud hoặc Google.\n• Đăng ảnh giấy tờ bị mất lên mạng xã hội để tìm, lộ thêm thông tin."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Thứ tự gọi trong 30 phút đầu",
+        "text": "1. Tổng đài ngân hàng: khóa thẻ ghi nợ, thẻ tín dụng\n2. Ví điện tử: khóa tài khoản trong ứng dụng trên máy khác\n3. Nhà mạng: tạm khóa SIM\n4. iCloud hoặc Google: khóa máy, hiện số liên lạc\n5. Đổi mật khẩu email, Zalo\n6. Báo bạn bè: tài khoản có thể bị dùng để mượn tiền"
+      }
+    ],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Khóa thẻ và tài khoản\nGọi tổng đài ngân hàng (số in sau thẻ hoặc trên website chính thức) hoặc khóa thẻ trong ứng dụng trên máy khác. Làm với từng ngân hàng và ví điện tử."
+      },
+      {
+        "id": "step_1",
+        "text": "Khóa SIM\nGọi tổng đài nhà mạng từ máy khác để tạm khóa SIM, tránh kẻ gian nhận OTP. Sau đó ra cửa hàng nhà mạng làm lại SIM."
+      },
+      {
+        "id": "step_2",
+        "text": "Khóa hoặc xóa điện thoại từ xa\nDùng Tìm iPhone (iCloud) hoặc Tìm thiết bị (Google) để định vị, khóa máy, hiện số liên lạc; không lấy lại được thì xóa dữ liệu."
+      },
+      {
+        "id": "step_3",
+        "text": "Đổi mật khẩu quan trọng\nEmail, Zalo, Facebook, ứng dụng ngân hàng. Báo bạn bè cảnh giác với tin nhắn mượn tiền từ tài khoản của bạn."
+      },
+      {
+        "id": "step_4",
+        "text": "Trình báo và làm lại giấy tờ\nBị trộm, cướp thì trình báo công an. Căn cước làm lại trên VNeID hoặc Cổng Dịch vụ công, rồi đến cơ quan công an theo lịch hẹn để chụp ảnh, lấy vân tay."
+      }
+    ],
+    "checklist": [],
+    "caution": "Chỉ dùng số tổng đài in trên thẻ hoặc trên website chính thức; không gọi số lạ tự xưng là ngân hàng. Bị cướp hoặc đe dọa, gọi 113. Thủ tục cấp lại có thể thay đổi; làm theo hướng dẫn trên VNeID.",
+    "light": "Lưu số tổng đài ngân hàng và nhà mạng vào một chỗ ngoài điện thoại.",
+    "outcome": "Thẻ, SIM, điện thoại đã khóa; bạn biết bước làm lại giấy tờ.",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Biên soạn 14/12/2026"
+      },
+      {
+        "title": "Từ 15/3/2026, cấp lại thẻ căn cước trực tuyến qua VNeID (Báo Văn hóa)",
+        "url": "https://baovanhoa.vn/doi-song/3-truong-hop-duoc-cap-lai-cccd-truc-tuyen-nguoi-dan-can-biet-212710.html",
+        "note": ""
+      },
+      {
+        "title": "Hướng dẫn làm lại thẻ căn cước trên ứng dụng VNeID (LSVN)",
+        "url": "https://lsvn.vn/huong-dan-lam-lai-the-can-cuoc-0-dong-tren-ung-dung-vneid-a181447.html",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -604,36 +1473,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Làm một dự án nhỏ trong bảy ngày",
     "category": "Kỹ năng",
-    "description": "Chọn một sản phẩm nhỏ có thể xem lại.",
-    "duration": "10 phút lập kế hoạch",
+    "description": "Chọn một sản phẩm nhỏ có thể xem lại: bài viết, món ăn, video ngắn.",
+    "duration": "15 phút lập kế hoạch",
     "intro": [
-      "Chọn một sản phẩm nhỏ có thể xem lại.",
-      "Mỗi ngày làm một phần nhìn thấy được.",
-      "Ngày cuối sửa vừa đủ và cất lại sản phẩm."
+      "Chọn một sản phẩm nhỏ có thể xem lại: bài viết, món ăn, video ngắn.",
+      "Mỗi ngày làm một phần nhìn thấy được, khoảng 10–20 phút.",
+      "Ngày cuối sửa vừa đủ rồi lưu lại, không cần hoàn hảo."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Chọn dự án dùng đúng kỹ năng bạn đang học để luyện có mục đích.\n• Cho một người xem bản thô để nhận góp ý sớm.\n• Chụp lại mỗi ngày; cuối tuần sẽ thấy tiến bộ rõ."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Chọn dự án quá lớn rồi bỏ dở ở ngày thứ ba.\n• Sửa mãi phần đầu, không bao giờ tới phần cuối.\n• Đợi đủ cảm hứng mới bắt đầu."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: 7 chặng làm video 30 giây về góc phòng",
+        "text": "Ngày 1: viết 3 câu muốn nói\nNgày 2: quay 6 cảnh ngắn\nNgày 3: chọn nhạc được phép dùng\nNgày 4: ghép bản thô\nNgày 5: thêm chữ\nNgày 6: cắt còn 30 giây\nNgày 7: chỉnh âm lượng, lưu bản cuối"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn đầu ra nhỏ và thế nào là đủ xong."
+        "text": "Chọn đầu ra thật nhỏ\n“Một trang giới thiệu bản thân” tốt hơn “một website”. Làm 7 ngày chưa xong thì thu nhỏ tiếp."
       },
       {
         "id": "step_1",
-        "text": "Điền bảy bước, mỗi bước vừa khoảng mười phút."
+        "text": "Chia thành 7 chặng\nNgày 1 chuẩn bị, ngày 2–5 làm từng phần, ngày 6 ghép lại, ngày 7 sửa và lưu. Mỗi chặng ghi một câu."
       },
       {
         "id": "step_2",
-        "text": "Tích bước đã làm; đổi nhịp nếu một ngày chưa phù hợp."
+        "text": "Làm bản thô trước\nBản đầu được phép xấu. Có bản thô mới có cái để sửa."
       },
       {
         "id": "step_3",
-        "text": "Ngày cuối lưu bản riêng hoặc tự chọn cách chia sẻ."
+        "text": "Đổi nhịp khi cần\nLỡ một ngày thì dồn chặng hoặc bỏ bớt phần phụ. Kế hoạch phục vụ bạn, không phải ngược lại."
+      },
+      {
+        "id": "step_4",
+        "text": "Ngày cuối: sửa một điểm rồi lưu\nChọn điểm cần sửa nhất, sửa xong thì dừng. Lưu bản cuối kèm vài dòng: học được gì, lần sau làm khác gì."
       }
     ],
     "checklist": [],
     "caution": "Đây là kế hoạch gợi ý, không có chuỗi ngày bắt buộc. App không tự đặt ngày, gửi lời nhắc hay chia sẻ sản phẩm. Chuyển sang Việc tạo bản sao do bạn xác nhận.",
     "light": "Rút còn ba chặng: chọn đầu ra, làm bản thô, sửa một điểm.",
-    "outcome": "Có sản phẩm nhỏ để xem lại, không cần đăng công khai.",
+    "outcome": "Có một sản phẩm nhỏ để xem lại, không cần đăng công khai.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -641,7 +1530,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "Bản cập nhật 09"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -649,33 +1538,57 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "id": "explore:cnt_daily_quick_note_v1",
     "area": "explore",
     "title": "Cất ý này xuống trước đã",
-    "category": "Nhớ và chuẩn bị",
-    "description": "Bạn chưa cần sắp xếp mọi thứ trong đầu.",
-    "duration": "2–5 phút",
+    "category": "Kỹ năng",
+    "description": "Khi đầu óc rối, viết ra giúp nhẹ đầu hơn là cố nhớ.",
+    "duration": "5 phút",
     "intro": [
-      "Bạn chưa cần sắp xếp mọi thứ trong đầu.",
-      "Ghi lại một câu cũng được.",
-      "Chỉ biến nó thành việc khi bạn muốn."
+      "Khi đầu óc rối, viết ra giúp nhẹ đầu hơn là cố nhớ.",
+      "Viết nhanh, không cần câu cú hay thứ tự.",
+      "Chỉ ý cần làm mới thành việc; còn lại cứ để đó."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Làm vào buổi tối trước khi ngủ, đầu óc dễ nghỉ hơn.\n• Dùng một chỗ ghi duy nhất để không phải tìm nhiều nơi.\n• Mỗi tuần xem lại một lần và xóa ý không còn cần."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Cố sắp xếp cho đẹp ngay khi đang viết.\n• Biến mọi ý thành việc phải làm.\n• Ghi rải rác ở nhiều ứng dụng rồi quên chỗ."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Một lần xả đầu buổi tối",
+        "text": "V – nộp tiền điện trước ngày 20\nM – nước rửa chén, pin AA\nÝ – học nấu canh chua\nL – sợ trễ hạn báo cáo → bước kế: sáng mai hỏi anh Minh mốc cụ thể\nV – nhắn Linh xác nhận thứ Bảy (làm ngay)"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Viết điều vừa nghĩ tới, không cần đặt tên hay viết cho gọn."
+        "text": "Viết hết ra trong 3 phút\nViết mọi thứ đang lởn vởn: việc cần làm, điều lo, ý tưởng, thứ cần mua. Mỗi ý một dòng, viết tắt cũng được."
       },
       {
         "id": "step_1",
-        "text": "Chọn giữ làm ghi chú hoặc gắn nhãn Ý tưởng nếu thấy hữu ích."
+        "text": "Đánh dấu loại ý\nThêm chữ đầu dòng: V (việc), M (mua), Ý (ý tưởng), L (lo). Không cần sắp xếp lại."
       },
       {
         "id": "step_2",
-        "text": "Khi muốn làm, chọn phần cụ thể để chuyển sang Việc; xem lại trước khi lưu."
+        "text": "Làm ngay một việc nhỏ\nTìm việc dưới 5 phút, như nhắn xác nhận một cuộc hẹn. Làm xong sẽ thấy nhẹ hẳn."
+      },
+      {
+        "id": "step_3",
+        "text": "Chuyển việc thật sang danh sách\nChỉ việc có ngày hoặc có người đang chờ mới chuyển sang Việc. Ý tưởng cứ để trong ghi chú."
+      },
+      {
+        "id": "step_4",
+        "text": "Với điều lo: ghi một bước kế\nViết cạnh nỗi lo một hành động nhỏ, như “hỏi chủ nhà về tiền điện”. Chưa có bước nào thì ghi “xem lại thứ Sáu”."
       }
     ],
     "checklist": [],
-    "caution": "Không tự tạo lời nhắc từ ghi chú này.",
+    "caution": "Ghi chú này không tự tạo lời nhắc. Nếu lo lắng kéo dài và ảnh hưởng giấc ngủ hay sinh hoạt, hãy nói chuyện với người tin cậy hoặc chuyên gia.",
     "light": "Viết một từ khóa rồi đóng lại.",
-    "outcome": "Bạn có chỗ tìm lại điều vừa nghĩ tới.",
+    "outcome": "Các ý đã nằm ở một chỗ để tìm lại, đầu óc nhẹ hơn.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -683,7 +1596,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -692,36 +1605,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Món nào cần trước?",
     "category": "Tiền và mua sắm",
-    "description": "Danh sách mua không nhất thiết là danh sách phải mua.",
-    "duration": "2–5 phút",
+    "description": "Danh sách mua không phải danh sách phải mua hết.",
+    "duration": "5 phút",
     "intro": [
-      "Danh sách mua không nhất thiết là danh sách phải mua.",
-      "Tách việc cần ngay khỏi điều có thể chờ.",
-      "Chưa có giá thì cứ để trống."
+      "Danh sách mua không phải danh sách phải mua hết.",
+      "Chia món thành Cần ngay, Nên có và Để sau.",
+      "Biết tổng nhóm Cần ngay trước khi ra cửa hàng."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Với món giá trị lớn mà không cần ngay, chờ thêm 24 giờ rồi mới quyết.\n• Xem nhà có món tương tự chưa trước khi mua.\n• Gộp đơn để được miễn phí giao hàng, nhưng đừng thêm món không cần chỉ để đủ mức."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Mua món Để sau chỉ vì đang giảm giá.\n• Không ghi giá nên vượt ngân sách lúc thanh toán.\n• Xếp mọi thứ vào Cần ngay."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Danh sách đã chia mức",
+        "text": "Cần ngay: gạo 5 kg, nước giặt, thuốc dị ứng đang dùng\nNên có: hộp đựng thực phẩm, móc treo đồ\nĐể sau: tai nghe mới, đèn bàn\nTổng Cần ngay: đã biết giá 1 món, còn 2 món chưa có giá"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Thêm những món đang nghĩ tới."
+        "text": "Ghi hết món đang nghĩ tới\nGồm cả món muốn mua lẫn món đang hết. Chưa cần biết giá."
       },
       {
         "id": "step_1",
-        "text": "Đánh dấu Cần ngay, Nên có hoặc Để sau theo hoàn cảnh của bạn."
+        "text": "Chia ba mức\nCần ngay: hết là ảnh hưởng sinh hoạt, như gạo, thuốc đang dùng. Nên có: làm cuộc sống tiện hơn. Để sau: muốn nhưng chờ được."
       },
       {
         "id": "step_2",
-        "text": "Nhập giá những món đã biết để xem tổng phần này."
+        "text": "Điền giá món đã biết\nXem giá trên ứng dụng bán hàng hoặc lần mua trước. Món chưa biết giá cứ để trống; tổng sẽ ghi rõ còn thiếu."
       },
       {
         "id": "step_3",
-        "text": "Chọn món sẽ mua đợt này; giữ phần còn lại để xem sau."
+        "text": "So với tiền đang có\nTổng Cần ngay vượt ngân sách thì tìm món thay bằng loại rẻ hơn hoặc mua lượng nhỏ hơn."
+      },
+      {
+        "id": "step_4",
+        "text": "Chốt đợt mua này\nMua nhóm Cần ngay trước. Món Để sau giữ lại, một tuần sau xem lại; nhiều món sẽ không còn muốn nữa."
       }
     ],
     "checklist": [],
-    "caution": "App không tự đặt mức cần thay bạn.",
+    "caution": "Mức Cần ngay, Nên có, Để sau do bạn chọn theo hoàn cảnh; app không quyết định thay bạn.",
     "light": "Chọn một món cần nhất hôm nay.",
-    "outcome": "Bạn biết mình định mua gì trước và tổng nào còn thiếu giá.",
+    "outcome": "Biết mình mua gì trước và tổng nào còn thiếu giá.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -729,7 +1662,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -738,36 +1671,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Lương về, chia cho dễ thở",
     "category": "Tiền và mua sắm",
-    "description": "Bắt đầu từ số tiền thực có.",
-    "duration": "2–5 phút",
+    "description": "Bắt đầu từ số tiền thực nhận, không tính khoản chưa về.",
+    "duration": "15 phút",
     "intro": [
-      "Bắt đầu từ số tiền thực có.",
-      "Giữ các khoản đã cam kết trước.",
-      "Phần còn lại phân theo nhu cầu của bạn."
+      "Bắt đầu từ số tiền thực nhận, không tính khoản chưa về.",
+      "Để riêng các khoản bắt buộc trước: nhà, điện nước, nợ đến hạn.",
+      "Phần còn lại chia theo ưu tiên của bạn, có một khoản dự phòng."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Chuyển tiền tiết kiệm ngay ngày lương về, trước khi tiêu.\n• Khoản theo năm như bảo hiểm, phí gia hạn thì chia nhỏ để dành mỗi tháng.\n• Mỗi tối liếc số dư ví tiêu hằng ngày trong 10 giây."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Tính cả khoản chưa nhận vào ngân sách.\n• Không để dự phòng rồi phải vay khi có việc gấp.\n• Chia quá chặt, không có tiền cho niềm vui nhỏ, rồi bỏ cuộc."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Chia 9.000.000 đ cho 30 ngày",
+        "text": "Bắt buộc: phòng 2.500.000, điện nước mạng 500.000, trả góp 800.000\nĂn uống: 3.000.000 (khoảng 700.000 mỗi tuần)\nĐi lại: 600.000\nDự phòng: 600.000\nCá nhân, gặp bạn: 1.000.000\nCòn lại: 0, chia vừa đủ"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Nhập tiền đang dành cho kỳ này và ngày muốn tính đến."
+        "text": "Ghi tiền thực có và ngày lương sau\nGhi số tiền đã về tài khoản, không tính thưởng hay khoản được hứa. Ghi số ngày đến kỳ lương sau."
       },
       {
         "id": "step_1",
-        "text": "Ghi các khoản cần dành riêng; bỏ qua khoản không áp dụng."
+        "text": "Tách khoản bắt buộc\nTiền nhà, điện nước, internet, trả góp đến hạn, học phí. Chuyển trước sang một tài khoản hoặc ví riêng nếu được."
       },
       {
         "id": "step_2",
-        "text": "Xem phần còn chưa phân hoặc phần đang thiếu."
+        "text": "Chia tiền ăn, đi lại theo tuần\nChia tổng cho số tuần để biết mỗi tuần được tiêu bao nhiêu. Theo tuần dễ kiểm soát hơn theo tháng."
       },
       {
         "id": "step_3",
-        "text": "Sửa phương án rồi lưu khi thấy phản ánh đúng tình hình của mình."
+        "text": "Để một khoản dự phòng\nDù nhỏ, để riêng một phần cho việc bất ngờ như ốm, hỏng xe, để không phải vay khi có chuyện."
+      },
+      {
+        "id": "step_4",
+        "text": "Xem phần còn lại và chỉnh\nThiếu thì xem khoản nào giảm được trước. Dư thì quyết định để dành hay dùng cho mục tiêu."
       }
     ],
     "checklist": [],
-    "caution": "Kết quả theo dữ liệu bạn nhập; không phải giao dịch hoặc lời khuyên vay/đầu tư.",
+    "caution": "Kết quả dựa trên số bạn nhập; không phải giao dịch hay lời khuyên vay, đầu tư. Cân nhắc kỹ trước các khoản vay qua ứng dụng, nhất là khi lãi và phí không rõ ràng.",
     "light": "Chỉ ghi số tiền thực có và một khoản sắp đến hạn.",
-    "outcome": "Bạn nhìn được khoản đã dành và khoản còn cần cân nhắc.",
+    "outcome": "Bạn nhìn thấy khoản đã dành và khoản còn phải cân nhắc.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -775,7 +1728,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -784,36 +1737,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Biết khoảng tiền trước khi rủ",
     "category": "Tiền và mua sắm",
-    "description": "Một buổi đi chơi dễ chốt hơn khi biết khoảng tiền.",
-    "duration": "2–5 phút",
+    "description": "Buổi đi chơi dễ chốt hơn khi mọi người biết trước khoảng tiền.",
+    "duration": "5 phút",
     "intro": [
-      "Một buổi đi chơi dễ chốt hơn khi biết khoảng tiền.",
-      "Ghi vài khoản chính là đủ để bắt đầu.",
-      "Khoản chưa biết cứ để riêng."
+      "Buổi đi chơi dễ chốt hơn khi mọi người biết trước khoảng tiền.",
+      "Tính các khoản chính: ăn uống, vé, di chuyển.",
+      "Nói rõ khoản chưa chắc và cách chia ngay từ đầu."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Đưa hai phương án: tiết kiệm và thoải mái, để cả nhóm chọn.\n• Một người giữ hóa đơn, chia lại sau bằng công cụ chia hóa đơn.\n• Hỏi trước có ai ăn chay hoặc dị ứng để chọn quán."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Rủ trước rồi mới biết chỗ đó đắt, ai cũng ngại nói.\n• Quên tiền gửi xe, phí phục vụ.\n• Mặc định chia đều khi có người chỉ uống nước."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Dự tính đi ăn lẩu 5 người",
+        "text": "Lẩu: khoảng 1.000.000 – 1.200.000\nNước: khoảng 150.000\nGửi xe: 5 × 5.000 = 25.000\nTổng: 1.175.000 – 1.375.000\nMỗi người: khoảng 240.000 – 280.000\nĐồ uống riêng: ai gọi người đó trả"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn số người dự kiến đi cùng."
+        "text": "Chốt số người dự kiến\nSố người ảnh hưởng cách đi và món ăn. Chưa chắc thì tính theo hai mức."
       },
       {
         "id": "step_1",
-        "text": "Ghi các khoản ăn uống, vé và di chuyển nếu có."
+        "text": "Liệt kê khoản chính\nĂn uống, vé vào cửa, gửi xe, xăng hoặc xe công nghệ. Xem menu, giá vé trên trang chính thức."
       },
       {
         "id": "step_2",
-        "text": "Kiểm tra tổng và phần mỗi người; chỉnh khoản riêng nếu cần."
+        "text": "Cộng thêm phần dư\nCộng khoảng 10–20% cho đồ uống thêm, phí phát sinh. Dư một chút dễ chịu hơn thiếu."
       },
       {
         "id": "step_3",
-        "text": "Sao chép bản dự tính để tự trao đổi trước khi chốt."
+        "text": "Tính phần mỗi người\nKhoản chung chia theo đầu người; khoản riêng như đồ uống thì ai gọi người đó trả."
+      },
+      {
+        "id": "step_4",
+        "text": "Gửi dự tính trước khi chốt\nGửi khoảng tiền vào nhóm để ai thấy quá sức có thể nói sớm hoặc gợi ý chỗ khác."
       }
     ],
     "checklist": [],
-    "caution": "Đây là ước tính, không phải báo giá của địa điểm.",
+    "caution": "Đây là ước tính do bạn nhập, không phải báo giá của địa điểm.",
     "light": "Chỉ tính hai khoản lớn nhất.",
-    "outcome": "Bạn có một dự tính và biết khoản nào chưa tính.",
+    "outcome": "Có một dự tính và biết khoản nào chưa tính.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -821,7 +1794,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -830,36 +1803,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Chia hóa đơn cho rõ",
     "category": "Tiền và mua sắm",
-    "description": "Chọn cách chia trước, rồi đối chiếu tổng.",
-    "duration": "2–5 phút",
+    "description": "Chọn cách chia trước khi tính: đều, theo món hay theo tỷ lệ.",
+    "duration": "5 phút",
     "intro": [
-      "Chọn cách chia trước, rồi đối chiếu tổng.",
-      "Món riêng và món chung có thể khác nhau.",
-      "Chỉ chia sẻ bản mọi người đã có thể kiểm tra."
+      "Chọn cách chia trước khi tính: đều, theo món hay theo tỷ lệ.",
+      "Tách món chung và món riêng.",
+      "Đối chiếu tổng các phần với hóa đơn trước khi gửi."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Người trả trước nên là người thoải mái nhắc nhẹ.\n• Làm tròn lên đến nghìn đồng cho dễ chuyển.\n• Đánh dấu ai đã chuyển để không nhắc nhầm."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Quên phí phục vụ hoặc VAT, người trả trước bị thiệt.\n• Chia đều khi có người chỉ gọi một ly nước.\n• Nhắc tiền nhiều lần trong nhóm đông người."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Chia hóa đơn 4 người",
+        "text": "Tổng hóa đơn: 860.000 (đã gồm VAT)\nMón chung (2 đĩa): 400.000, mỗi người 100.000\nMón riêng: An 120.000, Bình 90.000, Chi 150.000, Dũng 100.000\nPhải trả: An 220.000, Bình 190.000, Chi 250.000, Dũng 200.000\nCộng: 860.000, khớp hóa đơn. An đã trả, mọi người chuyển cho An trong tối nay."
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Nhập hóa đơn và các tên cần có trong bảng tính."
+        "text": "Chụp hóa đơn\nChụp rõ từng dòng, gồm phí phục vụ, VAT, giảm giá. Gửi ảnh vào nhóm để ai cũng kiểm tra được."
       },
       {
         "id": "step_1",
-        "text": "Chọn chia đều, theo món hoặc tỷ lệ; thêm phí/giảm giá nếu có."
+        "text": "Chọn cách chia\nChia đều khi ăn chung. Theo món khi gọi riêng. Kết hợp: món chung chia đều, món riêng tính riêng."
       },
       {
         "id": "step_2",
-        "text": "Kiểm tra phần từng người và khoản đã thanh toán."
+        "text": "Phân bổ phí và giảm giá\nPhí phục vụ, VAT, giảm giá chia theo tỷ lệ phần của mỗi người. Ai ăn nhiều chịu phí nhiều hơn một chút."
       },
       {
         "id": "step_3",
-        "text": "Xem lại bản tổng trước khi sao chép hoặc chia sẻ."
+        "text": "Đối chiếu tổng\nCộng phần của mọi người phải bằng tổng hóa đơn. Lệch vài trăm đồng do làm tròn thì thống nhất ai chịu."
+      },
+      {
+        "id": "step_4",
+        "text": "Gửi bảng chia và tài khoản\nGửi bảng kèm số tài khoản hoặc mã QR của người đã trả. Ghi hạn chuyển, ví dụ trong ngày."
       }
     ],
     "checklist": [],
-    "caution": "Nhập tên chỉ tạo bảng tính riêng, không gửi yêu cầu thanh toán.",
-    "light": "Nhập tổng và chia đều, rồi sửa phần riêng nếu cần.",
-    "outcome": "Tổng phần của mọi người khớp tổng hóa đơn sau điều chỉnh.",
+    "caution": "Nhập tên chỉ để tạo bảng tính riêng, không gửi yêu cầu thanh toán. Kiểm tra đúng tên và số tài khoản người nhận trước khi chuyển.",
+    "light": "Nhập tổng, chia đều, rồi sửa phần riêng nếu cần.",
+    "outcome": "Tổng phần của mọi người khớp tổng hóa đơn.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -867,7 +1860,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -876,36 +1869,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Báo chuyển phòng rõ ràng",
     "category": "Nhà ở",
-    "description": "Ghi điều cần báo và ngày dự kiến trước.",
-    "duration": "2–5 phút",
+    "description": "Đọc lại hợp đồng để biết phải báo trước bao nhiêu ngày.",
+    "duration": "10 phút",
     "intro": [
-      "Ghi điều cần báo và ngày dự kiến trước.",
-      "Phần tiền cọc/điện nước cần đối chiếu theo thỏa thuận.",
-      "Bạn sửa lại lời nhắn trước khi gửi."
+      "Đọc lại hợp đồng để biết phải báo trước bao nhiêu ngày.",
+      "Báo bằng tin nhắn hoặc văn bản để có dấu thời gian.",
+      "Nêu ngày dự kiến trả phòng và đề nghị hẹn bàn giao."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Báo sớm hơn mức tối thiểu thì dễ thương lượng hoàn cọc hơn.\n• Đề nghị cho người thuê mới đến xem phòng, đôi bên cùng lợi.\n• Giữ giọng lịch sự kể cả khi đang có bất đồng."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Chỉ báo miệng, sau này không có bằng chứng ngày báo.\n• Không hỏi rõ cách tính điện nước tháng cuối.\n• Chuyển hết đồ đi trước buổi bàn giao, mất dịp đối chiếu hiện trạng cùng chủ nhà."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Tin báo chuyển phòng",
+        "text": "Chào cô Hạnh, cháu là Nam phòng 302. Cháu xin báo trước sẽ trả phòng vào ngày 31/1. Cô cho cháu hẹn một buổi trong tuần cuối tháng để cùng xem phòng và chốt điện nước nhé. Cháu cũng muốn hỏi về việc hoàn tiền cọc theo hợp đồng. Cháu cảm ơn cô ạ."
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Xem lại nội dung báo trước trong thỏa thuận mình có."
+        "text": "Xem điều khoản báo trước\nTìm trong hợp đồng: số ngày phải báo trước, điều kiện hoàn cọc, cách tính điện nước tháng cuối. Hợp đồng không ghi thì hỏi chủ nhà sớm."
       },
       {
         "id": "step_1",
-        "text": "Nhập ngày dự kiến và điều muốn trao đổi khi bàn giao."
+        "text": "Chọn ngày trả phòng\nTính ngược từ ngày vào chỗ mới, để dư 1–2 ngày cho dọn dẹp và bàn giao."
       },
       {
         "id": "step_2",
-        "text": "Chọn giọng phù hợp, đọc và sửa bản gợi ý."
+        "text": "Soạn tin ngắn, đủ ý\nGồm phòng nào, ngày dự kiến trả, đề nghị lịch xem phòng để bàn giao, và hỏi về hoàn cọc."
       },
       {
         "id": "step_3",
-        "text": "Sao chép rồi tự gửi khi đã sẵn sàng."
+        "text": "Gửi qua kênh có lưu vết\nGửi Zalo, SMS hoặc email và chụp màn hình lưu lại. Nếu nói trực tiếp, nhắn lại tóm tắt sau đó."
+      },
+      {
+        "id": "step_4",
+        "text": "Ghi lại câu trả lời\nGhi ngày giờ chủ nhà xác nhận và điều đã thống nhất để đối chiếu khi bàn giao."
       }
     ],
     "checklist": [],
-    "caution": "Bản mẫu không xác định quyền hoàn cọc hay thời hạn pháp lý.",
-    "light": "Soạn trước một câu thông báo ý định; bổ sung ngày sau.",
-    "outcome": "Lời nhắn đúng thông tin và đúng điều bạn muốn đề nghị.",
+    "caution": "Bản mẫu không xác định quyền hoàn cọc hay thời hạn pháp lý; hãy đối chiếu hợp đồng của bạn. Khi tranh chấp, giữ lại tin nhắn, ảnh và tìm hỗ trợ pháp lý phù hợp.",
+    "light": "Soạn trước một câu báo ý định; ngày cụ thể bổ sung sau.",
+    "outcome": "Có tin nhắn đúng thông tin, đúng điều bạn muốn đề nghị.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -913,7 +1926,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -922,36 +1935,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Có khách, dọn một khoảng thôi",
     "category": "Nhà ở",
-    "description": "Chọn nơi sắp dùng trước.",
-    "duration": "2–5 phút",
+    "description": "Khách chủ yếu thấy lối vào, chỗ ngồi và nhà vệ sinh.",
+    "duration": "15 phút",
     "intro": [
-      "Chọn nơi sắp dùng trước.",
-      "Không cần làm mọi góc cùng lúc.",
-      "Dừng khi khoảng đó đã đủ tiện."
+      "Khách chủ yếu thấy lối vào, chỗ ngồi và nhà vệ sinh.",
+      "Dọn theo thứ tự đó, đủ dùng thì dừng.",
+      "Đồ chưa kịp cất thì gom vào một giỏ, để sau."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Chưa kịp dọn phòng ngủ thì đóng cửa lại, hoàn toàn bình thường.\n• Bật đèn vàng và mở cửa sổ, căn phòng trông dễ chịu hẳn.\n• Để sẵn một giỏ “khách đến” trong tủ để gom đồ thật nhanh."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Bắt đầu lau kính hay xếp tủ quần áo khi chỉ còn 15 phút.\n• Xịt nhiều nước thơm thay vì đổ rác và mở cửa.\n• Quên kiểm tra giấy vệ sinh."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: 15 phút trước khi bạn đến",
+        "text": "Phút 0–3: dép, áo khoác ở lối vào\nPhút 3–8: gom đồ trên sofa và bàn vào giỏ, lau bàn\nPhút 8–12: nhà vệ sinh: rác, giấy, khăn tay\nPhút 12–15: đổ rác bếp, mở cửa sổ, rửa 4 cái ly"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chọn chỗ ngồi hoặc bề mặt cần dùng khi khách đến."
+        "text": "Dọn lối vào\nXếp dép gọn, treo áo khoác lên. Lối vào gọn tạo cảm giác cả nhà gọn."
       },
       {
         "id": "step_1",
-        "text": "Gom những món đang cản chỗ và để vào một vị trí xác định."
+        "text": "Làm trống chỗ ngồi\nGom đồ trên ghế, sofa, bàn vào một giỏ và đưa sang phòng khác. Lau nhanh mặt bàn."
       },
       {
         "id": "step_2",
-        "text": "Thu rác nhìn thấy và làm gọn lối đi liên quan."
+        "text": "Xem nhà vệ sinh\nĐổ rác, thay khăn tay, để sẵn giấy vệ sinh và xà phòng. Xả nước, lau bồn rửa."
       },
       {
         "id": "step_3",
-        "text": "Kiểm tra lại khoảng vừa dọn rồi kết thúc."
+        "text": "Đổ rác, mở cửa sổ\nĐổ rác bếp để không có mùi. Mở cửa sổ 5 phút cho thoáng."
+      },
+      {
+        "id": "step_4",
+        "text": "Chuẩn bị nước uống\nRửa sẵn vài cái ly, có nước lọc hoặc trà để không phải lục tìm khi khách đến."
       }
     ],
     "checklist": [],
-    "caution": "Đây là dọn nhanh, không thay quy trình xử lý hóa chất, mốc hay sự cố.",
+    "caution": "Đây là dọn nhanh, không thay cách xử lý hóa chất, nấm mốc hay sự cố điện nước.",
     "light": "Chừa một chỗ ngồi và một lối đi.",
-    "outcome": "Khoảng cần dùng đã dùng được.",
+    "outcome": "Chỗ khách cần dùng đã sẵn sàng.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -959,7 +1992,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -967,33 +2000,57 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "id": "explore:cnt_daily_gentle_day_v1",
     "area": "explore",
     "title": "Hôm nay, nhìn ít việc hơn",
-    "category": "Nhịp sống",
-    "description": "Bạn có thể chọn nhịp nhẹ hơn.",
-    "duration": "2–5 phút",
+    "category": "Sức khoẻ",
+    "description": "Có những ngày năng lượng thấp; làm ít đi là lựa chọn hợp lý.",
+    "duration": "5 phút",
     "intro": [
-      "Bạn có thể chọn nhịp nhẹ hơn.",
-      "Các việc khác vẫn được giữ lại.",
-      "Nghỉ lúc này cũng là một lựa chọn."
+      "Có những ngày năng lượng thấp; làm ít đi là lựa chọn hợp lý.",
+      "Chọn một việc thật cần hôm nay, việc khác dời có ngày cụ thể.",
+      "Chăm phần cơ bản cho cơ thể: ăn, uống nước, nghỉ."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Chia việc cần làm thành bước nhỏ nhất, như “mở tệp” thay vì “viết báo cáo”.\n• Ra ngoài đón nắng hoặc đi bộ quanh nhà 5 phút nếu được.\n• Ngày mai nhìn lại mà không tự trách."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Cố làm đủ danh sách như ngày khỏe rồi càng kiệt sức.\n• Dời việc mà không ghi ngày, việc cứ treo mãi.\n• Bỏ bữa vì “không còn sức nấu”."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Kế hoạch cho ngày mệt",
+        "text": "Năng lượng: 3/10\nViệc cần nhất: nộp bảng chấm công trước 17h\nDời: dọn tủ → thứ Bảy; gọi ngân hàng → thứ Năm\nBáo: nhắn nhóm học là tối nay mình nghỉ buổi họp\nChăm mình: cơm hộp, 2 chai nước, ngủ trước 23h"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Bật Nhẹ hôm nay nếu bạn thấy phù hợp."
+        "text": "Gọi tên mức năng lượng\nTự hỏi: hôm nay mình còn khoảng mấy phần sức, ví dụ 3 trên 10. Biết mức đó giúp chọn việc vừa sức."
       },
       {
         "id": "step_1",
-        "text": "Chọn một việc muốn nhìn trước, hoặc chọn chưa làm lúc này."
+        "text": "Chọn một việc cần nhất\nViệc có hạn hôm nay hoặc có người đang chờ. Không có việc nào như vậy thì hôm nay có thể chỉ nghỉ."
       },
       {
         "id": "step_2",
-        "text": "Khi muốn, mở Xem tất cả để đổi lựa chọn."
+        "text": "Dời việc khác, ghi ngày cụ thể\nThay vì để việc treo lơ lửng, ghi “để thứ Năm”. Biết khi nào làm thì đầu óc bớt lo."
+      },
+      {
+        "id": "step_3",
+        "text": "Báo người cần biết\nViệc dời ảnh hưởng ai thì nhắn ngắn cho họ. Một tin nhắn sớm tốt hơn im lặng rồi trễ hạn."
+      },
+      {
+        "id": "step_4",
+        "text": "Chăm phần cơ bản\nUống nước, ăn một bữa đơn giản, tắm, đi ngủ sớm hơn. Đó cũng là việc quan trọng."
       }
     ],
     "checklist": [],
-    "caution": "Chế độ này không sửa ngày dự kiến hay đánh giá sức khỏe.",
-    "light": "Chỉ cất điều đang vướng vào Ghi nhanh.",
-    "outcome": "Màn hình đang cho bạn thấy lượng việc bạn muốn nhìn.",
+    "caution": "Nếu mệt mỏi, buồn bã hoặc mất hứng thú kéo dài hơn hai tuần, hoặc có ý nghĩ làm hại bản thân, hãy nói với người tin cậy và gặp bác sĩ hoặc chuyên gia tâm lý. Khi nguy cấp, gọi 115.",
+    "light": "Chỉ cất điều đang vướng vào Ghi nhanh rồi nghỉ.",
+    "outcome": "Bạn đã chọn lượng việc vừa sức cho hôm nay.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -1001,7 +2058,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -1010,36 +2067,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Tính tiền cần chuẩn bị khi chuyển phòng",
     "category": "Nhà ở",
-    "description": "Tách khoản chi, tiền cọc cần có và tiền cọc còn chờ nhận.",
-    "duration": "Theo nhịp của bạn",
+    "description": "Tách ba nhóm: tiền chi hẳn, tiền cọc phải đặt, tiền cọc cũ chờ nhận lại.",
+    "duration": "15 phút",
     "intro": [
-      "Tách khoản chi, tiền cọc cần có và tiền cọc còn chờ nhận.",
-      "Khoản chưa rõ giá cứ để trống, chưa cộng vào tổng.",
-      "Chỉ đưa khoản đã chọn sang Ví sau khi xem trước."
+      "Tách ba nhóm: tiền chi hẳn, tiền cọc phải đặt, tiền cọc cũ chờ nhận lại.",
+      "Khoản chưa rõ giá cứ để trống, không đoán bừa.",
+      "Không tính trước tiền cọc cũ vào số tiền đang có."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Hỏi chủ nhà mới có thể đặt cọc một phần trước, phần còn lại khi dọn vào không.\n• Xin báo giá chuyển nhà ít nhất hai nơi; hỏi rõ phí tầng cao, phí chờ.\n• Giữ ảnh biên nhận cọc và hợp đồng."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Coi tiền cọc cũ như tiền đang có, đến lúc đặt cọc mới thì thiếu.\n• Quên khoản phát sinh như thay khóa, dọn vệ sinh, đồ cần mua.\n• Chuyển cọc giữ phòng khi chưa xem phòng thật hoặc chưa xác minh chủ nhà."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Bảng dự tính chuyển phòng",
+        "text": "Phòng mới: thuê tháng đầu 3.000.000 + cọc 1 tháng 3.000.000\nChuyển đồ: 600.000 (đã hỏi giá 2 nơi)\nĐồ mua thêm (rèm, khóa): chưa rõ giá\nPhòng cũ: điện nước còn lại khoảng 300.000\nCần có trong tay: 6.900.000 (chưa tính đồ mua thêm)\nChờ nhận lại: cọc cũ 2.500.000"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Ghi tiền thuê kỳ đầu và tiền cọc sau khi hỏi rõ"
+        "text": "Hỏi rõ tiền phòng mới\nTiền thuê tháng đầu, tiền cọc mấy tháng, phí dịch vụ, cách tính điện nước, gửi xe, internet. Hỏi cả ngày phải trả tháng đầu."
       },
       {
         "id": "step_1",
-        "text": "Thêm tiền chở đồ, vệ sinh, đồ cần mua hoặc khoản riêng"
+        "text": "Cộng chi phí chuyển\nXe chở đồ hoặc dịch vụ chuyển nhà, dọn vệ sinh phòng mới, đồ cần mua thêm như rèm, ổ khóa."
       },
       {
         "id": "step_2",
-        "text": "Đánh dấu khoản đã thực chi hoặc thực nhận theo tình hình của bạn"
+        "text": "Tính khoản còn trả ở phòng cũ\nĐiện nước, tiền phòng ngày lẻ, các khoản phí; đối chiếu với tiền cọc cũ sẽ được trả lại."
       },
       {
         "id": "step_3",
-        "text": "Xem lại tổng cần chuẩn bị, rồi chọn phần đưa sang Ví"
+        "text": "Tính khoảng hở tiền\nThường bạn phải đặt cọc phòng mới trước khi nhận lại cọc cũ. Số cần có trong tay là tổng chi cộng cọc mới."
+      },
+      {
+        "id": "step_4",
+        "text": "Đánh dấu đã chi, đã nhận\nCập nhật khi thực trả hoặc thực nhận. Chuyển khoản ghi nội dung rõ để dễ đối chiếu."
       }
     ],
     "checklist": [],
-    "caution": "Các con số là dự tính bạn nhập. Tiền cọc cần chuẩn bị và tiền cọc chờ nhận không đồng nghĩa tiền đã chi mất hoặc tiền đang có.",
+    "caution": "Các con số là dự tính bạn nhập. Tiền cọc cần đặt và tiền cọc chờ nhận không phải tiền đã mất hay tiền đang có. Không chuyển cọc khi chưa xác minh người cho thuê.",
     "light": "Chỉ ghi khoản lớn nhất bạn đã biết.",
-    "outcome": "Bạn thấy phần cần chuẩn bị và phần chưa biết, không trừ trước tiền chưa nhận.",
+    "outcome": "Bạn thấy số cần chuẩn bị và phần chưa biết, không tính trước tiền chưa nhận.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -1047,7 +2124,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -1056,36 +2133,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Đi xem phòng: ghi điều đã biết",
     "category": "Nhà ở",
-    "description": "Chọn điều quan trọng với bạn trước khi so sánh.",
-    "duration": "Theo nhịp của bạn",
+    "description": "Viết trước 3 điều quan trọng nhất với bạn để phòng đẹp không làm bạn quên.",
+    "duration": "20 phút mỗi phòng",
     "intro": [
-      "Chọn điều quan trọng với bạn trước khi so sánh.",
-      "Hỏi riêng tiền thuê, phụ phí, tiền cọc và điều kiện sinh hoạt.",
-      "Chưa kiểm tra thì ghi rõ, không tự coi là phù hợp hoặc không có chi phí."
+      "Viết trước 3 điều quan trọng nhất với bạn để phòng đẹp không làm bạn quên.",
+      "Hỏi riêng tiền thuê, phụ phí, tiền cọc và điều kiện hoàn cọc.",
+      "Điều chưa kiểm tra thì ghi “chưa biết”, đừng mặc định là ổn."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Hỏi người đang thuê hoặc hàng xóm về chủ nhà và an ninh khu.\n• Xin xem mẫu hợp đồng trước khi đặt cọc.\n• Mang theo sạc điện thoại để thử vài ổ cắm."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Đặt cọc ngay vì sợ người khác lấy mất.\n• Chỉ xem phòng ban ngày, bỏ qua tiếng ồn và an ninh buổi tối.\n• Không hỏi giá điện, sau đó tiền điện cao hơn dự tính."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Ghi chú cho một phòng",
+        "text": "Phòng gác xép gần chợ: 3.200.000/tháng\nCọc: 1 tháng, hoàn khi báo trước 30 ngày (chủ nhà nói, chưa có văn bản)\nĐiện: 4.000 đ/số; nước: 100.000/người\nỔn: sáng, cách chỗ làm 15 phút\nChưa biết: tiếng ồn buổi tối, lối thoát nạn\nCần hỏi tiếp: giờ đóng cổng"
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Ghi một tên ngắn để nhận ra từng phòng"
+        "text": "Đặt tên ngắn cho từng phòng\nVí dụ “Phòng gác xép gần chợ”. Chụp biển số nhà và từng góc phòng để nhớ lại."
       },
       {
         "id": "step_1",
-        "text": "Hỏi và ghi tiền thuê, phụ phí, cọc; để trống phần chưa có thông tin"
+        "text": "Hỏi và ghi các khoản tiền\nGiá thuê, tiền cọc, điện nước tính thế nào, phí dịch vụ, gửi xe, internet. Hỏi rõ điều kiện trả lại cọc."
       },
       {
         "id": "step_2",
-        "text": "Tự đối chiếu đường đi, riêng tư, tiếng ồn, tiện ích và giờ giấc"
+        "text": "Kiểm tra tại chỗ\nMở vòi xem nước, bật đèn, quạt, điều hòa. Nhìn trần, tường tìm vết ẩm mốc. Thử khóa cửa, cửa sổ."
       },
       {
         "id": "step_3",
-        "text": "Chọn phòng để lập kế hoạch khi bạn muốn, hoặc tiếp tục kiểm tra"
+        "text": "Xem xung quanh\nĐường đi làm giờ cao điểm, tiếng ồn, chỗ để xe, lối thoát nạn, giờ đóng cổng. Ghé lại buổi tối nếu được."
+      },
+      {
+        "id": "step_4",
+        "text": "So sánh rồi mới quyết\nĐặt các phòng cạnh nhau theo 3 điều quan trọng của bạn. Chưa chắc thì hẹn xem lại, đừng vội cọc."
       }
     ],
     "checklist": [],
-    "caution": "Bảng không xác minh người cho thuê, giá thị trường hay tính pháp lý. Không phải đề nghị đặt chỗ hoặc chuyển tiền.",
+    "caution": "Bảng không xác minh người cho thuê, giá thị trường hay tính pháp lý. Không chuyển tiền cọc khi chưa xem phòng thật và chưa xác minh người cho thuê là chủ nhà hoặc người được ủy quyền.",
     "light": "Chỉ ghi một phòng và một điều cần hỏi tiếp.",
-    "outcome": "Có một bản so sánh riêng nêu rõ điều còn cần kiểm tra.",
+    "outcome": "Có bảng so sánh riêng, nêu rõ điều còn cần kiểm tra.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -1093,7 +2190,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },
@@ -1102,36 +2199,56 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "area": "explore",
     "title": "Chuẩn bị bàn giao và đối chiếu cọc",
     "category": "Nhà ở",
-    "description": "Đọc lại thỏa thuận mình đang có và hỏi điều chưa rõ.",
-    "duration": "Theo nhịp của bạn",
+    "description": "Đọc lại hợp đồng về hoàn cọc và hiện trạng phòng.",
+    "duration": "30 phút",
     "intro": [
-      "Đọc lại thỏa thuận mình đang có và hỏi điều chưa rõ.",
-      "Ghi hiện trạng, đồ bàn giao và những khoản cần đối chiếu.",
-      "Giữ bản gốc tài liệu; dấu tích của app chỉ là ghi nhận riêng."
+      "Đọc lại hợp đồng về hoàn cọc và hiện trạng phòng.",
+      "Chụp ảnh, quay video phòng và chỉ số điện nước khi bàn giao.",
+      "Ghi điều đã thống nhất bằng tin nhắn hoặc biên bản có chữ ký."
     ],
-    "sections": [],
+    "sections": [
+      {
+        "id": "section_0",
+        "title": "Mẹo hay",
+        "text": "• Trả đủ chìa khóa và ghi số chìa đã trả.\n• Ở chỗ mới từ 30 ngày trở lên thì đăng ký tạm trú tại nơi mới.\n• Giữ ảnh và tin nhắn ít nhất đến khi nhận đủ tiền cọc."
+      },
+      {
+        "id": "section_1",
+        "title": "Lỗi hay gặp",
+        "text": "• Trả chìa và rời đi trước khi chốt số tiền hoàn cọc.\n• Không chụp chỉ số điện nước ngày bàn giao.\n• Đồng ý miệng một khoản trừ mà không hỏi lý do."
+      },
+      {
+        "id": "section_2",
+        "title": "Ví dụ mẫu: Tin nhắn chốt sau bàn giao",
+        "text": "Cháu xác nhận lại sau buổi bàn giao hôm nay 31/1:\n- Điện: 1.245 số, nước: 312 khối\n- Tiền điện nước cuối: 285.000\n- Cọc hoàn lại: 2.500.000 − 285.000 = 2.215.000\n- Cô chuyển trước ngày 5/2 vào tài khoản của cháu\n- Đã trả 2 chìa phòng, 1 thẻ từ\nCô xác nhận giúp cháu nhé."
+      }
+    ],
     "steps": [
       {
         "id": "step_0",
-        "text": "Chốt ngày, giờ và người cùng bàn giao"
+        "text": "Hẹn ngày giờ bàn giao\nHẹn lúc trời sáng, đủ thời gian xem từng góc. Mời chủ nhà hoặc người được ủy quyền có mặt."
       },
       {
         "id": "step_1",
-        "text": "Ghi hiện trạng, chìa khóa và vị trí bạn giữ ảnh hoặc tài liệu"
+        "text": "Dọn và sửa hư hỏng nhỏ\nLau dọn, gỡ đinh, vá lỗ nhỏ nếu có. Phòng sạch thì dễ thống nhất hoàn cọc hơn."
       },
       {
         "id": "step_2",
-        "text": "Đối chiếu số điện nước, khoản còn lại và phần cọc thực nhận"
+        "text": "Ghi hiện trạng có bằng chứng\nQuay video toàn phòng, chụp rõ số trên đồng hồ điện nước. So với ảnh lúc nhận phòng nếu có."
       },
       {
         "id": "step_3",
-        "text": "Ghi điều đã được các bên xác nhận và điều còn chờ"
+        "text": "Đối chiếu các khoản\nTiền điện nước cuối, phí còn lại, khoản trừ nếu có hư hỏng. Hỏi rõ lý do từng khoản trừ."
+      },
+      {
+        "id": "step_4",
+        "text": "Chốt bằng văn bản\nGhi số tiền cọc được hoàn, ngày chuyển và những gì còn chờ. Nhờ chủ nhà xác nhận qua tin nhắn hoặc ký biên bản."
       }
     ],
     "checklist": [],
-    "caution": "Đây là checklist chuẩn bị, không phải biên bản pháp lý hoặc bảo đảm hoàn cọc. Nội dung tranh chấp cần nguồn và hỗ trợ chuyên môn phù hợp.",
-    "light": "Ghi một điều cần đối chiếu và thời điểm muốn hỏi.",
-    "outcome": "Bạn có ghi chú để trao đổi tiếp, biết mục nào còn chờ.",
+    "caution": "Đây là checklist chuẩn bị, không phải biên bản pháp lý hay bảo đảm hoàn cọc. Khi tranh chấp, giữ bằng chứng và tìm hỗ trợ pháp lý phù hợp.",
+    "light": "Ghi một điều cần đối chiếu và lúc muốn hỏi.",
+    "outcome": "Có ghi chú và bằng chứng để trao đổi tiếp, biết mục nào còn chờ.",
     "sources": [
       {
         "title": "Tôi Tự Lập · Nội dung biên soạn",
@@ -1139,7 +2256,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
         "note": "doi-song-2026-09-28.md"
       }
     ],
-    "reviewedAt": "2026-09-28",
+    "reviewedAt": "2026-12-14",
     "imageId": null,
     "imageScope": "legacy"
   },

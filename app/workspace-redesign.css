@@ -74,6 +74,9 @@
 .life-discovery .topic-meal { --topic: #af6420; --topic-bg: #fff0d8; }
 .life-discovery .topic-talk { --topic: #9a55a5; --topic-bg: #f3e4fa; }
 .life-discovery .topic-learn { --topic: #7357bf; --topic-bg: #ece7fc; }
+.life-discovery .topic-care { --topic: #13807a; --topic-bg: #dcf4f1; }
+.life-discovery .topic-safe { --topic: #b8402c; --topic-bg: #ffe5df; }
+.life-discovery .topic-docs { --topic: #4a5a78; --topic-bg: #e6eaf2; }
 .life-discovery .life-guide-open { display: flex; align-items: flex-start; gap: 13px; padding: 17px 42px 17px 15px; min-height: 124px; }
 .life-discovery .life-guide-symbol { display: grid; place-items: center; width: 52px; height: 58px; border-radius: 17px; background: var(--topic-bg); color: var(--topic); flex: none; }
 .life-discovery .guide-card-copy { display: block; flex: 1; }
