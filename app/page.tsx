@@ -1242,6 +1242,9 @@ function HomePage() {
   const fixesBack=useRef<(()=>void)|null>(null);
   const [fixesCanGoBack,setFixesCanGoBack]=useState(false);
   const registerFixesBack=useCallback((back:(()=>void)|null)=>{fixesBack.current=back;setFixesCanGoBack(!!back);},[]);
+  const libraryBack=useRef<(()=>void)|null>(null);
+  const [libraryCanGoBack,setLibraryCanGoBack]=useState(false);
+  const registerLibraryBack=useCallback((back:(()=>void)|null)=>{libraryBack.current=back;setLibraryCanGoBack(!!back);},[]);
   const [houseView,setHouseView]=useState<HouseView>("home");
   const [houseLive,setHouseLive]=useState<HouseLive>(null);
   const registerHouseExitGuard=useCallback((guard:HouseExitGuard|null)=>{houseExitGuard.current=guard;},[]);
@@ -1284,7 +1287,7 @@ function HomePage() {
   const [assistantMusicLaunch,setAssistantMusicLaunch]=useState(0);
   const incidentScreen = readIncidentScreen(activeApp === 'incident' ? navigation.current.view : undefined);
   const exploreCanGoBack = !!guideSelection;
-  const activeView = activeApp === 'incident' ? navigation.current.view || 'home' : activeApp === 'meal' ? mealView : activeApp === 'money' ? financeView : activeApp === 'documents' ? papersView : activeApp === 'moving' ? movingView : activeApp === 'health' ? healthView : activeApp === 'transport' ? transportView : activeApp === 'mood' ? moodView : activeApp === 'clothing' ? clothingView : activeApp === 'homecare' ? houseView : (activeApp === 'tasks' && taskCanGoBack) || (activeApp === 'profile' && profileCanGoBack) || (activeApp === 'explore' && exploreCanGoBack) ? 'detail' : 'home';
+  const activeView = activeApp === 'incident' ? navigation.current.view || 'home' : activeApp === 'meal' ? mealView : activeApp === 'money' ? financeView : activeApp === 'documents' ? papersView : activeApp === 'moving' ? movingView : activeApp === 'health' ? healthView : activeApp === 'transport' ? transportView : activeApp === 'mood' ? moodView : activeApp === 'clothing' ? clothingView : activeApp === 'homecare' ? houseView : (activeApp === 'tasks' && taskCanGoBack) || (activeApp === 'profile' && profileCanGoBack) || (activeApp === 'explore' && (exploreCanGoBack || libraryCanGoBack)) ? 'detail' : 'home';
   const commitActiveApp = useCallback((id: MiniAppId | null, entryView = 'home', checklist?:ChecklistLocation) => {
     if (navigationOwnerRef.current !== navigationOwner) return;
     const state = navigationRef.current.owner === navigationOwner ? navigationRef.current : createAppNavigation<MiniAppId>(navigationOwner, homePage);
@@ -1958,6 +1961,7 @@ function HomePage() {
   const localAppBack = activeApp === 'tasks' && taskCanGoBack ? () => taskBack.current?.()
     : activeApp === 'profile' && profileCanGoBack ? () => profileBack.current?.()
     : activeApp === 'explore' && exploreCanGoBack ? () => setGuideSelection(null)
+    : activeApp === 'explore' && libraryCanGoBack ? () => libraryBack.current?.()
     : activeApp === 'meal' && mealView !== 'home' ? () => setMealView('home')
     : activeApp === 'money' && financeView !== 'home' ? () => setFinanceView('home')
     : activeApp === 'documents' && papersView !== 'home' ? () => setPapersView('home')
@@ -1968,8 +1972,8 @@ function HomePage() {
     : activeApp === 'homecare' && houseCanGoBack ? () => houseBack.current?.()
     : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
-  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack);
-  const appBackLabel = useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
+  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack && !exploreCanGoBack);
+  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack && !exploreCanGoBack ? 'Trở về Thư viện' : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
   const handleAppBack = () => requestHealthExit(() => {
@@ -2906,7 +2910,7 @@ function HomePage() {
 
     if (id === "roommate") return <RoommateWorkspace topics={roommateTopics} agreements={roommateAgreements} onToggle={toggleRoommateAgreement} onDraft={draftRoommateMessage} onBills={()=>openMiniApp("money","bill")} onChores={()=>openMiniApp("homecare",undefined,undefined,undefined,{houseView:"chores"})} onExport={() => exportToolText("toi-tu-lap-quy-uoc-o-ghep.txt",checklistText("Quy ước ở ghép",roommateTopics.map(t=>t.title),roommateTopics.filter(t=>roommateAgreements.includes(t.id)).map(t=>t.title),"Bản ghi riêng theo lời bạn; chưa phải xác nhận của người ở cùng."))}/>;
 
-    if (id === "explore") return <ExploreWorkspace key={`explore:${account.session.account?.id||'guest'}`} launch={exploreLaunch} ready={hydrated&&clockReady} active={!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp} onOpen={target=>openMiniApp(target as MiniAppId)} selected={guideSelection} onSelect={setGuideSelection} guideLibrary={<GuideLibrary selected={guideSelection} onSelect={setGuideSelection} onTasks={proposeTasks} onTool={(target,variant)=>{
+    if (id === "explore") return <ExploreWorkspace key={`explore:${account.session.account?.id||'guest'}`} launch={exploreLaunch} ready={hydrated&&clockReady} active={!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp} onOpen={target=>openMiniApp(target as MiniAppId)} selected={guideSelection} onSelect={setGuideSelection} onLibraryBack={registerLibraryBack} guideLibrary={<GuideLibrary selected={guideSelection} onSelect={setGuideSelection} onTasks={proposeTasks} onTool={(target,variant)=>{
       if(target==='moving')setMovingView(variant||'rooms');
       if(target==='money')setFinanceView(variant||'budget');
       if(appById[target as MiniAppId])openMiniApp(target as MiniAppId,target==='money'?variant||'budget':undefined,undefined,target==='homecare'?variant:undefined,target==='message'&&variant?{writing:{scenario:variant,source:'Mẫu bạn chọn từ Cẩm nang',...(variant==='decline'?{draft:'Mình không cho mượn khoản hoặc món đồ này được. Mong bạn tìm phương án khác.'}:{})}}:undefined);

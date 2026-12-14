@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Clock, Leaf, Search } from 'lucide-react';
+import { ArrowRight, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Clock, Leaf, List, Search } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
 import { dayKey } from '../lib/habits';
 import { LIBRARY, LIBRARY_TOPICS, SEASON_INFO, libraryArticle, type LibraryArticle, type LibraryTopic } from '../content/library-articles';
-import { articleStates, currentSeason, filterLibrary, libraryProgress, nextArticle, seasonPicks, toggleRead, toggleSaved } from '../lib/library';
+import { articlePoints, articleStates, currentSeason, filterLibrary, libraryProgress, nextArticle, seasonPicks, toggleRead, toggleSaved } from '../lib/library';
 import { guideScrollMargin } from '../lib/incident-guide-presentation';
 
 function ArticleRow({ a, read, saved, onOpen }: { a: LibraryArticle; read: boolean; saved: boolean; onOpen: (id: string) => void }) {
@@ -32,7 +32,7 @@ function WalletCard({ topic, read, total, front, children, onPick, cardRef }: { 
     : <button type="button" className={`lw-card lw-${WALLET[topic].tone}`} onClick={onPick} aria-label={`Mở thẻ ${topic}, ${total} bài, đã đọc ${read}`}><span className="lw-head">{head}</span></button>;
 }
 
-export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string) => void; focusId?: string | null }) {
+export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen: (app: string) => void; focusId?: string | null; onBackChange?: (back: (() => void) | null) => void }) {
   const learning = useLifeSpace('learning');
   const today = dayKey(new Date());
   const states = useMemo(() => articleStates(learning.items), [learning.items]);
@@ -65,28 +65,48 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
     card.focus({ preventScroll: true });
   }, [topic]);
 
+  // Opening an article starts at its top; going back returns to the spot in the list. The top bar's back button closes the article.
+  const rootRef = useRef<HTMLElement>(null), titleRef = useRef<HTMLHeadingElement>(null), listScroll = useRef(0), restoreList = useRef(false);
+  const scroller = () => rootRef.current?.closest<HTMLElement>('.mini-app-scroll') ?? null;
+  const openArticle = (id: string) => { if (!openId) listScroll.current = scroller()?.scrollTop ?? 0; setOpenId(id); setNotice(''); };
+  const closeArticle = () => { restoreList.current = true; setOpenId(null); setNotice(''); };
+  const closeRef = useRef(closeArticle);
+  closeRef.current = closeArticle;
+  useEffect(() => {
+    const box = scroller();
+    if (openId) { if (box) box.scrollTop = 0; titleRef.current?.focus({ preventScroll: true }); }
+    else if (restoreList.current) { restoreList.current = false; if (box) box.scrollTop = listScroll.current; }
+  }, [openId]);
+  useEffect(() => { onBackChange?.(openId ? () => closeRef.current() : null); return () => onBackChange?.(null); }, [!!openId, onBackChange]);
+
   if (open) {
-    const st = states.get(open.id), next = nextArticle(states, open);
-    return <article className="lib-reader" aria-labelledby="lib-reader-title">
-      <button type="button" className="life-text-button lib-back" onClick={() => { setOpenId(null); setNotice(''); }}><ArrowLeft size={16} aria-hidden="true" />Quay lại thư viện</button>
-      <span className="lib-meta"><span className="lib-topic">{open.topic}</span>{open.season && <span className="lib-season">Theo mùa: {SEASON_INFO[open.season].label}</span>}<small>Đọc khoảng {open.minutes} phút</small></span>
-      <h2 id="lib-reader-title">{open.title}</h2>
-      {open.body.map((p, i) => <p key={i} className="lib-para">{p}</p>)}
-      <div className="lib-act">
-        <strong>Đọc xong rồi, biến nó thành hành động</strong>
+    const st = states.get(open.id), next = nextArticle(states, open), points = articlePoints(open);
+    return <article ref={rootRef} className={`lib-reader lr-mag lw-${WALLET[open.topic].tone}`} aria-labelledby="lib-reader-title">
+      <div className="lr-eyebrow"><span className="lr-tile" aria-hidden="true"><img src={WALLET[open.topic].art} alt="" width={36} height={36} /></span><span><b>{open.topic}</b>{open.season && <small>Theo mùa: {SEASON_INFO[open.season].label}</small>}</span></div>
+      <h2 id="lib-reader-title" ref={titleRef} tabIndex={-1}>{open.title}</h2>
+      <div className="lr-meta">
+        <span className="lr-time"><Clock size={15} aria-hidden="true" />Đọc khoảng {open.minutes} phút</span>
+        <span className="lr-icons">
+          <button type="button" className="lr-icon" aria-pressed={!!st?.saved} aria-label={st?.saved ? 'Bỏ lưu bài này' : 'Lưu đọc sau'} title={st?.saved ? 'Đã lưu' : 'Lưu đọc sau'} onClick={() => run(toggleSaved(states, open.id), st?.saved ? 'Đã bỏ lưu.' : 'Đã lưu để đọc sau.')}>{st?.saved ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}</button>
+          <button type="button" className="lr-icon" aria-pressed={!!st?.readOn} aria-label={st?.readOn ? 'Bỏ đánh dấu đã đọc' : 'Đánh dấu đã đọc'} title={st?.readOn ? 'Đã đọc' : 'Đánh dấu đã đọc'} onClick={() => run(toggleRead(states, open.id, today), st?.readOn ? 'Đã bỏ đánh dấu đã đọc.' : 'Đã đánh dấu đã đọc.')}><Check size={18} aria-hidden="true" /></button>
+        </span>
+      </div>
+      {notice && <p className="lr-notice" role="status">{notice}</p>}
+      <hr className="lr-rule" />
+      {points.length > 0 && <section className="lr-toc" aria-labelledby="lr-toc-title"><h3 id="lr-toc-title"><List size={16} aria-hidden="true" />Trong bài này</h3><ul>{points.map(p => <li key={p}>{p}</li>)}</ul></section>}
+      <div className="lr-body">{open.body.map((p, i) => <p key={i} className={i === 0 ? 'lr-lead' : undefined}>{p}</p>)}</div>
+      <aside className="lr-act" aria-labelledby="lr-act-title">
+        <h3 id="lr-act-title">Đọc xong rồi, biến nó thành hành động</h3>
         <p>Chọn một ý nhỏ nhất trong bài và làm ngay hôm nay, hoặc đặt thành thói quen, việc nhà hay thử thách để theo dõi đều đặn.</p>
-        {open.target && <button type="button" className="life-primary" onClick={() => onOpen(open.target!.app)}>{open.target.label}<ChevronRight size={16} aria-hidden="true" /></button>}
-      </div>
-      <div className="life-actions lib-reader-actions">
-        <button type="button" className="life-secondary" aria-pressed={!!st?.saved} onClick={() => run(toggleSaved(states, open.id), st?.saved ? 'Đã bỏ lưu.' : 'Đã lưu để đọc sau.')}>{st?.saved ? <BookmarkCheck size={16} aria-hidden="true" /> : <Bookmark size={16} aria-hidden="true" />}{st?.saved ? 'Đã lưu' : 'Lưu đọc sau'}</button>
-        <button type="button" className="life-secondary" aria-pressed={!!st?.readOn} onClick={() => run(toggleRead(states, open.id, today), st?.readOn ? 'Đã bỏ đánh dấu đã đọc.' : 'Đã đánh dấu đã đọc.')}><Check size={16} aria-hidden="true" />{st?.readOn ? 'Đã đọc' : 'Đánh dấu đã đọc'}</button>
-      </div>
-      {notice && <p className="life-caption" role="status">{notice}</p>}
-      {next && <button type="button" className="lib-next" onClick={() => { setOpenId(next.id); setNotice(''); }}><small>Bài tiếp theo · {next.topic}</small><strong>{next.title}</strong><ChevronRight size={16} aria-hidden="true" /></button>}
+        {open.target && <button type="button" className="lr-link" onClick={() => onOpen(open.target!.app)}>{open.target.label}<ArrowRight size={16} aria-hidden="true" /></button>}
+      </aside>
+      {next && <section className="lr-more" aria-labelledby="lr-more-title"><h3 id="lr-more-title">Đọc tiếp</h3>
+        <button type="button" className={`lr-next lw-${WALLET[next.topic].tone}`} onClick={() => openArticle(next.id)} aria-label={`Đọc bài tiếp theo: ${next.title}`}><span className="lr-tile" aria-hidden="true"><img src={WALLET[next.topic].art} alt="" width={40} height={40} loading="lazy" /></span><span className="lr-next-text"><small>{next.topic}, {next.minutes} phút đọc</small><strong>{next.title}</strong></span><ChevronRight size={20} aria-hidden="true" /></button>
+      </section>}
     </article>;
   }
 
-  return <section className="lib-shelf lw-shelf" aria-label="Thư viện tự lập">
+  return <section ref={rootRef} className="lib-shelf lw-shelf" aria-label="Thư viện tự lập">
     <header className="lib-head lw-top"><div><h3>Thư viện tự lập</h3><p>{LIBRARY.length} bài đọc ngắn về tiền bạc, sức khoẻ, nhà cửa, nấu ăn, năng suất và kỹ năng sống.</p></div>
       <div className="lib-progress" aria-label={`Đã đọc ${progress.read} trên ${progress.total} bài`}><strong>{progress.read}</strong><small>/{progress.total} đã đọc</small></div></header>
     <label className="life-search lib-search"><Search size={16} aria-hidden="true" /><input type="search" value={query} placeholder="Tìm bài: tiền điện, nợ, giấc ngủ…" onChange={e => setQuery(e.target.value)} /></label>
@@ -97,17 +117,17 @@ export function LibraryShelf({ onOpen, focusId = null }: { onOpen: (app: string)
     </div>
     {filtered ? <>
       <p className="life-caption">{shown.length ? `${shown.length} bài` : 'Không có bài nào khớp. Thử bỏ bớt bộ lọc.'}</p>
-      <ul className="lib-list">{shown.map(a => <ArticleRow key={a.id} a={a} read={!!states.get(a.id)?.readOn} saved={!!states.get(a.id)?.saved} onOpen={setOpenId} />)}</ul>
+      <ul className="lib-list">{shown.map(a => <ArticleRow key={a.id} a={a} read={!!states.get(a.id)?.readOn} saved={!!states.get(a.id)?.saved} onOpen={openArticle} />)}</ul>
     </> : <>
       <div className="lw-stack">
         {LIBRARY_TOPICS.filter(t => t !== front).map(t => { const p = progress.topics.find(x => x.topic === t)!; return <WalletCard key={t} topic={t} read={p.read} total={p.total} front={false} onPick={() => pick(t)} />; })}
         {(() => { const p = progress.topics.find(x => x.topic === front)!; return <WalletCard topic={front} read={p.read} total={p.total} front cardRef={frontRef} onPick={() => undefined}>
-          <ul className="lw-rows">{(wholeTopic ? frontArticles : frontArticles.slice(0, 4)).map(a => { const st = states.get(a.id); return <li key={a.id}><button type="button" onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}`}><span><small>{a.minutes} phút đọc{st?.readOn ? ', đã đọc' : ''}</small><strong>{a.title}</strong></span>{st?.readOn ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</button></li>; })}</ul>
+          <ul className="lw-rows">{(wholeTopic ? frontArticles : frontArticles.slice(0, 4)).map(a => { const st = states.get(a.id); return <li key={a.id}><button type="button" onClick={() => openArticle(a.id)} aria-label={`Đọc bài: ${a.title}`}><span><small>{a.minutes} phút đọc{st?.readOn ? ', đã đọc' : ''}</small><strong>{a.title}</strong></span>{st?.readOn ? <Check size={18} aria-hidden="true" /> : <ChevronRight size={18} aria-hidden="true" />}</button></li>; })}</ul>
           {frontArticles.length > 4 && <button type="button" className="lw-more" aria-expanded={wholeTopic} onClick={() => setWholeTopic(!wholeTopic)}>{wholeTopic ? 'Thu gọn' : `Xem cả ${frontArticles.length} bài`}<ChevronDown size={16} aria-hidden="true" style={wholeTopic ? { transform: 'rotate(180deg)' } : undefined} /></button>}
         </WalletCard>; })()}
       </div>
       {picks.length > 0 && <section className="lw-now" aria-labelledby="lw-now-title"><h4 id="lw-now-title"><span className="lw-season-badge" aria-hidden="true"><Leaf size={15} /></span>Nên đọc lúc này</h4><p>{SEASON_INFO[season].label} ({SEASON_INFO[season].months}). {SEASON_INFO[season].hint}.</p>
-        {picks.map(a => { const done = !!states.get(a.id)?.readOn; return <button type="button" key={a.id} className={`lw-pick lw-${WALLET[a.topic].tone}`} onClick={() => setOpenId(a.id)} aria-label={`Đọc bài: ${a.title}${done ? ', đã đọc' : ''}`}>
+        {picks.map(a => { const done = !!states.get(a.id)?.readOn; return <button type="button" key={a.id} className={`lw-pick lw-${WALLET[a.topic].tone}`} onClick={() => openArticle(a.id)} aria-label={`Đọc bài: ${a.title}${done ? ', đã đọc' : ''}`}>
           <img src={WALLET[a.topic].art} alt="" width={56} height={56} loading="lazy" />
           <span className="lw-pick-tag">{a.topic}</span>
           <strong>{a.title}</strong>

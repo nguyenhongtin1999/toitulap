@@ -141,3 +141,38 @@ test('Thư viện: mục gợi ý theo thời điểm nói bằng lời dễ hi�
   assert.match(src,/<h4 id="lw-now-title">[\s\S]*?Nên đọc lúc này<\/h4>/);
   assert.match(src,/<p>\{SEASON_INFO\[season\]\.label\} \(\{SEASON_INFO\[season\]\.months\}\)\. \{SEASON_INFO\[season\]\.hint\}\.<\/p>/,'nói rõ vì sao bài được gợi ý: dịp nào, tháng nào');
 });
+
+test('Thư viện: trang đọc bài kiểu tạp chí, có "Trong bài này", nút trở về nằm trên thanh trên cùng', () => {
+  const src=read('components/library-shelf.tsx'),css=read('app/library-reader.css'),page=read('app/page.tsx'),ws=read('components/explore-workspace.tsx');
+  assert.doesNotMatch(src,/Quay lại thư viện|lib-back/,'bỏ nút Quay lại thư viện trong trang');
+  assert.match(src,/useEffect\(\(\) => \{ onBackChange\?\.\(openId \? \(\) => closeRef\.current\(\) : null\); return \(\) => onBackChange\?\.\(null\); \}/,'đăng ký và gỡ nút trở về theo bài đang mở');
+  assert.match(page,/activeApp === 'explore' && libraryCanGoBack \? \(\) => libraryBack\.current\?\.\(\)/);
+  assert.match(page,/libraryCanGoBack && !exploreCanGoBack \? 'Trở về Thư viện'/);
+  assert.match(page,/onLibraryBack=\{registerLibraryBack\}/);
+  assert.match(ws,/hidden=\{view==='library'&&reading\}/,'ẩn thanh Bảng tin, Cẩm nang, Thư viện khi đang đọc');
+  assert.match(css,/\.explore-workspace-switch\[hidden\] \{ display: none; \}/);
+  assert.match(src,/className=\{`lib-reader lr-mag lw-\$\{WALLET\[open\.topic\]\.tone\}`\}/,'màu theo chủ đề của bài');
+  assert.match(src,/<h3 id="lr-toc-title"><List size=\{16\} aria-hidden="true" \/>Trong bài này<\/h3>/);
+  assert.match(src,/className=\{i === 0 \? 'lr-lead' : undefined\}/,'đoạn đầu làm đoạn mở bài');
+  assert.match(src,/aria-pressed=\{!!st\?\.saved\} aria-label=\{st\?\.saved \? 'Bỏ lưu bài này' : 'Lưu đọc sau'\}/);
+  assert.match(src,/if \(openId\) \{ if \(box\) box\.scrollTop = 0; titleRef\.current\?\.focus\(\{ preventScroll: true \}\); \}/,'mở bài thì về đầu trang');
+  assert.match(src,/else if \(restoreList\.current\) \{ restoreList\.current = false; if \(box\) box\.scrollTop = listScroll\.current; \}/,'trở về thì quay lại đúng chỗ trong danh sách');
+  assert.match(css,/\.lr-toc ul \{[^}]*list-style: disc;/);
+  assert.match(css,/\[data-theme="dark"\] \.lib-reader\.lr-mag \{ background: #1d212c;/);
+  for(const f of ['app/layout.tsx','web-pages/app-styles.ts'])assert.match(read(f),/library-wallet\.css";\nimport "[^"]*library-reader\.css";/,f);
+});
+
+test('Thư viện: mỗi bài có ý chính ngắn cho "Trong bài này", mỗi đoạn một ý', async () => {
+  const pts=read('content/library-points.ts'),arts=read('content/library-articles.ts');
+  const ids=[...arts.matchAll(/^  "id": "([^"]+)"/gm)].map(m=>m[1]);
+  assert.ok(ids.length>=78,'đọc được danh sách bài');
+  for(const id of ids){
+    const m=pts.match(new RegExp(`"${id}": (\\[[^\\n]*\\]),`));
+    assert.ok(m,`thiếu ý chính cho ${id}`);
+    const list=JSON.parse(m[1]);
+    const body=arts.slice(arts.indexOf(`"id": "${id}"`));
+    const paras=JSON.parse(body.slice(body.indexOf('"body": ')+8,body.indexOf('],',body.indexOf('"body": '))+1));
+    assert.equal(list.length,paras.length,`${id}: mỗi đoạn một ý`);
+    for(const p of list){assert.ok(p.length<=56,`${id}: ý quá dài "${p}"`);assert.doesNotMatch(p,/…|\.$/,`${id}: ý gọn, không cắt cụt`);}
+  }
+});
