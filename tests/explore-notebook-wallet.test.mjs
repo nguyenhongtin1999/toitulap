@@ -70,3 +70,17 @@ test('dải tab Cẩm nang chỉ cuộn ngang, chữ tab nằm gọn phần nhì
     assert.match(css,/input:focus-visible \{ outline: none; box-shadow: none; \}/);
   }
 });
+
+test('Thư viện: thẻ pastel cùng mực đậm một tông, chữ đủ tương phản, hàng lọc sát ô tìm kiếm và thẻ', () => {
+  const css=read('app/library-wallet.css');
+  const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+  const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+  const tones=[...css.matchAll(/\.lw-(health|home|cook|focus|skills|money) \{ --lw-bg: (#[0-9a-f]{6}); --lw-ink: (#[0-9a-f]{6}); \}/g)];
+  assert.equal(tones.length,12,'6 màu sáng và 6 màu tối');
+  for(const [,name,bg,ink] of tones)assert.ok(ratio(bg,ink)>=4.5,`${name}: ${bg} / ${ink} chưa đủ tương phản`);
+  assert.doesNotMatch(css,/#0d7a54|#c43b65|#2c56cc|#b45b14|#6a4bc9|#0b7787/,'bỏ bộ màu đậm cũ');
+  assert.match(css,/color: var\(--lw-ink\)/);
+  assert.doesNotMatch(css.match(/\.lw-name small \{[^}]*\}/)[0],/opacity/,'chữ nhỏ không làm mờ để giữ tương phản');
+  assert.match(css,/\.lw-filters \{[^}]*margin-top: -4px;/);
+  assert.match(css,/\.lw-stack \{[^}]*margin: -2px 0 6px;/);
+});
