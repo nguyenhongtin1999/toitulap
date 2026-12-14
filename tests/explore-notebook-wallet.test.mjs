@@ -44,17 +44,29 @@ test('Cẩm nang không còn mục Công cụ; ô tìm kiếm và nút Đã lưu
   assert.doesNotMatch(css,/\.explore-mode|\.explore-tool-grid/);
 });
 
-test('dải tab Cẩm nang chỉ cuộn ngang, ô tìm kiếm chỉ có một viền khi đang gõ', () => {
+test('dải tab Cẩm nang chỉ cuộn ngang, chữ tab nằm gọn phần nhìn thấy, ô tìm kiếm không viền xanh', () => {
+  for(const file of ['app/guide-notebook.css','app/library-wallet.css'])assert.doesNotMatch(read(file),/font: [^;]*\d+px[^;]* inherit;/,'font viết tắt có inherit bị trình duyệt bỏ qua: '+file);
   const nb=read('app/guide-notebook.css'),lw=read('app/library-wallet.css');
   const tabs=nb.match(/\.gn-tabs \{[^}]*\}/)[0];
   assert.match(tabs,/overflow-y: hidden/);
   assert.match(tabs,/touch-action: pan-x/);
-  assert.match(tabs,/height: 52px/);
+  assert.match(tabs,/height: 54px/);
+  assert.match(tabs,/margin: 6px -2px -12px/);
+  assert.match(tabs,/mask-image: linear-gradient\(to right, transparent 4px, #000 16px, #000 calc\(100% - 30px\), transparent\)/,'hai mép dải tab mờ dần, tab bị cắt không lòi ra ở góc bo của trang');
   assert.doesNotMatch(nb,/translateY/,'tab không được đẩy lệch dọc, tránh dải tab cuộn dọc');
-  assert.match(nb,/\.gn-tab \{[^}]*height: 46px; margin-top: 6px/);
-  assert.match(nb,/\.gn-tab\[aria-pressed="true"\] \{ height: 52px; margin-top: 0;/);
+  const tab=nb.match(/\.gn-tab \{[^}]*\}/)[0];
+  assert.match(tab,/display: flex; align-items: center;/);
+  assert.match(tab,/height: 48px;/);
+  assert.match(tab,/padding: 0 14px 12px;/,'chừa đúng 12px bị trang đè, chữ căn giữa phần còn lại');
+  assert.match(tab,/font-size: 14px; font-weight: 600;/);
+  assert.match(nb,/\.gn-tab\[aria-pressed="true"\] \{ height: 54px;/);
+  assert.match(nb,/\.explore-workspace \.life-discovery \{ padding-top: 0; \}\n\.explore-workspace \.gn-searchrow \{ margin-top: 0; \}/,'ô tìm kiếm cách thanh chuyển trang 16px như Bảng tin và Thư viện');
+  assert.match(nb,/\.gn-empty \{ padding: 12px 10px 4px;/);
+  assert.match(nb,/\.gn-empty p \{ margin: 0; \}/);
+  assert.match(nb,/\.gn-empty \.life-secondary \{ margin-top: 24px; \}/);
   for(const css of [nb,lw]){
-    assert.match(css,/:focus-within \{ border-color: #2f5fe3; box-shadow: 0 0 0 3px/);
+    assert.match(css,/:focus-within \{ border-color: var\(--life-border\); \}/,'không viền xanh khi gõ');
+    assert.doesNotMatch(css,/2f5fe3/);
     assert.match(css,/input:focus-visible \{ outline: none; box-shadow: none; \}/);
   }
 });
