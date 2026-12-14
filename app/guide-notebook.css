@@ -54,3 +54,62 @@
 .iphone-shell[data-theme="dark"] .gn-tone-learn { --gn-soft: #342c55; --gn-strong: #41376a; --gn-ink: #e1d7ff; }
 .iphone-shell[data-theme="dark"] :is(.gn-mark, .gn-save.is-saved) { background: rgba(255, 255, 255, .1); }
 @media (prefers-reduced-motion: reduce) { .gn-note { transition: none; } }
+
+/* Guide page (mẫu 27.2): "Hiểu nhanh" is a white note held by tape in the guide's tone; the steps are purple, yellow, green and
+   pink sticky notes, each held by tape of its own colour, tapped to tick. */
+.gd-page { padding-top: 4px; }
+.gd-head { padding: 4px 2px 0; }
+.gd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gd-tag { padding: 4px 10px; border-radius: 999px; background: var(--gn-soft); color: var(--gn-ink); font-size: 12px; font-weight: 700; line-height: 16px; }
+.gd-time { display: inline-flex; align-items: center; gap: 5px; color: var(--life-muted); font-size: 13px; font-weight: 600; }
+.gd-actions { display: inline-flex; gap: 8px; margin-left: auto; }
+.gd-actions :is(.cs-save-button, .gd-save) { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--gn-soft); color: var(--gn-ink); }
+.gd-head h2 { margin: 14px 0 8px; font-size: 25px; line-height: 1.22; font-weight: 820; letter-spacing: -.025em; }
+.gd-head > p { margin: 0; color: var(--life-muted); font-size: 15px; line-height: 1.55; }
+.gd-tape { position: absolute; top: -9px; left: 50%; width: 64px; height: 18px; margin-left: -32px; background: var(--gn-tape); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); transform: rotate(-4deg); pointer-events: none; }
+.gd-quick { position: relative; margin: 24px 2px 6px; padding: 18px 16px 14px; background: #ffffff; box-shadow: 0 6px 12px -8px rgba(60, 50, 30, .35); }
+.gd-quick h3 { margin: 0; font-size: 16px; font-weight: 780; }
+.gd-quick ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; color: #3b4252; font-size: 14.5px; line-height: 1.55; }
+.gd-quick li { margin: 3px 0; }
+.gd-quick li::marker { color: var(--gn-ink); }
+.gd-board { margin: 22px 2px 6px; padding: 0; }
+.gd-board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+.gd-board-head h3 { margin: 0; font-size: 16px; font-weight: 780; }
+.gd-board-head span { color: var(--life-muted); font-size: 13px; font-weight: 700; }
+.gd-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; }
+.gd-note { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 150px; padding: 16px 12px 12px; border: 0; border-radius: 0; background: var(--note); color: #2a2318; text-align: left; font: inherit; box-shadow: 0 6px 10px -8px rgba(60, 50, 30, .45); }
+.gd-note b { font-size: 26px; font-weight: 880; line-height: 1; color: rgba(42, 35, 24, .3); }
+.gd-step { flex: 1; margin: 6px 0 10px; font-size: 14px; line-height: 1.4; font-weight: 600; }
+.gd-state { display: inline-flex; align-items: center; gap: 4px; color: var(--note-ink); font-size: 12px; font-weight: 700; }
+.gd-note[aria-pressed="true"] .gd-step { color: #8a826f; text-decoration: line-through; }
+.gd-c0 { --note: #e8e0fd; --note-ink: #35246c; --gn-tape: rgba(180, 160, 250, .78); transform: rotate(-2deg); }
+.gd-c1 { --note: #fff2a8; --note-ink: #4a3b00; --gn-tape: rgba(255, 196, 80, .8); transform: rotate(1.5deg); }
+.gd-c2 { --note: #d6f3e0; --note-ink: #124a2b; --gn-tape: rgba(120, 210, 160, .78); transform: rotate(1deg); }
+.gd-c3 { --note: #ffdbe7; --note-ink: #6b1835; --gn-tape: rgba(255, 150, 190, .78); transform: rotate(-1.5deg); }
+.gd-note:focus-visible { outline: 3px solid #2b5bb5; outline-offset: 3px; }
+.gd-board .life-caption { margin: 18px 0 0; }
+.gd-page .gd-light { display: flex; gap: 10px; margin: 18px 2px 14px; padding: 14px; border: 0; border-radius: 16px; background: #fff6d6; color: #5c4500; }
+.gd-page .gd-light strong { display: block; color: #3d2e00; font-size: 15px; }
+.gd-page .gd-light p { margin: 3px 0 0; color: #5c4500; font-size: 14px; line-height: 1.5; }
+.gd-notes > .gd-note:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+.gd-page .life-caution { margin: 14px 2px; padding: 0 14px; border: 0; border-radius: 16px; background: #fff1ee; }
+.gd-page .life-caution > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0; list-style: none; color: #8a2e22; font-size: 15px; font-weight: 750; }
+.gd-page .life-caution > summary::-webkit-details-marker { display: none; }
+.gd-page .life-caution > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; margin-top: -4px; transform: rotate(45deg); }
+.gd-page .life-caution[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.gd-page .life-caution > p { margin: 0 0 14px; color: #5e2a22; font-size: 14px; line-height: 1.55; }
+.iphone-shell[data-theme="dark"] .gd-quick { background: #2a2a33; box-shadow: 0 6px 12px -8px #000000; }
+.iphone-shell[data-theme="dark"] .gd-quick ul { color: #d4d0c6; }
+.iphone-shell[data-theme="dark"] .gd-tape { opacity: .55; }
+.iphone-shell[data-theme="dark"] .gd-note { color: var(--note-ink); box-shadow: 0 8px 12px -8px #000000; }
+.iphone-shell[data-theme="dark"] .gd-note b { color: rgba(255, 255, 255, .3); }
+.iphone-shell[data-theme="dark"] .gd-note[aria-pressed="true"] .gd-step { color: rgba(255, 255, 255, .45); }
+.iphone-shell[data-theme="dark"] .gd-c0 { --note: #342c55; --note-ink: #e1d7ff; }
+.iphone-shell[data-theme="dark"] .gd-c1 { --note: #4a4222; --note-ink: #ffe9a6; }
+.iphone-shell[data-theme="dark"] .gd-c2 { --note: #1f3e2d; --note-ink: #c9eed7; }
+.iphone-shell[data-theme="dark"] .gd-c3 { --note: #4b2535; --note-ink: #ffd5e3; }
+.iphone-shell[data-theme="dark"] .gd-page .gd-light { background: rgba(242, 197, 92, .12); color: #f2dca0; }
+.iphone-shell[data-theme="dark"] .gd-page .gd-light :is(strong, p) { color: #f2dca0; }
+.iphone-shell[data-theme="dark"] .gd-page .life-caution { background: rgba(255, 120, 100, .1); }
+.iphone-shell[data-theme="dark"] .gd-page .life-caution > summary { color: #ffb4a6; }
+.iphone-shell[data-theme="dark"] .gd-page .life-caution > p { color: #f0c9c1; }
