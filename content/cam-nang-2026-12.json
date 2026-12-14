@@ -1,0 +1,154 @@
+[
+ {
+  "item_id": "SAFE-01",
+  "title": "Phòng cháy trong phòng trọ: điện, gas và sạc xe",
+  "canonical_id": "cnt_safety_room_fire_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### SAFE-01 — Phòng cháy trong phòng trọ: điện, gas và sạc xe\n\nChủ đề: An toàn. Nguy cơ cháy trong phòng trọ thường đến từ điện, gas và việc sạc pin. Không sạc xe điện, pin dự phòng qua đêm khi không có người trông. Biết đường thoát và số 114 trước khi cần đến.\n\nBước: Kiểm tra ổ cắm và dây điện; Sạc xe và pin an toàn; Dùng gas đúng cách; Đi thử đường thoát nạn; Chuẩn bị đồ thoát nạn.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": [
+    "https://lsvn.vn/cuc-canh-sat-pccc-va-cnch-khuyen-cao-an-toan-trong-su-dung-gas-a183076.html",
+    "https://baolaocai.vn/lien-tiep-xay-ra-chay-chung-cu-canh-sat-pccc-ra-canh-bao-quan-trong-post909795.html",
+    "https://vov.vn/tin-nong/nong-24h-cuu-chu-tich-da-nang-phu-nhan-toi-danh-noi-khong-co-thuc-quyen-1045610.vov"
+   ]
+  }
+ },
+ {
+  "item_id": "HEALTH-01",
+  "title": "Ốm một mình: tự chăm và biết lúc cần đi khám",
+  "canonical_id": "cnt_health_sick_alone_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### HEALTH-01 — Ốm một mình: tự chăm và biết lúc cần đi khám\n\nChủ đề: Sức khoẻ. Khi ốm một mình, việc chính là nghỉ, uống đủ nước và theo dõi dấu hiệu. Báo cho một người biết bạn đang ốm để có người hỏi thăm. Biết trước dấu hiệu phải đi khám ngay hoặc gọi cấp cứu.\n\nBước: Báo một người tin cậy; Ghi lại triệu chứng; Uống nước, ăn nhẹ, nghỉ; Dùng thuốc đúng hướng dẫn; Theo dõi dấu hiệu nguy hiểm.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/42-byt.signed.pdf",
+    "https://www.vinmec.com/vi/tin-tuc/thong-tin-suc-khoe/khuyen-cao-khi-dieu-tri-sot-xuat-huyet-tai-nha"
+   ]
+  }
+ },
+ {
+  "item_id": "DOC-01",
+  "title": "Đăng ký tạm trú khi thuê phòng",
+  "canonical_id": "cnt_papers_temporary_residence_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### DOC-01 — Đăng ký tạm trú khi thuê phòng\n\nChủ đề: Giấy tờ. Sống ở chỗ thuê ngoài xã, phường nơi thường trú từ 30 ngày trở lên thì phải đăng ký tạm trú. Làm được trên ứng dụng VNeID (tài khoản mức 2) hoặc tại Công an cấp xã nơi thuê. Cần chủ nhà đồng ý và giấy tờ chứng minh chỗ ở, như hợp đồng thuê.\n\nBước: Kiểm tra bạn có cần đăng ký; Chuẩn bị giấy tờ; Nộp hồ sơ trên VNeID; Theo dõi kết quả; Ghi hạn và gia hạn đúng lúc.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": [
+    "https://thuvienphapluat.vn/phap-luat/dieu-kien-dang-ky-tam-tru-ho-so-thu-tuc-dang-ky-tam-tru-596.html",
+    "https://baolaocai.vn/huong-dan-thu-tuc-dang-ky-tam-tru-tai-cong-an-cap-xa-post912742.html",
+    "https://luatvietnam.vn/tu-phap/thong-tu-116-2026-tt-bca-quy-dinh-chi-tiet-va-bien-phap-thi-hanh-luat-cu-tru-440199-d1.html"
+   ]
+  }
+ },
+ {
+  "item_id": "SAFE-02",
+  "title": "Nhận ra cuộc gọi, tin nhắn lừa đảo",
+  "canonical_id": "cnt_safety_scam_calls_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### SAFE-02 — Nhận ra cuộc gọi, tin nhắn lừa đảo\n\nChủ đề: An toàn. Kẻ lừa đảo tạo cảm giác gấp, sợ hoặc được lợi để bạn làm theo ngay. Công an, tòa án không làm việc qua điện thoại hay mạng xã hội để yêu cầu chuyển tiền, cài ứng dụng. Không ai có quyền hỏi mã OTP hay mật khẩu của bạn, kể cả “nhân viên ngân hàng”.\n\nBước: Nhận ra dấu hiệu; Dừng và ngắt liên lạc; Tự xác minh bằng kênh khác; Báo cáo số lừa đảo; Nếu đã chuyển tiền hay lộ OTP.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": [
+    "https://tuoitre.vn/phan-anh-ve-cuoc-goi-lua-dao-cuoc-goi-rac-cu-goi-156-20221031192001952.htm",
+    "https://viettelstore.vn/tin-tuc/bao-cao-so-dien-thoai-lua-dao",
+    "https://nhandan.vn/ocop/canh-giac-truoc-cac-cuoc-goi-gia-danh-cong-an-de-lua-dao-chiem-doat-tien-post732057.html"
+   ]
+  }
+ },
+ {
+  "item_id": "HEALTH-02",
+  "title": "Chuẩn bị hộp thuốc và đồ sơ cứu",
+  "canonical_id": "cnt_health_first_aid_kit_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### HEALTH-02 — Chuẩn bị hộp thuốc và đồ sơ cứu\n\nChủ đề: Sức khoẻ. Một hộp nhỏ đủ xử lý vết thương nhẹ, sốt và mệt thông thường. Ưu tiên đồ sơ cứu; thuốc chỉ chọn loại bạn đã quen dùng hoặc được dược sĩ tư vấn. Kiểm tra hạn dùng sáu tháng một lần.\n\nBước: Chọn hộp và chỗ để; Gom đồ sơ cứu cơ bản; Thêm dụng cụ theo dõi; Chọn thuốc thông dụng có tư vấn; Ghi hạn dùng, hẹn ngày kiểm tra.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": []
+  }
+ },
+ {
+  "item_id": "DOC-02",
+  "title": "Cất giữ và sao lưu giấy tờ quan trọng",
+  "canonical_id": "cnt_papers_keep_documents_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### DOC-02 — Cất giữ và sao lưu giấy tờ quan trọng\n\nChủ đề: Giấy tờ. Gom bản gốc vào một túi chống nước, cất ở chỗ cố định trong tủ. Tích hợp giấy tờ lên VNeID và giữ bản chụp ở nơi lưu trữ có khóa. Mỗi lần gửi bản chụp cho ai, ghi rõ mục đích sử dụng lên ảnh.\n\nBước: Liệt kê giấy tờ bạn có; Gom bản gốc vào một túi; Tích hợp lên VNeID; Lưu bản chụp an toàn; Ghi ngày hết hạn.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": [
+    "https://cafef.vn/cong-an-thong-bao-hinh-anh-khong-nen-gui-qua-zalo-messenger-sms-188260730224632301.chn"
+   ]
+  }
+ },
+ {
+  "item_id": "SAFE-03",
+  "title": "Gọi số khẩn cấp: gọi số nào, nói gì",
+  "canonical_id": "cnt_safety_emergency_numbers_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### SAFE-03 — Gọi số khẩn cấp: gọi số nào, nói gì\n\nChủ đề: An toàn. 113 công an, 114 cháy và cứu nạn, 115 cấp cứu y tế, 112 tìm kiếm cứu nạn khi thiên tai, sự cố. Từ 1/11/2026, gọi 113 cũng được chuyển đến nhân viên y tế điều phối cấp cứu; 114, 115 vẫn gọi được. Gọi miễn phí. Nói địa chỉ trước tiên.\n\nBước: Lưu số và liên hệ khẩn cấp; Biết số nào cho việc gì; Lưu sẵn địa chỉ chính xác; Khi gọi: địa chỉ trước; Trong lúc chờ.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": [
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/42-byt.signed.pdf",
+    "https://daibieunhandan.vn/tp-ho-chi-minh-tich-hop-tong-dai-khan-cap-113-114-115-thanh-tong-dai-113-10441635.html",
+    "https://thuvienphapluat.vn/phap-luat/112-la-so-dien-thoai-gi-so-dien-thoai-112-goi-cho-ai-goi-cho-so-112-co-mat-phi-khong-theo-nghi-dinh-225537-268000.html"
+   ]
+  }
+ },
+ {
+  "item_id": "DOC-03",
+  "title": "Mất ví hoặc điện thoại: việc cần làm trong giờ đầu",
+  "canonical_id": "cnt_papers_lost_wallet_phone_v1",
+  "source_document": "Biên soạn 14/12/2026",
+  "line_start": 1,
+  "line_end": 1,
+  "source_text": "### DOC-03 — Mất ví hoặc điện thoại: việc cần làm trong giờ đầu\n\nChủ đề: Giấy tờ. Khóa tiền trước: thẻ ngân hàng, ví điện tử, ứng dụng ngân hàng trên máy bị mất. Khóa SIM và điện thoại từ xa để người khác không nhận được OTP. Sau đó mới làm lại giấy tờ; căn cước cấp lại được trên VNeID.\n\nBước: Khóa thẻ và tài khoản; Khóa SIM; Khóa hoặc xóa điện thoại từ xa; Đổi mật khẩu quan trọng; Trình báo và làm lại giấy tờ.",
+  "editorial_status": "implementation_reviewed",
+  "scope_review": {
+   "reviewed_at": "2026-12-14",
+   "status": "retain",
+   "decision": "Bài mới trong đợt biên soạn lại Cẩm nang; số liệu pháp lý, đường dây khẩn cấp và y tế đối chiếu nguồn năm 2026.",
+   "references": [
+    "https://baovanhoa.vn/doi-song/3-truong-hop-duoc-cap-lai-cccd-truc-tuyen-nguoi-dan-can-biet-212710.html",
+    "https://lsvn.vn/huong-dan-lam-lai-the-can-cuoc-0-dong-tren-ung-dung-vneid-a181447.html"
+   ]
+  }
+ }
+]
