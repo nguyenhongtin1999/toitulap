@@ -177,7 +177,7 @@ test('Thư viện: mỗi bài có ý chính ngắn cho "Trong bài này", mỗi 
   }
 });
 
-test('Cẩm nang: trang chi tiết kiểu giấy nhớ (27.2 + các bước 27.7), trở về đầu bài và quay lại đúng chỗ', () => {
+test('Cẩm nang: trang chi tiết kiểu giấy nhớ (mẫu 27.2, giấy nhớ có băng dính cùng màu), trở về đầu bài và quay lại đúng chỗ', () => {
   const lib=read('components/guide-library.tsx'),css=read('app/guide-notebook.css'),ws=read('components/explore-workspace.tsx');
   assert.match(lib,/gd-page gn-tone-\$\{tone\}/,'màu theo nhóm của bài');
   assert.match(lib,/<CollectionSaveButton compact source=\{\{kind:"guide"/,'giữ nút Bộ sưu tập');
@@ -188,9 +188,10 @@ test('Cẩm nang: trang chi tiết kiểu giấy nhớ (27.2 + các bước 27.7
   assert.match(lib,/Dấu tích giúp bạn tiếp tục\. Không tự tạo việc hoặc tính thành tích\./);
   assert.match(lib,/if\(selected\)box\.scrollTop=0;else if\(listScroll\.current!=null\)\{box\.scrollTop=listScroll\.current;/);
   assert.match(ws,/\(view==='guides'&&!!selected\)/,'ẩn thanh chuyển trang khi đọc bài Cẩm nang');
-  assert.match(css,/\.gd-board \{[^}]*radial-gradient\(#e6dfcd 1\.1px, transparent 1\.2px\)/,'trang sổ chấm bi');
+  assert.match(css,/\.gd-board \{ margin: 22px 2px 6px; padding: 0; \}/,'giấy nhớ dán thẳng trên nền trang, không có trang sổ chấm bi');
+  assert.doesNotMatch(css.match(/\.gd-board \{[^}]*\}/)[0],/radial-gradient|background/);
   for(const n of [0,1,2,3])assert.match(css,new RegExp(`\\.gd-c${n} \\{ --note: #[0-9a-f]{6}; --note-ink: #[0-9a-f]{6}; --gn-tape: rgba`),`màu giấy ${n} có băng dính cùng màu`);
-  assert.match(css,/\[data-theme="dark"\] \.gd-board \{ background-color: #24242c;/);
+  assert.match(css,/\[data-theme="dark"\] \.gd-c0 \{ --note: #342c55; --note-ink: #e1d7ff; \}/,'giấy nhớ tông trầm khi tối');
   assert.match(css,/\.gd-notes > \.gd-note:last-child:nth-child\(odd\) \{ grid-column: 1 \/ -1;/,'bài 3 bước: tờ cuối trải hết hàng');
   assert.match(css,/\.gd-page \.life-caution > summary::-webkit-details-marker \{ display: none; \}/,'mũi tên của Điều cần lưu ý không lòi ra mép trái');
 });

@@ -50,7 +50,7 @@ export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
  if(life.conflicts.guides)return <div className="mini-app-content life-app"><h2>Hướng dẫn đã lưu</h2><LifeSaveStatus group="guides"/></div>;
  if(selected&&cmsGuideRecord(cms,selected)?.visibility==='withdrawn')return <div className="mini-app-content life-app"><CmsGuideUnavailable/><button className="life-secondary" onClick={()=>onSelect(null)}>Xem các cẩm nang</button></div>;
  if(guide){const tone=guideTone(guide.category),saved=r.saved.includes(guide.id),doneSteps=guide.steps.filter((_,n)=>checks.includes(String(n))).length;
- // Cẩm nang guide page (mẫu 27.2 + phần các bước của 27.7): "Hiểu nhanh" is a taped paper note; the steps are sticky notes taped onto a dotted notebook page.
+ // Cẩm nang guide page (mẫu 27.2): "Hiểu nhanh" is a taped paper note; the steps are coloured sticky notes, each with tape of its own colour.
  return <div ref={rootRef} className={`mini-app-content life-app life-guide-detail workspace-v69 gd-page gn-tone-${tone}`}>
   <header className="gd-head"><div className="gd-meta"><span className="gd-tag">{guide.category}</span><span className="gd-time"><Clock size={15} aria-hidden="true"/>{guide.duration}</span><span className="gd-actions"><CollectionSaveButton compact source={{kind:"guide",refId:guide.id,title:guide.title}}/><button type="button" className={`life-icon gd-save ${saved?'is-saved':''}`} aria-pressed={saved} aria-label={saved?'Bỏ lưu hướng dẫn':'Lưu hướng dẫn'} onClick={()=>toggleSaved(guide)}><Bookmark size={19} fill={saved?'currentColor':'none'}/></button></span></div><h2>{guide.title}</h2><p>{guide.done}</p></header>
   <WorkspaceAlert/>

@@ -55,8 +55,8 @@
 .iphone-shell[data-theme="dark"] :is(.gn-mark, .gn-save.is-saved) { background: rgba(255, 255, 255, .1); }
 @media (prefers-reduced-motion: reduce) { .gn-note { transition: none; } }
 
-/* Guide page (mẫu 27.2 with the steps of 27.7): "Hiểu nhanh" is a white note held by tape in the guide's tone; the steps are
-   sticky notes taped onto a dotted notebook page, tapped to tick. */
+/* Guide page (mẫu 27.2): "Hiểu nhanh" is a white note held by tape in the guide's tone; the steps are purple, yellow, green and
+   pink sticky notes, each held by tape of its own colour, tapped to tick. */
 .gd-page { padding-top: 4px; }
 .gd-head { padding: 4px 2px 0; }
 .gd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -72,10 +72,10 @@
 .gd-quick ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; color: #3b4252; font-size: 14.5px; line-height: 1.55; }
 .gd-quick li { margin: 3px 0; }
 .gd-quick li::marker { color: var(--gn-ink); }
-.gd-board { margin: 18px 0 6px; padding: 16px 14px 14px; border-radius: 6px 6px 22px 6px; background-color: #fffdf7; background-image: radial-gradient(#e6dfcd 1.1px, transparent 1.2px); background-size: 16px 16px; box-shadow: 0 12px 20px -12px rgba(60, 50, 30, .35); }
+.gd-board { margin: 22px 2px 6px; padding: 0; }
 .gd-board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
-.gd-board-head h3 { margin: 0; color: #2a2318; font-size: 16px; font-weight: 780; }
-.gd-board-head span { color: #6a6250; font-size: 13px; font-weight: 700; }
+.gd-board-head h3 { margin: 0; font-size: 16px; font-weight: 780; }
+.gd-board-head span { color: var(--life-muted); font-size: 13px; font-weight: 700; }
 .gd-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; }
 .gd-note { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 150px; padding: 16px 12px 12px; border: 0; border-radius: 0; background: var(--note); color: #2a2318; text-align: left; font: inherit; box-shadow: 0 6px 10px -8px rgba(60, 50, 30, .45); }
 .gd-note b { font-size: 26px; font-weight: 880; line-height: 1; color: rgba(42, 35, 24, .3); }
@@ -87,7 +87,7 @@
 .gd-c2 { --note: #d6f3e0; --note-ink: #124a2b; --gn-tape: rgba(120, 210, 160, .78); transform: rotate(1deg); }
 .gd-c3 { --note: #ffdbe7; --note-ink: #6b1835; --gn-tape: rgba(255, 150, 190, .78); transform: rotate(-1.5deg); }
 .gd-note:focus-visible { outline: 3px solid #2b5bb5; outline-offset: 3px; }
-.gd-board .life-caption { margin: 18px 0 0; color: #6a6250; }
+.gd-board .life-caption { margin: 18px 0 0; }
 .gd-page .gd-light { display: flex; gap: 10px; margin: 18px 2px 14px; padding: 14px; border: 0; border-radius: 16px; background: #fff6d6; color: #5c4500; }
 .gd-page .gd-light strong { display: block; color: #3d2e00; font-size: 15px; }
 .gd-page .gd-light p { margin: 3px 0 0; color: #5c4500; font-size: 14px; line-height: 1.5; }
@@ -100,9 +100,6 @@
 .gd-page .life-caution > p { margin: 0 0 14px; color: #5e2a22; font-size: 14px; line-height: 1.55; }
 .iphone-shell[data-theme="dark"] .gd-quick { background: #2a2a33; box-shadow: 0 6px 12px -8px #000000; }
 .iphone-shell[data-theme="dark"] .gd-quick ul { color: #d4d0c6; }
-.iphone-shell[data-theme="dark"] .gd-board { background-color: #24242c; background-image: radial-gradient(#3c3c4a 1.1px, transparent 1.2px); box-shadow: 0 18px 40px -22px #000000; }
-.iphone-shell[data-theme="dark"] .gd-board-head h3 { color: #f1ece2; }
-.iphone-shell[data-theme="dark"] :is(.gd-board-head span, .gd-board .life-caption) { color: #bdb4a3; }
 .iphone-shell[data-theme="dark"] .gd-tape { opacity: .55; }
 .iphone-shell[data-theme="dark"] .gd-note { color: var(--note-ink); box-shadow: 0 8px 12px -8px #000000; }
 .iphone-shell[data-theme="dark"] .gd-note b { color: rgba(255, 255, 255, .3); }
