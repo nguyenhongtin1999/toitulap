@@ -61,8 +61,8 @@
 .iphone-shell[data-theme="dark"] :is(.gn-mark, .gn-save.is-saved) { background: rgba(255, 255, 255, .1); }
 @media (prefers-reduced-motion: reduce) { .gn-note { transition: none; } }
 
-/* Guide page (mẫu 27.2): "Hiểu nhanh" is a plain white note without tape; the steps are purple, yellow, green and
-   pink sticky notes, each held by tape of its own colour, tapped to tick. */
+/* Guide page (mẫu 19 "Cờ xanh, cờ đỏ"): a bold title with a 3D sticker, a dark "Tóm lại là" card, a white to-do card to tick,
+   the worked example with a copy button, then a green-flag card (tips) and a red-flag card (common mistakes). */
 .gd-page { padding-top: 4px; }
 .gd-head { padding: 4px 2px 0; }
 .gd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -70,55 +70,52 @@
 .gd-time { display: inline-flex; align-items: center; gap: 5px; color: var(--life-muted); font-size: 13px; font-weight: 600; }
 .gd-actions { display: inline-flex; gap: 8px; margin-left: auto; }
 .gd-actions :is(.cs-save-button, .gd-save) { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--gn-soft); color: var(--gn-ink); }
-.gd-head h2 { margin: 14px 0 8px; font-size: 25px; line-height: 1.22; font-weight: 820; letter-spacing: -.025em; }
-.gd-head > p { margin: 0; color: var(--life-muted); font-size: 15px; line-height: 1.55; }
-.gd-tape { position: absolute; top: -9px; left: 50%; width: 64px; height: 18px; margin-left: -32px; background: var(--gn-tape); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); transform: rotate(-4deg); pointer-events: none; }
-.gd-quick { position: relative; margin: 20px 2px 6px; padding: 16px 16px 14px; background: #ffffff; box-shadow: 0 6px 12px -8px rgba(60, 50, 30, .35); }
-.gd-quick h3 { margin: 0; font-size: 16px; font-weight: 780; }
-.gd-quick ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; color: #3b4252; font-size: 14.5px; line-height: 1.55; }
-.gd-quick li { margin: 3px 0; }
-.gd-quick li::marker { color: var(--gn-ink); }
-.gd-board { margin: 22px 2px 6px; padding: 0; }
-.gd-board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
-.gd-board-head h3 { margin: 0; font-size: 16px; font-weight: 780; }
-.gd-board-head span { color: var(--life-muted); font-size: 13px; font-weight: 700; }
-.gd-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
-.gd-note { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; align-items: start; width: 100%; padding: 18px 14px 12px 12px; border: 0; border-radius: 0; background: var(--note); color: #2a2318; text-align: left; font: inherit; box-shadow: 0 6px 10px -8px rgba(60, 50, 30, .45); }
-.gd-note b { padding-top: 1px; font-size: 26px; font-weight: 880; line-height: 1; color: rgba(42, 35, 24, .3); }
-.gd-note-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-.gd-step { margin: 0; font-size: 15.5px; line-height: 1.35; font-weight: 740; letter-spacing: -.01em; }
-.gd-how { margin: 6px 0 0; color: #463e2c; font-size: 14px; line-height: 1.55; font-weight: 450; }
-.gd-state { margin-top: 10px; }
-.gd-state { display: inline-flex; align-items: center; gap: 4px; color: var(--note-ink); font-size: 12px; font-weight: 700; }
-.gd-note[aria-pressed="true"] .gd-step { color: #6f6754; text-decoration: line-through; }
-.gd-note[aria-pressed="true"] .gd-how { color: #5f5846; }
-.gd-c0 { --note: #e8e0fd; --note-ink: #35246c; --gn-tape: rgba(180, 160, 250, .78); transform: rotate(-1deg); }
-.gd-c1 { --note: #fff2a8; --note-ink: #4a3b00; --gn-tape: rgba(255, 196, 80, .8); transform: rotate(.8deg); }
-.gd-c2 { --note: #d6f3e0; --note-ink: #124a2b; --gn-tape: rgba(120, 210, 160, .78); transform: rotate(.6deg); }
-.gd-c3 { --note: #ffdbe7; --note-ink: #6b1835; --gn-tape: rgba(255, 150, 190, .78); transform: rotate(-.8deg); }
-.gd-note:focus-visible { outline: 3px solid #2b5bb5; outline-offset: 3px; }
-.gd-board .life-caption { margin: 18px 0 0; }
+.gd-head-main { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 6px; align-items: start; }
+.gd-head h2 { margin: 14px 0 8px; font-size: 29px; line-height: 1.12; font-weight: 880; letter-spacing: -.035em; }
+.gd-head-main p { margin: 0; color: var(--life-muted); font-size: 15px; line-height: 1.5; }
+.gd-sticker { width: 92px; height: 92px; margin: 12px -6px 0 -2px; object-fit: contain; transform: rotate(10deg); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .18)); pointer-events: none; }
+.gd-tldr { margin: 20px 2px 6px; padding: 14px 16px 12px; border-radius: 20px; background: #1b2030; color: #e6e8ef; }
+.gd-tldr h3 { display: inline-block; margin: 0; padding: 3px 8px; border-radius: 6px; background: #ffd84a; color: #111111; font-size: 12px; font-weight: 900; line-height: 18px; letter-spacing: .03em; text-transform: uppercase; }
+.gd-tldr ul { margin: 8px 0 0; padding-left: 20px; list-style: disc; font-size: 14.5px; line-height: 1.55; }
+.gd-tldr li { margin: 3px 0; }
+.gd-tldr li::marker { color: #ffd84a; }
+.gd-todo { margin: 22px 2px 6px; }
+.gd-todo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.gd-todo-head h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.gd-todo-head span { color: var(--life-muted); font-size: 13px; font-weight: 700; }
+.gd-todo-list { padding: 2px 14px; border: 1px solid #e8eaf0; border-radius: 22px; background: #ffffff; }
+.gd-todo-item { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 0; border: 0; border-radius: 0; background: none; color: #1b2030; text-align: left; font: inherit; }
+.gd-todo-item + .gd-todo-item { border-top: 1px dashed #d9dce4; }
+.gd-todo-mark { flex: none; display: grid; margin-top: -1px; color: #8a909c; }
+.gd-todo-item[aria-pressed="true"] .gd-todo-mark { color: #1d8a50; }
+.gd-todo-item[aria-pressed="true"] .gd-todo-mark circle { fill: currentColor; }
+.gd-todo-item[aria-pressed="true"] .gd-todo-mark path { stroke: #ffffff; }
+.gd-todo-body { display: flex; flex-direction: column; min-width: 0; }
+.gd-step { font-size: 15.5px; line-height: 1.35; font-weight: 720; }
+.gd-how { margin-top: 4px; color: #4b5263; font-size: 14px; line-height: 1.5; }
+.gd-todo-item[aria-pressed="true"] .gd-step { color: #646b78; text-decoration: line-through; }
+.gd-todo-item:focus-visible { outline: 3px solid #2b5bb5; outline-offset: 2px; border-radius: 10px; }
+.gd-todo .life-caption { margin: 10px 0 0; }
+.gd-example { margin: 18px 2px 6px; padding: 14px 16px 6px; border: 1px solid #e8eaf0; border-radius: 22px; background: #ffffff; }
+.gd-example-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gd-example-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.gd-copy { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--gn-soft); color: var(--gn-ink); font: inherit; font-size: 13px; font-weight: 700; }
+.gd-copy:focus-visible { outline: 3px solid #2b5bb5; outline-offset: 2px; }
+.gd-copy-note { min-height: 12px; margin: 6px 0 0; color: #8a2e22; font-size: 13px; }
+.gd-example-name { margin: 8px 0 0; color: #1b2030; font-size: 14.5px; font-weight: 720; }
+.gd-example-text { margin: 4px 0 0; color: #2f3440; font-size: 14.5px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.gd-flag { margin: 14px 2px 6px; padding: 14px 16px 8px; border-radius: 22px; }
+.gd-flag h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 17px; font-weight: 900; letter-spacing: -.01em; }
+.gd-flag ul { margin: 0; padding: 0; list-style: none; }
+.gd-flag li { display: flex; gap: 10px; margin: 8px 0; font-size: 14.5px; line-height: 1.5; }
+.gd-flag li > svg { flex: none; margin-top: 3px; }
+.gd-flag-green { background: #dff8e7; color: #0f3d22; }
+.gd-flag-green svg { color: #138a42; }
+.gd-flag-red { background: #ffe1dc; color: #5c1409; }
+.gd-flag-red svg { color: #c92e17; }
 .gd-page .gd-light { display: flex; gap: 10px; margin: 18px 2px 14px; padding: 14px; border: 0; border-radius: 16px; background: #fff6d6; color: #5c4500; }
 .gd-page .gd-light strong { display: block; color: #3d2e00; font-size: 15px; }
 .gd-page .gd-light p { margin: 3px 0 0; color: #5c4500; font-size: 14px; line-height: 1.5; }
-/* Ví dụ mẫu: a plain paper card (no tape) with a copy button; Mẹo hay and Lỗi hay gặp share one card. */
-.gd-example { position: relative; margin: 22px 2px 6px; padding: 16px 16px 6px; background: #ffffff; box-shadow: 0 6px 12px -8px rgba(60, 50, 30, .35); }
-.gd-example-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.gd-example-head h3 { margin: 0; font-size: 16px; font-weight: 780; }
-.gd-copy { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--gn-soft); color: var(--gn-ink); font: inherit; font-size: 13px; font-weight: 700; }
-.gd-copy:focus-visible { outline: 3px solid #2b5bb5; outline-offset: 2px; }
-.gd-example-name { margin: 8px 0 0; color: var(--life-muted); font-size: 13px; font-weight: 650; }
-.gd-example-text { margin: 8px 0 0; padding-left: 12px; border-left: 3px solid var(--gn-tape); color: #2f3440; font-size: 14.5px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
-.gd-copy-note { min-height: 12px; margin: 6px 0 0; color: #8a2e22; font-size: 13px; }
-.gd-advice { margin: 18px 2px 6px; padding: 4px 16px; border: 1px solid rgba(60, 50, 30, .12); border-radius: 16px; background: #ffffff; }
-.gd-advice > div { padding: 14px 0; }
-.gd-advice > div + div { border-top: 1px dashed rgba(60, 50, 30, .2); }
-.gd-advice h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15.5px; font-weight: 760; }
-.gd-advice ul { margin: 0; padding: 0; list-style: none; }
-.gd-advice li { display: flex; gap: 9px; margin: 7px 0; color: #3b4252; font-size: 14.5px; line-height: 1.5; }
-.gd-advice li > svg { flex: none; margin-top: 3px; }
-.gd-tips h3 > svg, .gd-tips li > svg { color: #1d7a46; }
-.gd-mistakes h3 > svg, .gd-mistakes li > svg { color: #b3361f; }
 .gd-page .gd-refs { margin: 14px 2px; padding: 0 14px; border: 1px solid rgba(60, 50, 30, .12); border-radius: 16px; background: #ffffff; }
 .gd-page .gd-refs > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0; list-style: none; color: #2f3440; font-size: 15px; font-weight: 720; }
 .gd-page .gd-refs > summary::-webkit-details-marker { display: none; }
@@ -135,28 +132,26 @@
 .gd-page .life-caution > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; margin-top: -4px; transform: rotate(45deg); }
 .gd-page .life-caution[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .gd-page .life-caution > p { margin: 0 0 14px; color: #5e2a22; font-size: 14px; line-height: 1.55; }
-.iphone-shell[data-theme="dark"] .gd-quick { background: #2a2a33; box-shadow: 0 6px 12px -8px #000000; }
-.iphone-shell[data-theme="dark"] .gd-quick ul { color: #d4d0c6; }
-.iphone-shell[data-theme="dark"] .gd-tape { opacity: .55; }
-.iphone-shell[data-theme="dark"] .gd-note { color: var(--note-ink); box-shadow: 0 8px 12px -8px #000000; }
-.iphone-shell[data-theme="dark"] .gd-note b { color: rgba(255, 255, 255, .3); }
-.iphone-shell[data-theme="dark"] .gd-note[aria-pressed="true"] .gd-step { color: rgba(255, 255, 255, .62); }
-.iphone-shell[data-theme="dark"] .gd-how { color: #e4ded2; }
-.iphone-shell[data-theme="dark"] .gd-note[aria-pressed="true"] .gd-how { color: #c9c2b4; }
-.iphone-shell[data-theme="dark"] :is(.gd-example, .gd-advice, .gd-page .gd-refs) { background: #2a2a33; border-color: rgba(255, 255, 255, .1); box-shadow: none; }
+.iphone-shell[data-theme="dark"] .gd-sticker { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); }
+.iphone-shell[data-theme="dark"] .gd-tldr { background: #2c2c38; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: #e6e8ef; }
+.iphone-shell[data-theme="dark"] :is(.gd-todo-list, .gd-example, .gd-page .gd-refs) { background: #2a2a33; border-color: rgba(255, 255, 255, .1); box-shadow: none; }
+.iphone-shell[data-theme="dark"] .gd-todo-item { color: #f1eee8; }
+.iphone-shell[data-theme="dark"] .gd-todo-item + .gd-todo-item { border-top-color: rgba(255, 255, 255, .14); }
+.iphone-shell[data-theme="dark"] .gd-todo-mark { color: #9aa1ae; }
+.iphone-shell[data-theme="dark"] .gd-todo-item[aria-pressed="true"] .gd-todo-mark { color: #7fd6a2; }
+.iphone-shell[data-theme="dark"] .gd-todo-item[aria-pressed="true"] .gd-todo-mark path { stroke: #10261a; }
+.iphone-shell[data-theme="dark"] .gd-how { color: #c9cdd6; }
+.iphone-shell[data-theme="dark"] .gd-todo-item[aria-pressed="true"] .gd-step { color: #a3a9b5; }
+.iphone-shell[data-theme="dark"] .gd-example-name { color: #f1eee8; }
 .iphone-shell[data-theme="dark"] .gd-example-text { color: #e4e0d8; }
+.iphone-shell[data-theme="dark"] .gd-flag-green { background: rgba(46, 204, 113, .13); color: #c9eed7; }
+.iphone-shell[data-theme="dark"] .gd-flag-green svg { color: #7fd6a2; }
+.iphone-shell[data-theme="dark"] .gd-flag-red { background: rgba(255, 100, 80, .14); color: #ffd3ca; }
+.iphone-shell[data-theme="dark"] .gd-flag-red svg { color: #ff9c8a; }
 .iphone-shell[data-theme="dark"] .gd-copy-note { color: #ffb4a6; }
-.iphone-shell[data-theme="dark"] .gd-advice > div + div { border-top-color: rgba(255, 255, 255, .16); }
-.iphone-shell[data-theme="dark"] .gd-advice li { color: #d4d0c6; }
-.iphone-shell[data-theme="dark"] :is(.gd-tips h3 > svg, .gd-tips li > svg) { color: #7fd6a2; }
-.iphone-shell[data-theme="dark"] :is(.gd-mistakes h3 > svg, .gd-mistakes li > svg) { color: #ff9c8a; }
 .iphone-shell[data-theme="dark"] .gd-page .gd-refs > summary { color: #e4e0d8; }
 .iphone-shell[data-theme="dark"] .gd-refs li + li { border-top-color: rgba(255, 255, 255, .1); }
 .iphone-shell[data-theme="dark"] .gd-refs a { color: #9cc0ff; }
-.iphone-shell[data-theme="dark"] .gd-c0 { --note: #342c55; --note-ink: #e1d7ff; }
-.iphone-shell[data-theme="dark"] .gd-c1 { --note: #4a4222; --note-ink: #ffe9a6; }
-.iphone-shell[data-theme="dark"] .gd-c2 { --note: #1f3e2d; --note-ink: #c9eed7; }
-.iphone-shell[data-theme="dark"] .gd-c3 { --note: #4b2535; --note-ink: #ffd5e3; }
 .iphone-shell[data-theme="dark"] .gd-page .gd-light { background: rgba(242, 197, 92, .12); color: #f2dca0; }
 .iphone-shell[data-theme="dark"] .gd-page .gd-light :is(strong, p) { color: #f2dca0; }
 .iphone-shell[data-theme="dark"] .gd-page .life-caution { background: rgba(255, 120, 100, .1); }

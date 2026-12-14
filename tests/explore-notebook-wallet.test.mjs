@@ -177,25 +177,29 @@ test('Thư viện: mỗi bài có ý chính ngắn cho "Trong bài này", mỗi 
   }
 });
 
-test('Cẩm nang: trang chi tiết kiểu giấy nhớ (mẫu 27.2, giấy nhớ có băng dính cùng màu), trở về đầu bài và quay lại đúng chỗ', () => {
-  const lib=read('components/guide-library.tsx'),css=read('app/guide-notebook.css'),ws=read('components/explore-workspace.tsx');
+test('Cẩm nang: trang chi tiết mẫu 19 "Cờ xanh, cờ đỏ": tiêu đề đậm có hình dán, thẻ Tóm lại là, danh sách việc để tích, cờ xanh và cờ đỏ', () => {
+  const lib=read('components/guide-library.tsx'),css=read('app/guide-notebook.css'),ws=read('components/explore-workspace.tsx'),note=read('components/guide-note.tsx');
   assert.match(lib,/gd-page gn-tone-\$\{tone\}/,'màu theo nhóm của bài');
   assert.match(lib,/<CollectionSaveButton compact source=\{\{kind:"guide"/,'giữ nút Bộ sưu tập');
   assert.match(lib,/aria-label=\{saved\?'Bỏ lưu hướng dẫn':'Lưu hướng dẫn'\}/,'giữ nút Lưu');
-  assert.match(lib,/<section className="gd-quick" aria-labelledby="gd-quick-title"><h3 id="gd-quick-title">Hiểu nhanh<\/h3>/,'Hiểu nhanh không có miếng dán');
-  assert.match(lib,/<section className="gd-example" aria-labelledby="gd-example-title"><div className="gd-example-head">/,'Ví dụ mẫu không có miếng dán');
-  assert.equal((lib.match(/className="gd-tape"/g)||[]).length,1,'chỉ giấy nhớ từng bước còn băng dính');
-  assert.match(lib,/className=\{`gd-note gd-c\$\{n%4\}`\} aria-pressed=\{on\} onClick=\{\(\)=>toggleCheck\(String\(n\)\)\}/,'mỗi bước là một tờ giấy nhớ bấm để tích');
-  assert.match(lib,/\{doneSteps\}\/\{guide\.steps\.length\} bước/);
-  assert.match(lib,/Dấu tích giúp bạn tiếp tục\. Không tự tạo việc hoặc tính thành tích\./);
+  assert.match(lib,/<div className="gd-head-main"><div><h2>\{guide\.title\}<\/h2><p>\{guide\.done\}<\/p><\/div><img className="gd-sticker" src=\{guideSticker\(guide\)\} alt=""/,'hình dán 3D cạnh tiêu đề, chỉ để trang trí');
+  assert.match(lib,/<section className="gd-tldr" aria-labelledby="gd-tldr-title"><h3 id="gd-tldr-title">Tóm lại là<\/h3>/);
+  assert.match(lib,/<h3 id="gd-steps-title">Việc cần làm<\/h3><span>\{doneSteps\}\/\{guide\.steps\.length\} xong<\/span>/);
+  assert.match(lib,/className="gd-todo-item" aria-pressed=\{on\} onClick=\{\(\)=>toggleCheck\(String\(n\)\)\}/,'mỗi việc bấm để tích');
+  assert.match(lib,/\{on\?<CircleCheck size=\{24\}\/>:<Circle size=\{24\}\/>\}/);
+  assert.match(lib,/Chạm vào từng việc để tích khi xong\. Dấu tích giúp bạn tiếp tục, không tự tạo việc hoặc tính thành tích\./);
+  assert.match(lib,/<section className="gd-flag gd-flag-green"[^>]*><h3 id="gd-green-title"><Flag[^>]*\/>Cờ xanh: nên làm<\/h3>/);
+  assert.match(lib,/<section className="gd-flag gd-flag-red"[^>]*><h3 id="gd-red-title"><Flag[^>]*\/>Cờ đỏ: tránh nha<\/h3>/);
+  assert.doesNotMatch(lib,/gd-tape|gd-note|gd-quick|gd-advice/,'bỏ giấy nhớ, băng dính và khung mẹo cũ');
   assert.match(lib,/if\(selected\)box\.scrollTop=0;else if\(listScroll\.current!=null\)\{box\.scrollTop=listScroll\.current;/);
   assert.match(ws,/\(view==='guides'&&!!selected\)/,'ẩn thanh chuyển trang khi đọc bài Cẩm nang');
-  assert.match(css,/\.gd-board \{ margin: 22px 2px 6px; padding: 0; \}/,'giấy nhớ dán thẳng trên nền trang, không có trang sổ chấm bi');
-  assert.doesNotMatch(css.match(/\.gd-board \{[^}]*\}/)[0],/radial-gradient|background/);
-  for(const n of [0,1,2,3])assert.match(css,new RegExp(`\\.gd-c${n} \\{ --note: #[0-9a-f]{6}; --note-ink: #[0-9a-f]{6}; --gn-tape: rgba`),`màu giấy ${n} có băng dính cùng màu`);
-  assert.match(css,/\[data-theme="dark"\] \.gd-c0 \{ --note: #342c55; --note-ink: #e1d7ff; \}/,'giấy nhớ tông trầm khi tối');
-  assert.match(css,/\.gd-notes \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/,'mỗi tờ giấy nhớ một hàng để đọc được cách làm');
+  assert.match(css,/\.gd-tldr \{[^}]*background: #1b2030;/,'thẻ Tóm lại là nền tối');
+  assert.match(css,/\.gd-tldr h3 \{[^}]*background: #ffd84a; color: #111111;/,'nhãn vàng chữ đen');
+  assert.match(css,/\.gd-flag-green \{ background: #dff8e7; color: #0f3d22; \}/);assert.match(css,/\.gd-flag-red \{ background: #ffe1dc; color: #5c1409; \}/);
+  assert.match(css,/\[data-theme="dark"\] \.gd-flag-green \{/);assert.match(css,/\[data-theme="dark"\] \.gd-flag-red \{/);assert.match(css,/\[data-theme="dark"\] \.gd-tldr \{/);
+  assert.match(css,/\.gd-todo-mark \{[^}]*color: #8a909c;/,'vòng tích đủ tương phản với nền trắng');
   assert.match(css,/\.gd-page \.life-caution > summary::-webkit-details-marker \{ display: none; \}/,'mũi tên của Điều cần lưu ý không lòi ra mép trái');
+  for(const [,path] of note.matchAll(/'(\/[a-z-]+\/[a-z0-9-]+\.webp)'/g))assert.ok(existsSync(new URL('../public'+path,import.meta.url)),path);
 });
 
 test('Cẩm nang 14/12/2026: mỗi bài có cách làm từng bước, mẹo hay, lỗi hay gặp, ví dụ mẫu; bài mới về Sức khoẻ, An toàn, Giấy tờ', async () => {
@@ -224,10 +228,10 @@ test('Cẩm nang 14/12/2026: mỗi bài có cách làm từng bước, mẹo hay
   assert.match(by('HEALTH-01').mistakes.join(' '),/aspirin hoặc ibuprofen/);
   for(const g of GUIDES)assert.doesNotMatch(JSON.stringify(g),/liều \d|\d+ ?mg\b/,g.sourceId+': không ghi liều thuốc');
   const lib=read('components/guide-library.tsx'),css=read('app/guide-notebook.css'),note=read('components/guide-note.tsx');
-  assert.match(lib,/<span className="gd-note-body"><span className="gd-step">\{step\}<\/span>\{guide\.how\?\.\[n\]&&<span className="gd-how">/);
+  assert.match(lib,/<span className="gd-todo-body"><span className="gd-step">\{step\}<\/span>\{guide\.how\?\.\[n\]&&<span className="gd-how">/);
   assert.match(lib,/<h3 id="gd-example-title">Ví dụ mẫu<\/h3><button type="button" className="gd-copy"/);
   assert.match(lib,/navigator\.clipboard\.writeText\(text\)/);
-  assert.match(lib,/Mẹo hay<\/h3>/);assert.match(lib,/Lỗi hay gặp<\/h3>/);
+  assert.match(lib,/Cờ xanh: nên làm<\/h3>/);assert.match(lib,/Cờ đỏ: tránh nha<\/h3>/);
   assert.match(lib,/<details className="life-details gd-refs"><summary>Nguồn tham khảo<\/summary>/);
   assert.match(lib,/rel="noopener noreferrer"/);
   assert.match(note,/category==='Sức khoẻ'\|\|category==='Sức khỏe'\?'care':category==='An toàn'\?'safe':category==='Giấy tờ'\?'docs'/);
