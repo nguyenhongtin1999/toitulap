@@ -1,17 +1,17 @@
 'use client';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { ArrowRight, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, Clock, Leaf, List, Search } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronDown, ChevronRight, CircleCheck, Clock, Leaf, Lightbulb, List, Search } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
 import { dayKey } from '../lib/habits';
-import { LIBRARY, LIBRARY_TOPICS, SEASON_INFO, libraryArticle, type LibraryArticle, type LibraryTopic } from '../content/library-articles';
-import { articlePoints, articleStates, currentSeason, filterLibrary, libraryProgress, nextArticle, seasonPicks, toggleRead, toggleSaved } from '../lib/library';
+import { LIBRARY, LIBRARY_REVIEWED, LIBRARY_TOPICS, SEASON_INFO, libraryArticle, type LibraryArticle, type LibraryTopic } from '../content/library-articles';
+import { aliasRecordDeletes, articlePoints, articleStates, currentSeason, filterLibrary, libraryProgress, nextArticle, seasonPicks, toggleRead, toggleSaved } from '../lib/library';
 import { guideScrollMargin } from '../lib/incident-guide-presentation';
 
 function ArticleRow({ a, read, saved, onOpen }: { a: LibraryArticle; read: boolean; saved: boolean; onOpen: (id: string) => void }) {
   return <li><button type="button" className="lib-row" data-read={read || undefined} onClick={() => onOpen(a.id)} aria-label={`Đọc bài: ${a.title}`}>
     <span className="lib-meta"><span className="lib-topic">{a.topic}</span>{a.season && <span className="lib-season">{SEASON_INFO[a.season].label}</span>}<small>{a.minutes} phút đọc</small>{saved && <BookmarkCheck size={14} aria-label="Đã lưu" />}{read && <span className="lib-read"><Check size={12} aria-hidden="true" />Đã đọc</span>}</span>
     <strong>{a.title}</strong>
-    <span className="lib-excerpt">{a.body[0]}</span>
+    <span className="lib-excerpt">{a.lead}</span>
   </button></li>;
 }
 
@@ -46,7 +46,8 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen:
   const progress = useMemo(() => libraryProgress(states), [states]);
   const picks = useMemo(() => seasonPicks(states, today).slice(0, 3), [states, today]);
   const open = openId ? libraryArticle(openId) : null;
-  const run = (change: Parameters<typeof learning.apply>[0][number], done: string) => { const r = learning.apply([change]); setNotice(r.ok ? done : r.reason); };
+  // A change to an article also removes any record still kept under an id merged into it (see LIBRARY_ALIASES).
+  const run = (id: string, change: Parameters<typeof learning.apply>[0][number], done: string) => { const r = learning.apply([change, ...aliasRecordDeletes(learning.items, id)]); setNotice(r.ok ? done : r.reason); };
   const filtered = seasonOnly || savedOnly || unreadOnly || !!query.trim();
   const front: LibraryTopic = topic ?? LIBRARY_TOPICS[0];
   const [wholeTopic, setWholeTopic] = useState(false);
@@ -87,19 +88,32 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen:
       <div className="lr-meta">
         <span className="lr-time"><Clock size={15} aria-hidden="true" />Đọc khoảng {open.minutes} phút</span>
         <span className="lr-icons">
-          <button type="button" className="lr-icon" aria-pressed={!!st?.saved} aria-label={st?.saved ? 'Bỏ lưu bài này' : 'Lưu đọc sau'} title={st?.saved ? 'Đã lưu' : 'Lưu đọc sau'} onClick={() => run(toggleSaved(states, open.id), st?.saved ? 'Đã bỏ lưu.' : 'Đã lưu để đọc sau.')}>{st?.saved ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}</button>
-          <button type="button" className="lr-icon" aria-pressed={!!st?.readOn} aria-label={st?.readOn ? 'Bỏ đánh dấu đã đọc' : 'Đánh dấu đã đọc'} title={st?.readOn ? 'Đã đọc' : 'Đánh dấu đã đọc'} onClick={() => run(toggleRead(states, open.id, today), st?.readOn ? 'Đã bỏ đánh dấu đã đọc.' : 'Đã đánh dấu đã đọc.')}><Check size={18} aria-hidden="true" /></button>
+          <button type="button" className="lr-icon" aria-pressed={!!st?.saved} aria-label={st?.saved ? 'Bỏ lưu bài này' : 'Lưu đọc sau'} title={st?.saved ? 'Đã lưu' : 'Lưu đọc sau'} onClick={() => run(open.id, toggleSaved(states, open.id), st?.saved ? 'Đã bỏ lưu.' : 'Đã lưu để đọc sau.')}>{st?.saved ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}</button>
+          <button type="button" className="lr-icon" aria-pressed={!!st?.readOn} aria-label={st?.readOn ? 'Bỏ đánh dấu đã đọc' : 'Đánh dấu đã đọc'} title={st?.readOn ? 'Đã đọc' : 'Đánh dấu đã đọc'} onClick={() => run(open.id, toggleRead(states, open.id, today), st?.readOn ? 'Đã bỏ đánh dấu đã đọc.' : 'Đã đánh dấu đã đọc.')}><Check size={18} aria-hidden="true" /></button>
         </span>
       </div>
       {notice && <p className="lr-notice" role="status">{notice}</p>}
       <hr className="lr-rule" />
       {points.length > 0 && <section className="lr-toc" aria-labelledby="lr-toc-title"><h3 id="lr-toc-title"><List size={16} aria-hidden="true" />Trong bài này</h3><ul>{points.map(p => <li key={p}>{p}</li>)}</ul></section>}
-      <div className="lr-body">{open.body.map((p, i) => <p key={i} className={i === 0 ? 'lr-lead' : undefined}>{p}</p>)}</div>
+      <div className="lr-body">
+        <p className="lr-lead">{open.lead}</p>
+        {open.sections.map((sec, i) => <section key={sec.heading} className="lr-sec" aria-labelledby={`lr-sec-${i}`}><h3 id={`lr-sec-${i}`}>{sec.heading}</h3>{sec.paragraphs.map((p, j) => <p key={j}>{p}</p>)}</section>)}
+      </div>
+      <aside className="lr-example" aria-labelledby="lr-example-title">
+        <span className="lr-example-tag"><Lightbulb size={15} aria-hidden="true" />Ví dụ</span>
+        <h3 id="lr-example-title">{open.example.title}</h3>
+        <p>{open.example.text}</p>
+      </aside>
       <aside className="lr-act" aria-labelledby="lr-act-title">
-        <h3 id="lr-act-title">Đọc xong rồi, biến nó thành hành động</h3>
-        <p>Chọn một ý nhỏ nhất trong bài và làm ngay hôm nay, hoặc đặt thành thói quen, việc nhà hay thử thách để theo dõi đều đặn.</p>
+        <h3 id="lr-act-title">Thử ngay hôm nay</h3>
+        <ul>{open.tryToday.map(t => <li key={t}><CircleCheck size={17} aria-hidden="true" /><span>{t}</span></li>)}</ul>
         {open.target && <button type="button" className="lr-link" onClick={() => onOpen(open.target!.app)}>{open.target.label}<ArrowRight size={16} aria-hidden="true" /></button>}
       </aside>
+      {open.refs.length > 0 && <details className="lr-refs">
+        <summary>Nguồn tham khảo<small>{open.refs.length} nguồn, rà soát {LIBRARY_REVIEWED.slice(5, 7)}/{LIBRARY_REVIEWED.slice(0, 4)}</small><ChevronDown size={16} aria-hidden="true" /></summary>
+        <ul>{open.refs.map(r => <li key={r.url}><a href={r.url} target="_blank" rel="noopener noreferrer"><span>{r.title}</span><ArrowUpRight size={15} aria-hidden="true" /></a></li>)}</ul>
+        <p>Thông tin mang tính tham khảo chung. Quy định, giá cả có thể thay đổi; khi cần quyết định lớn về sức khoẻ, pháp lý hay tiền bạc, hãy hỏi thêm người có chuyên môn.</p>
+      </details>}
       {next && <section className="lr-more" aria-labelledby="lr-more-title"><h3 id="lr-more-title">Đọc tiếp</h3>
         <button type="button" className={`lr-next lw-${WALLET[next.topic].tone}`} onClick={() => openArticle(next.id)} aria-label={`Đọc bài tiếp theo: ${next.title}`}><span className="lr-tile" aria-hidden="true"><img src={WALLET[next.topic].art} alt="" width={40} height={40} loading="lazy" /></span><span className="lr-next-text"><small>{next.topic}, {next.minutes} phút đọc</small><strong>{next.title}</strong></span><ChevronRight size={20} aria-hidden="true" /></button>
       </section>}
@@ -107,7 +121,7 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen:
   }
 
   return <section ref={rootRef} className="lib-shelf lw-shelf" aria-label="Thư viện tự lập">
-    <header className="lib-head lw-top"><div><h3>Thư viện tự lập</h3><p>{LIBRARY.length} bài đọc ngắn về tiền bạc, sức khoẻ, nhà cửa, nấu ăn, năng suất và kỹ năng sống.</p></div>
+    <header className="lib-head lw-top"><div><h3>Thư viện tự lập</h3><p>{LIBRARY.length} bài đọc thực tế về tiền bạc, sức khoẻ, nhà cửa, nấu ăn, năng suất và kỹ năng sống.</p></div>
       <div className="lib-progress" aria-label={`Đã đọc ${progress.read} trên ${progress.total} bài`}><strong>{progress.read}</strong><small>/{progress.total} đã đọc</small></div></header>
     <label className="life-search lib-search"><Search size={16} aria-hidden="true" /><input type="search" value={query} placeholder="Tìm bài: tiền điện, nợ, giấc ngủ…" onChange={e => setQuery(e.target.value)} /></label>
     <div className="lib-chips lw-filters" role="group" aria-label="Lọc bài viết">

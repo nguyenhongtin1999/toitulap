@@ -153,7 +153,7 @@ test('Thư viện: trang đọc bài kiểu tạp chí, có "Trong bài này", n
   assert.match(css,/\.explore-workspace-switch\[hidden\] \{ display: none; \}/);
   assert.match(src,/className=\{`lib-reader lr-mag lw-\$\{WALLET\[open\.topic\]\.tone\}`\}/,'màu theo chủ đề của bài');
   assert.match(src,/<h3 id="lr-toc-title"><List size=\{16\} aria-hidden="true" \/>Trong bài này<\/h3>/);
-  assert.match(src,/className=\{i === 0 \? 'lr-lead' : undefined\}/,'đoạn đầu làm đoạn mở bài');
+  assert.match(src,/<p className="lr-lead">\{open\.lead\}<\/p>/,'mở bài riêng, trước các mục');
   assert.match(src,/aria-pressed=\{!!st\?\.saved\} aria-label=\{st\?\.saved \? 'Bỏ lưu bài này' : 'Lưu đọc sau'\}/);
   assert.match(src,/if \(openId\) \{ if \(box\) box\.scrollTop = 0; titleRef\.current\?\.focus\(\{ preventScroll: true \}\); \}/,'mở bài thì về đầu trang');
   assert.match(src,/else if \(restoreList\.current\) \{ restoreList\.current = false; if \(box\) box\.scrollTop = listScroll\.current; \}/,'trở về thì quay lại đúng chỗ trong danh sách');
@@ -162,19 +162,19 @@ test('Thư viện: trang đọc bài kiểu tạp chí, có "Trong bài này", n
   for(const f of ['app/layout.tsx','web-pages/app-styles.ts'])assert.match(read(f),/library-wallet\.css";\nimport "[^"]*library-reader\.css";/,f);
 });
 
-test('Thư viện: mỗi bài có ý chính ngắn cho "Trong bài này", mỗi đoạn một ý', async () => {
-  const pts=read('content/library-points.ts'),arts=read('content/library-articles.ts');
-  const ids=[...arts.matchAll(/^  "id": "([^"]+)"/gm)].map(m=>m[1]);
-  assert.ok(ids.length>=78,'đọc được danh sách bài');
-  for(const id of ids){
-    const m=pts.match(new RegExp(`"${id}": (\\[[^\\n]*\\]),`));
-    assert.ok(m,`thiếu ý chính cho ${id}`);
-    const list=JSON.parse(m[1]);
-    const body=arts.slice(arts.indexOf(`"id": "${id}"`));
-    const paras=JSON.parse(body.slice(body.indexOf('"body": ')+8,body.indexOf('],',body.indexOf('"body": '))+1));
-    assert.equal(list.length,paras.length,`${id}: mỗi đoạn một ý`);
-    for(const p of list){assert.ok(p.length<=56,`${id}: ý quá dài "${p}"`);assert.doesNotMatch(p,/…|\.$/,`${id}: ý gọn, không cắt cụt`);}
-  }
+test('Thư viện: trang đọc có mục tiêu đề nhỏ, "Trong bài này" theo tiêu đề mục, Ví dụ, Thử ngay hôm nay và Nguồn tham khảo', () => {
+  const src=read('components/library-shelf.tsx'),css=read('app/library-reader.css'),lib=read('lib/library.ts');
+  assert.match(lib,/export const articlePoints = \(article: LibraryArticle\): readonly string\[\] => article\.sections\.map\(s => s\.heading\);/,'"Trong bài này" liệt kê tiêu đề các mục');
+  assert.match(src,/open\.sections\.map\(\(sec, i\) => <section key=\{sec\.heading\} className="lr-sec" aria-labelledby=\{`lr-sec-\$\{i\}`\}><h3 id=\{`lr-sec-\$\{i\}`\}>\{sec\.heading\}<\/h3>/,'mỗi mục có tiêu đề h3');
+  assert.match(src,/<span className="lr-example-tag"><Lightbulb size=\{15\} aria-hidden="true" \/>Ví dụ<\/span>/);
+  assert.match(src,/<h3 id="lr-act-title">Thử ngay hôm nay<\/h3>\s*<ul>\{open\.tryToday\.map/);
+  assert.match(src,/\{open\.refs\.length > 0 && <details className="lr-refs">/,'nguồn chỉ hiện khi bài có nguồn');
+  assert.match(src,/<a href=\{r\.url\} target="_blank" rel="noopener noreferrer">/);
+  assert.match(src,/learning\.apply\(\[change, \.\.\.aliasRecordDeletes\(learning\.items, id\)\]\)/,'đổi trạng thái thì xoá bản ghi của bài đã gộp');
+  assert.doesNotMatch(src,/Đọc xong rồi, biến nó thành hành động/);
+  assert.match(css,/\.lr-example-tag \{[^}]*background: #1b2030; color: #ffd75e;/);
+  assert.match(css,/\[data-theme="dark"\] \.lr-refs \{ border-color: #2e3442; background: #232836; \}/);
+  assert.match(css,/@media \(prefers-reduced-motion: reduce\) \{ \.lr-refs summary svg \{ transition: none; \} \}/);
 });
 
 test('Cẩm nang: trang chi tiết mẫu 19 "Cờ xanh, cờ đỏ": tiêu đề đậm có hình dán, thẻ Tóm lại là, danh sách việc để tích, cờ xanh và cờ đỏ', () => {

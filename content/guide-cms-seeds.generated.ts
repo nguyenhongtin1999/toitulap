@@ -398,7 +398,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
       }
     ],
     "checklist": [],
-    "caution": "Nội dung giúp bạn tự chăm sóc, không thay cho khám và chẩn đoán. Liều thuốc theo hướng dẫn trên nhãn hoặc của bác sĩ, dược sĩ. Có dấu hiệu nguy hiểm, gọi 115 hoặc 113.",
+    "caution": "Nội dung giúp bạn tự chăm sóc, không thay cho khám và chẩn đoán. Liều thuốc theo hướng dẫn trên nhãn hoặc của bác sĩ, dược sĩ. Có dấu hiệu nguy hiểm, gọi 113 hoặc 115.",
     "light": "Nhắn một người: “Mình đang ốm, tối nay mình nhắn lại nhé.”",
     "outcome": "Có người biết bạn đang ốm, và bạn biết khi nào phải đi khám.",
     "sources": [
@@ -2048,7 +2048,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
       }
     ],
     "checklist": [],
-    "caution": "Nếu mệt mỏi, buồn bã hoặc mất hứng thú kéo dài hơn hai tuần, hoặc có ý nghĩ làm hại bản thân, hãy nói với người tin cậy và gặp bác sĩ hoặc chuyên gia tâm lý. Khi nguy cấp, gọi 115.",
+    "caution": "Nếu mệt mỏi, buồn bã hoặc mất hứng thú kéo dài hơn hai tuần, hoặc có ý nghĩ làm hại bản thân, hãy nói với người tin cậy và gặp bác sĩ hoặc chuyên gia tâm lý. Khi nguy cấp, gọi 113 hoặc 115.",
     "light": "Chỉ cất điều đang vướng vào Ghi nhanh rồi nghỉ.",
     "outcome": "Bạn đã chọn lượng việc vừa sức cho hôm nay.",
     "sources": [

@@ -209,7 +209,7 @@ guide({
   ],
   light:"Nhắn một người: “Mình đang ốm, tối nay mình nhắn lại nhé.”",
   done:"Có người biết bạn đang ốm, và bạn biết khi nào phải đi khám.",
-  caution:"Nội dung giúp bạn tự chăm sóc, không thay cho khám và chẩn đoán. Liều thuốc theo hướng dẫn trên nhãn hoặc của bác sĩ, dược sĩ. Có dấu hiệu nguy hiểm, gọi 115 hoặc 113.",
+  caution:"Nội dung giúp bạn tự chăm sóc, không thay cho khám và chẩn đoán. Liều thuốc theo hướng dẫn trên nhãn hoặc của bác sĩ, dược sĩ. Có dấu hiệu nguy hiểm, gọi 113 hoặc 115.",
   source:NEW_SOURCE
 }),
 guide({
@@ -998,7 +998,7 @@ guide({
   example:{title:"Kế hoạch cho ngày mệt",text:"Năng lượng: 3/10\nViệc cần nhất: nộp bảng chấm công trước 17h\nDời: dọn tủ → thứ Bảy; gọi ngân hàng → thứ Năm\nBáo: nhắn nhóm học là tối nay mình nghỉ buổi họp\nChăm mình: cơm hộp, 2 chai nước, ngủ trước 23h"},
   light:"Chỉ cất điều đang vướng vào Ghi nhanh rồi nghỉ.",
   done:"Bạn đã chọn lượng việc vừa sức cho hôm nay.",
-  caution:"Nếu mệt mỏi, buồn bã hoặc mất hứng thú kéo dài hơn hai tuần, hoặc có ý nghĩ làm hại bản thân, hãy nói với người tin cậy và gặp bác sĩ hoặc chuyên gia tâm lý. Khi nguy cấp, gọi 115.",
+  caution:"Nếu mệt mỏi, buồn bã hoặc mất hứng thú kéo dài hơn hai tuần, hoặc có ý nghĩ làm hại bản thân, hãy nói với người tin cậy và gặp bác sĩ hoặc chuyên gia tâm lý. Khi nguy cấp, gọi 113 hoặc 115.",
   source:{document:"doi-song-2026-09-28.md",line:365}
 }),
 guide({
