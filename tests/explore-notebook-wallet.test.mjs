@@ -34,3 +34,12 @@ test('hai bảng màu mới được nạp ở cả app và bản web, trước 
     assert.ok(src.indexOf('library-wallet.css')<src.indexOf('motion.css'),file);
   }
 });
+
+test('Cẩm nang không còn mục Công cụ; ô tìm kiếm và nút Đã lưu vẫn ở đầu trang', () => {
+  const lib=read('components/guide-library.tsx'),css=read('app/workspace-redesign.css');
+  assert.doesNotMatch(lib,/Công cụ|explore-tools|explore-tool-grid|quickTools|setView/);
+  assert.match(lib,/<div className="gn-searchrow"><label className="life-search explore-search">/);
+  assert.match(lib,/aria-label=\{onlySaved\?'Xem tất cả hướng dẫn':'Xem hướng dẫn đã lưu'\} aria-pressed=\{onlySaved\}/);
+  assert.match(lib,/onTool\('incident'\)/,'liên kết tới Trung tâm Sự Cố trong trang chi tiết vẫn giữ');
+  assert.doesNotMatch(css,/\.explore-mode|\.explore-tool-grid/);
+});
