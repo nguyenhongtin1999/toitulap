@@ -43,3 +43,18 @@ test('Cẩm nang không còn mục Công cụ; ô tìm kiếm và nút Đã lưu
   assert.match(lib,/onTool\('incident'\)/,'liên kết tới Trung tâm Sự Cố trong trang chi tiết vẫn giữ');
   assert.doesNotMatch(css,/\.explore-mode|\.explore-tool-grid/);
 });
+
+test('dải tab Cẩm nang chỉ cuộn ngang, ô tìm kiếm chỉ có một viền khi đang gõ', () => {
+  const nb=read('app/guide-notebook.css'),lw=read('app/library-wallet.css');
+  const tabs=nb.match(/\.gn-tabs \{[^}]*\}/)[0];
+  assert.match(tabs,/overflow-y: hidden/);
+  assert.match(tabs,/touch-action: pan-x/);
+  assert.match(tabs,/height: 52px/);
+  assert.doesNotMatch(nb,/translateY/,'tab không được đẩy lệch dọc, tránh dải tab cuộn dọc');
+  assert.match(nb,/\.gn-tab \{[^}]*height: 46px; margin-top: 6px/);
+  assert.match(nb,/\.gn-tab\[aria-pressed="true"\] \{ height: 52px; margin-top: 0;/);
+  for(const css of [nb,lw]){
+    assert.match(css,/:focus-within \{ border-color: #2f5fe3; box-shadow: 0 0 0 3px/);
+    assert.match(css,/input:focus-visible \{ outline: none; box-shadow: none; \}/);
+  }
+});
