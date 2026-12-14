@@ -44,7 +44,8 @@ test('Cẩm nang không còn mục Công cụ; ô tìm kiếm và nút Đã lưu
   assert.doesNotMatch(css,/\.explore-mode|\.explore-tool-grid/);
 });
 
-test('dải tab Cẩm nang chỉ cuộn ngang, ô tìm kiếm chỉ có một viền khi đang gõ', () => {
+test('dải tab Cẩm nang chỉ cuộn ngang, chữ tab không bị che, ô tìm kiếm không viền xanh khi gõ', () => {
+  for(const file of ['app/guide-notebook.css','app/library-wallet.css'])assert.doesNotMatch(read(file),/font: [^;]*\d+px[^;]* inherit;/,'font viết tắt có inherit bị trình duyệt bỏ qua: '+file);
   const nb=read('app/guide-notebook.css'),lw=read('app/library-wallet.css');
   const tabs=nb.match(/\.gn-tabs \{[^}]*\}/)[0];
   assert.match(tabs,/overflow-y: hidden/);
@@ -52,9 +53,12 @@ test('dải tab Cẩm nang chỉ cuộn ngang, ô tìm kiếm chỉ có một vi
   assert.match(tabs,/height: 52px/);
   assert.doesNotMatch(nb,/translateY/,'tab không được đẩy lệch dọc, tránh dải tab cuộn dọc');
   assert.match(nb,/\.gn-tab \{[^}]*height: 46px; margin-top: 6px/);
+  assert.match(nb,/\.gn-tab \{ display: flex; align-items: flex-start;[^}]*font-size: 14px; font-weight: 650; line-height: 18px/,'chữ nằm sát đỉnh tab, không bị căn giữa xuống chỗ bị che');
+  assert.match(nb,/\.gn-tabs \{[^}]*margin: 6px -2px -10px/,'trang sổ chỉ đè 10px lên chân tab, chữ không bị che');
+  assert.match(nb,/\.gn-empty p \{ margin: 0 0 20px; \}/);
   assert.match(nb,/\.gn-tab\[aria-pressed="true"\] \{ height: 52px; margin-top: 0;/);
   for(const css of [nb,lw]){
-    assert.match(css,/:focus-within \{ border-color: #2f5fe3; box-shadow: 0 0 0 3px/);
+    assert.match(css,/:focus-within \{ border-color: var\(--life-border\); \}/,'không viền xanh khi gõ');
     assert.match(css,/input:focus-visible \{ outline: none; box-shadow: none; \}/);
   }
 });
