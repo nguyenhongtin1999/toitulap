@@ -7,7 +7,7 @@ import {ASSISTANT_MODES,assistantApp} from '../lib/assistant-catalog.mjs';
 import {coachIconArt,coachModeArt} from '../lib/coach-art.mjs';
 import {useSystemBack} from './use-system-back';
 
-export type CoachHistoryItem={id:string;title:string;preview:string;updatedAt:number;searchText?:string;count?:number;question?:string;answer?:string;answerTitle?:string;mode?:string;toolId?:string;pinnedAt?:number;named?:boolean;names?:string[]};
+export type CoachHistoryItem={id:string;title:string;preview:string;updatedAt:number;searchText?:string;count?:number;question?:string;answer?:string;answerTitle?:string;mode?:string;toolId?:string;pinnedAt?:number;named?:boolean};
 type Props={items:CoachHistoryItem[];activeId:string|null;at?:number;onClose:()=>void;onNew:()=>void;onSelect:(id:string)=>void;onDelete:(id:string)=>boolean;
  onPin?:(id:string,pinned:boolean)=>boolean;onRename?:(id:string,name:string)=>boolean;textOf?:(id?:string)=>string;oldCount?:number;onClearOld?:()=>number;onClearAll?:()=>boolean};
 // Giờ Việt Nam (UTC+7, không đổi giờ mùa hè); tự định dạng để mọi trình duyệt hiện giống nhau: 21:54, 12/12, 12/12/2025.
@@ -24,13 +24,15 @@ const Art=({src,size}:{src:string;size:number})=><img className="cg-art" src={sr
 const Marked=({text,query}:{text:string;query:string})=><>{(coachHighlight(text,query) as [string,boolean][]).map(([part,hit],index)=>hit?<mark key={index}>{part}</mark>:<Fragment key={index}>{part}</Fragment>)}</>;
 const itemArt=(item:CoachHistoryItem)=>coachModeArt(item.mode)||coachModeArt('help')!;
 const LONG_PRESS_MS=480;
+// Viền nhấn chỉ hiện khi dùng bàn phím; chạm tay hoặc tự chuyển tiêu điểm thì không hiện viền.
+const NAV_KEYS=new Set(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','F10','ContextMenu']);
 type Menu={id:string;top:number;height:number};
 
 export function CoachHistoryPanel({items,activeId,at=Date.now(),onClose,onNew,onSelect,onDelete,onPin,onRename,textOf,oldCount=0,onClearOld,onClearAll}:Props){
  const [query,setQuery]=useState(''),[previewId,setPreviewId]=useState<string|null>(null),[confirming,setConfirming]=useState(false),[keyboard,setKeyboard]=useState(0);
  const [menu,setMenu]=useState<Menu|null>(null),[renaming,setRenaming]=useState(false),[name,setName]=useState(''),[manage,setManage]=useState(false),[manageConfirm,setManageConfirm]=useState<'old'|'all'|null>(null),[understood,setUnderstood]=useState(false),[notice,setNotice]=useState('');
  const closeRef=useRef<HTMLButtonElement>(null),searchRef=useRef<HTMLInputElement>(null),rowRef=useRef<HTMLButtonElement|null>(null),sheetRef=useRef<HTMLElement>(null),cardRef=useRef<HTMLElement>(null),menuRef=useRef<HTMLDivElement>(null),manageRef=useRef<HTMLElement>(null);
- const press=useRef<{timer:number;x:number;y:number;fired:boolean}|null>(null),noticeTimer=useRef(0);
+ const press=useRef<{timer:number;x:number;y:number;fired:boolean}|null>(null),noticeTimer=useRef(0),swallowUntil=useRef(0);
  const preview=previewId?items.find(item=>item.id===previewId)||null:null;
  const menuItem=menu?items.find(item=>item.id===menu.id)||null:null;
  const say=(text:string)=>{setNotice(text);window.clearTimeout(noticeTimer.current);noticeTimer.current=window.setTimeout(()=>setNotice(''),2600);};
@@ -53,20 +55,21 @@ export function CoachHistoryPanel({items,activeId,at=Date.now(),onClose,onNew,on
  const pinned=searching?[]:filtered.filter(item=>item.pinnedAt).sort((a,b)=>b.pinnedAt!-a.pinnedAt!);
  const groups=groupCoachHistory(searching?filtered:filtered.filter(item=>!item.pinnedAt),at) as {id:string;title:string;items:CoachHistoryItem[]}[];
  const clearSearch=()=>{setQuery('');searchRef.current?.focus();};
- const openPreview=(id:string,mode:'view'|'rename'|'delete'='view')=>{setMenu(null);setNotice('');setPreviewId(id);setConfirming(mode==='delete');setRenaming(mode==='rename');if(mode==='rename'){const item=items.find(row=>row.id===id);setName(item?.named?item.title:'');}};
+ const openPreview=(id:string,mode:'view'|'rename'|'delete'='view')=>{setMenu(null);setNotice('');setPreviewId(id);setConfirming(mode==='delete');setRenaming(mode==='rename');if(mode==='rename'){const item=items.find(row=>row.id===id);setName(item?.title||'');}};
  // Chạm giữ (mẫu 175): mở menu ngay tại dòng đó; chuột phải và phím Menu cũng mở được.
  const canMenu=!!(onPin||onRename||textOf);
  const openMenu=(button:HTMLButtonElement,id:string)=>{if(!canMenu)return;const sheet=sheetRef.current!.getBoundingClientRect(),row=button.getBoundingClientRect();rowRef.current=button;setNotice('');setMenu({id,top:row.top-sheet.top,height:row.height});};
- const cancelPress=()=>{if(press.current&&!press.current.fired){window.clearTimeout(press.current.timer);press.current=null;}};
+ // Khi menu đã mở bằng chạm giữ, lúc nhấc tay trình duyệt vẫn bắn một cú chạm vào lớp phủ: bỏ qua đúng cú chạm đó để menu không tự đóng.
+ const cancelPress=()=>{if(!press.current)return;if(press.current.fired)swallowUntil.current=Date.now()+700;else window.clearTimeout(press.current.timer);press.current=null;};
  const copy=async(id:string)=>{closeMenu();try{await navigator.clipboard.writeText(textOf!(id));say('Đã sao chép nội dung cuộc trò chuyện');}catch{say('Chưa sao chép được. Bạn thử lại nhé.');}};
  const saveName=()=>{if(!preview||!onRename)return;if(onRename(preview.id,name)){setRenaming(false);say(cleanCoachThreadName(name)?'Đã đổi tên':'Đã dùng lại tên tự động');}};
  const download=()=>{if(!textOf)return;try{const url=URL.createObjectURL(new Blob([textOf()],{type:'text/plain;charset=utf-8'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='lich-su-tro-chuyen-'+fileDay(at)+'.txt';document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),30_000);say('Đã tải bản sao lịch sử');}catch{say('Chưa tải được bản sao. Bạn thử lại nhé.');}};
  const row=(item:CoachHistoryItem)=>{const current=item.id===activeId;return <div key={item.id} role="listitem"><button type="button" className={'coach-history-row'+(current?' is-current':'')} aria-current={current?'true':undefined} aria-haspopup="dialog" aria-describedby={canMenu?'coach-history-press-hint':undefined} data-history-id={item.id}
-  onClick={event=>{if(press.current?.fired){press.current=null;return;}rowRef.current=event.currentTarget;openPreview(item.id);}}
-  onPointerDown={event=>{if(!canMenu||(event.pointerType==='mouse'&&event.button!==0))return;const target=event.currentTarget;press.current={x:event.clientX,y:event.clientY,fired:false,timer:window.setTimeout(()=>{if(press.current){press.current.fired=true;openMenu(target,item.id);}},LONG_PRESS_MS)};}}
+  onClick={event=>{rowRef.current=event.currentTarget;openPreview(item.id);}}
+  onPointerDown={event=>{if(!canMenu||(event.pointerType==='mouse'&&event.button!==0))return;const target=event.currentTarget;press.current={x:event.clientX,y:event.clientY,fired:false,timer:window.setTimeout(()=>{if(press.current){press.current.fired=true;swallowUntil.current=Number.MAX_SAFE_INTEGER;openMenu(target,item.id);}},LONG_PRESS_MS)};}}
   onPointerMove={event=>{if(press.current&&!press.current.fired&&Math.hypot(event.clientX-press.current.x,event.clientY-press.current.y)>8)cancelPress();}}
   onPointerUp={cancelPress} onPointerCancel={cancelPress} onPointerLeave={cancelPress}
-  onContextMenu={event=>{if(!canMenu)return;event.preventDefault();if(!menu)openMenu(event.currentTarget,item.id);}}
+  onContextMenu={event=>{if(!canMenu)return;event.preventDefault();if(!menu&&!press.current?.fired)openMenu(event.currentTarget,item.id);}}
   onKeyDown={event=>{if(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')){event.preventDefault();openMenu(event.currentTarget,item.id);}}}>
   <Art src={itemArt(item)} size={36}/>
   <span className="coach-history-row-copy"><strong><Marked text={item.title} query={query}/></strong><small><Marked text={item.preview} query={query}/></small></span>
@@ -78,7 +81,7 @@ export function CoachHistoryPanel({items,activeId,at=Date.now(),onClose,onNew,on
  const covered=!!preview||!!menu;
  return <div className="coach-history-overlay" style={keyboard?{paddingBottom:keyboard}:undefined}>
   <button type="button" className="coach-history-backdrop" onClick={onClose} aria-label="Đóng lịch sử trò chuyện" tabIndex={-1}/>
-  <section ref={sheetRef} className={'coach-history-sheet'+(items.length?' has-items':'')} role="dialog" aria-modal="true" aria-labelledby="coach-history-title" onKeyDown={containFocus}>
+  <section ref={sheetRef} className={'coach-history-sheet'+(items.length?' has-items':'')} role="dialog" aria-modal="true" aria-labelledby="coach-history-title" onKeyDown={event=>{if(NAV_KEYS.has(event.key))event.currentTarget.dataset.kbd='1';containFocus(event);}} onPointerDownCapture={event=>{delete event.currentTarget.dataset.kbd;}} onClickCapture={event=>{if(Date.now()<swallowUntil.current){swallowUntil.current=0;event.preventDefault();event.stopPropagation();}else swallowUntil.current=0;}}>
    <div className="coach-history-grabber" aria-hidden="true"/>
    <header className="coach-history-header" inert={covered||!!manageConfirm}><h2 id="coach-history-title">{manage?'Quản lý lịch sử':'Lịch sử trò chuyện'}</h2>{!manage&&(textOf||onClearOld||onClearAll)&&<button type="button" className="coach-history-close coach-history-manage-open" aria-label="Quản lý lịch sử: tải bản sao, dọn cuộc cũ, xóa tất cả" onClick={()=>{setManage(true);setQuery('');}}><MoreHorizontal size={21} aria-hidden="true"/></button>}<button type="button" ref={closeRef} className="coach-history-close" aria-label="Đóng lịch sử" onClick={onClose}><X size={21} aria-hidden="true"/></button></header>
    {manage?<section ref={manageRef} className="coach-history-manage" aria-label="Quản lý lịch sử">
@@ -133,12 +136,11 @@ export function CoachHistoryPanel({items,activeId,at=Date.now(),onClose,onNew,on
     <section ref={cardRef} className="coach-history-preview-card" role="group" aria-labelledby="coach-history-preview-title">
      {renaming?<form className="coach-history-rename" onSubmit={event=>{event.preventDefault();saveName();}}>
       <div className="coach-history-preview-head"><Art src={itemArt(preview)} size={44}/><span><strong id="coach-history-preview-title">Đổi tên cuộc trò chuyện</strong><small>Tên hiện tại: {preview.title}</small></span><button type="button" className="coach-history-preview-close" aria-label="Thôi đổi tên" onClick={()=>setRenaming(false)}><X size={18} aria-hidden="true"/></button></div>
-      <label className="coach-history-name"><span className="coach-input-label">Tên mới</span><input value={name} maxLength={COACH_THREAD_NAME_MAX} enterKeyHint="done" placeholder={preview.named?'Để trống để dùng tên tự động':preview.title} onChange={event=>setName(event.target.value)} aria-describedby="coach-history-name-note"/><small aria-hidden="true">{name.length}/{COACH_THREAD_NAME_MAX}</small></label>
+      <label className="coach-history-name"><span className="coach-input-label">Tên mới</span><input value={name} maxLength={COACH_THREAD_NAME_MAX} enterKeyHint="done" onFocus={event=>event.currentTarget.select()} placeholder={preview.named?'Để trống để dùng tên tự động':preview.title} onChange={event=>setName(event.target.value)} aria-describedby="coach-history-name-note"/><small aria-hidden="true">{name.length}/{COACH_THREAD_NAME_MAX}</small></label>
       <p id="coach-history-name-note" className="coach-history-name-note">Tên mới chỉ đổi trong lịch sử; nội dung trò chuyện giữ nguyên.</p>
-      {!!preview.names?.length&&<div className="coach-history-name-ideas" role="group" aria-label="Gợi ý tên">{preview.names.map(idea=><button key={idea} type="button" onClick={()=>setName(idea)}>{idea}</button>)}</div>}
-      <div className="coach-history-confirm-actions"><button type="button" onClick={()=>setRenaming(false)}>Hủy</button><button type="submit" className="is-primary" disabled={cleanCoachThreadName(name)===(preview.named?preview.title:'')}>Lưu tên</button></div>
+      <div className="coach-history-confirm-actions"><button type="button" onClick={()=>setRenaming(false)}>Hủy</button><button type="submit" className="is-primary" disabled={cleanCoachThreadName(name)===preview.title||(!preview.named&&!cleanCoachThreadName(name))}>Lưu tên</button></div>
      </form>:<>
-     <div className="coach-history-preview-head"><Art src={itemArt(preview)} size={44}/><span><strong id="coach-history-preview-title">{preview.title}</strong><small>{longWhen(preview.updatedAt,at)}{preview.count?' · '+preview.count+' tin nhắn':''}{preview.pinnedAt?' · Đã ghim':''}</small></span>{onRename&&<button type="button" className="coach-history-preview-close" aria-label="Đổi tên cuộc trò chuyện" onClick={()=>{setName(preview.named?preview.title:'');setRenaming(true);}}><Pencil size={17} aria-hidden="true"/></button>}<button type="button" className="coach-history-preview-close" aria-label="Đóng xem trước" onClick={closePreview}><X size={18} aria-hidden="true"/></button></div>
+     <div className="coach-history-preview-head"><Art src={itemArt(preview)} size={44}/><span><strong id="coach-history-preview-title">{preview.title}</strong><small>{longWhen(preview.updatedAt,at)}{preview.count?' · '+preview.count+' tin nhắn':''}{preview.pinnedAt?' · Đã ghim':''}</small></span>{onRename&&<button type="button" className="coach-history-preview-close" aria-label="Đổi tên cuộc trò chuyện" onClick={()=>{setName(preview.title);setRenaming(true);}}><Pencil size={17} aria-hidden="true"/></button>}<button type="button" className="coach-history-preview-close" aria-label="Đóng xem trước" onClick={closePreview}><X size={18} aria-hidden="true"/></button></div>
      {(mode||tool)&&<div className="coach-history-tags">{mode&&<span><Art src={coachModeArt(mode.id)!} size={20}/>{mode.title}</span>}{tool&&<span>{toolArt&&<Art src={toolArt} size={20}/>}{tool.title}</span>}</div>}
      {preview.question&&<p className="coach-history-question">{preview.question}</p>}
      {(preview.answerTitle||preview.answer)&&<div className="coach-history-answer">{preview.answerTitle&&<strong>{preview.answerTitle}</strong>}{preview.answer&&<p>{preview.answer}</p>}</div>}

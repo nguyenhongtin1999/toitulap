@@ -394,10 +394,9 @@
 .coach-history-name {display:flex;align-items:center;gap:8px;min-height:50px;margin-top:12px;padding:0 14px;border-radius:14px;background:var(--cv-paper);box-shadow:0 0 0 2px var(--cv-ink);}
 .coach-history-name input {flex:1;min-width:0;min-height:46px;border:0;outline:none;background:transparent;color:var(--cv-ink);font-size:1rem;font-weight:650;}
 .coach-history-sheet .coach-history-name input:focus-visible {outline:none;}
+.coach-history-sheet:not([data-kbd]) :is(button,input):focus-visible {outline:none;}
 .coach-history-name small {flex:none;color:var(--cv-muted);font-size:.75rem;font-variant-numeric:tabular-nums;}
 .coach-history-name-note {margin:8px 2px 0;color:var(--cv-muted);font-size:.8125rem;line-height:1.45;}
-.coach-history-name-ideas {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-.coach-history-name-ideas button {min-height:38px;max-width:100%;padding:6px 12px;border:0;border-radius:999px;background:var(--cv-paper);box-shadow:inset 0 0 0 1px var(--cv-line);color:var(--cv-ink);font-size:.8125rem;line-height:1.35;font-weight:650;text-align:left;overflow-wrap:anywhere;}
 .coach-history-confirm-actions {display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:12px;}
 .coach-history-confirm-actions button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--cv-paper);box-shadow:inset 0 0 0 1px var(--cv-line);color:var(--cv-ink);font-size:.9375rem;font-weight:720;}
 .coach-history-confirm-actions .is-primary {background:var(--cv-strong);box-shadow:none;color:var(--cv-strong-ink);}

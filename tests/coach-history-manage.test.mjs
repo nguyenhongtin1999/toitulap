@@ -30,7 +30,6 @@ test('renaming changes only the title, trims it, and an empty name restores the 
  assert.equal('name' in renameCoachConversation(base(),'bill','Xem tiền và khoản chi cần chú ý').conversations.find(item=>item.id==='bill'),false,'Same as automatic title is not stored');
  const [item]=coachHistoryItems(history.conversations.filter(item=>item.id==='bill'));
  assert.equal(item.title,'Tiền điện tháng 12');assert.equal(item.named,true);
- assert.ok(item.names.includes('Xem tiền và khoản chi cần chú ý'),'The automatic title is offered back as an idea');
  assert.ok(validCoachHistoryRecord(history));
  assert.equal(validCoachHistoryRecord({...history,conversations:[{...bill,name:'  lề  '}]}),false);
  assert.equal(restoreCoachHistory(JSON.stringify({...history,conversations:[{...bill,name:'a\nb'}]})).conversations[0].name,undefined,'An invalid stored name is dropped on restore');
@@ -58,9 +57,3 @@ test('the text copy lists questions and answers, pinned first, without the welco
  assert.ok(all.indexOf('Tôi nghi bị lừa đảo')<all.indexOf('Ăn gì cho đỡ phải nghĩ?'),'Pinned conversations come first');
 });
 
-test('name ideas skip answer titles written in Cò Vàng’s own voice',()=>{
- const [item]=coachHistoryItems([{id:'w',updatedAt:at,messages:[{id:2,role:'user',text:'Soạn tin cho chủ trọ'},{id:3,role:'assistant',text:'Bản nháp.',detail:{title:'Mình soạn sẵn tin nhắn',mode:'write',sourceIds:[],steps:[],followUps:[],actions:[],at}},{id:4,role:'user',text:'Thêm câu cảm ơn'},{id:5,role:'assistant',text:'Đã thêm.',detail:{title:'Tin nhắn xin dời ngày',mode:'write',sourceIds:[],steps:[],followUps:[],actions:[],at}}]}]);
- assert.deepEqual(item.names,['Tin nhắn xin dời ngày','Thêm câu cảm ơn']);
- const [own]=coachHistoryItems([{id:'o',updatedAt:at,messages:[{id:2,role:'user',text:'Soạn tin cho chủ trọ'},{id:3,role:'assistant',text:'Bản nháp.',detail:{title:'Mình soạn sẵn tin nhắn',mode:'write',sourceIds:[],steps:[],followUps:[],actions:[],at}}]}]);
- assert.deepEqual(own.names,[]);
-});
