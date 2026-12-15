@@ -845,3 +845,45 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 .cg-data-scopes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 .cg-data-scopes button {justify-content:space-between;width:100%;min-height:52px;padding:6px 8px 6px 14px;border-radius:16px;text-align:left;line-height:1.3;}
 .cg-data-scopes button span {min-width:0;font-size:.84375rem;overflow-wrap:anywhere;}
+/* Cách hỗ trợ (mẫu 142): tám nút gọn 4×2, thẻ mô tả cách đang chọn kèm câu hỏi thử,
+   và hàng cài đặt (Mặc định khi mở chat, Dữ liệu được phép dùng). */
+.cg-mode-142 {display:flex;flex-direction:column;gap:12px;}
+.cg-mode-142 .cg-sheet-caption {margin:0;}
+.cg-mode-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+.cg-mode-grid button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:84px;padding:9px 0 8px;border:0;border-radius:16px;background:var(--cv-soft);color:var(--cv-ink);text-align:center;}
+.cg-mode-grid button .cg-art {width:40px;height:40px;}
+.cg-mode-grid button strong {max-width:100%;font-size:.75rem;line-height:1.25;font-weight:720;letter-spacing:-.01em;overflow-wrap:anywhere;}
+.cg-mode-grid button[data-mode="incident"] {color:#9b2c1f;}
+.cg-mode-grid button[aria-pressed="true"] {background:var(--cv-strong);color:var(--cv-strong-ink);}
+.cg-mode-about {padding:14px;border-radius:18px;background:#fff8dc;color:#3d2c00;}
+.cg-mode-about h4 {margin:0;color:var(--cv-ink);font-size:1rem;line-height:1.35;font-weight:800;}
+.cg-mode-about p {margin:4px 0 0;font-size:.84375rem;line-height:1.55;}
+.cg-mode-about[data-mode="incident"] {background:#fdecea;color:#7a1f14;}
+.cg-mode-examples {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.cg-mode-examples button {min-height:40px;padding:8px 13px;border:0;border-radius:999px;background:#ffffff;color:#111827;font-size:.8125rem;line-height:1.35;font-weight:680;text-align:left;}
+.cg-mode-settings {border:1px solid var(--cv-line);border-radius:16px;overflow:hidden;}
+.cg-mode-settings > button,.cg-mode-142 .cg-mode-settings > .cg-mode-data-link {display:flex;align-items:center;gap:8px;width:100%;min-height:52px;margin:0;padding:12px 14px;border:0;border-radius:0;background:transparent;color:var(--cv-ink);text-align:left;font-size:.875rem!important;}
+.cg-mode-settings > * + * {border-top:1px solid var(--cv-line)!important;}
+.cg-mode-settings > button > span {flex:1;min-width:0;font-weight:720;}
+.cg-mode-settings > button > strong {color:var(--cv-muted);font-size:.84375rem;font-weight:620;}
+.cg-mode-settings > button > svg {color:var(--cv-muted);}
+.cg-mode-settings > .cg-private-note {margin:0;border-radius:0;}
+.cg-mode-default {display:flex;flex-direction:column;gap:6px;}
+.cg-mode-default .cg-sheet-caption {margin:0;}
+.cg-mode-back {display:inline-flex;align-self:flex-start;align-items:center;gap:4px;min-height:40px;margin:-6px 0 0 -4px;padding:0 6px 0 2px;border:0;background:none;color:var(--cv-muted);font-size:.9375rem;font-weight:650;}
+.cg-mode-radios {display:flex;flex-direction:column;}
+.cg-mode-radios button {display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 2px;border:0;border-radius:0;background:none;color:var(--cv-ink);text-align:left;}
+.cg-mode-radios button + button {border-top:1px solid var(--cv-line);}
+.cg-mode-radios button .cg-art {width:36px;height:36px;}
+.cg-mode-radios button > span {flex:1;min-width:0;font-size:.96875rem;font-weight:700;}
+.cg-mode-radios button > i {flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px #9aa0ab;}
+.cg-mode-radios button[aria-checked="true"] > i {box-shadow:inset 0 0 0 7px var(--cv-strong);}
+.cg-mode-default-note {display:flex;gap:8px;align-items:flex-start;margin:6px 0 0;padding:12px 14px;border-radius:16px;background:var(--cv-soft);color:var(--cv-muted);font-size:.8125rem;line-height:1.5;}
+.cg-mode-default-note svg {flex:none;margin-top:1px;color:var(--cv-ink);}
+:root .iphone-shell[data-theme="dark"] .cg-mode-grid button[data-mode="incident"] {color:#f2afa0;}
+:root .iphone-shell[data-theme="dark"] .cg-mode-grid button[aria-pressed="true"] {color:var(--cv-strong-ink);}
+:root .iphone-shell[data-theme="dark"] .cg-mode-about {background:#2a2515;color:#eadfbd;}
+:root .iphone-shell[data-theme="dark"] .cg-mode-about[data-mode="incident"] {background:#3a1f1b;color:#f6d2ca;}
+:root .iphone-shell[data-theme="dark"] .cg-mode-examples button {background:#171b22;color:#f2f3f5;}
+:root .iphone-shell[data-theme="dark"] .cg-mode-radios button > i {box-shadow:inset 0 0 0 2px #6b7280;}
+:root .iphone-shell[data-theme="dark"] .cg-mode-radios button[aria-checked="true"] > i {box-shadow:inset 0 0 0 7px var(--cv-strong);}

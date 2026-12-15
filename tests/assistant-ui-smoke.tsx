@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import {access} from 'node:fs/promises';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {CoachWorkspace,CoachToolsHub,CoachQuickChip,CoachAttachPanel,CoachAttachmentCard,CoachAnswerProgress,CoachAnswerChoices,CoachAnswerSources,CoachToolsPanel,CoachModeOptions,CoachDataPanel} from '../components/coach-workspace';
+import {CoachWorkspace,CoachToolsHub,CoachQuickChip,CoachAttachPanel,CoachAttachmentCard,CoachAnswerProgress,CoachAnswerChoices,CoachAnswerSources,CoachToolsPanel,CoachModeOptions,CoachDefaultMode,CoachDataPanel} from '../components/coach-workspace';
 import {CoachComposer} from '../components/coach-composer';
 import {CoachHistoryPanel} from '../components/coach-history-panel';
 import {ASSISTANT_APPS,ASSISTANT_MODES} from '../lib/assistant-catalog.mjs';
@@ -48,7 +48,9 @@ for(const ready of [false,true])for(const mode of ASSISTANT_MODES)for(const them
  assert.ok(modeOptions.includes('aria-pressed="true"'));
  assert.equal((html.match(/data-suggestion=/g)||[]).length>=2,true);
  for(const item of ASSISTANT_MODES)assert.ok(modeOptions.includes(item.note),'Each support mode explains what it does');
- assert.equal((modeOptions.match(/class="cg-mode-selected"/g)||[]).length,1);
+ assert.equal((modeOptions.match(/aria-pressed="true"/g)||[]).length,1);
+ assert.equal((modeOptions.match(/data-mode="/g)||[]).length,ASSISTANT_MODES.length+1,'Eight compact buttons and one description');
+ assert.ok(modeOptions.includes('<h4>'+mode.title+'</h4>'),'The description follows the chosen mode');
  assert.doesNotMatch(html,/<details class="cg-extra-suggestions"/,'Every start suggestion shows as a tile; none is hidden');
  assert.ok((html.match(/data-suggestion=/g)||[]).length<=4,'At most four tiles');
  if(!ready){assert.match(html,/Đang mở dữ liệu của bạn/);assert.doesNotMatch(html,/Nộp bản báo cáo/);}
@@ -90,6 +92,35 @@ const modePanel=CoachModeOptions({mode:'help',onMode:next=>modeChanges.push(next
 for(const button of modePanel.props.children[1].props.children)button.props.onClick();
 assert.deepEqual(modeChanges,ASSISTANT_MODES.map(mode=>mode.id));
 assert.match(renderToStaticMarkup(modePanel),/Áp dụng cho câu hỏi tiếp theo/);states++;
+{
+ // Mẫu 142: câu hỏi thử gửi ngay theo cách đang chọn, hàng Mặc định khi mở chat, và bảng chọn mặc định.
+ const asked:string[]=[];let opened=0;
+ const panel=CoachModeOptions({mode:'check',onMode:noop,examples:['Tôi cần kiểm tra những gì?','Tìm mục đã lưu'],onExample:question=>asked.push(question),defaultMode:'prepare',onDefaultOpen:()=>{opened++;}});
+ const markup=renderToStaticMarkup(panel);
+ assert.match(markup,/<h4>Rà lại<\/h4><p>Cò Vàng rà Checklist/);
+ assert.match(markup,/role="group" aria-label="Hỏi thử theo cách Rà lại"/);
+ assert.match(markup,/Mặc định khi mở chat<\/span><strong>Chuẩn bị<\/strong>/);
+ for(const button of panel.props.children[2].props.children[2].props.children)button.props.onClick();
+ assert.deepEqual(asked,['Tôi cần kiểm tra những gì?','Tìm mục đã lưu']);
+ panel.props.children[3].props.children[0].props.onClick();assert.equal(opened,1);
+ assert.doesNotMatch(renderToStaticMarkup(<CoachModeOptions mode="check" onMode={noop}/>),/Mặc định khi mở chat|Hỏi thử/,'Without handlers the panel only switches modes');
+ assert.match(renderToStaticMarkup(<CoachModeOptions mode="incident" onMode={noop}/>),/gọi 113 hoặc 115 trước/);
+ const picked:string[]=[];let back=0;
+ const defaults=CoachDefaultMode({value:'incident',onChange:mode=>picked.push(mode),onBack:()=>{back++;}});
+ const list=renderToStaticMarkup(defaults);
+ assert.equal((list.match(/role="radio"/g)||[]).length,ASSISTANT_MODES.length-1,'Sự cố is not offered as a default');
+ assert.doesNotMatch(list,/data-mode="incident"/);
+ assert.equal((list.match(/aria-checked="true"/g)||[]).length,1);assert.match(list,/data-mode="help" aria-checked="true"/,'An invalid default shows Gỡ rối');
+ assert.match(list,/Sự cố không đặt làm mặc định/);
+ for(const button of defaults.props.children[2].props.children)button.props.onClick();
+ assert.equal(picked.length,ASSISTANT_MODES.length-1);
+ defaults.props.children[0].props.onClick();assert.equal(back,1);
+ const sheet=renderToStaticMarkup(<CoachWorkspace context={context} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} defaultMode="split" onDefaultMode={noop} initialView={{dataOpen:false,connectionsOpen:false,modesOpen:false,modeDefaultOpen:true,appQuery:'',appGroup:'Tất cả'}}/>);
+ assert.match(sheet,/aria-controls="cg-mode-default"/,'Mặc định khi mở chat opens from the Cách hỗ trợ trigger');
+ const withoutHandler=renderToStaticMarkup(<CoachWorkspace context={context} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} initialView={{dataOpen:false,connectionsOpen:false,modesOpen:true,modeDefaultOpen:true,appQuery:'',appGroup:'Tất cả'}}/>);
+ assert.doesNotMatch(withoutHandler,/aria-controls="cg-mode-default"/);assert.match(withoutHandler,/aria-controls="cg-mode-options"/);
+ states++;
+}
 {
  // Mẫu 134: bản đồ nguồn, nhóm bật/tắt, và công tắc riêng cho từng công cụ.
  const dataMarkup=renderToStaticMarkup(<CoachDataPanel context={context} onPreferences={noop} onOpen={noop} sourcesOff={['documents']} onSourcesOff={noop}/>);
