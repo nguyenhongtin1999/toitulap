@@ -24,7 +24,7 @@ import {budgetText} from './wallet-budget.mjs';
 import {WALLET_GUIDES} from '../content/wallet-guides';
 import {paperNoteText} from './paper-note.mjs';
 import {dossierProgress} from './papers-os.mjs';
-import {coachConversationTitle} from './coach-history.mjs';
+import {coachThreadTitle} from './coach-history.mjs';
 
 import {DEFAULT_LAUNDRY_EDITORIAL, LAUNDRY_EDITORIAL_SOURCE, parseLaundryEditorialEntry, type LaundryEditorialEntry} from './laundry-editorial.ts';
 
@@ -73,7 +73,7 @@ export function collectCollectionNative({values:v,extras:e={},conflicts:b={}}:Co
   for(const d of list(e.paperForms?.drafts)){const form=PAPER_FORMS.find(f=>f.id===d.formId);if(form)add('paper-draft',d.id,d.title,lines(form.title,form.fields.filter(f=>!f.private&&d.fields[f.id]).map(f=>f.label+': '+d.fields[f.id])),{updatedAt:d.updatedAt,view:'forms'});}
   if(list(e.roommate).length){const names:Record<string,string>={quiet:'Giờ yên lặng',kitchen:'Bếp chung',bills:'Tiền chung',guests:'Khách ghé'};add('roommate-agreement','current','Quy ước ở ghép',lines('Các mục do bạn đánh dấu; chưa phải xác nhận của người ở cùng.',list(e.roommate).map(id=>names[id]).filter(Boolean)));}
   for(const n of list(e.tasks).filter(n=>!n.deletedAt&&!n.promoted))add('note',n.id,n.paper?.title||n.text,lines(n.paper?paperNoteText(n.paper):n.notes,n.archivedAt?'Đang tạm cất':''));
-  for(const c of list(e.coach?.conversations))add('coach-thread',c.id,coachConversationTitle(c.messages),list(c.messages).map(m=>(m.role==='user'?'Bạn: ':'Cò Vàng: ')+m.text).join('\n\n'),{updatedAt:c.updatedAt});
+  for(const c of list(e.coach?.conversations))add('coach-thread',c.id,coachThreadTitle(c),list(c.messages).map(m=>(m.role==='user'?'Bạn: ':'Cò Vàng: ')+m.text).join('\n\n'),{updatedAt:c.updatedAt});
   for(const r of list(e.laundry?.receipts))add('laundry-receipt',r.id,r.shop||'Phiếu giao nhận đồ',lines('Hẹn nhận: '+(r.pickupDate||'Chưa ghi'),r.note,r.issueNote,r.items?.map((i:any)=>label(i.id)+' · '+i.count+' món')), {done:r.status==='done'});
   for(const [id,t] of Object.entries(e.tickets||{}) as [string,any][]){const incident=INCIDENTS.find(i=>i.id===id);if(incident)add('incident-ticket',id,'Xử lý · '+incident.title,lines(t.contact,t.evidence,t.checkpoint,t.followup?.task,t.followup?.outcome),{done:t.followup?.status==='reviewed'});}
   if(!b.diary&&v.diary){

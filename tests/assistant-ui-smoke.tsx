@@ -201,6 +201,10 @@ assert.match(groupedHistory,/id="coach-history-today"/);assert.match(groupedHist
  assert.match(rows,/<time[^>]*>\d\d:\d\d<\/time>/,'Today shows the time');assert.match(rows,/<time[^>]*>\d\d\/\d\d<\/time>/,'Older days show the date');
  assert.ok(rows.indexOf('class="coach-history-body"')<rows.indexOf('class="coach-history-footer"'),'Search sits at the bottom');
  assert.match(rows,/aria-label="Trò chuyện mới"/);assert.match(rows,/enterKeyHint="search"/);
+ const managed=renderToStaticMarkup(<CoachHistoryPanel items={[{id:'pin',title:'Tiền điện tháng 12',preview:'Còn 3 ngày',updatedAt:at-2*86400000,pinnedAt:at,named:true},{id:'new',title:'Câu hôm nay',preview:'Giữ bản chuẩn bị',updatedAt:at}]} activeId={null} at={at} onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true} onPin={()=>true} onRename={()=>true} textOf={()=>''} oldCount={0} onClearOld={()=>0} onClearAll={()=>true}/>);
+ assert.ok(managed.indexOf('id="coach-history-pinned"')<managed.indexOf('id="coach-history-today"'),'Pinned conversations come first');
+ assert.match(managed,/aria-label="Quản lý lịch sử: tải bản sao, dọn cuộc cũ, xóa tất cả"/);assert.match(managed,/Chạm giữ để ghim, đổi tên hoặc xóa/);
+ assert.doesNotMatch(rows,/Quản lý lịch sử|Chạm giữ/,'Without handlers there is no menu or management view');
  const empty=renderToStaticMarkup(<CoachHistoryPanel items={[]} activeId={null} at={at} onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true}/>);
  assert.doesNotMatch(empty,/type="search"/);assert.match(empty,/class="coach-history-new is-wide"/);assert.match(empty,/<span>Trò chuyện mới<\/span>/);
  states++;

@@ -376,6 +376,58 @@
 .coach-history-confirm span {flex:1 1 100%;color:var(--cv-ink);font-size:.875rem;line-height:1.5;font-weight:650;}
 .coach-history-confirm button {flex:1;min-height:44px;padding:9px 14px;border-radius:12px;background:var(--cv-paper);color:var(--cv-ink);font-size:.875rem;font-weight:700;}
 .coach-history-confirm button:last-child {background:#a33d33;color:#fff;}
+/* Ghim (mẫu 175), đổi tên (mẫu 179), quản lý lịch sử (mẫu 194). */
+.coach-history-header {gap:8px;}
+.coach-history-header h2 {flex:1;min-width:0;}
+.coach-history-row {-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+.coach-history-row time {display:inline-flex;align-items:center;gap:3px;}
+.coach-history-row time svg {color:#8a6a00;}
+.coach-history-shade.is-light {background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}
+.coach-history-lift {position:absolute;left:6px;right:6px;z-index:3;display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--cv-paper);color:var(--cv-ink);box-shadow:0 12px 30px rgba(17,24,39,.22);pointer-events:none;}
+.coach-history-lift .cg-art {flex:none;width:36px;height:36px;}
+.coach-history-lift time {flex:none;color:var(--cv-muted);font-size:.8125rem;}
+.coach-history-menu {position:absolute;right:16px;z-index:4;width:min(250px,calc(100% - 32px));padding:6px;border-radius:18px;background:var(--cv-paper);box-shadow:0 0 0 1px var(--cv-line),0 18px 40px rgba(17,24,39,.22);animation:cg-appear .16s ease-out both;}
+.coach-history-menu button {display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--cv-ink);font-size:.9375rem;font-weight:650;text-align:left;}
+.coach-history-menu button + button {border-top:1px solid var(--cv-line);border-radius:0;}
+.coach-history-menu button:focus-visible {outline:2px solid var(--cv-ink);outline-offset:-2px;border-radius:12px;}
+.coach-history-menu .is-danger {color:#b42318;}
+.coach-history-name {display:flex;align-items:center;gap:8px;min-height:50px;margin-top:12px;padding:0 14px;border-radius:14px;background:var(--cv-paper);box-shadow:0 0 0 2px var(--cv-ink);}
+.coach-history-name input {flex:1;min-width:0;min-height:46px;border:0;outline:none;background:transparent;color:var(--cv-ink);font-size:1rem;font-weight:650;}
+.coach-history-sheet .coach-history-name input:focus-visible {outline:none;}
+.coach-history-name small {flex:none;color:var(--cv-muted);font-size:.75rem;font-variant-numeric:tabular-nums;}
+.coach-history-name-note {margin:8px 2px 0;color:var(--cv-muted);font-size:.8125rem;line-height:1.45;}
+.coach-history-name-ideas {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.coach-history-name-ideas button {min-height:38px;max-width:100%;padding:6px 12px;border:0;border-radius:999px;background:var(--cv-paper);box-shadow:inset 0 0 0 1px var(--cv-line);color:var(--cv-ink);font-size:.8125rem;line-height:1.35;font-weight:650;text-align:left;overflow-wrap:anywhere;}
+.coach-history-confirm-actions {display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:12px;}
+.coach-history-confirm-actions button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--cv-paper);box-shadow:inset 0 0 0 1px var(--cv-line);color:var(--cv-ink);font-size:.9375rem;font-weight:720;}
+.coach-history-confirm-actions .is-primary {background:var(--cv-strong);box-shadow:none;color:var(--cv-strong-ink);}
+.coach-history-confirm-actions .is-danger {background:#a33d33;box-shadow:none;color:#fff;}
+.coach-history-confirm-actions button:disabled {opacity:.45;cursor:default;}
+.coach-history-manage {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(16px + env(safe-area-inset-bottom));}
+.coach-history-back {display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:2px 0 4px -4px;padding:0 6px 0 2px;border:0;background:none;color:var(--cv-muted);font-size:.9375rem;font-weight:650;}
+.coach-history-options button {display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 2px;border:0;border-radius:0;background:none;color:var(--cv-ink);text-align:left;}
+.coach-history-options button + button {border-top:1px solid var(--cv-line);}
+.coach-history-options button > span:nth-child(2) {flex:1;min-width:0;}
+.coach-history-options strong {display:block;font-size:.9375rem;line-height:1.4;font-weight:720;}
+.coach-history-options small {display:block;margin-top:2px;color:var(--cv-muted);font-size:.8125rem;line-height:1.45;}
+.coach-history-options > button > svg {flex:none;color:var(--cv-muted);}
+.coach-history-option-icon {display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--cv-soft);color:var(--cv-ink);}
+.coach-history-options .is-danger strong {color:#b42318;}
+.coach-history-options .is-danger .coach-history-option-icon {background:#fdecea;color:#b42318;}
+.coach-history-options button:disabled {opacity:.5;}
+.coach-history-manage-note {display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;padding:10px 12px;border-radius:14px;background:var(--cv-soft);color:var(--cv-muted);font-size:.8125rem;line-height:1.5;}
+.coach-history-manage-note svg {flex:none;margin-top:2px;color:var(--cv-ink);}
+.coach-history-manage-confirm {position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;padding:18px;border-radius:24px;background:var(--cv-paper);color:var(--cv-ink);box-shadow:0 0 0 1px var(--cv-line),0 -10px 40px rgba(17,24,39,.25);animation:cg-appear .2s ease-out both;}
+.coach-history-manage-confirm h3 {margin:0;font-size:1.1875rem;line-height:1.35;font-weight:800;}
+.coach-history-manage-confirm p {margin:6px 0 0;font-size:.875rem;line-height:1.55;}
+.coach-history-understood {display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:14px;background:var(--cv-soft);font-size:.875rem;font-weight:650;line-height:1.45;}
+.coach-history-understood input {flex:none;width:22px;height:22px;margin:0;accent-color:var(--cv-ink);}
+.coach-history-notice {position:absolute;left:16px;right:16px;top:66px;z-index:5;margin:0;padding:12px 14px;border-radius:16px;background:var(--cv-ink);color:var(--cv-paper);font-size:.875rem;line-height:1.45;font-weight:650;box-shadow:0 12px 30px rgba(17,24,39,.3);animation:cg-appear .18s ease-out both;}
+:root .iphone-shell[data-theme="dark"] .coach-history-shade.is-light {background:rgba(14,17,22,.62);}
+:root .iphone-shell[data-theme="dark"] :is(.coach-history-menu .is-danger,.coach-history-options .is-danger strong) {color:#f2afa0;}
+:root .iphone-shell[data-theme="dark"] .coach-history-options .is-danger .coach-history-option-icon {background:#3a1f1b;color:#f2afa0;}
+:root .iphone-shell[data-theme="dark"] .coach-history-row time svg {color:#ffd76a;}
+:root .iphone-shell[data-theme="dark"] :is(.coach-history-menu,.coach-history-lift,.coach-history-manage-confirm) {box-shadow:0 0 0 1px var(--cv-line),0 18px 40px rgba(0,0,0,.5);}
 :root .iphone-shell[data-theme="dark"] .coach-history-sheet mark {background:#6b5410;color:#fff5d1;}
 :root .iphone-shell[data-theme="dark"] .coach-history-answer {background:#2a2515;color:#eadfbd;}
 :root .iphone-shell[data-theme="dark"] .coach-history-answer strong {color:#f2f3f5;}
