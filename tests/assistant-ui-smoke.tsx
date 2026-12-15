@@ -194,6 +194,17 @@ assert.match(historyMarkup,/role="dialog" aria-modal="true"/);assert.match(histo
 assert.match(historyMarkup,/Tìm trong các tin nhắn đã lưu/);assert.match(historyMarkup,/aria-current="true"/);
 const groupedHistory=renderToStaticMarkup(<CoachHistoryPanel items={[{id:'new',title:'Câu hôm nay',preview:'Giữ bản chuẩn bị',updatedAt:at},{id:'old',title:'Câu hôm qua',preview:'Bản hôm qua',updatedAt:at-86400000}]} activeId="new" at={at} onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true}/>);
 assert.match(groupedHistory,/id="coach-history-today"/);assert.match(groupedHistory,/id="coach-history-yesterday"/);
+{
+ // Mẫu 162 + 170: hàng gọn có giờ hoặc ngày, ô tìm và nút mới ở đáy, mở thẻ xem trước thay vì mở ngay.
+ const rows=renderToStaticMarkup(<CoachHistoryPanel items={[{id:'new',title:'Câu hôm nay',preview:'Giữ bản chuẩn bị',updatedAt:at,mode:'check'},{id:'week',title:'Câu tuần trước',preview:'Bản cũ',updatedAt:at-3*86400000}]} activeId={null} at={at} onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true}/>);
+ assert.match(rows,/aria-haspopup="dialog" data-history-id="new"/);assert.match(rows,/src="\/fix-art\/t-notepad.webp"/);
+ assert.match(rows,/<time[^>]*>\d\d:\d\d<\/time>/,'Today shows the time');assert.match(rows,/<time[^>]*>\d\d\/\d\d<\/time>/,'Older days show the date');
+ assert.ok(rows.indexOf('class="coach-history-body"')<rows.indexOf('class="coach-history-footer"'),'Search sits at the bottom');
+ assert.match(rows,/aria-label="Trò chuyện mới"/);assert.match(rows,/enterKeyHint="search"/);
+ const empty=renderToStaticMarkup(<CoachHistoryPanel items={[]} activeId={null} at={at} onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true}/>);
+ assert.doesNotMatch(empty,/type="search"/);assert.match(empty,/class="coach-history-new is-wide"/);assert.match(empty,/<span>Trò chuyện mới<\/span>/);
+ states++;
+}
 for(const length of [399,400,500]){
  const html=renderToStaticMarkup(<CoachComposer value={'a'.repeat(length)} onChange={noop} onSend={noop} onVoice={noop} listening={false} ready={true} inputRef={{current:null}}/>);
  assert.equal(html.includes('id="coach-character-count"'),length>=400);
