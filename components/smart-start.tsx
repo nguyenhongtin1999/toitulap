@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useId,useRef,useState,type RefObject} from 'react';
-import {Bell,Check,Backpack,WalletCards,ShoppingBasket,FileText,House,ListTodo,Zap,Mic,X,Copy,Download,RotateCcw} from 'lucide-react';
+import {Bell,Check,Backpack,WalletCards,ShoppingBasket,FileText,House,ListTodo,Zap,Mic,X,Copy,Download,RotateCcw,ChevronDown,SquarePen,Info} from 'lucide-react';
 import {LifeSaveStatus,useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
 import {downloadText} from './everyday-shared';
@@ -21,6 +21,16 @@ export type SmartStartState={prepared:PreparedQuick|null;error:string;status:str
 const icons:Record<string,typeof Bell>={reminder:Bell,task:ListTodo,note:FileText,bill:WalletCards,packing:Backpack,money:WalletCards,shopping:ShoppingBasket,home:House,writing:FileText};
 const groups:Partial<Record<PreparedQuick['kind'],LifeGroup>>={reminder:'diary',bill:'finance',packing:'packing',home:'home',writing:'writing',shopping:'shopping'};
 const repeatLabels={none:'Một lần',daily:'Mỗi ngày',weekly:'Mỗi tuần',monthly:'Mỗi tháng'};
+// Mẫu 121: bản chuẩn bị trong trò chuyện dạng thẻ, sửa ngay ngày giờ, lưu bằng một nút.
+const DRAFT_CARD:Partial<Record<PreparedQuick['kind'],{art:string;app:string;save:string}>>={
+ reminder:{art:'/fix-art/t-alarm.webp',app:'Lịch',save:'Lưu vào Lịch'},task:{art:'/fix-art/t-planner.webp',app:'Việc',save:'Lưu vào Việc'},
+ note:{art:'/fix-art/t-notepad.webp',app:'Ghi nhanh',save:'Lưu ghi chú'},shopping:{art:'/fix-art/t-groceries.webp',app:'Cần mua',save:'Thêm vào Cần mua'},
+ writing:{art:'/writing-art/messages-v1.webp',app:'Soạn lời',save:'Sao chép'},
+};
+const DRAFT_REPEAT={none:'Không',daily:'Mỗi ngày',weekly:'Mỗi tuần',monthly:'Mỗi tháng'};
+const WEEKDAY=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+const draftDay=(day:string,now:Date)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return '';const d=new Date(day+'T12:00:00Z');if(Number.isNaN(d.getTime()))return '';const year=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric'}).format(now);return WEEKDAY[d.getUTCDay()]+', '+day.slice(8,10)+'/'+day.slice(5,7)+(day.slice(0,4)===year?'':'/'+day.slice(0,4));};
+const openPicker=(input:HTMLInputElement|HTMLSelectElement)=>{try{(input as HTMLInputElement).showPicker?.();}catch{/* Không phải trình duyệt nào cũng mở bằng lệnh. */}};
 
 export function SmartStart(props:Props){
  const {tasks,onTasks,onOpen,now,ready,input,onInput,inputRef,onVoice,listening,assistant,request,embedded,onDismiss,retained,onRetain}=props;
@@ -143,6 +153,36 @@ export function SmartStart(props:Props){
  </section>;
  if(!isPreview)return content;
  if(!prepared)return available?<p className="cg-sheet-caption">Chưa có bản chuẩn bị để mở.</p>:<p className="cg-loading" role="status">Đang mở nội dung của bạn…</p>;
+ const cardSpec=DRAFT_CARD[prepared.kind];
+ if(cardSpec&&(prepared.kind==='reminder'||prepared.kind==='task'||prepared.kind==='note'||prepared.kind==='shopping'||prepared.kind==='writing')){
+  const p=prepared,locked=saved||!available,items=p.kind==='shopping'?p.titles.filter(title=>title.trim()):[];
+  const row=(field:QuickField,label:string,value:string,control:React.ReactNode)=><div className="quick-draft-row" data-field={field}><span className="quick-draft-label">{label}</span><span className="quick-draft-value"><strong>{value}</strong>{!locked&&<ChevronDown size={18} aria-hidden="true"/>}</span>{!locked&&control}{fieldError(field)}</div>;
+  const conflict=!!(group&&life.conflicts[group]);
+  return <section className="quick-preparation-preview quick-draft-card-wrap" aria-label="Bản chuẩn bị trong cuộc trò chuyện" data-draft-kind={p.kind}>
+   <div className="quick-draft-card" data-saved={saved||undefined}>
+    <header className="quick-draft-head"><img src={cardSpec.art} alt="" width={56} height={56} decoding="async"/><span><small className="quick-eyebrow" data-saved={saved}>{saved&&<Check size={14} aria-hidden="true"/>}{saved?(p.kind==='writing'?'Đã lưu trong Soạn lời':'Đã lưu vào '+cardSpec.app):'Bản chuẩn bị, chưa lưu'}</small><strong>{p.kind==='shopping'?'Món cần mua':p.kind==='writing'?'Tin nhắn soạn sẵn':p.title.trim()||'Chưa có nội dung'}</strong></span></header>
+    {p.kind==='reminder'&&<>
+     {row('day','Ngày',draftDay(p.day,now)||'Chọn ngày',<input type="date" className="quick-draft-native" aria-label="Ngày" value={p.day} {...fieldProps('day')} onClick={e=>openPicker(e.currentTarget)} onChange={e=>edit({...p,assumptions:undefined,day:e.target.value,error:undefined})}/>)}
+     {row('time','Giờ',p.time||'Chọn giờ',<input type="time" className="quick-draft-native" aria-label="Giờ" value={p.time} {...fieldProps('time')} onClick={e=>openPicker(e.currentTarget)} onChange={e=>edit({...p,assumptions:undefined,time:e.target.value,error:undefined})}/>)}
+     {row('repeat','Nhắc lại',DRAFT_REPEAT[p.repeat]||'Không',<select className="quick-draft-native" aria-label="Nhắc lại" value={p.repeat} {...fieldProps('repeat')} onChange={e=>edit({...p,assumptions:undefined,repeat:e.target.value as Reminder['repeat']})}>{Object.entries(DRAFT_REPEAT).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>)}
+    </>}
+    {p.kind==='task'&&row('day','Ngày dự kiến',draftDay(p.day,now)||'Chưa đặt',<input type="date" className="quick-draft-native" aria-label="Ngày dự kiến" value={p.day} {...fieldProps('day')} onClick={e=>openPicker(e.currentTarget)} onChange={e=>edit({...p,assumptions:undefined,day:e.target.value,error:undefined})}/>)}
+    {p.kind==='shopping'&&<ul className="quick-draft-items">{items.slice(0,6).map((title,index)=><li key={index}>{title}</li>)}{items.length>6&&<li className="is-more">và {items.length-6} món khác</li>}</ul>}
+    {p.kind==='writing'&&<p className="quick-draft-text">{p.draft}</p>}
+    {(p.kind==='reminder'||p.kind==='task'||p.kind==='note')&&fieldErrors.title&&<p className="quick-error" role="alert">{fieldErrors.title}</p>}
+    {(p.kind==='shopping'&&fieldErrors.titles||p.kind==='writing'&&fieldErrors.draft)&&<p className="quick-error" role="alert">{fieldErrors.titles||fieldErrors.draft}</p>}
+    {(error||p.error)&&<p className="quick-error" role="alert">{error||p.error}</p>}
+    {conflict&&<LifeSaveStatus group={group!}/>}
+    <div className="quick-draft-actions">{saved?<button type="button" className="quick-draft-primary is-quiet" disabled={!available||!destination} onClick={openSaved}>{destination?.label||'Mở ứng dụng'}</button>
+     :<><button type="button" className="quick-draft-primary" disabled={!available||conflict||(p.kind==='writing'?!p.draft.trim():invalid||!!p.error)} onClick={()=>p.kind==='writing'?void copy(p.draft):save()}>{p.kind==='writing'&&<Copy size={18} aria-hidden="true"/>}{cardSpec.save}</button><button type="button" className="quick-draft-edit" disabled={!available} onClick={()=>setEditorOpen(true)}><SquarePen size={19} aria-hidden="true"/>Sửa</button></>}</div>
+   </div>
+   {!available&&<p className="cg-loading" role="status">Đang mở nội dung của bạn…</p>}
+   {!saved&&<p className="quick-draft-note"><Info size={16} aria-hidden="true"/><span>{p.kind==='writing'?'Chưa gửi đi. Bạn sao chép rồi tự gửi; lưu vào Soạn lời trong phần Sửa.':'Chỉ lưu khi bạn bấm '+cardSpec.save+'.'}{p.assumptions?.length?' '+p.assumptions.join(' '):''}</span></p>}
+   {status&&<div className="quick-receipt" role="status"><span>{status}</span>{undo&&<button type="button" onClick={undoLast}><RotateCcw size={15}/>Hoàn tác</button>}</div>}
+   {group&&!life.conflicts[group]&&life.localError&&<LifeSaveStatus group={group}/>}
+   {editorOpen&&<LifeDialog className="cg-sheet cg-draft-sheet" title={preparedTitle} initialFocus="panel" onClose={()=>setEditorOpen(false)}>{content}</LifeDialog>}
+  </section>;
+ }
  const summaryText=prepared.kind==='reminder'||prepared.kind==='task'||prepared.kind==='note'?prepared.title:prepared.kind==='writing'?prepared.draft:prepared.kind==='shopping'?prepared.titles.filter(title=>title.trim()).join(' · '):prepared.kind==='bill'?bill?money(bill.shares[0])+(bill.shares.every((share:number)=>share===bill.shares[0])?' mỗi người':' phần của bạn'):'Cần bổ sung số tiền và số người':prepared.kind==='home'?homePlan?.label||'Chọn góc cần dọn':prepared.title;
  const summaryMeta=prepared.kind==='reminder'?[prepared.day&&prepared.day.split('-').reverse().join('/'),prepared.time,repeatLabels[prepared.repeat]].filter(Boolean).join(' · '):prepared.kind==='task'?prepared.day?'Dự kiến '+prepared.day.split('-').reverse().join('/'):'Chưa đặt ngày dự kiến':prepared.kind==='bill'?bill?money(bill.total)+' · '+bill.people+' người':'':prepared.kind==='packing'?prepared.context.days+' ngày · '+resolvePacking(prepared.context).filter(item=>item.active&&item.round!==2).length+' món gợi ý':prepared.kind==='home'?prepared.light?'Một bước nhẹ':'Các bước dọn góc này':prepared.kind==='shopping'?prepared.titles.filter(title=>title.trim()).length+' món cần mua':'';
  const previewTitle=prepared.kind==='packing'?'Danh sách Soạn đồ':prepared.kind==='writing'?'Bản nháp Soạn lời':prepared.kind==='shopping'?'Món cần mua':preparedTitle;

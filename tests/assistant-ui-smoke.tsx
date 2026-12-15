@@ -2,7 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import {access} from 'node:fs/promises';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {CoachWorkspace,CoachAnswerProgress,CoachAnswerChoices,CoachAnswerSources,CoachToolsPanel,CoachModeOptions,CoachDataPanel} from '../components/coach-workspace';
+import {CoachWorkspace,CoachToolsHub,CoachQuickChip,CoachAttachPanel,CoachAttachmentCard,CoachAnswerProgress,CoachAnswerChoices,CoachAnswerSources,CoachToolsPanel,CoachModeOptions,CoachDataPanel} from '../components/coach-workspace';
 import {CoachComposer} from '../components/coach-composer';
 import {CoachHistoryPanel} from '../components/coach-history-panel';
 import {ASSISTANT_APPS,ASSISTANT_MODES} from '../lib/assistant-catalog.mjs';
@@ -49,8 +49,8 @@ for(const ready of [false,true])for(const mode of ASSISTANT_MODES)for(const them
  assert.equal((html.match(/data-suggestion=/g)||[]).length>=2,true);
  for(const item of ASSISTANT_MODES)assert.ok(modeOptions.includes(item.note),'Each support mode explains what it does');
  assert.equal((modeOptions.match(/class="cg-mode-selected"/g)||[]).length,1);
- if(['help','choose','check'].includes(mode.id))assert.match(html,/<details class="cg-extra-suggestions">/);
- else assert.doesNotMatch(html,/<details class="cg-extra-suggestions"/);
+ assert.doesNotMatch(html,/<details class="cg-extra-suggestions"/,'Every start suggestion shows as a tile; none is hidden');
+ assert.ok((html.match(/data-suggestion=/g)||[]).length<=4,'At most four tiles');
  if(!ready){assert.match(html,/Đang mở dữ liệu của bạn/);assert.doesNotMatch(html,/Nộp bản báo cáo/);}
 }
 
@@ -68,7 +68,23 @@ for(const appQuery of ['soan do','không có ứng dụng với tên này']){
 }
 const restoredTools=renderToStaticMarkup(<CoachWorkspace context={context} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} initialView={{dataOpen:true,connectionsOpen:true,modesOpen:true,appQuery:'soan do',appGroup:'Tất cả'}}/>);
 assert.equal((restoredTools.match(/aria-expanded="true"/g)||[]).length,1,'Restored utility panels are exclusive');
-assert.match(restoredTools,/aria-controls="cg-apps"/);states++;
+assert.match(restoredTools,/aria-controls="cg-tools-hub"/);states++;
+const restoredApps=renderToStaticMarkup(<CoachWorkspace context={context} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} initialView={{dataOpen:false,connectionsOpen:false,modesOpen:false,appsOpen:true,appQuery:'',appGroup:'Tất cả'}}/>);
+assert.match(restoredApps,/aria-controls="cg-apps"/,'Mở trang công cụ keeps the full list');
+{
+ // Tất cả công cụ: hỏi ngay trong trò chuyện, Mở để vào trang công cụ, nhóm dạng nút.
+ const asked:string[]=[];
+ const all=renderToStaticMarkup(<CoachToolsPanel context={context} appQuery="" appGroup="Tất cả" onFilter={noop} onOpen={noop} onAsk={app=>asked.push(app.id)} onBack={noop}/>);
+ const apps=ASSISTANT_APPS.filter(app=>app.id!=='coach');
+ assert.equal((all.match(/data-ask="/g)||[]).length,apps.length,'Every tool can be asked about in the chat');
+ assert.equal((all.match(/>Mở</g)||[]).length,apps.length,'Every tool still opens its page');
+ assert.match(all,/Chọn Hỏi để Cò Vàng trả lời ngay trong trò chuyện/);assert.match(all,/placeholder="Tìm và hỏi về công cụ…"/);
+ assert.match(all,/role="group" aria-label="Nhóm công cụ"/);assert.match(all,/aria-pressed="true">Tất cả</);assert.match(all,/Về Công cụ/);
+ assert.ok(all.indexOf('data-ask="money"')<all.indexOf('data-app-id="money"'),'Hỏi comes before Mở');
+ assert.match(renderToStaticMarkup(<CoachToolsPanel context={context} appQuery="ví" appGroup="Tất cả" onFilter={noop} onOpen={noop} onAsk={noop}/>),/aria-label="Hỏi Cò Vàng về Ví tự lập"/);
+ assert.doesNotMatch(renderToStaticMarkup(<CoachToolsPanel context={context} appQuery="" appGroup="Tất cả" onFilter={noop} onOpen={noop}/>),/data-ask=/,'Without a chat handler the list only opens tools');
+ states++;
+}
 const modeChanges:string[]=[];
 const modePanel=CoachModeOptions({mode:'help',onMode:next=>modeChanges.push(next)});
 for(const button of modePanel.props.children[1].props.children)button.props.onClick();
@@ -114,15 +130,14 @@ for(const [snapshot,id,label,state] of [
 }
 assert.equal([...entry.matchAll(/data-suggestion="([^"]+)"/g)][0][1],'task');
 assert.ok(entry.indexOf('data-suggestion="task"')<entry.indexOf('class="cg-context-controls"'),'Useful situations precede method selection');
-assert.ok(entry.indexOf('data-suggestion="task"')<entry.indexOf('<details class="cg-extra-suggestions"'),'Recorded concerns remain outside collapsed extras');
-assert.match(entry,/2 gợi ý khác/);
+assert.equal((entry.match(/data-suggestion=/g)||[]).length,4,'Recorded concerns and the generic choices share the four start tiles');
 const expandedStart=renderToStaticMarkup(<CoachWorkspace context={context} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} initialView={{dataOpen:false,connectionsOpen:false,modesOpen:true,appQuery:'',appGroup:'Tất cả',suggestionsOpen:true}}/>);
-assert.match(expandedStart,/<details class="cg-extra-suggestions" open="">/);assert.match(expandedStart,/aria-controls="cg-mode-options"/);
+assert.match(expandedStart,/aria-controls="cg-mode-options"/);
 assert.match(renderToStaticMarkup(<CoachModeOptions mode="help" onMode={noop}/>),/Viết bản nháp, bạn sửa và tự gửi/);states++;
 const paymentValues={...values,finance:{...values.finance,updatedAt:at,lines:[{id:'due',title:'Tiền trọ cần xem',kind:'expense' as const,amount:'500000',paid:false,day:context.day}]}};
 const paymentStart=render(buildAssistantContext({at,ready:true,values:paymentValues,tasks}),[]);
 assert.ok(paymentStart.includes('data-suggestion="payment"'));
-assert.ok(paymentStart.indexOf('data-suggestion="payment"')<paymentStart.indexOf('<details class="cg-extra-suggestions"'),'A later real payment concern stays visible');states++;
+assert.ok(paymentStart.indexOf('data-suggestion="payment"')<paymentStart.indexOf('class="cg-context-controls"'),'A later real payment concern stays visible');states++;
 for(const snapshot of [buildAssistantContext({at,ready:true,values,preferences:{plans:false,life:false,wellbeing:false,community:false}}),buildAssistantContext({at:Date.parse('2026-10-07T03:00:00+07:00'),ready:true,values,tasks})]){
  const html=render(snapshot,[]);assert.equal([...html.matchAll(/data-suggestion="([^"]+)"/g)][0][1],'day-now');
  if(!snapshot.preferences.plans)assert.doesNotMatch(html,/Từ điều bạn đã lưu/);
@@ -315,4 +330,88 @@ const planContext=buildAssistantContext({at,ready:true,values,tasks:planTasks}),
 const planRequest=createAssistantRequest('Việc nào nên làm trước?',planContext,[],['tasks']);
 assert.deepEqual(await runAssistantProvider({id:'test',generate:async()=>planReply},planRequest,new AbortController().signal),planReply);
 await assert.rejects(runAssistantProvider({id:'test',generate:async()=>({...planReply,detail:{...planReply.detail,progress:{...planReply.detail!.progress,done:1}}})},planRequest,new AbortController().signal),/Tiến độ không khớp/);
+// Mẫu 102: chọn độ dài trả lời và trò chuyện riêng tư.
+const renderWith=(messages:AssistantMessage[],extra:Record<string,unknown>)=>renderToStaticMarkup(<CoachWorkspace context={context} messages={messages} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} {...extra}/>);
+{
+ const start=renderWith([],{answerLength:'short',onAnswerLength:noop,privateMode:false,onPrivateMode:noop});await verify(start);
+ assert.match(start,/role="radiogroup" aria-labelledby="cg-length-label"/);
+ assert.equal((start.match(/role="radio"/g)||[]).length,3);assert.match(start,/role="radio" aria-checked="true">Ngắn</);
+ assert.match(start,/class="cg-private-toggle" aria-pressed="false"/);assert.doesNotMatch(start,/cg-private-card/,'The private chat is a compact toolbar button, not a card');
+ assert.ok(start.indexOf('cg-private-toggle')<start.indexOf('id="cg-history-trigger"'),'The lock sits beside history and Chat mới');
+ assert.doesNotMatch(start,/class="cg-private-hint"/);
+ assert.match(start,/Mình giúp gì cho bạn\?/);assert.match(start,/Thứ tư, 7 tháng 10/);
+ const privateStart=renderWith([],{answerLength:'short',onAnswerLength:noop,privateMode:true,onPrivateMode:noop});
+ assert.match(privateStart,/class="cg-private-toggle" aria-pressed="true"/);assert.match(privateStart,/class="cg-private-hint"/);states++;
+ const answer:AssistantMessage={id:3,role:'assistant',...respondAssistant('Lúc này nên chọn gì?',context)};
+ const turn:AssistantMessage[]=[{id:2,role:'user',text:'Lúc này nên chọn gì?'},answer];
+ const short=renderWith(turn,{answerLength:'short'});await verify(short);
+ assert.match(short,/class="cg-short-lead"/);assert.match(short,/Trả lời ngắn/);assert.match(short,/aria-expanded="false">Xem chi tiết/);
+ assert.doesNotMatch(short,/class="coach-answer-text"/,'The short view hides the full text until asked');
+ if(answer.detail?.choices?.length)assert.equal((short.match(/<button type="button" class="is-first"/g)||[]).length,1);
+ assert.match(short,/Sao chép câu trả lời/);
+ const opened=renderWith(turn,{answerLength:'short',initialView:{dataOpen:false,connectionsOpen:false,modesOpen:false,appQuery:'',appGroup:'Tất cả',openDetailIds:[3]}});await verify(opened);
+ assert.match(opened,/aria-expanded="true">Thu gọn/);assert.match(opened,/class="coach-answer-text"/);
+ const long=renderWith(turn,{answerLength:'long'});await verify(long);
+ assert.match(long,/class="coach-answer is-long"/);if(answer.detail?.sourceIds.length)assert.match(long,/<details class="cg-answer-sources" data-answer-sources="3" open="">/);
+ const medium=renderWith(turn,{answerLength:'medium'});assert.doesNotMatch(medium,/cg-short-lead/);
+ const liked=renderWith([turn[0],{...answer,liked:true}],{answerLength:'medium',onLike:noop});await verify(liked);
+ assert.match(liked,/aria-pressed="true" aria-label="Câu trả lời hữu ích"/);
+ assert.doesNotMatch(renderWith(turn,{answerLength:'medium'}),/Câu trả lời hữu ích/,'No heart without a handler');
+ assert.match(start,/class="cg-add-trigger"/);assert.match(start,/Sáng nay ăn gì\?|Lúc này làm gì\?/);
+ const addPanel=renderWith([],{initialView:{dataOpen:false,connectionsOpen:false,modesOpen:false,addOpen:true,appQuery:'',appGroup:'Tất cả'}});
+ assert.match(addPanel,/aria-expanded="true" aria-controls="cg-add"/);assert.equal((addPanel.match(/aria-expanded="true"/g)||[]).length,1);
+ const privateChat=renderWith(turn,{privateMode:true});await verify(privateChat);
+ assert.match(privateChat,/Riêng tư: cuộc trò chuyện này sẽ xoá khi bạn rời trang/);states++;
+ const safety:AssistantMessage={id:5,role:'assistant',...respondAssistant('Tôi nghi bị lừa đảo',context)};
+ const safetyHtml=renderWith([{id:4,role:'user',text:'Tôi nghi bị lừa đảo'},safety],{answerLength:'short'});
+ if(safety.detail?.mode==='incident'||safety.detail?.sourceIds.includes('incident'))assert.doesNotMatch(safetyHtml,/cg-short-lead/,'Safety answers are always shown in full');states++;
+}
+// Mẫu 123: Công cụ đính kèm mục cụ thể vào câu hỏi.
+{
+ const bill={appId:'money' as const,recordKind:'payment' as const,recordId:'bill-dien',title:'Tiền điện tháng 12',meta:'Hạn 18/12',value:'420.000 đ'};
+ const attachables={money:{state:'ready',items:[bill],total:1},tasks:{state:'disabled',items:[],total:0},calendar:{state:'empty',items:[],total:0},documents:{state:'ready',items:[],total:0}};
+ const start=renderWith([],{attachables,attached:[],onAttach:noop});
+ assert.match(start,/aria-label="Công cụ: gợi ý liên quan, làm ngay trong trò chuyện, tìm công cụ"/,'Công cụ opens the mẫu 124 panel');
+ const plus=renderWith([],{attachables,attached:[bill],onAttach:noop,initialView:{dataOpen:false,connectionsOpen:false,modesOpen:false,addOpen:true,appQuery:'',appGroup:'Tất cả'}});
+ assert.match(plus,/aria-controls="cg-add"/);
+ assert.doesNotMatch(renderWith([],{attachables,attached:[],onAttach:noop,privateMode:true,initialView:{dataOpen:false,connectionsOpen:false,modesOpen:false,attachOpen:true,appQuery:'',appGroup:'Tất cả'}}),/aria-controls="cg-attach"/,'Private chats never read records, so nothing can be attached');
+ const panel=renderToStaticMarkup(<CoachAttachPanel attachables={attachables} attached={[bill]} tab="money" onTab={noop} onAttach={noop} onData={noop} onTools={noop} onOpen={noop}/>);
+ assert.match(panel,/role="tablist"/);assert.equal((panel.match(/role="tab"/g)||[]).length,4);
+ assert.match(panel,/role="checkbox" aria-checked="true"/);assert.match(panel,/Đính kèm 1 mục/);assert.match(panel,/Mở trang công cụ khác/);
+ const off=renderToStaticMarkup(<CoachAttachPanel attachables={attachables} attached={[]} tab="tasks" onTab={noop} onAttach={noop} onData={noop} onTools={noop} onOpen={noop}/>);
+ assert.match(off,/Bạn đang tắt phần dữ liệu này cho Cò Vàng/);assert.match(off,/Xem Dữ liệu được phép dùng/);
+ const withSuggestions={...attachables,tasks:{state:'empty',items:[],total:0,suggestions:[{appId:'tasks' as const,recordKind:'task' as const,recordId:'suggest-don-phong',title:'Dọn phòng cuối tuần',meta:'Việc nhà',suggested:true as const}]}};
+ const suggested=renderToStaticMarkup(<CoachAttachPanel attachables={withSuggestions} attached={[]} tab="tasks" onTab={noop} onAttach={noop} onData={noop} onTools={noop} onOpen={noop}/>);
+ assert.match(suggested,/class="cg-suggested-tag"><svg[^]*?<\/svg>Đề xuất</);assert.match(suggested,/Chọn một đề xuất để hỏi Cò Vàng/);assert.match(suggested,/Mở Việc để thêm/);
+ assert.match(suggested,/disabled="">Chọn mục để đính kèm</,'Nothing picked yet: no Bỏ đính kèm');
+ const mixed=renderToStaticMarkup(<CoachAttachPanel attachables={{...attachables,money:{...attachables.money,suggestions:[{appId:'money' as const,recordKind:'payment' as const,recordId:'suggest-internet',title:'Internet',meta:'Cước hằng tháng',suggested:true as const}]}}} attached={[]} tab="money" onTab={noop} onAttach={noop} onData={noop} onTools={noop} onOpen={noop}/>);
+ assert.ok(mixed.indexOf('Tiền điện tháng 12')<mixed.indexOf('Internet'),'Saved records come before suggestions');
+ const addOrder=renderWith([],{attachables,attached:[],onAttach:noop,initialView:{dataOpen:false,connectionsOpen:false,modesOpen:false,addOpen:true,appQuery:'',appGroup:'Tất cả'}});
+ void addOrder;
+ const card=renderToStaticMarkup(<CoachAttachmentCard item={bill} onRemove={noop}/>);
+ assert.match(card,/Ví tự lập/);assert.match(card,/420\.000 đ/);assert.match(card,/aria-label="Bỏ đính kèm Tiền điện tháng 12"/);
+ const reply={text:'Số dư đủ.',detail:{title:'Trả luôn hôm nay được',mode:'choose',sourceIds:['money'],steps:[],followUps:[],actions:[],at:Date.now(),choices:[{title:'Đánh dấu đã trả 420.000 đ',note:'Mở đúng khoản này trong Ví tự lập để ghi',action:{label:'Ghi đã trả',appId:'money',variant:'cash',recordId:'bill-dien',recordKind:'payment' as const},sourceIds:['money']},{title:'Hoặc nhắc tối 17/12',note:'Soạn lời nhắc',action:{label:'Hẹn nhắc',appId:'calendar'},sourceIds:[],prompt:'Nhắc tôi: Trả tiền điện tháng 12 lúc 20:00 ngày 17/12'}]}};
+ const chat=renderWith([{id:2,role:'user',text:'Nên trả luôn hay đợi lương?',attachments:[bill]},{id:3,role:'assistant',...reply}],{answerLength:'medium'});await verify(chat);
+ assert.match(chat,/class="cg-attached-list"/);assert.ok(chat.indexOf('cg-attached-list')<chat.indexOf('Nên trả luôn hay đợi lương?'),'The record sits above the question');
+ assert.match(chat,/cg-choice-pill" aria-hidden="true">Ghi</);assert.match(chat,/cg-choice-pill" aria-hidden="true">Hẹn</);
+ const composer=renderToStaticMarkup(<CoachComposer value="" onChange={noop} onSend={noop} onVoice={noop} listening={false} ready inputRef={{current:null}} hasAttachments attachments={<div className="cg-composer-attached"/>}/>);
+ assert.doesNotMatch(composer,/class="coach-send-button"[^>]*disabled/,'A question can be only the attached record');states++;
+}
+// Mẫu 124: Công cụ gợi ý liên quan, làm ngay trong trò chuyện, tìm để hỏi.
+{
+ const money=ASSISTANT_APPS.find(app=>app.id==='money')!,meal=ASSISTANT_APPS.find(app=>app.id==='meal')!;
+ const hub=(extra:Record<string,unknown>)=>renderToStaticMarkup(<CoachToolsHub context={context} related={[meal,money]} inConversation privateMode={false} query="" onQuery={noop} onAsk={noop} onQuick={noop} onApps={noop} onOpen={noop} {...extra}/>);
+ const html=hub({});
+ assert.match(html,/Gợi ý theo chuyện bạn đang nói với Cò Vàng\./);assert.match(html,/Liên quan đến chuyện này/);
+ assert.equal((html.match(/>Hỏi tiếp</g)||[]).length,2);assert.match(html,/Ví tự lập/);
+ assert.match(html,/Làm ngay trong trò chuyện/);for(const label of ['Nhắc','Thêm việc','Cần mua','Soạn tin'])assert.match(html,new RegExp('<span>'+label+'</span>'));
+ assert.match(html,/placeholder="Tìm và hỏi về công cụ…"/);assert.match(html,/Mở trang công cụ/);
+ const searched=hub({query:'giấy'});assert.match(searched,/aria-label="Hỏi Cò Vàng về Giấy tờ"/);assert.match(searched,/>Mở</);
+ const start=hub({inConversation:false});assert.match(start,/Gợi ý lúc này/);assert.match(start,/>Hỏi</);
+ const quiet=hub({privateMode:true});assert.doesNotMatch(quiet,/Liên quan đến chuyện này/,'Private chats show no data-based suggestions');assert.match(quiet,/Làm ngay trong trò chuyện/);
+ assert.doesNotMatch(hub({onQuick:undefined}),/Làm ngay trong trò chuyện/);
+ const chip=renderToStaticMarkup(<CoachQuickChip id="reminder" onRemove={noop}/>);assert.match(chip,/Nhắc/);assert.match(chip,/aria-label="Bỏ Nhắc"/);
+ const turn=renderWith([{id:2,role:'user',text:'Chuyển tiền điện 20:00 thứ năm',tool:'reminder'}],{});await verify(turn);
+ assert.match(turn,/class="cg-turn-tool"/);assert.ok(turn.indexOf('cg-turn-tool')<turn.indexOf('Chuyển tiền điện 20:00 thứ năm'));states++;
+}
 console.log(JSON.stringify({semantic_ui_states:states,app_connections:ASSISTANT_APPS.length-1,assets:'all present',provider_contract:'validated; no network',browser_layout_tested:false}));

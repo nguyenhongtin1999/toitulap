@@ -107,16 +107,31 @@ for(const text of ['Nhắc tôi mai 8h mang hồ sơ','Việc mai nộp bài','�
  const prepared=prepareQuickAction(text,new Date(at)) as PreparedQuick;
  for(const saved of [false,true])for(const theme of ['light','dark']){
   const html='<div class="iphone-shell" data-theme="'+theme+'">'+renderPreview({...state(prepared,saved),savedRoute:quickSavedDestination(prepared,{taskId:'saved-t',reminderId:'saved-r'})})+'</div>';
-  assert.match(html,/class="quick-preparation-preview"/);assert.doesNotMatch(html,/<fieldset|<textarea|<input|Original input/);
+  assert.match(html,/class="quick-preparation-preview/);assert.doesNotMatch(html,/<fieldset|<textarea|Original input/);
   assert.doesNotMatch(html,/undefined|NaN|Invalid Date/);
-  assert.equal((html.match(/class="coach-open-action"/g)||[]).length,1,'Each preview has one main action');
-  if(!saved&&prepared.kind!=='route')assert.match(html,/Chưa lưu · bạn có thể sửa/);
+  const card=['reminder','task','note','shopping','writing'].includes(prepared.kind);
+  if(card){
+   // Mẫu 121: a card with an editable date/time row, one save button and Sửa.
+   assert.match(html,/class="quick-draft-card"/);
+   if(saved){assert.doesNotMatch(html,/<input|<select/,'A saved draft is read-only');assert.match(html,/Đã lưu (?:vào|trong)/);assert.doesNotMatch(html,/Chỉ lưu khi bạn bấm/);}
+   else{
+    assert.match(html,/Bản chuẩn bị, chưa lưu/);assert.match(html,/>Sửa</);
+    assert.equal((html.match(/class="quick-draft-primary"/g)||[]).length,1,'One save action');
+    if(prepared.kind==='reminder'){assert.match(html,/type="date"/);assert.match(html,/type="time"/);assert.match(html,/<select class="quick-draft-native" aria-label="Nhắc lại"/);assert.match(html,/Lưu vào Lịch/);assert.match(html,/Chỉ lưu khi bạn bấm Lưu vào Lịch\./);assert.match(html,/Thứ (?:hai|ba|tư|năm|sáu|bảy)|Chủ nhật/);}
+    else if(prepared.kind==='task')assert.match(html,/Ngày dự kiến/);
+    else assert.doesNotMatch(html,/<input|<select/);
+   }
+  }else{
+   assert.doesNotMatch(html,/<input/);
+   assert.equal((html.match(/class="coach-open-action"/g)||[]).length,1,'Each preview has one main action');
+   if(!saved&&prepared.kind!=='route')assert.match(html,/Chưa lưu · bạn có thể sửa/);
+  }
   if(saved&&prepared.kind!=='route')assert.ok(html.includes(quickSavedDestination(prepared,{taskId:'saved-t',reminderId:'saved-r'})!.label));
   previewStates++;
  }
 }
-const editedPreview=renderPreview(state(edited));assert.match(editedPreview,/Mang hồ sơ đã sửa/);assert.match(editedPreview,/08:30/);assert.match(editedPreview,/Kiểm tra &amp; chỉnh sửa/);
-const copiedPreview=renderPreview({...state(writing),status:quickCopyReceipt('writing')});assert.match(copiedPreview,/Chưa gửi tin nhắn và chưa lưu bản này/);assert.match(copiedPreview,/Chưa lưu · bạn có thể sửa/);
-for(const prepared of invalidForms){const html=renderPreview(state(prepared));assert.match(html,/Có mục cần sửa/);assert.doesNotMatch(html,/undefined|NaN|Invalid Date/);previewStates++;}
-const loadingPreview=renderPreview(state(edited),false);assert.match(loadingPreview,/Đang mở nội dung/);assert.match(loadingPreview,/class="coach-open-action" disabled=""/);
+const editedPreview=renderPreview(state(edited));assert.match(editedPreview,/Mang hồ sơ đã sửa/);assert.match(editedPreview,/08:30/);assert.match(editedPreview,/Lưu vào Lịch/);
+const copiedPreview=renderPreview({...state(writing),status:quickCopyReceipt('writing')});assert.match(copiedPreview,/Chưa gửi tin nhắn và chưa lưu bản này/);assert.match(copiedPreview,/Bản chuẩn bị, chưa lưu/);
+for(const prepared of invalidForms){const html=renderPreview(state(prepared));assert.match(html,['reminder','task','note','shopping','writing'].includes(prepared.kind)?/class="quick-error"|aria-invalid="true"/:/Có mục cần sửa/);assert.doesNotMatch(html,/undefined|NaN|Invalid Date/);previewStates++;}
+const loadingPreview=renderPreview(state(edited),false);assert.match(loadingPreview,/Đang mở nội dung/);assert.match(loadingPreview,/class="quick-draft-primary" disabled=""/);
 console.log('13 restored draft states; '+editableStates+' editable/invalid forms; '+previewStates+' compact previews; explicit receipt destinations; no automatic record writes or navigation');

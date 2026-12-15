@@ -55,16 +55,16 @@
 .cg-sheet svg {flex:none;}
 .cg-sheet button:disabled {opacity:.52;cursor:default;}
 .cg-sheet-caption {margin:0 0 16px;font-size:1rem;line-height:1.6;color:var(--cg-muted);}
-.life-editor.cg-tools-sheet {display:flex;flex-direction:column;overflow:hidden;}
-.cg-tools-sheet > header {flex:none;}
-.cg-tools-sheet .cg-connections {display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:8px;padding:3px 4px 4px;}
-.cg-tools-sheet .cg-app-search {margin:0;font-weight:400;}
-.cg-tools-sheet .cg-app-search input {margin:0;padding:0;border:0;border-radius:0;min-height:46px;background:transparent;color:var(--cg-ink);box-shadow:none;font-weight:400;}
-.cg-tools-sheet .cg-group-select select {margin:0;font-weight:400;}
-.cg-tools-sheet .cg-app-results {max-height:none;overflow:visible;padding:0;scrollbar-gutter:auto;}
-.cg-tools-sheet .cg-app-grid {border:0;border-radius:0;}
-.cg-tools-sheet .cg-app-grid button {padding:12px 3px;border-radius:12px;}
-.cg-tools-sheet .cg-app-grid button:hover {background:var(--cg-soft);}
+:is(.life-editor.cg-tools-sheet,.life-editor.cg-apps-sheet) {display:flex;flex-direction:column;overflow:hidden;}
+:is(.cg-tools-sheet,.cg-apps-sheet) > header {flex:none;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-connections {display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:8px;padding:3px 4px 4px;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-app-search {margin:0;font-weight:400;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-app-search input {margin:0;padding:0;border:0;border-radius:0;min-height:46px;background:transparent;color:var(--cg-ink);box-shadow:none;font-weight:400;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-group-select select {margin:0;font-weight:400;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-app-results {max-height:none;overflow:visible;padding:0;scrollbar-gutter:auto;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-app-grid {border:0;border-radius:0;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-app-grid button {padding:12px 3px;border-radius:12px;}
+:is(.cg-tools-sheet,.cg-apps-sheet) .cg-app-grid button:hover {background:var(--cg-soft);}
 .cg-thread-utilities {margin-bottom:17px;padding-bottom:13px;border-bottom:1px solid var(--cg-line);}
 .cg-thread-utilities h4 {margin:0 0 8px;font-size:.875rem;line-height:1.5;font-weight:650;color:var(--cg-muted);}
 .cg-thread-utilities .cg-related-apps {margin-bottom:4px;}
@@ -73,40 +73,8 @@
 .cg-other-actions > summary::-webkit-details-marker {display:none;}
 .cg-other-actions[open] > summary svg {transform:rotate(180deg);}
 .cg-other-actions > div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px;}
-.cg-hero {display:flex;align-items:center;gap:14px;margin:4px 0 16px;}
-.cg-hero > img {flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 6px 14px rgba(150,110,0,.18);}
-.cg-hero-copy {flex:1;min-width:0;}
-.cg-hero h2 {margin:0;font-size:1.625rem;line-height:1.2;letter-spacing:-.03em;font-weight:840;}
-.cg-hero p {margin:4px 0 0;color:var(--cg-muted);font-size:.875rem;line-height:1.45;font-variant-numeric:tabular-nums;}
 .cg-start-composer {margin:0 0 22px;}
 .cg-start-composer:empty {display:none;}
-.cg-section-heading {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 10px;}
-.cg-section-heading h3,.cg-try h3 {font-size:1rem;line-height:1.45;font-weight:780;letter-spacing:-.015em;}
-.cg-section-heading > span {flex:none;color:var(--cg-muted);font-size:.8125rem;font-variant-numeric:tabular-nums;}
-.cg-suggestions {display:grid;gap:0;margin-bottom:10px;overflow:hidden;border:1px solid var(--cg-line);border-radius:22px;background:var(--cg-paper);box-shadow:var(--cg-shadow);}
-.cg-extra-suggestions {margin:0 0 6px;}
-.cg-extra-suggestions > summary {display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;list-style:none;color:var(--cg-ink);font-size:.875rem;font-weight:700;line-height:1.5;cursor:pointer;}
-.cg-extra-suggestions > summary::-webkit-details-marker {display:none;}
-.cg-extra-suggestions > summary svg {transition:transform .18s ease;}
-.cg-extra-suggestions[open] > summary svg {transform:rotate(180deg);}
-.cg-extra-suggestions > .cg-suggestions {margin:4px 0 0;}
-.cg-suggestion {position:relative;display:flex;align-items:center;gap:13px;min-width:0;width:100%;padding:14px 14px 14px 15px;border:0;border-radius:0;background:transparent;color:var(--cg-ink);box-shadow:none;text-align:left;}
-.cg-suggestion + .cg-suggestion {border-top:1px solid var(--cg-line);}
-:root .iphone-shell .mini-app-screen.app-coach .cg-suggestion {border-width:0;border-radius:0;box-shadow:none;}
-:root .iphone-shell .mini-app-screen.app-coach .cg-suggestion + .cg-suggestion {border-top-width:1px;border-top-style:solid;border-top-color:var(--cg-line);}
-.cg-suggestion:not(:disabled):active {background:var(--cg-soft);}
-.cg-suggestion-icon {display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--cg-tint);color:var(--cg-accent);}
-.cg-suggestion-icon .app-glyph {width:44px;height:44px;border-radius:14px;}
-.cg-suggestion-copy {display:block;flex:1;min-width:0;}
-.cg-suggestion-basis {display:block;margin:0 0 2px;color:var(--cg-muted);font-size:.8125rem;line-height:1.45;font-weight:650;}
-.cg-suggestion-copy > strong {display:block;font-size:1rem;line-height:1.4;font-weight:770;letter-spacing:-.015em;}
-.cg-suggestion-note {display:block;margin-top:3px;color:var(--cg-muted);font-size:.9375rem;line-height:1.5;}
-.cg-suggestion-chevron {flex:none;color:var(--cg-muted);}
-.cg-try {margin:16px 0 8px;}
-.cg-try h3 {margin:0 2px 10px;}
-.cg-try-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-.cg-try-prompt {display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;min-width:0;min-height:96px;padding:14px;border:1px solid var(--cg-line);border-radius:20px;background:var(--cg-paper);color:var(--cg-ink);box-shadow:var(--cg-shadow);font-size:.9375rem!important;line-height:1.4;font-weight:720!important;text-align:left;}
-.cg-try-prompt > svg {color:var(--cg-accent);}
 .cg-tone-yellow {--cg-tint:#fff0bb;--cg-accent:#735618;}
 .cg-tone-mint {--cg-tint:#dff5e9;--cg-accent:#266a56;}
 .cg-tone-violet {--cg-tint:#ece4ff;--cg-accent:#694495;}
@@ -449,7 +417,6 @@
 .coach-chat-composer[data-variant="chat"] :is(.cg-data-trigger,.cg-mode-trigger > svg:last-child) {display:none;}
 .coach-chat-composer[data-variant="chat"] .coach-composer-input textarea {padding:11px 4px;}
 .coach-composer-input .coach-send-button:disabled {opacity:1;}
-.coach-composer-input .coach-send-button:disabled svg {opacity:.45;}
 .coach-composer-input .coach-voice-button {grid-area:mic;background:transparent;}
 .coach-composer-input .coach-send-button {grid-area:send;border-radius:50%;}
 .iphone-shell .app-coach .coach-chat-composer[data-variant="start"],.coach-chat-composer[data-variant="start"] {position:static;z-index:auto;padding:0;background:transparent;}
@@ -461,8 +428,6 @@
 .cg-mode-data-link > svg:first-child {color:var(--cg-accent);}
 .cg-mode-data-link > strong {color:var(--cg-muted);font-size:.875rem;font-weight:650;}
 /* Mẫu 1 dùng nền xám nhạt và thẻ trắng ở giao diện sáng. */
-:root:not([data-theme="dark"]) .iphone-shell:not([data-theme="dark"]) .mini-app-screen.app-coach {background:#f3f4f8;}
-:root:not([data-theme="dark"]) .iphone-shell:not([data-theme="dark"]) :is(.mini-app-screen.app-coach,.mini-app-screen .coach-workspace) {--cg-paper:#fff;--cg-line:#e3e6ee;--cg-soft:#f1f3f7;--cg-shadow:0 6px 18px rgba(30,40,70,.05);}
 @media(max-width:600px) {
  .app-coach {padding-top:calc(110px + env(safe-area-inset-top));}
 }
@@ -470,8 +435,8 @@
  .coach-workspace {padding-left:14px;padding-right:14px;}
  .cg-toolbar {gap:6px;}.cg-data-trigger {padding:8px 7px;gap:4px;}
  .cg-data-trigger > svg:first-child {display:none;}.cg-thread-controls {gap:4px;}
- .coach-context-host .cg-context-controls > button {padding:8px 10px 8px 9px;}.coach-chat-composer[data-variant="start"] .cg-mode-trigger > svg:last-child {display:none;} .cg-hero > img {width:48px;height:48px;}.cg-hero h2 {font-size:1.4375rem;}.cg-try-prompt {min-height:88px;padding:12px;}
- .cg-suggestion {gap:11px;padding:12px;}.cg-answer-choices {padding-left:14px;padding-right:14px;}
+ .coach-context-host .cg-context-controls > button {padding:8px 10px 8px 9px;}
+ .cg-answer-choices {padding-left:14px;padding-right:14px;}
  .cg-choice-icon {width:30px;height:36px;}.cg-answer-choice {gap:9px;padding:12px;}
  .coach-answer-footer {grid-template-columns:1fr;}
  .cg-earlier-answer > summary {padding:12px;gap:8px;}
@@ -481,3 +446,333 @@
 @media(prefers-reduced-motion:reduce) {:is(.app-coach,.coach-history-overlay,.cg-sheet) *,:is(.app-coach,.coach-history-overlay,.cg-sheet) *::before,:is(.app-coach,.coach-history-overlay,.cg-sheet) *::after {animation:none!important;transition:none!important;}.app-coach :is(button,summary):active,.app-coach .cg-refresh:active svg {transform:none;}}
 html[data-reduce-motion="true"] :is(.app-coach,.coach-history-overlay,.cg-sheet) *,html[data-reduce-motion="true"] :is(.app-coach,.coach-history-overlay,.cg-sheet) *::before,html[data-reduce-motion="true"] :is(.app-coach,.coach-history-overlay,.cg-sheet) *::after {animation:none!important;transition:none!important;}
 html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-reduce-motion="true"] .app-coach .cg-refresh:active svg {transform:none;}
+
+/* Tối giản (mẫu 102): Cò Vàng ở giữa, ô nhắn lớn, chọn độ dài trả lời, thẻ trò chuyện riêng tư
+   và bốn gợi ý dạng ô. Câu trả lời ngắn mở ra đủ bằng "Xem chi tiết". */
+.cg-art {display:block;width:100%;height:100%;object-fit:contain;}
+.cg-hero {display:flex;flex-direction:column;align-items:center;margin:14px 0 0;text-align:center;}
+.cg-hero > img {width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(170,120,0,.18));}
+.cg-hero h2 {margin:8px 0 0;font-size:1.8125rem;line-height:1.12;letter-spacing:-.035em;font-weight:820;}
+.cg-hero p {margin:6px 0 0;color:var(--cg-muted);font-size:.90625rem;line-height:1.45;}
+.cg-start-composer {margin:20px 0 0;}
+.coach-chat-composer[data-variant="start"] .coach-composer-input {gap:10px 6px;padding:14px 10px 10px 14px;border:0;border-radius:26px;background:var(--cg-paper);box-shadow:0 0 0 1.5px var(--cg-line),0 18px 40px rgba(17,24,39,.07);}
+.coach-chat-composer[data-variant="start"] .coach-composer-input:focus-within {box-shadow:0 0 0 2px var(--cg-accent),0 18px 40px rgba(17,24,39,.07);}
+.coach-chat-composer[data-variant="start"] .coach-composer-input textarea {min-height:52px;padding:2px 2px 6px;font-size:1rem;}
+.coach-chat-composer[data-variant="start"] .cg-data-trigger {display:none;}
+.coach-context-host .cg-context-controls > .cg-mode-trigger {min-height:40px;padding:4px 12px 4px 5px;border-radius:999px;background:var(--cg-soft);}
+.coach-context-host .cg-context-icon.has-art {width:30px;height:30px;}
+.coach-context-host .cg-mode-trigger .cg-context-copy strong {font-size:.8125rem;font-weight:700;}
+.coach-composer-input .coach-voice-button {color:var(--cg-muted);}
+.coach-composer-input .coach-send-button {width:44px;height:44px;}
+.cg-length {display:flex;align-items:center;gap:10px;margin:14px 6px 0;}
+.cg-length > span {color:var(--cg-muted);font-size:.84375rem;font-weight:650;line-height:1.4;}
+.cg-length-options {display:flex;margin-left:auto;padding:3px;border-radius:13px;background:var(--cg-soft);}
+.cg-length-options button {min-height:38px;padding:0 12px;border-radius:10px;background:transparent;color:var(--cg-muted);font-size:.8125rem!important;font-weight:700!important;line-height:1.2;}
+.cg-length-options button[aria-checked="true"] {background:var(--cg-paper);color:var(--cg-ink);box-shadow:0 2px 6px rgba(17,24,39,.08);}
+.cg-start {margin:14px 0 6px;}
+.cg-suggestions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.coach-workspace .cg-suggestions > .cg-suggestion {display:flex;align-items:center;gap:8px;min-width:0;min-height:56px;padding:8px 10px 8px 6px;border:0;border-radius:18px;background:var(--cg-soft);color:var(--cg-ink);box-shadow:none;text-align:left;}
+.coach-workspace .cg-suggestions > .cg-suggestion:not(:disabled):active {background:var(--cg-line);}
+.cg-suggestion-icon {display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--cg-tint);color:var(--cg-accent);}
+.cg-suggestion-icon.has-art {background:transparent;}
+.cg-suggestion > strong {display:-webkit-box;min-width:0;overflow:hidden;font-size:.84375rem;line-height:1.3;font-weight:680;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.cg-private-note {display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:12px 14px;border-radius:15px;background:var(--cg-private-tint);color:var(--cg-ink);font-size:.875rem;line-height:1.5;}
+.cg-private-note > svg {color:var(--cg-private);}
+.cg-private-banner {display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 14px;border-radius:14px;background:var(--cg-private);color:var(--cg-private-ink);font-size:.84375rem;line-height:1.45;font-weight:650;}
+/* Cuộc trò chuyện */
+.coach-bubble:not(:has(.cg-checklist-card)) {border-radius:22px;background:var(--cg-soft);color:var(--cg-ink);}
+.coach-turn-content > .coach-answer > .coach-answer-header {min-height:32px;}
+.coach-answer-header > strong {color:var(--cg-muted);font-size:.8125rem;font-weight:650;}
+.cg-answer-avatar,.cg-answer-avatar img {width:26px;height:26px;}
+.cg-answer-time {font-size:.8125rem;}
+.cg-short-lead {margin:10px 0 0;font-size:1.4375rem;line-height:1.3;letter-spacing:-.02em;font-weight:800;}
+.cg-short-meta {display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:8px;}
+.cg-short-tag {display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--cg-soft);color:var(--cg-muted);font-size:.75rem;line-height:1.5;font-weight:700;}
+.cg-short-more {display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;background:transparent;color:var(--cg-ink);font-size:.875rem!important;font-weight:720!important;text-decoration:underline;text-decoration-color:var(--cg-primary);text-decoration-thickness:2px;text-underline-offset:5px;}
+.cg-short-choices {display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px;}
+.cg-short-choices button {display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:44px;padding:0 14px 0 6px;border:0;border-radius:999px;background:var(--cg-paper);box-shadow:0 0 0 1px var(--cg-line);color:var(--cg-ink);font-size:.84375rem!important;font-weight:680!important;line-height:1.3;text-align:left;}
+.cg-short-choices button > svg {margin-left:6px;color:var(--cg-accent);}
+.cg-short-choices button > img {flex:none;width:30px;height:30px;}
+.cg-short-choices button.is-first {background:var(--cg-strong);color:var(--cg-strong-ink);box-shadow:none;}
+.coach-answer.is-short > .coach-answer-text {padding-top:12px;}
+.coach-answer.is-long .cg-answer-choices > .cg-answer-choice .cg-choice-note {position:static;width:auto;height:auto;margin-top:2px;overflow:visible;clip:auto;white-space:normal;font-size:.875rem;}
+.cg-answer-acts {display:flex;gap:2px;margin:2px 0 0 -10px;}
+.cg-answer-acts .coach-copy-action {color:var(--cg-muted);background:transparent;}
+.cg-follow-ups {margin-top:8px;}
+.coach-workspace .cg-follow-ups button {border:1px solid var(--cg-line);border-radius:999px;background:transparent;box-shadow:none;font-weight:650;}
+.coach-chat-composer[data-variant="chat"] .coach-context-host {display:none;}
+.coach-chat-composer[data-variant="chat"] .coach-composer-input {grid-template-columns:minmax(0,1fr) 44px 44px;grid-template-areas:"text mic send";padding:6px 6px 6px 16px;border:0;border-radius:999px;background:var(--cg-paper);box-shadow:0 0 0 1.5px var(--cg-line),0 10px 24px rgba(17,24,39,.06);}
+.coach-chat-composer[data-variant="chat"] .coach-composer-input:focus-within {box-shadow:0 0 0 2px var(--cg-accent),0 10px 24px rgba(17,24,39,.06);}
+[data-coach-private="true"] .coach-chat-composer .coach-composer-input {box-shadow:0 0 0 2px var(--cg-private),0 10px 24px rgba(17,24,39,.06);}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-hero > img {filter:drop-shadow(0 0 30px rgba(255,210,63,.22));}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-length-options button[aria-checked="true"] {background:#323a4b;box-shadow:none;}
+@media(max-width:380px) {
+ .cg-hero > img {width:112px;height:112px;}.cg-hero h2 {font-size:1.625rem;}
+ .cg-length {flex-wrap:wrap;gap:6px;}.cg-length-options {margin-left:0;}
+ .cg-length-options button {padding:0 10px;}
+}
+@media(max-height:700px) {
+ .cg-hero > img {width:96px;height:96px;}.cg-hero {margin-top:4px;}.cg-start-composer {margin-top:14px;}
+}
+.cg-choice-icon.has-art {background:transparent;}
+/* Khớp mẫu 70: thanh công cụ nền xám nhạt, ô nhắn có + và mic cạnh nút cách hỗ trợ,
+   lựa chọn là các dòng phẳng có chữ Chọn/Mở gạch chân vàng, có nút Hữu ích. */
+.app-coach .cg-tools-trigger,.app-coach .cg-thread-controls button:not(.cg-new-thread) {border-color:transparent;background:var(--cg-soft);box-shadow:none;}
+.coach-chat-composer[data-variant="start"] .coach-composer-input {grid-template-columns:auto 44px minmax(0,1fr) 44px;grid-template-areas:"text text text text" "ctx mic . send";}
+.coach-context-host .cg-context-controls {align-items:center;gap:4px;}
+.cg-add-trigger {display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--cg-muted);}
+.coach-composer-input .coach-voice-button {border-radius:50%;}
+.cg-add-panel {display:grid;gap:8px;}
+.cg-add-panel > button {display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px 10px 10px;border:1px solid var(--cg-line);border-radius:18px;background:var(--cg-paper);color:var(--cg-ink);text-align:left;}
+.cg-add-panel > button > span:nth-child(2) {flex:1;min-width:0;}
+.cg-add-panel strong {display:block;font-size:.9375rem;line-height:1.4;}
+.cg-add-panel small {display:block;margin-top:2px;color:var(--cg-muted);font-size:.84375rem;line-height:1.45;}
+.cg-add-panel > button > svg:last-child {color:var(--cg-muted);}
+.cg-add-icon {display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:var(--cg-soft);color:var(--cg-accent);}
+.cg-add-panel .cg-private-note {margin:0;}
+.coach-workspace .cg-suggestions > .cg-suggestion {min-height:52px;padding:8px 10px 8px 6px;}
+.cg-suggestion-icon {width:36px;height:36px;}
+.cg-suggestion > strong {font-size:.84375rem;font-weight:650;}
+/* Câu trả lời */
+.coach-turn-content > .coach-answer > .cg-answer-title {padding-top:10px;font-size:1.375rem;line-height:1.25;letter-spacing:-.02em;font-weight:800;}
+.coach-turn-content > .coach-answer > .coach-answer-text {padding:6px 0 10px;font-size:.96875rem;line-height:1.65;color:var(--cg-ink);}
+.coach-turn-content > .coach-answer > .cg-answer-choices {padding:0 0 4px;}
+.cg-answer-choices > :is(.cg-answer-choice,.cg-record-choice) {border:0!important;border-radius:0!important;background:transparent!important;}
+.cg-answer-choices > :is(.cg-answer-choice,.cg-record-choice) + :is(.cg-answer-choice,.cg-record-choice) {margin-top:0;border-top:1px solid var(--cg-line)!important;}
+.cg-answer-choices > .cg-answer-choice {gap:12px;padding:12px 0!important;}
+.cg-record-choice .cg-answer-choice {padding:12px 0;}
+.cg-record-choice .cg-choice-actions {padding:0 0 12px 54px;}
+.cg-choice-icon,.cg-choice-icon.has-art {width:42px;height:42px;border-radius:12px;}
+.cg-answer-choices > .cg-answer-choice .cg-choice-meta {font-size:.75rem;font-weight:650;}
+.cg-answer-choices > .cg-answer-choice .cg-choice-copy strong {font-size:.9375rem;font-weight:680;}
+.cg-choice-pill {padding:6px 0;border-radius:0;background:transparent;color:var(--cg-ink);font-size:.875rem;font-weight:720;text-decoration:underline;text-decoration-color:var(--cg-primary);text-decoration-thickness:2px;text-underline-offset:4px;}
+.coach-answer.is-long .cg-answer-choices > .cg-answer-choice {align-items:flex-start;}
+.coach-answer.is-long .cg-answer-choices > .cg-answer-choice .cg-choice-pill {align-self:flex-start;margin-top:14px;}
+.coach-answer-footer {margin-top:6px;}
+.coach-open-action.is-link {justify-content:flex-start;min-height:44px;padding:0;border-radius:0;background:transparent;color:var(--cg-ink);font-size:.875rem!important;text-decoration:underline;text-decoration-color:var(--cg-primary);text-decoration-thickness:2px;text-underline-offset:5px;}
+.coach-turn-content > .coach-answer > .cg-answer-sources {margin-top:4px;}
+.cg-answer-acts {margin-top:6px;}
+.cg-answer-acts .coach-copy-action {width:40px;height:40px;border-radius:12px;}
+.cg-like[aria-pressed="true"] {color:#d9485f!important;}
+.cg-short-lead {font-size:1.4375rem;line-height:1.3;}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-like[aria-pressed="true"] {color:#ff8fa3!important;}
+@media(max-width:360px) {.cg-record-choice .cg-choice-actions {padding-left:0;}}
+.app-coach .cg-tools-trigger svg {color:var(--cg-ink);}
+.coach-context-host .cg-context-controls > .cg-add-trigger {width:40px;min-height:40px;height:40px;padding:0;border-radius:50%;background:transparent;}
+
+/* Bảng màu riêng của Cò Vàng theo đúng mẫu 70 (sáng) và mẫu 72 (tối).
+   app-foundations.css được nạp sau file này và gán --cg-* sang màu kính chung của hệ thống
+   (nền trong suốt pha xanh, viền trắng, bóng đổ), làm trang lệch tông so với mẫu.
+   Các bộ chọn dưới đây cụ thể hơn (lặp .app-coach) nên luôn thắng lớp đó, ở cả giao diện sáng và tối. */
+:root .iphone-shell .mini-app-screen.app-coach.app-coach,
+:root .iphone-shell .mini-app-screen.app-coach .coach-workspace,
+:root .iphone-shell :is(.cg-sheet,.coach-history-overlay) {
+ --cv-page:#ffffff;--cv-paper:#ffffff;--cv-soft:#f4f4f6;--cv-soft-strong:#e9e9ee;--cv-line:#e7e7ec;
+ --cv-ink:#111827;--cv-muted:#545b6b;--cv-yellow:#ffd23f;--cv-yellow-ink:#111827;--cv-strong:#111827;--cv-strong-ink:#ffffff;
+ --ink:var(--cv-ink);--ink-secondary:var(--cv-muted);--yellow:var(--cv-yellow);
+ --cg-ink:var(--cv-ink);--cg-muted:var(--cv-muted);--cg-line:var(--cv-line);--cg-surface:var(--cv-paper);--cg-paper:var(--cv-paper);--cg-soft:var(--cv-soft);
+ --cg-primary:var(--cv-yellow);--cg-primary-ink:var(--cv-yellow-ink);--cg-strong:var(--cv-strong);--cg-strong-ink:var(--cv-strong-ink);
+ --cg-accent:#7a5a00;--cg-tint:#fff3c4;--cg-selected:#fff6d6;--cg-rim:transparent;--cg-shadow:0 10px 24px rgba(17,24,39,.06);
+ --cg-bubble:var(--cv-soft);--cg-bubble-ink:var(--cv-ink);
+ --cg-private:#2e2a52;--cg-private-ink:#ffffff;--cg-private-tint:#f3f2fb;
+ --app-edge:var(--cv-line);--app-line:var(--cv-line);--app-shadow:none;
+}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach,
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .coach-workspace,
+:root .iphone-shell[data-theme="dark"] :is(.cg-sheet,.coach-history-overlay) {
+ --cv-page:#0e1116;--cv-paper:#171b22;--cv-soft:#1d222b;--cv-soft-strong:#262c37;--cv-line:rgba(255,255,255,.09);
+ --cv-ink:#f2f3f5;--cv-muted:#a4abb8;--cv-yellow:#ffd23f;--cv-yellow-ink:#141414;--cv-strong:#ffd23f;--cv-strong-ink:#141414;
+ --cg-accent:#ffd76a;--cg-tint:#3a3320;--cg-selected:#2f2a1c;--cg-shadow:0 10px 24px rgba(0,0,0,.3);
+ --cg-private:#4b4590;--cg-private-ink:#ffffff;--cg-private-tint:#22203a;
+}
+:root .iphone-shell .mini-app-screen.app-coach {background:var(--cv-page);color:var(--cv-ink);}
+:root .iphone-shell .mini-app-screen.app-coach::before {background:color-mix(in srgb,var(--cv-page) 94%,transparent);}
+:root .iphone-shell .mini-app-screen.app-coach .mini-app-header {border-bottom-color:transparent;}
+:root .iphone-shell .mini-app-screen.app-coach .cg-sheet,:root .iphone-shell .cg-sheet.life-editor {background:var(--cv-paper);color:var(--cv-ink);}
+:root .iphone-shell .mini-app-screen.app-coach :is(.cg-suggestion,.cg-earlier-answer) {border-color:var(--cv-line);box-shadow:none;}
+:root .iphone-shell .mini-app-screen.app-coach .coach-workspace .cg-suggestions > .cg-suggestion {border-radius:18px;}
+:root .iphone-shell .mini-app-screen.app-coach .cg-earlier-answer {border-radius:20px;background:var(--cv-paper);}
+:root .iphone-shell .mini-app-screen.app-coach .coach-turn-content > .coach-answer {border:0;border-radius:0;background:transparent;box-shadow:none;}
+:root .iphone-shell .mini-app-screen.app-coach .coach-send-button,:root .iphone-shell .mini-app-screen.app-coach .coach-open-action:not(.is-link) {box-shadow:none;}
+:root .iphone-shell .mini-app-screen.app-coach .coach-chat-composer[data-variant="start"] .coach-composer-input:focus-within,
+:root .iphone-shell .mini-app-screen.app-coach .coach-chat-composer[data-variant="chat"] .coach-composer-input:focus-within {box-shadow:0 0 0 2px var(--cv-ink),0 10px 24px rgba(17,24,39,.06);}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .coach-chat-composer .coach-composer-input:focus-within {box-shadow:0 0 0 2px var(--cv-muted),0 10px 24px rgba(0,0,0,.3);}
+:root .iphone-shell .mini-app-screen.app-coach[data-coach-private="true"] .coach-chat-composer .coach-composer-input {box-shadow:0 0 0 2px var(--cg-private),0 10px 24px rgba(17,24,39,.06);}
+:root .iphone-shell .mini-app-screen.app-coach .cg-length-options button[aria-checked="true"] {background:var(--cv-paper);color:var(--cv-ink);}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-length-options button[aria-checked="true"] {background:var(--cv-soft-strong);box-shadow:none;}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-hero {background:radial-gradient(circle at 50% 70px,rgba(255,210,63,.16),rgba(255,210,63,0) 160px);}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-hero > img {filter:drop-shadow(0 0 34px rgba(255,210,63,.35));}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-short-choices button.is-first {background:var(--cv-yellow);color:var(--cv-yellow-ink);}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-tools-trigger,:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-thread-controls button:not(.cg-new-thread) {background:var(--cv-paper);box-shadow:0 0 0 1px var(--cv-line);}
+
+/* Nút gửi giữ màu rõ khi chưa nhập (giống mẫu); trạng thái chưa gửi được báo qua aria-disabled. */
+:root .iphone-shell .mini-app-screen.app-coach .coach-composer-input .coach-send-button:disabled {opacity:1;}
+:root .iphone-shell .mini-app-screen.app-coach .coach-composer-input .coach-send-button:disabled svg {opacity:1;}
+/* Trò chuyện riêng tư: nút khoá nhỏ cạnh Lịch sử và Chat mới. */
+.app-coach .cg-thread-controls .cg-private-toggle {color:var(--cg-ink);}
+:root .iphone-shell .mini-app-screen.app-coach .cg-thread-controls .cg-private-toggle[aria-pressed="true"] {background:var(--cg-private);color:var(--cg-private-ink);box-shadow:none;}
+.cg-private-hint {display:inline-flex!important;align-items:center;gap:6px;margin:10px 0 0!important;padding:5px 12px;border-radius:999px;background:var(--cg-private-tint);color:var(--cg-ink)!important;font-size:.8125rem!important;font-weight:650;line-height:1.4;}
+.cg-private-hint > svg {flex:none;color:var(--cg-private);}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-private-hint > svg {color:#b9b2ff;}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-thread-controls button.cg-private-toggle[aria-pressed="true"] {background:var(--cg-private);color:var(--cg-private-ink);box-shadow:none;}
+
+/* Đính kèm bản ghi (mẫu 123): Công cụ chọn mục cụ thể cho câu hỏi. */
+.cg-attach-panel {display:flex;flex-direction:column;gap:12px;}
+.cg-attach-panel .cg-sheet-caption {margin:0;}
+.cg-attach-tabs {display:flex;gap:8px;margin:0;padding:2px 0 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;}
+.cg-attach-tabs::-webkit-scrollbar {display:none;}
+.cg-attach-tabs button {position:relative;display:inline-flex;align-items:center;gap:7px;flex:none;min-height:46px;padding:0 16px 0 8px;border:0;border-radius:999px;background:var(--cv-soft);color:var(--cv-ink);font-size:.96875rem;font-weight:700;}
+.cg-attach-tabs button[aria-selected="true"] {background:var(--cv-strong);color:var(--cv-strong-ink);}
+.cg-attach-tabs .cg-art {flex:none;width:30px;height:30px;}
+.cg-attach-tabs button i {display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--cv-yellow);color:#111827;box-shadow:0 0 0 2px var(--cv-strong-ink);font-style:normal;font-size:.75rem;font-weight:800;}
+.cg-attach-list ul {margin:0;padding:0;list-style:none;}
+.cg-attach-list li + li {border-top:1px solid var(--cv-line);}
+.cg-attach-list li button {display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 2px;border:0;background:transparent;color:var(--cv-ink);text-align:left;}
+.cg-attach-list li button:disabled {opacity:.45;}
+.cg-attach-check {display:grid;place-items:center;flex:none;width:26px;height:26px;border:2px solid #8b909c;border-radius:8px;color:#fff;}
+.cg-attach-list button[aria-checked="true"] .cg-attach-check {border-color:var(--cv-strong);background:var(--cv-strong);color:var(--cv-strong-ink);}
+.cg-attach-copy {flex:1;min-width:0;}
+.cg-attach-copy strong {display:block;font-size:1rem;line-height:1.4;font-weight:750;overflow-wrap:anywhere;}
+.cg-attach-copy small {display:block;margin-top:1px;color:var(--cv-muted);font-size:.875rem;line-height:1.45;}
+.cg-attach-list li button > b {flex:none;max-width:42%;font-size:.96875rem;font-weight:780;text-align:right;font-variant-numeric:tabular-nums;}
+.cg-attach-empty {display:grid;justify-items:start;gap:10px;padding:18px 2px 6px;}
+.cg-attach-empty p,.cg-attach-more {margin:0;color:var(--cv-muted);font-size:.9375rem;line-height:1.55;}
+.cg-attach-empty button,.cg-attach-tools {min-height:44px;padding:0;border:0;background:none;color:var(--cv-ink);font-size:.9375rem;font-weight:700;text-decoration:underline;text-decoration-color:var(--cv-yellow);text-decoration-thickness:3px;text-underline-offset:5px;}
+.cg-attach-more {padding-top:8px;font-size:.84375rem;}
+.cg-attach-foot {position:sticky;bottom:-1px;display:grid;justify-items:center;gap:4px;margin:4px -2px 0;padding:10px 2px 2px;background:var(--cv-paper);}
+.cg-attach-limit {margin:0;color:var(--cv-muted);font-size:.84375rem;}
+.cg-attach-submit {width:100%;min-height:56px;border:0;border-radius:18px;background:var(--cv-strong);color:var(--cv-strong-ink);font-size:1.0625rem;font-weight:780;}
+.cg-sheet .cg-attach-submit:disabled {opacity:.4;}
+
+.cg-attached {display:flex;align-items:center;gap:12px;min-width:0;padding:10px 14px 10px 10px;border:1px solid var(--cv-line);border-radius:18px;background:var(--cv-paper);color:var(--cv-ink);}
+.cg-attached-art {display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--cv-soft);}
+.cg-attached-art .cg-art {width:40px;height:40px;object-fit:contain;}
+.cg-attached-copy {flex:1;min-width:0;}
+.cg-attached-copy small {display:block;color:var(--cv-muted);font-size:.8125rem;line-height:1.4;}
+.cg-attached-copy strong {display:block;font-size:.96875rem;line-height:1.35;font-weight:760;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cg-attached-value {flex:none;font-size:.96875rem;font-weight:800;font-variant-numeric:tabular-nums;}
+.cg-attached-remove {display:grid;place-items:center;flex:none;width:36px;height:36px;margin-right:-6px;border:0;border-radius:999px;background:var(--cv-soft);color:var(--cv-ink);}
+.coach-turn.user .cg-attached-list {display:grid;justify-items:end;gap:6px;width:100%;margin:2px 0 6px;}
+.coach-turn.user .cg-attached {width:min(100%,312px);}
+.cg-composer-attached {display:grid;gap:6px;margin:0 0 8px;}
+.cg-composer-attached .cg-attached {padding:6px 10px 6px 6px;border-radius:16px;}
+.cg-composer-attached .cg-attached-art {width:36px;height:36px;border-radius:10px;}
+.cg-composer-attached .cg-attached-art .cg-art {width:32px;height:32px;}
+.coach-chat-composer[data-variant="chat"] .cg-composer-attached {margin:0 4px 8px;}
+
+/* Công cụ (mẫu 124): liên quan đến chuyện này, làm ngay trong trò chuyện, công cụ khác. */
+.cg-hub {display:grid;align-content:start;gap:18px;}
+.cg-tools-sheet .cg-hub {flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px;}
+.cg-sheet .cg-hub-search {display:flex;margin:0;font-weight:400;}
+.cg-sheet .cg-hub-search input:focus-visible {outline:none;}
+.cg-sheet .cg-hub-search input {margin:0;padding:0;border:0;border-radius:0;min-height:50px;box-shadow:none;background:transparent;font-weight:400;}
+.cg-hub .cg-sheet-caption {margin:0;}
+.cg-hub-section {display:grid;gap:10px;}
+.cg-hub-section h4 {margin:0;font-size:1rem;line-height:1.4;font-weight:780;color:var(--cv-ink);}
+.cg-hub-related {display:grid;gap:10px;}
+.cg-hub-card {display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 12px 12px 10px;border-radius:20px;background:var(--cv-soft);}
+.cg-hub-art {display:grid;place-items:center;flex:none;width:52px;height:52px;}
+.cg-hub-art .cg-art {width:52px;height:52px;}
+.cg-hub-art.is-small,.cg-hub-art.is-small .cg-art {width:38px;height:38px;}
+.cg-hub-copy {flex:1;min-width:0;}
+.cg-hub-copy strong {display:block;font-size:1.03125rem;line-height:1.35;font-weight:780;color:var(--cv-ink);}
+.cg-hub-copy small {display:-webkit-box;margin-top:2px;overflow:hidden;color:var(--cv-muted);font-size:.875rem;line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.cg-hub-card > button,.cg-hub-ask {flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--cv-strong);color:var(--cv-strong-ink);font-size:.9375rem;font-weight:780;}
+.cg-hub-quick {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.cg-hub-quick button {display:grid;justify-items:center;align-content:center;gap:6px;min-height:100px;padding:10px 2px;letter-spacing:-.01em;border:0;border-radius:18px;background:var(--cv-soft);color:var(--cv-ink);font-size:.90625rem;font-weight:760;line-height:1.3;text-align:center;}
+.cg-hub-quick .cg-art {width:46px;height:46px;}
+.cg-hub-search {display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:16px;background:var(--cv-soft);color:var(--cv-muted);}
+.cg-hub-search input {flex:1;min-width:0;height:50px;border:0;background:transparent;color:var(--cv-ink);font:inherit;font-size:1rem;outline:none;}
+.cg-hub-search input::placeholder {color:var(--cv-muted);opacity:1;}
+.cg-hub-search:focus-within {box-shadow:0 0 0 2px var(--cv-ink);}
+.cg-hub-results {display:grid;}
+.cg-hub-row {display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0;}
+.cg-hub-row + .cg-hub-row {border-top:1px solid var(--cv-line);}
+.cg-hub-ask {min-height:40px;padding:0 14px;}
+.cg-hub-open {flex:none;min-width:44px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--cv-ink);font-size:.9375rem;font-weight:700;text-decoration:underline;text-decoration-color:var(--cv-yellow);text-decoration-thickness:3px;text-underline-offset:5px;}
+.cg-hub-all {display:inline-flex;align-items:center;justify-content:center;gap:8px;justify-self:center;min-height:48px;padding:0 8px;border:0;background:none;color:var(--cv-ink);font-size:1rem;font-weight:760;}
+.cg-hub-all span {text-decoration:underline;text-decoration-color:var(--cv-yellow);text-decoration-thickness:3px;text-underline-offset:6px;}
+.cg-quick-chip,.cg-turn-tool {display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 6px 0 8px;border:1px solid color-mix(in srgb,var(--cv-yellow) 55%,transparent);border-radius:14px;background:var(--cg-tint);color:var(--cv-ink);font-size:.9375rem;font-weight:780;}
+.cg-quick-chip .cg-art,.cg-turn-tool .cg-art {width:26px;height:26px;}
+.cg-quick-chip {justify-self:start;margin:0 0 8px;}
+.coach-chat-composer[data-variant="chat"] .cg-quick-chip {margin:0 4px 8px;}
+.cg-quick-chip button {display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:var(--cv-ink);}
+.cg-turn-tool {display:flex;width:fit-content;margin:2px 0 6px auto;padding-right:12px;}
+
+/* Bản chuẩn bị trong trò chuyện (mẫu 121): thẻ có đầu vàng nhạt, dòng Ngày/Giờ/Nhắc lại sửa ngay, nút Lưu và Sửa. */
+.cg-draft-lead {margin-bottom:2px;}
+.coach-turn-content > .coach-answer > .quick-preparation-preview.quick-draft-card-wrap,.quick-preparation-preview.quick-draft-card-wrap {display:grid;gap:12px;padding:14px 0 6px;}
+.quick-draft-card {overflow:hidden;border:1px solid var(--cv-line,var(--cg-line));border-radius:22px;background:var(--cv-paper,var(--cg-paper));color:var(--cv-ink,var(--cg-ink));box-shadow:0 10px 24px rgba(17,24,39,.05);}
+.quick-draft-head {display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid var(--cv-line,var(--cg-line));background:#fff8dc;}
+.quick-draft-head img {flex:none;width:56px;height:56px;object-fit:contain;}
+.quick-draft-head > span {min-width:0;}
+.quick-draft-head .quick-eyebrow {display:flex;align-items:center;gap:5px;margin:0 0 2px;color:#6f5200;font-size:.875rem;line-height:1.4;font-weight:760;letter-spacing:0;text-transform:none;}
+.quick-draft-card[data-saved] .quick-draft-head {background:#ecf8f1;}
+.quick-draft-card[data-saved] .quick-draft-head .quick-eyebrow {color:#17663f;}
+.quick-draft-head strong {display:block;font-size:1.1875rem;line-height:1.35;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere;}
+.quick-draft-row {position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;min-height:62px;padding:10px 18px;border-bottom:1px solid var(--cv-line,var(--cg-line));}
+.quick-draft-label {color:var(--cv-muted,var(--cg-muted));font-size:1rem;line-height:1.4;}
+.quick-draft-value {display:inline-flex;align-items:center;gap:8px;font-size:1.0625rem;line-height:1.4;}
+.quick-draft-value strong {font-weight:780;font-variant-numeric:tabular-nums;}
+.quick-draft-value svg {color:var(--cv-muted,var(--cg-muted));}
+.quick-draft-native {position:absolute;inset:0;z-index:1;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none;}
+.quick-draft-row:focus-within {box-shadow:inset 0 0 0 2px var(--cg-accent);}
+.quick-draft-row .quick-field-error {flex-basis:100%;text-align:right;}
+.quick-draft-items {margin:0;padding:4px 18px;list-style:none;border-bottom:1px solid var(--cv-line,var(--cg-line));}
+.quick-draft-items li {display:flex;align-items:center;min-height:46px;font-size:1rem;font-weight:700;}
+.quick-draft-items li + li {border-top:1px solid var(--cv-line,var(--cg-line));}
+.quick-draft-items li.is-more {color:var(--cv-muted,var(--cg-muted));font-weight:500;}
+.quick-draft-text {margin:0;padding:16px 18px;border-bottom:1px solid var(--cv-line,var(--cg-line));font-size:1rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;}
+.quick-draft-card .quick-error,.quick-draft-card .life-save-status {margin:12px 18px 0;}
+.quick-draft-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 18px;}
+.quick-draft-primary,.quick-draft-edit {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 12px;border-radius:18px;font-size:1.0625rem;font-weight:780;line-height:1.25;text-align:center;}
+.quick-draft-primary {border:0;background:var(--cv-strong,var(--cg-strong));color:var(--cv-strong-ink,var(--cg-strong-ink));}
+.quick-draft-primary.is-quiet {grid-column:1/-1;background:var(--cv-soft,var(--cg-soft));color:var(--cv-ink,var(--cg-ink));}
+.quick-draft-edit {border:1px solid var(--cv-line,var(--cg-line));background:var(--cv-paper,var(--cg-paper));color:var(--cv-ink,var(--cg-ink));}
+.quick-draft-card button:disabled {opacity:.45;}
+.quick-draft-note {display:flex;align-items:flex-start;gap:8px;margin:0;color:var(--cv-muted,var(--cg-muted));font-size:.9375rem;line-height:1.55;}
+.quick-draft-note svg {flex:none;margin-top:3px;}
+.quick-draft-card-wrap .quick-receipt {margin:0;}
+:root .iphone-shell[data-theme="dark"] .quick-draft-card {box-shadow:none;}
+:root .iphone-shell[data-theme="dark"] .quick-draft-head {background:#2a2515;}
+:root .iphone-shell[data-theme="dark"] .quick-draft-head .quick-eyebrow {color:#ffd76a;}
+:root .iphone-shell[data-theme="dark"] .quick-draft-card[data-saved] .quick-draft-head {background:#16291f;}
+:root .iphone-shell[data-theme="dark"] .quick-draft-card[data-saved] .quick-draft-head .quick-eyebrow {color:#8fdcb4;}
+:root .iphone-shell .quick-draft-card .quick-draft-actions button {font-family:inherit;font-size:1.0625rem;font-weight:780;letter-spacing:-.005em;}
+
+/* Tất cả công cụ: cùng kiểu với Công cụ (mẫu 124). */
+.cg-apps-sheet .cg-all-tools {display:grid;grid-auto-rows:max-content;align-content:start;gap:14px;}
+.cg-all-tools .cg-sheet-caption {margin:0;}
+.cg-all-groups {display:flex;gap:8px;margin:0;padding:2px 0 4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;}
+.cg-all-groups::-webkit-scrollbar {display:none;}
+.cg-all-groups button {flex:none;min-height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--cv-soft);color:var(--cv-ink);font-size:.9375rem;font-weight:700;}
+.cg-all-groups button[aria-pressed="true"] {background:var(--cv-strong);color:var(--cv-strong-ink);}
+.cg-all-tools .cg-connections-summary {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;color:var(--cv-muted);font-size:.875rem;}
+.cg-all-tools .cg-connections-summary button {min-height:40px;padding:0;border:0;background:none;color:var(--cv-ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--cv-yellow);text-decoration-thickness:3px;text-underline-offset:5px;}
+.cg-apps-sheet .cg-all-tools .cg-app-results {display:grid;gap:16px;max-height:none;overflow:visible;padding:0;}
+.cg-all-tools .cg-app-group {display:grid;gap:4px;margin:0;}
+.cg-all-tools .cg-app-group h4 {position:static;background:none;display:flex;align-items:center;gap:8px;margin:0 0 2px;color:var(--cv-ink);font-size:1rem;line-height:1.4;font-weight:780;letter-spacing:0;text-transform:none;}
+.cg-all-tools .cg-app-group h4 span {display:grid;place-items:center;min-width:24px;height:22px;padding:0 6px;border-radius:999px;background:var(--cv-soft);color:var(--cv-muted);font-size:.75rem;font-weight:760;}
+.cg-all-list {display:grid;padding:2px 14px;border-radius:20px;background:var(--cv-soft);}
+.cg-all-row + .cg-all-row {border-top:1px solid var(--cv-line);}
+.cg-all-row .cg-hub-art.is-small {display:grid;place-items:center;color:var(--cv-ink);}
+.cg-all-row .cg-app-state {display:inline-flex;align-items:center;gap:4px;margin-top:3px;color:var(--cv-muted);font-size:.8125rem;font-weight:700;}
+.cg-hub-open.is-only {min-width:56px;}
+:root .iphone-shell[data-theme="dark"] .cg-all-list {background:var(--cv-soft);}
+
+/* Cuộn dọc không trượt ngang trên iPhone; hàng nút nhóm vẫn vuốt ngang được. */
+.cg-apps-sheet .cg-all-tools,.cg-tools-sheet .cg-hub,.cg-attach-sheet .cg-attach-panel {overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;}
+.cg-all-tools > *,.cg-hub > *,.cg-all-list,.cg-hub-row {min-width:0;max-width:100%;}
+.cg-hub-row > button {flex:none;}
+
+/* Đề xuất trong Đính kèm vào câu hỏi: nhãn nhỏ, đứng sau các mục bạn đã lưu. */
+.cg-suggested-tag {display:inline-flex;align-items:center;gap:4px;flex:none;min-height:24px;padding:0 8px 0 7px;border:1px solid #e1e3e8;border-radius:8px;background:#f6f7f9;color:#4a5160;font-size:.75rem;line-height:1;font-style:normal;font-weight:680;letter-spacing:.01em;}
+.cg-suggested-tag svg {flex:none;color:#b98500;}
+:root .iphone-shell[data-theme="dark"] .cg-suggested-tag {border-color:rgba(255,255,255,.12);background:#1f242d;color:#c6cbd4;}
+:root .iphone-shell[data-theme="dark"] .cg-suggested-tag svg {color:#ffd23f;}
+.cg-attach-list ul + ul.cg-attach-suggestions,.cg-attach-list .cg-attach-more + ul.cg-attach-suggestions {border-top:1px solid var(--cv-line);}
+.cg-attach-list .cg-attach-empty {padding:10px 2px 4px;}
+.cg-attach-list .cg-attach-empty p {font-size:.9375rem;}
+.cg-attach-open {min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--cv-ink);font-size:.9375rem;font-weight:700;text-decoration:underline;text-decoration-color:var(--cv-yellow);text-decoration-thickness:3px;text-underline-offset:5px;}
+.cg-attached .cg-suggested-tag {margin-left:2px;}
+.cg-attached-copy strong {display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical;}

@@ -57,3 +57,28 @@ test('history drops unsafe actions and rejects invalid account records',()=>{
  assert.equal(validCoachHistoryRecord(invalid),false);
  assert.equal(normalizeRecords({[COACH_HISTORY_KEY]:JSON.stringify(invalid)})[COACH_HISTORY_KEY],undefined);
 });
+
+test('the chosen answer length is kept with the history and survives new turns',()=>{
+ const base={conversations:[],activeId:null,drafts:{}};
+ for(const answerLength of ['short','medium','long'])assert.equal(validCoachHistoryRecord({...base,answerLength}),true,answerLength);
+ assert.equal(validCoachHistoryRecord({...base,answerLength:'huge'}),false);
+ const restored=restoreCoachHistory(JSON.stringify({...base,answerLength:'long'}));
+ assert.equal(restored.answerLength,'long');
+ assert.equal(restoreCoachHistory(JSON.stringify({...base,answerLength:'huge'})).answerLength,undefined,'An unknown value is dropped, not trusted');
+ const next=appendCoachTurn({...base,answerLength:'short'},'coach-1',{id:2,role:'user',text:'Lúc này nên chọn gì?'},{id:3,role:'assistant',text:'Chọn một điều thôi.'},10);
+ assert.equal(next.answerLength,'short');
+ assert.equal(validCoachHistoryRecord(next),true);
+});
+
+test('an answer can be marked helpful and the mark is kept in the saved history',async()=>{
+ const {toggleCoachLike}=await import('../lib/coach-history.mjs');
+ const start=appendCoachTurn({conversations:[],activeId:null,drafts:{}},'coach-1',{id:2,role:'user',text:'Hỏi'},{id:3,role:'assistant',text:'Đáp.'},10);
+ const liked=toggleCoachLike(start,'coach-1',3);
+ assert.equal(liked.conversations[0].messages.at(-1).liked,true);
+ assert.equal(validCoachHistoryRecord(liked),true);
+ assert.equal(restoreCoachHistory(JSON.stringify(liked)).conversations[0].messages.at(-1).liked,true);
+ assert.equal(toggleCoachLike(liked,'coach-1',3).conversations[0].messages.at(-1).liked,undefined,'A second tap removes the mark');
+ assert.equal(toggleCoachLike(start,'coach-1',2),start,'Your own message cannot be marked');
+ const bad=structuredClone(liked);bad.conversations[0].messages[1].liked=true;
+ assert.equal(validCoachHistoryRecord(bad),false);
+});
