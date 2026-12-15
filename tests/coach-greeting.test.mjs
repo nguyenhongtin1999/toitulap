@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {coachGreeting,coachDayLabel} from '../lib/coach-greeting.mjs';
+import {coachTryPrompts} from '../lib/coach-start.mjs';
+
+test('Cò Vàng greets by the local hour', () => {
+  const cases = [['04:00','Chào buổi sáng'],['06:09','Chào buổi sáng'],['11:00','Chào buổi trưa'],['13:00','Chào buổi chiều'],['17:59','Chào buổi chiều'],['18:00','Chào buổi tối'],['22:00','Khuya rồi, nghỉ sớm nhé'],['03:59','Khuya rồi, nghỉ sớm nhé']];
+  for (const [time,greeting] of cases) assert.equal(coachGreeting(time),greeting,time);
+  for (const time of ['', 'abc', '25:00', undefined]) assert.equal(coachGreeting(time),'Chào bạn');
+});
+
+test('Day label is written in Vietnamese', () => {
+  assert.equal(coachDayLabel('2026-12-15'),'Thứ ba, 15/12');
+  assert.equal(coachDayLabel('2026-12-20'),'Chủ nhật, 20/12');
+  assert.equal(coachDayLabel('2026-02-30'),'');
+  assert.equal(coachDayLabel(''),'');
+});
+
+test('Example questions favour tools with saved records and skip shown suggestions', () => {
+  const none = coachTryPrompts({sources:[]},[]);
+  assert.equal(none.length,4);
+  assert.equal(new Set(none).size,4);
+  const withMoney = coachTryPrompts({sources:[{id:'money',state:'ready'}]},[]);
+  assert.equal(withMoney[0],'Xem tiền và khoản chi cần chú ý');
+  const skipped = coachTryPrompts({sources:[]},[{id:'x',title:'Lúc này nên chọn gì?',prompt:'Lúc này nên chọn gì?',sourceIds:[]}]);
+  assert.ok(!skipped.includes('Lúc này nên chọn gì?'));
+  assert.equal(coachTryPrompts({sources:[]},[],2).length,2);
+});

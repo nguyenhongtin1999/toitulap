@@ -2,24 +2,27 @@
 import {homeAppActionLabel} from '../lib/app-names.mjs';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,UtensilsCrossed,WalletCards,Sparkles,Settings,type LucideIcon} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,ChevronRight,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,Utensils,WalletCards,Sparkle,Settings,type LucideIcon} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {ChecklistChatCard} from './checklist-chat-card';
 import {ASSISTANT_APPS,ASSISTANT_GROUPS,ASSISTANT_MODES,ASSISTANT_SCOPES,assistantApp} from '../lib/assistant-catalog.mjs';
 import {assistantSuggestions} from '../lib/assistant-context.mjs';
 import {assistantRecordSelection,assistantThreadContext} from '../lib/assistant-conversation.mjs';
 import {coachToolGroups,coachToolStatus} from '../lib/coach-tools.mjs';
-import {coachStartSuggestions} from '../lib/coach-start.mjs';
+import {coachStartSuggestions,coachTryPrompts} from '../lib/coach-start.mjs';
+import {coachDayLabel,coachGreeting} from '../lib/coach-greeting.mjs';
 import {coachSourceReferences} from '../lib/coach-sources.mjs';
 import type {AssistantAction,AssistantChoice,AssistantContext,AssistantDetail,AssistantMessage,AssistantPreferences,AssistantProgress,AssistantScope,AssistantSuggestion} from '../lib/assistant-types';
 
-const icons:Record<string,LucideIcon>={backpack:Backpack,bell:Bell,bird:Bird,bus:Bus,calendar:CalendarDays,check:CheckCheck,compass:Compass,database:Database,file:FileText,heart:HeartPulse,history:History,house:House,grid:LayoutGrid,lightbulb:Lightbulb,list:ListTodo,message:MessageCircle,music:Music2,receipt:ReceiptText,search:Search,settings:Settings,shield:ShieldAlert,shirt:Shirt,basket:ShoppingBasket,smile:Smile,sun:Sun,timer:Timer,user:UserRound,users:Users,meal:UtensilsCrossed,wallet:WalletCards,sparkles:Sparkles};
-const Icon=({name,size=20}:{name:string;size?:number})=>{const Glyph=icons[name]||Sparkles;return <Glyph size={size} strokeWidth={2} aria-hidden="true"/>;};
+const icons:Record<string,LucideIcon>={backpack:Backpack,bell:Bell,bird:Bird,bus:Bus,calendar:CalendarDays,check:CheckCheck,compass:Compass,database:Database,file:FileText,heart:HeartPulse,history:History,house:House,grid:LayoutGrid,lightbulb:Lightbulb,list:ListTodo,message:MessageCircle,music:Music2,receipt:ReceiptText,search:Search,settings:Settings,shield:ShieldAlert,shirt:Shirt,basket:ShoppingBasket,smile:Smile,sun:Sun,timer:Timer,user:UserRound,users:Users,meal:Utensils,wallet:WalletCards,sparkles:Sparkle};
+const Icon=({name,size=20}:{name:string;size?:number})=>{const Glyph=icons[name]||Sparkle;return <Glyph size={size} strokeWidth={2} aria-hidden="true"/>;};
 export type CoachWorkspaceView={dataOpen:boolean;connectionsOpen:boolean;modesOpen:boolean;appQuery:string;appGroup:string;openAnswerIds?:number[];openSourceIds?:number[];toolsScrollTop?:number;suggestionsOpen?:boolean};
-type Props={context:AssistantContext;messages:AssistantMessage[];mode:string;onMode:(mode:string)=>void;onSend:(text:string,fromMessageId?:number,selectedChoice?:number)=>void;onOpen:(action:AssistantAction)=>void;onPreferences:(value:AssistantPreferences)=>void;onHistory:()=>void;onNew:()=>void;activeQuickId:number|null;onQuick:(id:number)=>void;renderDraft:(message:AssistantMessage)=>ReactNode;renderAppIcon?:(id:string)=>ReactNode;notify:(text:string)=>void;initialView?:CoachWorkspaceView;onViewChange?:(view:CoachWorkspaceView)=>void;toolbarHost?:HTMLElement|null;contextHost?:HTMLElement|null};
+type Props={startComposerHost?:(host:HTMLDivElement|null)=>void;context:AssistantContext;messages:AssistantMessage[];mode:string;onMode:(mode:string)=>void;onSend:(text:string,fromMessageId?:number,selectedChoice?:number)=>void;onOpen:(action:AssistantAction)=>void;onPreferences:(value:AssistantPreferences)=>void;onHistory:()=>void;onNew:()=>void;activeQuickId:number|null;onQuick:(id:number)=>void;renderDraft:(message:AssistantMessage)=>ReactNode;renderAppIcon?:(id:string)=>ReactNode;notify:(text:string)=>void;initialView?:CoachWorkspaceView;onViewChange?:(view:CoachWorkspaceView)=>void;toolbarHost?:HTMLElement|null;contextHost?:HTMLElement|null};
 
-const suggestionLabel=(suggestion:AssistantSuggestion)=>({message:'Soạn bản nháp',backpack:'Rà một lượt',check:'Rà một lượt',history:'Xem lại',shield:'Xem hướng xử lý',search:'Tìm mục đã lưu',list:'Chọn một bước'} as Record<string,string>)[suggestion.icon]||'Xem gợi ý';
 const distinctActions=(message:AssistantMessage)=>[...(message.detail?.actions||[]),...(message.action?[message.action]:[])].filter((action,index,list)=>list.findIndex(item=>item.appId===action.appId&&item.destination===action.destination&&item.variant===action.variant&&item.recordId===action.recordId&&item.recordKind===action.recordKind&&item.incidentId===action.incidentId)===index);
+// Flat tinted tiles for app icons, matching the start list and answer choices.
+const ICON_TONES:Record<string,string>={wallet:'mint',receipt:'mint',meal:'coral',basket:'coral',backpack:'violet',shirt:'violet',bus:'violet',history:'violet',list:'blue',check:'blue',calendar:'blue',timer:'blue',message:'blue',users:'blue',file:'blue',heart:'pink',smile:'pink',music:'pink',shield:'coral'};
+const iconTone=(icon?:string)=>ICON_TONES[icon||'']||'yellow';
 const answerDate=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const answerTime=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'});
 
@@ -55,7 +58,7 @@ export function CoachAnswerChoices({choices,onOpen,onSelect,selectedIndex,disabl
  return <div className="cg-answer-choices" role="group" aria-label={label}>{choices.map((choice,index)=>{
   const app=ASSISTANT_APPS.find(app=>app.id===choice.action.appId||app.id===choice.action.destination);
   const selected=selectedIndex===index;
-  const content=<><span className="cg-choice-icon"><Icon name={app?.icon||'sparkles'} size={22}/></span><span className="cg-choice-copy"><span className="cg-choice-meta">{app?.title||'Trong app'}<small>{selected?<><Check size={13} aria-hidden="true"/>Đã chọn</>:choice.sourceIds.length?'Từ bản ghi':'Gợi ý'}</small></span><strong>{choice.title}</strong><span className="cg-choice-note">{choice.note}</span>{!onSelect&&<span className="cg-choice-open">{homeAppActionLabel(choice.action)}</span>}</span></>;
+  const content=<><span className={'cg-choice-icon cg-tone-'+iconTone(app?.icon)}><Icon name={app?.icon||'sparkles'} size={21}/></span><span className="cg-choice-copy"><span className="cg-choice-meta">{app?.title||'Trong app'}{(selected||choice.sourceIds.length>0)&&<small>{selected?<><Check size={13} aria-hidden="true"/>Đã chọn</>:'Từ bản ghi'}</small>}</span><strong>{choice.title}</strong><span className="cg-choice-note">{choice.note}</span>{!onSelect&&<span className="cg-choice-open">{homeAppActionLabel(choice.action)}</span>}</span>{!onSelect&&<span className="cg-choice-pill" aria-hidden="true">{homeAppActionLabel(choice.action).split(' ')[0]}</span>}</>;
   return onSelect?<div key={index} className="cg-record-choice" data-selected={selected||undefined}><div className="cg-answer-choice">{content}</div><div className="cg-choice-actions"><button type="button" className="cg-choice-ask" disabled={disabled} aria-pressed={selected} onClick={()=>onSelect(index)} aria-label={'Hỏi Cò Vàng về '+choice.title+', '+choice.note}><MessageCircle size={17} aria-hidden="true"/>Hỏi Cò Vàng</button><button type="button" className="cg-choice-launch" onClick={()=>onOpen(choice.action)} aria-label={homeAppActionLabel(choice.action)+': '+choice.title+', '+choice.note}>{homeAppActionLabel(choice.action)}</button></div></div>:<button type="button" key={index} className="cg-answer-choice" onClick={()=>onOpen(choice.action)}>{content}</button>;
  })}</div>;
 }
@@ -93,7 +96,7 @@ export function CoachToolsPanel({context,appQuery,appGroup,onFilter,onOpen,rende
  </section>;
 }
 
-export function CoachWorkspace({context,messages,mode,onMode,onSend,onOpen,onPreferences,onHistory,onNew,activeQuickId,onQuick,renderDraft,renderAppIcon,notify,initialView,onViewChange,toolbarHost,contextHost}:Props){
+export function CoachWorkspace({startComposerHost,context,messages,mode,onMode,onSend,onOpen,onPreferences,onHistory,onNew,activeQuickId,onQuick,renderDraft,renderAppIcon,notify,initialView,onViewChange,toolbarHost,contextHost}:Props){
  const [view,setView]=useState<CoachWorkspaceView>(()=>initialView||{dataOpen:false,connectionsOpen:false,modesOpen:false,appQuery:'',appGroup:'Tất cả'});
  const {dataOpen,connectionsOpen,modesOpen,appQuery,appGroup}=view;
  const toolScrollRef=useRef(initialView?.toolsScrollTop||0);
@@ -112,6 +115,8 @@ export function CoachWorkspace({context,messages,mode,onMode,onSend,onOpen,onPre
   return first?[first,...list.filter(item=>item.id!==first.id)]:list;
  },[context,mode]);
  const startSuggestions=coachStartSuggestions(suggestions,context);
+ const tryPrompts=mode==='help'?coachTryPrompts(context,suggestions):[];
+ const dayLabel=coachDayLabel(context.day);
  const turns=messages.filter(message=>message.id!==1),isNew=turns.length===0;
  const thread=assistantThreadContext(messages);
  const currentMode=ASSISTANT_MODES.find(item=>item.id===mode)||ASSISTANT_MODES[0];
@@ -132,11 +137,10 @@ export function CoachWorkspace({context,messages,mode,onMode,onSend,onOpen,onPre
  };
  const suggestionCard=(suggestion:AssistantSuggestion,index:number,compact=false)=>{
   const fromData=context.ready&&suggestion.sourceIds.some(id=>context.sources.find(source=>source.id===id)?.state==='ready');
-  const iconApp=suggestion.sourceIds.find(id=>assistantApp(id)?.icon===suggestion.icon);
   return <button key={suggestion.id} type="button" className={'cg-suggestion cg-tone-'+suggestion.tone+(compact?' is-compact':index===0?' is-featured':'')} disabled={!context.ready} onClick={()=>onSend(suggestion.prompt)} data-suggestion={suggestion.id}>
-   <span className="cg-suggestion-top"><span className="cg-suggestion-icon">{iconApp&&renderAppIcon?.(iconApp)||<Icon name={suggestion.icon} size={23}/>}</span><span className="cg-suggestion-basis">{fromData?'Từ điều bạn đã lưu':index===0&&!compact?'Gợi ý lúc này':assistantApp(suggestion.sourceIds[0])?.title||'Gợi ý'}</span></span>
-   <span className="cg-suggestion-copy"><strong>{suggestion.title}</strong><span>{suggestion.note}</span></span>
-   <span className="cg-suggestion-footer"><MessageCircle size={16} aria-hidden="true"/>{suggestionLabel(suggestion)}</span>
+   <span className={'cg-suggestion-icon cg-tone-'+iconTone(suggestion.icon)}><Icon name={suggestion.icon} size={22}/></span>
+   <span className="cg-suggestion-copy"><span className="cg-suggestion-basis">{fromData?'Từ điều bạn đã lưu':index===0&&!compact?'Gợi ý lúc này':assistantApp(suggestion.sourceIds[0])?.title||'Gợi ý'}</span><strong>{suggestion.title}</strong><span className="cg-suggestion-note">{suggestion.note}</span></span>
+   <ChevronRight className="cg-suggestion-chevron" size={18} aria-hidden="true"/>
   </button>;
  };
  const toolbar=<div className="cg-toolbar">
@@ -145,24 +149,26 @@ export function CoachWorkspace({context,messages,mode,onMode,onSend,onOpen,onPre
   </div>;
  const contextControls=<div className="cg-context-controls" role="group" aria-label="Cho câu hỏi tiếp theo">
    <button type="button" className="cg-mode-trigger" onClick={()=>openPanel('modes')} aria-label={'Đổi cách hỗ trợ: '+currentMode.title} aria-haspopup="dialog" aria-expanded={panel==='modes'} aria-controls={panel==='modes'?'cg-mode-options':undefined}><span className="cg-context-icon"><Icon name={currentMode.icon} size={18}/></span><span className="cg-context-copy"><small>Cách hỗ trợ</small><strong>{currentMode.title}</strong></span><ChevronDown size={15} aria-hidden="true"/></button>
-   <button type="button" className="cg-data-trigger" onClick={()=>openPanel('data')} aria-haspopup="dialog" aria-expanded={panel==='data'} aria-controls={panel==='data'?'cg-data':undefined}><span className="cg-context-icon"><ShieldCheck size={18} aria-hidden="true"/></span><span className="cg-context-copy"><small>Dữ liệu đang dùng</small><strong>{context.ready?'Dữ liệu · '+used:'Dữ liệu · đang mở…'}</strong></span><ChevronDown size={15} aria-hidden="true"/></button>
+   <button type="button" className="cg-data-trigger" onClick={()=>openPanel('data')} aria-label={'Dữ liệu đang dùng: '+(context.ready?used+' nguồn':'đang mở')} aria-haspopup="dialog" aria-expanded={panel==='data'} aria-controls={panel==='data'?'cg-data':undefined}><span className="cg-context-icon"><ShieldCheck size={18} aria-hidden="true"/></span><span className="cg-context-copy"><small>Dữ liệu đang dùng</small><strong>{context.ready?<>{used}<span className="cg-data-unit"> nguồn</span></>:'Đang mở…'}</strong></span><ChevronDown size={15} aria-hidden="true"/></button>
   </div>;
  return <div className="mini-app-content coach-app coach-workspace">
   {toolbarHost?createPortal(toolbar,toolbarHost):toolbar}
   {panel&&<LifeDialog className={'cg-sheet cg-'+panel+'-sheet'} title={panel==='tools'?'Công cụ':panel==='data'?'Dữ liệu đang dùng':'Cách hỗ trợ'} initialFocus="panel" onClose={closePanel}>
-   {panel==='modes'?<CoachModeOptions mode={mode} onMode={next=>{onMode(next);updateView({dataOpen:false,connectionsOpen:false,modesOpen:false,suggestionsOpen:false});}}/>:panel==='data'?<CoachDataPanel context={context} onPreferences={onPreferences} onOpen={openFromPanel}/>:<CoachToolsPanel context={context} appQuery={appQuery} appGroup={appGroup} onFilter={updateView} onOpen={openFromPanel} renderAppIcon={renderAppIcon} scrollTop={toolScrollRef.current} onScroll={top=>{toolScrollRef.current=top;rememberRef.current?.({...view,toolsScrollTop:top});}}>
+   {panel==='modes'?<><CoachModeOptions mode={mode} onMode={next=>{onMode(next);updateView({dataOpen:false,connectionsOpen:false,modesOpen:false,suggestionsOpen:false});}}/><button type="button" className="cg-mode-data-link" onClick={()=>openPanel('data')}><ShieldCheck size={18} aria-hidden="true"/><span>Dữ liệu Cò Vàng đang dùng</span><strong>{context.ready?used+' nguồn':'Đang mở…'}</strong><ChevronRight size={17} aria-hidden="true"/></button></>:panel==='data'?<CoachDataPanel context={context} onPreferences={onPreferences} onOpen={openFromPanel}/>:<CoachToolsPanel context={context} appQuery={appQuery} appGroup={appGroup} onFilter={updateView} onOpen={openFromPanel} renderAppIcon={renderAppIcon} scrollTop={toolScrollRef.current} onScroll={top=>{toolScrollRef.current=top;rememberRef.current?.({...view,toolsScrollTop:top});}}>
     {(!isNew&&(relatedApps.length||thread&&!thread.previous.quickRequest))?<section className="cg-thread-utilities" aria-label="Liên quan đến chuyện này"><h4>Liên quan đến chuyện này</h4>{!!relatedApps.length&&<div className="cg-related-apps" role="group" aria-label="Ứng dụng liên quan đến câu chuyện">{relatedApps.map(app=><button key={app.id} type="button" onClick={()=>openFromPanel(app.action)}><Icon name={app.icon} size={16}/>{app.title}</button>)}</div>}{thread&&!thread.previous.quickRequest&&<button type="button" className="cg-refresh" disabled={!context.ready} onClick={()=>{closePanel();onSend('Cập nhật lại',thread.previous.id);}}><RefreshCw size={17} aria-hidden="true"/>Rà lại dữ liệu</button>}</section>:<p className="cg-sheet-caption">Tìm công cụ cho chuyện đang cần.</p>}
    </CoachToolsPanel>}
   </LifeDialog>}
 
   {isNew?<>
-   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><div className="cg-hero-copy"><h2>Chọn một chuyện,<br/>mình cùng gỡ.</h2></div><img src="/tro-ly-mascot-transparent.webp" alt="" width={112} height={112} decoding="async"/></section>
+   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><img src="/co-vang-head-v1.webp" alt="" width={56} height={56} decoding="async"/><div className="cg-hero-copy"><h2>{coachGreeting(context.time)}</h2><p><time>{context.time}</time>{dayLabel&&' · '+dayLabel} · {!context.ready?'Đang mở dữ liệu của bạn':used?'Cò Vàng trả lời từ dữ liệu của bạn':'Cò Vàng trả lời từ hướng dẫn trong app'}</p></div></section>
+   {startComposerHost&&<div className="cg-start-composer" ref={startComposerHost}/>}
    <section className="cg-start" aria-label="Gợi ý để bắt đầu">
-    <div className="cg-section-heading"><h3>{mode==='help'?'Mình giúp gì lúc này?':currentMode.title+' cùng Cò Vàng'}</h3><time>{context.time}</time></div>
+    <div className="cg-section-heading"><h3>{mode!=='help'?currentMode.title+' cùng Cò Vàng':startSuggestions.primary.some(item=>context.ready&&item.sourceIds.some((id:string)=>context.sources.find(source=>source.id===id)?.state==='ready'))?'Cò Vàng thấy từ dữ liệu của bạn':'Gợi ý lúc này'}</h3><span>{startSuggestions.primary.length} mục</span></div>
     {!context.ready&&<p className="cg-loading" role="status">Đang mở dữ liệu của bạn…</p>}
     <div className="cg-suggestions">{startSuggestions.primary.map((suggestion,index)=>suggestionCard(suggestion,index))}</div>
     {!!startSuggestions.extra.length&&<details className="cg-extra-suggestions" open={!!view.suggestionsOpen} onToggle={event=>setSuggestionsOpen(event.currentTarget.open)}><summary><span>{startSuggestions.extra.length} gợi ý khác</span><ChevronDown size={18} aria-hidden="true"/></summary><div className="cg-suggestions">{startSuggestions.extra.map((suggestion,index)=>suggestionCard(suggestion,index,true))}</div></details>}
    </section>
+   {!!tryPrompts.length&&<section className="cg-try" aria-label="Hoặc thử hỏi"><h3>Hoặc thử hỏi</h3><div className="cg-try-grid">{tryPrompts.map(prompt=><button key={prompt} type="button" className="cg-try-prompt" disabled={!context.ready} onClick={()=>onSend(prompt)}><span>{prompt}</span><ArrowUpRight size={18} aria-hidden="true"/></button>)}</div></section>}
   </>:<>
    <section className="cg-conversation" aria-label="Cuộc trò chuyện với Cò Vàng">
     <div className="coach-chat-thread" role="log" aria-label="Cuộc trò chuyện" aria-relevant="additions">{turns.map(message=>{
@@ -173,13 +179,14 @@ export function CoachWorkspace({context,messages,mode,onMode,onSend,onOpen,onPre
      const selectedIndex=picked&&assistantRecordSelection(messages,message.id,picked.selectedChoice)?picked.selectedChoice:undefined;
      const content=message.role==='user'?<><span className="coach-turn-name">Bạn</span><div className="coach-bubble"><p>{message.text}</p>{message.checklist&&<ChecklistChatCard attachment={message.checklist} onOpen={onOpen}/>}</div></>:<>
       <article className={'coach-answer'+(message.detail?.mode==='write'&&!hasDraft?' is-writing':'')}>
-       <div className="coach-answer-header"><span className="cg-answer-avatar"><img src="/co-vang-icon.webp" alt="" width={34} height={34}/></span><strong>Cò Vàng</strong>{(!hasDraft||needsSafetyVisible)&&<button type="button" className="coach-copy-action" onClick={()=>copy(message)} aria-label="Sao chép câu trả lời"><Copy size={18} aria-hidden="true"/></button>}</div>
+       <div className="coach-answer-header"><span className="cg-answer-avatar"><img src="/co-vang-head-v1.webp" alt="" width={32} height={32}/></span><strong>Cò Vàng</strong>{message.detail&&<time className="cg-answer-time" dateTime={new Date(message.detail.at).toISOString()}>{answerTime.format(message.detail.at)}</time>}{(!hasDraft||needsSafetyVisible)&&<button type="button" className="coach-copy-action" onClick={()=>copy(message)} aria-label="Sao chép câu trả lời"><Copy size={18} aria-hidden="true"/></button>}</div>
        {hasDraft?<>{needsSafetyVisible&&<>{message.detail&&<h3 className="cg-answer-title">{message.detail.title}</h3>}<p className="coach-answer-text">{message.text}</p>{!!message.detail?.steps.length&&<ol className="cg-answer-steps">{message.detail.steps.map((step,index)=><li key={index}><span>{index+1}</span><p>{step}</p></li>)}</ol>}</>}{renderDraft(message)}</>:<>
        {message.detail&&<h3 className="cg-answer-title">{message.detail.title}</h3>}<p className="coach-answer-text">{message.text}</p>
        {message.detail?.progress&&<CoachAnswerProgress progress={message.detail.progress}/>}
+       {!!message.detail?.choices?.length&&<p className="cg-choices-label" aria-hidden="true">{message.detail.mode==='check'?'Chọn mục đã lưu':'Chọn một điều'}</p>}
        {!!message.detail?.choices?.length&&<CoachAnswerChoices choices={message.detail.choices} onOpen={onOpen} disabled={!context.ready} selectedIndex={selectedIndex} onSelect={message.detail.choices.length>1&&message.detail.choices.every((_,index)=>assistantRecordSelection(messages,message.id,index))?(index)=>onSend('Hỏi về mục này',message.id,index):undefined} label={message.detail.mode==='check'?'Chọn mục đã lưu':'Chọn điều phù hợp lúc này'}/>}
        {!!message.detail?.steps.length&&<ol className="cg-answer-steps">{message.detail.steps.map((step,index)=><li key={index}><span>{index+1}</span><p>{step}</p></li>)}</ol>}
-       {(!!actions.length||message.quickRequest)&&<div className="coach-answer-footer">{message.quickRequest?<button type="button" className="coach-open-action" onClick={()=>onQuick(message.id)}>Xem bản chuẩn bị</button>:actions[0]&&<button type="button" className="coach-open-action" onClick={()=>onOpen(actions[0])}>{actions[0].label}</button>}
+       {(!!actions.length||message.quickRequest)&&<div className="coach-answer-footer">{message.quickRequest?<button type="button" className="coach-open-action" onClick={()=>onQuick(message.id)}>Xem bản chuẩn bị</button>:actions[0]&&<button type="button" className="coach-open-action" onClick={()=>onOpen(actions[0])}>{actions[0].label}<ArrowRight size={18} aria-hidden="true"/></button>}
         {!!(message.quickRequest?actions:actions.slice(1)).length&&<details className="cg-other-actions"><summary>Thao tác khác<ChevronDown size={16} aria-hidden="true"/></summary><div>{(message.quickRequest?actions:actions.slice(1)).map((action,index)=><button key={index} type="button" className="cg-secondary-action" onClick={()=>onOpen(action)}>{action.label}</button>)}</div></details>}
        </div>}
        </>}
