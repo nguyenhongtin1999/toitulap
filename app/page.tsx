@@ -334,7 +334,7 @@ type Task = {
 
 type CoachMessage = AssistantMessage;
 type CoachConversation = {id:string;updatedAt:number;messages:CoachMessage[]};
-type CoachHistoryRecord = {conversations:CoachConversation[];activeId:string|null;drafts:Record<string,string>;preferences?:AssistantPreferences;answerLength?:CoachAnswerLength};
+type CoachHistoryRecord = {conversations:CoachConversation[];activeId:string|null;drafts:Record<string,string>;preferences?:AssistantPreferences;answerLength?:CoachAnswerLength;sourcesOff?:string[]};
 type CoachSessionEntry = {view?:CoachWorkspaceView;scrollTop?:number;draft?:{id:number;state:SmartStartState}};
 const COACH_INITIAL_MESSAGES:CoachMessage[] = [{id:1,role:"assistant",text:COACH_WELCOME}];
 
@@ -2401,7 +2401,7 @@ function HomePage() {
     coachSessionRef.current=pruneCoachSession(coachSessionRef.current,assistantOwner,coachHistory.conversations);
   },[assistantOwner,coachHistory.conversations]);
   useEffect(()=>{cancelCoachDictation();return()=>cancelCoachDictation(false);},[assistantOwner,activeApp,coachHistory.activeId,coachHistoryOpen,isLocked]);
-  const assistantConnections=useAssistantConnections(assistantOwner,hydrated,activeApp==="coach"&&!isLocked&&!coachPrivate&&coachHistory.preferences?.community!==false);
+  const assistantConnections=useAssistantConnections(assistantOwner,hydrated,activeApp==="coach"&&!isLocked&&!coachPrivate&&coachHistory.preferences?.community!==false&&!coachHistory.sourcesOff?.includes("explore"));
   const focusConnections=useTaskHubConnections(navigationOwner,hydrated&&life.ready);
   const focusChoices=useMemo(()=>hydrated&&life.ready&&focusConnections.ready&&!isLocked?buildFocusChoices(collectTaskHub({items:quickCaptures,values:life.values,extras:focusConnections.extras,tickets:incidentTickets,conflicts:life.conflicts,at:now.getTime()})):[],[hydrated,life.ready,life.values,life.conflicts,focusConnections.ready,focusConnections.extras,quickCaptures,incidentTickets,navigationOwner,isLocked]);
   const assistantMinute=Math.floor(now.getTime()/60000);
@@ -2412,15 +2412,16 @@ function HomePage() {
   }):buildAssistantContext({
     at,values:life.values,tasks:quickCaptures,checklists:assistantConnections.checklists,profile:actionProfile,
     ready:hydrated&&clockReady&&life.ready&&assistantConnections.ready,conflicts:life.conflicts,historyEnabled:actionProfile.historyEnabled,
-    preferences:coachHistory.preferences,community:assistantConnections.community.data,communityFresh:assistantConnections.community.fresh,communityLoading:assistantConnections.community.loading,
+    preferences:coachHistory.preferences,sourcesOff:coachHistory.sourcesOff,community:assistantConnections.community.data,communityFresh:assistantConnections.community.fresh,communityLoading:assistantConnections.community.loading,
     runtime:{focusRunning,focusSeconds,focusObjective:focusController.ready?focusController.record.session?.objective:undefined,focusState:focusController.ready?focusController.record.session?.state:undefined,focusSound:focusController.ready?focusSound:undefined,laundryRunning,laundrySeconds,musicPlaying:music.playing,musicTracks:music.tracks.length},
     roommateAgreements,incidentTickets,savedIds,focusTaskId:selected?.recordKind==="task"?selected.recordId:assistantThreadContext(messages)?.focus?.recordId,
     query:assistantFollowUpKind(query)?assistantThreadContext(messages)?.topic:query,
     focusRecord:selected||(assistantFollowUpKind(query)?assistantThreadContext(messages)?.record:undefined),
   });
-  const coachContext=useMemo(()=>buildCoachContext(now.getTime()),[assistantMinute,life.values,life.ready,life.conflicts,quickCaptures,assistantConnections.checklists,assistantConnections.ready,assistantConnections.community.data,assistantConnections.community.fresh,assistantConnections.community.loading,actionProfile,coachHistory.preferences,coachMessages,hydrated,clockReady,focusRunning,focusSound,focusController.record.session?.objective,focusController.record.session?.state,Math.ceil(focusSeconds/60),laundryRunning,Math.ceil(laundrySeconds/60),music.playing,music.tracks.length,roommateAgreements,incidentTickets,savedIds,coachPrivate]);
+  const coachContext=useMemo(()=>buildCoachContext(now.getTime()),[assistantMinute,life.values,life.ready,life.conflicts,quickCaptures,assistantConnections.checklists,assistantConnections.ready,assistantConnections.community.data,assistantConnections.community.fresh,assistantConnections.community.loading,actionProfile,coachHistory.preferences,coachHistory.sourcesOff,coachMessages,hydrated,clockReady,focusRunning,focusSound,focusController.record.session?.objective,focusController.record.session?.state,Math.ceil(focusSeconds/60),laundryRunning,Math.ceil(laundrySeconds/60),music.playing,music.tracks.length,roommateAgreements,incidentTickets,savedIds,coachPrivate]);
   useEffect(()=>{setCoachMode("help");setAssistantMusicLaunch(0);setActiveQuickId(null);coachShouldScrollRef.current=false;},[assistantOwner]);
   const setCoachPreferences=(preferences:AssistantPreferences)=>{commitCoachHistory({...coachHistory,preferences});};
+  const setCoachSourcesOff=(sourcesOff:string[])=>{commitCoachHistory({...coachHistory,sourcesOff});};
   const coachLength=coachAnswerLength(coachHistory.answerLength) as CoachAnswerLength;
   const setCoachLength=(answerLength:CoachAnswerLength)=>{commitCoachHistory({...coachHistory,answerLength});};
   const clearCoachPrivate=()=>{setCoachPrivateMessages(null);setCoachPrivateDraft("");};
@@ -2922,7 +2923,7 @@ function HomePage() {
       toolbarHost={coachToolbarHost} contextHost={coachContextHost} startComposerHost={setCoachStartHost}
       initialView={readCoachSession(coachSessionRef.current,assistantOwner,coachHistory.activeId)?.view}
       onViewChange={view=>rememberCoachView(assistantOwner,coachHistory.activeId,{view})}
-      onSend={sendCoach} onOpen={runCoachAction} onPreferences={setCoachPreferences} onHistory={()=>{cancelCoachDictation();coachInputRef.current?.blur();setCoachHistoryOpen(true);}} onNew={startNewCoachConversation}
+      onSend={sendCoach} onOpen={runCoachAction} onPreferences={setCoachPreferences} sourcesOff={coachHistory.sourcesOff||[]} onSourcesOff={setCoachSourcesOff} onHistory={()=>{cancelCoachDictation();coachInputRef.current?.blur();setCoachHistoryOpen(true);}} onNew={startNewCoachConversation}
       activeQuickId={activeQuickId} onQuick={messageId=>{requestCoachMessageScroll(messageId);setActiveQuickId(messageId);}}
       renderDraft={renderCoachDraft} renderAppIcon={appId=>{const app=appById[appId as MiniAppId];return app?<AppGlyph app={app} size="small"/>:null;}} notify={setToast}/>;
 

@@ -90,12 +90,21 @@ const modePanel=CoachModeOptions({mode:'help',onMode:next=>modeChanges.push(next
 for(const button of modePanel.props.children[1].props.children)button.props.onClick();
 assert.deepEqual(modeChanges,ASSISTANT_MODES.map(mode=>mode.id));
 assert.match(renderToStaticMarkup(modePanel),/Áp dụng cho câu hỏi tiếp theo/);states++;
-const preferenceChanges:AssistantContext['preferences'][]=[];
-const dataPanel=CoachDataPanel({context,onPreferences:next=>preferenceChanges.push(next),onOpen:noop});
-for(const row of dataPanel.props.children[1].props.children)row.props.children[1].props.onClick();
-assert.equal(preferenceChanges.length,4);
-for(const next of preferenceChanges)assert.equal(Object.keys(context.preferences).filter(key=>next[key as keyof typeof next]!==context.preferences[key as keyof typeof next]).length,1,'A switch changes only its own permission');
-const dataMarkup=renderToStaticMarkup(dataPanel);assert.equal((dataMarkup.match(/role="switch"/g)||[]).length,4);assert.match(dataMarkup,/Chưa gửi dữ liệu tới dịch vụ AI bên ngoài/);states++;
+{
+ // Mẫu 134: bản đồ nguồn, nhóm bật/tắt, và công tắc riêng cho từng công cụ.
+ const dataMarkup=renderToStaticMarkup(<CoachDataPanel context={context} onPreferences={noop} onOpen={noop} sourcesOff={['documents']} onSourcesOff={noop}/>);
+ assert.match(dataMarkup,/class="cg-data-map"/);assert.match(dataMarkup,/<svg viewBox="0 0 340 300"/);
+ assert.equal((dataMarkup.match(/class="cg-data-node"/g)||[]).length,8,'Eight tools around Cò Vàng');
+ assert.match(dataMarkup,/aria-label="Giấy tờ: đã tắt\. Xem chi tiết"/,'A tool switched off on its own is drawn dashed');
+ assert.match(dataMarkup,/class="is-off"/);assert.match(dataMarkup,/class="is-on"/);
+ assert.equal((dataMarkup.match(/role="switch" aria-checked="(?:true|false)" aria-label="Sử dụng dữ liệu /g)||[]).length,4,'Four group switches');
+ assert.match(dataMarkup,/Chưa gửi dữ liệu tới dịch vụ AI bên ngoài|chưa gửi dữ liệu tới dịch vụ AI bên ngoài/);
+ assert.match(dataMarkup,/Tất cả nguồn <span>/);assert.match(dataMarkup,/aria-label="Cho Cò Vàng xem Ví tự lập"/);
+ assert.doesNotMatch(dataMarkup,/Dữ liệu Cò Vàng/);
+ const readOnly=renderToStaticMarkup(<CoachDataPanel context={context} onPreferences={noop} onOpen={noop}/>);
+ assert.doesNotMatch(readOnly,/Cho Cò Vàng xem /,'No tool switches without a handler');
+ states++;
+}
 const groupedTools=renderTools(context);
 assert.match(groupedTools,/aria-label="Công cụ trong Tôi Tự Lập"/);
 assert.match(groupedTools,/role="region" aria-label="Kết quả tìm công cụ" tabindex="0"/);
