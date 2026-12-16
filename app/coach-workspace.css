@@ -1090,7 +1090,14 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
    Vùng trống giữa các thẻ để chạm xuyên xuống nội dung; vùng cuộn có thêm khoảng dưới để nội dung cuối lên được phía trên hàng gợi ý. */
 .app-coach .coach-chat-composer[data-variant="chat"] .coach-suggest-host {position:absolute;left:0;right:0;bottom:calc(100% - 4px);margin:0;pointer-events:none;}
 .app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row {padding-top:8px;padding-bottom:10px;pointer-events:none;}
-.app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row button {pointer-events:auto;box-shadow:inset 0 0 0 1px var(--cg-line),0 6px 16px rgba(17,24,39,.1);}
-:root .iphone-shell[data-theme="dark"] .app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row button {box-shadow:inset 0 0 0 1px var(--cg-line),0 6px 16px rgba(0,0,0,.45);}
+.app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row button {pointer-events:auto;box-shadow:inset 0 0 0 1px var(--cg-line),0 2px 6px rgba(17,24,39,.05);}
+:root .iphone-shell[data-theme="dark"] .app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row button {box-shadow:inset 0 0 0 1px var(--cg-line),0 2px 6px rgba(0,0,0,.25);}
 .app-coach:has(.coach-chat-composer[data-variant="chat"] .cg-follow-row) > .mini-app-scroll {padding-bottom:68px;scroll-padding-bottom:68px;}
 .app-coach .coach-chat-composer:has(.cg-follow-row) .coach-float-host {bottom:calc(100% + 66px);}
+/* Nội dung mờ dần mượt xuống phía trên ô nhắn thay vì bị cắt ngang; có hàng gợi ý thì vùng mờ dài hơn để thẻ gợi ý nằm trên phần đã mờ. */
+:root .iphone-shell .mini-app-screen.app-coach:has(> .coach-chat-composer[data-variant="chat"]) > .mini-app-scroll {
+ --cg-fade:44px;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - var(--cg-fade)),rgba(0,0,0,.82) calc(100% - var(--cg-fade) * .72),rgba(0,0,0,.5) calc(100% - var(--cg-fade) * .45),rgba(0,0,0,.18) calc(100% - var(--cg-fade) * .2),transparent 100%);
+ mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - var(--cg-fade)),rgba(0,0,0,.82) calc(100% - var(--cg-fade) * .72),rgba(0,0,0,.5) calc(100% - var(--cg-fade) * .45),rgba(0,0,0,.18) calc(100% - var(--cg-fade) * .2),transparent 100%);
+}
+:root .iphone-shell .mini-app-screen.app-coach:has(> .coach-chat-composer[data-variant="chat"] .cg-follow-row) > .mini-app-scroll {--cg-fade:96px;}
