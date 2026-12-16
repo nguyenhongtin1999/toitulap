@@ -117,6 +117,15 @@ assert.match(renderToStaticMarkup(modePanel),/Áp dụng cho câu hỏi tiếp t
  defaults.props.children[0].props.onClick();assert.equal(back,1);
  const sheet=renderToStaticMarkup(<CoachWorkspace context={context} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} defaultMode="split" onDefaultMode={noop} initialView={{dataOpen:false,connectionsOpen:false,modesOpen:false,modeDefaultOpen:true,appQuery:'',appGroup:'Tất cả'}}/>);
  assert.match(sheet,/aria-controls="cg-mode-default"/,'Mặc định khi mở chat opens from the Cách hỗ trợ trigger');
+ {
+  // Lời chào theo buổi và nút Riêng tư cạnh Chat mới.
+  const hero=renderToStaticMarkup(<CoachWorkspace context={{...context,day:'2026-12-16',time:'08:35'}} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} privateMode onPrivateMode={noop}/>);
+  assert.match(hero,/class="cg-greet" data-part="morning"><span class="cg-greet-icon" aria-hidden="true"><svg[^>]*lucide-sunrise/);
+  assert.match(hero,/<strong>Chào buổi sáng<\/strong><span class="cg-greet-day">Thứ tư, 16 tháng 12<\/span>/);
+  assert.match(hero,/Tin nhắn riêng tư: không lưu, không xem dữ liệu/);
+  const order=['id="cg-history-trigger"','class="cg-private-toggle"','class="cg-new-thread"'].map(marker=>hero.indexOf(marker));
+  assert.ok(order.every((index,i)=>index>0&&(i===0||index>order[i-1])),'Lịch sử, Riêng tư, rồi Chat mới');
+ }
  const withoutHandler=renderToStaticMarkup(<CoachWorkspace context={context} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} initialView={{dataOpen:false,connectionsOpen:false,modesOpen:true,modeDefaultOpen:true,appQuery:'',appGroup:'Tất cả'}}/>);
  assert.doesNotMatch(withoutHandler,/aria-controls="cg-mode-default"/);assert.match(withoutHandler,/aria-controls="cg-mode-options"/);
  states++;
@@ -392,7 +401,7 @@ const renderWith=(messages:AssistantMessage[],extra:Record<string,unknown>)=>ren
  assert.match(start,/role="radiogroup" aria-labelledby="cg-length-label"/);
  assert.equal((start.match(/role="radio"/g)||[]).length,3);assert.match(start,/role="radio" aria-checked="true">Ngắn</);
  assert.match(start,/class="cg-private-toggle" aria-pressed="false"/);assert.doesNotMatch(start,/cg-private-card/,'The private chat is a compact toolbar button, not a card');
- assert.ok(start.indexOf('cg-private-toggle')<start.indexOf('id="cg-history-trigger"'),'The lock sits beside history and Chat mới');
+ assert.ok(start.indexOf('id="cg-history-trigger"')<start.indexOf('cg-private-toggle')&&start.indexOf('cg-private-toggle')<start.indexOf('cg-new-thread'),'The lock sits right beside Chat mới');
  assert.doesNotMatch(start,/class="cg-private-hint"/);
  assert.match(start,/Mình giúp gì cho bạn\?/);assert.match(start,/Thứ tư, 7 tháng 10/);
  const privateStart=renderWith([],{answerLength:'short',onAnswerLength:noop,privateMode:true,onPrivateMode:noop});

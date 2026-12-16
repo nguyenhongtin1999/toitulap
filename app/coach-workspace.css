@@ -686,11 +686,11 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :root .iphone-shell .mini-app-screen.app-coach .coach-composer-input .coach-send-button:disabled svg {opacity:1;}
 /* Trò chuyện riêng tư: nút khoá nhỏ cạnh Lịch sử và Chat mới. */
 .app-coach .cg-thread-controls .cg-private-toggle {color:var(--cg-ink);}
-:root .iphone-shell .mini-app-screen.app-coach .cg-thread-controls .cg-private-toggle[aria-pressed="true"] {background:var(--cg-private);color:var(--cg-private-ink);box-shadow:none;}
+:root .iphone-shell .mini-app-screen.app-coach .cg-thread-controls .cg-private-toggle[aria-pressed="true"] {background:var(--cg-strong);color:var(--cg-strong-ink);box-shadow:none;}
 .cg-private-hint {display:inline-flex!important;align-items:center;gap:6px;margin:10px 0 0!important;padding:5px 12px;border-radius:999px;background:var(--cg-private-tint);color:var(--cg-ink)!important;font-size:.8125rem!important;font-weight:650;line-height:1.4;}
 .cg-private-hint > svg {flex:none;color:var(--cg-private);}
 :root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-private-hint > svg {color:#b9b2ff;}
-:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-thread-controls button.cg-private-toggle[aria-pressed="true"] {background:var(--cg-private);color:var(--cg-private-ink);box-shadow:none;}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-thread-controls button.cg-private-toggle[aria-pressed="true"] {background:var(--cg-strong);color:var(--cg-strong-ink);box-shadow:none;}
 
 /* Đính kèm bản ghi (mẫu 123): Công cụ chọn mục cụ thể cho câu hỏi. */
 .cg-attach-panel {display:flex;flex-direction:column;gap:12px;}
@@ -963,3 +963,17 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :root .iphone-shell[data-theme="dark"] .cg-mode-examples button {background:#171b22;color:#f2f3f5;}
 :root .iphone-shell[data-theme="dark"] .cg-mode-radios button > i {box-shadow:inset 0 0 0 2px #6b7280;}
 :root .iphone-shell[data-theme="dark"] .cg-mode-radios button[aria-checked="true"] > i {box-shadow:inset 0 0 0 7px var(--cv-strong);}
+
+/* Lời chào dưới "Mình giúp gì cho bạn?": biểu tượng theo buổi, lời chào, rồi thứ và ngày. */
+.cg-hero p.cg-greet {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin:10px auto 0;max-width:100%;color:var(--cg-muted);font-size:.9375rem;line-height:1.4;}
+.cg-greet-icon {display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#fff1cc;color:#a35b00;}
+.cg-greet[data-part="noon"] .cg-greet-icon {background:#fff6bf;color:#946200;}
+.cg-greet[data-part="afternoon"] .cg-greet-icon {background:#ffe9d6;color:#b54708;}
+.cg-greet[data-part="evening"] .cg-greet-icon {background:#e9e8fb;color:#4338ca;}
+.cg-greet[data-part="night"] .cg-greet-icon {background:#e3e6f3;color:#2f3a8f;}
+.cg-greet strong {color:var(--cg-ink);font-weight:720;}
+.cg-greet-day {display:inline-flex;align-items:center;gap:8px;}
+.cg-greet-day::before {content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55;}
+:root .iphone-shell[data-theme="dark"] .cg-greet-icon {background:#3a2f12;color:#ffd76a;}
+:root .iphone-shell[data-theme="dark"] .cg-greet[data-part="afternoon"] .cg-greet-icon {background:#3b2615;color:#ffb37a;}
+:root .iphone-shell[data-theme="dark"] .cg-greet:is([data-part="evening"],[data-part="night"]) .cg-greet-icon {background:#262a4a;color:#b9b2ff;}
