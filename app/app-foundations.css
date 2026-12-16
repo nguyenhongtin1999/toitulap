@@ -113,7 +113,7 @@
 }
 :root .iphone-shell .mini-app-screen :is(
   .life-guide-card,.clothing-look,.house-look,
-  .today-resume,.today-choice,.cg-suggestion,.cg-earlier-answer
+  .today-resume,.today-choice,.cg-suggestion
 ) {
   border-color: var(--app-edge);
   border-radius: var(--app-tile-radius);

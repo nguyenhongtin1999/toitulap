@@ -259,22 +259,21 @@ for(const theme of ['light','dark']){
  await verify(html);assert.match(html,/Từ bản ghi/);assert.match(html,/Chìa khoá cần mang/);
 }
 
-// Long threads keep the current answer readable and retain earlier answers behind native disclosures.
+// Long threads show every earlier answer in full: no collapsed “Xem lại” card. Suggestion chips stay with the newest answer only.
 const previousAnswer:AssistantMessage={id:3,role:'assistant',...respondAssistant('Việc nào nên làm trước?',context)};
 const currentAnswer:AssistantMessage={id:5,role:'assistant',...respondAssistant('Lúc này nên chọn gì?',context)};
 const longThread:AssistantMessage[]=[{id:2,role:'user',text:'Việc nào nên làm trước?'},previousAnswer,{id:4,role:'user',text:'Lúc này nên chọn gì?'},currentAnswer];
 for(const theme of ['light','dark']){
  const html='<div class="iphone-shell" data-theme="'+theme+'"><section class="app-coach">'+render(context,longThread)+'</section></div>';
  await verify(html);
- assert.match(html,/<details class="cg-earlier-answer" data-earlier-answer="3">/);
- assert.doesNotMatch(html,/data-earlier-answer="5"/);
+ assert.doesNotMatch(html,/cg-earlier-answer|data-earlier-answer|Xem lại câu trả lời:/);
  assert.ok(html.includes(previousAnswer.text));assert.ok(html.includes(currentAnswer.text));
- assert.match(html,/Xem lại câu trả lời:/);assert.match(html,/07\/10\/2026/);
+ assert.ok(html.includes(previousAnswer.detail!.title));
+ assert.equal((html.match(/class="cg-follow-ups"/g)||[]).length,currentAnswer.detail!.followUps.length?1:0,'gợi ý hỏi tiếp chỉ nằm dưới câu trả lời mới nhất');
 }
 const reopened=renderToStaticMarkup(<CoachWorkspace context={context} messages={longThread} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} initialView={{dataOpen:false,connectionsOpen:false,modesOpen:false,appQuery:'',appGroup:'Tất cả',openAnswerIds:[3],openSourceIds:[3]}}/>);
-assert.match(reopened,/<details class="cg-earlier-answer" data-earlier-answer="3" open="">/);
-assert.match(reopened,/<details class="cg-answer-sources" data-answer-sources="3" open="">/);
-assert.match(reopened,/Thu gọn câu trả lời:/);states++;
+assert.doesNotMatch(reopened,/cg-earlier-answer/);
+assert.match(reopened,/<details class="cg-answer-sources" data-answer-sources="3" open="">/);states++;
 
 // History retains its answer date and references; current status never rewrites old content.
 const sourceDetail={...previousAnswer.detail!,at:at-86400000,sourceIds:['tasks']};
