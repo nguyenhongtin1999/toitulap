@@ -46,7 +46,7 @@ test('mẫu 261 và 263 có trong trang Trò chuyện', () => {
  const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
  const css = readFileSync(new URL('../app/coach-workspace.css', import.meta.url), 'utf8');
  assert.match(workspace, /Gợi ý chung, chưa dựa trên dữ liệu của bạn\./);
- assert.match(workspace, /!message\.detail\.compare&&<ol className="cg-answer-steps">/, 'có bảng thì không lặp lại các bước');
+ assert.match(workspace, /!message\.detail\.compare&&(?:!message\.detail\.outline&&)?<ol className="cg-answer-steps">/, 'có bảng thì không lặp lại các bước');
  assert.match(workspace, /role="toolbar" aria-label="Đoạn đã chọn trong câu trả lời"/);
  assert.match(workspace, /Hỏi về đoạn này/);
  assert.match(page, /className="cg-quote-chip" role="status"/);

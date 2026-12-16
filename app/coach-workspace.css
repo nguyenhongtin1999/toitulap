@@ -1140,3 +1140,50 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 /* Khung app tắt chọn chữ; riêng chữ trong câu trả lời của Cò Vàng chọn được để hỏi về một đoạn hoặc sao chép (mẫu 263). */
 .app-coach .coach-answer :is(h3,p,li,td,th,small) {-webkit-user-select:text;user-select:text;}
 .app-coach .coach-answer :is(button,summary) {-webkit-user-select:none;user-select:none;}
+
+/* Mẫu 298: sơ đồ nhánh cho câu trả lời dài chia theo nhóm việc. */
+.app-coach .cg-tree {--cg-branch:#e1e3ea;position:relative;margin:16px 0 0;padding-left:26px;}
+.app-coach .cg-tree-root {display:inline-flex;align-items:center;gap:9px;margin:0 0 0 -26px;padding:6px 15px 6px 6px;border-radius:16px;background:var(--cg-strong);color:var(--cg-strong-ink);font-size:.9375rem;font-weight:780;line-height:1.2;}
+.app-coach .cg-tree-root-art {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#fff;}
+.app-coach .cg-tree-root-art .cg-art {width:28px;height:28px;}
+.app-coach .cg-tree-branches {margin:0;padding:0;list-style:none;}
+.app-coach .cg-tree-branch {position:relative;margin-top:10px;}
+.app-coach .cg-tree-branch::before {content:"";position:absolute;left:-14px;top:-10px;bottom:0;width:2px;border-radius:1px;background:var(--cg-branch);}
+.app-coach .cg-tree-branch:last-child::before {bottom:auto;height:37px;}
+.app-coach .cg-tree-branch::after {content:"";position:absolute;left:-14px;top:26px;width:12px;height:2px;background:var(--cg-branch);}
+.app-coach .cg-tree-branch > button {display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 12px 8px 9px;border:0;border-radius:15px;background:var(--cg-paper);box-shadow:inset 0 0 0 1px var(--cg-line);color:var(--cg-ink);font-size:.9375rem;font-weight:740;line-height:1.3;text-align:left;}
+.app-coach .cg-tree-branch > button .cg-art {flex:none;width:30px;height:30px;}
+.app-coach .cg-tree-name {flex:1;min-width:0;}
+.app-coach .cg-tree-branch > button em {flex:none;color:var(--cg-muted);font-size:.78125rem;font-style:normal;font-weight:650;}
+.app-coach .cg-tree-branch > button svg {flex:none;color:var(--cg-ink);}
+.app-coach .cg-tree-branch[data-open] > button {box-shadow:inset 0 0 0 2px var(--cg-ink);}
+.app-coach .cg-tree-branch > button:focus-visible {outline:3px solid var(--cg-primary);outline-offset:2px;}
+.app-coach .cg-outline-items {margin:6px 0 4px;padding:0 0 0 50px;list-style:none;}
+.app-coach .cg-outline-items[hidden] {display:none;}
+.app-coach .cg-outline-items li {position:relative;padding:6px 0;color:var(--cg-ink);font-size:.9375rem;line-height:1.45;}
+.app-coach .cg-outline-items li::before {content:"";position:absolute;left:-17px;top:14px;width:6px;height:6px;border-radius:50%;background:#b4bac6;}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-tree {--cg-branch:rgba(231,236,255,.16);}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-outline-items li::before {background:#6f7787;}
+
+/* Mẫu 301: thời gian từng phần. Màu chỉ để nhận phần; chú thích luôn có chữ. */
+.app-coach .cg-timed {--seg0:#257de0;--seg1:#f47230;--seg2:#00b894;--seg3:#f2a600;--seg4:#6a4ce2;margin:14px 0 0;}
+.app-coach .cg-timed-total {padding:12px 14px;border-radius:18px;background:var(--cg-soft);}
+.app-coach .cg-timed-total > p {display:flex;justify-content:space-between;gap:10px;margin:0;color:var(--cg-muted);font-size:.8125rem;font-weight:700;}
+.app-coach .cg-timed-total > p strong {color:var(--cg-ink);font-weight:780;}
+.app-coach .cg-timed-bar {display:flex;gap:3px;height:12px;margin-top:9px;}
+.app-coach .cg-timed-bar i {flex:1 1 0;min-width:6px;border-radius:4px;}
+.app-coach .cg-timed [data-seg="0"] {background:var(--seg0);}
+.app-coach .cg-timed [data-seg="1"] {background:var(--seg1);}
+.app-coach .cg-timed [data-seg="2"] {background:var(--seg2);}
+.app-coach .cg-timed [data-seg="3"] {background:var(--seg3);}
+.app-coach .cg-timed [data-seg="4"] {background:var(--seg4);}
+.app-coach .cg-timed-legend {display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0 0;padding:0;list-style:none;}
+.app-coach .cg-timed-legend li {display:inline-flex;align-items:center;gap:6px;color:var(--cg-ink);font-size:.78125rem;font-weight:650;line-height:1.3;}
+.app-coach .cg-timed-legend i {flex:none;width:9px;height:9px;border-radius:3px;}
+.app-coach .cg-timed-part {margin-top:16px;}
+.app-coach .cg-timed-part > header {display:flex;align-items:center;gap:10px;}
+.app-coach .cg-timed-part > header .cg-art {flex:none;width:34px;height:34px;}
+.app-coach .cg-timed-part h4 {flex:1;min-width:0;margin:0;color:var(--cg-ink);font-size:1.0625rem;font-weight:780;line-height:1.3;-webkit-user-select:text;user-select:text;}
+.app-coach .cg-timed-dur {display:inline-flex;align-items:center;gap:4px;flex:none;padding:3px 9px;border-radius:9px;background:var(--cg-soft);color:var(--cg-ink);font-size:.78125rem;font-weight:720;}
+.app-coach .cg-timed-part .cg-outline-items {padding-left:61px;}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-timed {--seg0:#338ced;--seg1:#e76624;--seg2:#00a888;--seg3:#d28e05;--seg4:#9887ef;}
