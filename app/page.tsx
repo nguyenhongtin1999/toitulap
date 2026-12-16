@@ -94,7 +94,7 @@ import {CoachHistoryPanel} from "../components/coach-history-panel";
 import {CoachWorkspace,CoachAttachmentCard,CoachQuickChip,type CoachWorkspaceView,type CoachAnswerLength,type CoachQuickToolId} from "../components/coach-workspace";
 import {coachQuickRequest,coachQuickTool} from "../lib/coach-quick-tools.mjs";
 import {coachAttachableRecords,coachAttachmentQuestion,coachAttachmentReply,coachAttachToolTitle,coachThreadAttachments} from "../lib/coach-attachments.mjs";
-import {coachAllowSource,coachQuestionAt} from "../lib/coach-turn-tools.mjs";
+import {coachAllowSource,coachQuestionAt,coachQuestionEditable} from "../lib/coach-turn-tools.mjs";
 import type {AssistantAttachment} from "../lib/assistant-types";
 import {coachAnswerLength} from "../lib/coach-answer-view.mjs";
 import {ASSISTANT_SCOPES} from "../lib/assistant-catalog.mjs";
@@ -110,7 +110,7 @@ import type {AssistantAction,AssistantMessage,AssistantPreferences} from "../lib
 import {prepareQuickAction} from "../lib/quick-start.mjs";
 import {coachDefaultMode} from "../lib/coach-mode-guide.mjs";
 import {clearCoachHistory,coachConversationText,coachHistoryText,oldCoachConversations,pinCoachConversation,removeOldCoachConversations,renameCoachConversation} from "../lib/coach-history.mjs";
-import {appendCoachTurn,toggleCoachLike,COACH_HISTORY_KEY,COACH_HISTORY_LIMIT,COACH_HISTORY_MAX_CHARS,COACH_WELCOME,openChecklistChat,removeCoachConversation,restoreCoachHistory,validCoachHistoryRecord} from "../lib/coach-history.mjs";
+import {appendCoachTurn,replaceCoachTurn,toggleCoachLike,COACH_HISTORY_KEY,COACH_HISTORY_LIMIT,COACH_HISTORY_MAX_CHARS,COACH_WELCOME,openChecklistChat,removeCoachConversation,restoreCoachHistory,validCoachHistoryRecord} from "../lib/coach-history.mjs";
 import type {ChecklistChatAttachment} from "../lib/checklist-chat";
 import {coachHistoryItems as buildCoachHistoryItems} from "../lib/coach-history-view.mjs";
 import {createCoachDictationSession} from "../lib/coach-dictation.mjs";
@@ -1405,6 +1405,7 @@ function HomePage() {
   // Mẫu 243: chỗ đặt nút nổi trên ô nhắn. Mẫu 244: câu hỏi đang sửa. Mẫu 254: nguồn vừa bật và câu chờ hỏi lại.
   const [coachFloatHost,setCoachFloatHost]=useState<HTMLDivElement|null>(null);
   const [coachEditing,setCoachEditing]=useState<{id:number;previous:string}|null>(null);
+  const [coachEditedAnswer,setCoachEditedAnswer]=useState<number|null>(null);
   const [coachAllowNote,setCoachAllowNote]=useState<{sourceId:string;after:number;previous:{preferences?:AssistantPreferences;sourcesOff?:string[]}}|null>(null);
   const [coachPendingAsk,setCoachPendingAsk]=useState<{text:string;sourceId:string;after:number}|null>(null);
   const [coachStartHost,setCoachStartHost]=useState<HTMLDivElement|null>(null);
@@ -2440,7 +2441,9 @@ function HomePage() {
     cancelCoachDictation();
     setCoachEditing(current=>({id:message.id,previous:current?current.previous:coachInput}));
     setCoachInput(message.text.slice(0,500));
-    window.setTimeout(()=>{const input=coachInputRef.current;if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}},0);
+    // iPhone chỉ mở bàn phím khi focus ngay trong cú chạm, nên focus luôn rồi mới đặt con trỏ cuối câu.
+    coachInputRef.current?.focus({preventScroll:true});
+    window.setTimeout(()=>{const input=coachInputRef.current;if(input)input.setSelectionRange(input.value.length,input.value.length);},0);
   };
   const cancelCoachEdit=()=>{if(coachEditing)setCoachInput(coachEditing.previous);setCoachEditing(null);coachInputRef.current?.focus();};
   const coachEditingMessage=coachEditing?coachMessages.find(message=>message.id===coachEditing.id&&message.role==="user"):undefined;
@@ -2528,7 +2531,41 @@ function HomePage() {
 
   useEffect(()=>{if(activeApp!=="coach")setCoachHistoryOpen(false);},[activeApp]);
 
+  // Mẫu 244: câu đang sửa được thay tại chỗ, cùng câu trả lời ngay sau nó; các lượt sau giữ nguyên.
+  const resendEditedCoachQuestion=(edited:CoachMessage,value:string)=>{
+    const index=coachMessages.findIndex(message=>message.id===edited.id&&message.role==="user");
+    const previousAnswer=index>=0?coachMessages[index+1]:undefined;
+    if(index<0||previousAnswer?.role!=="assistant")return false;
+    const messages=coachMessages.slice(0,index);
+    const quick=edited.tool??null;
+    const attached=!coachPrivate&&!quick?edited.attachments||[]:[];
+    const text=(value.normalize("NFC").trim()||coachAttachmentQuestion(attached)).slice(0,500);
+    if(!text)return true;
+    if(!coachContext.ready){setToast("Dữ liệu đang mở. Bạn đợi một chút rồi gửi lại nhé.");return true;}
+    const request=quick?coachQuickRequest(quick,text):text;
+    const at=Date.now();
+    const followAttached=!coachPrivate&&!quick&&!attached.length&&assistantFollowUpKind(text)?coachThreadAttachments(messages,(question:string)=>!!assistantFollowUpKind(question)):null;
+    const attachInput={values:life.values,tasks:quickCaptures,today:coachContext.day,time:coachContext.time,at,sources:coachContext.sources};
+    const reply=coachPrivate?respondAssistant(request,buildCoachContext(at,messages,request,undefined,true),{mode:coachMode,messages}):attached.length?coachAttachmentReply(text,attached,attachInput):followAttached?coachAttachmentReply(followAttached.text+' '+text,followAttached.attachments,attachInput):respondAssistant(request,buildCoachContext(at,messages,request),{mode:coachMode,messages});
+    const user:CoachMessage={id:edited.id,role:"user",text,...(edited.replyTo?{replyTo:edited.replyTo}:{}),...(attached.length?{attachments:structuredClone(attached)}:{}),...(quick?{tool:quick}:{}),edited:true};
+    const answer:CoachMessage={id:previousAnswer.id,role:"assistant",...reply};
+    if(coachPrivate){
+      setCoachPrivateMessages(current=>current?current.map(message=>message.id===user.id?user:message.id===answer.id?answer:message):current);
+      setCoachPrivateDraft("");
+    }else{
+      const next=coachHistory.activeId?replaceCoachTurn(coachHistory,coachHistory.activeId,user,answer,at) as CoachHistoryRecord|null:null;
+      if(!next)return false;
+      if(!commitCoachHistory(next))return true;
+    }
+    cancelCoachDictation();setCoachEditing(null);
+    if(reply.quickRequest)setActiveQuickId(answer.id);else if(activeQuickId===answer.id)setActiveQuickId(null);
+    setCoachEditedAnswer(answer.id);
+    if(index+1===coachMessages.length-1&&!(document.documentElement.dataset.reduceMotion==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches))setCoachReveal(answer.id);
+    requestCoachMessageScroll(answer.id);
+    return true;
+  };
   const sendCoach = (value: string,fromMessageId?:number,selectedChoice?:number) => {
+    if(fromMessageId===undefined&&selectedChoice===undefined&&coachEditingMessage&&coachQuestionEditable(coachEditingMessage)&&resendEditedCoachQuestion(coachEditingMessage,value))return;
     const messages=assistantMessageBranch(coachMessages,fromMessageId);
     const selection=selectedChoice===undefined?null:assistantRecordSelection(messages,fromMessageId,selectedChoice);
     if(selectedChoice!==undefined&&!selection){setToast("Chưa chọn được mục này. Tìm lại tên mục rồi thử nhé.");return;}
@@ -2982,7 +3019,7 @@ function HomePage() {
       attachables={coachAttachables} attached={coachAttached} onAttach={list=>{setCoachAttached(list);if(list.length){setCoachQuick(null);window.setTimeout(()=>coachInputRef.current?.focus(),0);}}}
       onQuickTool={id=>{setCoachQuick(id);setCoachAttached([]);window.setTimeout(()=>coachInputRef.current?.focus(),0);}}
       answerLength={coachLength} onAnswerLength={setCoachLength} privateMode={coachPrivate} onPrivateMode={setCoachPrivateMode} onLike={likeCoachAnswer} messages={coachMessages} mode={coachMode} onMode={setCoachMode} defaultMode={coachDefault} onDefaultMode={setCoachDefault}
-      toolbarHost={coachToolbarHost} contextHost={coachContextHost} suggestHost={coachSuggestHost} revealId={coachReveal} onRevealed={()=>setCoachReveal(null)} floatHost={coachFloatHost} editingId={coachEditingMessage?coachEditingMessage.id:null} onEditQuestion={editCoachQuestion} onAllowSource={allowCoachSource} allowNote={coachAllowNote} onUndoAllow={undoCoachAllow} startComposerHost={setCoachStartHost}
+      toolbarHost={coachToolbarHost} contextHost={coachContextHost} suggestHost={coachSuggestHost} revealId={coachReveal} onRevealed={()=>setCoachReveal(null)} floatHost={coachFloatHost} expandId={coachEditedAnswer} editingId={coachEditingMessage?coachEditingMessage.id:null} onEditQuestion={editCoachQuestion} onAllowSource={allowCoachSource} allowNote={coachAllowNote} onUndoAllow={undoCoachAllow} startComposerHost={setCoachStartHost}
       initialView={readCoachSession(coachSessionRef.current,assistantOwner,coachHistory.activeId)?.view}
       onViewChange={view=>rememberCoachView(assistantOwner,coachHistory.activeId,{view})}
       onSend={sendCoach} onOpen={runCoachAction} onPreferences={setCoachPreferences} sourcesOff={coachHistory.sourcesOff||[]} onSourcesOff={setCoachSourcesOff} onHistory={()=>{cancelCoachDictation();coachInputRef.current?.blur();setCoachHistoryOpen(true);}} onNew={startNewCoachConversation}

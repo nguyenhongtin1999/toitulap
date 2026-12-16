@@ -15,4 +15,4 @@ export type AssistantAttachment={appId:'money'|'tasks'|'calendar'|'documents';re
 export type AssistantProgress={label:string;done:number;total:number;parked?:number};
 export type AssistantDetail={title:string;mode:string;sourceIds:string[];steps:string[];followUps:string[];actions:AssistantAction[];at:number;progress?:AssistantProgress;choices?:AssistantChoice[]};
 export type AssistantReply={text:string;action?:AssistantAction;quickRequest?:string;quickAt?:number;detail?:AssistantDetail};
-export type AssistantMessage=AssistantReply&{id:number;role:'assistant'|'user';replyTo?:number;selectedChoice?:number;checklist?:ChecklistChatAttachment;liked?:boolean;attachments?:AssistantAttachment[];tool?:'reminder'|'task'|'shopping'|'writing'};
+export type AssistantMessage=AssistantReply&{id:number;role:'assistant'|'user';replyTo?:number;selectedChoice?:number;checklist?:ChecklistChatAttachment;liked?:boolean;attachments?:AssistantAttachment[];tool?:'reminder'|'task'|'shopping'|'writing';edited?:boolean};

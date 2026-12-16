@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ASSISTANT_SOURCE_OFF_TEXT} from '../lib/assistant-engine.mjs';
+import {replaceCoachTurn,restoreCoachHistory,validCoachHistoryRecord} from '../lib/coach-history.mjs';
 import {COACH_JUMP_PAST_TOP,coachAllowSource,coachBlockedSource,coachJumpTarget,coachQuestionAt,coachQuestionBefore,coachQuestionEditable} from '../lib/coach-turn-tools.mjs';
 
 test('mẫu 243: về câu mới nhất khi nó nằm dưới vùng xem, lên đầu khi đang đọc giữa câu dài', () => {
@@ -20,6 +21,20 @@ test('mẫu 244: chỉ sửa câu tự gõ; dải Đang sửa lấy giờ của 
  assert.equal(coachQuestionEditable({id: 1, role: 'user', text: 'Xem checklist', checklist: {}}), false);
  assert.equal(coachQuestionAt(messages, 10), 1_800_000_000_000);
  assert.equal(coachQuestionAt(messages, 12), null);
+});
+
+test('mẫu 244: sửa câu hỏi thay đúng câu đó và câu trả lời ngay sau, giữ các lượt sau', () => {
+ const thread = {id: 'coach-1', updatedAt: 1, messages: [{id: 1, role: 'assistant', text: 'Chào'}, {id: 10, role: 'user', text: 'Câu cũ'}, {id: 11, role: 'assistant', text: 'Trả lời cũ', liked: true}, {id: 20, role: 'user', text: 'Câu sau'}, {id: 21, role: 'assistant', text: 'Trả lời sau'}]};
+ const history = {conversations: [thread], activeId: 'coach-1', drafts: {'coach-1': 'Câu mới'}};
+ const next = replaceCoachTurn(history, 'coach-1', {id: 10, role: 'user', text: 'Câu mới', edited: true}, {id: 11, role: 'assistant', text: 'Trả lời mới'}, 5);
+ assert.deepEqual(next.conversations[0].messages.map(message => message.text), ['Chào', 'Câu mới', 'Trả lời mới', 'Câu sau', 'Trả lời sau']);
+ assert.equal(next.conversations[0].messages.length, 5, 'không thêm dòng mới');
+ assert.equal(next.conversations[0].messages[2].liked, undefined, 'câu trả lời mới chưa được đánh dấu');
+ assert.equal(next.drafts['coach-1'], '');
+ assert.equal(validCoachHistoryRecord(next), true);
+ assert.equal(restoreCoachHistory(JSON.stringify(next)).conversations[0].messages[1].edited, true, 'nhãn Đã sửa còn sau khi mở lại');
+ assert.equal(replaceCoachTurn(history, 'coach-1', {id: 10, role: 'user', text: 'x'}, {id: 99, role: 'assistant', text: 'y'}, 5), null);
+ assert.equal(validCoachHistoryRecord({...history, conversations: [{...thread, messages: [{id: 11, role: 'assistant', text: 'x', edited: true}]}]}), false);
 });
 
 test('mẫu 254: nhận ra câu trả lời chỉ nói chung vì nguồn đang tắt, và chỉ bật đúng công cụ đó', () => {
@@ -50,4 +65,7 @@ test('mẫu 243, 244, 254 có trong trang Trò chuyện', () => {
  assert.match(workspace, /!privateMode&&!keptGeneral\.includes/, 'trò chuyện riêng tư không mời bật dữ liệu');
  assert.match(page, /className="cg-edit-banner" role="status"/);
  assert.match(page, /sendCoach\(text,after\)/);
+ assert.match(page, /resendEditedCoachQuestion\(coachEditingMessage,value\)\)return;/);
+ assert.match(page, /replaceCoachTurn\(coachHistory,coachHistory\.activeId,user,answer,at\)/);
+ assert.match(page, /coachInputRef\.current\?\.focus\(\{preventScroll:true\}\);/, 'iPhone mở bàn phím ngay khi chọn Sửa');
 });

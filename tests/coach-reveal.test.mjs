@@ -52,7 +52,8 @@ test('mẫu 212 và 213: trang Trò chuyện dùng thẻ đang trả lời, dòn
  assert.match(workspace, /Cò Vàng đang xem dữ liệu của bạn…/);
  assert.match(workspace, /revealId===latest\.id&&!safetyVisible\(latest\)/, 'sự cố và sức khỏe không phải chờ');
  const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
- assert.equal((page.match(/matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\)\)setCoachReveal\(answer\.id\)/g) || []).length, 2, 'giảm chuyển động thì hiện ngay');
+ assert.equal((page.match(/matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\)\)setCoachReveal\(answer\.id\)/g) || []).length, 3, 'giảm chuyển động thì hiện ngay (câu mới, riêng tư, câu sửa)');
+ assert.equal((page.match(/setCoachReveal\(answer\.id\)/g) || []).length, 3, 'mọi chỗ báo mã đều qua kiểm tra giảm chuyển động');
  assert.match(workspace, /className="cg-follow-row" role="group" aria-label="Gợi ý hỏi tiếp"/);
  assert.match(composer, /className="coach-suggest-host"/);
  assert.match(css, /grid-template-areas:"text text text text" "ctx \. mic send"/);

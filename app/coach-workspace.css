@@ -1084,3 +1084,4 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 .app-coach .cg-allow-note button {flex:none;min-height:34px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:inherit;font-weight:760;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}
 :root .iphone-shell[data-theme="dark"] .app-coach .cg-allow-note {background:#16301f;color:#b9f0cc;}
 @media (prefers-reduced-motion:reduce) {.app-coach .coach-turn.user .cg-question {transition:none;}.app-coach .coach-turn[data-menu-open] .cg-question {transform:none;}}
+.app-coach .cg-edited {display:block;margin-top:4px;color:var(--cg-muted);font-size:.75rem;line-height:1.3;font-weight:600;text-align:right;}
