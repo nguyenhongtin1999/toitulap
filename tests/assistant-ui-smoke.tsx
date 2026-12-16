@@ -120,9 +120,10 @@ assert.match(renderToStaticMarkup(modePanel),/Áp dụng cho câu hỏi tiếp t
  {
   // Lời chào theo buổi và nút Riêng tư cạnh Chat mới.
   const hero=renderToStaticMarkup(<CoachWorkspace context={{...context,day:'2026-12-16',time:'08:35'}} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} privateMode onPrivateMode={noop}/>);
-  assert.match(hero,/class="cg-greet" data-part="morning"><span class="cg-greet-icon" aria-hidden="true"><svg[^>]*lucide-sunrise/);
-  assert.match(hero,/<strong>Chào buổi sáng<\/strong><span class="cg-greet-day">Thứ tư, 16 tháng 12<\/span>/);
-  assert.match(hero,/Tin nhắn riêng tư: không lưu, không xem dữ liệu/);
+  assert.match(hero,/class="cg-today" data-part="morning" role="group" aria-label="Chào buổi sáng. Thứ tư, 16 tháng 12"/);
+  assert.match(hero,/class="cg-today-tile" aria-hidden="true"><small>T4<\/small><b>16<\/b>/);
+  assert.match(hero,/<strong><svg[^>]*lucide-sunrise[^>]*>.*?<\/svg>Chào buổi sáng<\/strong><small>Thứ tư · Tháng 12, 2026<\/small>/);
+  assert.match(hero,/Trò chuyện riêng tư: không lưu, không xem dữ liệu/);
   const order=['id="cg-history-trigger"','class="cg-private-toggle"','class="cg-new-thread"'].map(marker=>hero.indexOf(marker));
   assert.ok(order.every((index,i)=>index>0&&(i===0||index>order[i-1])),'Lịch sử, Riêng tư, rồi Chat mới');
  }
@@ -474,7 +475,7 @@ const renderWith=(messages:AssistantMessage[],extra:Record<string,unknown>)=>ren
  const start=hub({inConversation:false});assert.match(start,/Gợi ý lúc này/);assert.match(start,/>Hỏi</);
  const quiet=hub({privateMode:true});assert.doesNotMatch(quiet,/Liên quan đến chuyện này/,'Private chats show no data-based suggestions');assert.match(quiet,/Làm ngay trong trò chuyện/);
  assert.doesNotMatch(hub({onQuick:undefined}),/Làm ngay trong trò chuyện/);
- const chip=renderToStaticMarkup(<CoachQuickChip id="reminder" onRemove={noop}/>);assert.match(chip,/Nhắc/);assert.match(chip,/aria-label="Bỏ Nhắc"/);
+ const chip=renderToStaticMarkup(<CoachQuickChip id="reminder" onRemove={noop}/>);assert.match(chip,/Nhắc/);assert.match(chip,/aria-label="Bỏ công cụ Nhắc"/);
  const turn=renderWith([{id:2,role:'user',text:'Chuyển tiền điện 20:00 thứ năm',tool:'reminder'}],{});await verify(turn);
  assert.match(turn,/class="cg-turn-tool"/);assert.ok(turn.indexOf('cg-turn-tool')<turn.indexOf('Chuyển tiền điện 20:00 thứ năm'));states++;
 }
