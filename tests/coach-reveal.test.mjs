@@ -56,5 +56,5 @@ test('mẫu 212 và 213: trang Trò chuyện dùng thẻ đang trả lời, dòn
  assert.match(workspace, /className="cg-follow-row" role="group" aria-label="Gợi ý hỏi tiếp"/);
  assert.match(composer, /className="coach-suggest-host"/);
  assert.match(css, /grid-template-areas:"text text text text" "ctx \. mic send"/);
- assert.match(css, /\.coach-chat-composer:has\(\.coach-voice-status,\.cg-quick-chip,\.cg-composer-attached\) \.coach-suggest-host \{display:none;\}/);
+ assert.match(css, /\.coach-chat-composer:has\(\.coach-voice-status,\.cg-quick-chip,\.cg-composer-attached,\.cg-edit-banner\) \.coach-suggest-host \{display:none;\}/);
 });
