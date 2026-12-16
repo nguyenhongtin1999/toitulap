@@ -26,3 +26,11 @@ test('Example questions favour tools with saved records and skip shown suggestio
   assert.ok(!skipped.includes('Lúc này nên chọn gì?'));
   assert.equal(coachTryPrompts({sources:[]},[],2).length,2);
 });
+
+test('daypart follows the same hours as the greeting', async () => {
+ const {coachDaypart}=await import('../lib/coach-greeting.mjs');
+ const cases=[['04:00','morning','Chào buổi sáng'],['10:59','morning','Chào buổi sáng'],['11:00','noon','Chào buổi trưa'],['12:59','noon','Chào buổi trưa'],['13:00','afternoon','Chào buổi chiều'],['17:59','afternoon','Chào buổi chiều'],['18:00','evening','Chào buổi tối'],['21:59','evening','Chào buổi tối'],['22:00','night'],['03:59','night']];
+ for(const [time,part,greeting] of cases){assert.equal(coachDaypart(time),part,time);if(greeting)assert.equal(coachGreeting(time),greeting,time);}
+ for(const bad of ['', '24:00', 'abc', undefined])assert.equal(coachDaypart(bad),null);
+});
+

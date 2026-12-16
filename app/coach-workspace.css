@@ -594,7 +594,7 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 /* Khớp mẫu 70: thanh công cụ nền xám nhạt, ô nhắn có + và mic cạnh nút cách hỗ trợ,
    lựa chọn là các dòng phẳng có chữ Chọn/Mở gạch chân vàng, có nút Hữu ích. */
 .app-coach .cg-tools-trigger,.app-coach .cg-thread-controls button:not(.cg-new-thread) {border-color:transparent;background:var(--cg-soft);box-shadow:none;}
-.coach-chat-composer[data-variant="start"] .coach-composer-input {grid-template-columns:auto 44px minmax(0,1fr) 44px;grid-template-areas:"text text text text" "ctx mic . send";}
+.coach-chat-composer[data-variant="start"] .coach-composer-input {grid-template-columns:auto minmax(0,1fr) 44px 44px;grid-template-areas:"text text text text" "ctx . mic send";}
 .coach-context-host .cg-context-controls {align-items:center;gap:4px;}
 .cg-add-trigger {display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--cg-muted);}
 .coach-composer-input .coach-voice-button {border-radius:50%;}
@@ -686,11 +686,11 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :root .iphone-shell .mini-app-screen.app-coach .coach-composer-input .coach-send-button:disabled svg {opacity:1;}
 /* Trò chuyện riêng tư: nút khoá nhỏ cạnh Lịch sử và Chat mới. */
 .app-coach .cg-thread-controls .cg-private-toggle {color:var(--cg-ink);}
-:root .iphone-shell .mini-app-screen.app-coach .cg-thread-controls .cg-private-toggle[aria-pressed="true"] {background:var(--cg-private);color:var(--cg-private-ink);box-shadow:none;}
+:root .iphone-shell .mini-app-screen.app-coach .cg-thread-controls .cg-private-toggle[aria-pressed="true"] {background:var(--cg-strong);color:var(--cg-strong-ink);box-shadow:none;}
 .cg-private-hint {display:inline-flex!important;align-items:center;gap:6px;margin:10px 0 0!important;padding:5px 12px;border-radius:999px;background:var(--cg-private-tint);color:var(--cg-ink)!important;font-size:.8125rem!important;font-weight:650;line-height:1.4;}
 .cg-private-hint > svg {flex:none;color:var(--cg-private);}
 :root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-private-hint > svg {color:#b9b2ff;}
-:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-thread-controls button.cg-private-toggle[aria-pressed="true"] {background:var(--cg-private);color:var(--cg-private-ink);box-shadow:none;}
+:root .iphone-shell[data-theme="dark"] .mini-app-screen.app-coach .cg-thread-controls button.cg-private-toggle[aria-pressed="true"] {background:var(--cg-strong);color:var(--cg-strong-ink);box-shadow:none;}
 
 /* Đính kèm bản ghi (mẫu 123): Công cụ chọn mục cụ thể cho câu hỏi. */
 .cg-attach-panel {display:flex;flex-direction:column;gap:12px;}
@@ -963,3 +963,41 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :root .iphone-shell[data-theme="dark"] .cg-mode-examples button {background:#171b22;color:#f2f3f5;}
 :root .iphone-shell[data-theme="dark"] .cg-mode-radios button > i {box-shadow:inset 0 0 0 2px #6b7280;}
 :root .iphone-shell[data-theme="dark"] .cg-mode-radios button[aria-checked="true"] > i {box-shadow:inset 0 0 0 7px var(--cv-strong);}
+
+
+/* Lời chào và ngày (dưới "Mình giúp gì cho bạn?"): một dòng gọn "Chào buổi sáng! ☀ Thứ tư, 16 tháng 12". */
+.cg-hero p.cg-greet {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;margin:10px auto 0;max-width:100%;color:var(--cg-muted);font-size:.96875rem;line-height:1.45;}
+.cg-greet strong {color:var(--cg-ink);font-weight:740;}
+.cg-greet .cg-greet-icon {flex:none;color:#e0a100;}
+.cg-greet[data-part="morning"] .cg-greet-icon {color:#eaa800;}
+.cg-greet:is([data-part="evening"],[data-part="night"]) .cg-greet-icon {color:#4c1d95;}
+:root .iphone-shell[data-theme="dark"] .cg-greet .cg-greet-icon {color:#ffd23f;}
+:root .iphone-shell[data-theme="dark"] .cg-greet:is([data-part="evening"],[data-part="night"]) .cg-greet-icon {color:#a78bfa;}
+
+/* Công cụ đang dùng (nhãn trên ô nhắn). */
+.app-coach .cg-quick-chip {gap:10px;min-height:50px;padding:5px;border:0;border-radius:16px;background:var(--cg-paper);box-shadow:0 0 0 1px var(--cg-line),0 6px 16px rgba(17,24,39,.06);color:var(--cg-ink);font-size:inherit;font-weight:inherit;}
+.cg-quick-chip-art {display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:#fff6d6;}
+.cg-quick-chip-copy {display:flex;flex-direction:column;min-width:0;padding-right:2px;}
+.cg-quick-chip-copy small {color:var(--cg-muted);font-size:.6875rem;line-height:1.35;font-weight:650;}
+.cg-quick-chip-copy strong {color:var(--cg-ink);font-size:.9375rem;line-height:1.3;font-weight:760;}
+.app-coach .cg-quick-chip button {flex:none;width:32px;height:32px;margin-left:2px;background:var(--cg-soft);color:var(--cg-muted);}
+:root .iphone-shell[data-theme="dark"] .cg-quick-chip-art {background:#3a2f12;}
+:root .iphone-shell[data-theme="dark"] .app-coach .cg-quick-chip {box-shadow:0 0 0 1px var(--cg-line),0 6px 16px rgba(0,0,0,.3);}
+
+/* Nhập bằng giọng nói: nút mic tròn cạnh nút gửi; khi đang nghe nút đỏ có vòng sáng và dải "Đang nghe" có sóng âm. */
+.app-coach .coach-composer-input .coach-voice-button {border-radius:50%;background:var(--cg-soft);color:var(--cg-ink);box-shadow:none;}
+:root .iphone-shell .app-coach .coach-composer-input .coach-voice-button[aria-pressed="true"] {background:#e5483b;color:#fff;box-shadow:0 0 0 4px rgba(229,72,59,.16);animation:cg-voice-ring 1.6s ease-out infinite;}
+.app-coach .coach-voice-status {display:inline-flex;align-items:center;gap:8px;width:fit-content;max-width:100%;margin:0 0 8px;padding:7px 14px 7px 12px;border-radius:999px;background:#fdecea;color:#7a1f14;font-size:.875rem;line-height:1.4;}
+.coach-voice-status strong {font-weight:720;}
+.coach-voice-status small {color:#8a3b30;font-size:.8125rem;}
+.coach-voice-dot {flex:none;width:8px;height:8px;border-radius:50%;background:#d92d20;animation:cg-voice-dot 1.4s ease-in-out infinite;}
+.coach-voice-wave {display:inline-flex;align-items:center;gap:2px;height:16px;}
+.coach-voice-wave i {width:3px;height:6px;border-radius:2px;background:#d92d20;animation:cg-voice-wave 1s ease-in-out infinite;}
+.coach-voice-wave i:nth-child(2) {animation-delay:.15s;}.coach-voice-wave i:nth-child(3) {animation-delay:.3s;}.coach-voice-wave i:nth-child(4) {animation-delay:.45s;}.coach-voice-wave i:nth-child(5) {animation-delay:.6s;}
+@keyframes cg-voice-wave {0%,100% {height:5px;} 50% {height:15px;}}
+@keyframes cg-voice-dot {0%,100% {opacity:1;} 50% {opacity:.35;}}
+@keyframes cg-voice-ring {0% {box-shadow:0 0 0 0 rgba(229,72,59,.3);} 100% {box-shadow:0 0 0 10px rgba(229,72,59,0);}}
+:root .iphone-shell[data-theme="dark"] .app-coach .coach-voice-status {background:#3a1f1b;color:#f6d2ca;}
+:root .iphone-shell[data-theme="dark"] .coach-voice-status small {color:#e8b4a9;}
+:root .iphone-shell[data-theme="dark"] :is(.coach-voice-dot,.coach-voice-wave i) {background:#ff8a7a;}
+@media (prefers-reduced-motion:reduce) {.coach-voice-wave i,.coach-voice-dot,:root .iphone-shell .app-coach .coach-composer-input .coach-voice-button[aria-pressed="true"] {animation:none;}.coach-voice-wave i:nth-child(odd) {height:12px;}}

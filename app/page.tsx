@@ -2111,7 +2111,8 @@ function HomePage() {
     let recognition:SpeechRecognitionHandle;
     try{recognition=new Recognition();}catch{setToast("Chưa mở được micro. Bạn có thể nhập bằng bàn phím.");return;}
     const session=createCoachDictationSession(recognition,{
-      onText:(transcript:string)=>{if(speechRecognitionRef.current===session)setCoachInput(current=>[current.trim(),transcript].filter(Boolean).join(" "));},
+      // Câu cuối có thể đến ngay sau khi bạn chạm mic để dừng; phiên đã bị hủy (đổi cuộc trò chuyện) thì không còn gửi chữ.
+      onText:(transcript:string)=>{setCoachInput(current=>[current.trim(),transcript].filter(Boolean).join(" "));},
       onError:()=>{if(speechRecognitionRef.current===session)setToast("Chưa nghe rõ. Bạn có thể nhập bằng bàn phím.");},
       onEnd:()=>{if(speechRecognitionRef.current===session){setIsListening(false);speechRecognitionRef.current=null;}},
     });

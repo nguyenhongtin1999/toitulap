@@ -2,7 +2,7 @@
 import {homeAppActionLabel} from '../lib/app-names.mjs';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {Info,ArrowRight,ArrowUpRight,Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,ChevronRight,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,Lock,AlignLeft,ChevronUp,Heart,Paperclip,X,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,Utensils,WalletCards,Sparkle,Settings,type LucideIcon} from 'lucide-react';
+import {Info,SunMedium,Moon,ArrowRight,ArrowUpRight,Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,ChevronRight,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,Lock,AlignLeft,ChevronUp,Heart,Paperclip,X,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,Utensils,WalletCards,Sparkle,Settings,type LucideIcon} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {ChecklistChatCard} from './checklist-chat-card';
 import {ASSISTANT_APPS,ASSISTANT_GROUPS,ASSISTANT_MODES,ASSISTANT_SCOPES,assistantApp} from '../lib/assistant-catalog.mjs';
@@ -10,7 +10,7 @@ import {assistantSuggestions} from '../lib/assistant-context.mjs';
 import {assistantRecordSelection,assistantThreadContext} from '../lib/assistant-conversation.mjs';
 import {coachToolGroups,coachToolStatus} from '../lib/coach-tools.mjs';
 import {coachStartSuggestions} from '../lib/coach-start.mjs';
-import {coachDayLongLabel} from '../lib/coach-greeting.mjs';
+import {coachDayLongLabel,coachDaypart,coachGreeting} from '../lib/coach-greeting.mjs';
 import {COACH_ANSWER_LENGTH_OPTIONS,coachShortAnswer,coachTileLabel} from '../lib/coach-answer-view.mjs';
 import {coachIconArt,coachModeArt} from '../lib/coach-art.mjs';
 import {COACH_DEFAULT_MODE_IDS,COACH_MODE_ABOUT,coachModeExamples} from '../lib/coach-mode-guide.mjs';
@@ -73,6 +73,9 @@ export function CoachAnswerChoices({choices,onOpen,onPrompt,onSelect,selectedInd
   return onSelect?<div key={index} className="cg-record-choice" data-selected={selected||undefined}><div className="cg-answer-choice">{content}</div><div className="cg-choice-actions"><button type="button" className="cg-choice-ask" disabled={disabled} aria-pressed={selected} onClick={()=>onSelect(index)} aria-label={'Hỏi Cò Vàng về '+choice.title+', '+choice.note}><MessageCircle size={17} aria-hidden="true"/>Hỏi Cò Vàng</button><button type="button" className="cg-choice-launch" onClick={()=>onOpen(choice.action)} aria-label={homeAppActionLabel(choice.action)+': '+choice.title+', '+choice.note}>{homeAppActionLabel(choice.action)}</button></div></div>:<button type="button" key={index} className="cg-answer-choice" disabled={disabled&&!!choice.prompt} onClick={()=>choice.prompt&&onPrompt?onPrompt(choice.prompt):onOpen(choice.action)}>{content}</button>;
  })}</div>;
 }
+
+/** Biểu tượng lời chào theo buổi: mặt trời nhỏ buổi sáng, mặt trời trưa và chiều (vàng), mặt trăng tối và khuya (tím). */
+const DAYPART_ICON={morning:SunMedium,noon:Sun,afternoon:Sun,evening:Moon,night:Moon} as const;
 
 export function CoachModeOptions({mode,onMode,examples=[],onExample,disabled=false,defaultMode,onDefaultOpen,children}:{mode:string;onMode:(mode:string)=>void;examples?:string[];onExample?:(question:string)=>void;disabled?:boolean;defaultMode?:string;onDefaultOpen?:()=>void;children?:ReactNode}){
  const current=ASSISTANT_MODES.find(item=>item.id===mode)||ASSISTANT_MODES[0];
@@ -146,7 +149,7 @@ export function CoachAttachmentCard({item,onRemove}:{item:AssistantAttachment;on
 /** The "Làm ngay trong trò chuyện" choice waiting in the composer. */
 export function CoachQuickChip({id,onRemove}:{id:CoachQuickToolId;onRemove:()=>void}){
  const tool=coachQuickTool(id);if(!tool)return null;
- return <div className="cg-quick-chip"><Art src={tool.art} size={26}/><span>{tool.label}</span><button type="button" onClick={onRemove} aria-label={'Bỏ '+tool.label}><X size={15} aria-hidden="true"/></button></div>;
+ return <div className="cg-quick-chip"><span className="cg-quick-chip-art"><Art src={tool.art} size={26}/></span><span className="cg-quick-chip-copy"><small>Công cụ đang dùng</small><strong>{tool.label}</strong></span><button type="button" onClick={onRemove} aria-label={'Bỏ công cụ '+tool.label}><X size={15} strokeWidth={2.4} aria-hidden="true"/></button></div>;
 }
 
 export function CoachAttachPanel({attachables,attached,tab,onTab,onAttach,onData,onTools,onOpen}:{attachables:CoachAttachables;attached:AssistantAttachment[];tab:string;onTab:(tab:string)=>void;onAttach:(list:AssistantAttachment[])=>void;onData:()=>void;onTools:()=>void;onOpen:(action:AssistantAction)=>void}){
@@ -246,7 +249,7 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
   return first?[first,...list.filter(item=>item.id!==first.id)]:list;
  },[context,mode]);
  const startSuggestions=coachStartSuggestions(suggestions,context);
- const dayLabel=coachDayLongLabel(context.day);
+ const dayLabel=coachDayLongLabel(context.day),daypart=coachDaypart(context.time) as keyof typeof DAYPART_ICON|null;
  const modeArt=coachModeArt(mode);
  const turns=messages.filter(message=>message.id!==1),isNew=turns.length===0;
  const thread=assistantThreadContext(messages);
@@ -277,7 +280,7 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
  };
  const toolbar=<div className="cg-toolbar">
    <button type="button" className="cg-tools-trigger" onClick={()=>openPanel('tools')} aria-label="Công cụ: gợi ý liên quan, làm ngay trong trò chuyện, tìm công cụ" aria-haspopup="dialog" aria-expanded={panel==='tools'||panel==='apps'} aria-controls={panel==='tools'?'cg-tools-hub':panel==='apps'?'cg-apps':undefined}><LayoutGrid size={18} aria-hidden="true"/><span>Công cụ</span></button>
-   <div className="cg-thread-controls">{onPrivateMode&&<button type="button" className="cg-private-toggle" aria-pressed={privateMode} onClick={()=>onPrivateMode(!privateMode)} aria-label={privateMode?"Tắt trò chuyện riêng tư":"Bật trò chuyện riêng tư: không lưu lịch sử, không xem dữ liệu trong app"} title="Trò chuyện riêng tư"><Lock size={19} aria-hidden="true"/></button>}<button id="cg-history-trigger" type="button" onClick={onHistory} aria-label="Xem lịch sử trò chuyện" title="Lịch sử trò chuyện"><History size={20} aria-hidden="true"/></button><button type="button" className="cg-new-thread" onClick={onNew} aria-label="Bắt đầu trò chuyện mới"><Plus size={20} aria-hidden="true"/><span>Chat mới</span></button></div>
+   <div className="cg-thread-controls"><button id="cg-history-trigger" type="button" onClick={onHistory} aria-label="Xem lịch sử trò chuyện" title="Lịch sử trò chuyện"><History size={20} aria-hidden="true"/></button>{onPrivateMode&&<button type="button" className="cg-private-toggle" aria-pressed={privateMode} onClick={()=>onPrivateMode(!privateMode)} aria-label={privateMode?"Tắt trò chuyện riêng tư":"Bật trò chuyện riêng tư: không lưu lịch sử, không xem dữ liệu trong app"} title="Trò chuyện riêng tư"><Lock size={19} aria-hidden="true"/></button>}<button type="button" className="cg-new-thread" onClick={onNew} aria-label="Bắt đầu trò chuyện mới"><Plus size={20} aria-hidden="true"/><span>Chat mới</span></button></div>
   </div>;
  const contextControls=<div className="cg-context-controls" role="group" aria-label="Cho câu hỏi tiếp theo">
    <button type="button" className="cg-mode-trigger" onClick={()=>openPanel('modes')} aria-label={'Đổi cách hỗ trợ: '+currentMode.title} aria-haspopup="dialog" aria-expanded={panel==='modes'||panel==='mode-default'} aria-controls={panel==='modes'?'cg-mode-options':panel==='mode-default'?'cg-mode-default':undefined}><span className={'cg-context-icon'+(modeArt?' has-art':'')}>{modeArt?<Art src={modeArt} size={30}/>:<Icon name={currentMode.icon} size={18}/>}</span><span className="cg-context-copy"><small>Cách hỗ trợ</small><strong>{currentMode.title}</strong></span><ChevronDown size={15} aria-hidden="true"/></button>
@@ -295,7 +298,7 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
   </LifeDialog>}
 
   {isNew?<>
-   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><img src="/onboarding/co-vang-welcome-v167.webp" alt="" width={132} height={132} decoding="async"/><h2>Mình giúp gì cho bạn?</h2>{dayLabel&&<p>{dayLabel}</p>}{privateMode&&<p className="cg-private-hint"><Lock size={14} aria-hidden="true"/>Riêng tư: không lưu, không xem dữ liệu</p>}</section>
+   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><img src="/onboarding/co-vang-welcome-v167.webp" alt="" width={132} height={132} decoding="async"/><h2>Mình giúp gì cho bạn?</h2>{dayLabel&&<p className="cg-greet" data-part={daypart||undefined}><strong>{coachGreeting(context.time)}!</strong>{daypart&&(()=>{const Mark=DAYPART_ICON[daypart];return <Mark className="cg-greet-icon" size={18} strokeWidth={2.2} aria-hidden="true"/>;})()}<span>{dayLabel}</span></p>}{privateMode&&<p className="cg-private-hint"><Lock size={14} aria-hidden="true"/>Trò chuyện riêng tư: không lưu, không xem dữ liệu</p>}</section>
    {startComposerHost&&<div className="cg-start-composer" ref={startComposerHost}/>}
    {onAnswerLength&&<div className="cg-length"><span id="cg-length-label">Cò Vàng trả lời</span><div className="cg-length-options" role="radiogroup" aria-labelledby="cg-length-label">{COACH_ANSWER_LENGTH_OPTIONS.map(option=><button key={option.id} type="button" role="radio" aria-checked={answerLength===option.id} onClick={()=>onAnswerLength(option.id as CoachAnswerLength)}>{option.label}</button>)}</div></div>}
    <section className="cg-start" aria-label="Gợi ý để bắt đầu">
