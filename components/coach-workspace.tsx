@@ -2,7 +2,7 @@
 import {homeAppActionLabel} from '../lib/app-names.mjs';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {Info,SunMedium,Moon,ArrowDown,ArrowUp,EyeOff,Pencil,ArrowRight,ArrowUpRight,Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,ChevronRight,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,Lock,AlignLeft,ChevronUp,Heart,Paperclip,X,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,Utensils,WalletCards,Sparkle,Settings,type LucideIcon} from 'lucide-react';
+import {Info,SunMedium,Moon,Quote,Zap,ArrowDown,ArrowUp,EyeOff,Pencil,ArrowRight,ArrowUpRight,Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,ChevronRight,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,Lock,AlignLeft,ChevronUp,Heart,Paperclip,X,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,Utensils,WalletCards,Sparkle,Settings,type LucideIcon} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {ChecklistChatCard} from './checklist-chat-card';
 import {ASSISTANT_APPS,ASSISTANT_GROUPS,ASSISTANT_MODES,ASSISTANT_SCOPES,assistantApp} from '../lib/assistant-catalog.mjs';
@@ -13,6 +13,7 @@ import {coachStartSuggestions} from '../lib/coach-start.mjs';
 import {coachDayLongLabel,coachDaypart,coachGreeting} from '../lib/coach-greeting.mjs';
 import {COACH_ANSWER_LENGTH_OPTIONS,coachShortAnswer,coachTileLabel} from '../lib/coach-answer-view.mjs';
 import {coachFollowUpArt,coachIconArt,coachModeArt} from '../lib/coach-art.mjs';
+import {cleanCoachQuote} from '../lib/coach-history.mjs';
 import {coachBlockedSource,coachJumpTarget,coachQuestionBefore,coachQuestionEditable} from '../lib/coach-turn-tools.mjs';
 import {COACH_REVEAL_MAX_SOURCES,COACH_REVEAL_STEP_MS,coachRevealRowState,coachRevealSteps,coachSeenLabel} from '../lib/coach-reveal.mjs';
 import {COACH_DEFAULT_MODE_IDS,COACH_MODE_ABOUT,coachModeExamples} from '../lib/coach-mode-guide.mjs';
@@ -20,7 +21,7 @@ import {COACH_QUICK_TOOLS,coachQuickTool} from '../lib/coach-quick-tools.mjs';
 import {COACH_DATA_SCOPES,coachDataMapLayout,coachDataMapNodes,coachSourceReads,toggleCoachSourceOff} from '../lib/coach-data-map.mjs';
 import {COACH_ATTACH_LIMIT,COACH_ATTACH_TOOLS,coachAttachToolTitle,sameCoachAttachment} from '../lib/coach-attachments.mjs';
 import {coachSourceReferences} from '../lib/coach-sources.mjs';
-import type {AssistantAttachment,AssistantAction,AssistantChoice,AssistantContext,AssistantDetail,AssistantMessage,AssistantPreferences,AssistantProgress,AssistantScope,AssistantSuggestion} from '../lib/assistant-types';
+import type {AssistantAttachment,AssistantAction,AssistantChoice,AssistantCompare,AssistantContext,AssistantDetail,AssistantMessage,AssistantPreferences,AssistantProgress,AssistantScope,AssistantSuggestion} from '../lib/assistant-types';
 
 const icons:Record<string,LucideIcon>={backpack:Backpack,bell:Bell,bird:Bird,bus:Bus,calendar:CalendarDays,check:CheckCheck,compass:Compass,database:Database,file:FileText,heart:HeartPulse,history:History,house:House,grid:LayoutGrid,lightbulb:Lightbulb,list:ListTodo,message:MessageCircle,music:Music2,receipt:ReceiptText,search:Search,settings:Settings,shield:ShieldAlert,shirt:Shirt,basket:ShoppingBasket,smile:Smile,sun:Sun,timer:Timer,user:UserRound,users:Users,meal:Utensils,wallet:WalletCards,sparkles:Sparkle};
 const Icon=({name,size=20}:{name:string;size?:number})=>{const Glyph=icons[name]||Sparkle;return <Glyph size={size} strokeWidth={2} aria-hidden="true"/>;};
@@ -28,7 +29,7 @@ export type CoachWorkspaceView={dataOpen:boolean;connectionsOpen:boolean;modesOp
 export type CoachAnswerLength='short'|'medium'|'long';
 export type CoachQuickToolId='reminder'|'task'|'shopping'|'writing';
 export type CoachAttachables=Record<string,{state:string;items:AssistantAttachment[];total:number;suggestions?:AssistantAttachment[]}>;
-type Props={sourcesOff?:string[];onSourcesOff?:(ids:string[])=>void;onQuickTool?:(id:CoachQuickToolId)=>void;attachables?:CoachAttachables;attached?:AssistantAttachment[];onAttach?:(list:AssistantAttachment[])=>void;startComposerHost?:(host:HTMLDivElement|null)=>void;context:AssistantContext;messages:AssistantMessage[];mode:string;onMode:(mode:string)=>void;onSend:(text:string,fromMessageId?:number,selectedChoice?:number)=>void;onOpen:(action:AssistantAction)=>void;onPreferences:(value:AssistantPreferences)=>void;onHistory:()=>void;onNew:()=>void;activeQuickId:number|null;onQuick:(id:number)=>void;renderDraft:(message:AssistantMessage)=>ReactNode;renderAppIcon?:(id:string)=>ReactNode;notify:(text:string)=>void;initialView?:CoachWorkspaceView;onViewChange?:(view:CoachWorkspaceView)=>void;toolbarHost?:HTMLElement|null;contextHost?:HTMLElement|null;suggestHost?:HTMLElement|null;revealId?:number|null;onRevealed?:()=>void;floatHost?:HTMLElement|null;expandId?:number|null;editingId?:number|null;onEditQuestion?:(message:AssistantMessage)=>void;onAllowSource?:(sourceId:string,question:string|null,after:number)=>void;allowNote?:{sourceId:string;after:number}|null;onUndoAllow?:()=>void;answerLength?:CoachAnswerLength;onAnswerLength?:(value:CoachAnswerLength)=>void;privateMode?:boolean;onPrivateMode?:(value:boolean)=>void;onLike?:(messageId:number)=>void;defaultMode?:string;onDefaultMode?:(mode:string)=>void};
+type Props={sourcesOff?:string[];onSourcesOff?:(ids:string[])=>void;onQuickTool?:(id:CoachQuickToolId)=>void;attachables?:CoachAttachables;attached?:AssistantAttachment[];onAttach?:(list:AssistantAttachment[])=>void;startComposerHost?:(host:HTMLDivElement|null)=>void;context:AssistantContext;messages:AssistantMessage[];mode:string;onMode:(mode:string)=>void;onSend:(text:string,fromMessageId?:number,selectedChoice?:number)=>void;onOpen:(action:AssistantAction)=>void;onPreferences:(value:AssistantPreferences)=>void;onHistory:()=>void;onNew:()=>void;activeQuickId:number|null;onQuick:(id:number)=>void;renderDraft:(message:AssistantMessage)=>ReactNode;renderAppIcon?:(id:string)=>ReactNode;notify:(text:string)=>void;initialView?:CoachWorkspaceView;onViewChange?:(view:CoachWorkspaceView)=>void;toolbarHost?:HTMLElement|null;contextHost?:HTMLElement|null;suggestHost?:HTMLElement|null;revealId?:number|null;onRevealed?:()=>void;floatHost?:HTMLElement|null;expandId?:number|null;editingId?:number|null;onEditQuestion?:(message:AssistantMessage)=>void;onAllowSource?:(sourceId:string,question:string|null,after:number)=>void;allowNote?:{sourceId:string;after:number}|null;onUndoAllow?:()=>void;onQuote?:(quote:{text:string;answerId:number})=>void;answerLength?:CoachAnswerLength;onAnswerLength?:(value:CoachAnswerLength)=>void;privateMode?:boolean;onPrivateMode?:(value:boolean)=>void;onLike?:(messageId:number)=>void;defaultMode?:string;onDefaultMode?:(mode:string)=>void};
 
 const distinctActions=(message:AssistantMessage)=>[...(message.detail?.actions||[]),...(message.action?[message.action]:[])].filter((action,index,list)=>list.findIndex(item=>item.appId===action.appId&&item.destination===action.destination&&item.variant===action.variant&&item.recordId===action.recordId&&item.recordKind===action.recordKind&&item.incidentId===action.incidentId)===index);
 // Sự cố và sức khỏe luôn hiện đủ ngay, không thu gọn, không chờ.
@@ -75,19 +76,35 @@ const SeenLine=({detail,context}:{detail?:AssistantDetail;context:AssistantConte
 };
 
 /** Mẫu 244: câu hỏi của bạn; chạm giữ (hoặc Enter, chuột phải) để mở Sửa rồi hỏi lại và Sao chép. */
-function CoachQuestionBubble({text,editing,onMenu}:{text:string;editing:boolean;onMenu:(bubble:HTMLElement)=>void}){
+function CoachQuestionBubble({text,quote,editing,onMenu}:{text:string;quote?:string;editing:boolean;onMenu:(bubble:HTMLElement)=>void}){
  const timer=useRef<number|null>(null),start=useRef<{x:number;y:number}|null>(null),swallowUntil=useRef(0);
  const cancel=()=>{if(timer.current!==null){window.clearTimeout(timer.current);timer.current=null;}start.current=null;};
  useEffect(()=>()=>{if(timer.current!==null)window.clearTimeout(timer.current);},[]);
- return <div className="coach-bubble cg-question" role="button" tabIndex={0} aria-haspopup="menu" data-editing={editing||undefined} aria-label={'Câu hỏi của bạn: '+text+'. Chạm giữ để sửa hoặc sao chép'}
+ return <div className="coach-bubble cg-question" role="button" tabIndex={0} aria-haspopup="menu" data-editing={editing||undefined} aria-label={'Câu hỏi của bạn: '+(quote?'về “'+quote+'”, ':'')+text+'. Chạm giữ để sửa hoặc sao chép'}
   onPointerDown={event=>{if(event.button!==0)return;cancel();start.current={x:event.clientX,y:event.clientY};const bubble=event.currentTarget;timer.current=window.setTimeout(()=>{timer.current=null;start.current=null;swallowUntil.current=Date.now()+800;onMenu(bubble);},480);}}
   onPointerMove={event=>{if(start.current&&Math.hypot(event.clientX-start.current.x,event.clientY-start.current.y)>10)cancel();}}
   onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
   onContextMenu={event=>{event.preventDefault();cancel();onMenu(event.currentTarget);}}
   onClickCapture={event=>{if(Date.now()<swallowUntil.current){event.preventDefault();event.stopPropagation();}}}
   onKeyDown={event=>{if(event.key==='Enter'||event.key===' '||event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10')){event.preventDefault();onMenu(event.currentTarget);}}}>
+  {quote&&<span className="cg-bubble-quote"><Quote size={13} aria-hidden="true"/><span>{quote}</span></span>}
   <p>{text}</p>
  </div>;
+}
+
+/** Mẫu 261: so sánh 2–3 lựa chọn theo cùng tiêu chí. Cột Cò Vàng nghiêng về được tô vàng; Chọn hỏi tiếp đúng hướng đó. */
+function CoachCompareTable({compare,disabled,onPick}:{compare:AssistantCompare;disabled:boolean;onPick:(prompt:string)=>void}){
+ const pick=compare.pick;
+ return <figure className="cg-compare" data-cols={compare.columns.length}>
+  <div className="cg-compare-frame"><table>
+   <thead><tr><td aria-hidden="true"/>{compare.columns.map((column,index)=><th key={index} scope="col" data-pick={index===pick||undefined}><span>{column.title}</span>{column.note&&<small>{column.note}</small>}</th>)}</tr></thead>
+   <tbody>
+    {compare.rows.map((row,rowIndex)=><tr key={rowIndex}><th scope="row">{row.label}</th>{row.cells.map((cell,index)=><td key={index} data-pick={index===pick||undefined}>{cell}</td>)}</tr>)}
+    {compare.columns.some(column=>column.prompt)&&<tr className="cg-compare-pick"><td aria-hidden="true"/>{compare.columns.map((column,index)=><td key={index} data-pick={index===pick||undefined}>{column.prompt&&<button type="button" disabled={disabled} aria-label={'Chọn '+column.title} onClick={()=>onPick(column.prompt!)}>Chọn</button>}</td>)}</tr>}
+   </tbody>
+  </table></div>
+  {compare.reason?<figcaption className="cg-compare-reason"><Zap size={17} aria-hidden="true"/><span><strong>Vì sao:</strong> {compare.reason}</span></figcaption>:compare.general&&<figcaption className="cg-compare-note">Gợi ý chung, chưa dựa trên dữ liệu của bạn.</figcaption>}
+ </figure>;
 }
 
 /** Mẫu 254: câu trả lời chỉ nói chung vì bạn đang tắt nguồn này. */
@@ -276,7 +293,7 @@ export function CoachToolsPanel({context,appQuery,appGroup,onFilter,onOpen,onAsk
  </section>;
 }
 
-export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSourcesOff,onQuickTool,attachables,attached=[],onAttach,startComposerHost,context,messages,mode,onMode,onSend,onOpen,onPreferences,onHistory,onNew,activeQuickId,onQuick,renderDraft,renderAppIcon,notify,initialView,onViewChange,toolbarHost,contextHost,suggestHost,revealId=null,onRevealed,floatHost,expandId=null,editingId=null,onEditQuestion,onAllowSource,allowNote=null,onUndoAllow,answerLength='medium',onAnswerLength,privateMode=false,onPrivateMode,onLike}:Props){
+export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSourcesOff,onQuickTool,attachables,attached=[],onAttach,startComposerHost,context,messages,mode,onMode,onSend,onOpen,onPreferences,onHistory,onNew,activeQuickId,onQuick,renderDraft,renderAppIcon,notify,initialView,onViewChange,toolbarHost,contextHost,suggestHost,revealId=null,onRevealed,floatHost,expandId=null,editingId=null,onEditQuestion,onAllowSource,allowNote=null,onUndoAllow,onQuote,answerLength='medium',onAnswerLength,privateMode=false,onPrivateMode,onLike}:Props){
  const [view,setView]=useState<CoachWorkspaceView>(()=>initialView||{dataOpen:false,connectionsOpen:false,modesOpen:false,appQuery:'',appGroup:'Tất cả'});
  const {dataOpen,connectionsOpen,modesOpen,appQuery,appGroup}=view;
  const toolScrollRef=useRef(initialView?.toolsScrollTop||0);
@@ -377,6 +394,34 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
   document.addEventListener('pointerdown',outside,true);
   return()=>document.removeEventListener('pointerdown',outside,true);
  },[turnMenu]);
+ // Mẫu 263: chọn một đoạn trong câu trả lời để hỏi tiếp hoặc sao chép. Thanh nằm dưới đoạn chọn để không đè menu của iPhone.
+ const [quoteBar,setQuoteBar]=useState<{text:string;answerId:number;top:number;left:number}|null>(null);
+ const quoteHide=useRef<number|null>(null),quotePressing=useRef(false);
+ useEffect(()=>{
+  const section=conversationRef.current;if(!section||!onQuote)return;
+  let frame=0;
+  const element=(node:Node|null|undefined)=>node?(node.nodeType===1?node as Element:node.parentElement):null;
+  const read=()=>{
+   frame=0;
+   const selection=document.getSelection(),raw=selection&&!selection.isCollapsed&&selection.rangeCount?selection.toString():'';
+   const answer=element(selection?.anchorNode)?.closest('.coach-answer'),turn=answer?.closest<HTMLElement>('[data-coach-message]');
+   const text=cleanCoachQuote(raw);
+   if(text.length<2||!answer||!turn||!section.contains(turn)||!answer.contains(element(selection?.focusNode))){
+    if(quotePressing.current||quoteHide.current!==null)return;
+    quoteHide.current=window.setTimeout(()=>{quoteHide.current=null;if(!quotePressing.current)setQuoteBar(null);},260);
+    return;
+   }
+   if(quoteHide.current!==null){window.clearTimeout(quoteHide.current);quoteHide.current=null;}
+   const rect=selection!.getRangeAt(0).getBoundingClientRect(),box=section.getBoundingClientRect(),pane=section.closest('.mini-app-scroll')?.getBoundingClientRect();
+   const below=!pane||rect.bottom+64<pane.bottom;
+   setQuoteBar({text,answerId:Number(turn.dataset.coachMessage),top:below?rect.bottom-box.top+14:rect.top-box.top-58,left:Math.min(Math.max(rect.left+rect.width/2-box.left,128),box.width-128)});
+  };
+  const onChange=()=>{if(!frame)frame=window.requestAnimationFrame(read);};
+  document.addEventListener('selectionchange',onChange);
+  return()=>{document.removeEventListener('selectionchange',onChange);if(frame)window.cancelAnimationFrame(frame);if(quoteHide.current!==null){window.clearTimeout(quoteHide.current);quoteHide.current=null;}};
+ },[onQuote,isNew]);
+ const askAboutQuote=()=>{if(!quoteBar)return;const quote={text:quoteBar.text,answerId:quoteBar.answerId};quotePressing.current=false;setQuoteBar(null);document.getSelection()?.removeAllRanges();onQuote?.(quote);};
+ const copyQuote=async()=>{if(!quoteBar)return;const text=quoteBar.text;quotePressing.current=false;setQuoteBar(null);document.getSelection()?.removeAllRanges();try{await navigator.clipboard.writeText(text);notify('Đã sao chép đoạn đã chọn');}catch{notify('Chưa sao chép được đoạn này.');}};
  const copyQuestion=async(text:string)=>{try{await navigator.clipboard.writeText(text);notify('Đã sao chép câu hỏi');}catch{notify('Chưa sao chép được. Bạn có thể chọn chữ trong ô nhắn sau khi Sửa.');}};
  // Mẫu 213: gợi ý hỏi tiếp của câu trả lời mới nhất nằm ngay trên ô nhắn, vuốt ngang được.
  const followUps=!isNew&&latest&&!revealing&&!(latest.quickRequest&&activeQuickId===latest.id)?latest.detail?.followUps||[]:[];
@@ -417,7 +462,7 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
     <div className="cg-suggestions">{startTiles.map(suggestionTile)}</div>
    </section>
   </>:<>
-   <section ref={conversationRef} className="cg-conversation" aria-label="Cuộc trò chuyện với Cò Vàng">{turnMenu&&<div className="cg-turn-shade" aria-hidden="true"/>}
+   <section ref={conversationRef} className="cg-conversation" aria-label="Cuộc trò chuyện với Cò Vàng">{turnMenu&&<div className="cg-turn-shade" aria-hidden="true"/>}{quoteBar&&<div className="cg-quote-bar" role="toolbar" aria-label="Đoạn đã chọn trong câu trả lời" style={{top:quoteBar.top,left:quoteBar.left}} onPointerDown={()=>{quotePressing.current=true;}} onPointerCancel={()=>{quotePressing.current=false;}}><button type="button" onMouseDown={event=>event.preventDefault()} onClick={askAboutQuote}><Quote size={16} aria-hidden="true"/>Hỏi về đoạn này</button><button type="button" onMouseDown={event=>event.preventDefault()} onClick={()=>void copyQuote()}><Copy size={16} aria-hidden="true"/>Sao chép</button></div>}
     {privateMode&&<p className="cg-private-banner" role="note"><Lock size={16} aria-hidden="true"/>Riêng tư: cuộc trò chuyện này sẽ xoá khi bạn rời trang</p>}
     <div className="coach-chat-thread" role="log" aria-label="Cuộc trò chuyện" aria-relevant="additions">{turns.map(message=>{
      const actions=distinctActions(message).map(action=>({...action,label:homeAppActionLabel(action)})),hasDraft=!!message.quickRequest&&activeQuickId===message.id;
@@ -432,12 +477,13 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
      const quickTool=message.role==='user'?coachQuickTool(message.tool):null;
      const blocked=message.role==='assistant'&&onAllowSource&&!privateMode&&!keptGeneral.includes(message.id)?coachBlockedSource(message,context):null;
      const offCard=blocked&&onAllowSource?<CoachSourceOffCard sourceId={blocked} onAllow={()=>onAllowSource(blocked,coachQuestionBefore(messages,message.id),message.id)} onKeep={()=>setKeptGeneral(current=>[...current,message.id])}/>:null;
+     const compareTable=message.role==='assistant'&&message.detail?.compare?<CoachCompareTable compare={message.detail.compare} disabled={!context.ready} onPick={prompt=>onSend(prompt,message.id)}/>:null;
      const allowHere=!!allowNote&&message.role==='assistant'&&message.id===latest?.id&&message.id>allowNote.after;
-     const content=message.role==='assistant'&&revealing&&message.id===revealId?<CoachThinking detail={message.detail} context={context} step={revealStep} privateMode={privateMode}/>:message.role==='user'?<><span className="coach-turn-name">Bạn</span>{quickTool&&<span className="cg-turn-tool"><Art src={quickTool.art} size={24}/>{quickTool.label}</span>}{!!message.attachments?.length&&<div className="cg-attached-list" role="group" aria-label="Mục đính kèm">{message.attachments.map(item=><CoachAttachmentCard key={item.appId+':'+item.recordId} item={item}/>)}</div>}{message.checklist?<div className="coach-bubble"><p>{message.text}</p><ChecklistChatCard attachment={message.checklist} onOpen={onOpen}/></div>:<CoachQuestionBubble text={message.text} editing={editingId===message.id} onMenu={bubble=>openTurnMenu(message.id,bubble)}/>}{message.edited&&editingId!==message.id&&<span className="cg-edited">Đã sửa</span>}{turnMenu?.id===message.id&&<div ref={menuRef} className="cg-turn-menu" role="menu" aria-label="Thao tác với câu hỏi" data-place={turnMenu.place} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();closeTurnMenu();}else if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();const items=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')],index=items.indexOf(document.activeElement as HTMLButtonElement);items[(index+(event.key==='ArrowDown'?1:items.length-1))%items.length]?.focus();}}}>{onEditQuestion&&coachQuestionEditable(message)&&<button type="button" role="menuitem" onClick={()=>{closeTurnMenu(false);onEditQuestion(message);}}><Pencil size={18} aria-hidden="true"/>Sửa rồi hỏi lại</button>}<button type="button" role="menuitem" onClick={()=>{closeTurnMenu();void copyQuestion(message.text);}}><Copy size={18} aria-hidden="true"/>Sao chép</button></div>}</>:<>
+     const content=message.role==='assistant'&&revealing&&message.id===revealId?<CoachThinking detail={message.detail} context={context} step={revealStep} privateMode={privateMode}/>:message.role==='user'?<><span className="coach-turn-name">Bạn</span>{quickTool&&<span className="cg-turn-tool"><Art src={quickTool.art} size={24}/>{quickTool.label}</span>}{!!message.attachments?.length&&<div className="cg-attached-list" role="group" aria-label="Mục đính kèm">{message.attachments.map(item=><CoachAttachmentCard key={item.appId+':'+item.recordId} item={item}/>)}</div>}{message.checklist?<div className="coach-bubble"><p>{message.text}</p><ChecklistChatCard attachment={message.checklist} onOpen={onOpen}/></div>:<CoachQuestionBubble text={message.text} quote={message.quote} editing={editingId===message.id} onMenu={bubble=>openTurnMenu(message.id,bubble)}/>}{message.edited&&editingId!==message.id&&<span className="cg-edited">Đã sửa</span>}{turnMenu?.id===message.id&&<div ref={menuRef} className="cg-turn-menu" role="menu" aria-label="Thao tác với câu hỏi" data-place={turnMenu.place} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();closeTurnMenu();}else if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();const items=[...event.currentTarget.querySelectorAll<HTMLButtonElement>('button')],index=items.indexOf(document.activeElement as HTMLButtonElement);items[(index+(event.key==='ArrowDown'?1:items.length-1))%items.length]?.focus();}}}>{onEditQuestion&&coachQuestionEditable(message)&&<button type="button" role="menuitem" onClick={()=>{closeTurnMenu(false);onEditQuestion(message);}}><Pencil size={18} aria-hidden="true"/>Sửa rồi hỏi lại</button>}<button type="button" role="menuitem" onClick={()=>{closeTurnMenu();void copyQuestion(message.text);}}><Copy size={18} aria-hidden="true"/>Sao chép</button></div>}</>:<>
       <article className={'coach-answer'+(message.detail?.mode==='write'&&!hasDraft?' is-writing':'')+(answerLength==='long'?' is-long':'')+(shortView?' is-short':'')}>
        <div className="coach-answer-header"><span className="cg-answer-avatar"><img src="/co-vang-head-v1.webp" alt="" width={32} height={32}/></span><strong>Cò Vàng</strong></div>
        {hasDraft?<>{needsSafetyVisible?<>{message.detail&&<h3 className="cg-answer-title">{message.detail.title}</h3>}<p className="coach-answer-text">{message.text}</p>{!!message.detail?.steps.length&&<ol className="cg-answer-steps">{message.detail.steps.map((step,index)=><li key={index}><span>{index+1}</span><p>{step}</p></li>)}</ol>}</>:message.detail&&<><h3 className="cg-answer-title">{message.detail.title}</h3><p className="coach-answer-text cg-draft-lead">{message.text}</p></>}{renderDraft(message)}</>:<>
-       {shortView&&<><p className="cg-short-lead">{summary.lead}</p><SeenLine detail={message.detail} context={context}/>{offCard}{summary.hasMore&&<div className="cg-short-meta"><span className="cg-short-tag"><AlignLeft size={13} aria-hidden="true"/>Trả lời ngắn</span><button type="button" className="cg-short-more" aria-expanded={detailOpen} onClick={()=>setDisclosureOpen('openDetailIds',message.id,!detailOpen)}>{detailOpen?'Thu gọn':'Xem chi tiết'}{detailOpen?<ChevronUp size={16} aria-hidden="true"/>:<ChevronDown size={16} aria-hidden="true"/>}</button></div>}</>}
+       {shortView&&<><p className="cg-short-lead">{summary.lead}</p><SeenLine detail={message.detail} context={context}/>{offCard}{compareTable}{summary.hasMore&&<div className="cg-short-meta"><span className="cg-short-tag"><AlignLeft size={13} aria-hidden="true"/>Trả lời ngắn</span><button type="button" className="cg-short-more" aria-expanded={detailOpen} onClick={()=>setDisclosureOpen('openDetailIds',message.id,!detailOpen)}>{detailOpen?'Thu gọn':'Xem chi tiết'}{detailOpen?<ChevronUp size={16} aria-hidden="true"/>:<ChevronDown size={16} aria-hidden="true"/>}</button></div>}</>}
        {collapsedShort?<>
         {!!message.detail?.choices?.length?<div className="cg-short-choices" role="group" aria-label={message.detail.mode==='check'?'Chọn mục đã lưu':'Chọn điều phù hợp lúc này'}>{message.detail.choices.map((choice,index)=>{const app=ASSISTANT_APPS.find(item=>item.id===choice.action.appId||item.id===choice.action.destination),art=coachIconArt(app?.icon);return <button type="button" key={index} className={index===0?'is-first':undefined} disabled={!context.ready} onClick={()=>choice.prompt?onSend(choice.prompt,message.id):onOpen(choice.action)} aria-label={homeAppActionLabel(choice.action)+': '+choice.title}>{art?<Art src={art} size={28}/>:<Icon name={app?.icon||'sparkles'} size={17}/>}<span>{choice.title}</span></button>;})}</div>
         :actions[0]&&<div className="coach-answer-footer"><button type="button" className="coach-open-action" onClick={()=>onOpen(actions[0])}>{actions[0].label}<ArrowRight size={18} aria-hidden="true"/></button></div>}
@@ -445,7 +491,8 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
        {!shortView&&message.detail&&<><h3 className="cg-answer-title">{message.detail.title}</h3><SeenLine detail={message.detail} context={context}/></>}{!shortView&&offCard}{(!shortView||summary.hasMore)&&!blocked&&<p className="coach-answer-text">{message.text}</p>}
        {message.detail?.progress&&<CoachAnswerProgress progress={message.detail.progress}/>}
        {!!message.detail?.choices?.length&&<CoachAnswerChoices choices={message.detail.choices} onOpen={onOpen} onPrompt={prompt=>onSend(prompt,message.id)} disabled={!context.ready} selectedIndex={selectedIndex} onSelect={message.detail.choices.length>1&&message.detail.choices.every((_,index)=>assistantRecordSelection(messages,message.id,index))?(index)=>onSend('Hỏi về mục này',message.id,index):undefined} label={message.detail.mode==='check'?'Chọn mục đã lưu':'Chọn điều phù hợp lúc này'}/>}
-       {!!message.detail?.steps.length&&<ol className="cg-answer-steps">{message.detail.steps.map((step,index)=><li key={index}><span>{index+1}</span><p>{step}</p></li>)}</ol>}
+       {!shortView&&compareTable}
+       {!!message.detail?.steps.length&&!message.detail.compare&&<ol className="cg-answer-steps">{message.detail.steps.map((step,index)=><li key={index}><span>{index+1}</span><p>{step}</p></li>)}</ol>}
        {(!!actions.length||message.quickRequest)&&<div className="coach-answer-footer">{message.quickRequest?<button type="button" className="coach-open-action" onClick={()=>onQuick(message.id)}>Xem bản chuẩn bị</button>:actions[0]&&<button type="button" className={'coach-open-action'+(message.detail?.choices?.length?' is-link':'')} onClick={()=>onOpen(actions[0])}>{actions[0].label}<ArrowRight size={18} aria-hidden="true"/></button>}
         {!!(message.quickRequest?actions:actions.slice(1)).length&&<details className="cg-other-actions"><summary>Thao tác khác<ChevronDown size={16} aria-hidden="true"/></summary><div>{(message.quickRequest?actions:actions.slice(1)).map((action,index)=><button key={index} type="button" className="cg-secondary-action" onClick={()=>onOpen(action)}>{action.label}</button>)}</div></details>}
        </div>}

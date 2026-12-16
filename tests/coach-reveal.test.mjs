@@ -60,5 +60,5 @@ test('mẫu 212 và 213: trang Trò chuyện dùng thẻ đang trả lời, dòn
  assert.match(css, /\.coach-chat-composer\[data-variant="chat"\] \.coach-suggest-host \{position:absolute;left:0;right:0;bottom:calc\(100% - 4px\);margin:0;pointer-events:none;\}/, 'hàng gợi ý nổi trên nội dung, không có dải nền');
  assert.match(css, /\.cg-follow-row button \{pointer-events:auto;box-shadow:inset 0 0 0 1px var\(--cg-line\),0 2px 6px rgba\(17,24,39,\.05\);\}/, 'bóng thẻ gợi ý nhẹ');
  assert.match(css, /:has\(> \.coach-chat-composer\[data-variant="chat"\]\) > \.mini-app-scroll \{\n --cg-fade:44px;\n -webkit-mask-image:linear-gradient/, 'nội dung mờ dần phía trên ô nhắn');
- assert.match(css, /\.coach-chat-composer:has\(\.coach-voice-status,\.cg-quick-chip,\.cg-composer-attached,\.cg-edit-banner\) \.coach-suggest-host \{display:none;\}/);
+ assert.match(css, /\.coach-chat-composer:has\(\.coach-voice-status,\.cg-quick-chip,\.cg-composer-attached,\.cg-edit-banner,\.cg-quote-chip\) \.coach-suggest-host \{display:none;\}/);
 });

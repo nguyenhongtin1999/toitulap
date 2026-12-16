@@ -13,6 +13,8 @@ export type AssistantContext={version:1;at:number;day:string;time:string;ready:b
 export type AssistantChoice={title:string;note:string;action:AssistantAction;sourceIds:string[];prompt?:string};
 export type AssistantAttachment={appId:'money'|'tasks'|'calendar'|'documents';recordKind:'payment'|'task'|'reminder'|'paper';recordId:string;title:string;meta:string;value?:string;suggested?:true};
 export type AssistantProgress={label:string;done:number;total:number;parked?:number};
-export type AssistantDetail={title:string;mode:string;sourceIds:string[];steps:string[];followUps:string[];actions:AssistantAction[];at:number;progress?:AssistantProgress;choices?:AssistantChoice[]};
+/** Mẫu 261: bảng so sánh 2–3 lựa chọn theo cùng tiêu chí. pick là cột Cò Vàng nghiêng về khi có căn cứ; general khi chỉ là gợi ý chung. */
+export type AssistantCompare={columns:{title:string;note?:string;prompt?:string}[];rows:{label:string;cells:string[]}[];pick?:number;reason?:string;general?:true};
+export type AssistantDetail={title:string;mode:string;sourceIds:string[];steps:string[];followUps:string[];actions:AssistantAction[];at:number;progress?:AssistantProgress;choices?:AssistantChoice[];compare?:AssistantCompare};
 export type AssistantReply={text:string;action?:AssistantAction;quickRequest?:string;quickAt?:number;detail?:AssistantDetail};
-export type AssistantMessage=AssistantReply&{id:number;role:'assistant'|'user';replyTo?:number;selectedChoice?:number;checklist?:ChecklistChatAttachment;liked?:boolean;attachments?:AssistantAttachment[];tool?:'reminder'|'task'|'shopping'|'writing';edited?:boolean};
+export type AssistantMessage=AssistantReply&{id:number;role:'assistant'|'user';replyTo?:number;selectedChoice?:number;checklist?:ChecklistChatAttachment;liked?:boolean;attachments?:AssistantAttachment[];tool?:'reminder'|'task'|'shopping'|'writing';edited?:boolean;quote?:string};
