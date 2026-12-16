@@ -120,9 +120,9 @@ assert.match(renderToStaticMarkup(modePanel),/Áp dụng cho câu hỏi tiếp t
  {
   // Lời chào theo buổi và nút Riêng tư cạnh Chat mới.
   const hero=renderToStaticMarkup(<CoachWorkspace context={{...context,day:'2026-12-16',time:'08:35'}} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop} privateMode onPrivateMode={noop}/>);
-  assert.match(hero,/class="cg-today" data-part="morning" role="group" aria-label="Chào buổi sáng. Thứ tư, 16 tháng 12"/);
-  assert.match(hero,/class="cg-today-tile" aria-hidden="true"><small>T4<\/small><b>16<\/b>/);
-  assert.match(hero,/<strong><svg[^>]*lucide-sunrise[^>]*>.*?<\/svg>Chào buổi sáng<\/strong><small>Thứ tư · Tháng 12, 2026<\/small>/);
+  assert.match(hero,/<p class="cg-greet" data-part="morning"><strong>Chào buổi sáng!<\/strong><svg[^>]*lucide-sun-medium cg-greet-icon[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>Thứ tư, 16 tháng 12<\/span><\/p>/);
+  const evening=renderToStaticMarkup(<CoachWorkspace context={{...context,day:'2026-12-16',time:'20:10'}} messages={[]} mode="help" onMode={noop} onSend={noop} onOpen={noop} onPreferences={noop} onHistory={noop} onNew={noop} activeQuickId={null} onQuick={noop} renderDraft={()=>null} notify={noop}/>);
+  assert.match(evening,/data-part="evening"><strong>Chào buổi tối!<\/strong><svg[^>]*lucide-moon cg-greet-icon/);
   assert.match(hero,/Trò chuyện riêng tư: không lưu, không xem dữ liệu/);
   const order=['id="cg-history-trigger"','class="cg-private-toggle"','class="cg-new-thread"'].map(marker=>hero.indexOf(marker));
   assert.ok(order.every((index,i)=>index>0&&(i===0||index>order[i-1])),'Lịch sử, Riêng tư, rồi Chat mới');

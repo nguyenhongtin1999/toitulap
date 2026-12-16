@@ -2,7 +2,7 @@
 import {homeAppActionLabel} from '../lib/app-names.mjs';
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {Info,Sunrise,CloudSun,Moon,MoonStar,ArrowRight,ArrowUpRight,Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,ChevronRight,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,Lock,AlignLeft,ChevronUp,Heart,Paperclip,X,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,Utensils,WalletCards,Sparkle,Settings,type LucideIcon} from 'lucide-react';
+import {Info,SunMedium,Moon,ArrowRight,ArrowUpRight,Backpack,Bell,Bird,Bus,CalendarDays,CheckCheck,Check,ChevronDown,ChevronRight,Compass,Copy,Database,FileText,HeartPulse,History,House,LayoutGrid,Lightbulb,ListTodo,MessageCircle,Music2,Plus,ReceiptText,RefreshCw,Search,ShieldCheck,ShieldAlert,Shirt,Lock,AlignLeft,ChevronUp,Heart,Paperclip,X,ShoppingBasket,Smile,Sun,Timer,UserRound,Users,Utensils,WalletCards,Sparkle,Settings,type LucideIcon} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {ChecklistChatCard} from './checklist-chat-card';
 import {ASSISTANT_APPS,ASSISTANT_GROUPS,ASSISTANT_MODES,ASSISTANT_SCOPES,assistantApp} from '../lib/assistant-catalog.mjs';
@@ -10,7 +10,7 @@ import {assistantSuggestions} from '../lib/assistant-context.mjs';
 import {assistantRecordSelection,assistantThreadContext} from '../lib/assistant-conversation.mjs';
 import {coachToolGroups,coachToolStatus} from '../lib/coach-tools.mjs';
 import {coachStartSuggestions} from '../lib/coach-start.mjs';
-import {coachDateParts,coachDayLongLabel,coachDaypart,coachGreeting} from '../lib/coach-greeting.mjs';
+import {coachDayLongLabel,coachDaypart,coachGreeting} from '../lib/coach-greeting.mjs';
 import {COACH_ANSWER_LENGTH_OPTIONS,coachShortAnswer,coachTileLabel} from '../lib/coach-answer-view.mjs';
 import {coachIconArt,coachModeArt} from '../lib/coach-art.mjs';
 import {COACH_DEFAULT_MODE_IDS,COACH_MODE_ABOUT,coachModeExamples} from '../lib/coach-mode-guide.mjs';
@@ -74,8 +74,8 @@ export function CoachAnswerChoices({choices,onOpen,onPrompt,onSelect,selectedInd
  })}</div>;
 }
 
-/** Biểu tượng lời chào theo buổi: sáng, trưa, chiều, tối, khuya. */
-const DAYPART_ICON={morning:Sunrise,noon:Sun,afternoon:CloudSun,evening:Moon,night:MoonStar} as const;
+/** Biểu tượng lời chào theo buổi: mặt trời nhỏ buổi sáng, mặt trời trưa và chiều (vàng), mặt trăng tối và khuya (tím). */
+const DAYPART_ICON={morning:SunMedium,noon:Sun,afternoon:Sun,evening:Moon,night:Moon} as const;
 
 export function CoachModeOptions({mode,onMode,examples=[],onExample,disabled=false,defaultMode,onDefaultOpen,children}:{mode:string;onMode:(mode:string)=>void;examples?:string[];onExample?:(question:string)=>void;disabled?:boolean;defaultMode?:string;onDefaultOpen?:()=>void;children?:ReactNode}){
  const current=ASSISTANT_MODES.find(item=>item.id===mode)||ASSISTANT_MODES[0];
@@ -249,7 +249,7 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
   return first?[first,...list.filter(item=>item.id!==first.id)]:list;
  },[context,mode]);
  const startSuggestions=coachStartSuggestions(suggestions,context);
- const dayLabel=coachDayLongLabel(context.day),dateParts=coachDateParts(context.day),daypart=coachDaypart(context.time) as keyof typeof DAYPART_ICON|null;
+ const dayLabel=coachDayLongLabel(context.day),daypart=coachDaypart(context.time) as keyof typeof DAYPART_ICON|null;
  const modeArt=coachModeArt(mode);
  const turns=messages.filter(message=>message.id!==1),isNew=turns.length===0;
  const thread=assistantThreadContext(messages);
@@ -298,10 +298,7 @@ export function CoachWorkspace({defaultMode,onDefaultMode,sourcesOff=[],onSource
   </LifeDialog>}
 
   {isNew?<>
-   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><img src="/onboarding/co-vang-welcome-v167.webp" alt="" width={132} height={132} decoding="async"/><h2>Mình giúp gì cho bạn?</h2>{dayLabel&&dateParts&&<div className="cg-today" data-part={daypart||undefined} role="group" aria-label={coachGreeting(context.time)+'. '+dayLabel}>
-     <span className="cg-today-tile" aria-hidden="true"><small>{dateParts.short}</small><b>{dateParts.date}</b></span>
-     <span className="cg-today-copy" aria-hidden="true"><strong>{daypart&&(()=>{const Mark=DAYPART_ICON[daypart];return <Mark size={16} strokeWidth={2.3}/>;})()}{coachGreeting(context.time)}</strong><small>{dateParts.weekday} · Tháng {dateParts.month}, {dateParts.year}</small></span>
-    </div>}{privateMode&&<p className="cg-private-hint"><Lock size={14} aria-hidden="true"/>Trò chuyện riêng tư: không lưu, không xem dữ liệu</p>}</section>
+   <section className="cg-hero" aria-label="Trợ lý Cò Vàng"><img src="/onboarding/co-vang-welcome-v167.webp" alt="" width={132} height={132} decoding="async"/><h2>Mình giúp gì cho bạn?</h2>{dayLabel&&<p className="cg-greet" data-part={daypart||undefined}><strong>{coachGreeting(context.time)}!</strong>{daypart&&(()=>{const Mark=DAYPART_ICON[daypart];return <Mark className="cg-greet-icon" size={18} strokeWidth={2.2} aria-hidden="true"/>;})()}<span>{dayLabel}</span></p>}{privateMode&&<p className="cg-private-hint"><Lock size={14} aria-hidden="true"/>Trò chuyện riêng tư: không lưu, không xem dữ liệu</p>}</section>
    {startComposerHost&&<div className="cg-start-composer" ref={startComposerHost}/>}
    {onAnswerLength&&<div className="cg-length"><span id="cg-length-label">Cò Vàng trả lời</span><div className="cg-length-options" role="radiogroup" aria-labelledby="cg-length-label">{COACH_ANSWER_LENGTH_OPTIONS.map(option=><button key={option.id} type="button" role="radio" aria-checked={answerLength===option.id} onClick={()=>onAnswerLength(option.id as CoachAnswerLength)}>{option.label}</button>)}</div></div>}
    <section className="cg-start" aria-label="Gợi ý để bắt đầu">

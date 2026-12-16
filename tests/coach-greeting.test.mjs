@@ -34,9 +34,3 @@ test('daypart follows the same hours as the greeting', async () => {
  for(const bad of ['', '24:00', 'abc', undefined])assert.equal(coachDaypart(bad),null);
 });
 
-test('date parts for the small calendar tile', async () => {
- const {coachDateParts}=await import('../lib/coach-greeting.mjs');
- assert.deepEqual(coachDateParts('2026-12-16'),{weekday:'Thứ tư',short:'T4',date:16,month:12,year:2026});
- assert.equal(coachDateParts('2026-12-20').short,'CN');assert.equal(coachDateParts('2026-12-21').short,'T2');
- for(const bad of ['2026-02-30','16/12/2026','',undefined])assert.equal(coachDateParts(bad),null);
-});
