@@ -1085,3 +1085,12 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :root .iphone-shell[data-theme="dark"] .app-coach .cg-allow-note {background:#16301f;color:#b9f0cc;}
 @media (prefers-reduced-motion:reduce) {.app-coach .coach-turn.user .cg-question {transition:none;}.app-coach .coach-turn[data-menu-open] .cg-question {transform:none;}}
 .app-coach .cg-edited {display:block;margin-top:4px;color:var(--cg-muted);font-size:.75rem;line-height:1.3;font-weight:600;text-align:right;}
+
+/* Hàng gợi ý hỏi tiếp nổi trên nội dung trò chuyện, không có dải nền: chỉ các thẻ gợi ý che nội dung.
+   Vùng trống giữa các thẻ để chạm xuyên xuống nội dung; vùng cuộn có thêm khoảng dưới để nội dung cuối lên được phía trên hàng gợi ý. */
+.app-coach .coach-chat-composer[data-variant="chat"] .coach-suggest-host {position:absolute;left:0;right:0;bottom:calc(100% - 4px);margin:0;pointer-events:none;}
+.app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row {padding-top:8px;padding-bottom:10px;pointer-events:none;}
+.app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row button {pointer-events:auto;box-shadow:inset 0 0 0 1px var(--cg-line),0 6px 16px rgba(17,24,39,.1);}
+:root .iphone-shell[data-theme="dark"] .app-coach .coach-chat-composer[data-variant="chat"] .cg-follow-row button {box-shadow:inset 0 0 0 1px var(--cg-line),0 6px 16px rgba(0,0,0,.45);}
+.app-coach:has(.coach-chat-composer[data-variant="chat"] .cg-follow-row) > .mini-app-scroll {padding-bottom:68px;scroll-padding-bottom:68px;}
+.app-coach .coach-chat-composer:has(.cg-follow-row) .coach-float-host {bottom:calc(100% + 66px);}
