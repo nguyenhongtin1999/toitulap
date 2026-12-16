@@ -1001,3 +1001,41 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :root .iphone-shell[data-theme="dark"] .coach-voice-status small {color:#e8b4a9;}
 :root .iphone-shell[data-theme="dark"] :is(.coach-voice-dot,.coach-voice-wave i) {background:#ff8a7a;}
 @media (prefers-reduced-motion:reduce) {.coach-voice-wave i,.coach-voice-dot,:root .iphone-shell .app-coach .coach-composer-input .coach-voice-button[aria-pressed="true"] {animation:none;}.coach-voice-wave i:nth-child(odd) {height:12px;}}
+
+/* Mẫu 213: ô nhắn trong cuộc trò chuyện có hai hàng. Hàng trên để gõ; hàng dưới có Cách hỗ trợ, nút thêm, mic và gửi.
+   Gợi ý hỏi tiếp có hình 3D nằm ngay trên ô nhắn, vuốt ngang được. */
+.app-coach .coach-chat-composer[data-variant="chat"] .coach-context-host {display:block;min-width:0;overflow:visible;}
+.app-coach .coach-chat-composer[data-variant="chat"] .cg-mode-trigger > svg:last-child {display:block;color:var(--cg-muted);}
+.app-coach .coach-chat-composer[data-variant="chat"] .coach-composer-input {grid-template-columns:auto minmax(0,1fr) 44px 44px;grid-template-areas:"text text text text" "ctx . mic send";align-items:center;gap:4px 6px;padding:8px 8px 8px 12px;border-radius:26px;box-shadow:0 0 0 1.5px var(--cg-line),0 12px 28px rgba(17,24,39,.07);}
+.app-coach .coach-chat-composer[data-variant="chat"] .coach-composer-input textarea {min-height:40px;padding:8px 4px 4px;}
+:root .iphone-shell .mini-app-screen.app-coach[data-coach-private="true"] .coach-chat-composer[data-variant="chat"] .coach-composer-input {box-shadow:0 0 0 2px var(--cg-private),0 12px 28px rgba(17,24,39,.07);}
+.coach-suggest-host {margin:0 calc(-1 * var(--app-gutter,16px)) 8px;}
+.coach-suggest-host:empty,.coach-chat-composer:has(.coach-voice-status,.cg-quick-chip,.cg-composer-attached) .coach-suggest-host {display:none;}
+.cg-follow-row {display:flex;gap:8px;overflow-x:auto;padding:2px var(--app-gutter,16px) 3px;scroll-padding-inline:var(--app-gutter,16px);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);}
+.cg-follow-row::-webkit-scrollbar {display:none;}
+.app-coach .cg-follow-row button {flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 15px 0 6px;border:0;border-radius:999px;background:var(--cg-paper);box-shadow:inset 0 0 0 1px var(--cg-line);color:var(--cg-ink);font-size:.875rem;line-height:1.2;font-weight:700;white-space:nowrap;}
+.app-coach .cg-follow-row button img {width:30px;height:30px;object-fit:contain;}
+.app-coach .cg-follow-row button:disabled {opacity:.55;}
+
+/* Mẫu 212: đang trả lời. */
+.app-coach .cg-thinking {margin-top:12px;padding:14px 16px 12px;border-radius:20px;background:var(--cg-soft);}
+.cg-thinking-dots {display:flex;gap:5px;height:8px;}
+.cg-thinking-dots i {width:8px;height:8px;border-radius:50%;background:#e0a100;animation:cg-thinking 1s ease-in-out infinite;}
+.cg-thinking-dots i:nth-child(2) {animation-delay:.15s;}.cg-thinking-dots i:nth-child(3) {animation-delay:.3s;}
+@keyframes cg-thinking {0%,100% {opacity:.3;} 50% {opacity:1;}}
+.app-coach .cg-thinking > p {margin:10px 0 0;color:var(--cg-ink);font-size:.9375rem;line-height:1.45;font-weight:720;}
+.cg-thinking ul {display:grid;gap:2px;margin:8px 0 0;padding:0;list-style:none;}
+.cg-thinking li {display:flex;align-items:center;gap:10px;min-height:38px;color:var(--cg-muted);font-size:.875rem;line-height:1.35;}
+.cg-thinking-art {display:grid;place-items:center;flex:none;width:30px;height:30px;transition:opacity .2s ease;}
+.cg-thinking-art img {width:28px;height:28px;object-fit:contain;}
+.cg-thinking li[data-state="waiting"] .cg-thinking-art {opacity:.45;}
+.cg-thinking-copy {flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.app-coach .cg-thinking-copy strong {color:var(--cg-ink);font-weight:650;}
+.cg-thinking li em {display:inline-flex;align-items:center;gap:4px;flex:none;font-style:normal;font-size:.8125rem;font-weight:720;}
+.cg-thinking li[data-state="done"] em {color:#15803d;}
+.app-coach .cg-answer-seen {display:flex;align-items:center;gap:6px;margin:6px 0 2px;color:var(--cg-muted);font-size:.8125rem;line-height:1.4;font-weight:600;}
+.app-coach .cg-answer-seen svg {color:#15803d;}
+:root .iphone-shell[data-theme="dark"] .cg-thinking li[data-state="done"] em,:root .iphone-shell[data-theme="dark"] .app-coach .cg-answer-seen svg {color:#6fd39b;}
+:root .iphone-shell[data-theme="dark"] .cg-thinking-dots i {background:#ffd23f;}
+:root .iphone-shell[data-theme="dark"] .app-coach .coach-chat-composer[data-variant="chat"] .coach-composer-input {box-shadow:0 0 0 1.5px var(--cg-line),0 12px 28px rgba(0,0,0,.35);}
+@media (prefers-reduced-motion:reduce) {.cg-thinking-dots i {animation:none;opacity:.7;}}
