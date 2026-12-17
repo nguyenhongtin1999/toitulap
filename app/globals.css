@@ -2121,7 +2121,7 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
 .mini-app-heading span {
   overflow: hidden;
   max-width: 200px;
-  color: var(--ink-tertiary);
+  color: var(--ink-secondary);
   font-size: 9px;
   font-weight: 680;
   text-overflow: ellipsis;

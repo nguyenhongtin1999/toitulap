@@ -530,7 +530,9 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 .cg-length {display:flex;align-items:center;gap:10px;margin:14px 6px 0;}
 .cg-length > span {color:var(--cg-muted);font-size:.84375rem;font-weight:650;line-height:1.4;}
 .cg-length-options {display:flex;margin-left:auto;padding:3px;border-radius:13px;background:var(--cg-soft);}
-.cg-length-options button {min-height:38px;padding:0 12px;border-radius:10px;background:transparent;color:var(--cg-muted);font-size:.8125rem!important;font-weight:700!important;line-height:1.2;}
+.cg-length-options button {position:relative;min-height:38px;padding:0 12px;border-radius:10px;background:transparent;color:var(--cg-muted);font-size:.8125rem!important;font-weight:700!important;line-height:1.2;}
+/* S5: vùng chạm cao 44 điểm, hình dáng nút giữ nguyên. */
+.cg-length-options button::before {content:"";position:absolute;inset:-3px 0;}
 .cg-length-options button[aria-checked="true"] {background:var(--cg-paper);color:var(--cg-ink);box-shadow:0 2px 6px rgba(17,24,39,.08);}
 .cg-start {margin:14px 0 6px;}
 .cg-suggestions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
