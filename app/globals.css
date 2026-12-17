@@ -4179,6 +4179,21 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
 .recent-screen-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; color: var(--ink-secondary); }
 .recent-screen-empty strong { font-size: 14px; font-weight: 700; }
 .recent-screen-empty span { font-size: 11px; line-height: 1.7; }
+/* A card off screen or behind the stack keeps only its plain frame. */
+.recent-screen-empty.is-idle { padding: 0; }
+/* Most saved screens rebuild in a moment; the waiting text only appears when it actually takes a while. */
+.recent-screen-empty.is-loading > * { animation: recent-screen-wait 1ms linear 500ms both; }
+@keyframes recent-screen-wait { from { opacity: 0; } to { opacity: 1; } }
+/* The last card waits behind the visible stack so it can still slide forward; its content stays out of sight. */
+.switcher-card.is-back > * { visibility: hidden; }
+/* If the switcher itself cannot be shown, a readable panel explains it and offers another try. */
+.recent-apps-unavailable { position: absolute; inset: 0; display: flex; width: min(300px, 100%); height: fit-content; flex-direction: column; align-items: center; gap: 10px; margin: auto; padding: 26px 22px 22px; border-radius: 31px; background: #f8f9fd; box-shadow: 0 24px 50px rgba(0,0,0,.25); color: #111318; text-align: center; }
+.recent-apps-unavailable strong { font-size: 17px; font-weight: 720; line-height: 1.3; text-wrap: balance; }
+.recent-apps-unavailable span { color: #4a5060; font-size: 13px; line-height: 1.55; text-wrap: balance; }
+.recent-apps-unavailable button { min-height: 44px; margin-top: 6px; padding: 0 22px; border-radius: 16px; background: #111318; color: #fff; font-size: 14px; font-weight: 650; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .recent-apps-unavailable { background: #11151f; box-shadow: 0 25px 55px rgba(0,0,0,.4); color: #f4f6ff; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .recent-apps-unavailable span { color: #b9bfd0; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .recent-apps-unavailable button { background: #f4f6ff; color: #111318; }
 .switcher-preview { height: calc(100% - 78px); overflow: hidden; margin: 0 10px 10px; padding: 20px 19px; border-radius: 23px; text-align: left; }
 .preview-blue { background: linear-gradient(145deg, #d8ebff, #ebe8ff); }
 .preview-yellow { background: linear-gradient(145deg, #fff6c5, #ffe48a); }

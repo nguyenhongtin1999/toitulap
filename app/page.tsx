@@ -4,8 +4,8 @@ import {wardrobeReturnNavigation,type CaptureClothingView} from '../lib/wardrobe
 import type {WardrobeTarget,WardrobeLaunch} from '../lib/wardrobe-types';
 import { createRecordId } from '../lib/record-id.mjs';
 import {createRecentScreenCache,rememberRecentScreen,type RecentScreenSnapshot} from '../lib/recent-screen';
-import {RecentScreenPreview} from '../components/recent-screen-preview';
-import {mergeStoredRecentScreens,persistRecentScreen,recentScreenStore} from '../lib/recent-screen-persistence';
+import {RecentScreenBoundary,RecentScreenPreview,type LoadRecentScreen} from '../components/recent-screen-preview';
+import {loadStoredRecentScreen,persistRecentScreen,recentScreenStore} from '../lib/recent-screen-persistence';
 import {watchRecentScreen} from '../lib/recent-screen-lifecycle';
 
 import Image from "next/image";
@@ -943,19 +943,36 @@ function Toggle({ enabled, onToggle, label }: { enabled: boolean; onToggle: () =
   return <button className={`ios-toggle ${enabled ? "on" : ""}`} onClick={onToggle} aria-pressed={enabled} aria-label={label}><span /></button>;
 }
 
-function RecentAppLibrary({ recents, screens, owner, loading=false, onOpen, onDismiss, onClear, onBack, onClose }: {
+function RecentAppLibrary({ recents, screens, owner, loading=false, loadScreen, onOpen, onDismiss, onClear, onBack, onClose }: {
   recents: MiniAppId[];
   screens: ReadonlyMap<string,RecentScreenSnapshot>;
   owner: string;
   loading?: boolean;
+  loadScreen?: LoadRecentScreen;
   onOpen: (id: MiniAppId) => void;
   onDismiss: (id: MiniAppId) => void;
   onClear: () => void;
   onBack: () => void;
   onClose: () => void;
 }) {
+  // Ảnh xem trước chỉ dựng cho các thẻ đang ở gần vùng nhìn thấy (trước khi đo được: sáu thẻ đầu).
+  const firstScreens = 6;
   const backButton = useRef<HTMLButtonElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [nearby, setNearby] = useState<ReadonlySet<string> | null>(null);
+  const [, noteLoaded] = useState<RecentScreenSnapshot | null>(null);
   useEffect(() => { backButton.current?.focus({preventScroll:true}); }, []);
+  useEffect(() => {
+    const root = scroller.current;
+    if (!root || typeof IntersectionObserver !== 'function') return;
+    const seen = new Map<string, boolean>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) { const id = (entry.target as HTMLElement).dataset.recentId; if (id) seen.set(id, entry.isIntersecting); }
+      setNearby(new Set([...seen].flatMap(([id, near]) => near ? [id] : [])));
+    }, { root, rootMargin: '60% 0px' });
+    root.querySelectorAll<HTMLElement>('[data-recent-id]').forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, [recents]);
   return <div className="system-overlay recent-library-overlay" role="dialog" aria-modal="true" aria-label="Tất cả các trang gần đây" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()} onKeyDown={(event) => { if(event.key==='Escape'){event.preventDefault();event.stopPropagation();onBack();} }}>
     <div className="switcher-wallpaper" aria-hidden="true" />
     <header className="recent-library-header">
@@ -964,12 +981,13 @@ function RecentAppLibrary({ recents, screens, owner, loading=false, onOpen, onDi
       <button type="button" className="recent-library-close" onClick={onClose} aria-label="Đóng hoạt động gần đây"><X size={20} aria-hidden="true" /></button>
     </header>
     <div className="recent-library-summary"><span>Hoạt động gần đây</span><span aria-live="polite">{recents.length} trang</span></div>
-    <div className="recent-library-scroll" role="region" aria-label="Thư viện các trang ứng dụng" tabIndex={0}>
-      {recents.length > 0 ? <div className="recent-library-grid">{recents.map((id) => {
+    <div ref={scroller} className="recent-library-scroll" role="region" aria-label="Thư viện các trang ứng dụng" tabIndex={0}>
+      {recents.length > 0 ? <div className="recent-library-grid">{recents.filter((id) => appById[id]).map((id, index) => {
         const app=appById[id], saved=screens.get(id), snapshot=saved?.owner===owner?saved:undefined;
-        return <article key={id} className="recent-library-card" data-recent-theme={snapshot?.theme}>
+        const near = nearby ? nearby.has(id) : index < firstScreens;
+        return <article key={id} className="recent-library-card" data-recent-id={id} data-recent-theme={snapshot?.theme}>
           <div className="recent-library-card-head"><AppGlyph app={app} size="small" /><span>{app.title}</span><button type="button" onClick={() => onDismiss(id)} aria-label={`Đóng thẻ ${app.title}`}><X size={16} aria-hidden="true" /></button></div>
-          <button type="button" className="recent-library-open" aria-label={`Tiếp tục ${app.title}`} onClick={() => onOpen(id)}><RecentScreenPreview snapshot={snapshot} loading={loading}/></button>
+          <button type="button" className="recent-library-open" aria-label={`Tiếp tục ${app.title}`} onClick={() => onOpen(id)}><RecentScreenPreview snapshot={snapshot} loading={loading} app={id} load={loadScreen} active={near} onLoad={noteLoaded}/></button>
         </article>;
       })}</div> : <div className="recent-library-empty" role="status"><strong>Đã đóng tất cả các trang</strong><span>Dữ liệu của bạn vẫn được giữ lại.</span><button type="button" onClick={onClose}>Về màn hình trước</button></div>}
     </div>
@@ -977,7 +995,15 @@ function RecentAppLibrary({ recents, screens, owner, loading=false, onOpen, onDi
   </div>;
 }
 
-function RecentApps({ recents, setRecents, onOpen, onClose, screens, owner, loading=false }: {
+function RecentAppsUnavailable({ onRetry, onClose }: { onRetry: () => void; onClose: () => void }) {
+  return <div className="system-overlay switcher-overlay" role="dialog" aria-modal="true" aria-label="Hoạt động gần đây">
+    <div className="switcher-wallpaper" />
+    <header><span>HOẠT ĐỘNG GẦN ĐÂY</span><button onClick={onClose} aria-label="Đóng hoạt động gần đây"><X size={20} /></button></header>
+    <div className="switcher-cards"><div className="recent-apps-unavailable" role="alert"><strong>Chưa hiện được các trang gần đây</strong><span>Ứng dụng và dữ liệu của bạn vẫn bình thường.</span><button onClick={onRetry}>Thử lại</button></div></div>
+  </div>;
+}
+
+function RecentApps({ recents, setRecents, onOpen, onClose, screens, owner, loading=false, loadScreen }: {
   recents: MiniAppId[];
   setRecents: React.Dispatch<React.SetStateAction<MiniAppId[]>>;
   onOpen: (id: MiniAppId) => void;
@@ -985,8 +1011,13 @@ function RecentApps({ recents, setRecents, onOpen, onClose, screens, owner, load
   screens: ReadonlyMap<string,RecentScreenSnapshot>;
   owner: string;
   loading?: boolean;
+  loadScreen?: LoadRecentScreen;
 }) {
+  // Chồng thẻ chỉ dựng bốn thẻ nhìn thấy được và một thẻ nằm sau cùng (để vuốt qua lại vẫn có chuyển động).
+  // Những thẻ còn lại nằm khuất hoàn toàn nên không dựng: 30 trang gần đây cũng nhẹ như 5 trang.
+  const stackShown = 4;
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [, noteLoaded] = useState<RecentScreenSnapshot | null>(null);
   const libraryTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => { if(!libraryOpen)libraryTrigger.current?.focus({preventScroll:true}); }, [libraryOpen]);
   const [motion, setMotion] = useState<{ id: MiniAppId; x: number; y: number; exiting: boolean } | null>(null);
@@ -1030,7 +1061,7 @@ function RecentApps({ recents, setRecents, onOpen, onClose, screens, owner, load
     if (!cancelled && moved && Math.max(Math.abs(dx), Math.abs(dy)) >= 28) cycle(Math.abs(dx) >= Math.abs(dy) ? dx : dy);
   };
 
-  if(libraryOpen)return <RecentAppLibrary recents={recents} screens={screens} owner={owner} loading={loading} onOpen={onOpen} onClose={onClose} onBack={() => setLibraryOpen(false)} onDismiss={(id) => setRecents((items) => items.filter((item) => item!==id))} onClear={() => { if(dismissTimer.current)clearTimeout(dismissTimer.current);dismissTimer.current=null;gesture.current=null;setMotion(null);setRecents([]); }} />;
+  if(libraryOpen)return <RecentAppLibrary recents={recents} screens={screens} owner={owner} loading={loading} loadScreen={loadScreen} onOpen={onOpen} onClose={onClose} onBack={() => setLibraryOpen(false)} onDismiss={(id) => setRecents((items) => items.filter((item) => item!==id))} onClear={() => { if(dismissTimer.current)clearTimeout(dismissTimer.current);dismissTimer.current=null;gesture.current=null;setMotion(null);setRecents([]); }} />;
 
   return <div className="system-overlay switcher-overlay" role="dialog" aria-modal="true" aria-label="Hoạt động gần đây" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClickCapture={(e) => {
     if (Date.now() < suppressClickUntil.current && (e.target as HTMLElement).closest('.switcher-card')) { e.preventDefault(); e.stopPropagation(); }
@@ -1039,9 +1070,11 @@ function RecentApps({ recents, setRecents, onOpen, onClose, screens, owner, load
     <header><span>HOẠT ĐỘNG GẦN ĐÂY</span><button onClick={onClose} aria-label="Đóng hoạt động gần đây"><X size={20} /></button></header>
     <div className="switcher-cards">
       {recents.map((id, index) => {
+        const back = index >= stackShown;
+        if ((back && index !== recents.length - 1) || !appById[id]) return null;
         const app = appById[id], saved = screens.get(id), snapshot = saved?.owner===owner?saved:undefined;
         const activeMotion = motion?.id === id ? motion : null;
-        return <article key={id} className={`switcher-card switcher-${index}${activeMotion ? activeMotion.exiting ? ' is-exiting' : ' is-dragging' : ''}`} data-recent-theme={snapshot?.theme}
+        return <article key={id} className={`switcher-card switcher-${index}${back ? ' is-back' : ''}${activeMotion ? activeMotion.exiting ? ' is-exiting' : ' is-dragging' : ''}`} data-recent-theme={snapshot?.theme} aria-hidden={back || undefined} inert={back || undefined}
           style={activeMotion ? { transform: `translateX(calc(-50% + ${activeMotion.x}px)) translateY(${activeMotion.y}px) rotate(${activeMotion.x / 28}deg)`, opacity: activeMotion.exiting ? 0 : 1, zIndex: 10 } : undefined}
           onDragStart={(e) => e.preventDefault()}
           onPointerDown={(e) => {
@@ -1076,14 +1109,14 @@ function RecentApps({ recents, setRecents, onOpen, onClose, screens, owner, load
           }}>
           <button className="switcher-open" aria-label={`Tiếp tục ${app.title}`}>
             <div className="switcher-card-head"><AppGlyph app={app} size="small" /><span>{app.title}</span></div>
-            <RecentScreenPreview snapshot={snapshot} loading={loading}/>
+            <RecentScreenPreview snapshot={snapshot} loading={loading} app={id} load={loadScreen} active={!back} onLoad={noteLoaded}/>
           </button>
           <button className="switcher-dismiss" aria-label={`Đóng thẻ ${app.title}`} onClick={() => dismiss(id, 1)}><X size={17} /></button>
         </article>;
       })}
       {recents.length === 0 && <div className="switcher-empty" role="status"><strong>Không còn hoạt động gần đây</strong><span>Đóng thẻ không xóa dữ liệu của bạn.</span><button onClick={onClose}>Về màn hình trước</button></div>}
     </div>
-    {recents.length > 1 && <div className="switcher-controls"><button aria-label="Đưa thẻ phía sau lên trước" disabled={!!motion} onClick={() => cycle(1)}><ChevronLeft size={20} /></button><span aria-live="polite">{appById[recents[0]].shortTitle} · {recents.length} thẻ</span><button aria-label="Đưa thẻ phía trước ra sau" disabled={!!motion} onClick={() => cycle(-1)}><ChevronRight size={20} /></button></div>}
+    {recents.length > 1 && <div className="switcher-controls"><button aria-label="Đưa thẻ phía sau lên trước" disabled={!!motion} onClick={() => cycle(1)}><ChevronLeft size={20} /></button><span aria-live="polite">{appById[recents[0]]?.shortTitle ?? 'Trang gần đây'} · {recents.length} thẻ</span><button aria-label="Đưa thẻ phía trước ra sau" disabled={!!motion} onClick={() => cycle(-1)}><ChevronRight size={20} /></button></div>}
     <p><button ref={libraryTrigger} type="button" className="recent-library-trigger" disabled={!!motion} onClick={() => { gesture.current=null;setLibraryOpen(true); }}>Xem tất cả các trang <ChevronRight size={14} aria-hidden="true" /></button></p>
   </div>;
 }
@@ -1167,7 +1200,6 @@ function HomePage() {
   const miniAppScreenRef = useRef<HTMLElement>(null);
   const recentScreenCache = useRef(createRecentScreenCache(navigationOwner));
   const recentScreenRetained = useRef<{owner:string;ids:Set<string>}>({owner:navigationOwner,ids:new Set()});
-  const [recentScreensLoaded,setRecentScreensLoaded] = useState('');
   if(recentScreenCache.current.owner!==navigationOwner)recentScreenCache.current=createRecentScreenCache(navigationOwner);
   const rememberCurrentScreen = useCallback(()=>{
     const current=navigationRef.current;
@@ -1304,14 +1336,11 @@ function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [recents, setRecents] = useState<MiniAppId[]>(["today", "coach", "incident"]);
   recentScreenRetained.current={owner:navigationOwner,ids:new Set(recents)};
-  useEffect(()=>{
-    if(!hydrated)return;
-    const cache=recentScreenCache.current;let cancelled=false;
-    void recentScreenStore.list(navigationOwner).then(records=>{
-      if(!cancelled&&recentScreenCache.current===cache&&recentScreenRetained.current.owner===navigationOwner)mergeStoredRecentScreens(cache,records,recentScreenRetained.current.ids,document);
-    }).catch(()=>{}).finally(()=>{if(!cancelled&&recentScreenCache.current===cache)setRecentScreensLoaded(navigationOwner);});
-    return()=>{cancelled=true;};
-  },[hydrated,navigationOwner]);
+  // Ảnh các trang gần đây không còn dựng lại hết lúc mở ứng dụng: mỗi thẻ chỉ đọc ảnh của nó khi sắp hiện.
+  const loadRecentScreen=useCallback<LoadRecentScreen>((app)=>{
+    const cache=recentScreenCache.current;
+    return loadStoredRecentScreen(cache,app,()=>recentScreenRetained.current.owner===cache.owner?recentScreenRetained.current.ids:new Set<string>(),document);
+  },[]);
   useEffect(()=>{
     const retained=new Set<string>(recents);for(const app of recentScreenCache.current.screens.keys())if(!retained.has(app))recentScreenCache.current.screens.delete(app);
     // Initial defaults must never prune saved screens before account data has hydrated.
@@ -2936,7 +2965,9 @@ function HomePage() {
     );
 
     if (overlay === "switcher") return (
-      <RecentApps recents={recents} setRecents={setRecents} screens={recentScreenCache.current.screens} owner={navigationOwner} loading={recentScreensLoaded!==navigationOwner} onOpen={openMiniApp} onClose={() => setOverlay(null)} />
+      <RecentScreenBoundary onRetry={() => recentScreenCache.current.screens.clear()} fallback={(retry) => <RecentAppsUnavailable onRetry={retry} onClose={() => setOverlay(null)} />}>
+        <RecentApps recents={recents} setRecents={setRecents} screens={recentScreenCache.current.screens} owner={navigationOwner} loadScreen={loadRecentScreen} onOpen={openMiniApp} onClose={() => setOverlay(null)} />
+      </RecentScreenBoundary>
     );
 
     return (

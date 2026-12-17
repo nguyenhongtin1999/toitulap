@@ -1,11 +1,23 @@
 export type RecentScreenTheme='light'|'dark';
 export type RecentScreenSnapshot={owner:string;app:string;theme:RecentScreenTheme;root:HTMLElement;css:string;width:number;height:number;cropTop:number;background:string;scrolls:{node:HTMLElement;top:number;left:number}[]};
-export type RecentScreenCache={owner:string;screens:Map<string,RecentScreenSnapshot>};
-export const createRecentScreenCache=(owner:string):RecentScreenCache=>({owner,screens:new Map()});
+export type RecentScreenCache={owner:string;screens:Map<string,RecentScreenSnapshot>;loads:Map<string,Promise<RecentScreenSnapshot|null>>};
+export const createRecentScreenCache=(owner:string):RecentScreenCache=>({owner,screens:new Map(),loads:new Map()});
+
+/** Memory keeps only the most recently used frozen screens. Every card keeps its saved screen on the device and rebuilds it when it is about to show. */
+export const RECENT_SCREEN_MEMORY_LIMIT=10;
+export function keepRecentScreen(cache:RecentScreenCache,app:string,snapshot:RecentScreenSnapshot){
+ cache.screens.delete(app);cache.screens.set(app,snapshot);
+ for(const oldest of cache.screens.keys()){if(cache.screens.size<=RECENT_SCREEN_MEMORY_LIMIT)break;cache.screens.delete(oldest);}
+}
 
 const layoutProperties=`display position top right bottom left z-index box-sizing float clear width height min-width min-height max-width max-height aspect-ratio margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left flex-direction flex-wrap flex-grow flex-shrink flex-basis order justify-content justify-items justify-self align-content align-items align-self gap row-gap column-gap grid-template-columns grid-template-rows grid-template-areas grid-auto-columns grid-auto-rows grid-auto-flow grid-column-start grid-column-end grid-row-start grid-row-end overflow overflow-x overflow-y`.split(' ');
 const properties=[...layoutProperties,...`visibility opacity color background-color background-image background-position background-size background-repeat background-origin background-clip background-blend-mode border-top-width border-top-style border-top-color border-right-width border-right-style border-right-color border-bottom-width border-bottom-style border-bottom-color border-left-width border-left-style border-left-color border-top-left-radius border-top-right-radius border-bottom-right-radius border-bottom-left-radius border-collapse border-spacing box-shadow outline-width outline-style outline-color outline-offset font-family font-size font-weight font-style font-stretch font-variant line-height letter-spacing word-spacing text-align text-indent text-transform text-decoration-line text-decoration-style text-decoration-color text-decoration-thickness text-shadow text-overflow white-space word-break overflow-wrap vertical-align list-style-type list-style-position writing-mode direction object-fit object-position image-rendering appearance -webkit-appearance accent-color color-scheme transform transform-origin translate rotate scale perspective perspective-origin filter backdrop-filter -webkit-backdrop-filter clip-path mask-image mask-size mask-position mask-repeat -webkit-mask-image -webkit-mask-size -webkit-mask-position -webkit-mask-repeat mix-blend-mode isolation fill fill-opacity fill-rule stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-opacity stop-color stop-opacity flood-color flood-opacity lighting-color vector-effect paint-order -webkit-line-clamp -webkit-box-orient -webkit-text-fill-color -webkit-text-stroke-width -webkit-text-stroke-color content`.split(' ')];
 const unsafeTags=new Set(['script','style','link','iframe','object','embed','audio','source','track','meta','base']);
+// A preview is never scrolled by touch. On iPhone every native scroll area becomes its own GPU layer;
+// hidden overflow keeps the same clip and still accepts the saved scroll offsets.
+const scrollable=/\b(?:auto|scroll|overlay)\b/g;
+export const stillOverflow=(value:string)=>value.replace(scrollable,'hidden');
+const overflowProperties=new Set(['overflow','overflow-x','overflow-y']);
 
 /** Legacy records use their saved style/background, never the current document's theme. */
 export function resolveRecentScreenTheme(theme:unknown,scheme:string,background:string,fallback:RecentScreenTheme='light'):RecentScreenTheme{
@@ -31,12 +43,26 @@ function freezeStyle(target:HTMLElement|SVGElement,source:CSSStyleDeclaration,th
   if(value.includes('url('))value=value.replace(/url\((["']?)([^)"']+)\1\)/g,(original,quote,ref:string)=>{
    try{const base=new URL(target.ownerDocument.baseURI),url=new URL(ref,base);return url.hash&&url.href.split('#')[0]===base.href.split('#')[0]?'url("'+url.hash+'")':original;}catch{return original;}
   });
+  if(overflowProperties.has(property))value=stillOverflow(value);
   if(value)target.style.setProperty(property,value);
  }
  target.style.setProperty('animation','none','important');target.style.setProperty('transition','none','important');
  target.style.setProperty('caret-color','transparent');
  if(!layoutOnly){const scheme=source.getPropertyValue('color-scheme');target.style.setProperty('color-scheme','only '+(scheme.trim()==='normal'?'light':resolveRecentScreenTheme(undefined,scheme,'',theme)));}
  return variables;
+}
+
+/** Media pixels stay as an encoded image. A canvas would keep a full drawing surface alive
+ *  (and, on iPhone, its own GPU layer) for as long as the preview stays in memory. */
+function encodedPixels(canvas:HTMLCanvasElement,computed:CSSStyleDeclaration,theme:RecentScreenTheme,inheritedVariables?:ReadonlyMap<string,string>):HTMLCanvasElement|HTMLImageElement{
+ let image:HTMLImageElement|null=null;
+ try{
+  const url=canvas.toDataURL('image/webp',.86);
+  if(/^data:image\/(?:webp|png|jpeg);base64,/.test(url)){image=canvas.ownerDocument.createElement('img');image.alt='';image.decoding='async';image.src=url;}
+ }catch{/* A tainted or unsupported frame still shows from the canvas for this session. */}
+ const target=image||canvas;freezeStyle(target,computed,theme,false,inheritedVariables);
+ if(image){canvas.width=0;canvas.height=0;}
+ return target;
 }
 
 /** Capture only the already-rendered app. No React tree, data loader or app effect is mounted. */
@@ -76,8 +102,8 @@ export function captureRecentScreen(source:HTMLElement,owner:string,app:string):
    const naturalWidth=media.videoWidth||media.naturalWidth||media.width,naturalHeight=media.videoHeight||media.naturalHeight||media.height;
    if(naturalWidth>0&&naturalHeight>0){
     const canvas=doc.createElement('canvas'),limit=Math.min(1024,Math.max(64,Math.max(element.clientWidth,element.clientHeight)*2)),ratio=Math.min(1,limit/Math.max(naturalWidth,naturalHeight));
-    canvas.width=Math.max(1,Math.round(naturalWidth*ratio));canvas.height=Math.max(1,Math.round(naturalHeight*ratio));freezeStyle(canvas,computed,theme,false,inheritedVariables);
-    try{const context=canvas.getContext('2d');if(context){context.drawImage(media,0,0,canvas.width,canvas.height);return canvas;}}catch{/* Keep the existing element's appearance if a media frame cannot be read. */}
+    canvas.width=Math.max(1,Math.round(naturalWidth*ratio));canvas.height=Math.max(1,Math.round(naturalHeight*ratio));
+    try{const context=canvas.getContext('2d');if(context){context.drawImage(media,0,0,canvas.width,canvas.height);return encodedPixels(canvas,computed,theme,inheritedVariables);}}catch{/* Keep the existing element's appearance if a media frame cannot be read. */}
    }
   }
   if(tag==='input'){
@@ -107,7 +133,7 @@ export function captureRecentScreen(source:HTMLElement,owner:string,app:string):
 
 export function rememberRecentScreen(cache:RecentScreenCache,owner:string,app:string,source:HTMLElement|null){
  if(cache.owner!==owner||!source)return null;
- try{const snapshot=captureRecentScreen(source,owner,app);if(snapshot)cache.screens.set(app,snapshot);return snapshot;}catch{/* A preview must never prevent an app from closing or replace a good earlier image. */}
+ try{const snapshot=captureRecentScreen(source,owner,app);if(snapshot)keepRecentScreen(cache,app,snapshot);return snapshot;}catch{/* A preview must never prevent an app from closing or replace a good earlier image. */}
  return null;
 }
 
@@ -116,7 +142,8 @@ export function mountRecentScreen(host:HTMLElement,snapshot:RecentScreenSnapshot
  const doc=host.ownerDocument,win=doc.defaultView,shadow=host.shadowRoot||host.attachShadow({mode:'open'}),stage=doc.createElement('div'),style=doc.createElement('style');
  // The app resets native button borders in its stylesheet. Repeat that baseline here;
  // explicit saved border longhands override it, including on older restored captures.
- style.textContent=':host{color-scheme:only '+snapshot.theme+';}\n:where(button,input,textarea,select,fieldset){border:0 solid transparent;}\n'+snapshot.css;
+ // A thumbnail needs no live backdrop blur: each blurred element would get its own GPU layer on iPhone.
+ style.textContent=':host{color-scheme:only '+snapshot.theme+';}\n:where(button,input,textarea,select,fieldset){border:0 solid transparent;}\n*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}\n'+snapshot.css;
  stage.style.setProperty('all','initial');
  Object.assign(stage.style,{display:'block',position:'absolute',width:snapshot.width+'px',height:snapshot.height+'px',overflow:'hidden',transformOrigin:'0 0',pointerEvents:'none',isolation:'isolate',colorScheme:'only '+snapshot.theme,color:snapshot.root.style.color||(snapshot.theme==='dark'?'#f4f6ff':'#111318'),backgroundColor:snapshot.background});
  stage.inert=true;stage.appendChild(snapshot.root);shadow.replaceChildren(style,stage);

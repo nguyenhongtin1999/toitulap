@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {IDBFactory} from 'fake-indexeddb';
-import {createRecentScreenStore,serializeRecentScreen,restoreRecentScreen,mergeStoredRecentScreens,persistRecentScreen} from '../lib/recent-screen-persistence.ts';
-import {createRecentScreenCache,mountRecentScreen} from '../lib/recent-screen.ts';
+import {IDBFactory,IDBIndex,IDBObjectStore} from 'fake-indexeddb';
+import {createRecentScreenStore,serializeRecentScreen,restoreRecentScreen,mergeStoredRecentScreens,persistRecentScreen,loadStoredRecentScreen,validStoredRecentScreen,RECENT_SCREEN_HTML_LIMIT} from '../lib/recent-screen-persistence.ts';
+import {createRecentScreenCache,mountRecentScreen,RECENT_SCREEN_MEMORY_LIMIT} from '../lib/recent-screen.ts';
 import {watchRecentScreen} from '../lib/recent-screen-lifecycle.ts';
 
 function fixture(owner='owner-a',app='documents'){
@@ -46,6 +46,55 @@ test('queued saves cannot resurrect closed cards or close-all; other accounts ar
 test('late restoration cannot replace a newer screen or bring back a card closed while loading',()=>{
  const f=fixture(),record=serializeRecentScreen(f.screen),cache=createRecentScreenCache('owner-a');cache.screens.set('documents',f.screen);mergeStoredRecentScreens(cache,[record],new Set(['documents']),f.doc);assert.equal(cache.screens.get('documents'),f.screen);
  const empty=createRecentScreenCache('owner-a');mergeStoredRecentScreens(empty,[record],new Set(),f.doc);assert.equal(empty.screens.size,0);mergeStoredRecentScreens(empty,[{...record,owner:'owner-b'}],new Set(['documents']),f.doc);assert.equal(empty.screens.size,0);mergeStoredRecentScreens(empty,[record],new Set(['documents']),f.doc);assert.equal(empty.screens.size,1);
+});
+
+test('one saved screen is read on demand, shared by simultaneous cards, and never revives a closed card or crosses accounts',async()=>{
+ const idb=new IDBFactory(),store=createRecentScreenStore(()=>idb),f=fixture(),record=serializeRecentScreen(f.screen),doc=fixture().doc;
+ await store.write(record);await store.write({...record,owner:'owner-b'});
+ assert.equal((await store.get('owner-a','documents')).app,'documents');assert.equal(await store.get('owner-a','health'),null);assert.equal(await store.get('guest','documents'),null);
+ let reads=0;const counted={get:(owner,app)=>{reads++;return store.get(owner,app);}};
+ const cache=createRecentScreenCache('owner-a');let retained=new Set(['documents','health']);const keep=()=>retained;
+ const [first,second]=await Promise.all([loadStoredRecentScreen(cache,'documents',keep,doc,counted),loadStoredRecentScreen(cache,'documents',keep,doc,counted)]);
+ assert.equal(reads,1);assert.ok(first);assert.equal(first,second);assert.equal(first.root.ownerDocument,doc);assert.equal(cache.screens.get('documents'),first);assert.equal(cache.loads.size,0);
+ assert.equal(await loadStoredRecentScreen(cache,'documents',keep,doc,counted),first);assert.equal(reads,1);
+ assert.equal(await loadStoredRecentScreen(cache,'health',keep,doc,counted),null);assert.equal(reads,2);
+ assert.equal(await loadStoredRecentScreen(cache,'closed-app',keep,doc,counted),null);assert.equal(reads,2);
+ // A card closed while its screen was still loading stays closed.
+ const late=createRecentScreenCache('owner-a'),pending=loadStoredRecentScreen(late,'documents',keep,doc,counted);retained=new Set();assert.equal(await pending,null);assert.equal(late.screens.size,0);retained=new Set(['documents']);
+ // A capture that lands while the old save is loading wins.
+ const fresh=createRecentScreenCache('owner-a'),racing=loadStoredRecentScreen(fresh,'documents',keep,doc,counted);fresh.screens.set('documents',f.screen);assert.equal(await racing,f.screen);
+ // Another account reads only its own saves.
+ const other=createRecentScreenCache('owner-b');const theirs=await loadStoredRecentScreen(other,'documents',keep,doc,counted);assert.ok(theirs);assert.equal(theirs.owner,'owner-b');
+ // Storage failures leave an empty card instead of an error.
+ const broken=createRecentScreenCache('owner-a');assert.equal(await loadStoredRecentScreen(broken,'documents',keep,doc,{get:()=>{throw new Error('Device storage unavailable');}}),null);assert.equal(broken.loads.size,0);
+ await store.close();
+});
+
+test('rebuilt screens share the bounded memory cache with live captures',async()=>{
+ const f=fixture(),record=serializeRecentScreen(f.screen),doc=fixture().doc,cache=createRecentScreenCache('owner-a'),apps=Array.from({length:14},(_,i)=>'app-'+i);
+ const saves=new Map(apps.map(app=>[app,{...record,app,html:record.html.replace('data-recent-app="documents"','data-recent-app="'+app+'"')}]));
+ for(const app of apps)assert.ok(await loadStoredRecentScreen(cache,app,()=>new Set(apps),doc,{get:async(owner,id)=>saves.get(id)??null}));
+ assert.equal(cache.screens.size,RECENT_SCREEN_MEMORY_LIMIT);assert.deepEqual([...cache.screens.keys()],apps.slice(4));
+});
+
+test('older saves lose live scroll areas when rebuilt and oversized saves are refused',()=>{
+ const f=fixture(),record=serializeRecentScreen(f.screen);record.html=record.html.replace('<div data-recent-node="2"','<div data-recent-node="2" style="overflow: hidden auto; overflow-wrap: anywhere"');
+ const restored=restoreRecentScreen(record,fixture().doc,'owner-a','documents'),scroll=restored.root.querySelector('[data-recent-node="2"]');
+ assert.doesNotMatch(scroll.getAttribute('style'),/auto|scroll/);assert.match(scroll.getAttribute('style'),/anywhere/);assert.equal(restored.scrolls[0].node,scroll);
+ assert.equal(RECENT_SCREEN_HTML_LIMIT,8_000_000);assert.equal(validStoredRecentScreen({...record,html:'<section>'+'x'.repeat(RECENT_SCREEN_HTML_LIMIT)+'</section>'}),false);assert.equal(validStoredRecentScreen(record),true);
+});
+
+test('pruning closed cards reads keys only, and an outdated save is removed when it is first asked for',async t=>{
+ const idb=new IDBFactory(),store=createRecentScreenStore(()=>idb),record=serializeRecentScreen(fixture().screen);
+ for(const app of ['documents','health','money'])await store.write({...record,app,html:record.html.replace('data-recent-app="documents"','data-recent-app="'+app+'"')});
+ const valueCursor=t.mock.method(IDBIndex.prototype,'openCursor');const getAll=t.mock.method(IDBIndex.prototype,'getAll');
+ await store.retain('owner-a',new Set(['documents','money']));assert.equal(valueCursor.mock.callCount(),0);assert.equal(getAll.mock.callCount(),0);
+ assert.deepEqual((await store.list('owner-a')).map(r=>r.app).sort(),['documents','money']);
+ // A save written by an older version above today's size limit.
+ const put=IDBObjectStore.prototype.put;await new Promise((resolve,reject)=>{const open=idb.open('toi-tu-lap-recent-screens',1);open.onsuccess=()=>{const tx=open.result.transaction('screens','readwrite');put.call(tx.objectStore('screens'),{...record,html:'<section data-recent-app="documents">'+'x'.repeat(RECENT_SCREEN_HTML_LIMIT)+'</section>'});tx.oncomplete=()=>{open.result.close();resolve();};tx.onerror=()=>reject(tx.error);};open.onerror=()=>reject(open.error);});
+ assert.equal(await store.get('owner-a','documents'),null);
+ const keys=await new Promise(resolve=>{const open=idb.open('toi-tu-lap-recent-screens',1);open.onsuccess=()=>{const request=open.result.transaction('screens').objectStore('screens').getAllKeys();request.onsuccess=()=>{open.result.close();resolve(request.result.map(key=>key[1]).sort());};};});
+ assert.deepEqual(keys,['money']);await store.close();
 });
 
 test('storage unavailability does not break the live preview or navigation',async()=>{

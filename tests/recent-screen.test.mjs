@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {captureRecentScreen,createRecentScreenCache,rememberRecentScreen,mountRecentScreen,resolveRecentScreenTheme} from '../lib/recent-screen.ts';
+import {captureRecentScreen,createRecentScreenCache,keepRecentScreen,rememberRecentScreen,mountRecentScreen,resolveRecentScreenTheme,RECENT_SCREEN_MEMORY_LIMIT} from '../lib/recent-screen.ts';
 
 class Style{
  values=new Map();
@@ -71,12 +71,34 @@ test('canvas, video and temporary image pixels survive app teardown without expo
  const f=fixture();for(const tag of ['canvas','video','img']){const media=f.doc.createElement(tag);media.width=800;media.height=600;if(tag==='img')media.src='blob:temporary-cover';f.scroll.appendChild(media);}
  const snapshot=captureRecentScreen(f.source,'owner-a','documents'),canvases=all(snapshot.root).filter(node=>node.localName==='canvas');assert.equal(canvases.length,3);for(const canvas of canvases){assert.ok(canvas.drawn);assert.ok(canvas.width<=1024);assert.ok(canvas.height<=1024);}assert.equal(all(snapshot.root).some(node=>node.localName==='video'),false);
 });
-test('snapshots are owner scoped, unlimited by card count, and invalid captures retain the previous good screen',()=>{
+test('snapshots are owner scoped, memory keeps only the most recently used screens, and invalid captures retain the previous good screen',()=>{
  const f=fixture(),cache=createRecentScreenCache('owner-a');rememberRecentScreen(cache,'owner-b','documents',f.source);assert.equal(cache.screens.size,0);
  rememberRecentScreen(cache,'owner-a','documents',f.source);const previous=cache.screens.get('documents');assert.ok(previous);
  f.source.isConnected=false;rememberRecentScreen(cache,'owner-a','documents',f.source);assert.equal(cache.screens.get('documents'),previous);f.source.isConnected=true;
- for(let i=0;i<40;i++){const app='app-'+i;f.source.dataset.recentApp=app;rememberRecentScreen(cache,'owner-a',app,f.source);}assert.equal(cache.screens.size,41);assert.equal(captureRecentScreen(f.source,'owner-a','wrong-app'),null);
- const next=createRecentScreenCache('owner-b');assert.equal(next.screens.size,0);assert.notEqual(next.screens,cache.screens);
+ for(let i=0;i<40;i++){const app='app-'+i;f.source.dataset.recentApp=app;rememberRecentScreen(cache,'owner-a',app,f.source);}
+ assert.equal(RECENT_SCREEN_MEMORY_LIMIT,10);assert.equal(cache.screens.size,10);assert.deepEqual([...cache.screens.keys()],Array.from({length:10},(_,i)=>'app-'+(30+i)));
+ // Showing an older screen again keeps it ahead of newer screens nobody looked at.
+ keepRecentScreen(cache,'app-30',cache.screens.get('app-30'));f.source.dataset.recentApp='app-40';rememberRecentScreen(cache,'owner-a','app-40',f.source);
+ assert.equal(cache.screens.has('app-30'),true);assert.equal(cache.screens.has('app-31'),false);assert.equal(cache.screens.size,10);
+ assert.equal(captureRecentScreen(f.source,'owner-a','wrong-app'),null);
+ const next=createRecentScreenCache('owner-b');assert.equal(next.screens.size,0);assert.notEqual(next.screens,cache.screens);assert.equal(next.loads.size,0);
+});
+test('media pixels become an encoded image and each temporary drawing surface is released at once',()=>{
+ const f=fixture();for(const tag of ['canvas','video','img']){const media=f.doc.createElement(tag);media.width=800;media.height=600;if(tag==='img')media.src='blob:temporary-cover';f.scroll.appendChild(media);}
+ const surfaces=[],create=f.doc.createElement;f.doc.createElement=tag=>{const node=create(tag);if(tag==='canvas'){node.toDataURL=(type,quality)=>{node.encoded=[type,quality];return 'data:image/webp;base64,AQID';};surfaces.push(node);}return node;};
+ const snapshot=captureRecentScreen(f.source,'owner-a','documents'),nodes=all(snapshot.root);
+ assert.equal(nodes.some(node=>['canvas','video'].includes(node.localName)),false);
+ const images=nodes.filter(node=>node.localName==='img');assert.equal(images.length,3);for(const image of images){assert.equal(image.src,'data:image/webp;base64,AQID');assert.equal(image.alt,'');assert.equal(image.style.getPropertyValue('animation'),'none');}
+ assert.equal(surfaces.length,3);for(const surface of surfaces){assert.ok(surface.drawn);assert.deepEqual(surface.encoded,['image/webp',.86]);assert.equal(surface.width,0);assert.equal(surface.height,0);}
+});
+test('frozen screens never keep live scroll areas but still show the scrolled position',()=>{
+ const f=fixture(),rail=f.doc.createElement('div');rail.scrollLeft=120;rail.computed.setProperty('overflow','scroll hidden');rail.computed.setProperty('overflow-x','scroll');rail.computed.setProperty('overflow-y','hidden');rail.computed.setProperty('overflow-wrap','anywhere');f.scroll.appendChild(rail);
+ f.scroll.computed.setProperty('overflow','hidden auto');f.scroll.computed.setProperty('overflow-x','hidden');
+ const snapshot=captureRecentScreen(f.source,'owner-a','documents'),scroll=snapshot.scrolls.find(item=>item.top===420).node,capturedRail=snapshot.scrolls.find(item=>item.left===120).node;
+ assert.equal(scroll.style.getPropertyValue('overflow'),'hidden hidden');assert.equal(scroll.style.getPropertyValue('overflow-y'),'hidden');assert.equal(capturedRail.style.getPropertyValue('overflow-x'),'hidden');assert.equal(capturedRail.style.getPropertyValue('overflow-wrap'),'anywhere');
+ const host=f.doc.createElement('div');host.clientWidth=195;host.clientHeight=301;const stop=mountRecentScreen(host,snapshot);
+ assert.equal(scroll.scrollTop,420);assert.equal(capturedRail.scrollLeft,120);
+ const css=host.shadowRoot.children[0].textContent;assert.match(css,/\*,\*::before,\*::after\{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;\}/);stop();
 });
 test('confirming an exit still captures the app while its dialog has made the underlay inert',()=>{
  const f=fixture(),underlay=f.doc.createElement('main'),cache=createRecentScreenCache('owner-a');
