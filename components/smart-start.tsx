@@ -4,9 +4,10 @@ import {Bell,Check,Backpack,WalletCards,ShoppingBasket,FileText,House,ListTodo,Z
 import {LifeSaveStatus,useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
 import {downloadText} from './everyday-shared';
-import {nextActions,prepareQuickAction,quickBill} from '../lib/quick-start.mjs';
+import {nextActions,prepareQuickAction,quickBill,suggestQuickEnvelope} from '../lib/quick-start.mjs';
 import {quickSavedDestination,quickReceiptLabel,quickCopyReceipt} from '../lib/quick-receipt.mjs';
-import {addQuickReminder,addQuickShopping,startQuickPacking,saveQuickBill,hasBillContent,quickPreparationErrors,type PreparedQuick,type QuickRoute,type QuickField} from '../lib/quick-actions';
+import {sameQuickWrite,addQuickExpense,addQuickReminder,addQuickShopping,startQuickPacking,saveQuickBill,hasBillContent,quickPreparationErrors,type PreparedQuick,type QuickRoute,type QuickField} from '../lib/quick-actions';
+import {activeBudget} from '../lib/wallet-budget.mjs';
 import {assistantApp} from '../lib/assistant-catalog.mjs';
 import {HOME_PLANS,patchPacking,resolvePacking,type LifeGroup,type LifeValues} from '../lib/life-tools';
 import {money,uid,type Reminder} from '../lib/everyday';
@@ -18,14 +19,16 @@ type Props={tasks:PersonalTask[];onTasks:(items:PersonalTask[])=>boolean;onOpen:
 type Next={id:string;kind:string;recordId?:string;occurrence?:string;title:string;reason:string;label:string;appId:string};
 type Undo={kind:'tasks';value:TaskUndo}|{kind:'life';group:LifeGroup;before:LifeValues[LifeGroup];after:LifeValues[LifeGroup]};
 export type SmartStartState={prepared:PreparedQuick|null;error:string;status:string;saved:boolean;undo:Undo|null;savedReminder:Reminder|null;savedRoute?:QuickRoute|null};
-const icons:Record<string,typeof Bell>={reminder:Bell,task:ListTodo,note:FileText,bill:WalletCards,packing:Backpack,money:WalletCards,shopping:ShoppingBasket,home:House,writing:FileText};
-const groups:Partial<Record<PreparedQuick['kind'],LifeGroup>>={reminder:'diary',bill:'finance',packing:'packing',home:'home',writing:'writing',shopping:'shopping'};
+const icons:Record<string,typeof Bell>={reminder:Bell,task:ListTodo,note:FileText,bill:WalletCards,expense:WalletCards,packing:Backpack,money:WalletCards,shopping:ShoppingBasket,home:House,writing:FileText};
+const groups:Partial<Record<PreparedQuick['kind'],LifeGroup>>={reminder:'diary',bill:'finance',expense:'finance',packing:'packing',home:'home',writing:'writing',shopping:'shopping'};
 const repeatLabels={none:'Một lần',daily:'Mỗi ngày',weekly:'Mỗi tuần',monthly:'Mỗi tháng'};
 // Mẫu 121: bản chuẩn bị trong trò chuyện dạng thẻ, sửa ngay ngày giờ, lưu bằng một nút.
 const DRAFT_CARD:Partial<Record<PreparedQuick['kind'],{art:string;app:string;save:string}>>={
  reminder:{art:'/fix-art/t-alarm.webp',app:'Lịch',save:'Lưu vào Lịch'},task:{art:'/fix-art/t-planner.webp',app:'Việc',save:'Lưu vào Việc'},
  note:{art:'/fix-art/t-notepad.webp',app:'Ghi nhanh',save:'Lưu ghi chú'},shopping:{art:'/fix-art/t-groceries.webp',app:'Cần mua',save:'Thêm vào Cần mua'},
  writing:{art:'/writing-art/messages-v1.webp',app:'Soạn lời',save:'Sao chép'},
+ // N2: ghi chi ngay trong trò chuyện.
+ expense:{art:'/fix-art/t-shared-bill.webp',app:'Ví',save:'Lưu vào Ví'},
 };
 const DRAFT_REPEAT={none:'Không',daily:'Mỗi ngày',weekly:'Mỗi tuần',monthly:'Mỗi tháng'};
 const WEEKDAY=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
@@ -74,6 +77,7 @@ export function SmartStart(props:Props){
   else if(p.kind==='packing'){const receipt=write('packing',startQuickPacking(life.values.packing,p,uid(),at));finishAndOpen('Đã lưu danh sách Soạn đồ.',receipt,quickSavedDestination(p)!);}
   else if(p.kind==='home'){const receipt=write('home',{...life.values.home,zone:p.zone,light:p.light,updatedAt:at});finishAndOpen('Đã chọn góc cần dọn.',receipt,quickSavedDestination(p)!);}
   else if(p.kind==='bill'){write('finance',saveQuickBill(life.values.finance,p.amount,p.people,uid(),at));finish('Đã lưu bảng chia tiền vào Ví.');}
+  else if(p.kind==='expense'){write('finance',addQuickExpense(life.values.finance,{...p,envelopeId:expenseEnvelope},uid(),at));finish('Đã ghi khoản chi vào Ví.');}
   else if(p.kind==='writing'){
    if(life.values.writing.draft.trim()&&life.values.writing.draft.trim()!==p.draft.trim())throw new Error('Bạn đang có một bản nháp khác. Sao chép hoặc tải bản mới để giữ cả hai.');
    if(!p.draft.trim())throw new Error('Nhập nội dung bản nháp trước.');
@@ -89,7 +93,7 @@ export function SmartStart(props:Props){
  const undoLast=()=>attempt(()=>{
   if(!undo)return;
   if(undo.kind==='tasks'){if(!onTasks(undoTaskAction(tasks,undo.value)))throw new Error('Chưa lưu được hoàn tác. Bạn thử lại nhé.');}
-  else {if(JSON.stringify(life.values[undo.group])!==JSON.stringify(undo.after))throw new Error('Dữ liệu đã thay đổi tiếp. Mở công cụ để kiểm tra trước khi sửa.');if(!life.set(undo.group,undo.before))throw new Error('Chưa lưu được hoàn tác. Bạn thử lại nhé.');}
+  else {if(!sameQuickWrite(life.values[undo.group],undo.after))throw new Error('Dữ liệu đã thay đổi tiếp. Mở công cụ để kiểm tra trước khi sửa.');if(!life.set(undo.group,undo.before))throw new Error('Chưa lưu được hoàn tác. Bạn thử lại nhé.');}
   receiptEpoch.current++;setUndo(null);setSaved(false);setSavedReminder(null);setSavedRoute(null);setStatus('Đã hoàn tác.');
  });
  const renderAction=(item:Next,primary=false)=>{const Icon=icons[item.kind]||Zap;const inline=['task','reminder','packing'].includes(item.kind);return <article key={item.id} className={`quick-next ${primary?'is-primary':''}`}><div className={`quick-symbol kind-${item.kind}`}><Icon size={primary?23:19}/></div><div className="quick-next-copy"><span>{primary?'Tiếp tục ở đây':item.kind==='task'?'Việc của bạn':'Đang chờ bạn'}</span><h3>{item.title}</h3><p>{item.reason}</p><div className="quick-actions"><button className={primary?'quick-primary':'quick-secondary'} onClick={()=>act(item)}>{inline&&<Check size={16}/>} {item.label}</button>{inline&&<button className="quick-text" onClick={()=>onOpen({label:'Mở chi tiết',appId:item.appId})}>Chi tiết</button>}</div></div></article>;};
@@ -107,7 +111,11 @@ export function SmartStart(props:Props){
  const fieldError=(field:QuickField)=>fieldErrors[field]&&<small className="quick-field-error" id={formId+'-'+field+'-error'}>{fieldErrors[field]}</small>;
  const saveDestination=quickSavedDestination(prepared),saveApp=saveDestination?assistantApp(saveDestination.appId):null;
  const openSaved=()=>{if(saved&&destination)onOpen(destination);};
- const preparedTitle=prepared?(prepared.kind==='reminder'?'Lời nhắc của bạn':prepared.kind==='task'?'Việc cần làm':prepared.kind==='note'?'Giữ lại một ý':prepared.kind==='home'?'Bắt đầu từ một góc':prepared.title):'Bản chuẩn bị';
+ const budgetCycle=prepared?.kind==='expense'&&life.ready?activeBudget(life.values.finance):null;
+ // Hũ của khoản chi: hũ người dùng đã chọn, hoặc hũ đoán theo nội dung khi chưa chọn (đổi được).
+ const expenseEnvelope:string|null=prepared?.kind==='expense'&&budgetCycle?(prepared.envelopeChosen?prepared.envelopeId:suggestQuickEnvelope(prepared.title,budgetCycle.envelopes)):null;
+ const guessedEnvelope=prepared?.kind==='expense'&&!prepared.envelopeChosen&&expenseEnvelope?budgetCycle?.envelopes.find((item:{id:string})=>item.id===expenseEnvelope)?.name||'':'';
+ const preparedTitle=prepared?(prepared.kind==='expense'?'Khoản chi':prepared.kind==='reminder'?'Lời nhắc của bạn':prepared.kind==='task'?'Việc cần làm':prepared.kind==='note'?'Giữ lại một ý':prepared.kind==='home'?'Bắt đầu từ một góc':prepared.title):'Bản chuẩn bị';
  const content=<section className={`quick-start workspace-v69 ${assistant?'quick-assistant':''} ${embedded?'quick-embedded':''}`} aria-label={embedded?'Bản chuẩn bị trong cuộc trò chuyện':'Dùng nhanh'}>
   {!available?<p className="quick-hint" role="status">Đang mở nội dung của bạn…</p>:<>
    {!embedded&&!prepared&&candidates.length>0&&renderAction(candidates[0],true)}
@@ -126,6 +134,7 @@ export function SmartStart(props:Props){
      {prepared.kind==='packing'&&<><label>Tên chuyến<input value={prepared.title} maxLength={80} {...fieldProps('title')} onChange={e=>edit({...prepared,assumptions:undefined,title:e.target.value})}/>{fieldError('title')}</label><div className="quick-fields"><label>Số ngày<input type="number" inputMode="numeric" min={1} max={30} step={1} value={prepared.context.days||''} {...fieldProps('days')} onChange={e=>edit({...prepared,assumptions:undefined,context:{...prepared.context,days:Number(e.target.value)}})}/>{fieldError('days')}</label><label>Chuyến đi<select value={prepared.context.purpose} onChange={e=>edit({...prepared,assumptions:undefined,context:{...prepared.context,purpose:e.target.value as typeof prepared.context.purpose}})}><option value="personal">Đi chơi</option><option value="work">Công tác</option><option value="visit">Về quê</option><option value="everyday">Hằng ngày</option><option value="move">Chuyển phòng</option></select></label></div><p className="quick-hint">{resolvePacking(prepared.context).filter(i=>i.active&&i.round!==2).length} món gợi ý + phần kiểm tra trước khi ra cửa.</p><div className="quick-preview-list">{resolvePacking(prepared.context).filter(i=>i.round===0).slice(0,4).map(i=><span key={i.id}><Backpack size={15}/>{i.title}</span>)}</div>{life.values.packing.items.length>0&&<p className="quick-hint">Danh sách đang soạn sẽ được giữ trong Chuyến đã lưu.</p>}</>}
      {prepared.kind==='home'&&<><label>Góc cần dọn<select value={prepared.zone} {...fieldProps('zone')} onChange={e=>edit({...prepared,assumptions:undefined,zone:e.target.value})}>{HOME_PLANS.map(h=><option key={h.id} value={h.id}>{h.label}</option>)}</select>{fieldError('zone')}</label><label className="quick-check"><input type="checkbox" checked={prepared.light} onChange={e=>edit({...prepared,assumptions:undefined,light:e.target.checked})}/>Chỉ làm một bước nhẹ</label><ol className="quick-home-steps">{(prepared.light?homePlan?.light:homePlan?.steps)?.map(step=><li key={step}>{step}</li>)}</ol></>}
      {prepared.kind==='writing'&&<label>Bản nháp có thể sửa<textarea className="quick-draft" rows={6} maxLength={3000} value={prepared.draft} {...fieldProps('draft')} onChange={e=>edit({...prepared,assumptions:undefined,draft:e.target.value})}/>{fieldError('draft')}</label>}
+     {prepared.kind==='expense'&&<><label>Nội dung<input value={prepared.title} maxLength={120} placeholder="Ví dụ: ăn trưa" {...fieldProps('title')} onChange={e=>edit({...prepared,assumptions:undefined,title:e.target.value})}/>{fieldError('title')}</label><div className="quick-fields"><label>Số tiền đã chi (đ)<input inputMode="numeric" value={prepared.amount} maxLength={11} placeholder="45000" {...fieldProps('amount')} onChange={e=>edit({...prepared,assumptions:undefined,amount:e.target.value.replace(/\D/g,'')})}/>{fieldError('amount')}</label><label>Ngày<input type="date" value={prepared.day} {...fieldProps('day')} onChange={e=>edit({...prepared,assumptions:undefined,day:e.target.value})}/>{fieldError('day')}</label></div>{budgetCycle&&<label>Hũ của kỳ “{budgetCycle.title}”<select value={expenseEnvelope||''} onChange={e=>edit({...prepared,envelopeId:e.target.value||null,envelopeChosen:true})}><option value="">Chưa gán hũ</option>{budgetCycle.envelopes.map((item:{id:string;name:string})=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}</>}
      {prepared.kind==='shopping'&&<label>Mỗi dòng một món<textarea rows={Math.min(6,Math.max(3,prepared.titles.length))} maxLength={4000} value={prepared.titles.join('\n')} {...fieldProps('titles')} onChange={e=>edit({...prepared,assumptions:undefined,titles:e.target.value.split('\n')})}/>{fieldError('titles')}</label>}
     </fieldset>
     {prepared.error&&<p className="quick-error" role="alert">{prepared.error}</p>}
@@ -137,7 +146,7 @@ export function SmartStart(props:Props){
      {embedded&&!saved&&invalid&&<p className="quick-confirmation-hint">Sửa các ô được đánh dấu để lưu.</p>}
      {group&&life.conflicts[group]?<LifeSaveStatus group={group}/>:prepared.kind==='route'?<button className="quick-primary" onClick={()=>onOpen(prepared.action)}>{prepared.action.label}</button>:saved?<div className="quick-actions"><button className="quick-secondary" onClick={openSaved} disabled={!destination}>{destination?.label||'Mở ứng dụng'}</button>{savedReminder&&<button className="quick-secondary" onClick={()=>downloadText('toi-tu-lap-loi-nhac.ics',reminderCalendar([savedReminder]),'text/calendar;charset=utf-8')}><Download size={17}/>Tải sang lịch điện thoại</button>}</div>:<div className={'quick-actions'+(embedded?' quick-prepared-actions':'')}>
       {(prepared.kind==='bill'||prepared.kind==='writing')&&<div className={embedded?'quick-copy-actions':'quick-copy-inline'}><button className="quick-primary" disabled={prepared.kind==='bill'?!bill:!prepared.draft.trim()} onClick={()=>void copy(prepared.kind==='bill'?billText:prepared.draft)}><Copy size={17}/>Sao chép {prepared.kind==='bill'?'kết quả':'bản nháp'}</button><button className="quick-icon" aria-label="Tải bản văn bản" disabled={prepared.kind==='bill'?!bill:!prepared.draft.trim()} onClick={()=>downloadText('toi-tu-lap-ban-chuan-bi.txt',prepared.kind==='bill'?billText:prepared.draft)}><Download size={19}/></button></div>}
-      <button className={['bill','writing'].includes(prepared.kind)?'quick-secondary':'quick-primary'} onClick={save} disabled={invalid||!!prepared.error||(prepared.kind==='bill'&&(!bill||hasBillContent(life.values.finance)))||(prepared.kind==='writing'&&!!life.values.writing.draft.trim()&&life.values.writing.draft.trim()!==prepared.draft.trim())}>{({reminder:'Lưu lời nhắc',task:'Thêm vào Việc',note:'Lưu ghi chú',shopping:'Thêm vào Cần mua',packing:'Lưu & mở danh sách',home:'Chọn & mở các bước',bill:'Lưu vào Ví',writing:'Lưu trong Soạn lời'})[prepared.kind]}</button>
+      <button className={['bill','writing'].includes(prepared.kind)?'quick-secondary':'quick-primary'} onClick={save} disabled={invalid||!!prepared.error||(prepared.kind==='bill'&&(!bill||hasBillContent(life.values.finance)))||(prepared.kind==='writing'&&!!life.values.writing.draft.trim()&&life.values.writing.draft.trim()!==prepared.draft.trim())}>{({reminder:'Lưu lời nhắc',task:'Thêm vào Việc',note:'Lưu ghi chú',shopping:'Thêm vào Cần mua',packing:'Lưu & mở danh sách',home:'Chọn & mở các bước',bill:'Lưu vào Ví',writing:'Lưu trong Soạn lời',expense:'Lưu vào Ví'} as Record<string,string>)[prepared.kind]}</button>
      </div>}
     </div>
     {prepared.kind==='bill'&&!saved&&hasBillContent(life.values.finance)&&<p className="quick-hint">Ví đang có một bảng chia tiền. Bạn vẫn có thể sao chép kết quả mới.</p>}
@@ -154,7 +163,7 @@ export function SmartStart(props:Props){
  if(!isPreview)return content;
  if(!prepared)return available?<p className="cg-sheet-caption">Chưa có bản chuẩn bị để mở.</p>:<p className="cg-loading" role="status">Đang mở nội dung của bạn…</p>;
  const cardSpec=DRAFT_CARD[prepared.kind];
- if(cardSpec&&(prepared.kind==='reminder'||prepared.kind==='task'||prepared.kind==='note'||prepared.kind==='shopping'||prepared.kind==='writing')){
+ if(cardSpec&&(prepared.kind==='reminder'||prepared.kind==='task'||prepared.kind==='note'||prepared.kind==='shopping'||prepared.kind==='writing'||prepared.kind==='expense')){
   const p=prepared,locked=saved||!available,items=p.kind==='shopping'?p.titles.filter(title=>title.trim()):[];
   const row=(field:QuickField,label:string,value:string,control:React.ReactNode)=><div className="quick-draft-row" data-field={field}><span className="quick-draft-label">{label}</span><span className="quick-draft-value"><strong>{value}</strong>{!locked&&<ChevronDown size={18} aria-hidden="true"/>}</span>{!locked&&control}{fieldError(field)}</div>;
   const conflict=!!(group&&life.conflicts[group]);
@@ -166,10 +175,15 @@ export function SmartStart(props:Props){
      {row('time','Giờ',p.time||'Chọn giờ',<input type="time" className="quick-draft-native" aria-label="Giờ" value={p.time} {...fieldProps('time')} onClick={e=>openPicker(e.currentTarget)} onChange={e=>edit({...p,assumptions:undefined,time:e.target.value,error:undefined})}/>)}
      {row('repeat','Nhắc lại',DRAFT_REPEAT[p.repeat]||'Không',<select className="quick-draft-native" aria-label="Nhắc lại" value={p.repeat} {...fieldProps('repeat')} onChange={e=>edit({...p,assumptions:undefined,repeat:e.target.value as Reminder['repeat']})}>{Object.entries(DRAFT_REPEAT).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>)}
     </>}
+    {p.kind==='expense'&&<>
+     <div className="quick-draft-row" data-field="amount"><span className="quick-draft-label">Số tiền</span><span className="quick-draft-value"><strong>{p.amount?money(Number(p.amount)):'Chưa có số tiền'}</strong></span>{fieldError('amount')}</div>
+     {row('day','Ngày',draftDay(p.day,now)||'Chọn ngày',<input type="date" className="quick-draft-native" aria-label="Ngày đã chi" value={p.day} {...fieldProps('day')} onClick={e=>openPicker(e.currentTarget)} onChange={e=>edit({...p,assumptions:undefined,day:e.target.value})}/>)}
+     {budgetCycle&&row('envelope','Hũ',budgetCycle.envelopes.find((item:{id:string})=>item.id===expenseEnvelope)?.name||'Chưa gán hũ',<select className="quick-draft-native" aria-label="Hũ của kỳ" value={expenseEnvelope||''} onChange={e=>edit({...p,envelopeId:e.target.value||null,envelopeChosen:true})}><option value="">Chưa gán hũ</option>{budgetCycle.envelopes.map((item:{id:string;name:string})=><option key={item.id} value={item.id}>{item.name}</option>)}</select>)}
+    </>}
     {p.kind==='task'&&row('day','Ngày dự kiến',draftDay(p.day,now)||'Chưa đặt',<input type="date" className="quick-draft-native" aria-label="Ngày dự kiến" value={p.day} {...fieldProps('day')} onClick={e=>openPicker(e.currentTarget)} onChange={e=>edit({...p,assumptions:undefined,day:e.target.value,error:undefined})}/>)}
     {p.kind==='shopping'&&<ul className="quick-draft-items">{items.slice(0,6).map((title,index)=><li key={index}>{title}</li>)}{items.length>6&&<li className="is-more">và {items.length-6} món khác</li>}</ul>}
     {p.kind==='writing'&&<p className="quick-draft-text">{p.draft}</p>}
-    {(p.kind==='reminder'||p.kind==='task'||p.kind==='note')&&fieldErrors.title&&<p className="quick-error" role="alert">{fieldErrors.title}</p>}
+    {(p.kind==='reminder'||p.kind==='task'||p.kind==='note'||p.kind==='expense')&&fieldErrors.title&&<p className="quick-error" role="alert">{fieldErrors.title}</p>}
     {(p.kind==='shopping'&&fieldErrors.titles||p.kind==='writing'&&fieldErrors.draft)&&<p className="quick-error" role="alert">{fieldErrors.titles||fieldErrors.draft}</p>}
     {(error||p.error)&&<p className="quick-error" role="alert">{error||p.error}</p>}
     {conflict&&<LifeSaveStatus group={group!}/>}
@@ -177,7 +191,7 @@ export function SmartStart(props:Props){
      :<><button type="button" className="quick-draft-primary" disabled={!available||conflict||(p.kind==='writing'?!p.draft.trim():invalid||!!p.error)} onClick={()=>p.kind==='writing'?void copy(p.draft):save()}>{p.kind==='writing'&&<Copy size={18} aria-hidden="true"/>}{cardSpec.save}</button><button type="button" className="quick-draft-edit" disabled={!available} onClick={()=>setEditorOpen(true)}><SquarePen size={19} aria-hidden="true"/>Sửa</button></>}</div>
    </div>
    {!available&&<p className="cg-loading" role="status">Đang mở nội dung của bạn…</p>}
-   {!saved&&<p className="quick-draft-note"><Info size={16} aria-hidden="true"/><span>{p.kind==='writing'?'Chưa gửi đi. Bạn sao chép rồi tự gửi; lưu vào Soạn lời trong phần Sửa.':'Chỉ lưu khi bạn bấm '+cardSpec.save+'.'}{p.assumptions?.length?' '+p.assumptions.join(' '):''}</span></p>}
+   {!saved&&<p className="quick-draft-note"><Info size={16} aria-hidden="true"/><span>{p.kind==='writing'?'Chưa gửi đi. Bạn sao chép rồi tự gửi; lưu vào Soạn lời trong phần Sửa.':'Chỉ lưu khi bạn bấm '+cardSpec.save+'.'+(p.kind==='expense'?(guessedEnvelope?' Hũ “'+guessedEnvelope+'” chọn theo nội dung, bạn đổi được.':'')+' Số dư hiện có trong Ví không tự trừ.':'')}{p.assumptions?.length?' '+p.assumptions.join(' '):''}</span></p>}
    {status&&<div className="quick-receipt" role="status"><span>{status}</span>{undo&&<button type="button" onClick={undoLast}><RotateCcw size={15}/>Hoàn tác</button>}</div>}
    {group&&!life.conflicts[group]&&life.localError&&<LifeSaveStatus group={group}/>}
    {editorOpen&&<LifeDialog className="cg-sheet cg-draft-sheet" title={preparedTitle} initialFocus="panel" onClose={()=>setEditorOpen(false)}>{content}</LifeDialog>}

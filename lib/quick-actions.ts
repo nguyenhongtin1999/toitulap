@@ -13,10 +13,11 @@ export type PreparedQuick=Base&(
  |{kind:'home';zone:string;light:boolean}
  |{kind:'writing';draft:string;scenario:string}
  |{kind:'shopping';titles:string[]}
+ |{kind:'expense';amount:string;day:string;envelopeId:string|null;envelopeChosen?:true}
  |{kind:'task';day:string}|{kind:'note'}|{kind:'route';action:QuickRoute}
 );
 
-export type QuickField='title'|'day'|'time'|'repeat'|'amount'|'people'|'days'|'zone'|'draft'|'titles';
+export type QuickField='title'|'day'|'time'|'repeat'|'amount'|'people'|'days'|'zone'|'draft'|'titles'|'envelope';
 /** Field-level feedback before confirmation. Duplicate, capacity and current-owner
  * checks still run against live data in the existing save operations. */
 export function quickPreparationErrors(request:PreparedQuick):Partial<Record<QuickField,string>>{
@@ -44,6 +45,13 @@ export function quickPreparationErrors(request:PreparedQuick):Partial<Record<Qui
  if(request.kind==='writing'){
   if(!request.draft.trim())errors.draft='Nhập nội dung bản nháp trước.';
   else if(request.draft.length>3000)errors.draft='Giữ bản nháp trong 3.000 ký tự.';
+ }
+ if(request.kind==='expense'){
+  if(!request.title.trim())errors.title='Nhập nội dung khoản chi.';
+  else if(request.title.trim().length>120)errors.title='Giữ nội dung trong 120 ký tự.';
+  const value=parseQuickMoney(request.amount);
+  if(value===null||value<=0)errors.amount='Nhập số tiền đã chi, tối đa 99.999.999.999đ.';
+  if(!validTaskDate(request.day))errors.day='Chọn ngày đã chi.';
  }
  if(request.kind==='shopping'){
   const titles=request.titles.map(title=>title.trim()).filter(Boolean);
@@ -74,6 +82,24 @@ export function startQuickPacking(current:Packing,request:Extract<PreparedQuick,
  const errors=quickPreparationErrors({...request,kind:'packing'});if(errors.title||errors.days)throw new Error(errors.title||errors.days);
  const previous=current.items.length?archivePacking(current,id,at):current;
  return {...emptyPacking(),title:request.title.trim()||'Chuyến đi của bạn',context:{...request.context},items:resolvePacking(request.context),trips:previous.trips||[],updatedAt:at};
+}
+/** N2: ghi một khoản đã chi vào Dòng tiền (kind 'expense', paid). Gán hũ của kỳ đang dùng nếu bạn chọn. */
+/**
+ * Hoàn tác chỉ chạy khi dữ liệu còn đúng như lúc vừa lưu. Khi lưu, kho dữ liệu có thể tự thêm Nhật ký hoạt động
+ * (ví dụ dấu “đã trả” của khoản chi vừa ghi); phần đó không tính là thay đổi tiếp.
+ */
+export function sameQuickWrite(stored:unknown,after:unknown){
+ const strip=(value:unknown)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).filter(([key])=>key!=='activity')):value;
+ return JSON.stringify(strip(stored))===JSON.stringify(strip(after));
+}
+export function addQuickExpense(finance:Finance,request:Extract<PreparedQuick,{kind:'expense'}>,id:string,at:number):Finance{
+ const issue=Object.values(quickPreparationErrors({...request,kind:'expense'}))[0];if(issue)throw new Error(issue);
+ if(finance.lines.length>=200)throw new Error('Sổ tiền đã có 200 khoản. Mở Ví để dọn bớt trước.');
+ const active=finance.budget?.cycles.find(cycle=>cycle.id===finance.budget?.activeId&&cycle.status==='active');
+ const envelope=request.envelopeId&&active?.envelopes.find(item=>item.id===request.envelopeId);
+ if(request.envelopeId&&!envelope)throw new Error('Hũ đã chọn không còn trong kỳ đang dùng. Chọn lại hũ.');
+ const line={id,title:request.title.trim(),amount:String(parseQuickMoney(request.amount)),day:request.day,kind:'expense' as const,paid:true,...(envelope&&active?{budget:{cycleId:active.id,envelopeId:envelope.id}}:{})};
+ return {...finance,updatedAt:at,lines:[...finance.lines,line]};
 }
 export function hasBillContent(finance:Finance){const b=finance.bill;return !!(b.lines.length||b.paid.some(Boolean)||b.discount||b.fee||b.method!=='equal'||b.names.length!==2||b.names[0]!=='Bạn'||b.names[1]!=='Người 2'||b.weights.some(w=>w!=='1'));}
 export function saveQuickBill(finance:Finance,amount:string,people:number,id:string,at:number):Finance{

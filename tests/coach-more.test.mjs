@@ -92,17 +92,18 @@ test('menu “…” của Trợ lý: đủ các mục đã chọn, nối vào t
  assert.doesNotMatch(menu, /'Cuộc riêng tư'|onPrivate/, 'cuộc riêng tư bật bằng nút khoá trên thanh công cụ, không nằm trong menu');
  assert.match(menu, /\{previous&&!privateMode&&<>\{group\('Bắt đầu'\)\}/, 'không có cuộc trước thì không hiện nhóm Bắt đầu trống');
  assert.match(menu, /event\.key==='Escape'/);
- const page = read('app/page.tsx');
+ // K2: phần Trợ lý của trang chính nằm ở app/coach-controller.tsx.
+  const page = read('app/page.tsx') + read('app/coach-controller.tsx');
  assert.match(page, /moreLabel=\{activeApp==="coach"\?"Tuỳ chọn Trợ lý":undefined\} moreExpanded=/);
  assert.doesNotMatch(page, /moreBadge=/, 'không còn chấm đỏ trên nút “…”');
  assert.match(menu, /useEffect\(\(\)=>\{ref\.current\?\.focus\(\{preventScroll:true\}\);\},\[\]\);/, 'mở menu không tô viền mục đầu');
  assert.match(menu, /role="menu" aria-label="Tuỳ chọn Trợ lý" tabIndex=\{-1\}/);
  assert.match(page, /\.\.\.coachNoticeList\.map\(item=>\(\{id:item\.id,group:item\.group/);
- assert.match(page, /if\(item\.coachAction\)\{openMiniApp\("coach"\);if\(item\.coachAction\.threadId\)coachSelectLatest\.current\?\.\(/);
+ assert.match(page, /if\(item\.coachAction\)\{openMiniApp\("coach"\);if\(item\.coachAction\.threadId\)coachSelectLatestRef\.current\?\.\(/);
  assert.match(page, /\},\{lang:coachVoice\.lang\}\);/);
  assert.equal((page.match(/speakCoachAnswer\(answer\);/g) || []).length, 3, 'đọc to cả câu sửa lại, cuộc riêng tư và cuộc thường');
- assert.match(page, /if\(coachVoice\.autoSend&&heard\)coachSendLatest\.current\?\.\(/);
- assert.match(page, /<CoachTour selector="\.mini-app-screen\.app-coach"/);
+ assert.match(page, /if\(coachVoice\.autoSend&&heard\)coachSendLatestRef\.current\?\.\(/);
+ assert.match(page, /<CoachUi\.CoachTour selector="\.mini-app-screen\.app-coach"/);
  assert.match(page, /if\(activeApp!=="coach"\)\{setCoachHistoryOpen\(false\);setCoachMoreOpen\(false\);setCoachSheet\(null\);setCoachTourOn\(false\);stopCoachSpeech\(\);\}/);
  assert.match(read('components/coach-workspace.tsx'), /if\(dataRequest!==seenDataRequest\)\{setSeenDataRequest\(dataRequest\);/);
  const sheets = read('components/coach-more-sheets.tsx');

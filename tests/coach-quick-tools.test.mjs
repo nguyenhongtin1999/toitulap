@@ -11,15 +11,15 @@ import {access} from 'node:fs/promises';
 const at=Date.parse('2026-12-15T01:09:00Z');
 const context=buildAssistantContext({at,values:{},tasks:[],ready:true,conflicts:{},preferences:{plans:true,life:true,wellbeing:true,community:true}});
 
-test('Làm ngay trong trò chuyện has four quick tools with art that exists', async()=>{
- assert.deepEqual(COACH_QUICK_TOOLS.map(tool=>tool.label),['Nhắc','Thêm việc','Cần mua','Soạn tin']);
+test('Làm ngay trong trò chuyện has five quick tools with art that exists', async()=>{
+ assert.deepEqual(COACH_QUICK_TOOLS.map(tool=>tool.label),['Nhắc','Thêm việc','Cần mua','Ghi chi','Soạn tin']);
  for(const tool of COACH_QUICK_TOOLS)await access(new URL('../public'+tool.art,import.meta.url));
  assert.ok(COACH_QUICK_TOOLS.every(tool=>COACH_ART_FILES.includes(tool.art)));
  assert.equal(coachQuickTool('nope'),null);
 });
 
 test('each chip turns the message into the matching editable draft, never a saved record', ()=>{
- const cases=[['reminder','Chuyển tiền điện 20:00 thứ năm','reminder'],['task','Gửi CV cho anh Nam','task'],['shopping','trứng, rau, sữa','shopping'],['writing','báo trễ 15 phút','writing']];
+ const cases=[['reminder','Chuyển tiền điện 20:00 thứ năm','reminder'],['task','Gửi CV cho anh Nam','task'],['shopping','trứng, rau, sữa','shopping'],['expense','45k ăn trưa','expense'],['writing','báo trễ 15 phút','writing']];
  for(const [id,text,kind] of cases){
   const request=coachQuickRequest(id,text),reply=respondAssistant(request,context);
   assert.equal(reply.quickRequest,request,id+' becomes a draft');

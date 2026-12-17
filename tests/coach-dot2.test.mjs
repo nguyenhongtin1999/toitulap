@@ -29,7 +29,8 @@ test('N5: hàng công cụ thu lại khi cuộn xuống, hiện lại khi cuộn
 });
 
 test('N5: trang dùng hàng công cụ thu gọn đúng cách và tôn trọng giảm chuyển động', () => {
- const page = read('app/page.tsx');
+ // K2: phần Trợ lý của trang chính nằm ở app/coach-controller.tsx.
+  const page = read('app/page.tsx') + read('app/coach-controller.tsx');
  assert.match(page, /className="coach-toolbar-host" ref=\{setCoachToolbarHost\} data-hidden=\{coachBarHidden&&coachMessages\.length>0\|\|undefined\} inert=\{coachBarHidden&&coachMessages\.length>0\}/);
  assert.match(page, /coachBarStep\(coachBarRef\.current,\{top:el\.scrollTop,max:el\.scrollHeight-el\.clientHeight,now:event\.timeStamp,active:coachMessages\.length>0\}\)/);
  const css = read('app/coach-workspace.css');
@@ -51,7 +52,8 @@ test('N4: nút Nghe đọc tiêu đề, nội dung, các bước và lựa chọ
  const workspace = read('components/coach-workspace.tsx');
  assert.match(workspace, /className="coach-copy-action cg-listen" aria-pressed=\{listeningId===message\.id\}/);
  assert.match(workspace, /aria-label=\{listeningId===message\.id\?'Dừng đọc câu trả lời':'Nghe câu trả lời'\}/);
- const page = read('app/page.tsx');
+ // K2: phần Trợ lý của trang chính nằm ở app/coach-controller.tsx.
+  const page = read('app/page.tsx') + read('app/coach-controller.tsx');
  assert.match(page, /onListen=\{coachSpeechSupported\(\)\?listenCoachAnswer:undefined\} listeningId=\{coachSpeakingId\}/);
  assert.match(page, /if\(coachSpeakingId===message\.id\)\{stopCoachSpeech\(\);setCoachSpeakingId\(null\);return;\}/);
  const speech = read('lib/coach-speech.ts');
@@ -63,9 +65,10 @@ test('N3: menu “…” có nhóm “Cuộc này” khi đang mở một cuộc
  assert.match(menu, /\{thread&&!privateMode&&onRenameThread&&onPinThread&&onCopyThread&&onDeleteThread&&<>\{group\('Cuộc này'\)\}/);
  for (const label of ["'Đổi tên'", "thread.pinned?'Bỏ ghim':'Ghim lên đầu lịch sử'", "'Sao chép cả cuộc'", "'Xóa cuộc này'"]) assert.ok(menu.includes(label), label);
  assert.ok(menu.indexOf("group('Cuộc này')") < menu.indexOf("group('Bắt đầu')"), 'nhóm Cuộc này đứng đầu');
- const page = read('app/page.tsx');
+ // K2: phần Trợ lý của trang chính nằm ở app/coach-controller.tsx.
+  const page = read('app/page.tsx') + read('app/coach-controller.tsx');
  assert.match(page, /const coachOpenConversation=!coachPrivate&&coachHistory\.activeId\?/);
- assert.match(page, /<CoachMoreMenu thread=\{coachOpenThread\}/);
+ assert.match(page, /<CoachUi\.CoachMoreMenu thread=\{coachOpenThread\}/);
  // Xóa luôn hỏi lại và cho sao chép trước; đổi tên dùng giới hạn độ dài của Lịch sử.
  const sheets = read('components/coach-more-sheets.tsx');
  assert.match(sheets, /export function CoachDeleteSheet/);
@@ -74,7 +77,7 @@ test('N3: menu “…” có nhóm “Cuộc này” khi đang mở một cuộc
  assert.match(sheets, /Đã sao chép cả cuộc/);
  assert.match(page, /onCopy=\{\(\)=>copyCoachThread\(coachOpenConversation,true\)\}/);
  assert.match(sheets, /maxLength=\{COACH_THREAD_NAME_MAX\}/);
- assert.match(page, /coachSheet==="delete"&&coachOpenConversation&&<CoachDeleteSheet/);
+ assert.match(page, /coachSheet==="delete"&&coachOpenConversation&&<CoachUi\.CoachDeleteSheet/);
  const css = read('app/coach-workspace.css');
  assert.match(css, /\.app-coach \.cg-pop-item\[data-tone="danger"\],\.app-coach \.cg-pop-item\[data-tone="danger"\] > svg \{color:#b42318;\}/);
 });

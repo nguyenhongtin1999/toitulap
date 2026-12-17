@@ -28,7 +28,8 @@ test('chạy nền từ 15 phút rồi mở lại được tính như vào lại
 });
 
 test('trang chính dùng màn bắt đầu khi mở ứng dụng và khi quay lại sau thời gian chạy nền', () => {
- const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
+ // K2: phần Trợ lý của trang chính nằm ở app/coach-controller.tsx.
+  const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../app/coach-controller.tsx', import.meta.url), 'utf8');
  assert.match(page, /setCoachHistory\(coachHistoryAtStart\(restoreCoachHistory\(/);
  assert.match(page, /if\(document\.hidden\)\{coachHiddenAtRef\.current=Date\.now\(\);return;\}/);
  assert.match(page, /coachReturnedAfterAway\(hiddenAt,Date\.now\(\)\)/);

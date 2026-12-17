@@ -742,9 +742,10 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 .cg-hub-copy strong {display:block;font-size:1.03125rem;line-height:1.35;font-weight:780;color:var(--cv-ink);}
 .cg-hub-copy small {display:-webkit-box;margin-top:2px;overflow:hidden;color:var(--cv-muted);font-size:.875rem;line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 .cg-hub-card > button,.cg-hub-ask {flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--cv-strong);color:var(--cv-strong-ink);font-size:.9375rem;font-weight:780;}
-.cg-hub-quick {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
-.cg-hub-quick button {display:grid;justify-items:center;align-content:center;gap:6px;min-height:100px;padding:10px 2px;letter-spacing:-.01em;border:0;border-radius:18px;background:var(--cv-soft);color:var(--cv-ink);font-size:.90625rem;font-weight:760;line-height:1.3;text-align:center;}
-.cg-hub-quick .cg-art {width:46px;height:46px;}
+/* Đợt 3 (N2): năm công cụ, thêm “Ghi chi”. */
+.cg-hub-quick {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.cg-hub-quick button {display:grid;justify-items:center;align-content:center;gap:6px;min-height:96px;padding:10px 2px;letter-spacing:-.01em;border:0;border-radius:18px;background:var(--cv-soft);color:var(--cv-ink);font-size:.8125rem;font-weight:760;line-height:1.25;text-align:center;}
+.cg-hub-quick .cg-art {width:42px;height:42px;}
 .cg-hub-search {display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border-radius:16px;background:var(--cv-soft);color:var(--cv-muted);}
 .cg-hub-search input {flex:1;min-width:0;height:50px;border:0;background:transparent;color:var(--cv-ink);font:inherit;font-size:1rem;outline:none;}
 .cg-hub-search input::placeholder {color:var(--cv-muted);opacity:1;}
@@ -1289,3 +1290,14 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 .cg-more-sheet .cg-more-field input {box-sizing:border-box;width:100%;min-height:50px;padding:0 14px;border:1px solid var(--cg-line);border-radius:14px;background:var(--cg-paper);color:var(--cg-ink);font:inherit;font-size:1rem;}
 .cg-more-sheet .cg-more-field input:focus-visible {outline:3px solid var(--cg-primary);outline-offset:1px;}
 .cg-more-sheet .cg-more-field small {justify-self:end;color:var(--cg-muted);font-size:.78125rem;}
+/* Đợt 3 (N6): phần “Tuần này” trong bảng Hôm nay của bạn. */
+.cg-more-sheet .cg-more-week {margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--cg-soft);}
+.cg-more-sheet .cg-more-week h3 {display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;color:var(--cg-ink);font-size:1rem;font-weight:760;}
+.cg-more-sheet .cg-more-week h3 small {color:var(--cg-muted);font-size:.8125rem;font-weight:650;}
+.cg-more-sheet .cg-more-week ul {display:grid;gap:6px;margin:0;padding:0 0 0 18px;color:var(--cg-ink);font-size:.90625rem;line-height:1.45;}
+.cg-more-sheet .cg-more-week .cg-more-link {min-height:44px;}
+/* K4: khung chờ khi gói giao diện Trợ lý đang tải hoặc tải lỗi. */
+.app-coach .coach-ui-waiting {display:grid;justify-items:center;align-content:center;gap:14px;min-height:46vh;padding:28px 24px;text-align:center;}
+.app-coach .coach-ui-waiting p {margin:0;max-width:30ch;color:var(--cg-muted);font-size:15px;line-height:1.45;}
+.app-coach .coach-ui-waiting button {min-height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--cg-primary);color:var(--cg-primary-ink);font:inherit;font-weight:650;box-shadow:inset 0 1px 0 var(--cg-rim);}
+.app-coach .coach-ui-waiting button:focus-visible {outline:3px solid var(--cg-accent);outline-offset:3px;}

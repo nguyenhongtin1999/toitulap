@@ -43,7 +43,8 @@ test('mẫu 263: đoạn trích gọn một dòng, lưu cùng câu hỏi và có
 
 test('mẫu 261 và 263 có trong trang Trò chuyện', () => {
  const workspace = readFileSync(new URL('../components/coach-workspace.tsx', import.meta.url), 'utf8');
- const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
+ // K2: phần Trợ lý của trang chính nằm ở app/coach-controller.tsx.
+  const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../app/coach-controller.tsx', import.meta.url), 'utf8');
  const css = readFileSync(new URL('../app/coach-workspace.css', import.meta.url), 'utf8');
  assert.match(workspace, /Gợi ý chung, chưa dựa trên dữ liệu của bạn\./);
  assert.match(workspace, /!message\.detail\.compare&&(?:!message\.detail\.outline&&)?<ol className="cg-answer-steps">/, 'có bảng thì không lặp lại các bước');

@@ -58,7 +58,7 @@ for(const ready of [false,true])for(const mode of ASSISTANT_MODES)for(const them
 
 // Recorded concerns lead, while quiet hours and disabled scopes keep suitable generic choices.
 const entry=render(context,[{id:1,role:'assistant',text:'Welcome'}]);
-const renderTools=(snapshot:AssistantContext,appQuery='',appGroup='Tất cả')=>renderToStaticMarkup(<CoachToolsPanel context={snapshot} appQuery={appQuery} appGroup={appGroup} onFilter={noop} onOpen={noop} scrollTop={186}/>);
+const renderTools=(snapshot:AssistantContext,appQuery='',appGroup='Tất cả')=>renderToStaticMarkup(<CoachToolsPanel context={snapshot} appQuery={appQuery} appGroup={appGroup} onFilter={noop} onOpen={noop} scrollTopRef={{current:186}}/>);
 for(const appQuery of ['soan do','không có ứng dụng với tên này']){
  const html=renderTools(context,appQuery);
  assert.ok(html.includes('value="'+appQuery+'"'));
@@ -199,7 +199,7 @@ for(const listening of [false,true])for(const ready of [false,true]){
  if(listening)assert.match(html,/role="status"/);
  if(!ready)assert.match(html,/aria-label="Gửi cho Cò Vàng" disabled=""/);
 }
-const historyMarkup=renderToStaticMarkup(<CoachHistoryPanel items={[{id:'saved',title:'Câu chuyện có tên dài và đầy đủ dấu tiếng Việt',preview:'Bản ghi được giữ nguyên.',updatedAt:at}]} activeId="saved" onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true}/>);
+const historyMarkup=renderToStaticMarkup(<CoachHistoryPanel items={[{id:'saved',title:'Câu chuyện có tên dài và đầy đủ dấu tiếng Việt',preview:'Bản ghi được giữ nguyên.',updatedAt:at}]} activeId="saved" at={at} onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true}/>);
 assert.match(historyMarkup,/role="dialog" aria-modal="true"/);assert.match(historyMarkup,/Đang mở/);assert.match(historyMarkup,/Câu chuyện có tên dài/);
 assert.match(historyMarkup,/Tìm trong các tin nhắn đã lưu/);assert.match(historyMarkup,/aria-current="true"/);
 const groupedHistory=renderToStaticMarkup(<CoachHistoryPanel items={[{id:'new',title:'Câu hôm nay',preview:'Giữ bản chuẩn bị',updatedAt:at},{id:'old',title:'Câu hôm qua',preview:'Bản hôm qua',updatedAt:at-86400000}]} activeId="new" at={at} onClose={noop} onNew={noop} onSelect={noop} onDelete={()=>true}/>);

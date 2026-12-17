@@ -9,7 +9,7 @@ import {coachSpeechSupported,coachVoices,speakCoach} from '../lib/coach-speech';
 type NoticeSettings=Record<string,boolean>;
 export type CoachVoiceSettings={lang:'vi-VN'|'en-US';autoSend:boolean;readAloud:boolean;voice:string};
 type SummaryRow={id:string;title:string;note:string;prompt:string;art:string|null};
-export type CoachTodaySummary={state:'loading'|'ready'|'empty'|'off';line:string;rows:SummaryRow[]};
+export type CoachTodaySummary={state:'loading'|'ready'|'empty'|'off';line:string;rows:SummaryRow[];week?:string[];weekRange?:string};
 
 const Art=({src,size}:{src:string|null;size:number})=>src?<img className="cg-art" src={src} alt="" width={size} height={size} style={{width:size,height:size}} loading="lazy" decoding="async"/>:<span className="cg-more-art-empty" aria-hidden="true"/>;
 const Switch=({label,note,on,onChange}:{label:string;note:string;on:boolean;onChange:(on:boolean)=>void})=>{
@@ -81,6 +81,7 @@ export function CoachTodaySheet({summary,dayLabel,privateMode,onAsk,onOpenData,o
   :summary.state==='off'?<><p className="cg-more-note"><ShieldCheck size={17} aria-hidden="true"/>Bạn đang tắt hết dữ liệu Cò Vàng được xem.</p><button type="button" className="cg-more-secondary" onClick={onOpenData}>Chọn dữ liệu được xem</button></>
   :summary.rows.length?<div className="cg-more-list">{summary.rows.map(row=><button key={row.id} type="button" className="cg-more-row is-button" onClick={()=>onAsk(row.prompt||row.title)}><Art src={row.art} size={34}/><span><strong>{row.title}</strong>{row.note&&<small>{row.note}</small>}</span><ChevronRight size={17} aria-hidden="true"/></button>)}</div>
   :<p className="cg-more-note">Hôm nay chưa có việc, lời nhắc hay khoản nào cần để ý.</p>}
+  {!privateMode&&!!summary.week?.length&&<section className="cg-more-week" aria-labelledby="cg-more-week-title"><h3 id="cg-more-week-title">Tuần này{summary.weekRange?<small>{summary.weekRange}</small>:null}</h3><ul>{summary.week.map(row=><li key={row}>{row}</li>)}</ul><button type="button" className="cg-more-link" onClick={()=>onAsk('Tóm tắt tuần này của mình')}>Hỏi Cò Vàng về tuần này</button></section>}
   {!privateMode&&<button type="button" className="cg-more-primary" onClick={()=>onAsk('Hôm nay nên làm gì trước?')}>Hỏi Cò Vàng nên làm gì trước</button>}
  </LifeDialog>;
 }

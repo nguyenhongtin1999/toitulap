@@ -37,9 +37,9 @@ test('K1: mọi câu trả lời hợp lệ, không có câu “Gọi 115” đ�
  }
 });
 
-test('K1: số câu rơi vào câu chung không tăng (đợt 2: tối đa 2/60)', () => {
+test('K1: số câu rơi vào câu chung không tăng (đợt 3: 0/60)', () => {
  const fallback = COACH_QUESTIONS.filter(question => ask(question).detail.title === ASSISTANT_FALLBACK_TITLE);
- assert.ok(fallback.length <= 2, 'Câu chung: ' + fallback.length + '\n' + fallback.join('\n'));
+ assert.ok(fallback.length === 0, 'Câu chung: ' + fallback.length + '\n' + fallback.join('\n'));
 });
 
 test('S1: câu buồn, khóc, cô đơn có lời riêng, ba lựa chọn nhẹ và dòng 113 hoặc 115', () => {
@@ -75,9 +75,10 @@ test('S1: ý nghĩ làm hại bản thân đi thẳng tới an toàn, có 113 ho
 });
 
 test('S2: 6 câu trước đây đi sai hướng nay mở đúng chỗ', () => {
+ // Đợt 3 (N2): ghi chi giờ thành thẻ soạn sẵn ngay trong trò chuyện.
  const expense = ask('Ghi chi 45k ăn trưa');
- assert.deepEqual(expense.detail.actions[0], {label: 'Ghi trong Dòng tiền', appId: 'money', variant: 'cash'});
- assert.deepEqual(expense.detail.steps, ['Số tiền: 45.000 đ', 'Nội dung: ăn trưa']);
+ assert.equal(expense.detail.title, 'Mình soạn sẵn khoản chi');
+ assert.equal(expense.quickRequest, 'Ghi chi 45k ăn trưa');
  const wallet = ask('Bị mất ví thì làm gì?');
  assert.equal(wallet.detail.actions[0].incidentId, 'lost-documents');
  assert.equal(wallet.detail.mode, 'incident');
@@ -108,7 +109,7 @@ test('S3: câu chung có hai lựa chọn bấm được ngay, kể cả ở ch�
  const {prepareQuickAction} = await import('../lib/quick-start.mjs');
  assert.equal(prepareQuickAction(reply.detail.choices[0].prompt, new Date(context.at)).title, question, 'ghi chú không giữ chữ “Ghi lại:”');
  // Không đoán được chủ đề thì dùng bộ gợi ý chung.
- assert.equal(ask('Tóm tắt tuần này của mình').detail.followUps.length, 4);
+ assert.equal(ask('Kể chuyện cười đi').detail.followUps.length, 4);
 });
 
 test('S6: mọi cột của bảng so sánh bữa ăn đều có nút Chọn dẫn tới câu trả lời riêng', () => {

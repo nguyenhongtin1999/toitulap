@@ -8,7 +8,7 @@ import {coachIconArt,coachModeArt} from '../lib/coach-art.mjs';
 import {useSystemBack} from './use-system-back';
 
 export type CoachHistoryItem={id:string;title:string;preview:string;updatedAt:number;searchText?:string;count?:number;question?:string;answer?:string;answerTitle?:string;mode?:string;toolId?:string;pinnedAt?:number;named?:boolean};
-type Props={items:CoachHistoryItem[];activeId:string|null;at?:number;onClose:()=>void;onNew:()=>void;onSelect:(id:string)=>void;onDelete:(id:string)=>boolean;
+type Props={items:CoachHistoryItem[];activeId:string|null;at:number;onClose:()=>void;onNew:()=>void;onSelect:(id:string)=>void;onDelete:(id:string)=>boolean;
  onPin?:(id:string,pinned:boolean)=>boolean;onRename?:(id:string,name:string)=>boolean;textOf?:(id?:string)=>string;oldCount?:number;onClearOld?:()=>number;onClearAll?:()=>boolean};
 // Giờ Việt Nam (UTC+7, không đổi giờ mùa hè); tự định dạng để mọi trình duyệt hiện giống nhau: 21:54, 12/12, 12/12/2025.
 const local=(timestamp:number)=>new Date(timestamp+7*60*60*1000),two=(value:number)=>String(value).padStart(2,'0');
@@ -26,9 +26,9 @@ const itemArt=(item:CoachHistoryItem)=>coachModeArt(item.mode)||coachModeArt('he
 const LONG_PRESS_MS=480;
 // Viền nhấn chỉ hiện khi dùng bàn phím; chạm tay hoặc tự chuyển tiêu điểm thì không hiện viền.
 const NAV_KEYS=new Set(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','F10','ContextMenu']);
-type Menu={id:string;top:number;height:number};
+type Menu={id:string;top:number;height:number;sheet:number};
 
-export function CoachHistoryPanel({items,activeId,at=Date.now(),onClose,onNew,onSelect,onDelete,onPin,onRename,textOf,oldCount=0,onClearOld,onClearAll}:Props){
+export function CoachHistoryPanel({items,activeId,at,onClose,onNew,onSelect,onDelete,onPin,onRename,textOf,oldCount=0,onClearOld,onClearAll}:Props){
  const [query,setQuery]=useState(''),[previewId,setPreviewId]=useState<string|null>(null),[confirming,setConfirming]=useState(false),[keyboard,setKeyboard]=useState(0);
  const [menu,setMenu]=useState<Menu|null>(null),[renaming,setRenaming]=useState(false),[name,setName]=useState(''),[manage,setManage]=useState(false),[manageConfirm,setManageConfirm]=useState<'old'|'all'|null>(null),[understood,setUnderstood]=useState(false),[notice,setNotice]=useState('');
  const closeRef=useRef<HTMLButtonElement>(null),searchRef=useRef<HTMLInputElement>(null),rowRef=useRef<HTMLButtonElement|null>(null),sheetRef=useRef<HTMLElement>(null),cardRef=useRef<HTMLElement>(null),menuRef=useRef<HTMLDivElement>(null),manageRef=useRef<HTMLElement>(null);
@@ -58,7 +58,7 @@ export function CoachHistoryPanel({items,activeId,at=Date.now(),onClose,onNew,on
  const openPreview=(id:string,mode:'view'|'rename'|'delete'='view')=>{setMenu(null);setNotice('');setPreviewId(id);setConfirming(mode==='delete');setRenaming(mode==='rename');if(mode==='rename'){const item=items.find(row=>row.id===id);setName(item?.title||'');}};
  // Chạm giữ (mẫu 175): mở menu ngay tại dòng đó; chuột phải và phím Menu cũng mở được.
  const canMenu=!!(onPin||onRename||textOf);
- const openMenu=(button:HTMLButtonElement,id:string)=>{if(!canMenu)return;const sheet=sheetRef.current!.getBoundingClientRect(),row=button.getBoundingClientRect();rowRef.current=button;setNotice('');setMenu({id,top:row.top-sheet.top,height:row.height});};
+ const openMenu=(button:HTMLButtonElement,id:string)=>{if(!canMenu)return;const sheet=sheetRef.current!.getBoundingClientRect(),row=button.getBoundingClientRect();rowRef.current=button;setNotice('');setMenu({id,top:row.top-sheet.top,height:row.height,sheet:sheet.height});};
  // Khi menu đã mở bằng chạm giữ, lúc nhấc tay trình duyệt vẫn bắn một cú chạm vào lớp phủ: bỏ qua đúng cú chạm đó để menu không tự đóng.
  const cancelPress=()=>{if(!press.current)return;if(press.current.fired)swallowUntil.current=Date.now()+700;else window.clearTimeout(press.current.timer);press.current=null;};
  const copy=async(id:string)=>{closeMenu();try{await navigator.clipboard.writeText(textOf!(id));say('Đã sao chép nội dung cuộc trò chuyện');}catch{say('Chưa sao chép được. Bạn thử lại nhé.');}};
@@ -77,7 +77,8 @@ export function CoachHistoryPanel({items,activeId,at=Date.now(),onClose,onNew,on
  </button></div>;};
  const mode=preview?ASSISTANT_MODES.find(item=>item.id===preview.mode):undefined;
  const tool=preview?.toolId?assistantApp(preview.toolId):undefined,toolArt=tool?coachIconArt(tool.icon):null;
- const sheetHeight=sheetRef.current?.clientHeight||0,menuBelow=menu?menu.top+menu.height+212<sheetHeight-70:true;
+ // Chiều cao bảng được đo lúc mở menu (trong lúc bấm), không đọc ref khi vẽ (K3).
+ const sheetHeight=menu?.sheet||0,menuBelow=menu?menu.top+menu.height+212<sheetHeight-70:true;
  const covered=!!preview||!!menu;
  return <div className="coach-history-overlay" style={keyboard?{paddingBottom:keyboard}:undefined}>
   <button type="button" className="coach-history-backdrop" onClick={onClose} aria-label="Đóng lịch sử trò chuyện" tabIndex={-1}/>

@@ -56,7 +56,8 @@ test('mẫu 254: nhận ra câu trả lời chỉ nói chung vì nguồn đang t
 
 test('mẫu 243, 244, 254 có trong trang Trò chuyện', () => {
  const workspace = readFileSync(new URL('../components/coach-workspace.tsx', import.meta.url), 'utf8');
- const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
+ // K2: phần Trợ lý của trang chính nằm ở app/coach-controller.tsx.
+  const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../app/coach-controller.tsx', import.meta.url), 'utf8');
  assert.match(workspace, /Câu trả lời mới nhất/);
  assert.match(workspace, /Lên đầu câu trả lời/);
  assert.match(workspace, /role="menu" aria-label="Thao tác với câu hỏi"/);
