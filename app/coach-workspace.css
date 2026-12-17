@@ -999,7 +999,7 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :root .iphone-shell .mini-app-screen.app-coach[data-coach-private="true"] .coach-chat-composer[data-variant="chat"] .coach-composer-input {box-shadow:0 0 0 2px var(--cg-private),0 12px 28px rgba(17,24,39,.07);}
 .coach-suggest-host {margin:0 calc(-1 * var(--app-gutter,16px)) 8px;}
 .coach-suggest-host:empty,.coach-chat-composer:has(.coach-voice-status,.cg-quick-chip,.cg-composer-attached,.cg-edit-banner,.cg-quote-chip) .coach-suggest-host {display:none;}
-.cg-follow-row {display:flex;gap:8px;overflow-x:auto;padding:2px var(--app-gutter,16px) 3px;scroll-padding-inline:var(--app-gutter,16px);scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);}
+.cg-follow-row {display:flex;gap:8px;overflow-x:auto;padding:2px var(--app-gutter,16px) 3px;scroll-padding-inline:var(--app-gutter,16px);scrollbar-width:none;overscroll-behavior-x:contain;}
 .cg-follow-row::-webkit-scrollbar {display:none;}
 .app-coach .cg-follow-row button {flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 15px 0 6px;border:0;border-radius:999px;background:var(--cg-paper);box-shadow:inset 0 0 0 1px var(--cg-line);color:var(--cg-ink);font-size:.875rem;line-height:1.2;font-weight:700;white-space:nowrap;}
 .app-coach .cg-follow-row button img {width:30px;height:30px;object-fit:contain;}
@@ -1267,3 +1267,25 @@ html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .cg-more-sheet .cg-more-switch {background:#4a5162;}
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .cg-more-sheet .cg-more-switch[aria-checked="true"] {background:#22a35a;}
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-pop-new {background:#4d3b00;color:#ffe58a;}
+
+/* Đợt 2 (N5): mép mờ của hàng gợi ý chỉ hiện ở phía còn gợi ý bị che. */
+.cg-follow-row[data-more="end"] {-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);}
+.cg-follow-row[data-more="start"] {-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 32px);mask-image:linear-gradient(90deg,transparent 0,#000 32px);}
+.cg-follow-row[data-more="start end"] {-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 32px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 32px,#000 calc(100% - 56px),transparent);}
+/* N5: hàng Công cụ, Lịch sử, Riêng tư, Chat mới thu lại khi cuộn xuống đọc, hiện lại khi cuộn lên. */
+.iphone-shell .coach-toolbar-host {display:grid;grid-template-rows:1fr;transition:grid-template-rows .24s ease,opacity .2s ease,padding-top .24s ease;}
+.iphone-shell .coach-toolbar-host > .cg-toolbar {min-height:0;overflow:hidden;margin:-4px;padding:4px;}
+.iphone-shell .coach-toolbar-host[data-hidden] {grid-template-rows:0fr;padding-top:0;opacity:0;pointer-events:none;}
+@media (prefers-reduced-motion:reduce) {.iphone-shell .coach-toolbar-host {transition:none;}}
+/* N4: nút Nghe dưới câu trả lời. */
+.app-coach .cg-answer-acts .cg-listen[aria-pressed="true"] {background:var(--cg-soft);color:var(--cg-ink);}
+/* N3: nhóm “Cuộc này” trong menu “…”, đổi tên và xóa cuộc đang mở. */
+.app-coach .cg-pop-item[data-tone="danger"],.app-coach .cg-pop-item[data-tone="danger"] > svg {color:#b42318;}
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-pop-item[data-tone="danger"],:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .app-coach .cg-pop-item[data-tone="danger"] > svg {color:#f2afa0;}
+.cg-more-sheet .cg-more-buttons .is-primary {border-color:transparent;background:var(--cg-strong);color:var(--cg-strong-ink);}
+.cg-more-sheet .cg-more-buttons button:disabled {opacity:.5;}
+.cg-more-sheet .cg-more-field {display:grid;gap:6px;margin:4px 0 0;}
+.cg-more-sheet .cg-more-field > span {color:var(--cg-ink);font-size:.875rem;font-weight:700;}
+.cg-more-sheet .cg-more-field input {box-sizing:border-box;width:100%;min-height:50px;padding:0 14px;border:1px solid var(--cg-line);border-radius:14px;background:var(--cg-paper);color:var(--cg-ink);font:inherit;font-size:1rem;}
+.cg-more-sheet .cg-more-field input:focus-visible {outline:3px solid var(--cg-primary);outline-offset:1px;}
+.cg-more-sheet .cg-more-field small {justify-self:end;color:var(--cg-muted);font-size:.78125rem;}

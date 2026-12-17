@@ -9,8 +9,9 @@ export function coachVoices(): SpeechSynthesisVoice[] {
   try { return window.speechSynthesis.getVoices().filter(viVoice); } catch { return []; }
 }
 
-/** Đọc một đoạn; đoạn đang đọc dở sẽ dừng. Trả về false khi máy không đọc được. */
-export function speakCoach(text: string, voiceName = ''): boolean {
+/** Đọc một đoạn; đoạn đang đọc dở sẽ dừng. Trả về false khi máy không đọc được.
+ * onEnd chạy khi đọc xong, bị dừng hoặc lỗi (N4: nút Nghe trở lại trạng thái chờ). */
+export function speakCoach(text: string, voiceName = '', onEnd?: () => void): boolean {
   if (!text || !coachSpeechSupported()) return false;
   try {
     const synth = window.speechSynthesis;
@@ -20,6 +21,7 @@ export function speakCoach(text: string, voiceName = ''): boolean {
     const voices = synth.getVoices();
     const voice = voices.find(item => item.name === voiceName) || voices.find(viVoice);
     if (voice) utterance.voice = voice;
+    if (onEnd) { utterance.onend = () => onEnd(); utterance.onerror = () => onEnd(); }
     synth.speak(utterance);
     return true;
   } catch { return false; }

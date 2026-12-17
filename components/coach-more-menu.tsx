@@ -1,9 +1,11 @@
 'use client';
 import {useEffect,useRef,type KeyboardEvent,type ReactNode} from 'react';
-import {Bell,CircleHelp,Download,Gift,Globe,History,Lightbulb,Route,Sun,Trash2} from 'lucide-react';
+import {Bell,CircleHelp,Copy,Download,Gift,Globe,History,Lightbulb,Pencil,Pin,PinOff,Route,Sun,Trash2} from 'lucide-react';
 
 /** Cuộc gần nhất để “Mở lại cuộc trước”. */
 export type CoachPreviousThread={id:string;title:string;updatedAt:number};
+/** Cuộc đang mở (đã lưu trong Lịch sử) cho nhóm “Cuộc này”. */
+export type CoachOpenThread={id:string;title:string;pinned:boolean};
 
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',hourCycle:'h23'});
 /** “20:17 hôm nay” hoặc “20:17, 15/12” theo giờ Việt Nam. */
@@ -15,12 +17,12 @@ export function coachMoreWhen(at:number,now:number){
 
 /**
  * Menu “…” trên thanh trên cùng của Trợ lý (bảng xổ xuống từ nút “…”).
- * Nhóm: Bắt đầu (359, chỉ khi có cuộc trước) · Hôm nay (364, 362) · Hướng dẫn (352, 384) · Cài đặt (354, 360) · Lịch sử (356).
+ * Nhóm: Cuộc này (N3, chỉ khi đang mở một cuộc đã lưu) · Bắt đầu (359, chỉ khi có cuộc trước) · Hôm nay (364, 362) · Hướng dẫn (352, 384) · Cài đặt (354, 360) · Lịch sử (356).
  * Cuộc riêng tư không nằm trong menu: bật bằng nút khoá trên thanh công cụ của Trợ lý.
  */
-export function CoachMoreMenu({previous,privateMode,newsUnseen,noticeCount,voiceLabel,historyCount,oldCount,now,onClose,onReopen,onToday,onNews,onTour,onTips,onData,onNotices,onVoice,onDownload,onCleanup}:{
- previous:CoachPreviousThread|null;privateMode:boolean;newsUnseen:boolean;noticeCount:number;voiceLabel:string;historyCount:number;oldCount:number;now:number;
- onClose:()=>void;onReopen:()=>void;onToday:()=>void;onNews:()=>void;onTour:()=>void;onTips:()=>void;onData:()=>void;onNotices:()=>void;onVoice:()=>void;onDownload:()=>void;onCleanup:()=>void;
+export function CoachMoreMenu({thread=null,previous,privateMode,newsUnseen,noticeCount,voiceLabel,historyCount,oldCount,now,onClose,onRenameThread,onPinThread,onCopyThread,onDeleteThread,onReopen,onToday,onNews,onTour,onTips,onData,onNotices,onVoice,onDownload,onCleanup}:{
+ thread?:CoachOpenThread|null;previous:CoachPreviousThread|null;privateMode:boolean;newsUnseen:boolean;noticeCount:number;voiceLabel:string;historyCount:number;oldCount:number;now:number;
+ onClose:()=>void;onRenameThread?:()=>void;onPinThread?:()=>void;onCopyThread?:()=>void;onDeleteThread?:()=>void;onReopen:()=>void;onToday:()=>void;onNews:()=>void;onTour:()=>void;onTips:()=>void;onData:()=>void;onNotices:()=>void;onVoice:()=>void;onDownload:()=>void;onCleanup:()=>void;
 }){
  const ref=useRef<HTMLDivElement>(null);
  // Mở menu thì đưa tiêu điểm vào chính menu (không tô viền mục đầu); phím mũi tên đi tới từng mục.
@@ -35,7 +37,7 @@ export function CoachMoreMenu({previous,privateMode,newsUnseen,noticeCount,voice
   const next=event.key==='Home'||at<0&&event.key==='ArrowDown'?0:event.key==='End'||at<0?items.length-1:event.key==='ArrowDown'?(at+1)%items.length:(at-1+items.length)%items.length;
   items[next].focus();
  };
- const item=(label:ReactNode,icon:ReactNode,run:()=>void,{note,disabled,tone}:{note?:string;disabled?:boolean;tone?:'news'}={})=>
+ const item=(label:ReactNode,icon:ReactNode,run:()=>void,{note,disabled,tone}:{note?:string;disabled?:boolean;tone?:'news'|'danger'}={})=>
   <button type="button" role="menuitem" className="cg-pop-item" disabled={disabled} data-tone={tone} onClick={run}>
    <span className="cg-pop-label">{label}{note&&<small>{note}</small>}</span>{icon}
   </button>;
@@ -43,6 +45,11 @@ export function CoachMoreMenu({previous,privateMode,newsUnseen,noticeCount,voice
  return <div className="cg-pop-layer">
   <button type="button" className="cg-pop-backdrop" aria-label="Đóng menu" tabIndex={-1} onClick={onClose}/>
   <div ref={ref} className="cg-pop" role="menu" aria-label="Tuỳ chọn Trợ lý" tabIndex={-1} onKeyDown={keys}>
+   {thread&&!privateMode&&onRenameThread&&onPinThread&&onCopyThread&&onDeleteThread&&<>{group('Cuộc này')}
+    {item('Đổi tên',<Pencil size={19} aria-hidden="true"/>,onRenameThread,{note:thread.title})}
+    {item(thread.pinned?'Bỏ ghim':'Ghim lên đầu lịch sử',thread.pinned?<PinOff size={19} aria-hidden="true"/>:<Pin size={19} aria-hidden="true"/>,onPinThread)}
+    {item('Sao chép cả cuộc',<Copy size={19} aria-hidden="true"/>,onCopyThread)}
+    {item('Xóa cuộc này',<Trash2 size={19} aria-hidden="true"/>,onDeleteThread,{tone:'danger'})}</>}
    {previous&&!privateMode&&<>{group('Bắt đầu')}{item('Mở lại cuộc trước',<History size={19} aria-hidden="true"/>,onReopen,{note:previous.title+' · '+coachMoreWhen(previous.updatedAt,now)})}</>}
    {group('Hôm nay')}
    {item('Tóm tắt hôm nay',<Sun size={19} aria-hidden="true"/>,onToday)}

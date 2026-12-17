@@ -1,8 +1,9 @@
 'use client';
 import {useEffect,useId,useState} from 'react';
-import {ArrowRight,ChevronRight,Download,Lock,ShieldCheck,Trash2,Volume2} from 'lucide-react';
+import {ArrowRight,Check,ChevronRight,Copy,Download,Lock,ShieldCheck,Trash2,Volume2} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {COACH_NEWS,COACH_NOTICE_OPTIONS,COACH_TIPS,COACH_VOICE_LANGS} from '../lib/coach-more.mjs';
+import {COACH_THREAD_NAME_MAX,cleanCoachThreadName} from '../lib/coach-history.mjs';
 import {coachSpeechSupported,coachVoices,speakCoach} from '../lib/coach-speech';
 
 type NoticeSettings=Record<string,boolean>;
@@ -110,5 +111,29 @@ export function CoachCleanupSheet({count,onDownload,onConfirm,onClose}:{count:nu
   <p className="cg-more-hint">Các cuộc không có tin nhắn mới trong 30 ngày sẽ bị xoá và không khôi phục được. Cuộc đã ghim và cuộc đang mở vẫn giữ.</p>
   <button type="button" className="cg-more-secondary" onClick={onDownload}><Download size={18} aria-hidden="true"/>Tải bản sao trước</button>
   <div className="cg-more-buttons"><button type="button" onClick={onClose}>Huỷ</button><button type="button" className="is-danger" onClick={onConfirm}><Trash2 size={18} aria-hidden="true"/>Dọn {count} cuộc</button></div>
+ </LifeDialog>;
+}
+
+/** N3: Đổi tên cuộc đang mở từ menu “…”. Để trống thì quay về tên tự động. */
+export function CoachRenameSheet({title,named,onSave,onClose}:{title:string;named:boolean;onSave:(name:string)=>void;onClose:()=>void}){
+ const [name,setName]=useState(title),id=useId(),clean=cleanCoachThreadName(name);
+ const unchanged=clean===title||(!named&&!clean);
+ return <LifeDialog className={sheet} title="Đổi tên cuộc này" initialFocus="panel" onClose={onClose}>
+  <form className="cg-more-rename" onSubmit={event=>{event.preventDefault();if(!unchanged)onSave(name);}}>
+   <label className="cg-more-field"><span>Tên mới</span><input value={name} maxLength={COACH_THREAD_NAME_MAX} enterKeyHint="done" placeholder={named?'Để trống để dùng tên tự động':title} onFocus={event=>event.currentTarget.select()} onChange={event=>setName(event.target.value)} aria-describedby={id}/><small aria-hidden="true">{name.length}/{COACH_THREAD_NAME_MAX}</small></label>
+   <p id={id} className="cg-more-hint">Tên mới chỉ đổi trong Lịch sử; nội dung trò chuyện giữ nguyên.</p>
+   <div className="cg-more-buttons"><button type="button" onClick={onClose}>Huỷ</button><button type="submit" className="is-primary" disabled={unchanged}>Lưu tên</button></div>
+  </form>
+ </LifeDialog>;
+}
+
+/** N3: Xóa cuộc đang mở. Không khôi phục được, nên luôn hỏi lại và cho sao chép trước. */
+export function CoachDeleteSheet({title,onCopy,onConfirm,onClose}:{title:string;onCopy:()=>Promise<boolean>;onConfirm:()=>void;onClose:()=>void}){
+ // Kết quả sao chép hiện ngay trên nút (không dùng thông báo nổi, để không che hai nút bên dưới).
+ const [copied,setCopied]=useState<null|boolean>(null);
+ return <LifeDialog className={sheet} title="Xóa cuộc này?" initialFocus="panel" onClose={onClose}>
+  <p className="cg-more-hint">Cuộc “{title}” sẽ bị xóa khỏi Lịch sử và không khôi phục được.</p>
+  <button type="button" className="cg-more-secondary" aria-live="polite" onClick={()=>{void onCopy().then(setCopied);}}>{copied?<><Check size={18} aria-hidden="true"/>Đã sao chép cả cuộc</>:<><Copy size={18} aria-hidden="true"/>{copied===false?'Chưa sao chép được, thử lại':'Sao chép trước'}</>}</button>
+  <div className="cg-more-buttons"><button type="button" onClick={onClose}>Huỷ</button><button type="button" className="is-danger" onClick={onConfirm}><Trash2 size={18} aria-hidden="true"/>Xóa cuộc này</button></div>
  </LifeDialog>;
 }
