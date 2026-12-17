@@ -1,13 +1,12 @@
 // Chạy một lần lúc khởi động bản Android, trước khi vẽ giao diện: lọc ngay tại chỗ các danh mục dùng chung
 // để mọi nơi đọc chúng (lưới công cụ, tìm kiếm, gợi ý, Mẹo nhanh, Thư viện) đều thấy cùng một bản rút gọn.
 import { HEALTH_APPS, HEALTH_GUIDES } from '../content/health-catalog';
-import { QUICK_FIXES } from '../content/quick-fixes';
 import { LIBRARY } from '../content/library-articles';
 import { GUIDES } from '../content/guides';
 import { APP_QUICK_ACTIONS } from './app-quick-actions';
 import { INCIDENT_SEARCH_TOOLS } from './incident-search';
 import { AREAS } from './self-score';
-import { PLAY_RECORDS_APP, isPlayEdition, playKeepsArticle, playKeepsExploreGuide, playKeepsFix, playKeepsGuide, playKeepsHealthTool, setStoreEdition, type StoreEdition } from './store-edition';
+import { PLAY_RECORDS_APP, isPlayEdition, playKeepsArticle, playKeepsExploreGuide, playKeepsGuide, playKeepsHealthTool, setStoreEdition, type StoreEdition } from './store-edition';
 
 function keepOnly<T>(list: T[], keep: (item: T) => boolean) { const kept = list.filter(keep); list.splice(0, list.length, ...kept); }
 
@@ -19,7 +18,7 @@ export function configureStoreEdition(next: StoreEdition) {
   if (records) Object.assign(records, PLAY_RECORDS_APP);
   keepOnly(HEALTH_GUIDES, guide => playKeepsGuide(guide.id));
   for (const guide of HEALTH_GUIDES) if (!playKeepsHealthTool(guide.tool)) guide.tool = 'daily';
-  keepOnly(QUICK_FIXES, fix => playKeepsFix(fix.ref));
+  // Gỡ rối nhanh (QUICK_FIXES) nằm ngoài gói chính nên tự lọc lúc được tải: xem đầu lib/quick-fixes.ts.
   keepOnly(LIBRARY, article => playKeepsArticle(article.id));
   keepOnly(GUIDES, guide => playKeepsExploreGuide(guide.id));
   keepOnly(APP_QUICK_ACTIONS.health, action => action.id === 'daily');

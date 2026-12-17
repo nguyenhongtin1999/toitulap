@@ -37,9 +37,29 @@ test('Sức khoẻ bản Google Play: ba công cụ, nút gọi 115, không mở
   assert.match(ui, /view==='home'&&play\?playHome/);
   assert.match(ui, /play\?<button type="button" aria-label="Gọi cấp cứu 115" onClick=\{call115\}>/);
   const apply = read('lib/store-edition-apply.ts');
-  for (const list of ['HEALTH_APPS', 'HEALTH_GUIDES', 'QUICK_FIXES', 'LIBRARY', 'GUIDES', 'APP_QUICK_ACTIONS.health']) assert.ok(apply.includes(`keepOnly(${list}`), list);
+  for (const list of ['HEALTH_APPS', 'HEALTH_GUIDES', 'LIBRARY', 'GUIDES', 'APP_QUICK_ACTIONS.health']) assert.ok(apply.includes(`keepOnly(${list}`), list);
+  // Gỡ rối nhanh tải riêng khỏi gói chính nên tự lọc lúc được tải (xem bài kiểm tra cuối tệp).
+  assert.doesNotMatch(apply, /import \{ QUICK_FIXES \}/);
   const records = read('components/health-records.tsx');
   assert.match(records, /PLAY_RECORD_TABS/);
   assert.match(records, /\{!play && <button type="button" className="life-secondary" onClick=\{\(\) => setSummary\(true\)\}>/);
   assert.match(records, /metricTypes = play \? PLAY_METRIC_TYPES : METRIC_TYPES/);
+});
+
+test('Gỡ rối nhanh tải riêng khỏi gói chính vẫn ẩn bài Y tế ở bản Google Play', async () => {
+  const before = [...QUICK_FIXES];
+  setStoreEdition('play');
+  try {
+    // Dữ liệu được tải sau khi app đã chọn bản: lib/quick-fixes.ts lọc ngay lúc tải.
+    await import('../lib/quick-fixes.ts?ban-google-play');
+    assert.equal(QUICK_FIXES.length, before.length - 2);
+    assert.ok(QUICK_FIXES.every(f => playKeepsFix(f.ref)));
+  } finally {
+    setStoreEdition('full');
+    QUICK_FIXES.splice(0, QUICK_FIXES.length, ...before);
+  }
+  assert.match(read('lib/quick-fixes.ts'), /if \(isPlayEdition\(\)\) QUICK_FIXES\.splice\(0, QUICK_FIXES\.length, \.\.\.QUICK_FIXES\.filter\(fix => playKeepsFix\(fix\.ref\)\)\);/);
+  // Gói chính không nhập thẳng dữ liệu Gỡ rối nhanh, nên tệp trên luôn chạy sau khi đã chọn bản.
+  for (const file of ['app/page.tsx', 'lib/store-edition-apply.ts', 'components/app-quick-action-panel.tsx', 'components/fixes-today.tsx'])
+    assert.doesNotMatch(read(file), /^import (?!type )[^\n]*from ['"]\.\.\/(?:lib|content)\/quick-fixes(?:\.ts)?['"]/m, file);
 });

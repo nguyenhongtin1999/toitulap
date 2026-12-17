@@ -5,7 +5,8 @@
 import { useMemo, useState } from 'react';
 import { CalendarClock, ChevronRight } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
-import { fixChange, fixFollowsDue, fixStates, snoozeFixFollow } from '../lib/quick-fixes';
+import { quickFixesLoader } from '../lib/quick-fixes-loader';
+import { useLazyModule } from './lazy-section';
 import { NotifyStack, type NotifyItem } from './motion-cards';
 
 const shortDay = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -14,11 +15,13 @@ export function FixFollowTodayCard({ today, onOpen }: { today: string; onOpen: (
   const space = useLifeSpace('fixes');
   const [notice, setNotice] = useState('');
   const [expanded, setExpanded] = useState(false);
-  const due = useMemo(() => fixFollowsDue(fixStates(space.items), today), [space.items, today]);
-  if (!space.ready || !due.length) return null;
+  // Dữ liệu Gỡ rối nhanh nằm ngoài gói chính: chỉ tải khi sổ có bài đã lưu hay đang làm, vì chỉ khi đó mới có hẹn làm tiếp.
+  const fixes = useLazyModule(quickFixesLoader, space.ready && space.items.some(item => item.kind === 'fix'), false).module;
+  const due = useMemo(() => fixes ? fixes.fixFollowsDue(fixes.fixStates(space.items), today) : [], [fixes, space.items, today]);
+  if (!space.ready || !fixes || !due.length) return null;
   const snooze = (index: number) => {
     const row = due[index];
-    const result = space.apply([fixChange(row.fix, snoozeFixFollow(row.state, today))]);
+    const result = space.apply([fixes.fixChange(row.fix, fixes.snoozeFixFollow(row.state, today))]);
     setNotice(result.ok ? `Đã dời “${row.fix.title}” sang ngày mai.` : result.reason || 'Chưa lưu được.');
   };
   const shown = due.slice(0, 4), many = shown.length > 1;

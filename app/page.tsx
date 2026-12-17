@@ -34,7 +34,6 @@ import { TransportWorkspace, type TransportExitGuard } from "../components/trans
 import type { TransportView } from "../content/transport-catalog";
 import { MoodWorkspace, type MoodExitGuard, type MoodLive } from "../components/wellbeing-workspace";
 import { openPeacePreset } from "../components/peace-corner";
-import { LostPrepPanel } from "../components/lost-prep";
 import { LOST_INCIDENTS } from "../lib/tidy-more";
 import type { MoodView } from "../content/mood-catalog";
 import { HealthWorkspace, type HealthExitGuard } from "../components/health-workspace";
@@ -70,7 +69,6 @@ import {WalletWorkspace} from "../components/wallet-workspace";
 import {PapersWorkspace} from "../components/papers-workspace";
 import {walletView as normalizeWalletView} from "../lib/wallet-os.mjs";
 import {DayWorkspace} from "../components/day-workspace";
-import {IncidentGuidedDetail as IncidentDetailPage} from '../components/incident-guided-detail';
 import {INCIDENT_PLAYBOOKS} from '../content/incident-playbooks';
 import {INCIDENT_CASE_MESSAGES} from '../content/incident-messages';
 import {createIncidentSession,incidentWorkspaceForRoute,prepareIncidentCreate,readIncidentWorkspace,rememberIncidentWorkspace,prepareIncidentCapture,prepareIncidentFollowupSave,incidentTicketText,type IncidentCaptureRequest,type IncidentFollowupEditor} from '../lib/incident-followup';
@@ -83,8 +81,9 @@ import {openIncidentScreen,readIncidentScreen,incidentCatalogueNavigation} from 
 import type {Incident,IncidentCategory,IncidentTab,IncidentTicket} from '../lib/incident-types';
 import {MiniAppHeader} from "../components/mini-app-header";
 import {HEADER_TOOL_APPS,requestAppTool} from "../components/use-app-tool";
-import {FixesWorkspace} from "../components/fixes-workspace";
-import {findQuickFixes,fixGroupLabel} from "../lib/quick-fixes";
+import {quickFixesLoader} from "../lib/quick-fixes-loader";
+import {moduleLoader} from "../lib/module-loader";
+import {LazySectionWaiting,useLazyModule} from "../components/lazy-section";
 import type {FixOpen} from "../content/quick-fixes";
 import {SystemBackGesture} from "../components/system-back-gesture";
 import type {ChecklistLaunch,ChecklistLocation} from "../lib/checklist-navigation";
@@ -693,6 +692,9 @@ function AppUtilityBar({ isDark, unreadCount, disabled, onControl, onHome, onNot
 }
 
 const FocusActivityIsland = lazy(() => import("../components/focus-activity-island"));
+// Gói nhẹ hơn: Gỡ rối nhanh và trang hướng dẫn của từng sự cố tải riêng (tải sẵn lúc máy rảnh, tải ngay khi mở).
+const fixesUiLoader=moduleLoader(()=>import("../components/fixes-workspace"));
+const incidentDetailLoader=moduleLoader(()=>import("../components/incident-detail-ui"));
 
 class FocusIslandFallback extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -1783,13 +1785,17 @@ function HomePage() {
   const visibleSpotlightApps = spotlightIncidents.length ? spotlightResults.filter((app) => app.id !== "incident").slice(0, 3) : spotlightResults;
   const hasSpotlightQuery = normalizeSearch(searchQuery).length > 0;
   const spotlightGuides = hasSpotlightQuery && !spotlightIncidents.length ? findGuides(searchQuery).slice(0,4) : [];
-  const spotlightFixes = hasSpotlightQuery && !spotlightIncidents.length ? findQuickFixes(searchQuery).slice(0,3) : [];
+  // Dữ liệu Gỡ rối nhanh tải khi bắt đầu tìm; kết quả hiện ngay khi dữ liệu về.
+  const spotlightFixData=useLazyModule(quickFixesLoader,hasSpotlightQuery,false).module;
+  const spotlightFixes = hasSpotlightQuery && !spotlightIncidents.length && spotlightFixData ? spotlightFixData.findQuickFixes(searchQuery).slice(0,3) : [];
   const spotlightResultCount = spotlightIncidents.length + visibleSpotlightApps.length + spotlightGuides.length + spotlightFixes.length;
   const filteredIncidents = incidentFilter === "Tất cả" ? incidents : incidents.filter((incident) => incident.category === incidentFilter);
   const filteredLibrary = libraryFilter === "Tất cả" ? libraryItems : libraryItems.filter((item) => item.category === libraryFilter);
   const incidentTicketRows=incidentTicketEntries(Object.keys(incidentTickets),incidentTickets);
   const ticketIds = incidentTicketRows.map(entry=>entry.incident.id);
   const activeIncident = incidentScreen.kind==='detail' ? incidentById[incidentScreen.id] : undefined;
+  const fixesUi=useLazyModule(fixesUiLoader,activeApp==="fixes");
+  const incidentDetailUi=useLazyModule(incidentDetailLoader,activeApp==="incident"&&incidentScreen.kind==='detail');
   const activeIncidentTicket = activeIncident ? incidentTickets[activeIncident.id] : undefined;
   const allCalendarReminders: CalendarReminder[] = [
     ...life.values.diary.reminders.filter(r=>r.active).map(r=>({id:`diary-${r.id}`,reminderId:r.id,title:r.title,note:"Lời nhắc bạn đã đặt",time:`${r.day} · ${r.time}`,tone:"yellow" as Tone,Icon:Bell})),
@@ -2698,7 +2704,7 @@ function HomePage() {
     if(id==="growth")return <GrowthWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`growth:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="people")return <PeopleWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`people:${account.session.account?.id||'guest'}`} notify={setToast}/>;
     if(id==="habits")return <HabitWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`habits:${account.session.account?.id||'guest'}`} notify={setToast}/>;
-    if(id==="fixes")return <FixesWorkspace onBackChange={registerFixesBack} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`fixes:${account.session.account?.id||'guest'}`} notify={setToast} onOpen={openFixTarget}/>;
+    if(id==="fixes")return !fixesUi.module?<LazySectionWaiting name="Gỡ rối nhanh" failures={fixesUi.failures} onRetry={fixesUi.retry}/>:<fixesUi.module.FixesWorkspace onBackChange={registerFixesBack} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`fixes:${account.session.account?.id||'guest'}`} notify={setToast} onOpen={openFixTarget}/>;
     if(id==="pets")return <PetWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`pets:${account.session.account?.id||'guest'}`} initialHub={petHubLaunch} onHubHandled={()=>setPetHubLaunch(null)} now={now} ready={hydrated&&clockReady} notify={setToast} onOpen={target=>openMiniApp(target,target==='money'?'budget':undefined)} onReminder={draft=>openMiniApp('calendar',undefined,undefined,undefined,{reminderDraft:draft})} onTasks={proposeTasks} onExitGuardChange={registerPetExitGuard}/>;
     if(id==="moving")return <MovingWorkspace initialWardrobeBox={movingBoxLaunch} onWardrobeBoxHandled={()=>setMovingBoxLaunch(null)} onWardrobeExitGuardChange={registerClothingExitGuard} wardrobeLocationId={wardrobeScope?.owner===navigationOwner&&wardrobeScope.app==='moving'?wardrobeScope.id:undefined} onReturnWardrobe={()=>{if(wardrobeScope?.owner===navigationOwner)openMiniApp('clothing',undefined,undefined,undefined,{clothingView:'capsule',wardrobe:{kind:'location',id:wardrobeScope.id}});}} key={'moving:'+navigationOwner} initial={movingView} onViewChange={setMovingView} initialHousing={housingLaunch} onHousingHandled={()=>setHousingLaunch(null)} initialRoom={movingRoomLaunch} initialCost={movingCostLaunch} onCostHandled={()=>setMovingCostLaunch(null)} onLaunchHandled={()=>setMovingRoomLaunch(null)} notify={setToast} onTasks={proposeTasks} onOpen={(target,variant,draft)=>{
       if(target==='documents'&&(variant==='rental'||variant==='residence')){openMiniApp('documents',undefined,undefined,undefined,{paper:{kind:'dossier',id:variant,roomId:draft||undefined}});return;}
@@ -2768,7 +2774,7 @@ function HomePage() {
       activeQuickId={activeQuickId} onQuick={messageId=>{requestCoachMessageScroll(messageId);setActiveQuickId(messageId);}}
       renderDraft={renderCoachDraft} renderAppIcon={appId=>{const app=appById[appId as MiniAppId];return app?<AppGlyph app={app} size="small"/>:null;}} notify={setToast}/>;
 
-    if (id === "incident"&&activeIncident&&incidentScreen.kind==='detail') return <IncidentDetailPage prep={LOST_INCIDENTS.includes(activeIncident.id)?<LostPrepPanel/>:undefined} owner={navigationOwner} onCoach={context=>{openMiniApp('coach');setCoachInput(context);}} key={navigationOwner+':'+activeIncident.id} incident={activeIncident} tab={incidentScreen.tab} ticket={activeIncidentTicket} ready={hydrated}
+    if (id === "incident"&&activeIncident&&incidentScreen.kind==='detail') return !incidentDetailUi.module ? <LazySectionWaiting name="hướng dẫn sự cố" failures={incidentDetailUi.failures} onRetry={incidentDetailUi.retry} note="Nếu đang nguy hiểm, hãy gọi ngay 113 hoặc 115."/> : <incidentDetailUi.module.IncidentGuidedDetail prep={LOST_INCIDENTS.includes(activeIncident.id)?<incidentDetailUi.module.LostPrepPanel/>:undefined} owner={navigationOwner} onCoach={context=>{openMiniApp('coach');setCoachInput(context);}} key={navigationOwner+':'+activeIncident.id} incident={activeIncident} tab={incidentScreen.tab} ticket={activeIncidentTicket} ready={hydrated}
       guideLaunch={incidentGuideLaunchForOwner(incidentGuideLaunch,navigationOwner)} onGuideLaunchHandled={nonce=>{if(navigationOwnerRef.current===navigationOwner)setIncidentGuideLaunch(current=>current?.owner===navigationOwner&&current.nonce===nonce?null:current);}}
       initialWorkspace={readIncidentWorkspace(incidentSessionRef.current,navigationOwner,activeIncident.id)} onWorkspaceChange={workspace=>{if(navigationOwnerRef.current===navigationOwner)incidentSessionRef.current=rememberIncidentWorkspace(incidentSessionRef.current,navigationOwner,activeIncident.id,workspace);}}
       onKeep={request=>keepIncidentOutput(activeIncident,request)} onReminder={draft=>{if(navigationOwnerRef.current===navigationOwner)openMiniApp('calendar',undefined,undefined,undefined,{reminderDraft:draft});}}
@@ -2924,7 +2930,7 @@ function HomePage() {
             </section>}
 
             {spotlightGuides.length>0&&<section className="spotlight-results"><div className="spotlight-section-label"><span>Hướng dẫn dùng ngay</span><em>{spotlightGuides.length} mục</em></div><div className="spotlight-result-card">{spotlightGuides.map(guide=><button key={guide.id} type="button" onClick={()=>{setGuideSelection(guide.id);openMiniApp("explore");}}><BookOpen size={21}/><div><strong>{guide.title}</strong><small>{guide.duration} · {guide.category}</small></div><ChevronRight size={17}/></button>)}</div></section>}
-            {spotlightFixes.length>0&&<section className="spotlight-results spotlight-fixes" aria-label="Gỡ rối nhanh"><div className="spotlight-section-label"><span>Gỡ rối nhanh</span><em>{spotlightFixes.length} bài</em></div><div className="spotlight-result-card">{spotlightFixes.map(fix=><button key={fix.ref} type="button" onClick={()=>openMiniApp("fixes",undefined,undefined,undefined,{quickView:"fix:"+fix.ref})}><Wrench size={21}/><div><strong>{fix.title}</strong><small>{fix.steps.length} bước · {fixGroupLabel(fix.group)}</small></div><ChevronRight size={17}/></button>)}</div></section>}
+            {spotlightFixes.length>0&&<section className="spotlight-results spotlight-fixes" aria-label="Gỡ rối nhanh"><div className="spotlight-section-label"><span>Gỡ rối nhanh</span><em>{spotlightFixes.length} bài</em></div><div className="spotlight-result-card">{spotlightFixes.map(fix=><button key={fix.ref} type="button" onClick={()=>openMiniApp("fixes",undefined,undefined,undefined,{quickView:"fix:"+fix.ref})}><Wrench size={21}/><div><strong>{fix.title}</strong><small>{fix.steps.length} bước · {spotlightFixData?.fixGroupLabel(fix.group)}</small></div><ChevronRight size={17}/></button>)}</div></section>}
             {(visibleSpotlightApps.length > 0 || spotlightIncidents.length === 0) && <section className="spotlight-results spotlight-app-results" aria-label="Kết quả ứng dụng và công cụ">
               <div className="spotlight-section-label"><span>{hasSpotlightQuery ? "Ứng dụng & công cụ" : "Gợi ý từ Cò Vàng"}</span>{visibleSpotlightApps.length > 0 && <em>{visibleSpotlightApps.length} mục</em>}</div>
               {visibleSpotlightApps.length > 0 && <div className="spotlight-result-card">{visibleSpotlightApps.map((app) => <button type="button" key={app.id} onClick={() => openMiniApp(app.id)}><AppGlyph app={app} size="small" /><div><strong>{app.title}</strong><small>{app.subtitle}</small></div><span className="spotlight-row-trailing"><span>Mở</span><ChevronRight size={17} /></span></button>)}</div>}

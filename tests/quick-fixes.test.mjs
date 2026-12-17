@@ -92,7 +92,8 @@ test('Nút "Mở …" của mỗi bài trỏ đúng công cụ đang có', () =>
   assert.match(page, /view === 'meters' \|\| view === 'repairs' \|\| view === 'safety'\) openHomeBookTab\(view\)/);
   assert.match(page, /const openFixTarget=\(target:FixOpen\)=>/);
   assert.match(page, /if\(key==='quick-fixes'\)/);
-  assert.match(page, /spotlightFixes = hasSpotlightQuery && !spotlightIncidents\.length \? findQuickFixes\(searchQuery\)\.slice\(0,3\)/);
+  assert.match(page, /const spotlightFixData=useLazyModule\(quickFixesLoader,hasSpotlightQuery,false\)\.module;/);
+  assert.match(page, /spotlightFixes = hasSpotlightQuery && !spotlightIncidents\.length && spotlightFixData \? spotlightFixData\.findQuickFixes\(searchQuery\)\.slice\(0,3\)/);
 });
 
 test('Tìm bài không dấu, ưu tiên tiêu đề, lọc theo khu, theo ứng dụng và bài đã lưu', () => {
@@ -155,7 +156,9 @@ test('Ứng dụng Gỡ rối có lối vào: thư viện, tác vụ nhanh, Cò 
   assert.equal(APP_QUICK_ACTIONS.fixes.length, 3);
   assert.equal(LIFE_BOOK_LABELS.fixes, 'Gỡ rối nhanh');
   assert.match(src('lib/assistant-catalog.mjs'), /app\('fixes','Gỡ rối nhanh'/);
-  assert.match(src('components/app-quick-action-panel.tsx'), /app\.id==='fixes'\?0:fixesForApp\(app\.id\)\.length/);
+  // Dữ liệu Gỡ rối nhanh tải riêng khỏi gói chính; dòng “Gỡ rối nhanh” hiện khi dữ liệu về.
+  assert.match(src('components/app-quick-action-panel.tsx'), /const fixData=useLazyModule\(quickFixesLoader,app\.id!=='fixes',false\)\.module;/);
+  assert.match(src('components/app-quick-action-panel.tsx'), /app\.id==='fixes'\|\|!fixData\?0:fixData\.fixesForApp\(app\.id\)\.length/);
 });
 
 test('Làm tiếp (GĐ11.6): chỉ việc đã hẹn và đến ngày mới lên Hôm nay; không lưu nội dung riêng', () => {
@@ -196,8 +199,10 @@ test('Làm tiếp (GĐ11.6): chỉ việc đã hẹn và đến ngày mới lên
   assert.equal(followDraft(other, s.follow).scenario, 'support');
   // Gắn vào Hôm nay và Soạn lời.
   assert.match(src('components/today-life-cards.tsx'), /<FixFollowTodayCard today=\{today\} onOpen=\{onOpenApp\} \/>/);
-  assert.match(src('components/fixes-today.tsx'), /fixFollowsDue\(fixStates\(space\.items\), today\)/);
-  assert.match(src('components/fixes-today.tsx'), /if \(!space\.ready \|\| !due\.length\) return null;/);
+  // Thẻ Hôm nay chỉ tải dữ liệu Gỡ rối nhanh khi sổ có bài đã lưu hay đang làm.
+  assert.match(src('components/fixes-today.tsx'), /useLazyModule\(quickFixesLoader, space\.ready && space\.items\.some\(item => item\.kind === 'fix'\), false\)\.module/);
+  assert.match(src('components/fixes-today.tsx'), /fixes\.fixFollowsDue\(fixes\.fixStates\(space\.items\), today\)/);
+  assert.match(src('components/fixes-today.tsx'), /if \(!space\.ready \|\| !fixes \|\| !due\.length\) return null;/);
   assert.match(src('app/page.tsx'), /if\(target\.app==='message'&&target\.draft\)\{openMiniApp\('message'/);
 });
 

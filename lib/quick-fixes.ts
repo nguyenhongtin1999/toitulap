@@ -2,6 +2,12 @@
 // Trạng thái nằm trong sổ "fixes" trên máy, chỉ gửi lên tài khoản khi người dùng bật lưu.
 import { FIX_GROUPS, QUICK_FIXES, type FixGroup, type QuickFix } from '../content/quick-fixes.ts';
 import { FIX_FOLLOW_MAX_DAYS, FIX_STATE_ID, normalizeFixState, type FixFollow, type FixState, type LifeChange, type LifeItem, type SlipState } from './life-spaces.ts';
+import { isPlayEdition, playKeepsFix } from './store-edition.ts';
+
+// Bản Google Play ẩn vài bài thuộc nhóm Y tế. Dữ liệu Gỡ rối nhanh nằm ngoài gói chính và chỉ được tải sau khi app đã chọn bản
+// (lib/store-edition-apply.ts chạy lúc khởi động), nên lọc ngay lúc tải. Trong app, mọi nơi đọc QUICK_FIXES đều nhập tệp này
+// (Gỡ rối nhanh nhập cả hai, tệp này chạy trước khi màn hình vẽ), nên đều thấy cùng một bản đã lọc.
+if (isPlayEdition()) QUICK_FIXES.splice(0, QUICK_FIXES.length, ...QUICK_FIXES.filter(fix => playKeepsFix(fix.ref)));
 
 export const fixFold = (value: string) => value.toLocaleLowerCase('vi-VN').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
 export const fixGroupLabel = (group: FixGroup) => FIX_GROUPS.find(g => g.id === group)?.label ?? '';

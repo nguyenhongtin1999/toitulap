@@ -2,7 +2,7 @@
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react';
 import {ChevronDown,RotateCcw,ZoomIn,ZoomOut} from 'lucide-react';
 import {createPacking3DInput,PACKING_3D_ZOOM} from '../lib/packing-3d-camera.mjs';
-import {KITCHEN_3D_HOME,normalizeKitchenCamera} from '../lib/mini-kitchen-camera.mjs';
+import {KITCHEN_3D_HOME,normalizeKitchenCamera} from '../lib/mini-kitchen-view.mjs';
 import {createMiniKitchenFigure,kitchenFallbackAnchor} from '../lib/mini-kitchen-figure.mjs';
 import {kitchenCabinetMoving,type KitchenState} from '../lib/mini-kitchen-state';
 import {SmartModelGuide,useSmartModelGuide} from './smart-model-guide';

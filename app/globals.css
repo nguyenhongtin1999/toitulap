@@ -7854,3 +7854,9 @@ html[data-reduce-motion="true"] .calendar-widget .mini-suggest-card:active { tra
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .calendar-widget .mini-suggest-card[data-due] { border-color: rgba(255,207,90,.5); background: rgba(255,200,70,.12); }
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .calendar-widget .mini-suggest-card[data-kind=idea] { border-color: rgba(124,178,255,.42); background: rgba(90,150,255,.1); }
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .calendar-widget .mini-suggest-card[data-kind=idea] > small { color: #9cc8ff; }
+/* Gói nhẹ hơn: khung chờ khi một phần của app đang tải riêng hoặc tải lỗi (Gỡ rối nhanh, hướng dẫn sự cố). */
+.lazy-section-waiting {display:grid;justify-items:center;align-content:center;gap:12px;min-height:46vh;padding:28px 24px;text-align:center;}
+.lazy-section-waiting p {margin:0;max-width:32ch;color:var(--ink-secondary);font-size:15px;line-height:1.45;}
+.lazy-section-waiting .lazy-section-note {color:var(--ink);font-weight:650;}
+.lazy-section-waiting button {min-height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--yellow);color:#302714;font:inherit;font-weight:650;}
+.lazy-section-waiting button:focus-visible {outline:3px solid #72561d;outline-offset:3px;}

@@ -5,7 +5,7 @@ import {fitMiniFridgeFallbackAnchor} from '../lib/mini-fridge-figure.mjs';
 import type {FridgeMarker} from '../lib/mini-fridge-learning';
 import {fridgeBusy,type FridgeState} from '../lib/mini-fridge-state';
 import {createPacking3DInput,PACKING_3D_ZOOM} from '../lib/packing-3d-camera.mjs';
-import {MINI_FRIDGE_3D_HOME,MINI_FRIDGE_3D_VIEWS,normalizeMiniFridge3DCamera} from '../lib/mini-fridge-3d-camera.mjs';
+import {MINI_FRIDGE_3D_HOME,MINI_FRIDGE_3D_VIEWS,normalizeMiniFridge3DCamera} from '../lib/mini-fridge-3d-view.mjs';
 import {SmartModelGuide,useSmartModelGuide} from './smart-model-guide';
 import {modelGuideName} from '../lib/model-guide-placement.mjs';
 type View={yaw:number;pitch:number;zoom:number;panX:number;panY:number;panZ:number};
