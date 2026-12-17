@@ -37,10 +37,13 @@ function staticGraph(entry) {
   return {files: new Set([...files].map(file => relative(ROOT, file))), packages};
 }
 
+const APP_SCREEN_FILES = ['task-hub', 'wallet-workspace', 'pantry-workspace', 'task-board', 'clothing-workspace', 'house-workspace', 'health-workspace', 'wellbeing-workspace', 'laundry-workspace', 'papers-workspace', 'shopping-workspace', 'habit-workspace', 'transport-workspace', 'moving-workspace', 'pet-workspace', 'explore-workspace', 'focus-workspace', 'pause-buy-workspace', 'roommate-workspace', 'life-tools', 'mental-math'].map(name => `components/${name}.tsx`);
 const LAZY_FILES = [
   'components/fixes-workspace.tsx', 'lib/quick-fixes.ts', 'content/quick-fixes.ts', 'content/fix-slips.ts', 'lib/fix-tools.ts',
   'components/incident-guided-detail.tsx', 'components/incident-detail-page.tsx', 'components/lost-prep.tsx',
   'components/coach-workspace.tsx', 'components/coach-composer.tsx',
+  // Đợt 2: màn của từng ứng dụng.
+  ...APP_SCREEN_FILES,
 ];
 
 for (const entry of ['web-pages/main.tsx', 'mobile/main.tsx']) {
@@ -75,15 +78,19 @@ test('Gỡ rối nhanh và hướng dẫn sự cố: tải sẵn lúc máy rản
   assert.match(page, /const fixesUiLoader=moduleLoader\(\(\)=>import\("\.\.\/components\/fixes-workspace"\)\);/);
   assert.match(page, /const incidentDetailLoader=moduleLoader\(\(\)=>import\("\.\.\/components\/incident-detail-ui"\)\);/);
   assert.match(page, /const fixesUi=useLazyModule\(fixesUiLoader,activeApp==="fixes"\);/);
-  assert.match(page, /const incidentDetailUi=useLazyModule\(incidentDetailLoader,activeApp==="incident"&&incidentScreen\.kind==='detail'\);/);
+  // Hướng dẫn sự cố luôn tải sẵn, kể cả khi bật Tiết kiệm dữ liệu.
+  assert.match(page, /const incidentDetailUi=useLazyModule\(incidentDetailLoader,activeApp==="incident"&&incidentScreen\.kind==='detail','always'\);/);
+  assert.match(lazy, /if \(loaded \|\| \(!open && \(!prefetch \|\| \(prefetch !== 'always' && saveDataOn\(\)\)\)\)\) return;/, 'bật Tiết kiệm dữ liệu thì chỉ tải khi mở');
+  assert.match(read('app/coach-ui-loader.tsx'), /if\(saveDataOn\(\)\)return;/);
   assert.match(page, /if\(id==="fixes"\)return !fixesUi\.module\?<LazySectionWaiting name="Gỡ rối nhanh" failures=\{fixesUi\.failures\} onRetry=\{fixesUi\.retry\}\/>:<fixesUi\.module\.FixesWorkspace /);
   // Hướng dẫn sự cố chưa mở được thì vẫn nhắc số khẩn cấp.
   assert.match(page, /<LazySectionWaiting name="hướng dẫn sự cố" failures=\{incidentDetailUi\.failures\} onRetry=\{incidentDetailUi\.retry\} note="Nếu đang nguy hiểm, hãy gọi ngay 113 hoặc 115\."\/>/);
   assert.match(page, /<incidentDetailUi\.module\.IncidentGuidedDetail prep=\{LOST_INCIDENTS\.includes\(activeIncident\.id\)\?<incidentDetailUi\.module\.LostPrepPanel\/>:undefined\}/);
   assert.match(read('components/incident-detail-ui.tsx'), /export \{ IncidentGuidedDetail \} from '\.\/incident-guided-detail';\nexport \{ LostPrepPanel \} from '\.\/lost-prep';/);
   assert.match(loader, /\(error: unknown\) => \{ pending = null; throw error; \}/, 'tải lỗi thì lần sau thử lại');
-  assert.match(lazy, /requestIdleCallback\(start, \{ timeout: LAZY_PREFETCH_MS \* 2 \}\)/);
-  assert.match(lazy, /window\.setTimeout\(start, LAZY_PREFETCH_MS\)/);
+  assert.match(lazy, /requestIdleCallback\(callback, \{ timeout: LAZY_PREFETCH_MS \* 2 \}\)/);
+  assert.match(lazy, /window\.setTimeout\(callback, LAZY_PREFETCH_MS\)/);
+  assert.match(lazy, /const cancel = whenIdle\(start\);/);
   assert.match(lazy, /Đang mở \{name\}…/);
   assert.match(lazy, /Chưa mở được \{name\}\. Kiểm tra kết nối mạng rồi thử lại\./);
   assert.match(lazy, />Thử lại</);
@@ -104,4 +111,27 @@ test('moduleLoader: tải một lần, lỗi thì thử lại được', async (
   assert.deepEqual(loader.peek(), {ok: true});
   await loader.load();
   assert.equal(calls, 2);
+});
+
+test('Đợt 2: màn của từng ứng dụng tải riêng, dùng y như màn gốc, tải sẵn lần lượt lúc máy rảnh', () => {
+  const screens = read('app/app-screens.tsx'), page = read('app/page.tsx');
+  for (const file of APP_SCREEN_FILES) {
+    assert.match(screens, new RegExp('moduleLoader\\(\\(\\)=>import\\("\\.\\./' + file.replace('.tsx', '') + '"\\)\\)'), file);
+    assert.doesNotMatch(page, new RegExp('^import (?!type |\\{ ?type )[^\\n]*from ["\']\\.\\./' + file.replace('.tsx', '') + '["\']', 'm'), file + ' không còn nhập thẳng ở trang chính');
+  }
+  // Trang chính vẽ các màn y như trước; chỉ chỗ nhập đổi sang app/app-screens.tsx.
+  assert.match(page, /\} from "\.\/app-screens";/);
+  assert.match(page, /usePrefetchAppScreens\(\);/);
+  assert.match(screens, /if\(!Screen\)return <LazySectionWaiting name=\{appTitle\(appId\)\} failures=\{failures\} onRetry=\{\(\)=>setAttempt\(value=>value\+1\)\}\/>;/);
+  assert.match(screens, /if\(saveDataOn\(\)\)return;/, 'bật Tiết kiệm dữ liệu thì chỉ tải khi mở');
+  assert.match(screens, /cancel=whenIdle\(\(\)=>\{SCREENS\[APP_SCREEN_PREFETCH_ORDER\[index\]\]\.load\(\)\.catch\(\(\)=>undefined\)\.finally\(\(\)=>next\(index\+1\)\);\}\);/, 'tải lần lượt, mỗi lần một gói, lúc máy rảnh');
+  assert.match(screens, /^ {2}tasks:moduleLoader/m, 'Việc được tải sẵn trước tiên');
+});
+
+test('Đợt 2: tên trên màn chờ lấy từ danh bạ ứng dụng', async () => {
+  const {MINI_APP_DIRECTORY} = await import('../content/mini-app-directory.ts');
+  const screens = read('app/app-screens.tsx');
+  const ids = [...screens.matchAll(/lazyScreen\("(\w+)",screen=>screen\.\w+(?:,"(\w+)")?\)/g)].map(([, key, app]) => app || key);
+  assert.equal(ids.length, 23);
+  for (const id of ids.filter(id => id !== 'lifeTools')) assert.ok(MINI_APP_DIRECTORY.some(app => app.id === id && app.shortTitle), id);
 });

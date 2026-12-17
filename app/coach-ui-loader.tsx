@@ -3,6 +3,7 @@
 // Gói được tải sẵn khi máy rảnh sau lúc mở app, hoặc ngay khi người dùng mở Trợ lý.
 import {useCallback,useEffect,useState} from "react";
 import type * as CoachUiModule from "../components/coach-ui";
+import {saveDataOn} from "../components/lazy-section";
 
 export type CoachUi=typeof CoachUiModule;
 
@@ -42,6 +43,8 @@ export function useCoachUi(open:boolean){
     let live=true;
     const start=()=>{loadCoachUi().then(module=>{if(live)setUi(module);},()=>{if(live&&open)setFailures(count=>count+1);});};
     if(open){start();return()=>{live=false;};}
+    // Bật Tiết kiệm dữ liệu thì chỉ tải khi mở Trợ lý.
+    if(saveDataOn())return;
     const idle=window as IdleWindow;
     if(idle.requestIdleCallback&&idle.cancelIdleCallback){
       const id=idle.requestIdleCallback(start,{timeout:COACH_UI_PREFETCH_MS*2});
