@@ -14,6 +14,8 @@ import {appStorage,subscribeAppStorage} from '../lib/app-storage';
 import {CHECKLIST_KEY,emptyChecklists,validChecklistRecord} from '../lib/checklists.mjs';
 import {todayOverview} from '../lib/today-view.mjs';
 import {quickSummary,type QuickStat} from '../lib/quick-summary';
+import {useQuickSources} from './quick-view-sources';
+import {useWeatherCity} from './weather-city';
 import {useMusic} from './music-provider';
 import {communityRequest} from '../lib/community-request.mjs';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
@@ -41,7 +43,7 @@ export function TodayView(props:Props) {
   const [refreshing,setRefreshing]=useState(false),[refreshMessage,setRefreshMessage]=useState(''),[checkedAt,setCheckedAt]=useState(props.now.getTime()),[expanded,setExpanded]=useState(false);
   const refreshLock=useRef(false),mounted=useRef(true),weatherRequest=useRef<AbortController|null>(null);
   const at=Math.max(checkedAt,props.now.getTime());
-  const [cityId,setCityId]=useState('can-tho'),[weather,setWeather]=useState<Awaited<ReturnType<typeof loadWidgetWeather>>|null>(null),[weatherLoading,setWeatherLoading]=useState(false),[weatherError,setWeatherError]=useState('');
+  const [cityId,setCityId]=useWeatherCity(life.values.clothing?.cityId),[weather,setWeather]=useState<Awaited<ReturnType<typeof loadWidgetWeather>>|null>(null),[weatherLoading,setWeatherLoading]=useState(false),[weatherError,setWeatherError]=useState('');
   const readChecklists=useCallback(()=>{
     try{const value=JSON.parse(appStorage.getItem(CHECKLIST_KEY)||'null')||emptyChecklists();if(!validChecklistRecord(value))throw new Error();setChecklists(value);setChecklistError(false);return true;}catch{setChecklists(null);setChecklistError(true);return false;}
   },[]);
@@ -64,7 +66,11 @@ export function TodayView(props:Props) {
   };
   const overview=useMemo(()=>todayOverview({items:props.items,reminders:life.values.diary.reminders,checklists,now:at}),[props.items,life.values.diary.reminders,checklists,at]);
   const ready=props.ready&&life.ready;
-  const summary=useMemo(()=>quickSummary(life.values,props.items,at),[life.values,props.items,at]);
+  const sources=useQuickSources(overview.today);
+  const summary=useMemo(()=>quickSummary(life.values,props.items,at,{...sources.extras,schedule:overview.schedule}),[life.values,props.items,at,sources.extras,overview.schedule]);
+  // Cần xem trước: tối đa 5 mục tính cả mục ưu tiên, phần còn lại mở bằng Xem thêm.
+  const [allAlerts,setAllAlerts]=useState(false);
+  const alertLimit=overview.priority?4:5,alertsShown=allAlerts?summary.alerts:summary.alerts.slice(0,alertLimit);
   const stats:Record<string,QuickStat>={...summary.stats,...props.runtimeStats,
     profile:{value:account.isMember?'Đã đăng nhập':'Khách',label:'không gian của bạn',detail:account.isMember?account.session.account?.name||'Tài khoản của bạn':'Dùng ứng dụng không cần tài khoản'},
     explore:{value:activity.fresh?String((activity.data?.friends?.new_posts||0)+(activity.data?.groups.reduce((n,g)=>n+g.new_posts,0)||0)):'—',label:'bài mới trong vòng tròn',detail:'Bạn bè, nhóm và nội dung cộng đồng'},
@@ -132,11 +138,12 @@ export function TodayView(props:Props) {
       <p className="qv-refresh-message" role="status" aria-live="polite">{refreshMessage}</p>
       <section className="qv-overview" aria-label="Tổng quan hoạt động"><div className="qv-overview-heading"><span className="qv-overview-icon"><Zap size={22}/></span><div><span>TỔNG QUAN</span><h3>Tổng quan hôm nay</h3></div><button className="qv-overview-coach" aria-label="Nhờ trợ lý Cò Vàng" onClick={()=>finish(()=>props.onCoach())}><img src="/co-vang-icon.webp" alt="" width={56} height={56}/></button></div>
         <div className="qv-totals"><button onClick={()=>finish(()=>props.onOpen('tasks'))}><b>{ready?summary.pending:'—'}</b><span>việc chưa xong</span></button><button onClick={()=>finish(()=>props.onChecklist())}><b>{ready&&!checklistError?overview.running.length:'—'}</b><span>nội dung đang dở</span></button><button onClick={()=>finish(()=>props.onOpen('calendar'))}><b>{ready?overview.due.length:'—'}</b><span>lời nhắc đến hạn</span></button></div>
-        <div className="qv-overview-foot"><span>{props.appCatalog.length} ứng dụng</span>{overview.completed>0&&<span><Check size={14}/>{overview.completed} việc xong hôm nay</span>}</div>
+        <div className="qv-overview-foot"><span>{!ready?'Đang mở dữ liệu':summary.alerts.length?summary.alerts.length+' mục cần xem trước':'Chưa có mục cần xem trước'}</span>{overview.completed>0&&<span><Check size={14}/>{overview.completed} việc xong hôm nay</span>}</div>
       </section>
-      <section className="qv-section qv-priority"><div className="qv-section-head"><div><span>TRƯỚC MẮT</span><h3>Cần xem trước</h3></div><button onClick={()=>finish(()=>props.onOpen('today'))}>Nhịp ngày</button></div>
+      <section className="qv-section qv-priority"><div className="qv-section-head"><div><span>TRƯỚC MẮT</span><h3>Cần xem trước</h3></div><button onClick={()=>finish(()=>props.onOpen('today'))}>Hôm nay</button></div>
         {overview.priority&&<button className="qv-priority-item" onClick={openPriority}><span className="qv-priority-glyph">{overview.priority.kind==='reminder'?<CalendarDays size={21}/>:overview.priority.kind==='task'?<ListTodo size={21}/>:<ListChecks size={21}/>}</span><span><small>{overview.priority.kind==='reminder'?'Lời nhắc đến hạn':overview.priority.kind==='task'?'Tiếp tục công việc':'Checklist đang dở'}</small><strong>{overview.priority.title}</strong></span><span className="qv-action-label">Mở</span></button>}
-        <div className="qv-attention-list">{summary.alerts.slice(0,3).map(alert=><button key={alert.id} onClick={()=>finish(()=>props.onOpen(alert.app,alert.view))}><span className="qv-attention-mark"><Clock3 size={15}/></span><span><strong>{alert.title}</strong><small>{alert.detail}</small></span></button>)}</div>
+        <div className="qv-attention-list">{alertsShown.map(alert=><button key={alert.id} onClick={()=>finish(()=>props.onOpen(alert.app,alert.view))}><span className="qv-attention-mark"><Clock3 size={15}/></span><span><strong>{alert.title}</strong><small>{[alert.detail,alert.when].filter(Boolean).join(' · ')}</small></span></button>)}</div>
+        {summary.alerts.length>alertLimit&&<button className="qv-attention-more" aria-expanded={allAlerts} onClick={()=>setAllAlerts(value=>!value)}>{allAlerts?'Thu gọn':'Xem thêm '+(summary.alerts.length-alertLimit)+' mục'}</button>}
         {!overview.priority&&!summary.alerts.length&&ready&&<div className="qv-clear"><Check size={20}/><div><strong>Chưa có nội dung đến hạn</strong><span>Các kế hoạch và dữ liệu của bạn vẫn ở bên dưới.</span></div></div>}
         {checklistError&&<p className="tv-helper">Chưa đọc được tiến độ Checklist. Mở Checklist để kiểm tra.</p>}
       </section>

@@ -257,6 +257,7 @@ html[data-reduce-motion="true"] :is(.today-hub-overlay,.today-hub-overlay *) { t
 .qv-attention-mark { flex:none;display:grid;place-items:center;width:28px;height:28px;border:1px solid #a6b8d438;border-radius:10px;background:#ebf0f8;color:#6b7e9b; }
 .qv-attention-list strong { display:block;font-size:15px;font-weight:700;line-height:1.5; }
 .qv-attention-list small { display:block;font-size:12px;color:var(--tv-muted);line-height:1.65;margin-top:3px; }
+.qv-attention-more { display:block;width:100%;min-height:44px;border:0;border-top:1px solid var(--tv-line);background:none;color:var(--tv-ink);font-size:14px;font-weight:700; }
 .qv-clear { display:flex;align-items:center;gap:12px;padding:12px 5px 18px;color:#718397; }
 .qv-clear>svg { flex:none; }
 .qv-clear strong { display:block;font-size:16px;color:var(--tv-ink);line-height:1.5;font-weight:700; }

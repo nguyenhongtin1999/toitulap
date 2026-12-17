@@ -10,6 +10,7 @@ import { vietnameseLunarDate } from "../lib/vietnamese-lunar.mjs";
 import { WEATHER_CITIES, loadWidgetWeather } from "../lib/widget-weather.mjs";
 import type { PersonalTask } from "../lib/task-board";
 import { useLife } from "./life-workspace";
+import { useWeatherCity } from "./weather-city";
 import { LifeDialog } from "./life-dialog";
 import { useMusic } from "./music-provider";
 import { ControlMusicPlayer } from "./control-music-player";
@@ -81,7 +82,8 @@ export function HomeUtilities({ active, ready, now, ideas, onSaveIdea, onOpen, o
   const [panel, setPanel] = useState<"weather" | "idea" | "fuel" | "food" | "music" | "health" | null>(null);
   const handledMusicLaunch=useRef(0);
   useEffect(()=>{if(active&&ready&&musicLaunch>handledMusicLaunch.current){handledMusicLaunch.current=musicLaunch;setPanel("music");}},[active,ready,musicLaunch]);
-  const [cityId, setCityId] = useState("can-tho");
+  // Thành phố đã chọn được nhớ trên máy này và dùng chung với Xem nhanh.
+  const [cityId, setCityId] = useWeatherCity(life.values.clothing?.cityId);
   const [draft, setDraft] = useState<PaperNote>(emptyPaperNote);
   const [receipt, setReceipt] = useState("");
   const [recipeChoice, setRecipeChoice] = useState<{ scope: string; id: string } | null>(null);

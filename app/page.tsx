@@ -1877,6 +1877,21 @@ function HomePage() {
     else if (app === 'mood') { if (view === 'peace-release') openPeacePreset('buong-bo'); openMiniApp('mood', undefined, undefined, undefined, view ? { moodView: (view === 'peace-release' ? 'peace' : view) as MoodView } : undefined); }
     else openMiniApp(app as MiniAppId, undefined, undefined, undefined, view ? { quickView: view } : undefined);
   };
+  // Lối mở dùng chung cho thẻ Hôm nay và Xem nhanh: cùng một mục thì mở cùng một chỗ.
+  const openLifeLink = (appId: string, kind: string) => {
+    if (kind === 'house-chores') openMiniApp('homecare', undefined, undefined, undefined, { houseView: 'chores' });
+    else if (kind.startsWith('wallet:')) openMiniApp('money', kind.slice(7));
+    else if (kind === 'health:records') openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' });
+    else if (kind === 'transport:garage') openMiniApp('transport', undefined, undefined, undefined, { transportView: 'garage' });
+    else if (kind === 'house:homebook') openMiniApp('homecare', undefined, undefined, undefined, { houseView: 'homebook' });
+    else if (kind === 'papers:warranty') openMiniApp('documents', undefined, undefined, undefined, { papersView: 'warranty' });
+    else if (kind === 'habits:quit') openMiniApp('habits', undefined, undefined, undefined, { quickView: 'quit' });
+    else if (kind.startsWith('life:')) openLifeTarget(appId, kind.slice(5) || undefined);
+    else if (kind === 'reflect:month' || kind === 'reflect:year') openMiniApp('reflect', undefined, undefined, undefined, { quickView: kind.slice(8) });
+    else if (kind === 'people:lend' || kind === 'people:gifts') openMiniApp('people', undefined, undefined, undefined, { quickView: kind.slice(7) });
+    else return false;
+    return true;
+  };
   const openMiniApp = (id: MiniAppId, walletView?: string, targetMealView?: MealView, homeZone?:string, launch?:{wardrobeBoxId?:string;wardrobeScopeId?:string;wardrobe?:WardrobeTarget;laundryWardrobe?:WardrobeTarget&{pieceId?:string};housing?:HousingTarget;quickView?:string;quickIntent?:'incident-search'|'incident-tickets'|'help'|'coach-history';profileModel?:ProfileModelId;clothingView?:ClothingView;houseTask?:HouseTaskTarget;petHub?:{petId:string;view?:string};laundryReceiptId?:string;laundryRunId?:string;laundryTool?:'plan'|'dose'|'dry'|'rescue';laundryCleaning?:{runId:string;region:string};checklist?:ChecklistLocation;buyingDishId?:string;shoppingItemId?:string;movingCostId?:string;taskId?:string;planTemplateId?:string;planLibrary?:boolean;recipeFilter?:'all'|'pantry';recipeCollection?:'morning'|'noheat';reminderId?:string;reminderDraft?:ReminderHandoffDraft;packingItemId?:string;packingTripId?:string;paymentId?:string;roomId?:string;meal?:{kind:'meal'|'pantry'|'recipe'|'portion';id:string;slot?:'sang'|'trua'|'toi'|'phu'};paper?:{kind:'paper'|'dossier'|'form'|'draft';id:string;roomId?:string};papersView?:'vault'|'dossiers'|'forms'|'learn'|'warranty'|'digital'|'expiry';movingView?:'rooms'|'plan'|'handover';houseView?:HouseView;explore?:Omit<ExploreLaunch,'nonce'>;healthView?:HealthView;transportView?:TransportView;moodView?:MoodView;writing?:Omit<WritingSeed,'id'|'owner'>;note?:{title:string;body:string;source?:string}}) => {
     const owner = account.session.account?.id || 'guest';
     const enter = () => {
@@ -2750,17 +2765,7 @@ function HomePage() {
         else if(route.app==='message')openMiniApp('message',undefined,undefined,undefined,'writing' in route?{writing:route.writing}:undefined);
         else openMiniApp(route.app);
       }
-      else if(action.kind==='house-chores')openMiniApp('homecare',undefined,undefined,undefined,{houseView:'chores'});
-      else if(action.kind.startsWith('wallet:'))openMiniApp('money',action.kind.slice(7));
-      else if(action.kind==='health:records')openMiniApp('health',undefined,undefined,undefined,{healthView:'records'});
-      else if(action.kind==='transport:garage')openMiniApp('transport',undefined,undefined,undefined,{transportView:'garage'});
-      else if(action.kind==='house:homebook')openMiniApp('homecare',undefined,undefined,undefined,{houseView:'homebook'});
-      else if(action.kind==='papers:warranty')openMiniApp('documents',undefined,undefined,undefined,{papersView:'warranty'});
-      else if(action.kind==='habits:quit')openMiniApp('habits',undefined,undefined,undefined,{quickView:'quit'});
-      else if(action.kind.startsWith('life:'))openLifeTarget(action.appId as string,action.kind.slice(5)||undefined);
-      else if(action.kind==='reflect:month'||action.kind==='reflect:year')openMiniApp('reflect',undefined,undefined,undefined,{quickView:action.kind.slice(8)});
-      else if(action.kind==='people:lend'||action.kind==='people:gifts')openMiniApp('people',undefined,undefined,undefined,{quickView:action.kind.slice(7)});
-      else openMiniApp(action.appId as MiniAppId,action.kind==='money'?"budget":undefined);
+      else if(!openLifeLink(action.appId as string,action.kind))openMiniApp(action.appId as MiniAppId,action.kind==='money'?"budget":undefined);
     }}/>;
     if (id === "mentalMath") return <MentalMath initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null}/>;
     if (id === "shopping") return <ShoppingWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`shopping:${account.session.account?.id||'guest'}`} initialItem={shoppingItemLaunch} onItemHandled={()=>setShoppingItemLaunch(null)} initialDish={buyingLaunch} onDishHandled={()=>setBuyingLaunch(null)} notify={setToast} onTask={(title,source)=>proposeTasks([title],source)}/>;
@@ -2886,7 +2891,7 @@ function HomePage() {
       onClose={()=>setOverlay(null)} onNotifications={()=>setOverlay("notifications")} onLibrary={()=>setOverlay("library")}
       onCapture={()=>{setOverlay(null);setCaptureDraft("");setLockCaptureOpen(true);}}
       onUtilities={()=>requestHealthExit(()=>{commitActiveApp(null);setMenuOpen(false);setOverlay(null);setHomePage(2);})}
-      onOpen={(id,view)=>{if(appById[id as MiniAppId])openMiniApp(id as MiniAppId,id==='money'?view:undefined,id==='meal'?view as MealView:undefined);}}
+      onOpen={(id,view)=>{if(view&&openLifeLink(id,view))return;if(appById[id as MiniAppId])openMiniApp(id as MiniAppId,id==='money'?view:undefined,id==='meal'?view as MealView:undefined);}}
       onTask={id=>openMiniApp("tasks",undefined,undefined,undefined,{taskId:id})}
       onReminder={id=>openMiniApp("calendar",undefined,undefined,undefined,{reminderId:id})}
       onChecklist={id=>openChecklist(id)}
