@@ -142,7 +142,7 @@ import { SurveyContext } from "../components/checklist-surveys";
 // Gói nhẹ hơn, đợt 2: màn của từng ứng dụng tải riêng, dùng y như màn gốc (xem app/app-screens.tsx).
 import {ClothingWorkspace,ExploreWorkspace,FocusWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
 import type { ExploreLaunch } from "../components/home-explore";
-import { TodayView } from "../components/today-view";
+import { TodayView, preloadQuickView, usePrefetchQuickView } from "../components/quick-view-lazy";
 import { CommunityActivityTracker } from "../components/community-activity";
 import { ExploreDraftProvider } from "../components/explore-drafts";
 import { ControlCenter } from "../components/control-center";
@@ -1402,6 +1402,8 @@ function HomePage() {
   // K4: giao diện Trợ lý tải riêng (app/coach-ui-loader.tsx); trước khi tải xong, các phần này chưa hiện.
   const coachUi=useCoachUi(activeApp==="coach");const CoachUi=coachUi.ui;
   usePrefetchAppScreens();
+  // Đợt 3: Xem nhanh cũng tải riêng; tải sẵn lúc máy rảnh, và bắt đầu tải ngay khi chạm nút tia sét.
+  usePrefetchQuickView();
   const {coachHistory,setCoachHistory,coachHistoryOpen,setCoachHistoryOpen,coachMode,setCoachMode,activeQuickId,setActiveQuickId,coachWorkspaceReset,coachToolbarHost,setCoachToolbarHost,coachBarHidden,setCoachBarHidden,coachBarRef,coachSpeakingId,coachContextHost,setCoachContextHost,coachSuggestHost,setCoachSuggestHost,coachReveal,setCoachReveal,coachFloatHost,setCoachFloatHost,coachQuote,setCoachQuote,coachAllowNote,coachStartHost,setCoachStartHost,isListening,setIsListening,coachPrivate,coachMoreOpen,setCoachMoreOpen,coachSheet,setCoachSheet,coachTourOn,setCoachTourOn,coachNoticePrefs,setCoachNoticePrefs,coachVoice,setCoachVoice,coachNewsSeen,setCoachNewsSeen,coachDataRequest,coachSendLatestRef,coachSelectLatestRef,coachAttached,setCoachAttached,coachQuick,setCoachQuick,coachMessages,coachInput,coachHistoryItems,setCoachInput,coachInputRef,coachScrollRef,coachShouldScrollRef,coachNextMessageIdRef,coachHistoryStoredRef,coachSessionRef,rememberCoachView,requestCoachMessageScroll,speechRecognitionRef,cancelCoachDictation}=coachState;
   const [personalView, setPersonalView] = useState<PersonalView>("menu");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -2664,7 +2666,7 @@ function HomePage() {
         <header className="home-heading">
           <div className="home-heading-copy">{homeEditing ? <><h1>Tùy chỉnh Màn hình chính</h1><p>Widget, mini app và nhịp hôm nay</p></> : <><p className="home-date">{dateLabel}</p><h1>{greeting}</h1></>}</div>
           <nav className="home-heading-actions" aria-label="Lối tắt màn hình chính">
-            <button className="today-view-button" onClick={() => setOverlay("todayView")} aria-label="Mở Xem nhanh" title="Xem nhanh"><Zap size={20} strokeWidth={1.9} aria-hidden="true" /></button>
+            <button className="today-view-button" onPointerDown={preloadQuickView} onClick={() => setOverlay("todayView")} aria-label="Mở Xem nhanh" title="Xem nhanh"><Zap size={20} strokeWidth={1.9} aria-hidden="true" /></button>
             <button className="home-edit-button" onClick={openRecentApps} aria-label="Hoạt động gần đây" title="Hoạt động gần đây"><History size={20} strokeWidth={1.9} aria-hidden="true" /></button>
             <button className={`profile-avatar${profileAvatar ? "" : " is-empty"}${profileFrame !== "none" ? " has-avatar-frame" : ""}`} onClick={() => openMiniApp("profile")} aria-label="Mở trang cá nhân của tôi" title={`Trang cá nhân · ${avatarFrameFor(profileFrame).name}`}><AvatarFrame avatar={profileAvatar} frame={profileFrame} compact><UserRound size={21} strokeWidth={1.9} /></AvatarFrame></button>
           </nav>

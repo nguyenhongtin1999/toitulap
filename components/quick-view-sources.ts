@@ -1,12 +1,33 @@
 'use client';
-import { useMemo } from 'react';
-import { useLifeSpace } from './use-life-space';
+import { useEffect, useMemo, useRef } from 'react';
+import { useAccount } from './account-provider';
+import { lifeOwner, lifeStoreFor, useLifeSpace } from './use-life-space';
+import { subscribeAppStorage } from '../lib/app-storage';
 import { useLazyModule } from './lazy-section';
 import { useScoreBooks } from './progress-today';
 import { quickFixesLoader } from '../lib/quick-fixes-loader';
 import { AREAS, selfScore } from '../lib/self-score';
 import { isPlayEdition } from '../lib/store-edition';
 import type { QuickBooks, QuickExtras, QuickFollow } from '../lib/quick-summary';
+
+/** The life spaces Xem nhanh reads (same order as the hooks below). */
+export const QUICK_SPACES = ['money', 'garage', 'home', 'papers', 'health', 'people', 'petcare', 'learning', 'goals', 'reflect', 'habits', 'chores', 'mood', 'fixes'] as const;
+
+/**
+ * Tự cập nhật: gọi onChange mỗi khi một kho Xem nhanh đang đọc đổi trong lúc trang mở
+ * (sửa trên máy này, ở cửa sổ khác, hoặc đồng bộ từ tài khoản), kể cả các ghi chép cũ (lịch, Ví sổ chi, checklist…).
+ */
+export function useQuickChanges(onChange: () => void) {
+  const account = useAccount(), owner = lifeOwner(account), member = owner !== 'guest';
+  const latest = useRef(onChange);
+  useEffect(() => { latest.current = onChange; });
+  useEffect(() => {
+    const call = () => latest.current();
+    const stops = QUICK_SPACES.map(space => lifeStoreFor(space, owner, member).subscribe(call));
+    stops.push(subscribeAppStorage(call));
+    return () => stops.forEach(stop => stop());
+  }, [owner, member]);
+}
 
 // Xem nhanh đọc đúng những kho mà ứng dụng và thẻ Hôm nay đang đọc, nên hai nơi luôn khớp số.
 export function useQuickSources(today: string): { ready: boolean; extras: Omit<QuickExtras, 'schedule'> } {

@@ -28,7 +28,7 @@ import "./home-explore.css";
 import "./home-checklist.css";
 import "./home-apps.css";
 import "./home-wallpaper.css";
-import "./today-view.css";
+import "./community-groups.css";
 import "./day-actions.css";
 import "./relief.css";
 import "./day-collage.css";

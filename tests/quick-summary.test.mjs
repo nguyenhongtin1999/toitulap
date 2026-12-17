@@ -273,7 +273,8 @@ test('Xem nhanh đợt 2: one short page in the app palette, every app reachable
   const css = await readFile(new URL('../app/today-view.css', import.meta.url), 'utf8');
   // Các góc sống: đúng 9 nhóm của Thư viện ứng dụng, mỗi ứng dụng một dòng.
   assert.equal(APP_LIBRARY_GROUPS.length, 9);
-  assert.match(view, /const areas:TodayTile\[\]=APP_LIBRARY_GROUPS\.map\(/);
+  assert.match(view, /const areas:TodayTile\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
+  assert.match(view, /const AREA_KEYS=APP_LIBRARY_GROUPS\.map\(group=>group\.key\)/);
   assert.match(view, /<BentoToday tiles=\{areas\} label="Các góc sống" tileHeight=\{120\}\/>/);
   assert.match(view, /onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
   assert.match(view, /\{ids\.includes\('explore'\)&&socialRows\}/);

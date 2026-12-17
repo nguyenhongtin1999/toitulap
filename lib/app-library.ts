@@ -7,6 +7,8 @@ export type LibraryApp<Id extends string = string> = {
 };
 
 export type LibraryGroup<Id extends string = string> = {
+  /** Stable short id, also used for Xem nhanh's pinned, hidden and ordered life corners. */
+  key: string;
   title: string;
   note: string;
   tone: string;
@@ -25,15 +27,15 @@ export function createLibraryScrollMemory(): LibraryScrollMemory {
 
 // Every mini app belongs to one small, everyday-use category.
 export const APP_LIBRARY_GROUPS = [
-  {title:'Nhịp ngày', note:'Việc, lịch & tập trung', tone:'blue', ids:['today','tasks','calendar','focus']},
-  {title:'Tiền & mua sắm', note:'Chi tiêu có tính toán', tone:'mint', ids:['money','shopping','pausebuy','mentalMath']},
-  {title:'Nhà ở & sinh hoạt', note:'Chăm nhà & sống chung', tone:'violet', ids:['homecare','laundry','moving','roommate']},
-  {title:'Chăm sóc hằng ngày', note:'Ăn, mặc & chăm bé', tone:'coral', ids:['meal','clothing','health','pets']},
-  {title:'Ghi chép & cảm xúc', note:'Nhớ, viết, ký ức & nhìn lại', tone:'violet', ids:['notes','journal','mood','reflect']},
-  {title:'Học & tiến bộ', note:'Đọc, học, giữ nhịp & điểm tuần', tone:'mint', ids:['growth','habits','progress','coach']},
-  {title:'Đi lại & giấy tờ', note:'Chuẩn bị trước khi ra ngoài', tone:'blue', ids:['transport','pack','documents']},
-  {title:'Gỡ rối & sự cố', note:'Trục trặc nhỏ, việc cần ngay', tone:'coral', ids:['fixes','incident']},
-  {title:'Khám phá & kết nối', note:'Chia sẻ theo cách riêng', tone:'coral', ids:['explore','message','people','profile']},
+  {key:'day', title:'Nhịp ngày', note:'Việc, lịch & tập trung', tone:'blue', ids:['today','tasks','calendar','focus']},
+  {key:'money', title:'Tiền & mua sắm', note:'Chi tiêu có tính toán', tone:'mint', ids:['money','shopping','pausebuy','mentalMath']},
+  {key:'home', title:'Nhà ở & sinh hoạt', note:'Chăm nhà & sống chung', tone:'violet', ids:['homecare','laundry','moving','roommate']},
+  {key:'care', title:'Chăm sóc hằng ngày', note:'Ăn, mặc & chăm bé', tone:'coral', ids:['meal','clothing','health','pets']},
+  {key:'notes', title:'Ghi chép & cảm xúc', note:'Nhớ, viết, ký ức & nhìn lại', tone:'violet', ids:['notes','journal','mood','reflect']},
+  {key:'growth', title:'Học & tiến bộ', note:'Đọc, học, giữ nhịp & điểm tuần', tone:'mint', ids:['growth','habits','progress','coach']},
+  {key:'travel', title:'Đi lại & giấy tờ', note:'Chuẩn bị trước khi ra ngoài', tone:'blue', ids:['transport','pack','documents']},
+  {key:'fixes', title:'Gỡ rối & sự cố', note:'Trục trặc nhỏ, việc cần ngay', tone:'coral', ids:['fixes','incident']},
+  {key:'connect', title:'Khám phá & kết nối', note:'Chia sẻ theo cách riêng', tone:'coral', ids:['explore','message','people','profile']},
 ] as const satisfies readonly LibraryGroup[];
 
 export function normalizeLibraryQuery(value: string) {

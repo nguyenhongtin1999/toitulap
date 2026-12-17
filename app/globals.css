@@ -7875,3 +7875,10 @@ html[data-reduce-motion="true"] .calendar-widget .mini-suggest-card:active { tra
 .lazy-section-waiting .lazy-section-note {color:var(--ink);font-weight:650;}
 .lazy-section-waiting button {min-height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--yellow);color:#302714;font:inherit;font-weight:650;}
 .lazy-section-waiting button:focus-visible {outline:3px solid #72561d;outline-offset:3px;}
+/* Xem nhanh, đợt 3: màn chờ khi phần Xem nhanh đang tải riêng hoặc tải lỗi (cùng nền và đầu trang với Xem nhanh). */
+.quick-view-waiting {display:flex;flex-direction:column;background:var(--app-canvas);color:var(--ink);outline:0;}
+.quick-view-waiting > header {display:flex;align-items:center;gap:10px;flex:none;padding:56px 17px 12px;border-bottom:1px solid var(--app-line);}
+.quick-view-waiting > header h2 {margin:0;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.045em;}
+.quick-view-waiting > header button {display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--app-line);border-radius:15px;background:var(--app-surface);color:var(--ink);}
+.quick-view-waiting > header button:focus-visible {outline:2px solid var(--cobalt);outline-offset:3px;}
+@media (max-height:650px) {.quick-view-waiting > header {padding-top:20px;}}

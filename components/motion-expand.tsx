@@ -3,7 +3,7 @@
 // Accordion Cards cho danh sách Gỡ rối nhanh, Bento Expand cho các góc trên Hôm nay.
 // Làm lại bằng CSS; dữ liệu do màn hình gọi truyền vào.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ChevronRight, Pin, type LucideIcon } from 'lucide-react';
 import { bentoLayout } from '../lib/card-stacks';
 
 // ---------------------------------------------------------------- Accordion Cards
@@ -33,7 +33,7 @@ export function StepBars({ total, done }: { total: number; done: readonly boolea
 // ---------------------------------------------------------------- Today tiles
 export type TodayTile = {
   id: string; className: string; title: string; short: string; icon: LucideIcon; colors: readonly [string, string];
-  count?: string; countLabel?: string; line: string; body: ReactNode; footer?: ReactNode; openLabel?: string; onOpen?: () => void;
+  count?: string; countLabel?: string; pinned?: boolean; line: string; body: ReactNode; footer?: ReactNode; openLabel?: string; onOpen?: () => void;
 };
 
 // Một góc đứng riêng: giữ nguyên dáng thẻ Hôm nay như trước.
@@ -81,10 +81,11 @@ export function BentoToday({ tiles, label = 'Các góc hôm nay', tileHeight }: 
         return <div key={tile.id} className={`mx-tile ${isHero ? tile.className : ''}`} data-state={isHero ? 'hero' : mini ? 'mini' : 'grid'} data-wide={(mini && f.w >= 150) || undefined}
           style={{ width: f.w, height: f.h, transform: `translate(${f.x}px, ${f.y}px)` }}>
           <div ref={isHero ? hero : undefined} className="mx-tile-inner">
-            <button type="button" className="mx-tile-head" aria-expanded={isHero} aria-label={mini ? `${tile.short}: ${tile.line}${tile.countLabel ? `, ${tile.countLabel}` : ''}` : undefined} onClick={() => setSelected(isHero ? null : tile.id)}>
+            <button type="button" className="mx-tile-head" aria-expanded={isHero} aria-label={mini ? `${tile.short}${tile.pinned ? ' (đã ghim)' : ''}: ${tile.line}${tile.countLabel ? `, ${tile.countLabel}` : ''}` : undefined} onClick={() => setSelected(isHero ? null : tile.id)}>
               <span className="mx-tile-glyph"><Glyph tile={tile} /></span>
               {mini ? <span className="mx-tile-label" aria-hidden="true">{tile.short}</span> : <span className="mx-tile-text"><strong>{tile.short}</strong>{!isHero && <small>{tile.line}</small>}</span>}
               {!mini && (tile.count ? <span className="mx-tile-count">{tile.count}{tile.countLabel && <span className="mx-hidden"> {tile.countLabel}</span>}</span> : null)}
+              {!mini && !isHero && tile.pinned && <span className="mx-tile-pin" data-count={tile.count ? '' : undefined}><Pin size={15} strokeWidth={2.3} aria-hidden="true" /><span className="mx-hidden">Đã ghim</span></span>}
               {isHero && <ChevronDown size={16} strokeWidth={2.6} className="mx-tile-chev" aria-hidden="true" />}
             </button>
             {isHero && <div className="mx-tile-body">

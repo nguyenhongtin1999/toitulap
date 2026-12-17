@@ -1,13 +1,15 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {Bell,CalendarDays,ChevronLeft,ChevronRight,CloudCheck,CloudOff,CloudSun,FileText,GraduationCap,HeartPulse,House,Layers3,MapPinned,Music2,NotebookPen,Plus,Radio,RefreshCw,Settings2,ShieldAlert,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
+import {Bell,CalendarDays,ChevronLeft,ChevronRight,CloudCheck,CloudOff,CloudSun,FileText,GraduationCap,HeartPulse,House,Layers3,MapPinned,Music2,NotebookPen,Plus,Radio,RefreshCw,Settings2,ShieldAlert,SlidersHorizontal,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
 import {CommunityGroups} from './community-groups';
 import {useCommunityActivity} from './community-activity';
 import {BentoToday,type TodayTile} from './motion-expand';
+import {QuickViewCustomize} from './quick-view-custom';
+import {useLifeSpace} from './use-life-space';
 import type {ExploreLaunch} from './home-explore';
 import type {PersonalTask} from '../lib/task-board';
 import {appStorage,subscribeAppStorage} from '../lib/app-storage';
@@ -16,13 +18,16 @@ import {todayOverview} from '../lib/today-view.mjs';
 import {quickSummary,type QuickStat} from '../lib/quick-summary';
 import {APP_LIBRARY_GROUPS} from '../lib/app-library';
 import {ATTENTION_VISIBLE,areaLine,quickAttention,statLine,type AttentionItem} from '../lib/quick-attention';
-import {useQuickSources} from './quick-view-sources';
+import {useQuickChanges,useQuickSources} from './quick-view-sources';
+import {QUICK_LAYOUT_SPACE,arrangeAreas,quickLayoutChange,readQuickLayout,type QuickLayout} from '../lib/quick-layout';
 import {useWeatherCity} from './weather-city';
 import {useMusic} from './music-provider';
 import {communityRequest} from '../lib/community-request.mjs';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
 import {weatherName} from '../lib/home-widgets.mjs';
 import {loadWidgetWeather,WEATHER_CITIES} from '../lib/widget-weather.mjs';
+// Đợt 3: Xem nhanh tải riêng (components/quick-view-lazy.tsx), nên CSS của trang cũng đi cùng gói này thay vì gói chính.
+import '../app/today-view.css';
 
 type Props={
   ready:boolean;now:Date;items:PersonalTask[];unread:number;quickApps:{id:string;name:string;icon:ReactNode}[];
@@ -32,18 +37,22 @@ type Props={
 };
 const VN='Asia/Ho_Chi_Minh';
 const timeLabel=(at:number)=>new Intl.DateTimeFormat('vi-VN',{timeZone:VN,hour:'2-digit',minute:'2-digit'}).format(at);
-// Mỗi góc sống một biểu tượng và một cặp màu, theo đúng thứ tự trong Thư viện ứng dụng.
+// Mỗi góc sống một biểu tượng và một cặp màu, theo khoá của nhóm trong Thư viện ứng dụng.
 const AREA_LOOK:Record<string,{icon:LucideIcon;colors:readonly [string,string]}>={
-  'Nhịp ngày':{icon:CalendarDays,colors:['#6FA8FF','#7C6BFF']},
-  'Tiền & mua sắm':{icon:WalletCards,colors:['#3FD9A4','#1FA6A0']},
-  'Nhà ở & sinh hoạt':{icon:House,colors:['#B07BFF','#7C8BFF']},
-  'Chăm sóc hằng ngày':{icon:HeartPulse,colors:['#FF8A5B','#FF6F9C']},
-  'Ghi chép & cảm xúc':{icon:NotebookPen,colors:['#C98BFF','#FF7AC6']},
-  'Học & tiến bộ':{icon:GraduationCap,colors:['#FFC94D','#FF8A1F']},
-  'Đi lại & giấy tờ':{icon:MapPinned,colors:['#5AB8FF','#4F6BFF']},
-  'Gỡ rối & sự cố':{icon:Wrench,colors:['#FF9F5A','#FF5F6D']},
-  'Khám phá & kết nối':{icon:Users,colors:['#4FE3B0','#5AB8FF']},
+  day:{icon:CalendarDays,colors:['#6FA8FF','#7C6BFF']},
+  money:{icon:WalletCards,colors:['#3FD9A4','#1FA6A0']},
+  home:{icon:House,colors:['#B07BFF','#7C8BFF']},
+  care:{icon:HeartPulse,colors:['#FF8A5B','#FF6F9C']},
+  notes:{icon:NotebookPen,colors:['#C98BFF','#FF7AC6']},
+  growth:{icon:GraduationCap,colors:['#FFC94D','#FF8A1F']},
+  travel:{icon:MapPinned,colors:['#5AB8FF','#4F6BFF']},
+  fixes:{icon:Wrench,colors:['#FF9F5A','#FF5F6D']},
+  connect:{icon:Users,colors:['#4FE3B0','#5AB8FF']},
 };
+const lookFor=(key:string)=>AREA_LOOK[key]??{icon:Layers3,colors:['#8FA2C7','#6F7FA6'] as const};
+const AREA_KEYS=APP_LIBRARY_GROUPS.map(group=>group.key);
+/** Thời tiết cũ hơn mức này thì tự tải lại khi quay lại app. */
+const WEATHER_FRESH_MS=30*60_000;
 export function TodayView(props:Props) {
   const account=useAccount(),life=useLife(),music=useMusic(),owner=account.session.account?.id||'guest';
   const root=useRef<HTMLDivElement>(null),closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -51,7 +60,7 @@ export function TodayView(props:Props) {
   const [checklists,setChecklists]=useState<ReturnType<typeof emptyChecklists>|null>(null),[checklistError,setChecklistError]=useState(false);
   const activity=useCommunityActivity(props.ready);
   const [refreshing,setRefreshing]=useState(false),[refreshMessage,setRefreshMessage]=useState(''),[checkedAt,setCheckedAt]=useState(props.now.getTime());
-  const refreshLock=useRef(false),mounted=useRef(true),weatherRequest=useRef<AbortController|null>(null);
+  const refreshLock=useRef(false),mounted=useRef(true),weatherRequest=useRef<AbortController|null>(null),weatherAt=useRef(0);
   const at=Math.max(checkedAt,props.now.getTime());
   // Đổi thành phố ở trang Tiện ích; Xem nhanh dùng chung lựa chọn đó.
   const [cityId]=useWeatherCity(life.values.clothing?.cityId),[weather,setWeather]=useState<Awaited<ReturnType<typeof loadWidgetWeather>>|null>(null),[weatherLoading,setWeatherLoading]=useState(false),[weatherError,setWeatherError]=useState('');
@@ -62,12 +71,23 @@ export function TodayView(props:Props) {
   const reloadWeather=useCallback(async()=>{
     weatherRequest.current?.abort();const controller=new AbortController();weatherRequest.current=controller;
     setWeatherLoading(true);setWeatherError('');
-    try{const value=await loadWidgetWeather(cityId,{signal:controller.signal});if(controller.signal.aborted)return false;setWeather(value);return true;
+    try{const value=await loadWidgetWeather(cityId,{signal:controller.signal});if(controller.signal.aborted)return false;setWeather(value);weatherAt.current=Date.now();return true;
     }catch{if(!controller.signal.aborted)setWeatherError('Chưa cập nhật được thời tiết.');return false;
     }finally{if(!controller.signal.aborted)setWeatherLoading(false);}
   },[cityId]);
   useEffect(()=>{if(props.ready)void reloadWeather();return()=>weatherRequest.current?.abort();},[props.ready,reloadWeather]);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;weatherRequest.current?.abort();};},[]);
+  // Tự cập nhật: quay lại app thì làm mới lặng lẽ (checklist, thời tiết nếu đã cũ); có mạng lại thì thử lại thời tiết.
+  useEffect(()=>{
+    if(!props.ready)return;
+    const stale=()=>Date.now()-weatherAt.current>WEATHER_FRESH_MS;
+    const back=()=>{if(document.visibilityState!=='visible')return;readChecklists();if(stale())void reloadWeather();setCheckedAt(Date.now());};
+    const online=()=>{if(stale())void reloadWeather();setCheckedAt(Date.now());};
+    document.addEventListener('visibilitychange',back);window.addEventListener('pageshow',back);window.addEventListener('online',online);
+    return()=>{document.removeEventListener('visibilitychange',back);window.removeEventListener('pageshow',back);window.removeEventListener('online',online);};
+  },[props.ready,readChecklists,reloadWeather]);
+  // Dữ liệu đổi trong lúc đang mở (máy này, cửa sổ khác hoặc tài khoản): số liệu đã tự hiện mới, ghi lại giờ cập nhật.
+  useQuickChanges(()=>setCheckedAt(Date.now()));
   const refreshAll=async()=>{
     if(refreshLock.current)return;refreshLock.current=true;setRefreshing(true);setRefreshMessage('');
     const localOK=readChecklists();setCheckedAt(Date.now());
@@ -145,10 +165,16 @@ export function TodayView(props:Props) {
     {activity.error&&<li className="qv-area-note" role="status"><span>Chưa cập nhật được hoạt động.</span><button type="button" onClick={activity.refresh}>Thử lại</button></li>}
   </>;
   const apps=new Map(props.appCatalog.map(app=>[app.id,app]));
-  const areas:TodayTile[]=APP_LIBRARY_GROUPS.map((group,index)=>{
-    const ids=group.ids as readonly string[],list=ids.flatMap(id=>apps.has(id)?[apps.get(id)!]:[]),count=attention.filter(item=>ids.includes(item.app)).length;
-    const look=AREA_LOOK[group.title]??{icon:Layers3,colors:['#8FA2C7','#6F7FA6'] as const};
-    return {id:'area-'+index,className:'qv-area',title:group.title,short:group.title,icon:look.icon,colors:look.colors,count:count?String(count):undefined,countLabel:count?`${count} mục cần để ý`:undefined,
+  // Các góc sống theo cách bạn ghim, ẩn và sắp xếp (lưu trên máy; lên tài khoản khi bạn chọn).
+  const layoutSpace=useLifeSpace(QUICK_LAYOUT_SPACE),layout=useMemo(()=>readQuickLayout(layoutSpace.items),[layoutSpace.items]);
+  const [customizing,setCustomizing]=useState(false),[layoutError,setLayoutError]=useState('');
+  const saveLayout=(next:QuickLayout)=>{const result=layoutSpace.apply([quickLayoutChange(next)]);setLayoutError(result.ok?'':result.reason);};
+  const arranged=arrangeAreas(layout,AREA_KEYS),hiddenCount=arranged.filter(area=>area.hidden).length;
+  const groupByKey=new Map(APP_LIBRARY_GROUPS.map(group=>[group.key as string,group]));
+  const areas:TodayTile[]=arranged.filter(area=>!area.hidden).map(({key,pinned})=>{
+    const group=groupByKey.get(key)!,ids=group.ids as readonly string[],list=ids.flatMap(id=>apps.has(id)?[apps.get(id)!]:[]),count=attention.filter(item=>ids.includes(item.app)).length;
+    const look=lookFor(key);
+    return {id:'area-'+key,className:'qv-area',title:group.title,short:group.title,icon:look.icon,colors:look.colors,pinned,count:count?String(count):undefined,countLabel:count?`${count} mục cần để ý`:undefined,
       line:!ready?'Đang mở dữ liệu':areaLine(ids,stats,group.note),
       body:<ul className="qv-area-list">{list.map(row)}{ids.includes('explore')&&socialRows}</ul>};
   });
@@ -174,13 +200,16 @@ export function TodayView(props:Props) {
       </section>
       {(props.liveActivities.length>0||music.playing||life.values.pantry.os?.timer.running)&&<section className="qv-section" aria-labelledby="qv-live-title"><div className="qv-section-head"><h3 id="qv-live-title">Đang diễn ra</h3><Radio size={19} aria-hidden="true"/></div><div className="qv-live-list">{props.liveActivities.map(item=><button key={item.id} onClick={()=>finish(()=>props.onOpen(item.app))}>{item.icon}<span><strong>{item.title}</strong><small>{item.detail}</small></span><b>{item.time}</b></button>)}{music.playing&&music.current&&<button onClick={()=>finish(props.onUtilities)}><span className="qv-live-music"><Music2 size={23}/></span><span><strong>{music.current.title}</strong><small>Đang phát nhạc · {music.current.artist}</small></span><b>Đang phát</b></button>}{life.values.pantry.os?.timer.running&&<button onClick={()=>finish(()=>props.onOpen('meal'))}><span className="qv-live-music"><UtensilsCrossed size={22}/></span><span><strong>{life.values.pantry.os.timer.end>at?'Hẹn giờ trong bếp':'Hẹn giờ đã kết thúc'}</strong><small>{life.values.pantry.os.timer.end>at?'Đang chạy từ Ăn uống':'Đã tới mốc hẹn trong Ăn uống'}</small></span><b>{Math.max(0,Math.ceil((life.values.pantry.os.timer.end-at)/1000/60))} phút</b></button>}</div></section>}
       <section className="qv-section qv-areas" aria-labelledby="qv-areas-title">
-        <div className="qv-section-head"><h3 id="qv-areas-title">Các góc sống</h3><span className="qv-section-hint">Chạm để xem từng ứng dụng</span></div>
-        <BentoToday tiles={areas} label="Các góc sống" tileHeight={120}/>
+        <div className="qv-section-head"><h3 id="qv-areas-title">Các góc sống</h3><button type="button" aria-haspopup="dialog" onClick={()=>setCustomizing(true)}><SlidersHorizontal size={16} aria-hidden="true"/>Tuỳ chỉnh</button></div>
+        {areas.length>0?<BentoToday tiles={areas} label="Các góc sống" tileHeight={120}/>:<p className="qv-clear"><strong>Bạn đang ẩn mọi góc sống</strong><span>Chạm Tuỳ chỉnh để chọn lại góc muốn xem.</span></p>}
+        {hiddenCount>0&&areas.length>0&&<p className="qv-areas-note">Đang ẩn {hiddenCount} góc. Chạm Tuỳ chỉnh để hiện lại.</p>}
+        {layoutError&&<p className="qv-areas-note" role="alert">{layoutError}</p>}
       </section>
       <section className="qv-capture"><span><FileText size={24}/></span><div><strong>Cất một điều khỏi đầu</strong><small>{overview.notes.length} ghi chú đang được giữ</small></div><button aria-label="Ghi nhanh một điều cần nhớ" onClick={()=>finish(props.onCapture)}><Plus size={21}/></button></section>
       <section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn</h3><button className="tv-text-button" onClick={()=>finish(props.onLibrary)}>Tất cả ứng dụng</button></div>{!props.quickApps.length&&<p className="tv-helper">Chọn các ứng dụng thường dùng để ghim vào Bộ nhanh.</p>}<div className="tv-quick-apps">{props.quickApps.map(app=><button key={app.id} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.icon}<span>{app.name}</span></button>)}</div></section>
       <button className="tv-help-link" onClick={()=>finish(()=>props.onOpen('incident'))}><ShieldAlert size={19}/><span>Có sự cố cần xử lý?<strong>Mở Sự Cố</strong></span></button>
     </div>
+    {customizing&&<QuickViewCustomize areas={AREA_KEYS.map(key=>({key,title:groupByKey.get(key)!.title,...lookFor(key)}))} layout={layout} space={layoutSpace} onChange={saveLayout} onClose={()=>setCustomizing(false)}/>}
     {groupPanel&&<CommunityGroups initialGroupId={groupPanel.id} onClose={()=>setGroupPanel(null)} onChange={activity.refresh}/>}
     {preferences&&<LifeDialog title="Trạng thái hoạt động" onClose={()=>setPreferences(false)} initialFocus="panel"><div className="ex-dialog"><p>Bạn bè đã kết nối và các nhóm bạn tham gia có thể thấy bạn đang hoạt động khi đang sử dụng ứng dụng.</p><label className="tv-presence-setting"><span>Hiển thị trạng thái hoạt động</span><input type="checkbox" role="switch" disabled={savingPreference} checked={!!social?.profile?.show_activity} onChange={event=>void updatePreference(event.target.checked)}/></label><p className="ex-caption">Có thể ẩn trạng thái của bạn bất cứ lúc nào.</p>{preferenceError&&<p className="ex-notice ex-error" role="alert">{preferenceError}</p>}<button className="ex-primary ex-full" onClick={()=>setPreferences(false)}>Xong</button></div></LifeDialog>}
   </div>;

@@ -1576,6 +1576,17 @@ export function normalizeSplitSettle(_id: string, day: string | null, data: unkn
   return from && to && amount !== null && from.toLocaleLowerCase('vi') !== to.toLocaleLowerCase('vi') ? { groupId: data.groupId, from, to, amount } : null;
 }
 
+// Xem nhanh: cách ghim, ẩn và sắp xếp Các góc sống. Một mục duy nhất; khoá lạ (góc đã đổi tên) được giữ để app bỏ qua.
+export const QUICK_LAYOUT_ID = /^layout$/;
+export type QuickLayout = { order: string[]; pinned: string[]; hidden: string[] };
+const areaKeys = (value: unknown) => Array.isArray(value)
+  ? [...new Set(value.filter((key): key is string => typeof key === 'string' && /^[a-z]{2,16}$/.test(key)))].slice(0, 24) : null;
+export function normalizeQuickLayout(_id: string, day: string | null, data: unknown): QuickLayout | null {
+  if (day !== null || !obj(data)) return null;
+  const order = areaKeys(data.order), pinned = areaKeys(data.pinned), hidden = areaKeys(data.hidden);
+  return order && pinned && hidden ? { order, pinned, hidden } : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1792,6 +1803,9 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       fix: { idPattern: FIX_STATE_ID, maxItems: 300, maxBytes: 240, normalize: normalizeFixState },
       slip: { idPattern: SLIP_STATE_ID, maxItems: 200, maxBytes: 9000, normalize: normalizeSlipState },
     },
+  },
+  quickview: {
+    kinds: { layout: { idPattern: QUICK_LAYOUT_ID, maxItems: 1, maxBytes: 900, normalize: normalizeQuickLayout } },
   },
   habits: {
     kinds: {
