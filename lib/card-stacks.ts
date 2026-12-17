@@ -64,8 +64,9 @@ export function stampSeed(day: string) {
 
 // Lưới bento (cards.bento-expand): chưa chọn thì hai cột, ô lẻ cuối trải hết bề ngang.
 // Chọn một ô thì ô đó thành ô lớn ở trên (cao theo nội dung), các ô khác thu thành dải ô nhỏ ở dưới, giữ nguyên thứ tự.
+// Nhiều ô (như 9 góc sống của Xem nhanh) thì dải xuống hàng, tối đa `perRow` ô mỗi hàng để ô nhỏ vẫn đủ rộng để chạm.
 export type BentoFrame = { x: number; y: number; w: number; h: number };
-export function bentoLayout(count: number, selected: number | null, width: number, heroHeight: number, gap = 10, tile = 112, strip = 62) {
+export function bentoLayout(count: number, selected: number | null, width: number, heroHeight: number, gap = 10, tile = 112, strip = 62, perRow = 4) {
   const half = (width - gap) / 2;
   if (selected === null || selected < 0 || selected >= count) {
     const frames: BentoFrame[] = Array.from({ length: count }, (_, i) => {
@@ -75,9 +76,10 @@ export function bentoLayout(count: number, selected: number | null, width: numbe
     return { frames, height: count ? Math.ceil(count / 2) * (tile + gap) - gap : 0 };
   }
   const others = Array.from({ length: count }, (_, i) => i).filter(i => i !== selected);
-  const w = others.length ? (width - gap * (others.length - 1)) / others.length : 0;
+  const columns = Math.max(1, Math.min(others.length, perRow)), rows = Math.ceil(others.length / columns);
+  const w = others.length ? (width - gap * (columns - 1)) / columns : 0;
   const frames: BentoFrame[] = [];
   frames[selected] = { x: 0, y: 0, w: width, h: heroHeight };
-  others.forEach((index, slot) => { frames[index] = { x: slot * (w + gap), y: heroHeight + gap, w, h: strip }; });
-  return { frames, height: others.length ? heroHeight + gap + strip : heroHeight };
+  others.forEach((index, slot) => { frames[index] = { x: (slot % columns) * (w + gap), y: heroHeight + gap + Math.floor(slot / columns) * (strip + gap), w, h: strip }; });
+  return { frames, height: others.length ? heroHeight + gap + rows * strip + (rows - 1) * gap : heroHeight };
 }

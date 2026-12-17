@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { quickSummary, whenText } from '../lib/quick-summary.ts';
+import { ATTENTION_VISIBLE, areaLine, quickAttention, shortWhen, statLine } from '../lib/quick-attention.ts';
+import { APP_LIBRARY_GROUPS } from '../lib/app-library.ts';
 import { checkLifeChange } from '../lib/life-spaces.ts';
 import { emptyPacking, emptyWriting, emptyHome, emptyReading } from '../lib/life-tools.ts';
 import { emptyShopping, emptyFinance, emptyDiary, emptyPantry } from '../lib/everyday.ts';
@@ -187,12 +189,107 @@ test('Xem nhanh uses the current names, drops the app count and opens due items 
   const page = await readFile(new URL('../app/page.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(view, /Nhịp ngày<\/button>|appCatalog\.length\} ứng dụng/);
   assert.match(view, /props\.onOpen\('today'\)\)\}>Hôm nay<\/button>/);
-  assert.match(view, /const alertLimit=overview\.priority\?4:5/);
-  assert.match(view, /'Xem thêm '\+\(summary\.alerts\.length-alertLimit\)\+' mục'/);
+  assert.match(view, /attentionShown=allAttention\?attention:attention\.slice\(0,ATTENTION_VISIBLE\)/);
+  assert.match(view, /'Xem thêm '\+\(attention\.length-ATTENTION_VISIBLE\)\+' mục'/);
   assert.match(view, /useWeatherCity\(life\.values\.clothing\?\.cityId\)/);
   assert.match(view, /quickSummary\(life\.values,props\.items,at,\{\.\.\.sources\.extras,schedule:overview\.schedule\}\)/);
   assert.match(page, /onOpen=\{\(id,view\)=>\{if\(view&&openLifeLink\(id,view\)\)return;/);
   assert.match(page, /else if\(!openLifeLink\(action\.appId as string,action\.kind\)\)openMiniApp/);
   const utilities = await readFile(new URL('../components/home-utilities.tsx', import.meta.url), 'utf8');
   assert.match(utilities, /useWeatherCity\(life\.values\.clothing\?\.cityId\)/);
+});
+
+// Đợt 2: một danh sách Cần để ý, các góc sống theo nhóm của Thư viện ứng dụng.
+const DAY_AT=(day,time)=>Date.parse(`${day}T${time}:00+07:00`);
+const apps={calendar:'Lịch',tasks:'Việc',money:'Ví',health:'Sức khoẻ',people:'Liên lạc'};
+const attentionInput=()=>({
+  today:'2026-12-17',
+  schedule:[
+    {id:'old',title:'Mua thuốc dị ứng',occurrence:'2026-12-15',at:DAY_AT('2026-12-15','08:00'),due:true},
+    {id:'gym',title:'Tập thể dục',occurrence:'2026-12-17',at:DAY_AT('2026-12-17','06:30'),due:true},
+    {id:'meet',title:'Họp nhóm',occurrence:'2026-12-17',at:DAY_AT('2026-12-17','19:30'),due:false},
+    {id:'later',title:'Ngày mai mới nhắc',occurrence:'2026-12-18',at:DAY_AT('2026-12-18','09:00'),due:false},
+  ],
+  tasks:[{id:'t1',text:'Nộp hồ sơ',dueOn:'2026-12-16'},{id:'t2',text:'Gọi chủ nhà',dueOn:'2026-12-17'},{id:'t3',text:'Mai mới làm',dueOn:'2026-12-18'},{id:'t4',text:'Không hạn'}],
+  running:[{template:{id:'move',title:'Chuyển nhà',kind:'checklist'},run:{id:'r1',title:'Chuyển trọ tháng 12'},progress:{done:3,total:8}}],
+  alerts:[
+    {id:'payments:soon',app:'money',title:'1 khoản chi sắp tới',detail:'Internet · 230.000 ₫',view:'wallet:recurring',days:1,when:'Ngày mai'},
+    {id:'health:doses',app:'health',title:'Còn 2 liều thuốc hôm nay',detail:'Sổ sức khoẻ',view:'health:records',days:0,when:'Hôm nay'},
+    {id:'people:date',app:'people',title:'Sinh nhật Linh',detail:'tròn 26 tuổi',days:3,when:'Còn 3 ngày'},
+  ],
+  appName:id=>apps[id]||'',
+});
+
+test('Cần để ý puts the oldest first, then today in a fixed order, then the coming days', () => {
+  const rows = quickAttention(attentionInput());
+  assert.deepEqual(rows.map(r => [r.kind, r.when, r.title]), [
+    ['reminder', 'Quá 2 ngày', 'Mua thuốc dị ứng'],
+    ['task', 'Quá 1 ngày', 'Nộp hồ sơ'],
+    ['reminder', '06:30', 'Tập thể dục'],
+    ['task', 'Hôm nay', 'Gọi chủ nhà'],
+    ['checklist', 'Đang dở', 'Chuyển trọ tháng 12'],
+    ['alert', 'Hôm nay', 'Còn 2 liều thuốc hôm nay'],
+    ['reminder', '19:30', 'Họp nhóm'],
+    ['alert', 'Ngày mai', '1 khoản chi sắp tới'],
+    ['alert', '3 ngày', 'Sinh nhật Linh'],
+  ]);
+  const by = Object.fromEntries(rows.map(r => [r.ref, r]));
+  assert.equal(by.old.sub, 'Lời nhắc · từ 15/12'); assert.equal(by.old.tone, 'late');
+  assert.equal(by.gym.sub, 'Lời nhắc · đã đến giờ'); assert.equal(by.gym.tone, 'now');
+  assert.equal(by.meet.sub, 'Lời nhắc · sắp tới'); assert.equal(by.meet.tone, 'calm');
+  assert.equal(by.t1.sub, 'Việc · hạn 16/12'); assert.equal(by.t2.sub, 'Việc · hạn hôm nay');
+  assert.equal(by.move.sub, 'Checklist · 3/8 mục'); assert.equal(by.move.app, 'today');
+  // Mốc từ ứng dụng mở đúng chỗ và nói rõ ứng dụng nào.
+  assert.deepEqual([by['payments:soon'].sub, by['payments:soon'].view, by['payments:soon'].tone], ['Ví · Internet · 230.000 ₫', 'wallet:recurring', 'soon']);
+  assert.equal(rows.some(r => r.ref === 'later' || r.ref === 't3' || r.ref === 't4'), false, 'không kéo việc của ngày mai vào');
+  assert.equal(ATTENTION_VISIBLE, 5);
+  assert.deepEqual([-3, 0, 1, 6].map(shortWhen), ['Quá 3 ngày', 'Hôm nay', 'Ngày mai', '6 ngày']);
+});
+
+test('Cần để ý keeps at most three tasks and two open checklists, and stays empty when nothing is due', () => {
+  const input = attentionInput();
+  input.tasks = Array.from({ length: 5 }, (_, i) => ({ id: 'x' + i, text: 'Việc ' + i, dueOn: '2026-12-1' + (2 + i) }));
+  input.running = Array.from({ length: 4 }, (_, i) => ({ template: { id: 'c' + i, title: 'Mẫu ' + i, kind: i ? 'checklist' : 'survey' }, run: { id: 'r' + i }, progress: { done: 1, total: 4 } }));
+  const rows = quickAttention(input);
+  assert.equal(rows.filter(r => r.kind === 'task').length, 3);
+  assert.deepEqual(rows.filter(r => r.kind === 'checklist').map(r => [r.title, r.sub]), [['Mẫu 0', 'Khảo sát · 1/4 câu'], ['Mẫu 1', 'Checklist · 1/4 mục']]);
+  assert.deepEqual(quickAttention({ today: '2026-12-17', schedule: [], tasks: [], running: [], alerts: [], appName: () => '' }), []);
+});
+
+test('each life corner shows the first app with something going on, in plain words', () => {
+  assert.equal(statLine({ value: '2', label: 'khoản tới hạn trong 3 ngày', detail: '' }), '2 khoản tới hạn trong 3 ngày');
+  assert.equal(statLine({ value: '0/2', label: 'liều thuốc đã uống hôm nay', detail: '' }), '0/2 liều thuốc đã uống hôm nay');
+  assert.equal(statLine({ value: 'Bình yên', label: 'cảm xúc hôm nay', detail: '' }), 'Bình yên · cảm xúc hôm nay');
+  assert.equal(statLine({ value: '—', label: 'đang mở dữ liệu', detail: '' }), 'Đang mở dữ liệu');
+  const stats = { money: { value: '0', label: 'khoản tới hạn', detail: '' }, shopping: { value: '3', label: 'món chưa mua', detail: '' }, pausebuy: { value: '1', label: 'món đang cân nhắc', detail: '', active: true } };
+  assert.equal(areaLine(['money', 'shopping', 'pausebuy'], stats, 'Chi tiêu có tính toán'), '1 món đang cân nhắc');
+  delete stats.pausebuy.active;
+  assert.equal(areaLine(['money', 'shopping', 'pausebuy'], stats, 'Chi tiêu có tính toán'), '3 món chưa mua');
+  assert.equal(areaLine(['fixes', 'incident'], { fixes: { value: '—', label: 'đang mở dữ liệu', detail: '' } }, 'Trục trặc nhỏ, việc cần ngay'), 'Trục trặc nhỏ, việc cần ngay');
+});
+
+test('Xem nhanh đợt 2: one short page in the app palette, every app reachable from its life corner', async () => {
+  const view = await readFile(new URL('../components/today-view.tsx', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../app/today-view.css', import.meta.url), 'utf8');
+  // Các góc sống: đúng 9 nhóm của Thư viện ứng dụng, mỗi ứng dụng một dòng.
+  assert.equal(APP_LIBRARY_GROUPS.length, 9);
+  assert.match(view, /const areas:TodayTile\[\]=APP_LIBRARY_GROUPS\.map\(/);
+  assert.match(view, /<BentoToday tiles=\{areas\} label="Các góc sống" tileHeight=\{120\}\/>/);
+  assert.match(view, /onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
+  assert.match(view, /\{ids\.includes\('explore'\)&&socialRows\}/);
+  // Đầu trang: thời tiết mở Tiện ích (nơi đổi thành phố), đồng bộ mở Tài khoản, Cò Vàng trên thanh đầu.
+  assert.match(view, /className="qv-chip" onClick=\{\(\)=>finish\(props\.onUtilities\)\}/);
+  assert.match(view, /void account\.navigate\(account\.isMember\?'account':'login'\)/);
+  assert.match(view, /aria-label="Nhờ trợ lý Cò Vàng"/);
+  // Phần cũ đã gỡ: thẻ tối tổng quan, lưới mạng xã hội lớn, gợi ý món, thẻ checklist kiểu giấy.
+  assert.doesNotMatch(view, /qv-overview|tv-social|RECIPES|tv-checklist|qv-app-grid|setExpanded/);
+  for (const name of ['qv-overview', 'tv-social-grid', 'tv-meal-card', 'tv-checklist-card', 'qv-app-card', 'tv-priority']) assert.equal(css.includes('.' + name), false, name);
+  // Cùng bảng màu với ứng dụng, có màu tối riêng, không chữ in hoa, không giấy kẻ dòng.
+  assert.match(css, /--tv-ink:var\(--ink\);--tv-muted:color-mix\(in srgb,var\(--ink-secondary\) 82%,var\(--ink\)\)/);
+  assert.match(css, /--life-surface:var\(--app-surface\)/);
+  assert.match(css, /:is\(\.iphone-shell\[data-theme="dark"\],html\[data-theme="dark"\] \.iphone-shell\) \.today-hub-overlay \{ --qv-late-bg:/);
+  assert.doesNotMatch(css, /uppercase|repeating-linear-gradient|letter-spacing:\.0[4-9]em;[^}]*font-size:1[0-2]px/);
+  for (const gate of ['@media(prefers-reduced-motion:reduce) { .today-hub-overlay', 'html[data-reduce-motion="true"] :is(.today-hub-overlay']) assert.ok(css.includes(gate), gate);
+  // Nút chạm tối thiểu 44px.
+  for (const rule of ['.tv-icon {', '.qv-chip {', '.qv-attention-more {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*(?:height:44px|min-height:44px)/, rule);
 });

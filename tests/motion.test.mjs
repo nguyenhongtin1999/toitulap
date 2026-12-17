@@ -212,6 +212,20 @@ test('Lưới bento: hai cột, ô lẻ trải ngang; chọn một ô thì ô đ
   assert.deepEqual(two.frames[0], { x: 0, y: 210, w: 350, h: 62 }); assert.equal(two.height, 272);
 });
 
+test('Lưới bento nhiều ô (9 góc sống của Xem nhanh): dải ô nhỏ xuống hàng, mỗi hàng tối đa 4 ô', () => {
+  const grid = bentoLayout(9, null, 378, 0, 10, 120);
+  assert.equal(grid.height, 5 * 130 - 10);
+  assert.deepEqual(grid.frames[8], { x: 0, y: 520, w: 378, h: 120 }, 'ô thứ chín trải hết bề ngang');
+  const pick = bentoLayout(9, 4, 378, 300);
+  assert.deepEqual(pick.frames[4], { x: 0, y: 0, w: 378, h: 300 });
+  const rest = [0, 1, 2, 3, 5, 6, 7, 8].map(i => pick.frames[i]);
+  assert.deepEqual(rest.map(f => [f.x, f.y]), [[0, 310], [97, 310], [194, 310], [291, 310], [0, 382], [97, 382], [194, 382], [291, 382]]);
+  assert.ok(rest.every(f => f.w === 87 && f.h === 62), 'ô nhỏ đủ rộng để chạm');
+  assert.equal(pick.height, 300 + 10 + 62 * 2 + 10);
+  // Bốn ô trở xuống vẫn nằm một hàng như các góc Hôm nay.
+  assert.deepEqual(bentoLayout(5, 0, 350, 240).frames.slice(1).map(f => f.y), [250, 250, 250, 250]);
+});
+
 test('Đợt 4: Gỡ rối thành thẻ accordion, các góc Hôm nay thành lưới bento', () => {
   const ex = src('components/motion-expand.tsx'), css = src('app/motion-expand.css');
   assert.match(ex, /MIT, © 2026 Feiyu \(Alan\) Chang/); assert.match(css, /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
