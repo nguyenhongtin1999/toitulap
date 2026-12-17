@@ -31,6 +31,11 @@ const SCREENS={
   roommate:moduleLoader(()=>import("../components/roommate-workspace")),
   lifeTools:moduleLoader(()=>import("../components/life-tools")),
   mentalMath:moduleLoader(()=>import("../components/mental-math")),
+  // Đợt 3: thẻ Hôm nay của bốn ứng dụng này nằm ở *-today.tsx, nên màn ứng dụng tải riêng được.
+  progress:moduleLoader(()=>import("../components/progress-workspace")),
+  reflect:moduleLoader(()=>import("../components/reflect-workspace")),
+  growth:moduleLoader(()=>import("../components/growth-workspace")),
+  people:moduleLoader(()=>import("../components/people-workspace")),
 };
 type Screens=typeof SCREENS;
 type ScreenModule<K extends keyof Screens>=Awaited<ReturnType<Screens[K]["load"]>>;
@@ -98,3 +103,7 @@ export const PackingWorkspace=lazyScreen("lifeTools",screen=>screen.PackingWorks
 export const WritingWorkspace=lazyScreen("lifeTools",screen=>screen.WritingWorkspace,"message");
 export const HomecareWorkspace=lazyScreen("lifeTools",screen=>screen.HomecareWorkspace,"homecare");
 export const MentalMath=lazyScreen("mentalMath",screen=>screen.MentalMath);
+export const ProgressWorkspace=lazyScreen("progress",screen=>screen.ProgressWorkspace);
+export const ReflectWorkspace=lazyScreen("reflect",screen=>screen.ReflectWorkspace);
+export const GrowthWorkspace=lazyScreen("growth",screen=>screen.GrowthWorkspace);
+export const PeopleWorkspace=lazyScreen("people",screen=>screen.PeopleWorkspace);

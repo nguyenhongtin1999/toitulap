@@ -41,10 +41,6 @@ import {useLaundryEditorial} from "../components/use-laundry-editorial";
 import {DEFAULT_LAUNDRY_EDITORIAL, LAUNDRY_EDITORIAL_ID, LAUNDRY_EDITORIAL_SAVED_ID, LAUNDRY_EDITORIAL_SOURCE} from "../lib/laundry-editorial";
 import {laundryRemainingSeconds,laundryRestartSeconds,validLaundryMinutes} from '../lib/laundry-tools';
 import {type PetExitGuard} from "../components/pet-workspace";
-import {PeopleWorkspace} from "../components/people-workspace";
-import {GrowthWorkspace} from "../components/growth-workspace";
-import {ReflectWorkspace} from "../components/reflect-workspace";
-import {ProgressWorkspace} from "../components/progress-workspace";
 import { MotionTouch } from "../components/motion-touch";
 import {openHealthTab} from "../components/health-records";
 import {openHomeBookTab} from "../components/home-book";
@@ -144,7 +140,7 @@ import { DEFAULT_HOME_APPS, HOME_APPS_KEY, restoreHomeApps } from "../lib/home-a
 import { HomeChecklist } from "../components/home-checklist";
 import { SurveyContext } from "../components/checklist-surveys";
 // Gói nhẹ hơn, đợt 2: màn của từng ứng dụng tải riêng, dùng y như màn gốc (xem app/app-screens.tsx).
-import {ClothingWorkspace,ExploreWorkspace,FocusWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PetWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
+import {ClothingWorkspace,ExploreWorkspace,FocusWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
 import type { ExploreLaunch } from "../components/home-explore";
 import { TodayView } from "../components/today-view";
 import { CommunityActivityTracker } from "../components/community-activity";

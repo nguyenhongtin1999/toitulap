@@ -37,7 +37,9 @@ function staticGraph(entry) {
   return {files: new Set([...files].map(file => relative(ROOT, file))), packages};
 }
 
-const APP_SCREEN_FILES = ['task-hub', 'wallet-workspace', 'pantry-workspace', 'task-board', 'clothing-workspace', 'house-workspace', 'health-workspace', 'wellbeing-workspace', 'laundry-workspace', 'papers-workspace', 'shopping-workspace', 'habit-workspace', 'transport-workspace', 'moving-workspace', 'pet-workspace', 'explore-workspace', 'focus-workspace', 'pause-buy-workspace', 'roommate-workspace', 'life-tools', 'mental-math'].map(name => `components/${name}.tsx`);
+const APP_SCREEN_FILES = ['task-hub', 'wallet-workspace', 'pantry-workspace', 'task-board', 'clothing-workspace', 'house-workspace', 'health-workspace', 'wellbeing-workspace', 'laundry-workspace', 'papers-workspace', 'shopping-workspace', 'habit-workspace', 'transport-workspace', 'moving-workspace', 'pet-workspace', 'explore-workspace', 'focus-workspace', 'pause-buy-workspace', 'roommate-workspace', 'life-tools', 'mental-math',
+  // Đợt 3: thẻ Hôm nay của bốn ứng dụng này đã sang *-today.tsx.
+  'progress-workspace', 'reflect-workspace', 'growth-workspace', 'people-workspace'].map(name => `components/${name}.tsx`);
 const LAZY_FILES = [
   'components/fixes-workspace.tsx', 'lib/quick-fixes.ts', 'content/quick-fixes.ts', 'content/fix-slips.ts', 'lib/fix-tools.ts',
   'components/incident-guided-detail.tsx', 'components/incident-detail-page.tsx', 'components/lost-prep.tsx',
@@ -132,6 +134,19 @@ test('Đợt 2: tên trên màn chờ lấy từ danh bạ ứng dụng', async 
   const {MINI_APP_DIRECTORY} = await import('../content/mini-app-directory.ts');
   const screens = read('app/app-screens.tsx');
   const ids = [...screens.matchAll(/lazyScreen\("(\w+)",screen=>screen\.\w+(?:,"(\w+)")?\)/g)].map(([, key, app]) => app || key);
-  assert.equal(ids.length, 23);
+  assert.equal(ids.length, 27);
   for (const id of ids.filter(id => id !== 'lifeTools')) assert.ok(MINI_APP_DIRECTORY.some(app => app.id === id && app.shortTitle), id);
+});
+
+test('Đợt 3: thẻ Hôm nay của Điểm Tự Lập, Ký ức & bài học, Học & mục tiêu, Giữ liên lạc nằm ở tệp riêng trong gói chính', () => {
+  const today = read('components/today-life-cards.tsx');
+  for (const [hook, file] of [['usePeopleTodayTile', 'people-today'], ['useGrowthTodayTile', 'growth-today'], ['useReflectTodayTile', 'reflect-today'], ['SelfScoreTodayCard', 'progress-today']]) {
+    assert.match(today, new RegExp(`import \\{ ${hook} \\} from '\\./${file}';`), hook);
+    assert.match(read(`components/${file}.tsx`), new RegExp(`export function ${hook}\\(`), hook);
+  }
+  // Màn Điểm Tự Lập dùng lại phần tính điểm của thẻ, không chép hai nơi.
+  assert.match(read('components/progress-workspace.tsx'), /import \{ Ring, shortDate, useScoreBooks, useScoreCardShown \} from '\.\/progress-today';/);
+  for (const file of ['people', 'growth', 'reflect']) assert.doesNotMatch(read(`components/${file}-workspace.tsx`), /TodayTileCard/, file);
+  const graph = staticGraph('web-pages/main.tsx');
+  for (const file of ['progress-today', 'people-today', 'growth-today', 'reflect-today']) assert.ok(graph.files.has(`components/${file}.tsx`), file + ' vẫn trong gói chính');
 });

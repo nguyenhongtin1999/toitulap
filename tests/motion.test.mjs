@@ -235,13 +235,14 @@ test('Đợt 4: Gỡ rối thành thẻ accordion, các góc Hôm nay thành lư
   assert.match(today, /\{corners\.length > 1 \? <BentoToday tiles=\{corners\} \/> : corners\.map\(tile => <TodayTileCard key=\{tile\.id\} tile=\{tile\} \/>\)\}/);
   for (const [file, hook, guard] of [
     ['components/health-records.tsx', 'useHealthTodayTile', /if \(!health\.ready \|\| \(!view\.total && !view\.visits\.length\)\) return null;/],
-    ['components/people-workspace.tsx', 'usePeopleTodayTile', /if \(!space\.ready \|\| \(!view\.dates\.length && !view\.people\.length\)\) return null;/],
-    ['components/growth-workspace.tsx', 'useGrowthTodayTile', /if \(!learning\.ready \|\| !goals\.ready \|\| \(!view\.due && !view\.challenges\.length && !view\.reading\)\) return null;/],
-    ['components/reflect-workspace.tsx', 'useReflectTodayTile', /if \(!rows\.length\) return null;/],
+    // Thẻ Hôm nay của các ứng dụng này nằm ở *-today.tsx để màn ứng dụng tải riêng.
+    ['components/people-today.tsx', 'usePeopleTodayTile', /if \(!space\.ready \|\| \(!view\.dates\.length && !view\.people\.length\)\) return null;/],
+    ['components/growth-today.tsx', 'useGrowthTodayTile', /if \(!learning\.ready \|\| !goals\.ready \|\| \(!view\.due && !view\.challenges\.length && !view\.reading\)\) return null;/],
+    ['components/reflect-today.tsx', 'useReflectTodayTile', /if \(!rows\.length\) return null;/],
   ]) { const code = src(file); assert.match(code, new RegExp(`export function ${hook}\\(`), hook); assert.match(code, guard, hook); assert.match(today, new RegExp(`${hook}\\(today`), hook); }
   // Các thao tác cũ trong thẻ vẫn còn: uống thuốc, điểm danh thử thách.
   assert.match(src('components/health-records.tsx'), /health\.apply\(\[toggleDose\(row, today\)\]\)/);
-  assert.match(src('components/growth-workspace.tsx'), /goals\.apply\(\[toggleCheckin\(c\.id, c\.challenge, today\)\]\)/);
+  assert.match(src('components/growth-today.tsx'), /goals\.apply\(\[toggleCheckin\(c\.id, c\.challenge, today\)\]\)/);
 });
 
 test('Widget và thẻ Motionary có bản sáng: giao diện sáng nền giấy chữ mực, giao diện tối giữ kiểu Signature', () => {
