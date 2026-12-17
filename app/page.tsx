@@ -91,6 +91,11 @@ import type {ChecklistLaunch,ChecklistLocation} from "../lib/checklist-navigatio
 import {backAppNavigation,createAppNavigation,exitAppNavigation,hasAppBackDestination,openAppNavigation,shouldUseInternalAppBack,type AppNavigation,type AppRoute} from "../lib/app-navigation";
 import {SmartStart,type SmartStartState} from "../components/smart-start";
 import {CoachHistoryPanel} from "../components/coach-history-panel";
+import {CoachMoreMenu} from "../components/coach-more-menu";
+import {CoachCleanupSheet,CoachDataUseSheet,CoachNewsSheet,CoachNoticesSheet,CoachTipsSheet,CoachTodaySheet,CoachVoiceSheet,type CoachTodaySummary,type CoachVoiceSettings} from "../components/coach-more-sheets";
+import {CoachTour} from "../components/coach-tour";
+import {COACH_NEWS_ID,COACH_NEWS_KEY,COACH_NOTICE_KEY,COACH_VOICE_KEY,COACH_VOICE_LANGS,coachDataUse,coachNewsUnseen,coachNoticeCount,coachNotices,coachNoticeSettings,coachPreviousConversation,coachSpeechText,coachTodaySummary,coachVoiceSettings} from "../lib/coach-more.mjs";
+import {speakCoach,stopCoachSpeech} from "../lib/coach-speech";
 import {CoachWorkspace,CoachAttachmentCard,CoachQuickChip,type CoachWorkspaceView,type CoachAnswerLength,type CoachQuickToolId} from "../components/coach-workspace";
 import {coachQuickRequest,coachQuickTool} from "../lib/coach-quick-tools.mjs";
 import {coachAttachableRecords,coachAttachmentQuestion,coachAttachmentReply,coachAttachToolTitle,coachThreadAttachments} from "../lib/coach-attachments.mjs";
@@ -107,10 +112,10 @@ import {validAssistantAction} from "../lib/assistant-protocol.mjs";
 import {resolveAssistantLaunch} from "../lib/assistant-navigation.mjs";
 import {assistantFollowUpKind,assistantMessageBranch,assistantRecordSelection,assistantThreadContext} from "../lib/assistant-conversation.mjs";
 import type {AssistantAction,AssistantMessage,AssistantPreferences} from "../lib/assistant-types";
-import {prepareQuickAction} from "../lib/quick-start.mjs";
+import {prepareQuickAction,vietnamNow} from "../lib/quick-start.mjs";
 import {coachDefaultMode} from "../lib/coach-mode-guide.mjs";
-import {clearCoachHistory,coachConversationText,coachHistoryText,oldCoachConversations,pinCoachConversation,removeOldCoachConversations,renameCoachConversation} from "../lib/coach-history.mjs";
-import {appendCoachTurn,replaceCoachTurn,toggleCoachLike,COACH_HISTORY_KEY,COACH_HISTORY_LIMIT,COACH_HISTORY_MAX_CHARS,COACH_WELCOME,openChecklistChat,removeCoachConversation,restoreCoachHistory,validCoachHistoryRecord} from "../lib/coach-history.mjs";
+import {clearCoachHistory,coachConversationText,coachHistoryText,coachThreadTitle,oldCoachConversations,pinCoachConversation,removeOldCoachConversations,renameCoachConversation} from "../lib/coach-history.mjs";
+import {appendCoachTurn,replaceCoachTurn,toggleCoachLike,COACH_HISTORY_KEY,COACH_HISTORY_LIMIT,COACH_HISTORY_MAX_CHARS,COACH_WELCOME,openChecklistChat,removeCoachConversation,restoreCoachHistory,validCoachHistoryRecord,coachHistoryAtStart,coachReturnedAfterAway} from "../lib/coach-history.mjs";
 import type {ChecklistChatAttachment} from "../lib/checklist-chat";
 import {coachHistoryItems as buildCoachHistoryItems} from "../lib/coach-history-view.mjs";
 import {createCoachDictationSession} from "../lib/coach-dictation.mjs";
@@ -392,6 +397,8 @@ type OSNotification = {
   Icon: LucideIcon;
   target: MiniAppId;
   ticketId?: string;
+  /** Thông báo của Cò Vàng: mở Tóm tắt hôm nay hoặc đúng cuộc đã ghim. */
+  coachAction?: {sheet?: "today"; threadId?: string};
 };
 
 type QuickCapture = PersonalTask;
@@ -1415,6 +1422,16 @@ function HomePage() {
   // Trò chuyện riêng tư: kept only in memory, never written to history or the account,
   // and answered without reading the user's data. Cleared when the user leaves Cò Vàng.
   const [coachPrivate,setCoachPrivate]=useState(false);
+  // Menu “…” của Trợ lý và các bảng con (mẫu 352, 354, 356, 359, 360, 362, 364, 384).
+  const [coachMoreOpen,setCoachMoreOpen]=useState(false);
+  const [coachSheet,setCoachSheet]=useState<null|"tips"|"notices"|"voice"|"news"|"today"|"data"|"cleanup">(null);
+  const [coachTourOn,setCoachTourOn]=useState(false);
+  const [coachNoticePrefs,setCoachNoticePrefs]=useState<Record<string,boolean>>(()=>coachNoticeSettings(null));
+  const [coachVoice,setCoachVoice]=useState<CoachVoiceSettings>(()=>coachVoiceSettings(null) as CoachVoiceSettings);
+  const [coachNewsSeen,setCoachNewsSeen]=useState<string>(COACH_NEWS_ID);
+  const [coachDataRequest,setCoachDataRequest]=useState(0);
+  const coachSendLatest=useRef<((value:string)=>void)|null>(null);
+  const coachSelectLatest=useRef<((id:string)=>void)|null>(null);
   const [coachAttached,setCoachAttached]=useState<AssistantAttachment[]>([]);
   const [coachQuick,setCoachQuick]=useState<CoachQuickToolId|null>(null);
   const [coachPrivateMessages,setCoachPrivateMessages]=useState<CoachMessage[]|null>(null);
@@ -1643,7 +1660,10 @@ function HomePage() {
         if (typeof tool.laundrySeconds === "number") setLaundrySeconds(Math.max(0, Math.min(14400, tool.laundrySeconds)));
         if (validLaundryMinutes(tool.laundryDurationMinutes)) setLaundryDurationMinutes(tool.laundryDurationMinutes);
       } catch { /* Keep useful defaults for an invalid legacy draft. */ }
-      setCoachHistory(restoreCoachHistory(appStorage.getItem(COACH_HISTORY_KEY),legacyCoachState,(appId:string)=>!!appById[appId as MiniAppId]) as CoachHistoryRecord);
+      // Mở ứng dụng: Trợ lý luôn bắt đầu ở màn bắt đầu; cuộc trò chuyện cũ nằm trong Lịch sử.
+      setCoachHistory(coachHistoryAtStart(restoreCoachHistory(appStorage.getItem(COACH_HISTORY_KEY),legacyCoachState,(appId:string)=>!!appById[appId as MiniAppId])) as CoachHistoryRecord);
+      // Cài đặt riêng của máy này cho menu “…” của Trợ lý (không vào tài khoản).
+      try{setCoachNoticePrefs(coachNoticeSettings(localStorage.getItem(COACH_NOTICE_KEY)));setCoachVoice(coachVoiceSettings(localStorage.getItem(COACH_VOICE_KEY)) as CoachVoiceSettings);setCoachNewsSeen(localStorage.getItem(COACH_NEWS_KEY)||"");}catch{/* Trình duyệt chặn bộ nhớ: dùng mặc định. */}
       setOnboardingOpen(!onboardingSeen && window.location.pathname !== "/tai-khoan");
       setHydrated(true);
     });
@@ -1869,7 +1889,14 @@ function HomePage() {
   };
   const nextPendingTask = tasks.find((task) => !completed.includes(task.id));
   const pendingQuickCaptures = quickCaptures.filter((item) => isActionable(item,localDay()));
+  // Mẫu 354: thông báo từ Cò Vàng, hiện trong mục Thông báo khi đến giờ (không phải thông báo đẩy).
+  const coachClock=vietnamNow(now);
+  const coachTasksOn=coachHistory.preferences?.plans!==false&&!(coachHistory.sourcesOff||[]).includes("tasks");
+  const coachTodayTaskCount=coachTasksOn?quickCaptures.filter(task=>task.promoted&&!task.done&&!task.deletedAt&&!task.archivedAt&&task.dueOn===coachClock.day).length:0;
+  const coachPinnedThread=[...coachHistory.conversations].filter(thread=>thread.pinnedAt).sort((a,b)=>(b.pinnedAt||0)-(a.pinnedAt||0))[0];
+  const coachNoticeList=coachNotices(coachNoticePrefs,{day:coachClock.day,time:coachClock.time,weekday:new Date(coachClock.day+"T00:00:00Z").getUTCDay(),todayTasks:coachTodayTaskCount,pinned:coachPinnedThread?{id:coachPinnedThread.id,title:coachThreadTitle(coachPinnedThread)}:null,summaryLine:coachTodayTaskCount?coachTodayTaskCount+" việc hẹn hôm nay · mở Tóm tắt hôm nay":""}) as {id:string;kind:string;group:NotificationGroup;title:string;note:string;time:string;threadId?:string}[];
   const allOSNotifications: OSNotification[] = [
+    ...coachNoticeList.map(item=>({id:item.id,group:item.group,title:item.title,note:item.note,time:item.time,tone:"yellow" as Tone,Icon:MessageCircle,target:"coach" as MiniAppId,coachAction:item.threadId?{threadId:item.threadId}:{sheet:"today" as const}})),
     ...dueReminders(life.values.diary.reminders,now).map((r:{id:string;title:string;time:string;occurrence:string})=>({id:`notify-personal-${r.id}-${r.occurrence}`,group:"Bây giờ" as const,title:r.title,note:"Lời nhắc bạn đã chọn · mở Lịch để đánh dấu đã xem",time:`${r.occurrence} · ${r.time}`,tone:"blue" as Tone,Icon:CalendarDays,target:"calendar" as MiniAppId})),
     ...(runningTicketId && runningTicketIncident ? [{ id: `notify-ticket-${runningTicketId}`, group: "Đang diễn ra" as const, title: `Đang xử lý: ${runningTicketIncident.title}`, note: `${incidentTickets[runningTicketId].completedSteps.length}/${runningTicketIncident.steps.length} bước bạn đánh dấu · ${incidentTickets[runningTicketId].checkpoint}`, time: "Bây giờ", tone: runningTicketIncident.tone, Icon: ShieldAlert, target: "incident" as MiniAppId, ticketId: runningTicketId }] : []),
     ...((flowTimer||laundryRunning) ? [{ id: "notify-laundry-live", group: "Đang diễn ra" as const, title: flowTimer&&laundrySeconds===0?"Kiểm tra máy trước khi lấy đồ":`Hẹn giờ giặt còn ${formatClock(laundrySeconds)}`, note: `${flowTimer?.name||laundryType} · hẹn giờ trong ứng dụng, không kết nối máy`, time: flowTimer&&laundrySeconds===0?"Chờ kiểm tra":"Đang chạy", tone: "violet" as Tone, Icon: Shirt, target: "laundry" as MiniAppId }] : []),
@@ -2123,12 +2150,15 @@ function HomePage() {
     }
     let recognition:SpeechRecognitionHandle;
     try{recognition=new Recognition();}catch{setToast("Chưa mở được micro. Bạn có thể nhập bằng bàn phím.");return;}
+    // Mẫu 360: nghe theo ngôn ngữ đã chọn; bật “Tự gửi khi ngừng nói” thì gửi luôn câu vừa nghe.
+    stopCoachSpeech();
+    const base=coachInput.trim();let heard="";
     const session=createCoachDictationSession(recognition,{
       // Câu cuối có thể đến ngay sau khi bạn chạm mic để dừng; phiên đã bị hủy (đổi cuộc trò chuyện) thì không còn gửi chữ.
-      onText:(transcript:string)=>{setCoachInput(current=>[current.trim(),transcript].filter(Boolean).join(" "));},
+      onText:(transcript:string)=>{heard=[heard,transcript].filter(Boolean).join(" ");setCoachInput(current=>[current.trim(),transcript].filter(Boolean).join(" "));},
       onError:()=>{if(speechRecognitionRef.current===session)setToast("Chưa nghe rõ. Bạn có thể nhập bằng bàn phím.");},
-      onEnd:()=>{if(speechRecognitionRef.current===session){setIsListening(false);speechRecognitionRef.current=null;}},
-    });
+      onEnd:()=>{if(speechRecognitionRef.current===session){setIsListening(false);speechRecognitionRef.current=null;if(coachVoice.autoSend&&heard)coachSendLatest.current?.([base,heard].filter(Boolean).join(" "));}},
+    },{lang:coachVoice.lang});
     speechRecognitionRef.current = session;
     setIsListening(true);
     session.start();
@@ -2151,6 +2181,7 @@ function HomePage() {
 
   const openNotification = (item: OSNotification) => {
     setNotificationRead((current) => current.includes(item.id) ? current : [...current, item.id]);
+    if(item.coachAction){openMiniApp("coach");if(item.coachAction.threadId)coachSelectLatest.current?.(item.coachAction.threadId);else if(item.coachAction.sheet)setCoachSheet(item.coachAction.sheet);return;}
     const ticketId = item.ticketId;
     if (ticketId&&incidentById[ticketId]) {
       openIncidentPlaybook(incidentById[ticketId],'ticket');
@@ -2492,6 +2523,22 @@ function HomePage() {
   const coachAttachables=useMemo(()=>activeApp==="coach"&&!coachPrivate&&!isLocked?coachAttachableRecords({values:life.values,tasks:quickCaptures,sources:coachContext.sources,today:coachContext.day}):undefined,[activeApp,coachPrivate,isLocked,life.values,quickCaptures,coachContext.sources,coachContext.day]);
   useEffect(()=>{setCoachPrivate(false);clearCoachPrivate();},[assistantOwner]);
 
+  // Vào lại ứng dụng sau khi chạy nền từ 15 phút: Trợ lý về màn bắt đầu như khi mở mới.
+  const coachHiddenAtRef=useRef<number|null>(null);
+  useEffect(()=>{
+    const onVisibility=()=>{
+      if(document.hidden){coachHiddenAtRef.current=Date.now();return;}
+      const hiddenAt=coachHiddenAtRef.current;coachHiddenAtRef.current=null;
+      if(hiddenAt===null||!coachReturnedAfterAway(hiddenAt,Date.now()))return;
+      setCoachHistory(current=>coachHistoryAtStart(current) as CoachHistoryRecord);
+      setCoachPrivate(false);clearCoachPrivate();setActiveQuickId(null);
+      coachShouldScrollRef.current=false;
+      coachScrollRef.current?.scrollTo({top:0,behavior:"instant"});
+    };
+    document.addEventListener('visibilitychange',onVisibility);
+    return()=>document.removeEventListener('visibilitychange',onVisibility);
+  },[]);
+
   const startNewCoachConversation = () => {
     if(coachPrivate){cancelCoachDictation();clearCoachPrivate();setCoachMode(coachDefault);setActiveQuickId(null);setCoachHistoryOpen(false);coachShouldScrollRef.current=false;setCoachWorkspaceReset(current=>current+1);coachScrollRef.current?.scrollTo({top:0,behavior:"instant"});window.setTimeout(()=>coachInputRef.current?.focus(),0);return;}
     if(coachHistory.conversations.length>=COACH_HISTORY_LIMIT) {setCoachHistoryOpen(true);setToast("Lịch sử đã đầy. Xóa bớt một cuộc trò chuyện để bắt đầu cuộc mới.");return;}
@@ -2532,9 +2579,48 @@ function HomePage() {
   const clearOldCoachThreads=()=>{const {history,removed}=removeOldCoachConversations(coachHistory,Date.now()) as {history:CoachHistoryRecord;removed:number};if(!removed||!commitCoachHistory(history))return 0;const kept=new Set(history.conversations.map(item=>item.id));for(const item of coachHistory.conversations)if(!kept.has(item.id))coachSessionRef.current=clearCoachSession(coachSessionRef.current,assistantOwner,item.id);return removed;};
   const clearAllCoachThreads=()=>{const ids=coachHistory.conversations.map(item=>item.id);if(!commitCoachHistory(clearCoachHistory(coachHistory) as CoachHistoryRecord))return false;for(const id of ids)coachSessionRef.current=clearCoachSession(coachSessionRef.current,assistantOwner,id);cancelCoachDictation();coachShouldScrollRef.current=false;setActiveQuickId(null);coachScrollRef.current?.scrollTo({top:0,behavior:"instant"});return true;};
 
-  useEffect(()=>{if(activeApp!=="coach")setCoachHistoryOpen(false);},[activeApp]);
+  useEffect(()=>{if(activeApp!=="coach"){setCoachHistoryOpen(false);setCoachMoreOpen(false);setCoachSheet(null);setCoachTourOn(false);stopCoachSpeech();}},[activeApp]);
+  // Menu “…” của Trợ lý (mẫu 352, 354, 356, 359, 360, 362, 364, 384).
+  const saveCoachLocal=(key:string,value:string)=>{try{localStorage.setItem(key,value);}catch{/* Không lưu được thì vẫn dùng trong lần mở này. */}};
+  const changeCoachNotices=(next:Record<string,boolean>)=>{setCoachNoticePrefs(next);saveCoachLocal(COACH_NOTICE_KEY,JSON.stringify(next));};
+  const changeCoachVoice=(next:CoachVoiceSettings)=>{setCoachVoice(next);saveCoachLocal(COACH_VOICE_KEY,JSON.stringify(next));if(!next.readAloud)stopCoachSpeech();};
+  const coachPrevious=coachPreviousConversation(coachHistory) as {id:string;title:string;updatedAt:number}|null;
+  const coachOldCount=oldCoachConversations(coachHistory,coachContext.at).length;
+  const coachTodayInfo=coachTodaySummary(coachContext) as CoachTodaySummary;
+  const coachDataInfo=coachDataUse(coachContext);
+  const coachVoiceLabel=(COACH_VOICE_LANGS.find(item=>item.id===coachVoice.lang)?.label||"Tiếng Việt")+(coachVoice.readAloud?" · đọc to":"")+(coachVoice.autoSend?" · tự gửi":"");
+  const closeCoachMore=()=>{setCoachMoreOpen(false);document.querySelector<HTMLButtonElement>(".mini-app-screen.app-coach .app-header-more")?.focus({preventScroll:true});};
+  const downloadCoachHistory=()=>{
+    const text=coachHistoryText(coachHistory,coachContext.at);if(!coachHistory.conversations.length||!text)return;
+    try{const url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));const anchor=document.createElement("a");anchor.href=url;anchor.download="lich-su-tro-chuyen-"+coachContext.day+".txt";document.body.appendChild(anchor);anchor.click();anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),30_000);setToast("Đã tải bản sao lịch sử");}
+    catch{setToast("Chưa tải được bản sao. Bạn thử lại nhé.");}
+  };
+  // Hướng dẫn nhanh chạy trên màn bắt đầu: cuộc đang mở vẫn nằm trong Lịch sử, chữ đang soạn được giữ.
+  const showCoachStart=()=>{
+    if(coachPrivate){cancelCoachDictation();clearCoachPrivate();setCoachPrivate(false);}
+    else if(coachHistory.activeId!==null){if(!commitCoachHistory({...coachHistory,activeId:null}))return;coachSessionRef.current=clearCoachSession(coachSessionRef.current,assistantOwner,null);}
+    cancelCoachDictation();setActiveQuickId(null);coachShouldScrollRef.current=false;
+    coachScrollRef.current?.scrollTo({top:0,behavior:"instant"});
+  };
+  const coachMoreActions={
+    onReopen:()=>{setCoachMoreOpen(false);if(coachPrevious)selectCoachConversation(coachPrevious.id);},
+    onToday:()=>{setCoachMoreOpen(false);setCoachSheet("today");},
+    onNews:()=>{setCoachMoreOpen(false);setCoachSheet("news");setCoachNewsSeen(COACH_NEWS_ID);saveCoachLocal(COACH_NEWS_KEY,COACH_NEWS_ID);},
+    onTour:()=>{setCoachMoreOpen(false);showCoachStart();setCoachTourOn(true);},
+    onTips:()=>{setCoachMoreOpen(false);setCoachSheet("tips");},
+    onData:()=>{setCoachMoreOpen(false);setCoachSheet("data");},
+    onNotices:()=>{setCoachMoreOpen(false);setCoachSheet("notices");},
+    onVoice:()=>{setCoachMoreOpen(false);setCoachSheet("voice");},
+    onDownload:()=>{setCoachMoreOpen(false);downloadCoachHistory();},
+    onCleanup:()=>{setCoachMoreOpen(false);setCoachSheet("cleanup");},
+  };
+  const closeCoachSheet=()=>setCoachSheet(null);
+  const askCoachFromSheet=(prompt:string)=>{setCoachSheet(null);sendCoach(prompt);};
+  const openCoachDataPanel=()=>{setCoachSheet(null);setCoachDataRequest(current=>current+1);};
 
   // Mẫu 244: câu đang sửa được thay tại chỗ, cùng câu trả lời ngay sau nó; các lượt sau giữ nguyên.
+  // Mẫu 360: đọc to câu trả lời mới khi bạn bật “Đọc to câu trả lời”.
+  const speakCoachAnswer=(message:CoachMessage)=>{if(coachVoice.readAloud)speakCoach(coachSpeechText(message),coachVoice.voice);};
   const resendEditedCoachQuestion=(edited:CoachMessage,value:string)=>{
     const index=coachMessages.findIndex(message=>message.id===edited.id&&message.role==="user");
     const previousAnswer=index>=0?coachMessages[index+1]:undefined;
@@ -2564,6 +2650,7 @@ function HomePage() {
     if(reply.quickRequest)setActiveQuickId(answer.id);else if(activeQuickId===answer.id)setActiveQuickId(null);
     if(index+1===coachMessages.length-1&&!(document.documentElement.dataset.reduceMotion==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches))setCoachReveal(answer.id);
     requestCoachMessageScroll(answer.id);
+    speakCoachAnswer(answer);
     return true;
   };
   const sendCoach = (value: string,fromMessageId?:number,selectedChoice?:number) => {
@@ -2595,6 +2682,7 @@ function HomePage() {
       if(!(document.documentElement.dataset.reduceMotion==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches))setCoachReveal(answer.id);
       setCoachEditing(null);
       requestCoachMessageScroll(answer.id);
+      speakCoachAnswer(answer);
       return;
     }
     if(!coachHistory.activeId && coachHistory.conversations.length>=COACH_HISTORY_LIMIT) {setCoachHistoryOpen(true);setToast("Lịch sử đã đầy. Xóa bớt một cuộc trò chuyện để tiếp tục.");return;}
@@ -2622,7 +2710,10 @@ function HomePage() {
     if(!(document.documentElement.dataset.reduceMotion==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches))setCoachReveal(answer.id);
     setCoachEditing(null);
     requestCoachMessageScroll(answer.id);
+    speakCoachAnswer(answer);
   };
+  // Gửi từ việc đọc giọng nói xong và mở cuộc từ thông báo luôn dùng bản hàm mới nhất.
+  useEffect(()=>{coachSendLatest.current=sendCoach;coachSelectLatest.current=selectCoachConversation;});
   // Mẫu 254: hỏi lại sau khi nguồn vừa bật đã có trong dữ liệu Cò Vàng xem.
   useEffect(()=>{
     if(!coachPendingAsk)return;
@@ -3027,7 +3118,7 @@ function HomePage() {
       answerLength={coachLength} onAnswerLength={setCoachLength} privateMode={coachPrivate} onPrivateMode={setCoachPrivateMode} onLike={likeCoachAnswer} messages={coachMessages} mode={coachMode} onMode={setCoachMode} defaultMode={coachDefault} onDefaultMode={setCoachDefault}
       toolbarHost={coachToolbarHost} contextHost={coachContextHost} suggestHost={coachSuggestHost} revealId={coachReveal} onRevealed={()=>setCoachReveal(null)} floatHost={coachFloatHost} editingId={coachEditingMessage?coachEditingMessage.id:null} onEditQuestion={editCoachQuestion} onAllowSource={allowCoachSource} allowNote={coachAllowNote} onUndoAllow={undoCoachAllow} onQuote={quoteCoachAnswer} startComposerHost={setCoachStartHost}
       initialView={readCoachSession(coachSessionRef.current,assistantOwner,coachHistory.activeId)?.view}
-      onViewChange={view=>rememberCoachView(assistantOwner,coachHistory.activeId,{view})}
+      onViewChange={view=>rememberCoachView(assistantOwner,coachHistory.activeId,{view})} dataRequest={coachDataRequest}
       onSend={sendCoach} onOpen={runCoachAction} onPreferences={setCoachPreferences} sourcesOff={coachHistory.sourcesOff||[]} onSourcesOff={setCoachSourcesOff} onHistory={()=>{cancelCoachDictation();coachInputRef.current?.blur();setCoachHistoryOpen(true);}} onNew={startNewCoachConversation}
       activeQuickId={activeQuickId} onQuick={messageId=>{requestCoachMessageScroll(messageId);setActiveQuickId(messageId);}}
       renderDraft={renderCoachDraft} renderAppIcon={appId=>{const app=appById[appId as MiniAppId];return app?<AppGlyph app={app} size="small"/>:null;}} notify={setToast}/>;
@@ -3273,7 +3364,7 @@ function HomePage() {
           focusCollapseRef={focusCollapseRef}
           onFocusCommand={focusCommand}
         />}
-{isLocked ? renderLockScreen() : screenLock.flow ? <PinSetupView controller={screenLock} onCancel={() => { screenLock.cancelFlow(); setOverlay("control"); }} /> : menuOpen ? renderUtilityMenu() : activeApp ? <section ref={miniAppScreenRef} data-recent-app={activeApp} data-coach-private={activeApp==="coach"&&coachPrivate?"true":undefined} className={`mini-app-screen app-${activeApp}`}><MiniAppHeader app={activeApp === "homecare" && houseCanGoBack ? {...appById.homecare,title:"Bàn làm việc",subtitle:"Decor · Nhà ở"} : activeApp === "profile" ? { ...appById.profile, subtitle: "Trang cá nhân" } : appById[activeApp]} onClose={goHome} homeExit={showAppBack || unifiedAppHeader} centered={unifiedAppHeader || undefined} closeLabel="Thoát về Màn hình chính" leading={showAppBack ? <button type="button" className="round-icon-button app-header-back" aria-label={appBackLabel} title={appBackLabel} disabled={activeApp === "profile" && profileBackDisabled} onClick={handleAppBack}><ChevronLeft size={23} aria-hidden="true" /></button> : undefined} onMore={() => setQuickActionApp(activeApp)} toolAction={HEADER_TOOL_APPS[activeApp] ? <button type="button" className="round-icon-button app-header-search" aria-label={HEADER_TOOL_APPS[activeApp].search} title="Tìm kiếm" onClick={() => requestAppTool(activeApp, "search")}><Search size={21} aria-hidden="true" /></button> : undefined} trailing={activeApp === "profile" ? <button className="round-icon-button" aria-label="Cài đặt và hoạt động" onClick={() => openUtilityMenu()}><Settings size={21} /></button> : activeApp === "incident" ? <button className="round-icon-button danger-button" aria-label="Danh bạ trợ giúp" onClick={() => setHelpOpen(true)}><ShieldAlert size={20} /></button> : undefined} />{activeApp==="coach"&&<div className="coach-toolbar-host" ref={setCoachToolbarHost}/>}<div className="mini-app-scroll" ref={node=>{miniAppScrollRef.current=node;coachScrollRef.current=activeApp==="coach"?node:null;}} onScroll={event=>{if(activeApp==="coach")rememberCoachView(assistantOwner,coachHistory.activeId,{scrollTop:event.currentTarget.scrollTop});}}>{renderMiniApp(activeApp)}{actionProfile.historyEnabled&&((activeApp==="mood"&&moodView==="home")||(activeApp==="homecare"&&houseView==="home"&&!houseCanGoBack)||(activeApp==="money"&&financeView==="home")||activeApp==="focus")&&<SurveyContext key={`survey:${account.session.account?.id||"guest"}:${activeApp}`} tool={activeApp}/>}<div className="mini-app-spacer" /></div>{activeApp==="coach"&&(()=>{const composer=<CoachComposer value={coachInput} onChange={setCoachInput} onSend={sendCoach} onVoice={toggleVoiceInput} listening={isListening} ready={coachContext.ready} inputRef={coachInputRef} contextHostRef={setCoachContextHost} suggestHostRef={setCoachSuggestHost} floatHostRef={setCoachFloatHost} banner={coachEditingMessage||coachQuote?<>{coachQuote&&<div className="cg-quote-chip" role="status"><Quote size={16} aria-hidden="true"/><span>{coachQuote.text}</span><button type="button" aria-label="Bỏ đoạn trích" onClick={()=>{setCoachQuote(null);coachInputRef.current?.focus();}}><X size={15} aria-hidden="true"/></button></div>}{coachEditingMessage&&<div className="cg-edit-banner" role="status"><Pencil size={16} aria-hidden="true"/><span>Đang sửa câu hỏi{coachEditingAt?" lúc "+new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"}).format(coachEditingAt):""}</span><button type="button" onClick={cancelCoachEdit}>Hủy</button></div>}</>:undefined} variant={coachStartHost?"start":"chat"} placeholder={coachQuick?coachQuickTool(coachQuick)!.placeholder:coachAttached.length?"Hỏi về mục đính kèm…":coachStartHost?"Nhắn cho Cò Vàng…":coachPrivate?"Nhắn riêng tư…":"Nhắn tiếp…"} hasAttachments={!coachQuick&&!coachPrivate&&coachAttached.length>0} attachments={coachQuick?<CoachQuickChip id={coachQuick} onRemove={()=>setCoachQuick(null)}/>:!coachPrivate&&coachAttached.length>0?<div className="cg-composer-attached" role="group" aria-label="Mục đính kèm cho câu hỏi">{coachAttached.map(item=><CoachAttachmentCard key={item.appId+':'+item.recordId} item={item} onRemove={()=>setCoachAttached(current=>current.filter(row=>row.appId!==item.appId||row.recordId!==item.recordId))}/>)}</div>:undefined}/>;return coachStartHost?createPortal(composer,coachStartHost):composer;})()}</section> : renderHome()}
+{isLocked ? renderLockScreen() : screenLock.flow ? <PinSetupView controller={screenLock} onCancel={() => { screenLock.cancelFlow(); setOverlay("control"); }} /> : menuOpen ? renderUtilityMenu() : activeApp ? <section ref={miniAppScreenRef} data-recent-app={activeApp} data-coach-private={activeApp==="coach"&&coachPrivate?"true":undefined} className={`mini-app-screen app-${activeApp}`}><MiniAppHeader app={activeApp === "homecare" && houseCanGoBack ? {...appById.homecare,title:"Bàn làm việc",subtitle:"Decor · Nhà ở"} : activeApp === "profile" ? { ...appById.profile, subtitle: "Trang cá nhân" } : appById[activeApp]} onClose={goHome} homeExit={showAppBack || unifiedAppHeader} centered={unifiedAppHeader || undefined} closeLabel="Thoát về Màn hình chính" leading={showAppBack ? <button type="button" className="round-icon-button app-header-back" aria-label={appBackLabel} title={appBackLabel} disabled={activeApp === "profile" && profileBackDisabled} onClick={handleAppBack}><ChevronLeft size={23} aria-hidden="true" /></button> : undefined} onMore={() => {if(activeApp==="coach"){cancelCoachDictation();coachInputRef.current?.blur();setCoachMoreOpen(open=>!open);}else setQuickActionApp(activeApp);}} moreLabel={activeApp==="coach"?"Tuỳ chọn Trợ lý":undefined} moreExpanded={activeApp==="coach"&&coachMoreOpen} toolAction={HEADER_TOOL_APPS[activeApp] ? <button type="button" className="round-icon-button app-header-search" aria-label={HEADER_TOOL_APPS[activeApp].search} title="Tìm kiếm" onClick={() => requestAppTool(activeApp, "search")}><Search size={21} aria-hidden="true" /></button> : undefined} trailing={activeApp === "profile" ? <button className="round-icon-button" aria-label="Cài đặt và hoạt động" onClick={() => openUtilityMenu()}><Settings size={21} /></button> : activeApp === "incident" ? <button className="round-icon-button danger-button" aria-label="Danh bạ trợ giúp" onClick={() => setHelpOpen(true)}><ShieldAlert size={20} /></button> : undefined} />{activeApp==="coach"&&<div className="coach-toolbar-host" ref={setCoachToolbarHost}/>}{activeApp==="coach"&&coachMoreOpen&&<CoachMoreMenu previous={coachPrevious} privateMode={coachPrivate} newsUnseen={coachNewsUnseen(coachNewsSeen)} noticeCount={coachNoticeCount(coachNoticePrefs)} voiceLabel={coachVoiceLabel} historyCount={coachHistory.conversations.length} oldCount={coachOldCount} now={coachContext.at} onClose={closeCoachMore} {...coachMoreActions}/>}{activeApp==="coach"&&coachTourOn&&<CoachTour selector=".mini-app-screen.app-coach" onClose={()=>setCoachTourOn(false)}/>}{activeApp==="coach"&&coachSheet==="tips"&&<CoachTipsSheet onClose={closeCoachSheet} onPick={text=>{setCoachSheet(null);setCoachInput(text);coachInputRef.current?.focus();}}/>}{activeApp==="coach"&&coachSheet==="notices"&&<CoachNoticesSheet settings={coachNoticePrefs} onChange={changeCoachNotices} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="voice"&&<CoachVoiceSheet settings={coachVoice} onChange={changeCoachVoice} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="news"&&<CoachNewsSheet onClose={closeCoachSheet} onTry={askCoachFromSheet}/>}{activeApp==="coach"&&coachSheet==="today"&&<CoachTodaySheet summary={coachTodayInfo} dayLabel={new Intl.DateTimeFormat("vi-VN",{weekday:"long",day:"numeric",month:"long",timeZone:APP_TIME_ZONE}).format(coachContext.at).replace(/^./,letter=>letter.toLocaleUpperCase("vi-VN"))} privateMode={coachPrivate} onAsk={askCoachFromSheet} onOpenData={openCoachDataPanel} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="data"&&<CoachDataUseSheet watching={coachDataInfo.watching} ready={coachDataInfo.ready} off={coachDataInfo.off} accountSaved={!!account.session.account} onOpenData={openCoachDataPanel} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="cleanup"&&<CoachCleanupSheet count={coachOldCount} onDownload={downloadCoachHistory} onConfirm={()=>{const removed=clearOldCoachThreads();setCoachSheet(null);setToast(removed?"Đã dọn "+removed+" cuộc cũ":"Chưa có cuộc nào cũ hơn 30 ngày");}} onClose={closeCoachSheet}/>}<div className="mini-app-scroll" ref={node=>{miniAppScrollRef.current=node;coachScrollRef.current=activeApp==="coach"?node:null;}} onScroll={event=>{if(activeApp==="coach")rememberCoachView(assistantOwner,coachHistory.activeId,{scrollTop:event.currentTarget.scrollTop});}}>{renderMiniApp(activeApp)}{actionProfile.historyEnabled&&((activeApp==="mood"&&moodView==="home")||(activeApp==="homecare"&&houseView==="home"&&!houseCanGoBack)||(activeApp==="money"&&financeView==="home")||activeApp==="focus")&&<SurveyContext key={`survey:${account.session.account?.id||"guest"}:${activeApp}`} tool={activeApp}/>}<div className="mini-app-spacer" /></div>{activeApp==="coach"&&(()=>{const composer=<CoachComposer value={coachInput} onChange={setCoachInput} onSend={sendCoach} onVoice={toggleVoiceInput} listening={isListening} ready={coachContext.ready} inputRef={coachInputRef} contextHostRef={setCoachContextHost} suggestHostRef={setCoachSuggestHost} floatHostRef={setCoachFloatHost} banner={coachEditingMessage||coachQuote?<>{coachQuote&&<div className="cg-quote-chip" role="status"><Quote size={16} aria-hidden="true"/><span>{coachQuote.text}</span><button type="button" aria-label="Bỏ đoạn trích" onClick={()=>{setCoachQuote(null);coachInputRef.current?.focus();}}><X size={15} aria-hidden="true"/></button></div>}{coachEditingMessage&&<div className="cg-edit-banner" role="status"><Pencil size={16} aria-hidden="true"/><span>Đang sửa câu hỏi{coachEditingAt?" lúc "+new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"}).format(coachEditingAt):""}</span><button type="button" onClick={cancelCoachEdit}>Hủy</button></div>}</>:undefined} variant={coachStartHost?"start":"chat"} placeholder={coachQuick?coachQuickTool(coachQuick)!.placeholder:coachAttached.length?"Hỏi về mục đính kèm…":coachStartHost?"Nhắn cho Cò Vàng…":coachPrivate?"Nhắn riêng tư…":"Nhắn tiếp…"} hasAttachments={!coachQuick&&!coachPrivate&&coachAttached.length>0} attachments={coachQuick?<CoachQuickChip id={coachQuick} onRemove={()=>setCoachQuick(null)}/>:!coachPrivate&&coachAttached.length>0?<div className="cg-composer-attached" role="group" aria-label="Mục đính kèm cho câu hỏi">{coachAttached.map(item=><CoachAttachmentCard key={item.appId+':'+item.recordId} item={item} onRemove={()=>setCoachAttached(current=>current.filter(row=>row.appId!==item.appId||row.recordId!==item.recordId))}/>)}</div>:undefined}/>;return coachStartHost?createPortal(composer,coachStartHost):composer;})()}</section> : renderHome()}
         {!isLocked && !screenLock.flow && activeApp==="coach" && coachHistoryOpen && <CoachHistoryPanel items={coachHistoryItems} activeId={coachHistory.activeId} at={Math.max(coachContext.at,...coachHistory.conversations.map(item=>item.updatedAt))} onClose={()=>setCoachHistoryOpen(false)} onNew={startNewCoachConversation} onSelect={selectCoachConversation} onDelete={deleteCoachConversation} onPin={pinCoachThread} onRename={renameCoachThread} textOf={coachThreadText} oldCount={oldCoachConversations(coachHistory,coachContext.at).length} onClearOld={clearOldCoachThreads} onClearAll={clearAllCoachThreads}/>}
         {!isLocked && !screenLock.flow && !menuOpen && !activeApp && !overlay && <><nav className="os-dock" aria-label="Dock Tôi Tự Lập">{(["today", "tasks", "coach", "explore", "profile"] as MiniAppId[]).map((id) => { const dockLabel = id === "coach" ? "Trợ lý" : appById[id].shortTitle; return <button key={id} className={id === "coach" ? "dock-coach" : ""} onClick={() => openMiniApp(id)} aria-label={`Mở ${dockLabel}`}><AppGlyph app={appById[id]} size={id === "coach" ? "large" : "small"} mascotSrc={id === "coach" ? "/tro-ly-mascot-transparent.webp" : undefined} /><span>{dockLabel}</span></button>; })}</nav></>}
         {!isLocked && !screenLock.flow && overlay && renderOverlay()}
