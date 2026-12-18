@@ -1,20 +1,20 @@
 'use client';
-// Xem nhanh, bản thử mẫu 62.17.1 "Toàn màn mặt bàn": Các góc sống là đồ vật bày trên mặt bàn nhìn từ trên xuống.
+// Xem nhanh, bản thử mẫu 62.17 "Mặt bàn nhìn từ trên": Các góc sống là đồ vật bày trên mặt bàn, đặt trong một khung bo góc.
 // Mỗi món là một nút, chạm để mở góc đó. Món có việc quá hạn hoặc trong hôm nay hơi phát sáng; số đỏ là số mục cần để ý.
 // Tranh vẽ chỉ để nhìn (aria-hidden). Nút, nhãn và số là HTML nên trình đọc màn hình đọc được và có viền khi chọn bằng phím.
 // Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
-import type {FocusEvent,ReactNode} from 'react';
+import type {ReactNode} from 'react';
 import {Pin} from 'lucide-react';
 
 export type DeskArea={key:string;title:string;count:number;hot:boolean;pinned:boolean;line:string};
-/** Khung cảnh tính theo đơn vị của hình (rộng 382); phần trên cùng (y âm) là dải hoà vào nền. */
-const VB={x:0,y:-26,w:382,h:392};
+/** Khung cảnh tính theo đơn vị của hình: rộng 382, cao 320 như mẫu 62.17. */
+const VB={x:0,y:0,w:382,h:320};
 type Box=readonly [number,number,number,number];
 /** Vùng chạm (x, y, rộng, cao) và tâm nhãn của từng góc, cùng đơn vị với hình. */
 const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string}>={
   day:{hit:[14,10,148,124],tag:[88,126],name:'Nhịp ngày'},
-  growth:{hit:[176,22,72,88],tag:[206,98],name:'Học'},
-  connect:{hit:[250,22,62,98],tag:[282,112],name:'Kết nối'},
+  growth:{hit:[176,22,72,88],tag:[202,98],name:'Học'},
+  connect:{hit:[250,22,62,98],tag:[284,112],name:'Kết nối'},
   money:{hit:[20,136,112,86],tag:[62,214],name:'Tiền'},
   care:{hit:[132,136,122,70],tag:[193,194],name:'Chăm sóc'},
   notes:{hit:[262,120,108,104],tag:[306,214],name:'Ghi chép'},
@@ -70,19 +70,12 @@ function art(key:string,day:string,play:boolean):ReactNode {
 /** Mặt bàn của Xem nhanh. Góc ẩn được cất khỏi bàn; thứ tự nút theo cách bạn ghim và sắp xếp (như lưới Các góc sống bên dưới). */
 export function QuickDesk({areas,day,ready,play,onOpen}:{areas:readonly DeskArea[];day:string;ready:boolean;play:boolean;onOpen:(key:string)=>void}) {
   const shown=areas.filter(area=>SPOTS[area.key]);
-  // Khi tấm danh sách đang phủ mặt bàn mà bạn chọn một món bằng phím Tab, kéo tấm xuống để thấy món đó.
-  const reveal=(event:FocusEvent<HTMLDivElement>)=>{
-    const desk=event.currentTarget.closest('.qv-desk'),sheet=desk?.nextElementSibling,scroller=desk?.closest('.qv-scroll');
-    if(!desk||!(sheet instanceof HTMLElement)||!scroller)return;
-    const cover=desk.getBoundingClientRect().bottom-sheet.getBoundingClientRect().top-56;
-    if(cover>0)scroller.scrollBy({top:-cover});
-  };
   return <section className="qv-desk" aria-labelledby="qv-desk-title">
     <h3 id="qv-desk-title" className="qv-desk-title">Các góc sống</h3>
-    <div className="qv-desk-stage" onFocus={reveal}>
+    <div className="qv-desk-stage">
       <svg className="qv-desk-art" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} aria-hidden="true" focusable="false">
         <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} className="dk-wood"/>
-        {Array.from({length:7},(_,n)=>{const y=VB.y+30+n*60;return <path key={n} d={`M0 ${y} C 90 ${y+(n%2?10:-8)}, 220 ${y+(n%2?-10:9)}, 382 ${y+4}`} className="dk-grain"/>;})}
+        {Array.from({length:5},(_,n)=>{const y=VB.y+30+n*60;return <path key={n} d={`M0 ${y} C 90 ${y+(n%2?10:-8)}, 220 ${y+(n%2?-10:9)}, 382 ${y+4}`} className="dk-grain"/>;})}
         <Coffee/>
         {shown.map(area=><g key={area.key} className={'dk-obj'+(area.hot?' is-hot':'')}>{art(area.key,day,play)}</g>)}
         <Leaf/>

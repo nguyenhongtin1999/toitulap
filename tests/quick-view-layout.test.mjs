@@ -121,7 +121,7 @@ test('Xem nhanh updates itself when you come back or the data changes', () => {
   assert.match(sources, /const stops = QUICK_SPACES\.map\(space => lifeStoreFor\(space, owner, member\)\.subscribe\(call\)\);\n\s*stops\.push\(subscribeAppStorage\(call\)\);/);
 });
 
-test('Xem nhanh mặt bàn: chín góc là chín đồ vật, nút đọc được, tấm Cần để ý phủ lên, bản Play không vẽ hộp thuốc', () => {
+test('Xem nhanh mặt bàn (mẫu 62.17): chín góc là chín đồ vật trong khung bo góc, nút đọc được, bản Play không vẽ hộp thuốc', () => {
   const desk = src('components/quick-desk.tsx'), page = src('components/today-view.tsx'), css = src('app/today-view.css');
   // Mỗi góc của Thư viện ứng dụng có một chỗ trên bàn (vùng chạm, tâm nhãn, tên ngắn).
   const spots = [...desk.slice(desk.indexOf('const SPOTS'), desk.indexOf('export const DESK_KEYS')).matchAll(/\n  ([a-z]+):\{hit:\[/g)].map(m => m[1]);
@@ -136,10 +136,12 @@ test('Xem nhanh mặt bàn: chín góc là chín đồ vật, nút đọc đư�
   // Bản Google Play không có phần Y tế: góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
   assert.match(desk, /case 'care':return play\?<LunchBox\/>:<PillBox\/>;/);
   assert.match(page, /play=\{isPlayEdition\(\)\}/);
-  // Mặt bàn đứng yên khi cuộn, tấm danh sách phủ lên; nút trên bàn đủ 44px, chữ nhỏ không giãn chữ.
-  assert.match(css, /\.qv-desk \{ position:sticky;top:0;z-index:0;/);
-  assert.match(css, /\.qv-sheet \{ position:relative;z-index:1;margin:-46px -18px 0;/);
-  assert.doesNotMatch(css.slice(css.indexOf('.qv-desk {'), css.indexOf('.qv-sheet {')), /letter-spacing|uppercase/);
+  // Mặt bàn nằm trong khung bo góc cùng tỉ lệ với mẫu, có một câu giải thích; chữ nhỏ không giãn chữ.
+  assert.match(desk, /const VB=\{x:0,y:0,w:382,h:320\};/);
+  assert.match(css, /\.qv-desk-stage \{ position:relative;aspect-ratio:382\/320;border-radius:26px;overflow:hidden;/);
+  assert.match(page, /<p className="qv-desk-note">Mỗi món đồ trên bàn là một góc sống\./);
+  assert.doesNotMatch(css, /qv-sheet|position:sticky/);
+  assert.doesNotMatch(css.slice(css.indexOf('.qv-desk {'), css.indexOf('/* Mở một góc:')), /letter-spacing|uppercase/);
 });
 
 test('closing a dialog opened from Xem nhanh hands the screen back instead of leaving it untouchable', () => {

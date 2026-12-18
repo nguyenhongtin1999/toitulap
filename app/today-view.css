@@ -1,9 +1,9 @@
-/* Xem nhanh: một trang ngắn, cùng bảng màu với các ứng dụng. Hôm nay → mặt bàn Các góc sống → tấm Cần để ý → ghi nhanh. */
+/* Xem nhanh: một trang ngắn, cùng bảng màu với các ứng dụng. Hôm nay → mặt bàn → Cần để ý → Các góc sống → ghi nhanh. */
 .today-hub-overlay {
   --tv-ink:var(--ink);--tv-muted:color-mix(in srgb,var(--ink-secondary) 82%,var(--ink));--tv-line:var(--app-line);--tv-surface:var(--app-surface);--tv-soft:var(--app-soft);
   --life-surface:var(--app-surface);--life-soft:var(--app-soft);--life-border:var(--app-line);--life-text:var(--ink);--life-muted:var(--tv-muted);--life-accent:var(--cobalt);
   --qv-late-bg:#fde7e3;--qv-late:#a3301d;--qv-now-bg:#fff0c4;--qv-now:#694e00;--qv-soon-bg:#e8eeff;--qv-soon:#2a44a3;--qv-active:#3047d6;
-  --qv-fade:#f5f7fc;--qv-sheet:#f1f4fa;--qv-wood:#ddb98c;--qv-grain:#c9a06f;--qv-grab:#c3c8d4;--qv-tag-bg:#fff;--qv-tag-line:#e3e6ee;--qv-pin:#2f45c9;--qv-mark-late:#dc3c3d;--qv-mark-now:#b97900;--qv-mark-soon:#3c55f5;--qv-widget-shadow:0 10px 26px rgba(40,52,90,.08);
+  --qv-wood:#ddb98c;--qv-grain:#c9a06f;--qv-tag-bg:#fff;--qv-tag-line:#e3e6ee;--qv-pin:#2f45c9;--qv-mark-late:#dc3c3d;--qv-mark-now:#b97900;--qv-mark-soon:#3c55f5;--qv-widget-shadow:0 10px 26px rgba(40,52,90,.08);
   display:flex;flex-direction:column;container-type:inline-size;color:var(--tv-ink);font-family:var(--font-body,"Be Vietnam Pro",sans-serif);background:var(--app-canvas);outline:0;
   animation:qv-open .38s cubic-bezier(.16,1,.3,1) both;transform-origin:85% 8%;
 }
@@ -99,12 +99,11 @@
 .qv-corner-meta>em { display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--app-soft);color:var(--tv-ink);font-size:13px;font-style:normal;font-weight:750;font-variant-numeric:tabular-nums; }
 .qv-corner-grid b { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;font-weight:650;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere; }
 
-/* Mặt bàn (bản thử mẫu 62.17.1): Các góc sống là đồ vật bày trên mặt bàn, tràn hết bề ngang dưới dòng ngày.
-   Mặt bàn đứng yên khi cuộn, tấm Cần để ý trượt lên phủ dần. Tranh chỉ để nhìn; nút, nhãn và số là HTML. */
-.qv-desk { position:sticky;top:0;z-index:0;margin:14px -18px 0; }
+/* Mặt bàn (bản thử mẫu 62.17): Các góc sống là đồ vật bày trên mặt bàn, đặt trong một khung bo góc dưới dòng ngày.
+   Tranh chỉ để nhìn; nút, nhãn và số là HTML. */
+.qv-desk { margin-top:16px; }
 .qv-desk-title { position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0; }
-.qv-desk-stage { position:relative;aspect-ratio:382/392; }
-.qv-desk-stage::before { content:"";position:absolute;inset:0 0 auto;z-index:1;height:34px;background:linear-gradient(var(--qv-fade),color-mix(in srgb,var(--qv-fade) 0%,transparent));pointer-events:none; }
+.qv-desk-stage { position:relative;aspect-ratio:382/320;border-radius:26px;overflow:hidden;box-shadow:var(--app-shadow); }
 .qv-desk-art { position:absolute;inset:0;display:block;width:100%;height:100%; }
 .qv-desk-art .dk-wood { fill:var(--qv-wood); }
 .qv-desk-art .dk-grain { fill:none;stroke:var(--qv-grain);stroke-width:2;opacity:.7; }
@@ -122,11 +121,7 @@
 .qv-desk-empty { position:absolute;z-index:2;left:50%;top:52%;display:grid;gap:3px;width:min(300px,80%);margin:0;padding:16px;border:1px solid var(--qv-tag-line);border-radius:22px;background:var(--qv-tag-bg);text-align:center;transform:translate(-50%,-50%); }
 .qv-desk-empty strong { font-size:16px;font-weight:700;line-height:1.5; }
 .qv-desk-empty span { color:var(--tv-muted);font-size:13px;line-height:1.6; }
-
-/* Tấm Cần để ý: phủ mép dưới mặt bàn, cuộn lên thì phủ dần cả bàn. */
-.qv-sheet { position:relative;z-index:1;margin:-46px -18px 0;padding:9px 18px 0;border-radius:30px 30px 0 0;background:var(--qv-sheet);box-shadow:0 -8px 22px rgba(60,40,20,.2); }
-.qv-sheet-grab { display:block;width:42px;height:5px;margin:0 auto 2px;border-radius:3px;background:var(--qv-grab); }
-.qv-sheet>.qv-attention { margin-top:14px; }
+.qv-desk-note { margin:10px 4px 0;color:var(--tv-muted);font-size:13.5px;line-height:1.5; }
 
 /* Mở một góc: hộp thoại có việc cần để ý của góc và từng ứng dụng (cùng kiểu hộp thoại của app). */
 .life-editor.qv-corner-dialog { --tv-ink:var(--ink);--tv-muted:color-mix(in srgb,var(--ink-secondary) 82%,var(--ink));--qv-active:#3047d6;--qv-late-bg:#fde7e3;--qv-late:#a3301d;--qv-now-bg:#fff0c4;--qv-now:#694e00;--qv-soon-bg:#e8eeff;--qv-soon:#2a44a3; }
@@ -202,22 +197,21 @@
 .tv-presence-setting input { width:22px!important;height:22px!important;margin:0!important;flex:none;accent-color:#6765a6; }
 
 .today-hub-overlay[data-closing="true"] { pointer-events:none;animation:qv-close .22s cubic-bezier(.4,0,1,1) both; }
-.qv-scroll>:is(.qv-now,.qv-desk,.qv-sheet) { animation:qv-content-in .42s .08s cubic-bezier(.2,.85,.3,1) both; }
+.qv-scroll>:is(.qv-now,.qv-desk,.qv-widget,.qv-section,.qv-capture,.tv-section) { animation:qv-content-in .42s .08s cubic-bezier(.2,.85,.3,1) both; }
 @keyframes qv-open { from { opacity:0;transform:translate3d(0,16px,0) scale(.982); } to { opacity:1;transform:none; } }
 @keyframes qv-close { from { opacity:1;transform:none; } to { opacity:0;transform:translate3d(0,10px,0) scale(.985); } }
 @keyframes qv-content-in { from { opacity:0;transform:translate3d(0,9px,0); } to { opacity:1;transform:none; } }
 @keyframes qv-refresh-spin { to { transform:rotate(360deg); } }
 
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-fade:#0b0f17;--qv-sheet:#0a0d14;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-grab:#3b4354;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-widget-shadow:none; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-widget-shadow:none; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-corner-dialog { --qv-active:#a9b8ff;--qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 7px rgba(255,214,90,.62)); }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-sheet { box-shadow:0 -8px 22px rgba(0,0,0,.55); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .tv-notification>b { border-color:var(--canvas-cool,#0e1521); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture { border-color:#ffffff17;background:linear-gradient(135deg,#2f2d25,#29281f);color:#f2eedc; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture>span { background:#4a4430;color:#e3d6a6; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture small { color:#cdc8b1; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture>button { border-color:#ffffff21;background:#ffffff0d; }
-@container (max-width:360px) { .tv-header { gap:4px;padding-left:12px;padding-right:12px; }.tv-header h2 { padding-left:2px;font-size:20px; }.tv-scroll { padding-left:13px;padding-right:13px; }.qv-desk { margin-left:-13px;margin-right:-13px; }.qv-sheet { margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px; }.qv-desk-tag { padding:0 7px;font-size:11.5px; }.qv-widget { padding-left:14px;padding-right:14px; }.qv-attn-row { gap:10px; }.qv-attn-when { max-width:96px; }.qv-corner-grid { gap:10px; }.qv-corner-grid button { padding:10px; }:is(.qv-section-head,.tv-section-head,.qv-corners-head) h3 { font-size:18px; }.qv-widget-head h3 { font-size:17px; }.tv-text-button { font-size:13px; } }
+@container (max-width:360px) { .tv-header { gap:4px;padding-left:12px;padding-right:12px; }.tv-header h2 { padding-left:2px;font-size:20px; }.tv-scroll { padding-left:13px;padding-right:13px; }.qv-desk-tag { padding:0 7px;font-size:11.5px; }.qv-desk-tag>b { top:-9px;right:-11px;min-width:18px;height:18px;padding:0 4px;font-size:11px;line-height:14px; }.qv-widget { padding-left:14px;padding-right:14px; }.qv-attn-row { gap:10px; }.qv-attn-when { max-width:96px; }.qv-corner-grid { gap:10px; }.qv-corner-grid button { padding:10px; }:is(.qv-section-head,.tv-section-head,.qv-corners-head) h3 { font-size:18px; }.qv-widget-head h3 { font-size:17px; }.tv-text-button { font-size:13px; } }
 @media(max-height:650px) { .tv-header { padding-top:20px; } }
 @media(prefers-reduced-motion:reduce) { .today-hub-overlay,.today-hub-overlay * { animation:none!important;transition:none!important;scroll-behavior:auto!important; } }
 html[data-reduce-motion="true"] :is(.today-hub-overlay,.today-hub-overlay *) { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
