@@ -1,7 +1,7 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {Bell,CalendarArrowUp,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,CircleAlert,Clock3,Compass,GraduationCap,HeartPulse,House,Layers3,MapPinned,Music2,NotebookPen,Pin,Plus,Radio,RefreshCw,Settings2,ShieldAlert,SlidersHorizontal,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
+import {Bell,CalendarArrowUp,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,CircleAlert,Clock3,Compass,GraduationCap,HeartPulse,House,Layers3,MapPinned,Music2,NotebookPen,Pin,Radio,RefreshCw,Settings2,SlidersHorizontal,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
@@ -241,7 +241,7 @@ export function TodayView(props:Props) {
     chalk:{...chalkMenu(life.values.pantry,today),onOpen:()=>finish(()=>props.onOpen('meal'))},
   };
   return <div ref={root} tabIndex={-1} className="system-overlay today-hub-overlay quick-view-overlay" data-closing={closing||undefined} role="dialog" aria-modal="true" aria-labelledby="today-hub-title" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()}>
-    <header className="tv-header qv-header"><button className="tv-icon" aria-label="Về màn hình chính" onClick={()=>finish(props.onClose)}><ChevronLeft size={21}/></button><h2 id="today-hub-title">Xem nhanh</h2><button className="tv-icon tv-notification" aria-label={'Thông báo, '+props.unread+' chưa xem'} onClick={()=>finish(props.onNotifications)}><Bell size={20}/>{props.unread>0&&<b>{props.unread>99?'99+':props.unread}</b>}</button></header>
+    <header className="tv-header qv-header"><button className="tv-icon" aria-label="Về màn hình chính" onClick={()=>finish(props.onClose)}><ChevronLeft size={21}/></button><h2 id="today-hub-title">Xem nhanh</h2><button className={'tv-icon qv-refresh'+(refreshing?' is-refreshing':'')} aria-label="Làm mới nội dung Xem nhanh" aria-busy={refreshing} disabled={refreshing||!props.ready} onClick={()=>void refreshAll()}><RefreshCw size={20}/></button><button className="tv-icon tv-notification" aria-label={'Thông báo, '+props.unread+' chưa xem'} onClick={()=>finish(props.onNotifications)}><Bell size={20}/>{props.unread>0&&<b>{props.unread>99?'99+':props.unread}</b>}</button></header>
     <div className="tv-scroll qv-scroll">
       <section className="qv-room" data-wall={wallLook.style} aria-label="Hôm nay">
         <QuickWall look={wallLook} tet={tetOn} data={wallData} onCustomize={()=>setWallEditing(true)}/>
@@ -272,12 +272,6 @@ export function TodayView(props:Props) {
       </section>
       {wallLook.top!=='shelf'&&<section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn</h3><button className="tv-text-button" onClick={()=>finish(props.onLibrary)}>Tất cả ứng dụng</button></div>{!props.quickApps.length&&<p className="tv-helper">Chọn các ứng dụng thường dùng để ghim vào Bộ nhanh.</p>}<div className="tv-quick-apps">{props.quickApps.map(app=><button key={app.id} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.icon}<span>{app.name}</span></button>)}</div></section>}
     </div>
-    <nav className="qv-dock" aria-label="Thao tác nhanh">
-      <button type="button" aria-label="Nhờ trợ lý Cò Vàng" onClick={()=>finish(()=>props.onCoach())}><img src="/co-vang-head-v1.webp" alt="" width={30} height={30}/><span>Cò Vàng</span></button>
-      <button type="button" className={'qv-dock-refresh'+(refreshing?' is-refreshing':'')} aria-label="Làm mới nội dung Xem nhanh" aria-busy={refreshing} disabled={refreshing||!props.ready} onClick={()=>void refreshAll()}><RefreshCw size={20} aria-hidden="true"/><span>Làm mới</span></button>
-      <button type="button" className="qv-dock-main" aria-label="Ghi nhanh một điều cần nhớ" onClick={()=>finish(props.onCapture)}><Plus size={22} strokeWidth={2.6} aria-hidden="true"/>Ghi nhanh</button>
-      <button type="button" onClick={()=>finish(()=>props.onOpen('incident'))}><ShieldAlert size={20} aria-hidden="true"/><span>Sự Cố</span></button>
-    </nav>
     {open&&<LifeDialog title={open.title} onClose={()=>setCorner(null)} scrollBody className="qv-corner-dialog">
       <p className="life-caption">{!ready?'Đang mở dữ liệu':areaLine(openIds,stats,open.note)}</p>
       {ready&&cornerItems(open.key).length>0&&<><h4 className="qv-corner-sub">Cần để ý</h4><ul className="qv-attn-list qv-attn-card">{cornerItems(open.key).map(item=><li key={item.key}>{attentionRow(item,true)}</li>)}</ul></>}

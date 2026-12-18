@@ -3,7 +3,7 @@ import { lunarToSolar, lunarYearName, solarToLunar } from './lunar.ts';
 
 // Xem nhanh, bản thử bức tường (Mẫu 100.4.72.19): kiểu tường và đồ treo trên tường, chọn trong bảng Tuỳ chỉnh bức tường.
 // Lưu là một mục của sổ "quickview" như cách sắp xếp Các góc sống: trên máy này trước, lên tài khoản khi bạn chọn Lưu vào tài khoản.
-export type WallStyle = 'plain' | 'pastel' | 'hoian' | 'flat' | 'brick' | 'tile' | 'breeze' | 'laterite' | 'terrazzo' | 'wood' | 'bamboo';
+export type WallStyle = 'plain' | 'pastel' | 'hoian' | 'brick' | 'tile' | 'terrazzo' | 'wood' | 'bamboo';
 export type WallLeft = 'clock' | 'zodiac' | 'radio' | 'tally';
 export type WallCenter = 'tv' | 'window';
 export type WallTop = 'none' | 'shelf' | 'chalk';
@@ -19,13 +19,10 @@ export const WALL_STYLE_GROUPS: { title: string; styles: WallOption<WallStyle>[]
     { key: 'plain', name: 'Vôi kem', note: 'Mặc định' },
     { key: 'pastel', name: 'Pastel', note: 'Tím nhạt, dịu mắt' },
     { key: 'hoian', name: 'Vàng Hội An', note: 'Vôi vàng loang phố cổ' },
-    { key: 'flat', name: 'Nhà tập thể', note: 'Vôi kem, chân tường sơn xanh' },
   ] },
   { title: 'Gạch và đá', styles: [
     { key: 'brick', name: 'Gạch trần', note: 'Gạch đỏ như quán cà phê' },
     { key: 'tile', name: 'Gạch bông', note: 'Hoa văn nhà phố' },
-    { key: 'breeze', name: 'Gạch thông gió', note: 'Ô hoa rỗng lọt nắng' },
-    { key: 'laterite', name: 'Đá ong', note: 'Như nhà cổ Đường Lâm' },
     { key: 'terrazzo', name: 'Đá mài', note: 'Lấm tấm hạt đá' },
   ] },
   { title: 'Gỗ và tre', styles: [

@@ -80,9 +80,14 @@ function RadioSet({hour,minute,script,sync,onNote}:{hour:number;minute:number;sc
     synth.cancel();mine.current=utterance;synth.speak(utterance);setSpeaking(true);
   };
   return <div className="qv-radio">
-    <span className="qv-radio-set" aria-hidden="true"><span className="qv-radio-grille"/><span className="qv-radio-lcd">{two(hour)}:{two(minute)}</span></span>
-    <button type="button" className="qv-radio-play" onClick={toggle}>{speaking?<Square size={12} fill="currentColor" aria-hidden="true"/>:<Play size={13} fill="currentColor" aria-hidden="true"/>}{speaking?'Dừng đọc':'Nghe tóm tắt'}</button>
-    <Caption top={sync.top} bottom={sync.bottom}/>
+    <svg className="qv-radio-set" viewBox="0 0 96 66" aria-hidden="true" focusable="false">
+      <line x1="22" y1="12" x2="36" y2="1" className="qv-rd-ant"/><rect x="2" y="10" width="92" height="54" rx="11" className="qv-rd-body"/>
+      <circle cx="26" cy="37" r="16" className="qv-rd-speaker"/>{[-8,-3,2,7].map(d=><line key={d} x1={14} x2={38} y1={37+d} y2={37+d} className="qv-rd-grille"/>)}
+      <rect x="48" y="20" width="40" height="18" rx="4" className="qv-rd-dial"/><text x="68" y="33.5" className="qv-rd-time">{two(hour)}:{two(minute)}</text>
+      <circle cx="56" cy="51" r="5" className="qv-rd-knob"/><circle cx="80" cy="51" r="5" className="qv-rd-knob"/>
+    </svg>
+    <button type="button" className="qv-radio-play" onClick={toggle}>{speaking?<Square size={12} strokeWidth={2.6} aria-hidden="true"/>:<Play size={13} strokeWidth={2.6} aria-hidden="true"/>}{speaking?'Dừng đọc':'Nghe tóm tắt'}</button>
+    <small className="qv-radio-note">{sync.top} {sync.bottom}</small>
   </div>;
 }
 
@@ -165,9 +170,9 @@ function TearCalendar({date,lunar,tet,note}:{date:WallData['date'];lunar:boolean
 /** Kệ gỗ treo: bốn ứng dụng của Bộ nhanh và ô Tất cả ứng dụng. */
 function QuickShelf({apps,onOpen,onAll}:WallData['shelf']) {
   const shown=apps.slice(0,4);
-  return <nav className="qv-shelf" aria-label="Kệ Bộ nhanh"><ul style={{'--qv-shelf-n':shown.length+1} as CSSProperties}>
-    {shown.map(app=><li key={app.id}><button type="button" onClick={()=>onOpen(app.id)}>{app.icon}<span>{app.name}</span></button></li>)}
-    <li><button type="button" onClick={onAll} aria-label="Tất cả ứng dụng"><span className="qv-shelf-all" aria-hidden="true"><LayoutGrid size={20}/></span><span aria-hidden="true">Tất cả</span></button></li>
+  return <nav className="qv-shelf" aria-label="Kệ Bộ nhanh"><span className="qv-shelf-plank" aria-hidden="true"/><ul style={{'--qv-shelf-n':shown.length+1} as CSSProperties}>
+    {shown.map(app=><li key={app.id}><button type="button" onClick={()=>onOpen(app.id)}><span className="qv-shelf-icon">{app.icon}</span><span className="qv-shelf-name">{app.name}</span></button></li>)}
+    <li><button type="button" onClick={onAll} aria-label="Tất cả ứng dụng"><span className="qv-shelf-icon qv-shelf-all" aria-hidden="true"><LayoutGrid size={20}/></span><span className="qv-shelf-name" aria-hidden="true">Tất cả</span></button></li>
   </ul></nav>;
 }
 

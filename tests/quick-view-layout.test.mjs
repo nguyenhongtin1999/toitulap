@@ -205,17 +205,18 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
   assert.match(page, /sync:\{top:clockTop,bottom:clockBottom,label:clockLabel,onOpen:\(\)=>\{finish\(\(\)=>\{props\.onClose\(\);void account\.navigate\(account\.isMember\?'account':'login'\);\}\);\}\}/);
   assert.match(page, /tet:tetDayName\(today\),onOpen:\(\)=>finish\(\(\)=>props\.onOpen\('calendar'\)\)/);
   assert.match(wall, /const label=`\$\{date\.weekday\}, \$\{date\.day\} tháng \$\{date\.monthNumber\}\$\{tetName\?`, \$\{tetName\}`:lunar\?`, âm lịch \$\{date\.lunar\}`:''\}\. Mở Lịch`;/);
-  // Thanh thao tác cuối trang nằm ngoài vùng cuộn (không dùng sticky): Cò Vàng, Làm mới, Ghi nhanh, Sự Cố.
-  assert.match(page, /<\/div>\n\s*<nav className="qv-dock" aria-label="Thao tác nhanh">/);
-  for (const label of ['aria-label="Nhờ trợ lý Cò Vàng"', 'aria-label="Làm mới nội dung Xem nhanh"', 'aria-label="Ghi nhanh một điều cần nhớ"', "props.onOpen('incident')"]) assert.ok(page.slice(page.indexOf('<nav className="qv-dock"')).includes(label), label);
-  // Thanh đầu chỉ còn nút quay lại, tên trang và thông báo; phần cũ đã gỡ.
-  assert.match(css, /\.tv-header \{ position:relative;z-index:2;display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px;/);
+  // Không có thanh thao tác cuối trang; nút Làm mới nằm trên thanh đầu, ngay trước nút Thông báo như ban đầu.
+  assert.doesNotMatch(page, /qv-dock|Nhờ trợ lý Cò Vàng|Ghi nhanh một điều cần nhớ/);
+  assert.equal(css.includes('.qv-dock'), false);
+  assert.match(page, /<h2 id="today-hub-title">Xem nhanh<\/h2><button className=\{'tv-icon qv-refresh'\+\(refreshing\?' is-refreshing':''\)\} aria-label="Làm mới nội dung Xem nhanh" aria-busy=\{refreshing\} disabled=\{refreshing\|\|!props\.ready\} onClick=\{\(\)=>void refreshAll\(\)\}><RefreshCw size=\{20\}\/><\/button><button className="tv-icon tv-notification"/);
+  assert.match(css, /\.qv-refresh\.is-refreshing>svg \{ animation:qv-refresh-spin/);
+  // Thanh đầu: nút quay lại, tên trang, Làm mới, Thông báo; phần cũ đã gỡ.
+  assert.match(css, /\.tv-header \{ position:relative;z-index:2;display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px 44px;/);
   assert.doesNotMatch(page, /qv-now|qv-chip|qv-capture|tv-help-link|qv-desk-note|qv-coach/);
   for (const name of ['.qv-now', '.qv-chip', '.qv-capture', '.tv-help-link', '.qv-desk-note', '.qv-attn-tally', '.qv-corner-grid']) assert.equal(css.includes(name), false, name);
-  // Nút nhỏ trên màn hình tivi vẫn có vùng chạm khoảng 44px; thanh thao tác cao tối thiểu 52px.
+  // Nút nhỏ trên màn hình tivi vẫn có vùng chạm khoảng 44px.
   assert.match(css, /\.qv-tv-plate\.is-off>button \{ position:relative;min-height:28px;/);
   assert.match(css, /\.qv-tv-plate\.is-off>button::after \{ content:"";position:absolute;inset:-8px -6px; \}/);
-  assert.match(css, /\.qv-dock>button \{[^}]*min-height:52px;/);
   // Màn hình hẹp: thu gọn bức tường, bỏ núm vặn tivi.
   assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}/);
 });
@@ -236,7 +237,9 @@ test('Bức tường Xem nhanh: lưu kiểu tường và đồ treo trong sổ q
   // Trở về mặc định thì xoá mục đã lưu.
   assert.equal(isDefaultWall(DEFAULT_WALL), true);
   assert.deepEqual(quickWallChange(DEFAULT_WALL), { id: 'wall', deleted: true });
-  assert.deepEqual(WALL_STYLES.map(style => style.key), ['plain', 'pastel', 'hoian', 'flat', 'brick', 'tile', 'breeze', 'laterite', 'terrazzo', 'wood', 'bamboo']);
+  assert.deepEqual(WALL_STYLES.map(style => style.key), ['plain', 'pastel', 'hoian', 'brick', 'tile', 'terrazzo', 'wood', 'bamboo']);
+  // Đã bỏ Gạch thông gió, Đá ong, Nhà tập thể; ai đã chọn các kiểu này thì về tường mặc định.
+  for (const gone of ['breeze', 'laterite', 'flat']) assert.equal(readQuickWall([{ id: 'wall', kind: 'wall', day: null, data: { ...look, style: gone } }]).style, 'plain', gone);
 });
 
 test('Bức tường Xem nhanh: canh giờ, can chi, ngày âm và dịp Tết tính đúng trên máy', async () => {
@@ -292,7 +295,8 @@ test('Bảng Tuỳ chỉnh bức tường: nút cọ sơn ở góc tường, chi
   assert.match(panel, /<input type="checkbox" role="switch" checked=\{look\.lunar\} onChange=\{event=>set\('lunar',event\.target\.checked\)\}\/>/);
   assert.match(panel, /<LifeSyncCard space=\{space\} what="cách bày bức tường"/);
   // Mỗi kiểu tường có màu riêng cho giao diện sáng và tối; tường hoa văn đặt chữ trên tấm biển nhỏ.
-  for (const style of ['plain', 'pastel', 'hoian', 'flat', 'brick', 'tile', 'breeze', 'laterite', 'terrazzo', 'wood', 'bamboo']) {
+  for (const gone of ['flat', 'breeze', 'laterite']) assert.equal(css.includes(`[data-wall="${gone}"]`), false, gone);
+  for (const style of ['plain', 'pastel', 'hoian', 'brick', 'tile', 'terrazzo', 'wood', 'bamboo']) {
     assert.ok(css.includes(`\n[data-wall="${style}"] {`), style);
     assert.ok(css.includes(`.iphone-shell) [data-wall="${style}"] {`), style + ' dark');
   }
@@ -304,4 +308,25 @@ test('Bảng Tuỳ chỉnh bức tường: nút cọ sơn ở góc tường, chi
   // Đài đọc bằng giọng có sẵn của máy và dừng khi đóng Xem nhanh.
   assert.match(wall, /utterance\.lang='vi-VN'/);
   assert.match(wall, /useEffect\(\(\)=>\(\)=>\{if\(mine\.current&&typeof window!=='undefined'\)window\.speechSynthesis\?\.cancel\(\);\},\[\]\);/);
+});
+
+test('Đài nhỏ đọc tin và Kệ treo Bộ nhanh vẽ đúng như Mẫu 100.4.28 và Mẫu 100.4.12', () => {
+  const wall = src('components/quick-wall.tsx'), css = src('app/today-view.css');
+  // Đài: thân cam nâu bo góc, loa tròn có bốn vạch, mặt số tối ghi giờ màu xanh, hai núm, ăng-ten; nút Nghe tóm tắt nền tối; giờ cập nhật bên dưới.
+  assert.match(wall, /<svg className="qv-radio-set" viewBox="0 0 96 66" aria-hidden="true" focusable="false">/);
+  assert.match(wall, /<rect x="2" y="10" width="92" height="54" rx="11" className="qv-rd-body"\/>/);
+  assert.match(wall, /<circle cx="26" cy="37" r="16" className="qv-rd-speaker"\/>\{\[-8,-3,2,7\]\.map/);
+  assert.match(wall, /<rect x="48" y="20" width="40" height="18" rx="4" className="qv-rd-dial"\/><text x="68" y="33\.5" className="qv-rd-time">\{two\(hour\)\}:\{two\(minute\)\}<\/text>/);
+  assert.match(wall, /<Play size=\{13\} strokeWidth=\{2\.6\} aria-hidden="true"\/>/);
+  for (const rule of ['.qv-radio-set .qv-rd-body { fill:#c46b4a; }', '.qv-radio-set .qv-rd-speaker { fill:#8a4630; }', '.qv-radio-set .qv-rd-dial { fill:#1d2433; }', '.qv-radio-set .qv-rd-knob { fill:#f1e2cf; }']) assert.ok(css.includes(rule), rule);
+  assert.match(css, /\.qv-radio-play \{[^}]*min-height:32px;[^}]*background:#1d2433;color:#fff;/);
+  assert.match(css, /\.qv-wallarea\[data-left="radio"\] \{ --qv-left:110px; \}/);
+  // Kệ: ứng dụng 44px đứng trên tấm kệ gỗ dày 12px tràn bề ngang, tên ngay dưới kệ, ô cuối là Tất cả.
+  assert.match(wall, /<nav className="qv-shelf" aria-label="Kệ Bộ nhanh"><span className="qv-shelf-plank" aria-hidden="true"\/>/);
+  assert.match(wall, /<span className="qv-shelf-icon">\{app\.icon\}<\/span><span className="qv-shelf-name">\{app\.name\}<\/span>/);
+  assert.match(css, /\.qv-shelf-plank \{ position:absolute;left:0;right:0;top:44px;height:12px;[^}]*linear-gradient\(180deg,#d4aa76,#b98a55\)/);
+  assert.match(css, /\.qv-shelf button \{ display:grid;grid-template-rows:44px auto;row-gap:17px;/);
+  // Nút cọ sơn đứng ở đầu phải của kệ, không che ứng dụng.
+  assert.match(css, /\.qv-wallarea\[data-top="shelf"\]:not\(\[data-tet\]\) \.qv-brush \{ top:22px; \}/);
+  assert.match(css, /\.qv-wallarea\[data-top="shelf"\] \.qv-shelf>ul \{ padding-right:40px; \}/);
 });
