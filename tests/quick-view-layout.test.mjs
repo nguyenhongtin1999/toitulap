@@ -362,6 +362,12 @@ test('Chạm vật mở ngăn (Mẫu 62.2.2 + 62.2.11 + 62.2.18): vầng sáng �
   // 62.2.18: tờ phiếu in ra từ khe dưới bàn: tên góc và giờ in, tối đa 3 dòng, dòng tóm tắt, mép răng cưa, Cất phiếu.
   assert.match(desk, /<div id="qv-peek" className="qv-slip" role="region" aria-labelledby="qv-peek-title" tabIndex=\{-1\}>/);
   assert.match(desk, /<b id="qv-peek-title">Phiếu góc \{title\}<\/b><span>\{printed\}<\/span>/);
+  // Phiếu in ra từ máy in nhỏ đặt dưới căn phòng, cách mặt bàn 16px nên không che đồ vật hàng dưới; giấy chui ra từ khe máy in.
+  assert.match(desk, /<i className="qv-slip-printer" aria-hidden="true"\/>/);
+  assert.match(css, /\.qv-slip \{[^}]*margin:16px 6px 0;/);
+  assert.doesNotMatch(css, /\.qv-slip \{[^}]*margin:-/);
+  assert.match(css, /\.qv-slip-printer::before \{ content:"";position:absolute;left:16px;right:16px;bottom:4px;height:5px;/);
+  assert.match(css, /\.qv-slip-sheet \{ position:relative;z-index:1;margin:-6px 20px 0;/);
   assert.match(desk, /<svg className="qv-slip-teeth" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points=\{TEETH\}\/><\/svg>/);
   assert.match(desk, /<button type="button" className="qv-slip-close" onClick=\{onClose\}>Cất phiếu<\/button>/);
   assert.match(desk, /Chạm đồ vật khác để đổi góc, chạm ra ngoài để cất phiếu\./);
