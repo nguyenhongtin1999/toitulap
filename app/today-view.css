@@ -328,13 +328,11 @@
 .qv-ring-btn:focus-visible { outline:none; }
 .qv-ring-btn:focus-visible>i { outline:3px solid var(--qv-active);outline-offset:2px; }
 .qv-ring-btn:active>i { transform:scale(.94); }
-.qv-slip { --qv-paper:#fffdf5;--qv-paper-ink:#1d2230;--qv-paper-muted:#4f5563;--qv-paper-line:#e7e1d3;--qv-paper-dash:#b9b2a3;position:relative;z-index:5;margin:16px 6px 0;outline:none; }
+.qv-slip { --qv-paper:#fffdf5;--qv-paper-ink:#1d2230;--qv-paper-muted:#4f5563;--qv-paper-line:#e7e1d3;--qv-paper-dash:#b9b2a3;--qv-paper-shade:rgba(70,46,20,.26);position:relative;z-index:1;margin:-16px 30px 0;outline:none; }
 .qv-slip:focus-visible .qv-slip-paper { outline:2px solid var(--qv-active);outline-offset:2px; }
-.qv-slip-printer { position:relative;z-index:2;display:block;height:24px;border-radius:12px 12px 9px 9px;background:linear-gradient(180deg,#4a4f5b,#2c2f37);box-shadow:0 6px 14px rgba(10,14,30,.2),inset 0 1px 0 rgba(255,255,255,.16); }
-.qv-slip-printer::before { content:"";position:absolute;left:16px;right:16px;bottom:4px;height:5px;border-radius:3px;background:#0b0c10;box-shadow:inset 0 1px 2px rgba(0,0,0,.85); }
-.qv-slip-printer::after { content:"";position:absolute;top:6px;right:14px;width:6px;height:6px;border-radius:50%;background:#5fd38c;box-shadow:0 0 6px rgba(95,211,140,.75); }
-.qv-slip-sheet { position:relative;z-index:1;margin:-6px 20px 0;filter:drop-shadow(0 10px 14px rgba(10,14,30,.22));animation:qv-slip-in .55s .08s cubic-bezier(.2,.8,.3,1) both; }
-.qv-slip-paper { padding:16px 16px 8px;background:var(--qv-paper);color:var(--qv-paper-ink); }
+.qv-room[data-peek] { position:relative;z-index:2; }
+.qv-slip-sheet { position:relative;filter:drop-shadow(0 10px 14px rgba(10,14,30,.22));animation:qv-slip-in .55s .08s cubic-bezier(.2,.8,.3,1) both; }
+.qv-slip-paper { padding:30px 16px 8px;background:linear-gradient(180deg,var(--qv-paper-shade) 16px,transparent 40px),var(--qv-paper);color:var(--qv-paper-ink); }
 .qv-slip-head { display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:14.5px;line-height:1.4; }
 .qv-slip-head>b { font-weight:760; }
 .qv-slip-head>span { flex:none;color:var(--qv-paper-muted);font-size:13px;font-weight:600; }
@@ -358,7 +356,7 @@
 .qv-peek-hint { margin:10px 12px 0;color:var(--tv-muted);font-size:13.5px;line-height:1.55;text-align:center; }
 @keyframes qv-glow-in { from { opacity:0; } to { opacity:1; } }
 @keyframes qv-ring-in { from { opacity:0;transform:scale(.4); } to { opacity:1;transform:none; } }
-@keyframes qv-slip-in { from { transform:translateY(-40px);clip-path:inset(0 0 100% 0); } to { transform:none;clip-path:inset(-40px -40px -40px -40px); } }
+@keyframes qv-slip-in { from { transform:translateY(-100%); } to { transform:none; } }
 .qv-desk-empty span { color:var(--tv-muted);font-size:13px;line-height:1.6; }
 
 /* Mở một góc: hộp thoại có việc cần để ý của góc và từng ứng dụng (cùng kiểu hộp thoại của app). */
@@ -494,9 +492,8 @@
 
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-widget-shadow:none;--qv-next-bg:#1d2340;--qv-next-ink:#a9b8ff;--qv-next-on:#0a0c11; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-corner-dialog { --qv-active:#a9b8ff;--qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff; }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip { --qv-paper:#2b2924;--qv-paper-ink:#f1ede3;--qv-paper-muted:#c8c2b5;--qv-paper-line:#45413a;--qv-paper-dash:#6a645a; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip { --qv-paper:#2b2924;--qv-paper-ink:#f1ede3;--qv-paper-muted:#c8c2b5;--qv-paper-line:#45413a;--qv-paper-dash:#6a645a;--qv-paper-shade:rgba(0,0,0,.42); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip-sheet { filter:drop-shadow(0 12px 18px rgba(0,0,0,.6)); }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip-printer { background:linear-gradient(180deg,#3b3f49,#1c1e24);box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-ring-btn>i { box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 7px rgba(255,214,90,.62)); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .tv-notification>b { border-color:var(--canvas-cool,#0e1521); }

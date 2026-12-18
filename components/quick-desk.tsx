@@ -4,8 +4,8 @@
 // Tranh vẽ chỉ để nhìn (aria-hidden). Nút, nhãn và số là HTML nên trình đọc màn hình đọc được và có viền khi chọn bằng phím.
 // Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
 // "Chạm vật, mở ngăn" (Mẫu 62.2.2 + 62.2.11 + 62.2.18): chạm một món thì món đó được rọi một vầng sáng ấm, xa dần thì tối dần;
-// các nút thao tác xoè ra cạnh món đó (mở ứng dụng, hai việc làm ngay, Cả góc) và một tờ phiếu in ra từ máy in phiếu
-// đặt ngay dưới căn phòng, ghi việc của góc như một tờ hoá đơn. Chạm món khác để đổi góc, chạm ra ngoài hoặc Cất phiếu để đóng.
+// các nút thao tác xoè ra cạnh món đó (mở ứng dụng, hai việc làm ngay, Cả góc) và một tờ phiếu chui ra từ phía dưới
+// mép bàn, ghi việc của góc như một tờ hoá đơn. Chạm món khác để đổi góc, chạm ra ngoài hoặc Cất phiếu để đóng.
 import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {Pin} from 'lucide-react';
 import {DESK_HIT,ringLayout} from '../lib/desk-ring';
@@ -119,14 +119,13 @@ export function QuickDesk({areas,day,ready,play,open=null,ring,onOpen}:{areas:re
 /** Mép răng cưa ở cuối tờ phiếu (khung nhìn 100 x 4). */
 const TEETH=Array.from({length:41},(_,index)=>`${index*2.5},${index%2?4:0}`).join(' ');
 /**
- * Tờ phiếu (Mẫu 62.2.18) in ra từ một máy in phiếu nhỏ đặt ngay dưới căn phòng, cách mặt bàn một khoảng nên không che
- * đồ vật nào: tên góc, giờ in, đồ vật và tình hình của góc, các việc cần để ý như từng dòng hoá đơn, dòng tóm tắt ở cuối
- * và mép răng cưa; Cất phiếu để đóng.
+ * Tờ phiếu (Mẫu 62.2.18) chui ra từ phía dưới mép bàn: đầu phiếu nằm khuất sau mép bàn nên phiếu sát mép bàn mà
+ * không che đồ vật nào. Phiếu ghi tên góc, giờ in, đồ vật và tình hình của góc, các việc cần để ý như từng dòng hoá đơn,
+ * dòng tóm tắt ở cuối và mép răng cưa; Cất phiếu để đóng.
  */
 export function DeskSlip({title,printed,note,children,more,sum,onClose}:{title:string;printed:string;note:string;children:ReactNode;more:number;sum?:readonly [string,string];onClose:()=>void}) {
   return <>
     <div id="qv-peek" className="qv-slip" role="region" aria-labelledby="qv-peek-title" tabIndex={-1}>
-      <i className="qv-slip-printer" aria-hidden="true"/>
       <div className="qv-slip-sheet">
         <div className="qv-slip-paper">
           <p className="qv-slip-head"><b id="qv-peek-title">Phiếu góc {title}</b><span>{printed}</span></p>
