@@ -1587,6 +1587,17 @@ export function normalizeQuickLayout(_id: string, day: string | null, data: unkn
   return order && pinned && hidden ? { order, pinned, hidden } : null;
 }
 
+// Xem nhanh: kiểu tường và đồ treo trên tường (bảng Tuỳ chỉnh bức tường). Một mục duy nhất.
+// Lựa chọn lạ (kiểu có ở bản app mới hơn) vẫn được giữ để app bỏ qua và dùng mặc định.
+export const QUICK_WALL_ID = /^wall$/;
+export type QuickWallSaved = { style: string; tet: string; left: string; center: string; top: string; lunar: boolean };
+const wallWord = (value: unknown) => typeof value === 'string' && /^[a-z]{2,16}$/.test(value) ? value : null;
+export function normalizeQuickWall(_id: string, day: string | null, data: unknown): QuickWallSaved | null {
+  if (day !== null || !obj(data) || typeof data.lunar !== 'boolean') return null;
+  const style = wallWord(data.style), tet = wallWord(data.tet), left = wallWord(data.left), center = wallWord(data.center), top = wallWord(data.top);
+  return style && tet && left && center && top ? { style, tet, left, center, top, lunar: data.lunar } : null;
+}
+
 export const LIFE_SPACES: Record<string, SpaceRule> = {
   money: {
     kinds: {
@@ -1805,7 +1816,10 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
     },
   },
   quickview: {
-    kinds: { layout: { idPattern: QUICK_LAYOUT_ID, maxItems: 1, maxBytes: 900, normalize: normalizeQuickLayout } },
+    kinds: {
+      layout: { idPattern: QUICK_LAYOUT_ID, maxItems: 1, maxBytes: 900, normalize: normalizeQuickLayout },
+      wall: { idPattern: QUICK_WALL_ID, maxItems: 1, maxBytes: 300, normalize: normalizeQuickWall },
+    },
   },
   habits: {
     kinds: {

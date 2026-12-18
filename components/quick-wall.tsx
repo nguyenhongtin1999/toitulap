@@ -2,12 +2,26 @@
 // Xem nhanh, bản thử Mẫu 100.4.72.19 "Bức tường thông tin": phía trên mặt bàn là bức tường có đồng hồ, chiếc tivi cũ
 // phát bản tin thời tiết và tờ lịch. Tivi cho biết tình trạng bản tin bằng hình quen thuộc: vừa mở thì màn hình tối,
 // tải lâu hơn khoảng một giây thì hiện sọc màu, không tải được thì hiện nhiễu sóng kèm nút Thử lại.
+// Nút cọ sơn ở góc tường mở bảng Tuỳ chỉnh bức tường: đổi kiểu tường, đồ bên trái (đồng hồ kim, đồng hồ giờ Tý Sửu,
+// đài nhỏ đọc tin, bảng đếm việc), đồ ở giữa (tivi, cửa sổ dây phơi), đồ treo phía trên (kệ Bộ nhanh, bảng phấn) và trang trí Tết.
 // Tranh chỉ để nhìn (aria-hidden); chữ, nút và trạng thái là HTML nên trình đọc màn hình đọc được.
-import {useRef} from 'react';
-import {CloudDrizzle,CloudFog,CloudLightning,CloudMoon,CloudRain,CloudSun,Moon,RefreshCw,Snowflake,Sun,WifiOff} from 'lucide-react';
+import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import {CalendarClock,CircleAlert,Clock3,CloudDrizzle,CloudFog,CloudLightning,CloudMoon,CloudRain,CloudSun,LayoutGrid,Moon,Paintbrush,Play,RefreshCw,Snowflake,Square,Sun,WifiOff} from 'lucide-react';
+import {CANH,canhOf,canhStart,type ChalkMenu,type DryingHint,type QuickWallLook} from '../lib/quick-wall';
 
 export type TvState='warm'|'bars'|'off'|'old'|'live';
 export type TvBulletin={city:string;temp:number;code:number;isDay:boolean;max:number;min:number;name:string;time:string};
+/** Mọi thứ bức tường cần hiển thị; Xem nhanh tính một lần rồi dùng cho cả tường thật lẫn ảnh xem trước trong bảng Tuỳ chỉnh. */
+export type WallData={
+  hour:number;minute:number;
+  sync:{top:string;bottom:string;label:string;onOpen:()=>void};
+  weather:{state:TvState;bulletin:TvBulletin|null;hint:DryingHint|null;onOpen:()=>void;onRetry:()=>void;onLaundry:()=>void};
+  date:{month:string;day:string;monthNumber:string;weekday:string;lunar:string;canChi:string;tet:string|null;onOpen:()=>void};
+  counts:{late:number;now:number;soon:number;onOpen:()=>void};
+  radio:{script:string;onNote:(text:string)=>void};
+  shelf:{apps:readonly {id:string;name:string;icon:ReactNode}[];onOpen:(id:string)=>void;onAll:()=>void};
+  chalk:ChalkMenu&{onOpen:()=>void};
+};
 
 /** Biểu tượng trời theo mã thời tiết (WMO), ngày hay đêm. */
 export function SkyIcon({code,day,size}:{code:number;day:boolean;size:number}) {
@@ -22,6 +36,8 @@ export function SkyIcon({code,day,size}:{code:number;day:boolean;size:number}) {
 }
 /** Sọc màu như màn hình chờ của đài truyền hình (bảy dải 75%). */
 const BARS=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];
+const two=(n:number)=>String(n).padStart(2,'0');
+const weatherLabel=(b:TvBulletin,old:boolean)=>`Bản tin thời tiết ${b.city}: ${b.temp} độ, ${b.name.toLowerCase()}, cao ${b.max} độ, thấp ${b.min} độ${old?`. Tin lúc ${b.time}`:''}. Mở Tiện ích để xem chi tiết hoặc đổi thành phố`;
 
 function WallClock({hour,minute}:{hour:number;minute:number}) {
   const ha=((hour%12)+minute/60)*Math.PI/6,ma=minute*Math.PI/30;
@@ -33,15 +49,60 @@ function WallClock({hour,minute}:{hour:number;minute:number}) {
     <circle cx="40" cy="40" r="2.8" className="qv-clk-pin"/>
   </svg>;
 }
+const Caption=({top,bottom}:{top:string;bottom:string})=><small className="qv-cap"><span>{top}</span>{bottom&&<span>{bottom}</span>}</small>;
+
+/** Mặt 24 giờ chia 12 canh: giờ Ngọ giữa trưa ở trên cùng, canh hiện tại tô vàng, kim chỉ giờ thật. */
+function ZodiacDial({hour,minute}:{hour:number;minute:number}) {
+  const at=(h:number,r:number)=>{const a=(h-12)*Math.PI/12;return [50+r*Math.sin(a),50-r*Math.cos(a)] as const;};
+  const canh=canhOf(hour),start=canhStart(canh),[x1,y1]=at(start,43),[x2,y2]=at(start+2,43),[hx,hy]=at(hour+minute/60,26);
+  return <svg className="qv-zodiac-face" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <circle cx="50" cy="50" r="48" className="qv-zd-rim"/><circle cx="50" cy="50" r="44" className="qv-zd-dial"/>
+    <path d={`M50 50 L${x1.toFixed(2)} ${y1.toFixed(2)} A43 43 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`} className="qv-zd-now"/>
+    {CANH.map((_,n)=>{const [a1,b1]=at(n*2+1,36),[a2,b2]=at(n*2+1,43);return <line key={n} x1={a1} y1={b1} x2={a2} y2={b2} className="qv-zd-tick"/>;})}
+    {CANH.map((name,n)=>{const [x,y]=at(n*2,34.5);return <text key={name} x={x} y={y+3.2} className={n===canh?'qv-zd-name is-now':'qv-zd-name'}>{name}</text>;})}
+    <line x1="50" y1="50" x2={hx} y2={hy} className="qv-zd-hand"/><circle cx="50" cy="50" r="3" className="qv-zd-pin"/>
+  </svg>;
+}
+
+/** Đài nhỏ: đồng hồ số và nút Nghe tóm tắt; máy đọc bằng giọng có sẵn, không gửi chữ đi đâu. */
+function RadioSet({hour,minute,script,sync,onNote}:{hour:number;minute:number;script:string;sync:WallData['sync'];onNote:(text:string)=>void}) {
+  const [speaking,setSpeaking]=useState(false),mine=useRef<SpeechSynthesisUtterance|null>(null);
+  useEffect(()=>()=>{if(mine.current&&typeof window!=='undefined')window.speechSynthesis?.cancel();},[]);
+  const toggle=()=>{
+    const synth=typeof window!=='undefined'?window.speechSynthesis:undefined;
+    if(!synth||typeof SpeechSynthesisUtterance==='undefined'){onNote('Máy này chưa đọc được thành tiếng. Mọi thông tin vẫn có trên trang.');return;}
+    if(speaking){mine.current=null;synth.cancel();setSpeaking(false);return;}
+    const voices=synth.getVoices(),voice=voices.find(item=>item.lang.toLowerCase().startsWith('vi'));
+    if(voices.length&&!voice){onNote('Máy chưa có giọng đọc tiếng Việt. Bạn có thể thêm giọng đọc trong cài đặt giọng nói của máy.');return;}
+    const utterance=new SpeechSynthesisUtterance(script);utterance.lang='vi-VN';try{if(voice)utterance.voice=voice;}catch{/* giữ giọng mặc định cho tiếng Việt */}
+    const done=()=>{if(mine.current===utterance){mine.current=null;setSpeaking(false);}};
+    utterance.onend=done;utterance.onerror=done;
+    synth.cancel();mine.current=utterance;synth.speak(utterance);setSpeaking(true);
+  };
+  return <div className="qv-radio">
+    <span className="qv-radio-set" aria-hidden="true"><span className="qv-radio-grille"/><span className="qv-radio-lcd">{two(hour)}:{two(minute)}</span></span>
+    <button type="button" className="qv-radio-play" onClick={toggle}>{speaking?<Square size={12} fill="currentColor" aria-hidden="true"/>:<Play size={13} fill="currentColor" aria-hidden="true"/>}{speaking?'Dừng đọc':'Nghe tóm tắt'}</button>
+    <Caption top={sync.top} bottom={sync.bottom}/>
+  </div>;
+}
+
+/** Bảng đen nhỏ đếm việc: trễ, hôm nay, sắp tới; chạm để xem Cần để ý. */
+function TallyBoard({late,now,soon,onOpen,sync}:WallData['counts']&{sync:WallData['sync']}) {
+  return <button type="button" className="qv-tally" aria-label={`${late} việc trễ, ${now} việc hôm nay, ${soon} việc sắp tới. ${sync.top} ${sync.bottom}. Xem Cần để ý`} onClick={onOpen}>
+    <span data-tone="late"><CircleAlert size={14} strokeWidth={2.4} aria-hidden="true"/><b>{late}</b>trễ</span>
+    <span data-tone="now"><Clock3 size={14} strokeWidth={2.4} aria-hidden="true"/><b>{now}</b>hôm nay</span>
+    <span data-tone="soon"><CalendarClock size={14} strokeWidth={2.4} aria-hidden="true"/><b>{soon}</b>sắp tới</span>
+    <small>{sync.top} {sync.bottom}</small>
+  </button>;
+}
 
 /** Màn hình tivi. Khung màn hình luôn giữ nguyên nên bấm Thử lại thì tiêu điểm chuyển về màn hình, không bị mất. */
 function TvScreen({state,bulletin,onOpen,onRetry}:{state:TvState;bulletin:TvBulletin|null;onOpen:()=>void;onRetry:()=>void}) {
-  const screen=useRef<HTMLDivElement>(null);
+  const screen=useRef<HTMLDivElement>(null),noise='qv-tv-noise-'+useId().replace(/:/g,'');
   const status=state==='off'?'Mất sóng. Chưa tải được bản tin thời tiết.':state==='bars'?'Đang tải bản tin thời tiết.':state==='warm'?'Đang mở bản tin thời tiết.':'';
   const old=state==='old';
   return <div ref={screen} className="qv-tv-screen" tabIndex={-1}>
-    {(state==='live'||old)&&bulletin&&<button type="button" className="qv-tv-open" onClick={onOpen}
-      aria-label={`Bản tin thời tiết ${bulletin.city}: ${bulletin.temp} độ, ${bulletin.name.toLowerCase()}, cao ${bulletin.max} độ, thấp ${bulletin.min} độ${old?`. Tin lúc ${bulletin.time}`:''}. Mở Tiện ích để xem chi tiết hoặc đổi thành phố`}>
+    {(state==='live'||old)&&bulletin&&<button type="button" className="qv-tv-open" onClick={onOpen} aria-label={weatherLabel(bulletin,old)}>
       <span className="qv-tv-tag">{old?`Tin lúc ${bulletin.time}`:'Bản tin thời tiết'}</span>
       <span className="qv-tv-temp"><SkyIcon code={bulletin.code} day={bulletin.isDay} size={22}/><b>{bulletin.temp}°</b></span>
       <span className="qv-tv-city">{bulletin.city}, {bulletin.name.toLowerCase()}</span>
@@ -49,25 +110,107 @@ function TvScreen({state,bulletin,onOpen,onRetry}:{state:TvState;bulletin:TvBull
     </button>}
     {state==='bars'&&<><span className="qv-tv-bars" aria-hidden="true">{BARS.map(color=><i key={color} style={{background:color}}/>)}</span>
       <span className="qv-tv-plate" aria-hidden="true"><RefreshCw size={13}/>Đang tải bản tin</span></>}
-    {state==='off'&&<><svg className="qv-tv-snow" aria-hidden="true" focusable="false"><filter id="qv-tv-noise"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#qv-tv-noise)"/></svg>
+    {state==='off'&&<><svg className="qv-tv-snow" aria-hidden="true" focusable="false"><filter id={noise}><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter={`url(#${noise})`}/></svg>
       <span className="qv-tv-plate is-off"><b aria-hidden="true"><WifiOff size={13}/>Mất sóng</b><small aria-hidden="true">Chưa tải được bản tin</small><button type="button" aria-label="Thử tải lại bản tin thời tiết" onClick={()=>{screen.current?.focus();onRetry();}}>Thử lại</button></span></>}
     <span className="qv-sr-only" role="status">{status}</span>
   </div>;
 }
+function TvSet({weather}:{weather:WallData['weather']}) {
+  return <div className="qv-tv" data-state={weather.state}>
+    <svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false"><path d="M35 23 L13 2 M35 23 L58 4"/><circle cx="35" cy="22" r="3.5"/></svg>
+    <div className="qv-tv-case"><TvScreen state={weather.state} bulletin={weather.bulletin} onOpen={weather.onOpen} onRetry={weather.onRetry}/><span className="qv-tv-knobs" aria-hidden="true"><i/><i/><span/><span/><span/></span></div>
+    <span className="qv-tv-legs" aria-hidden="true"><i/><i/></span>
+  </div>;
+}
 
-/** Bức tường của Xem nhanh: đồng hồ (giờ cập nhật, đồng bộ), tivi phát bản tin thời tiết, tờ lịch. */
-export function QuickWall({hour,minute,clockTop,clockBottom,clockLabel,onClock,tv,bulletin,onWeather,onRetry,month,day,weekday,calendarLabel,onCalendar}:{
-  hour:number;minute:number;clockTop:string;clockBottom:string;clockLabel:string;onClock:()=>void;
-  tv:TvState;bulletin:TvBulletin|null;onWeather:()=>void;onRetry:()=>void;
-  month:string;day:string;weekday:string;calendarLabel:string;onCalendar:()=>void;
-}) {
-  return <div className="qv-wall">
-    <button type="button" className="qv-clock" aria-label={clockLabel} onClick={onClock}><WallClock hour={hour} minute={minute}/><small><span>{clockTop}</span>{clockBottom&&<span>{clockBottom}</span>}</small></button>
-    <div className="qv-tv" data-state={tv}>
-      <svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false"><path d="M35 23 L13 2 M35 23 L58 4"/><circle cx="35" cy="22" r="3.5"/></svg>
-      <div className="qv-tv-case"><TvScreen state={tv} bulletin={bulletin} onOpen={onWeather} onRetry={onRetry}/><span className="qv-tv-knobs" aria-hidden="true"><i/><i/><span/><span/><span/></span></div>
-      <span className="qv-tv-legs" aria-hidden="true"><i/><i/></span>
+/** Cửa sổ có dây phơi: bầu trời theo thời tiết, nhãn nhắc phơi hay cất đồ; chạm dây phơi để mở Giặt đồ. */
+function ClotheslineWindow({weather}:{weather:WallData['weather']}) {
+  const b=weather.bulletin,old=weather.state==='old',hint=weather.hint;
+  const sky=!b?'plain':b.code>=51?'rain':!b.isDay?'night':b.code===0||b.code===1?'clear':'cloud';
+  return <div className="qv-window" data-sky={sky}>
+    <svg className="qv-win-art" viewBox="0 0 120 60" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
+      {sky==='clear'&&<circle cx="104" cy="16" r="9" className="qv-win-sun"/>}
+      {sky==='night'&&<><circle cx="104" cy="16" r="8" className="qv-win-moon"/><circle cx="108" cy="13" r="7" className="qv-win-moonc"/><circle cx="70" cy="10" r="1.2" className="qv-win-star"/><circle cx="88" cy="30" r="1" className="qv-win-star"/></>}
+      {(sky==='cloud'||sky==='rain')&&<g className="qv-win-cloud"><ellipse cx="98" cy="18" rx="16" ry="7"/><ellipse cx="88" cy="14" rx="9" ry="7"/></g>}
+      {sky==='rain'&&<g className="qv-win-drop">{[[70,30],[84,36],[98,30],[112,38],[76,46],[104,48]].map(([x,y])=><line key={x+'-'+y} x1={x} y1={y} x2={x-3} y2={y+8}/>)}</g>}
+    </svg>
+    {b?<button type="button" className="qv-win-sky" aria-label={weatherLabel(b,old)} onClick={weather.onOpen}>
+      <span className="qv-win-temp"><b>{b.temp}°</b>{b.name}</span><span className="qv-win-range">{old?`Tin lúc ${b.time}`:`Cao ${b.max}°, thấp ${b.min}°`}</span>
+    </button>:<div className="qv-win-sky">{weather.state==='off'
+      ?<span className="qv-win-off"><span role="status">Chưa tải được thời tiết</span><button type="button" aria-label="Thử tải lại thời tiết" onClick={weather.onRetry}>Thử lại</button></span>
+      :<span className="qv-win-wait" role="status">Đang xem trời</span>}</div>}
+    <button type="button" className="qv-win-line" aria-label={`${hint?hint.text+'. ':''}Dây phơi đồ. Mở Giặt đồ`} onClick={weather.onLaundry}>
+      {hint&&<span className="qv-win-hint" data-tone={hint.tone}>{hint.tone==='good'?<Sun size={12} aria-hidden="true"/>:<CloudRain size={12} aria-hidden="true"/>}{hint.text}</span>}
+      <svg className="qv-win-rope" viewBox="0 0 180 56" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+        <path d="M-4 10 Q90 26 184 10" className="qv-rope"/>
+        <g transform="translate(18 13)"><path d="M0 4 L10 0 Q14 5 18 0 L28 4 L26 13 L22 12 L22 36 L6 36 L6 12 L2 13 Z" className="qv-cloth-a"/><rect x="8" y="-2" width="3" height="7" rx="1" className="qv-peg"/><rect x="17" y="-2" width="3" height="7" rx="1" className="qv-peg"/></g>
+        <g transform="translate(70 18)"><path d="M0 0 H26 L28 26 H16 L13 12 L10 26 H-2 Z" className="qv-cloth-b"/><rect x="3" y="-3" width="3" height="7" rx="1" className="qv-peg"/><rect x="20" y="-3" width="3" height="7" rx="1" className="qv-peg"/></g>
+        <g transform="translate(118 17)"><rect width="30" height="32" rx="2" className="qv-cloth-c"/><path d="M0 25 H30" className="qv-cloth-stripe"/><rect x="5" y="-3" width="3" height="7" rx="1" className="qv-peg"/><rect x="22" y="-3" width="3" height="7" rx="1" className="qv-peg"/></g>
+      </svg>
+    </button>
+  </div>;
+}
+
+/** Tờ lịch bóc: ngày dương; tuỳ chọn ghi thêm ngày âm; dịp Tết ghi tên ngày Tết. */
+function TearCalendar({date,lunar,tet,note}:{date:WallData['date'];lunar:boolean;tet:boolean;note:string}) {
+  const tetName=tet?date.tet:null;
+  const label=`${date.weekday}, ${date.day} tháng ${date.monthNumber}${tetName?`, ${tetName}`:lunar?`, âm lịch ${date.lunar}`:''}. Mở Lịch`;
+  return <div className="qv-calbox">
+    <button type="button" className="qv-cal" aria-label={label} onClick={date.onOpen}><span className="qv-cal-month">{date.month}</span><b>{date.day}</b><span className="qv-cal-day">{date.weekday}</span>
+      {tetName?<span className="qv-cal-lunar is-tet">{tetName}</span>:lunar?<span className="qv-cal-lunar"><span>Âm lịch</span><span>{date.lunar}</span></span>:null}</button>
+    {note&&<small className="qv-cap qv-cal-note">{note}</small>}
+  </div>;
+}
+
+/** Kệ gỗ treo: bốn ứng dụng của Bộ nhanh và ô Tất cả ứng dụng. */
+function QuickShelf({apps,onOpen,onAll}:WallData['shelf']) {
+  const shown=apps.slice(0,4);
+  return <nav className="qv-shelf" aria-label="Kệ Bộ nhanh"><ul style={{'--qv-shelf-n':shown.length+1} as CSSProperties}>
+    {shown.map(app=><li key={app.id}><button type="button" onClick={()=>onOpen(app.id)}>{app.icon}<span>{app.name}</span></button></li>)}
+    <li><button type="button" onClick={onAll} aria-label="Tất cả ứng dụng"><span className="qv-shelf-all" aria-hidden="true"><LayoutGrid size={20}/></span><span aria-hidden="true">Tất cả</span></button></li>
+  </ul></nav>;
+}
+
+/** Bảng phấn như ở quán: món trong tủ đồ ăn nên dùng sớm và bữa hôm nay; chạm để mở Ăn uống. */
+function ChalkBoard({soon,meal,onOpen}:WallData['chalk']) {
+  const label=`Hôm nay ăn gì. ${soon.length?soon.map(item=>`${item.title}, ${item.note}`).join('. '):'Tủ đồ ăn chưa có món tới hạn'}. ${meal}. Mở Ăn uống`;
+  return <button type="button" className="qv-chalk" aria-label={label} onClick={onOpen}>
+    <span className="qv-chalk-head"><b>Hôm nay ăn gì?</b><span>{meal}</span></span>
+    {soon.length?<span className="qv-chalk-list">{soon.map(item=><span key={item.title}><strong>{item.title}</strong><small>{item.note}</small></span>)}</span>
+      :<span className="qv-chalk-empty">Tủ đồ ăn chưa có món tới hạn</span>}
+  </button>;
+}
+
+const Blossom=()=><svg className="qv-tet-flower" viewBox="0 0 16 16" aria-hidden="true" focusable="false">{[0,72,144,216,288].map(a=><circle key={a} cx={8+3.6*Math.sin(a*Math.PI/180)} cy={8-3.6*Math.cos(a*Math.PI/180)} r="2.8" className="qv-mai-petal"/>)}<circle cx="8" cy="8" r="1.8" className="qv-mai-heart"/></svg>;
+const Mai=({x,y,r=4}:{x:number;y:number;r?:number})=><g>{[0,72,144,216,288].map(a=><circle key={a} cx={x+r*0.9*Math.sin(a*Math.PI/180)} cy={y-r*0.9*Math.cos(a*Math.PI/180)} r={r*0.72} className="qv-mai-petal"/>)}<circle cx={x} cy={y} r={r*0.42} className="qv-mai-heart"/></g>;
+/** Cành mai có treo hai bao lì xì, đặt ở góc trên của tivi hoặc cửa sổ trong dịp Tết. */
+function MaiBranch() {
+  return <svg className="qv-mai" viewBox="0 0 60 80" aria-hidden="true" focusable="false">
+    <path d="M62 4 Q46 12 38 28 Q32 40 28 58 M48 10 Q56 24 52 38 M38 28 Q28 24 22 16" className="qv-mai-wood"/>
+    <line x1="44" y1="17" x2="44" y2="31" className="qv-lixi-thread"/><rect x="39" y="31" width="10" height="14" rx="1.5" className="qv-lixi"/><path d="M39 36 H49" className="qv-lixi-band"/>
+    <line x1="31" y1="44" x2="31" y2="54" className="qv-lixi-thread"/><rect x="26" y="54" width="10" height="14" rx="1.5" className="qv-lixi"/><path d="M26 59 H36" className="qv-lixi-band"/>
+    <Mai x={56} y={8}/><Mai x={38} y={22} r={4.5}/><Mai x={53} y={40}/><Mai x={29} y={35} r={3.8}/><Mai x={21} y={15} r={3.6}/><Mai x={25} y={64} r={4.2}/>
+  </svg>;
+}
+
+/** Bức tường của Xem nhanh: đồ treo theo cách bạn chọn trong bảng Tuỳ chỉnh bức tường. */
+export function QuickWall({look,tet,data,onCustomize}:{look:QuickWallLook;tet:boolean;data:WallData;onCustomize?:()=>void}) {
+  const {sync}=data,canh=canhOf(data.hour),start=canhStart(canh);
+  const left=look.left==='zodiac'?<button type="button" className="qv-clock qv-zodiac" onClick={data.date.onOpen}
+      aria-label={`Giờ ${CANH[canh]}, từ ${start} đến ${(start+2)%24} giờ. Ngày ${data.date.canChi}, âm lịch ${data.date.lunar}. Mở Lịch`}>
+      <ZodiacDial hour={data.hour} minute={data.minute}/><small className="qv-cap"><b>Giờ {CANH[canh]}</b><span>ngày {data.date.canChi}</span></small></button>
+    :look.left==='radio'?<RadioSet hour={data.hour} minute={data.minute} script={data.radio.script} sync={sync} onNote={data.radio.onNote}/>
+    :look.left==='tally'?<TallyBoard {...data.counts} sync={sync}/>
+    :<button type="button" className="qv-clock" aria-label={sync.label} onClick={sync.onOpen}><WallClock hour={data.hour} minute={data.minute}/><Caption top={sync.top} bottom={sync.bottom}/></button>;
+  return <div className="qv-wallarea" data-left={look.left} data-center={look.center} data-top={look.top} data-tet={tet||undefined}>
+    {onCustomize&&<button type="button" className="qv-brush" aria-label="Tuỳ chỉnh bức tường" aria-haspopup="dialog" onClick={onCustomize}><Paintbrush size={17} aria-hidden="true"/></button>}
+    {tet&&<p className="qv-tet-banner"><Blossom/>Chúc mừng năm mới<Blossom/></p>}
+    {look.top==='shelf'&&<QuickShelf {...data.shelf}/>}
+    {look.top==='chalk'&&<ChalkBoard {...data.chalk}/>}
+    <div className="qv-wall">
+      {left}
+      <div className="qv-wall-mid">{look.center==='window'?<ClotheslineWindow weather={data.weather}/>:<TvSet weather={data.weather}/>}{tet&&<MaiBranch/>}</div>
+      <TearCalendar date={data.date} lunar={look.lunar} tet={tet} note={look.left==='zodiac'?`${sync.top} ${sync.bottom}`.trim():''}/>
     </div>
-    <button type="button" className="qv-cal" aria-label={calendarLabel} onClick={onCalendar}><span className="qv-cal-month">{month}</span><b>{day}</b><span className="qv-cal-day">{weekday}</span></button>
   </div>;
 }

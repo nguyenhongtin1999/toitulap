@@ -187,22 +187,24 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
   // Tivi: có bản tin thì phát bản tin (cũ thì ghi giờ của tin); không tải được thì nhiễu sóng; tải lâu thì sọc màu; vừa mở thì màn hình tối.
   assert.match(page, /const tvState:TvState=w\?\(weatherOld\?'old':'live'\):weatherError\?'off':weatherLoading&&slowWeather\?'bars':'warm';/);
   assert.match(page, /const timer=setTimeout\(\(\)=>setSlowWeather\(true\),1000\);return\(\)=>clearTimeout\(timer\);/);
-  assert.match(page, /onRetry=\{\(\)=>\{setSlowWeather\(true\);void reloadWeather\(\);\}\}/);
+  assert.match(page, /onRetry:\(\)=>\{setSlowWeather\(true\);void reloadWeather\(\);\}/);
   assert.match(wall, /<span className="qv-tv-tag">\{old\?`Tin lúc \$\{bulletin\.time\}`:'Bản tin thời tiết'\}<\/span>/);
   assert.match(wall, /<b aria-hidden="true"><WifiOff size=\{13\}\/>Mất sóng<\/b><small aria-hidden="true">Chưa tải được bản tin<\/small><button type="button" aria-label="Thử tải lại bản tin thời tiết" onClick=\{\(\)=>\{screen\.current\?\.focus\(\);onRetry\(\);\}\}>Thử lại<\/button>/);
   assert.match(wall, /<span className="qv-tv-plate" aria-hidden="true"><RefreshCw size=\{13\}\/>Đang tải bản tin<\/span>/);
   assert.match(wall, /<feTurbulence type="fractalNoise" baseFrequency="0\.85" numOctaves="2" stitchTiles="stitch"\/>/);
   // Trạng thái luôn có chữ cho trình đọc màn hình (một vùng trạng thái giữ nguyên chỗ); tranh tivi, đồng hồ và sọc màu chỉ để nhìn.
   assert.match(wall, /const status=state==='off'\?'Mất sóng\. Chưa tải được bản tin thời tiết\.':state==='bars'\?'Đang tải bản tin thời tiết\.':state==='warm'\?'Đang mở bản tin thời tiết\.':'';/);
-  assert.equal((wall.match(/role="status"/g) || []).length, 1);
-  assert.match(wall, /<span className="qv-sr-only" role="status">\{status\}<\/span>/);
+  const screen = wall.slice(wall.indexOf('function TvScreen('), wall.indexOf('function TvSet('));
+  assert.equal((screen.match(/role="status"/g) || []).length, 1);
+  assert.match(screen, /<span className="qv-sr-only" role="status">\{status\}<\/span>/);
+  assert.match(screen, /noise='qv-tv-noise-'\+useId\(\)\.replace\(\/:\/g,''\)/);
   assert.match(wall, /<svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false">/);
   assert.match(wall, /<svg className="qv-clock-face" viewBox="0 0 80 80" aria-hidden="true" focusable="false">/);
   // Bản tin mở Tiện ích (đổi thành phố), đồng hồ mở Tài khoản, tờ lịch mở Lịch.
-  assert.match(page, /onWeather=\{\(\)=>finish\(props\.onUtilities\)\}/);
-  assert.match(page, /onClock=\{\(\)=>\{finish\(\(\)=>\{props\.onClose\(\);void account\.navigate\(account\.isMember\?'account':'login'\);\}\);\}\}/);
-  assert.match(page, /onCalendar=\{\(\)=>finish\(\(\)=>props\.onOpen\('calendar'\)\)\}/);
-  assert.match(page, /calendarLabel=\{`\$\{weekday\}, \$\{dayOfMonth\} tháng \$\{monthNumber\}\. Mở Lịch`\}/);
+  assert.match(page, /onOpen:\(\)=>finish\(props\.onUtilities\)/);
+  assert.match(page, /sync:\{top:clockTop,bottom:clockBottom,label:clockLabel,onOpen:\(\)=>\{finish\(\(\)=>\{props\.onClose\(\);void account\.navigate\(account\.isMember\?'account':'login'\);\}\);\}\}/);
+  assert.match(page, /tet:tetDayName\(today\),onOpen:\(\)=>finish\(\(\)=>props\.onOpen\('calendar'\)\)/);
+  assert.match(wall, /const label=`\$\{date\.weekday\}, \$\{date\.day\} tháng \$\{date\.monthNumber\}\$\{tetName\?`, \$\{tetName\}`:lunar\?`, âm lịch \$\{date\.lunar\}`:''\}\. Mở Lịch`;/);
   // Thanh thao tác cuối trang nằm ngoài vùng cuộn (không dùng sticky): Cò Vàng, Làm mới, Ghi nhanh, Sự Cố.
   assert.match(page, /<\/div>\n\s*<nav className="qv-dock" aria-label="Thao tác nhanh">/);
   for (const label of ['aria-label="Nhờ trợ lý Cò Vàng"', 'aria-label="Làm mới nội dung Xem nhanh"', 'aria-label="Ghi nhanh một điều cần nhớ"', "props.onOpen('incident')"]) assert.ok(page.slice(page.indexOf('<nav className="qv-dock"')).includes(label), label);
@@ -216,4 +218,90 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
   assert.match(css, /\.qv-dock>button \{[^}]*min-height:52px;/);
   // Màn hình hẹp: thu gọn bức tường, bỏ núm vặn tivi.
   assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}/);
+});
+
+test('Bức tường Xem nhanh: lưu kiểu tường và đồ treo trong sổ quickview, lựa chọn lạ dùng mặc định', async () => {
+  const { DEFAULT_WALL, WALL_STYLES, isDefaultWall, quickWallChange, readQuickWall } = await import('../lib/quick-wall.ts');
+  assert.deepEqual(LIFE_SPACES.quickview.kinds.wall && { max: LIFE_SPACES.quickview.kinds.wall.maxItems }, { max: 1 });
+  assert.deepEqual(readQuickWall([]), DEFAULT_WALL);
+  const look = { style: 'terrazzo', tet: 'off', left: 'zodiac', center: 'window', top: 'shelf', lunar: true };
+  const change = quickWallChange(look);
+  assert.deepEqual(change, { id: 'wall', kind: 'wall', day: null, data: look });
+  assert.equal(checkLifeChange('quickview', change).ok, true);
+  assert.deepEqual(readQuickWall([{ id: 'wall', kind: 'wall', day: null, data: look }]), look);
+  // Kiểu có ở bản app mới hơn: giữ khi lưu, app này dùng mặc định cho món đó.
+  assert.deepEqual(readQuickWall([{ id: 'wall', kind: 'wall', day: null, data: { ...look, style: 'marble', left: 'cuckoo' } }]), { ...look, style: 'plain', left: 'clock' });
+  for (const bad of [{ ...look, lunar: 'yes' }, { ...look, style: 'Gạch' }, { ...look, top: 7 }, null]) assert.equal(checkLifeChange('quickview', { id: 'wall', kind: 'wall', day: null, data: bad }).ok, false);
+  assert.equal(checkLifeChange('quickview', { id: 'wall', kind: 'wall', day: '2026-12-17', data: look }).ok, false);
+  // Trở về mặc định thì xoá mục đã lưu.
+  assert.equal(isDefaultWall(DEFAULT_WALL), true);
+  assert.deepEqual(quickWallChange(DEFAULT_WALL), { id: 'wall', deleted: true });
+  assert.deepEqual(WALL_STYLES.map(style => style.key), ['plain', 'pastel', 'hoian', 'flat', 'brick', 'tile', 'breeze', 'laterite', 'terrazzo', 'wood', 'bamboo']);
+});
+
+test('Bức tường Xem nhanh: canh giờ, can chi, ngày âm và dịp Tết tính đúng trên máy', async () => {
+  const { CANH, canhOf, canhStart, dayCanChi, lunarShort, nextTet, tetDayName, tetShown, DEFAULT_WALL } = await import('../lib/quick-wall.ts');
+  assert.deepEqual([23, 0, 1, 9, 10, 11, 13, 22].map(hour => CANH[canhOf(hour)]), ['Tý', 'Tý', 'Sửu', 'Tỵ', 'Tỵ', 'Ngọ', 'Mùi', 'Hợi']);
+  assert.deepEqual([0, 5, 6, 11].map(canhStart), [23, 9, 11, 21]);
+  assert.equal(dayCanChi('2026-12-17'), 'Ất Sửu');
+  assert.equal(dayCanChi('2000-01-01'), 'Mậu Ngọ');
+  assert.equal(lunarShort('2026-12-17'), '9/11');
+  assert.deepEqual(['2027-01-29', '2027-01-30', '2027-02-05', '2027-02-06', '2027-02-12', '2027-02-13'].map(tetDayName), [null, '23 tháng Chạp', '29 Tết', 'Mùng 1 Tết', 'Mùng 7 Tết', null]);
+  assert.deepEqual(nextTet('2026-12-17'), { name: 'Đinh Mùi', day: '2027-02-06' });
+  assert.equal(tetShown(DEFAULT_WALL, '2026-12-17'), false);
+  assert.equal(tetShown(DEFAULT_WALL, '2027-02-06'), true);
+  assert.equal(tetShown({ ...DEFAULT_WALL, tet: 'on' }, '2026-12-17'), true);
+  assert.equal(tetShown({ ...DEFAULT_WALL, tet: 'off' }, '2027-02-06'), false);
+});
+
+test('Bức tường Xem nhanh: nhắc phơi đồ, bảng phấn và lời đọc của đài lấy từ dữ liệu thật', async () => {
+  const { chalkMenu, dryingHint, radioScript } = await import('../lib/quick-wall.ts');
+  const day = '2026-12-17', forecast = code => [{ day, code }];
+  assert.deepEqual(dryingHint({ code: 2, isDay: true, forecastDay: day, forecast: forecast(2) }), { text: 'Phơi đồ được', tone: 'good' });
+  assert.equal(dryingHint({ code: 61, isDay: true, forecastDay: day, forecast: forecast(61) }).text, 'Đang mưa, nhớ cất đồ');
+  assert.equal(dryingHint({ code: 1, isDay: false, forecastDay: day, forecast: forecast(1) }).text, 'Trời tối, nên cất đồ');
+  assert.equal(dryingHint({ code: 2, isDay: true, forecastDay: day, forecast: forecast(80) }).text, 'Có mưa, để ý cất đồ');
+  assert.equal(dryingHint({ code: 45, isDay: true, forecastDay: day, forecast: forecast(45) }).text, 'Trời ẩm, đồ lâu khô');
+  const pantry = { items: [
+    { title: 'Trứng', expiry: '2026-12-30', used: false }, { title: 'Sữa chua', expiry: '2026-12-18', used: false },
+    { title: 'Rau cải', expiry: '2026-12-19', used: false }, { title: 'Bánh mì', expiry: '2026-12-17', used: true }, { title: 'Muối', expiry: '', used: false },
+  ], meals: [{ title: 'Cơm gà', day: '2026-12-15', status: 'eaten' }] };
+  assert.deepEqual(chalkMenu(pantry, day), { soon: [{ title: 'Sữa chua', note: 'hạn ngày mai' }, { title: 'Rau cải', note: 'hạn ngày kia' }], meal: 'Chưa lên lịch bữa, chạm để chọn' });
+  assert.equal(chalkMenu({ items: [{ title: 'Đậu', expiry: '2026-12-16', used: false }], meals: [] }, day).soon[0].note, 'đã quá hạn');
+  assert.equal(chalkMenu({ items: [], meals: [{ title: 'Canh chua', day, status: 'planned', slot: 'trua' }] }, day).meal, 'Bữa trưa: Canh chua');
+  const script = radioScript({ date: 'thứ năm, ngày 17 tháng 12', weather: { city: 'Cần Thơ', temp: 27, name: 'Có mây', max: 31, min: 25 }, late: 3, now: 7, soon: 0, next: { title: 'Mua thuốc dị ứng', when: 'Quá 5 ngày' }, timed: [{ title: 'Tập thể dục', time: '06:30' }, { title: 'Họp nhóm', time: '19:00' }] });
+  assert.equal(script, 'Hôm nay là thứ năm, ngày 17 tháng 12. Thời tiết Cần Thơ 27 độ, có mây, cao nhất 31 độ, thấp nhất 25 độ. Bạn có 3 việc trễ và 7 việc hôm nay. Nên làm tiếp: Mua thuốc dị ứng, quá 5 ngày. Việc có giờ hôm nay: Tập thể dục lúc 6 giờ 30, Họp nhóm lúc 19 giờ.');
+  assert.match(radioScript({ date: 'thứ năm', weather: null, late: 0, now: 0, soon: 0, next: null, timed: [] }), /Chưa có bản tin thời tiết\. Chưa có việc cần để ý\.$/);
+});
+
+test('Bảng Tuỳ chỉnh bức tường: nút cọ sơn ở góc tường, chia Nền tường và Đồ trên tường, xem trước ngay', () => {
+  const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), panel = src('components/quick-wall-custom.tsx'), css = src('app/today-view.css');
+  assert.match(wall, /\{onCustomize&&<button type="button" className="qv-brush" aria-label="Tuỳ chỉnh bức tường" aria-haspopup="dialog" onClick=\{onCustomize\}>/);
+  assert.match(page, /<QuickWall look=\{wallLook\} tet=\{tetOn\} data=\{wallData\} onCustomize=\{\(\)=>setWallEditing\(true\)\}\/>/);
+  assert.match(page, /<section className="qv-room" data-wall=\{wallLook\.style\} aria-label="Hôm nay">/);
+  // Kệ treo Bộ nhanh thay khối Bộ nhanh ở cuối trang.
+  assert.match(page, /\{wallLook\.top!=='shelf'&&<section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn<\/h3>/);
+  // Bảng chọn: ảnh xem trước không bấm được, hai phần, sáu nhóm lựa chọn; mỗi nhóm là nút chọn một.
+  assert.match(panel, /<LifeDialog title="Tuỳ chỉnh bức tường" onClose=\{onClose\} scrollBody className="qv-custom-dialog qv-wall-dialog"/);
+  assert.match(panel, /<div className="qv-wall-preview" aria-hidden="true" inert>\{preview\}<\/div>/);
+  assert.deepEqual([...panel.matchAll(/<h3 className="qv-wall-part">([^<]+)<\/h3>/g)].map(m => m[1]), ['Nền tường', 'Đồ trên tường']);
+  assert.deepEqual([...panel.matchAll(/legend="([^"]+)"/g)].map(m => m[1]), ['Trang trí ngày Tết', 'Treo phía trên', 'Bên trái', 'Ở giữa']);
+  assert.match(panel, /<legend>Kiểu tường<\/legend>/);
+  assert.match(panel, /<legend>Bên phải<\/legend>/);
+  assert.match(panel, /<input type="radio" name=\{name\} value=\{option\.key\} checked=\{value===option\.key\} onChange=\{\(\)=>onPick\(option\.key\)\}\/>/);
+  assert.match(panel, /<input type="checkbox" role="switch" checked=\{look\.lunar\} onChange=\{event=>set\('lunar',event\.target\.checked\)\}\/>/);
+  assert.match(panel, /<LifeSyncCard space=\{space\} what="cách bày bức tường"/);
+  // Mỗi kiểu tường có màu riêng cho giao diện sáng và tối; tường hoa văn đặt chữ trên tấm biển nhỏ.
+  for (const style of ['plain', 'pastel', 'hoian', 'flat', 'brick', 'tile', 'breeze', 'laterite', 'terrazzo', 'wood', 'bamboo']) {
+    assert.ok(css.includes(`\n[data-wall="${style}"] {`), style);
+    assert.ok(css.includes(`.iphone-shell) [data-wall="${style}"] {`), style + ' dark');
+  }
+  assert.match(css, /\[data-wall="tile"\] \{[^}]*--qv-cap-bg:rgba\(255,253,248,\.93\)/);
+  // Nút nhỏ có vùng chạm đủ lớn; nút cọ sơn không đè lên tờ lịch.
+  assert.match(css, /\.qv-brush::after \{ content:"";position:absolute;inset:-5px; \}/);
+  assert.match(css, /\.qv-radio-play::after \{ content:"";position:absolute;inset:-6px -4px; \}/);
+  assert.match(css, /\.qv-wallarea:not\(\[data-top="shelf"\]\):not\(\[data-top="chalk"\]\):not\(\[data-tet\]\) \.qv-calbox \{ padding-top:34px; \}/);
+  // Đài đọc bằng giọng có sẵn của máy và dừng khi đóng Xem nhanh.
+  assert.match(wall, /utterance\.lang='vi-VN'/);
+  assert.match(wall, /useEffect\(\(\)=>\(\)=>\{if\(mine\.current&&typeof window!=='undefined'\)window\.speechSynthesis\?\.cancel\(\);\},\[\]\);/);
 });

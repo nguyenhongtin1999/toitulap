@@ -8,7 +8,9 @@ import {LifeDialog} from './life-dialog';
 import {CommunityGroups} from './community-groups';
 import {useCommunityActivity} from './community-activity';
 import {QuickDesk,deskName,type DeskArea} from './quick-desk';
-import {QuickWall,type TvBulletin,type TvState} from './quick-wall';
+import {QuickWall,type TvBulletin,type TvState,type WallData} from './quick-wall';
+import {QuickWallCustomize} from './quick-wall-custom';
+import {chalkMenu,dayCanChi,dryingHint,lunarShort,quickWallChange,radioScript,readQuickWall,tetDayName,tetShown,type QuickWallLook} from '../lib/quick-wall';
 import {QuickViewCustomize} from './quick-view-custom';
 import {useLifeSpace} from './use-life-space';
 import type {ExploreLaunch} from './home-explore';
@@ -221,13 +223,28 @@ export function TodayView(props:Props) {
   const weekdayText=new Intl.DateTimeFormat('vi-VN',{timeZone:VN,weekday:'long'}).format(new Date(at)),weekday=weekdayText.charAt(0).toLocaleUpperCase('vi')+weekdayText.slice(1);
   const clockTop=refreshing?'Đang cập nhật':account.isMember?sync:'Cập nhật',clockBottom=refreshing?'':timeLabel(checkedAt);
   const clockLabel=`${account.isMember?sync:'Chế độ khách'}. ${refreshing?'Đang cập nhật':'Cập nhật lúc '+timeLabel(checkedAt)}. ${account.isMember?'Mở Tài khoản để xem đồng bộ':'Đăng nhập để lưu vào tài khoản'}`;
+  // Bảng Tuỳ chỉnh bức tường: kiểu tường và đồ treo trên tường, lưu cùng sổ với cách sắp xếp Các góc sống.
+  const wallLook=useMemo(()=>readQuickWall(layoutSpace.items),[layoutSpace.items]);
+  const [wallEditing,setWallEditing]=useState(false),[wallError,setWallError]=useState('');
+  const saveWall=(next:QuickWallLook)=>{const result=layoutSpace.apply([quickWallChange(next)]);setWallError(result.ok?'':result.reason);};
+  const tetOn=tetShown(wallLook,today);
+  const showAttention=()=>{setFilter('all');setAllAttention(false);const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.getElementById('qv-attention-title')?.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});};
+  const timed=attention.filter(item=>item.days===0&&/^\d{2}:\d{2}$/.test(item.when)).map(item=>({title:item.title,time:item.when}));
+  const wallData:WallData={
+    hour:clockHour,minute:clockMinute,
+    sync:{top:clockTop,bottom:clockBottom,label:clockLabel,onOpen:()=>{finish(()=>{props.onClose();void account.navigate(account.isMember?'account':'login');});}},
+    weather:{state:tvState,bulletin,hint:w?dryingHint(w):null,onOpen:()=>finish(props.onUtilities),onRetry:()=>{setSlowWeather(true);void reloadWeather();},onLaundry:()=>finish(()=>props.onOpen('laundry'))},
+    date:{month:'Tháng '+monthNumber,day:dayOfMonth,monthNumber,weekday,lunar:lunarShort(today),canChi:dayCanChi(today),tet:tetDayName(today),onOpen:()=>finish(()=>props.onOpen('calendar'))},
+    counts:{late:byFilter.late.length,now:byFilter.now.length,soon:byFilter.soon.length,onOpen:showAttention},
+    radio:{script:radioScript({date:`${weekday.toLocaleLowerCase('vi')}, ngày ${dayOfMonth} tháng ${monthNumber}`,weather:bulletin,late:byFilter.late.length,now:byFilter.now.length,soon:byFilter.soon.length,next:attention[0]?{title:attention[0].title,when:attention[0].when}:null,timed}),onNote:setRefreshMessage},
+    shelf:{apps:props.quickApps,onOpen:id=>finish(()=>props.onOpen(id)),onAll:()=>finish(props.onLibrary)},
+    chalk:{...chalkMenu(life.values.pantry,today),onOpen:()=>finish(()=>props.onOpen('meal'))},
+  };
   return <div ref={root} tabIndex={-1} className="system-overlay today-hub-overlay quick-view-overlay" data-closing={closing||undefined} role="dialog" aria-modal="true" aria-labelledby="today-hub-title" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()}>
     <header className="tv-header qv-header"><button className="tv-icon" aria-label="Về màn hình chính" onClick={()=>finish(props.onClose)}><ChevronLeft size={21}/></button><h2 id="today-hub-title">Xem nhanh</h2><button className="tv-icon tv-notification" aria-label={'Thông báo, '+props.unread+' chưa xem'} onClick={()=>finish(props.onNotifications)}><Bell size={20}/>{props.unread>0&&<b>{props.unread>99?'99+':props.unread}</b>}</button></header>
     <div className="tv-scroll qv-scroll">
-      <section className="qv-room" aria-label="Hôm nay">
-        <QuickWall hour={clockHour} minute={clockMinute} clockTop={clockTop} clockBottom={clockBottom} clockLabel={clockLabel} onClock={()=>{finish(()=>{props.onClose();void account.navigate(account.isMember?'account':'login');});}}
-          tv={tvState} bulletin={bulletin} onWeather={()=>finish(props.onUtilities)} onRetry={()=>{setSlowWeather(true);void reloadWeather();}}
-          month={'Tháng '+monthNumber} day={dayOfMonth} weekday={weekday} calendarLabel={`${weekday}, ${dayOfMonth} tháng ${monthNumber}. Mở Lịch`} onCalendar={()=>finish(()=>props.onOpen('calendar'))}/>
+      <section className="qv-room" data-wall={wallLook.style} aria-label="Hôm nay">
+        <QuickWall look={wallLook} tet={tetOn} data={wallData} onCustomize={()=>setWallEditing(true)}/>
         <div className="qv-sill" aria-hidden="true"/>
         <QuickDesk areas={areas} day={dayOfMonth} ready={ready} play={isPlayEdition()} onOpen={setCorner}/>
       </section>
@@ -253,7 +270,7 @@ export function TodayView(props:Props) {
         {hiddenCount>0&&areas.length>0&&<p className="qv-areas-note">Đang ẩn {hiddenCount} góc. Chạm Tuỳ chỉnh để hiện lại.</p>}
         {layoutError&&<p className="qv-areas-note" role="alert">{layoutError}</p>}
       </section>
-      <section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn</h3><button className="tv-text-button" onClick={()=>finish(props.onLibrary)}>Tất cả ứng dụng</button></div>{!props.quickApps.length&&<p className="tv-helper">Chọn các ứng dụng thường dùng để ghim vào Bộ nhanh.</p>}<div className="tv-quick-apps">{props.quickApps.map(app=><button key={app.id} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.icon}<span>{app.name}</span></button>)}</div></section>
+      {wallLook.top!=='shelf'&&<section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn</h3><button className="tv-text-button" onClick={()=>finish(props.onLibrary)}>Tất cả ứng dụng</button></div>{!props.quickApps.length&&<p className="tv-helper">Chọn các ứng dụng thường dùng để ghim vào Bộ nhanh.</p>}<div className="tv-quick-apps">{props.quickApps.map(app=><button key={app.id} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.icon}<span>{app.name}</span></button>)}</div></section>}
     </div>
     <nav className="qv-dock" aria-label="Thao tác nhanh">
       <button type="button" aria-label="Nhờ trợ lý Cò Vàng" onClick={()=>finish(()=>props.onCoach())}><img src="/co-vang-head-v1.webp" alt="" width={30} height={30}/><span>Cò Vàng</span></button>
@@ -267,6 +284,8 @@ export function TodayView(props:Props) {
       <h4 className="qv-corner-sub">Ứng dụng trong góc này</h4>
       <ul className="qv-area-list">{openIds.flatMap(id=>apps.has(id)?[row(apps.get(id)!)]:[])}{openIds.includes('explore')&&socialRows}</ul>
     </LifeDialog>}
+    {wallEditing&&<QuickWallCustomize look={wallLook} today={today} space={layoutSpace} error={wallError} onChange={saveWall} onClose={()=>setWallEditing(false)}
+      preview={<div className="qv-room" data-wall={wallLook.style}><QuickWall look={wallLook} tet={tetOn} data={wallData}/><div className="qv-sill"/></div>}/>}
     {customizing&&<QuickViewCustomize areas={AREA_KEYS.map(key=>({key,title:groupByKey.get(key)!.title,...lookFor(key)}))} layout={layout} space={layoutSpace} onChange={saveLayout} onClose={()=>setCustomizing(false)}/>}
     {groupPanel&&<CommunityGroups initialGroupId={groupPanel.id} onClose={()=>setGroupPanel(null)} onChange={activity.refresh}/>}
     {preferences&&<LifeDialog title="Trạng thái hoạt động" onClose={()=>setPreferences(false)} initialFocus="panel"><div className="ex-dialog"><p>Bạn bè đã kết nối và các nhóm bạn tham gia có thể thấy bạn đang hoạt động khi đang sử dụng ứng dụng.</p><label className="tv-presence-setting"><span>Hiển thị trạng thái hoạt động</span><input type="checkbox" role="switch" disabled={savingPreference} checked={!!social?.profile?.show_activity} onChange={event=>void updatePreference(event.target.checked)}/></label><p className="ex-caption">Có thể ẩn trạng thái của bạn bất cứ lúc nào.</p>{preferenceError&&<p className="ex-notice ex-error" role="alert">{preferenceError}</p>}<button className="ex-primary ex-full" onClick={()=>setPreferences(false)}>Xong</button></div></LifeDialog>}

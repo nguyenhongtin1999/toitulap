@@ -280,7 +280,7 @@ test('Xem nhanh đợt 2: one short page in the app palette, every app reachable
   assert.match(view, /onClick=\{\(\)=>pick\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
   assert.match(view, /\{openIds\.includes\('explore'\)&&socialRows\}/);
   // Bức tường: bản tin thời tiết trên tivi mở Tiện ích (nơi đổi thành phố), đồng hồ mở Tài khoản; Cò Vàng ở thanh thao tác cuối trang.
-  assert.match(view, /onWeather=\{\(\)=>finish\(props\.onUtilities\)\}/);
+  assert.match(view, /weather:\{state:tvState,bulletin,hint:w\?dryingHint\(w\):null,onOpen:\(\)=>finish\(props\.onUtilities\)/);
   assert.match(view, /void account\.navigate\(account\.isMember\?'account':'login'\)/);
   assert.match(view, /aria-label="Nhờ trợ lý Cò Vàng"/);
   // Phần cũ đã gỡ: thẻ tối tổng quan, lưới mạng xã hội lớn, gợi ý món, thẻ checklist kiểu giấy.
