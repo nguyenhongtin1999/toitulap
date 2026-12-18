@@ -63,12 +63,17 @@ test('the saved layout passes the same rule on the device and the server, and od
 });
 
 test('Xem nhanh shows corners in your order, with a pin mark, and a way back when every corner is hidden', () => {
-  const page = src('components/today-view.tsx'), custom = src('components/quick-view-custom.tsx'), bento = src('components/motion-expand.tsx');
+  const page = src('components/today-view.tsx'), custom = src('components/quick-view-custom.tsx'), desk = src('components/quick-desk.tsx');
   assert.match(page, /const layoutSpace=useLifeSpace\(QUICK_LAYOUT_SPACE\),layout=useMemo\(\(\)=>readQuickLayout\(layoutSpace\.items\),\[layoutSpace\.items\]\)/);
-  assert.match(page, /aria-haspopup="dialog" onClick=\{\(\)=>setCustomizing\(true\)\}><SlidersHorizontal size=\{16\} aria-hidden="true"\/>Tuỳ chỉnh<\/button>/);
-  assert.match(page, /Bạn đang ẩn mọi góc sống/);
+  // Mặt bàn: nút Tuỳ chỉnh nằm ở góc trên mặt bàn; góc ghim có dấu ghim trên nhãn; ẩn hết thì có lời chỉ cách bày lại.
+  assert.match(page, /onCustomize=\{\(\)=>setCustomizing\(true\)\}/);
+  assert.match(desk, /aria-haspopup="dialog" onClick=\{onCustomize\}><SlidersHorizontal size=\{16\} aria-hidden="true"\/>Tuỳ chỉnh<\/button>/);
+  assert.match(desk, /Bạn đang ẩn mọi góc sống/);
   assert.match(page, /Đang ẩn \{hiddenCount\} góc\. Chạm Tuỳ chỉnh để hiện lại\./);
-  assert.match(bento, /\{!mini && !isHero && tile\.pinned && <span className="mx-tile-pin" data-count=\{tile\.count \? '' : undefined\}><Pin size=\{15\}/);
+  assert.match(desk, /\{area\.pinned&&<Pin size=\{11\} strokeWidth=\{2\.6\} aria-hidden="true"\/>\}/);
+  // Thứ tự nút trên bàn theo cách ghim và sắp xếp; hộp thoại Tuỳ chỉnh nói rõ từng nút làm gì trên mặt bàn.
+  assert.match(page, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
+  assert.match(page, /<QuickViewCustomize caption="Tắt công tắc để cất đồ vật của góc đó khỏi bàn\./);
   // Hộp thoại: nút ghim có trạng thái, mũi tên có tên rõ, công tắc hiện/ẩn, lưu vào tài khoản theo cách chung của app.
   assert.match(custom, /aria-pressed=\{row\.pinned\} aria-label=\{`Ghim \$\{area\.title\} lên đầu`\}/);
   assert.match(custom, /aria-label=\{`Đưa \$\{area\.title\} lên`\} disabled=\{!canMove\(rows,row\.key,-1\)\}/);
@@ -113,4 +118,33 @@ test('Xem nhanh updates itself when you come back or the data changes', () => {
   const read = [...sources.matchAll(/useLifeSpace\('([a-z]+)'\)/g)].map(m => m[1]);
   assert.deepEqual(listed, read);
   assert.match(sources, /const stops = QUICK_SPACES\.map\(space => lifeStoreFor\(space, owner, member\)\.subscribe\(call\)\);\n\s*stops\.push\(subscribeAppStorage\(call\)\);/);
+});
+
+test('Xem nhanh mặt bàn: chín góc là chín đồ vật, nút đọc được, tấm Cần để ý phủ lên, bản Play không vẽ hộp thuốc', () => {
+  const desk = src('components/quick-desk.tsx'), page = src('components/today-view.tsx'), css = src('app/today-view.css');
+  // Mỗi góc của Thư viện ứng dụng có một chỗ trên bàn (vùng chạm, tâm nhãn, tên ngắn).
+  const spots = [...desk.slice(desk.indexOf('const SPOTS'), desk.indexOf('export const DESK_KEYS')).matchAll(/\n  ([a-z]+):\{hit:\[/g)].map(m => m[1]);
+  assert.deepEqual([...spots].sort(), APP_LIBRARY_GROUPS.map(group => group.key).sort());
+  // Tranh chỉ để nhìn; nút có tên gồm tên góc, số mục cần để ý và dòng tình trạng như thẻ cũ.
+  assert.match(desk, /<svg className="qv-desk-art" viewBox=\{`\$\{VB\.x\} \$\{VB\.y\} \$\{VB\.w\} \$\{VB\.h\}`\} aria-hidden="true" focusable="false">/);
+  assert.match(desk, /const label=`\$\{area\.title\}\$\{ready&&area\.count\?`, \$\{area\.count\} mục cần để ý`:''\}\. \$\{area\.line\}`;/);
+  assert.match(page, /hot:items\.some\(item=>item\.days<=0\)/);
+  // Mở một góc: hộp thoại có việc cần để ý của góc và từng ứng dụng; chọn mục nào thì đóng hộp thoại rồi mới mở.
+  assert.match(page, /const pick=\(action:\(\)=>void\)=>\{setCorner\(null\);finish\(action\);\};/);
+  assert.match(page, /<LifeDialog title=\{open\.title\} onClose=\{\(\)=>setCorner\(null\)\} scrollBody className="qv-corner-dialog">/);
+  // Bản Google Play không có phần Y tế: góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
+  assert.match(desk, /case 'care':return play\?<LunchBox\/>:<PillBox\/>;/);
+  assert.match(page, /play=\{isPlayEdition\(\)\}/);
+  // Mặt bàn đứng yên khi cuộn, tấm danh sách phủ lên; nút trên bàn đủ 44px, chữ nhỏ không giãn chữ.
+  assert.match(css, /\.qv-desk \{ position:sticky;top:0;z-index:0;/);
+  assert.match(css, /\.qv-sheet \{ position:relative;z-index:1;margin:-46px -18px 0;/);
+  assert.match(css.slice(css.indexOf('.qv-desk-tune {')), /^[^}]*min-height:44px/);
+  assert.doesNotMatch(css.slice(css.indexOf('.qv-desk {'), css.indexOf('.qv-sheet {')), /letter-spacing|uppercase/);
+});
+
+test('closing a dialog opened from Xem nhanh hands the screen back instead of leaving it untouchable', () => {
+  // Xem nhanh is a modal overlay inside the app underlay; a dialog on top makes the underlay inert while open.
+  // On close, only dialogs outside the underlay (stacked dialogs) keep it inert.
+  const dialog = src('components/life-dialog.tsx');
+  assert.match(dialog, /if\(underlay\)underlay\.inert=wasInert\|\|Array\.from\(host\.querySelectorAll\('\[role=dialog\]\[aria-modal=true\]'\)\)\.some\(modal=>modal!==section&&!underlay\.contains\(modal\)\);/);
 });

@@ -1,8 +1,9 @@
-/* Xem nhanh: một trang ngắn, cùng bảng màu với các ứng dụng. Hôm nay → Cần để ý → Các góc sống → ghi nhanh. */
+/* Xem nhanh: một trang ngắn, cùng bảng màu với các ứng dụng. Hôm nay → mặt bàn Các góc sống → tấm Cần để ý → ghi nhanh. */
 .today-hub-overlay {
   --tv-ink:var(--ink);--tv-muted:color-mix(in srgb,var(--ink-secondary) 82%,var(--ink));--tv-line:var(--app-line);--tv-surface:var(--app-surface);--tv-soft:var(--app-soft);
   --life-surface:var(--app-surface);--life-soft:var(--app-soft);--life-border:var(--app-line);--life-text:var(--ink);--life-muted:var(--tv-muted);--life-accent:var(--cobalt);
   --qv-late-bg:#fde7e3;--qv-late:#a3301d;--qv-now-bg:#fff0c4;--qv-now:#694e00;--qv-soon-bg:#e8eeff;--qv-soon:#2a44a3;--qv-active:#3047d6;
+  --qv-fade:#f5f7fc;--qv-sheet:#f1f4fa;--qv-wood:#ddb98c;--qv-grain:#c9a06f;--qv-grab:#c3c8d4;--qv-tag-bg:#fff;--qv-tag-line:#e3e6ee;--qv-pin:#2f45c9;
   display:flex;flex-direction:column;container-type:inline-size;color:var(--tv-ink);font-family:var(--font-body,"Be Vietnam Pro",sans-serif);background:var(--app-canvas);outline:0;
   animation:qv-open .38s cubic-bezier(.16,1,.3,1) both;transform-origin:85% 8%;
 }
@@ -75,38 +76,68 @@
 .qv-live-list b { flex:none;max-width:85px;color:var(--tv-ink);font-size:14px;font-weight:750;line-height:1.5;text-align:right; }
 .qv-live-music { flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--app-soft);color:var(--tv-ink); }
 
-/* Các góc sống: 9 nhóm của Thư viện ứng dụng trong lưới bento; mở một góc để thấy từng ứng dụng. */
-:root .quick-view-overlay .mx-tile[data-state="grid"] .mx-tile-head { padding:12px 14px; }
-.quick-view-overlay .mx-tile[data-state="grid"] .mx-glyph { width:36px;height:36px;border-radius:11px; }
-.quick-view-overlay .mx-tile[data-state="grid"] .mx-tile-text { margin-top:4px; }
-.quick-view-overlay .mx-tile-count { background:var(--qv-now-bg);color:var(--qv-now); }
-.quick-view-overlay .qv-area-list { gap:0;margin-top:2px; }
-.quick-view-overlay .qv-area-list>li { display:block;min-height:0; }
-.quick-view-overlay .qv-area-list>li+li { border-top:1px solid var(--app-line); }
-.quick-view-overlay .qv-area-list>li:not(.qv-area-note)>button { display:flex;align-items:center;gap:11px;width:100%;min-height:60px;padding:9px 0;border:0;background:none;color:var(--tv-ink);text-align:left; }
-.quick-view-overlay .qv-area-list>li>button>svg { flex:none;color:var(--tv-muted); }
+/* Mặt bàn (bản thử mẫu 62.17.1): Các góc sống là đồ vật bày trên mặt bàn, tràn hết bề ngang dưới dòng ngày.
+   Mặt bàn đứng yên khi cuộn, tấm Cần để ý trượt lên phủ dần. Tranh chỉ để nhìn; nút, nhãn và số là HTML. */
+.qv-desk { position:sticky;top:0;z-index:0;margin:14px -18px 0; }
+.qv-desk-title { position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0; }
+.qv-desk-stage { position:relative;aspect-ratio:382/392; }
+.qv-desk-stage::before { content:"";position:absolute;inset:0 0 auto;z-index:1;height:34px;background:linear-gradient(var(--qv-fade),color-mix(in srgb,var(--qv-fade) 0%,transparent));pointer-events:none; }
+.qv-desk-art { position:absolute;inset:0;display:block;width:100%;height:100%; }
+.qv-desk-art .dk-wood { fill:var(--qv-wood); }
+.qv-desk-art .dk-grain { fill:none;stroke:var(--qv-grain);stroke-width:2;opacity:.7; }
+.qv-desk-art .dk-shade { fill:rgba(60,40,20,.18); }
+.qv-desk-art .dk-lift { filter:drop-shadow(0 3px 2px rgba(60,40,20,.25)); }
+.qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 6px rgba(255,214,90,.78)); }
+.qv-desk-art .dk-day { fill:#1e222b;font-size:26px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-tk { fill:#5c4a12;font-size:9px;font-weight:700;text-anchor:middle; }
+.qv-desk-art .dk-tk-no { font-size:10px;font-weight:800; }
+.qv-desk-tune { position:absolute;z-index:3;top:2px;right:16px;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 15px;border:1px solid var(--qv-tag-line);border-radius:22px;background:var(--qv-tag-bg);color:var(--tv-ink);font-size:14px;font-weight:700;box-shadow:var(--app-shadow); }
+.qv-desk-tune>svg { flex:none;color:var(--tv-muted); }
+.qv-desk-spot { position:absolute;z-index:2;margin:0;padding:0;border:0;border-radius:18px;background:none;color:var(--tv-ink); }
+.qv-desk-tag { position:absolute;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 9px;border:1px solid var(--qv-tag-line);border-radius:11px;background:var(--qv-tag-bg);color:var(--tv-ink);font-size:12px;font-weight:700;line-height:1;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 1px 2px rgba(60,40,20,.2);transition:transform .14s; }
+.qv-desk-tag>svg { flex:none;color:var(--qv-pin); }
+.qv-desk-tag>b { position:absolute;top:-10px;right:-14px;min-width:20px;height:20px;padding:0 5px;border:2px solid var(--qv-tag-bg);border-radius:10px;background:#c93242;color:#fff;font-size:11.5px;font-weight:800;line-height:16px;text-align:center;font-variant-numeric:tabular-nums; }
+.qv-desk-spot:active .qv-desk-tag { transform:translate(-50%,-50%) scale(.95); }
+.qv-desk-empty { position:absolute;z-index:2;left:50%;top:52%;display:grid;gap:3px;width:min(300px,80%);margin:0;padding:16px;border:1px solid var(--qv-tag-line);border-radius:22px;background:var(--qv-tag-bg);text-align:center;transform:translate(-50%,-50%); }
+.qv-desk-empty strong { font-size:16px;font-weight:700;line-height:1.5; }
+.qv-desk-empty span { color:var(--tv-muted);font-size:13px;line-height:1.6; }
+
+/* Tấm Cần để ý: phủ mép dưới mặt bàn, cuộn lên thì phủ dần cả bàn. */
+.qv-sheet { position:relative;z-index:1;margin:-46px -18px 0;padding:9px 18px 0;border-radius:30px 30px 0 0;background:var(--qv-sheet);box-shadow:0 -8px 22px rgba(60,40,20,.2); }
+.qv-sheet-grab { display:block;width:42px;height:5px;margin:0 auto 2px;border-radius:3px;background:var(--qv-grab); }
+.qv-sheet>.qv-attention { margin-top:14px; }
+
+/* Mở một góc: hộp thoại có việc cần để ý của góc và từng ứng dụng (cùng kiểu hộp thoại của app). */
+.life-editor.qv-corner-dialog { --tv-ink:var(--ink);--tv-muted:color-mix(in srgb,var(--ink-secondary) 82%,var(--ink));--qv-active:#3047d6;--qv-late-bg:#fde7e3;--qv-late:#a3301d;--qv-now-bg:#fff0c4;--qv-now:#694e00;--qv-soon-bg:#e8eeff;--qv-soon:#2a44a3; }
+.qv-corner-sub { margin:16px 2px 6px;color:var(--tv-ink);font-size:15px;font-weight:750;line-height:1.4; }
+.qv-corner-dialog .qv-due-list { box-shadow:none; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list { list-style:none;margin:2px 0 0;padding:0 14px;border:1px solid var(--app-line);border-radius:22px;background:var(--app-surface); }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>li { display:block;min-height:0; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>li+li { border-top:1px solid var(--app-line); }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>li:not(.qv-area-note)>button { display:flex;align-items:center;gap:11px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;background:none;color:var(--tv-ink);font:inherit;text-align:left;cursor:pointer; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>li>button>svg { flex:none;color:var(--tv-muted); }
 .qv-area-list .app-glyph { flex:none;width:36px!important;height:36px!important;border-radius:11px!important; }
 .qv-area-mark { flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--app-soft);color:var(--tv-ink); }
 .qv-area-text { flex:1;display:grid;gap:1px; }
 .qv-area-text strong { font-size:15px;font-weight:700;line-height:1.4;overflow-wrap:anywhere; }
-.quick-view-overlay .qv-area-text small { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--tv-ink);font-size:13px;line-height:1.45;overflow-wrap:anywhere; }
-.quick-view-overlay .qv-area-text .qv-area-detail { -webkit-line-clamp:1;color:var(--tv-muted);font-size:12px; }
-.quick-view-overlay .qv-area-list .is-active .qv-area-text>small:first-of-type { color:var(--qv-active);font-weight:650; }
-.quick-view-overlay .qv-area-list>.qv-area-note { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0; }
-.quick-view-overlay .qv-area-note>span { color:var(--tv-muted);font-size:13px;line-height:1.5; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-text small { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--tv-ink);font-size:13px;line-height:1.45;overflow-wrap:anywhere; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-text .qv-area-detail { -webkit-line-clamp:1;color:var(--tv-muted);font-size:12px; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list .is-active .qv-area-text>small:first-of-type { color:var(--qv-active);font-weight:650; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>.qv-area-note { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0; }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-note>span { color:var(--tv-muted);font-size:13px;line-height:1.5; }
 .qv-area-note>button { flex:none;min-height:44px;padding:0 16px;border:1px solid var(--app-line);border-radius:22px;background:var(--app-surface);color:var(--tv-ink);font-size:14px;font-weight:700; }
 
 .qv-areas-note { margin:10px 2px 0;color:var(--tv-muted);font-size:13px;line-height:1.6; }
 
 /* Tuỳ chỉnh Các góc sống: hộp thoại nằm ngoài khung Xem nhanh (cùng kiểu hộp thoại của app). */
 .life-editor.qv-custom-dialog { --life-muted:#596377; }
-.iphone-shell .life-editor.qv-custom-dialog[data-scroll-body] { display:flex;flex-direction:column;padding:0;overflow:hidden; }
-.life-editor.qv-custom-dialog>header { flex:none;margin:0;padding:18px 20px 10px; }
-.life-editor.qv-custom-dialog>.life-editor-scroll-body { flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 20px 10px;outline:none; }
-.life-editor.qv-custom-dialog>.life-editor-scroll-body:focus-visible { outline:2px solid var(--cobalt);outline-offset:-3px; }
+.iphone-shell .life-editor:is(.qv-custom-dialog,.qv-corner-dialog)[data-scroll-body] { display:flex;flex-direction:column;padding:0;overflow:hidden; }
+.life-editor:is(.qv-custom-dialog,.qv-corner-dialog)>header { flex:none;margin:0;padding:18px 20px 10px; }
+.life-editor:is(.qv-custom-dialog,.qv-corner-dialog)>.life-editor-scroll-body { flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 20px 10px;outline:none; }
+.life-editor:is(.qv-custom-dialog,.qv-corner-dialog)>.life-editor-scroll-body:focus-visible { outline:2px solid var(--cobalt);outline-offset:-3px; }
 .life-editor.qv-custom-dialog>.life-editor-footer { flex:none;padding:10px 20px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--life-border); }
 .life-editor.qv-custom-dialog>.life-editor-footer .life-actions { margin-top:0; }
-.life-editor.qv-custom-dialog .life-caption { margin:0; }
+.life-editor:is(.qv-custom-dialog,.qv-corner-dialog) .life-caption { margin:0; }
 .qv-custom-list { container-type:inline-size;list-style:none;margin:10px 0 14px;padding:0; }
 .qv-custom-list>li { display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:6px 0;border-top:1px solid var(--app-line); }
 .qv-custom-list>li:first-child,.qv-custom-list>li[data-head] { border-top:0; }
@@ -151,19 +182,22 @@
 .tv-presence-setting input { width:22px!important;height:22px!important;margin:0!important;flex:none;accent-color:#6765a6; }
 
 .today-hub-overlay[data-closing="true"] { pointer-events:none;animation:qv-close .22s cubic-bezier(.4,0,1,1) both; }
-.qv-scroll>:is(.qv-now,.qv-section,.qv-capture,.tv-section) { animation:qv-content-in .42s .08s cubic-bezier(.2,.85,.3,1) both; }
+.qv-scroll>:is(.qv-now,.qv-desk,.qv-sheet) { animation:qv-content-in .42s .08s cubic-bezier(.2,.85,.3,1) both; }
 @keyframes qv-open { from { opacity:0;transform:translate3d(0,16px,0) scale(.982); } to { opacity:1;transform:none; } }
 @keyframes qv-close { from { opacity:1;transform:none; } to { opacity:0;transform:translate3d(0,10px,0) scale(.985); } }
 @keyframes qv-content-in { from { opacity:0;transform:translate3d(0,9px,0); } to { opacity:1;transform:none; } }
 @keyframes qv-refresh-spin { to { transform:rotate(360deg); } }
 
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-fade:#0b0f17;--qv-sheet:#0a0d14;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-grab:#3b4354;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-corner-dialog { --qv-active:#a9b8ff;--qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 7px rgba(255,214,90,.62)); }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-sheet { box-shadow:0 -8px 22px rgba(0,0,0,.55); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .tv-notification>b { border-color:var(--canvas-cool,#0e1521); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture { border-color:#ffffff17;background:linear-gradient(135deg,#2f2d25,#29281f);color:#f2eedc; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture>span { background:#4a4430;color:#e3d6a6; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture small { color:#cdc8b1; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture>button { border-color:#ffffff21;background:#ffffff0d; }
-@container (max-width:360px) { .tv-header { gap:4px;padding-left:12px;padding-right:12px; }.tv-header h2 { padding-left:2px;font-size:20px; }.tv-scroll { padding-left:13px;padding-right:13px; }.qv-due-list { padding:0 12px; }.qv-due-list button { gap:10px; }.qv-due-when { width:76px; }:is(.qv-section-head,.tv-section-head) h3 { font-size:18px; }.tv-text-button { font-size:13px; } }
+@container (max-width:360px) { .tv-header { gap:4px;padding-left:12px;padding-right:12px; }.tv-header h2 { padding-left:2px;font-size:20px; }.tv-scroll { padding-left:13px;padding-right:13px; }.qv-desk { margin-left:-13px;margin-right:-13px; }.qv-sheet { margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px; }.qv-desk-tag { padding:0 7px;font-size:11.5px; }.qv-due-list { padding:0 12px; }.qv-due-list button { gap:10px; }.qv-due-when { width:76px; }:is(.qv-section-head,.tv-section-head) h3 { font-size:18px; }.tv-text-button { font-size:13px; } }
 @media(max-height:650px) { .tv-header { padding-top:20px; } }
 @media(prefers-reduced-motion:reduce) { .today-hub-overlay,.today-hub-overlay * { animation:none!important;transition:none!important;scroll-behavior:auto!important; } }
 html[data-reduce-motion="true"] :is(.today-hub-overlay,.today-hub-overlay *) { animation:none!important;transition:none!important;scroll-behavior:auto!important; }

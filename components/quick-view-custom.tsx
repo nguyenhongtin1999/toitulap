@@ -11,7 +11,7 @@ type Control='pin'|'up'|'down'|'show';
 
 // Xem nhanh, đợt 3: ghim góc hay xem lên đầu, ẩn góc ít dùng, đổi thứ tự bằng nút mũi tên (không cần kéo thả).
 // Mỗi lần bấm lưu ngay trên máy; lên tài khoản chỉ khi bạn chọn Lưu vào tài khoản.
-export function QuickViewCustomize({areas,layout,space,onChange,onClose}:{areas:readonly CustomArea[];layout:QuickLayout;space:ReturnType<typeof useLifeSpace>;onChange:(next:QuickLayout)=>void;onClose:()=>void}) {
+export function QuickViewCustomize({areas,layout,space,onChange,onClose,caption='Ghim góc hay xem lên đầu, ẩn góc ít dùng và đổi thứ tự bằng nút mũi tên. Mỗi thay đổi hiện ngay trong Xem nhanh.'}:{areas:readonly CustomArea[];layout:QuickLayout;space:ReturnType<typeof useLifeSpace>;onChange:(next:QuickLayout)=>void;onClose:()=>void;caption?:string}) {
   const keys=areas.map(area=>area.key),rows=arrangeAreas(layout,keys),byKey=new Map(areas.map(area=>[area.key,area]));
   const [note,setNote]=useState('');
   const list=useRef<HTMLUListElement>(null),focusNext=useRef<{key:string;control:Control}|null>(null);
@@ -29,7 +29,7 @@ export function QuickViewCustomize({areas,layout,space,onChange,onClose}:{areas:
     <button type="button" className="life-secondary" disabled={isDefaultLayout(layout)} onClick={()=>{onChange(EMPTY_QUICK_LAYOUT);setNote('Đã đặt lại như ban đầu.');}}>Đặt lại</button>
     <button type="button" className="life-primary" onClick={onClose}>Xong</button>
   </div>}>
-    <p className="life-caption">Ghim góc hay xem lên đầu, ẩn góc ít dùng và đổi thứ tự bằng nút mũi tên. Mỗi thay đổi hiện ngay trong Xem nhanh.</p>
+    <p className="life-caption">{caption}</p>
     <ul ref={list} className="qv-custom-list">
       {rows.map((row,index)=>{
         const area=byKey.get(row.key)!,Icon=area.icon;

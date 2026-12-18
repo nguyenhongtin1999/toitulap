@@ -271,13 +271,13 @@ test('each life corner shows the first app with something going on, in plain wor
 test('Xem nhanh đợt 2: one short page in the app palette, every app reachable from its life corner', async () => {
   const view = await readFile(new URL('../components/today-view.tsx', import.meta.url), 'utf8');
   const css = await readFile(new URL('../app/today-view.css', import.meta.url), 'utf8');
-  // Các góc sống: đúng 9 nhóm của Thư viện ứng dụng, mỗi ứng dụng một dòng.
+  // Các góc sống: đúng 9 nhóm của Thư viện ứng dụng, bày thành đồ vật trên mặt bàn; mở một góc thấy mỗi ứng dụng một dòng.
   assert.equal(APP_LIBRARY_GROUPS.length, 9);
-  assert.match(view, /const areas:TodayTile\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
+  assert.match(view, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
   assert.match(view, /const AREA_KEYS=APP_LIBRARY_GROUPS\.map\(group=>group\.key\)/);
-  assert.match(view, /<BentoToday tiles=\{areas\} label="Các góc sống" tileHeight=\{120\}\/>/);
-  assert.match(view, /onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
-  assert.match(view, /\{ids\.includes\('explore'\)&&socialRows\}/);
+  assert.match(view, /<QuickDesk areas=\{areas\} day=\{dayOfMonth\} ready=\{ready\} play=\{isPlayEdition\(\)\} onOpen=\{setCorner\} onCustomize=\{\(\)=>setCustomizing\(true\)\}\/>/);
+  assert.match(view, /onClick=\{\(\)=>pick\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
+  assert.match(view, /\{openIds\.includes\('explore'\)&&socialRows\}/);
   // Đầu trang: thời tiết mở Tiện ích (nơi đổi thành phố), đồng bộ mở Tài khoản, Cò Vàng trên thanh đầu.
   assert.match(view, /className="qv-chip" onClick=\{\(\)=>finish\(props\.onUtilities\)\}/);
   assert.match(view, /void account\.navigate\(account\.isMember\?'account':'login'\)/);
@@ -292,5 +292,5 @@ test('Xem nhanh đợt 2: one short page in the app palette, every app reachable
   assert.doesNotMatch(css, /uppercase|repeating-linear-gradient|letter-spacing:\.0[4-9]em;[^}]*font-size:1[0-2]px/);
   for (const gate of ['@media(prefers-reduced-motion:reduce) { .today-hub-overlay', 'html[data-reduce-motion="true"] :is(.today-hub-overlay']) assert.ok(css.includes(gate), gate);
   // Nút chạm tối thiểu 44px.
-  for (const rule of ['.tv-icon {', '.qv-chip {', '.qv-attention-more {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*(?:height:44px|min-height:44px)/, rule);
+  for (const rule of ['.tv-icon {', '.qv-chip {', '.qv-attention-more {', '.qv-desk-tune {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*(?:height:44px|min-height:44px)/, rule);
 });
