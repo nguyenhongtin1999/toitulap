@@ -65,7 +65,7 @@ test('the saved layout passes the same rule on the device and the server, and od
 test('Xem nhanh shows corners in your order, with a pin mark, and a way back when every corner is hidden', () => {
   const page = src('components/today-view.tsx'), custom = src('components/quick-view-custom.tsx'), desk = src('components/quick-desk.tsx');
   assert.match(page, /const layoutSpace=useLifeSpace\(QUICK_LAYOUT_SPACE\),layout=useMemo\(\(\)=>readQuickLayout\(layoutSpace\.items\),\[layoutSpace\.items\]\)/);
-  // Lưới Các góc sống (Mẫu 4) có nút Tuỳ chỉnh; góc ghim có dấu ghim ở cả ô lưới và nhãn trên bàn; ẩn hết thì có lời chỉ cách bày lại.
+  // Lưới Các góc sống (Mẫu 100) có nút Tuỳ chỉnh; góc ghim có dấu ghim ở cả ô lưới và nhãn trên bàn; ẩn hết thì có lời chỉ cách bày lại.
   assert.match(page, /aria-haspopup="dialog" onClick=\{\(\)=>setCustomizing\(true\)\}><SlidersHorizontal size=\{16\} aria-hidden="true"\/>Tuỳ chỉnh<\/button>/);
   assert.match(page, /Bạn đang ẩn mọi góc sống/);
   assert.match(desk, /Bàn đang trống/);
@@ -74,7 +74,7 @@ test('Xem nhanh shows corners in your order, with a pin mark, and a way back whe
   assert.match(desk, /\{area\.pinned&&<Pin size=\{11\} strokeWidth=\{2\.6\} aria-hidden="true"\/>\}/);
   // Lưới và mặt bàn theo cùng thứ tự ghim và sắp xếp.
   assert.match(page, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
-  assert.match(page, /\{areas\.length>0\?<ul className="qv-corner-grid">\{areas\.map\(area=>/);
+  assert.match(page, /\{areas\.length>0\?<ul className="qv-tiles">\{areas\.map\(area=>/);
   // Hộp thoại: nút ghim có trạng thái, mũi tên có tên rõ, công tắc hiện/ẩn, lưu vào tài khoản theo cách chung của app.
   assert.match(custom, /aria-pressed=\{row\.pinned\} aria-label=\{`Ghim \$\{area\.title\} lên đầu`\}/);
   assert.match(custom, /aria-label=\{`Đưa \$\{area\.title\} lên`\} disabled=\{!canMove\(rows,row\.key,-1\)\}/);
@@ -136,10 +136,11 @@ test('Xem nhanh mặt bàn (mẫu 62.17): chín góc là chín đồ vật trong
   // Bản Google Play không có phần Y tế: góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
   assert.match(desk, /case 'care':return play\?<LunchBox\/>:<PillBox\/>;/);
   assert.match(page, /play=\{isPlayEdition\(\)\}/);
-  // Mặt bàn nằm trong khung bo góc cùng tỉ lệ với mẫu, có một câu giải thích; chữ nhỏ không giãn chữ.
+  // Mặt bàn cùng tỉ lệ với mẫu, nằm dưới bậu gỗ trong khung bo góc của căn phòng; chữ nhỏ không giãn chữ.
   assert.match(desk, /const VB=\{x:0,y:0,w:382,h:320\};/);
-  assert.match(css, /\.qv-desk-stage \{ position:relative;aspect-ratio:382\/320;border-radius:26px;overflow:hidden;/);
-  assert.match(page, /<p className="qv-desk-note">Mỗi món đồ trên bàn là một góc sống\./);
+  assert.match(css, /\.qv-desk-stage \{ position:relative;aspect-ratio:382\/320;overflow:hidden; \}/);
+  assert.match(css, /\.qv-room \{[^}]*border-radius:26px;overflow:hidden;/);
+  assert.match(page, /<div className="qv-sill" aria-hidden="true"\/>\n\s*<QuickDesk /);
   assert.doesNotMatch(css, /qv-sheet|position:sticky/);
   assert.doesNotMatch(css.slice(css.indexOf('.qv-desk {'), css.indexOf('/* Mở một góc:')), /letter-spacing|uppercase/);
 });
@@ -151,19 +152,68 @@ test('closing a dialog opened from Xem nhanh hands the screen back instead of le
   assert.match(dialog, /if\(underlay\)underlay\.inert=wasInert\|\|Array\.from\(host\.querySelectorAll\('\[role=dialog\]\[aria-modal=true\]'\)\)\.some\(modal=>modal!==section&&!underlay\.contains\(modal\)\);/);
 });
 
-test('Xem nhanh combines Mẫu 4: Cần để ý is one widget with late, today and soon counts; Các góc sống is a three-column grid', () => {
-  const page = src('components/today-view.tsx'), css = src('app/today-view.css');
-  // Đầu thẻ đếm trễ, hôm nay, sắp tới theo mốc ngày; mỗi dòng có biểu tượng ứng dụng và mốc kèm biểu tượng trạng thái.
-  assert.match(page, /const tally=\[\{key:'late',label:'trễ',Mark:CircleAlert,n:attention\.filter\(item=>item\.days<0\)\.length\}/);
+test('Xem nhanh theo Mẫu 100: Cần để ý có lọc nhanh, Nên làm tiếp với Xong và Để mai; Các góc sống là lưới 2 cột', () => {
+  const page = src('components/today-view.tsx'), css = src('app/today-view.css'), main = src('app/page.tsx'), desk = src('components/quick-desk.tsx');
+  // Lọc theo mốc: tất cả, trễ, hôm nay, sắp tới; mỗi nút có số và trạng thái bấm.
+  assert.match(page, /const FILTERS=\[\['all','Tất cả'\],\['late','Trễ'\],\['now','Hôm nay'\],\['soon','Sắp tới'\]\] as const;/);
+  assert.match(page, /<button key=\{key\} type="button" aria-pressed=\{filter===key\} onClick=\{\(\)=>\{setFilter\(key\);setAllAttention\(false\);\}\}>\{label\}<b>\{byFilter\[key\]\.length\}<\/b><\/button>/);
+  // Nên làm tiếp: mục đầu danh sách (trễ lâu nhất lên trước), Việc khác để đổi; sau đó hai dòng, rồi Xem cả N mục.
+  assert.match(page, /const listed=byFilter\[filter\],next=filter==='all'&&listed\.length\?listed\[skip%listed\.length\]:null;/);
+  assert.match(page, /\{oldest\?', lâu nhất trong các việc trễ':''\}/);
+  assert.match(page, /'Xem cả '\+listed\.length\+' mục'/);
+  // Việc trong Việc: Xong và Để mai lưu ngay qua cùng cách lưu của app; mục khác chỉ có nút Mở.
+  assert.match(page, /canSave=\{next\.kind==='task'&&!!props\.onTaskAction\}/);
+  assert.match(page, /onDone=\{\(\)=>taskStep\(\{type:'complete',id:next\.ref\},`Đã đánh dấu xong: \$\{next\.title\}\.`\)\}/);
+  assert.match(page, /onLater=\{\(\)=>taskStep\(\{type:'schedule',id:next\.ref,dueOn:shiftDay\(today,1\)\},`Đã dời sang ngày mai: \$\{next\.title\}\.`\)\}/);
+  assert.match(page, /setRefreshMessage\(saved\?done:'Chưa lưu được thay đổi\. Bạn có thể thử lại\.'\)/);
+  assert.match(main, /onTaskAction=\{action=>\{try\{return saveQuickTasks\(applyTaskAction\(quickCaptures,action\)\.items\);\}catch\{return false;\}\}\}/);
+  // Mỗi dòng vẫn có biểu tượng ứng dụng và mốc kèm biểu tượng trạng thái; hộp thoại của một góc dùng cùng kiểu dòng.
   assert.match(page, /const Mark=item\.days<0\?CircleAlert:item\.days>0\?CalendarClock:Clock3,icon=props\.appCatalog\.find\(app=>app\.id===item\.app\)\?\.icon;/);
-  assert.match(page, /'Xem cả '\+attention\.length\+' mục'/);
-  // Hộp thoại của một góc dùng cùng kiểu dòng.
   assert.match(page, /<ul className="qv-attn-list qv-attn-card">\{cornerItems\(open\.key\)\.map\(item=><li key=\{item\.key\}>\{attentionRow\(item,true\)\}<\/li>\)\}<\/ul>/);
   assert.match(page, /onClick=\{\(\)=>inCorner\?pick\(\(\)=>openAttention\(item\)\):finish\(\(\)=>openAttention\(item\)\)\}/);
-  // Màu trạng thái chỉ ở biểu tượng, chữ giữ màu chữ; lưới 3 cột ô vuông.
+  // Màu trạng thái chỉ ở biểu tượng, chữ giữ màu chữ.
   assert.match(css, /\.qv-attn-when \{[^}]*color:var\(--tv-muted\)/);
-  assert.match(css, /\.qv-attn-when\[data-tone="late"\]>svg,\.qv-attn-tally>\[data-tone="late"\]>svg \{ color:var\(--qv-mark-late\); \}/);
-  assert.match(css, /\.qv-corner-grid \{ list-style:none;display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);/);
-  assert.match(css, /\.qv-corner-grid button \{[^}]*aspect-ratio:1;/);
-  for (const rule of ['.qv-attention-more,.qv-attn-today {', '.qv-corners-head>button {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*min-height:44px/, rule);
+  assert.match(css, /:is\(\.qv-attn-when,\.qv-next-text small\)\[data-tone="late"\]>svg \{ color:var\(--qv-mark-late\); \}/);
+  // Các góc sống: lưới 2 cột, tên ngắn như nhãn trên bàn, góc lẻ cuối cùng trải hết hàng.
+  assert.match(css, /\.qv-tiles \{ list-style:none;display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/);
+  assert.match(css, /\.qv-tiles>li:last-child:nth-child\(odd\) \{ grid-column:1\/-1; \}/);
+  assert.match(page, /<b>\{deskName\(area\.key\)\?\?area\.title\}<\/b><small>\{area\.line\}<\/small>/);
+  assert.match(desk, /export const deskName=\(key:string\):string\|undefined=>SPOTS\[key\]\?\.name;/);
+  for (const rule of ['.qv-filters>button {', '.qv-next-actions>button {', '.qv-attention-more,.qv-attn-today {', '.qv-corners-head>button {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*min-height:44px/, rule);
+});
+
+test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo thời tiết bằng sọc màu và nhiễu sóng, tờ lịch; thanh thao tác ở cuối', () => {
+  const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), css = src('app/today-view.css');
+  // Tivi: có bản tin thì phát bản tin (cũ thì ghi giờ của tin); không tải được thì nhiễu sóng; tải lâu thì sọc màu; vừa mở thì màn hình tối.
+  assert.match(page, /const tvState:TvState=w\?\(weatherOld\?'old':'live'\):weatherError\?'off':weatherLoading&&slowWeather\?'bars':'warm';/);
+  assert.match(page, /const timer=setTimeout\(\(\)=>setSlowWeather\(true\),1000\);return\(\)=>clearTimeout\(timer\);/);
+  assert.match(page, /onRetry=\{\(\)=>\{setSlowWeather\(true\);void reloadWeather\(\);\}\}/);
+  assert.match(wall, /<span className="qv-tv-tag">\{old\?`Tin lúc \$\{bulletin\.time\}`:'Bản tin thời tiết'\}<\/span>/);
+  assert.match(wall, /<b aria-hidden="true"><WifiOff size=\{13\}\/>Mất sóng<\/b><small aria-hidden="true">Chưa tải được bản tin<\/small><button type="button" aria-label="Thử tải lại bản tin thời tiết" onClick=\{\(\)=>\{screen\.current\?\.focus\(\);onRetry\(\);\}\}>Thử lại<\/button>/);
+  assert.match(wall, /<span className="qv-tv-plate" aria-hidden="true"><RefreshCw size=\{13\}\/>Đang tải bản tin<\/span>/);
+  assert.match(wall, /<feTurbulence type="fractalNoise" baseFrequency="0\.85" numOctaves="2" stitchTiles="stitch"\/>/);
+  // Trạng thái luôn có chữ cho trình đọc màn hình (một vùng trạng thái giữ nguyên chỗ); tranh tivi, đồng hồ và sọc màu chỉ để nhìn.
+  assert.match(wall, /const status=state==='off'\?'Mất sóng\. Chưa tải được bản tin thời tiết\.':state==='bars'\?'Đang tải bản tin thời tiết\.':state==='warm'\?'Đang mở bản tin thời tiết\.':'';/);
+  assert.equal((wall.match(/role="status"/g) || []).length, 1);
+  assert.match(wall, /<span className="qv-sr-only" role="status">\{status\}<\/span>/);
+  assert.match(wall, /<svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false">/);
+  assert.match(wall, /<svg className="qv-clock-face" viewBox="0 0 80 80" aria-hidden="true" focusable="false">/);
+  // Bản tin mở Tiện ích (đổi thành phố), đồng hồ mở Tài khoản, tờ lịch mở Lịch.
+  assert.match(page, /onWeather=\{\(\)=>finish\(props\.onUtilities\)\}/);
+  assert.match(page, /onClock=\{\(\)=>\{finish\(\(\)=>\{props\.onClose\(\);void account\.navigate\(account\.isMember\?'account':'login'\);\}\);\}\}/);
+  assert.match(page, /onCalendar=\{\(\)=>finish\(\(\)=>props\.onOpen\('calendar'\)\)\}/);
+  assert.match(page, /calendarLabel=\{`\$\{weekday\}, \$\{dayOfMonth\} tháng \$\{monthNumber\}\. Mở Lịch`\}/);
+  // Thanh thao tác cuối trang nằm ngoài vùng cuộn (không dùng sticky): Cò Vàng, Làm mới, Ghi nhanh, Sự Cố.
+  assert.match(page, /<\/div>\n\s*<nav className="qv-dock" aria-label="Thao tác nhanh">/);
+  for (const label of ['aria-label="Nhờ trợ lý Cò Vàng"', 'aria-label="Làm mới nội dung Xem nhanh"', 'aria-label="Ghi nhanh một điều cần nhớ"', "props.onOpen('incident')"]) assert.ok(page.slice(page.indexOf('<nav className="qv-dock"')).includes(label), label);
+  // Thanh đầu chỉ còn nút quay lại, tên trang và thông báo; phần cũ đã gỡ.
+  assert.match(css, /\.tv-header \{ position:relative;z-index:2;display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px;/);
+  assert.doesNotMatch(page, /qv-now|qv-chip|qv-capture|tv-help-link|qv-desk-note|qv-coach/);
+  for (const name of ['.qv-now', '.qv-chip', '.qv-capture', '.tv-help-link', '.qv-desk-note', '.qv-attn-tally', '.qv-corner-grid']) assert.equal(css.includes(name), false, name);
+  // Nút nhỏ trên màn hình tivi vẫn có vùng chạm khoảng 44px; thanh thao tác cao tối thiểu 52px.
+  assert.match(css, /\.qv-tv-plate\.is-off>button \{ position:relative;min-height:28px;/);
+  assert.match(css, /\.qv-tv-plate\.is-off>button::after \{ content:"";position:absolute;inset:-8px -6px; \}/);
+  assert.match(css, /\.qv-dock>button \{[^}]*min-height:52px;/);
+  // Màn hình hẹp: thu gọn bức tường, bỏ núm vặn tivi.
+  assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}/);
 });

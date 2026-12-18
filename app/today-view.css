@@ -1,9 +1,9 @@
-/* Xem nhanh: một trang ngắn, cùng bảng màu với các ứng dụng. Hôm nay → mặt bàn → Cần để ý → Các góc sống → ghi nhanh. */
+/* Xem nhanh: một trang ngắn, cùng bảng màu với các ứng dụng. Căn phòng (bức tường, mặt bàn) → Cần để ý → Các góc sống → thanh thao tác. */
 .today-hub-overlay {
   --tv-ink:var(--ink);--tv-muted:color-mix(in srgb,var(--ink-secondary) 82%,var(--ink));--tv-line:var(--app-line);--tv-surface:var(--app-surface);--tv-soft:var(--app-soft);
   --life-surface:var(--app-surface);--life-soft:var(--app-soft);--life-border:var(--app-line);--life-text:var(--ink);--life-muted:var(--tv-muted);--life-accent:var(--cobalt);
   --qv-late-bg:#fde7e3;--qv-late:#a3301d;--qv-now-bg:#fff0c4;--qv-now:#694e00;--qv-soon-bg:#e8eeff;--qv-soon:#2a44a3;--qv-active:#3047d6;
-  --qv-wood:#ddb98c;--qv-grain:#c9a06f;--qv-tag-bg:#fff;--qv-tag-line:#e3e6ee;--qv-pin:#2f45c9;--qv-mark-late:#dc3c3d;--qv-mark-now:#b97900;--qv-mark-soon:#3c55f5;--qv-widget-shadow:0 10px 26px rgba(40,52,90,.08);
+  --qv-wood:#ddb98c;--qv-grain:#c9a06f;--qv-tag-bg:#fff;--qv-tag-line:#e3e6ee;--qv-pin:#2f45c9;--qv-mark-late:#dc3c3d;--qv-mark-now:#b97900;--qv-mark-soon:#3c55f5;--qv-widget-shadow:0 10px 26px rgba(40,52,90,.08);--qv-next-bg:#eef1ff;--qv-next-ink:#2f45c9;--qv-next-on:#fff;
   display:flex;flex-direction:column;container-type:inline-size;color:var(--tv-ink);font-family:var(--font-body,"Be Vietnam Pro",sans-serif);background:var(--app-canvas);outline:0;
   animation:qv-open .38s cubic-bezier(.16,1,.3,1) both;transform-origin:85% 8%;
 }
@@ -13,31 +13,16 @@
 .today-hub-overlay :is(button,select,input):focus-visible { outline:2px solid var(--cobalt);outline-offset:3px; }
 .today-hub-overlay :is(.mx-tile-head,.qv-area-list button):focus-visible { outline-offset:-3px; }
 
-.tv-header { position:relative;z-index:2;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px 44px;gap:6px;align-items:center;flex:none;padding:56px 17px 12px;background:color-mix(in srgb,var(--app-surface) 55%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--app-line); }
+.tv-header { position:relative;z-index:2;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;flex:none;padding:56px 17px 12px;background:color-mix(in srgb,var(--app-surface) 55%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--app-line); }
 .tv-header h2 { margin:0;padding-left:4px;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .tv-icon { position:relative;display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--app-line);border-radius:15px;background:var(--app-surface);color:var(--tv-ink);transition:transform .14s,background .2s; }
 .tv-icon:active { transform:scale(.92); }
-.qv-coach img { display:block;width:32px;height:32px;border-radius:50%;object-fit:cover; }
-.qv-refresh.is-refreshing { opacity:1!important;background:var(--app-soft); }
-.qv-refresh.is-refreshing>svg { animation:qv-refresh-spin .85s cubic-bezier(.45,.1,.3,1) infinite; }
 .tv-notification>b { position:absolute;right:-4px;top:-5px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--canvas-cool,#e2eaf8);border-radius:99px;background:#cf3346;color:#fff;font-size:12px;font-weight:800; }
 
-.tv-scroll { flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 18px max(30px,env(safe-area-inset-bottom));overscroll-behavior:contain;scrollbar-width:none; }
+.tv-scroll { flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 18px 28px;overscroll-behavior:contain;scrollbar-width:none; }
 .tv-scroll::-webkit-scrollbar { display:none; }
 
-/* Hôm nay: ngày, thời tiết và đồng bộ trên một dòng. */
-.qv-now { display:grid;gap:10px; }
-.qv-now-date { display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px;color:var(--tv-muted);font-size:13px;line-height:1.5; }
-.qv-now-date>span:first-child { color:var(--tv-ink);font-size:15px;font-weight:700;text-transform:capitalize; }
-.qv-now-date>span:last-child { flex:none;text-align:right; }
-.qv-now-chips { display:flex;flex-wrap:wrap;gap:8px; }
-.qv-chip { display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:44px;padding:0 15px 0 12px;border:1px solid var(--app-line);border-radius:22px;background:var(--app-surface);color:var(--tv-ink);font-size:14px;font-weight:650;line-height:1.3;box-shadow:var(--app-shadow);transition:transform .14s; }
-.qv-chip:active { transform:scale(.97); }
-.qv-chip>svg { flex:none;color:var(--tv-muted); }
-.qv-chip>b { font-size:16px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums; }
-.qv-chip>span { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
-.qv-now-note,.qv-refresh-message { margin:0 2px;color:var(--tv-muted);font-size:13px;line-height:1.6; }
-.qv-refresh-message { margin-top:10px; }
+.qv-refresh-message { margin:10px 2px 0;color:var(--tv-muted);font-size:13px;line-height:1.6; }
 .qv-refresh-message:empty { display:none; }
 
 .qv-section { margin-top:24px; }
@@ -47,16 +32,31 @@
 .qv-section-head>button { flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--app-line);border-radius:22px;background:var(--app-surface);color:var(--tv-ink);font-size:14px;font-weight:700; }
 .qv-section-hint { color:var(--tv-muted);font-size:13px;line-height:1.5;text-align:right; }
 
-/* Cần để ý theo Mẫu 4 "Bảng widget": một thẻ lớn, đầu thẻ đếm trễ, hôm nay, sắp tới; màu trạng thái chỉ ở biểu tượng. */
+/* Cần để ý theo Mẫu 100: một thẻ lớn, lọc nhanh theo mốc, thẻ Nên làm tiếp rồi vài dòng; màu trạng thái chỉ ở biểu tượng. */
 .qv-widget { margin-top:14px;padding:16px 16px 0;border-radius:24px;background:var(--app-surface);box-shadow:var(--qv-widget-shadow); }
 .qv-widget-head { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px; }
 .qv-widget-head h3 { margin:0;color:var(--tv-ink);font-size:19px;font-weight:800;line-height:1.4;letter-spacing:-.03em; }
-.qv-attn-tally { display:flex;flex-wrap:wrap;gap:4px 11px;margin:0;color:var(--tv-muted);font-size:12.5px;font-weight:600;line-height:1.5; }
-.qv-attn-tally>span { display:inline-flex;align-items:center;gap:4px; }
-.qv-attn-tally b { color:var(--tv-ink);font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums; }
-.qv-attn-when[data-tone="late"]>svg,.qv-attn-tally>[data-tone="late"]>svg { color:var(--qv-mark-late); }
-.qv-attn-when[data-tone="now"]>svg,.qv-attn-tally>[data-tone="now"]>svg { color:var(--qv-mark-now); }
-.qv-attn-when[data-tone="soon"]>svg,.qv-attn-tally>[data-tone="soon"]>svg { color:var(--qv-mark-soon); }
+:is(.qv-attn-when,.qv-next-text small)[data-tone="late"]>svg { color:var(--qv-mark-late); }
+:is(.qv-attn-when,.qv-next-text small)[data-tone="now"]>svg { color:var(--qv-mark-now); }
+:is(.qv-attn-when,.qv-next-text small)[data-tone="soon"]>svg { color:var(--qv-mark-soon); }
+.qv-filters { display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 2px; }
+.qv-filters>button { display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;margin:0;padding:0 10px;border:1px solid var(--app-line);border-radius:22px;background:none;color:var(--tv-ink);font-size:13.5px;font-weight:620;white-space:nowrap; }
+.qv-filters>button>b { color:var(--tv-muted);font-weight:750;font-variant-numeric:tabular-nums; }
+.qv-filters>button[aria-pressed="true"] { border-color:var(--tv-ink);background:var(--tv-ink);color:var(--app-surface); }
+.qv-filters>button[aria-pressed="true"]>b { color:inherit; }
+.qv-next { margin:12px 0 4px;padding:12px;border-radius:18px;background:linear-gradient(150deg,var(--qv-next-bg),var(--app-surface) 80%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--qv-next-ink) 25%,transparent); }
+.qv-next-kicker { display:flex;align-items:center;gap:6px;margin:0;color:var(--qv-next-ink);font-size:13px;font-weight:720;line-height:1.4; }
+.qv-next-row { display:flex;align-items:center;gap:11px;width:100%;margin:6px 0 0;padding:2px 0;border:0;background:none;color:var(--tv-ink);text-align:left; }
+.qv-next-row .app-glyph,.qv-next-row>.qv-area-mark { flex:none;width:40px!important;height:40px!important;border-radius:12px!important; }
+.qv-next-text { flex:1;display:grid; }
+.qv-next-text strong { font-size:16.5px;font-weight:740;line-height:1.3;overflow-wrap:anywhere; }
+.qv-next-text small { display:flex;align-items:flex-start;gap:5px;margin-top:2px;color:var(--tv-muted);font-size:12.5px;font-weight:600;line-height:1.4; }
+.qv-next-text small>svg { flex:none;margin-top:2px; }
+.qv-next-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:10px; }
+.qv-next-actions>button { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:13px;background:color-mix(in srgb,var(--tv-ink) 8%,var(--app-surface));color:var(--tv-ink);font-size:14px;font-weight:650; }
+.qv-next-actions>button.is-primary { background:var(--qv-next-ink);color:var(--qv-next-on); }
+.qv-next-actions>button:active { transform:scale(.97); }
+.qv-filter-empty { margin:12px 2px 6px;color:var(--tv-muted);font-size:13.5px;line-height:1.6; }
 .qv-attn-list { list-style:none;margin:8px 0 0;padding:0; }
 .qv-attn-list>li+li { border-top:1px solid var(--app-line); }
 .qv-attn-row { display:flex;align-items:center;gap:11px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;background:none;color:var(--tv-ink);font:inherit;text-align:left;cursor:pointer; }
@@ -85,25 +85,83 @@
 .qv-live-list b { flex:none;max-width:85px;color:var(--tv-ink);font-size:14px;font-weight:750;line-height:1.5;text-align:right; }
 .qv-live-music { flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--app-soft);color:var(--tv-ink); }
 
-/* Các góc sống theo Mẫu 4: lưới 3 cột ô vuông, biểu tượng nhóm, số mục cần để ý, dấu ghim; chạm để mở góc. */
+/* Các góc sống theo Mẫu 100: lưới 2 cột, biểu tượng nhóm, số mục cần để ý, dấu ghim, tên ngắn và một dòng tình hình. */
 .qv-corners-head { display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px; }
 .qv-corners-head h3 { margin:0;color:var(--tv-ink);font-size:20px;font-weight:800;line-height:1.4;letter-spacing:-.035em; }
 .qv-corners-head>button { display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:0 2px;border:0;background:none;color:var(--cobalt);font-size:15px;font-weight:650; }
-.qv-corner-grid { list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0; }
-.qv-corner-grid button { display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:100%;aspect-ratio:1;margin:0;padding:12px;border:0;border-radius:22px;background:var(--app-surface);color:var(--tv-ink);text-align:left;box-shadow:var(--qv-widget-shadow);transition:transform .14s; }
-.qv-corner-grid button:active { transform:scale(.97); }
-.qv-corner-top { display:flex;align-items:flex-start;justify-content:space-between;gap:4px; }
+.qv-tiles { list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0; }
+.qv-tiles>li:last-child:nth-child(odd) { grid-column:1/-1; }
+.qv-tiles button { display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;height:100%;min-height:104px;margin:0;padding:11px 12px 12px;border:0;border-radius:20px;background:var(--app-surface);color:var(--tv-ink);text-align:left;box-shadow:var(--qv-widget-shadow);transition:transform .14s; }
+.qv-tiles>li:last-child:nth-child(odd) button { min-height:0; }
+.qv-tiles button:active { transform:scale(.97); }
+.qv-corner-top { display:flex;align-items:flex-start;justify-content:space-between;gap:4px;margin-bottom:6px; }
 .qv-corner-glyph { flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff; }
 .qv-corner-meta { display:inline-flex;align-items:center;gap:4px; }
 .qv-corner-meta>svg { flex:none;color:var(--qv-pin); }
 .qv-corner-meta>em { display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--app-soft);color:var(--tv-ink);font-size:13px;font-style:normal;font-weight:750;font-variant-numeric:tabular-nums; }
-.qv-corner-grid b { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;font-weight:650;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere; }
+.qv-tiles b { font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere; }
+.qv-tiles small { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--tv-muted);font-size:12.5px;line-height:1.4;overflow-wrap:anywhere; }
 
-/* Mặt bàn (bản thử mẫu 62.17): Các góc sống là đồ vật bày trên mặt bàn, đặt trong một khung bo góc dưới dòng ngày.
+/* Căn phòng (bản thử Mẫu 100.4.72.19 "Bức tường thông tin"): bức tường có đồng hồ, chiếc tivi cũ phát bản tin thời tiết
+   và tờ lịch; dưới là bậu gỗ và mặt bàn. Tivi đang tải hiện sọc màu, không tải được hiện nhiễu sóng; chữ luôn đi kèm hình. */
+.qv-room { --qv-wall:#efe7dc;--qv-sill:#c9a06f;--qv-wall-ink:#474c58;--qv-case:linear-gradient(180deg,#8a6446,#6e4c33);--qv-screen:radial-gradient(130% 120% at 50% 40%,#3c6fb8,#1d3d72);--qv-ant:#4a4f5a;--qv-ant-base:#3b3f48;
+  border-radius:26px;overflow:hidden;background:var(--qv-wall);box-shadow:var(--app-shadow); }
+.qv-wall { display:grid;grid-template-columns:62px minmax(0,1fr) 64px;align-items:end;gap:10px;margin:14px 14px 0; }
+.qv-clock { display:grid;justify-items:center;gap:5px;margin:0;padding:0 0 10px;border:0;border-radius:12px;background:none;color:var(--qv-wall-ink); }
+.qv-clock-face { display:block;width:58px;height:58px;filter:drop-shadow(0 3px 4px rgba(60,40,20,.22)); }
+.qv-clock-face .qv-clk-rim { fill:#3b2f28; }
+.qv-clock-face .qv-clk-dial { fill:#fffdf8; }
+.qv-clock-face .qv-clk-tick { stroke:#3b2f28;stroke-width:2;stroke-linecap:round; }
+.qv-clock-face .qv-clk-hour { stroke:#1d2433;stroke-width:3.6;stroke-linecap:round; }
+.qv-clock-face .qv-clk-minute { stroke:#1d2433;stroke-width:2.4;stroke-linecap:round; }
+.qv-clock-face .qv-clk-pin { fill:#c93242; }
+.qv-clock>small { display:grid;font-size:11.5px;font-weight:620;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums; }
+.qv-tv { position:relative;display:grid;justify-items:center; }
+.qv-tv-ant { display:block;width:70px;height:24px;margin-bottom:-3px; }
+.qv-tv-ant path { fill:none;stroke:var(--qv-ant);stroke-width:2;stroke-linecap:round; }
+.qv-tv-ant circle { fill:var(--qv-ant-base); }
+.qv-tv-case { display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:7px;width:100%;padding:8px;border-radius:14px;background:var(--qv-case);box-shadow:0 5px 10px rgba(40,20,10,.3); }
+.qv-tv-screen { position:relative;width:100%;height:104px;overflow:hidden;border:3px solid #2b2420;border-radius:20px/16px;background:var(--qv-screen);color:#fff;box-shadow:inset 0 0 14px rgba(0,0,0,.45);outline:0; }
+.qv-tv-open { position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:3px;width:100%;margin:0;padding:6px 10px;border:0;border-radius:inherit;background:none;color:inherit;font:inherit;text-align:left; }
+.qv-tv[data-state="warm"] .qv-tv-screen { background:radial-gradient(130% 120% at 50% 40%,#2a3140,#10141c); }
+.qv-tv[data-state="off"] .qv-tv-screen,.qv-tv[data-state="bars"] .qv-tv-screen { background:#20242c; }
+.today-hub-overlay .qv-tv-screen:focus-visible { outline:2px solid var(--cobalt);outline-offset:2px; }
+.today-hub-overlay .qv-tv-open:focus-visible { outline:2px solid #fff;outline-offset:-5px; }
+.qv-tv-tag { padding:1px 7px;border-radius:5px;background:#f2c14e;color:#1d2433;font-size:11px;font-weight:780;line-height:1.45;white-space:nowrap; }
+.qv-tv-temp { display:flex;align-items:center;gap:6px; }
+.qv-tv-temp>svg { flex:none;color:#ffd86b; }
+.qv-tv-temp>b { font-size:26px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums; }
+.qv-tv-city,.qv-tv-range { max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.qv-tv-city { font-size:12.5px;font-weight:720;line-height:1.3; }
+.qv-tv-range { font-size:11.5px;font-weight:620;line-height:1.3;font-variant-numeric:tabular-nums; }
+.qv-tv-bars { position:absolute;inset:0;display:flex; }
+.qv-tv-bars>i { flex:1; }
+.qv-tv-snow { position:absolute;inset:0;display:block;width:100%;height:100%; }
+.qv-tv-plate { position:absolute;left:0;right:0;top:50%;z-index:1;display:flex;align-items:center;gap:5px;width:max-content;max-width:calc(100% - 10px);margin:0 auto;padding:4px 10px;border-radius:9px;background:rgba(10,12,18,.9);color:#fff;font-size:12px;font-weight:720;line-height:1.35;white-space:nowrap;transform:translateY(-50%); }
+.qv-tv-plate>svg { flex:none; }
+.qv-tv-plate.is-off { display:grid;justify-items:center;gap:2px;padding:6px 10px;text-align:center;white-space:normal; }
+.qv-tv-plate.is-off>b { display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:760; }
+.qv-tv-plate.is-off>small { font-size:11px;font-weight:600;line-height:1.3; }
+.qv-tv-plate.is-off>button { position:relative;min-height:28px;margin:3px 0 0;padding:0 12px;border:0;border-radius:14px;background:#f3f5fc;color:#111318;font-size:12px;font-weight:740; }
+.qv-tv-plate.is-off>button::after { content:"";position:absolute;inset:-8px -6px; }
+.qv-tv-knobs { display:grid;align-content:start;justify-items:center;gap:6px;padding-top:4px; }
+.qv-tv-knobs>i { width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d9d2c5,#8f877a);box-shadow:0 1px 2px rgba(0,0,0,.4); }
+.qv-tv-knobs>span { width:18px;height:2px;border-radius:1px;background:#3f2e22; }
+.qv-tv-legs { display:flex;justify-content:space-between;width:70%; }
+.qv-tv-legs>i { width:6px;height:7px;border-radius:0 0 2px 2px;background:#3f2e22; }
+.qv-cal { display:grid;justify-items:center;width:100%;margin:0 0 10px;padding:0;overflow:hidden;border:0;border-radius:10px;background:#fffdf8;color:#111318;box-shadow:0 4px 10px rgba(60,40,20,.18); }
+.qv-cal-month { width:100%;padding:3px 0;background:#c93242;color:#fff;font-size:11.5px;font-weight:700;line-height:1.35;text-align:center; }
+.qv-cal>b { font-size:32px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums; }
+.qv-cal-day { padding:0 2px 6px;color:#474c58;font-size:11.5px;font-weight:650;line-height:1.3;text-align:center; }
+.qv-clock:active,.qv-cal:active { transform:scale(.96); }
+.qv-sill { height:11px;margin:0 6px;border-radius:4px;background:var(--qv-sill);box-shadow:0 4px 0 rgba(60,40,20,.12); }
+.qv-sr-only { position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0; }
+
+/* Mặt bàn (mẫu 62.17): Các góc sống là đồ vật bày trên mặt bàn, ngay dưới bậu gỗ của căn phòng.
    Tranh chỉ để nhìn; nút, nhãn và số là HTML. */
-.qv-desk { margin-top:16px; }
+.qv-desk { margin:0; }
 .qv-desk-title { position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0; }
-.qv-desk-stage { position:relative;aspect-ratio:382/320;border-radius:26px;overflow:hidden;box-shadow:var(--app-shadow); }
+.qv-desk-stage { position:relative;aspect-ratio:382/320;overflow:hidden; }
 .qv-desk-art { position:absolute;inset:0;display:block;width:100%;height:100%; }
 .qv-desk-art .dk-wood { fill:var(--qv-wood); }
 .qv-desk-art .dk-grain { fill:none;stroke:var(--qv-grain);stroke-width:2;opacity:.7; }
@@ -121,7 +179,6 @@
 .qv-desk-empty { position:absolute;z-index:2;left:50%;top:52%;display:grid;gap:3px;width:min(300px,80%);margin:0;padding:16px;border:1px solid var(--qv-tag-line);border-radius:22px;background:var(--qv-tag-bg);text-align:center;transform:translate(-50%,-50%); }
 .qv-desk-empty strong { font-size:16px;font-weight:700;line-height:1.5; }
 .qv-desk-empty span { color:var(--tv-muted);font-size:13px;line-height:1.6; }
-.qv-desk-note { margin:10px 4px 0;color:var(--tv-muted);font-size:13.5px;line-height:1.5; }
 
 /* Mở một góc: hộp thoại có việc cần để ý của góc và từng ứng dụng (cùng kiểu hộp thoại của app). */
 .life-editor.qv-corner-dialog { --tv-ink:var(--ink);--tv-muted:color-mix(in srgb,var(--ink-secondary) 82%,var(--ink));--qv-active:#3047d6;--qv-late-bg:#fde7e3;--qv-late:#a3301d;--qv-now-bg:#fff0c4;--qv-now:#694e00;--qv-soon-bg:#e8eeff;--qv-soon:#2a44a3; }
@@ -175,12 +232,14 @@
 @container (max-width:330px) { .qv-custom-list>li { grid-template-columns:32px minmax(0,1fr); }.qv-custom-tools { grid-column:2;justify-content:flex-start;margin-top:2px; } }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-custom-dialog { --qv-pin:#b4c1ff;--qv-switch-off:#5b6377;--qv-switch-on:#6d82ff; }
 
-.qv-capture { display:flex;align-items:center;gap:12px;margin-top:24px;padding:14px;border:1px solid #e6dcb8;border-radius:22px;background:linear-gradient(130deg,#fbf6e3,#fffdf5);color:#3c3d2f; }
-.qv-capture>span { display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:#efe5bf;color:#6b623a; }
-.qv-capture>div { flex:1; }
-.qv-capture strong { display:block;font-size:16px;font-weight:750;line-height:1.5; }
-.qv-capture small { display:block;margin-top:2px;color:#5f604c;font-size:12px;line-height:1.6; }
-.qv-capture>button { display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid #ddd3ae;border-radius:14px;background:#fffdf6;color:inherit; }
+/* Thanh thao tác cuối trang (Mẫu 100): Cò Vàng, Làm mới, Ghi nhanh, Sự Cố. Nằm dưới vùng cuộn nên không che nội dung. */
+.qv-dock { position:relative;z-index:2;flex:none;display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr;align-items:center;gap:6px;margin:0 12px;padding:8px 8px max(20px,env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:color-mix(in srgb,var(--app-surface) 94%,transparent);box-shadow:0 -6px 24px rgba(30,40,70,.14); }
+.qv-dock>button { display:grid;justify-items:center;align-content:center;gap:3px;min-height:52px;margin:0;padding:2px 0 0;border:0;border-radius:16px;background:none;color:var(--tv-ink);font-size:12px;font-weight:620;line-height:1.25;text-align:center; }
+.qv-dock>button>img { display:block;width:30px;height:30px;border-radius:50%;object-fit:cover; }
+.qv-dock>button:active { transform:scale(.95); }
+.qv-dock>.qv-dock-main { display:flex;align-items:center;justify-content:center;gap:6px;border-radius:18px;background:#ffda39;color:#1d2433;font-size:15.5px;font-weight:750; }
+.qv-dock>.qv-dock-refresh.is-refreshing { opacity:1; }
+.qv-dock>.qv-dock-refresh.is-refreshing>svg { animation:qv-refresh-spin .85s cubic-bezier(.45,.1,.3,1) infinite; }
 
 .tv-section { margin-top:24px; }
 .tv-section-head { display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 2px 10px; }
@@ -191,27 +250,23 @@
 .tv-quick-apps>button { display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:var(--tv-ink); }
 .tv-quick-apps .app-glyph { width:50px!important;height:50px!important;border-radius:16px!important; }
 .tv-quick-apps>button>span:last-child { font-size:13px;font-weight:650;line-height:1.4;text-align:center; }
-.tv-help-link { display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:20px auto 0;border:0;background:transparent;color:var(--tv-muted);font-size:13px;line-height:1.6; }
-.tv-help-link strong { margin-left:6px;color:var(--tv-ink);font-weight:750; }
 .tv-presence-setting { display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid var(--life-border);border-radius:15px;background:var(--life-soft); }
 .tv-presence-setting input { width:22px!important;height:22px!important;margin:0!important;flex:none;accent-color:#6765a6; }
 
 .today-hub-overlay[data-closing="true"] { pointer-events:none;animation:qv-close .22s cubic-bezier(.4,0,1,1) both; }
-.qv-scroll>:is(.qv-now,.qv-desk,.qv-widget,.qv-section,.qv-capture,.tv-section) { animation:qv-content-in .42s .08s cubic-bezier(.2,.85,.3,1) both; }
+.qv-scroll>:is(.qv-room,.qv-widget,.qv-section,.tv-section) { animation:qv-content-in .42s .08s cubic-bezier(.2,.85,.3,1) both; }
 @keyframes qv-open { from { opacity:0;transform:translate3d(0,16px,0) scale(.982); } to { opacity:1;transform:none; } }
 @keyframes qv-close { from { opacity:1;transform:none; } to { opacity:0;transform:translate3d(0,10px,0) scale(.985); } }
 @keyframes qv-content-in { from { opacity:0;transform:translate3d(0,9px,0); } to { opacity:1;transform:none; } }
 @keyframes qv-refresh-spin { to { transform:rotate(360deg); } }
 
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-widget-shadow:none; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-widget-shadow:none;--qv-next-bg:#1d2340;--qv-next-ink:#a9b8ff;--qv-next-on:#0a0c11; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-corner-dialog { --qv-active:#a9b8ff;--qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 7px rgba(255,214,90,.62)); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .tv-notification>b { border-color:var(--canvas-cool,#0e1521); }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture { border-color:#ffffff17;background:linear-gradient(135deg,#2f2d25,#29281f);color:#f2eedc; }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture>span { background:#4a4430;color:#e3d6a6; }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture small { color:#cdc8b1; }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-capture>button { border-color:#ffffff21;background:#ffffff0d; }
-@container (max-width:360px) { .tv-header { gap:4px;padding-left:12px;padding-right:12px; }.tv-header h2 { padding-left:2px;font-size:20px; }.tv-scroll { padding-left:13px;padding-right:13px; }.qv-desk-tag { padding:0 7px;font-size:11.5px; }.qv-desk-tag>b { top:-9px;right:-11px;min-width:18px;height:18px;padding:0 4px;font-size:11px;line-height:14px; }.qv-widget { padding-left:14px;padding-right:14px; }.qv-attn-row { gap:10px; }.qv-attn-when { max-width:96px; }.qv-corner-grid { gap:10px; }.qv-corner-grid button { padding:10px; }:is(.qv-section-head,.tv-section-head,.qv-corners-head) h3 { font-size:18px; }.qv-widget-head h3 { font-size:17px; }.tv-text-button { font-size:13px; } }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-room { --qv-wall:#221d1a;--qv-sill:#5a4330;--qv-wall-ink:var(--tv-muted);--qv-case:linear-gradient(180deg,#6e4f37,#553a27);--qv-screen:radial-gradient(130% 120% at 50% 40%,#2f5a99,#152d57);--qv-ant:#8a909c;--qv-ant-base:#8a909c; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-dock { box-shadow:0 -6px 24px rgba(0,0,0,.5); }
+@container (max-width:360px) { .tv-header { gap:4px;padding-left:12px;padding-right:12px; }.tv-header h2 { padding-left:2px;font-size:20px; }.tv-scroll { padding-left:13px;padding-right:13px; }.qv-desk-tag { padding:0 7px;font-size:11.5px; }.qv-desk-tag>b { top:-9px;right:-11px;min-width:18px;height:18px;padding:0 4px;font-size:11px;line-height:14px; }.qv-widget { padding-left:14px;padding-right:14px; }.qv-attn-row { gap:10px; }.qv-attn-when { max-width:96px; }.qv-wall { grid-template-columns:54px minmax(0,1fr) 56px;gap:6px;margin:12px 10px 0; }.qv-clock-face { width:50px;height:50px; }.qv-clock>small { font-size:11px; }.qv-tv-case { grid-template-columns:minmax(0,1fr); }.qv-tv-knobs { display:none; }.qv-cal>b { font-size:28px; }.qv-cal-month,.qv-cal-day { font-size:11px; }.qv-filters>button { padding:0 8px;font-size:13px; }.qv-next { padding:11px 10px; }.qv-next-actions>button { padding:0 11px; }.qv-tiles button { padding:10px; }.qv-dock { margin:0 8px; }:is(.qv-section-head,.tv-section-head,.qv-corners-head) h3 { font-size:18px; }.qv-widget-head h3 { font-size:17px; }.tv-text-button { font-size:13px; } }
 @media(max-height:650px) { .tv-header { padding-top:20px; } }
 @media(prefers-reduced-motion:reduce) { .today-hub-overlay,.today-hub-overlay * { animation:none!important;transition:none!important;scroll-behavior:auto!important; } }
 html[data-reduce-motion="true"] :is(.today-hub-overlay,.today-hub-overlay *) { animation:none!important;transition:none!important;scroll-behavior:auto!important; }

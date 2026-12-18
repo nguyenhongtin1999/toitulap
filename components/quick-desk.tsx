@@ -23,6 +23,8 @@ const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string}>={
   fixes:{hit:[232,240,112,76],tag:[292,304],name:'Gỡ rối'},
 };
 export const DESK_KEYS=Object.keys(SPOTS);
+/** Tên ngắn của một góc như nhãn trên mặt bàn (Tiền, Học, Nhà ở…). */
+export const deskName=(key:string):string|undefined=>SPOTS[key]?.name;
 const pct=(value:number,size:number)=>`${(value/size*100).toFixed(3)}%`;
 
 const Planner=({day}:{day:string})=><g transform="translate(22 22) rotate(-4 66 46)">

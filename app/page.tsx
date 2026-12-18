@@ -2898,7 +2898,8 @@ function HomePage() {
       onReminder={id=>openMiniApp("calendar",undefined,undefined,undefined,{reminderId:id})}
       onChecklist={id=>openChecklist(id)}
       onExplore={launch=>openMiniApp("explore",undefined,undefined,undefined,{explore:launch||{filter:'all'}})}
-      onCoach={text=>{openMiniApp("coach");if(text)setCoachInput(text);}}/>;
+      onCoach={text=>{openMiniApp("coach");if(text)setCoachInput(text);}}
+      onTaskAction={action=>{try{return saveQuickTasks(applyTaskAction(quickCaptures,action).items);}catch{return false;}}}/>;
     if (overlay === "control") return (
       <ControlCenter appearance={appearanceMode} onAppearance={chooseAppearance} dayMode={dayMode} energy={energy} onDayMode={chooseDayMode}
         focusTime={formatClock(focusSeconds)} focusRunning={focusRunning} focusTask={currentFocusTask.title} focusSound={focusSound} focusState={focusController.conflict?"Có bản mới ở tab khác":focusController.record.session?.state} focusAudioActive={focusAudioActive}

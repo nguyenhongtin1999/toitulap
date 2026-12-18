@@ -1,23 +1,24 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {Bell,CalendarClock,CalendarDays,ChevronLeft,ChevronRight,CircleAlert,Clock3,CloudCheck,CloudOff,CloudSun,FileText,GraduationCap,HeartPulse,House,Layers3,MapPinned,Music2,NotebookPen,Pin,Plus,Radio,RefreshCw,Settings2,ShieldAlert,SlidersHorizontal,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
+import {Bell,CalendarArrowUp,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,CircleAlert,Clock3,Compass,GraduationCap,HeartPulse,House,Layers3,MapPinned,Music2,NotebookPen,Pin,Plus,Radio,RefreshCw,Settings2,ShieldAlert,SlidersHorizontal,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
 import {CommunityGroups} from './community-groups';
 import {useCommunityActivity} from './community-activity';
-import {QuickDesk,type DeskArea} from './quick-desk';
+import {QuickDesk,deskName,type DeskArea} from './quick-desk';
+import {QuickWall,type TvBulletin,type TvState} from './quick-wall';
 import {QuickViewCustomize} from './quick-view-custom';
 import {useLifeSpace} from './use-life-space';
 import type {ExploreLaunch} from './home-explore';
-import type {PersonalTask} from '../lib/task-board';
+import {localDay,shiftDay,type PersonalTask} from '../lib/task-board';
 import {appStorage,subscribeAppStorage} from '../lib/app-storage';
 import {CHECKLIST_KEY,emptyChecklists,validChecklistRecord} from '../lib/checklists.mjs';
 import {todayOverview} from '../lib/today-view.mjs';
 import {quickSummary,type QuickStat} from '../lib/quick-summary';
 import {APP_LIBRARY_GROUPS} from '../lib/app-library';
-import {ATTENTION_VISIBLE,areaLine,quickAttention,statLine,type AttentionItem} from '../lib/quick-attention';
+import {ATTENTION_VISIBLE,areaLine,clockText,quickAttention,statLine,type AttentionItem} from '../lib/quick-attention';
 import {useQuickChanges,useQuickSources} from './quick-view-sources';
 import {isPlayEdition} from '../lib/store-edition';
 import {QUICK_LAYOUT_SPACE,arrangeAreas,quickLayoutChange,readQuickLayout,type QuickLayout} from '../lib/quick-layout';
@@ -35,7 +36,13 @@ type Props={
   onClose:()=>void;onNotifications:()=>void;onCapture:()=>void;onUtilities:()=>void;onLibrary:()=>void;
   appCatalog:{id:string;name:string;subtitle:string;icon:ReactNode}[];liveActivities:{id:string;title:string;detail:string;time:string;app:string;icon:ReactNode}[];runtimeStats:Record<string,QuickStat>;
   onOpen:(id:string,view?:string)=>void;onTask:(id:string)=>void;onReminder:(id:string)=>void;onChecklist:(id?:string)=>void;onExplore:(launch?:Omit<ExploreLaunch,'nonce'>)=>void;onCoach:(text?:string)=>void;
+  /** Xong hoặc Để mai cho một việc ngay trong Nên làm tiếp; trả về false nếu chưa lưu được. */
+  onTaskAction?:(action:TaskStep)=>boolean;
 };
+export type TaskStep={type:'complete';id:string}|{type:'schedule';id:string;dueOn:string};
+/** Lọc Cần để ý theo mốc: tất cả, trễ, hôm nay, sắp tới. */
+const FILTERS=[['all','Tất cả'],['late','Trễ'],['now','Hôm nay'],['soon','Sắp tới']] as const;
+type AttentionFilter=typeof FILTERS[number][0];
 const VN='Asia/Ho_Chi_Minh';
 const timeLabel=(at:number)=>new Intl.DateTimeFormat('vi-VN',{timeZone:VN,hour:'2-digit',minute:'2-digit'}).format(at);
 // Mỗi góc sống một biểu tượng và một cặp màu, theo khoá của nhóm trong Thư viện ứng dụng.
@@ -54,6 +61,14 @@ const lookFor=(key:string)=>AREA_LOOK[key]??{icon:Layers3,colors:['#8FA2C7','#6F
 const AREA_KEYS=APP_LIBRARY_GROUPS.map(group=>group.key);
 /** Thời tiết cũ hơn mức này thì tự tải lại khi quay lại app. */
 const WEATHER_FRESH_MS=30*60_000;
+/** Nên làm tiếp (Mẫu 100): việc thì có Xong và Để mai ngay tại đây; lời nhắc, checklist và mốc của ứng dụng thì có nút Mở. */
+function NextCard({item,icon,oldest,canSave,more,onOpen,onDone,onLater,onOther}:{item:AttentionItem;icon?:ReactNode;oldest:boolean;canSave:boolean;more:boolean;onOpen:()=>void;onDone:()=>void;onLater:()=>void;onOther:()=>void}) {
+  const Mark=item.days<0?CircleAlert:item.days>0?CalendarClock:Clock3;
+  return <div className="qv-next"><p className="qv-next-kicker"><Compass size={15} aria-hidden="true"/>Nên làm tiếp</p>
+    <button type="button" className="qv-next-row" onClick={onOpen}>{icon??<span className="qv-area-mark"><Layers3 size={18}/></span>}<span className="qv-next-text"><strong>{item.title}</strong><small data-tone={item.days<0?'late':item.days>0?'soon':'now'}><Mark size={13} strokeWidth={2.3} aria-hidden="true"/>{item.when}{oldest?', lâu nhất trong các việc trễ':''}</small></span></button>
+    <div className="qv-next-actions">{canSave?<><button type="button" className="is-primary" onClick={onDone}><Check size={17} strokeWidth={2.8} aria-hidden="true"/>Xong</button><button type="button" onClick={onLater}><CalendarArrowUp size={17} aria-hidden="true"/>Để mai</button></>:<button type="button" className="is-primary" onClick={onOpen}>Mở<ChevronRight size={16} aria-hidden="true"/></button>}{more&&<button type="button" onClick={onOther}>Việc khác</button>}</div>
+  </div>;
+}
 export function TodayView(props:Props) {
   const account=useAccount(),life=useLife(),music=useMusic(),owner=account.session.account?.id||'guest';
   const root=useRef<HTMLDivElement>(null),closeTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -65,6 +80,10 @@ export function TodayView(props:Props) {
   const at=Math.max(checkedAt,props.now.getTime());
   // Đổi thành phố ở trang Tiện ích; Xem nhanh dùng chung lựa chọn đó.
   const [cityId]=useWeatherCity(life.values.clothing?.cityId),[weather,setWeather]=useState<Awaited<ReturnType<typeof loadWidgetWeather>>|null>(null),[weatherLoading,setWeatherLoading]=useState(false),[weatherError,setWeatherError]=useState('');
+  // Tivi: vừa mở thì màn hình tối; tải lâu hơn khoảng một giây mới hiện sọc màu, để lần mở nhanh không nháy hình.
+  // Đã hiện sọc màu một lần thì những lần tải lại sau (Thử lại) hiện sọc màu ngay.
+  const [slowWeather,setSlowWeather]=useState(false),hasWeather=!!weather;
+  useEffect(()=>{if(!weatherLoading||hasWeather||slowWeather)return;const timer=setTimeout(()=>setSlowWeather(true),1000);return()=>clearTimeout(timer);},[weatherLoading,hasWeather,slowWeather]);
   const readChecklists=useCallback(()=>{
     try{const value=JSON.parse(appStorage.getItem(CHECKLIST_KEY)||'null')||emptyChecklists();if(!validChecklistRecord(value))throw new Error();setChecklists(value);setChecklistError(false);return true;}catch{setChecklists(null);setChecklistError(true);return false;}
   },[]);
@@ -108,18 +127,22 @@ export function TodayView(props:Props) {
   const city=WEATHER_CITIES[cityId as keyof typeof WEATHER_CITIES]?.name??'Cần Thơ';
   const social=activity.data,groups=social?.groups||[],friends=social?.friends;
   const groupNew=groups.reduce((sum,g)=>sum+g.new_posts,0);
-  const dateLabel=new Intl.DateTimeFormat('vi-VN',{timeZone:VN,weekday:'long',day:'numeric',month:'long'}).format(new Date(at));
   // Cần để ý: lời nhắc hôm nay, việc tới hạn, checklist đang dở và mọi mốc tới hạn từ các ứng dụng, cái gần nhất lên trước.
   const attention=useMemo(()=>quickAttention({today:overview.today,schedule:overview.schedule,tasks:overview.tasks as PersonalTask[],running:overview.running,alerts:summary.alerts,
     appName:id=>props.appCatalog.find(app=>app.id===id)?.name??''}),[overview,summary.alerts,props.appCatalog]);
-  const [allAttention,setAllAttention]=useState(false);
-  const attentionShown=allAttention?attention:attention.slice(0,ATTENTION_VISIBLE);
+  const [allAttention,setAllAttention]=useState(false),[filter,setFilter]=useState<AttentionFilter>('all'),[skip,setSkip]=useState(0);
+  // Mẫu 100: lọc nhanh theo mốc, thẻ Nên làm tiếp (việc trễ lâu nhất, chạm Việc khác để đổi), rồi các dòng còn lại.
+  const byFilter:Record<AttentionFilter,AttentionItem[]>={all:attention,late:attention.filter(item=>item.days<0),now:attention.filter(item=>item.days===0),soon:attention.filter(item=>item.days>0)};
+  const listed=byFilter[filter],next=filter==='all'&&listed.length?listed[skip%listed.length]:null;
+  const rest=next?listed.filter(item=>item.key!==next.key):listed,restLimit=next?2:ATTENTION_VISIBLE;
+  const attentionShown=allAttention?rest:rest.slice(0,restLimit);
+  const oldestLate=byFilter.late.length>1&&next!==null&&next.days<0&&next.days===Math.min(...byFilter.late.map(item=>item.days));
+  const taskStep=(action:TaskStep,done:string)=>{if(!props.onTaskAction)return;const saved=props.onTaskAction(action);setRefreshMessage(saved?done:'Chưa lưu được thay đổi. Bạn có thể thử lại.');if(saved)setSkip(0);};
   // Mẫu 4 "Bảng widget": mỗi dòng có biểu tượng ứng dụng, tên việc, nguồn và mốc; màu trạng thái chỉ nằm ở biểu tượng nhỏ cạnh mốc.
   const attentionRow=(item:AttentionItem,inCorner=false)=>{
     const Mark=item.days<0?CircleAlert:item.days>0?CalendarClock:Clock3,icon=props.appCatalog.find(app=>app.id===item.app)?.icon;
     return <button type="button" className="qv-attn-row" onClick={()=>inCorner?pick(()=>openAttention(item)):finish(()=>openAttention(item))}>{icon??<span className="qv-area-mark"><Layers3 size={18}/></span>}<span className="qv-attn-text"><strong>{item.title}</strong><small>{item.sub}</small></span><span className="qv-attn-when" data-tone={item.days<0?'late':item.days>0?'soon':'now'}><Mark size={14} strokeWidth={2.3} aria-hidden="true"/>{item.when}</span></button>;
   };
-  const tally=[{key:'late',label:'trễ',Mark:CircleAlert,n:attention.filter(item=>item.days<0).length},{key:'now',label:'hôm nay',Mark:Clock3,n:attention.filter(item=>item.days===0).length},{key:'soon',label:'sắp tới',Mark:CalendarClock,n:attention.filter(item=>item.days>0).length}];
   const openAttention=(item:AttentionItem)=>item.kind==='reminder'?props.onReminder(item.ref):item.kind==='task'?props.onTask(item.ref):item.kind==='checklist'?props.onChecklist(item.ref):props.onOpen(item.app,item.view);
   const finish=(action:()=>void)=>{
     if(closeTimer.current!==null)return;
@@ -190,40 +213,54 @@ export function TodayView(props:Props) {
   const open=corner?groupByKey.get(corner):undefined,openIds=(open?.ids??[]) as readonly string[];
   const dayOfMonth=new Intl.DateTimeFormat('vi-VN',{timeZone:VN,day:'numeric'}).format(new Date(at));
   const sync=account.isMember?account.status==='saved'?'Đã đồng bộ':account.status==='saving'||account.status==='pending'?'Đang đồng bộ':account.status==='conflict'?'Cần chọn bản dữ liệu':'Kiểm tra kết nối':'Chế độ khách';
+  // Bức tường (bản thử Mẫu 100.4.72.19): đồng hồ chỉ giờ máy, chữ dưới là đồng bộ và giờ cập nhật; tivi theo tình trạng bản tin; tờ lịch.
+  const [clockHour=0,clockMinute=0]=clockText(props.now.getTime()).split(':').map(Number);
+  const tvState:TvState=w?(weatherOld?'old':'live'):weatherError?'off':weatherLoading&&slowWeather?'bars':'warm';
+  const bulletin:TvBulletin|null=w?{city,temp:Math.round(w.temperature),code:w.code,isDay:w.isDay,max:Math.round(w.max),min:Math.round(w.min),name:weatherName(w.code),time:timeLabel(w.observedAt)}:null;
+  const today=localDay(new Date(at)),monthNumber=String(Number(today.slice(5,7)));
+  const weekdayText=new Intl.DateTimeFormat('vi-VN',{timeZone:VN,weekday:'long'}).format(new Date(at)),weekday=weekdayText.charAt(0).toLocaleUpperCase('vi')+weekdayText.slice(1);
+  const clockTop=refreshing?'Đang cập nhật':account.isMember?sync:'Cập nhật',clockBottom=refreshing?'':timeLabel(checkedAt);
+  const clockLabel=`${account.isMember?sync:'Chế độ khách'}. ${refreshing?'Đang cập nhật':'Cập nhật lúc '+timeLabel(checkedAt)}. ${account.isMember?'Mở Tài khoản để xem đồng bộ':'Đăng nhập để lưu vào tài khoản'}`;
   return <div ref={root} tabIndex={-1} className="system-overlay today-hub-overlay quick-view-overlay" data-closing={closing||undefined} role="dialog" aria-modal="true" aria-labelledby="today-hub-title" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()}>
-    <header className="tv-header qv-header"><button className="tv-icon" aria-label="Về màn hình chính" onClick={()=>finish(props.onClose)}><ChevronLeft size={21}/></button><h2 id="today-hub-title">Xem nhanh</h2><button className="tv-icon qv-coach" aria-label="Nhờ trợ lý Cò Vàng" onClick={()=>finish(()=>props.onCoach())}><img src="/co-vang-head-v1.webp" alt="" width={32} height={32}/></button><button className={'tv-icon qv-refresh'+(refreshing?' is-refreshing':'')} aria-label="Làm mới nội dung Xem nhanh" aria-busy={refreshing} disabled={refreshing||!props.ready} onClick={()=>void refreshAll()}><RefreshCw size={20}/></button><button className="tv-icon tv-notification" aria-label={'Thông báo, '+props.unread+' chưa xem'} onClick={()=>finish(props.onNotifications)}><Bell size={20}/>{props.unread>0&&<b>{props.unread>99?'99+':props.unread}</b>}</button></header>
+    <header className="tv-header qv-header"><button className="tv-icon" aria-label="Về màn hình chính" onClick={()=>finish(props.onClose)}><ChevronLeft size={21}/></button><h2 id="today-hub-title">Xem nhanh</h2><button className="tv-icon tv-notification" aria-label={'Thông báo, '+props.unread+' chưa xem'} onClick={()=>finish(props.onNotifications)}><Bell size={20}/>{props.unread>0&&<b>{props.unread>99?'99+':props.unread}</b>}</button></header>
     <div className="tv-scroll qv-scroll">
-      <section className="qv-now" aria-label="Hôm nay">
-        <p className="qv-now-date"><span>{dateLabel}</span><span>{refreshing?'Đang cập nhật…':'Cập nhật '+timeLabel(checkedAt)}</span></p>
-        <div className="qv-now-chips">
-          <button type="button" className="qv-chip" onClick={()=>finish(props.onUtilities)} aria-label={`Thời tiết ${city}${w?`: ${Math.round(w.temperature)} độ, ${weatherName(w.code)}`:''}. Mở Tiện ích để xem chi tiết hoặc đổi thành phố`}><CloudSun size={18} aria-hidden="true"/><b>{w?Math.round(w.temperature)+'°':weatherLoading?'…':'—'}</b><span>{city}{weatherOld?' · bản gần nhất':''}</span></button>
-          <button type="button" className="qv-chip" aria-label={account.isMember?sync+'. Mở Tài khoản để xem đồng bộ':'Chế độ khách. Đăng nhập để lưu vào tài khoản'} onClick={()=>{finish(()=>{props.onClose();void account.navigate(account.isMember?'account':'login');});}}>{account.isMember&&account.status==='saved'?<CloudCheck size={18} aria-hidden="true"/>:<CloudOff size={18} aria-hidden="true"/>}<span>{sync}</span></button>
-        </div>
-        {weatherError&&!w&&<p className="qv-now-note">{weatherError}</p>}
+      <section className="qv-room" aria-label="Hôm nay">
+        <QuickWall hour={clockHour} minute={clockMinute} clockTop={clockTop} clockBottom={clockBottom} clockLabel={clockLabel} onClock={()=>{finish(()=>{props.onClose();void account.navigate(account.isMember?'account':'login');});}}
+          tv={tvState} bulletin={bulletin} onWeather={()=>finish(props.onUtilities)} onRetry={()=>{setSlowWeather(true);void reloadWeather();}}
+          month={'Tháng '+monthNumber} day={dayOfMonth} weekday={weekday} calendarLabel={`${weekday}, ${dayOfMonth} tháng ${monthNumber}. Mở Lịch`} onCalendar={()=>finish(()=>props.onOpen('calendar'))}/>
+        <div className="qv-sill" aria-hidden="true"/>
+        <QuickDesk areas={areas} day={dayOfMonth} ready={ready} play={isPlayEdition()} onOpen={setCorner}/>
       </section>
       <p className="qv-refresh-message" role="status" aria-live="polite">{refreshMessage}</p>
-      <QuickDesk areas={areas} day={dayOfMonth} ready={ready} play={isPlayEdition()} onOpen={setCorner}/>
-      <p className="qv-desk-note">Mỗi món đồ trên bàn là một góc sống. Món có việc quá hạn hoặc trong hôm nay hơi phát sáng.</p>
       <section className="qv-widget qv-attention" aria-labelledby="qv-attention-title">
-        <div className="qv-widget-head"><h3 id="qv-attention-title">Cần để ý</h3>{attention.length>0&&<p className="qv-attn-tally">{tally.map(({key,label,Mark,n})=><span key={key} data-tone={key}><Mark size={14} strokeWidth={2.3} aria-hidden="true"/><b>{n}</b>{label}</span>)}</p>}</div>
-        {attention.length>0&&<ul className="qv-attn-list">{attentionShown.map(item=><li key={item.key}>{attentionRow(item)}</li>)}</ul>}
+        <div className="qv-widget-head"><h3 id="qv-attention-title">Cần để ý</h3></div>
+        {attention.length>0&&<div className="qv-filters" role="group" aria-label="Lọc việc cần để ý">{FILTERS.map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>{setFilter(key);setAllAttention(false);}}>{label}<b>{byFilter[key].length}</b></button>)}</div>}
+        {next&&<NextCard item={next} icon={props.appCatalog.find(app=>app.id===next.app)?.icon} oldest={oldestLate} canSave={next.kind==='task'&&!!props.onTaskAction} more={listed.length>1}
+          onOpen={()=>finish(()=>openAttention(next))} onOther={()=>setSkip(value=>value+1)}
+          onDone={()=>taskStep({type:'complete',id:next.ref},`Đã đánh dấu xong: ${next.title}.`)} onLater={()=>taskStep({type:'schedule',id:next.ref,dueOn:shiftDay(today,1)},`Đã dời sang ngày mai: ${next.title}.`)}/>}
+        {attentionShown.length>0&&<ul className="qv-attn-list">{attentionShown.map(item=><li key={item.key}>{attentionRow(item)}</li>)}</ul>}
+        {ready&&attention.length>0&&!listed.length&&<p className="qv-filter-empty">Không có mục nào trong nhóm này.</p>}
         {ready&&!attention.length&&<p className="qv-clear"><strong>Chưa có việc cần để ý</strong><span>Đồ vật trên bàn vẫn cập nhật theo dữ liệu của bạn.</span></p>}
         {checklistError&&<p className="tv-helper">Chưa đọc được tiến độ Checklist. Mở Checklist để kiểm tra.</p>}
-        <div className="qv-widget-foot">{attention.length>ATTENTION_VISIBLE&&<button type="button" className="qv-attention-more" aria-expanded={allAttention} onClick={()=>setAllAttention(value=>!value)}>{allAttention?'Thu gọn':'Xem cả '+attention.length+' mục'}</button>}<button type="button" className="qv-attn-today" onClick={()=>finish(()=>props.onOpen('today'))}>Mở Hôm nay<ChevronRight size={16} aria-hidden="true"/></button></div>
+        <div className="qv-widget-foot">{rest.length>restLimit&&<button type="button" className="qv-attention-more" aria-expanded={allAttention} onClick={()=>setAllAttention(value=>!value)}>{allAttention?'Thu gọn':'Xem cả '+listed.length+' mục'}</button>}<button type="button" className="qv-attn-today" onClick={()=>finish(()=>props.onOpen('today'))}>Mở Hôm nay<ChevronRight size={16} aria-hidden="true"/></button></div>
       </section>
       {(props.liveActivities.length>0||music.playing||life.values.pantry.os?.timer.running)&&<section className="qv-section" aria-labelledby="qv-live-title"><div className="qv-section-head"><h3 id="qv-live-title">Đang diễn ra</h3><Radio size={19} aria-hidden="true"/></div><div className="qv-live-list">{props.liveActivities.map(item=><button key={item.id} onClick={()=>finish(()=>props.onOpen(item.app))}>{item.icon}<span><strong>{item.title}</strong><small>{item.detail}</small></span><b>{item.time}</b></button>)}{music.playing&&music.current&&<button onClick={()=>finish(props.onUtilities)}><span className="qv-live-music"><Music2 size={23}/></span><span><strong>{music.current.title}</strong><small>Đang phát nhạc · {music.current.artist}</small></span><b>Đang phát</b></button>}{life.values.pantry.os?.timer.running&&<button onClick={()=>finish(()=>props.onOpen('meal'))}><span className="qv-live-music"><UtensilsCrossed size={22}/></span><span><strong>{life.values.pantry.os.timer.end>at?'Hẹn giờ trong bếp':'Hẹn giờ đã kết thúc'}</strong><small>{life.values.pantry.os.timer.end>at?'Đang chạy từ Ăn uống':'Đã tới mốc hẹn trong Ăn uống'}</small></span><b>{Math.max(0,Math.ceil((life.values.pantry.os.timer.end-at)/1000/60))} phút</b></button>}</div></section>}
       <section className="qv-section qv-corners" aria-labelledby="qv-corners-title">
         <div className="qv-corners-head"><h3 id="qv-corners-title">Các góc sống</h3><button type="button" aria-haspopup="dialog" onClick={()=>setCustomizing(true)}><SlidersHorizontal size={16} aria-hidden="true"/>Tuỳ chỉnh</button></div>
-        {areas.length>0?<ul className="qv-corner-grid">{areas.map(area=>{const look=lookFor(area.key),Icon=look.icon;return <li key={area.key}><button type="button" aria-label={`${area.title}${ready&&area.count?`, ${area.count} mục cần để ý`:''}. ${area.line}`} onClick={()=>setCorner(area.key)}>
+        {areas.length>0?<ul className="qv-tiles">{areas.map(area=>{const look=lookFor(area.key),Icon=look.icon;return <li key={area.key}><button type="button" aria-label={`${area.title}${ready&&area.count?`, ${area.count} mục cần để ý`:''}. ${area.line}`} onClick={()=>setCorner(area.key)}>
           <span className="qv-corner-top"><span className="qv-corner-glyph" style={{background:`linear-gradient(135deg, ${look.colors[0]}, ${look.colors[1]})`}}><Icon size={17} strokeWidth={2.3} aria-hidden="true"/></span><span className="qv-corner-meta">{area.pinned&&<Pin size={14} strokeWidth={2.4} aria-hidden="true"/>}{ready&&area.count>0&&<em>{area.count>99?'99+':area.count}</em>}</span></span>
-          <b>{area.title}</b></button></li>;})}</ul>:<p className="qv-clear"><strong>Bạn đang ẩn mọi góc sống</strong><span>Chạm Tuỳ chỉnh để chọn lại góc muốn xem.</span></p>}
+          <b>{deskName(area.key)??area.title}</b><small>{area.line}</small></button></li>;})}</ul>:<p className="qv-clear"><strong>Bạn đang ẩn mọi góc sống</strong><span>Chạm Tuỳ chỉnh để chọn lại góc muốn xem.</span></p>}
         {hiddenCount>0&&areas.length>0&&<p className="qv-areas-note">Đang ẩn {hiddenCount} góc. Chạm Tuỳ chỉnh để hiện lại.</p>}
         {layoutError&&<p className="qv-areas-note" role="alert">{layoutError}</p>}
       </section>
-      <section className="qv-capture"><span><FileText size={24}/></span><div><strong>Cất một điều khỏi đầu</strong><small>{overview.notes.length} ghi chú đang được giữ</small></div><button aria-label="Ghi nhanh một điều cần nhớ" onClick={()=>finish(props.onCapture)}><Plus size={21}/></button></section>
       <section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn</h3><button className="tv-text-button" onClick={()=>finish(props.onLibrary)}>Tất cả ứng dụng</button></div>{!props.quickApps.length&&<p className="tv-helper">Chọn các ứng dụng thường dùng để ghim vào Bộ nhanh.</p>}<div className="tv-quick-apps">{props.quickApps.map(app=><button key={app.id} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.icon}<span>{app.name}</span></button>)}</div></section>
-      <button className="tv-help-link" onClick={()=>finish(()=>props.onOpen('incident'))}><ShieldAlert size={19}/><span>Có sự cố cần xử lý?<strong>Mở Sự Cố</strong></span></button>
     </div>
+    <nav className="qv-dock" aria-label="Thao tác nhanh">
+      <button type="button" aria-label="Nhờ trợ lý Cò Vàng" onClick={()=>finish(()=>props.onCoach())}><img src="/co-vang-head-v1.webp" alt="" width={30} height={30}/><span>Cò Vàng</span></button>
+      <button type="button" className={'qv-dock-refresh'+(refreshing?' is-refreshing':'')} aria-label="Làm mới nội dung Xem nhanh" aria-busy={refreshing} disabled={refreshing||!props.ready} onClick={()=>void refreshAll()}><RefreshCw size={20} aria-hidden="true"/><span>Làm mới</span></button>
+      <button type="button" className="qv-dock-main" aria-label="Ghi nhanh một điều cần nhớ" onClick={()=>finish(props.onCapture)}><Plus size={22} strokeWidth={2.6} aria-hidden="true"/>Ghi nhanh</button>
+      <button type="button" onClick={()=>finish(()=>props.onOpen('incident'))}><ShieldAlert size={20} aria-hidden="true"/><span>Sự Cố</span></button>
+    </nav>
     {open&&<LifeDialog title={open.title} onClose={()=>setCorner(null)} scrollBody className="qv-corner-dialog">
       <p className="life-caption">{!ready?'Đang mở dữ liệu':areaLine(openIds,stats,open.note)}</p>
       {ready&&cornerItems(open.key).length>0&&<><h4 className="qv-corner-sub">Cần để ý</h4><ul className="qv-attn-list qv-attn-card">{cornerItems(open.key).map(item=><li key={item.key}>{attentionRow(item,true)}</li>)}</ul></>}
