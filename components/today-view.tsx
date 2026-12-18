@@ -1,14 +1,15 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {Bell,CalendarArrowUp,CalendarClock,CalendarDays,Check,ChevronLeft,ChevronRight,CircleAlert,Clock3,Compass,GraduationCap,HeartPulse,House,Layers3,MapPinned,Music2,NotebookPen,Pin,Radio,RefreshCw,Settings2,SlidersHorizontal,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronLeft,ChevronRight,CircleAlert,Clock3,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Radio,RefreshCw,Search,Settings2,SlidersHorizontal,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
 import {CommunityGroups} from './community-groups';
 import {useCommunityActivity} from './community-activity';
-import {DeskPeek,QuickDesk,deskName,deskObject,type DeskArea} from './quick-desk';
+import {DeskSlip,QuickDesk,deskName,deskObject,type DeskArea,type DeskRingButton} from './quick-desk';
 import {findAppQuickAction} from '../lib/app-quick-actions';
+import {DESK_RING} from '../lib/desk-ring';
 import {QuickWall,type TvBulletin,type TvState,type WallData} from './quick-wall';
 import {QuickWallCustomize} from './quick-wall-custom';
 import {chalkMenu,dayCanChi,dryingHint,lunarShort,quickWallChange,radioScript,readQuickWall,tetDayName,tetShown,type QuickWallLook} from '../lib/quick-wall';
@@ -63,20 +64,14 @@ const AREA_LOOK:Record<string,{icon:LucideIcon;colors:readonly [string,string]}>
   connect:{icon:Users,colors:['#4FE3B0','#5AB8FF']},
 };
 const lookFor=(key:string)=>AREA_LOOK[key]??{icon:Layers3,colors:['#8FA2C7','#6F7FA6'] as const};
-/** Ngăn của từng góc (Mẫu 62.2): ứng dụng mở chính (lấy ứng dụng đầu tiên có trong máy) và một việc làm ngay từ tác vụ nhanh của ứng dụng. */
-const PEEK_APPS:Record<string,{main:readonly string[];play?:readonly string[];quick:{app:string;key:string;label?:string}}>={
-  day:{main:['today','tasks','calendar'],quick:{app:'calendar',key:'new'}},
-  growth:{main:['growth','habits'],quick:{app:'growth',key:'cards',label:'Ôn thẻ'}},
-  connect:{main:['people','explore','message'],quick:{app:'people',key:'new'}},
-  money:{main:['money','shopping'],quick:{app:'money',key:'cash',label:'Ghi khoản chi'}},
-  // Bản Google Play vẽ hộp cơm ở góc Chăm sóc, nên ngăn mở Ăn uống trước.
-  care:{main:['health','meal','clothing'],play:['meal','health','clothing'],quick:{app:'meal',key:'plan'}},
-  notes:{main:['notes','journal','mood'],quick:{app:'notes',key:'new',label:'Viết ghi chú'}},
-  home:{main:['homecare','laundry'],quick:{app:'homecare',key:'clean'}},
-  travel:{main:['transport','pack','documents'],quick:{app:'transport',key:'prepare'}},
-  fixes:{main:['fixes','incident'],quick:{app:'incident',key:'search',label:'Tìm tình huống'}},
-};
-/** Số mục hiện trong ngăn; mục còn lại xem trong Cả góc. */
+/** Biểu tượng của các nút làm ngay quanh đồ vật, theo ứng dụng và tác vụ nhanh trong DESK_RING. */
+const RING_ICON:Record<string,LucideIcon>={'calendar:new':BellPlus,'tasks:mine':ListTodo,'growth:cards':BookOpen,'growth:goals':Target,'people:new':UserPlus,'people:dates':CalendarHeart,
+  'money:cash':ArrowLeftRight,'money:budget':PiggyBank,'meal:plan':CookingPot,'health:daily':HeartPulse,'notes:new':PenLine,'journal:new':BookOpen,
+  'homecare:clean':Sparkles,'homecare:essentials':Package,'transport:prepare':Backpack,'documents:vault':FolderOpen,'incident:search':Search,'incident:help':PhoneCall};
+const VN_DAY=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit'});
+/** Ngày in trên phiếu, dạng 17/12. */
+const dayMonth=(at:number)=>{const parts=VN_DAY.formatToParts(at),pick=(type:string)=>parts.find(part=>part.type===type)?.value??'';return `${pick('day')}/${pick('month')}`;};
+/** Số việc in trên phiếu; việc còn lại xem trong Cả góc. */
 const PEEK_ROWS=3;
 const AREA_KEYS=APP_LIBRARY_GROUPS.map(group=>group.key);
 /** Thời tiết cũ hơn mức này thì tự tải lại khi quay lại app. */
@@ -163,6 +158,11 @@ export function TodayView(props:Props) {
     const Mark=item.days<0?CircleAlert:item.days>0?CalendarClock:Clock3,icon=props.appCatalog.find(app=>app.id===item.app)?.icon;
     return <button type="button" className="qv-attn-row" onClick={()=>inCorner?pick(()=>openAttention(item)):finish(()=>openAttention(item))}>{icon??<span className="qv-area-mark"><Layers3 size={18}/></span>}<span className="qv-attn-text"><strong>{item.title}</strong><small>{item.sub}</small></span><span className="qv-attn-when" data-tone={item.days<0?'late':item.days>0?'soon':'now'}><Mark size={14} strokeWidth={2.3} aria-hidden="true"/>{item.when}</span></button>;
   };
+  // Một dòng trên tờ phiếu: tên việc và nguồn bên trái, mốc bên phải; chạm để mở đúng việc đó.
+  const slipRow=(item:AttentionItem)=>{
+    const Mark=item.days<0?CircleAlert:item.days>0?CalendarClock:Clock3;
+    return <button type="button" className="qv-slip-row" onClick={()=>finish(()=>openAttention(item))}><span><b>{item.title}</b><small>{item.sub}</small></span><em data-tone={item.days<0?'late':item.days>0?'soon':'now'}><Mark size={14} strokeWidth={2.3} aria-hidden="true"/>{item.when}</em></button>;
+  };
   const openAttention=(item:AttentionItem)=>item.kind==='reminder'?props.onReminder(item.ref):item.kind==='task'?props.onTask(item.ref):item.kind==='checklist'?props.onChecklist(item.ref):props.onOpen(item.app,item.view);
   const finish=(action:()=>void)=>{
     if(closeTimer.current!==null)return;
@@ -200,12 +200,12 @@ export function TodayView(props:Props) {
     document.addEventListener('keydown',key);
     return()=>{document.removeEventListener('keydown',key);siblings.forEach((element,index)=>{element.inert=inert[index];});if(previous?.isConnected)previous.focus();};
   },[]);
-  // Chạm ra ngoài ngăn (trừ đồ vật khác trên bàn) thì đóng ngăn; mở ngăn thì đưa ngăn vào tầm nhìn và chuyển tiêu điểm vào ngăn.
+  // Chạm ra ngoài phiếu và vòng thao tác (trừ đồ vật khác trên bàn) thì cất phiếu; mở thì đưa phiếu vào tầm nhìn và chuyển tiêu điểm tới nút đầu tiên quanh đồ vật.
   useEffect(()=>{
     if(!peek)return;
-    const node=document.getElementById('qv-peek'),reduce=document.documentElement.dataset.reduceMotion==='true'||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-    node?.focus({preventScroll:true});node?.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
-    const down=(event:PointerEvent)=>{if((event.target as Element|null)?.closest?.('#qv-peek,.qv-desk-spot'))return;setPeek(null);};
+    const slip=document.getElementById('qv-peek'),first=document.querySelector<HTMLElement>('.qv-ring-btn')??slip,reduce=document.documentElement.dataset.reduceMotion==='true'||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    first?.focus({preventScroll:true});slip?.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+    const down=(event:PointerEvent)=>{if((event.target as Element|null)?.closest?.('#qv-peek,.qv-desk-spot,.qv-ring'))return;setPeek(null);};
     document.addEventListener('pointerdown',down,true);
     return()=>document.removeEventListener('pointerdown',down,true);
   },[peek]);
@@ -245,9 +245,17 @@ export function TodayView(props:Props) {
   });
   const open=corner?groupByKey.get(corner):undefined,openIds=(open?.ids??[]) as readonly string[];
   const peekArea=peek?areas.find(area=>area.key===peek):undefined,peekItems=peekArea?cornerItems(peekArea.key):[];
-  const peekPlan=peekArea?PEEK_APPS[peekArea.key]:undefined,peekMain=((isPlayEdition()&&peekPlan?.play)||peekPlan?.main)?.map(id=>apps.get(id)).find(app=>!!app);
-  const peekQuickAction=peekPlan&&props.onQuickAction&&apps.has(peekPlan.quick.app)?findAppQuickAction(peekPlan.quick.app,peekPlan.quick.key):null;
-  const peekQuick=peekPlan&&peekQuickAction?{app:peekPlan.quick.app,key:peekPlan.quick.key,label:peekPlan.quick.label??peekQuickAction.title}:null;
+  const ringPlan=peekArea?DESK_RING[peekArea.key]:undefined,peekMain=((isPlayEdition()&&ringPlan?.play)||ringPlan?.main)?.map(id=>apps.get(id)).find(app=>!!app);
+  // Vòng thao tác (Mẫu 62.2.11): mở ứng dụng chính, các việc làm ngay có trong máy, Cả góc.
+  const ringButtons:DeskRingButton[]=peekArea&&ringPlan?[
+    ...(peekMain?[{key:'main',label:`Mở ${peekMain.name.replace(/ /g,'\u00a0')}`,main:true,icon:(()=>{const Icon=lookFor(peekArea.key).icon;return <Icon size={21} strokeWidth={2.3}/>;})(),onClick:()=>finish(()=>props.onOpen(peekMain.id))}]:[]),
+    ...ringPlan.quick.filter(quick=>props.onQuickAction&&apps.has(quick.app)&&findAppQuickAction(quick.app,quick.key)).map(quick=>{const Icon=RING_ICON[`${quick.app}:${quick.key}`]??Sparkles;
+      return {key:`${quick.app}:${quick.key}`,label:quick.label,icon:<Icon size={21} strokeWidth={2.3}/>,onClick:()=>finish(()=>props.onQuickAction?.(quick.app,quick.key))};}),
+    {key:'all',label:'Cả góc',popup:true,icon:<LayoutGrid size={21} strokeWidth={2.3}/>,onClick:()=>{setPeek(null);setCorner(peekArea.key);}},
+  ]:[];
+  // Dòng tóm tắt cuối phiếu: còn việc trễ thì ghi việc trễ lâu nhất, không thì ghi mốc gần nhất.
+  const lateDays=Math.min(0,...peekItems.map(item=>item.days)),nearest=[...peekItems].sort((a,b)=>a.days-b.days)[0];
+  const peekSum:readonly [string,string]|undefined=!nearest?undefined:lateDays<0?['Việc trễ lâu nhất',`${-lateDays} ngày`]:['Mốc gần nhất',nearest.when];
   const dayOfMonth=new Intl.DateTimeFormat('vi-VN',{timeZone:VN,day:'numeric'}).format(new Date(at));
   const sync=account.isMember?account.status==='saved'?'Đã đồng bộ':account.status==='saving'||account.status==='pending'?'Đang đồng bộ':account.status==='conflict'?'Cần chọn bản dữ liệu':'Kiểm tra kết nối':'Chế độ khách';
   // Bức tường (bản thử Mẫu 100.4.72.19): đồng hồ chỉ giờ máy, chữ dưới là đồng bộ và giờ cập nhật; tivi theo tình trạng bản tin; tờ lịch.
@@ -281,16 +289,14 @@ export function TodayView(props:Props) {
       <section className="qv-room" data-wall={wallLook.style} data-peek={peekArea?'':undefined} aria-label="Hôm nay">
         <QuickWall look={wallLook} tet={tetOn} data={wallData} onCustomize={()=>setWallEditing(true)}/>
         <div className="qv-sill" aria-hidden="true"/>
-        <QuickDesk areas={areas} day={dayOfMonth} ready={ready} play={isPlayEdition()} open={peek} onOpen={key=>setPeek(current=>current===key?null:key)}/>
+        <QuickDesk areas={areas} day={dayOfMonth} ready={ready} play={isPlayEdition()} open={peek} ring={peekArea?{label:`Thao tác cho góc ${peekArea.title}`,buttons:ringButtons}:undefined} onOpen={key=>setPeek(current=>current===key?null:key)}/>
       </section>
-      {peekArea&&<DeskPeek key={peekArea.key} areaKey={peekArea.key} title={peekArea.title} note={`${deskObject(peekArea.key,isPlayEdition())??peekArea.title} trên bàn, ${peekArea.line.charAt(0).toLocaleLowerCase('vi')+peekArea.line.slice(1)}`} onClose={closePeek}
-        more={Math.max(0,peekItems.length-PEEK_ROWS)} onAll={()=>{setPeek(null);setCorner(peekArea.key);}}
-        glyph={<span className="qv-corner-glyph qv-peek-glyph" style={{background:`linear-gradient(135deg, ${lookFor(peekArea.key).colors[0]}, ${lookFor(peekArea.key).colors[1]})`}} aria-hidden="true">{(()=>{const Icon=lookFor(peekArea.key).icon;return <Icon size={19} strokeWidth={2.3}/>;})()}</span>}
-        actions={<>{peekMain&&<button type="button" className="is-primary" onClick={()=>finish(()=>props.onOpen(peekMain.id))}>Mở {peekMain.name}</button>}
-          {peekQuick&&<button type="button" onClick={()=>finish(()=>props.onQuickAction?.(peekQuick.app,peekQuick.key))}>{peekQuick.label}</button>}</>}>
-        {peekItems.length?<ul className="qv-attn-list qv-peek-list">{peekItems.slice(0,PEEK_ROWS).map(item=><li key={item.key}>{attentionRow(item)}</li>)}</ul>
-          :<p className="qv-peek-empty">Góc này chưa có việc cần để ý.</p>}
-      </DeskPeek>}
+      {peekArea&&<DeskSlip key={peekArea.key} title={peekArea.title} printed={`${dayMonth(at)}, ${timeLabel(at)}`} onClose={closePeek}
+        note={`${deskObject(peekArea.key,isPlayEdition())??peekArea.title} trên bàn, ${peekArea.line.charAt(0).toLocaleLowerCase('vi')+peekArea.line.slice(1)}`}
+        more={Math.max(0,peekItems.length-PEEK_ROWS)} sum={peekSum}>
+        {peekItems.length?<ul className="qv-slip-list">{peekItems.slice(0,PEEK_ROWS).map(item=><li key={item.key}>{slipRow(item)}</li>)}</ul>
+          :<p className="qv-slip-empty">Góc này chưa có việc cần để ý.</p>}
+      </DeskSlip>}
       <p className="qv-refresh-message" role="status" aria-live="polite">{refreshMessage}</p>
       <section className="qv-widget qv-attention" aria-labelledby="qv-attention-title">
         <div className="qv-widget-head"><h3 id="qv-attention-title">Cần để ý</h3></div>

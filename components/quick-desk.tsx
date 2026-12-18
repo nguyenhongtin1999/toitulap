@@ -3,10 +3,12 @@
 // Mỗi món là một nút, chạm để mở góc đó. Món có việc quá hạn hoặc trong hôm nay hơi phát sáng; số đỏ là số mục cần để ý.
 // Tranh vẽ chỉ để nhìn (aria-hidden). Nút, nhãn và số là HTML nên trình đọc màn hình đọc được và có viền khi chọn bằng phím.
 // Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
-// Mẫu 62.2 "Chạm vật, mở ngăn": chạm một món thì cả phòng tối lại, riêng món đó sáng lên, một ngăn nhỏ mở ngay bên dưới
-// với việc của góc đó và nút làm ngay; chạm món khác để đổi góc, chạm ra ngoài để đóng.
-import {useId,type CSSProperties,type ReactNode} from 'react';
-import {ChevronRight,Pin,X} from 'lucide-react';
+// "Chạm vật, mở ngăn" (Mẫu 62.2.2 + 62.2.11 + 62.2.18): chạm một món thì món đó được rọi một vầng sáng ấm, xa dần thì tối dần;
+// các nút thao tác xoè ra cạnh món đó (mở ứng dụng, hai việc làm ngay, Cả góc) và một tờ phiếu in ra từ khe dưới mặt bàn
+// ghi việc của góc như một tờ hoá đơn. Chạm món khác để đổi góc, chạm ra ngoài hoặc Cất phiếu để đóng.
+import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import {Pin} from 'lucide-react';
+import {DESK_HIT,ringLayout} from '../lib/desk-ring';
 
 export type DeskArea={key:string;title:string;count:number;hot:boolean;pinned:boolean;line:string};
 /** Khung cảnh tính theo đơn vị của hình: rộng 382, cao 320 như mẫu 62.17. */
@@ -14,15 +16,15 @@ const VB={x:0,y:0,w:382,h:320};
 type Box=readonly [number,number,number,number];
 /** Vùng chạm (x, y, rộng, cao) và tâm nhãn của từng góc, cùng đơn vị với hình. */
 const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string;object:string}>={
-  day:{hit:[14,10,148,124],tag:[88,126],name:'Nhịp ngày',object:'Sổ kế hoạch'},
-  growth:{hit:[176,22,72,88],tag:[202,98],name:'Học',object:'Thẻ ôn'},
-  connect:{hit:[250,22,62,98],tag:[284,112],name:'Kết nối',object:'Điện thoại'},
-  money:{hit:[20,136,112,86],tag:[62,214],name:'Tiền',object:'Ví'},
-  care:{hit:[132,136,122,70],tag:[193,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
-  notes:{hit:[262,120,108,104],tag:[306,214],name:'Ghi chép',object:'Cuốn sổ'},
-  home:{hit:[40,222,72,94],tag:[78,304],name:'Nhà ở',object:'Chùm chìa khoá'},
-  travel:{hit:[124,226,92,88],tag:[168,300],name:'Đi lại',object:'Vé gửi xe'},
-  fixes:{hit:[232,240,112,76],tag:[292,304],name:'Gỡ rối',object:'Tua vít'},
+  day:{hit:DESK_HIT.day,tag:[88,126],name:'Nhịp ngày',object:'Sổ kế hoạch'},
+  growth:{hit:DESK_HIT.growth,tag:[202,98],name:'Học',object:'Thẻ ôn'},
+  connect:{hit:DESK_HIT.connect,tag:[284,112],name:'Kết nối',object:'Điện thoại'},
+  money:{hit:DESK_HIT.money,tag:[62,214],name:'Tiền',object:'Ví'},
+  care:{hit:DESK_HIT.care,tag:[193,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
+  notes:{hit:DESK_HIT.notes,tag:[306,214],name:'Ghi chép',object:'Cuốn sổ'},
+  home:{hit:DESK_HIT.home,tag:[78,304],name:'Nhà ở',object:'Chùm chìa khoá'},
+  travel:{hit:DESK_HIT.travel,tag:[168,300],name:'Đi lại',object:'Vé gửi xe'},
+  fixes:{hit:DESK_HIT.fixes,tag:[292,304],name:'Gỡ rối',object:'Tua vít'},
 };
 export const DESK_KEYS=Object.keys(SPOTS);
 /** Tên ngắn của một góc như nhãn trên mặt bàn (Tiền, Học, Nhà ở…). */
@@ -74,11 +76,17 @@ function art(key:string,day:string,play:boolean):ReactNode {
 }
 
 /** Mặt bàn của Xem nhanh. Góc ẩn được cất khỏi bàn; thứ tự nút theo cách bạn ghim và sắp xếp (như lưới Các góc sống bên dưới). */
-export function QuickDesk({areas,day,ready,play,open=null,onOpen}:{areas:readonly DeskArea[];day:string;ready:boolean;play:boolean;open?:string|null;onOpen:(key:string)=>void}) {
-  const shown=areas.filter(area=>SPOTS[area.key]),mask='qv-desk-dim-'+useId().replace(/:/g,''),lit=open&&shown.some(area=>area.key===open)?SPOTS[open]:undefined;
+/** Một nút trong vòng thao tác quanh đồ vật; main là nút mở ứng dụng chính (nền vàng). */
+export type DeskRingButton={key:string;label:string;icon:ReactNode;main?:boolean;popup?:boolean;onClick:()=>void};
+export function QuickDesk({areas,day,ready,play,open=null,ring,onOpen}:{areas:readonly DeskArea[];day:string;ready:boolean;play:boolean;open?:string|null;ring?:{label:string;buttons:readonly DeskRingButton[]};onOpen:(key:string)=>void}) {
+  const shown=areas.filter(area=>SPOTS[area.key]),glow='qv-desk-glow-'+useId().replace(/:/g,''),lit=open&&shown.some(area=>area.key===open)?SPOTS[open]:undefined;
+  // Bề ngang thật của mặt bàn để xếp nút thao tác bằng px (nút và nhãn giữ cỡ chữ cố định dù mặt bàn co giãn).
+  const stage=useRef<HTMLDivElement>(null),[stageW,setStageW]=useState(0);
+  useEffect(()=>{const node=stage.current;if(!node||typeof ResizeObserver!=='function')return;const watch=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width)setStageW(Math.round(width));});watch.observe(node);return()=>watch.disconnect();},[]);
+  const buttons=lit&&ring&&stageW>0?ring.buttons:[],slots=lit&&buttons.length?ringLayout(stageW,lit.hit,buttons.map(button=>button.label)):[];
   return <section className="qv-desk" aria-labelledby="qv-desk-title">
     <h3 id="qv-desk-title" className="qv-desk-title">Các góc sống</h3>
-    <div className="qv-desk-stage">
+    <div className="qv-desk-stage" ref={stage}>
       <svg className="qv-desk-art" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} aria-hidden="true" focusable="false">
         <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} className="dk-wood"/>
         {Array.from({length:5},(_,n)=>{const y=VB.y+30+n*60;return <path key={n} d={`M0 ${y} C 90 ${y+(n%2?10:-8)}, 220 ${y+(n%2?-10:9)}, 382 ${y+4}`} className="dk-grain"/>;})}
@@ -94,31 +102,42 @@ export function QuickDesk({areas,day,ready,play,open=null,onOpen}:{areas:readonl
           <span className="qv-desk-tag" style={{left:pct(tx-x,w),top:pct(ty-y,h)}}>{area.pinned&&<Pin size={11} strokeWidth={2.6} aria-hidden="true"/>}{name}{ready&&area.count>0&&<b>{area.count>99?'99+':area.count}</b>}</span>
         </button>;
       })}
-      {lit&&<svg className="qv-desk-dim" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} aria-hidden="true" focusable="false">
-        <defs><mask id={mask}><rect width={VB.w} height={VB.h} fill="#fff"/><ellipse cx={lit.hit[0]+lit.hit[2]/2} cy={lit.hit[1]+lit.hit[3]/2} rx={lit.hit[2]/2+6} ry={lit.hit[3]/2+6} fill="#000"/></mask></defs>
-        <rect width={VB.w} height={VB.h} className="qv-dim-fill" mask={`url(#${mask})`}/>
-        <ellipse cx={lit.hit[0]+lit.hit[2]/2} cy={lit.hit[1]+lit.hit[3]/2} rx={lit.hit[2]/2+6} ry={lit.hit[3]/2+6} className="qv-dim-ring"/>
+      {lit&&<svg className="qv-desk-glow" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} aria-hidden="true" focusable="false">
+        <defs><radialGradient id={glow} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="2" gradientTransform={`matrix(${lit.hit[2]/2+12} 0 0 ${lit.hit[3]/2+12} ${lit.hit[0]+lit.hit[2]/2} ${lit.hit[1]+lit.hit[3]/2})`}>
+          <stop offset="0" stopColor="#ffcf70" stopOpacity=".16"/><stop offset=".48" stopColor="#ffcf70" stopOpacity=".08"/>
+          <stop offset=".72" stopColor="#0a0c16" stopOpacity=".42"/><stop offset="1" stopColor="#0a0c16" stopOpacity=".6"/></radialGradient></defs>
+        <rect width={VB.w} height={VB.h} fill={`url(#${glow})`}/>
       </svg>}
+      {slots.length>0&&<div className="qv-ring" role="group" aria-label={ring?.label}>{slots.map((slot,index)=>{const button=buttons[index]!;
+        return <button key={button.key} type="button" className={'qv-ring-btn'+(button.main?' is-main':'')} data-side={slot.side} aria-haspopup={button.popup?'dialog':undefined} onClick={button.onClick}
+          style={{left:slot.x,top:slot.y,'--qv-ring-i':index,'--qv-ring-cell':slot.cell?`${slot.cell}px`:undefined} as CSSProperties}><i aria-hidden="true">{button.icon}</i><span>{button.label}</span></button>;})}</div>}
       {!shown.length&&<p className="qv-desk-empty"><strong>Bàn đang trống</strong><span>Chạm Tuỳ chỉnh ở Các góc sống bên dưới để bày lại đồ.</span></p>}
     </div>
   </section>;
 }
 
-/** Ngăn nhỏ mở ngay dưới đồ vật vừa chạm: mũi nhọn chỉ lên đồ vật; ngăn chỉ đè lên phần bàn phía dưới đồ vật, không che chính nó. */
-export function DeskPeek({areaKey,title,note,glyph,children,more,actions,onAll,onClose}:{areaKey:string;title:string;note:string;glyph:ReactNode;children:ReactNode;more:number;actions:ReactNode;onAll:()=>void;onClose:()=>void}) {
-  const spot=SPOTS[areaKey];
-  if(!spot)return null;
-  const [x,y,w,h]=spot.hit;
-  const style={'--qv-peek-x':((x+w/2)/VB.w).toFixed(4),'--qv-peek-room':((1-(y+h)/VB.h)*VB.h/VB.w).toFixed(4)} as CSSProperties;
+/** Mép răng cưa ở cuối tờ phiếu (khung nhìn 100 x 4). */
+const TEETH=Array.from({length:41},(_,index)=>`${index*2.5},${index%2?4:0}`).join(' ');
+/**
+ * Tờ phiếu in ra từ khe dưới mặt bàn (Mẫu 62.2.18): tên góc, giờ in, đồ vật và tình hình của góc, các việc cần để ý
+ * như từng dòng hoá đơn, dòng tóm tắt ở cuối và mép răng cưa; Cất phiếu để đóng.
+ */
+export function DeskSlip({title,printed,note,children,more,sum,onClose}:{title:string;printed:string;note:string;children:ReactNode;more:number;sum?:readonly [string,string];onClose:()=>void}) {
   return <>
-    <div id="qv-peek" className="qv-peek" role="region" aria-labelledby="qv-peek-title" tabIndex={-1} style={style}>
-      <i className="qv-peek-tip" aria-hidden="true"/>
-      <div className="qv-peek-head">{glyph}<span className="qv-peek-text"><b id="qv-peek-title">{title}</b><small>{note}</small></span>
-        <button type="button" className="qv-peek-close" aria-label="Đóng ngăn" onClick={onClose}><X size={18} aria-hidden="true"/></button></div>
-      {children}
-      <button type="button" className="qv-peek-all" aria-haspopup="dialog" onClick={onAll}><span>Xem cả góc</span>{more>0&&<small>Còn {more} mục nữa</small>}<ChevronRight size={18} aria-hidden="true"/></button>
-      <div className="qv-peek-acts">{actions}</div>
+    <div id="qv-peek" className="qv-slip" role="region" aria-labelledby="qv-peek-title" tabIndex={-1}>
+      <i className="qv-slip-slot" aria-hidden="true"/>
+      <div className="qv-slip-sheet">
+        <div className="qv-slip-paper">
+          <p className="qv-slip-head"><b id="qv-peek-title">Phiếu góc {title}</b><span>{printed}</span></p>
+          <p className="qv-slip-note">{note}</p>
+          {children}
+          {more>0&&<p className="qv-slip-more">Còn {more} mục nữa trong Cả góc.</p>}
+          {sum&&<p className="qv-slip-sum"><span>{sum[0]}</span><b>{sum[1]}</b></p>}
+        </div>
+        <svg className="qv-slip-teeth" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points={TEETH}/></svg>
+      </div>
+      <div className="qv-slip-foot"><button type="button" className="qv-slip-close" onClick={onClose}>Cất phiếu</button></div>
     </div>
-    <p className="qv-peek-hint">Chạm đồ vật khác để mở góc khác, chạm ra ngoài để đóng.</p>
+    <p className="qv-peek-hint">Chạm đồ vật khác để đổi góc, chạm ra ngoài để cất phiếu.</p>
   </>;
 }

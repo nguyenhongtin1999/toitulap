@@ -312,35 +312,51 @@
 .qv-desk-spot:active .qv-desk-tag { transform:translate(-50%,-50%) scale(.95); }
 .qv-desk-empty { position:absolute;z-index:2;left:50%;top:52%;display:grid;gap:3px;width:min(300px,80%);margin:0;padding:16px;border:1px solid var(--qv-tag-line);border-radius:22px;background:var(--qv-tag-bg);text-align:center;transform:translate(-50%,-50%); }
 .qv-desk-empty strong { font-size:16px;font-weight:700;line-height:1.5; }
-/* Mẫu 62.2 "Chạm vật, mở ngăn": phòng tối lại, món vừa chạm sáng trong vòng vàng; ngăn mở ngay dưới món đó, mũi nhọn chỉ lên. */
-.qv-desk-dim { position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;pointer-events:none; }
-.qv-desk-dim .qv-dim-fill { fill:rgba(10,12,22,.58); }
-.qv-desk-dim .qv-dim-ring { fill:none;stroke:#ffda39;stroke-width:3; }
+/* "Chạm vật, mở ngăn" (Mẫu 62.2.2 + 62.2.11 + 62.2.18): vầng sáng ấm rọi món vừa chạm, phần còn lại tối dần; nút thao tác xoè ra
+   cạnh món đó; tờ phiếu in ra từ khe dưới mặt bàn, mép dưới răng cưa. */
+.qv-desk-glow { position:absolute;inset:0;z-index:3;display:block;width:100%;height:100%;pointer-events:none;animation:qv-glow-in .3s ease-out both; }
 .qv-room[data-peek] .qv-desk { position:relative; }
-.qv-room[data-peek] .qv-desk::before { content:"";position:absolute;left:0;right:0;bottom:100%;z-index:4;height:2000px;background:rgba(10,12,22,.58); }
-.qv-peek { --qv-peek-bg:var(--qv-tag-bg);--qv-peek-soft:color-mix(in srgb,var(--tv-ink) 7%,var(--qv-peek-bg));position:relative;z-index:5;margin:calc(14px - var(--qv-peek-room) * 100%) 10px 0;padding:12px 14px 14px;border-radius:22px;background:var(--qv-peek-bg);box-shadow:0 14px 34px rgba(10,14,30,.28);color:var(--tv-ink);animation:qv-peek-in .24s cubic-bezier(.2,.85,.3,1) both; }
-.qv-peek:focus { outline:none; }
-.qv-peek:focus-visible { outline:2px solid var(--qv-active);outline-offset:3px; }
-.qv-peek-tip { position:absolute;top:-9px;left:clamp(18px,calc(var(--qv-peek-x) * 100% + (var(--qv-peek-x) * 20 - 19) * 1px),calc(100% - 36px));z-index:-1;width:18px;height:18px;border-radius:3px;background:inherit;transform:rotate(45deg); }
-.qv-peek-head { display:flex;align-items:center;gap:11px;min-height:44px; }
-.qv-peek-glyph { width:36px;height:36px;border-radius:11px; }
-.qv-peek-text { display:grid;flex:1;min-width:0; }
-.qv-peek-text>b { font-size:16.5px;font-weight:720;line-height:1.35; }
-.qv-peek-text>small { color:var(--tv-muted);font-size:13px;line-height:1.45; }
-.qv-peek-close { position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-4px -8px -4px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--tv-ink);cursor:pointer; }
-.qv-peek-close::before { content:"";position:absolute;inset:5px;z-index:-1;border-radius:50%;background:var(--qv-peek-soft); }
-.qv-peek-list { margin-top:8px; }
-.qv-peek-list>li:first-child { border-top:1px solid var(--app-line); }
-.qv-peek-empty { margin:8px 0 0;padding:12px 0;border-top:1px solid var(--app-line);color:var(--tv-muted);font-size:13.5px;line-height:1.5; }
-.qv-peek-all { display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0;padding:0;border:0;border-top:1px solid var(--app-line);background:none;color:var(--qv-active);font:inherit;font-size:14.5px;font-weight:650;line-height:1.3;text-align:left;cursor:pointer; }
-.qv-peek-all>span { flex:1;min-width:0; }
-.qv-peek-all>small { color:var(--tv-muted);font-size:13px;font-weight:600; }
-.qv-peek-all>svg { flex:none;margin-right:-3px;color:var(--tv-muted); }
-.qv-peek-acts { display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px; }
-.qv-peek-acts>button { display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:44px;margin:0;padding:0 16px;border:0;border-radius:22px;background:var(--qv-peek-soft);color:var(--tv-ink);font:inherit;font-size:14.5px;font-weight:650;line-height:1.3;cursor:pointer; }
-.qv-peek-acts>.is-primary { background:var(--tv-ink);color:var(--qv-peek-bg); }
+.qv-room[data-peek] .qv-desk::before { content:"";position:absolute;left:0;right:0;bottom:100%;z-index:4;height:2000px;background:linear-gradient(180deg,rgba(10,12,22,.5),rgba(10,12,22,.42));animation:qv-glow-in .3s ease-out both; }
+.qv-ring { position:absolute;inset:0;z-index:4;pointer-events:none; }
+.qv-ring-btn { position:absolute;width:50px;height:50px;margin:-25px 0 0 -25px;padding:0;border:0;border-radius:50%;background:none;color:var(--tv-ink);font:inherit;cursor:pointer;pointer-events:auto;animation:qv-ring-in .3s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--qv-ring-i,0) * 45ms); }
+.qv-ring-btn>i { display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--qv-tag-bg);box-shadow:0 6px 16px rgba(10,14,30,.35); }
+.qv-ring-btn.is-main>i { background:#ffda39;color:#1d1a0a; }
+.qv-ring-btn>span { position:absolute;top:50%;padding:3px 9px;border-radius:11px;background:var(--qv-tag-bg);color:var(--tv-ink);font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 2px 6px rgba(10,14,30,.25);transform:translateY(-50%); }
+.qv-ring-btn[data-side="r"]>span { left:56px; }
+.qv-ring-btn[data-side="l"]>span { right:56px; }
+.qv-ring-btn:is([data-side="a"],[data-side="b"])>span { top:54px;left:50%;width:max-content;max-width:var(--qv-ring-cell,76px);white-space:normal;text-align:center;text-wrap:balance;transform:translateX(-50%); }
+.qv-ring-btn:focus-visible { outline:none; }
+.qv-ring-btn:focus-visible>i { outline:3px solid var(--qv-active);outline-offset:2px; }
+.qv-ring-btn:active>i { transform:scale(.94); }
+.qv-slip { --qv-paper:#fffdf5;--qv-paper-ink:#1d2230;--qv-paper-muted:#4f5563;--qv-paper-line:#e7e1d3;--qv-paper-dash:#b9b2a3;position:relative;z-index:5;margin:-14px 28px 0;outline:none; }
+.qv-slip:focus-visible .qv-slip-paper { outline:2px solid var(--qv-active);outline-offset:2px; }
+.qv-slip-slot { position:relative;z-index:2;display:block;height:10px;border-radius:5px;background:#2a2118;box-shadow:inset 0 2px 3px rgba(0,0,0,.6); }
+.qv-slip-sheet { position:relative;z-index:1;margin:-5px 10px 0;filter:drop-shadow(0 10px 14px rgba(10,14,30,.22));animation:qv-slip-in .55s .08s cubic-bezier(.2,.8,.3,1) both; }
+.qv-slip-paper { padding:16px 16px 8px;background:var(--qv-paper);color:var(--qv-paper-ink); }
+.qv-slip-head { display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:14.5px;line-height:1.4; }
+.qv-slip-head>b { font-weight:760; }
+.qv-slip-head>span { flex:none;color:var(--qv-paper-muted);font-size:13px;font-weight:600; }
+.qv-slip-note { margin:2px 0 0;padding-bottom:10px;border-bottom:1.5px dashed var(--qv-paper-dash);color:var(--qv-paper-muted);font-size:12.5px;line-height:1.5; }
+.qv-slip-list { margin:0;padding:0;list-style:none; }
+.qv-slip-row { display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:8px 0;border:0;border-bottom:1px solid var(--qv-paper-line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer; }
+.qv-slip-row>span { display:grid;flex:1;min-width:0; }
+.qv-slip-row b { font-size:14.5px;font-weight:650;line-height:1.4; }
+.qv-slip-row small { color:var(--qv-paper-muted);font-size:12.5px;line-height:1.45; }
+.qv-slip-row>em { display:inline-flex;flex:none;align-items:center;gap:5px;font-size:13.5px;font-style:normal;font-weight:700; }
+.qv-slip-row>em[data-tone="late"]>svg { color:var(--qv-mark-late); }
+.qv-slip-row>em[data-tone="now"]>svg { color:var(--qv-mark-now); }
+.qv-slip-row>em[data-tone="soon"]>svg { color:var(--qv-mark-soon); }
+.qv-slip-empty { margin:0;padding:12px 0;border-bottom:1px solid var(--qv-paper-line);color:var(--qv-paper-muted);font-size:13.5px;line-height:1.5; }
+.qv-slip-more { margin:0;padding:8px 0 0;color:var(--qv-paper-muted);font-size:12.5px;line-height:1.5; }
+.qv-slip-sum { display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 0;padding:10px 0 6px;border-top:1.5px dashed var(--qv-paper-dash);font-size:14px;font-weight:650;line-height:1.4; }
+.qv-slip-sum>b { flex:none;font-size:17px;font-weight:800; }
+.qv-slip-teeth { display:block;width:100%;height:9px;fill:var(--qv-paper); }
+.qv-slip-foot { display:flex;justify-content:center;margin-top:12px; }
+.qv-slip-close { min-height:44px;margin:0;padding:0 22px;border:0;border-radius:22px;background:color-mix(in srgb,var(--tv-ink) 8%,var(--qv-tag-bg));color:var(--tv-ink);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer; }
 .qv-peek-hint { margin:10px 12px 0;color:var(--tv-muted);font-size:13.5px;line-height:1.55;text-align:center; }
-@keyframes qv-peek-in { from { opacity:0;transform:translate3d(0,-8px,0) scale(.985); } to { opacity:1;transform:none; } }
+@keyframes qv-glow-in { from { opacity:0; } to { opacity:1; } }
+@keyframes qv-ring-in { from { opacity:0;transform:scale(.4); } to { opacity:1;transform:none; } }
+@keyframes qv-slip-in { from { transform:translateY(-40px);clip-path:inset(0 0 100% 0); } to { transform:none;clip-path:inset(-40px -40px -40px -40px); } }
 .qv-desk-empty span { color:var(--tv-muted);font-size:13px;line-height:1.6; }
 
 /* Mở một góc: hộp thoại có việc cần để ý của góc và từng ứng dụng (cùng kiểu hộp thoại của app). */
@@ -476,7 +492,10 @@
 
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-widget-shadow:none;--qv-next-bg:#1d2340;--qv-next-ink:#a9b8ff;--qv-next-on:#0a0c11; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-corner-dialog { --qv-active:#a9b8ff;--qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff; }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-peek { --qv-peek-soft:color-mix(in srgb,var(--tv-ink) 11%,var(--qv-peek-bg));border:1px solid var(--app-line);box-shadow:0 16px 36px rgba(0,0,0,.55); }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip { --qv-paper:#2b2924;--qv-paper-ink:#f1ede3;--qv-paper-muted:#c8c2b5;--qv-paper-line:#45413a;--qv-paper-dash:#6a645a; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip-sheet { filter:drop-shadow(0 12px 18px rgba(0,0,0,.6)); }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip-slot { background:#060708;box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06); }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-ring-btn>i { box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 7px rgba(255,214,90,.62)); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .tv-notification>b { border-color:var(--canvas-cool,#0e1521); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-room { --qv-wall:#221d1a;--qv-sill:#5a4330;--qv-wall-ink:var(--tv-muted);--qv-case:linear-gradient(180deg,#6e4f37,#553a27);--qv-screen:radial-gradient(130% 120% at 50% 40%,#2f5a99,#152d57);--qv-ant:#8a909c;--qv-ant-base:#8a909c; }

@@ -276,7 +276,7 @@ test('Xem nhanh đợt 2: one short page in the app palette, every app reachable
   assert.equal(APP_LIBRARY_GROUPS.length, 9);
   assert.match(view, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
   assert.match(view, /const AREA_KEYS=APP_LIBRARY_GROUPS\.map\(group=>group\.key\)/);
-  assert.match(view, /<QuickDesk areas=\{areas\} day=\{dayOfMonth\} ready=\{ready\} play=\{isPlayEdition\(\)\} open=\{peek\} onOpen=\{key=>setPeek\(current=>current===key\?null:key\)\}\/>/);
+  assert.match(view, /<QuickDesk areas=\{areas\} day=\{dayOfMonth\} ready=\{ready\} play=\{isPlayEdition\(\)\} open=\{peek\} ring=\{peekArea\?\{label:`Thao tác cho góc \$\{peekArea\.title\}`,buttons:ringButtons\}:undefined\} onOpen=\{key=>setPeek\(current=>current===key\?null:key\)\}\/>/);
   assert.match(view, /onClick=\{\(\)=>pick\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
   assert.match(view, /\{openIds\.includes\('explore'\)&&socialRows\}/);
   // Bức tường: bản tin thời tiết trên tivi mở Tiện ích (nơi đổi thành phố), đồng hồ mở Tài khoản; Làm mới ở thanh đầu cạnh Thông báo.

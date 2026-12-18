@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { APP_LIBRARY_GROUPS } from '../lib/app-library.ts';
 import { checkLifeChange, LIFE_SPACES } from '../lib/life-spaces.ts';
 import { LIFE_BOOK_LABELS } from '../lib/life-backup.ts';
+import { DESK_HIT, DESK_RING, DESK_VB, RING, ringLabelLines, ringLabelWidth, ringLayout } from '../lib/desk-ring.ts';
+import { MINI_APP_DIRECTORY } from '../content/mini-app-directory.ts';
 import { arrangeAreas, canMove, EMPTY_QUICK_LAYOUT, isDefaultLayout, moveArea, quickLayoutChange, readQuickLayout, toggleHidden, togglePin } from '../lib/quick-layout.ts';
 
 // Xem nhanh, đợt 3: tuỳ chỉnh Các góc sống, tải riêng khỏi gói chính, tự cập nhật.
@@ -124,7 +126,7 @@ test('Xem nhanh updates itself when you come back or the data changes', () => {
 test('Xem nhanh mặt bàn (mẫu 62.17): chín góc là chín đồ vật trong khung bo góc, nút đọc được, bản Play không vẽ hộp thuốc', () => {
   const desk = src('components/quick-desk.tsx'), page = src('components/today-view.tsx'), css = src('app/today-view.css');
   // Mỗi góc của Thư viện ứng dụng có một chỗ trên bàn (vùng chạm, tâm nhãn, tên ngắn).
-  const spots = [...desk.slice(desk.indexOf('const SPOTS'), desk.indexOf('export const DESK_KEYS')).matchAll(/\n  ([a-z]+):\{hit:\[/g)].map(m => m[1]);
+  const spots = [...desk.slice(desk.indexOf('const SPOTS'), desk.indexOf('export const DESK_KEYS')).matchAll(/\n  ([a-z]+):\{hit:DESK_HIT\.\1,/g)].map(m => m[1]);
   assert.deepEqual([...spots].sort(), APP_LIBRARY_GROUPS.map(group => group.key).sort());
   // Tranh chỉ để nhìn; nút có tên gồm tên góc, số mục cần để ý và dòng tình trạng như thẻ cũ.
   assert.match(desk, /<svg className="qv-desk-art" viewBox=\{`\$\{VB\.x\} \$\{VB\.y\} \$\{VB\.w\} \$\{VB\.h\}`\} aria-hidden="true" focusable="false">/);
@@ -331,37 +333,74 @@ test('Đài nhỏ đọc tin và Kệ treo Bộ nhanh vẽ đúng như Mẫu 100
   assert.match(css, /\.qv-wallarea\[data-top="shelf"\] \.qv-shelf>ul \{ padding-right:40px; \}/);
 });
 
-test('Chạm vật mở ngăn (Mẫu 62.2): món vừa chạm sáng lên, ngăn mở ngay bên dưới với việc của góc và nút làm ngay', () => {
-  const desk = src('components/quick-desk.tsx'), view = src('components/today-view.tsx'), css = src('app/today-view.css'), page = src('app/page.tsx');
-  // Chạm đồ vật thì mở hoặc đóng ngăn của góc đó; ô Các góc sống vẫn mở hộp thoại Cả góc.
-  assert.match(view, /open=\{peek\} onOpen=\{key=>setPeek\(current=>current===key\?null:key\)\}/);
+test('Chạm vật mở ngăn (Mẫu 62.2.2 + 62.2.11 + 62.2.18): vầng sáng ấm, nút thao tác quanh đồ vật và tờ phiếu in ra', () => {
+  const desk = src('components/quick-desk.tsx'), view = src('components/today-view.tsx'), css = src('app/today-view.css'), page = src('app/page.tsx'), ring = src('lib/desk-ring.ts');
+  // Chạm đồ vật thì mở hoặc đóng; ô Các góc sống vẫn mở hộp thoại Cả góc. Đồ vật báo trạng thái mở và trỏ tới tờ phiếu.
+  assert.match(view, /open=\{peek\} ring=\{peekArea\?\{label:`Thao tác cho góc \$\{peekArea\.title\}`,buttons:ringButtons\}:undefined\} onOpen=\{key=>setPeek\(current=>current===key\?null:key\)\}/);
   assert.match(view, /<ul className="qv-tiles">[^\n]*onClick=\{\(\)=>setCorner\(area\.key\)\}/);
-  // Đồ vật báo trạng thái mở cho trình đọc màn hình và trỏ tới ngăn.
   assert.match(desk, /data-key=\{area\.key\} aria-label=\{label\} aria-expanded=\{open===area\.key\} aria-controls=\{open===area\.key\?'qv-peek':undefined\}/);
-  // Cả bàn tối lại, chừa một lỗ sáng có viền vàng quanh đồ vật đang mở; lớp tối không chặn việc chạm đồ vật khác.
-  assert.match(desk, /<mask id=\{mask\}><rect width=\{VB\.w\} height=\{VB\.h\} fill="#fff"\/><ellipse [^>]*fill="#000"\/><\/mask>/);
-  assert.match(css, /\.qv-desk-dim \{ position:absolute;inset:0;z-index:3;[^}]*pointer-events:none; \}/);
-  assert.match(css, /\.qv-desk-dim \.qv-dim-ring \{ fill:none;stroke:#ffda39;stroke-width:3; \}/);
-  assert.match(css, /\.qv-room\[data-peek\] \.qv-desk::before \{ content:"";[^}]*background:rgba\(10,12,22,\.58\); \}/);
-  // Ngăn: tên góc, đồ vật trên bàn, tối đa 3 việc, nút mở ứng dụng chính, một việc làm ngay và Cả góc; nút đóng đủ 44px.
-  assert.match(desk, /<div id="qv-peek" className="qv-peek" role="region" aria-labelledby="qv-peek-title" tabIndex=\{-1\} style=\{style\}>/);
-  assert.match(desk, /<button type="button" className="qv-peek-close" aria-label="Đóng ngăn" onClick=\{onClose\}>/);
-  assert.match(desk, /Chạm đồ vật khác để mở góc khác, chạm ra ngoài để đóng\./);
-  assert.match(view, /const PEEK_ROWS=3;/);
-  assert.match(view, /money:\{main:\['money','shopping'\],quick:\{app:'money',key:'cash',label:'Ghi khoản chi'\}\}/);
-  assert.match(view, /<button type="button" className="is-primary" onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(peekMain\.id\)\)\}>Mở \{peekMain\.name\}<\/button>/);
-  assert.match(view, /more=\{Math\.max\(0,peekItems\.length-PEEK_ROWS\)\} onAll=\{\(\)=>\{setPeek\(null\);setCorner\(peekArea\.key\);\}\}/);
-  assert.match(desk, /<button type="button" className="qv-peek-all" aria-haspopup="dialog" onClick=\{onAll\}><span>Xem cả góc<\/span>\{more>0&&<small>Còn \{more\} mục nữa<\/small>\}/);
+  // 62.2.2: không còn vòng vàng; vầng sáng ấm theo hình bầu dục của đồ vật, xa dần thì tối dần; tường tối dần theo.
+  assert.doesNotMatch(desk + css, /qv-dim-ring|ffda39;stroke-width/);
+  assert.match(desk, /<radialGradient id=\{glow\} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="2" gradientTransform=/);
+  assert.match(desk, /<stop offset="0" stopColor="#ffcf70" stopOpacity="\.16"\/>[\s\S]*<stop offset="1" stopColor="#0a0c16" stopOpacity="\.6"\/>/);
+  assert.match(css, /\.qv-desk-glow \{ position:absolute;inset:0;z-index:3;[^}]*pointer-events:none;/);
+  assert.match(css, /\.qv-room\[data-peek\] \.qv-desk::before \{ content:"";[^}]*background:linear-gradient\(180deg,rgba\(10,12,22,\.5\),rgba\(10,12,22,\.42\)\);/);
+  // 62.2.11: nút tròn 50px quanh đồ vật, nhãn quay ra ngoài; nút mở ứng dụng nền vàng; Cả góc mở hộp thoại.
+  assert.match(desk, /<div className="qv-ring" role="group" aria-label=\{ring\?\.label\}>/);
+  assert.match(desk, /className=\{'qv-ring-btn'\+\(button\.main\?' is-main':''\)\} data-side=\{slot\.side\}/);
+  assert.match(css, /\.qv-ring-btn \{ position:absolute;width:50px;height:50px;/);
+  assert.match(css, /\.qv-ring-btn\.is-main>i \{ background:#ffda39;color:#1d1a0a; \}/);
+  assert.match(view, /\{key:'all',label:'Cả góc',popup:true,icon:<LayoutGrid size=\{21\} strokeWidth=\{2\.3\}\/>,onClick:\(\)=>\{setPeek\(null\);setCorner\(peekArea\.key\);\}\}/);
+  assert.match(view, /label:`Mở \$\{peekMain\.name\.replace\(\/ \/g,'\\u00a0'\)\}`,main:true/);
+  assert.match(view, /ringPlan\.quick\.filter\(quick=>props\.onQuickAction&&apps\.has\(quick\.app\)&&findAppQuickAction\(quick\.app,quick\.key\)\)/);
   assert.match(page, /onQuickAction=\{\(app,key\)=>runAppQuickAction\(app as MiniAppId,key\)\}/);
-  assert.match(css, /\.qv-peek-close \{[^}]*width:44px;height:44px;/);
-  assert.match(css, /\.qv-peek-acts>button \{[^}]*min-height:44px;/);
-  // Chạm ra ngoài, nút quay lại hoặc Esc đóng ngăn trước rồi mới đóng Xem nhanh; đóng xong trả tiêu điểm về đồ vật.
-  assert.match(view, /if\(\(event\.target as Element\|null\)\?\.closest\?\.\('#qv-peek,\.qv-desk-spot'\)\)return;setPeek\(null\);/);
+  assert.match(ring, /money: \{ main: \['money', 'shopping'\], quick: \[\{ app: 'money', key: 'cash', label: 'Thu chi' \}, \{ app: 'money', key: 'budget', label: 'Ngân sách' \}\] \}/);
+  // Bản Google Play: góc Chăm sóc là hộp cơm, mở Ăn uống trước.
+  assert.match(ring, /care: \{ main: \['health', 'meal', 'clothing'\], play: \['meal', 'health', 'clothing'\]/);
+  assert.match(view, /peekMain=\(\(isPlayEdition\(\)&&ringPlan\?\.play\)\|\|ringPlan\?\.main\)\?\.map/);
+  assert.match(desk, /export const deskObject=\(key:string,play:boolean\):string\|undefined=>key==='care'&&play\?'Hộp cơm':SPOTS\[key\]\?\.object;/);
+  // 62.2.18: tờ phiếu in ra từ khe dưới bàn: tên góc và giờ in, tối đa 3 dòng, dòng tóm tắt, mép răng cưa, Cất phiếu.
+  assert.match(desk, /<div id="qv-peek" className="qv-slip" role="region" aria-labelledby="qv-peek-title" tabIndex=\{-1\}>/);
+  assert.match(desk, /<b id="qv-peek-title">Phiếu góc \{title\}<\/b><span>\{printed\}<\/span>/);
+  assert.match(desk, /<svg className="qv-slip-teeth" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points=\{TEETH\}\/><\/svg>/);
+  assert.match(desk, /<button type="button" className="qv-slip-close" onClick=\{onClose\}>Cất phiếu<\/button>/);
+  assert.match(desk, /Chạm đồ vật khác để đổi góc, chạm ra ngoài để cất phiếu\./);
+  assert.match(view, /const PEEK_ROWS=3;/);
+  assert.match(view, /printed=\{`\$\{dayMonth\(at\)\}, \$\{timeLabel\(at\)\}`\}/);
+  assert.match(view, /return `\$\{pick\('day'\)\}\/\$\{pick\('month'\)\}`;/);
+  assert.match(view, /lateDays<0\?\['Việc trễ lâu nhất',`\$\{-lateDays\} ngày`\]:\['Mốc gần nhất',nearest\.when\]/);
+  assert.match(css, /\.qv-slip-row \{ display:flex;align-items:center;gap:10px;width:100%;min-height:56px;/);
+  assert.match(css, /\.qv-slip-close \{ min-height:44px;/);
+  assert.match(css, /@keyframes qv-slip-in \{ from \{ transform:translateY\(-40px\);clip-path:inset\(0 0 100% 0\); \}/);
+  // Chạm ra ngoài, Cất phiếu, nút quay lại hoặc Esc đóng trước rồi mới đóng Xem nhanh; mở thì tiêu điểm tới nút đầu tiên, đóng thì về đồ vật.
+  assert.match(view, /if\(\(event\.target as Element\|null\)\?\.closest\?\.\('#qv-peek,\.qv-desk-spot,\.qv-ring'\)\)return;setPeek\(null\);/);
+  assert.match(view, /first=document\.querySelector<HTMLElement>\('\.qv-ring-btn'\)\?\?slip/);
   assert.match(view, /useSystemBack\(root,\(\)=>\{if\(peekRef\.current\)\{closePeek\(\);return;\}finish\(props\.onClose\);\}\);/);
   assert.match(view, /if\(event\.key==='Escape'\)\{event\.preventDefault\(\);if\(peekRef\.current\)\{closePeek\(\);return;\}finish\(props\.onClose\);\}/);
   assert.match(view, /\.qv-desk-spot\[data-key="\$\{key\}"\]`\)\?\.focus\(\{preventScroll:true\}\)/);
-  // Bản Google Play không có Y tế: góc Chăm sóc là hộp cơm và mở Ăn uống.
-  assert.match(desk, /export const deskObject=\(key:string,play:boolean\):string\|undefined=>key==='care'&&play\?'Hộp cơm':SPOTS\[key\]\?\.object;/);
-  assert.match(view, /care:\{main:\['health','meal','clothing'\],play:\['meal','health','clothing'\]/);
-  assert.match(view, /peekMain=\(\(isPlayEdition\(\)&&peekPlan\?\.play\)\|\|peekPlan\?\.main\)\?\.map/);
+});
+
+test('Nút quanh đồ vật luôn nằm gọn trên mặt bàn, không đè lên đồ vật và không chồng nhau', () => {
+  const name = id => MINI_APP_DIRECTORY.find(app => app.id === id)?.shortTitle ?? id;
+  const hit = (a, b, m = 0) => !(a[2] + m <= b[0] || b[2] + m <= a[0] || a[3] + m <= b[1] || b[3] + m <= a[1]);
+  assert.deepEqual(Object.keys(DESK_HIT), ['day', 'growth', 'connect', 'money', 'care', 'notes', 'home', 'travel', 'fixes']);
+  for (const W of [334, 378]) {
+    const s = W / DESK_VB.w, H = W * DESK_VB.h / DESK_VB.w, r = RING.button / 2;
+    for (const [key, box] of Object.entries(DESK_HIT)) {
+      const plan = DESK_RING[key], labels = [`Mở ${name(plan.main[0]).replace(/ /g, '\u00a0')}`, ...plan.quick.map(quick => quick.label), 'Cả góc'];
+      const slots = ringLayout(W, box, labels), own = [box[0] * s + 6, box[1] * s + 6, (box[0] + box[2]) * s - 6, (box[1] + box[3]) * s - 6], rects = [];
+      assert.equal(slots.length, labels.length);
+      slots.forEach((p, i) => {
+        const width = ringLabelWidth(labels[i]), cell = p.cell ?? RING.rowLabel, wrap = Math.min(width, cell), tall = ringLabelLines(labels[i], cell) * RING.line + 6;
+        const circle = [p.x - r, p.y - r, p.x + r, p.y + r];
+        const label = p.side === 'r' ? [p.x + r + RING.gap, p.y - 12, p.x + r + RING.gap + width, p.y + 12] : p.side === 'l' ? [p.x - r - RING.gap - width, p.y - 12, p.x - r - RING.gap, p.y + 12] : [p.x - wrap / 2, p.y + r + 4, p.x + wrap / 2, p.y + r + 4 + tall];
+        for (const part of [circle, label]) {
+          assert.ok(part[0] >= 0 && part[1] >= 0 && part[2] <= W && part[3] <= H, `${W} ${key} ${labels[i]} nằm ngoài mặt bàn`);
+          assert.ok(!hit(part, own), `${W} ${key} ${labels[i]} đè lên đồ vật`);
+        }
+        rects.push(circle, label);
+      });
+      for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (i >> 1 !== j >> 1) assert.ok(!hit(rects[i], rects[j], 2), `${W} ${key}: nút ${i >> 1} và ${j >> 1} chồng nhau`);
+    }
+  }
 });
