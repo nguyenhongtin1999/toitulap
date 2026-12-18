@@ -281,7 +281,7 @@ test('Bảng Tuỳ chỉnh bức tường: nút cọ sơn ở góc tường, chi
   const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), panel = src('components/quick-wall-custom.tsx'), css = src('app/today-view.css');
   assert.match(wall, /\{onCustomize&&<button type="button" className="qv-brush" aria-label="Tuỳ chỉnh bức tường" aria-haspopup="dialog" onClick=\{onCustomize\}>/);
   assert.match(page, /<QuickWall look=\{wallLook\} tet=\{tetOn\} data=\{wallData\} onCustomize=\{\(\)=>setWallEditing\(true\)\}\/>/);
-  assert.match(page, /<section className="qv-room" data-wall=\{wallLook\.style\} aria-label="Hôm nay">/);
+  assert.match(page, /<section className="qv-room" data-wall=\{wallLook\.style\} data-peek=\{peekArea\?'':undefined\} aria-label="Hôm nay">/);
   // Kệ treo Bộ nhanh thay khối Bộ nhanh ở cuối trang.
   assert.match(page, /\{wallLook\.top!=='shelf'&&<section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn<\/h3>/);
   // Bảng chọn: ảnh xem trước không bấm được, hai phần, sáu nhóm lựa chọn; mỗi nhóm là nút chọn một.
@@ -329,4 +329,39 @@ test('Đài nhỏ đọc tin và Kệ treo Bộ nhanh vẽ đúng như Mẫu 100
   // Nút cọ sơn đứng ở đầu phải của kệ, không che ứng dụng.
   assert.match(css, /\.qv-wallarea\[data-top="shelf"\]:not\(\[data-tet\]\) \.qv-brush \{ top:22px; \}/);
   assert.match(css, /\.qv-wallarea\[data-top="shelf"\] \.qv-shelf>ul \{ padding-right:40px; \}/);
+});
+
+test('Chạm vật mở ngăn (Mẫu 62.2): món vừa chạm sáng lên, ngăn mở ngay bên dưới với việc của góc và nút làm ngay', () => {
+  const desk = src('components/quick-desk.tsx'), view = src('components/today-view.tsx'), css = src('app/today-view.css'), page = src('app/page.tsx');
+  // Chạm đồ vật thì mở hoặc đóng ngăn của góc đó; ô Các góc sống vẫn mở hộp thoại Cả góc.
+  assert.match(view, /open=\{peek\} onOpen=\{key=>setPeek\(current=>current===key\?null:key\)\}/);
+  assert.match(view, /<ul className="qv-tiles">[^\n]*onClick=\{\(\)=>setCorner\(area\.key\)\}/);
+  // Đồ vật báo trạng thái mở cho trình đọc màn hình và trỏ tới ngăn.
+  assert.match(desk, /data-key=\{area\.key\} aria-label=\{label\} aria-expanded=\{open===area\.key\} aria-controls=\{open===area\.key\?'qv-peek':undefined\}/);
+  // Cả bàn tối lại, chừa một lỗ sáng có viền vàng quanh đồ vật đang mở; lớp tối không chặn việc chạm đồ vật khác.
+  assert.match(desk, /<mask id=\{mask\}><rect width=\{VB\.w\} height=\{VB\.h\} fill="#fff"\/><ellipse [^>]*fill="#000"\/><\/mask>/);
+  assert.match(css, /\.qv-desk-dim \{ position:absolute;inset:0;z-index:3;[^}]*pointer-events:none; \}/);
+  assert.match(css, /\.qv-desk-dim \.qv-dim-ring \{ fill:none;stroke:#ffda39;stroke-width:3; \}/);
+  assert.match(css, /\.qv-room\[data-peek\] \.qv-desk::before \{ content:"";[^}]*background:rgba\(10,12,22,\.58\); \}/);
+  // Ngăn: tên góc, đồ vật trên bàn, tối đa 3 việc, nút mở ứng dụng chính, một việc làm ngay và Cả góc; nút đóng đủ 44px.
+  assert.match(desk, /<div id="qv-peek" className="qv-peek" role="region" aria-labelledby="qv-peek-title" tabIndex=\{-1\} style=\{style\}>/);
+  assert.match(desk, /<button type="button" className="qv-peek-close" aria-label="Đóng ngăn" onClick=\{onClose\}>/);
+  assert.match(desk, /Chạm đồ vật khác để mở góc khác, chạm ra ngoài để đóng\./);
+  assert.match(view, /const PEEK_ROWS=3;/);
+  assert.match(view, /money:\{main:\['money','shopping'\],quick:\{app:'money',key:'cash',label:'Ghi khoản chi'\}\}/);
+  assert.match(view, /<button type="button" className="is-primary" onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(peekMain\.id\)\)\}>Mở \{peekMain\.name\}<\/button>/);
+  assert.match(view, /more=\{Math\.max\(0,peekItems\.length-PEEK_ROWS\)\} onAll=\{\(\)=>\{setPeek\(null\);setCorner\(peekArea\.key\);\}\}/);
+  assert.match(desk, /<button type="button" className="qv-peek-all" aria-haspopup="dialog" onClick=\{onAll\}><span>Xem cả góc<\/span>\{more>0&&<small>Còn \{more\} mục nữa<\/small>\}/);
+  assert.match(page, /onQuickAction=\{\(app,key\)=>runAppQuickAction\(app as MiniAppId,key\)\}/);
+  assert.match(css, /\.qv-peek-close \{[^}]*width:44px;height:44px;/);
+  assert.match(css, /\.qv-peek-acts>button \{[^}]*min-height:44px;/);
+  // Chạm ra ngoài, nút quay lại hoặc Esc đóng ngăn trước rồi mới đóng Xem nhanh; đóng xong trả tiêu điểm về đồ vật.
+  assert.match(view, /if\(\(event\.target as Element\|null\)\?\.closest\?\.\('#qv-peek,\.qv-desk-spot'\)\)return;setPeek\(null\);/);
+  assert.match(view, /useSystemBack\(root,\(\)=>\{if\(peekRef\.current\)\{closePeek\(\);return;\}finish\(props\.onClose\);\}\);/);
+  assert.match(view, /if\(event\.key==='Escape'\)\{event\.preventDefault\(\);if\(peekRef\.current\)\{closePeek\(\);return;\}finish\(props\.onClose\);\}/);
+  assert.match(view, /\.qv-desk-spot\[data-key="\$\{key\}"\]`\)\?\.focus\(\{preventScroll:true\}\)/);
+  // Bản Google Play không có Y tế: góc Chăm sóc là hộp cơm và mở Ăn uống.
+  assert.match(desk, /export const deskObject=\(key:string,play:boolean\):string\|undefined=>key==='care'&&play\?'Hộp cơm':SPOTS\[key\]\?\.object;/);
+  assert.match(view, /care:\{main:\['health','meal','clothing'\],play:\['meal','health','clothing'\]/);
+  assert.match(view, /peekMain=\(\(isPlayEdition\(\)&&peekPlan\?\.play\)\|\|peekPlan\?\.main\)\?\.map/);
 });
