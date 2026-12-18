@@ -65,15 +65,16 @@ test('the saved layout passes the same rule on the device and the server, and od
 test('Xem nhanh shows corners in your order, with a pin mark, and a way back when every corner is hidden', () => {
   const page = src('components/today-view.tsx'), custom = src('components/quick-view-custom.tsx'), desk = src('components/quick-desk.tsx');
   assert.match(page, /const layoutSpace=useLifeSpace\(QUICK_LAYOUT_SPACE\),layout=useMemo\(\(\)=>readQuickLayout\(layoutSpace\.items\),\[layoutSpace\.items\]\)/);
-  // Mặt bàn: nút Tuỳ chỉnh nằm ở góc trên mặt bàn; góc ghim có dấu ghim trên nhãn; ẩn hết thì có lời chỉ cách bày lại.
-  assert.match(page, /onCustomize=\{\(\)=>setCustomizing\(true\)\}/);
-  assert.match(desk, /aria-haspopup="dialog" onClick=\{onCustomize\}><SlidersHorizontal size=\{16\} aria-hidden="true"\/>Tuỳ chỉnh<\/button>/);
-  assert.match(desk, /Bạn đang ẩn mọi góc sống/);
+  // Lưới Các góc sống (Mẫu 4) có nút Tuỳ chỉnh; góc ghim có dấu ghim ở cả ô lưới và nhãn trên bàn; ẩn hết thì có lời chỉ cách bày lại.
+  assert.match(page, /aria-haspopup="dialog" onClick=\{\(\)=>setCustomizing\(true\)\}><SlidersHorizontal size=\{16\} aria-hidden="true"\/>Tuỳ chỉnh<\/button>/);
+  assert.match(page, /Bạn đang ẩn mọi góc sống/);
+  assert.match(desk, /Bàn đang trống/);
   assert.match(page, /Đang ẩn \{hiddenCount\} góc\. Chạm Tuỳ chỉnh để hiện lại\./);
+  assert.match(page, /\{area\.pinned&&<Pin size=\{14\} strokeWidth=\{2\.4\} aria-hidden="true"\/>\}/);
   assert.match(desk, /\{area\.pinned&&<Pin size=\{11\} strokeWidth=\{2\.6\} aria-hidden="true"\/>\}/);
-  // Thứ tự nút trên bàn theo cách ghim và sắp xếp; hộp thoại Tuỳ chỉnh nói rõ từng nút làm gì trên mặt bàn.
+  // Lưới và mặt bàn theo cùng thứ tự ghim và sắp xếp.
   assert.match(page, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
-  assert.match(page, /<QuickViewCustomize caption="Tắt công tắc để cất đồ vật của góc đó khỏi bàn\./);
+  assert.match(page, /\{areas\.length>0\?<ul className="qv-corner-grid">\{areas\.map\(area=>/);
   // Hộp thoại: nút ghim có trạng thái, mũi tên có tên rõ, công tắc hiện/ẩn, lưu vào tài khoản theo cách chung của app.
   assert.match(custom, /aria-pressed=\{row\.pinned\} aria-label=\{`Ghim \$\{area\.title\} lên đầu`\}/);
   assert.match(custom, /aria-label=\{`Đưa \$\{area\.title\} lên`\} disabled=\{!canMove\(rows,row\.key,-1\)\}/);
@@ -138,7 +139,6 @@ test('Xem nhanh mặt bàn: chín góc là chín đồ vật, nút đọc đư�
   // Mặt bàn đứng yên khi cuộn, tấm danh sách phủ lên; nút trên bàn đủ 44px, chữ nhỏ không giãn chữ.
   assert.match(css, /\.qv-desk \{ position:sticky;top:0;z-index:0;/);
   assert.match(css, /\.qv-sheet \{ position:relative;z-index:1;margin:-46px -18px 0;/);
-  assert.match(css.slice(css.indexOf('.qv-desk-tune {')), /^[^}]*min-height:44px/);
   assert.doesNotMatch(css.slice(css.indexOf('.qv-desk {'), css.indexOf('.qv-sheet {')), /letter-spacing|uppercase/);
 });
 
@@ -147,4 +147,21 @@ test('closing a dialog opened from Xem nhanh hands the screen back instead of le
   // On close, only dialogs outside the underlay (stacked dialogs) keep it inert.
   const dialog = src('components/life-dialog.tsx');
   assert.match(dialog, /if\(underlay\)underlay\.inert=wasInert\|\|Array\.from\(host\.querySelectorAll\('\[role=dialog\]\[aria-modal=true\]'\)\)\.some\(modal=>modal!==section&&!underlay\.contains\(modal\)\);/);
+});
+
+test('Xem nhanh combines Mẫu 4: Cần để ý is one widget with late, today and soon counts; Các góc sống is a three-column grid', () => {
+  const page = src('components/today-view.tsx'), css = src('app/today-view.css');
+  // Đầu thẻ đếm trễ, hôm nay, sắp tới theo mốc ngày; mỗi dòng có biểu tượng ứng dụng và mốc kèm biểu tượng trạng thái.
+  assert.match(page, /const tally=\[\{key:'late',label:'trễ',Mark:CircleAlert,n:attention\.filter\(item=>item\.days<0\)\.length\}/);
+  assert.match(page, /const Mark=item\.days<0\?CircleAlert:item\.days>0\?CalendarClock:Clock3,icon=props\.appCatalog\.find\(app=>app\.id===item\.app\)\?\.icon;/);
+  assert.match(page, /'Xem cả '\+attention\.length\+' mục'/);
+  // Hộp thoại của một góc dùng cùng kiểu dòng.
+  assert.match(page, /<ul className="qv-attn-list qv-attn-card">\{cornerItems\(open\.key\)\.map\(item=><li key=\{item\.key\}>\{attentionRow\(item,true\)\}<\/li>\)\}<\/ul>/);
+  assert.match(page, /onClick=\{\(\)=>inCorner\?pick\(\(\)=>openAttention\(item\)\):finish\(\(\)=>openAttention\(item\)\)\}/);
+  // Màu trạng thái chỉ ở biểu tượng, chữ giữ màu chữ; lưới 3 cột ô vuông.
+  assert.match(css, /\.qv-attn-when \{[^}]*color:var\(--tv-muted\)/);
+  assert.match(css, /\.qv-attn-when\[data-tone="late"\]>svg,\.qv-attn-tally>\[data-tone="late"\]>svg \{ color:var\(--qv-mark-late\); \}/);
+  assert.match(css, /\.qv-corner-grid \{ list-style:none;display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);/);
+  assert.match(css, /\.qv-corner-grid button \{[^}]*aspect-ratio:1;/);
+  for (const rule of ['.qv-attention-more,.qv-attn-today {', '.qv-corners-head>button {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*min-height:44px/, rule);
 });

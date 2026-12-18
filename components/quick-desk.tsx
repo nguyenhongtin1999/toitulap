@@ -4,7 +4,7 @@
 // Tranh vẽ chỉ để nhìn (aria-hidden). Nút, nhãn và số là HTML nên trình đọc màn hình đọc được và có viền khi chọn bằng phím.
 // Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
 import type {FocusEvent,ReactNode} from 'react';
-import {Pin,SlidersHorizontal} from 'lucide-react';
+import {Pin} from 'lucide-react';
 
 export type DeskArea={key:string;title:string;count:number;hot:boolean;pinned:boolean;line:string};
 /** Khung cảnh tính theo đơn vị của hình (rộng 382); phần trên cùng (y âm) là dải hoà vào nền. */
@@ -67,8 +67,8 @@ function art(key:string,day:string,play:boolean):ReactNode {
   }
 }
 
-/** Mặt bàn của Xem nhanh. Góc ẩn được cất khỏi bàn; thứ tự nút theo cách bạn ghim và sắp xếp. */
-export function QuickDesk({areas,day,ready,play,onOpen,onCustomize}:{areas:readonly DeskArea[];day:string;ready:boolean;play:boolean;onOpen:(key:string)=>void;onCustomize:()=>void}) {
+/** Mặt bàn của Xem nhanh. Góc ẩn được cất khỏi bàn; thứ tự nút theo cách bạn ghim và sắp xếp (như lưới Các góc sống bên dưới). */
+export function QuickDesk({areas,day,ready,play,onOpen}:{areas:readonly DeskArea[];day:string;ready:boolean;play:boolean;onOpen:(key:string)=>void}) {
   const shown=areas.filter(area=>SPOTS[area.key]);
   // Khi tấm danh sách đang phủ mặt bàn mà bạn chọn một món bằng phím Tab, kéo tấm xuống để thấy món đó.
   const reveal=(event:FocusEvent<HTMLDivElement>)=>{
@@ -87,7 +87,6 @@ export function QuickDesk({areas,day,ready,play,onOpen,onCustomize}:{areas:reado
         {shown.map(area=><g key={area.key} className={'dk-obj'+(area.hot?' is-hot':'')}>{art(area.key,day,play)}</g>)}
         <Leaf/>
       </svg>
-      <button type="button" className="qv-desk-tune" aria-haspopup="dialog" onClick={onCustomize}><SlidersHorizontal size={16} aria-hidden="true"/>Tuỳ chỉnh</button>
       {shown.map(area=>{
         const {hit:[x,y,w,h],tag:[tx,ty],name}=SPOTS[area.key]!;
         const label=`${area.title}${ready&&area.count?`, ${area.count} mục cần để ý`:''}. ${area.line}`;
@@ -96,7 +95,7 @@ export function QuickDesk({areas,day,ready,play,onOpen,onCustomize}:{areas:reado
           <span className="qv-desk-tag" style={{left:pct(tx-x,w),top:pct(ty-y,h)}}>{area.pinned&&<Pin size={11} strokeWidth={2.6} aria-hidden="true"/>}{name}{ready&&area.count>0&&<b>{area.count>99?'99+':area.count}</b>}</span>
         </button>;
       })}
-      {!shown.length&&<p className="qv-desk-empty"><strong>Bạn đang ẩn mọi góc sống</strong><span>Chạm Tuỳ chỉnh để chọn lại góc muốn xem.</span></p>}
+      {!shown.length&&<p className="qv-desk-empty"><strong>Bàn đang trống</strong><span>Chạm Tuỳ chỉnh ở Các góc sống bên dưới để bày lại đồ.</span></p>}
     </div>
   </section>;
 }

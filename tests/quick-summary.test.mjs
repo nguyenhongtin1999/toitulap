@@ -188,9 +188,9 @@ test('Xem nhanh uses the current names, drops the app count and opens due items 
   const view = await readFile(new URL('../components/today-view.tsx', import.meta.url), 'utf8');
   const page = await readFile(new URL('../app/page.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(view, /Nhịp ngày<\/button>|appCatalog\.length\} ứng dụng/);
-  assert.match(view, /props\.onOpen\('today'\)\)\}>Hôm nay<\/button>/);
+  assert.match(view, /props\.onOpen\('today'\)\)\}>Mở Hôm nay<ChevronRight size=\{16\} aria-hidden="true"\/><\/button>/);
   assert.match(view, /attentionShown=allAttention\?attention:attention\.slice\(0,ATTENTION_VISIBLE\)/);
-  assert.match(view, /'Xem thêm '\+\(attention\.length-ATTENTION_VISIBLE\)\+' mục'/);
+  assert.match(view, /attention\.length>ATTENTION_VISIBLE&&<button type="button" className="qv-attention-more" aria-expanded=\{allAttention\}/);
   assert.match(view, /useWeatherCity\(life\.values\.clothing\?\.cityId\)/);
   assert.match(view, /quickSummary\(life\.values,props\.items,at,\{\.\.\.sources\.extras,schedule:overview\.schedule\}\)/);
   assert.match(page, /onOpen=\{\(id,view\)=>\{if\(view&&openLifeLink\(id,view\)\)return;/);
@@ -275,7 +275,7 @@ test('Xem nhanh đợt 2: one short page in the app palette, every app reachable
   assert.equal(APP_LIBRARY_GROUPS.length, 9);
   assert.match(view, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
   assert.match(view, /const AREA_KEYS=APP_LIBRARY_GROUPS\.map\(group=>group\.key\)/);
-  assert.match(view, /<QuickDesk areas=\{areas\} day=\{dayOfMonth\} ready=\{ready\} play=\{isPlayEdition\(\)\} onOpen=\{setCorner\} onCustomize=\{\(\)=>setCustomizing\(true\)\}\/>/);
+  assert.match(view, /<QuickDesk areas=\{areas\} day=\{dayOfMonth\} ready=\{ready\} play=\{isPlayEdition\(\)\} onOpen=\{setCorner\}\/>/);
   assert.match(view, /onClick=\{\(\)=>pick\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
   assert.match(view, /\{openIds\.includes\('explore'\)&&socialRows\}/);
   // Đầu trang: thời tiết mở Tiện ích (nơi đổi thành phố), đồng bộ mở Tài khoản, Cò Vàng trên thanh đầu.
@@ -292,5 +292,5 @@ test('Xem nhanh đợt 2: one short page in the app palette, every app reachable
   assert.doesNotMatch(css, /uppercase|repeating-linear-gradient|letter-spacing:\.0[4-9]em;[^}]*font-size:1[0-2]px/);
   for (const gate of ['@media(prefers-reduced-motion:reduce) { .today-hub-overlay', 'html[data-reduce-motion="true"] :is(.today-hub-overlay']) assert.ok(css.includes(gate), gate);
   // Nút chạm tối thiểu 44px.
-  for (const rule of ['.tv-icon {', '.qv-chip {', '.qv-attention-more {', '.qv-desk-tune {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*(?:height:44px|min-height:44px)/, rule);
+  for (const rule of ['.tv-icon {', '.qv-chip {', '.qv-attention-more,.qv-attn-today {', '.qv-corners-head>button {']) assert.match(css.slice(css.indexOf(rule)), /^[^}]*(?:height:44px|min-height:44px)/, rule);
 });
