@@ -6,8 +6,8 @@
 // đài nhỏ đọc tin, bảng đếm việc), đồ ở giữa (tivi, cửa sổ dây phơi), đồ treo phía trên (kệ Bộ nhanh, bảng phấn) và trang trí Tết.
 // Tranh chỉ để nhìn (aria-hidden); chữ, nút và trạng thái là HTML nên trình đọc màn hình đọc được.
 // Tivi có hai kênh: Bản tin thời tiết (nền là cảnh trời theo buổi sáng, trưa, chiều, tối và thời tiết) và Đếm ngày Tết; cứ 8 giây tự chuyển
-// kênh, hoặc bấm núm vặn của tivi để chuyển. Lúc chuyển kênh có nhiễu sóng khoảng một giây như tivi đời cũ.
-import {useEffect,useId,useRef,useState,useSyncExternalStore,type AnimationEvent,type CSSProperties,type ReactNode} from 'react';
+// kênh, hoặc bấm núm vặn của tivi để chuyển. Lúc chuyển kênh có hiệu ứng khoảng một giây như tivi đời cũ.
+import {useEffect,useId,useRef,useState,useSyncExternalStore,type CSSProperties,type ReactNode} from 'react';
 import {CalendarClock,CircleAlert,Clock3,CloudDrizzle,CloudFog,CloudLightning,CloudMoon,CloudRain,CloudSun,LayoutGrid,Moon,Paintbrush,Play,RefreshCw,Snowflake,Square,Sun,WifiOff} from 'lucide-react';
 import {CANH,canhOf,canhStart,tvScenePart,tvSky,type ChalkMenu,type DryingHint,type QuickWallLook,type TetCount,type TvDaypart,type TvSky} from '../lib/quick-wall';
 
@@ -176,38 +176,29 @@ function TetScene() {
   </svg>;
 }
 
-/** Nhiễu sóng khi chuyển kênh như tivi đời cũ: hạt nhiễu đen trắng nhảy liên tục, màn hình chập chờn, vệt sáng trôi dọc màn hình; khoảng
- * một giây rồi tan dần để lộ kênh mới, xong thì gỡ khỏi trang. Chỉ để nhìn; bạn chọn giảm chuyển động thì không có. */
-function TvStatic({onDone}:{onDone:()=>void}) {
-  const grain='qv-tv-grain-'+useSvgId(),end=(event:AnimationEvent<HTMLSpanElement>)=>{if(event.animationName==='qv-tv-static')onDone();};
-  return <span className="qv-tv-static" aria-hidden="true" onAnimationEnd={end}>
-    <span className="qv-tv-static-grain"><svg focusable="false"><filter id={grain} x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/>
-      <feComponentTransfer><feFuncR type="linear" slope="2.4" intercept="-.7"/><feFuncG type="linear" slope="2.4" intercept="-.7"/><feFuncB type="linear" slope="2.4" intercept="-.7"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter>
-      <rect width="100%" height="100%" filter={`url(#${grain})`}/></svg></span>
-    <i className="qv-tv-static-flicker"/><i className="qv-tv-static-roll"/>
-  </span>;
-}
+// Bản thử: 5 hiệu ứng chuyển kênh kiểu tivi đời cũ, mỗi hiệu ứng khoảng 1 giây. Mỗi lần chuyển kênh dùng hiệu ứng kế tiếp và nhãn trên tivi ghi
+// tên hiệu ứng, để so sánh; chọn xong thì chỉ giữ một hiệu ứng và bỏ nhãn.
+const TV_EFFECTS=['Đèn hình tắt mở','Cuộn hình dọc','Xé hình ngang','Tia quét vẽ hình','Bóng ma bắt sóng'] as const;
 
 /** Kênh Đếm ngày Tết: còn mấy ngày nữa là đến Tết; từ mùng 1 đến mùng 7 thì chúc mừng năm mới. Chạm để mở Lịch. */
-function TetScreen({count,tune,onSettled}:{count:NonNullable<WallData['newYear']>;tune:number;onSettled:()=>void}) {
+function TetScreen({count}:{count:NonNullable<WallData['newYear']>}) {
   const weekday=weekdayName(count.day),label=count.festive?`Chúc mừng năm mới. Hôm nay là ${count.festive} ${count.year}. Mở Lịch`:`Còn ${count.days} ngày nữa là đến Tết ${count.name}. Mùng 1 Tết là ${weekday}, ${dayMonth(count.day)}/${count.day.slice(0,4)}. Mở Lịch`;
-  return <div className="qv-tv-screen" data-channel="tet" data-tuned={tune>0||undefined}>
+  return <div className="qv-tv-screen" data-channel="tet"><div className="qv-tv-glass">
     <TetScene/>
     <button type="button" className="qv-tv-open" onClick={count.onOpen} aria-label={label}>
       <span className="qv-tv-tag">{count.festive?'Mừng năm mới':'Đếm ngày Tết'}</span>
       {count.festive?<><span className="qv-tv-count"><b>{count.festive.replace(/ Tết$/,'')}</b></span><span className="qv-tv-city">Tết {count.year}</span><span className="qv-tv-range">Vạn sự như ý</span></>
         :<><span className="qv-tv-count">Còn <b>{count.days}</b> <span>ngày</span></span><span className="qv-tv-city">nữa là đến Tết</span><span className="qv-tv-range">{count.name}, {dayMonth(count.day)}</span></>}
     </button>
-    {tune>0&&<TvStatic key={tune} onDone={onSettled}/>}
-  </div>;
+  </div></div>;
 }
 
 /** Màn hình tivi. Khung màn hình luôn giữ nguyên nên bấm Thử lại thì tiêu điểm chuyển về màn hình, không bị mất. */
-function TvScreen({state,bulletin,hour,tune,onSettled,onOpen,onRetry}:{state:TvState;bulletin:TvBulletin|null;hour:number;tune:number;onSettled:()=>void;onOpen:()=>void;onRetry:()=>void}) {
+function TvScreen({state,bulletin,hour,onOpen,onRetry}:{state:TvState;bulletin:TvBulletin|null;hour:number;onOpen:()=>void;onRetry:()=>void}) {
   const screen=useRef<HTMLDivElement>(null),noise='qv-tv-noise-'+useId().replace(/:/g,'');
   const status=state==='off'?'Mất sóng. Chưa tải được bản tin thời tiết.':state==='bars'?'Đang tải bản tin thời tiết.':state==='warm'?'Đang mở bản tin thời tiết.':'';
   const old=state==='old';
-  return <div ref={screen} className="qv-tv-screen" tabIndex={-1} data-channel="weather" data-tuned={tune>0||undefined}>
+  return <div ref={screen} className="qv-tv-screen" tabIndex={-1} data-channel="weather"><div className="qv-tv-glass">
     {(state==='live'||old)&&bulletin&&<TvScene part={tvScenePart(hour,bulletin.isDay)} sky={tvSky(bulletin.code)}/>}
     {(state==='live'||old)&&bulletin&&<button type="button" className="qv-tv-open" onClick={onOpen} aria-label={weatherLabel(bulletin,old)}>
       <span className="qv-tv-tag">{old?`Tin lúc ${bulletin.time}`:'Bản tin thời tiết'}</span>
@@ -219,32 +210,41 @@ function TvScreen({state,bulletin,hour,tune,onSettled,onOpen,onRetry}:{state:TvS
       <span className="qv-tv-plate" aria-hidden="true"><RefreshCw size={13}/>Đang tải bản tin</span></>}
     {state==='off'&&<><svg className="qv-tv-snow" aria-hidden="true" focusable="false"><filter id={noise}><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter={`url(#${noise})`}/></svg>
       <span className="qv-tv-plate is-off"><b aria-hidden="true"><WifiOff size={13}/>Mất sóng</b><small aria-hidden="true">Chưa tải được bản tin</small><button type="button" aria-label="Thử tải lại bản tin thời tiết" onClick={()=>{screen.current?.focus();onRetry();}}>Thử lại</button></span></>}
-    {tune>0&&<TvStatic key={tune} onDone={onSettled}/>}
+    </div>
     <span className="qv-sr-only" role="status">{status}</span>
   </div>;
 }
 type TvChannel='weather'|'tet';
-/** Tivi hai kênh: Bản tin thời tiết và Đếm ngày Tết. Mỗi lần chuyển kênh có nhiễu sóng khoảng một giây. Bản tin đã có thì cứ 8 giây tự chuyển kênh; bấm núm vặn (màn hình hẹp hoặc bức tường
+/** Tivi hai kênh: Bản tin thời tiết và Đếm ngày Tết. Lúc chuyển kênh, hình kênh cũ còn lại trong khoảng một giây để chạy hiệu ứng (đè lên
+ * hình kênh mới, chỉ để nhìn), xong thì gỡ đi. Bản tin đã có thì cứ 8 giây tự chuyển kênh; bấm núm vặn (màn hình hẹp hoặc bức tường
  * không có chỗ cho núm vặn thì bấm núm nhỏ trên nóc tivi) để tự chuyển. Không tự chuyển khi bạn chọn giảm chuyển động, khi đang dùng bàn
  * phím trong tivi, khi rê chuột lên tivi hoặc khi trang đang ẩn. Chuyển bằng tay thì trình đọc màn hình đọc tên kênh mới. */
 function TvSet({weather,newYear,hour}:{weather:WallData['weather'];newYear:WallData['newYear'];hour:number}) {
   const channels:TvChannel[]=newYear?['weather','tet']:['weather'],count=channels.length;
-  const [index,setIndex]=useState(0),[cycle,setCycle]=useState(0),[tune,setTune]=useState(0),[settled,setSettled]=useState(0),[held,setHeld]=useState(false),[hover,setHover]=useState(false),[said,setSaid]=useState('');
+  const [index,setIndex]=useState(0),[prev,setPrev]=useState(0),[cycle,setCycle]=useState(0),[tune,setTune]=useState(0),[settled,setSettled]=useState(0),[held,setHeld]=useState(false),[hover,setHover]=useState(false),[said,setSaid]=useState('');
   const reduce=useReducedMotion(),at=index%count,channel=channels[at],stable=weather.state==='live'||weather.state==='old';
   const nameOf=(item:TvChannel)=>item==='tet'?(newYear?.festive?'Mừng năm mới':'Đếm ngày Tết'):'Bản tin thời tiết';
   useEffect(()=>{
     if(reduce||held||hover||count<2||!stable)return;
-    const timer=window.setTimeout(()=>{if(document.visibilityState==='visible'){setIndex(value=>(value+1)%count);setTune(value=>value+1);}else setCycle(value=>value+1);},8000);
+    const timer=window.setTimeout(()=>{if(document.visibilityState==='visible'){setPrev(index%count);setIndex((index+1)%count);setTune(value=>value+1);}else setCycle(value=>value+1);},8000);
     return()=>window.clearTimeout(timer);
   },[index,cycle,reduce,held,hover,count,stable]);
-  const turn=()=>{const to=(at+1)%count;setIndex(to);setTune(value=>value+1);setSaid(`Kênh ${to+1}: ${nameOf(channels[to])}`);};
-  const label=`Chuyển kênh. Đang xem ${nameOf(channel)}`,shown=reduce||tune===settled?0:tune,settle=()=>setSettled(tune);
+  // Hiệu ứng chạy xong (hoặc quá 1,6 giây mà chưa xong) thì gỡ hình kênh cũ.
+  const fx=reduce||tune===settled?0:(tune-1)%TV_EFFECTS.length+1,shown=tune>0?(tune-1)%TV_EFFECTS.length+1:1;
+  useEffect(()=>{if(!fx)return;const timer=window.setTimeout(()=>setSettled(tune),1600);return()=>window.clearTimeout(timer);},[fx,tune]);
+  const turn=()=>{const to=(at+1)%count;setPrev(at);setIndex(to);setTune(value=>value+1);setSaid(`Kênh ${to+1}: ${nameOf(channels[to])}`);};
+  const label=`Chuyển kênh. Đang xem ${nameOf(channel)}`;
+  const screenOf=(item:TvChannel)=>item==='tet'&&newYear?<TetScreen count={newYear}/>:<TvScreen state={weather.state} bulletin={weather.bulletin} hour={hour} onOpen={weather.onOpen} onRetry={weather.onRetry}/>;
   const dots=count>1?<span className="qv-tv-dots" aria-hidden="true">{channels.map((item,n)=><i key={item} data-on={n===at||undefined}/>)}</span>:null;
   const focusIn=(target:EventTarget)=>{try{return target instanceof HTMLElement&&target.matches(':focus-visible');}catch{return false;}};
   return <div className="qv-tv" data-state={weather.state} data-channel={channel} onFocus={event=>{if(focusIn(event.target))setHeld(true);}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setHeld(false);}} onPointerEnter={event=>{if(event.pointerType==='mouse')setHover(true);}} onPointerLeave={()=>setHover(false)}>
     <svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false"><path d="M35 23 L13 2 M35 23 L58 4"/><circle cx="35" cy="22" r="3.5"/></svg>
     {count>1&&<button type="button" className="qv-tv-dial" aria-label={label} onClick={turn}/>}
-    <div className="qv-tv-case">{channel==='tet'&&newYear?<TetScreen count={newYear} tune={shown} onSettled={settle}/>:<TvScreen state={weather.state} bulletin={weather.bulletin} hour={hour} tune={shown} onSettled={settle} onOpen={weather.onOpen} onRetry={weather.onRetry}/>}
+    <span className="qv-tv-demo" aria-hidden="true">Hiệu ứng {shown}: {TV_EFFECTS[shown-1]}</span>
+    <div className="qv-tv-case"><div className="qv-tv-slot" data-fx={fx||undefined}>{screenOf(channel)}
+      {fx>0&&<div key={'prev'+tune} className="qv-tv-prev" aria-hidden="true" inert>{screenOf(channels[prev%count])}</div>}
+      {fx===5&&<div key={'ghost'+tune} className="qv-tv-ghost" aria-hidden="true" inert>{screenOf(channel)}</div>}
+      {fx>0&&<span key={'fx'+tune} className="qv-tv-fx" aria-hidden="true" onAnimationEnd={event=>{if(event.animationName==='qv-tv-fx-clock')setSettled(tune);}}><i/><i/><i/></span>}</div>
       {dots}{count>1?<button type="button" className="qv-tv-knobs" data-turn={at} aria-label={label} onClick={turn}><i/><i/><span/><span/><span/></button>:<span className="qv-tv-knobs" aria-hidden="true"><i/><i/><span/><span/><span/></span>}</div>
     <span className="qv-tv-legs" aria-hidden="true"><i/><i/></span>
     <span className="qv-sr-only" aria-live="polite">{said}</span>

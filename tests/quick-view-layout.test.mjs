@@ -276,7 +276,7 @@ test('Tivi trên tường: cảnh nền theo buổi và kiểu trời, kênh Đ�
   assert.match(wall, /aria-label=\{label\}>\s*<span className="qv-tv-tag">\{count\.festive\?'Mừng năm mới':'Đếm ngày Tết'\}<\/span>/);
   // Tự chuyển sau 8 giây khi bản tin đã có; dừng khi giảm chuyển động, khi dùng bàn phím hoặc rê chuột trong tivi, khi trang ẩn.
   assert.match(wall, /if\(reduce\|\|held\|\|hover\|\|count<2\|\|!stable\)return;/);
-  assert.match(wall, /if\(document\.visibilityState==='visible'\)\{setIndex\(value=>\(value\+1\)%count\);setTune\(value=>value\+1\);\}else setCycle\(value=>value\+1\);\},8000\);/);
+  assert.match(wall, /if\(document\.visibilityState==='visible'\)\{setPrev\(index%count\);setIndex\(\(index\+1\)%count\);setTune\(value=>value\+1\);\}else setCycle\(value=>value\+1\);\},8000\);/);
   // Bấm núm vặn (hoặc núm nhỏ trên nóc tivi) để chuyển kênh; trình đọc màn hình đọc tên kênh mới.
   assert.match(wall, /<button type="button" className="qv-tv-knobs" data-turn=\{at\} aria-label=\{label\} onClick=\{turn\}>/);
   assert.match(wall, /\{count>1&&<button type="button" className="qv-tv-dial" aria-label=\{label\} onClick=\{turn\}\/>\}/);
@@ -289,20 +289,24 @@ test('Tivi trên tường: cảnh nền theo buổi và kiểu trời, kênh Đ�
   assert.match(css, /\.qv-tv-dial::before \{ content:"";position:absolute;inset:-27px -14px -6px; \}/);
   assert.match(css, /\.qv-wallarea:not\(\[data-left="clock"\]\) \.qv-tv-dial \{ display:block; \}/);
   assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}\.qv-tv-dial \{ display:block; \}/);
-  // Chuyển kênh có nhiễu sóng khoảng 1 giây như tivi đời cũ: lớp nhiễu chỉ hiện trong lúc chạy hiệu ứng (mặc định ẩn, không chặn chạm),
-  // không có khi chọn giảm chuyển động; hình kênh mới rung nhẹ rồi đứng yên.
-  assert.match(wall, /const label=`Chuyển kênh\. Đang xem \$\{nameOf\(channel\)\}`,shown=reduce\|\|tune===settled\?0:tune,settle=\(\)=>setSettled\(tune\);/);
-  assert.equal((wall.match(/\{tune>0&&<TvStatic key=\{tune\} onDone=\{onSettled\}\/>\}/g) || []).length, 2);
-  assert.match(wall, /end=\(event:AnimationEvent<HTMLSpanElement>\)=>\{if\(event\.animationName==='qv-tv-static'\)onDone\(\);\};/);
-  assert.match(wall, /<span className="qv-tv-static" aria-hidden="true" onAnimationEnd=\{end\}>/);
-  assert.match(wall, /<feTurbulence type="fractalNoise" baseFrequency="0\.9" numOctaves="2" seed="7" stitchTiles="stitch"\/>/);
-  assert.match(css, /\.qv-tv-static \{ position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;background:#8d8d8d;visibility:hidden;pointer-events:none; \}/);
-  assert.match(css, /@keyframes qv-tv-static \{ 0% \{ visibility:visible;opacity:1; \} 72% \{ opacity:1; \} 100% \{ visibility:hidden;opacity:0; \} \}/);
-  // Chuyển động (nhiễu sóng, mây trôi, sao lấp lánh, mưa rơi) chỉ khi không chọn giảm chuyển động.
-  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference) {\n  .qv-tv-static {'));
-  assert.match(motion.slice(0, motion.indexOf('\n}\n')), /animation:qv-tv-static 1s linear;[\s\S]*qv-tv-grain[\s\S]*qv-tv-flicker[\s\S]*qv-tv-roll[\s\S]*qv-tv-settle 1s[\s\S]*qv-tvs-drift[\s\S]*qv-tvs-twinkle[\s\S]*qv-tvs-fall[\s\S]*qv-tvs-snowfall/);
-  for (const name of ['qv-tv-static', 'qv-tv-grain', 'qv-tv-flicker', 'qv-tv-roll', 'qv-tv-settle', 'qv-tvs-drift', 'qv-tvs-twinkle', 'qv-tvs-fall', 'qv-tvs-snowfall']) assert.equal((css.match(new RegExp('animation:' + name + ' ')) || []).length, 1, name);
-  assert.equal(css.includes('qv-tv-tune'), false);
+  // Bản thử 5 hiệu ứng chuyển kênh kiểu tivi đời cũ, mỗi hiệu ứng khoảng 1 giây, chạy lần lượt và có nhãn tên hiệu ứng để so sánh.
+  // Trong lúc chuyển, hình kênh cũ (và bóng ma ở hiệu ứng 5) là bản sao chỉ để nhìn, đè lên hình kênh mới; xong thì gỡ đi.
+  assert.match(wall, /const TV_EFFECTS=\['Đèn hình tắt mở','Cuộn hình dọc','Xé hình ngang','Tia quét vẽ hình','Bóng ma bắt sóng'\] as const;/);
+  assert.match(wall, /const fx=reduce\|\|tune===settled\?0:\(tune-1\)%TV_EFFECTS\.length\+1,/);
+  assert.match(wall, /useEffect\(\(\)=>\{if\(!fx\)return;const timer=window\.setTimeout\(\(\)=>setSettled\(tune\),1600\);return\(\)=>window\.clearTimeout\(timer\);\},\[fx,tune\]\);/);
+  assert.match(wall, /\{fx>0&&<div key=\{'prev'\+tune\} className="qv-tv-prev" aria-hidden="true" inert>\{screenOf\(channels\[prev%count\]\)\}<\/div>\}/);
+  assert.match(wall, /\{fx===5&&<div key=\{'ghost'\+tune\} className="qv-tv-ghost" aria-hidden="true" inert>\{screenOf\(channel\)\}<\/div>\}/);
+  assert.match(wall, /onAnimationEnd=\{event=>\{if\(event\.animationName==='qv-tv-fx-clock'\)setSettled\(tune\);\}\}/);
+  assert.equal((wall.match(/className="qv-tv-glass"/g) || []).length, 2);
+  assert.match(css, /\.qv-tv-prev,\.qv-tv-ghost \{ position:absolute;inset:0;pointer-events:none; \}/);
+  assert.match(css, /\.qv-tv-fx \{ position:absolute;inset:3px;z-index:3;overflow:hidden;border-radius:17px\/13px;pointer-events:none; \}/);
+  // Hiệu ứng (và các chuyển động khác) chỉ khi không chọn giảm chuyển động; giảm chuyển động thì đổi kênh ngay.
+  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference) {\n  .qv-tv-fx {'));
+  const block = motion.slice(0, motion.indexOf('\n}\n'));
+  assert.match(block, /\.qv-tv-fx \{ animation:qv-tv-fx-clock 1s linear; \}/);
+  for (let n = 1; n <= 5; n++) assert.match(block, new RegExp(`\\.qv-tv-slot\\[data-fx="${n}"\\]>\\.qv-tv-screen>\\.qv-tv-glass \\{ animation:qv-fx${n}-in 1s`), String(n));
+  for (const name of ['qv-tvs-drift', 'qv-tvs-twinkle', 'qv-tvs-fall', 'qv-tvs-snowfall']) assert.equal((css.match(new RegExp('animation:' + name + ' ')) || []).length, 1, name);
+  assert.equal(/qv-tv-tune|qv-tv-static|qv-tv-settle/.test(css + wall), false);
   // Chữ dưới đồng hồ: "Đồng bộ lúc …" (chế độ khách hiện hai dòng "Đồng bộ" và "lúc 08:05"), đang làm mới thì vẫn là "Đang cập nhật".
   assert.match(page, /const clockTop=refreshing\?'Đang cập nhật':account\.isMember\?sync:'Đồng bộ',clockBottom=refreshing\?'':\(account\.isMember\?'':'lúc '\)\+timeLabel\(checkedAt\);/);
   assert.match(page, /\$\{refreshing\?'Đang cập nhật':'Đồng bộ lúc '\+timeLabel\(checkedAt\)\}/);
