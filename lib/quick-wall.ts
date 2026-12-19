@@ -101,6 +101,60 @@ export function nextTet(day: string): { name: string; day: string } | null {
   const year = solarToLunar(day).year + 1, first = lunarToSolar(1, 1, year);
   return first ? { name: lunarYearName(year), day: first } : null;
 }
+// ---------------------------------------------------------------- Kênh thông tin trên tivi (bản thử 10 kênh)
+const pad2 = (n: number) => String(n).padStart(2, '0');
+/** Năm cũ sắp qua: còn mấy ngày nữa là hết năm (không tính hôm nay). */
+export const yearLeft = (day: string) => ({ year: Number(day.slice(0, 4)), days: dayNumber(`${day.slice(0, 4)}-12-31`) - dayNumber(day) });
+
+/** Các dịp đặc biệt trong năm (không phải ngày nghỉ lễ) kèm gợi ý quà ngắn; dịp âm lịch đổi sang dương lịch theo từng năm. */
+const OCCASIONS: readonly ({ name: string; short: string; gift: string; motif: 'tree' | 'heart' | 'flower' | 'moon' | 'book' | 'balloon' } & ({ solar: readonly [number, number] } | { lunar: readonly [number, number] }))[] = [
+  { name: 'Lễ Tình nhân', short: 'Lễ Tình nhân', solar: [2, 14], gift: 'hoa, sô-cô-la', motif: 'heart' },
+  { name: 'Quốc tế Phụ nữ', short: 'Quốc tế Phụ nữ', solar: [3, 8], gift: 'hoa, bữa tối ấm', motif: 'flower' },
+  { name: 'Quốc tế Thiếu nhi', short: 'Thiếu nhi', solar: [6, 1], gift: 'sách, đồ chơi', motif: 'balloon' },
+  { name: 'Lễ Vu Lan', short: 'Lễ Vu Lan', lunar: [7, 15], gift: 'về thăm bố mẹ', motif: 'flower' },
+  { name: 'Tết Trung thu', short: 'Trung thu', lunar: [8, 15], gift: 'bánh, đèn lồng', motif: 'moon' },
+  { name: 'Phụ nữ Việt Nam', short: 'Phụ nữ VN', solar: [10, 20], gift: 'hoa, khăn choàng', motif: 'flower' },
+  { name: 'Nhà giáo Việt Nam', short: 'Nhà giáo VN', solar: [11, 20], gift: 'thiệp, sách hay', motif: 'book' },
+  { name: 'Giáng sinh', short: 'Giáng sinh', solar: [12, 25], gift: 'khăn len, thiệp', motif: 'tree' },
+];
+export type Occasion = { name: string; short: string; day: string; days: number; gift: string; motif: 'tree' | 'heart' | 'flower' | 'moon' | 'book' | 'balloon' };
+export function nextOccasion(day: string): Occasion | null {
+  const year = Number(day.slice(0, 4)), today = dayNumber(day);
+  let best: Occasion | null = null;
+  for (const y of [year, year + 1]) for (const o of OCCASIONS) {
+    const date = 'solar' in o ? `${y}-${pad2(o.solar[0])}-${pad2(o.solar[1])}` : lunarToSolar(o.lunar[1], o.lunar[0], y);
+    if (!date) continue;
+    const days = dayNumber(date) - today;
+    if (days >= 0 && (!best || days < best.days)) best = { name: o.name, short: o.short, day: date, days, gift: o.gift, motif: o.motif };
+  }
+  return best;
+}
+
+/** Giờ nên đi ngủ: theo giờ ngủ đã đặt trong Nhịp ngày; chưa đặt thì lùi 8 tiếng từ giờ dậy (chưa đặt giờ dậy thì lấy 6:30). */
+export type Bedtime = { sleep: string; wake: string; hours: number; left: number | null; late: number | null; custom: boolean };
+export function bedtime(settings: { wakeAt?: string; sleepAt?: string } | null | undefined, hour: number, minute: number): Bedtime {
+  const valid = (t?: string): t is string => !!t && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)), fmt = (m: number) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+  const wake = valid(settings?.wakeAt) ? settings.wakeAt : '06:30';
+  const sleep = valid(settings?.sleepAt) ? settings.sleepAt : fmt((toMin(wake) - 480 + 1440) % 1440);
+  const night = (toMin(wake) - toMin(sleep) + 1440) % 1440, since = (hour * 60 + minute - toMin(sleep) + 1440) % 1440;
+  return { sleep, wake, hours: night / 60, left: since < night ? null : 1440 - since, late: since < night ? since : null, custom: valid(settings?.wakeAt) || valid(settings?.sleepAt) };
+}
+
+/** Phơi đồ hôm nay: dựa trên lời nhắc phơi đồ sẵn có, thêm mốc giờ nên phơi hoặc nên cất và thời tiết ngày mai. */
+export function dryingPlan(weather: { code: number; isDay: boolean; forecastDay: string; forecast: readonly { day: string; code: number }[] }, hour: number) {
+  const hint = dryingHint(weather), tomorrow = weather.forecast.find(row => row.day === nextDay(weather.forecastDay))?.code;
+  const small = tomorrow === undefined ? '' : wet(tomorrow) ? 'Ngày mai: có mưa' : 'Ngày mai: khô ráo';
+  if (hint.tone === 'warn') { const [head, rest = ''] = hint.text.split(', '); return { headline: head, line: rest ? rest.charAt(0).toLocaleUpperCase('vi') + rest.slice(1) : '', small, tone: hint.tone }; }
+  return { headline: weather.code <= 1 ? 'Nắng tốt' : 'Khô ráo', line: hour < 14 ? 'Phơi trước 14 giờ' : hour < 17 ? 'Cất đồ trước 17 giờ' : 'Nên cất đồ vào', small, tone: hint.tone };
+}
+
+/** Mức chất lượng không khí theo thang VN_AQI (Quyết định 1459/QĐ-TCMT) và lời khuyên ngắn; mức tia UV theo thang của WHO. */
+export const aqiLevel = (aqi: number) => aqi <= 50 ? { name: 'Tốt', color: '#00e400', advice: 'Không khí trong lành' } : aqi <= 100 ? { name: 'Trung bình', color: '#ffff00', advice: 'Người nhạy cảm nên chú ý' }
+  : aqi <= 150 ? { name: 'Kém', color: '#ff7e00', advice: 'Nên đeo khẩu trang' } : aqi <= 200 ? { name: 'Xấu', color: '#ff0000', advice: 'Đeo khẩu trang, ít ra ngoài' }
+  : aqi <= 300 ? { name: 'Rất xấu', color: '#8f3f97', advice: 'Hạn chế ra ngoài' } : { name: 'Nguy hại', color: '#7e0023', advice: 'Ở trong nhà, đóng cửa' };
+export const uvLevel = (uv: number) => uv < 3 ? 'thấp' : uv < 6 ? 'trung bình' : uv < 8 ? 'cao' : uv < 11 ? 'rất cao' : 'cực cao';
+
 /** Kênh Đếm ngày Tết trên tivi: còn mấy ngày đến mùng 1 Tết sắp tới; từ mùng 1 đến mùng 7 Tết thì là lời chúc năm mới (festive). */
 export type TetCount = { name: string; day: string; days: number; festive: string | null; year: string };
 export function tetCountdown(day: string): TetCount | null {

@@ -13,6 +13,12 @@ import {CalendarClock,CircleAlert,Clock3,CloudDrizzle,CloudFog,CloudLightning,Cl
 import {CANH,canhOf,canhStart,tvScenePart,tvSky,type ChalkMenu,type DryingHint,type QuickWallLook,type TetCount,type TvDaypart,type TvSky} from '../lib/quick-wall';
 
 export type TvState='warm'|'bars'|'off'|'old'|'live';
+export type TvInfoScene='air'|'laundry'|'fuel'|'sleep'|'year'|'payday'|'pretet'|'occasion'|'football'|'gold';
+export type TvMotif='tree'|'heart'|'flower'|'moon'|'book'|'balloon';
+/** Một kênh thông tin trên tivi: nhãn vàng, một dòng lớn (số hoặc chữ), hai dòng nhỏ và cảnh nền riêng.
+ * motif: hình nhỏ ở góc cảnh Ngày đặc biệt (cây thông, trái tim, bông hoa, trăng rằm, quyển sách, bóng bay).
+ * badge: nhãn viền trắng cạnh nhãn vàng, ví dụ "Mẫu" khi kênh chưa nối nguồn thật, "Tham khảo" khi giá chưa cập nhật được. tone "warn": cảnh u ám (trời mưa, trời tối). */
+export type TvInfo={id:string;name:string;scene:TvInfoScene;tone?:'warn';motif?:TvMotif;tag:string;badge?:string;big:{pre?:string;value:string;post?:string;dot?:string}|{text:string};line:string;small:string;label:string;onOpen:()=>void};
 export type TvBulletin={city:string;temp:number;code:number;isDay:boolean;max:number;min:number;name:string;time:string};
 /** Mọi thứ bức tường cần hiển thị; Xem nhanh tính một lần rồi dùng cho cả tường thật lẫn ảnh xem trước trong bảng Tuỳ chỉnh. */
 export type WallData={
@@ -22,6 +28,8 @@ export type WallData={
   date:{month:string;day:string;monthNumber:string;weekday:string;lunar:string;canChi:string;tet:string|null;onOpen:()=>void};
   /** Kênh Đếm ngày Tết của tivi; chạm vào kênh để mở Lịch. */
   newYear:(TetCount&{onOpen:()=>void})|null;
+  /** Các kênh thông tin khác của tivi (bản thử), theo thứ tự chuyển kênh sau Bản tin thời tiết và Đếm ngày Tết. */
+  channels:readonly TvInfo[];
   counts:{late:number;now:number;soon:number;onOpen:()=>void};
   radio:{script:string;onNote:(text:string)=>void};
   shelf:{apps:readonly {id:string;name:string;icon:ReactNode}[];onOpen:(id:string)=>void;onAll:()=>void};
@@ -190,6 +198,68 @@ function TetScreen({count}:{count:NonNullable<WallData['newYear']>}) {
   </div></div>;
 }
 
+/** Cảnh nền các kênh thông tin: nền trầm cho chữ trắng; hình sáng chỉ nằm ở góc trên bên phải (cạnh nhãn vàng) hoặc dải sát mép phải,
+ * ngoài vùng chữ của từng kênh; bóng tối (nhà, giường, sân cỏ) có thể nằm dưới chữ. Chỉ để nhìn. */
+const INFO_SKY:Record<TvInfoScene,readonly [string,string]>={air:['#2a2d35','#4a4038'],laundry:['#163f73','#2b63a0'],fuel:['#0c302d','#17504a'],sleep:['#0a1230','#1b2756'],year:['#150e36','#33265f'],
+  payday:['#0c3024','#1a5a40'],pretet:['#4a0b11','#7e171b'],occasion:['#2e1535','#5c2552'],football:['#0a301d','#124b2c'],gold:['#101a2d','#23314c']},INFO_GREY=['#252d38','#46505f'] as const;
+function InfoScene({kind,warn,motif}:{kind:TvInfoScene;warn:boolean;motif?:TvMotif}) {
+  const id=useSvgId(),sky=`qv-info-${id}`,[from,to]=warn?INFO_GREY:INFO_SKY[kind];
+  return <svg className="qv-tv-scene" data-part={kind} viewBox="0 0 160 104" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+    <defs><linearGradient id={sky} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={from}/><stop offset="1" stopColor={to}/></linearGradient></defs>
+    <rect width="160" height="104" fill={`url(#${sky})`}/>
+    <g className="qv-info-art">
+    {kind==='air'&&<g><circle cx="146" cy="17" r="7" className="qv-info-dimsun"/>{[[128,24,32],[136,36,24],[142,48,18]].map(([x,y,w])=><rect key={y} x={x} y={y} width={w} height="3" rx="1.5" className="qv-info-haze"/>)}
+      {[[118,84,10,20],[130,74,9,30],[141,60,8,44],[151,70,9,34]].map(([x,y,w,h])=><rect key={x} x={x} y={y} width={w} height={h} className="qv-info-tower"/>)}</g>}
+    {kind==='laundry'&&<g>{warn?<path d="M134 21 a6 6 0 0 1 9 -6 a7 7 0 0 1 13 3 a4.5 4.5 0 0 1 0 9 h-21 a3.5 3.5 0 0 1 -1 -6 z" className="qv-info-cloud"/>:<circle cx="148" cy="16" r="7" className="qv-info-sun"/>}
+      <path d="M126 33 Q142 38 160 34" className="qv-info-rope"/><path d="M131 35.5 h8 l3 4 l-2 2 l-1 -1 v9.5 h-8 v-9.5 l-1 1 l-2 -2 z" className="qv-info-shirt"/>
+      <rect x="145" y="37" width="8" height="12" rx="1" className="qv-info-towel"/><rect x="155" y="36" width="4" height="7" rx="1.5" className="qv-info-sock"/>
+      <path d="M0 96 C50 90 100 94 160 88 V104 H0 Z" className="qv-info-grass"/></g>}
+    {kind==='fuel'&&<g><rect x="128" y="32" width="22" height="42" rx="3" className="qv-info-pump"/><rect x="132" y="37" width="14" height="9" rx="1.5" className="qv-info-pumpface"/>
+      <path d="M150 42 q8 3 7 14 q-1 7 -5 9" className="qv-info-hose"/><rect x="124" y="73" width="30" height="5" rx="1.5" className="qv-info-base"/></g>}
+    {kind==='sleep'&&<g><g className="qv-tvs-stars">{[[124,11,.7],[132,24,.6],[156,40,.6],[157,64,.6]].map(([x,y,r],n)=><circle key={n} cx={x} cy={y} r={r} style={{animationDelay:`${n*.6}s`}}/>)}</g>
+      <circle cx="146" cy="17" r="7" className="qv-tvs-moon"/><circle cx="149.5" cy="14.5" r="6" fill={from}/>
+      <path d="M120 98 h40 v-8 a4 4 0 0 0 -4 -4 h-28 a4 4 0 0 0 -4 4 z" className="qv-info-bed"/><rect x="125" y="80" width="12" height="6" rx="3" className="qv-info-pillow"/></g>}
+    {kind==='year'&&<g><path d="M121 38 q9 -3.5 18 0 v15 q-9 -3.5 -18 0 z M139 38 q9 -3.5 18 0 v15 q-9 -3.5 -18 0 z" className="qv-info-page"/><line x1="139" y1="38" x2="139" y2="53" className="qv-info-spine"/>
+      {[42,45.5,49].map(y=><g key={y}><line x1="124" y1={y} x2="136" y2={y-.6} className="qv-info-ink"/><line x1="142" y1={y-.6} x2={y===49?149:154} y2={y} className="qv-info-ink"/></g>)}
+      {[[143,15,8,'#ffd36b'],[156,27,4,'#ff8fb8']].map(([x,y,r,c])=><g key={String(x)} className="qv-info-burst" stroke={String(c)}>
+      {Array.from({length:10},(_,n)=><line key={n} x1={Number(x)+Number(r)*.35*Math.cos(n*Math.PI/5)} y1={Number(y)+Number(r)*.35*Math.sin(n*Math.PI/5)} x2={Number(x)+Number(r)*Math.cos(n*Math.PI/5)} y2={Number(y)+Number(r)*Math.sin(n*Math.PI/5)}/>)}</g>)}</g>}
+    {kind==='payday'&&<g><circle cx="145" cy="19" r="8" className="qv-info-pig"/><circle cx="151.5" cy="20" r="3" className="qv-info-snout"/><rect x="141" y="11.5" width="7" height="2" rx="1" className="qv-info-slot"/>
+      <rect x="139.5" y="25" width="2.5" height="4" rx="1" className="qv-info-snout"/><rect x="148" y="25" width="2.5" height="4" rx="1" className="qv-info-snout"/>
+      {[0,1,2,3].map(n=><ellipse key={n} cx="149" cy={62-n*4.5} rx="8" ry="3" className="qv-info-coin"/>)}</g>}
+    {kind==='pretet'&&<g>{[[130,16],[150,30]].map(([x,y])=><g key={x}><line x1={x} y1="0" x2={x} y2={y-8} className="qv-info-thread"/><ellipse cx={x} cy={y} rx="6" ry="8" className="qv-info-lantern"/>
+      <path d={`M${x-6} ${y} H${x+6}`} className="qv-info-band"/><rect x={x-1.5} y={y+8} width="3" height="4" className="qv-info-tassel"/></g>)}</g>}
+    {kind==='occasion'&&<g><rect x="124" y="38" width="24" height="17" rx="1.5" className="qv-info-box"/><rect x="121" y="32" width="30" height="6.5" rx="1.5" className="qv-info-lid"/><rect x="134.5" y="32" width="3" height="23" className="qv-info-ribbon"/>
+      <path d="M136 32 q-9 -9 -12 -1.5 q4 4 12 1.5 q8 2.5 12 -1.5 q-3 -7.5 -12 1.5" className="qv-info-bow"/>
+      {motif==='tree'&&<g><path d="M150 25 l6 -11 l6 11 z M151.5 18 l4.5 -8 l4.5 8 z" className="qv-info-tree"/><rect x="155" y="25" width="2" height="3" className="qv-info-trunk"/><circle cx="156" cy="9.5" r="1.4" className="qv-info-ribbon"/></g>}
+      {motif==='heart'&&<path d="M151 26 c-9 -6 -8 -13 -3.5 -13 c2 0 3 1.5 3.5 2.5 c.5 -1 1.5 -2.5 3.5 -2.5 c4.5 0 5.5 7 -3.5 13 z" className="qv-info-heart"/>}
+      {motif==='flower'&&<g>{[0,1,2,3,4].map(n=><circle key={n} cx={151+4*Math.cos(n*Math.PI*2/5-Math.PI/2)} cy={18+4*Math.sin(n*Math.PI*2/5-Math.PI/2)} r="2.8" className="qv-info-petal"/>)}<circle cx="151" cy="18" r="2" className="qv-info-ribbon"/></g>}
+      {motif==='moon'&&<circle cx="151" cy="17" r="7" className="qv-tvs-moon"/>}
+      {motif==='book'&&<path d="M143 14 q4 -2 8 0 v10 q-4 -2 -8 0 z M151 14 q4 -2 8 0 v10 q-4 -2 -8 0 z" className="qv-info-page"/>}
+      {motif==='balloon'&&<g><ellipse cx="151" cy="15" rx="5" ry="6" className="qv-info-heart"/><path d="M151 21 q-2 4 0 7" className="qv-info-string"/></g>}</g>}
+    {kind==='football'&&<g>{[0,1,2,3,4].map(n=><rect key={n} x={n*32} y="64" width="16" height="40" className="qv-info-stripe"/>)}
+      <line x1="150" y1="14" x2="150" y2="104" className="qv-info-mast"/><rect x="143" y="8" width="14" height="6" rx="1" className="qv-info-lamp"/>
+      <circle cx="136" cy="44" r="6" className="qv-info-ball"/><path d="M136 40.5 l2.6 1.9 l-1 3 h-3.2 l-1 -3 z" className="qv-info-patch"/></g>}
+    {kind==='gold'&&<g><circle cx="150" cy="17" r="7" className="qv-info-coin"/><circle cx="150" cy="17" r="4.5" className="qv-info-coinring"/>
+      {[[136,56],[150,56],[143,48]].map(([x,y])=><g key={`${x}-${y}`}><path d={`M${x-7} ${y} l2.5 -7 h9 l2.5 7 z`} className="qv-info-bar"/><path d={`M${x-3} ${y-5.5} h6`} className="qv-info-shine"/></g>)}</g>}
+    </g>
+  </svg>;
+}
+
+/** Màn hình một kênh thông tin; chạm để mở mục liên quan. */
+function InfoScreen({info}:{info:TvInfo}) {
+  const big=info.big;
+  return <div className="qv-tv-screen is-info" data-channel={info.id}><div className="qv-tv-glass">
+    <InfoScene kind={info.scene} warn={info.tone==='warn'} motif={info.motif}/>
+    <button type="button" className="qv-tv-open" onClick={info.onOpen} aria-label={info.label}>
+      {info.badge?<span className="qv-tv-tagrow"><span className="qv-tv-tag">{info.tag}</span><span className="qv-tv-badge">{info.badge}</span></span>:<span className="qv-tv-tag">{info.tag}</span>}
+      {'text' in big?<span className="qv-tv-headline">{big.text}</span>
+        :<span className="qv-tv-count">{big.pre&&<>{big.pre} </>}<b>{big.value}</b>{big.post&&<> <span>{big.post}</span></>}{big.dot&&<i className="qv-tv-level" style={{background:big.dot}}/>}</span>}
+      <span className="qv-tv-city">{info.line}</span>
+      {info.small&&<span className="qv-tv-range">{info.small}</span>}
+    </button>
+  </div></div>;
+}
+
 /** Màn hình tivi. Khung màn hình luôn giữ nguyên nên bấm Thử lại thì tiêu điểm chuyển về màn hình, không bị mất. */
 function TvScreen({state,bulletin,hour,onOpen,onRetry}:{state:TvState;bulletin:TvBulletin|null;hour:number;onOpen:()=>void;onRetry:()=>void}) {
   const screen=useRef<HTMLDivElement>(null),noise='qv-tv-noise-'+useId().replace(/:/g,'');
@@ -241,17 +311,17 @@ function TvNoise({onDone}:{onDone:()=>void}) {
     <canvas ref={canvas} width={200} height={130}/>
   </span>;
 }
-type TvChannel='weather'|'tet';
+type TvChannel=string;
 /** Tivi hai kênh: Bản tin thời tiết và Đếm ngày Tết. Vừa mở trang, khi màn hình có hình lần đầu, tivi bật lên như đèn hình đời cũ: hình bung ra
  * từ một vạch sáng. Lúc chuyển kênh (0,75 giây), hình kênh cũ mất màu rồi chìm vào nhiễu màu, hình kênh mới hiện đen trắng rồi màu về sau một
  * nhịp; hình kênh cũ là bản sao chỉ để nhìn đè lên, xong thì gỡ đi. Bản tin đã có thì cứ 8 giây tự chuyển kênh; bấm núm vặn (màn hình hẹp hoặc bức tường
  * không có chỗ cho núm vặn thì bấm núm nhỏ trên nóc tivi) để tự chuyển. Không tự chuyển khi bạn chọn giảm chuyển động, khi đang dùng bàn
  * phím trong tivi, khi rê chuột lên tivi hoặc khi trang đang ẩn. Chuyển bằng tay thì trình đọc màn hình đọc tên kênh mới. */
-function TvSet({weather,newYear,hour}:{weather:WallData['weather'];newYear:WallData['newYear'];hour:number}) {
-  const channels:TvChannel[]=newYear?['weather','tet']:['weather'],count=channels.length;
+function TvSet({weather,newYear,infos,hour}:{weather:WallData['weather'];newYear:WallData['newYear'];infos:WallData['channels'];hour:number}) {
+  const channels:TvChannel[]=[...(newYear?['weather','tet']:['weather']),...infos.map(info=>info.id)],count=channels.length;
   const [index,setIndex]=useState(0),[prev,setPrev]=useState(0),[cycle,setCycle]=useState(0),[tune,setTune]=useState(0),[settled,setSettled]=useState(0),[booted,setBooted]=useState(false),[held,setHeld]=useState(false),[hover,setHover]=useState(false),[said,setSaid]=useState('');
   const reduce=useReducedMotion(),at=index%count,channel=channels[at],stable=weather.state==='live'||weather.state==='old';
-  const nameOf=(item:TvChannel)=>item==='tet'?(newYear?.festive?'Mừng năm mới':'Đếm ngày Tết'):'Bản tin thời tiết';
+  const nameOf=(item:TvChannel)=>item==='tet'?(newYear?.festive?'Mừng năm mới':'Đếm ngày Tết'):item==='weather'?'Bản tin thời tiết':infos.find(info=>info.id===item)?.name??item;
   useEffect(()=>{
     if(reduce||held||hover||count<2||!stable)return;
     const timer=window.setTimeout(()=>{if(document.visibilityState==='visible'){setPrev(index%count);setIndex((index+1)%count);setTune(value=>value+1);}else setCycle(value=>value+1);},8000);
@@ -263,7 +333,7 @@ function TvSet({weather,newYear,hour}:{weather:WallData['weather'];newYear:WallD
   useEffect(()=>{if(!tuning)return;const timer=window.setTimeout(()=>setSettled(tune),1600);return()=>window.clearTimeout(timer);},[tuning,tune]);
   const turn=()=>{const to=(at+1)%count;setPrev(at);setIndex(to);setTune(value=>value+1);setSaid(`Kênh ${to+1}: ${nameOf(channels[to])}`);};
   const label=`Chuyển kênh. Đang xem ${nameOf(channel)}`;
-  const screenOf=(item:TvChannel)=>item==='tet'&&newYear?<TetScreen count={newYear}/>:<TvScreen state={weather.state} bulletin={weather.bulletin} hour={hour} onOpen={weather.onOpen} onRetry={weather.onRetry}/>;
+  const screenOf=(item:TvChannel)=>{const info=infos.find(row=>row.id===item);return info?<InfoScreen info={info}/>:item==='tet'&&newYear?<TetScreen count={newYear}/>:<TvScreen state={weather.state} bulletin={weather.bulletin} hour={hour} onOpen={weather.onOpen} onRetry={weather.onRetry}/>;};
   const dots=count>1?<span className="qv-tv-dots" aria-hidden="true">{channels.map((item,n)=><i key={item} data-on={n===at||undefined}/>)}</span>:null;
   const focusIn=(target:EventTarget)=>{try{return target instanceof HTMLElement&&target.matches(':focus-visible');}catch{return false;}};
   return <div className="qv-tv" data-state={weather.state} data-channel={channel} onFocus={event=>{if(focusIn(event.target))setHeld(true);}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setHeld(false);}} onPointerEnter={event=>{if(event.pointerType==='mouse')setHover(true);}} onPointerLeave={()=>setHover(false)}>
@@ -364,7 +434,7 @@ export function QuickWall({look,tet,data,onCustomize}:{look:QuickWallLook;tet:bo
     {look.top==='chalk'&&<ChalkBoard {...data.chalk}/>}
     <div className="qv-wall">
       {left}
-      <div className="qv-wall-mid">{look.center==='window'?<ClotheslineWindow weather={data.weather}/>:<TvSet weather={data.weather} newYear={data.newYear} hour={data.hour}/>}{tet&&<MaiBranch/>}</div>
+      <div className="qv-wall-mid">{look.center==='window'?<ClotheslineWindow weather={data.weather}/>:<TvSet weather={data.weather} newYear={data.newYear} infos={data.channels} hour={data.hour}/>}{tet&&<MaiBranch/>}</div>
       <TearCalendar date={data.date} lunar={look.lunar} tet={tet} note={look.left==='zodiac'?`${sync.top} ${sync.bottom}`.trim():''}/>
     </div>
   </div>;

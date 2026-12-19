@@ -12,6 +12,8 @@ import {findAppQuickAction} from '../lib/app-quick-actions';
 import {DESK_RING} from '../lib/desk-ring';
 import {QuickWall,type TvBulletin,type TvState,type WallData} from './quick-wall';
 import {QuickWallCustomize} from './quick-wall-custom';
+import {useTvChannels} from './quick-tv-channels';
+import {dayRhythm} from '../lib/day-rhythm.mjs';
 import {chalkMenu,dayCanChi,dryingHint,lunarShort,quickWallChange,radioScript,readQuickWall,tetCountdown,tetDayName,tetShown,type QuickWallLook} from '../lib/quick-wall';
 import {QuickViewCustomize} from './quick-view-custom';
 import {useLifeSpace} from './use-life-space';
@@ -286,12 +288,15 @@ export function TodayView(props:Props) {
   const showAttention=()=>{setFilter('all');setAllAttention(false);const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.getElementById('qv-attention-title')?.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});};
   const timed=attention.filter(item=>item.days===0&&/^\d{2}:\d{2}$/.test(item.when)).map(item=>({title:item.title,time:item.when}));
   const tetCount=tetCountdown(today);
+  // Bản thử 10 kênh tivi: các kênh thông tin chạy sau Bản tin thời tiết và Đếm ngày Tết.
+  const tvChannels=useTvChannels({today,hour:clockHour,minute:clockMinute,weather:w,rhythm:dayRhythm(life.values.diary.rhythm).settings,open:(id,view)=>finish(()=>props.onOpen(id,view)),utilities:()=>finish(props.onUtilities)});
   const wallData:WallData={
     hour:clockHour,minute:clockMinute,
     sync:{top:clockTop,bottom:clockBottom,label:clockLabel,onOpen:()=>{finish(()=>{props.onClose();void account.navigate(account.isMember?'account':'login');});}},
     weather:{state:tvState,bulletin,hint:w?dryingHint(w):null,onOpen:()=>finish(props.onUtilities),onRetry:()=>{setSlowWeather(true);void reloadWeather();},onLaundry:()=>finish(()=>props.onOpen('laundry'))},
     date:{month:'Tháng '+monthNumber,day:dayOfMonth,monthNumber,weekday,lunar:lunarShort(today),canChi:dayCanChi(today),tet:tetDayName(today),onOpen:()=>finish(()=>props.onOpen('calendar'))},
     newYear:tetCount?{...tetCount,onOpen:()=>finish(()=>props.onOpen('calendar'))}:null,
+    channels:tvChannels,
     counts:{late:byFilter.late.length,now:byFilter.now.length,soon:byFilter.soon.length,onOpen:showAttention},
     radio:{script:radioScript({date:`${weekday.toLocaleLowerCase('vi')}, ngày ${dayOfMonth} tháng ${monthNumber}`,weather:bulletin,late:byFilter.late.length,now:byFilter.now.length,soon:byFilter.soon.length,next:attention[0]?{title:attention[0].title,when:attention[0].when}:null,timed}),onNote:setRefreshMessage},
     shelf:{apps:props.quickApps,onOpen:id=>finish(()=>props.onOpen(id)),onAll:()=>finish(props.onLibrary)},
