@@ -107,7 +107,8 @@ import {reliefDestination} from '../lib/day-relief-destinations';
 import type {BuyingLaunch} from '../lib/buying-handoff';
 import {writingSeedForOwner,type WritingSeed} from '../lib/writing-handoff';
 import { applyTaskAction, isActionable, localDay, type PersonalTask } from "../lib/task-board";
-import { paperNoteHasContent, paperNoteSummary, paperNoteText, validPaperNote } from '../lib/paper-note.mjs';
+import { emptyPaperNote, paperNoteHasContent, paperNoteSummary, paperNoteText, validPaperNote } from '../lib/paper-note.mjs';
+import { PaperNoteDialog } from '../components/paper-note';
 import type { PaperNote } from '../lib/paper-note-types';
 import {useCmsExploreGuides} from "../components/use-cms-explore-guides";
 import {cmsListed} from "../lib/cms-guide-presentation";
@@ -452,6 +453,10 @@ const miniAppIcons = {
 const miniApps: MiniApp[] = MINI_APP_DIRECTORY.map(app => ({...app, keywords: [...app.keywords], Icon: miniAppIcons[app.id]}));
 
 const appById = Object.fromEntries(miniApps.map((app) => [app.id, app])) as Record<MiniAppId, MiniApp>;
+/** Bộ nhanh mặc định: Hôm nay, Việc, Ví, Cò Vàng (tối đa 4). Ai còn giữ nguyên bộ mặc định cũ (Hôm nay, Sự Cố, Cò Vàng) thì được chuyển sang bộ mới;
+ * bộ đã tự chọn khác đi thì giữ nguyên. */
+const DEFAULT_QUICK_FAVORITES: MiniAppId[] = ["today", "tasks", "money", "coach"];
+const OLD_DEFAULT_QUICK_FAVORITES = "today,incident,coach";
 
 const appLibraryGroups = APP_LIBRARY_GROUPS satisfies readonly LibraryGroup<MiniAppId>[];
 
@@ -1293,7 +1298,7 @@ function HomePage() {
   }
   const [quickActionApp, setQuickActionApp] = useState<MiniAppId | null>(null);
   const [launcherView,setLauncherView]=useState<(QuickViewLaunch&{app:MiniAppId;owner:string})|null>(null);
-  const [quickFavorites, setQuickFavorites] = useState<MiniAppId[]>(["today", "incident", "coach"]);
+  const [quickFavorites, setQuickFavorites] = useState<MiniAppId[]>(DEFAULT_QUICK_FAVORITES);
   const [notificationRead, setNotificationRead] = useState<string[]>([]);
   const [notificationDismissed, setNotificationDismissed] = useState<string[]>([]);
   const [widgetIndex, setWidgetIndex] = useState(0);
@@ -1434,9 +1439,9 @@ function HomePage() {
     if(hydrated&&activeApp&&!isLocked&&!screenLock.flow&&!menuOpen&&!overlay&&source)return watchRecentScreen(source,rememberCurrentScreen);
   },[hydrated,activeApp,navigationOwner,isLocked,screenLock.flow,menuOpen,overlay,rememberCurrentScreen]);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
-  const [captureDraft, setCaptureDraft] = useState("");
   const [quickCaptures, setQuickCaptures] = useState<QuickCapture[]>([]);
-  const [lockCaptureOpen, setLockCaptureOpen] = useState(false);
+  // Ghi chú ý tưởng (giấy vàng) thay cho bảng Ghi nhanh cũ: mọi nút Ghi nhanh trong app mở cùng một tờ giấy và cùng bản nháp.
+  const [ideaOpen, setIdeaOpen] = useState(false), [ideaDraft, setIdeaDraft] = useState<PaperNote>(emptyPaperNote), [ideaSource, setIdeaSource] = useState("Tiện ích");
   const [profileEditorOpen, setProfileEditorOpen] = useState(false);
   const profileAppearance = account.appearance;
   const { avatar: profileAvatar, frame: profileFrame } = profileAppearance;
@@ -1517,7 +1522,7 @@ function HomePage() {
     let savedDayMode: DayMode = "Ổn";
     let savedCalendarChecks: string[] = [];
     let savedCustomReminders: string[] = [];
-    let savedQuickFavorites: MiniAppId[] = ["today", "incident", "coach"];
+    let savedQuickFavorites: MiniAppId[] = DEFAULT_QUICK_FAVORITES;
     let savedNotificationRead: string[] = [];
     let savedNotificationDismissed: string[] = [];
     let savedPackChecks: Record<PackMode, string[]> = { "Sáng mai": ["Chìa khóa"], "Công tác": [], "Du lịch": [] };
@@ -1545,7 +1550,7 @@ function HomePage() {
       const favorites = appStorage.getItem("ttl-os-quick-favorites");
       if (favorites) {
         const parsed = JSON.parse(favorites) as MiniAppId[];
-        savedQuickFavorites = parsed.filter((id) => Boolean(appById[id])).slice(0, 4);
+        savedQuickFavorites = parsed.join(",") === OLD_DEFAULT_QUICK_FAVORITES ? DEFAULT_QUICK_FAVORITES : parsed.filter((id) => Boolean(appById[id])).slice(0, 4);
       }
       const readNotifications = appStorage.getItem("ttl-os-notification-read");
       if (readNotifications) savedNotificationRead = JSON.parse(readNotifications);
@@ -1742,7 +1747,7 @@ function HomePage() {
       }
       if (event.key === "Escape") {
         if (profileEditorOpen) setProfileEditorOpen(false);
-        else if (lockCaptureOpen) setLockCaptureOpen(false);
+        else if (ideaOpen) setIdeaOpen(false);
         else if (quickActionApp) setQuickActionApp(null);
         else if (homeAppsOpen) setHomeAppsOpen(false);
         else if (widgetGalleryOpen) setWidgetGalleryOpen(false);
@@ -1761,7 +1766,7 @@ function HomePage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [account.accountScreen, activeApp, menuOpen, closePersonalView, homeEditing, homeAppsOpen, helpOpen, incidentSearchOpen, isLocked, islandOpen, lockCaptureOpen, overlay, profileEditorOpen, quickActionApp, onboardingOpen, screenLock.flow, taskSheet, widgetGalleryOpen]);
+  }, [account.accountScreen, activeApp, menuOpen, closePersonalView, homeEditing, homeAppsOpen, helpOpen, incidentSearchOpen, isLocked, islandOpen, ideaOpen, overlay, profileEditorOpen, quickActionApp, onboardingOpen, screenLock.flow, taskSheet, widgetGalleryOpen]);
 
   useEffect(()=>{setIncidentSearchOpen(false);},[navigationOwner,activeApp,incidentScreen.kind,overlay,menuOpen,isLocked,screenLock.flow,account.accountScreen,onboardingOpen]);
   const handledQuickIntent=useRef<number|null>(null);
@@ -2037,7 +2042,7 @@ function HomePage() {
     setWidgetGalleryOpen(false);
     setHomeAppsOpen(false);
     setTaskSheet(null);
-    setLockCaptureOpen(false);
+    setIdeaOpen(false);
     setProfileEditorOpen(false);
     setOnboardingOpen(false);
   };
@@ -2214,14 +2219,7 @@ function HomePage() {
     const next=[{ id: `capture-${createRecordId()}`, text: value, createdAt, promoted: false, done: false }, ...quickCaptures];
     if(next.length>1000||JSON.stringify(next).length>140000){setToast("Khay việc đã đầy. Hãy xuất và dọn dữ liệu trước khi thêm.");return false;}
     setQuickCaptures(next);
-    setCaptureDraft("");
     return true;
-  };
-
-  const saveLockCapture = () => {
-    if (!storeQuickCapture(captureDraft)) return;
-    setLockCaptureOpen(false);
-    setToast("Đã cất lại. Chưa tạo lời nhắc nào.");
   };
 
   const promoteCapture = (id: string) => {
@@ -2369,7 +2367,7 @@ function HomePage() {
   const handleSystemBack = (modalOpen:boolean) => {
     if(isLocked||screenLock.flow||onboardingOpen)return;
     if(profileEditorOpen)setProfileEditorOpen(false);
-    else if(lockCaptureOpen)setLockCaptureOpen(false);
+    else if(ideaOpen)setIdeaOpen(false);
     else if(quickActionApp)setQuickActionApp(null);
     else if(homeAppsOpen)setHomeAppsOpen(false);
     else if(widgetGalleryOpen)setWidgetGalleryOpen(false);
@@ -2637,11 +2635,12 @@ function HomePage() {
     if(!hydrated||!appStorage.setItem("ttl-os-quick-captures",JSON.stringify(items)))return false;
     setQuickCaptures(items);setTaskReceipt([]);setNow(new Date());return true;
   };
-  const saveWidgetIdea = (paper:PaperNote) => {
+  const openIdea = (source:string) => { setIdeaSource(source); setIdeaOpen(true); };
+  const saveWidgetIdea = (paper:PaperNote, source="Tiện ích") => {
     if(!validPaperNote(paper)||!paperNoteHasContent(paper)||quickCaptures.length>=1000)return false;
     const text=paperNoteSummary(paper);
     const createdAt=new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"}).format(now);
-    const item:PersonalTask={id:`idea-${createRecordId()}`,text,notes:paperNoteText(paper).slice(0,1000),paper,createdAt,promoted:false,done:false,kind:"idea",source:"Tiện ích"};
+    const item:PersonalTask={id:`idea-${createRecordId()}`,text,notes:paperNoteText(paper).slice(0,1000),paper,createdAt,promoted:false,done:false,kind:"idea",source};
     const next=[item,...quickCaptures];
     if(JSON.stringify(next).length>140000)return false;
     return saveQuickTasks(next);
@@ -2696,7 +2695,7 @@ function HomePage() {
         <section className="drive-marquee" aria-label="Tình huống mở nhanh"><div>{["phòng trọ có chuyện", "việc nhà dồn cục", "mai cần mang gì", "ở ghép khó nói", "đừng mua vội", "mưa lớn cần chuẩn bị"].map((item) => <button key={item} onClick={() => { setSearchQuery(item); setOverlay("spotlight"); }}>{item}<span>·</span></button>)}</div></section>
         <section className="app-grid home-tool-grid" aria-label="Công cụ đời sống">{(["today", "tasks", "coach", "explore", "calendar", "pack", "pausebuy", "roommate"] as MiniAppId[]).map((id) => <AppIconButton key={id} app={appById[id]} onOpen={openMiniApp} onQuickActions={setQuickActionApp} />)}</section>
         </HomeChecklist>,
-        <HomeUtilities key={`utilities:${account.session.account?.id||'guest'}`} active={homePage===2&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} now={now} ideas={quickCaptures} onSaveIdea={saveWidgetIdea} musicLaunch={assistantMusicLaunch} onOpen={openMiniApp} onMeal={view=>openMiniApp("meal",undefined,view)}/>
+        <HomeUtilities key={`utilities:${account.session.account?.id||'guest'}`} active={homePage===2&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} now={now} ideas={quickCaptures} ideaDraft={ideaDraft} onIdea={() => openIdea("Tiện ích")} musicLaunch={assistantMusicLaunch} onOpen={openMiniApp} onMeal={view=>openMiniApp("meal",undefined,view)}/>
         ]}
       </HomePages>
     </div>
@@ -2704,9 +2703,9 @@ function HomePage() {
 
   const renderCaptureTray = (variant: "today" | "tasks" | "glance") => (
     <section className={`capture-tray capture-tray-${variant}`}>
-      <header><div><span>KHAY VIỆC RIÊNG · {account.isMember ? "TÀI KHOẢN" : "THIẾT BỊ"}</span><strong>{pendingQuickCaptures.length ? `${pendingQuickCaptures.length} điều đã cất` : "Đầu óc đang có chỗ trống"}</strong></div><button onClick={() => { setCaptureDraft(""); setLockCaptureOpen(true); }} aria-label="Ghi nhanh một điều"><Plus size={17} /></button></header>
+      <header><div><span>KHAY VIỆC RIÊNG · {account.isMember ? "TÀI KHOẢN" : "THIẾT BỊ"}</span><strong>{pendingQuickCaptures.length ? `${pendingQuickCaptures.length} điều đã cất` : "Đầu óc đang có chỗ trống"}</strong></div><button onClick={() => openIdea("Khay việc")} aria-label="Ghi nhanh một điều"><Plus size={17} /></button></header>
       {variant==="tasks"&&taskReceipt.length>0&&<div className="life-undo"><span>Đã thêm {taskReceipt.length} việc</span><button onClick={()=>{setQuickCaptures(current=>current.filter(i=>!taskReceipt.includes(i.id)));setTaskReceipt([]);setToast("Đã hoàn tác thêm việc.");}}>Hoàn tác</button></div>}
-      {pendingQuickCaptures.length ? <div>{pendingQuickCaptures.slice(0, variant === "tasks" ? pendingQuickCaptures.length : 3).map((item) => <article key={item.id}><button className={`capture-check ${item.promoted ? "promoted" : ""}`} onClick={() => item.promoted ? toggleCaptureDone(item.id) : promoteCapture(item.id)} aria-label={item.promoted ? `Hoàn thành ${item.text}` : `Đưa ${item.text} vào Việc`}>{item.promoted ? <Check size={15} /> : <Plus size={15} />}</button><div><strong>{item.text}</strong><small>{item.createdAt} · {item.promoted ? "Đã đưa vào Việc · chưa có hạn" : "Chưa phải nhiệm vụ"}</small></div>{item.promoted && <button className="capture-done" onClick={() => toggleCaptureDone(item.id)}>Xong</button>}</article>)}</div> : <button className="capture-empty" onClick={() => setLockCaptureOpen(true)}><FileText size={19} /><span>Ghi lộn xộn cũng được. App chưa biến nó thành nhiệm vụ.</span></button>}
+      {pendingQuickCaptures.length ? <div>{pendingQuickCaptures.slice(0, variant === "tasks" ? pendingQuickCaptures.length : 3).map((item) => <article key={item.id}><button className={`capture-check ${item.promoted ? "promoted" : ""}`} onClick={() => item.promoted ? toggleCaptureDone(item.id) : promoteCapture(item.id)} aria-label={item.promoted ? `Hoàn thành ${item.text}` : `Đưa ${item.text} vào Việc`}>{item.promoted ? <Check size={15} /> : <Plus size={15} />}</button><div><strong>{item.text}</strong><small>{item.createdAt} · {item.promoted ? "Đã đưa vào Việc · chưa có hạn" : "Chưa phải nhiệm vụ"}</small></div>{item.promoted && <button className="capture-done" onClick={() => toggleCaptureDone(item.id)}>Xong</button>}</article>)}</div> : <button className="capture-empty" onClick={() => openIdea("Khay việc")}><FileText size={19} /><span>Ghi lộn xộn cũng được. App chưa biến nó thành nhiệm vụ.</span></button>}
     </section>
   );
 
@@ -2744,7 +2743,7 @@ function HomePage() {
       if(target==='incident'&&variant==='rent'){const incident=incidentById.rent;if(incident)openIncidentPlaybook(incident);return;}
       if(appById[target as MiniAppId])openMiniApp(target as MiniAppId,target==='money'?variant||'budget':undefined,undefined,undefined,target==='message'&&variant?{writing:{scenario:variant,draft,source:'Hồ sơ chỗ ở bạn đã chọn'}}:undefined);
     }}/>;
-    if (["today","calendar","journal"].includes(id)) return <DayWorkspace onOpenHousing={target=>openMiniApp('moving',undefined,undefined,undefined,{housing:target,movingView:target.kind==='session'?'handover':'rooms'})} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`${id}:${account.session.account?.id||'guest'}`} initialReminder={reminderLaunch} onLaunchHandled={()=>setReminderLaunch(null)} initialReminderDraft={reminderDraftLaunch} onDraftHandled={()=>setReminderDraftLaunch(null)} onNavigate={openMiniApp} initial={id==="calendar"?"reminders":id==="journal"?"journal":"light"} items={quickCaptures} onChange={saveQuickTasks} onOpenTasks={()=>openMiniApp("tasks")} onCapture={()=>{setCaptureDraft("");setLockCaptureOpen(true);}} notify={setToast} now={now} ready={hydrated&&clockReady} timeBudget={actionProfile.timeBudget} focusArea={actionProfile.focusArea} supportStyle={actionProfile.supportStyle} onProfile={()=>setProfileEditorOpen(true)} useHistory={actionProfile.historyEnabled} energy={dayMode==="Mềm"?'low':dayMode==="Bùng"?'high':'medium'} onEnergy={value=>chooseDayMode(value==='low'?"Mềm":value==='high'?"Bùng":"Ổn")} onOpenAction={action=>{
+    if (["today","calendar","journal"].includes(id)) return <DayWorkspace onOpenHousing={target=>openMiniApp('moving',undefined,undefined,undefined,{housing:target,movingView:target.kind==='session'?'handover':'rooms'})} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`${id}:${account.session.account?.id||'guest'}`} initialReminder={reminderLaunch} onLaunchHandled={()=>setReminderLaunch(null)} initialReminderDraft={reminderDraftLaunch} onDraftHandled={()=>setReminderDraftLaunch(null)} onNavigate={openMiniApp} initial={id==="calendar"?"reminders":id==="journal"?"journal":"light"} items={quickCaptures} onChange={saveQuickTasks} onOpenTasks={()=>openMiniApp("tasks")} onCapture={()=>openIdea("Hôm nay")} notify={setToast} now={now} ready={hydrated&&clockReady} timeBudget={actionProfile.timeBudget} focusArea={actionProfile.focusArea} supportStyle={actionProfile.supportStyle} onProfile={()=>setProfileEditorOpen(true)} useHistory={actionProfile.historyEnabled} energy={dayMode==="Mềm"?'low':dayMode==="Bùng"?'high':'medium'} onEnergy={value=>chooseDayMode(value==='low'?"Mềm":value==='high'?"Bùng":"Ổn")} onOpenAction={action=>{
       if(action.kind==='checklist'||action.kind==='survey-step')openChecklist(action.recordId,action.checklistRunId);
       else if(action.kind==='task')openMiniApp("tasks",undefined,undefined,undefined,{taskId:action.recordId});
       else if(action.kind==='reminder')openMiniApp("calendar",undefined,undefined,undefined,{reminderId:action.recordId});
@@ -2849,7 +2848,7 @@ function HomePage() {
       if(appById[target as MiniAppId])openMiniApp(target as MiniAppId,target==='money'?variant||'budget':undefined,undefined,target==='homecare'?variant:undefined,target==='message'&&variant?{writing:{scenario:variant,source:'Mẫu bạn chọn từ Cẩm nang',...(variant==='decline'?{draft:'Mình không cho mượn khoản hoặc món đồ này được. Mong bạn tìm phương án khác.'}:{})}}:undefined);
     }}/>}/>;
 
-    return <PrivateProfile onOpenModelTool={destination=>openMiniApp(destination.app,undefined,destination.app==='meal'?'home':undefined,undefined,{profileModel:destination.model,...(destination.app==='clothing'?{clothingView:'home' as const}:{})})} key={`profile:${navigationOwner}`} initialTab={profileTabSession.current?.owner===navigationOwner?profileTabSession.current.tab:undefined} onTabChange={tab=>{profileTabSession.current={owner:navigationOwner,tab};}} onOpenCommunity={launch=>openMiniApp("explore",undefined,undefined,undefined,{explore:launch})} collectionSession={collectionSession.current?.owner===navigationOwner?collectionSession.current.value:undefined} onCollectionSession={value=>{collectionSession.current={owner:navigationOwner,value};}} allTasks={quickCaptures} onTasks={saveQuickTasks} onOpenCollectionSource={openCollectionSource} onBackChange={registerProfileBack} captures={quickCaptures.filter(item=>!item.deletedAt)} completedTasks={[...tasks.filter(task => completed.includes(task.id)), ...quickCaptures.filter(item => item.done && !item.deletedAt).map(item => ({ id: item.id, title: item.text }))]} focusArea={actionProfile.focusArea} timeBudget={actionProfile.timeBudget} supportStyle={actionProfile.supportStyle} onCapture={() => { setCaptureDraft(""); setLockCaptureOpen(true); }} onPreferences={() => setProfileEditorOpen(true)} onOpenTasks={() => openMiniApp("tasks")} onSaved={()=>openUtilityMenu("saved","profile")} notify={setToast} />;
+    return <PrivateProfile onOpenModelTool={destination=>openMiniApp(destination.app,undefined,destination.app==='meal'?'home':undefined,undefined,{profileModel:destination.model,...(destination.app==='clothing'?{clothingView:'home' as const}:{})})} key={`profile:${navigationOwner}`} initialTab={profileTabSession.current?.owner===navigationOwner?profileTabSession.current.tab:undefined} onTabChange={tab=>{profileTabSession.current={owner:navigationOwner,tab};}} onOpenCommunity={launch=>openMiniApp("explore",undefined,undefined,undefined,{explore:launch})} collectionSession={collectionSession.current?.owner===navigationOwner?collectionSession.current.value:undefined} onCollectionSession={value=>{collectionSession.current={owner:navigationOwner,value};}} allTasks={quickCaptures} onTasks={saveQuickTasks} onOpenCollectionSource={openCollectionSource} onBackChange={registerProfileBack} captures={quickCaptures.filter(item=>!item.deletedAt)} completedTasks={[...tasks.filter(task => completed.includes(task.id)), ...quickCaptures.filter(item => item.done && !item.deletedAt).map(item => ({ id: item.id, title: item.text }))]} focusArea={actionProfile.focusArea} timeBudget={actionProfile.timeBudget} supportStyle={actionProfile.supportStyle} onCapture={() => openIdea("Hồ sơ")} onPreferences={() => setProfileEditorOpen(true)} onOpenTasks={() => openMiniApp("tasks")} onSaved={()=>openUtilityMenu("saved","profile")} notify={setToast} />;
 
   };
 
@@ -2869,7 +2868,7 @@ function HomePage() {
     <div className="mini-app-scroll"><PersonalMenu renderAppIcon={id=>{const app=appById[id as MiniAppId];return id==='checklist'?<AppGlyph app={{id,tone:'mint',Icon:ListChecks}} size="small"/>:app?<AppGlyph app={app} size="small"/>:null;}} view={personalView} onView={setPersonalView} entries={[...personalEntries,...listedExploreGuides.map(g=>({id:`life:${g.id}`,title:g.title,note:g.done,kind:"Hướng dẫn" as const,Icon:BookOpen,tone:"blue"}))]} guides={[...incidents,...listedExploreGuides.map(g=>({id:g.id,title:g.title,category:g.category,first:g.summary.join(" "),avoid:g.caution,steps:g.steps,light:g.light,done:g.done}))]} savedIds={[...savedIds,...life.values.guides.saved.map(id=>`life:${id}`)]} onToggleSaved={id=>{if(id.startsWith("life:")){if(!life.ready||life.conflicts.guides)return false;const key=id.slice(5),reading=life.values.guides;return life.set("guides",{...reading,saved:reading.saved.includes(key)?reading.saved.filter(v=>v!==key):[...reading.saved,key],updatedAt:Date.now()});}return toggleSaved(id);}} savedReady={savedReady} savedError={savedError} onOpenCollections={id=>openCollection(id||null)} onOpenSavedSource={openCollectionSource} onOpenSavedExplore={postId=>openMiniApp("explore",undefined,undefined,undefined,{explore:{filter:"saved",...(postId?{postId}:{})}})}
       onOpenEntry={(id) => { const [kind, value] = id.split(":"); if(kind==="life"){setGuideSelection(value);openMiniApp("explore");}else if (kind === "app" && appById[value as MiniAppId]) openMiniApp(value as MiniAppId); else { const guide = incidents.find(item => item.id === value); if (guide) openIncidentPlaybook(guide); } }}
       appearance={appearanceMode} onAppearance={chooseAppearance} onEditProfile={() => setProfileEditorOpen(true)} onOnboarding={startOnboarding} onNotifications={() => setOverlay("notifications")}
-      onCapture={() => { setMenuOpen(false); setCaptureDraft(""); setLockCaptureOpen(true); }} onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
+      onCapture={() => { setMenuOpen(false); openIdea("Menu"); }} onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
       onAppLibrary={() => { setMenuOpen(false); setOverlay("library"); }} onIncident={() => openMiniApp("incident")}
       onRecent={() => { setMenuOpen(false); openRecentApps(); }} onCustomize={() => { setMenuOpen(false); setWidgetGalleryOpen(true); }}
       onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>requestHealthExit(()=>{setMenuOpen(false);setActiveApp(null);setHomePage(1);})} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }}
@@ -2891,7 +2890,7 @@ function HomePage() {
         roommate:{value:String(roommateAgreements.length),label:"quy ước đã chọn",detail:"Các thoả thuận cho không gian chung"},
       }} quickApps={quickFavorites.map(id=>({id,name:appById[id].shortTitle,icon:<AppGlyph app={appById[id]} size="small"/>}))}
       onClose={()=>setOverlay(null)} onNotifications={()=>setOverlay("notifications")} onLibrary={()=>setOverlay("library")}
-      onCapture={()=>{setOverlay(null);setCaptureDraft("");setLockCaptureOpen(true);}}
+      onCapture={()=>{setOverlay(null);openIdea("Xem nhanh");}}
       onUtilities={()=>requestHealthExit(()=>{commitActiveApp(null);setMenuOpen(false);setOverlay(null);setHomePage(2);})}
       onOpen={(id,view)=>{if(view&&openLifeLink(id,view))return;if(appById[id as MiniAppId])openMiniApp(id as MiniAppId,id==='money'?view:undefined,id==='meal'?view as MealView:undefined);}}
       onTask={id=>openMiniApp("tasks",undefined,undefined,undefined,{taskId:id})}
@@ -2907,7 +2906,7 @@ function HomePage() {
         onFocusSound={chooseFocusSound} onToggleFocus={toggleFocusTimer} onOpenFocus={() => openMiniApp("focus")}
         nextTask={nextPendingTask?.title ?? "Mọi việc đã xong"} nextReminder={pendingReminder?.title ?? "Không có mốc sắp tới"}
         onShortcut={(shortcut) => {
-          if (shortcut === "capture") { setOverlay(null); setCaptureDraft(""); setLockCaptureOpen(true); }
+          if (shortcut === "capture") { setOverlay(null); openIdea("Trung tâm điều khiển"); }
           else if (shortcut === "saved") openUtilityMenu("saved");
           else { openMiniApp(shortcut); }
         }}
@@ -3061,7 +3060,7 @@ function HomePage() {
         {!isLocked && !screenLock.flow && !account.accountScreen && !onboardingOpen && !overlay && !menuOpen && activeApp==='incident' && incidentScreen.kind==='list' && incidentSearchOpen && <IncidentSearchDialog key={navigationOwner} tickets={incidentTickets} onClose={()=>setIncidentSearchOpen(false)} onIncident={(incident,tab,branchId,guideTarget)=>{setIncidentSearchOpen(false);openIncidentPlaybook(incident,tab,branchId,guideTarget);}} onTool={tool=>{setIncidentSearchOpen(false);if(tool.target.kind==='help')setHelpOpen(true);else if(tool.target.kind==='app')openMiniApp(tool.target.app);}}/>}
         {!isLocked && !screenLock.flow && helpOpen && <HelpDirectory onClose={()=>setHelpOpen(false)}/>}
         {!isLocked && !screenLock.flow && widgetGalleryOpen && <div className="sheet-backdrop widget-gallery-backdrop" onClick={() => setWidgetGalleryOpen(false)}><section className="ios-sheet widget-gallery-sheet" role="dialog" aria-modal="true" aria-label="Thư viện widget" onClick={(event) => event.stopPropagation()}><span className="sheet-grabber" /><header><div className="sheet-icon tone-violet"><Settings2 size={24} /></div><div><span>THẺ MÀN HÌNH CHÍNH</span><h2>Tùy chỉnh Màn hình chính</h2></div><button onClick={() => setWidgetGalleryOpen(false)}><X size={19} /></button></header><section className="widget-gallery-hero"><div><span>GÓC NHÌN ĐỜI SỐNG</span><h3>Xem gọn điều cần, mở đúng nơi.</h3><p>{activeWidgets.length}/{widgetCatalog.length} thẻ đang ở trên màn hình chính.</p></div><div className="widget-gallery-orbit"><i /><i /><i /><strong>{activeWidgets.length}</strong></div></section><div className="widget-gallery-list">{widgetCatalog.map((item) => { const enabled = activeWidgets.includes(item.id); return <article key={item.id}><span className={`tone-${item.tone}`}><item.Icon size={20} /></span><div><strong>{item.title}</strong><small>{item.note}</small></div>{enabled && <button className="widget-front-action" onClick={() => moveWidgetToFront(item.id)}>Lên đầu</button>}<button className={`widget-toggle-action ${enabled ? "enabled" : ""}`} onClick={() => toggleWidget(item.id)} aria-label={enabled ? `Ẩn ${item.title}` : `Thêm ${item.title}`}>{enabled ? <Check size={17} /> : <Plus size={17} />}</button></article>; })}</div><div className="sheet-actions"><button onClick={() => setActiveWidgets(defaultHomeWidgets)}>Khôi phục</button><button className="primary" onClick={() => { setWidgetGalleryOpen(false); setHomeEditing(false); setToast("Đã lưu Màn hình chính"); }}>Xong</button></div></section></div>}
-        {!isLocked && !screenLock.flow && lockCaptureOpen && <div className="sheet-backdrop capture-backdrop" onClick={() => setLockCaptureOpen(false)}><section className="ios-sheet capture-sheet" role="dialog" aria-modal="true" aria-label="Ghi nhanh vào Khay việc riêng" onClick={(event) => event.stopPropagation()}><span className="sheet-grabber" /><header><div className="sheet-icon tone-blue"><FileText size={24} /></div><div><span>QUICK CAPTURE · RIÊNG TƯ</span><h2>Ghi điều cần nhớ</h2></div><button onClick={() => setLockCaptureOpen(false)}><X size={19} /></button></header><p className="capture-sheet-intro">Ghi lộn xộn cũng được. Mục này chưa có hạn và chưa được tính là việc chưa xong.</p><label className="capture-sheet-editor"><textarea autoFocus maxLength={500} value={captureDraft} onChange={(event) => setCaptureDraft(event.target.value)} placeholder="Điều đang chiếm chỗ trong đầu…" /><span>{captureDraft.length}/500</span></label><section className="capture-sheet-privacy"><LockKeyhole size={18} /><div><strong>{storageLabel}</strong><small>Không tự tạo lời nhắc hoặc gửi nội dung lên thông báo.</small></div></section><div className="sheet-actions"><button onClick={() => setLockCaptureOpen(false)}>Để sau</button><button className="primary" onClick={saveLockCapture}>Cất lại</button></div></section></div>}
+        {!isLocked && !screenLock.flow && ideaOpen && <PaperNoteDialog value={ideaDraft} onChange={setIdeaDraft} onClose={() => setIdeaOpen(false)} onSave={note => hydrated && clockReady && saveWidgetIdea(note, ideaSource)} onSaved={() => { setIdeaDraft(emptyPaperNote()); setIdeaOpen(false); setToast("Đã lưu ý tưởng vào Ghi chú."); }} />}
         {!isLocked && !screenLock.flow && profileEditorOpen && <div className="sheet-backdrop profile-editor-backdrop" onClick={() => setProfileEditorOpen(false)}><section className="ios-sheet profile-editor-sheet" role="dialog" aria-modal="true" aria-label="Sửa Hồ sơ hành động" onClick={(event) => event.stopPropagation()}><span className="sheet-grabber" /><header><div className="sheet-icon tone-violet"><Settings2 size={24} /></div><div><span>HỒ SƠ HÀNH ĐỘNG</span><h2>App đang dựa vào điều gì?</h2></div><button onClick={() => setProfileEditorOpen(false)}><X size={19} /></button></header><p className="profile-editor-intro">Đây là lựa chọn hỗ trợ, không phải bài kiểm tra tính cách. Bạn có thể bỏ bất kỳ mục nào.</p><section className="profile-editor-group"><span>ĐANG MUỐN LO</span><div>{["Việc sinh hoạt", "Chuẩn bị & soạn đồ", "Ra quyết định", "Việc đang chiếm chỗ trong đầu", "Không muốn lưu"].map((item) => <button key={item} className={actionProfile.focusArea === item ? "active" : ""} onClick={() => setActionProfile((current) => ({ ...current, focusArea: item }))}>{item}{actionProfile.focusArea === item && <Check size={15} />}</button>)}</div></section><section className="profile-editor-group"><span>THỜI GIAN THƯỜNG PHÙ HỢP</span><div>{["2 phút", "5 phút", "10 phút", "15+ phút", "Không muốn lưu"].map((item) => <button key={item} className={actionProfile.timeBudget === item ? "active" : ""} onClick={() => setActionProfile((current) => ({ ...current, timeBudget: item }))}>{item}{actionProfile.timeBudget === item && <Check size={15} />}</button>)}</div></section><section className="profile-editor-group"><span>CÁCH APP HỖ TRỢ</span><div>{["Nhẹ và rõ", "Thẳng và ngắn", "Chỉ dữ kiện", "Chỉ trả lời khi hỏi"].map((item) => <button key={item} className={actionProfile.supportStyle === item ? "active" : ""} onClick={() => setActionProfile((current) => ({ ...current, supportStyle: item }))}>{item}{actionProfile.supportStyle === item && <Check size={15} />}</button>)}</div></section><div className="profile-history-row"><span className="tone-mint"><LockKeyhole size={18} /></span><div><strong>Dùng lịch sử của tôi để đề xuất</strong><small>Tắt mục này không xóa việc hoặc ghi chú đã lưu.</small></div><Toggle label="Dùng lịch sử của tôi" enabled={actionProfile.historyEnabled} onToggle={() => setActionProfile((current) => ({ ...current, historyEnabled: !current.historyEnabled }))} /></div><div className="profile-editor-actions"><button onClick={() => { setProfileEditorOpen(false); startOnboarding(); }}>Xem lại giới thiệu</button><button className="primary" onClick={() => { setProfileEditorOpen(false); setToast("Đã cập nhật Hồ sơ hành động"); }}>Xong</button></div></section></div>}
         {!isLocked&&!screenLock.flow&&collectionRecord?.owner===navigationOwner&&<CollectionRecordDialog source={collectionRecord.source} onClose={()=>setCollectionRecord(null)} onContinue={continueCollectionRecord}/>}
         {!isLocked && !screenLock.flow && quickActionApp && <AppQuickActionPanel key={quickActionApp} app={appById[quickActionApp]} icon={<AppGlyph app={appById[quickActionApp]}/>} onAction={key=>runAppQuickAction(quickActionApp,key)} onClose={()=>setQuickActionApp(null)}/>}

@@ -239,7 +239,8 @@ export function PaperNoteDialog({ value, onChange, onSave, onClose, onSaved, onM
   }, [host]);
   useEffect(() => {
     if (!host || !writing.current) return;
-    const measure = () => { const el = writing.current!; setCanvasHeight(Math.max(1, el.clientHeight / el.clientWidth * 1000)); };
+    // Khi giấy đang đóng, ResizeObserver có thể gọi lại sau khi ô viết đã gỡ khỏi trang: bỏ qua lần đo đó.
+    const measure = () => { const el = writing.current; if (!el || !el.clientWidth) return; setCanvasHeight(Math.max(1, el.clientHeight / el.clientWidth * 1000)); };
     const observer = new ResizeObserver(measure); observer.observe(writing.current); measure();
     return () => observer.disconnect();
   }, [host]);

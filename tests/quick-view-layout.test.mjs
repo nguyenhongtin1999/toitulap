@@ -443,9 +443,21 @@ test('Nút quanh đồ vật luôn nằm gọn trên mặt bàn, không đè lê
 test('Bộ nhanh theo Mẫu 9 "Bảng số liệu": nút Ghi nhanh vàng kèm số ghi chú, biểu tượng Bộ nhanh 46px, dòng mở Sự Cố', () => {
   const page = src('components/today-view.tsx'), css = src('app/today-view.css'), main = src('app/page.tsx');
   // Thẻ cuối trang: Ghi nhanh (mở ô ghi nhanh của app), rồi từng ứng dụng trong Bộ nhanh (tối đa 4), Cò Vàng dùng ảnh đầu như mẫu.
-  assert.match(page, /<div className="qv-foot" data-count=\{footApps\.length\}><button type="button" className="qv-foot-note" aria-label=\{notesHeld\?`Ghi nhanh, \$\{notesHeld\} ghi chú đang giữ`:'Ghi nhanh'\} onClick=\{\(\)=>finish\(props\.onCapture\)\}><Plus size=\{19\} strokeWidth=\{2\.6\} aria-hidden="true"\/>Ghi nhanh\{notesHeld>0&&<small>\{notesHeld\}<\/small>\}<\/button>/);
+  assert.match(page, /<div className="qv-foot" data-count=\{footApps\.length\}><button type="button" className="qv-foot-note" aria-label=\{ideasSaved\?`Ghi nhanh, \$\{ideasSaved\} ghi chú ý tưởng đã lưu`:'Ghi nhanh'\} onClick=\{\(\)=>finish\(props\.onCapture\)\}><Plus size=\{19\} strokeWidth=\{2\.6\} aria-hidden="true"\/>Ghi nhanh\{ideasSaved>0&&<small>\{ideasSaved\}<\/small>\}<\/button>/);
   assert.match(page, /\{footApps\.map\(app=><button key=\{app\.id\} type="button" className="qv-foot-app" aria-label=\{app\.name\} onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(app\.id\)\)\}>\{app\.id==='coach'\?<span className="qv-foot-coach"><img src="\/co-vang-head-v1\.webp" alt="" width=\{46\} height=\{46\}\/><\/span>:app\.icon\}<\/button>\)\}<\/div>/);
-  assert.match(page, /const notesHeld=filterTasks\(props\.items,'notes',today\)\.length/);
+  assert.match(page, /const ideasSaved=props\.items\.filter\(item=>item\.kind==='idea'&&!item\.deletedAt&&!item\.archivedAt&&!item\.promoted\)\.length/);
+  // Ghi nhanh mở Ghi chú ý tưởng (giấy vàng) thay cho bảng Ghi nhanh cũ, ở mọi nơi; cùng một bản nháp với thẻ Ý tưởng ở Tiện ích.
+  const utilities = src('components/home-utilities.tsx'), control = src('components/control-center.tsx');
+  assert.match(main, /onCapture=\{\(\)=>\{setOverlay\(null\);openIdea\("Xem nhanh"\);\}\}/);
+  assert.match(main, /if \(shortcut === "capture"\) \{ setOverlay\(null\); openIdea\("Trung tâm điều khiển"\); \}/);
+  assert.match(main, /\{!isLocked && !screenLock\.flow && ideaOpen && <PaperNoteDialog value=\{ideaDraft\} onChange=\{setIdeaDraft\} onClose=\{\(\) => setIdeaOpen\(false\)\} onSave=\{note => hydrated && clockReady && saveWidgetIdea\(note, ideaSource\)\}/);
+  assert.doesNotMatch(main, /capture-sheet|lockCaptureOpen|captureDraft|QUICK CAPTURE/);
+  assert.match(utilities, /<button className="uw-note-capture" onClick=\{onIdea\} disabled=\{!ready\}>/);
+  assert.doesNotMatch(utilities, /PaperNoteDialog/);
+  assert.match(control, /<strong>Ghi nhanh<\/strong><small>Ghi chú ý tưởng<\/small>/);
+  // Bộ nhanh mặc định: Hôm nay, Việc, Ví, Cò Vàng; bộ mặc định cũ chưa đổi được chuyển sang bộ mới.
+  assert.match(main, /const DEFAULT_QUICK_FAVORITES: MiniAppId\[\] = \["today", "tasks", "money", "coach"\];/);
+  assert.match(main, /savedQuickFavorites = parsed\.join\(","\) === OLD_DEFAULT_QUICK_FAVORITES \? DEFAULT_QUICK_FAVORITES :/);
   assert.match(main, /quickFavorites\.length >= 4/);
   // Dòng dưới thẻ: Có sự cố cần xử lý? Mở Sự Cố (nút cao 44px).
   assert.match(page, /<p className="qv-sos"><ShieldAlert size=\{17\} aria-hidden="true"\/>Có sự cố cần xử lý\?<button type="button" onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\('incident'\)\)\}>Mở Sự Cố<\/button><\/p>/);

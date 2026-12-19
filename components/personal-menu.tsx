@@ -202,7 +202,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     { title: "Cá nhân hóa cách hỗ trợ", items: [
       { Icon: Sparkles, title: "Nhu cầu và cách hỗ trợ", note: `${focusArea} · ${timeBudget}`, onClick: onEditProfile },
       { Icon: Sun, title: "Nhịp hôm nay", note: "Chọn một việc phù hợp với năng lượng", onClick: onOpenToday },
-      { Icon: PencilLine, title: "Ghi nhanh", note: "Cất việc đang nghĩ đến vào Khay", onClick: onCapture },
+      { Icon: PencilLine, title: "Ghi nhanh", note: "Ghi một ý tưởng vào Ghi chú", onClick: onCapture },
       { Icon: LayoutGrid, title: "Thư viện công cụ", note: "Khám phá các mini app cho việc hằng ngày", onClick: onAppLibrary },
     ] },
     { title: "Dữ liệu và quyền riêng tư", items: [

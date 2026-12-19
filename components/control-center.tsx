@@ -57,7 +57,7 @@ export function ControlCenter({ appearance, onAppearance, dayMode, energy, onDay
             <button type="button" onClick={() => onShortcut("tasks")}><span className="cc-round cc-blue"><ListChecks size={20} /></span><span><strong>Việc cần làm</strong><small>{nextTask}</small></span><ChevronRight size={15} /></button>
             <button type="button" onClick={() => onShortcut("calendar")}><span className="cc-round cc-violet"><CalendarDays size={20} /></span><span><strong>Lịch nhỏ</strong><small>{nextReminder}</small></span><ChevronRight size={15} /></button>
           </div>
-          <button type="button" className="cc-mini cc-glass" onClick={() => onShortcut("capture")}><span className="cc-round cc-yellow"><FileText size={22} /></span><span><strong>Ghi nhanh</strong><small>Cất vào Khay riêng</small></span></button>
+          <button type="button" className="cc-mini cc-glass" onClick={() => onShortcut("capture")}><span className="cc-round cc-yellow"><FileText size={22} /></span><span><strong>Ghi nhanh</strong><small>Ghi chú ý tưởng</small></span></button>
           <button type="button" className="cc-mini cc-glass" onClick={() => onShortcut("saved")}><span className="cc-round cc-pink"><Bookmark size={22} /></span><span><strong>Đã lưu</strong><small>Mở lại khi cần</small></span></button>
         </section>
 

@@ -77,7 +77,8 @@ test("Control Center contains real app tools with working integration and no pho
   assert.match(page, /onToggleFocus=\{toggleFocusTimer\}/);
   assert.match(page, /onFocusSound=\{chooseFocusSound\}/);
   assert.match(page, /onDayMode=\{chooseDayMode\}/);
-  assert.match(page, /shortcut === "capture"[^\n]*setLockCaptureOpen\(true\)/);
+  // Ghi nhanh trong Trung tâm điều khiển mở Ghi chú ý tưởng (bảng Ghi nhanh cũ đã bỏ).
+  assert.match(page, /shortcut === "capture"[^\n]*openIdea\("Trung tâm điều khiển"\)/);
   assert.match(page, /shortcut === "saved"\) openUtilityMenu\("saved"\)/);
   assert.match(controls, /account\.isMember/);
   assert.match(controls, /role="dialog" aria-modal="true" aria-labelledby="control-title"/);

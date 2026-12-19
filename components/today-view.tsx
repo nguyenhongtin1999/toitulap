@@ -16,7 +16,7 @@ import {chalkMenu,dayCanChi,dryingHint,lunarShort,quickWallChange,radioScript,re
 import {QuickViewCustomize} from './quick-view-custom';
 import {useLifeSpace} from './use-life-space';
 import type {ExploreLaunch} from './home-explore';
-import {filterTasks,localDay,shiftDay,type PersonalTask} from '../lib/task-board';
+import {localDay,shiftDay,type PersonalTask} from '../lib/task-board';
 import {appStorage,subscribeAppStorage} from '../lib/app-storage';
 import {CHECKLIST_KEY,emptyChecklists,validChecklistRecord} from '../lib/checklists.mjs';
 import {todayOverview} from '../lib/today-view.mjs';
@@ -276,9 +276,9 @@ export function TodayView(props:Props) {
   const clockLabel=`${account.isMember?sync:'Chế độ khách'}. ${refreshing?'Đang cập nhật':'Cập nhật lúc '+timeLabel(checkedAt)}. ${account.isMember?'Mở Tài khoản để xem đồng bộ':'Đăng nhập để lưu vào tài khoản'}`;
   // Bảng Tuỳ chỉnh bức tường: kiểu tường và đồ treo trên tường, lưu cùng sổ với cách sắp xếp Các góc sống.
   const wallLook=useMemo(()=>readQuickWall(layoutSpace.items),[layoutSpace.items]);
-  // Mẫu 9: số trên nút Ghi nhanh là số ghi chú đang giữ (chưa thành việc, chưa xoá, chưa cất đi). Biểu tượng trên thẻ là Bộ nhanh, trừ Sự Cố
-  // (đã có dòng Mở Sự Cố ngay dưới thẻ); khi bức tường có Kệ treo Bộ nhanh thì ứng dụng đã nằm trên kệ.
-  const notesHeld=filterTasks(props.items,'notes',today).length,footApps=wallLook.top==='shelf'?[]:props.quickApps.filter(app=>app.id!=='incident');
+  // Mẫu 9: nút Ghi nhanh mở Ghi chú ý tưởng; số trên nút là số ghi chú ý tưởng đã lưu (như thẻ Ý tưởng ở Tiện ích). Biểu tượng trên thẻ là
+  // Bộ nhanh, trừ Sự Cố (đã có dòng Mở Sự Cố ngay dưới thẻ); khi bức tường có Kệ treo Bộ nhanh thì ứng dụng đã nằm trên kệ.
+  const ideasSaved=props.items.filter(item=>item.kind==='idea'&&!item.deletedAt&&!item.archivedAt&&!item.promoted).length,footApps=wallLook.top==='shelf'?[]:props.quickApps.filter(app=>app.id!=='incident');
   const [wallEditing,setWallEditing]=useState(false),[wallError,setWallError]=useState('');
   const saveWall=(next:QuickWallLook)=>{const result=layoutSpace.apply([quickWallChange(next)]);setWallError(result.ok?'':result.reason);};
   const tetOn=tetShown(wallLook,today);
@@ -333,7 +333,7 @@ export function TodayView(props:Props) {
       {/* Bộ nhanh theo Mẫu 9 "Bảng số liệu": một thẻ ở cuối trang, nút Ghi nhanh màu vàng (kèm số ghi chú đang giữ) và biểu tượng các ứng dụng
           trong Bộ nhanh; dưới thẻ là dòng mở Sự Cố. Khi bức tường có Kệ treo Bộ nhanh thì ứng dụng đã nằm trên kệ, thẻ chỉ còn nút Ghi nhanh. */}
       <section className="qv-quick" aria-label="Bộ nhanh">
-        <div className="qv-foot" data-count={footApps.length}><button type="button" className="qv-foot-note" aria-label={notesHeld?`Ghi nhanh, ${notesHeld} ghi chú đang giữ`:'Ghi nhanh'} onClick={()=>finish(props.onCapture)}><Plus size={19} strokeWidth={2.6} aria-hidden="true"/>Ghi nhanh{notesHeld>0&&<small>{notesHeld}</small>}</button>{footApps.map(app=><button key={app.id} type="button" className="qv-foot-app" aria-label={app.name} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.id==='coach'?<span className="qv-foot-coach"><img src="/co-vang-head-v1.webp" alt="" width={46} height={46}/></span>:app.icon}</button>)}</div>
+        <div className="qv-foot" data-count={footApps.length}><button type="button" className="qv-foot-note" aria-label={ideasSaved?`Ghi nhanh, ${ideasSaved} ghi chú ý tưởng đã lưu`:'Ghi nhanh'} onClick={()=>finish(props.onCapture)}><Plus size={19} strokeWidth={2.6} aria-hidden="true"/>Ghi nhanh{ideasSaved>0&&<small>{ideasSaved}</small>}</button>{footApps.map(app=><button key={app.id} type="button" className="qv-foot-app" aria-label={app.name} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.id==='coach'?<span className="qv-foot-coach"><img src="/co-vang-head-v1.webp" alt="" width={46} height={46}/></span>:app.icon}</button>)}</div>
         <p className="qv-sos"><ShieldAlert size={17} aria-hidden="true"/>Có sự cố cần xử lý?<button type="button" onClick={()=>finish(()=>props.onOpen('incident'))}>Mở Sự Cố</button></p>
       </section>
     </div>

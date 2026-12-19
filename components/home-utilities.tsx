@@ -14,8 +14,7 @@ import { useWeatherCity } from "./weather-city";
 import { LifeDialog } from "./life-dialog";
 import { useMusic } from "./music-provider";
 import { ControlMusicPlayer } from "./control-music-player";
-import { PaperNoteDialog } from './paper-note';
-import { emptyPaperNote, paperNoteHasContent } from '../lib/paper-note.mjs';
+import { paperNoteHasContent } from '../lib/paper-note.mjs';
 import type { PaperNote } from '../lib/paper-note-types';
 
 type WeatherData = Awaited<ReturnType<typeof loadWidgetWeather>>;
@@ -71,20 +70,20 @@ function WeatherGlyph({ code, isDay, size = 38 }: { code: number; isDay: boolean
   return <Icon size={size} strokeWidth={1.65} aria-hidden="true" />;
 }
 
-export function HomeUtilities({ active, ready, now, ideas, onSaveIdea, onOpen, onMeal, musicLaunch=0 }: {
+export function HomeUtilities({ active, ready, now, ideas, ideaDraft, onIdea, onOpen, onMeal, musicLaunch=0 }: {
   active: boolean; ready: boolean; now: Date; ideas: PersonalTask[];
-  onSaveIdea: (note: PaperNote) => boolean;
+  /** Bản nháp Ghi chú ý tưởng dùng chung cả app; chạm Ghi ý tưởng mở cùng tờ giấy với nút Ghi nhanh ở nơi khác. */
+  ideaDraft: PaperNote; onIdea: () => void;
   onOpen: (id: "calendar" | "notes" | "health" | "transport" | "journal") => void;
   onMeal: (view: "water" | "recipes") => void;
   musicLaunch?:number;
 }) {
   const life = useLife(), music = useMusic();
-  const [panel, setPanel] = useState<"weather" | "idea" | "fuel" | "food" | "music" | "health" | null>(null);
+  const [panel, setPanel] = useState<"weather" | "fuel" | "food" | "music" | "health" | null>(null);
   const handledMusicLaunch=useRef(0);
   useEffect(()=>{if(active&&ready&&musicLaunch>handledMusicLaunch.current){handledMusicLaunch.current=musicLaunch;setPanel("music");}},[active,ready,musicLaunch]);
   // Thành phố đã chọn được nhớ trên máy này và dùng chung với Xem nhanh.
   const [cityId, setCityId] = useWeatherCity(life.values.clothing?.cityId);
-  const [draft, setDraft] = useState<PaperNote>(emptyPaperNote);
   const [receipt, setReceipt] = useState("");
   const [recipeChoice, setRecipeChoice] = useState<{ scope: string; id: string } | null>(null);
   const [foodShuffle, setFoodShuffle] = useState<FoodShuffle | null>(null);
@@ -190,8 +189,8 @@ export function HomeUtilities({ active, ready, now, ideas, onSaveIdea, onOpen, o
 
       <article className="utility-widget utility-notes" aria-label="Ghi chú ý tưởng">
         <div className="uw-topline"><h3><span className="uw-note-icon"><Lightbulb size={20} /></span> Ý tưởng</h3><button className="uw-note-count" onClick={() => open("notes")} aria-label={"Mở Ghi chú ý tưởng. " + ideaCount + " ghi chú đã lưu"}><span>{ideaCount}</span> ghi chú đã lưu</button></div>
-        <button className="uw-note-empty" onClick={() => setPanel("idea")} disabled={!ready}><strong>Giữ lại một ý tưởng.</strong><span>Một câu là đủ để bắt đầu.</span><NotebookPen size={52} strokeWidth={1.3} aria-hidden="true" /></button>
-        <div className="uw-notes-bottom"><button className="uw-note-capture" onClick={() => setPanel("idea")} disabled={!ready}><Plus size={17} />{paperNoteHasContent(draft) ? "Viết tiếp" : "Ghi ý tưởng"}</button><button onClick={() => open("notes")}>Ghi chú của tôi</button></div>
+        <button className="uw-note-empty" onClick={onIdea} disabled={!ready}><strong>Giữ lại một ý tưởng.</strong><span>Một câu là đủ để bắt đầu.</span><NotebookPen size={52} strokeWidth={1.3} aria-hidden="true" /></button>
+        <div className="uw-notes-bottom"><button className="uw-note-capture" onClick={onIdea} disabled={!ready}><Plus size={17} />{paperNoteHasContent(ideaDraft) ? "Viết tiếp" : "Ghi ý tưởng"}</button><button onClick={() => open("notes")}>Ghi chú của tôi</button></div>
       </article>
 
       <article className="utility-widget utility-music" aria-label="Máy phát nhạc">
@@ -216,7 +215,6 @@ export function HomeUtilities({ active, ready, now, ideas, onSaveIdea, onOpen, o
     <p className="uw-receipt" role="status" aria-live="polite">{receipt}</p>
 
     {panel === "weather" && <LifeDialog title="Lịch & thời tiết" onClose={() => setPanel(null)}><div className="uw-sheet"><p className="uw-sheet-caption">Chọn thành phố để xem dự báo. Bạn có thể đổi địa điểm bất cứ lúc nào.</p><div className="uw-city-options" aria-label="Chọn thành phố">{CITIES.map(c => <button key={c.id} className={c.id === cityId ? "selected" : ""} aria-pressed={c.id === cityId} onClick={() => setCityId(c.id)}>{c.name}{c.id === cityId && <Check size={16} />}</button>)}</div>{w && <div className="uw-weather-detail"><WeatherGlyph code={w.code} isDay={w.isDay} size={50} /><strong>{Math.round(w.temperature)}°</strong><span>{weatherName(w.code)} · Độ ẩm {w.humidity}%</span><small>Cao {Math.round(w.max)}° · Thấp {Math.round(w.min)}°</small></div>}<p className="uw-sheet-caption" role="status">{weather.error ? "Chưa lấy được bản mới." : weather.loading ? "Đang cập nhật thời tiết…" : w ? `Thời tiết lúc ${formatTime(w.observedAt)}, ${formatDate(w.observedAt, true)}. Kiểm tra nguồn lúc ${formatTime(w.checkedAt)}.` : "Chưa có thời tiết cho địa điểm này."} {weatherOld && "Đang hiển thị lần đọc trước."}</p><p className="uw-sheet-caption">Dự báo từ mô hình Open-Meteo cho khu vực thành phố đã chọn.</p><div className="uw-sheet-actions"><button onClick={weather.refresh} disabled={weather.loading}><RefreshCw size={16} />Thử cập nhật</button><button onClick={() => open("calendar")}><CalendarDays size={16} />Mở Lịch</button></div><a className="uw-source-link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Nguồn Open-Meteo</a></div></LifeDialog>}
-    {panel === "idea" && <PaperNoteDialog value={draft} onChange={setDraft} onClose={() => setPanel(null)} onSave={note => ready && onSaveIdea(note)} onSaved={() => { setDraft(emptyPaperNote()); setPanel(null); setReceipt("Đã lưu ý tưởng vào Ghi chú."); }} />}
     {panel === "fuel" && <LifeDialog title="Giá xăng & dầu" onClose={() => setPanel(null)}><div className="uw-sheet">{fuel.data && <><span className="uw-sheet-tag">Kỳ điều hành {formatDate(fuel.data.effectiveAt, true)}</span><div className="uw-fuel-detail">{fuel.data.prices.map(p => <div key={p.id}><span>{p.name}</span><strong>{dong(p.price)} <small>đ/lít</small></strong></div>)}</div><p className="uw-sheet-caption">Có hiệu lực từ 15:00 ngày {formatDate(fuel.data.effectiveAt, true)}. Đây là mức giá tối đa trong thông báo của Bộ Công Thương; giá tại cửa hàng có thể khác.</p></>}<p className="uw-sheet-caption" role="status">{fuel.loading ? "Đang kiểm tra thông báo mới nhất…" : fuel.error || fuel.data?.status !== "live" ? fuel.data?.error || "Chưa kiểm tra được kỳ mới. Bản cũ được giữ lại để tham khảo." : `Đã kiểm tra thông báo lúc ${formatTime(fuel.data.checkedAt!)}, ${formatDate(fuel.data.checkedAt!, true)}.`}</p><div className="uw-sheet-actions"><button onClick={fuel.refresh} disabled={fuel.loading}><RefreshCw size={16} />Cập nhật</button><button onClick={() => open("transport")}>Mở Di chuyển</button></div><a className="uw-source-link" href={fuel.data?.url || "https://moit.gov.vn/tin-tuc/thong-bao"} target="_blank" rel="noreferrer">Thông báo Bộ Công Thương</a></div></LifeDialog>}
     {panel === "food" && recipe && <LifeDialog title={recipe.title} onClose={() => setPanel(null)}><div className="uw-sheet"><p className="uw-sheet-caption">{recipe.minutes} phút · Ước tính {dong(recipe.cost)}đ · {recipe.equipment}</p><p>{recipe.subtitle}</p><h4>Nguyên liệu</h4><div className="uw-ingredients">{recipe.ingredients.map(i => <div key={i.name}><span>{i.name}</span><strong>{i.quantity}</strong></div>)}</div><h4>Cách làm</h4><ol className="uw-recipe-steps">{recipe.steps.map(s => <li key={s}>{s}</li>)}</ol><p className="uw-sheet-caption">{recipe.tip}</p><p className="uw-sheet-caption">Gợi ý cho buổi {mealPeriod.label.toLowerCase()} theo bộ lọc ăn uống bạn đã chọn. Kiểm tra nguyên liệu thực tế trước khi nấu.</p><div className="uw-sheet-actions"><button onClick={shuffleRecipe}><Shuffle size={16} />Đổi món</button><button className="primary" onClick={() => meal("recipes")}>Mở Ăn uống</button></div></div></LifeDialog>}
     {panel === "music" && <LifeDialog title="Âm nhạc của bạn" onClose={() => setPanel(null)}><div className="uw-music-sheet"><ControlMusicPlayer initialLibraryOpen /></div></LifeDialog>}
