@@ -1,15 +1,16 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import { LayoutDashboard, PencilLine } from "lucide-react";
+import { LayoutDashboard, PencilLine, Tv } from "lucide-react";
 import { EditorialOverview } from "./editorial-overview";
 import { EditorialStudio } from "./editorial-studio";
+import { TvChannelDesk } from "./tv-channel-desk";
 import type { EditGuard, EditorialRef, ReportEditGuard } from "../lib/editorial-overview";
 
-type View = "overview" | "editor";
+type View = "overview" | "editor" | "tv";
 export function EditorialWorkspace() {
   const [view, setView] = useState<View>("overview"), [editor, setEditor] = useState<{ key: number; target?: EditorialRef } | null>(null);
-  const [notice, setNotice] = useState("");
-  const guards = useRef<Partial<Record<"card" | "guide", EditGuard>>>({}), serial = useRef(0);
+  const [notice, setNotice] = useState(""), [tvOpened, setTvOpened] = useState(false);
+  const guards = useRef<Partial<Record<"card" | "guide" | "tv", EditGuard>>>({}), serial = useRef(0);
   const report = useCallback<ReportEditGuard>((kind, guard) => {
     if (guard) guards.current[kind] = guard;
     else delete guards.current[kind];
@@ -17,6 +18,7 @@ export function EditorialWorkspace() {
   function choose(next: View) {
     setNotice("");
     if (next === "editor") setEditor(current => current ?? { key: ++serial.current });
+    if (next === "tv") setTvOpened(true);
     setView(next);
   }
   function open(target: EditorialRef) {
@@ -32,6 +34,7 @@ export function EditorialWorkspace() {
   const tabs = (current: View) => <nav className="ce-desk-nav" aria-label="Trang quản trị">
     <button type="button" aria-pressed={current === "overview"} onClick={() => choose("overview")}><LayoutDashboard size={17}/> Tổng quan</button>
     <button type="button" aria-pressed={current === "editor"} onClick={() => choose("editor")}><PencilLine size={17}/> Biên tập</button>
+    <button type="button" aria-pressed={current === "tv"} onClick={() => choose("tv")}><Tv size={17}/> Kênh tivi</button>
   </nav>;
   return <>
     <div hidden={view !== "overview"} inert={view !== "overview"}>
@@ -39,6 +42,9 @@ export function EditorialWorkspace() {
     </div>
     {editor && <div hidden={view !== "editor"} inert={view !== "editor"}>
       <EditorialStudio key={editor.key} initialTarget={editor.target} navigation={tabs("editor")} reportEditGuard={report}/>
+    </div>}
+    {tvOpened && <div hidden={view !== "tv"} inert={view !== "tv"}>
+      <TvChannelDesk navigation={tabs("tv")} reportEditGuard={report}/>
     </div>}
   </>;
 }

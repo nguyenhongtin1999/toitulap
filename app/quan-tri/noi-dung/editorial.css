@@ -314,3 +314,47 @@
   .ce-desk-pill[data-state=pending],.ce-desk-pill[data-state=review],.ce-desk-pill[data-state=legacy] { color:#f2d791; background:#47391d; border-color:#635139; }
   .ce-desk-pill[data-state=withdrawn],.ce-desk-pill[data-state=ahead],.ce-desk-pill[data-state=different] { color:#ffd0cf; background:#4d2d34; border-color:#70444a; }
 }
+
+/* Kênh tivi: kho các kênh chưa lên tivi (ô có màn hình thu nhỏ), biểu mẫu chỉnh nội dung và chiếc tivi xem trước như trong Xem nhanh. */
+.tvd .tvd-kicker { letter-spacing:0; font-size:.8rem; }
+.tvd-shelf { margin-bottom:16px; }
+.tvd-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+.tvd-tile { position:relative; display:grid; gap:7px; min-width:0; padding:8px; border:1px solid var(--ce-edge); border-radius:16px; background:var(--ce-card); }
+.tvd-tile[data-current] { border-color:var(--ce-accent); box-shadow:inset 0 0 0 1px var(--ce-accent); background:var(--ce-soft); }
+.tvd-mini { pointer-events:none; }
+.tvd-tile>button { display:grid; gap:2px; min-height:44px; padding:2px 4px; border:0; background:none; color:var(--ce-ink); font:inherit; text-align:left; cursor:pointer; }
+.tvd-tile>button::after { content:""; position:absolute; inset:0; border-radius:16px; }
+.tvd-tile>button:disabled { cursor:default; }
+.tvd-tile>button:focus-visible { outline:none; }
+.tvd-tile:has(>button:focus-visible) { outline:2px solid var(--ce-accent); outline-offset:2px; }
+.tvd-tile strong { font-size:.9rem; line-height:1.3; }
+.tvd-tile small { color:var(--ce-muted); font-size:.75rem; line-height:1.35; }
+.tvd-about { margin:-6px 0 14px; }
+.tvd-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.tvd-fields>label:has(textarea) { grid-column:1/-1; }
+.tvd-issues { margin-top:14px; padding:12px 14px; border:1px solid #f0bec6; border-radius:13px; background:#fff1f2; color:#812c38; font-size:.85rem; }
+.tvd-issues ul { margin:6px 0 0; padding-left:18px; }
+.tvd-actions { margin-top:16px; flex-wrap:wrap; justify-content:flex-end; }
+.tvd-preview { position:sticky; top:20px; }
+.tvd-stage { display:grid; place-items:center; padding:2px 0 10px; }
+.tvd-stage .qv-room { width:100%; max-width:320px; border-radius:20px; box-shadow:none; }
+.tvd-stage .qv-wallarea { justify-items:center; padding:12px 12px 8px; }
+.tvd-stage .qv-tv { width:205px; zoom:1.3; }
+.tvd-facts { display:grid; gap:8px; margin:6px 0 0; }
+.tvd-facts>div { display:grid; gap:2px; padding:9px 12px; border:1px solid var(--ce-edge); border-radius:12px; background:var(--ce-bg); }
+.tvd-facts dt { color:var(--ce-muted); font-size:.75rem; font-weight:700; }
+.tvd-facts dd { margin:0; font-size:.88rem; overflow-wrap:anywhere; }
+@media(max-width:760px){
+  .tvd-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .tvd-tile { padding:6px; }
+  .tvd-fields { grid-template-columns:minmax(0,1fr); }
+  .tvd-preview { position:static; }
+  .tvd-stage .qv-tv { zoom:1.15; }
+  .ce-desk-nav button { padding:8px 9px; }
+}
+@media(prefers-color-scheme:dark){
+  .tvd-issues { background:#3a2228; color:#f6c4cc; border-color:#6b3540; }
+  .tvd-stage .qv-room { --qv-wall:#2a2522; }
+}
+@media(max-width:760px){ .tvd-work>.tvd-preview { order:-1; } }
+.tvd .ce-fields [aria-invalid=true] { border-color:#c2414f; box-shadow:0 0 0 1px #c2414f; }

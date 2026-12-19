@@ -282,6 +282,16 @@ function TvSet({weather,newYear,infos,hour}:{weather:WallData['weather'];newYear
   </div>;
 }
 
+/** Tivi đứng yên để xem trước một kênh (mục Kênh tivi ở trang Quản trị nội dung): cùng vỏ gỗ, ăng-ten và núm vặn như trên tường,
+ * không tự chuyển kênh, không bật hiệu ứng. Đặt trong .qv-room .qv-wallarea[data-left="clock"] để có màu và núm vặn như trong app. */
+export function TvPreview({info}:{info:TvInfo}) {
+  return <div className="qv-tv" data-state="live" data-channel={info.id}>
+    <svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false"><path d="M35 23 L13 2 M35 23 L58 4"/><circle cx="35" cy="22" r="3.5"/></svg>
+    <div className="qv-tv-case"><div className="qv-tv-slot"><InfoScreen info={info}/></div><span className="qv-tv-knobs" aria-hidden="true"><i/><i/><span/><span/><span/></span></div>
+    <span className="qv-tv-legs" aria-hidden="true"><i/><i/></span>
+  </div>;
+}
+
 /** Cửa sổ có dây phơi: bầu trời theo thời tiết, nhãn nhắc phơi hay cất đồ; chạm dây phơi để mở Giặt đồ. */
 function ClotheslineWindow({weather}:{weather:WallData['weather']}) {
   const b=weather.bulletin,old=weather.state==='old',hint=weather.hint;

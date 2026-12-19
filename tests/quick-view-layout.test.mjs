@@ -255,7 +255,7 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
   assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}/);
 });
 
-test('Bản thử 10 kênh tivi: không khí và UV, phơi đồ, giá xăng, giờ đi ngủ, năm cũ, ngày lương, việc trước Tết, ngày đặc biệt, đội tuyển, vàng và tỷ giá', async () => {
+test('Tivi có 4 kênh dữ liệu thật (giá xăng, giờ đi ngủ, việc trước Tết, ngày đặc biệt); 6 kênh còn lại nằm ở mục Kênh tivi của trang quản trị', async () => {
   const { aqiLevel, aqiScale, bedtime, dryingPlan, laundrySky, nextOccasion, uvLevel, yearLeft } = await import('../lib/quick-wall.ts');
   const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), shows = src('components/quick-tv-shows.tsx'), channels = src('components/quick-tv-channels.ts'), css = src('app/today-view.css');
   // Ngày 19/12/2026: năm 2026 còn 12 ngày; dịp kế tiếp là Giáng sinh 25/12 (còn 6 ngày); dịp âm lịch đổi theo từng năm (Trung thu 2027 là 15/9).
@@ -274,6 +274,8 @@ test('Bản thử 10 kênh tivi: không khí và UV, phơi đồ, giá xăng, gi
   assert.deepEqual(dryingPlan({ code: 0, isDay: true, forecastDay: '2026-12-19', forecast: days }, 9), { headline: 'Nắng tốt', line: 'Phơi trước 14 giờ', small: 'Ngày mai: có mưa', tone: 'good' });
   assert.equal(dryingPlan({ code: 2, isDay: true, forecastDay: '2026-12-19', forecast: days }, 15).line, 'Cất đồ trước 17 giờ');
   assert.deepEqual(dryingPlan({ code: 61, isDay: true, forecastDay: '2026-12-19', forecast: days }, 9).headline, 'Đang mưa');
+  assert.equal(dryingPlan({ code: 0, isDay: true, forecastDay: '2026-12-19', forecast: days }, 9, { dryBefore: 11, takeInBefore: 16 }).line, 'Phơi trước 11 giờ');
+  assert.equal(dryingPlan({ code: 0, isDay: true, forecastDay: '2026-12-19', forecast: days }, 12, { dryBefore: 11, takeInBefore: 16 }).line, 'Cất đồ trước 16 giờ');
   // Thang VN_AQI (Quyết định 1459/QĐ-TCMT) và thang UV của WHO.
   assert.deepEqual([50, 51, 100, 101, 150, 151, 200, 201, 300, 301].map(n => aqiLevel(n).name), ['Tốt', 'Trung bình', 'Trung bình', 'Kém', 'Kém', 'Xấu', 'Xấu', 'Rất xấu', 'Rất xấu', 'Nguy hại']);
   assert.deepEqual([2, 3, 5, 6, 7, 8, 10, 11].map(uvLevel), ['thấp', 'trung bình', 'trung bình', 'cao', 'cao', 'rất cao', 'rất cao', 'cực cao']);
@@ -281,14 +283,15 @@ test('Bản thử 10 kênh tivi: không khí và UV, phơi đồ, giá xăng, gi
   assert.equal(Math.round(aqiScale(132) * 100), 264);
   assert.deepEqual([aqiScale(0), aqiScale(50), aqiScale(500), aqiScale(800)], [0, 1, 6, 6]);
   assert.deepEqual([laundrySky(0, true), laundrySky(3, true), laundrySky(45, true), laundrySky(61, true), laundrySky(1, false)], ['sun', 'cloud', 'cloud', 'rain', 'night']);
-  // Thứ tự kênh sau Bản tin thời tiết và Đếm ngày Tết; kênh chưa nối nguồn thật có nhãn "Mẫu", giá xăng chưa cập nhật được có nhãn "Tham khảo".
-  assert.deepEqual([...channels.matchAll(/list\.push\(\{id:'(\w+)'/g)].map(m => m[1]), ['air', 'laundry', 'fuel', 'sleep', 'year', 'payday', 'pretet', 'occasion', 'football', 'gold']);
-  assert.equal((channels.match(/badge:'Mẫu'/g) || []).length, 3);
-  assert.match(channels, /badge:real\?undefined:'Mẫu'/);
+  // Tivi trong app: 4 kênh có dữ liệu thật, chạy sau Bản tin thời tiết và Đếm ngày Tết; không còn kênh số liệu mẫu.
+  // Giá xăng chưa cập nhật được thì có nhãn "Tham khảo".
+  assert.deepEqual([...channels.matchAll(/list\.push\(\{id:'(\w+)'/g)].map(m => m[1]), ['fuel', 'sleep', 'pretet', 'occasion']);
+  assert.doesNotMatch(channels, /badge:'Mẫu'|SAMPLE|'air'|'football'|'gold'|'laundry'|'year'|'payday'/);
   assert.match(channels, /badge:live\?undefined:'Tham khảo'/);
   assert.match(page, /channels:tvChannels,/);
   assert.match(wall, /const channels:TvChannel\[\]=\[\.\.\.\(newYear\?\['weather','tet'\]:\['weather'\]\),\.\.\.infos\.map\(info=>info\.id\)\],count=channels\.length;/);
   assert.match(wall, /import \{InfoScreen,type TvInfo\} from '\.\/quick-tv-shows';/);
+  assert.match(wall, /export function TvPreview\(\{info\}:\{info:TvInfo\}\) \{/);
   assert.match(shows, /<button type="button" className="qv-tv-open" data-show=\{info\.show\.kind\} onClick=\{info\.onOpen\} aria-label=\{info\.label\}>/);
   assert.equal((shows.match(/className="qv-tv-glass"/g) || []).length, 1);
   // Mỗi kênh một chương trình riêng; cảnh vẽ chỉ để nhìn và ẩn hẳn trên màn hình hẹp.

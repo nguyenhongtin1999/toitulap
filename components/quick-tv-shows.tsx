@@ -1,29 +1,14 @@
 'use client';
-// Các kênh thông tin của tivi Xem nhanh (bản thử 10 kênh). Mỗi kênh là một "chương trình" riêng: bảng giá như ở cây xăng hay tiệm vàng,
-// lịch bóc cuối năm, thẻ trận đấu có cờ hai đội, danh sách việc Tết... Cảnh vẽ chỉ để nhìn (aria-hidden); chữ là HTML, nút có nhãn đầy đủ.
-// Hình sáng chỉ nằm ở góc trên bên phải (cạnh nhãn vàng) hoặc sát mép phải, ngoài vùng chữ; bóng tối (nhà, sân cỏ) có thể nằm dưới chữ.
-// Màn hình hẹp (điện thoại nhỏ) thì bỏ hình để chữ luôn rõ.
+// Các kênh thông tin của tivi Xem nhanh. Mỗi kênh là một "chương trình" riêng: bảng giá như ở cây xăng hay tiệm vàng, lịch bóc cuối năm,
+// thẻ trận đấu có cờ hai đội, danh sách việc Tết... Tivi trong app dùng các kênh có dữ liệu thật; mục Kênh tivi ở trang Quản trị nội dung
+// dùng cùng các màn hình này để xem trước những kênh đang lưu, chưa lên tivi.
+// Cảnh vẽ chỉ để nhìn (aria-hidden); chữ là HTML, nút có nhãn đầy đủ. Hình sáng chỉ nằm ở góc trên bên phải (cạnh nhãn vàng) hoặc sát mép phải,
+// ngoài vùng chữ; bóng tối (nhà, sân cỏ) có thể nằm dưới chữ. Màn hình hẹp (điện thoại nhỏ) thì bỏ hình để chữ luôn rõ.
 import {useId,type ReactNode} from 'react';
 import {Moon,Sun} from 'lucide-react';
 
-export type TvMotif='tree'|'heart'|'flower'|'moon'|'book'|'balloon';
-/** Chữ có bản ngắn cho màn hình hẹp (điện thoại nhỏ): {long,short}; chuỗi thường thì dùng chung. */
-export type Txt=string|{long:string;short:string};
-export type TvFlag='vn'|'uae';
-export type TvShow=
-  |{kind:'air';aqi:number;level:string;advice:Txt;sub:string;scale:number}
-  |{kind:'laundry';headline:string;line:string;small:string;sky:'sun'|'cloud'|'rain'|'night'}
-  |{kind:'fuel';rows:readonly {name:Txt;price:string}[];foot:Txt}
-  |{kind:'sleep';sleep:string;when:string;note:string;wake:string}
-  |{kind:'year';days:number;line:Txt;prompt:string;day:number;month:number;weekday:string}
-  |{kind:'payday';days:number;line:Txt;small:string}
-  |{kind:'pretet';items:readonly {text:string;done?:boolean}[];foot:string}
-  |{kind:'occasion';days:number;line:string;small:string;motif:TvMotif}
-  |{kind:'football';home:{name:Txt;flag:TvFlag};away:{name:Txt;flag:TvFlag};days:number;small:string}
-  |{kind:'gold';rows:readonly {name:string;buy:string;sell:string}[];foot:Txt};
-/** Một kênh thông tin: nhãn vàng (tag), nhãn viền trắng tuỳ chọn (badge: "Mẫu" khi chưa nối nguồn thật, "Tham khảo" khi giá chưa cập nhật được),
- * nội dung theo từng chương trình (show), nhãn đọc cho trình đọc màn hình (label) và mục mở ra khi chạm (onOpen). */
-export type TvInfo={id:string;name:string;tag:Txt;badge?:string;label:string;show:TvShow;onOpen:()=>void};
+import type {TvFlag,TvInfo,TvShow,Txt} from '../lib/tv-shows';
+export type {TvFlag,TvInfo,TvMotif,TvShow,Txt} from '../lib/tv-shows';
 
 const useSvgId=()=>useId().replace(/:/g,'');
 const plain=(text:Txt)=>typeof text==='string'?text:text.long;
@@ -136,12 +121,31 @@ function ShowScene({show}:{show:TvShow}) {
   </svg>;
 }
 
-/** Cờ nhỏ của hai đội: Việt Nam (nền đỏ sao vàng), UAE (dải đỏ dọc, ba dải ngang xanh lá, trắng, đen). */
+/** Cờ nhỏ của các đội (vẽ đơn giản, đúng màu và bố cục); đội khác dùng hình quả bóng trên nền xám. */
 function Flag({kind}:{kind:TvFlag}) {
-  return <svg viewBox="0 0 30 20" aria-hidden="true" focusable="false">
-    {kind==='vn'?<><rect width="30" height="20" fill="#da251d"/><polygon points={star(15,10.6,6)} fill="#ffcd00"/></>
-      :<><rect width="30" height="20" fill="#fff"/><rect x="8" width="22" height="6.67" fill="#00732f"/><rect x="8" y="13.33" width="22" height="6.67" fill="#000"/><rect width="8" height="20" fill="#ff0000"/></>}
-  </svg>;
+  const band=(colors:readonly string[],weights?:readonly number[])=>{const total=(weights??colors.map(()=>1)).reduce((a,b)=>a+b,0);let y=0;
+    return colors.map((color,n)=>{const h=20*(weights?.[n]??1)/total,el=<rect key={n} y={y} width="30" height={h+.05} fill={color}/>;y+=h;return el;});};
+  let body:ReactNode;
+  switch(kind){
+    case 'vn':body=<><rect width="30" height="20" fill="#da251d"/><polygon points={star(15,10.6,6)} fill="#ffcd00"/></>;break;
+    case 'th':body=band(['#a51931','#f4f5f8','#2d2a4a','#f4f5f8','#a51931'],[1,1,2,1,1]);break;
+    case 'id':body=band(['#ce1126','#ffffff']);break;
+    case 'my':body=<>{band(Array.from({length:14},(_,n)=>n%2?'#ffffff':'#cc0001'))}<rect width="15" height="11.43" fill="#010066"/><circle cx="6" cy="5.7" r="3.6" fill="#fc0"/><circle cx="7.1" cy="5.7" r="3" fill="#010066"/><polygon points={star(11,5.7,2)} fill="#fc0"/></>;break;
+    case 'ph':body=<>{band(['#0038a8','#ce1126'])}<polygon points="0,0 17.3,10 0,20" fill="#fff"/><circle cx="6" cy="10" r="2.4" fill="#fcd116"/></>;break;
+    case 'sg':body=<>{band(['#ef3340','#ffffff'])}<circle cx="6" cy="5" r="3.2" fill="#fff"/><circle cx="7.3" cy="5" r="3" fill="#ef3340"/>{[[9.5,3],[11.5,4.3],[10.8,6.6],[8.4,6.6],[7.8,4.3]].map(([x,y])=><circle key={x} cx={x} cy={y} r=".55" fill="#fff"/>)}</>;break;
+    case 'la':body=<>{band(['#ce1126','#002868','#ce1126'],[1,2,1])}<circle cx="15" cy="10" r="4" fill="#fff"/></>;break;
+    case 'kh':body=<>{band(['#032ea1','#e00025','#032ea1'],[1,2,1])}<path d="M9 14 h12 v-2 h-1 v-3 l-1 -2 l-1 2 v1 h-2 v-2 l-1 -3 l-1 3 v2 h-2 v-1 l-1 -2 l-1 2 v3 h-1 z" fill="#fff"/></>;break;
+    case 'mm':body=<>{band(['#fecb00','#34b233','#ea2839'])}<polygon points={star(15,11,7)} fill="#fff"/></>;break;
+    case 'jp':body=<><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/></>;break;
+    case 'kr':body=<><rect width="30" height="20" fill="#fff"/><path d="M10 10 a5 5 0 0 1 10 0 z" fill="#cd2e3a"/><path d="M10 10 a5 5 0 0 0 10 0 z" fill="#0047a0"/>
+      <g fill="#000">{[[4,3,-33],[26,3,33],[4,17,33],[26,17,-33]].map(([x,y,a])=><g key={`${x}-${y}`} transform={`rotate(${a} ${x} ${y})`}>{[-1.6,0,1.6].map(d=><rect key={d} x={x-2.4} y={y+d-.45} width="4.8" height=".9"/>)}</g>)}</g></>;break;
+    case 'cn':body=<><rect width="30" height="20" fill="#de2910"/><polygon points={star(5,5,3)} fill="#ffde00"/>{[[10,2],[12,4],[12,7],[10,9]].map(([x,y])=><polygon key={y} points={star(x,y,1)} fill="#ffde00"/>)}</>;break;
+    case 'uae':body=<><rect width="30" height="20" fill="#fff"/><rect x="8" width="22" height="6.67" fill="#00732f"/><rect x="8" y="13.33" width="22" height="6.67" fill="#000"/><rect width="8" height="20" fill="#ff0000"/></>;break;
+    case 'ye':body=band(['#ce1126','#ffffff','#000000']);break;
+    case 'qa':body=<><rect width="30" height="20" fill="#8a1538"/><path d={'M0 0 H9 '+Array.from({length:9},(_,n)=>`L11.5 ${(n*20/9+20/18).toFixed(2)} L9 ${((n+1)*20/9).toFixed(2)}`).join(' ')+' H0 Z'} fill="#fff"/></>;break;
+    default:body=<><rect width="30" height="20" fill="#5b6472"/><circle cx="15" cy="10" r="5.5" fill="#fff"/><path d="M15 6.8 l2.6 1.9 l-1 3 h-3.2 l-1 -3 z" fill="#1f242c"/></>;
+  }
+  return <svg viewBox="0 0 30 20" aria-hidden="true" focusable="false">{body}</svg>;
 }
 const Count=({days,unit='ngày'}:{days:number;unit?:string})=><span className="qv-tv-count">Còn <b>{days}</b> <span>{unit}</span></span>;
 
@@ -157,7 +161,7 @@ function ShowBody({show}:{show:TvShow}):ReactNode {
     case 'pretet':return <><span className="qv-show-list">{show.items.map(item=><span key={item.text} data-done={item.done||undefined}><i/><span>{item.text}</span></span>)}</span><span className="qv-tv-range">{show.foot}</span></>;
     case 'occasion':return <>{show.days>0?<Count days={show.days}/>:<span className="qv-tv-headline">Hôm nay</span>}<span className="qv-tv-city">{show.line}</span><span className="qv-tv-range">{show.small}</span></>;
     case 'football':return <><span className="qv-show-match"><Flag kind={show.home.flag}/><b><T text={show.home.name}/></b><i>–</i><b><T text={show.away.name}/></b><Flag kind={show.away.flag}/></span>
-      {show.days>0?<Count days={show.days}/>:<span className="qv-tv-headline">Hôm nay</span>}<span className="qv-tv-range">{show.small}</span></>;
+      {show.days>0?<Count days={show.days}/>:<span className="qv-tv-headline">{show.days<0?'Đã đá xong':'Hôm nay'}</span>}<span className="qv-tv-range">{show.small}</span></>;
     case 'gold':return <><span className="qv-show-board" data-cols="3"><span className="qv-show-row is-head"><span/><small>Mua</small><small>Bán</small></span>
       {show.rows.map(row=><span key={row.name} className="qv-show-row"><span className="qv-show-name">{row.name}</span><b>{row.buy}</b><b>{row.sell}</b></span>)}</span><span className="qv-tv-range"><T text={show.foot}/></span></>;
   }

@@ -6,7 +6,7 @@ export const EDITORIAL_OVERVIEW_PATH = "/api/admin/content/overview";
 export const OVERVIEW_AREAS = ["explore", "house", "clothing", "meal", "apps", "laundry"] as const;
 export type EditorialRef = { area: EditorialArea; id: string };
 export type EditGuard = { dirty: boolean; busy: boolean };
-export type ReportEditGuard = (editor: "card" | "guide", guard: EditGuard | null) => void;
+export type ReportEditGuard = (editor: "card" | "guide" | "tv", guard: EditGuard | null) => void;
 export const WEB_STATUS = {
   original: "Nội dung gốc", "card-only": "Thẻ web đã chỉnh", unpublished: "Chưa xuất bản",
   visible: "Đang hiển thị", hidden: "Đã ẩn", withdrawn: "Đã thu hồi",

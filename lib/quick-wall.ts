@@ -141,12 +141,14 @@ export function bedtime(settings: { wakeAt?: string; sleepAt?: string } | null |
   return { sleep, wake, hours: night / 60, left: since < night ? null : 1440 - since, late: since < night ? since : null, custom: valid(settings?.wakeAt) || valid(settings?.sleepAt) };
 }
 
-/** Phơi đồ hôm nay: dựa trên lời nhắc phơi đồ sẵn có, thêm mốc giờ nên phơi hoặc nên cất và thời tiết ngày mai. */
-export function dryingPlan(weather: { code: number; isDay: boolean; forecastDay: string; forecast: readonly { day: string; code: number }[] }, hour: number) {
+/** Phơi đồ hôm nay: dựa trên lời nhắc phơi đồ sẵn có, thêm mốc giờ nên phơi hoặc nên cất (mặc định 14 giờ và 17 giờ) và thời tiết ngày mai. */
+export function dryingPlan(weather: { code: number; isDay: boolean; forecastDay: string; forecast: readonly { day: string; code: number }[] }, hour: number,
+  hours: { dryBefore: number; takeInBefore: number } = { dryBefore: 14, takeInBefore: 17 }) {
   const hint = dryingHint(weather), tomorrow = weather.forecast.find(row => row.day === nextDay(weather.forecastDay))?.code;
   const small = tomorrow === undefined ? '' : wet(tomorrow) ? 'Ngày mai: có mưa' : 'Ngày mai: khô ráo';
   if (hint.tone === 'warn') { const [head, rest = ''] = hint.text.split(', '); return { headline: head, line: rest ? rest.charAt(0).toLocaleUpperCase('vi') + rest.slice(1) : '', small, tone: hint.tone }; }
-  return { headline: weather.code <= 1 ? 'Nắng tốt' : 'Khô ráo', line: hour < 14 ? 'Phơi trước 14 giờ' : hour < 17 ? 'Cất đồ trước 17 giờ' : 'Nên cất đồ vào', small, tone: hint.tone };
+  const line = hour < hours.dryBefore ? `Phơi trước ${hours.dryBefore} giờ` : hour < hours.takeInBefore ? `Cất đồ trước ${hours.takeInBefore} giờ` : 'Nên cất đồ vào';
+  return { headline: weather.code <= 1 ? 'Nắng tốt' : 'Khô ráo', line, small, tone: hint.tone };
 }
 
 /** Mức chất lượng không khí theo thang VN_AQI (Quyết định 1459/QĐ-TCMT) và lời khuyên ngắn; mức tia UV theo thang của WHO. */
