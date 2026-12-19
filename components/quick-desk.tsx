@@ -71,14 +71,18 @@ const Planner=({day,month}:{day:string;month?:number})=>{
     </g>
   </g>;
 };
-/** Ba tờ thẻ ôn màu trắng có dải màu ở đầu thẻ và dòng kẻ, xếp chồng lệch nhau. */
+/** Thẻ ôn từ vựng xâu chung một khoen ở góc nên xoè quanh khoen; thẻ trên cùng có dòng kẻ, ghi từ mới và nghĩa. */
 const Cards=()=>{
-  const card=<rect x="7" y="10" width="58" height="40" rx="3"/>;
-  return <g transform="translate(178 26)">
-    {([[-14,'#3c55f5'],[-3,'#ff8a1f'],[8,'#1fa6a0']] as const).map(([turn,band],n)=><g key={band}>
-      <Shade x={n?.8:1.6} y={n?1.4:2.6} o={n?.16:.2}><g transform={`rotate(${turn} 36 30)`}>{card}</g></Shade>
-      <g transform={`rotate(${turn} 36 30)`}><rect x="7" y="10" width="58" height="40" rx="3" fill="#fff"/><path d="M10 10 H62 a3 3 0 0 1 3 3 V19 H7 V13 a3 3 0 0 1 3 -3 Z" fill={band}/>
-        {[27,33.5,40,46.5].map(y=><path key={y} d={`M11 ${y} H61`} stroke="#d6dbe7" strokeWidth="1.2" strokeLinecap="round"/>)}</g></g>)}
+  const card=<rect width="58" height="36" rx="3"/>;
+  return <g transform="translate(184 30)">
+    <Shade><g transform="rotate(16 5 5)">{card}</g><g transform="rotate(8 5 5)">{card}</g>{card}</Shade>
+    <g transform="rotate(16 5 5)"><rect width="58" height="36" rx="3" fill="#ffd66b"/></g>
+    <g transform="rotate(8 5 5)"><rect width="58" height="36" rx="3" fill="#ffad5c"/></g>
+    <rect width="58" height="36" rx="3" fill="#fffdf6"/><path d="M2 10 H56" stroke="#ef9a9a" strokeWidth=".8"/>
+    {[17,23.5,30].map(y=><path key={y} d={`M2 ${y} H56`} stroke="#c9dcf3" strokeWidth=".6"/>)}
+    <text x="31" y="21.6" className="dk-word">Hello</text><text x="31" y="28.8" className="dk-mean">xin chào</text>
+    <circle cx="5" cy="5" r="1.8" className="dk-wood"/>
+    <circle cx="5" cy="5" r="4.6" fill="none" stroke="#a9b0be" strokeWidth="1.7"/><path d="M.9 3.4 A4.6 4.6 0 0 1 6.6 .7" fill="none" stroke="#f1f3f7" strokeWidth="1.1" strokeLinecap="round"/>
   </g>;
 };
 /** Điện thoại đặt ngửa, màn hình xanh đang mở tin nhắn; có tai thỏ, hai nút âm lượng và nút nguồn ở cạnh. */
@@ -177,20 +181,22 @@ const Keys=()=>{
     <circle cx="22" cy="16" r="10" fill="none" stroke="#9aa3b5" strokeWidth="2.4"/>
   </g>;
 };
-const TORN='M2.4 4 H47 a3 3 0 0 1 3 3 V35 a3 3 0 0 1 -3 3 H2.4 L0 36.3 L1.6 34.6 L0 32.9 L1.6 31.2 L0 29.5 L1.6 27.8 L0 26.1 L1.6 24.4 L0 22.7 L1.6 21 L0 19.3 L1.6 17.6 L0 15.9 L1.6 14.2 L0 12.5 L1.6 10.8 L0 9.1 L1.6 7.4 L0 5.7 Z';
-const FOB='M-10 3 a6 6 0 0 1 6 -6 h8 a6 6 0 0 1 6 6 v14 c0 6.6 -4.4 10.6 -10 10.6 s-10 -4 -10 -10.6 Z';
-/** Vé xe bằng giấy vàng nhạt, mép trái xé theo đường răng cưa, ghi "Vé xe" và số vé; bên cạnh là chìa khoá xe máy đầu nhựa đen có chấm đỏ. */
+/** Vé gửi xe (đầu vé xanh ghi "Vé gửi xe", cuống vé có lỗ bấm, số thứ tự, mộc đỏ đã đóng) và chìa khoá xe máy đầu nhựa đen. */
 const Ticket=()=>{
-  const turn='rotate(-8 25 21)',keyAt='translate(70.6 12) rotate(7)';
-  const key=<><path d={FOB}/><path d="M-3 26 H3 V42 L1 45 H-1 L-3 42 Z"/></>;
-  return <g transform="translate(128 232)">
-    <Shade x={1} y={1.7} o={.18}><g transform={turn}><path d={TORN}/></g></Shade>
-    <g transform={turn}><path d={TORN} fill="#fff3c4"/><path d="M9 5 V37" stroke="#d6c078" strokeWidth=".9" strokeDasharray="1.6 1.5"/><circle cx="5.2" cy="21" r="1.4" className="dk-hole"/>
-      <text x="29.6" y="19.4" className="dk-tk">Vé xe</text><text x="29.6" y="32" className="dk-tk-no">0371</text></g>
-    <Shade x={1.2} y={2}><g transform={keyAt}>{key}</g></Shade>
+  const turn='rotate(-7 27 17)',keyAt='translate(66 10) rotate(16 8 9)';
+  const head=<path d="M4 0 H16 a4 4 0 0 1 4 4 V11 c0 5 -4.5 8 -10 8 s-10 -3 -10 -8 V4 a4 4 0 0 1 4 -4 Z"/>,blade=<path d="M7.6 17 H12.4 V40 L10 44 L7.6 41 Z"/>;
+  return <g transform="translate(126 232)">
+    <Shade x={1.2} y={2}><g transform={turn}><rect width="54" height="34" rx="3"/></g><g transform={keyAt}>{blade}{head}</g></Shade>
+    <g transform={turn}>
+      <rect width="54" height="34" rx="3" fill="#eaf4ff"/><path d="M3 0 H51 a3 3 0 0 1 3 3 V10 H0 V3 a3 3 0 0 1 3 -3 Z" fill="#3a6fc4"/>
+      <text x="31" y="7.4" className="dk-tk">Vé gửi xe</text><path d="M10 10 V34" stroke="#9db9e0" strokeWidth=".8" strokeDasharray="1.6 1.4"/><circle cx="5" cy="22" r="1.8" className="dk-wood"/>
+      <text x="26.6" y="26.4" className="dk-tk-no">0371</text>
+      <g opacity=".85"><circle cx="47.4" cy="24.6" r="4.8" fill="none" stroke="#d8453a" strokeWidth="1"/><circle cx="47.4" cy="24.6" r="3.3" fill="none" stroke="#d8453a" strokeWidth=".5"/><path d="M45.5 24.8 l1.5 1.5 l2.7 -3.1" fill="none" stroke="#d8453a" strokeWidth=".9" strokeLinecap="round" strokeLinejoin="round"/></g>
+    </g>
     <g transform={keyAt}>
-      <path d="M-3 26 H3 V42 L1 45 H-1 L-3 42 Z" fill="#b9c0cf"/><path d="M-.6 29 V42.6" stroke="#8f97a8" strokeWidth="1"/>
-      <path d={FOB} fill="#20242e"/><rect x="-3.4" y="-.6" width="6.8" height="2.8" rx="1.4" className="dk-hole"/><circle cy="12.4" r="3.4" fill="#e2533f"/>
+      <g fill="#c9cfda">{blade}</g><path d="M8.7 18 V40.6" stroke="#eef1f6" strokeWidth=".9"/><path d="M10 20 V39" stroke="#8c94a5" strokeWidth=".7"/>
+      <g fill="#23272f">{head}</g><path d="M5 1.6 H15" stroke="#4a505d" strokeWidth=".9" strokeLinecap="round"/>
+      <circle cx="10" cy="4.6" r="1.7" className="dk-wood"/><circle cx="10" cy="11.4" r="3.4" fill="#343a46"/><circle cx="10" cy="11.4" r="2" fill="none" stroke="#5a6070" strokeWidth=".7"/>
     </g>
   </g>;
 };

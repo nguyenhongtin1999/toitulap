@@ -143,9 +143,12 @@ test('Xem nhanh mặt bàn (mẫu 62.17): chín góc là chín đồ vật trong
   assert.doesNotMatch(desk, /<filter|feDropShadow|feGaussianBlur| filter=|linearGradient/);
   assert.doesNotMatch(css.slice(css.indexOf('.qv-desk {'), css.indexOf('/* Mở một góc:')), /dk-[a-z-]+ \{[^}]*filter:/);
   assert.match(css, /\.qv-desk-art \.dk-cast \{ fill:#3c2814;stroke:#3c2814;stroke-width:0; \}/);
-  // Giữ đúng các món trên bàn: ví có ba đồng xu, vé xe số 0371, ba con vít; hộp chia thuốc bật nắp ngăn của hôm nay (Thứ hai đứng đầu).
+  // Giữ đúng các món trên bàn: ví có ba đồng xu, vé gửi xe số 0371, ba con vít; hộp chia thuốc bật nắp ngăn của hôm nay (Thứ hai đứng đầu).
   assert.match(desk, /const COINS=\[\[93,25,9\.5\],\[103,42,9\],\[89,51,8\]\] as const;/);
-  assert.match(desk, /className="dk-tk">Vé xe<\/text><text x="29\.6" y="32" className="dk-tk-no">0371<\/text>/);
+  assert.match(desk, /<text x="31" y="7\.4" className="dk-tk">Vé gửi xe<\/text>/);
+  assert.match(desk, /<text x="26\.6" y="26\.4" className="dk-tk-no">0371<\/text>/);
+  // Thẻ ôn từ vựng: thẻ trên cùng ghi từ mới và nghĩa, các thẻ xâu chung một khoen ở góc.
+  assert.match(desk, /<text x="31" y="21\.6" className="dk-word">Hello<\/text><text x="31" y="28\.8" className="dk-mean">xin chào<\/text>/);
   assert.match(desk, /weekday:\(new Date\(Date\.UTC\(Number\(m\[1\]\),Number\(m\[2\]\)-1,Number\(m\[3\]\)\)\)\.getUTCDay\(\)\+6\)%7/);
   assert.match(desk, /WEEK_SHORT=\['T2','T3','T4','T5','T6','T7','CN'\]/);
   assert.match(page, /play=\{isPlayEdition\(\)\}/);

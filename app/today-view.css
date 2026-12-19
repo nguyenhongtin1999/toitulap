@@ -490,8 +490,10 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 .qv-desk-art .dk-month { fill:#fff;font-size:7.4px;font-weight:800;text-anchor:middle; }
 .qv-desk-art .dk-coin { fill:#b87e12;font-weight:800;text-anchor:middle; }
 .qv-desk-art .dk-pill { fill:#2a2330;font-size:6px;font-weight:800;text-anchor:middle; }
-.qv-desk-art .dk-tk { fill:#5c4a12;font-size:9px;font-weight:700;text-anchor:middle; }
-.qv-desk-art .dk-tk-no { fill:#5c4a12;font-size:11px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-word { fill:#1f2533;font-size:10.5px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-mean { fill:#2f4fb8;font-size:6.2px;font-weight:600;font-style:italic;text-anchor:middle; }
+.qv-desk-art .dk-tk { fill:#fff;font-size:6.2px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-tk-no { fill:#1f3a6e;font-size:12px;font-weight:800;text-anchor:middle; }
 .qv-desk-spot { position:absolute;z-index:2;margin:0;padding:0;border:0;border-radius:18px;background:none;color:var(--tv-ink); }
 .qv-desk-tag { position:absolute;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 9px;border:1px solid var(--qv-tag-line);border-radius:11px;background:var(--qv-tag-bg);color:var(--tv-ink);font-size:12px;font-weight:700;line-height:1;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 1px 2px rgba(60,40,20,.2);transition:transform .14s; }
 .qv-desk-tag>svg { flex:none;color:var(--qv-pin); }
