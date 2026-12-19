@@ -1,7 +1,7 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
-import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronLeft,ChevronRight,CircleAlert,CircleCheck,Clock3,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Radio,RefreshCw,Search,Settings2,SlidersHorizontal,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,CircleAlert,CircleCheck,Clock3,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Radio,RefreshCw,Search,Settings2,SlidersHorizontal,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
@@ -69,7 +69,7 @@ type CornerState='late'|'now'|'soon'|'calm';
 const STATE_LABEL:Record<CornerState,string>={late:'Việc trễ',now:'Hôm nay',soon:'Sắp tới',calm:'Yên ổn'};
 const STATE_ICON:Record<CornerState,LucideIcon>={late:CircleAlert,now:Clock3,soon:CalendarClock,calm:CircleCheck};
 /** Biểu tượng mốc ở ba ô số của Cần để ý. */
-const TONE_ICON={late:CircleAlert,now:Clock3,soon:CalendarClock} as const;
+const FILTER_ICON:Record<AttentionFilter,LucideIcon>={all:Layers3,late:CircleAlert,now:Clock3,soon:CalendarClock};
 /** Biểu tượng của các nút làm ngay quanh đồ vật, theo ứng dụng và tác vụ nhanh trong DESK_RING. */
 const RING_ICON:Record<string,LucideIcon>={'calendar:new':BellPlus,'tasks:mine':ListTodo,'growth:cards':BookOpen,'growth:goals':Target,'people:new':UserPlus,'people:dates':CalendarHeart,
   'money:cash':ArrowLeftRight,'money:budget':PiggyBank,'meal:plan':CookingPot,'health:daily':HeartPulse,'notes:new':PenLine,'journal:new':BookOpen,
@@ -82,12 +82,13 @@ const PEEK_ROWS=3;
 const AREA_KEYS=APP_LIBRARY_GROUPS.map(group=>group.key);
 /** Thời tiết cũ hơn mức này thì tự tải lại khi quay lại app. */
 const WEATHER_FRESH_MS=30*60_000;
-/** Nên làm tiếp (Mẫu 100): việc thì có Xong và Để mai ngay tại đây; lời nhắc, checklist và mốc của ứng dụng thì có nút Mở. */
+/** Nên làm tiếp: như một thẻ thông báo, mốc ở trên, tên việc, rồi nguồn. Việc thì có Xong và Để mai ngay tại đây; lời nhắc, checklist và mốc
+ * của ứng dụng thì có nút Mở. Việc khác (nút chữ bên phải) đổi sang mục kế tiếp. */
 function NextCard({item,icon,oldest,canSave,more,onOpen,onDone,onLater,onOther}:{item:AttentionItem;icon?:ReactNode;oldest:boolean;canSave:boolean;more:boolean;onOpen:()=>void;onDone:()=>void;onLater:()=>void;onOther:()=>void}) {
-  const Mark=item.days<0?CircleAlert:item.days>0?CalendarClock:Clock3;
-  return <div className="qv-next" data-tone={item.days<0?'late':item.days>0?'soon':'now'}><p className="qv-next-kicker"><Compass size={15} aria-hidden="true"/>Nên làm tiếp</p>
-    <button type="button" className="qv-next-row" onClick={onOpen}>{icon??<span className="qv-area-mark"><Layers3 size={18}/></span>}<span className="qv-next-text"><strong>{item.title}</strong><small data-tone={item.days<0?'late':item.days>0?'soon':'now'}><Mark size={13} strokeWidth={2.3} aria-hidden="true"/>{item.when}{oldest?', lâu nhất trong các việc trễ':''}</small></span></button>
-    <div className="qv-next-actions">{canSave?<><button type="button" className="is-primary" onClick={onDone}><Check size={17} strokeWidth={2.8} aria-hidden="true"/>Xong</button><button type="button" onClick={onLater}><CalendarArrowUp size={17} aria-hidden="true"/>Để mai</button></>:<button type="button" className="is-primary" onClick={onOpen}>Mở<ChevronRight size={16} aria-hidden="true"/></button>}{more&&<button type="button" onClick={onOther}>Việc khác</button>}</div>
+  const tone=item.days<0?'late':item.days>0?'soon':'now',Mark=item.days<0?CircleAlert:item.days>0?CalendarClock:Clock3;
+  return <div className="qv-next" data-tone={tone}><p className="qv-next-kicker"><Compass size={15} aria-hidden="true"/>Nên làm tiếp</p>
+    <button type="button" className="qv-next-row" onClick={onOpen}>{icon??<span className="qv-area-mark"><Layers3 size={18}/></span>}<span className="qv-next-text"><small data-tone={tone}><Mark size={13} strokeWidth={2.3} aria-hidden="true"/>{item.when}{oldest?', lâu nhất trong các việc trễ':''}</small><strong>{item.title}</strong>{item.sub&&<span>{item.sub}</span>}</span></button>
+    <div className="qv-next-actions">{canSave?<><button type="button" className="is-primary" onClick={onDone}><Check size={17} strokeWidth={2.8} aria-hidden="true"/>Xong</button><button type="button" onClick={onLater}><CalendarArrowUp size={17} aria-hidden="true"/>Để mai</button></>:<button type="button" className="is-primary" onClick={onOpen}>Mở<ChevronRight size={16} aria-hidden="true"/></button>}{more&&<button type="button" className="qv-next-other" onClick={onOther}>Việc khác</button>}</div>
   </div>;
 }
 export function TodayView(props:Props) {
@@ -158,14 +159,11 @@ export function TodayView(props:Props) {
   const rest=next?listed.filter(item=>item.key!==next.key):listed,restLimit=next?2:ATTENTION_VISIBLE;
   const attentionShown=allAttention?rest:rest.slice(0,restLimit);
   const oldestLate=byFilter.late.length>1&&next!==null&&next.days<0&&next.days===Math.min(...byFilter.late.map(item=>item.days));
-  // Mẫu 200.6: câu tóm tắt dưới thanh tỉ lệ, sắp tới tính tới mốc xa nhất đang có.
-  const soonDays=byFilter.soon.length?Math.max(...byFilter.soon.map(item=>item.days)):0;
-  const ratioNote=[byFilter.late.length?`${byFilter.late.length} trễ`:'',byFilter.now.length?`${byFilter.now.length} trong hôm nay`:'',byFilter.soon.length?`${byFilter.soon.length} sắp tới trong ${soonDays} ngày`:''].filter(Boolean).join(', ');
   const taskStep=(action:TaskStep,done:string)=>{if(!props.onTaskAction)return;const saved=props.onTaskAction(action);setRefreshMessage(saved?done:'Chưa lưu được thay đổi. Bạn có thể thử lại.');if(saved)setSkip(0);};
   // Mẫu 4 "Bảng widget": mỗi dòng có biểu tượng ứng dụng, tên việc, nguồn và mốc; màu trạng thái chỉ nằm ở biểu tượng nhỏ cạnh mốc.
   const attentionRow=(item:AttentionItem,inCorner=false)=>{
     const Mark=item.days<0?CircleAlert:item.days>0?CalendarClock:Clock3,icon=props.appCatalog.find(app=>app.id===item.app)?.icon;
-    return <button type="button" className="qv-attn-row" onClick={()=>inCorner?pick(()=>openAttention(item)):finish(()=>openAttention(item))}>{icon??<span className="qv-area-mark"><Layers3 size={18}/></span>}<span className="qv-attn-text"><strong>{item.title}</strong><small>{item.sub}</small></span><span className="qv-attn-when" data-tone={item.days<0?'late':item.days>0?'soon':'now'}><Mark size={14} strokeWidth={2.3} aria-hidden="true"/>{item.when}</span></button>;
+    return <button type="button" className="qv-attn-row" onClick={()=>inCorner?pick(()=>openAttention(item)):finish(()=>openAttention(item))}>{icon??<span className="qv-area-mark"><Layers3 size={18}/></span>}<span className="qv-attn-text"><strong>{item.title}</strong><small>{item.sub}</small></span><span className="qv-attn-when" data-tone={item.days<0?'late':item.days>0?'soon':'now'}><Mark size={14} strokeWidth={2.3} aria-hidden="true"/>{item.when}</span><ChevronRight className="qv-attn-go" size={16} aria-hidden="true"/></button>;
   };
   // Một dòng trên tờ phiếu: tên việc và nguồn bên trái, mốc bên phải; chạm để mở đúng việc đó.
   const slipRow=(item:AttentionItem)=>{
@@ -308,11 +306,9 @@ export function TodayView(props:Props) {
           :<p className="qv-slip-empty"><CircleCheck size={18} strokeWidth={2.4} aria-hidden="true"/>Góc này chưa có việc cần để ý.</p>}
       </DeskSlip>}
       <p className="qv-refresh-message" role="status" aria-live="polite">{refreshMessage}</p>
-      <section className="qv-widget qv-attention" aria-labelledby="qv-attention-title">
-        <div className="qv-widget-head"><h3 id="qv-attention-title">Cần để ý</h3>{attention.length>0&&<button type="button" className="qv-all" aria-pressed={filter==='all'} aria-label={`Tất cả, ${byFilter.all.length} mục`} onClick={()=>{setFilter('all');setAllAttention(false);}}>Tất cả {byFilter.all.length}</button>}</div>
-        {attention.length>0&&<><div className="qv-filters" role="group" aria-label="Lọc việc cần để ý theo mốc">{FILTERS.filter(([key])=>key!=='all').map(([key,label])=>{const Mark=TONE_ICON[key as keyof typeof TONE_ICON];return <button key={key} type="button" data-tone={key} aria-pressed={filter===key} aria-label={`${label}, ${byFilter[key].length} mục`} onClick={()=>{setFilter(key);setAllAttention(false);}}><b>{byFilter[key].length}</b><span><Mark size={14} strokeWidth={2.3} aria-hidden="true"/>{label}</span></button>;})}</div>
-          <div className="qv-ratio" aria-hidden="true">{(['late','now','soon'] as const).map(key=>byFilter[key].length>0&&<i key={key} data-tone={key} style={{flexGrow:byFilter[key].length}}/>)}</div>
-          <p className="qv-ratio-note">{ratioNote}</p></>}
+      <section className="qv-section qv-attention" aria-labelledby="qv-attention-title">
+        <div className="qv-attn-head"><h3 id="qv-attention-title">Cần để ý</h3><button type="button" className="qv-attn-today" onClick={()=>finish(()=>props.onOpen('today'))}>Mở Hôm nay<ChevronRight size={16} aria-hidden="true"/></button></div>
+        {attention.length>0&&<div className="qv-filters" role="group" aria-label="Lọc việc cần để ý theo mốc">{FILTERS.map(([key,label])=>{const Mark=FILTER_ICON[key];return <button key={key} type="button" data-tone={key} aria-pressed={filter===key} aria-label={`${label}, ${byFilter[key].length} mục`} onClick={()=>{setFilter(key);setAllAttention(false);}}><b>{byFilter[key].length}</b><span>{label}</span><Mark size={15} strokeWidth={2.3} aria-hidden="true"/></button>;})}</div>}
         {next&&<NextCard item={next} icon={props.appCatalog.find(app=>app.id===next.app)?.icon} oldest={oldestLate} canSave={next.kind==='task'&&!!props.onTaskAction} more={listed.length>1}
           onOpen={()=>finish(()=>openAttention(next))} onOther={()=>setSkip(value=>value+1)}
           onDone={()=>taskStep({type:'complete',id:next.ref},`Đã đánh dấu xong: ${next.title}.`)} onLater={()=>taskStep({type:'schedule',id:next.ref,dueOn:shiftDay(today,1)},`Đã dời sang ngày mai: ${next.title}.`)}/>}
@@ -320,7 +316,7 @@ export function TodayView(props:Props) {
         {ready&&attention.length>0&&!listed.length&&<p className="qv-filter-empty">Không có mục nào trong nhóm này.</p>}
         {ready&&!attention.length&&<p className="qv-clear qv-clear-done"><CircleCheck size={20} strokeWidth={2.3} aria-hidden="true"/><strong>Chưa có việc cần để ý</strong><span>Đồ vật trên bàn vẫn cập nhật theo dữ liệu của bạn.</span></p>}
         {checklistError&&<p className="tv-helper">Chưa đọc được tiến độ Checklist. Mở Checklist để kiểm tra.</p>}
-        <div className="qv-widget-foot">{rest.length>restLimit&&<button type="button" className="qv-attention-more" aria-expanded={allAttention} onClick={()=>setAllAttention(value=>!value)}>{allAttention?'Thu gọn':'Xem cả '+listed.length+' mục'}</button>}<button type="button" className="qv-attn-today" onClick={()=>finish(()=>props.onOpen('today'))}>Mở Hôm nay<ChevronRight size={16} aria-hidden="true"/></button></div>
+        {rest.length>restLimit&&<button type="button" className="qv-attention-more" aria-expanded={allAttention} onClick={()=>setAllAttention(value=>!value)}>{allAttention?'Thu gọn':'Xem cả '+listed.length+' mục'}{allAttention?<ChevronUp size={16} aria-hidden="true"/>:<ChevronDown size={16} aria-hidden="true"/>}</button>}
       </section>
       {(props.liveActivities.length>0||music.playing||life.values.pantry.os?.timer.running)&&<section className="qv-section" aria-labelledby="qv-live-title"><div className="qv-section-head"><h3 id="qv-live-title">Đang diễn ra</h3><Radio size={19} aria-hidden="true"/></div><div className="qv-live-list">{props.liveActivities.map(item=><button key={item.id} onClick={()=>finish(()=>props.onOpen(item.app))}>{item.icon}<span><strong>{item.title}</strong><small>{item.detail}</small></span><b>{item.time}</b></button>)}{music.playing&&music.current&&<button onClick={()=>finish(props.onUtilities)}><span className="qv-live-music"><Music2 size={23}/></span><span><strong>{music.current.title}</strong><small>Đang phát nhạc · {music.current.artist}</small></span><b>Đang phát</b></button>}{life.values.pantry.os?.timer.running&&<button onClick={()=>finish(()=>props.onOpen('meal'))}><span className="qv-live-music"><UtensilsCrossed size={22}/></span><span><strong>{life.values.pantry.os.timer.end>at?'Hẹn giờ trong bếp':'Hẹn giờ đã kết thúc'}</strong><small>{life.values.pantry.os.timer.end>at?'Đang chạy từ Ăn uống':'Đã tới mốc hẹn trong Ăn uống'}</small></span><b>{Math.max(0,Math.ceil((life.values.pantry.os.timer.end-at)/1000/60))} phút</b></button>}</div></section>}
       <section className="qv-section qv-corners" aria-labelledby="qv-corners-title">

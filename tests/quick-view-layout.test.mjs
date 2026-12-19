@@ -154,25 +154,33 @@ test('closing a dialog opened from Xem nhanh hands the screen back instead of le
   assert.match(dialog, /if\(underlay\)underlay\.inert=wasInert\|\|Array\.from\(host\.querySelectorAll\('\[role=dialog\]\[aria-modal=true\]'\)\)\.some\(modal=>modal!==section&&!underlay\.contains\(modal\)\);/);
 });
 
-test('Xem nhanh theo Mẫu 200.6 "Bảng số liệu": Cần để ý có ba con số để lọc và thanh tỉ lệ, Nên làm tiếp với Xong và Để mai; Các góc sống là lưới 3 cột có nhãn tình trạng', () => {
-  const page = src('components/today-view.tsx'), css = src('app/today-view.css'), main = src('app/page.tsx'), desk = src('components/quick-desk.tsx');
-  // Lọc theo mốc: Tất cả là nút ở đầu thẻ; Trễ, Hôm nay, Sắp tới là ba ô số lớn có vạch màu, biểu tượng, trạng thái bấm và tên đọc rõ.
+test('Xem nhanh: nền như trang Thông báo; Cần để ý có bảng bốn ô số để lọc, Nên làm tiếp với Xong và Để mai, các dòng như thẻ thông báo; Các góc sống là lưới 3 cột có nhãn tình trạng', () => {
+  const page = src('components/today-view.tsx'), css = src('app/today-view.css'), main = src('app/page.tsx'), desk = src('components/quick-desk.tsx'), globals = src('app/globals.css');
+  // Nền trang giống hệt nền sáng của Thông báo (ánh vàng góc trên bên phải, ánh tím nhạt bên trái); giao diện tối cũng theo nền tối của Thông báo.
+  const flat = text => text.replace(/\s+/g, '');
+  const noticeLight = globals.slice(globals.indexOf('.notifications-overlay .notification-wallpaper {'));
+  const noticeDark = globals.slice(globals.indexOf('.iphone-shell[data-theme="dark"] .notifications-overlay .notification-wallpaper {'));
+  const lightBg = flat(noticeLight.slice(noticeLight.indexOf('background:') + 11, noticeLight.indexOf(';', noticeLight.indexOf('background:'))));
+  const darkBg = flat(noticeDark.slice(noticeDark.indexOf('background:') + 11, noticeDark.indexOf(';', noticeDark.indexOf('background:'))));
+  assert.ok(lightBg.startsWith('radial-gradient(circleat92%0%,rgba(255,213,30,.19)'), lightBg);
+  assert.ok(flat(css).includes('.today-hub-overlay{') && flat(css).includes('background:' + lightBg + ';'), 'nền sáng như Thông báo');
+  assert.ok(flat(css).includes('background:' + darkBg + ';}'), 'nền tối như Thông báo');
+  assert.match(css, /\.tv-header \{[^}]*background:none; \}/);
+  // Tên mục và Mở Hôm nay nằm ngoài thẻ như Các góc sống.
+  assert.match(page, /<section className="qv-section qv-attention" aria-labelledby="qv-attention-title">\s*<div className="qv-attn-head"><h3 id="qv-attention-title">Cần để ý<\/h3><button type="button" className="qv-attn-today"/);
+  // Bảng số tối như thẻ tổng quan của Thông báo: bốn ô (Tất cả, Trễ, Hôm nay, Sắp tới) vừa tóm tắt vừa lọc; ô đang chọn màu vàng, chữ đậm màu.
   assert.match(page, /const FILTERS=\[\['all','Tất cả'\],\['late','Trễ'\],\['now','Hôm nay'\],\['soon','Sắp tới'\]\] as const;/);
-  assert.match(page, /<button type="button" className="qv-all" aria-pressed=\{filter==='all'\} aria-label=\{`Tất cả, \$\{byFilter\.all\.length\} mục`\} onClick=\{\(\)=>\{setFilter\('all'\);setAllAttention\(false\);\}\}>Tất cả \{byFilter\.all\.length\}<\/button>/);
-  assert.match(page, /<button key=\{key\} type="button" data-tone=\{key\} aria-pressed=\{filter===key\} aria-label=\{`\$\{label\}, \$\{byFilter\[key\]\.length\} mục`\} onClick=\{\(\)=>\{setFilter\(key\);setAllAttention\(false\);\}\}><b>\{byFilter\[key\]\.length\}<\/b><span><Mark size=\{14\} strokeWidth=\{2\.3\} aria-hidden="true"\/>\{label\}<\/span><\/button>/);
-  assert.match(css, /\.qv-filters \{ display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\);/);
-  assert.match(css, /\.qv-filters>button \{[^}]*box-shadow:inset 0 3px 0 var\(--qv-bar\);/);
-  // Thanh tỉ lệ (chỉ để nhìn) và câu tóm tắt đọc được; sắp tới tính tới mốc xa nhất đang có.
-  assert.match(page, /<div className="qv-ratio" aria-hidden="true">\{\(\['late','now','soon'\] as const\)\.map\(key=>byFilter\[key\]\.length>0&&<i key=\{key\} data-tone=\{key\} style=\{\{flexGrow:byFilter\[key\]\.length\}\}\/>\)\}<\/div>/);
-  assert.match(page, /`\$\{byFilter\.soon\.length\} sắp tới trong \$\{soonDays\} ngày`/);
-  assert.match(css, /\.qv-ratio \{ display:flex;gap:2px;height:8px;/);
-  // Nên làm tiếp có vạch màu theo mốc của việc; nút chính màu mực.
-  assert.match(page, /<div className="qv-next" data-tone=\{item\.days<0\?'late':item\.days>0\?'soon':'now'\}>/);
-  assert.match(css, /\.qv-next::before \{[^}]*background:var\(--qv-bar\);/);
-  // Nút đang chọn và nút chính dùng nền mực với chữ đặc (không trong suốt) để số và nhãn rõ như nhau.
-  assert.match(css, /\.qv-filters>button\[aria-pressed="true"\] \{ background:var\(--tv-ink\);color:var\(--qv-on-ink\); \}/);
+  assert.match(page, /\{FILTERS\.map\(\(\[key,label\]\)=>\{const Mark=FILTER_ICON\[key\];return <button key=\{key\} type="button" data-tone=\{key\} aria-pressed=\{filter===key\} aria-label=\{`\$\{label\}, \$\{byFilter\[key\]\.length\} mục`\} onClick=\{\(\)=>\{setFilter\(key\);setAllAttention\(false\);\}\}><b>\{byFilter\[key\]\.length\}<\/b><span>\{label\}<\/span><Mark size=\{15\} strokeWidth=\{2\.3\} aria-hidden="true"\/><\/button>;\}\)\}/);
+  assert.match(css, /\.qv-filters \{ display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\);[^}]*background:var\(--qv-board\);/);
+  assert.match(css, /--qv-board:linear-gradient\(135deg,#1d2839,#161c2a 78%\);/);
+  assert.match(css, /\.qv-filters>button\[aria-pressed="true"\] \{ background:#ffdb43;color:#29220b;/);
+  assert.doesNotMatch(page, /qv-ratio|qv-widget|className="qv-all"/);
+  // Nên làm tiếp và các dòng như thẻ thông báo: mốc ở trên, tên việc, rồi nguồn; nút chính màu mực, chữ đặc.
+  assert.match(page, /<span className="qv-next-text"><small data-tone=\{tone\}><Mark size=\{13\} strokeWidth=\{2\.3\} aria-hidden="true"\/>\{item\.when\}\{oldest\?', lâu nhất trong các việc trễ':''\}<\/small><strong>\{item\.title\}<\/strong>\{item\.sub&&<span>\{item\.sub\}<\/span>\}<\/span>/);
+  assert.match(css, /\.qv-attention \.qv-attn-row \{ display:grid;grid-template-columns:40px minmax\(0,1fr\) 16px;grid-template-areas:"icon when go" "icon text go";/);
+  assert.match(css, /\.qv-next-actions>button\.is-primary \{ border-color:var\(--tv-ink\);background:var\(--tv-ink\);color:var\(--qv-on-ink\); \}/);
   assert.match(css, /--qv-on-ink:#fff;/);
-  assert.match(css, /--qv-on-ink:#0a0c11; \}/);
+  assert.match(css, /--qv-on-ink:#0a0c11;/);
   // Nên làm tiếp: mục đầu danh sách (trễ lâu nhất lên trước), Việc khác để đổi; sau đó hai dòng, rồi Xem cả N mục.
   assert.match(page, /const listed=byFilter\[filter\],next=filter==='all'&&listed\.length\?listed\[skip%listed\.length\]:null;/);
   assert.match(page, /\{oldest\?', lâu nhất trong các việc trễ':''\}/);
