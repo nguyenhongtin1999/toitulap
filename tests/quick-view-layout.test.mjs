@@ -309,8 +309,8 @@ test('Bảng Tuỳ chỉnh bức tường: nút cọ sơn ở góc tường, chi
   assert.match(wall, /\{onCustomize&&<button type="button" className="qv-brush" aria-label="Tuỳ chỉnh bức tường" aria-haspopup="dialog" onClick=\{onCustomize\}>/);
   assert.match(page, /<QuickWall look=\{wallLook\} tet=\{tetOn\} data=\{wallData\} onCustomize=\{\(\)=>setWallEditing\(true\)\}\/>/);
   assert.match(page, /<section className="qv-room" data-wall=\{wallLook\.style\} data-peek=\{peekArea\?'':undefined\} aria-label="Hôm nay">/);
-  // Kệ treo Bộ nhanh thay khối Bộ nhanh ở cuối trang.
-  assert.match(page, /\{wallLook\.top!=='shelf'&&<section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn<\/h3>/);
+  // Kệ treo Bộ nhanh thay các biểu tượng Bộ nhanh ở cuối trang; thẻ cuối trang chỉ còn nút Ghi nhanh. Sự Cố đã có dòng riêng dưới thẻ.
+  assert.match(page, /footApps=wallLook\.top==='shelf'\?\[\]:props\.quickApps\.filter\(app=>app\.id!=='incident'\);/);
   // Bảng chọn: ảnh xem trước không bấm được, hai phần, sáu nhóm lựa chọn; mỗi nhóm là nút chọn một.
   assert.match(panel, /<LifeDialog title="Tuỳ chỉnh bức tường" onClose=\{onClose\} scrollBody className="qv-custom-dialog qv-wall-dialog"/);
   assert.match(panel, /<div className="qv-wall-preview" aria-hidden="true" inert>\{preview\}<\/div>/);
@@ -438,4 +438,24 @@ test('Nút quanh đồ vật luôn nằm gọn trên mặt bàn, không đè lê
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (i >> 1 !== j >> 1) assert.ok(!hit(rects[i], rects[j], 2), `${W} ${key}: nút ${i >> 1} và ${j >> 1} chồng nhau`);
     }
   }
+});
+
+test('Bộ nhanh theo Mẫu 9 "Bảng số liệu": nút Ghi nhanh vàng kèm số ghi chú, biểu tượng Bộ nhanh 46px, dòng mở Sự Cố', () => {
+  const page = src('components/today-view.tsx'), css = src('app/today-view.css'), main = src('app/page.tsx');
+  // Thẻ cuối trang: Ghi nhanh (mở ô ghi nhanh của app), rồi từng ứng dụng trong Bộ nhanh (tối đa 4), Cò Vàng dùng ảnh đầu như mẫu.
+  assert.match(page, /<div className="qv-foot" data-count=\{footApps\.length\}><button type="button" className="qv-foot-note" aria-label=\{notesHeld\?`Ghi nhanh, \$\{notesHeld\} ghi chú đang giữ`:'Ghi nhanh'\} onClick=\{\(\)=>finish\(props\.onCapture\)\}><Plus size=\{19\} strokeWidth=\{2\.6\} aria-hidden="true"\/>Ghi nhanh\{notesHeld>0&&<small>\{notesHeld\}<\/small>\}<\/button>/);
+  assert.match(page, /\{footApps\.map\(app=><button key=\{app\.id\} type="button" className="qv-foot-app" aria-label=\{app\.name\} onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(app\.id\)\)\}>\{app\.id==='coach'\?<span className="qv-foot-coach"><img src="\/co-vang-head-v1\.webp" alt="" width=\{46\} height=\{46\}\/><\/span>:app\.icon\}<\/button>\)\}<\/div>/);
+  assert.match(page, /const notesHeld=filterTasks\(props\.items,'notes',today\)\.length/);
+  assert.match(main, /quickFavorites\.length >= 4/);
+  // Dòng dưới thẻ: Có sự cố cần xử lý? Mở Sự Cố (nút cao 44px).
+  assert.match(page, /<p className="qv-sos"><ShieldAlert size=\{17\} aria-hidden="true"\/>Có sự cố cần xử lý\?<button type="button" onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\('incident'\)\)\}>Mở Sự Cố<\/button><\/p>/);
+  assert.doesNotMatch(page, /Bộ nhanh của bạn|tv-quick-apps/);
+  // Số đo và màu theo mẫu gốc.
+  assert.match(css, /\.qv-foot \{ display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var\(--qv-card-line\);border-radius:20px;/);
+  assert.match(css, /\.qv-foot-note \{[^}]*height:46px;[^}]*padding:0 14px 0 12px;[^}]*border-radius:14px;background:#ffda39;color:#192239;font-size:15px;font-weight:650;/);
+  assert.match(css, /\.qv-foot-note>small \{ margin-left:2px;padding:1px 7px;border-radius:9px;background:rgba\(25,34,57,\.12\);font-size:12px;font-weight:700;/);
+  assert.match(css, /\.qv-foot-app \.app-glyph,\.qv-foot-coach \{ width:46px!important;height:46px!important;border:0!important;border-radius:14px!important;/);
+  assert.match(css, /\.qv-sos \{[^}]*justify-content:center;[^}]*color:var\(--tv-muted\);font-size:14px;/);
+  assert.match(css, /\.qv-sos>button \{ min-height:44px;/);
+  assert.equal(css.includes('.tv-quick-apps'), false);
 });

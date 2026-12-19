@@ -1,7 +1,7 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
-import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,CircleAlert,CircleCheck,Clock3,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Radio,RefreshCw,Search,Settings2,SlidersHorizontal,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronDown,ChevronLeft,ChevronRight,ChevronUp,CircleAlert,CircleCheck,Clock3,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Plus,Radio,RefreshCw,Search,Settings2,ShieldAlert,SlidersHorizontal,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
@@ -16,7 +16,7 @@ import {chalkMenu,dayCanChi,dryingHint,lunarShort,quickWallChange,radioScript,re
 import {QuickViewCustomize} from './quick-view-custom';
 import {useLifeSpace} from './use-life-space';
 import type {ExploreLaunch} from './home-explore';
-import {localDay,shiftDay,type PersonalTask} from '../lib/task-board';
+import {filterTasks,localDay,shiftDay,type PersonalTask} from '../lib/task-board';
 import {appStorage,subscribeAppStorage} from '../lib/app-storage';
 import {CHECKLIST_KEY,emptyChecklists,validChecklistRecord} from '../lib/checklists.mjs';
 import {todayOverview} from '../lib/today-view.mjs';
@@ -276,6 +276,9 @@ export function TodayView(props:Props) {
   const clockLabel=`${account.isMember?sync:'Chế độ khách'}. ${refreshing?'Đang cập nhật':'Cập nhật lúc '+timeLabel(checkedAt)}. ${account.isMember?'Mở Tài khoản để xem đồng bộ':'Đăng nhập để lưu vào tài khoản'}`;
   // Bảng Tuỳ chỉnh bức tường: kiểu tường và đồ treo trên tường, lưu cùng sổ với cách sắp xếp Các góc sống.
   const wallLook=useMemo(()=>readQuickWall(layoutSpace.items),[layoutSpace.items]);
+  // Mẫu 9: số trên nút Ghi nhanh là số ghi chú đang giữ (chưa thành việc, chưa xoá, chưa cất đi). Biểu tượng trên thẻ là Bộ nhanh, trừ Sự Cố
+  // (đã có dòng Mở Sự Cố ngay dưới thẻ); khi bức tường có Kệ treo Bộ nhanh thì ứng dụng đã nằm trên kệ.
+  const notesHeld=filterTasks(props.items,'notes',today).length,footApps=wallLook.top==='shelf'?[]:props.quickApps.filter(app=>app.id!=='incident');
   const [wallEditing,setWallEditing]=useState(false),[wallError,setWallError]=useState('');
   const saveWall=(next:QuickWallLook)=>{const result=layoutSpace.apply([quickWallChange(next)]);setWallError(result.ok?'':result.reason);};
   const tetOn=tetShown(wallLook,today);
@@ -327,7 +330,12 @@ export function TodayView(props:Props) {
         {hiddenCount>0&&areas.length>0&&<p className="qv-areas-note">Đang ẩn {hiddenCount} góc. Chạm Tuỳ chỉnh để hiện lại.</p>}
         {layoutError&&<p className="qv-areas-note" role="alert">{layoutError}</p>}
       </section>
-      {wallLook.top!=='shelf'&&<section className="tv-section"><div className="tv-section-head"><h3>Bộ nhanh của bạn</h3><button className="tv-text-button" onClick={()=>finish(props.onLibrary)}>Tất cả ứng dụng</button></div>{!props.quickApps.length&&<p className="tv-helper">Chọn các ứng dụng thường dùng để ghim vào Bộ nhanh.</p>}<div className="tv-quick-apps">{props.quickApps.map(app=><button key={app.id} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.icon}<span>{app.name}</span></button>)}</div></section>}
+      {/* Bộ nhanh theo Mẫu 9 "Bảng số liệu": một thẻ ở cuối trang, nút Ghi nhanh màu vàng (kèm số ghi chú đang giữ) và biểu tượng các ứng dụng
+          trong Bộ nhanh; dưới thẻ là dòng mở Sự Cố. Khi bức tường có Kệ treo Bộ nhanh thì ứng dụng đã nằm trên kệ, thẻ chỉ còn nút Ghi nhanh. */}
+      <section className="qv-quick" aria-label="Bộ nhanh">
+        <div className="qv-foot" data-count={footApps.length}><button type="button" className="qv-foot-note" aria-label={notesHeld?`Ghi nhanh, ${notesHeld} ghi chú đang giữ`:'Ghi nhanh'} onClick={()=>finish(props.onCapture)}><Plus size={19} strokeWidth={2.6} aria-hidden="true"/>Ghi nhanh{notesHeld>0&&<small>{notesHeld}</small>}</button>{footApps.map(app=><button key={app.id} type="button" className="qv-foot-app" aria-label={app.name} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.id==='coach'?<span className="qv-foot-coach"><img src="/co-vang-head-v1.webp" alt="" width={46} height={46}/></span>:app.icon}</button>)}</div>
+        <p className="qv-sos"><ShieldAlert size={17} aria-hidden="true"/>Có sự cố cần xử lý?<button type="button" onClick={()=>finish(()=>props.onOpen('incident'))}>Mở Sự Cố</button></p>
+      </section>
     </div>
     {open&&<LifeDialog title={open.title} onClose={()=>setCorner(null)} scrollBody className="qv-corner-dialog">
       <p className="life-caption">{!ready?'Đang mở dữ liệu':areaLine(openIds,stats,open.note)}</p>
