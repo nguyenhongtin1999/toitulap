@@ -1,9 +1,12 @@
-// Mục Kênh tivi ở trang Quản trị nội dung: các kênh thông tin đã thiết kế nhưng chưa lên tivi của người dùng (Không khí và tia UV,
-// Lịch thi đấu đội tuyển, Giá vàng và tỷ giá, Phơi đồ hôm nay, Năm cũ sắp qua, Ngày nhận lương). Người quản trị xem trước, chỉnh nội dung
-// và lưu nháp để dùng lại khi đưa lên tivi. Tệp này chỉ có định nghĩa trường và hàm kiểm tra, dùng chung cho trang quản trị và máy chủ.
+// Mục Kênh tivi ở trang Quản trị nội dung: các kênh thông tin đã thiết kế cho tivi ở Xem nhanh (Không khí và tia UV, Lịch thi đấu
+// đội tuyển, Giá vàng và tỷ giá, Phơi đồ hôm nay, Năm cũ sắp qua, Ngày nhận lương). Người quản trị xem trước, chỉnh nội dung, lưu nháp,
+// rồi đưa kênh lên tivi của người dùng (hoặc gỡ xuống) bằng mã xác thực 6 chữ số. Tệp này chỉ có định nghĩa trường và hàm kiểm tra,
+// dùng chung cho trang quản trị, máy chủ và tivi trong app.
 import { isTvFlag, TV_FLAGS } from './tv-shows.ts';
 
 export const TV_CMS_ADMIN = '/api/admin/tv-channels';
+/** Đường đọc công khai các kênh đang trên tivi (không cần đăng nhập, không có thông tin người quản trị). */
+export const TV_CMS_READ = '/api/content/v1/tv-channels';
 export const TV_CMS_IDS = ['air', 'football', 'gold', 'laundry', 'year', 'payday'] as const;
 export type TvCmsId = typeof TV_CMS_IDS[number];
 export const isTvCmsId = (value: unknown): value is TvCmsId => TV_CMS_IDS.some(id => id === value);
@@ -23,10 +26,16 @@ export type TvCmsField = {
 export type TvCmsDoc = { tag: string; values: Record<string, string>; note: string };
 export type TvCmsTemplate = { id: TvCmsId; name: string; about: string; data: string; fields: readonly TvCmsField[]; defaults: TvCmsDoc };
 export type TvCmsDraft = { revision: number; document: TvCmsDoc; updatedAt: number };
-export type TvCmsItem = { id: TvCmsId; draft: TvCmsDraft | null };
+/** Một lần đưa lên tivi (visible) hoặc gỡ khỏi tivi (không visible); bản mới nhất quyết định kênh có trên tivi không. */
+export type TvCmsRelease = { revision: number; visible: boolean; publishedAt: number; document: TvCmsDoc };
+export type TvCmsHistory = { revision: number; visible: boolean; publishedAt: number };
+export type TvCmsItem = { id: TvCmsId; draft: TvCmsDraft | null; live: TvCmsRelease | null; history: TvCmsHistory[] };
+export type TvCmsList = { items: TvCmsItem[]; authenticator: 'setup' | 'enabled'; mfaReady: boolean };
+export type TvCmsFeedChannel = { id: TvCmsId; revision: number; publishedAt: number; document: TvCmsDoc };
+export type TvCmsFeed = { schemaVersion: 1; channels: TvCmsFeedChannel[] };
 
-const source: TvCmsField = { key: 'source', label: 'Nguồn số liệu', kind: 'text', max: 120, optional: true, placeholder: 'Tên cơ quan, đơn vị công bố' };
-const checked: TvCmsField = { key: 'checked', label: 'Ngày lấy số liệu', kind: 'date', optional: true };
+const source: TvCmsField = { key: 'source', label: 'Nguồn số liệu', kind: 'text', max: 120, optional: true, placeholder: 'Tên cơ quan, đơn vị công bố', hint: 'Cần có trước khi đưa lên tivi.' };
+const checked: TvCmsField = { key: 'checked', label: 'Ngày lấy số liệu', kind: 'date', optional: true, hint: 'Hôm nay hoặc hôm qua; cũ hơn thì kênh tự ẩn khỏi tivi.' };
 
 /** Sáu kênh lưu ở trang quản trị, theo thứ tự hiển thị. Giá trị mặc định là nội dung của bản thiết kế đã duyệt (số liệu mẫu). */
 export const TV_CMS_TEMPLATES: readonly TvCmsTemplate[] = [
@@ -45,7 +54,7 @@ export const TV_CMS_TEMPLATES: readonly TvCmsTemplate[] = [
     fields: [
       { key: 'home', label: 'Đội thứ nhất', kind: 'text', max: 16 }, { key: 'homeFlag', label: 'Cờ đội thứ nhất', kind: 'flag' },
       { key: 'away', label: 'Đội thứ hai', kind: 'text', max: 16 }, { key: 'awayFlag', label: 'Cờ đội thứ hai', kind: 'flag' },
-      { key: 'date', label: 'Ngày thi đấu', kind: 'date' },
+      { key: 'date', label: 'Ngày thi đấu', kind: 'date', hint: 'Qua ngày thi đấu thì kênh tự ẩn khỏi tivi.' },
       { key: 'time', label: 'Giờ thi đấu (giờ Việt Nam)', kind: 'time', optional: true, hint: 'Có giờ thì dòng cuối hiện ngày và giờ; tên giải có thể đặt ở nhãn vàng.' },
       { key: 'event', label: 'Giải đấu', kind: 'text', max: 20 },
       source, checked,
@@ -55,7 +64,7 @@ export const TV_CMS_TEMPLATES: readonly TvCmsTemplate[] = [
   { id: 'gold', name: 'Giá vàng và tỷ giá', about: 'Bảng Mua, Bán như ở tiệm vàng: vàng miếng SJC và đô la Mỹ trong ngày.',
     data: 'Cần nguồn chính thức của SJC và ngân hàng, cập nhật trong ngày.',
     fields: [
-      { key: 'date', label: 'Ngày cập nhật', kind: 'date' },
+      { key: 'date', label: 'Ngày cập nhật', kind: 'date', hint: 'Hôm nay hoặc hôm qua; cũ hơn thì kênh tự ẩn khỏi tivi.' },
       { key: 'sjcBuy', label: 'Vàng SJC mua vào (triệu đồng/lượng)', kind: 'number', min: 1, max: 1000, step: 0.1 },
       { key: 'sjcSell', label: 'Vàng SJC bán ra (triệu đồng/lượng)', kind: 'number', min: 1, max: 1000, step: 0.1 },
       { key: 'usdBuy', label: 'USD mua vào (đồng)', kind: 'number', min: 1000, max: 100000, step: 1 },
@@ -84,7 +93,7 @@ export const TV_CMS_TEMPLATES: readonly TvCmsTemplate[] = [
   { id: 'payday', name: 'Ngày nhận lương', about: 'Phong bì lương: còn mấy ngày tới kỳ lương và mỗi ngày còn tiêu được bao nhiêu.',
     data: 'Dùng khoản thu định kỳ và số tiền an toàn mỗi ngày trong Ví của từng người.',
     fields: [
-      { key: 'within', label: 'Chỉ hiện khi còn tối đa (ngày)', kind: 'number', min: 1, max: 31, step: 1 },
+      { key: 'within', label: 'Chỉ hiện khi còn tối đa (ngày)', kind: 'number', min: 1, max: 31, step: 1, hint: 'Kênh chỉ hiện với người đã nhập số dư và khoản thu định kỳ trong Ví.' },
       { key: 'previewDays', label: 'Xem thử: còn mấy ngày', kind: 'number', min: 0, max: 31, step: 1, hint: 'Hai ô xem thử chỉ dùng cho bản xem trước.' },
       { key: 'previewPerDay', label: 'Xem thử: mỗi ngày còn tiêu (đồng)', kind: 'number', min: 0, max: 100000000, step: 1000 },
     ],
@@ -161,5 +170,36 @@ export function tvCmsIssues(id: TvCmsId, doc: TvCmsDoc): string[] {
   if (!issues.length && id === 'gold' && (Number(doc.values.sjcSell) < Number(doc.values.sjcBuy) || Number(doc.values.usdSell) < Number(doc.values.usdBuy))) issues.push('Giá bán ra không thấp hơn giá mua vào.');
   return issues;
 }
+/** Ngày theo giờ Việt Nam (YYYY-MM-DD) của một thời điểm. */
+const vnFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' });
+export const tvCmsDay = (time = Date.now()) => vnFormat.format(time);
+/** Số ngày từ ngày a tới ngày b (YYYY-MM-DD). */
+export const tvCmsGap = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+/** Số liệu nhập tay (không khí, giá vàng) chỉ dùng trong hôm nay và hôm sau: cũ hơn thì kênh tự ẩn khỏi tivi. */
+export const tvCmsFresh = (day: string, today: string) => !!day && tvCmsGap(day, today) >= 0 && tvCmsGap(day, today) <= 1;
+
+/** Việc cần làm trước khi đưa kênh lên tivi: số liệu nhập tay phải có nguồn và còn mới; trận đấu chưa diễn ra. */
+export function tvCmsPublishIssues(id: TvCmsId, doc: TvCmsDoc, today: string): string[] {
+  const v = doc.values, issues: string[] = [];
+  if ((id === 'air' || id === 'football' || id === 'gold') && !v.source) issues.push('Ghi nguồn số liệu.');
+  if (id === 'air' && !tvCmsFresh(v.checked, today)) issues.push('Ngày lấy số liệu phải là hôm nay hoặc hôm qua.');
+  if (id === 'gold' && !tvCmsFresh(v.date, today)) issues.push('Ngày cập nhật giá phải là hôm nay hoặc hôm qua.');
+  if (id === 'football' && tvCmsGap(today, v.date) < 0) issues.push('Ngày thi đấu đã qua.');
+  return issues;
+}
+/** Đọc danh sách kênh đang trên tivi từ máy chủ; kênh không hợp lệ thì bỏ qua. */
+export function parseTvCmsFeed(value: unknown): TvCmsFeedChannel[] {
+  if (!value || typeof value !== 'object' || (value as TvCmsFeed).schemaVersion !== 1 || !Array.isArray((value as TvCmsFeed).channels)) return [];
+  const seen = new Set<string>(), result: TvCmsFeedChannel[] = [];
+  for (const row of (value as TvCmsFeed).channels.slice(0, TV_CMS_IDS.length)) {
+    if (!row || typeof row !== 'object' || !isTvCmsId(row.id) || seen.has(row.id) || !Number.isSafeInteger(row.revision) || row.revision < 1 || !Number.isSafeInteger(row.publishedAt)) continue;
+    const document = parseTvCmsDoc(row.id, row.document);
+    if (!document) continue;
+    seen.add(row.id);
+    result.push({ id: row.id, revision: row.revision, publishedAt: row.publishedAt, document });
+  }
+  return TV_CMS_IDS.flatMap(id => result.filter(row => row.id === id));
+}
+
 /** Tên đội ngắn cho màn hình hẹp: tên dài hơn 8 ký tự thì dùng mã ba chữ của đội (Việt Nam thành VIE). */
 export const tvTeamShort = (name: string, flag: string) => name.length <= 8 ? name : TV_FLAGS.find(item => item.id === flag)?.code || name.slice(0, 8);

@@ -288,8 +288,8 @@ export function TodayView(props:Props) {
   const showAttention=()=>{setFilter('all');setAllAttention(false);const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.getElementById('qv-attention-title')?.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});};
   const timed=attention.filter(item=>item.days===0&&/^\d{2}:\d{2}$/.test(item.when)).map(item=>({title:item.title,time:item.when}));
   const tetCount=tetCountdown(today);
-  // Kênh thông tin có dữ liệu thật của tivi (Giá xăng, Giờ nên đi ngủ, Việc trước Tết, Ngày đặc biệt), chạy sau Bản tin thời tiết và Đếm ngày Tết.
-  const tvChannels=useTvChannels({today,hour:clockHour,minute:clockMinute,rhythm:dayRhythm(life.values.diary.rhythm).settings,open:(id,view)=>finish(()=>props.onOpen(id,view)),utilities:()=>finish(props.onUtilities)});
+  // Kênh thông tin của tivi: Giá xăng, Giờ nên đi ngủ, Việc trước Tết, Ngày đặc biệt và các kênh người quản trị đã đưa lên tivi; chạy sau Bản tin thời tiết và Đếm ngày Tết.
+  const tvChannels=useTvChannels({today,hour:clockHour,minute:clockMinute,weather:w,rhythm:dayRhythm(life.values.diary.rhythm).settings,open:(id,view)=>finish(()=>props.onOpen(id,view)),utilities:()=>finish(props.onUtilities)});
   const wallData:WallData={
     hour:clockHour,minute:clockMinute,
     sync:{top:clockTop,bottom:clockBottom,label:clockLabel,onOpen:()=>{finish(()=>{props.onClose();void account.navigate(account.isMember?'account':'login');});}},

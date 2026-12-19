@@ -255,7 +255,7 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
   assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}/);
 });
 
-test('Tivi có 4 kênh dữ liệu thật (giá xăng, giờ đi ngủ, việc trước Tết, ngày đặc biệt); 6 kênh còn lại nằm ở mục Kênh tivi của trang quản trị', async () => {
+test('Tivi có 4 kênh dữ liệu thật (giá xăng, giờ đi ngủ, việc trước Tết, ngày đặc biệt), rồi các kênh người quản trị đã đưa lên từ mục Kênh tivi', async () => {
   const { aqiLevel, aqiScale, bedtime, dryingPlan, laundrySky, nextOccasion, uvLevel, yearLeft } = await import('../lib/quick-wall.ts');
   const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), shows = src('components/quick-tv-shows.tsx'), channels = src('components/quick-tv-channels.ts'), css = src('app/today-view.css');
   // Ngày 19/12/2026: năm 2026 còn 12 ngày; dịp kế tiếp là Giáng sinh 25/12 (còn 6 ngày); dịp âm lịch đổi theo từng năm (Trung thu 2027 là 15/9).
@@ -283,10 +283,12 @@ test('Tivi có 4 kênh dữ liệu thật (giá xăng, giờ đi ngủ, việc t
   assert.equal(Math.round(aqiScale(132) * 100), 264);
   assert.deepEqual([aqiScale(0), aqiScale(50), aqiScale(500), aqiScale(800)], [0, 1, 6, 6]);
   assert.deepEqual([laundrySky(0, true), laundrySky(3, true), laundrySky(45, true), laundrySky(61, true), laundrySky(1, false)], ['sun', 'cloud', 'cloud', 'rain', 'night']);
-  // Tivi trong app: 4 kênh có dữ liệu thật, chạy sau Bản tin thời tiết và Đếm ngày Tết; không còn kênh số liệu mẫu.
+  // Tivi trong app: 4 kênh có dữ liệu thật, chạy sau Bản tin thời tiết và Đếm ngày Tết; không có số liệu mẫu trong app.
+  // Sau đó là các kênh người quản trị đã đưa lên tivi (đọc từ máy chủ, dựng với dữ liệu thật, tự ẩn khi thiếu dữ liệu).
   // Giá xăng chưa cập nhật được thì có nhãn "Tham khảo".
   assert.deepEqual([...channels.matchAll(/list\.push\(\{id:'(\w+)'/g)].map(m => m[1]), ['fuel', 'sleep', 'pretet', 'occasion']);
-  assert.doesNotMatch(channels, /badge:'Mẫu'|SAMPLE|'air'|'football'|'gold'|'laundry'|'year'|'payday'/);
+  assert.doesNotMatch(channels, /badge:'Mẫu'|SAMPLE/);
+  assert.match(channels, /for\(const row of published\)\{/);
   assert.match(channels, /badge:live\?undefined:'Tham khảo'/);
   assert.match(page, /channels:tvChannels,/);
   assert.match(wall, /const channels:TvChannel\[\]=\[\.\.\.\(newYear\?\['weather','tet'\]:\['weather'\]\),\.\.\.infos\.map\(info=>info\.id\)\],count=channels\.length;/);

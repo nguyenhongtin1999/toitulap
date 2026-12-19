@@ -1,11 +1,16 @@
 'use client';
+import {useMemo} from 'react';
 import {useLatestFuel} from '../lib/fuel-feed';
+import {cashForecast} from '../lib/cash-plan';
 import {TET_PREP,checklistOf,tetInfo,tetPrepId} from '../lib/money-long';
 import {bedtime,nextOccasion} from '../lib/quick-wall';
+import {usePublishedTvChannels} from '../lib/tv-channel-feed';
+import {TV_CMS_OPEN,tvCmsLive} from '../lib/tv-channel-preview';
 import {useLifeSpace} from './use-life-space';
 import type {TvInfo} from '../lib/tv-shows';
 
-type Props={today:string;hour:number;minute:number;rhythm:{wakeAt?:string;sleepAt?:string}|null;open:(id:string,view?:string)=>void;utilities:()=>void};
+type Weather={code:number;isDay:boolean;forecastDay:string;forecast:readonly {day:string;code:number}[]};
+type Props={today:string;hour:number;minute:number;weather:Weather|null;rhythm:{wakeAt?:string;sleepAt?:string}|null;open:(id:string,view?:string)=>void;utilities:()=>void};
 
 const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(Math.round(n));
 const dayMonth=(day:string)=>`${Number(day.slice(8,10))}/${Number(day.slice(5,7))}`;
@@ -18,10 +23,13 @@ const PREP_SHORT:Record<string,string>={'ngan-sach':'Đặt ngân sách Tết','
 /** Thứ tự loại xăng dầu trên bảng giá và tên ngắn cho màn hình hẹp. */
 const FUEL_ORDER=['e10','e5','diesel'],FUEL_SHORT:Record<string,string>={e10:'E10 RON95',e5:'E5 RON92',diesel:'Điêzen'};
 
-/** Các kênh thông tin có dữ liệu thật của tivi trên Xem nhanh, theo thứ tự chuyển kênh sau Bản tin thời tiết và Đếm ngày Tết.
- * Các kênh còn lại (Không khí, Đội tuyển, Vàng và tỷ giá, Phơi đồ, Năm cũ, Ngày lương) nằm ở mục Kênh tivi của trang Quản trị nội dung. */
-export function useTvChannels({today,hour,minute,rhythm,open,utilities}:Props):TvInfo[] {
-  const fuel=useLatestFuel(),wallet=useLifeSpace('money');
+/** Các kênh thông tin của tivi trên Xem nhanh, theo thứ tự chuyển kênh sau Bản tin thời tiết và Đếm ngày Tết: bốn kênh có dữ liệu thật
+ * của app, rồi các kênh người quản trị đã đưa lên tivi từ mục Kênh tivi của trang Quản trị nội dung (Không khí, Đội tuyển, Vàng và tỷ giá,
+ * Phơi đồ, Năm cũ, Ngày lương). Kênh đưa lên tự ẩn khi thiếu dữ liệu hoặc số liệu đã cũ. */
+export function useTvChannels({today,hour,minute,weather,rhythm,open,utilities}:Props):TvInfo[] {
+  const fuel=useLatestFuel(),wallet=useLifeSpace('money'),published=usePublishedTvChannels();
+  const wantsPay=published.some(row=>row.id==='payday');
+  const cash=useMemo(()=>wantsPay&&wallet.ready?cashForecast(wallet.items,today):null,[wantsPay,wallet.ready,wallet.items,today]);
   const list:TvInfo[]=[];
   // Giá xăng: bảng giá như ở cây xăng, kỳ điều hành mới nhất của Bộ Công Thương (cùng nguồn với thẻ Giá xăng ở Tiện ích).
   const live=(fuel as {live?:boolean}).live===true,rows=[...fuel.prices].sort((a,b)=>FUEL_ORDER.indexOf(a.id)-FUEL_ORDER.indexOf(b.id));
@@ -50,5 +58,12 @@ export function useTvChannels({today,hour,minute,rhythm,open,utilities}:Props):T
   if(occasion) list.push({id:'occasion',name:'Ngày đặc biệt',tag:'Ngày đặc biệt',
     show:{kind:'occasion',days:occasion.days,line:`${occasion.short}, ${dayMonth(occasion.day)}`,small:`Quà: ${occasion.gift}`,motif:occasion.motif},
     label:`${occasion.days>0?`Còn ${occasion.days} ngày đến ${occasion.name}, ngày ${dayMonth(occasion.day)}`:`Hôm nay là ${occasion.name}`}. Quà gợi ý: ${occasion.gift}. Mở Quan hệ`,onOpen:()=>open('people')});
+
+  // Kênh đã đưa lên tivi từ trang quản trị: dữ liệu thật của từng người (thời tiết, Ví, ngày hôm nay).
+  const pay=cash&&cash.hasBalance&&cash.daysToIncome!==null&&cash.nextIncome?{days:cash.daysToIncome,day:cash.nextIncome,perDay:cash.safePerDay}:null;
+  for(const row of published){
+    const target=TV_CMS_OPEN[row.id],info=tvCmsLive(row.id,row.document,{today,hour,weather,pay},target.app==='utilities'?utilities:()=>open(target.app,target.view));
+    if(info) list.push(info);
+  }
   return list;
 }
