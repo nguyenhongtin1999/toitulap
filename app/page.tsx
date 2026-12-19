@@ -2890,7 +2890,7 @@ function HomePage() {
         roommate:{value:String(roommateAgreements.length),label:"quy ước đã chọn",detail:"Các thoả thuận cho không gian chung"},
       }} quickApps={quickFavorites.map(id=>({id,name:appById[id].shortTitle,icon:<AppGlyph app={appById[id]} size="small"/>}))}
       onClose={()=>setOverlay(null)} onNotifications={()=>setOverlay("notifications")} onLibrary={()=>setOverlay("library")}
-      onCapture={()=>{setOverlay(null);openIdea("Xem nhanh");}}
+      onCapture={()=>openIdea("Xem nhanh")}
       onUtilities={()=>requestHealthExit(()=>{commitActiveApp(null);setMenuOpen(false);setOverlay(null);setHomePage(2);})}
       onOpen={(id,view)=>{if(view&&openLifeLink(id,view))return;if(appById[id as MiniAppId])openMiniApp(id as MiniAppId,id==='money'?view:undefined,id==='meal'?view as MealView:undefined);}}
       onTask={id=>openMiniApp("tasks",undefined,undefined,undefined,{taskId:id})}

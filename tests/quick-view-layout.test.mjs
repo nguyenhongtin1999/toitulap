@@ -240,7 +240,12 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
   assert.match(page, /<h2 id="today-hub-title">Xem nhanh<\/h2><button className=\{'tv-icon qv-refresh'\+\(refreshing\?' is-refreshing':''\)\} aria-label="Làm mới nội dung Xem nhanh" aria-busy=\{refreshing\} disabled=\{refreshing\|\|!props\.ready\} onClick=\{\(\)=>void refreshAll\(\)\}><RefreshCw size=\{20\}\/><\/button><button className="tv-icon tv-notification"/);
   assert.match(css, /\.qv-refresh\.is-refreshing>svg \{ animation:qv-refresh-spin/);
   // Thanh đầu: nút quay lại, tên trang, Làm mới, Thông báo; phần cũ đã gỡ.
-  assert.match(css, /\.tv-header \{ position:relative;z-index:2;display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px 44px;/);
+  assert.match(css, /\.tv-header \{ position:relative;z-index:2;display:grid;grid-template-columns:44px minmax\(0,1fr\) 44px 44px 44px;/);
+  // Đầu trang như Thông báo và Trung tâm điều khiển: biểu tượng vàng cạnh tên trang; Làm mới, Thông báo, rồi nút đóng ngoài cùng bên phải.
+  assert.match(page, /<header className="tv-header qv-header"><span className="qv-emblem" aria-hidden="true"><Zap size=\{21\} strokeWidth=\{2\}\/><\/span><h2 id="today-hub-title">Xem nhanh<\/h2>/);
+  assert.match(page, /<button className="tv-icon qv-close" aria-label="Đóng Xem nhanh" onClick=\{\(\)=>finish\(props\.onClose\)\}><X size=\{20\}\/><\/button><\/header>/);
+  assert.match(css, /\.qv-emblem \{[^}]*border-radius:16px;background:#ffdb43;color:#302508;/);
+  assert.doesNotMatch(page, /aria-label="Về màn hình chính"/);
   assert.doesNotMatch(page, /qv-now|qv-chip|qv-capture|tv-help-link|qv-desk-note|qv-coach/);
   for (const name of ['.qv-now', '.qv-chip', '.qv-capture', '.tv-help-link', '.qv-desk-note', '.qv-attn-tally', '.qv-corner-grid']) assert.equal(css.includes(name), false, name);
   // Nút nhỏ trên màn hình tivi vẫn có vùng chạm khoảng 44px.
@@ -445,12 +450,14 @@ test('Nút quanh đồ vật luôn nằm gọn trên mặt bàn, không đè lê
 test('Bộ nhanh theo Mẫu 9 "Bảng số liệu": nút Ghi nhanh vàng kèm số ghi chú, biểu tượng Bộ nhanh 46px, dòng mở Sự Cố', () => {
   const page = src('components/today-view.tsx'), css = src('app/today-view.css'), main = src('app/page.tsx');
   // Thẻ cuối trang: Ghi nhanh (mở ô ghi nhanh của app), rồi từng ứng dụng trong Bộ nhanh (tối đa 4), Cò Vàng dùng ảnh đầu như mẫu.
-  assert.match(page, /<div className="qv-foot" data-count=\{footApps\.length\}><button type="button" className="qv-foot-note" aria-label=\{ideasSaved\?`Ghi nhanh, \$\{ideasSaved\} ghi chú ý tưởng đã lưu`:'Ghi nhanh'\} onClick=\{\(\)=>finish\(props\.onCapture\)\}><Plus size=\{19\} strokeWidth=\{2\.6\} aria-hidden="true"\/>Ghi nhanh\{ideasSaved>0&&<small>\{ideasSaved\}<\/small>\}<\/button>/);
+  assert.match(page, /<div className="qv-foot" data-count=\{footApps\.length\}><button type="button" className="qv-foot-note" aria-label=\{ideasSaved\?`Ghi nhanh, \$\{ideasSaved\} ghi chú ý tưởng đã lưu`:'Ghi nhanh'\} onClick=\{props\.onCapture\}><Plus size=\{19\} strokeWidth=\{2\.6\} aria-hidden="true"\/>Ghi nhanh\{ideasSaved>0&&<small>\{ideasSaved\}<\/small>\}<\/button>/);
   assert.match(page, /\{footApps\.map\(app=><button key=\{app\.id\} type="button" className="qv-foot-app" aria-label=\{app\.name\} onClick=\{\(\)=>finish\(\(\)=>props\.onOpen\(app\.id\)\)\}>\{app\.id==='coach'\?<span className="qv-foot-coach"><img src="\/co-vang-head-v1\.webp" alt="" width=\{46\} height=\{46\}\/><\/span>:app\.icon\}<\/button>\)\}<\/div>/);
   assert.match(page, /const ideasSaved=props\.items\.filter\(item=>item\.kind==='idea'&&!item\.deletedAt&&!item\.archivedAt&&!item\.promoted\)\.length/);
   // Ghi nhanh mở Ghi chú ý tưởng (giấy vàng) thay cho bảng Ghi nhanh cũ, ở mọi nơi; cùng một bản nháp với thẻ Ý tưởng ở Tiện ích.
   const utilities = src('components/home-utilities.tsx'), control = src('components/control-center.tsx');
-  assert.match(main, /onCapture=\{\(\)=>\{setOverlay\(null\);openIdea\("Xem nhanh"\);\}\}/);
+  // Ở Xem nhanh, giấy mở ngay trên trang; đóng hoặc lưu xong vẫn ở Xem nhanh. Khi giấy mở, Esc và Tab thuộc về tờ giấy.
+  assert.match(main, /onCapture=\{\(\)=>openIdea\("Xem nhanh"\)\}/);
+  assert.match(page, /if\(document\.querySelector\('\.life-editor-backdrop,\.pn-backdrop'\)\)return;/);
   assert.match(main, /if \(shortcut === "capture"\) \{ setOverlay\(null\); openIdea\("Trung tâm điều khiển"\); \}/);
   assert.match(main, /\{!isLocked && !screenLock\.flow && ideaOpen && <PaperNoteDialog value=\{ideaDraft\} onChange=\{setIdeaDraft\} onClose=\{\(\) => setIdeaOpen\(false\)\} onSave=\{note => hydrated && clockReady && saveWidgetIdea\(note, ideaSource\)\}/);
   assert.doesNotMatch(main, /capture-sheet|lockCaptureOpen|captureDraft|QUICK CAPTURE/);
