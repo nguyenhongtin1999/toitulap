@@ -111,7 +111,7 @@ export function QuickDesk({areas,day,ready,play,open=null,ring,onOpen}:{areas:re
       {slots.length>0&&<div className="qv-ring" role="group" aria-label={ring?.label}>{slots.map((slot,index)=>{const button=buttons[index]!;
         return <button key={button.key} type="button" className={'qv-ring-btn'+(button.main?' is-main':'')} data-side={slot.side} aria-haspopup={button.popup?'dialog':undefined} onClick={button.onClick}
           style={{left:slot.x,top:slot.y,'--qv-ring-i':index,'--qv-ring-cell':slot.cell?`${slot.cell}px`:undefined} as CSSProperties}><i aria-hidden="true">{button.icon}</i><span>{button.label}</span></button>;})}</div>}
-      {!shown.length&&<p className="qv-desk-empty"><strong>Bàn đang trống</strong><span>Chạm Tuỳ chỉnh ở Các góc sống bên dưới để bày lại đồ.</span></p>}
+      {!shown.length&&<p className="qv-desk-empty"><strong>Bàn đang trống</strong><span>Chạm Tuỳ chỉnh ở Tổng quan đời sống bên dưới để bày lại đồ.</span></p>}
     </div>
   </section>;
 }
