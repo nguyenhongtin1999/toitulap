@@ -172,7 +172,9 @@ test('Xem nhanh: nền như trang Thông báo; Cần để ý có bảng bốn �
   assert.match(page, /const FILTERS=\[\['all','Tất cả'\],\['late','Trễ'\],\['now','Hôm nay'\],\['soon','Sắp tới'\]\] as const;/);
   assert.match(page, /\{FILTERS\.map\(\(\[key,label\]\)=>\{const Mark=FILTER_ICON\[key\];return <button key=\{key\} type="button" data-tone=\{key\} aria-pressed=\{filter===key\} aria-label=\{`\$\{label\}, \$\{byFilter\[key\]\.length\} mục`\} onClick=\{\(\)=>\{setFilter\(key\);setAllAttention\(false\);\}\}><b>\{byFilter\[key\]\.length\}<\/b><span>\{label\}<\/span><Mark size=\{15\} strokeWidth=\{2\.3\} aria-hidden="true"\/><\/button>;\}\)\}/);
   assert.match(css, /\.qv-filters \{ display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\);[^}]*background:var\(--qv-board\);/);
-  assert.match(css, /--qv-board:linear-gradient\(135deg,#1d2839,#161c2a 78%\);/);
+  // Bảng số sáng là thẻ trắng (ô xanh xám nhạt, số màu mực); tối vẫn là bảng tối như thẻ tổng quan của Thông báo.
+  assert.match(css, /--qv-board:var\(--qv-card\);--qv-board-line:var\(--qv-card-line\);--qv-board-shadow:var\(--qv-card-shadow\);--qv-board-tile:#f1f4f9;--qv-board-num:var\(--tv-ink\);/);
+  assert.match(css, /--qv-board:linear-gradient\(135deg,#293247,#20283a 75%\);[^}]*--qv-board-tile:rgba\(255,255,255,\.07\);--qv-board-num:#fff;--qv-board-label:#b8c3d4;/);
   assert.match(css, /\.qv-filters>button\[aria-pressed="true"\] \{ background:#ffdb43;color:#29220b;/);
   assert.doesNotMatch(page, /qv-ratio|qv-widget|className="qv-all"/);
   // Nên làm tiếp và các dòng như thẻ thông báo: mốc ở trên, tên việc, rồi nguồn; nút chính màu mực, chữ đặc.

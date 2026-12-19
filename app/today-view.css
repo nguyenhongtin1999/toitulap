@@ -6,7 +6,8 @@
   --qv-wood:#ddb98c;--qv-grain:#c9a06f;--qv-tag-bg:#fff;--qv-tag-line:#e3e6ee;--qv-pin:#2f45c9;--qv-mark-late:#dc3c3d;--qv-mark-now:#b97900;--qv-mark-soon:#3c55f5;--qv-next-bg:#eef1ff;--qv-next-ink:#2f45c9;--qv-next-on:#fff;
   --qv-hi-soft:#fff6d1;--qv-hi-line:#efd986;--qv-hi-ink:#8a6400;--qv-hi-mark:#c99400;--qv-on-ink:#fff;
   --qv-card:rgba(255,255,255,.91);--qv-card-line:rgba(43,58,79,.11);--qv-card-shadow:0 9px 24px rgba(37,55,82,.075);--qv-btn:rgba(255,255,255,.91);--qv-btn-shadow:0 3px 10px rgba(38,50,70,.06);
-  --qv-board:linear-gradient(135deg,#1d2839,#161c2a 78%);--qv-board-line:rgba(255,255,255,.12);--qv-board-shadow:0 14px 27px rgba(21,31,48,.17),inset 0 1px 0 rgba(255,255,255,.08);
+  --qv-board:var(--qv-card);--qv-board-line:var(--qv-card-line);--qv-board-shadow:var(--qv-card-shadow);--qv-board-tile:#f1f4f9;--qv-board-num:var(--tv-ink);--qv-board-label:var(--tv-muted);
+  --qv-board-all:#6b7488;--qv-board-late:var(--qv-mark-late);--qv-board-now:var(--qv-mark-now);--qv-board-soon:var(--qv-mark-soon);--qv-board-pick-shadow:inset 0 0 0 1px rgba(154,112,0,.22);
   display:flex;flex-direction:column;container-type:inline-size;color:var(--tv-ink);font-family:var(--font-body,"Be Vietnam Pro",sans-serif);outline:0;
   /* Nền giống trang Thông báo (và Trung tâm điều khiển): trắng xanh rất nhạt, ánh vàng góc trên bên phải, ánh tím nhạt bên trái. */
   background:radial-gradient(circle at 92% 0%,rgba(255,213,30,.19),transparent 39%),radial-gradient(circle at 4% 76%,rgba(111,133,237,.12),transparent 46%),linear-gradient(165deg,#f8faff 0%,#edf2f9 100%);
@@ -39,8 +40,8 @@
 .qv-section-head>button { flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1px solid var(--app-line);border-radius:22px;background:var(--app-surface);color:var(--tv-ink);font-size:14px;font-weight:700; }
 .qv-section-hint { color:var(--tv-muted);font-size:13px;line-height:1.5;text-align:right; }
 
-/* Cần để ý (theo trang Thông báo): tên mục và Mở Hôm nay nằm ngoài thẻ như Các góc sống. Bảng số tối như thẻ tổng quan của Thông báo:
-   bốn ô số vừa tóm tắt vừa lọc, ô đang chọn màu vàng. Nên làm tiếp và các dòng là thẻ trắng viền mảnh như thẻ thông báo, mốc nằm trên
+/* Cần để ý (theo trang Thông báo): tên mục và Mở Hôm nay nằm ngoài thẻ như Các góc sống. Bảng số: giao diện sáng là thẻ trắng với ô xanh
+   xám nhạt, giao diện tối là bảng tối như thẻ tổng quan của Thông báo; bốn ô số vừa tóm tắt vừa lọc, ô đang chọn màu vàng. Nên làm tiếp và các dòng là thẻ trắng viền mảnh như thẻ thông báo, mốc nằm trên
    tên việc. Màu trạng thái chỉ ở biểu tượng nhỏ, chữ giữ màu chữ. */
 .qv-attn-head { display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px; }
 .qv-attn-head h3 { margin:0;color:var(--tv-ink);font-size:20px;font-weight:800;line-height:1.4;letter-spacing:-.035em; }
@@ -48,15 +49,15 @@
 :is(.qv-attn-when,.qv-next-text small)[data-tone="now"]>svg { color:var(--qv-mark-now); }
 :is(.qv-attn-when,.qv-next-text small)[data-tone="soon"]>svg { color:var(--qv-mark-soon); }
 .qv-filters { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;padding:8px;border:1px solid var(--qv-board-line);border-radius:22px;background:var(--qv-board);box-shadow:var(--qv-board-shadow); }
-.qv-filters>button { position:relative;display:grid;align-content:start;justify-items:start;gap:4px;min-height:44px;margin:0;padding:11px 10px 10px;border:0;border-radius:15px;background:rgba(255,255,255,.07);color:#fff;text-align:left;transition:background .18s,color .18s; }
+.qv-filters>button { position:relative;display:grid;align-content:start;justify-items:start;gap:4px;min-height:44px;margin:0;padding:11px 10px 10px;border:0;border-radius:15px;background:var(--qv-board-tile);color:var(--qv-board-num);text-align:left;transition:background .18s,color .18s; }
 .qv-filters>button>b { font-size:26px;font-weight:780;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums; }
-.qv-filters>button>span { color:#b8c3d4;font-size:12.5px;font-weight:650;line-height:1.3;white-space:nowrap; }
+.qv-filters>button>span { color:var(--qv-board-label);font-size:12.5px;font-weight:650;line-height:1.3;white-space:nowrap; }
 .qv-filters>button>svg { position:absolute;top:11px;right:10px;color:var(--qv-bar); }
-.qv-filters>button[data-tone="all"] { --qv-bar:#c9d3e3; }
-.qv-filters>button[data-tone="late"] { --qv-bar:#ff7b72; }
-.qv-filters>button[data-tone="now"] { --qv-bar:#fbb315; }
-.qv-filters>button[data-tone="soon"] { --qv-bar:#9aa8ff; }
-.qv-filters>button[aria-pressed="true"] { background:#ffdb43;color:#29220b;box-shadow:inset 0 1px 0 rgba(255,255,255,.5); }
+.qv-filters>button[data-tone="all"] { --qv-bar:var(--qv-board-all); }
+.qv-filters>button[data-tone="late"] { --qv-bar:var(--qv-board-late); }
+.qv-filters>button[data-tone="now"] { --qv-bar:var(--qv-board-now); }
+.qv-filters>button[data-tone="soon"] { --qv-bar:var(--qv-board-soon); }
+.qv-filters>button[aria-pressed="true"] { background:#ffdb43;color:#29220b;box-shadow:var(--qv-board-pick-shadow); }
 .qv-filters>button[aria-pressed="true"]>:is(span,svg) { color:#29220b; }
 .qv-filters>button:active,.qv-attention .qv-attn-row:active { transform:scale(.97); }
 .qv-next { margin:10px 0 0;padding:14px 14px 12px;border:1px solid var(--qv-card-line);border-radius:20px;background:var(--qv-card);box-shadow:var(--qv-card-shadow); }
@@ -537,7 +538,7 @@
 @keyframes qv-content-in { from { opacity:0;transform:translate3d(0,9px,0); } to { opacity:1;transform:none; } }
 @keyframes qv-refresh-spin { to { transform:rotate(360deg); } }
 
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-next-bg:#1d2340;--qv-next-ink:#a9b8ff;--qv-next-on:#0a0c11;--qv-hi-soft:#342c15;--qv-hi-line:#5a4a1c;--qv-hi-ink:#ffd77d;--qv-hi-mark:#fbc43c;--qv-on-ink:#0a0c11;--qv-card:rgba(28,35,49,.94);--qv-card-line:rgba(235,240,255,.105);--qv-card-shadow:0 10px 25px rgba(0,0,0,.16);--qv-btn:rgba(32,39,53,.92);--qv-btn-shadow:none;--qv-board:linear-gradient(135deg,#293247,#20283a 75%);--qv-board-line:rgba(255,255,255,.1);--qv-board-shadow:0 14px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07);background:radial-gradient(circle at 92% 0%,rgba(255,213,30,.11),transparent 42%),radial-gradient(circle at 3% 77%,rgba(114,91,200,.12),transparent 48%),linear-gradient(160deg,#0e1420,#101725 58%,#111320); }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay { --qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff;--qv-active:#a9b8ff;--qv-wood:#4a3626;--qv-grain:#3c2b1e;--qv-tag-bg:#1c2230;--qv-tag-line:#ffffff1f;--qv-pin:#b4c1ff;--qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-next-bg:#1d2340;--qv-next-ink:#a9b8ff;--qv-next-on:#0a0c11;--qv-hi-soft:#342c15;--qv-hi-line:#5a4a1c;--qv-hi-ink:#ffd77d;--qv-hi-mark:#fbc43c;--qv-on-ink:#0a0c11;--qv-card:rgba(28,35,49,.94);--qv-card-line:rgba(235,240,255,.105);--qv-card-shadow:0 10px 25px rgba(0,0,0,.16);--qv-btn:rgba(32,39,53,.92);--qv-btn-shadow:none;--qv-board:linear-gradient(135deg,#293247,#20283a 75%);--qv-board-line:rgba(255,255,255,.1);--qv-board-shadow:0 14px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07);--qv-board-tile:rgba(255,255,255,.07);--qv-board-num:#fff;--qv-board-label:#b8c3d4;--qv-board-all:#c9d3e3;--qv-board-late:#ff7b72;--qv-board-now:#fbb315;--qv-board-soon:#9aa8ff;--qv-board-pick-shadow:inset 0 1px 0 rgba(255,255,255,.5);background:radial-gradient(circle at 92% 0%,rgba(255,213,30,.11),transparent 42%),radial-gradient(circle at 3% 77%,rgba(114,91,200,.12),transparent 48%),linear-gradient(160deg,#0e1420,#101725 58%,#111320); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-corner-dialog { --qv-mark-late:#ff6b6b;--qv-mark-now:#fbb315;--qv-mark-soon:#8c9cff;--qv-active:#a9b8ff;--qv-late-bg:#4d231e;--qv-late:#ffb7aa;--qv-now-bg:#43371a;--qv-now:#ffd77d;--qv-soon-bg:#243058;--qv-soon:#bccbff; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip { --qv-paper:#2b2924;--qv-paper-ink:#f1ede3;--qv-paper-muted:#c8c2b5;--qv-paper-line:#45413a;--qv-paper-dash:#6a645a;--qv-paper-shade:rgba(0,0,0,.42); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip-sheet { filter:drop-shadow(0 12px 18px rgba(0,0,0,.6)); }
