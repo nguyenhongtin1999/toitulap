@@ -483,12 +483,15 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 .qv-desk-art { position:absolute;inset:0;display:block;width:100%;height:100%; }
 .qv-desk-art .dk-wood { fill:var(--qv-wood); }
 .qv-desk-art .dk-grain { fill:none;stroke:var(--qv-grain);stroke-width:2;opacity:.7; }
-.qv-desk-art .dk-shade { fill:rgba(60,40,20,.18); }
-.qv-desk-art .dk-lift { filter:drop-shadow(0 3px 2px rgba(60,40,20,.25)); }
-.qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 6px rgba(255,214,90,.78)); }
+/* Bóng đổ phẳng là một bản sao của hình; quầng sáng của món có việc trễ hoặc trong hôm nay là dải màu. Không dùng bộ lọc để nét vẽ luôn sắc. */
+.qv-desk-art .dk-cast { fill:#3c2814;stroke:#3c2814;stroke-width:0; }
+.qv-desk-art .dk-hole { fill:color-mix(in srgb,var(--qv-grain) 62%,#3c2814); }
 .qv-desk-art .dk-day { fill:#1e222b;font-size:26px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-month { fill:#fff;font-size:7.4px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-coin { fill:#b87e12;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-pill { fill:#2a2330;font-size:6px;font-weight:800;text-anchor:middle; }
 .qv-desk-art .dk-tk { fill:#5c4a12;font-size:9px;font-weight:700;text-anchor:middle; }
-.qv-desk-art .dk-tk-no { font-size:10px;font-weight:800; }
+.qv-desk-art .dk-tk-no { fill:#5c4a12;font-size:11px;font-weight:800;text-anchor:middle; }
 .qv-desk-spot { position:absolute;z-index:2;margin:0;padding:0;border:0;border-radius:18px;background:none;color:var(--tv-ink); }
 .qv-desk-tag { position:absolute;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 9px;border:1px solid var(--qv-tag-line);border-radius:11px;background:var(--qv-tag-bg);color:var(--tv-ink);font-size:12px;font-weight:700;line-height:1;white-space:nowrap;transform:translate(-50%,-50%);box-shadow:0 1px 2px rgba(60,40,20,.2);transition:transform .14s; }
 .qv-desk-tag>svg { flex:none;color:var(--qv-pin); }
@@ -696,7 +699,8 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip { --qv-paper:#2b2924;--qv-paper-ink:#f1ede3;--qv-paper-muted:#c8c2b5;--qv-paper-line:#45413a;--qv-paper-dash:#6a645a;--qv-paper-shade:rgba(0,0,0,.42); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-slip-sheet { filter:drop-shadow(0 12px 18px rgba(0,0,0,.6)); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-ring-btn>i { box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08); }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-obj.is-hot { filter:drop-shadow(0 0 7px rgba(255,214,90,.62)); }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-cast { fill:#000;stroke:#000; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-desk-art .dk-halo { opacity:.8; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .tv-notification>b { border-color:var(--canvas-cool,#0e1521); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-room { --qv-wall:#221d1a;--qv-sill:#5a4330;--qv-wall-ink:var(--tv-muted);--qv-case:linear-gradient(180deg,#6e4f37,#553a27);--qv-screen:radial-gradient(130% 120% at 50% 40%,#2f5a99,#152d57);--qv-ant:#8a909c;--qv-ant-base:#8a909c; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) [data-wall="plain"] { --qv-wall:#221d1a;--qv-wall-img:none; }

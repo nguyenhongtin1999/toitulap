@@ -308,7 +308,7 @@ export function TodayView(props:Props) {
       <section className="qv-room" data-wall={wallLook.style} data-peek={peekArea?'':undefined} aria-label="Hôm nay">
         <QuickWall look={wallLook} tet={tetOn} data={wallData} onCustomize={()=>setWallEditing(true)}/>
         <div className="qv-sill" aria-hidden="true"/>
-        <QuickDesk areas={areas} day={dayOfMonth} ready={ready} play={isPlayEdition()} open={peek} ring={peekArea?{label:`Thao tác cho góc ${peekArea.title}`,buttons:ringButtons}:undefined} onOpen={key=>setPeek(current=>current===key?null:key)}/>
+        <QuickDesk areas={areas} day={dayOfMonth} today={today} ready={ready} play={isPlayEdition()} open={peek} ring={peekArea?{label:`Thao tác cho góc ${peekArea.title}`,buttons:ringButtons}:undefined} onOpen={key=>setPeek(current=>current===key?null:key)}/>
       </section>
       {peekArea&&<DeskSlip key={peekArea.key} title={peekArea.title} printed={`${dayMonth(at)}, ${timeLabel(at)}`} onClose={closePeek}
         note={`${deskObject(peekArea.key,isPlayEdition())??peekArea.title} trên bàn, ${peekArea.line.charAt(0).toLocaleLowerCase('vi')+peekArea.line.slice(1)}`}

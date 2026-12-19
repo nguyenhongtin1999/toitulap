@@ -136,7 +136,18 @@ test('Xem nhanh mặt bàn (mẫu 62.17): chín góc là chín đồ vật trong
   assert.match(page, /const pick=\(action:\(\)=>void\)=>\{setCorner\(null\);finish\(action\);\};/);
   assert.match(page, /<LifeDialog title=\{open\.title\} onClose=\{\(\)=>setCorner\(null\)\} scrollBody className="qv-corner-dialog">/);
   // Bản Google Play không có phần Y tế: góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
-  assert.match(desk, /case 'care':return play\?<LunchBox\/>:<PillBox\/>;/);
+  assert.match(desk, /case 'care':return play\?<LunchBox\/>:<PillBox today=\{date\?\.weekday\}\/>;/);
+  // Đồ vật vẽ phẳng, nhìn thẳng từ trên xuống. Bóng đổ là một bản sao lệch của hình, quầng sáng là dải màu: không dùng bộ lọc để nét vẽ sắc trên mọi trình duyệt.
+  assert.match(desk, /const Shade=\(\{x=1\.6,y=2\.6,o=\.2,children\}:[^)]*\)=><g className="dk-cast" transform=\{`translate\(\$\{x\} \$\{y\}\)`\} opacity=\{o\}>/);
+  assert.match(desk, /<ellipse key=\{area\.key\} className="dk-halo" [^>]*fill=\{`url\(#\$\{halo\}\)`\}\/>/);
+  assert.doesNotMatch(desk, /<filter|feDropShadow|feGaussianBlur| filter=|linearGradient/);
+  assert.doesNotMatch(css.slice(css.indexOf('.qv-desk {'), css.indexOf('/* Mở một góc:')), /dk-[a-z-]+ \{[^}]*filter:/);
+  assert.match(css, /\.qv-desk-art \.dk-cast \{ fill:#3c2814;stroke:#3c2814;stroke-width:0; \}/);
+  // Giữ đúng các món trên bàn: ví có ba đồng xu, vé xe số 0371, ba con vít; hộp chia thuốc bật nắp ngăn của hôm nay (Thứ hai đứng đầu).
+  assert.match(desk, /const COINS=\[\[93,25,9\.5\],\[103,42,9\],\[89,51,8\]\] as const;/);
+  assert.match(desk, /className="dk-tk">Vé xe<\/text><text x="29\.6" y="32" className="dk-tk-no">0371<\/text>/);
+  assert.match(desk, /weekday:\(new Date\(Date\.UTC\(Number\(m\[1\]\),Number\(m\[2\]\)-1,Number\(m\[3\]\)\)\)\.getUTCDay\(\)\+6\)%7/);
+  assert.match(desk, /WEEK_SHORT=\['T2','T3','T4','T5','T6','T7','CN'\]/);
   assert.match(page, /play=\{isPlayEdition\(\)\}/);
   // Mặt bàn cùng tỉ lệ với mẫu, nằm dưới bậu gỗ trong khung bo góc của căn phòng; chữ nhỏ không giãn chữ.
   assert.match(desk, /const VB=\{x:0,y:0,w:382,h:320\};/);
