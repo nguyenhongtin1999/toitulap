@@ -596,10 +596,15 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 /* Bảng Tuỳ chỉnh bức tường: ảnh xem trước dính ở đầu bảng, rồi hai phần Nền tường và Đồ trên tường. */
 .life-editor.qv-wall-dialog { --tv-ink:var(--ink);--tv-muted:color-mix(in srgb,var(--ink-secondary) 82%,var(--ink)); }
 .life-editor.qv-custom-dialog.qv-wall-dialog>.life-editor-scroll-body { display:flex;flex-direction:column;overflow:hidden;padding:0; }
-.qv-wall-preview { position:relative;z-index:1;flex:none;padding:2px 20px 10px;box-shadow:0 10px 12px -12px rgba(20,30,60,.45); }
+.qv-wall-preview { position:relative;z-index:1;flex:none;padding:2px 7px 10px;box-shadow:0 10px 12px -12px rgba(20,30,60,.45); }
 .qv-wall-scroll { flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 20px 10px; }
-.qv-wall-preview>.qv-room { zoom:.66;box-shadow:none;border-radius:20px; }
-.qv-wall-preview .qv-sill { margin-bottom:8px; }
+/* Ảnh xem trước: sân khấu rộng đúng bằng trang và mang lớp của trang nên bức tường trình bày y như trên trang;
+   mã đặt bề ngang, độ thu nhỏ (transform) và chiều cao khung. Lề 7px để khung trùng khổ bức tường trên trang. */
+.qv-wall-frame { position:relative;overflow:hidden; }
+.today-hub-overlay.qv-wall-stage { position:absolute;top:0;left:0;display:block;width:100%;background:none;animation:none;transform-origin:0 0; }
+.qv-wall-stage>.tv-scroll { flex:none;padding-top:0;padding-bottom:0;overflow:visible; }
+.qv-wall-stage .qv-room { box-shadow:none; }
+.qv-wall-stage .qv-sill { margin-bottom:8px; }
 .qv-wall-part { margin:18px 0 2px;color:var(--ink);font-size:17px;font-weight:780;line-height:1.35; }
 .qv-wall-set { min-width:0;margin:10px 0 0;padding:0;border:0; }
 .qv-wall-set>legend { margin:0 0 8px;padding:0;color:var(--ink);font-size:14.5px;font-weight:720;line-height:1.4; }
@@ -721,6 +726,7 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-radio-play { background:#f3f5fc;color:#111318; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-tet-banner { background:#8a1826; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-wall-preview { box-shadow:0 10px 12px -12px rgba(0,0,0,.8); }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-hub-overlay.qv-wall-stage { background:none; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-swatch>input:checked+.qv-swatch-tile { box-shadow:0 0 0 2.5px #8c9cff; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-swatch-tile>i { background:#8c9cff;color:#0a0c11; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .qv-swatch-tile { box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); }

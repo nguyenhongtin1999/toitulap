@@ -351,7 +351,7 @@ export function TodayView(props:Props) {
       <h4 className="qv-corner-sub">Ứng dụng trong góc này</h4>
       <ul className="qv-area-list">{openIds.flatMap(id=>apps.has(id)?[row(apps.get(id)!)]:[])}{openIds.includes('explore')&&socialRows}</ul>
     </LifeDialog>}
-    {wallEditing&&<QuickWallCustomize look={wallLook} today={today} space={layoutSpace} error={wallError} onChange={saveWall} onClose={()=>setWallEditing(false)}
+    {wallEditing&&<QuickWallCustomize look={wallLook} today={today} page={root} space={layoutSpace} error={wallError} onChange={saveWall} onClose={()=>setWallEditing(false)}
       preview={<div className="qv-room" data-wall={wallLook.style}><QuickWall look={wallLook} tet={tetOn} data={wallData}/><div className="qv-sill"/></div>}/>}
     {customizing&&<QuickViewCustomize areas={AREA_KEYS.map(key=>({key,title:groupByKey.get(key)!.title,...lookFor(key)}))} layout={layout} space={layoutSpace} onChange={saveLayout} onClose={()=>setCustomizing(false)}/>}
     {groupPanel&&<CommunityGroups initialGroupId={groupPanel.id} onClose={()=>setGroupPanel(null)} onChange={activity.refresh}/>}

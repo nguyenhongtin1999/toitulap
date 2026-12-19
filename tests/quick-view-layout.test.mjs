@@ -438,7 +438,15 @@ test('Bảng Tuỳ chỉnh bức tường: nút cọ sơn ở góc tường, chi
   assert.match(page, /footApps=wallLook\.top==='shelf'\?\[\]:props\.quickApps\.filter\(app=>app\.id!=='incident'\);/);
   // Bảng chọn: ảnh xem trước không bấm được, hai phần, sáu nhóm lựa chọn; mỗi nhóm là nút chọn một.
   assert.match(panel, /<LifeDialog title="Tuỳ chỉnh bức tường" onClose=\{onClose\} scrollBody className="qv-custom-dialog qv-wall-dialog"/);
-  assert.match(panel, /<div className="qv-wall-preview" aria-hidden="true" inert>\{preview\}<\/div>/);
+  // Ảnh xem trước dựng đúng khổ trang (lớp của trang, bề ngang của trang) rồi thu nhỏ đều bằng transform.
+  // Không dùng zoom: bức tường bị dựng rộng hơn trang làm tivi bị kéo dài, Safari nâng cỡ chữ nhỏ làm chữ xuống hàng.
+  assert.match(panel, /<WallPreview page=\{page\}>\{preview\}<\/WallPreview>/);
+  assert.match(panel, /<div className="qv-wall-preview" aria-hidden="true" inert><div ref=\{frame\} className="qv-wall-frame"><div ref=\{stage\} className="today-hub-overlay qv-wall-stage"><div className="tv-scroll qv-scroll">\{children\}<\/div><\/div><\/div><\/div>/);
+  assert.match(panel, /set\.style\.width=\(host\?\.clientWidth\|\|box\.clientWidth\)\+'px';/);
+  assert.match(panel, /scale\(\$\{scale\}\)/);
+  assert.match(page, /<QuickWallCustomize look=\{wallLook\} today=\{today\} page=\{root\}/);
+  assert.doesNotMatch(css, /zoom:\.\d/);
+  assert.match(css, /\.today-hub-overlay\.qv-wall-stage \{ position:absolute;top:0;left:0;display:block;width:100%;background:none;animation:none;transform-origin:0 0; \}/);
   assert.deepEqual([...panel.matchAll(/<h3 className="qv-wall-part">([^<]+)<\/h3>/g)].map(m => m[1]), ['Nền tường', 'Đồ trên tường']);
   assert.deepEqual([...panel.matchAll(/legend="([^"]+)"/g)].map(m => m[1]), ['Trang trí ngày Tết', 'Treo phía trên', 'Bên trái', 'Ở giữa']);
   assert.match(panel, /<legend>Kiểu tường<\/legend>/);

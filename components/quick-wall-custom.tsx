@@ -1,5 +1,5 @@
 'use client';
-import {useState,type ReactNode} from 'react';
+import {useLayoutEffect,useRef,useState,type ReactNode,type RefObject} from 'react';
 import {Check} from 'lucide-react';
 import {LifeDialog} from './life-dialog';
 import {LifeSyncCard} from './life-sync-card';
@@ -8,7 +8,7 @@ import {DEFAULT_WALL,WALL_CENTER,WALL_LEFT,WALL_STYLE_GROUPS,WALL_TET,WALL_TOP,i
 
 // Bảng Tuỳ chỉnh bức tường (mở bằng nút cọ sơn ở góc tường). Chia hai phần:
 // Nền tường (kiểu tường theo chất liệu, trang trí ngày Tết) và Đồ trên tường (treo phía trên, bên trái, ở giữa, bên phải).
-// Ảnh xem trước ở đầu bảng đổi ngay khi chọn; mỗi lựa chọn lưu ngay trên máy, lên tài khoản khi bạn chọn Lưu vào tài khoản.
+// Ảnh xem trước ở đầu bảng trình bày đúng như bức tường trên trang và đổi ngay khi chọn; mỗi lựa chọn lưu ngay trên máy, lên tài khoản khi bạn chọn Lưu vào tài khoản.
 
 type ThumbKind=QuickWallLook['left']|QuickWallLook['center']|QuickWallLook['top']|QuickWallLook['tet']|'calendar';
 /** Hình nhỏ của từng món để dễ nhận ra; chỉ để nhìn. */
@@ -40,10 +40,36 @@ function Options<K extends ThumbKind>({name,legend,options,value,onPick,list=fal
   </fieldset>;
 }
 
+/** Ảnh xem trước: bức tường được dựng trên một sân khấu rộng đúng bằng trang Xem nhanh và mang lớp của trang
+ *  (today-hub-overlay, tv-scroll) nên cùng phông chữ, màu, lề và các quy tắc theo bề ngang trang; sau đó thu nhỏ đều bằng transform
+ *  cho vừa khung (trên điện thoại thường giữ nguyên cỡ). Không dùng zoom: bức tường bị dựng rộng hơn trang làm tivi bị kéo dài,
+ *  và Safari nâng cỡ chữ nhỏ lên làm dòng chữ xuống hàng. */
+function WallPreview({page,children}:{page:RefObject<HTMLElement|null>;children:ReactNode}) {
+  const frame=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const box=frame.current,set=stage.current,host=page.current,room=set?.querySelector<HTMLElement>('.qv-room');
+    if(!box||!set||!room)return;
+    const fit=()=>{
+      set.style.width=(host?.clientWidth||box.clientWidth)+'px';
+      const width=room.offsetWidth,height=room.offsetHeight,space=box.clientWidth;
+      if(!width||!height||!space)return;
+      const scale=Math.min(1,space/width,Math.max(150,(host?.clientHeight||window.innerHeight)*.4)/height);
+      set.style.transform=`translate(${(space-width*scale)/2-room.offsetLeft*scale}px,${-room.offsetTop*scale}px) scale(${scale})`;
+      box.style.height=height*scale+'px';
+    };
+    fit();
+    if(typeof ResizeObserver==='undefined')return;
+    const observer=new ResizeObserver(fit);
+    for(const element of [box,room,host])if(element)observer.observe(element);
+    return ()=>observer.disconnect();
+  },[page]);
+  return <div className="qv-wall-preview" aria-hidden="true" inert><div ref={frame} className="qv-wall-frame"><div ref={stage} className="today-hub-overlay qv-wall-stage"><div className="tv-scroll qv-scroll">{children}</div></div></div></div>;
+}
+
 const dmy=(day:string)=>`${Number(day.slice(8,10))}/${Number(day.slice(5,7))}/${day.slice(0,4)}`;
 const weekdayOf=(day:string)=>new Intl.DateTimeFormat('vi-VN',{weekday:'long',timeZone:'UTC'}).format(new Date(day+'T12:00:00Z'));
 
-export function QuickWallCustomize({look,today,preview,space,error,onChange,onClose}:{look:QuickWallLook;today:string;preview:ReactNode;space:ReturnType<typeof useLifeSpace>;error:string;onChange:(next:QuickWallLook)=>void;onClose:()=>void}) {
+export function QuickWallCustomize({look,today,preview,page,space,error,onChange,onClose}:{look:QuickWallLook;today:string;preview:ReactNode;page:RefObject<HTMLElement|null>;space:ReturnType<typeof useLifeSpace>;error:string;onChange:(next:QuickWallLook)=>void;onClose:()=>void}) {
   const [note,setNote]=useState('');
   const set=<K extends keyof QuickWallLook>(key:K,value:QuickWallLook[K])=>{onChange({...look,[key]:value});setNote('');};
   const tetToday=tetDayName(today),tet=nextTet(today);
@@ -52,7 +78,7 @@ export function QuickWallCustomize({look,today,preview,space,error,onChange,onCl
     <button type="button" className="life-secondary" disabled={isDefaultWall(look)} onClick={()=>{onChange(DEFAULT_WALL);setNote('Đã đặt lại bức tường như ban đầu.');}}>Đặt lại</button>
     <button type="button" className="life-primary" onClick={onClose}>Xong</button>
   </div>}>
-    <div className="qv-wall-preview" aria-hidden="true" inert>{preview}</div>
+    <WallPreview page={page}>{preview}</WallPreview>
     <div className="qv-wall-scroll">
     <p className="life-caption">Chọn nền tường và đồ treo trên tường. Thông tin trên trang giữ nguyên; mỗi lựa chọn hiện ngay ở hình trên.</p>
 
