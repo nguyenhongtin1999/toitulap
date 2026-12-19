@@ -272,8 +272,9 @@ export function TodayView(props:Props) {
   const bulletin:TvBulletin|null=w?{city,temp:Math.round(w.temperature),code:w.code,isDay:w.isDay,max:Math.round(w.max),min:Math.round(w.min),name:weatherName(w.code),time:timeLabel(w.observedAt)}:null;
   const today=localDay(new Date(at)),monthNumber=String(Number(today.slice(5,7)));
   const weekdayText=new Intl.DateTimeFormat('vi-VN',{timeZone:VN,weekday:'long'}).format(new Date(at)),weekday=weekdayText.charAt(0).toLocaleUpperCase('vi')+weekdayText.slice(1);
-  const clockTop=refreshing?'Đang cập nhật':account.isMember?sync:'Cập nhật',clockBottom=refreshing?'':timeLabel(checkedAt);
-  const clockLabel=`${account.isMember?sync:'Chế độ khách'}. ${refreshing?'Đang cập nhật':'Cập nhật lúc '+timeLabel(checkedAt)}. ${account.isMember?'Mở Tài khoản để xem đồng bộ':'Đăng nhập để lưu vào tài khoản'}`;
+  // Chữ dưới đồng hồ: đang làm mới thì "Đang cập nhật"; chế độ khách thì "Đồng bộ lúc …" (hai dòng "Đồng bộ" và "lúc 08:05" cho vừa cột).
+  const clockTop=refreshing?'Đang cập nhật':account.isMember?sync:'Đồng bộ',clockBottom=refreshing?'':(account.isMember?'':'lúc ')+timeLabel(checkedAt);
+  const clockLabel=`${account.isMember?sync:'Chế độ khách'}. ${refreshing?'Đang cập nhật':'Đồng bộ lúc '+timeLabel(checkedAt)}. ${account.isMember?'Mở Tài khoản để xem đồng bộ':'Đăng nhập để lưu vào tài khoản'}`;
   // Bảng Tuỳ chỉnh bức tường: kiểu tường và đồ treo trên tường, lưu cùng sổ với cách sắp xếp Các góc sống.
   const wallLook=useMemo(()=>readQuickWall(layoutSpace.items),[layoutSpace.items]);
   // Mẫu 9: nút Ghi nhanh mở Ghi chú ý tưởng; số trên nút là số ghi chú ý tưởng đã lưu (như thẻ Ý tưởng ở Tiện ích). Biểu tượng trên thẻ là
