@@ -245,12 +245,36 @@
 .qv-tv-count { display:flex;align-items:baseline;gap:4px;max-width:100%;overflow:hidden;font-size:12.5px;font-weight:720;line-height:1;white-space:nowrap; }
 .qv-tv-count>b { flex:none;color:#ffd86b;font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums; }
 .qv-tv-count>span { min-width:0;overflow:hidden;text-overflow:ellipsis; }
-/* Kênh thông tin trên tivi (bản thử): nhãn viền trắng ("Mẫu", "Tham khảo"), dòng chữ lớn, chấm màu mức chất lượng không khí. */
+/* Kênh thông tin trên tivi (bản thử): nhãn viền trắng ("Mẫu", "Tham khảo") cạnh nhãn vàng, dòng chữ lớn. */
 .qv-tv-tagrow { display:flex;align-items:center;gap:4px;min-width:0;max-width:100%; }
 .qv-tv-tagrow>.qv-tv-tag { flex:none; }
 .qv-tv-badge { flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 4px;border:1px solid rgba(255,255,255,.8);border-radius:5px;color:#fff;font-size:10px;font-weight:720;line-height:1.4;white-space:nowrap;text-shadow:none; }
 .qv-tv-headline { max-width:100%;overflow:hidden;color:#ffd86b;font-size:22px;font-weight:800;line-height:1.08;letter-spacing:-.02em;white-space:nowrap;text-overflow:ellipsis; }
-.qv-tv-level { flex:none;align-self:center;width:9px;height:9px;margin-left:2px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.9); }
+/* Mỗi kênh một chương trình: bảng giá như ở cây xăng và tiệm vàng (hàng tên, số sáng như đèn), danh sách việc có ô vuông,
+   thẻ trận đấu có cờ hai đội, dải đêm từ trăng tới mặt trời của kênh Giờ nên đi ngủ. */
+.qv-fit-short { display:none; }
+.qv-show-board { justify-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:1px;align-items:baseline;padding-top:3px;border-top:1px solid rgba(217,72,58,.9); }
+.qv-show-board[data-cols="3"] { grid-template-columns:minmax(0,1fr) auto auto;column-gap:9px;border-top-color:rgba(201,162,58,.95); }
+.qv-show-row { display:contents; }
+.qv-show-name { min-width:0;overflow:hidden;font-size:11px;font-weight:680;line-height:1.35;white-space:nowrap;text-overflow:ellipsis; }
+.qv-show-board b { color:#ffb547;font-size:14px;font-weight:800;line-height:1.05;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(255,165,60,.5); }
+.qv-show-board[data-cols="3"] b { color:#ffd86b;font-size:13px;text-shadow:0 0 6px rgba(255,205,90,.4); }
+.qv-show-board small { color:#c3cad6;font-size:10px;font-weight:650;line-height:1.1;text-align:right;text-shadow:none; }
+.qv-tv-open:is([data-show="fuel"],[data-show="gold"]) { gap:2px;padding-top:4px;padding-bottom:4px; }
+.qv-tv-open:is([data-show="fuel"],[data-show="gold"]) .qv-tv-range { font-size:11px; }
+.qv-show-list { justify-self:stretch;display:grid;gap:2px;min-width:0; }
+.qv-show-list>span { display:flex;align-items:center;gap:6px;min-width:0;font-size:11.5px;font-weight:680;line-height:1.3; }
+.qv-show-list>span>i { flex:none;width:8px;height:8px;border:1.5px solid #ffd86b;border-radius:2px; }
+.qv-show-list>span[data-done]>i { background:#ffd86b; }
+.qv-show-list>span>span { min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.qv-show-match { display:flex;align-items:center;gap:3px;max-width:100%;overflow:hidden;font-size:11.5px;line-height:1.3;white-space:nowrap; }
+.qv-show-match>b { min-width:0;overflow:hidden;font-weight:780;text-overflow:ellipsis; }
+.qv-show-match>i { font-style:normal;font-weight:700;opacity:.85; }
+.qv-show-match>svg { flex:none;width:14px;height:9.5px;border-radius:1.5px;box-shadow:0 0 0 1px rgba(255,255,255,.65); }
+.qv-show-sleep { display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:680;line-height:1.3;font-variant-numeric:tabular-nums; }
+.qv-show-sleep>svg { flex:none;color:#c9d3ff; }
+.qv-show-sleep>svg:nth-of-type(2) { color:#ffd27a; }
+.qv-show-sleep>i { width:52px;height:4px;border-radius:2px;background:linear-gradient(90deg,#7d8de0,#ffd27a); }
 /* Màn hình hẹp (điện thoại nhỏ): bỏ hình minh hoạ để chữ luôn rõ, chữ nhỏ lại một chút. */
 .qv-tv-slot { container:qv-screen/inline-size; }
 @container qv-screen (max-width:150px) {
@@ -262,52 +286,24 @@
   .qv-tv-screen.is-info .qv-tv-headline { font-size:19px; }
   .qv-tv-screen.is-info .qv-tv-city { font-size:11.5px; }
   .qv-tv-screen.is-info .qv-tv-range { font-size:10.5px; }
+  .qv-tv-screen.is-info .qv-show-name,.qv-tv-screen.is-info .qv-show-list>span,.qv-tv-screen.is-info .qv-show-sleep { font-size:10.5px; }
+  .qv-tv-screen.is-info .qv-show-board b { font-size:12.5px; }
+  .qv-tv-screen.is-info .qv-show-match { font-size:10.5px; }
+  .qv-tv-screen.is-info .qv-show-sleep>i { width:30px; }
+  .qv-tv-screen.is-info .qv-fit-long { display:none; }
+  .qv-tv-screen.is-info .qv-fit-short { display:inline; }
+  .qv-tv-screen.is-info .qv-tv-badge { padding:0 3px; }
+  .qv-tv-screen.is-info .qv-show-board[data-cols="3"] { column-gap:5px; }
+  .qv-tv-screen.is-info .qv-show-board[data-cols="3"] b { font-size:11.5px; }
 }
-.qv-info-dimsun { fill:#e2c08c;opacity:.55; }
-.qv-info-haze { fill:#c9b296;opacity:.2; }
-.qv-info-tower { fill:#17191e;opacity:.88; }
-.qv-info-sun { fill:#ffd86b; }
-.qv-info-cloud { fill:#8d97a6; }
-.qv-info-rope { fill:none;stroke:#eef3fa;stroke-width:1;opacity:.9; }
-.qv-info-shirt { fill:#ff9f7a; }
-.qv-info-towel { fill:#fff3c4; }
-.qv-info-sock { fill:#9fe0c8; }
-.qv-info-grass { fill:#1f5c38; }
-.qv-info-pump { fill:#d9483a; }
-.qv-info-pumpface { fill:#f7efe2; }
-.qv-info-hose { fill:none;stroke:#111;stroke-width:2.2;stroke-linecap:round; }
-.qv-info-base { fill:#071f1d; }
-.qv-info-bed { fill:#1f2b5e; }
-.qv-info-pillow { fill:#2e3d78; }
-.qv-info-burst { stroke-width:1.4;stroke-linecap:round;opacity:.92; }
-.qv-info-coin { fill:#f2c14e;stroke:#a87a1f;stroke-width:.8; }
-.qv-info-coinring { fill:none;stroke:#a87a1f;stroke-width:.8; }
-.qv-info-pig { fill:#f4a6b8; }
-.qv-info-snout { fill:#e2879f; }
-.qv-info-slot { fill:#7a3a4a; }
-.qv-info-thread { stroke:#f2c14e;stroke-width:1; }
-.qv-info-lantern { fill:#e0342a;stroke:#f2c14e;stroke-width:1; }
-.qv-info-band { stroke:#f2c14e;stroke-width:1.2; }
-.qv-info-tassel { fill:#f2c14e; }
-.qv-info-box { fill:#e95a8c; }
-.qv-info-lid { fill:#f387ad; }
-.qv-info-ribbon { fill:#ffd86b; }
-.qv-info-bow { fill:none;stroke:#ffd86b;stroke-width:1.6;stroke-linejoin:round; }
-.qv-info-tree { fill:#4caf6a; }
-.qv-info-heart { fill:#ff6b8a; }
-.qv-info-petal { fill:#ffb3c7; }
-.qv-info-string { fill:none;stroke:#f2e6ea;stroke-width:.8; }
-.qv-info-page { fill:#f3ead7; }
-.qv-info-spine { stroke:#a08a62;stroke-width:1; }
-.qv-info-ink { stroke:#a8987a;stroke-width:.8;stroke-linecap:round; }
-.qv-info-trunk { fill:#8d5a3b; }
-.qv-info-stripe { fill:#0d4428; }
-.qv-info-mast { stroke:#5f6f68;stroke-width:1.4; }
-.qv-info-lamp { fill:#fff6c8; }
-.qv-info-ball { fill:#fff;stroke:#111;stroke-width:.8; }
-.qv-info-patch { fill:#111; }
-.qv-info-bar { fill:#f2c14e;stroke:#a87a1f;stroke-width:.8;stroke-linejoin:round; }
-.qv-info-shine { stroke:#fff3c4;stroke-width:1;stroke-linecap:round; }
+@container qv-screen (max-width:125px) {
+  .qv-tv-screen.is-info .qv-tv-badge { font-size:9.5px; }
+  .qv-tv-screen.is-info .qv-tv-tag { padding:1px 5px; }
+  .qv-tv-screen.is-info .qv-show-board { column-gap:5px; }
+  .qv-tv-screen.is-info .qv-show-board b { font-size:11.5px; }
+  .qv-tv-screen.is-info .qv-show-board[data-cols="3"] b { font-size:10.5px; }
+  .qv-tv-screen.is-info .qv-show-list>span { gap:4px;font-size:10px; }
+}
 .qv-tvs-clouds { fill:#fff;opacity:.92; }
 .qv-tvs-clouds[data-tone="warm"] { fill:#ffe0c8;opacity:.86; }
 .qv-tvs-clouds[data-tone="night"] { fill:#33406a;opacity:.9; }

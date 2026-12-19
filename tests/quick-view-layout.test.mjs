@@ -256,8 +256,8 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
 });
 
 test('Bản thử 10 kênh tivi: không khí và UV, phơi đồ, giá xăng, giờ đi ngủ, năm cũ, ngày lương, việc trước Tết, ngày đặc biệt, đội tuyển, vàng và tỷ giá', async () => {
-  const { aqiLevel, bedtime, dryingPlan, nextOccasion, uvLevel, yearLeft } = await import('../lib/quick-wall.ts');
-  const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), channels = src('components/quick-tv-channels.ts'), css = src('app/today-view.css');
+  const { aqiLevel, aqiScale, bedtime, dryingPlan, laundrySky, nextOccasion, uvLevel, yearLeft } = await import('../lib/quick-wall.ts');
+  const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), shows = src('components/quick-tv-shows.tsx'), channels = src('components/quick-tv-channels.ts'), css = src('app/today-view.css');
   // Ngày 19/12/2026: năm 2026 còn 12 ngày; dịp kế tiếp là Giáng sinh 25/12 (còn 6 ngày); dịp âm lịch đổi theo từng năm (Trung thu 2027 là 15/9).
   assert.deepEqual(yearLeft('2026-12-19'), { year: 2026, days: 12 });
   assert.deepEqual(yearLeft('2026-12-31'), { year: 2026, days: 0 });
@@ -277,6 +277,10 @@ test('Bản thử 10 kênh tivi: không khí và UV, phơi đồ, giá xăng, gi
   // Thang VN_AQI (Quyết định 1459/QĐ-TCMT) và thang UV của WHO.
   assert.deepEqual([50, 51, 100, 101, 150, 151, 200, 201, 300, 301].map(n => aqiLevel(n).name), ['Tốt', 'Trung bình', 'Trung bình', 'Kém', 'Kém', 'Xấu', 'Xấu', 'Rất xấu', 'Rất xấu', 'Nguy hại']);
   assert.deepEqual([2, 3, 5, 6, 7, 8, 10, 11].map(uvLevel), ['thấp', 'trung bình', 'trung bình', 'cao', 'cao', 'rất cao', 'rất cao', 'cực cao']);
+  // Vạch chỉ trên cột màu thang VN_AQI: AQI 132 nằm ở mức Kém (khoảng 2,64 trên 6 mức); cảnh của kênh Phơi đồ theo thời tiết lúc này.
+  assert.equal(Math.round(aqiScale(132) * 100), 264);
+  assert.deepEqual([aqiScale(0), aqiScale(50), aqiScale(500), aqiScale(800)], [0, 1, 6, 6]);
+  assert.deepEqual([laundrySky(0, true), laundrySky(3, true), laundrySky(45, true), laundrySky(61, true), laundrySky(1, false)], ['sun', 'cloud', 'cloud', 'rain', 'night']);
   // Thứ tự kênh sau Bản tin thời tiết và Đếm ngày Tết; kênh chưa nối nguồn thật có nhãn "Mẫu", giá xăng chưa cập nhật được có nhãn "Tham khảo".
   assert.deepEqual([...channels.matchAll(/list\.push\(\{id:'(\w+)'/g)].map(m => m[1]), ['air', 'laundry', 'fuel', 'sleep', 'year', 'payday', 'pretet', 'occasion', 'football', 'gold']);
   assert.equal((channels.match(/badge:'Mẫu'/g) || []).length, 3);
@@ -284,7 +288,14 @@ test('Bản thử 10 kênh tivi: không khí và UV, phơi đồ, giá xăng, gi
   assert.match(channels, /badge:live\?undefined:'Tham khảo'/);
   assert.match(page, /channels:tvChannels,/);
   assert.match(wall, /const channels:TvChannel\[\]=\[\.\.\.\(newYear\?\['weather','tet'\]:\['weather'\]\),\.\.\.infos\.map\(info=>info\.id\)\],count=channels\.length;/);
-  assert.match(wall, /<button type="button" className="qv-tv-open" onClick=\{info\.onOpen\} aria-label=\{info\.label\}>/);
+  assert.match(wall, /import \{InfoScreen,type TvInfo\} from '\.\/quick-tv-shows';/);
+  assert.match(shows, /<button type="button" className="qv-tv-open" data-show=\{info\.show\.kind\} onClick=\{info\.onOpen\} aria-label=\{info\.label\}>/);
+  assert.equal((shows.match(/className="qv-tv-glass"/g) || []).length, 1);
+  // Mỗi kênh một chương trình riêng; cảnh vẽ chỉ để nhìn và ẩn hẳn trên màn hình hẹp.
+  const body = shows.slice(shows.indexOf('function ShowBody('), shows.indexOf('export function InfoScreen('));
+  assert.deepEqual([...body.matchAll(/case '(\w+)':return/g)].map(m => m[1]), ['air', 'laundry', 'fuel', 'sleep', 'year', 'payday', 'pretet', 'occasion', 'football', 'gold']);
+  assert.match(shows, /<svg className="qv-tv-scene" data-part=\{show\.kind\} viewBox="0 0 160 104" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">/);
+  assert.match(css, /@container qv-screen \(max-width:150px\) \{\n  \.qv-tv-screen\.is-info \.qv-info-art \{ display:none; \}/);
   assert.doesNotMatch(channels, /[Gg]ọi (?:thêm )?115(?!\d| vẫn được|')/);
   assert.match(css, /\.qv-tv-badge \{ flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 4px;border:1px solid rgba\(255,255,255,\.8\);/);
 });
@@ -337,7 +348,7 @@ test('Tivi trên tường: cảnh nền theo buổi và kiểu trời, kênh Đ�
   assert.match(wall, /onAnimationEnd=\{event=>\{if\(event\.animationName==='qv-tv-noise-clock'\)onDone\(\);\}\}/);
   // Chập chờn rất nhẹ (độ sáng mỗi khung đổi trong khoảng ±5%), không nháy mạnh.
   assert.match(wall, /gain=\.95\+Math\.random\(\)\*\.1;/);
-  assert.equal((wall.match(/className="qv-tv-glass"/g) || []).length, 3);
+  assert.equal((wall.match(/className="qv-tv-glass"/g) || []).length, 2);
   assert.match(css, /\.qv-tv-slot\[data-tuning\]>\.qv-tv-screen::before,\.qv-tv-slot\[data-boot\]>\.qv-tv-screen::before \{ content:"";position:absolute;inset:0;background:#030507; \}/);
   assert.match(css, /\.qv-tv-prev \{ position:absolute;inset:0;pointer-events:none; \}/);
   assert.match(css, /\.qv-tv-noise \{ position:absolute;inset:3px;z-index:3;overflow:hidden;border-radius:17px\/13px;pointer-events:none; \}/);

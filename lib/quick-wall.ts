@@ -150,9 +150,20 @@ export function dryingPlan(weather: { code: number; isDay: boolean; forecastDay:
 }
 
 /** Mức chất lượng không khí theo thang VN_AQI (Quyết định 1459/QĐ-TCMT) và lời khuyên ngắn; mức tia UV theo thang của WHO. */
-export const aqiLevel = (aqi: number) => aqi <= 50 ? { name: 'Tốt', color: '#00e400', advice: 'Không khí trong lành' } : aqi <= 100 ? { name: 'Trung bình', color: '#ffff00', advice: 'Người nhạy cảm nên chú ý' }
-  : aqi <= 150 ? { name: 'Kém', color: '#ff7e00', advice: 'Nên đeo khẩu trang' } : aqi <= 200 ? { name: 'Xấu', color: '#ff0000', advice: 'Đeo khẩu trang, ít ra ngoài' }
-  : aqi <= 300 ? { name: 'Rất xấu', color: '#8f3f97', advice: 'Hạn chế ra ngoài' } : { name: 'Nguy hại', color: '#7e0023', advice: 'Ở trong nhà, đóng cửa' };
+export const aqiLevel = (aqi: number) => aqi <= 50 ? { name: 'Tốt', color: '#00e400', advice: 'Không khí trong lành', short: 'Trong lành' }
+  : aqi <= 100 ? { name: 'Trung bình', color: '#ffff00', advice: 'Người nhạy cảm chú ý', short: 'Nên chú ý' }
+  : aqi <= 150 ? { name: 'Kém', color: '#ff7e00', advice: 'Nên đeo khẩu trang', short: 'Đeo khẩu trang' }
+  : aqi <= 200 ? { name: 'Xấu', color: '#ff0000', advice: 'Giảm ra ngoài trời', short: 'Giảm ra ngoài' }
+  : aqi <= 300 ? { name: 'Rất xấu', color: '#8f3f97', advice: 'Hạn chế ra ngoài', short: 'Hạn chế ra ngoài' }
+  : { name: 'Nguy hại', color: '#7e0023', advice: 'Ở trong nhà, đóng cửa', short: 'Ở trong nhà' };
+/** Vị trí trên thang VN_AQI (0 là đầu mức Tốt, 6 là hết mức Nguy hại) để vẽ vạch chỉ trên cột màu của kênh Không khí. */
+export function aqiScale(aqi: number) {
+  const edges = [0, 50, 100, 150, 200, 300, 500];
+  for (let i = 0; i < 6; i++) if (aqi <= edges[i + 1]) return i + Math.max(0, aqi - edges[i]) / (edges[i + 1] - edges[i]);
+  return 6;
+}
+/** Cảnh trời của kênh Phơi đồ: mưa, trời tối, nhiều mây hoặc sương, hay nắng. */
+export const laundrySky = (code: number, isDay: boolean): 'sun' | 'cloud' | 'rain' | 'night' => wet(code) ? 'rain' : !isDay ? 'night' : code >= 3 ? 'cloud' : 'sun';
 export const uvLevel = (uv: number) => uv < 3 ? 'thấp' : uv < 6 ? 'trung bình' : uv < 8 ? 'cao' : uv < 11 ? 'rất cao' : 'cực cao';
 
 /** Kênh Đếm ngày Tết trên tivi: còn mấy ngày đến mùng 1 Tết sắp tới; từ mùng 1 đến mùng 7 Tết thì là lời chúc năm mới (festive). */
