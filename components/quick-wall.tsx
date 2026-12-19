@@ -210,34 +210,44 @@ function TvScreen({state,bulletin,hour,onOpen,onRetry}:{state:TvState;bulletin:T
     <span className="qv-sr-only" role="status">{status}</span>
   </div>;
 }
-// Bản thử: 5 hiệu ứng chuyển kênh có nhiễu sóng kiểu tivi đời cũ, mỗi hiệu ứng khoảng 1 giây. Mỗi lần chuyển kênh dùng hiệu ứng kế tiếp và nhãn
-// trên tivi ghi tên hiệu ứng, để so sánh; chọn xong thì chỉ giữ một hiệu ứng và bỏ nhãn. Hiệu ứng đèn hình tắt mở hiện tại tạm không dùng.
-const TV_NOISE=['Tuyết trắng đen','Sọc nhiễu ngang','Sóng yếu','Nhiễu kèm số kênh','Nhiễu rồi tắt thành vạch'] as const;
-/** Vẽ một khung nhiễu sóng: hạt trắng đen (độ sáng chập chờn rất nhẹ), hoặc sọc nhiễu ngang chừa khe trong suốt để thấy hình phía sau. */
-function paintNoise(image:ImageData,streak:boolean) {
-  const data=image.data,width=image.width,height=image.height;
-  if(!streak){const gain=.94+Math.random()*.12;for(let i=0;i<data.length;i+=4){const v=Math.min(255,Math.pow(Math.random(),.85)*255*gain)|0;data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;}return;}
+// Bản thử: 5 mẫu chuyển kênh có nhiễu sóng kiểu tivi đời cũ, mỗi mẫu 0,75 giây. Mỗi lần chuyển kênh dùng mẫu kế tiếp và nhãn trên tivi ghi tên
+// mẫu, để so sánh; chọn xong thì chỉ giữ một mẫu và bỏ nhãn. Hiệu ứng đèn hình tắt mở hiện tại tạm không dùng.
+const TV_NOISE=['Chớp nhiễu','Dải nhiễu quét','Giật hình dọc','Nhiễu màu','Tối rồi sáng dần'] as const;
+type NoiseMode='mono'|'color'|'lines';
+/** Vẽ một khung nhiễu sóng analog: hạt mịn hơi nhoè theo chiều ngang, dòng chẵn lẻ sáng tối như đường quét, độ sáng chập chờn rất nhẹ. Nhiễu
+ * màu thì mỗi kênh màu một hạt riêng; "lines" chỉ vẽ vài dải nhiễu ngang, chỗ còn lại trong suốt để thấy hình phía sau. */
+function paintNoise(image:ImageData,mode:NoiseMode) {
+  const data=image.data,width=image.width,height=image.height,gain=.95+Math.random()*.1;
+  let band=0;
   for(let y=0;y<height;y++){
-    const line=Math.random()<.07;let x=0;
-    while(x<width){const run=2+(Math.random()*12|0),show=line||Math.random()<.55,v=line?210+(Math.random()*45|0):Math.pow(Math.random(),.85)*255|0;
-      for(let k=0;k<run&&x<width;k++,x++){const i=(y*width+x)*4;data[i]=data[i+1]=data[i+2]=v;data[i+3]=show?255:0;}}
+    if(mode==='lines'&&band<=0&&Math.random()<.06)band=2+(Math.random()*6|0);
+    const on=mode!=='lines'||band>0,dim=(y%2?.8:1)*gain;band--;
+    let r=Math.random()*255,g=r,b=r;
+    for(let x=0;x<width;x++){
+      const i=(y*width+x)*4;
+      if(!on){data[i+3]=0;continue;}
+      const spark=Math.random()<.015?1.35:1;
+      r=r*.45+Math.random()*140;
+      if(mode==='color'){g=g*.45+Math.random()*140;b=b*.45+Math.random()*140;}else{g=r;b=r;}
+      data[i]=r*dim*spark;data[i+1]=g*dim*spark;data[i+2]=b*dim*spark;data[i+3]=255;
+    }
   }
 }
-/** Lớp nhiễu sóng lúc chuyển kênh: vẽ lại khoảng 30 khung mỗi giây cho hạt nhiễu nhảy như tivi thật; kèm vệt sáng trôi, số kênh hoặc chấm sáng
- * tuỳ hiệu ứng. Chỉ để nhìn; chạy xong 1 giây thì báo để gỡ. */
-function TvNoise({fx,number,onDone}:{fx:number;number:number;onDone:()=>void}) {
+/** Lớp nhiễu sóng lúc chuyển kênh: vẽ lại khoảng 30 khung mỗi giây cho hạt nhiễu nhảy như tivi thật; kèm vệt tối trôi, đường quét hoặc vạch
+ * sáng tuỳ mẫu. Chỉ để nhìn; chạy xong 0,75 giây thì báo để gỡ. */
+function TvNoise({fx,onDone}:{fx:number;onDone:()=>void}) {
   const canvas=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const element=canvas.current,context=element?.getContext('2d');
     if(!element||!context)return;
-    const image=context.createImageData(element.width,element.height);let frame=0,last=-1e9;
-    const paint=()=>{paintNoise(image,fx===2);context.putImageData(image,0,0);};
+    const mode:NoiseMode=fx===3?'lines':fx===4?'color':'mono',image=context.createImageData(element.width,element.height);let frame=0,last=-1e9;
+    const paint=()=>{paintNoise(image,mode);context.putImageData(image,0,0);};
     const loop=(time:number)=>{if(time-last>=32){last=time;paint();}frame=requestAnimationFrame(loop);};
     paint();frame=requestAnimationFrame(loop);
     return()=>cancelAnimationFrame(frame);
   },[fx]);
   return <span className="qv-tv-noise" aria-hidden="true" onAnimationEnd={event=>{if(event.animationName==='qv-tv-noise-clock')onDone();}}>
-    <canvas ref={canvas} width={128} height={84}/><i/>{fx===4&&<b>Kênh {number}</b>}
+    <canvas ref={canvas} width={200} height={fx===2?52:130}/><i/>
   </span>;
 }
 type TvChannel='weather'|'tet';
@@ -266,10 +276,10 @@ function TvSet({weather,newYear,hour}:{weather:WallData['weather'];newYear:WallD
   return <div className="qv-tv" data-state={weather.state} data-channel={channel} onFocus={event=>{if(focusIn(event.target))setHeld(true);}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setHeld(false);}} onPointerEnter={event=>{if(event.pointerType==='mouse')setHover(true);}} onPointerLeave={()=>setHover(false)}>
     <svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false"><path d="M35 23 L13 2 M35 23 L58 4"/><circle cx="35" cy="22" r="3.5"/></svg>
     {count>1&&<button type="button" className="qv-tv-dial" aria-label={label} onClick={turn}/>}
-    <span className="qv-tv-demo" aria-hidden="true">Nhiễu sóng {fx}: {TV_NOISE[fx-1]}</span>
+    <span className="qv-tv-demo" aria-hidden="true">Mẫu {fx}: {TV_NOISE[fx-1]}</span>
     <div className="qv-tv-case"><div className="qv-tv-slot" data-tuning={tuning||undefined} data-fx={tuning?fx:undefined}>{screenOf(channel)}
       {tuning&&<div key={'prev'+tune} className="qv-tv-prev" aria-hidden="true" inert>{screenOf(channels[prev%count])}</div>}
-      {tuning&&<TvNoise key={'noise'+tune} fx={fx} number={at+1} onDone={()=>setSettled(tune)}/>}</div>
+      {tuning&&<TvNoise key={'noise'+tune} fx={fx} onDone={()=>setSettled(tune)}/>}</div>
       {dots}{count>1?<button type="button" className="qv-tv-knobs" data-turn={at} aria-label={label} onClick={turn}><i/><i/><span/><span/><span/></button>:<span className="qv-tv-knobs" aria-hidden="true"><i/><i/><span/><span/><span/></span>}</div>
     <span className="qv-tv-legs" aria-hidden="true"><i/><i/></span>
     <span className="qv-sr-only" aria-live="polite">{said}</span>

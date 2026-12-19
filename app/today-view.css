@@ -288,56 +288,57 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 .qv-tv-prev { position:absolute;inset:0;pointer-events:none; }
 .qv-tv .qv-tv-prev>.qv-tv-screen { background:none;box-shadow:none; }
 .qv-tv-noise { position:absolute;inset:3px;z-index:3;overflow:hidden;border-radius:17px/13px;pointer-events:none; }
-.qv-tv-noise>canvas { position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated;opacity:0; }
+.qv-tv-noise>canvas { position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0; }
+.qv-tv-noise::after { content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.2) 50%,rgba(0,0,0,0) 50%) 0 0/100% 3px;opacity:0; }
 .qv-tv-noise>i { position:absolute;display:block;opacity:0; }
-.qv-tv-noise>b { position:absolute;top:7px;right:12px;color:#7dff95;font:800 15px/1 ui-monospace,Menlo,Consolas,monospace;text-shadow:0 0 1px #000,0 1px 2px #000,0 0 6px rgba(90,255,130,.7);opacity:0; }
 .qv-tv-demo { position:absolute;top:-8px;left:50%;z-index:2;padding:3px 9px;border-radius:999px;background:#1d2433;color:#fff;font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap;transform:translateX(-50%);pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.25); }
 .qv-tv-dot { position:absolute;top:50%;left:50%;z-index:3;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(210,230,255,.85);opacity:0;pointer-events:none; }
 @media (prefers-reduced-motion:no-preference) {
   .qv-tv-slot[data-fx="den-hinh"]>.qv-tv-prev .qv-tv-glass { animation:qv-tv-crt-out 1s linear both; }
   .qv-tv-slot[data-fx="den-hinh"]>.qv-tv-screen>.qv-tv-glass { animation:qv-tv-crt-in 1s linear both; }
   .qv-tv-dot { animation:qv-tv-crt-dot 1s linear; }
-  .qv-tv-noise { animation:qv-tv-noise-clock 1s linear; }
-  /* 1. Tuyết trắng đen: hình cũ tắt ngay vào màn nhiễu đầy màn hình, có vệt sáng trôi dọc; nhiễu tan dần để lộ kênh mới. */
-  .qv-tv-slot[data-fx="1"]>.qv-tv-prev .qv-tv-glass { animation:qv-nz-cut 1s linear both; }
-  .qv-tv-slot[data-fx="1"]>.qv-tv-noise>canvas { animation:qv-nz1-snow 1s linear both; }
-  .qv-tv-slot[data-fx="1"]>.qv-tv-noise>i { top:-30%;left:0;right:0;height:30%;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.32) 50%,rgba(0,0,0,.28) 62%,rgba(0,0,0,0));opacity:1;animation:qv-nz-roll .45s linear 2; }
-  /* 2. Sọc nhiễu ngang: sọc nhiễu chạy ngang đè lên hình, hình giật trái phải; sọc dày nhất lúc đổi kênh rồi thưa dần. */
-  .qv-tv-slot[data-fx="2"]>.qv-tv-prev .qv-tv-glass { animation:qv-nz2-out 1s steps(1,end) both; }
-  .qv-tv-slot[data-fx="2"]>.qv-tv-screen>.qv-tv-glass { animation:qv-nz2-in 1s steps(1,end) both; }
-  .qv-tv-slot[data-fx="2"]>.qv-tv-noise>canvas { animation:qv-nz2-snow 1s linear both; }
-  /* 3. Sóng yếu: hình cũ nhạt màu, chìm dần trong nhiễu; hình mới hiện dần từ trong nhiễu, màu đậm lên khi bắt được sóng. */
-  .qv-tv-slot[data-fx="3"]>.qv-tv-prev .qv-tv-glass { animation:qv-nz3-out 1s linear both; }
-  .qv-tv-slot[data-fx="3"]>.qv-tv-screen>.qv-tv-glass { animation:qv-nz3-in 1s linear both; }
-  .qv-tv-slot[data-fx="3"]>.qv-tv-noise>canvas { animation:qv-nz3-snow 1s linear both; }
-  /* 4. Nhiễu kèm số kênh: màn hình tối một thoáng, nhiễu đầy màn hình kèm số kênh màu xanh lá ở góc như tivi xưa, rồi vào kênh mới. */
-  .qv-tv-slot[data-fx="4"]>.qv-tv-prev .qv-tv-glass { animation:qv-nz-cut 1s linear both; }
-  .qv-tv-slot[data-fx="4"]>.qv-tv-noise>canvas { animation:qv-nz4-snow 1s linear both; }
-  .qv-tv-slot[data-fx="4"]>.qv-tv-noise>b { animation:qv-nz4-osd 1s linear both; }
-  .qv-tv-slot[data-fx="4"]>.qv-tv-screen>.qv-tv-glass { animation:qv-nz4-in 1s linear both; }
-  /* 5. Nhiễu rồi tắt thành vạch: hình cũ vỡ thành nhiễu, nhiễu thu thành vạch sáng rồi chấm sáng; hình mới bung ra từ một vạch. */
-  .qv-tv-slot[data-fx="5"]>.qv-tv-prev .qv-tv-glass { animation:qv-nz5-out 1s linear both; }
-  .qv-tv-slot[data-fx="5"]>.qv-tv-noise>canvas { animation:qv-nz5-snow 1s linear both; }
-  .qv-tv-slot[data-fx="5"]>.qv-tv-noise>i { top:50%;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(210,230,255,.85);animation:qv-nz5-dot 1s linear both; }
-  .qv-tv-slot[data-fx="5"]>.qv-tv-screen>.qv-tv-glass { animation:qv-nz5-in 1s linear both; }
+  .qv-tv-noise { animation:qv-tv-noise-clock .75s linear; }
+  .qv-tv-noise::after { animation:qv-n-scan .75s linear both; }
+  /* 1. Chớp nhiễu: nhiễu ập tới che hình cũ, một vệt tối trôi qua, rồi nhiễu tan dần; hình mới rung nhẹ hai nhịp rồi đứng yên. */
+  .qv-tv-slot[data-fx="1"]>.qv-tv-prev .qv-tv-glass { animation:qv-n1-out .75s linear both; }
+  .qv-tv-slot[data-fx="1"]>.qv-tv-screen>.qv-tv-glass { animation:qv-n1-in .75s steps(1,end) both; }
+  .qv-tv-slot[data-fx="1"]>.qv-tv-noise>canvas { animation:qv-n1-snow .75s linear both; }
+  .qv-tv-slot[data-fx="1"]>.qv-tv-noise>i { top:-40%;left:0;right:0;height:40%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.3) 50%,rgba(0,0,0,0));opacity:1;animation:qv-n-hum .6s linear both; }
+  /* 2. Dải nhiễu quét: một dải nhiễu có mép sáng quét từ trên xuống; phía trên dải là kênh mới, phía dưới vẫn là kênh cũ. */
+  .qv-tv-slot[data-fx="2"]>.qv-tv-prev .qv-tv-glass { animation:qv-n2-wipe .75s linear both; }
+  .qv-tv-slot[data-fx="2"]>.qv-tv-noise>canvas { top:-40%;bottom:auto;height:40%;opacity:1;-webkit-mask-image:linear-gradient(180deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(180deg,transparent,#000 24%,#000 76%,transparent);animation:qv-n-band .75s linear both; }
+  .qv-tv-slot[data-fx="2"]>.qv-tv-noise>i { top:-40%;left:0;right:0;height:40%;opacity:1;animation:qv-n-band .75s linear both; }
+  .qv-tv-slot[data-fx="2"]>.qv-tv-noise>i::after { content:"";position:absolute;left:0;right:0;bottom:22%;height:2px;background:rgba(255,255,255,.85);box-shadow:0 0 8px 2px rgba(200,225,255,.6); }
+  /* 3. Giật hình dọc: hình nhảy lên xuống như mất đồng bộ dọc, có vài dải nhiễu ngang; hình mới nhảy vài nhịp rồi khớp lại. */
+  .qv-tv-slot[data-fx="3"]>.qv-tv-prev .qv-tv-glass { animation:qv-n3-out .75s steps(1,end) both; }
+  .qv-tv-slot[data-fx="3"]>.qv-tv-screen>.qv-tv-glass { animation:qv-n3-in .75s steps(1,end) both; }
+  .qv-tv-slot[data-fx="3"]>.qv-tv-noise>canvas { animation:qv-n3-snow .75s linear both; }
+  /* 4. Nhiễu màu: hình cũ mất màu rồi chìm vào nhiễu màu; hình mới hiện ra đen trắng, màu về sau một nhịp như tivi màu đời cũ. */
+  .qv-tv-slot[data-fx="4"]>.qv-tv-prev .qv-tv-glass { animation:qv-n4-out .75s linear both; }
+  .qv-tv-slot[data-fx="4"]>.qv-tv-screen>.qv-tv-glass { animation:qv-n4-in .75s linear both; }
+  .qv-tv-slot[data-fx="4"]>.qv-tv-noise>canvas { animation:qv-n4-snow .75s linear both; }
+  /* 5. Tối rồi sáng dần: hình cũ tối lại, màn hình chỉ còn lấm tấm nhiễu, rồi hình mới sáng dần lên. */
+  .qv-tv-slot[data-fx="5"]>.qv-tv-prev .qv-tv-glass { animation:qv-n5-out .75s linear both; }
+  .qv-tv-slot[data-fx="5"]>.qv-tv-screen>.qv-tv-glass { animation:qv-n5-in .75s linear both; }
+  .qv-tv-slot[data-fx="5"]>.qv-tv-noise>canvas { animation:qv-n5-snow .75s linear both; }
 }
 @keyframes qv-tv-noise-clock { from { visibility:visible; } to { visibility:visible; } }
-@keyframes qv-nz-cut { 0% { opacity:1; } 6%,100% { opacity:0; } }
-@keyframes qv-nz-roll { from { transform:translateY(0); } to { transform:translateY(433%); } }
-@keyframes qv-nz1-snow { 0% { opacity:0; } 5% { opacity:1; } 70% { opacity:1; } 100% { opacity:0; } }
-@keyframes qv-nz2-out { 0% { transform:none;opacity:1; } 8% { transform:translateX(7px); } 16% { transform:translateX(-9px); } 24% { transform:translateX(12px); } 32% { transform:translateX(-6px); } 40% { transform:translateX(10px);opacity:1; } 46%,100% { transform:translateX(10px);opacity:0; } }
-@keyframes qv-nz2-in { 0%,52% { transform:translateX(-10px);opacity:0; } 54% { transform:translateX(-10px);opacity:1; } 62% { transform:translateX(8px); } 70% { transform:translateX(-5px); } 78% { transform:translateX(3px); } 86% { transform:translateX(-1px); } 100% { transform:none;opacity:1; } }
-@keyframes qv-nz2-snow { 0% { opacity:.45; } 20% { opacity:.7; } 42% { opacity:1; } 58% { opacity:1; } 80% { opacity:.55; } 100% { opacity:0; } }
-@keyframes qv-nz3-out { 0% { opacity:1;filter:none; } 40% { opacity:.6;filter:saturate(.2) contrast(.8); } 48%,100% { opacity:0;filter:saturate(.2) contrast(.8); } }
-@keyframes qv-nz3-in { 0%,48% { opacity:0;filter:saturate(.15) contrast(.7) brightness(1.15); } 56% { opacity:.7;filter:saturate(.25) contrast(.75) brightness(1.12); } 100% { opacity:1;filter:none; } }
-@keyframes qv-nz3-snow { 0% { opacity:0; } 42% { opacity:.92; } 52% { opacity:1; } 64% { opacity:.8; } 100% { opacity:0; } }
-@keyframes qv-nz4-snow { 0%,6% { opacity:0; } 10% { opacity:1; } 60% { opacity:1; } 64%,100% { opacity:0; } }
-@keyframes qv-nz4-osd { 0%,8% { opacity:0; } 10%,88% { opacity:1; } 100% { opacity:0; } }
-@keyframes qv-nz4-in { 0%,60% { filter:brightness(1.25); } 100% { filter:none; } }
-@keyframes qv-nz5-out { 0% { opacity:1; } 12%,100% { opacity:0; } }
-@keyframes qv-nz5-snow { 0% { opacity:0;transform:none;filter:none; } 8% { opacity:1;transform:none;filter:none; } 30% { opacity:1;transform:none;filter:none;animation-timing-function:cubic-bezier(.55,0,.85,.45); } 44% { opacity:1;transform:scale(1,.014);filter:brightness(2.5); } 50% { opacity:1;transform:scale(.03,.014);filter:brightness(3); } 53%,100% { opacity:0;transform:scale(.03,.014);filter:brightness(3); } }
-@keyframes qv-nz5-dot { 0%,50% { opacity:0;transform:scale(1); } 53% { opacity:1;transform:scale(1); } 64% { opacity:0;transform:scale(.4); } 100% { opacity:0;transform:scale(.4); } }
-@keyframes qv-nz5-in { 0%,64% { transform:scale(1,.014);filter:brightness(3);opacity:0; } 67% { transform:scale(1,.014);filter:brightness(3);opacity:1;animation-timing-function:cubic-bezier(.2,.6,.35,1); } 86% { transform:scale(1,1.03);filter:brightness(1.3);opacity:1; } 94% { transform:scale(1,.99);filter:brightness(1.05);opacity:1; } 100% { transform:none;filter:none;opacity:1; } }
+@keyframes qv-n-scan { 0% { opacity:0; } 14% { opacity:.85; } 55% { opacity:.85; } 100% { opacity:0; } }
+@keyframes qv-n-hum { from { transform:translateY(0); } to { transform:translateY(350%); } }
+@keyframes qv-n-band { from { transform:translateY(0); } to { transform:translateY(350%); } }
+@keyframes qv-n1-out { 0%,28% { opacity:1; } 30%,100% { opacity:0; } }
+@keyframes qv-n1-snow { 0% { opacity:0; } 10% { opacity:.92; } 40% { opacity:.92;animation-timing-function:ease-out; } 100% { opacity:0; } }
+@keyframes qv-n1-in { 0%,30% { transform:translateY(3px); } 38% { transform:translateY(-2px); } 46% { transform:translateY(1px); } 54%,100% { transform:none; } }
+@keyframes qv-n2-wipe { 0%,14% { clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0); } 86%,100% { clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0); } }
+@keyframes qv-n3-out { 0% { transform:none;opacity:1; } 10% { transform:translateY(-9px); } 18% { transform:translateY(7px); } 26% { transform:translateY(-12px); } 34% { transform:translateY(5px);opacity:1; } 40%,100% { transform:translateY(5px);opacity:0; } }
+@keyframes qv-n3-in { 0%,38% { transform:translateY(10px); } 48% { transform:translateY(-7px); } 58% { transform:translateY(4px); } 68% { transform:translateY(-2px); } 78% { transform:translateY(1px); } 88%,100% { transform:none; } }
+@keyframes qv-n3-snow { 0% { opacity:0; } 8% { opacity:1; } 60% { opacity:1;animation-timing-function:ease-out; } 100% { opacity:0; } }
+@keyframes qv-n4-out { 0% { opacity:1;filter:none; } 14% { opacity:1;filter:saturate(0); } 30%,100% { opacity:0;filter:saturate(0); } }
+@keyframes qv-n4-snow { 0% { opacity:0; } 10% { opacity:.9; } 36% { opacity:.9;animation-timing-function:ease-out; } 70%,100% { opacity:0; } }
+@keyframes qv-n4-in { 0%,68% { filter:saturate(0) brightness(1.08); } 74% { filter:saturate(1.6) brightness(1.04); } 100% { filter:none; } }
+@keyframes qv-n5-out { 0% { opacity:1;filter:none; } 36% { opacity:1;filter:brightness(.15); } 40%,100% { opacity:0;filter:brightness(.15); } }
+@keyframes qv-n5-snow { 0% { opacity:0; } 34% { opacity:.4; } 56% { opacity:.4;animation-timing-function:ease-out; } 100% { opacity:0; } }
+@keyframes qv-n5-in { 0%,40% { opacity:0;filter:brightness(.15); } 44% { opacity:1;filter:brightness(.18); } 86% { opacity:1;filter:brightness(1.06); } 100% { opacity:1;filter:none; } }
 @keyframes qv-tv-crt-out { 0% { transform:none;filter:none;opacity:1;animation-timing-function:cubic-bezier(.55,0,.85,.45); } 26% { transform:scale(1,.014);filter:brightness(3);opacity:1; } 36% { transform:scale(.03,.014);filter:brightness(4);opacity:1; } 40%,100% { transform:scale(.03,.014);filter:brightness(4);opacity:0; } }
 @keyframes qv-tv-crt-dot { 0%,34% { opacity:0;transform:scale(1); } 40% { opacity:1;transform:scale(1); } 54% { opacity:0;transform:scale(.4); } 100% { opacity:0;transform:scale(.4); } }
 @keyframes qv-tv-crt-in { 0%,54% { transform:scale(1,.014);filter:brightness(3);opacity:0; } 58% { transform:scale(1,.014);filter:brightness(3);opacity:1;animation-timing-function:cubic-bezier(.2,.6,.35,1); } 80% { transform:scale(1,1.03);filter:brightness(1.3);opacity:1; } 90% { transform:scale(1,.99);filter:brightness(1.05);opacity:1; } 100% { transform:none;filter:none;opacity:1; } }
