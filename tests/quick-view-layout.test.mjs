@@ -289,25 +289,29 @@ test('Tivi trên tường: cảnh nền theo buổi và kiểu trời, kênh Đ�
   assert.match(css, /\.qv-tv-dial::before \{ content:"";position:absolute;inset:-27px -14px -6px; \}/);
   assert.match(css, /\.qv-wallarea:not\(\[data-left="clock"\]\) \.qv-tv-dial \{ display:block; \}/);
   assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}\.qv-tv-dial \{ display:block; \}/);
-  // Chuyển kênh như đèn hình tivi đời cũ, khoảng 1 giây: hình cũ (bản sao chỉ để nhìn, đè lên) thu thành vạch sáng rồi chấm sáng và tắt,
-  // hình mới bung ra từ một vạch sáng; chấm sáng chạy xong (hoặc quá 1,6 giây) thì gỡ bản sao. Giảm chuyển động thì đổi kênh ngay.
-  assert.match(wall, /const tuning=!reduce&&tune!==settled;/);
+  // Bản thử 5 hiệu ứng chuyển kênh có nhiễu sóng, mỗi hiệu ứng khoảng 1 giây, chạy lần lượt và có nhãn tên để so sánh. Hình kênh cũ là bản
+  // sao chỉ để nhìn, đè lên hình mới; lớp nhiễu vẽ lại khoảng 30 khung mỗi giây; chạy xong (hoặc quá 1,6 giây) thì gỡ. Giảm chuyển động thì đổi kênh ngay.
+  assert.match(wall, /const TV_NOISE=\['Tuyết trắng đen','Sọc nhiễu ngang','Sóng yếu','Nhiễu kèm số kênh','Nhiễu rồi tắt thành vạch'\] as const;/);
+  assert.match(wall, /const tuning=!reduce&&tune!==settled,fx=tune>0\?\(tune-1\)%TV_NOISE\.length\+1:1;/);
   assert.match(wall, /useEffect\(\(\)=>\{if\(!tuning\)return;const timer=window\.setTimeout\(\(\)=>setSettled\(tune\),1600\);return\(\)=>window\.clearTimeout\(timer\);\},\[tuning,tune\]\);/);
-  assert.match(wall, /<div className="qv-tv-slot" data-tuning=\{tuning\|\|undefined\}>\{screenOf\(channel\)\}/);
+  assert.match(wall, /<div className="qv-tv-slot" data-tuning=\{tuning\|\|undefined\} data-fx=\{tuning\?fx:undefined\}>\{screenOf\(channel\)\}/);
   assert.match(wall, /\{tuning&&<div key=\{'prev'\+tune\} className="qv-tv-prev" aria-hidden="true" inert>\{screenOf\(channels\[prev%count\]\)\}<\/div>\}/);
-  assert.match(wall, /\{tuning&&<span key=\{'dot'\+tune\} className="qv-tv-dot" aria-hidden="true" onAnimationEnd=\{event=>\{if\(event\.animationName==='qv-tv-crt-dot'\)setSettled\(tune\);\}\}\/>\}/);
+  assert.match(wall, /\{tuning&&<TvNoise key=\{'noise'\+tune\} fx=\{fx\} number=\{at\+1\} onDone=\{\(\)=>setSettled\(tune\)\}\/>\}/);
+  assert.match(wall, /const loop=\(time:number\)=>\{if\(time-last>=32\)\{last=time;paint\(\);\}frame=requestAnimationFrame\(loop\);\};/);
+  assert.match(wall, /return\(\)=>cancelAnimationFrame\(frame\);/);
+  assert.match(wall, /onAnimationEnd=\{event=>\{if\(event\.animationName==='qv-tv-noise-clock'\)onDone\(\);\}\}/);
   assert.equal((wall.match(/className="qv-tv-glass"/g) || []).length, 2);
   assert.match(css, /\.qv-tv-prev \{ position:absolute;inset:0;pointer-events:none; \}/);
-  assert.match(css, /\.qv-tv-dot \{[^}]*opacity:0;pointer-events:none; \}/);
-  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference) {\n  .qv-tv-slot[data-tuning]'));
+  assert.match(css, /\.qv-tv-noise \{ position:absolute;inset:3px;z-index:3;overflow:hidden;border-radius:17px\/13px;pointer-events:none; \}/);
+  assert.match(css, /\.qv-tv-noise>canvas \{[^}]*image-rendering:pixelated;opacity:0; \}/);
+  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference) {\n  .qv-tv-slot[data-fx="den-hinh"]'));
   const block = motion.slice(0, motion.indexOf('\n}\n'));
-  assert.match(block, /\.qv-tv-slot\[data-tuning\]>\.qv-tv-prev \.qv-tv-glass \{ animation:qv-tv-crt-out 1s linear both; \}/);
-  assert.match(block, /\.qv-tv-slot\[data-tuning\]>\.qv-tv-screen>\.qv-tv-glass \{ animation:qv-tv-crt-in 1s linear both; \}/);
-  assert.match(block, /\.qv-tv-dot \{ animation:qv-tv-crt-dot 1s linear; \}/);
-  assert.match(css, /@keyframes qv-tv-crt-out \{[^\n]*scale\(1,\.014\)[^\n]*scale\(\.03,\.014\)/);
-  assert.match(css, /@keyframes qv-tv-crt-in \{ 0%,54% \{ transform:scale\(1,\.014\)/);
+  assert.match(block, /\.qv-tv-noise \{ animation:qv-tv-noise-clock 1s linear; \}/);
+  for (let n = 1; n <= 5; n++) assert.match(block, new RegExp(`\\.qv-tv-slot\\[data-fx="${n}"\\]>\\.qv-tv-noise>canvas \\{ animation:qv-nz${n}-snow 1s linear both; \\}`), String(n));
+  // Chập chờn rất nhẹ (độ sáng mỗi khung đổi trong khoảng ±6%), không nháy mạnh.
+  assert.match(wall, /const gain=\.94\+Math\.random\(\)\*\.12;/);
   for (const name of ['qv-tvs-drift', 'qv-tvs-twinkle', 'qv-tvs-fall', 'qv-tvs-snowfall']) assert.equal((css.match(new RegExp('animation:' + name + ' ')) || []).length, 1, name);
-  assert.equal(/qv-tv-tune|qv-tv-static|qv-tv-settle|qv-fx\d|qv-tv-demo|qv-tv-ghost|TV_EFFECTS/.test(css + wall), false);
+  assert.equal(/qv-tv-tune|qv-tv-static|qv-tv-settle|qv-fx\d|qv-tv-ghost|TV_EFFECTS/.test(css + wall), false);
   // Chữ dưới đồng hồ: "Đồng bộ lúc …" (chế độ khách hiện hai dòng "Đồng bộ" và "lúc 08:05"), đang làm mới thì vẫn là "Đang cập nhật".
   assert.match(page, /const clockTop=refreshing\?'Đang cập nhật':account\.isMember\?sync:'Đồng bộ',clockBottom=refreshing\?'':\(account\.isMember\?'':'lúc '\)\+timeLabel\(checkedAt\);/);
   assert.match(page, /\$\{refreshing\?'Đang cập nhật':'Đồng bộ lúc '\+timeLabel\(checkedAt\)\}/);

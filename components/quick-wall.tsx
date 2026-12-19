@@ -210,6 +210,36 @@ function TvScreen({state,bulletin,hour,onOpen,onRetry}:{state:TvState;bulletin:T
     <span className="qv-sr-only" role="status">{status}</span>
   </div>;
 }
+// Bản thử: 5 hiệu ứng chuyển kênh có nhiễu sóng kiểu tivi đời cũ, mỗi hiệu ứng khoảng 1 giây. Mỗi lần chuyển kênh dùng hiệu ứng kế tiếp và nhãn
+// trên tivi ghi tên hiệu ứng, để so sánh; chọn xong thì chỉ giữ một hiệu ứng và bỏ nhãn. Hiệu ứng đèn hình tắt mở hiện tại tạm không dùng.
+const TV_NOISE=['Tuyết trắng đen','Sọc nhiễu ngang','Sóng yếu','Nhiễu kèm số kênh','Nhiễu rồi tắt thành vạch'] as const;
+/** Vẽ một khung nhiễu sóng: hạt trắng đen (độ sáng chập chờn rất nhẹ), hoặc sọc nhiễu ngang chừa khe trong suốt để thấy hình phía sau. */
+function paintNoise(image:ImageData,streak:boolean) {
+  const data=image.data,width=image.width,height=image.height;
+  if(!streak){const gain=.94+Math.random()*.12;for(let i=0;i<data.length;i+=4){const v=Math.min(255,Math.pow(Math.random(),.85)*255*gain)|0;data[i]=data[i+1]=data[i+2]=v;data[i+3]=255;}return;}
+  for(let y=0;y<height;y++){
+    const line=Math.random()<.07;let x=0;
+    while(x<width){const run=2+(Math.random()*12|0),show=line||Math.random()<.55,v=line?210+(Math.random()*45|0):Math.pow(Math.random(),.85)*255|0;
+      for(let k=0;k<run&&x<width;k++,x++){const i=(y*width+x)*4;data[i]=data[i+1]=data[i+2]=v;data[i+3]=show?255:0;}}
+  }
+}
+/** Lớp nhiễu sóng lúc chuyển kênh: vẽ lại khoảng 30 khung mỗi giây cho hạt nhiễu nhảy như tivi thật; kèm vệt sáng trôi, số kênh hoặc chấm sáng
+ * tuỳ hiệu ứng. Chỉ để nhìn; chạy xong 1 giây thì báo để gỡ. */
+function TvNoise({fx,number,onDone}:{fx:number;number:number;onDone:()=>void}) {
+  const canvas=useRef<HTMLCanvasElement>(null);
+  useEffect(()=>{
+    const element=canvas.current,context=element?.getContext('2d');
+    if(!element||!context)return;
+    const image=context.createImageData(element.width,element.height);let frame=0,last=-1e9;
+    const paint=()=>{paintNoise(image,fx===2);context.putImageData(image,0,0);};
+    const loop=(time:number)=>{if(time-last>=32){last=time;paint();}frame=requestAnimationFrame(loop);};
+    paint();frame=requestAnimationFrame(loop);
+    return()=>cancelAnimationFrame(frame);
+  },[fx]);
+  return <span className="qv-tv-noise" aria-hidden="true" onAnimationEnd={event=>{if(event.animationName==='qv-tv-noise-clock')onDone();}}>
+    <canvas ref={canvas} width={128} height={84}/><i/>{fx===4&&<b>Kênh {number}</b>}
+  </span>;
+}
 type TvChannel='weather'|'tet';
 /** Tivi hai kênh: Bản tin thời tiết và Đếm ngày Tết. Lúc chuyển kênh (khoảng một giây), hình kênh cũ thu thành vạch sáng rồi thành chấm sáng
  * và tắt, hình kênh mới bung ra từ một vạch sáng như đèn hình tivi đời cũ; hình kênh cũ là bản sao chỉ để nhìn đè lên, xong thì gỡ đi. Bản tin đã có thì cứ 8 giây tự chuyển kênh; bấm núm vặn (màn hình hẹp hoặc bức tường
@@ -226,7 +256,7 @@ function TvSet({weather,newYear,hour}:{weather:WallData['weather'];newYear:WallD
     return()=>window.clearTimeout(timer);
   },[index,cycle,reduce,held,hover,count,stable]);
   // Hiệu ứng chạy xong (hoặc quá 1,6 giây mà chưa xong) thì gỡ hình kênh cũ.
-  const tuning=!reduce&&tune!==settled;
+  const tuning=!reduce&&tune!==settled,fx=tune>0?(tune-1)%TV_NOISE.length+1:1;
   useEffect(()=>{if(!tuning)return;const timer=window.setTimeout(()=>setSettled(tune),1600);return()=>window.clearTimeout(timer);},[tuning,tune]);
   const turn=()=>{const to=(at+1)%count;setPrev(at);setIndex(to);setTune(value=>value+1);setSaid(`Kênh ${to+1}: ${nameOf(channels[to])}`);};
   const label=`Chuyển kênh. Đang xem ${nameOf(channel)}`;
@@ -236,9 +266,10 @@ function TvSet({weather,newYear,hour}:{weather:WallData['weather'];newYear:WallD
   return <div className="qv-tv" data-state={weather.state} data-channel={channel} onFocus={event=>{if(focusIn(event.target))setHeld(true);}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setHeld(false);}} onPointerEnter={event=>{if(event.pointerType==='mouse')setHover(true);}} onPointerLeave={()=>setHover(false)}>
     <svg className="qv-tv-ant" viewBox="0 0 70 24" aria-hidden="true" focusable="false"><path d="M35 23 L13 2 M35 23 L58 4"/><circle cx="35" cy="22" r="3.5"/></svg>
     {count>1&&<button type="button" className="qv-tv-dial" aria-label={label} onClick={turn}/>}
-    <div className="qv-tv-case"><div className="qv-tv-slot" data-tuning={tuning||undefined}>{screenOf(channel)}
+    <span className="qv-tv-demo" aria-hidden="true">Nhiễu sóng {fx}: {TV_NOISE[fx-1]}</span>
+    <div className="qv-tv-case"><div className="qv-tv-slot" data-tuning={tuning||undefined} data-fx={tuning?fx:undefined}>{screenOf(channel)}
       {tuning&&<div key={'prev'+tune} className="qv-tv-prev" aria-hidden="true" inert>{screenOf(channels[prev%count])}</div>}
-      {tuning&&<span key={'dot'+tune} className="qv-tv-dot" aria-hidden="true" onAnimationEnd={event=>{if(event.animationName==='qv-tv-crt-dot')setSettled(tune);}}/>}</div>
+      {tuning&&<TvNoise key={'noise'+tune} fx={fx} number={at+1} onDone={()=>setSettled(tune)}/>}</div>
       {dots}{count>1?<button type="button" className="qv-tv-knobs" data-turn={at} aria-label={label} onClick={turn}><i/><i/><span/><span/><span/></button>:<span className="qv-tv-knobs" aria-hidden="true"><i/><i/><span/><span/><span/></span>}</div>
     <span className="qv-tv-legs" aria-hidden="true"><i/><i/></span>
     <span className="qv-sr-only" aria-live="polite">{said}</span>
