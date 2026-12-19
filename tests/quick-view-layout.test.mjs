@@ -255,6 +255,46 @@ test('Xem nhanh Mẫu 100.4.72.19: bức tường có đồng hồ, tivi báo th
   assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}/);
 });
 
+test('Tivi trên tường: cảnh nền theo buổi và kiểu trời, kênh Đếm ngày Tết, 8 giây tự chuyển kênh hoặc bấm núm vặn', async () => {
+  const { tetCountdown, tvDaypart, tvScenePart, tvSky } = await import('../lib/quick-wall.ts');
+  const page = src('components/today-view.tsx'), wall = src('components/quick-wall.tsx'), css = src('app/today-view.css');
+  // Buổi: sáng từ 5 giờ, trưa từ 11 giờ, chiều từ 14 giờ, tối từ 18 giờ; trời đã tối (biểu tượng mặt trăng) thì luôn là cảnh tối.
+  assert.deepEqual([4, 5, 10, 11, 13, 14, 17, 18, 23].map(tvDaypart), ['toi', 'sang', 'sang', 'trua', 'trua', 'chieu', 'chieu', 'toi', 'toi']);
+  assert.deepEqual([tvScenePart(8, false), tvScenePart(18, true), tvScenePart(12, true), tvScenePart(4, true)], ['toi', 'chieu', 'trua', 'sang']);
+  assert.deepEqual([0, 1, 2, 3, 45, 48, 51, 61, 80, 82, 71, 85, 95, 99].map(tvSky), ['clear', 'clear', 'cloud', 'overcast', 'fog', 'fog', 'rain', 'rain', 'rain', 'rain', 'snow', 'snow', 'storm', 'storm']);
+  // Mùng 1 Tết Đinh Mùi là thứ Bảy 6/2/2027: ngày 19/12/2026 còn 49 ngày; từ mùng 1 đến mùng 7 là lời chúc năm mới.
+  assert.deepEqual(tetCountdown('2026-12-19'), { name: 'Đinh Mùi', day: '2027-02-06', days: 49, festive: null, year: 'Bính Ngọ' });
+  assert.equal(tetCountdown('2027-02-05').days, 1);
+  assert.deepEqual(tetCountdown('2027-02-06'), { name: 'Mậu Thân', day: '2028-01-26', days: 354, festive: 'Mùng 1 Tết', year: 'Đinh Mùi' });
+  assert.equal(tetCountdown('2027-02-12').festive, 'Mùng 7 Tết');
+  assert.equal(tetCountdown('2027-02-13').festive, null);
+  assert.match(page, /newYear:tetCount\?\{\.\.\.tetCount,onOpen:\(\)=>finish\(\(\)=>props\.onOpen\('calendar'\)\)\}:null,/);
+  // Chữ của bản tin giữ nguyên; cảnh chỉ để nhìn và nằm dưới chữ.
+  assert.match(wall, /\{\(state==='live'\|\|old\)&&bulletin&&<TvScene part=\{tvScenePart\(hour,bulletin\.isDay\)\} sky=\{tvSky\(bulletin\.code\)\}\/>\}/);
+  assert.match(wall, /<svg className="qv-tv-scene" data-part=\{part\} data-sky=\{sky\} viewBox="0 0 160 104" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">/);
+  assert.match(wall, /<span className="qv-tv-count">Còn <b>\{count\.days\}<\/b> <span>ngày<\/span><\/span><span className="qv-tv-city">nữa là đến Tết<\/span>/);
+  assert.match(wall, /aria-label=\{label\}>\s*<span className="qv-tv-tag">\{count\.festive\?'Mừng năm mới':'Đếm ngày Tết'\}<\/span>/);
+  // Tự chuyển sau 8 giây khi bản tin đã có; dừng khi giảm chuyển động, khi dùng bàn phím hoặc rê chuột trong tivi, khi trang ẩn.
+  assert.match(wall, /if\(reduce\|\|held\|\|hover\|\|count<2\|\|!stable\)return;/);
+  assert.match(wall, /if\(document\.visibilityState==='visible'\)\{setIndex\(value=>\(value\+1\)%count\);setSwitched\(true\);\}else setCycle\(value=>value\+1\);\},8000\);/);
+  // Bấm núm vặn (hoặc núm nhỏ trên nóc tivi) để chuyển kênh; trình đọc màn hình đọc tên kênh mới.
+  assert.match(wall, /<button type="button" className="qv-tv-knobs" data-turn=\{at\} aria-label=\{label\} onClick=\{turn\}>/);
+  assert.match(wall, /\{count>1&&<button type="button" className="qv-tv-dial" aria-label=\{label\} onClick=\{turn\}\/>\}/);
+  assert.match(wall, /const label=`Chuyển kênh\. Đang xem \$\{nameOf\(channel\)\}`/);
+  assert.match(wall, /setSaid\(`Kênh \$\{to\+1\}: \$\{nameOf\(channels\[to\]\)\}`\)/);
+  assert.match(wall, /<span className="qv-sr-only" aria-live="polite">\{said\}<\/span>/);
+  // Vùng chạm 44px: núm vặn 24px rộng thêm 7px bên trái, 13px bên phải; núm trên nóc 16x11px nới ra 44x44px.
+  assert.match(css, /button\.qv-tv-knobs::before \{ content:"";position:absolute;inset:0 -13px 0 -7px; \}/);
+  assert.match(css, /\.qv-tv-dial \{ position:absolute;top:13px;right:16%;z-index:1;display:none;width:16px;height:11px;/);
+  assert.match(css, /\.qv-tv-dial::before \{ content:"";position:absolute;inset:-27px -14px -6px; \}/);
+  assert.match(css, /\.qv-wallarea:not\(\[data-left="clock"\]\) \.qv-tv-dial \{ display:block; \}/);
+  assert.match(css, /@container \(max-width:360px\) \{[^\n]*\.qv-tv-knobs \{ display:none; \}\.qv-tv-dial \{ display:block; \}/);
+  // Chuyển động (mây trôi, sao lấp lánh, mưa rơi, màn hình nháy khi chuyển kênh) chỉ khi không chọn giảm chuyển động.
+  const motion = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference) {\n  .qv-tv-screen[data-tuned]'));
+  assert.match(motion.slice(0, motion.indexOf('\n}\n')), /qv-tv-tune[\s\S]*qv-tvs-drift[\s\S]*qv-tvs-twinkle[\s\S]*qv-tvs-fall[\s\S]*qv-tvs-snowfall/);
+  for (const name of ['qv-tv-tune', 'qv-tvs-drift', 'qv-tvs-twinkle', 'qv-tvs-fall', 'qv-tvs-snowfall']) assert.equal((css.match(new RegExp('animation:' + name)) || []).length, 1, name);
+});
+
 test('Bức tường Xem nhanh: lưu kiểu tường và đồ treo trong sổ quickview, lựa chọn lạ dùng mặc định', async () => {
   const { DEFAULT_WALL, WALL_STYLES, isDefaultWall, quickWallChange, readQuickWall } = await import('../lib/quick-wall.ts');
   assert.deepEqual(LIFE_SPACES.quickview.kinds.wall && { max: LIFE_SPACES.quickview.kinds.wall.maxItems }, { max: 1 });

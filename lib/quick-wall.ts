@@ -101,6 +101,24 @@ export function nextTet(day: string): { name: string; day: string } | null {
   const year = solarToLunar(day).year + 1, first = lunarToSolar(1, 1, year);
   return first ? { name: lunarYearName(year), day: first } : null;
 }
+/** Kênh Đếm ngày Tết trên tivi: còn mấy ngày đến mùng 1 Tết sắp tới; từ mùng 1 đến mùng 7 Tết thì là lời chúc năm mới (festive). */
+export type TetCount = { name: string; day: string; days: number; festive: string | null; year: string };
+export function tetCountdown(day: string): TetCount | null {
+  const next = nextTet(day);
+  if (!next) return null;
+  const today = tetDayName(day);
+  return { name: next.name, day: next.day, days: dayNumber(next.day) - dayNumber(day), festive: today?.startsWith('Mùng') ? today : null, year: lunarYearName(solarToLunar(day).year) };
+}
+// Cảnh nền màn hình tivi: theo buổi trong ngày (giờ của app) và kiểu trời của bản tin thời tiết.
+export type TvDaypart = 'sang' | 'trua' | 'chieu' | 'toi';
+export type TvSky = 'clear' | 'cloud' | 'overcast' | 'fog' | 'rain' | 'snow' | 'storm';
+/** Sáng từ 5 giờ, trưa từ 11 giờ, chiều từ 14 giờ, tối từ 18 giờ đến trước 5 giờ sáng hôm sau. */
+export const tvDaypart = (hour: number): TvDaypart => hour >= 5 && hour < 11 ? 'sang' : hour >= 11 && hour < 14 ? 'trua' : hour >= 14 && hour < 18 ? 'chieu' : 'toi';
+/** Cảnh của bản tin theo giờ, khớp với trời sáng hay tối trong bản tin (biểu tượng mặt trời hay mặt trăng): trời đã tối thì là cảnh tối,
+ * sau 18 giờ mà trời còn sáng thì vẫn là cảnh chiều. */
+export const tvScenePart = (hour: number, isDay: boolean): TvDaypart => { const part = tvDaypart(hour); return !isDay ? 'toi' : part === 'toi' ? (hour < 12 ? 'sang' : 'chieu') : part; };
+/** Kiểu trời theo mã thời tiết WMO: quang, ít mây, nhiều mây, sương mù, mưa, tuyết, dông. */
+export const tvSky = (code: number): TvSky => code <= 1 ? 'clear' : code === 2 ? 'cloud' : code === 3 ? 'overcast' : code <= 48 ? 'fog' : code <= 67 || (code >= 80 && code <= 82) ? 'rain' : code <= 86 ? 'snow' : 'storm';
 /** Có trang trí Tết trên tường hôm nay không. */
 export const tetShown = (look: QuickWallLook, day: string) => look.tet === 'on' || (look.tet === 'auto' && tetDayName(day) !== null);
 
