@@ -25,7 +25,7 @@ export function QuickViewCustomize({areas,layout,space,onChange,onClose}:{areas:
   });
   const change=(key:string,control:Control,next:QuickLayout)=>{focusNext.current={key,control};onChange(next);};
   const firstRest=rows.findIndex(row=>!row.pinned);
-  return <LifeDialog title="Tuỳ chỉnh tổng quan" onClose={onClose} scrollBody className="qv-custom-dialog" footer={<div className="life-actions">
+  return <LifeDialog title="Tuỳ chỉnh bảng" onClose={onClose} scrollBody className="qv-custom-dialog" footer={<div className="life-actions">
     <button type="button" className="life-secondary" disabled={isDefaultLayout(layout)} onClick={()=>{onChange(EMPTY_QUICK_LAYOUT);setNote('Đã đặt lại như ban đầu.');}}>Đặt lại</button>
     <button type="button" className="life-primary" onClick={onClose}>Xong</button>
   </div>}>
@@ -47,7 +47,7 @@ export function QuickViewCustomize({areas,layout,space,onChange,onClose}:{areas:
         </li>;
       })}
     </ul>
-    <LifeSyncCard space={space} what="cách sắp xếp Xem nhanh" stored="Cách ghim, ẩn và sắp xếp các góc trong Tổng quan đời sống" notify={setNote}/>
+    <LifeSyncCard space={space} what="cách sắp xếp Xem nhanh" stored="Cách ghim, ẩn và sắp xếp các góc trong Tổng quan hôm nay" notify={setNote}/>
     <p className="life-caption qv-custom-note" role="status" aria-live="polite">{note}</p>
   </LifeDialog>;
 }

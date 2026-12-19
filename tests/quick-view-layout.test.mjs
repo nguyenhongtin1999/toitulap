@@ -474,11 +474,12 @@ test('Bộ nhanh theo Mẫu 9 "Bảng số liệu": nút Ghi nhanh vàng kèm s�
   assert.equal(css.includes('.tv-quick-apps'), false);
 });
 
-test('Tổng quan đời sống: tên mới của phần Các góc sống; bảng tuỳ chỉnh tên Tuỳ chỉnh tổng quan', () => {
+test('Tổng quan hôm nay: tên mới của phần Các góc sống; bảng tuỳ chỉnh tên Tuỳ chỉnh bảng', () => {
   const page = src('components/today-view.tsx'), custom = src('components/quick-view-custom.tsx'), desk = src('components/quick-desk.tsx');
-  assert.match(page, /<h3 id="qv-corners-title">Tổng quan đời sống<\/h3>/);
-  assert.match(custom, /<LifeDialog title="Tuỳ chỉnh tổng quan" onClose=\{onClose\} scrollBody className="qv-custom-dialog"/);
-  assert.match(custom, /stored="Cách ghim, ẩn và sắp xếp các góc trong Tổng quan đời sống"/);
-  assert.match(desk, /Chạm Tuỳ chỉnh ở Tổng quan đời sống bên dưới để bày lại đồ\./);
+  assert.match(page, /<h3 id="qv-corners-title">Tổng quan hôm nay<\/h3>/);
+  assert.match(custom, /<LifeDialog title="Tuỳ chỉnh bảng" onClose=\{onClose\} scrollBody className="qv-custom-dialog"/);
+  assert.match(custom, /stored="Cách ghim, ẩn và sắp xếp các góc trong Tổng quan hôm nay"/);
+  assert.match(desk, /Chạm Tuỳ chỉnh ở Tổng quan hôm nay bên dưới để bày lại đồ\./);
+  assert.doesNotMatch(page + custom + desk, /Tổng quan đời sống|Tuỳ chỉnh tổng quan/);
   assert.doesNotMatch(page + custom + desk, />Các góc sống<\/h3>\s*<button|title="Tuỳ chỉnh Các góc sống"|stored="[^"]*Các góc sống"|ở Các góc sống bên dưới/);
 });
