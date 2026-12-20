@@ -36,7 +36,7 @@ export function ChecklistSurveyProfile({onOpenChecklist,onOpenTool}:{onOpenCheck
   {error&&<p className="ck-error" role="alert">{error}</p>}
   {profile.entries.length>0?<><SurveyAnswerStats counts={profile.totals}/><p className="ck-caption">{profile.entries.length} khảo sát · {profile.completed} lượt hoàn tất{profile.drafts>0&&' · '+profile.drafts+' lượt đang trả lời'}</p><div className="ck-survey-profile-list">{profile.entries.map(({run,counts,tool}:{run:SurveyRun;counts:Counts;tool:string})=><article key={run.id}><header><span>KHẢO SÁT CỦA TÔI</span><h3>{run.title}</h3><small>{checklistPeriodLabel(run)} · Đã trả lời</small></header><SurveyAnswerStats counts={counts}/><details><summary>Xem câu trả lời</summary><SurveyAnswers run={run}/></details>{tool&&<button className="ck-text-button" onClick={()=>onOpenTool(tool)}>Mở công cụ liên quan</button>}</article>)}</div></>:<div className="ck-empty"><MessageCircle size={28}/><h3>Chưa có khảo sát hoàn tất</h3><p>{profile.drafts?'Câu trả lời đang dở vẫn được giữ trong Checklist.':'Bắt đầu từ một khảo sát ngắn trong Checklist.'}</p></div>}
   <button className="ck-primary ck-full" onClick={onOpenChecklist}>Mở Checklist</button>
-  <p className="ck-caption ck-survey-privacy"><LockKeyhole size={16}/><span>{account.isMember?'Lưu riêng trong tài khoản của bạn.':'Lưu riêng trên trình duyệt này.'} “Không áp dụng” được thống kê riêng. Bạn có thể mở Hoàn tất để làm lại hoặc xóa từng lượt.</span></p>
+  <p className="ck-caption ck-survey-privacy"><LockKeyhole size={16}/><span>{account.isMember?'Lưu riêng trong tài khoản của bạn.':'Lưu riêng trên trình duyệt này.'} “Không áp dụng” được thống kê riêng. Bạn có thể mở Hoàn tất để làm lại hoặc xoá từng lượt.</span></p>
  </section>;
 }
 

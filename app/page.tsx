@@ -122,7 +122,7 @@ import { AccountProvider, AccountSyncNotice, useAccount } from "../components/ac
 import { AccountPanel } from "../components/account-panel";
 import { appStorage } from "../lib/app-storage";
 import {normalizeRecords} from "../lib/account-data.mjs";
-import { PersonalMenu, PERSONAL_TITLES, useSavedItems, type PersonalView, type SavedEntry } from "../components/personal-menu";
+import { PersonalMenu, PERSONAL_TITLES, useSavedItems, type PersonalView, type QuickToolGroup, type SavedEntry } from "../components/personal-menu";
 import { PrivateProfile } from "../components/private-profile";
 import type {ProfileTab} from "../lib/profile-community";
 import type {ProfileModelId} from "../lib/profile-models";
@@ -472,6 +472,8 @@ const miniAppIcons = {
 const miniApps: MiniApp[] = MINI_APP_DIRECTORY.map(app => ({...app, keywords: [...app.keywords], Icon: miniAppIcons[app.id]}));
 
 const appById = Object.fromEntries(miniApps.map((app) => [app.id, app])) as Record<MiniAppId, MiniApp>;
+// Công cụ cho trang Bộ nhanh: mọi mini app, theo đúng nhóm của Thư viện ứng dụng.
+const QUICK_TOOL_GROUPS: QuickToolGroup[] = APP_LIBRARY_GROUPS.map(group => ({ title: group.title, apps: group.ids.filter(id => id in appById).map(id => ({ id, title: appById[id as MiniAppId].title, note: appById[id as MiniAppId].subtitle })) })).filter(group => group.apps.length);
 /** Bộ nhanh mặc định: Hôm nay, Việc, Ví, Cò Vàng (tối đa 4). Ai còn giữ nguyên bộ mặc định cũ (Hôm nay, Sự Cố, Cò Vàng) thì được chuyển sang bộ mới;
  * bộ đã tự chọn khác đi thì giữ nguyên. */
 const DEFAULT_QUICK_FAVORITES: MiniAppId[] = ["today", "tasks", "money", "coach"];
@@ -3058,7 +3060,7 @@ function HomePage() {
       onCapture={() => { setMenuOpen(false); openIdea("Menu"); }} onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
       onAppLibrary={() => { setMenuOpen(false); setOverlay("library"); }} onIncident={() => openMiniApp("incident")}
       onRecent={() => { setMenuOpen(false); openRecentApps(); }} onCustomize={() => { setMenuOpen(false); setWidgetGalleryOpen(true); }}
-      onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>requestHealthExit(()=>{setMenuOpen(false);setActiveApp(null);setHomePage(1);})} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }}
+      onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>requestHealthExit(()=>{setMenuOpen(false);setActiveApp(null);setHomePage(1);})} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }} tools={QUICK_TOOL_GROUPS}
       unreadCount={unreadNotificationCount} focusArea={actionProfile.focusArea} timeBudget={actionProfile.timeBudget} notify={setToast} /><div className="mini-app-spacer" /></div>
   </section>;
 

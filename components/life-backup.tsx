@@ -69,7 +69,7 @@ export function LifeBooksBackup() {
     setDone(changed ? `Đã khôi phục ${changed.toLocaleString('vi-VN')} thay đổi vào ${chosen.length} sổ.${member ? ' Sổ nào đang lưu vào tài khoản sẽ tự gửi lên.' : ''}` : 'Không có gì thay đổi: các sổ đã giống bản sao.');
   };
 
-  return <section className="personal-section life-backup"><h3>SỔ GHI CHÉP: SAO LƯU & KHÔI PHỤC</h3><div className="personal-group"><article className="personal-prose">
+  return <section className="personal-section life-backup"><h3>Sổ ghi chép: sao lưu và khôi phục</h3><div className="personal-group"><article className="personal-prose">
     <h3><BookCopy size={16} aria-hidden="true" /> {total.toLocaleString('vi-VN')} mục trong {rows.filter(r => r.count).length} sổ</h3>
     <p>Thói quen, Ví, Sức khoẻ, Học tập, Ký ức và các sổ khác trên máy này. Bản sao là tệp JSON có nội dung cá nhân, hãy cất ở nơi an toàn. Ảnh ký ức không nằm trong tệp.</p>
     <ul className="life-backup-books">{rows.filter(r => r.count).map(r => <li key={r.space}><span>{bookLabel(r.space)}</span><small>{r.count.toLocaleString('vi-VN')} mục{r.mode === 'account' ? ' · trong tài khoản' : ''}</small></li>)}</ul>

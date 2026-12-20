@@ -1,7 +1,7 @@
 import {PRIVACY_DATA,PRIVACY_LIMITS,PRIVACY_PUBLICATION} from '../content/privacy-catalog';
 export function PrivacyInformation({standalone=false}:{standalone?:boolean}){
  return <article className={'privacy-information'+(standalone?' is-standalone':'')}>
-  <header><span>THÔNG TIN DỮ LIỆU · {PRIVACY_PUBLICATION.reviewedAt}</span><h1>Quyền riêng tư của bạn</h1><p>Biết điều gì được giữ lại, ở đâu và cách bạn quản lý.</p></header>
+  <header><span>Thông tin dữ liệu · {PRIVACY_PUBLICATION.reviewedAt}</span><h1>Quyền riêng tư của bạn</h1><p>Biết điều gì được giữ lại, ở đâu và cách bạn quản lý.</p></header>
   <section className="privacy-operator" aria-label="Đơn vị vận hành và liên hệ"><h2>Đơn vị vận hành & liên hệ</h2><dl><dt>Người vận hành</dt><dd>{PRIVACY_PUBLICATION.operatorName} · {PRIVACY_PUBLICATION.operatorKind}</dd><dt>Email hỗ trợ</dt><dd><a href={'mailto:'+PRIVACY_PUBLICATION.supportEmail}>{PRIVACY_PUBLICATION.supportEmail}</a></dd></dl><p>Gửi câu hỏi về quyền riêng tư, yêu cầu xem hoặc xoá dữ liệu qua email này. Nếu không đăng nhập được để tự xoá tài khoản, hãy ghi rõ email hoặc số điện thoại đã dùng để đăng nhập; chúng tôi có thể hỏi thêm để xác minh bạn là chủ tài khoản.</p></section>
   <nav aria-label="Mục thông tin riêng tư">{PRIVACY_DATA.map(row=><a key={row.id} href={'#privacy-'+row.id}>{row.name}</a>)}</nav>
   {PRIVACY_DATA.map(row=><section key={row.id} id={'privacy-'+row.id}><h2>{row.name}</h2><dl><dt>Dữ liệu</dt><dd>{row.data}</dd><dt>Mục đích</dt><dd>{row.use}</dd><dt>Nơi lưu / xử lý</dt><dd>{row.place}</dd><dt>Bạn có thể làm gì?</dt><dd>{row.control}</dd></dl></section>)}

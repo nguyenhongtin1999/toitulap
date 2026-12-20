@@ -44,7 +44,7 @@ export function ContentPackPanel() {
   };
   const group = (key: keyof Pick, title: string, rows: { id: string; label: string; count: number }[], unit: string) => rows.length ? <fieldset className="pack-group"><legend>{title}</legend>{rows.map(r => <label key={r.id} className="commit-check"><input type="checkbox" checked={pick[key].includes(r.id)} onChange={() => toggle(key, r.id)} />{r.label}<small> · {r.count} {unit}</small></label>)}</fieldset> : null;
   const hasAny = choices.decks.length + choices.challenges.length + choices.dishes.length > 0;
-  return <section className="personal-section content-pack"><h3>GÓI NỘI DUNG CHIA SẺ</h3><div className="personal-group"><article className="personal-prose">
+  return <section className="personal-section content-pack"><h3>Gói nội dung chia sẻ</h3><div className="personal-group"><article className="personal-prose">
     <h3><PackageOpen size={16} aria-hidden="true" /> Chia sẻ bộ thẻ, thử thách và món tủ</h3>
     <p>Gói chỉ gồm nội dung để người khác dùng: chữ trên thẻ, tên và số ngày thử thách, nguyên liệu và cách làm món. Không có lịch sử ôn, ngày đã làm hay điểm chấm của bạn.</p>
     {hasAny ? <>{group('decks', 'Bộ thẻ ghi nhớ', choices.decks, 'thẻ')}{group('challenges', 'Thử thách', choices.challenges, 'ngày')}{group('dishes', 'Món tủ', choices.dishes, 'nguyên liệu')}
