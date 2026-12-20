@@ -251,6 +251,13 @@ test('trang Thông báo: nút Xong và Nhắc lại sau trên thẻ, Hoàn tác,
   assert.match(page,/<NoticeIslandAlert /);
   assert.match(page,/has-island-alert/);
   assert.match(settings,/role="radiogroup"/);
+  // Mẫu 2.8.A: một trang danh sách công tắc chia theo mục, không có chọn mức và không có trang con.
+  for (const title of ['Loại thông báo','Giờ yên lặng','Màn hình đã khoá','Chấm trên chuông','Cò Vàng']) assert.match(settings,new RegExp(`<Section title="${title}"`));
+  assert.doesNotMatch(settings,/Mức thông báo|NOTICE_LEVELS|onView/);
+  assert.match(settings,/tabIndex=\{value === key \? 0 : -1\}/);
+  assert.match(page,/const \[noticeSettingsOpen, setNoticeSettingsOpen\] = useState\(false\);/);
+  assert.match(page,/appLook=\{\(app\) => appById\[app as MiniAppId\]\}/);
+  assert.ok(NOTICE_TYPES.every(type=>typeof type.app==='string'&&type.app.length>0));
   assert.match(settings,/role="switch"/);
   assert.match(settings,/event\.key !== 'Escape'/);
   assert.match(island,/role="alert"/);
@@ -263,4 +270,6 @@ test('trang Thông báo: nút Xong và Nhắc lại sau trên thẻ, Hoàn tác,
   assert.match(css,/@media \(prefers-reduced-motion: reduce\) \{ \.notice-island-alert \{ animation: none; \} \}/);
   assert.match(css,/\.notifications-overlay \.notice-chip \{ display: inline-flex; min-height: 44px;/);
   assert.match(css,/\.notifications-overlay \.notice-set-row \{ display: flex; width: 100%; min-height: 56px;/);
+  assert.match(css,/\.notifications-overlay \.notice-seg > button \{ min-width: 0; min-height: 44px;/);
+  assert.doesNotMatch(css,/\.notice-level|\.notice-radio/);
 });

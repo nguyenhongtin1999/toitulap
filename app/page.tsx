@@ -99,7 +99,7 @@ import {downloadText} from "../components/everyday-shared";
 import {HelpDirectory} from "../components/help-directory";
 import {dueReminders,quietNow} from "../lib/everyday-reminders.mjs";
 import {addNoticeRecords,alertNotices,bellUnread,byUrgency,islandNotice,lockNoticeRows,NOTICE_SETTINGS_KEY,NOTICE_SNOOZE_KEY,noticeLabel,noticeMarked,noticeSettings,pruneNoticeRecords,pruneSnoozes,reminderTime,removeNoticeRecords,snoozeChoices,snoozedUntil} from "../lib/notifications.mjs";
-import {NoticeSettings,type NoticeSettingsView} from "../components/notice-settings";
+import {NoticeSettings} from "../components/notice-settings";
 import {NoticeIslandAlert} from "../components/notice-island-alert";
 import {NoticeSources} from "../components/notice-sources";
 import type {QuickAlert} from "../lib/quick-summary";
@@ -1328,7 +1328,7 @@ function HomePage() {
   // Cài đặt thông báo (mức, từng loại, màn khoá, chấm chuông), thẻ đang hoãn, trang cài đặt đang mở, bảng nhắc lại, báo đã đóng ở Dynamic Island.
   const [noticePrefs, setNoticePrefs] = useState(() => noticeSettings(null));
   const [noticeSnoozes, setNoticeSnoozes] = useState<string[]>([]);
-  const [noticeView, setNoticeView] = useState<NoticeSettingsView | null>(null);
+  const [noticeSettingsOpen, setNoticeSettingsOpen] = useState(false);
   const [snoozeMenuFor, setSnoozeMenuFor] = useState<string | null>(null);
   const [islandClosed, setIslandClosed] = useState<string[]>([]);
   const [widgetIndex, setWidgetIndex] = useState(0);
@@ -2225,8 +2225,8 @@ function HomePage() {
   };
   const showUndoToast = (text: string, read: string[], acks: [string, string][]) => { setNoticeUndo({ text, read, acks }); setToast(text); };
   const toastAction = noticeUndo && noticeUndo.text === toast ? { label: "Hoàn tác" } : null;
-  // Mở trang Thông báo (view: mở thẳng một trang cài đặt).
-  const openNotifications = (view: NoticeSettingsView | null = null) => { setNoticeView(view); setSnoozeMenuFor(null); setOverlay("notifications"); };
+  // Mở trang Thông báo (settings: mở thẳng màn Cài đặt thông báo).
+  const openNotifications = (settings = false) => { setNoticeSettingsOpen(settings); setSnoozeMenuFor(null); setOverlay("notifications"); };
 
   const undoQuickTask = (task: TaskUndo) => {
     try { if (saveQuickTasks(undoTaskAction(quickCaptures, task))) return true; setToast("Chưa hoàn tác được. Bạn thử lại nhé."); }
@@ -3052,7 +3052,7 @@ function HomePage() {
     <MiniAppHeader homeExit={false} app={{ ...appById.profile, title: PERSONAL_TITLES[personalView], subtitle: utilityFromProfile?"Trang cá nhân":personalView === "menu" ? "Tôi Tự Lập" : "Cài đặt và hoạt động" }} closeLabel={utilityFromProfile?"Về trang cá nhân":personalView === "menu" ? "Quay lại màn hình trước" : "Về Cài đặt và hoạt động"} onClose={closePersonalView} onMore={() => {}} trailing={<button className="round-icon-button" aria-label={utilityFromProfile?(personalView==="saved"?"Đóng mục đã lưu":"Đóng khảo sát"):"Đóng cài đặt"} onClick={() => setMenuOpen(false)}><X size={20} /></button>} />
     <div className="mini-app-scroll"><PersonalMenu renderAppIcon={id=>{const app=appById[id as MiniAppId];return id==='checklist'?<AppGlyph app={{id,tone:'mint',Icon:ListChecks}} size="small"/>:app?<AppGlyph app={app} size="small"/>:null;}} view={personalView} onView={setPersonalView} entries={[...personalEntries,...listedExploreGuides.map(g=>({id:`life:${g.id}`,title:g.title,note:g.done,kind:"Hướng dẫn" as const,Icon:BookOpen,tone:"blue"}))]} guides={[...incidents,...listedExploreGuides.map(g=>({id:g.id,title:g.title,category:g.category,first:g.summary.join(" "),avoid:g.caution,steps:g.steps,light:g.light,done:g.done}))]} savedIds={[...savedIds,...life.values.guides.saved.map(id=>`life:${id}`)]} onToggleSaved={id=>{if(id.startsWith("life:")){if(!life.ready||life.conflicts.guides)return false;const key=id.slice(5),reading=life.values.guides;return life.set("guides",{...reading,saved:reading.saved.includes(key)?reading.saved.filter(v=>v!==key):[...reading.saved,key],updatedAt:Date.now()});}return toggleSaved(id);}} savedReady={savedReady} savedError={savedError} onOpenCollections={id=>openCollection(id||null)} onOpenSavedSource={openCollectionSource} onOpenSavedExplore={postId=>openMiniApp("explore",undefined,undefined,undefined,{explore:{filter:"saved",...(postId?{postId}:{})}})}
       onOpenEntry={(id) => { const [kind, value] = id.split(":"); if(kind==="life"){setGuideSelection(value);openMiniApp("explore");}else if (kind === "app" && appById[value as MiniAppId]) openMiniApp(value as MiniAppId); else { const guide = incidents.find(item => item.id === value); if (guide) openIncidentPlaybook(guide); } }}
-      appearance={appearanceMode} onAppearance={chooseAppearance} onEditProfile={() => setProfileEditorOpen(true)} onOnboarding={startOnboarding} onNotifications={() => openNotifications()} onNotificationSettings={() => openNotifications("root")}
+      appearance={appearanceMode} onAppearance={chooseAppearance} onEditProfile={() => setProfileEditorOpen(true)} onOnboarding={startOnboarding} onNotifications={() => openNotifications()} onNotificationSettings={() => openNotifications(true)}
       onCapture={() => { setMenuOpen(false); openIdea("Menu"); }} onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
       onAppLibrary={() => { setMenuOpen(false); setOverlay("library"); }} onIncident={() => openMiniApp("incident")}
       onRecent={() => { setMenuOpen(false); openRecentApps(); }} onCustomize={() => { setMenuOpen(false); setWidgetGalleryOpen(true); }}
@@ -3163,10 +3163,10 @@ function HomePage() {
       </RecentScreenBoundary>
     );
 
-    if (noticeView) return (
+    if (noticeSettingsOpen) return (
       <div className="system-overlay notifications-overlay notice-settings-overlay" role="dialog" aria-modal="true" aria-label="Cài đặt thông báo" onKeyDown={keepFocusInNotices}>
         <div className="notification-wallpaper" />
-        <NoticeSettings view={noticeView} onView={setNoticeView} onExit={() => { setNoticeView(null); window.requestAnimationFrame(() => noticeHeading.current?.focus({ preventScroll: true })); }} settings={noticePrefs} onSettings={setNoticePrefs}
+        <NoticeSettings onExit={() => { setNoticeSettingsOpen(false); window.requestAnimationFrame(() => noticeHeading.current?.focus({ preventScroll: true })); }} settings={noticePrefs} onSettings={setNoticePrefs} appLook={(app) => appById[app as MiniAppId]}
           quiet={life.values.diary.quiet} coach={coachNoticePrefs} onCoach={changeCoachNotices}
           onQuiet={(quiet) => { if (!life.ready || life.conflicts.diary || !life.set("diary", { ...life.values.diary, updatedAt: Date.now(), quiet })) setToast("Chưa lưu được giờ yên lặng. Bạn thử lại nhé."); }} />
       </div>
@@ -3221,7 +3221,7 @@ function HomePage() {
             </section>;
           })}
           {!visibleNotifications.length && <section className="notification-empty"><span><CheckCircle2 size={26} /></span><strong>Không còn thông báo nào</strong><p>Thông báo đã gỡ có thể khôi phục bên dưới.</p></section>}
-          <section className="notification-privacy"><LockKeyhole size={18} /><div><strong>Quản lý riêng tư</strong><small>Trạng thái đã xem và đã gỡ được lưu cùng dữ liệu ứng dụng.</small></div><span className="notification-privacy-actions">{notificationDismissed.length > 0 && <button type="button" onClick={() => setNotificationDismissed([])}>Khôi phục</button>}<button type="button" onClick={() => setNoticeView("root")} aria-label="Cài đặt thông báo"><Settings size={16} aria-hidden="true" />Cài đặt</button></span></section>
+          <section className="notification-privacy"><LockKeyhole size={18} /><div><strong>Quản lý riêng tư</strong><small>Trạng thái đã xem và đã gỡ được lưu cùng dữ liệu ứng dụng.</small></div><span className="notification-privacy-actions">{notificationDismissed.length > 0 && <button type="button" onClick={() => setNotificationDismissed([])}>Khôi phục</button>}<button type="button" onClick={() => setNoticeSettingsOpen(true)} aria-label="Cài đặt thông báo"><Settings size={16} aria-hidden="true" />Cài đặt</button></span></section>
         </div>
       </div>
     );

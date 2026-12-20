@@ -1,116 +1,107 @@
 'use client';
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { Bell, ChevronLeft, ChevronRight, ListChecks, LockKeyhole, MessageCircle, Moon, type LucideIcon } from 'lucide-react';
-import { NOTICE_BELL_MODES, NOTICE_LEVELS, NOTICE_LOCK_MODES, NOTICE_TYPES, noticeTypesOn, noticeTypesTotal, noticeWithLevel, noticeWithType, type noticeSettings } from '../lib/notifications.mjs';
+import { Bell, ChevronLeft, Inbox, MessageCircle, Moon, type LucideIcon } from 'lucide-react';
+import { NOTICE_BELL_MODES, NOTICE_LOCK_MODES, NOTICE_TYPES, noticeWithType, type noticeSettings } from '../lib/notifications.mjs';
 import { COACH_NOTICE_OPTIONS } from '../lib/coach-more.mjs';
 import { isPlayEdition } from '../lib/store-edition';
 
-export type NoticeSettingsView = 'root' | 'types' | 'quiet' | 'lock' | 'bell' | 'coach';
 type Settings = ReturnType<typeof noticeSettings>;
 type Quiet = { from: string; to: string };
+/** Hình và màu của ứng dụng gửi một loại thông báo, giống trên thẻ thông báo. */
+export type NoticeAppLook = { Icon: LucideIcon; tone: string };
 
-const TITLE: Record<NoticeSettingsView, string> = {
-  root: 'Cài đặt thông báo', types: 'Từng loại thông báo', quiet: 'Giờ yên lặng', lock: 'Màn hình đã khoá', bell: 'Chấm trên chuông', coach: 'Thông báo của Cò Vàng',
-};
 const LOCK_NOTE: Record<string, string> = {
-  hidden: 'Chỉ hiện số thông báo, không nói nguồn.',
-  source: 'Ví dụ "Lịch: 2 thông báo". Tiêu đề chỉ hiện sau khi mở khoá.',
-  full: 'Hiện tiêu đề và ghi chú ngay trên màn khoá.',
+  hidden: 'Ẩn hết: chỉ hiện số thông báo, không nói nguồn.',
+  source: 'Chỉ nguồn: "Lịch: 2 thông báo". Tiêu đề chỉ hiện sau khi mở khoá.',
+  full: 'Đầy đủ: hiện tiêu đề và ghi chú ngay trên màn khoá.',
 };
 const BELL_NOTE: Record<string, string> = {
   all: 'Chuông có chấm khi còn thẻ chưa xem.',
   urgent: 'Chỉ thẻ trễ hoặc tới hạn hôm nay làm chuông có chấm; thẻ Nhắc nhẹ thì không.',
 };
+// Khay riêng và nhắc hỏi thăm đến từ cùng ứng dụng với loại khác (Việc, Liên lạc) nên có hình riêng cho dễ phân biệt.
+const OWN_ICON: Partial<Record<string, LucideIcon>> = { tray: Inbox, checkin: MessageCircle };
 
-function Row({ Icon, tone, title, sub, value, onClick }: { Icon: LucideIcon; tone: string; title: string; sub?: string; value?: string; onClick: () => void }) {
-  return <button type="button" className="notice-set-row" onClick={onClick}>
-    <span className={`notification-symbol tone-${tone}`} aria-hidden="true"><Icon size={17} strokeWidth={2.1} /></span>
-    <b>{title}{sub && <small>{sub}</small>}</b>{value && <em>{value}</em>}
-    <ChevronRight size={18} className="notice-set-chev" aria-hidden="true" />
-  </button>;
-}
-function Switch({ on, label, sub, onClick }: { on: boolean; label: string; sub?: string; onClick: () => void }) {
+function Switch({ on, label, sub, look, onClick }: { on: boolean; label: string; sub?: string; look?: NoticeAppLook; onClick: () => void }) {
+  const Icon = look?.Icon;
   return <button type="button" role="switch" aria-checked={on} className="notice-set-row" onClick={onClick}>
+    {Icon && <span className={`notification-symbol tone-${look.tone} notice-set-tile`} aria-hidden="true"><Icon size={17} strokeWidth={2.1} /></span>}
     <b>{label}{sub && <small>{sub}</small>}</b><span className="notice-switch" aria-hidden="true"><i /></span>
   </button>;
 }
-function Choice({ on, label, sub, onClick }: { on: boolean; label: string; sub: string; onClick: () => void }) {
-  return <button type="button" role="radio" aria-checked={on} className="notice-set-row notice-choice" onClick={onClick}>
-    <b>{label}<small>{sub}</small></b><span className="notice-radio" aria-hidden="true" />
-  </button>;
+/** Nút chọn một trong vài kiểu. Mũi tên trái phải đổi lựa chọn như nhóm nút chọn của hệ thống. */
+function Segmented<K extends string>({ label, options, value, onChange }: { label: string; options: Record<K, string>; value: string; onChange: (next: K) => void }) {
+  const keys = Object.keys(options) as K[];
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = keys[(Math.max(0, keys.indexOf(value as K)) + step + keys.length) % keys.length];
+    onChange(next);
+    event.currentTarget.querySelector<HTMLButtonElement>(`[data-key="${next}"]`)?.focus();
+  };
+  return <div className="notice-seg" role="radiogroup" aria-label={label} onKeyDown={move}>
+    {keys.map(key => <button key={key} type="button" role="radio" data-key={key} aria-checked={value === key} tabIndex={value === key ? 0 : -1} onClick={() => onChange(key)}>{options[key]}</button>)}
+  </div>;
 }
-const Section = ({ title, id, note, children }: { title?: string; id?: string; note?: string; children: ReactNode }) =>
-  <section className="notice-set-sec" aria-labelledby={id}>{title && <h2 id={id}>{title}</h2>}{children}{note && <p className="notice-set-note">{note}</p>}</section>;
+const Section = ({ title, id, note, children }: { title: string; id: string; note?: string; children: ReactNode }) =>
+  <section className="notice-set-sec" aria-labelledby={id}><h2 id={id}>{title}</h2>{children}{note && <p className="notice-set-note">{note}</p>}</section>;
 
-/** Màn Cài đặt thông báo (mẫu 2.8.C): ba mức có sẵn và các dòng mở trang con. Nằm trong khung trang Thông báo. */
-export function NoticeSettings({ view, onView, onExit, settings, onSettings, quiet, onQuiet, coach, onCoach }: {
-  view: NoticeSettingsView; onView: (view: NoticeSettingsView) => void; onExit: () => void;
+/** Màn Cài đặt thông báo (mẫu 2.8.A): một trang danh sách công tắc chia theo mục. Nằm trong khung trang Thông báo. */
+export function NoticeSettings({ onExit, settings, onSettings, quiet, onQuiet, coach, onCoach, appLook }: {
+  onExit: () => void;
   settings: Settings; onSettings: (next: Settings) => void;
   quiet: Quiet; onQuiet: (next: Quiet) => void;
   coach: Record<string, boolean>; onCoach: (next: Record<string, boolean>) => void;
+  appLook: (app: string) => NoticeAppLook | undefined;
 }) {
   const heading = useRef<HTMLHeadingElement | null>(null), play = isPlayEdition();
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [view]);
-  const back = () => view === 'root' ? onExit() : onView('root');
-  const onKey = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key !== 'Escape') return; event.preventDefault(); back(); };
-  const on = noticeTypesOn(settings, play), total = noticeTypesTotal(play);
-  const quietOn = quiet.from !== quiet.to, coachOn = COACH_NOTICE_OPTIONS.filter(option => coach[option.id]).length;
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key !== 'Escape') return; event.preventDefault(); onExit(); };
+  const look = (type: { key: string; app: string }): NoticeAppLook => {
+    const app = appLook(type.app);
+    return { Icon: OWN_ICON[type.key] ?? app?.Icon ?? Bell, tone: app?.tone ?? 'blue' };
+  };
+  const quietOn = quiet.from !== quiet.to;
   return <div className="notice-settings-view" onKeyDown={onKey}>
     <header className="notice-header">
       <div className="notice-heading">
-        <button type="button" className="notice-back" onClick={back} aria-label={view === 'root' ? 'Quay lại Thông báo' : 'Quay lại Cài đặt thông báo'}><ChevronLeft size={22} strokeWidth={2.3} /></button>
-        <h1 ref={heading} tabIndex={-1}>{TITLE[view]}</h1>
+        <button type="button" className="notice-back" onClick={onExit} aria-label="Quay lại Thông báo"><ChevronLeft size={22} strokeWidth={2.3} /></button>
+        <h1 ref={heading} tabIndex={-1}>Cài đặt thông báo</h1>
       </div>
     </header>
-    <div className="notice-settings" role="region" aria-label={TITLE[view]} tabIndex={0}>
-      {view === 'root' && <>
-        <Section title="Mức thông báo" id="notice-level-title" note={settings.level === 'custom' ? `Bạn đang dùng cách tuỳ chỉnh riêng: ${on} trên ${total} loại đang bật.` : undefined}>
-          <div className="notice-levels" role="radiogroup" aria-labelledby="notice-level-title">
-            {(['full', 'balanced', 'minimal'] as const).map(level => <button key={level} type="button" role="radio" aria-checked={settings.level === level} className="notice-level" onClick={() => onSettings(noticeWithLevel(settings, level))}>
-              <i aria-hidden="true" /><span><b>{NOTICE_LEVELS[level].label}</b><small>{NOTICE_LEVELS[level].note}</small></span>
-            </button>)}
-          </div>
-        </Section>
-        <Section note="Mọi thông báo chỉ hiện trong app.">
-          <div className="notice-set-card">
-            <Row Icon={ListChecks} tone="violet" title="Từng loại thông báo" sub={`${on} trên ${total} loại đang bật`} onClick={() => onView('types')} />
-            <Row Icon={Moon} tone="violet" title="Giờ yên lặng" value={quietOn ? `${quiet.from} đến ${quiet.to}` : 'Đang tắt'} onClick={() => onView('quiet')} />
-            <Row Icon={LockKeyhole} tone="ink" title="Màn hình đã khoá" value={NOTICE_LOCK_MODES[settings.lock as keyof typeof NOTICE_LOCK_MODES]} onClick={() => onView('lock')} />
-            <Row Icon={Bell} tone="yellow" title="Chấm trên chuông" value={settings.bell === 'urgent' ? 'Thẻ gấp' : 'Mọi thẻ'} onClick={() => onView('bell')} />
-            <Row Icon={MessageCircle} tone="yellow" title="Thông báo của Cò Vàng" value={coachOn ? `${coachOn} đang bật` : 'Đang tắt'} onClick={() => onView('coach')} />
-          </div>
-        </Section>
-      </>}
-      {view === 'types' && <Section note={`Đang bật ${on} trên ${total} loại. Đổi ở đây mà không khớp mức có sẵn thì chuyển sang tuỳ chỉnh riêng.`}>
+    <div className="notice-settings" role="region" aria-label="Cài đặt thông báo" tabIndex={0}>
+      <Section title="Loại thông báo" id="notice-types-title" note="Thẻ cần ôn, Ký ức và Nhắc hỏi thăm tắt sẵn. Mọi thông báo chỉ hiện trong app.">
         <div className="notice-set-card">
-          {NOTICE_TYPES.filter(type => !(play && type.play === false)).map(type => <Switch key={type.key} on={settings.categories[type.key] === true} label={type.label}
+          {NOTICE_TYPES.filter(type => !(play && type.play === false)).map(type => <Switch key={type.key} on={settings.categories[type.key] === true} label={type.label} look={look(type)}
             onClick={() => onSettings(noticeWithType(settings, type.key, !settings.categories[type.key]))} />)}
         </div>
-      </Section>}
-      {view === 'quiet' && <Section note="Dùng chung với giờ yên lặng trong Lịch.">
+      </Section>
+      <Section title="Giờ yên lặng" id="notice-quiet-title" note="Dùng chung với giờ yên lặng trong Lịch.">
         <div className="notice-set-card">
-          <Switch on={quietOn} label="Bật giờ yên lặng" sub="Chuông không có chấm, không báo khi tới giờ" onClick={() => onQuiet(quietOn ? { from: quiet.from, to: quiet.from } : { from: '22:00', to: '08:00' })} />
+          <Switch on={quietOn} label={quietOn ? `Từ ${quiet.from} đến ${quiet.to}` : 'Bật giờ yên lặng'} sub="Chuông không có chấm, không báo khi tới giờ" look={{ Icon: Moon, tone: 'violet' }}
+            onClick={() => onQuiet(quietOn ? { from: quiet.from, to: quiet.from } : { from: '22:00', to: '08:00' })} />
           {quietOn && <div className="notice-set-times">
             <label>Từ<input type="time" value={quiet.from} onChange={event => event.target.value && onQuiet({ ...quiet, from: event.target.value })} /></label>
             <label>Đến<input type="time" value={quiet.to} onChange={event => event.target.value && onQuiet({ ...quiet, to: event.target.value })} /></label>
           </div>}
         </div>
-      </Section>}
-      {view === 'lock' && <Section>
-        <div className="notice-set-card" role="radiogroup" aria-label="Màn hình đã khoá hiện gì">
-          {(Object.keys(NOTICE_LOCK_MODES) as (keyof typeof NOTICE_LOCK_MODES)[]).map(mode => <Choice key={mode} on={settings.lock === mode} label={NOTICE_LOCK_MODES[mode]} sub={LOCK_NOTE[mode]} onClick={() => onSettings({ ...settings, lock: mode })} />)}
+      </Section>
+      <Section title="Màn hình đã khoá" id="notice-lock-title" note={LOCK_NOTE[settings.lock]}>
+        <div className="notice-set-card notice-set-pad">
+          <Segmented label="Màn hình đã khoá hiện gì" options={NOTICE_LOCK_MODES} value={settings.lock} onChange={lock => onSettings({ ...settings, lock })} />
         </div>
-      </Section>}
-      {view === 'bell' && <Section>
-        <div className="notice-set-card" role="radiogroup" aria-label="Khi nào chuông có chấm">
-          {(Object.keys(NOTICE_BELL_MODES) as (keyof typeof NOTICE_BELL_MODES)[]).map(mode => <Choice key={mode} on={settings.bell === mode} label={NOTICE_BELL_MODES[mode]} sub={BELL_NOTE[mode]} onClick={() => onSettings({ ...settings, bell: mode })} />)}
+      </Section>
+      <Section title="Chấm trên chuông" id="notice-bell-title" note={BELL_NOTE[settings.bell]}>
+        <div className="notice-set-card notice-set-pad">
+          <Segmented label="Khi nào chuông có chấm" options={NOTICE_BELL_MODES} value={settings.bell} onChange={bell => onSettings({ ...settings, bell })} />
         </div>
-      </Section>}
-      {view === 'coach' && <Section note="Cũng chỉnh được trong Trợ lý Cò Vàng.">
+      </Section>
+      <Section title="Cò Vàng" id="notice-coach-title" note="Cũng chỉnh được trong Trợ lý Cò Vàng.">
         <div className="notice-set-card">
           {COACH_NOTICE_OPTIONS.map(option => <Switch key={option.id} on={coach[option.id] === true} label={option.title} sub={option.note} onClick={() => onCoach({ ...coach, [option.id]: !coach[option.id] })} />)}
         </div>
-      </Section>}
+      </Section>
     </div>
   </div>;
 }
