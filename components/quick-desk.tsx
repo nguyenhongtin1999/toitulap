@@ -3,7 +3,7 @@
 // Mỗi món là một nút, chạm để mở góc đó. Món có việc quá hạn hoặc trong hôm nay hơi phát sáng; số đỏ là số mục cần để ý.
 // Tranh vẽ chỉ để nhìn (aria-hidden). Nút, nhãn và số là HTML nên trình đọc màn hình đọc được và có viền khi chọn bằng phím.
 // Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc. Tách cà phê là góc Tâm trạng (lib/quick-corners.ts).
-// Bố cục ba hàng cho đều: trên là sổ kế hoạch, điện thoại, tách cà phê; giữa là ví, hộp thuốc, cuốn sổ; dưới là chìa khoá, vé xe, thẻ ôn, tua vít.
+// Bố cục ba hàng cho đều: trên là sổ kế hoạch, điện thoại, cuốn sổ; giữa là ví, hộp thuốc, tách cà phê; dưới là chìa khoá, vé xe, thẻ ôn, tua vít.
 // Đồ vật vẽ phẳng, nhìn thẳng từ trên xuống, đúng hình dáng và tỉ lệ của đồ thật: mỗi món vài mảng màu, bóng đổ là một bản sao lệch về phía dưới bên phải.
 // Bóng đổ và quầng sáng vẽ bằng hình và dải màu, không dùng bộ lọc, để nét vẽ sắc như nhau trên mọi trình duyệt.
 // "Chạm vật, mở ngăn" (Mẫu 62.2.2 + 62.2.11 + 62.2.18): chạm một món thì món đó được rọi một vầng sáng ấm, xa dần thì tối dần;
@@ -21,11 +21,11 @@ type Box=readonly [number,number,number,number];
 const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string;object:string}>={
   day:{hit:DESK_HIT.day,tag:[80,114],name:'Nhịp ngày',object:'Sổ kế hoạch'},
   growth:{hit:DESK_HIT.growth,tag:[228,304],name:'Học',object:'Thẻ ôn'},
-  connect:{hit:DESK_HIT.connect,tag:[224,114],name:'Kết nối',object:'Điện thoại'},
-  mood:{hit:DESK_HIT.mood,tag:[322,112],name:'Tâm trạng',object:'Tách cà phê'},
-  money:{hit:DESK_HIT.money,tag:[62,214],name:'Tiền',object:'Ví'},
-  care:{hit:DESK_HIT.care,tag:[193,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
-  notes:{hit:DESK_HIT.notes,tag:[306,226],name:'Ghi chép',object:'Cuốn sổ'},
+  connect:{hit:DESK_HIT.connect,tag:[204,114],name:'Kết nối',object:'Điện thoại'},
+  mood:{hit:DESK_HIT.mood,tag:[323,214],name:'Tâm trạng',object:'Tách cà phê'},
+  money:{hit:DESK_HIT.money,tag:[56,214],name:'Tiền',object:'Ví'},
+  care:{hit:DESK_HIT.care,tag:[207,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
+  notes:{hit:DESK_HIT.notes,tag:[306,114],name:'Ghi chép',object:'Cuốn sổ'},
   home:{hit:DESK_HIT.home,tag:[54,304],name:'Nhà ở',object:'Chùm chìa khoá'},
   travel:{hit:DESK_HIT.travel,tag:[142,300],name:'Đi lại',object:'Vé gửi xe'},
   fixes:{hit:DESK_HIT.fixes,tag:[324,304],name:'Gỡ rối',object:'Tua vít'},
@@ -96,7 +96,7 @@ const Cards=()=>{
   </g>;
 };
 /** Điện thoại đặt ngửa đang mở một cuộc trò chuyện: tên và ảnh đại diện ở đầu màn hình, tin nhận nền trắng, ảnh và tin gửi nền xanh, thả tim, bạn đang gõ, ô nhập. */
-const Phone=()=><g transform="translate(201.5 22)">
+const Phone=()=><g transform="translate(183.15 14.25) scale(1.1)">
   <Shade><rect width="36" height="72" rx="8.4"/></Shade>
   <rect x="-.9" y="15" width="2" height="6" rx=".8" fill="#3a4050"/><rect x="-.9" y="24" width="2" height="10" rx=".8" fill="#3a4050"/><rect x="34.9" y="20" width="2" height="12" rx=".8" fill="#3a4050"/>
   <rect width="36" height="72" rx="8.4" fill="#20242e"/><rect x="2.6" y="2.6" width="30.8" height="66.8" rx="6.2" fill="#e9effa"/>
@@ -117,7 +117,7 @@ const COINS=[[93,25,9.5],[103,42,9],[89,51,8]] as const;
 /** Ba tờ tiền: [x, y, góc xoay, màu giấy, màu nét in, x của ô mệnh giá]. */
 const NOTES=[[8,7.4,-4,'#cfe0fb','#7fa3e0',11.4],[21,8,2.5,'#f9cfe0','#e08fb3',23.6],[29,9,-1.5,'#c9ecdc','#7cc4a6',33]] as const;
 /** Ví có nắp gập cài nút bấm, mép khâu chỉ; ba tờ tiền ló ra ở miệng ví và ba đồng xu bên cạnh. */
-const Wallet=()=><g transform="translate(22 134)">
+const Wallet=()=><g transform="translate(16 134)">
   <Shade><rect x="2" y="14" width="74" height="48" rx="8"/>{COINS.map(([x,y,r])=><circle key={x} cx={x} cy={y} r={r}/>)}</Shade>
   <Shade x={.8} y={1.3} o={.14}>{NOTES.map(([x,y,turn])=><g key={x} transform={`rotate(${turn} ${x+22} ${y+10})`}><rect x={x} y={y} width="44" height="20" rx="1.6"/></g>)}</Shade>
   {NOTES.map(([x,y,turn,fill,line,mark])=><g key={x} transform={`rotate(${turn} ${x+22} ${y+10})`}><rect x={x} y={y} width="44" height="20" rx="1.6" fill={fill}/><rect x={r2(x+1.5)} y={r2(y+1.5)} width="41" height="17" rx="1" fill="none" stroke={line} strokeWidth=".7"/>
@@ -132,7 +132,7 @@ const LIDS=['#ff8a5b','#ffcf3f','#8a7bff','#3fd9a4','#6fa8ff','#ff6f9c','#9aa3b8
 /** Hộp chia thuốc theo tuần, nắp ghi T2 đến CN: ngăn của hôm nay bật nắp, thấy thuốc bên trong. */
 const PillBox=({today}:{today?:number})=>{
   const open=today??-1;
-  return <g transform="translate(136 140)">
+  return <g transform="translate(150 140)">
     <Shade><rect width="114" height="39.6" rx="6.5"/>{open>=0&&<rect x={r2(4+open*15.3)} y="-9" width="13.6" height="12" rx="2.6"/>}</Shade>
     <rect y="1.6" width="114" height="38" rx="6.5" fill="#c9cfdb"/><rect width="114" height="38" rx="6.5" fill="#eef1f7"/>
     {LIDS.map((c,n)=>{const x=r2(4+n*15.3);return n===open?<g key={c}>
@@ -149,7 +149,7 @@ const PillBox=({today}:{today?:number})=>{
 };
 const GRAINS=[[9,10,20],[14,14,-30],[19,9,60],[24,13,10],[29,9,-50],[34,13,35],[39,10,-15],[44,14,70],[11,19,40],[17,22,-20],[22,18,80],[27,22,5],[32,18,-60],[37,22,30],[42,19,-35],[47,23,15],[10,27,-70],[15,29,25],[21,27,-5],[26,30,55],[31,27,-25],[36,30,65],[41,27,0],[46,29,-45]];
 /** Bản Google Play: hộp cơm ba ngăn (cơm, rau và trứng ốp, thịt kho) thay cho hộp chia thuốc. */
-const LunchBox=()=><g transform="translate(136 140)">
+const LunchBox=()=><g transform="translate(150 140)">
   <Shade><rect width="114" height="39.6" rx="8"/></Shade>
   <rect y="1.6" width="114" height="38" rx="8" fill="#c9cfdb"/><rect width="114" height="38" rx="8" fill="#eef1f7"/>
   <rect x="4" y="4" width="50" height="30" rx="5.5" fill="#fffdf6"/>
@@ -164,7 +164,7 @@ const LunchBox=()=><g transform="translate(136 140)">
 </g>;
 /** Cuốn sổ bìa cứng có gáy, nhãn tên, dây chun và dải ruy băng; bút bi bấm đặt bên cạnh. */
 const Notebook=()=>{
-  const turn='translate(266 133) rotate(5 36 38)',pen='translate(348 136) rotate(4 3.4 34)';
+  const turn='translate(266 15) rotate(5 36 38)',pen='translate(348 18) rotate(4 3.4 34)';
   return <g>
     <Shade x={2} y={3.2}><g transform={turn}><rect width="72" height="76" rx="5"/></g></Shade>
     <g transform={turn}>
@@ -236,8 +236,8 @@ const Tools=()=>{
   </g>;
 };
 /** Góc Tâm trạng: tách cà phê sữa trên đĩa lót, nhìn từ trên, quai ở bên phải, mặt cà phê có hình trái tim; một chỗ dừng lại
- *  gọi tên cảm xúc hay nghỉ một nhịp. Tách to bằng các món khác, nằm cuối hàng trên, nhãn ngang hàng nhãn Nhịp ngày và Kết nối. */
-const Coffee=()=><g transform="translate(295 39)">
+ *  gọi tên cảm xúc hay nghỉ một nhịp. Tách to ngang các món khác, nằm cuối hàng giữa (chỗ cũ của cuốn sổ), nhãn ngang hàng nhãn Tiền. */
+const Coffee=()=><g transform="translate(290.1 133.6) scale(1.2)">
   <Shade><circle cx="27" cy="27" r="26.6"/></Shade>
   <circle cx="27" cy="27" r="26.6" fill="#f4f6fb"/><circle cx="27" cy="27" r="21.6" fill="none" stroke="#e0e4ee" strokeWidth="1.4"/>
   <Shade x={1} y={1.7} o={.12}><circle cx="27" cy="27" r="18.8"/><rect x="43" y="24.4" width="13.6" height="5.2" rx="2.4"/></Shade>
