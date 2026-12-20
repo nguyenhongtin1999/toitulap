@@ -97,7 +97,7 @@ import {incidentEvidence} from "../lib/action-boundaries.mjs";
 import {checklistText,incidentText} from "../lib/tool-exports.mjs";
 import {downloadText} from "../components/everyday-shared";
 import {HelpDirectory} from "../components/help-directory";
-import {dueReminders} from "../lib/everyday-reminders.mjs";
+import {dueReminders,reminderWhen} from "../lib/everyday-reminders.mjs";
 import {nextCalendarMark} from "../lib/calendar-widget.mjs";
 import {CalendarIdeaCard} from "../components/calendar-idea-card";
 import type {HubLink,HubSession} from '../lib/task-hub';
@@ -364,6 +364,8 @@ type OSNotification = {
   Icon: LucideIcon;
   target: MiniAppId;
   ticketId?: string;
+  /** Số ngày lời nhắc đã trễ; trang Thông báo hiện thành nhãn đỏ "Trễ N ngày". */
+  late?: number;
   /** Thông báo của Cò Vàng: mở Tóm tắt hôm nay hoặc đúng cuộc đã ghim. */
   coachAction?: {sheet?: "today"; threadId?: string};
 };
@@ -1854,13 +1856,13 @@ function HomePage() {
   const coachNoticeList=coachNotices(coachNoticePrefs,{day:coachClock.day,time:coachClock.time,weekday:new Date(coachClock.day+"T00:00:00Z").getUTCDay(),todayTasks:coachTodayTaskCount,pinned:coachPinnedThread?{id:coachPinnedThread.id,title:coachThreadTitle(coachPinnedThread)}:null,summaryLine:coachTodayTaskCount?coachTodayTaskCount+" việc hẹn hôm nay · mở Tóm tắt hôm nay":""}) as {id:string;kind:string;group:NotificationGroup;title:string;note:string;time:string;threadId?:string}[];
   const allOSNotifications: OSNotification[] = [
     ...coachNoticeList.map(item=>({id:item.id,group:item.group,title:item.title,note:item.note,time:item.time,tone:"yellow" as Tone,Icon:MessageCircle,target:"coach" as MiniAppId,coachAction:item.threadId?{threadId:item.threadId}:{sheet:"today" as const}})),
-    ...dueReminders(life.values.diary.reminders,now).map((r:{id:string;title:string;time:string;occurrence:string})=>({id:`notify-personal-${r.id}-${r.occurrence}`,group:"Bây giờ" as const,title:r.title,note:"Lời nhắc bạn đã chọn · mở Lịch để đánh dấu đã xem",time:`${r.occurrence} · ${r.time}`,tone:"blue" as Tone,Icon:CalendarDays,target:"calendar" as MiniAppId})),
+    ...dueReminders(life.values.diary.reminders,now).map((r:{id:string;title:string;time:string;occurrence:string})=>{const when=reminderWhen(r.occurrence,r.time,coachClock.day);return {id:`notify-personal-${r.id}-${r.occurrence}`,group:"Bây giờ" as const,title:r.title,note:"Lời nhắc trong Lịch",time:when.label,late:when.late,tone:"blue" as Tone,Icon:CalendarDays,target:"calendar" as MiniAppId};}),
     ...(runningTicketId && runningTicketIncident ? [{ id: `notify-ticket-${runningTicketId}`, group: "Đang diễn ra" as const, title: `Đang xử lý: ${runningTicketIncident.title}`, note: `${incidentTickets[runningTicketId].completedSteps.length}/${runningTicketIncident.steps.length} bước bạn đánh dấu · ${incidentTickets[runningTicketId].checkpoint}`, time: "Bây giờ", tone: runningTicketIncident.tone, Icon: ShieldAlert, target: "incident" as MiniAppId, ticketId: runningTicketId }] : []),
     ...((flowTimer||laundryRunning) ? [{ id: "notify-laundry-live", group: "Đang diễn ra" as const, title: flowTimer&&laundrySeconds===0?"Kiểm tra máy trước khi lấy đồ":`Hẹn giờ giặt còn ${formatClock(laundrySeconds)}`, note: `${flowTimer?.name||laundryType} · hẹn giờ trong ứng dụng, không kết nối máy`, time: flowTimer&&laundrySeconds===0?"Chờ kiểm tra":"Đang chạy", tone: "violet" as Tone, Icon: Shirt, target: "laundry" as MiniAppId }] : []),
     ...(focusRunning ? [{ id: "notify-focus-live", group: "Đang diễn ra" as const, title: `Focus còn ${formatClock(focusSeconds)}`, note: `${currentFocusTask.title} · ${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: "Đang chạy", tone: "coral" as Tone, Icon: Timer, target: "focus" as MiniAppId }] : []),
     ...(nextPendingTask ? [{ id: `notify-task-${nextPendingTask.id}`, group: "Bây giờ" as const, title: nextPendingTask.title, note: `${nextPendingTask.duration} · ${nextPendingTask.lightVersion}`, time: "Gợi ý vừa sức", tone: nextPendingTask.tone, Icon: nextPendingTask.Icon, target: "today" as MiniAppId }] : [{ id: "notify-day-complete", group: "Bây giờ" as const, title: "Hôm nay đã đủ xong", note: "Bạn có thể nghỉ hoặc chỉ chuẩn bị một món cho sáng mai.", time: "Không cần làm thêm", tone: "mint" as Tone, Icon: CheckCircle2, target: "today" as MiniAppId }]),
     ...(pendingQuickCaptures.some((item) => item.promoted) ? [{ id: "notify-capture-tray", group: "Bây giờ" as const, title: `${pendingQuickCaptures.filter((item) => item.promoted).length} việc trong Khay riêng`, note: "Chỉ những mục bạn tự đưa vào Việc mới xuất hiện ở đây.", time: storageLabel, tone: "blue" as Tone, Icon: FileText, target: "tasks" as MiniAppId }] : []),
-    ...(packChecks["Sáng mai"].length > 0 && packChecks["Sáng mai"].length < packLists["Sáng mai"].items.length ? [{ id: "notify-pack", group: "Nhắc nhẹ" as const, title: "Túi sáng mai chưa kiểm tra xong", note: `${packChecks["Sáng mai"].length}/${packLists["Sáng mai"].items.length} món đã đặt cùng chỗ · checklist lưu ngoại tuyến`, time: "Trước khi ngủ", tone: "violet" as Tone, Icon: ShoppingBasket, target: "pack" as MiniAppId }] : []),
+    ...(packChecks["Sáng mai"].length > 0 && packChecks["Sáng mai"].length < packLists["Sáng mai"].items.length ? [{ id: "notify-pack", group: "Nhắc nhẹ" as const, title: "Túi sáng mai chưa kiểm tra xong", note: `${packChecks["Sáng mai"].length}/${packLists["Sáng mai"].items.length} món đã đặt cùng chỗ`, time: "Trước khi ngủ", tone: "violet" as Tone, Icon: ShoppingBasket, target: "pack" as MiniAppId }] : []),
 
   ];
   const visibleNotifications = allOSNotifications.filter((item) => !notificationDismissed.includes(item.id));
@@ -2986,14 +2988,13 @@ function HomePage() {
           <button type="button" className="notice-close" onClick={() => setOverlay(null)} aria-label="Đóng thông báo"><X size={20} /></button>
         </header>
         <section className={`notice-summary ${unreadNotificationCount === 0 ? "is-clear" : ""}`} aria-label="Tổng quan thông báo">
-          <div className="notice-summary-date"><span>HÔM NAY</span><span>{new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long", timeZone: APP_TIME_ZONE }).format(now)}</span></div>
           <div className="notice-summary-row">
             <div className="notice-summary-count">
               <strong>{unreadNotificationCount}</strong>
-              <span>{unreadNotificationCount > 0 ? "thông báo chưa xem" : "thông báo mới"}</span>
+              <span className="notice-summary-text"><b>{unreadNotificationCount > 0 ? "thông báo chưa xem" : "thông báo mới"}</b><small>Hôm nay, {new Intl.DateTimeFormat("vi-VN", { weekday: "long", timeZone: APP_TIME_ZONE }).format(now)}, {new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "numeric", timeZone: APP_TIME_ZONE }).format(now)}</small></span>
             </div>
             {unreadNotificationCount > 0
-              ? <button type="button" className="notice-summary-action" onClick={markAllNotificationsRead}><CheckCircle2 size={17} /><span>Đánh dấu đã xem</span></button>
+              ? <button type="button" className="notice-summary-action" onClick={markAllNotificationsRead} aria-label="Đã xem hết, đánh dấu mọi thông báo là đã xem"><CheckCircle2 size={17} /><span>Đã xem hết</span></button>
               : <span className="notice-summary-done"><CheckCircle2 size={17} /> Đã xem tất cả</span>}
           </div>
         </section>
@@ -3005,9 +3006,9 @@ function HomePage() {
             return <section className="notification-group" key={group}>
               <header><h2>{group}</h2><span>{unreadInGroup ? `${unreadInGroup} chưa xem` : `${items.length} thông báo`}</span></header>
               <div>{items.map((item) => { const Icon = item.Icon; const read = notificationRead.includes(item.id); return <article key={item.id} className={read ? "read" : "unread"}>
-                <button type="button" className="notification-main" onClick={() => openNotification(item)} aria-label={`Mở ${item.title}`}>
+                <button type="button" className="notification-main" onClick={() => openNotification(item)} aria-label={`Mở ${item.title}${item.late ? `, trễ ${item.late} ngày` : ""}`}>
                   <span className={`notification-symbol tone-${item.tone}`}><Icon size={21} strokeWidth={1.9} /></span>
-                  <span className="notification-content"><small>{item.time}</small><strong>{item.title}{!read && <i className="notification-unread-dot" aria-hidden="true" />}</strong><span>{item.note}</span></span>
+                  <span className="notification-content"><small><span>{item.time}</span>{item.late ? <em className="notification-late">Trễ {item.late} ngày</em> : null}</small><strong>{item.title}{!read && <i className="notification-unread-dot" aria-hidden="true" />}</strong><span>{item.note}</span></span>
                   <ChevronRight size={17} className="notification-chevron" aria-hidden="true" />
                 </button>
                 <button type="button" className="notification-dismiss" onClick={() => dismissNotification(item.id)} aria-label={`Gỡ thông báo ${item.title}`} title="Gỡ thông báo"><X size={16} /></button>
