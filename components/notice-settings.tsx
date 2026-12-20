@@ -15,9 +15,11 @@ const LOCK_NOTE: Record<string, string> = {
   source: 'Chỉ nguồn: "Lịch: 2 thông báo". Tiêu đề chỉ hiện sau khi mở khoá.',
   full: 'Đầy đủ: hiện tiêu đề và ghi chú ngay trên màn khoá.',
 };
-const BELL_NOTE: Record<string, string> = {
-  all: 'Chuông có chấm khi còn thẻ chưa xem.',
-  urgent: 'Chỉ thẻ trễ hoặc tới hạn hôm nay làm chuông có chấm; thẻ Nhắc nhẹ thì không.',
+// Chữ của ba dòng Cò Vàng theo mẫu 2.8.A (bảng Cò Vàng trong Trợ lý vẫn dùng chữ đầy đủ của nó).
+const COACH_ROW: Record<string, [string, string]> = {
+  morning: ['Gợi ý buổi sáng', '7:00 mỗi ngày'],
+  unfinished: ['Nhắc việc còn dở', '20:30, chỉ khi còn việc hẹn hôm nay'],
+  pinned: ['Xem lại cuộc đã ghim', 'Chủ nhật 9:00'],
 };
 // Khay riêng và nhắc hỏi thăm đến từ cùng ứng dụng với loại khác (Việc, Liên lạc) nên có hình riêng cho dễ phân biệt.
 const OWN_ICON: Partial<Record<string, LucideIcon>> = { tray: Inbox, checkin: MessageCircle };
@@ -71,13 +73,13 @@ export function NoticeSettings({ onExit, settings, onSettings, quiet, onQuiet, c
       </div>
     </header>
     <div className="notice-settings" role="region" aria-label="Cài đặt thông báo" tabIndex={0}>
-      <Section title="Loại thông báo" id="notice-types-title" note="Thẻ cần ôn, Ký ức và Nhắc hỏi thăm tắt sẵn. Mọi thông báo chỉ hiện trong app.">
+      <Section title="Loại thông báo" id="notice-types-title" note="Thẻ cần ôn, Ký ức và nhắc hỏi thăm tắt sẵn. Mọi thông báo chỉ hiện trong app.">
         <div className="notice-set-card">
           {NOTICE_TYPES.filter(type => !(play && type.play === false)).map(type => <Switch key={type.key} on={settings.categories[type.key] === true} label={type.label} look={look(type)}
             onClick={() => onSettings(noticeWithType(settings, type.key, !settings.categories[type.key]))} />)}
         </div>
       </Section>
-      <Section title="Giờ yên lặng" id="notice-quiet-title" note="Dùng chung với giờ yên lặng trong Lịch.">
+      <Section title="Giờ yên lặng" id="notice-quiet-title">
         <div className="notice-set-card">
           <Switch on={quietOn} label={quietOn ? `Từ ${quiet.from} đến ${quiet.to}` : 'Bật giờ yên lặng'} sub="Chuông không có chấm, không báo khi tới giờ" look={{ Icon: Moon, tone: 'violet' }}
             onClick={() => onQuiet(quietOn ? { from: quiet.from, to: quiet.from } : { from: '22:00', to: '08:00' })} />
@@ -92,14 +94,14 @@ export function NoticeSettings({ onExit, settings, onSettings, quiet, onQuiet, c
           <Segmented label="Màn hình đã khoá hiện gì" options={NOTICE_LOCK_MODES} value={settings.lock} onChange={lock => onSettings({ ...settings, lock })} />
         </div>
       </Section>
-      <Section title="Chấm trên chuông" id="notice-bell-title" note={BELL_NOTE[settings.bell]}>
+      <Section title="Chấm trên chuông" id="notice-bell-title">
         <div className="notice-set-card notice-set-pad">
           <Segmented label="Khi nào chuông có chấm" options={NOTICE_BELL_MODES} value={settings.bell} onChange={bell => onSettings({ ...settings, bell })} />
         </div>
       </Section>
-      <Section title="Cò Vàng" id="notice-coach-title" note="Cũng chỉnh được trong Trợ lý Cò Vàng.">
+      <Section title="Cò Vàng" id="notice-coach-title">
         <div className="notice-set-card">
-          {COACH_NOTICE_OPTIONS.map(option => <Switch key={option.id} on={coach[option.id] === true} label={option.title} sub={option.note} onClick={() => onCoach({ ...coach, [option.id]: !coach[option.id] })} />)}
+          {COACH_NOTICE_OPTIONS.map(option => <Switch key={option.id} on={coach[option.id] === true} label={COACH_ROW[option.id]?.[0] ?? option.title} sub={COACH_ROW[option.id]?.[1] ?? option.note} onClick={() => onCoach({ ...coach, [option.id]: !coach[option.id] })} />)}
         </div>
       </Section>
     </div>

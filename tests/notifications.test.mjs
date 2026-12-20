@@ -269,8 +269,14 @@ test('trang Thông báo: nút Xong và Nhắc lại sau trên thẻ, Hoàn tác,
   assert.match(css,/\.iphone-shell\.has-island-alert \.dynamic-island \{ visibility: hidden; \}/);
   assert.match(css,/@media \(prefers-reduced-motion: reduce\) \{ \.notice-island-alert \{ animation: none; \} \}/);
   assert.match(css,/\.notifications-overlay \.notice-chip \{ display: inline-flex; min-height: 44px;/);
-  assert.match(css,/\.notifications-overlay \.notice-set-row \{ display: flex; width: 100%; min-height: 56px;/);
-  assert.match(css,/\.notifications-overlay \.notice-seg > button \{ min-width: 0; min-height: 44px;/);
+  assert.match(css,/\.notifications-overlay \.notice-set-row \{ display: flex; width: 100%; min-height: 52px;/);
+  assert.match(css,/\.notifications-overlay \.notice-seg > button \{ position: relative; isolation: isolate; min-width: 0; min-height: 44px;/);
+  assert.match(css,/\.notifications-overlay \.notice-seg > button::before \{ content: ""; position: absolute; z-index: -1; inset: 2px 0;/);
+  // Theo mẫu 2.8.A: công tắc tắt xám nhạt, bật xanh; ghi chú chỉ ở Loại thông báo và Màn hình đã khoá.
+  assert.match(css,/border-radius: 999px; background: #cfd5df;/);
+  assert.match(css,/\.notifications-overlay \[aria-checked="true"\] > \.notice-switch \{ background: #2fb36d; \}/);
+  assert.equal((settings.match(/note=/g)||[]).length,2);
+  assert.match(settings,/unfinished: \['Nhắc việc còn dở', '20:30, chỉ khi còn việc hẹn hôm nay'\]/);
   assert.doesNotMatch(css,/\.notice-level|\.notice-radio/);
   // Công tắc đang bật vẫn xanh ở giao diện tối (luật màu tối của công tắc tắt không được đè lên).
   assert.match(css,/\.iphone-shell\[data-theme="dark"\] \.notifications-overlay \[aria-checked="true"\] > \.notice-switch \{ background: #2fb36d; \}/);
