@@ -7613,25 +7613,25 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .notifications-overlay > .notice-header > .notice-close:hover { background: #fff; }
 
 .notice-summary {
-  --notice-summary-ink: #141821;
-  --notice-summary-sub: #4d5668;
   position: relative;
   z-index: 2;
   flex: none;
   margin-top: 4px;
-  padding: 13px 14px 13px 16px;
-  border: 0;
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: 0 14px 32px rgba(37, 55, 82, .11), 0 2px 6px rgba(37, 55, 82, .05);
-  color: var(--notice-summary-ink);
+  padding: 16px 17px 17px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 24px;
+  background: linear-gradient(135deg, #1d2839, #161c2a 78%);
+  box-shadow: 0 14px 27px rgba(21, 31, 48, .17), inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: #fff;
 }
-.notice-summary-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.notice-summary-date { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; }
+.notice-summary-date > span:first-child { color: #ffd957; font-size: 11px; font-weight: 800; letter-spacing: .13em; }
+.notice-summary-date > span:last-child { color: #b8c3d4; font-size: 12px; line-height: 1.35; text-align: right; }
+.notice-summary-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
 .notice-summary-count { display: flex; min-width: 0; align-items: center; gap: 9px; }
-.notice-summary-count > strong { color: var(--notice-summary-ink); font-size: 30px; font-weight: 780; line-height: 1; letter-spacing: -.06em; }
-.notice-summary-text { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
-.notice-summary-text > b { color: var(--notice-summary-ink); font-size: 14px; font-weight: 700; line-height: 1.3; }
-.notice-summary-text > small { color: var(--notice-summary-sub); font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.notice-summary-count > strong { color: #ffdb43; font-size: 36px; font-weight: 780; line-height: 1; letter-spacing: -.06em; }
+.notice-summary-count > span:last-child { max-width: 105px; color: #edf1f8; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.notice-summary.is-clear .notice-summary-count > strong { font-size: 32px; }
 .notice-summary-row > .notice-summary-action {
   display: inline-flex;
   min-height: 44px;
@@ -7649,7 +7649,7 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .52), 0 5px 12px rgba(0, 0, 0, .13);
 }
 .notice-summary-row > .notice-summary-action:hover { background: #ffe46a; }
-.notice-summary-done { display: inline-flex; min-height: 40px; flex: none; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid rgba(214, 170, 30, .35); border-radius: 12px; background: #fff6d6; color: #6b4f00; font-size: 12px; font-weight: 700; }
+.notice-summary-done { display: inline-flex; min-height: 40px; flex: none; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid rgba(255, 219, 67, .24); border-radius: 12px; background: rgba(255, 219, 67, .1); color: #ffe27c; font-size: 12px; font-weight: 700; }
 
 .notifications-overlay .notification-center-scroll {
   position: relative;
@@ -7675,7 +7675,7 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
   padding: 0 4px;
 }
 .notifications-overlay .notification-group > header h2 { color: var(--notice-ink); font-size: 16px; font-weight: 760; letter-spacing: -.018em; line-height: 1.35; }
-.notifications-overlay .notification-group > header > span { color: var(--notice-muted); font-size: 12px; font-weight: 650; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.notifications-overlay .notification-group > header > span { color: var(--notice-muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
 .notifications-overlay .notification-group > div {
   display: flex;
   flex-direction: column;
@@ -7718,9 +7718,7 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .notifications-overlay .notification-symbol { width: 42px; height: 42px; border-radius: 14px; color: #fff; }
 .notifications-overlay .notification-symbol.tone-yellow { color: #3b2d00; }
 .notification-content { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.notifications-overlay .notification-content small { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; color: var(--notice-muted); font-size: 12px; font-weight: 680; line-height: 1.25; }
-.notification-late { color: #c0303b; font-style: normal; font-weight: 700; }
-.notification-late::before { content: "·"; margin-right: 6px; color: #8a93a3; font-weight: 680; }
+.notifications-overlay .notification-content small { color: var(--notice-muted); font-size: 12px; font-weight: 680; line-height: 1.25; }
 .notifications-overlay .notification-content strong { display: block; margin: 0; color: var(--notice-ink); font-size: 14px; font-weight: 740; line-height: 1.3; overflow-wrap: anywhere; }
 .notifications-overlay .notification-content > span { color: var(--notice-muted); font-size: 12px; line-height: 1.38; overflow-wrap: anywhere; }
 .notification-unread-dot { display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #df9c09; vertical-align: 2px; }
@@ -7777,20 +7775,11 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-wallpaper::after { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .iphone-shell[data-theme="dark"] .notifications-overlay > .notice-header > .notice-close { background: rgba(32, 39, 53, .92); box-shadow: none; }
 .iphone-shell[data-theme="dark"] .notifications-overlay > .notice-header > .notice-close:hover { background: rgba(45, 53, 70, .94); }
-.iphone-shell[data-theme="dark"] .notice-summary { --notice-summary-ink: #fff; --notice-summary-sub: #b8c3d4; background: linear-gradient(135deg, #293247, #20283a 75%); box-shadow: 0 14px 30px rgba(0, 0, 0, .24); }
-.iphone-shell[data-theme="dark"] .notice-summary-done { border-color: rgba(255, 219, 67, .24); background: rgba(255, 219, 67, .1); color: #ffe27c; }
-.iphone-shell[data-theme="dark"] .notifications-overlay .notification-late { color: #ff8a94; }
-.iphone-shell[data-theme="dark"] .notifications-overlay .notification-late::before { color: #8290a6; }
+.iphone-shell[data-theme="dark"] .notice-summary { border-color: rgba(255, 255, 255, .1); background: linear-gradient(135deg, #293247, #20283a 75%); box-shadow: 0 14px 30px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .07); }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-group > div { border: 0; background: transparent; box-shadow: none; }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-group article.read { background: var(--notice-card-read); }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-privacy { background: rgba(30, 37, 51, .57); }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-privacy > button { background: rgba(255, 255, 255, .1); color: #f5f6fb; }
-
-@media (max-width: 374px) {
-  .notice-summary { padding-inline: 14px 12px; }
-  .notice-summary-count { gap: 8px; }
-  .notice-summary-row > .notice-summary-action { padding: 0 10px; }
-}
 
 @media (max-width: 359px) {
   .notifications-overlay { padding-inline: 14px; }

@@ -8,7 +8,7 @@ import {shoppingTotal,budgetSummary,cashProjection,allocateMoney,calculateBill} 
 import {validLifeRecord,assertLifeConsent} from '../lib/life-records.mjs';
 import {savePending,readPending,listPending,recoverPending,pendingTab} from '../lib/pending-records.mjs';
 import {parseBackup,selectBackup} from '../lib/backup-records.mjs';
-import {occurrenceOnOrBefore,dueReminders,quietNow,reminderCalendar,reminderWhen} from '../lib/everyday-reminders.mjs';
+import {occurrenceOnOrBefore,dueReminders,quietNow,reminderCalendar} from '../lib/everyday-reminders.mjs';
 import {mealSuggestions} from '../lib/pantry-suggestions.mjs';
 import {offlineKit} from '../lib/offline-kit.mjs';
 const shop=(patch={})=>({id:'s1',title:'Trứng',quantity:2,unit:'vỉ',price:'15000',need:'now',bought:false,source:'Nhập tay',...patch});
@@ -90,9 +90,6 @@ test('reminders recur without duplicate acknowledgements and use Vietnam wall ti
  assert.equal(dueReminders([rem()],new Date('2026-09-28T00:59:00Z')).length,0);assert.equal(dueReminders([rem()],new Date('2026-09-28T01:00:00Z')).length,1);
  assert.equal(dueReminders([rem({ack:'2026-09-28'})],new Date('2026-09-28T01:00:00Z')).length,0);
  assert.equal(dueReminders([rem({repeat:'daily',ack:'2026-09-28'})],new Date('2026-09-29T01:00:00Z')).length,1);
- assert.deepEqual(reminderWhen('2026-12-17','19:30','2026-12-20'),{label:'Thứ Năm 17/12 · 19:30',late:3});
- assert.deepEqual(reminderWhen('2026-03-05','07:05','2026-03-06'),{label:'Thứ Năm 5/3 · 07:05',late:1});
- assert.deepEqual(reminderWhen('2026-12-20','08:00','2026-12-20'),{label:'Hôm nay · 08:00',late:0});
  assert.equal(quietNow({from:'22:00',to:'08:00'},'23:00'),true);assert.equal(quietNow({from:'22:00',to:'08:00'},'08:00'),false);
 });
 test('ICS uses stable identities, escaped text, valid folding and recurrence matching app',()=>{
