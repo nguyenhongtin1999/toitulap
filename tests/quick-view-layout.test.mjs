@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { APP_LIBRARY_GROUPS } from '../lib/app-library.ts';
 import { checkLifeChange, LIFE_SPACES } from '../lib/life-spaces.ts';
 import { LIFE_BOOK_LABELS } from '../lib/life-backup.ts';
-import { DESK_HIT, DESK_RING, DESK_VB, RING, ringLabelLines, ringLabelWidth, ringLayout } from '../lib/desk-ring.ts';
+import { DESK_HIT, DESK_RING, DESK_ROWS, DESK_VB, RING, deskLayout, ringLabelLines, ringLabelWidth, ringLayout } from '../lib/desk-ring.ts';
 import { MINI_APP_DIRECTORY } from '../content/mini-app-directory.ts';
 import { BOARD_CORNERS, DESK_ONLY_CORNERS, QUICK_CORNERS } from '../lib/quick-corners.ts';
 import { findAppQuickAction } from '../lib/app-quick-actions.ts';
@@ -655,6 +655,78 @@ test('Nút quanh đồ vật luôn nằm gọn trên mặt bàn, không đè lê
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (i >> 1 !== j >> 1) assert.ok(!hit(rects[i], rects[j], 2), `${W} ${key}: nút ${i >> 1} và ${j >> 1} chồng nhau`);
     }
   }
+});
+
+test('Ẩn góc thì các món phía sau lần lượt dồn lên lấp chỗ trống trên bàn, mọi cách ẩn đều gọn và bấm được', () => {
+  const desk = src('components/quick-desk.tsx');
+  const tags = Object.fromEntries([...desk.matchAll(/\n  ([a-z]+):\{hit:DESK_HIT\.\1,tag:\[(\d+),(\d+)\],name:'([^']+)'/g)].map(m => [m[1], { tag: [+m[2], +m[3]], name: m[4] }]));
+  const all = DESK_ROWS.flat(), board = BOARD_CORNERS.map(corner => corner.key);
+  assert.deepEqual([...all].sort(), QUICK_CORNERS.map(corner => corner.key).sort());
+  // Bàn đủ mười món: mọi món ở đúng chỗ gốc.
+  for (const [key, spot] of Object.entries(deskLayout(all, tags))) assert.deepEqual(spot, { hit: DESK_HIT[key], tag: tags[key].tag, dx: 0, dy: 0 }, key);
+  const rowOf = spots => key => spots[key].tag[1];
+  // Ẩn Chăm sóc (hộp thuốc): tách cà phê dời vào giữa hàng giữa, chùm chìa khoá lên cuối hàng giữa, hàng dưới còn vé xe, thẻ ôn, tua vít.
+  const noCare = deskLayout(all.filter(key => key !== 'care'), tags), line = rowOf(noCare);
+  assert.equal(noCare.care, undefined);
+  for (const key of ['day', 'connect', 'notes']) assert.deepEqual(noCare[key], { hit: DESK_HIT[key], tag: tags[key].tag, dx: 0, dy: 0 }, key);
+  assert.equal(noCare.mood.dy, 0); assert.ok(noCare.mood.dx < 0, 'tách cà phê dời sang trái');
+  assert.equal(noCare.home.dy, -90, 'chùm chìa khoá lên hàng giữa');
+  assert.ok(noCare.money.hit[0] < noCare.mood.hit[0] && noCare.mood.hit[0] < noCare.home.hit[0]);
+  assert.equal(line('home'), line('money'));
+  for (const key of ['travel', 'growth', 'fixes']) assert.equal(noCare[key].dy, 0, key);
+  assert.ok(noCare.travel.hit[0] < noCare.growth.hit[0] && noCare.growth.hit[0] < noCare.fixes.hit[0]);
+  // Ẩn món ở hàng dưới: hai hàng trên giữ nguyên chỗ.
+  const noFixes = deskLayout(all.filter(key => key !== 'fixes'), tags);
+  for (const key of ['day', 'connect', 'notes', 'money', 'care']) assert.deepEqual([noFixes[key].dx, noFixes[key].dy], [0, 0], key);
+  // Mọi cách ẩn các góc của Tổng quan (tách cà phê luôn ở trên bàn), ở mặt bàn hẹp nhất và khổ thường: đủ món, vùng chạm không chồng nhau,
+  // nhãn và số đỏ nằm trong bàn, không chạm vùng chạm hay nhãn khác; nút quanh từng món nằm trong bàn, không đè lên món đó, không chồng nhau.
+  const cross = (a, b, m = 0) => a[0] < b[2] + m && b[0] < a[2] + m && a[1] < b[3] + m && b[1] < a[3] + m, box = ([x, y, w, h]) => [x, y, x + w, y + h];
+  const name = id => MINI_APP_DIRECTORY.find(app => app.id === id)?.shortTitle ?? id;
+  for (let mask = 0; mask < 1 << board.length; mask++) {
+    const shown = ['mood', ...board.filter((_, i) => !(mask >> i & 1))];
+    for (const W of [334, 378]) {
+      const spots = deskLayout(shown, tags, W), keys = Object.keys(spots), unit = DESK_VB.w / W, small = W <= 360, at = `${W} [${shown}]`;
+      assert.deepEqual([...keys].sort(), [...shown].sort(), at);
+      const pill = key => { const [x, y] = spots[key].tag, half = (tags[key].name.length * (small ? 7.1 : 7.4) + (small ? 16 : 20)) * unit / 2, tall = 11 * unit; return [x - half, y - tall, x + half, y + tall]; };
+      const badge = key => { const [, top, right] = pill(key), [up, out, size] = small ? [9, 11, 18] : [10, 14, 20]; return [right + (out - size) * unit, top - up * unit, right + out * unit, top + (size - up) * unit]; };
+      for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) assert.ok(!cross(box(spots[keys[i]].hit), box(spots[keys[j]].hit)), `${at}: ${keys[i]} và ${keys[j]} chồng nhau`);
+      const s = W / DESK_VB.w, H = W * DESK_VB.h / DESK_VB.w, r = RING.button / 2;
+      for (const key of keys) {
+        const [x, y, w, h] = spots[key].hit;
+        assert.ok(x >= 0 && y >= 0 && x + w <= DESK_VB.w && y + h <= DESK_VB.h, `${at}: ${key} ra ngoài bàn`);
+        for (const part of key === 'mood' ? [pill(key)] : [pill(key), badge(key)]) {
+          assert.ok(part[0] >= 0 && part[1] >= 0 && part[2] <= DESK_VB.w && part[3] <= DESK_VB.h, `${at}: nhãn ${key} ra ngoài bàn`);
+          for (const other of keys) if (other !== key) {
+            assert.ok(!cross(part, box(spots[other].hit)), `${at}: nhãn ${key} chạm vùng chạm của ${other}`);
+            assert.ok(!cross(part, pill(other)), `${at}: nhãn ${key} chạm nhãn ${other}`);
+          }
+        }
+        const plan = DESK_RING[key], labels = [`Mở ${name(plan.main[0]).replace(/ /g, '\u00a0')}`, ...plan.quick.map(quick => quick.label), 'Cả góc'];
+        const own = [x * s + 6, y * s + 6, (x + w) * s - 6, (y + h) * s - 6], rects = [];
+        for (const [i, p] of ringLayout(W, spots[key].hit, labels).entries()) {
+          const width = ringLabelWidth(labels[i]), cell = p.cell ?? RING.rowLabel, tall = ringLabelLines(labels[i], cell) * RING.line + 6;
+          const circle = [p.x - r, p.y - r, p.x + r, p.y + r];
+          const label = p.side === 'r' ? [p.x + r + RING.gap, p.y - 12, p.x + r + RING.gap + width, p.y + 12] : p.side === 'l' ? [p.x - r - RING.gap - width, p.y - 12, p.x - r - RING.gap, p.y + 12] : [p.x - Math.min(width, cell) / 2, p.y + r + 4, p.x + Math.min(width, cell) / 2, p.y + r + 4 + tall];
+          for (const part of [circle, label]) {
+            assert.ok(part[0] >= 0 && part[1] >= 0 && part[2] <= W && part[3] <= H, `${at}: nút ${labels[i]} của ${key} ra ngoài bàn`);
+            assert.ok(!cross(part, own), `${at}: nút ${labels[i]} đè lên ${key}`);
+          }
+          rects.push(circle, label);
+        }
+        for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (i >> 1 !== j >> 1) assert.ok(!cross(rects[i], rects[j], 2), `${at}: nút của ${key} chồng nhau`);
+      }
+    }
+  }
+  // Còn hai hàng thì dàn đều theo chiều cao bàn; còn một hàng thì đặt lệch lên, phía dưới còn chỗ cho nút.
+  const two = deskLayout(['day', 'connect', 'notes', 'money', 'mood'], tags), one = deskLayout(['mood'], tags);
+  assert.ok(two.day.dy > 0 && two.mood.dy > two.day.dy);
+  assert.ok(one.mood.hit[1] > 0 && one.mood.hit[1] < DESK_VB.h - one.mood.hit[1] - one.mood.hit[3]);
+  // Mặt bàn vẽ đồ vật, vầng sáng, vùng chạm, nhãn và vòng nút theo chỗ đã xếp.
+  assert.match(desk, /const place=deskLayout\(shown\.map\(area=>area\.key\),SPOTS,stageW\|\|378\),lit=open\?place\[open\]:undefined;/);
+  assert.match(desk, /<g key=\{area\.key\} className="dk-obj" transform=\{dx\|\|dy\?`translate\(\$\{r2\(dx\)\} \$\{r2\(dy\)\}\)`:undefined\}>/);
+  assert.match(desk, /const \{name\}=SPOTS\[area\.key\]!,\{hit:\[x,y,w,h\],tag:\[tx,ty\]\}=place\[area\.key\]!;/);
+  assert.match(desk, /\{shown\.filter\(area=>area\.hot\)\.map\(area=>\{const \[x,y,w,h\]=place\[area\.key\]!\.hit;/);
+  assert.match(desk, /ringLayout\(stageW,lit\.hit,buttons\.map\(button=>button\.label\)\)/);
 });
 
 test('Bộ nhanh theo Mẫu 9 "Bảng số liệu": nút Ghi nhanh vàng kèm số ghi chú, biểu tượng Bộ nhanh 46px, dòng mở Sự Cố', () => {

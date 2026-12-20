@@ -11,7 +11,7 @@
 // mép bàn, ghi việc của góc như một tờ hoá đơn. Chạm món khác để đổi góc, chạm ra ngoài hoặc Cất phiếu để đóng.
 import {useEffect,useId,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {Pin} from 'lucide-react';
-import {DESK_HIT,ringLayout} from '../lib/desk-ring';
+import {DESK_HIT,deskLayout,ringLayout} from '../lib/desk-ring';
 
 export type DeskArea={key:string;title:string;count:number;hot:boolean;pinned:boolean;line:string};
 /** Khung cảnh tính theo đơn vị của hình: rộng 382, cao 320 như mẫu 62.17. */
@@ -262,14 +262,16 @@ function art(key:string,day:string,play:boolean,date:DeskDate|null):ReactNode {
   }
 }
 
-/** Mặt bàn của Xem nhanh. Góc ẩn được cất khỏi bàn; thứ tự nút theo cách bạn ghim và sắp xếp (như lưới Các góc sống bên dưới). */
+/** Mặt bàn của Xem nhanh. Góc ẩn được cất khỏi bàn và các món phía sau lần lượt dồn lên lấp chỗ trống (deskLayout);
+ *  thứ tự nút theo cách bạn ghim và sắp xếp (như lưới Các góc sống bên dưới). */
 /** Một nút trong vòng thao tác quanh đồ vật; main là nút mở ứng dụng chính (nền vàng). */
 export type DeskRingButton={key:string;label:string;icon:ReactNode;main?:boolean;popup?:boolean;onClick:()=>void};
 export function QuickDesk({areas,day,today,ready,play,open=null,ring,onOpen}:{areas:readonly DeskArea[];day:string;today?:string;ready:boolean;play:boolean;open?:string|null;ring?:{label:string;buttons:readonly DeskRingButton[]};onOpen:(key:string)=>void}) {
-  const shown=areas.filter(area=>SPOTS[area.key]),glow='qv-desk-glow-'+useId().replace(/:/g,''),lit=open&&shown.some(area=>area.key===open)?SPOTS[open]:undefined;
-  const halo=glow+'-halo',date=deskDate(today);
+  const shown=areas.filter(area=>SPOTS[area.key]),glow='qv-desk-glow-'+useId().replace(/:/g,''),halo=glow+'-halo',date=deskDate(today);
   // Bề ngang thật của mặt bàn để xếp nút thao tác bằng px (nút và nhãn giữ cỡ chữ cố định dù mặt bàn co giãn).
   const stage=useRef<HTMLDivElement>(null),[stageW,setStageW]=useState(0);
+  // Chỗ của từng món: đủ mười món thì như cũ; có góc ẩn thì các món còn lại dồn lên theo thứ tự đọc của bàn.
+  const place=deskLayout(shown.map(area=>area.key),SPOTS,stageW||378),lit=open?place[open]:undefined;
   useEffect(()=>{const node=stage.current;if(!node||typeof ResizeObserver!=='function')return;const watch=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width)setStageW(Math.round(width));});watch.observe(node);return()=>watch.disconnect();},[]);
   const buttons=lit&&ring&&stageW>0?ring.buttons:[],slots=lit&&buttons.length?ringLayout(stageW,lit.hit,buttons.map(button=>button.label)):[];
   return <section className="qv-desk" aria-labelledby="qv-desk-title">
@@ -279,11 +281,11 @@ export function QuickDesk({areas,day,today,ready,play,open=null,ring,onOpen}:{ar
         <defs><radialGradient id={halo}><stop offset=".35" stopColor="#ffd65a" stopOpacity=".62"/><stop offset=".72" stopColor="#ffd65a" stopOpacity=".26"/><stop offset="1" stopColor="#ffd65a" stopOpacity="0"/></radialGradient></defs>
         <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} className="dk-wood"/>
         {Array.from({length:5},(_,n)=>{const y=VB.y+30+n*60;return <path key={n} d={`M0 ${y} C 90 ${y+(n%2?10:-8)}, 220 ${y+(n%2?-10:9)}, 382 ${y+4}`} className="dk-grain"/>;})}
-        {shown.filter(area=>area.hot).map(area=>{const [x,y,w,h]=SPOTS[area.key]!.hit;return <ellipse key={area.key} className="dk-halo" cx={x+w/2} cy={y+(h-22)/2} rx={w/2+9} ry={(h-22)/2+10} fill={`url(#${halo})`}/>;})}
-        {shown.map(area=><g key={area.key} className="dk-obj">{art(area.key,day,play,date)}</g>)}
+        {shown.filter(area=>area.hot).map(area=>{const [x,y,w,h]=place[area.key]!.hit;return <ellipse key={area.key} className="dk-halo" cx={x+w/2} cy={y+(h-22)/2} rx={w/2+9} ry={(h-22)/2+10} fill={`url(#${halo})`}/>;})}
+        {shown.map(area=>{const {dx,dy}=place[area.key]!;return <g key={area.key} className="dk-obj" transform={dx||dy?`translate(${r2(dx)} ${r2(dy)})`:undefined}>{art(area.key,day,play,date)}</g>;})}
       </svg>
       {shown.map(area=>{
-        const {hit:[x,y,w,h],tag:[tx,ty],name}=SPOTS[area.key]!;
+        const {name}=SPOTS[area.key]!,{hit:[x,y,w,h],tag:[tx,ty]}=place[area.key]!;
         const label=`${area.title}${ready&&area.count?`, ${area.count} mục cần để ý`:''}. ${area.line}`;
         return <button key={area.key} type="button" className="qv-desk-spot" data-key={area.key} aria-label={label} aria-expanded={open===area.key} aria-controls={open===area.key?'qv-peek':undefined} onClick={()=>onOpen(area.key)}
           style={{left:pct(x-VB.x,VB.w),top:pct(y-VB.y,VB.h),width:pct(w,VB.w),height:pct(h,VB.h)}}>
