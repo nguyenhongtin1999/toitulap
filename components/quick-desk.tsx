@@ -3,6 +3,7 @@
 // Mỗi món là một nút, chạm để mở góc đó. Món có việc quá hạn hoặc trong hôm nay hơi phát sáng; số đỏ là số mục cần để ý.
 // Tranh vẽ chỉ để nhìn (aria-hidden). Nút, nhãn và số là HTML nên trình đọc màn hình đọc được và có viền khi chọn bằng phím.
 // Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc. Tách cà phê là góc Tâm trạng (lib/quick-corners.ts).
+// Bố cục ba hàng cho đều: trên là sổ kế hoạch, điện thoại, tách cà phê; giữa là ví, hộp thuốc, cuốn sổ; dưới là chìa khoá, vé xe, thẻ ôn, tua vít.
 // Đồ vật vẽ phẳng, nhìn thẳng từ trên xuống, đúng hình dáng và tỉ lệ của đồ thật: mỗi món vài mảng màu, bóng đổ là một bản sao lệch về phía dưới bên phải.
 // Bóng đổ và quầng sáng vẽ bằng hình và dải màu, không dùng bộ lọc, để nét vẽ sắc như nhau trên mọi trình duyệt.
 // "Chạm vật, mở ngăn" (Mẫu 62.2.2 + 62.2.11 + 62.2.18): chạm một món thì món đó được rọi một vầng sáng ấm, xa dần thì tối dần;
@@ -19,15 +20,15 @@ type Box=readonly [number,number,number,number];
 /** Vùng chạm (x, y, rộng, cao) và tâm nhãn của từng góc, cùng đơn vị với hình. */
 const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string;object:string}>={
   day:{hit:DESK_HIT.day,tag:[80,114],name:'Nhịp ngày',object:'Sổ kế hoạch'},
-  growth:{hit:DESK_HIT.growth,tag:[188,98],name:'Học',object:'Thẻ ôn'},
-  connect:{hit:DESK_HIT.connect,tag:[272,114],name:'Kết nối',object:'Điện thoại'},
-  mood:{hit:DESK_HIT.mood,tag:[335,75],name:'Tâm trạng',object:'Tách cà phê'},
+  growth:{hit:DESK_HIT.growth,tag:[228,304],name:'Học',object:'Thẻ ôn'},
+  connect:{hit:DESK_HIT.connect,tag:[224,114],name:'Kết nối',object:'Điện thoại'},
+  mood:{hit:DESK_HIT.mood,tag:[322,112],name:'Tâm trạng',object:'Tách cà phê'},
   money:{hit:DESK_HIT.money,tag:[62,214],name:'Tiền',object:'Ví'},
   care:{hit:DESK_HIT.care,tag:[193,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
   notes:{hit:DESK_HIT.notes,tag:[306,226],name:'Ghi chép',object:'Cuốn sổ'},
-  home:{hit:DESK_HIT.home,tag:[78,304],name:'Nhà ở',object:'Chùm chìa khoá'},
-  travel:{hit:DESK_HIT.travel,tag:[168,300],name:'Đi lại',object:'Vé gửi xe'},
-  fixes:{hit:DESK_HIT.fixes,tag:[292,304],name:'Gỡ rối',object:'Tua vít'},
+  home:{hit:DESK_HIT.home,tag:[54,304],name:'Nhà ở',object:'Chùm chìa khoá'},
+  travel:{hit:DESK_HIT.travel,tag:[142,300],name:'Đi lại',object:'Vé gửi xe'},
+  fixes:{hit:DESK_HIT.fixes,tag:[324,304],name:'Gỡ rối',object:'Tua vít'},
 };
 export const DESK_KEYS=Object.keys(SPOTS);
 /** Tên ngắn của một góc như nhãn trên mặt bàn (Tiền, Học, Nhà ở…). */
@@ -83,7 +84,7 @@ const Planner=({day,date}:{day:string;date:DeskDate|null})=>{
 /** Thẻ ôn từ vựng xâu chung một khoen ở góc nên xoè quanh khoen; thẻ trên cùng có dòng kẻ, ghi từ mới và nghĩa. */
 const Cards=()=>{
   const card=<rect width="58" height="36" rx="3"/>;
-  return <g transform="translate(170 30)">
+  return <g transform="translate(209.56 239.03) scale(.94)">
     <Shade><g transform="rotate(16 5 5)">{card}</g><g transform="rotate(8 5 5)">{card}</g>{card}</Shade>
     <g transform="rotate(16 5 5)"><rect width="58" height="36" rx="3" fill="#ffd66b"/></g>
     <g transform="rotate(8 5 5)"><rect width="58" height="36" rx="3" fill="#ffad5c"/></g>
@@ -95,7 +96,7 @@ const Cards=()=>{
   </g>;
 };
 /** Điện thoại đặt ngửa đang mở một cuộc trò chuyện: tên và ảnh đại diện ở đầu màn hình, tin nhận nền trắng, ảnh và tin gửi nền xanh, thả tim, bạn đang gõ, ô nhập. */
-const Phone=()=><g transform="translate(250 22)">
+const Phone=()=><g transform="translate(201.5 22)">
   <Shade><rect width="36" height="72" rx="8.4"/></Shade>
   <rect x="-.9" y="15" width="2" height="6" rx=".8" fill="#3a4050"/><rect x="-.9" y="24" width="2" height="10" rx=".8" fill="#3a4050"/><rect x="34.9" y="20" width="2" height="12" rx=".8" fill="#3a4050"/>
   <rect width="36" height="72" rx="8.4" fill="#20242e"/><rect x="2.6" y="2.6" width="30.8" height="66.8" rx="6.2" fill="#e9effa"/>
@@ -189,7 +190,7 @@ const Keys=()=>{
   const steelAt='translate(15.6 23.7) rotate(24)',brassAt='translate(24.6 25.7) rotate(-14) scale(.9)',houseAt='translate(41.5 15.5) rotate(-38)';
   const steel=<><path d="M-5 -4.5 H5 a3.5 3.5 0 0 1 3.5 3.5 V7 c0 2.6 -2.2 4.2 -4.6 5 l-.4 1.5 h-7 l-.4 -1.5 c-2.4 -.8 -4.6 -2.4 -4.6 -5 V-1 a3.5 3.5 0 0 1 3.5 -3.5 Z"/><path d={BLADE}/></>;
   const brass=<><path d="M0 -3 a7.4 7.4 0 0 1 4.2 13.5 l-.7 2.2 h-7 l-.7 -2.2 A7.4 7.4 0 0 1 0 -3 Z"/><g transform="translate(0 -.8)"><path d={BLADE}/></g></>;
-  return <g transform="translate(42 227)">
+  return <g transform="translate(23.45 228.7) scale(.95)">
     <Shade x={1.2} y={2}><g transform={houseAt}><path d={HOUSE}/></g><g transform={brassAt}>{brass}</g><g transform={steelAt}>{steel}</g><circle cx="22" cy="16" r="10" fill="none" strokeWidth="2.4"/></Shade>
     <g transform={houseAt}><path d={HOUSE} fill="#ff8a5b"/><path d="M0 -5 L11.5 5.5 V8.4 L0 -2 L-11.5 8.4 V5.5 Z" fill="#e9653c"/>
       <rect x="-3.4" y="11" width="6.8" height="11.5" rx="1.2" fill="#fff4ea"/><rect x="4.6" y="10.6" width="4.4" height="4.4" rx=".8" fill="#fff4ea"/><circle r="1.8" className="dk-hole"/></g>
@@ -204,7 +205,7 @@ const Keys=()=>{
 const Ticket=()=>{
   const turn='translate(0 13) rotate(-7 27 17)',keyAt='translate(66 10) rotate(16 8 9)';
   const head=<path d="M4 0 H16 a4 4 0 0 1 4 4 V11 c0 5 -4.5 8 -10 8 s-10 -3 -10 -8 V4 a4 4 0 0 1 4 -4 Z"/>,blade=<path d="M7.6 17 H12.4 V40 L10 44 L7.6 41 Z"/>;
-  return <g transform="translate(126 232)">
+  return <g transform="translate(100 232)">
     <Shade x={1.2} y={2}><g transform={turn}><rect width="54" height="34" rx="3"/></g><g transform={keyAt}>{blade}{head}</g></Shade>
     <g transform={turn}>
       <rect width="54" height="34" rx="3" fill="#eaf4ff"/><path d="M3 0 H51 a3 3 0 0 1 3 3 V10 H0 V3 a3 3 0 0 1 3 -3 Z" fill="#3a6fc4"/>
@@ -221,12 +222,12 @@ const Ticket=()=>{
 };
 const HANDLE='M8 6 C3.5 6 0 9.4 0 13.5 C0 17.6 3.5 21 8 21 H27 C30 21 31 19.4 33 18.6 C35 17.8 37 18.6 39.6 19.2 V7.8 C37 8.4 35 9.2 33 8.4 C31 7.6 30 6 27 6 Z';
 const TIP='M81 11.9 L86 10.7 H91 V16.3 H86 L81 15.1 Z';
-const SCREWS=[[64,37,25],[80,41,-20]] as const;
-/** Tua vít dẹt cán đỏ có rãnh chống trượt, thân thép; hai con vít nhìn từ trên và một con nằm nghiêng thấy ren. */
+const SCREWS=[[50,36,25],[66,39,-20]] as const;
+/** Tua vít dẹt cán đỏ có rãnh chống trượt, thân thép; hai con vít nhìn từ trên và một con nằm nghiêng thấy ren, gom dưới thân tua vít cho gọn. */
 const Tools=()=>{
-  const turn='translate(0 8) rotate(-14 46 16)',lyingAt='translate(97 31) rotate(58)';
+  const turn='translate(0 8) rotate(-14 46 16)',lyingAt='translate(84 28) rotate(58)';
   const lying=<path d="M-4.2 0 H4.2 L3.4 2.4 H1.8 V11 L0 14.4 L-1.8 11 V2.4 H-3.4 Z"/>;
-  return <g transform="translate(234 246)">
+  return <g transform="translate(278 246)">
     <Shade x={1.4} y={2.4}><g transform={turn}><path d={HANDLE}/><rect x="39.6" y="10.4" width="4.4" height="6.2" rx="1"/><rect x="43.6" y="11.9" width="38" height="3.2" rx="1"/><path d={TIP}/></g>{SCREWS.map(([x,y])=><circle key={x} cx={x} cy={y} r="4.6"/>)}<g transform={lyingAt}>{lying}</g></Shade>
     <g transform={turn}><rect x="43.6" y="11.9" width="38" height="3.2" rx="1" fill="#c5cbd6"/><path d={TIP} fill="#8f97a8"/><rect x="39.6" y="10.4" width="4.4" height="6.2" rx="1" fill="#aeb5c2"/>
       <path d={HANDLE} fill="#e2513d"/><rect x="8" y="8.2" width="19" height="1.6" rx=".8" fill="#f58a72"/><rect x="8" y="12.7" width="20" height="1.6" rx=".8" fill="#bb3a27"/><rect x="8" y="17" width="19" height="1.6" rx=".8" fill="#bb3a27"/></g>
@@ -235,9 +236,8 @@ const Tools=()=>{
   </g>;
 };
 /** Góc Tâm trạng: tách cà phê sữa trên đĩa lót, nhìn từ trên, quai ở bên phải, mặt cà phê có hình trái tim; một chỗ dừng lại
- *  gọi tên cảm xúc hay nghỉ một nhịp. Tách nằm ở góc trên bên phải, nhãn ngay dưới đĩa và cao hơn nhãn Kết nối (kể cả số đỏ trên nhãn đó)
- *  để hai nhãn không chạm nhau. */
-const Coffee=()=><g transform="translate(312.6 14.6) scale(.83)">
+ *  gọi tên cảm xúc hay nghỉ một nhịp. Tách to bằng các món khác, nằm cuối hàng trên, nhãn ngang hàng nhãn Nhịp ngày và Kết nối. */
+const Coffee=()=><g transform="translate(295 39)">
   <Shade><circle cx="27" cy="27" r="26.6"/></Shade>
   <circle cx="27" cy="27" r="26.6" fill="#f4f6fb"/><circle cx="27" cy="27" r="21.6" fill="none" stroke="#e0e4ee" strokeWidth="1.4"/>
   <Shade x={1} y={1.7} o={.12}><circle cx="27" cy="27" r="18.8"/><rect x="43" y="24.4" width="13.6" height="5.2" rx="2.4"/></Shade>

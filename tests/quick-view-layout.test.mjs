@@ -580,7 +580,7 @@ test('Tách cà phê là góc Tâm trạng: tách khỏi Ghi chép trong Xem nha
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual([...ids].sort(), APP_LIBRARY_GROUPS.flatMap(group => group.ids).sort());
   // Trên bàn: nhãn Tâm trạng, đồ vật là tách cà phê; tách chỉ vẽ khi góc đang hiện (ẩn góc thì cất tách khỏi bàn).
-  assert.match(desk, /mood:\{hit:DESK_HIT\.mood,tag:\[335,75\],name:'Tâm trạng',object:'Tách cà phê'\},/);
+  assert.match(desk, /mood:\{hit:DESK_HIT\.mood,tag:\[322,112\],name:'Tâm trạng',object:'Tách cà phê'\},/);
   assert.match(desk, /case 'mood':return <Coffee\/>;/);
   assert.equal((desk.match(/<Coffee\/>/g) || []).length, 1);
   // Vòng thao tác: mở Tâm trạng, hai tác vụ nhanh có sẵn của ứng dụng, Cả góc; phiếu không nhắc phải ghi mỗi ngày.
