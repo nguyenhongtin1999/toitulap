@@ -6,43 +6,46 @@ import { checkLifeChange, LIFE_SPACES } from '../lib/life-spaces.ts';
 import { LIFE_BOOK_LABELS } from '../lib/life-backup.ts';
 import { DESK_HIT, DESK_RING, DESK_VB, RING, ringLabelLines, ringLabelWidth, ringLayout } from '../lib/desk-ring.ts';
 import { MINI_APP_DIRECTORY } from '../content/mini-app-directory.ts';
-import { QUICK_CORNERS } from '../lib/quick-corners.ts';
+import { BOARD_CORNERS, DESK_ONLY_CORNERS, QUICK_CORNERS } from '../lib/quick-corners.ts';
 import { findAppQuickAction } from '../lib/app-quick-actions.ts';
 import { arrangeAreas, canMove, EMPTY_QUICK_LAYOUT, isDefaultLayout, moveArea, quickLayoutChange, readQuickLayout, toggleHidden, togglePin } from '../lib/quick-layout.ts';
 
 // Xem nhanh, đợt 3: tuỳ chỉnh Các góc sống, tải riêng khỏi gói chính, tự cập nhật.
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const KEYS = QUICK_CORNERS.map(corner => corner.key);
+// Tuỳ chỉnh bảng ghim, ẩn và xếp các góc có thẻ trong Tổng quan hôm nay (không có Tâm trạng, góc chỉ ở trên bàn).
+const KEYS = BOARD_CORNERS.map(corner => corner.key);
 const view = layout => arrangeAreas(layout, KEYS).map(row => (row.pinned ? '*' : '') + row.key + (row.hidden ? '-' : '')).join(' ');
 
 test('every life corner has a short stable key', () => {
-  assert.deepEqual(KEYS, ['day', 'money', 'home', 'care', 'notes', 'mood', 'growth', 'travel', 'fixes', 'connect']);
-  assert.ok(KEYS.every(key => /^[a-z]{2,16}$/.test(key)));
+  assert.deepEqual(QUICK_CORNERS.map(corner => corner.key), ['day', 'money', 'home', 'care', 'notes', 'mood', 'growth', 'travel', 'fixes', 'connect']);
+  assert.ok(QUICK_CORNERS.every(corner => /^[a-z]{2,16}$/.test(corner.key)));
+  assert.deepEqual(KEYS, ['day', 'money', 'home', 'care', 'notes', 'growth', 'travel', 'fixes', 'connect']);
+  assert.deepEqual(DESK_ONLY_CORNERS.map(corner => corner.key), ['mood']);
 });
 
 test('pinned corners come first, then the rest, each in the order you set', () => {
   assert.equal(view(EMPTY_QUICK_LAYOUT), KEYS.join(' '));
   let layout = togglePin(EMPTY_QUICK_LAYOUT, KEYS, 'travel');
-  assert.equal(view(layout), '*travel day money home care notes mood growth fixes connect');
+  assert.equal(view(layout), '*travel day money home care notes growth fixes connect');
   layout = togglePin(layout, KEYS, 'money');
-  assert.equal(view(layout), '*travel *money day home care notes mood growth fixes connect', 'ghim thêm thì xếp sau các góc đã ghim');
+  assert.equal(view(layout), '*travel *money day home care notes growth fixes connect', 'ghim thêm thì xếp sau các góc đã ghim');
   layout = moveArea(layout, KEYS, 'money', -1);
-  assert.equal(view(layout), '*money *travel day home care notes mood growth fixes connect');
+  assert.equal(view(layout), '*money *travel day home care notes growth fixes connect');
   const rows = arrangeAreas(layout, KEYS);
   assert.equal(canMove(rows, 'day', -1), false, 'góc chưa ghim không vượt lên trên góc đã ghim');
   assert.equal(canMove(rows, 'travel', 1), false);
   assert.equal(moveArea(layout, KEYS, 'day', -1), layout);
   layout = togglePin(layout, KEYS, 'money');
-  assert.equal(view(layout), '*travel money day home care notes mood growth fixes connect', 'bỏ ghim thì đứng đầu các góc còn lại');
+  assert.equal(view(layout), '*travel money day home care notes growth fixes connect', 'bỏ ghim thì đứng đầu các góc còn lại');
 });
 
 test('hiding unpins a corner, pinning shows it again, and the default stores nothing', () => {
   let layout = togglePin(EMPTY_QUICK_LAYOUT, KEYS, 'care');
   layout = toggleHidden(layout, KEYS, 'care');
-  assert.equal(view(layout), 'care- day money home notes mood growth travel fixes connect');
+  assert.equal(view(layout), 'care- day money home notes growth travel fixes connect');
   assert.deepEqual(layout.pinned, []);
   layout = togglePin(layout, KEYS, 'care');
-  assert.equal(view(layout), '*care day money home notes mood growth travel fixes connect');
+  assert.equal(view(layout), '*care day money home notes growth travel fixes connect');
   layout = toggleHidden(toggleHidden(EMPTY_QUICK_LAYOUT, KEYS, 'fixes'), KEYS, 'fixes');
   assert.ok(isDefaultLayout(layout));
   assert.deepEqual(quickLayoutChange(layout), { id: 'layout', deleted: true });
@@ -62,7 +65,7 @@ test('the saved layout passes the same rule on the device and the server, and od
   assert.deepEqual(checkLifeChange('quickview', { id: 'layout', kind: 'layout', day: null, data: { order: ['day', 'day', 'Bad', 3], pinned: [], hidden: [] } }).change.data, { order: ['day'], pinned: [], hidden: [] });
   // Góc không còn trong app bị bỏ qua; góc mới thêm sau này đứng cuối theo thứ tự của app.
   const old = readQuickLayout([{ id: 'layout', kind: 'layout', day: null, data: { order: ['connect', 'gone'], pinned: ['gone', 'fixes'], hidden: ['gone'] } }]);
-  assert.equal(view(old), '*fixes connect day money home care notes mood growth travel');
+  assert.equal(view(old), '*fixes connect day money home care notes growth travel');
   assert.deepEqual(readQuickLayout([{ id: 'layout', kind: 'layout', day: null, data: { order: 'x' } }]), EMPTY_QUICK_LAYOUT);
 });
 
@@ -76,9 +79,15 @@ test('Xem nhanh shows corners in your order, with a pin mark, and a way back whe
   assert.match(page, /Đang ẩn \{hiddenCount\} góc\. Chạm Tuỳ chỉnh để hiện lại\./);
   assert.match(page, /\{area\.pinned&&<Pin size=\{14\} strokeWidth=\{2\.4\} aria-hidden="true"\/>\}/);
   assert.match(desk, /\{area\.pinned&&<Pin size=\{11\} strokeWidth=\{2\.6\} aria-hidden="true"\/>\}/);
-  // Lưới và mặt bàn theo cùng thứ tự ghim và sắp xếp.
-  assert.match(page, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
+  // Lưới và mặt bàn theo cùng thứ tự ghim và sắp xếp; mặt bàn bày thêm tách cà phê Tâm trạng, luôn hiện,
+  // không có thẻ trong lưới và không có dòng trong Tuỳ chỉnh bảng.
+  assert.match(page, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(\(\{key,pinned\}\)=>toArea\(key,pinned\)\);/);
+  assert.match(page, /const deskAreas:DeskArea\[\]=\[\.\.\.areas,\.\.\.DESK_ONLY_CORNERS\.map\(corner=>toArea\(corner\.key,false\)\)\];/);
   assert.match(page, /\{areas\.length>0\?<ul className="qv-tiles">\{areas\.map\(area=>/);
+  assert.match(page, /<QuickDesk areas=\{deskAreas\} /);
+  assert.match(page, /const peekArea=peek\?deskAreas\.find\(area=>area\.key===peek\):undefined,/);
+  assert.match(page, /<QuickViewCustomize areas=\{AREA_KEYS\.map\(key=>/);
+  assert.match(page, /const AREA_KEYS=BOARD_CORNERS\.map\(corner=>corner\.key\);/);
   // Hộp thoại: nút ghim có trạng thái, mũi tên có tên rõ, công tắc hiện/ẩn, lưu vào tài khoản theo cách chung của app.
   assert.match(custom, /aria-pressed=\{row\.pinned\} aria-label=\{`Ghim \$\{area\.title\} lên đầu`\}/);
   assert.match(custom, /aria-label=\{`Đưa \$\{area\.title\} lên`\} disabled=\{!canMove\(rows,row\.key,-1\)\}/);
@@ -579,7 +588,7 @@ test('Tách cà phê là góc Tâm trạng: tách khỏi Ghi chép trong Xem nha
   const ids = QUICK_CORNERS.flatMap(item => item.ids);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual([...ids].sort(), APP_LIBRARY_GROUPS.flatMap(group => group.ids).sort());
-  // Trên bàn: nhãn Tâm trạng, đồ vật là tách cà phê; tách chỉ vẽ khi góc đang hiện (ẩn góc thì cất tách khỏi bàn).
+  // Trên bàn: nhãn Tâm trạng, đồ vật là tách cà phê, luôn nằm trên bàn.
   assert.match(desk, /mood:\{hit:DESK_HIT\.mood,tag:\[323,214\],name:'Tâm trạng',object:'Tách cà phê'\},/);
   assert.match(desk, /case 'mood':return <Coffee\/>;/);
   assert.equal((desk.match(/<Coffee\/>/g) || []).length, 1);
@@ -591,9 +600,11 @@ test('Tách cà phê là góc Tâm trạng: tách khỏi Ghi chép trong Xem nha
   assert.match(page, /'mood:feelings':SmilePlus,'mood:relax':Coffee,/);
   assert.match(page, /mood:\{icon:Smile,colors:\['#F2B275','#C9774A'\]\},/);
   assert.match(page, /const SLIP_EMPTY:Record<string,string>=\{mood:'Góc này không có việc phải làm\. Ghé khi bạn muốn\.'\};/);
-  // Người đã lưu cách sắp xếp chín góc từ trước thấy góc Tâm trạng ở cuối, không mất ghim hay góc đã ẩn.
-  const saved = { order: ['connect', 'day', 'money', 'home', 'care', 'notes', 'growth', 'travel', 'fixes'], pinned: ['day'], hidden: ['fixes'] };
-  assert.equal(arrangeAreas(saved, KEYS).map(row => (row.pinned ? '*' : '') + row.key + (row.hidden ? '-' : '')).join(' '), '*day connect money home care notes growth travel fixes- mood');
+  // Tổng quan hôm nay và Tuỳ chỉnh bảng không có Tâm trạng: cách sắp xếp đã lưu (kể cả bản từng ghim hay ẩn Tâm trạng) chỉ xếp chín góc,
+  // không mất ghim hay góc đã ẩn; tách cà phê vẫn ở trên bàn.
+  assert.ok(!KEYS.includes('mood'));
+  const saved = { order: ['connect', 'day', 'money', 'home', 'care', 'notes', 'mood', 'growth', 'travel', 'fixes'], pinned: ['day', 'mood'], hidden: ['fixes', 'mood'] };
+  assert.equal(arrangeAreas(saved, KEYS).map(row => (row.pinned ? '*' : '') + row.key + (row.hidden ? '-' : '')).join(' '), '*day connect money home care notes growth travel fixes-');
 });
 
 test('Vùng chạm của các đồ vật không chồng lên nhau và không chạm nhãn của góc khác', () => {

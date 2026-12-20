@@ -23,7 +23,7 @@ import {appStorage,subscribeAppStorage} from '../lib/app-storage';
 import {CHECKLIST_KEY,emptyChecklists,validChecklistRecord} from '../lib/checklists.mjs';
 import {todayOverview} from '../lib/today-view.mjs';
 import {quickSummary,type QuickStat} from '../lib/quick-summary';
-import {QUICK_CORNERS} from '../lib/quick-corners';
+import {BOARD_CORNERS,DESK_ONLY_CORNERS,QUICK_CORNERS} from '../lib/quick-corners';
 import {ATTENTION_VISIBLE,areaLine,clockText,quickAttention,statLine,type AttentionItem} from '../lib/quick-attention';
 import {useQuickChanges,useQuickSources} from './quick-view-sources';
 import {isPlayEdition} from '../lib/store-edition';
@@ -84,7 +84,8 @@ const dayMonth=(at:number)=>{const parts=VN_DAY.formatToParts(at),pick=(type:str
 const SLIP_EMPTY:Record<string,string>={mood:'Góc này không có việc phải làm. Ghé khi bạn muốn.'};
 /** Số việc in trên phiếu; việc còn lại xem trong Cả góc. */
 const PEEK_ROWS=3;
-const AREA_KEYS=QUICK_CORNERS.map(corner=>corner.key);
+/** Các góc có thẻ trong Tổng quan hôm nay và có dòng trong Tuỳ chỉnh bảng; tách cà phê Tâm trạng chỉ ở trên bàn. */
+const AREA_KEYS=BOARD_CORNERS.map(corner=>corner.key);
 /** Thời tiết cũ hơn mức này thì tự tải lại khi quay lại app. */
 const WEATHER_FRESH_MS=30*60_000;
 /** Nên làm tiếp: như một thẻ thông báo, mốc ở trên, tên việc, rồi nguồn. Việc thì có Xong và Để mai ngay tại đây; lời nhắc, checklist và mốc
@@ -252,12 +253,15 @@ export function TodayView(props:Props) {
   // Mặt bàn: mỗi góc là một đồ vật. Số đỏ là số mục cần để ý của góc; món có việc quá hạn hoặc trong hôm nay hơi phát sáng.
   const cornerItems=(key:string)=>{const ids=(groupByKey.get(key)?.ids??[]) as readonly string[];return attention.filter(item=>ids.includes(item.app));};
   const cornerState=(key:string):CornerState=>{const items=cornerItems(key);return items.some(item=>item.days<0)?'late':items.some(item=>item.days===0)?'now':items.length?'soon':'calm';};
-  const areas:DeskArea[]=arranged.filter(area=>!area.hidden).map(({key,pinned})=>{
+  const toArea=(key:string,pinned:boolean):DeskArea=>{
     const group=groupByKey.get(key)!,items=cornerItems(key);
     return {key,title:group.title,pinned,count:items.length,hot:items.some(item=>item.days<=0),line:!ready?'Đang mở dữ liệu':areaLine(group.ids as readonly string[],stats,group.note)};
-  });
+  };
+  // Thẻ của Tổng quan hôm nay: các góc đang hiện, theo cách ghim và sắp xếp. Mặt bàn bày thêm tách cà phê Tâm trạng, luôn ở trên bàn.
+  const areas:DeskArea[]=arranged.filter(area=>!area.hidden).map(({key,pinned})=>toArea(key,pinned));
+  const deskAreas:DeskArea[]=[...areas,...DESK_ONLY_CORNERS.map(corner=>toArea(corner.key,false))];
   const open=corner?groupByKey.get(corner):undefined,openIds=(open?.ids??[]) as readonly string[];
-  const peekArea=peek?areas.find(area=>area.key===peek):undefined,peekItems=peekArea?cornerItems(peekArea.key):[];
+  const peekArea=peek?deskAreas.find(area=>area.key===peek):undefined,peekItems=peekArea?cornerItems(peekArea.key):[];
   const ringPlan=peekArea?DESK_RING[peekArea.key]:undefined,peekMain=((isPlayEdition()&&ringPlan?.play)||ringPlan?.main)?.map(id=>apps.get(id)).find(app=>!!app);
   // Vòng thao tác (Mẫu 62.2.11): mở ứng dụng chính, các việc làm ngay có trong máy, Cả góc.
   const ringButtons:DeskRingButton[]=peekArea&&ringPlan?[
@@ -311,7 +315,7 @@ export function TodayView(props:Props) {
       <section className="qv-room" data-wall={wallLook.style} data-peek={peekArea?'':undefined} aria-label="Hôm nay">
         <QuickWall look={wallLook} tet={tetOn} data={wallData} onCustomize={()=>setWallEditing(true)}/>
         <div className="qv-sill" aria-hidden="true"/>
-        <QuickDesk areas={areas} day={dayOfMonth} today={today} ready={ready} play={isPlayEdition()} open={peek} ring={peekArea?{label:`Thao tác cho góc ${peekArea.title}`,buttons:ringButtons}:undefined} onOpen={key=>setPeek(current=>current===key?null:key)}/>
+        <QuickDesk areas={deskAreas} day={dayOfMonth} today={today} ready={ready} play={isPlayEdition()} open={peek} ring={peekArea?{label:`Thao tác cho góc ${peekArea.title}`,buttons:ringButtons}:undefined} onOpen={key=>setPeek(current=>current===key?null:key)}/>
       </section>
       {peekArea&&<DeskSlip key={peekArea.key} title={peekArea.title} printed={`${dayMonth(at)}, ${timeLabel(at)}`} onClose={closePeek}
         note={`${deskObject(peekArea.key,isPlayEdition())??peekArea.title} trên bàn, ${peekArea.line.charAt(0).toLocaleLowerCase('vi')+peekArea.line.slice(1)}`}
