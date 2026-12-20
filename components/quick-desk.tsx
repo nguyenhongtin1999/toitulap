@@ -18,9 +18,9 @@ const VB={x:0,y:0,w:382,h:320};
 type Box=readonly [number,number,number,number];
 /** Vùng chạm (x, y, rộng, cao) và tâm nhãn của từng góc, cùng đơn vị với hình. */
 const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string;object:string}>={
-  day:{hit:DESK_HIT.day,tag:[88,126],name:'Nhịp ngày',object:'Sổ kế hoạch'},
-  growth:{hit:DESK_HIT.growth,tag:[202,98],name:'Học',object:'Thẻ ôn'},
-  connect:{hit:DESK_HIT.connect,tag:[284,112],name:'Kết nối',object:'Điện thoại'},
+  day:{hit:DESK_HIT.day,tag:[80,114],name:'Nhịp ngày',object:'Sổ kế hoạch'},
+  growth:{hit:DESK_HIT.growth,tag:[188,98],name:'Học',object:'Thẻ ôn'},
+  connect:{hit:DESK_HIT.connect,tag:[272,112],name:'Kết nối',object:'Điện thoại'},
   money:{hit:DESK_HIT.money,tag:[62,214],name:'Tiền',object:'Ví'},
   care:{hit:DESK_HIT.care,tag:[193,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
   notes:{hit:DESK_HIT.notes,tag:[306,214],name:'Ghi chép',object:'Cuốn sổ'},
@@ -35,46 +35,54 @@ export const deskName=(key:string):string|undefined=>SPOTS[key]?.name;
 export const deskObject=(key:string,play:boolean):string|undefined=>key==='care'&&play?'Hộp cơm':SPOTS[key]?.object;
 const pct=(value:number,size:number)=>`${(value/size*100).toFixed(3)}%`;
 
-const WEEK_SHORT=['T2','T3','T4','T5','T6','T7','CN'];
-/** Hôm nay để vẽ lịch và hộp thuốc trên bàn: tháng và thứ (0 là Thứ hai). */
-type DeskDate={month:number;weekday:number};
+const WEEK_SHORT=['T2','T3','T4','T5','T6','T7','CN'],WEEKDAYS=['Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy','Chủ nhật'];
+/** Hôm nay để vẽ lịch và hộp thuốc trên bàn: ngày, tháng, thứ (0 là Thứ hai), ô của ngày mùng 1 và số ngày trong tháng. */
+type DeskDate={day:number;month:number;weekday:number;first:number;days:number};
 const deskDate=(today?:string):DeskDate|null=>{
   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(today??'');if(!m)return null;
-  return {month:Number(m[2]),weekday:(new Date(Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3]))).getUTCDay()+6)%7};
+  const year=Number(m[1]),month=Number(m[2]),day=Number(m[3]),weekday=(new Date(Date.UTC(year,month-1,day)).getUTCDay()+6)%7;
+  return {day,month,weekday,first:((weekday-day+1)%7+7)%7,days:new Date(Date.UTC(year,month,0)).getUTCDate()};
 };
 const r2=(value:number)=>Math.round(value*100)/100;
 /** Bóng đổ phẳng: một bản sao của hình, lệch về phía dưới bên phải vì ánh sáng tới từ góc trên bên trái. Hình truyền vào không tô màu, lấy màu bóng của nhóm. */
 const Shade=({x=1.6,y=2.6,o=.2,children}:{x?:number;y?:number;o?:number;children:ReactNode})=><g className="dk-cast" transform={`translate(${x} ${y})`} opacity={o}>{children}</g>;
 
-/** Sổ kế hoạch gáy lò xo mở hai trang: trang trái là giấy kẻ ngang, trang phải là tờ ngày (dải đỏ ghi tháng, số ngày, ba việc). */
-const Planner=({day,month}:{day:string;month?:number})=>{
-  const turn='translate(22 22) rotate(-4 66 46)';
+/** Sổ kế hoạch gáy lò xo mở hai trang: trang trái là lịch tháng có đánh dấu hôm nay, trang phải là tờ ngày (dải đỏ ghi thứ, số ngày, ba việc); mép phải có ba nhãn phân trang. */
+const Planner=({day,date}:{day:string;date:DeskDate|null})=>{
+  const turn='translate(20 22) rotate(-4 58 40)',first=date?.first??0;
+  const cell=(n:number)=>({x:r2(5+(first+n)%7*6.6),y:r2(19.6+Math.floor((first+n)/7)*5.6)});
+  const now=date?cell(date.day-1):null;
   return <g>
-    <Shade x={2} y={3.2}><g transform={turn}><rect x="-2" y="-2" width="136" height="96" rx="4"/></g></Shade>
+    <Shade x={2} y={3.2}><g transform={turn}><rect x="-2.5" y="-2.5" width="121" height="85" rx="5"/></g></Shade>
     <g transform={turn}>
-      <rect x="-2" y="-2" width="136" height="96" rx="4" fill="#3f4a68"/>
-      <rect y="1.4" width="64" height="90.6" rx="2" fill="#d5d9e4"/><rect x="68" y="1.4" width="64" height="90.6" rx="2" fill="#d5d9e4"/>
-      <rect width="64" height="90.6" rx="2" fill="#fff"/><rect x="68" width="64" height="90.6" rx="2" fill="#fff"/>
-      <rect x="57" width="7" height="90.6" fill="#eef0f6"/><rect x="68" width="7" height="90.6" fill="#eef0f6"/>
-      {Array.from({length:9},(_,n)=><path key={n} d={`M5 ${r2(16+n*8.4)} H53`} stroke="#d6dbe7" strokeWidth="1.3" strokeLinecap="round"/>)}
-      <path d="M11.5 3 V88" stroke="#f5b5b0" strokeWidth="1"/>
-      <path d="M70 0 H130 a2 2 0 0 1 2 2 V15 H68 V2 a2 2 0 0 1 2 -2 Z" fill="#e2533f"/>
-      {month?<text x="100" y="10.8" className="dk-month">Tháng {month}</text>:null}
-      <text x="100" y="44" className="dk-day">{day}</text>
-      {[57,68,79].map((y,n)=><g key={y}>
-        <rect x="78" y={y-3.2} width="6.4" height="6.4" rx="1.5" fill={n===0?'#3c55f5':'#fff'} stroke={n===0?'#3c55f5':'#6b7385'} strokeWidth="1.2"/>
-        {n===0&&<path d={`M79.5 ${y} l1.5 1.6 l2.6 -3.2`} fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>}
-        <path d={`M89 ${y} H${n===1?113:124}`} stroke="#d6dbe7" strokeWidth="1.7" strokeLinecap="round"/></g>)}
-      {Array.from({length:11},(_,n)=>{const y=r2(5+n*8.06);return <g key={n}>
-        <rect x="58.5" y={r2(y-1.7)} width="3" height="3.4" rx="1.3" fill="#bfc5d2"/><rect x="70.5" y={r2(y-1.7)} width="3" height="3.4" rx="1.3" fill="#bfc5d2"/>
-        <rect x="60.2" y={r2(y-1.5)} width="11.6" height="3" rx="1.5" fill="none" stroke="#6b7385" strokeWidth="1.5"/></g>;})}
+      <rect x="-2.5" y="-2.5" width="121" height="85" rx="5" fill="#4656cf"/>
+      {['#ff8a5b','#ffcf3f','#3fd9a4'].map((c,n)=><rect key={c} x="112" y={13+n*12} width="10" height="8.4" rx="2" fill={c}/>)}
+      <rect y="1.4" width="56" height="80" rx="2" fill="#d5d9e4"/><rect x="60" y="1.4" width="56" height="80" rx="2" fill="#d5d9e4"/>
+      <rect width="56" height="80" rx="2" fill="#fff"/><rect x="60" width="56" height="80" rx="2" fill="#fff"/>
+      <rect x="50.5" width="5.5" height="80" fill="#eef0f6"/><rect x="60" width="5.5" height="80" fill="#eef0f6"/>
+      {date&&<text x="5" y="11.4" className="dk-cal">Tháng {date.month}</text>}
+      {WEEK_SHORT.map((name,n)=><rect key={name} x={r2(5+n*6.6)} y="14.4" width="4.6" height="1.5" rx=".75" fill={n===6?'#e2533f':'#aab1c0'}/>)}
+      {Array.from({length:date?.days??30},(_,n)=>{const {x,y}=cell(n),past=!!date&&n+1<date.day,sunday=(first+n)%7===6;
+        return <rect key={n} x={x} y={y} width="4.6" height="3.5" rx="1" fill={sunday?(past?'#f8dcd8':'#f1b3ab'):past?'#e4e7ef':'#c3c9d6'}/>;})}
+      {now&&<><rect x={r2(now.x-1.1)} y={r2(now.y-1.1)} width="6.8" height="5.7" rx="1.8" fill="#e2533f"/><circle cx={r2(now.x+2.3)} cy={r2(now.y+1.75)} r="1" fill="#fff"/></>}
+      {[60,66.5,73].map((y,n)=><path key={y} d={`M5 ${y} H${n===2?34:47}`} stroke="#d6dbe7" strokeWidth="1.5" strokeLinecap="round"/>)}
+      <path d="M62 0 H114 a2 2 0 0 1 2 2 V13 H60 V2 a2 2 0 0 1 2 -2 Z" fill="#e2533f"/>
+      {date&&<text x="88" y="9.3" className="dk-wd">{WEEKDAYS[date.weekday]}</text>}
+      <text x="88" y="37.4" className="dk-day">{day}</text>
+      {[49,59.5,70].map((y,n)=><g key={y}>
+        <rect x="68" y={y-2.9} width="5.8" height="5.8" rx="1.4" fill={n===0?'#3c55f5':'#fff'} stroke={n===0?'#3c55f5':'#6b7385'} strokeWidth="1.1"/>
+        {n===0&&<path d={`M69.3 ${y} l1.4 1.5 l2.4 -3`} fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round"/>}
+        <path d={`M78 ${y} H${n===1?98:108}`} stroke="#d6dbe7" strokeWidth="1.6" strokeLinecap="round"/></g>)}
+      {Array.from({length:9},(_,n)=>{const y=r2(5+n*8.75);return <g key={n}>
+        <rect x="51.6" y={r2(y-1.6)} width="2.8" height="3.2" rx="1.2" fill="#bfc5d2"/><rect x="61.6" y={r2(y-1.6)} width="2.8" height="3.2" rx="1.2" fill="#bfc5d2"/>
+        <rect x="52.8" y={r2(y-1.4)} width="10.4" height="2.8" rx="1.4" fill="none" stroke="#7b8394" strokeWidth="1.4"/></g>;})}
     </g>
   </g>;
 };
 /** Thẻ ôn từ vựng xâu chung một khoen ở góc nên xoè quanh khoen; thẻ trên cùng có dòng kẻ, ghi từ mới và nghĩa. */
 const Cards=()=>{
   const card=<rect width="58" height="36" rx="3"/>;
-  return <g transform="translate(184 30)">
+  return <g transform="translate(170 30)">
     <Shade><g transform="rotate(16 5 5)">{card}</g><g transform="rotate(8 5 5)">{card}</g>{card}</Shade>
     <g transform="rotate(16 5 5)"><rect width="58" height="36" rx="3" fill="#ffd66b"/></g>
     <g transform="rotate(8 5 5)"><rect width="58" height="36" rx="3" fill="#ffad5c"/></g>
@@ -85,24 +93,33 @@ const Cards=()=>{
     <circle cx="5" cy="5" r="4.6" fill="none" stroke="#a9b0be" strokeWidth="1.7"/><path d="M.9 3.4 A4.6 4.6 0 0 1 6.6 .7" fill="none" stroke="#f1f3f7" strokeWidth="1.1" strokeLinecap="round"/>
   </g>;
 };
-/** Điện thoại đặt ngửa, màn hình xanh đang mở tin nhắn; có tai thỏ, hai nút âm lượng và nút nguồn ở cạnh. */
-const Phone=()=><g transform="translate(262 22)">
+/** Điện thoại đặt ngửa đang mở một cuộc trò chuyện: tên và ảnh đại diện ở đầu màn hình, tin nhận nền trắng, ảnh và tin gửi nền xanh, thả tim, bạn đang gõ, ô nhập. */
+const Phone=()=><g transform="translate(250 22)">
   <Shade><rect width="36" height="72" rx="8.4"/></Shade>
   <rect x="-.9" y="15" width="2" height="6" rx=".8" fill="#3a4050"/><rect x="-.9" y="24" width="2" height="10" rx=".8" fill="#3a4050"/><rect x="34.9" y="20" width="2" height="12" rx=".8" fill="#3a4050"/>
-  <rect width="36" height="72" rx="8.4" fill="#20242e"/><rect x="2.6" y="2.6" width="30.8" height="66.8" rx="6.2" fill="#6fa8ff"/>
-  <rect x="13" y="4.8" width="10" height="3.2" rx="1.6" fill="#20242e"/>
-  <path d="M6 16.6 a3.6 3.6 0 0 1 3.6 -3.6 h12.8 a3.6 3.6 0 0 1 3.6 3.6 v2.8 a3.6 3.6 0 0 1 -3.6 3.6 h-13.6 l-2.8 1.6 Z" fill="#fff"/><path d="M9.6 16.9 H21.6 M9.6 19.8 H17.6" stroke="#b9c3d6" strokeWidth="1.3" strokeLinecap="round"/>
-  <path d="M30 30.4 a3.6 3.6 0 0 0 -3.6 -3.6 h-12.8 a3.6 3.6 0 0 0 -3.6 3.6 v2.8 a3.6 3.6 0 0 0 3.6 3.6 h13.6 l2.8 1.6 Z" fill="#dcebff"/><path d="M13.6 30.7 H25.6 M13.6 33.6 H21.6" stroke="#8fb0e6" strokeWidth="1.3" strokeLinecap="round"/>
-  <path d="M6 44.2 a3.6 3.6 0 0 1 3.6 -3.6 h8.8 a3.6 3.6 0 0 1 3.6 3.6 v1.4 a3.6 3.6 0 0 1 -3.6 3.6 h-9.6 l-2.8 1.6 Z" fill="#fff"/><path d="M9.6 44.9 H18" stroke="#b9c3d6" strokeWidth="1.3" strokeLinecap="round"/>
-  <rect x="5.6" y="58.4" width="20" height="5.6" rx="2.8" fill="#fff"/><circle cx="29" cy="61.2" r="2.8" fill="#fff"/><path d="M28 62.4 L30.4 61.2 L28 60 Z" fill="#3c6fe0"/>
-  <rect x="12.5" y="66.2" width="11" height="1.3" rx=".65" fill="#fff"/>
+  <rect width="36" height="72" rx="8.4" fill="#20242e"/><rect x="2.6" y="2.6" width="30.8" height="66.8" rx="6.2" fill="#e9effa"/>
+  <path d="M8.8 2.6 H27.2 a6.2 6.2 0 0 1 6.2 6.2 V19.2 H2.6 V8.8 a6.2 6.2 0 0 1 6.2 -6.2 Z" fill="#fff"/>
+  <rect x="13" y="4.6" width="10" height="3.2" rx="1.6" fill="#20242e"/>
+  <circle cx="8.6" cy="14.2" r="3.1" fill="#7c6bff"/><circle cx="8.6" cy="13.3" r="1.1" fill="#fff"/><path d="M6.5 16.5 a2.1 2 0 0 1 4.2 0 Z" fill="#fff"/><circle cx="11" cy="16.4" r="1.1" fill="#34c48f" stroke="#fff" strokeWidth=".5"/>
+  <rect x="13.6" y="11.8" width="11" height="2.2" rx="1.1" fill="#2b3142"/><rect x="13.6" y="15.2" width="6.4" height="1.5" rx=".75" fill="#9aa5ba"/>
+  <rect x="5.2" y="21.8" width="16.6" height="6.8" rx="3.4" fill="#fff"/><rect x="7.8" y="24.5" width="10.6" height="1.4" rx=".7" fill="#9aa5ba"/>
+  <rect x="13.4" y="30.6" width="17.4" height="13" rx="3.4" fill="#bfe1ff"/><circle cx="26.2" cy="34.4" r="2" fill="#ffd66b"/>
+  <path d="M13.4 40.4 L18.4 35.8 L22.2 39.6 L25 37.2 L30.8 41.4 a3.4 3.4 0 0 1 -3.4 2.2 H16.8 a3.4 3.4 0 0 1 -3.4 -3.2 Z" fill="#4fb287"/>
+  <circle cx="14" cy="43.4" r="2.5" fill="#fff"/><path d="M14 44.9 c-1.8 -1.2 -2.2 -2.6 -1.1 -3 c.5 -.2 .9 0 1.1 .5 c.2 -.5 .6 -.7 1.1 -.5 c1.1 .4 .7 1.8 -1.1 3 Z" fill="#ff4d6d"/>
+  <rect x="11.4" y="46.4" width="19.4" height="6.8" rx="3.4" fill="#3c7cf0"/><rect x="14.2" y="49.1" width="13" height="1.4" rx=".7" fill="#dbe8ff"/>
+  <rect x="5.2" y="55" width="10.6" height="5.6" rx="2.8" fill="#fff"/>{[8.2,10.5,12.8].map(x=><circle key={x} cx={x} cy="57.8" r=".85" fill="#9aa5ba"/>)}
+  <rect x="5" y="62.4" width="20.8" height="4.6" rx="2.3" fill="#fff"/><circle cx="29.2" cy="64.7" r="2.5" fill="#3c7cf0"/><path d="M28.3 65.8 L30.5 64.7 L28.3 63.6 Z" fill="#fff"/>
 </g>;
 const FLAP='M2 22 a8 8 0 0 1 8 -8 H68 a8 8 0 0 1 8 8 V33 Q39 42 2 33 Z';
 const COINS=[[93,25,9.5],[103,42,9],[89,51,8]] as const;
-/** Ví có nắp gập cài nút bấm, mép khâu chỉ; tờ tiền ló ra ở miệng ví và ba đồng xu bên cạnh. */
+/** Ba tờ tiền: [x, y, góc xoay, màu giấy, màu nét in, x của ô mệnh giá]. */
+const NOTES=[[8,7.4,-4,'#cfe0fb','#7fa3e0',11.4],[21,8,2.5,'#f9cfe0','#e08fb3',23.6],[29,9,-1.5,'#c9ecdc','#7cc4a6',33]] as const;
+/** Ví có nắp gập cài nút bấm, mép khâu chỉ; ba tờ tiền ló ra ở miệng ví và ba đồng xu bên cạnh. */
 const Wallet=()=><g transform="translate(22 134)">
   <Shade><rect x="2" y="14" width="74" height="48" rx="8"/>{COINS.map(([x,y,r])=><circle key={x} cx={x} cy={y} r={r}/>)}</Shade>
-  <g transform="rotate(-5 30 12)"><rect x="10" y="4" width="40" height="18" rx="1.6" fill="#c9ecdc"/><rect x="12.2" y="6.2" width="35.6" height="13.6" rx="1" fill="none" stroke="#8fd0b5" strokeWidth=".9"/></g>
+  <Shade x={.8} y={1.3} o={.14}>{NOTES.map(([x,y,turn])=><g key={x} transform={`rotate(${turn} ${x+22} ${y+10})`}><rect x={x} y={y} width="44" height="20" rx="1.6"/></g>)}</Shade>
+  {NOTES.map(([x,y,turn,fill,line,mark])=><g key={x} transform={`rotate(${turn} ${x+22} ${y+10})`}><rect x={x} y={y} width="44" height="20" rx="1.6" fill={fill}/><rect x={r2(x+1.5)} y={r2(y+1.5)} width="41" height="17" rx="1" fill="none" stroke={line} strokeWidth=".7"/>
+    <rect x={mark} y={r2(y+3.1)} width={x===21?4.4:7} height="1.7" rx=".85" fill={line}/>{x===29&&<circle cx="66.6" cy={r2(y+4.3)} r="1.5" fill="none" stroke={line} strokeWidth=".7"/>}</g>)}
   <rect x="2" y="14" width="74" height="48" rx="8" fill="#1b9690"/>
   <rect x="5.4" y="17.4" width="67.2" height="41.2" rx="5.2" fill="none" stroke="#9be6de" strokeWidth=".9" strokeDasharray="2.4 1.8"/>
   <path d={FLAP} fill="#27b6ae"/><path d="M2 33 Q39 42 76 33" fill="none" stroke="#147c76" strokeWidth="1.3"/>
@@ -205,7 +222,7 @@ const TIP='M81 11.9 L86 10.7 H91 V16.3 H86 L81 15.1 Z';
 const SCREWS=[[64,37,25],[80,41,-20]] as const;
 /** Tua vít dẹt cán đỏ có rãnh chống trượt, thân thép; hai con vít nhìn từ trên và một con nằm nghiêng thấy ren. */
 const Tools=()=>{
-  const turn='rotate(-14 46 16)',lyingAt='translate(97 31) rotate(58)';
+  const turn='translate(0 8) rotate(-14 46 16)',lyingAt='translate(97 31) rotate(58)';
   const lying=<path d="M-4.2 0 H4.2 L3.4 2.4 H1.8 V11 L0 14.4 L-1.8 11 V2.4 H-3.4 Z"/>;
   return <g transform="translate(234 246)">
     <Shade x={1.4} y={2.4}><g transform={turn}><path d={HANDLE}/><rect x="39.6" y="10.4" width="4.4" height="6.2" rx="1"/><rect x="43.6" y="11.9" width="38" height="3.2" rx="1"/><path d={TIP}/></g>{SCREWS.map(([x,y])=><circle key={x} cx={x} cy={y} r="4.6"/>)}<g transform={lyingAt}>{lying}</g></Shade>
@@ -216,7 +233,7 @@ const Tools=()=>{
   </g>;
 };
 /** Tách cà phê sữa trên đĩa lót, nhìn từ trên: quai ở bên phải, mặt cà phê có hình trái tim. Đồ trang trí, không phải một góc. */
-const Coffee=()=><g transform="translate(313 29)">
+const Coffee=()=><g transform="translate(303 29)">
   <Shade><circle cx="27" cy="27" r="26.6"/></Shade>
   <circle cx="27" cy="27" r="26.6" fill="#f4f6fb"/><circle cx="27" cy="27" r="21.6" fill="none" stroke="#e0e4ee" strokeWidth="1.4"/>
   <Shade x={1} y={1.7} o={.12}><circle cx="27" cy="27" r="18.8"/><rect x="43" y="24.4" width="13.6" height="5.2" rx="2.4"/></Shade>
@@ -224,23 +241,10 @@ const Coffee=()=><g transform="translate(313 29)">
   <circle cx="27" cy="27" r="15" fill="#7a4b2a"/><circle cx="27" cy="27" r="13.7" fill="none" stroke="#9b6b43" strokeWidth="1.3"/>
   <path d="M27 34.8 C19.4 29.9 18 23.8 22.3 22 C24.6 21.1 26.2 22.4 27 24.2 C27.8 22.4 29.4 21.1 31.7 22 C36 23.8 34.6 29.9 27 34.8 Z" fill="#e8d3b5"/><path d="M27 34.4 V37.4" stroke="#e8d3b5" strokeWidth="1.2" strokeLinecap="round"/>
 </g>;
-const VEINS=[[-16,12,7],[-32,15.5,9],[-48,13,9],[-64,7.5,8]] as const;
-/** Tán lá của chậu cây cạnh bàn vươn vào góc: lá lớn có gân giữa và gân bên, một lá nhỏ nằm dưới. */
-const Leaf=()=>{
-  const leaf=<path d="M0 0 C-23 -16 -27 -54 0 -88 C27 -54 23 -16 0 0 Z"/>;
-  const big='translate(394 334) rotate(-33)',small='translate(398 328) rotate(-74) scale(.62)';
-  return <g>
-    <Shade x={2.2} y={3.8} o={.18}><g transform={small}>{leaf}</g><g transform={big}>{leaf}</g></Shade>
-    <g transform={small}><g fill="#228a55">{leaf}</g><path d="M0 -2 V-84" stroke="#1a7446" strokeWidth="1.6" strokeLinecap="round"/></g>
-    <g transform={big}><g fill="#2fa86b">{leaf}</g><path d="M0 0 C-23 -16 -27 -54 0 -88 Z" fill="#289a61"/>
-      <path d="M0 -2 V-85" stroke="#1f8250" strokeWidth="1.5" strokeLinecap="round"/>
-      {VEINS.map(([y,w,up])=><path key={y} d={`M0 ${y} Q${r2(-w*.55)} ${r2(y-up*.25)} ${-w} ${y-up-2} M0 ${y} Q${r2(w*.55)} ${r2(y-up*.25)} ${w} ${y-up-2}`} fill="none" stroke="#1f8250" strokeWidth=".9" strokeLinecap="round"/>)}</g>
-  </g>;
-};
 
 function art(key:string,day:string,play:boolean,date:DeskDate|null):ReactNode {
   switch(key){
-    case 'day':return <Planner day={day} month={date?.month}/>;
+    case 'day':return <Planner day={day} date={date}/>;
     case 'growth':return <Cards/>;
     case 'connect':return <Phone/>;
     case 'money':return <Wallet/>;
@@ -273,7 +277,6 @@ export function QuickDesk({areas,day,today,ready,play,open=null,ring,onOpen}:{ar
         {shown.filter(area=>area.hot).map(area=>{const [x,y,w,h]=SPOTS[area.key]!.hit;return <ellipse key={area.key} className="dk-halo" cx={x+w/2} cy={y+(h-22)/2} rx={w/2+9} ry={(h-22)/2+10} fill={`url(#${halo})`}/>;})}
         <Coffee/>
         {shown.map(area=><g key={area.key} className="dk-obj">{art(area.key,day,play,date)}</g>)}
-        <Leaf/>
       </svg>
       {shown.map(area=>{
         const {hit:[x,y,w,h],tag:[tx,ty],name}=SPOTS[area.key]!;

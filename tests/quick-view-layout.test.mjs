@@ -149,7 +149,10 @@ test('Xem nhanh mặt bàn (mẫu 62.17): chín góc là chín đồ vật trong
   assert.match(desk, /<text x="26\.6" y="26\.4" className="dk-tk-no">0371<\/text>/);
   // Thẻ ôn từ vựng: thẻ trên cùng ghi từ mới và nghĩa, các thẻ xâu chung một khoen ở góc.
   assert.match(desk, /<text x="31" y="21\.6" className="dk-word">Hello<\/text><text x="31" y="28\.8" className="dk-mean">xin chào<\/text>/);
-  assert.match(desk, /weekday:\(new Date\(Date\.UTC\(Number\(m\[1\]\),Number\(m\[2\]\)-1,Number\(m\[3\]\)\)\)\.getUTCDay\(\)\+6\)%7/);
+  assert.match(desk, /weekday=\(new Date\(Date\.UTC\(year,month-1,day\)\)\.getUTCDay\(\)\+6\)%7;/);
+  // Ví có ba tờ tiền ló ra ở miệng ví; góc bàn không còn chiếc lá.
+  assert.match(desk, /const NOTES=\[\[8,7\.4,-4,'#cfe0fb','#7fa3e0',11\.4\],\[21,8,2\.5,'#f9cfe0','#e08fb3',23\.6\],\[29,9,-1\.5,'#c9ecdc','#7cc4a6',33\]\] as const;/);
+  assert.doesNotMatch(desk, /Leaf/);
   assert.match(desk, /WEEK_SHORT=\['T2','T3','T4','T5','T6','T7','CN'\]/);
   assert.match(page, /play=\{isPlayEdition\(\)\}/);
   // Mặt bàn cùng tỉ lệ với mẫu, nằm dưới bậu gỗ trong khung bo góc của căn phòng; chữ nhỏ không giãn chữ.

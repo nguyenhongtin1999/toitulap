@@ -7,7 +7,7 @@ export const DESK_VB = { w: 382, h: 320 } as const;
 export type DeskBox = readonly [number, number, number, number];
 /** Vùng chạm [x, y, rộng, cao] của từng đồ vật, kể cả nhãn tên bên dưới. */
 export const DESK_HIT: Record<string, DeskBox> = {
-  day: [14, 10, 148, 124], growth: [176, 22, 72, 88], connect: [250, 22, 62, 98],
+  day: [12, 12, 140, 116], growth: [160, 22, 74, 88], connect: [240, 22, 62, 98],
   money: [20, 136, 112, 86], care: [132, 136, 122, 70], notes: [262, 120, 108, 104],
   home: [40, 222, 72, 94], travel: [124, 226, 92, 88], fixes: [232, 240, 112, 76],
 };

@@ -486,8 +486,9 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 /* Bóng đổ phẳng là một bản sao của hình; quầng sáng của món có việc trễ hoặc trong hôm nay là dải màu. Không dùng bộ lọc để nét vẽ luôn sắc. */
 .qv-desk-art .dk-cast { fill:#3c2814;stroke:#3c2814;stroke-width:0; }
 .qv-desk-art .dk-hole { fill:color-mix(in srgb,var(--qv-grain) 62%,#3c2814); }
-.qv-desk-art .dk-day { fill:#1e222b;font-size:26px;font-weight:800;text-anchor:middle; }
-.qv-desk-art .dk-month { fill:#fff;font-size:7.4px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-day { fill:#1e222b;font-size:23px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-wd { fill:#fff;font-size:6.6px;font-weight:800;text-anchor:middle; }
+.qv-desk-art .dk-cal { fill:#4656cf;font-size:6.4px;font-weight:800; }
 .qv-desk-art .dk-coin { fill:#b87e12;font-weight:800;text-anchor:middle; }
 .qv-desk-art .dk-pill { fill:#2a2330;font-size:6px;font-weight:800;text-anchor:middle; }
 .qv-desk-art .dk-word { fill:#1f2533;font-size:10.5px;font-weight:800;text-anchor:middle; }
