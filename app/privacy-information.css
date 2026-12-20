@@ -20,4 +20,4 @@
 .account-deletion .deletion-actions{display:flex;gap:10px;flex-wrap:wrap}.account-deletion button{min-height:44px;padding:10px 14px;border:1px solid var(--glass-stroke);border-radius:13px;font-weight:700;background:var(--glass-high);color:var(--ink)}
 .account-deletion .deletion-destructive{background:#9e273d;color:#fff;border-color:#9e273d}.account-deletion button:disabled{opacity:.45;cursor:not-allowed}
 /* Liên kết email hỗ trợ: vùng chạm đủ 44px. */
-.privacy-operator dd a{display:inline-flex;align-items:center;min-height:44px}
+.privacy-operator dd a,.privacy-information li a{display:inline-flex;align-items:center;min-height:44px}

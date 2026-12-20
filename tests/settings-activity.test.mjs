@@ -64,7 +64,7 @@ test('vùng chạm đủ 44px: nút đầu trang, cả dòng công tắc, nút x
   assert.match(css, /\.personal-danger-button \{ display: flex; align-items: center; gap: 8px; min-height: 44px;/);
   const privacy = read('app/privacy-information.css');
   assert.match(privacy, /\.privacy-information nav a\{display:inline-flex;align-items:center;min-height:44px;/);
-  assert.match(privacy, /\.privacy-operator dd a\{display:inline-flex;align-items:center;min-height:44px\}/);
+  assert.match(privacy, /\.privacy-operator dd a,\.privacy-information li a\{display:inline-flex;align-items:center;min-height:44px\}/);
 });
 
 test('góp ý gửi được qua email soạn sẵn tới địa chỉ hỗ trợ, có sao chép; phiên bản trùng package.json', () => {
