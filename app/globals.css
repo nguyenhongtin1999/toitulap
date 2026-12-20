@@ -7367,7 +7367,7 @@ a.personal-row { color: inherit; text-decoration: none; }
 .personal-prose p { font-size: 12px; line-height: 1.8; color: var(--personal-muted); margin-top: 9px; }
 .personal-prose .personal-primary { margin-top: 17px; }
 .personal-permission { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.personal-permission span { font-size: 9px; color: var(--personal-accent); background: var(--personal-soft); padding: 4px 7px; border-radius: 7px; margin-left: auto; }
+.personal-permission span { font-size: 12px; color: var(--personal-accent); background: var(--personal-soft); padding: 4px 8px; border-radius: 8px; margin-left: auto; }
 .personal-storage { display: flex; align-items: center; flex-direction: column; padding: 25px 20px; border: 1px solid var(--personal-line); border-radius: 23px; background: var(--personal-surface); text-align: center; }
 .personal-storage > svg { color: var(--personal-accent); }
 .personal-storage > strong { font-size: 39px; letter-spacing: -1px; margin-top: 10px; }
@@ -7547,6 +7547,25 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .settings-directory .settings-footer > span { font-size: 12px; }
 .personal-menu[data-text-size="large"] .settings-directory .personal-row-copy strong { font-size: 18px; }
 .personal-menu :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
+/* Đợt 2: trang Khoá ứng dụng bằng mã, Trợ lý Cò Vàng; các dòng bật tắt nối nhau trong một nhóm. */
+.personal-group > :is(.personal-toggle-row, .personal-coach-lang, .personal-coach-voice) + :is(.personal-toggle-row, .personal-coach-voice) { border-top: 1px solid var(--personal-line); }
+.personal-lock-status { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--personal-line); border-radius: 16px; background: var(--personal-surface); }
+.personal-lock-status .personal-status-dot { width: 10px; height: 10px; flex: none; background: #8a948f; }
+.personal-lock-status.is-on .personal-status-dot { background: #2f9e62; }
+.personal-lock-status strong { display: block; font-size: 15px; }
+.personal-lock-status small { display: block; margin-top: 2px; color: var(--personal-muted); font-size: 13px; line-height: 1.45; }
+.personal-coach-lang { display: grid; gap: 10px; padding: 16px 18px; }
+.personal-coach-lang > span { font-size: 15px; font-weight: 600; }
+.personal-coach-lang > small { color: var(--personal-muted); font-size: 13px; line-height: 1.5; }
+.personal-seg { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; padding: 4px; border-radius: 14px; background: var(--personal-soft); }
+.personal-seg > button { min-height: 44px; border-radius: 11px; color: var(--personal-muted); font-size: 14px; font-weight: 650; }
+.personal-seg > button[aria-checked="true"] { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(37, 55, 82, .12); }
+.personal-seg > button:active { transform: none; }
+.personal-coach-voice { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; align-items: end; padding: 16px 18px; }
+.personal-coach-voice label { grid-column: 1 / -1; font-size: 15px; font-weight: 600; }
+.personal-coach-voice select { min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--personal-line); border-radius: 12px; background: var(--personal-soft); color: var(--ink); font: inherit; font-size: 15px; }
+.personal-coach-voice button { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--personal-line); border-radius: 12px; background: var(--personal-soft); color: var(--ink); font-size: 14px; font-weight: 650; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-seg > button[aria-checked="true"] { background: #3a4458; color: #f5f6fb; box-shadow: none; }
 /* Nút Quay lại và Đóng của Cài đặt và hoạt động: vùng chạm 44px. */
 .app-utility-menu .mini-app-header .round-icon-button { width: 44px; height: 44px; }
 .personal-menu[data-text-size="large"] .settings-directory .personal-row-copy small { font-size: 15px; }

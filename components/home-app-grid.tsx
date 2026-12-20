@@ -13,6 +13,8 @@ type GridProps = {
   apps:HomeApp[]; ids:string[]; ready:boolean; open:boolean;
   wallpaper:HomeWallpaperState; onWallpaperChange:(value:HomeWallpaperState)=>void; dark:boolean;
   onChange:(ids:string[])=>void; onOpenChange:(open:boolean)=>void;
+  /** Tab mở đầu khi phần sắp xếp được mở (từ Cài đặt có thể vào thẳng Hình nền). */
+  initialTab?:'apps'|'wallpaper';
   renderApp:(id:string)=>ReactNode; renderGlyph:(id:string, small?:boolean)=>ReactNode;
 };
 
@@ -46,7 +48,7 @@ export function HomeAppGrid(props:GridProps) {
   </>;
 }
 
-function HomeAppEditor({apps,ids,onChange,onOpenChange,renderGlyph,wallpaper,onWallpaperChange,dark}:GridProps) {
+function HomeAppEditor({apps,ids,onChange,onOpenChange,renderGlyph,wallpaper,onWallpaperChange,dark,initialTab}:GridProps) {
   const grid=useRef<HTMLDivElement>(null);
   const scroller=useRef<HTMLDivElement>(null);
   const dragFrame=useRef(0);
@@ -56,7 +58,7 @@ function HomeAppEditor({apps,ids,onChange,onOpenChange,renderGlyph,wallpaper,onW
   const [point,setPoint]=useState({x:0,y:0});
   const [query,setQuery]=useState('');
   const [announcement,setAnnouncement]=useState('');
-  const [tab,setTab]=useState<'apps'|'wallpaper'>('apps');
+  const [tab,setTab]=useState<'apps'|'wallpaper'>(initialTab??'apps');
   const [photoBusy,setPhotoBusy]=useState(false);
   const panelId=useId();
   const order=draft??ids;

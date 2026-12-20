@@ -52,7 +52,7 @@ test('mở trang con đưa con trỏ vào tiêu đề; quay lại về đúng d�
   assert.match(menu, /const remember = \(title: string\) => \{ lastRow\.current = \{ title, top: root\.current\?\.closest<HTMLElement>\("\.mini-app-scroll"\)\?\.scrollTop \?\? 0 \}; \};/);
   assert.match(menu, /scroller\?\.scrollTo\(\{ top: back\?\.top \?\? 0 \}\);/);
   assert.match(menu, /querySelector<HTMLElement>\(`\[data-row="\$\{CSS\.escape\(back\.title\)\}"\]`\)\?\.focus\(\{ preventScroll: true \}\)/);
-  assert.match(menu, /const heading = root\.current\?\.querySelector<HTMLElement>\("h1, h2, h3"\);/);
+  assert.match(menu, /const heading = anchor\?\.querySelector<HTMLElement>\("h1, h2, h3"\) \?\? anchor \?\? root\.current\?\.querySelector<HTMLElement>\("h1, h2, h3"\);/);
   assert.match(menu, /onClick=\{\(\) => \{ remember\(item\.title\); open\(\); \}\}/);
 });
 
@@ -82,4 +82,41 @@ test('xác nhận xoá nhận cả hai cách đặt dấu; câu hỏi về thôn
   assert.match(menu, /lời nhắc vừa tới giờ hiện ở Dynamic Island đầu màn hình/);
   assert.match(menu, /Loại thông báo, giờ yên lặng và nội dung trên màn khoá chỉnh trong Cài đặt thông báo/);
   assert.match(menu, /Mở Giao diện trong Cài đặt và hoạt động để chọn Sáng, Tối hoặc Tự động theo điện thoại/);
+});
+
+
+test('Đợt 2 phần 1: trang Khoá ứng dụng bằng mã dùng đúng luồng mã PIN; huỷ thì quay về Cài đặt', () => {
+  assert.match(menu, /"lock" \| "coach" \| "home"/);
+  assert.match(menu, /lock: "Khoá ứng dụng bằng mã", coach: "Trợ lý Cò Vàng", home: "Màn hình chính"/);
+  assert.match(menu, /onClick=\{onLock\}><LockKeyhole size=\{17\} aria-hidden="true" \/>\{lockEnabled \? "Khoá ngay" : "Đặt mã PIN"\}/);
+  assert.match(menu, /onClick=\{\(\) => onManagePin\("change"\)\}>Đổi mã<\/button><button type="button" onClick=\{\(\) => onManagePin\("disable"\)\}>Tắt khoá/);
+  assert.match(page, /onLock=\{\(\) => \{ pinFromSettings\.current = true; startScreenLock\(\); \}\}/);
+  assert.match(page, /onCancel=\{\(\) => \{ screenLock\.cancelFlow\(\); if \(!pinFromSettings\.current\) setOverlay\("control"\); pinFromSettings\.current = false; \}\}/);
+});
+
+test('Đợt 2 phần 1: trang Trợ lý Cò Vàng dùng chung cài đặt với Trợ lý', () => {
+  assert.match(menu, /COACH_VOICE_LANGS\.map\(item => <button key=\{item\.id\} type="button" role="radio" aria-checked=\{coachVoice\.lang === item\.id\}/);
+  assert.match(menu, /title="Tự gửi khi ngừng nói"/);
+  assert.match(menu, /title="Đọc to câu trả lời"/);
+  assert.match(menu, /COACH_NOTICE_OPTIONS\.map\(option => <ToggleRow/);
+  assert.match(page, /coachVoice=\{coachVoice\} onCoachVoice=\{changeCoachVoice\} coachNotices=\{coachNoticePrefs\} onCoachNotices=\{changeCoachNotices\}/);
+});
+
+test('Đợt 2 phần 1: Màn hình chính mở được widget, ứng dụng và hình nền', () => {
+  assert.match(menu, /title: "Màn hình chính", note: "Widget, ứng dụng và hình nền", onClick: \(\) => onView\("home"\)/);
+  assert.match(menu, /onClick=\{\(\) => onHomeApps\("wallpaper"\)\}/);
+  assert.match(page, /onHomeApps=\{\(tab\) => requestHealthExit\(\(\) => \{ setMenuOpen\(false\); setActiveApp\(null\); setHomePage\(0\); setHomeAppsTab\(tab\); setHomeAppsOpen\(true\); \}\)\}/);
+  assert.match(read('components/home-app-grid.tsx'), /const \[tab,setTab\]=useState<'apps'\|'wallpaper'>\(initialTab\?\?'apps'\);/);
+});
+
+test('Đợt 2 phần 1: tìm trong cài đặt ra cả mục bên trong trang con và mở tới đúng chỗ', () => {
+  const block = menu.slice(menu.indexOf('const SETTINGS_SPOTS'), menu.indexOf('];', menu.indexOf('const SETTINGS_SPOTS')));
+  const spots = [...block.matchAll(/\{ title: "([^"]+)", where: "([^"]+)", view: "([a-z]+)"(?:, anchor: "([^"]+)")?, words: "([^"]+)" \}/g)].map(m => ({ title: m[1], where: m[2], view: m[3], anchor: m[4], words: m[5] }));
+  assert.ok(spots.length >= 15);
+  const fold = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLocaleLowerCase('vi');
+  for (const query of ['micro', 'mã khoá', 'PIN', 'chặn', 'xoá tài khoản', 'sao lưu', 'Cò Vàng', 'giọng nói', 'hình nền'])
+    assert.ok(spots.some(spot => fold(`${spot.title} ${spot.where} ${spot.words}`).includes(fold(query))), query);
+  for (const spot of spots.filter(spot => spot.anchor)) assert.match(menu, new RegExp(`id="${spot.anchor}"`), spot.anchor);
+  assert.match(menu, /const openSpot = \(spot: SettingsSpot\) => \{ remember\(spot\.title\); pendingAnchor\.current = spot\.anchor \?\? null; onView\(spot\.view\); \};/);
+  assert.match(menu, /<Section title="Trong các trang cài đặt">/);
 });

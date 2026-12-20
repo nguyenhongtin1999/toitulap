@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Accessibility, ArrowDownToLine, ArrowUpRight, Bell, BellRing, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, Copy, Download, FileText, HardDrive, History, Info, LayoutGrid, ListChecks, Mail, MessageSquare, Mic, Moon, PencilLine, Plus, Search, Settings2, ShieldAlert, ShieldCheck, Sparkles, Sun, SunMoon, Trash2, WifiOff, X, type LucideIcon } from "lucide-react";
+import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, Copy, Download, FileText, HardDrive, History, House, Image as ImageIcon, Info, LayoutGrid, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, Moon, PencilLine, Plus, Search, ShieldAlert, ShieldCheck, Sparkles, Sun, SunMoon, Trash2, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { appStorage,subscribeAppStorage } from "../lib/app-storage";
 import {SavedWorkspace} from './saved-workspace';
 import type {CollectionSource} from '../lib/collections';
@@ -25,11 +25,14 @@ import { clearAppData, offlineBooklet, parseSavedIds, readAppData,toggleSavedId 
 import { PRIVACY_PUBLICATION } from "../content/privacy-catalog";
 import { APP_VERSION } from "../lib/app-version";
 import { isPlayEdition } from "../lib/store-edition";
+import { COACH_NOTICE_OPTIONS, COACH_VOICE_LANGS } from "../lib/coach-more.mjs";
+import { coachSpeechSupported, coachVoices, speakCoach } from "../lib/coach-speech";
+import type { CoachVoiceSettings } from "./coach-more-sheets";
 
 import { clearLifeDevice, readLifeDevice } from "../lib/life-device";
 
-export type PersonalView = "menu" | "settings" | "saved" | "offline" | "privacy" | "data" | "help" | "about" | "shortcuts" | "accessibility" | "start" | "surveys";
-export const PERSONAL_TITLES: Record<PersonalView, string> = { menu: "Cài đặt và hoạt động", settings: "Giao diện", saved: "Đã lưu", offline: "Nội dung ngoại tuyến", privacy: "Bảo mật và quyền riêng tư", data: "Dữ liệu của bạn", help: "Trung tâm trợ giúp", about: "Về Tôi Tự Lập", shortcuts: "Bộ nhanh", accessibility: "Trợ năng", start: "Hướng dẫn bắt đầu", surveys:"Khảo sát của tôi" };
+export type PersonalView = "menu" | "settings" | "saved" | "offline" | "privacy" | "data" | "help" | "about" | "shortcuts" | "accessibility" | "start" | "surveys" | "lock" | "coach" | "home";
+export const PERSONAL_TITLES: Record<PersonalView, string> = { menu: "Cài đặt và hoạt động", settings: "Giao diện", saved: "Đã lưu", offline: "Nội dung ngoại tuyến", privacy: "Bảo mật và quyền riêng tư", data: "Dữ liệu của bạn", help: "Trung tâm trợ giúp", about: "Về Tôi Tự Lập", shortcuts: "Bộ nhanh", accessibility: "Trợ năng", start: "Hướng dẫn bắt đầu", surveys:"Khảo sát của tôi", lock: "Khoá ứng dụng bằng mã", coach: "Trợ lý Cò Vàng", home: "Màn hình chính" };
 /** Nhóm công cụ cho trang Bộ nhanh, theo đúng nhóm của Thư viện ứng dụng. */
 export type QuickToolGroup = { title: string; apps: { id: string; title: string; note: string }[] };
 export type SavedEntry = { id: string; title: string; note: string; kind: "Công cụ" | "Hướng dẫn"; Icon: LucideIcon; tone: string };
@@ -84,9 +87,31 @@ function MenuRow({ Icon, title, note, onClick, href, badge, tone = "neutral" }: 
   return href ? <a className="personal-row" data-row={title} href={href} target="_blank" rel="noopener noreferrer">{content}</a> :
     <button type="button" className="personal-row" data-row={title} onClick={onClick}>{content}</button>;
 }
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="personal-section"><h3>{title}</h3><div className="personal-group">{children}</div></section>;
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
+  return <section className="personal-section" id={id}><h3>{title}</h3><div className="personal-group">{children}</div></section>;
 }
+/** Mục nằm bên trong các trang con, để ô tìm trong cài đặt mở thẳng tới đúng chỗ. */
+type SettingsSpot = { title: string; where: string; view: PersonalView; anchor?: string; words: string };
+const SETTINGS_SPOTS: SettingsSpot[] = [
+  { title: "Quyền micro", where: "Bảo mật và quyền riêng tư", view: "privacy", anchor: "settings-mic", words: "micro quyền ghi âm giọng nói" },
+  { title: "Người đã chặn", where: "Bảo mật và quyền riêng tư", view: "privacy", anchor: "settings-blocked", words: "chặn bỏ chặn người dùng cộng đồng báo cáo điều khoản quy tắc" },
+  { title: "Xuất dữ liệu", where: "Dữ liệu của bạn", view: "data", anchor: "settings-export", words: "xuất json tải bản sao sao lưu" },
+  { title: "Sao lưu sổ ghi chép", where: "Dữ liệu của bạn", view: "data", anchor: "settings-backup", words: "sao lưu khôi phục sổ ghi chép bản sao" },
+  { title: "Khôi phục từ tệp JSON", where: "Dữ liệu của bạn", view: "data", anchor: "settings-restore", words: "khôi phục phục hồi nhập json bản sao" },
+  { title: "Xoá tài khoản", where: "Dữ liệu của bạn", view: "data", anchor: "settings-account-delete", words: "xoá tài khoản đăng nhập huỷ tài khoản" },
+  { title: "Xoá dữ liệu ứng dụng", where: "Dữ liệu của bạn", view: "data", anchor: "settings-clear", words: "xoá dữ liệu bắt đầu lại làm mới" },
+  { title: "Mã khoá ứng dụng", where: "Khoá ứng dụng bằng mã", view: "lock", words: "mã khoá pin khoá màn hình khoá ứng dụng đổi mã tắt khoá" },
+  { title: "Giọng nói và đọc to", where: "Trợ lý Cò Vàng", view: "coach", anchor: "settings-voice", words: "giọng nói đọc to ngôn ngữ micro tự gửi giọng đọc cò vàng" },
+  { title: "Thông báo của Cò Vàng", where: "Trợ lý Cò Vàng", view: "coach", anchor: "settings-coach-notices", words: "thông báo cò vàng gợi ý buổi sáng việc còn dở cuộc đã ghim" },
+  { title: "Hình nền", where: "Màn hình chính", view: "home", words: "hình nền ảnh nền màn hình chính" },
+  { title: "Ứng dụng trên Màn hình chính", where: "Màn hình chính", view: "home", words: "sắp xếp ứng dụng biểu tượng app màn hình chính" },
+  { title: "Widget", where: "Màn hình chính", view: "home", words: "widget tiện ích màn hình chính" },
+  { title: "Chữ lớn", where: "Trợ năng", view: "accessibility", words: "cỡ chữ chữ lớn dễ đọc" },
+  { title: "Giảm chuyển động", where: "Trợ năng", view: "accessibility", words: "hoạt ảnh chuyển động hiệu ứng" },
+  { title: "Tự động theo điện thoại", where: "Giao diện", view: "settings", words: "sáng tối tự động chế độ màu ban đêm giao diện" },
+  { title: "Góp ý và báo lỗi", where: "Trung tâm trợ giúp", view: "help", anchor: "settings-feedback", words: "góp ý báo lỗi email phản hồi liên hệ" },
+  { title: "Bộ công cụ mang theo", where: "Nội dung ngoại tuyến", view: "offline", anchor: "settings-offline-kit", words: "ngoại tuyến mất mạng bộ công cụ tệp" },
+];
 function Note({ children }: { children: React.ReactNode }) {
   return <p className="personal-note"><Info size={15} /><span>{children}</span></p>;
 }
@@ -111,12 +136,15 @@ const faqs = [
   ["Làm sao đổi sáng/tối và quyền micro?", "Mở Giao diện trong Cài đặt và hoạt động để chọn Sáng, Tối hoặc Tự động theo điện thoại; nút Sáng/Tối ở đầu Màn hình chính dùng để đổi nhanh. Với micro, mở cài đặt quyền của trang trong trình duyệt để cho phép hoặc thu hồi. Cò Vàng chỉ bắt đầu nhận giọng nói khi bạn chủ động bấm micro."],
 ];
 
-export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onNotificationSettings, onCapture, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, tools, unreadCount, focusArea, timeBudget, notify }: {
+export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onNotificationSettings, onCapture, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, tools, lockEnabled, onLock, onManagePin, coachVoice, onCoachVoice, coachNotices, onCoachNotices, onHomeApps, unreadCount, focusArea, timeBudget, notify }: {
   renderAppIcon?:(id:string)=>React.ReactNode;view: PersonalView; onView: (view: PersonalView) => void; entries: SavedEntry[]; guides: OfflineGuide[]; savedIds: string[]; onToggleSaved: (id: string) => boolean; onOpenEntry: (id: string) => void;
   onOpenCollections:(id?:string|null)=>void;onOpenSavedSource:(source:CollectionSource)=>void;onOpenSavedExplore:(postId?:string)=>void;savedReady:boolean;savedError:string;
   appearance: "light" | "dark" | "auto"; onAppearance: (mode: "light" | "dark" | "auto") => void; onEditProfile: () => void; onOnboarding: () => void; onNotifications: () => void; onNotificationSettings?: () => void;
   onCapture: () => void; onSearch: () => void; onAppLibrary: () => void; onIncident: () => void; onRecent: () => void; onCustomize: () => void; onOpenToday: () => void; onOpenChecklist:()=>void;
-  quickFavorites: string[]; onToggleQuickFavorite: (id: string) => void; tools: QuickToolGroup[]; unreadCount: number; focusArea: string; timeBudget: string; notify: (message: string) => void;
+  quickFavorites: string[]; onToggleQuickFavorite: (id: string) => void; tools: QuickToolGroup[];
+  lockEnabled: boolean; onLock: () => void; onManagePin: (action: "change" | "disable") => void;
+  coachVoice: CoachVoiceSettings; onCoachVoice: (next: CoachVoiceSettings) => void; coachNotices: Record<string, boolean>; onCoachNotices: (next: Record<string, boolean>) => void;
+  onHomeApps: (tab: "apps" | "wallpaper") => void; unreadCount: number; focusArea: string; timeBudget: string; notify: (message: string) => void;
 }) {
   const account = useAccount();
   const [termsOpen, setTermsOpen] = useState(false);
@@ -143,6 +171,10 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   const [toolQuery, setToolQuery] = useState("");
   // Dòng vừa mở và vị trí cuộn của menu, để quay lại đúng chỗ.
   const lastRow = useRef<{ title: string; top: number } | null>(null);
+  // Mục cần mở tới trong trang con khi chọn kết quả tìm sâu.
+  const pendingAnchor = useRef<string | null>(null);
+  const [voices, setVoices] = useState<{ name: string; label: string }[]>([]);
+  const speech = coachSpeechSupported();
 
   useEffect(()=>{
     if(view!=="menu"||isNativeEditorialClient())return;
@@ -176,7 +208,10 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     const frame = window.requestAnimationFrame(() => {
       if (back) { root.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(back.title)}"]`)?.focus({ preventScroll: true }); return; }
       if (view === "menu") return;
-      const heading = root.current?.querySelector<HTMLElement>("h1, h2, h3");
+      const anchor = pendingAnchor.current ? root.current?.querySelector<HTMLElement>(`#${pendingAnchor.current}`) : null;
+      pendingAnchor.current = null;
+      const heading = anchor?.querySelector<HTMLElement>("h1, h2, h3") ?? anchor ?? root.current?.querySelector<HTMLElement>("h1, h2, h3");
+      if (anchor) anchor.scrollIntoView({ block: "start" });
       if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
     });
     setConfirmDelete(false); setDeleteWord(""); setRemovePack(false);
@@ -185,13 +220,19 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       catch { setStorageError(true); }
     }
     let active = true;
-    if (view === "privacy") {
+    if (view === "privacy" || view === "coach") {
       if (!navigator.permissions) setPermission("Xem trong trình duyệt");
       else navigator.permissions.query({ name: "microphone" as PermissionName }).then(result => {
         if (active) setPermission(({ granted: "Đã cho phép", denied: "Đang bị chặn", prompt: "Sẽ hỏi khi dùng" })[result.state]);
       }).catch(() => { if (active) setPermission("Xem trong trình duyệt"); });
     }
-    return () => { active = false; window.cancelAnimationFrame(frame); };
+    let loadVoices: (() => void) | null = null;
+    if (view === "coach" && coachSpeechSupported()) {
+      loadVoices = () => { if (active) setVoices(coachVoices().map(voice => ({ name: voice.name, label: voice.name.replace(/\s*\(.*\)$/, "") }))); };
+      loadVoices();
+      window.speechSynthesis.addEventListener?.("voiceschanged", loadVoices);
+    }
+    return () => { active = false; window.cancelAnimationFrame(frame); if (loadVoices) window.speechSynthesis.removeEventListener?.("voiceschanged", loadVoices); };
   }, [view]);
 
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLocaleLowerCase("vi");
@@ -217,6 +258,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   };
   const toggleLargeText = () => { const next = !largeMenuText; try { appStorage.setItem("ttl-os-menu-large-text", String(next)); setLargeMenuText(next); } catch { notify("Chưa lưu được cỡ chữ."); } };
   const toggleReduceMotion = () => { const next = !reduceMotion; try { appStorage.setItem("ttl-os-reduce-motion", String(next)); document.documentElement.dataset.reduceMotion = String(next); setReduceMotion(next); } catch { notify("Chưa lưu được cài đặt."); } };
+  const openSpot = (spot: SettingsSpot) => { remember(spot.title); pendingAnchor.current = spot.anchor ?? null; onView(spot.view); };
   const remember = (title: string) => { lastRow.current = { title, top: root.current?.closest<HTMLElement>(".mini-app-scroll")?.scrollTop ?? 0 }; };
   const saveFeedback = () => {
     try { downloadFile(`TÔI TỰ LẬP · PHẢN HỒI\nLoại: ${feedbackType}\nNgày: ${new Date().toLocaleDateString("vi-VN")}\n\n${feedback.trim()}\n`, "toi-tu-lap-phan-hoi.txt", "text/plain;charset=utf-8"); setFeedbackReady(true); } catch { notify("Chưa tạo được tệp phản hồi. Bạn có thể sao chép nội dung đã nhập."); }
@@ -234,17 +276,19 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       { Icon: Bell, title: "Thông báo và nhắc việc", note: "Xem, đánh dấu đã xem và quản lý nhắc việc", badge: unreadCount ? String(unreadCount) : undefined, onClick: onNotifications },
       ...(onNotificationSettings ? [{ Icon: BellRing, title: "Cài đặt thông báo", note: "Loại thông báo, giờ yên lặng và màn khoá", onClick: onNotificationSettings }] : []),
       { Icon: Sun, title: "Giao diện", note: "Sáng, Tối hoặc Tự động", badge: { light: "Sáng", dark: "Tối", auto: "Tự động" }[appearance], onClick: () => onView("settings") },
-      { Icon: Settings2, title: "Tùy chỉnh Màn hình chính", note: "Chọn widget và sắp xếp thứ tự hiển thị", onClick: onCustomize },
+      { Icon: House, title: "Màn hình chính", note: "Widget, ứng dụng và hình nền", onClick: () => onView("home") },
       { Icon: LayoutGrid, title: "Bộ nhanh", note: "Chọn các công cụ thường dùng", badge: `${quickFavorites.length}/4`, onClick: () => onView("shortcuts") },
       { Icon: Accessibility, title: "Trợ năng", note: "Chữ dễ đọc và giảm chuyển động", onClick: () => onView("accessibility") },
     ] },
     { title: "Cá nhân hóa cách hỗ trợ", items: [
+      { Icon: Bird, title: "Trợ lý Cò Vàng", note: "Giọng nói, đọc to và thông báo của Cò Vàng", onClick: () => onView("coach") },
       { Icon: Sparkles, title: "Nhu cầu và cách hỗ trợ", note: `${focusArea} · ${timeBudget}`, onClick: onEditProfile },
       { Icon: Sun, title: "Nhịp hôm nay", note: "Chọn một việc phù hợp với năng lượng", onClick: onOpenToday },
       { Icon: PencilLine, title: "Ghi nhanh", note: "Ghi một ý tưởng vào Ghi chú", onClick: onCapture },
       { Icon: LayoutGrid, title: "Thư viện công cụ", note: "Khám phá các mini app cho việc hằng ngày", onClick: onAppLibrary },
     ] },
     { title: "Dữ liệu và quyền riêng tư", items: [
+      { Icon: LockKeyhole, title: "Khoá ứng dụng bằng mã", note: lockEnabled ? "Mã PIN 6 số đã sẵn sàng" : "Đặt mã PIN 6 số để khoá khi rời máy", badge: lockEnabled ? "Đang bật" : "Tắt", onClick: () => onView("lock") },
       { Icon: ShieldCheck, title: "Bảo mật và quyền riêng tư", note: "Quyền truy cập và cách dữ liệu được sử dụng", onClick: () => onView("privacy") },
       { Icon: HardDrive, title: "Dữ liệu của bạn", note: "Xem dung lượng, xuất hoặc xoá dữ liệu", onClick: () => onView("data") },
     ] },
@@ -263,6 +307,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   const deleteConfirmed = ["XOÁ", "XÓA"].includes(deleteWord.normalize("NFC").trim().toLocaleUpperCase("vi"));
   const query = normalize(menuQuery.trim());
   const visibleGroups = menuGroups.map(group => ({ ...group, items: group.items.filter(item => normalize(`${group.title} ${item.title} ${item.note}`).includes(query)) })).filter(group => group.items.length);
+  const visibleSpots = query ? SETTINGS_SPOTS.filter(spot => normalize(`${spot.title} ${spot.where} ${spot.words}`).includes(query)) : [];
 
   return <div className="mini-app-content personal-menu" data-text-size={largeMenuText ? "large" : "default"} ref={root}>
     {storageError && <Note>Chưa đọc được một phần dữ liệu đã lưu. Bạn có thể kiểm tra quyền lưu trữ của trình duyệt.</Note>}
@@ -270,9 +315,10 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     {view === "menu" && <div className="settings-directory">
       <AccountSummary />
       <label className="personal-search settings-search"><Search size={19} aria-hidden="true" /><input type="search" aria-label="Tìm trong cài đặt" placeholder="Tìm trong cài đặt" value={menuQuery} onChange={event => setMenuQuery(event.target.value)} />{menuQuery && <button onClick={() => setMenuQuery("")} aria-label="Xoá tìm kiếm cài đặt"><X size={17} /></button>}</label>
-      {menuQuery.trim() && <p className="settings-search-count" role="status">{visibleGroups.reduce((count, group) => count + group.items.length, 0)} mục phù hợp</p>}
+      {menuQuery.trim() && <p className="settings-search-count" role="status">{visibleGroups.reduce((count, group) => count + group.items.length, 0) + visibleSpots.length} mục phù hợp</p>}
       {visibleGroups.map(group => <Section key={group.title} title={group.title}>{group.items.map(item => { const open = item.onClick; return open ? <MenuRow key={item.title} Icon={item.Icon} title={item.title} note={item.note} badge={item.badge} tone={item.tone} onClick={() => { remember(item.title); open(); }} /> : <MenuRow key={item.title} {...item} />; })}</Section>)}
-      {!visibleGroups.length && <section className="personal-empty"><Search size={28} /><h3>Chưa tìm thấy cài đặt</h3><p>Thử “giao diện”, “đã lưu” hoặc “quyền riêng tư”.</p><button className="personal-primary" onClick={() => setMenuQuery("")}>Xem tất cả cài đặt</button></section>}
+      {visibleSpots.length > 0 && <Section title="Trong các trang cài đặt">{visibleSpots.map(spot => <MenuRow key={spot.title} Icon={Search} title={spot.title} note={`Trong ${spot.where}`} onClick={() => openSpot(spot)} />)}</Section>}
+      {!visibleGroups.length && !visibleSpots.length && <section className="personal-empty"><Search size={28} /><h3>Chưa tìm thấy cài đặt</h3><p>Thử “giao diện”, “đã lưu” hoặc “quyền riêng tư”.</p><button className="personal-primary" onClick={() => setMenuQuery("")}>Xem tất cả cài đặt</button></section>}
       <footer className="personal-footer settings-footer"><strong>Tôi Tự Lập</strong><span>Tự Lập Là Chuyện Nhỏ</span></footer>
     </div>}
 
@@ -290,6 +336,39 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       {!toolGroups.length && <p className="personal-inset-note" role="status">Chưa tìm thấy công cụ phù hợp. Thử tên khác.</p>}
       <Note>Khi đã đủ bốn mục, bỏ chọn một mục trước khi thêm công cụ khác. Bạn vẫn mở được mọi mini app từ Thư viện ứng dụng.</Note>
       <button className="personal-primary" onClick={onAppLibrary}><LayoutGrid size={17} />Xem Thư viện ứng dụng</button>
+    </>}
+
+    {view === "lock" && <>
+      <div className="personal-page-intro"><span className="personal-intro-icon"><LockKeyhole size={26} /></span><h2>Khoá ứng dụng bằng mã</h2><p>Khoá giao diện bằng mã PIN 6 số khi bạn rời máy hoặc đưa máy cho người khác.</p></div>
+      <section className={`personal-lock-status${lockEnabled ? " is-on" : ""}`} role="status"><span className="personal-status-dot" aria-hidden="true" /><div><strong>{lockEnabled ? "Đang bật" : "Đang tắt"}</strong><small>{lockEnabled ? "Mã PIN 6 số đã sẵn sàng trên thiết bị này." : "Chưa đặt mã trên thiết bị này."}</small></div></section>
+      <button type="button" className="personal-primary" onClick={onLock}><LockKeyhole size={17} aria-hidden="true" />{lockEnabled ? "Khoá ngay" : "Đặt mã PIN"}</button>
+      {lockEnabled && <div className="personal-button-pair"><button type="button" onClick={() => onManagePin("change")}>Đổi mã</button><button type="button" onClick={() => onManagePin("disable")}>Tắt khoá</button></div>}
+      <div className="personal-group"><MenuRow Icon={BellRing} title="Nội dung trên màn khoá" note="Ẩn hết, chỉ nguồn hoặc đầy đủ, trong Cài đặt thông báo" onClick={() => (onNotificationSettings ?? onNotifications)()} /></div>
+      <Note>Mã chỉ khoá giao diện trên thiết bị này. Dữ liệu vẫn nằm trong trình duyệt và không được mã hoá, nên hãy đăng xuất khi dùng máy chung. Bạn cũng khoá nhanh được trong Trung tâm điều khiển.</Note>
+    </>}
+
+    {view === "coach" && <>
+      <div className="personal-page-intro"><span className="personal-intro-icon"><Bird size={26} /></span><h2>Trợ lý Cò Vàng</h2><p>Cách Cò Vàng nghe bạn nói, đọc câu trả lời và nhắc bạn.</p></div>
+      <section className="personal-section" id="settings-voice"><h3>Giọng nói</h3><div className="personal-group">
+        <div className="personal-coach-lang"><span id="personal-coach-lang">Ngôn ngữ khi nói với Cò Vàng</span><div className="personal-seg" role="radiogroup" aria-labelledby="personal-coach-lang">{COACH_VOICE_LANGS.map(item => <button key={item.id} type="button" role="radio" aria-checked={coachVoice.lang === item.id} onClick={() => onCoachVoice({ ...coachVoice, lang: item.id as CoachVoiceSettings["lang"] })}>{item.label}</button>)}</div><small>Đây là ngôn ngữ app nghe khi bạn chạm micro. Cò Vàng vẫn trả lời bằng tiếng Việt.</small></div>
+        <ToggleRow id="personal-coach-autosend" title="Tự gửi khi ngừng nói" note="Nói xong là gửi, không cần chạm nút gửi." on={coachVoice.autoSend} onToggle={() => onCoachVoice({ ...coachVoice, autoSend: !coachVoice.autoSend })} />
+        <ToggleRow id="personal-coach-read" title="Đọc to câu trả lời" note={speech ? "Đọc tiêu đề và lời trả lời bằng giọng trên máy." : "Trình duyệt này chưa đọc to được."} on={coachVoice.readAloud && speech} onToggle={() => { if (!speech) return; const readAloud = !coachVoice.readAloud; onCoachVoice({ ...coachVoice, readAloud }); if (readAloud) speakCoach("Mình sẽ đọc to câu trả lời.", coachVoice.voice); }} />
+        {speech && <div className="personal-coach-voice"><label htmlFor="personal-coach-voice">Giọng đọc</label><select id="personal-coach-voice" value={voices.some(voice => voice.name === coachVoice.voice) ? coachVoice.voice : ""} onChange={event => onCoachVoice({ ...coachVoice, voice: event.target.value })}><option value="">Giọng mặc định của máy</option>{voices.map(voice => <option key={voice.name} value={voice.name}>{voice.label}</option>)}</select><button type="button" onClick={() => speakCoach("Chào bạn, mình là Cò Vàng.", coachVoice.voice)}><Volume2 size={17} aria-hidden="true" />Nghe thử</button></div>}
+      </div></section>
+      <Section title="Thông báo của Cò Vàng" id="settings-coach-notices">{COACH_NOTICE_OPTIONS.map(option => <ToggleRow key={option.id} id={`personal-coach-notice-${option.id}`} title={option.title} note={option.note} on={coachNotices[option.id] === true} onToggle={() => onCoachNotices({ ...coachNotices, [option.id]: !coachNotices[option.id] })} />)}</Section>
+      <Section title="Quyền micro"><article className="personal-prose"><div className="personal-permission"><Mic size={19} /><h3>Micro</h3><span>{permission}</span></div><p>Cò Vàng chỉ nghe khi bạn chạm micro. Đổi quyền tại biểu tượng cài đặt trang cạnh thanh địa chỉ, mục Quyền, rồi Micro.</p></article></Section>
+      <div className="personal-group"><MenuRow Icon={Bird} title="Mở Trợ lý Cò Vàng" note="Trò chuyện và xem lại các cuộc đã lưu" onClick={() => onOpenEntry("app:coach")} /></div>
+      <Note>Các cài đặt này dùng chung với Trợ lý Cò Vàng: đổi ở đâu cũng giống nhau.</Note>
+    </>}
+
+    {view === "home" && <>
+      <div className="personal-page-intro"><span className="personal-intro-icon"><House size={26} /></span><h2>Màn hình chính</h2><p>Chọn widget, sắp xếp ứng dụng và đổi hình nền.</p></div>
+      <div className="personal-group">
+        <MenuRow Icon={LayoutGrid} title="Widget" note="Chọn widget và thứ tự hiển thị" onClick={onCustomize} />
+        <MenuRow Icon={AppWindow} title="Ứng dụng trên Màn hình chính" note="Thêm, bỏ và sắp xếp ứng dụng" onClick={() => onHomeApps("apps")} />
+        <MenuRow Icon={ImageIcon} title="Hình nền" note="Chọn hình có sẵn hoặc ảnh của bạn" onClick={() => onHomeApps("wallpaper")} />
+      </div>
+      <Note>Trên Màn hình chính, nút dấu cộng ở cuối lưới ứng dụng cũng mở phần sắp xếp ứng dụng và hình nền.</Note>
     </>}
 
     {view === "accessibility" && <>
@@ -314,7 +393,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     {view === "saved" && <SavedWorkspace renderAppIcon={renderAppIcon} entries={entries} savedIds={savedIds} savedReady={savedReady} savedError={savedError} onToggleSaved={onToggleSaved} onOpenSource={onOpenSavedSource} onOpenCollections={onOpenCollections} onOpenExplore={onOpenSavedExplore} notify={notify}/>}
 
     {view === "offline" && <>
-      <OfflineKitExport/>
+      <div id="settings-offline-kit"><OfflineKitExport/></div>
       <section className="personal-offline-hero"><WifiOff size={28} /><span>Cẩm nang mang theo</span><h2>Mất mạng.<br />Vẫn có hướng dẫn.</h2><p>Tải bản đọc độc lập, mở trực tiếp từ tệp đã lưu trên thiết bị.</p></section>
       {pack && <section className="personal-pack"><div><span className="personal-status-dot" /><strong>{pack.guides.length} hướng dẫn đã lưu</strong></div><p>Cập nhật {new Date(pack.savedAt).toLocaleString("vi-VN")}</p><div className="personal-button-pair"><button onClick={() => setReadPack(!readPack)}><FileText size={16} />{readPack ? "Đóng bản đọc" : "Đọc bản đã lưu"}</button>{packUrl && <a href={packUrl} download="toi-tu-lap-cam-nang-ngoai-tuyen.html"><Download size={16} />Tải tệp HTML</a>}</div>{readPack && <div className="personal-guide-reader">{pack.guides.map(guide => <details key={guide.id}><summary>{guide.title}</summary><p>{guide.first}</p><ol>{guide.steps.map(step => <li key={step}>{step}</li>)}</ol><p><strong>Cần tránh: </strong>{guide.avoid}</p></details>)}</div>}</section>}
       <div className="personal-section-heading"><h3>Chọn nội dung</h3><button onClick={() => setSelected(selected.length === guides.length ? [] : guides.map(item => item.id))}>{selected.length === guides.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}</button></div>
@@ -326,9 +405,9 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
 
     {view === "privacy" && <>
       <PrivacyInformation/>
-      <Section title="Cộng đồng an toàn"><article className="personal-prose cs-settings"><h3>Người đã chặn</h3><p>Người bị chặn và bạn không thấy bài, bình luận, trang cá nhân của nhau; họ không nhận được thông báo.</p><BlockedList owner={account.isMember ? account.session.account?.id || "" : ""} /><h3>Điều khoản sử dụng & Quy tắc cộng đồng</h3><p>Nội dung không được phép, cách báo cáo, chặn và xử lý vi phạm.</p><button type="button" className="personal-primary" onClick={() => setTermsOpen(true)}>Đọc Điều khoản & Quy tắc cộng đồng</button></article></Section>
+      <Section title="Cộng đồng an toàn" id="settings-blocked"><article className="personal-prose cs-settings"><h3>Người đã chặn</h3><p>Người bị chặn và bạn không thấy bài, bình luận, trang cá nhân của nhau; họ không nhận được thông báo.</p><BlockedList owner={account.isMember ? account.session.account?.id || "" : ""} /><h3>Điều khoản sử dụng & Quy tắc cộng đồng</h3><p>Nội dung không được phép, cách báo cáo, chặn và xử lý vi phạm.</p><button type="button" className="personal-primary" onClick={() => setTermsOpen(true)}>Đọc Điều khoản & Quy tắc cộng đồng</button></article></Section>
       <Section title="Không gian riêng"><article className="personal-prose"><h3>Lưu trong {storagePlace}</h3><p>{account.isMember ? "Hồ sơ và các nhóm dữ liệu cũ được lưu theo tài khoản. Các công cụ đời sống mới chỉ đồng bộ khi bạn bật riêng cho từng nhóm. Bản chờ lưu trên máy giúp phục hồi thay đổi chưa gửi được." : "Bạn đang xem thử. Dữ liệu lưu trong trình duyệt này, chưa thuộc một tài khoản và chưa được đồng bộ."}</p><p>Đăng nhập bằng Google, email hoặc số điện thoại được Firebase xác thực; máy chủ ứng dụng không lưu mật khẩu hay mã OTP. Hãy đăng xuất khi dùng thiết bị chung. Dữ liệu xem thử và bản công cụ trên thiết bị có thể được người dùng chung trình duyệt nhìn thấy. PIN màn khóa không mã hóa các bản này.</p></article><MenuRow Icon={HardDrive} title="Quản lý dữ liệu của tôi" note="Xem dung lượng, xuất và xoá" onClick={() => onView("data")} /></Section>
-      <Section title="Quyền truy cập"><article className="personal-prose"><div className="personal-permission"><Mic size={19} /><h3>Micro</h3><span>{permission}</span></div><p>Dùng để nhập giọng nói trong Cò Vàng khi bạn bấm micro. Tùy trình duyệt, âm thanh có thể được dịch vụ nhận dạng giọng nói xử lý qua mạng.</p><p>Thay đổi quyền tại biểu tượng cài đặt trang cạnh thanh địa chỉ → Quyền → Micro. Ứng dụng không thể tự cấp hoặc thu hồi quyền này.</p></article><article className="personal-prose"><h3>Vị trí, camera và danh bạ</h3><p>Phiên bản hiện tại không yêu cầu các quyền này. Trung tâm điều khiển chỉ thay đổi tiện ích trong ứng dụng, không can thiệp cài đặt hệ thống của điện thoại.</p></article></Section>
+      <Section title="Quyền truy cập" id="settings-mic"><article className="personal-prose"><div className="personal-permission"><Mic size={19} /><h3>Micro</h3><span>{permission}</span></div><p>Dùng để nhập giọng nói trong Cò Vàng khi bạn bấm micro. Tùy trình duyệt, âm thanh có thể được dịch vụ nhận dạng giọng nói xử lý qua mạng.</p><p>Thay đổi quyền tại biểu tượng cài đặt trang cạnh thanh địa chỉ → Quyền → Micro. Ứng dụng không thể tự cấp hoặc thu hồi quyền này.</p></article><article className="personal-prose"><h3>Vị trí, camera và danh bạ</h3><p>Phiên bản hiện tại không yêu cầu các quyền này. Trung tâm điều khiển chỉ thay đổi tiện ích trong ứng dụng, không can thiệp cài đặt hệ thống của điện thoại.</p></article></Section>
       <Section title="Cách kết nối"><article className="personal-prose"><h3>Tìm kiếm & truy cập trang</h3><p>Tìm kiếm lọc nội dung có sẵn trên thiết bị; từ khóa không lưu thành lịch sử. Đăng nhập và đồng bộ tài khoản cần kết nối mạng.</p><p>Ảnh đại diện tài khoản chỉ được tải khi phiên đăng nhập có quyền truy cập. Hồ sơ, bài viết và ảnh có thể được chia sẻ theo lựa chọn riêng tư, bạn bè hoặc công khai. Kiểm tra phạm vi của từng nội dung trước khi lưu hoặc đăng.</p></article></Section>
       {termsOpen && <TermsDialog title="Điều khoản & Quy tắc cộng đồng" onClose={() => setTermsOpen(false)} scrollBody><div className="ex-dialog cs-sheet"><TermsInformation compact /></div></TermsDialog>}
     </>}
@@ -336,18 +415,18 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     {view === "data" && <>
       <div className="personal-page-intro"><h2>Dữ liệu, bạn giữ quyền.</h2><p>Quản lý dữ liệu của Tôi Tự Lập trong {storagePlace}.</p></div>
       <section className="personal-storage"><HardDrive size={25} /><strong>{(storageInfo.bytes / 1024).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}<small> KB</small></strong><span>{storageInfo.count} nhóm dữ liệu ứng dụng</span><p>Dung lượng dữ liệu hiện có, không bao gồm ảnh tài khoản và tệp đã tải.</p></section>
-      <Section title="Bản xuất của bạn"><article className="personal-prose"><h3>Xuất dữ liệu dạng JSON</h3><p>Gồm checklist, ghi chú, mục đã lưu, cài đặt và các sổ ghi chép hiện có. Tệp có thể chứa nội dung cá nhân, hãy cất ở nơi phù hợp. Bạn có thể nhập lại từng nhóm có xem trước bên dưới.</p><button className="personal-primary" onClick={exportData}><Download size={17} />Xuất dữ liệu</button></article></Section>
-      <LifeBooksBackup/>
+      <Section title="Bản xuất của bạn" id="settings-export"><article className="personal-prose"><h3>Xuất dữ liệu dạng JSON</h3><p>Gồm checklist, ghi chú, mục đã lưu, cài đặt và các sổ ghi chép hiện có. Tệp có thể chứa nội dung cá nhân, hãy cất ở nơi phù hợp. Bạn có thể nhập lại từng nhóm có xem trước bên dưới.</p><button className="personal-primary" onClick={exportData}><Download size={17} />Xuất dữ liệu</button></article></Section>
+      <div id="settings-backup"><LifeBooksBackup/></div>
       <ContentPackPanel/>
-      <AccountDeletion/>
-      <Note>Phiên Focus giữ riêng trên thiết bị này, không nằm trong bản sao lưu hay đồng bộ tài khoản. Phần chuẩn bị chỗ làm và nơi cất đồ được giữ trong dữ liệu Nhà ở.</Note><DataRestore/><Section title="Xoá dữ liệu"><article className="personal-prose"><h3>Bắt đầu lại trong {storagePlace}</h3><p>Xoá checklist, ghi chú, tùy chọn, mục đã lưu và bản đọc ngoại tuyến trong ứng dụng. {account.isMember ? "Thao tác được đồng bộ và áp dụng cho tài khoản trên các thiết bị. Tài khoản đăng ký vẫn còn." : "Chỉ áp dụng cho dữ liệu xem thử trên trình duyệt này."} Bản công cụ lưu riêng trên thiết bị này cũng sẽ bị xoá. Bản lưu riêng trên thiết bị khác và tệp đã tải về không bị xoá.</p>{!confirmDelete ? <button className="personal-danger-button" onClick={() => setConfirmDelete(true)}><Trash2 size={16} />Xoá dữ liệu ứng dụng…</button> : <div className="personal-confirm"><label>Không thể hoàn tác. Nhập <strong>XOÁ</strong> để xác nhận.<input aria-label="Nhập XOÁ để xác nhận" value={deleteWord} onChange={event => setDeleteWord(event.target.value)} autoComplete="off" /></label><div className="personal-button-pair"><button onClick={() => { setConfirmDelete(false); setDeleteWord(""); }}>Hủy</button><button disabled={!deleteConfirmed} onClick={async () => { try { clearAppData(appStorage); await account.flush(); clearLifeDevice(account.session.account?.id || "guest"); const prefix=pendingPrefix(account.session.account?.id||"guest");for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key); window.location.reload(); } catch { notify("Chưa xoá xong. Kiểm tra thông báo đồng bộ và thử lại."); } }}>Xoá vĩnh viễn</button></div></div>}</article></Section>
+      <div id="settings-account-delete"><AccountDeletion/></div>
+      <Note>Phiên Focus giữ riêng trên thiết bị này, không nằm trong bản sao lưu hay đồng bộ tài khoản. Phần chuẩn bị chỗ làm và nơi cất đồ được giữ trong dữ liệu Nhà ở.</Note><div id="settings-restore"><DataRestore/></div><Section title="Xoá dữ liệu" id="settings-clear"><article className="personal-prose"><h3>Bắt đầu lại trong {storagePlace}</h3><p>Xoá checklist, ghi chú, tùy chọn, mục đã lưu và bản đọc ngoại tuyến trong ứng dụng. {account.isMember ? "Thao tác được đồng bộ và áp dụng cho tài khoản trên các thiết bị. Tài khoản đăng ký vẫn còn." : "Chỉ áp dụng cho dữ liệu xem thử trên trình duyệt này."} Bản công cụ lưu riêng trên thiết bị này cũng sẽ bị xoá. Bản lưu riêng trên thiết bị khác và tệp đã tải về không bị xoá.</p>{!confirmDelete ? <button className="personal-danger-button" onClick={() => setConfirmDelete(true)}><Trash2 size={16} />Xoá dữ liệu ứng dụng…</button> : <div className="personal-confirm"><label>Không thể hoàn tác. Nhập <strong>XOÁ</strong> để xác nhận.<input aria-label="Nhập XOÁ để xác nhận" value={deleteWord} onChange={event => setDeleteWord(event.target.value)} autoComplete="off" /></label><div className="personal-button-pair"><button onClick={() => { setConfirmDelete(false); setDeleteWord(""); }}>Hủy</button><button disabled={!deleteConfirmed} onClick={async () => { try { clearAppData(appStorage); await account.flush(); clearLifeDevice(account.session.account?.id || "guest"); const prefix=pendingPrefix(account.session.account?.id||"guest");for(const key of Object.keys(localStorage))if(key.startsWith(prefix))localStorage.removeItem(key); window.location.reload(); } catch { notify("Chưa xoá xong. Kiểm tra thông báo đồng bộ và thử lại."); } }}>Xoá vĩnh viễn</button></div></div>}</article></Section>
     </>}
 
     {view === "help" && <>
       <div className="personal-page-intro"><span className="personal-intro-icon"><CircleHelp size={26} /></span><h2>Cần một chút trợ giúp?</h2><p>Tìm lời giải nhanh, hoặc ghi lại điều cần cải thiện.</p></div>
       <label className="personal-search"><Search size={17} /><input aria-label="Tìm câu hỏi trợ giúp" placeholder="Tìm câu hỏi…" value={helpQuery} onChange={event => setHelpQuery(event.target.value)} /></label>
       <section className="personal-faq">{faqs.filter(([question, answer]) => normalize(`${question} ${answer}`).includes(normalize(helpQuery))).map(([question, answer]) => <details key={question}><summary>{question}<Plus size={17} /></summary><p>{answer}</p></details>)}{!faqs.some(([question, answer]) => normalize(`${question} ${answer}`).includes(normalize(helpQuery))) && <p className="personal-inset-note">Chưa tìm thấy câu hỏi phù hợp. Thử từ khóa khác hoặc ghi phản hồi bên dưới.</p>}</section>
-      <Section title="Góp ý và báo lỗi"><div className="personal-feedback"><MessageSquare size={22} /><h3>Để ứng dụng tốt hơn mỗi ngày.</h3><p>Mô tả màn hình, thao tác và điều bạn mong muốn. Không ghi mật khẩu, OTP hoặc thông tin nhạy cảm.</p><label>Loại phản hồi<select value={feedbackType} onChange={event => { setFeedbackType(event.target.value); setFeedbackReady(false); }}><option>Báo lỗi</option><option>Góp ý tính năng</option><option>Câu hỏi sử dụng</option></select></label><label>Nội dung<textarea rows={4} maxLength={3000} placeholder="Tôi gặp vấn đề khi…" value={feedback} onChange={event => { setFeedback(event.target.value); setFeedbackReady(false); }} /></label>{feedback.trim() ? <a className="personal-primary" href={feedbackMail()}><Mail size={17} aria-hidden="true" />Gửi qua email</a> : <button type="button" className="personal-primary" disabled><Mail size={17} aria-hidden="true" />Gửi qua email</button>}<div className="personal-button-pair"><button type="button" disabled={!feedback.trim()} onClick={copyFeedback}><Copy size={16} aria-hidden="true" />Sao chép</button><button type="button" disabled={!feedback.trim()} onClick={saveFeedback}><Download size={16} aria-hidden="true" />Tải tệp</button></div><small role="status">{feedbackReady ? "Đã tạo tệp phản hồi. Bạn có thể đính kèm tệp khi gửi email." : `Gửi qua email mở ứng dụng thư với nội dung soạn sẵn tới ${PRIVACY_PUBLICATION.supportEmail}, kèm phiên bản app và loại thiết bị. Bạn xem lại rồi tự bấm gửi; app không tự gửi gì.`}</small></div></Section>
+      <Section title="Góp ý và báo lỗi" id="settings-feedback"><div className="personal-feedback"><MessageSquare size={22} /><h3>Để ứng dụng tốt hơn mỗi ngày.</h3><p>Mô tả màn hình, thao tác và điều bạn mong muốn. Không ghi mật khẩu, OTP hoặc thông tin nhạy cảm.</p><label>Loại phản hồi<select value={feedbackType} onChange={event => { setFeedbackType(event.target.value); setFeedbackReady(false); }}><option>Báo lỗi</option><option>Góp ý tính năng</option><option>Câu hỏi sử dụng</option></select></label><label>Nội dung<textarea rows={4} maxLength={3000} placeholder="Tôi gặp vấn đề khi…" value={feedback} onChange={event => { setFeedback(event.target.value); setFeedbackReady(false); }} /></label>{feedback.trim() ? <a className="personal-primary" href={feedbackMail()}><Mail size={17} aria-hidden="true" />Gửi qua email</a> : <button type="button" className="personal-primary" disabled><Mail size={17} aria-hidden="true" />Gửi qua email</button>}<div className="personal-button-pair"><button type="button" disabled={!feedback.trim()} onClick={copyFeedback}><Copy size={16} aria-hidden="true" />Sao chép</button><button type="button" disabled={!feedback.trim()} onClick={saveFeedback}><Download size={16} aria-hidden="true" />Tải tệp</button></div><small role="status">{feedbackReady ? "Đã tạo tệp phản hồi. Bạn có thể đính kèm tệp khi gửi email." : `Gửi qua email mở ứng dụng thư với nội dung soạn sẵn tới ${PRIVACY_PUBLICATION.supportEmail}, kèm phiên bản app và loại thiết bị. Bạn xem lại rồi tự bấm gửi; app không tự gửi gì.`}</small></div></Section>
     </>}
 
     {view === "about" && <>
