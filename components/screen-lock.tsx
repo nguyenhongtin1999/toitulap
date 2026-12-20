@@ -229,9 +229,11 @@ function handlePinKey(event: KeyboardEvent<HTMLElement>, controller: Controller,
 
 type LockNotice = { id: string; title: string; note: string; time: string; tone: string; Icon: LucideIcon };
 
-export function ScreenLockView({ controller, notifications, readIds, selectedId, onSelectNotification }: {
+export function ScreenLockView({ controller, notifications, total, readIds, selectedId, onSelectNotification }: {
   controller: Controller;
+  /** Mỗi dòng là một nguồn kèm số lượng; tiêu đề và ghi chú chỉ hiện sau khi mở khoá. */
   notifications: LockNotice[];
+  total?: number;
   readIds: string[];
   selectedId: string | null;
   onSelectNotification: (id: string) => void;
@@ -254,9 +256,9 @@ export function ScreenLockView({ controller, notifications, readIds, selectedId,
       </header>
       <div className="secure-lock-pin"><span className="secure-lock-mascot" aria-hidden="true"><Image src="/tro-ly-mascot-transparent.webp" alt="" width={180} height={180} priority unoptimized /></span><h1 className={selectedId ? "notice-target" : undefined}>{selectedId ? "Nhập mã để mở thông báo" : "Nhập mã để mở khoá"}</h1><PinPad controller={controller} /></div>
       <section className={`secure-lock-notices ${notifications.length ? "" : "is-empty"}`} aria-label="Thông báo gần đây">
-        <header><div><Bell size={16} /><strong>Thông báo gần đây</strong></div><span>{notifications.length}</span></header>
+        <header><div><Bell size={16} /><strong>Thông báo gần đây</strong></div><span>{total ?? notifications.length}</span></header>
         <div className="secure-lock-notice-stack" role="region" aria-label="Danh sách thông báo gần đây" tabIndex={notifications.length > 2 ? 0 : undefined}>
-          {notifications.map((item) => <button type="button" key={item.id} className={`secure-lock-notice ${readIds.includes(item.id) ? "read" : ""} ${selectedId === item.id ? "selected" : ""}`} onClick={() => onSelectNotification(item.id)} aria-label={`Mở ${item.title} sau khi nhập mã`}>
+          {notifications.map((item) => <button type="button" key={item.id} className={`secure-lock-notice ${readIds.includes(item.id) ? "read" : ""} ${selectedId === item.id ? "selected" : ""}`} onClick={() => onSelectNotification(item.id)} aria-label={`Mở thông báo ${item.title}: ${item.note}, sau khi nhập mã`}>
             <span className={`secure-lock-notice-icon tone-${item.tone}`}><item.Icon size={20} /></span>
             <span className="secure-lock-notice-copy"><span><b>TÔI TỰ LẬP</b><time>{item.time}</time></span><strong>{item.title}</strong><small>{item.note}</small></span>
           </button>)}

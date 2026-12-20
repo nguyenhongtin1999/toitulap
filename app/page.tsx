@@ -98,6 +98,7 @@ import {checklistText,incidentText} from "../lib/tool-exports.mjs";
 import {downloadText} from "../components/everyday-shared";
 import {HelpDirectory} from "../components/help-directory";
 import {dueReminders} from "../lib/everyday-reminders.mjs";
+import {addNoticeRecords,lockNoticeGroups,noticeLabel,noticeMarked,pruneNoticeRecords} from "../lib/notifications.mjs";
 import {nextCalendarMark} from "../lib/calendar-widget.mjs";
 import {CalendarIdeaCard} from "../components/calendar-idea-card";
 import type {HubLink,HubSession} from '../lib/task-hub';
@@ -230,7 +231,7 @@ import {
   Pencil,
   Quote,
 } from "lucide-react";
-import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Component, lazy, Suspense, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 type MiniAppId = "pets"
   | "fixes"
@@ -364,6 +365,10 @@ type OSNotification = {
   Icon: LucideIcon;
   target: MiniAppId;
   ticketId?: string;
+  /** Mức nội dung (ví dụ số việc): tăng lên thì thẻ thành chưa xem lại. */
+  level?: number;
+  /** Lời nhắc trong Lịch: xem ở đây là đánh dấu luôn "Đã xem" trong Lịch. */
+  reminder?: { id: string; occurrence: string; time: string };
   /** Thông báo của Cò Vàng: mở Tóm tắt hôm nay hoặc đúng cuộc đã ghim. */
   coachAction?: {sheet?: "today"; threadId?: string};
 };
@@ -1337,6 +1342,8 @@ function HomePage() {
   const [calendarDraft, setCalendarDraft] = useState("");
   const [selectedCalendarOffset, setSelectedCalendarOffset] = useState(0);
   const [toast, setToast] = useState("");
+  // Hoàn tác trong dòng báo của Thông báo: danh sách đã xem trước đó và mốc "Đã xem" cũ của các lời nhắc.
+  const [noticeUndo, setNoticeUndo] = useState<{ text: string; read: string[]; acks: [string, string][] } | null>(null);
   const [energy, setEnergy] = useState(68);
   const [searchQuery, setSearchQuery] = useState("");
   const [recents, setRecents] = useState<MiniAppId[]>(["today", "coach", "incident"]);
@@ -1553,9 +1560,9 @@ function HomePage() {
         savedQuickFavorites = parsed.join(",") === OLD_DEFAULT_QUICK_FAVORITES ? DEFAULT_QUICK_FAVORITES : parsed.filter((id) => Boolean(appById[id])).slice(0, 4);
       }
       const readNotifications = appStorage.getItem("ttl-os-notification-read");
-      if (readNotifications) savedNotificationRead = JSON.parse(readNotifications);
+      if (readNotifications) savedNotificationRead = pruneNoticeRecords(JSON.parse(readNotifications), { today: vietnamNow().day });
       const dismissedNotifications = appStorage.getItem("ttl-os-notification-dismissed");
-      if (dismissedNotifications) savedNotificationDismissed = JSON.parse(dismissedNotifications);
+      if (dismissedNotifications) savedNotificationDismissed = pruneNoticeRecords(JSON.parse(dismissedNotifications), { today: vietnamNow().day });
       const savedPack = appStorage.getItem("ttl-os-pack-checks");
       if (savedPack) savedPackChecks = { ...savedPackChecks, ...JSON.parse(savedPack) };
       const savedAgreements = appStorage.getItem("ttl-os-roommate-agreements");
@@ -1724,9 +1731,9 @@ function HomePage() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(""), 2300);
+    const timer = window.setTimeout(() => { setToast(""); setNoticeUndo(null); }, noticeUndo?.text === toast ? 6000 : 2300);
     return () => window.clearTimeout(timer);
-  }, [toast]);
+  }, [toast, noticeUndo]);
 
   useEffect(() => {
     if (!screenLock.message) return;
@@ -1852,19 +1859,24 @@ function HomePage() {
   const coachTodayTaskCount=coachTasksOn?quickCaptures.filter(task=>task.promoted&&!task.done&&!task.deletedAt&&!task.archivedAt&&task.dueOn===coachClock.day).length:0;
   const coachPinnedThread=[...coachHistory.conversations].filter(thread=>thread.pinnedAt).sort((a,b)=>(b.pinnedAt||0)-(a.pinnedAt||0))[0];
   const coachNoticeList=coachNotices(coachNoticePrefs,{day:coachClock.day,time:coachClock.time,weekday:new Date(coachClock.day+"T00:00:00Z").getUTCDay(),todayTasks:coachTodayTaskCount,pinned:coachPinnedThread?{id:coachPinnedThread.id,title:coachThreadTitle(coachPinnedThread)}:null,summaryLine:coachTodayTaskCount?coachTodayTaskCount+" việc hẹn hôm nay · mở Tóm tắt hôm nay":""}) as {id:string;kind:string;group:NotificationGroup;title:string;note:string;time:string;threadId?:string}[];
+  // Mã theo từng lần (ngày hoặc phiên): gỡ hay xem hôm nay không ẩn thông báo cùng loại của ngày sau.
+  const noticeDay = coachClock.day;
+  const trayCount = pendingQuickCaptures.filter((item) => item.promoted).length;
   const allOSNotifications: OSNotification[] = [
     ...coachNoticeList.map(item=>({id:item.id,group:item.group,title:item.title,note:item.note,time:item.time,tone:"yellow" as Tone,Icon:MessageCircle,target:"coach" as MiniAppId,coachAction:item.threadId?{threadId:item.threadId}:{sheet:"today" as const}})),
-    ...dueReminders(life.values.diary.reminders,now).map((r:{id:string;title:string;time:string;occurrence:string})=>({id:`notify-personal-${r.id}-${r.occurrence}`,group:"Bây giờ" as const,title:r.title,note:"Lời nhắc bạn đã chọn · mở Lịch để đánh dấu đã xem",time:`${r.occurrence} · ${r.time}`,tone:"blue" as Tone,Icon:CalendarDays,target:"calendar" as MiniAppId})),
+    ...dueReminders(life.values.diary.reminders,now).map((r:{id:string;title:string;time:string;occurrence:string})=>({id:`notify-personal-${r.id}-${r.occurrence}`,group:"Bây giờ" as const,title:r.title,note:"Lời nhắc bạn đã chọn · chạm để xem trong Lịch",time:`${r.occurrence} · ${r.time}`,tone:"blue" as Tone,Icon:CalendarDays,target:"calendar" as MiniAppId,reminder: { id: r.id, occurrence: r.occurrence, time: r.time }})),
     ...(runningTicketId && runningTicketIncident ? [{ id: `notify-ticket-${runningTicketId}`, group: "Đang diễn ra" as const, title: `Đang xử lý: ${runningTicketIncident.title}`, note: `${incidentTickets[runningTicketId].completedSteps.length}/${runningTicketIncident.steps.length} bước bạn đánh dấu · ${incidentTickets[runningTicketId].checkpoint}`, time: "Bây giờ", tone: runningTicketIncident.tone, Icon: ShieldAlert, target: "incident" as MiniAppId, ticketId: runningTicketId }] : []),
-    ...((flowTimer||laundryRunning) ? [{ id: "notify-laundry-live", group: "Đang diễn ra" as const, title: flowTimer&&laundrySeconds===0?"Kiểm tra máy trước khi lấy đồ":`Hẹn giờ giặt còn ${formatClock(laundrySeconds)}`, note: `${flowTimer?.name||laundryType} · hẹn giờ trong ứng dụng, không kết nối máy`, time: flowTimer&&laundrySeconds===0?"Chờ kiểm tra":"Đang chạy", tone: "violet" as Tone, Icon: Shirt, target: "laundry" as MiniAppId }] : []),
-    ...(focusRunning ? [{ id: "notify-focus-live", group: "Đang diễn ra" as const, title: `Focus còn ${formatClock(focusSeconds)}`, note: `${currentFocusTask.title} · ${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: "Đang chạy", tone: "coral" as Tone, Icon: Timer, target: "focus" as MiniAppId }] : []),
-    ...(nextPendingTask ? [{ id: `notify-task-${nextPendingTask.id}`, group: "Bây giờ" as const, title: nextPendingTask.title, note: `${nextPendingTask.duration} · ${nextPendingTask.lightVersion}`, time: "Gợi ý vừa sức", tone: nextPendingTask.tone, Icon: nextPendingTask.Icon, target: "today" as MiniAppId }] : [{ id: "notify-day-complete", group: "Bây giờ" as const, title: "Hôm nay đã đủ xong", note: "Bạn có thể nghỉ hoặc chỉ chuẩn bị một món cho sáng mai.", time: "Không cần làm thêm", tone: "mint" as Tone, Icon: CheckCircle2, target: "today" as MiniAppId }]),
-    ...(pendingQuickCaptures.some((item) => item.promoted) ? [{ id: "notify-capture-tray", group: "Bây giờ" as const, title: `${pendingQuickCaptures.filter((item) => item.promoted).length} việc trong Khay riêng`, note: "Chỉ những mục bạn tự đưa vào Việc mới xuất hiện ở đây.", time: storageLabel, tone: "blue" as Tone, Icon: FileText, target: "tasks" as MiniAppId }] : []),
-    ...(packChecks["Sáng mai"].length > 0 && packChecks["Sáng mai"].length < packLists["Sáng mai"].items.length ? [{ id: "notify-pack", group: "Nhắc nhẹ" as const, title: "Túi sáng mai chưa kiểm tra xong", note: `${packChecks["Sáng mai"].length}/${packLists["Sáng mai"].items.length} món đã đặt cùng chỗ · checklist lưu ngoại tuyến`, time: "Trước khi ngủ", tone: "violet" as Tone, Icon: ShoppingBasket, target: "pack" as MiniAppId }] : []),
+    ...((flowTimer||laundryRunning) ? [{ id: `notify-laundry-${flowTimer?.id ?? noticeDay}`, group: "Đang diễn ra" as const, title: flowTimer&&laundrySeconds===0?"Kiểm tra máy trước khi lấy đồ":`Hẹn giờ giặt còn ${formatClock(laundrySeconds)}`, note: `${flowTimer?.name||laundryType} · hẹn giờ trong ứng dụng, không kết nối máy`, time: flowTimer&&laundrySeconds===0?"Chờ kiểm tra":"Đang chạy", tone: "violet" as Tone, Icon: Shirt, target: "laundry" as MiniAppId }] : []),
+    ...(focusRunning ? [{ id: `notify-focus-${focusSession?.id ?? noticeDay}`, group: "Đang diễn ra" as const, title: `Focus còn ${formatClock(focusSeconds)}`, note: `${currentFocusTask.title} · ${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: "Đang chạy", tone: "coral" as Tone, Icon: Timer, target: "focus" as MiniAppId }] : []),
+    ...(nextPendingTask ? [{ id: `notify-task-${nextPendingTask.id}-${noticeDay}`, group: "Bây giờ" as const, title: nextPendingTask.title, note: `${nextPendingTask.duration} · ${nextPendingTask.lightVersion}`, time: "Gợi ý vừa sức", tone: nextPendingTask.tone, Icon: nextPendingTask.Icon, target: "today" as MiniAppId }] : [{ id: `notify-day-complete-${noticeDay}`, group: "Bây giờ" as const, title: "Hôm nay đã đủ xong", note: "Bạn có thể nghỉ hoặc chỉ chuẩn bị một món cho sáng mai.", time: "Không cần làm thêm", tone: "mint" as Tone, Icon: CheckCircle2, target: "today" as MiniAppId }]),
+    ...(trayCount > 0 ? [{ id: `notify-capture-tray-${noticeDay}`, level: trayCount, group: "Bây giờ" as const, title: `${trayCount} việc trong Khay riêng`, note: "Chỉ những mục bạn tự đưa vào Việc mới xuất hiện ở đây.", time: storageLabel, tone: "blue" as Tone, Icon: FileText, target: "tasks" as MiniAppId }] : []),
+    ...(packChecks["Sáng mai"].length > 0 && packChecks["Sáng mai"].length < packLists["Sáng mai"].items.length ? [{ id: `notify-pack-${noticeDay}`, group: "Nhắc nhẹ" as const, title: "Túi sáng mai chưa kiểm tra xong", note: `${packChecks["Sáng mai"].length}/${packLists["Sáng mai"].items.length} món đã đặt cùng chỗ · checklist lưu ngoại tuyến`, time: "Trước khi ngủ", tone: "violet" as Tone, Icon: ShoppingBasket, target: "pack" as MiniAppId }] : []),
 
   ];
-  const visibleNotifications = allOSNotifications.filter((item) => !notificationDismissed.includes(item.id));
-  const unreadNotificationCount = visibleNotifications.filter((item) => !notificationRead.includes(item.id)).length;
+  const visibleNotifications = allOSNotifications.filter((item) => !noticeMarked(notificationDismissed, item));
+  const noticeRead = (item: OSNotification) => noticeMarked(notificationRead, item);
+  const unreadNotificationCount = visibleNotifications.filter((item) => !noticeRead(item)).length;
+  const lockNotices = lockNoticeGroups(visibleNotifications, noticeRead, (target: MiniAppId) => appById[target]?.shortTitle ?? appById[target]?.title ?? "Tôi Tự Lập");
 
 
 
@@ -2151,8 +2163,37 @@ function HomePage() {
     setToast(laundryRunning ? "Đã tạm dừng hẹn giờ giặt" : "Hẹn giờ giặt đã bắt đầu");
   };
 
+  const noticeRecordOptions = () => ({ visible: allOSNotifications.map((notice) => notice.id), today: noticeDay });
+  // Lời nhắc: xem trong Thông báo là đánh dấu luôn "Đã xem" trong Lịch. Trả về mốc cũ để hoàn tác (rỗng nếu không ghi).
+  const ackReminders = (items: OSNotification[]) => {
+    const wanted = new Map(items.flatMap((item) => item.reminder ? [[item.reminder.id, item.reminder.occurrence] as const] : []));
+    if (!wanted.size || !life.ready || life.conflicts.diary) return [] as [string, string][];
+    const diary = life.values.diary;
+    const changed = diary.reminders.filter((r) => wanted.has(r.id) && r.ack < (wanted.get(r.id) ?? ""));
+    if (!changed.length) return [] as [string, string][];
+    const saved = life.set("diary", { ...diary, updatedAt: Date.now(), reminders: diary.reminders.map((r) => changed.includes(r) ? { ...r, ack: wanted.get(r.id) ?? r.ack } : r) });
+    return saved ? changed.map((r) => [r.id, r.ack] as [string, string]) : [] as [string, string][];
+  };
+  const showUndoToast = (text: string, read: string[], acks: [string, string][]) => { setNoticeUndo({ text, read, acks }); setToast(text); };
+  const toastAction = noticeUndo && noticeUndo.text === toast ? { label: "Hoàn tác" } : null;
+  const runToastAction = () => {
+    const undo = noticeUndo;
+    if (!undo) return;
+    setNoticeUndo(null);
+    setNotificationRead(undo.read);
+    if (undo.acks.length && life.ready && !life.conflicts.diary) {
+      const acks = new Map(undo.acks), diary = life.values.diary;
+      life.set("diary", { ...diary, updatedAt: Date.now(), reminders: diary.reminders.map((r) => acks.has(r.id) ? { ...r, ack: acks.get(r.id) ?? r.ack } : r) });
+    }
+    setToast("Đã hoàn tác");
+  };
+
   const openNotification = (item: OSNotification) => {
-    setNotificationRead((current) => current.includes(item.id) ? current : [...current, item.id]);
+    const readBefore = notificationRead;
+    setNotificationRead((current) => addNoticeRecords(current, [item], noticeRecordOptions()));
+    const acks = ackReminders([item]);
+    if (acks.length) showUndoToast("Đã đánh dấu đã xem trong Lịch", readBefore, acks);
+    noticeLeftForApp.current = true;
     if(item.coachAction){openMiniApp("coach");if(item.coachAction.threadId)coachSelectLatestRef.current?.(item.coachAction.threadId);else if(item.coachAction.sheet)setCoachSheet(item.coachAction.sheet);return;}
     const ticketId = item.ticketId;
     if (ticketId&&incidentById[ticketId]) {
@@ -2166,17 +2207,48 @@ function HomePage() {
     if (isLocked || !pendingLockNotificationId) return;
     const selected = visibleNotifications.find((item) => item.id === pendingLockNotificationId);
     setPendingLockNotificationId(null);
+    if (pendingLockNotificationId.startsWith("lock-")) { setOverlay("notifications"); return; }
     if (selected) openNotification(selected);
   }, [isLocked, pendingLockNotificationId]);
 
-  const dismissNotification = (id: string) => {
-    setNotificationDismissed((current) => current.includes(id) ? current : [...current, id]);
+  const dismissNotification = (item: OSNotification) => {
+    setNotificationDismissed((current) => addNoticeRecords(current, [item], noticeRecordOptions()));
     setToast("Đã gỡ thông báo này");
   };
 
   const markAllNotificationsRead = () => {
-    setNotificationRead((current) => [...new Set([...current, ...visibleNotifications.map((item) => item.id)])]);
-    setToast("Đã đánh dấu tất cả là đã xem");
+    const readBefore = notificationRead;
+    setNotificationRead((current) => addNoticeRecords(current, visibleNotifications, noticeRecordOptions()));
+    showUndoToast("Đã đánh dấu tất cả là đã xem", readBefore, ackReminders(visibleNotifications));
+  };
+
+  // Trang Thông báo: mở thì đưa con trỏ vào tiêu đề, đóng (nút X hoặc Esc) thì trả về chỗ đã mở; Tab không ra khỏi trang.
+  const noticeHeading = useRef<HTMLHeadingElement | null>(null);
+  const noticeOpener = useRef<HTMLElement | null>(null);
+  const noticeLeftForApp = useRef(false);
+  const noticeWasOpen = useRef(false);
+  useEffect(() => {
+    if (overlay === "notifications") {
+      if (noticeWasOpen.current) return;
+      noticeWasOpen.current = true;
+      noticeLeftForApp.current = false;
+      noticeOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const frame = window.requestAnimationFrame(() => noticeHeading.current?.focus({ preventScroll: true }));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    if (!noticeWasOpen.current) return;
+    noticeWasOpen.current = false;
+    if (noticeLeftForApp.current || overlay) return;
+    const opener = noticeOpener.current;
+    (opener?.isConnected ? opener : document.querySelector<HTMLElement>('.app-utility-button[aria-haspopup="dialog"]'))?.focus({ preventScroll: true });
+  }, [overlay]);
+  const keepFocusInNotices = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab") return;
+    const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((node) => node.getClientRects().length > 0);
+    if (!stops.length) return;
+    const first = stops[0], last = stops[stops.length - 1], active = document.activeElement;
+    if (event.shiftKey && (active === first || active === noticeHeading.current)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
   };
 
   const toggleQuickFavorite = (id: MiniAppId) => {
@@ -2875,7 +2947,7 @@ function HomePage() {
       unreadCount={unreadNotificationCount} focusArea={actionProfile.focusArea} timeBudget={actionProfile.timeBudget} notify={setToast} /><div className="mini-app-spacer" /></div>
   </section>;
 
-  const renderLockScreen = () => <ScreenLockView controller={screenLock} notifications={visibleNotifications} readIds={notificationRead} selectedId={pendingLockNotificationId} onSelectNotification={setPendingLockNotificationId} />;
+  const renderLockScreen = () => <ScreenLockView controller={screenLock} notifications={lockNotices} total={visibleNotifications.length} readIds={lockNotices.filter((group) => group.read).map((group) => group.id)} selectedId={pendingLockNotificationId} onSelectNotification={setPendingLockNotificationId} />;
 
   const renderOverlay = () => {
     if (overlay === "todayView") return <TodayView key={`today-view:${account.session.account?.id||'guest'}`} ready={hydrated&&clockReady} now={now} items={quickCaptures} unread={unreadNotificationCount}
@@ -2979,10 +3051,10 @@ function HomePage() {
     );
 
     return (
-      <div className="system-overlay notifications-overlay" role="dialog" aria-modal="true" aria-label="Trung tâm thông báo">
+      <div className="system-overlay notifications-overlay" role="dialog" aria-modal="true" aria-label="Trung tâm thông báo" onKeyDown={keepFocusInNotices}>
         <div className="notification-wallpaper" />
         <header className="notice-header">
-          <div className="notice-heading"><span className="notice-emblem"><Bell size={21} strokeWidth={2} /></span><h1>Thông báo</h1></div>
+          <div className="notice-heading"><span className="notice-emblem"><Bell size={21} strokeWidth={2} /></span><h1 ref={noticeHeading} tabIndex={-1}>Thông báo</h1></div>
           <button type="button" className="notice-close" onClick={() => setOverlay(null)} aria-label="Đóng thông báo"><X size={20} /></button>
         </header>
         <section className={`notice-summary ${unreadNotificationCount === 0 ? "is-clear" : ""}`} aria-label="Tổng quan thông báo">
@@ -3001,16 +3073,16 @@ function HomePage() {
           {(["Đang diễn ra", "Bây giờ", "Nhắc nhẹ"] as NotificationGroup[]).map((group) => {
             const items = visibleNotifications.filter((item) => item.group === group);
             if (!items.length) return null;
-            const unreadInGroup = items.filter((item) => !notificationRead.includes(item.id)).length;
+            const unreadInGroup = items.filter((item) => !noticeRead(item)).length;
             return <section className="notification-group" key={group}>
               <header><h2>{group}</h2><span>{unreadInGroup ? `${unreadInGroup} chưa xem` : `${items.length} thông báo`}</span></header>
-              <div>{items.map((item) => { const Icon = item.Icon; const read = notificationRead.includes(item.id); return <article key={item.id} className={read ? "read" : "unread"}>
-                <button type="button" className="notification-main" onClick={() => openNotification(item)} aria-label={`Mở ${item.title}`}>
+              <div>{items.map((item) => { const Icon = item.Icon; const read = noticeRead(item); return <article key={item.id} className={read ? "read" : "unread"}>
+                <button type="button" className="notification-main" onClick={() => openNotification(item)} aria-label={noticeLabel(item, read, noticeDay)}>
                   <span className={`notification-symbol tone-${item.tone}`}><Icon size={21} strokeWidth={1.9} /></span>
                   <span className="notification-content"><small>{item.time}</small><strong>{item.title}{!read && <i className="notification-unread-dot" aria-hidden="true" />}</strong><span>{item.note}</span></span>
                   <ChevronRight size={17} className="notification-chevron" aria-hidden="true" />
                 </button>
-                <button type="button" className="notification-dismiss" onClick={() => dismissNotification(item.id)} aria-label={`Gỡ thông báo ${item.title}`} title="Gỡ thông báo"><X size={16} /></button>
+                <button type="button" className="notification-dismiss" onClick={() => dismissNotification(item)} aria-label={`Gỡ thông báo ${item.title}`} title="Gỡ thông báo"><X size={16} /></button>
               </article>; })}</div>
             </section>;
           })}
@@ -3065,7 +3137,7 @@ function HomePage() {
         {!isLocked&&!screenLock.flow&&collectionRecord?.owner===navigationOwner&&<CollectionRecordDialog source={collectionRecord.source} onClose={()=>setCollectionRecord(null)} onContinue={continueCollectionRecord}/>}
         {!isLocked && !screenLock.flow && quickActionApp && <AppQuickActionPanel key={quickActionApp} app={appById[quickActionApp]} icon={<AppGlyph app={appById[quickActionApp]}/>} onAction={key=>runAppQuickAction(quickActionApp,key)} onClose={()=>setQuickActionApp(null)}/>}
         <MotionTouch />
-        {!isLocked && !screenLock.flow && toast && <div className="ios-toast" role="status"><CheckCircle2 size={19} /><span>{toast}</span></div>}
+        {!isLocked && !screenLock.flow && toast && <div className="ios-toast" role="status"><CheckCircle2 size={19} /><span>{toast}</span>{toastAction && <button type="button" className="ios-toast-action" onClick={runToastAction}>{toastAction.label}</button>}</div>}
         </div>
         {!isLocked && !screenLock.flow && !account.accountScreen && onboardingOpen && <OnboardingScreen isMember={account.isMember} onSkip={closeOnboarding} onFinish={finishOnboarding} />}
         {!isLocked && !screenLock.flow && account.accountScreen && <AccountPanel onProfile={() => { account.closeAccount(); setMenuOpen(false); setActiveApp("profile"); }} onData={() => { account.closeAccount(); openUtilityMenu("data"); }} onSaved={() => { account.closeAccount(); openUtilityMenu("saved"); }} />}
