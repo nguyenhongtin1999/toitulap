@@ -1,15 +1,16 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import { LayoutDashboard, PencilLine, Tv } from "lucide-react";
+import { IdCard, LayoutDashboard, PencilLine, Tv } from "lucide-react";
 import { EditorialOverview } from "./editorial-overview";
 import { EditorialStudio } from "./editorial-studio";
 import { TvChannelDesk } from "./tv-channel-desk";
+import { AccountCardLibrary } from "./account-card-library";
 import type { EditGuard, EditorialRef, ReportEditGuard } from "../lib/editorial-overview";
 
-type View = "overview" | "editor" | "tv";
+type View = "overview" | "editor" | "tv" | "cards";
 export function EditorialWorkspace() {
   const [view, setView] = useState<View>("overview"), [editor, setEditor] = useState<{ key: number; target?: EditorialRef } | null>(null);
-  const [notice, setNotice] = useState(""), [tvOpened, setTvOpened] = useState(false);
+  const [notice, setNotice] = useState(""), [tvOpened, setTvOpened] = useState(false), [cardsOpened, setCardsOpened] = useState(false);
   const guards = useRef<Partial<Record<"card" | "guide" | "tv", EditGuard>>>({}), serial = useRef(0);
   const report = useCallback<ReportEditGuard>((kind, guard) => {
     if (guard) guards.current[kind] = guard;
@@ -19,6 +20,7 @@ export function EditorialWorkspace() {
     setNotice("");
     if (next === "editor") setEditor(current => current ?? { key: ++serial.current });
     if (next === "tv") setTvOpened(true);
+    if (next === "cards") setCardsOpened(true);
     setView(next);
   }
   function open(target: EditorialRef) {
@@ -35,6 +37,7 @@ export function EditorialWorkspace() {
     <button type="button" aria-pressed={current === "overview"} onClick={() => choose("overview")}><LayoutDashboard size={17}/> Tổng quan</button>
     <button type="button" aria-pressed={current === "editor"} onClick={() => choose("editor")}><PencilLine size={17}/> Biên tập</button>
     <button type="button" aria-pressed={current === "tv"} onClick={() => choose("tv")}><Tv size={17}/> Kênh tivi</button>
+    <button type="button" aria-pressed={current === "cards"} onClick={() => choose("cards")}><IdCard size={17}/> Thẻ tài khoản</button>
   </nav>;
   return <>
     <div hidden={view !== "overview"} inert={view !== "overview"}>
@@ -45,6 +48,9 @@ export function EditorialWorkspace() {
     </div>}
     {tvOpened && <div hidden={view !== "tv"} inert={view !== "tv"}>
       <TvChannelDesk navigation={tabs("tv")} reportEditGuard={report}/>
+    </div>}
+    {cardsOpened && <div hidden={view !== "cards"} inert={view !== "cards"}>
+      <AccountCardLibrary navigation={tabs("cards")}/>
     </div>}
   </>;
 }

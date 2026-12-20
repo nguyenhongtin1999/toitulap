@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { BadgeCheck, CloudCheck, CloudOff, ChevronRight, RefreshCw, Download } from 'lucide-react';
+import { CloudCheck, CloudOff, RefreshCw, Download } from 'lucide-react';
 import { appStorage, configureAppStorage, currentRecords, readGuestRecords, subscribeAppStorage, type AppRecords } from '../lib/app-storage';
 import { browserAuth, observeIdentity, logoutIdentity, authErrorMessage } from '../lib/firebase-client';
 import { exportLifeSpaces } from '../lib/life-sync';
@@ -8,6 +8,7 @@ import { LIFE_SPACES } from '../lib/life-spaces';
 import {pendingTab,readPending,listPending,savePending,recoverPending,pendingKey} from '../lib/pending-records.mjs';
 import {readStoredProfileAppearance,sharedAvatarFor,type AvatarProfile,type ProfileAppearance,type SharedAvatar} from '../lib/profile-avatar';
 import {AvatarPhoto} from './avatar-photo';
+import { LiveGuestCard, LiveMemberCard } from './account-card-designs';
 import { HOME_WALLPAPER_KEY, restoreHomeWallpaper } from '../lib/home-wallpapers.mjs';
 import { uploadWallpaperImage } from '../lib/wallpaper-image';
 import { acknowledgeLifeConsent, acceptRemoteLifeDevice, copyGuestLifeDevice, readLifeDevice } from '../lib/life-device';
@@ -227,31 +228,17 @@ export function AccountSummary(){
     const provider=account?.provider==='google.com'?'Google':account?.provider==='phone'?'Số điện thoại':'Email';
     const savedDate=new Date(a.lastSaved);
     const two=(value:number)=>String(value).padStart(2,'0');
-    const savedAt=a.lastSaved>0?`${two(savedDate.getHours())}:${two(savedDate.getMinutes())}, ${two(savedDate.getDate())}/${two(savedDate.getMonth()+1)}`:'Chưa có';
+    const savedClock=a.lastSaved>0?`${two(savedDate.getHours())}:${two(savedDate.getMinutes())}`:'';
+    const savedAt=savedClock?`${savedClock}, ${two(savedDate.getDate())}/${two(savedDate.getMonth()+1)}`:'Chưa có';
     const sync=a.status==='saved'?{title:'Đã đồng bộ',detail:'Hồ sơ và nội dung riêng đã được lưu vào tài khoản.',Icon:CloudCheck}
       :a.status==='saving'?{title:'Đang đồng bộ',detail:'Ứng dụng đang lưu những thay đổi mới.',Icon:RefreshCw}
       :a.status==='pending'?{title:'Đang chờ đồng bộ',detail:'Có thay đổi đang chờ lưu vào tài khoản.',Icon:RefreshCw}
       :a.status==='conflict'?{title:'Cần xử lý đồng bộ',detail:'Có thay đổi ở một phiên khác. Hãy kiểm tra thông báo đồng bộ.',Icon:CloudOff}
       :{title:'Chưa đồng bộ',detail:'Thay đổi mới chưa được lưu. Hãy kiểm tra kết nối.',Icon:CloudOff};
-    // Thẻ vàng như thẻ trong ví (mẫu 3): tên, liên hệ, cách đăng nhập, lần lưu gần nhất và trạng thái đồng bộ.
-    return <section className={`account-summary is-member sync-${a.status}`} aria-label="Tài khoản và trạng thái đồng bộ">
-      <div className="account-pass">
-        <div className="account-pass-head"><span className="account-pass-brand">Tôi Tự Lập</span><span className="account-pass-tags">{account?.role==='admin'&&<span className="account-pass-tag">Admin</span>}<span className="account-pass-tag"><BadgeCheck size={15} aria-hidden="true"/>Đã xác minh</span></span></div>
-        <div className="account-summary-identity"><span className="account-summary-monogram" aria-hidden="true"><AvatarPhoto src={avatar}>{initials}</AvatarPhoto></span><div><strong>{displayName}</strong><span title={contact}>{contact}</span></div></div>
-        <dl className="account-pass-fields"><div><dt>Đăng nhập</dt><dd>{provider}</dd></div><div><dt>Lưu gần nhất</dt><dd>{savedAt}</dd></div><div><dt>Trạng thái</dt><dd><span role="status">{sync.title}</span></dd></div></dl>
-      </div>
-      {a.status!=='saved'&&<p className="account-summary-detail"><sync.Icon size={16} aria-hidden="true"/><span>{sync.detail}</span></p>}
-      <button className="account-summary-manage" type="button" onClick={()=>void a.navigate('account')}><span>Quản lý tài khoản</span><ChevronRight size={18} aria-hidden="true"/></button>
-    </section>;
+    // Mẫu thẻ đang dùng nằm ở account-card-designs.tsx; các mẫu khác xem ở Quản trị nội dung › Thẻ tài khoản.
+    return <LiveMemberCard className="account-summary" data={{name:displayName,contact,provider,savedAt,savedClock,status:a.status,syncTitle:sync.title,syncDetail:sync.detail,SyncIcon:sync.Icon,
+      admin:account?.role==='admin',avatar:<AvatarPhoto src={avatar}>{initials}</AvatarPhoto>,onManage:()=>void a.navigate('account')}}/>;
   }
-  // Đang xem thử (mẫu 2): dải vàng có Cò Vàng ló đầu, nút Đăng nhập vàng của app.
-  return <section className="account-summary is-guest" aria-label="Trạng thái tài khoản">
-    <div className="account-summary-band" aria-hidden="true"><span>Tôi Tự Lập</span>
-      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh Cò Vàng nhỏ có sẵn trong app */}
-      <img src="/island-co-vang.webp" alt="" width={120} height={120} decoding="async" draggable={false}/></div>
-    <div className="account-summary-body"><strong>Bạn đang xem thử</strong><small>Đăng nhập để lưu và tiếp tục trên thiết bị khác.</small>
-      <div className="account-summary-actions"><button className="account-primary" onClick={()=>void a.navigate('login')}>Đăng nhập</button><button className="account-secondary" onClick={()=>void a.navigate('register')}>Đăng ký</button></div>
-    </div>
-  </section>;
+  return <LiveGuestCard className="account-summary" data={{onLogin:()=>void a.navigate('login'),onRegister:()=>void a.navigate('register')}}/>;
 }
 export function AccountSyncNotice(){const a=useAccount();if(!a.isMember)return a.error?<aside className="account-sync-notice" role="alert"><CloudOff size={20}/><div><strong>Chưa lưu được dữ liệu xem thử</strong><p>{a.error}</p><button onClick={a.exportData}><Download size={14}/>Xuất bản dự phòng</button></div></aside>:null;if(!['error','conflict'].includes(a.status))return null;return <aside className="account-sync-notice" role="alert"><CloudOff size={20}/><div><strong>{a.status==='conflict'?'Có thay đổi ở phiên khác':'Chưa đồng bộ được'}</strong><p>{a.error} Thay đổi hiện tại chưa bị xóa.</p>{a.status==='conflict'?<><p>Chọn bản tài khoản sẽ bỏ thay đổi chưa đồng bộ. Chọn lưu phiên này sẽ thay thế các nhóm dữ liệu bạn vừa sửa.</p><button onClick={()=>void a.resolveConflict(false).catch(()=>{})}>Dùng bản tài khoản</button><button onClick={()=>void a.resolveConflict(true).catch(()=>{})}>Lưu thay đổi phiên này</button></>:<button onClick={()=>void a.flush().catch(()=>{})}><RefreshCw size={14}/>Thử lại</button>}<button onClick={a.exportData}><Download size={14}/>Xuất bản dự phòng</button></div></aside>;}

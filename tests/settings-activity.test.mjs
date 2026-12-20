@@ -303,23 +303,38 @@ test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xu�
   assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
 });
 
-test('thẻ tài khoản: khách theo mẫu 2 (dải vàng có Cò Vàng, nút Đăng nhập vàng), thành viên theo mẫu 3 (thẻ vàng như thẻ ví)', () => {
-  const provider = read('components/account-provider.tsx'), accounts = read('app/accounts.css');
-  // Khách: dải vàng có Cò Vàng làm ảnh trang trí, nút Đăng nhập vàng chữ màu mực, nút Đăng ký viền.
-  assert.match(provider, /<div className="account-summary-band" aria-hidden="true"><span>Tôi Tự Lập<\/span>/);
-  assert.match(provider, /<img src="\/island-co-vang\.webp" alt="" width=\{120\} height=\{120\} decoding="async" draggable=\{false\}\/>/);
-  assert.match(provider, /<button className="account-primary" onClick=\{\(\)=>void a\.navigate\('login'\)\}>Đăng nhập<\/button><button className="account-secondary" onClick=\{\(\)=>void a\.navigate\('register'\)\}>Đăng ký<\/button>/);
-  assert.doesNotMatch(provider, /account-state-icon/);
-  assert.match(accounts, /--pass-ink:#2a2104;/);
-  assert.match(accounts, /\.account-summary \.account-primary \{ color:var\(--pass-ink\); background:linear-gradient\(180deg,#ffe04f 0%,#ffd51e 55%,#ffc912 100%\);/);
-  const summaryCss = accounts.split('\n').filter(line => line.includes('account-summary') || line.includes('account-pass')).join('\n');
-  assert.doesNotMatch(summaryCss, /#3154ee|#2144dc|#4264f5/i);
-  // Thành viên: tên app, Đã xác minh (thêm Admin cho quản trị), cách đăng nhập, lần lưu, trạng thái đồng bộ cho trình đọc màn hình.
-  assert.match(provider, /<span className="account-pass-brand">Tôi Tự Lập<\/span><span className="account-pass-tags">\{account\?\.role==='admin'&&<span className="account-pass-tag">Admin<\/span>\}<span className="account-pass-tag"><BadgeCheck size=\{15\} aria-hidden="true"\/>Đã xác minh<\/span>/);
-  assert.match(provider, /<dt>Đăng nhập<\/dt><dd>\{provider\}<\/dd><\/div><div><dt>Lưu gần nhất<\/dt><dd>\{savedAt\}<\/dd><\/div><div><dt>Trạng thái<\/dt><dd><span role="status">\{sync\.title\}<\/span><\/dd>/);
-  assert.match(provider, /\{a\.status!=='saved'&&<p className="account-summary-detail"><sync\.Icon size=\{16\} aria-hidden="true"\/><span>\{sync\.detail\}<\/span><\/p>\}/);
-  // Nút đủ lớn để bấm; bỏ các quy tắc chữ lớn cũ không còn dùng.
-  assert.match(accounts, /\.account-summary-actions>button \{ flex:1; min-height:50px;/);
-  assert.match(accounts, /\.account-summary-manage \{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:50px;/);
-  assert.doesNotMatch(accounts, /\.personal-menu\[data-text-size="large"\] \.account-summary/);
+test('thẻ tài khoản và thẻ xem thử dùng mẫu 3; các mẫu 1, 2, 3, 4, 5, 10 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
+  const provider = read('components/account-provider.tsx'), designs = read('components/account-card-designs.tsx'), library = read('components/account-card-library.tsx');
+  const workspace = read('components/editorial-workspace.tsx'), accounts = read('app/accounts.css'), editorial = read('app/quan-tri/noi-dung/editorial.css');
+  // App dùng mẫu 3 cho cả hai thẻ qua cùng một kho mẫu.
+  assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '3', guest: '3' \} as const;/);
+  assert.match(provider, /return <LiveMemberCard className="account-summary" data=\{\{name:displayName,contact,provider,savedAt,savedClock,status:a\.status,syncTitle:sync\.title,syncDetail:sync\.detail,SyncIcon:sync\.Icon,/);
+  assert.match(provider, /return <LiveGuestCard className="account-summary" data=\{\{onLogin:\(\)=>void a\.navigate\('login'\),onRegister:\(\)=>void a\.navigate\('register'\)\}\}\/>;/);
+  assert.deepEqual([...designs.matchAll(/\{ id: '(\d+)', name: '([^']+)'/g)].map(m => m[1] + ' ' + m[2]),
+    ['1 Nắng góc', '2 Dải nắng', '3 Thẻ ví', '4 Gọn như Cài đặt', '5 Ba ô thông tin', '10 Hồ sơ ở giữa']);
+  // Thẻ xem thử mẫu 3: thẻ vàng nhạt có Cò Vàng và nhãn Chưa đăng nhập; nút Đăng nhập vàng chữ màu mực.
+  assert.match(designs, /<div className="acd3-pass acd3-blank">\s*<div className="acd3-head"><span className="acd3-brand">Tôi Tự Lập<\/span><span className="acd3-tag">Chưa đăng nhập<\/span><\/div>/);
+  assert.match(designs, /<img className="acd3-mascot" src="\/co-vang-head-v1\.webp" alt="" width=\{54\} height=\{54\}/);
+  assert.match(designs, /<button type="button" className="acd-btn acd-sun" onClick=\{data\.onLogin\}>/);
+  assert.match(accounts, /\.acd-sun \{ background:linear-gradient\(180deg,#ffe04f 0%,#ffd51e 55%,#ffc912 100%\); color:#2a2104;/);
+  const cardCss = accounts.split('\n').filter(line => /\.acd|account-summary/.test(line)).join('\n');
+  assert.doesNotMatch(cardCss, /#3154ee|#2144dc|#4264f5/i);
+  // Thẻ xem thử mẫu 2 (dải vàng có Cò Vàng) vẫn giữ trong kho để dùng lại.
+  assert.match(designs, /<div className="acd2-band" aria-hidden="true"><b>Tôi Tự Lập<\/b>/);
+  assert.match(designs, /<img className="acd2-mascot" src="\/island-co-vang\.webp"/);
+  // Thẻ tài khoản mẫu 3: nhãn Admin cho quản trị, cách đăng nhập, lần lưu, trạng thái đồng bộ đọc cho trình đọc màn hình.
+  assert.match(designs, /\{data\.admin && <span className="acd3-tag">Admin<\/span>\}<span className="acd3-tag"><BadgeCheck size=\{15\} aria-hidden="true"\/>Đã xác minh<\/span>/);
+  assert.match(designs, /<dt>Trạng thái<\/dt><dd><span role="status">\{data\.syncTitle\}<\/span><\/dd>/);
+  assert.match(designs, /return data\.status === 'saved' \? null : <p className="acd-detail">/);
+  // Trang Quản trị nội dung có mục Thẻ tài khoản; khung xem trước tự mang màu sáng hoặc tối; dữ liệu mẫu không có email thật.
+  assert.match(workspace, /<button type="button" aria-pressed=\{current === "cards"\} onClick=\{\(\) => choose\("cards"\)\}><IdCard size=\{17\}\/> Thẻ tài khoản<\/button>/);
+  assert.match(workspace, /<AccountCardLibrary navigation=\{tabs\("cards"\)\}\/>/);
+  assert.match(library, /<div className="acl-stage" data-theme=\{theme\} inert><design\.Member data=\{member\}\/><\/div>/);
+  assert.deepEqual([...library.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)].map(m => m[0]), ['ban@example.com']);
+  assert.match(accounts, /:is\(\.iphone-shell\[data-theme=dark\],html\[data-theme=dark\] \.iphone-shell,\.acl-stage\[data-theme=dark\]\) \.acd \{/);
+  // Nút đủ lớn để bấm.
+  assert.match(accounts, /\.acd-btn \{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:50px;/);
+  assert.match(accounts, /\.acd3-manage \{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:50px;/);
+  assert.match(editorial, /\.ce-desk-nav button \{\n  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px;/);
+  assert.match(editorial, /\.acl-seg button \{ display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px;/);
 });

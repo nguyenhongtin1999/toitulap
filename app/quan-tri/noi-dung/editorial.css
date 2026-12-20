@@ -232,7 +232,7 @@
   background:var(--ce-card); border:1px solid var(--ce-edge); border-radius:14px;
 }
 .ce-desk-nav button {
-  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 15px;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:8px 15px;
   border:1px solid transparent; border-radius:10px; background:transparent; color:var(--ce-muted);
   font:inherit; font-size:.88rem; font-weight:750; cursor:pointer;
 }
@@ -301,7 +301,7 @@
 }
 @media(max-width:460px) {
   .ce-overview .ce-wrap { width:calc(100% - 26px); }
-  .ce-desk-nav { width:100%; }
+  .ce-desk-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
   .ce-desk-nav button { flex:1; }
   .ce-desk-metric { padding:12px; }
   .ce-desk-channel { flex-direction:column; align-items:stretch; }
@@ -378,3 +378,36 @@
 }
 @media(max-width:760px){ .tvd-work>.tvd-preview { order:-1; } }
 .tvd .ce-fields [aria-invalid=true] { border-color:#c2414f; box-shadow:0 0 0 1px #c2414f; }
+
+/* Thẻ tài khoản: kho các mẫu thẻ ở đầu Cài đặt và hoạt động. Mỗi khung xem trước tự mang màu nền và biến màu của app
+   (sáng hoặc tối), không phụ thuộc giao diện của trang quản trị. Kiểu của từng mẫu nằm trong app/accounts.css. */
+.acl-tools { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 10px; }
+.acl-seg { display:flex; gap:4px; padding:4px; background:var(--ce-card); border:1px solid var(--ce-edge); border-radius:14px; }
+.acl-seg button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 14px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--ce-muted); font:inherit; font-size:.88rem; font-weight:750; cursor:pointer; }
+.acl-seg [aria-pressed=true] { background:var(--ce-soft); color:var(--ce-accent); border-color:var(--ce-edge); }
+.acl-seg button:focus-visible { outline:2px solid var(--ce-accent); outline-offset:2px; }
+.acl-sample { margin:0 0 16px !important; }
+.acl-list { display:grid; gap:16px; }
+.acl-design[data-live] { border-color:#d9a900; box-shadow:0 0 0 2px #ffd51e59,0 12px 26px #2822430a; }
+.acl-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.acl-head h2 { margin:0; font-size:1.15rem; font-weight:800; line-height:1.3; letter-spacing:-.02em; }
+.acl-live { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 10px; border-radius:999px; background:#fff1bf; color:#6b4e00; font-size:.8rem; font-weight:750; }
+.acl-note { margin:4px 0 14px !important; }
+.acl-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:14px; align-items:start; }
+.acl-pair figure { min-width:0; margin:0; }
+.acl-pair figcaption { margin:0 0 6px; color:var(--ce-muted); font-size:.8rem; font-weight:700; }
+.acl-stage { --account-surface:#fff; --account-field:#f7f8fc; --account-line:#e4e8f1; --account-muted:#67728a; --account-text:#18233c;
+  max-width:420px; padding:18px 16px; border-radius:18px; background:linear-gradient(180deg,#f3f2fb,#eceef6); line-height:normal; }
+.acl-stage[data-theme=dark] { --account-surface:#171e2e; --account-field:#202a3e; --account-line:#34405a; --account-muted:#adb9d0; --account-text:#edf2ff;
+  background:linear-gradient(180deg,#141927,#0f121b); }
+@media(max-width:460px) {
+  .acl .ce-wrap { width:calc(100% - 26px); }
+  .acl-design.ce-card { padding:14px; }
+  .acl-stage { padding:12px 10px; }
+  .acl-seg { flex:1 1 100%; }
+  .acl-seg button { flex:1; }
+}
+@media(prefers-color-scheme:dark) {
+  .acl-live { background:#46391f; color:#f9dd9b; }
+  .acl-design[data-live] { border-color:#a07c12; }
+}
