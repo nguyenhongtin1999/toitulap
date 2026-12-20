@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {noticeRecord,noticeMarked,pruneNoticeRecords,addNoticeRecords,reminderSpoken,noticeLabel,lockNoticeGroups,NOTICE_MAX_RECORDS} from '../lib/notifications.mjs';
+import {noticeRecord,noticeMarked,pruneNoticeRecords,addNoticeRecords,reminderSpoken,noticeLabel,lockNoticeGroups,NOTICE_MAX_RECORDS,alertNotices,alertCategory,dueWhen,reminderTime,byUrgency,NOTICE_CATEGORIES} from '../lib/notifications.mjs';
 
 const page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8');
 const lock=readFileSync(new URL('../components/screen-lock.tsx',import.meta.url),'utf8');
@@ -12,13 +12,12 @@ test('gỡ hay xem thông báo hôm nay không ẩn thông báo cùng loại ng�
   assert.equal(noticeMarked(dismissed,{id:'notify-pack-2026-12-19'}),true);
   assert.equal(noticeMarked(dismissed,{id:'notify-pack-2026-12-20'}),false);
   // Các thẻ trước đây dùng mã cố định nay có ngày hoặc phiên trong mã.
-  for(const id of ['notify-pack','notify-capture-tray','notify-laundry-live','notify-focus-live','notify-day-complete'])assert.doesNotMatch(page,new RegExp(`id: "${id}"`),id);
+  for(const id of ['notify-pack','notify-capture-tray','notify-laundry-live','notify-focus-live'])assert.doesNotMatch(page,new RegExp(`id: "${id}"`),id);
   assert.match(page,/id: `notify-pack-\$\{noticeDay\}`/);
   assert.match(page,/id: `notify-capture-tray-\$\{noticeDay\}`, level: trayCount/);
   assert.match(page,/id: `notify-laundry-\$\{flowTimer\?\.id \?\? noticeDay\}`/);
   assert.match(page,/id: `notify-focus-\$\{focusSession\?\.id \?\? noticeDay\}`/);
-  assert.match(page,/id: `notify-day-complete-\$\{noticeDay\}`/);
-  assert.match(page,/id: `notify-task-\$\{nextPendingTask\.id\}-\$\{noticeDay\}`/);
+  assert.match(page,/id: `notify-suggest-\$\{suggestedTask\.id\}-\$\{noticeDay\}`, quiet: true/);
 });
 
 test('nội dung tăng thì báo lại, giảm thì vẫn coi là đã xem',()=>{
@@ -53,10 +52,9 @@ test('danh sách đã xem, đã gỡ tự dọn: không quá 300 mục, bỏ m�
 });
 
 test('trang Thông báo dùng thư viện: dọn khi mở app, khi xem, khi gỡ và khi đánh dấu tất cả',()=>{
-  assert.match(page,/import \{addNoticeRecords,lockNoticeGroups,noticeLabel,noticeMarked,pruneNoticeRecords\} from "\.\.\/lib\/notifications\.mjs";/);
+  assert.match(page,/import \{addNoticeRecords,alertNotices,byUrgency,lockNoticeGroups,noticeLabel,noticeMarked,pruneNoticeRecords,reminderTime\} from "\.\.\/lib\/notifications\.mjs";/);
   assert.match(page,/savedNotificationRead = pruneNoticeRecords\(JSON\.parse\(readNotifications\), \{ today: vietnamNow\(\)\.day \}\);/);
   assert.match(page,/savedNotificationDismissed = pruneNoticeRecords\(JSON\.parse\(dismissedNotifications\), \{ today: vietnamNow\(\)\.day \}\);/);
-  assert.match(page,/const noticeRead = \(item: OSNotification\) => noticeMarked\(notificationRead, item\);/);
   assert.match(page,/const visibleNotifications = allOSNotifications\.filter\(\(item\) => !noticeMarked\(notificationDismissed, item\)\);/);
   assert.equal((page.match(/addNoticeRecords\(/g)||[]).length,3);
 });
@@ -101,4 +99,78 @@ test('mở trang đưa con trỏ vào trang, đóng thì trả về chỗ cũ, T
   assert.match(page,/onKeyDown=\{keepFocusInNotices\}/);
   assert.match(page,/noticeOpener\.current = document\.activeElement instanceof HTMLElement \? document\.activeElement : null;/);
   assert.match(css,/\.notifications-overlay \.notification-group > header > span \{ color: var\(--notice-muted\); font-size: 12px; font-weight: 650; letter-spacing: 0; text-transform: none; white-space: nowrap; \}/);
+});
+
+const day='2026-12-20';
+const alerts=[
+  {id:'money:lan-debt',app:'money',title:'Lan hẹn trả',detail:'500.000 ₫',view:'wallet:debts',days:-2},
+  {id:'money:internetbill',app:'money',title:'Internet',detail:'230.000 ₫',days:-1},
+  {id:'pantry',app:'meal',title:'2 món tới ngày đã ghi',detail:'Mở tủ đồ ăn để kiểm tra lại',view:'pantry',days:-2},
+  {id:'health:doses',app:'health',title:'Còn 2/2 liều thuốc hôm nay',detail:'Sổ sức khoẻ',days:0},
+  {id:'people:p1',app:'people',title:'Sinh nhật Linh',detail:'tròn 26 tuổi',days:0},
+  {id:'people:checkin',app:'people',title:'Hỏi thăm Linh',detail:'Lâu rồi chưa liên lạc',days:0},
+  {id:'growth',app:'growth',title:'3 thẻ cần ôn',detail:'Học & mục tiêu',days:0},
+  {id:'reflect:year',app:'reflect',title:'Tổng kết năm 2026',detail:'',days:0},
+  {id:'pets:r1',app:'pets',title:'Tiêm dại · Mimi',detail:'Lịch chăm thú cưng',days:2},
+  {id:'pets:r2',app:'pets',title:'Tẩy giun · Mimi',detail:'Lịch chăm thú cưng',days:5},
+  {id:'documents:ins',app:'documents',title:'Gia hạn bảo hiểm sức khoẻ',detail:'Bảo Việt',days:6},
+  {id:'garage:wave',app:'transport',title:'Bảo hiểm bắt buộc · Wave',detail:'Hết hạn 27/12',days:7},
+  {id:'chores',app:'homecare',title:'2 việc nhà đến hạn',detail:'Lau nhà, Giặt rèm',days:-4},
+];
+
+test('Thông báo lấy đủ mốc tới hạn từ "Cần để ý": đúng loại bật sẵn, đúng khoảng ngày, gộp từ 3 mục',()=>{
+  assert.equal(alertCategory('people:checkin'),'checkin');assert.equal(alertCategory('people:x'),'people');assert.equal(alertCategory('payments:soon'),'money');assert.equal(alertCategory('garage:a'),'transport');assert.equal(alertCategory('unknown'),null);
+  for(const off of ['checkin','growth','reflect'])assert.equal(NOTICE_CATEGORIES[off].on,false,off);
+  const tasks=[{id:'t1',text:'Nộp hồ sơ thực tập',dueOn:'2026-12-16'},{id:'t2',text:'Làm slide',dueOn:'2026-12-19'},{id:'t3',text:'Đọc sách'},{id:'t4',text:'Sau này',dueOn:'2026-12-25'}];
+  const list=alertNotices({alerts,tasks,today:day});
+  const titles=list.map(n=>n.title);
+  for(const t of ['Lan hẹn trả','Internet','2 món tới ngày đã ghi','Còn 2/2 liều thuốc hôm nay','Sinh nhật Linh','Tiêm dại · Mimi','Gia hạn bảo hiểm sức khoẻ','Bảo hiểm bắt buộc · Wave','2 việc nhà đến hạn','Nộp hồ sơ thực tập','Làm slide'])assert.ok(titles.includes(t),t);
+  // Tắt sẵn, ngoài khoảng ngày, việc chưa tới hạn hoặc không có hạn: không vào.
+  for(const t of ['Hỏi thăm Linh','3 thẻ cần ôn','Tổng kết năm 2026','Tẩy giun · Mimi','Đọc sách','Sau này'])assert.ok(!titles.includes(t),t);
+  // Bật lại một loại tắt sẵn.
+  assert.ok(alertNotices({alerts,today:day,enabled:{growth:true}}).some(n=>n.title==='3 thẻ cần ôn'));
+  const debt=list.find(n=>n.title==='Lan hẹn trả');
+  assert.equal(debt.id,'notify-alert-money:lan-debt-2026-12-18');assert.equal(debt.group,'Bây giờ');assert.equal(debt.time,'Thứ Sáu 18/12');assert.equal(debt.late,2);assert.equal(debt.level,3001);
+  assert.deepEqual(debt.launch,{kind:'app',app:'money',view:'wallet:debts'});
+  const vet=list.find(n=>n.title==='Tiêm dại · Mimi');assert.equal(vet.group,'Nhắc nhẹ');assert.equal(vet.time,'Còn 2 ngày · Thứ Ba 22/12');assert.equal(vet.late,0);assert.equal(vet.level,1001);
+  const job=list.find(n=>n.title==='Nộp hồ sơ thực tập');assert.equal(job.id,'notify-alert-task:t1-2026-12-16');assert.deepEqual(job.launch,{kind:'task',id:'t1'});assert.equal(job.late,4);
+  assert.equal(list.find(n=>n.title==='2 việc nhà đến hạn').level,3002);
+  // Từ 3 mục cùng loại thì gộp: một thẻ, mở ứng dụng; nhiều hơn thì chưa xem lại.
+  const three=alertNotices({alerts:[...alerts,{id:'money:rent',app:'money',title:'Tiền nhà',detail:'3.000.000 ₫',days:0}],today:day});
+  const money=three.filter(n=>n.category==='money');
+  assert.equal(money.length,1);assert.equal(money[0].title,'3 mục Ví cần xem');assert.equal(money[0].detail,'Lan hẹn trả, Internet…');
+  assert.equal(money[0].id,'notify-alert-group-money-2026-12-18');assert.equal(money[0].level,3003);assert.deepEqual(money[0].launch,{kind:'app',app:'money'});
+});
+
+test('giờ dễ đọc, nhãn trễ và thứ tự theo độ gấp',()=>{
+  assert.deepEqual(dueWhen(-3,day),{time:'Thứ Năm 17/12',late:3});
+  assert.deepEqual(dueWhen(0,day),{time:'Hôm nay',late:0});
+  assert.deepEqual(dueWhen(1,day),{time:'Ngày mai',late:0});
+  assert.deepEqual(dueWhen(7,day),{time:'Còn 7 ngày · Chủ Nhật 27/12',late:0});
+  assert.deepEqual(reminderTime('2026-12-17','19:30',day),{time:'Thứ Năm 17/12 · 19:30',late:3,days:-3});
+  assert.deepEqual(reminderTime('2026-12-20','08:00',day),{time:'Hôm nay · 08:00',late:0,days:0});
+  const order=byUrgency([{n:'a',days:0,minute:600},{n:'b',days:-3},{n:'c'},{n:'d',days:-8},{n:'e',days:0,minute:480}]).map(i=>i.n);
+  assert.deepEqual(order,['d','b','c','e','a']);
+  assert.equal(noticeLabel({title:'Internet',time:'Thứ Bảy 19/12',late:1},false,day),'Mở Internet, Thứ Bảy 19/12, trễ 1 ngày, chưa xem');
+});
+
+test('trang Thông báo: nguồn chung với Xem nhanh, gợi ý không đếm, giờ yên lặng, mở đúng chỗ',()=>{
+  const sources=readFileSync(new URL('../components/quick-view-sources.ts',import.meta.url),'utf8');
+  const loader=readFileSync(new URL('../components/notice-sources.tsx',import.meta.url),'utf8');
+  assert.match(sources,/export function useQuickBooks\(today: string\)/);
+  assert.match(sources,/export function useQuickSources\(today: string\)[^]*const quick = useQuickBooks\(today\);/);
+  assert.match(loader,/quickSummary\(life\.values, items, now, \{ books: quick\.books, play: quick\.play, hasFixes: quick\.hasFixes, follows: quick\.follows \}\)\.alerts/);
+  assert.match(page,/\{hydrated && clockReady && <NoticeSources today=\{noticeDay\} items=\{quickCaptures\} now=\{Math\.floor\(now\.getTime\(\) \/ 60000\) \* 60000\} onAlerts=\{setNoticeAlerts\} \/>\}/);
+  assert.match(page,/\.\.\.alertNotices\(\{ alerts: noticeAlerts \?\? \[\]/);
+  assert.doesNotMatch(page,/Hôm nay đã đủ xong/);
+  assert.match(page,/const noticeRead = \(item: OSNotification\) => item\.quiet === true \|\| noticeMarked\(notificationRead, item\);/);
+  assert.match(page,/lockNoticeGroups\(visibleNotifications\.filter\(\(item\) => !item\.quiet\)/);
+  assert.match(page,/const noticeQuiet = quietNow\(life\.values\.diary\.quiet, coachClock\.time\);/);
+  assert.match(page,/unreadCount=\{unreadNotificationCount\} quiet=\{noticeQuiet\}/);
+  assert.match(page,/\{!disabled && !quiet && unreadCount > 0 && <span className="app-utility-badge" aria-hidden="true" \/>\}/);
+  assert.match(page,/if \(item\.reminder\) \{ openMiniApp\("calendar",undefined,undefined,undefined,\{reminderId:item\.reminder\.id\}\); return; \}/);
+  assert.match(page,/const items = byUrgency\(visibleNotifications\.filter\(\(item\) => item\.group === group\)\);/);
+  assert.match(page,/\{item\.late \? <em className="notification-late">Trễ \{item\.late\} ngày<\/em> : null\}/);
+  assert.match(css,/\.notification-late \{ color: #c0303b;/);
+  assert.match(css,/\.iphone-shell\[data-theme="dark"\] \.notifications-overlay \.notification-late \{ color: #ff8a94; \}/);
 });

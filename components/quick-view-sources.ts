@@ -29,8 +29,8 @@ export function useQuickChanges(onChange: () => void) {
   }, [owner, member]);
 }
 
-// Xem nhanh đọc đúng những kho mà ứng dụng và thẻ Hôm nay đang đọc, nên hai nơi luôn khớp số.
-export function useQuickSources(today: string): { ready: boolean; extras: Omit<QuickExtras, 'schedule'> } {
+// Xem nhanh và trang Thông báo đọc đúng những kho mà ứng dụng và thẻ Hôm nay đang đọc, nên các nơi luôn khớp số.
+export function useQuickBooks(today: string): { ready: boolean; books: QuickBooks | null; play: boolean; hasFixes: boolean; follows: QuickFollow[] | null } {
   const money = useLifeSpace('money'), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers'),
     health = useLifeSpace('health'), people = useLifeSpace('people'), petcare = useLifeSpace('petcare'), learning = useLifeSpace('learning'),
     goals = useLifeSpace('goals'), reflect = useLifeSpace('reflect'), habits = useLifeSpace('habits'), chores = useLifeSpace('chores'),
@@ -46,11 +46,16 @@ export function useQuickSources(today: string): { ready: boolean; extras: Omit<Q
   const follows = useMemo<QuickFollow[] | null>(() => hasFixes && fixesModule
     ? fixesModule.fixFollowsDue(fixesModule.fixStates(fixes.items), today).map(row => ({ ref: row.fix.ref, title: row.fix.title, late: row.late, waiting: row.follow.kind === 'waiting' }))
     : null, [hasFixes, fixesModule, fixes.items, today]);
+  return useMemo(() => ({ ready, books: ready ? books : null, play: isPlayEdition(), hasFixes, follows }), [ready, books, hasFixes, follows]);
+}
+
+export function useQuickSources(today: string): { ready: boolean; extras: Omit<QuickExtras, 'schedule'> } {
+  const quick = useQuickBooks(today);
   const scoreBooks = useScoreBooks(false);
   const score = useMemo(() => {
     if (!scoreBooks.ready) return null;
     const result = selfScore(scoreBooks.books, today, 2), weakest = result.weakest ? AREAS.find(area => area.key === result.weakest!.key)?.label ?? null : null;
     return { total: result.total, weakest };
   }, [scoreBooks.books, scoreBooks.ready, today]);
-  return useMemo(() => ({ ready, extras: { books: ready ? books : null, play: isPlayEdition(), hasFixes, follows, score } }), [ready, books, hasFixes, follows, score]);
+  return useMemo(() => ({ ready: quick.ready, extras: { books: quick.books, play: quick.play, hasFixes: quick.hasFixes, follows: quick.follows, score } }), [quick, score]);
 }
