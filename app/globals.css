@@ -7597,6 +7597,7 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .personal-overview > p { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--personal-muted); }
 .personal-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; border: 1px solid var(--personal-line); border-radius: 14px; background: var(--personal-soft); color: var(--ink); font-size: 14px; font-weight: 650; }
 .personal-menu .personal-secondary { text-align: center; }
+.personal-prose > .restore-preview:first-child { margin-top: 0; }
 .life-backup-count { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink) !important; }
 .personal-danger-zone > h3 { color: var(--personal-danger) !important; }
 .personal-danger-zone > p { margin: -2px 4px 10px; font-size: 13px; line-height: 1.55; color: var(--personal-muted); }
