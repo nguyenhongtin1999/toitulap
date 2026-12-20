@@ -266,6 +266,11 @@ test('trang Thông báo: nút Xong và Nhắc lại sau trên thẻ, Hoàn tác,
   assert.match(account,/'ttl-os-notification-snoozed'/);
   assert.match(account,/validNoticeSettings\(value\)/);
   assert.match(menu,/Cài đặt thông báo/);
+  // Nút Cài đặt thông báo nằm cạnh nút đóng ở thanh trên cùng, cùng cỡ 44px.
+  assert.match(page,/<div className="notice-header-actions">\n\s*<button type="button" className="notice-settings-open" onClick=\{openNoticeSettings\} aria-label="Cài đặt thông báo"><Settings size=\{20\} aria-hidden="true" \/><\/button>\n\s*<button type="button" className="notice-close" onClick=\{\(\) => setOverlay\(null\)\} aria-label="Đóng thông báo">/);
+  assert.match(page,/const openNoticeSettings = \(\) => \{ setSnoozeMenuFor\(null\); setNoticeSettingsOpen\(true\); \};/);
+  assert.match(css,/\.notifications-overlay \.notice-header-actions > button \{\n  display: grid;\n  width: 44px;\n  height: 44px;/);
+  assert.doesNotMatch(css,/> \.notice-header > \.notice-close/);
   assert.match(css,/\.iphone-shell\.has-island-alert \.dynamic-island \{ visibility: hidden; \}/);
   assert.match(css,/@media \(prefers-reduced-motion: reduce\) \{ \.notice-island-alert \{ animation: none; \} \}/);
   assert.match(css,/\.notifications-overlay \.notice-chip \{ display: inline-flex; min-height: 44px;/);

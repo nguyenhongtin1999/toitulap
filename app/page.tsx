@@ -2227,6 +2227,8 @@ function HomePage() {
   const toastAction = noticeUndo && noticeUndo.text === toast ? { label: "Hoàn tác" } : null;
   // Mở trang Thông báo (settings: mở thẳng màn Cài đặt thông báo).
   const openNotifications = (settings = false) => { setNoticeSettingsOpen(settings); setSnoozeMenuFor(null); setOverlay("notifications"); };
+  // Mở màn Cài đặt thông báo từ trong trang (nút cạnh nút đóng, nút Cài đặt cuối trang).
+  const openNoticeSettings = () => { setSnoozeMenuFor(null); setNoticeSettingsOpen(true); };
 
   const undoQuickTask = (task: TaskUndo) => {
     try { if (saveQuickTasks(undoTaskAction(quickCaptures, task))) return true; setToast("Chưa hoàn tác được. Bạn thử lại nhé."); }
@@ -3176,7 +3178,10 @@ function HomePage() {
         <div className="notification-wallpaper" />
         <header className="notice-header">
           <div className="notice-heading"><span className="notice-emblem"><Bell size={21} strokeWidth={2} /></span><h1 ref={noticeHeading} tabIndex={-1}>Thông báo</h1></div>
-          <button type="button" className="notice-close" onClick={() => setOverlay(null)} aria-label="Đóng thông báo"><X size={20} /></button>
+          <div className="notice-header-actions">
+            <button type="button" className="notice-settings-open" onClick={openNoticeSettings} aria-label="Cài đặt thông báo"><Settings size={20} aria-hidden="true" /></button>
+            <button type="button" className="notice-close" onClick={() => setOverlay(null)} aria-label="Đóng thông báo"><X size={20} /></button>
+          </div>
         </header>
         <section className={`notice-summary ${unreadNotificationCount === 0 ? "is-clear" : ""}`} aria-label="Tổng quan thông báo">
           <div className="notice-summary-date"><span>HÔM NAY</span><span>{new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "long", timeZone: APP_TIME_ZONE }).format(now)}</span></div>
@@ -3221,7 +3226,7 @@ function HomePage() {
             </section>;
           })}
           {!visibleNotifications.length && <section className="notification-empty"><span><CheckCircle2 size={26} /></span><strong>Không còn thông báo nào</strong><p>Thông báo đã gỡ có thể khôi phục bên dưới.</p></section>}
-          <section className="notification-privacy"><LockKeyhole size={18} /><div><strong>Quản lý riêng tư</strong><small>Trạng thái đã xem và đã gỡ được lưu cùng dữ liệu ứng dụng.</small></div><span className="notification-privacy-actions">{notificationDismissed.length > 0 && <button type="button" onClick={() => setNotificationDismissed([])}>Khôi phục</button>}<button type="button" onClick={() => setNoticeSettingsOpen(true)} aria-label="Cài đặt thông báo"><Settings size={16} aria-hidden="true" />Cài đặt</button></span></section>
+          <section className="notification-privacy"><LockKeyhole size={18} /><div><strong>Quản lý riêng tư</strong><small>Trạng thái đã xem và đã gỡ được lưu cùng dữ liệu ứng dụng.</small></div><span className="notification-privacy-actions">{notificationDismissed.length > 0 && <button type="button" onClick={() => setNotificationDismissed([])}>Khôi phục</button>}<button type="button" onClick={openNoticeSettings} aria-label="Cài đặt thông báo"><Settings size={16} aria-hidden="true" />Cài đặt</button></span></section>
         </div>
       </div>
     );
