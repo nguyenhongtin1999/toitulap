@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {noticeRecord,noticeMarked,pruneNoticeRecords,addNoticeRecords,reminderSpoken,noticeLabel,lockNoticeGroups,NOTICE_MAX_RECORDS,alertNotices,alertCategory,dueWhen,reminderTime,byUrgency,NOTICE_CATEGORIES} from '../lib/notifications.mjs';
+import {noticeRecord,noticeMarked,pruneNoticeRecords,addNoticeRecords,reminderSpoken,noticeLabel,lockNoticeGroups,NOTICE_MAX_RECORDS,alertNotices,alertCategory,dueWhen,reminderTime,byUrgency,NOTICE_CATEGORIES,NOTICE_TYPES,NOTICE_LEVELS,noticeSettings,validNoticeSettings,noticeWithLevel,noticeWithType,noticeTypesOn,noticeTypesTotal,snoozeRecord,snoozedUntil,snoozeEndedAt,pruneSnoozes,snoozeChoices,lockNoticeRows,bellUnread,islandNotice,removeNoticeRecords} from '../lib/notifications.mjs';
 
 const page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8');
 const lock=readFileSync(new URL('../components/screen-lock.tsx',import.meta.url),'utf8');
@@ -52,11 +52,11 @@ test('danh sách đã xem, đã gỡ tự dọn: không quá 300 mục, bỏ m�
 });
 
 test('trang Thông báo dùng thư viện: dọn khi mở app, khi xem, khi gỡ và khi đánh dấu tất cả',()=>{
-  assert.match(page,/import \{addNoticeRecords,alertNotices,byUrgency,lockNoticeGroups,noticeLabel,noticeMarked,pruneNoticeRecords,reminderTime\} from "\.\.\/lib\/notifications\.mjs";/);
+  assert.match(page,/import \{addNoticeRecords,alertNotices,bellUnread,byUrgency,islandNotice,lockNoticeRows,NOTICE_SETTINGS_KEY,NOTICE_SNOOZE_KEY,noticeLabel,noticeMarked,noticeSettings,pruneNoticeRecords,pruneSnoozes,reminderTime,removeNoticeRecords,snoozeChoices,snoozedUntil\} from "\.\.\/lib\/notifications\.mjs";/);
   assert.match(page,/savedNotificationRead = pruneNoticeRecords\(JSON\.parse\(readNotifications\), \{ today: vietnamNow\(\)\.day \}\);/);
   assert.match(page,/savedNotificationDismissed = pruneNoticeRecords\(JSON\.parse\(dismissedNotifications\), \{ today: vietnamNow\(\)\.day \}\);/);
-  assert.match(page,/const visibleNotifications = allOSNotifications\.filter\(\(item\) => !noticeMarked\(notificationDismissed, item\)\);/);
-  assert.equal((page.match(/addNoticeRecords\(/g)||[]).length,3);
+  assert.match(page,/const visibleNotifications = allOSNotifications\.filter\(\(item\) => !noticeMarked\(notificationDismissed, item\) && !snoozedUntil\(noticeSnoozes, item\.id, now\.getTime\(\)\)\);/);
+  assert.equal((page.match(/addNoticeRecords\(/g)||[]).length,4);
 });
 
 test('xem lời nhắc trong Thông báo là đánh dấu luôn trong Lịch, có Hoàn tác',()=>{
@@ -90,7 +90,7 @@ test('màn khoá chỉ hiện nguồn và số lượng, không lộ tiêu đề
   assert.ok(!JSON.stringify(groups).includes('thuốc')&&!JSON.stringify(groups).includes('lừa'));
   assert.equal(lockNoticeGroups([items[1]],()=>true,()=>'Lịch')[0].read,true);
   assert.match(page,/notifications=\{lockNotices\} total=\{visibleNotifications\.length\}/);
-  assert.match(page,/if \(pendingLockNotificationId\.startsWith\("lock-"\)\) \{ setOverlay\("notifications"\); return; \}/);
+  assert.match(page,/if \(pendingLockNotificationId\.startsWith\("lock-"\)\) \{ openNotifications\(\); return; \}/);
   assert.match(lock,/<span>\{total \?\? notifications\.length\}<\/span>/);
 });
 
@@ -164,13 +164,103 @@ test('trang Thông báo: nguồn chung với Xem nhanh, gợi ý không đếm, 
   assert.match(page,/\.\.\.alertNotices\(\{ alerts: noticeAlerts \?\? \[\]/);
   assert.doesNotMatch(page,/Hôm nay đã đủ xong/);
   assert.match(page,/const noticeRead = \(item: OSNotification\) => item\.quiet === true \|\| noticeMarked\(notificationRead, item\);/);
-  assert.match(page,/lockNoticeGroups\(visibleNotifications\.filter\(\(item\) => !item\.quiet\)/);
+  assert.match(page,/lockNoticeRows\(visibleNotifications\.filter\(\(item\) => !item\.quiet\), noticePrefs\.lock, noticeRead,/);
   assert.match(page,/const noticeQuiet = quietNow\(life\.values\.diary\.quiet, coachClock\.time\);/);
-  assert.match(page,/unreadCount=\{unreadNotificationCount\} quiet=\{noticeQuiet\}/);
+  assert.match(page,/unreadCount=\{bellNotificationCount\} quiet=\{noticeQuiet\}/);
   assert.match(page,/\{!disabled && !quiet && unreadCount > 0 && <span className="app-utility-badge" aria-hidden="true" \/>\}/);
   assert.match(page,/if \(item\.reminder\) \{ openMiniApp\("calendar",undefined,undefined,undefined,\{reminderId:item\.reminder\.id\}\); return; \}/);
   assert.match(page,/const items = byUrgency\(visibleNotifications\.filter\(\(item\) => item\.group === group\)\);/);
   assert.match(page,/\{item\.late \? <em className="notification-late">Trễ \{item\.late\} ngày<\/em> : null\}/);
   assert.match(css,/\.notification-late \{ color: #c0303b;/);
   assert.match(css,/\.iphone-shell\[data-theme="dark"\] \.notifications-overlay \.notification-late \{ color: #ff8a94; \}/);
+});
+
+
+test('cài đặt thông báo: ba mức có sẵn, từng loại, bản Play không có Y tế, dữ liệu hỏng trở về mặc định',()=>{
+  const base=noticeSettings(null);
+  assert.deepEqual([base.level,base.lock,base.bell,noticeTypesOn(base)],['balanced','source','all',14]);
+  assert.equal(noticeTypesTotal(false),NOTICE_TYPES.length);
+  assert.equal(noticeTypesTotal(true),NOTICE_TYPES.length-1);
+  assert.equal(noticeTypesOn(noticeWithLevel(base,'minimal')),2);
+  assert.equal(noticeTypesOn(noticeWithLevel(base,'full')),NOTICE_TYPES.length);
+  const custom=noticeWithType(base,'growth',true);
+  assert.deepEqual([custom.level,noticeTypesOn(custom)],['custom',15]);
+  assert.equal(noticeWithType(custom,'growth',false).level,'balanced');
+  assert.ok(validNoticeSettings(custom)&&!validNoticeSettings({version:1,level:'x'})&&!validNoticeSettings('a'));
+  assert.deepEqual(noticeSettings({version:1,level:'minimal',categories:{reminders:'yes'},lock:'bad',bell:'urgent'}).lock,'source');
+  assert.equal(noticeSettings({level:'minimal'}).categories.reminders,true);
+  assert.ok(Object.keys(NOTICE_LEVELS).every(key=>['full','balanced','minimal'].includes(key)));
+});
+
+test('nhắc lại sau: ba lựa chọn theo giờ Việt Nam, tối nay chỉ trước 19:00, bản ghi gọn và thay bản cũ',()=>{
+  const at=(h,m)=>Date.UTC(2026,11,20,h-7,m);
+  assert.deepEqual(snoozeChoices(at(15,10)).map(c=>[c.key,c.time]),[['hour','16:10'],['tonight','20:00'],['morning','08:00']]);
+  assert.deepEqual(snoozeChoices(at(21,0)).map(c=>c.key),['hour','morning']);
+  const now=at(15,10), until=now+3600000;
+  let records=pruneSnoozes([],now,{id:'a',until});
+  assert.equal(snoozedUntil(records,'a',now),until);
+  assert.equal(snoozedUntil(records,'a',until+1),0);
+  records=pruneSnoozes(records,now,{id:'a',until:until+60000});
+  assert.equal(records.length,1);
+  assert.equal(snoozeEndedAt(records,'a',until+60000+30000),until+60000);
+  assert.equal(snoozeEndedAt(records,'a',until+60000+300000),0);
+  assert.deepEqual(pruneSnoozes([snoozeRecord('old',now-2*86400000),'rác',snoozeRecord('b',until)],now),[snoozeRecord('b',until)]);
+  assert.deepEqual(removeNoticeRecords(['x#1','y','x'],['x']),['y']);
+});
+
+test('màn khoá theo cài đặt và chấm trên chuông chỉ đếm thẻ gấp khi chọn',()=>{
+  const Icon=()=>null;
+  const items=[
+    {id:'a',target:'calendar',title:'Mua thuốc dị ứng',note:'Riêng tư',time:'Hôm nay',tone:'blue',Icon,group:'Hôm nay'},
+    {id:'b',target:'tray',title:'Gợi ý',note:'Nhẹ',time:'',tone:'blue',Icon,group:'Nhắc nhẹ'},
+  ];
+  const source=lockNoticeRows(items,'source',()=>false,()=>'Lịch',Icon);
+  assert.ok(!JSON.stringify(source).includes('thuốc'));
+  const hidden=lockNoticeRows(items,'hidden',()=>false,()=>'Lịch',Icon);
+  assert.deepEqual(hidden.map(row=>[row.title,row.note]),[['Thông báo','2 thông báo']]);
+  assert.ok(!JSON.stringify(hidden).includes('Lịch'));
+  assert.equal(lockNoticeRows(items,'full',()=>false,()=>'Lịch',Icon)[0].title,'Mua thuốc dị ứng');
+  assert.equal(bellUnread(items,()=>false,'all'),2);
+  assert.equal(bellUnread(items,()=>false,'urgent'),1);
+});
+
+test('Dynamic Island chỉ báo nhắc vừa tới giờ hoặc vừa hết hoãn, chưa xem, chưa đóng, không trong giờ yên lặng',()=>{
+  const now=Date.UTC(2026,11,20,15-7,10,30);
+  const reminder={id:'r',reminder:{occurrence:'2026-12-20',time:'15:10'}};
+  assert.equal(islandNotice([reminder],{now,isRead:()=>false})?.id,'r');
+  assert.equal(islandNotice([reminder],{now:now+600000,isRead:()=>false}),null);
+  assert.equal(islandNotice([reminder],{now,isRead:()=>true}),null);
+  assert.equal(islandNotice([reminder],{now,isRead:()=>false,closed:['r']}),null);
+  assert.equal(islandNotice([{...reminder,quiet:true}],{now,isRead:()=>false}),null);
+  const task={id:'t'};
+  assert.equal(islandNotice([task],{now,isRead:()=>false,snoozes:[snoozeRecord('t',now-30000)]})?.id,'t');
+});
+
+test('trang Thông báo: nút Xong và Nhắc lại sau trên thẻ, Hoàn tác, màn Cài đặt, báo ở Dynamic Island',()=>{
+  const settings=readFileSync(new URL('../components/notice-settings.tsx',import.meta.url),'utf8');
+  const island=readFileSync(new URL('../components/notice-island-alert.tsx',import.meta.url),'utf8');
+  const account=readFileSync(new URL('../lib/account-data.mjs',import.meta.url),'utf8');
+  const menu=readFileSync(new URL('../components/personal-menu.tsx',import.meta.url),'utf8');
+  assert.match(page,/className="notice-actions"/);
+  assert.match(page,/aria-label=\{`Xong: \$\{item\.title\}`\}/);
+  assert.match(page,/aria-label=\{`Nhắc lại sau: \$\{item\.title\}`\}/);
+  assert.match(page,/role="menu"/);
+  assert.match(page,/Sẽ nhắc lại lúc/);
+  assert.match(page,/snoozedUntil\(noticeSnoozes, item\.id, now\.getTime\(\)\)/);
+  assert.match(page,/<NoticeSettings /);
+  assert.match(page,/<NoticeIslandAlert /);
+  assert.match(page,/has-island-alert/);
+  assert.match(settings,/role="radiogroup"/);
+  assert.match(settings,/role="switch"/);
+  assert.match(settings,/event\.key !== 'Escape'/);
+  assert.match(island,/role="alert"/);
+  assert.match(island,/Để sau/);
+  assert.match(account,/'ttl-os-notification-settings'/);
+  assert.match(account,/'ttl-os-notification-snoozed'/);
+  assert.match(account,/validNoticeSettings\(value\)/);
+  assert.match(menu,/Cài đặt thông báo/);
+  assert.match(css,/\.iphone-shell\.has-island-alert \.dynamic-island \{ visibility: hidden; \}/);
+  assert.match(css,/@media \(prefers-reduced-motion: reduce\) \{ \.notice-island-alert \{ animation: none; \} \}/);
+  assert.match(css,/\.notifications-overlay \.notice-chip \{ display: inline-flex; min-height: 44px;/);
+  assert.match(css,/\.notifications-overlay \.notice-set-row \{ display: flex; width: 100%; min-height: 56px;/);
 });

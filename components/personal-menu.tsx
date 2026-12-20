@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Accessibility, ArrowDownToLine, ArrowUpRight, Bell, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, Download, FileText, HardDrive, History, Info, LayoutGrid, ListChecks, MessageSquare, Mic, Moon, PencilLine, Plus, Search, Settings2, ShieldAlert, ShieldCheck, Sparkles, Sun, Trash2, WifiOff, X, type LucideIcon } from "lucide-react";
+import { Accessibility, ArrowDownToLine, ArrowUpRight, Bell, BellRing, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, Download, FileText, HardDrive, History, Info, LayoutGrid, ListChecks, MessageSquare, Mic, Moon, PencilLine, Plus, Search, Settings2, ShieldAlert, ShieldCheck, Sparkles, Sun, Trash2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { appStorage,subscribeAppStorage } from "../lib/app-storage";
 import {SavedWorkspace} from './saved-workspace';
 import type {CollectionSource} from '../lib/collections';
@@ -94,10 +94,10 @@ const faqs = [
   ["Làm sao đổi sáng/tối và quyền micro?", "Dùng nút Sáng/Tối ở đầu Màn hình chính, hoặc chọn Tự động trong Trung tâm điều khiển để giao diện đổi theo thiết bị. Với micro, mở cài đặt quyền của trang trong trình duyệt để cho phép hoặc thu hồi. Cò Vàng chỉ bắt đầu nhận giọng nói khi bạn chủ động bấm micro."],
 ];
 
-export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onCapture, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, unreadCount, focusArea, timeBudget, notify }: {
+export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onNotificationSettings, onCapture, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, unreadCount, focusArea, timeBudget, notify }: {
   renderAppIcon?:(id:string)=>React.ReactNode;view: PersonalView; onView: (view: PersonalView) => void; entries: SavedEntry[]; guides: OfflineGuide[]; savedIds: string[]; onToggleSaved: (id: string) => boolean; onOpenEntry: (id: string) => void;
   onOpenCollections:(id?:string|null)=>void;onOpenSavedSource:(source:CollectionSource)=>void;onOpenSavedExplore:(postId?:string)=>void;savedReady:boolean;savedError:string;
-  appearance: "light" | "dark" | "auto"; onAppearance: (mode: "light" | "dark" | "auto") => void; onEditProfile: () => void; onOnboarding: () => void; onNotifications: () => void;
+  appearance: "light" | "dark" | "auto"; onAppearance: (mode: "light" | "dark" | "auto") => void; onEditProfile: () => void; onOnboarding: () => void; onNotifications: () => void; onNotificationSettings?: () => void;
   onCapture: () => void; onSearch: () => void; onAppLibrary: () => void; onIncident: () => void; onRecent: () => void; onCustomize: () => void; onOpenToday: () => void; onOpenChecklist:()=>void;
   quickFavorites: string[]; onToggleQuickFavorite: (id: string) => void; unreadCount: number; focusArea: string; timeBudget: string; notify: (message: string) => void;
 }) {
@@ -194,6 +194,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     ] },
     { title: "Cách bạn dùng Tôi Tự Lập", items: [
       { Icon: Bell, title: "Thông báo và nhắc việc", note: "Xem, đánh dấu đã đọc và quản lý nhắc việc", badge: unreadCount ? String(unreadCount) : undefined, onClick: onNotifications },
+      ...(onNotificationSettings ? [{ Icon: BellRing, title: "Cài đặt thông báo", note: "Loại thông báo, giờ yên lặng và màn khoá", onClick: onNotificationSettings }] : []),
       { Icon: Sun, title: "Giao diện", note: "Sáng, Tối hoặc Tự động", badge: { light: "Sáng", dark: "Tối", auto: "Tự động" }[appearance], onClick: () => onView("settings") },
       { Icon: Settings2, title: "Tùy chỉnh Màn hình chính", note: "Chọn widget và sắp xếp thứ tự hiển thị", onClick: onCustomize },
       { Icon: LayoutGrid, title: "Bộ nhanh", note: "Chọn các công cụ thường dùng", badge: `${quickFavorites.length}/4`, onClick: () => onView("shortcuts") },
