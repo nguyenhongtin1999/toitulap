@@ -1,0 +1,1 @@
+import{HC as e}from"./index-ddaCtAlW.js";import{r as t,t as n}from"./transport-os-Dm22ROq6.js";var r=e();function i(){let[e,i]=(0,r.useState)(n);return(0,r.useEffect)(()=>{let e=new AbortController;return fetch(`/api/widgets/fuel`,{cache:`no-store`,signal:e.signal}).then(e=>e.ok?e.json():null).then(e=>{let n=t(e);n&&i(n)}).catch(()=>{}),()=>e.abort()},[]),e}export{i as t};
