@@ -302,3 +302,24 @@ test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xu�
   assert.match(read('content/release-notes.ts'), /Thiết bị đã đăng nhập: xem các máy đang dùng tài khoản/);
   assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
 });
+
+test('thẻ tài khoản: khách theo mẫu 2 (dải vàng có Cò Vàng, nút Đăng nhập vàng), thành viên theo mẫu 3 (thẻ vàng như thẻ ví)', () => {
+  const provider = read('components/account-provider.tsx'), accounts = read('app/accounts.css');
+  // Khách: dải vàng có Cò Vàng làm ảnh trang trí, nút Đăng nhập vàng chữ màu mực, nút Đăng ký viền.
+  assert.match(provider, /<div className="account-summary-band" aria-hidden="true"><span>Tôi Tự Lập<\/span>/);
+  assert.match(provider, /<img src="\/island-co-vang\.webp" alt="" width=\{120\} height=\{120\} decoding="async" draggable=\{false\}\/>/);
+  assert.match(provider, /<button className="account-primary" onClick=\{\(\)=>void a\.navigate\('login'\)\}>Đăng nhập<\/button><button className="account-secondary" onClick=\{\(\)=>void a\.navigate\('register'\)\}>Đăng ký<\/button>/);
+  assert.doesNotMatch(provider, /account-state-icon/);
+  assert.match(accounts, /--pass-ink:#2a2104;/);
+  assert.match(accounts, /\.account-summary \.account-primary \{ color:var\(--pass-ink\); background:linear-gradient\(180deg,#ffe04f 0%,#ffd51e 55%,#ffc912 100%\);/);
+  const summaryCss = accounts.split('\n').filter(line => line.includes('account-summary') || line.includes('account-pass')).join('\n');
+  assert.doesNotMatch(summaryCss, /#3154ee|#2144dc|#4264f5/i);
+  // Thành viên: tên app, Đã xác minh (thêm Admin cho quản trị), cách đăng nhập, lần lưu, trạng thái đồng bộ cho trình đọc màn hình.
+  assert.match(provider, /<span className="account-pass-brand">Tôi Tự Lập<\/span><span className="account-pass-tags">\{account\?\.role==='admin'&&<span className="account-pass-tag">Admin<\/span>\}<span className="account-pass-tag"><BadgeCheck size=\{15\} aria-hidden="true"\/>Đã xác minh<\/span>/);
+  assert.match(provider, /<dt>Đăng nhập<\/dt><dd>\{provider\}<\/dd><\/div><div><dt>Lưu gần nhất<\/dt><dd>\{savedAt\}<\/dd><\/div><div><dt>Trạng thái<\/dt><dd><span role="status">\{sync\.title\}<\/span><\/dd>/);
+  assert.match(provider, /\{a\.status!=='saved'&&<p className="account-summary-detail"><sync\.Icon size=\{16\} aria-hidden="true"\/><span>\{sync\.detail\}<\/span><\/p>\}/);
+  // Nút đủ lớn để bấm; bỏ các quy tắc chữ lớn cũ không còn dùng.
+  assert.match(accounts, /\.account-summary-actions>button \{ flex:1; min-height:50px;/);
+  assert.match(accounts, /\.account-summary-manage \{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:50px;/);
+  assert.doesNotMatch(accounts, /\.personal-menu\[data-text-size="large"\] \.account-summary/);
+});

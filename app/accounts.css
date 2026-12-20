@@ -152,54 +152,47 @@
 .account-logout-confirm p { font-size:.875rem; line-height:1.6; margin-top:8px; color:#876069; }
 .account-logout-confirm>div { display:flex; gap:9px; margin-top:14px; }
 .account-logout-confirm button { flex:1; }
-.account-summary { padding:18px; margin-bottom:18px; border:1px solid #dce3fa; border-radius:21px; background:linear-gradient(125deg,var(--account-surface),var(--account-field)); box-shadow:0 5px 18px #3154ee08; color:var(--account-text); }
-.account-summary-heading { display:flex; align-items:center; gap:12px; }
-.account-summary-heading>div { flex:1; min-width:0; }
-.account-state-icon { display:grid; place-items:center; width:43px; height:43px; flex-shrink:0; color:#fff; background:#3154ee; border-radius:15px; }
-.account-state-icon.member { background:#298267; }
-.account-summary strong { display:block; font-size:1rem; }
-.account-summary small { display:block; color:var(--account-muted); font-size:.875rem; line-height:1.5; margin-top:5px; }
-.account-summary-actions { display:flex; gap:9px; margin-top:15px; }
-.account-summary-actions>button { flex:1; font-size:.9375rem; min-height:47px; }
-.account-summary.is-member {
-  --summary-ink:#283940;
-  --summary-muted:#667981;
-  --summary-divider:#e4ebed;
-  --sync-color:#2e725d;
-  --sync-bg:#e6f3e9;
-  position:relative;
-  overflow:hidden;
-  padding:16px 16px 0;
-  border-color:#dfe8e9;
-  border-radius:20px;
-  background:radial-gradient(circle at 100% 0%,#e4f3f080,transparent 42%),linear-gradient(145deg,#fff,#f8fafb);
-  box-shadow:0 7px 20px #293f4710,inset 0 1px 0 #fff;
-  color:var(--summary-ink);
-  margin-bottom:0;
-}
-.account-summary-identity { display:flex; align-items:center; gap:11px; min-width:0; }
-.account-summary-monogram { display:grid; place-items:center; width:46px; height:46px; flex-shrink:0; border:2px solid #fff; border-radius:50%; background:linear-gradient(145deg,#3c7e78,#244d62); box-shadow:0 3px 9px #264c4f20; color:#fff; font-size:16px; font-weight:750; letter-spacing:.02em; }
+/* Thẻ tài khoản ở đầu Cài đặt và hoạt động. Đang xem thử: dải vàng có Cò Vàng (mẫu 2). Đã đăng nhập: thẻ vàng như thẻ trong ví (mẫu 3). */
+.account-summary { --summary-ink:var(--account-text); --summary-muted:var(--account-muted); --summary-line:var(--account-line); --summary-surface:var(--account-surface); --pass-ink:#2a2104; --pass-soft:#4a3a06; --pass-label:#5a4600; --sync-color:#2e725d;
+  position:relative; overflow:hidden; margin:0; border:1px solid #eee5c8; border-radius:22px; background:var(--summary-surface); box-shadow:0 10px 26px #7a56001a; color:var(--summary-ink); }
+.account-summary-band { position:relative; overflow:hidden; display:flex; align-items:flex-start; height:104px; padding:12px 16px 0; color:var(--pass-ink);
+  background:linear-gradient(112deg,#fff0 36%,#ffffff57 36.5%,#ffffff57 43%,#fff0 43.5%),linear-gradient(112deg,#ffe24e 0%,#ffd21c 55%,#ffbe14 100%); }
+.account-summary-band span { font-size:14px; font-weight:760; line-height:32px; }
+.account-summary-band img { position:absolute; right:12px; bottom:-24px; width:120px; height:120px; object-fit:contain; pointer-events:none; user-select:none; }
+.account-summary-body { padding:16px; }
+.account-summary-body strong { display:block; font-size:19px; font-weight:750; letter-spacing:-.015em; line-height:1.3; }
+.account-summary-body small { display:block; margin-top:5px; color:var(--summary-muted); font-size:14px; line-height:1.5; }
+.account-summary-actions { display:flex; gap:10px; margin-top:16px; }
+.account-summary-actions>button { flex:1; min-height:50px; padding:12px 14px; border-radius:15px; font-size:15.5px; font-weight:720; }
+.account-summary .account-primary { color:var(--pass-ink); background:linear-gradient(180deg,#ffe04f 0%,#ffd51e 55%,#ffc912 100%); box-shadow:inset 0 1px 0 #ffffffa6,inset 0 -2px 0 #96640029,0 6px 16px #ebaa004d; }
+.account-summary .account-secondary { background:var(--summary-surface); color:var(--summary-ink); border:1px solid var(--summary-line); box-shadow:0 1px 2px #1418200d; }
+.account-summary.is-member { padding:8px; border-color:var(--summary-line); border-radius:26px; box-shadow:0 10px 26px #1e1e3214; }
+.account-pass { position:relative; overflow:hidden; padding:15px 16px 14px; border-radius:19px; color:var(--pass-ink);
+  background:radial-gradient(circle at 90% -10%,#ffffff80 0 22%,#fff0 22.5%),radial-gradient(circle at 106% 34%,#ffffff42 0 30%,#fff0 30.5%),linear-gradient(135deg,#ffe44f 0%,#ffd51e 48%,#ffc20f 100%);
+  box-shadow:inset 0 1px 0 #ffffff99,0 6px 16px #ebaa0038; }
+.account-pass-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.account-pass-brand { font-size:15px; font-weight:820; letter-spacing:-.01em; white-space:nowrap; }
+.account-pass-tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.account-pass-tag { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 10px; border-radius:999px; background:#ffffff99; color:#3b2e05; font-size:12.5px; font-weight:720; white-space:nowrap; }
+.account-summary-identity { display:flex; align-items:center; gap:12px; min-width:0; margin-top:16px; }
+.account-summary-monogram { display:grid; place-items:center; width:52px; height:52px; flex-shrink:0; border:2.5px solid #ffffffe6; border-radius:50%; background:linear-gradient(145deg,#3c7e78,#244d62); box-shadow:0 3px 9px #5a46002e; color:#fff; font-size:17px; font-weight:750; }
 .account-summary-monogram img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
 .account-summary-identity>div { min-width:0; flex:1; }
-.account-summary-identity small { margin:0 0 2px; color:var(--summary-muted); font-size:12px; line-height:1.2; }
-.account-summary-identity strong { overflow:hidden; margin:0; font-size:17px; font-weight:720; letter-spacing:-.025em; line-height:1.25; text-overflow:ellipsis; white-space:nowrap; }
-.account-summary-identity>div>span { display:block; overflow:hidden; margin-top:3px; color:var(--summary-muted); font-size:12px; line-height:1.3; text-overflow:ellipsis; white-space:nowrap; }
-.account-summary-verified { display:grid; place-items:center; align-self:flex-start; width:27px; height:27px; flex-shrink:0; border:1px solid #d2e3d6; border-radius:50%; background:#e9f4e9; color:#39765d; }
-.account-summary-overview { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 9px; margin-top:15px; }
-.account-summary-sync { display:inline-flex; align-items:center; gap:5px; min-height:29px; padding:4px 9px; border-radius:999px; background:var(--sync-bg); color:var(--sync-color); font-size:12px; font-weight:750; line-height:1.2; white-space:nowrap; }
-.account-summary-sync svg { flex-shrink:0; }
-.account-summary-meta { min-width:0; color:var(--summary-muted); font-size:11px; line-height:1.35; }
-.account-summary-detail { margin:7px 2px 0; color:var(--summary-muted); font-size:12px; line-height:1.4; }
-.account-summary-manage { display:flex; align-items:center; justify-content:space-between; gap:10px; width:calc(100% + 32px); min-height:48px; margin:15px -16px 0; padding:0 16px; border:0; border-top:1px solid var(--summary-divider); border-radius:0; background:#f4f8f8a8; box-shadow:none; color:#3b606a; font-size:13px; font-weight:650; text-align:left; transition:background .18s,color .18s; }
-.account-summary-manage>svg { flex-shrink:0; color:#788e95; }
-@media(hover:hover) { .account-summary-manage:hover { background:#eaf3f3; color:#264d59; } }
-.account-summary-manage:active { background:#e3eeee; }
-.account-summary.is-member.sync-saving,.account-summary.is-member.sync-pending { --sync-color:#87631e; --sync-bg:#fff1d6; }
-.account-summary.is-member.sync-error,.account-summary.is-member.sync-conflict { --sync-color:#9b454d; --sync-bg:#fff0ed; }
-.account-summary.is-member :focus-visible { outline:2px solid #477787; outline-offset:-3px; }
-.personal-menu[data-text-size="large"] .account-summary-identity strong { font-size:19px; }
-.personal-menu[data-text-size="large"] .account-summary :is(.account-summary-meta,.account-summary-identity>div>span) { font-size:14px; }
-.personal-menu[data-text-size="large"] .account-summary-manage { font-size:16px; }
+.account-summary-identity strong { display:block; overflow:hidden; font-size:20px; font-weight:750; letter-spacing:-.02em; line-height:1.25; text-overflow:ellipsis; white-space:nowrap; }
+.account-summary-identity>div>span { display:block; overflow:hidden; margin-top:2px; color:var(--pass-soft); font-size:13.5px; line-height:1.35; text-overflow:ellipsis; white-space:nowrap; }
+.account-pass-fields { display:grid; grid-template-columns:auto auto auto; justify-content:space-between; gap:8px; margin:16px 0 0; padding-top:12px; border-top:1px solid #5a410033; }
+.account-pass-fields dt { color:var(--pass-label); font-size:12px; font-weight:600; line-height:1.35; }
+.account-pass-fields dd { margin:2px 0 0; font-size:14px; font-weight:760; line-height:1.3; }
+.account-summary-detail { display:flex; align-items:flex-start; gap:8px; margin:12px 10px 2px; color:var(--summary-muted); font-size:13px; line-height:1.45; }
+.account-summary-detail svg { flex-shrink:0; margin-top:1px; color:var(--sync-color); }
+.account-summary-manage { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:50px; margin-top:4px; padding:0 10px 0 12px; border:0; border-radius:14px; background:transparent; color:var(--summary-ink); font-size:15px; font-weight:720; text-align:left; }
+.account-summary-manage>svg { flex-shrink:0; color:#9a7300; }
+@media(hover:hover) { .account-summary-manage:hover { background:#fff8de; } }
+.account-summary-manage:active { background:#fff3c7; }
+.account-summary.sync-saving,.account-summary.sync-pending { --sync-color:#87631e; }
+.account-summary.sync-error,.account-summary.sync-conflict { --sync-color:#b23b47; }
+.account-summary :focus-visible { outline:3px solid #e0a400; outline-offset:2px; }
+.account-summary .account-summary-manage:focus-visible { outline-offset:-3px; }
 .account-sync-notice { position:fixed; z-index:1000; bottom:20px; left:50%; transform:translateX(-50%); display:flex; gap:10px; background:#fff7e9; border:1px solid #ddbf8a; box-shadow:0 12px 40px #19213530; border-radius:20px; padding:17px; width:min(440px,calc(100% - 28px)); color:#65471b; }
 .account-sync-notice>svg { flex-shrink:0; margin-top:2px; }
 .account-sync-notice strong { font-size:.9375rem; }
@@ -208,15 +201,16 @@
 .auth-spinner { animation:auth-spin .8s linear infinite; }
 @keyframes auth-spin { to { transform:rotate(360deg); } }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) { --account-surface:#171e2e; --account-field:#202a3e; --account-line:#34405a; --account-muted:#adb9d0; --account-text:#edf2ff; --account-blue:#9ab0ff; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.is-member { --summary-ink:#edf3f2; --summary-muted:#b4c0bf; --summary-divider:#ffffff1b; --sync-color:#b0e2c7; --sync-bg:#29463b; border-color:#ffffff24; background:radial-gradient(circle at 100% 0%,#2c44464a,transparent 42%),linear-gradient(145deg,#202c32,#18222c); box-shadow:0 7px 20px #0003,inset 0 1px 0 #ffffff14; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary-manage { background:#ffffff08; color:#d4e4e8; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary-manage>svg { color:#a1b8c0; }
-@media(hover:hover) { :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary-manage:hover { background:#ffffff13; color:#fff; } }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary-verified { border-color:#476550; background:#2e473b; color:#aee2c6; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.is-member.sync-saving,
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.is-member.sync-pending { --sync-color:#f1d397; --sync-bg:#463c2a; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.is-member.sync-error,
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.is-member.sync-conflict { --sync-color:#ffc1c2; --sync-bg:#482f37; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary { border-color:#ffd51e38; box-shadow:0 10px 28px #00000047; --sync-color:#b0e2c7; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.is-member { border-color:var(--summary-line); }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary .account-primary { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 6px 18px #ffc82824; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary .account-secondary { background:#ffffff0f; border-color:#ffffff2b; box-shadow:none; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary-manage>svg { color:#ffd866; }
+@media(hover:hover) { :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary-manage:hover { background:#ffd51e14; } }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary-manage:active { background:#ffd51e1f; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.sync-saving,:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.sync-pending { --sync-color:#f1d397; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.sync-error,:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary.sync-conflict { --sync-color:#ffc1c2; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-summary :focus-visible { outline-color:#ffd51e; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-service-notice { background:#332b1c; border-color:#56472b; color:#e7c584; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.account-success,.auth-verified-contact) { background:#1b352c; border-color:#345744; color:#9dd6b8; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-inline-error { background:#382432; border-color:#62404e; color:#f1b8c5; }
