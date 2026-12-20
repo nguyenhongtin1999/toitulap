@@ -7585,6 +7585,25 @@ html:is([data-text-size="large"], [data-text-size="xlarge"]) .ck-category-rail {
 .personal-text-size-sample.size-large { font-size: 21px; }
 .personal-text-size-sample.size-xlarge { font-size: 25px; }
 .personal-text-size-note { padding: 0 16px 16px; font-size: 13px; line-height: 1.6; color: var(--personal-muted); }
+/* Đợt 3, mục 3.2: Thiết bị đã đăng nhập. */
+.personal-signins-guest { padding: 18px; border: 1px solid var(--personal-line); border-radius: 21px; background: var(--personal-surface); }
+.personal-signins-guest p { font-size: 14px; line-height: 1.6; color: var(--personal-muted); }
+.personal-signins-guest .personal-primary { margin-top: 14px; }
+.personal-signin { padding: 13px 14px; }
+.personal-signin + .personal-signin { border-top: 1px solid var(--personal-line); }
+.personal-signin-main { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.personal-signin-main > div { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+.personal-signin-main strong { font-size: 15px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.personal-signin-main small { font-size: 13px; line-height: 1.45; color: var(--personal-muted); }
+.personal-signin-main em { flex: none; padding: 4px 9px; border-radius: 8px; background: var(--personal-soft); font-size: 12px; font-style: normal; font-weight: 650; }
+.personal-signin-out { flex: none; min-height: 44px; padding: 0 12px; border: 1px solid var(--personal-line); border-radius: 12px; background: var(--personal-surface); color: var(--personal-danger); font-size: 13px; font-weight: 650; }
+.personal-signin .personal-confirm { margin-top: 10px; }
+.personal-signin .personal-confirm > p, .personal-signins-all > p { font-size: 13px; line-height: 1.6; }
+.personal-signin .personal-button-pair button, .personal-signins-all .personal-button-pair button { font-size: 13px; font-weight: 650; }
+.personal-signins-loading, .personal-signins-done { padding: 0 4px; font-size: 14px; color: var(--personal-muted); }
+.personal-signins-error { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 4px; font-size: 14px; color: var(--personal-danger); }
+.personal-signins-error button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-weight: 650; color: var(--personal-accent); }
+.personal-signins-all { margin-top: -6px; }
 /* Đợt 2 phần 2. Mẫu 2.9.B: ô biểu tượng nền nhạt theo màu của nhóm, đầu trang con thống nhất. */
 .personal-menu [data-tint="coral"] { --tint-bg: #ffe4e0; --tint-fg: #b8322a; }
 .personal-menu [data-tint="blue"] { --tint-bg: #e1edff; --tint-fg: #1d5fc4; }

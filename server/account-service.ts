@@ -8,6 +8,7 @@ import {membershipFromGrants} from '../lib/membership.mjs';
 import {petThemesAuthorized} from '../lib/pet-identity.mjs';
 import {accountAvatar} from './profile-identity.ts';
 import { requestIdentity, requestToken, publicAuthConfig, verifyFirebaseToken, sessionCookie, isAdminIdentity, IdentityError, type FirebaseEnv } from './firebase-identity.ts';
+import { listSessions, revokeOtherSessions, revokeSession, SessionRevokedError, touchSession } from './account-sessions.ts';
 
 type Bucket = {
   put(key:string, value:ArrayBuffer, options?:{httpMetadata:{contentType:string}}):Promise<unknown>;
@@ -49,7 +50,9 @@ export async function accountFor(request:Request,env:AccountEnv) {
   if(!account) throw new HttpError(403,'Hãy hoàn tất đăng ký tài khoản trước.');
   if(await dbFor(env).prepare('SELECT id FROM account_deletions WHERE subject=?').bind(account.subject).first())throw new HttpError(409,'Tài khoản đang được xoá. Mở mục Xoá tài khoản để tiếp tục.');
   if(!['GET','HEAD'].includes(request.method)&&request.headers.get('X-TTL-Account')!==account.id) throw new HttpError(401,'Phiên tài khoản đã thay đổi. Hãy tải lại trang trước khi tiếp tục.');
-  return {account,role:isAdminIdentity(identity,env)?'admin' as const:'member' as const};
+  // Thiết bị đã bị đăng xuất từ xa thì dừng ở đây, trước mọi đọc ghi dữ liệu.
+  await touchSession(dbFor(env),account.id,identity.authTime,request.headers.get('User-Agent'));
+  return {account,role:isAdminIdentity(identity,env)?'admin' as const:'member' as const,authTime:identity.authTime};
 }
 function accountView(a:Account,role:Role){return {id:a.id,name:a.display_name,email:a.email,phone:a.phone,provider:a.auth_provider,createdAt:a.created_at,role};}
 async function stateFor(db:D1Database,id:string,role:Role='member') {
@@ -95,6 +98,7 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
       const db=dbFor(env);
       const account=await db.prepare('SELECT * FROM accounts WHERE subject = ?').bind(identity.id).first<Account>();
       const role:Role=isAdminIdentity(identity,env)?'admin':'member';
+      if(account) await touchSession(db,account.id,identity.authTime,request.headers.get('User-Agent'));
       return json(account ? await memberSession(db,account,role,identity,env) : {kind:'unregistered',identity:contact});
     }
     if(path==='/api/account/register' && request.method==='POST') {
@@ -132,6 +136,24 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
         throw new HttpError(503,'Chưa tạo được tài khoản. Vui lòng thử lại.');
       }
       return json(await memberSession(db,account,role,identity,env),201);
+    }
+    // Thiết bị đã đăng nhập: xem danh sách, đăng xuất từ xa một máy hoặc mọi máy khác.
+    if(path==='/api/account/sessions' && request.method==='GET') {
+      const {account,authTime}=await accountFor(request,env);
+      return json({sessions:await listSessions(dbFor(env),account.id,authTime)});
+    }
+    if(path==='/api/account/sessions/revoke' && request.method==='POST') {
+      const {account,authTime}=await accountFor(request,env),payload=await bodyJson(request,2000);
+      const result=await revokeSession(dbFor(env),account.id,payload?.id,authTime);
+      if(result==='invalid') throw new HttpError(400,'Thiết bị không hợp lệ.');
+      if(result==='current') throw new HttpError(400,'Đây là máy bạn đang dùng. Hãy dùng nút Đăng xuất trong Quản lý tài khoản.');
+      if(result==='missing') throw new HttpError(404,'Thiết bị này đã đăng xuất hoặc không còn trong danh sách.');
+      return json({ok:true,sessions:await listSessions(dbFor(env),account.id,authTime)});
+    }
+    if(path==='/api/account/sessions/revoke-others' && request.method==='POST') {
+      const {account,authTime}=await accountFor(request,env);
+      const revoked=await revokeOtherSessions(dbFor(env),account.id,authTime);
+      return json({ok:true,revoked,sessions:await listSessions(dbFor(env),account.id,authTime)});
     }
     if(path==='/api/account/data' && request.method==='PUT') {
       const {account,role}=await accountFor(request,env), db=dbFor(env), payload=await bodyJson(request);
@@ -193,6 +215,7 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
     }
     return json({error:'Không tìm thấy chức năng.'},404);
   } catch(error) {
+    if(error instanceof SessionRevokedError) return json({error:error.message,code:error.code},error.status);
     if(error instanceof HttpError || error instanceof IdentityError) return json({error:error.message},error.status);
     console.error('Account request failed',error instanceof Error?error.message:'unknown');
     return json({error:'Chưa kết nối được dữ liệu tài khoản. Thay đổi của bạn vẫn đang ở phiên này; hãy thử lại.'},503);

@@ -7,6 +7,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '20/12/2026',
     items: [
       'Cỡ chữ cho toàn app trong Trợ năng: Vừa, Lớn hoặc Rất lớn, đổi ngay không cần tải lại.',
+      'Thiết bị đã đăng nhập: xem các máy đang dùng tài khoản và đăng xuất từ xa máy bạn không còn dùng.',
       'Cài đặt và hoạt động xếp theo việc bạn muốn chỉnh; ô tìm mở thẳng tới mục bên trong các trang.',
       'Trang riêng cho Khoá ứng dụng bằng mã, Trợ lý Cò Vàng và Màn hình chính.',
       'Dữ liệu của bạn gọn hơn: khôi phục ở một chỗ, có xem trước; phần Xoá tách riêng ở cuối.',

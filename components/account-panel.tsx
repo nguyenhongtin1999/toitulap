@@ -8,6 +8,7 @@ import { appStorage, readGuestRecords } from '../lib/app-storage';
 import {AvatarPhoto} from './avatar-photo';
 import { nativeGoogleAvailable, nativePlatform } from '../lib/native-session';
 import { loginGoogle, loginEmail, registerEmail, sendVerification, refreshVerifiedUser, resetEmailPassword, requestPhoneCode, confirmPhoneCode, clearPhoneChallenge, authErrorMessage, normalizePhone } from '../lib/firebase-client';
+import { SESSION_REVOKED_MESSAGE } from '../lib/account-sessions.mjs';
 const DRAFT_KEY = 'ttl-signup-name';
 function GoogleMark() {
   return <svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.03 46.98 31.89 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.78-4.59l-7.97-6.19A23.86 23.86 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>;
@@ -106,7 +107,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
         {a.isMember?<div className="auth-member-heading"><div className="account-member-avatar"><AvatarPhoto src={a.appearance.avatar} alt="Ảnh đại diện của tôi"><UserRound size={38}/></AvatarPhoto><span><Check size={13}/></span></div><span className="auth-hero-eyebrow">{a.session.account?.role==='admin'?'TÀI KHOẢN ADMIN':'TÀI KHOẢN CÁ NHÂN'}</span><h1 id="account-title">{profile.name||a.session.account?.name}</h1><p>{a.session.account?.email||a.session.account?.phone}</p></div>:<div className="auth-welcome"><div><span className="auth-hero-eyebrow">KHÔNG GIAN CÁ NHÂN</span><h1 id="account-title">{heroTitle}</h1></div><img src="/tro-ly-mascot-transparent.webp" alt="Cò Vàng"/></div>}
       </header>
       <div className="account-surface">
-        {a.connectionError&&<div className="account-inline-alert" role="alert"><Info size={18}/><div><p>{a.connectionError}</p><button disabled={busy} onClick={()=>void run(a.retrySession)}><RefreshCw size={15}/>Kết nối lại</button></div></div>}
+        {a.connectionError&&<div className="account-inline-alert" role="alert"><Info size={18}/><div><p>{a.connectionError}</p>{a.connectionError!==SESSION_REVOKED_MESSAGE&&<button disabled={busy} onClick={()=>void run(a.retrySession)}><RefreshCw size={15}/>Kết nối lại</button>}</div></div>}
         {a.isMember?<>
           <div className="auth-member-status"><span><ShieldCheck size={17}/>{a.session.account?.role==='admin'?'Admin · truy cập đầy đủ':'Thành viên'}</span><small>{a.status==='saved'?'Đã đồng bộ':a.status==='pending'||a.status==='saving'?'Đang lưu…':'Cần kiểm tra đồng bộ'}</small></div>
           <h2 className="account-section-heading">Tài khoản của tôi</h2>

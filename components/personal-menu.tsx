@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Ban, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleCheck, CircleHelp, CodeXml, Copy, Download, FileText, Globe, HardDrive, HeartHandshake, History, House, Image as ImageIcon, Info, LayoutGrid, Library, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, Moon, PencilLine, Plus, ScrollText, Search, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Sun, SunMoon, Sunrise, Trash2, UserRound, Users, UserX, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
+import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Ban, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleCheck, CircleHelp, CodeXml, Copy, Download, FileText, Globe, HardDrive, HeartHandshake, History, House, Image as ImageIcon, Info, LayoutGrid, Library, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, MonitorSmartphone, Moon, PencilLine, Plus, ScrollText, Search, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Sun, SunMoon, Sunrise, Trash2, UserRound, Users, UserX, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { appStorage,subscribeAppStorage } from "../lib/app-storage";
 import {SavedWorkspace} from './saved-workspace';
 import type {CollectionSource} from '../lib/collections';
 import {OfflineKitExport} from "./offline-kit-export";
 import {AccountDeletion} from './account-deletion';
 import {RestoreHub} from "./restore-hub";
+import {AccountDevices} from "./account-devices";
 import {LifeBooksBackup} from "./life-backup";
 import {ContentPackPanel} from "./content-pack";
 import {lifeOwner} from "./use-life-space";
@@ -35,9 +36,9 @@ import { clearLifeDevice, readLifeDevice } from "../lib/life-device";
 import { applyDisplayPrefs, TEXT_SIZE_KEY, TEXT_SIZES, textSize, type TextSize } from "../lib/text-size";
 
 export type PersonalView = "menu" | "settings" | "saved" | "offline" | "privacy" | "data" | "help" | "about" | "shortcuts" | "accessibility" | "start" | "surveys" | "lock" | "coach" | "home"
-  | "data-clear" | "data-account" | "blocked" | "permissions" | "licenses";
+  | "data-clear" | "data-account" | "blocked" | "permissions" | "licenses" | "devices";
 export const PERSONAL_TITLES: Record<PersonalView, string> = { menu: "Cài đặt và hoạt động", settings: "Giao diện", saved: "Đã lưu", offline: "Nội dung ngoại tuyến", privacy: "Bảo mật và quyền riêng tư", data: "Dữ liệu của bạn", help: "Trung tâm trợ giúp", about: "Về Tôi Tự Lập", shortcuts: "Bộ nhanh", accessibility: "Trợ năng", start: "Hướng dẫn bắt đầu", surveys:"Khảo sát của tôi", lock: "Khoá ứng dụng bằng mã", coach: "Trợ lý Cò Vàng", home: "Màn hình chính",
-  "data-clear": "Xoá dữ liệu", "data-account": "Xoá tài khoản", blocked: "Người đã chặn", permissions: "Quyền truy cập", licenses: "Giấy phép phần mềm" };
+  "data-clear": "Xoá dữ liệu", "data-account": "Xoá tài khoản", blocked: "Người đã chặn", permissions: "Quyền truy cập", licenses: "Giấy phép phần mềm", devices: "Thiết bị đã đăng nhập" };
 /** Trang cha của các trang con lồng nhau: nút quay lại về đây khi không có trang trước trong lượt mở. */
 export const PERSONAL_PARENTS: Partial<Record<PersonalView, PersonalView>> = { "data-clear": "data", "data-account": "data", blocked: "privacy", permissions: "privacy", licenses: "about" };
 /** Nhóm công cụ cho trang Bộ nhanh, theo đúng nhóm của Thư viện ứng dụng. */
@@ -99,7 +100,7 @@ function MenuRow({ Icon, title, note, onClick, href, badge, tone = "neutral", ti
 function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return <section className="personal-section" id={id}><h3>{title}</h3><div className="personal-group">{children}</div></section>;
 }
-const VIEW_TINT: Record<PersonalView, Tint> = { menu: "ink", settings: "blue", shortcuts: "blue", accessibility: "blue", home: "blue", coach: "yellow", lock: "mint", privacy: "mint", blocked: "mint", permissions: "mint",
+const VIEW_TINT: Record<PersonalView, Tint> = { menu: "ink", settings: "blue", shortcuts: "blue", accessibility: "blue", home: "blue", coach: "yellow", lock: "mint", privacy: "mint", blocked: "mint", permissions: "mint", devices: "mint",
   data: "violet", offline: "violet", "data-clear": "danger", "data-account": "danger", saved: "orange", surveys: "orange", start: "ink", help: "ink", about: "ink", licenses: "ink" };
 /** Đầu trang chung cho mọi trang con: ô biểu tượng màu của nhóm, tiêu đề và một dòng mô tả. */
 function PageHead({ Icon, tint, title, text, eyebrow }: { Icon: LucideIcon; tint: Tint; title: string; text: React.ReactNode; eyebrow?: string }) {
@@ -116,6 +117,7 @@ const SETTINGS_SPOTS: SettingsSpot[] = [
   { title: "Gói nội dung chia sẻ", where: "Dữ liệu của bạn", view: "data", anchor: "settings-pack", words: "gói chia sẻ bộ thẻ thử thách món tủ nhập gói" },
   { title: "Xoá tài khoản", where: "Dữ liệu của bạn", view: "data-account", words: "xoá tài khoản đăng nhập huỷ tài khoản" },
   { title: "Xoá dữ liệu ứng dụng", where: "Dữ liệu của bạn", view: "data-clear", words: "xoá dữ liệu bắt đầu lại làm mới" },
+  { title: "Đăng xuất máy khác", where: "Thiết bị đã đăng nhập", view: "devices", words: "thiết bị đăng nhập đăng xuất từ xa máy khác phiên điện thoại máy tính" },
   { title: "Mã khoá ứng dụng", where: "Khoá ứng dụng bằng mã", view: "lock", words: "mã khoá pin khoá màn hình khoá ứng dụng đổi mã tắt khoá" },
   { title: "Giọng nói và đọc to", where: "Trợ lý Cò Vàng", view: "coach", anchor: "settings-voice", words: "giọng nói đọc to ngôn ngữ micro tự gửi giọng đọc cò vàng" },
   { title: "Thông báo của Cò Vàng", where: "Trợ lý Cò Vàng", view: "coach", anchor: "settings-coach-notices", words: "thông báo cò vàng gợi ý buổi sáng việc còn dở cuộc đã ghim" },
@@ -195,6 +197,7 @@ const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
   ] },
   { title: "Bảo mật và dữ liệu", items: [
     { q: "Vì sao thiết bị khác không có dữ liệu của tôi?", a: "Đăng nhập bằng cùng Google, email hoặc số điện thoại đã đăng ký Tôi Tự Lập. Đợi trạng thái Đã đồng bộ trước khi đóng trang. Dữ liệu xem thử chỉ ở trình duyệt hiện tại; bạn có thể chọn chuyển nó khi tạo tài khoản." },
+    { q: "Làm sao đăng xuất tài khoản trên máy khác?", a: "Mở Thiết bị đã đăng nhập trong Cài đặt và hoạt động, chọn Đăng xuất ở máy cần thoát, hoặc Đăng xuất mọi thiết bị khác. Máy đó cần đăng nhập lại để dùng tài khoản.", go: { label: "Mở Thiết bị đã đăng nhập", to: "devices" } },
     { q: "Mã PIN có mã hoá dữ liệu không?", a: "Không. Mã chỉ khoá giao diện trên thiết bị này; dữ liệu vẫn nằm trong trình duyệt và không được mã hoá. Hãy đăng xuất khi dùng máy chung.", go: { label: "Mở Khoá ứng dụng bằng mã", to: "lock" } },
     { q: "Khôi phục từ tệp sao lưu thế nào?", a: "Mở Dữ liệu của bạn, tới phần Khôi phục và nhập rồi chọn tệp. Ứng dụng đọc cả tệp xuất dữ liệu và bản sao các sổ, cho bạn xem trước từng nhóm rồi mới ghi; nhóm không chọn giữ nguyên.", go: { label: "Mở Khôi phục và nhập", to: "data", anchor: "settings-restore" } },
   ] },
@@ -375,6 +378,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     ] },
     { title: "Bảo mật", tint: "mint", items: [
       { Icon: LockKeyhole, title: "Khoá ứng dụng bằng mã", note: lockEnabled ? "Mã PIN 6 số đã sẵn sàng" : "Đặt mã PIN 6 số để khoá khi rời máy", badge: lockEnabled ? "Đang bật" : "Tắt", onClick: () => onView("lock") },
+      { Icon: MonitorSmartphone, title: "Thiết bị đã đăng nhập", note: account.isMember ? "Xem và đăng xuất từ xa các máy khác" : "Đăng nhập để xem các máy dùng tài khoản", onClick: () => onView("devices") },
       { Icon: ShieldCheck, title: "Bảo mật và quyền riêng tư", note: "Quyền truy cập và cách dữ liệu được sử dụng", onClick: () => onView("privacy") },
     ] },
     { title: "Dữ liệu", tint: "violet", items: [
@@ -534,6 +538,12 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
         <div className="personal-row personal-row-static"><span className="personal-row-icon" aria-hidden="true"><UserRound size={19} strokeWidth={1.7} /></span><span className="personal-row-copy"><strong>Người vận hành</strong><small>{PRIVACY_PUBLICATION.operatorName} · {PRIVACY_PUBLICATION.operatorKind.toLocaleLowerCase("vi")}</small></span></div>
         <MenuRow Icon={Mail} title={PRIVACY_PUBLICATION.supportEmail} note="Hỏi về quyền riêng tư, yêu cầu xem hoặc xoá dữ liệu" href={`mailto:${PRIVACY_PUBLICATION.supportEmail}`} />
       </div></section>
+    </>}
+
+    {view === "devices" && <>
+      <PageHead Icon={MonitorSmartphone} tint="mint" title="Thiết bị đã đăng nhập" text="Các máy đang dùng tài khoản của bạn. Đăng xuất từ xa máy bạn không còn dùng hoặc không nhận ra." />
+      <AccountDevices />
+      {account.isMember && <Note>Máy bị đăng xuất sẽ thoát ở lần kết nối tiếp theo và cần đăng nhập lại. Mỗi lần đăng nhập là một dòng; tên máy đoán từ trình duyệt nên có thể chưa thật chính xác.</Note>}
     </>}
 
     {view === "blocked" && <>

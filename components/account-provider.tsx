@@ -11,6 +11,8 @@ import {AvatarPhoto} from './avatar-photo';
 import { HOME_WALLPAPER_KEY, restoreHomeWallpaper } from '../lib/home-wallpapers.mjs';
 import { uploadWallpaperImage } from '../lib/wallpaper-image';
 import { acknowledgeLifeConsent, acceptRemoteLifeDevice, copyGuestLifeDevice, readLifeDevice } from '../lib/life-device';
+import { announceRevoked, isRevokedReply } from '../lib/account-sessions-client';
+import { SESSION_REVOKED_EVENT, SESSION_REVOKED_MESSAGE } from '../lib/account-sessions.mjs';
 
 type Session={appearance?:SharedAvatar;kind:'guest'|'unverified'|'unregistered'|'member';account?:{id:string;name:string;email:string;phone:string;provider:string;createdAt:number;role:'admin'|'member'};membership?:{plan:'free'|'plus'|'pro';expiresAt:number};identity?:{name:string;email:string;phone:string;provider:string};data?:AppRecords;revision?:number;updatedAt?:number};
 export type AccountMode='login'|'register'|'account'|'reset'|'plans';
@@ -22,6 +24,7 @@ export function useAccount(){const value=useContext(AccountContext);if(!value)th
 async function api(path:string,options:RequestInit={}) {
   const response=await fetch(path,{signal:AbortSignal.timeout(12000),...options,credentials:'same-origin',cache:'no-store',headers:{'X-TTL-Request':'1',...options.headers}});
   const body=await response.json().catch(()=>({error:'Không nhận được phản hồi hợp lệ.'}));
+  if(isRevokedReply(response.status,body)) announceRevoked();
   if(!response.ok) throw Object.assign(new Error(body.error||'Chưa kết nối được tài khoản.'),{status:response.status,body});
   return body;
 }
@@ -180,6 +183,21 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
   };
   const navigate=async(mode:AccountMode='account',plan:'Plus'|'Pro'='Plus')=>{if(!accountScreen)returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;if(mode==='plans')setMembershipPlan(plan);setAccountScreen(mode);};
   const logout=async()=>{await flush();await authAction(logoutIdentity);setAccountScreen('login');};
+  const revoking=useRef(false);
+  const onRevoked=async()=>{
+    if(revoking.current)return;revoking.current=true;
+    // Thay đổi chưa gửi được cất lại trên máy để phục hồi sau khi đăng nhập lại; máy này không còn gửi lên được nữa.
+    if(timer.current)clearTimeout(timer.current);
+    persistPending();pending.current={};
+    try{await authAction(logoutIdentity);}catch{/* Lỗi đã hiện ở màn tài khoản. */}
+    finally{
+      // Chưa thoát hẳn được (mất mạng giữa chừng) thì máy này vẫn chuyển về chế độ khách.
+      if(member.current)enterGuest();
+      revoking.current=false;setConnectionError(SESSION_REVOKED_MESSAGE);setAccountScreen('login');
+    }
+  };
+  const revokedRef=useRef(onRevoked);useEffect(()=>{revokedRef.current=onRevoked;});
+  useEffect(()=>{const handle=()=>void revokedRef.current();window.addEventListener(SESSION_REVOKED_EVENT,handle);return()=>window.removeEventListener(SESSION_REVOKED_EVENT,handle);},[]);
   const resolveConflict=async(keepLocal:boolean)=>{
     const remote=conflict.current;if(!remote)return;
     if(keepLocal){revision.current=remote.revision;base.current=remote.data;conflict.current=null;persistPending();await flush();}

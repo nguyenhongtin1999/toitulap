@@ -80,6 +80,12 @@ export const communityReports = sqliteTable('community_reports', {
 export const communityBlocks = sqliteTable('community_blocks', {
   blockerId:text('blocker_id').notNull().references(() => accounts.id,{onDelete:'cascade'}),blockedId:text('blocked_id').notNull().references(() => accounts.id,{onDelete:'cascade'}),createdAt:integer('created_at').notNull(),
 }, table => [primaryKey({columns:[table.blockerId,table.blockedId]}),index('community_blocks_blocked').on(table.blockedId,table.blockerId)]);
+// One row per sign-in (Firebase auth_time) so people can see their devices and sign one out remotely.
+// A revoked row keeps blocking that sign-in, including tokens refreshed from it; a new sign-in gets a new row.
+export const accountSessions = sqliteTable('account_sessions', {
+  accountId:text('account_id').notNull().references(() => accounts.id,{onDelete:'cascade'}),authTime:integer('auth_time').notNull(),
+  label:text('label').notNull().default(''),createdAt:integer('created_at').notNull(),lastSeen:integer('last_seen').notNull(),revokedAt:integer('revoked_at'),
+}, table => [primaryKey({columns:[table.accountId,table.authTime]}),index('account_sessions_seen').on(table.accountId,table.lastSeen)]);
 // Community terms must be accepted once (per version) before sharing with others.
 export const communityTerms = sqliteTable('community_terms', {
   accountId:text('account_id').primaryKey().references(() => accounts.id,{onDelete:'cascade'}),version:text('version').notNull(),acceptedAt:integer('accepted_at').notNull(),

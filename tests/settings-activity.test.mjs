@@ -277,3 +277,28 @@ test('Đợt 3, 3.3: báo nhẹ một lần sau khi cập nhật, dẫn tới C�
   assert.match(page, /if \(releaseToast && releaseToast === toast\) \{ setReleaseToast\(""\); setToast\(""\); openUtilityMenu\("about"\); return; \}/);
   assert.match(read('content/release-notes.ts'), /Cỡ chữ cho toàn app trong Trợ năng/);
 });
+
+test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xuất từng máy có hỏi lại, máy bị đăng xuất tự về chế độ khách', () => {
+  const devices = read('components/account-devices.tsx'), provider = read('components/account-provider.tsx'), panel = read('components/account-panel.tsx'), client = read('lib/account-sessions-client.ts');
+  // Lối vào: một hàng trong nhóm Bảo mật, ô tìm cài đặt và câu hỏi thường gặp.
+  assert.match(menu, /\{ Icon: MonitorSmartphone, title: "Thiết bị đã đăng nhập", note: account\.isMember \? "Xem và đăng xuất từ xa các máy khác" : "Đăng nhập để xem các máy dùng tài khoản", onClick: \(\) => onView\("devices"\) \}/);
+  assert.match(menu, /\{ title: "Đăng xuất máy khác", where: "Thiết bị đã đăng nhập", view: "devices"/);
+  assert.match(menu, /q: "Làm sao đăng xuất tài khoản trên máy khác\?", a: "Mở Thiết bị đã đăng nhập/);
+  assert.match(menu, /\{view === "devices" && <>\n      <PageHead Icon=\{MonitorSmartphone\} tint="mint" title="Thiết bị đã đăng nhập"/);
+  // Máy đang dùng không có nút tự đăng xuất; máy khác phải xác nhận; nút cho tất cả chỉ khi có từ hai máy khác.
+  assert.match(devices, /if \(!account\.isMember\) return <section className="personal-signins-guest">/);
+  assert.match(devices, /\{item\.current \? <em>Máy này<\/em> : confirm !== item\.id && <button type="button" className="personal-signin-out"/);
+  assert.match(devices, /\{confirm === item\.id && <div className="personal-confirm">/);
+  assert.match(devices, /\{others\.length > 1 && \(confirm === 'others'/);
+  assert.match(devices, /useEffect\(\(\) => \{ if \(confirm\) cancelRef\.current\?\.focus\(\); \}, \[confirm\]\);/);
+  // Máy bị đăng xuất từ xa: lời đáp 401 báo cho tài khoản, thay đổi chưa gửi được cất lại trên máy, rồi về chế độ khách.
+  assert.match(client, /if \(isRevokedReply\(response\.status, body\)\) announceRevoked\(\);/);
+  assert.match(provider, /window\.addEventListener\(SESSION_REVOKED_EVENT,handle\)/);
+  assert.match(provider, /persistPending\(\);pending\.current=\{\};\n    try\{await authAction\(logoutIdentity\);\}/);
+  assert.match(provider, /if\(member\.current\)enterGuest\(\);/);
+  assert.match(panel, /\{a\.connectionError!==SESSION_REVOKED_MESSAGE&&<button/);
+  // Quyền riêng tư và Có gì mới nói rõ phần dữ liệu mới.
+  assert.match(read('content/privacy-catalog.ts'), /loại máy, trình duyệt và thời điểm của từng lần đăng nhập/);
+  assert.match(read('content/release-notes.ts'), /Thiết bị đã đăng nhập: xem các máy đang dùng tài khoản/);
+  assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
+});
