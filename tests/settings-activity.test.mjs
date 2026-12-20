@@ -120,3 +120,19 @@ test('Đợt 2 phần 1: tìm trong cài đặt ra cả mục bên trong trang c
   assert.match(menu, /const openSpot = \(spot: SettingsSpot\) => \{ remember\(spot\.title\); pendingAnchor\.current = spot\.anchor \?\? null; onView\(spot\.view\); \};/);
   assert.match(menu, /<Section title="Trong các trang cài đặt">/);
 });
+
+
+test('mẫu 2.1.A: bảy nhóm theo việc cần chỉnh, lối tắt mở app thành hàng nút ở cuối, vẫn tìm được', () => {
+  const block = menu.slice(menu.indexOf('const menuGroups'), menu.indexOf('const shortcuts'));
+  const titles = [...block.matchAll(/\{ title: "([^"]+)", items: \[/g)].map(m => m[1]);
+  assert.deepEqual(titles, ['Thông báo', 'Hiển thị', 'Trợ lý Cò Vàng', 'Bảo mật', 'Dữ liệu', 'Hoạt động của bạn', 'Quản trị', 'Trợ giúp']);
+  assert.doesNotMatch(menu, /Cá nhân hóa cách hỗ trợ|Cách bạn dùng Tôi Tự Lập|Trợ giúp và thông tin/);
+  for (const name of ['Việc và mục tiêu', 'Nhịp hôm nay', 'Ghi nhanh', 'Thư viện công cụ']) {
+    assert.doesNotMatch(block, new RegExp(`title: "${name}"`), name);
+    assert.match(menu.slice(menu.indexOf('const shortcuts')), new RegExp(`title: "${name}"`), name);
+  }
+  assert.match(menu, /<div className="settings-shortcut-chips">\{shortcuts\.map\(item => <button key=\{item\.title\} type="button" data-row=\{item\.title\}/);
+  assert.match(menu, /const visibleShortcuts = query \? shortcuts\.filter/);
+  assert.match(css, /\.settings-shortcut-chips > button \{ display: inline-flex; min-height: 44px;/);
+  assert.match(css, /@media \(hover: hover\) \{\n  \.settings-directory \.personal-row:hover/);
+});

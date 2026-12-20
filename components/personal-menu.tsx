@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, Copy, Download, FileText, HardDrive, History, House, Image as ImageIcon, Info, LayoutGrid, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, Moon, PencilLine, Plus, Search, ShieldAlert, ShieldCheck, Sparkles, Sun, SunMoon, Trash2, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
+import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleHelp, Copy, Download, FileText, HardDrive, History, House, Image as ImageIcon, Info, LayoutGrid, Library, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, Moon, PencilLine, Plus, Search, ShieldAlert, ShieldCheck, Sparkles, Sun, SunMoon, Sunrise, Trash2, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { appStorage,subscribeAppStorage } from "../lib/app-storage";
 import {SavedWorkspace} from './saved-workspace';
 import type {CollectionSource} from '../lib/collections';
@@ -264,43 +264,50 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     try { downloadFile(`TÔI TỰ LẬP · PHẢN HỒI\nLoại: ${feedbackType}\nNgày: ${new Date().toLocaleDateString("vi-VN")}\n\n${feedback.trim()}\n`, "toi-tu-lap-phan-hoi.txt", "text/plain;charset=utf-8"); setFeedbackReady(true); } catch { notify("Chưa tạo được tệp phản hồi. Bạn có thể sao chép nội dung đã nhập."); }
   };
 
+  // Mẫu 2.1.A: bảy nhóm theo việc bạn muốn chỉnh; lối tắt mở app gom thành một hàng nút ở cuối trang.
   const menuGroups: { title: string; items: MenuRowItem[] }[] = [
-    { title: "Hoạt động của bạn", items: [
-      { Icon: MessageSquare, title:"Khảo sát của tôi", note:"Câu trả lời và thống kê theo từng lượt", onClick:()=>onView("surveys") },
-      { Icon: Bookmark, title: "Đã lưu", note: "Bộ sưu tập và nội dung từ các mini app", onClick: () => onView("saved") },
-      { Icon: History, title: "Hoạt động gần đây", note: "Mở lại các ứng dụng vừa dùng", onClick: onRecent },
-      { Icon: ListChecks, title: "Việc và mục tiêu", note: "Việc hôm nay, kế hoạch tuần và nhìn lại", onClick: () => onOpenEntry("app:tasks") },
-      { Icon: WifiOff, title: "Nội dung ngoại tuyến", note: "Lưu và tải cẩm nang để đọc khi mất mạng", badge: pack ? String(pack.guides.length) : undefined, onClick: () => onView("offline") },
-    ] },
-    { title: "Cách bạn dùng Tôi Tự Lập", items: [
+    { title: "Thông báo", items: [
       { Icon: Bell, title: "Thông báo và nhắc việc", note: "Xem, đánh dấu đã xem và quản lý nhắc việc", badge: unreadCount ? String(unreadCount) : undefined, onClick: onNotifications },
       ...(onNotificationSettings ? [{ Icon: BellRing, title: "Cài đặt thông báo", note: "Loại thông báo, giờ yên lặng và màn khoá", onClick: onNotificationSettings }] : []),
+    ] },
+    { title: "Hiển thị", items: [
       { Icon: Sun, title: "Giao diện", note: "Sáng, Tối hoặc Tự động", badge: { light: "Sáng", dark: "Tối", auto: "Tự động" }[appearance], onClick: () => onView("settings") },
       { Icon: House, title: "Màn hình chính", note: "Widget, ứng dụng và hình nền", onClick: () => onView("home") },
       { Icon: LayoutGrid, title: "Bộ nhanh", note: "Chọn các công cụ thường dùng", badge: `${quickFavorites.length}/4`, onClick: () => onView("shortcuts") },
       { Icon: Accessibility, title: "Trợ năng", note: "Chữ dễ đọc và giảm chuyển động", onClick: () => onView("accessibility") },
     ] },
-    { title: "Cá nhân hóa cách hỗ trợ", items: [
+    { title: "Trợ lý Cò Vàng", items: [
       { Icon: Bird, title: "Trợ lý Cò Vàng", note: "Giọng nói, đọc to và thông báo của Cò Vàng", onClick: () => onView("coach") },
       { Icon: Sparkles, title: "Nhu cầu và cách hỗ trợ", note: `${focusArea} · ${timeBudget}`, onClick: onEditProfile },
-      { Icon: Sun, title: "Nhịp hôm nay", note: "Chọn một việc phù hợp với năng lượng", onClick: onOpenToday },
-      { Icon: PencilLine, title: "Ghi nhanh", note: "Ghi một ý tưởng vào Ghi chú", onClick: onCapture },
-      { Icon: LayoutGrid, title: "Thư viện công cụ", note: "Khám phá các mini app cho việc hằng ngày", onClick: onAppLibrary },
     ] },
-    { title: "Dữ liệu và quyền riêng tư", items: [
+    { title: "Bảo mật", items: [
       { Icon: LockKeyhole, title: "Khoá ứng dụng bằng mã", note: lockEnabled ? "Mã PIN 6 số đã sẵn sàng" : "Đặt mã PIN 6 số để khoá khi rời máy", badge: lockEnabled ? "Đang bật" : "Tắt", onClick: () => onView("lock") },
       { Icon: ShieldCheck, title: "Bảo mật và quyền riêng tư", note: "Quyền truy cập và cách dữ liệu được sử dụng", onClick: () => onView("privacy") },
+    ] },
+    { title: "Dữ liệu", items: [
       { Icon: HardDrive, title: "Dữ liệu của bạn", note: "Xem dung lượng, xuất hoặc xoá dữ liệu", onClick: () => onView("data") },
+      { Icon: WifiOff, title: "Nội dung ngoại tuyến", note: "Lưu và tải cẩm nang để đọc khi mất mạng", badge: pack ? String(pack.guides.length) : undefined, onClick: () => onView("offline") },
+    ] },
+    { title: "Hoạt động của bạn", items: [
+      { Icon: Bookmark, title: "Đã lưu", note: "Bộ sưu tập và nội dung từ các mini app", onClick: () => onView("saved") },
+      { Icon: MessageSquare, title:"Khảo sát của tôi", note:"Câu trả lời và thống kê theo từng lượt", onClick:()=>onView("surveys") },
+      { Icon: History, title: "Hoạt động gần đây", note: "Mở lại các ứng dụng vừa dùng", onClick: onRecent },
     ] },
     ...(canEditContent ? [{ title: "Quản trị", items: [
       {Icon:PencilLine,title:"Quản trị nội dung",note:"Biên tập Giặt đồ, Thư viện ứng dụng và cẩm nang",href:LAUNDRY_EDITORIAL_PAGE},
     ] }] : []),
-    { title: "Trợ giúp và thông tin", items: [
+    { title: "Trợ giúp", items: [
       { Icon: BookOpen, title: "Hướng dẫn bắt đầu", note: "Tìm cách dùng phù hợp với việc đang cần", onClick: () => onView("start") },
       { Icon: CircleHelp, title: "Trung tâm trợ giúp", note: "Câu hỏi thường gặp, góp ý và báo lỗi", onClick: () => onView("help") },
       { Icon: ShieldAlert, title: "Trung tâm Sự Cố", note: "Các bước xử lý tình huống cần giúp ngay", onClick: onIncident },
       { Icon: Info, title: "Về Tôi Tự Lập", note: "Nguyên tắc hỗ trợ và khả năng hiện tại", onClick: () => onView("about") },
     ] },
+  ];
+  const shortcuts: MenuRowItem[] = [
+    { Icon: ListChecks, title: "Việc và mục tiêu", note: "Việc hôm nay, kế hoạch tuần và nhìn lại", onClick: () => onOpenEntry("app:tasks") },
+    { Icon: Sunrise, title: "Nhịp hôm nay", note: "Chọn một việc phù hợp với năng lượng", onClick: onOpenToday },
+    { Icon: PencilLine, title: "Ghi nhanh", note: "Ghi một ý tưởng vào Ghi chú", onClick: onCapture },
+    { Icon: Library, title: "Thư viện công cụ", note: "Khám phá các mini app cho việc hằng ngày", onClick: onAppLibrary },
   ];
   const toolGroups = tools.map(group => ({ ...group, apps: group.apps.filter(app => normalize(`${app.title} ${app.note}`).includes(normalize(toolQuery.trim()))) })).filter(group => group.apps.length);
   // Bàn phím có thể đặt dấu kiểu cũ (XOÁ) hay kiểu mới (XÓA): nhận cả hai.
@@ -308,6 +315,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   const query = normalize(menuQuery.trim());
   const visibleGroups = menuGroups.map(group => ({ ...group, items: group.items.filter(item => normalize(`${group.title} ${item.title} ${item.note}`).includes(query)) })).filter(group => group.items.length);
   const visibleSpots = query ? SETTINGS_SPOTS.filter(spot => normalize(`${spot.title} ${spot.where} ${spot.words}`).includes(query)) : [];
+  const visibleShortcuts = query ? shortcuts.filter(item => normalize(`Lối tắt ${item.title} ${item.note}`).includes(query)) : [];
 
   return <div className="mini-app-content personal-menu" data-text-size={largeMenuText ? "large" : "default"} ref={root}>
     {storageError && <Note>Chưa đọc được một phần dữ liệu đã lưu. Bạn có thể kiểm tra quyền lưu trữ của trình duyệt.</Note>}
@@ -315,10 +323,12 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     {view === "menu" && <div className="settings-directory">
       <AccountSummary />
       <label className="personal-search settings-search"><Search size={19} aria-hidden="true" /><input type="search" aria-label="Tìm trong cài đặt" placeholder="Tìm trong cài đặt" value={menuQuery} onChange={event => setMenuQuery(event.target.value)} />{menuQuery && <button onClick={() => setMenuQuery("")} aria-label="Xoá tìm kiếm cài đặt"><X size={17} /></button>}</label>
-      {menuQuery.trim() && <p className="settings-search-count" role="status">{visibleGroups.reduce((count, group) => count + group.items.length, 0) + visibleSpots.length} mục phù hợp</p>}
+      {menuQuery.trim() && <p className="settings-search-count" role="status">{visibleGroups.reduce((count, group) => count + group.items.length, 0) + visibleSpots.length + visibleShortcuts.length} mục phù hợp</p>}
       {visibleGroups.map(group => <Section key={group.title} title={group.title}>{group.items.map(item => { const open = item.onClick; return open ? <MenuRow key={item.title} Icon={item.Icon} title={item.title} note={item.note} badge={item.badge} tone={item.tone} onClick={() => { remember(item.title); open(); }} /> : <MenuRow key={item.title} {...item} />; })}</Section>)}
       {visibleSpots.length > 0 && <Section title="Trong các trang cài đặt">{visibleSpots.map(spot => <MenuRow key={spot.title} Icon={Search} title={spot.title} note={`Trong ${spot.where}`} onClick={() => openSpot(spot)} />)}</Section>}
-      {!visibleGroups.length && !visibleSpots.length && <section className="personal-empty"><Search size={28} /><h3>Chưa tìm thấy cài đặt</h3><p>Thử “giao diện”, “đã lưu” hoặc “quyền riêng tư”.</p><button className="personal-primary" onClick={() => setMenuQuery("")}>Xem tất cả cài đặt</button></section>}
+      {visibleShortcuts.length > 0 && <Section title="Lối tắt">{visibleShortcuts.map(item => <MenuRow key={item.title} Icon={item.Icon} title={item.title} note={item.note} onClick={() => { remember(item.title); item.onClick?.(); }} />)}</Section>}
+      {!query && <section className="personal-section settings-shortcuts" aria-labelledby="settings-shortcuts-title"><h3 id="settings-shortcuts-title">Lối tắt</h3><div className="settings-shortcut-chips">{shortcuts.map(item => <button key={item.title} type="button" data-row={item.title} onClick={() => { remember(item.title); item.onClick?.(); }}><item.Icon size={17} aria-hidden="true" />{item.title}</button>)}</div></section>}
+      {!visibleGroups.length && !visibleSpots.length && !visibleShortcuts.length && <section className="personal-empty"><Search size={28} /><h3>Chưa tìm thấy cài đặt</h3><p>Thử “giao diện”, “đã lưu” hoặc “quyền riêng tư”.</p><button className="personal-primary" onClick={() => setMenuQuery("")}>Xem tất cả cài đặt</button></section>}
       <footer className="personal-footer settings-footer"><strong>Tôi Tự Lập</strong><span>Tự Lập Là Chuyện Nhỏ</span></footer>
     </div>}
 
