@@ -7786,6 +7786,12 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-privacy { background: rgba(30, 37, 51, .57); }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-privacy > button { background: rgba(255, 255, 255, .1); color: #f5f6fb; }
 
+@media (max-width: 374px) {
+  .notice-summary { padding-inline: 14px 12px; }
+  .notice-summary-count { gap: 8px; }
+  .notice-summary-row > .notice-summary-action { padding: 0 10px; }
+}
+
 @media (max-width: 359px) {
   .notifications-overlay { padding-inline: 14px; }
   .notice-summary-row { align-items: flex-start; flex-wrap: wrap; }
