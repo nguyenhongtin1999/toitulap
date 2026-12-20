@@ -49,9 +49,11 @@ test('không còn tiêu đề mục viết hoa, không đánh số cho ba tình 
 
 test('mở trang con đưa con trỏ vào tiêu đề; quay lại về đúng dòng vừa mở và vị trí cuộn', () => {
   assert.match(menu, /data-row=\{title\}/);
-  assert.match(menu, /const remember = \(title: string\) => \{ lastRow\.current = \{ title, top: root\.current\?\.closest<HTMLElement>\("\.mini-app-scroll"\)\?\.scrollTop \?\? 0 \}; \};/);
+  assert.match(menu, /const remember = \(title: string\) => \{ rowMemory\.current\[view\] = \{ title, top: root\.current\?\.closest<HTMLElement>\("\.mini-app-scroll"\)\?\.scrollTop \?\? 0 \}; \};/);
+  assert.match(menu, /const back = rowMemory\.current\[view\] \?\? null;\n    delete rowMemory\.current\[view\];/);
   assert.match(menu, /scroller\?\.scrollTo\(\{ top: back\?\.top \?\? 0 \}\);/);
-  assert.match(menu, /querySelector<HTMLElement>\(`\[data-row="\$\{CSS\.escape\(back\.title\)\}"\]`\)\?\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(menu, /const target = root\.current\?\.querySelector<HTMLElement>\(`\[data-row="\$\{CSS\.escape\(back\.title\)\}"\]`\);/);
+  assert.match(menu, /if \(holder && !holder\.open\) \{ holder\.open = true; scroller\?\.scrollTo\(\{ top: back\.top \}\); \}\n        target\?\.focus\(\{ preventScroll: true \}\); return;/);
   assert.match(menu, /const heading = anchor\?\.querySelector<HTMLElement>\("h1, h2, h3"\) \?\? anchor \?\? root\.current\?\.querySelector<HTMLElement>\("h1, h2, h3"\);/);
   assert.match(menu, /onClick=\{\(\) => \{ remember\(item\.title\); open\(\); \}\}/);
 });
@@ -111,20 +113,22 @@ test('Đợt 2 phần 1: Màn hình chính mở được widget, ứng dụng v�
 
 test('Đợt 2 phần 1: tìm trong cài đặt ra cả mục bên trong trang con và mở tới đúng chỗ', () => {
   const block = menu.slice(menu.indexOf('const SETTINGS_SPOTS'), menu.indexOf('];', menu.indexOf('const SETTINGS_SPOTS')));
-  const spots = [...block.matchAll(/\{ title: "([^"]+)", where: "([^"]+)", view: "([a-z]+)"(?:, anchor: "([^"]+)")?, words: "([^"]+)" \}/g)].map(m => ({ title: m[1], where: m[2], view: m[3], anchor: m[4], words: m[5] }));
+  const spots = [...block.matchAll(/\{ title: "([^"]+)", where: "([^"]+)", view: "([a-z-]+)"(?:, anchor: "([^"]+)")?, words: "([^"]+)" \}/g)].map(m => ({ title: m[1], where: m[2], view: m[3], anchor: m[4], words: m[5] }));
   assert.ok(spots.length >= 15);
   const fold = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLocaleLowerCase('vi');
   for (const query of ['micro', 'mã khoá', 'PIN', 'chặn', 'xoá tài khoản', 'sao lưu', 'Cò Vàng', 'giọng nói', 'hình nền'])
     assert.ok(spots.some(spot => fold(`${spot.title} ${spot.where} ${spot.words}`).includes(fold(query))), query);
-  for (const spot of spots.filter(spot => spot.anchor)) assert.match(menu, new RegExp(`id="${spot.anchor}"`), spot.anchor);
-  assert.match(menu, /const openSpot = \(spot: SettingsSpot\) => \{ remember\(spot\.title\); pendingAnchor\.current = spot\.anchor \?\? null; onView\(spot\.view\); \};/);
+  const pages = menu + read('components/restore-hub.tsx');
+  for (const spot of spots.filter(spot => spot.anchor)) assert.match(pages, new RegExp(`id="${spot.anchor}"`), spot.anchor);
+  assert.match(menu, /const openSpot = \(spot: SettingsSpot\) => go\(spot\.view, spot\.title, spot\.anchor\);/);
+  assert.match(menu, /const go = \(to: PersonalView, title: string, anchor\?: string\) => \{ remember\(title\); pendingAnchor\.current = anchor \?\? null; onView\(to\); \};/);
   assert.match(menu, /<Section title="Trong các trang cài đặt">/);
 });
 
 
 test('mẫu 2.1.A: bảy nhóm theo việc cần chỉnh, lối tắt mở app thành hàng nút ở cuối, vẫn tìm được', () => {
   const block = menu.slice(menu.indexOf('const menuGroups'), menu.indexOf('const shortcuts'));
-  const titles = [...block.matchAll(/\{ title: "([^"]+)", items: \[/g)].map(m => m[1]);
+  const titles = [...block.matchAll(/\{ title: "([^"]+)", tint: (?:"[a-z]+"(?: as Tint)?), items: \[/g)].map(m => m[1]);
   assert.deepEqual(titles, ['Thông báo', 'Hiển thị', 'Trợ lý Cò Vàng', 'Bảo mật', 'Dữ liệu', 'Hoạt động của bạn', 'Quản trị', 'Trợ giúp']);
   assert.doesNotMatch(menu, /Cá nhân hóa cách hỗ trợ|Cách bạn dùng Tôi Tự Lập|Trợ giúp và thông tin/);
   for (const name of ['Việc và mục tiêu', 'Nhịp hôm nay', 'Ghi nhanh', 'Thư viện công cụ']) {
@@ -135,4 +139,110 @@ test('mẫu 2.1.A: bảy nhóm theo việc cần chỉnh, lối tắt mở app t
   assert.match(menu, /const visibleShortcuts = query \? shortcuts\.filter/);
   assert.match(css, /\.settings-shortcut-chips > button \{ display: inline-flex; min-height: 44px;/);
   assert.match(css, /@media \(hover: hover\) \{\n  \.settings-directory \.personal-row:hover/);
+});
+
+
+test('mẫu 2.9.B: ô biểu tượng nền nhạt theo màu nhóm, nhãn trạng thái, một kiểu đầu trang cho trang con', () => {
+  const block = menu.slice(menu.indexOf('const menuGroups'), menu.indexOf('const shortcuts'));
+  const tints = [...block.matchAll(/\{ title: "([^"]+)", tint: "([a-z]+)"/g)].map(m => `${m[1]}:${m[2]}`);
+  assert.deepEqual(tints, ['Thông báo:coral', 'Hiển thị:blue', 'Trợ lý Cò Vàng:yellow', 'Bảo mật:mint', 'Dữ liệu:violet', 'Hoạt động của bạn:orange', 'Quản trị:ink', 'Trợ giúp:ink']);
+  assert.match(menu, /<span className=\{`personal-row-icon personal-\$\{tone\}`\} data-tint=\{tint\}>/);
+  assert.match(menu, /tint=\{group\.tint\} onClick=\{\(\) => \{ remember\(item\.title\); open\(\); \}\}/);
+  // Nhãn trạng thái bên phải: số loại thông báo đang bật, ngôn ngữ Cò Vàng, Trợ năng, Đã lưu.
+  assert.match(menu, /badge: noticeBadge, onClick: onNotificationSettings/);
+  assert.match(menu, /const noticeKinds = NOTICE_TYPES\.filter\(type => !\(isPlayEdition\(\) && "play" in type && type\.play === false\)\);/);
+  assert.match(menu, /badge: coachLanguage,/);
+  assert.match(menu, /badge: largeMenuText \|\| reduceMotion \? "Đang bật" : undefined/);
+  assert.match(page, /noticeCategories=\{noticePrefs\.categories\}/);
+  // Mỗi màu có bản sáng và bản tối; ô trong menu 32px.
+  for (const tint of ['coral', 'blue', 'yellow', 'mint', 'violet', 'orange', 'ink', 'danger']) {
+    assert.match(css, new RegExp(`\\.personal-menu \\[data-tint="${tint}"\\] \\{ --tint-bg: #[0-9a-f]{6}; --tint-fg: #[0-9a-f]{6}; \\}`), tint);
+    assert.match(css, new RegExp(`html\\[data-theme="dark"\\] \\.iphone-shell\\) \\.personal-menu \\[data-tint="${tint}"\\] \\{ --tint-bg: rgba`), tint);
+  }
+  assert.match(css, /\.personal-menu \.settings-directory \.personal-row-icon\[data-tint\] \{ width: 32px; height: 32px; border-radius: 10px; \}/);
+  // Trang con dùng chung PageHead, không còn kiểu đầu trang cũ.
+  assert.match(menu, /function PageHead\(/);
+  assert.doesNotMatch(menu, /personal-page-intro|personal-intro-icon|personal-offline-hero/);
+  for (const title of ['Giao diện của bạn', 'Bộ nhanh của bạn', 'Khoá ứng dụng bằng mã', 'Trợ lý Cò Vàng', 'Màn hình chính', 'Dễ đọc, dễ dùng.', 'Bắt đầu từ việc nhỏ.', 'Mất mạng, vẫn có hướng dẫn.', 'Quyền riêng tư của bạn', 'Người đã chặn', 'Quyền truy cập', 'Dữ liệu, bạn giữ quyền.', 'Bắt đầu lại', 'Trước khi xoá tài khoản', 'Cần một chút trợ giúp?', 'Giấy phép phần mềm'])
+    assert.match(menu, new RegExp(`<PageHead Icon=\\{[A-Za-z0-9]+\\} tint="[a-z]+"(?: eyebrow=\\{\x60[^\x60]+\x60\\})? title="${title.replace(/[.?]/g, '\\$&')}"`), title);
+});
+
+test('mẫu 2.9: Trợ giúp chia câu hỏi theo chủ đề, có nút mở đúng trang; quay lại về trang trước', () => {
+  const groups = [...menu.matchAll(/\{ title: "([^"]+)", items: \[\n    \{ q: /g)].map(m => m[1]);
+  assert.deepEqual(groups, ['Bắt đầu', 'Thông báo', 'Hiển thị và quyền', 'Bảo mật và dữ liệu', 'Trợ lý Cò Vàng']);
+  for (const label of ['Mở Hướng dẫn bắt đầu', 'Mở Đã lưu', 'Mở Cài đặt thông báo', 'Mở Giao diện', 'Mở Khoá ứng dụng bằng mã', 'Mở Khôi phục và nhập', 'Mở Trợ lý Cò Vàng'])
+    assert.match(menu, new RegExp(`go: \\{ label: "${label}"`), label);
+  assert.match(menu, /const openFaq = \(item: Faq\) => \{ if \(!item\.go\) return; if \(item\.go\.to === "notice-settings"\) \{ remember\(item\.q\); \(onNotificationSettings \?\? onNotifications\)\(\); \} else go\(item\.go\.to, item\.q, item\.go\.anchor\); \};/);
+  assert.match(menu, /<button type="button" className="personal-faq-link" data-row=\{item\.q\} onClick=\{\(\) => openFaq\(item\)\}>/);
+  // Nút quay lại: trang trước trong lượt mở, nếu không có thì trang cha, cuối cùng là menu.
+  assert.match(page, /const personalBack:PersonalView=personalTrail\.at\(-1\)\?\?PERSONAL_PARENTS\[personalView\]\?\?'menu';/);
+  assert.match(page, /setPersonalTrail\(trail=>next==='menu'\?\[\]:\[\.\.\.trail,personalView\]\.slice\(-12\)\);/);
+  assert.match(page, /\{setPersonalTrail\(trail=>trail\.slice\(0,-1\)\);setPersonalView\(personalBack\);\}/);
+  assert.match(page, /closeLabel=\{utilityFromProfile\?"Về trang cá nhân":personalView === "menu" \? "Quay lại màn hình trước" : `Về \$\{PERSONAL_TITLES\[personalBack\]\}`\}/);
+  assert.match(page, /setPersonalView\('data-account'\)/);
+  assert.match(menu, /export const PERSONAL_PARENTS: Partial<Record<PersonalView, PersonalView>> = \{ "data-clear": "data", "data-account": "data", blocked: "privacy", permissions: "privacy", licenses: "about" \};/);
+});
+
+test('mẫu 2.6.A: trang Dữ liệu một trang theo thứ tự, khôi phục ở một chỗ có xem trước, phần Xoá ở cuối', () => {
+  const data = menu.slice(menu.indexOf('{view === "data" && <>'), menu.indexOf('{view === "data-clear" && <>'));
+  const order = ['personal-overview', 'id="settings-export"', '<LifeBooksBackup part="backup" />', 'Phiên Focus giữ riêng', '<RestoreHub />', '<div id="settings-pack"><ContentPackPanel /></div>', 'personal-danger-zone'];
+  let at = -1;
+  for (const mark of order) { const next = data.indexOf(mark); assert.ok(next > at, mark); at = next; }
+  assert.match(data, /go\("data-clear", "Xoá dữ liệu ứng dụng"\)/);
+  assert.match(data, /go\("data-account", "Xoá tài khoản đăng nhập"\)/);
+  assert.match(menu, /function storageGroups\(/);
+  assert.match(menu, /if \(Object\.values\(books\)\.some\(rows => rows\.length\)\) add\("Sổ ghi chép", size\(books\)\);/);
+  // Xoá dữ liệu và xoá tài khoản là hai trang xác nhận riêng.
+  const clear = menu.slice(menu.indexOf('{view === "data-clear" && <>'), menu.indexOf('{view === "data-account" && <>'));
+  assert.match(clear, /const deleteConfirmed|deleteConfirmed/);
+  assert.match(clear, /id="settings-clear"/);
+  assert.match(menu, /\{view === "data-account" && <>[\s\S]*?<AccountDeletion\/>/);
+  // RestoreHub: một nút chọn tệp, tự nhận ra bản sao các sổ hay tệp xuất dữ liệu.
+  const hub = read('components/restore-hub.tsx');
+  assert.match(hub, /const onlyBooks = !!raw && typeof raw === 'object' && \(raw as \{ kind\?: unknown \}\)\.kind === 'life-books';/);
+  assert.match(hub, /if \(!onlyBooks\) \{ try \{ backup = parseBackup\(text, admin\); \}/);
+  assert.match(hub, /<LifeBooksBackup key=\{`books-\$\{picked\.id\}`\} part="restore" preset=\{picked\.books\} \/>/);
+  assert.match(hub, /<DataRestore key=\{`data-\$\{picked\.id\}`\} preset=\{picked\.backup\} \/>/);
+  const life = read('components/life-backup.tsx'), restore = read('components/data-restore.tsx');
+  assert.match(life, /const \[synced, setSynced\] = useState\(!member\);/);
+  assert.match(life, /const ready = synced && chosen\.length > 0/);
+  assert.match(life, /if \(part === 'backup'\) return article;/);
+  assert.match(restore, /useState<ReturnType<typeof parseBackup>\|null>\(preset\?\?null\)/);
+});
+
+test('mẫu 2.7.B: Quyền riêng tư có bốn ô thao tác, tóm tắt, từng nhóm dữ liệu mở ra xem và liên hệ', () => {
+  const privacy = menu.slice(menu.indexOf('{view === "privacy" && <>'), menu.indexOf('{view === "blocked" && <>'));
+  for (const tile of ['Người đã chặn', 'Quyền micro', 'Xuất dữ liệu', 'Xoá dữ liệu']) assert.match(privacy, new RegExp(`<strong>${tile}</strong>`), tile);
+  assert.ok(privacy.indexOf('personal-tiles') < privacy.indexOf('personal-summary'));
+  assert.ok(privacy.indexOf('personal-summary') < privacy.indexOf('Từng nhóm dữ liệu'));
+  assert.match(privacy, /PRIVACY_DATA\.map\(row =>/);
+  assert.match(privacy, /PRIVACY_LIMITS\.map\(text =>/);
+  assert.match(privacy, /PRIVACY_SOURCES\.map/);
+  assert.match(privacy, /href=\{`mailto:\$\{PRIVACY_PUBLICATION\.supportEmail\}`\}/);
+  assert.doesNotMatch(menu, /<PrivacyInformation/);
+  // Người đã chặn và quyền truy cập là trang con; vẫn đọc được Điều khoản từ đây.
+  assert.match(menu, /\{view === "blocked" && <>[\s\S]*?<BlockedList owner=/);
+  assert.match(menu, /\{view === "permissions" && <>[\s\S]*?id="settings-mic"/);
+  assert.match(menu, /view === "privacy" \|\| view === "coach" \|\| view === "permissions"/);
+  for (const url of ['https://firebase.google.com/support/privacy', 'https://open-meteo.com/en/terms', 'https://policies.google.com/privacy', 'https://www.spotify.com/legal/privacy-policy/']) assert.ok(menu.includes(url), url);
+  assert.match(css, /\.personal-tiles \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 10px; \}/);
+  assert.match(css, /\.personal-acc-body li a \{ display: flex; align-items: center; min-height: 44px;/);
+});
+
+test('mẫu 2.8.A: Về Tôi Tự Lập có logo thật, phiên bản, Có gì mới, nguyên tắc, pháp lý, giấy phép và liên hệ', () => {
+  const about = menu.slice(menu.indexOf('{view === "about" && <>'), menu.indexOf('{view === "licenses" && <>'));
+  assert.match(about, /src="\/toi-tu-lap-logo-v9-light\.webp"/);
+  assert.match(about, /src="\/toi-tu-lap-logo-v7-dark\.webp"/);
+  assert.match(about, /<li>Phiên bản \{APP_VERSION\}<\/li><li>Cập nhật \{RELEASE_NOTES\[0\]\?\.date\}<\/li>/);
+  assert.match(about, /id="settings-news"/);
+  assert.match(about, /Vừa sức, không thúc ép/);
+  for (const row of ['Điều khoản sử dụng', 'Quyền riêng tư', 'Giấy phép phần mềm', 'Email hỗ trợ', 'Trung tâm trợ giúp']) assert.match(about, new RegExp(`title="${row}"`), row);
+  assert.doesNotMatch(menu, /personal-brand-mark">t\./);
+  const notes = read('content/release-notes.ts'), version = read('lib/app-version.ts');
+  assert.match(notes, new RegExp(`version: '${version.match(/APP_VERSION = '([^']+)'/)[1].replace(/\./g, '\\.')}'`));
+  // Năm giấy phép, mỗi mục mở toàn văn trong public/licenses.
+  const files = [...menu.matchAll(/file: "\/licenses\/([a-z-]+\.txt)"/g)].map(m => m[1]);
+  assert.deepEqual(files, ['three.txt', 'cannon-es.txt', 'colorfigures.txt', 'motionary.txt', 'screenbench.txt']);
+  for (const file of files) assert.match(read(`public/licenses/${file}`), /Permission is hereby granted, free of charge/);
+  assert.match(read('public/licenses/motionary.txt'), /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
 });

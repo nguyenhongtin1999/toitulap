@@ -122,7 +122,7 @@ import { AccountProvider, AccountSyncNotice, useAccount } from "../components/ac
 import { AccountPanel } from "../components/account-panel";
 import { appStorage } from "../lib/app-storage";
 import {normalizeRecords} from "../lib/account-data.mjs";
-import { PersonalMenu, PERSONAL_TITLES, useSavedItems, type PersonalView, type QuickToolGroup, type SavedEntry } from "../components/personal-menu";
+import { PersonalMenu, PERSONAL_PARENTS, PERSONAL_TITLES, useSavedItems, type PersonalView, type QuickToolGroup, type SavedEntry } from "../components/personal-menu";
 import { PrivateProfile } from "../components/private-profile";
 import type {ProfileTab} from "../lib/profile-community";
 import type {ProfileModelId} from "../lib/profile-models";
@@ -1448,14 +1448,22 @@ function HomePage() {
   const {coachHistory,setCoachHistory,coachHistoryOpen,setCoachHistoryOpen,coachMode,setCoachMode,activeQuickId,setActiveQuickId,coachWorkspaceReset,coachToolbarHost,setCoachToolbarHost,coachBarHidden,setCoachBarHidden,coachBarRef,coachSpeakingId,coachContextHost,setCoachContextHost,coachSuggestHost,setCoachSuggestHost,coachReveal,setCoachReveal,coachFloatHost,setCoachFloatHost,coachQuote,setCoachQuote,coachAllowNote,coachStartHost,setCoachStartHost,isListening,setIsListening,coachPrivate,coachMoreOpen,setCoachMoreOpen,coachSheet,setCoachSheet,coachTourOn,setCoachTourOn,coachNoticePrefs,setCoachNoticePrefs,coachVoice,setCoachVoice,coachNewsSeen,setCoachNewsSeen,coachDataRequest,coachSendLatestRef,coachSelectLatestRef,coachAttached,setCoachAttached,coachQuick,setCoachQuick,coachMessages,coachInput,coachHistoryItems,setCoachInput,coachInputRef,coachScrollRef,coachShouldScrollRef,coachNextMessageIdRef,coachHistoryStoredRef,coachSessionRef,rememberCoachView,requestCoachMessageScroll,speechRecognitionRef,cancelCoachDictation}=coachState;
   const [personalView, setPersonalView] = useState<PersonalView>("menu");
   const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get('action')==='delete-account'||params.get('return')==='delete'){setPersonalView('data');setMenuOpen(true);if(account.session.kind==='member'||account.session.kind==='unregistered')account.closeAccount();}},[account.session.kind]);
+  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get('action')==='delete-account'||params.get('return')==='delete'){setPersonalView('data-account');setMenuOpen(true);if(account.session.kind==='member'||account.session.kind==='unregistered')account.closeAccount();}},[account.session.kind]);
   const [personalOrigin,setPersonalOrigin]=useState<'menu'|'profile'>('menu');
   const profileUtilityReturn=useRef<{owner:string;scrollTop:number;focus:'saved'|'surveys'}|null>(null);
   const utilityFromProfile=(personalView==='saved'||personalView==='surveys')&&personalOrigin==='profile';
+  // Các trang đã đi qua trong lượt mở Cài đặt, để nút quay lại trả về đúng trang trước (kể cả trang con lồng nhau).
+  const [personalTrail,setPersonalTrail]=useState<PersonalView[]>([]);
+  const personalBack:PersonalView=personalTrail.at(-1)??PERSONAL_PARENTS[personalView]??'menu';
+  const openPersonalView=useCallback((next:PersonalView)=>{
+    if(next===personalView)return;
+    setPersonalTrail(trail=>next==='menu'?[]:[...trail,personalView].slice(-12));
+    setPersonalView(next);
+  },[personalView]);
   const closePersonalView=useCallback(()=>{
-    if(personalView!=='menu'&&!utilityFromProfile)setPersonalView('menu');
+    if(personalView!=='menu'&&!utilityFromProfile){setPersonalTrail(trail=>trail.slice(0,-1));setPersonalView(personalBack);}
     else setMenuOpen(false);
-  },[personalView,utilityFromProfile]);
+  },[personalView,utilityFromProfile,personalBack]);
   useEffect(()=>{
     if(menuOpen||activeApp!=='profile')return;
     const spot=profileUtilityReturn.current;
@@ -2047,6 +2055,7 @@ function HomePage() {
     setHomeEditing(false);
     setHomeAppsOpen(false);
     setPersonalView("menu");
+    setPersonalTrail([]);
     setHomePage(0);
   });
 
@@ -3049,6 +3058,7 @@ function HomePage() {
     rememberCurrentScreen();
     profileUtilityReturn.current=origin==='profile'&&activeApp==='profile'?{owner:navigationOwner,scrollTop:miniAppScrollRef.current?.scrollTop||0,focus:view==='surveys'?'surveys':'saved'}:null;
     setPersonalOrigin(origin);
+    setPersonalTrail([]);
     setPersonalView(view);
     setMenuOpen(true);
     setOverlay(null);
@@ -3057,8 +3067,8 @@ function HomePage() {
   });
 
   const renderUtilityMenu = () => <section className="mini-app-screen app-utility-menu" aria-label={utilityFromProfile?PERSONAL_TITLES[personalView]:"Cài đặt và hoạt động"}>
-    <MiniAppHeader homeExit={false} app={{ ...appById.profile, title: PERSONAL_TITLES[personalView], subtitle: utilityFromProfile?"Trang cá nhân":personalView === "menu" ? "Tôi Tự Lập" : "Cài đặt và hoạt động" }} closeLabel={utilityFromProfile?"Về trang cá nhân":personalView === "menu" ? "Quay lại màn hình trước" : "Về Cài đặt và hoạt động"} onClose={closePersonalView} onMore={() => {}} trailing={<button className="round-icon-button" aria-label={utilityFromProfile?(personalView==="saved"?"Đóng mục đã lưu":"Đóng khảo sát"):"Đóng cài đặt"} onClick={() => setMenuOpen(false)}><X size={20} /></button>} />
-    <div className="mini-app-scroll"><PersonalMenu renderAppIcon={id=>{const app=appById[id as MiniAppId];return id==='checklist'?<AppGlyph app={{id,tone:'mint',Icon:ListChecks}} size="small"/>:app?<AppGlyph app={app} size="small"/>:null;}} view={personalView} onView={setPersonalView} entries={[...personalEntries,...listedExploreGuides.map(g=>({id:`life:${g.id}`,title:g.title,note:g.done,kind:"Hướng dẫn" as const,Icon:BookOpen,tone:"blue"}))]} guides={[...incidents,...listedExploreGuides.map(g=>({id:g.id,title:g.title,category:g.category,first:g.summary.join(" "),avoid:g.caution,steps:g.steps,light:g.light,done:g.done}))]} savedIds={[...savedIds,...life.values.guides.saved.map(id=>`life:${id}`)]} onToggleSaved={id=>{if(id.startsWith("life:")){if(!life.ready||life.conflicts.guides)return false;const key=id.slice(5),reading=life.values.guides;return life.set("guides",{...reading,saved:reading.saved.includes(key)?reading.saved.filter(v=>v!==key):[...reading.saved,key],updatedAt:Date.now()});}return toggleSaved(id);}} savedReady={savedReady} savedError={savedError} onOpenCollections={id=>openCollection(id||null)} onOpenSavedSource={openCollectionSource} onOpenSavedExplore={postId=>openMiniApp("explore",undefined,undefined,undefined,{explore:{filter:"saved",...(postId?{postId}:{})}})}
+    <MiniAppHeader homeExit={false} app={{ ...appById.profile, title: PERSONAL_TITLES[personalView], subtitle: utilityFromProfile?"Trang cá nhân":personalView === "menu" ? "Tôi Tự Lập" : PERSONAL_TITLES[personalBack] }} closeLabel={utilityFromProfile?"Về trang cá nhân":personalView === "menu" ? "Quay lại màn hình trước" : `Về ${PERSONAL_TITLES[personalBack]}`} onClose={closePersonalView} onMore={() => {}} trailing={<button className="round-icon-button" aria-label={utilityFromProfile?(personalView==="saved"?"Đóng mục đã lưu":"Đóng khảo sát"):"Đóng cài đặt"} onClick={() => setMenuOpen(false)}><X size={20} /></button>} />
+    <div className="mini-app-scroll"><PersonalMenu renderAppIcon={id=>{const app=appById[id as MiniAppId];return id==='checklist'?<AppGlyph app={{id,tone:'mint',Icon:ListChecks}} size="small"/>:app?<AppGlyph app={app} size="small"/>:null;}} view={personalView} onView={openPersonalView} entries={[...personalEntries,...listedExploreGuides.map(g=>({id:`life:${g.id}`,title:g.title,note:g.done,kind:"Hướng dẫn" as const,Icon:BookOpen,tone:"blue"}))]} guides={[...incidents,...listedExploreGuides.map(g=>({id:g.id,title:g.title,category:g.category,first:g.summary.join(" "),avoid:g.caution,steps:g.steps,light:g.light,done:g.done}))]} savedIds={[...savedIds,...life.values.guides.saved.map(id=>`life:${id}`)]} onToggleSaved={id=>{if(id.startsWith("life:")){if(!life.ready||life.conflicts.guides)return false;const key=id.slice(5),reading=life.values.guides;return life.set("guides",{...reading,saved:reading.saved.includes(key)?reading.saved.filter(v=>v!==key):[...reading.saved,key],updatedAt:Date.now()});}return toggleSaved(id);}} savedReady={savedReady} savedError={savedError} onOpenCollections={id=>openCollection(id||null)} onOpenSavedSource={openCollectionSource} onOpenSavedExplore={postId=>openMiniApp("explore",undefined,undefined,undefined,{explore:{filter:"saved",...(postId?{postId}:{})}})}
       onOpenEntry={(id) => { const [kind, value] = id.split(":"); if(kind==="life"){setGuideSelection(value);openMiniApp("explore");}else if (kind === "app" && appById[value as MiniAppId]) openMiniApp(value as MiniAppId); else { const guide = incidents.find(item => item.id === value); if (guide) openIncidentPlaybook(guide); } }}
       appearance={appearanceMode} onAppearance={chooseAppearance} onEditProfile={() => setProfileEditorOpen(true)} onOnboarding={startOnboarding} onNotifications={() => openNotifications()} onNotificationSettings={() => openNotifications(true)}
       onCapture={() => { setMenuOpen(false); openIdea("Menu"); }} onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
@@ -3066,7 +3076,7 @@ function HomePage() {
       onRecent={() => { setMenuOpen(false); openRecentApps(); }} onCustomize={() => { setMenuOpen(false); setWidgetGalleryOpen(true); }}
       onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>requestHealthExit(()=>{setMenuOpen(false);setActiveApp(null);setHomePage(1);})} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }} tools={QUICK_TOOL_GROUPS}
       lockEnabled={screenLock.enabled} onLock={() => { pinFromSettings.current = true; startScreenLock(); }} onManagePin={(action) => { pinFromSettings.current = true; manageScreenPin(action); }}
-      coachVoice={coachVoice} onCoachVoice={changeCoachVoice} coachNotices={coachNoticePrefs} onCoachNotices={changeCoachNotices}
+      coachVoice={coachVoice} onCoachVoice={changeCoachVoice} coachNotices={coachNoticePrefs} onCoachNotices={changeCoachNotices} noticeCategories={noticePrefs.categories}
       onHomeApps={(tab) => requestHealthExit(() => { setMenuOpen(false); setActiveApp(null); setHomePage(0); setHomeAppsTab(tab); setHomeAppsOpen(true); })}
       unreadCount={unreadNotificationCount} focusArea={actionProfile.focusArea} timeBudget={actionProfile.timeBudget} notify={setToast} /><div className="mini-app-spacer" /></div>
   </section>;

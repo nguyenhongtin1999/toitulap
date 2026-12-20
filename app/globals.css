@@ -7556,6 +7556,99 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .personal-menu :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
 /* Đợt 2: trang Khoá ứng dụng bằng mã, Trợ lý Cò Vàng; các dòng bật tắt nối nhau trong một nhóm. */
 .personal-group > :is(.personal-toggle-row, .personal-coach-lang, .personal-coach-voice) + :is(.personal-toggle-row, .personal-coach-voice) { border-top: 1px solid var(--personal-line); }
+/* Đợt 2 phần 2. Mẫu 2.9.B: ô biểu tượng nền nhạt theo màu của nhóm, đầu trang con thống nhất. */
+.personal-menu [data-tint="coral"] { --tint-bg: #ffe4e0; --tint-fg: #b8322a; }
+.personal-menu [data-tint="blue"] { --tint-bg: #e1edff; --tint-fg: #1d5fc4; }
+.personal-menu [data-tint="yellow"] { --tint-bg: #fff1c2; --tint-fg: #845c00; }
+.personal-menu [data-tint="mint"] { --tint-bg: #dcf5ea; --tint-fg: #17784f; }
+.personal-menu [data-tint="violet"] { --tint-bg: #ece5ff; --tint-fg: #5b3cc4; }
+.personal-menu [data-tint="orange"] { --tint-bg: #ffe9d4; --tint-fg: #a84f0a; }
+.personal-menu [data-tint="ink"] { --tint-bg: #e7eaee; --tint-fg: #333a44; }
+.personal-menu [data-tint="danger"] { --tint-bg: #fbe3e4; --tint-fg: #9b353e; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="coral"] { --tint-bg: rgba(255,120,105,.18); --tint-fg: #ffa498; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="blue"] { --tint-bg: rgba(90,150,255,.18); --tint-fg: #9cc2ff; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="yellow"] { --tint-bg: rgba(255,200,60,.16); --tint-fg: #ffd66b; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="mint"] { --tint-bg: rgba(70,200,140,.17); --tint-fg: #84e2b6; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="violet"] { --tint-bg: rgba(150,120,255,.19); --tint-fg: #c3afff; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="orange"] { --tint-bg: rgba(255,150,60,.17); --tint-fg: #ffb877; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="ink"] { --tint-bg: rgba(200,210,225,.13); --tint-fg: #d5dbe5; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-menu [data-tint="danger"] { --tint-bg: rgba(244,120,128,.17); --tint-fg: #f4a3a7; }
+.personal-menu .personal-group .personal-row-icon[data-tint] { background: var(--tint-bg); color: var(--tint-fg); }
+.personal-menu .settings-directory .personal-row-icon[data-tint] { width: 32px; height: 32px; border-radius: 10px; }
+.personal-menu .settings-directory .personal-row-icon[data-tint] svg { width: 18px; height: 18px; }
+.personal-head { display: flex; align-items: flex-start; gap: 14px; padding: 6px 2px 0; }
+.personal-head-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 15px; background: var(--tint-bg); color: var(--tint-fg); }
+.personal-head > div { min-width: 0; padding-top: 1px; }
+.personal-head-eyebrow { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--personal-muted); }
+.personal-head h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.5px; }
+.personal-head p { margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--personal-muted); }
+.personal-menu[data-text-size="large"] .personal-head p { font-size: 16px; }
+/* Mẫu 2.6.A: tổng quan dung lượng theo nhóm, một màu, dài ngắn theo dung lượng. */
+.personal-overview { padding: 18px; border: 1px solid var(--personal-line); border-radius: 21px; background: var(--personal-surface); }
+.personal-overview-head { display: flex; align-items: center; gap: 13px; }
+.personal-overview-head > span { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--personal-soft); color: var(--personal-accent); }
+.personal-overview-head strong { display: block; font-size: 26px; line-height: 1.15; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.personal-overview-head small { display: block; margin-top: 3px; font-size: 13px; color: var(--personal-muted); }
+.personal-bars { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+.personal-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; column-gap: 10px; font-size: 13px; }
+.personal-bars b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.personal-bars li > i { grid-column: 1 / -1; display: block; height: 6px; border-radius: 4px; background: var(--personal-soft); overflow: hidden; }
+.personal-bars li > i > i { display: block; height: 100%; border-radius: 4px; background: var(--personal-accent); }
+.personal-overview > p { margin-top: 14px; font-size: 12px; line-height: 1.6; color: var(--personal-muted); }
+.personal-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 14px; padding: 12px; border: 1px solid var(--personal-line); border-radius: 14px; background: var(--personal-soft); color: var(--ink); font-size: 14px; font-weight: 650; }
+.personal-menu .personal-secondary { text-align: center; }
+.life-backup-count { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink) !important; }
+.personal-danger-zone > h3 { color: var(--personal-danger) !important; }
+.personal-danger-zone > p { margin: -2px 4px 10px; font-size: 13px; line-height: 1.55; color: var(--personal-muted); }
+.personal-danger-zone .personal-group { border-color: color-mix(in srgb, var(--personal-danger) 30%, transparent); }
+.personal-danger-zone .personal-row-copy strong { color: var(--personal-danger); }
+.personal-row-static { cursor: default; }
+/* Mẫu 2.7.B: bốn ô thao tác, tóm tắt và từng nhóm dữ liệu mở ra xem. */
+.personal-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.personal-tiles > button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; min-height: 106px; padding: 14px; border: 1px solid var(--personal-line); border-radius: 19px; background: var(--personal-surface); color: var(--ink); }
+.personal-tiles > button > span { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 9px; border-radius: 11px; background: var(--tint-bg); color: var(--tint-fg); }
+.personal-tiles strong { font-size: 14px; line-height: 1.3; }
+.personal-tiles small { font-size: 12px; line-height: 1.4; color: var(--personal-muted); }
+.personal-tiles > button.is-danger strong { color: var(--personal-danger); }
+@media (hover: hover) { .personal-tiles > button:hover { background: var(--personal-soft); } }
+.personal-summary { padding: 18px; border: 1px solid var(--personal-line); border-radius: 21px; background: var(--personal-surface); }
+.personal-summary h3 { font-size: 15px; }
+.personal-summary ul { display: grid; gap: 11px; margin: 12px 0 0; padding: 0; list-style: none; }
+.personal-summary li { display: flex; gap: 10px; font-size: 14px; line-height: 1.55; }
+.personal-summary li > svg { flex: none; margin-top: 3px; color: var(--personal-accent); }
+.personal-menu .personal-acc summary { min-height: 58px; padding-top: 12px; padding-bottom: 12px; }
+.personal-acc summary > span { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.personal-acc-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; background: var(--personal-soft); color: var(--personal-muted); }
+.personal-acc dl { display: grid; gap: 3px; margin: 0; padding: 0 17px 17px; }
+.personal-acc dt { margin-top: 9px; font-size: 12px; font-weight: 650; color: var(--personal-muted); }
+.personal-acc dd { margin: 0; font-size: 13px; line-height: 1.65; }
+.personal-acc-body { padding: 0 17px 17px; }
+.personal-acc-body > p { font-size: 13px; line-height: 1.7; color: var(--personal-muted); }
+.personal-acc-body > p + p { margin-top: 8px; }
+.personal-acc-body ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.personal-acc-body li a { display: flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--personal-accent); }
+.personal-faq-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin: -6px 17px 10px; font-size: 13px; font-weight: 700; color: var(--personal-accent); }
+.personal-acc-body .personal-faq-link { margin: 4px 0 0; }
+.personal-faq-group > h3 { margin: 0 4px 9px; font-size: 14px; font-weight: 650; color: var(--personal-muted); }
+/* Mẫu 2.8.A: logo thật, phiên bản, Có gì mới và nguyên tắc ngay trên trang. */
+.personal-about-hero { display: flex; flex-direction: column; align-items: center; padding: 12px 8px 2px; text-align: center; }
+.personal-app-logo { display: block; width: 200px; }
+.personal-app-logo img { display: block; width: 100%; height: auto; }
+.personal-logo-dark { display: none !important; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-logo-dark { display: block !important; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-logo-light { display: none !important; }
+.personal-about-hero h2 { margin-top: 14px; font-size: 25px; line-height: 1.25; letter-spacing: -.6px; }
+.personal-about-hero p { max-width: 330px; margin-top: 10px; font-size: 14px; line-height: 1.65; color: var(--personal-muted); }
+.personal-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.personal-pills li { padding: 6px 11px; border-radius: 999px; background: var(--personal-soft); font-size: 13px; font-weight: 600; }
+.personal-news ul { display: grid; gap: 8px; margin: 10px 0 0; padding-left: 18px; }
+.personal-news li { font-size: 14px; line-height: 1.6; }
+.personal-more { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--personal-accent); }
+.personal-license { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; align-items: center; min-height: 76px; padding: 14px 16px; color: inherit; text-decoration: none; }
+.personal-license + .personal-license { border-top: 1px solid var(--personal-line); }
+.personal-license strong { grid-column: 1; font-size: 15px; }
+.personal-license small { grid-column: 1; font-size: 13px; line-height: 1.45; color: var(--personal-muted); }
+.personal-license > svg { grid-column: 2; grid-row: 1 / span 3; }
 .personal-lock-status { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--personal-line); border-radius: 16px; background: var(--personal-surface); }
 .personal-lock-status .personal-status-dot { width: 10px; height: 10px; flex: none; background: #8a948f; }
 .personal-lock-status.is-on .personal-status-dot { background: #2f9e62; }

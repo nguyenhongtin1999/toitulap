@@ -9,20 +9,23 @@ const MODES: [RestoreMode, string][] = [['skip', 'Bỏ qua'], ['merge', 'Thêm v
 const stamp = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 
 // Sao lưu và khôi phục các sổ (thói quen, ví, sức khoẻ, học tập, ký ức…), có xem trước.
-export function LifeBooksBackup() {
+// part="backup": chỉ tải bản sao; part="restore": chỉ xem trước và khôi phục tệp đã đọc sẵn (preset).
+export function LifeBooksBackup({ part = 'all', preset }: { part?: 'all' | 'backup' | 'restore'; preset?: ParsedLifeBackup } = {}) {
   const account = useAccount();
   const owner = lifeOwner(account), member = owner !== 'guest';
   const store = (space: string) => lifeStoreFor(space, owner, member);
   const [, setTick] = useState(0);
-  const [parsed, setParsed] = useState<ParsedLifeBackup | null>(null);
-  const [modes, setModes] = useState<Record<string, RestoreMode>>({});
+  const [parsed, setParsed] = useState<ParsedLifeBackup | null>(preset ?? null);
+  const [modes, setModes] = useState<Record<string, RestoreMode>>(() => preset ? Object.fromEntries(preset.books.map(b => [b.space, b.items.length ? 'merge' : 'skip'])) : {});
+  // Thành viên: chờ các sổ đồng bộ xong rồi mới cho khôi phục, để kế hoạch tính trên bản mới nhất.
+  const [synced, setSynced] = useState(!member);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!member) return;
     let live = true;
-    void Promise.all(LIFE_BOOKS.map(space => lifeStoreFor(space, owner, member).sync())).then(() => { if (live) setTick(t => t + 1); });
+    void Promise.all(LIFE_BOOKS.map(space => lifeStoreFor(space, owner, member).sync())).then(() => { if (live) { setTick(t => t + 1); setSynced(true); } });
     return () => { live = false; };
   }, [owner, member]);
 
@@ -54,7 +57,7 @@ export function LifeBooksBackup() {
     return { book: b, plan: planRestore(b.space, snap.items, b.items, modes[b.space] ?? 'skip', { dropPhotos: b.space === 'reflect' && snap.mode !== 'account' }) };
   }) : [];
   const chosen = plans.filter(p => (modes[p.book.space] ?? 'skip') !== 'skip');
-  const ready = chosen.length > 0 && chosen.every(p => !p.plan.problem);
+  const ready = synced && chosen.length > 0 && chosen.every(p => !p.plan.problem);
   const restore = () => {
     setBusy(true); setError('');
     const failed: string[] = [];
@@ -69,12 +72,13 @@ export function LifeBooksBackup() {
     setDone(changed ? `Đã khôi phục ${changed.toLocaleString('vi-VN')} thay đổi vào ${chosen.length} sổ.${member ? ' Sổ nào đang lưu vào tài khoản sẽ tự gửi lên.' : ''}` : 'Không có gì thay đổi: các sổ đã giống bản sao.');
   };
 
-  return <section className="personal-section life-backup"><h3>Sổ ghi chép: sao lưu và khôi phục</h3><div className="personal-group"><article className="personal-prose">
-    <h3><BookCopy size={16} aria-hidden="true" /> {total.toLocaleString('vi-VN')} mục trong {rows.filter(r => r.count).length} sổ</h3>
+  const article = <article className={`personal-prose${part === 'backup' ? ' life-backup' : ''}`}>
+    {part === 'backup' && <h3>Bản sao các sổ ghi chép</h3>}
+    {part !== 'restore' && <>{part === 'backup' ? <p className="life-backup-count"><BookCopy size={16} aria-hidden="true" /> {total.toLocaleString('vi-VN')} mục trong {rows.filter(r => r.count).length} sổ</p> : <h3><BookCopy size={16} aria-hidden="true" /> {total.toLocaleString('vi-VN')} mục trong {rows.filter(r => r.count).length} sổ</h3>}
     <p>Thói quen, Ví, Sức khoẻ, Học tập, Ký ức và các sổ khác trên máy này. Bản sao là tệp JSON có nội dung cá nhân, hãy cất ở nơi an toàn. Ảnh ký ức không nằm trong tệp.</p>
     <ul className="life-backup-books">{rows.filter(r => r.count).map(r => <li key={r.space}><span>{bookLabel(r.space)}</span><small>{r.count.toLocaleString('vi-VN')} mục{r.mode === 'account' ? ' · trong tài khoản' : ''}</small></li>)}</ul>
-    <button type="button" className="personal-primary" disabled={!total} onClick={download}><Download size={17} />Tải bản sao các sổ</button>
-    <label className="personal-primary life-backup-pick"><Upload size={17} />Khôi phục từ tệp<input type="file" accept=".json,application/json" hidden disabled={busy} onChange={e => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>
+    <button type="button" className={part === 'backup' ? 'personal-secondary' : 'personal-primary'} disabled={!total} onClick={download}><Download size={17} />Tải bản sao các sổ</button></>}
+    {part === 'all' && <label className="personal-primary life-backup-pick"><Upload size={17} />Khôi phục từ tệp<input type="file" accept=".json,application/json" hidden disabled={busy} onChange={e => { void pick(e.target.files?.[0]); e.target.value = ''; }} /></label>}
     {parsed && <div className="restore-preview">
       <p>{parsed.exportedAt ? `Bản sao lúc ${new Date(parsed.exportedAt).toLocaleString('vi-VN')}` : 'Bản sao các sổ'} · chọn cách khôi phục cho từng sổ.</p>
       {plans.map(({ book, plan }) => <fieldset key={book.space}><legend>{book.label} · {book.items.length.toLocaleString('vi-VN')} mục trong tệp</legend>
@@ -86,7 +90,11 @@ export function LifeBooksBackup() {
       <p>“Thêm vào sổ” giữ mọi mục đang có và lấy bản trong tệp cho mục trùng. “Thay toàn bộ” xoá mục không có trong tệp. Hãy tải bản sao hiện tại trước nếu chưa chắc.</p>
       <div className="personal-button-pair"><button type="button" onClick={() => setParsed(null)}>Huỷ</button><button type="button" disabled={!ready || busy} onClick={restore}>{busy ? 'Đang khôi phục…' : `Khôi phục ${chosen.length} sổ`}</button></div>
     </div>}
+    {part === 'restore' && !parsed && !done && !error && <p>Đã bỏ qua các sổ trong tệp này.</p>}
     {error && <p role="alert" className="life-backup-error">{error}</p>}
     {done && <p role="status">{done}</p>}
-  </article></div></section>;
+  </article>;
+  // Phần sao lưu nằm chung nhóm Sao lưu và xuất của trang Dữ liệu nên chỉ trả về một khối.
+  if (part === 'backup') return article;
+  return <section className="personal-section life-backup"><h3>{part === 'restore' ? 'Sổ ghi chép trong tệp' : 'Sổ ghi chép: sao lưu và khôi phục'}</h3><div className="personal-group">{article}</div></section>;
 }
