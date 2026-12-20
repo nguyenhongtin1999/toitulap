@@ -7703,7 +7703,9 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
   transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
 }
 .notifications-overlay .notification-group article:first-child { border-top: 1px solid var(--notice-line); }
-.notifications-overlay .notification-group article:hover { transform: translateY(-1px); border-color: rgba(79, 104, 154, .22); }
+@media (hover: hover) {
+  .notifications-overlay .notification-group article:hover { transform: translateY(-1px); border-color: rgba(79, 104, 154, .22); }
+}
 .notifications-overlay .notification-group article.read { background: var(--notice-card-read); opacity: 1; }
 .notifications-overlay .notification-main {
   display: grid;
@@ -7729,7 +7731,23 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
   border-radius: 12px;
   color: var(--notice-soft);
 }
-.notifications-overlay .notification-dismiss:hover { background: rgba(231, 75, 85, .08); color: #bb4051; }
+/* Nhấn thẻ thông báo: cả thẻ lún nhẹ theo đúng góc bo thay vì co phần chữ bên trong; viền bàn phím ôm trọn thẻ. Nút X nhấn thành vòng tròn. */
+.notifications-overlay .notification-main:active,
+.notifications-overlay .notification-dismiss:active { transform: none; }
+.notifications-overlay .notification-group article:has(.notification-main:active) { transform: scale(.985); border-color: rgba(79, 104, 154, .2); background: #f1f4f9; }
+.notifications-overlay .notification-main:focus-visible { outline: none; }
+.notifications-overlay .notification-group article:has(.notification-main:focus-visible) { border-color: rgba(60, 85, 245, .62); box-shadow: inset 0 0 0 2px rgba(60, 85, 245, .34), var(--notice-shadow); }
+.notifications-overlay .notification-dismiss { position: relative; }
+.notifications-overlay .notification-dismiss::before { content: ""; position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; border-radius: 50%; background: transparent; transform: translate(-50%, -50%); transition: background 140ms ease; }
+.notifications-overlay .notification-dismiss > svg { position: relative; }
+.notifications-overlay .notification-dismiss:active { background: transparent; color: #bb4051; }
+.notifications-overlay .notification-dismiss:active::before { background: rgba(231, 75, 85, .12); }
+.notifications-overlay .notification-dismiss:focus-visible { outline: none; }
+.notifications-overlay .notification-dismiss:focus-visible::before { box-shadow: 0 0 0 2px rgba(60, 85, 245, .55); }
+@media (hover: hover) {
+  .notifications-overlay .notification-dismiss:hover { color: #bb4051; }
+  .notifications-overlay .notification-dismiss:hover::before { background: rgba(231, 75, 85, .08); }
+}
 .notifications-overlay .notification-empty {
   min-height: 200px;
   margin-top: 20px;
@@ -7780,6 +7798,15 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-group article.read { background: var(--notice-card-read); }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-privacy { background: rgba(30, 37, 51, .57); }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-privacy > button { background: rgba(255, 255, 255, .1); color: #f5f6fb; }
+.iphone-shell[data-theme="dark"] .notifications-overlay .notification-group article:has(.notification-main:active) { border-color: rgba(235, 240, 255, .17); background: rgba(37, 45, 62, .96); }
+.iphone-shell[data-theme="dark"] .notifications-overlay .notification-group article:has(.notification-main:focus-visible) { border-color: rgba(150, 170, 255, .72); box-shadow: inset 0 0 0 2px rgba(150, 170, 255, .4), var(--notice-shadow); }
+.iphone-shell[data-theme="dark"] .notifications-overlay .notification-dismiss:active { color: #ff8a94; }
+.iphone-shell[data-theme="dark"] .notifications-overlay .notification-dismiss:active::before { background: rgba(255, 138, 148, .16); }
+@media (hover: hover) {
+  .iphone-shell[data-theme="dark"] .notifications-overlay .notification-dismiss:hover { color: #ff8a94; }
+  .iphone-shell[data-theme="dark"] .notifications-overlay .notification-dismiss:hover::before { background: rgba(255, 138, 148, .1); }
+}
+.iphone-shell[data-theme="dark"] .notifications-overlay .notification-dismiss:focus-visible::before { box-shadow: 0 0 0 2px rgba(150, 170, 255, .72); }
 
 @media (max-width: 359px) {
   .notifications-overlay { padding-inline: 14px; }
@@ -7791,7 +7818,9 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 
 @media (prefers-reduced-motion: reduce) {
   .notifications-overlay .notification-group article { transition: none; }
+  .notifications-overlay .notification-group article:has(.notification-main:active) { transform: none; }
 }
+html[data-reduce-motion="true"] .notifications-overlay .notification-group article:has(.notification-main:active) { transform: none; }
 
 /* One continuous glass surface behind the OS bar and the page heading. */
 .mini-app-screen::before {
