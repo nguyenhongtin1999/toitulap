@@ -167,7 +167,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var m=localStorage.getItem("ttl-os-appearance")||"light";var d=m==="dark"||((m==="auto"||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";document.documentElement.dataset.reduceMotion=localStorage.getItem("ttl-os-reduce-motion")||"false"}catch(e){}`,
+            __html: `try{var m=localStorage.getItem("ttl-os-appearance")||"light";var d=m==="dark"||((m==="auto"||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";document.documentElement.dataset.reduceMotion=localStorage.getItem("ttl-device-reduce-motion")||localStorage.getItem("ttl-os-reduce-motion")||"false";document.documentElement.dataset.textSize=localStorage.getItem("ttl-device-text-size")||"default"}catch(e){}`,
           }}
         />
       </head>

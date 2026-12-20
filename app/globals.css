@@ -7497,9 +7497,6 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .personal-start-steps h3 { font-size: 16px; line-height: 1.3; }
 .personal-start-steps p { margin-top: 7px; color: var(--personal-muted); font-size: 13px; line-height: 1.55; }
 .personal-start-steps button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-top: 9px; color: var(--personal-accent); font-size: 13px; font-weight: 700; }
-.personal-menu[data-text-size="large"] :is(.personal-row-copy strong,.personal-quick-open strong,.personal-start-steps h3,.personal-toggle-row strong,.personal-shortcuts strong,.personal-guide-options strong) { font-size: 17px; }
-.personal-menu[data-text-size="large"] :is(.personal-row-copy small,.personal-page-intro > p,.personal-quick-open small,.personal-start-steps p,.personal-note,.personal-prose p,.personal-faq details > p,.personal-shortcuts small,.personal-toggle-row small,.personal-menu-dashboard p) { font-size: 15px; }
-.personal-menu[data-text-size="large"] :is(.personal-start-steps button,.personal-menu-dashboard > button,.personal-faq summary,.personal-primary) { font-size: 16px; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .personal-menu-dashboard { border-color: rgba(235,232,255,.16); background: radial-gradient(circle at 90% 0%,#4f4355,transparent 48%),radial-gradient(circle at 0% 100%,#294d50,transparent 52%),linear-gradient(125deg,#262b42,#1d3030); box-shadow: 0 16px 30px #0005, inset 0 1px 0 #fff1; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .personal-menu-dashboard :is(.personal-menu-dashboard-top,.personal-menu-dashboard p) { color: #c9d5db; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .personal-menu-dashboard-top > span:last-child { background: #ffffff16; border-color: #ffffff20; }
@@ -7552,10 +7549,42 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .settings-directory .settings-footer { padding: 0 0 10px; gap: 7px; }
 .settings-directory .settings-footer strong { font-size: 14px; color: var(--ink); }
 .settings-directory .settings-footer > span { font-size: 12px; }
-.personal-menu[data-text-size="large"] .settings-directory .personal-row-copy strong { font-size: 18px; }
 .personal-menu :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
 /* Đợt 2: trang Khoá ứng dụng bằng mã, Trợ lý Cò Vàng; các dòng bật tắt nối nhau trong một nhóm. */
 .personal-group > :is(.personal-toggle-row, .personal-coach-lang, .personal-coach-voice) + :is(.personal-toggle-row, .personal-coach-voice) { border-top: 1px solid var(--personal-line); }
+/* Đợt 3, mục 3.1: cỡ chữ cho toàn app. Phóng phần nội dung của các trang (mini app, cài đặt, hộp thoại, danh sách thông báo,
+   trang Việc cần làm và Tiện ích); giữ nguyên thanh trên, Dynamic Island, Màn hình chính, thanh dưới và đầu trang. */
+html[data-text-size="large"] { --ttl-text-zoom: 1.12; --ttl-text-unzoom: .8929; }
+html[data-text-size="xlarge"] { --ttl-text-zoom: 1.25; --ttl-text-unzoom: .8; }
+@media (max-width: 359px) {
+  html[data-text-size="large"] { --ttl-text-zoom: 1.06; --ttl-text-unzoom: .9434; }
+  html[data-text-size="xlarge"] { --ttl-text-zoom: 1.12; --ttl-text-unzoom: .8929; }
+}
+html:is([data-text-size="large"], [data-text-size="xlarge"]) :is(.mini-app-scroll > :not(.mini-app-spacer), .life-editor > :not(.life-editor-scroll-body), .life-editor-scroll-body > *, .life-card-detail > *, .home-checklist, .utilities-page, .notifications-overlay .notice-summary, .notification-center-scroll > *, .notifications-overlay .notice-settings > *) { zoom: var(--ttl-text-zoom); }
+/* Thanh đáy của các trang Bento giữ cỡ cũ để nhãn không bị cắt. */
+html:is([data-text-size="large"], [data-text-size="xlarge"]) .mini-app-scroll .bd-wrap { zoom: var(--ttl-text-unzoom); }
+/* Số dư Ví thu nhỏ một bậc khi chữ to để không đè lên nút ẩn số và hình ví. */
+html[data-text-size="large"] .wallet-genz.bento .wb-amount strong { font-size: 1.75rem; }
+html[data-text-size="large"] .wallet-genz.bento .wb-amount strong[data-size="m"] { font-size: 1.5rem; }
+html[data-text-size="large"] .wallet-genz.bento .wb-amount strong[data-size="s"] { font-size: 1.375rem; }
+html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong { font-size: 1.375rem; }
+html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong[data-size="m"] { font-size: 1.25rem; }
+html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong[data-size="s"] { font-size: 1.125rem; }
+/* Cò Vàng: hàng "Cò Vàng trả lời" xuống dòng như trên máy hẹp. */
+html:is([data-text-size="large"], [data-text-size="xlarge"]) .cg-length { flex-wrap: wrap; gap: 6px; }
+html:is([data-text-size="large"], [data-text-size="xlarge"]) .cg-length-options { margin-left: 0; }
+/* Hàng chủ đề của Checklist tràn sát mép màn hình: giữ đúng mép khi chữ to. */
+html:is([data-text-size="large"], [data-text-size="xlarge"]) .ck-category-rail { margin-left: calc(-20px * var(--ttl-text-unzoom)); margin-right: calc(-20px * var(--ttl-text-unzoom)); }
+/* Ô chọn ảnh ẩn của Thú cưng không được rộng ra ngoài trang. */
+:root .iphone-shell input.pet-id-file { inset: 0 auto auto 0; width: 1px; height: 1px; }
+.personal-text-size { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+.personal-text-size > button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border: 1px solid var(--personal-line); border-radius: 15px; background: var(--personal-surface); color: var(--ink); font-size: 13px; font-weight: 650; text-align: center; }
+.personal-text-size > button[aria-checked="true"] { border-color: var(--personal-accent); background: var(--personal-soft); box-shadow: inset 0 0 0 1px var(--personal-accent); }
+.personal-text-size-sample { font-weight: 700; line-height: 1; letter-spacing: 0; }
+.personal-text-size-sample.size-default { font-size: 17px; }
+.personal-text-size-sample.size-large { font-size: 21px; }
+.personal-text-size-sample.size-xlarge { font-size: 25px; }
+.personal-text-size-note { padding: 0 16px 16px; font-size: 13px; line-height: 1.6; color: var(--personal-muted); }
 /* Đợt 2 phần 2. Mẫu 2.9.B: ô biểu tượng nền nhạt theo màu của nhóm, đầu trang con thống nhất. */
 .personal-menu [data-tint="coral"] { --tint-bg: #ffe4e0; --tint-fg: #b8322a; }
 .personal-menu [data-tint="blue"] { --tint-bg: #e1edff; --tint-fg: #1d5fc4; }
@@ -7582,7 +7611,6 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .personal-head-eyebrow { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--personal-muted); }
 .personal-head h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.5px; }
 .personal-head p { margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--personal-muted); }
-.personal-menu[data-text-size="large"] .personal-head p { font-size: 16px; }
 /* Mẫu 2.6.A: tổng quan dung lượng theo nhóm, một màu, dài ngắn theo dung lượng. */
 .personal-overview { padding: 18px; border: 1px solid var(--personal-line); border-radius: 21px; background: var(--personal-surface); }
 .personal-overview-head { display: flex; align-items: center; gap: 13px; }
@@ -7669,7 +7697,6 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .personal-seg > button[aria-checked="true"] { background: #3a4458; color: #f5f6fb; box-shadow: none; }
 /* Nút Quay lại và Đóng của Cài đặt và hoạt động: vùng chạm 44px. */
 .app-utility-menu .mini-app-header .round-icon-button { width: 44px; height: 44px; }
-.personal-menu[data-text-size="large"] .settings-directory .personal-row-copy small { font-size: 15px; }
 @media (max-width: 359px) {
   .app-utility-menu .mini-app-header { grid-template-columns: 42px minmax(0, 1fr) 42px; padding-inline: 10px; }
   .app-utility-menu .mini-app-heading strong { font-size: 16px; }

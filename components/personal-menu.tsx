@@ -32,6 +32,7 @@ import { coachSpeechSupported, coachVoices, speakCoach } from "../lib/coach-spee
 import type { CoachVoiceSettings } from "./coach-more-sheets";
 
 import { clearLifeDevice, readLifeDevice } from "../lib/life-device";
+import { applyDisplayPrefs, TEXT_SIZE_KEY, TEXT_SIZES, textSize, type TextSize } from "../lib/text-size";
 
 export type PersonalView = "menu" | "settings" | "saved" | "offline" | "privacy" | "data" | "help" | "about" | "shortcuts" | "accessibility" | "start" | "surveys" | "lock" | "coach" | "home"
   | "data-clear" | "data-account" | "blocked" | "permissions" | "licenses";
@@ -121,7 +122,7 @@ const SETTINGS_SPOTS: SettingsSpot[] = [
   { title: "Hình nền", where: "Màn hình chính", view: "home", words: "hình nền ảnh nền màn hình chính" },
   { title: "Ứng dụng trên Màn hình chính", where: "Màn hình chính", view: "home", words: "sắp xếp ứng dụng biểu tượng app màn hình chính" },
   { title: "Widget", where: "Màn hình chính", view: "home", words: "widget tiện ích màn hình chính" },
-  { title: "Chữ lớn", where: "Trợ năng", view: "accessibility", words: "cỡ chữ chữ lớn dễ đọc" },
+  { title: "Cỡ chữ", where: "Trợ năng", view: "accessibility", anchor: "settings-text-size", words: "cỡ chữ chữ lớn chữ to phóng to dễ đọc" },
   { title: "Giảm chuyển động", where: "Trợ năng", view: "accessibility", words: "hoạt ảnh chuyển động hiệu ứng" },
   { title: "Tự động theo điện thoại", where: "Giao diện", view: "settings", words: "sáng tối tự động chế độ màu ban đêm giao diện" },
   { title: "Góp ý và báo lỗi", where: "Trung tâm trợ giúp", view: "help", anchor: "settings-feedback", words: "góp ý báo lỗi email phản hồi liên hệ" },
@@ -189,6 +190,7 @@ const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
     { q: "Thông báo có hiện khi đóng ứng dụng không?", a: "Chưa. Phiên bản này chưa gửi thông báo đẩy khi bạn đóng trang. Khi app đang mở, lời nhắc vừa tới giờ hiện ở Dynamic Island đầu màn hình, và thẻ lời nhắc hay việc có nút Xong và Nhắc lại sau. Loại thông báo, giờ yên lặng và nội dung trên màn khoá chỉnh trong Cài đặt thông báo.", go: { label: "Mở Cài đặt thông báo", to: "notice-settings" } },
   ] },
   { title: "Hiển thị và quyền", items: [
+    { q: "Làm sao cho chữ to hơn?", a: "Mở Trợ năng trong Cài đặt và hoạt động, chọn cỡ chữ Lớn hoặc Rất lớn. Cỡ chữ áp dụng cho mọi trang; Màn hình chính, thanh dưới và đầu trang giữ nguyên.", go: { label: "Mở Trợ năng", to: "accessibility", anchor: "settings-text-size" } },
     { q: "Làm sao đổi sáng/tối và quyền micro?", a: "Mở Giao diện trong Cài đặt và hoạt động để chọn Sáng, Tối hoặc Tự động theo điện thoại; nút Sáng/Tối ở đầu Màn hình chính dùng để đổi nhanh. Với micro, mở cài đặt quyền của trang trong trình duyệt để cho phép hoặc thu hồi. Cò Vàng chỉ bắt đầu nhận giọng nói khi bạn chủ động bấm micro.", go: { label: "Mở Giao diện", to: "settings" } },
   ] },
   { title: "Bảo mật và dữ liệu", items: [
@@ -231,7 +233,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   const [feedbackType, setFeedbackType] = useState("Báo lỗi");
   const [feedbackReady, setFeedbackReady] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [largeMenuText, setLargeMenuText] = useState(false);
+  const [currentSize, setCurrentSize] = useState<TextSize>("default");
   const [storageError, setStorageError] = useState(false);
   const [canEditContent,setCanEditContent]=useState(false);
   const [toolQuery, setToolQuery] = useState("");
@@ -265,7 +267,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       const parsed = JSON.parse(appStorage.getItem(OFFLINE_KEY) || "null");
       if (parsed && typeof parsed.savedAt === "string" && Number.isFinite(Date.parse(parsed.savedAt)) && Array.isArray(parsed.guides) && parsed.guides.length && parsed.guides.every((g: OfflineGuide) => g && [g.id, g.title, g.category, g.first, g.avoid].every(v => typeof v === "string") && Array.isArray(g.steps) && g.steps.every(step => typeof step === "string"))) { setPack(parsed); setSelected(parsed.guides.map((guide: OfflineGuide) => guide.id)); }
       setReduceMotion(appStorage.getItem("ttl-os-reduce-motion") === "true");
-      setLargeMenuText(appStorage.getItem("ttl-os-menu-large-text") === "true");
+      setCurrentSize(textSize(appStorage.getItem(TEXT_SIZE_KEY), appStorage.getItem("ttl-os-menu-large-text")));
     } catch { setStorageError(true); }
   }, []);
   useEffect(() => {
@@ -332,8 +334,17 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     const done = () => notify("Đã sao chép nội dung phản hồi"), fail = () => notify("Chưa sao chép được. Bạn có thể chọn và sao chép trong ô nội dung.");
     try { if (!navigator.clipboard) { fail(); return; } navigator.clipboard.writeText(feedbackText()).then(done, fail); } catch { fail(); }
   };
-  const toggleLargeText = () => { const next = !largeMenuText; try { appStorage.setItem("ttl-os-menu-large-text", String(next)); setLargeMenuText(next); } catch { notify("Chưa lưu được cỡ chữ."); } };
-  const toggleReduceMotion = () => { const next = !reduceMotion; try { appStorage.setItem("ttl-os-reduce-motion", String(next)); document.documentElement.dataset.reduceMotion = String(next); setReduceMotion(next); } catch { notify("Chưa lưu được cài đặt."); } };
+  // Cỡ chữ cho toàn app; trang đổi ngay, không cần tải lại.
+  const chooseTextSize = (size: TextSize) => { try { appStorage.setItem(TEXT_SIZE_KEY, size); setCurrentSize(size); applyDisplayPrefs(size, reduceMotion); } catch { notify("Chưa lưu được cỡ chữ."); } };
+  const moveTextSize = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const ids = TEXT_SIZES.map(item => item.id), next = ids[(ids.indexOf(currentSize) + step + ids.length) % ids.length];
+    chooseTextSize(next);
+    event.currentTarget.querySelector<HTMLButtonElement>(`[data-size="${next}"]`)?.focus();
+  };
+  const toggleReduceMotion = () => { const next = !reduceMotion; try { appStorage.setItem("ttl-os-reduce-motion", String(next)); applyDisplayPrefs(currentSize, next); setReduceMotion(next); } catch { notify("Chưa lưu được cài đặt."); } };
   const openSpot = (spot: SettingsSpot) => go(spot.view, spot.title, spot.anchor);
   const remember = (title: string) => { rowMemory.current[view] = { title, top: root.current?.closest<HTMLElement>(".mini-app-scroll")?.scrollTop ?? 0 }; };
   /** Mở một trang con và nhớ dòng vừa chạm để nút quay lại trả về đúng chỗ. */
@@ -356,7 +367,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       { Icon: Sun, title: "Giao diện", note: "Sáng, Tối hoặc Tự động", badge: { light: "Sáng", dark: "Tối", auto: "Tự động" }[appearance], onClick: () => onView("settings") },
       { Icon: House, title: "Màn hình chính", note: "Widget, ứng dụng và hình nền", onClick: () => onView("home") },
       { Icon: LayoutGrid, title: "Bộ nhanh", note: "Chọn các công cụ thường dùng", badge: `${quickFavorites.length}/4`, onClick: () => onView("shortcuts") },
-      { Icon: Accessibility, title: "Trợ năng", note: "Chữ dễ đọc và giảm chuyển động", badge: largeMenuText || reduceMotion ? "Đang bật" : undefined, onClick: () => onView("accessibility") },
+      { Icon: Accessibility, title: "Trợ năng", note: "Chữ dễ đọc và giảm chuyển động", badge: TEXT_SIZES.find(item => item.id === currentSize)?.badge || (reduceMotion ? "Đang bật" : undefined), onClick: () => onView("accessibility") },
     ] },
     { title: "Trợ lý Cò Vàng", tint: "yellow", items: [
       { Icon: Bird, title: "Trợ lý Cò Vàng", note: "Giọng nói, đọc to và thông báo của Cò Vàng", badge: coachLanguage, onClick: () => onView("coach") },
@@ -400,7 +411,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   const visibleSpots = query ? SETTINGS_SPOTS.filter(spot => normalize(`${spot.title} ${spot.where} ${spot.words}`).includes(query)) : [];
   const visibleShortcuts = query ? shortcuts.filter(item => normalize(`Lối tắt ${item.title} ${item.note}`).includes(query)) : [];
 
-  return <div className="mini-app-content personal-menu" data-text-size={largeMenuText ? "large" : "default"} ref={root}>
+  return <div className="mini-app-content personal-menu" ref={root}>
     {storageError && <Note>Chưa đọc được một phần dữ liệu đã lưu. Bạn có thể kiểm tra quyền lưu trữ của trình duyệt.</Note>}
     {view==="surveys"&&<ChecklistSurveyProfile onOpenChecklist={onOpenChecklist} onOpenTool={tool=>onOpenEntry('app:'+tool)}/>}
     {view === "menu" && <div className="settings-directory">
@@ -466,10 +477,13 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
 
     {view === "accessibility" && <>
       <PageHead Icon={Accessibility} tint="blue" title="Dễ đọc, dễ dùng." text="Chọn cách hiển thị phù hợp với mắt và nhịp thao tác của bạn." />
-      <Section title="Đọc nội dung"><ToggleRow id="personal-large-text" title="Chữ lớn trong phần cài đặt" note="Tăng cỡ chữ các mục, ghi chú và hướng dẫn ở đây." on={largeMenuText} onToggle={toggleLargeText} /></Section>
+      <section className="personal-section" id="settings-text-size"><h3>Cỡ chữ</h3><div className="personal-group">
+        <div className="personal-text-size" role="radiogroup" aria-label="Cỡ chữ cho toàn app" onKeyDown={moveTextSize}>{TEXT_SIZES.map(item => <button key={item.id} type="button" role="radio" data-size={item.id} aria-checked={currentSize === item.id} tabIndex={currentSize === item.id ? 0 : -1} onClick={() => chooseTextSize(item.id)}><span className={`personal-text-size-sample size-${item.id}`} aria-hidden="true">Aa</span><span>{item.label}</span></button>)}</div>
+        <p className="personal-text-size-note">Áp dụng cho mọi trang trong ứng dụng và đổi ngay. Màn hình chính, thanh dưới và đầu trang giữ cỡ cũ để bố cục không vỡ.</p>
+      </div></section>
       <Section title="Chuyển động"><ToggleRow id="personal-reduce-motion" title="Giảm chuyển động" note="Giảm hoạt ảnh và hiệu ứng chuyển cảnh trong ứng dụng." on={reduceMotion} onToggle={toggleReduceMotion} /></Section>
       <Section title="Giao diện"><MenuRow Icon={Sun} title="Sáng, Tối hoặc Tự động" note="Chọn chế độ màu phù hợp với bạn" onClick={() => onView("settings")} tone="sand" /></Section>
-      <Note>Bạn cũng có thể tăng cỡ chữ và độ tương phản trong cài đặt trình duyệt hoặc điện thoại. Cài đặt chữ lớn ở trên chỉ áp dụng cho phần Cài đặt và hoạt động.</Note>
+      <Note>Bạn cũng có thể tăng độ tương phản trong cài đặt của điện thoại. Cỡ chữ ở trên lưu theo tài khoản khi bạn đăng nhập.</Note>
     </>}
 
     {view === "start" && <>

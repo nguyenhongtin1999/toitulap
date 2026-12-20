@@ -120,7 +120,9 @@ import {useCmsExploreGuides} from "../components/use-cms-explore-guides";
 import {cmsListed} from "../lib/cms-guide-presentation";
 import { AccountProvider, AccountSyncNotice, useAccount } from "../components/account-provider";
 import { AccountPanel } from "../components/account-panel";
-import { appStorage } from "../lib/app-storage";
+import { appStorage, subscribeAppStorage } from "../lib/app-storage";
+import { applyDisplayPrefs, TEXT_SIZE_KEY, textSize } from "../lib/text-size";
+import { RELEASE_NOTES } from "../content/release-notes";
 import {normalizeRecords} from "../lib/account-data.mjs";
 import { PersonalMenu, PERSONAL_PARENTS, PERSONAL_TITLES, useSavedItems, type PersonalView, type QuickToolGroup, type SavedEntry } from "../components/personal-menu";
 import { PrivateProfile } from "../components/private-profile";
@@ -1157,6 +1159,8 @@ const personalEntries: SavedEntry[] = [
 
 export default function AppRoot({ accountEntry = false }: { accountEntry?: boolean }) { return <AccountProvider initialOpen={accountEntry}><MusicProvider><LifeWorkspaceProvider><ExploreDraftProvider><HomePage /></ExploreDraftProvider></LifeWorkspaceProvider></MusicProvider></AccountProvider>; }
 
+/** Bản đã báo "Có gì mới" trên máy này (không vào tài khoản). */
+const RELEASE_SEEN_KEY = "ttl-release-seen-v1";
 function HomePage() {
   const account = useAccount();
   const life = useLife();
@@ -1371,6 +1375,8 @@ function HomePage() {
   const [calendarDraft, setCalendarDraft] = useState("");
   const [selectedCalendarOffset, setSelectedCalendarOffset] = useState(0);
   const [toast, setToast] = useState("");
+  // Lời báo một lần sau mỗi bản cập nhật; nút trên lời báo mở trang Về Tôi Tự Lập (Có gì mới).
+  const [releaseToast, setReleaseToast] = useState("");
   // Hoàn tác trong dòng báo của Thông báo: danh sách đã xem trước đó và mốc "Đã xem" cũ của các lời nhắc.
   const [noticeUndo, setNoticeUndo] = useState<{ text: string; read: string[]; acks: [string, string][]; task?: TaskUndo | null; snoozes?: string[] } | null>(null);
   const [energy, setEnergy] = useState(68);
@@ -1745,6 +1751,31 @@ function HomePage() {
     return () => preference.removeEventListener?.("change", syncPreference);
   }, []);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    const apply = () => applyDisplayPrefs(textSize(appStorage.getItem(TEXT_SIZE_KEY), appStorage.getItem("ttl-os-menu-large-text")), appStorage.getItem("ttl-os-reduce-motion") === "true");
+    apply();
+    return subscribeAppStorage(key => { if (key === TEXT_SIZE_KEY || key === "ttl-os-menu-large-text" || key === "ttl-os-reduce-motion") apply(); });
+  }, [hydrated, account.session.account?.id]);
+
+  // Ghi chú phát hành (Đợt 3, mục 3.3): báo nhẹ một lần trên mỗi máy sau khi cập nhật; người mới vừa xem giới thiệu thì chỉ ghi lại.
+  const onboardedHere = useRef(false);
+  useEffect(() => { if (onboardingOpen) onboardedHere.current = true; }, [onboardingOpen]);
+  useEffect(() => {
+    const latest = RELEASE_NOTES[0];
+    if (!hydrated || !latest || isLocked || screenLock.flow || onboardingOpen || account.accountScreen) return;
+    let seen: string | null;
+    try { seen = localStorage.getItem(RELEASE_SEEN_KEY); } catch { return; }
+    if (seen === latest.version) return;
+    if (seen === null && onboardedHere.current) { try { localStorage.setItem(RELEASE_SEEN_KEY, latest.version); } catch { /* Lần sau sẽ thử lại. */ } return; }
+    const timer = window.setTimeout(() => {
+      try { localStorage.setItem(RELEASE_SEEN_KEY, latest.version); } catch { return; }
+      const text = `Tôi Tự Lập đã cập nhật bản ${latest.version}`;
+      setReleaseToast(text); setToast(text);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, isLocked, screenLock.flow, onboardingOpen, account.accountScreen]);
+
   useLayoutEffect(() => {
     if (!hydrated) return;
     const resolvedAppearance = isDarkAppearance ? "dark" : "light";
@@ -1777,9 +1808,9 @@ function HomePage() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => { setToast(""); setNoticeUndo(null); }, noticeUndo?.text === toast ? 6000 : 2300);
+    const timer = window.setTimeout(() => { setToast(""); setNoticeUndo(null); setReleaseToast(""); }, noticeUndo?.text === toast ? 6000 : releaseToast === toast ? 7000 : 2300);
     return () => window.clearTimeout(timer);
-  }, [toast, noticeUndo]);
+  }, [toast, noticeUndo, releaseToast]);
 
   useEffect(() => {
     if (!screenLock.message) return;
@@ -2239,7 +2270,7 @@ function HomePage() {
     return saved ? changed.map((r) => [r.id, r.ack] as [string, string]) : [] as [string, string][];
   };
   const showUndoToast = (text: string, read: string[], acks: [string, string][]) => { setNoticeUndo({ text, read, acks }); setToast(text); };
-  const toastAction = noticeUndo && noticeUndo.text === toast ? { label: "Hoàn tác" } : null;
+  const toastAction = noticeUndo && noticeUndo.text === toast ? { label: "Hoàn tác" } : releaseToast && releaseToast === toast ? { label: "Xem có gì mới" } : null;
   // Mở trang Thông báo (settings: mở thẳng màn Cài đặt thông báo).
   const openNotifications = (settings = false) => { setNoticeSettingsOpen(settings); setSnoozeMenuFor(null); setOverlay("notifications"); };
   // Mở màn Cài đặt thông báo từ trong trang (nút cạnh nút đóng, nút Cài đặt cuối trang).
@@ -2251,6 +2282,7 @@ function HomePage() {
     return false;
   };
   const runToastAction = () => {
+    if (releaseToast && releaseToast === toast) { setReleaseToast(""); setToast(""); openUtilityMenu("about"); return; }
     const undo = noticeUndo;
     if (!undo) return;
     setNoticeUndo(null);

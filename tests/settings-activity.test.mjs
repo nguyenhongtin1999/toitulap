@@ -152,7 +152,7 @@ test('mẫu 2.9.B: ô biểu tượng nền nhạt theo màu nhóm, nhãn trạn
   assert.match(menu, /badge: noticeBadge, onClick: onNotificationSettings/);
   assert.match(menu, /const noticeKinds = NOTICE_TYPES\.filter\(type => !\(isPlayEdition\(\) && "play" in type && type\.play === false\)\);/);
   assert.match(menu, /badge: coachLanguage,/);
-  assert.match(menu, /badge: largeMenuText \|\| reduceMotion \? "Đang bật" : undefined/);
+  assert.match(menu, /badge: TEXT_SIZES\.find\(item => item\.id === currentSize\)\?\.badge \|\| \(reduceMotion \? "Đang bật" : undefined\),/);
   assert.match(page, /noticeCategories=\{noticePrefs\.categories\}/);
   // Mỗi màu có bản sáng và bản tối; ô trong menu 32px.
   for (const tint of ['coral', 'blue', 'yellow', 'mint', 'violet', 'orange', 'ink', 'danger']) {
@@ -245,4 +245,35 @@ test('mẫu 2.8.A: Về Tôi Tự Lập có logo thật, phiên bản, Có gì m
   assert.deepEqual(files, ['three.txt', 'cannon-es.txt', 'colorfigures.txt', 'motionary.txt', 'screenbench.txt']);
   for (const file of files) assert.match(read(`public/licenses/${file}`), /Permission is hereby granted, free of charge/);
   assert.match(read('public/licenses/motionary.txt'), /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
+});
+
+test('Đợt 3, 3.1: cỡ chữ cho toàn app, ba mức, lưu theo tài khoản, áp dụng ngay khi mở app', () => {
+  const size = read('lib/text-size.ts'), data = read('lib/account-data.mjs'), layout = read('app/layout.tsx'), boot = read('web-pages/index.html');
+  assert.match(size, /\{ id: 'default', label: 'Vừa', badge: '' \},\n  \{ id: 'large', label: 'Lớn', badge: 'Chữ lớn' \},\n  \{ id: 'xlarge', label: 'Rất lớn', badge: 'Chữ rất lớn' \},/);
+  assert.match(size, /return legacyLarge === 'true' \? 'large' : 'default';/);
+  assert.equal(data.match(/'ttl-os-menu-large-text','ttl-os-text-size'/g).length, 2);
+  for (const file of [layout, boot]) assert.match(file, /document\.documentElement\.dataset\.reduceMotion=localStorage\.getItem\("ttl-device-reduce-motion"\)\|\|localStorage\.getItem\("ttl-os-reduce-motion"\)\|\|"false";document\.documentElement\.dataset\.textSize=localStorage\.getItem\("ttl-device-text-size"\)\|\|"default"/);
+  assert.match(page, /const apply = \(\) => applyDisplayPrefs\(textSize\(appStorage\.getItem\(TEXT_SIZE_KEY\), appStorage\.getItem\("ttl-os-menu-large-text"\)\), appStorage\.getItem\("ttl-os-reduce-motion"\) === "true"\);/);
+  assert.match(page, /return subscribeAppStorage\(key => \{ if \(key === TEXT_SIZE_KEY/);
+  // Trợ năng: nhóm chọn ba mức, phím mũi tên đổi mức; không còn chữ lớn riêng cho phần cài đặt.
+  assert.match(menu, /<div className="personal-text-size" role="radiogroup" aria-label="Cỡ chữ cho toàn app" onKeyDown=\{moveTextSize\}>/);
+  assert.doesNotMatch(menu, /largeMenuText|Chữ lớn trong phần cài đặt|data-text-size=/);
+  assert.doesNotMatch(css, /\.personal-menu\[data-text-size="large"\]/);
+  // Phóng phần nội dung của trang; thanh đáy Bento giữ cỡ cũ; Giảm chuyển động đi qua cùng một chỗ.
+  assert.match(css, /html\[data-text-size="large"\] \{ --ttl-text-zoom: 1\.12; --ttl-text-unzoom: \.8929; \}/);
+  assert.match(css, /html\[data-text-size="xlarge"\] \{ --ttl-text-zoom: 1\.25; --ttl-text-unzoom: \.8; \}/);
+  assert.match(css, /:is\(\.mini-app-scroll > :not\(\.mini-app-spacer\), \.life-editor > :not\(\.life-editor-scroll-body\), \.life-editor-scroll-body > \*/);
+  assert.match(css, /\.mini-app-scroll \.bd-wrap \{ zoom: var\(--ttl-text-unzoom\); \}/);
+  assert.match(menu, /applyDisplayPrefs\(currentSize, next\)/);
+  assert.match(menu, /\{ title: "Cỡ chữ", where: "Trợ năng", view: "accessibility", anchor: "settings-text-size"/);
+  assert.match(menu, /id="settings-text-size"/);
+});
+
+test('Đợt 3, 3.3: báo nhẹ một lần sau khi cập nhật, dẫn tới Có gì mới; người mới không bị báo', () => {
+  assert.match(page, /const RELEASE_SEEN_KEY = "ttl-release-seen-v1";/);
+  assert.match(page, /if \(seen === null && onboardedHere\.current\) \{ try \{ localStorage\.setItem\(RELEASE_SEEN_KEY, latest\.version\); \}/);
+  assert.match(page, /if \(!hydrated \|\| !latest \|\| isLocked \|\| screenLock\.flow \|\| onboardingOpen \|\| account\.accountScreen\) return;/);
+  assert.match(page, /releaseToast && releaseToast === toast \? \{ label: "Xem có gì mới" \}/);
+  assert.match(page, /if \(releaseToast && releaseToast === toast\) \{ setReleaseToast\(""\); setToast\(""\); openUtilityMenu\("about"\); return; \}/);
+  assert.match(read('content/release-notes.ts'), /Cỡ chữ cho toàn app trong Trợ năng/);
 });
