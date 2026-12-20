@@ -19,12 +19,12 @@ const VB={x:0,y:0,w:382,h:320};
 type Box=readonly [number,number,number,number];
 /** Vùng chạm (x, y, rộng, cao) và tâm nhãn của từng góc, cùng đơn vị với hình. */
 const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string;object:string}>={
-  day:{hit:DESK_HIT.day,tag:[80,114],name:'Nhịp ngày',object:'Sổ kế hoạch'},
+  day:{hit:DESK_HIT.day,tag:[80,121],name:'Nhịp ngày',object:'Sổ kế hoạch'},
   growth:{hit:DESK_HIT.growth,tag:[228,304],name:'Học',object:'Thẻ ôn'},
   connect:{hit:DESK_HIT.connect,tag:[204,114],name:'Kết nối',object:'Điện thoại'},
   mood:{hit:DESK_HIT.mood,tag:[323,214],name:'Tâm trạng',object:'Tách cà phê'},
   money:{hit:DESK_HIT.money,tag:[56,214],name:'Tiền',object:'Ví'},
-  care:{hit:DESK_HIT.care,tag:[207,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
+  care:{hit:DESK_HIT.care,tag:[207,200],name:'Chăm sóc',object:'Hộp chia thuốc'},
   notes:{hit:DESK_HIT.notes,tag:[306,114],name:'Ghi chép',object:'Cuốn sổ'},
   home:{hit:DESK_HIT.home,tag:[54,304],name:'Nhà ở',object:'Chùm chìa khoá'},
   travel:{hit:DESK_HIT.travel,tag:[142,300],name:'Đi lại',object:'Vé gửi xe'},
@@ -51,7 +51,7 @@ const Shade=({x=1.6,y=2.6,o=.2,children}:{x?:number;y?:number;o?:number;children
 
 /** Sổ kế hoạch gáy lò xo mở hai trang: trang trái là lịch tháng có đánh dấu hôm nay, trang phải là tờ ngày (dải đỏ ghi thứ, số ngày, ba việc); mép phải có ba nhãn phân trang. */
 const Planner=({day,date}:{day:string;date:DeskDate|null})=>{
-  const turn='translate(20 22) rotate(-4 58 40)',first=date?.first??0;
+  const turn='translate(20 16) rotate(-4 58 40)',first=date?.first??0;
   const cell=(n:number)=>({x:r2(5+(first+n)%7*6.6),y:r2(19.6+Math.floor((first+n)/7)*5.6)});
   const now=date?cell(date.day-1):null;
   return <g>
