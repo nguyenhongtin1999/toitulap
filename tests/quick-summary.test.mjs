@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { quickSummary, whenText } from '../lib/quick-summary.ts';
 import { ATTENTION_VISIBLE, areaLine, quickAttention, shortWhen, statLine } from '../lib/quick-attention.ts';
 import { APP_LIBRARY_GROUPS } from '../lib/app-library.ts';
+import { QUICK_CORNERS } from '../lib/quick-corners.ts';
 import { checkLifeChange } from '../lib/life-spaces.ts';
 import { emptyPacking, emptyWriting, emptyHome, emptyReading } from '../lib/life-tools.ts';
 import { emptyShopping, emptyFinance, emptyDiary, emptyPantry } from '../lib/everyday.ts';
@@ -272,10 +273,12 @@ test('each life corner shows the first app with something going on, in plain wor
 test('Xem nhanh đợt 2: one short page in the app palette, every app reachable from its life corner', async () => {
   const view = await readFile(new URL('../components/today-view.tsx', import.meta.url), 'utf8');
   const css = await readFile(new URL('../app/today-view.css', import.meta.url), 'utf8');
-  // Các góc sống: đúng 9 nhóm của Thư viện ứng dụng, bày thành đồ vật trên mặt bàn; mở một góc thấy mỗi ứng dụng một dòng.
+  // Các góc sống: chín nhóm của Thư viện ứng dụng, riêng Tâm trạng là một góc riêng (mười góc), bày thành đồ vật trên mặt bàn;
+  // mở một góc thấy mỗi ứng dụng một dòng.
   assert.equal(APP_LIBRARY_GROUPS.length, 9);
+  assert.equal(QUICK_CORNERS.length, 10);
   assert.match(view, /const areas:DeskArea\[\]=arranged\.filter\(area=>!area\.hidden\)\.map\(/);
-  assert.match(view, /const AREA_KEYS=APP_LIBRARY_GROUPS\.map\(group=>group\.key\)/);
+  assert.match(view, /const AREA_KEYS=QUICK_CORNERS\.map\(corner=>corner\.key\)/);
   assert.match(view, /<QuickDesk areas=\{areas\} day=\{dayOfMonth\} today=\{today\} ready=\{ready\} play=\{isPlayEdition\(\)\} open=\{peek\} ring=\{peekArea\?\{label:`Thao tác cho góc \$\{peekArea\.title\}`,buttons:ringButtons\}:undefined\} onOpen=\{key=>setPeek\(current=>current===key\?null:key\)\}\/>/);
   assert.match(view, /onClick=\{\(\)=>pick\(\(\)=>props\.onOpen\(app\.id,stat\?\.view\)\)\}/);
   assert.match(view, /\{openIds\.includes\('explore'\)&&socialRows\}/);

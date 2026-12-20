@@ -5,11 +5,11 @@
 /** Khung nhìn của mặt bàn (đơn vị SVG). */
 export const DESK_VB = { w: 382, h: 320 } as const;
 export type DeskBox = readonly [number, number, number, number];
-/** Vùng chạm [x, y, rộng, cao] của từng đồ vật, kể cả nhãn tên bên dưới. */
+/** Vùng chạm [x, y, rộng, cao] của từng đồ vật, kể cả nhãn tên bên dưới; vùng chạm không chồng lên nhau và không chạm nhãn của góc khác. */
 export const DESK_HIT: Record<string, DeskBox> = {
-  day: [12, 12, 140, 116], growth: [160, 22, 74, 88], connect: [240, 22, 62, 98],
-  money: [20, 136, 112, 86], care: [132, 136, 122, 70], notes: [262, 120, 108, 104],
-  home: [40, 222, 72, 94], travel: [124, 226, 92, 88], fixes: [232, 240, 112, 76],
+  day: [12, 12, 140, 116], growth: [160, 22, 74, 88], connect: [240, 22, 48, 98], mood: [296, 10, 82, 80],
+  money: [20, 136, 112, 86], care: [132, 136, 122, 70], notes: [262, 132, 108, 104],
+  home: [40, 228, 72, 88], travel: [124, 226, 92, 88], fixes: [232, 240, 112, 76],
 };
 
 export type RingQuick = { app: string; key: string; label: string };
@@ -21,9 +21,10 @@ export const DESK_RING: Record<string, { main: readonly string[]; play?: readonl
   day: { main: ['today', 'tasks', 'calendar'], quick: [{ app: 'calendar', key: 'new', label: 'Thêm lời nhắc' }, { app: 'tasks', key: 'mine', label: 'Việc của tôi' }] },
   growth: { main: ['growth', 'habits'], quick: [{ app: 'growth', key: 'cards', label: 'Ôn thẻ' }, { app: 'growth', key: 'goals', label: 'Mục tiêu' }] },
   connect: { main: ['people', 'explore', 'message'], quick: [{ app: 'people', key: 'new', label: 'Thêm người' }, { app: 'people', key: 'dates', label: 'Ngày quan trọng' }] },
+  mood: { main: ['mood'], quick: [{ app: 'mood', key: 'feelings', label: 'Gọi tên cảm xúc' }, { app: 'mood', key: 'relax', label: 'Nghỉ một nhịp' }] },
   money: { main: ['money', 'shopping'], quick: [{ app: 'money', key: 'cash', label: 'Thu chi' }, { app: 'money', key: 'budget', label: 'Ngân sách' }] },
   care: { main: ['health', 'meal', 'clothing'], play: ['meal', 'health', 'clothing'], quick: [{ app: 'meal', key: 'plan', label: 'Lên bữa ăn' }, { app: 'health', key: 'daily', label: 'Chăm mình' }] },
-  notes: { main: ['notes', 'journal', 'mood'], quick: [{ app: 'notes', key: 'new', label: 'Viết ghi chú' }, { app: 'journal', key: 'new', label: 'Viết nhật ký' }] },
+  notes: { main: ['notes', 'journal', 'reflect'], quick: [{ app: 'notes', key: 'new', label: 'Viết ghi chú' }, { app: 'journal', key: 'new', label: 'Viết nhật ký' }] },
   home: { main: ['homecare', 'laundry'], quick: [{ app: 'homecare', key: 'clean', label: 'Dọn một góc' }, { app: 'homecare', key: 'essentials', label: 'Đồ thiết yếu' }] },
   travel: { main: ['transport', 'pack', 'documents'], quick: [{ app: 'transport', key: 'prepare', label: 'Trước khi đi' }, { app: 'documents', key: 'vault', label: 'Tủ giấy tờ' }] },
   fixes: { main: ['fixes', 'incident'], quick: [{ app: 'incident', key: 'search', label: 'Tìm tình huống' }, { app: 'incident', key: 'help', label: 'Danh bạ trợ giúp' }] },

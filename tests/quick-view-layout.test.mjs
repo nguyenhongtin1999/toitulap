@@ -6,41 +6,43 @@ import { checkLifeChange, LIFE_SPACES } from '../lib/life-spaces.ts';
 import { LIFE_BOOK_LABELS } from '../lib/life-backup.ts';
 import { DESK_HIT, DESK_RING, DESK_VB, RING, ringLabelLines, ringLabelWidth, ringLayout } from '../lib/desk-ring.ts';
 import { MINI_APP_DIRECTORY } from '../content/mini-app-directory.ts';
+import { QUICK_CORNERS } from '../lib/quick-corners.ts';
+import { findAppQuickAction } from '../lib/app-quick-actions.ts';
 import { arrangeAreas, canMove, EMPTY_QUICK_LAYOUT, isDefaultLayout, moveArea, quickLayoutChange, readQuickLayout, toggleHidden, togglePin } from '../lib/quick-layout.ts';
 
 // Xem nhanh, đợt 3: tuỳ chỉnh Các góc sống, tải riêng khỏi gói chính, tự cập nhật.
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const KEYS = APP_LIBRARY_GROUPS.map(group => group.key);
+const KEYS = QUICK_CORNERS.map(corner => corner.key);
 const view = layout => arrangeAreas(layout, KEYS).map(row => (row.pinned ? '*' : '') + row.key + (row.hidden ? '-' : '')).join(' ');
 
 test('every life corner has a short stable key', () => {
-  assert.deepEqual(KEYS, ['day', 'money', 'home', 'care', 'notes', 'growth', 'travel', 'fixes', 'connect']);
+  assert.deepEqual(KEYS, ['day', 'money', 'home', 'care', 'notes', 'mood', 'growth', 'travel', 'fixes', 'connect']);
   assert.ok(KEYS.every(key => /^[a-z]{2,16}$/.test(key)));
 });
 
 test('pinned corners come first, then the rest, each in the order you set', () => {
   assert.equal(view(EMPTY_QUICK_LAYOUT), KEYS.join(' '));
   let layout = togglePin(EMPTY_QUICK_LAYOUT, KEYS, 'travel');
-  assert.equal(view(layout), '*travel day money home care notes growth fixes connect');
+  assert.equal(view(layout), '*travel day money home care notes mood growth fixes connect');
   layout = togglePin(layout, KEYS, 'money');
-  assert.equal(view(layout), '*travel *money day home care notes growth fixes connect', 'ghim thêm thì xếp sau các góc đã ghim');
+  assert.equal(view(layout), '*travel *money day home care notes mood growth fixes connect', 'ghim thêm thì xếp sau các góc đã ghim');
   layout = moveArea(layout, KEYS, 'money', -1);
-  assert.equal(view(layout), '*money *travel day home care notes growth fixes connect');
+  assert.equal(view(layout), '*money *travel day home care notes mood growth fixes connect');
   const rows = arrangeAreas(layout, KEYS);
   assert.equal(canMove(rows, 'day', -1), false, 'góc chưa ghim không vượt lên trên góc đã ghim');
   assert.equal(canMove(rows, 'travel', 1), false);
   assert.equal(moveArea(layout, KEYS, 'day', -1), layout);
   layout = togglePin(layout, KEYS, 'money');
-  assert.equal(view(layout), '*travel money day home care notes growth fixes connect', 'bỏ ghim thì đứng đầu các góc còn lại');
+  assert.equal(view(layout), '*travel money day home care notes mood growth fixes connect', 'bỏ ghim thì đứng đầu các góc còn lại');
 });
 
 test('hiding unpins a corner, pinning shows it again, and the default stores nothing', () => {
   let layout = togglePin(EMPTY_QUICK_LAYOUT, KEYS, 'care');
   layout = toggleHidden(layout, KEYS, 'care');
-  assert.equal(view(layout), 'care- day money home notes growth travel fixes connect');
+  assert.equal(view(layout), 'care- day money home notes mood growth travel fixes connect');
   assert.deepEqual(layout.pinned, []);
   layout = togglePin(layout, KEYS, 'care');
-  assert.equal(view(layout), '*care day money home notes growth travel fixes connect');
+  assert.equal(view(layout), '*care day money home notes mood growth travel fixes connect');
   layout = toggleHidden(toggleHidden(EMPTY_QUICK_LAYOUT, KEYS, 'fixes'), KEYS, 'fixes');
   assert.ok(isDefaultLayout(layout));
   assert.deepEqual(quickLayoutChange(layout), { id: 'layout', deleted: true });
@@ -60,7 +62,7 @@ test('the saved layout passes the same rule on the device and the server, and od
   assert.deepEqual(checkLifeChange('quickview', { id: 'layout', kind: 'layout', day: null, data: { order: ['day', 'day', 'Bad', 3], pinned: [], hidden: [] } }).change.data, { order: ['day'], pinned: [], hidden: [] });
   // Góc không còn trong app bị bỏ qua; góc mới thêm sau này đứng cuối theo thứ tự của app.
   const old = readQuickLayout([{ id: 'layout', kind: 'layout', day: null, data: { order: ['connect', 'gone'], pinned: ['gone', 'fixes'], hidden: ['gone'] } }]);
-  assert.equal(view(old), '*fixes connect day money home care notes growth travel');
+  assert.equal(view(old), '*fixes connect day money home care notes mood growth travel');
   assert.deepEqual(readQuickLayout([{ id: 'layout', kind: 'layout', day: null, data: { order: 'x' } }]), EMPTY_QUICK_LAYOUT);
 });
 
@@ -123,11 +125,11 @@ test('Xem nhanh updates itself when you come back or the data changes', () => {
   assert.match(sources, /const stops = QUICK_SPACES\.map\(space => lifeStoreFor\(space, owner, member\)\.subscribe\(call\)\);\n\s*stops\.push\(subscribeAppStorage\(call\)\);/);
 });
 
-test('Xem nhanh mặt bàn (mẫu 62.17): chín góc là chín đồ vật trong khung bo góc, nút đọc được, bản Play không vẽ hộp thuốc', () => {
+test('Xem nhanh mặt bàn (mẫu 62.17): mười góc là mười đồ vật trong khung bo góc, nút đọc được, bản Play không vẽ hộp thuốc', () => {
   const desk = src('components/quick-desk.tsx'), page = src('components/today-view.tsx'), css = src('app/today-view.css');
-  // Mỗi góc của Thư viện ứng dụng có một chỗ trên bàn (vùng chạm, tâm nhãn, tên ngắn).
+  // Mỗi góc sống của Xem nhanh có một chỗ trên bàn (vùng chạm, tâm nhãn, tên ngắn).
   const spots = [...desk.slice(desk.indexOf('const SPOTS'), desk.indexOf('export const DESK_KEYS')).matchAll(/\n  ([a-z]+):\{hit:DESK_HIT\.\1,/g)].map(m => m[1]);
-  assert.deepEqual([...spots].sort(), APP_LIBRARY_GROUPS.map(group => group.key).sort());
+  assert.deepEqual([...spots].sort(), QUICK_CORNERS.map(corner => corner.key).sort());
   // Tranh chỉ để nhìn; nút có tên gồm tên góc, số mục cần để ý và dòng tình trạng như thẻ cũ.
   assert.match(desk, /<svg className="qv-desk-art" viewBox=\{`\$\{VB\.x\} \$\{VB\.y\} \$\{VB\.w\} \$\{VB\.h\}`\} aria-hidden="true" focusable="false">/);
   assert.match(desk, /const label=`\$\{area\.title\}\$\{ready&&area\.count\?`, \$\{area\.count\} mục cần để ý`:''\}\. \$\{area\.line\}`;/);
@@ -553,7 +555,7 @@ test('Chạm vật mở ngăn (Mẫu 62.2.2 + 62.2.11 + 62.2.18): vầng sáng �
   assert.match(css, /\.qv-slip-row \{ display:flex;align-items:center;gap:10px;width:100%;min-height:56px;/);
   assert.match(css, /\.qv-slip-close \{ min-height:44px;/);
   // Phiếu trống: dòng báo chưa có việc màu vàng, có dấu tích; giấy sáng chữ vàng đậm trên nền vàng nhạt để đủ tương phản, giao diện tối chữ vàng.
-  assert.match(view, /<p className="qv-slip-empty"><CircleCheck size=\{18\} strokeWidth=\{2\.4\} aria-hidden="true"\/>Góc này chưa có việc cần để ý\.<\/p>/);
+  assert.match(view, /<p className="qv-slip-empty"><CircleCheck size=\{18\} strokeWidth=\{2\.4\} aria-hidden="true"\/>\{SLIP_EMPTY\[peekArea\.key\]\?\?'Góc này chưa có việc cần để ý\.'\}<\/p>/);
   assert.match(css, /\.qv-slip-empty \{[^}]*background:var\(--qv-hi-soft\);[^}]*color:var\(--qv-hi-ink\);/);
   assert.match(css, /--qv-hi-soft:#fff6d1;--qv-hi-line:#efd986;--qv-hi-ink:#8a6400;/);
   assert.match(css, /--qv-hi-soft:#342c15;--qv-hi-line:#5a4a1c;--qv-hi-ink:#ffd77d;/);
@@ -565,10 +567,64 @@ test('Chạm vật mở ngăn (Mẫu 62.2.2 + 62.2.11 + 62.2.18): vầng sáng �
   assert.match(view, /\.qv-desk-spot\[data-key="\$\{key\}"\]`\)\?\.focus\(\{preventScroll:true\}\)/);
 });
 
+test('Tách cà phê là góc Tâm trạng: tách khỏi Ghi chép trong Xem nhanh, Thư viện ứng dụng giữ nguyên chín nhóm', () => {
+  const desk = src('components/quick-desk.tsx'), page = src('components/today-view.tsx');
+  const notes = APP_LIBRARY_GROUPS.find(group => group.key === 'notes');
+  assert.deepEqual([...notes.ids], ['notes', 'journal', 'mood', 'reflect'], 'Thư viện ứng dụng không đổi');
+  const corner = key => QUICK_CORNERS.find(item => item.key === key);
+  assert.deepEqual([...corner('notes').ids], ['notes', 'journal', 'reflect']);
+  assert.equal(corner('notes').title, 'Ghi chép & ký ức');
+  assert.deepEqual({ ...corner('mood'), ids: [...corner('mood').ids] }, { key: 'mood', title: 'Tâm trạng', note: 'Gọi tên cảm xúc, nghỉ một nhịp', ids: ['mood'] });
+  // Mỗi ứng dụng thuộc đúng một góc; góc nào cũng có ứng dụng trong Thư viện.
+  const ids = QUICK_CORNERS.flatMap(item => item.ids);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual([...ids].sort(), APP_LIBRARY_GROUPS.flatMap(group => group.ids).sort());
+  // Trên bàn: nhãn Tâm trạng, đồ vật là tách cà phê; tách chỉ vẽ khi góc đang hiện (ẩn góc thì cất tách khỏi bàn).
+  assert.match(desk, /mood:\{hit:DESK_HIT\.mood,tag:\[335,75\],name:'Tâm trạng',object:'Tách cà phê'\},/);
+  assert.match(desk, /case 'mood':return <Coffee\/>;/);
+  assert.equal((desk.match(/<Coffee\/>/g) || []).length, 1);
+  // Vòng thao tác: mở Tâm trạng, hai tác vụ nhanh có sẵn của ứng dụng, Cả góc; phiếu không nhắc phải ghi mỗi ngày.
+  assert.deepEqual(DESK_RING.mood.main, ['mood']);
+  assert.deepEqual(DESK_RING.mood.quick.map(quick => quick.key), ['feelings', 'relax']);
+  for (const quick of DESK_RING.mood.quick) assert.ok(findAppQuickAction(quick.app, quick.key), quick.key);
+  assert.deepEqual(DESK_RING.notes.main, ['notes', 'journal', 'reflect']);
+  assert.match(page, /'mood:feelings':SmilePlus,'mood:relax':Coffee,/);
+  assert.match(page, /mood:\{icon:Smile,colors:\['#F2B275','#C9774A'\]\},/);
+  assert.match(page, /const SLIP_EMPTY:Record<string,string>=\{mood:'Góc này không có việc phải làm\. Ghé khi bạn muốn\.'\};/);
+  // Người đã lưu cách sắp xếp chín góc từ trước thấy góc Tâm trạng ở cuối, không mất ghim hay góc đã ẩn.
+  const saved = { order: ['connect', 'day', 'money', 'home', 'care', 'notes', 'growth', 'travel', 'fixes'], pinned: ['day'], hidden: ['fixes'] };
+  assert.equal(arrangeAreas(saved, KEYS).map(row => (row.pinned ? '*' : '') + row.key + (row.hidden ? '-' : '')).join(' '), '*day connect money home care notes growth travel fixes- mood');
+});
+
+test('Vùng chạm của các đồ vật không chồng lên nhau và không chạm nhãn của góc khác', () => {
+  const desk = src('components/quick-desk.tsx');
+  const tags = Object.fromEntries([...desk.matchAll(/\n  ([a-z]+):\{hit:DESK_HIT\.\1,tag:\[(\d+),(\d+)\],name:'([^']+)'/g)].map(m => [m[1], { x: +m[2], y: +m[3], name: m[4] }]));
+  const box = ([x, y, w, h]) => [x, y, x + w, y + h], cross = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const keys = Object.keys(DESK_HIT);
+  for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) assert.ok(!cross(box(DESK_HIT[keys[i]]), box(DESK_HIT[keys[j]])), `${keys[i]} và ${keys[j]} chồng nhau`);
+  // Nhãn rộng theo chữ 12px đậm (11,5px khi mặt bàn hẹp), cao 22px; tính rộng tay ở mặt bàn hẹp nhất (334px) và ở khổ thường.
+  // Số đỏ (mục cần để ý) nằm ở góc trên bên phải nhãn: lệch lên 10px, lố sang phải 14px, rộng 20px (khi hẹp: 9px, 11px, 18px).
+  // Góc Tâm trạng không có mục cần để ý (Tổng quan không có cảnh báo nào của ứng dụng Tâm trạng) nên nhãn này không mang số.
+  assert.doesNotMatch(src('lib/quick-summary.ts'), /app:'mood'/);
+  for (const W of [334, 378]) {
+    const unit = DESK_VB.w / W, small = W <= 360;
+    const pill = key => { const { x, y, name } = tags[key], half = (name.length * (small ? 7.1 : 7.4) + (small ? 16 : 20)) * unit / 2, tall = 11 * unit; return [x - half, y - tall, x + half, y + tall]; };
+    const badge = key => { const [, top, right] = pill(key), [up, out, size] = small ? [9, 11, 18] : [10, 14, 20]; return [right + (out - size) * unit, top - up * unit, right + out * unit, top + (size - up) * unit]; };
+    for (const key of keys) {
+      const own = pill(key), marks = key === 'mood' ? [own] : [own, badge(key)];
+      assert.ok(own[0] >= 0 && own[2] <= DESK_VB.w, `${W} nhãn ${key} nằm ngoài mặt bàn`);
+      for (const part of marks) for (const other of keys) if (other !== key) {
+        assert.ok(!cross(part, box(DESK_HIT[other])), `${W} nhãn ${key} chạm vùng chạm của ${other}`);
+        assert.ok(!cross(part, pill(other)), `${W} nhãn ${key} chạm nhãn ${other}`);
+      }
+    }
+  }
+});
+
 test('Nút quanh đồ vật luôn nằm gọn trên mặt bàn, không đè lên đồ vật và không chồng nhau', () => {
   const name = id => MINI_APP_DIRECTORY.find(app => app.id === id)?.shortTitle ?? id;
   const hit = (a, b, m = 0) => !(a[2] + m <= b[0] || b[2] + m <= a[0] || a[3] + m <= b[1] || b[3] + m <= a[1]);
-  assert.deepEqual(Object.keys(DESK_HIT), ['day', 'growth', 'connect', 'money', 'care', 'notes', 'home', 'travel', 'fixes']);
+  assert.deepEqual(Object.keys(DESK_HIT), ['day', 'growth', 'connect', 'mood', 'money', 'care', 'notes', 'home', 'travel', 'fixes']);
   for (const W of [334, 378]) {
     const s = W / DESK_VB.w, H = W * DESK_VB.h / DESK_VB.w, r = RING.button / 2;
     for (const [key, box] of Object.entries(DESK_HIT)) {

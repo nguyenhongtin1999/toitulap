@@ -1,7 +1,7 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
-import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronDown,ChevronRight,ChevronUp,CircleAlert,CircleCheck,Clock3,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Plus,Radio,RefreshCw,Search,Settings2,ShieldAlert,SlidersHorizontal,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,X,Zap,type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronDown,ChevronRight,ChevronUp,CircleAlert,CircleCheck,Clock3,Coffee,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Plus,Radio,RefreshCw,Search,Settings2,ShieldAlert,SlidersHorizontal,Smile,SmilePlus,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,X,Zap,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
@@ -23,7 +23,7 @@ import {appStorage,subscribeAppStorage} from '../lib/app-storage';
 import {CHECKLIST_KEY,emptyChecklists,validChecklistRecord} from '../lib/checklists.mjs';
 import {todayOverview} from '../lib/today-view.mjs';
 import {quickSummary,type QuickStat} from '../lib/quick-summary';
-import {APP_LIBRARY_GROUPS} from '../lib/app-library';
+import {QUICK_CORNERS} from '../lib/quick-corners';
 import {ATTENTION_VISIBLE,areaLine,clockText,quickAttention,statLine,type AttentionItem} from '../lib/quick-attention';
 import {useQuickChanges,useQuickSources} from './quick-view-sources';
 import {isPlayEdition} from '../lib/store-edition';
@@ -53,13 +53,14 @@ const FILTERS=[['all','Tất cả'],['late','Trễ'],['now','Hôm nay'],['soon',
 type AttentionFilter=typeof FILTERS[number][0];
 const VN='Asia/Ho_Chi_Minh';
 const timeLabel=(at:number)=>new Intl.DateTimeFormat('vi-VN',{timeZone:VN,hour:'2-digit',minute:'2-digit'}).format(at);
-// Mỗi góc sống một biểu tượng và một cặp màu, theo khoá của nhóm trong Thư viện ứng dụng.
+// Mỗi góc sống một biểu tượng và một cặp màu, theo khoá của góc (lib/quick-corners.ts).
 const AREA_LOOK:Record<string,{icon:LucideIcon;colors:readonly [string,string]}>={
   day:{icon:CalendarDays,colors:['#6FA8FF','#7C6BFF']},
   money:{icon:WalletCards,colors:['#3FD9A4','#1FA6A0']},
   home:{icon:House,colors:['#B07BFF','#7C8BFF']},
   care:{icon:HeartPulse,colors:['#FF8A5B','#FF6F9C']},
   notes:{icon:NotebookPen,colors:['#C98BFF','#FF7AC6']},
+  mood:{icon:Smile,colors:['#F2B275','#C9774A']},
   growth:{icon:GraduationCap,colors:['#FFC94D','#FF8A1F']},
   travel:{icon:MapPinned,colors:['#5AB8FF','#4F6BFF']},
   fixes:{icon:Wrench,colors:['#FF9F5A','#FF5F6D']},
@@ -74,14 +75,16 @@ const STATE_ICON:Record<CornerState,LucideIcon>={late:CircleAlert,now:Clock3,soo
 const FILTER_ICON:Record<AttentionFilter,LucideIcon>={all:Layers3,late:CircleAlert,now:Clock3,soon:CalendarClock};
 /** Biểu tượng của các nút làm ngay quanh đồ vật, theo ứng dụng và tác vụ nhanh trong DESK_RING. */
 const RING_ICON:Record<string,LucideIcon>={'calendar:new':BellPlus,'tasks:mine':ListTodo,'growth:cards':BookOpen,'growth:goals':Target,'people:new':UserPlus,'people:dates':CalendarHeart,
-  'money:cash':ArrowLeftRight,'money:budget':PiggyBank,'meal:plan':CookingPot,'health:daily':HeartPulse,'notes:new':PenLine,'journal:new':BookOpen,
+  'money:cash':ArrowLeftRight,'money:budget':PiggyBank,'meal:plan':CookingPot,'health:daily':HeartPulse,'notes:new':PenLine,'journal:new':BookOpen,'mood:feelings':SmilePlus,'mood:relax':Coffee,
   'homecare:clean':Sparkles,'homecare:essentials':Package,'transport:prepare':Backpack,'documents:vault':FolderOpen,'incident:search':Search,'incident:help':PhoneCall};
 const VN_DAY=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit'});
 /** Ngày in trên phiếu, dạng 17/12. */
 const dayMonth=(at:number)=>{const parts=VN_DAY.formatToParts(at),pick=(type:string)=>parts.find(part=>part.type===type)?.value??'';return `${pick('day')}/${pick('month')}`;};
+/** Phiếu của góc không có việc để làm (Tâm trạng): ghé khi muốn, không nhắc phải ghi mỗi ngày. */
+const SLIP_EMPTY:Record<string,string>={mood:'Góc này không có việc phải làm. Ghé khi bạn muốn.'};
 /** Số việc in trên phiếu; việc còn lại xem trong Cả góc. */
 const PEEK_ROWS=3;
-const AREA_KEYS=APP_LIBRARY_GROUPS.map(group=>group.key);
+const AREA_KEYS=QUICK_CORNERS.map(corner=>corner.key);
 /** Thời tiết cũ hơn mức này thì tự tải lại khi quay lại app. */
 const WEATHER_FRESH_MS=30*60_000;
 /** Nên làm tiếp: như một thẻ thông báo, mốc ở trên, tên việc, rồi nguồn. Việc thì có Xong và Để mai ngay tại đây; lời nhắc, checklist và mốc
@@ -245,7 +248,7 @@ export function TodayView(props:Props) {
   const [customizing,setCustomizing]=useState(false),[layoutError,setLayoutError]=useState('');
   const saveLayout=(next:QuickLayout)=>{const result=layoutSpace.apply([quickLayoutChange(next)]);setLayoutError(result.ok?'':result.reason);};
   const arranged=arrangeAreas(layout,AREA_KEYS),hiddenCount=arranged.filter(area=>area.hidden).length;
-  const groupByKey=new Map(APP_LIBRARY_GROUPS.map(group=>[group.key as string,group]));
+  const groupByKey=new Map(QUICK_CORNERS.map(corner=>[corner.key,corner]));
   // Mặt bàn: mỗi góc là một đồ vật. Số đỏ là số mục cần để ý của góc; món có việc quá hạn hoặc trong hôm nay hơi phát sáng.
   const cornerItems=(key:string)=>{const ids=(groupByKey.get(key)?.ids??[]) as readonly string[];return attention.filter(item=>ids.includes(item.app));};
   const cornerState=(key:string):CornerState=>{const items=cornerItems(key);return items.some(item=>item.days<0)?'late':items.some(item=>item.days===0)?'now':items.length?'soon':'calm';};
@@ -314,7 +317,7 @@ export function TodayView(props:Props) {
         note={`${deskObject(peekArea.key,isPlayEdition())??peekArea.title} trên bàn, ${peekArea.line.charAt(0).toLocaleLowerCase('vi')+peekArea.line.slice(1)}`}
         more={Math.max(0,peekItems.length-PEEK_ROWS)} sum={peekSum}>
         {peekItems.length?<ul className="qv-slip-list">{peekItems.slice(0,PEEK_ROWS).map(item=><li key={item.key}>{slipRow(item)}</li>)}</ul>
-          :<p className="qv-slip-empty"><CircleCheck size={18} strokeWidth={2.4} aria-hidden="true"/>Góc này chưa có việc cần để ý.</p>}
+          :<p className="qv-slip-empty"><CircleCheck size={18} strokeWidth={2.4} aria-hidden="true"/>{SLIP_EMPTY[peekArea.key]??'Góc này chưa có việc cần để ý.'}</p>}
       </DeskSlip>}
       <p className="qv-refresh-message" role="status" aria-live="polite">{refreshMessage}</p>
       <section className="qv-section qv-attention" aria-labelledby="qv-attention-title">

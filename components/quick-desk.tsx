@@ -2,7 +2,7 @@
 // Xem nhanh, bản thử mẫu 62.17 "Mặt bàn nhìn từ trên": Các góc sống là đồ vật bày trên mặt bàn, đặt trong một khung bo góc.
 // Mỗi món là một nút, chạm để mở góc đó. Món có việc quá hạn hoặc trong hôm nay hơi phát sáng; số đỏ là số mục cần để ý.
 // Tranh vẽ chỉ để nhìn (aria-hidden). Nút, nhãn và số là HTML nên trình đọc màn hình đọc được và có viền khi chọn bằng phím.
-// Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc.
+// Bản Google Play không có phần Y tế, nên góc Chăm sóc vẽ hộp cơm thay cho hộp chia thuốc. Tách cà phê là góc Tâm trạng (lib/quick-corners.ts).
 // Đồ vật vẽ phẳng, nhìn thẳng từ trên xuống, đúng hình dáng và tỉ lệ của đồ thật: mỗi món vài mảng màu, bóng đổ là một bản sao lệch về phía dưới bên phải.
 // Bóng đổ và quầng sáng vẽ bằng hình và dải màu, không dùng bộ lọc, để nét vẽ sắc như nhau trên mọi trình duyệt.
 // "Chạm vật, mở ngăn" (Mẫu 62.2.2 + 62.2.11 + 62.2.18): chạm một món thì món đó được rọi một vầng sáng ấm, xa dần thì tối dần;
@@ -20,10 +20,11 @@ type Box=readonly [number,number,number,number];
 const SPOTS:Record<string,{hit:Box;tag:readonly [number,number];name:string;object:string}>={
   day:{hit:DESK_HIT.day,tag:[80,114],name:'Nhịp ngày',object:'Sổ kế hoạch'},
   growth:{hit:DESK_HIT.growth,tag:[188,98],name:'Học',object:'Thẻ ôn'},
-  connect:{hit:DESK_HIT.connect,tag:[272,112],name:'Kết nối',object:'Điện thoại'},
+  connect:{hit:DESK_HIT.connect,tag:[272,114],name:'Kết nối',object:'Điện thoại'},
+  mood:{hit:DESK_HIT.mood,tag:[335,75],name:'Tâm trạng',object:'Tách cà phê'},
   money:{hit:DESK_HIT.money,tag:[62,214],name:'Tiền',object:'Ví'},
   care:{hit:DESK_HIT.care,tag:[193,194],name:'Chăm sóc',object:'Hộp chia thuốc'},
-  notes:{hit:DESK_HIT.notes,tag:[306,214],name:'Ghi chép',object:'Cuốn sổ'},
+  notes:{hit:DESK_HIT.notes,tag:[306,226],name:'Ghi chép',object:'Cuốn sổ'},
   home:{hit:DESK_HIT.home,tag:[78,304],name:'Nhà ở',object:'Chùm chìa khoá'},
   travel:{hit:DESK_HIT.travel,tag:[168,300],name:'Đi lại',object:'Vé gửi xe'},
   fixes:{hit:DESK_HIT.fixes,tag:[292,304],name:'Gỡ rối',object:'Tua vít'},
@@ -162,7 +163,7 @@ const LunchBox=()=><g transform="translate(136 140)">
 </g>;
 /** Cuốn sổ bìa cứng có gáy, nhãn tên, dây chun và dải ruy băng; bút bi bấm đặt bên cạnh. */
 const Notebook=()=>{
-  const turn='translate(266 121) rotate(5 36 38)',pen='translate(348 124) rotate(4 3.4 34)';
+  const turn='translate(266 133) rotate(5 36 38)',pen='translate(348 136) rotate(4 3.4 34)';
   return <g>
     <Shade x={2} y={3.2}><g transform={turn}><rect width="72" height="76" rx="5"/></g></Shade>
     <g transform={turn}>
@@ -198,9 +199,10 @@ const Keys=()=>{
     <circle cx="22" cy="16" r="10" fill="none" stroke="#9aa3b5" strokeWidth="2.4"/>
   </g>;
 };
-/** Vé gửi xe (đầu vé xanh ghi "Vé gửi xe", cuống vé có lỗ bấm, số thứ tự, mộc đỏ đã đóng) và chìa khoá xe máy đầu nhựa đen. */
+/** Vé gửi xe (đầu vé xanh ghi "Vé gửi xe", cuống vé có lỗ bấm, số thứ tự, mộc đỏ đã đóng) và chìa khoá xe máy đầu nhựa đen.
+ *  Vé nằm thấp, sát nhãn "Đi lại" như các món khác; chìa khoá đứng cạnh, đầu chìa ngang mép trên của vé. */
 const Ticket=()=>{
-  const turn='rotate(-7 27 17)',keyAt='translate(66 10) rotate(16 8 9)';
+  const turn='translate(0 13) rotate(-7 27 17)',keyAt='translate(66 10) rotate(16 8 9)';
   const head=<path d="M4 0 H16 a4 4 0 0 1 4 4 V11 c0 5 -4.5 8 -10 8 s-10 -3 -10 -8 V4 a4 4 0 0 1 4 -4 Z"/>,blade=<path d="M7.6 17 H12.4 V40 L10 44 L7.6 41 Z"/>;
   return <g transform="translate(126 232)">
     <Shade x={1.2} y={2}><g transform={turn}><rect width="54" height="34" rx="3"/></g><g transform={keyAt}>{blade}{head}</g></Shade>
@@ -232,8 +234,10 @@ const Tools=()=>{
     <g transform={lyingAt}><g fill="#c5cbd6">{lying}</g>{[4.4,6.2,8,9.8].map(y=><path key={y} d={`M-1.8 ${y} L1.8 ${r2(y-1.1)}`} stroke="#8f97a8" strokeWidth=".7"/>)}</g>
   </g>;
 };
-/** Tách cà phê sữa trên đĩa lót, nhìn từ trên: quai ở bên phải, mặt cà phê có hình trái tim. Đồ trang trí, không phải một góc. */
-const Coffee=()=><g transform="translate(303 29)">
+/** Góc Tâm trạng: tách cà phê sữa trên đĩa lót, nhìn từ trên, quai ở bên phải, mặt cà phê có hình trái tim; một chỗ dừng lại
+ *  gọi tên cảm xúc hay nghỉ một nhịp. Tách nằm ở góc trên bên phải, nhãn ngay dưới đĩa và cao hơn nhãn Kết nối (kể cả số đỏ trên nhãn đó)
+ *  để hai nhãn không chạm nhau. */
+const Coffee=()=><g transform="translate(312.6 14.6) scale(.83)">
   <Shade><circle cx="27" cy="27" r="26.6"/></Shade>
   <circle cx="27" cy="27" r="26.6" fill="#f4f6fb"/><circle cx="27" cy="27" r="21.6" fill="none" stroke="#e0e4ee" strokeWidth="1.4"/>
   <Shade x={1} y={1.7} o={.12}><circle cx="27" cy="27" r="18.8"/><rect x="43" y="24.4" width="13.6" height="5.2" rx="2.4"/></Shade>
@@ -247,6 +251,7 @@ function art(key:string,day:string,play:boolean,date:DeskDate|null):ReactNode {
     case 'day':return <Planner day={day} date={date}/>;
     case 'growth':return <Cards/>;
     case 'connect':return <Phone/>;
+    case 'mood':return <Coffee/>;
     case 'money':return <Wallet/>;
     case 'care':return play?<LunchBox/>:<PillBox today={date?.weekday}/>;
     case 'notes':return <Notebook/>;
@@ -275,7 +280,6 @@ export function QuickDesk({areas,day,today,ready,play,open=null,ring,onOpen}:{ar
         <rect x={VB.x} y={VB.y} width={VB.w} height={VB.h} className="dk-wood"/>
         {Array.from({length:5},(_,n)=>{const y=VB.y+30+n*60;return <path key={n} d={`M0 ${y} C 90 ${y+(n%2?10:-8)}, 220 ${y+(n%2?-10:9)}, 382 ${y+4}`} className="dk-grain"/>;})}
         {shown.filter(area=>area.hot).map(area=>{const [x,y,w,h]=SPOTS[area.key]!.hit;return <ellipse key={area.key} className="dk-halo" cx={x+w/2} cy={y+(h-22)/2} rx={w/2+9} ry={(h-22)/2+10} fill={`url(#${halo})`}/>;})}
-        <Coffee/>
         {shown.map(area=><g key={area.key} className="dk-obj">{art(area.key,day,play,date)}</g>)}
       </svg>
       {shown.map(area=>{
