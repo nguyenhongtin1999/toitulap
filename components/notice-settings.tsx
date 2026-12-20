@@ -3,6 +3,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Bell, ChevronLeft, ChevronRight, ListChecks, LockKeyhole, MessageCircle, Moon, type LucideIcon } from 'lucide-react';
 import { NOTICE_BELL_MODES, NOTICE_LEVELS, NOTICE_LOCK_MODES, NOTICE_TYPES, noticeTypesOn, noticeTypesTotal, noticeWithLevel, noticeWithType, type noticeSettings } from '../lib/notifications.mjs';
 import { COACH_NOTICE_OPTIONS } from '../lib/coach-more.mjs';
+import { isPlayEdition } from '../lib/store-edition';
 
 export type NoticeSettingsView = 'root' | 'types' | 'quiet' | 'lock' | 'bell' | 'coach';
 type Settings = ReturnType<typeof noticeSettings>;
@@ -42,14 +43,13 @@ const Section = ({ title, id, note, children }: { title?: string; id?: string; n
   <section className="notice-set-sec" aria-labelledby={id}>{title && <h2 id={id}>{title}</h2>}{children}{note && <p className="notice-set-note">{note}</p>}</section>;
 
 /** Màn Cài đặt thông báo (mẫu 2.8.C): ba mức có sẵn và các dòng mở trang con. Nằm trong khung trang Thông báo. */
-export function NoticeSettings({ view, onView, onExit, settings, onSettings, quiet, onQuiet, coach, onCoach, play }: {
+export function NoticeSettings({ view, onView, onExit, settings, onSettings, quiet, onQuiet, coach, onCoach }: {
   view: NoticeSettingsView; onView: (view: NoticeSettingsView) => void; onExit: () => void;
   settings: Settings; onSettings: (next: Settings) => void;
   quiet: Quiet; onQuiet: (next: Quiet) => void;
   coach: Record<string, boolean>; onCoach: (next: Record<string, boolean>) => void;
-  play: boolean;
 }) {
-  const heading = useRef<HTMLHeadingElement | null>(null);
+  const heading = useRef<HTMLHeadingElement | null>(null), play = isPlayEdition();
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [view]);
   const back = () => view === 'root' ? onExit() : onView('root');
   const onKey = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key !== 'Escape') return; event.preventDefault(); back(); };

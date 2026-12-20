@@ -100,7 +100,7 @@ test("uses the logo as a Home button and reserves top utilities for explicit con
   assert.match(pageSource, /onHome=\{goHome\}/);
   assert.doesNotMatch(pageSource, /dragStart\.current\.y < 88[^;]*setOverlay/);
   assert.match(pageSource, /onControl=\{\(\) => \{ setIslandOpen\(false\); setOverlay\("control"\); \}\}/);
-  assert.match(pageSource, /onNotifications=\{\(\) => \{ setIslandOpen\(false\); setOverlay\("notifications"\); \}\}/);
+  assert.match(pageSource, /onNotifications=\{\(\) => \{ setIslandOpen\(false\); openNotifications\(\); \}\}/);
   assert.match(styles, /\.app-utility-brand\s*\{[^}]*pointer-events:\s*auto;/s);
 });
 

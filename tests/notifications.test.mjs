@@ -89,7 +89,7 @@ test('màn khoá chỉ hiện nguồn và số lượng, không lộ tiêu đề
   assert.deepEqual(groups.map(g=>[g.id,g.title,g.note,g.read]),[['lock-calendar','Lịch','2 thông báo, 1 chưa xem',false],['lock-incident','Xử lý sự cố','1 thông báo',false]]);
   assert.ok(!JSON.stringify(groups).includes('thuốc')&&!JSON.stringify(groups).includes('lừa'));
   assert.equal(lockNoticeGroups([items[1]],()=>true,()=>'Lịch')[0].read,true);
-  assert.match(page,/notifications=\{lockNotices\} total=\{visibleNotifications\.length\}/);
+  assert.match(page,/notifications=\{lockNotices\} total=\{lockable\.length\}/);
   assert.match(page,/if \(pendingLockNotificationId\.startsWith\("lock-"\)\) \{ openNotifications\(\); return; \}/);
   assert.match(lock,/<span>\{total \?\? notifications\.length\}<\/span>/);
 });
@@ -164,7 +164,7 @@ test('trang Thông báo: nguồn chung với Xem nhanh, gợi ý không đếm, 
   assert.match(page,/\.\.\.alertNotices\(\{ alerts: noticeAlerts \?\? \[\]/);
   assert.doesNotMatch(page,/Hôm nay đã đủ xong/);
   assert.match(page,/const noticeRead = \(item: OSNotification\) => item\.quiet === true \|\| noticeMarked\(notificationRead, item\);/);
-  assert.match(page,/lockNoticeRows\(visibleNotifications\.filter\(\(item\) => !item\.quiet\), noticePrefs\.lock, noticeRead,/);
+  assert.match(page,/const lockable = visibleNotifications\.filter\(\(item\) => !item\.quiet\);\n  const lockNotices = lockNoticeRows\(lockable, noticePrefs\.lock, noticeRead,/);
   assert.match(page,/const noticeQuiet = quietNow\(life\.values\.diary\.quiet, coachClock\.time\);/);
   assert.match(page,/unreadCount=\{bellNotificationCount\} quiet=\{noticeQuiet\}/);
   assert.match(page,/\{!disabled && !quiet && unreadCount > 0 && <span className="app-utility-badge" aria-hidden="true" \/>\}/);

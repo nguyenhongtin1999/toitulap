@@ -101,7 +101,6 @@ import {dueReminders,quietNow} from "../lib/everyday-reminders.mjs";
 import {addNoticeRecords,alertNotices,bellUnread,byUrgency,islandNotice,lockNoticeRows,NOTICE_SETTINGS_KEY,NOTICE_SNOOZE_KEY,noticeLabel,noticeMarked,noticeSettings,pruneNoticeRecords,pruneSnoozes,reminderTime,removeNoticeRecords,snoozeChoices,snoozedUntil} from "../lib/notifications.mjs";
 import {NoticeSettings,type NoticeSettingsView} from "../components/notice-settings";
 import {NoticeIslandAlert} from "../components/notice-island-alert";
-import {isPlayEdition} from "../lib/store-edition";
 import {NoticeSources} from "../components/notice-sources";
 import type {QuickAlert} from "../lib/quick-summary";
 import {todayTasks} from "../lib/workspace-view.mjs";
@@ -1920,7 +1919,8 @@ function HomePage() {
   const visibleNotifications = allOSNotifications.filter((item) => !noticeMarked(notificationDismissed, item) && !snoozedUntil(noticeSnoozes, item.id, now.getTime()));
   const noticeRead = (item: OSNotification) => item.quiet === true || noticeMarked(notificationRead, item);
   const unreadNotificationCount = visibleNotifications.filter((item) => !noticeRead(item)).length;
-  const lockNotices = lockNoticeRows(visibleNotifications.filter((item) => !item.quiet), noticePrefs.lock, noticeRead, (target: MiniAppId) => appById[target]?.shortTitle ?? appById[target]?.title ?? "Tôi Tự Lập", Bell);
+  const lockable = visibleNotifications.filter((item) => !item.quiet);
+  const lockNotices = lockNoticeRows(lockable, noticePrefs.lock, noticeRead, (target: MiniAppId) => appById[target]?.shortTitle ?? appById[target]?.title ?? "Tôi Tự Lập", Bell);
   const bellNotificationCount = bellUnread(visibleNotifications, noticeRead, noticePrefs.bell);
   // Báo ở Dynamic Island: lời nhắc vừa tới giờ hoặc thẻ vừa hết hoãn, khi app đang mở, ngoài giờ yên lặng.
   const islandItem = hydrated && !isLocked && !screenLock.flow && overlay !== "notifications" && !noticeQuiet
@@ -2342,6 +2342,19 @@ function HomePage() {
     const opener = noticeOpener.current;
     (opener?.isConnected ? opener : document.querySelector<HTMLElement>('.app-utility-button[aria-haspopup="dialog"]'))?.focus({ preventScroll: true });
   }, [overlay]);
+  // Bảng Nhắc lại: mũi tên lên xuống chuyển lựa chọn, Escape đóng bảng và trả con trỏ về nút Nhắc lại sau.
+  const moveInSnoozeMenu = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(at + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(".notice-chip")?.focus();
+      setSnoozeMenuFor(null);
+    }
+  };
   const keepFocusInNotices = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "Tab") return;
     const stops = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((node) => node.getClientRects().length > 0);
@@ -3047,7 +3060,7 @@ function HomePage() {
       unreadCount={unreadNotificationCount} focusArea={actionProfile.focusArea} timeBudget={actionProfile.timeBudget} notify={setToast} /><div className="mini-app-spacer" /></div>
   </section>;
 
-  const renderLockScreen = () => <ScreenLockView controller={screenLock} notifications={lockNotices} total={visibleNotifications.length} readIds={lockNotices.filter((group) => group.read).map((group) => group.id)} selectedId={pendingLockNotificationId} onSelectNotification={setPendingLockNotificationId} />;
+  const renderLockScreen = () => <ScreenLockView controller={screenLock} notifications={lockNotices} total={lockable.length} readIds={lockNotices.filter((group) => group.read).map((group) => group.id)} selectedId={pendingLockNotificationId} onSelectNotification={setPendingLockNotificationId} />;
 
   const renderOverlay = () => {
     if (overlay === "todayView") return <TodayView key={`today-view:${account.session.account?.id||'guest'}`} ready={hydrated&&clockReady} now={now} items={quickCaptures} unread={unreadNotificationCount}
@@ -3154,7 +3167,7 @@ function HomePage() {
       <div className="system-overlay notifications-overlay notice-settings-overlay" role="dialog" aria-modal="true" aria-label="Cài đặt thông báo" onKeyDown={keepFocusInNotices}>
         <div className="notification-wallpaper" />
         <NoticeSettings view={noticeView} onView={setNoticeView} onExit={() => { setNoticeView(null); window.requestAnimationFrame(() => noticeHeading.current?.focus({ preventScroll: true })); }} settings={noticePrefs} onSettings={setNoticePrefs}
-          quiet={life.values.diary.quiet} play={isPlayEdition()} coach={coachNoticePrefs} onCoach={changeCoachNotices}
+          quiet={life.values.diary.quiet} coach={coachNoticePrefs} onCoach={changeCoachNotices}
           onQuiet={(quiet) => { if (!life.ready || life.conflicts.diary || !life.set("diary", { ...life.values.diary, updatedAt: Date.now(), quiet })) setToast("Chưa lưu được giờ yên lặng. Bạn thử lại nhé."); }} />
       </div>
     );
@@ -3184,7 +3197,7 @@ function HomePage() {
             const unreadInGroup = items.filter((item) => !noticeRead(item)).length;
             return <section className="notification-group" key={group}>
               <header><h2>{group}</h2><span>{unreadInGroup ? `${unreadInGroup} chưa xem` : `${items.length} thông báo`}</span></header>
-              <div>{items.map((item) => { const Icon = item.Icon; const read = noticeRead(item); return <article key={item.id} className={`${read ? "read" : "unread"}${snoozeMenuFor === item.id ? " has-menu" : ""}`}>
+              <div>{items.map((item) => { const Icon = item.Icon; const read = noticeRead(item); return <article key={item.id} className={`${read ? "read" : "unread"}${noticeCanAct(item) ? " has-actions" : ""}${snoozeMenuFor === item.id ? " has-menu" : ""}`}>
                 <button type="button" className="notification-main" onClick={() => openNotification(item)} aria-label={noticeLabel(item, read, noticeDay)}>
                   <span className={`notification-symbol tone-${item.tone}`}><Icon size={21} strokeWidth={1.9} /></span>
                   <span className="notification-content"><small><span>{item.time}</span>{item.late ? <em className="notification-late">Trễ {item.late} ngày</em> : null}</small><strong>{item.title}{!read && <i className="notification-unread-dot" aria-hidden="true" />}</strong><span>{item.note}</span></span>
@@ -3193,15 +3206,17 @@ function HomePage() {
                 <button type="button" className="notification-dismiss" onClick={() => dismissNotification(item)} aria-label={`Gỡ thông báo ${item.title}`} title="Gỡ thông báo"><X size={16} /></button>
                 {noticeCanAct(item) && <div className="notice-actions">
                   <button type="button" className="notice-chip is-done" onClick={() => finishNotice(item)} aria-label={`Xong: ${item.title}`}><span><Check size={15} strokeWidth={2.6} aria-hidden="true" />Xong</span></button>
-                  <button type="button" className="notice-chip" onClick={() => setSnoozeMenuFor((current) => current === item.id ? null : item.id)} aria-haspopup="menu" aria-expanded={snoozeMenuFor === item.id} aria-label={`Nhắc lại sau: ${item.title}`}><span><AlarmClock size={15} strokeWidth={2.3} aria-hidden="true" />Nhắc lại sau</span></button>
+                  <span className="notice-snooze">
+                    <button type="button" className="notice-chip" onClick={() => setSnoozeMenuFor((current) => current === item.id ? null : item.id)} aria-haspopup="menu" aria-expanded={snoozeMenuFor === item.id} aria-label={`Nhắc lại sau: ${item.title}`}><span><AlarmClock size={15} strokeWidth={2.3} aria-hidden="true" />Nhắc lại sau</span></button>
+                    {snoozeMenuFor === item.id && <>
+                      <button type="button" className="notice-menu-backdrop" tabIndex={-1} aria-label="Đóng lựa chọn nhắc lại" onClick={() => setSnoozeMenuFor(null)} />
+                      <div className="notice-snooze-menu" role="menu" aria-label={`Nhắc lại ${item.title}`} onKeyDown={moveInSnoozeMenu}>
+                        <b aria-hidden="true">Nhắc lại</b>
+                        {snoozeChoices(now.getTime()).map((choice, index) => <button key={choice.key} type="button" role="menuitem" autoFocus={index === 0} onClick={() => snoozeNotice(item, choice)}><span>{choice.label}</span><em>{choice.time}</em></button>)}
+                      </div>
+                    </>}
+                  </span>
                 </div>}
-                {snoozeMenuFor === item.id && <>
-                  <button type="button" className="notice-menu-backdrop" aria-label="Đóng lựa chọn nhắc lại" onClick={() => setSnoozeMenuFor(null)} />
-                  <div className="notice-snooze-menu" role="menu" aria-label={`Nhắc lại ${item.title}`} onKeyDown={(event) => { if (event.key === "Escape") { event.preventDefault(); setSnoozeMenuFor(null); } }}>
-                    <b aria-hidden="true">Nhắc lại</b>
-                    {snoozeChoices(now.getTime()).map((choice, index) => <button key={choice.key} type="button" role="menuitem" autoFocus={index === 0} onClick={() => snoozeNotice(item, choice)}><span>{choice.label}</span><em>{choice.time}</em></button>)}
-                  </div>
-                </>}
               </article>; })}</div>
             </section>;
           })}
