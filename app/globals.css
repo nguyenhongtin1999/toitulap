@@ -7909,6 +7909,7 @@ html[data-reduce-motion="true"] .notice-island-alert { animation: none; }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notification-privacy-actions > button { background: rgba(255, 255, 255, .1); color: #f5f6fb; }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notice-back { background: rgba(32, 39, 53, .92); box-shadow: none; }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notice-switch { background: #4a5468; }
+.iphone-shell[data-theme="dark"] .notifications-overlay [aria-checked="true"] > .notice-switch { background: #2fb36d; }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notice-seg { background: rgba(255, 255, 255, .07); }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notice-seg > button { color: #b4bfd0; }
 .iphone-shell[data-theme="dark"] .notifications-overlay .notice-seg > button[aria-checked="true"] { background: #3a4458; color: #f5f6fb; box-shadow: none; }

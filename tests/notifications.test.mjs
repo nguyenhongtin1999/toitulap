@@ -272,4 +272,6 @@ test('trang Thông báo: nút Xong và Nhắc lại sau trên thẻ, Hoàn tác,
   assert.match(css,/\.notifications-overlay \.notice-set-row \{ display: flex; width: 100%; min-height: 56px;/);
   assert.match(css,/\.notifications-overlay \.notice-seg > button \{ min-width: 0; min-height: 44px;/);
   assert.doesNotMatch(css,/\.notice-level|\.notice-radio/);
+  // Công tắc đang bật vẫn xanh ở giao diện tối (luật màu tối của công tắc tắt không được đè lên).
+  assert.match(css,/\.iphone-shell\[data-theme="dark"\] \.notifications-overlay \[aria-checked="true"\] > \.notice-switch \{ background: #2fb36d; \}/);
 });
