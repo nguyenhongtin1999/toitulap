@@ -100,12 +100,18 @@ function Guest2({ data, className }: CardProps<GuestCardData>) {
 }
 
 /* Mẫu 3 · Thẻ ví */
-function Member3Body({ data }: { data: MemberCardData }) {
+/** icons: thêm biểu tượng nhỏ trước tên ba ô (chìa khoá, đồng hồ, biểu tượng đồng bộ theo trạng thái), như mẫu 183. */
+function Member3Body({ data, icons }: { data: MemberCardData; icons?: boolean }) {
+  const ic = { size: 14, strokeWidth: 2.2, 'aria-hidden': true } as const;
   return <>
     <div className="acd3-pass">
       <div className="acd3-head"><span className="acd3-brand">Tôi Tự Lập</span><span className="acd3-tags">{data.admin && <span className="acd3-tag">Admin</span>}<span className="acd3-tag"><BadgeCheck size={15} aria-hidden="true"/>Đã xác minh</span></span></div>
       <div className="acd3-id"><Avatar data={data} className="acd3-av"/><div><strong className="acd-ell">{data.name}</strong><span className="acd-ell" title={data.contact}>{data.contact}</span></div></div>
-      <dl className="acd3-fields"><div><dt>Đăng nhập</dt><dd>{data.provider}</dd></div><div><dt>Lưu gần nhất</dt><dd>{data.savedAt}</dd></div><div><dt>Trạng thái</dt><dd><span role="status">{data.syncTitle}</span></dd></div></dl>
+      <dl className="acd3-fields">
+        <div><dt>{icons && <KeyRound className="acd3-ic acd3-ic-key" {...ic}/>}Đăng nhập</dt><dd>{data.provider}</dd></div>
+        <div><dt>{icons && <Clock3 className="acd3-ic acd3-ic-clock" {...ic}/>}Lưu gần nhất</dt><dd>{data.savedAt}</dd></div>
+        <div><dt>{icons && <data.SyncIcon className="acd3-ic acd3-ic-sync" {...ic}/>}Trạng thái</dt><dd><span role="status">{data.syncTitle}</span></dd></div>
+      </dl>
     </div>
     <SyncDetail data={data}/>
     <button type="button" className="acd3-manage" onClick={data.onManage}><span>Quản lý tài khoản</span><ChevronRight size={18} aria-hidden="true"/></button>
@@ -299,6 +305,12 @@ function Member142({ data, className }: CardProps<MemberCardData>) {
   return <MemberCard id="142" data={data} className={cx('acd3', className)}><Member3Body data={data}/></MemberCard>;
 }
 
+/* Mẫu 183 · Hào quang: nền vàng chanh của mẫu 142 (dùng chung lớp acd142); ảnh có viền trắng và quầng sáng vàng như mẫu 181;
+   nhãn Đã xác minh nền trắng dấu xanh lá; ba biểu tượng trước tên ô màu tím, lam, xanh lá. Thẻ xem thử dùng chung mẫu 132 */
+function Member183({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="183" data={data} className={cx('acd3 acd142', className)}><Member3Body data={data} icons/></MemberCard>;
+}
+
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; vòng màu quanh ảnh */
 function Member47({ data, className }: CardProps<MemberCardData>) {
   return <MemberCard id="47" data={data} className={className}>
@@ -324,7 +336,7 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132, 141 và 142 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn). */
+/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132, 141 và 142 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn), mẫu 183 (mẫu 142 với quầng sáng và biểu tượng màu). */
 export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '1', name: 'Nắng góc', note: 'Thẻ trắng, góc phải ánh vàng, ảnh đại diện viền vàng. Gần thẻ cũ nhất.', Member: Member1, Guest: Guest1 },
   { id: '2', name: 'Dải nắng', note: 'Dải vàng trên đầu thẻ, ảnh đại diện nằm đè lên dải. Khách thấy Cò Vàng ló sau dải.', Member: Member2, Guest: Guest2 },
@@ -340,9 +352,10 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '132', name: 'Vàng chanh', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng chanh nhạt; tên ô, nhãn và mũi tên màu xanh ngọc như ô Bảo mật.', Member: Member132, Guest: Guest132 },
   { id: '141', name: 'Vàng vừa', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng vừa phải: nhẹ hơn bản gốc nhưng đậm hơn các mẫu vàng nhạt.', Member: Member141, Guest: Guest141 },
   { id: '142', name: 'Thẻ ví vàng chanh', note: 'Thẻ tài khoản cùng nền vàng chanh với thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141. Thẻ xem thử là mẫu 132.', Member: Member142, Guest: Guest132 },
+  { id: '183', name: 'Hào quang', note: 'Nền vàng chanh của mẫu 142; ảnh có quầng sáng vàng, nhãn Đã xác minh nền trắng dấu xanh lá, ba biểu tượng màu tím, lam, xanh lá trước tên ô. Thẻ xem thử là mẫu 132.', Member: Member183, Guest: Guest132 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
-export const LIVE_ACCOUNT_CARD = { member: '142', guest: '132' } as const;
+export const LIVE_ACCOUNT_CARD = { member: '183', guest: '132' } as const;
 const byId = (id: string) => ACCOUNT_CARD_DESIGNS.find(design => design.id === id) ?? ACCOUNT_CARD_DESIGNS[2];
 export const LiveMemberCard = byId(LIVE_ACCOUNT_CARD.member).Member;
 export const LiveGuestCard = byId(LIVE_ACCOUNT_CARD.guest).Guest;

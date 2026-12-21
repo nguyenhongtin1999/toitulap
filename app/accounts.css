@@ -401,6 +401,22 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { disp
 /* Mẫu 142 · Thẻ ví vàng chanh: thẻ tài khoản mẫu 141 với đúng nền vàng chanh của thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141 */
 .acd142 .acd3-pass { box-shadow:inset 0 1px 0 #ffffffb3,0 6px 16px #c8b4001f;
   background:radial-gradient(circle at 90% -10%,#ffffff80 0 22%,#fff0 22.5%),radial-gradient(circle at 106% 34%,#ffffff42 0 30%,#fff0 30.5%),linear-gradient(112deg,#fffacc 0%,#fdf3a6 55%,#f8ec86 100%); }
+/* Mẫu 183 · Hào quang: nền vàng chanh của mẫu 142 (lớp acd142); ảnh viền trắng có quầng sáng vàng; nhãn Đã xác minh nền trắng dấu xanh lá;
+   ba biểu tượng trước tên ô màu tím, lam, xanh lá (biểu tượng đồng bộ đổi màu theo trạng thái) */
+.acd183 .acd3-pass { color:#2a1f03; }
+.acd183 .acd3-tag { background:#fff; color:#2a1f03; box-shadow:0 0 12px #ffd51e80; }
+.acd183 .acd3-tag>svg { color:#15803d; }
+.acd183 .acd3-av { border-color:#fff; box-shadow:0 0 0 5px #ffffff73,0 0 22px 5px #ffcf2b99; }
+.acd183 .acd3-id>div>span { color:#5c4708; }
+.acd183 .acd3-fields { border-top-color:#8a620033; }
+.acd183 .acd3-fields dt { display:flex; align-items:center; gap:4px; color:#6e4f00; }
+.acd183 .acd3-ic { flex:none; }
+.acd183 .acd3-ic-key { color:#7c3aed; }
+.acd183 .acd3-ic-clock { color:#2563eb; }
+.acd183 .acd3-ic-sync { color:#15803d; }
+.acd183:not(.sync-saved) .acd3-ic-sync { color:var(--sync-color); }
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd183 .acd3-fields { display:flex; flex-wrap:wrap; gap:8px 14px; }
+@media(max-width:359px) { .acd183 .acd3-fields { display:flex; flex-wrap:wrap; gap:8px 14px; } }
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
 .acd47 { --a47-ink:#111318; --a47-surface:var(--personal-surface,#ffffffc2); --a47-line:var(--personal-line,#212d2917); --a47-soft:var(--personal-soft,#edefeccc); --a47-muted:var(--personal-muted,#646b68);
   --a47-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); --a47-fill:#fff; --a47-hair:#21302a14; --a47-label:#555c6b; --a47-tag:#46397f; --a47-tag-bg:#f3f0fd;
@@ -504,6 +520,18 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { disp
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-id>div>span { color:#3d3008; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-fields { border-top-color:#3d300833; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-fields dt { color:#3d3008; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-pass { color:#1f1602; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-tag { background:#fffffff0; color:#1f1602; box-shadow:0 0 12px #fff3a880; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-tag>svg { color:#166534; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-av { border-color:#fff; box-shadow:0 0 0 5px #ffffff4d,0 0 22px 6px #fff3a8aa; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-id>div>span { color:#3d2e05; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-fields { border-top-color:#4a350033; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-fields dt { color:#4a3500; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-ic-key { color:#5b21b6; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-ic-clock { color:#1d4ed8; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-ic-sync { color:#166534; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-saving,.sync-pending) .acd3-ic-sync { color:#5c4100; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-error,.sync-conflict) .acd3-ic-sync { color:#7f1d1d; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd2-band { color:#1f1803;
   background:linear-gradient(112deg,#fff0 36%,#ffffff2b 36.5%,#ffffff2b 43%,#fff0 43.5%),linear-gradient(112deg,#f3da74 0%,#e8c85b 55%,#dbb547 100%); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 { --a47-ink:#f4f6ff; --a47-surface:var(--personal-surface,#191f27e6); --a47-line:var(--personal-line,#cddcd71a); --a47-soft:var(--personal-soft,#252e35); --a47-muted:var(--personal-muted,#a6b2b2);
