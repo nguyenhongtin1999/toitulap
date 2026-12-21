@@ -2,8 +2,8 @@
 // Các mẫu thẻ ở đầu trang Cài đặt và hoạt động: thẻ tài khoản (đã đăng nhập) và thẻ xem thử (chưa đăng nhập).
 // App dùng mẫu ghi trong LIVE_ACCOUNT_CARD. Các mẫu còn lại nằm ở trang Quản trị nội dung, mục Thẻ tài khoản, để dùng lại sau.
 // Kiểu chữ và màu của từng mẫu nằm trong app/accounts.css (lớp acd1, acd2, ...).
-import type { ReactNode } from 'react';
-import { BadgeCheck, Check, ChevronRight, Clock3, CloudUpload, KeyRound, LogIn, MonitorSmartphone, ShieldCheck, UserRound, UserRoundCog, type LucideIcon } from 'lucide-react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Apple, BadgeCheck, Check, ChevronRight, Clock3, CloudUpload, ImageIcon, KeyRound, LogIn, Mail, MonitorSmartphone, Phone, ShieldCheck, UserRound, UserRoundCog, type LucideIcon } from 'lucide-react';
 
 export type MemberCardData = {
   name: string; contact: string; provider: string;
@@ -86,13 +86,16 @@ function Member2({ data, className }: CardProps<MemberCardData>) {
     <button type="button" className="acd2-manage" onClick={data.onManage}><UserRoundCog size={18} aria-hidden="true"/>Quản lý tài khoản</button>
   </MemberCard>;
 }
+function Guest2Main({ data }: { data: GuestCardData }) {
+  return <div className="acd2-gbody"><strong>{GUEST_TITLE}</strong><p>{GUEST_TEXT}</p>
+    <div className="acd-pair"><Login data={data}/><Register data={data}/></div></div>;
+}
 function Guest2Body({ data }: { data: GuestCardData }) {
   return <>
     <div className="acd2-band" aria-hidden="true"><b>Tôi Tự Lập</b>
       {/* eslint-disable-next-line @next/next/no-img-element -- ảnh Cò Vàng nhỏ có sẵn trong app */}
       <img className="acd2-mascot" src="/island-co-vang.webp" alt="" width={120} height={120} decoding="async" draggable={false}/></div>
-    <div className="acd2-gbody"><strong>{GUEST_TITLE}</strong><p>{GUEST_TEXT}</p>
-      <div className="acd-pair"><Login data={data}/><Register data={data}/></div></div>
+    <Guest2Main data={data}/>
   </>;
 }
 function Guest2({ data, className }: CardProps<GuestCardData>) {
@@ -311,6 +314,71 @@ function Member183({ data, className }: CardProps<MemberCardData>) {
   return <MemberCard id="183" data={data} className={cx('acd3 acd142', className)}><Member3Body data={data} icons/></MemberCard>;
 }
 
+/* Mẫu 194 · Dải chanh trình chiếu: thẻ xem thử mẫu 132 (dùng chung lớp acd132) có trình chiếu dưới chữ Tôi Tự Lập.
+   Trang 1: cách đăng nhập (Google, Apple, email, điện thoại); trang 2: các điều có khi đăng nhập. Mỗi trang 5 giây, chuyển bằng mờ dần và trượt nhẹ.
+   Dừng khi rê chuột lên trình chiếu, khi nút chấm trang đang được chọn, khi tab bị ẩn; bấm chấm trang thì sang trang kia và thôi tự chuyển.
+   Khi máy hoặc app bật giảm chuyển động, trình chiếu đứng yên ở trang 1 (vẫn bấm chấm trang để xem trang 2). */
+export const GUEST_SLIDE_MS = 5000;
+function GoogleG() {
+  return <svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.03 46.98 31.89 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.78-4.59l-7.97-6.19A23.86 23.86 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>;
+}
+function GuestSlides() {
+  const id = useId();
+  const [slide, setSlide] = useState(0);
+  const [moved, setMoved] = useState(false); // đã chuyển trang ít nhất một lần: từ đó mới chạy hiệu ứng
+  const [stopped, setStopped] = useState(false); // người dùng tự chuyển trang: thôi tự chuyển
+  const [held, setHeld] = useState(false); // chuột đang đặt lên hoặc nút chấm trang đang được chọn
+  const [still, setStill] = useState(true); // giảm chuyển động: không tự chuyển
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const read = () => setStill(document.documentElement.dataset.reduceMotion === 'true' || !!media?.matches);
+    read();
+    media?.addEventListener?.('change', read);
+    const watch = typeof MutationObserver === 'undefined' ? null : new MutationObserver(read);
+    watch?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion'] });
+    return () => { media?.removeEventListener?.('change', read); watch?.disconnect(); };
+  }, []);
+  useEffect(() => {
+    if (stopped || held || still) return;
+    const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') { setMoved(true); setSlide(s => (s + 1) % 2); } }, GUEST_SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [stopped, held, still]);
+  const state = (i: number) => slide === i ? (moved ? 'is-on is-moving' : 'is-on') : moved ? 'is-out' : undefined;
+  return <>
+    <button type="button" className="acd194-next" aria-controls={id} aria-label={slide === 0 ? 'Xem các điều có khi đăng nhập' : 'Xem cách đăng nhập'}
+      onClick={() => { setStopped(true); setMoved(true); setSlide(s => (s + 1) % 2); }} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+      <span className={cx('acd194-dot', slide === 0 && 'is-on')}/><span className={cx('acd194-dot', slide === 1 && 'is-on')}/>
+    </button>
+    <div className="acd194-slides" id={id} role="group" aria-roledescription="trình chiếu" aria-label="Đăng nhập và lợi ích" aria-live={stopped ? 'polite' : 'off'}
+      onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+      <div className={cx('acd194-slide', state(0))} role="group" aria-roledescription="trang" aria-label="1 trên 2" aria-hidden={slide !== 0}>
+        <span className="acd194-ways" aria-hidden="true">
+          <span className="acd194-way"><GoogleG/></span><span className="acd194-way"><Apple size={14} strokeWidth={2.2}/></span>
+          <span className="acd194-way"><Mail size={14} strokeWidth={2.2}/></span><span className="acd194-way"><Phone size={14} strokeWidth={2.2}/></span>
+        </span>
+        <span className="acd194-cap">Google, Apple, email hoặc điện thoại</span>
+      </div>
+      <div className={cx('acd194-slide', state(1))} role="group" aria-roledescription="trang" aria-label="2 trên 2" aria-hidden={slide !== 1}>
+        <span className="acd194-chips">
+          <span className="acd194-chip"><ShieldCheck size={12} aria-hidden="true"/>Bảo mật dữ liệu</span>
+          <span className="acd194-chip"><MonitorSmartphone size={12} aria-hidden="true"/>Dùng nhiều máy</span>
+          <span className="acd194-chip"><CloudUpload size={12} aria-hidden="true"/>Đồng bộ tự động</span>
+          <span className="acd194-chip"><ImageIcon size={12} aria-hidden="true"/>Lưu ảnh</span>
+        </span>
+      </div>
+    </div>
+  </>;
+}
+function Guest194({ data, className }: CardProps<GuestCardData>) {
+  return <GuestCard id="194" className={cx('acd2 acd132', className)}>
+    <div className="acd2-band">
+      <div className="acd194-col"><b aria-hidden="true">Tôi Tự Lập</b><GuestSlides/></div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh Cò Vàng nhỏ có sẵn trong app */}
+      <img className="acd2-mascot" src="/island-co-vang.webp" alt="" width={120} height={120} decoding="async" draggable={false} aria-hidden="true"/></div>
+    <Guest2Main data={data}/>
+  </GuestCard>;
+}
+
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; vòng màu quanh ảnh */
 function Member47({ data, className }: CardProps<MemberCardData>) {
   return <MemberCard id="47" data={data} className={className}>
@@ -336,7 +404,7 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132, 141 và 142 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn), mẫu 183 (mẫu 142 với quầng sáng và biểu tượng màu). */
+/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132, 141 và 142 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn), mẫu 183 (mẫu 142 với quầng sáng và biểu tượng màu), mẫu 194 (thẻ xem thử mẫu 132 có trình chiếu). */
 export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '1', name: 'Nắng góc', note: 'Thẻ trắng, góc phải ánh vàng, ảnh đại diện viền vàng. Gần thẻ cũ nhất.', Member: Member1, Guest: Guest1 },
   { id: '2', name: 'Dải nắng', note: 'Dải vàng trên đầu thẻ, ảnh đại diện nằm đè lên dải. Khách thấy Cò Vàng ló sau dải.', Member: Member2, Guest: Guest2 },
@@ -353,9 +421,10 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '141', name: 'Vàng vừa', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng vừa phải: nhẹ hơn bản gốc nhưng đậm hơn các mẫu vàng nhạt.', Member: Member141, Guest: Guest141 },
   { id: '142', name: 'Thẻ ví vàng chanh', note: 'Thẻ tài khoản cùng nền vàng chanh với thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141. Thẻ xem thử là mẫu 132.', Member: Member142, Guest: Guest132 },
   { id: '183', name: 'Hào quang', note: 'Nền vàng chanh của mẫu 142; ảnh có quầng sáng vàng, nhãn Đã xác minh nền trắng dấu xanh lá, ba biểu tượng màu tím, lam, xanh lá trước tên ô. Thẻ xem thử là mẫu 132.', Member: Member183, Guest: Guest132 },
+  { id: '194', name: 'Dải chanh trình chiếu', note: 'Thẻ xem thử mẫu 132 có trình chiếu dưới chữ Tôi Tự Lập: cách đăng nhập, rồi các điều có khi đăng nhập, đổi sau mỗi 5 giây. Thẻ tài khoản là mẫu 183.', Member: Member183, Guest: Guest194 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
-export const LIVE_ACCOUNT_CARD = { member: '183', guest: '132' } as const;
+export const LIVE_ACCOUNT_CARD = { member: '183', guest: '194' } as const;
 const byId = (id: string) => ACCOUNT_CARD_DESIGNS.find(design => design.id === id) ?? ACCOUNT_CARD_DESIGNS[2];
 export const LiveMemberCard = byId(LIVE_ACCOUNT_CARD.member).Member;
 export const LiveGuestCard = byId(LIVE_ACCOUNT_CARD.guest).Guest;

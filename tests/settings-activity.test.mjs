@@ -303,11 +303,28 @@ test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xu�
   assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
 });
 
-test('thẻ tài khoản dùng mẫu 183 (nền vàng chanh của mẫu 142, ảnh có quầng sáng, ba biểu tượng màu), thẻ xem thử dùng mẫu 132 (vàng chanh, bố cục mẫu 2); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141, 142, 183 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
+test('thẻ tài khoản dùng mẫu 183 (nền vàng chanh của mẫu 142, ảnh có quầng sáng, ba biểu tượng màu), thẻ xem thử dùng mẫu 194 (mẫu 132 có trình chiếu cách đăng nhập và các điều có khi đăng nhập); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141, 142, 183, 194 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
   const provider = read('components/account-provider.tsx'), designs = read('components/account-card-designs.tsx'), library = read('components/account-card-library.tsx');
   const workspace = read('components/editorial-workspace.tsx'), accounts = read('app/accounts.css'), editorial = read('app/quan-tri/noi-dung/editorial.css');
-  // App dùng mẫu 183 cho thẻ tài khoản và mẫu 132 cho thẻ xem thử, cùng một kho mẫu.
-  assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '183', guest: '132' \} as const;/);
+  // App dùng mẫu 183 cho thẻ tài khoản và mẫu 194 cho thẻ xem thử, cùng một kho mẫu.
+  assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '183', guest: '194' \} as const;/);
+  // Mẫu 194: thẻ xem thử mẫu 132 (lớp acd132, cùng phần chữ và hai nút) có trình chiếu hai trang dưới chữ Tôi Tự Lập, mỗi trang 5 giây.
+  assert.match(designs, /export const GUEST_SLIDE_MS = 5000;/);
+  assert.match(designs, /<GuestCard id="194" className=\{cx\('acd2 acd132', className\)\}>[\s\S]*?<div className="acd194-col"><b aria-hidden="true">Tôi Tự Lập<\/b><GuestSlides\/><\/div>[\s\S]*?<Guest2Main data=\{data\}\/>/);
+  // Trang đầu là cách đăng nhập: Google, Apple, email, điện thoại (biểu tượng Apple nằm giữa Google và email); trang sau có nhãn Bảo mật dữ liệu.
+  assert.match(designs, /const \[slide, setSlide\] = useState\(0\);/);
+  assert.match(designs, /<GoogleG\/><\/span><span className="acd194-way"><Apple size=\{14\} strokeWidth=\{2\.2\}\/><\/span>\s*<span className="acd194-way"><Mail size=\{14\}/);
+  assert.ok(designs.indexOf('Google, Apple, email hoặc điện thoại') < designs.indexOf('Bảo mật dữ liệu'));
+  assert.deepEqual([...designs.matchAll(/<span className="acd194-chip"><\w+ size=\{12\} aria-hidden="true"\/>([^<]+)<\/span>/g)].map(m => m[1]), ['Bảo mật dữ liệu', 'Dùng nhiều máy', 'Đồng bộ tự động', 'Lưu ảnh']);
+  // Tự chuyển chỉ khi tab đang hiện; dừng khi rê chuột hoặc chọn nút chấm trang; bấm chấm trang thì thôi tự chuyển; giảm chuyển động thì đứng yên.
+  assert.match(designs, /if \(stopped \|\| held \|\| still\) return;/);
+  assert.match(designs, /if \(document\.visibilityState !== 'hidden'\)/);
+  assert.match(designs, /document\.documentElement\.dataset\.reduceMotion === 'true' \|\| !!media\?\.matches/);
+  assert.match(designs, /aria-roledescription="trình chiếu" aria-label="Đăng nhập và lợi ích" aria-live=\{stopped \? 'polite' : 'off'\}/);
+  assert.match(accounts, /\.acd194-next \{[^}]*width:44px; height:44px;/);
+  assert.match(accounts, /@media\(prefers-reduced-motion:reduce\) \{ \.acd194-slide\.is-on\.is-moving,\.acd194-slide\.is-out \{ animation:none; \}/);
+  assert.match(accounts, /html\[data-reduce-motion="true"\] :is\(\.acd194-slide\.is-on\.is-moving,\.acd194-slide\.is-out\) \{ animation:none; \}/);
+  assert.match(designs, /\{ id: '194', name: 'Dải chanh trình chiếu', note: '[^']+', Member: Member183, Guest: Guest194 \}/);
   // Mẫu 183: dùng chung nền vàng chanh của mẫu 142 (lớp acd142) và phần ruột mẫu 3 có thêm ba biểu tượng trước tên ô.
   assert.match(designs, /return <MemberCard id="183" data=\{data\} className=\{cx\('acd3 acd142', className\)\}><Member3Body data=\{data\} icons\/><\/MemberCard>;/);
   assert.match(designs, /\{ id: '183', name: 'Hào quang', note: '[^']+', Member: Member183, Guest: Guest132 \}/);
@@ -360,7 +377,7 @@ test('thẻ tài khoản dùng mẫu 183 (nền vàng chanh của mẫu 142, ả
   assert.match(provider, /return <LiveMemberCard className="account-summary" data=\{\{name:displayName,contact,provider,savedAt,savedClock,status:a\.status,syncTitle:sync\.title,syncDetail:sync\.detail,SyncIcon:sync\.Icon,/);
   assert.match(provider, /return <LiveGuestCard className="account-summary" data=\{\{onLogin:\(\)=>void a\.navigate\('login'\),onRegister:\(\)=>void a\.navigate\('register'\)\}\}\/>;/);
   assert.deepEqual([...designs.matchAll(/\{ id: '(\d+)', name: '([^']+)'/g)].map(m => m[1] + ' ' + m[2]),
-    ['1 Nắng góc', '2 Dải nắng', '3 Thẻ ví', '4 Gọn như Cài đặt', '5 Ba ô thông tin', '10 Hồ sơ ở giữa', '41 Thẻ ví loang tinh chỉnh', '43 Kính nổi', '47 Viền loang', '103 Kính trọn thẻ', '113 Kính viền loang', '132 Vàng chanh', '141 Vàng vừa', '142 Thẻ ví vàng chanh', '183 Hào quang']);
+    ['1 Nắng góc', '2 Dải nắng', '3 Thẻ ví', '4 Gọn như Cài đặt', '5 Ba ô thông tin', '10 Hồ sơ ở giữa', '41 Thẻ ví loang tinh chỉnh', '43 Kính nổi', '47 Viền loang', '103 Kính trọn thẻ', '113 Kính viền loang', '132 Vàng chanh', '141 Vàng vừa', '142 Thẻ ví vàng chanh', '183 Hào quang', '194 Dải chanh trình chiếu']);
   // Thẻ xem thử mẫu 43 (vẫn giữ trong kho): nhãn Chưa đăng nhập trên nền loang, Cò Vàng và lời mời đăng nhập trong tấm kính; nút Đăng nhập vàng chữ màu mực.
   assert.match(designs, /<div className="acd43-head"><span className="acd43-brand">Tôi Tự Lập<\/span><span className="acd43-tag">Chưa đăng nhập<\/span><\/div>\s*<div className="acd43-glass">/);
   assert.match(designs, /<img className="acd43-mascot" src="\/co-vang-head-v1\.webp" alt="" width=\{54\} height=\{54\}/);
