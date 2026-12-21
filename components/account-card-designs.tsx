@@ -86,19 +86,22 @@ function Member2({ data, className }: CardProps<MemberCardData>) {
     <button type="button" className="acd2-manage" onClick={data.onManage}><UserRoundCog size={18} aria-hidden="true"/>Quản lý tài khoản</button>
   </MemberCard>;
 }
-function Guest2({ data, className }: CardProps<GuestCardData>) {
-  return <GuestCard id="2" className={className}>
+function Guest2Body({ data }: { data: GuestCardData }) {
+  return <>
     <div className="acd2-band" aria-hidden="true"><b>Tôi Tự Lập</b>
       {/* eslint-disable-next-line @next/next/no-img-element -- ảnh Cò Vàng nhỏ có sẵn trong app */}
       <img className="acd2-mascot" src="/island-co-vang.webp" alt="" width={120} height={120} decoding="async" draggable={false}/></div>
     <div className="acd2-gbody"><strong>{GUEST_TITLE}</strong><p>{GUEST_TEXT}</p>
       <div className="acd-pair"><Login data={data}/><Register data={data}/></div></div>
-  </GuestCard>;
+  </>;
+}
+function Guest2({ data, className }: CardProps<GuestCardData>) {
+  return <GuestCard id="2" className={className}><Guest2Body data={data}/></GuestCard>;
 }
 
 /* Mẫu 3 · Thẻ ví */
-function Member3({ data, className }: CardProps<MemberCardData>) {
-  return <MemberCard id="3" data={data} className={className}>
+function Member3Body({ data }: { data: MemberCardData }) {
+  return <>
     <div className="acd3-pass">
       <div className="acd3-head"><span className="acd3-brand">Tôi Tự Lập</span><span className="acd3-tags">{data.admin && <span className="acd3-tag">Admin</span>}<span className="acd3-tag"><BadgeCheck size={15} aria-hidden="true"/>Đã xác minh</span></span></div>
       <div className="acd3-id"><Avatar data={data} className="acd3-av"/><div><strong className="acd-ell">{data.name}</strong><span className="acd-ell" title={data.contact}>{data.contact}</span></div></div>
@@ -106,7 +109,10 @@ function Member3({ data, className }: CardProps<MemberCardData>) {
     </div>
     <SyncDetail data={data}/>
     <button type="button" className="acd3-manage" onClick={data.onManage}><span>Quản lý tài khoản</span><ChevronRight size={18} aria-hidden="true"/></button>
-  </MemberCard>;
+  </>;
+}
+function Member3({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="3" data={data} className={className}><Member3Body data={data}/></MemberCard>;
 }
 function Guest3({ data, className }: CardProps<GuestCardData>) {
   return <GuestCard id="3" className={className}>
@@ -272,6 +278,22 @@ function Guest113({ data, className }: CardProps<GuestCardData>) {
   return <GuestCard id="113" className={cx('acd43', className)}><Guest43Body data={data}/></GuestCard>;
 }
 
+/* Mẫu 132 · Vàng chanh: bố cục mẫu 3 (đã đăng nhập) và mẫu 2 (xem thử), màu vàng chanh nhạt; tên ô, nhãn và mũi tên màu xanh ngọc */
+function Member132({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="132" data={data} className={cx('acd3', className)}><Member3Body data={data}/></MemberCard>;
+}
+function Guest132({ data, className }: CardProps<GuestCardData>) {
+  return <GuestCard id="132" className={cx('acd2', className)}><Guest2Body data={data}/></GuestCard>;
+}
+
+/* Mẫu 141 · Vàng vừa: bố cục mẫu 3 và mẫu 2, màu vàng nằm giữa bản gốc và các mẫu vàng nhạt */
+function Member141({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="141" data={data} className={cx('acd3', className)}><Member3Body data={data}/></MemberCard>;
+}
+function Guest141({ data, className }: CardProps<GuestCardData>) {
+  return <GuestCard id="141" className={cx('acd2', className)}><Guest2Body data={data}/></GuestCard>;
+}
+
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; vòng màu quanh ảnh */
 function Member47({ data, className }: CardProps<MemberCardData>) {
   return <MemberCard id="47" data={data} className={className}>
@@ -297,7 +319,7 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43). */
+/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132 và 141 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn). */
 export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '1', name: 'Nắng góc', note: 'Thẻ trắng, góc phải ánh vàng, ảnh đại diện viền vàng. Gần thẻ cũ nhất.', Member: Member1, Guest: Guest1 },
   { id: '2', name: 'Dải nắng', note: 'Dải vàng trên đầu thẻ, ảnh đại diện nằm đè lên dải. Khách thấy Cò Vàng ló sau dải.', Member: Member2, Guest: Guest2 },
@@ -310,9 +332,11 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '47', name: 'Viền loang', note: 'Thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông.', Member: Member47, Guest: Guest47 },
   { id: '103', name: 'Kính trọn thẻ', note: 'Tên app, ảnh, ba thông tin và nút Quản lý tài khoản nằm gọn trong một tấm kính; nền màu loang chỉ còn là khung.', Member: Member103, Guest: Guest103 },
   { id: '113', name: 'Kính viền loang', note: 'Như mẫu 43, nhưng viền tấm kính là đường chuyển màu tím nhạt, bạc hà, vàng, đào như mẫu 47.', Member: Member113, Guest: Guest113 },
+  { id: '132', name: 'Vàng chanh', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng chanh nhạt; tên ô, nhãn và mũi tên màu xanh ngọc như ô Bảo mật.', Member: Member132, Guest: Guest132 },
+  { id: '141', name: 'Vàng vừa', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng vừa phải: nhẹ hơn bản gốc nhưng đậm hơn các mẫu vàng nhạt.', Member: Member141, Guest: Guest141 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
-export const LIVE_ACCOUNT_CARD = { member: '103', guest: '43' } as const;
+export const LIVE_ACCOUNT_CARD = { member: '141', guest: '132' } as const;
 const byId = (id: string) => ACCOUNT_CARD_DESIGNS.find(design => design.id === id) ?? ACCOUNT_CARD_DESIGNS[2];
 export const LiveMemberCard = byId(LIVE_ACCOUNT_CARD.member).Member;
 export const LiveGuestCard = byId(LIVE_ACCOUNT_CARD.guest).Guest;
