@@ -315,8 +315,17 @@ test('thẻ tài khoản dùng mẫu 183 (nền vàng chanh của mẫu 142, ả
   // Trang đầu là cách đăng nhập: Google, Apple, email, điện thoại (biểu tượng Apple nằm giữa Google và email); trang sau có nhãn Bảo mật dữ liệu.
   assert.match(designs, /const \[slide, setSlide\] = useState\(0\);/);
   // Biểu tượng Apple tô đặc màu đen, đứng giữa chữ G của Google và biểu tượng email.
-  assert.match(designs, /<GoogleG\/><\/span><span className="acd194-way acd194-apple"><Apple size=\{15\} fill="currentColor" strokeWidth=\{1\.6\}\/><\/span>\s*<span className="acd194-way"><Mail size=\{14\}/);
+  // Apple: máy Apple dùng ký tự U+F8FF của phông hệ thống (không vẽ logo); máy khác không có ký tự này nên dùng quả táo tô đặc.
+  assert.match(designs, /<GoogleG\/><\/span><span className="acd194-way acd194-apple">\{appleMark \? <span className="acd194-apple-mark">\{APPLE_MARK\}<\/span> : <Apple size=\{15\} fill="currentColor" strokeWidth=\{1\.6\}\/>\}<\/span>\s*<span className="acd194-way"><Mail size=\{14\}/);
+  assert.match(designs, /export const APPLE_MARK = '\\uF8FF';/);
+  assert.match(designs, /const \[appleMark\] = useState\(\(\) => hasAppleMark\(\)\);/);
+  const appleUa = new RegExp(designs.match(/return \/([^/]+)\/\.test\(ua\);/)[1]);
+  for (const ua of ['Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15']) assert.ok(appleUa.test(ua), ua);
+  for (const ua of ['Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 'Node.js/24', '']) assert.ok(!appleUa.test(ua), ua);
   assert.match(accounts, /\.acd194-apple>svg \{ color:#000;/);
+  assert.match(accounts, /\.acd194-apple-mark \{ display:block; font:400 18px\/1 system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,sans-serif; color:#000;/);
   assert.ok(designs.indexOf('Google, Apple, email hoặc điện thoại') < designs.indexOf('Bảo mật dữ liệu'));
   assert.deepEqual([...designs.matchAll(/<span className="acd194-chip"><\w+ size=\{12\} aria-hidden="true"\/>([^<]+)<\/span>/g)].map(m => m[1]), ['Bảo mật dữ liệu', 'Dùng nhiều máy', 'Đồng bộ tự động', 'Lưu ảnh']);
   // Tự chuyển chỉ khi tab đang hiện; dừng khi rê chuột lên trình chiếu; giảm chuyển động thì vẫn đổi trang nhưng không có hiệu ứng.
@@ -326,11 +335,15 @@ test('thẻ tài khoản dùng mẫu 183 (nền vàng chanh của mẫu 142, ả
   assert.match(accounts, /@media\(prefers-reduced-motion:reduce\) \{ \.acd194-slide\.is-on\.is-moving,\.acd194-slide\.is-out \{ animation:none; \}/);
   assert.match(accounts, /html\[data-reduce-motion="true"\] :is\(\.acd194-slide\.is-on\.is-moving,\.acd194-slide\.is-out\) \{ animation:none; \}/);
   assert.match(designs, /\{ id: '194', name: 'Dải chanh trình chiếu', note: '[^']+', Member: Member183, Guest: Guest194 \}/);
-  // Ô tìm trong cài đặt: nền trắng như các nhóm, viền xanh xám nhạt, chữ gợi ý 15px; khi gõ có viền và quầng tím; nút xoá đủ 44px; có bản tối.
+  // Ô tìm trong cài đặt: nền trắng như các nhóm, viền xanh xám nhạt, chữ gợi ý 15px; khi gõ viền chỉ đậm hơn cùng tông xám, không tím, không quầng; nút xoá đủ 44px; có bản tối.
   const globals = read('app/globals.css');
-  assert.match(globals, /\.settings-directory \.settings-search \{ --ss-bg: rgba\(255,255,255,\.9\); --ss-line: #dde3ee; --ss-icon: #5f6b85; --ss-hint: #6b7385; --ss-focus: #7c6cf0;/);
+  assert.match(globals, /\.settings-directory \.settings-search \{ --ss-bg: rgba\(255,255,255,\.9\); --ss-line: #dde3ee; --ss-icon: #5f6b85; --ss-hint: #6b7385; --ss-focus: #b9c3d5;\n/);
   assert.match(globals, /\.settings-directory \.settings-search input::placeholder \{ color: var\(--ss-hint\); font-size: 15px; opacity: 1; \}/);
-  assert.match(globals, /\.settings-directory \.settings-search:focus-within \{ outline: none; border-color: var\(--ss-focus\); box-shadow: 0 0 0 3px var\(--ss-ring\)/);
+  assert.match(globals, /\.settings-directory \.settings-search:focus-within \{ outline: none; border-color: var\(--ss-focus\); \}/);
+  const searchCss = globals.slice(globals.indexOf('/* Ô tìm trong cài đặt:'), globals.indexOf('.settings-search-count'));
+  assert.ok(searchCss.length > 500);
+  assert.doesNotMatch(searchCss, /--ss-ring|#7c6cf0|#a99bff|0 0 0 3px/);
+  assert.match(searchCss, /--ss-focus: rgba\(255,255,255,\.26\); box-shadow: none; \}/);
   assert.match(globals, /html\[data-theme="dark"\] \.iphone-shell\) \.settings-directory \.settings-search \{ --ss-bg: rgba\(29,36,48,\.95\);/);
   // Chữ gợi ý ở chế độ tối phải thắng quy tắc placeholder chung (#707a90 quá mờ trên nền tối của ô).
   assert.match(globals, /html\[data-theme="dark"\] \.iphone-shell\) \.settings-directory \.settings-search input::placeholder \{ color: var\(--ss-hint\); \}/);

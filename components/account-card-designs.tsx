@@ -317,8 +317,14 @@ function Member183({ data, className }: CardProps<MemberCardData>) {
 /* Mẫu 194 · Dải chanh trình chiếu: thẻ xem thử mẫu 132 (dùng chung lớp acd132) có trình chiếu dưới chữ Tôi Tự Lập.
    Trang 1: cách đăng nhập (Google, Apple, email, điện thoại); trang 2: các điều có khi đăng nhập. Mỗi trang 4 giây, chuyển bằng mờ dần và trượt nhẹ.
    Dừng khi rê chuột lên trình chiếu và khi tab bị ẩn. Khi máy hoặc app bật giảm chuyển động, trang vẫn đổi nhưng đổi ngay, không có hiệu ứng.
-   Biểu tượng Apple là quả táo tô đặc màu đen của bộ biểu tượng lucide, không phải logo của Apple. */
+   Biểu tượng Apple: trên iPhone, iPad và Mac dùng ký tự  (U+F8FF) của chính phông chữ hệ thống, nên hiện giống hệt khi gõ ký tự này;
+   app không vẽ hay chép logo. Máy khác (Android, Windows) không có ký tự này nên dùng quả táo tô đặc màu đen của lucide. */
 export const GUEST_SLIDE_MS = 4000;
+export const APPLE_MARK = '\uF8FF';
+/** Ký tự  chỉ có trong phông chữ của thiết bị Apple (iPad đời mới báo là Macintosh). */
+export function hasAppleMark(ua = typeof navigator === 'undefined' ? '' : navigator.userAgent) {
+  return /iPhone|iPad|iPod|Macintosh/.test(ua);
+}
 function GoogleG() {
   return <svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.03 46.98 31.89 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.78-4.59l-7.97-6.19A23.86 23.86 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>;
 }
@@ -326,6 +332,7 @@ function GuestSlides() {
   const [slide, setSlide] = useState(0);
   const [moved, setMoved] = useState(false); // đã chuyển trang ít nhất một lần: từ đó mới chạy hiệu ứng
   const [held, setHeld] = useState(false); // chuột đang đặt lên trình chiếu
+  const [appleMark] = useState(() => hasAppleMark());
   useEffect(() => {
     if (held) return;
     const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') { setMoved(true); setSlide(s => (s + 1) % 2); } }, GUEST_SLIDE_MS);
@@ -336,7 +343,7 @@ function GuestSlides() {
     onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
     <div className={cx('acd194-slide', state(0))} role="group" aria-roledescription="trang" aria-label="1 trên 2" aria-hidden={slide !== 0}>
       <span className="acd194-ways" aria-hidden="true">
-        <span className="acd194-way"><GoogleG/></span><span className="acd194-way acd194-apple"><Apple size={15} fill="currentColor" strokeWidth={1.6}/></span>
+        <span className="acd194-way"><GoogleG/></span><span className="acd194-way acd194-apple">{appleMark ? <span className="acd194-apple-mark">{APPLE_MARK}</span> : <Apple size={15} fill="currentColor" strokeWidth={1.6}/>}</span>
         <span className="acd194-way"><Mail size={14} strokeWidth={2.2}/></span><span className="acd194-way"><Phone size={14} strokeWidth={2.2}/></span>
       </span>
       <span className="acd194-cap">Google, Apple, email hoặc điện thoại</span>

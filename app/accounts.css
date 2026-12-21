@@ -433,6 +433,8 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd183 .acd3-fields
 .acd194-ways { display:flex; gap:6px; }
 .acd194-way { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #8a6a1226; color:#111318; }
 .acd194-apple>svg { color:#000; margin-top:-1px; }
+/* Ký tự  của hệ thống (chỉ máy Apple): cao khoảng 15px như chữ G, nhích xuống nửa điểm ảnh cho cân giữa vòng tròn. */
+.acd194-apple-mark { display:block; font:400 18px/1 system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,sans-serif; color:#000; transform:translateY(.5px); }
 .acd194-cap { color:var(--a194-sub); font-size:12.5px; font-weight:600; line-height:1.35; }
 .acd194-chips { display:flex; flex-wrap:wrap; gap:5px 4px; }
 .acd194-chip { display:inline-flex; align-items:center; gap:4px; min-height:22px; padding:0 6px; border-radius:999px; background:var(--a194-chip); box-shadow:inset 0 0 0 1px var(--a194-chip-line); color:var(--a194-ink); font-size:11.5px; font-weight:650; white-space:nowrap; }
