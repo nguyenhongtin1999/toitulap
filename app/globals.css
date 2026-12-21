@@ -7523,10 +7523,18 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 /* Settings and activity: quiet, scannable navigation within the OS shell. */
 .app-utility-menu .mini-app-heading strong { max-width: 100%; font-size: 17px; line-height: 1.25; text-align: center; white-space: normal; }
 .settings-directory { display: flex; flex-direction: column; gap: 25px; }
-.settings-directory .settings-search { min-height: 48px; margin: 0; border-radius: 14px; background: var(--personal-soft); box-shadow: none; }
+/* Ô tìm trong cài đặt: nền trắng như các nhóm của trang, viền xanh xám nhạt, biểu tượng và chữ gợi ý xám xanh; khi gõ thì viền và quầng tím như ánh tím góc trang. */
+.settings-directory .settings-search { --ss-bg: rgba(255,255,255,.9); --ss-line: #dde3ee; --ss-icon: #5f6b85; --ss-hint: #6b7385; --ss-focus: #7c6cf0; --ss-ring: rgba(124,108,240,.18);
+  min-height: 48px; margin: 0; padding: 0 2px 0 14px; gap: 10px; border: 1px solid var(--ss-line); border-radius: 14px; background: var(--ss-bg); box-shadow: 0 1px 2px rgba(30,40,64,.05), inset 0 1px 0 #fff; color: var(--ss-icon); transition: border-color .2s ease, box-shadow .2s ease; }
+.settings-directory .settings-search > svg { flex: none; color: var(--ss-icon); }
+.settings-directory .settings-search input::placeholder { color: var(--ss-hint); font-size: 15px; opacity: 1; }
+.settings-directory .settings-search:focus-within { outline: none; border-color: var(--ss-focus); box-shadow: 0 0 0 3px var(--ss-ring), 0 1px 2px rgba(30,40,64,.05); }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .settings-directory .settings-search { --ss-bg: rgba(29,36,48,.95); --ss-line: rgba(255,255,255,.12); --ss-icon: #a9b4c8; --ss-hint: #a9b4c8; --ss-focus: #a99bff; --ss-ring: rgba(169,155,255,.22); box-shadow: none; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .settings-directory .settings-search:focus-within { box-shadow: 0 0 0 3px var(--ss-ring); }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .settings-directory .settings-search input::placeholder { color: var(--ss-hint); }
 .settings-directory .settings-search input { min-width: 0; font-size: 16px; background: transparent; border: 0; outline: none; box-shadow: none; }
 .settings-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.settings-search > button { display: grid; place-items: center; min-width: 36px; min-height: 36px; }
+.settings-search > button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 12px; color: var(--ss-icon, inherit); }
 .personal-menu .settings-directory .personal-section > h3 { margin: 0 2px 10px; font-size: 14px; font-weight: 650; letter-spacing: 0; line-height: 1.5; }
 .settings-directory .personal-group { border-radius: 18px; box-shadow: 0 2px 9px #18201b03; }
 .personal-menu .settings-directory .personal-row { min-height: 70px; padding: 14px 12px; gap: 11px; }

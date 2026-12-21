@@ -308,23 +308,33 @@ test('thẻ tài khoản dùng mẫu 183 (nền vàng chanh của mẫu 142, ả
   const workspace = read('components/editorial-workspace.tsx'), accounts = read('app/accounts.css'), editorial = read('app/quan-tri/noi-dung/editorial.css');
   // App dùng mẫu 183 cho thẻ tài khoản và mẫu 194 cho thẻ xem thử, cùng một kho mẫu.
   assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '183', guest: '194' \} as const;/);
-  // Mẫu 194: thẻ xem thử mẫu 132 (lớp acd132, cùng phần chữ và hai nút) có trình chiếu hai trang dưới chữ Tôi Tự Lập, mỗi trang 5 giây.
-  assert.match(designs, /export const GUEST_SLIDE_MS = 5000;/);
+  // Mẫu 194: thẻ xem thử mẫu 132 (lớp acd132, cùng phần chữ và hai nút) có trình chiếu hai trang dưới chữ Tôi Tự Lập, mỗi trang 4 giây; không có chấm trang.
+  assert.match(designs, /export const GUEST_SLIDE_MS = 4000;/);
+  assert.doesNotMatch(designs + accounts, /acd194-next|acd194-dot/);
   assert.match(designs, /<GuestCard id="194" className=\{cx\('acd2 acd132', className\)\}>[\s\S]*?<div className="acd194-col"><b aria-hidden="true">Tôi Tự Lập<\/b><GuestSlides\/><\/div>[\s\S]*?<Guest2Main data=\{data\}\/>/);
   // Trang đầu là cách đăng nhập: Google, Apple, email, điện thoại (biểu tượng Apple nằm giữa Google và email); trang sau có nhãn Bảo mật dữ liệu.
   assert.match(designs, /const \[slide, setSlide\] = useState\(0\);/);
-  assert.match(designs, /<GoogleG\/><\/span><span className="acd194-way"><Apple size=\{14\} strokeWidth=\{2\.2\}\/><\/span>\s*<span className="acd194-way"><Mail size=\{14\}/);
+  // Biểu tượng Apple tô đặc màu đen, đứng giữa chữ G của Google và biểu tượng email.
+  assert.match(designs, /<GoogleG\/><\/span><span className="acd194-way acd194-apple"><Apple size=\{15\} fill="currentColor" strokeWidth=\{1\.6\}\/><\/span>\s*<span className="acd194-way"><Mail size=\{14\}/);
+  assert.match(accounts, /\.acd194-apple>svg \{ color:#000;/);
   assert.ok(designs.indexOf('Google, Apple, email hoặc điện thoại') < designs.indexOf('Bảo mật dữ liệu'));
   assert.deepEqual([...designs.matchAll(/<span className="acd194-chip"><\w+ size=\{12\} aria-hidden="true"\/>([^<]+)<\/span>/g)].map(m => m[1]), ['Bảo mật dữ liệu', 'Dùng nhiều máy', 'Đồng bộ tự động', 'Lưu ảnh']);
-  // Tự chuyển chỉ khi tab đang hiện; dừng khi rê chuột hoặc chọn nút chấm trang; bấm chấm trang thì thôi tự chuyển; giảm chuyển động thì đứng yên.
-  assert.match(designs, /if \(stopped \|\| held \|\| still\) return;/);
+  // Tự chuyển chỉ khi tab đang hiện; dừng khi rê chuột lên trình chiếu; giảm chuyển động thì vẫn đổi trang nhưng không có hiệu ứng.
+  assert.match(designs, /if \(held\) return;/);
   assert.match(designs, /if \(document\.visibilityState !== 'hidden'\)/);
-  assert.match(designs, /document\.documentElement\.dataset\.reduceMotion === 'true' \|\| !!media\?\.matches/);
-  assert.match(designs, /aria-roledescription="trình chiếu" aria-label="Đăng nhập và lợi ích" aria-live=\{stopped \? 'polite' : 'off'\}/);
-  assert.match(accounts, /\.acd194-next \{[^}]*width:44px; height:44px;/);
+  assert.match(designs, /aria-roledescription="trình chiếu" aria-label="Đăng nhập và lợi ích" aria-live="off"/);
   assert.match(accounts, /@media\(prefers-reduced-motion:reduce\) \{ \.acd194-slide\.is-on\.is-moving,\.acd194-slide\.is-out \{ animation:none; \}/);
   assert.match(accounts, /html\[data-reduce-motion="true"\] :is\(\.acd194-slide\.is-on\.is-moving,\.acd194-slide\.is-out\) \{ animation:none; \}/);
   assert.match(designs, /\{ id: '194', name: 'Dải chanh trình chiếu', note: '[^']+', Member: Member183, Guest: Guest194 \}/);
+  // Ô tìm trong cài đặt: nền trắng như các nhóm, viền xanh xám nhạt, chữ gợi ý 15px; khi gõ có viền và quầng tím; nút xoá đủ 44px; có bản tối.
+  const globals = read('app/globals.css');
+  assert.match(globals, /\.settings-directory \.settings-search \{ --ss-bg: rgba\(255,255,255,\.9\); --ss-line: #dde3ee; --ss-icon: #5f6b85; --ss-hint: #6b7385; --ss-focus: #7c6cf0;/);
+  assert.match(globals, /\.settings-directory \.settings-search input::placeholder \{ color: var\(--ss-hint\); font-size: 15px; opacity: 1; \}/);
+  assert.match(globals, /\.settings-directory \.settings-search:focus-within \{ outline: none; border-color: var\(--ss-focus\); box-shadow: 0 0 0 3px var\(--ss-ring\)/);
+  assert.match(globals, /html\[data-theme="dark"\] \.iphone-shell\) \.settings-directory \.settings-search \{ --ss-bg: rgba\(29,36,48,\.95\);/);
+  // Chữ gợi ý ở chế độ tối phải thắng quy tắc placeholder chung (#707a90 quá mờ trên nền tối của ô).
+  assert.match(globals, /html\[data-theme="dark"\] \.iphone-shell\) \.settings-directory \.settings-search input::placeholder \{ color: var\(--ss-hint\); \}/);
+  assert.match(globals, /\.settings-search > button \{ display: grid; place-items: center; min-width: 44px; min-height: 44px;/);
   // Mẫu 183: dùng chung nền vàng chanh của mẫu 142 (lớp acd142) và phần ruột mẫu 3 có thêm ba biểu tượng trước tên ô.
   assert.match(designs, /return <MemberCard id="183" data=\{data\} className=\{cx\('acd3 acd142', className\)\}><Member3Body data=\{data\} icons\/><\/MemberCard>;/);
   assert.match(designs, /\{ id: '183', name: 'Hào quang', note: '[^']+', Member: Member183, Guest: Guest132 \}/);

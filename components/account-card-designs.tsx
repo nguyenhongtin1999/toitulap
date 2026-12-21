@@ -2,7 +2,7 @@
 // Các mẫu thẻ ở đầu trang Cài đặt và hoạt động: thẻ tài khoản (đã đăng nhập) và thẻ xem thử (chưa đăng nhập).
 // App dùng mẫu ghi trong LIVE_ACCOUNT_CARD. Các mẫu còn lại nằm ở trang Quản trị nội dung, mục Thẻ tài khoản, để dùng lại sau.
 // Kiểu chữ và màu của từng mẫu nằm trong app/accounts.css (lớp acd1, acd2, ...).
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Apple, BadgeCheck, Check, ChevronRight, Clock3, CloudUpload, ImageIcon, KeyRound, LogIn, Mail, MonitorSmartphone, Phone, ShieldCheck, UserRound, UserRoundCog, type LucideIcon } from 'lucide-react';
 
 export type MemberCardData = {
@@ -315,59 +315,41 @@ function Member183({ data, className }: CardProps<MemberCardData>) {
 }
 
 /* Mẫu 194 · Dải chanh trình chiếu: thẻ xem thử mẫu 132 (dùng chung lớp acd132) có trình chiếu dưới chữ Tôi Tự Lập.
-   Trang 1: cách đăng nhập (Google, Apple, email, điện thoại); trang 2: các điều có khi đăng nhập. Mỗi trang 5 giây, chuyển bằng mờ dần và trượt nhẹ.
-   Dừng khi rê chuột lên trình chiếu, khi nút chấm trang đang được chọn, khi tab bị ẩn; bấm chấm trang thì sang trang kia và thôi tự chuyển.
-   Khi máy hoặc app bật giảm chuyển động, trình chiếu đứng yên ở trang 1 (vẫn bấm chấm trang để xem trang 2). */
-export const GUEST_SLIDE_MS = 5000;
+   Trang 1: cách đăng nhập (Google, Apple, email, điện thoại); trang 2: các điều có khi đăng nhập. Mỗi trang 4 giây, chuyển bằng mờ dần và trượt nhẹ.
+   Dừng khi rê chuột lên trình chiếu và khi tab bị ẩn. Khi máy hoặc app bật giảm chuyển động, trang vẫn đổi nhưng đổi ngay, không có hiệu ứng.
+   Biểu tượng Apple là quả táo tô đặc màu đen của bộ biểu tượng lucide, không phải logo của Apple. */
+export const GUEST_SLIDE_MS = 4000;
 function GoogleG() {
   return <svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.03 46.98 31.89 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.78-4.59l-7.97-6.19A23.86 23.86 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>;
 }
 function GuestSlides() {
-  const id = useId();
   const [slide, setSlide] = useState(0);
   const [moved, setMoved] = useState(false); // đã chuyển trang ít nhất một lần: từ đó mới chạy hiệu ứng
-  const [stopped, setStopped] = useState(false); // người dùng tự chuyển trang: thôi tự chuyển
-  const [held, setHeld] = useState(false); // chuột đang đặt lên hoặc nút chấm trang đang được chọn
-  const [still, setStill] = useState(true); // giảm chuyển động: không tự chuyển
+  const [held, setHeld] = useState(false); // chuột đang đặt lên trình chiếu
   useEffect(() => {
-    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    const read = () => setStill(document.documentElement.dataset.reduceMotion === 'true' || !!media?.matches);
-    read();
-    media?.addEventListener?.('change', read);
-    const watch = typeof MutationObserver === 'undefined' ? null : new MutationObserver(read);
-    watch?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion'] });
-    return () => { media?.removeEventListener?.('change', read); watch?.disconnect(); };
-  }, []);
-  useEffect(() => {
-    if (stopped || held || still) return;
+    if (held) return;
     const timer = window.setInterval(() => { if (document.visibilityState !== 'hidden') { setMoved(true); setSlide(s => (s + 1) % 2); } }, GUEST_SLIDE_MS);
     return () => window.clearInterval(timer);
-  }, [stopped, held, still]);
+  }, [held]);
   const state = (i: number) => slide === i ? (moved ? 'is-on is-moving' : 'is-on') : moved ? 'is-out' : undefined;
-  return <>
-    <button type="button" className="acd194-next" aria-controls={id} aria-label={slide === 0 ? 'Xem các điều có khi đăng nhập' : 'Xem cách đăng nhập'}
-      onClick={() => { setStopped(true); setMoved(true); setSlide(s => (s + 1) % 2); }} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-      <span className={cx('acd194-dot', slide === 0 && 'is-on')}/><span className={cx('acd194-dot', slide === 1 && 'is-on')}/>
-    </button>
-    <div className="acd194-slides" id={id} role="group" aria-roledescription="trình chiếu" aria-label="Đăng nhập và lợi ích" aria-live={stopped ? 'polite' : 'off'}
-      onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
-      <div className={cx('acd194-slide', state(0))} role="group" aria-roledescription="trang" aria-label="1 trên 2" aria-hidden={slide !== 0}>
-        <span className="acd194-ways" aria-hidden="true">
-          <span className="acd194-way"><GoogleG/></span><span className="acd194-way"><Apple size={14} strokeWidth={2.2}/></span>
-          <span className="acd194-way"><Mail size={14} strokeWidth={2.2}/></span><span className="acd194-way"><Phone size={14} strokeWidth={2.2}/></span>
-        </span>
-        <span className="acd194-cap">Google, Apple, email hoặc điện thoại</span>
-      </div>
-      <div className={cx('acd194-slide', state(1))} role="group" aria-roledescription="trang" aria-label="2 trên 2" aria-hidden={slide !== 1}>
-        <span className="acd194-chips">
-          <span className="acd194-chip"><ShieldCheck size={12} aria-hidden="true"/>Bảo mật dữ liệu</span>
-          <span className="acd194-chip"><MonitorSmartphone size={12} aria-hidden="true"/>Dùng nhiều máy</span>
-          <span className="acd194-chip"><CloudUpload size={12} aria-hidden="true"/>Đồng bộ tự động</span>
-          <span className="acd194-chip"><ImageIcon size={12} aria-hidden="true"/>Lưu ảnh</span>
-        </span>
-      </div>
+  return <div className="acd194-slides" role="group" aria-roledescription="trình chiếu" aria-label="Đăng nhập và lợi ích" aria-live="off"
+    onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+    <div className={cx('acd194-slide', state(0))} role="group" aria-roledescription="trang" aria-label="1 trên 2" aria-hidden={slide !== 0}>
+      <span className="acd194-ways" aria-hidden="true">
+        <span className="acd194-way"><GoogleG/></span><span className="acd194-way acd194-apple"><Apple size={15} fill="currentColor" strokeWidth={1.6}/></span>
+        <span className="acd194-way"><Mail size={14} strokeWidth={2.2}/></span><span className="acd194-way"><Phone size={14} strokeWidth={2.2}/></span>
+      </span>
+      <span className="acd194-cap">Google, Apple, email hoặc điện thoại</span>
     </div>
-  </>;
+    <div className={cx('acd194-slide', state(1))} role="group" aria-roledescription="trang" aria-label="2 trên 2" aria-hidden={slide !== 1}>
+      <span className="acd194-chips">
+        <span className="acd194-chip"><ShieldCheck size={12} aria-hidden="true"/>Bảo mật dữ liệu</span>
+        <span className="acd194-chip"><MonitorSmartphone size={12} aria-hidden="true"/>Dùng nhiều máy</span>
+        <span className="acd194-chip"><CloudUpload size={12} aria-hidden="true"/>Đồng bộ tự động</span>
+        <span className="acd194-chip"><ImageIcon size={12} aria-hidden="true"/>Lưu ảnh</span>
+      </span>
+    </div>
+  </div>;
 }
 function Guest194({ data, className }: CardProps<GuestCardData>) {
   return <GuestCard id="194" className={cx('acd2 acd132', className)}>
@@ -421,7 +403,7 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '141', name: 'Vàng vừa', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng vừa phải: nhẹ hơn bản gốc nhưng đậm hơn các mẫu vàng nhạt.', Member: Member141, Guest: Guest141 },
   { id: '142', name: 'Thẻ ví vàng chanh', note: 'Thẻ tài khoản cùng nền vàng chanh với thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141. Thẻ xem thử là mẫu 132.', Member: Member142, Guest: Guest132 },
   { id: '183', name: 'Hào quang', note: 'Nền vàng chanh của mẫu 142; ảnh có quầng sáng vàng, nhãn Đã xác minh nền trắng dấu xanh lá, ba biểu tượng màu tím, lam, xanh lá trước tên ô. Thẻ xem thử là mẫu 132.', Member: Member183, Guest: Guest132 },
-  { id: '194', name: 'Dải chanh trình chiếu', note: 'Thẻ xem thử mẫu 132 có trình chiếu dưới chữ Tôi Tự Lập: cách đăng nhập, rồi các điều có khi đăng nhập, đổi sau mỗi 5 giây. Thẻ tài khoản là mẫu 183.', Member: Member183, Guest: Guest194 },
+  { id: '194', name: 'Dải chanh trình chiếu', note: 'Thẻ xem thử mẫu 132 có trình chiếu dưới chữ Tôi Tự Lập: cách đăng nhập, rồi các điều có khi đăng nhập, đổi sau mỗi 4 giây. Thẻ tài khoản là mẫu 183.', Member: Member183, Guest: Guest194 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
 export const LIVE_ACCOUNT_CARD = { member: '183', guest: '194' } as const;

@@ -418,14 +418,11 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { disp
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd183 .acd3-fields { display:flex; flex-wrap:wrap; gap:8px 14px; }
 @media(max-width:359px) { .acd183 .acd3-fields { display:flex; flex-wrap:wrap; gap:8px 14px; } }
 /* Mẫu 194 · Dải chanh trình chiếu: thẻ xem thử mẫu 132 (lớp acd132) có trình chiếu dưới chữ Tôi Tự Lập.
-   Trang 1: cách đăng nhập; trang 2: các điều có khi đăng nhập. Trang mới hiện lên bằng mờ dần và trượt lên nhẹ; giảm chuyển động thì đổi ngay. */
-.acd194 { --a194-ink:#1f2205; --a194-sub:#4a4d0e; --a194-accent:#17784f; --a194-chip:#ffffffb8; --a194-chip-line:#ffffffe6; --a194-dot:#1f220540; --a194-dot-on:#1f2205cc; }
+   Trang 1: cách đăng nhập; trang 2: các điều có khi đăng nhập, mỗi trang 4 giây. Trang mới hiện lên bằng mờ dần và trượt lên nhẹ; giảm chuyển động thì đổi ngay. */
+.acd194 { --a194-ink:#1f2205; --a194-sub:#4a4d0e; --a194-accent:#17784f; --a194-chip:#ffffffb8; --a194-chip-line:#ffffffe6; }
 .acd2.acd194 .acd2-band { height:auto; min-height:104px; }
 .acd194-col { position:relative; z-index:1; display:flex; flex-direction:column; width:min(246px,calc(100% - 106px)); padding-bottom:10px; }
 .acd194-col>b { font-size:14px; font-weight:760; line-height:32px; }
-.acd194-next { position:absolute; top:-6px; right:-10px; display:flex; align-items:center; justify-content:center; gap:5px; width:44px; height:44px; padding:0; border:0; border-radius:12px; background:transparent; cursor:pointer; }
-.acd194-dot { width:6px; height:6px; border-radius:999px; background:var(--a194-dot); transition:width .3s ease,background-color .3s ease; }
-.acd194-dot.is-on { width:16px; background:var(--a194-dot-on); }
 .acd194-slides { display:grid; align-items:center; }
 .acd194-slide { grid-area:1/1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; min-width:0; opacity:0; visibility:hidden; }
 .acd194-slide.is-on { opacity:1; visibility:visible; }
@@ -435,13 +432,13 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd183 .acd3-fields
 @keyframes acd194-out { from { opacity:1; visibility:visible; transform:none; } to { opacity:0; visibility:hidden; transform:translateY(-7px); } }
 .acd194-ways { display:flex; gap:6px; }
 .acd194-way { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:#fff; box-shadow:0 1px 3px #8a6a1226; color:#111318; }
+.acd194-apple>svg { color:#000; margin-top:-1px; }
 .acd194-cap { color:var(--a194-sub); font-size:12.5px; font-weight:600; line-height:1.35; }
 .acd194-chips { display:flex; flex-wrap:wrap; gap:5px 4px; }
 .acd194-chip { display:inline-flex; align-items:center; gap:4px; min-height:22px; padding:0 6px; border-radius:999px; background:var(--a194-chip); box-shadow:inset 0 0 0 1px var(--a194-chip-line); color:var(--a194-ink); font-size:11.5px; font-weight:650; white-space:nowrap; }
 .acd194-chip>svg { flex:none; color:var(--a194-accent); }
-@media(prefers-reduced-motion:reduce) { .acd194-slide.is-on.is-moving,.acd194-slide.is-out { animation:none; } .acd194-dot { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .acd194-slide.is-on.is-moving,.acd194-slide.is-out { animation:none; } }
 html[data-reduce-motion="true"] :is(.acd194-slide.is-on.is-moving,.acd194-slide.is-out) { animation:none; }
-html[data-reduce-motion="true"] .acd194-dot { transition:none; }
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
 .acd47 { --a47-ink:#111318; --a47-surface:var(--personal-surface,#ffffffc2); --a47-line:var(--personal-line,#212d2917); --a47-soft:var(--personal-soft,#edefeccc); --a47-muted:var(--personal-muted,#646b68);
   --a47-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); --a47-fill:#fff; --a47-hair:#21302a14; --a47-label:#555c6b; --a47-tag:#46397f; --a47-tag-bg:#f3f0fd;
@@ -557,7 +554,7 @@ html[data-reduce-motion="true"] .acd194-dot { transition:none; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183 .acd3-ic-sync { color:#166534; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-saving,.sync-pending) .acd3-ic-sync { color:#5c4100; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-error,.sync-conflict) .acd3-ic-sync { color:#7f1d1d; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd194 { --a194-ink:#1d1f04; --a194-sub:#3a3c08; --a194-accent:#0f5c3c; --a194-chip:#ffffffb3; --a194-chip-line:#ffffffcc; --a194-dot:#1d1f044d; --a194-dot-on:#1d1f04d9; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd194 { --a194-ink:#1d1f04; --a194-sub:#3a3c08; --a194-accent:#0f5c3c; --a194-chip:#ffffffb3; --a194-chip-line:#ffffffcc; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd2-band { color:#1f1803;
   background:linear-gradient(112deg,#fff0 36%,#ffffff2b 36.5%,#ffffff2b 43%,#fff0 43.5%),linear-gradient(112deg,#f3da74 0%,#e8c85b 55%,#dbb547 100%); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 { --a47-ink:#f4f6ff; --a47-surface:var(--personal-surface,#191f27e6); --a47-line:var(--personal-line,#cddcd71a); --a47-soft:var(--personal-soft,#252e35); --a47-muted:var(--personal-muted,#a6b2b2);
