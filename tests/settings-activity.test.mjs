@@ -303,15 +303,20 @@ test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xu�
   assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
 });
 
-test('thẻ tài khoản và thẻ xem thử dùng mẫu 43 (kính nổi trên nền màu loang); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
+test('thẻ tài khoản dùng mẫu 113 (kính viền loang), thẻ xem thử dùng mẫu 43 (kính nổi trên nền màu loang); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 113 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
   const provider = read('components/account-provider.tsx'), designs = read('components/account-card-designs.tsx'), library = read('components/account-card-library.tsx');
   const workspace = read('components/editorial-workspace.tsx'), accounts = read('app/accounts.css'), editorial = read('app/quan-tri/noi-dung/editorial.css');
-  // App dùng mẫu 43 cho cả hai thẻ qua cùng một kho mẫu.
-  assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '43', guest: '43' \} as const;/);
+  // App dùng mẫu 113 cho thẻ tài khoản và mẫu 43 cho thẻ xem thử, cùng một kho mẫu.
+  assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '113', guest: '43' \} as const;/);
+  // Mẫu 113 là mẫu 43 thêm viền chuyển màu cho tấm kính: dùng chung phần ruột và lớp acd43.
+  assert.match(designs, /return <MemberCard id="113" data=\{data\} className=\{cx\('acd43', className\)\}><Member43Body data=\{data\}\/><\/MemberCard>;/);
+  assert.match(accounts, /\.acd113 \{ --a113-ring:conic-gradient\(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff\); \}/);
+  assert.match(accounts, /\.acd113 \.acd43-glass \{ position:relative; border-color:transparent; \}/);
+  assert.match(accounts, /\.acl-stage\[data-theme=dark\]\) \.acd113 \{ --a113-ring:conic-gradient\(from 210deg,#9c86ff,#5cc79a,#e8b93c,#e08a5c,#9c86ff\); \}/);
   assert.match(provider, /return <LiveMemberCard className="account-summary" data=\{\{name:displayName,contact,provider,savedAt,savedClock,status:a\.status,syncTitle:sync\.title,syncDetail:sync\.detail,SyncIcon:sync\.Icon,/);
   assert.match(provider, /return <LiveGuestCard className="account-summary" data=\{\{onLogin:\(\)=>void a\.navigate\('login'\),onRegister:\(\)=>void a\.navigate\('register'\)\}\}\/>;/);
   assert.deepEqual([...designs.matchAll(/\{ id: '(\d+)', name: '([^']+)'/g)].map(m => m[1] + ' ' + m[2]),
-    ['1 Nắng góc', '2 Dải nắng', '3 Thẻ ví', '4 Gọn như Cài đặt', '5 Ba ô thông tin', '10 Hồ sơ ở giữa', '41 Thẻ ví loang tinh chỉnh', '43 Kính nổi', '47 Viền loang']);
+    ['1 Nắng góc', '2 Dải nắng', '3 Thẻ ví', '4 Gọn như Cài đặt', '5 Ba ô thông tin', '10 Hồ sơ ở giữa', '41 Thẻ ví loang tinh chỉnh', '43 Kính nổi', '47 Viền loang', '113 Kính viền loang']);
   // Thẻ xem thử mẫu 43: nhãn Chưa đăng nhập trên nền loang, Cò Vàng và lời mời đăng nhập trong tấm kính; nút Đăng nhập vàng chữ màu mực.
   assert.match(designs, /<div className="acd43-head"><span className="acd43-brand">Tôi Tự Lập<\/span><span className="acd43-tag">Chưa đăng nhập<\/span><\/div>\s*<div className="acd43-glass">/);
   assert.match(designs, /<img className="acd43-mascot" src="\/co-vang-head-v1\.webp" alt="" width=\{54\} height=\{54\}/);

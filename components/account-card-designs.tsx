@@ -209,9 +209,10 @@ function Guest41({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/* Mẫu 43 · Kính nổi: tấm kính mờ nổi trên nền màu loang, chứa tên và ba ô thông tin */
-function Member43({ data, className }: CardProps<MemberCardData>) {
-  return <MemberCard id="43" data={data} className={className}>
+/* Mẫu 43 · Kính nổi: tấm kính mờ nổi trên nền màu loang, chứa tên và ba ô thông tin.
+   Mẫu 113 dùng đúng phần ruột này (lớp acd43) và chỉ đổi viền tấm kính. */
+function Member43Body({ data }: { data: MemberCardData }) {
+  return <>
     <div className="acd43-head"><span className="acd43-brand">Tôi Tự Lập</span><span className="acd43-tags">{data.admin && <span className="acd43-tag">Admin</span>}<span className="acd43-tag"><BadgeCheck size={15} aria-hidden="true"/>Đã xác minh</span></span></div>
     <div className="acd43-glass">
       <div className="acd43-id"><Avatar data={data} className="acd43-av"/><div><strong className="acd-ell">{data.name}</strong><span className="acd-ell" title={data.contact}>{data.contact}</span></div></div>
@@ -219,10 +220,10 @@ function Member43({ data, className }: CardProps<MemberCardData>) {
     </div>
     <SyncDetail data={data}/>
     <button type="button" className="acd43-manage" onClick={data.onManage}><span>Quản lý tài khoản</span><ChevronRight size={18} aria-hidden="true"/></button>
-  </MemberCard>;
+  </>;
 }
-function Guest43({ data, className }: CardProps<GuestCardData>) {
-  return <GuestCard id="43" className={className}>
+function Guest43Body({ data }: { data: GuestCardData }) {
+  return <>
     <div className="acd43-head"><span className="acd43-brand">Tôi Tự Lập</span><span className="acd43-tag">Chưa đăng nhập</span></div>
     <div className="acd43-glass">
       <div className="acd43-id">
@@ -231,7 +232,21 @@ function Guest43({ data, className }: CardProps<GuestCardData>) {
         <div><strong>{GUEST_TITLE}</strong><p>{GUEST_TEXT}</p></div></div>
     </div>
     <div className="acd-pair"><Login data={data}/><Register data={data}/></div>
-  </GuestCard>;
+  </>;
+}
+function Member43({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="43" data={data} className={className}><Member43Body data={data}/></MemberCard>;
+}
+function Guest43({ data, className }: CardProps<GuestCardData>) {
+  return <GuestCard id="43" className={className}><Guest43Body data={data}/></GuestCard>;
+}
+
+/* Mẫu 113 · Kính viền loang: bố cục mẫu 43, viền tấm kính chuyển màu tím nhạt, bạc hà, vàng, đào như mẫu 47 */
+function Member113({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="113" data={data} className={cx('acd43', className)}><Member43Body data={data}/></MemberCard>;
+}
+function Guest113({ data, className }: CardProps<GuestCardData>) {
+  return <GuestCard id="113" className={cx('acd43', className)}><Guest43Body data={data}/></GuestCard>;
 }
 
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; vòng màu quanh ảnh */
@@ -259,7 +274,7 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu). */
+/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 113 (kính viền loang). */
 export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '1', name: 'Nắng góc', note: 'Thẻ trắng, góc phải ánh vàng, ảnh đại diện viền vàng. Gần thẻ cũ nhất.', Member: Member1, Guest: Guest1 },
   { id: '2', name: 'Dải nắng', note: 'Dải vàng trên đầu thẻ, ảnh đại diện nằm đè lên dải. Khách thấy Cò Vàng ló sau dải.', Member: Member2, Guest: Guest2 },
@@ -270,9 +285,10 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '41', name: 'Thẻ ví loang tinh chỉnh', note: 'Thẻ ví trên nền màu loang tím nhạt, bạc hà, vàng nhạt; ảnh viền trắng, ba ô thông tin trong một dải kính trắng.', Member: Member41, Guest: Guest41 },
   { id: '43', name: 'Kính nổi', note: 'Tấm kính mờ nổi trên nền màu loang tím nhạt, bạc hà, vàng nhạt; tên và ba ô thông tin nằm trong tấm kính.', Member: Member43, Guest: Guest43 },
   { id: '47', name: 'Viền loang', note: 'Thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông.', Member: Member47, Guest: Guest47 },
+  { id: '113', name: 'Kính viền loang', note: 'Như mẫu 43, nhưng viền tấm kính là đường chuyển màu tím nhạt, bạc hà, vàng, đào như mẫu 47.', Member: Member113, Guest: Guest113 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
-export const LIVE_ACCOUNT_CARD = { member: '43', guest: '43' } as const;
+export const LIVE_ACCOUNT_CARD = { member: '113', guest: '43' } as const;
 const byId = (id: string) => ACCOUNT_CARD_DESIGNS.find(design => design.id === id) ?? ACCOUNT_CARD_DESIGNS[2];
 export const LiveMemberCard = byId(LIVE_ACCOUNT_CARD.member).Member;
 export const LiveGuestCard = byId(LIVE_ACCOUNT_CARD.guest).Guest;

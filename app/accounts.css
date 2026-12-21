@@ -364,6 +364,11 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { disp
 .acd43 .acd-btn { min-height:48px; padding:0 14px; border-radius:13px; font-size:15px; font-weight:650; }
 .acd43 .acd-sun { box-shadow:inset 0 1px 0 #ffffffa6,inset 0 -2px 0 #96640026,0 4px 12px #ebaa0033; }
 .acd43 .acd-ghost { background:var(--a43-soft); border-color:var(--a43-soft-line); color:var(--a43-ink); box-shadow:0 1px 2px #18201b0a; }
+/* Mẫu 113 · Kính viền loang: dùng lại toàn bộ mẫu 43 (lớp acd43); viền tấm kính chuyển màu tím nhạt, bạc hà, vàng, đào như mẫu 47 */
+.acd113 { --a113-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); }
+.acd113 .acd43-glass { position:relative; border-color:transparent; }
+.acd113 .acd43-glass::before { content:''; position:absolute; inset:-1px; padding:1.5px; border-radius:inherit; background:var(--a113-ring); pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
 .acd47 { --a47-ink:#111318; --a47-surface:var(--personal-surface,#ffffffc2); --a47-line:var(--personal-line,#212d2917); --a47-soft:var(--personal-soft,#edefeccc); --a47-muted:var(--personal-muted,#646b68);
   --a47-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); --a47-fill:#fff; --a47-hair:#21302a14; --a47-label:#555c6b; --a47-tag:#46397f; --a47-tag-bg:#f3f0fd;
@@ -442,6 +447,7 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { disp
   --a43-soft:#ffffff14; --a43-soft-line:#ffffff26; --a43-press:#ffffff0f; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd43 .acd-sun { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 4px 14px #ffc8281c; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd43 .acd-ghost { background:var(--a43-soft); border-color:var(--a43-soft-line); box-shadow:none; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd113 { --a113-ring:conic-gradient(from 210deg,#9c86ff,#5cc79a,#e8b93c,#e08a5c,#9c86ff); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 { --a47-ink:#f4f6ff; --a47-surface:var(--personal-surface,#191f27e6); --a47-line:var(--personal-line,#cddcd71a); --a47-soft:var(--personal-soft,#252e35); --a47-muted:var(--personal-muted,#a6b2b2);
   --a47-ring:conic-gradient(from 210deg,#9c86ff,#5cc79a,#e8b93c,#e08a5c,#9c86ff); --a47-fill:#20272f; --a47-hair:#ffffff14; --a47-label:#aab3c3; --a47-tag:#dcd2ff; --a47-tag-bg:#ffffff12; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 .acd-sun { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 4px 14px #ffc8281c; }
