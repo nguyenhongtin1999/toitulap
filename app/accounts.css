@@ -344,11 +344,15 @@
 .acd43-id { display:flex; align-items:center; gap:12px; min-width:0; }
 .acd43-id>div { min-width:0; flex:1; }
 .acd43-av { width:54px; height:54px; font-size:18px; }
+.acd43-av:has(img) { background:#cfe7f5; }
 .acd43-mascot { display:block; flex:none; width:54px; height:54px; border-radius:50%; }
 .acd43-id strong { display:block; font-size:19px; font-weight:650; letter-spacing:-.02em; line-height:1.25; }
 .acd43-id>div>span { margin-top:2px; color:var(--a43-muted); font-size:13.5px; line-height:1.35; }
 .acd43-id p { margin-top:4px; color:var(--a43-muted); font-size:13.5px; line-height:1.45; }
-.acd43-fields { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--a43-hair); }
+.acd43-fields { display:grid; grid-template-columns:auto auto auto; justify-content:space-between; gap:8px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--a43-hair); }
+/* Chữ Lớn, Rất lớn hoặc màn rất hẹp: ba ô tự xuống dòng cả ô thay vì cắt chữ. */
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { display:flex; flex-wrap:wrap; gap:8px 14px; }
+@media(max-width:359px) { .acd43-fields { display:flex; flex-wrap:wrap; gap:8px 14px; } }
 .acd43-fields dt { color:var(--a43-label); font-size:12px; font-weight:600; line-height:1.35; }
 .acd43-fields dd { margin:2px 0 0; font-size:14px; font-weight:650; line-height:1.3; }
 .acd43 .acd-detail { margin:10px 8px 0; color:var(--a43-sub); }
@@ -356,8 +360,8 @@
 .acd43-manage>svg { flex:none; color:var(--a43-muted); opacity:.75; }
 @media(hover:hover) { .acd43-manage:hover { background:var(--a43-press); } }
 .acd43-manage:active { background:var(--a43-press); }
-.acd43 .acd-pair { margin-top:12px; }
-.acd43 .acd-btn { min-height:48px; border-radius:13px; font-size:15px; font-weight:650; }
+.acd43 .acd-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.acd43 .acd-btn { min-height:48px; padding:0 14px; border-radius:13px; font-size:15px; font-weight:650; }
 .acd43 .acd-sun { box-shadow:inset 0 1px 0 #ffffffa6,inset 0 -2px 0 #96640026,0 4px 12px #ebaa0033; }
 .acd43 .acd-ghost { background:var(--a43-soft); border-color:var(--a43-soft-line); color:var(--a43-ink); box-shadow:0 1px 2px #18201b0a; }
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
