@@ -314,12 +314,6 @@ function Member183({ data, className }: CardProps<MemberCardData>) {
   return <MemberCard id="183" data={data} className={cx('acd3 acd142', className)}><Member3Body data={data} icons/></MemberCard>;
 }
 
-/* Mẫu 241 · Trắng kính mờ: bố cục mẫu 183 (ba biểu tượng trước tên ô) trên nền trắng như kính mờ, ánh tím ở góc trên và ánh xanh ở góc dưới,
-   viền trong sáng như mép kính; nhãn Đã xác minh nền than dấu xanh lá; ảnh viền trắng có quầng tím nhạt; mũi tên tím. Thẻ xem thử là mẫu 194 */
-function Member241({ data, className }: CardProps<MemberCardData>) {
-  return <MemberCard id="241" data={data} className={cx('acd3', className)}><Member3Body data={data} icons/></MemberCard>;
-}
-
 /* Mẫu 194 · Dải chanh trình chiếu: thẻ xem thử mẫu 132 (dùng chung lớp acd132) có trình chiếu dưới chữ Tôi Tự Lập.
    Trang 1: cách đăng nhập (Google, Apple, email, điện thoại); trang 2: các điều có khi đăng nhập. Mỗi trang 4 giây, chuyển bằng mờ dần và trượt nhẹ.
    Dừng khi rê chuột lên trình chiếu và khi tab bị ẩn. Khi máy hoặc app bật giảm chuyển động, trang vẫn đổi nhưng đổi ngay, không có hiệu ứng.
@@ -399,7 +393,7 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132, 141 và 142 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn), mẫu 183 (mẫu 142 với quầng sáng và biểu tượng màu), mẫu 194 (thẻ xem thử mẫu 132 có trình chiếu), mẫu 241 (thẻ tài khoản trắng kính mờ). */
+/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132, 141 và 142 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn), mẫu 183 (mẫu 142 với quầng sáng và biểu tượng màu), mẫu 194 (thẻ xem thử mẫu 132 có trình chiếu). */
 export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '1', name: 'Nắng góc', note: 'Thẻ trắng, góc phải ánh vàng, ảnh đại diện viền vàng. Gần thẻ cũ nhất.', Member: Member1, Guest: Guest1 },
   { id: '2', name: 'Dải nắng', note: 'Dải vàng trên đầu thẻ, ảnh đại diện nằm đè lên dải. Khách thấy Cò Vàng ló sau dải.', Member: Member2, Guest: Guest2 },
@@ -417,10 +411,9 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '142', name: 'Thẻ ví vàng chanh', note: 'Thẻ tài khoản cùng nền vàng chanh với thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141. Thẻ xem thử là mẫu 132.', Member: Member142, Guest: Guest132 },
   { id: '183', name: 'Hào quang', note: 'Nền vàng chanh của mẫu 142; ảnh có quầng sáng vàng, nhãn Đã xác minh nền trắng dấu xanh lá, ba biểu tượng màu tím, lam, xanh lá trước tên ô. Thẻ xem thử là mẫu 132.', Member: Member183, Guest: Guest132 },
   { id: '194', name: 'Dải chanh trình chiếu', note: 'Thẻ xem thử mẫu 132 có trình chiếu dưới chữ Tôi Tự Lập: cách đăng nhập, rồi các điều có khi đăng nhập, đổi sau mỗi 4 giây. Thẻ tài khoản là mẫu 183.', Member: Member183, Guest: Guest194 },
-  { id: '241', name: 'Trắng kính mờ', note: 'Thẻ trắng như kính mờ, ánh tím ở góc trên và ánh xanh ở góc dưới; nhãn Đã xác minh nền than, ảnh có quầng tím nhạt, ba biểu tượng màu trước tên ô. Thẻ xem thử là mẫu 194.', Member: Member241, Guest: Guest194 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
-export const LIVE_ACCOUNT_CARD = { member: '241', guest: '194' } as const;
+export const LIVE_ACCOUNT_CARD = { member: '183', guest: '194' } as const;
 const byId = (id: string) => ACCOUNT_CARD_DESIGNS.find(design => design.id === id) ?? ACCOUNT_CARD_DESIGNS[2];
 export const LiveMemberCard = byId(LIVE_ACCOUNT_CARD.member).Member;
 export const LiveGuestCard = byId(LIVE_ACCOUNT_CARD.guest).Guest;
