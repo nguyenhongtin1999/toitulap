@@ -178,7 +178,7 @@
 .acd.sync-saving,.acd.sync-pending { --sync-color:#87631e; --sync-bg:#fff1d6; }
 .acd.sync-error,.acd.sync-conflict { --sync-color:#9b454d; --sync-bg:#fff0ed; }
 .acd :focus-visible { outline:3px solid #e0a400; outline-offset:2px; }
-.acd :is(.acd1-manage,.acd3-manage,.acd4-main,.acd41-manage):focus-visible { outline-offset:-3px; }
+.acd :is(.acd1-manage,.acd3-manage,.acd4-main,.acd41-manage,.acd47-manage):focus-visible { outline-offset:-3px; }
 /* Mẫu 1 · Nắng góc */
 .acd1 { padding:18px 18px 0; border:1px solid #f0e7c9; border-radius:22px; background:radial-gradient(110% 85% at 100% 0%,#ffd51e52 0%,#ffd51e00 58%),linear-gradient(165deg,#fff 45%,#fffbee 100%); box-shadow:0 10px 28px #7a56001a,inset 0 1px 0 #fff; }
 .acd1.is-guest { padding-bottom:18px; }
@@ -330,6 +330,36 @@
 .acd41 .acd-btn { min-height:48px; border-radius:13px; font-size:15px; font-weight:650; }
 .acd41 .acd-sun { box-shadow:inset 0 1px 0 #ffffffa6,inset 0 -2px 0 #96640026,0 4px 12px #ebaa0033; }
 .acd41 .acd-ghost { background:var(--a41-soft); border-color:var(--a41-line); color:var(--a41-ink); box-shadow:none; }
+/* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
+.acd47 { --a47-ink:#111318; --a47-surface:var(--personal-surface,#ffffffc2); --a47-line:var(--personal-line,#212d2917); --a47-soft:var(--personal-soft,#edefeccc); --a47-muted:var(--personal-muted,#646b68);
+  --a47-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); --a47-fill:#fff; --a47-hair:#21302a14; --a47-label:#555c6b; --a47-tag:#46397f; --a47-tag-bg:#f3f0fd;
+  padding:7px; border:1px solid var(--a47-line); border-radius:20px; background:var(--a47-surface); box-shadow:0 2px 9px #18201b05; color:var(--a47-ink); }
+.acd47-pass { position:relative; padding:15px 16px 13px; border:2px solid transparent; border-radius:15px; background:linear-gradient(var(--a47-fill),var(--a47-fill)) padding-box,var(--a47-ring) border-box; }
+.acd47-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.acd47-brand { font-size:15px; font-weight:750; letter-spacing:-.01em; white-space:nowrap; }
+.acd47-tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.acd47-tag { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 10px; border-radius:999px; background:var(--a47-tag-bg); color:var(--a47-tag); font-size:12.5px; font-weight:650; white-space:nowrap; }
+.acd47-id { display:flex; align-items:center; gap:12px; min-width:0; margin-top:15px; }
+.acd47-id>div { min-width:0; flex:1; }
+.acd47-ring { display:block; flex:none; padding:2.5px; border-radius:50%; background:var(--a47-ring); }
+.acd47-ring>* { border:2.5px solid var(--a47-fill); }
+.acd47-av { width:50px; height:50px; font-size:17px; }
+.acd47-mascot { display:block; width:50px; height:50px; border-radius:50%; }
+.acd47-id strong { display:block; font-size:19px; font-weight:650; letter-spacing:-.02em; line-height:1.25; }
+.acd47-id>div>span { margin-top:2px; color:var(--a47-muted); font-size:13.5px; line-height:1.35; }
+.acd47-id p { margin-top:4px; color:var(--a47-muted); font-size:13.5px; line-height:1.45; }
+.acd47-fields { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; margin:15px 0 0; padding-top:12px; border-top:1px solid var(--a47-hair); }
+.acd47-fields dt { color:var(--a47-label); font-size:12px; font-weight:600; line-height:1.35; }
+.acd47-fields dd { margin:2px 0 0; font-size:14px; font-weight:650; line-height:1.3; }
+.acd47 .acd-detail { margin:10px 10px 2px; color:var(--a47-muted); }
+.acd47-manage { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:50px; margin-top:3px; padding:0 10px 0 12px; border:0; border-radius:12px; background:transparent; color:var(--a47-ink); font-size:15px; font-weight:600; text-align:left; }
+.acd47-manage>svg { flex:none; color:var(--a47-muted); opacity:.75; }
+@media(hover:hover) { .acd47-manage:hover { background:var(--a47-soft); } }
+.acd47-manage:active { background:var(--a47-soft); }
+.acd47 .acd-pair { padding:9px 3px 3px; }
+.acd47 .acd-btn { min-height:48px; border-radius:13px; font-size:15px; font-weight:650; }
+.acd47 .acd-sun { box-shadow:inset 0 1px 0 #ffffffa6,inset 0 -2px 0 #96640026,0 4px 12px #ebaa0033; }
+.acd47 .acd-ghost { background:var(--a47-soft); border-color:var(--a47-line); color:var(--a47-ink); box-shadow:none; }
 .account-sync-notice { position:fixed; z-index:1000; bottom:20px; left:50%; transform:translateX(-50%); display:flex; gap:10px; background:#fff7e9; border:1px solid #ddbf8a; box-shadow:0 12px 40px #19213530; border-radius:20px; padding:17px; width:min(440px,calc(100% - 28px)); color:#65471b; }
 .account-sync-notice>svg { flex-shrink:0; margin-top:2px; }
 .account-sync-notice strong { font-size:.9375rem; }
@@ -372,6 +402,10 @@
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd41-av { border-color:#ffffff38; box-shadow:none; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd41 .acd-sun { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 4px 14px #ffc8281c; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd41 .acd-ghost { background:var(--a41-soft); border-color:var(--a41-line); }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 { --a47-ink:#f4f6ff; --a47-surface:var(--personal-surface,#191f27e6); --a47-line:var(--personal-line,#cddcd71a); --a47-soft:var(--personal-soft,#252e35); --a47-muted:var(--personal-muted,#a6b2b2);
+  --a47-ring:conic-gradient(from 210deg,#9c86ff,#5cc79a,#e8b93c,#e08a5c,#9c86ff); --a47-fill:#20272f; --a47-hair:#ffffff14; --a47-label:#aab3c3; --a47-tag:#dcd2ff; --a47-tag-bg:#ffffff12; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 .acd-sun { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 4px 14px #ffc8281c; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 .acd-ghost { background:var(--a47-soft); border-color:var(--a47-line); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-service-notice { background:#332b1c; border-color:#56472b; color:#e7c584; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.account-success,.auth-verified-contact) { background:#1b352c; border-color:#345744; color:#9dd6b8; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-inline-error { background:#382432; border-color:#62404e; color:#f1b8c5; }
