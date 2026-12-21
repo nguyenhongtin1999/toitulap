@@ -398,6 +398,9 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { disp
   background:radial-gradient(circle at 90% -10%,#ffffff80 0 22%,#fff0 22.5%),radial-gradient(circle at 106% 34%,#ffffff42 0 30%,#fff0 30.5%),linear-gradient(135deg,#fff0ad 0%,#ffe68c 50%,#ffdb68 100%); }
 .acd141.acd2 { box-shadow:0 10px 26px #b082001a; }
 .acd141 .acd2-band { background:linear-gradient(112deg,#fff0 36%,#ffffff57 36.5%,#ffffff57 43%,#fff0 43.5%),linear-gradient(112deg,#fff0ad 0%,#ffe68c 55%,#ffdb68 100%); }
+/* Mẫu 142 · Thẻ ví vàng chanh: thẻ tài khoản mẫu 141 với đúng nền vàng chanh của thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141 */
+.acd142 .acd3-pass { box-shadow:inset 0 1px 0 #ffffffb3,0 6px 16px #c8b4001f;
+  background:radial-gradient(circle at 90% -10%,#ffffff80 0 22%,#fff0 22.5%),radial-gradient(circle at 106% 34%,#ffffff42 0 30%,#fff0 30.5%),linear-gradient(112deg,#fffacc 0%,#fdf3a6 55%,#f8ec86 100%); }
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
 .acd47 { --a47-ink:#111318; --a47-surface:var(--personal-surface,#ffffffc2); --a47-line:var(--personal-line,#212d2917); --a47-soft:var(--personal-soft,#edefeccc); --a47-muted:var(--personal-muted,#646b68);
   --a47-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); --a47-fill:#fff; --a47-hair:#21302a14; --a47-label:#555c6b; --a47-tag:#46397f; --a47-tag-bg:#f3f0fd;
@@ -494,11 +497,13 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd43-fields { disp
   background:linear-gradient(112deg,#fff0 36%,#ffffff2b 36.5%,#ffffff2b 43%,#fff0 43.5%),linear-gradient(135deg,#eedd70 0%,#e3cf5a 55%,#d6bf48 100%); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd3-pass { color:#1f1803; box-shadow:inset 0 1px 0 #ffffff4d,0 8px 20px #00000040;
   background:radial-gradient(circle at 90% -10%,#ffffff33 0 22%,#fff0 22.5%),radial-gradient(circle at 106% 34%,#ffffff1a 0 30%,#fff0 30.5%),linear-gradient(135deg,#f3da74 0%,#e8c85b 50%,#dbb547 100%); }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd3-tag { background:#ffffff4d; color:#2a2104; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd3-av { border-color:#fff6d6; box-shadow:0 3px 9px #00000033; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd3-id>div>span { color:#3d3008; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd3-fields { border-top-color:#3d300833; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd3-fields dt { color:#3d3008; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd142 .acd3-pass { color:#1f1803; box-shadow:inset 0 1px 0 #ffffff4d,0 8px 20px #00000040;
+  background:radial-gradient(circle at 90% -10%,#ffffff33 0 22%,#fff0 22.5%),radial-gradient(circle at 106% 34%,#ffffff1a 0 30%,#fff0 30.5%),linear-gradient(135deg,#eedd70 0%,#e3cf5a 55%,#d6bf48 100%); }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-tag { background:#ffffff4d; color:#2a2104; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-av { border-color:#fff6d6; box-shadow:0 3px 9px #00000033; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-id>div>span { color:#3d3008; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-fields { border-top-color:#3d300833; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) :is(.acd141,.acd142) .acd3-fields dt { color:#3d3008; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd2-band { color:#1f1803;
   background:linear-gradient(112deg,#fff0 36%,#ffffff2b 36.5%,#ffffff2b 43%,#fff0 43.5%),linear-gradient(112deg,#f3da74 0%,#e8c85b 55%,#dbb547 100%); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 { --a47-ink:#f4f6ff; --a47-surface:var(--personal-surface,#191f27e6); --a47-line:var(--personal-line,#cddcd71a); --a47-soft:var(--personal-soft,#252e35); --a47-muted:var(--personal-muted,#a6b2b2);

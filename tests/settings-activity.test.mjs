@@ -303,11 +303,18 @@ test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xu�
   assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
 });
 
-test('thẻ tài khoản dùng mẫu 141 (vàng vừa, bố cục mẫu 3), thẻ xem thử dùng mẫu 132 (vàng chanh, bố cục mẫu 2); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
+test('thẻ tài khoản dùng mẫu 142 (cùng nền vàng chanh với thẻ xem thử), thẻ xem thử dùng mẫu 132 (vàng chanh, bố cục mẫu 2); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141, 142 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
   const provider = read('components/account-provider.tsx'), designs = read('components/account-card-designs.tsx'), library = read('components/account-card-library.tsx');
   const workspace = read('components/editorial-workspace.tsx'), accounts = read('app/accounts.css'), editorial = read('app/quan-tri/noi-dung/editorial.css');
-  // App dùng mẫu 141 cho thẻ tài khoản và mẫu 132 cho thẻ xem thử, cùng một kho mẫu.
-  assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '141', guest: '132' \} as const;/);
+  // App dùng mẫu 142 cho thẻ tài khoản và mẫu 132 cho thẻ xem thử, cùng một kho mẫu.
+  assert.match(designs, /export const LIVE_ACCOUNT_CARD = \{ member: '142', guest: '132' \} as const;/);
+  // Mẫu 142: thẻ tài khoản mẫu 141 với đúng nền vàng chanh của dải thẻ xem thử mẫu 132 (cùng màu, cùng hướng), ở cả giao diện sáng và tối.
+  assert.match(designs, /return <MemberCard id="142" data=\{data\} className=\{cx\('acd3', className\)\}><Member3Body data=\{data\}\/><\/MemberCard>;/);
+  assert.match(designs, /\{ id: '142', name: 'Thẻ ví vàng chanh', note: '[^']+', Member: Member142, Guest: Guest132 \}/);
+  const bandLight = accounts.match(/\.acd132 \.acd2-band \{[^}]*?(linear-gradient\(112deg,#fffacc[^)]*\)); \}/)[1];
+  const bandDark = accounts.match(/\.acd132 \.acd2-band \{ color:#1d1f04;\s*background:[^}]*?(linear-gradient\(135deg,#eedd70[^)]*\)); \}/)[1];
+  assert.equal(accounts.match(/\.acd142 \.acd3-pass \{ box-shadow:[^;]+;\s*background:[^}]*?(linear-gradient\(112deg,[^)]*\)); \}/)[1], bandLight);
+  assert.equal(accounts.match(/\.acd142 \.acd3-pass \{ color:#1f1803;[^}]*?(linear-gradient\(135deg,[^)]*\)); \}/)[1], bandDark);
   // Mẫu 132 và 141 dùng lại đúng phần ruột của mẫu 3 (thẻ ví) và mẫu 2 (dải có Cò Vàng); chỉ khác màu.
   for (const id of ['132', '141']) {
     assert.match(designs, new RegExp(`return <MemberCard id="${id}" data=\\{data\\} className=\\{cx\\('acd3', className\\)\\}><Member3Body data=\\{data\\}/></MemberCard>;`));
@@ -318,7 +325,7 @@ test('thẻ tài khoản dùng mẫu 141 (vàng vừa, bố cục mẫu 3), th�
   // Mẫu 141: vàng vừa (nhẹ hơn bản gốc, đậm hơn các mẫu vàng nhạt); ở giao diện tối thành vàng ánh kim dịu, chữ màu nâu đậm.
   assert.match(accounts, /\.acd141 \.acd3-pass \{ box-shadow:inset 0 1px 0 #ffffff99,0 6px 16px #e0a4002e;\s*background:radial-gradient\(circle at 90% -10%,#ffffff80 0 22%,#fff0 22\.5%\),radial-gradient\(circle at 106% 34%,#ffffff42 0 30%,#fff0 30\.5%\),linear-gradient\(135deg,#fff0ad 0%,#ffe68c 50%,#ffdb68 100%\); \}/);
   assert.match(accounts, /\.acl-stage\[data-theme=dark\]\) \.acd141 \.acd3-pass \{ color:#1f1803;[^}]*linear-gradient\(135deg,#f3da74 0%,#e8c85b 50%,#dbb547 100%\); \}/);
-  assert.match(accounts, /\.acl-stage\[data-theme=dark\]\) \.acd141 \.acd3-fields dt \{ color:#3d3008; \}/);
+  assert.match(accounts, /\.acl-stage\[data-theme=dark\]\) :is\(\.acd141,\.acd142\) \.acd3-fields dt \{ color:#3d3008; \}/);
   // Mẫu 132: dải vàng chanh nhạt có vệt sáng chéo và Cò Vàng; giao diện tối dùng vàng chanh ánh kim.
   assert.match(accounts, /\.acd132 \.acd2-band \{ color:#1f2205; background:linear-gradient\(112deg,#fff0 36%,#ffffff80 36\.5%,#ffffff80 43%,#fff0 43\.5%\),linear-gradient\(112deg,#fffacc 0%,#fdf3a6 55%,#f8ec86 100%\); \}/);
   assert.match(accounts, /\.acd132\.acd2 \{ border-color:#ebe9c6; box-shadow:0 10px 26px #a0960014; \}/);
@@ -337,7 +344,7 @@ test('thẻ tài khoản dùng mẫu 141 (vàng vừa, bố cục mẫu 3), th�
   assert.match(provider, /return <LiveMemberCard className="account-summary" data=\{\{name:displayName,contact,provider,savedAt,savedClock,status:a\.status,syncTitle:sync\.title,syncDetail:sync\.detail,SyncIcon:sync\.Icon,/);
   assert.match(provider, /return <LiveGuestCard className="account-summary" data=\{\{onLogin:\(\)=>void a\.navigate\('login'\),onRegister:\(\)=>void a\.navigate\('register'\)\}\}\/>;/);
   assert.deepEqual([...designs.matchAll(/\{ id: '(\d+)', name: '([^']+)'/g)].map(m => m[1] + ' ' + m[2]),
-    ['1 Nắng góc', '2 Dải nắng', '3 Thẻ ví', '4 Gọn như Cài đặt', '5 Ba ô thông tin', '10 Hồ sơ ở giữa', '41 Thẻ ví loang tinh chỉnh', '43 Kính nổi', '47 Viền loang', '103 Kính trọn thẻ', '113 Kính viền loang', '132 Vàng chanh', '141 Vàng vừa']);
+    ['1 Nắng góc', '2 Dải nắng', '3 Thẻ ví', '4 Gọn như Cài đặt', '5 Ba ô thông tin', '10 Hồ sơ ở giữa', '41 Thẻ ví loang tinh chỉnh', '43 Kính nổi', '47 Viền loang', '103 Kính trọn thẻ', '113 Kính viền loang', '132 Vàng chanh', '141 Vàng vừa', '142 Thẻ ví vàng chanh']);
   // Thẻ xem thử mẫu 43 (vẫn giữ trong kho): nhãn Chưa đăng nhập trên nền loang, Cò Vàng và lời mời đăng nhập trong tấm kính; nút Đăng nhập vàng chữ màu mực.
   assert.match(designs, /<div className="acd43-head"><span className="acd43-brand">Tôi Tự Lập<\/span><span className="acd43-tag">Chưa đăng nhập<\/span><\/div>\s*<div className="acd43-glass">/);
   assert.match(designs, /<img className="acd43-mascot" src="\/co-vang-head-v1\.webp" alt="" width=\{54\} height=\{54\}/);

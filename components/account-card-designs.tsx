@@ -294,6 +294,11 @@ function Guest141({ data, className }: CardProps<GuestCardData>) {
   return <GuestCard id="141" className={cx('acd2', className)}><Guest2Body data={data}/></GuestCard>;
 }
 
+/* Mẫu 142 · Thẻ ví vàng chanh: thẻ tài khoản mẫu 141 với đúng nền vàng chanh của thẻ xem thử mẫu 132; thẻ xem thử dùng chung mẫu 132 */
+function Member142({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="142" data={data} className={cx('acd3', className)}><Member3Body data={data}/></MemberCard>;
+}
+
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; vòng màu quanh ảnh */
 function Member47({ data, className }: CardProps<MemberCardData>) {
   return <MemberCard id="47" data={data} className={className}>
@@ -319,7 +324,7 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132 và 141 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn). */
+/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9), mẫu 41 và 43 (nền màu loang), mẫu 47 (viền chuyển màu), mẫu 103 và 113 (theo mẫu 43), mẫu 132, 141 và 142 (theo mẫu 2 và mẫu 3, màu vàng nhạt hơn). */
 export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '1', name: 'Nắng góc', note: 'Thẻ trắng, góc phải ánh vàng, ảnh đại diện viền vàng. Gần thẻ cũ nhất.', Member: Member1, Guest: Guest1 },
   { id: '2', name: 'Dải nắng', note: 'Dải vàng trên đầu thẻ, ảnh đại diện nằm đè lên dải. Khách thấy Cò Vàng ló sau dải.', Member: Member2, Guest: Guest2 },
@@ -334,9 +339,10 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '113', name: 'Kính viền loang', note: 'Như mẫu 43, nhưng viền tấm kính là đường chuyển màu tím nhạt, bạc hà, vàng, đào như mẫu 47.', Member: Member113, Guest: Guest113 },
   { id: '132', name: 'Vàng chanh', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng chanh nhạt; tên ô, nhãn và mũi tên màu xanh ngọc như ô Bảo mật.', Member: Member132, Guest: Guest132 },
   { id: '141', name: 'Vàng vừa', note: 'Bố cục mẫu 3 và mẫu 2 với màu vàng vừa phải: nhẹ hơn bản gốc nhưng đậm hơn các mẫu vàng nhạt.', Member: Member141, Guest: Guest141 },
+  { id: '142', name: 'Thẻ ví vàng chanh', note: 'Thẻ tài khoản cùng nền vàng chanh với thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141. Thẻ xem thử là mẫu 132.', Member: Member142, Guest: Guest132 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
-export const LIVE_ACCOUNT_CARD = { member: '141', guest: '132' } as const;
+export const LIVE_ACCOUNT_CARD = { member: '142', guest: '132' } as const;
 const byId = (id: string) => ACCOUNT_CARD_DESIGNS.find(design => design.id === id) ?? ACCOUNT_CARD_DESIGNS[2];
 export const LiveMemberCard = byId(LIVE_ACCOUNT_CARD.member).Member;
 export const LiveGuestCard = byId(LIVE_ACCOUNT_CARD.guest).Guest;
