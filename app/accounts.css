@@ -178,7 +178,7 @@
 .acd.sync-saving,.acd.sync-pending { --sync-color:#87631e; --sync-bg:#fff1d6; }
 .acd.sync-error,.acd.sync-conflict { --sync-color:#9b454d; --sync-bg:#fff0ed; }
 .acd :focus-visible { outline:3px solid #e0a400; outline-offset:2px; }
-.acd :is(.acd1-manage,.acd3-manage,.acd4-main,.acd41-manage,.acd47-manage):focus-visible { outline-offset:-3px; }
+.acd :is(.acd1-manage,.acd3-manage,.acd4-main,.acd41-manage,.acd43-manage,.acd47-manage):focus-visible { outline-offset:-3px; }
 /* Mẫu 1 · Nắng góc */
 .acd1 { padding:18px 18px 0; border:1px solid #f0e7c9; border-radius:22px; background:radial-gradient(110% 85% at 100% 0%,#ffd51e52 0%,#ffd51e00 58%),linear-gradient(165deg,#fff 45%,#fffbee 100%); box-shadow:0 10px 28px #7a56001a,inset 0 1px 0 #fff; }
 .acd1.is-guest { padding-bottom:18px; }
@@ -330,6 +330,36 @@
 .acd41 .acd-btn { min-height:48px; border-radius:13px; font-size:15px; font-weight:650; }
 .acd41 .acd-sun { box-shadow:inset 0 1px 0 #ffffffa6,inset 0 -2px 0 #96640026,0 4px 12px #ebaa0033; }
 .acd41 .acd-ghost { background:var(--a41-soft); border-color:var(--a41-line); color:var(--a41-ink); box-shadow:none; }
+/* Mẫu 43 · Kính nổi: tấm kính mờ nổi trên nền màu loang (tím nhạt, bạc hà, vàng nhạt), chứa tên và ba ô thông tin */
+.acd43 { --a43-ink:#111318; --a43-line:var(--personal-line,#212d2917); --a43-muted:var(--personal-muted,#646b68);
+  --a43-mesh:radial-gradient(65% 85% at 0% 0%,#e9e2ff 0%,#e9e2ff00 72%),radial-gradient(60% 85% at 100% 0%,#d6f3e6 0%,#d6f3e600 72%),radial-gradient(75% 90% at 55% 125%,#fff0bd 0%,#fff0bd00 72%),#f8f8fb;
+  --a43-glass:#ffffffa8; --a43-glass-line:#ffffffe6; --a43-glass-shadow:0 8px 22px #2a224a14; --a43-chip:#ffffffc2; --a43-label:#555c6b; --a43-tag:#46397f; --a43-sub:#4a5263; --a43-hair:#21302a14;
+  --a43-soft:#ffffffe0; --a43-soft-line:#21302a1f; --a43-press:#ffffff8c;
+  padding:12px; border:1px solid var(--a43-line); border-radius:20px; background:var(--a43-mesh); box-shadow:0 2px 9px #18201b05; color:var(--a43-ink); }
+.acd43-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 4px 10px; }
+.acd43-brand { font-size:15px; font-weight:750; letter-spacing:-.01em; white-space:nowrap; }
+.acd43-tags { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.acd43-tag { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 10px; border-radius:999px; background:var(--a43-chip); color:var(--a43-tag); font-size:12.5px; font-weight:650; white-space:nowrap; }
+.acd43-glass { padding:15px 14px 13px; border:1px solid var(--a43-glass-line); border-radius:16px; background:var(--a43-glass); box-shadow:var(--a43-glass-shadow); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+.acd43-id { display:flex; align-items:center; gap:12px; min-width:0; }
+.acd43-id>div { min-width:0; flex:1; }
+.acd43-av { width:54px; height:54px; font-size:18px; }
+.acd43-mascot { display:block; flex:none; width:54px; height:54px; border-radius:50%; }
+.acd43-id strong { display:block; font-size:19px; font-weight:650; letter-spacing:-.02em; line-height:1.25; }
+.acd43-id>div>span { margin-top:2px; color:var(--a43-muted); font-size:13.5px; line-height:1.35; }
+.acd43-id p { margin-top:4px; color:var(--a43-muted); font-size:13.5px; line-height:1.45; }
+.acd43-fields { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--a43-hair); }
+.acd43-fields dt { color:var(--a43-label); font-size:12px; font-weight:600; line-height:1.35; }
+.acd43-fields dd { margin:2px 0 0; font-size:14px; font-weight:650; line-height:1.3; }
+.acd43 .acd-detail { margin:10px 8px 0; color:var(--a43-sub); }
+.acd43-manage { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:50px; margin-top:6px; padding:0 10px 0 12px; border:0; border-radius:12px; background:transparent; color:var(--a43-ink); font-size:15px; font-weight:600; text-align:left; }
+.acd43-manage>svg { flex:none; color:var(--a43-muted); opacity:.75; }
+@media(hover:hover) { .acd43-manage:hover { background:var(--a43-press); } }
+.acd43-manage:active { background:var(--a43-press); }
+.acd43 .acd-pair { margin-top:12px; }
+.acd43 .acd-btn { min-height:48px; border-radius:13px; font-size:15px; font-weight:650; }
+.acd43 .acd-sun { box-shadow:inset 0 1px 0 #ffffffa6,inset 0 -2px 0 #96640026,0 4px 12px #ebaa0033; }
+.acd43 .acd-ghost { background:var(--a43-soft); border-color:var(--a43-soft-line); color:var(--a43-ink); box-shadow:0 1px 2px #18201b0a; }
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
 .acd47 { --a47-ink:#111318; --a47-surface:var(--personal-surface,#ffffffc2); --a47-line:var(--personal-line,#212d2917); --a47-soft:var(--personal-soft,#edefeccc); --a47-muted:var(--personal-muted,#646b68);
   --a47-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); --a47-fill:#fff; --a47-hair:#21302a14; --a47-label:#555c6b; --a47-tag:#46397f; --a47-tag-bg:#f3f0fd;
@@ -402,6 +432,12 @@
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd41-av { border-color:#ffffff38; box-shadow:none; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd41 .acd-sun { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 4px 14px #ffc8281c; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd41 .acd-ghost { background:var(--a41-soft); border-color:var(--a41-line); }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd43 { --a43-ink:#f4f6ff; --a43-line:var(--personal-line,#cddcd71a); --a43-muted:var(--personal-muted,#a6b2b2);
+  --a43-mesh:radial-gradient(65% 85% at 0% 0%,#9678ff30 0%,#9678ff00 72%),radial-gradient(60% 85% at 100% 0%,#46c88c26 0%,#46c88c00 72%),radial-gradient(75% 90% at 55% 125%,#ffc83c1f 0%,#ffc83c00 72%),#222a33;
+  --a43-glass:#ffffff0d; --a43-glass-line:#ffffff1a; --a43-glass-shadow:0 8px 22px #00000033; --a43-chip:#ffffff14; --a43-label:#aab3c3; --a43-tag:#dcd2ff; --a43-sub:#bcc3d4; --a43-hair:#ffffff14;
+  --a43-soft:#ffffff14; --a43-soft-line:#ffffff26; --a43-press:#ffffff0f; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd43 .acd-sun { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 4px 14px #ffc8281c; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd43 .acd-ghost { background:var(--a43-soft); border-color:var(--a43-soft-line); box-shadow:none; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 { --a47-ink:#f4f6ff; --a47-surface:var(--personal-surface,#191f27e6); --a47-line:var(--personal-line,#cddcd71a); --a47-soft:var(--personal-soft,#252e35); --a47-muted:var(--personal-muted,#a6b2b2);
   --a47-ring:conic-gradient(from 210deg,#9c86ff,#5cc79a,#e8b93c,#e08a5c,#9c86ff); --a47-fill:#20272f; --a47-hair:#ffffff14; --a47-label:#aab3c3; --a47-tag:#dcd2ff; --a47-tag-bg:#ffffff12; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 .acd-sun { box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #96640033,0 4px 14px #ffc8281c; }
