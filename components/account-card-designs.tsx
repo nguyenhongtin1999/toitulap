@@ -184,7 +184,32 @@ function Guest10({ data, className }: CardProps<GuestCardData>) {
   </GuestCard>;
 }
 
-/** Các mẫu đã thiết kế ngày 21/12/2026 (bỏ mẫu 6, 7, 8, 9). */
+/* Mẫu 41 · Thẻ ví loang tinh chỉnh: nền màu loang tím nhạt, bạc hà, vàng nhạt; ba ô thông tin trong một dải kính trắng */
+function Member41({ data, className }: CardProps<MemberCardData>) {
+  return <MemberCard id="41" data={data} className={className}>
+    <div className="acd41-pass">
+      <div className="acd41-head"><span className="acd41-brand">Tôi Tự Lập</span><span className="acd41-tags">{data.admin && <span className="acd41-tag">Admin</span>}<span className="acd41-tag"><BadgeCheck size={15} aria-hidden="true"/>Đã xác minh</span></span></div>
+      <div className="acd41-id"><Avatar data={data} className="acd41-av"/><div><strong className="acd-ell">{data.name}</strong><span className="acd-ell" title={data.contact}>{data.contact}</span></div></div>
+      <dl className="acd41-fields"><div><dt>Đăng nhập</dt><dd>{data.provider}</dd></div><div><dt>Lưu gần nhất</dt><dd>{data.savedAt}</dd></div><div><dt>Trạng thái</dt><dd><span role="status">{data.syncTitle}</span></dd></div></dl>
+    </div>
+    <SyncDetail data={data}/>
+    <button type="button" className="acd41-manage" onClick={data.onManage}><span>Quản lý tài khoản</span><ChevronRight size={18} aria-hidden="true"/></button>
+  </MemberCard>;
+}
+function Guest41({ data, className }: CardProps<GuestCardData>) {
+  return <GuestCard id="41" className={className}>
+    <div className="acd41-pass">
+      <div className="acd41-head"><span className="acd41-brand">Tôi Tự Lập</span><span className="acd41-tag">Chưa đăng nhập</span></div>
+      <div className="acd41-id">
+        {/* eslint-disable-next-line @next/next/no-img-element -- ảnh Cò Vàng nhỏ có sẵn trong app */}
+        <img className="acd41-mascot" src="/co-vang-head-v1.webp" alt="" width={56} height={56} decoding="async" draggable={false}/>
+        <div><strong>{GUEST_TITLE}</strong><p>{GUEST_TEXT}</p></div></div>
+    </div>
+    <div className="acd-pair"><Login data={data}/><Register data={data}/></div>
+  </GuestCard>;
+}
+
+/** Các mẫu đã thiết kế ngày 21/12/2026: vòng đầu (bỏ mẫu 6, 7, 8, 9) và mẫu 41 của vòng nền màu loang. */
 export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '1', name: 'Nắng góc', note: 'Thẻ trắng, góc phải ánh vàng, ảnh đại diện viền vàng. Gần thẻ cũ nhất.', Member: Member1, Guest: Guest1 },
   { id: '2', name: 'Dải nắng', note: 'Dải vàng trên đầu thẻ, ảnh đại diện nằm đè lên dải. Khách thấy Cò Vàng ló sau dải.', Member: Member2, Guest: Guest2 },
@@ -192,9 +217,10 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '4', name: 'Gọn như Cài đặt', note: 'Một hàng như Cài đặt của iPhone; chạm cả hàng để mở Quản lý tài khoản.', Member: Member4, Guest: Guest4 },
   { id: '5', name: 'Ba ô thông tin', note: 'Ba ô cho Đồng bộ, Đăng nhập, Lần lưu. Khách thấy hai lợi ích khi đăng nhập.', Member: Member5, Guest: Guest5 },
   { id: '10', name: 'Hồ sơ ở giữa', note: 'Ảnh đại diện lớn ở giữa như trang hồ sơ; nút xếp dọc, dễ bấm.', Member: Member10, Guest: Guest10 },
+  { id: '41', name: 'Thẻ ví loang tinh chỉnh', note: 'Thẻ ví trên nền màu loang tím nhạt, bạc hà, vàng nhạt; ảnh viền trắng, ba ô thông tin trong một dải kính trắng.', Member: Member41, Guest: Guest41 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
-export const LIVE_ACCOUNT_CARD = { member: '3', guest: '3' } as const;
+export const LIVE_ACCOUNT_CARD = { member: '41', guest: '41' } as const;
 const byId = (id: string) => ACCOUNT_CARD_DESIGNS.find(design => design.id === id) ?? ACCOUNT_CARD_DESIGNS[2];
 export const LiveMemberCard = byId(LIVE_ACCOUNT_CARD.member).Member;
 export const LiveGuestCard = byId(LIVE_ACCOUNT_CARD.guest).Guest;
