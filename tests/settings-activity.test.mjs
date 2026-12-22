@@ -303,7 +303,7 @@ test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xu�
   assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
 });
 
-test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượng trên viền, viền ảnh như mẫu 183), thẻ xem thử dùng mẫu 194 (mẫu 132 có trình chiếu cách đăng nhập và các điều có khi đăng nhập); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141, 142, 183, 194, 351 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
+test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượng trên viền, ảnh viền trắng không có quầng sáng), thẻ xem thử dùng mẫu 194 (mẫu 132 có trình chiếu cách đăng nhập và các điều có khi đăng nhập); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141, 142, 183, 194, 351 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
   const provider = read('components/account-provider.tsx'), designs = read('components/account-card-designs.tsx'), library = read('components/account-card-library.tsx');
   const workspace = read('components/editorial-workspace.tsx'), accounts = read('app/accounts.css'), editorial = read('app/quan-tri/noi-dung/editorial.css');
   // App dùng mẫu 351 cho thẻ tài khoản và mẫu 194 cho thẻ xem thử, cùng một kho mẫu.
@@ -316,17 +316,11 @@ test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượ
   assert.match(card351, /<BadgeCheck size=\{16\} aria-hidden="true"\/>Đã xác minh<\/span>/);
   assert.match(card351, /\{data\.admin && <span className="acd351-role">Admin<\/span>\}/);
   assert.match(card351, /<SyncDetail data=\{data\}\/>\s*<button type="button" className="acd351-manage" onClick=\{data\.onManage\}>Quản lý tài khoản<\/button>/);
-  // Viền ảnh đại diện giữ như mẫu 183: viền trắng 2,5 điểm, vòng 5 điểm và quầng sáng cùng kích thước, ở cả giao diện sáng và tối.
-  // Vòng của mẫu 183 là màu trắng trong suốt trên nền vàng; mẫu 351 nền trắng nên dùng thẳng màu vàng nhạt mà mẫu 183 hiện ra trên màn hình.
-  const size = shadow => shadow.replace(/#[0-9a-f]{3,8}/g, 'màu');
-  const rule = (sel, prop) => { const at = accounts.indexOf(sel + ' {'); assert.ok(at >= 0, sel); return accounts.slice(at, accounts.indexOf('}', at)).match(new RegExp(prop + ':([^;]+);'))[1]; };
+  // Ảnh đại diện chỉ có viền trắng mảnh: không vòng vàng, không quầng sáng, ở cả hai giao diện. Mẫu 183 trong kho vẫn giữ quầng sáng của nó.
   const dark = "\n:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) ";
-  assert.equal(size(rule('\n.acd351-av', 'box-shadow')), size(rule('\n.acd183 .acd3-av', 'box-shadow')));
-  assert.equal(rule('\n.acd351-av', 'box-shadow'), '0 0 0 5px #fff4c5,0 0 22px 5px #ffcf2bd9');
-  assert.equal(rule('\n.acd351-av', 'border'), '2.5px solid ' + rule('\n.acd183 .acd3-av', 'border-color'));
-  assert.match(rule('\n.acd3-av', 'border'), /^2\.5px solid /);
-  assert.equal(size(rule(dark + '.acd351-av', 'box-shadow')), size(rule(dark + '.acd183 .acd3-av', 'box-shadow')));
-  assert.equal(rule(dark + '.acd351-av', 'box-shadow'), '0 0 0 5px #f6eba5,0 0 22px 6px #ffd84d80');
+  assert.match(accounts, /\n\.acd351-av \{ width:66px; height:66px; border:2\.5px solid #fff; font-size:20px; \}/);
+  assert.ok(!accounts.includes(dark + '.acd351-av'));
+  assert.match(accounts, /\n\.acd183 \.acd3-av \{ border-color:#fff; box-shadow:0 0 0 5px #ffffff73,0 0 22px 5px #ffcf2b99; \}/);
   // Biểu tượng tròn nằm ngay trên viền ô (nửa trên, nửa dưới viền); màu tím, lam, xanh lá; biểu tượng đồng bộ đổi màu theo trạng thái ở cả hai giao diện.
   assert.match(accounts, /\n\.acd351-ic \{ position:absolute; top:-16px; left:50%; display:grid; place-items:center; width:32px; height:32px; margin-left:-16px; border-radius:50%; box-shadow:0 0 0 4px var\(--a351-surface\); \}/);
   assert.deepEqual(['key', 'clock', 'sync'].map(k => accounts.match(new RegExp(`\\n\\.acd351-ic-${k} \\{ background:(#[0-9a-f]{6}); color:(#[0-9a-f]{6}); \\}`)).slice(1)), [['#ece5ff', '#6535d6'], ['#e0ebff', '#1f5fd0'], ['#dcf5e6', '#14713a']]);
