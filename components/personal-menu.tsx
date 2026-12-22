@@ -16,6 +16,7 @@ import {lifeOwner} from "./use-life-space";
 import {exportLifeSpaces} from "../lib/life-sync";
 import {LIFE_SPACES} from "../lib/life-spaces";
 import {ChecklistSurveyProfile} from "./checklist-surveys";
+import {QUICK_SET_LIMIT,QuickSet,type QuickToolGroup} from "./quick-set";
 import {LAUNDRY_EDITORIAL_ADMIN_PATH,LAUNDRY_EDITORIAL_PAGE} from "../lib/laundry-editorial";
 import {isNativeEditorialClient} from "../lib/editorial-client";
 import {pendingPrefix} from "../lib/pending-records.mjs";
@@ -42,7 +43,6 @@ export const PERSONAL_TITLES: Record<PersonalView, string> = { menu: "Cài đặ
 /** Trang cha của các trang con lồng nhau: nút quay lại về đây khi không có trang trước trong lượt mở. */
 export const PERSONAL_PARENTS: Partial<Record<PersonalView, PersonalView>> = { "data-clear": "data", "data-account": "data", blocked: "privacy", permissions: "privacy", licenses: "about" };
 /** Nhóm công cụ cho trang Bộ nhanh, theo đúng nhóm của Thư viện ứng dụng. */
-export type QuickToolGroup = { title: string; apps: { id: string; title: string; note: string }[] };
 export type SavedEntry = { id: string; title: string; note: string; kind: "Công cụ" | "Hướng dẫn"; Icon: LucideIcon; tone: string };
 export type OfflineGuide = { id: string; title: string; category: string; first: string; avoid: string; steps: string[]; light?:string; done?:string };
 type OfflinePack = { savedAt: string; guides: OfflineGuide[] };
@@ -207,12 +207,12 @@ const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
   ] },
 ];
 
-export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onNotificationSettings, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, tools, lockEnabled, onLock, onManagePin, coachVoice, onCoachVoice, coachNotices, onCoachNotices, onHomeApps, noticeCategories, unreadCount, focusArea, timeBudget, notify }: {
+export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onNotificationSettings, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, onReplaceQuickFavorite, tools, lockEnabled, onLock, onManagePin, coachVoice, onCoachVoice, coachNotices, onCoachNotices, onHomeApps, noticeCategories, unreadCount, focusArea, timeBudget, notify }: {
   renderAppIcon?:(id:string)=>React.ReactNode;view: PersonalView; onView: (view: PersonalView) => void; entries: SavedEntry[]; guides: OfflineGuide[]; savedIds: string[]; onToggleSaved: (id: string) => boolean; onOpenEntry: (id: string) => void;
   onOpenCollections:(id?:string|null)=>void;onOpenSavedSource:(source:CollectionSource)=>void;onOpenSavedExplore:(postId?:string)=>void;savedReady:boolean;savedError:string;
   appearance: "light" | "dark" | "auto"; onAppearance: (mode: "light" | "dark" | "auto") => void; onEditProfile: () => void; onOnboarding: () => void; onNotifications: () => void; onNotificationSettings?: () => void;
   onSearch: () => void; onAppLibrary: () => void; onIncident: () => void; onRecent: () => void; onCustomize: () => void; onOpenToday: () => void; onOpenChecklist:()=>void;
-  quickFavorites: string[]; onToggleQuickFavorite: (id: string) => void; tools: QuickToolGroup[];
+  quickFavorites: string[]; onToggleQuickFavorite: (id: string) => void; onReplaceQuickFavorite: (from: string, to: string) => void; tools: QuickToolGroup[];
   lockEnabled: boolean; onLock: () => void; onManagePin: (action: "change" | "disable") => void;
   coachVoice: CoachVoiceSettings; onCoachVoice: (next: CoachVoiceSettings) => void; coachNotices: Record<string, boolean>; onCoachNotices: (next: Record<string, boolean>) => void;
   onHomeApps: (tab: "apps" | "wallpaper") => void; noticeCategories?: Record<string, boolean>; unreadCount: number; focusArea: string; timeBudget: string; notify: (message: string) => void;
@@ -239,7 +239,6 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   const [currentSize, setCurrentSize] = useState<TextSize>("default");
   const [storageError, setStorageError] = useState(false);
   const [canEditContent,setCanEditContent]=useState(false);
-  const [toolQuery, setToolQuery] = useState("");
   // Dòng vừa mở và vị trí cuộn của từng trang (menu lẫn trang con lồng nhau), để quay lại đúng chỗ.
   const rowMemory = useRef<Partial<Record<PersonalView, { title: string; top: number }>>>({});
   const deviceOwner = account.session.account?.id || "guest", booksOwner = lifeOwner(account);
@@ -369,7 +368,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     { title: "Hiển thị", tint: "blue", items: [
       { Icon: Sun, title: "Giao diện", note: "Sáng, Tối hoặc Tự động", badge: { light: "Sáng", dark: "Tối", auto: "Tự động" }[appearance], onClick: () => onView("settings") },
       { Icon: House, title: "Màn hình chính", note: "Widget, ứng dụng và hình nền", onClick: () => onView("home") },
-      { Icon: LayoutGrid, title: "Bộ nhanh", note: "Chọn các công cụ thường dùng", badge: `${quickFavorites.length}/4`, onClick: () => onView("shortcuts") },
+      { Icon: LayoutGrid, title: "Bộ nhanh", note: "Chọn các công cụ thường dùng", badge: `${quickFavorites.length}/${QUICK_SET_LIMIT}`, onClick: () => onView("shortcuts") },
       { Icon: Accessibility, title: "Trợ năng", note: "Chữ dễ đọc và giảm chuyển động", badge: TEXT_SIZES.find(item => item.id === currentSize)?.badge || (reduceMotion ? "Đang bật" : undefined), onClick: () => onView("accessibility") },
     ] },
     { title: "Trợ lý Cò Vàng", tint: "yellow", items: [
@@ -400,7 +399,6 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       { Icon: Info, title: "Về Tôi Tự Lập", note: "Nguyên tắc hỗ trợ và khả năng hiện tại", onClick: () => onView("about") },
     ] },
   ];
-  const toolGroups = tools.map(group => ({ ...group, apps: group.apps.filter(app => normalize(`${app.title} ${app.note}`).includes(normalize(toolQuery.trim()))) })).filter(group => group.apps.length);
   // Bàn phím có thể đặt dấu kiểu cũ (XOÁ) hay kiểu mới (XÓA): nhận cả hai.
   const deleteConfirmed = ["XOÁ", "XÓA"].includes(deleteWord.normalize("NFC").trim().toLocaleUpperCase("vi"));
   const faqGroups = FAQ_GROUPS.map(group => ({ ...group, items: group.items.filter(item => normalize(`${group.title} ${item.q} ${item.a}`).includes(normalize(helpQuery))) })).filter(group => group.items.length);
@@ -428,13 +426,10 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     </>}
 
     {view === "shortcuts" && <>
-      <PageHead Icon={LayoutGrid} tint="blue" title="Bộ nhanh của bạn" text="Chọn tối đa bốn công cụ. Các công cụ này hiện trong Xem nhanh để mở nhanh." />
-      <div className="personal-selection-status" role="status"><strong>{quickFavorites.length}/4 đã chọn</strong><span>Thay đổi được lưu trong {storagePlace}.</span></div>
-      <label className="personal-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Tìm công cụ" placeholder="Tìm công cụ" value={toolQuery} onChange={event => setToolQuery(event.target.value)} />{toolQuery && <button type="button" onClick={() => setToolQuery("")} aria-label="Xoá tìm công cụ"><X size={17} /></button>}</label>
-      {toolGroups.map(group => <Section key={group.title} title={group.title}><div className="personal-quick-list">{group.apps.map(app => { const active = quickFavorites.includes(app.id); return <article key={app.id} className={active ? "selected" : ""}><button type="button" className="personal-quick-open" onClick={() => onOpenEntry(`app:${app.id}`)} aria-label={`Mở ${app.title}`}><span className="personal-quick-glyph" aria-hidden="true">{renderAppIcon?.(app.id)}</span><span><strong>{app.title}</strong><small>{app.note}</small></span></button><button type="button" className={`personal-quick-toggle ${active ? "selected" : ""}`} onClick={() => onToggleQuickFavorite(app.id)} disabled={!active && quickFavorites.length >= 4} aria-label={`${active ? "Bỏ" : "Thêm"} ${app.title} ${active ? "khỏi" : "vào"} Bộ nhanh`} aria-pressed={active}>{active ? <Check size={19} /> : <Plus size={19} />}</button></article>; })}</div></Section>)}
-      {!toolGroups.length && <p className="personal-inset-note" role="status">Chưa tìm thấy công cụ phù hợp. Thử tên khác.</p>}
-      <Note>Khi đã đủ bốn mục, bỏ chọn một mục trước khi thêm công cụ khác. Bạn vẫn mở được mọi mini app từ Thư viện ứng dụng.</Note>
-      <button className="personal-primary" onClick={onAppLibrary}><LayoutGrid size={17} />Xem Thư viện ứng dụng</button>
+      <PageHead Icon={LayoutGrid} tint="blue" title="Bộ nhanh của bạn" text="Chọn tối đa bốn công cụ hay dùng để mở ngay trong Xem nhanh." />
+      <QuickSet tools={tools} picked={quickFavorites} onToggle={onToggleQuickFavorite} onReplace={onReplaceQuickFavorite} renderAppIcon={renderAppIcon} />
+      <div className="personal-group"><MenuRow Icon={LayoutGrid} title="Thư viện ứng dụng" note="Xem và mở mọi công cụ của app" tint="blue" onClick={onAppLibrary} /></div>
+      <Note>Bộ nhanh được lưu trong {storagePlace}.</Note>
     </>}
 
     {view === "lock" && <>

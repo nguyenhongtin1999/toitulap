@@ -7477,19 +7477,39 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .personal-menu .personal-guide-options small { font-size: 12px; }
 .personal-menu .personal-entry-open strong { font-size: 14px; }
 .personal-menu .personal-entry-open p { font-size: 12px; }
-.personal-selection-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; padding: 12px 14px; border: 1px solid var(--personal-line); border-radius: 14px; background: var(--personal-soft); }
-.personal-selection-status strong { font-size: 13px; }
-.personal-selection-status span { color: var(--personal-muted); font-size: 12px; }
-.personal-quick-list { display: flex; flex-direction: column; gap: 8px; }
-.personal-quick-list article { display: flex; align-items: center; gap: 8px; border: 1px solid var(--personal-line); border-radius: 17px; background: var(--personal-surface); padding: 8px 9px 8px 12px; }
-.personal-quick-list article.selected { border-color: var(--personal-accent); }
-.personal-quick-glyph { display: grid; flex: none; place-items: center; }
-.personal-quick-open { display: flex; align-items: center; flex: 1; min-width: 0; gap: 11px; min-height: 49px; }
-.personal-quick-open > span:last-child { min-width: 0; }
-.personal-quick-open strong { display: block; font-size: 14px; }
-.personal-quick-open small { display: block; color: var(--personal-muted); font-size: 12px; line-height: 1.4; margin-top: 3px; }
-.personal-quick-toggle { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid var(--personal-line); border-radius: 13px; background: var(--personal-soft); color: var(--ink); }
-.personal-quick-toggle.selected { background: #416657; border-color: transparent; color: #fff; }
+/* Trang Bộ nhanh (components/quick-set.tsx): thẻ Đang chọn có bốn ô như cuối trang Xem nhanh, rồi mọi công cụ xếp bốn cột theo nhóm của Thư viện ứng dụng.
+   Mỗi nhóm là một khung duy nhất, không lồng thêm viền cho từng công cụ. Hộp thoại đổi công cụ dùng lại bốn ô của thẻ Đang chọn. */
+:is(.quick-set, .quick-set-swap) { --qs-ink: #15181f; --qs-sub: #565d6b; --qs-line: #e3e7ee; --qs-surface: #fff; --qs-dash: #b9c3d3; --qs-badge: #edf0f7; --qs-badge-ink: #526174; --qs-on: #17884b; --qs-press: #f1f4f9; }
+.quick-set { display: flex; flex-direction: column; gap: 21px; }
+.quick-set-now { padding: 15px 12px 14px; border: 1px solid var(--qs-line); border-radius: 22px; background: var(--qs-surface); box-shadow: 0 8px 22px #1e293b0f; color: var(--qs-ink); }
+.quick-set-now > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px; margin-bottom: 15px; }
+.quick-set-now h3 { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.quick-set-count { padding: 0 10px; border-radius: 999px; background: #e1edff; color: #1d5fc4; font-size: 13px; font-weight: 700; line-height: 26px; }
+.quick-set-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.quick-set-now > p { padding: 0 4px; margin-top: 12px; color: var(--qs-sub); font-size: 13px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.quick-set-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.quick-set-slots > li > button, .quick-set-slots > .is-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 8px 0 6px; border: 0; border-radius: 16px; background: transparent; color: inherit; }
+.quick-set-icon { position: relative; display: grid; place-items: center; flex: none; }
+.quick-set-icon .app-glyph { width: 52px; height: 52px; border-radius: 16px; box-shadow: 0 6px 14px rgba(48,55,85,.16), inset 0 1px 0 rgba(255,255,255,.52), inset 0 -5px 14px rgba(0,0,0,.08); }
+.quick-set-icon .app-glyph > svg { width: 24px; height: 24px; }
+.quick-set-badge { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #fff; border-radius: 50%; background: var(--qs-badge); color: var(--qs-badge-ink); box-shadow: 0 2px 6px #283c5a26; }
+.quick-set-name { max-width: 100%; font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+.quick-set-slots > .is-empty { color: var(--qs-sub); }
+.is-empty > .quick-set-icon { width: 52px; height: 52px; border: 1.5px dashed var(--qs-dash); border-radius: 16px; }
+.is-empty > .quick-set-name { font-weight: 500; }
+.quick-set .personal-section > h3 { margin: 0 4px 10px; }
+.quick-set-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 8px 6px; border-radius: 20px; background: var(--qs-surface); border-color: var(--qs-line); box-shadow: 0 2px 9px #18201b03; }
+.quick-set-tool { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 10px 0 8px; border: 0; border-radius: 16px; background: transparent; color: var(--qs-ink); }
+.quick-set-tick { position: absolute; top: -7px; right: -7px; display: none; place-items: center; width: 22px; height: 22px; border: 2px solid var(--qs-surface); border-radius: 50%; background: var(--qs-on); color: #fff; }
+.quick-set-tool[aria-pressed="true"] .quick-set-tick { display: grid; }
+.quick-set-tool[aria-pressed="true"] .quick-set-name { color: var(--qs-on); font-weight: 700; }
+:is(.quick-set-tool, .quick-set-slots > li > button):active { background: var(--qs-press); }
+:is(.quick-set-tool, .quick-set-slots > li > button):focus-visible { outline: 3px solid #e0a400; outline-offset: -3px; }
+@media (hover: hover) { :is(.quick-set-tool, .quick-set-slots > li > button):hover { background: var(--qs-press); } }
+.quick-set-swap > p { color: var(--qs-sub); font-size: 15px; line-height: 1.55; }
+.quick-set-swap .life-icon { min-width: 44px; min-height: 44px; }
+.quick-set-swap > p > b { color: var(--qs-ink); font-weight: 700; }
+.quick-set-swap .quick-set-slots { margin: 18px 0 14px; }
 .personal-start-steps { display: flex; flex-direction: column; gap: 10px; }
 .personal-start-steps article { display: flex; gap: 15px; padding: 18px 15px; border: 1px solid var(--personal-line); border-radius: 18px; background: var(--personal-surface); }
 .personal-start-steps article > .personal-start-icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 12px; background: var(--personal-soft); color: var(--personal-accent); }
@@ -7511,7 +7531,11 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .personal-action-grid button:nth-child(1) svg { color: #c9b2ee; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .personal-action-grid button:nth-child(2) svg { color: #a4d4e0; }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .personal-action-grid button:nth-child(3) svg { color: #f0aea7; }
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .personal-quick-toggle.selected { background: #87b39f; color: #10241c; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) :is(.quick-set, .quick-set-swap) { --qs-ink: #f3f5f9; --qs-sub: #aeb6c6; --qs-line: #ffffff1c; --qs-surface: #1a202c; --qs-dash: #ffffff45; --qs-badge: #30394b; --qs-badge-ink: #e7edff; --qs-on: #4cc98a; --qs-press: #ffffff0f; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .quick-set-now { box-shadow: 0 10px 26px #00000047; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .quick-set-count { background: rgba(90,150,255,.18); color: #9cc2ff; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .quick-set-badge { border-color: #7d8ca5; }
+:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .quick-set-tick { color: #0c2417; }
 @media (max-width: 359px) {
   .personal-menu-dashboard { padding-left: 14px; padding-right: 14px; }
   .personal-menu-dashboard > button { width: calc(100% + 28px); margin-left: -14px; padding-inline: 14px; }
@@ -7524,13 +7548,20 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 .app-utility-menu .mini-app-heading strong { max-width: 100%; font-size: 17px; line-height: 1.25; text-align: center; white-space: normal; }
 .settings-directory { display: flex; flex-direction: column; gap: 25px; }
 /* Ô tìm trong cài đặt: nền trắng như các nhóm của trang, viền xanh xám nhạt, biểu tượng và chữ gợi ý xám xanh; khi gõ thì viền chỉ đậm hơn một chút cùng tông xám, không có màu tím hay quầng sáng. */
+.quick-set .settings-search,
 .settings-directory .settings-search { --ss-bg: rgba(255,255,255,.9); --ss-line: #dde3ee; --ss-icon: #5f6b85; --ss-hint: #6b7385; --ss-focus: #b9c3d5;
   min-height: 48px; margin: 0; padding: 0 2px 0 14px; gap: 10px; border: 1px solid var(--ss-line); border-radius: 14px; background: var(--ss-bg); box-shadow: 0 1px 2px rgba(30,40,64,.05), inset 0 1px 0 #fff; color: var(--ss-icon); transition: border-color .2s ease; }
+.quick-set .settings-search > svg,
 .settings-directory .settings-search > svg { flex: none; color: var(--ss-icon); }
+.quick-set .settings-search input::placeholder,
 .settings-directory .settings-search input::placeholder { color: var(--ss-hint); font-size: 15px; opacity: 1; }
+.quick-set .settings-search:focus-within,
 .settings-directory .settings-search:focus-within { outline: none; border-color: var(--ss-focus); }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .quick-set .settings-search,
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .settings-directory .settings-search { --ss-bg: rgba(29,36,48,.95); --ss-line: rgba(255,255,255,.12); --ss-icon: #a9b4c8; --ss-hint: #a9b4c8; --ss-focus: rgba(255,255,255,.26); box-shadow: none; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .quick-set .settings-search input::placeholder,
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .settings-directory .settings-search input::placeholder { color: var(--ss-hint); }
+.quick-set .settings-search input,
 .settings-directory .settings-search input { min-width: 0; font-size: 16px; background: transparent; border: 0; outline: none; box-shadow: none; }
 .settings-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .settings-search > button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 12px; color: var(--ss-icon, inherit); }

@@ -6,13 +6,19 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 const menu = read('components/personal-menu.tsx'), page = read('app/page.tsx'), css = read('app/globals.css');
 
 test('Bộ nhanh liệt kê mọi công cụ theo nhóm của Thư viện ứng dụng, có ô tìm, giữ giới hạn 4', () => {
+  const quick = read('components/quick-set.tsx');
   assert.doesNotMatch(menu, /item\.kind === "Công cụ"/);
-  assert.match(menu, /export type QuickToolGroup = \{ title: string; apps: \{ id: string; title: string; note: string \}\[\] \};/);
-  assert.match(menu, /const toolGroups = tools\.map\(group => \(\{ \.\.\.group, apps: group\.apps\.filter\(app => normalize\(`\$\{app\.title\} \$\{app\.note\}`\)\.includes\(normalize\(toolQuery\.trim\(\)\)\)\) \}\)\)\.filter\(group => group\.apps\.length\);/);
-  assert.match(menu, /disabled=\{!active && quickFavorites\.length >= 4\}/);
-  assert.match(menu, /aria-label="Tìm công cụ"/);
+  assert.match(quick, /export const QUICK_SET_LIMIT = 4;/);
+  assert.match(quick, /export type QuickTool = \{ id: string; title: string; short: string; note: string; words: string \};/);
+  assert.match(quick, /aria-label="Tìm công cụ"/);
+  assert.match(menu, /<QuickSet tools=\{tools\} picked=\{quickFavorites\} onToggle=\{onToggleQuickFavorite\} onReplace=\{onReplaceQuickFavorite\} renderAppIcon=\{renderAppIcon\} \/>/);
+  // Lối vào Thư viện ứng dụng và chỗ lưu vẫn ở cuối trang Bộ nhanh.
+  assert.match(menu, /<MenuRow Icon=\{LayoutGrid\} title="Thư viện ứng dụng" note="Xem và mở mọi công cụ của app" tint="blue" onClick=\{onAppLibrary\} \/>/);
+  assert.match(menu, /<Note>Bộ nhanh được lưu trong \{storagePlace\}\.<\/Note>/);
   assert.match(page, /const QUICK_TOOL_GROUPS: QuickToolGroup\[\] = APP_LIBRARY_GROUPS\.map\(group => \(\{ title: group\.title, apps: group\.ids\.filter\(id => id in appById\)/);
   assert.match(page, /tools=\{QUICK_TOOL_GROUPS\}/);
+  // Đổi công cụ khi đã đủ bốn: giữ nguyên vị trí, không vượt giới hạn, không trùng.
+  assert.match(page, /if \(!quickFavorites\.includes\(from\) \|\| quickFavorites\.includes\(to\)\) return;\n    setQuickFavorites\(current => current\.map\(item => item === from \? to : item\)\);/);
 });
 
 test('Giao diện có đủ Sáng, Tối và Tự động ngay trong trang', () => {
@@ -136,7 +142,7 @@ test('mẫu 2.1.A: bảy nhóm theo việc cần chỉnh; phần Lối tắt ở
   assert.doesNotMatch(menu, /Lối tắt|settings-shortcut|visibleShortcuts|const shortcuts|onCapture/);
   assert.doesNotMatch(css, /settings-shortcut/);
   assert.match(page, /onCapture=\{\(\)=>openIdea\("Xem nhanh"\)\}/);
-  assert.match(menu, /<button className="personal-primary" onClick=\{onAppLibrary\}>/);
+  assert.match(menu, /title="Thư viện ứng dụng" note="[^"]+" tint="blue" onClick=\{onAppLibrary\}/);
   assert.match(css, /@media \(hover: hover\) \{\n  \.settings-directory \.personal-row:hover/);
 });
 

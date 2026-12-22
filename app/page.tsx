@@ -124,7 +124,8 @@ import { appStorage, subscribeAppStorage } from "../lib/app-storage";
 import { applyDisplayPrefs, TEXT_SIZE_KEY, textSize } from "../lib/text-size";
 import { RELEASE_NOTES } from "../content/release-notes";
 import {normalizeRecords} from "../lib/account-data.mjs";
-import { PersonalMenu, PERSONAL_PARENTS, PERSONAL_TITLES, useSavedItems, type PersonalView, type QuickToolGroup, type SavedEntry } from "../components/personal-menu";
+import { PersonalMenu, PERSONAL_PARENTS, PERSONAL_TITLES, useSavedItems, type PersonalView, type SavedEntry } from "../components/personal-menu";
+import type { QuickToolGroup } from "../components/quick-set";
 import { PrivateProfile } from "../components/private-profile";
 import type {ProfileTab} from "../lib/profile-community";
 import type {ProfileModelId} from "../lib/profile-models";
@@ -475,7 +476,7 @@ const miniApps: MiniApp[] = MINI_APP_DIRECTORY.map(app => ({...app, keywords: [.
 
 const appById = Object.fromEntries(miniApps.map((app) => [app.id, app])) as Record<MiniAppId, MiniApp>;
 // Công cụ cho trang Bộ nhanh: mọi mini app, theo đúng nhóm của Thư viện ứng dụng.
-const QUICK_TOOL_GROUPS: QuickToolGroup[] = APP_LIBRARY_GROUPS.map(group => ({ title: group.title, apps: group.ids.filter(id => id in appById).map(id => ({ id, title: appById[id as MiniAppId].title, note: appById[id as MiniAppId].subtitle })) })).filter(group => group.apps.length);
+const QUICK_TOOL_GROUPS: QuickToolGroup[] = APP_LIBRARY_GROUPS.map(group => ({ title: group.title, apps: group.ids.filter(id => id in appById).map(id => ({ id, title: appById[id as MiniAppId].title, short: appById[id as MiniAppId].shortTitle, note: appById[id as MiniAppId].subtitle, words: appById[id as MiniAppId].keywords.join(" ") })) })).filter(group => group.apps.length);
 /** Bộ nhanh mặc định: Hôm nay, Việc, Ví, Cò Vàng (tối đa 4). Ai còn giữ nguyên bộ mặc định cũ (Hôm nay, Sự Cố, Cò Vàng) thì được chuyển sang bộ mới;
  * bộ đã tự chọn khác đi thì giữ nguyên. */
 const DEFAULT_QUICK_FAVORITES: MiniAppId[] = ["today", "tasks", "money", "coach"];
@@ -2425,6 +2426,12 @@ function HomePage() {
     setToast(quickFavorites.includes(id) ? "Đã bỏ khỏi Bộ nhanh" : "Đã thêm vào Bộ nhanh");
     setQuickActionApp(null);
   };
+  /** Bộ nhanh đã đủ: đổi một công cụ lấy công cụ khác, giữ nguyên vị trí. */
+  const replaceQuickFavorite = (from: MiniAppId, to: MiniAppId) => {
+    if (!quickFavorites.includes(from) || quickFavorites.includes(to)) return;
+    setQuickFavorites(current => current.map(item => item === from ? to : item));
+    setToast(`Đã thay ${appById[from].shortTitle} bằng ${appById[to].shortTitle}`);
+  };
 
   const searchRelatedToApp = (id: MiniAppId) => {
     setQuickActionApp(null);
@@ -3106,7 +3113,7 @@ function HomePage() {
       onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
       onAppLibrary={() => { setMenuOpen(false); setOverlay("library"); }} onIncident={() => openMiniApp("incident")}
       onRecent={() => { setMenuOpen(false); openRecentApps(); }} onCustomize={() => { setMenuOpen(false); setWidgetGalleryOpen(true); }}
-      onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>requestHealthExit(()=>{setMenuOpen(false);setActiveApp(null);setHomePage(1);})} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }} tools={QUICK_TOOL_GROUPS}
+      onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>requestHealthExit(()=>{setMenuOpen(false);setActiveApp(null);setHomePage(1);})} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }} onReplaceQuickFavorite={(from, to) => { if (appById[from as MiniAppId] && appById[to as MiniAppId]) replaceQuickFavorite(from as MiniAppId, to as MiniAppId); }} tools={QUICK_TOOL_GROUPS}
       lockEnabled={screenLock.enabled} onLock={() => { pinFromSettings.current = true; startScreenLock(); }} onManagePin={(action) => { pinFromSettings.current = true; manageScreenPin(action); }}
       coachVoice={coachVoice} onCoachVoice={changeCoachVoice} coachNotices={coachNoticePrefs} onCoachNotices={changeCoachNotices} noticeCategories={noticePrefs.categories}
       onHomeApps={(tab) => requestHealthExit(() => { setMenuOpen(false); setActiveApp(null); setHomePage(0); setHomeAppsTab(tab); setHomeAppsOpen(true); })}
