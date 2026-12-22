@@ -1,0 +1,331 @@
+'use client';
+// Kho mẫu cho hai trang Đăng nhập và Tài khoản, xem ở Quản trị nội dung, mục Trang đăng nhập.
+// App chưa dùng mẫu nào ở đây: trang đang chạy nằm ở components/account-panel.tsx.
+// Mỗi mẫu có hai thành phần, SignIn và Account, nhận dữ liệu và thao tác qua data nên có thể gắn vào trang thật.
+// Ô email và mật khẩu ở đây chỉ là hình vẽ, để trình duyệt không tự điền tài khoản thật vào trang mẫu.
+// Kiểu của từng mẫu nằm trong app/auth-page-designs.css (lớp ap387, ap393, ...), vẽ cho màn hình rộng 414 điểm.
+import { useId, type CSSProperties, type ReactNode } from 'react';
+import { ArrowLeft, CalendarDays, Check, ChevronRight, CircleCheck, CloudCheck, Download, Eye, FolderHeart, Heart, House, KeyRound, ListChecks, LockKeyhole, LogOut, Mail, NotebookPen, ShieldCheck, Smartphone, UserRound, Wallet, type LucideIcon } from 'lucide-react';
+
+type Handlers<K extends string> = Record<K, () => void>;
+export type SignInPageData = Handlers<'onBack' | 'onSubmit' | 'onGoogle' | 'onEmail' | 'onPhone' | 'onForgot' | 'onRegister' | 'onGuest'> & {
+  /** Ngày trên khối lịch của mẫu 425: "Thứ Ba", 22, và vị trí trong tuần tính từ Chủ nhật (0 đến 6). */
+  today: { weekday: string; day: number; index: number };
+};
+export type AccountPageData = Handlers<'onBack' | 'onProfile' | 'onSaved' | 'onData' | 'onExport' | 'onLogout'> & {
+  name: string; contact: string; provider: string;
+  /** "21/10/2026" */
+  joined: string;
+  /** "Đã đồng bộ", "Đang lưu", ... */
+  status: string;
+  admin: boolean;
+  /** Ảnh đại diện, tự lấp đầy khung chứa nó. */
+  avatar: ReactNode;
+  today: SignInPageData['today'];
+};
+type SignInProps = { data: SignInPageData };
+type AccountProps = { data: AccountPageData };
+export type AuthPageDesign = {
+  id: string; name: string; note: string;
+  SignIn: (props: SignInProps) => ReactNode;
+  Account: (props: AccountProps) => ReactNode;
+};
+/** Khung vẽ của mỗi trang mẫu, tính bằng điểm CSS. */
+export const AUTH_PAGE_SIZE = { width: 414, height: 800 } as const;
+
+const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ');
+const ART = {
+  bird: '/tro-ly-mascot-transparent.webp', birdHello: '/onboarding/co-vang-welcome-v167.webp', birdFace: '/tro-ly-icon-v1.webp',
+  profile: '/health-art/online-studio-v5.webp', saved: '/growth-art/project-v1.webp', data: '/incident-art/lost-documents-v1.webp', backup: '/moving-art/new-chapter-v1.webp',
+  calendar: '/explore-topics/rhythm.webp', key: '/explore-topics/first.webp', meal: '/today-art/meal-v1.webp', night: '/reflect-art/week-v1.webp',
+  letter: '/writing-art/messages-v1.webp', phoneLock: '/task-template-art/phone-v1.webp', room: '/roommate-art/shared-corner-v1.webp', house: '/incident-art/rent-v1.webp',
+  health: '/library-art/suc-khoe.webp', wallet: '/library-art/tai-chinh.webp', shirt: '/fix-art/t-shirt.webp', backpack: '/fix-art/t-backpack.webp',
+} as const;
+
+/* ---- Phần dùng chung ---- */
+function Page({ id, account, children }: { id: string; account?: boolean; children: ReactNode }) {
+  return <section className={cx('ap', 'ap' + id, account ? 'is-account' : 'is-signin')} aria-label={account ? 'Trang Tài khoản' : 'Trang Đăng nhập'}>{children}</section>;
+}
+function Icon({ of: Glyph, size = 20, stroke = 2 }: { of: LucideIcon; size?: number; stroke?: number }) {
+  return <Glyph className="ap-i" size={size} strokeWidth={stroke} aria-hidden="true"/>;
+}
+function Art({ src, className, style }: { src: string; className?: string; style?: CSSProperties }) {
+  // eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app, trang mẫu không cần bộ xử lý ảnh
+  return <img src={src} alt="" className={className} style={style} loading="lazy" decoding="async" draggable={false}/>;
+}
+function GoogleMark() {
+  return <svg className="ap-gmark" width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.03 46.98 31.89 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.78-4.59l-7.97-6.19A23.86 23.86 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>;
+}
+function Top({ title = 'Tôi Tự Lập', onBack }: { title?: string; onBack: () => void }) {
+  return <div className="ap-top"><button type="button" className="ap-back" aria-label="Quay lại" onClick={onBack}><Icon of={ArrowLeft} size={21}/></button><b>{title}</b></div>;
+}
+const HELLO = 'Chào mừng bạn trở lại';
+const Hello = () => <h1>{HELLO}</h1>;
+const Hello2 = () => <h1>Chào mừng<br/>bạn trở lại</h1>;
+const Submit = ({ data }: SignInProps) => <button type="button" className="ap-cta" onClick={data.onSubmit}>Đăng nhập</button>;
+const Forgot = ({ data }: SignInProps) => <button type="button" className="ap-link" onClick={data.onForgot}>Quên mật khẩu?</button>;
+const PhoneLink = ({ data }: SignInProps) => <button type="button" className="ap-link" onClick={data.onPhone}>Dùng số điện thoại</button>;
+const EyeButton = () => <button type="button" className="ap-eye" aria-label="Hiện mật khẩu"><Icon of={Eye}/></button>;
+const Google = ({ data }: SignInProps) => <button type="button" className="ap-google" onClick={data.onGoogle}><GoogleMark/>Tiếp tục với Google</button>;
+const SignUp = ({ data }: SignInProps) => <p className="ap-signup">Chưa có tài khoản?<button type="button" onClick={data.onRegister}>Đăng ký</button></p>;
+const Guest = ({ data }: SignInProps) => <div className="ap-guest"><button type="button" onClick={data.onGuest}>Khám phá trước, đăng nhập sau<Icon of={ChevronRight} size={17}/></button><small>Dữ liệu xem thử chỉ lưu trên trình duyệt này.</small></div>;
+/** Hai cách đăng nhập còn lại, cạnh nhau dưới nút Đăng nhập. */
+const Duo = ({ data, className = 'ap-duo' }: SignInProps & { className?: string }) => <div className={className}>
+  <button type="button" onClick={data.onGoogle}><GoogleMark/>Google</button><button type="button" onClick={data.onPhone}><Icon of={Smartphone} size={19}/>Số điện thoại</button></div>;
+/** Email và mật khẩu trong một khung hai dòng. */
+const Group = () => <div className="ap-group"><div><Icon of={Mail}/><span>Email của bạn</span></div><div><Icon of={LockKeyhole}/><span>Mật khẩu</span><EyeButton/></div></div>;
+const ForgotRight = ({ data }: SignInProps) => <div className="ap-ends"><span/><Forgot data={data}/></div>;
+const Tabs = ({ data }: SignInProps) => <div className="ap-seg" role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><button type="button" className="ap-on" aria-pressed="true">Đăng nhập</button><button type="button" aria-pressed="false" onClick={data.onRegister}>Đăng ký</button></div>;
+const Methods = ({ data }: SignInProps) => <div className="ap-seg" role="group" aria-label="Phương thức đăng nhập"><button type="button" className="ap-on" aria-pressed="true" onClick={data.onEmail}><Icon of={Mail} size={18}/>Email</button><button type="button" aria-pressed="false" onClick={data.onPhone}><Icon of={Smartphone} size={18}/>Số điện thoại</button></div>;
+const Fields = ({ data }: SignInProps) => <>
+  <div className="ap-field"><div className="ap-field-head"><span>Email</span></div><div className="ap-input"><Icon of={Mail} size={19}/><span>ban@example.com</span></div></div>
+  <div className="ap-field"><div className="ap-field-head"><span>Mật khẩu</span><Forgot data={data}/></div><div className="ap-input"><Icon of={LockKeyhole} size={19}/><span>Nhập mật khẩu</span><EyeButton/></div></div>
+</>;
+
+type RowProps = { icon: LucideIcon; tile?: string; title: string; sub?: string; end?: ReactNode; red?: boolean; onClick?: () => void; lead?: ReactNode };
+function Row({ icon, tile, title, sub, end, red, onClick, lead }: RowProps) {
+  const body = <>{lead ?? (tile ? <span className={`ap-tile ap-tile-${tile}`}><Icon of={icon}/></span> : <Icon of={icon} size={22} stroke={1.9}/>)}
+    <span className="ap-row-text"><strong>{title}</strong>{sub && <small>{sub}</small>}</span>{end === undefined ? <Icon of={ChevronRight} size={18}/> : end}</>;
+  return onClick ? <button type="button" className={cx('ap-row', red && 'ap-red')} onClick={onClick}>{body}</button> : <div className="ap-row">{body}</div>;
+}
+const MENU = { profile: ['Hồ sơ cá nhân', 'Tên, avatar và giới thiệu'], saved: ['Nội dung đã lưu', 'Tiếp tục những điều bạn quan tâm'], data: ['Dữ liệu của tôi', 'Quản lý và xuất dữ liệu'] } as const;
+function MainRows({ data, tiles }: AccountProps & { tiles: [string, string, string] }) {
+  return <>
+    <Row icon={UserRound} tile={tiles[0]} title={MENU.profile[0]} sub={MENU.profile[1]} onClick={data.onProfile}/>
+    <Row icon={FolderHeart} tile={tiles[1]} title={MENU.saved[0]} sub={MENU.saved[1]} onClick={data.onSaved}/>
+    <Row icon={CloudCheck} tile={tiles[2]} title={MENU.data[0]} sub={MENU.data[1]} onClick={data.onData}/>
+  </>;
+}
+const Value = ({ children }: { children: ReactNode }) => <span className="ap-row-value">{children}</span>;
+const ProviderRow = ({ data }: AccountProps) => <Row icon={KeyRound} title={`Đăng nhập bằng ${data.provider}`} end={<Value>Từ {data.joined}</Value>}/>;
+const BackupRow = ({ data, tile }: AccountProps & { tile?: string }) => <Row icon={Download} tile={tile} title="Tải bản dữ liệu dự phòng" onClick={data.onExport}/>;
+const LogoutRow = ({ data, tile }: AccountProps & { tile?: string }) => <Row icon={LogOut} tile={tile} title="Đăng xuất" red end={null} onClick={data.onLogout}/>;
+/** Cách đăng nhập, bản dự phòng và đăng xuất trong một thẻ. */
+const SessionCard = ({ data }: AccountProps) => <div className="ap-card"><ProviderRow data={data}/><BackupRow data={data}/><LogoutRow data={data}/></div>;
+const AdminChip = ({ data }: AccountProps) => data.admin ? <span className="ap-chip ap-chip-admin"><Icon of={ShieldCheck} size={14} stroke={2.2}/>Admin</span> : null;
+const StatusChip = ({ data }: AccountProps) => <span className="ap-chip ap-chip-ok"><Icon of={CircleCheck} size={15} stroke={2.2}/>{data.status}</span>;
+const Chips = ({ data }: AccountProps) => <div className="ap-chips"><AdminChip data={data}/><StatusChip data={data}/></div>;
+const Foot = () => <p className="ap-foot"><Icon of={ShieldCheck} size={15}/>Hồ sơ và dữ liệu riêng theo tài khoản</p>;
+const Avatar = ({ data, size }: AccountProps & { size: number }) => <span className="ap-ring"><span className="ap-av" style={{ width: size, height: size }}>{data.avatar}</span></span>;
+const Name = ({ data }: AccountProps) => <><h1>{data.name}</h1><p>{data.contact}</p></>;
+
+/** Biểu tượng kính bóng như ở Màn hình chính. */
+type Tone = 'yellow' | 'blue' | 'violet' | 'mint' | 'coral' | 'ink' | 'pink';
+function Gloss({ icon, tone, size, glyph }: { icon: LucideIcon; tone: Tone; size: number; glyph: number }) {
+  return <span className={`ap-gloss ap-gloss-${tone}`} style={{ width: size, height: size }}><Icon of={icon} size={glyph} stroke={2.15}/><i/></span>;
+}
+function GlossBird({ size }: { size: number }) {
+  return <span className="ap-gloss ap-gloss-yellow" style={{ width: size, height: size }}><i/><Art src={ART.birdFace}/></span>;
+}
+
+/* ---- Mẫu 387 · Biểu tượng bóng ---- */
+function SignIn387({ data }: SignInProps) {
+  return <Page id="387"><Top onBack={data.onBack}/>
+    <div className="ap-cluster" aria-hidden="true"><Gloss icon={House} tone="blue" size={46} glyph={22}/><Gloss icon={ListChecks} tone="violet" size={54} glyph={26}/><GlossBird size={74}/><Gloss icon={Wallet} tone="mint" size={54} glyph={26}/><Gloss icon={Heart} tone="coral" size={46} glyph={22}/></div>
+    <div className="ap-mid"><Hello/><p className="ap-sub">Một tài&nbsp;khoản cho mọi công&nbsp;cụ của bạn.</p></div>
+    <div className="ap-panel"><Tabs data={data}/><Google data={data}/><div className="ap-or">hoặc sử dụng</div>
+      <div className="ap-field"><div className="ap-input"><Gloss icon={Mail} tone="blue" size={38} glyph={19}/><span>ban@example.com</span></div></div>
+      <div className="ap-field"><div className="ap-input"><Gloss icon={LockKeyhole} tone="violet" size={38} glyph={19}/><span>Nhập mật khẩu</span><EyeButton/></div></div>
+      <div className="ap-ends"><PhoneLink data={data}/><Forgot data={data}/></div><Submit data={data}/></div>
+    <Guest data={data}/></Page>;
+}
+function Account387({ data }: AccountProps) {
+  const row = (icon: LucideIcon, tone: Tone, title: string, sub: string, onClick?: () => void, end?: null) =>
+    <Row icon={icon} lead={<Gloss icon={icon} tone={tone} size={44} glyph={22}/>} title={title} sub={sub} onClick={onClick} end={end}/>;
+  return <Page id="387" account><Top title="Tài khoản" onBack={data.onBack}/>
+    <div className="ap-panel ap-who"><Avatar data={data} size={72}/><div><Name data={data}/><Chips data={data}/></div></div>
+    <div className="ap-panel">{row(UserRound, 'yellow', ...MENU.profile, data.onProfile)}{row(FolderHeart, 'pink', ...MENU.saved, data.onSaved)}{row(CloudCheck, 'blue', ...MENU.data, data.onData)}</div>
+    <div className="ap-panel">{row(KeyRound, 'violet', `Đăng nhập bằng ${data.provider}`, `Tham gia ${data.joined}`, undefined, null)}{row(Download, 'mint', 'Tải bản dữ liệu dự phòng', '', data.onExport)}{row(LogOut, 'ink', 'Đăng xuất', '', data.onLogout, null)}</div>
+    <Foot/></Page>;
+}
+
+/* ---- Mẫu 393 · Ánh bạc ---- */
+function SignIn393({ data }: SignInProps) {
+  return <Page id="393">
+    <div className="ap-hero"><Top onBack={data.onBack}/><Hello2/><p className="ap-sub">Đăng&nbsp;nhập để lưu và tiếp&nbsp;tục trên thiết&nbsp;bị khác.</p><Art src={ART.bird} className="ap-mascot"/></div>
+    <div className="ap-sheet"><Tabs data={data}/><Google data={data}/><div className="ap-or">hoặc sử dụng</div><Methods data={data}/><Fields data={data}/><Submit data={data}/><Guest data={data}/></div></Page>;
+}
+function Account393({ data }: AccountProps) {
+  const fact = (icon: LucideIcon, label: string, value: string) => <div><span className="ap-fact-icon"><Icon of={icon} size={16}/></span><dt>{label}</dt><dd>{value}</dd></div>;
+  return <Page id="393" account>
+    <div className="ap-hero"><Top title="Tài khoản" onBack={data.onBack}/></div>
+    <div className="ap-panel"><div className="ap-profile"><span className="ap-photo"><Avatar data={data} size={62}/>{data.admin && <span className="ap-role">Admin</span>}</span><div><Name data={data}/></div></div>
+      <dl className="ap-facts">{fact(KeyRound, 'Đăng nhập', data.provider)}{fact(CalendarDays, 'Tham gia', data.joined)}{fact(CloudCheck, 'Trạng thái', data.status)}</dl></div>
+    <h2>Tài khoản của tôi</h2>
+    <div className="ap-card"><MainRows data={data} tiles={['g', 'g', 'g']}/></div>
+    <div className="ap-card"><BackupRow data={data} tile="g"/><LogoutRow data={data} tile="g"/></div><Foot/></Page>;
+}
+
+/* ---- Mẫu 414 · Dải màu ---- */
+const RIBBONS: readonly [string, LucideIcon, number][] = [['#ff8574', Heart, 148], ['#ff8dba', NotebookPen, 196], ['#a78bff', ListChecks, 122], ['#6faaff', CalendarDays, 172], ['#5cc896', Wallet, 212], ['#ffcf1c', House, 140]];
+const Ribbons = ({ scale = 1 }: { scale?: number }) => <div className="ap-ribbons" aria-hidden="true">{RIBBONS.map(([color, icon, height]) => <i key={color} style={{ height: Math.round(height * scale), background: color }}><Icon of={icon} size={18} stroke={2.2}/></i>)}</div>;
+function SignIn414({ data }: SignInProps) {
+  return <Page id="414"><Ribbons/><Top onBack={data.onBack}/><div className="ap-head"><Hello2/></div>
+    <div className="ap-body"><Google data={data}/><div className="ap-or">hoặc sử dụng</div><Methods data={data}/><Fields data={data}/><Submit data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account414({ data }: AccountProps) {
+  return <Page id="414" account><Ribbons scale={.94}/><Top title="Tài khoản" onBack={data.onBack}/><div className="ap-head"><Avatar data={data} size={72}/><Name data={data}/></div>
+    <div className="ap-body"><Chips data={data}/><div className="ap-card ap-tinted"><MainRows data={data} tiles={['y', 'p', 'b']}/></div>
+      <div className="ap-card"><Row icon={KeyRound} title={`Đăng nhập bằng ${data.provider}`} sub={`Tham gia ${data.joined}`} end={null}/><BackupRow data={data}/><LogoutRow data={data}/></div></div></Page>;
+}
+
+/* ---- Mẫu 419 · Bức tường biểu tượng ---- */
+const WALL = [ART.calendar, ART.meal, ART.key, ART.saved, ART.health, ART.wallet, ART.birdFace, ART.shirt, ART.data, ART.profile, ART.backup, ART.room, ART.letter, ART.backpack, ART.night, ART.phoneLock, ART.house, ART.meal, ART.calendar, ART.key];
+const WALL_COLORS = ['#ffd84a', '#ffc9dc', '#cfe0ff', '#d9cfff', '#c6edd8', '#ffd9c7', '#fff0ad'];
+/** Năm cột ô màu, nghiêng 13 độ, tràn qua mép màn hình. */
+function Wall({ tile, height, x, y }: { tile: number; height: number; x: number; y: number }) {
+  return <div className="ap-wall" style={{ height }} aria-hidden="true"><div style={{ gridTemplateColumns: `repeat(5,${tile}px)`, transform: `translate(${x}px,${y}px) rotate(-13deg)` }}>
+    {WALL.map((src, index) => <i key={index} style={{ background: WALL_COLORS[(index * 3 + Math.floor(index / 5)) % 7] }}><Art src={src} className={src === ART.birdFace ? 'ap-wall-bird' : undefined}/></i>)}</div></div>;
+}
+function SignIn419({ data }: SignInProps) {
+  return <Page id="419"><Wall tile={106} height={292} x={-74} y={18}/><Top onBack={data.onBack}/>
+    <div className="ap-block"><Hello/><p className="ap-sub">Mọi góc của cuộc sống, trong một tài&nbsp;khoản.</p><Group/><div className="ap-ends"><PhoneLink data={data}/><Forgot data={data}/></div><Submit data={data}/><div className="ap-or">hoặc</div><Google data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account419({ data }: AccountProps) {
+  const tile = (src: string, color: string, top: string, bottom: string, onClick: () => void) => <button type="button" style={{ background: color }} onClick={onClick}><Art src={src}/>{top}<br/>{bottom}</button>;
+  return <Page id="419" account><Wall tile={92} height={236} x={-40} y={4}/><Top title="Tài khoản" onBack={data.onBack}/>
+    <div className="ap-mid"><Avatar data={data} size={108}/><Name data={data}/><Chips data={data}/></div>
+    <div className="ap-block"><div className="ap-quad">{tile(ART.profile, '#e9e2ff', 'Hồ sơ', 'cá nhân', data.onProfile)}{tile(ART.saved, '#ffdfea', 'Nội dung', 'đã lưu', data.onSaved)}{tile(ART.data, '#dbe8ff', 'Dữ liệu', 'của tôi', data.onData)}{tile(ART.backup, '#fff0b8', 'Bản', 'dự phòng', data.onExport)}</div>
+      <div className="ap-card"><Row icon={KeyRound} title="Đăng nhập bằng" end={<Value>{data.provider}</Value>}/><Row icon={CalendarDays} title="Tham gia" end={<Value>{data.joined}</Value>}/><LogoutRow data={data}/></div><Foot/></div></Page>;
+}
+
+/* ---- Mẫu 424 · Vòng chọn ---- */
+const rad = (degrees: number) => degrees * Math.PI / 180;
+/** Một múi của vòng: bán kính trong và ngoài, từ góc này đến góc kia (độ). Góc múi bo tròn nhờ nét viền dày. */
+function wedge(cx0: number, cy0: number, inner: number, outer: number, from: number, to: number) {
+  const round = 13, r0 = inner + round, r1 = outer - round, e0 = round / r0 * 180 / Math.PI, e1 = round / r1 * 180 / Math.PI;
+  const at = (radius: number, angle: number) => `${(cx0 + radius * Math.cos(rad(angle))).toFixed(1)} ${(cy0 + radius * Math.sin(rad(angle))).toFixed(1)}`;
+  return `M${at(r1, from + e1)}A${r1} ${r1} 0 0 1 ${at(r1, to - e1)}L${at(r0, to - e0)}A${r0} ${r0} 0 0 0 ${at(r0, from + e0)}Z`;
+}
+const Wedge = ({ d, color, lift }: { d: string; color: string; lift?: boolean }) => <path d={d} fill={color} stroke={color} strokeWidth={26} strokeLinejoin="round" transform={lift ? 'translate(0 9)' : undefined}/>;
+/** 72 vạch như mặt đồng hồ, cứ 6 vạch có một vạch dài. */
+function ticks(cx0: number, cy0: number, radius: number) {
+  return Array.from({ length: 72 }, (_, k) => {
+    const a = 2 * Math.PI * k / 72, end = radius + (k % 6 === 0 ? 9 : 5);
+    return `M${(cx0 + radius * Math.cos(a)).toFixed(1)} ${(cy0 + radius * Math.sin(a)).toFixed(1)}L${(cx0 + end * Math.cos(a)).toFixed(1)} ${(cy0 + end * Math.sin(a)).toFixed(1)}`;
+  }).join('');
+}
+const Ticks = ({ d }: { d: string }) => <path className="ap-ticks" d={d} fill="none" stroke="#b9c0ce" strokeWidth={1.6} strokeLinecap="round"/>;
+const GAP = 2.4, SIGNIN_WEDGES = [150, 270, 30].map(from => wedge(207, 204, 74, 134, from + GAP, from + 120 - GAP)), SIGNIN_TICKS = ticks(207, 204, 140);
+const ACCOUNT_WEDGES = ['#ffd93b', '#ffc0d6', '#bcd6ff', '#b5ead0', '#d5c8ff'].map((color, k) => ({ color, d: wedge(207, 268, 86, 178, -126 + 72 * k + GAP, -54 + 72 * k - GAP) })), ACCOUNT_TICKS = ticks(207, 268, 185);
+/** Biểu tượng và tên nằm giữa một múi. */
+function DialItem({ x, y, width = 88, icon, children, onClick }: { x: number; y: number; width?: number; icon: ReactNode; children: ReactNode; onClick?: () => void }) {
+  const style = { left: Math.round(x - width / 2), top: Math.round(y - 31), width };
+  return onClick ? <button type="button" className="ap-dial-item" style={style} onClick={onClick}>{icon}<b>{children}</b></button> : <div className="ap-dial-item" style={style}>{icon}<b>{children}</b></div>;
+}
+const dialIcon = (icon: LucideIcon) => <Icon of={icon} size={25} stroke={2.1}/>;
+function SignIn424({ data }: SignInProps) {
+  return <Page id="424"><svg className="ap-dial" width="414" height="360" viewBox="0 0 414 360" aria-hidden="true"><Ticks d={SIGNIN_TICKS}/><Wedge d={SIGNIN_WEDGES[0]} color="#ffffff"/><Wedge d={SIGNIN_WEDGES[1]} color="#ffffff"/><Wedge d={SIGNIN_WEDGES[2]} color="#ffd62f" lift/></svg>
+    <Top onBack={data.onBack}/><span className="ap-dial-face"><Art src={ART.birdFace}/></span>
+    <DialItem x={112.5} y={153.8} width={64} icon={<GoogleMark/>} onClick={data.onGoogle}>Google</DialItem><DialItem x={299.7} y={152.6} width={64} icon={dialIcon(Smartphone)} onClick={data.onPhone}>Số điện<br/>thoại</DialItem><DialItem x={207} y={318} icon={dialIcon(Mail)} onClick={data.onEmail}>Email</DialItem>
+    <div className="ap-lower"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account424({ data }: AccountProps) {
+  return <Page id="424" account><svg className="ap-dial" width="414" height="470" viewBox="0 0 414 470" aria-hidden="true"><Ticks d={ACCOUNT_TICKS}/>{ACCOUNT_WEDGES.map(item => <Wedge key={item.color} {...item}/>)}</svg>
+    <Top title="Tài khoản" onBack={data.onBack}/><span className="ap-dial-face">{data.avatar}</span>
+    <DialItem x={207} y={134} icon={dialIcon(UserRound)} onClick={data.onProfile}>Hồ sơ<br/>cá nhân</DialItem><DialItem x={333.4} y={226.9} icon={dialIcon(FolderHeart)} onClick={data.onSaved}>Nội dung<br/>đã lưu</DialItem>
+    <DialItem x={285.2} y={375.6} icon={dialIcon(CloudCheck)} onClick={data.onData}>Dữ liệu<br/>của tôi</DialItem><DialItem x={128.8} y={375.6} icon={dialIcon(Download)} onClick={data.onExport}>Bản<br/>dự phòng</DialItem><DialItem x={80.6} y={226.9} icon={dialIcon(KeyRound)}>Đăng nhập<br/>{data.provider}</DialItem>
+    <div className="ap-lower"><Name data={data}/><Chips data={data}/><div className="ap-pair"><div><small>Tham gia từ</small><b>{data.joined}</b></div><button type="button" onClick={data.onLogout}><Icon of={LogOut}/>Đăng xuất</button></div></div></Page>;
+}
+
+/* ---- Mẫu 425 · Widget nghiêng ---- */
+type WidgetProps = { x: number; y: number; width?: number; height?: number; fill: string; edge: string; light?: boolean; children: ReactNode };
+function Widget({ x, y, width = 152, height = 152, fill, edge, light, children }: WidgetProps) {
+  return <div className={cx('ap-widget', light && 'ap-light')} style={{ left: x, top: y, width, height, background: fill, '--ap-edge': edge } as CSSProperties}>{children}</div>;
+}
+const YELLOW = 'linear-gradient(150deg,#ffe25a,#ffcb14)';
+const DayWidget = ({ x, y, today }: { x: number; y: number; today: SignInPageData['today'] }) => <Widget x={x} y={y} fill="#fff" edge="#cfd6e8"><small>{today.weekday}</small><strong className="ap-widget-day">{today.day}</strong><span className="ap-widget-week">{[0, 1, 2, 3, 4, 5, 6].map(day => <i key={day} className={day === today.index ? 'ap-on' : undefined}/>)}</span></Widget>;
+function SignIn425({ data }: SignInProps) {
+  return <Page id="425"><div className="ap-scene" aria-hidden="true"><div className="ap-iso">
+    <DayWidget x={0} y={0} today={data.today}/>
+    <Widget x={172} y={0} fill={YELLOW} edge="#d79f00"><Icon of={Wallet} size={27} stroke={2.1}/><span className="ap-widget-bars">{[38, 62, 46, 84, 58].map(height => <i key={height} style={{ height: `${height}%` }}/>)}</span><b>Ví</b></Widget>
+    <Widget x={344} y={0} fill="#ffc9dc" edge="#e393b2"><Art src={ART.meal} style={{ padding: 12 }}/></Widget>
+    <Widget x={0} y={172} fill="linear-gradient(150deg,#9c82ff,#6a48ea)" edge="#4a2cc0" light>{[74, 56, 66].map((width, index) => <span key={width} className={cx('ap-widget-todo', index < 2 && 'ap-done')}>{index < 2 && <Icon of={Check} size={13} stroke={3.2}/>}<u style={{ width }}/></span>)}<b>Việc</b></Widget>
+    <Widget x={172} y={172} fill="linear-gradient(145deg,#fff06b,#ffc400 56%,#ff9a00)" edge="#d98600"><Art src={ART.birdFace} className="ap-bird"/></Widget>
+    <Widget x={344} y={172} fill="#bdeed5" edge="#7cc7a1"><Art src={ART.key} style={{ padding: 18 }}/></Widget></div></div>
+    <Top onBack={data.onBack}/><div className="ap-lower"><Hello/><p className="ap-sub">Lịch, ví và việc của bạn đang chờ.</p><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account425({ data }: AccountProps) {
+  const art = (src: string) => <Art src={src} style={{ padding: 14 }}/>;
+  return <Page id="425" account><div className="ap-scene" aria-hidden="true"><div className="ap-iso">
+    <Widget x={0} y={0} width={324} height={140} fill={YELLOW} edge="#d79f00"><span className="ap-widget-photo">{data.avatar}</span><span className="ap-widget-name"><strong>{data.name}</strong>{data.admin && <em>Admin</em>}</span></Widget>
+    <Widget x={344} y={-6} fill="#ffc9dc" edge="#e393b2">{art(ART.saved)}</Widget><Widget x={0} y={160} fill="#d9e6ff" edge="#9fb9ea">{art(ART.data)}</Widget>
+    <DayWidget x={172} y={160} today={data.today}/><Widget x={344} y={166} fill="#e3dbff" edge="#b09ce8">{art(ART.backup)}</Widget></div></div>
+    <Top title="Tài khoản" onBack={data.onBack}/><div className="ap-lower"><div className="ap-name"><div><Name data={data}/></div><StatusChip data={data}/></div>
+      <div className="ap-card"><MainRows data={data} tiles={['y', 'p', 'b']}/></div><SessionCard data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 429 · Tia sáng ---- */
+function SignIn429({ data }: SignInProps) {
+  return <Page id="429"><Top onBack={data.onBack}/><div className="ap-badge"><GlossBird size={92}/></div><div className="ap-greet"><Hello2/></div>
+    <div className="ap-form ap-lit"><div className="ap-line ap-focus"><Icon of={Mail}/><span>Email của bạn</span></div><div className="ap-line"><Icon of={LockKeyhole}/><span>Mật khẩu</span><EyeButton/></div>
+      <ForgotRight data={data}/><Submit data={data}/><Duo data={data} className="ap-duo-dark"/></div><SignUp data={data}/><Guest data={data}/></Page>;
+}
+function Account429({ data }: AccountProps) {
+  const tile = (icon: LucideIcon, title: string, sub: string, color: string, onClick: () => void) => <button type="button" className="ap-glow-tile" style={{ '--ap-glow': color } as CSSProperties} onClick={onClick}><Icon of={icon} size={24}/><strong>{title}</strong><small>{sub}</small></button>;
+  return <Page id="429" account><Top title="Tài khoản" onBack={data.onBack}/><div className="ap-badge"><span className="ap-badge-photo">{data.avatar}</span></div><div className="ap-greet"><Name data={data}/><Chips data={data}/></div>
+    <div className="ap-tiles">{tile(UserRound, MENU.profile[0], 'Tên, avatar, giới thiệu', '#ffd84a', data.onProfile)}{tile(FolderHeart, MENU.saved[0], 'Điều bạn quan tâm', '#ff8dba', data.onSaved)}{tile(CloudCheck, MENU.data[0], MENU.data[1], '#7fb2ff', data.onData)}{tile(Download, 'Bản dự phòng', 'Tải dữ liệu về máy', '#6fdca6', data.onExport)}</div>
+    <div className="ap-list ap-lit"><ProviderRow data={data}/><LogoutRow data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 434 · Thẻ ánh cầu vồng ---- */
+const HOUSE_PRINT = 'M10 22 21 12 32 22M13 20V33H29V20M19 33V26H23V33';
+/** Mã riêng cho màu chuyển trong SVG, vì một trang có thể vẽ cùng mẫu nhiều lần. */
+const useSvgId = () => 'ap' + useId().replace(/[^\w-]/g, '');
+function Foil({ children }: { children: ReactNode }) {
+  const id = useSvgId();
+  return <><div className="ap-foil-glow"/><div className="ap-foil"><i className="ap-foil-color"/>
+    <svg className="ap-foil-print" width="100%" height="100%" aria-hidden="true"><defs><pattern id={id} width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><g fill="none" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><path transform="translate(1 1.2)" stroke="#6b54a6" strokeOpacity=".28" d={HOUSE_PRINT}/><path stroke="#fff" strokeOpacity=".78" d={HOUSE_PRINT}/></g></pattern></defs><rect width="100%" height="100%" fill={`url(#${id})`}/></svg>
+    <i className="ap-foil-lines"/><i className="ap-foil-shine"/><div className="ap-foil-text ap-foil-brand"><Icon of={House} stroke={2.3}/>Tôi Tự Lập</div>{children}<i className="ap-foil-edge"/></div></>;
+}
+function SignIn434({ data }: SignInProps) {
+  return <Page id="434"><Top onBack={data.onBack}/><Foil><Art src={ART.bird} className="ap-foil-bird"/><div className="ap-foil-text ap-foil-title"><Hello2/></div></Foil>
+    <div className="ap-lower"><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account434({ data }: AccountProps) {
+  return <Page id="434" account><Top title="Tài khoản" onBack={data.onBack}/><Foil><span className="ap-foil-photo">{data.avatar}</span><Chips data={data}/><div className="ap-foil-text ap-foil-title"><Name data={data}/></div></Foil>
+    <div className="ap-lower"><div className="ap-card"><MainRows data={data} tiles={['v', 'p', 'b']}/></div><SessionCard data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 435 · Sân khấu 3D ---- */
+/** Bục tròn hai bậc. hole: miệng bục để Cò Vàng nhô lên. */
+function Stage({ hole }: { hole?: boolean }) {
+  const id = useSvgId(), url = (part: string) => `url(#${id}${part})`;
+  const across = (part: string, stops: [number, string][]) => <linearGradient id={id + part} x1="0" x2="1">{stops.map(([offset, color]) => <stop key={offset} offset={offset} stopColor={color}/>)}</linearGradient>;
+  const down = (part: string, from: string, to: string) => <linearGradient id={id + part} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={from}/><stop offset="1" stopColor={to}/></linearGradient>;
+  return <svg className="ap-stage" viewBox="0 0 414 360" width="414" height="360" aria-hidden="true"><defs>
+    {across('a', [[0, '#ffb48e'], [.3, '#fff1e2'], [.62, '#ffd9bf'], [1, '#f08f6d']])}{across('b', [[0, '#ff9a78'], [.32, '#ffdcc6'], [.65, '#ffb898'], [1, '#dd7257']])}{down('c', '#a23b2c', '#e57a58')}{down('d', '#ffe3d0', '#fff9f2')}
+    <radialGradient id={id + 'e'}><stop offset="0" stopColor="#b3402c" stopOpacity=".42"/><stop offset="1" stopColor="#b3402c" stopOpacity="0"/></radialGradient></defs>
+    <ellipse cx="207" cy="346" rx="210" ry="30" fill={url('e')}/><path d="M29 296V322A178 34 0 0 0 385 322V296Z" fill={url('b')}/><ellipse cx="207" cy="296" rx="178" ry="34" fill={url('d')}/><ellipse cx="207" cy="296" rx="140" ry="25" fill="#ec8b6a" opacity=".32"/>
+    <path d="M77 250V286A130 26 0 0 0 337 286V250Z" fill={url('a')}/><ellipse cx="207" cy="250" rx="130" ry="26" fill={url('d')}/>{hole && <ellipse cx="207" cy="250" rx="94" ry="19" fill={url('c')}/>}</svg>;
+}
+/** Đồ vật bay quanh: càng xa càng mờ. */
+function Float({ src, x, y, width, turn, blur = 0 }: { src: string; x: number; y: number; width: number; turn: number; blur?: number }) {
+  return <Art src={src} className="ap-float" style={{ left: x, top: y, width, transform: `rotate(${turn}deg)`, filter: `drop-shadow(0 12px 12px #a53f2a3d)${blur ? ` blur(${blur}px)` : ''}` }}/>;
+}
+function SignIn435({ data }: SignInProps) {
+  return <Page id="435"><i className="ap-sun"/><Float src={ART.key} x={26} y={96} width={72} turn={-10}/><Float src={ART.saved} x={316} y={84} width={78} turn={12}/><Float src={ART.calendar} x={330} y={176} width={50} turn={-8} blur={1.2}/><Float src={ART.profile} x={36} y={190} width={50} turn={10} blur={1.2}/>
+    <Stage hole/><Art src={ART.birdHello} className="ap-stage-bird"/><Float src={ART.data} x={-48} y={226} width={118} turn={-16} blur={5}/><Float src={ART.backup} x={336} y={232} width={128} turn={10} blur={5}/>
+    <Top onBack={data.onBack}/><div className="ap-glass"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/></div><SignUp data={data}/><Guest data={data}/></Page>;
+}
+function Account435({ data }: AccountProps) {
+  const tile = (src: string, title: string, sub: string, onClick: () => void) => <button type="button" className="ap-art-tile" onClick={onClick}><Art src={src}/><span><strong>{title}</strong><small>{sub}</small></span></button>;
+  return <Page id="435" account><i className="ap-sun"/><Float src={ART.key} x={30} y={92} width={70} turn={-10}/><Float src={ART.calendar} x={314} y={84} width={74} turn={10}/><Float src={ART.meal} x={334} y={176} width={50} turn={-8} blur={1.2}/><Float src={ART.night} x={34} y={186} width={52} turn={8} blur={1.2}/>
+    <Stage/><span className="ap-coin"><span>{data.avatar}</span></span><Float src={ART.letter} x={-48} y={226} width={118} turn={-16} blur={5}/><Float src={ART.phoneLock} x={340} y={228} width={120} turn={14} blur={5}/>
+    <Top title="Tài khoản" onBack={data.onBack}/><div className="ap-glass"><div className="ap-who"><Name data={data}/><Chips data={data}/></div>
+      <div className="ap-tiles">{tile(ART.profile, MENU.profile[0], 'Tên, avatar', data.onProfile)}{tile(ART.saved, MENU.saved[0], 'Điều bạn thích', data.onSaved)}{tile(ART.data, MENU.data[0], 'Quản lý, xuất', data.onData)}{tile(ART.backup, 'Bản dự phòng', 'Tải về máy', data.onExport)}</div>
+      <div className="ap-bar"><div><small>Đăng nhập bằng {data.provider}</small><b>Từ {data.joined}</b></div><button type="button" onClick={data.onLogout}>Đăng xuất</button></div></div></Page>;
+}
+
+/** Chín mẫu được chọn ngày 22/12/2026 từ các vòng thiết kế 376 đến 435. Khi dùng một mẫu cho app, cần làm thêm: đăng ký, quên mật khẩu, nhập mã điện thoại, xác minh email, báo lỗi và giao diện tối. */
+export const AUTH_PAGE_DESIGNS: readonly AuthPageDesign[] = [
+  { id: '387', name: 'Biểu tượng bóng', note: 'Dùng đúng kiểu biểu tượng kính bóng của Màn hình chính và nút Trợ lý.', SignIn: SignIn387, Account: Account387 },
+  { id: '393', name: 'Ánh bạc', note: 'Nền trắng bạc có ánh kim, trầm và lịch sự. Màu vàng chỉ dành cho nút chính và Cò Vàng.', SignIn: SignIn393, Account: Account393 },
+  { id: '414', name: 'Dải màu', note: 'Sáu dải màu là sáu nhóm công cụ của app, thả từ mép trên xuống. Vui mắt mà vẫn sạch.', SignIn: SignIn414, Account: Account414 },
+  { id: '419', name: 'Bức tường biểu tượng', note: 'Bức tường ô màu nghiêng tràn ra ngoài mép màn hình, nhìn là thấy app chăm lo những gì.', SignIn: SignIn419, Account: Account419 },
+  { id: '424', name: 'Vòng chọn', note: 'Các mục xếp quanh ảnh của bạn như một mặt đồng hồ, chạm múi nào mở mục đó.', SignIn: SignIn424, Account: Account424 },
+  { id: '425', name: 'Widget nghiêng', note: 'Lịch, ví và việc cần làm hiện thành các khối nghiêng nổi, thấy ngay thứ đang chờ.', SignIn: SignIn425, Account: Account425 },
+  { id: '429', name: 'Tia sáng', note: 'Nền tối sâu, một luồng sáng vàng rọi từ trên xuống, viền thẻ bắt sáng.', SignIn: SignIn429, Account: Account429 },
+  { id: '434', name: 'Thẻ ánh cầu vồng', note: 'Tài khoản là tấm thẻ phủ phim bảy sắc, nghiêng nhẹ như đang cầm trên tay.', SignIn: SignIn434, Account: Account434 },
+  { id: '435', name: 'Sân khấu 3D', note: 'Cò Vàng bước lên bục giữa hoàng hôn, đồ vật bay quanh có xa có gần.', SignIn: SignIn435, Account: Account435 },
+];

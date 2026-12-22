@@ -411,3 +411,7 @@
   .acl-live { background:#46391f; color:#f9dd9b; }
   .acl-design[data-live] { border-color:#a07c12; }
 }
+
+/* Năm mục quản trị: tự xuống dòng khi hẹp; trên điện thoại mục lẻ cuối cùng rộng cả hàng. */
+.ce-desk-nav { flex-wrap:wrap; }
+@media(max-width:460px) { .ce-desk-nav button:last-child:nth-child(odd) { grid-column:1/-1; } }

@@ -1,0 +1,84 @@
+// Kho mẫu cho hai trang Đăng nhập và Tài khoản ở Quản trị nội dung, mục Trang đăng nhập.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import test from 'node:test';
+import { build } from 'esbuild';
+import postcss from 'postcss';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const NAMES = { 387: 'Biểu tượng bóng', 393: 'Ánh bạc', 414: 'Dải màu', 419: 'Bức tường biểu tượng', 424: 'Vòng chọn', 425: 'Widget nghiêng', 429: 'Tia sáng', 434: 'Thẻ ánh cầu vồng', 435: 'Sân khấu 3D' };
+const noop = () => {}, today = { weekday: 'Thứ Ba', day: 22, index: 2 };
+const signIn = { onBack: noop, onSubmit: noop, onGoogle: noop, onEmail: noop, onPhone: noop, onForgot: noop, onRegister: noop, onGuest: noop, today };
+const account = { name: 'Trần Bảo Ngọc', contact: 'ngoc@example.com', provider: 'Google', joined: '03/02/2026', status: 'Đang lưu', admin: false, avatar: createElement('i', { 'data-photo': true }), onBack: noop, onProfile: noop, onSaved: noop, onData: noop, onExport: noop, onLogout: noop, today };
+
+async function loadDesigns() {
+  const runtime = new URL('../.sites-runtime/', import.meta.url);
+  await mkdir(runtime, { recursive: true });
+  const dir = await mkdtemp(new URL('auth-page-designs-', runtime));
+  try {
+    const outfile = dir + '/designs.mjs';
+    await build({ entryPoints: [new URL('../components/auth-page-designs.tsx', import.meta.url).pathname], outfile, bundle: true, platform: 'node', format: 'esm', packages: 'external', jsx: 'automatic', logLevel: 'warning' });
+    return (await import(outfile)).AUTH_PAGE_DESIGNS;
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+const text = html => html.replace(/<br\/>/g, ' ').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+
+test('kho mẫu trang đăng nhập giữ đủ chín mẫu đã chọn, mỗi mẫu có trang Đăng nhập và trang Tài khoản với đủ thao tác', async () => {
+  const designs = await loadDesigns();
+  assert.deepEqual(designs.map(design => [design.id, design.name]), Object.entries(NAMES));
+  for (const { id, note, SignIn, Account } of designs) {
+    assert.ok(note.length > 30, id);
+    const login = renderToStaticMarkup(createElement(SignIn, { data: signIn })), member = renderToStaticMarkup(createElement(Account, { data: account }));
+    const loginText = text(login), memberText = text(member);
+    assert.ok(login.startsWith(`<section class="ap ap${id} is-signin" aria-label="Trang Đăng nhập">`), id);
+    assert.ok(member.startsWith(`<section class="ap ap${id} is-account" aria-label="Trang Tài khoản">`), id);
+    // Trang Đăng nhập: email và mật khẩu, Google, số điện thoại, quên mật khẩu, đăng ký, xem thử.
+    assert.match(loginText, /Chào mừng bạn trở lại/, id);
+    assert.match(login, /<button type="button" class="ap-cta">Đăng nhập<\/button>/, id);
+    for (const word of [/\|(?:Tiếp tục với )?Google\|/, /ố điện thoại\|/, /\|Quên mật khẩu\?\|/, /\|Đăng ký\|/, /\|Khám phá trước, đăng nhập sau\|/, /\|Dữ liệu xem thử chỉ lưu trên trình duyệt này\.\|/]) assert.match(loginText, word, `${id} ${word}`);
+    // Trang Tài khoản lấy đúng dữ liệu truyền vào: tên, liên hệ, ảnh, cách đăng nhập, ngày tham gia; nhãn Admin chỉ hiện với quản trị.
+    for (const word of ['|Trần Bảo Ngọc|', '|ngoc@example.com|', '|Hồ sơ cá nhân|', 'Nội dung đã lưu|', '|Dữ liệu của tôi|', 'dự phòng|', '|Đăng xuất|', '|Đang lưu|', 'Google', '03/02/2026']) assert.ok(memberText.includes(word), `${id} thiếu ${word}`);
+    assert.ok(member.includes('data-photo'), id);
+    assert.ok(!memberText.includes('Admin'), id);
+    assert.ok(text(renderToStaticMarkup(createElement(Account, { data: { ...account, admin: true } }))).includes('|Admin|'), id);
+    // Không có ô nhập thật, để trình duyệt không tự điền email hay mật khẩu của người quản trị vào trang mẫu.
+    assert.doesNotMatch(login + member, /<(?:input|form|textarea)\b/, id);
+    // Ảnh lấy từ bộ ảnh có sẵn của app; mã màu chuyển trong SVG không trùng khi vẽ hai lần.
+    for (const [, src] of (login + member).matchAll(/<img[^>]*src="([^"]+)"/g)) assert.ok(src.startsWith('/') && existsSync(new URL('../public' + src, import.meta.url)), `${id} ${src}`);
+    const twice = renderToStaticMarkup(createElement('div', null, createElement(SignIn, { data: signIn }), createElement(SignIn, { data: signIn })));
+    const ids = [...twice.matchAll(/ id="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length, id);
+    for (const [, target] of twice.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(target), `${id} ${target}`);
+  }
+});
+
+test('kho mẫu trang đăng nhập chỉ nằm ở Quản trị nội dung, không tải cùng app và không mang dữ liệu thật', () => {
+  const designs = read('components/auth-page-designs.tsx'), library = read('components/auth-page-library.tsx'), workspace = read('components/editorial-workspace.tsx');
+  const css = read('app/auth-page-designs.css'), frame = read('app/auth-page-library.css');
+  // Mục mới trong Quản trị nội dung, mở lần đầu mới dựng.
+  assert.match(workspace, /<button type="button" aria-pressed=\{current === "pages"\} onClick=\{\(\) => choose\("pages"\)\}><LogIn size=\{17\}\/> Trang đăng nhập<\/button>/);
+  assert.match(workspace, /\{pagesOpened && <div hidden=\{view !== "pages"\} inert=\{view !== "pages"\}>\s*<AuthPages navigation=\{tabs\("pages"\)\}\/>/);
+  // App chưa dùng mẫu nào: kho mẫu cùng hai tệp kiểu chỉ tải khi mở mục này, tải hỏng thì có nút Thử lại.
+  const users = readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx') && /["'][./]+(?:app\/)?auth-page-/.test(read('components/' + name)));
+  assert.deepEqual(users.sort(), ['auth-page-library.tsx', 'editorial-workspace.tsx']);
+  assert.match(workspace, /import\("\.\/auth-page-library"\)\.then\(/);
+  assert.doesNotMatch(workspace, /from "\.\/auth-page/);
+  assert.match(workspace, /"Chưa tải được kho mẫu\. Kiểm tra mạng rồi thử lại\."/);
+  assert.match(library, /import "\.\.\/app\/auth-page-designs\.css";\nimport "\.\.\/app\/auth-page-library\.css";/);
+  for (const path of ['app/layout.tsx', 'app/page.tsx', 'app/app-screens.tsx', 'app/quan-tri/noi-dung/page.tsx', 'web-pages/app-styles.ts', 'mobile/main.tsx']) assert.doesNotMatch(read(path), /auth-page/, path);
+  assert.deepEqual([...new Set([...(designs + library).matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)].map(match => match[0]))], ['ban@example.com']);
+  // Mọi kiểu nằm trong lớp .ap nên không lan ra trang quản trị; mẫu nào cũng có kiểu riêng.
+  postcss.parse(css).walkRules(rule => { for (const selector of rule.selectors) assert.match(selector, /^\.ap(?:[ .:]|$)/, selector); });
+  postcss.parse(frame).walkRules(rule => { for (const selector of rule.selectors) assert.match(selector, /^\.apl[-. :]/, selector); });
+  for (const id of Object.keys(NAMES)) assert.ok(css.includes(`\n.ap.ap${id} .ap-`), id);
+  // Trang mẫu chỉ để xem; nút phủ mở trang đúng cỡ và có tên đọc được. Thanh điều khiển đủ lớn để chạm.
+  assert.match(library, /<div className="apl-canvas" inert aria-hidden="true">/);
+  assert.match(library, /className="apl-open" aria-label=\{`Xem đúng cỡ \$\{PAGE_NAMES\[page\]\}, mẫu \$\{design\.id\}`\}/);
+  assert.match(library, /<dialog ref=\{dialog\} className="apl-view" aria-labelledby="apl-view-title" onClose=\{onClose\}/);
+  assert.match(frame, /\.apl-round \{[^}]*width:44px; height:44px;/);
+  assert.match(frame, /\.apl-view-seg button \{ min-height:44px;/);
+  assert.match(frame, /\.apl-canvas \{[^}]*width:414px; height:800px; transform:scale\(var\(--apl-scale,\.42\)\); transform-origin:0 0; \}/);
+});

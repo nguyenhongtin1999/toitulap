@@ -6,7 +6,8 @@ import { ArrowLeft, Check, ChevronRight, CloudCheck, CloudOff, IdCard, LockKeyho
 import { ACCOUNT_CARD_DESIGNS, LIVE_ACCOUNT_CARD, type GuestCardData, type MemberCardData } from "./account-card-designs";
 import { EDITORIAL_APP_HOME } from "../lib/editorial-session";
 
-const SampleAvatar = () => <svg viewBox="0 0 96 96" width="100%" height="100%" aria-hidden="true">
+/** Ảnh đại diện vẽ sẵn cho các trang mẫu. */
+export const SampleAvatar = () => <svg viewBox="0 0 96 96" width="100%" height="100%" aria-hidden="true">
   <rect width="96" height="96" fill="#aedbf2"/><circle cx="64" cy="34" r="12" fill="#ffd51e"/>
   <path d="M0 66 Q22 48 46 62 T96 56 V96 H0Z" fill="#86cfa3"/><path d="M0 80 Q30 64 60 78 T96 72 V96 H0Z" fill="#4c9f76"/>
 </svg>;
