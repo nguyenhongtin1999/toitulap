@@ -9,7 +9,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const NAMES = { 387: 'Biểu tượng bóng', 393: 'Ánh bạc', 414: 'Dải màu', 419: 'Bức tường biểu tượng', 424: 'Vòng chọn', 425: 'Widget nghiêng', 429: 'Tia sáng', 434: 'Thẻ ánh cầu vồng', 435: 'Sân khấu 3D', 437: 'Ống màu 3D', 439: 'Khối lập phương', 443: 'Vòng thẻ 3D', 452: 'Bóng bay' };
+const NAMES = { 387: 'Biểu tượng bóng', 393: 'Ánh bạc', 414: 'Dải màu', 419: 'Bức tường biểu tượng', 424: 'Vòng chọn', 425: 'Widget nghiêng', 429: 'Tia sáng', 434: 'Thẻ ánh cầu vồng', 435: 'Sân khấu 3D', 437: 'Ống màu 3D', 439: 'Khối lập phương', 443: 'Vòng thẻ 3D', 452: 'Bóng bay', 459: 'Lông xù', 463: 'Máy ảnh lấy liền', 467: 'Thuỷ tinh màu', 472: 'Thêu trên vải jean', 478: 'Chrome lỏng', 488: 'Chậu cây', 490: 'Kẹo dẻo' };
 const noop = () => {}, today = { weekday: 'Thứ Ba', day: 22, index: 2 };
 const signIn = { onBack: noop, onSubmit: noop, onGoogle: noop, onEmail: noop, onPhone: noop, onForgot: noop, onRegister: noop, onGuest: noop, today };
 const account = { name: 'Trần Bảo Ngọc', contact: 'ngoc@example.com', provider: 'Google', joined: '03/02/2026', status: 'Đang lưu', admin: false, avatar: createElement('i', { 'data-photo': true }), onBack: noop, onProfile: noop, onSaved: noop, onData: noop, onExport: noop, onLogout: noop, today };
@@ -27,7 +27,7 @@ async function loadDesigns() {
 // Chữ đọc được trên trang; nút có tên riêng (aria-label) thì tính thêm tên đó, như trình đọc màn hình.
 const text = html => html.replace(/<br\/>/g, ' ').replace(/<button[^>]*? aria-label="([^"]+)"[^>]*>/g, '|$1|').replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
 
-test('kho mẫu trang đăng nhập giữ đủ mười ba mẫu đã chọn, mỗi mẫu có trang Đăng nhập và trang Tài khoản với đủ thao tác', async () => {
+test('kho mẫu trang đăng nhập giữ đủ hai mươi mẫu đã chọn, mỗi mẫu có trang Đăng nhập và trang Tài khoản với đủ thao tác', async () => {
   const designs = await loadDesigns();
   assert.deepEqual(designs.map(design => [design.id, design.name]), Object.entries(NAMES));
   for (const { id, note, SignIn, Account } of designs) {
@@ -59,8 +59,9 @@ test('kho mẫu trang đăng nhập giữ đủ mười ba mẫu đã chọn, m�
 test('hình 3D dựng riêng cho kho mẫu: tệp nào cũng được dùng, đủ nhẹ, và chỉ kho mẫu dùng', () => {
   const folder = new URL('../public/auth-art/', import.meta.url), files = readdirSync(folder).sort(), designs = read('components/auth-page-designs.tsx');
   assert.deepEqual([...new Set([...designs.matchAll(/'\/auth-art\/([\w.-]+)'/g)].map(match => match[1]))].sort(), files);
-  assert.equal(files.length, 13);
-  assert.ok(files.reduce((total, name) => total + statSync(new URL(name, folder)).size, 0) < 500_000);
+  assert.equal(files.length, 56);
+  assert.ok(files.reduce((total, name) => total + statSync(new URL(name, folder)).size, 0) < 1_300_000);
+  for (const name of files) assert.ok(statSync(new URL(name, folder)).size < 110_000, name);
   for (const name of readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx') && name !== 'auth-page-designs.tsx')) assert.doesNotMatch(read('components/' + name), /\/auth-art\//, name);
 });
 
@@ -75,6 +76,18 @@ test('mẫu 443: thẻ rút gọn chữ vẫn có tên đầy đủ, thẻ khu�
   const mirrors = [...(login + member).matchAll(/<div class="ap-slide-mirror" aria-hidden="true">(.*?)<\/div><\/div>/g)].map(match => match[1]);
   assert.equal(mirrors.length, 8);
   for (const mirror of mirrors) assert.doesNotMatch(mirror, /<button|<strong/);
+});
+
+test('mẫu có bốn mục xếp thành hàng: nhãn hai dòng khớp đúng mục, thông tin tài khoản lấy từ dữ liệu thật', async () => {
+  const designs = await loadDesigns(), read4 = id => renderToStaticMarkup(createElement(designs.find(design => design.id === id).Account, { data: account }));
+  // Bốn nút theo đúng thứ tự Hồ sơ, Nội dung đã lưu, Dữ liệu, Bản dự phòng ở mọi mẫu dùng chung danh sách này.
+  for (const [id, menu] of [['463', 'ap-cam-menu'], ['472', 'ap-patch-menu'], ['478', 'ap-chrome-menu'], ['488', 'ap-plant-tags']]) {
+    const block = read4(id).split(`<div class="${menu}">`)[1].split('</div>')[0];
+    assert.deepEqual([...block.matchAll(/<b>(.*?)<br\/>(.*?)<\/b>/g)].map(match => match[1] + ' ' + match[2]), ['Hồ sơ cá nhân', 'Nội dung đã lưu', 'Dữ liệu của tôi', 'Bản dự phòng'], id);
+  }
+  for (const id of ['478', '488']) assert.match(read4(id), /<dl class="ap-facts"><div><dt>Đăng nhập bằng<\/dt><dd>Google<\/dd><\/div><div><dt>Thành viên từ<\/dt><dd>03\/02\/2026<\/dd><\/div><\/dl>\s*<button type="button" class="ap-logout">Đăng xuất<\/button>/, id);
+  // Bản vẽ có dòng "Sao lưu gần nhất" để minh hoạ; app chưa có dữ liệu đó nên kho mẫu không hiện.
+  for (const { id } of designs) assert.doesNotMatch(read4(id), /[Ss]ao lưu/, id);
 });
 
 test('kho mẫu trang đăng nhập chỉ nằm ở Quản trị nội dung, không tải cùng app và không mang dữ liệu thật', () => {
@@ -96,6 +109,8 @@ test('kho mẫu trang đăng nhập chỉ nằm ở Quản trị nội dung, kh�
   postcss.parse(css).walkRules(rule => { for (const selector of rule.selectors) assert.match(selector, /^\.ap(?:[ .:]|$)/, selector); });
   postcss.parse(frame).walkRules(rule => { for (const selector of rule.selectors) assert.match(selector, /^\.apl[-. :]/, selector); });
   for (const id of Object.keys(NAMES)) assert.ok(css.includes(`\n.ap.ap${id} .ap-`), id);
+  // Lớp nền vẽ bằng ::before, ::after không chặn nút, để mẫu dùng lại được ngay.
+  assert.match(css, /\n\.ap::before, \.ap::after \{ pointer-events:none; \}/);
   // Trang mẫu chỉ để xem; nút phủ mở trang đúng cỡ và có tên đọc được. Thanh điều khiển đủ lớn để chạm.
   assert.match(library, /<div className="apl-canvas" inert aria-hidden="true">/);
   assert.match(library, /className="apl-open" aria-label=\{`Xem đúng cỡ \$\{PAGE_NAMES\[page\]\}, mẫu \$\{design\.id\}`\}/);

@@ -41,11 +41,21 @@ const ART = {
   letter: '/writing-art/messages-v1.webp', phoneLock: '/task-template-art/phone-v1.webp', room: '/roommate-art/shared-corner-v1.webp', house: '/incident-art/rent-v1.webp',
   health: '/library-art/suc-khoe.webp', wallet: '/library-art/tai-chinh.webp', shirt: '/fix-art/t-shirt.webp', backpack: '/fix-art/t-backpack.webp',
 } as const;
-/** Hình 3D dựng riêng cho các mẫu 437, 439 và 452. Chưa nơi nào khác trong app dùng thư mục auth-art. */
+/** Hình dựng riêng cho kho mẫu: ống màu, khối lập phương, bóng bay, lông xù, máy ảnh, thuỷ tinh, thêu, chrome, chậu cây và kẹo dẻo. Chưa nơi nào khác trong app dùng thư mục auth-art. */
 const RENDER = {
   tubesSignIn: '/auth-art/tubes-signin-v1.webp', tubesAccount: '/auth-art/tubes-account-v1.webp', cubesSignIn: '/auth-art/cubes-signin-v1.webp', cubesAccount: '/auth-art/cubes-account-v1.webp',
   house: '/auth-art/balloon-house-v1.webp', heart: '/auth-art/balloon-heart-v1.webp', star: '/auth-art/balloon-star-v1.webp', cloud: '/auth-art/balloon-cloud-v1.webp', key: '/auth-art/balloon-key-v1.webp',
   user: '/auth-art/balloon-user-v1.webp', folder: '/auth-art/balloon-folder-v1.webp', download: '/auth-art/balloon-download-v1.webp', check: '/auth-art/balloon-check-v1.webp',
+  furHouse: '/auth-art/fur-house-v1.webp', furHeart: '/auth-art/fur-heart-v1.webp', furStar: '/auth-art/fur-star-v1.webp', furCloud: '/auth-art/fur-cloud-v1.webp', furKey: '/auth-art/fur-key-v1.webp',
+  furUser: '/auth-art/fur-user-v1.webp', furFolder: '/auth-art/fur-folder-v1.webp', furDownload: '/auth-art/fur-download-v1.webp', furRing: '/auth-art/fur-ring-v1.webp', furButton: '/auth-art/fur-button-v1.webp',
+  cameraSignIn: '/auth-art/camera-signin-v1.webp', cameraAccount: '/auth-art/camera-account-v1.webp',
+  glassHouse: '/auth-art/glass-house-v1.webp', glassHeart: '/auth-art/glass-heart-v1.webp', glassStar: '/auth-art/glass-star-v1.webp', glassCloud: '/auth-art/glass-cloud-v1.webp', glassKey: '/auth-art/glass-key-v1.webp',
+  glassCheck: '/auth-art/glass-check-v1.webp', glassUser: '/auth-art/glass-user-v1.webp', glassFolder: '/auth-art/glass-folder-v1.webp', glassDownload: '/auth-art/glass-download-v1.webp',
+  denimWeave: '/auth-art/denim-weave-v1.webp', denimShade: '/auth-art/denim-shade-v1.webp', patchBird: '/auth-art/patch-bird-v1.webp', patchRing: '/auth-art/patch-ring-v1.webp',
+  patchHouse: '/auth-art/patch-house-v1.webp', patchHeart: '/auth-art/patch-heart-v1.webp', patchSun: '/auth-art/patch-sun-v1.webp', patchKey: '/auth-art/patch-key-v1.webp', patchUser: '/auth-art/patch-user-v1.webp', patchFolder: '/auth-art/patch-folder-v1.webp', patchDownload: '/auth-art/patch-download-v1.webp',
+  chromeSignIn: '/auth-art/chrome-signin-v1.webp', chromeAccount: '/auth-art/chrome-account-v1.webp', chromePearl: '/auth-art/chrome-pearl-v1.webp',
+  plantsSignIn: '/auth-art/plants-signin-v1.webp', plantsAccount: '/auth-art/plants-account-v1.webp',
+  gummySignIn: '/auth-art/gummy-signin-v1.webp', gummyRing: '/auth-art/gummy-ring-v1.webp', gummyUser: '/auth-art/gummy-user-v1.webp', gummyHeart: '/auth-art/gummy-heart-v1.webp', gummyCloud: '/auth-art/gummy-cloud-v1.webp', gummyDownload: '/auth-art/gummy-download-v1.webp',
 } as const;
 
 /* ---- Phần dùng chung ---- */
@@ -110,12 +120,22 @@ const LogoutRow = ({ data, tile }: AccountProps & { tile?: string }) => <Row ico
 const SessionCard = ({ data }: AccountProps) => <div className="ap-card"><ProviderRow data={data}/><BackupRow data={data}/><LogoutRow data={data}/></div>;
 /** Cách đăng nhập và nút Đăng xuất trên một thanh. */
 const SessionBar = ({ data }: AccountProps) => <div className="ap-bar"><div><small>Đăng nhập bằng {data.provider}</small><b>Từ {data.joined}</b></div><button type="button" onClick={data.onLogout}>Đăng xuất</button></div>;
+/** Cách đăng nhập và ngày tham gia, mỗi thứ một dòng, rồi tới nút Đăng xuất rộng cả hàng. */
+const SessionFacts = ({ data }: AccountProps) => <><dl className="ap-facts"><div><dt>Đăng nhập bằng</dt><dd>{data.provider}</dd></div><div><dt>Thành viên từ</dt><dd>{data.joined}</dd></div></dl>
+  <button type="button" className="ap-logout" onClick={data.onLogout}>Đăng xuất</button></>;
 const AdminChip = ({ data }: AccountProps) => data.admin ? <span className="ap-chip ap-chip-admin"><Icon of={ShieldCheck} size={14} stroke={2.2}/>Admin</span> : null;
 const StatusChip = ({ data }: AccountProps) => <span className="ap-chip ap-chip-ok"><Icon of={CircleCheck} size={15} stroke={2.2}/>{data.status}</span>;
 const Chips = ({ data }: AccountProps) => <div className="ap-chips"><AdminChip data={data}/><StatusChip data={data}/></div>;
 const Foot = () => <p className="ap-foot"><Icon of={ShieldCheck} size={15}/>Hồ sơ và dữ liệu riêng theo tài khoản</p>;
 const Avatar = ({ data, size }: AccountProps & { size: number }) => <span className="ap-ring"><span className="ap-av" style={{ width: size, height: size }}>{data.avatar}</span></span>;
 const Name = ({ data }: AccountProps) => <><h1>{data.name}</h1><p>{data.contact}</p></>;
+
+/** Bốn mục của trang Tài khoản khi nhãn xếp hai dòng dưới một hình: icon, hai dòng chữ, thao tác. */
+const shortMenu = (data: AccountPageData): [LucideIcon, string, string, () => void][] => [[UserRound, 'Hồ sơ', 'cá nhân', data.onProfile], [FolderHeart, 'Nội dung', 'đã lưu', data.onSaved], [CloudCheck, 'Dữ liệu', 'của tôi', data.onData], [Download, 'Bản', 'dự phòng', data.onExport]];
+/** Một món đồ rời trong cảnh, đặt theo tâm. */
+function Piece({ src, x, y, width, turn = 0, glow }: { src: string; x: number; y: number; width: number; turn?: number; glow?: string }) {
+  return <Art src={src} className="ap-piece" style={{ left: x - width / 2, top: y - width / 2, width, transform: `rotate(${turn}deg)`, filter: glow && `drop-shadow(0 18px 16px ${glow})` }}/>;
+}
 
 /** Biểu tượng kính bóng như ở Màn hình chính. */
 type Tone = 'yellow' | 'blue' | 'violet' | 'mint' | 'coral' | 'ink' | 'pink';
@@ -410,7 +430,102 @@ function Account452({ data }: AccountProps) {
       <SessionBar data={data}/></div></Page>;
 }
 
-/** Mười ba mẫu được chọn ngày 22/12/2026 từ các vòng thiết kế 376 đến 455. Khi dùng một mẫu cho app, cần làm thêm: đăng ký, quên mật khẩu, nhập mã điện thoại, xác minh email, báo lỗi và giao diện tối. */
+/* ---- Mẫu 459 · Lông xù ---- */
+function SignIn459({ data }: SignInProps) {
+  return <Page id="459"><Piece src={RENDER.furCloud} x={346} y={86} width={116} turn={6}/><Piece src={RENDER.furKey} x={82} y={98} width={108} turn={-10}/><Piece src={RENDER.furHeart} x={72} y={214} width={118} turn={-12}/><Piece src={RENDER.furStar} x={346} y={204} width={116} turn={12}/><Piece src={RENDER.furHouse} x={208} y={164} width={216} turn={2}/>
+    <Top onBack={data.onBack}/><div className="ap-lower"><Hello/><Group/><ForgotRight data={data}/><div className="ap-fur-cta"><Art src={RENDER.furButton}/><Submit data={data}/></div><Duo data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account459({ data }: AccountProps) {
+  const tile = (src: string, color: string, title: string, sub: string, onClick: () => void) => <button type="button" className="ap-fur-tile" style={{ background: color }} onClick={onClick}><Art src={src}/><strong>{title}</strong><small>{sub}</small></button>;
+  return <Page id="459" account><Piece src={RENDER.furCloud} x={346} y={96} width={72} turn={6}/><Piece src={RENDER.furStar} x={66} y={174} width={62} turn={-12}/><Piece src={RENDER.furHeart} x={348} y={196} width={56} turn={14}/>
+    <span className="ap-fur-photo">{data.avatar}</span><Art src={RENDER.furRing} className="ap-fur-ring"/><Top title="Tài khoản" onBack={data.onBack}/><div className="ap-lower"><Name data={data}/><Chips data={data}/>
+      <div className="ap-tiles">{tile(RENDER.furUser, '#eee6ff', MENU.profile[0], 'Tên, avatar', data.onProfile)}{tile(RENDER.furHeart, '#ffe3ee', MENU.saved[0], 'Điều bạn thích', data.onSaved)}{tile(RENDER.furFolder, '#e0edff', MENU.data[0], 'Quản lý, xuất', data.onData)}{tile(RENDER.furDownload, '#d9f6e8', 'Bản dự phòng', 'Tải về máy', data.onExport)}</div>
+      <SessionBar data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 463 · Máy ảnh lấy liền ---- */
+// Khe nhả ảnh nằm sẵn trong hình máy; tấm giấy là HTML đặt khít vào khe nên chữ luôn sắc nét và bấm được.
+function SignIn463({ data }: SignInProps) {
+  return <Page id="463"><Art src={RENDER.cameraSignIn} className="ap-cam"/><div className="ap-cam-paper"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/></div><Top onBack={data.onBack}/><Guest data={data}/></Page>;
+}
+function Account463({ data }: AccountProps) {
+  const tones = [['#ffe06a', '#4a3500'], ['#ffc3da', '#8f1450'], ['#bfdcff', '#0f4aa0'], ['#bdeed6', '#0c5a36']];
+  return <Page id="463" account><Art src={RENDER.cameraAccount} className="ap-cam"/><Top title="Tài khoản" onBack={data.onBack}/>
+    <div className="ap-lower"><div className="ap-cam-print"><span className="ap-cam-photo">{data.avatar}</span><h1>{data.name}</h1></div><p>{data.contact}</p><Chips data={data}/>
+      <div className="ap-cam-menu">{shortMenu(data).map(([icon, top, bottom, onClick], index) => <button key={bottom} type="button" onClick={onClick}><span style={{ background: tones[index][0], color: tones[index][1] }}><Icon of={icon} size={23} stroke={2.1}/></span><b>{top}<br/>{bottom}</b></button>)}</div>
+      <SessionBar data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 467 · Thuỷ tinh màu ---- */
+function SignIn467({ data }: SignInProps) {
+  return <Page id="467"><Piece src={RENDER.glassCloud} x={334} y={92} width={124} turn={5} glow="#6aa8ff66"/><Piece src={RENDER.glassStar} x={72} y={112} width={104} turn={-12} glow="#ff5a3659"/><Piece src={RENDER.glassHouse} x={207} y={164} width={208} glow="#ff9d0073"/><Piece src={RENDER.glassHeart} x={88} y={222} width={126} turn={-10} glow="#f0327e66"/><Piece src={RENDER.glassKey} x={336} y={214} width={118} turn={6} glow="#ff8a0059"/><Piece src={RENDER.glassCheck} x={268} y={262} width={74} turn={8} glow="#12b57366"/>
+    <Top onBack={data.onBack}/><div className="ap-lower"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account467({ data }: AccountProps) {
+  const item = (src: string, color: string, glow: string, title: string, sub: string, onClick: () => void) => <button type="button" className="ap-glass-row" style={{ background: color }} onClick={onClick}><Art src={src} style={{ filter: `drop-shadow(0 10px 9px ${glow})` }}/><span><strong>{title}</strong><small>{sub}</small></span><Icon of={ChevronRight}/></button>;
+  return <Page id="467" account><Piece src={RENDER.glassStar} x={62} y={128} width={62} turn={-14} glow="#ff5a3659"/><Piece src={RENDER.glassCloud} x={356} y={120} width={74} turn={6} glow="#6aa8ff66"/>
+    <div className="ap-glass-frame"><span className="ap-glass-photo">{data.avatar}</span></div><Top title="Tài khoản" onBack={data.onBack}/><div className="ap-lower"><Name data={data}/><Chips data={data}/>
+      {item(RENDER.glassUser, '#f1ebff', '#6a35ec59', MENU.profile[0], MENU.profile[1], data.onProfile)}{item(RENDER.glassHeart, '#ffe8f1', '#f0327e59', MENU.saved[0], 'Những điều bạn quan tâm', data.onSaved)}{item(RENDER.glassFolder, '#e6efff', '#2467f059', MENU.data[0], MENU.data[1], data.onData)}{item(RENDER.glassDownload, '#e1f8ec', '#0fa56b59', 'Bản dự phòng', 'Tải dữ liệu về máy', data.onExport)}
+      <SessionBar data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 472 · Thêu trên vải jean ---- */
+/** Nền vải: ô dệt nhỏ lặp lại, phủ lớp loang sáng tối và một lớp xanh đậm cho chữ dễ đọc. */
+const Denim = () => <i className="ap-denim" style={{ backgroundImage: `linear-gradient(#08183c8c,#08183c8c),url("${RENDER.denimShade}"),url("${RENDER.denimWeave}")` }}/>;
+function SignIn472({ data }: SignInProps) {
+  return <Page id="472"><Denim/><Piece src={RENDER.patchKey} x={56} y={128} width={78} turn={-12}/><Piece src={RENDER.patchHeart} x={66} y={232} width={86} turn={8}/><Piece src={RENDER.patchSun} x={356} y={124} width={82} turn={10}/><Piece src={RENDER.patchHouse} x={350} y={228} width={88} turn={-8}/><Piece src={RENDER.patchBird} x={207} y={170} width={204} turn={-4}/>
+    <Top onBack={data.onBack}/><div className="ap-cloth"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/></div><Guest data={data}/></Page>;
+}
+function Account472({ data }: AccountProps) {
+  const patches = [[RENDER.patchUser, -5], [RENDER.patchHeart, 4], [RENDER.patchFolder, -3], [RENDER.patchDownload, 6]] as const;
+  return <Page id="472" account><Denim/><Piece src={RENDER.patchSun} x={58} y={166} width={62} turn={-12}/><Piece src={RENDER.patchKey} x={356} y={160} width={62} turn={12}/>
+    <span className="ap-patch-photo">{data.avatar}</span><Art src={RENDER.patchRing} className="ap-patch-ring"/><Top title="Tài khoản" onBack={data.onBack}/><div className="ap-lower"><Name data={data}/><Chips data={data}/>
+      <div className="ap-patch-menu">{shortMenu(data).map(([, top, bottom, onClick], index) => <button key={bottom} type="button" onClick={onClick}><Art src={patches[index][0]} style={{ transform: `rotate(${patches[index][1]}deg)` }}/><b>{top}<br/>{bottom}</b></button>)}</div>
+      <SessionBar data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 478 · Chrome lỏng ---- */
+function SignIn478({ data }: SignInProps) {
+  return <Page id="478"><Art src={RENDER.chromeSignIn} className="ap-chrome"/><Top onBack={data.onBack}/>
+    <div className="ap-chrome-card"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account478({ data }: AccountProps) {
+  return <Page id="478" account><span className="ap-chrome-photo">{data.avatar}</span><Art src={RENDER.chromeAccount} className="ap-chrome"/><Top title="Tài khoản" onBack={data.onBack}/>
+    <div className="ap-lower"><Name data={data}/><Chips data={data}/>
+      <div className="ap-chrome-menu">{shortMenu(data).map(([icon, top, bottom, onClick]) => <button key={bottom} type="button" onClick={onClick}><span><Art src={RENDER.chromePearl}/><Icon of={icon} size={28} stroke={2.1}/></span><b>{top}<br/>{bottom}</b></button>)}</div>
+      <SessionFacts data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 488 · Chậu cây ---- */
+function SignIn488({ data }: SignInProps) {
+  return <Page id="488"><Art src={RENDER.plantsSignIn} className="ap-plants"/><Top onBack={data.onBack}/>
+    <div className="ap-lower"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account488({ data }: AccountProps) {
+  // Biểu tượng nằm trên thân chậu, thẻ tên treo dưới kệ; vùng chạm của thẻ trùm lên cả chậu.
+  const pots = [[47, '#4a3500', '#e0a400'], [154, '#5a0b32', '#ec4f86'], [260, '#04214f', '#2f7df0'], [367, '#043b26', '#199a63']] as const, menu = shortMenu(data);
+  return <Page id="488" account><span className="ap-plant-photo">{data.avatar}</span><Top title="Tài khoản" onBack={data.onBack}/><div className={cx('ap-plant-name', data.name.length > 22 && 'is-long')}><Name data={data}/><Chips data={data}/></div><Art src={RENDER.plantsAccount} className="ap-plants"/>
+    {pots.map(([x, color], index) => <span key={x} className="ap-pot" style={{ left: x, color }}><Icon of={menu[index][0]} size={29} stroke={2.2}/></span>)}
+    <div className="ap-plant-tags">{menu.map(([, top, bottom, onClick], index) => <button key={bottom} type="button" onClick={onClick}><i style={{ background: pots[index][2] }}/><b>{top}<br/>{bottom}</b></button>)}</div>
+    <div className="ap-lower"><SessionFacts data={data}/></div></Page>;
+}
+
+/* ---- Mẫu 490 · Kẹo dẻo ---- */
+/** Hình kẹo và vệt màu phía sau: cùng một hình, làm mờ rồi dịch xuống như ánh sáng xuyên qua kẹo. */
+const Gummy = ({ src, className }: { src: string; className: string }) => <><Art src={src} className={cx(className, 'ap-gummy-light')}/><Art src={src} className={className}/></>;
+function SignIn490({ data }: SignInProps) {
+  return <Page id="490"><Gummy src={RENDER.gummySignIn} className="ap-gummy"/><Top onBack={data.onBack}/>
+    <div className="ap-lower"><Hello/><Group/><ForgotRight data={data}/><Submit data={data}/><Duo data={data}/><SignUp data={data}/><Guest data={data}/></div></Page>;
+}
+function Account490({ data }: AccountProps) {
+  const tile = (tone: string, src: string, title: string, sub: string, onClick: () => void) => <button type="button" className={`ap-gummy-tile ap-gummy-${tone}`} onClick={onClick}><strong>{title}</strong><small>{sub}</small><Art src={src}/></button>;
+  return <Page id="490" account><Piece src={RENDER.gummyHeart} x={54} y={124} width={64} turn={-12}/><Piece src={RENDER.gummyCloud} x={362} y={122} width={72} turn={8}/><Piece src={RENDER.gummyDownload} x={356} y={216} width={52} turn={12}/><Piece src={RENDER.gummyUser} x={54} y={220} width={48} turn={-8}/>
+    <span className="ap-gummy-photo">{data.avatar}</span><Gummy src={RENDER.gummyRing} className="ap-gummy-ring"/><Top title="Tài khoản" onBack={data.onBack}/><div className="ap-lower"><Name data={data}/><Chips data={data}/>
+      <div className="ap-tiles">{tile('yellow', RENDER.gummyUser, MENU.profile[0], 'Tên, avatar', data.onProfile)}{tile('pink', RENDER.gummyHeart, MENU.saved[0], 'Điều bạn thích', data.onSaved)}{tile('blue', RENDER.gummyCloud, MENU.data[0], 'Quản lý, xuất', data.onData)}{tile('mint', RENDER.gummyDownload, 'Bản dự phòng', 'Tải về máy', data.onExport)}</div>
+      <SessionBar data={data}/></div></Page>;
+}
+
+/** Hai mươi mẫu được chọn ngày 22/12/2026 từ các vòng thiết kế 376 đến 495. Khi dùng một mẫu cho app, cần làm thêm: đăng ký, quên mật khẩu, nhập mã điện thoại, xác minh email, báo lỗi và giao diện tối. */
 export const AUTH_PAGE_DESIGNS: readonly AuthPageDesign[] = [
   { id: '387', name: 'Biểu tượng bóng', note: 'Dùng đúng kiểu biểu tượng kính bóng của Màn hình chính và nút Trợ lý.', SignIn: SignIn387, Account: Account387 },
   { id: '393', name: 'Ánh bạc', note: 'Nền trắng bạc có ánh kim, trầm và lịch sự. Màu vàng chỉ dành cho nút chính và Cò Vàng.', SignIn: SignIn393, Account: Account393 },
@@ -425,4 +540,11 @@ export const AUTH_PAGE_DESIGNS: readonly AuthPageDesign[] = [
   { id: '439', name: 'Khối lập phương', note: 'Mỗi công cụ là một khối nhựa bóng nhô lên khỏi mặt sàn. Ảnh của bạn đứng trên khối cao nhất.', SignIn: SignIn439, Account: Account439 },
   { id: '443', name: 'Vòng thẻ 3D', note: 'Các lựa chọn là những tấm thẻ xếp vòng cung trên mặt sàn bóng, thẻ đang chọn đứng ở giữa.', SignIn: SignIn443, Account: Account443 },
   { id: '452', name: 'Bóng bay', note: 'Biểu tượng của app được thổi thành bóng kim loại, có nếp nhăn và ánh phản chiếu như thật.', SignIn: SignIn452, Account: Account452 },
+  { id: '459', name: 'Lông xù', note: 'Biểu tượng mềm như thú bông, nhìn rõ từng sợi lông. Cả nút Đăng nhập cũng phủ lông vàng.', SignIn: SignIn459, Account: Account459 },
+  { id: '463', name: 'Máy ảnh lấy liền', note: 'Khung đăng nhập là tấm ảnh đang nhả ra từ máy. Vào trong, tấm ảnh in chân dung và tên của bạn.', SignIn: SignIn463, Account: Account463 },
+  { id: '467', name: 'Thuỷ tinh màu', note: 'Biểu tượng như khối thuỷ tinh màu trong veo, bắt sáng ở mép và đổ bóng màu xuống nền trắng. Sạch và hiện đại.', SignIn: SignIn467, Account: Account467 },
+  { id: '472', name: 'Thêu trên vải jean', note: 'Huy hiệu thêu từng mũi chỉ, đính trên nền vải jean. Khung đăng nhập là miếng vải may viền chỉ cam.', SignIn: SignIn472, Account: Account472 },
+  { id: '478', name: 'Chrome lỏng', note: 'Ngôi nhà kim loại soi bóng như gương, có vòng quỹ đạo và giọt kim loại lỏng. Bốn mục là bốn viên ngọc.', SignIn: SignIn478, Account: Account478 },
+  { id: '488', name: 'Chậu cây', note: 'Kệ cây xanh trong nắng sớm. Bốn chậu men màu là bốn mục, thẻ tên treo ngay dưới kệ.', SignIn: SignIn488, Account: Account488 },
+  { id: '490', name: 'Kẹo dẻo', note: 'Biểu tượng trong như kẹo dẻo, để lại vệt màu phía sau. Nút Đăng nhập cũng mọng như một viên kẹo.', SignIn: SignIn490, Account: Account490 },
 ];

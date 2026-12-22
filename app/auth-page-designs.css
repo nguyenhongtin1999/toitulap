@@ -4,6 +4,8 @@
 .ap { --ap-ink:#15181f; --ap-sub:#565d6b; --ap-line:#e4e8ef; --ap-field:#f7f8fb; --ap-lk:#15181f;
   position:relative; width:414px; height:800px; overflow:hidden; background:#fff; color:var(--ap-ink); font-size:15px; line-height:1.45; isolation:isolate; color-scheme:light; text-align:left; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 .ap *, .ap *::before, .ap *::after { box-sizing:border-box; margin:0; padding:0; }
+/* Lớp nền vẽ bằng ::before, ::after nằm trên một số mẫu: không được chặn nút bên dưới. */
+.ap::before, .ap::after { pointer-events:none; }
 .ap button { font:inherit; color:inherit; background:none; border:0; letter-spacing:inherit; }
 .ap .ap-i, .ap .ap-gmark { flex:none; display:block; }
 .ap .ap-top { position:relative; z-index:5; display:grid; grid-template-columns:44px 1fr 44px; align-items:center; height:72px; padding:0 18px; }
@@ -31,7 +33,7 @@
 .ap .ap-guest small { margin-top:-5px; color:var(--ap-sub); font-size:12.5px; }
 .ap .ap-foot { display:flex; align-items:center; justify-content:center; gap:6px; color:var(--ap-sub); font-size:12.5px; }
 .ap .ap-av { display:block; overflow:hidden; border-radius:50%; }
-.ap :is(.ap-av,.ap-dial-face,.ap-widget-photo,.ap-badge-photo,.ap-foil-photo,.ap-coin>span,.ap-tube-photo,.ap-cube-photo,.ap-slide-photo,.ap-balloon-photo)>* { display:block; width:100%; height:100%; object-fit:cover; }
+.ap :is(.ap-av,.ap-dial-face,.ap-widget-photo,.ap-badge-photo,.ap-foil-photo,.ap-coin>span,.ap-tube-photo,.ap-cube-photo,.ap-slide-photo,.ap-balloon-photo,.ap-fur-photo,.ap-cam-photo,.ap-glass-photo,.ap-patch-photo,.ap-chrome-photo,.ap-plant-photo,.ap-gummy-photo)>* { display:block; width:100%; height:100%; object-fit:cover; }
 .ap .ap-ring { display:block; flex:none; width:max-content; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
 .ap .ap-row { display:flex; align-items:center; gap:13px; width:100%; min-height:66px; padding:0 14px; text-align:left; }
 .ap .ap-row+.ap-row { border-top:1px solid var(--ap-line); }
@@ -77,6 +79,13 @@
 .ap .ap-bar small { display:block; color:var(--ap-sub); font-size:12.5px; }
 .ap .ap-bar b { font-size:15px; font-weight:680; }
 .ap .ap-bar button { min-height:46px; padding:0 19px; border-radius:20px; background:#fdeceb; color:#b3242e; font-size:14.5px; font-weight:680; }
+.ap .ap-facts { padding:4px 18px; border-radius:28px; background:#fff; text-align:left; }
+.ap .ap-facts>div { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:50px; }
+.ap .ap-facts>div+div { border-top:1px solid var(--ap-line); }
+.ap .ap-facts dt { color:var(--ap-sub); font-size:14.5px; }
+.ap .ap-facts dd { font-size:14.5px; font-weight:680; letter-spacing:-.015em; }
+.ap .ap-logout { width:100%; min-height:52px; margin-top:12px; border-radius:26px; color:#b3242e; font-size:15px; font-weight:690; }
+.ap .ap-piece { position:absolute; display:block; }
 
 /* Mẫu 387 · Biểu tượng bóng */
 .ap.ap387 { background:linear-gradient(180deg,#fff7d6 0,#f6f7fc 210px); }
@@ -472,3 +481,213 @@
 .ap.ap452 .ap-balloon-tile small { color:#4d4553; font-size:13px; }
 .ap.ap452 .ap-bar { min-height:66px; margin-top:12px; border-radius:28px; background:#fff; box-shadow:0 10px 26px #a33a6b1f; }
 .ap.ap452 .ap-bar b { letter-spacing:-.015em; }
+
+/* Mẫu 459 · Lông xù */
+.ap.ap459 { background:linear-gradient(180deg,#e6dcff 0,#f6eefc 250px,#fff 420px); }
+.ap.ap459 .ap-top b { visibility:hidden; }
+.ap.ap459 .ap-piece { filter:drop-shadow(0 14px 12px #5a3a9c3d); }
+.ap.ap459 .ap-lower { position:absolute; left:24px; right:24px; top:312px; }
+.ap.ap459 .ap-lower h1 { margin-bottom:16px; text-align:center; font-size:31px; letter-spacing:-.05em; }
+.ap.ap459 .ap-group { border:0; border-radius:29px; box-shadow:0 10px 28px #5a3a9c1f,0 0 0 1px #efe7fb; }
+.ap.ap459 .ap-group>div { padding-left:21px; }
+.ap.ap459 .ap-group>div+div { border-color:#efe7fb; }
+.ap.ap459 .ap-fur-cta { position:relative; margin-top:19px; }
+.ap.ap459 .ap-fur-cta img { position:absolute; left:-12px; top:-11px; width:390px; max-width:none; height:88px; filter:drop-shadow(0 9px 9px #a8780052); }
+.ap.ap459 .ap-cta { position:relative; min-height:66px; margin-top:0; background:none; box-shadow:none; color:#1f1500; font-size:18px; font-weight:760; }
+.ap.ap459 .ap-duo { margin-top:16px; }
+.ap.ap459 .ap-duo button { min-height:54px; border:0; border-radius:27px; box-shadow:0 8px 22px #5a3a9c1a,0 0 0 1px #efe7fb; }
+.ap.ap459 .ap-signup { margin-top:4px; }
+.ap.ap459 .ap-guest { margin-top:-11px; }
+.ap.ap459 .ap-fur-photo { position:absolute; left:140px; top:71px; width:134px; height:134px; border-radius:50%; overflow:hidden; }
+.ap.ap459 .ap-fur-ring { position:absolute; left:97px; top:28px; width:220px; height:220px; filter:drop-shadow(0 12px 12px #5a3a9c40); }
+.ap.ap459.is-account .ap-lower { left:18px; right:18px; top:248px; text-align:center; }
+.ap.ap459.is-account .ap-lower h1 { margin:0; font-size:29px; letter-spacing:-.045em; }
+.ap.ap459 .ap-lower>p { color:var(--ap-sub); font-size:15px; }
+.ap.ap459.is-account .ap-lower>.ap-chips { justify-content:center; margin:10px 0 46px; }
+.ap.ap459 .ap-tiles { display:grid; grid-template-columns:1fr 1fr; gap:38px 10px; }
+.ap.ap459 .ap-fur-tile { position:relative; height:104px; padding:47px 16px 0; border-radius:28px; text-align:left; }
+.ap.ap459 .ap-fur-tile img { position:absolute; left:4px; top:-42px; width:98px; height:98px; filter:drop-shadow(0 9px 8px #5a3a9c40); }
+.ap.ap459 .ap-fur-tile strong { display:block; font-size:16px; font-weight:710; line-height:1.3; letter-spacing:-.025em; }
+.ap.ap459 .ap-fur-tile small { color:#4a4358; font-size:13px; }
+.ap.ap459 .ap-bar { min-height:66px; margin-top:12px; border-radius:28px; background:#fff; box-shadow:0 10px 26px #5a3a9c1f; }
+
+/* Mẫu 463 · Máy ảnh lấy liền */
+.ap.ap463 { background:linear-gradient(180deg,#c9ebff 0,#e9f7ff 420px,#fff); }
+.ap.ap463 .ap-top b { visibility:hidden; }
+.ap.ap463 .ap-cam { position:absolute; left:0; top:0; width:414px; }
+.ap.ap463 .ap-cam-paper { position:absolute; left:37px; top:274px; width:340px; height:434px; padding:27px 20px 0; border-radius:3px 3px 12px 12px; background:linear-gradient(180deg,#c9ced6 0,#f4f5f7 11px,#fff 26px); box-shadow:0 26px 44px -8px #1f4f7a47,0 3px 8px #1f4f7a24; }
+.ap.ap463 .ap-cam-paper h1 { margin-bottom:14px; text-align:center; font-size:27px; letter-spacing:-.05em; }
+.ap.ap463 .ap-group { border-radius:18px; background:#f7f8fb; }
+.ap.ap463 .ap-cta { min-height:56px; border-radius:18px; }
+.ap.ap463 .ap-duo { margin-top:11px; }
+.ap.ap463 .ap-duo button { border-radius:17px; }
+.ap.ap463 .ap-signup { margin-top:7px; }
+.ap.ap463 .ap-guest { position:absolute; left:0; right:0; top:722px; margin:0; }
+.ap.ap463.is-account .ap-cam { top:40px; }
+.ap.ap463 .ap-lower { position:absolute; left:16px; right:16px; top:252px; text-align:center; }
+.ap.ap463 .ap-cam-print { width:171px; min-height:212px; margin:0 0 10px 105px; padding:15px 11px 12px; border-radius:2px 2px 7px 7px; background:linear-gradient(180deg,#c4c9d2 0,#f3f4f6 8px,#fff 18px); box-shadow:0 20px 34px -6px #1f4f7a4d,0 3px 7px #1f4f7a24; }
+.ap.ap463 .ap-cam-photo { display:block; height:146px; border-radius:3px; overflow:hidden; box-shadow:inset 0 0 0 1px #0002; }
+.ap.ap463 .ap-cam-print h1 { margin-top:12px; font-size:19px; letter-spacing:-.035em; }
+.ap.ap463 .ap-lower>p { color:var(--ap-sub); font-size:15px; }
+.ap.ap463 .ap-chips { justify-content:center; margin:9px 0 17px; }
+.ap.ap463 .ap-cam-menu { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+.ap.ap463 .ap-cam-menu button { display:flex; flex-direction:column; align-items:center; gap:8px; min-height:104px; }
+.ap.ap463 .ap-cam-menu span { display:grid; place-items:center; width:58px; height:58px; border-radius:21px; box-shadow:inset 0 1px 0 #ffffff8c,0 8px 16px #1f4f7a1f; }
+.ap.ap463 .ap-cam-menu b { font-size:14px; font-weight:680; line-height:1.25; letter-spacing:-.015em; }
+.ap.ap463 .ap-bar { min-height:66px; margin-top:13px; border-radius:28px; background:#fff; box-shadow:0 10px 26px #1f4f7a1f; }
+
+/* Mẫu 467 · Thuỷ tinh màu */
+.ap.ap467 { background:radial-gradient(260px 220px at 16% 10%,#ffe9c9,#ffe9c900),radial-gradient(280px 240px at 90% 16%,#dfe6ff,#dfe6ff00),radial-gradient(240px 200px at 60% 40%,#ffe4f0,#ffe4f000),#fff; }
+.ap.ap467 .ap-top b { visibility:hidden; }
+.ap.ap467 .ap-lower { position:absolute; left:24px; right:24px; top:316px; }
+.ap.ap467 .ap-lower h1 { margin-bottom:16px; text-align:center; font-size:31px; letter-spacing:-.05em; }
+.ap.ap467 .ap-group { border:1.4px solid #fff; border-radius:26px; background:linear-gradient(180deg,#ffffffb3,#f3f5fccc); box-shadow:0 14px 34px #33407a24,0 0 0 1px #e3e8f6; }
+.ap.ap467 .ap-group>div { padding-left:20px; }
+.ap.ap467 .ap-group>div+div { border-color:#e1e6f4; }
+.ap.ap467 .ap-cta { position:relative; overflow:hidden; min-height:59px; border-radius:26px; background:linear-gradient(180deg,#ffe96e,#ffcf1a 55%,#ffb800); box-shadow:inset 0 2px 1px #fffbe0,inset 0 -5px 9px #ff9a0059,0 16px 28px -6px #ffb8008c; }
+.ap.ap467 .ap-cta::before { content:""; position:absolute; left:14px; right:14px; top:4px; height:17px; border-radius:12px; background:linear-gradient(180deg,#ffffffb8,#fff0); }
+.ap.ap467 .ap-duo { margin-top:12px; }
+.ap.ap467 .ap-duo button { min-height:54px; border:1.4px solid #fff; border-radius:24px; background:#ffffffd9; box-shadow:0 10px 24px #33407a1c,0 0 0 1px #e3e8f6; }
+.ap.ap467 .ap-signup { margin-top:4px; }
+.ap.ap467 .ap-guest { margin-top:-11px; }
+.ap.ap467 .ap-glass-frame { position:absolute; left:141px; top:66px; width:132px; height:132px; padding:9px; border-radius:50%; background:linear-gradient(145deg,#ffffffe6,#ffffff59 40%,#d7e0ff8c); box-shadow:inset 0 0 0 1.4px #fff,inset 0 -7px 12px #8fa4e84d,0 18px 34px #33407a3d; }
+.ap.ap467 .ap-glass-photo { display:block; width:114px; height:114px; border-radius:50%; overflow:hidden; }
+.ap.ap467.is-account .ap-lower { left:18px; right:18px; top:208px; text-align:center; }
+.ap.ap467.is-account .ap-lower h1 { margin:0; font-size:29px; letter-spacing:-.045em; }
+.ap.ap467 .ap-lower>p { color:var(--ap-sub); font-size:15px; }
+.ap.ap467.is-account .ap-lower>.ap-chips { justify-content:center; margin:10px 0 14px; }
+.ap.ap467 .ap-glass-row { position:relative; display:flex; align-items:center; gap:15px; width:100%; height:76px; padding:0 18px 0 96px; border-radius:26px; text-align:left; }
+.ap.ap467 .ap-glass-row+.ap-glass-row { margin-top:10px; }
+.ap.ap467 .ap-glass-row img { position:absolute; left:4px; top:-8px; width:92px; height:92px; }
+.ap.ap467 .ap-glass-row span { flex:1; }
+.ap.ap467 .ap-glass-row strong { display:block; font-size:16.5px; font-weight:710; line-height:1.3; letter-spacing:-.025em; }
+.ap.ap467 .ap-glass-row small { color:#454c5e; font-size:13.5px; }
+.ap.ap467 .ap-bar { min-height:66px; border-radius:28px; background:#f3f5fb; }
+
+/* Mẫu 472 · Thêu trên vải jean */
+.ap.ap472 { background:#1b3155; }
+.ap.ap472 .ap-denim { position:absolute; z-index:-1; inset:0; background-position:0 0; background-size:auto,414px 800px,16px 16px; }
+.ap.ap472 .ap-top b { color:#fff; }
+.ap.ap472 .ap-piece { filter:drop-shadow(0 5px 4px #0a1c4073); }
+.ap.ap472 .ap-cloth { position:absolute; left:14px; right:14px; top:290px; height:424px; padding:25px 20px 0; border-radius:24px; background:repeating-linear-gradient(0deg,#0000 0 2px,#c9b48a14 2px 3px),repeating-linear-gradient(90deg,#0000 0 2px,#c9b48a14 2px 3px),#fffcf3; box-shadow:inset 0 1px 0 #fff,0 10px 20px #0a1c406b; }
+.ap.ap472 :is(.ap-cloth,.ap-bar)::before { content:""; position:absolute; inset:7px; border:2.6px dashed #f08a3c; border-radius:18px; pointer-events:none; }
+.ap.ap472 .ap-cloth h1 { margin-bottom:13px; text-align:center; font-size:28px; letter-spacing:-.05em; }
+.ap.ap472 .ap-group { border-color:#e3d8bd; border-radius:16px; }
+.ap.ap472 .ap-group>div { min-height:54px; }
+.ap.ap472 .ap-group>div+div { border-color:#e3d8bd; }
+.ap.ap472 .ap-ends { margin-top:16px; }
+.ap.ap472 .ap-cta { min-height:55px; border-radius:16px; }
+.ap.ap472 .ap-duo { margin-top:10px; }
+.ap.ap472 .ap-duo button { border-color:#e3d8bd; border-radius:15px; }
+.ap.ap472 .ap-signup { margin-top:5px; }
+.ap.ap472 .ap-guest { position:absolute; left:0; right:0; top:722px; margin:0; color:#fff; }
+.ap.ap472 .ap-guest small { color:#e8f0ff; }
+.ap.ap472 .ap-patch-photo { position:absolute; left:143px; top:83px; width:128px; height:128px; border-radius:50%; overflow:hidden; }
+.ap.ap472 .ap-patch-ring { position:absolute; left:126px; top:66px; width:162px; height:162px; filter:drop-shadow(0 5px 4px #0a1c4073); }
+.ap.ap472 .ap-lower { position:absolute; left:14px; right:14px; top:236px; color:#fff; text-align:center; }
+.ap.ap472 .ap-lower h1 { font-size:29px; letter-spacing:-.045em; text-shadow:0 2px 3px #0a1c4059; }
+.ap.ap472 .ap-lower>p { color:#eef4ff; font-size:15px; }
+.ap.ap472 .ap-lower>.ap-chips { justify-content:center; margin:10px 0 22px; }
+.ap.ap472 .ap-chip-admin { background:#ffd51e; color:#2a2104; }
+.ap.ap472 .ap-patch-menu { display:grid; grid-template-columns:repeat(4,1fr); }
+.ap.ap472 .ap-patch-menu button { display:flex; flex-direction:column; align-items:center; gap:9px; }
+.ap.ap472 .ap-patch-menu img { width:88px; height:88px; filter:drop-shadow(0 5px 4px #0a1c4073); }
+.ap.ap472 .ap-patch-menu b { font-size:14.5px; font-weight:700; line-height:1.25; letter-spacing:-.015em; text-shadow:0 1px 2px #0a1c4073; }
+.ap.ap472 .ap-bar { position:relative; min-height:92px; margin-top:26px; padding:0 20px 0 26px; border-radius:22px; background:#fffcf3; color:var(--ap-ink); box-shadow:0 10px 20px #0a1c406b; }
+.ap.ap472 .ap-bar::before { border-radius:16px; }
+
+/* Mẫu 478 · Chrome lỏng */
+.ap.ap478 { background:radial-gradient(420px 340px at 50% 150px,#f7f7fd,#dfe1f0 70%,#d3d6ea); }
+.ap.ap478 .ap-top b { visibility:hidden; }
+.ap.ap478 .ap-back { background:linear-gradient(160deg,#fff,#dfe1ef); box-shadow:0 0 0 1px #fff,0 6px 16px #54588a33; }
+.ap.ap478 .ap-chrome { position:absolute; left:0; top:4px; width:414px; filter:drop-shadow(0 20px 18px #54588a47); }
+.ap.ap478 .ap-chrome-card { position:absolute; left:12px; right:12px; top:330px; height:462px; padding:24px 20px 0; border-radius:38px; }
+.ap.ap478 .ap-chrome-card::before { content:""; position:absolute; z-index:-2; inset:0; border-radius:38px; background:linear-gradient(160deg,#fff 0,#b9bdd6 22%,#fdfdff 38%,#a9a6d0 58%,#f4f1ff 76%,#c3d3e6 100%); box-shadow:0 22px 44px #54588a3d; }
+.ap.ap478 .ap-chrome-card::after { content:""; position:absolute; z-index:-1; inset:2.5px; border-radius:35.5px; background:linear-gradient(180deg,#fbfbff,#f3f4fb); }
+.ap.ap478 .ap-chrome-card h1 { margin-bottom:14px; text-align:center; font-size:29px; letter-spacing:-.05em; }
+.ap.ap478 .ap-group { border:0; border-radius:22px; box-shadow:inset 0 0 0 1px #e2e4f1,inset 0 2px 5px #54588a17; }
+.ap.ap478 .ap-cta { min-height:56px; border-radius:28px; }
+.ap.ap478 .ap-duo { margin-top:11px; }
+.ap.ap478 .ap-duo button { border:0; border-radius:26px; background:linear-gradient(180deg,#fff,#eceef7); box-shadow:inset 0 0 0 1px #dcdff0,0 4px 10px #54588a1f; }
+.ap.ap478 .ap-signup { margin-top:3px; }
+.ap.ap478 .ap-guest { margin-top:-11px; }
+.ap.ap478.is-account .ap-chrome { top:10px; }
+.ap.ap478 .ap-chrome-photo { position:absolute; left:132px; top:85px; width:150px; height:150px; border-radius:50%; overflow:hidden; }
+.ap.ap478 .ap-lower { position:absolute; left:16px; right:16px; top:274px; text-align:center; }
+.ap.ap478 .ap-lower h1 { font-size:29px; letter-spacing:-.045em; }
+.ap.ap478 .ap-lower>p { color:var(--ap-sub); font-size:15px; }
+.ap.ap478 .ap-lower>.ap-chips { justify-content:center; margin:10px 0 14px; }
+.ap.ap478 .ap-chrome-menu { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin:22px 0 24px; }
+.ap.ap478 .ap-chrome-menu button { display:flex; flex-direction:column; align-items:center; min-height:132px; }
+.ap.ap478 .ap-chrome-menu span { position:relative; display:grid; place-items:center; width:92px; height:90px; color:#1d1c3a; filter:drop-shadow(0 9px 9px #54588a40); }
+.ap.ap478 .ap-chrome-menu img { position:absolute; left:0; top:-1px; width:92px; height:92px; }
+.ap.ap478 .ap-chrome-menu .ap-i { position:relative; }
+.ap.ap478 .ap-chrome-menu b { font-size:14px; font-weight:690; line-height:1.25; letter-spacing:-.02em; }
+.ap.ap478 .ap-facts { --ap-line:#e4e6f2; background:#fffc; box-shadow:0 0 0 1px #fff,0 14px 30px #54588a26; }
+.ap.ap478 .ap-logout { background:linear-gradient(180deg,#fff,#eceef7); box-shadow:inset 0 0 0 1px #dcdff0; }
+
+/* Mẫu 488 · Chậu cây */
+.ap.ap488 { --ap-line:#d6eadc; background:linear-gradient(180deg,#dff3e6,#f2faf3 380px,#fff); }
+.ap.ap488 .ap-top b { visibility:hidden; }
+.ap.ap488 .ap-plants { position:absolute; left:0; top:6px; width:414px; -webkit-mask-image:linear-gradient(180deg,#000 88%,#0000 96%); mask-image:linear-gradient(180deg,#000 88%,#0000 96%); }
+.ap.ap488 .ap-lower { position:absolute; left:24px; right:24px; top:330px; }
+.ap.ap488 h1 { color:#123524; }
+.ap.ap488 .ap-lower h1 { margin-bottom:15px; text-align:center; font-size:31px; letter-spacing:-.05em; }
+.ap.ap488 .ap-group { border-radius:22px; box-shadow:0 8px 22px #1f6b4314; }
+.ap.ap488 .ap-cta { min-height:57px; border-radius:22px; }
+.ap.ap488 .ap-duo { margin-top:11px; }
+.ap.ap488 .ap-duo button { border-radius:20px; }
+.ap.ap488 .ap-signup { margin-top:3px; }
+.ap.ap488 .ap-guest { margin-top:-11px; }
+.ap.ap488.is-account .ap-plants { top:206px; -webkit-mask-image:linear-gradient(180deg,#000 85.5%,#0000 96%); mask-image:linear-gradient(180deg,#000 85.5%,#0000 96%); }
+.ap.ap488 .ap-plant-photo { position:absolute; left:165px; top:62px; width:84px; height:84px; border:5px solid #fff; border-radius:50%; overflow:hidden; box-shadow:0 10px 24px #1f6b433d; }
+.ap.ap488 .ap-plant-name { position:absolute; left:18px; right:18px; top:152px; text-align:center; }
+.ap.ap488 .ap-plant-name h1 { overflow:hidden; font-size:29px; letter-spacing:-.045em; text-overflow:ellipsis; white-space:nowrap; }
+.ap.ap488 .ap-plant-name.is-long h1 { font-size:22px; line-height:1.5; }
+.ap.ap488 .ap-plant-name p { color:var(--ap-sub); font-size:15px; }
+.ap.ap488 .ap-plant-name .ap-chips { justify-content:center; margin-top:10px; }
+.ap.ap488 .ap-chip-ok { background:#fff; }
+.ap.ap488 .ap-pot { position:absolute; top:424px; display:grid; place-items:center; width:44px; height:44px; margin:-22px; }
+.ap.ap488 .ap-plant-tags { position:absolute; left:0; right:0; top:486px; display:grid; grid-template-columns:repeat(4,1fr); padding:0 1px; }
+.ap.ap488 .ap-plant-tags button { position:relative; display:flex; justify-content:center; padding-top:26px; }
+.ap.ap488 .ap-plant-tags button::before { content:""; position:absolute; left:50%; top:0; width:1.6px; height:34px; margin-left:-.8px; background:#9a7a55; }
+.ap.ap488 .ap-plant-tags button::after { content:""; position:absolute; left:8px; right:8px; bottom:100%; height:112px; }
+.ap.ap488 .ap-plant-tags i { position:absolute; z-index:1; left:50%; top:32px; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; box-shadow:inset 0 1px 2px #0004; }
+.ap.ap488 .ap-plant-tags b { display:block; width:94px; padding:20px 0 12px; border-radius:16px; background:#fff; box-shadow:0 10px 22px #1f6b4329,0 0 0 1px #e3f1e7; font-size:14.5px; font-weight:700; line-height:1.25; letter-spacing:-.025em; text-align:center; }
+.ap.ap488.is-account .ap-lower { left:18px; right:18px; top:604px; }
+.ap.ap488 .ap-facts { --ap-line:#e3f1e7; box-shadow:0 10px 26px #1f6b431f; }
+.ap.ap488 .ap-logout { background:#fff; box-shadow:0 10px 24px #1f6b4320; }
+
+/* Mẫu 490 · Kẹo dẻo */
+.ap.ap490 { background:linear-gradient(180deg,#fff,#fbfaff); }
+.ap.ap490 .ap-top b { visibility:hidden; }
+.ap.ap490 .ap-gummy { position:absolute; left:0; top:12px; width:414px; }
+.ap.ap490 .ap-gummy.ap-gummy-light { top:34px; opacity:.5; filter:blur(17px) saturate(1.5); }
+.ap.ap490 .ap-lower { position:absolute; left:24px; right:24px; top:334px; }
+.ap.ap490 .ap-lower h1 { margin-bottom:15px; text-align:center; font-size:31px; letter-spacing:-.05em; }
+.ap.ap490 .ap-group { border:0; border-radius:28px; background:#f6f5fc; box-shadow:inset 0 2px 6px #4a3f8c17,inset 0 0 0 1px #ebe9f6; }
+.ap.ap490 .ap-group>div { padding-left:20px; }
+.ap.ap490 .ap-group>div+div { border-color:#e6e4f4; }
+.ap.ap490 .ap-cta { position:relative; min-height:60px; border-radius:30px; background:radial-gradient(120% 90% at 50% 112%,#fff27a 0 18%,#fff27a00 62%),linear-gradient(180deg,#ffd81f,#ffbf00); color:#3b2700; font-size:17px; font-weight:760; box-shadow:inset 0 0 0 1.5px #ffe98a,inset 0 9px 12px -4px #fff9,inset 0 -9px 16px #f59a0066,0 16px 26px -4px #ffbf0085; }
+.ap.ap490 .ap-cta::before { content:""; position:absolute; left:22px; right:22px; top:6px; height:15px; border-radius:12px; background:linear-gradient(180deg,#fffc,#fff3); }
+.ap.ap490 .ap-duo { margin-top:16px; }
+.ap.ap490 .ap-duo button { border:0; border-radius:26px; box-shadow:0 0 0 1px #ebe9f6,0 6px 16px #4a3f8c14; }
+.ap.ap490 .ap-signup { margin-top:4px; }
+.ap.ap490 .ap-guest { margin-top:-11px; }
+.ap.ap490 .ap-gummy-photo { position:absolute; left:147px; top:84px; width:120px; height:120px; border-radius:50%; overflow:hidden; }
+.ap.ap490 .ap-gummy-ring { position:absolute; left:107px; top:44px; width:200px; height:200px; }
+.ap.ap490 .ap-gummy-ring.ap-gummy-light { top:66px; opacity:.5; filter:blur(16px) saturate(1.5); }
+.ap.ap490.is-account .ap-lower { left:18px; right:18px; top:258px; text-align:center; }
+.ap.ap490.is-account .ap-lower h1 { margin:0; font-size:29px; letter-spacing:-.045em; }
+.ap.ap490 .ap-lower>p { color:var(--ap-sub); font-size:15px; }
+.ap.ap490.is-account .ap-lower>.ap-chips { justify-content:center; margin:10px 0 18px; }
+.ap.ap490 .ap-tiles { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+.ap.ap490 .ap-gummy-tile { position:relative; display:flex; flex-direction:column; align-items:flex-start; overflow:hidden; height:136px; padding:15px 16px 0; border-radius:30px; background:linear-gradient(160deg,var(--from),var(--to)); box-shadow:inset 0 0 0 1.5px var(--to),inset 0 10px 16px -8px #fff,inset 0 -10px 18px -8px var(--deep); text-align:left; }
+.ap.ap490 .ap-gummy-tile strong { position:relative; font-size:15.5px; font-weight:720; line-height:1.3; letter-spacing:-.03em; }
+.ap.ap490 .ap-gummy-tile small { position:relative; color:#4a4756; font-size:13px; }
+.ap.ap490 .ap-gummy-tile img { position:absolute; right:4px; bottom:-5px; width:90px; height:90px; filter:drop-shadow(0 8px 8px var(--glow)); }
+.ap.ap490 .ap-gummy-yellow { --from:#fff4d6; --to:#ffe7a8; --deep:#ffd873; --glow:#ffb80099; }
+.ap.ap490 .ap-gummy-pink { --from:#ffe3ed; --to:#ffc3d9; --deep:#ff9ec1; --glow:#ff4f8f99; }
+.ap.ap490 .ap-gummy-blue { --from:#deefff; --to:#b8deff; --deep:#8dc9ff; --glow:#2f9dff99; }
+.ap.ap490 .ap-gummy-mint { --from:#dcf6ec; --to:#b4edd6; --deep:#85e1bd; --glow:#22c98799; }
+.ap.ap490 .ap-bar { min-height:66px; margin-top:11px; border-radius:28px; background:#f6f5fc; }
