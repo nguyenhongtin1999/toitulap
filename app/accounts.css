@@ -441,6 +441,51 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd183 .acd3-fields
 .acd194-chip>svg { flex:none; color:var(--a194-accent); }
 @media(prefers-reduced-motion:reduce) { .acd194-slide.is-on.is-moving,.acd194-slide.is-out { animation:none; } }
 html[data-reduce-motion="true"] :is(.acd194-slide.is-on.is-moving,.acd194-slide.is-out) { animation:none; }
+/* Mẫu 351 · Biểu tượng trên viền: thẻ trắng một lớp; nhãn Đã xác minh ở góc trên bên phải (hàng riêng phía trên tên nên tên dài không bị che);
+   ba ô viền mảnh có biểu tượng tròn nằm ngay trên viền, tím, lam, xanh lá (biểu tượng đồng bộ đổi màu theo trạng thái).
+   Viền ảnh giữ như mẫu 183: viền trắng, vòng vàng nhạt, quầng sáng cùng kích thước. Vòng của mẫu 183 là màu trắng trong suốt trên nền vàng;
+   thẻ này nền trắng nên vòng dùng thẳng màu vàng nhạt mà mẫu 183 hiện ra, và quầng đậm hơn một chút để trông giống */
+.acd351 { --a351-ink:#15181f; --a351-sub:#565d6b; --a351-line:#e4e8ef; --a351-surface:#fff; --a351-tag-line:#dde2ea;
+  padding:18px 16px 16px; border:1px solid #e3e7ee; border-radius:22px; background:var(--a351-surface); color:var(--a351-ink); box-shadow:0 8px 22px #1e293b0f; }
+.acd351-top { display:flex; align-items:flex-end; gap:17px; }
+.acd351-photo { position:relative; flex:none; margin:5px 0 9px 5px; }
+.acd351-av { width:62px; height:62px; border:2.5px solid #fff; font-size:19px; box-shadow:0 0 0 5px #fff4c5,0 0 22px 5px #ffcf2bd9; }
+.acd351-role { position:absolute; left:50%; bottom:-11px; padding:1px 8px; border-radius:999px; background:#2a2104; color:#ffe38a; box-shadow:0 0 0 2px var(--a351-surface); font-size:11.5px; font-weight:700; line-height:1.35; white-space:nowrap; transform:translateX(-50%); }
+.acd351-id { flex:1; min-width:0; padding:32px 0 6px; }
+.acd351-id>strong { font-size:20px; font-weight:720; line-height:1.25; letter-spacing:-.01em; }
+.acd351-id>span { margin-top:1px; color:var(--a351-sub); font-size:14px; line-height:1.4; }
+.acd351-tag { position:absolute; top:14px; right:14px; display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 11px 0 8px; border-radius:999px; box-shadow:inset 0 0 0 1px var(--a351-tag-line); font-size:12.5px; font-weight:640; line-height:1; white-space:nowrap; }
+.acd351-tag>svg { flex:none; color:#15803d; }
+.acd351-tag>svg>path:first-child { fill:currentColor; }
+.acd351-tag>svg>path:last-child { stroke:#fff; }
+.acd351-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:29px 0 14px; }
+.acd351-tiles>div { position:relative; min-width:0; padding:21px 6px 11px; border:1px solid var(--a351-line); border-radius:15px; text-align:center; }
+.acd351-tiles dt { color:var(--a351-sub); font-size:12px; font-weight:450; line-height:1.4; white-space:nowrap; }
+.acd351-tiles dd { margin:0; font-size:13px; font-weight:660; line-height:1.35; text-wrap:balance; }
+.acd351-ic { position:absolute; top:-16px; left:50%; display:grid; place-items:center; width:32px; height:32px; margin-left:-16px; border-radius:50%; box-shadow:0 0 0 4px var(--a351-surface); }
+.acd351-ic-key { background:#ece5ff; color:#6535d6; }
+.acd351-ic-clock { background:#e0ebff; color:#1f5fd0; }
+.acd351-ic-sync { background:#dcf5e6; color:#14713a; }
+.acd351:not(.sync-saved) .acd351-ic-sync { background:var(--sync-bg); color:var(--sync-color); }
+.acd351 .acd-detail { margin:-2px 4px 13px; color:var(--a351-sub); }
+.acd351-manage { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; padding:0 16px; border:0; border-radius:15px; background:linear-gradient(180deg,#ffe25a 0%,#ffd51e 60%,#ffcb14 100%); color:#2a2104; box-shadow:inset 0 1px 0 #ffffffa6,0 4px 12px #eba50033; font-size:15px; font-weight:680; }
+@media(hover:hover) { .acd351-manage:hover { filter:brightness(1.03); } }
+.acd351-manage:active { filter:brightness(.96); }
+@media(max-width:399px) { .acd351-tiles dt { font-size:11.5px; } .acd351-tiles dd { font-size:12.5px; } }
+/* Chữ lớn, chữ rất lớn: ba ô xếp thành ba dòng, biểu tượng và tên bên trái, giá trị bên phải */
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd351-tiles { grid-template-columns:1fr; margin-top:14px; }
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd351-tiles>div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 13px 8px 9px; text-align:left; }
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd351-tiles dt { display:flex; align-items:center; gap:10px; font-size:13px; }
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd351-tiles dd { text-align:right; }
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd351-ic { position:static; flex:none; margin:0; box-shadow:none; }
+/* Màn hình rất hẹp: cũng xếp thành ba dòng */
+@media(max-width:359px) {
+  .acd351-tiles { grid-template-columns:1fr; margin-top:14px; }
+  .acd351-tiles>div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 13px 8px 9px; text-align:left; }
+  .acd351-tiles dt { display:flex; align-items:center; gap:10px; font-size:13px; }
+  .acd351-tiles dd { text-align:right; }
+  .acd351-ic { position:static; flex:none; margin:0; box-shadow:none; }
+}
 /* Mẫu 47 · Viền loang: thẻ trắng có viền chuyển màu tím nhạt, bạc hà, vàng, đào; ảnh đại diện có vòng màu cùng tông */
 .acd47 { --a47-ink:#111318; --a47-surface:var(--personal-surface,#ffffffc2); --a47-line:var(--personal-line,#212d2917); --a47-soft:var(--personal-soft,#edefeccc); --a47-muted:var(--personal-muted,#646b68);
   --a47-ring:conic-gradient(from 210deg,#b9a7ff,#8fdcb9,#ffd66b,#ffb38a,#b9a7ff); --a47-fill:#fff; --a47-hair:#21302a14; --a47-label:#555c6b; --a47-tag:#46397f; --a47-tag-bg:#f3f0fd;
@@ -557,6 +602,15 @@ html[data-reduce-motion="true"] :is(.acd194-slide.is-on.is-moving,.acd194-slide.
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-saving,.sync-pending) .acd3-ic-sync { color:#5c4100; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-error,.sync-conflict) .acd3-ic-sync { color:#7f1d1d; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd194 { --a194-ink:#1d1f04; --a194-sub:#3a3c08; --a194-accent:#0f5c3c; --a194-chip:#ffffffb3; --a194-chip-line:#ffffffcc; }
+/* Mẫu 351 ở giao diện tối: nền tối của trang; vòng ảnh dùng màu vàng nhạt mà mẫu 183 hiện ra ở giao diện tối; nhãn Admin nền vàng */
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351 { --a351-ink:#f3f5f9; --a351-sub:#aeb6c6; --a351-line:#ffffff21; --a351-surface:#1a202c; --a351-tag-line:#ffffff26; border-color:#ffffff17; box-shadow:0 10px 26px #00000047; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-av { box-shadow:0 0 0 5px #f6eba5,0 0 22px 6px #ffd84d80; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-role { background:#ffd51e; color:#241b00; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-tag { background:#ffffff14; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-tag>svg { color:#2f9e5c; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-ic-key { background:#3a2f66; color:#d3c6ff; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-ic-clock { background:#1f3a66; color:#b9d3ff; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351.sync-saved .acd351-ic-sync { background:#1d4a34; color:#a6edc3; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd141 .acd2-band { color:#1f1803;
   background:linear-gradient(112deg,#fff0 36%,#ffffff2b 36.5%,#ffffff2b 43%,#fff0 43.5%),linear-gradient(112deg,#f3da74 0%,#e8c85b 55%,#dbb547 100%); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd47 { --a47-ink:#f4f6ff; --a47-surface:var(--personal-surface,#191f27e6); --a47-line:var(--personal-line,#cddcd71a); --a47-soft:var(--personal-soft,#252e35); --a47-muted:var(--personal-muted,#a6b2b2);
