@@ -394,8 +394,8 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
 }
 
 /* Mẫu 351 · Biểu tượng trên viền: thẻ trắng một lớp; nhãn Đã xác minh ở góc trên bên phải, nhãn Admin gắn ở chân ảnh;
-   ba ô Đăng nhập, Lưu gần nhất, Trạng thái có biểu tượng tròn nằm ngay trên viền ô; nút Quản lý tài khoản màu vàng.
-   Ảnh đại diện chỉ có viền trắng mảnh, không có vòng vàng hay quầng sáng. Chữ lớn hoặc màn hình rất hẹp thì ba ô xếp thành ba dòng. Thẻ xem thử là mẫu 194 */
+   ba ô Đăng nhập, Lưu gần nhất, Trạng thái có biểu tượng tròn nằm ngay trên viền ô; nút Quản lý tài khoản cùng màu
+   với nút Đăng nhập của thẻ xem thử (chung lớp acd-sun). Ảnh đại diện có viền trắng nổi, không có vòng vàng hay quầng sáng. Chữ lớn hoặc màn hình rất hẹp thì ba ô xếp thành ba dòng. Thẻ xem thử là mẫu 194 */
 function Member351({ data, className }: CardProps<MemberCardData>) {
   const ic = { size: 18, 'aria-hidden': true } as const;
   return <MemberCard id="351" data={data} className={className}>
@@ -410,7 +410,7 @@ function Member351({ data, className }: CardProps<MemberCardData>) {
       <div><dt><span className="acd351-ic acd351-ic-sync"><data.SyncIcon {...ic}/></span>Trạng thái</dt><dd><span role="status">{data.syncTitle}</span></dd></div>
     </dl>
     <SyncDetail data={data}/>
-    <button type="button" className="acd351-manage" onClick={data.onManage}>Quản lý tài khoản</button>
+    <button type="button" className="acd-sun acd351-manage" onClick={data.onManage}>Quản lý tài khoản</button>
   </MemberCard>;
 }
 
@@ -432,7 +432,7 @@ export const ACCOUNT_CARD_DESIGNS: readonly AccountCardDesign[] = [
   { id: '142', name: 'Thẻ ví vàng chanh', note: 'Thẻ tài khoản cùng nền vàng chanh với thẻ xem thử mẫu 132; chữ và nhãn giữ như mẫu 141. Thẻ xem thử là mẫu 132.', Member: Member142, Guest: Guest132 },
   { id: '183', name: 'Hào quang', note: 'Nền vàng chanh của mẫu 142; ảnh có quầng sáng vàng, nhãn Đã xác minh nền trắng dấu xanh lá, ba biểu tượng màu tím, lam, xanh lá trước tên ô. Thẻ xem thử là mẫu 132.', Member: Member183, Guest: Guest132 },
   { id: '194', name: 'Dải chanh trình chiếu', note: 'Thẻ xem thử mẫu 132 có trình chiếu dưới chữ Tôi Tự Lập: cách đăng nhập, rồi các điều có khi đăng nhập, đổi sau mỗi 4 giây. Thẻ tài khoản là mẫu 183.', Member: Member183, Guest: Guest194 },
-  { id: '351', name: 'Biểu tượng trên viền', note: 'Thẻ trắng một lớp, ảnh viền trắng không có quầng sáng, nhãn Đã xác minh ở góc trên bên phải; ba ô có biểu tượng tròn nằm trên viền, nút Quản lý tài khoản màu vàng. Thẻ xem thử là mẫu 194.', Member: Member351, Guest: Guest194 },
+  { id: '351', name: 'Biểu tượng trên viền', note: 'Thẻ trắng một lớp, ảnh có viền trắng nổi, nhãn Đã xác minh ở góc trên bên phải; ba ô có biểu tượng tròn nằm trên viền, nút Quản lý tài khoản cùng màu với nút Đăng nhập của thẻ xem thử. Thẻ xem thử là mẫu 194.', Member: Member351, Guest: Guest194 },
 ];
 /** Mẫu app đang dùng cho từng thẻ. Đổi số ở đây để dùng lại một mẫu khác trong kho. */
 export const LIVE_ACCOUNT_CARD = { member: '351', guest: '194' } as const;

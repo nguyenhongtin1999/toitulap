@@ -443,12 +443,14 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd183 .acd3-fields
 html[data-reduce-motion="true"] :is(.acd194-slide.is-on.is-moving,.acd194-slide.is-out) { animation:none; }
 /* Mẫu 351 · Biểu tượng trên viền: thẻ trắng một lớp; nhãn Đã xác minh ở góc trên bên phải (hàng riêng phía trên tên nên tên dài không bị che);
    ba ô viền mảnh có biểu tượng tròn nằm ngay trên viền, tím, lam, xanh lá (biểu tượng đồng bộ đổi màu theo trạng thái).
-   Ảnh đại diện chỉ có viền trắng mảnh, không có vòng vàng hay quầng sáng; mép trái của ảnh thẳng hàng với ba ô bên dưới */
+   Ảnh đại diện nằm trên một vành trắng 4 điểm có bóng xám mềm đổ xuống, không có vòng vàng hay quầng sáng; mép trái của vành thẳng hàng với ba ô bên dưới.
+   Nút Quản lý tài khoản dùng chung lớp màu acd-sun với nút Đăng nhập của thẻ xem thử nên hai nút luôn cùng màu */
 .acd351 { --a351-ink:#15181f; --a351-sub:#565d6b; --a351-line:#e4e8ef; --a351-surface:#fff; --a351-tag-line:#dde2ea;
   padding:18px 16px 16px; border:1px solid #e3e7ee; border-radius:22px; background:var(--a351-surface); color:var(--a351-ink); box-shadow:0 8px 22px #1e293b0f; }
 .acd351-top { display:flex; align-items:flex-end; gap:16px; }
-.acd351-photo { position:relative; flex:none; margin-bottom:9px; }
-.acd351-av { width:66px; height:66px; border:2.5px solid #fff; font-size:20px; }
+.acd351-photo { position:relative; flex:none; margin-bottom:9px; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b1a,0 1px 2px #1e293b24,0 7px 15px #1e293b33; }
+.acd351-av { width:62px; height:62px; font-size:20px; }
+.acd351-av:has(img,svg) { background:#eef1f6; }
 .acd351-role { position:absolute; left:50%; bottom:-11px; padding:1px 8px; border-radius:999px; background:#2a2104; color:#ffe38a; box-shadow:0 0 0 2px var(--a351-surface); font-size:11.5px; font-weight:700; line-height:1.35; white-space:nowrap; transform:translateX(-50%); }
 .acd351-id { flex:1; min-width:0; padding:32px 0 6px; }
 .acd351-id>strong { font-size:20px; font-weight:720; line-height:1.25; letter-spacing:-.01em; }
@@ -467,7 +469,7 @@ html[data-reduce-motion="true"] :is(.acd194-slide.is-on.is-moving,.acd194-slide.
 .acd351-ic-sync { background:#dcf5e6; color:#14713a; }
 .acd351:not(.sync-saved) .acd351-ic-sync { background:var(--sync-bg); color:var(--sync-color); }
 .acd351 .acd-detail { margin:-2px 4px 13px; color:var(--a351-sub); }
-.acd351-manage { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; padding:0 16px; border:0; border-radius:15px; background:linear-gradient(180deg,#ffe25a 0%,#ffd51e 60%,#ffcb14 100%); color:#2a2104; box-shadow:inset 0 1px 0 #ffffffa6,0 4px 12px #eba50033; font-size:15px; font-weight:680; }
+.acd351-manage { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; padding:0 16px; border:0; border-radius:15px; font-size:15px; font-weight:680; }
 @media(hover:hover) { .acd351-manage:hover { filter:brightness(1.03); } }
 .acd351-manage:active { filter:brightness(.96); }
 @media(max-width:399px) { .acd351-tiles dt { font-size:11.5px; } .acd351-tiles dd { font-size:12.5px; } }
@@ -601,8 +603,9 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd351-ic { positio
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-saving,.sync-pending) .acd3-ic-sync { color:#5c4100; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd183:is(.sync-error,.sync-conflict) .acd3-ic-sync { color:#7f1d1d; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd194 { --a194-ink:#1d1f04; --a194-sub:#3a3c08; --a194-accent:#0f5c3c; --a194-chip:#ffffffb3; --a194-chip-line:#ffffffcc; }
-/* Mẫu 351 ở giao diện tối: nền tối của trang, nhãn Admin nền vàng */
+/* Mẫu 351 ở giao diện tối: nền tối của trang, vành ảnh vẫn trắng, nhãn Admin nền vàng */
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351 { --a351-ink:#f3f5f9; --a351-sub:#aeb6c6; --a351-line:#ffffff21; --a351-surface:#1a202c; --a351-tag-line:#ffffff26; border-color:#ffffff17; box-shadow:0 10px 26px #00000047; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-photo { box-shadow:0 7px 16px #0000008c; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-role { background:#ffd51e; color:#241b00; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-tag { background:#ffffff14; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) .acd351-tag>svg { color:#2f9e5c; }
