@@ -31,7 +31,7 @@
 .ap .ap-guest small { margin-top:-5px; color:var(--ap-sub); font-size:12.5px; }
 .ap .ap-foot { display:flex; align-items:center; justify-content:center; gap:6px; color:var(--ap-sub); font-size:12.5px; }
 .ap .ap-av { display:block; overflow:hidden; border-radius:50%; }
-.ap :is(.ap-av,.ap-dial-face,.ap-widget-photo,.ap-badge-photo,.ap-foil-photo,.ap-coin>span)>* { display:block; width:100%; height:100%; object-fit:cover; }
+.ap :is(.ap-av,.ap-dial-face,.ap-widget-photo,.ap-badge-photo,.ap-foil-photo,.ap-coin>span,.ap-tube-photo,.ap-cube-photo,.ap-slide-photo,.ap-balloon-photo)>* { display:block; width:100%; height:100%; object-fit:cover; }
 .ap .ap-ring { display:block; flex:none; width:max-content; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
 .ap .ap-row { display:flex; align-items:center; gap:13px; width:100%; min-height:66px; padding:0 14px; text-align:left; }
 .ap .ap-row+.ap-row { border-top:1px solid var(--ap-line); }
@@ -73,6 +73,10 @@
 .ap .ap-group .ap-i { color:#6b7385; }
 .ap .ap-group .ap-eye .ap-i { color:#565d6b; }
 .ap .ap-ends { display:flex; justify-content:space-between; align-items:center; margin-top:17px; }
+.ap .ap-bar { display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding:0 8px 0 18px; min-height:62px; border-radius:26px; text-align:left; }
+.ap .ap-bar small { display:block; color:var(--ap-sub); font-size:12.5px; }
+.ap .ap-bar b { font-size:15px; font-weight:680; }
+.ap .ap-bar button { min-height:46px; padding:0 19px; border-radius:20px; background:#fdeceb; color:#b3242e; font-size:14.5px; font-weight:680; }
 
 /* Mẫu 387 · Biểu tượng bóng */
 .ap.ap387 { background:linear-gradient(180deg,#fff7d6 0,#f6f7fc 210px); }
@@ -356,7 +360,115 @@
 .ap.ap435 .ap-art-tile img { position:absolute; right:9px; top:5px; width:55px; height:55px; object-fit:contain; }
 .ap.ap435 .ap-art-tile strong { display:block; font-size:15px; font-weight:690; letter-spacing:-.015em; }
 .ap.ap435 .ap-art-tile small { color:#5c4a44; font-size:12.5px; }
-.ap.ap435 .ap-bar { display:flex; align-items:center; justify-content:space-between; margin-top:9px; padding:0 7px 0 17px; min-height:58px; border-radius:24px; background:#fff; box-shadow:0 0 0 1px #f3e2d6; }
-.ap.ap435 .ap-bar small { display:block; color:#5c4a44; font-size:12.5px; }
-.ap.ap435 .ap-bar b { font-size:14.5px; font-weight:680; }
-.ap.ap435 .ap-bar button { min-height:46px; padding:0 19px; border-radius:19px; background:#fdeceb; color:#b3242e; font-size:14.5px; font-weight:680; }
+.ap.ap435 .ap-bar { margin-top:9px; padding:0 7px 0 17px; min-height:58px; border-radius:24px; background:#fff; box-shadow:0 0 0 1px #f3e2d6; }
+.ap.ap435 .ap-bar small { color:#5c4a44; }
+.ap.ap435 .ap-bar b { font-size:14.5px; }
+.ap.ap435 .ap-bar button { border-radius:19px; }
+
+/* Mẫu 437 · Ống màu 3D */
+.ap.ap437 { background:radial-gradient(420px 360px at 50% 120px,#fff 0,#f1effd 80%),#f1effd; }
+.ap.ap437 .ap-top b { visibility:hidden; }
+.ap.ap437 .ap-tubes { position:absolute; left:0; top:0; width:414px; height:800px; pointer-events:none; filter:drop-shadow(0 3px 4px #4a3f9c38) drop-shadow(0 12px 16px #4a3f9c2e); }
+.ap.ap437 .ap-tube-bird { position:absolute; left:98px; top:76px; width:220px; }
+.ap.ap437 .ap-tube-plate { position:absolute; left:31px; top:279px; width:352px; height:416px; border-radius:42px; background:#fff; }
+.ap.ap437 .ap-tube-form { position:absolute; left:31px; top:279px; width:352px; padding:27px 21px 0; }
+.ap.ap437 .ap-tube-form h1 { margin-bottom:14px; text-align:center; font-size:25.5px; letter-spacing:-.045em; }
+.ap.ap437 .ap-group { border-radius:18px; }
+.ap.ap437 .ap-cta { min-height:55px; border-radius:18px; }
+.ap.ap437 .ap-duo { margin-top:10px; }
+.ap.ap437 .ap-duo button { border-radius:16px; }
+.ap.ap437 .ap-signup { margin-top:3px; }
+.ap.ap437 .ap-guest { position:absolute; left:0; right:0; top:722px; margin:0; }
+.ap.ap437 .ap-tube-photo { position:absolute; left:27px; top:97px; width:98px; height:98px; border-radius:50%; overflow:hidden; }
+.ap.ap437 .ap-tube-name { position:absolute; left:146px; right:16px; top:98px; }
+.ap.ap437 .ap-tube-name h1 { font-size:24px; letter-spacing:-.04em; }
+.ap.ap437 .ap-tube-name p { margin-top:2px; color:var(--ap-sub); font-size:14px; }
+.ap.ap437 .ap-tube-name .ap-chips { margin-top:9px; }
+.ap.ap437 .ap-tube-item { position:absolute; top:300px; display:flex; flex-direction:column; align-items:center; width:96px; height:132px; padding-top:89px; text-align:center; }
+.ap.ap437 .ap-tube-item b { font-size:14px; font-weight:680; line-height:1.28; letter-spacing:-.015em; }
+.ap.ap437 .ap-card { position:absolute; left:18px; right:18px; top:462px; border-radius:26px; box-shadow:0 14px 34px #4a3f9c1f; }
+.ap.ap437 .ap-row { min-height:64px; padding:0 18px; }
+
+/* Mẫu 439 · Khối lập phương */
+.ap.ap439 .ap-top b { visibility:hidden; }
+.ap.ap439 .ap-cubes { position:absolute; left:0; top:0; width:414px; -webkit-mask-image:linear-gradient(180deg,#000 66%,#0000 97%); mask-image:linear-gradient(180deg,#000 66%,#0000 97%); }
+.ap.ap439 .ap-lower { position:absolute; left:24px; right:24px; top:322px; }
+.ap.ap439 .ap-lower h1 { margin-bottom:14px; font-size:32px; letter-spacing:-.05em; }
+.ap.ap439 .ap-group { border-radius:20px; }
+.ap.ap439 .ap-cta { min-height:57px; border-radius:20px; }
+.ap.ap439 .ap-duo { margin-top:11px; }
+.ap.ap439 .ap-signup { margin-top:5px; }
+.ap.ap439 .ap-guest { margin-top:-10px; }
+.ap.ap439 .ap-cube-photo { position:absolute; left:0; top:0; width:100px; height:100px; border-radius:17px; overflow:hidden; transform:matrix(.5102,-.2946,.5102,.2946,156,106); transform-origin:0 0; }
+.ap.ap439 .ap-cube-label { position:absolute; z-index:3; min-height:44px; padding:0 17px; border-radius:22px; background:#fff; box-shadow:0 10px 24px #2b2f5e2e,0 0 0 1px #e9ebf4; font-size:14.5px; font-weight:680; letter-spacing:-.015em; white-space:nowrap; transform:translateX(-50%); }
+.ap.ap439 .ap-cube-label::before { content:""; position:absolute; left:4px; right:4px; bottom:100%; height:96px; }
+.ap.ap439.is-account .ap-cubes { -webkit-mask-image:linear-gradient(180deg,#000 70%,#0000 96%); mask-image:linear-gradient(180deg,#000 70%,#0000 96%); }
+.ap.ap439.is-account .ap-lower { left:18px; right:18px; top:388px; text-align:center; }
+.ap.ap439.is-account .ap-lower h1 { margin:0; font-size:29px; }
+.ap.ap439.is-account .ap-lower p { color:var(--ap-sub); font-size:15px; }
+.ap.ap439.is-account .ap-chips { justify-content:center; margin:11px 0 16px; }
+.ap.ap439.is-account .ap-card { border-radius:24px; text-align:left; }
+.ap.ap439.is-account .ap-row { min-height:60px; padding:0 18px; }
+
+/* Mẫu 443 · Vòng thẻ 3D */
+.ap.ap443 { background:linear-gradient(180deg,#dfe3ff 0,#eff1ff 210px,#fbfbff 330px,#fff); }
+.ap.ap443 .ap-top b { color:#1b1d3a; }
+.ap.ap443 .ap-slides { position:absolute; left:0; top:0; width:414px; height:430px; overflow:hidden; perspective:820px; perspective-origin:50% 34%; }
+.ap.ap443 .ap-slide { position:absolute; left:50%; top:88px; }
+.ap.ap443 .ap-slide-card { position:relative; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; padding:0 15px 14px; border-radius:28px; text-align:left; box-shadow:0 22px 36px -10px #2b2f7a52,inset 0 1.5px 0 #ffffffa6,inset 0 0 0 1px #ffffff40; }
+.ap.ap443 .ap-slide-card strong { display:block; font-size:17px; font-weight:720; letter-spacing:-.025em; }
+.ap.ap443 .ap-slide-card small { font-size:13px; }
+.ap.ap443 .ap-slide-right { text-align:right; }
+.ap.ap443 .ap-slide-art { position:absolute; left:50%; top:10px; width:128px; height:128px; margin-left:-64px; object-fit:contain; filter:drop-shadow(0 12px 12px #2b2f7a47); }
+.ap.ap443 .ap-slide-low .ap-slide-art { top:16px; width:106px; height:106px; margin-left:-53px; }
+.ap.ap443 .ap-slide-card .ap-gmark { position:absolute; left:50%; top:36px; width:72px; height:72px; margin-left:-36px; }
+.ap.ap443 .ap-slide-photo { position:absolute; left:14px; right:14px; top:14px; height:152px; border-radius:19px; overflow:hidden; }
+.ap.ap443 .ap-slide-mirror { position:absolute; left:0; top:100%; margin-top:7px; opacity:.75; transform:scaleY(-1); -webkit-mask-image:linear-gradient(0deg,#0009 0,#0000 19%); mask-image:linear-gradient(0deg,#0009 0,#0000 19%); }
+.ap.ap443 .ap-slide-mirror .ap-slide-card { box-shadow:none; }
+.ap.ap443 .ap-dots { position:absolute; left:0; right:0; top:328px; display:flex; justify-content:center; gap:7px; }
+.ap.ap443 .ap-dots i { width:8px; height:8px; border-radius:50%; background:#c3c8e6; }
+.ap.ap443 .ap-dots .ap-on { width:24px; border-radius:5px; background:#1b1d3a; }
+.ap.ap443 .ap-lower { position:absolute; left:24px; right:24px; top:350px; }
+.ap.ap443 .ap-lower h1 { margin-bottom:14px; text-align:center; font-size:29px; letter-spacing:-.045em; }
+.ap.ap443 .ap-group { border-radius:21px; }
+.ap.ap443 .ap-cta { min-height:57px; border-radius:21px; }
+.ap.ap443 .ap-signup { margin-top:9px; }
+.ap.ap443 .ap-guest { margin-top:-9px; }
+.ap.ap443.is-account .ap-slide { top:92px; }
+.ap.ap443.is-account .ap-dots { top:372px; }
+.ap.ap443.is-account .ap-lower { left:18px; right:18px; top:398px; text-align:center; }
+.ap.ap443.is-account .ap-lower h1 { margin:0; }
+.ap.ap443.is-account .ap-lower p { color:var(--ap-sub); font-size:15px; }
+.ap.ap443.is-account .ap-chips { justify-content:center; margin:11px 0 18px; }
+.ap.ap443.is-account .ap-card { border-radius:26px; text-align:left; }
+.ap.ap443.is-account .ap-row { min-height:58px; padding:0 18px; }
+.ap.ap443 .ap-bar { min-height:70px; border-radius:28px; background:#f2f3fb; }
+.ap.ap443 .ap-bar b { letter-spacing:-.015em; }
+.ap.ap443 .ap-bar button { min-height:50px; }
+
+/* Mẫu 452 · Bóng bay */
+.ap.ap452 { background:radial-gradient(330px 260px at 50% 34%,#fff 0,#fff0 100%),linear-gradient(180deg,#ffd3e4 0,#ffe6ef 330px,#fff); }
+.ap.ap452 .ap-top b { visibility:hidden; }
+.ap.ap452 .ap-balloon { position:absolute; display:block; }
+.ap.ap452 .ap-strings { position:absolute; left:0; top:0; }
+.ap.ap452 .ap-sheet { position:absolute; left:0; right:0; top:318px; bottom:0; padding:26px 24px 0; border-radius:42px 42px 0 0; background:#fff; box-shadow:0 -16px 40px #a33a6b26; }
+.ap.ap452 .ap-sheet h1 { margin-bottom:15px; text-align:center; letter-spacing:-.05em; }
+.ap.ap452 .ap-group { border-color:#f3dfe8; border-radius:22px; }
+.ap.ap452 .ap-group>div+div { border-color:#f3dfe8; }
+.ap.ap452 .ap-cta { min-height:57px; border-radius:22px; }
+.ap.ap452 .ap-duo { margin-top:11px; }
+.ap.ap452 .ap-duo button { border-color:#f3dfe8; border-radius:20px; }
+.ap.ap452 .ap-signup { margin-top:3px; }
+.ap.ap452 .ap-guest { margin-top:-11px; }
+.ap.ap452 .ap-balloon-photo { position:absolute; left:139px; top:92px; width:136px; height:136px; border:7px solid #fff; border-radius:50%; overflow:hidden; box-shadow:0 18px 34px #a33a6b40; }
+.ap.ap452 .ap-lower { position:absolute; left:16px; right:16px; top:240px; text-align:center; }
+.ap.ap452 .ap-lower h1 { font-size:29px; letter-spacing:-.045em; }
+.ap.ap452 .ap-lower>p { color:var(--ap-sub); font-size:15px; }
+.ap.ap452 .ap-lower>.ap-chips { justify-content:center; margin:10px 0 40px; }
+.ap.ap452 .ap-tiles { display:grid; grid-template-columns:1fr 1fr; gap:34px 10px; }
+.ap.ap452 .ap-balloon-tile { position:relative; height:104px; padding:47px 16px 0; border-radius:28px; text-align:left; }
+.ap.ap452 .ap-balloon-tile img { position:absolute; left:10px; top:-34px; width:84px; height:84px; object-fit:contain; filter:drop-shadow(0 9px 8px #5a2a4a38); }
+.ap.ap452 .ap-balloon-tile strong { display:block; font-size:16px; font-weight:710; line-height:1.3; letter-spacing:-.025em; }
+.ap.ap452 .ap-balloon-tile small { color:#4d4553; font-size:13px; }
+.ap.ap452 .ap-bar { min-height:66px; margin-top:12px; border-radius:28px; background:#fff; box-shadow:0 10px 26px #a33a6b1f; }
+.ap.ap452 .ap-bar b { letter-spacing:-.015em; }
