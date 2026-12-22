@@ -1763,14 +1763,15 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   pointer-events: none;
 }
 
-/* Biểu tượng Trợ lý: cò ôm sổ và bút đứng sát mép dưới của ô vàng, cùng tỉ lệ ở mọi cỡ. */
+/* Biểu tượng Trợ lý: ảnh cận mặt đã cắt vuông, phủ kín ô vàng nên cùng một khung hình ở mọi cỡ. */
 .glyph-mascot {
+  position: absolute;
+  inset: 0;
   display: block;
-  align-self: end;
-  width: 95%;
-  height: 95%;
+  width: 100%;
+  height: 100%;
   max-width: none;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .tone-yellow { background: linear-gradient(145deg, #fff06b, #ffc400 56%, #ff9a00); color: #3b2d00; }

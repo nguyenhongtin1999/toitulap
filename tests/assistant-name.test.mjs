@@ -29,14 +29,22 @@ test('Trợ lý là tên nút và tên ứng dụng ở mọi nơi; Cò Vàng ch
   }
 });
 
-test('biểu tượng Trợ lý là một hình duy nhất, không còn dùng hình cò cũ', () => {
+test('biểu tượng Trợ lý là một hình cận mặt duy nhất, không còn dùng hình cò cũ', () => {
   for (const [path, text] of sources) assert.doesNotMatch(text, /co-vang-icon\.|co-vang-mascot/, path);
   const page = read('app/page.tsx'), css = read('app/globals.css');
-  assert.match(page, /const ASSISTANT_GLYPH = "\/tro-ly-mascot-transparent\.webp";/);
+  assert.match(page, /const ASSISTANT_GLYPH = "\/tro-ly-icon-v1\.webp";/);
+  assert.equal(sources.filter(([, text]) => text.includes('tro-ly-icon-v1.webp')).length, 1, 'chỉ khai báo ảnh ở một nơi');
+  // Ảnh cắt vuông sẵn và nhẹ, vì thanh dưới hiện ngay khi mở app.
+  const image = readFileSync(join(root, 'public/tro-ly-icon-v1.webp'));
+  assert.equal(image.toString('latin1', 8, 16), 'WEBPVP8X');
+  assert.ok(image[20] & 0x10, 'ảnh có nền trong suốt để giữ màu nền của nút');
+  assert.deepEqual([image.readUIntLE(24, 3) + 1, image.readUIntLE(27, 3) + 1], [256, 256]);
+  assert.ok(image.length < 30_000, `${image.length} byte`);
   assert.equal([...page.matchAll(/className="glyph-mascot"/g)].length, 1);
   assert.match(page, /\{!mascot && <span className="glyph-shine" \/>\}/, 'không phủ vệt bóng lên mặt nhân vật');
   // Thanh dưới và Xem nhanh lấy đúng biểu tượng chung, không có ảnh hay kiểu riêng.
   assert.match(page, /\(\["today", "tasks", "coach", "explore", "profile"\] as MiniAppId\[\]\)\.map\(\(id\) => <button key=\{id\} onClick=\{\(\) => openMiniApp\(id\)\} aria-label=\{`Mở \$\{appById\[id\]\.shortTitle\}`\}><AppGlyph app=\{appById\[id\]\} size="small" \/><span>\{appById\[id\]\.shortTitle\}<\/span><\/button>\)\}<\/nav>/);
   for (const [path, text] of sources) assert.doesNotMatch(text, /qv-foot-coach|dock-coach|mascotSrc/, path);
-  assert.match(css, /\n\.glyph-mascot \{\n  display: block;\n  align-self: end;\n  width: 95%;\n  height: 95%;/);
+  assert.match(css, /\n\.glyph-mascot \{\n  position: absolute;\n  inset: 0;\n  display: block;\n  width: 100%;\n  height: 100%;\n  max-width: none;\n  object-fit: cover;\n\}/);
+  assert.match(css, /\n\.tone-yellow \{ background: linear-gradient\(145deg, #fff06b, #ffc400 56%, #ff9a00\); color: #3b2d00; \}/, 'giữ nguyên màu nền của nút');
 });
