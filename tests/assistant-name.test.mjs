@@ -41,7 +41,10 @@ test('biểu tượng Trợ lý là một hình cận mặt duy nhất, không c
   assert.deepEqual([image.readUIntLE(24, 3) + 1, image.readUIntLE(27, 3) + 1], [256, 256]);
   assert.ok(image.length < 30_000, `${image.length} byte`);
   assert.equal([...page.matchAll(/className="glyph-mascot"/g)].length, 1);
-  assert.match(page, /\{!mascot && <span className="glyph-shine" \/>\}/, 'không phủ vệt bóng lên mặt nhân vật');
+  // Cùng lớp kính bóng với mọi nút khác; với Trợ lý, lớp này nằm sau nhân vật để không làm mờ mắt cò.
+  assert.match(page, /\{mascot\n\s+\? <><span className="glyph-shine" \/><img src=\{ASSISTANT_GLYPH\}[^\n]+<\/>\n\s+: <><Icon [^\n]+ \/><span className="glyph-shine" \/><\/>\}/);
+  assert.match(css, /\n\.glyph-shine \{\n  position: absolute;\n  top: -24px;\n  left: -10px;\n  width: 66px;\n  height: 44px;\n  border-radius: 50%;\n  background: rgba\(255,255,255,\.3\);/);
+  assert.doesNotMatch(css, /glyph-shine[^{]*\{[^}]*display:\s*none/, 'không nơi nào tắt lớp kính');
   // Thanh dưới và Xem nhanh lấy đúng biểu tượng chung, không có ảnh hay kiểu riêng.
   assert.match(page, /\(\["today", "tasks", "coach", "explore", "profile"\] as MiniAppId\[\]\)\.map\(\(id\) => <button key=\{id\} onClick=\{\(\) => openMiniApp\(id\)\} aria-label=\{`Mở \$\{appById\[id\]\.shortTitle\}`\}><AppGlyph app=\{appById\[id\]\} size="small" \/><span>\{appById\[id\]\.shortTitle\}<\/span><\/button>\)\}<\/nav>/);
   for (const [path, text] of sources) assert.doesNotMatch(text, /qv-foot-coach|dock-coach|mascotSrc/, path);

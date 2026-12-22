@@ -1763,7 +1763,7 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   pointer-events: none;
 }
 
-/* Biểu tượng Trợ lý: ảnh cận mặt đã cắt vuông, phủ kín ô vàng nên cùng một khung hình ở mọi cỡ. */
+/* Biểu tượng Trợ lý: ảnh cận mặt đã cắt vuông, phủ kín ô vàng nên cùng một khung hình ở mọi cỡ; nằm trên lớp kính .glyph-shine. */
 .glyph-mascot {
   position: absolute;
   inset: 0;

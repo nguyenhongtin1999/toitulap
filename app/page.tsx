@@ -828,7 +828,7 @@ function LiveIsland({ activities, activeIndex, expanded, onToggle, onNext, onOpe
 }
 
 /** Trợ lý có một hình duy nhất ở mọi nơi (thanh dưới, Xem nhanh, Bộ nhanh, Thư viện, Tìm kiếm, Hoạt động gần đây): cận mặt Cò Vàng trên nền vàng.
- * Ảnh vuông 256 px, nền trong suốt, cắt sẵn từ tro-ly-mascot-transparent.webp nên cỡ nào cũng cùng một khung hình. Không phủ vệt bóng lên mặt nhân vật; ảnh không tải được thì hiện biểu tượng nét. */
+ * Ảnh vuông 256 px, nền trong suốt, cắt sẵn từ tro-ly-mascot-transparent.webp nên cỡ nào cũng cùng một khung hình. Dùng đúng lớp kính bóng của mọi nút khác, đặt sau nhân vật để không làm mờ mắt cò; ảnh không tải được thì hiện biểu tượng nét. */
 const ASSISTANT_GLYPH = "/tro-ly-icon-v1.webp";
 function AppGlyph({ app, size = "regular" }: { app: Pick<MiniApp,"tone"|"Icon"> & {id:string}; size?: "regular" | "small" | "large" }) {
   const Icon = app.Icon;
@@ -836,8 +836,9 @@ function AppGlyph({ app, size = "regular" }: { app: Pick<MiniApp,"tone"|"Icon"> 
   const mascot = app.id === "coach" && !mascotFailed;
   return (
     <span className={`app-glyph tone-${app.tone} glyph-${size}${app.id==='pets'?' glyph-pets':''}`}>
-      {mascot ? <img src={ASSISTANT_GLYPH} alt="" width={55} height={55} className="glyph-mascot" loading="eager" decoding="sync" onError={() => setMascotFailed(true)} /> : <Icon size={size === "small" ? 20 : size === "large" ? 31 : 26} strokeWidth={2.15} />}
-      {!mascot && <span className="glyph-shine" />}
+      {mascot
+        ? <><span className="glyph-shine" /><img src={ASSISTANT_GLYPH} alt="" width={55} height={55} className="glyph-mascot" loading="eager" decoding="sync" onError={() => setMascotFailed(true)} /></>
+        : <><Icon size={size === "small" ? 20 : size === "large" ? 31 : 26} strokeWidth={2.15} /><span className="glyph-shine" /></>}
     </span>
   );
 }
