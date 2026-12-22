@@ -126,24 +126,23 @@ test('Đợt 2 phần 1: tìm trong cài đặt ra cả mục bên trong trang c
 });
 
 
-test('mẫu 2.1.A: bảy nhóm theo việc cần chỉnh, lối tắt mở app thành hàng nút ở cuối, vẫn tìm được', () => {
-  const block = menu.slice(menu.indexOf('const menuGroups'), menu.indexOf('const shortcuts'));
+test('mẫu 2.1.A: bảy nhóm theo việc cần chỉnh; phần Lối tắt ở cuối trang đã bỏ', () => {
+  const block = menu.slice(menu.indexOf('const menuGroups'), menu.indexOf('const toolGroups'));
   const titles = [...block.matchAll(/\{ title: "([^"]+)", tint: (?:"[a-z]+"(?: as Tint)?), items: \[/g)].map(m => m[1]);
   assert.deepEqual(titles, ['Thông báo', 'Hiển thị', 'Trợ lý Cò Vàng', 'Bảo mật', 'Dữ liệu', 'Hoạt động của bạn', 'Quản trị', 'Trợ giúp']);
   assert.doesNotMatch(menu, /Cá nhân hóa cách hỗ trợ|Cách bạn dùng Tôi Tự Lập|Trợ giúp và thông tin/);
-  for (const name of ['Việc và mục tiêu', 'Nhịp hôm nay', 'Ghi nhanh', 'Thư viện công cụ']) {
-    assert.doesNotMatch(block, new RegExp(`title: "${name}"`), name);
-    assert.match(menu.slice(menu.indexOf('const shortcuts')), new RegExp(`title: "${name}"`), name);
-  }
-  assert.match(menu, /<div className="settings-shortcut-chips">\{shortcuts\.map\(item => <button key=\{item\.title\} type="button" data-row=\{item\.title\}/);
-  assert.match(menu, /const visibleShortcuts = query \? shortcuts\.filter/);
-  assert.match(css, /\.settings-shortcut-chips > button \{ display: inline-flex; min-height: 44px;/);
+  // Bốn nút mở app ở cuối trang và nhóm cùng tên khi tìm đều đã bỏ; Ghi nhanh vẫn mở từ Xem nhanh và Trung tâm điều khiển, Thư viện mở từ trang Bộ nhanh.
+  for (const name of ['Việc và mục tiêu', 'Nhịp hôm nay', 'Ghi nhanh', 'Thư viện công cụ']) assert.doesNotMatch(menu, new RegExp(`title: "${name}"`), name);
+  assert.doesNotMatch(menu, /Lối tắt|settings-shortcut|visibleShortcuts|const shortcuts|onCapture/);
+  assert.doesNotMatch(css, /settings-shortcut/);
+  assert.match(page, /onCapture=\{\(\)=>openIdea\("Xem nhanh"\)\}/);
+  assert.match(menu, /<button className="personal-primary" onClick=\{onAppLibrary\}>/);
   assert.match(css, /@media \(hover: hover\) \{\n  \.settings-directory \.personal-row:hover/);
 });
 
 
 test('mẫu 2.9.B: ô biểu tượng nền nhạt theo màu nhóm, nhãn trạng thái, một kiểu đầu trang cho trang con', () => {
-  const block = menu.slice(menu.indexOf('const menuGroups'), menu.indexOf('const shortcuts'));
+  const block = menu.slice(menu.indexOf('const menuGroups'), menu.indexOf('const toolGroups'));
   const tints = [...block.matchAll(/\{ title: "([^"]+)", tint: "([a-z]+)"/g)].map(m => `${m[1]}:${m[2]}`);
   assert.deepEqual(tints, ['Thông báo:coral', 'Hiển thị:blue', 'Trợ lý Cò Vàng:yellow', 'Bảo mật:mint', 'Dữ liệu:violet', 'Hoạt động của bạn:orange', 'Quản trị:ink', 'Trợ giúp:ink']);
   assert.match(menu, /<span className=\{`personal-row-icon personal-\$\{tone\}`\} data-tint=\{tint\}>/);
@@ -303,7 +302,7 @@ test('Đợt 3, 3.2: Thiết bị đã đăng nhập: xem các máy, đăng xu�
   assert.match(css, /\.personal-signin-out \{ flex: none; min-height: 44px;/);
 });
 
-test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượng trên viền, ảnh có viền trắng nổi, nút cùng màu với nút Đăng nhập của thẻ xem thử), thẻ xem thử dùng mẫu 194 (mẫu 132 có trình chiếu cách đăng nhập và các điều có khi đăng nhập); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141, 142, 183, 194, 351 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
+test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượng trên viền, ảnh có viền trắng với bóng rất nhẹ), thẻ xem thử dùng mẫu 194 (mẫu 132 có trình chiếu cách đăng nhập và các điều có khi đăng nhập); các mẫu 1, 2, 3, 4, 5, 10, 41, 43, 47, 103, 113, 132, 141, 142, 183, 194, 351 nằm trong Quản trị nội dung › Thẻ tài khoản', () => {
   const provider = read('components/account-provider.tsx'), designs = read('components/account-card-designs.tsx'), library = read('components/account-card-library.tsx');
   const workspace = read('components/editorial-workspace.tsx'), accounts = read('app/accounts.css'), editorial = read('app/quan-tri/noi-dung/editorial.css');
   // App dùng mẫu 351 cho thẻ tài khoản và mẫu 194 cho thẻ xem thử, cùng một kho mẫu.
@@ -315,12 +314,12 @@ test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượ
     [['Đăng nhập', '{data.provider}'], ['Lưu gần nhất', '{data.savedAt}'], ['Trạng thái', '<span role="status">{data.syncTitle}</span>']]);
   assert.match(card351, /<BadgeCheck size=\{16\} aria-hidden="true"\/>Đã xác minh<\/span>/);
   assert.match(card351, /\{data\.admin && <span className="acd351-role">Admin<\/span>\}/);
-  assert.match(card351, /<SyncDetail data=\{data\}\/>\s*<button type="button" className="acd-sun acd351-manage" onClick=\{data\.onManage\}>Quản lý tài khoản<\/button>/);
-  // Ảnh đại diện nằm trên vành trắng 4 điểm có bóng xám mềm: không vòng vàng, không quầng sáng, ở cả hai giao diện. Mẫu 183 trong kho vẫn giữ quầng sáng của nó.
+  assert.match(card351, /<SyncDetail data=\{data\}\/>\s*<button type="button" className="acd351-manage" onClick=\{data\.onManage\}>Quản lý tài khoản<\/button>/);
+  // Ảnh đại diện nằm trên vành trắng 4 điểm có bóng xám rất nhẹ: không vòng vàng, không quầng sáng, ở cả hai giao diện. Mẫu 183 trong kho vẫn giữ quầng sáng của nó.
   const dark = "\n:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) ";
-  assert.match(accounts, /\n\.acd351-photo \{ position:relative; flex:none; margin-bottom:9px; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 \.75px #1e293b1a,0 1px 2px #1e293b24,0 7px 15px #1e293b33; \}/);
+  assert.match(accounts, /\n\.acd351-photo \{ position:relative; flex:none; margin-bottom:9px; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 \.75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; \}/);
   assert.match(accounts, /\n\.acd351-av \{ width:62px; height:62px; font-size:20px; \}\n\.acd351-av:has\(img,svg\) \{ background:#eef1f6; \}/);
-  assert.ok(accounts.includes(dark + '.acd351-photo { box-shadow:0 7px 16px #0000008c; }'));
+  assert.ok(accounts.includes(dark + '.acd351-photo { box-shadow:0 5px 18px #00000047; }'));
   assert.ok(!accounts.includes(dark + '.acd351-av'));
   assert.match(accounts, /\n\.acd183 \.acd3-av \{ border-color:#fff; box-shadow:0 0 0 5px #ffffff73,0 0 22px 5px #ffcf2b99; \}/);
   // Biểu tượng tròn nằm ngay trên viền ô (nửa trên, nửa dưới viền); màu tím, lam, xanh lá; biểu tượng đồng bộ đổi màu theo trạng thái ở cả hai giao diện.
@@ -332,12 +331,7 @@ test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượ
   // Nhãn có hàng riêng phía trên tên nên tên dài không bị che; nút cao từ 44 điểm; chữ lớn hoặc màn hình rất hẹp thì ba ô xếp thành ba dòng.
   assert.match(accounts, /\n\.acd351-tag \{ position:absolute; top:14px; right:14px;[^}]*height:28px;/);
   assert.match(accounts, /\n\.acd351-id \{ flex:1; min-width:0; padding:32px 0 6px; \}/);
-  // Nút Quản lý tài khoản lấy màu từ lớp acd-sun như nút Đăng nhập của thẻ xem thử; mẫu 351, 194, 132, 2 không đặt màu riêng cho nút này.
-  const manage351 = accounts.match(/\n\.acd351-manage \{([^}]*)\}/)[1];
-  assert.match(manage351, /min-height:48px;/);
-  assert.doesNotMatch(manage351, /background|color|box-shadow/);
-  assert.ok(accounts.includes(dark + '.acd-sun { box-shadow:'));
-  assert.doesNotMatch(accounts, /\.acd(?:2|132|194|351)\b[^{}]*\.acd-sun\b/);
+  assert.match(accounts, /\n\.acd351-manage \{[^}]*min-height:48px;[^}]*background:linear-gradient\(180deg,#ffe25a 0%,#ffd51e 60%,#ffcb14 100%\); color:#2a2104; box-shadow:inset 0 1px 0 #ffffffa6,0 4px 12px #eba50033;/);
   assert.match(accounts, /html:is\(\[data-text-size="large"\],\[data-text-size="xlarge"\]\) \.acd351-tiles \{ grid-template-columns:1fr; margin-top:14px; \}/);
   assert.match(accounts, /@media\(max-width:359px\) \{\n  \.acd351-tiles \{ grid-template-columns:1fr; margin-top:14px; \}/);
   // Mẫu 194: thẻ xem thử mẫu 132 (lớp acd132, cùng phần chữ và hai nút) có trình chiếu hai trang dưới chữ Tôi Tự Lập, mỗi trang 4 giây; không có chấm trang.

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Ban, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleCheck, CircleHelp, CodeXml, Copy, Download, FileText, Globe, HardDrive, HeartHandshake, History, House, Image as ImageIcon, Info, LayoutGrid, Library, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, MonitorSmartphone, Moon, PencilLine, Plus, ScrollText, Search, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Sun, SunMoon, Sunrise, Trash2, UserRound, Users, UserX, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
+import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Ban, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleCheck, CircleHelp, CodeXml, Copy, Download, FileText, Globe, HardDrive, HeartHandshake, History, House, Image as ImageIcon, Info, LayoutGrid, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, MonitorSmartphone, Moon, PencilLine, Plus, ScrollText, Search, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Sun, SunMoon, Trash2, UserRound, Users, UserX, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { appStorage,subscribeAppStorage } from "../lib/app-storage";
 import {SavedWorkspace} from './saved-workspace';
 import type {CollectionSource} from '../lib/collections';
@@ -207,11 +207,11 @@ const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
   ] },
 ];
 
-export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onNotificationSettings, onCapture, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, tools, lockEnabled, onLock, onManagePin, coachVoice, onCoachVoice, coachNotices, onCoachNotices, onHomeApps, noticeCategories, unreadCount, focusArea, timeBudget, notify }: {
+export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, savedIds, onToggleSaved, onOpenEntry, onOpenCollections, onOpenSavedSource, onOpenSavedExplore, savedReady, savedError, appearance, onAppearance, onEditProfile, onOnboarding, onNotifications, onNotificationSettings, onSearch, onAppLibrary, onIncident, onRecent, onCustomize, onOpenToday, onOpenChecklist, quickFavorites, onToggleQuickFavorite, tools, lockEnabled, onLock, onManagePin, coachVoice, onCoachVoice, coachNotices, onCoachNotices, onHomeApps, noticeCategories, unreadCount, focusArea, timeBudget, notify }: {
   renderAppIcon?:(id:string)=>React.ReactNode;view: PersonalView; onView: (view: PersonalView) => void; entries: SavedEntry[]; guides: OfflineGuide[]; savedIds: string[]; onToggleSaved: (id: string) => boolean; onOpenEntry: (id: string) => void;
   onOpenCollections:(id?:string|null)=>void;onOpenSavedSource:(source:CollectionSource)=>void;onOpenSavedExplore:(postId?:string)=>void;savedReady:boolean;savedError:string;
   appearance: "light" | "dark" | "auto"; onAppearance: (mode: "light" | "dark" | "auto") => void; onEditProfile: () => void; onOnboarding: () => void; onNotifications: () => void; onNotificationSettings?: () => void;
-  onCapture: () => void; onSearch: () => void; onAppLibrary: () => void; onIncident: () => void; onRecent: () => void; onCustomize: () => void; onOpenToday: () => void; onOpenChecklist:()=>void;
+  onSearch: () => void; onAppLibrary: () => void; onIncident: () => void; onRecent: () => void; onCustomize: () => void; onOpenToday: () => void; onOpenChecklist:()=>void;
   quickFavorites: string[]; onToggleQuickFavorite: (id: string) => void; tools: QuickToolGroup[];
   lockEnabled: boolean; onLock: () => void; onManagePin: (action: "change" | "disable") => void;
   coachVoice: CoachVoiceSettings; onCoachVoice: (next: CoachVoiceSettings) => void; coachNotices: Record<string, boolean>; onCoachNotices: (next: Record<string, boolean>) => void;
@@ -357,7 +357,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     try { downloadFile(`TÔI TỰ LẬP · PHẢN HỒI\nLoại: ${feedbackType}\nNgày: ${new Date().toLocaleDateString("vi-VN")}\n\n${feedback.trim()}\n`, "toi-tu-lap-phan-hoi.txt", "text/plain;charset=utf-8"); setFeedbackReady(true); } catch { notify("Chưa tạo được tệp phản hồi. Bạn có thể sao chép nội dung đã nhập."); }
   };
 
-  // Mẫu 2.1.A: bảy nhóm theo việc bạn muốn chỉnh; lối tắt mở app gom thành một hàng nút ở cuối trang.
+  // Mẫu 2.1.A: bảy nhóm theo việc bạn muốn chỉnh.
   const noticeKinds = NOTICE_TYPES.filter(type => !(isPlayEdition() && "play" in type && type.play === false));
   const noticeBadge = noticeCategories ? `${noticeKinds.filter(type => noticeCategories[type.key]).length}/${noticeKinds.length}` : undefined;
   const coachLanguage = COACH_VOICE_LANGS.find(item => item.id === coachVoice.lang)?.label;
@@ -400,12 +400,6 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
       { Icon: Info, title: "Về Tôi Tự Lập", note: "Nguyên tắc hỗ trợ và khả năng hiện tại", onClick: () => onView("about") },
     ] },
   ];
-  const shortcuts: MenuRowItem[] = [
-    { Icon: ListChecks, title: "Việc và mục tiêu", note: "Việc hôm nay, kế hoạch tuần và nhìn lại", onClick: () => onOpenEntry("app:tasks") },
-    { Icon: Sunrise, title: "Nhịp hôm nay", note: "Chọn một việc phù hợp với năng lượng", onClick: onOpenToday },
-    { Icon: PencilLine, title: "Ghi nhanh", note: "Ghi một ý tưởng vào Ghi chú", onClick: onCapture },
-    { Icon: Library, title: "Thư viện công cụ", note: "Khám phá các mini app cho việc hằng ngày", onClick: onAppLibrary },
-  ];
   const toolGroups = tools.map(group => ({ ...group, apps: group.apps.filter(app => normalize(`${app.title} ${app.note}`).includes(normalize(toolQuery.trim()))) })).filter(group => group.apps.length);
   // Bàn phím có thể đặt dấu kiểu cũ (XOÁ) hay kiểu mới (XÓA): nhận cả hai.
   const deleteConfirmed = ["XOÁ", "XÓA"].includes(deleteWord.normalize("NFC").trim().toLocaleUpperCase("vi"));
@@ -413,7 +407,6 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
   const query = normalize(menuQuery.trim());
   const visibleGroups = menuGroups.map(group => ({ ...group, items: group.items.filter(item => normalize(`${group.title} ${item.title} ${item.note}`).includes(query)) })).filter(group => group.items.length);
   const visibleSpots = query ? SETTINGS_SPOTS.filter(spot => normalize(`${spot.title} ${spot.where} ${spot.words}`).includes(query)) : [];
-  const visibleShortcuts = query ? shortcuts.filter(item => normalize(`Lối tắt ${item.title} ${item.note}`).includes(query)) : [];
 
   return <div className="mini-app-content personal-menu" ref={root}>
     {storageError && <Note>Chưa đọc được một phần dữ liệu đã lưu. Bạn có thể kiểm tra quyền lưu trữ của trình duyệt.</Note>}
@@ -421,12 +414,10 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     {view === "menu" && <div className="settings-directory">
       <AccountSummary />
       <label className="personal-search settings-search"><Search size={19} aria-hidden="true" /><input type="search" aria-label="Tìm trong cài đặt" placeholder="Tìm trong cài đặt" value={menuQuery} onChange={event => setMenuQuery(event.target.value)} />{menuQuery && <button onClick={() => setMenuQuery("")} aria-label="Xoá tìm kiếm cài đặt"><X size={17} /></button>}</label>
-      {menuQuery.trim() && <p className="settings-search-count" role="status">{visibleGroups.reduce((count, group) => count + group.items.length, 0) + visibleSpots.length + visibleShortcuts.length} mục phù hợp</p>}
+      {menuQuery.trim() && <p className="settings-search-count" role="status">{visibleGroups.reduce((count, group) => count + group.items.length, 0) + visibleSpots.length} mục phù hợp</p>}
       {visibleGroups.map(group => <Section key={group.title} title={group.title}>{group.items.map(item => { const open = item.onClick; return open ? <MenuRow key={item.title} Icon={item.Icon} title={item.title} note={item.note} badge={item.badge} tone={item.tone} tint={group.tint} onClick={() => { remember(item.title); open(); }} /> : <MenuRow key={item.title} {...item} tint={group.tint} />; })}</Section>)}
       {visibleSpots.length > 0 && <Section title="Trong các trang cài đặt">{visibleSpots.map(spot => <MenuRow key={spot.title} Icon={Search} title={spot.title} note={`Trong ${spot.where}`} tint={VIEW_TINT[spot.view]} onClick={() => openSpot(spot)} />)}</Section>}
-      {visibleShortcuts.length > 0 && <Section title="Lối tắt">{visibleShortcuts.map(item => <MenuRow key={item.title} Icon={item.Icon} title={item.title} note={item.note} tint="ink" onClick={() => { remember(item.title); item.onClick?.(); }} />)}</Section>}
-      {!query && <section className="personal-section settings-shortcuts" aria-labelledby="settings-shortcuts-title"><h3 id="settings-shortcuts-title">Lối tắt</h3><div className="settings-shortcut-chips">{shortcuts.map(item => <button key={item.title} type="button" data-row={item.title} onClick={() => { remember(item.title); item.onClick?.(); }}><item.Icon size={17} aria-hidden="true" />{item.title}</button>)}</div></section>}
-      {!visibleGroups.length && !visibleSpots.length && !visibleShortcuts.length && <section className="personal-empty"><Search size={28} /><h3>Chưa tìm thấy cài đặt</h3><p>Thử “giao diện”, “đã lưu” hoặc “quyền riêng tư”.</p><button className="personal-primary" onClick={() => setMenuQuery("")}>Xem tất cả cài đặt</button></section>}
+      {!visibleGroups.length && !visibleSpots.length && <section className="personal-empty"><Search size={28} /><h3>Chưa tìm thấy cài đặt</h3><p>Thử “giao diện”, “đã lưu” hoặc “quyền riêng tư”.</p><button className="personal-primary" onClick={() => setMenuQuery("")}>Xem tất cả cài đặt</button></section>}
       <footer className="personal-footer settings-footer"><strong>Tôi Tự Lập</strong><span>Tự Lập Là Chuyện Nhỏ</span></footer>
     </div>}
 

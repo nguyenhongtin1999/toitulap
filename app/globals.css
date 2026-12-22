@@ -7547,11 +7547,6 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 @media (hover: hover) {
   .settings-directory .personal-row:hover { background: var(--personal-soft); }
 }
-/* Mẫu 2.1.A: lối tắt mở app thành một hàng nút ở cuối trang. */
-.settings-shortcut-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.settings-shortcut-chips > button { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; padding: 0 15px; border: 1px solid var(--personal-line); border-radius: 999px; background: var(--personal-surface); color: var(--ink); font-size: 14px; font-weight: 600; }
-.settings-shortcut-chips > button:active { transform: none; background: var(--personal-soft); }
-.settings-shortcut-chips > button:focus-visible { outline: 3px solid var(--personal-accent); outline-offset: 2px; }
 .settings-search-count { margin-top: -12px; font-size: 13px; color: var(--personal-muted); }
 .settings-directory .settings-footer { padding: 0 0 10px; gap: 7px; }
 .settings-directory .settings-footer strong { font-size: 14px; color: var(--ink); }
