@@ -317,7 +317,7 @@ test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượ
   assert.match(card351, /<SyncDetail data=\{data\}\/>\s*<button type="button" className="acd351-manage" onClick=\{data\.onManage\}>Quản lý tài khoản<\/button>/);
   // Ảnh đại diện nằm trên vành trắng 4 điểm có bóng xám rất nhẹ: không vòng vàng, không quầng sáng, ở cả hai giao diện. Mẫu 183 trong kho vẫn giữ quầng sáng của nó.
   const dark = "\n:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell,.acl-stage[data-theme=dark]) ";
-  assert.match(accounts, /\n\.acd351-photo \{ position:relative; flex:none; margin-bottom:9px; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 \.75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; \}/);
+  assert.match(accounts, /\n\.acd351-photo \{ position:relative; flex:none; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 \.75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; \}/);
   assert.match(accounts, /\n\.acd351-av \{ width:62px; height:62px; font-size:20px; \}\n\.acd351-av:has\(img,svg\) \{ background:#eef1f6; \}/);
   assert.ok(accounts.includes(dark + '.acd351-photo { box-shadow:0 5px 18px #00000047; }'));
   assert.ok(!accounts.includes(dark + '.acd351-av'));
@@ -330,7 +330,15 @@ test('thẻ tài khoản dùng mẫu 351 (thẻ trắng, ba ô có biểu tượ
   assert.ok(!accounts.includes(dark + '.acd351-ic-sync {'));
   // Nhãn có hàng riêng phía trên tên nên tên dài không bị che; nút cao từ 44 điểm; chữ lớn hoặc màn hình rất hẹp thì ba ô xếp thành ba dòng.
   assert.match(accounts, /\n\.acd351-tag \{ position:absolute; top:14px; right:14px;[^}]*height:28px;/);
-  assert.match(accounts, /\n\.acd351-id \{ flex:1; min-width:0; padding:32px 0 6px; \}/);
+  // Ảnh và khối tên, email căn giữa cùng một trục ngang, có hay không có nhãn Admin; tên bắt đầu dưới nhãn Đã xác minh.
+  assert.match(accounts, /\n\.acd351-top \{ display:flex; align-items:center; gap:16px; padding-top:14px; \}\n\.acd351-top\.is-admin \{ padding-bottom:8px; \}/);
+  assert.match(card351, /<div className=\{cx\('acd351-top', data\.admin && 'is-admin'\)\}>/);
+  assert.match(accounts, /\n\.acd351-id \{ flex:1; min-width:0; \}/);
+  const so = (sel, prop) => Number(accounts.match(new RegExp(`\\n${sel} \\{[^}]*?[ ;]${prop}:(\\d+(?:\\.\\d+)?)`))[1]);
+  const anh = so('\\.acd351-av', 'width') + 2 * so('\\.acd351-photo', 'padding');
+  const chu = so('\\.acd351-id>strong', 'font-size') * so('\\.acd351-id>strong', 'line-height') + so('\\.acd351-id>span', 'margin-top') + so('\\.acd351-id>span', 'font-size') * so('\\.acd351-id>span', 'line-height');
+  const tenTop = so('\\.acd351', 'padding') + so('\\.acd351-top', 'padding-top') + (anh - chu) / 2;
+  assert.ok(tenTop >= so('\\.acd351-tag', 'top') + so('\\.acd351-tag', 'height') + 2, `tên cách nhãn Đã xác minh ${tenTop}`);
   assert.match(accounts, /\n\.acd351-manage \{[^}]*min-height:48px;[^}]*background:linear-gradient\(180deg,#ffe25a 0%,#ffd51e 60%,#ffcb14 100%\); color:#2a2104; box-shadow:inset 0 1px 0 #ffffffa6,0 4px 12px #eba50033;/);
   assert.match(accounts, /html:is\(\[data-text-size="large"\],\[data-text-size="xlarge"\]\) \.acd351-tiles \{ grid-template-columns:1fr; margin-top:14px; \}/);
   assert.match(accounts, /@media\(max-width:359px\) \{\n  \.acd351-tiles \{ grid-template-columns:1fr; margin-top:14px; \}/);

@@ -395,11 +395,11 @@ function Guest47({ data, className }: CardProps<GuestCardData>) {
 
 /* Mẫu 351 · Biểu tượng trên viền: thẻ trắng một lớp; nhãn Đã xác minh ở góc trên bên phải, nhãn Admin gắn ở chân ảnh;
    ba ô Đăng nhập, Lưu gần nhất, Trạng thái có biểu tượng tròn nằm ngay trên viền ô; nút Quản lý tài khoản màu vàng.
-   Ảnh đại diện có viền trắng với bóng rất nhẹ, không có vòng vàng hay quầng sáng. Chữ lớn hoặc màn hình rất hẹp thì ba ô xếp thành ba dòng. Thẻ xem thử là mẫu 194 */
+   Ảnh đại diện có viền trắng với bóng rất nhẹ, không có vòng vàng hay quầng sáng, căn giữa với khối tên và email. Chữ lớn hoặc màn hình rất hẹp thì ba ô xếp thành ba dòng. Thẻ xem thử là mẫu 194 */
 function Member351({ data, className }: CardProps<MemberCardData>) {
   const ic = { size: 18, 'aria-hidden': true } as const;
   return <MemberCard id="351" data={data} className={className}>
-    <div className="acd351-top">
+    <div className={cx('acd351-top', data.admin && 'is-admin')}>
       <span className="acd351-photo"><Avatar data={data} className="acd351-av"/>{data.admin && <span className="acd351-role">Admin</span>}</span>
       <div className="acd351-id"><strong className="acd-ell">{data.name}</strong><span className="acd-ell" title={data.contact}>{data.contact}</span></div>
       <span className="acd351-tag"><BadgeCheck size={16} aria-hidden="true"/>Đã xác minh</span>

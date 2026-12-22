@@ -443,15 +443,17 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .acd183 .acd3-fields
 html[data-reduce-motion="true"] :is(.acd194-slide.is-on.is-moving,.acd194-slide.is-out) { animation:none; }
 /* Mẫu 351 · Biểu tượng trên viền: thẻ trắng một lớp; nhãn Đã xác minh ở góc trên bên phải (hàng riêng phía trên tên nên tên dài không bị che);
    ba ô viền mảnh có biểu tượng tròn nằm ngay trên viền, tím, lam, xanh lá (biểu tượng đồng bộ đổi màu theo trạng thái).
-   Ảnh đại diện nằm trên một vành trắng 4 điểm có bóng xám rất nhẹ, không có vòng vàng hay quầng sáng; mép trái của vành thẳng hàng với ba ô bên dưới */
+   Ảnh đại diện nằm trên một vành trắng 4 điểm có bóng xám rất nhẹ, không có vòng vàng hay quầng sáng; mép trái của vành thẳng hàng với ba ô bên dưới.
+   Ảnh và khối tên, email căn giữa theo cùng một trục ngang. Hàng này lùi xuống 14px để tên bắt đầu ngay dưới nhãn Đã xác minh; có nhãn Admin thì chừa thêm 8px bên dưới */
 .acd351 { --a351-ink:#15181f; --a351-sub:#565d6b; --a351-line:#e4e8ef; --a351-surface:#fff; --a351-tag-line:#dde2ea;
   padding:18px 16px 16px; border:1px solid #e3e7ee; border-radius:22px; background:var(--a351-surface); color:var(--a351-ink); box-shadow:0 8px 22px #1e293b0f; }
-.acd351-top { display:flex; align-items:flex-end; gap:16px; }
-.acd351-photo { position:relative; flex:none; margin-bottom:9px; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
+.acd351-top { display:flex; align-items:center; gap:16px; padding-top:14px; }
+.acd351-top.is-admin { padding-bottom:8px; }
+.acd351-photo { position:relative; flex:none; padding:4px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
 .acd351-av { width:62px; height:62px; font-size:20px; }
 .acd351-av:has(img,svg) { background:#eef1f6; }
 .acd351-role { position:absolute; left:50%; bottom:-11px; padding:1px 8px; border-radius:999px; background:#2a2104; color:#ffe38a; box-shadow:0 0 0 2px var(--a351-surface); font-size:11.5px; font-weight:700; line-height:1.35; white-space:nowrap; transform:translateX(-50%); }
-.acd351-id { flex:1; min-width:0; padding:32px 0 6px; }
+.acd351-id { flex:1; min-width:0; }
 .acd351-id>strong { font-size:20px; font-weight:720; line-height:1.25; letter-spacing:-.01em; }
 .acd351-id>span { margin-top:1px; color:var(--a351-sub); font-size:14px; line-height:1.4; }
 .acd351-tag { position:absolute; top:14px; right:14px; display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 11px 0 8px; border-radius:999px; box-shadow:inset 0 0 0 1px var(--a351-tag-line); font-size:12.5px; font-weight:640; line-height:1; white-space:nowrap; }
