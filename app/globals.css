@@ -1763,11 +1763,14 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   pointer-events: none;
 }
 
+/* Biểu tượng Trợ lý: cò ôm sổ và bút đứng sát mép dưới của ô vàng, cùng tỉ lệ ở mọi cỡ. */
 .glyph-mascot {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.18);
+  display: block;
+  align-self: end;
+  width: 95%;
+  height: 95%;
+  max-width: none;
+  object-fit: contain;
 }
 
 .tone-yellow { background: linear-gradient(145deg, #fff06b, #ffc400 56%, #ff9a00); color: #3b2d00; }
@@ -1981,35 +1984,6 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
 .os-dock .app-glyph > svg {
   width: 22px;
   height: 22px;
-}
-
-.os-dock .dock-coach .app-glyph {
-  width: 42px;
-  height: 42px;
-  margin-top: 0;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.7);
-  border-radius: 14px;
-  background: linear-gradient(145deg, #fff06b, #ffc400 56%, #ff9a00);
-  box-shadow: 0 9px 19px rgba(48,55,85,.18), inset 0 1px 0 rgba(255,255,255,.52), inset 0 -5px 14px rgba(0,0,0,.08);
-  color: #b77900;
-  isolation: isolate;
-}
-
-.os-dock .dock-coach .glyph-mascot {
-  display: block;
-  position: relative;
-  flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  max-width: none;
-  border-radius: 0;
-  object-fit: contain;
-  transform: none;
-}
-
-.os-dock .dock-coach .glyph-shine {
-  display: none;
 }
 
 .os-dock > button > span:last-child {

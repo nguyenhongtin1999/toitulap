@@ -72,10 +72,10 @@ export function IncidentGuidedDetail({owner, onCoach, ...props}: Props) {
       onNote={async body => {await store.settle(); props.onNote(body);}}
       onOpenTool={async target => {await store.settle(); props.onOpenTool(target);}}
       onOpenFix={props.onOpenFix && (async ref => {await store.settle(); props.onOpenFix!(ref);})}/>
-    {coachReview && <LifeDialog title="Nhờ Cò Vàng theo tình huống" className="wb-panel iflow-coach-sheet" scrollBody onClose={() => setCoachReview(false)}>
-      <p className="life-caption">Xem lại tình huống và các bước bạn đã xác nhận trước khi chuyển sang Cò Vàng.</p><pre>{context}</pre>
+    {coachReview && <LifeDialog title="Nhờ Trợ lý theo tình huống" className="wb-panel iflow-coach-sheet" scrollBody onClose={() => setCoachReview(false)}>
+      <p className="life-caption">Xem lại tình huống và các bước bạn đã xác nhận trước khi chuyển sang Trợ lý.</p><pre>{context}</pre>
       {session?.note && <label><input type="checkbox" checked={includeNote} onChange={event => setIncludeNote(event.target.checked)}/>Kèm ghi chú của tôi</label>}
-      <button type="button" className="life-primary" onClick={async () => {await store.settle(); onCoach(context);}}><MessageCircle size={18} aria-hidden="true"/>Mở bản nháp với Cò Vàng<ArrowUpRight size={17} aria-hidden="true"/></button>
+      <button type="button" className="life-primary" onClick={async () => {await store.settle(); onCoach(context);}}><MessageCircle size={18} aria-hidden="true"/>Mở bản nháp trong Trợ lý<ArrowUpRight size={17} aria-hidden="true"/></button>
     </LifeDialog>}
   </>;
 }

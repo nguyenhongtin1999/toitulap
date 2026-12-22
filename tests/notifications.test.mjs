@@ -252,7 +252,7 @@ test('trang Thông báo: nút Xong và Nhắc lại sau trên thẻ, Hoàn tác,
   assert.match(page,/has-island-alert/);
   assert.match(settings,/role="radiogroup"/);
   // Mẫu 2.8.A: một trang danh sách công tắc chia theo mục, không có chọn mức và không có trang con.
-  for (const title of ['Loại thông báo','Giờ yên lặng','Màn hình đã khoá','Chấm trên chuông','Cò Vàng']) assert.match(settings,new RegExp(`<Section title="${title}"`));
+  for (const title of ['Loại thông báo','Giờ yên lặng','Màn hình đã khoá','Chấm trên chuông','Trợ lý']) assert.match(settings,new RegExp(`<Section title="${title}"`));
   assert.doesNotMatch(settings,/Mức thông báo|NOTICE_LEVELS|onView/);
   assert.match(settings,/tabIndex=\{value === key \? 0 : -1\}/);
   assert.match(page,/const \[noticeSettingsOpen, setNoticeSettingsOpen\] = useState\(false\);/);

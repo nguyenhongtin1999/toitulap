@@ -16,7 +16,7 @@ function nodes(element:React.ReactNode,activeOnly=false):React.ReactElement<any>
 }
 const button=(className:string)=>nodes(page(),true).find(node=>node.type==='button'&&node.props.className===className)!;
 const progress=()=>nodes(page(),true).find(node=>node.props.role==='progressbar')!;
-const progressTitles=['Chào mừng','Đời sống','Tiền bạc','Việc & lịch','Cò Vàng'];
+const progressTitles=['Chào mừng','Đời sống','Tiền bạc','Việc & lịch','Trợ lý'];
 const activeSlide=()=>nodes(page()).find(node=>node.type==='section'&&node.props.className.includes(' is-active'))!;
 assert.ok(ACCOUNT_KEYS.has(ONBOARDING_SEEN_KEY),'Completed introductions retain their existing marker');
 assert.equal(button('onboarding-back').props.disabled,true);
@@ -53,7 +53,7 @@ const expected=[
  {step:1 as const,scene:'daily',destination:'meal' as const,features:['Ăn uống','Cơm trứng cà chua','Mặc gì','Nhà ở','Giấy tờ']},
  {step:2 as const,scene:'money',destination:'money' as const,features:['Ví tự lập','Thu chi','Quỹ nhỏ','Chia tiền','Ghi chi nhanh','₫']},
  {step:3 as const,scene:'work',destination:'checklist' as const,features:['Checklist','Việc của tôi','Lịch','Giữ việc cần làm']},
- {step:4 as const,scene:'coach',destination:'coach' as const,features:['Trợ lý cò vàng','Soạn đồ nhanh','Đi du lịch 3 ngày, mang gì?','Sự Cố','Nghi lừa đảo']}
+ {step:4 as const,scene:'coach',destination:'coach' as const,features:['Trợ lý Cò Vàng','Soạn đồ nhanh','Đi du lịch 3 ngày, mang gì?','Sự Cố','Nghi lừa đảo']}
 ];
 for(const item of expected){
  step=item.step;

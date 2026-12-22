@@ -43,7 +43,7 @@ test('K4: tải sẵn lúc máy rảnh, thử lại khi lỗi mạng và báo r�
   assert.match(loader, /requestIdleCallback\(start,\{timeout:COACH_UI_PREFETCH_MS\*2\}\)/);
   assert.match(loader, /window\.setTimeout\(start,COACH_UI_PREFETCH_MS\)/);
   assert.match(loader, /\(error:unknown\)=>\{pendingCoachUi=null;throw error;\}/, 'tải lỗi thì lần sau thử lại');
-  assert.match(loader, /Đang mở Cò Vàng…/);
+  assert.match(loader, /Đang mở Trợ lý…/);
   assert.match(loader, /Chưa mở được Trợ lý\. Kiểm tra kết nối mạng rồi thử lại\./);
   assert.match(loader, />Thử lại</);
   assert.match(loader, />Tải lại ứng dụng</);

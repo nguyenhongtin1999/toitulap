@@ -59,7 +59,7 @@ export function useCoachUi(open:boolean){
 
 /** Hiện trong khung Trợ lý khi gói giao diện chưa tải xong hoặc tải lỗi. */
 export function CoachUiWaiting({failures,onRetry}:{failures:number;onRetry:()=>void}){
-  if(!failures)return <div className="coach-ui-waiting" role="status"><p>Đang mở Cò Vàng…</p></div>;
+  if(!failures)return <div className="coach-ui-waiting" role="status"><p>Đang mở Trợ lý…</p></div>;
   return <div className="coach-ui-waiting" role="alert">
     <p>Chưa mở được Trợ lý. Kiểm tra kết nối mạng rồi thử lại.</p>
     {failures<2

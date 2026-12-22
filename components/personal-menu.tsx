@@ -184,7 +184,7 @@ type Faq = { q: string; a: string; go?: { label: string; to: FaqTarget; anchor?:
 /** Câu hỏi thường gặp theo chủ đề; câu nào có nút thì mở thẳng trang cài đặt liên quan. */
 const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
   { title: "Bắt đầu", items: [
-    { q: "Bắt đầu từ đâu?", a: "Mở Hôm nay để chọn một việc vừa sức. Dùng Cò Vàng khi chưa biết bắt đầu thế nào, hoặc Tìm kiếm để mở nhanh công cụ và hướng dẫn xử lý tình huống.", go: { label: "Mở Hướng dẫn bắt đầu", to: "start" } },
+    { q: "Bắt đầu từ đâu?", a: "Mở Hôm nay để chọn một việc vừa sức. Dùng Trợ lý khi chưa biết bắt đầu thế nào, hoặc Tìm kiếm để mở nhanh công cụ và hướng dẫn xử lý tình huống.", go: { label: "Mở Hướng dẫn bắt đầu", to: "start" } },
     { q: "“Đã lưu” khác “Bộ sưu tập” và “Ngoại tuyến” thế nào?", a: "Đã lưu tổng hợp những nội dung bạn đã giữ ở các mini app. Bộ sưu tập giúp sắp xếp chúng vào thư mục; một nội dung có thể ở nhiều thư mục. Bỏ dấu lưu tại một nguồn không xoá nội dung gốc hoặc mục đã cất trong thư mục. Ngoại tuyến là bản đọc cần tải về riêng để mở khi mất mạng.", go: { label: "Mở Đã lưu", to: "saved" } },
     { q: "“Trên thiết bị” trong Tìm kiếm là gì?", a: "Từ khóa được lọc trực tiếp trong trình duyệt, trên danh sách công cụ và tình huống có sẵn. Nội dung tìm kiếm không được lưu vào lịch sử. Nhãn này không phải nút bật ngoại tuyến hay công cụ tìm tất cả tệp trong điện thoại." },
   ] },
@@ -540,7 +540,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
 
     {view === "permissions" && <>
       <PageHead Icon={Mic} tint="mint" title="Quyền truy cập" text="Ứng dụng chỉ dùng micro khi bạn bấm, và không xin vị trí, camera hay danh bạ." />
-      <Section title="Đang dùng" id="settings-mic"><article className="personal-prose"><div className="personal-permission"><Mic size={19} /><h3>Micro</h3><span>{permission}</span></div><p>Dùng để nhập giọng nói trong Cò Vàng khi bạn bấm micro. Tùy trình duyệt, âm thanh có thể được dịch vụ nhận dạng giọng nói xử lý qua mạng.</p><p>Thay đổi quyền tại biểu tượng cài đặt trang cạnh thanh địa chỉ → Quyền → Micro. Ứng dụng không thể tự cấp hoặc thu hồi quyền này.</p></article></Section>
+      <Section title="Đang dùng" id="settings-mic"><article className="personal-prose"><div className="personal-permission"><Mic size={19} /><h3>Micro</h3><span>{permission}</span></div><p>Dùng để nhập giọng nói trong Trợ lý khi bạn bấm micro. Tùy trình duyệt, âm thanh có thể được dịch vụ nhận dạng giọng nói xử lý qua mạng.</p><p>Thay đổi quyền tại biểu tượng cài đặt trang cạnh thanh địa chỉ → Quyền → Micro. Ứng dụng không thể tự cấp hoặc thu hồi quyền này.</p></article></Section>
       <Section title="Không yêu cầu"><article className="personal-prose"><h3>Vị trí, camera và danh bạ</h3><p>Phiên bản hiện tại không yêu cầu các quyền này. Trung tâm điều khiển chỉ thay đổi tiện ích trong ứng dụng, không can thiệp cài đặt hệ thống của điện thoại.</p></article></Section>
     </>}
 

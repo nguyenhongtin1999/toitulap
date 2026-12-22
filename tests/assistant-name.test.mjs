@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {MINI_APP_DIRECTORY} from '../content/mini-app-directory.ts';
+import {searchLibraryApps} from '../lib/app-library.ts';
+import {COLLECTION_APP_NAMES} from '../lib/collection-sources.mjs';
+import {assistantApp} from '../lib/assistant-catalog.mjs';
+
+const root = new URL('../', import.meta.url).pathname;
+const read = path => readFileSync(join(root, path), 'utf8');
+const sources = ['app', 'components', 'lib'].flatMap(folder => readdirSync(join(root, folder), {recursive: true}).filter(name => /\.(tsx?|mjs|css)$/.test(name)).map(name => [join(folder, name), read(join(folder, name))]));
+
+test('Trợ lý là tên nút và tên ứng dụng ở mọi nơi; Cò Vàng chỉ là tên nhân vật khi trò chuyện', () => {
+  const app = MINI_APP_DIRECTORY.find(item => item.id === 'coach');
+  assert.deepEqual([app.title, app.shortTitle], ['Trợ lý', 'Trợ lý']);
+  assert.equal(COLLECTION_APP_NAMES.coach, 'Trợ lý');
+  assert.equal(assistantApp('coach').title, 'Trợ lý');
+  assert.match(read('lib/collection-icons.ts'), /coach:\{label:'Trợ lý',/);
+  assert.match(read('lib/task-hub.ts'), /coach:'Trợ lý'/);
+  assert.match(read('content/editorial-directory.generated.ts'), /\{"id":"coach","group":"[^"]+","label":"Trợ lý",/);
+  // Gõ tên nào cũng tìm ra, có dấu hay không dấu.
+  for (const query of ['trợ lý', 'tro ly', 'cò vàng', 'Co Vang']) assert.ok(searchLibraryApps(MINI_APP_DIRECTORY, query).some(item => item.id === 'coach'), query);
+  // Không còn nút hay nhóm cài đặt nào chỉ ghi "Cò Vàng".
+  assert.ok(sources.length > 300);
+  for (const [path, text] of sources) {
+    assert.doesNotMatch(text, />\s*(?:Nhờ |Mở )?Cò Vàng\s*<\/(?:span><\/)?button>/, path);
+    assert.doesNotMatch(text, /<Section title="Cò Vàng"/, path);
+  }
+});
+
+test('biểu tượng Trợ lý là một hình duy nhất, không còn dùng hình cò cũ', () => {
+  for (const [path, text] of sources) assert.doesNotMatch(text, /co-vang-icon\.|co-vang-mascot/, path);
+  const page = read('app/page.tsx'), css = read('app/globals.css');
+  assert.match(page, /const ASSISTANT_GLYPH = "\/tro-ly-mascot-transparent\.webp";/);
+  assert.equal([...page.matchAll(/className="glyph-mascot"/g)].length, 1);
+  assert.match(page, /\{!mascot && <span className="glyph-shine" \/>\}/, 'không phủ vệt bóng lên mặt nhân vật');
+  // Thanh dưới và Xem nhanh lấy đúng biểu tượng chung, không có ảnh hay kiểu riêng.
+  assert.match(page, /\(\["today", "tasks", "coach", "explore", "profile"\] as MiniAppId\[\]\)\.map\(\(id\) => <button key=\{id\} onClick=\{\(\) => openMiniApp\(id\)\} aria-label=\{`Mở \$\{appById\[id\]\.shortTitle\}`\}><AppGlyph app=\{appById\[id\]\} size="small" \/><span>\{appById\[id\]\.shortTitle\}<\/span><\/button>\)\}<\/nav>/);
+  for (const [path, text] of sources) assert.doesNotMatch(text, /qv-foot-coach|dock-coach|mascotSrc/, path);
+  assert.match(css, /\n\.glyph-mascot \{\n  display: block;\n  align-self: end;\n  width: 95%;\n  height: 95%;/);
+});

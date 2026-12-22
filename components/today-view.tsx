@@ -348,7 +348,7 @@ export function TodayView(props:Props) {
       {/* Bộ nhanh theo Mẫu 9 "Bảng số liệu": một thẻ ở cuối trang, nút Ghi nhanh màu vàng (kèm số ghi chú đang giữ) và biểu tượng các ứng dụng
           trong Bộ nhanh; dưới thẻ là dòng mở Sự Cố. Khi bức tường có Kệ treo Bộ nhanh thì ứng dụng đã nằm trên kệ, thẻ chỉ còn nút Ghi nhanh. */}
       <section className="qv-quick" aria-label="Bộ nhanh">
-        <div className="qv-foot" data-count={footApps.length}><button type="button" className="qv-foot-note" aria-label={ideasSaved?`Ghi nhanh, ${ideasSaved} ghi chú ý tưởng đã lưu`:'Ghi nhanh'} onClick={props.onCapture}><Plus size={19} strokeWidth={2.6} aria-hidden="true"/>Ghi nhanh{ideasSaved>0&&<small>{ideasSaved}</small>}</button>{footApps.map(app=><button key={app.id} type="button" className="qv-foot-app" aria-label={app.name} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.id==='coach'?<span className="qv-foot-coach"><img src="/co-vang-head-v1.webp" alt="" width={46} height={46}/></span>:app.icon}</button>)}</div>
+        <div className="qv-foot" data-count={footApps.length}><button type="button" className="qv-foot-note" aria-label={ideasSaved?`Ghi nhanh, ${ideasSaved} ghi chú ý tưởng đã lưu`:'Ghi nhanh'} onClick={props.onCapture}><Plus size={19} strokeWidth={2.6} aria-hidden="true"/>Ghi nhanh{ideasSaved>0&&<small>{ideasSaved}</small>}</button>{footApps.map(app=><button key={app.id} type="button" className="qv-foot-app" aria-label={app.name} onClick={()=>finish(()=>props.onOpen(app.id))}>{app.icon}</button>)}</div>
         <p className="qv-sos"><ShieldAlert size={17} aria-hidden="true"/>Có sự cố cần xử lý?<button type="button" onClick={()=>finish(()=>props.onOpen('incident'))}>Mở Sự Cố</button></p>
       </section>
     </div>

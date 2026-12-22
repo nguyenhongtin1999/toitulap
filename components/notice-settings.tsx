@@ -99,7 +99,7 @@ export function NoticeSettings({ onExit, settings, onSettings, quiet, onQuiet, c
           <Segmented label="Khi nào chuông có chấm" options={NOTICE_BELL_MODES} value={settings.bell} onChange={bell => onSettings({ ...settings, bell })} />
         </div>
       </Section>
-      <Section title="Cò Vàng" id="notice-coach-title">
+      <Section title="Trợ lý" id="notice-coach-title">
         <div className="notice-set-card">
           {COACH_NOTICE_OPTIONS.map(option => <Switch key={option.id} on={coach[option.id] === true} label={COACH_ROW[option.id]?.[0] ?? option.title} sub={COACH_ROW[option.id]?.[1] ?? option.note} onClick={() => onCoach({ ...coach, [option.id]: !coach[option.id] })} />)}
         </div>

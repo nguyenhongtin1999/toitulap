@@ -19,7 +19,7 @@ export function useCollectionConnections(){
   const [extra,setExtra]=useState<{owner:string;values:Record<string,any>;errors:string[]}>({owner:'',values:{},errors:[]});
   useEffect(()=>{
     if(!life.ready)return;
-    const read=()=>{const values:Record<string,any>={},errors:string[]=[];for(const [name,key] of Object.entries(keys)){try{const raw=appStorage.getItem(key);if(!raw)continue;const clean=normalizeRecords({[key]:raw})[key];if(!clean)throw new Error();values[name]=JSON.parse(clean);}catch{errors.push(({tasks:'Ghi chú',coach:'Cò Vàng',laundry:'Giặt đồ',tickets:'Sự Cố',checklists:'Checklist',roommate:'Ở ghép'} as Record<string,string>)[name]);}}setExtra({owner,values,errors});};
+    const read=()=>{const values:Record<string,any>={},errors:string[]=[];for(const [name,key] of Object.entries(keys)){try{const raw=appStorage.getItem(key);if(!raw)continue;const clean=normalizeRecords({[key]:raw})[key];if(!clean)throw new Error();values[name]=JSON.parse(clean);}catch{errors.push(({tasks:'Ghi chú',coach:'Trợ lý',laundry:'Giặt đồ',tickets:'Sự Cố',checklists:'Checklist',roommate:'Ở ghép'} as Record<string,string>)[name]);}}setExtra({owner,values,errors});};
     read();return subscribeAppStorage(key=>{if(Object.values(keys).includes(key))read();});
   },[owner,life.ready]);
   const ready=life.ready&&extra.owner===owner&&drafts.ready;

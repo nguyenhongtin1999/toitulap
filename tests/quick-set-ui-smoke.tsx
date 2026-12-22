@@ -41,11 +41,11 @@ const tool = (name: string) => all('.quick-set-tool').find(node => node.textCont
 const click = async (node: Element) => { await act(async () => { node.dispatchEvent(new window.Event('click',{bubbles:true})); }); };
 
 // Bốn ô ở trên theo đúng thứ tự đã chọn; mỗi công cụ là một nút, không lồng nút, không nút nào bị khoá.
-assert.deepEqual(slots(), ['Hôm nay','Việc','Ví','Cò Vàng']);
+assert.deepEqual(slots(), ['Hôm nay','Việc','Ví','Trợ lý']);
 assert.equal(all('.quick-set-tool').length, MINI_APP_DIRECTORY.length);
 assert.equal(all('.quick-set button[disabled]').length, 0);
 assert.equal(all('.quick-set button button').length, 0);
-assert.deepEqual(all('.quick-set-tool[aria-pressed="true"]').map(node => node.textContent), ['Hôm nay','Việc','Ví','Cò Vàng']);
+assert.deepEqual(all('.quick-set-tool[aria-pressed="true"]').map(node => node.textContent), ['Hôm nay','Việc','Ví','Trợ lý']);
 assert.match(document.querySelector('.quick-set-now')!.textContent!, /Đã đủ bốn\. Chạm công cụ khác bên dưới để đổi\./);
 assert.match(document.querySelector('.quick-set-count')!.textContent!, /4\/4Đã chọn 4 trên 4 công cụ/);
 
@@ -54,28 +54,28 @@ await click(tool('Lịch'));
 assert.deepEqual(log, []);
 const dialog = () => document.querySelector('.quick-set-swap');
 assert.match(dialog()!.textContent!, /Thay công cụ nào\?/);
-assert.deepEqual([...dialog()!.querySelectorAll('.quick-set-slots button')].map(node => node.getAttribute('aria-label')), ['Thay Hôm nay bằng Lịch','Thay Việc bằng Lịch','Thay Ví bằng Lịch','Thay Cò Vàng bằng Lịch']);
+assert.deepEqual([...dialog()!.querySelectorAll('.quick-set-slots button')].map(node => node.getAttribute('aria-label')), ['Thay Hôm nay bằng Lịch','Thay Việc bằng Lịch','Thay Ví bằng Lịch','Thay Trợ lý bằng Lịch']);
 await click([...dialog()!.querySelectorAll('button')].find(node => node.textContent === 'Để sau')!);
 assert.equal(dialog(), null);
-assert.deepEqual([log, slots()], [[], ['Hôm nay','Việc','Ví','Cò Vàng']]);
+assert.deepEqual([log, slots()], [[], ['Hôm nay','Việc','Ví','Trợ lý']]);
 
 // Đổi: công cụ mới vào đúng chỗ công cụ cũ.
 await click(tool('Lịch'));
 await click(dialog()!.querySelector('button[aria-label="Thay Việc bằng Lịch"]')!);
 assert.equal(dialog(), null);
-assert.deepEqual([log, slots()], [['tasks > calendar'], ['Hôm nay','Lịch','Ví','Cò Vàng']]);
+assert.deepEqual([log, slots()], [['tasks > calendar'], ['Hôm nay','Lịch','Ví','Trợ lý']]);
 
 // Bỏ từ thẻ trên: ô trống hiện ra, tiêu điểm về tiêu đề thẻ; thêm lại thì không hỏi gì.
 log = [];
 await click(document.querySelector('.quick-set-now button[aria-label="Bỏ Ví khỏi Bộ nhanh"]')!);
-assert.deepEqual([log, slots()], [['đổi money'], ['Hôm nay','Lịch','Cò Vàng','Còn trống']]);
+assert.deepEqual([log, slots()], [['đổi money'], ['Hôm nay','Lịch','Trợ lý','Còn trống']]);
 assert.equal((document.activeElement as HTMLElement).id, 'quick-set-now-title');
 assert.match(document.querySelector('.quick-set-now')!.textContent!, /Còn 1 chỗ trống\. Chạm công cụ bên dưới để thêm\./);
 await click(tool('Giặt đồ'));
 assert.equal(dialog(), null);
-assert.deepEqual([log, slots()], [['đổi money','đổi laundry'], ['Hôm nay','Lịch','Cò Vàng','Giặt đồ']]);
+assert.deepEqual([log, slots()], [['đổi money','đổi laundry'], ['Hôm nay','Lịch','Trợ lý','Giặt đồ']]);
 // Chạm công cụ đang chọn trong lưới thì bỏ, kể cả khi đã đủ bốn.
 await click(tool('Hôm nay'));
-assert.deepEqual(slots(), ['Lịch','Cò Vàng','Giặt đồ','Còn trống']);
+assert.deepEqual(slots(), ['Lịch','Trợ lý','Giặt đồ','Còn trống']);
 await act(async () => root.unmount());
 console.log('Bộ nhanh: bốn ô theo thứ tự, đổi khi đã đủ, bỏ và thêm, ô tìm có dấu, không dấu và theo từ khoá đều đạt.');

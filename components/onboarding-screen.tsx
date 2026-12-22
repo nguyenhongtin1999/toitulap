@@ -13,7 +13,7 @@ const screens = [
   { kind: "daily", progressTitle: "Đời sống", category: "Đời sống hằng ngày", icon: House, title: ["Việc thường ngày,", "xử lý gọn hơn."], description: "Tìm món từ đồ sẵn có, phối đồ theo dịp, dọn góc sống và tìm lại giấy tờ cần dùng.", shortTitle: "Công cụ cho việc thường ngày", launch: "meal", action: "Thử Ăn uống" },
   { kind: "money", progressTitle: "Tiền bạc", category: "Tiền bạc", icon: WalletCards, title: ["Tiền của bạn,", "rõ từng khoản."], description: "Ghi thu chi, dành tiền cho khoản sắp tới, theo dõi quỹ tiết kiệm và chia hoá đơn.", shortTitle: "Thu chi, quỹ và chia tiền", launch: "money", action: "Mở Ví tự lập" },
   { kind: "work", progressTitle: "Việc & lịch", category: "Việc & lịch", icon: ClipboardList, title: ["Biết bước tiếp.", "Dễ quay lại làm."], description: "Checklist gợi ý từng bước. Lưu việc cần làm và lịch hẹn vào công cụ để tiếp tục thực hiện.", shortTitle: "Checklist, việc và lịch", launch: "checklist", action: "Mở Checklist" },
-  { kind: "coach", progressTitle: "Cò Vàng", category: "Trợ lý & Sự Cố", icon: Bird, title: ["Chưa biết cách?", "Hỏi Cò Vàng."], description: "Tìm gợi ý và mở đúng công cụ với Cò Vàng. Khi có sự cố, xem hướng dẫn theo tình huống.", shortTitle: "Cò Vàng và hướng dẫn Sự Cố", launch: "coach", action: "Gặp Cò Vàng" },
+  { kind: "coach", progressTitle: "Trợ lý", category: "Trợ lý & Sự Cố", icon: Bird, title: ["Chưa biết cách?", "Hỏi Cò Vàng."], description: "Tìm gợi ý và mở đúng công cụ với Cò Vàng. Khi có sự cố, xem hướng dẫn theo tình huống.", shortTitle: "Trợ lý và hướng dẫn Sự Cố", launch: "coach", action: "Mở Trợ lý" },
 ] as const;
 type OnboardingScene = typeof screens[number]["kind"];
 
@@ -50,7 +50,7 @@ function WelcomeArt() {
     <span className="onboarding-welcome-tool onboarding-welcome-meal"><CookingPot size={19} strokeWidth={1.65} /><span>Ăn uống</span></span>
     <span className="onboarding-welcome-tool onboarding-welcome-money"><WalletCards size={19} strokeWidth={1.65} /><span>Tiền bạc</span></span>
     <span className="onboarding-welcome-tool onboarding-welcome-work"><ClipboardList size={19} strokeWidth={1.65} /><span>Việc & lịch</span></span>
-    <span className="onboarding-welcome-tool onboarding-welcome-coach"><Bird size={19} strokeWidth={1.65} /><span>Cò Vàng</span></span>
+    <span className="onboarding-welcome-tool onboarding-welcome-coach"><Bird size={19} strokeWidth={1.65} /><span>Trợ lý</span></span>
   </div>;
 }
 
@@ -153,7 +153,7 @@ function WorkPreview() {
 function CoachPreview() {
   return <div className="onboarding-showcase onboarding-coach-showcase">
     <div className="onboarding-preview-surface onboarding-chat-preview">
-      <div className="onboarding-preview-top"><span className="onboarding-preview-app"><Bird size={18} />Trợ lý cò vàng</span><small>MINH HOẠ</small></div>
+      <div className="onboarding-preview-top"><span className="onboarding-preview-app"><Bird size={18} />Trợ lý Cò Vàng</span><small>MINH HOẠ</small></div>
       <div className="onboarding-object-scene">
         <div className="onboarding-conversation"><div className="onboarding-chat-question">Đi du lịch 3 ngày, mang gì?</div><div className="onboarding-chat-answer">Chọn điểm đến để soạn đồ vừa đủ nhé.</div></div>
         <SceneObject kind="coach" />
