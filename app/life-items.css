@@ -562,6 +562,24 @@
 .event-back{display:inline-flex;align-items:center;gap:2px;margin-bottom:8px}
 .money-more .ledger-bar b[data-over]{background:#e0703a}
 .money-more .life-chips button{display:inline-flex;align-items:center;gap:5px}
+/* Nhắc lương giờ thấp hơn mức tối thiểu vùng */
+.wage-note{display:grid;gap:8px;margin:12px 0 16px;padding:12px 14px;border-radius:14px;background:rgba(224,160,27,.15);color:var(--life-text);font-size:.86rem;line-height:1.45}
+.wage-note [role="status"]{display:grid;gap:6px}
+.wage-note p{margin:0}
+.wage-note-title{display:flex;align-items:flex-start;gap:7px}
+.wage-note-title strong{font-weight:760}
+.wage-note-title svg{flex:none;margin-top:2px;color:#9a5b00}
+.wage-note table{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.wage-note caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wage-note :is(th,td){padding:6px 0 6px 6px;text-align:right;font-weight:620}
+.wage-note :is(th,td):first-child{padding-left:0;text-align:left}
+.wage-note :is(td,thead th){white-space:nowrap}
+.wage-note tbody :is(th,td){border-top:1px solid rgba(150,100,10,.25)}
+.wage-note td[data-below]{color:#8f4300;font-weight:820}
+.wage-note-foot{font-size:.8125rem}
+.wage-note a{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:44px;margin:-8px 0;font-weight:680;color:var(--life-accent,#254fd8)}
+.iphone-shell[data-theme="dark"] .wage-note-title svg{color:#f2c14e}
+.iphone-shell[data-theme="dark"] .wage-note td[data-below]{color:#ffc861}
 
 /* Giữ liên lạc: cho mượn, quà, pin xã hội */
 .commit-tabs.commit-tabs-scroll{grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}

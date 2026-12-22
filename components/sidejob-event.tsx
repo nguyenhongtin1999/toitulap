@@ -4,9 +4,11 @@ import { BriefcaseBusiness, CalendarHeart, ChevronLeft, ChevronRight, Link2, Lug
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
+import { WageNote } from './wage-note';
 import { EXPENSE_CATEGORIES, SIDE_KINDS, type EventBudget, type Expense, type LifeChange, type LifeItem, type SideSource, type WorkPlace } from '../lib/life-spaces';
 import { amountOf, expenseChange, incomeChange, shiftMonth as nextMonth, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
+import { wageCheck } from '../lib/min-wage';
 import { tripNights, tripSavings, tripWith } from '../lib/money-long';
 import { TRIP_TASK_LIMIT, addTripTasks, missingTripIdeas, removeTripTask, toggleTripTask, tripTaskProgress, tripTasks } from '../lib/tidy-more';
 import { EVENT_IDEAS, SIDE_LABELS, deleteEvent, deleteEventItem, eventChange, eventItemChange, eventViews, linkExpense, placeChange, recentExpenses, settleMonth, shiftChange, shiftMinutes, shiftMonth, shiftPay, sideChange, sideViews, unsettleMonth } from '../lib/money-more';
@@ -40,6 +42,8 @@ export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
   if (!space.ready) return <p role="status">Đang mở…</p>;
   const places = items.filter(i => i.kind === 'place').map(i => ({ id: i.id, p: i.data as unknown as WorkPlace })).sort((a, b) => a.p.name.localeCompare(b.p.name, 'vi'));
   const sides = sideViews(items, today), m = shiftMonth(items, month);
+  const lowPlaces = places.flatMap(p => { const check = wageCheck(p.p.hourlyRate, today); return check ? [{ name: p.p.name, check }] : []; });
+  const placeWage = place && wageCheck(amountOf(place.rate), today), shiftWage = shift?.day ? wageCheck(amountOf(shift.rate), shift.day, false) : null;
   const openShift = () => { const p = places[0]; setShift({ id: null, placeId: p?.id ?? '', day: today, start: '18:00', end: '22:00', rate: p ? String(p.p.hourlyRate) : '', bonus: '', note: '', error: '' }); };
   const saveShift = () => {
     if (!shift) return;
@@ -80,6 +84,7 @@ export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
       {!m.rows.length && <p className="commit-empty">{places.length ? 'Tháng này chưa có ca nào.' : 'Thêm nơi làm thêm với lương mỗi giờ, rồi ghi từng ca. Cuối tháng chốt thành một khoản thu.'}</p>}
       {places.length ? <button type="button" className="life-primary commit-add" onClick={openShift}><Plus size={17} aria-hidden="true" />Ghi một ca</button> : null}
       <div className="life-chips">{places.map(p => <button type="button" key={p.id} onClick={() => setPlace({ id: p.id, name: p.p.name, rate: String(p.p.hourlyRate), sideId: p.p.sideId ?? '', note: p.p.note, error: '' })}>{p.p.name} · {k(p.p.hourlyRate)}/giờ</button>)}<button type="button" onClick={() => setPlace({ id: null, name: '', rate: '', sideId: '', note: '', error: '' })}><Plus size={14} aria-hidden="true" />Nơi làm</button></div>
+      {lowPlaces.length > 0 && <WageNote check={lowPlaces[0].check} lines={lowPlaces.map(p => `${p.name}: ${p.check.title[0].toLowerCase()}${p.check.title.slice(1)}`)} />}
     </>}
     {tab === 'sources' && <>
       <ul className="commit-list">{sides.map(s => <li key={s.id}><button type="button" className="commit-main" onClick={() => setSide({ id: s.id, name: s.side.name, kind: s.side.kind, note: s.side.note, error: '' })}><span><strong>{s.side.name}</strong><small>{SIDE_LABELS[s.side.kind]} · tháng này {vnd(s.monthTotal)} · năm nay {vnd(s.yearTotal)}</small></span>
@@ -96,13 +101,15 @@ export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
       <label>Ngày<input type="date" value={shift.day} onChange={e => setShift({ ...shift, day: e.target.value })} /></label>
       <div className="records-two"><label>Bắt đầu<input type="time" value={shift.start} onChange={e => setShift({ ...shift, start: e.target.value, error: '' })} /></label><label>Kết thúc<input type="time" value={shift.end} onChange={e => setShift({ ...shift, end: e.target.value, error: '' })} /></label></div>
       <div className="records-two"><label>Lương mỗi giờ<input inputMode="text" value={shift.rate} onChange={e => setShift({ ...shift, rate: e.target.value, error: '' })} /></label><label>Phụ cấp, tiền thêm<input inputMode="text" value={shift.bonus} placeholder="0" onChange={e => setShift({ ...shift, bonus: e.target.value })} /></label></div>
+      {shiftWage && <WageNote check={shiftWage} />}
       <label>Ghi chú<input maxLength={200} value={shift.note} onChange={e => setShift({ ...shift, note: e.target.value })} /></label>
       {preview !== null && <p className="life-caption">{hours(shiftMinutes({ start: shift.start, end: shift.end }))}{shift.end <= shift.start ? ' (qua đêm)' : ''} · {vnd(preview)}</p>}
       {shift.error && <p className="habits-error" role="alert">{shift.error}</p>}
     </LifeDialog>}
-    {place && <LifeDialog title={place.id ? 'Sửa nơi làm' : 'Thêm nơi làm'} onClose={() => setPlace(null)} className="habits-sheet" footer={<Footer onCancel={() => setPlace(null)} onDelete={place.id ? () => { if (apply([{ id: place.id!, deleted: true }], 'Đã xoá nơi làm. Các ca cũ vẫn giữ.')) setPlace(null); } : undefined} onSave={savePlace} />}>
+    {place && <LifeDialog title={place.id ? 'Sửa nơi làm' : 'Thêm nơi làm'} onClose={() => setPlace(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setPlace(null)} onDelete={place.id ? () => { if (apply([{ id: place.id!, deleted: true }], 'Đã xoá nơi làm. Các ca cũ vẫn giữ.')) setPlace(null); } : undefined} onSave={savePlace} />}>
       <label>Tên nơi làm<input maxLength={60} value={place.name} placeholder="Quán cà phê A, trung tâm gia sư B…" onChange={e => setPlace({ ...place, name: e.target.value, error: '' })} /></label>
-      <label>Lương mỗi giờ<input inputMode="text" value={place.rate} placeholder="25k" onChange={e => setPlace({ ...place, rate: e.target.value, error: '' })} /></label>
+      <label>Lương mỗi giờ<input inputMode="text" value={place.rate} placeholder="28k" onChange={e => setPlace({ ...place, rate: e.target.value, error: '' })} /></label>
+      {placeWage && <WageNote check={placeWage} />}
       <label>Thuộc nguồn thu phụ (tuỳ chọn)<select value={place.sideId} onChange={e => setPlace({ ...place, sideId: e.target.value })}><option value="">Không gắn</option>{sides.map(s => <option key={s.id} value={s.id}>{s.side.name}</option>)}</select></label>
       {place.error && <p className="habits-error" role="alert">{place.error}</p>}
     </LifeDialog>}
