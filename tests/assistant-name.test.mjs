@@ -33,8 +33,8 @@ test('biểu tượng Trợ lý là một hình cận mặt duy nhất, không c
   for (const [path, text] of sources) assert.doesNotMatch(text, /co-vang-icon\.|co-vang-mascot/, path);
   const page = read('app/page.tsx'), css = read('app/globals.css');
   assert.match(page, /const ASSISTANT_GLYPH = "\/tro-ly-icon-v1\.webp";/);
-  // Ngoài các nút, thẻ chìa khoá ở trang Đăng nhập và kho mẫu ở Quản trị nội dung dùng lại đúng ảnh này.
-  assert.deepEqual(sources.filter(([, text]) => text.includes('tro-ly-icon-v1.webp')).map(([path]) => path).sort(), ['app/page.tsx', 'components/account-panel.tsx', 'components/auth-page-designs.tsx'], 'chỉ khai báo ảnh ở đúng ba nơi');
+  // Ngoài app, chỉ kho mẫu trang đăng nhập ở Quản trị nội dung dùng lại đúng ảnh này.
+  assert.deepEqual(sources.filter(([, text]) => text.includes('tro-ly-icon-v1.webp')).map(([path]) => path).sort(), ['app/page.tsx', 'components/auth-page-designs.tsx'], 'chỉ khai báo ảnh ở một nơi');
   // Ảnh cắt vuông sẵn và nhẹ, vì thanh dưới hiện ngay khi mở app.
   const image = readFileSync(join(root, 'public/tro-ly-icon-v1.webp'));
   assert.equal(image.toString('latin1', 8, 16), 'WEBPVP8X');
