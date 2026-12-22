@@ -3,6 +3,7 @@ import { AppViewportGuard } from "../components/app-viewport-guard";
 import "./fonts.css";
 import "./globals.css";
 import "./accounts.css";
+import "./account-pages.css";
 import "./control-center.css";
 import "./screen-lock.css";
 import "./avatar-frames.css";

@@ -1,0 +1,184 @@
+/* Trang Đăng nhập và trang Tài khoản theo mẫu 377 Vàng thương hiệu, vẽ trong components/account-panel.tsx.
+   Đầu trang vàng đậm đúng màu nút của app, tấm trắng bo tròn phủ lên trên. Trang Đăng nhập giữ thẻ treo chìa khoá của mẫu 388;
+   trang Tài khoản giữ kiểu và màu của ba dòng Hồ sơ, Nội dung đã lưu, Dữ liệu và ô Đăng nhập bằng, Tham gia của mẫu 389.
+   Màu của giao diện tối nằm ở cuối tệp. */
+.auth-page { --ap-ink:#15181f; --ap-sub:#565d6b; --ap-line:#e4e8ef; --ap-field:#f7f8fb; --ap-page:#fff; --ap-raise:#fff; --ap-seg:#eff1f5; --ap-seg-on:#fff; --ap-hint:#656d7e; --ap-icon:#737b8c;
+  --ap-rule:#15181f40; --ap-focus:#8f6600; --ap-glow:#ffd51e59; --ap-red:#c02b35;
+  background:var(--ap-page); color:var(--ap-ink); color-scheme:light; font-size:15px; line-height:1.45; }
+.auth-page .account-panel-scroll { overflow-x:hidden; }
+.auth-page :is(p,small) { text-wrap:pretty; }
+/* Khi thông báo đồng bộ nổi ở đáy, chừa chỗ để vẫn cuộn tới được các nút cuối trang. */
+.auth-page:has(>.account-sync-notice) .account-surface { padding-bottom:calc(210px + env(safe-area-inset-bottom)); }
+.auth-page :is(button,a):focus-visible { outline:2.5px solid var(--ap-focus); outline-offset:2px; }
+.auth-page button:disabled { cursor:not-allowed; }
+.auth-topbar { position:relative; z-index:4; display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; height:72px; padding:0 18px; }
+.auth-topbar>button { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#ffffffb8; }
+.auth-topbar>button:disabled { opacity:.55; }
+.auth-topbar>span { text-align:center; font-size:16.5px; font-weight:700; letter-spacing:-.02em; }
+
+/* Đầu trang vàng với vòng sáng bên phải. Tấm trắng phủ lên 26 điểm cuối. */
+.brand-hero { --ap-ink:#15181f; --ap-focus:#3d2f00; position:relative; min-height:238px; padding-bottom:44px; overflow:hidden; background:linear-gradient(165deg,#ffe25a,#ffd51e 55%,#ffc60d); color:var(--ap-ink); }
+.brand-hero.is-member { min-height:158px; }
+.brand-hero::before { position:absolute; right:-46px; top:34px; width:250px; height:250px; border-radius:50%; background:radial-gradient(circle closest-side,#fff8dc 0%,#fff3bd 58%,#ffefa3c4 100%); content:""; }
+.brand-hero.is-member::before { background:#ffffff38; }
+.brand-hero h1 { position:relative; z-index:2; max-width:calc(100% - 170px); margin:20px 0 0 24px; font-size:clamp(23px,calc(12.5vw - 18.8px),33px); font-weight:760; line-height:1.15; letter-spacing:-.035em; white-space:pre-line; }
+/* Thẻ và chìa treo bên phải. Khung hình thẻ rộng 160 điểm, neo theo mép phải. */
+.key-set { position:absolute; z-index:1; right:0; top:-8px; width:160px; height:236px; pointer-events:none; user-select:none; -webkit-user-select:none; transform:scale(.94); transform-origin:100% 0; }
+.key-cord { position:absolute; z-index:3; left:63px; top:calc(-1 * env(safe-area-inset-top,0px)); width:3px; height:calc(50px + env(safe-area-inset-top,0px)); border-radius:2px; background:#a88200; }
+.key-ring { position:absolute; z-index:3; left:47px; top:44px; width:35px; height:35px; border:4.5px solid #a9b1bf; border-radius:50%; box-shadow:inset 0 0 0 1px #ffffffb0,0 1px 2px #0003; }
+.key-swing { position:absolute; inset:0; transform-origin:64.5px 61.5px; animation:key-swing 1.7s cubic-bezier(.37,0,.35,1) .1s both; }
+.key-art { position:absolute; left:24px; top:64px; width:76px; height:auto; transform:rotate(-25deg); transform-origin:40px 8px; filter:drop-shadow(0 4px 6px #5b430033); }
+.key-tag { position:absolute; left:12px; top:66px; width:106px; height:144px; border-radius:23px; background:linear-gradient(155deg,#ffe669,#ffd51e 55%,#ffc20c); color:#15181f; text-align:center; transform:rotate(15deg); transform-origin:53px 12px; box-shadow:inset 0 0 0 1.5px #ffffff80,0 13px 22px #7a56004a; }
+.key-tag::before { position:absolute; left:44px; top:6px; width:18px; height:18px; border-radius:50%; background:#fff6cf; box-shadow:inset 0 2px 3px #7a560059; content:""; }
+.key-tag img { position:absolute; left:19px; top:32px; width:68px; height:68px; max-width:none; border-radius:50%; background:#fff3b8; }
+.key-tag b { position:absolute; left:7px; right:7px; top:103px; display:grid; align-items:center; height:37px; font-size:13.5px; font-weight:700; line-height:1.25; }
+.key-tag b>span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; text-wrap:balance; }
+/* Thẻ đung đưa nhẹ một lần khi mở trang rồi đứng yên. */
+@keyframes key-swing { 0% { transform:rotate(-8deg); } 26% { transform:rotate(5.5deg); } 50% { transform:rotate(-3.2deg); } 72% { transform:rotate(1.7deg); } 88% { transform:rotate(-.6deg); } 100% { transform:none; } }
+
+/* Tấm trắng */
+.account-surface { position:relative; z-index:2; margin-top:-26px; padding:10px 24px calc(22px + env(safe-area-inset-bottom)); border-radius:28px 28px 0 0; background:var(--ap-page); }
+.account-surface.is-plain { padding-top:28px; }
+.account-surface.is-member { padding:62px 18px calc(24px + env(safe-area-inset-bottom)); text-align:center; }
+.auth-tabs { position:relative; display:grid; grid-template-columns:1fr 1fr; margin-bottom:15px; border-bottom:1px solid var(--ap-line); }
+.auth-tabs button { min-height:50px; border-radius:14px; color:var(--ap-sub); font-size:16.5px; font-weight:650; }
+.auth-page .auth-tabs button:focus-visible { outline-offset:-5px; }
+.auth-tabs button[aria-pressed=true] { color:var(--ap-ink); }
+.auth-tabs::after { position:absolute; left:10%; bottom:-1.5px; width:30%; height:4px; border-radius:4px; background:#ffcb14; content:""; transition:transform .28s cubic-bezier(.3,.7,.2,1); }
+.auth-tabs.is-register::after { transform:translateX(166.667%); }
+.auth-google { position:relative; display:flex; align-items:center; justify-content:center; gap:11px; width:100%; min-height:52px; padding:8px 14px; border:1px solid var(--ap-line); border-radius:16px; background:var(--ap-raise); color:var(--ap-ink); font-size:15.5px; font-weight:620; }
+.auth-google:disabled { color:var(--ap-sub); }
+.auth-divider { display:flex; align-items:center; gap:12px; margin:12px 0; color:var(--ap-sub); font-size:13px; }
+.auth-divider::before,.auth-divider::after { flex:1; height:1px; background:var(--ap-line); content:""; }
+.auth-methods { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; border-radius:16px; background:var(--ap-seg); }
+.auth-methods button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 6px; border-radius:13px; color:var(--ap-sub); font-size:15px; font-weight:620; white-space:nowrap; }
+.auth-methods button svg { flex:none; }
+.auth-methods button[aria-pressed=true] { background:var(--ap-seg-on); color:var(--ap-ink); box-shadow:0 1px 2px #0f172a1a,0 2px 8px #0f172a0f; }
+.account-surface.is-plain>form:first-child>.account-field:first-child { margin-top:0; }
+.account-field { display:block; margin:13px 0 0; font-size:14px; font-weight:640; line-height:20px; }
+.auth-input-wrap { display:flex; align-items:center; gap:11px; width:100%; min-height:52px; margin-top:7px; padding:0 5px 0 15px; border:1px solid var(--ap-line); border-radius:15px; background:var(--ap-field); transition:border-color .15s,box-shadow .15s; }
+.auth-input-wrap:focus-within { border-color:var(--ap-focus); box-shadow:0 0 0 3.5px var(--ap-glow); }
+.auth-input-wrap>svg { flex:none; color:var(--ap-icon); }
+.auth-input-wrap input { flex:1; width:0; min-width:0; min-height:50px; padding:0; background:transparent; color:var(--ap-ink); font-size:16px; font-weight:450; outline:none; }
+.auth-input-wrap input::placeholder,.auth-otp-input::placeholder { color:var(--ap-hint); opacity:1; }
+.auth-input-wrap input:-webkit-autofill { -webkit-text-fill-color:var(--ap-ink); box-shadow:inset 0 0 0 60px var(--ap-field); caret-color:var(--ap-ink); }
+.auth-input-wrap input:disabled { -webkit-text-fill-color:var(--ap-hint); opacity:1; }
+.auth-input-wrap button { display:grid; place-items:center; flex:none; width:44px; height:44px; color:var(--ap-sub); }
+.auth-field-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:20px; }
+.auth-field-heading>button,.auth-switch>button,.auth-otp-heading>button { min-height:44px; margin:-12px 0; color:var(--ap-ink); font-size:14px; font-weight:640; text-decoration:underline; text-decoration-color:var(--ap-rule); text-underline-offset:3px; }
+.auth-field-note { margin:8px 0 0; color:var(--ap-sub); font-size:13px; font-weight:400; line-height:1.5; }
+.auth-page .account-primary { gap:9px; min-height:54px; margin-top:18px; border-radius:16px; background:linear-gradient(180deg,#ffe25a 0%,#ffd51e 60%,#ffcb14 100%); color:#2a2104; font-size:16px; font-weight:700; box-shadow:inset 0 1px 0 #ffffffa6,0 6px 16px #eba50036; }
+.auth-page .account-secondary { min-height:52px; border-color:var(--ap-line); border-radius:16px; background:var(--ap-raise); color:var(--ap-ink); font-size:15.5px; font-weight:640; }
+.auth-page .account-danger { min-height:50px; border-radius:15px; background:#c02b35; font-size:15.5px; }
+.auth-page .account-link { margin:8px auto 0; color:var(--ap-ink); font-size:14.5px; font-weight:640; text-decoration:underline; text-decoration-color:var(--ap-rule); text-underline-offset:3px; }
+.auth-switch { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 6px; margin-top:8px; color:var(--ap-sub); font-size:14.5px; }
+.auth-switch>button { margin:0; font-size:14.5px; font-weight:680; }
+.account-guest-option { display:flex; flex-direction:column; align-items:center; margin-top:9px; text-align:center; }
+.auth-switch+.account-guest-option { margin-top:-8px; }
+.account-guest-option button { display:inline-flex; align-items:center; gap:4px; min-height:44px; color:var(--ap-ink); font-size:14.5px; font-weight:650; }
+.account-guest-option p { margin-top:-5px; color:var(--ap-sub); font-size:12.5px; }
+.auth-description { color:var(--ap-sub); font-size:15px; line-height:1.55; }
+.auth-check-email { margin-top:10px; }
+.auth-contact { display:flex; align-items:center; gap:13px; margin:0 0 16px; padding:13px 14px; border:1px solid var(--ap-line); border-radius:18px; background:var(--ap-field); }
+.auth-contact.is-verified { margin:16px 0 0; }
+.auth-contact>span { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:12px; background:#fff1c2; color:#7a5600; }
+.auth-contact.is-verified>span { background:#dcf5e6; color:#14713a; }
+.auth-contact>div { min-width:0; }
+.auth-contact strong { display:block; font-size:15px; font-weight:650; line-height:1.35; overflow-wrap:anywhere; }
+.auth-contact small { display:block; margin-top:1px; color:var(--ap-sub); font-size:13px; }
+.account-transfer { display:flex; align-items:flex-start; gap:12px; margin:16px 0 0; font-size:14.5px; font-weight:600; line-height:1.45; }
+.account-transfer input { flex:none; width:22px; height:22px; margin:0; accent-color:#e0a800; }
+.account-transfer small { display:block; margin-top:4px; color:var(--ap-sub); font-size:13px; font-weight:400; line-height:1.5; }
+.auth-sms-consent { padding:14px; border:1px solid var(--ap-line); border-radius:16px; background:var(--ap-field); }
+.auth-captcha { max-width:100%; margin:14px 0 0; overflow:auto; }
+.auth-captcha:empty { display:none; }
+.auth-otp-heading { display:flex; align-items:center; gap:12px; margin-top:14px; }
+.auth-otp-heading p { flex:1; color:var(--ap-sub); font-size:14.5px; line-height:1.5; }
+.auth-otp-heading strong { color:var(--ap-ink); white-space:nowrap; }
+.auth-otp-heading>button { flex:none; min-width:44px; margin:0; }
+.auth-otp-input { display:block; width:100%; min-height:64px; margin-top:7px; padding:8px 4px 8px 16px; border:1px solid var(--ap-line); border-radius:16px; background:var(--ap-field); color:var(--ap-ink); font-family:var(--font-geist-mono),monospace; font-size:1.75rem; text-align:center; letter-spacing:.33em; outline:none; }
+.auth-otp-input:focus { border-color:var(--ap-focus); box-shadow:0 0 0 3.5px var(--ap-glow); outline:2px solid transparent; }
+.account-inline-error,.account-success,.auth-service-notice,.account-inline-alert { display:flex; align-items:flex-start; gap:9px; margin-top:16px; padding:12px 13px; border:1px solid; border-radius:14px; font-size:14px; line-height:1.5; text-align:left; }
+.account-inline-error { border-color:#f2c9cb; background:#fff1f1; color:#9c2430; }
+.account-success { border-color:#c9e8d5; background:#effaf3; color:#17683c; }
+.auth-service-notice,.account-inline-alert { border-color:#f0dfa9; background:#fff9e6; color:#6b4e00; }
+.account-inline-alert { margin:0 0 18px; }
+:is(.account-inline-error,.account-success,.auth-service-notice,.account-inline-alert)>svg { flex:none; margin-top:1px; }
+:is(.account-inline-alert,.auth-service-notice) button { display:flex; align-items:center; gap:6px; min-height:44px; margin:2px 0 -8px; font-size:14px; font-weight:680; text-decoration:underline; text-underline-offset:3px; }
+
+/* Trang Tài khoản */
+.member-photo { position:absolute; left:50%; top:-52px; width:104px; height:104px; margin-left:-52px; padding:5px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
+.member-photo>img[data-avatar-photo] { inset:5px; width:94px; height:94px; border-radius:50%; }
+.member-photo>:is(span,svg) { display:grid; place-items:center; width:94px; height:94px; border-radius:50%; background:linear-gradient(145deg,#fff3b8,#ffdf73); color:#5a4300; font-size:36px; font-weight:760; letter-spacing:-.03em; }
+.member-photo>svg { padding:26px; }
+.member-name { font-size:25px; font-weight:760; line-height:1.15; letter-spacing:-.035em; overflow-wrap:anywhere; text-wrap:balance; }
+.member-contact { margin-top:2px; color:var(--ap-sub); font-size:14.5px; overflow-wrap:anywhere; }
+.member-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:12px 0 18px; }
+.member-chip { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 11px 0 9px; border-radius:999px; font-size:12.5px; font-weight:650; white-space:nowrap; }
+.member-chip.is-admin { background:#2a2104; color:#ffe38a; }
+.member-chip.is-basic { background:#fff1c2; color:#6b4a00; }
+.member-chip.is-ok { background:#dcf5e6; color:#14713a; }
+.member-chip.is-wait { background:#ffefcf; color:#7a5200; }
+.member-chip.is-bad { background:#ffe6e3; color:#a5291f; }
+.account-settings-group { overflow:hidden; border:1px solid var(--ap-line); border-radius:20px; background:var(--ap-raise); text-align:left; }
+.account-settings-group>button { display:flex; align-items:center; gap:13px; width:100%; min-height:63px; padding:9px 14px; text-align:left; }
+.account-settings-group>button+button { border-top:1px solid var(--ap-line); }
+.account-settings-group>button:focus-visible { outline-offset:-4px; border-radius:18px; }
+.account-settings-group>button>span { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:12px; }
+.account-settings-group .is-sun { background:#fff1c2; color:#7a5600; }
+.account-settings-group .is-pink { background:#ffe3f0; color:#b3266f; }
+.account-settings-group .is-sky { background:#e1edff; color:#1d5fc4; }
+.account-settings-group>button>div { flex:1; min-width:0; }
+.account-settings-group strong { display:block; font-size:15.5px; font-weight:650; line-height:1.35; }
+.account-settings-group small { display:block; margin-top:1px; color:var(--ap-sub); font-size:13.5px; line-height:1.4; }
+.account-settings-group>button>svg { flex:none; color:var(--ap-icon); }
+.member-facts { display:grid; grid-template-columns:1fr 1fr; margin:12px 0; padding:12px 0; border-radius:17px; background:#fff6d2; }
+.member-facts>div { min-width:0; padding:0 8px; }
+.member-facts>div+div { border-left:1px solid #ecd98d; }
+.member-facts dt { color:#5d5210; font-size:13px; }
+.member-facts dd { margin:0; font-size:15px; font-weight:660; overflow-wrap:anywhere; }
+.member-actions { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px; }
+.auth-page .member-actions .account-secondary { gap:8px; min-height:50px; padding:8px 10px; font-size:14.5px; }
+.auth-page .account-logout { color:var(--ap-red); }
+.member-foot { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:16px; color:var(--ap-sub); font-size:14.5px; }
+.member-foot svg { flex:none; }
+.account-logout-confirm { padding:16px; border:1px solid #f2c9cb; border-radius:18px; background:#fff5f4; }
+.account-logout-confirm strong { font-size:16px; font-weight:700; }
+.account-logout-confirm p { margin-top:4px; color:#7d4a50; font-size:14px; }
+.account-logout-confirm>div { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.auth-page .account-logout-confirm .account-secondary { min-height:50px; }
+.auth-spinner { flex:none; animation:auth-spin .8s linear infinite; }
+@keyframes auth-spin { to { transform:rotate(360deg); } }
+@media(hover:hover) { .account-settings-group>button:hover { background:var(--ap-field); } .auth-google:not(:disabled):hover,.auth-page .account-secondary:not(:disabled):hover { background:var(--ap-field); } }
+.auth-google:not(:disabled):active,.auth-page .account-secondary:not(:disabled):active,.account-settings-group>button:active { background:var(--ap-field); }
+
+@media(max-width:600px) { .brand-hero { padding-top:env(safe-area-inset-top); } .brand-hero::before { top:calc(34px + env(safe-area-inset-top,0px)); } .key-set { top:calc(env(safe-area-inset-top,0px) - 8px); } .account-panel input { scroll-margin:25px 0 120px; } }
+@media(max-width:374px) { .key-set { transform:scale(.84); } .brand-hero h1 { max-width:calc(100% - 152px); margin-left:20px; } .account-surface { padding-left:18px; padding-right:18px; } .account-surface.is-member { padding-left:14px; padding-right:14px; } }
+@media(max-width:345px) { .brand-hero h1 { font-size:22px; } .member-actions { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { .key-swing,.auth-spinner { animation:none; } .auth-input-wrap,.auth-tabs::after { transition:none; } }
+html[data-reduce-motion="true"] :is(.key-swing,.auth-spinner) { animation:none; }
+html[data-reduce-motion="true"] .auth-tabs::after { transition:none; }
+
+/* Giao diện tối */
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-page { color-scheme:dark; --ap-ink:#f1f4fb; --ap-sub:#b2bccf; --ap-line:#323d55; --ap-field:#202a3e; --ap-page:#171e2e; --ap-raise:#1f283a; --ap-seg:#222c40; --ap-seg-on:#36425d; --ap-hint:#a3aec3; --ap-icon:#98a5bc;
+  --ap-rule:#ffffff52; --ap-focus:#ffd34d; --ap-glow:#ffd34d33; --ap-red:#ffa0a6; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-page input::placeholder { color:var(--ap-hint); }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .brand-hero { background:linear-gradient(165deg,#f7d140,#edbe14 55%,#dda902); }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .brand-hero:not(.is-member)::before { background:radial-gradient(circle closest-side,#fff1bf 0%,#ffe9a0 58%,#ffe38cb3 100%); }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .key-tag { box-shadow:inset 0 0 0 1.5px #ffffff66,0 12px 24px #00000073; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-page .account-primary { box-shadow:inset 0 1px 0 #ffffff80,0 6px 18px #ffbe0024; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.auth-contact>span,.account-settings-group .is-sun,.member-chip.is-basic) { background:#4a3b0f; color:#ffe08a; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-pink { background:#4c2239; color:#ffb8d6; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-sky { background:#1f3b68; color:#b9d4ff; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.auth-contact.is-verified>span,.member-chip.is-ok) { background:#1d4a34; color:#a6edc3; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-chip.is-admin { background:#ffd51e; color:#241b00; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-chip.is-wait { background:#4a3a18; color:#ffdf9c; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-chip.is-bad { background:#52282b; color:#ffc2bd; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-facts { background:#2d2917; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-facts>div+div { border-color:#5b4d1f; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-facts dt { color:#d9cb94; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-inline-error { border-color:#6a3a42; background:#3a232c; color:#ffc3c8; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-success { border-color:#2f5a44; background:#1b352b; color:#a9e8c4; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.auth-service-notice,.account-inline-alert) { border-color:#5a4b24; background:#322b1a; color:#f3d58d; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-logout-confirm { border-color:#6a3a42; background:#33222b; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-logout-confirm p { color:#dcb7bd; }

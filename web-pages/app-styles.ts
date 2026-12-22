@@ -2,6 +2,7 @@
 import "../app/fonts.css";
 import "../app/globals.css";
 import "../app/accounts.css";
+import "../app/account-pages.css";
 import "../app/control-center.css";
 import "../app/screen-lock.css";
 import "../app/avatar-frames.css";
