@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createKeyTag3D } from '../lib/key-tag-3d.mjs';
 import { FALL_TIME, createKeyTagMotion } from '../lib/key-tag-motion.mjs';
+import { PERSON } from '../lib/key-tag-person.mjs';
 import { BLADE, BRIGHT, FACE, FACE_WIDTH, HALF_HEIGHT, HALF_WIDTH, PLATE, REAR, buildKeyTag, paintBack, paintFace } from '../lib/key-tag-shape.mjs';
 
 /** Chạy tới khi đứng yên. Trả về thời gian và mọi vị trí đã qua. */
@@ -50,20 +51,24 @@ test('Giảm chuyển động: thẻ không tự rơi hay đung đưa, kéo vẫ
 /** Bút vẽ giả: ghi lại chữ, màu và nét được vẽ lên mặt thẻ. */
 function pen() {
   const words = [], pictures = [], colours = [], arcs = []; let font = '';
-  const context = new Proxy({ measureText: value => ({ width: value.length * parseFloat(font.match(/([\d.]+)px/)[1]) * .56 }), fillText: (value, x, y) => words.push({ value, font, x, y }), drawImage: (...args) => pictures.push(args), arc: (...args) => arcs.push(args), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop: (_, colour) => colours.push(colour) }) }, { get: (target, name) => name === 'font' ? font : name in target ? target[name] : () => {}, set: (target, name, value) => { if (name === 'font') font = value; if (name === 'fillStyle' && typeof value === 'string') colours.push(value); return true; }, has: () => false });
+  const context = new Proxy({ measureText: value => ({ width: value.length * parseFloat(font.match(/([\d.]+)px/)[1]) * .56 }), fillText: (value, x, y) => words.push({ value, font, x, y }), drawImage: (...args) => pictures.push(args), arc: (...args) => arcs.push(args), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (target, name) => name === 'font' ? font : name in target ? target[name] : () => {}, set: (target, name, value) => { if (name === 'font') font = value; if (name === 'fillStyle' && typeof value === 'string') colours.push(value); return true; }, has: () => false });
   return { context, words, pictures, colours, arcs };
 }
-/** Sắc độ của một màu hex, từ 0 tới 360. */
-const hue = hex => { const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)), top = Math.max(r, g, b), low = Math.min(r, g, b), span = top - low || 1; return ((top === r ? (g - b) / span : top === g ? 2 + (b - r) / span : 4 + (r - g) / span) * 60 + 360) % 360; };
-test('mặt thẻ là hình in phẳng: hình người dùng màu vàng trong ô tròn viền trắng, tên ở dưới; tên dài tự nhỏ lại rồi mới rút gọn', () => {
-  const print = name => { const { context, words, pictures } = pen(); paintFace(context, { name, family: 'Geist' }); assert.equal(words.length, 1); assert.equal(pictures.length, 0, 'vẽ bằng nét, không cần tải ảnh'); return { ...words[0], size: parseFloat(words[0].font.match(/([\d.]+)px/)[1]) * 106 / FACE_WIDTH }; };
+test('mặt thẻ là hình in phẳng: mặt cười vừa khít ô tròn viền trắng, tên ở dưới; tên dài tự nhỏ lại rồi mới rút gọn', () => {
+  const print = name => { const { context, words } = pen(); paintFace(context, { name, family: 'Geist' }); assert.equal(words.length, 1); return { ...words[0], size: parseFloat(words[0].font.match(/([\d.]+)px/)[1]) * 106 / FACE_WIDTH }; };
   const brand = print('Minh An'), long = print('Phương Thảo'), huge = print('Alexandrina Montgomery');
   assert.equal(brand.value, 'Minh An'); assert.match(brand.font, /^740 [\d.]+px Geist$/); assert.ok(Math.abs(brand.size - 17.6) < .01); assert.ok(Math.abs(brand.x - FACE_WIDTH / 2) < .01);
   assert.equal(long.value, 'Phương Thảo'); assert.ok(long.size < brand.size && long.size > 12.39); assert.match(huge.value, /^Alexand\S*…$/); assert.ok(huge.size > 12.39);
-  // Viền trắng và nền kem của ô tròn giữ nguyên; hình người dùng chỉ dùng các sắc vàng.
-  const face = pen(); paintFace(face.context, { name: 'Thành Viên', family: 'Geist' }); assert.ok(face.colours.includes('#fffdf4') && face.colours.includes('#ffeca0')); assert.ok(face.arcs.some(([x, y, r]) => x === 0 && y < 0 && r > 12 && r < 16), 'có đầu người');
-  const golds = face.colours.filter(colour => /^#[0-9a-f]{6}$/.test(colour) && !['#fffdf4', '#17120a'].includes(colour)); assert.ok(golds.length >= 10); for (const colour of golds) assert.ok(hue(colour) >= 38 && hue(colour) <= 56, `${colour} có sắc ${hue(colour).toFixed(0)}`);
+  // Viền trắng và nền kem của ô tròn luôn có; hình chỉ in khi đã mở xong, tâm và bề rộng trùng với ô tròn.
+  const person = {}, face = pen(), early = pen(); paintFace(early.context, { name: 'Thành Viên', family: 'Geist', person: null }); assert.equal(early.pictures.length, 0); paintFace(face.context, { name: 'Thành Viên', family: 'Geist', person });
+  for (const { colours } of [face, early]) assert.ok(colours.includes('#fffdf4') && colours.includes('#ffeca0')); assert.equal(face.pictures.length, 1);
+  const [image, x, y, w, h] = face.pictures[0], disc = face.arcs.at(-1); assert.equal(image, person); for (const [value, wanted] of [[x + w / 2, disc[0]], [y + h / 2, disc[1]], [w, disc[2] * 2], [h, disc[2] * 2]]) assert.ok(Math.abs(value - wanted) < .01, `${value} khác ${wanted}`);
   const { context, words } = pen(); paintBack(context, { family: 'Geist' }); assert.deepEqual(words.map(word => word.value), ['Không gian', 'của riêng bạn']);
+});
+
+test('hình mặt cười nằm sẵn trong mã, nhẹ và đủ nét cho mặt thẻ', () => {
+  const [kind, body] = PERSON.split(','), data = Buffer.from(body, 'base64'); assert.equal(kind, 'data:image/webp;base64'); assert.equal(data.toString('latin1', 0, 4) + data.toString('latin1', 8, 16), 'RIFFWEBPVP8 ');
+  const side = [26, 28].map(at => data.readUInt16LE(at) & 0x3fff); assert.equal(side[0], side[1], 'ảnh vuông'); assert.ok(side[0] >= FACE_WIDTH * 72 / 106 - 1, `${side[0]} điểm ảnh`); assert.ok(data.length < 8 * 1024, `${(data.length / 1024).toFixed(1)} KB`);
 });
 
 test('hình khối: cả bộ là một lưới gọn, pháp tuyến đúng chiều, mặt thẻ phẳng và láng, chìa nằm sau thẻ', () => {

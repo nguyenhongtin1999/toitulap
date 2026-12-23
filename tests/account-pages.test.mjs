@@ -175,21 +175,21 @@ test('thẻ chìa khoá nằm trên cùng nhưng chỉ thẻ và chìa nhận ng
   assert.match(css, /html\[data-reduce-motion="true"\] :is\(\.key-swing\.is-ready,\.auth-spinner\) \{ animation:none; \}/);
   // Bộ vẽ và hình in nằm sẵn trong app, không kéo theo thư viện 3D hay ảnh nào; dựng sẵn từ thẻ tài khoản của khách; máy không vẽ được thì có ảnh dự phòng.
   const source = read('components/key-tag.tsx');
-  assert.match(source, /^import \{ createKeyTag3D \} from '\.\.\/lib\/key-tag-3d\.mjs';$/m); assert.doesNotMatch(source, /three|import\(/); assert.match(source, /createKeyTagMotion\(\{ calm: wantsCalm\(\) \}\)/); assert.match(source, /catch \{ giveUp\(\); \}/); assert.deepEqual([...source.matchAll(/\/account-art\/[\w-]+\.webp/g)].map(String), ['/account-art/key-tag-v3.webp', '/account-art/key-tag-blank-v3.webp']); assert.doesNotMatch(source, /new Image|decode\(/);
+  assert.match(source, /^import \{ createKeyTag3D \} from '\.\.\/lib\/key-tag-3d\.mjs';$/m); assert.doesNotMatch(source, /three|import\(/); assert.match(source, /createKeyTagMotion\(\{ calm: wantsCalm\(\) \}\)/); assert.match(source, /catch \{ giveUp\(\); \}/); assert.deepEqual([...source.matchAll(/\/account-art\/[\w-]+\.webp/g)].map(String), ['/account-art/key-tag-v4.webp', '/account-art/key-tag-blank-v3.webp']); assert.deepEqual(source.match(/new Image\(\)|\.src = [^;]+/g), ['new Image()', '.src = PERSON'], 'hình in lấy từ mã, không tải qua mạng');
   assert.match(source, /requestAnimationFrame\(\(\) => \{ opening = 0; setTimeout\(start\); \}\)/, 'trang hiện ra trước rồi mới dựng thẻ');
   assert.match(read('components/account-provider.tsx'), /useEffect\(\(\)=>\{if\(!a\.isMember\)preloadKeyTag\(\);\},\[a\.isMember\]\);/);
 });
 
 test('ảnh dự phòng của thẻ gọn nhẹ, đủ nét cho màn hình gấp ba, in được tên; đầu trang chừa thêm phần tai thỏ', () => {
   const size = file => { const data = readFileSync(new URL('../public/account-art/' + file, import.meta.url)), kb = data.length / 1024; assert.equal(data.toString('latin1', 0, 4) + data.toString('latin1', 8, 12), 'RIFFWEBP'); assert.equal(data.toString('latin1', 12, 16), 'VP8X'); assert.ok(data[20] & 16, file + ' phải có nền trong suốt'); return { kb, width: 1 + data.readUIntLE(24, 3), height: 1 + data.readUIntLE(27, 3) }; };
-  const art = size('key-tag-v3.webp'), blank = size('key-tag-blank-v3.webp');
+  const art = size('key-tag-v4.webp'), blank = size('key-tag-blank-v3.webp');
   assert.deepEqual([art.width, art.height, blank.width, blank.height], [169 * 3, 296 * 3, 76 * 3, 42 * 3]);
   assert.ok(art.kb < 70 && blank.kb < 8, [art, blank].map(item => item.kb.toFixed(0) + ' KB').join(', '));
   const box = rule('.key-art'), patch = rule('.key-blank'); assert.deepEqual([box.width, box.height, patch.width, patch.height], ['169px', '296px', '76px', '42px']);
   const frame = rule('.key-still'), room = parseFloat(rule('.key-swing').inset.split(' ')[3]); assert.equal(parseFloat(frame.width) - room, parseFloat(box.width)); assert.ok(room > 296 * Math.sin(7 * Math.PI / 180), 'thẻ nghiêng nhiều nhất cũng không chạm mép khung cắt');
   assert.match(css, /@media\(max-width:600px\) \{ \.brand-hero \{ min-height:calc\(244px \+ env\(safe-area-inset-top,0px\)\);.*?\.brand-hero\.has-tabs \{ min-height:calc\(314px \+ env\(safe-area-inset-top,0px\)\); \} \.brand-hero\.is-member \{ min-height:calc\(158px \+ env\(safe-area-inset-top,0px\)\); \}.*?\.key-stage \{ height:calc\(330px \+ env\(safe-area-inset-top,0px\)\); \} \.key-hook \{ top:calc\(50px \+ env\(safe-area-inset-top,0px\)\); \} \.key-still \{ top:calc\(env\(safe-area-inset-top,0px\) - 74px\); \}/);
   const still = name => renderToStaticMarkup(createElement(KeyTagStill, { name }));
-  assert.match(still(), /<div class="key-swing"><img class="key-art" src="\/account-art\/key-tag-v3\.webp" alt="" width="169" height="296"[^>]*><\/div>$/); assert.doesNotMatch(still(''), /key-blank/);
+  assert.match(still(), /<div class="key-swing"><img class="key-art" src="\/account-art\/key-tag-v4\.webp" alt="" width="169" height="296"[^>]*><\/div>$/); assert.doesNotMatch(still(''), /key-blank/);
   assert.match(still('Bảo Ngọc'), /<img class="key-blank" src="\/account-art\/key-tag-blank-v3\.webp"[^>]*><b>Bảo Ngọc<\/b>/); assert.match(still('Thảo Nguyên'), /<b class="is-long">Thảo Nguyên<\/b>/);
   // Thẻ chỉ ghi hai chữ cuối của tên đang gõ, và chỉ ở bước đặt tên.
   assert.match(read('components/account-panel.tsx'), /const tagName=a\.session\.kind==='unregistered'\?name\.trim\(\)\.split\(\/\\s\+\/\)\.slice\(-2\)\.join\(' '\):undefined;/); assert.match(read('components/account-panel.tsx'), /<KeyTag name=\{tagName\} side=\{tabbed\?registering\?'right':'left':undefined\}\/>/);

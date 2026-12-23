@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { createKeyTag3D } from '../lib/key-tag-3d.mjs';
 import { CORD_LENGTH, UNIT, createKeyTagMotion } from '../lib/key-tag-motion.mjs';
+import { PERSON } from '../lib/key-tag-person.mjs';
 import { buildKeyTag } from '../lib/key-tag-shape.mjs';
 
 type Drawing = ReturnType<typeof createKeyTag3D>;
@@ -12,13 +13,16 @@ type Hold = { id: number; x: number; y: number; moved: boolean; at: number };
 const LABEL = 'Thành Viên', REACH = 160;
 const wantsCalm = () => document.documentElement.dataset.reduceMotion === 'true' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Gọi từ nơi có nút Đăng nhập: dựng sẵn hình khối lúc máy rảnh, để mở trang là thẻ rơi ngay. */
-export function preloadKeyTag() { const idle = window.requestIdleCallback ?? ((work: () => void) => setTimeout(work, 300)); idle(() => { buildKeyTag(); }); }
+/* Hình mặt cười nằm sẵn trong mã nên mở ra là có. Hỏng thì ô tròn giữ nền kem, thẻ vẫn rơi. */
+let person: HTMLImageElement | null = null, opened: Promise<void> | null = null;
+function openPerson() { return opened ??= new Promise(done => { const image = new Image(); image.onload = () => { person = image; done(); }; image.onerror = () => done(); image.src = PERSON; }); }
+/** Gọi từ nơi có nút Đăng nhập: dựng sẵn hình khối và mở hình in lúc máy rảnh, để mở trang là thẻ rơi ngay. */
+export function preloadKeyTag() { const idle = window.requestIdleCallback ?? ((work: () => void) => setTimeout(work, 300)); idle(() => { buildKeyTag(); void openPerson(); }); }
 /** Ảnh chụp sẵn, tải xong thì rơi và đung đưa bằng CSS. Bước đặt tên: mảng nhãn trống che chữ trong ảnh để tên đang gõ nằm đúng trên mặt thẻ. */
 export function KeyTagStill({ name }: { name?: string }) {
   const [ready, setReady] = useState(false);
   return <div className={`key-swing${ready ? ' is-ready' : ''}`}>
-    <img className="key-art" src="/account-art/key-tag-v3.webp" alt="" width={169} height={296} draggable={false} ref={image => { if (image?.complete) setReady(true); }} onLoad={() => setReady(true)}/>
+    <img className="key-art" src="/account-art/key-tag-v4.webp" alt="" width={169} height={296} draggable={false} ref={image => { if (image?.complete) setReady(true); }} onLoad={() => setReady(true)}/>
     {name && <><img className="key-blank" src="/account-art/key-tag-blank-v3.webp" alt="" width={76} height={42} draggable={false}/><b className={name.length > 10 ? 'is-long' : undefined}>{name}</b></>}
   </div>;
 }
@@ -35,7 +39,7 @@ export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' 
     const box = stage.current, sheet = canvas.current; if (!box || !sheet) return;
     let closed = false, seen = true, pending = 0, last = 0, drawing: Drawing | null = null, context: WebGL2RenderingContext | null = null, spot = { x: 0, y: 0 };
     const mover = createKeyTagMotion({ calm: wantsCalm() }); motion.current = mover;
-    const font = getComputedStyle(box).fontFamily;
+    const font = getComputedStyle(box).fontFamily, pictured = openPerson();
     const measure = () => {
       if (!drawing || !hook.current) return; const area = box.getBoundingClientRect(), ring = hook.current.getBoundingClientRect(), page = box.parentElement?.nextElementSibling, rect = page?.getBoundingClientRect(), tabs = page?.querySelector('.auth-tabs'), row = tabs?.getBoundingClientRect();
       if (area.width < 1 || area.height < 1) return;
@@ -53,14 +57,14 @@ export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' 
     const frame = (now: number) => { pending = 0; if (!awake()) { last = 0; return; } const more = mover.step(last ? (now - last) / 1000 : 1 / 60); last = now; try { paint(); } catch { giveUp(); return; } if (more) pending = requestAnimationFrame(frame); else last = 0; };
     wake.current = () => { if (awake() && !pending) pending = requestAnimationFrame(frame); };
     const giveUp = () => { if (closed) return; cancelAnimationFrame(pending); pending = 0; drawing?.dispose(); drawing = null; hold.current = null; mover.rest(); setMode('still'); };
-    const write = (text: string) => { if (!drawing || closed) return; drawing.print(text); wake.current(); };
+    const write = (text: string) => { if (!drawing || closed) return; drawing.print(text, person); wake.current(); };
     // Chữ có dấu nằm trong phần phông nạp sau, nên in lại khi phông đã về.
     print.current = text => { write(text); const kind = `740 40px ${font}`; if (document.fonts && !document.fonts.check(kind, text)) void document.fonts.load(kind, text).then(() => { if (latest.current === text) write(text); }).catch(() => {}); };
     // Trang hiện ra trước, rồi mới dựng thẻ ở nhịp kế tiếp để cú bấm Đăng nhập không bị khựng.
     const start = () => { if (closed) return; try {
       context = sheet.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!context || context.isContextLost()) throw new Error('Không có WebGL2');
-      drawing = createKeyTag3D(sheet, context, { family: font, name: latest.current }); measure();
-      mover.drop(-(spot.y / (UNIT * scale.current) + REACH)); paint(); setMode('live'); wake.current();
+      drawing = createKeyTag3D(sheet, context, { family: font, name: latest.current, person }); measure();
+      mover.drop(-(spot.y / (UNIT * scale.current) + REACH)); paint(); setMode('live'); wake.current(); if (!person) void pictured.then(() => write(latest.current));
     } catch { giveUp(); } };
     let opening = requestAnimationFrame(() => { opening = 0; setTimeout(start); });
     const visible = () => { last = 0; if (awake()) { paint(); wake.current(); } };
