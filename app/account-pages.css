@@ -34,9 +34,10 @@
 .key-grip>i { position:absolute; left:-67px; top:2px; width:104px; height:140px; border-radius:22px; transform:rotate(15deg); pointer-events:auto; touch-action:none; cursor:grab; }
 .key-grip>i+i { left:13px; top:-8px; width:46px; height:142px; transform:rotate(-25.5deg); }
 .key-grip>i:active { cursor:grabbing; }
-/* Ảnh dự phòng 169×296 điểm, kết xuất từ cùng mô hình. Dây dài thêm 74 điểm phía trên mép trang để phủ phần tai thỏ; mép dưới mờ đi trước khi chạm tấm trắng. */
-.key-still { position:absolute; top:-74px; right:-11px; width:169px; height:296px; transform-origin:158px 74px; -webkit-mask-image:linear-gradient(#000 calc(100% - 22px),#0000 calc(100% - 10px)); mask-image:linear-gradient(#000 calc(100% - 22px),#0000 calc(100% - 10px)); }
-.key-swing { position:absolute; inset:0; transform-origin:69.4px 13px; visibility:hidden; }
+/* Ảnh dự phòng 169×296 điểm, kết xuất từ cùng mô hình. Dây dài thêm 74 điểm phía trên mép trang để phủ phần tai thỏ; mép dưới mờ đi trước khi chạm tấm trắng.
+   Khung rộng thêm 60 điểm bên trái để thẻ nghiêng sang trái không bị cắt mép. */
+.key-still { position:absolute; top:-74px; right:-11px; width:229px; height:296px; transform-origin:218px 74px; -webkit-mask-image:linear-gradient(#000 calc(100% - 22px),#0000 calc(100% - 10px)); mask-image:linear-gradient(#000 calc(100% - 22px),#0000 calc(100% - 10px)); }
+.key-swing { position:absolute; inset:0 0 0 60px; transform-origin:69.4px 13px; visibility:hidden; }
 .key-swing.is-ready { visibility:visible; animation:key-drop 4.2s both; }
 .key-still img { position:absolute; max-width:none; }
 .key-art { left:0; top:0; width:169px; height:296px; }
