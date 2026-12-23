@@ -1,7 +1,11 @@
-/* Mục Trang đăng nhập ở Quản trị nội dung (components/auth-page-library.tsx), gồm nhóm Nền đầu trang và nhóm Cả trang; chạm một hình để xem đúng cỡ.
-   Trang mẫu luôn vẽ trên khung 414 × 800 điểm, biến --apl-scale (đo từ bề ngang chỗ chứa) thu nhỏ cho vừa. Kiểu của mẫu nằm trong auth-backdrops.css và auth-page-designs.css. */
+/* Mục Trang đăng nhập ở Quản trị nội dung (components/auth-page-library.tsx), gồm nền đầu trang Đăng nhập, nền đầu trang Tài khoản và mẫu cả trang; chạm một hình để xem đúng cỡ.
+   Trang mẫu luôn vẽ trên khung 414 × 800 điểm, biến --apl-scale (đo từ bề ngang chỗ chứa) thu nhỏ cho vừa. Kiểu của mẫu nằm trong auth-backdrops.css, account-backdrops.css và auth-page-designs.css. */
+/* Nút chọn nhóm: tên trang ở trên, số mẫu ở dưới, nên ba nhóm vừa một hàng cả trên máy nhỏ. */
+.apl .apl-groups button { display:grid; align-content:center; justify-items:center; gap:0; min-height:54px; padding:6px 14px; line-height:1.3; }
+.apl .apl-groups strong { font-weight:750; white-space:nowrap; }
+.apl .apl-groups small { font-size:.8rem; font-weight:600; white-space:nowrap; }
 .apl-hint { margin:0 0 14px !important; }
-/* Nền đầu trang: lưới hình nhỏ, điện thoại hai cột. */
+/* Hai nhóm nền: lưới hình nhỏ, điện thoại hai cột. */
 .apl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 7px),250px),1fr)); gap:22px 14px; }
 .apl-back { min-width:0; }
 .apl-back h2 { margin:10px 0 0; font-size:.95rem; font-weight:760; line-height:1.4; letter-spacing:-.015em; }
@@ -21,6 +25,8 @@
 .apl-open:focus-visible { outline:3px solid var(--ce-accent); outline-offset:-3px; }
 .apl-stage { position:relative; width:100%; aspect-ratio:414/800; overflow:hidden; background:#fff; }
 .apl-stage.is-head { aspect-ratio:414/300; }
+/* Trang Tài khoản: hình nhỏ cắt ngay dưới hai nhãn. */
+.apl-stage.is-account { aspect-ratio:414/322; }
 .apl-canvas { position:absolute; left:0; top:0; width:414px; height:800px; transform:scale(var(--apl-scale,.42)); transform-origin:0 0; }
 .apl-view { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; background:#101218; color:#fff; }
 .apl-view::backdrop { background:#101218; }
@@ -55,6 +61,8 @@
 }
 @media(max-width:460px) {
   .apl .ce-wrap { width:calc(100% - 26px); }
+  .apl .apl-groups button { min-width:0; padding:6px 4px; }
   .apl-design.ce-card { padding:14px; }
 }
+@media(max-width:345px) { .apl-view-seg button { font-size:.8rem; } }
 @media(prefers-reduced-motion:reduce) { .apl-view-bar { transition:none; } }

@@ -1,5 +1,5 @@
 'use client';
-// Kho nền cho đầu trang Đăng nhập, xem ở Quản trị nội dung, mục Trang đăng nhập, nhóm Nền đầu trang.
+// Kho nền cho đầu trang Đăng nhập, xem ở Quản trị nội dung, mục Trang đăng nhập, nhóm Đăng nhập.
 // App chưa dùng nền nào ở đây: đầu trang đang chạy (mẫu 614) vẽ bằng .brand-hero trong app/account-pages.css.
 //
 // Mỗi nền là một tệp SVG phẳng rộng 414, cao 380 điểm: 66 điểm trên cùng dành cho phần tai thỏ, bên dưới là đầu trang cao 314 điểm, tâm thẻ chìa khoá ở (318, 120).

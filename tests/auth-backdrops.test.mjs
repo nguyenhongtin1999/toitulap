@@ -1,4 +1,4 @@
-// Kho nền cho đầu trang Đăng nhập ở Quản trị nội dung, mục Trang đăng nhập, nhóm Nền đầu trang.
+// Kho nền cho đầu trang Đăng nhập ở Quản trị nội dung, mục Trang đăng nhập, nhóm Đăng nhập. Nhóm Tài khoản kiểm tra ở account-backdrops.test.mjs.
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -71,20 +71,21 @@ test('trang mẫu gắn đúng hình, đúng bên đang chọn; giao diện tố
   }
 });
 
-test('nhóm Nền đầu trang mở sẵn trong mục Trang đăng nhập, có nút đổi sáng tối và mở xem đúng cỡ; nhóm Cả trang vẫn đủ hai mươi mẫu', () => {
+test('nhóm Đăng nhập mở sẵn trong mục Trang đăng nhập, có nút đổi sáng tối và mở xem đúng cỡ; bên cạnh là tám nền Tài khoản và hai mươi mẫu cả trang', () => {
   const html = renderToStaticMarkup(createElement(AuthPageLibrary)), library = read('components/auth-page-library.tsx'), frame = read('app/auth-page-library.css');
-  assert.match(html, /<div class="acl-seg" role="group" aria-label="Nhóm mẫu"><button type="button" aria-pressed="true">12(?:<!-- -->)? nền đầu trang<\/button><button type="button" aria-pressed="false">20(?:<!-- -->)? mẫu cả trang<\/button><\/div><div class="acl-seg" role="group" aria-label="Giao diện xem trước">/);
-  assert.equal(html.match(/<section class="apl-back"/g).length, 12); assert.doesNotMatch(html, /apl-design/); assert.equal(html.match(/<div class="apl-stage is-head">/g).length, 12);
+  const pick = (on, label, count) => `<button type="button" aria-pressed="${on}"><strong>${label}</strong> <small>${count}</small></button>`;
+  assert.ok(html.includes(`<div class="acl-seg apl-groups" role="group" aria-label="Nhóm mẫu">${pick(true, 'Đăng nhập', '12 nền')}${pick(false, 'Tài khoản', '8 nền')}${pick(false, 'Cả trang', '20 mẫu')}</div><div class="acl-seg" role="group" aria-label="Giao diện xem trước">`));
+  assert.equal(html.match(/<section class="apl-back"/g).length, 12); assert.doesNotMatch(html, /apl-design/); assert.equal(html.match(/<div class="apl-stage is-head is-signin">/g).length, 12);
   for (const [id, name] of Object.entries(NAMES)) { assert.ok(html.includes(`aria-label="Xem đúng cỡ nền ${id}, ${name}"`), id); assert.ok(html.replaceAll('<!-- -->', '').includes(`<h2 id="apl-back-${id}"><b>${id}</b> ${name}</h2>`), id); }
-  // Khung xem đúng cỡ dùng chung cho hai nhóm; chỉ nhóm nền có nút đổi sáng, tối.
-  assert.match(library, /onTheme=\{backdrops \? setTheme : undefined\}/); assert.match(library, /aria-label=\{theme === "dark" \? "Xem giao diện sáng" : "Xem giao diện tối"\}/); assert.match(library, /shelf=\{backdrops \? BACKDROP_SHELF : PAGE_SHELF\}/);
+  // Khung xem đúng cỡ dùng chung cho ba nhóm; chỉ hai nhóm nền có nút đổi sáng, tối.
+  assert.match(library, /onTheme=\{backdrops \? setTheme : undefined\}/); assert.match(library, /aria-label=\{theme === "dark" \? "Xem giao diện sáng" : "Xem giao diện tối"\}/); assert.match(library, /backdrops = group !== "pages";/); assert.match(library, /<PageViewer shelf=\{shelf\}/);
   assert.match(frame, /\.apl-grid \{ display:grid; grid-template-columns:repeat\(auto-fill,minmax\(min\(calc\(50% - 7px\),250px\),1fr\)\);/, 'điện thoại luôn hai cột');
 });
 
 test('kho nền chỉ tải khi người quản trị mở mục; tệp nào cũng được dùng và đủ nhẹ; đầu trang mẫu đúng cỡ trang đang chạy', () => {
   const files = readdirSync(FOLDER).sort(); assert.deepEqual(files, [...Object.keys(NAMES).map(id => `${id}-v1.svg`), 'key-tag-shadow-v1.webp', 'key-tag-v1.webp']);
   const sizes = files.map(name => statSync(new URL(name, FOLDER)).size); assert.ok(Math.max(...sizes) < 80_000 && sizes.reduce((sum, size) => sum + size, 0) < 300_000, sizes.join(' '));
-  const users = readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx') && /["'`][./]*\/auth-backdrops/.test(read('components/' + name))); assert.deepEqual(users.sort(), ['auth-backdrops.tsx', 'auth-page-library.tsx']);
+  const users = readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx') && /["'`][./]*\/auth-backdrops/.test(read('components/' + name))); assert.deepEqual(users.sort(), ['account-backdrops.tsx', 'auth-backdrops.tsx', 'auth-page-library.tsx']);
   for (const path of ['app/layout.tsx', 'app/page.tsx', 'app/account-pages.css', 'app/quan-tri/noi-dung/page.tsx', 'web-pages/app-styles.ts', 'mobile/app-styles.ts']) assert.doesNotMatch(read(path), /auth-backdrops/, path);
   assert.deepEqual([...new Set([...read('components/auth-backdrops.tsx').matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)].map(found => found[0]))], ['ban@example.com']);
   const sheet = postcss.parse(read('app/auth-backdrops.css')), live = read('app/account-pages.css'); sheet.walkRules(rule => { for (const selector of rule.selectors) assert.match(selector, /^\.ap(?:\.apb| \.apb-| \.is-right \.apb-)/, selector); });

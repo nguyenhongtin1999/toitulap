@@ -1,0 +1,49 @@
+/* Kho nền đầu trang Tài khoản (components/account-backdrops.tsx), xem ở Quản trị nội dung, mục Trang đăng nhập. Tệp này chỉ tải khi người quản trị mở mục đó.
+   Tấm trắng, ảnh đại diện và tên vẽ đúng bản đã chọn trên màn hình 414 điểm. Ba dòng, ô thông tin và hai nút giữ kiểu của trang đang chạy (account-pages.css), dùng chung vài phần của .ap trong auth-page-designs.css. */
+.ap.aab { --aab-page:#fff; --aab-raise:#fff; --aab-top:#15181f; --aab-back:#ffffffb8; --aab-name:var(--ap-ink); --aab-contact:var(--ap-sub); --aab-icon:#737b8c; --aab-red:#c02b35;
+  --aab-gold:#fff1c2; --aab-gold-ink:#7a5600; --aab-pink:#ffe3f0; --aab-pink-ink:#b3266f; --aab-sky:#e1edff; --aab-sky-ink:#1d5fc4; --aab-chip:#fff1c2; --aab-chip-ink:#6b4a00; --aab-ok:#dcf5e6; --aab-ok-ink:#14713a;
+  --aab-facts:#fff6d2; --aab-facts-line:#ecd98d; --aab-facts-ink:#5d5210; background:var(--aab-page); }
+.ap .aab-hero { height:180px; background-position:center -66px; background-size:414px 250px; background-repeat:no-repeat; color:var(--aab-top); }
+.ap .aab-hero .ap-back { background:var(--aab-back); box-shadow:none; }
+/* Tấm trắng bắt đầu ở điểm 154, đúng tâm ảnh đại diện. */
+.ap .aab-sheet { position:relative; margin-top:-26px; padding:62px 18px 24px; border-radius:28px 28px 0 0; background:var(--aab-page); text-align:center; }
+.ap .aab-photo { position:absolute; left:50%; top:-52px; display:block; width:104px; height:104px; margin-left:-52px; padding:5px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
+.ap .aab-photo>span { display:grid; place-items:center; width:94px; height:94px; overflow:hidden; border-radius:50%; background:linear-gradient(145deg,#fff3b8,#ffdf73); color:#5a4300; font-size:36px; font-weight:760; line-height:1.45; letter-spacing:-.03em; }
+.ap .aab-me h1 { color:var(--aab-name); font-size:25px; overflow-wrap:anywhere; text-wrap:balance; }
+.ap .aab-me p { margin-top:2px; color:var(--aab-contact); font-size:14.5px; overflow-wrap:anywhere; }
+.ap .aab-me .ap-chips { flex-wrap:wrap; justify-content:center; margin:12px 0 18px; }
+.ap .aab-me .aab-chip { background:var(--aab-chip); color:var(--aab-chip-ink); }
+.ap .aab-me .ap-chip-ok { background:var(--aab-ok); color:var(--aab-ok-ink); }
+.ap .aab-tail { position:absolute; left:78px; top:0; fill:none; stroke:#3b2c46; stroke-width:6.2; stroke-linecap:round; }
+.ap .aab-rows { overflow:hidden; border:1px solid var(--ap-line); border-radius:20px; background:var(--aab-raise); text-align:left; }
+.ap .aab-rows .ap-row { min-height:63px; padding:9px 14px; }
+.ap .aab-rows .ap-row>.ap-i:last-child { color:var(--aab-icon); }
+.ap .aab-rows .ap-tile-y { background:var(--aab-gold); color:var(--aab-gold-ink); }
+.ap .aab-rows .ap-tile-p { background:var(--aab-pink); color:var(--aab-pink-ink); }
+.ap .aab-rows .ap-tile-b { background:var(--aab-sky); color:var(--aab-sky-ink); }
+.ap .aab-facts { display:grid; grid-template-columns:1fr 1fr; margin:12px 0; padding:12px 0; border-radius:17px; background:var(--aab-facts); }
+.ap .aab-facts>div { min-width:0; padding:0 8px; }
+.ap .aab-facts>div+div { border-left:1px solid var(--aab-facts-line); }
+.ap .aab-facts dt { color:var(--aab-facts-ink); font-size:13px; }
+.ap .aab-facts dd { font-size:15px; font-weight:660; }
+.ap .aab-actions { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px; }
+.ap .aab-actions button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:8px 10px; border:1px solid var(--ap-line); border-radius:16px; background:var(--aab-raise); font-size:14.5px; font-weight:640; line-height:1.4; }
+.ap .aab-actions .aab-logout { color:var(--aab-red); }
+.ap .aab-foot { display:flex; align-items:center; justify-content:center; gap:6px; margin-top:16px; color:var(--ap-sub); font-size:14.5px; }
+
+/* Cả khối tên nằm trên hình: tấm trắng lùi xuống điểm 306, ngay trên ba dòng. */
+.ap.aab[data-tall] .aab-hero { height:336px; background-size:414px 402px; }
+.ap.aab[data-tall] .aab-sheet { margin-top:-30px; padding-top:18px; }
+.ap.aab[data-tall] .aab-me { position:absolute; left:18px; right:18px; top:-226px; }
+.ap.aab[data-tall] .aab-photo { position:relative; left:auto; top:auto; margin:0 auto; }
+.ap.aab[data-tall] .aab-me h1 { margin-top:17px; }
+
+/* Giao diện tối: hình nhân thêm một màu cho dịu, chữ trên hình giữ nguyên. */
+.ap.aab[data-theme=dark] { --ap-ink:#f1f4fb; --ap-sub:#b2bccf; --ap-line:#323d55; --aab-page:#171e2e; --aab-raise:#1f283a; --aab-icon:#98a5bc; --aab-red:#ffa0a6;
+  --aab-gold:#4a3b0f; --aab-gold-ink:#ffe08a; --aab-pink:#4c2239; --aab-pink-ink:#ffb8d6; --aab-sky:#1f3b68; --aab-sky-ink:#b9d4ff; --aab-chip:#4a3b0f; --aab-chip-ink:#ffe08a; --aab-ok:#1d4a34; --aab-ok-ink:#a6edc3;
+  --aab-facts:#2d2917; --aab-facts-line:#5b4d1f; --aab-facts-ink:#d9cb94; color-scheme:dark; }
+.ap.aab[data-theme=dark] .aab-hero { background-blend-mode:multiply,normal; }
+.ap.aab[data-theme=dark] .ap-chip-admin { background:#ffd51e; color:#241b00; }
+.ap.aab[data-theme=dark] .aab-tail { stroke:#674d7b; }
+/* Nền đậm: chữ trên hình màu trắng, hai nhãn nền sáng ở cả hai giao diện. Để sau giao diện tối vì hai bộ chọn mạnh bằng nhau. */
+.ap.aab[data-ink=white] { --aab-top:#fff; --aab-back:#ffffff26; --aab-name:#fff; --aab-contact:#d9def7; --aab-chip:#ffe9ab; --aab-chip-ink:#5a4300; --aab-ok:#d6f5e2; --aab-ok-ink:#14713a; }

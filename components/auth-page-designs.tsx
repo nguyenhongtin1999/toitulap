@@ -58,7 +58,7 @@ const RENDER = {
   gummySignIn: '/auth-art/gummy-signin-v1.webp', gummyRing: '/auth-art/gummy-ring-v1.webp', gummyUser: '/auth-art/gummy-user-v1.webp', gummyHeart: '/auth-art/gummy-heart-v1.webp', gummyCloud: '/auth-art/gummy-cloud-v1.webp', gummyDownload: '/auth-art/gummy-download-v1.webp',
 } as const;
 
-/* ---- Phần dùng chung. Những phần có export dùng cả cho kho nền trong auth-backdrops.tsx. ---- */
+/* ---- Phần dùng chung. Những phần có export dùng cả cho hai kho nền trong auth-backdrops.tsx và account-backdrops.tsx. ---- */
 function Page({ id, account, children }: { id: string; account?: boolean; children: ReactNode }) {
   return <section className={cx('ap', 'ap' + id, account ? 'is-account' : 'is-signin')} aria-label={account ? 'Trang Tài khoản' : 'Trang Đăng nhập'}>{children}</section>;
 }
@@ -104,7 +104,7 @@ function Row({ icon, tile, title, sub, end, red, onClick, lead }: RowProps) {
   return onClick ? <button type="button" className={cx('ap-row', red && 'ap-red')} onClick={onClick}>{body}</button> : <div className="ap-row">{body}</div>;
 }
 const MENU = { profile: ['Hồ sơ cá nhân', 'Tên, avatar và giới thiệu'], saved: ['Nội dung đã lưu', 'Tiếp tục những điều bạn quan tâm'], data: ['Dữ liệu của tôi', 'Quản lý và xuất dữ liệu'] } as const;
-function MainRows({ data, tiles }: AccountProps & { tiles: [string, string, string] }) {
+export function MainRows({ data, tiles }: AccountProps & { tiles: [string, string, string] }) {
   return <>
     <Row icon={UserRound} tile={tiles[0]} title={MENU.profile[0]} sub={MENU.profile[1]} onClick={data.onProfile}/>
     <Row icon={FolderHeart} tile={tiles[1]} title={MENU.saved[0]} sub={MENU.saved[1]} onClick={data.onSaved}/>

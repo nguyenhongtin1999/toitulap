@@ -98,7 +98,7 @@ test('kho mẫu trang đăng nhập chỉ nằm ở Quản trị nội dung, kh�
   assert.match(workspace, /\{pagesOpened && <div hidden=\{view !== "pages"\} inert=\{view !== "pages"\}>\s*<AuthPages navigation=\{tabs\("pages"\)\}\/>/);
   // App chưa dùng mẫu nào: kho mẫu cùng hai tệp kiểu chỉ tải khi mở mục này, tải hỏng thì có nút Thử lại.
   const users = readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx') && /["'][./]+(?:app\/)?auth-page-/.test(read('components/' + name)));
-  assert.deepEqual(users.sort(), ['auth-backdrops.tsx', 'auth-page-library.tsx', 'editorial-workspace.tsx']);
+  assert.deepEqual(users.sort(), ['account-backdrops.tsx', 'auth-backdrops.tsx', 'auth-page-library.tsx', 'editorial-workspace.tsx']);
   assert.match(workspace, /import\("\.\/auth-page-library"\)\.then\(/);
   assert.doesNotMatch(workspace, /from "\.\/auth-page/);
   assert.match(workspace, /"Chưa tải được kho mẫu\. Kiểm tra mạng rồi thử lại\."/);
