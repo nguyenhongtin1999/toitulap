@@ -2,7 +2,7 @@
 import {useMemo} from 'react';
 import {useLatestFuel} from '../lib/fuel-feed';
 import {cashForecast} from '../lib/cash-plan';
-import {TET_PREP,checklistOf,tetInfo,tetPrepId} from '../lib/money-long';
+import {TET_PREP,TET_PREP_SHORT,checklistOf,tetInfo,tetPrepId} from '../lib/money-long';
 import {bedtime,nextOccasion} from '../lib/quick-wall';
 import {usePublishedTvChannels} from '../lib/tv-channel-feed';
 import {TV_CMS_OPEN,tvCmsLive} from '../lib/tv-channel-preview';
@@ -18,8 +18,6 @@ const dayMonth=(day:string)=>`${Number(day.slice(8,10))}/${Number(day.slice(5,7)
 const dayShort=(period:string)=>`${Number(period.slice(0,2))}/${Number(period.slice(3,5))}`;
 const span=(minutes:number)=>minutes>=60?`${Math.floor(minutes/60)} giờ${minutes%60?` ${minutes%60} phút`:''}`:`${minutes} phút`;
 const hoursText=(hours:number)=>String(hours).replace('.',',');
-/** Tên ngắn của việc chuẩn bị Tết cho vừa màn hình tivi. */
-const PREP_SHORT:Record<string,string>={'ngan-sach':'Đặt ngân sách Tết','ve-que':'Mua vé về quê','qua':'Lên danh sách quà','li-xi':'Đổi tiền lì xì','hoa-don':'Trả các hoá đơn','don-nha':'Dọn nhà cuối năm','nho-trong':'Nhờ trông nhà','do-tet':'Mua đồ Tết'};
 /** Thứ tự loại xăng dầu trên bảng giá và tên ngắn cho màn hình hẹp. */
 const FUEL_ORDER=['e10','e5','diesel'],FUEL_SHORT:Record<string,string>={e10:'E10 RON95',e5:'E5 RON92',diesel:'Điêzen'};
 
@@ -48,7 +46,7 @@ export function useTvChannels({today,hour,minute,weather,rhythm,open,utilities}:
   const tet=tetInfo(today);
   if(tet&&!tet.during&&tet.days<=90){
     const done=checklistOf(wallet.items,tetPrepId(tet.lunarYear)),left=TET_PREP.filter(([key])=>!done.includes(key)),doneCount=TET_PREP.length-left.length;
-    const items=left.length?left.slice(0,3).map(([key,label])=>({text:PREP_SHORT[key]??label})):[{text:`Xong cả ${TET_PREP.length} việc`,done:true}];
+    const items=left.length?left.slice(0,3).map(([key])=>({text:TET_PREP_SHORT[key]})):[{text:`Xong cả ${TET_PREP.length} việc`,done:true}];
     list.push({id:'pretet',name:'Việc trước Tết',tag:'Việc trước Tết',show:{kind:'pretet',items,foot:!left.length?`Tết còn ${tet.days} ngày`:doneCount?`Còn ${left.length} việc, đã xong ${doneCount}`:`Còn ${left.length} việc chưa xong`},
       label:`Việc trước Tết: còn ${left.length} trên ${TET_PREP.length} việc${left.length?`, các việc kế tiếp: ${items.map(item=>item.text).join(', ')}`:''}. Mở Trung tâm Tết trong Ví`,onOpen:()=>open('money','tet')});
   }

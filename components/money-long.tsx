@@ -12,7 +12,7 @@ import { dayKey } from '../lib/habits';
 import { debtViews } from '../lib/commitments';
 import { EVENT_IDEAS, INVEST_LABELS, eventChange, eventItemChange, eventViews } from '../lib/money-more';
 import {
-  DEPENDENT_DEDUCTION, INSURANCE_RATE, SELF_DEDUCTION, TAX_PAPERS, TET_PREP, WEEKDAY_NAMES, applyBonusPart, bonusChange, bonusView, checklistOf, compound, currentSettlement,
+  DEPENDENT_DEDUCTION, INSURANCE_RATE, SELF_DEDUCTION, TAX_PAPERS, TET_PREP, TET_PREP_SHORT, WEEKDAY_NAMES, applyBonusPart, bonusChange, bonusView, checklistOf, compound, currentSettlement,
   financialFreedom, incomeTax, investExtras, isoDate, monthsFromNow, receiveBonus, taxCheckId, tetEvent, tetGifts, tetInfo, tetPrepId, toggleCheck, unreceiveBonus,
 } from '../lib/money-long';
 
@@ -244,7 +244,7 @@ export function TetWorkspace({ notify, onOpen }: { notify: (m: string) => void; 
 export function TetHomeCard({ onOpen }: { onOpen: () => void }) {
   const money = useLifeSpace('money'), today = dayKey(new Date()), tet = tetInfo(today);
   if (!tet || !tet.season) return null;
-  const done = money.ready ? checklistOf(money.items, tetPrepId(tet.lunarYear)) : [], left = TET_PREP.filter(([key]) => !done.includes(key)), count = TET_PREP.length - left.length;
+  const done = money.ready ? checklistOf(money.items, tetPrepId(tet.lunarYear)) : [], left = TET_PREP.filter(([key]) => !done.includes(key)), count = TET_PREP.length - left.length, next = left.length ? TET_PREP_SHORT[left[0]![0]] : '';
   const first = `Mùng 1 là ${WEEKDAY_NAMES[tet.weekday]} ${Number(tet.day.slice(8))}/${Number(tet.day.slice(5, 7))}/${tet.day.slice(0, 4)}`;
   return <button type="button" className="wh-tet" onClick={onOpen}>
     <TetBlossom />
@@ -252,7 +252,7 @@ export function TetHomeCard({ onOpen }: { onOpen: () => void }) {
     <span className="wh-tet-text"><strong>Tết {tet.name}</strong><span>{first}</span>
       {tet.during ? <span>Thưởng Tết, ngân sách và quà</span> : <>
         <span className="wh-tet-steps" aria-hidden="true">{TET_PREP.map(([key], i) => <i key={key} data-done={i < count || undefined} />)}</span>
-        {left.length ? <><span>Đã chuẩn bị {count}/{TET_PREP.length} việc</span><span>Tiếp theo: {left[0]![1].charAt(0).toLocaleLowerCase('vi-VN') + left[0]![1].slice(1)}</span></> : <span>Đã xong cả {TET_PREP.length} việc chuẩn bị</span>}</>}</span>
+        {left.length ? <><span>Đã chuẩn bị {count}/{TET_PREP.length} việc</span><span>Tiếp theo: {next.charAt(0).toLocaleLowerCase('vi-VN') + next.slice(1)}</span></> : <span>Đã xong cả {TET_PREP.length} việc chuẩn bị</span>}</>}</span>
     <ChevronRight className="wh-tet-go" size={20} aria-hidden="true" />
   </button>;
 }

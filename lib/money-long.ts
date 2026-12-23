@@ -169,6 +169,11 @@ export const TET_PREP = [
   ['nho-trong', 'Nhờ người trông nhà, tưới cây nếu vắng lâu'],
   ['do-tet', 'Mua đồ Tết, đồ cúng'],
 ] as const;
+/** Tên ngắn của từng việc cho chỗ hẹp: thẻ Tết ở trang Ví và tivi trên Xem nhanh. */
+export const TET_PREP_SHORT: Record<typeof TET_PREP[number][0], string> = {
+  'ngan-sach': 'Đặt ngân sách Tết', 've-que': 'Mua vé về quê', 'qua': 'Lên danh sách quà', 'li-xi': 'Đổi tiền lì xì',
+  'hoa-don': 'Trả các hoá đơn', 'don-nha': 'Dọn nhà cuối năm', 'nho-trong': 'Nhờ trông nhà', 'do-tet': 'Mua đồ Tết',
+};
 export const tetPrepId = (lunarYear: number) => `tp-${lunarYear}`;
 // Mùa quà Tết: từ 1/12 năm trước tới 28/2 năm Tết (giống cách tính của gói), hoặc dịp có chữ "Tết".
 export function tetGifts(people: readonly LifeItem[], lunarYear: number) {
