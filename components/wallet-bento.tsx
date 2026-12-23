@@ -36,9 +36,9 @@ export function WalletBentoTop({ balance, hidden, today, projection, amount, res
           ? <button type="button" className="wb-start" onClick={onEditBalance}><Plus size={18} aria-hidden="true" />Nhập số tiền hiện có</button>
           : <button type="button" className="wb-amount" aria-label={hidden ? 'Sửa số dư hiện có (đang ẩn)' : `Sửa số tiền hiện có: ${amount(balance)}`} onClick={onEditBalance}><strong key={hidden ? 'h' : balance} className="mw-roll" data-dots={hidden || undefined} data-size={hidden ? undefined : amount(balance).length >= 15 ? 's' : amount(balance).length >= 13 ? 'm' : undefined}>{hidden ? balanceDots(balance) : amount(balance)}</strong></button>}
         <button type="button" className="wb-eye" aria-label={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} title={hidden ? 'Hiện số tiền' : 'Ẩn số tiền'} aria-pressed={hidden} onClick={onToggleHidden}>{hidden ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button>
+        <span className="wb-balance-art" aria-hidden="true"><WalletPhoto id="budget" /></span>
       </div>
       {chip && <span className="wb-chip" data-flat={!(forecast?.moves && forecast.diff !== 0) || undefined}>{chip}</span>}
-      <span className="wb-balance-art" aria-hidden="true"><WalletPhoto id="budget" /></span>
       <div className="wb-pair">
         <button type="button" onClick={onExpense}><Plus size={16} aria-hidden="true" />Ghi chi</button>
         <span className="wb-pair-knot" aria-hidden="true"><ArrowLeftRight size={13} strokeWidth={2.6} /></span>

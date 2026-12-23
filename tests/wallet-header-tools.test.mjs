@@ -37,12 +37,24 @@ test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang
 
 test('thẻ Số dư của bạn: không còn khoảng trống phía trên, mắt ở bên phải, nhãn mới trong panel số tiền',()=>{
  assert.match(css,/\.wallet-genz\.bento \.wb-top > \.wb-balance \{ margin-top: 0; \}/);
- assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: flex-start; gap: 12px;[^}]*width: calc\(100% - 92px\);/);
+ assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%;/);
  assert.doesNotMatch(css,/\.wb-balance-art \{ top: 50px; \}/);
  assert.doesNotMatch(top,/TIỀN THỰC CÓ/);
  const finance=read('components/finance-workspace.tsx');
  assert.match(finance,/<AmountInput label="Nhập số dư hiện tại" max=\{BALANCE_MAX_VND\} value=\{balanceEditor\.balance\}/);
  assert.doesNotMatch(finance,/Tiền thực còn hiện tại/);
+});
+
+test('nút Nhập số tiền hiện có và số dư trọn một dòng: ảnh ví nhường chỗ, không nút nào đè chữ',()=>{
+ const rule=selector=>css.match(new RegExp(`${selector.replace(/[.>]/g,'\\$&')} \\{([^}]*)\\}`))?.[1]??'';
+ assert.match(top,/<Eye size=\{16\} aria-hidden="true" \/>\}<\/button>\s*<span className="wb-balance-art" aria-hidden="true"><WalletPhoto id="budget" \/><\/span>\s*<\/div>/,'ảnh ví nằm cuối hàng số dư');
+ assert.match(rule('.bento .wb-start'),/flex: none;/);
+ assert.match(rule('.bento .wb-start'),/white-space: nowrap;/);
+ assert.match(rule('.wb-amount-row > .wb-amount'),/flex: none;/);
+ assert.match(rule('.bento .wb-balance-art'),/flex: 0 1 88px;[^}]*min-width: 0;/,'ảnh thu nhỏ theo chỗ còn lại');
+ assert.match(rule('.wb-balance-art .wallet-genz-art'),/width: 100%; max-width: calc\(\(100% - 44px\) \* 999\);/,'hẹp quá thì ẩn');
+ assert.doesNotMatch(rule('.bento .wb-balance-art'),/position: absolute/);
+ assert.match(read('app/globals.css'),/html\[data-text-size="xlarge"\] \.wallet-genz\.bento \.wb-start > svg \{ display: none; \}/);
 });
 
 test('số dư dài thu nhỏ chữ để không chạm nút mắt',()=>{

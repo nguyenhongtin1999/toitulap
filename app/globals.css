@@ -7578,6 +7578,7 @@ html[data-text-size="large"] .wallet-genz.bento .wb-amount strong[data-size="s"]
 html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong { font-size: 1.375rem; }
 html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong[data-size="m"] { font-size: 1.25rem; }
 html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong[data-size="s"] { font-size: 1.125rem; }
+html[data-text-size="xlarge"] .wallet-genz.bento .wb-start > svg { display: none; }
 /* Cò Vàng: hàng "Cò Vàng trả lời" xuống dòng như trên máy hẹp. */
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .cg-length { flex-wrap: wrap; gap: 6px; }
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .cg-length-options { margin-left: 0; }

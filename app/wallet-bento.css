@@ -18,11 +18,14 @@
 .wallet-genz.bento .wb-eyebrow { font-size: .6875rem; font-weight: 700; letter-spacing: .06em; color: var(--bt-muted); }
 .wallet-genz.bento .wb-amount { max-width: calc(100% - 92px); min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 .wallet-genz.bento .wb-amount strong { display: inline-block; font-size: 2.125rem; line-height: 1.2; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wallet-genz.bento .wb-start { display: inline-flex; align-items: center; gap: 6px; height: 46px; margin: 2px 0; padding: 0 18px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .9375rem; font-weight: 700; }
+.wallet-genz.bento .wb-start { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 46px; margin: 2px 0; padding: 0 clamp(8px, (100% - 223px) / 2, 16px); white-space: nowrap; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .9375rem; font-weight: 700; }
 .wallet-genz.bento .wb-chip { padding: 4px 10px; border-radius: var(--bt-pill); background: var(--bt-accent); color: var(--bt-on-accent); font-size: .75rem; font-weight: 700; line-height: 1.4; }
 .wallet-genz.bento .wb-chip[data-flat] { background: var(--bt-surface-2); color: var(--bt-muted); font-weight: 600; }
-.wallet-genz.bento .wb-balance-art { position: absolute; right: 8px; top: 10px; pointer-events: none; }
-.wallet-genz.bento .wb-balance-art .wallet-genz-art { width: 88px; height: 68px; transform: rotate(-4deg); }
+/* Ảnh ví đứng cuối hàng số dư, tự thu nhỏ theo chỗ còn lại để nút “Nhập số tiền hiện có” và số tiền luôn trọn một dòng, không bị
+   nút mắt đè; còn dưới 44px thì ẩn. Không dùng @container: Safari không quy đổi @container theo zoom của cỡ chữ lớn. */
+.wallet-genz.bento .wb-balance-art { flex: 0 1 88px; align-self: flex-end; min-width: 0; margin: -60px -8px 8px auto; pointer-events: none; }
+.wallet-genz.bento .wb-start ~ .wb-balance-art { margin-bottom: 11px; }
+.wallet-genz.bento .wb-balance-art .wallet-genz-art { width: 100%; max-width: calc((100% - 44px) * 999); height: auto; aspect-ratio: 88 / 68; transform: rotate(-4deg); }
 .wallet-genz.bento .wb-pair { position: relative; display: flex; align-items: center; align-self: stretch; margin-top: 8px; }
 .wallet-genz.bento .wb-pair > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 46px; border: 1.5px solid var(--bt-ink); border-radius: var(--bt-pill); background: var(--bt-surface); color: var(--bt-ink); font-size: .875rem; font-weight: 700; }
 .wallet-genz.bento .wb-pair-knot { z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; margin: 0 -6px; border-radius: 50%; background: var(--bt-ink); color: var(--bt-surface); }
@@ -67,10 +70,10 @@
 }
 @keyframes wb-grow { from { transform: scaleY(.12); opacity: 0; } }
 
-/* Nút ẩn/hiện số tiền nằm ngay sau số tiền; ảnh ví giữ vị trí ban đầu. */
+/* Nút ẩn/hiện số tiền nằm ngay sau số tiền; ảnh ví ở góc trên phải. */
 .wallet-genz.bento .wb-top > .wb-balance { margin-top: 0; }
-.wallet-genz.bento .wb-amount-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: calc(100% - 92px); min-width: 0; }
-.wallet-genz.bento .wb-amount-row > .wb-amount { max-width: calc(100% - 44px); }
+.wallet-genz.bento .wb-amount-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-width: 0; }
+.wallet-genz.bento .wb-amount-row > .wb-amount { flex: none; max-width: calc(100% - 48px); }
 .wallet-genz.bento .wb-eye { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 1px solid var(--bt-line); border-radius: 50%; background: var(--bt-surface-2); color: var(--bt-muted); cursor: pointer; }
 .wallet-genz.bento .wb-eye[aria-pressed="true"] { background: var(--bt-ink); border-color: var(--bt-ink); color: var(--bt-surface); }
 .wallet-genz.bento .wb-eye:focus-visible { outline: 2px solid var(--bt-ink); outline-offset: 2px; }
