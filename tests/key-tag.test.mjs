@@ -1,0 +1,54 @@
+// Thẻ chìa khoá ở trang Đăng nhập: chuyển động rơi, đung đưa, kéo, xoay (thuần toán) và phần in tên lên mặt thẻ.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createKeyTagMotion } from '../lib/key-tag-motion.mjs';
+import { FACE_WIDTH, paintBack, paintFace } from '../lib/key-tag-3d.mjs';
+
+/** Chạy tới khi đứng yên. Trả về thời gian và mọi vị trí đã qua. */
+function settle(motion, { fps = 60, most = 30 } = {}) { const path = []; let time = 0, more = true; while (more && time < most) { more = motion.step(1 / fps); time += 1 / fps; path.push(motion.pose()); } assert.equal(more, false, 'thẻ phải dừng hẳn'); return { time, path }; }
+const crossings = values => values.reduce((count, value, i) => i && Math.sign(value) !== Math.sign(values[i - 1]) && value ? count + 1 : count, 0);
+const REST = { drop: 0, swing: 0, tag: 0, key: 0, pitch: 0, yaw: 0, keyYaw: 0 };
+const pull = (motion, dx, dy, time) => { motion.grab(); const count = Math.round(time * 60); for (let i = 1; i <= count; i++) { motion.drag(dx * i / count, dy * i / count); motion.step(1 / 60); } };
+
+test('mở trang: thẻ rơi từ trên mép màn hình, nảy nhẹ, đung đưa hai bên rồi dừng đúng chỗ', () => {
+  const motion = createKeyTagMotion(); assert.equal(motion.step(1), false, 'chưa rơi thì đứng yên'); motion.drop(); assert.ok(motion.pose().drop < -300 && motion.awake);
+  const { time, path } = settle(motion), landing = path.findIndex(pose => pose.drop >= 0) / 60;
+  assert.ok(landing > .3 && landing < .7, `chạm dây sau ${landing.toFixed(2)} giây`); assert.ok(time > 3 && time < 11, `đứng yên sau ${time.toFixed(1)} giây`);
+  assert.ok(Math.max(...path.map(pose => pose.drop)) < 30, 'dây không giãn quá'); assert.ok(crossings(path.slice(20).map(pose => pose.drop)) >= 2, 'có nảy');
+  const swing = path.map(pose => pose.swing); assert.ok(crossings(swing) >= 4, 'lắc qua lắc lại'); assert.ok(Math.max(...swing) > .1 && Math.max(...swing.map(Math.abs)) < .4, 'lắc vừa phải');
+  assert.deepEqual(motion.pose(), REST); assert.equal(motion.awake, false); assert.equal(motion.step(1 / 60), false);
+});
+
+test('kéo thì thẻ đi theo tay trong giới hạn; vuốt mạnh thì quay nhiều vòng rồi luôn trở về mặt trước', () => {
+  const motion = createKeyTagMotion(); pull(motion, -120, 0, .5); let pose = motion.pose(); assert.ok(pose.swing < -.25 && pose.yaw < -1, JSON.stringify(pose)); assert.ok(motion.held); motion.release(); assert.equal(motion.held, false); settle(motion); assert.deepEqual(motion.pose(), REST);
+  motion.grab(); for (let i = 0; i < 120; i++) { motion.drag(-4000, 4000); motion.step(1 / 60); } pose = motion.pose(); assert.ok(Math.abs(pose.swing) <= .63 && pose.drop <= 31 && Math.abs(pose.pitch) <= .43, 'kéo quá xa vẫn có giới hạn'); motion.release(); settle(motion); assert.deepEqual(motion.pose(), REST);
+  pull(motion, 170, 0, .1); motion.release(); const { path } = settle(motion); assert.ok(Math.max(...path.map(item => Math.abs(item.yaw))) > Math.PI * 2, 'vuốt mạnh quay được hơn một vòng'); assert.ok(Math.max(...path.map(item => item.swing)) < .45, 'lắc sang phải không khuất khỏi màn hình');
+  pull(motion, -220, 0, .12); motion.release(); assert.ok(Math.max(...settle(motion).path.map(item => Math.abs(item.swing))) < .75, 'vuốt mạnh mấy cũng không hất thẻ lên quá cao'); assert.deepEqual(motion.pose(), REST);
+  motion.poke(1); motion.step(.15); assert.ok(motion.pose().swing > .05); settle(motion); motion.drag(50, 50); assert.equal(motion.awake, false, 'chưa cầm thì kéo không có tác dụng');
+});
+
+test('đang rơi vẫn bắt được thẻ; máy chậm, máy nhanh hay tạm dừng lâu đều không làm thẻ văng đi', () => {
+  const motion = createKeyTagMotion(); motion.drop(); for (let i = 0; i < 18; i++) motion.step(1 / 60); motion.grab(); for (let i = 0; i < 30; i++) motion.step(1 / 60); assert.ok(Math.abs(motion.pose().drop) < 25, 'giữ tay thì thẻ ở lại chỗ cầm'); motion.release(); settle(motion);
+  const after = fps => { const item = createKeyTagMotion(); item.drop(); for (let i = 0; i < fps; i++) item.step(1 / fps); return item.pose(); }, slow = after(30), fast = after(120); for (const part of ['swing', 'yaw', 'pitch']) assert.ok(Math.abs(slow[part] - fast[part]) < .06, part);
+  motion.drop(); motion.step(60); motion.step(-5); assert.ok(Object.values(motion.pose()).every(value => Number.isFinite(value) && Math.abs(value) < 400));
+});
+
+test('Giảm chuyển động: thẻ không tự rơi hay đung đưa, kéo vẫn theo tay, thả ra về thẳng chỗ cũ', () => {
+  const motion = createKeyTagMotion({ calm: true }); motion.drop(); assert.deepEqual(motion.pose(), REST); motion.poke(1); assert.equal(motion.awake, false);
+  pull(motion, -120, 40, .5); const pose = motion.pose(); assert.ok(pose.swing < -.25 && pose.yaw < -1 && pose.drop > 5); motion.release(); const { time, path } = settle(motion);
+  assert.ok(time < 2, `về chỗ sau ${time.toFixed(1)} giây`); for (const part of ['swing', 'drop', 'pitch']) assert.ok(crossings(path.map(item => Math.abs(item[part]) < .004 ? 0 : item[part])) === 0, part + ' không lắc qua lại'); assert.deepEqual(motion.pose(), REST);
+});
+
+/** Bút vẽ giả: ghi lại những gì được viết lên mặt thẻ. */
+function pen() {
+  const words = [], pictures = []; let font = '';
+  const context = new Proxy({ measureText: value => ({ width: value.length * parseFloat(font.match(/([\d.]+)px/)[1]) * .56 }), fillText: (value, x, y) => words.push({ value, font, x, y }), drawImage: (...args) => pictures.push(args), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (target, name) => name === 'font' ? font : name in target ? target[name] : () => {}, set: (target, name, value) => { if (name === 'font') font = value; return true; }, has: () => false });
+  return { context, words, pictures };
+}
+test('mặt thẻ là hình in phẳng: ảnh Cò Vàng trong ô tròn, tên ở dưới; tên dài tự nhỏ lại rồi mới rút gọn', () => {
+  const print = name => { const { context, words, pictures } = pen(); paintFace(context, { badge: 'co-vang', name, family: 'Geist' }); assert.equal(words.length, 1); assert.equal(pictures.length, 1); assert.equal(pictures[0][0], 'co-vang'); return { ...words[0], size: parseFloat(words[0].font.match(/([\d.]+)px/)[1]) * 106 / FACE_WIDTH }; };
+  const brand = print('Minh An'), long = print('Phương Thảo'), huge = print('Alexandrina Montgomery');
+  assert.equal(brand.value, 'Minh An'); assert.match(brand.font, /^740 [\d.]+px Geist$/); assert.ok(Math.abs(brand.size - 17.6) < .01); assert.equal(brand.x, FACE_WIDTH / 2);
+  assert.equal(long.value, 'Phương Thảo'); assert.ok(long.size < brand.size && long.size >= 12.4); assert.match(huge.value, /^Alexand\S*…$/); assert.ok(huge.size >= 12.4);
+  const { context, words } = pen(); paintBack(context, { family: 'Geist' }); assert.deepEqual(words.map(word => word.value), ['Không gian', 'của riêng bạn']);
+});

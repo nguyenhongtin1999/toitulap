@@ -6,6 +6,7 @@ import { MembershipPlans } from './membership-plans';
 import {useSystemBack} from './use-system-back';
 import { appStorage, readGuestRecords } from '../lib/app-storage';
 import {AvatarPhoto} from './avatar-photo';
+import { KeyTag } from './key-tag';
 import { nativeGoogleAvailable, nativePlatform } from '../lib/native-session';
 import { loginGoogle, loginEmail, registerEmail, sendVerification, refreshVerifiedUser, resetEmailPassword, requestPhoneCode, confirmPhoneCode, clearPhoneChallenge, authErrorMessage, normalizePhone } from '../lib/firebase-client';
 import { SESSION_REVOKED_MESSAGE } from '../lib/account-sessions.mjs';
@@ -14,15 +15,6 @@ function GoogleMark() {
   return <svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.03 46.98 31.89 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.78-4.59l-7.97-6.19A23.86 23.86 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>;
 }
 const providerLabel = (provider?: string) => provider === 'google.com' ? 'Google' : provider === 'phone' ? 'Số điện thoại' : 'Email và mật khẩu';
-// Đầu trang Đăng nhập (mẫu 377): thẻ chìa khoá dựng từ mô hình 3D, treo từ mép trên. Chỉ để trang trí nên trình đọc màn hình bỏ qua.
-// Bước đặt tên truyền thêm name: mảng nhãn trống che chữ "Tôi Tự Lập" trong ảnh để tên đang gõ nằm đúng trên mặt thẻ.
-function HouseKey({ name }: { name?: string }) {
-  const [ready, setReady] = useState(false);
-  return <div className={`key-set${ready?' is-ready':''}`} aria-hidden="true"><div className="key-swing">
-    <img className="key-art" src="/account-art/key-tag-v1.webp" alt="" width={172} height={296} draggable={false} ref={image=>{ if(image?.complete)setReady(true); }} onLoad={()=>setReady(true)}/>
-    {name!==undefined&&<><img className={`key-blank${name?' is-on':''}`} src="/account-art/key-tag-blank-v1.webp" alt="" width={76} height={42} draggable={false}/>{name&&<b className={name.length>10?'is-long':undefined}>{name}</b>}</>}
-  </div></div>;
-}
 // Trang Tài khoản (mẫu 377): ảnh tròn viền trắng nằm giữa, trên mép tấm trắng. Chưa có ảnh thì hiện hai chữ cái của tên.
 function MemberPhoto({ avatar, name }: { avatar: string; name: string }) {
   const initials = name.trim().split(/\s+/).slice(-2).map(word => word[0] || '').join('').toLocaleUpperCase('vi-VN');
@@ -133,7 +125,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   }}>
     <div ref={scroll} className="account-panel-scroll">
       {a.isMember?<header className="brand-hero is-member">{topbar('Tài khoản')}</header>
-        :<header className="brand-hero">{topbar('Tôi Tự Lập')}<HouseKey name={tagName}/><h1 id="account-title">{heroTitle}</h1></header>}
+        :<header className="brand-hero">{topbar('Tôi Tự Lập')}<KeyTag name={tagName}/><h1 id="account-title">{heroTitle}</h1></header>}
       <div className={`account-surface ${a.isMember?'is-member':tabbed&&!a.connectionError?'':'is-plain'}`}>
         {a.isMember&&<MemberPhoto avatar={a.appearance.avatar} name={memberName}/>}
         {a.connectionError&&<div className="account-inline-alert" role="alert"><Info size={18}/><div><p>{a.connectionError}</p>{a.connectionError!==SESSION_REVOKED_MESSAGE&&<button disabled={busy} onClick={()=>void run(a.retrySession)}><RefreshCw size={15}/>Kết nối lại</button>}</div></div>}
