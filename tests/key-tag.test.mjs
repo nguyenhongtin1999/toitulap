@@ -60,7 +60,7 @@ test('mặt thẻ là hình in phẳng: mặt cười vừa khít ô tròn viề
   assert.equal(brand.value, 'Minh An'); assert.match(brand.font, /^740 [\d.]+px Geist$/); assert.ok(Math.abs(brand.size - 17.6) < .01); assert.ok(Math.abs(brand.x - FACE_WIDTH / 2) < .01);
   assert.equal(long.value, 'Phương Thảo'); assert.ok(long.size < brand.size && long.size > 12.39); assert.match(huge.value, /^Alexand\S*…$/); assert.ok(huge.size > 12.39);
   // Viền trắng và nền kem của ô tròn luôn có; hình chỉ in khi đã mở xong, tâm và bề rộng trùng với ô tròn.
-  const person = {}, face = pen(), early = pen(); paintFace(early.context, { name: 'Thành Viên', family: 'Geist', person: null }); assert.equal(early.pictures.length, 0); paintFace(face.context, { name: 'Thành Viên', family: 'Geist', person });
+  const person = {}, face = pen(), early = pen(); paintFace(early.context, { name: 'Thành viên', family: 'Geist', person: null }); assert.equal(early.pictures.length, 0); paintFace(face.context, { name: 'Thành viên', family: 'Geist', person });
   for (const { colours } of [face, early]) assert.ok(colours.includes('#fffdf4') && colours.includes('#ffeca0')); assert.equal(face.pictures.length, 1);
   const [image, x, y, w, h] = face.pictures[0], disc = face.arcs.at(-1); assert.equal(image, person); for (const [value, wanted] of [[x + w / 2, disc[0]], [y + h / 2, disc[1]], [w, disc[2] * 2], [h, disc[2] * 2]]) assert.ok(Math.abs(value - wanted) < .01, `${value} khác ${wanted}`);
   const { context, words } = pen(); paintBack(context, { family: 'Geist' }); assert.deepEqual(words.map(word => word.value), ['Không gian', 'của riêng bạn']);

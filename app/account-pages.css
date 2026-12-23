@@ -1,5 +1,5 @@
 /* Trang Đăng nhập và trang Tài khoản theo mẫu 377 Vàng thương hiệu, vẽ trong components/account-panel.tsx.
-   Đầu trang vàng, tấm trắng bo tròn phủ lên trên. Trang Đăng nhập có bức tường của mẫu 658 (components/hero-wall.tsx) và thẻ treo chìa khoá của mẫu 388 (components/key-tag.tsx);
+   Đầu trang vàng, tấm trắng bo tròn phủ lên trên. Trang Đăng nhập có nền vòng nắng của mẫu 614 và thẻ treo chìa khoá của mẫu 388 (components/key-tag.tsx);
    trang Tài khoản giữ kiểu và màu của ba dòng Hồ sơ, Nội dung đã lưu, Dữ liệu và ô Đăng nhập bằng, Tham gia của mẫu 389.
    Màu của giao diện tối nằm ở cuối tệp. */
 .auth-page { --ap-ink:#15181f; --ap-sub:#565d6b; --ap-line:#e4e8ef; --ap-field:#f7f8fb; --ap-page:#fff; --ap-raise:#fff; --ap-seg:#eff1f5; --ap-seg-on:#fff; --ap-hint:#656d7e; --ap-icon:#737b8c;
@@ -18,22 +18,18 @@
 /* Logo chữ một màu đen, không viền, rộng bằng dòng chữ tên app trước đây. */
 .auth-logo { display:block; width:80px; height:auto; margin:0 auto; color:var(--ap-ink); }
 
-/* Đầu trang. Tấm trắng bắt đầu ở điểm 218: phủ lên 26 điểm cuối, hoặc cao thêm một hàng thẻ khi có hai thẻ Đăng nhập, Đăng ký. */
-.brand-hero { --ap-ink:#15181f; --ap-focus:#3d2f00; position:relative; min-height:244px; padding-bottom:44px; color:var(--ap-ink); }
+/* Đầu trang. Tấm trắng bắt đầu ở điểm 218: phủ lên 26 điểm cuối, hoặc cao thêm một hàng thẻ khi có hai thẻ Đăng nhập, Đăng ký.
+   Nền theo mẫu 614 "Vòng nắng": tám vòng tròn phẳng lan ra từ tâm thẻ chìa khoá, càng gần thẻ càng sáng, mép vòng mềm nửa điểm để không răng cưa.
+   --sun-x, --sun-y là tâm thẻ lúc đứng yên; --sun-k thu nhỏ các vòng cùng với thẻ trên máy hẹp. */
+.brand-hero { --ap-ink:#15181f; --ap-focus:#3d2f00; --sun-x:calc(100% - 96px); --sun-y:120px; --sun-k:1;
+  --sun-0:#fff9df; --sun-1:#ffefa6; --sun-2:#ffe678; --sun-3:#ffde52; --sun-4:#ffd73a; --sun-5:#ffd12a; --sun-6:#ffcb1c; --sun-7:#ffc50f; --sun-8:#ffc008;
+  position:relative; min-height:244px; padding-bottom:44px; color:var(--ap-ink);
+  background:radial-gradient(circle at var(--sun-x) var(--sun-y),var(--sun-0) calc(92px*var(--sun-k)),var(--sun-1) calc(92px*var(--sun-k) + .5px) calc(128px*var(--sun-k)),var(--sun-2) calc(128px*var(--sun-k) + .5px) calc(170px*var(--sun-k)),var(--sun-3) calc(170px*var(--sun-k) + .5px) calc(220px*var(--sun-k)),var(--sun-4) calc(220px*var(--sun-k) + .5px) calc(280px*var(--sun-k)),var(--sun-5) calc(280px*var(--sun-k) + .5px) calc(352px*var(--sun-k)),var(--sun-6) calc(352px*var(--sun-k) + .5px) calc(440px*var(--sun-k)),var(--sun-7) calc(440px*var(--sun-k) + .5px) calc(560px*var(--sun-k)),var(--sun-8) calc(560px*var(--sun-k) + .5px)); }
 .brand-hero.has-tabs { min-height:314px; }
 .brand-hero.is-member { min-height:158px; overflow:hidden; background:linear-gradient(165deg,#ffe25a,#ffd51e 55%,#ffc60d); }
 .brand-hero.is-member::before { position:absolute; right:-46px; top:34px; width:250px; height:250px; border-radius:50%; background:#ffffff38; content:""; }
 .brand-hero h1 { position:relative; z-index:2; max-width:calc(100% - 170px); margin:8px 0 0 24px; font-size:clamp(23px,calc(12.5vw - 20.75px),31px); font-weight:760; line-height:1.15; letter-spacing:-.035em; white-space:pre-line; }
 .hero-note { position:relative; z-index:2; max-width:min(204px,calc(100% - 189px)); margin:7px 0 0 24px; color:#4a3d05; font-size:14.5px; font-weight:500; line-height:1.4; }
-/* Bức tường theo mẫu 658 "Kệ sách và mèo": vòng sáng và tranh neo theo mép trên, kệ nằm sát trên tấm trắng, tất cả bám mép phải cùng với thẻ chìa khoá. */
-.hero-wall { position:absolute; inset:0; overflow:hidden; isolation:isolate; background:linear-gradient(146deg,#ffdd80,#ffd262 36%,#ffbe3a 83%); pointer-events:none; }
-.hero-wall>svg { position:absolute; top:0; right:0; }
-/* Máy hẹp thì khoảng giữa chữ và thẻ hẹp lại: sách và mèo thu nhỏ dần, nép vào thẻ để không chạm tiêu đề phụ. Từ 374 điểm trở xuống cả bức tường nhỏ đi cùng với thẻ. */
-.hero-frames { transform-origin:414px 0; }
-.hero-shelf { transform-origin:414px 210px; }
-.hero-nook { transform-origin:256px 210px; }
-@media(max-width:399px) { .hero-nook { transform:translate(3px,0) scale(.92); } }
-@media(max-width:389px) { .hero-nook { transform:scale(.84); } }
 /* Thẻ chìa khoá. Ô vẽ 3D trong suốt phủ đầu trang và một phần tấm trắng, nên thẻ kéo xuống vẫn nằm trên cùng; chỉ riêng thẻ và chìa nhận ngón tay.
    key-hook là chỗ của tâm khoen, key-tag.tsx đọc vị trí này để đặt mô hình. */
 .key-stage { --key-scale:1; position:absolute; z-index:3; top:0; right:0; width:100%; height:330px; overflow:hidden; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
@@ -190,9 +186,9 @@
 @media(hover:hover) { .account-settings-group>button:hover { background:var(--ap-field); } .auth-google:not(:disabled):hover,.auth-page .account-secondary:not(:disabled):hover { background:var(--ap-field); } }
 .auth-google:not(:disabled):active,.auth-page .account-secondary:not(:disabled):active,.account-settings-group>button:active { background:var(--ap-field); }
 
-@media(max-width:600px) { .brand-hero { min-height:calc(244px + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top); } .brand-hero.has-tabs { min-height:calc(314px + env(safe-area-inset-top,0px)); } .brand-hero.is-member { min-height:calc(158px + env(safe-area-inset-top,0px)); } .hero-wall>svg { top:env(safe-area-inset-top,0px); } .brand-hero.is-member::before { top:calc(34px + env(safe-area-inset-top,0px)); } .key-stage { height:calc(330px + env(safe-area-inset-top,0px)); } .key-hook { top:calc(50px + env(safe-area-inset-top,0px)); } .key-still { top:calc(env(safe-area-inset-top,0px) - 74px); } .account-panel input { scroll-margin:25px 0 120px; } }
-@media(max-width:374px) { :is(.hero-frames,.hero-shelf,.hero-nook) { transform:scale(.89); } .hero-nook { transform-origin:414px 210px; } .key-stage { --key-scale:.89; } .key-hook { top:calc(44.5px + env(safe-area-inset-top,0px)); right:78.9px; } .key-still { transform:scale(.89); } .brand-hero h1 { max-width:calc(100% - 152px); margin-left:20px; } .hero-note { max-width:calc(100% - 164px); margin-left:20px; font-size:14px; } .account-surface { padding-left:18px; padding-right:18px; } .account-surface.is-member { padding-left:14px; padding-right:14px; } }
-@media(max-width:345px) { .hero-nook { transform:scale(.8); } .brand-hero h1 { font-size:22px; } .hero-note { font-size:13.5px; } .auth-tabs button { grid-template-columns:36px auto; column-gap:8px; } .auth-tabs button>span { width:36px; height:36px; border-radius:12px; } .member-actions { grid-template-columns:1fr; } }
+@media(max-width:600px) { .brand-hero { min-height:calc(244px + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top); } .brand-hero.has-tabs { min-height:calc(314px + env(safe-area-inset-top,0px)); } .brand-hero.is-member { min-height:calc(158px + env(safe-area-inset-top,0px)); } .brand-hero { --sun-y:calc(120px + env(safe-area-inset-top,0px)); } .brand-hero.is-member::before { top:calc(34px + env(safe-area-inset-top,0px)); } .key-stage { height:calc(330px + env(safe-area-inset-top,0px)); } .key-hook { top:calc(50px + env(safe-area-inset-top,0px)); } .key-still { top:calc(env(safe-area-inset-top,0px) - 74px); } .account-panel input { scroll-margin:25px 0 120px; } }
+@media(max-width:374px) { .brand-hero { --sun-x:calc(100% - 85.5px); --sun-y:calc(106.8px + env(safe-area-inset-top,0px)); --sun-k:.89; } .key-stage { --key-scale:.89; } .key-hook { top:calc(44.5px + env(safe-area-inset-top,0px)); right:78.9px; } .key-still { transform:scale(.89); } .brand-hero h1 { max-width:calc(100% - 152px); margin-left:20px; } .hero-note { max-width:calc(100% - 164px); margin-left:20px; font-size:14px; } .account-surface { padding-left:18px; padding-right:18px; } .account-surface.is-member { padding-left:14px; padding-right:14px; } }
+@media(max-width:345px) { .brand-hero h1 { font-size:22px; } .hero-note { font-size:13.5px; } .auth-tabs button { grid-template-columns:36px auto; column-gap:8px; } .auth-tabs button>span { width:36px; height:36px; border-radius:12px; } .member-actions { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .key-swing.is-ready,.auth-spinner { animation:none; } .auth-input-wrap,.auth-tabs>i,.auth-tabs button,.auth-tabs button>span,.auth-tabs button>span::before,.account-surface.has-tabs { transition:none; } }
 html[data-reduce-motion="true"] :is(.key-swing.is-ready,.auth-spinner) { animation:none; }
 html[data-reduce-motion="true"] :is(.auth-tabs>i,.auth-tabs button,.auth-tabs button>span,.account-surface.has-tabs),html[data-reduce-motion="true"] .auth-tabs button>span::before { transition:none; }
@@ -202,8 +198,8 @@ html[data-reduce-motion="true"] :is(.auth-tabs>i,.auth-tabs button,.auth-tabs bu
   --ap-rule:#ffffff52; --ap-focus:#ffd34d; --ap-glow:#ffd34d33; --ap-red:#ffa0a6; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-page input::placeholder { color:var(--ap-hint); }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .brand-hero.is-member { background:linear-gradient(165deg,#f7d140,#edbe14 55%,#dda902); }
-/* Cả bức tường dịu xuống cùng một mức, thẻ chìa khoá và chữ thì giữ nguyên. */
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .hero-wall::after { position:absolute; inset:0; background:#f1dfb4; mix-blend-mode:multiply; content:""; }
+/* Các vòng nắng cùng dịu xuống một mức, thẻ chìa khoá và chữ thì giữ nguyên. */
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .brand-hero { --sun-0:#f1da9d; --sun-1:#f1d175; --sun-2:#f1c955; --sun-3:#f1c23a; --sun-4:#f1bc29; --sun-5:#f1b71e; --sun-6:#f1b214; --sun-7:#f1ac0b; --sun-8:#f1a806; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-tabs button>span { background:#fff8dd; color:#6f4f00; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-tabs button>span::before { background:linear-gradient(180deg,#ffe46a,#ffcb14); box-shadow:inset 0 1px 0 #ffffff90; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-tabs button[aria-pressed=true]>span { background:#ffd83c; color:#2f2403; box-shadow:0 5px 12px -3px #00000080; }

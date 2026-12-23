@@ -10,7 +10,7 @@ import { buildKeyTag } from '../lib/key-tag-shape.mjs';
 
 type Drawing = ReturnType<typeof createKeyTag3D>;
 type Hold = { id: number; x: number; y: number; moved: boolean; at: number };
-const LABEL = 'Thành Viên', REACH = 160;
+const LABEL = 'Thành viên', REACH = 160;
 const wantsCalm = () => document.documentElement.dataset.reduceMotion === 'true' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /* Hình mặt cười nằm sẵn trong mã nên mở ra là có. Hỏng thì ô tròn giữ nền kem, thẻ vẫn rơi. */
@@ -22,11 +22,11 @@ export function preloadKeyTag() { const idle = window.requestIdleCallback ?? ((w
 export function KeyTagStill({ name }: { name?: string }) {
   const [ready, setReady] = useState(false);
   return <div className={`key-swing${ready ? ' is-ready' : ''}`}>
-    <img className="key-art" src="/account-art/key-tag-v4.webp" alt="" width={169} height={296} draggable={false} ref={image => { if (image?.complete) setReady(true); }} onLoad={() => setReady(true)}/>
+    <img className="key-art" src="/account-art/key-tag-v5.webp" alt="" width={169} height={296} draggable={false} ref={image => { if (image?.complete) setReady(true); }} onLoad={() => setReady(true)}/>
     {name && <><img className="key-blank" src="/account-art/key-tag-blank-v3.webp" alt="" width={76} height={42} draggable={false}/><b className={name.length > 10 ? 'is-long' : undefined}>{name}</b></>}
   </div>;
 }
-/** name: bước đặt tên truyền tên đang gõ để in lên thẻ. Bỏ trống thì thẻ ghi "Thành Viên".
+/** name: bước đặt tên truyền tên đang gõ để in lên thẻ. Bỏ trống thì thẻ ghi "Thành viên".
  *  side: bên đang chọn của hai thẻ Đăng nhập, Đăng ký, để bóng của thẻ chìa khoá không lem lên phần nhô màu trắng. */
 export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' }) {
   const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), hook = useRef<HTMLElement>(null), grip = useRef<HTMLDivElement>(null);

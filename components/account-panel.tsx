@@ -7,7 +7,6 @@ import {useSystemBack} from './use-system-back';
 import { appStorage, readGuestRecords } from '../lib/app-storage';
 import {AvatarPhoto} from './avatar-photo';
 import { BrandWordmark } from './brand-wordmark';
-import { HeroWall } from './hero-wall';
 import { KeyTag } from './key-tag';
 import { nativeGoogleAvailable, nativePlatform } from '../lib/native-session';
 import { loginGoogle, loginEmail, registerEmail, sendVerification, refreshVerifiedUser, resetEmailPassword, requestPhoneCode, confirmPhoneCode, clearPhoneChallenge, authErrorMessage, normalizePhone } from '../lib/firebase-client';
@@ -132,7 +131,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   }}>
     <div ref={scroll} className="account-panel-scroll">
       {a.isMember?<header className="brand-hero is-member">{topbar('Tài khoản')}</header>
-        :<header className={`brand-hero${tabbed?' has-tabs':''}`}><HeroWall/>{topbar(<BrandWordmark className="auth-logo"/>)}<KeyTag name={tagName} side={tabbed?registering?'right':'left':undefined}/><h1 id="account-title">{heroTitle}</h1><p className="hero-note">{heroNote}</p></header>}
+        :<header className={`brand-hero${tabbed?' has-tabs':''}`}>{topbar(<BrandWordmark className="auth-logo"/>)}<KeyTag name={tagName} side={tabbed?registering?'right':'left':undefined}/><h1 id="account-title">{heroTitle}</h1><p className="hero-note">{heroNote}</p></header>}
       <div className={`account-surface ${a.isMember?'is-member':tabbed?registering?'has-tabs is-right':'has-tabs':'is-plain'}`}>
         {a.isMember&&<MemberPhoto avatar={a.appearance.avatar} name={memberName}/>}
         {a.connectionError&&<div className="account-inline-alert" role="alert"><Info size={18}/><div><p>{a.connectionError}</p>{a.connectionError!==SESSION_REVOKED_MESSAGE&&<button disabled={busy} onClick={()=>void run(a.retrySession)}><RefreshCw size={15}/>Kết nối lại</button>}</div></div>}
