@@ -59,10 +59,8 @@ test('chữ đọc rõ ở cả hai giao diện: trên hình, trên tấm trắn
   }
   const base = rule('.ap', postcss.parse(read('app/auth-page-designs.css')));
   for (const [theme, token] of [['sáng', { ...base, ...day }], ['tối', { ...base, ...night }], ['nền đậm', { ...night, ...white }]]) {
-    for (const [text, paper] of [['--ap-ink', '--aab-page'], ['--ap-sub', '--aab-page'], ['--ap-sub', '--aab-raise'], ['--aab-red', '--aab-raise'], ['--ap-ink', '--aab-facts'], ['--aab-facts-ink', '--aab-facts'], ...['chip', 'ok'].map(name => [`--aab-${name}-ink`, `--aab-${name}`])]) assert.ok(ratio(token[text], token[paper]) >= 4.5, `${theme}: ${text} trên ${paper} = ${ratio(token[text], token[paper]).toFixed(2)}`);
+    for (const [text, paper] of [['--ap-ink', '--aab-page'], ['--ap-sub', '--aab-page'], ['--ap-sub', '--aab-raise'], ['--aab-red', '--aab-raise'], ['--ap-ink', '--aab-facts'], ['--aab-facts-ink', '--aab-facts'], ...['gold', 'pink', 'sky', 'chip', 'ok'].map(name => [`--aab-${name}-ink`, `--aab-${name}`])]) assert.ok(ratio(token[text], token[paper]) >= 4.5, `${theme}: ${text} trên ${paper} = ${ratio(token[text], token[paper]).toFixed(2)}`);
   }
-  // Ba ô biểu tượng: ban ngày nền nhạt một màu, giao diện tối chuyển màu tươi. Nét luôn rõ hơn mức 3:1 dành cho hình.
-  for (const token of [day, night]) for (const name of ['gold', 'pink', 'sky']) for (const paper of token['--aab-' + name].match(/#[0-9a-f]{6}/g)) assert.ok(ratio(token[`--aab-${name}-ink`], paper) >= (paper === token['--aab-' + name] ? 4.5 : 2.6), `${name} trên ${paper}`);
   // Hai bộ chọn mạnh bằng nhau nên phần nền đậm phải đứng sau giao diện tối.
   const css = read('app/account-backdrops.css'); assert.ok(css.indexOf('.ap.aab[data-ink=white] {') > css.indexOf('.ap.aab[data-theme=dark] {'));
 });

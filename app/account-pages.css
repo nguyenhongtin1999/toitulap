@@ -220,11 +220,10 @@ html[data-reduce-motion="true"] :is(.auth-tabs>i,.auth-tabs button,.auth-tabs bu
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-tabs button[aria-pressed=true]>span { background:#ffd83c; color:#2f2403; box-shadow:none; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-page .account-primary { box-shadow:inset 0 1px 0 #ffffff80,0 6px 18px #ffbe0024; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.auth-contact>span,.member-chip.is-basic) { background:#362d10; color:#ffdf85; }
-/* Ba ô biểu tượng tô màu tươi, nét trắng hoặc nâu đậm như biểu tượng ở Màn hình chính, nên nổi rõ trên nền tối. */
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group>button>span { box-shadow:inset 0 1px 0 #ffffff4d; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-sun { background:linear-gradient(180deg,#ffe46a,#ffcb14); color:#2f2403; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-pink { background:linear-gradient(180deg,#f86eaa,#d9377d); color:#fff; }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-sky { background:linear-gradient(180deg,#659fff,#3069e4); color:#fff; }
+/* Ba ô biểu tượng: nền trầm cùng tông, nét sáng như mẫu 764, chỉ sáng hơn mẫu một chút. */
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-sun { background:#55400c; color:#ffe388; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-pink { background:#592a43; color:#ffbcd9; }
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .account-settings-group .is-sky { background:#244072; color:#b6d3ff; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.auth-contact.is-verified>span,.member-chip.is-ok) { background:#143526; color:#93e2b6; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-chip.is-admin { background:#ffd51e; color:#241b00; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .member-chip.is-wait { background:#4a3a18; color:#ffdf9c; }

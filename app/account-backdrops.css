@@ -40,10 +40,9 @@
 
 /* Giao diện tối: hình nhân thêm một màu cho dịu, chữ trên hình giữ nguyên. */
 .ap.aab[data-theme=dark] { --ap-ink:#f3f5fb; --ap-sub:#aab5d1; --ap-line:#273253; --aab-page:#131a31; --aab-raise:#1b2442; --aab-icon:#919ec0; --aab-red:#ff9da3;
-  --aab-gold:linear-gradient(180deg,#ffe46a,#ffcb14); --aab-gold-ink:#2f2403; --aab-pink:linear-gradient(180deg,#f86eaa,#d9377d); --aab-pink-ink:#fff; --aab-sky:linear-gradient(180deg,#659fff,#3069e4); --aab-sky-ink:#fff; --aab-chip:#362d10; --aab-chip-ink:#ffdf85; --aab-ok:#143526; --aab-ok-ink:#93e2b6;
+  --aab-gold:#55400c; --aab-gold-ink:#ffe388; --aab-pink:#592a43; --aab-pink-ink:#ffbcd9; --aab-sky:#244072; --aab-sky-ink:#b6d3ff; --aab-chip:#362d10; --aab-chip-ink:#ffdf85; --aab-ok:#143526; --aab-ok-ink:#93e2b6;
   --aab-facts:#192138; --aab-facts-line:#303c60; --aab-facts-ink:#bcc7e2; color-scheme:dark; }
 .ap.aab[data-theme=dark] .aab-hero { background-blend-mode:multiply,normal; }
-.ap.aab[data-theme=dark] .ap-tile { box-shadow:inset 0 1px 0 #ffffff4d; }
 .ap.aab[data-theme=dark] .aab-facts { box-shadow:inset 0 0 0 1px var(--aab-facts-line); }
 .ap.aab[data-theme=dark] .ap-chip-admin { background:#ffd51e; color:#241b00; }
 .ap.aab[data-theme=dark] .aab-tail { stroke:#674d7b; }
