@@ -23,7 +23,8 @@ import {EXPLORE_EDITORIAL,EXPLORE_VIDEOS,EXPLORE_PODCASTS} from '../content/expl
 import {budgetText} from './wallet-budget.mjs';
 import {WALLET_GUIDES} from '../content/wallet-guides';
 import {paperNoteText} from './paper-note.mjs';
-import {dossierProgress} from './papers-os.mjs';
+import {currentPaperLines,dossierProgress} from './papers-os.mjs';
+import {localDay} from './task-board';
 import {coachThreadTitle} from './coach-history.mjs';
 
 import {DEFAULT_LAUNDRY_EDITORIAL, LAUNDRY_EDITORIAL_SOURCE, parseLaundryEditorialEntry, type LaundryEditorialEntry} from './laundry-editorial.ts';
@@ -60,7 +61,7 @@ export const COLLECTION_NATIVE_LIBRARY:CollectionNativeRecord[]=[
   ...LAUNDRY_STAINS.map(g=>make('laundry-guide',g.id,g.title,lines(g.hint,g.steps,g.avoid,g.stop,sources(LAUNDRY_SOURCES,g.sources)),{library:true})),
   ...INCIDENTS.map(g=>make('incident-guide',g.id,g.title,lines(g.first,g.steps,g.avoid),{library:true})),
   ...PAPER_FORMS.map(g=>make('paper-form',g.id,g.title,lines(g.note,g.use,g.caution),{library:true,view:'forms'})),
-  ...PAPER_GUIDES.map(g=>make('paper-guide',g.id,g.title,lines(g.note,g.steps),{library:true,view:'learn'})),
+  ...currentPaperLines(PAPER_GUIDES,localDay()).map(g=>make('paper-guide',g.id,g.title,lines(g.note,g.steps,(g.sources||[]).map(s=>s.label+' · '+s.url)),{library:true,view:'learn'})),
   ...EXPLORE_EDITORIAL.map(g=>make('editorial',g.id,g.title,lines(g.intro,g.steps),{library:true,image:g.image})),
   ...EXPLORE_VIDEOS.map(g=>make('media',g.id,g.title,lines(g.creator,g.description,'Nguồn: '+g.source),{library:true,image:g.image,url:g.source})),
   ...EXPLORE_PODCASTS.map(g=>make('media',g.id,g.episode,lines(g.name,g.creator,g.description,'Nguồn: '+g.source),{library:true,image:g.image,url:g.source})),
