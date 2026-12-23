@@ -158,7 +158,9 @@ test('thẻ chìa khoá nằm trên cùng nhưng chỉ thẻ và chìa nhận ng
   const stage = rule('.key-stage'), grip = rule('.key-grip>i'); assert.equal(stage['pointer-events'], 'none'); assert.equal(stage.overflow, 'hidden');
   assert.ok(+stage['z-index'] > +rule('.account-surface')['z-index'] && +stage['z-index'] < +rule('.auth-topbar')['z-index'], 'thẻ đi trước tấm trắng, sau nút quay lại');
   assert.deepEqual([grip['pointer-events'], grip['touch-action'], grip.cursor], ['auto', 'none', 'grab']);
-  assert.equal(rule('.key-swing').visibility, 'hidden'); assert.match(rule('.key-swing.is-ready').animation, /^key-drop 4\.2s both$/);
+  assert.equal(rule('.key-swing').visibility, 'hidden'); assert.match(rule('.key-swing.is-ready').animation, /^key-drop [\d.]+s both$/);
+  // Ảnh dự phòng cũng xuống tới chỗ sau đúng nửa giây như thẻ 3D.
+  let landing = 0; sheet.walkAtRules('keyframes', at => { if (at.params === 'key-drop') landing = parseFloat(at.nodes[1].selector); }); assert.ok(Math.abs(landing / 100 * parseFloat(rule('.key-swing.is-ready').animation.split(' ')[1]) - .5) < .01, 'chạm chỗ sau nửa giây');
   sheet.walkDecls(/^animation/, decl => { if (/infinite/.test(decl.value)) assert.equal(decl.parent.selector, '.auth-spinner'); });
   assert.match(css, /@media\(prefers-reduced-motion:reduce\) \{ \.key-swing\.is-ready,\.auth-spinner \{ animation:none; \} \.auth-input-wrap,\.auth-tabs>i,\.auth-tabs button,\.account-surface\.has-tabs \{ transition:none; \} \}/);
   assert.match(css, /html\[data-reduce-motion="true"\] :is\(\.auth-tabs>i,\.auth-tabs button,\.account-surface\.has-tabs\) \{ transition:none; \}/);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createKeyTag3D } from '../lib/key-tag-3d.mjs';
-import { createKeyTagMotion } from '../lib/key-tag-motion.mjs';
+import { FALL_TIME, createKeyTagMotion } from '../lib/key-tag-motion.mjs';
 import { BLADE, BRIGHT, FACE, FACE_WIDTH, HALF_HEIGHT, HALF_WIDTH, PLATE, REAR, buildKeyTag, paintBack, paintFace } from '../lib/key-tag-shape.mjs';
 
 /** Chạy tới khi đứng yên. Trả về thời gian và mọi vị trí đã qua. */
@@ -12,16 +12,19 @@ const crossings = values => values.reduce((count, value, i) => i && Math.sign(va
 const REST = { drop: 0, swing: 0, tag: 0, key: 0, pitch: 0, yaw: 0, keyYaw: 0 };
 const pull = (motion, dx, dy, time) => { motion.grab(); const count = Math.round(time * 60); for (let i = 1; i <= count; i++) { motion.drag(dx * i / count, dy * i / count); motion.step(1 / 60); } };
 
-test('mở trang: thẻ rơi nhẹ từ trên mép màn hình, nảy khẽ, đung đưa hai bên rồi dừng đúng chỗ', () => {
+test('mở trang: thẻ rơi đúng nửa giây từ trên mép màn hình, nảy khẽ, đung đưa hai bên rồi dừng đúng chỗ', () => {
   const motion = createKeyTagMotion(); assert.equal(motion.step(1), false, 'chưa rơi thì đứng yên'); motion.drop(); assert.ok(motion.pose().drop < -300 && motion.awake);
   const { time, path } = settle(motion), landing = path.findIndex(pose => pose.drop >= 0) / 60;
-  const speed = Math.max(...path.slice(1).map((pose, i) => (pose.drop - path[i].drop) * 60)); assert.ok(speed < 300, `rơi đều tay, nhanh nhất ${speed.toFixed(0)} điểm mỗi giây`);
-  assert.ok(landing > 1.1 && landing < 1.6, `chạm dây sau ${landing.toFixed(2)} giây`); assert.ok(time > 3 && time < 11, `đứng yên sau ${time.toFixed(1)} giây`);
+  assert.ok(Math.abs(landing - FALL_TIME) < .035, `chạm dây sau ${landing.toFixed(2)} giây`); assert.ok(time > 3 && time < 11, `đứng yên sau ${time.toFixed(1)} giây`);
   assert.ok(Math.max(...path.map(pose => pose.drop)) < 30, 'dây không giãn quá'); assert.ok(crossings(path.slice(20).map(pose => pose.drop)) >= 2, 'có nảy');
   const swing = path.map(pose => pose.swing); assert.ok(crossings(swing) >= 4, 'lắc qua lắc lại'); assert.ok(Math.max(...swing) > .1 && Math.max(...swing.map(Math.abs)) < .4, 'lắc vừa phải');
   assert.deepEqual(motion.pose(), REST); assert.equal(motion.awake, false); assert.equal(motion.step(1 / 60), false);
-  // Trên điện thoại thẻ bắt đầu ngay sát mép màn hình (khoảng -213), nên ló ra liền và xuống tới chỗ trong gần một giây.
-  motion.drop(-213); assert.equal(motion.pose().drop, -213); const { path: short } = settle(motion), near = short.findIndex(pose => pose.drop >= 0) / 60; assert.ok(near > .8 && near < 1.1, `chạm dây sau ${near.toFixed(2)} giây`); assert.ok(Math.abs(Math.max(...short.map(pose => pose.drop)) - Math.max(...path.map(pose => pose.drop))) < 1.5);
+  // Điện thoại thường: thẻ bắt đầu sát mép màn hình (khoảng -213). Có tai thỏ thì xa hơn (khoảng -276). Rơi vẫn đúng nửa giây, tốc độ đều tay chứ không lao xuống.
+  assert.equal(FALL_TIME, .5);
+  for (const from of [-120, -213, -276]) {
+    motion.drop(from); assert.equal(motion.pose().drop, from); let time = 0, before = from, fastest = 0; while (motion.pose().drop < 0) { motion.step(1 / 240); time += 1 / 240; fastest = Math.max(fastest, (motion.pose().drop - before) * 240); before = motion.pose().drop; }
+    assert.ok(Math.abs(time - .5) < .01, `từ ${from}: ${time.toFixed(3)} giây`); assert.ok(fastest < 1.3 * -from / .5, `từ ${from}: nhanh nhất ${fastest.toFixed(0)}`); assert.ok(Math.max(...settle(motion).path.map(pose => pose.drop)) < 26, 'dây chỉ giãn nhẹ'); assert.deepEqual(motion.pose(), REST);
+  }
 });
 
 test('kéo thì thẻ đi theo tay trong giới hạn; vuốt mạnh thì quay nhiều vòng rồi luôn trở về mặt trước', () => {

@@ -38,15 +38,15 @@
    Khung rộng thêm 60 điểm bên trái để thẻ nghiêng sang trái không bị cắt mép. */
 .key-still { position:absolute; top:-74px; right:-11px; width:229px; height:296px; transform-origin:218px 74px; -webkit-mask-image:linear-gradient(#000 calc(100% - 22px),#0000 calc(100% - 10px)); mask-image:linear-gradient(#000 calc(100% - 22px),#0000 calc(100% - 10px)); }
 .key-swing { position:absolute; inset:0 0 0 60px; transform-origin:69.4px 13px; visibility:hidden; }
-.key-swing.is-ready { visibility:visible; animation:key-drop 4.2s both; }
+.key-swing.is-ready { visibility:visible; animation:key-drop 3.7s both; }
 .key-still img { position:absolute; max-width:none; }
 .key-art { left:0; top:0; width:169px; height:296px; }
 .key-blank { left:6px; top:222px; width:76px; height:42px; }
 /* Tên nằm theo đúng phối cảnh của mặt thẻ. */
 .key-still b { position:absolute; left:0; top:0; width:82.72px; overflow:hidden; color:#211d10; font-size:13.6px; font-weight:740; line-height:24.44px; text-align:center; text-overflow:ellipsis; white-space:nowrap; transform-origin:0 0; transform:matrix3d(0.847671,0.149692,0,-0.000468,-0.214406,0.968787,0,0.000112,0,0,1,0,9.564339,220.921622,0,1); }
 .key-still b.is-long { font-size:12.5px; }
-@keyframes key-drop { 0% { transform:translateY(-230px) rotate(7deg); animation-timing-function:cubic-bezier(.4,.25,.75,.85); } 23% { transform:translateY(3px) rotate(6deg); animation-timing-function:ease-out; } 27% { transform:translateY(14px) rotate(3.6deg); animation-timing-function:ease-in-out; } 33% { transform:translateY(-2px) rotate(-2.4deg); animation-timing-function:ease-in-out; }
-  39% { transform:rotate(-4.4deg); animation-timing-function:ease-in-out; } 57% { transform:rotate(3.2deg); animation-timing-function:ease-in-out; } 75% { transform:rotate(-2deg); animation-timing-function:ease-in-out; } 90% { transform:rotate(.9deg); animation-timing-function:ease-in-out; } 100% { transform:none; } }
+@keyframes key-drop { 0% { transform:translateY(-200px) rotate(6deg); animation-timing-function:cubic-bezier(.35,.3,.7,.8); } 13.5% { transform:translateY(2px) rotate(5deg); animation-timing-function:ease-out; } 17% { transform:translateY(16px) rotate(3deg); animation-timing-function:ease-in-out; } 23.5% { transform:translateY(-3px) rotate(-2.2deg); animation-timing-function:ease-in-out; }
+  31% { transform:rotate(-4deg); animation-timing-function:ease-in-out; } 52% { transform:rotate(2.9deg); animation-timing-function:ease-in-out; } 73% { transform:rotate(-1.8deg); animation-timing-function:ease-in-out; } 90% { transform:rotate(.8deg); animation-timing-function:ease-in-out; } 100% { transform:none; } }
 
 /* Tấm trắng */
 .account-surface { position:relative; z-index:2; margin-top:-26px; padding:10px 24px calc(22px + env(safe-area-inset-bottom)); border-radius:28px 28px 0 0; background:var(--ap-page); }
