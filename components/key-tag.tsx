@@ -1,16 +1,20 @@
 'use client';
 /* Thẻ chìa khoá ở đầu trang Đăng nhập: rơi xuống khi mở trang, đung đưa rồi đứng yên; kéo để lắc, vuốt ngang để xoay.
- * Phần 3D nạp riêng sau khi trang đã hiện. Máy không vẽ được 3D, hoặc mạng quá chậm, thì dùng ảnh chụp sẵn của cùng mô hình.
+ * Bộ vẽ nằm sẵn trong app nên thẻ rơi ngay khi mở trang, chỉ cần tải ảnh Cò Vàng 10 KB (đã tải trước từ thẻ tài khoản, xem preloadKeyTag).
+ * Ảnh về trễ thì thẻ vẫn rơi rồi in hình sau. Máy không vẽ được 3D thì dùng ảnh chụp sẵn của cùng mô hình.
  * Chỉ để trang trí nên trình đọc màn hình bỏ qua, và không có thao tác nào phải làm bằng thẻ. */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { createKeyTag3D } from '../lib/key-tag-3d.mjs';
 import { CORD_LENGTH, UNIT, createKeyTagMotion } from '../lib/key-tag-motion.mjs';
+import { buildKeyTag } from '../lib/key-tag-shape.mjs';
 
-type Drawing = ReturnType<typeof import('../lib/key-tag-3d.mjs').createKeyTag3D>;
+type Drawing = ReturnType<typeof createKeyTag3D>;
 type Hold = { id: number; x: number; y: number; moved: boolean; at: number };
-const LABEL = 'Tôi Tự Lập', PATIENCE = 2600, STILL_FALL = 2800;
-const wait = (time: number) => new Promise<void>(done => setTimeout(done, time));
+const LABEL = 'Tôi Tự Lập', BADGE = '/account-art/key-badge-v2.webp', PATIENCE = 450, REACH = 160;
 const wantsCalm = () => document.documentElement.dataset.reduceMotion === 'true' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** Gọi từ nơi có nút Đăng nhập: tải trước ảnh in và dựng sẵn hình khối lúc máy rảnh, để mở trang là thẻ rơi ngay. */
+export function preloadKeyTag() { new Image().src = BADGE; const idle = window.requestIdleCallback ?? ((work: () => void) => setTimeout(work, 300)); idle(() => { buildKeyTag(); }); }
 /** Ảnh chụp sẵn, tải xong thì rơi và đung đưa bằng CSS. Bước đặt tên: mảng nhãn trống che chữ trong ảnh để tên đang gõ nằm đúng trên mặt thẻ. */
 export function KeyTagStill({ name }: { name?: string }) {
   const [ready, setReady] = useState(false);
@@ -29,9 +33,9 @@ export function KeyTag({ name }: { name?: string }) {
 
   useEffect(() => {
     const box = stage.current, sheet = canvas.current, art = badge.current; if (!box || !sheet || !art) return;
-    let closed = false, seen = true, pending = 0, last = 0, fallen = 0, drawing: Drawing | null = null, context: WebGL2RenderingContext | null = null, spot = { x: 0, y: 0 };
+    let closed = false, seen = true, pending = 0, last = 0, drawing: Drawing | null = null, context: WebGL2RenderingContext | null = null, spot = { x: 0, y: 0 };
     const mover = createKeyTagMotion({ calm: wantsCalm() }); motion.current = mover;
-    const font = getComputedStyle(box).fontFamily;
+    const font = getComputedStyle(box).fontFamily, picture = () => art.complete && art.naturalWidth ? art : null;
     const measure = () => {
       if (!drawing || !hook.current) return; const area = box.getBoundingClientRect(), ring = hook.current.getBoundingClientRect(), page = box.parentElement?.nextElementSibling, rect = page?.getBoundingClientRect();
       if (area.width < 1 || area.height < 1) return;
@@ -48,25 +52,25 @@ export function KeyTag({ name }: { name?: string }) {
     const frame = (now: number) => { pending = 0; if (!awake()) { last = 0; return; } const more = mover.step(last ? (now - last) / 1000 : 1 / 60); last = now; try { paint(); } catch { giveUp(); return; } if (more) pending = requestAnimationFrame(frame); else last = 0; };
     wake.current = () => { if (awake() && !pending) pending = requestAnimationFrame(frame); };
     const giveUp = () => { if (closed) return; cancelAnimationFrame(pending); pending = 0; drawing?.dispose(); drawing = null; hold.current = null; mover.rest(); setMode('still'); };
-    const write = (text: string) => { if (!drawing) return; drawing.print(text); paint(); };
+    const write = (text: string) => { if (!drawing || closed) return; drawing.print(text, picture()); wake.current(); };
     // Chữ có dấu nằm trong phần phông nạp sau, nên in lại khi phông đã về.
-    print.current = text => { write(text); void document.fonts?.load(`740 40px ${font}`, text).then(() => { if (!closed && latest.current === text) write(text); }).catch(() => {}); };
-    // Chờ lâu quá thì ảnh chụp sẵn rơi xuống trước; phần 3D về sau chỉ thay vào chỗ, không rơi lại lần nữa.
-    const patience = setTimeout(() => { fallen = performance.now(); setMode('still'); }, PATIENCE);
-    void (async () => {
-      try {
-        context = sheet.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!context || context.isContextLost()) throw new Error('Không có WebGL2');
-        const [{ createKeyTag3D }] = await Promise.all([import('../lib/key-tag-3d.mjs'), art.decode(), Promise.race([document.fonts?.load(`740 40px ${font}`, latest.current), wait(900)]).catch(() => {})]); if (closed) return;
-        drawing = createKeyTag3D(sheet, context, { badge: art, family: font, name: latest.current }); measure(); await drawing.ready(); if (fallen) await wait(Math.max(0, fallen + STILL_FALL - performance.now())); if (closed || !drawing) return;
-        clearTimeout(patience); if (!fallen) mover.drop(); paint(); setMode('live'); wake.current();
-      } catch { giveUp(); }
-    })();
+    print.current = text => { write(text); const kind = `740 40px ${font}`; if (document.fonts && !document.fonts.check(kind, text)) void document.fonts.load(kind, text).then(() => { if (latest.current === text) write(text); }).catch(() => {}); };
+    let patience: ReturnType<typeof setTimeout> | undefined;
+    // Trang hiện ra trước, rồi mới dựng thẻ ở nhịp kế tiếp để cú bấm Đăng nhập không bị khựng.
+    const start = () => { if (closed) return; try {
+      context = sheet.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); if (!context || context.isContextLost()) throw new Error('Không có WebGL2');
+      drawing = createKeyTag3D(sheet, context, { badge: picture(), family: font, name: latest.current }); measure();
+      const go = () => { clearTimeout(patience); patience = undefined; if (closed || !drawing) return; try { mover.drop(-(spot.y / (UNIT * scale.current) + REACH)); paint(); } catch { giveUp(); return; } setMode('live'); wake.current(); };
+      if (picture()) go();
+      else { patience = setTimeout(go, PATIENCE); void art.decode().catch(() => {}).then(() => { write(latest.current); if (patience) go(); }); }
+    } catch { giveUp(); } };
+    let opening = requestAnimationFrame(() => { opening = 0; setTimeout(start); });
     const visible = () => { last = 0; if (awake()) { paint(); wake.current(); } };
     const watcher = new IntersectionObserver(entries => { seen = !!entries.at(-1)?.isIntersecting; visible(); }); watcher.observe(box);
     const sizes = new ResizeObserver(() => { measure(); if (awake()) paint(); }); sizes.observe(box); if (box.parentElement) sizes.observe(box.parentElement);
     const lost = (event: Event) => { event.preventDefault(); giveUp(); }, restored = () => { if (!closed) setAttempt(count => count + 1); };
     document.addEventListener('visibilitychange', visible); sheet.addEventListener('webglcontextlost', lost); sheet.addEventListener('webglcontextrestored', restored);
-    return () => { closed = true; clearTimeout(patience); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; print.current = () => {};
+    return () => { closed = true; clearTimeout(patience); cancelAnimationFrame(opening); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; print.current = () => {};
       // Đã rời trang thì trả luôn bộ nhớ đồ hoạ, vì iPhone chỉ cho mở vài ô 3D cùng lúc.
       if (!sheet.isConnected) context?.getExtension('WEBGL_lose_context')?.loseContext(); };
   }, [attempt]);
@@ -84,7 +88,7 @@ export function KeyTag({ name }: { name?: string }) {
   };
   return <div ref={stage} className="key-stage" data-mode={mode} aria-hidden="true">
     <div className="key-still">{mode === 'still' && <KeyTagStill name={name}/>}</div>
-    <canvas ref={canvas}/><i ref={hook} className="key-hook"/><img ref={badge} src="/account-art/key-badge-v1.webp" alt="" hidden/>
+    <canvas ref={canvas}/><i ref={hook} className="key-hook"/><img ref={badge} src={BADGE} alt="" hidden/>
     {mode === 'live' && <div ref={grip} className="key-grip" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}><i/><i/></div>}
   </div>;
 }

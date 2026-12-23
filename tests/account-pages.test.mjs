@@ -45,7 +45,7 @@ const text = html => html.replace(/<button[^>]*? aria-label="([^"]+)"[^>]*>/g, '
 test('trang Đăng nhập theo mẫu 377: đầu trang vàng giữ thẻ treo chìa khoá, hai thẻ Đăng nhập và Đăng ký, một nút vàng', () => {
   const html = show(), words = text(html);
   assert.match(html, /<section[^>]*class="account-panel auth-page" role="dialog" aria-modal="true" aria-labelledby="account-title"/);
-  assert.match(html, /<header class="brand-hero">.*?<div class="key-stage" data-mode="wait" aria-hidden="true"><div class="key-still"><\/div><canvas><\/canvas><i class="key-hook"><\/i><img src="\/account-art\/key-badge-v1\.webp" alt="" hidden=""\/><\/div>.*?<\/header>/s);
+  assert.match(html, /<header class="brand-hero">.*?<div class="key-stage" data-mode="wait" aria-hidden="true"><div class="key-still"><\/div><canvas><\/canvas><i class="key-hook"><\/i><img src="\/account-art\/key-badge-v2\.webp" alt="" hidden=""\/><\/div>.*?<\/header>/s);
   for (const label of ['Quay lại ứng dụng', 'Chào mừng bạn trở lại', 'Tiếp tục với Google', 'hoặc sử dụng', 'Số điện thoại', 'Mật khẩu', 'Quên mật khẩu?', 'Hiện mật khẩu', 'Khám phá trước, đăng nhập sau', 'Dữ liệu xem thử chỉ lưu trên trình duyệt này.']) assert.ok(words.includes(label), label);
   assert.match(html, /<div class="auth-tabs" role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><button type="button" aria-pressed="true">Đăng nhập<\/button><button type="button" aria-pressed="false">Đăng ký<\/button><\/div>/);
   assert.match(html, /class="account-primary account-wide auth-submit">Đăng nhập<\/button>/);
@@ -148,16 +148,18 @@ test('thẻ chìa khoá nằm trên cùng nhưng chỉ thẻ và chìa nhận ng
   assert.match(css, /@media\(prefers-reduced-motion:reduce\) \{ \.key-swing\.is-ready,\.auth-spinner \{ animation:none; \} \.auth-input-wrap,\.auth-tabs::after \{ transition:none; \} \}/);
   assert.match(css, /html\[data-reduce-motion="true"\] \.auth-tabs::after \{ transition:none; \}/);
   assert.match(css, /html\[data-reduce-motion="true"\] :is\(\.key-swing\.is-ready,\.auth-spinner\) \{ animation:none; \}/);
-  // Phần 3D chỉ nạp động khi trang Đăng nhập đã mở; máy không vẽ được thì có ảnh.
+  // Bộ vẽ nằm sẵn trong app, không kéo theo thư viện 3D; ảnh in tải trước từ thẻ tài khoản của khách; máy không vẽ được thì có ảnh dự phòng.
   const source = read('components/key-tag.tsx');
-  assert.match(source, /await Promise\.all\(\[import\('\.\.\/lib\/key-tag-3d\.mjs'\)/); assert.doesNotMatch(source, /^import [^\n]*(?:three|key-tag-3d)/m); assert.match(source, /createKeyTagMotion\(\{ calm: wantsCalm\(\) \}\)/); assert.match(source, /catch \{ giveUp\(\); \}/);
+  assert.match(source, /^import \{ createKeyTag3D \} from '\.\.\/lib\/key-tag-3d\.mjs';$/m); assert.doesNotMatch(source, /three|import\(/); assert.match(source, /createKeyTagMotion\(\{ calm: wantsCalm\(\) \}\)/); assert.match(source, /catch \{ giveUp\(\); \}/);
+  assert.match(source, /requestAnimationFrame\(\(\) => \{ opening = 0; setTimeout\(start\); \}\)/, 'trang hiện ra trước rồi mới dựng thẻ');
+  assert.match(read('components/account-provider.tsx'), /useEffect\(\(\)=>\{if\(!a\.isMember\)preloadKeyTag\(\);\},\[a\.isMember\]\);/);
 });
 
 test('ảnh dự phòng của thẻ gọn nhẹ, đủ nét cho màn hình gấp ba, in được tên; đầu trang chừa thêm phần tai thỏ', () => {
   const size = (file, clear = true) => { const data = readFileSync(new URL('../public/account-art/' + file, import.meta.url)), kb = data.length / 1024; assert.equal(data.toString('latin1', 0, 4) + data.toString('latin1', 8, 12), 'RIFFWEBP'); if (!clear) { assert.equal(data.toString('latin1', 12, 16), 'VP8 '); return { kb, width: data.readUInt16LE(26) & 0x3fff, height: data.readUInt16LE(28) & 0x3fff }; } assert.equal(data.toString('latin1', 12, 16), 'VP8X'); assert.ok(data[20] & 16, file + ' phải có nền trong suốt'); return { kb, width: 1 + data.readUIntLE(24, 3), height: 1 + data.readUIntLE(27, 3) }; };
-  const art = size('key-tag-v2.webp'), blank = size('key-tag-blank-v2.webp'), badge = size('key-badge-v1.webp', false);
-  assert.deepEqual([art.width, art.height, blank.width, blank.height, badge.width, badge.height], [169 * 3, 296 * 3, 76 * 3, 42 * 3, 512, 512]);
-  assert.ok(art.kb < 70 && blank.kb < 8 && badge.kb < 30, [art, blank, badge].map(item => item.kb.toFixed(0) + ' KB').join(', '));
+  const art = size('key-tag-v2.webp'), blank = size('key-tag-blank-v2.webp'), badge = size('key-badge-v2.webp', false);
+  assert.deepEqual([art.width, art.height, blank.width, blank.height, badge.width, badge.height], [169 * 3, 296 * 3, 76 * 3, 42 * 3, 336, 336]);
+  assert.ok(art.kb < 70 && blank.kb < 8 && badge.kb < 12, [art, blank, badge].map(item => item.kb.toFixed(0) + ' KB').join(', '));
   const box = rule('.key-art'), patch = rule('.key-blank'); assert.deepEqual([box.width, box.height, patch.width, patch.height], ['169px', '296px', '76px', '42px']);
   assert.match(css, /@media\(max-width:600px\) \{ \.brand-hero \{ min-height:calc\(238px \+ env\(safe-area-inset-top,0px\)\);.*?\.brand-hero\.is-member \{ min-height:calc\(158px \+ env\(safe-area-inset-top,0px\)\); \}.*?\.key-stage \{ height:calc\(330px \+ env\(safe-area-inset-top,0px\)\); \} \.key-hook \{ top:calc\(50px \+ env\(safe-area-inset-top,0px\)\); \} \.key-still \{ top:calc\(env\(safe-area-inset-top,0px\) - 74px\); \}/);
   const still = name => renderToStaticMarkup(createElement(KeyTagStill, { name }));

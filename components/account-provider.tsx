@@ -8,6 +8,7 @@ import { LIFE_SPACES } from '../lib/life-spaces';
 import {pendingTab,readPending,listPending,savePending,recoverPending,pendingKey} from '../lib/pending-records.mjs';
 import {readStoredProfileAppearance,sharedAvatarFor,type AvatarProfile,type ProfileAppearance,type SharedAvatar} from '../lib/profile-avatar';
 import {AvatarPhoto} from './avatar-photo';
+import { preloadKeyTag } from './key-tag';
 import { LiveGuestCard, LiveMemberCard } from './account-card-designs';
 import { HOME_WALLPAPER_KEY, restoreHomeWallpaper } from '../lib/home-wallpapers.mjs';
 import { uploadWallpaperImage } from '../lib/wallpaper-image';
@@ -215,6 +216,8 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
 }
 export function AccountSummary(){
   const a=useAccount();
+  // Khách đang thấy nút Đăng nhập: tải trước ảnh in trên thẻ chìa khoá để mở trang là thẻ rơi ngay.
+  useEffect(()=>{if(!a.isMember)preloadKeyTag();},[a.isMember]);
   if(a.isMember){
     const account=a.session.account;
     let displayName=account?.name?.trim()||'Tài khoản của bạn';
