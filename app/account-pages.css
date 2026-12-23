@@ -15,6 +15,8 @@
 .auth-topbar>button { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#ffffffb8; }
 .auth-topbar>button:disabled { opacity:.55; }
 .auth-topbar>span { text-align:center; font-size:16.5px; font-weight:700; letter-spacing:-.02em; }
+/* Logo chữ một màu đen, không viền, rộng bằng dòng chữ tên app trước đây. */
+.auth-logo { display:block; width:80px; height:auto; margin:0 auto; color:var(--ap-ink); }
 
 /* Đầu trang vàng với vòng sáng bên phải. Tấm trắng bắt đầu ở điểm 218: phủ lên 26 điểm cuối, hoặc cao thêm một hàng thẻ khi có hai thẻ Đăng nhập, Đăng ký. */
 .brand-hero { --ap-ink:#15181f; --ap-focus:#3d2f00; --disc:radial-gradient(circle 125px at calc(100% - 79px) var(--disc-y),#fff8dc 0%,#fff3bd 58%,#ffefa3c4 99.6%,#ffefa300 100%); --disc-y:159px; --gold:linear-gradient(165deg,#ffe25a,#ffd51e 55%,#ffc60d);

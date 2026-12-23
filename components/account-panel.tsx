@@ -1,11 +1,12 @@
 'use client';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, Check, ChevronRight, CircleCheck, CloudCheck, CloudOff, Download, Eye, EyeOff, FolderHeart, Info, KeyRound, LoaderCircle, LockKeyhole, LogOut, Mail, RefreshCw, ShieldCheck, Smartphone, UserRound, UserRoundPlus, type LucideIcon } from 'lucide-react';
 import { AccountSyncNotice, useAccount, type AccountMode } from './account-provider';
 import { MembershipPlans } from './membership-plans';
 import {useSystemBack} from './use-system-back';
 import { appStorage, readGuestRecords } from '../lib/app-storage';
 import {AvatarPhoto} from './avatar-photo';
+import { BrandWordmark } from './brand-wordmark';
 import { KeyTag } from './key-tag';
 import { nativeGoogleAvailable, nativePlatform } from '../lib/native-session';
 import { loginGoogle, loginEmail, registerEmail, sendVerification, refreshVerifiedUser, resetEmailPassword, requestPhoneCode, confirmPhoneCode, clearPhoneChallenge, authErrorMessage, normalizePhone } from '../lib/firebase-client';
@@ -118,7 +119,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   const tabbed=!a.isMember&&!pending&&!resetting;
   const notice=<>{error&&<p className="account-inline-error" role="alert"><Info size={18}/>{error}</p>}{message&&<p className="account-success" role="status"><Check size={18}/>{message}</p>}</>;
   const spinner=busy&&<LoaderCircle className="auth-spinner" size={19}/>;
-  const topbar=(title:string)=><nav className="auth-topbar" aria-label="Điều hướng tài khoản"><button type="button" aria-label="Quay lại ứng dụng" disabled={busy} onClick={a.closeAccount}><ArrowLeft size={21}/></button><span>{title}</span></nav>;
+  const topbar=(title:ReactNode)=><nav className="auth-topbar" aria-label="Điều hướng tài khoản"><button type="button" aria-label="Quay lại ứng dụng" disabled={busy} onClick={a.closeAccount}><ArrowLeft size={21}/></button><span>{title}</span></nav>;
   return <section ref={root} tabIndex={-1} className="account-panel auth-page" role="dialog" aria-modal="true" aria-labelledby="account-title" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onKeyDown={event=>{
     if(event.key==='Escape'&&!busy){event.stopPropagation();a.closeAccount();}
     if(event.key==='Tab'){
@@ -130,7 +131,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   }}>
     <div ref={scroll} className="account-panel-scroll">
       {a.isMember?<header className="brand-hero is-member">{topbar('Tài khoản')}</header>
-        :<header className={`brand-hero${tabbed?' has-tabs':''}`}>{topbar('Tôi Tự Lập')}<KeyTag name={tagName} side={tabbed?registering?'right':'left':undefined}/><h1 id="account-title">{heroTitle}</h1><p className="hero-note">{heroNote}</p></header>}
+        :<header className={`brand-hero${tabbed?' has-tabs':''}`}>{topbar(<BrandWordmark className="auth-logo"/>)}<KeyTag name={tagName} side={tabbed?registering?'right':'left':undefined}/><h1 id="account-title">{heroTitle}</h1><p className="hero-note">{heroNote}</p></header>}
       <div className={`account-surface ${a.isMember?'is-member':tabbed?registering?'has-tabs is-right':'has-tabs':'is-plain'}`}>
         {a.isMember&&<MemberPhoto avatar={a.appearance.avatar} name={memberName}/>}
         {a.connectionError&&<div className="account-inline-alert" role="alert"><Info size={18}/><div><p>{a.connectionError}</p>{a.connectionError!==SESSION_REVOKED_MESSAGE&&<button disabled={busy} onClick={()=>void run(a.retrySession)}><RefreshCw size={15}/>Kết nối lại</button>}</div></div>}

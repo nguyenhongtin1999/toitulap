@@ -47,17 +47,22 @@ test('Giảm chuyển động: thẻ không tự rơi hay đung đưa, kéo vẫ
   assert.ok(time < 2, `về chỗ sau ${time.toFixed(1)} giây`); for (const part of ['swing', 'drop', 'pitch']) assert.ok(crossings(path.map(item => Math.abs(item[part]) < .004 ? 0 : item[part])) === 0, part + ' không lắc qua lại'); assert.deepEqual(motion.pose(), REST);
 });
 
-/** Bút vẽ giả: ghi lại những gì được viết lên mặt thẻ. */
+/** Bút vẽ giả: ghi lại chữ, màu và nét được vẽ lên mặt thẻ. */
 function pen() {
-  const words = [], pictures = []; let font = '';
-  const context = new Proxy({ measureText: value => ({ width: value.length * parseFloat(font.match(/([\d.]+)px/)[1]) * .56 }), fillText: (value, x, y) => words.push({ value, font, x, y }), drawImage: (...args) => pictures.push(args), createLinearGradient: () => ({ addColorStop() {} }) }, { get: (target, name) => name === 'font' ? font : name in target ? target[name] : () => {}, set: (target, name, value) => { if (name === 'font') font = value; return true; }, has: () => false });
-  return { context, words, pictures };
+  const words = [], pictures = [], colours = [], arcs = []; let font = '';
+  const context = new Proxy({ measureText: value => ({ width: value.length * parseFloat(font.match(/([\d.]+)px/)[1]) * .56 }), fillText: (value, x, y) => words.push({ value, font, x, y }), drawImage: (...args) => pictures.push(args), arc: (...args) => arcs.push(args), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop: (_, colour) => colours.push(colour) }) }, { get: (target, name) => name === 'font' ? font : name in target ? target[name] : () => {}, set: (target, name, value) => { if (name === 'font') font = value; if (name === 'fillStyle' && typeof value === 'string') colours.push(value); return true; }, has: () => false });
+  return { context, words, pictures, colours, arcs };
 }
-test('mặt thẻ là hình in phẳng: ảnh Cò Vàng trong ô tròn, tên ở dưới; tên dài tự nhỏ lại rồi mới rút gọn', () => {
-  const print = name => { const { context, words, pictures } = pen(); paintFace(context, { badge: 'co-vang', name, family: 'Geist' }); assert.equal(words.length, 1); assert.equal(pictures.length, 1); assert.equal(pictures[0][0], 'co-vang'); return { ...words[0], size: parseFloat(words[0].font.match(/([\d.]+)px/)[1]) * 106 / FACE_WIDTH }; };
+/** Sắc độ của một màu hex, từ 0 tới 360. */
+const hue = hex => { const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)), top = Math.max(r, g, b), low = Math.min(r, g, b), span = top - low || 1; return ((top === r ? (g - b) / span : top === g ? 2 + (b - r) / span : 4 + (r - g) / span) * 60 + 360) % 360; };
+test('mặt thẻ là hình in phẳng: hình người dùng màu vàng trong ô tròn viền trắng, tên ở dưới; tên dài tự nhỏ lại rồi mới rút gọn', () => {
+  const print = name => { const { context, words, pictures } = pen(); paintFace(context, { name, family: 'Geist' }); assert.equal(words.length, 1); assert.equal(pictures.length, 0, 'vẽ bằng nét, không cần tải ảnh'); return { ...words[0], size: parseFloat(words[0].font.match(/([\d.]+)px/)[1]) * 106 / FACE_WIDTH }; };
   const brand = print('Minh An'), long = print('Phương Thảo'), huge = print('Alexandrina Montgomery');
   assert.equal(brand.value, 'Minh An'); assert.match(brand.font, /^740 [\d.]+px Geist$/); assert.ok(Math.abs(brand.size - 17.6) < .01); assert.ok(Math.abs(brand.x - FACE_WIDTH / 2) < .01);
   assert.equal(long.value, 'Phương Thảo'); assert.ok(long.size < brand.size && long.size > 12.39); assert.match(huge.value, /^Alexand\S*…$/); assert.ok(huge.size > 12.39);
+  // Viền trắng và nền kem của ô tròn giữ nguyên; hình người dùng chỉ dùng các sắc vàng.
+  const face = pen(); paintFace(face.context, { name: 'Thành Viên', family: 'Geist' }); assert.ok(face.colours.includes('#fffdf4') && face.colours.includes('#ffeca0')); assert.ok(face.arcs.some(([x, y, r]) => x === 0 && y < 0 && r > 12 && r < 16), 'có đầu người');
+  const golds = face.colours.filter(colour => /^#[0-9a-f]{6}$/.test(colour) && !['#fffdf4', '#17120a'].includes(colour)); assert.ok(golds.length >= 10); for (const colour of golds) assert.ok(hue(colour) >= 38 && hue(colour) <= 56, `${colour} có sắc ${hue(colour).toFixed(0)}`);
   const { context, words } = pen(); paintBack(context, { family: 'Geist' }); assert.deepEqual(words.map(word => word.value), ['Không gian', 'của riêng bạn']);
 });
 
@@ -85,7 +90,7 @@ test('bộ vẽ: không cần thư viện 3D, mỗi khung hình chỉ năm lện
     drawing.resize({ w: 414, h: 330, x: 325, y: 50, ratio: 3, sheet: { x: 0, y: 274, w: 414, r: 28 }, tab: { x: 207, y: 218, w: 207, r: 28 } }); assert.deepEqual([canvas.width, canvas.height], [1242, 990]); drawing.draw(pose); assert.deepEqual([calls.drawElements, calls.drawArrays], [2, 3]);
     assert.equal(sent.panel[1].length, 96); assert.equal(sent.tint[1].length, 21); assert.equal(sent.rough[1].length, 7); assert.equal(sent.body[2].length, 64); assert.ok(Object.values(sent).every(args => args.slice(1).flat().every(value => typeof value === 'boolean' || typeof value !== 'number' || Number.isFinite(value))));
     assert.deepEqual([sent.sheet.slice(1), sent.tab.slice(1)], [[0, 274, 414, 28], [207, 218, 207, 28]], 'bóng dừng ở mép tấm trắng và mép thẻ đang chọn');
-    const before = { ...calls }; drawing.print('Minh An', 'co-vang'); drawing.draw(pose); assert.equal(calls.texImage2D, before.texImage2D + 1, 'chỉ gửi lại mặt trước'); assert.equal(calls.linkProgram, 4); assert.equal(calls.bufferData, 3); assert.equal(calls.getProgramParameter, 4);
+    const before = { ...calls }; drawing.print('Minh An'); drawing.draw(pose); assert.equal(calls.texImage2D, before.texImage2D + 1, 'chỉ gửi lại mặt trước'); assert.equal(calls.linkProgram, 4); assert.equal(calls.bufferData, 3); assert.equal(calls.getProgramParameter, 4);
     drawing.dispose(); drawing.dispose(); drawing.draw(pose); assert.equal(calls.drawElements, 4); assert.deepEqual(new Set(gone), new Set(made)); assert.equal(gone.length, made.length);
   } finally { globalThis.document = previous; }
 });
