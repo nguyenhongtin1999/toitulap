@@ -7,3 +7,5 @@ Preserve the Tôi Tự Lập iOS shell, fixed-center title, OS mini-app grid, wi
 Give financial tasks content-specific compositions: reserve folio, dated cash rows, an itemized receipt, a user-target fund ring, a cost-estimate ticket, scoped recorded expenses, arithmetic comparison tiles and a searchable handbook. Do not make every screen a copy of Ăn gì or add decorative financial imagery.
 
 Keep blank money distinct from zero; recorded transactions distinct from projections; user-entered paid amounts distinct from bank verification. Preserve consent, conflict handling, undo, account isolation and the existing record schema. No automatic payment, saving, decision, investment advice or fake score.
+
+On 2026-12-23 the owner asked for a redesign of five sections on the wallet home: Dự tính 7 ngày, Sắp đến hạn, Tết, Sổ chi tiêu and Theo ghi chép. They live in `components/wallet-home-cards.tsx`, `TetHomeCard`, `LedgerHomeCard` and `app/wallet-home.css`. The swipeable record stack on that page is now a plain list, upcoming items from every wallet tool share one list, and every amount there follows the Ẩn số tiền button.

@@ -41,26 +41,28 @@ export function sparkPath(values: readonly number[], w: number, h: number) {
   return { line: d, area: `${d} L${w},${h} L0,${h} Z`, tip };
 }
 
-// Bento Sống · Ví: cột dự tính từng ngày (kiểu cột viên thuốc của ScreenBench · Soft Wallet).
-// Mỗi cột là số dư dự tính cuối ngày, theo đúng lịch thu chi đã nhập; cột cao nhất sáng màu, cột âm báo đỏ.
-export type ForecastBar = { day: string; value: number; label: string; height: number; tone: 'ink' | 'high' | 'neg' };
-export function shortMoney(v: number) {
-  const a = Math.abs(v), sign = v < 0 ? '−' : '';
-  if (a >= 1_000_000) return sign + (Math.round(a / 100_000) / 10).toLocaleString('vi-VN');
-  if (a >= 1_000) return sign + Math.round(a / 1_000).toLocaleString('vi-VN') + 'k';
-  return sign + a.toLocaleString('vi-VN');
-}
-export function forecastBars(balance: number, projection: readonly ProjectionPoint[], today: string, days = 7, min = 34, max = 100) {
-  const series = balanceSeries(balance, projection, today, days);
-  const pts = series.points.slice(1), values = pts.map(p => p.value);
-  const hi = Math.max(...values, 0), lo = Math.min(...values, hi > 0 ? hi * 0.35 : 0), span = hi - lo;
-  const top = Math.max(...values);
-  const bars: ForecastBar[] = pts.map(p => ({
-    day: p.day, value: p.value, label: shortMoney(p.value),
-    height: Math.round(span > 0 ? min + ((p.value - lo) / span) * (max - min) : (min + max) / 2),
-    tone: p.value < 0 ? 'neg' : series.moves && p.value === top && top > balance ? 'high' : 'ink',
+// Ví · Dự tính 7 ngày tới: số dư cuối mỗi ngày, kèm đúng những khoản theo lịch làm số dư ngày đó thay đổi.
+// Cột đo từ mốc 0 nên cao thấp đúng tỉ lệ; ngày dự tính âm thì cột mọc xuống dưới mốc 0.
+export type WeekLine = { id: string; title: string; day: string; amount: number | null };
+export type WeekDay = { day: string; value: number; size: number; low: boolean; lines: WeekLine[] };
+export function weekForecast(balance: number, projection: readonly ProjectionPoint[], lines: readonly WeekLine[], today: string, days = 7) {
+  const series = balanceSeries(balance, projection, today, days), points = series.points.slice(1);
+  const values = points.map(p => p.value), top = Math.max(0, ...values), bottom = Math.min(0, ...values), span = top - bottom || 1;
+  const lowest = points.reduce((a, p) => (p.value < a.value ? p : a), points[0]!), dips = series.moves && lowest.value < balance;
+  const first = points[0]!.day;
+  const list: WeekDay[] = points.map(p => ({
+    day: p.day, value: p.value, size: Math.abs(p.value) / span, low: dips && p.day === lowest.day,
+    // Khoản đến hạn hôm nay hoặc đã qua ngày cũng được tính ngay, nên nằm trong ngày đầu tiên.
+    lines: lines.filter(l => l.day === p.day || (p.day === first && l.day < first)),
   }));
-  const low = pts.reduce((a, p) => (p.value < a.value ? p : a), pts[0]!);
-  return { bars, moves: series.moves, end: series.end, last: series.last, percent: series.percent, diff: series.diff, lowest: series.moves && low.value < balance ? low : null };
+  // Mở sẵn ngày đáng xem nhất: ngày đầu tiên bị thiếu, rồi ngày thấp nhất, rồi ngày gần nhất có khoản theo lịch.
+  const pick = [list.findIndex(d => d.value < 0), list.findIndex(d => d.low), list.findIndex(d => d.lines.length > 0)].find(i => i >= 0) ?? list.length - 1;
+  return { days: list, zero: top / span, moves: series.moves, end: series.end, last: series.last, percent: series.percent, diff: series.diff, lowest: dips ? { day: lowest.day, value: lowest.value } : null, pick };
 }
+/** Tên thứ: ngắn (T2 … CN) cho lịch, dài (Thứ Hai … Chủ Nhật) cho câu chữ. */
+const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'] as const;
+const weekday = (day: string) => new Date(day + 'T00:00:00Z').getUTCDay();
+export const weekdayShort = (day: string) => weekday(day) ? `T${weekday(day) + 1}` : 'CN';
+export const dayMonth = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
+export const dayName = (day: string) => `${WEEKDAYS[weekday(day)]} ${dayMonth(day)}`;
 export const daysUntil = (today: string, end: string) => gap(today, end);

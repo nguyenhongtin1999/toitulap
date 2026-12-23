@@ -274,11 +274,13 @@ function CardsTab({ items, today, apply }: { items: readonly LifeItem[]; today: 
 
 // ---------------------------------------------------------------- Nợ & cho vay
 type DebtForm = { id: string | null; title: string; kind: Debt['kind']; counterparty: string; total: string; dueDate: string; rate: string; note: string; paidBefore: string; payments: Debt['payments']; error: string };
+const openingDebt: { tab: 'owe' | 'lent' | null } = { tab: null };
+export const openDebtTab = (tab: 'owe' | 'lent') => { openingDebt.tab = tab; };
 export function DebtWorkspace({ notify }: { notify: Notify }) {
   const { money, apply, undoBar } = useMoney(notify);
   const today = dayKey(new Date());
   const views = useMemo(() => debtViews(money.items, today), [money.items, today]);
-  const [tab, setTab] = useState<'owe' | 'lent' | 'done'>('owe');
+  const [tab, setTab] = useState<'owe' | 'lent' | 'done'>(() => { const t = openingDebt.tab ?? 'owe'; openingDebt.tab = null; return t; });
   const [order, setOrder] = useState<'rate' | 'small'>('rate');
   const [form, setForm] = useState<DebtForm | null>(null);
   const [pay, setPay] = useState<{ view: DebtView; amount: string; day: string } | null>(null);

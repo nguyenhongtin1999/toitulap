@@ -1,13 +1,14 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Plus, Target } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Plus, Target } from 'lucide-react';
+import { WalletPhoto } from './wallet-genz-art';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { QuickLog } from './quick-log';
 import { useMoneyBook } from './use-money-book';
 import { entryOf, newEntry, type LedgerEntry } from './ledger-entry';
 import { EXPENSE_CATEGORIES } from '../lib/life-spaces';
-import { amountOf, budgetChange, expenseChange, monthOf, monthRows, monthSummary, shiftMonth, templateChange, templatesOf, vnd, type Expense, type LedgerRow } from '../lib/ledger';
+import { amountOf, budgetChange, expenseChange, monthOf, monthRows, monthSummary, sameDaysLastMonth, shiftMonth, templateChange, templatesOf, vnd, type Expense, type LedgerRow } from '../lib/ledger';
 import { isWalletRecord, walletRecordLine } from '../lib/money-book';
 import { dayKey } from '../lib/habits';
 import { EmotionNudge, LedgerBudgetTab, LedgerReportTab } from './ledger-insights';
@@ -24,18 +25,31 @@ const dayLabel = (day: string, today: string) => day === today ? 'Hôm nay' : ca
 // Khoản đọc từ phần khác của Ví nói rõ nơi đã ghi; chạm vào sẽ mở đúng khoản ở đó.
 const placeOf = (row: LedgerRow) => isWalletRecord(row.id) ? `Ghi ở ${(row.data as { place?: string }).place}` : '';
 
-export function LedgerHomeCard({ onOpen }: { onOpen: () => void }) {
+// Thẻ Sổ chi tiêu ở trang chủ Ví: tháng này đã chi bao nhiêu so với số đã thu, tiền đi vào đâu, có vượt hạn mức nào không.
+export function LedgerHomeCard({ amount, onOpen, onRecord }: { amount: (n: number | null) => string; onOpen: () => void; onRecord: () => void }) {
   const money = useMoneyBook();
-  const today = dayKey(new Date());
+  const today = dayKey(new Date()), month = Number(today.slice(5, 7));
   const s = useMemo(() => monthSummary(money.items, monthOf(today), today), [money.items, today]);
   const week = useMemo(() => weeklyBudget(money.items, today)?.total ?? null, [money.items, today]);
+  const last = useMemo(() => sameDaysLastMonth(money.items, today), [money.items, today]);
   if (!money.ready) return null;
-  return <button type="button" className="ledger-home-card" onClick={onOpen}>
-    <span className="ledger-home-kicker">SỔ CHI TIÊU · THÁNG {Number(today.slice(5, 7))}</span>
-    <span className="ledger-home-row"><span><small>Đã chi</small><strong>{vnd(s.spent)}</strong></span><span><small>Đã thu</small><strong>{vnd(s.income)}</strong></span></span>
-    {week && <span className="ledger-home-week" data-over={week.remaining < 0 || undefined}>{week.remaining >= 0 ? `Tuần này còn an toàn ${vnd(week.remaining)}` : `Tuần này đã vượt ${vnd(-week.remaining)}`}</span>}
-    <span className="ledger-home-note">{s.count ? `${s.count} khoản đã ghi${s.overBudget ? ` · ${s.overBudget} danh mục vượt hạn mức` : ''}` : 'Ghi khoản đầu tiên: “chi 35k cơm trưa”'}<ChevronRight size={16} aria-hidden="true" /></span>
-  </button>;
+  const used = s.income ? Math.round(s.spent / s.income * 100) : null, left = s.income - s.spent;
+  const top = s.categories.filter(c => c.spent > 0).slice(0, 3), most = top[0]?.spent ?? 1;
+  return <section className="wh-card wh-book" aria-labelledby="wh-book-title">
+    <header className="wh-head"><h3 id="wh-book-title">Sổ chi tiêu tháng {month}</h3><button type="button" className="wh-more" onClick={onOpen}>Mở sổ<ChevronRight size={16} aria-hidden="true" /></button></header>
+    {s.count ? <>
+      <dl className="wh-totals wh-book-totals"><div data-out=""><dt>Đã chi</dt><dd>{amount(s.spent)}</dd></div><div data-in=""><dt>Đã thu</dt><dd>{amount(s.income)}</dd></div></dl>
+      {used !== null && <div className="wh-book-use"><span className="wh-meter" data-over={used > 100 || undefined} aria-hidden="true"><i style={{ width: `${Math.min(100, used)}%` }} /></span>
+        <p data-over={left < 0 || undefined}>{left < 0 ? `Chi vượt số đã thu ${amount(-left)}` : s.spent ? `Đã chi ${used}% số đã thu, còn dư ${amount(left)}` : 'Chưa ghi khoản chi nào trong tháng'}</p></div>}
+      {top.length > 0 && <div className="wh-book-top"><h4>Chi nhiều nhất</h4><ul>{top.map(c => <li key={c.category}><span>{c.category}</span><span className="wh-meter" aria-hidden="true"><i style={{ width: `${Math.max(3, Math.round(c.spent / most * 100))}%` }} /></span><b>{amount(c.spent)}</b>
+        {c.limit !== null && c.spent > c.limit && <small><AlertTriangle size={13} aria-hidden="true" />Vượt hạn mức {amount(c.spent - c.limit)}</small>}</li>)}</ul></div>}
+      {week && <p className="wh-book-week" data-over={week.remaining < 0 || undefined}>{week.remaining >= 0 ? `Tuần này còn chi được ${amount(week.remaining)}` : `Tuần này đã vượt ${amount(-week.remaining)}`}</p>}
+      {last && s.spent > 0 && <p className="wh-foot">{last.diff === 0 ? 'Bằng' : <>{last.diff < 0 ? 'Ít hơn' : 'Nhiều hơn'} {amount(Math.abs(last.diff))} so với</>} cùng kỳ tháng {Number(last.month.slice(5))}.</p>}
+    </> : <>
+      <div className="wh-empty"><WalletPhoto id="ledger" /><p><strong>Tháng {month} chưa ghi khoản nào</strong><span>Ghi khoản đầu tiên để biết tiền đang đi vào đâu.</span></p></div>
+      <div className="wh-pair"><button type="button" onClick={onRecord}><Plus size={16} aria-hidden="true" />Ghi khoản chi</button></div>
+    </>}
+  </section>;
 }
 
 // Biểu mẫu ghi khoản nằm ở Ví (components/ledger-entry.tsx): onEntry mở nó, onOpenRecord mở khoản ghi ở phần khác của Ví.

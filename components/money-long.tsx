@@ -2,7 +2,7 @@
 // Giai đoạn 10.2 · Tiền dài hạn và Tết: khối mới trong Tài sản (đầu tư, tự do tài chính, lãi kép),
 // hai công cụ mới trong Ví (Thuế TNCN, Trung tâm Tết) và thẻ Tết ở trang chủ Ví.
 import { useMemo, useState } from 'react';
-import { AlertCircle, CalendarClock, Check, Gift, Landmark, Minus, PartyPopper, Plus, Receipt, Sparkles, Sprout, TrendingDown, TrendingUp } from 'lucide-react';
+import { AlertCircle, CalendarClock, Check, ChevronRight, Gift, Landmark, Minus, PartyPopper, Plus, Receipt, Sparkles, Sprout, TrendingDown, TrendingUp } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
@@ -240,8 +240,30 @@ export function TetWorkspace({ notify, onOpen }: { notify: (m: string) => void; 
 }
 
 // Thẻ nhỏ ở trang chủ Ví khi còn 90 ngày tới Tết hoặc đang Tết.
+// Tờ lịch đếm ngày, kèm đúng danh sách việc chuẩn bị người dùng đang tích trong Trung tâm Tết.
 export function TetHomeCard({ onOpen }: { onOpen: () => void }) {
-  const today = dayKey(new Date()), tet = tetInfo(today);
+  const money = useLifeSpace('money'), today = dayKey(new Date()), tet = tetInfo(today);
   if (!tet || !tet.season) return null;
-  return <button type="button" className="ml-tet-home" onClick={onOpen}><PartyPopper size={22} aria-hidden="true" /><span><strong>{tet.during ? `Đang Tết ${tet.name}` : `Tết ${tet.name} còn ${tet.days} ngày`}</strong><small>Thưởng Tết, ngân sách, quà và việc chuẩn bị</small></span></button>;
+  const done = money.ready ? checklistOf(money.items, tetPrepId(tet.lunarYear)) : [], left = TET_PREP.filter(([key]) => !done.includes(key)), count = TET_PREP.length - left.length;
+  const first = `Mùng 1 là ${WEEKDAY_NAMES[tet.weekday]} ${Number(tet.day.slice(8))}/${Number(tet.day.slice(5, 7))}/${tet.day.slice(0, 4)}`;
+  return <button type="button" className="wh-tet" onClick={onOpen}>
+    <TetBlossom />
+    <span className="wh-tet-sheet">{tet.during ? <><small>Mùng</small><b>{1 - tet.days}</b><small>Tết</small></> : <><small>Còn</small><b>{tet.days}</b><small>ngày</small></>}</span>
+    <span className="wh-tet-text"><strong>Tết {tet.name}</strong><span>{first}</span>
+      {tet.during ? <span>Thưởng Tết, ngân sách và quà</span> : <>
+        <span className="wh-tet-steps" aria-hidden="true">{TET_PREP.map(([key], i) => <i key={key} data-done={i < count || undefined} />)}</span>
+        {left.length ? <><span>Đã chuẩn bị {count}/{TET_PREP.length} việc</span><span>Tiếp theo: {left[0]![1].charAt(0).toLocaleLowerCase('vi-VN') + left[0]![1].slice(1)}</span></> : <span>Đã xong cả {TET_PREP.length} việc chuẩn bị</span>}</>}</span>
+    <ChevronRight className="wh-tet-go" size={20} aria-hidden="true" />
+  </button>;
 }
+// Cành mai vẽ tay ở góc thẻ.
+const PETALS = [0, 72, 144, 216, 288];
+const Blossom = ({ x, y, r, turn = 0 }: { x: number; y: number; r: number; turn?: number }) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${r / 10})`}>
+  {PETALS.map(a => <path key={a} transform={`rotate(${a})`} d="M0 -1.5C-4.6 -4 -4.4 -10 0 -10.4C4.4 -10 4.6 -4 0 -1.5Z" fill="#F9CB45" />)}
+  {PETALS.map(a => <circle key={a} transform={`rotate(${a + 36})`} cx="0" cy="-3.6" r=".8" fill="#A8451C" />)}<circle r="1.7" fill="#E08A1E" />
+</g>;
+const TetBlossom = () => <svg className="wh-tet-art" viewBox="0 0 132 84" fill="none" aria-hidden="true" focusable="false">
+  <path d="M134 -2C116 10 104 14 88 14C70 14 60 22 46 34M104 12C98 26 92 34 80 44M70 17C64 10 58 6 48 4" stroke="#7E150F" strokeWidth="3" strokeLinecap="round" />
+  <Blossom x={92} y={18} r={13} turn={12} /><Blossom x={64} y={24} r={10} turn={40} /><Blossom x={80} y={46} r={11} turn={-14} /><Blossom x={116} y={8} r={9} turn={30} />
+  <circle cx="46" cy="35" r="3.4" fill="#F9CB45" /><circle cx="48" cy="4" r="3" fill="#F9CB45" />
+</svg>;

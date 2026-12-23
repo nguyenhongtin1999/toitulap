@@ -154,6 +154,14 @@ export function monthSummary(items: readonly LifeItem[], month: string, today: s
   return { month, spent, income: incomes.reduce((sum, row) => sum + row.amount, 0), count: expenses.length + incomes.length, days, dailyAverage: days ? Math.round(spent / days) : 0, categories, overBudget: categories.filter(row => row.limit !== null && row.spent > row.limit).length, lastMonthSpent };
 }
 
+/** Đã chi từ đầu tháng tới hôm nay so với đúng khoảng ngày đó của tháng trước. null khi tháng trước chưa ghi gì trong khoảng này. */
+export function sameDaysLastMonth(items: readonly LifeItem[], today: string): { month: string; spent: number; diff: number } | null {
+  const month = monthOf(today), last = shiftMonth(month, -1);
+  const until = (m: string) => items.reduce((sum, item) => sum + (item.kind === 'expense' && item.day?.startsWith(m) && item.day.slice(8) <= today.slice(8) ? item.data.amount as number : 0), 0);
+  const spent = until(last);
+  return spent ? { month: last, spent, diff: until(month) - spent } : null;
+}
+
 export type LedgerRow = { id: string; day: string; kind: 'expense' | 'income'; amount: number; title: string; detail: string; data: Expense | Income };
 export function monthRows(items: readonly LifeItem[], month: string): { day: string; rows: LedgerRow[]; spent: number }[] {
   const rows: LedgerRow[] = items.filter(item => (item.kind === 'expense' || item.kind === 'income') && item.day?.startsWith(month)).map(item => {
