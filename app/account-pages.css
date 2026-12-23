@@ -1,6 +1,6 @@
 /* Trang Đăng nhập và trang Tài khoản theo mẫu 377 Vàng thương hiệu, vẽ trong components/account-panel.tsx.
-   Đầu trang vàng, tấm trắng bo tròn phủ lên trên. Trang Đăng nhập có nền vòng nắng của mẫu 614 và thẻ treo chìa khoá của mẫu 388 (components/key-tag.tsx);
-   trang Tài khoản giữ kiểu và màu của ba dòng Hồ sơ, Nội dung đã lưu, Dữ liệu và ô Đăng nhập bằng, Tham gia của mẫu 389.
+   Trang Đăng nhập có đầu trang vàng với vòng nắng của mẫu 614, thẻ treo chìa khoá của mẫu 388 (components/key-tag.tsx) và tấm trắng bo tròn phủ lên trên;
+   trang Tài khoản có vòng nắng tan dần vào trang của mẫu 734, giữ kiểu và màu của ba dòng Hồ sơ, Nội dung đã lưu, Dữ liệu và ô Đăng nhập bằng, Tham gia của mẫu 389.
    Màu của giao diện tối nằm ở cuối tệp. */
 .auth-page { --ap-ink:#15181f; --ap-sub:#565d6b; --ap-line:#e4e8ef; --ap-field:#f7f8fb; --ap-page:#fff; --ap-raise:#fff; --ap-seg:#eff1f5; --ap-seg-on:#fff; --ap-hint:#656d7e; --ap-icon:#737b8c;
   --ap-rule:#15181f40; --ap-focus:#8f6600; --ap-glow:#ffd51e59; --ap-red:#c02b35;
@@ -26,8 +26,10 @@
   position:relative; min-height:244px; padding-bottom:44px; color:var(--ap-ink);
   background:radial-gradient(circle at var(--sun-x) var(--sun-y),var(--sun-0) calc(92px*var(--sun-k)),var(--sun-1) calc(92px*var(--sun-k) + .5px) calc(128px*var(--sun-k)),var(--sun-2) calc(128px*var(--sun-k) + .5px) calc(170px*var(--sun-k)),var(--sun-3) calc(170px*var(--sun-k) + .5px) calc(220px*var(--sun-k)),var(--sun-4) calc(220px*var(--sun-k) + .5px) calc(280px*var(--sun-k)),var(--sun-5) calc(280px*var(--sun-k) + .5px) calc(352px*var(--sun-k)),var(--sun-6) calc(352px*var(--sun-k) + .5px) calc(440px*var(--sun-k)),var(--sun-7) calc(440px*var(--sun-k) + .5px) calc(560px*var(--sun-k)),var(--sun-8) calc(560px*var(--sun-k) + .5px)); }
 .brand-hero.has-tabs { min-height:314px; }
-.brand-hero.is-member { min-height:158px; overflow:hidden; background:linear-gradient(165deg,#ffe25a,#ffd51e 55%,#ffc60d); }
-.brand-hero.is-member::before { position:absolute; right:-46px; top:34px; width:250px; height:250px; border-radius:50%; background:#ffffff38; content:""; }
+/* Trang Tài khoản theo mẫu 734 "Nắng tan vào trang": cùng các vòng nắng, tâm dời về đúng tâm ảnh đại diện, rồi nhạt dần tới khi hoà hẳn vào nền trang nên không còn mép tấm trắng.
+   Phần dưới của trang bắt đầu ngay tâm ảnh, đè lên 214 điểm cuối. Lớp nhạt dần đo từ đáy lên, nên máy có tai thỏ hay không thì vẫn khớp với ảnh. */
+.brand-hero.is-member { --sun-x:50%; --sun-y:126px; --sun-k:1.06; min-height:340px; margin-bottom:-214px; }
+.brand-hero.is-member::before { position:absolute; inset:0; background:radial-gradient(130% 265px at 50% calc(100% - 340px),#fff0 40%,#fff),linear-gradient(180deg,#fff0 calc(100% - 224px),#fff calc(100% - 41px)); content:""; }
 .brand-hero h1 { position:relative; z-index:2; max-width:calc(100% - 170px); margin:8px 0 0 24px; font-size:clamp(23px,calc(12.5vw - 20.75px),31px); font-weight:760; line-height:1.15; letter-spacing:-.035em; white-space:pre-line; }
 .hero-note { position:relative; z-index:2; max-width:min(204px,calc(100% - 189px)); margin:7px 0 0 24px; color:#4a3d05; font-size:14.5px; font-weight:500; line-height:1.4; }
 /* Thẻ chìa khoá. Ô vẽ 3D trong suốt phủ đầu trang và một phần tấm trắng, nên thẻ kéo xuống vẫn nằm trên cùng; chỉ riêng thẻ và chìa nhận ngón tay.
@@ -57,7 +59,7 @@
 /* Tấm trắng */
 .account-surface { position:relative; z-index:2; margin-top:-26px; padding:10px 24px calc(22px + env(safe-area-inset-bottom)); border-radius:28px 28px 0 0; background:var(--ap-page); }
 .account-surface.is-plain { padding-top:28px; }
-.account-surface.is-member { padding:62px 18px calc(24px + env(safe-area-inset-bottom)); text-align:center; }
+.account-surface.is-member { margin-top:0; padding:66px 18px calc(24px + env(safe-area-inset-bottom)); background:none; text-align:center; }
 /* Hai thẻ kiểu bìa hồ sơ theo mẫu 586: nửa đang chọn nhô lên liền với tấm trắng, nửa kia nằm trên nền vàng. Phần nhô là thẻ i, trượt sang bên được chọn.
    Mỗi thẻ có ô biểu tượng, tên và một dòng lời dẫn. Ô của bên đang chọn tô vàng (lớp ::before hiện dần) và nổi nhẹ, ô bên kia màu trắng. */
 .account-surface.has-tabs { margin-top:-28px; padding-top:16px; border-radius:0 28px 0 0; transition:border-radius .34s cubic-bezier(.3,.75,.2,1); }
@@ -141,11 +143,12 @@
 :is(.account-inline-alert,.auth-service-notice) button { display:flex; align-items:center; gap:6px; min-height:44px; margin:2px 0 -8px; font-size:14px; font-weight:680; text-decoration:underline; text-underline-offset:3px; }
 
 /* Trang Tài khoản */
-.member-photo { position:absolute; left:50%; top:-52px; width:104px; height:104px; margin-left:-52px; padding:5px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
-.member-photo>img[data-avatar-photo] { inset:5px; width:94px; height:94px; border-radius:50%; }
-.member-photo>:is(span,svg) { display:grid; place-items:center; width:94px; height:94px; border-radius:50%; background:linear-gradient(145deg,#fff3b8,#ffdf73); color:#5a4300; font-size:36px; font-weight:760; letter-spacing:-.03em; }
-.member-photo>svg { padding:26px; }
-.member-name { font-size:25px; font-weight:760; line-height:1.15; letter-spacing:-.035em; overflow-wrap:anywhere; text-wrap:balance; }
+.member-photo { position:absolute; left:50%; top:-58px; width:116px; height:116px; margin-left:-58px; padding:5px; border-radius:50%; background:#fff; box-shadow:0 0 0 .75px #1e293b17,0 1px 3px #1e293b12,0 5px 16px #1e293b1a; }
+.member-photo>img[data-avatar-photo] { inset:5px; width:106px; height:106px; border-radius:50%; }
+/* Chưa có ảnh: hai chữ cái của tên trên nền vàng đậm và bóng, để nổi hẳn lên giữa vòng nắng sáng nhất. */
+.member-photo>:is(span,svg) { display:grid; place-items:center; width:106px; height:106px; border-radius:50%; background:linear-gradient(150deg,#ffee9c,#ffd63a 58%,#ffc61a); box-shadow:inset 0 1.5px 2px #ffffff8c; color:#4a3600; font-size:41px; font-weight:760; letter-spacing:-.03em; }
+.member-photo>svg { overflow:visible; padding:30px; }
+.member-name { margin-top:4px; font-size:27px; font-weight:760; line-height:1.15; letter-spacing:-.035em; overflow-wrap:anywhere; text-wrap:balance; }
 .member-contact { margin-top:2px; color:var(--ap-sub); font-size:14.5px; overflow-wrap:anywhere; }
 .member-chips { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin:12px 0 18px; }
 .member-chip { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 11px 0 9px; border-radius:999px; font-size:12.5px; font-weight:650; white-space:nowrap; }
@@ -186,7 +189,7 @@
 @media(hover:hover) { .account-settings-group>button:hover { background:var(--ap-field); } .auth-google:not(:disabled):hover,.auth-page .account-secondary:not(:disabled):hover { background:var(--ap-field); } }
 .auth-google:not(:disabled):active,.auth-page .account-secondary:not(:disabled):active,.account-settings-group>button:active { background:var(--ap-field); }
 
-@media(max-width:600px) { .brand-hero { min-height:calc(244px + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top); } .brand-hero.has-tabs { min-height:calc(314px + env(safe-area-inset-top,0px)); } .brand-hero.is-member { min-height:calc(158px + env(safe-area-inset-top,0px)); } .brand-hero { --sun-y:calc(120px + env(safe-area-inset-top,0px)); } .brand-hero.is-member::before { top:calc(34px + env(safe-area-inset-top,0px)); } .key-stage { height:calc(330px + env(safe-area-inset-top,0px)); } .key-hook { top:calc(50px + env(safe-area-inset-top,0px)); } .key-still { top:calc(env(safe-area-inset-top,0px) - 74px); } .account-panel input { scroll-margin:25px 0 120px; } }
+@media(max-width:600px) { .brand-hero { min-height:calc(244px + env(safe-area-inset-top,0px)); padding-top:env(safe-area-inset-top); } .brand-hero.has-tabs { min-height:calc(314px + env(safe-area-inset-top,0px)); } .brand-hero.is-member { --sun-y:calc(126px + env(safe-area-inset-top,0px)); min-height:calc(340px + env(safe-area-inset-top,0px)); } .brand-hero { --sun-y:calc(120px + env(safe-area-inset-top,0px)); } .key-stage { height:calc(330px + env(safe-area-inset-top,0px)); } .key-hook { top:calc(50px + env(safe-area-inset-top,0px)); } .key-still { top:calc(env(safe-area-inset-top,0px) - 74px); } .account-panel input { scroll-margin:25px 0 120px; } }
 @media(max-width:374px) { .brand-hero { --sun-x:calc(100% - 85.5px); --sun-y:calc(106.8px + env(safe-area-inset-top,0px)); --sun-k:.89; } .key-stage { --key-scale:.89; } .key-hook { top:calc(44.5px + env(safe-area-inset-top,0px)); right:78.9px; } .key-still { transform:scale(.89); } .brand-hero h1 { max-width:calc(100% - 152px); margin-left:20px; } .hero-note { max-width:calc(100% - 164px); margin-left:20px; font-size:14px; } .account-surface { padding-left:18px; padding-right:18px; } .account-surface.is-member { padding-left:14px; padding-right:14px; } }
 @media(max-width:345px) { .brand-hero h1 { font-size:22px; } .hero-note { font-size:13.5px; } .auth-tabs button { grid-template-columns:36px auto; column-gap:8px; } .auth-tabs button>span { width:36px; height:36px; border-radius:12px; } .member-actions { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .key-swing.is-ready,.auth-spinner { animation:none; } .auth-input-wrap,.auth-tabs>i,.auth-tabs button,.auth-tabs button>span,.auth-tabs button>span::before,.account-surface.has-tabs { transition:none; } }
@@ -197,8 +200,8 @@ html[data-reduce-motion="true"] :is(.auth-tabs>i,.auth-tabs button,.auth-tabs bu
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-page { color-scheme:dark; --ap-ink:#f1f4fb; --ap-sub:#b2bccf; --ap-line:#323d55; --ap-field:#202a3e; --ap-page:#171e2e; --ap-raise:#1f283a; --ap-seg:#222c40; --ap-seg-on:#36425d; --ap-hint:#a3aec3; --ap-icon:#98a5bc;
   --ap-rule:#ffffff52; --ap-focus:#ffd34d; --ap-glow:#ffd34d33; --ap-red:#ffa0a6; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-page input::placeholder { color:var(--ap-hint); }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .brand-hero.is-member { background:linear-gradient(165deg,#f7d140,#edbe14 55%,#dda902); }
-/* Các vòng nắng cùng dịu xuống một mức, thẻ chìa khoá và chữ thì giữ nguyên. */
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .brand-hero.is-member::before { background:linear-gradient(180deg,#a8780c00 calc(100% - 299px),#a8780c4d calc(100% - 224px),#5c451ccc calc(100% - 163px),#262733f2 calc(100% - 116px),#171e2e calc(100% - 61px)); }
+/* Các vòng nắng cùng dịu xuống một mức, thẻ chìa khoá và chữ thì giữ nguyên. Ở trang Tài khoản nắng đi qua màu mật ong rồi mới chìm vào nền tối, để đoạn chuyển không bị xám. */
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .brand-hero { --sun-0:#f1da9d; --sun-1:#f1d175; --sun-2:#f1c955; --sun-3:#f1c23a; --sun-4:#f1bc29; --sun-5:#f1b71e; --sun-6:#f1b214; --sun-7:#f1ac0b; --sun-8:#f1a806; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-tabs button>span { background:#fff8dd; color:#6f4f00; }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .auth-tabs button>span::before { background:linear-gradient(180deg,#ffe46a,#ffcb14); box-shadow:inset 0 1px 0 #ffffff90; }
