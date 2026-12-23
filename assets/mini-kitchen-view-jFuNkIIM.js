@@ -1,0 +1,1 @@
+import{a as e}from"./packing-3d-camera-CXRaCZ_I.js";var t=Object.freeze({yaw:Math.PI*.22,pitch:.72,zoom:1,panX:0,panY:0,panZ:0}),n=Object.freeze([28,62,68]),r=Object.freeze([[-2,-12,-1],[118,136,133]]);function i(n={}){return{...e({...t,...n}),panX:0,panY:0,panZ:0}}export{i,t as n,n as r,r as t};
