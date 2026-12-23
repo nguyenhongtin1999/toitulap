@@ -17,6 +17,7 @@ import {validLifeRecord} from '../lib/life-records.mjs';
 import {readLifeDevice,readLifeDeviceGroup,writeLifeDeviceGroup} from '../lib/life-device';
 import {withActivity} from '../lib/day-activity.mjs';
 import {walletFinanceView} from '../lib/wallet-ledger.mjs';
+import {isSampleMessage,withoutSampleDraft} from '../lib/sample-defaults';
 type Consent=Record<LifeGroup,boolean>&{version:1;updatedAt:number};
 const initial=():LifeValues=>({packing:emptyPacking(),writing:emptyWriting(),home:emptyHome(),guides:emptyReading(),shopping:emptyShopping(),finance:emptyFinance(),diary:emptyDiary(),pantry:emptyPantry(),moving:emptyMoving(),papers:emptyPapers() as LifeValues['papers'],clothing:emptyClothing() as LifeValues['clothing'],pets:emptyPets()});
 const initialConsent=():Consent=>({version:1,updatedAt:0,packing:false,writing:false,home:false,guides:false,shopping:false,finance:false,diary:false,pantry:false,moving:false,papers:false,clothing:false,pets:false});
@@ -37,7 +38,9 @@ export function LifeWorkspaceProvider({children}:{children:ReactNode}){
   if(account.isMember&&validLifeRecord(LIFE_CONSENT,local._consent))pref={...initialConsent(),...local._consent as Consent};
   for(const group of Object.keys(LIFE_KEYS) as LifeGroup[]){
    const key=LIFE_KEYS[group];let cloud=null;try{cloud=JSON.parse(appStorage.getItem(key)||'null');}catch{}
-   const onDevice=local[group];
+   let onDevice=local[group];
+   // Tin nhắn mẫu app từng tự chép vào Bản nháp không phải của người dùng: đọc cả hai bản như chưa có nháp.
+   if(group==='writing'){cloud=withoutSampleDraft(cloud);onDevice=withoutSampleDraft(onDevice);}
    const hasCloud=account.isMember&&pref[group]&&validLifeRecord(key,cloud);
    if(hasCloud&&validLifeRecord(key,onDevice)&&JSON.stringify(cloud)!==JSON.stringify(onDevice))Object.assign(different,{[group]:cloud});
    const candidate=hasCloud&&!different[group]?cloud:onDevice;
@@ -46,7 +49,7 @@ export function LifeWorkspaceProvider({children}:{children:ReactNode}){
    if(validLifeRecord(key,candidate)){if(group==='finance')financeSource.current=candidate;const readable=group==='clothing'?migrateClothing(candidate):group==='finance'?walletFinanceView(candidate):candidate;if(group==='clothing'&&(candidate as {version:number}).version===1)clothingLegacy.current=candidate;if(validLifeRecord(key,readable))Object.assign(next,{[group]:readable});else invalid[group]=candidate;}
   }
   // A one-time, non-destructive migration keeps prior tool drafts available.
-  if(!next.writing.updatedAt){try{const old=JSON.parse(appStorage.getItem('ttl-os-tool-state')||'{}');if(typeof old.messageDraft==='string'&&old.messageDraft.trim()){next.writing={...next.writing,scenario:['roommate','landlord','work','decline'].includes(old.messageType)?old.messageType:'roommate',draft:old.messageDraft.slice(0,3000),updatedAt:Date.now()};}}catch{}}
+  if(!next.writing.updatedAt){try{const old=JSON.parse(appStorage.getItem('ttl-os-tool-state')||'{}');if(typeof old.messageDraft==='string'&&old.messageDraft.trim()&&!isSampleMessage(old.messageDraft)){next.writing={...next.writing,scenario:['roommate','landlord','work','decline'].includes(old.messageType)?old.messageType:'roommate',draft:old.messageDraft.slice(0,3000),updatedAt:Date.now()};}}catch{}}
   recoveryRef.current=invalid;setRecovery(invalid);current.current=next;privacy.current=pref;blocked.current=different;loadedOwner.current=owner;setConflicts(different);setValues(next);setConsent(pref);setActivityError('');setReady(true);
  },[owner,account.isMember]);
  const persist=(next:LifeValues,group:LifeGroup,force=false)=>{try{if(group==='clothing')keepWardrobeLegacyBackup(owner,clothingLegacy.current);writeLifeDeviceGroup(owner,group,next[group],force?undefined:{value:baseline.current[group]});baseline.current={...baseline.current,[group]:next[group]};if(group==='finance')financeSource.current=next.finance;if(group==='clothing')clothingLegacy.current=null;current.current=next;setValues(next);setLocalError('');return true;}catch(error){setLocalError(error instanceof Error&&error.message.startsWith('Công cụ')||error instanceof Error&&error.message.startsWith('Chưa đọc')?error.message:'Thiết bị chưa lưu được. Giữ bản đang chỉnh và thử lại hoặc tải bản sao.');return false;}};
@@ -56,7 +59,7 @@ export function LifeWorkspaceProvider({children}:{children:ReactNode}){
   try{
    let fallback:LifeValues[LifeGroup]=initial()[group];
    if(account.isMember&&privacy.current[group]){const cloud=JSON.parse(appStorage.getItem(LIFE_KEYS[group])||'null');if(validLifeRecord(LIFE_KEYS[group],cloud))fallback=cloud;}
-   const loaded=readLifeDeviceGroup(owner,group,fallback),next={...current.current,[group]:group==='clothing'?migrateClothing(loaded.value):group==='finance'?walletFinanceView(loaded.value):loaded.value} as LifeValues;
+   const loaded=readLifeDeviceGroup(owner,group,fallback),next={...current.current,[group]:group==='clothing'?migrateClothing(loaded.value):group==='finance'?walletFinanceView(loaded.value):group==='writing'?withoutSampleDraft(loaded.value):loaded.value} as LifeValues;
    if(group==='finance')financeSource.current=loaded.value as LifeValues['finance'];if(group==='clothing'&&(loaded.value as {version:number}).version===1)clothingLegacy.current=loaded.value;if(!validLifeRecord(LIFE_KEYS[group],next[group]))throw Error('Bản đã chuyển vượt dung lượng. Bản gốc vẫn được giữ để xuất và kiểm tra.');
    const recoveryNext={...recoveryRef.current};delete recoveryNext[group];recoveryRef.current=recoveryNext;setRecovery(recoveryNext);
    baseline.current={...baseline.current,[group]:loaded.stored};current.current=next;setValues(next);setLocalError('');return next;

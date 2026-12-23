@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkLifeChange } from '../lib/life-spaces.ts';
 import { adherence, bodyChange, bodyView, goalTooLow, energyByHour, goldenStart, healthCsv, pillToggle, pillWeek, sickMode, sickSwitch, sickTouch, toggleWaterSlot, waterPlanChange, waterPlanProblem, waterSlotView, waterSlots } from '../lib/health-more.ts';
-import { cleanChange, cleanDone, cleanSetup, deepCleanViews, electricCost, electricForecast, mealPlanChange, mealPrep, mealWeek, mergeIngredients, splitQty, stashChange, weekText } from '../lib/home-more.ts';
+import { cleanChange, cleanDone, cleanSetup, deepCleanViews, electricCost, electricForecast, mealPlanChange, mealPrep, mealWeek, mergeIngredients, splitQty, stashChange } from '../lib/home-more.ts';
+import { weekSlots, weekText } from '../lib/meal-merge.ts';
 import { setEnergy } from '../lib/wellness.ts';
 
 const T = '2026-12-03';
@@ -124,7 +125,7 @@ test('meal week, merged ingredients and cooking order for a prep day', () => {
   assert.deepEqual(prep.order.map(o => o.title), ['Canh chua', 'Bò xào']); assert.equal(prep.totalMinutes, 60);
   assert.deepEqual(prep.freeform, ['Bánh mì']);
   assert.ok(prep.ingredients.some(i => i.name === 'Thịt bò' && i.qty === '300g'));
-  assert.match(weekText(kitchen, '2026-11-30'), /^Chủ nhật 6\/12: Sáng: Bánh mì · Trưa: Bò xào · Tối: Canh chua$/);
+  assert.match(weekText(weekSlots(kitchen, [], '2026-11-30').days), /^Chủ nhật 6\/12: Sáng: Bánh mì · Trưa: Bò xào · Tối: Canh chua$/);
 });
 
 test('stash, deep clean and electricity', () => {

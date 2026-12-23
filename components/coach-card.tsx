@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Mail, Settings2, Sparkles, X, Zap } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
+import { useMoneyBook } from './use-money-book';
 import { useLife } from './life-workspace';
 import { useMealWater } from './wellness-panel';
 import { ArticleLink } from './life-article';
@@ -18,7 +19,7 @@ const SUGGESTION_ARTICLES: Record<string, string> = { 'fund-thin': 'quy-du-phong
 
 // The books the suggestions and rules read; loaded once for the card.
 export function useCoachBooks() {
-  const s = { habits: useLifeSpace('habits'), money: useLifeSpace('money'), chores: useLifeSpace('chores'), health: useLifeSpace('health'), learning: useLifeSpace('learning'), goals: useLifeSpace('goals'), people: useLifeSpace('people'), quit: useLifeSpace('quit'), mood: useLifeSpace('mood'), papers: useLifeSpace('papers'), garage: useLifeSpace('garage'), home: useLifeSpace('home'), kitchen: useLifeSpace('kitchen'), coach: useLifeSpace('coach') };
+  const s = { habits: useLifeSpace('habits'), money: useMoneyBook(), chores: useLifeSpace('chores'), health: useLifeSpace('health'), learning: useLifeSpace('learning'), goals: useLifeSpace('goals'), people: useLifeSpace('people'), quit: useLifeSpace('quit'), mood: useLifeSpace('mood'), papers: useLifeSpace('papers'), garage: useLifeSpace('garage'), home: useLifeSpace('home'), kitchen: useLifeSpace('kitchen'), coach: useLifeSpace('coach') };
   const water = useMealWater();
   const ready = Object.values(s).every(x => x.ready) && water.ready;
   const books = useMemo<CoachBooks>(() => ({ habits: s.habits.items, money: s.money.items, chores: s.chores.items, health: s.health.items, learning: s.learning.items, goals: s.goals.items, people: s.people.items, quit: s.quit.items, mood: s.mood.items, papers: s.papers.items, garage: s.garage.items, home: s.home.items, kitchen: s.kitchen.items, coach: s.coach.items, water: water.rows, waterGoal: water.goal }),

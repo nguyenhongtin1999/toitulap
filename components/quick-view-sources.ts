@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useAccount } from './account-provider';
 import { lifeOwner, lifeStoreFor, useLifeSpace } from './use-life-space';
+import { useMoneyBook } from './use-money-book';
 import { subscribeAppStorage } from '../lib/app-storage';
 import { useLazyModule } from './lazy-section';
 import { useScoreBooks } from './progress-today';
@@ -11,7 +12,7 @@ import { isPlayEdition } from '../lib/store-edition';
 import type { QuickBooks, QuickExtras, QuickFollow } from '../lib/quick-summary';
 
 /** The life spaces Xem nhanh reads (same order as the hooks below). */
-export const QUICK_SPACES = ['money', 'garage', 'home', 'papers', 'health', 'people', 'petcare', 'learning', 'goals', 'reflect', 'habits', 'chores', 'mood', 'fixes'] as const;
+export const QUICK_SPACES = ['money', 'garage', 'home', 'papers', 'health', 'people', 'petcare', 'learning', 'goals', 'reflect', 'habits', 'chores', 'mood', 'fixes', 'kitchen'] as const;
 
 /**
  * Tự cập nhật: gọi onChange mỗi khi một kho Xem nhanh đang đọc đổi trong lúc trang mở
@@ -31,15 +32,15 @@ export function useQuickChanges(onChange: () => void) {
 
 // Xem nhanh và trang Thông báo đọc đúng những kho mà ứng dụng và thẻ Hôm nay đang đọc, nên các nơi luôn khớp số.
 export function useQuickBooks(today: string): { ready: boolean; books: QuickBooks | null; play: boolean; hasFixes: boolean; follows: QuickFollow[] | null } {
-  const money = useLifeSpace('money'), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers'),
+  const money = useMoneyBook(), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers'),
     health = useLifeSpace('health'), people = useLifeSpace('people'), petcare = useLifeSpace('petcare'), learning = useLifeSpace('learning'),
     goals = useLifeSpace('goals'), reflect = useLifeSpace('reflect'), habits = useLifeSpace('habits'), chores = useLifeSpace('chores'),
-    mood = useLifeSpace('mood'), fixes = useLifeSpace('fixes');
-  const ready = [money, garage, home, papers, health, people, petcare, learning, goals, reflect, habits, chores, mood, fixes].every(space => space.ready);
+    mood = useLifeSpace('mood'), fixes = useLifeSpace('fixes'), kitchen = useLifeSpace('kitchen');
+  const ready = [money, garage, home, papers, health, people, petcare, learning, goals, reflect, habits, chores, mood, fixes, kitchen].every(space => space.ready);
   const books = useMemo<QuickBooks>(() => ({
     money: money.items, garage: garage.items, home: home.items, papers: papers.items, health: health.items, people: people.items, petcare: petcare.items,
-    learning: learning.items, goals: goals.items, reflect: reflect.items, habits: habits.items, chores: chores.items, mood: mood.items,
-  }), [money.items, garage.items, home.items, papers.items, health.items, people.items, petcare.items, learning.items, goals.items, reflect.items, habits.items, chores.items, mood.items]);
+    learning: learning.items, goals: goals.items, reflect: reflect.items, habits: habits.items, chores: chores.items, mood: mood.items, kitchen: kitchen.items,
+  }), [money.items, garage.items, home.items, papers.items, health.items, people.items, petcare.items, learning.items, goals.items, reflect.items, habits.items, chores.items, mood.items, kitchen.items]);
   // Bài Gỡ rối nhanh nằm ngoài gói chính: chỉ tải khi bạn đã lưu bài, vì chỉ khi đó mới có hẹn làm tiếp.
   const hasFixes = fixes.ready && fixes.items.some(item => item.kind === 'fix');
   const fixesModule = useLazyModule(quickFixesLoader, hasFixes, false).module;

@@ -9,6 +9,7 @@ import type { Eatery, HostEvent, LifeChange, MyDish } from '../lib/life-spaces';
 import { dishChange, dishCookedChange, dishRateChange, dishSummary, dishViews, eateryAreas, eateryChange, eateryPick, eateryTriedChange, eateryViews, hostChange, hostDefaultChecklist, hostIngredients, hostKey, hostToggleChange, hostViews, splitLines, type DishSort, type EateryFilter } from '../lib/kitchen-book';
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
+import type { Meal } from '../lib/meal-merge';
 import type { Recipe } from '../content/meal-catalog';
 
 export type KitchenTab = 'dishes' | 'week' | 'eateries' | 'hosting';
@@ -30,7 +31,7 @@ function Stars({ value, onPick, label }: { value: number; onPick?: (n: number) =
 }
 
 // Bếp riêng: món tủ tự ghi, sổ quán ngon và kế hoạch tiếp khách, trong một cửa sổ của Ăn uống.
-export function KitchenBook({ initial, onClose, notify, recipes, onAddShopping }: { initial: KitchenTab; onClose: () => void; notify: (message: string) => void; recipes: readonly Recipe[]; onAddShopping: (titles: string[], source: string) => number | false }) {
+export function KitchenBook({ initial, weekDay, meals, onOpenDay, onClose, notify, recipes, onAddShopping }: { initial: KitchenTab; weekDay?: string; meals: readonly Meal[]; onOpenDay: (day: string) => void; onClose: () => void; notify: (message: string) => void; recipes: readonly Recipe[]; onAddShopping: (titles: string[], source: string) => number | false }) {
   const space = useLifeSpace('kitchen');
   const today = dayKey(new Date());
   const [tab, setTab] = useState<KitchenTab>(initial);
@@ -198,7 +199,7 @@ export function KitchenBook({ initial, onClose, notify, recipes, onAddShopping }
         {!hosts.length && <p className="commit-empty">Có khách tới nhà? Lên thực đơn từ Món tủ và công thức, đánh dấu việc chuẩn bị, rồi đẩy nguyên liệu sang Cần mua.</p>}
         <button type="button" className="life-secondary commit-add" onClick={() => openHost()}><PartyPopper size={17} aria-hidden="true" />Lên kế hoạch tiếp khách</button>
       </section>}
-      {tab === 'week' && <MealWeekPanel recipes={recipes} onAddShopping={onAddShopping} notify={notify} />}
+      {tab === 'week' && <MealWeekPanel recipes={recipes} meals={meals} startDay={weekDay} onOpenDay={onOpenDay} onAddShopping={onAddShopping} notify={notify} />}
       <LifeSyncCard space={space} what="bếp riêng" stored="Món tủ tự ghi, thực đơn tuần, quán ngon và các buổi tiếp khách" notify={notify} />
     </div>;
   }

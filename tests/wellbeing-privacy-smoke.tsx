@@ -8,6 +8,8 @@ const writes:any[]=[],collections:any[]=[],views:string[]=[];
 const account:any={isMember:false,session:{account:null}};
 const life:any={ready:true,conflicts:{},consent:{diary:false},values:{pantry:{},diary:{entries:[]}},set:(...args:any[])=>{writes.push(args);return true;}};
 const sound={playing:false,starting:false,preset:'rain',seconds:0,volume:.2,minutes:1,stop:()=>{},choose:()=>{},start:()=>{},setVolume:()=>{},setMinutes:()=>{}};
+const moodRows:any[]=[],space:any={ready:true,mode:'device',items:[],apply:(changes:any[])=>{moodRows.push(...changes);return {ok:true};}};
+(globalThis as any).__wellbeingSpace=space;
 const store={data:emptyCollections(),ready:true,error:'',change:(action:any)=>{collections.push(action);return {folders:[action.folder]};}};
 Object.assign(globalThis,{window:{addEventListener(){},removeEventListener(){}},__wellbeingAccount:account,__wellbeingLife:life,__wellbeingSound:sound,__wellbeingCollections:store});
 let frame:any;
@@ -63,4 +65,23 @@ const writesBefore=writes.length;tree=render(MoodWorkspace,{...moodProps,view:'h
 button(tree,'Ghi cảm xúc, chọn một khoảng nghỉCông dụng và quyền riêng tư của bạn↗').props.onClick();
 tree=render(MoodWorkspace,moodProps);button(tree,'Xoá bản nháp của lượt mở này').props.onClick();
 tree=render(MoodWorkspace,moodProps);button(tree,'Xoá bản nháp').props.onClick();assert.equal(writes.length,writesBefore);assert.ok(frame.states.includes('Đã xoá bản nháp của lượt mở này. Bản Nhật ký và bản sao đã giữ vẫn còn tại nơi lưu.'));
+// Leaving with a feeling picked but not saved: the question itself offers Save; saving writes one mood row, then leaves.
+const mood=(patch:any={})=>render(MoodWorkspace,{...moodProps,onExitGuardChange:(g:any)=>{if(g)guard=g;},notify:(t:string)=>said.push(t),...patch});
+let guard:any=null,left=0;const said:string[]=[],leave=()=>{left++;};
+account.isMember=false;account.session.account=null;life.consent.diary=false;setup();mood();guard(leave);assert.equal(left,1,'nothing entered: leaves without a question');
+const pick=(id:string)=>{const feelings=nodes(mood({view:'home'})).find(n=>n.props?.onToggle);feelings.props.onToggle(id);};
+pick('joy');mood();guard(leave);assert.equal(left,1);tree=mood();
+assert.match(text(tree),/☀️ Vui/);assert.match(text(tree),/Chỉ lưu trên máy này/);const keep=button(tree,'Lưu cảm xúc hôm nay');assert.equal(keep.props.disabled,false);
+const diaryBefore=writes.length;keep.props.onClick();
+assert.equal(moodRows.length,1);assert.equal(moodRows[0].kind,'entry');assert.deepEqual(moodRows[0].data,{feeling:'joy',energy:null,note:''});
+assert.equal(left,2);assert.deepEqual(said,['Đã lưu cảm xúc hôm nay.']);assert.equal(writes.length,diaryBefore,'a picked feeling never becomes a diary entry');
+mood();guard(leave);assert.equal(left,3,'already saved: no second question');
+// A refused save keeps the person on the page with the reason; “Không lưu” still leaves without writing.
+setup();pick('sad');mood();guard(leave);space.apply=()=>({ok:false,reason:'Bộ nhớ đầy.'});button(mood(),'Lưu cảm xúc hôm nay').props.onClick();
+assert.equal(left,3);assert.match(text(mood()),/Bộ nhớ đầy\./);button(mood(),'Không lưu').props.onClick();assert.equal(left,4);assert.equal(moodRows.length,1);
+// Written drafts still need the informed consent of the diary before they are stored on the way out.
+setup();tree=mood({view:'release'});nodes(tree).find(n=>n.type==='textarea').props.onChange({target:{value:'A synthetic letter part'}});mood();guard(leave);
+tree=mood();save=button(tree,'Lưu rồi rời trang');assert.equal(save.props.disabled,true);save.props.onClick();assert.equal(writes.length,diaryBefore);assert.equal(left,4);
+nodes(tree).find(n=>n.type==='input'&&n.props.type==='checkbox').props.onChange({target:{checked:true}});
+button(mood(),'Lưu rồi rời trang').props.onClick();assert.equal(writes.length,diaryBefore+1);assert.match(writes.at(-1)[1].entries[0].text,/A synthetic letter part/);assert.equal(left,5);
 console.log('PASS: health snapshots and mood diary require fresh informed consent; changing owner or storage resets acceptance; clearing drafts never deletes persistent records.');

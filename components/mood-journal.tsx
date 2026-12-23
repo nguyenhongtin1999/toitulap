@@ -4,8 +4,8 @@ import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
 import { MOODS } from '../content/mood-catalog';
-import { MOOD_FEELINGS, type MoodEntry } from '../lib/life-spaces';
-import { moodDays, moodEntryChange, moodEntryId } from '../lib/mood-journal';
+import type { MoodEntry } from '../lib/life-spaces';
+import { checkinEntry, moodDays, moodEntryChange, moodEntryId, type MoodDraft } from '../lib/mood-journal';
 import { dayKey } from '../lib/habits';
 
 type Feeling = MoodEntry['feeling'];
@@ -13,7 +13,8 @@ const moodOf = (id: string) => MOODS.find(m => m.id === id)!;
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 // Saved on purpose, one entry a day; kept on this device unless the person turns on saving to the account.
-export function MoodJournal({ suggested }: { suggested?: string }) {
+// draft: cảm xúc, mức sức và dòng ghi đang chọn ở phần trên, điền sẵn khi mở ô hôm nay để không phải chọn lại.
+export function MoodJournal({ draft, onSaved }: { draft: MoodDraft; onSaved?: (entry: MoodEntry) => void }) {
   const space = useLifeSpace('mood');
   const today = dayKey(new Date());
   const view = useMemo(() => moodDays(space.items, today), [space.items, today]);
@@ -21,12 +22,12 @@ export function MoodJournal({ suggested }: { suggested?: string }) {
   const [message, setMessage] = useState('');
   const [erase, setErase] = useState(false);
   if (!space.ready) return null;
-  const open = (day: string) => { const entry = view.rows.find(r => r.day === day)?.entry; setForm({ day, feeling: entry?.feeling ?? ((MOOD_FEELINGS as readonly string[]).includes(suggested ?? '') ? suggested as Feeling : null), energy: entry?.energy ?? null, note: entry?.note ?? '' }); };
+  const open = (day: string) => { const saved = view.rows.find(r => r.day === day)?.entry ?? null, entry = day === today ? checkinEntry(draft, saved) : saved; setForm({ day, feeling: entry?.feeling ?? null, energy: entry?.energy ?? null, note: entry?.note ?? (day === today ? draft.note : '') }); };
   const save = () => {
     if (!form?.feeling) return;
-    const r = space.apply([moodEntryChange(form.day, { feeling: form.feeling, energy: form.energy, note: form.note.trim() })]);
+    const entry: MoodEntry = { feeling: form.feeling, energy: form.energy, note: form.note.trim() }, r = space.apply([moodEntryChange(form.day, entry)]);
     setMessage(r.ok ? `Đã lưu cảm xúc ${form.day === today ? 'hôm nay' : 'ngày ' + shortDate(form.day)}.` : r.reason);
-    if (r.ok) setForm(null);
+    if (r.ok) { if (form.day === today) onSaved?.(entry); setForm(null); }
   };
   const exists = form ? !!view.rows.find(r => r.day === form.day)?.entry : false;
   return <section className="mood-card mood-journal" aria-labelledby="mood-journal-title">

@@ -310,7 +310,7 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   assert.doesNotMatch(css, /--wg-[a-z-]+\s*:/);
   for (const old of ['.wallet-genz-tool-grid', '.wallet-genz-mini-apps', '.ml-tet-home', '.wallet-widget-stack', '.life-card', '.wallet-os-quick', '.wallet-control-grid', '.life-primary']) assert.ok(!css.includes(old), old);
   // Thanh đáy dùng chung BentoDock (mẫu 3 + 4): màu bạc hà của Ví, nút tròn Ghi chi; không còn kiểu riêng cho dock cũ.
-  assert.match(wallet, /<BentoDock label="Dock Ví" accent="mint"[^\n]*add=\{\{label:'Ghi chi',onClick:\(\)=>edit\('expense'\)\}\}/);
+  assert.match(wallet, /<BentoDock label="Dock Ví" accent="mint"[^\n]*add=\{\{label:'Ghi chi',onClick:\(\)=>record\('expense'\)\}\}/);
   assert.ok(!css.includes('.wallet-os-dock'), 'không còn kiểu dock cũ');
   assert.match(css, /animation: wb-grow/); assert.match(css, /prefers-reduced-motion: no-preference/);
   // Viền ngoài kiểu Ví cũ chỉ cho Tiền thực có, Dự tính 7 ngày, Sắp đến hạn và thanh đáy.
@@ -321,7 +321,7 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm ở thanh tiêu đề, nút ẩn/hiện tiền trong thẻ Tiền thực có.
   assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento"/);
   assert.match(wallet, /<WalletBentoTop balance=\{s\.budget\.balance\} hidden=\{privateAmounts\}/);
-  assert.match(wallet, /onExpense=\{\(\)=>\{open\('cash'\);edit\('expense'\);\}\} onIncome=\{\(\)=>\{open\('cash'\);edit\('income'\);\}\}/);
+  assert.match(wallet, /onExpense=\{\(\)=>record\('expense'\)\} onIncome=\{\(\)=>record\('income'\)\}/);
   assert.match(wallet, /onReserve=\{\(\)=>\{open\('budget'\);edit\('reserve'\);\}\}/);
   assert.match(wallet, /onEditBalance=\{\(\)=>edit\('balance'\)\}/);
   assert.doesNotMatch(wallet, /WalletBentoTools|wb-subbar/);

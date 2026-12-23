@@ -166,12 +166,19 @@
 :root .iphone-shell .records-genz-calendar .calendar-day-marks i {width:4px;height:4px;background:transparent}
 :root .iphone-shell .records-genz-calendar .calendar-day-marks i.has-events {background:#345bdd;border-radius:50%}
 :root .iphone-shell .records-genz-calendar .calendar-day-marks i.has-records {background:#7153a3;border-radius:1px}
+:root .iphone-shell .records-genz-calendar .calendar-day-marks i.has-tasks {background:#e06a2c;border-radius:50%}
+:root .iphone-shell .records-genz-calendar .calendar-day-marks i[class=""] {display:none}
 :root .iphone-shell .records-genz-calendar .calendar-days>button[aria-pressed=true] i.has-events {background:#ffd51e}
 :root .iphone-shell .records-genz-calendar .calendar-days>button[aria-pressed=true] i.has-records {background:#ffffff}
+:root .iphone-shell .records-genz-calendar .calendar-days>button[aria-pressed=true] i.has-tasks {background:#ffb48c}
 :root .iphone-shell .records-genz-calendar .calendar-days>button:focus-visible {outline-color:#263a9d;outline-offset:1px}
 :root .iphone-shell .records-genz-calendar .calendar-record-legend {justify-content:center;gap:13px;margin:14px 0 19px;font-size:.625rem;color:var(--rg-muted)}
 :root .iphone-shell .records-genz-calendar .calendar-record-legend i {background:#345bdd;width:5px;height:5px}
 :root .iphone-shell .records-genz-calendar .calendar-record-legend span:nth-child(2) i {background:#7153a3;border-radius:1px}
+:root .iphone-shell .records-genz-calendar .calendar-record-legend span:nth-child(3) i {background:#e06a2c}
+:root .iphone-shell .records-genz-calendar .calendar-agenda+.calendar-agenda-tasks {margin-top:14px}
+:root .iphone-shell .records-genz-calendar .calendar-task-mark {display:grid;place-items:center;flex:none;align-self:flex-start;width:34px;height:34px;border:1px solid #20222735;border-radius:8px;background:#ffd9c2;color:#8a3a0c}
+:root .iphone-shell .records-genz-calendar .calendar-event[data-kind="task"]>svg {flex:none;color:var(--rg-muted)}
 :root .iphone-shell .records-genz-calendar .calendar-agenda-heading {gap:8px;margin:23px 1px 13px;align-items:center}
 :root .iphone-shell .records-genz-calendar .calendar-agenda-heading .workspace-overline {font-size:.625rem;line-height:1.6;color:var(--rg-label);font-weight:750;letter-spacing:.025em}
 :root .iphone-shell .records-genz-calendar .calendar-agenda-heading h3 {font-size:1.125rem;font-weight:800;letter-spacing:-.04em;line-height:1.45;color:var(--rg-ink)}

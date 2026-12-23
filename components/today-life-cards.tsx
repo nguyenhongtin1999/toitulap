@@ -17,6 +17,7 @@ import { useGrowthTodayTile } from './growth-today';
 import { useReflectTodayTile } from './reflect-today';
 import { SelfScoreTodayCard } from './progress-today';
 import { MorningBriefingCard } from './morning-briefing';
+import type { BriefMark } from '../lib/briefing';
 import { CoachTodayCard } from './coach-card';
 import { DayBlocksCard } from './day-blocks';
 import { RecurringRunner } from './cash-plan-panels';
@@ -28,7 +29,7 @@ import { BentoToday, TodayTileCard, type TodayTile } from './motion-expand';
 
 // Daily check-ins brought over from the package: habits to tick, chores that are due,
 // and the evening writing card. Each part keeps its own storage choice.
-export function TodayDailyCards({ onOpenApp, today, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople, onOpenGrowth, onOpenReflect, onOpenProgress, onOpenQuit }: { onOpenApp?: (app: string, view?: string) => void; today: string; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (target: DueTarget) => void; onOpenHealth: () => void; onOpenPeople: (view?: 'lend' | 'gifts') => void; onOpenGrowth: () => void; onOpenReflect: (view?: 'month' | 'year') => void; onOpenProgress: () => void; onOpenQuit: () => void }) {
+export function TodayDailyCards({ onOpenApp, today, marks, onOpenMark, onOpenHabits, onOpenChores, onOpenMoney, onOpenHealth, onOpenPeople, onOpenGrowth, onOpenReflect, onOpenProgress, onOpenQuit }: { onOpenApp?: (app: string, view?: string) => void; today: string; marks?: readonly BriefMark[]; onOpenMark?: (kind: BriefMark['kind'], id: string) => void; onOpenHabits: () => void; onOpenChores: () => void; onOpenMoney: (target: DueTarget) => void; onOpenHealth: () => void; onOpenPeople: (view?: 'lend' | 'gifts') => void; onOpenGrowth: () => void; onOpenReflect: (view?: 'month' | 'year') => void; onOpenProgress: () => void; onOpenQuit: () => void }) {
   const habits = useLifeSpace('habits'), chores = useLifeSpace('chores');
   const [notice, setNotice] = useState('');
   const habitList = useMemo(() => habitViews(habits.items, today), [habits.items, today]);
@@ -45,7 +46,7 @@ export function TodayDailyCards({ onOpenApp, today, onOpenHabits, onOpenChores, 
   const done = habitList.filter(view => view.doneToday).length;
   const say = (result: { ok: boolean; reason?: string }, message: string) => setNotice(result.ok ? message : result.reason || 'Chưa lưu được.');
   return <section className="today-daily" aria-label="Việc hằng ngày">
-    <MorningBriefingCard today={today} onOpen={target => target === 'habits' ? onOpenHabits() : target === 'health' ? onOpenHealth() : target === 'workout' ? (openHealthTab('workout'), onOpenHealth()) : target === 'growth' ? onOpenGrowth() : target === 'quit' ? onOpenQuit() : target === 'lend' || target === 'gifts' ? onOpenPeople(target) : onOpenMoney(target)} />
+    <MorningBriefingCard today={today} marks={marks} onOpen={(target, id) => target === 'task' || target === 'reminder' ? onOpenMark?.(target, id ?? '') : target === 'habits' ? onOpenHabits() : target === 'health' ? onOpenHealth() : target === 'workout' ? (openHealthTab('workout'), onOpenHealth()) : target === 'growth' ? onOpenGrowth() : target === 'quit' ? onOpenQuit() : target === 'lend' || target === 'gifts' ? onOpenPeople(target) : onOpenMoney(target)} />
     {onOpenApp && <CoachTodayCard today={today} onOpen={onOpenApp} />}
     <RecurringRunner />
     <SickTodayCard today={today} />

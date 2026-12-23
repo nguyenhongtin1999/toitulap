@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
+import { useMoneyBook } from './use-money-book';
 import { useDeviceToggle } from './device-toggle';
 import { useMealWater } from './wellness-panel';
 import { useLife } from './life-workspace';
@@ -15,7 +16,7 @@ export const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(
 export const useScoreCardShown = () => useDeviceToggle('ttl-self-score-today-v1');
 
 export function useScoreBooks(all: boolean): { books: ScoreBooks; ready: boolean } {
-  const habits = useLifeSpace('habits'), money = useLifeSpace('money'), chores = useLifeSpace('chores'), health = useLifeSpace('health'), learning = useLifeSpace('learning'), goals = useLifeSpace('goals');
+  const habits = useLifeSpace('habits'), money = useMoneyBook(), chores = useLifeSpace('chores'), health = useLifeSpace('health'), learning = useLifeSpace('learning'), goals = useLifeSpace('goals');
   // Extra books only feed the badges; the Hôm nay card reads the five scored areas.
   const reflect = useLifeSpace(all ? 'reflect' : 'habits'), people = useLifeSpace(all ? 'people' : 'habits'), garage = useLifeSpace(all ? 'garage' : 'habits'), home = useLifeSpace(all ? 'home' : 'habits'), papers = useLifeSpace(all ? 'papers' : 'habits'), evening = useLifeSpace(all ? 'evening' : 'habits'), mood = useLifeSpace(all ? 'mood' : 'habits'), quit = useLifeSpace(all ? 'quit' : 'habits'), kitchen = useLifeSpace(all ? 'kitchen' : 'habits'), coach = useLifeSpace(all ? 'coach' : 'habits'), plan = useLifeSpace(all ? 'plan' : 'habits');
   const water = useMealWater(), prices = useLifeSpace(all ? 'prices' : 'habits'), life = useLife();

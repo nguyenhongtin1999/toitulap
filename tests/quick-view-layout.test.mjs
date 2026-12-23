@@ -129,7 +129,8 @@ test('Xem nhanh updates itself when you come back or the data changes', () => {
   assert.match(view, /aria-label="Làm mới nội dung Xem nhanh"/, 'nút làm mới vẫn giữ');
   // Theo dõi đúng những kho mà Xem nhanh đọc, cộng các ghi chép cũ.
   const listed = JSON.parse(sources.match(/export const QUICK_SPACES = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
-  const read = [...sources.matchAll(/useLifeSpace\('([a-z]+)'\)/g)].map(m => m[1]);
+  // Sổ chi tiêu đọc qua useMoneyBook (gộp khoản ghi ở phần khác của Ví), vẫn là kho money.
+  const read = [...sources.matchAll(/useLifeSpace\('([a-z]+)'\)|= useMoneyBook\(\)/g)].map(m => m[1] ?? 'money');
   assert.deepEqual(listed, read);
   assert.match(sources, /const stops = QUICK_SPACES\.map\(space => lifeStoreFor\(space, owner, member\)\.subscribe\(call\)\);\n\s*stops\.push\(subscribeAppStorage\(call\)\);/);
 });

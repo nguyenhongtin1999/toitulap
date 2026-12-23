@@ -23,6 +23,7 @@ import {appStorage,subscribeAppStorage} from '../lib/app-storage';
 import {CHECKLIST_KEY,emptyChecklists,validChecklistRecord} from '../lib/checklists.mjs';
 import {todayOverview} from '../lib/today-view.mjs';
 import {quickSummary,type QuickStat} from '../lib/quick-summary';
+import {mergeMeals} from '../lib/meal-merge';
 import {BOARD_CORNERS,DESK_ONLY_CORNERS,QUICK_CORNERS} from '../lib/quick-corners';
 import {ATTENTION_VISIBLE,areaLine,clockText,quickAttention,statLine,type AttentionItem} from '../lib/quick-attention';
 import {useQuickChanges,useQuickSources} from './quick-view-sources';
@@ -307,7 +308,7 @@ export function TodayView(props:Props) {
     counts:{late:byFilter.late.length,now:byFilter.now.length,soon:byFilter.soon.length,onOpen:showAttention},
     radio:{script:radioScript({date:`${weekday.toLocaleLowerCase('vi')}, ngày ${dayOfMonth} tháng ${monthNumber}`,weather:bulletin,late:byFilter.late.length,now:byFilter.now.length,soon:byFilter.soon.length,next:attention[0]?{title:attention[0].title,when:attention[0].when}:null,timed}),onNote:setRefreshMessage},
     shelf:{apps:props.quickApps,onOpen:id=>finish(()=>props.onOpen(id)),onAll:()=>finish(props.onLibrary)},
-    chalk:{...chalkMenu(life.values.pantry,today),onOpen:()=>finish(()=>props.onOpen('meal'))},
+    chalk:{...chalkMenu({...life.values.pantry,meals:mergeMeals(life.values.pantry.meals,sources.extras.books?.kitchen)},today),onOpen:()=>finish(()=>props.onOpen('meal'))},
   };
   return <div ref={root} tabIndex={-1} className="system-overlay today-hub-overlay quick-view-overlay" data-closing={closing||undefined} role="dialog" aria-modal="true" aria-labelledby="today-hub-title" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()}>
     <header className="tv-header qv-header"><span className="qv-emblem" aria-hidden="true"><Zap size={21} strokeWidth={2}/></span><h2 id="today-hub-title">Xem nhanh</h2><button className={'tv-icon qv-refresh'+(refreshing?' is-refreshing':'')} aria-label="Làm mới nội dung Xem nhanh" aria-busy={refreshing} disabled={refreshing||!props.ready} onClick={()=>void refreshAll()}><RefreshCw size={20}/></button><button className="tv-icon tv-notification" aria-label={'Thông báo, '+props.unread+' chưa xem'} onClick={()=>finish(props.onNotifications)}><Bell size={20}/>{props.unread>0&&<b>{props.unread>99?'99+':props.unread}</b>}</button><button className="tv-icon qv-close" aria-label="Đóng Xem nhanh" onClick={()=>finish(props.onClose)}><X size={20}/></button></header>

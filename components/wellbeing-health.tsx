@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { BedDouble, Copy, HeartPulse, Link2, Maximize2, Phone, Pill, Sun } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { useLifeSpace } from './use-life-space';
+import { useMoneyBook } from './use-money-book';
 import { useMealWater } from './wellness-panel';
 import { BLOOD_TYPES, type EmergencyCard, type LifeChange, type LifeItem } from '../lib/life-spaces';
 import { dayKey } from '../lib/habits';
@@ -55,7 +56,7 @@ function PairCard({ p }: { p: PairResult }) {
   </li>;
 }
 export function CorrelationPanel({ health, today }: { health: readonly LifeItem[]; today: string }) {
-  const mood = useLifeSpace('mood'), money = useLifeSpace('money'), water = useMealWater();
+  const mood = useLifeSpace('mood'), money = useMoneyBook(), water = useMealWater();
   const ready = mood.ready && money.ready && water.ready;
   const list = useMemo(() => ready ? correlations({ health, mood: mood.items, money: money.items, water: water.rows, waterGoal: water.goal }, today) : null, [ready, health, mood.items, money.items, water.rows, water.goal, today]);
   if (!list) return <p role="status">Đang mở dữ liệu…</p>;

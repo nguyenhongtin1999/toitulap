@@ -2,13 +2,14 @@
 // Thẻ Ký ức & bài học (Nhìn lại) trên Hôm nay, tách khỏi reflect-workspace.tsx để màn ứng dụng tải riêng, còn thẻ Hôm nay vẫn nằm trong gói chính.
 import { BookHeart, ChevronRight } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
+import { useMoneyBook } from './use-money-book';
 import { TodayTileCard, type TodayTile } from './motion-expand';
 import { reflectTodayRows } from '../lib/reflect-today';
 
 // Hôm nay: letters to open, decisions to look back on, the weekly review, "ngày này năm xưa".
 // Góc Nhìn lại trên Hôm nay: dùng chung cho thẻ đứng riêng và ô trong lưới bento.
 export function useReflectTodayTile(today: string, onOpen: (view?: 'month' | 'year') => void): TodayTile | null {
-  const space = useLifeSpace('reflect'), money = useLifeSpace('money'), habits = useLifeSpace('habits'), goals = useLifeSpace('goals');
+  const space = useLifeSpace('reflect'), money = useMoneyBook(), habits = useLifeSpace('habits'), goals = useLifeSpace('goals');
   if (!space.ready || !money.ready || !habits.ready || !goals.ready) return null;
   const rows = reflectTodayRows({ reflect: space.items, money: money.items, habits: habits.items, goals: goals.items }, today);
   if (!rows.length) return null;

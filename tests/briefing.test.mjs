@@ -49,9 +49,17 @@ test('an overdue lent item and a gift in three days join the deadlines and open 
   assert.equal(item.group, 'deadlines');
   assert.equal(item.title, 'Anh Tuấn mượn Máy khoan: quá hẹn 4 ngày');
   assert.equal(item.target, 'lend');
-  assert.equal(item.text, 'Còn 1 khoản khác đến hạn trong 3 ngày.');
+  assert.equal(item.text, 'Còn 1 mục khác đến hạn trong 3 ngày.');
   const gift = morningBriefing({ people: people.slice(1) }, T, 8, new Set(), kit)[0];
   assert.deepEqual([gift.title, gift.target], ['Quà Sinh nhật mẹ: còn 2 ngày, chưa mua', 'gifts']);
+});
+
+test('việc đặt cho hôm nay và lời nhắc cũng là hạn chót: không còn câu “không có hạn chót” khi đang có việc hôm nay', () => {
+  const marks = [{ kind: 'task', id: 't1', title: 'Nộp báo cáo tháng', day: T }, { kind: 'reminder', id: 'r1', title: 'Đóng tiền mạng', day: '2026-12-01' }, { kind: 'task', id: 't2', title: 'Mua vé xe Tết', day: '2026-12-20' }];
+  const [item] = morningBriefing({ marks }, T, 8, new Set(), kit);
+  assert.deepEqual(item, { group: 'deadlines', title: 'Nộp báo cáo tháng: hạn hôm nay', text: 'Còn 1 mục khác đến hạn trong 3 ngày.', target: 'task', recordId: 't1' });
+  assert.deepEqual(morningBriefing({ marks: marks.slice(2) }, T, 8, new Set(), kit), [], 'việc còn xa hơn 3 ngày thì chưa nhắc');
+  assert.deepEqual(morningBriefing({ marks }, T, 8, new Set(['deadlines']), kit), [], 'tắt phần Hạn chót thì không nhắc');
 });
 
 test('a planned workout shows under health when nothing else is due, and goes once logged', async () => {
