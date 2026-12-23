@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Check, ChevronRight, CircleCheck, CloudCheck, CloudOff, Download, Eye, EyeOff, FolderHeart, Info, LoaderCircle, LockKeyhole, LogOut, Mail, RefreshCw, ShieldCheck, Smartphone, UserRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, CircleCheck, CloudCheck, CloudOff, Download, Eye, EyeOff, FolderHeart, Info, KeyRound, LoaderCircle, LockKeyhole, LogOut, Mail, RefreshCw, ShieldCheck, Smartphone, UserRound, UserRoundPlus, type LucideIcon } from 'lucide-react';
 import { AccountSyncNotice, useAccount, type AccountMode } from './account-provider';
 import { MembershipPlans } from './membership-plans';
 import {useSystemBack} from './use-system-back';
@@ -102,7 +102,12 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   const submitPhone = (event: FormEvent) => { event.preventDefault();draftName();void run(()=>otpSent?a.authAction(()=>confirmPhoneCode(otp)):sendCode()); };
   const completeProfile = (event: FormEvent) => { event.preventDefault();void run(async()=>{if(name.trim().length<2)throw new Error('Tên hiển thị cần ít nhất 2 ký tự.');await a.register(name.trim(),importGuest);try{sessionStorage.removeItem(DRAFT_KEY);}catch{}}); };
   const pending=a.session.kind==='unverified'||a.session.kind==='unregistered';
-  const heroTitle=a.session.kind==='unverified'?'Chỉ còn\nmột bước nữa':a.session.kind==='unregistered'?'Rất vui\nđược gặp bạn':resetting?'Lấy lại\nmật khẩu':registering?'Bắt đầu\ntheo cách bạn':'Chào mừng\nbạn trở lại';
+  // Tiêu đề và tiêu đề phụ của từng bước. Dấu cách không ngắt giữ câu xuống dòng ở chỗ dễ đọc.
+  const [heroTitle,heroNote]=a.session.kind==='unverified'?['Chỉ còn\nmột bước nữa','Xác minh email để mở không\u00a0gian của\u00a0bạn.']
+    :a.session.kind==='unregistered'?['Rất vui\nđược gặp bạn','Bạn muốn được gọi là\u00a0gì?']
+    :resetting?['Lấy lại\nmật khẩu','Nhận liên kết đặt lại qua\u00a0email.']
+    :registering?['Bắt đầu\ntheo cách bạn','Nhận chìa khoá không\u00a0gian của\u00a0riêng\u00a0bạn.']
+    :['Chào mừng\nbạn trở lại','Mở cửa vào không\u00a0gian của\u00a0riêng\u00a0bạn.'];
   // Bước đặt tên: tên đang gõ hiện luôn trên thẻ chìa khoá.
   // Trên thẻ chỉ ghi hai chữ cuối của tên, như cách gọi thường ngày.
   const tagName=a.session.kind==='unregistered'?name.trim().split(/\s+/).slice(-2).join(' '):undefined;
@@ -125,8 +130,8 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   }}>
     <div ref={scroll} className="account-panel-scroll">
       {a.isMember?<header className="brand-hero is-member">{topbar('Tài khoản')}</header>
-        :<header className="brand-hero">{topbar('Tôi Tự Lập')}<KeyTag name={tagName}/><h1 id="account-title">{heroTitle}</h1></header>}
-      <div className={`account-surface ${a.isMember?'is-member':tabbed&&!a.connectionError?'':'is-plain'}`}>
+        :<header className={`brand-hero${tabbed?' has-tabs':''}`}>{topbar('Tôi Tự Lập')}<KeyTag name={tagName} side={tabbed?registering?'right':'left':undefined}/><h1 id="account-title">{heroTitle}</h1><p className="hero-note">{heroNote}</p></header>}
+      <div className={`account-surface ${a.isMember?'is-member':tabbed?registering?'has-tabs is-right':'has-tabs':'is-plain'}`}>
         {a.isMember&&<MemberPhoto avatar={a.appearance.avatar} name={memberName}/>}
         {a.connectionError&&<div className="account-inline-alert" role="alert"><Info size={18}/><div><p>{a.connectionError}</p>{a.connectionError!==SESSION_REVOKED_MESSAGE&&<button disabled={busy} onClick={()=>void run(a.retrySession)}><RefreshCw size={15}/>Kết nối lại</button>}</div></div>}
         {a.isMember?<>
@@ -158,7 +163,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
           </form>}
           <p className="auth-switch">Không phải bạn?<button type="button" disabled={busy} onClick={()=>void run(a.logout)}>Dùng tài khoản khác</button></p>
         </>:<>
-          {resetting?<p className="auth-description">Nhập email đã đăng ký. Bạn sẽ nhận được liên kết đặt lại mật khẩu.</p>:<><div className={`auth-tabs${registering?' is-register':''}`} role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><button type="button" disabled={busy} aria-pressed={!registering} onClick={()=>switchMode('login')}>Đăng nhập</button><button type="button" disabled={busy} aria-pressed={registering} onClick={()=>switchMode('register')}>Đăng ký</button></div>{googleShown&&<><button className="auth-google" disabled={busy||!a.authReady} onClick={()=>{draftName();void run(()=>a.authAction(loginGoogle));}}><GoogleMark/><span>Tiếp tục với Google</span></button><div className="auth-divider"><span>hoặc sử dụng</span></div></>}<div className="auth-methods" role="group" aria-label={registering?'Phương thức đăng ký':'Phương thức đăng nhập'}><button type="button" aria-pressed={method==='email'} disabled={busy} onClick={()=>{setMethod('email');setError('');setMessage('');setOtpSent(false);clearPhoneChallenge();}}><Mail size={18}/>Email</button><button type="button" aria-pressed={method==='phone'} disabled={busy} onClick={()=>{setMethod('phone');setError('');setMessage('');}}><Smartphone size={18}/>Số điện thoại</button></div></>}
+          {resetting?<p className="auth-description">Nhập email đã đăng ký. Bạn sẽ nhận được liên kết đặt lại mật khẩu.</p>:<><div className={`auth-tabs${registering?' is-register':''}`} role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><i aria-hidden="true"/><button type="button" disabled={busy} aria-pressed={!registering} onClick={()=>switchMode('login')}><KeyRound size={19}/>Đăng nhập</button><button type="button" disabled={busy} aria-pressed={registering} onClick={()=>switchMode('register')}><UserRoundPlus size={19}/>Đăng ký</button></div>{googleShown&&<><button className="auth-google" disabled={busy||!a.authReady} onClick={()=>{draftName();void run(()=>a.authAction(loginGoogle));}}><GoogleMark/><span>Tiếp tục với Google</span></button><div className="auth-divider"><span>hoặc sử dụng</span></div></>}<div className="auth-methods" role="group" aria-label={registering?'Phương thức đăng ký':'Phương thức đăng nhập'}><button type="button" aria-pressed={method==='email'} disabled={busy} onClick={()=>{setMethod('email');setError('');setMessage('');setOtpSent(false);clearPhoneChallenge();}}><Mail size={18}/>Email</button><button type="button" aria-pressed={method==='phone'} disabled={busy} onClick={()=>{setMethod('phone');setError('');setMessage('');}}><Smartphone size={18}/>Số điện thoại</button></div></>}
           {method==='email'||resetting?<form onSubmit={submitEmail} aria-label={resetting?'Khôi phục mật khẩu':registering?'Đăng ký bằng email':'Đăng nhập bằng email'}>
             {registering&&!resetting&&<label className="account-field">Tên hiển thị<div className="auth-input-wrap"><UserRound size={19}/><input name="name" autoComplete="name" required minLength={2} maxLength={60} value={name} onChange={event=>setName(event.target.value)} placeholder="Tên của bạn" disabled={busy||!a.authReady}/></div></label>}
             <label className="account-field">Email<div className="auth-input-wrap"><Mail size={19}/><input name="email" type="email" autoComplete="email" autoCapitalize="none" required maxLength={254} value={email} onChange={event=>setEmail(event.target.value)} placeholder="ban@example.com" disabled={busy||!a.authReady}/></div></label>

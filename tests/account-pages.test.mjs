@@ -45,9 +45,11 @@ const text = html => html.replace(/<button[^>]*? aria-label="([^"]+)"[^>]*>/g, '
 test('trang Đăng nhập theo mẫu 377: đầu trang vàng giữ thẻ treo chìa khoá, hai thẻ Đăng nhập và Đăng ký, một nút vàng', () => {
   const html = show(), words = text(html);
   assert.match(html, /<section[^>]*class="account-panel auth-page" role="dialog" aria-modal="true" aria-labelledby="account-title"/);
-  assert.match(html, /<header class="brand-hero">.*?<div class="key-stage" data-mode="wait" aria-hidden="true"><div class="key-still"><\/div><canvas><\/canvas><i class="key-hook"><\/i><img src="\/account-art\/key-badge-v2\.webp" alt="" hidden=""\/><\/div>.*?<\/header>/s);
-  for (const label of ['Quay lại ứng dụng', 'Chào mừng bạn trở lại', 'Tiếp tục với Google', 'hoặc sử dụng', 'Số điện thoại', 'Mật khẩu', 'Quên mật khẩu?', 'Hiện mật khẩu', 'Khám phá trước, đăng nhập sau', 'Dữ liệu xem thử chỉ lưu trên trình duyệt này.']) assert.ok(words.includes(label), label);
-  assert.match(html, /<div class="auth-tabs" role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><button type="button" aria-pressed="true">Đăng nhập<\/button><button type="button" aria-pressed="false">Đăng ký<\/button><\/div>/);
+  assert.match(html, /<header class="brand-hero has-tabs">.*?<div class="key-stage" data-mode="wait" aria-hidden="true"><div class="key-still"><\/div><canvas><\/canvas><i class="key-hook"><\/i><img src="\/account-art\/key-badge-v2\.webp" alt="" hidden=""\/><\/div>.*?<\/header>/s);
+  for (const label of ['Quay lại ứng dụng', 'Chào mừng bạn trở lại|Mở cửa vào không gian của riêng bạn.', 'Tiếp tục với Google', 'hoặc sử dụng', 'Số điện thoại', 'Mật khẩu', 'Quên mật khẩu?', 'Hiện mật khẩu', 'Khám phá trước, đăng nhập sau', 'Dữ liệu xem thử chỉ lưu trên trình duyệt này.']) assert.ok(words.includes(label), label);
+  assert.match(html, /<h1 id="account-title">[^<]+<\/h1><p class="hero-note">[^<]+<\/p><\/header><div class="account-surface has-tabs">/);
+  // Hai thẻ kiểu bìa hồ sơ: phần nhô (thẻ i) chỉ để nhìn; mỗi thẻ có biểu tượng riêng và báo bên nào đang chọn.
+  assert.match(html, /<div class="auth-tabs" role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><i aria-hidden="true"><\/i><button type="button" aria-pressed="true"><svg[^>]*lucide-key-round[^>]*aria-hidden="true">.*?<\/svg>Đăng nhập<\/button><button type="button" aria-pressed="false"><svg[^>]*lucide-user-round-plus[^>]*aria-hidden="true">.*?<\/svg>Đăng ký<\/button><\/div>/s);
   assert.match(html, /class="account-primary account-wide auth-submit">Đăng nhập<\/button>/);
   assert.equal(html.match(/account-primary/g).length, 1);
   assert.match(html, /autoComplete="email"/i);
@@ -58,21 +60,21 @@ test('trang Đăng nhập theo mẫu 377: đầu trang vàng giữ thẻ treo ch
 
 test('đăng ký, quên mật khẩu, xác minh email và đặt tên dùng chung đầu trang vàng có thẻ chìa khoá', () => {
   const steps = [
-    [{ accountScreen: 'register' }, 'Bắt đầu theo cách bạn', 'Tạo tài khoản', 'Ít nhất 12 ký tự'],
-    [{ accountScreen: 'reset' }, 'Lấy lại mật khẩu', 'Gửi liên kết khôi phục', 'Đã nhớ mật khẩu?'],
-    [{ session: { kind: 'unverified', identity: { email: 'ngoc@example.com', provider: 'password' } } }, 'Chỉ còn một bước nữa', 'Gửi email xác minh', 'Tôi đã xác minh'],
-    [{ session: { kind: 'unregistered', identity: { name: 'Bảo Ngọc', email: 'ngoc@example.com', provider: 'password' } } }, 'Rất vui được gặp bạn', 'Tạo tài khoản', 'Đã xác minh, Email và mật khẩu'],
+    [{ accountScreen: 'register' }, 'Bắt đầu theo cách bạn|Nhận chìa khoá không gian của riêng bạn.', 'Tạo tài khoản', 'Ít nhất 12 ký tự'],
+    [{ accountScreen: 'reset' }, 'Lấy lại mật khẩu|Nhận liên kết đặt lại qua email.', 'Gửi liên kết khôi phục', 'Đã nhớ mật khẩu?'],
+    [{ session: { kind: 'unverified', identity: { email: 'ngoc@example.com', provider: 'password' } } }, 'Chỉ còn một bước nữa|Xác minh email để mở không gian của bạn.', 'Gửi email xác minh', 'Tôi đã xác minh'],
+    [{ session: { kind: 'unregistered', identity: { name: 'Bảo Ngọc', email: 'ngoc@example.com', provider: 'password' } } }, 'Rất vui được gặp bạn|Bạn muốn được gọi là gì?', 'Tạo tài khoản', 'Đã xác minh, Email và mật khẩu'],
   ];
   for (const [over, title, button, extra] of steps) {
     const html = show(over), words = text(html);
-    assert.match(html, /<header class="brand-hero">.*?class="key-stage"/s, title);
+    assert.match(html, /<header class="brand-hero(?: has-tabs)?">.*?class="key-stage"/s, title); assert.equal(/brand-hero has-tabs/.test(html), /class="auth-tabs/.test(html), title);
     for (const label of [title, button]) assert.ok(words.includes(label), title + ': ' + label);
     assert.ok((words + html).includes(extra), title + ': ' + extra);
     assert.equal(html.match(/<h1 /g).length, 1, title);
     assert.match(html, /<h1 id="account-title">/, title);
   }
-  assert.match(show(steps[0][0]), /class="auth-tabs is-register".*?aria-pressed="false">Đăng nhập<.*?aria-pressed="true">Đăng ký</s);
-  for (const [over] of steps.slice(1)) assert.doesNotMatch(show(over), /auth-tabs/);
+  assert.match(show(steps[0][0]), /account-surface has-tabs is-right".*?class="auth-tabs is-register".*?aria-pressed="false"><svg.*?<\/svg>Đăng nhập<.*?aria-pressed="true"><svg.*?<\/svg>Đăng ký</s);
+  for (const [over] of steps.slice(1)) { assert.doesNotMatch(show(over), /auth-tabs|has-tabs/); assert.match(show(over), /class="account-surface is-plain"/); }
   assert.match(show(steps[0][0]), /autoComplete="new-password"/i);
 });
 
@@ -81,7 +83,7 @@ test('app Android chưa có Google, mất kết nối và dịch vụ chưa mở
   assert.match(show({}, {}, true), /class="auth-tabs".*?<\/div><div class="auth-methods"/s);
   const down = show({ connectionError: 'Chưa kết nối được.' });
   assert.match(down, /class="account-inline-alert" role="alert">.*?Chưa kết nối được\..*?Kết nối lại<\/button>/s);
-  assert.match(down, /account-surface is-plain/);
+  assert.match(down, /account-surface has-tabs".*?role="alert".*?class="auth-tabs"/s, 'báo mất kết nối nằm trong tấm trắng, hai thẻ vẫn ở trên');
   const closed = show({ authReady: false });
   assert.match(closed, /class="auth-service-notice" role="status">.*?Thử lại<\/button>/s);
   assert.match(closed, /class="auth-google" disabled=""/);
@@ -127,6 +129,10 @@ test('nút chính màu vàng, không còn màu xanh; chữ đọc rõ ở giao d
   const hero = rule('.brand-hero');
   assert.equal(hero['--gold'], 'linear-gradient(165deg,#ffe25a,#ffd51e 55%,#ffc60d)'); assert.equal(hero.background, 'var(--disc),var(--gold)'); assert.equal(rule('.brand-hero.is-member').background, 'var(--gold)');
   for (const gradient of [hero['--gold'], rule(DARK + '.brand-hero')['--gold']]) for (const yellow of gradient.match(/#[0-9a-f]{6}/g)) { assert.ok(ratio(hero['--ap-ink'], yellow) >= 7, yellow); assert.ok(ratio(hero['--ap-focus'], yellow) >= 4.5, yellow); }
+  // Tiêu đề phụ và nhãn của thẻ chưa chọn nằm trên nền vàng; thẻ đang chọn nằm trên tấm trắng.
+  for (const selector of ['.hero-note', '.auth-tabs button']) for (const gradient of [hero['--gold'], rule(DARK + '.brand-hero')['--gold']]) for (const yellow of gradient.match(/#[0-9a-f]{6}/g)) assert.ok(ratio(rule(selector).color, yellow) >= 4.5, `${selector} trên ${yellow}`);
+  assert.equal(rule('.auth-tabs button[aria-pressed=true]').color, 'var(--ap-ink)'); assert.equal(rule('.auth-tabs button[aria-pressed=true] svg').color, 'var(--ap-key)');
+  for (const token of [rule('.auth-page'), rule(DARK + '.auth-page')]) assert.ok(ratio(token['--ap-key'], token['--ap-page']) >= 3, 'biểu tượng của thẻ đang chọn');
   const pairs = [['.member-chip.is-admin'], ['.member-chip.is-basic'], ['.member-chip.is-ok'], ['.member-chip.is-wait'], ['.member-chip.is-bad'], [DARK + '.member-chip.is-admin'], [DARK + '.member-chip.is-wait'], [DARK + '.member-chip.is-bad'], [DARK + '.account-inline-error'], [DARK + '.account-success'], ['.account-inline-error'], ['.account-success']];
   for (const [selector] of pairs) { const { background, color } = rule(selector); assert.ok(ratio(background, color) >= 4.5, selector); }
 });
@@ -139,14 +145,23 @@ test('nút đủ lớn để chạm, chữ nhỏ nhất 12,5 điểm, ô nhập 
   assert.doesNotMatch(css, /text-transform:uppercase/);
 });
 
+test('hai thẻ Đăng nhập, Đăng ký: phần nhô liền với tấm trắng, trượt sang bên được chọn, không đẩy trang tràn ngang', () => {
+  const px = value => parseFloat(value), tabs = rule('.auth-tabs'), raised = rule('.auth-tabs>i'), page = rule('.account-surface.has-tabs'), plain = rule('.account-surface');
+  // Mép trên của phần trắng nằm cùng một chỗ dù có hai thẻ hay không, nên đổi bước thì đầu trang không nhảy.
+  assert.equal(px(rule('.brand-hero.has-tabs')['min-height']) + px(page['margin-top']) - 56, px(rule('.brand-hero')['min-height']) + px(plain['margin-top']));
+  assert.equal(tabs.position, 'absolute'); assert.equal(tabs.overflow, 'hidden'); assert.equal(px(tabs.height), 57); assert.equal(tabs.bottom, 'calc(100% - 1px)');
+  assert.equal(raised.background, 'var(--ap-page)'); assert.equal(raised.background, plain.background); assert.equal(raised.width, '50%'); assert.equal(rule('.auth-tabs.is-register>i').transform, 'translateX(100%)');
+  assert.equal(page['border-radius'], '0 28px 0 0'); assert.equal(rule('.account-surface.has-tabs.is-right')['border-radius'], '28px 0 0 0');
+});
+
 test('thẻ chìa khoá nằm trên cùng nhưng chỉ thẻ và chìa nhận ngón tay; bật Giảm chuyển động thì ảnh dự phòng đứng yên', () => {
   const stage = rule('.key-stage'), grip = rule('.key-grip>i'); assert.equal(stage['pointer-events'], 'none'); assert.equal(stage.overflow, 'hidden');
   assert.ok(+stage['z-index'] > +rule('.account-surface')['z-index'] && +stage['z-index'] < +rule('.auth-topbar')['z-index'], 'thẻ đi trước tấm trắng, sau nút quay lại');
   assert.deepEqual([grip['pointer-events'], grip['touch-action'], grip.cursor], ['auto', 'none', 'grab']);
-  assert.equal(rule('.key-swing').visibility, 'hidden'); assert.match(rule('.key-swing.is-ready').animation, /^key-drop 2\.7s both$/);
+  assert.equal(rule('.key-swing').visibility, 'hidden'); assert.match(rule('.key-swing.is-ready').animation, /^key-drop 4\.2s both$/);
   sheet.walkDecls(/^animation/, decl => { if (/infinite/.test(decl.value)) assert.equal(decl.parent.selector, '.auth-spinner'); });
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\) \{ \.key-swing\.is-ready,\.auth-spinner \{ animation:none; \} \.auth-input-wrap,\.auth-tabs::after \{ transition:none; \} \}/);
-  assert.match(css, /html\[data-reduce-motion="true"\] \.auth-tabs::after \{ transition:none; \}/);
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\) \{ \.key-swing\.is-ready,\.auth-spinner \{ animation:none; \} \.auth-input-wrap,\.auth-tabs>i,\.auth-tabs button,\.account-surface\.has-tabs \{ transition:none; \} \}/);
+  assert.match(css, /html\[data-reduce-motion="true"\] :is\(\.auth-tabs>i,\.auth-tabs button,\.account-surface\.has-tabs\) \{ transition:none; \}/);
   assert.match(css, /html\[data-reduce-motion="true"\] :is\(\.key-swing\.is-ready,\.auth-spinner\) \{ animation:none; \}/);
   // Bộ vẽ nằm sẵn trong app, không kéo theo thư viện 3D; ảnh in tải trước từ thẻ tài khoản của khách; máy không vẽ được thì có ảnh dự phòng.
   const source = read('components/key-tag.tsx');
@@ -161,12 +176,12 @@ test('ảnh dự phòng của thẻ gọn nhẹ, đủ nét cho màn hình gấp
   assert.deepEqual([art.width, art.height, blank.width, blank.height, badge.width, badge.height], [169 * 3, 296 * 3, 76 * 3, 42 * 3, 336, 336]);
   assert.ok(art.kb < 70 && blank.kb < 8 && badge.kb < 12, [art, blank, badge].map(item => item.kb.toFixed(0) + ' KB').join(', '));
   const box = rule('.key-art'), patch = rule('.key-blank'); assert.deepEqual([box.width, box.height, patch.width, patch.height], ['169px', '296px', '76px', '42px']);
-  assert.match(css, /@media\(max-width:600px\) \{ \.brand-hero \{ min-height:calc\(238px \+ env\(safe-area-inset-top,0px\)\);.*?\.brand-hero\.is-member \{ min-height:calc\(158px \+ env\(safe-area-inset-top,0px\)\); \}.*?\.key-stage \{ height:calc\(330px \+ env\(safe-area-inset-top,0px\)\); \} \.key-hook \{ top:calc\(50px \+ env\(safe-area-inset-top,0px\)\); \} \.key-still \{ top:calc\(env\(safe-area-inset-top,0px\) - 74px\); \}/);
+  assert.match(css, /@media\(max-width:600px\) \{ \.brand-hero \{ min-height:calc\(244px \+ env\(safe-area-inset-top,0px\)\);.*?\.brand-hero\.has-tabs \{ min-height:calc\(302px \+ env\(safe-area-inset-top,0px\)\); \} \.brand-hero\.is-member \{ min-height:calc\(158px \+ env\(safe-area-inset-top,0px\)\); \}.*?\.key-stage \{ height:calc\(330px \+ env\(safe-area-inset-top,0px\)\); \} \.key-hook \{ top:calc\(50px \+ env\(safe-area-inset-top,0px\)\); \} \.key-still \{ top:calc\(env\(safe-area-inset-top,0px\) - 74px\); \}/);
   const still = name => renderToStaticMarkup(createElement(KeyTagStill, { name }));
   assert.match(still(), /<div class="key-swing"><img class="key-art" src="\/account-art\/key-tag-v2\.webp" alt="" width="169" height="296"[^>]*><\/div>$/); assert.doesNotMatch(still(''), /key-blank/);
   assert.match(still('Bảo Ngọc'), /<img class="key-blank" src="\/account-art\/key-tag-blank-v2\.webp"[^>]*><b>Bảo Ngọc<\/b>/); assert.match(still('Thảo Nguyên'), /<b class="is-long">Thảo Nguyên<\/b>/);
   // Thẻ chỉ ghi hai chữ cuối của tên đang gõ, và chỉ ở bước đặt tên.
-  assert.match(read('components/account-panel.tsx'), /const tagName=a\.session\.kind==='unregistered'\?name\.trim\(\)\.split\(\/\\s\+\/\)\.slice\(-2\)\.join\(' '\):undefined;/); assert.match(read('components/account-panel.tsx'), /<KeyTag name=\{tagName\}\/>/);
+  assert.match(read('components/account-panel.tsx'), /const tagName=a\.session\.kind==='unregistered'\?name\.trim\(\)\.split\(\/\\s\+\/\)\.slice\(-2\)\.join\(' '\):undefined;/); assert.match(read('components/account-panel.tsx'), /<KeyTag name=\{tagName\} side=\{tabbed\?registering\?'right':'left':undefined\}\/>/);
 });
 
 test('kiểu của hai trang nằm riêng một tệp, nạp ngay sau accounts.css ở cả ba bản dựng', () => {

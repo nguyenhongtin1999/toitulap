@@ -12,15 +12,16 @@ const crossings = values => values.reduce((count, value, i) => i && Math.sign(va
 const REST = { drop: 0, swing: 0, tag: 0, key: 0, pitch: 0, yaw: 0, keyYaw: 0 };
 const pull = (motion, dx, dy, time) => { motion.grab(); const count = Math.round(time * 60); for (let i = 1; i <= count; i++) { motion.drag(dx * i / count, dy * i / count); motion.step(1 / 60); } };
 
-test('mở trang: thẻ rơi từ trên mép màn hình, nảy nhẹ, đung đưa hai bên rồi dừng đúng chỗ', () => {
+test('mở trang: thẻ rơi nhẹ từ trên mép màn hình, nảy khẽ, đung đưa hai bên rồi dừng đúng chỗ', () => {
   const motion = createKeyTagMotion(); assert.equal(motion.step(1), false, 'chưa rơi thì đứng yên'); motion.drop(); assert.ok(motion.pose().drop < -300 && motion.awake);
   const { time, path } = settle(motion), landing = path.findIndex(pose => pose.drop >= 0) / 60;
-  assert.ok(landing > .3 && landing < .7, `chạm dây sau ${landing.toFixed(2)} giây`); assert.ok(time > 3 && time < 11, `đứng yên sau ${time.toFixed(1)} giây`);
+  const speed = Math.max(...path.slice(1).map((pose, i) => (pose.drop - path[i].drop) * 60)); assert.ok(speed < 300, `rơi đều tay, nhanh nhất ${speed.toFixed(0)} điểm mỗi giây`);
+  assert.ok(landing > 1.1 && landing < 1.6, `chạm dây sau ${landing.toFixed(2)} giây`); assert.ok(time > 3 && time < 11, `đứng yên sau ${time.toFixed(1)} giây`);
   assert.ok(Math.max(...path.map(pose => pose.drop)) < 30, 'dây không giãn quá'); assert.ok(crossings(path.slice(20).map(pose => pose.drop)) >= 2, 'có nảy');
   const swing = path.map(pose => pose.swing); assert.ok(crossings(swing) >= 4, 'lắc qua lắc lại'); assert.ok(Math.max(...swing) > .1 && Math.max(...swing.map(Math.abs)) < .4, 'lắc vừa phải');
   assert.deepEqual(motion.pose(), REST); assert.equal(motion.awake, false); assert.equal(motion.step(1 / 60), false);
-  // Bỏ qua đoạn rơi khuất phía trên mép màn hình: thẻ ló ra ngay, phần còn lại giống hệt.
-  motion.drop(-200); assert.ok(motion.pose().drop >= -200 && motion.pose().drop < -190); const { path: short } = settle(motion), near = short.findIndex(pose => pose.drop >= 0) / 60; assert.ok(near < landing - .12, `chạm dây sau ${near.toFixed(2)} giây`); assert.ok(Math.abs(Math.max(...short.map(pose => pose.drop)) - Math.max(...path.map(pose => pose.drop))) < 1.5);
+  // Trên điện thoại thẻ bắt đầu ngay sát mép màn hình (khoảng -213), nên ló ra liền và xuống tới chỗ trong gần một giây.
+  motion.drop(-213); assert.equal(motion.pose().drop, -213); const { path: short } = settle(motion), near = short.findIndex(pose => pose.drop >= 0) / 60; assert.ok(near > .8 && near < 1.1, `chạm dây sau ${near.toFixed(2)} giây`); assert.ok(Math.abs(Math.max(...short.map(pose => pose.drop)) - Math.max(...path.map(pose => pose.drop))) < 1.5);
 });
 
 test('kéo thì thẻ đi theo tay trong giới hạn; vuốt mạnh thì quay nhiều vòng rồi luôn trở về mặt trước', () => {
@@ -78,8 +79,9 @@ test('bộ vẽ: không cần thư viện 3D, mỗi khung hình chỉ năm lện
   const previous = globalThis.document; globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => pen().context }) };
   try {
     const canvas = { width: 0, height: 0 }, drawing = createKeyTag3D(canvas, fake, { family: 'Geist' }), pose = createKeyTagMotion().pose(); drawing.draw(pose); assert.equal(calls.drawElements, undefined, 'chưa biết cỡ thì chưa vẽ');
-    drawing.resize({ w: 414, h: 330, x: 325, y: 50, ratio: 3 }); assert.deepEqual([canvas.width, canvas.height], [1242, 990]); drawing.draw(pose); assert.deepEqual([calls.drawElements, calls.drawArrays], [2, 3]);
+    drawing.resize({ w: 414, h: 330, x: 325, y: 50, ratio: 3, sheet: { x: 0, y: 274, w: 414, r: 28 }, tab: { x: 207, y: 218, w: 207, r: 28 } }); assert.deepEqual([canvas.width, canvas.height], [1242, 990]); drawing.draw(pose); assert.deepEqual([calls.drawElements, calls.drawArrays], [2, 3]);
     assert.equal(sent.panel[1].length, 96); assert.equal(sent.tint[1].length, 21); assert.equal(sent.rough[1].length, 7); assert.equal(sent.body[2].length, 64); assert.ok(Object.values(sent).every(args => args.slice(1).flat().every(value => typeof value === 'boolean' || typeof value !== 'number' || Number.isFinite(value))));
+    assert.deepEqual([sent.sheet.slice(1), sent.tab.slice(1)], [[0, 274, 414, 28], [207, 218, 207, 28]], 'bóng dừng ở mép tấm trắng và mép thẻ đang chọn');
     const before = { ...calls }; drawing.print('Minh An', 'co-vang'); drawing.draw(pose); assert.equal(calls.texImage2D, before.texImage2D + 1, 'chỉ gửi lại mặt trước'); assert.equal(calls.linkProgram, 4); assert.equal(calls.bufferData, 3); assert.equal(calls.getProgramParameter, 4);
     drawing.dispose(); drawing.dispose(); drawing.draw(pose); assert.equal(calls.drawElements, 4); assert.deepEqual(new Set(gone), new Set(made)); assert.equal(gone.length, made.length);
   } finally { globalThis.document = previous; }

@@ -23,12 +23,13 @@ export function KeyTagStill({ name }: { name?: string }) {
     {name && <><img className="key-blank" src="/account-art/key-tag-blank-v2.webp" alt="" width={76} height={42} draggable={false}/><b className={name.length > 10 ? 'is-long' : undefined}>{name}</b></>}
   </div>;
 }
-/** name: bước đặt tên truyền tên đang gõ để in lên thẻ. Bỏ trống thì thẻ ghi "Tôi Tự Lập". */
-export function KeyTag({ name }: { name?: string }) {
+/** name: bước đặt tên truyền tên đang gõ để in lên thẻ. Bỏ trống thì thẻ ghi "Tôi Tự Lập".
+ *  side: bên đang chọn của hai thẻ Đăng nhập, Đăng ký, để bóng của thẻ chìa khoá không lem lên phần nhô màu trắng. */
+export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' }) {
   const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), hook = useRef<HTMLElement>(null), grip = useRef<HTMLDivElement>(null), badge = useRef<HTMLImageElement>(null);
   // wait: chưa có gì. live: thẻ 3D. still: ảnh chụp sẵn.
   const [mode, setMode] = useState<'wait' | 'live' | 'still'>('wait'), [attempt, setAttempt] = useState(0);
-  const motion = useRef<ReturnType<typeof createKeyTagMotion> | null>(null), wake = useRef(() => {}), print = useRef<(text: string) => void>(() => {}), hold = useRef<Hold | null>(null), scale = useRef(1);
+  const motion = useRef<ReturnType<typeof createKeyTagMotion> | null>(null), wake = useRef(() => {}), fit = useRef(() => {}), print = useRef<(text: string) => void>(() => {}), hold = useRef<Hold | null>(null), scale = useRef(1);
   const label = name || LABEL, latest = useRef(label);
 
   useEffect(() => {
@@ -37,10 +38,11 @@ export function KeyTag({ name }: { name?: string }) {
     const mover = createKeyTagMotion({ calm: wantsCalm() }); motion.current = mover;
     const font = getComputedStyle(box).fontFamily, picture = () => art.complete && art.naturalWidth ? art : null;
     const measure = () => {
-      if (!drawing || !hook.current) return; const area = box.getBoundingClientRect(), ring = hook.current.getBoundingClientRect(), page = box.parentElement?.nextElementSibling, rect = page?.getBoundingClientRect();
+      if (!drawing || !hook.current) return; const area = box.getBoundingClientRect(), ring = hook.current.getBoundingClientRect(), page = box.parentElement?.nextElementSibling, rect = page?.getBoundingClientRect(), tabs = page?.querySelector('.auth-tabs'), row = tabs?.getBoundingClientRect();
       if (area.width < 1 || area.height < 1) return;
       scale.current = Number(getComputedStyle(box).getPropertyValue('--key-scale')) || 1; spot = { x: ring.left - area.left, y: ring.top - area.top };
-      drawing.resize({ w: area.width, h: area.height, ...spot, scale: scale.current, ratio: Math.max(2, Math.min(3, window.devicePixelRatio || 1)), sheet: page && rect ? { x: rect.left - area.left, y: rect.top - area.top, w: rect.width, r: parseFloat(getComputedStyle(page).borderTopLeftRadius) || 0 } : undefined });
+      drawing.resize({ w: area.width, h: area.height, ...spot, scale: scale.current, ratio: Math.max(2, Math.min(3, window.devicePixelRatio || 1)), sheet: page && rect ? { x: rect.left - area.left, y: rect.top - area.top, w: rect.width, r: 28 } : undefined,
+        tab: tabs && row ? { x: row.left - area.left + (tabs.classList.contains('is-register') ? row.width / 2 : 0), y: row.top - area.top, w: row.width / 2, r: 28 } : undefined });
     };
     const paint = () => {
       if (!drawing) return; const pose = mover.pose(); drawing.draw(pose);
@@ -67,14 +69,16 @@ export function KeyTag({ name }: { name?: string }) {
     let opening = requestAnimationFrame(() => { opening = 0; setTimeout(start); });
     const visible = () => { last = 0; if (awake()) { paint(); wake.current(); } };
     const watcher = new IntersectionObserver(entries => { seen = !!entries.at(-1)?.isIntersecting; visible(); }); watcher.observe(box);
-    const sizes = new ResizeObserver(() => { measure(); if (awake()) paint(); }); sizes.observe(box); if (box.parentElement) sizes.observe(box.parentElement);
+    fit.current = () => { measure(); if (awake()) paint(); };
+    const sizes = new ResizeObserver(() => fit.current()); sizes.observe(box); if (box.parentElement) sizes.observe(box.parentElement);
     const lost = (event: Event) => { event.preventDefault(); giveUp(); }, restored = () => { if (!closed) setAttempt(count => count + 1); };
     document.addEventListener('visibilitychange', visible); sheet.addEventListener('webglcontextlost', lost); sheet.addEventListener('webglcontextrestored', restored);
-    return () => { closed = true; clearTimeout(patience); cancelAnimationFrame(opening); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; print.current = () => {};
+    return () => { closed = true; clearTimeout(patience); cancelAnimationFrame(opening); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; fit.current = () => {}; print.current = () => {};
       // Đã rời trang thì trả luôn bộ nhớ đồ hoạ, vì iPhone chỉ cho mở vài ô 3D cùng lúc.
       if (!sheet.isConnected) context?.getExtension('WEBGL_lose_context')?.loseContext(); };
   }, [attempt]);
   useEffect(() => { latest.current = label; print.current(label); }, [label]);
+  useEffect(() => { fit.current(); }, [side]);
   // Vùng chạm vừa hiện ra: vẽ thêm một khung để đặt nó đúng chỗ, kể cả khi thẻ đang đứng yên.
   useEffect(() => { if (mode === 'live') wake.current(); }, [mode]);
 
