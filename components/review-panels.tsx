@@ -4,6 +4,7 @@ import { KIND_LABELS } from '../lib/calm';
 import { useMemo, useState, type ReactNode } from 'react';
 import { CalendarCheck, Check, ChevronRight, Copy, Sparkles } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
+import { useMoneyBook } from './use-money-book';
 import { useMealWater } from './wellness-panel';
 import { YEAR_END_ROOMS, type LifeChange } from '../lib/life-spaces';
 import { YEAR_END_ROOM_ITEMS, monthLabel, monthlyRitual, ritualChange, ritualCheck, yearEndCheck, yearEndGuide, yearEndToggleClean, yearReview, yearStory } from '../lib/review';
@@ -25,7 +26,7 @@ function Step({ n, done, title, children }: { n: number; done: boolean; title: s
 
 // Nghi thức đầu tháng: bốn bước nhỏ cho tháng mới.
 export function MonthRitualPanel({ reflect, today, notify, onOpenApp }: { reflect: Space; today: string; notify: (m: string) => void; onOpenApp?: OpenApp }) {
-  const money = useLifeSpace('money'), habits = useLifeSpace('habits');
+  const money = useMoneyBook(), habits = useLifeSpace('habits');
   const month = today.slice(0, 7);
   const r = useMemo(() => monthlyRitual({ money: money.items, habits: habits.items, reflect: reflect.items }, month, today), [money.items, habits.items, reflect.items, month, today]);
   const [focus, setFocus] = useState<string | null>(null);
@@ -59,7 +60,7 @@ export function MonthRitualPanel({ reflect, today, notify, onOpenApp }: { reflec
 
 // Nhìn lại năm và hướng dẫn tổng kết cuối năm.
 export function YearPanel({ reflect, today, notify, onOpenApp }: { reflect: Space; today: string; notify: (m: string) => void; onOpenApp?: OpenApp }) {
-  const habits = useLifeSpace('habits'), money = useLifeSpace('money'), learning = useLifeSpace('learning'), goals = useLifeSpace('goals'), health = useLifeSpace('health'), mood = useLifeSpace('mood'), kitchen = useLifeSpace('kitchen');
+  const habits = useLifeSpace('habits'), money = useMoneyBook(), learning = useLifeSpace('learning'), goals = useLifeSpace('goals'), health = useLifeSpace('health'), mood = useLifeSpace('mood'), kitchen = useLifeSpace('kitchen');
   const water = useMealWater();
   const thisYear = today.slice(0, 4), lastYear = String(Number(thisYear) - 1);
   const [year, setYear] = useState(Number(today.slice(5, 7)) === 1 ? lastYear : thisYear);

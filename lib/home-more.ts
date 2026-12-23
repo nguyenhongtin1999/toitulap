@@ -48,20 +48,15 @@ export function mergeIngredients(lines: readonly { name: string; qty: string }[]
   }).sort((a, b) => a.name.localeCompare(b.name, 'vi'));
 }
 // Nấu gộp một ngày: món có công thức xếp theo thời gian nấu giảm dần, nguyên liệu gộp lại.
-export function mealPrep(entries: readonly MealPlanEntry[], recipes: readonly RecipeRef[], dishes: readonly Row<MyDish>[]) {
+type PrepInput = MealPlanEntry & { lines?: readonly { name: string; qty: string }[] };
+const detailsOf = (e: PrepInput, recipes: readonly RecipeRef[], dishes: readonly Row<MyDish>[]) => refDetails(e.ref, recipes, dishes) ?? (e.lines?.length ? { minutes: null, lines: e.lines } : null);
+export function mealPrep(entries: readonly PrepInput[], recipes: readonly RecipeRef[], dishes: readonly Row<MyDish>[]) {
   const known: { title: string; minutes: number | null }[] = [], freeform: string[] = [], lines: { name: string; qty: string }[] = [];
-  for (const e of entries) { const d = refDetails(e.ref, recipes, dishes); if (!d) { freeform.push(e.title); continue; } known.push({ title: e.title, minutes: d.minutes }); lines.push(...d.lines); }
+  for (const e of entries) { const d = detailsOf(e, recipes, dishes); if (!d) { freeform.push(e.title); continue; } known.push({ title: e.title, minutes: d.minutes }); lines.push(...d.lines); }
   known.sort((a, b) => (b.minutes ?? 0) - (a.minutes ?? 0));
   return { order: known, totalMinutes: known.reduce((s, k) => s + (k.minutes ?? 0), 0), ingredients: mergeIngredients(lines), freeform };
 }
-export function weekIngredientNames(items: readonly LifeItem[], monday: string, recipes: readonly RecipeRef[], dishes: readonly Row<MyDish>[]) {
-  const entries = mealWeek(items, monday).days.flatMap(d => MEAL_SLOTS.map(s => d.slots[s]).filter((e): e is MealPlanEntry => !!e));
-  return mergeIngredients(entries.flatMap(e => refDetails(e.ref, recipes, dishes)?.lines ?? [])).map(i => i.name);
-}
-export function weekText(items: readonly LifeItem[], monday: string) {
-  const names = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy', 'Chủ nhật'];
-  return mealWeek(items, monday).days.map((d, i) => { const parts = MEAL_SLOTS.filter(s => d.slots[s]).map(s => `${MEAL_SLOT_LABELS[s]}: ${d.slots[s]!.title}`); return parts.length ? `${names[i]} ${Number(d.day.slice(8, 10))}/${Number(d.day.slice(5, 7))}: ${parts.join(' · ')}` : null; }).filter(Boolean).join('\n');
-}
+export const ingredientNames = (entries: readonly PrepInput[], recipes: readonly RecipeRef[], dishes: readonly Row<MyDish>[]) => mergeIngredients(entries.flatMap(e => detailsOf(e, recipes, dishes)?.lines ?? [])).map(i => i.name);
 
 // ---------------------------------------------------------------- Nơi cất đồ quan trọng
 export const STASH_LABELS: Record<StashItem['group'], string> = { keys: 'Chìa khoá', docs: 'Giấy tờ gốc', devices: 'Dữ liệu & thiết bị', money: 'Tiền & két', other: 'Khác' };

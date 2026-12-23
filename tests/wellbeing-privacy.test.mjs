@@ -20,6 +20,7 @@ export const useCallback=fn=>fn;`);
   const image=dir+'/image.mjs';await writeFile(image,`import {createElement as h} from ${JSON.stringify(react)};export default props=>h('img',props);`);
   const collections=dir+'/collections.mjs';await writeFile(collections,'export const useCollections=()=>globalThis.__wellbeingCollections;');
   const journal=dir+'/journal.mjs';await writeFile(journal,'export const MoodJournal=()=>null;export const HealthRecords=()=>null;export const openHealthTab=()=>{};');
+  const space=dir+'/space.mjs';await writeFile(space,'export const useLifeSpace=()=>globalThis.__wellbeingSpace;');
   const outfile=dir+'/check.mjs';await build({entryPoints:[new URL('./wellbeing-privacy-smoke.tsx',import.meta.url).pathname],outfile,bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',logLevel:'warning',plugins:[{name:'wellbeing-controller',setup(b){
    b.onResolve({filter:/node_modules\/react\/index\.js$/},args=>({path:args.path,external:true}));
    b.onResolve({filter:/^next\/image$/},()=>({path:image}));
@@ -28,7 +29,8 @@ export const useCallback=fn=>fn;`);
    b.onResolve({filter:/(^|\/)account-provider$/},()=>({path:account}));
    b.onResolve({filter:/(^|\/)mood-sound$/},()=>({path:sound}));
    b.onResolve({filter:/(^|\/)use-collections$/},()=>({path:collections}));
-   b.onResolve({filter:/(^|\/)mood-journal$/},()=>({path:journal}));
+   b.onResolve({filter:/^\.\/mood-journal$/},()=>({path:journal}));
+   b.onResolve({filter:/(^|\/)use-life-space$/},()=>({path:space}));
    b.onResolve({filter:/(^|\/)health-records$/},()=>({path:journal}));
   }}]});
   const result=await promisify(execFile)(process.execPath,[outfile],{maxBuffer:1024*1024});console.log(result.stdout.trim());

@@ -341,3 +341,13 @@
 /* Góc Bình Yên: lưu ý cho bài thở có giữ hơi. */
 .mood-genz .peace-breath-caution {margin:0;padding:9px 12px;border-left:3px solid #d08a00;border-radius:10px;background:color-mix(in srgb,#fff4c7 60%,var(--mg-paper));color:var(--mg-ink);font-size:.75rem;line-height:1.6}
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .mood-genz .peace-breath-caution {background:color-mix(in srgb,#3a321a 70%,var(--mg-paper));border-left-color:#ffd96a}
+
+/* Rời Tâm trạng khi chưa lưu: phần sẽ lưu hiện gọn, hai nút Lưu / Không lưu luôn nằm dưới cùng tấm */
+.mood-exit-part {display:grid;gap:6px;margin:0 0 8px;padding:14px;border:1px solid var(--mg-line);border-radius:16px;background:var(--mg-soft)}
+.mood-exit-part>strong {font-size:1.0625rem;font-weight:750;line-height:1.5;letter-spacing:-.02em;color:var(--mg-ink)}
+.mood-genz-sheet .mood-sheet .mood-exit-part>p {margin:0;overflow-wrap:anywhere}
+.mood-exit-part .mood-export {max-height:210px;margin:4px 0;overflow-y:auto;background:var(--mg-paper)}
+.mood-exit-part .mood-inline-action {display:inline-flex;align-items:center;gap:6px}
+.iphone-shell .mood-genz-sheet>.life-editor-footer {flex:none;padding:12px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--mg-line);background:var(--mg-paper)}
+.mood-exit-actions {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:9px}
+.iphone-shell .mood-genz-sheet .mood-exit-actions>button {display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0}

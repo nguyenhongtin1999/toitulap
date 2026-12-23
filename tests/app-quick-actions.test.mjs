@@ -16,7 +16,7 @@ test('every launcher app has specific shortcuts and no obsolete favorite or gene
  assert.deepEqual(appQuickActions('__proto__'),[]);assert.equal(findAppQuickAction('laundry','missing'),null);
 });
 test('shortcut destinations use the current native view IDs',()=>{
- const views={health:HEALTH_APPS.map(a=>a.id),transport:TRANSPORT_APPS.map(a=>a.id),clothing:CLOTHING_APPS.map(a=>a.id),mood:MOOD_TOOLS.map(a=>a.id),laundry:['plan','dose','dry'],meal:['recipes','pantry','plan'],money:['budget','cash','bill'],documents:['vault','dossiers','forms'],homecare:['clean','essentials','decor','chores'],moving:['rooms','plan','handover'],shopping:['new','now','later'],pets:['day','book','away'],mentalMath:['easy','medium']};
+ const views={health:HEALTH_APPS.map(a=>a.id),transport:TRANSPORT_APPS.map(a=>a.id),clothing:CLOTHING_APPS.map(a=>a.id),mood:MOOD_TOOLS.map(a=>a.id),laundry:['plan','dose','dry'],meal:['recipes','pantry','plan'],money:['budget','cash','bill','ledger'],documents:['vault','dossiers','forms'],homecare:['clean','essentials','decor','chores'],moving:['rooms','plan','handover'],shopping:['new','now','later'],pets:['day','book','away'],mentalMath:['easy','medium']};
  for(const actions of Object.values(APP_QUICK_ACTIONS))for(const {target}of actions)if('app'in target&&target.view&&views[target.app])assert.ok(views[target.app].includes(target.view),target.app+':'+target.view);
 });
 test('real React hold/release, context menu, keyboard, focus and Back remain separate',async()=>{

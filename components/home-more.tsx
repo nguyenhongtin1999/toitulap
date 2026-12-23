@@ -7,7 +7,9 @@ import { dayKey } from '../lib/habits';
 import { addDays } from '../lib/health-records';
 import { mondayOf } from '../lib/self-score';
 import { MEAL_SLOTS, STASH_GROUPS, type LifeItem, type MealPlanEntry, type MyDish, type StashItem } from '../lib/life-spaces';
-import { CLEAN_DEFAULT_MONTHS, EVN_SOURCE, MEAL_SLOT_LABELS, ROOM_INFO, STASH_LABELS, STASH_SAMPLES, cleanChange, cleanDone, cleanSetup, deepCleanViews, electricForecast, mealPlanChange, mealPrep, mealWeek, mealsOn, stashChange, stashRows, weekIngredientNames, weekText, type CleanRoom, type MealSlot, type RecipeRef } from '../lib/home-more';
+import { mergeMeals, prepEntries, slotOf, slotTitles, weekSlots, weekText, type Meal } from '../lib/meal-merge';
+import { useLife } from './life-workspace';
+import { CLEAN_DEFAULT_MONTHS, EVN_SOURCE, MEAL_SLOT_LABELS, ROOM_INFO, STASH_LABELS, STASH_SAMPLES, cleanChange, cleanDone, cleanSetup, deepCleanViews, electricForecast, ingredientNames, mealPlanChange, mealPrep, stashChange, stashRows, type CleanRoom, type MealSlot, type RecipeRef } from '../lib/home-more';
 
 const short = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const full = (day: string) => `${short(day)}/${day.slice(0, 4)}`;
@@ -16,28 +18,29 @@ const WEEK = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 
 const dishRows = (items: readonly LifeItem[]) => items.filter(i => i.kind === 'dish').map(i => ({ id: i.id, day: i.day, data: i.data as unknown as MyDish }));
 
 // ---------------------------------------------------------------- Thực đơn tuần & nấu gộp (Bếp riêng)
-export function MealWeekPanel({ recipes, onAddShopping, notify }: { recipes: readonly RecipeRef[]; onAddShopping: (titles: string[], source: string) => number | false; notify: (m: string) => void }) {
+// meals: bữa ghi ở trang Bữa, hiện chung trong từng ô; chạm vào thì mở trang Bữa đúng ngày đó.
+export function MealWeekPanel({ recipes, meals, startDay, onOpenDay, onAddShopping, notify }: { recipes: readonly RecipeRef[]; meals: readonly Meal[]; startDay?: string; onOpenDay: (day: string) => void; onAddShopping: (titles: string[], source: string) => number | false; notify: (m: string) => void }) {
   const kitchen = useLifeSpace('kitchen');
   const today = dayKey(new Date());
-  const [monday, setMonday] = useState(() => mondayOf(today));
+  const [monday, setMonday] = useState(() => mondayOf(startDay ?? today));
   const [pick, setPick] = useState<{ day: string; slot: MealSlot; title: string; ref: string | null; note: string; query: string } | null>(null);
   const [prepDay, setPrepDay] = useState<string | null>(null);
-  const week = useMemo(() => mealWeek(kitchen.items, monday), [kitchen.items, monday]);
+  const week = useMemo(() => weekSlots(kitchen.items, meals, monday), [kitchen.items, meals, monday]);
   const dishes = useMemo(() => dishRows(kitchen.items), [kitchen.items]);
-  const prep = useMemo(() => prepDay ? mealPrep(MEAL_SLOTS.map(s => week.days.find(d => d.day === prepDay)?.slots[s]).filter((e): e is MealPlanEntry => !!e), recipes, dishes) : null, [prepDay, week, recipes, dishes]);
+  const prep = useMemo(() => { const day = week.days.find(d => d.day === prepDay); return day ? mealPrep(prepEntries(day), recipes, dishes) : null; }, [prepDay, week, recipes, dishes]);
   const save = (entry: MealPlanEntry | null) => { if (!pick) return; const r = kitchen.apply([mealPlanChange(pick.day, pick.slot, entry)]); notify(r.ok ? (entry ? `Đã xếp ${entry.title} cho ${MEAL_SLOT_LABELS[pick.slot].toLowerCase()} ${short(pick.day)}.` : 'Đã bỏ món.') : r.reason); if (r.ok) setPick(null); };
   const options = pick ? [...dishes.map(d => ({ ref: `d:${d.id}`, title: d.data.name, note: 'Món tủ' })), ...recipes.map(r => ({ ref: `r:${r.id}`, title: r.title, note: `${r.minutes} phút` }))].filter(o => !pick.query.trim() || o.title.toLowerCase().includes(pick.query.trim().toLowerCase())).slice(0, 12) : [];
-  const gather = () => { const names = weekIngredientNames(kitchen.items, monday, recipes, dishes); if (!names.length) { notify('Các món trong tuần chưa có nguyên liệu: chọn món từ Món tủ hoặc công thức.'); return; } const n = onAddShopping(names, 'Ăn uống · thực đơn tuần'); if (n !== false) notify(n ? `Đã thêm ${n} nguyên liệu còn thiếu vào Cần mua.` : 'Cần mua đã có đủ các nguyên liệu này.'); };
-  const copy = () => { const text = weekText(kitchen.items, monday); if (!text) { notify('Tuần này chưa xếp món nào.'); return; } void navigator.clipboard?.writeText(`Thực đơn tuần ${short(monday)} – ${short(addDays(monday, 6))}\n${text}`).then(() => notify('Đã chép thực đơn để gửi.'), () => notify('Trình duyệt chưa cho chép. Thử lại nhé.')); };
+  const gather = () => { const names = ingredientNames(week.days.flatMap(prepEntries), recipes, dishes); if (!names.length) { notify('Các món trong tuần chưa có nguyên liệu: chọn món từ Món tủ hoặc công thức.'); return; } const n = onAddShopping(names, 'Ăn uống · thực đơn tuần'); if (n !== false) notify(n ? `Đã thêm ${n} nguyên liệu còn thiếu vào Cần mua.` : 'Cần mua đã có đủ các nguyên liệu này.'); };
+  const copy = () => { const text = weekText(week.days); if (!text) { notify('Tuần này chưa xếp món nào.'); return; } void navigator.clipboard?.writeText(`Thực đơn tuần ${short(monday)} – ${short(addDays(monday, 6))}\n${text}`).then(() => notify('Đã chép thực đơn để gửi.'), () => notify('Trình duyệt chưa cho chép. Thử lại nhé.')); };
   return <section aria-label="Thực đơn tuần" className="meal-week">
     <div className="pill-nav meal-week-nav"><button type="button" className="life-icon" aria-label="Tuần trước" onClick={() => setMonday(addDays(monday, -7))}><ChevronLeft size={17} /></button><strong>{short(monday)} – {short(addDays(monday, 6))}</strong><button type="button" className="life-icon" aria-label="Tuần sau" onClick={() => setMonday(addDays(monday, 7))}><ChevronRight size={17} /></button></div>
     <ul className="meal-week-days">{week.days.map((d, i) => <li key={d.day} data-today={d.day === today || undefined}>
-      <header><b>{WEEK[i]} {short(d.day)}</b>{MEAL_SLOTS.some(s => d.slots[s]) && <button type="button" className="life-text-button" onClick={() => setPrepDay(d.day)}><ChefHat size={14} aria-hidden="true" />Nấu gộp</button>}</header>
-      <div className="meal-week-slots">{MEAL_SLOTS.map(s => { const e = d.slots[s]; return <button type="button" key={s} data-empty={!e || undefined} onClick={() => setPick({ day: d.day, slot: s, title: e?.title ?? '', ref: e?.ref ?? null, note: e?.note ?? '', query: '' })}><small>{MEAL_SLOT_LABELS[s]}</small><span>{e ? e.title : '+'}</span></button>; })}</div>
+      <header><b>{WEEK[i]} {short(d.day)}</b>{prepEntries(d).length > 0 && <button type="button" className="life-text-button" onClick={() => setPrepDay(d.day)}><ChefHat size={14} aria-hidden="true" />Nấu gộp</button>}</header>
+      <div className="meal-week-slots">{MEAL_SLOTS.map(s => { const { entry: e, own } = d.slots[s], titles = slotTitles(d.slots[s]), elsewhere = !e && own.length > 0; return <button type="button" key={s} data-empty={!titles.length || undefined} data-own={own.length > 0 || undefined} onClick={() => elsewhere ? onOpenDay(d.day) : setPick({ day: d.day, slot: s, title: e?.title ?? '', ref: e?.ref ?? null, note: e?.note ?? '', query: '' })}><small>{MEAL_SLOT_LABELS[s]}</small><span>{titles.length ? titles.join(', ') : '+'}</span></button>; })}</div>
     </li>)}</ul>
     <div className="life-actions meal-week-actions"><button type="button" className="life-secondary" onClick={gather}><ShoppingBasket size={16} aria-hidden="true" />Gom nguyên liệu vào Cần mua</button><button type="button" className="life-text-button" onClick={copy}><Copy size={15} aria-hidden="true" />Chép thực đơn</button></div>
-    <p className="life-caption">Đã xếp {week.planned} bữa. Món chọn từ Món tủ hoặc công thức có sẵn nguyên liệu; món tự ghi chỉ có tên.</p>
-    {pick && <LifeDialog title={`${MEAL_SLOT_LABELS[pick.slot]} · ${WEEK[(new Date(pick.day + 'T00:00:00Z').getUTCDay() + 6) % 7]} ${short(pick.day)}`} onClose={() => setPick(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{week.days.find(d => d.day === pick.day)?.slots[pick.slot] && <button type="button" className="life-secondary" onClick={() => save(null)}>Bỏ món</button>}<button type="button" className="life-primary" disabled={!pick.title.trim()} onClick={() => save({ ref: pick.ref, title: pick.title.trim(), note: pick.note.trim() })}>Lưu</button></div>}>
+    <p className="life-caption">Đã xếp {week.planned} bữa, gồm cả bữa ghi ở trang Bữa (ô có chấm cam). Món chọn từ Món tủ hoặc công thức có sẵn nguyên liệu; món tự ghi chỉ có tên.</p>
+    {pick && <LifeDialog title={`${MEAL_SLOT_LABELS[pick.slot]} · ${WEEK[(new Date(pick.day + 'T00:00:00Z').getUTCDay() + 6) % 7]} ${short(pick.day)}`} onClose={() => setPick(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{week.days.find(d => d.day === pick.day)?.slots[pick.slot].entry && <button type="button" className="life-secondary" onClick={() => save(null)}>Bỏ món</button>}<button type="button" className="life-primary" disabled={!pick.title.trim()} onClick={() => save({ ref: pick.ref, title: pick.title.trim(), note: pick.note.trim() })}>Lưu</button></div>}>
       <label>Món<input maxLength={80} value={pick.title} placeholder="Gõ tên món hoặc chọn bên dưới" onChange={e => setPick({ ...pick, title: e.target.value, ref: null, query: e.target.value })} /></label>
       <ul className="meal-pick">{options.map(o => <li key={o.ref}><button type="button" aria-pressed={pick.ref === o.ref} onClick={() => setPick({ ...pick, ref: o.ref, title: o.title })}><span>{o.title}</span><small>{o.note}</small></button></li>)}</ul>
       <label>Ghi chú<input maxLength={120} value={pick.note} placeholder="Nấu sẵn tối hôm trước, ăn ngoài…" onChange={e => setPick({ ...pick, note: e.target.value })} /></label>
@@ -52,13 +55,13 @@ export function MealWeekPanel({ recipes, onAddShopping, notify }: { recipes: rea
   </section>;
 }
 export function MealTodayCard({ today }: { today: string }) {
-  const kitchen = useLifeSpace('kitchen');
-  if (!kitchen.ready) return null;
-  const meals = mealsOn(kitchen.items, today);
+  const kitchen = useLifeSpace('kitchen'), life = useLife();
+  if (!kitchen.ready || !life.ready) return null;
+  const meals = mergeMeals(life.values.pantry.meals.filter(m => m.day === today), kitchen.items).filter(m => m.day === today).sort((a, b) => MEAL_SLOTS.indexOf(slotOf(a)) - MEAL_SLOTS.indexOf(slotOf(b)));
   if (!meals.length) return null;
   return <section className="today-daily-card meal-today" aria-labelledby="meal-today-title">
     <header><span id="meal-today-title"><UtensilsCrossed size={17} aria-hidden="true" />Thực đơn hôm nay</span></header>
-    <ul>{meals.map(m => <li key={m.slot}><span>{m.entry!.title}<small className="today-daily-sub">{MEAL_SLOT_LABELS[m.slot]}{m.entry!.note ? ` · ${m.entry!.note}` : ''}</small></span></li>)}</ul>
+    <ul>{meals.map(m => <li key={m.id}><span>{m.title}<small className="today-daily-sub">{[MEAL_SLOT_LABELS[slotOf(m)], m.status === 'eaten' ? 'đã ăn' : '', m.note].filter(Boolean).join(' · ')}</small></span></li>)}</ul>
   </section>;
 }
 

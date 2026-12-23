@@ -2,7 +2,9 @@ import type {LifeValues} from './life-tools';
 import type {PersonalTask} from './task-board';
 import type {LifeItem} from './life-spaces.ts';
 import {todayDay} from './today-view.mjs';
-import {recordedExpenses} from './wallet-os.mjs';
+import {spendingBook} from './money-book.ts';
+import {mergeMeals} from './meal-merge.ts';
+import {datedTasks} from './calendar-widget.mjs';
 import {mealOS,waterTotal} from './meal-os.mjs';
 import {daysBetween,dueSoon} from './commitments.ts';
 import {garageDue} from './vehicle-book.ts';
@@ -23,7 +25,7 @@ export type QuickStat={value:string;label:string;detail:string;active?:boolean;v
 /** One thing to look at before the rest. `days` counts from today: negative is late, 0 is today. */
 export type QuickAlert={id:string;app:string;title:string;detail:string;view?:string;days:number;when:string};
 /** Records kept by the newer apps (the same stores the Hôm nay cards read). */
-export type QuickBooks={money:readonly LifeItem[];garage:readonly LifeItem[];home:readonly LifeItem[];papers:readonly LifeItem[];health:readonly LifeItem[];people:readonly LifeItem[];petcare:readonly LifeItem[];learning:readonly LifeItem[];goals:readonly LifeItem[];reflect:readonly LifeItem[];habits:readonly LifeItem[];chores:readonly LifeItem[];mood:readonly LifeItem[]};
+export type QuickBooks={money:readonly LifeItem[];garage:readonly LifeItem[];home:readonly LifeItem[];papers:readonly LifeItem[];health:readonly LifeItem[];people:readonly LifeItem[];petcare:readonly LifeItem[];learning:readonly LifeItem[];goals:readonly LifeItem[];reflect:readonly LifeItem[];habits:readonly LifeItem[];chores:readonly LifeItem[];mood:readonly LifeItem[];kitchen?:readonly LifeItem[]};
 export type QuickScheduleRow={at:number;title:string;occurrence:string;due:boolean};
 export type QuickFollow={ref:string;title:string;late:number;waiting:boolean};
 export type QuickExtras={
@@ -53,9 +55,10 @@ export function quickSummary(values:LifeValues,items:PersonalTask[],now:number,e
  const pending=items.filter(t=>t.promoted&&!t.done&&!t.deletedAt&&!t.archivedAt);
  const notes=items.filter(t=>!t.promoted&&!t.deletedAt&&!t.archivedAt);
  const purchases=v.shopping.items.filter(i=>!i.bought&&!i.deletedAt),needed=purchases.filter(i=>i.need==='now');
- const expenses=recordedExpenses(v.finance,today),unpaid=v.finance.lines.filter(l=>l.kind==='expense'&&!l.paid);
+ const spending=spendingBook(v.finance,books?.money??[],today),unpaid=v.finance.lines.filter(l=>l.kind==='expense'&&!l.paid);
  const payments=unpaid.filter(l=>l.day&&l.day<=today),paymentsSoon=unpaid.filter(l=>l.day&&l.day>today&&l.day<=daysAfter(today,3));
- const meals=v.pantry.meals.filter(m=>m.day===today),planned=meals.filter(m=>m.status==='planned');
+ // Món xếp ở Thực đơn tuần cũng là bữa đã lên lịch.
+ const meals=mergeMeals(v.pantry.meals.filter(m=>m.day===today),books?.kitchen).filter(m=>m.day===today),planned=meals.filter(m=>m.status==='planned');
  const pantryLeft=v.pantry.items.filter(i=>!i.used&&i.expiry);
  const expiring=pantryLeft.filter(i=>i.expiry!<=today),expiringSoon=pantryLeft.filter(i=>i.expiry!<=daysAfter(today,2));
  const water=mealOS(v.pantry),waterRows=water.water.filter((r:{day:string})=>r.day===today);
@@ -89,6 +92,8 @@ export function quickSummary(values:LifeValues,items:PersonalTask[],now:number,e
  const moodToday=books?moodDays(books.mood,today,1).today:null;
  const reflect=books?reflectTodayRows({reflect:books.reflect,money:books.money,habits:books.habits,goals:books.goals},today):[];
  const wardrobe=Object.values(v.clothing?.wardrobe||{}),inLaundry=wardrobe.filter(s=>s==='laundry').length;
+ // Lịch cũng hiện việc đã đặt ngày, nên không báo “chưa có mốc” khi còn việc phía trước.
+ const dated=datedTasks(items).filter(t=>t.dueOn!>=today);
  const schedule=extras.schedule??[],nextMark=schedule.find(r=>!r.due),dueMarks=schedule.filter(r=>r.due);
  const score=extras.score??null,follows=extras.follows??null;
  const owed=moneyDue.length+payments.length+paymentsSoon.length,paperMarks=papersDue.length+followUps.length+paperRows.length;
@@ -101,6 +106,7 @@ export function quickSummary(values:LifeValues,items:PersonalTask[],now:number,e
   today:{value:String(pending.filter(t=>!t.dueOn||t.dueOn<=today).length),label:'việc trước mắt',detail:'Nhịp ngày và lựa chọn vừa sức'},
   calendar:nextMark?{value:clock(nextMark.at),label:'mốc tiếp theo',detail:nextMark.title+' · '+(nextMark.occurrence===today?'Hôm nay':shortDay(nextMark.occurrence)),active:dueMarks.length>0}
    :dueMarks.length?{value:String(dueMarks.length),label:'lời nhắc đến hạn',detail:dueMarks[0].title,active:true}
+   :dated.length?{value:String(dated.length),label:'việc có ngày sắp tới',detail:dated[0].text+' · '+(dated[0].dueOn===today?'Hôm nay':shortDay(dated[0].dueOn!))}
    :{value:'—',label:'chưa có mốc sắp tới',detail:'Thêm lời nhắc khi cần nhớ một ngày, một giờ'},
   journal:{value:String(v.diary.entries.length),label:'dòng nhật ký',detail:journalToday.length?journalToday.length+' dòng đã ghi hôm nay':'Chưa ghi hôm nay'},
   mood:loading?wait:moodToday?{value:FEELING_LABELS[moodToday.feeling],label:'cảm xúc hôm nay',detail:moodToday.energy!==null?`Năng lượng ${moodToday.energy}/5`:'Đã điểm danh trong Tâm trạng'}
@@ -108,7 +114,7 @@ export function quickSummary(values:LifeValues,items:PersonalTask[],now:number,e
    :{value:'—',label:'chưa điểm danh hôm nay',detail:'Ghi lại cảm xúc khi bạn muốn'},
   notes:{value:String(notes.length),label:'ghi chú đang giữ',detail:'Ghi nhanh, ý tưởng và điều cần nhớ'},
   shopping:{value:String(purchases.length),label:'món chưa mua',detail:needed.length?needed.length+' món bạn chọn cần ngay':'Danh sách mua của bạn',active:needed.length>0},
-  money:{value:String(owed),label:'khoản tới hạn trong 3 ngày',detail:expenses.lines.length?(expenses.unknown?'Chi tháng này: '+expenses.unknown+' khoản chưa có số tiền':'Chi tháng này: '+currency(expenses.total)):'Chưa ghi chi tiêu tháng này',active:owed>0,view:moneyDue.length?'wallet:'+moneyDue[0].tool:'cash'},
+  money:{value:String(owed),label:'khoản tới hạn trong 3 ngày',detail:spending.count?(spending.unknown?'Chi tháng này: '+spending.unknown+' khoản chưa có số tiền':'Chi tháng này: '+currency(spending.total)):'Chưa ghi chi tiêu tháng này',active:owed>0,view:moneyDue.length?'wallet:'+moneyDue[0].tool:'cash'},
   meal:{value:String(planned.length),label:'bữa đã lên lịch hôm nay',detail:expiringSoon.length?expiringSoon.length+' món tới ngày dùng trong 2 ngày':meals.length?meals.filter(m=>m.status==='eaten').length+' bữa bạn ghi đã ăn':'Chưa lên lịch bữa hôm nay',active:planned.length>0||expiring.length>0,view:expiringSoon.length?'pantry':'plan'},
   health:loading?wait:health&&health.total?{value:`${health.total-health.left}/${health.total}`,label:'liều thuốc đã uống hôm nay',detail:visit?`${visit.title} · ${whenText(visit.due.daysLeft)}`:waterRows.length?'Nước: '+waterTotal(water,today).toLocaleString('vi-VN')+' ml':'Chưa ghi nước hôm nay',active:health.left>0,view:'health:records',progress:{done:health.total-health.left,total:health.total}}
    :{value:waterRows.length?waterTotal(water,today).toLocaleString('vi-VN'):'—',label:'ml nước bạn ghi hôm nay',detail:visit?`${visit.title} · ${whenText(visit.due.daysLeft)}`:waterRows.length?waterRows.length+' lần ghi nước':'Chưa có lần ghi nước hôm nay',active:!!visit&&visit.due.daysLeft<=1,view:visit?'health:records':undefined},

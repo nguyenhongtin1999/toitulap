@@ -104,7 +104,8 @@ import {NoticeIslandAlert} from "../components/notice-island-alert";
 import {NoticeSources} from "../components/notice-sources";
 import type {QuickAlert} from "../lib/quick-summary";
 import {todayTasks} from "../lib/workspace-view.mjs";
-import {nextCalendarMark} from "../lib/calendar-widget.mjs";
+import {datedTasks,nextCalendarMark} from "../lib/calendar-widget.mjs";
+import {MESSAGE_PRESETS,cleanAgreements,cleanPackChecks,isSampleMessage} from "../lib/sample-defaults";
 import {CalendarIdeaCard} from "../components/calendar-idea-card";
 import type {HubLink,HubSession} from '../lib/task-hub';
 import {resolveHubDestination,type HouseTaskTarget} from '../lib/task-hub-navigation';
@@ -597,16 +598,7 @@ const profileLifeAreas: Array<{ title: string; note: string; target: MiniAppId; 
   { title: "Ở ghép", note: "4 quy ước", target: "roommate", tone: "mint", Icon: House },
 ];
 
-const messagePresets: Record<string, string> = {
-  roommate:
-    "Mình nhắn để thống nhất trước: tối nay mình cần nghỉ sớm, nên nhờ bạn giữ âm lượng nhỏ sau 23 giờ nhé. Nếu bạn cần dùng không gian chung, mình cùng chọn một khung giờ phù hợp hơn.",
-  landlord:
-    "Anh/chị ơi, em báo tình trạng vòi nước trong phòng đang rò từ tối nay. Em đã khóa bớt van để tránh lãng phí. Anh/chị cho em xin thời gian dự kiến kiểm tra hoặc người phụ trách sửa giúp em nhé.",
-  work:
-    "Em báo sớm để anh/chị sắp xếp: thứ Sáu em cần đổi ca. Em có thể bù vào chiều thứ Bảy hoặc nhận phần việc cần hoàn tất trước. Anh/chị xem giúp em phương án nào phù hợp ạ.",
-  decline:
-    "Cảm ơn bạn đã rủ. Lần này mình không tham gia được nên xin phép từ chối sớm để bạn chủ động sắp xếp. Khi có dịp phù hợp hơn mình sẽ chủ động nhắn nhé.",
-};
+const messagePresets = MESSAGE_PRESETS;
 
 const ingredientOptions = ["Trứng", "Cơm", "Mì", "Rau", "Đậu hũ", "Cá hộp"];
 
@@ -1439,17 +1431,17 @@ function HomePage() {
   const [homecareZone, setHomecareZone] = useState<HomecareZone>("Bàn");
   const [homecareChecks, setHomecareChecks] = useState<Record<HomecareZone, string[]>>({ "Bàn": [], "Giường": [], "Bếp": [], "Lối đi": [] });
   const [messageType, setMessageType] = useState("roommate");
-  const [messageDraft, setMessageDraft] = useState(messagePresets.roommate);
+  const [messageDraft, setMessageDraft] = useState("");
   const [documentContext, setDocumentContext] = useState<DocumentContext>("Làm thủ tục");
   const [documentChecks, setDocumentChecks] = useState<Record<DocumentContext, string[]>>(defaultDocumentChecks);
   const [packMode, setPackMode] = useState<PackMode>("Sáng mai");
-  const [packChecks, setPackChecks] = useState<Record<PackMode, string[]>>({ "Sáng mai": ["Chìa khóa"], "Công tác": [], "Du lịch": [] });
+  const [packChecks, setPackChecks] = useState<Record<PackMode, string[]>>({ "Sáng mai": [], "Công tác": [], "Du lịch": [] });
   const [packLightOnly, setPackLightOnly] = useState(false);
   const [buyName, setBuyName] = useState("");
   const [buyPrice, setBuyPrice] = useState("");
   const [buyNeed, setBuyNeed] = useState<BuyNeed>("Cần sớm");
   const [buyWaited, setBuyWaited] = useState(false);
-  const [roommateAgreements, setRoommateAgreements] = useState<string[]>(["quiet"]);
+  const [roommateAgreements, setRoommateAgreements] = useState<string[]>([]);
   // K2: trạng thái của Trợ lý nằm ở app/coach-controller.tsx.
   const coachState=useCoachState(navigationOwner,navigationOwnerRef);
   // K4: giao diện Trợ lý tải riêng (app/coach-ui-loader.tsx); trước khi tải xong, các phần này chưa hiện.
@@ -1583,8 +1575,8 @@ function HomePage() {
     let savedNotificationDismissed: string[] = [];
     let savedNoticePrefs = noticeSettings(null);
     let savedNoticeSnoozes: string[] = [];
-    let savedPackChecks: Record<PackMode, string[]> = { "Sáng mai": ["Chìa khóa"], "Công tác": [], "Du lịch": [] };
-    let savedRoommateAgreements: string[] = ["quiet"];
+    let savedPackChecks: Record<PackMode, string[]> = { "Sáng mai": [], "Công tác": [], "Du lịch": [] };
+    let savedRoommateAgreements: string[] = [];
     let savedQuickCaptures: QuickCapture[] = [];
     let savedActionProfile: ActionProfile = { focusArea: "Việc sinh hoạt", timeBudget: "10 phút", supportStyle: "Nhẹ và rõ", historyEnabled: true };
     let savedAppearance: AppearanceMode = "light";
@@ -1618,9 +1610,9 @@ function HomePage() {
       const snoozedNotifications = appStorage.getItem(NOTICE_SNOOZE_KEY);
       if (snoozedNotifications) savedNoticeSnoozes = pruneSnoozes(JSON.parse(snoozedNotifications), Date.now());
       const savedPack = appStorage.getItem("ttl-os-pack-checks");
-      if (savedPack) savedPackChecks = { ...savedPackChecks, ...JSON.parse(savedPack) };
+      if (savedPack) savedPackChecks = cleanPackChecks({ ...savedPackChecks, ...JSON.parse(savedPack) });
       const savedAgreements = appStorage.getItem("ttl-os-roommate-agreements");
-      if (savedAgreements) savedRoommateAgreements = JSON.parse(savedAgreements);
+      if (savedAgreements) savedRoommateAgreements = cleanAgreements(JSON.parse(savedAgreements), JSON.parse(appStorage.getItem("ttl-os-tool-state") || "{}")?.clean === 1);
       const captures = appStorage.getItem("ttl-os-quick-captures");
       if (captures) savedQuickCaptures = JSON.parse(captures);
       const profile = appStorage.getItem("ttl-os-action-profile");
@@ -1664,7 +1656,7 @@ function HomePage() {
         str("laundryType", setLaundryType, 60);
         choice("homecareZone", Object.keys(homecarePlans) as HomecareZone[], setHomecareZone);
         if (tool.homecareChecks && typeof tool.homecareChecks === "object") setHomecareChecks(current => Object.fromEntries(Object.keys(current).map(zone => [zone, Array.isArray(tool.homecareChecks[zone]) ? tool.homecareChecks[zone].filter((v: unknown) => typeof v === "string") : []])) as Record<HomecareZone, string[]>);
-        choice("messageType", Object.keys(messagePresets), setMessageType); str("messageDraft", setMessageDraft);
+        choice("messageType", Object.keys(messagePresets), setMessageType); str("messageDraft", draft => setMessageDraft(isSampleMessage(draft) ? "" : draft));
         choice("documentContext", Object.keys(defaultDocumentChecks) as DocumentContext[], setDocumentContext);
         choice("packMode", Object.keys(packLists) as PackMode[], setPackMode);
         if (typeof tool.packLightOnly === "boolean") setPackLightOnly(tool.packLightOnly);
@@ -1746,7 +1738,7 @@ function HomePage() {
     if (!hydrated) return;
     const previous = JSON.parse(appStorage.getItem("ttl-os-tool-state") || "{}");
     const legacyCoach = coachHistoryStoredRef.current ? {} : {coachInput:previous.coachInput,coachChatDraft:previous.coachChatDraft,coachMessages:previous.coachMessages};
-    appStorage.setItem("ttl-os-tool-state", JSON.stringify({energy, recents, moneyAvailable, daysLeft, ingredients, laundryType, laundryDurationMinutes:legacyLaundryDurationMinutes, homecareZone, homecareChecks, messageType, messageDraft, documentContext, packMode, packLightOnly, buyName, buyPrice, buyNeed, buyWaited, ...legacyCoach, focusSound:previous.focusSound, focusTaskIndex:previous.focusTaskIndex, focusSeconds:previous.focusSeconds, laundrySeconds: pausedLaundrySeconds ?? previous.laundrySeconds ?? 2100}));
+    appStorage.setItem("ttl-os-tool-state", JSON.stringify({energy, recents, moneyAvailable, daysLeft, ingredients, laundryType, laundryDurationMinutes:legacyLaundryDurationMinutes, homecareZone, homecareChecks, messageType, messageDraft, documentContext, packMode, packLightOnly, buyName, buyPrice, buyNeed, buyWaited, ...legacyCoach, focusSound:previous.focusSound, focusTaskIndex:previous.focusTaskIndex, focusSeconds:previous.focusSeconds, laundrySeconds: pausedLaundrySeconds ?? previous.laundrySeconds ?? 2100, clean: 1}));
   }, [hydrated, energy, recents, moneyAvailable, daysLeft, ingredients, laundryType, legacyLaundryDurationMinutes, homecareZone, homecareChecks, messageType, messageDraft, documentContext, packMode, packLightOnly, buyName, buyPrice, buyNeed, buyWaited, pausedLaundrySeconds,coachHistoryStoredRef]);
 
   useEffect(() => {
@@ -1947,6 +1939,8 @@ function HomePage() {
   const trayCount = pendingQuickCaptures.filter((item) => item.promoted).length;
   const suggestedTask = todayTasks(quickCaptures, noticeDay).find((task: PersonalTask) => !task.dueOn);
   // Giờ yên lặng (đặt trong Lịch): chuông không có chấm; hết giờ thì các thẻ chưa xem mới báo một lần.
+  const packing = life.values.packing, packingItems = packing.items.filter((item) => item.active);
+  const packingLeft = packingItems.filter((item) => !["PACKED", "AVAILABLE_THERE", "NOT_TAKING"].includes(item.state)).length;
   const noticeQuiet = quietNow(life.values.diary.quiet, coachClock.time);
   const allOSNotifications: OSNotification[] = [
     ...coachNoticeList.map(item=>({id:item.id,group:item.group,title:item.title,note:item.note,time:`Hôm nay · ${item.time}`,days:0,minute:clockMinute(item.time),tone:"yellow" as Tone,Icon:MessageCircle,target:"coach" as MiniAppId,coachAction:item.threadId?{threadId:item.threadId}:{sheet:"today" as const}})),
@@ -1957,7 +1951,8 @@ function HomePage() {
     // Gợi ý vừa sức lấy từ Việc của bạn (việc chưa đặt hạn), không có chấm và không tính vào số chưa xem.
     ...(suggestedTask && noticePrefs.categories.tray ? [{ id: `notify-suggest-${suggestedTask.id}-${noticeDay}`, quiet: true, days: 999, group: "Nhắc nhẹ" as const, title: suggestedTask.text, note: "Gợi ý từ Việc của bạn, không cần làm ngay", time: "Gợi ý vừa sức", tone: appById.tasks.tone, Icon: appById.tasks.Icon, target: "tasks" as MiniAppId, launch: { kind: "task" as const, id: suggestedTask.id } }] : []),
     ...(trayCount > 0 && noticePrefs.categories.tray ? [{ id: `notify-capture-tray-${noticeDay}`, level: trayCount, group: "Bây giờ" as const, title: `${trayCount} việc trong Khay riêng`, note: "Chỉ những mục bạn tự đưa vào Việc mới xuất hiện ở đây.", time: "Hôm nay", tone: "blue" as Tone, Icon: FileText, target: "tasks" as MiniAppId }] : []),
-    ...(noticePrefs.categories.packing && packChecks["Sáng mai"].length > 0 && packChecks["Sáng mai"].length < packLists["Sáng mai"].items.length ? [{ id: `notify-pack-${noticeDay}`, group: "Nhắc nhẹ" as const, title: "Túi sáng mai chưa kiểm tra xong", note: `${packChecks["Sáng mai"].length}/${packLists["Sáng mai"].items.length} món đã đặt cùng chỗ · checklist lưu ngoại tuyến`, time: "Trước khi ngủ", tone: "violet" as Tone, Icon: ShoppingBasket, target: "pack" as MiniAppId }] : []),
+    // Danh sách bạn đang soạn thật (app Soạn đồ), chưa bấm “Đủ để đi”: nhắc nhẹ, không có chấm.
+    ...(noticePrefs.categories.packing && packing.updatedAt > 0 && !packing.ready && packingLeft > 0 ? [{ id: `notify-pack-${noticeDay}`, quiet: true, days: 999, group: "Nhắc nhẹ" as const, title: `${packing.title || "Danh sách soạn đồ"}: còn ${packingLeft} món`, note: `${packingItems.length - packingLeft}/${packingItems.length} món đã chốt · chạm để xếp tiếp`, time: "Đang soạn", tone: "violet" as Tone, Icon: ShoppingBasket, target: "pack" as MiniAppId }] : []),
     // Mốc tới hạn từ mọi phần của app (cùng bộ "Cần để ý" với Xem nhanh) và việc có hạn.
     ...alertNotices({ alerts: noticeAlerts ?? [], tasks: noticeAlerts ? quickCaptures.filter((item) => item.promoted && !item.done && !item.deletedAt && !item.archivedAt) : [], today: noticeDay, enabled: noticePrefs.categories }).map((notice) => {
       const app = appById[notice.app as MiniAppId];
@@ -2860,9 +2855,9 @@ function HomePage() {
   const renderCalendarWidget = () => {
     return (
       <div className="hero-widget calendar-widget">
-        <div className="widget-topline"><span>LỊCH NHỎ ĐỜI SỐNG</span><span>{allCalendarReminders.length} mốc đã ghi</span></div>
+        <div className="widget-topline"><span>LỊCH NHỎ ĐỜI SỐNG</span><span>{allCalendarReminders.length + datedTasks(quickCaptures).length} mốc đã ghi</span></div>
         <div className="mini-week">{[-3, -2, -1, 0, 1, 2, 3].map((offset) => { const date = new Date(now.getTime() + offset * 86400000); return <span key={offset} className={offset === 0 ? "active" : ""}><small>{({ Sun: "CN", Mon: "T2", Tue: "T3", Wed: "T4", Thu: "T5", Fri: "T6", Sat: "T7" } as Record<string, string>)[new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: APP_TIME_ZONE }).format(date)]}</small><b>{new Intl.DateTimeFormat("vi-VN", { day: "numeric", timeZone: APP_TIME_ZONE }).format(date)}</b></span>; })}</div>
-        {(() => { const mark = nextCalendarMark({ reminders: life.values.diary.reminders, custom: customReminders, now: now.getTime() }); return <div className="mini-suggest" role="group" aria-label="Gợi ý từ Lịch nhỏ">
+        {(() => { const mark = nextCalendarMark({ reminders: life.values.diary.reminders, custom: customReminders, tasks: quickCaptures, now: now.getTime() }); return <div className="mini-suggest" role="group" aria-label="Gợi ý từ Lịch nhỏ">
           <button type="button" className="mini-suggest-card" data-kind="mark" data-due={mark?.due || undefined} aria-label={mark ? `Mốc gần nhất: ${mark.title}, ${mark.when}` : "Chưa có mốc nào. Thêm lời nhắc trong Lịch nhỏ"} onClick={() => openMiniApp("calendar")}><small>{mark ? (mark.due ? "ĐẾN GIỜ" : "MỐC GẦN NHẤT") : "CHƯA CÓ MỐC"}</small><span className="mini-suggest-row"><span className="mini-suggest-icon" aria-hidden="true">{mark ? <Bell size={14} /> : <Plus size={15} />}</span><span className="mini-suggest-copy"><strong>{mark ? mark.title : "Thêm lời nhắc đầu tiên"}</strong><em>{mark ? mark.when + (mark.more > 0 ? ` · +${mark.more} mốc` : "") : "Chọn ngày, giờ cần nhớ"}</em></span></span></button>
           <CalendarIdeaCard onOpen={(app) => openMiniApp(app as MiniAppId)} />
         </div>; })()}
@@ -3060,7 +3055,7 @@ function HomePage() {
     if (id === "meal") return <PantryWorkspace key={`meal:${account.session.account?.id||'guest'}`} initialRecord={mealLaunch} onLaunchHandled={()=>setMealLaunch(null)} initialFilter={recipeFilterLaunch} onFilterHandled={()=>setRecipeFilterLaunch(null)} notify={setToast} onMoving={()=>openMiniApp("moving")} onShopping={()=>openMiniApp("shopping")} view={mealView} onViewChange={setMealView}/>;
     if (id === "clothing") return <ClothingWorkspace resume={navigation.current.clothing} onCaptureView={registerClothingView} onWardrobeNote={note=>openMiniApp('notes',undefined,undefined,undefined,{note})} key={`clothing:${account.session.account?.id||'guest'}`} initialWardrobe={wardrobeLaunch} onWardrobeHandled={()=>setWardrobeLaunch(null)} onWardrobeLaundry={target=>openMiniApp('laundry',undefined,undefined,undefined,{laundryWardrobe:target})} onWardrobeRelated={(app,id)=>openMiniApp(app,undefined,undefined,undefined,{wardrobeScopeId:id,...(app==='homecare'?{houseView:'organize' as const}:{movingView:'plan' as const})})} view={clothingView} onViewChange={setClothingView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerClothingExitGuard} onLiveChange={updateClothingLive}/>;
     if (id === "transport") return <TransportWorkspace view={transportView} onViewChange={setTransportView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerTransportExitGuard}/>;
-    if (id === "mood") return <MoodWorkspace view={moodView} onViewChange={setMoodView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onTask={proposeTasks} onExitGuardChange={registerMoodExitGuard} onLiveChange={updateMoodLive}/>;
+    if (id === "mood") return <MoodWorkspace view={moodView} onViewChange={setMoodView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onTask={proposeTasks} onExitGuardChange={registerMoodExitGuard} onLiveChange={updateMoodLive} notify={setToast}/>;
     if (id === "health") return <HealthWorkspace view={healthView} onViewChange={setHealthView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerHealthExitGuard} onMeal={view=>openMiniApp("meal",undefined,view)}/>;
 
     if (id === "message") return <WritingWorkspace key={`writing:${account.session.account?.id||'guest'}`} notify={setToast} seed={writingSeedForOwner(writingSeed,account.session.account?.id||'guest')} onSeedHandled={()=>setWritingSeed(undefined)}/>;
@@ -3288,7 +3283,7 @@ function HomePage() {
               </article>; })}</div>
             </section>;
           })}
-          {!visibleNotifications.length && <section className="notification-empty"><span><CheckCircle2 size={26} /></span><strong>Không còn thông báo nào</strong><p>Thông báo đã gỡ có thể khôi phục bên dưới.</p></section>}
+          {!visibleNotifications.length && <section className="notification-empty"><span><CheckCircle2 size={26} /></span><strong>{notificationDismissed.length > 0 ? "Không còn thông báo nào" : "Chưa có thông báo nào"}</strong><p>{notificationDismissed.length > 0 ? "Thông báo đã gỡ có thể khôi phục bên dưới." : "Lời nhắc và việc tới hạn của bạn sẽ hiện ở đây."}</p></section>}
           <section className="notification-privacy"><LockKeyhole size={18} /><div><strong>Quản lý riêng tư</strong><small>Trạng thái đã xem và đã gỡ được lưu cùng dữ liệu ứng dụng.</small></div><span className="notification-privacy-actions">{notificationDismissed.length > 0 && <button type="button" onClick={() => setNotificationDismissed([])}>Khôi phục</button>}<button type="button" onClick={openNoticeSettings} aria-label="Cài đặt thông báo"><Settings size={16} aria-hidden="true" />Cài đặt</button></span></section>
         </div>
       </div>

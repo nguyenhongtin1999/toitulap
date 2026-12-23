@@ -4,6 +4,7 @@ import { CalendarCheck, Landmark, PiggyBank, Plus, RefreshCw, ShoppingBag, Trend
 import { LifeDialog } from './life-dialog';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
+import { useMoneyBook } from './use-money-book';
 import { ASSET_KINDS, INVEST_KINDS, type Asset, type Challenge52, type Investment, type LifeChange, type LifeItem, type RetireProfile, type SavingsJar } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey, monthGrid } from '../lib/habits';
@@ -26,7 +27,7 @@ function Tabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]
   return <div ref={row} className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={value === id} onClick={() => onChange(id)}>{label}</button>)}</div>;
 }
 function useMoney(notify: (m: string) => void) {
-  const space = useLifeSpace('money');
+  const space = useMoneyBook();
   const apply = (changes: LifeChange[], done: string) => { const r = space.apply(changes); notify(r.ok ? done : r.reason); return r.ok; };
   return { space, apply, items: space.items as readonly LifeItem[] };
 }

@@ -3,8 +3,8 @@ import {ArrowUpRight,ChefHat,PackageOpen,UtensilsCrossed} from 'lucide-react';
 import type {Pantry} from '../lib/everyday';
 import type {CookingBatch,StoredPortion} from '../lib/kitchen-types';
 import {portionReview,quantityLabel} from '../lib/kitchen-domain.mjs';
-export function KitchenMealCard({meal,onOpen}:{meal:Pantry['meals'][number];onOpen:()=>void}){
- return <button className="ku-native-card ku-meal-card" onClick={onOpen}><span className="ku-card-icon"><UtensilsCrossed size={25}/></span><span className="ku-card-copy"><small>BỮA CỦA BẠN</small><strong>{meal.title}</strong><span>{meal.day.split('-').reverse().join('/')} · {meal.plan?`${meal.plan.servings} người · ${meal.plan.variantRefs.length} món`:'Bữa đã ghi'}</span><span className="ku-state">{meal.status==='eaten'?'Bạn xác nhận đã ăn':'Dự kiến · chưa ghi đã ăn'}</span></span><ArrowUpRight size={18}/></button>;
+export function KitchenMealCard({meal,onOpen,week=false}:{meal:Pantry['meals'][number];onOpen:()=>void;week?:boolean}){
+ return <button className="ku-native-card ku-meal-card" onClick={onOpen}><span className="ku-card-icon"><UtensilsCrossed size={25}/></span><span className="ku-card-copy"><small>{week?'THỰC ĐƠN TUẦN':'BỮA CỦA BẠN'}</small><strong>{meal.title}</strong><span>{meal.day.split('-').reverse().join('/')} · {meal.plan?`${meal.plan.servings} người · ${meal.plan.variantRefs.length} món`:week?['Từ Thực đơn tuần',meal.note].filter(Boolean).join(' · '):'Bữa đã ghi'}</span><span className="ku-state">{meal.status==='eaten'?'Bạn xác nhận đã ăn':'Dự kiến · chưa ghi đã ăn'}</span></span><ArrowUpRight size={18}/></button>;
 }
 export function KitchenPortionCard({portion,batch,onOpen}:{portion:StoredPortion;batch?:CookingBatch;onOpen:()=>void}){
  const status=portionReview(portion,batch);
