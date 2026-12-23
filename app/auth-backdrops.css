@@ -1,0 +1,43 @@
+/* Kho nền đầu trang (components/auth-backdrops.tsx), xem ở Quản trị nội dung, mục Trang đăng nhập. Tệp này chỉ tải khi người quản trị mở mục đó.
+   Biểu mẫu dùng chung các phần của .ap trong auth-page-designs.css. Đầu trang, thẻ chìa khoá và hai thẻ Đăng nhập, Đăng ký vẽ đúng cỡ của trang đang chạy trên màn hình 414 điểm (account-pages.css). */
+.ap.apb { --apb-page:#fff; --apb-ink:#15181f; --apb-soft:#4a3d05; --apb-back:#ffffffb8; --apb-box:#fff; --apb-box-ink:#8a6200; --apb-hint:#656d7e; --apb-icon:#737b8c; background:var(--apb-page); }
+/* Nền đậm: chữ trên nền chuyển sang trắng. */
+.ap.apb[data-ink=white] { --apb-ink:#fff; --apb-soft:#fffffff0; --apb-back:#ffffff2b; }
+.ap .apb-hero { position:relative; height:314px; background-position:right bottom; background-size:414px 380px; background-repeat:no-repeat; color:var(--apb-ink); }
+/* Lớp bóng của thẻ, tô màu riêng theo từng nền. */
+.ap .apb-shade { position:absolute; left:225.4px; top:-74px; width:200px; height:350px; -webkit-mask-size:100% 100%; mask-size:100% 100%; }
+.ap .apb-tag { position:absolute; left:256px; top:-74px; width:169px; max-width:none; height:296px; }
+.ap .apb-hero .ap-back { background:var(--apb-back); color:var(--apb-ink); box-shadow:none; }
+.ap .apb-logo { display:block; width:80px; height:auto; margin:0 auto; }
+.ap .apb-hero h1 { position:relative; margin:8px 0 0 24px; font-size:31px; white-space:pre-line; }
+.ap .apb-note { position:relative; margin:7px 0 0 24px; color:var(--apb-soft); font-size:14.5px; font-weight:500; line-height:1.4; white-space:pre-line; }
+.ap .apb-sheet { position:relative; margin-top:-28px; padding:16px 24px 22px; border-radius:0 28px 0 0; background:var(--apb-page); }
+.ap .apb-sheet.is-right { border-radius:28px 0 0 0; }
+.ap .apb-tabs { position:absolute; left:0; right:0; bottom:calc(100% - 1px); display:grid; grid-template-columns:1fr 1fr; height:69px; overflow:hidden; }
+.ap .apb-tabs>i { position:absolute; left:0; top:0; bottom:0; width:50%; border-radius:28px 28px 0 0; background:var(--apb-page); }
+.ap .is-right .apb-tabs>i { left:50%; }
+.ap .apb-tabs>i::before,.ap .apb-tabs>i::after { position:absolute; bottom:0; width:26px; height:27px; content:""; }
+.ap .apb-tabs>i::before { right:100%; background:radial-gradient(circle at 0 0,#0000 25.8px,var(--apb-page) 26.2px); }
+.ap .apb-tabs>i::after { left:100%; background:radial-gradient(circle at 100% 0,#0000 25.8px,var(--apb-page) 26.2px); }
+.ap .apb-tabs button { position:relative; display:grid; grid-template-columns:42px auto; align-content:center; justify-content:center; gap:1px 11px; min-height:68px; padding:0 0 1px; color:var(--apb-soft); line-height:1.25; text-align:left; }
+.ap .apb-tabs button>span { grid-row:1/3; display:grid; place-items:center; width:42px; height:42px; border-radius:14px; background:var(--apb-box); color:var(--apb-box-ink); box-shadow:0 2px 6px #7a520026; }
+.ap .apb-tabs strong { align-self:end; font-size:16.5px; font-weight:640; letter-spacing:-.01em; white-space:nowrap; }
+.ap .apb-tabs small { font-size:12.5px; font-weight:500; white-space:nowrap; }
+.ap .apb-tabs [aria-pressed=true] { color:var(--ap-ink); }
+.ap .apb-tabs [aria-pressed=true]>span { background:linear-gradient(180deg,#ffdf52,#ffc90f); color:#2f2403; box-shadow:0 5px 10px -3px #b47b0070; }
+.ap .apb-tabs [aria-pressed=true] strong { font-weight:720; }
+.ap .apb-tabs [aria-pressed=true] small { color:var(--ap-sub); }
+.ap .apb-tip { margin-top:8px; color:var(--ap-sub); font-size:13px; line-height:1.5; }
+
+/* Giao diện tối: nền nhân thêm một màu cho dịu, thẻ chìa khoá và chữ trên nền giữ nguyên. */
+.ap.apb[data-theme=dark] { --ap-ink:#f1f4fb; --ap-sub:#b2bccf; --ap-line:#323d55; --ap-field:#202a3e; --ap-lk:#f1f4fb; --apb-page:#171e2e; --apb-box:#fff8dd; --apb-box-ink:#6f4f00; --apb-hint:#a3aec3; --apb-icon:#98a5bc; color-scheme:dark; }
+.ap.apb[data-theme=dark] .apb-hero { background-blend-mode:multiply,normal; }
+.ap.apb[data-theme=dark] .apb-tabs [aria-pressed=true]>span { background:linear-gradient(180deg,#ffe46a,#ffcb14); box-shadow:inset 0 1px 0 #ffffff90,0 5px 12px -3px #00000080; }
+.ap.apb[data-theme=dark] .ap-google { background:#1f283a; }
+.ap.apb[data-theme=dark] .ap-seg { background:#222c40; }
+.ap.apb[data-theme=dark] .ap-seg .ap-on { background:#36425d; }
+.ap.apb[data-theme=dark] .ap-input>.ap-i { color:var(--apb-icon); }
+.ap.apb[data-theme=dark] .ap-input>span { color:var(--apb-hint); }
+.ap.apb[data-theme=dark] .ap-eye { color:var(--ap-sub); }
+.ap.apb[data-theme=dark] .ap-link { text-decoration-color:#ffffff52; }
+.ap.apb[data-theme=dark] .ap-cta { box-shadow:inset 0 1px 0 #ffffff80,0 6px 18px #ffbe0024; }

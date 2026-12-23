@@ -58,11 +58,11 @@ const RENDER = {
   gummySignIn: '/auth-art/gummy-signin-v1.webp', gummyRing: '/auth-art/gummy-ring-v1.webp', gummyUser: '/auth-art/gummy-user-v1.webp', gummyHeart: '/auth-art/gummy-heart-v1.webp', gummyCloud: '/auth-art/gummy-cloud-v1.webp', gummyDownload: '/auth-art/gummy-download-v1.webp',
 } as const;
 
-/* ---- Phần dùng chung ---- */
+/* ---- Phần dùng chung. Những phần có export dùng cả cho kho nền trong auth-backdrops.tsx. ---- */
 function Page({ id, account, children }: { id: string; account?: boolean; children: ReactNode }) {
   return <section className={cx('ap', 'ap' + id, account ? 'is-account' : 'is-signin')} aria-label={account ? 'Trang Tài khoản' : 'Trang Đăng nhập'}>{children}</section>;
 }
-function Icon({ of: Glyph, size = 20, stroke = 2 }: { of: LucideIcon; size?: number; stroke?: number }) {
+export function Icon({ of: Glyph, size = 20, stroke = 2 }: { of: LucideIcon; size?: number; stroke?: number }) {
   return <Glyph className="ap-i" size={size} strokeWidth={stroke} aria-hidden="true"/>;
 }
 function Art({ src, className, style }: { src: string; className?: string; style?: CSSProperties }) {
@@ -78,13 +78,13 @@ function Top({ title = 'Tôi Tự Lập', onBack }: { title?: string; onBack: ()
 const HELLO = 'Chào mừng bạn trở lại';
 const Hello = () => <h1>{HELLO}</h1>;
 const Hello2 = () => <h1>Chào mừng<br/>bạn trở lại</h1>;
-const Submit = ({ data }: SignInProps) => <button type="button" className="ap-cta" onClick={data.onSubmit}>Đăng nhập</button>;
+export const Submit = ({ data }: SignInProps) => <button type="button" className="ap-cta" onClick={data.onSubmit}>Đăng nhập</button>;
 const Forgot = ({ data }: SignInProps) => <button type="button" className="ap-link" onClick={data.onForgot}>Quên mật khẩu?</button>;
 const PhoneLink = ({ data }: SignInProps) => <button type="button" className="ap-link" onClick={data.onPhone}>Dùng số điện thoại</button>;
-const EyeButton = () => <button type="button" className="ap-eye" aria-label="Hiện mật khẩu"><Icon of={Eye}/></button>;
-const Google = ({ data }: SignInProps) => <button type="button" className="ap-google" onClick={data.onGoogle}><GoogleMark/>Tiếp tục với Google</button>;
+export const EyeButton = () => <button type="button" className="ap-eye" aria-label="Hiện mật khẩu"><Icon of={Eye}/></button>;
+export const Google = ({ data }: SignInProps) => <button type="button" className="ap-google" onClick={data.onGoogle}><GoogleMark/>Tiếp tục với Google</button>;
 const SignUp = ({ data }: SignInProps) => <p className="ap-signup">Chưa có tài khoản?<button type="button" onClick={data.onRegister}>Đăng ký</button></p>;
-const Guest = ({ data }: SignInProps) => <div className="ap-guest"><button type="button" onClick={data.onGuest}>Khám phá trước, đăng nhập sau<Icon of={ChevronRight} size={17}/></button><small>Dữ liệu xem thử chỉ lưu trên trình duyệt này.</small></div>;
+export const Guest = ({ data }: SignInProps) => <div className="ap-guest"><button type="button" onClick={data.onGuest}>Khám phá trước, đăng nhập sau<Icon of={ChevronRight} size={17}/></button><small>Dữ liệu xem thử chỉ lưu trên trình duyệt này.</small></div>;
 /** Hai cách đăng nhập còn lại, cạnh nhau dưới nút Đăng nhập. */
 const Duo = ({ data, className = 'ap-duo' }: SignInProps & { className?: string }) => <div className={className}>
   <button type="button" onClick={data.onGoogle}><GoogleMark/>Google</button><button type="button" onClick={data.onPhone}><Icon of={Smartphone} size={19}/>Số điện thoại</button></div>;
@@ -92,11 +92,10 @@ const Duo = ({ data, className = 'ap-duo' }: SignInProps & { className?: string 
 const Group = () => <div className="ap-group"><div><Icon of={Mail}/><span>Email của bạn</span></div><div><Icon of={LockKeyhole}/><span>Mật khẩu</span><EyeButton/></div></div>;
 const ForgotRight = ({ data }: SignInProps) => <div className="ap-ends"><span/><Forgot data={data}/></div>;
 const Tabs = ({ data }: SignInProps) => <div className="ap-seg" role="group" aria-label="Chọn đăng nhập hoặc đăng ký"><button type="button" className="ap-on" aria-pressed="true">Đăng nhập</button><button type="button" aria-pressed="false" onClick={data.onRegister}>Đăng ký</button></div>;
-const Methods = ({ data }: SignInProps) => <div className="ap-seg" role="group" aria-label="Phương thức đăng nhập"><button type="button" className="ap-on" aria-pressed="true" onClick={data.onEmail}><Icon of={Mail} size={18}/>Email</button><button type="button" aria-pressed="false" onClick={data.onPhone}><Icon of={Smartphone} size={18}/>Số điện thoại</button></div>;
-const Fields = ({ data }: SignInProps) => <>
-  <div className="ap-field"><div className="ap-field-head"><span>Email</span></div><div className="ap-input"><Icon of={Mail} size={19}/><span>ban@example.com</span></div></div>
-  <div className="ap-field"><div className="ap-field-head"><span>Mật khẩu</span><Forgot data={data}/></div><div className="ap-input"><Icon of={LockKeyhole} size={19}/><span>Nhập mật khẩu</span><EyeButton/></div></div>
-</>;
+export const Methods = ({ data }: SignInProps) => <div className="ap-seg" role="group" aria-label="Phương thức đăng nhập"><button type="button" className="ap-on" aria-pressed="true" onClick={data.onEmail}><Icon of={Mail} size={18}/>Email</button><button type="button" aria-pressed="false" onClick={data.onPhone}><Icon of={Smartphone} size={18}/>Số điện thoại</button></div>;
+/** Một ô nhập, chỉ là hình vẽ. */
+export const Field = ({ icon, label, hint, side, end }: { icon: LucideIcon; label: string; hint: string; side?: ReactNode; end?: ReactNode }) => <div className="ap-field"><div className="ap-field-head"><span>{label}</span>{side}</div><div className="ap-input"><Icon of={icon} size={19}/><span>{hint}</span>{end}</div></div>;
+export const Fields = ({ data }: SignInProps) => <><Field icon={Mail} label="Email" hint="ban@example.com"/><Field icon={LockKeyhole} label="Mật khẩu" hint="Nhập mật khẩu" side={<Forgot data={data}/>} end={<EyeButton/>}/></>;
 
 type RowProps = { icon: LucideIcon; tile?: string; title: string; sub?: string; end?: ReactNode; red?: boolean; onClick?: () => void; lead?: ReactNode };
 function Row({ icon, tile, title, sub, end, red, onClick, lead }: RowProps) {
