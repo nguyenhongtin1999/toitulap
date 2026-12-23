@@ -5,7 +5,7 @@
 // Mỗi nền là một tệp SVG phẳng rộng 414, cao 380 điểm: 66 điểm trên cùng dành cho phần tai thỏ, bên dưới là đầu trang cao 314 điểm, tâm thẻ chìa khoá ở (318, 120).
 // Khi dùng một nền cho app:
 // 1. Đặt tệp vào nền của .brand-hero, neo right bottom/414px 380px; màn hình rộng hơn thì phóng theo bề ngang. Giao diện tối nhân thêm màu dusk.
-// 2. Bóng của thẻ chìa khoá đổi sang màu shadow, đậm gấp shade lần mức thường (mức thường là .3, xem shade trong lib/key-tag-3d.mjs).
+// 2. Bóng của thẻ chìa khoá đổi sang màu shadow, đậm gấp shade lần mức thường (mức thường là .3). Màu và độ đậm đặt bằng --key-shadow trên .key-stage.
 // 3. Nền có ink là white thì tiêu đề, tiêu đề phụ, logo và nhãn của thẻ chưa chọn chuyển sang màu trắng.
 // 4. Xem lại trên máy hẹp hơn 414 điểm để hình không chạm chữ. Riêng 658 từng chạy trên app, bản đã chỉnh cho máy hẹp nằm ở commit 2ad17afb.
 import type { CSSProperties } from 'react';

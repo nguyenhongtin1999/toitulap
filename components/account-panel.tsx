@@ -120,7 +120,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   const notice=<>{error&&<p className="account-inline-error" role="alert"><Info size={18}/>{error}</p>}{message&&<p className="account-success" role="status"><Check size={18}/>{message}</p>}</>;
   const spinner=busy&&<LoaderCircle className="auth-spinner" size={19}/>;
   const topbar=(title:ReactNode)=><nav className="auth-topbar" aria-label="Điều hướng tài khoản"><button type="button" aria-label="Quay lại ứng dụng" disabled={busy} onClick={a.closeAccount}><ArrowLeft size={21}/></button><span>{title}</span></nav>;
-  return <section ref={root} tabIndex={-1} className="account-panel auth-page" role="dialog" aria-modal="true" aria-labelledby="account-title" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onKeyDown={event=>{
+  return <section ref={root} tabIndex={-1} className={`account-panel auth-page${a.isMember?' is-member':''}`} role="dialog" aria-modal="true" aria-labelledby="account-title" onPointerDown={event=>event.stopPropagation()} onPointerUp={event=>event.stopPropagation()} onKeyDown={event=>{
     if(event.key==='Escape'&&!busy){event.stopPropagation();a.closeAccount();}
     if(event.key==='Tab'){
       const items=[...(root.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),summary,iframe')||[])].filter(item=>item.offsetParent!==null);

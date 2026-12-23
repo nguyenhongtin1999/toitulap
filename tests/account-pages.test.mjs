@@ -1,4 +1,4 @@
-// Trang Đăng nhập (mẫu 377 Vàng thương hiệu) và trang Tài khoản (mẫu 734 Nắng tan vào trang): dựng thật từng bước rồi kiểm tra chữ, nút, màu và kiểu.
+// Trang Đăng nhập (mẫu 377 Vàng thương hiệu) và trang Tài khoản (mẫu 734 Nắng tan vào trang), giao diện tối theo mẫu 764 Trời sao: dựng thật từng bước rồi kiểm tra chữ, nút, màu và kiểu.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -93,6 +93,7 @@ test('app Android chưa có Google, mất kết nối và dịch vụ chưa mở
 
 test('trang Tài khoản theo mẫu 734: ảnh tròn giữa vòng nắng; ba dòng và ô thông tin giữ kiểu của mẫu 389', () => {
   const html = show(member({ role: 'admin' }, { appearance: { avatar: 'data:image/webp;base64,AAAA' } })), words = text(html);
+  assert.match(html, /<section[^>]*class="account-panel auth-page is-member" role="dialog"/);
   assert.match(html, /<header class="brand-hero is-member">.*?<\/header><div class="account-surface is-member"><div class="member-photo"><img[^>]*alt="Ảnh đại diện của tôi"/s);
   for (const label of ['Tài khoản', 'Trần Bảo Ngọc', 'Admin', 'Đã đồng bộ', 'Hồ sơ cá nhân', 'Nội dung đã lưu', 'Dữ liệu của tôi', 'Quản lý và xuất dữ liệu', 'Đăng nhập bằng', 'Google', 'Tham gia', '21/10/2026', 'Tải bản dự phòng', 'Đăng xuất', 'Hồ sơ và dữ liệu riêng theo tài khoản']) assert.ok(words.includes(label), label);
   assert.match(html, /<h1 id="account-title" class="member-name">Trần Bảo Ngọc<\/h1>/);
@@ -115,6 +116,8 @@ test('trang Tài khoản theo mẫu 734: ảnh tròn giữa vòng nắng; ba dò
 const rule = selector => { const found = []; sheet.walkRules(node => { if (node.parent.type === 'root' && node.selector === selector) found.push(node); }); assert.equal(found.length, 1, selector); return Object.fromEntries(found[0].nodes.filter(node => node.type === 'decl').map(node => [node.prop, node.value])); };
 const DARK = ':is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) ';
 const light = hex => { const value = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255).map(part => part <= .04045 ? part / 12.92 : ((part + .055) / 1.055) ** 2.4); return .2126 * value[0] + .7152 * value[1] + .0722 * value[2]; };
+/** Màu nhìn thấy khi đặt một màu trong suốt lên nền. */
+const over = (hex, base) => { const [top, under] = [full(hex), full(base)], share = top.length > 7 ? parseInt(top.slice(7), 16) / 255 : 1; return '#' + [1, 3, 5].map(at => Math.round(parseInt(top.slice(at, at + 2), 16) * share + parseInt(under.slice(at, at + 2), 16) * (1 - share)).toString(16).padStart(2, '0')).join(''); };
 const full = hex => hex.length === 4 ? '#' + [...hex.slice(1)].map(digit => digit + digit).join('') : hex;
 const ratio = (a, b) => { const [x, y] = [light(full(a)), light(full(b))]; return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 
@@ -127,18 +130,18 @@ test('nút chính màu vàng, không còn màu xanh; chữ đọc rõ ở giao d
     for (const [ink, paper] of [['--ap-ink', '--ap-page'], ['--ap-sub', '--ap-page'], ['--ap-sub', '--ap-field'], ['--ap-sub', '--ap-seg'], ['--ap-hint', '--ap-field'], ['--ap-red', '--ap-raise'], ['--ap-ink', '--ap-seg-on']]) assert.ok(ratio(token[ink], token[paper]) >= 4.5, `${name}: ${ink} trên ${paper} = ${ratio(token[ink], token[paper]).toFixed(2)}`);
     assert.ok(ratio(token['--ap-focus'], token['--ap-page']) >= 3, name + ': viền khi chọn');
   }
-  // Đầu trang là nền vàng sáng ở cả hai giao diện nên tiêu đề và viền chọn nút quay lại luôn đậm. Hai trang dùng chung các vòng nắng của mẫu 614.
-  const hero = rule('.brand-hero'), night = rule(DARK + '.brand-hero'), rings = token => Object.entries(token).filter(([name]) => /^--sun-\d$/.test(name)).map(([, value]) => value), suns = [...rings(hero), ...rings(night)];
+  // Hai trang dùng chung các vòng nắng của mẫu 614: ban ngày là nền vàng, chữ đậm; giao diện tối là trời đêm, chữ sáng.
+  const hero = rule('.brand-hero'), night = rule(DARK + '.brand-hero'), rings = token => Object.entries(token).filter(([name]) => /^--sun-\d$/.test(name)).map(([, value]) => value);
   assert.deepEqual(rings(hero), ['#fff9df', '#ffefa6', '#ffe678', '#ffde52', '#ffd73a', '#ffd12a', '#ffcb1c', '#ffc50f', '#ffc008']); assert.equal(rings(night).length, 9); assert.equal(rule('.brand-hero.is-member').background, undefined);
   for (const ring of [rings(hero), rings(night)]) for (let i = 1; i < ring.length; i++) assert.ok(light(ring[i]) < light(ring[i - 1]), 'càng gần thẻ càng sáng');
-  for (const yellow of suns) { assert.ok(ratio(hero['--ap-ink'], yellow) >= 7, yellow); assert.ok(ratio(hero['--ap-focus'], yellow) >= 4.5, yellow); }
+  for (const token of [hero, night]) for (const sun of rings(token)) { assert.ok(ratio(token['--ap-ink'], sun) >= 7, sun); assert.ok(ratio(token['--ap-focus'], sun) >= 4.5, sun); }
   // Tiêu đề phụ, tên và lời dẫn của thẻ chưa chọn nằm trên các vòng nắng; thẻ đang chọn nằm trên tấm trắng.
-  for (const selector of ['.hero-note', '.auth-tabs button']) for (const yellow of suns) assert.ok(ratio(rule(selector).color, yellow) >= 4.5, `${selector} trên ${yellow}`);
-  assert.equal(rule('.auth-tabs small').color, undefined); assert.equal(rule('.auth-tabs button[aria-pressed=true]').color, 'var(--ap-ink)'); assert.equal(rule('.auth-tabs button[aria-pressed=true] small').color, 'var(--ap-sub)');
-  // Ô biểu tượng: bên đang chọn tô vàng đúng họ màu nút của app, bên kia nền trắng hoặc kem; nét biểu tượng luôn rõ.
+  for (const selector of ['.hero-note', '.auth-tabs button']) for (const [theme, token] of [['', hero], [DARK, night]]) for (const sun of rings(token)) assert.ok(ratio(rule(theme + selector).color, theme ? over('#ffd98a2b', sun) : sun) >= 4.5, `${theme}${selector} trên ${sun}`);
+  assert.equal(rule('.auth-tabs small').color, undefined); for (const theme of ['', DARK]) assert.equal(rule(theme + '.auth-tabs button[aria-pressed=true]').color, 'var(--ap-ink)'); assert.equal(rule('.auth-tabs button[aria-pressed=true] small').color, 'var(--ap-sub)');
+  // Ô biểu tượng: bên đang chọn tô vàng đúng họ màu nút của app, bên kia nền trắng hoặc kính mờ; nét biểu tượng luôn rõ.
   for (const theme of ['', DARK]) {
     const off = rule(theme + '.auth-tabs button>span'), on = rule(theme + '.auth-tabs button[aria-pressed=true]>span'), gold = rule(theme + '.auth-tabs button>span::before').background;
-    assert.match(gold, /^linear-gradient\(180deg,#ff[de][0-9a-f]{3},#ffc[0-9a-f]{3}\)$/); assert.ok(ratio(off.color, off.background) >= 4.5, theme + 'ô bên kia');
+    assert.match(gold, /^linear-gradient\(180deg,#ff[de][0-9a-f]{3},#ffc[0-9a-f]{3}\)$/); for (const sun of rings(theme ? night : hero)) assert.ok(ratio(off.color, over(off.background, sun)) >= 4.5, theme + 'ô bên kia');
     for (const yellow of [on.background, ...gold.match(/#[0-9a-f]{6}/g)]) assert.ok(ratio(on.color, yellow) >= 7, theme + 'ô đang chọn trên ' + yellow);
   }
   assert.equal(rule('.auth-tabs button>span::before').opacity, '0'); assert.equal(rule('.auth-tabs button[aria-pressed=true]>span::before').opacity, '1');
@@ -186,17 +189,33 @@ test('trang Tài khoản mẫu 734: vòng nắng cùng tâm với ảnh đại d
   const edges = [...rule('.brand-hero').background.matchAll(/calc\((\d+)px\*var\(--sun-k\)\)/g)].map(found => found[1] * hero['--sun-k']), line = value => num(value['font-size']) * num(value['line-height'] || rule('.auth-page')['line-height']);
   const name = rule('.member-name'), contact = rule('.member-contact'), top = middle + num(page.padding) + num(name['margin-top']), under = top + line(name) + num(contact['margin-top']), rows = under + line(contact) + 12 + 28 + 18;
   for (const theme of ['', DARK]) {
-    const tokens = { ...rule('.auth-page'), ...(theme && rule(DARK + '.auth-page')) }, suns = { ...rule('.brand-hero'), ...(theme && rule(DARK + '.brand-hero')) };
+    const tokens = { ...rule('.auth-page'), ...(theme && rule(DARK + '.auth-page')), ...(theme && rule(DARK + '.auth-page.is-member')) }, suns = { ...rule('.brand-hero'), ...(theme && rule(DARK + '.brand-hero')) };
     const stops = [...rule(theme + '.brand-hero.is-member::before').background.split('linear-gradient(180deg,')[1].matchAll(/(#[0-9a-f]+) calc\(100% - (\d+)px\)/g)].map(found => ({ at: height - found[2], color: parts(found[1]) })), last = stops.at(-1);
     assert.equal(stops[0].color[3], 0); assert.deepEqual(last.color, parts(tokens['--ap-page'])); assert.ok(last.at <= rows, `tan hết ở ${last.at}, ba dòng bắt đầu ở ${rows}`);
     for (let i = 1; i < stops.length; i++) assert.ok(stops[i].at > stops[i - 1].at && stops[i].color[3] > stops[i - 1].color[3], 'nhạt dần đều');
     const paint = (x, y) => {
-      const sun = parts(suns['--sun-' + edges.filter(edge => edge < Math.hypot(x, y - middle)).length]), next = stops.findIndex(stop => stop.at > y); if (next < 0) return tokens['--ap-page']; if (!next) return suns['--sun-0'];
+      const ring = suns['--sun-' + edges.filter(edge => edge < Math.hypot(x, y - middle)).length], sun = parts(theme ? over('#ffd98a26', ring) : ring), next = stops.findIndex(stop => stop.at > y); if (next < 0) return tokens['--ap-page']; if (!next) return suns['--sun-0'];
       const [a, b] = [stops[next - 1], stops[next]], part = (y - a.at) / (b.at - a.at), [p, q] = [a.color[3] / 255 * (1 - part), b.color[3] / 255 * part];
       return '#' + [0, 1, 2].map(i => Math.round(a.color[i] * p + b.color[i] * q + sun[i] * (1 - p - q)).toString(16).padStart(2, '0')).join('');
     };
     for (const [token, from, to] of [['--ap-ink', top, top + line(name)], ['--ap-sub', under, under + line(contact)]]) for (let y = from; y <= to; y += 2) for (let x = 0; x <= 200; x += 8) { const paper = paint(x, y); assert.ok(ratio(tokens[token], paper) >= 4.5, `${theme ? 'tối' : 'sáng'} ${token} tại ${x}, ${y.toFixed(0)} trên ${paper}: ${ratio(tokens[token], paper).toFixed(2)}`); }
   }
+});
+
+test('giao diện tối theo mẫu 764: trời sao vẽ sẵn trong tệp kiểu, không ngôi nào nằm sau chữ hay nút; vòng sáng tan vào nền trang; ba ô biểu tượng tô màu tươi', () => {
+  const sky = selector => { const { background } = rule(DARK + selector), art = decodeURIComponent(background.match(/^url\("data:image\/svg\+xml,([^"]+)"\) 50% calc\(var\(--sun-y\) - (\d+)px\) no-repeat,radial-gradient\(circle at var\(--sun-x\) var\(--sun-y\),#ffd98a/)[1]); assert.match(art, /^<svg [^>]*width='414' height='340'>.*<\/svg>$/); assert.ok(background.length < 2600, 'gọn nhẹ'); return [...art.matchAll(/(?:M|translate\()([\d.]+) ([\d.]+)(?:h\.01|\))/g)].map(found => [+found[1], +found[2]]); };
+  // Chỗ có chữ và nút trên khung 414 điểm: trái, trên, phải, dưới. Nút quay lại và ảnh đại diện là hình tròn.
+  const back = [40, 36, 22], clear = (stars, boxes, rounds) => { assert.ok(stars.length > 36, stars.length + ' ngôi'); for (const [x, y] of stars) { for (const [left, top, right, bottom] of boxes) assert.ok(x < left || x > right || y < top || y > bottom, `sao ${x}, ${y}`); for (const [cx, cy, r] of rounds) assert.ok(Math.hypot(x - cx, y - cy) > r + 1, `sao ${x}, ${y}`); } };
+  clear(sky('.brand-hero::after'), [[167, 24, 247, 48], [20, 82, 222, 206], [0, 222, 414, 340]], [back]); clear(sky('.brand-hero.is-member::after'), [[160, 24, 254, 48], [81, 190, 333, 312]], [back, [207, 126, 58]]);
+  // Nền trang Tài khoản trùng với màu ngoài cùng của vòng sáng, sẫm hơn tấm nền của trang Đăng nhập.
+  const page = rule(DARK + '.auth-page.is-member')['--ap-page']; assert.equal(page, rule(DARK + '.brand-hero')['--sun-8']); assert.ok(light(page) < light(rule(DARK + '.auth-page')['--ap-page']));
+  // Lớp sao không che nút: nằm dưới tiêu đề và chỉ có ở giao diện tối.
+  sheet.walkRules(node => { if (/brand-hero(?:\.is-member)?::after/.test(node.selector)) assert.ok(node.selector.startsWith(DARK)); }); assert.equal(rule(DARK + '.brand-hero.is-member::before')['z-index'], '1'); assert.ok(+rule('.auth-topbar')['z-index'] > 1);
+  // Ba ô biểu tượng: nét đủ rõ trên cả đoạn màu nằm sau nó, sáng hơn hẳn nền của ba dòng.
+  const raise = rule(DARK + '.auth-page')['--ap-raise']; for (const [tone, ink] of [['is-sun', '#2f2403'], ['is-pink', '#fff'], ['is-sky', '#fff']]) { const { background, color } = rule(DARK + '.account-settings-group .' + tone), [top, bottom] = background.match(/^linear-gradient\(180deg,(#[0-9a-f]{6}),(#[0-9a-f]{6})\)$/).slice(1); assert.equal(color, ink); for (const share of ['40', '80', 'c0']) assert.ok(ratio(color, over(bottom + share, top)) >= 3, tone); assert.ok(ratio(top, raise) >= 5 && ratio(bottom, raise) >= 3, tone); }
+  // Bóng của thẻ chìa khoá màu đen, đậm hơn; ảnh dự phòng cũng có bản bóng đen, cùng cỡ với bản ban ngày.
+  assert.equal(rule(DARK + '.key-stage')['--key-shadow'], '0 0 0 .57'); assert.equal(rule('.key-stage')['--key-shadow'], undefined); assert.match(read('components/key-tag.tsx'), /getPropertyValue\('--key-shadow'\)/); assert.match(read('components/key-tag.tsx'), /new MutationObserver\(\(\) => fit\.current\(\)\).*attributeFilter: \['data-theme'\]/s);
+  const file = rule(DARK + '.key-art').content.match(/^url\("(\/account-art\/key-tag-night-v1\.webp)"\)$/)[1], [art, day] = [file, '/account-art/key-tag-v5.webp'].map(name => readFileSync(new URL('../public' + name, import.meta.url))); assert.ok(art.length < 60 * 1024); assert.equal(art.toString('latin1', 24, 30), day.toString('latin1', 24, 30));
 });
 
 test('thẻ chìa khoá nằm trên cùng nhưng chỉ thẻ và chìa nhận ngón tay; bật Giảm chuyển động thì ảnh dự phòng đứng yên', () => {

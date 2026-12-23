@@ -39,10 +39,12 @@
 .ap.aab[data-tall] .aab-me h1 { margin-top:17px; }
 
 /* Giao diện tối: hình nhân thêm một màu cho dịu, chữ trên hình giữ nguyên. */
-.ap.aab[data-theme=dark] { --ap-ink:#f1f4fb; --ap-sub:#b2bccf; --ap-line:#323d55; --aab-page:#171e2e; --aab-raise:#1f283a; --aab-icon:#98a5bc; --aab-red:#ffa0a6;
-  --aab-gold:#4a3b0f; --aab-gold-ink:#ffe08a; --aab-pink:#4c2239; --aab-pink-ink:#ffb8d6; --aab-sky:#1f3b68; --aab-sky-ink:#b9d4ff; --aab-chip:#4a3b0f; --aab-chip-ink:#ffe08a; --aab-ok:#1d4a34; --aab-ok-ink:#a6edc3;
-  --aab-facts:#2d2917; --aab-facts-line:#5b4d1f; --aab-facts-ink:#d9cb94; color-scheme:dark; }
+.ap.aab[data-theme=dark] { --ap-ink:#f3f5fb; --ap-sub:#aab5d1; --ap-line:#273253; --aab-page:#131a31; --aab-raise:#1b2442; --aab-icon:#919ec0; --aab-red:#ff9da3;
+  --aab-gold:linear-gradient(180deg,#ffe46a,#ffcb14); --aab-gold-ink:#2f2403; --aab-pink:linear-gradient(180deg,#f86eaa,#d9377d); --aab-pink-ink:#fff; --aab-sky:linear-gradient(180deg,#659fff,#3069e4); --aab-sky-ink:#fff; --aab-chip:#362d10; --aab-chip-ink:#ffdf85; --aab-ok:#143526; --aab-ok-ink:#93e2b6;
+  --aab-facts:#192138; --aab-facts-line:#303c60; --aab-facts-ink:#bcc7e2; color-scheme:dark; }
 .ap.aab[data-theme=dark] .aab-hero { background-blend-mode:multiply,normal; }
+.ap.aab[data-theme=dark] .ap-tile { box-shadow:inset 0 1px 0 #ffffff4d; }
+.ap.aab[data-theme=dark] .aab-facts { box-shadow:inset 0 0 0 1px var(--aab-facts-line); }
 .ap.aab[data-theme=dark] .ap-chip-admin { background:#ffd51e; color:#241b00; }
 .ap.aab[data-theme=dark] .aab-tail { stroke:#674d7b; }
 /* Nền đậm: chữ trên hình màu trắng, hai nhãn nền sáng ở cả hai giao diện. Để sau giao diện tối vì hai bộ chọn mạnh bằng nhau. */

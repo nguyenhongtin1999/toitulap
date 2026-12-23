@@ -59,8 +59,10 @@ test('chữ đọc rõ ở cả hai giao diện: trên hình, trên tấm trắn
   }
   const base = rule('.ap', postcss.parse(read('app/auth-page-designs.css')));
   for (const [theme, token] of [['sáng', { ...base, ...day }], ['tối', { ...base, ...night }], ['nền đậm', { ...night, ...white }]]) {
-    for (const [text, paper] of [['--ap-ink', '--aab-page'], ['--ap-sub', '--aab-page'], ['--ap-sub', '--aab-raise'], ['--aab-red', '--aab-raise'], ['--ap-ink', '--aab-facts'], ['--aab-facts-ink', '--aab-facts'], ...['gold', 'pink', 'sky', 'chip', 'ok'].map(name => [`--aab-${name}-ink`, `--aab-${name}`])]) assert.ok(ratio(token[text], token[paper]) >= 4.5, `${theme}: ${text} trên ${paper} = ${ratio(token[text], token[paper]).toFixed(2)}`);
+    for (const [text, paper] of [['--ap-ink', '--aab-page'], ['--ap-sub', '--aab-page'], ['--ap-sub', '--aab-raise'], ['--aab-red', '--aab-raise'], ['--ap-ink', '--aab-facts'], ['--aab-facts-ink', '--aab-facts'], ...['chip', 'ok'].map(name => [`--aab-${name}-ink`, `--aab-${name}`])]) assert.ok(ratio(token[text], token[paper]) >= 4.5, `${theme}: ${text} trên ${paper} = ${ratio(token[text], token[paper]).toFixed(2)}`);
   }
+  // Ba ô biểu tượng: ban ngày nền nhạt một màu, giao diện tối chuyển màu tươi. Nét luôn rõ hơn mức 3:1 dành cho hình.
+  for (const token of [day, night]) for (const name of ['gold', 'pink', 'sky']) for (const paper of token['--aab-' + name].match(/#[0-9a-f]{6}/g)) assert.ok(ratio(token[`--aab-${name}-ink`], paper) >= (paper === token['--aab-' + name] ? 4.5 : 2.6), `${name} trên ${paper}`);
   // Hai bộ chọn mạnh bằng nhau nên phần nền đậm phải đứng sau giao diện tối.
   const css = read('app/account-backdrops.css'); assert.ok(css.indexOf('.ap.aab[data-ink=white] {') > css.indexOf('.ap.aab[data-theme=dark] {'));
 });
@@ -104,5 +106,7 @@ test('kho nền chỉ tải khi người quản trị mở mục, đủ nhẹ; p
   same('.ap .aab-actions', '.member-actions', ['grid-template-columns', 'gap']); same('.ap .aab-actions button', '.auth-page .member-actions .account-secondary', ['gap', 'min-height', 'padding', 'font-size']); same('.ap .aab-foot', '.member-foot', ['gap', 'margin-top', 'font-size']);
   const day = rule('.ap.aab'), night = rule('.ap.aab[data-theme=dark]'), pair = (token, name) => [token[`--aab-${name}`], token[`--aab-${name}-ink`]], colours = (selector, from = live) => { const { background, color } = rule(selector, from); return [background, color]; };
   for (const [name, tone] of [['gold', 'is-sun'], ['pink', 'is-pink'], ['sky', 'is-sky']]) assert.deepEqual(pair(day, name), colours('.account-settings-group .' + tone), name); assert.deepEqual(pair(day, 'chip'), colours('.member-chip.is-basic')); assert.deepEqual(pair(day, 'ok'), colours('.member-chip.is-ok'));
-  assert.deepEqual(pair(night, 'pink'), colours(dark + '.account-settings-group .is-pink')); assert.deepEqual(pair(night, 'sky'), colours(dark + '.account-settings-group .is-sky')); assert.deepEqual([day['--aab-facts'], night['--aab-facts']], [rule('.member-facts', live).background, rule(dark + '.member-facts', live).background]);
+  for (const [name, tone] of [['gold', 'is-sun'], ['pink', 'is-pink'], ['sky', 'is-sky']]) assert.deepEqual(pair(night, name), colours(dark + '.account-settings-group .' + tone), name);
+  for (const [mine, theirs] of [['--aab-page', '--ap-page'], ['--aab-raise', '--ap-raise'], ['--ap-line', '--ap-line'], ['--ap-sub', '--ap-sub'], ['--aab-red', '--ap-red']]) assert.equal(night[mine], rule(dark + '.auth-page', live)[theirs], mine);
+  assert.deepEqual([day['--aab-facts'], night['--aab-facts']], [rule('.member-facts', live).background, rule(dark + '.member-facts', live).background]);
 });

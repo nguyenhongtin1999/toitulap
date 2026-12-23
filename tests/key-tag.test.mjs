@@ -95,7 +95,9 @@ test('bộ vẽ: không cần thư viện 3D, mỗi khung hình chỉ năm lện
     drawing.resize({ w: 414, h: 330, x: 325, y: 50, ratio: 3, sheet: { x: 0, y: 274, w: 414, r: 28 }, tab: { x: 207, y: 218, w: 207, r: 28 } }); assert.deepEqual([canvas.width, canvas.height], [1242, 990]); drawing.draw(pose); assert.deepEqual([calls.drawElements, calls.drawArrays], [2, 3]);
     assert.equal(sent.panel[1].length, 96); assert.equal(sent.tint[1].length, 21); assert.equal(sent.rough[1].length, 7); assert.equal(sent.body[2].length, 64); assert.ok(Object.values(sent).every(args => args.slice(1).flat().every(value => typeof value === 'boolean' || typeof value !== 'number' || Number.isFinite(value))));
     assert.deepEqual([sent.sheet.slice(1), sent.tab.slice(1)], [[0, 274, 414, 28], [207, 218, 207, 28]], 'bóng dừng ở mép tấm trắng và mép thẻ đang chọn');
+    // Bóng nâu vàng trên nền vàng; giao diện tối gửi màu đen đậm hơn. Đổi màu không làm ô vẽ dựng lại gì.
+    assert.deepEqual(sent.shadow.slice(1), [.66, .42, .06, .3]); const painted = calls.texImage2D; drawing.resize({ w: 414, h: 330, x: 325, y: 50, ratio: 3, shadow: [0, 0, 0, .57] }); drawing.draw(pose); assert.deepEqual(sent.shadow.slice(1), [0, 0, 0, .57]); assert.equal(calls.texImage2D, painted);
     const before = { ...calls }; drawing.print('Minh An'); drawing.draw(pose); assert.equal(calls.texImage2D, before.texImage2D + 1, 'chỉ gửi lại mặt trước'); assert.equal(calls.linkProgram, 4); assert.equal(calls.bufferData, 3); assert.equal(calls.getProgramParameter, 4);
-    drawing.dispose(); drawing.dispose(); drawing.draw(pose); assert.equal(calls.drawElements, 4); assert.deepEqual(new Set(gone), new Set(made)); assert.equal(gone.length, made.length);
+    drawing.dispose(); drawing.dispose(); drawing.draw(pose); assert.equal(calls.drawElements, 6); assert.deepEqual(new Set(gone), new Set(made)); assert.equal(gone.length, made.length);
   } finally { globalThis.document = previous; }
 });

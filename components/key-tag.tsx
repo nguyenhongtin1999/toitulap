@@ -43,9 +43,10 @@ export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' 
     const measure = () => {
       if (!drawing || !hook.current) return; const area = box.getBoundingClientRect(), ring = hook.current.getBoundingClientRect(), page = box.parentElement?.nextElementSibling, rect = page?.getBoundingClientRect(), tabs = page?.querySelector('.auth-tabs'), row = tabs?.getBoundingClientRect();
       if (area.width < 1 || area.height < 1) return;
-      scale.current = Number(getComputedStyle(box).getPropertyValue('--key-scale')) || 1; spot = { x: ring.left - area.left, y: ring.top - area.top };
+      const look = getComputedStyle(box), shadow = look.getPropertyValue('--key-shadow').trim().split(/\s+/).map(Number);
+      scale.current = Number(look.getPropertyValue('--key-scale')) || 1; spot = { x: ring.left - area.left, y: ring.top - area.top };
       drawing.resize({ w: area.width, h: area.height, ...spot, scale: scale.current, ratio: Math.max(2, Math.min(3, window.devicePixelRatio || 1)), sheet: page && rect ? { x: rect.left - area.left, y: rect.top - area.top, w: rect.width, r: 28 } : undefined,
-        tab: tabs && row ? { x: row.left - area.left + (tabs.classList.contains('is-register') ? row.width / 2 : 0), y: row.top - area.top, w: row.width / 2, r: 28 } : undefined });
+        tab: tabs && row ? { x: row.left - area.left + (tabs.classList.contains('is-register') ? row.width / 2 : 0), y: row.top - area.top, w: row.width / 2, r: 28 } : undefined, shadow: shadow.length === 4 && shadow.every(Number.isFinite) ? shadow : undefined });
     };
     const paint = () => {
       if (!drawing) return; const pose = mover.pose(); drawing.draw(pose);
@@ -71,9 +72,11 @@ export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' 
     const watcher = new IntersectionObserver(entries => { seen = !!entries.at(-1)?.isIntersecting; visible(); }); watcher.observe(box);
     fit.current = () => { measure(); if (awake()) paint(); };
     const sizes = new ResizeObserver(() => fit.current()); sizes.observe(box); if (box.parentElement) sizes.observe(box.parentElement);
+    // Đổi giao diện sáng, tối khi trang đang mở thì bóng của thẻ đổi màu theo.
+    const themes = new MutationObserver(() => fit.current()); for (const node of [document.documentElement, box.closest('.iphone-shell')]) if (node) themes.observe(node, { attributeFilter: ['data-theme'] });
     const lost = (event: Event) => { event.preventDefault(); giveUp(); }, restored = () => { if (!closed) setAttempt(count => count + 1); };
     document.addEventListener('visibilitychange', visible); sheet.addEventListener('webglcontextlost', lost); sheet.addEventListener('webglcontextrestored', restored);
-    return () => { closed = true; cancelAnimationFrame(opening); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; fit.current = () => {}; print.current = () => {};
+    return () => { closed = true; cancelAnimationFrame(opening); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); themes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; fit.current = () => {}; print.current = () => {};
       // Đã rời trang thì trả luôn bộ nhớ đồ hoạ, vì iPhone chỉ cho mở vài ô 3D cùng lúc.
       if (!sheet.isConnected) context?.getExtension('WEBGL_lose_context')?.loseContext(); };
   }, [attempt]);
