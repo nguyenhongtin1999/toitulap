@@ -1,10 +1,10 @@
 'use client';
 // Thẻ tương tác theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations, MIT, © 2026 Feiyu (Alan) Chang):
-// Flip Card cho thẻ ghi nhớ, Wallet Stack cho Ví, Notification Stack cho việc hẹn làm tiếp, Stamp Card cho chuỗi thói quen.
+// Flip Card cho thẻ ghi nhớ, Notification Stack cho việc hẹn làm tiếp, Stamp Card cho chuỗi thói quen.
 // Làm lại cho web bằng CSS; dữ liệu do màn hình gọi truyền vào, ở đây chỉ lo hình và chuyển động.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ChevronRight, Flame, Gift, Sparkle } from 'lucide-react';
-import { notifyStackLayout, stampSeed, walletStackLayout, type StampSlot } from '../lib/card-stacks';
+import { Flame, Gift, Sparkle } from 'lucide-react';
+import { notifyStackLayout, stampSeed, type StampSlot } from '../lib/card-stacks';
 
 // ---------------------------------------------------------------- Flip Card (thẻ ghi nhớ)
 // `turns` chỉ tăng: mỗi lần lật quay thêm 180° cùng một chiều, như cầm thẻ thật.
@@ -25,31 +25,6 @@ export function FlipCard({ turns, front, back, eyebrow, onFlip }: { turns: numbe
       </span>
     </button>
   </div>;
-}
-
-// ---------------------------------------------------------------- Wallet Stack (Ví)
-export type WalletCard = { id: string; name: string; amount: string; note: string; meta: string; progress: number | null; tone: 'sun' | 'violet' | 'graphite'; icon: ReactNode; openLabel: string; onOpen: () => void };
-const CARD_H = 168, PEEK = 46;
-export function WalletStackWidget({ cards, selected, onSelect }: { cards: readonly WalletCard[]; selected: number | null; onSelect: (index: number | null) => void }) {
-  const { slots, height } = walletStackLayout(cards.length, selected, CARD_H, PEEK);
-  return <ul className="mc-wallet" style={{ height }} aria-label="Chồng thẻ Ví">
-    {cards.map((card, i) => {
-      const slot = slots[i]!, open = selected === null ? i === cards.length - 1 : selected === i, tucked = selected !== null && selected !== i;
-      return <li key={card.id} className="mc-wallet-card" data-tone={card.tone} data-tucked={tucked || undefined}
-        style={{ zIndex: slot.z, transform: `translateY(${slot.y}px) scale(${slot.scale})`, ['--i' as string]: i } as CSSProperties}>
-        <button type="button" className="mc-wallet-head" aria-expanded={selected === i} onClick={() => onSelect(selected === i ? null : i)}>
-          <span className="mc-wallet-icon" aria-hidden="true">{card.icon}</span>
-          <span className="mc-wallet-name">{card.name}</span>
-          <strong className="mc-wallet-amount">{card.amount}</strong>
-        </button>
-        <div className="mc-wallet-body" aria-hidden={!open || undefined}>
-          <p>{card.note}</p>
-          {card.progress !== null && <span className="mc-wallet-bar" aria-hidden="true"><i style={{ width: `${card.progress}%` }} /></span>}
-          <div className="mc-wallet-foot"><span>{card.meta}</span><button type="button" tabIndex={open ? 0 : -1} onClick={card.onOpen}>{card.openLabel}<ChevronRight size={14} aria-hidden="true" /></button></div>
-        </div>
-      </li>;
-    })}
-  </ul>;
 }
 
 // ---------------------------------------------------------------- Notification Stack (Hôm nay)

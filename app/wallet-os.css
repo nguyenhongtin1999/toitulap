@@ -36,8 +36,6 @@
 .wallet-os-section>span:not(.wallet-os-eyebrow){font-size:.75rem;color:var(--ink-secondary);text-align:right}
 .wallet-os-section>button{border:0;background:none;color:var(--cobalt);padding:4px;font-size:.875rem;min-height:36px}
 .wallet-os-eyebrow{display:flex;align-items:center;gap:6px;font-size:.75rem;letter-spacing:.06em;font-weight:650;color:var(--ink-secondary)}
-.wallet-widget-stack{border:1px solid var(--glass-stroke);border-radius:25px;background:var(--glass-high);padding:13px 17px 5px;box-shadow:0 9px 27px #28365208,inset 0 1px 0 #ffffff24}
-.wallet-widget-stack .wallet-os-section{margin-bottom:7px}
 .wallet-stack-card{display:grid;grid-template-columns:85px minmax(0,1fr);align-items:center;gap:17px;width:100%;text-align:left;padding:4px 0 0;border:0;background:none;min-height:100px}
 .wallet-progress-ring{display:grid;place-items:center;width:85px;height:85px;border-radius:50%;color:var(--cobalt);background:radial-gradient(closest-side,var(--canvas) 75%,transparent 76%),conic-gradient(var(--cobalt) var(--wallet-progress),var(--life-tint) 0)}
 .wallet-stack-card>div>span{display:block;font-size:.875rem;color:var(--ink-secondary)}

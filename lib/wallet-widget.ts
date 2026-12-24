@@ -41,26 +41,44 @@ export function sparkPath(values: readonly number[], w: number, h: number) {
   return { line: d, area: `${d} L${w},${h} L0,${h} Z`, tip };
 }
 
-// Bento Sống · Ví: cột dự tính từng ngày (kiểu cột viên thuốc của ScreenBench · Soft Wallet).
-// Mỗi cột là số dư dự tính cuối ngày, theo đúng lịch thu chi đã nhập; cột cao nhất sáng màu, cột âm báo đỏ.
-export type ForecastBar = { day: string; value: number; label: string; height: number; tone: 'ink' | 'high' | 'neg' };
-export function shortMoney(v: number) {
-  const a = Math.abs(v), sign = v < 0 ? '−' : '';
-  if (a >= 1_000_000) return sign + (Math.round(a / 100_000) / 10).toLocaleString('vi-VN');
-  if (a >= 1_000) return sign + Math.round(a / 1_000).toLocaleString('vi-VN') + 'k';
-  return sign + a.toLocaleString('vi-VN');
+// Ví · Dự tính 7 ngày: số dư cuối mỗi ngày, kèm đúng những khoản theo lịch làm số dư ngày đó thay đổi.
+export type WeekLine = { id: string; title: string; day: string; amount: number | null; income: boolean };
+export type WeekDay = { day: string; value: number; lines: WeekLine[] };
+export function weekForecast(balance: number, projection: readonly ProjectionPoint[], lines: readonly WeekLine[], today: string, days = 7) {
+  const series = balanceSeries(balance, projection, today, days), points = series.points.slice(1), first = points[0]!.day;
+  const lowest = points.reduce((a, p) => (p.value < a.value ? p : a), points[0]!), short = points.find(p => p.value < 0);
+  return {
+    // Khoản đến hạn hôm nay hoặc đã qua ngày cũng được tính ngay, nên nằm trong ngày đầu tiên.
+    days: points.map((p): WeekDay => ({ ...p, lines: lines.filter(l => l.day === p.day || (p.day === first && l.day < first)) })),
+    // Ngày cần để ý: ngày đầu tiên bị thiếu tiền; không thiếu thì là ngày thấp nhất, khi nó thấp hơn cả hôm nay lẫn cuối tuần.
+    watch: short ?? (series.moves && lowest.value < Math.min(balance, series.last) ? lowest : null),
+    moves: series.moves, end: series.end, last: series.last, percent: series.percent, diff: series.diff,
+  };
 }
-export function forecastBars(balance: number, projection: readonly ProjectionPoint[], today: string, days = 7, min = 34, max = 100) {
-  const series = balanceSeries(balance, projection, today, days);
-  const pts = series.points.slice(1), values = pts.map(p => p.value);
-  const hi = Math.max(...values, 0), lo = Math.min(...values, hi > 0 ? hi * 0.35 : 0), span = hi - lo;
-  const top = Math.max(...values);
-  const bars: ForecastBar[] = pts.map(p => ({
-    day: p.day, value: p.value, label: shortMoney(p.value),
-    height: Math.round(span > 0 ? min + ((p.value - lo) / span) * (max - min) : (min + max) / 2),
-    tone: p.value < 0 ? 'neg' : series.moves && p.value === top && top > balance ? 'high' : 'ink',
-  }));
-  const low = pts.reduce((a, p) => (p.value < a.value ? p : a), pts[0]!);
-  return { bars, moves: series.moves, end: series.end, last: series.last, percent: series.percent, diff: series.diff, lowest: series.moves && low.value < balance ? low : null };
-}
+
+/** Tên thứ: ngắn (T2 … CN) cho lịch, dài (Thứ Hai … Chủ Nhật) cho câu chữ. */
+const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'] as const;
+const weekday = (day: string) => new Date(day + 'T00:00:00Z').getUTCDay();
+export const weekdayShort = (day: string) => weekday(day) ? `T${weekday(day) + 1}` : 'CN';
+export const dayMonth = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
+export const weekdayName = (day: string) => WEEKDAYS[weekday(day)]!;
+export const dayName = (day: string) => `${weekdayName(day)} ${dayMonth(day)}`;
 export const daysUntil = (today: string, end: string) => gap(today, end);
+/** Cách gọi một ngày trong 7 ngày tới. Ngày thứ bảy cùng thứ với hôm nay nên phải nói “tới”. */
+export const dayPhrase = (day: string, today: string) => gap(today, day) === 1 ? 'Ngày mai' : `${weekdayName(day)}${gap(today, day) >= 7 ? ' tới' : ''}`;
+
+/** Số tiền viết gọn cho ô lịch hẹp, tách [số, đơn vị]: 120K, 3,2tr, 188tr, 1,2 tỷ. Bỏ dấu; nơi gọi tự viết +, −. */
+export function compactMoney(value: number): [string, string] {
+  const a = Math.abs(value), one = (n: number) => (n >= 99.95 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('vi-VN');
+  if (a >= 999_500_000) return [one(a / 1_000_000_000), 'tỷ'];
+  if (a >= 999_500) return [one(a / 1_000_000), 'tr'];
+  if (a >= 1_000) return [Math.round(a / 1_000).toLocaleString('vi-VN'), 'K'];
+  return [a.toLocaleString('vi-VN'), a ? 'đ' : ''];
+}
+/** Số tiền viết gọn khi đứng riêng: từ một triệu thì đọc theo triệu, tỷ (4,39 triệu, 187,5 triệu, 1,25 tỷ); dưới một triệu viết đủ. Bỏ dấu. */
+export function roundMoney(value: number) {
+  const a = Math.abs(value), digits = (n: number) => (n >= 100 ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100).toLocaleString('vi-VN');
+  if (a >= 999_950_000) return `${digits(a / 1_000_000_000)} tỷ`;
+  if (a >= 1_000_000) return `${digits(a / 1_000_000)} triệu`;
+  return `${a.toLocaleString('vi-VN')}\u00a0₫`;
+}
