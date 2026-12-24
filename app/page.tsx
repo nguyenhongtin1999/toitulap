@@ -123,6 +123,7 @@ import { AccountProvider, AccountSyncNotice, useAccount } from "../components/ac
 import { AccountPanel } from "../components/account-panel";
 import { appStorage, subscribeAppStorage } from "../lib/app-storage";
 import { applyDisplayPrefs, TEXT_SIZE_KEY, textSize } from "../lib/text-size";
+import { rememberAppearance } from "../lib/launch-theme";
 import { RELEASE_NOTES } from "../content/release-notes";
 import {normalizeRecords} from "../lib/account-data.mjs";
 import { PersonalMenu, PERSONAL_PARENTS, PERSONAL_TITLES, useSavedItems, type PersonalView, type SavedEntry } from "../components/personal-menu";
@@ -1780,6 +1781,7 @@ function HomePage() {
     document.documentElement.dataset.theme = resolvedAppearance;
     document.documentElement.style.colorScheme = resolvedAppearance;
     appStorage.setItem("ttl-os-appearance", appearanceMode);
+    rememberAppearance(appearanceMode, isDarkAppearance);
   }, [appearanceMode, hydrated, isDarkAppearance]);
 
   useEffect(() => () => {

@@ -33,10 +33,10 @@ test('bản phát hành: khoá ký ngoài git, versionCode truyền khi build, c
   for (const line of ['*.jks', '*.keystore', 'keystore.properties']) assert.ok(ignore.split('\n').includes(line), line);
 });
 
-test('biểu tượng và màn chờ dùng Cò Vàng, không còn hình mặc định của Capacitor', () => {
+test('biểu tượng dùng Cò Vàng, màn mở app của hệ thống trùng màu màn hình khởi động, không còn hình mặc định của Capacitor', () => {
   assert.notEqual(md5('mobile/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'), '9e029293ab1ae8e3a6a7b7d0b7177e46');
   assert.match(read('mobile/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml'), /@mipmap\/ic_launcher_background/);
-  assert.match(read('mobile/android/app/src/main/res/values/styles.xml'), /windowSplashScreenBackground">#3F74F2/);
+  assert.match(read('mobile/android/app/src/main/res/values/styles.xml'), /windowSplashScreenBackground">@color\/launch_background</);
   assert.match(read('mobile/android/app/src/main/res/values/strings.xml'), /<string name="app_name">Tôi Tự Lập<\/string>/);
 });
 

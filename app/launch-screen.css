@@ -1,0 +1,78 @@
+/* Màn hình khởi động "Nắng dâng đầy chữ". Kiểu gốc là trạng thái đứng yên; đoạn kết (đầy, tràn, rút lên, bay về đầu trang) do components/launch-screen.tsx điều khiển.
+ * --launch-base phải trùng màu trong lib/launch-theme.ts, ảnh mở app của iPhone và màu nền mở app của Android, để các lớp nối nhau không thấy chỗ đổi. */
+.launch { --launch-base:#ffc71a; --glow-1:#ffe06a; --glow-2:#ffd02a; --name:#15181f; --ghost:#edb300; --sun:#ff7a2f; --mid:#ff7a2f; --low:#fff6d8; --bubble:#ffd02a; position:fixed; z-index:2000; inset:0; }
+html:is([data-launch~=dark],[data-theme=dark]:not([data-launch])) .launch { --launch-base:#0d1329; --glow-1:#233069; --glow-2:#111936; --name:#fff; --ghost:#323f78; --sun:#ffc93c; --mid:#3f55b4; --low:#1f2b66; --bubble:#ffc93c; }
+.launch-shell { background:var(--launch-base); }
+.launch[data-phase=leave] { pointer-events:none; }
+.launch[data-phase=leave] .launch-shell { background:transparent; box-shadow:none; }
+/* Trên điện thoại, cả khung ngoài cùng mang màu nền để thanh của Safari lấy đúng màu này. */
+@media (max-width:600px) { .launch[data-phase=show] { background:var(--launch-base); } }
+.launch-art { position:absolute; inset:0; }
+
+/* Ba lớp màu, mép dưới là sóng treo ngoài màn hình */
+.launch-sheet { position:absolute; inset:0; display:block; background:var(--sheet); color:var(--sheet); }
+.launch-sheet svg { position:absolute; top:calc(100% - 1px); left:0; display:block; fill:currentColor; }
+.launch-sheet.is-top { --sheet:var(--launch-base); background:radial-gradient(circle 560px at 50% 50%,var(--glow-1),var(--glow-2) 50%,var(--launch-base) 80%); }
+.launch-sheet.is-mid { --sheet:var(--mid); }
+.launch-sheet.is-low { --sheet:var(--low); }
+.launch[data-phase=show] .launch-sheet:not(.is-top) { visibility:hidden; }
+.launch[data-phase=leave] .launch-sheet { will-change:transform; }
+.launch[data-phase=leave] .launch-sheet svg { animation:launch-drift 1.3s linear infinite; }
+.launch[data-phase=leave] .is-mid svg { animation-direction:reverse; }
+
+/* Tên app */
+.launch-name { position:absolute; top:50%; top:min(50%,50dvh); left:50%; transform:translate(-50%,-50%); transition:transform .46s .14s cubic-bezier(.3,.7,.3,1); }
+.launch[data-stuck] .launch-name { transform:translate(-50%,calc(-50% - 13vh)); transition-delay:0s; }
+.launch-across,.launch-up,.launch-beat { position:absolute; inset:0; }
+.launch-up { transform-origin:0 0; }
+.launch[data-phase=leave] :is(.launch-across,.launch-up) { will-change:transform; }
+.launch-beat svg { position:absolute; top:0; left:0; display:block; overflow:visible; }
+.launch-ghost,.launch-solid { width:100%; height:100%; }
+.launch-ghost { fill:var(--ghost); animation:launch-pop .62s cubic-bezier(.3,.6,.4,1) backwards; }
+.launch-solid { opacity:0; fill:var(--name); }
+.launch-ink { position:absolute; inset:0; }
+.launch-rise { position:absolute; inset:0; transform:translateY(18px); animation:launch-rise 8s linear backwards; }
+.launch-wave { fill:var(--name); animation:launch-run 1s linear infinite; }
+.launch-wave.is-sun { top:-2.6px!important; fill:var(--sun); animation:launch-run-back 1.2s linear infinite; }
+.launch-rise b { position:absolute; top:0; border-radius:50%; background:var(--bubble); opacity:.55; animation:launch-bubble 1.6s cubic-bezier(.4,.1,.7,.8) infinite backwards; }
+.launch-drop { position:absolute; top:10px; width:var(--size); height:var(--size); border-radius:50%; background:var(--name); opacity:0; }
+.launch-drop:nth-of-type(3n) { background:var(--sun); }
+.launch-real { position:absolute; max-width:none; opacity:0; }
+/* Trong lúc tên app đang bay về, logo thật ở đầu trang tạm ẩn để không thấy hai logo. */
+.app-utility-wordmark[data-landing] .app-utility-logo,.auth-logo[data-landing] { visibility:hidden; }
+/* Trình duyệt quá cũ, chưa cắt được theo nét chữ: hiện tên app liền khối. */
+@supports not (clip-path:path("M0 0H1V1Z")) { .launch-ink { display:none; } .launch-solid { opacity:1; } }
+
+/* Mạng chậm hoặc mất mạng */
+.launch-status { position:absolute; overflow:hidden; width:1px; height:1px; clip-path:inset(50%); white-space:nowrap; }
+.launch-help { position:absolute; right:16px; bottom:calc(18px + env(safe-area-inset-bottom)); left:16px; display:grid; gap:10px; padding:22px 18px 18px; border-radius:30px; background:var(--help,#fff); color:var(--help-ink,#15181f); box-shadow:0 16px 44px #4a35003d; text-align:center; animation:launch-help .5s .12s cubic-bezier(.2,.9,.3,1) backwards; transition:transform .26s cubic-bezier(.5,0,.9,.5),opacity .2s .04s linear; }
+.launch-help[data-closing] { transform:translateY(56px); opacity:0; }
+.launch-help h1 { font-size:20px; font-weight:720; line-height:1.25; letter-spacing:-.025em; }
+.launch-help p { margin:-2px auto 6px; max-width:300px; color:var(--help-sub,#565d6b); font-size:15.5px; line-height:1.45; text-wrap:balance; }
+.launch-primary { min-height:52px; padding:10px 18px; border-radius:17px; background:linear-gradient(180deg,#ffe04a,#ffc70f); box-shadow:inset 0 1px 0 #ffffffa6,0 8px 20px #ffbe003d; color:#201800; font-size:16.5px; font-weight:700; }
+.launch-primary:disabled { opacity:.72; }
+.launch-secondary { min-height:48px; padding:8px 18px; border-radius:16px; background:var(--help-soft,#f1f3f7); color:var(--help-ink,#15181f); font-size:15.5px; font-weight:640; }
+.launch-help button:focus-visible { outline:3px solid var(--help-ink,#15181f); outline-offset:2px; }
+html:is([data-launch~=dark],[data-theme=dark]:not([data-launch])) .launch { --help:#1b2442; --help-ink:#f3f5fb; --help-sub:#b4bed8; --help-soft:#ffffff14; }
+html:is([data-launch~=dark],[data-theme=dark]:not([data-launch])) .launch-help { box-shadow:inset 0 0 0 1px #303c60,0 16px 44px #00000080; }
+
+@keyframes launch-pop { from { transform:scale(0); } 42% { transform:scale(1.15); } 70% { transform:scale(.968); } }
+/* Mực màu, tính từ mép trên của chữ. Dâng nhanh theo hai đợt rồi nhích dần, luôn còn sóng chạy ngang thân chữ, không bao giờ tự đầy khi app chưa sẵn sàng. */
+@keyframes launch-rise { 0%,4% { transform:translateY(80px); animation-timing-function:cubic-bezier(.6,0,.35,1); } 12% { transform:translateY(47px); animation-timing-function:ease-in-out; } 15% { transform:translateY(43px); animation-timing-function:cubic-bezier(.6,0,.35,1); } 23.5% { transform:translateY(29px); animation-timing-function:ease-out; } 60% { transform:translateY(22px); } to { transform:translateY(18px); } }
+@keyframes launch-run { to { transform:translateX(-114px); } }
+@keyframes launch-run-back { from { transform:translateX(-97px); } }
+@keyframes launch-bubble { from { transform:translateY(64px) scale(.5); } 82% { transform:translateY(13px) scale(1); opacity:.55; } to { transform:translateY(5px) scale(.2); opacity:0; } }
+@keyframes launch-drift { to { transform:translateX(-414px); } }
+@keyframes launch-help { from { transform:translateY(46px); opacity:0; } }
+
+/* Máy bật giảm chuyển động: tên app đứng yên, vào app bằng một nhịp mờ dần. */
+html:is([data-launch~=calm],[data-reduce-motion=true]) :is(.launch,.launch *) { animation:none!important; transition:none!important; }
+html:is([data-launch~=calm],[data-reduce-motion=true]) :is(.launch-ghost,.launch-ink) { display:none; }
+html:is([data-launch~=calm],[data-reduce-motion=true]) .launch-solid { opacity:1; }
+html:is([data-launch~=calm],[data-reduce-motion=true]) .launch[data-phase=leave] { opacity:0; transition:opacity .2s!important; }
+@media (prefers-reduced-motion:reduce) {
+  .launch,.launch * { animation:none!important; transition:none!important; }
+  .launch-ghost,.launch-ink { display:none; }
+  .launch-solid { opacity:1; }
+  .launch[data-phase=leave] { opacity:0; transition:opacity .2s!important; }
+}

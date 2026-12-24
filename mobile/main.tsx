@@ -23,7 +23,6 @@ configureNativeGoogle({registerPlugin,isPluginAvailable:name=>Capacitor.isPlugin
 installLocalApi(configureNativeEditorial(import.meta.env.VITE_TTL_CONTENT_ORIGIN));
 installNativeMedia();
 installNativeDownloads();
-try{document.documentElement.dataset.theme=localStorage.getItem('ttl-os-appearance')==='dark'?'dark':'light';}catch{}
 if(Capacitor.isNativePlatform())void App.addListener('backButton',({canGoBack})=>{if(canGoBack)window.history.back();else void App.minimizeApp();});
 // Nội dung biên tập tự đồng bộ khi mở lại app hoặc có mạng (lib/editorial-client). Sao lưu dữ liệu nằm ở
 // Cài đặt › Dữ liệu của tôi; tệp tải xuống được chuyển sang bảng chia sẻ của hệ thống (native-downloads).

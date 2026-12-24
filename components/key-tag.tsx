@@ -7,6 +7,7 @@ import { createKeyTag3D } from '../lib/key-tag-3d.mjs';
 import { CORD_LENGTH, UNIT, createKeyTagMotion } from '../lib/key-tag-motion.mjs';
 import { PERSON } from '../lib/key-tag-person.mjs';
 import { buildKeyTag } from '../lib/key-tag-shape.mjs';
+import { whenAppShown } from '../lib/launch-theme';
 
 type Drawing = ReturnType<typeof createKeyTag3D>;
 type Hold = { id: number; x: number; y: number; moved: boolean; at: number };
@@ -67,7 +68,8 @@ export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' 
       drawing = createKeyTag3D(sheet, context, { family: font, name: latest.current, person }); measure();
       mover.drop(-(spot.y / (UNIT * scale.current) + REACH)); paint(); setMode('live'); wake.current(); if (!person) void pictured.then(() => write(latest.current));
     } catch { giveUp(); } };
-    let opening = requestAnimationFrame(() => { opening = 0; setTimeout(start); });
+    // Vào thẳng trang này thì màn hình khởi động còn phủ ở trên: đợi nó rút hết thẻ mới rơi, để không ai lỡ mất.
+    let opening = 0; const unwait = whenAppShown(() => { opening = requestAnimationFrame(() => { opening = 0; setTimeout(start); }); });
     const visible = () => { last = 0; if (awake()) { paint(); wake.current(); } };
     const watcher = new IntersectionObserver(entries => { seen = !!entries.at(-1)?.isIntersecting; visible(); }); watcher.observe(box);
     fit.current = () => { measure(); if (awake()) paint(); };
@@ -76,7 +78,7 @@ export function KeyTag({ name, side }: { name?: string; side?: 'left' | 'right' 
     const themes = new MutationObserver(() => fit.current()); for (const node of [document.documentElement, box.closest('.iphone-shell')]) if (node) themes.observe(node, { attributeFilter: ['data-theme'] });
     const lost = (event: Event) => { event.preventDefault(); giveUp(); }, restored = () => { if (!closed) setAttempt(count => count + 1); };
     document.addEventListener('visibilitychange', visible); sheet.addEventListener('webglcontextlost', lost); sheet.addEventListener('webglcontextrestored', restored);
-    return () => { closed = true; cancelAnimationFrame(opening); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); themes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; fit.current = () => {}; print.current = () => {};
+    return () => { closed = true; unwait(); cancelAnimationFrame(opening); cancelAnimationFrame(pending); watcher.disconnect(); sizes.disconnect(); themes.disconnect(); document.removeEventListener('visibilitychange', visible); sheet.removeEventListener('webglcontextlost', lost); sheet.removeEventListener('webglcontextrestored', restored); drawing?.dispose(); drawing = null; wake.current = () => {}; fit.current = () => {}; print.current = () => {};
       // Đã rời trang thì trả luôn bộ nhớ đồ hoạ, vì iPhone chỉ cho mở vài ô 3D cùng lúc.
       if (!sheet.isConnected) context?.getExtension('WEBGL_lose_context')?.loseContext(); };
   }, [attempt]);

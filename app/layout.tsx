@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AppViewportGuard } from "../components/app-viewport-guard";
+import { launchImages } from "../lib/launch-theme";
 import "./fonts.css";
 import "./globals.css";
 import "./accounts.css";
@@ -108,6 +109,7 @@ import "./library-wallet.css";
 import "./library-reader.css";
 import './wellbeing-clarity.css';
 import './privacy-information.css';
+import './launch-screen.css';
 import './community-safety.css';
 import './motion-widgets.css';
 import './motion-cards.css';
@@ -125,6 +127,7 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "Tôi Tự Lập",
+    startupImage: launchImages(),
   },
   openGraph: {
     type: "website",
@@ -168,7 +171,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var m=localStorage.getItem("ttl-os-appearance")||"light";var d=m==="dark"||((m==="auto"||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";document.documentElement.dataset.reduceMotion=localStorage.getItem("ttl-device-reduce-motion")||localStorage.getItem("ttl-os-reduce-motion")||"false";document.documentElement.dataset.textSize=localStorage.getItem("ttl-device-text-size")||"default"}catch(e){}`,
+            __html: `try{var m=localStorage.getItem("ttl-device-appearance")||localStorage.getItem("ttl-os-appearance")||"light";var d=m==="dark"||((m==="auto"||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";document.documentElement.dataset.reduceMotion=localStorage.getItem("ttl-device-reduce-motion")||localStorage.getItem("ttl-os-reduce-motion")||"false";document.documentElement.dataset.textSize=localStorage.getItem("ttl-device-text-size")||"default";document.documentElement.dataset.launch=(d?"dark":"light")+(document.documentElement.dataset.reduceMotion==="true"?" calm":"");var t=document.createElement("meta");t.id="launch-tint";t.name="theme-color";t.content=d?"#0D1329":"#FFC71A";document.head.prepend(t)}catch(e){}`,
           }}
         />
       </head>

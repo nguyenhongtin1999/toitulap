@@ -1,11 +1,5 @@
 .account-app-root { min-height:100dvh; --account-surface:#fff; --account-field:#f7f8fc; --account-line:#e4e8f1; --account-muted:#67728a; --account-text:#18233c; --account-blue:#3154ee; }
 .account-underlay { display:contents; }
-.account-loading-shell { background:radial-gradient(ellipse at 85% 8%,#587bfa,transparent 55%),#1737bd; color:white; }
-.account-loading-content { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:20px; padding:28px; text-align:center; }
-.account-loading-content img { width:128px; height:145px; object-fit:contain; }
-.account-loading-content h1 { font-size:2rem; font-weight:750; letter-spacing:-.04em; }
-.account-loading-content p { font-size:1rem; line-height:1.6; color:#e0e7ff; }
-.account-loading-content .account-link { color:#fff; }
 .account-primary,.account-secondary,.account-danger { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:13px 18px; border-radius:16px; font-size:1rem; line-height:1.4; font-weight:650; text-align:center; }
 .account-primary { color:#fff; background:linear-gradient(100deg,#2144dc,#4264f5); box-shadow:0 6px 16px #3154ee24; }
 .account-secondary { background:var(--account-surface); color:var(--account-text); border:1px solid var(--account-line); }

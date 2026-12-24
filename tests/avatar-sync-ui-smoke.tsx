@@ -7,7 +7,7 @@ import {UserAvatar} from '../components/user-avatar';
 import {appStorage} from '../lib/app-storage';
 const {window,document}=parseHTML('<html><body><div id="root"></div></body></html>');
 class MemoryStorage{values=new Map<string,string>();get length(){return this.values.size;}key(i:number){return [...this.values.keys()][i]||null;}getItem(k:string){return this.values.get(k)||null;}setItem(k:string,v:string){this.values.set(k,String(v));}removeItem(k:string){this.values.delete(k);}}
-Object.assign(globalThis,{window,document,localStorage:new MemoryStorage(),sessionStorage:new MemoryStorage(),HTMLElement:window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true});
+Object.assign(globalThis,{window,document,localStorage:new MemoryStorage(),sessionStorage:new MemoryStorage(),HTMLElement:window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(run:()=>void)=>setTimeout(run,16),cancelAnimationFrame:clearTimeout});
 Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});
 const a=crypto.randomUUID(),b=crypto.randomUUID(),old=crypto.randomUUID(),one=crypto.randomUUID(),two=crypto.randomUUID();
 let choice=a,context!:ReturnType<typeof useAccount>;

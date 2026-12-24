@@ -7,6 +7,7 @@ import { exportLifeSpaces } from '../lib/life-sync';
 import { LIFE_SPACES } from '../lib/life-spaces';
 import {pendingTab,readPending,listPending,savePending,recoverPending,pendingKey} from '../lib/pending-records.mjs';
 import {readStoredProfileAppearance,sharedAvatarFor,type AvatarProfile,type ProfileAppearance,type SharedAvatar} from '../lib/profile-avatar';
+import {LaunchScreen} from './launch-screen';
 import {AvatarPhoto} from './avatar-photo';
 import { preloadKeyTag } from './key-tag';
 import { LiveGuestCard, LiveMemberCard } from './account-card-designs';
@@ -211,8 +212,10 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
     const url=URL.createObjectURL(new Blob([JSON.stringify({app:'Tôi Tự Lập',exportedAt:new Date().toISOString(),data:currentRecords(),deviceTools:readLifeDevice(accountId.current||'guest'),lifeSpaces:exportLifeSpaces(accountId.current||'guest',Object.keys(LIFE_SPACES))},null,2)],{type:'application/json'}));
     const a=document.createElement('a');a.href=url;a.download='toi-tu-lap-du-lieu.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
-  if(!session)return <main className="os-page"><div className="device-shadow"/><div className="iphone-shell account-loading-shell"><div className="account-loading-content"><img src="/tro-ly-mascot-transparent.webp" alt="Cò Vàng"/><h1>Tôi Tự Lập</h1><p role={loadingError?'alert':'status'}>{loadingError||'Đang mở không gian của bạn…'}</p>{loadingError&&<button className="account-primary" onClick={()=>void refreshAuthentication().catch(()=>{})}>Kết nối lại</button>}<button className="account-link" onClick={enterGuest}>Mở chế độ xem thử</button></div></div></main>;
-  return <AccountContext.Provider value={{appearance,applyProfileAvatar,saveProfileAvatar,authReady,authBusy,authAction,refreshAuthentication,accountScreen,closeAccount,connectionError,retrySession:refreshAuthentication,session,isMember:session.kind==='member',status,error,lastSaved,flush,membershipPlan,navigate,logout,register,uploadAvatar,resolveConflict,exportData}}><div key={`${session.account?.id||'guest'}-${generation}`} className="account-app-root">{recoveries.length>0&&<aside className="account-sync-notice" role="status"><CloudOff size={20}/><div><strong>Có bản chờ lưu từ lần mở khác</strong><p>Chỉ phục hồi khi cửa sổ cũ đã đóng. Bản tài khoản vẫn được giữ để đối chiếu.</p>{recoveries.map(d=><button key={d.tab} onClick={()=>void resumeDraft(d.tab)} disabled={status!=='saved'}>Phục hồi {new Date(d.updatedAt).toLocaleString('vi-VN')} · {Object.keys(d.changes).length} nhóm</button>)}<button onClick={()=>setRecoveries([])}>Để sau</button></div></aside>}{children}</div></AccountContext.Provider>;
+  // Màn hình khởi động nằm ngoài phần app để còn ở lại một nhịp, đi vào app xong mới gỡ.
+  const launch=<LaunchScreen waiting={!session} error={loadingError} onRetry={()=>refreshAuthentication()} onGuest={enterGuest}/>;
+  if(!session)return <>{null}{launch}</>;
+  return <><AccountContext.Provider value={{appearance,applyProfileAvatar,saveProfileAvatar,authReady,authBusy,authAction,refreshAuthentication,accountScreen,closeAccount,connectionError,retrySession:refreshAuthentication,session,isMember:session.kind==='member',status,error,lastSaved,flush,membershipPlan,navigate,logout,register,uploadAvatar,resolveConflict,exportData}}><div key={`${session.account?.id||'guest'}-${generation}`} className="account-app-root">{recoveries.length>0&&<aside className="account-sync-notice" role="status"><CloudOff size={20}/><div><strong>Có bản chờ lưu từ lần mở khác</strong><p>Chỉ phục hồi khi cửa sổ cũ đã đóng. Bản tài khoản vẫn được giữ để đối chiếu.</p>{recoveries.map(d=><button key={d.tab} onClick={()=>void resumeDraft(d.tab)} disabled={status!=='saved'}>Phục hồi {new Date(d.updatedAt).toLocaleString('vi-VN')} · {Object.keys(d.changes).length} nhóm</button>)}<button onClick={()=>setRecoveries([])}>Để sau</button></div></aside>}{children}</div></AccountContext.Provider>{launch}</>;
 }
 export function AccountSummary(){
   const a=useAccount();

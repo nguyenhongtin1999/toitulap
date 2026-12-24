@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trùng màu nền của màn hình khởi động trong app/launch-screen.css. -->
+    <color name="launch_background">#FFC71A</color>
+    <color name="app_background">#EAF0FB</color>
+</resources>

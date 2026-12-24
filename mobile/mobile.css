@@ -1,4 +1,7 @@
 html,body,#root{margin:0;width:100%;min-height:100%;overscroll-behavior:none}
 #root .os-page{padding:0;min-height:calc(100dvh - env(safe-area-inset-bottom, 0px));height:calc(100dvh - env(safe-area-inset-bottom, 0px));display:block;background:var(--canvas)}
 #root .os-page>.device-shadow{display:none}
+#root .launch{height:auto;min-height:0;background:transparent}
+#root .launch[data-phase=show]{background:var(--launch-base)}
 #root .iphone-shell{width:100%;max-width:none;height:calc(100dvh - env(safe-area-inset-bottom, 0px));min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none;margin:0}
+#root .launch>.iphone-shell{height:100%}

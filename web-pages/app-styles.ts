@@ -106,6 +106,7 @@ import "../app/library-wallet.css";
 import "../app/library-reader.css";
 import "../app/wellbeing-clarity.css";
 import "../app/privacy-information.css";
+import "../app/launch-screen.css";
 import "../app/community-safety.css";
 import "../app/motion-widgets.css";
 import "../app/motion-cards.css";
