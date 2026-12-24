@@ -1,6 +1,6 @@
 /* Ví theo Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench).
-   Bento chỉ cho đầu trang, Tiền thực có, Dự tính 7 ngày, Sắp đến hạn và thanh đáy; ba khối này và thanh đáy dùng viền ngoài
-   kiểu Ví cũ (nét mảnh, vòng cắt trắng 2px, bóng dán). Ô công cụ, thẻ Tết, Sổ chi tiêu và mọi thẻ, nút khác giữ đúng bản Gen Z ban đầu. */
+   Tệp này giữ thẻ số dư và khung viền ngoài kiểu Ví cũ (nét mảnh, vòng cắt trắng 2px, bóng dán); năm phần bên dưới ở
+   wallet-notebook.css dùng cùng khung đó. Ô công cụ và các thẻ, nút khác giữ đúng bản Gen Z ban đầu. */
 :root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento {
   --wb-frame-line: rgb(32 34 39 / .25); --wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb(32 34 39 / .125), 0 10px 18px rgb(32 34 39 / .08);
 }
@@ -12,7 +12,7 @@
 
 /* Nút tròn Tìm kiếm và Điều khiển ở đầu trang (không còn nổi trên thanh đáy). */
 
-/* Trang chủ Ví: đầu trang, khối số dư, dự tính 7 ngày, sắp đến hạn. */
+/* Trang chủ Ví: thẻ số dư, rồi các phần bên dưới xếp cùng một cột. */
 .wallet-genz.bento .wb-top { display: grid; gap: 12px; }
 .wallet-genz.bento .wb-balance { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: var(--bt-r-lg); background: var(--bt-surface); color: var(--bt-ink); overflow: hidden; }
 .wallet-genz.bento .wb-eyebrow { font-size: .6875rem; font-weight: 700; letter-spacing: .06em; color: var(--bt-muted); }
@@ -35,40 +35,9 @@
 .wallet-genz.bento .wb-facts b { font-size: .9375rem; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wallet-genz.bento .wb-facts b[data-negative] { color: var(--bt-danger); }
 .wallet-genz.bento .wb-facts > button { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px; border: 0; border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); font-size: .75rem; font-weight: 700; white-space: nowrap; }
-.wallet-genz.bento :is(.wb-forecast, .wb-due) { display: grid; gap: 10px; padding: 14px; border-radius: var(--bt-r-lg); color: var(--bt-on-color); }
-.wallet-genz.bento .wb-forecast { background: var(--bt-mint); }
-.wallet-genz.bento .wb-due { background: var(--bt-lilac); }
-.wallet-genz.bento .wb-module-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.wallet-genz.bento .wb-module-head h3 { margin: 0; font-size: 1rem; font-weight: 750; letter-spacing: -.01em; color: var(--bt-on-color); }
-.wallet-genz.bento .wb-module-head button { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--bt-pill); background: rgb(255 255 255 / .78); color: #141416; font-size: .75rem; font-weight: 650; }
-.wallet-genz.bento .wb-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 126px; }
-.wallet-genz.bento .wb-bar-col { display: grid; justify-items: center; gap: 6px; }
-.wallet-genz.bento .wb-bar { display: flex; justify-content: center; width: min(34px, 100%); border-radius: 17px; background: #141416; color: #FFFFFF; transform-origin: 50% 100%; }
-.wallet-genz.bento .wb-bar i { padding-top: 7px; font-style: normal; font-size: .65rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wallet-genz.bento .wb-bar[data-tone="high"] { background: #FFFFFF; color: #141416; }
-.wallet-genz.bento .wb-bar[data-tone="neg"] { background: #C2361B; color: #FFFFFF; }
-.wallet-genz.bento .wb-bar-col small { font-size: .6875rem; color: var(--bt-on-color-muted); font-variant-numeric: tabular-nums; }
-.wallet-genz.bento .wb-note { margin: 0; font-size: .75rem; line-height: 1.45; color: var(--bt-on-color-muted); }
-.wallet-genz.bento .wb-due-row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--bt-on-color); text-align: left; }
-.wallet-genz.bento .wb-due-day { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; color: #141416; font-size: .6875rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.wallet-genz.bento .wb-due-row[data-income] .wb-due-day { background: #141416; color: #FFFFFF; }
-.wallet-genz.bento .wb-due-row.is-warning .wb-due-day { background: #C2361B; color: #FFFFFF; }
-.wallet-genz.bento .wb-due-title { flex: 1; min-width: 0; display: grid; font-size: .875rem; font-weight: 650; line-height: 1.35; }
-.wallet-genz.bento .wb-due-title small { font-size: .6875rem; font-weight: 500; color: var(--bt-on-color-muted); }
-.wallet-genz.bento .wb-due-row > b { font-size: .875rem; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wallet-genz.bento .wb-due-empty { display: flex; align-items: center; gap: 12px; }
-.wallet-genz.bento .wb-due-empty .wallet-genz-art { width: 72px; height: 56px; }
-.wallet-genz.bento .wb-due-empty span { display: grid; gap: 2px; font-size: .75rem; color: var(--bt-on-color-muted); }
-.wallet-genz.bento .wb-due-empty strong { font-size: .9375rem; color: var(--bt-on-color); }
 
-/* Viền ngoài thẻ theo kiểu Ví cũ (như --wg-card-shadow của wallet-genz.css), chỉ cho ba phần Tiền thực có, Dự tính 7 ngày,
-   Sắp đến hạn và thanh đáy. Các thẻ khác giữ đúng Bento Sống. */
-:root .iphone-shell .mini-app-screen .wallet-genz.bento :is(.wb-balance, .wb-forecast, .wb-due) { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
-
-@media (prefers-reduced-motion: no-preference) {
-  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wb-bar { animation: wb-grow .55s cubic-bezier(.25, 1.2, .5, 1) calc(var(--k, 0) * 40ms) backwards; }
-}
-@keyframes wb-grow { from { transform: scaleY(.12); opacity: 0; } }
+/* Viền ngoài thẻ theo kiểu Ví cũ (như --wg-card-shadow của wallet-genz.css). */
+:root .iphone-shell .mini-app-screen .wallet-genz.bento .wb-balance { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
 
 /* Nút ẩn/hiện số tiền nằm ngay sau số tiền; ảnh ví ở góc trên phải. */
 .wallet-genz.bento .wb-top > .wb-balance { margin-top: 0; }

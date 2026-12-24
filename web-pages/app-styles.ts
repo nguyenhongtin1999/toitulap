@@ -50,6 +50,7 @@ import "../app/desk-decor.css";
 import "../app/wallet-genz.css";
 import "../app/bento.css";
 import "../app/wallet-bento.css";
+import "../app/wallet-notebook.css";
 import "../app/wallet-budget.css";
 import "../app/mood-genz.css";
 import "../app/today-bold.css";

@@ -17,7 +17,6 @@
  --app-surface:var(--wg-paper);--app-soft:var(--wg-soft);--app-edge:var(--wg-line);--app-line:var(--wg-line);--app-shadow:none;--app-panel-radius:19px;
  --life-surface:var(--wg-paper);--life-soft:var(--wg-soft);--life-border:var(--wg-line);--life-text:var(--wg-ink);--life-muted:var(--wg-muted);--life-accent:var(--wg-blue);--life-tint:var(--wg-blue-soft);
 }
-:root .iphone-shell .mini-app-screen .wallet-genz .wallet-widget-stack {border-radius:22px;border-color:var(--wg-line);box-shadow:var(--wg-card-shadow)}
 :root .iphone-shell .mini-app-screen .wallet-genz .life-primary {background:var(--wg-blue);color:#ffffff}
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .wallet-genz {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
 .wallet-genz .wallet-os-page {gap:23px;min-width:0}
@@ -83,8 +82,6 @@
 .wallet-genz-glyph.small .wallet-genz-art {width:43px;height:34px}
 
 /* Recorded summaries: the expense card has artwork, not a goal/progress ring. */
-.wallet-genz .wallet-widget-stack {padding:13px 14px 7px;border:1px solid var(--wg-line);border-radius:22px;background:var(--wg-paper);box-shadow:var(--wg-card-shadow)}
-.wallet-genz .wallet-widget-stack .wallet-os-section {margin-bottom:3px}
 .wallet-genz .wallet-os-eyebrow {font-size:.625rem;letter-spacing:.035em;color:var(--wg-muted)}
 .wallet-genz .wallet-stack-card {grid-template-columns:72px minmax(0,1fr);gap:13px;min-height:99px;padding:7px 0 12px}
 .wallet-genz .wallet-progress-ring {width:72px;height:72px;background:radial-gradient(closest-side,var(--wg-paper) 78%,transparent 79%),conic-gradient(var(--wg-blue) var(--wallet-progress),var(--wg-soft) 0)}

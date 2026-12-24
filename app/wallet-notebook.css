@@ -1,0 +1,124 @@
+/* Ví · Trang vở: năm phần dưới thẻ số dư viết trên một trang giấy ô ly, cùng khung với thẻ số dư (wallet-bento.css).
+   Mọi dòng cao đúng một ô lớn (--o) nên chữ luôn nằm trên dòng kẻ đậm; phần nào dài hơn thì chiếm thêm trọn một dòng.
+   Màu có nghĩa cố định: vàng là ngày đang xem, cam là số cần để ý, hồng là trễ hoặc thiếu, lục là tiền vào, xanh là tiền ra; chỗ nào có
+   màu cũng có chữ nói cùng điều đó. */
+.wallet-genz.bento .wn {
+  /* --step: 0 rộng, 1 vừa, 2 hẹp; mỗi bậc chữ và lề nhỏ lại một chút (đặt ở cuối tệp). */
+  --step: 0; --o: 32px; --base: calc(var(--o) * .78125);
+  --side: calc(50px - var(--step) * 4px); --pad: calc(13px - var(--step) * 2px); --edge: calc(17px - var(--step) * .5px); --gutter: calc(9px - var(--step) * 2px); --ring: calc(50px - var(--step) * 5px);
+  --wn-text: calc(1.0625rem - var(--step) * .046875rem); --wn-head: calc(1.125rem - var(--step) * .046875rem); --wn-big: calc(1.25rem - var(--step) * .09375rem);
+  --wn-note: calc(.875rem - var(--step) * .03125rem); --wn-chip: calc(.8125rem - var(--step) * .0625rem); --wn-num: calc(.9375rem - var(--step) * .0625rem);
+  --wn-paper: #FFFFFF; --wn-ink: #1E2160; --wn-soft: #555A85; --wn-red: #C2362F; --wn-link: #3B3FA6; --wn-in: #0F5F37;
+  --wn-pen-ink: #1E2160; --wn-pen-mid: 84%; --wn-yellow: #FFEC5C; --wn-orange: #FFCD96; --wn-pink: #FFBEBE; --wn-blue: #C6DCFF; --wn-green: #B4F0C8;
+  --wn-board: #FFFFFF; --wn-board-head: #F2F3FE; --wn-board-line: #C4C8EC; --wn-board-rule: #E6E8F8; --wn-board-on: #FFFBE2; --wn-board-on-head: #FFF3A8; --wn-board-on-ink: #1E2160;
+  --wn-c1: #FFD3DF; --wn-t1: #8E1D45; --wn-c2: #CDE6FF; --wn-t2: #124B86; --wn-c3: #FFE9A3; --wn-t3: #6B4A00; --wn-c4: #E2D7FF; --wn-t4: #4A2AA0; --wn-c5: #FFDCC2; --wn-t5: #7A3608; --wn-c6: #C9F0D6; --wn-t6: #0F5F37;
+  --wn-rule: rgb(98 108 214 / .2); --wn-grid: rgb(98 108 214 / .07); --wn-margin: #E9A19C; --wn-ring: #D1433B;
+}
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .wallet-genz.bento .wn {
+  --wn-paper: #161A33; --wn-ink: #ECEDFF; --wn-soft: #A9AFDB; --wn-red: #FF9389; --wn-link: #AEB6FF; --wn-in: #93D6AC;
+  --wn-pen-ink: #15182E; --wn-pen-mid: 94%; --wn-yellow: #F6D854; --wn-orange: #F2B274; --wn-pink: #F69E9E; --wn-blue: #A0C1FA; --wn-green: #8AD6A6;
+  --wn-board: #1B2040; --wn-board-head: #242A52; --wn-board-line: #3C4374; --wn-board-rule: #2B3158; --wn-board-on: #2E2F3E; --wn-board-on-head: #F6D854; --wn-board-on-ink: #15182E;
+  --wn-c1: #EFA6BC; --wn-t1: #4E0B24; --wn-c2: #9CC6F2; --wn-t2: #0A2C55; --wn-c3: #EBCF7C; --wn-t3: #3E2B00; --wn-c4: #C0AEF3; --wn-t4: #2A1366; --wn-c5: #EFBE98; --wn-t5: #43200A; --wn-c6: #93D6AC; --wn-t6: #063A20;
+  --wn-rule: rgb(146 156 255 / .16); --wn-grid: rgb(146 156 255 / .055); --wn-margin: #87494D; --wn-ring: #FF7F74;
+}
+
+/* Giấy: dòng kẻ đậm mỗi ô lớn, bốn ô ly nhỏ ở giữa. Nét vẽ đo bằng %: Safari không phóng px trong gradient theo zoom của cỡ chữ lớn. */
+.wallet-genz.bento .wn {
+  position: relative; min-width: 0; padding: 14px 0 16px; border-radius: var(--bt-r-lg); color: var(--wn-ink); background-color: var(--wn-paper);
+  background-image: linear-gradient(var(--wn-rule) 3.2%, transparent 3.2%), linear-gradient(90deg, var(--wn-rule) 3.2%, transparent 3.2%), linear-gradient(var(--wn-grid) 12.6%, transparent 12.6%), linear-gradient(90deg, var(--wn-grid) 12.6%, transparent 12.6%);
+  background-size: 100% var(--o), var(--o) 100%, 100% calc(var(--o) / 4), calc(var(--o) / 4) 100%;
+  background-position: 0 calc(14px + var(--base)), calc(var(--side) - var(--o)) 0, 0 calc(14px + var(--base)), calc(var(--side) - var(--o)) 0;
+}
+:root .iphone-shell .mini-app-screen .wallet-genz.bento .wn { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
+/* Lề đỏ. */
+.wallet-genz.bento .wn::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--side); width: 1.5px; background: var(--wn-margin); pointer-events: none; }
+
+.wallet-genz.bento .wn :is(p, h3, ul) { margin: 0; padding: 0; list-style: none; }
+.wallet-genz.bento .wn :is(strong, b) { font-weight: 700; }
+.wallet-genz.bento .wn small { font-size: .82em; font-weight: 600; line-height: 1; }
+.wallet-genz.bento .wn .wn-date { height: var(--o); padding: 0 var(--edge) 0 calc(var(--side) + var(--pad)); line-height: var(--o); text-align: center; font-size: .9375rem; color: var(--wn-soft); }
+
+/* Một dòng vở. */
+.wallet-genz.bento .wn .wn-line { position: relative; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); width: 100%; min-height: var(--o); margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font-size: var(--wn-text); line-height: var(--o); letter-spacing: -.015em; text-align: left; }
+.wallet-genz.bento .wn-side { text-align: center; font-size: var(--wn-note); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--wn-soft); }
+.wallet-genz.bento .wn-side[data-alert] { color: var(--wn-red); }
+.wallet-genz.bento .wn-side > .wallet-genz-art { width: 34px; height: 26px; margin: 0 auto; object-fit: contain; transform: translateY(3px); }
+.wallet-genz.bento .wn-text { display: flex; align-items: baseline; gap: 0 8px; min-width: 0; padding: 0 var(--edge) 0 var(--pad); }
+.wallet-genz.bento .wn-words { flex: 1 1 auto; min-width: 0; }
+.wallet-genz.bento .wn-text > strong { flex: none; margin-left: auto; font-weight: 650; letter-spacing: -.025em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wallet-genz.bento .wn-text > strong[data-in] { color: var(--wn-in); }
+.wallet-genz.bento .wn [data-alert]:is(strong, em, .wn-words) { color: var(--wn-red); }
+.wallet-genz.bento .wn-minus { margin-right: 10px; }
+.wallet-genz.bento .wn .wn-line[data-soft] { font-size: var(--wn-note); color: var(--wn-soft); }
+/* Tên khoản và ghi chú nhỏ đứng cạnh nhau; không đủ chỗ thì ghi chú xuống dòng kẻ dưới. Chữ khác cỡ dùng line-height 1 để dòng không cao thêm. */
+.wallet-genz.bento .wn-name { flex: 1 1 0; min-width: 0; }
+.wallet-genz.bento .wn-name > span { display: inline-block; max-width: 100%; margin-right: 3px; overflow: hidden; vertical-align: top; text-overflow: ellipsis; white-space: nowrap; }
+.wallet-genz.bento .wn-name > em { font-size: var(--wn-note); font-style: normal; line-height: 1; color: var(--wn-soft); white-space: nowrap; }
+/* Mũi tên nằm hẳn ngoài lề phải để mọi số tiền thẳng một cột. */
+.wallet-genz.bento .wn-go { position: absolute; top: 0; right: 1px; width: 16px; height: var(--o); color: var(--wn-soft); }
+
+/* Đầu mục: chừa một dòng trống phía trên, gạch chân bút đỏ. Dòng trống đó cũng nằm trong vùng chạm. */
+.wallet-genz.bento .wn .wn-title { padding-top: var(--o); font: inherit; }
+.wallet-genz.bento .wn .wn-title[data-first] { padding-top: 0; }
+.wallet-genz.bento .wn-title > button::after { content: ""; position: absolute; inset: -12px 0 0; }
+.wallet-genz.bento .wn-title :is(h3, button) { font: inherit; letter-spacing: inherit; line-height: var(--o); }
+.wallet-genz.bento .wn-title u { font-size: var(--wn-head); font-weight: 700; letter-spacing: -.03em; line-height: 1; text-decoration: underline; text-decoration-color: var(--wn-ring); text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; white-space: nowrap; }
+.wallet-genz.bento .wn-title .wn-text { flex-wrap: wrap; }
+.wallet-genz.bento .wn-title .wn-name { flex: 1 0 auto; }
+.wallet-genz.bento .wn-aside { flex: none; margin-left: auto; white-space: nowrap; }
+.wallet-genz.bento .wn .wn-link { flex: none; min-height: 0; margin: 0 0 0 auto; padding: 0; border: 0; background: none; color: var(--wn-link); font-size: .9375rem; font-weight: 550; line-height: 1; letter-spacing: -.015em; white-space: nowrap; }
+.wallet-genz.bento .wn .wn-words.wn-link { flex: 1 1 auto; margin: 0; font-size: var(--wn-text); line-height: var(--o); white-space: normal; }
+.wallet-genz.bento .wn button.wn-link { position: relative; }
+.wallet-genz.bento .wn button.wn-link::after { content: ""; position: absolute; inset: -18px -14px -12px; }
+
+/* Bút dạ quang. Chữ trong vệt tô không làm dòng cao thêm. */
+.wallet-genz.bento .wn-pen { --pen: var(--wn-yellow); margin: 0 -2px 0 2px; padding: 3px 7px 4px; border-radius: 9px 4px 11px 5px / 5px 9px 4px 10px; color: var(--wn-pen-ink); font-weight: 700; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--pen); }
+@supports (color: color-mix(in srgb, red, blue)) {
+  .wallet-genz.bento .wn-pen { background: linear-gradient(98deg, color-mix(in srgb, var(--pen) 60%, transparent), var(--pen) 5%, color-mix(in srgb, var(--pen) var(--wn-pen-mid), transparent) 60%, var(--pen) 96%, color-mix(in srgb, var(--pen) 55%, transparent)); }
+}
+.wallet-genz.bento .wn-pen[data-ink="orange"] { --pen: var(--wn-orange); }
+.wallet-genz.bento .wn-pen[data-ink="pink"] { --pen: var(--wn-pink); }
+.wallet-genz.bento .wn-pen[data-ink="blue"] { --pen: var(--wn-blue); }
+.wallet-genz.bento .wn-pen[data-ink="green"] { --pen: var(--wn-green); }
+.wallet-genz.bento .wn-pen[data-big] { font-size: var(--wn-big); font-weight: 750; }
+.wallet-genz.bento .wn-text > strong .wn-pen { margin-right: -7px; margin-left: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wn-pen[data-draw] { background-repeat: no-repeat; animation: wn-draw .3s cubic-bezier(.3, .6, .2, 1); }
+}
+@keyframes wn-draw { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+
+/* Thu trừ chi: gạch ngang như cộng sổ. */
+.wallet-genz.bento .wn-line[data-sum] .wn-text { position: relative; }
+.wallet-genz.bento .wn-line[data-sum] .wn-text::before { content: ""; position: absolute; top: -1px; left: var(--pad); right: var(--edge); height: 2px; border-radius: 2px; background: var(--wn-link); }
+
+/* Bảng bảy ngày, kẻ như thời khoá biểu. Cả bảng cộng lề trên dưới cao đúng năm dòng để chữ bên dưới vẫn nằm trên dòng kẻ. */
+.wallet-genz.bento .wn-week { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); height: calc(var(--o) * 4.7); margin: calc(var(--o) * .3) var(--gutter) 0; border: 1.5px solid var(--wn-board-line); border-radius: 16px; background: var(--wn-board); overflow: hidden; }
+.wallet-genz.bento .wn .wn-week > button { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--wn-board-rule); border-radius: 0; background: none; color: inherit; text-align: center; letter-spacing: -.03em; }
+.wallet-genz.bento .wn .wn-week > button:first-child { border-left: 0; }
+.wallet-genz.bento .wn-day { display: block; padding: 6px 0 5px; border-bottom: 1px solid var(--wn-board-rule); background: var(--wn-board-head); font-size: var(--wn-chip); line-height: 1.25; color: var(--wn-soft); }
+.wallet-genz.bento .wn-day > b { display: block; font-size: 1.0625rem; color: var(--wn-ink); }
+.wallet-genz.bento .wn-slot { display: grid; min-width: 0; padding: 3px calc(3px - var(--step) * 1px) 4px; }
+.wallet-genz.bento .wn-slot > i { display: grid; align-content: center; min-width: 0; border-radius: 8px; background: var(--wn-c1); color: var(--wn-t1); font-style: normal; font-size: var(--wn-chip); font-weight: 600; line-height: 1.25; }
+.wallet-genz.bento .wn-slot > i > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.wallet-genz.bento .wn-slot > i > b { display: block; white-space: nowrap; letter-spacing: -.045em; }
+.wallet-genz.bento .wn-slot > i[data-tone="blue"] { background: var(--wn-c2); color: var(--wn-t2); }
+.wallet-genz.bento .wn-slot > i[data-tone="yellow"] { background: var(--wn-c3); color: var(--wn-t3); }
+.wallet-genz.bento .wn-slot > i[data-tone="violet"] { background: var(--wn-c4); color: var(--wn-t4); }
+.wallet-genz.bento .wn-slot > i[data-tone="peach"] { background: var(--wn-c5); color: var(--wn-t5); }
+.wallet-genz.bento .wn-slot > i[data-tone="green"] { background: var(--wn-c6); color: var(--wn-t6); }
+.wallet-genz.bento .wn-left { position: relative; display: block; height: 34px; font-size: var(--wn-num); font-weight: 700; line-height: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wallet-genz.bento .wn-left > svg { position: absolute; left: 50%; top: -3px; width: var(--ring); height: 34px; margin-left: calc(var(--ring) / -2); color: var(--wn-ring); }
+.wallet-genz.bento .wn-week > button:is([data-low], [data-neg]) .wn-left { color: var(--wn-red); }
+.wallet-genz.bento .wn .wn-week > button[aria-pressed="true"] { background: var(--wn-board-on); }
+.wallet-genz.bento .wn-week > button[aria-pressed="true"] .wn-day { background: var(--wn-board-on-head); color: var(--wn-board-on-ink); }
+.wallet-genz.bento .wn-week > button[aria-pressed="true"] .wn-day > b { color: inherit; }
+
+/* Máy hẹp, hoặc chữ lớn làm chỗ hẹp lại: cùng bố cục, chữ và lề nhỏ hơn một bậc. Không dùng @container: Safari không quy đổi theo zoom của cỡ chữ lớn.
+   Safari còn làm tròn xuống cỡ ô nền theo điểm ảnh, nên ô sau khi phóng phải là số nguyên chia hết cho 4 (32, 36, 40px); lẻ thì dòng kẻ trôi dần khỏi chân chữ. */
+html[data-text-size="large"] .wallet-genz.bento .wn { --step: 1; --o: calc(36px * var(--ttl-text-unzoom)); }
+html[data-text-size="xlarge"] .wallet-genz.bento .wn { --step: 2; }
+@media (min-width: 419px) and (max-width: 600px) { html[data-text-size="xlarge"] .wallet-genz.bento .wn { --step: 1; } }
+@media (max-width: 395px) { .wallet-genz.bento .wn { --step: 1; } }
+@media (max-width: 359px) { html[data-text-size="xlarge"] .wallet-genz.bento .wn { --o: calc(36px * var(--ttl-text-unzoom)); } }
+@media (max-width: 375px) { html[data-text-size="large"] .wallet-genz.bento .wn { --step: 2; } }
+@media (max-width: 335px) { .wallet-genz.bento .wn { --step: 2; } }

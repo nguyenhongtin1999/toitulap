@@ -1,32 +1,33 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowDownLeft,ArrowUpRight,BookOpen,Check,Home,Layers3,NotebookPen,PiggyBank,ReceiptText,Search,ShieldCheck,WalletCards} from 'lucide-react';
+import {ArrowDownLeft,ArrowUpRight,BookOpen,Check,Home,Layers3,NotebookPen,PiggyBank,ReceiptText,Search,ShieldCheck} from 'lucide-react';
 import { BentoDock } from './bento-dock';
 import type {WalletOpenSource,WalletTaskRequest,WalletTaskResult} from './wallet-budget-extras';
 import {LifeDialog} from './life-dialog';
 import {LifeSaveStatus,useLife} from './life-workspace';
 import {WorkspaceAlert,WorkspaceFooter} from './everyday-shared';
 import {FinanceWorkspace,type FinanceAction} from './finance-workspace';
-import {LedgerWorkspace,LedgerHomeCard} from './ledger-workspace';
+import {LedgerWorkspace} from './ledger-workspace';
 import {LedgerEntryDialog,entryOf,newEntry,type LedgerEntry} from './ledger-entry';
 import {useMoneyBook} from './use-money-book';
-import {TaxWorkspace,TetHomeCard,TetWorkspace} from './money-long';
+import {TaxWorkspace,TetWorkspace} from './money-long';
 import {SplitGroupWorkspace} from './split-groups';
-import {DebtWorkspace,DueSoonCard,RecurringWorkspace} from './commitments-workspace';
+import {DebtWorkspace,RecurringWorkspace,openDebtTab,openRecurringTab} from './commitments-workspace';
 import {SavingWorkspace,WealthWorkspace,openSavingTab} from './saving-wealth';
 import {EventBudgetWorkspace,SideJobWorkspace} from './sidejob-event';
-import {localDay as todayKey} from '../lib/task-board';
 import {money} from '../lib/everyday';
 import {localDay} from '../lib/task-board';
 import {billRemaining} from '../lib/wallet-budget.mjs';
 import {walletView,walletInsights,searchWallet} from '../lib/wallet-os.mjs';
 import {ledgerMatches,spendingBook} from '../lib/money-book';
+import {walletDueList,type WalletDue} from '../lib/wallet-due';
+import {addDay,weekForecast} from '../lib/wallet-widget';
 import {emotionNudge} from '../lib/money-insights';
 import {WALLET_APPS,WALLET_GUIDES,PAYDAY_GUIDES,type WalletTool,type WalletGuide} from '../content/wallet-guides';
 import {WalletPhoto} from './wallet-genz-art';
 import {WalletBentoTop} from './wallet-bento';
+import {WalletNotebook,useNotebookBook} from './wallet-notebook';
 import {useAppTool} from './use-app-tool';
-import {WalletStackWidget,type WalletCard} from './motion-cards';
 import {WalletGenZHeading,WalletGenZTools,WalletGenZGuides,WalletGenZGuideCover} from './wallet-genz';
 
 export type WalletView='home'|WalletTool;
@@ -36,10 +37,10 @@ function Glyph({id,small=false}:{id:WalletTool;small?:boolean}){return <span cla
 
 export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,onAppearance,initialItem,onLaunchHandled,onOpenSource,onWalletTask,walletTasks=[]}:{view:string;onViewChange:(v:WalletView)=>void;notify:(s:string)=>void;onTask:(s:string,source:string)=>void;isDark:boolean;onAppearance:()=>void;initialItem?:{id:string;nonce:number}|null;onLaunchHandled?:()=>void;onOpenSource?:WalletOpenSource;onWalletTask?:(request:WalletTaskRequest)=>WalletTaskResult;walletTasks?:import('../lib/task-board').PersonalTask[]}){
  const life=useLife(),f=life.values.finance,today=localDay(),view=walletView(rawView) as WalletView;
- const [panel,setPanel]=useState<'search'|'switcher'|null>(null),[query,setQuery]=useState(''),[privateAmounts,setPrivateAmounts]=useState(false),[stack,setStack]=useState(-1),[guide,setGuide]=useState<WalletGuide|null>(null),[action,setAction]=useState<FinanceAction>(),[guideFilter,setGuideFilter]=useState<WalletTool|'all'>('all'),[learnQuery,setLearnQuery]=useState('');
+ const [panel,setPanel]=useState<'search'|'switcher'|null>(null),[query,setQuery]=useState(''),[privateAmounts,setPrivateAmounts]=useState(false),[guide,setGuide]=useState<WalletGuide|null>(null),[action,setAction]=useState<FinanceAction>(),[guideFilter,setGuideFilter]=useState<WalletTool|'all'>('all'),[learnQuery,setLearnQuery]=useState('');
  const counter=useRef(0),pageRef=useRef<HTMLDivElement>(null),s=walletInsights(f,today),search=searchWallet(f,WALLET_APPS,WALLET_GUIDES,query);
  // Khoản đã chi, đã thu: ghi ở Sổ chi tiêu hay ở phần khác của Ví đều nằm chung trong một sổ (lib/money-book.ts).
- const ledger=useMoneyBook(),spending=spendingBook(f,ledger.own,today),found=ledgerMatches(ledger.own,query);
+ const ledger=useMoneyBook(),{recurring,month,week,tet}=useNotebookBook(ledger.own,ledger.items,today),spending=spendingBook(f,ledger.own,today),found=ledgerMatches(ledger.own,query);
  const [entry,setEntry]=useState<LedgerEntry|null>(null),[nudge,setNudge]=useState<string|null>(null);
  const consumedLaunch=useRef<number|null>(null);
  useEffect(()=>{if(!life.ready||life.conflicts.finance||!initialItem||consumedLaunch.current===initialItem.nonce)return;consumedLaunch.current=initialItem.nonce;const line=f.lines.find(l=>l.id===initialItem.id);if(!line&&initialItem.id.startsWith('cycle:')){const id=initialItem.id.slice(6);if(f.budget?.cycles.some(c=>c.id===id)||id.startsWith('document:')&&f.budget?.documents?.some(d=>d.id===id.slice(9))||id.startsWith('review:')&&f.budget?.notes?.some(n=>n.id===id.slice(7))){setPanel(null);onViewChange('budget');setAction({id:++counter.current,type:'cycle',cycleId:id});}else notify('Kế hoạch này không còn trong Ví.');}else if(line){setPanel(null);setAction({id:++counter.current,type:'line',line:{...line}});}else notify('Khoản này không còn trong bản ghi Ví.');onLaunchHandled?.();},[life.ready,life.conflicts.finance,initialItem?.nonce,f.lines]);
@@ -54,30 +55,37 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
  const openRecord=(id:string)=>{const line=f.lines.find(l=>l.id===id);if(line)edit('line',line);};
  const openGuide=(g:WalletGuide)=>{setPanel(null);setGuide(g);};
  const shelves=(app?:WalletTool)=><section className="wallet-guide-shelf"><div className="wallet-os-section"><h3>{app?'Dùng công cụ này rõ hơn':'Sổ tay tiền nhỏ'}</h3>{!app&&<button onClick={()=>open('learn')}>Xem sổ tay<ArrowUpRight size={15}/></button>}</div><WalletGenZGuides compact guides={WALLET_GUIDES.filter(g=>!app||g.app===app).slice(0,3)} onOpen={openGuide}/></section>;
- const stackCards:WalletCard[]=[
-  {id:'budget',name:'Kỳ này',amount:amount(s.budget.reserved),note:`Cần dành riêng trong kỳ${s.budget.unknown?` · ${s.budget.unknown} khoản còn thiếu số tiền`:''}`,meta:f.end?`Kỳ đến ${shortDate(f.end)}`:'Chưa chọn ngày cuối kỳ',progress:s.reserveProgress??null,tone:'sun',icon:<WalletCards size={15}/>,openLabel:'Mở Kỳ này',onOpen:()=>open('budget')},
-  {id:'fund',name:f.fund.title||'Quỹ nhỏ',amount:amount(s.saved),note:s.progress===null?'Chưa đặt mục tiêu cho quỹ':`Đã ghi ${s.progress}% mục tiêu tự đặt`,meta:'Quỹ dự phòng & hũ tiết kiệm',progress:s.progress??null,tone:'violet',icon:<PiggyBank size={15}/>,openLabel:'Mở Quỹ nhỏ',onOpen:()=>open('fund')},
-  {id:'small',name:`Chi tháng ${Number(today.slice(5,7))}`,amount:amount(spending.total),note:`${spending.count} khoản đã chi${spending.unknown?` · ${spending.unknown} khoản thiếu tiền`:''}`,meta:'Chỉ những khoản đã ghi',progress:null,tone:'graphite',icon:<ReceiptText size={15}/>,openLabel:'Mở Chi đã ghi',onOpen:()=>open('small')},
- ];
- const stackWidget=<section className="wallet-widget-stack mc-wallet-shell" aria-label="Chồng thẻ Ví">
-  <div className="wallet-os-section"><span className="wallet-os-eyebrow"><Layers3 size={15}/> THEO GHI CHÉP</span>{stack>=0?<button onClick={()=>setStack(-1)}>Xoè cả 3</button>:<span className="mc-wallet-tip">Chạm một thẻ</span>}</div>
-  <WalletStackWidget cards={stackCards} selected={stack>=0?stack:null} onSelect={i=>setStack(i===null?-1:i)}/>
- </section>;
+ // Khoản có ngày trong kỳ; null là chưa có số tiền.
+ const scheduled=s.pending.map((line:NonNullable<FinanceAction['line']>)=>({id:line.id,title:line.title,day:line.day,kind:line.kind,amount:line.kind==='reserve'?billRemaining(f,line):line.amount===''?null:Number(line.amount)}));
+ const forecast=s.budget.balance===null?null:weekForecast(s.budget.balance,s.projection,scheduled.map(({id,title,day,kind,amount:sum}:(typeof scheduled)[number])=>({id,title,day,amount:sum===null?null:kind==='income'?sum:-sum})),today);
+ const due=walletDueList(scheduled,recurring,today),weekEnd=addDay(today,7);
+ // Dự tính chỉ cộng trừ khoản ở Dòng tiền. Hóa đơn, khoản định kỳ và nợ tới hạn trong tuần được nêu riêng để hai phần không như lệch nhau.
+ const outside=forecast?recurring.length:0;
+ // Kỳ kết thúc trong tuần này mà sau đó còn khoản theo lịch: nói rõ số dự tính chưa gồm các khoản ấy.
+ const cutoff=forecast&&f.end&&f.end<weekEnd&&f.lines.some(l=>!l.paid&&l.kind!=='reserve'&&l.day>f.end&&l.day<=weekEnd)?f.end:null;
+ const later=s.firstShortfall&&s.firstShortfall.day>weekEnd?{day:s.firstShortfall.day,amount:Math.abs(s.firstShortfall.balance)}:null;
+ // Chạm một khoản: khoản ở Dòng tiền sửa ngay tại chỗ, khoản định kỳ hay nợ mở đúng trang và đúng mục đã ghi.
+ const openDue=(row:WalletDue)=>{
+  const line=row.line&&s.pending.find((l:NonNullable<FinanceAction['line']>)=>l.id===row.line),kind=row.item?.kind;
+  if(line){edit('line',line);return;}
+  if(!row.item||!kind)return;
+  if(kind==='owe'||kind==='lent')openDebtTab(kind);
+  else openRecurringTab(kind==='trial'?'sub':kind==='installment'?'inst':kind);
+  open(row.item.tool);
+ };
  const remainingNegative=s.budget.remaining!==null&&s.budget.remaining<0;
- const dueLines=s.pending.slice(0,3).map((line:NonNullable<FinanceAction['line']>)=>({id:line.id,title:line.title||'Khoản chưa đặt tên',day:line.day,kind:line.kind,amountText:line.amount!==''?(line.kind==='income'?'+':'−')+amount(line.kind==='reserve'?billRemaining(f,line):Number(line.amount)):'Chưa nhập tiền'}));
  const home=<>
-  <WalletBentoTop balance={s.budget.balance} hidden={privateAmounts} today={today} projection={s.projection} amount={amount}
+  <WalletBentoTop balance={s.budget.balance} hidden={privateAmounts} forecast={forecast} amount={amount}
    reserved={amount(s.budget.reserved)} remainingLabel={remainingNegative?'Còn thiếu':'Còn chưa phân'} remainingNegative={remainingNegative}
    remaining={s.budget.remaining===null&&f.budget?.activeId?(privateAmounts?'••••':'Chờ đối chiếu'):amount(s.budget.remaining===null?null:Math.abs(s.budget.remaining))}
-   due={dueLines} dueCount={s.pending.length} unknown={s.budget.unknown} shortfall={s.firstShortfall?{day:s.firstShortfall.day,text:amount(Math.abs(s.firstShortfall.balance))}:null}
    onToggleHidden={()=>setPrivateAmounts(!privateAmounts)} onEditBalance={()=>edit('balance')} onExpense={()=>record('expense')} onIncome={()=>record('income')}
-   onReserve={()=>{open('budget');edit('reserve');}} onOpenCash={()=>open('cash')} onOpenBudget={()=>open('budget')}
-   onOpenLine={id=>{const line=s.pending.find((l:NonNullable<FinanceAction['line']>)=>l.id===id);open('cash');if(line)edit('line',line);}}/>
-  <TetHomeCard onOpen={()=>open('tet')}/>
-  <LedgerHomeCard onOpen={()=>open('ledger')}/>
-  <DueSoonCard today={todayKey()} horizon={7} onOpen={tool=>open(tool)}/>
+   onReserve={()=>{open('budget');edit('reserve');}}>
+   <WalletNotebook today={today} hidden={privateAmounts} amount={amount} forecast={forecast} later={later} cutoff={cutoff} outside={outside} due={due} unknown={s.budget.unknown} tet={tet?.season?tet:null}
+    ledger={ledger.ready?{month:Number(today.slice(5,7)),count:month.count,income:month.income,spent:month.spent,unknown:spending.unknown,over:month.overBudget,weekLeft:week?week.remaining:null}:null}
+    fund={{title:f.fund.title||'Quỹ nhỏ',saved:s.saved,progress:s.progress}} reserved={s.budget.reserved}
+    onOpen={open} onOpenDue={openDue} onEditBalance={()=>edit('balance')} onAddDue={()=>edit('expense')} onRecord={()=>record('expense')}/>
+  </WalletBentoTop>
   <WalletGenZTools onNavigate={open}/>
-  {stackWidget}
   <div className="wallet-os-mini-widgets"><button onClick={()=>open('cash')}><WalletPhoto id="cash"/><span>Theo lịch đã nhập</span><strong>{s.pending.length} khoản</strong><small>{s.firstShortfall?'Có mốc dự tính thiếu tiền':'Mở để đối chiếu từng ngày'}</small><ArrowUpRight size={16}/></button><button onClick={()=>open('bill')}><WalletPhoto id="bill"/><span>Hóa đơn đang tính</span><strong>{f.bill.lines.length} món</strong><small>{f.bill.names.length} người · {f.bill.method==='equal'?'Chia đều':f.bill.method==='items'?'Theo món':'Theo tỷ lệ'}</small><ArrowUpRight size={16}/></button></div>
   {shelves()}
   <p className="wallet-os-note"><ShieldCheck size={16}/>Ví là sổ ghi chép của bạn. Không liên kết ngân hàng, giữ tiền hoặc thực hiện thanh toán.</p>

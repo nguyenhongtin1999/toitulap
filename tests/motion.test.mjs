@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SPRINGS, css, springAt, springLinear } from '../scripts/motion-springs.mjs';
-import { balanceRanges, balanceSeries, forecastBars, shortMoney, sparkPath } from '../lib/wallet-widget.ts';
+import { balanceRanges, balanceSeries, sparkPath } from '../lib/wallet-widget.ts';
 import { agendaNowY } from '../lib/day-blocks.ts';
-import { bentoLayout, notifyStackLayout, stampCard, stampSeed, walletStackLayout } from '../lib/card-stacks.ts';
+import { bentoLayout, notifyStackLayout, stampCard, stampSeed } from '../lib/card-stacks.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -117,18 +117,7 @@ test('Lịch trong ngày (Day Agenda): đường bây giờ đi theo giờ thậ
   for (const gate of ['@media (prefers-reduced-motion: reduce){.mw-balance-inner,.mw-range-pill,.mw-agenda-block', 'html[data-reduce-motion="true"] :is(.mw-balance-inner,.mw-range-pill,.mw-agenda-block']) assert.ok(css.includes(gate), gate);
 });
 
-test('Chồng thẻ Ví và chồng thông báo: vị trí đúng thông số Motionary', () => {
-  const fan = walletStackLayout(3, null);
-  assert.deepEqual(fan.slots.map(x => x.y), [0, 46, 92]); assert.equal(fan.height, 92 + 168);
-  assert.deepEqual(fan.slots.map(x => x.z), [1, 2, 3]);
-  const pick = walletStackLayout(3, 1);
-  assert.deepEqual(pick.slots[1], { y: 0, scale: 1, z: 4, covered: false });
-  assert.deepEqual([pick.slots[0].y, pick.slots[2].y], [178, 188]);
-  assert.deepEqual([pick.slots[0].scale, pick.slots[2].scale], [0.9, 0.93]);
-  assert.equal(pick.height, 178 + 10 + 46);
-  assert.deepEqual(walletStackLayout(4, 0).slots.slice(1).map(x => x.scale), [0.9, 0.93, 0.96]);
-  assert.equal(walletStackLayout(3, 7).height, fan.height, 'chọn ngoài phạm vi thì coi như xoè');
-
+test('Chồng thông báo: vị trí đúng thông số Motionary', () => {
   const shut = notifyStackLayout(4, false);
   assert.deepEqual(shut.slots.map(x => x.y), [0, 12, 24, 24]);
   assert.deepEqual(shut.slots.map(x => x.scale), [1, 0.95, 0.9, 0.9]);
@@ -166,12 +155,11 @@ test('Thẻ đóng dấu: mỗi ngày trong chuỗi một dấu, đủ 8 là tr�
   assert.notDeepEqual(stampSeed('2026-12-06').tilt, a.tilt);
 });
 
-test('Đợt 3: thẻ lật, chồng thẻ Ví, chồng thông báo và thẻ đóng dấu được nối đúng chỗ', () => {
+test('Đợt 3: thẻ lật, chồng thông báo và thẻ đóng dấu được nối đúng chỗ', () => {
   const cards = src('components/motion-cards.tsx'), css = src('app/motion-cards.css');
   assert.match(cards, /MIT, © 2026 Feiyu \(Alan\) Chang/); assert.match(css, /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
-  for (const name of ['FlipCard', 'WalletStackWidget', 'NotifyStack', 'StampCardWidget']) assert.match(cards, new RegExp(`export function ${name}\\(`), name);
-  for (const spring of ['cardflip', 'wallet', 'notify', 'reward']) assert.match(css, new RegExp(`var\\(--mo-${spring}-dur,`), spring);
-  assert.match(css, /calc\(var\(--i,0\) \* 35ms\)/, 'chồng thẻ Ví lệch nhau 35 ms');
+  for (const name of ['FlipCard', 'NotifyStack', 'StampCardWidget']) assert.match(cards, new RegExp(`export function ${name}\\(`), name);
+  for (const spring of ['cardflip', 'notify', 'reward']) assert.match(css, new RegExp(`var\\(--mo-${spring}-dur,`), spring);
   assert.match(cards, /\['--d' as string\]: `\$\{order \* 40\}ms`/, 'chồng thông báo lệch nhau 40 ms, thu lại theo thứ tự ngược');
   assert.match(css, /@keyframes mc-slam\{from\{opacity:0;transform:rotate\(var\(--tilt,0deg\)\) scale\(2\.4\)\}\}/);
   assert.match(css, /\.mc-stamp-mark\[data-fresh\]\{animation:mc-slam \.16s/);
@@ -183,10 +171,6 @@ test('Đợt 3: thẻ lật, chồng thẻ Ví, chồng thông báo và thẻ đ
   assert.match(growth, /<FlipCard key=\{`\$\{card\.id\}:\$\{review\.done\}`\} turns=\{review\.turns\}/);
   assert.match(growth, /setReview\(\{ \.\.\.review, turns: 0, done: review\.done \+ 1 \}\)/);
   assert.doesNotMatch(growth, /review\.flipped/);
-  // Ví: ba thẻ cũ thành chồng thẻ, mỗi thẻ vẫn mở đúng công cụ.
-  const wallet = src('components/wallet-workspace.tsx');
-  assert.match(wallet, /<WalletStackWidget cards=\{stackCards\} selected=\{stack>=0\?stack:null\}/);
-  for (const tool of ['budget', 'fund', 'small']) assert.match(wallet, new RegExp(`onOpen:\\(\\)=>open\\('${tool}'\\)`), tool);
   // Hôm nay: việc hẹn làm tiếp vẫn mở và dời được, nhiều việc thì xếp chồng.
   const today = src('components/fixes-today.tsx');
   assert.match(today, /<NotifyStack items=\{items\} expanded=\{expanded\}/);
@@ -276,27 +260,9 @@ test('Widget và thẻ Motionary có bản sáng: giao diện sáng nền giấy
   assert.match(widgets, /getComputedStyle\(el\)\.getPropertyValue\('--mw-fg'\)/);
   assert.match(widgets, /attributeFilter: \['data-theme'\]/);
   assert.doesNotMatch(widgets, /rgb\(255 255 255/);
-  // Thẻ ghi nhớ: giấy trắng khi sáng, than chì khi tối; thẻ Ví thứ ba màu trời khi sáng.
+  // Thẻ ghi nhớ: giấy trắng khi sáng, than chì khi tối.
   assert.match(cards, /\.mc-flip\{[^}]*--mc-face:linear-gradient\(150deg,#FFFFFF,#F4F4F8\);--mc-ink:#17171A/);
   assert.ok(cards.includes(`${dark} .mc-flip{--mc-face:linear-gradient(150deg,#2D2D33,#17171A);--mc-ink:#fff`));
-  assert.match(cards, /\.mc-wallet-card\[data-tone="graphite"\]\{background:linear-gradient\(135deg,#6CB8FF,#2F6FE0\)\}/);
-  assert.ok(cards.includes(`${dark} .mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#3A3C45,#1C1D22)}`));
-});
-
-test('Bento Sống · Ví: cột dự tính 7 ngày chỉ dựa trên số dư và lịch thu chi đã nhập', () => {
-  const projection = [{ day: '2026-12-05', balance: 9_000_000 }, { day: '2026-12-09', balance: 8_350_000 }, { day: '2026-12-10', balance: 23_350_000 }];
-  const f = forecastBars(12_500_000, projection, '2026-12-03');
-  assert.deepEqual(f.bars.map(b => b.day.slice(5)), ['12-04', '12-05', '12-06', '12-07', '12-08', '12-09', '12-10']);
-  assert.deepEqual(f.bars.map(b => b.label), ['12,5', '9', '9', '9', '9', '8,4', '23,4']);
-  assert.deepEqual(f.bars.map(b => b.tone), ['ink', 'ink', 'ink', 'ink', 'ink', 'ink', 'high']);
-  assert.ok(f.bars.every(b => b.height >= 34 && b.height <= 100)); assert.equal(Math.max(...f.bars.map(b => b.height)), 100);
-  assert.equal(f.percent, 86.8); assert.deepEqual(f.lowest, { day: '2026-12-09', value: 8_350_000 });
-  // Không có lịch thu chi: cột bằng nhau, không có điểm thấp nhất, không bày phần trăm.
-  const flat = forecastBars(5_000_000, [], '2026-12-03');
-  assert.equal(flat.moves, false); assert.equal(flat.lowest, null); assert.ok(flat.bars.every(b => b.tone === 'ink' && b.height === flat.bars[0].height));
-  // Dự tính âm thì cột báo đỏ.
-  assert.equal(forecastBars(1_000_000, [{ day: '2026-12-04', balance: -500_000 }], '2026-12-03').bars[0].tone, 'neg');
-  assert.equal(shortMoney(650_000), '650k'); assert.equal(shortMoney(-2_000_000), '−2'); assert.equal(shortMoney(12_540_000), '12,5');
 });
 
 test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, nút và thanh đáy theo mẫu', () => {
@@ -306,19 +272,18 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   assert.match(tokens, /\.bento \{[^}]*--bt-canvas: #ECEBE7;[^}]*--bt-accent: #D8EE2E;/);
   assert.match(tokens, /html\[data-theme="dark"\] \.iphone-shell\) \.bento \{[^}]*--bt-canvas: #111113;/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /wallet-genz\.css";\n\s*import "(\.\/|\.\.\/app\/)bento\.css";\n\s*import "(\.\/|\.\.\/app\/)wallet-bento\.css";/, file);
-  // Ô công cụ, thẻ Tết, Sổ chi tiêu và các thẻ, nút khác giữ đúng bản Gen Z ban đầu: không ghi đè bảng màu --wg-* hay thẻ cũ.
+  // Ô công cụ và các thẻ, nút khác giữ đúng bản Gen Z ban đầu: không ghi đè bảng màu --wg-* hay thẻ cũ.
   assert.doesNotMatch(css, /--wg-[a-z-]+\s*:/);
-  for (const old of ['.wallet-genz-tool-grid', '.wallet-genz-mini-apps', '.ml-tet-home', '.wallet-widget-stack', '.life-card', '.wallet-os-quick', '.wallet-control-grid', '.life-primary']) assert.ok(!css.includes(old), old);
+  for (const old of ['.wallet-genz-tool-grid', '.wallet-genz-mini-apps', '.life-card', '.wallet-os-quick', '.wallet-control-grid', '.life-primary']) assert.ok(!css.includes(old), old);
   // Thanh đáy dùng chung BentoDock (mẫu 3 + 4): màu bạc hà của Ví, nút tròn Ghi chi; không còn kiểu riêng cho dock cũ.
   assert.match(wallet, /<BentoDock label="Dock Ví" accent="mint"[^\n]*add=\{\{label:'Ghi chi',onClick:\(\)=>record\('expense'\)\}\}/);
   assert.ok(!css.includes('.wallet-os-dock'), 'không còn kiểu dock cũ');
-  assert.match(css, /animation: wb-grow/); assert.match(css, /prefers-reduced-motion: no-preference/);
-  // Viền ngoài kiểu Ví cũ chỉ cho Tiền thực có, Dự tính 7 ngày, Sắp đến hạn và thanh đáy.
+  // Viền ngoài kiểu Ví cũ cho thẻ số dư; năm phần bên dưới (tests/wallet-notebook.test.mjs) dùng cùng khung này.
   assert.match(css, /--wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb\(32 34 39 \/ \.125\), 0 10px 18px/);
-  const frame = css.match(/:is\(\.wb-balance, \.wb-forecast, \.wb-due\) \{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
+  const frame = css.match(/\.wallet-genz\.bento \.wb-balance \{ border: 1px solid var\(--wb-frame-line\); box-shadow: var\(--wb-frame-shadow\); \}/);
   assert.ok(frame, 'quy tắc viền ngoài thẻ');
   assert.equal((css.match(/var\(--wb-frame-shadow\)/g) || []).length, 1, 'các thẻ khác giữ đúng Bento Sống');
-  // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư, mở từng khoản; tìm kiếm ở thanh tiêu đề, nút ẩn/hiện tiền trong thẻ Tiền thực có.
+  // Ví dùng khối mới: đủ nút ghi chi, ghi thu, dành riêng, sửa số dư; tìm kiếm ở thanh tiêu đề, nút ẩn/hiện tiền trong thẻ Tiền thực có.
   assert.match(wallet, /className="mini-app-content life-app everyday-app workspace-v69 life-wallet-page wallet-os wallet-genz bento"/);
   assert.match(wallet, /<WalletBentoTop balance=\{s\.budget\.balance\} hidden=\{privateAmounts\}/);
   assert.match(wallet, /onExpense=\{\(\)=>record\('expense'\)\} onIncome=\{\(\)=>record\('income'\)\}/);
@@ -329,5 +294,5 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   assert.doesNotMatch(wallet, /wallet-os-tools/);
   assert.doesNotMatch(top, /Trung tâm điều khiển Ví|className="wb-head"/);
   assert.match(top, /<span className="wb-eyebrow">SỐ DƯ CỦA BẠN<\/span>\n\s*<div className="wb-amount-row" data-hidden=\{hidden \|\| undefined\}>/); assert.match(top, /<\/strong><\/button>\}\n\s*<button type="button" className="wb-eye"/);
-  assert.match(top, /Nhập số tiền hiện có/); assert.match(top, /Chưa có khoản cần đối chiếu/);
+  assert.match(top, /Nhập số tiền hiện có/);
 });
