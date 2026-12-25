@@ -76,11 +76,11 @@ function HomeViewer({ index, onIndex, onClose }: { index: number; onIndex: (next
     if (event.key === "ArrowLeft") move(-1);
     else if (event.key === "ArrowRight") move(1);
   };
-  return <dialog ref={dialog} className="hml-view" aria-labelledby="hml-view-title" onClose={onClose} onKeyDown={onKey}>
+  return <dialog ref={dialog} className="hml-view" aria-labelledby="hml-view-title" aria-describedby="hml-view-count" onClose={onClose} onKeyDown={onKey}>
     <div className="hml-view-scroll" key={sample.key} onClick={() => setBar(shown => !shown)}><HomeStage sample={sample}/></div>
     <div className="hml-bar" data-hidden={bar ? undefined : true} inert={!bar}>
       <button type="button" className="hml-round" aria-label="Mẫu trước" onClick={() => move(-1)}><ChevronLeft size={22} aria-hidden="true"/></button>
-      <div className="hml-bar-text"><h2 id="hml-view-title" ref={title} tabIndex={-1}>Mẫu {sample.id} · {sample.name}</h2><p>{index + 1} trên {total}</p></div>
+      <div className="hml-bar-text"><h2 id="hml-view-title" ref={title} tabIndex={-1}>{sample.name}</h2><p id="hml-view-count">Mẫu {sample.id} · {index + 1} trên {total}</p></div>
       <button type="button" className="hml-round" aria-label="Mẫu sau" onClick={() => move(1)}><ChevronRight size={22} aria-hidden="true"/></button>
       <button type="button" className="hml-round" aria-label="Đóng" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true"/></button>
     </div>
