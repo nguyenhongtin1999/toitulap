@@ -1,6 +1,7 @@
 /* Màn hình khởi động "Nắng dâng đầy chữ". Kiểu gốc là trạng thái đứng yên; đoạn kết (đầy, tràn, rút lên, bay về đầu trang) do components/launch-screen.tsx điều khiển.
- * --launch-base phải trùng màu trong lib/launch-theme.ts, ảnh mở app của iPhone và màu nền mở app của Android, để các lớp nối nhau không thấy chỗ đổi. */
-.launch { --launch-base:#ffc71a; --glow-1:#ffe06a; --glow-2:#ffd02a; --name:#15181f; --ghost:#edb300; --sun:#ff7a2f; --mid:#ff7a2f; --low:#fff6d8; --bubble:#ffd02a; position:fixed; z-index:2000; inset:0; }
+ * --launch-base phải trùng màu trong lib/launch-theme.ts, ảnh mở app của iPhone và màu nền mở app của Android, để các lớp nối nhau không thấy chỗ đổi.
+ * Màu cam ở giao diện sáng (--sun, --mid) là màu cam của logo ở đầu trang, nơi tên app bay về. */
+.launch { --launch-base:#ffc71a; --glow-1:#ffe06a; --glow-2:#ffd02a; --name:#15181f; --ghost:#edb300; --sun:#ffa733; --mid:#ffa733; --low:#fff6d8; --bubble:#ffd02a; position:fixed; z-index:2000; inset:0; }
 html:is([data-launch~=dark],[data-theme=dark]:not([data-launch])) .launch { --launch-base:#0d1329; --glow-1:#233069; --glow-2:#111936; --name:#fff; --ghost:#323f78; --sun:#ffc93c; --mid:#3f55b4; --low:#1f2b66; --bubble:#ffc93c; }
 .launch-shell { background:var(--launch-base); }
 .launch[data-phase=leave] { pointer-events:none; }

@@ -412,6 +412,6 @@
   .acl-design[data-live] { border-color:#a07c12; }
 }
 
-/* Năm mục quản trị: tự xuống dòng khi hẹp; trên điện thoại mục lẻ cuối cùng rộng cả hàng. */
+/* Các mục quản trị: tự xuống dòng khi hẹp; trên điện thoại mỗi hàng hai mục, mục lẻ cuối cùng rộng cả hàng. */
 .ce-desk-nav { flex-wrap:wrap; }
 @media(max-width:460px) { .ce-desk-nav button:last-child:nth-child(odd) { grid-column:1/-1; } }

@@ -1,0 +1,40 @@
+/* Mẫu màn hình khởi động 777 "Lỗ khoá" (components/launch-keyhole.tsx). Kiểu gốc là trạng thái sau cùng; mỗi chuyển động bắt đầu từ trạng thái trước đó, nên tắt chuyển động thì mọi thứ vẫn ở đúng chỗ. */
+.lk { --ring-0:#fff9df; --ring-1:#ffefa6; --ring-2:#ffe678; --ring-3:#ffde52; --ring-4:#ffd73a; --ring-5:#ffd12a; --ring-6:#ffcb1c; --ring-7:#ffc50f; --ring-8:#ffc008; --edge:#fff; --edge-width:16px; --wave:#fff; --ink:#15181f; --note:#4a3d05;
+  --room:#fff2c9; --floor:#f3c56b; --frame:#fff; --sky-1:#bfe4ff; --sky-2:#fff3cf; --city:#ffc65a; --wood:#c98a45; --wood-2:#a96e30; --leaf:#4f9d6b; --leaf-2:#3b7f54; --pot:#ff8f6b; --drape:#ffd83c; --cat:#fff; --laptop:#e8ecf4; --laptop-2:#c9d0de; --screen:#ffd83c; --track:#ffffffa6; --bar:#15181f; --arm:#15181f; --lamp:#ff8f6b; --rug:#fff7df; --cat-line:#f0d9b0; --shade:#5460a6; --shade-from:.5; --veil:#fffcee; }
+.lk[data-theme=dark] { --ring-0:#33427c; --ring-1:#2b3869; --ring-2:#232e57; --ring-3:#1c2649; --ring-4:#171f3d; --ring-5:#131a33; --ring-6:#10162c; --ring-7:#0d1326; --ring-8:#0a1022; --edge:#ffdf85; --edge-width:9px; --wave:#a9b8ee80; --ink:#fff; --note:#c3cce2;
+  --room:#c98a1e; --floor:#6f4710; --frame:#ffe9b0; --sky-1:#121b40; --sky-2:#2b3c78; --city:#0c1430; --wood:#8a5a22; --wood-2:#5f3b12; --leaf:#4e8a4f; --leaf-2:#35683c; --pot:#e06a4a; --drape:#ffd34d; --cat:#fff3d6; --laptop:#f3e6c6; --laptop-2:#d8c08a; --screen:#fff6d8; --track:#e7d3a2; --bar:#d98d14; --arm:#5f3b12; --lamp:#fff6d8; --rug:#b27a24; --cat-line:#dcc596; --shade:#10183c; --shade-from:.84; --veil:#ffbe55; }
+.lk .is-night,.lk[data-theme=dark] .is-day { display:none; }
+.lk[data-theme=dark] .is-night { display:inline; }
+.lk-veil,.lk-shade,.lk-wave,.lk-snore { opacity:0; }
+.lk-shade { animation:lk-shade 1s .1s cubic-bezier(.4,0,.3,1) backwards; }
+.lk-drape { animation:lk-drape 1s .16s cubic-bezier(.3,.75,.25,1) backwards; }
+.lk-sun { animation:lk-sun 1.1s .24s cubic-bezier(.2,.8,.3,1) backwards; }
+.lk-wave { animation:lk-wave 3s .55s linear infinite backwards; }
+.lk-wave.is-late { animation-delay:2.05s; }
+.lk-cat { animation:lk-cat 2.8s ease-in-out infinite alternate; }
+.lk-beam { opacity:.55; animation:lk-beam .8s .5s ease-out backwards; }
+.lk-snore { animation:lk-snore 2.6s .7s ease-out infinite backwards; }
+.lk-snore.is-late { animation-delay:1.3s; }
+.lk-leaf { animation:lk-leaf 2.4s ease-in-out infinite alternate; }
+.lk-load { animation:lk-load 1.5s .5s cubic-bezier(.5,.1,.5,.9) infinite both; }
+.lk-twinkle { animation:lk-twinkle 1.9s ease-in-out infinite alternate; }
+.lk-twinkle.is-late { animation-delay:-1.1s; }
+/* Giao diện tối: rèm mở sẵn, đèn bàn chớp vài nhịp rồi sáng hẳn, ánh đèn hắt ra ngoài lỗ khoá. */
+.lk[data-theme=dark] .lk-shade { animation:lk-lamp .95s .3s linear backwards; }
+.lk[data-theme=dark] .lk-spill { animation:lk-lamp-out .95s .3s linear backwards; }
+.lk[data-theme=dark] .lk-edge { animation:lk-edge .95s .3s linear backwards; }
+.lk[data-theme=dark] .lk-drape { animation:none; }
+.lk[data-still] * { animation:none!important; }
+@keyframes lk-shade { from { opacity:var(--shade-from,.46); } }
+@keyframes lk-beam { from { opacity:0; } }
+@keyframes lk-twinkle { from { opacity:1; } to { opacity:.32; } }
+@keyframes lk-drape { from { transform:scaleX(1.94); } }
+@keyframes lk-sun { from { transform:translateY(36px); } }
+@keyframes lk-wave { from { transform:scale(1); opacity:0; } 12% { opacity:.6; } 70% { opacity:.14; } to { transform:scale(3); opacity:0; } }
+@keyframes lk-snore { from { transform:translate(-3px,5px) scale(.6); opacity:0; } 30% { opacity:.75; } 70% { opacity:.6; } to { transform:translate(5px,-9px) scale(1); opacity:0; } }
+@keyframes lk-cat { from { transform:scaleY(1); } to { transform:scaleY(1.055); } }
+@keyframes lk-leaf { from { transform:rotate(-2.4deg); } to { transform:rotate(3deg); } }
+@keyframes lk-load { from { transform:translateX(-8px); } to { transform:translateX(37px); } }
+@keyframes lk-lamp { 0% { opacity:.84; } 9% { opacity:.3; } 16% { opacity:.76; } 26%,30% { opacity:.12; } 36% { opacity:.5; } 60% { opacity:.08; } 100% { opacity:0; } }
+@keyframes lk-lamp-out { 0% { opacity:0; } 9% { opacity:.6; } 16% { opacity:.1; } 26%,30% { opacity:.86; } 36% { opacity:.36; } 60%,100% { opacity:1; } }
+@keyframes lk-edge { 0% { stroke:#5a6594; } 9% { stroke:#cbb27c; } 16% { stroke:#6a719a; } 26%,30% { stroke:#ffdf85; } 36% { stroke:#a9986f; } 60%,100% { stroke:#ffdf85; } }
