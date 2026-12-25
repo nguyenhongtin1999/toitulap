@@ -48,7 +48,7 @@ const WORDS: readonly [PictureId, readonly string[]][] = [
   ['market', ['chợ', 'siêu thị', 'thực phẩm', 'gạo', 'bách hóa', 'tạp hóa', 'sữa']],
   ['gift', ['quà', 'sinh nhật', 'cưới', 'mừng', 'thôi nôi', 'đầy tháng', 'lì xì', 'hiếu hỉ', 'biếu']],
   ['study', ['học phí', 'học', 'khóa học', 'sách', 'tiếng anh', 'chứng chỉ', 'lệ phí thi', 'ielts', 'toeic']],
-  ['fun', ['spotify', 'netflix', 'youtube', 'nhạc', 'phim', 'game', 'karaoke', 'concert', 'giải trí']],
+  ['fun', ['spotify', 'netflix', 'youtube', 'nhạc', 'phim', 'game', 'karaoke', 'concert', 'giải trí', 'tai nghe']],
   ['clothes', ['quần áo', 'áo', 'váy', 'giày', 'dép']],
   ['laundry', ['giặt', 'giặt ủi', 'giặt là']],
   ['shopping', ['mua sắm', 'shopee', 'lazada', 'tiktok shop', 'mỹ phẩm']],
@@ -57,6 +57,7 @@ const WORDS: readonly [PictureId, readonly string[]][] = [
   ['rent', ['nhà', 'trọ', 'phòng', 'thuê', 'chung cư', 'ký túc xá', 'ktx', 'cọc', 'quản lý']],
   ['papers', ['hộ chiếu', 'căn cước', 'giấy tờ', 'hồ sơ', 'công chứng', 'lệ phí', 'thuế', 'bằng lái']],
   ['tet', ['thưởng']],
+  ['friends', ['đi chơi', 'phần chia', 'hẹn hò']],
   ['desk', ['làm thêm', 'tăng ca', 'dạy kèm', 'gia sư', 'freelance']],
   ['pay', ['lương']],
 ];

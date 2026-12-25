@@ -77,6 +77,8 @@ test('Tìm kiếm: khoản vừa ghi mới nhất trước, gõ không dấu v�
 test('Gợi ý tên khoản: hình trên gợi ý đúng là hình sau khi chọn', () => {
   for (const { title, picture } of INCOME_IDEAS) assert.equal(linePicture({ title, income: true }), picture, title);
   for (const { title, picture } of RESERVE_IDEAS) assert.equal(linePicture({ title, income: false }), picture, title);
+  // Phần lấy từ Chia tiền, Đi chơi hay món đang cân nhắc cũng có hình đúng nghĩa; “phòng” trong “Dự phòng” không thành tiền phòng.
+  assert.deepEqual(['Phần chia · Mình', 'Phần đi chơi của tôi', 'Tai nghe chống ồn', 'Dự phòng', 'Tiền phòng'].map(title => linePicture({ title, income: false })), ['friends', 'friends', 'fun', 'savings', 'rent']);
 });
 
 test('Bảng Chuyển hướng trang đủ mọi trang của Ví, mỗi trang đúng một lần, hàng nào cũng đủ hai ô', () => {
@@ -95,6 +97,8 @@ test('Mọi bảng nhập của Ví dùng chung một khung: đầu bảng có h
   assert.ok(panels >= 50, String(panels));
   // Kiểu dáng nạp ở cả app chính lẫn bản khách.
   assert.match(src('app/layout.tsx'), /wallet-panel\.css/); assert.match(src('web-pages/app-styles.ts'), /wallet-panel\.css/);
+  // Nút Bộ sưu tập ở chân bảng không được đẩy nút chính ra ngoài mép.
+  assert.match(src('app/wallet-panel.css'), /\.wp-actions > \.cs-save-button \{ flex: 1 1 0; width: auto;/);
   // iPhone tự phóng to màn hình khi chữ trong ô nhập nhỏ hơn 16px.
   assert.match(src('app/wallet-panel.css'), /:is\(input:not\(\[type="checkbox"\], \[type="radio"\], \[type="date"\]\), select, textarea\) \{[^}]*font-size: 1\.0625rem;/);
   assert.match(src('app/wallet-panel.css'), /\.iphone-shell \.wp\.wb-panel button \{ align-items: normal;/);

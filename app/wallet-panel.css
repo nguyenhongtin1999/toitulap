@@ -370,3 +370,5 @@ html:is([data-text-size="large"], [data-text-size="xlarge"]) .iphone-shell .wp.w
 .iphone-shell .wp.wb-panel .wb-field { display: grid; gap: 7px; margin: 0; font-size: .875rem; font-weight: 600; letter-spacing: -.015em; color: var(--wp-soft); }
 .iphone-shell .wp.wb-panel .wb-period-files .wb-actions { display: grid; gap: 8px; margin: 0; }
 .iphone-shell .wp.wb-panel .cs-save-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 17px; background: var(--wp-fill); color: var(--wp-ink); font-size: 1rem; font-weight: 720; letter-spacing: -.02em; }
+/* Ở chân bảng, nút Bộ sưu tập đứng cạnh nút chính nên chỉ chiếm phần của nó, nút chính vẫn rộng nhất. */
+.iphone-shell .wp.wb-panel .wp-actions > .cs-save-button { flex: 1 1 0; width: auto; min-width: 0; }
