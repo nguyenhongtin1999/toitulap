@@ -1,0 +1,58 @@
+/* Mẫu panel 160 "Biên lai" (components/panel-receipt.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl160 { --sheet:#fffefb; position:relative; display:flex; flex-direction:column; align-items:center; max-height:100%; padding:14px 0 18px; }
+.pnl160 .pnl-slot { flex:none; position:relative; z-index:0; width:388px; max-width:calc(100% - 18px); height:26px; border-radius:14px; background:linear-gradient(#3a3d47,#23252d); box-shadow:0 10px 26px rgb(0 0 0/.35); }
+.pnl160 .pnl-slot::after { content:""; position:absolute; left:12px; right:12px; top:10px; height:7px; border-radius:4px; background:#0c0d11; }
+.pnl160 .pnl-paper { position:relative; z-index:1; display:flex; flex-direction:column; min-height:0; width:354px; max-width:calc(100% - 44px); margin-top:-12px; padding:20px 20px 26px; background:linear-gradient(rgb(20 22 30/.2),#0000 13px),var(--sheet); -webkit-mask:conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 50% 100%/15px 7.5px repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - 7px) no-repeat; }
+.pnl160 .pnl-head { flex:none; display:flex; align-items:center; justify-content:space-between; margin-right:-6px; }
+/* Logo của app, cắt bớt phần nền trong suốt quanh chữ. */
+.pnl160 .pnl-logo { width:118px; height:30px; background:var(--logo) -1.7px -5.4px/121px auto no-repeat; }
+.pnl160 .pnl-close { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--pnl-fill); }
+.pnl160 .pnl-paper h3 { flex:none; margin-top:8px; font-size:29px; font-weight:840; line-height:1.1; letter-spacing:-.06em; }
+.pnl160 .pnl-stamp { flex:none; margin-top:4px; font-family:var(--pnl-mono); font-size:13px; font-weight:480; letter-spacing:-.05em; color:var(--pnl-soft); }
+.pnl160 .pnl-item { display:flex; align-items:center; gap:13px; margin:14px 0 8px; padding:9px 12px 9px 9px; border-radius:22px; background:var(--pnl-fill); }
+.pnl160 .pnl-item>span { display:grid; place-items:center; width:78px; height:74px; border-radius:17px; background:var(--pnl-paper); }
+.pnl160 .pnl-item label { flex:1; min-width:0; }
+.pnl160 .pnl-item small { font-size:13.5px; font-weight:540; color:var(--pnl-soft); }
+.pnl160 .pnl-item input { display:block; height:32px; --app-input-font-size:22px; font-size:22px; font-weight:780; letter-spacing:-.05em; }
+.pnl160 .pnl-line { flex:none; display:flex; align-items:baseline; gap:7px; width:100%; padding:8px 0; font-family:var(--pnl-mono); font-size:14.5px; letter-spacing:-.055em; line-height:1.35; }
+.pnl160 .pnl-line span { color:var(--pnl-mid); white-space:nowrap; }
+.pnl160 .pnl-line i { flex:1; height:0; border-bottom:2px dotted var(--pnl-dash); transform:translateY(-3px); }
+.pnl160 .pnl-line b { font-weight:700; white-space:nowrap; }
+.pnl160 button.pnl-line b { padding:2px 9px; margin:-2px -3px -2px 0; border-radius:9px; background:var(--pnl-blue-soft); color:var(--pnl-blue-ink); }
+.pnl160 .pnl-line.pnl-small { padding:4px 0; font-size:13.5px; }
+.pnl160 .pnl-paper hr { flex:none; height:0; margin:9px -20px; border:0; border-top:2px dashed var(--pnl-dash); }
+.pnl160 .pnl-total { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+.pnl160 .pnl-total>p { padding-bottom:8px; font-size:17px; font-weight:740; letter-spacing:-.035em; }
+.pnl160 .pnl-amount { position:relative; font-size:56px; font-weight:860; line-height:1.12; letter-spacing:-.068em; }
+.pnl160 .pnl-amount[data-long="2"] { font-size:46px; line-height:1.36; }
+.pnl160 .pnl-amount[data-long="3"] { font-size:37px; line-height:1.7; }
+.pnl160 .pnl-amount .pnl-dong { margin-left:.1em; font-size:.6em; }
+.pnl160 .pnl-adds { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 5px; }
+.pnl160 .pnl-adds button { height:38px; border-radius:12px; background:var(--pnl-fill); font-size:14.5px; font-weight:720; letter-spacing:-.035em; text-align:center; }
+.pnl160 .pnl-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:4px 0 7px; }
+.pnl160 .pnl-grid button { display:grid; justify-items:center; align-content:center; gap:3px; height:68px; border-radius:16px; background:var(--pnl-fill); font-size:13px; font-weight:640; letter-spacing:-.04em; }
+.pnl160 .pnl-grid [aria-pressed=true] { background:var(--pnl-tint); box-shadow:inset 0 0 0 2.2px var(--pnl-blue); }
+.pnl160 .pnl-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:5px 0 6px; }
+.pnl160 .pnl-days button { display:grid; justify-items:center; padding:7px 0; border-radius:14px; background:var(--pnl-fill); }
+.pnl160 .pnl-days span { font-size:13px; font-weight:540; color:var(--pnl-soft); }
+.pnl160 .pnl-days b { font-size:18px; font-weight:780; letter-spacing:-.05em; }
+.pnl160 .pnl-days [aria-pressed=true] { background:var(--pnl-blue); }
+.pnl160 .pnl-days [aria-pressed=true] * { color:#fff; }
+.pnl160 .pnl-bars { display:flex; height:30px; margin-top:9px; }
+.pnl160 .pnl-bars i:nth-child(odd) { background:var(--pnl-ink); }
+.pnl160 .pnl-foot { flex:none; display:flex; gap:9px; width:388px; max-width:calc(100% - 26px); margin-top:12px; }
+.pnl160 .pnl-foot button { display:flex; align-items:center; justify-content:center; gap:8px; height:60px; border-radius:20px; font-size:18px; font-weight:760; letter-spacing:-.035em; }
+.pnl160 .pnl-save { flex:1; background:var(--pnl-blue); color:#fff; }
+.pnl160 .pnl-again { width:138px; background:var(--pnl-paper); }
+.pnl160 .pnl-list { margin:12px -20px 0; padding:0 20px 4px; }
+.pnl160 .pnl-group { margin:11px 0 3px; font-size:14.5px; font-weight:740; letter-spacing:-.03em; }
+.pnl160 .pnl-group:first-child { margin-top:0; }
+.pnl160 .pnl-page { align-items:center; padding:4.5px 0; }
+.pnl160 .pnl-page em { flex:none; width:28px; }
+.pnl160 .pnl-page i { transform:translateY(5px); }
+.pnl160 button.pnl-line.pnl-page b { margin:0; padding:0; background:none; color:var(--pnl-soft); font-weight:520; font-size:13.5px; }
+.pnl160 .pnl-page span { color:var(--pnl-ink); font-family:var(--font-geist-sans),Geist,sans-serif; font-size:16px; font-weight:680; letter-spacing:-.035em; }
+.pnl160 .pnl-page[aria-current] span { color:var(--pnl-blue-ink); }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl160 { --sheet:#26262b; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl160 .pnl-logo { background-image:var(--logo-dark); }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl160 .pnl-item>span { background:var(--pnl-fill-2); }

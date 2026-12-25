@@ -1,0 +1,46 @@
+/* Mẫu panel 171 "Vuốt thẻ" (components/panel-swipe.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl171 { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; max-height:100%; padding:14px 16px 26px; }
+.pnl171 .pnl-head { flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; width:100%; color:#fff; }
+.pnl171 .pnl-head h3 { padding-left:6px; font-size:27px; font-weight:820; line-height:1.1; letter-spacing:-.06em; text-wrap:balance; }
+.pnl171 .pnl-head small { display:block; margin-top:6px; font-size:15.5px; font-weight:560; letter-spacing:-.025em; color:rgb(255 255 255/.86); }
+.pnl171 .pnl-close { flex:none; display:grid; place-items:center; width:46px; height:46px; border-radius:50%; background:rgb(255 255 255/.18); color:#fff; }
+.pnl171 .pnl-deck { flex:none; position:relative; width:min(100%,336px); height:452px; margin-top:22px; }
+.pnl171 .pnl-card { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:20px 18px 16px; border-radius:44px; background:var(--pnl-tint); box-shadow:0 18px 36px rgb(0 0 0/.28),inset 0 0 0 1.5px rgb(255 255 255/calc(.5*var(--pnl-glass))); text-align:center; transition:transform .34s var(--pnl-ease),opacity .3s; touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
+.pnl171 .pnl-card[data-held] { transition:none; cursor:grabbing; }
+.pnl171 .pnl-picture { position:relative; display:grid; place-items:center; width:100%; height:210px; border-radius:30px; background:rgb(255 255 255/calc(.45*var(--pnl-glass))); }
+.pnl171 .pnl-picture .pnl-art { filter:drop-shadow(0 12px 10px rgb(20 24 40/.22)); }
+.pnl171 .pnl-card h4 { margin-top:15px; font-size:28px; font-weight:830; line-height:1.1; letter-spacing:-.06em; }
+.pnl171 .pnl-card p { margin-top:3px; font-size:15.5px; font-weight:580; letter-spacing:-.025em; color:var(--pnl-deep); }
+.pnl171 .pnl-card strong { margin-top:4px; font-size:58px; font-weight:855; line-height:1.1; letter-spacing:-.068em; }
+.pnl171 .pnl-card strong[data-long="2"] { font-size:49px; line-height:1.3; }
+.pnl171 .pnl-card .pnl-dong { font-size:.64em; }
+.pnl171 .pnl-steps { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; margin-top:auto; padding:5px; border-radius:27px; background:rgb(255 255 255/calc(.62*var(--pnl-glass))); }
+.pnl171 .pnl-steps button { display:grid; place-items:center; width:46px; height:44px; border-radius:22px; background:var(--pnl-paper); }
+.pnl171 .pnl-steps span { font-size:15px; font-weight:650; letter-spacing:-.035em; }
+.pnl171 .pnl-tag { position:absolute; right:12px; bottom:12px; display:grid; justify-items:center; padding:9px 20px 10px; background:#ffd51e; color:#202227; font-size:15px; font-weight:850; line-height:1.14; letter-spacing:-.03em; text-transform:uppercase; transform:rotate(-6deg); border-radius:10px; -webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat; }
+.pnl171 .pnl-tag[data-late] { background:#cc3528; color:#fff; }
+.pnl171 .pnl-verdict { position:absolute; z-index:20; left:50%; top:34px; transform:translateX(-50%) rotate(-5deg); padding:9px 20px 11px; border-radius:16px; background:var(--pnl-blue); color:#fff; font-size:26px; font-weight:840; letter-spacing:-.05em; opacity:0; pointer-events:none; white-space:nowrap; }
+.pnl171 .pnl-verdict[data-no] { background:#202227; }
+.pnl171 .pnl-empty { padding:90px 20px 120px; color:#fff; font-size:19px; font-weight:650; text-align:center; }
+.pnl171 .pnl-choose { flex:none; display:flex; align-items:flex-start; justify-content:center; gap:24px; margin-top:46px; }
+.pnl171 .pnl-choose div { display:grid; justify-items:center; gap:8px; width:86px; color:#fff; font-size:15px; font-weight:660; letter-spacing:-.03em; }
+.pnl171 .pnl-choose button { display:grid; place-items:center; border-radius:50%; }
+.pnl171 .pnl-no { width:70px; height:70px; margin-top:8px; background:#fff; color:#c42f24; }
+.pnl171 .pnl-edit { width:58px; height:58px; margin-top:14px; background:rgb(255 255 255/.2); color:#fff; }
+.pnl171 .pnl-yes { width:86px; height:86px; background:var(--pnl-blue); color:#fff; box-shadow:0 12px 26px rgb(52 91 221/.55); }
+.pnl171 .pnl-fan { flex:none; position:relative; width:224px; height:262px; margin-top:62px; }
+.pnl171 .pnl-leaf { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:40px; background:var(--pnl-tint); box-shadow:0 16px 32px rgb(0 0 0/.26),inset 0 0 0 1.5px rgb(255 255 255/calc(.5*var(--pnl-glass))); text-align:center; transition:transform .36s var(--pnl-ease); }
+.pnl171 .pnl-leaf>span { transition:transform .36s var(--pnl-ease); }
+.pnl171 .pnl-leaf[data-side="1"]>span { transform:translate(57px,34px) scale(.68); }
+.pnl171 .pnl-leaf[data-side="3"]>span { transform:translate(-57px,34px) scale(.68); }
+.pnl171 .pnl-leaf:not([aria-pressed=true]) :is(b,small) { opacity:0; }
+.pnl171 .pnl-leaf b { margin-top:14px; padding:0 10px; font-size:22px; font-weight:820; line-height:1.1; letter-spacing:-.055em; }
+.pnl171 .pnl-leaf small { margin-top:4px; font-size:15px; font-weight:600; color:var(--pnl-deep); }
+.pnl171 .pnl-groups { flex:none; display:grid; grid-template-columns:repeat(4,auto); gap:3px; width:100%; margin-top:26px; padding:4px; border-radius:23px; background:rgb(255 255 255/.16); }
+.pnl171 .pnl-groups button { height:42px; border-radius:19px; color:#fff; font-size:14.5px; font-weight:660; letter-spacing:-.045em; text-align:center; }
+.pnl171 .pnl-groups [aria-pressed=true] { background:var(--pnl-paper); color:var(--pnl-ink); font-weight:740; }
+.pnl171 .pnl-pages { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; margin-top:9px; }
+.pnl171 .pnl-pages button { display:flex; align-items:center; gap:10px; padding:9px 10px 9px 9px; border-radius:25px; background:var(--pnl-paper); }
+.pnl171 .pnl-pages em { flex:none; display:grid; place-items:center; width:52px; height:50px; border-radius:17px; background:var(--pnl-tint); }
+.pnl171 .pnl-pages span { min-width:0; font-size:16px; font-weight:750; line-height:1.16; letter-spacing:-.05em; }
+.pnl171 .pnl-pages small { display:block; margin-top:2px; font-size:13.5px; font-weight:550; letter-spacing:-.035em; color:var(--pnl-soft); }

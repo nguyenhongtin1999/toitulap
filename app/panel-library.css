@@ -1,0 +1,58 @@
+/* Mục Panel ở Quản trị nội dung (components/panel-library.tsx): lưới hình nhỏ, chạm một hình để mở ra bấm thử.
+   Hình nhỏ vẽ trên khung 414 × 896 điểm, biến --pml-scale (đo từ bề ngang chỗ chứa) thu lại cho vừa. Kiểu của từng mẫu nằm trong panel-kit.css và panel-*.css. */
+.pml-hint { margin:0 0 14px !important; }
+.pml .acl-seg button { padding-inline:9px; white-space:nowrap; }
+.pml-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 7px),230px),1fr)); gap:24px 14px; }
+.pml-item { min-width:0; }
+.pml-item h2 { margin:10px 0 0; font-size:.95rem; font-weight:760; line-height:1.4; letter-spacing:-.015em; }
+.pml-item h2 b { display:inline-block; margin-right:3px; padding:0 8px; border-radius:8px; background:#ffd51e; color:#2a2104; font-weight:780; }
+.pml-item p { margin:4px 0 0; font-size:.8rem; line-height:1.45; }
+.pml-uses b { color:var(--ce-ink); font-weight:740; }
+.pml-shot { position:relative; overflow:hidden; border-radius:22px; box-shadow:0 0 0 1px var(--ce-edge),0 8px 20px #2822431a; }
+.pml-thumb { position:relative; overflow:hidden; width:100%; aspect-ratio:414/896; background:#f7f6f1; }
+.pml-thumb[data-theme=dark] { background:#17181c; }
+.pml-canvas { position:absolute; left:0; top:0; width:414px; height:896px; transform:scale(var(--pml-scale,.44)); transform-origin:0 0; }
+.pml-badge { position:absolute; right:9px; top:9px; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#15181fd9; box-shadow:0 0 0 1.5px #ffffff59; color:#fff; }
+.pml-open { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; cursor:pointer; }
+.pml-open:active { transform:none; background:#1e202814; }
+.pml-open:focus-visible { outline:3px solid var(--ce-accent); outline-offset:-3px; }
+/* Trang Ví phía sau và lớp phủ. */
+.pml-page { position:absolute; left:0; top:0; display:block; width:100%; max-width:none; height:auto; pointer-events:none; }
+.pml-page[data-veil=blur] { filter:blur(4px); }
+.pml-page[data-veil=deep] { filter:blur(6px); }
+.pml-veil { position:absolute; inset:0; background:rgb(20 22 34/.5); }
+.pml-veil[data-veil=deep] { background:rgb(18 20 32/.72); }
+
+/* Bấm thử: panel ở trên, thanh điều khiển ở dưới, không đè lên nhau. */
+.pml-view { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; background:#101218; color:#fff; }
+.pml-view[open] { display:grid; grid-template-rows:minmax(0,1fr) auto; }
+.pml-view::backdrop { background:#101218; }
+/* App cài ra Màn hình chính của iPhone thì phần trên nằm dưới thanh trạng thái, nên chừa ra để panel cao không bị che. */
+.pml-room { position:relative; display:grid; justify-items:center; align-items:center; min-height:0; padding-top:env(safe-area-inset-top); }
+.pml-stage { --pml-fit:1; position:relative; overflow:hidden; width:min(100vw,440px); height:100%; background:#f7f6f1; }
+.pml-stage[data-theme=dark] { background:#17181c; }
+/* Panel cao quá thì --pml-fit nhỏ hơn 1: khung vẽ rộng và cao thêm đúng bấy nhiêu rồi thu lại, nên bề ngang vẫn kín màn hình. */
+.pml-screen { position:absolute; left:0; top:0; width:calc(100%/var(--pml-fit)); height:calc(100%/var(--pml-fit)); transform:scale(var(--pml-fit)); transform-origin:0 0; transition:none !important; }
+.pml-stage .pnl-host { animation:pml-rise .42s cubic-bezier(.22,1,.36,1); }
+@keyframes pml-rise { from { transform:translateY(46px); opacity:0; } }
+.pml-said { position:absolute; z-index:5; left:50%; top:calc(14px + env(safe-area-inset-top)); display:flex; align-items:center; gap:8px; width:max-content; max-width:calc(100% - 28px); margin:0; padding:11px 17px 11px 13px; border-radius:24px; background:#17181c; box-shadow:0 0 0 1px #ffffff24,0 10px 30px #00000059; color:#fff; font-size:15px; font-weight:640; line-height:1.3; opacity:0; transform:translate(-50%,-14px); transition:opacity .2s,transform .25s; pointer-events:none; }
+.pml-said[data-shown] { opacity:1; transform:translate(-50%,0); }
+.pml-said>.lucide { flex:none; color:#8fe0b4; }
+.pml-bar { display:grid; gap:6px; width:min(100%,440px); margin:0 auto; padding:8px 10px max(8px,env(safe-area-inset-bottom)); }
+.pml-bar-row { display:flex; align-items:center; gap:6px; }
+.pml-bar-text { flex:1; min-width:0; text-align:center; }
+.pml-bar h2 { margin:0; font-size:.95rem; font-weight:700; line-height:1.25; }
+.pml-view .pml-bar h2:focus { outline:none; }
+.pml-bar p { margin:1px 0 0; color:#c3c8d4; font-size:.8rem; line-height:1.3; }
+.pml-round { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:50%; background:#ffffff1f; color:#fff; }
+.pml-pick { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; padding:3px; border-radius:22px; background:#ffffff1a; }
+.pml-pick button { display:grid; place-items:center; min-height:40px; border-radius:19px; color:#d5d9e2; font-size:.9rem; font-weight:680; }
+.pml-pick [aria-pressed=true] { background:#fff; color:#15171d; }
+.pml-view :is(.pml-round,.pml-pick button):focus-visible { outline:3px solid #ffd51e; outline-offset:2px; }
+@media(min-width:700px) {
+  .pml-room { padding:20px 20px 6px; }
+  .pml-stage { width:414px; height:min(100%,896px); border-radius:34px; }
+  .pml-bar { padding-bottom:16px; }
+}
+@media(max-width:460px) { .pml .ce-wrap { width:calc(100% - 26px); } }
+@media(prefers-reduced-motion:reduce) { .pml-stage .pnl-host { animation:none; } .pml-said { transition:none; } }

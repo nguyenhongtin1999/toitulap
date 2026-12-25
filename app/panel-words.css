@@ -1,0 +1,32 @@
+/* Mẫu panel 195 "Chữ lớn" (components/panel-words.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl195 { --quiet:#77736a; }
+.pnl195 .pnl-head h3 { font-size:22px; font-weight:720; letter-spacing:-.05em; }
+.pnl195 .pnl-list { margin:9px -14px 0; padding:0 14px; max-height:478px; }
+.pnl195 .pnl-list button { display:flex; align-items:center; gap:12px; width:100%; height:49px; padding:0 9px 0 8px; border-radius:24px; color:var(--quiet); }
+.pnl195 .pnl-list b { flex:1; font-size:37px; font-weight:810; line-height:1; letter-spacing:-.066em; white-space:nowrap; }
+.pnl195 .pnl-list span { white-space:nowrap; font-size:17px; font-weight:670; letter-spacing:-.045em; }
+.pnl195 .pnl-list .pnl-art { transition:width .3s var(--pnl-ease),height .3s var(--pnl-ease); }
+.pnl195 .pnl-list [aria-pressed=true] { height:78px; margin:3px 0; padding-right:18px; background:#ffd51e; color:#1d1700; }
+.pnl195 .pnl-list [aria-pressed=true] b { font-size:43px; font-weight:850; }
+.pnl195 .pnl-list [aria-pressed=true] span { font-size:21px; font-weight:810; }
+.pnl195 .pnl-list em { font-size:17px; font-weight:640; letter-spacing:-.04em; }
+.pnl195 .pnl-list b:has(+em) { flex:none; }
+.pnl195 .pnl-list em { flex:1; }
+.pnl195 .pnl-list [data-late] { color:var(--pnl-red); }
+.pnl195 .pnl-words { margin:6px -14px 0; padding:0 14px 8px; }
+.pnl195 .pnl-words>div { padding:11px 4px 14px; }
+.pnl195 .pnl-words>div+div { border-top:2.4px solid var(--pnl-line); }
+.pnl195 .pnl-words button { display:inline-flex; align-items:center; gap:5px; margin:0 7px 5px 0; padding:0 3px; font-size:34px; font-weight:815; line-height:1.3; letter-spacing:-.066em; white-space:nowrap; vertical-align:top; }
+.pnl195 .pnl-words em { display:grid; place-items:center; width:54px; height:44px; border-radius:22px; background:var(--pnl-tint); }
+.pnl195 .pnl-words [aria-current] { padding:0 4px 0 13px; border-radius:25px; background:#ffd51e; color:#1d1700; }
+.pnl195 .pnl-words [aria-current] em { background:#fff; }
+@container pnl (max-width:382px) {
+  .pnl195 .pnl-list b { font-size:33px; }
+  .pnl195 .pnl-list [aria-pressed=true] b { font-size:37px; }
+  .pnl195 .pnl-words button { font-size:30px; }
+  .pnl195 .pnl-words em { width:46px; height:38px; }
+  .pnl195 .pnl-words em .pnl-art { width:33px; height:31px; }
+  .pnl195 .pnl-list [aria-pressed=true] em:has(+span) { display:none; }
+  .pnl195 .pnl-list [aria-pressed=true] em+span { margin-left:auto; }
+}
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl195 { --quiet:#a8a59d; }

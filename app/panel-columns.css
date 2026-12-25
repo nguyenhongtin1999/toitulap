@@ -1,0 +1,26 @@
+/* Mẫu panel 183 "Cột hôm nay" (components/panel-columns.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl183 .pnl-chart { flex:none; position:relative; display:grid; grid-template-columns:repeat(6,1fr) 1.32fr; align-items:end; gap:6px; height:318px; margin-top:6px; user-select:none; -webkit-user-select:none; }
+.pnl183 .pnl-column { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0; text-align:center; }
+.pnl183 .pnl-column>span { margin-bottom:3px; font-size:14px; font-weight:690; letter-spacing:-.05em; color:var(--pnl-soft); white-space:nowrap; }
+.pnl183 .pnl-column>span[data-late] { color:var(--pnl-red); }
+.pnl183 .pnl-column>i { width:100%; margin-top:-3px; border-radius:14px 14px 9px 9px; background:linear-gradient(var(--pnl-tone),var(--pnl-tint)); transition:height .4s var(--pnl-ease); }
+.pnl183 .pnl-column>b { display:block; height:34px; padding-top:7px; font-size:14.5px; font-weight:680; line-height:1.12; letter-spacing:-.04em; }
+.pnl183 .pnl-column>b small { display:block; font-size:13.5px; font-weight:560; color:var(--pnl-soft); }
+.pnl183 .pnl-empty>i { height:12px; margin-top:0; background:var(--pnl-fill-2); border-radius:7px; }
+.pnl183 .pnl-chart:has(small) .pnl-column>b { height:44px; }
+.pnl183 .pnl-today { position:relative; touch-action:none; cursor:grab; }
+.pnl183 .pnl-today>span { font-size:18px; font-weight:830; color:var(--pnl-ink); }
+.pnl183 .pnl-today>i { position:relative; min-height:26px; border-radius:17px 17px 11px 11px; background:linear-gradient(var(--pnl-tone),var(--pnl-tint)); box-shadow:0 0 0 2.6px var(--pnl-blue); }
+.pnl183 .pnl-today>i .lucide { position:absolute; left:50%; top:4px; translate:-50% 0; color:var(--pnl-ink); }
+.pnl183 .pnl-today>b { color:var(--pnl-blue-ink); font-weight:800; }
+.pnl183 .pnl-today .pnl-art { filter:drop-shadow(0 5px 4px rgb(40 34 20/.2)); }
+.pnl183 .pnl-mean { position:absolute; z-index:2; left:0; right:0; height:0; border-top:2.4px dashed var(--pnl-off); pointer-events:none; }
+.pnl183 .pnl-dash { display:inline-block; width:25px; margin-right:7px; border-top:2.4px dashed var(--pnl-off); vertical-align:4px; }
+.pnl183 .pnl-rows { display:grid; gap:6px; margin:9px -14px 0; padding:3px 14px 8px; }
+.pnl183 .pnl-rows button { position:relative; display:flex; align-items:center; gap:11px; height:62px; padding:0 14px 0 8px; border-radius:21px; background:var(--pnl-fill); overflow:hidden; }
+.pnl183 .pnl-rows i { position:absolute; left:0; top:0; bottom:0; border-radius:21px; background:linear-gradient(90deg,var(--pnl-tint),var(--pnl-tone)); }
+.pnl183 .pnl-rows .pnl-art { position:relative; }
+.pnl183 .pnl-rows span { position:relative; flex:1; font-size:17.5px; font-weight:770; line-height:1.14; letter-spacing:-.052em; }
+.pnl183 .pnl-rows small { display:block; margin-top:2px; font-size:14px; font-weight:570; letter-spacing:-.03em; color:var(--pnl-mid); }
+.pnl183 .pnl-rows b { position:relative; font-size:15px; font-weight:700; letter-spacing:-.04em; }
+.pnl183 .pnl-rows [aria-current] { box-shadow:0 0 0 2.6px var(--pnl-blue); }

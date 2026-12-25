@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { House, IdCard, LayoutDashboard, LogIn, PencilLine, Rocket, Tv } from "lucide-react";
+import { House, IdCard, LayoutDashboard, LogIn, PanelBottom, PencilLine, Rocket, Tv } from "lucide-react";
 import { EditorialOverview } from "./editorial-overview";
 import { EditorialStudio } from "./editorial-studio";
 import { TvChannelDesk } from "./tv-channel-desk";
@@ -25,14 +25,16 @@ function LazyLibrary({ open, navigation }: LibraryProps & { open: () => Promise<
 const openAuthPages = () => import("./auth-page-library").then(module => module.AuthPageLibrary);
 const openLaunches = () => import("./launch-library").then(module => module.LaunchLibrary);
 const openHomes = () => import("./home-library").then(module => module.HomeLibrary);
+const openPanels = () => import("./panel-library").then(module => module.PanelLibrary);
 const AuthPages = ({ navigation }: LibraryProps) => <LazyLibrary open={openAuthPages} navigation={navigation}/>;
 const Launches = ({ navigation }: LibraryProps) => <LazyLibrary open={openLaunches} navigation={navigation}/>;
 const Homes = ({ navigation }: LibraryProps) => <LazyLibrary open={openHomes} navigation={navigation}/>;
+const Panels = ({ navigation }: LibraryProps) => <LazyLibrary open={openPanels} navigation={navigation}/>;
 
-type View = "overview" | "editor" | "tv" | "cards" | "pages" | "launches" | "homes";
+type View = "overview" | "editor" | "tv" | "cards" | "pages" | "launches" | "homes" | "panels";
 export function EditorialWorkspace() {
   const [view, setView] = useState<View>("overview"), [editor, setEditor] = useState<{ key: number; target?: EditorialRef } | null>(null);
-  const [notice, setNotice] = useState(""), [tvOpened, setTvOpened] = useState(false), [cardsOpened, setCardsOpened] = useState(false), [pagesOpened, setPagesOpened] = useState(false), [launchesOpened, setLaunchesOpened] = useState(false), [homesOpened, setHomesOpened] = useState(false);
+  const [notice, setNotice] = useState(""), [tvOpened, setTvOpened] = useState(false), [cardsOpened, setCardsOpened] = useState(false), [pagesOpened, setPagesOpened] = useState(false), [launchesOpened, setLaunchesOpened] = useState(false), [homesOpened, setHomesOpened] = useState(false), [panelsOpened, setPanelsOpened] = useState(false);
   const guards = useRef<Partial<Record<"card" | "guide" | "tv", EditGuard>>>({}), serial = useRef(0);
   const report = useCallback<ReportEditGuard>((kind, guard) => {
     if (guard) guards.current[kind] = guard;
@@ -46,6 +48,7 @@ export function EditorialWorkspace() {
     if (next === "pages") setPagesOpened(true);
     if (next === "launches") setLaunchesOpened(true);
     if (next === "homes") setHomesOpened(true);
+    if (next === "panels") setPanelsOpened(true);
     setView(next);
   }
   function open(target: EditorialRef) {
@@ -66,6 +69,7 @@ export function EditorialWorkspace() {
     <button type="button" aria-pressed={current === "pages"} onClick={() => choose("pages")}><LogIn size={17}/> Trang đăng nhập</button>
     <button type="button" aria-pressed={current === "launches"} onClick={() => choose("launches")}><Rocket size={17}/> Màn hình khởi động</button>
     <button type="button" aria-pressed={current === "homes"} onClick={() => choose("homes")}><House size={17}/> Màn hình chính</button>
+    <button type="button" aria-pressed={current === "panels"} onClick={() => choose("panels")}><PanelBottom size={17}/> Panel</button>
   </nav>;
   return <>
     <div hidden={view !== "overview"} inert={view !== "overview"}>
@@ -88,6 +92,9 @@ export function EditorialWorkspace() {
     </div>}
     {homesOpened && <div hidden={view !== "homes"} inert={view !== "homes"}>
       <Homes navigation={tabs("homes")}/>
+    </div>}
+    {panelsOpened && <div hidden={view !== "panels"} inert={view !== "panels"}>
+      <Panels navigation={tabs("panels")}/>
     </div>}
   </>;
 }

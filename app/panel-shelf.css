@@ -1,0 +1,59 @@
+/* Mẫu panel 170 "Kệ đồ" (components/panel-shelf.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl170 { --wall:#e9e0ff; --wall-low:#ddd1ff; --edge:#c6b4f5; display:flex; flex-direction:column; max-height:calc(100% - 20px); border-radius:40px 40px 0 0; background:linear-gradient(var(--wall),var(--wall-low)); box-shadow:0 -16px 44px rgb(8 12 30/.3); overflow:hidden; }
+.pnl170[data-part=bill] { --wall:#d9f3e2; --wall-low:#c3ebd2; --edge:#9cd4b2; }
+.pnl170[data-part=pages] { --wall:#ffe4d3; --wall-low:#ffd6bf; --edge:#f0b493; }
+.pnl170 .pnl-head { flex:none; display:flex; align-items:center; justify-content:space-between; padding:14px 14px 4px 22px; }
+.pnl170 .pnl-head h3 { font-size:26px; font-weight:830; letter-spacing:-.06em; }
+.pnl170 .pnl-close { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:rgb(255 255 255/calc(.75*var(--pnl-glass))); }
+.pnl170 .pnl-shelves { padding:0 14px 18px; }
+.pnl170 .pnl-shelf { position:relative; }
+.pnl170 .pnl-things { display:grid; grid-template-columns:repeat(var(--cols),1fr); padding:0 6px; }
+.pnl170 .pnl-things button { position:relative; display:grid; align-items:end; justify-items:center; height:98px; }
+.pnl170 .pnl-things .pnl-art { position:relative; transform-origin:50% 100%; transition:transform .3s var(--pnl-ease); object-position:50% 100%; filter:drop-shadow(0 5px 3px rgb(50 36 110/.22)); }
+.pnl170 .pnl-things :is([aria-pressed=true],[aria-current]) .pnl-art { transform:scale(1.13); }
+.pnl170 .pnl-board { position:relative; z-index:1; display:grid; grid-template-columns:repeat(var(--cols),1fr); height:32px; padding:0 6px; border-radius:9px; background:var(--pnl-paper); box-shadow:0 5px 0 var(--edge),0 13px 14px -2px rgb(60 44 120/.2); }
+.pnl170 .pnl-board span { display:grid; place-items:center; font-size:14.5px; font-weight:680; letter-spacing:-.04em; white-space:nowrap; }
+.pnl170 .pnl-board [data-on] { color:var(--pnl-blue-ink); font-weight:790; }
+.pnl170 .pnl-shelf+.pnl-shelf { margin-top:15px; }
+.pnl170 .pnl-price { position:absolute; z-index:3; right:-9px; bottom:-9px; min-width:88px; height:44px; padding:0 13px 0 27px; display:grid; place-items:center; transform:rotate(-7deg); transform-origin:12px 50%; animation:pnl-hang .5s var(--pnl-ease); filter:drop-shadow(0 4px 4px rgb(40 30 90/.25)); }
+@keyframes pnl-hang { from { transform:rotate(22deg) scale(.7); opacity:0; } }
+.pnl170 .pnl-price svg { position:absolute; inset:0; width:100%; height:100%; }
+.pnl170 .pnl-price b { position:relative; color:#202227; font-size:18px; font-weight:850; letter-spacing:-.06em; }
+.pnl170 .pnl-counter { flex:none; padding:16px 16px 20px; border-radius:32px 32px 0 0; background:var(--pnl-paper); box-shadow:0 -8px 22px rgb(60 44 120/.12); }
+.pnl170 .pnl-entry { display:flex; align-items:flex-end; gap:10px; padding:0 4px; }
+.pnl170 .pnl-entry .pnl-name { flex:1; min-width:0; }
+.pnl170 .pnl-entry .pnl-name :is(input,b) { display:block; height:32px; --app-input-font-size:23px; font-size:23px; font-weight:810; line-height:32px; letter-spacing:-.055em; }
+.pnl170 .pnl-entry small { display:block; font-size:14.5px; font-weight:560; letter-spacing:-.025em; color:var(--pnl-soft); white-space:nowrap; }
+.pnl170 .pnl-entry .pnl-amount { font-size:44px; font-weight:850; line-height:1.08; letter-spacing:-.067em; }
+.pnl170 .pnl-entry .pnl-amount[data-long="2"] { font-size:35px; line-height:1.3; }
+.pnl170 .pnl-entry .pnl-amount[data-long="3"] { font-size:28px; line-height:1.5; }
+.pnl170 .pnl-entry .pnl-dong { font-size:.66em; }
+.pnl170 .pnl-adds { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:12px; }
+.pnl170 .pnl-adds button { height:42px; border-radius:16px; background:var(--pnl-fill); font-size:15px; font-weight:720; letter-spacing:-.035em; text-align:center; }
+.pnl170 .pnl-foot { display:flex; gap:8px; margin-top:9px; }
+.pnl170 .pnl-side { flex:none; display:flex; align-items:center; gap:8px; height:60px; padding:0 17px; border-radius:23px; background:var(--pnl-fill); font-size:16px; font-weight:700; letter-spacing:-.04em; }
+.pnl170 .pnl-side[aria-pressed=true] { background:var(--pnl-blue-soft); color:var(--pnl-blue-ink); }
+.pnl170 .pnl-save { flex:1; height:60px; border-radius:23px; background:var(--pnl-solid); color:var(--pnl-on-solid); font-size:18.5px; font-weight:760; letter-spacing:-.035em; text-align:center; }
+.pnl170 .pnl-days { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:8px; }
+.pnl170 .pnl-days button { display:grid; justify-items:center; padding:8px 0 9px; border-radius:17px; background:var(--pnl-fill); }
+.pnl170 .pnl-days span { font-size:13px; font-weight:560; color:var(--pnl-soft); }
+.pnl170 .pnl-days b { font-size:20px; font-weight:800; letter-spacing:-.055em; }
+.pnl170 .pnl-days [aria-pressed=true] { background:var(--pnl-solid); }
+.pnl170 .pnl-days [aria-pressed=true] * { color:var(--pnl-on-solid); }
+.pnl170[data-part=pages] .pnl-shelves { padding-bottom:26px; }
+.pnl170 .pnl-group p { padding:12px 8px 0; font-size:16px; font-weight:740; letter-spacing:-.04em; }
+.pnl170[data-part=pages] .pnl-things button { height:82px; }
+.pnl170[data-part=pages] .pnl-board { height:30px; }
+.pnl170[data-part=pages] .pnl-board span { font-size:13.5px; letter-spacing:-.055em; }
+.pnl170[data-part=pages] .pnl-shelf+.pnl-shelf { margin-top:6px; }
+.pnl170[data-part=bill] .pnl-things button { height:106px; }
+@container pnl (max-width:404px) {
+  .pnl170 .pnl-entry .pnl-amount { font-size:39px; line-height:1.2; }
+  .pnl170 .pnl-entry .pnl-amount[data-long="2"] { font-size:31px; line-height:1.5; }
+  .pnl170 .pnl-entry .pnl-amount[data-long="3"] { font-size:25px; line-height:1.8; }
+  .pnl170 .pnl-entry small { font-size:14px; letter-spacing:-.04em; }
+  .pnl170 .pnl-entry .pnl-name :is(input,b) { --app-input-font-size:21px; font-size:21px; }
+}
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl170 { --wall:#3b2f63; --wall-low:#2e254d; --edge:#5b4a92; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl170[data-part=bill] { --wall:#1e4633; --wall-low:#173527; --edge:#34694f; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl170[data-part=pages] { --wall:#533620; --wall-low:#3f2917; --edge:#7d5433; }

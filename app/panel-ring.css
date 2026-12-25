@@ -1,0 +1,63 @@
+/* Mẫu panel 172 "Vòng hạn mức" (components/panel-ring.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl172 { --late:#f2a096; --soon:#ffd23f; display:flex; flex-direction:column; max-height:calc(100% - 22px); padding:14px 14px 20px; border-radius:40px 40px 0 0; background:var(--pnl-paper); box-shadow:0 -16px 44px rgb(8 12 30/.3); }
+.pnl172 .pnl-head { flex:none; display:flex; align-items:flex-start; justify-content:space-between; padding-left:7px; }
+.pnl172 .pnl-head h3 { font-size:25px; font-weight:820; line-height:1.1; letter-spacing:-.06em; }
+.pnl172 .pnl-head small { display:block; margin-top:4px; font-size:15px; font-weight:560; letter-spacing:-.025em; color:var(--pnl-soft); }
+.pnl172 .pnl-close { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--pnl-fill); }
+.pnl172 .pnl-ring { flex:none; position:relative; align-self:center; width:386px; height:386px; margin:22px 0 2px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.pnl172 .pnl-ring>svg { position:absolute; inset:0; width:100%; height:100%; }
+.pnl172 .pnl-disc { fill:var(--pnl-tint); }
+.pnl172 .pnl-rim { stroke:var(--pnl-tone); }
+.pnl172 .pnl-ring circle { transition:stroke-dasharray .4s var(--pnl-ease),stroke .3s,fill .3s; }
+.pnl172 .pnl-turn { transform-origin:193px 193px; transition:transform .5s var(--pnl-ease); }
+.pnl172 .pnl-spot { position:absolute; left:50%; top:50%; width:62px; height:62px; margin:-31px 0 0 -31px; transition:transform .5s var(--pnl-ease); }
+.pnl172 .pnl-spot:not([data-tone]) { --pnl-tint:var(--pnl-fill); }
+.pnl172 .pnl-spot em { position:absolute; inset:2px; display:grid; place-items:center; border-radius:50%; background:var(--pnl-tint); transition:inset .4s var(--pnl-ease),box-shadow .3s; }
+.pnl172 .pnl-spot em .pnl-art { transition:transform .4s var(--pnl-ease); }
+.pnl172 .pnl-spot em b { font-size:21px; font-weight:790; letter-spacing:-.05em; }
+.pnl172 .pnl-spot span { position:absolute; left:50%; top:100%; transform:translateX(-50%); padding-top:1px; font-size:13.5px; font-weight:680; letter-spacing:-.045em; white-space:nowrap; line-height:1.2; text-align:center; }
+.pnl172 .pnl-spot.pnl-above span { top:auto; bottom:100%; padding:0 0 1px; }
+.pnl172 .pnl-spot small { display:block; font-size:13px; font-weight:600; letter-spacing:-.035em; color:var(--pnl-soft); text-align:center; }
+.pnl172 .pnl-spot span[data-late], .pnl172 .pnl-spot [data-late] small { color:var(--pnl-red); }
+.pnl172 .pnl-spot[aria-pressed=true] { z-index:3; }
+.pnl172 .pnl-spot[aria-pressed=true] em { inset:-14px; box-shadow:0 0 0 6px var(--pnl-paper),0 0 0 9px var(--pnl-blue),0 12px 22px rgb(30 40 90/.22); }
+.pnl172 .pnl-spot[aria-pressed=true] em .pnl-art { transform:scale(1.5); }
+.pnl172 .pnl-spot[aria-pressed=true] span { display:none; }
+.pnl172 .pnl-spot.pnl-big { width:74px; height:74px; margin:-37px 0 0 -37px; }
+.pnl172 .pnl-spot.pnl-big span { font-size:14.5px; font-weight:740; text-align:center; line-height:1.16; }
+.pnl172 .pnl-spot.pnl-big small { display:block; font-size:13px; font-weight:560; letter-spacing:-.035em; color:var(--pnl-soft); }
+.pnl172 .pnl-spot.pnl-four { width:92px; height:92px; margin:-46px 0 0 -46px; }
+.pnl172 .pnl-spot.pnl-four span { font-size:15.5px; }
+.pnl172 .pnl-center { position:absolute; left:50%; top:50%; width:180px; transform:translate(-50%,-50%); padding-top:16px; text-align:center; }
+.pnl172 .pnl-center>:is(input,h4) { display:block; width:100%; height:27px; --app-input-font-size:18.5px; font-size:18.5px; font-weight:760; line-height:27px; letter-spacing:-.045em; text-align:center; }
+.pnl172 .pnl-center .pnl-amount { display:block; font-size:46px; font-weight:855; line-height:1.08; letter-spacing:-.068em; }
+.pnl172 .pnl-center .pnl-amount[data-long="1"] { font-size:39px; line-height:1.27; }
+.pnl172 .pnl-center .pnl-amount[data-long="2"] { font-size:33px; line-height:1.5; }
+.pnl172 .pnl-center .pnl-amount[data-long="3"] { font-size:27px; line-height:1.84; }
+.pnl172 .pnl-center .pnl-dong { margin-left:3px; font-size:.6em; }
+.pnl172 .pnl-center p { margin-top:3px; font-size:14px; font-weight:580; letter-spacing:-.025em; line-height:1.25; color:var(--pnl-deep); }
+.pnl172 .pnl-center p b { display:block; font-size:16px; font-weight:770; letter-spacing:-.045em; }
+.pnl172 .pnl-ring[data-part=bill] { margin-bottom:16px; }
+.pnl172 .pnl-ring[data-part=pages] { margin:18px 0 4px; }
+.pnl172 .pnl-center.pnl-plain { padding:0 8px; }
+.pnl172 .pnl-plain h4 { height:auto; text-wrap:balance; font-size:25px; font-weight:820; line-height:1.08; letter-spacing:-.06em; }
+.pnl172 .pnl-plain p { margin-top:6px; font-size:16px; }
+.pnl172 .pnl-adds { flex:none; display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:8px; }
+.pnl172 .pnl-adds button { height:42px; border-radius:16px; background:var(--pnl-fill); font-size:15px; font-weight:720; letter-spacing:-.035em; text-align:center; }
+.pnl172 .pnl-foot { flex:none; display:flex; gap:7px; margin-top:8px; }
+.pnl172 .pnl-side { flex:none; display:flex; align-items:center; gap:7px; height:60px; padding:0 15px; border-radius:23px; background:var(--pnl-fill); font-size:15.5px; font-weight:700; letter-spacing:-.04em; white-space:nowrap; }
+.pnl172 .pnl-side[aria-pressed=true] { background:var(--pnl-blue-soft); color:var(--pnl-blue-ink); }
+.pnl172 .pnl-save { flex:1; height:60px; border-radius:23px; background:var(--pnl-blue); color:#fff; font-size:18.5px; font-weight:760; letter-spacing:-.035em; text-align:center; white-space:nowrap; }
+.pnl172 .pnl-picks { flex:none; gap:6px; margin:8px -14px 0; padding:0 14px; }
+.pnl172 .pnl-picks button { flex:none; display:flex; align-items:center; gap:6px; height:46px; padding:0 14px 0 8px; border-radius:17px; box-shadow:inset 0 0 0 1.6px var(--pnl-fill-2); font-size:15px; font-weight:660; letter-spacing:-.04em; white-space:nowrap; }
+.pnl172 .pnl-picks [aria-pressed=true] { background:var(--pnl-tint); box-shadow:inset 0 0 0 2.3px var(--pnl-blue); }
+.pnl172 .pnl-groups { flex:none; display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:14px; }
+.pnl172 .pnl-groups button { display:grid; justify-items:center; gap:4px; padding:11px 2px 11px; border-radius:24px; background:var(--pnl-tint); font-size:14px; font-weight:700; letter-spacing:-.045em; text-align:center; }
+.pnl172 .pnl-groups [aria-pressed=true] { box-shadow:inset 0 0 0 2.6px var(--pnl-blue); }
+@container pnl (max-width:405px) {
+  .pnl172 .pnl-ring { zoom:.93; }
+}
+@container pnl (max-width:372px) {
+  .pnl172 .pnl-ring { zoom:.86; }
+}
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl172 { --late:#b0564a; --soon:#b8921f; }

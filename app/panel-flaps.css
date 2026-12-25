@@ -1,0 +1,72 @@
+/* Mẫu panel 187 "Bảng giờ bay" (components/panel-flaps.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl187 { --chip:#202227; --pnl-ink:#fff; --pnl-hint:#b9c6ea; --pnl-blue-ink:#ffe27a; background:#101b38; box-shadow:0 -16px 44px rgb(4 8 24/.55),inset 0 1.5px 0 rgb(255 255 255/.16); }
+.pnl187 .pnl-head { align-items:center; }
+.pnl187 .pnl-head h3 { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:780; }
+.pnl187 h3 .lucide { color:#ffd75a; }
+.pnl187 .pnl-close { background:#213056; }
+.pnl187 .pnl-name { flex:none; display:flex; align-items:center; gap:10px; margin-top:8px; padding:0 7px; }
+.pnl187 .pnl-name :is(input,b) { flex:1; min-width:0; height:30px; --app-input-font-size:21px; font-size:21px; font-weight:760; line-height:30px; letter-spacing:-.05em; }
+.pnl187 .pnl-name span { font-size:15.5px; font-weight:600; letter-spacing:-.03em; color:#b9c6ea; }
+.pnl187 .pnl-flaps { flex:none; display:flex; align-items:center; justify-content:space-between; gap:3px; margin-top:9px; padding:9px 9px; border-radius:24px; background:#0a1229; }
+.pnl187 .pnl-flap { position:relative; flex:1; height:88px; border-radius:10px; background:linear-gradient(#2b3b6b 0 49.2%,#0a1229 49.2% 50.8%,#22305a 50.8%); box-shadow:0 3px 6px rgb(0 0 0/.35); overflow:hidden; }
+.pnl187 .pnl-flap b { position:absolute; inset:0; display:grid; place-items:center; font-size:51px; font-weight:810; letter-spacing:0; color:#ffe27a; animation:pnl-flip .26s ease-out; }
+@keyframes pnl-flip { from { transform:scaleY(.1); } }
+.pnl187 .pnl-flap.pnl-dim b { color:#6d7eb2; }
+.pnl187 .pnl-flap::after { content:""; position:absolute; left:0; right:0; top:calc(50% - 1px); height:2px; background:#0a1229; }
+.pnl187 .pnl-flap button { position:absolute; z-index:2; left:0; right:0; height:50%; display:flex; justify-content:center; color:#9daedd; }
+.pnl187 .pnl-up { top:0; align-items:flex-start; padding-top:3px; }
+.pnl187 .pnl-down { bottom:0; align-items:flex-end; padding-bottom:3px; }
+.pnl187 .pnl-flaps>i { align-self:flex-end; padding-bottom:9px; font-size:27px; font-weight:800; line-height:1; color:#ffe27a; }
+.pnl187 .pnl-flaps>em { padding-left:4px; font-size:25px; font-weight:700; color:#ffe27a; }
+.pnl187 .pnl-table:has(.pnl-scroll) { flex:0 1 auto; }
+.pnl187 .pnl-table { flex:none; min-height:0; display:flex; flex-direction:column; margin-top:10px; border-radius:24px; background:#172449; overflow:hidden; }
+.pnl187 .pnl-table>p { flex:none; display:grid; grid-template-columns:1fr 78px 102px; padding:9px 15px 7px; font-size:13.5px; font-weight:600; letter-spacing:-.025em; color:#a9b8e2; }
+.pnl187 .pnl-table>p span:not(:first-child) { text-align:right; }
+.pnl187 .pnl-table .pnl-scroll { max-height:322px; }
+.pnl187 .pnl-table button { display:grid; grid-template-columns:38px 1fr 62px 102px; align-items:center; width:100%; height:46px; padding:0 15px 0 11px; border-top:1.5px solid #101b38; }
+.pnl187 .pnl-table button b { font-size:17px; font-weight:720; letter-spacing:-.045em; }
+.pnl187 .pnl-table button span { text-align:right; font-size:15.5px; font-weight:620; letter-spacing:-.04em; color:#d5def8; }
+.pnl187 .pnl-table [aria-pressed=true] { background:#ffd75a; }
+.pnl187 .pnl-table [aria-pressed=true] :is(b,span) { color:#1d1700; }
+.pnl187 .pnl-table [data-late] { color:#ff9c8e; }
+.pnl187 .pnl-table [aria-pressed=true] [data-late] { color:#a32015; }
+.pnl187 .pnl-bills>p { grid-template-columns:62px 1fr 96px; padding:9px 15px 7px; }
+.pnl187 :is(.pnl-bills,.pnl-gates)>p span:nth-child(2) { text-align:left; }
+.pnl187 .pnl-row { display:grid; grid-template-columns:55px 38px 1fr auto; align-items:center; height:56px; padding:0 15px; border-top:1.5px solid #101b38; }
+.pnl187 .pnl-row>b { font-size:16.5px; font-weight:760; letter-spacing:-.045em; color:#ffe27a; }
+.pnl187 .pnl-row span { padding-left:7px; font-size:16.5px; font-weight:720; line-height:1.16; letter-spacing:-.045em; }
+.pnl187 .pnl-row small { display:block; font-size:13.5px; font-weight:570; letter-spacing:-.03em; color:#b9c6ea; }
+.pnl187 .pnl-row strong { font-size:17px; font-weight:770; letter-spacing:-.05em; }
+.pnl187 .pnl-row[data-new] { background:#ffd75a; }
+.pnl187 .pnl-row[data-new] * { color:#1d1700; }
+.pnl187 .pnl-adds button, .pnl187 .pnl-side, .pnl187 .pnl-days button, .pnl187 .pnl-picks button { background:#213056; color:#fff; }
+.pnl187 .pnl-days span { color:#b9c6ea; }
+.pnl187 .pnl-days [aria-pressed=true] { background:#ffd75a; }
+.pnl187 .pnl-days [aria-pressed=true] * { color:#1d1700; }
+.pnl187 .pnl-picks [aria-pressed=true] { background:var(--pnl-tint); color:var(--chip); box-shadow:none; }
+.pnl187 .pnl-side[aria-pressed=true] { background:#213056; color:#ffe27a; }
+.pnl187 .pnl-save { background:#ffd75a; color:#1d1700; }
+.pnl187 .pnl-gates { flex:0 1 auto; margin-top:12px; }
+.pnl187 .pnl-gates>p { grid-template-columns:58px 1fr 120px; }
+.pnl187 .pnl-gates .pnl-scroll { max-height:none; }
+.pnl187 .pnl-gates button { grid-template-columns:48px 40px 1fr auto; height:51px; }
+.pnl187 .pnl-gates u { text-decoration:none; display:grid; place-items:center; width:36px; height:31px; border-radius:9px; background:var(--gate); color:#101b38; font-size:16px; font-weight:810; letter-spacing:-.04em; }
+.pnl187 .pnl-gates [aria-current] { background:#ffd75a; }
+.pnl187 .pnl-gates [aria-current] :is(b,span) { color:#1d1700; }
+.pnl187 .pnl-legend { flex:none; display:flex; justify-content:space-between; margin-top:11px; padding:0 6px; font-size:14px; font-weight:600; letter-spacing:-.035em; color:#c9d4f5; }
+.pnl187 .pnl-legend span { display:flex; align-items:center; gap:5px; }
+.pnl187 .pnl-legend i { width:14px; height:14px; border-radius:5px; background:var(--gate); }
+.pnl187 [data-tone=sky] { --gate:#8fbbff; }
+.pnl187 [data-tone=yellow] { --gate:#ffd75a; }
+.pnl187 [data-tone=mint] { --gate:#7fe0ae; }
+.pnl187 [data-tone=violet] { --gate:#c4a9ff; }
+.pnl187 :is([data-tone=pink],[data-tone=late]) { --gate:#ffafbd; }
+.pnl187 [data-tone=aqua] { --gate:#93dde2; }
+.pnl187 [data-tone=peach] { --gate:#ffc08f; }
+.pnl187 [data-tone=gray] { --gate:#d5d0c4; }
+@container pnl (max-width:392px) {
+  .pnl187 .pnl-flap b { font-size:44px; }
+  .pnl187 .pnl-flap { height:80px; }
+  .pnl187 .pnl-flaps { gap:2px; padding:8px 7px; }
+}
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl187 { --chip:#f2f2ef; }

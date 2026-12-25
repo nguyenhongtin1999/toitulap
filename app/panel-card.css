@@ -1,0 +1,66 @@
+/* Mẫu panel 164 "Thẻ tiền" (components/panel-card.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl164 { --wall:#f1efea; --leaf:rgb(255 255 255/.94); display:flex; flex-direction:column; max-height:calc(100% - 22px); padding:12px 14px 18px; border-radius:38px 38px 0 0; background:var(--pnl-paper); box-shadow:0 -16px 44px rgb(8 12 30/.3); }
+/* Mặt thẻ theo màu của danh mục: màu nền, màu hai mảng tròn, màu chữ. */
+.pnl164 [data-tone=yellow] { --face:#ffc928; --shine:#ffe58a; --on-face:#3a2a00; }
+.pnl164 [data-tone=sky] { --face:#2e6bf0; --shine:#7fb0ff; --on-face:#fff; }
+.pnl164 [data-tone=violet] { --face:#7c5cf0; --shine:#b9a3ff; --on-face:#fff; }
+.pnl164 [data-tone=mint] { --face:#177f4f; --shine:#8fe0b4; --on-face:#fff; }
+.pnl164 :is([data-tone=pink],[data-tone=late]) { --face:#cf3357; --shine:#ffb0c0; --on-face:#fff; }
+.pnl164 [data-tone=aqua] { --face:#0e7680; --shine:#8adde2; --on-face:#fff; }
+.pnl164 [data-tone=peach] { --face:#f07a2b; --shine:#ffc79a; --on-face:#2b1200; }
+.pnl164 [data-tone=gray] { --face:#3a3d47; --shine:#8b8f9c; --on-face:#fff; }
+.pnl164 .pnl-head { flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 0 10px 6px; }
+.pnl164 .pnl-head h3 { font-size:21px; font-weight:790; letter-spacing:-.05em; }
+.pnl164 .pnl-close { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--pnl-fill); }
+.pnl164 .pnl-card { position:relative; flex:none; height:212px; padding:17px 20px 18px; border-radius:28px; background:linear-gradient(118deg,color-mix(in srgb,var(--face) 86%,#fff),var(--face) 62%); color:var(--on-face); overflow:hidden; box-shadow:0 16px 28px -10px color-mix(in srgb,var(--face) 62%,#3a3a55),inset 0 0 0 1.5px rgb(255 255 255/.28); transition:background .3s; }
+.pnl164 :is(.pnl-blob-a,.pnl-blob-b) { position:absolute; border-radius:50%; background:var(--shine); }
+.pnl164 .pnl-blob-a { width:260px; height:260px; right:-78px; top:42px; opacity:.55; }
+.pnl164 .pnl-blob-b { width:150px; height:150px; right:-22px; top:98px; opacity:.75; }
+.pnl164 .pnl-brand { position:relative; display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:760; letter-spacing:-.035em; }
+.pnl164 .pnl-brand span { height:29px; padding:0 12px; border-radius:15px; background:rgb(255 255 255/.92); color:#202227; font-size:14px; font-weight:700; line-height:29px; }
+.pnl164 .pnl-amount { position:relative; display:block; margin-top:22px; font-size:52px; font-weight:840; line-height:1.1; letter-spacing:-.065em; }
+.pnl164 .pnl-amount[data-long="2"] { font-size:43px; line-height:1.33; }
+.pnl164 .pnl-amount[data-long="3"] { font-size:36px; line-height:1.59; }
+.pnl164 .pnl-amount .pnl-dong { font-size:.66em; }
+.pnl164 .pnl-owner { position:absolute; left:20px; bottom:17px; max-width:200px; font-size:19px; font-weight:770; line-height:1.2; letter-spacing:-.045em; }
+.pnl164 .pnl-owner small { display:block; margin-top:2px; font-size:14.5px; font-weight:590; letter-spacing:-.02em; }
+.pnl164 .pnl-thing { position:absolute; right:11px; bottom:9px; filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 7px 7px rgb(20 20 50/.28)); transform:rotate(3deg); }
+.pnl164 .pnl-picks { flex:none; gap:7px; margin:14px -14px 0; padding:2px 14px; }
+.pnl164 .pnl-picks button { flex:none; display:flex; align-items:center; gap:7px; height:48px; padding:0 14px 0 8px; border-radius:18px; background:var(--pnl-fill); font-size:15px; font-weight:670; letter-spacing:-.04em; white-space:nowrap; }
+.pnl164 .pnl-picks [aria-pressed=true] { background:var(--pnl-solid); color:var(--pnl-on-solid); }
+.pnl164 .pnl-adds { flex:none; display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:8px; }
+.pnl164 .pnl-adds button { height:42px; border-radius:16px; box-shadow:inset 0 0 0 1.6px var(--pnl-fill-2); font-size:15px; font-weight:720; letter-spacing:-.035em; text-align:center; }
+.pnl164 .pnl-list { flex:none; margin-top:12px; padding:3px 13px; border-radius:26px; background:var(--pnl-fill); }
+.pnl164 .pnl-row { display:flex; align-items:center; gap:11px; width:100%; height:52px; }
+.pnl164 .pnl-row+.pnl-row, .pnl164 .pnl-days+.pnl-row { border-top:1.4px solid var(--pnl-fill-2); }
+.pnl164 .pnl-row>i { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; background:var(--pnl-tint); color:var(--pnl-deep); }
+.pnl164 .pnl-row span { font-size:16px; font-weight:560; color:var(--pnl-mid); letter-spacing:-.03em; white-space:nowrap; }
+.pnl164 .pnl-row b, .pnl164 .pnl-row input { flex:1; min-width:0; text-align:right; --app-input-font-size:16.5px; font-size:16.5px; font-weight:740; letter-spacing:-.04em; color:var(--pnl-ink); }
+.pnl164 .pnl-row .pnl-dong { font-weight:inherit; }
+.pnl164 .pnl-more { margin-left:-5px; color:var(--pnl-hint); }
+.pnl164 .pnl-row .pnl-wide { flex:1; color:var(--pnl-ink); font-weight:700; }
+.pnl164 .pnl-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:0 -5px; padding:8px 0 9px; }
+.pnl164 .pnl-days button { display:grid; justify-items:center; padding:7px 0 8px; border-radius:16px; background:var(--pnl-paper); }
+.pnl164 .pnl-days span { font-size:13px; font-weight:560; color:var(--pnl-soft); }
+.pnl164 .pnl-days b { font-size:19.5px; font-weight:800; letter-spacing:-.055em; }
+.pnl164 .pnl-days [aria-pressed=true] { background:var(--pnl-solid); }
+.pnl164 .pnl-days [aria-pressed=true] * { color:var(--pnl-on-solid); }
+.pnl164 .pnl-save { flex:none; height:60px; margin-top:12px; border-radius:22px; background:var(--pnl-blue); color:#fff; font-size:18.5px; font-weight:760; letter-spacing:-.035em; text-align:center; }
+.pnl164[data-part=pages] { padding-bottom:0; background:var(--wall); }
+.pnl164[data-part=pages] .pnl-close { background:var(--pnl-paper); }
+.pnl164 .pnl-stack { margin:0 -14px; padding:0 14px; }
+.pnl164 .pnl-layer { position:relative; padding:0 16px 26px; border-radius:30px 30px 0 0; background:linear-gradient(118deg,color-mix(in srgb,var(--face) 86%,#fff),var(--face) 62%); color:var(--on-face); box-shadow:0 -8px 18px rgb(20 22 50/.16),inset 0 1.5px 0 rgb(255 255 255/.4); }
+.pnl164 .pnl-layer+.pnl-layer { margin-top:-22px; }
+.pnl164 .pnl-layer:last-child { padding-bottom:20px; }
+.pnl164 .pnl-open { display:flex; align-items:center; gap:9px; width:100%; height:62px; }
+.pnl164 .pnl-open b { flex:1; font-size:21px; font-weight:790; letter-spacing:-.05em; }
+.pnl164 .pnl-open span { font-size:15px; font-weight:620; opacity:.92; }
+.pnl164 .pnl-open .lucide { transition:transform .25s; }
+.pnl164 .pnl-layer[data-open] .pnl-open .lucide { transform:rotate(180deg); }
+.pnl164 .pnl-peek { display:flex; gap:9px; margin:-4px 0 2px; }
+.pnl164 .pnl-peek .pnl-art { padding:0; filter:drop-shadow(0 3px 3px rgb(20 20 50/.22)); }
+.pnl164 .pnl-pages { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-bottom:4px; }
+.pnl164 .pnl-pages button { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:9px; min-height:122px; padding:11px 12px 12px; border-radius:22px; background:var(--leaf); color:var(--pnl-ink); }
+.pnl164 .pnl-pages span { font-size:16.5px; font-weight:760; letter-spacing:-.045em; line-height:1.2; }
+.pnl164 .pnl-pages small { display:block; margin-top:2px; font-size:14px; font-weight:540; letter-spacing:-.025em; color:var(--pnl-soft); }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl164 { --wall:#17181c; --leaf:rgb(31 31 35/.92); }

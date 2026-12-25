@@ -1,0 +1,54 @@
+/* Mẫu panel 157 "Bàn phím số" (components/panel-keypad.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl157 { display:flex; flex-direction:column; max-height:calc(100% - 24px); border-radius:36px 36px 0 0; background:var(--pnl-paper); box-shadow:0 -16px 44px rgb(8 12 30/.3); overflow:hidden; }
+.pnl157 .pnl-top { flex:none; display:flex; flex-direction:column; padding:12px 12px 14px; background:var(--pnl-tint); transition:background .3s; }
+.pnl157 .pnl-head { position:relative; display:flex; align-items:center; justify-content:space-between; flex:none; height:46px; }
+.pnl157 .pnl-round { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--pnl-paper); }
+.pnl157 .pnl-head h3 { font-size:18px; font-weight:760; letter-spacing:-.04em; }
+.pnl157 .pnl-switch { display:flex; padding:4px; border-radius:24px; background:var(--pnl-paper); }
+.pnl157 .pnl-switch button { height:38px; padding:0 20px; border-radius:20px; font-size:15.5px; font-weight:680; letter-spacing:-.03em; color:var(--pnl-soft); white-space:nowrap; }
+.pnl157 .pnl-switch [aria-pressed=true] { background:var(--pnl-solid); color:var(--pnl-on-solid); }
+.pnl157 .pnl-amount { display:block; flex:none; margin-top:14px; text-align:center; font-size:76px; font-weight:830; line-height:1.05; letter-spacing:-.068em; }
+.pnl157 .pnl-amount[data-long="2"] { font-size:62px; line-height:1.28; }
+.pnl157 .pnl-amount[data-long="3"] { font-size:50px; line-height:1.6; }
+.pnl157 .pnl-amount .pnl-dong { margin-left:.1em; font-size:.5em; font-weight:760; vertical-align:.42em; opacity:.62; }
+.pnl157 .pnl-amount.pnl-income { color:var(--pnl-good); }
+.pnl157 .pnl-income .pnl-dong { opacity:.74; }
+.pnl157 .pnl-sub { flex:none; margin-top:3px; text-align:center; font-size:15px; font-weight:560; color:var(--pnl-mid); }
+.pnl157 .pnl-name { flex:none; align-self:center; display:flex; align-items:center; gap:7px; max-width:100%; height:40px; margin-top:11px; padding:0 14px 0 16px; border-radius:20px; background:rgb(255 255 255/calc(.62*var(--pnl-glass))); }
+.pnl157 .pnl-name input { width:auto; --app-input-font-size:16.5px; font-size:16.5px; font-weight:680; letter-spacing:-.03em; text-align:center; field-sizing:content; }
+.pnl157 .pnl-name .lucide { color:var(--pnl-hint); }
+.pnl157 .pnl-facts { flex:none; display:grid; grid-template-columns:1.2fr 1.17fr .87fr; gap:6px; margin-top:15px; }
+.pnl157 .pnl-facts button { display:flex; align-items:center; gap:8px; height:60px; padding:0 8px; border-radius:20px; background:var(--pnl-paper); }
+.pnl157 .pnl-facts span { flex:1; min-width:0; }
+.pnl157 .pnl-facts small { display:block; font-size:13px; font-weight:540; color:var(--pnl-soft); letter-spacing:-.03em; white-space:nowrap; }
+.pnl157 .pnl-facts b { display:block; font-size:15px; font-weight:740; letter-spacing:-.045em; line-height:1.25; white-space:nowrap; }
+.pnl157 .pnl-facts button:first-child b { line-height:1.14; white-space:normal; }
+.pnl157 .pnl-facts em { flex:none; display:grid; place-items:center; width:37px; height:41px; border-radius:12px; background:var(--pnl-fill); box-shadow:inset 0 9px 0 #e4483c; padding-top:7px; font-size:17px; font-weight:800; letter-spacing:-.05em; }
+.pnl157 .pnl-facts .pnl-plain { padding-left:4px; }
+.pnl157 .pnl-facts .lucide { color:var(--pnl-hint); }
+.pnl157 .pnl-facts [aria-pressed=true] { box-shadow:inset 0 0 0 2.2px var(--pnl-blue); }
+.pnl157 .pnl-keys { flex:none; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:64px; gap:7px; padding:12px 12px 20px; }
+.pnl157 .pnl-keys button { display:grid; place-items:center; border-radius:22px; background:var(--pnl-fill); font-size:29px; font-weight:620; letter-spacing:-.04em; font-variant-numeric:tabular-nums; text-align:center; }
+.pnl157 .pnl-keys .pnl-small { font-size:19px; font-weight:700; }
+.pnl157 .pnl-keys .pnl-soft { background:var(--pnl-fill-2); font-size:17.5px; font-weight:740; }
+.pnl157 .pnl-keys .pnl-save { grid-area:3/4/5/5; align-content:center; gap:3px; background:var(--pnl-blue); color:#fff; font-size:17px; font-weight:760; }
+.pnl157 .pnl-grid { flex:none; display:grid; grid-template-columns:repeat(3,1fr); gap:7px; height:309px; padding:12px 12px 20px; }
+.pnl157 .pnl-grid button { display:grid; align-content:center; justify-items:center; gap:5px; border-radius:22px; background:var(--pnl-fill); font-size:14.5px; font-weight:660; letter-spacing:-.035em; text-align:center; }
+.pnl157 .pnl-grid [aria-pressed=true] { background:var(--pnl-tint,var(--pnl-blue-soft)); box-shadow:inset 0 0 0 2.2px var(--pnl-blue); }
+.pnl157 .pnl-grid.pnl-dates { grid-template-columns:repeat(4,1fr); }
+.pnl157 .pnl-grid.pnl-dates b { font-size:30px; font-weight:800; line-height:1; letter-spacing:-.05em; }
+.pnl157 .pnl-grid.pnl-dates span { font-size:13.5px; color:var(--pnl-soft); }
+.pnl157 .pnl-grid.pnl-dates button:last-child { grid-column:3/5; }
+.pnl157 .pnl-switch.pnl-tabs { flex:none; margin-top:12px; }
+.pnl157 .pnl-switch.pnl-tabs button { flex:1 0 auto; padding:0 8px; text-align:center; }
+.pnl157 .pnl-pages { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; padding:12px 12px 22px; }
+.pnl157 .pnl-pages button { display:grid; align-content:center; justify-items:center; gap:7px; min-height:114px; padding:8px 3px; border-radius:22px; background:var(--pnl-fill); text-align:center; }
+.pnl157 .pnl-pages em { display:grid; place-items:center; width:62px; height:58px; border-radius:17px; background:var(--pnl-tint); }
+.pnl157 .pnl-pages span { font-size:13.5px; font-weight:660; line-height:1.18; letter-spacing:-.04em; text-wrap:balance; }
+.pnl157 .pnl-pages [aria-current] { background:var(--pnl-solid); color:var(--pnl-on-solid); }
+@container pnl (max-width:382px) {
+  .pnl157 .pnl-switch.pnl-tabs button { padding:0 5px; font-size:14.5px; letter-spacing:-.045em; }
+  .pnl157 .pnl-facts button:first-child { gap:6px; padding:0 6px; }
+  .pnl157 .pnl-facts button:first-child .pnl-art { width:34px; }
+  .pnl157 .pnl-facts button:first-child b { font-size:14.5px; letter-spacing:-.055em; }
+}

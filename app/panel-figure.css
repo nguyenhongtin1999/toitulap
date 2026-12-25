@@ -1,0 +1,56 @@
+/* Mẫu panel 159 "Hình nổi" (components/panel-figure.tsx), xem ở Quản trị nội dung, mục Panel. Đồ dùng chung nằm trong panel-kit.css. */
+.pnl159 { --wall:#f7f6f1; position:relative; display:flex; flex-direction:column; max-height:calc(100% - 118px); padding:92px 14px 18px; border-radius:44px 44px 0 0; background:var(--pnl-tint); box-shadow:0 -16px 44px rgb(8 12 30/.3); transition:background .35s; }
+.pnl159 .pnl-stage { position:absolute; left:0; right:0; top:-102px; height:192px; display:flex; justify-content:center; align-items:flex-end; pointer-events:none; }
+.pnl159 .pnl-figure { position:relative; z-index:2; animation:pnl-pop .45s var(--pnl-ease); }
+.pnl159 .pnl-figure .pnl-art { filter:drop-shadow(0 16px 16px rgb(20 24 40/.28)); }
+@keyframes pnl-pop { from { transform:translateY(22px) scale(.84); } }
+.pnl159 .pnl-close { position:absolute; z-index:3; right:14px; top:14px; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:rgb(255 255 255/calc(.75*var(--pnl-glass))); }
+.pnl159 .pnl-close+* { margin-top:6px; }
+.pnl159 .pnl-flip { position:absolute; z-index:3; left:14px; top:14px; display:flex; align-items:center; gap:6px; height:42px; padding:0 14px 0 16px; border-radius:21px; background:rgb(255 255 255/calc(.75*var(--pnl-glass))); font-size:15.5px; font-weight:740; letter-spacing:-.03em; }
+.pnl159 .pnl-title { flex:none; display:flex; align-items:center; justify-content:center; gap:8px; }
+.pnl159 .pnl-title h3 { min-width:128px; text-align:center; font-size:24px; font-weight:800; letter-spacing:-.05em; white-space:nowrap; }
+.pnl159 .pnl-arrow { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:var(--pnl-deep); }
+.pnl159 .pnl-dots { flex:none; display:flex; justify-content:center; gap:5px; margin-top:0; }
+.pnl159 .pnl-dots i { width:6px; height:6px; border-radius:3px; background:var(--pnl-deep); opacity:.26; transition:width .25s,opacity .25s; }
+.pnl159 .pnl-dots [data-on] { width:18px; opacity:.9; }
+.pnl159 .pnl-amount { flex:none; position:relative; display:block; margin-top:8px; text-align:center; font-size:74px; font-weight:850; line-height:1.08; letter-spacing:-.07em; }
+.pnl159 .pnl-amount[data-long="2"] { font-size:62px; line-height:1.29; }
+.pnl159 .pnl-amount[data-long="3"] { font-size:50px; line-height:1.6; }
+.pnl159 .pnl-amount .pnl-dong { margin-left:.08em; font-size:.5em; font-weight:760; vertical-align:.42em; opacity:.62; }
+.pnl159 .pnl-sub { flex:none; text-align:center; font-size:15px; font-weight:600; color:var(--pnl-deep); }
+.pnl159 .pnl-adds { flex:none; display:flex; justify-content:center; gap:7px; margin-top:14px; }
+.pnl159 .pnl-adds button { height:42px; padding:0 15px; border-radius:21px; background:rgb(255 255 255/calc(.66*var(--pnl-glass))); font-size:15.5px; font-weight:720; letter-spacing:-.035em; }
+.pnl159 .pnl-card { flex:none; margin-top:16px; padding:4px 14px; border-radius:30px; background:var(--pnl-paper); }
+.pnl159 .pnl-row { display:flex; align-items:center; gap:12px; min-height:58px; }
+.pnl159 .pnl-row+.pnl-row, .pnl159 .pnl-days+.pnl-row { border-top:1.4px solid var(--pnl-line); }
+.pnl159 .pnl-row>i { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; background:var(--pnl-tint); color:var(--pnl-deep); transition:background .35s; }
+.pnl159 .pnl-row :is(p,input,.pnl-text) { flex:1; --app-input-font-size:17px; font-size:17px; font-weight:700; letter-spacing:-.035em; }
+.pnl159 .pnl-row small { margin-left:7px; font-size:14.5px; font-weight:530; color:var(--pnl-soft); letter-spacing:-.02em; }
+.pnl159 .pnl-steps { display:flex; gap:6px; }
+.pnl159 .pnl-steps button, .pnl159 .pnl-swap { display:grid; place-items:center; width:40px; height:38px; border-radius:14px; background:var(--pnl-fill); }
+.pnl159 .pnl-steps button:disabled { opacity:.42; }
+.pnl159 .pnl-swap { width:auto; padding:0 15px; font-size:15px; font-weight:700; }
+.pnl159 .pnl-foot { flex:none; margin-top:14px; }
+.pnl159 .pnl-save { display:block; width:100%; height:62px; border-radius:31px; background:var(--pnl-solid); color:var(--pnl-on-solid); font-size:19px; font-weight:760; letter-spacing:-.035em; text-align:center; }
+.pnl159 .pnl-tag { position:absolute; z-index:3; left:calc(50% + 34px); top:36px; display:grid; justify-items:center; padding:7px 17px 8px; background:#ffd51e; color:#202227; font-size:13px; font-weight:850; line-height:1.13; letter-spacing:-.03em; text-transform:uppercase; transform:rotate(-6deg); border-radius:9px; -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 96%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 96%,#000) 100% 0/51% 100% no-repeat; }
+.pnl159 .pnl-days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin:0 -6px; padding:7px 0 10px; }
+.pnl159 .pnl-days button { display:grid; justify-items:center; gap:1px; padding:7px 0 8px; border-radius:17px; }
+.pnl159 .pnl-days span { font-size:13px; font-weight:560; color:var(--pnl-soft); }
+.pnl159 .pnl-days b { font-size:20px; font-weight:780; letter-spacing:-.05em; }
+.pnl159 .pnl-days [aria-pressed=true] { background:var(--pnl-solid); }
+.pnl159 .pnl-days [aria-pressed=true] * { color:var(--pnl-on-solid); }
+.pnl159 button.pnl-row { width:100%; }
+.pnl159 [aria-pressed=true] .pnl-toggle { background:var(--pnl-solid); }
+.pnl159 [aria-pressed=true] .pnl-toggle::after { background:var(--pnl-on-solid); }
+.pnl159[data-part=pages] { padding:66px 0 0; background:var(--wall); }
+.pnl159[data-part=pages] .pnl-stage { top:-84px; height:158px; }
+.pnl159 .pnl-big { flex:none; text-align:center; font-size:30px; font-weight:840; letter-spacing:-.06em; }
+.pnl159 .pnl-groups { flex:none; gap:7px; margin-top:12px; padding:0 14px; }
+.pnl159 .pnl-groups button { flex:none; height:42px; padding:0 16px; border-radius:21px; background:var(--pnl-paper); font-size:15px; font-weight:680; letter-spacing:-.035em; white-space:nowrap; }
+.pnl159 .pnl-groups [aria-pressed=true] { background:var(--pnl-solid); color:var(--pnl-on-solid); }
+.pnl159 .pnl-grid { display:grid; grid-template-columns:1fr 1fr; gap:40px 10px; padding:44px 14px 22px; }
+.pnl159 .pnl-grid button { position:relative; display:block; height:104px; padding:46px 15px 0; border-radius:28px; background:var(--pnl-tint); }
+.pnl159 .pnl-grid .pnl-art { position:absolute; right:12px; top:-34px; filter:drop-shadow(0 8px 8px rgb(20 24 40/.2)); }
+.pnl159 .pnl-grid b { display:block; font-size:17.5px; font-weight:790; letter-spacing:-.045em; line-height:1.2; }
+.pnl159 .pnl-grid small { display:block; font-size:14px; font-weight:550; color:var(--pnl-mid); letter-spacing:-.025em; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl159 { --wall:#17181c; }

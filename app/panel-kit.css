@@ -1,0 +1,100 @@
+/* Kiểu chung của các mẫu panel (components/panel-kit.tsx), xem ở Quản trị nội dung, mục Panel. App chưa dùng mẫu nào ở đây: các tệp panel-*.css của kho chỉ tải khi người quản trị mở mục đó.
+   .pnl-host là khung chứa: panel nằm sát đáy khung, bề ngang của khung quyết định lúc nào chữ và hình thu gọn. Dùng thật thì đặt lớp này lên lớp phủ của panel.
+   Màu lấy theo các bảng Ví đang dùng trong app (wallet-panel.css). data-tone trên một phần tử cho ba màu: --pnl-tint nền nhạt, --pnl-tone đậm hơn, --pnl-deep cho chữ trên nền nhạt. --pnl-glass là độ rõ của các lớp trắng trong suốt.
+   Ô nhập phải ghi cỡ chữ hai lần, một lần qua --app-input-font-size: trên máy chạm, app-viewport.css đặt lại cỡ chữ của mọi ô nhập theo biến đó. */
+.pnl-host { position:relative; display:flex; flex-direction:column; justify-content:flex-end; width:100%; height:100%; container:pnl/inline-size; }
+.pnl { --pnl-paper:#fff; --pnl-ink:#202227; --pnl-mid:#43414b; --pnl-soft:#57555f; --pnl-hint:#66636f; --pnl-fill:#f4f2ed; --pnl-fill-2:#e9e6df; --pnl-line:#eceae4; --pnl-dash:#c4c1cb; --pnl-off:#8e8996;
+  --pnl-blue:#345bdd; --pnl-blue-ink:#1f47c4; --pnl-blue-soft:#e8edfe; --pnl-yellow:#ffd51e; --pnl-red:#c42f24; --pnl-good:#0e5a34; --pnl-solid:#202227; --pnl-on-solid:#fff; --pnl-glass:1; --pnl-tint:#d3e7ff; --pnl-tone:#9cc8ff; --pnl-deep:#0e3c78; --pnl-ease:cubic-bezier(.22,1,.36,1); --pnl-mono:var(--font-geist-mono),"Geist Mono",ui-monospace,monospace;
+  color:var(--pnl-ink); font-family:var(--font-geist-sans),Geist,-apple-system,BlinkMacSystemFont,sans-serif; font-size:16px; font-weight:400; line-height:1.35; letter-spacing:-.018em; text-align:left; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] .pnl { --pnl-paper:#1f1f23; --pnl-ink:#f2f2ef; --pnl-mid:#d3d2cc; --pnl-soft:#bdbcb6; --pnl-hint:#abaaa5; --pnl-fill:#2c2c32; --pnl-fill-2:#3a3a42; --pnl-line:#34343b; --pnl-dash:#5c5b66; --pnl-off:#7a7984;
+  --pnl-blue:#3d63e0; --pnl-blue-ink:#afc3ff; --pnl-blue-soft:#283455; --pnl-red:#ffb0a5; --pnl-good:#a6e7c2; --pnl-solid:#f2f2ef; --pnl-on-solid:#17181c; --pnl-glass:.15; --pnl-tint:#213c5e; --pnl-tone:#35649c; --pnl-deep:#b9d6ff; color-scheme:dark; }
+/* Màu theo tên. */
+:is(.pnl,.pnl *)[data-tone=yellow] { --pnl-tint:#ffe79a; --pnl-tone:#ffd23f; --pnl-deep:#5b4300; }
+:is(.pnl,.pnl *)[data-tone=sky] { --pnl-tint:#d3e7ff; --pnl-tone:#9cc8ff; --pnl-deep:#0e3c78; }
+:is(.pnl,.pnl *)[data-tone=violet] { --pnl-tint:#e3d9ff; --pnl-tone:#c3aeff; --pnl-deep:#3d2590; }
+:is(.pnl,.pnl *)[data-tone=mint] { --pnl-tint:#cdf1da; --pnl-tone:#97ddb1; --pnl-deep:#0e5a34; }
+:is(.pnl,.pnl *)[data-tone=pink] { --pnl-tint:#ffd9e1; --pnl-tone:#ffafc0; --pnl-deep:#8a1f3b; }
+:is(.pnl,.pnl *)[data-tone=aqua] { --pnl-tint:#cdf0f2; --pnl-tone:#93dde2; --pnl-deep:#0c5058; }
+:is(.pnl,.pnl *)[data-tone=peach] { --pnl-tint:#ffe0c7; --pnl-tone:#ffc08f; --pnl-deep:#7a3a07; }
+:is(.pnl,.pnl *)[data-tone=gray] { --pnl-tint:#ece9e2; --pnl-tone:#d5d0c4; --pnl-deep:#45423a; }
+:is(.pnl,.pnl *)[data-tone=late] { --pnl-tint:#ffdad4; --pnl-tone:#ffafa3; --pnl-deep:#a82417; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=yellow] { --pnl-tint:#4b3e16; --pnl-tone:#80671b; --pnl-deep:#ffe39a; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=sky] { --pnl-tint:#213c5e; --pnl-tone:#35649c; --pnl-deep:#b9d6ff; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=violet] { --pnl-tint:#3b2f63; --pnl-tone:#614ba3; --pnl-deep:#d8ccff; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=mint] { --pnl-tint:#1e4633; --pnl-tone:#2f7350; --pnl-deep:#b4ecca; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=pink] { --pnl-tint:#512834; --pnl-tone:#8c4259; --pnl-deep:#ffc7d4; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=aqua] { --pnl-tint:#1a464e; --pnl-tone:#2a717d; --pnl-deep:#b0e9ed; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=peach] { --pnl-tint:#533620; --pnl-tone:#8c592f; --pnl-deep:#ffd3b0; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=gray] { --pnl-tint:#3b3a36; --pnl-tone:#605e57; --pnl-deep:#dddbd3; }
+:is(.pnl-host,.iphone-shell)[data-theme=dark] :is(.pnl,.pnl *)[data-tone=late] { --pnl-tint:#552a25; --pnl-tone:#90443a; --pnl-deep:#ffc1b8; }
+/* Trả thẻ nút và ô nhập về trạng thái trơn. Safari trên iPhone mặc định xếp chữ trong nút lên mép trên nên phải ghi rõ align-items. */
+.pnl *, .pnl *::before, .pnl *::after { box-sizing:border-box; margin:0; padding:0; }
+.pnl :is(em,i) { font-style:normal; }
+.pnl button { align-items:normal; min-width:0; min-height:0; border:0; border-radius:0; background:none; box-shadow:none; color:inherit; font:inherit; letter-spacing:inherit; text-align:inherit; cursor:pointer; transition:transform .16s ease; touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-appearance:none; appearance:none; }
+.pnl button:disabled { cursor:default; }
+.pnl input { width:100%; min-width:0; min-height:0; border:0; border-radius:0; outline:0; background:none; box-shadow:none; color:inherit; font:inherit; letter-spacing:inherit; text-overflow:ellipsis; -webkit-appearance:none; appearance:none; }
+.pnl input::placeholder { color:var(--pnl-hint); opacity:1; }
+.pnl :is(button,input):focus-visible { outline:2.5px solid var(--pnl-blue-ink); outline-offset:2px; }
+.pnl .lucide { display:block; flex:none; }
+.pnl [data-late] { color:var(--pnl-red); }
+.pnl-art { display:block; flex:none; width:var(--w); height:var(--h); max-width:none; object-fit:contain; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none; }
+.pnl-num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.pnl-dong { font-weight:700; letter-spacing:0; }
+.pnl-strip { display:flex; overflow:auto hidden; overscroll-behavior-x:contain; scrollbar-width:none; }
+.pnl-scroll { min-height:0; overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:none; }
+.pnl :is(.pnl-strip,.pnl-scroll)::-webkit-scrollbar { display:none; }
+/* Số tiền: ô nhập trong suốt nằm trên con số, đang gõ thì có con trỏ nháy ở cuối số. */
+.pnl .pnl-amount { position:relative; display:block; cursor:text; }
+.pnl .pnl-amount input { position:absolute; inset:0; height:100%; opacity:0; font-size:17px; }
+.pnl-amount .pnl-num { position:relative; }
+.pnl-amount:focus-within .pnl-num::after { content:""; position:absolute; right:-.11em; top:12%; bottom:10%; width:3px; border-radius:2px; background:currentColor; animation:pnl-caret 1.1s steps(1) infinite; }
+@keyframes pnl-caret { 50% { opacity:0; } }
+/* Công tắc bật tắt. */
+.pnl-toggle { position:relative; display:block; flex:none; width:52px; height:31px; border-radius:16px; background:var(--pnl-off); transition:background .2s; }
+.pnl-toggle::after { content:""; position:absolute; left:3px; top:3px; width:25px; height:25px; border-radius:50%; background:#fff; transition:transform .2s; }
+[aria-pressed=true] .pnl-toggle { background:var(--pnl-blue); }
+[aria-pressed=true] .pnl-toggle::after { transform:translateX(21px); }
+
+/* Khung và các khối của bốn mẫu 183, 187, 191, 195: lớp chung .pnl-set. */
+.pnl-set { display:flex; flex-direction:column; max-height:calc(100% - 20px); padding:14px 14px 20px; border-radius:40px 40px 0 0; background:var(--pnl-paper); box-shadow:0 -16px 44px rgb(8 12 30/.3); }
+.pnl-set .pnl-head { flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding-left:6px; }
+.pnl-set .pnl-head h3 { flex:1; font-size:27px; font-weight:825; line-height:1.08; letter-spacing:-.06em; }
+.pnl-set .pnl-head small { display:block; margin-top:4px; font-size:15.5px; font-weight:560; line-height:1.25; letter-spacing:-.028em; color:var(--pnl-soft); text-wrap:balance; }
+.pnl-set .pnl-close { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--pnl-fill); }
+.pnl-set .pnl-adds { flex:none; display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:9px; }
+.pnl-set .pnl-adds button { height:42px; border-radius:16px; background:var(--pnl-fill); font-size:15px; font-weight:720; letter-spacing:-.035em; text-align:center; }
+.pnl-set .pnl-days { flex:none; display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:8px; }
+.pnl-set .pnl-days button { display:grid; justify-items:center; padding:8px 0 9px; border-radius:17px; background:var(--pnl-fill); }
+.pnl-set .pnl-days span { font-size:13px; font-weight:560; color:var(--pnl-soft); }
+.pnl-set .pnl-days b { font-size:20px; font-weight:800; letter-spacing:-.055em; }
+.pnl-set .pnl-days [aria-pressed=true] { background:var(--pnl-solid); }
+.pnl-set .pnl-days [aria-pressed=true] * { color:var(--pnl-on-solid); }
+.pnl-set .pnl-entry { flex:none; display:flex; align-items:flex-end; gap:10px; margin-top:12px; padding:0 6px; }
+.pnl-set .pnl-entry .pnl-name { flex:1; min-width:0; }
+.pnl-set .pnl-entry .pnl-name :is(input,b) { display:block; height:30px; --app-input-font-size:21.5px; font-size:21.5px; font-weight:800; line-height:30px; letter-spacing:-.052em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pnl-set .pnl-entry small { display:block; font-size:14.5px; font-weight:560; letter-spacing:-.028em; color:var(--pnl-soft); white-space:nowrap; }
+.pnl-set .pnl-entry .pnl-amount { font-size:43px; font-weight:850; line-height:1.08; letter-spacing:-.067em; }
+.pnl-set .pnl-entry .pnl-amount[data-long="2"] { font-size:35px; line-height:1.3; }
+.pnl-set .pnl-entry .pnl-amount[data-long="3"] { font-size:28px; line-height:1.5; }
+.pnl-set .pnl-entry .pnl-dong { font-size:.66em; }
+.pnl-set .pnl-picks { flex:none; gap:6px; margin:9px -14px 0; padding:0 14px; }
+.pnl-set .pnl-picks button { flex:none; display:flex; align-items:center; gap:6px; height:48px; padding:0 14px 0 8px; border-radius:18px; background:var(--pnl-fill); font-size:15px; font-weight:660; letter-spacing:-.04em; white-space:nowrap; }
+.pnl-set .pnl-picks [aria-pressed=true] { background:var(--pnl-tint); box-shadow:inset 0 0 0 2.3px var(--pnl-blue); }
+.pnl-set .pnl-foot { flex:none; display:flex; gap:7px; margin-top:10px; }
+.pnl-set .pnl-side { flex:none; display:flex; align-items:center; gap:7px; height:60px; padding:0 15px; border-radius:23px; background:var(--pnl-fill); font-size:15.5px; font-weight:700; letter-spacing:-.04em; white-space:nowrap; }
+.pnl-set .pnl-side[aria-pressed=true] { background:var(--pnl-blue-soft); color:var(--pnl-blue-ink); }
+.pnl-set .pnl-save { flex:1; min-height:60px; border-radius:23px; background:var(--pnl-blue); color:#fff; font-size:18.5px; font-weight:760; letter-spacing:-.04em; text-align:center; white-space:nowrap; }
+@container pnl (max-width:404px) {
+  .pnl-set .pnl-entry .pnl-amount { font-size:39px; line-height:1.2; }
+  .pnl-set .pnl-entry .pnl-amount[data-long="2"] { font-size:31px; line-height:1.5; }
+  .pnl-set .pnl-entry .pnl-amount[data-long="3"] { font-size:25px; line-height:1.8; }
+  .pnl-set .pnl-side { padding:0 12px; font-size:15px; }
+}
+@container pnl (max-width:382px) {
+  .pnl-set .pnl-head h3 { font-size:24.5px; }
+}
+
+/* Đứng yên: hình nhỏ trong kho, và máy bật giảm chuyển động. */
+.pnl-host[data-still] .pnl, .pnl-host[data-still] .pnl * { animation:none !important; }
+:root[data-reduce-motion=true] :is(.pnl,.pnl *) { animation:none !important; transition:none !important; }
+@media(prefers-reduced-motion:reduce) { .pnl, .pnl * { animation:none !important; transition:none !important; } }
