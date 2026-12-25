@@ -1,38 +1,47 @@
 'use client';
 // Ví · Năm thẻ dưới thẻ số dư, theo mẫu người dùng đã chọn ngày 25/12/2026: Dự tính 7 ngày (thẻ xanh, mỗi ngày một ô hình), Sắp đến hạn
-// (ô hình có nhãn hạn), Tết (thẻ đỏ), Sổ chi tiêu (thanh màu và các danh mục lớn nhất), Theo ghi chép. Kiểu dáng ở app/wallet-home-cards.css.
+// (mỗi khoản một ô, hình ở trên bên trái, nhãn hạn ở dưới bên phải), Tết (thẻ đỏ), Sổ chi tiêu (thanh màu và các danh mục lớn nhất), Theo ghi chép. Kiểu dáng ở app/wallet-home-cards.css.
 // Chỉ trình bày số người dùng đã ghi: khoản chưa có số tiền không tính là 0, mọi số tiền đi qua `amount` hoặc tự che khi `hidden`.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { compactMoney, dayMonth, dayName, dayPhrase, roundMoney, weekdayName, weekdayShort, type weekForecast } from '../lib/wallet-widget';
 import type { DueTone, WalletDue } from '../lib/wallet-due';
-import { CATEGORY_PICTURES, PICTURES, linePicture, type PictureId } from '../lib/wallet-picture';
+import { CATEGORY_PICTURES, PICTURES, linePicture, pictureFit, type PictureId } from '../lib/wallet-picture';
 import { dueSoon } from '../lib/commitments';
 import { monthOf, monthSummary, type MonthSummary } from '../lib/ledger';
 import type { LifeItem } from '../lib/life-spaces';
 import { weeklyBudget } from '../lib/money-insights';
-import { TET_PREP, checklistOf, tetInfo, tetPrepId } from '../lib/money-long';
+import { tetInfo } from '../lib/money-long';
 
 type Tool = 'cash' | 'budget' | 'fund' | 'small' | 'ledger' | 'tet';
 type Forecast = ReturnType<typeof weekForecast>;
 type Amount = (n: number | null) => string;
 export type HomeLedger = { month: number; count: number; income: number; spent: number; unknown: number; over: number; weekLeft: number | null; categories: MonthSummary['categories'] };
-export type HomeTet = { name: string; day: string; days: number; during: boolean; done: number; total: number };
+export type HomeTet = { name: string; day: string; days: number; during: boolean };
 
 /** Hình minh hoạ: chỉ để nhận ra nhanh, nên trình đọc màn hình bỏ qua. Hình ở các thẻ dưới tải sau (`later`) nhưng không chờ tới lúc cuộn tới,
     vì Safari chỉ bắt đầu tải hình `lazy` khi nó đã hiện trong khung cuộn, ô sẽ trống một nhịp. */
-const Pic = ({ id, className, later }: { id: PictureId; className?: string; later?: boolean }) => <img className={className ? `wh-pic ${className}` : 'wh-pic'} {...PICTURES[id]} alt="" aria-hidden="true" draggable={false} decoding="async" fetchPriority={later ? 'low' : undefined} />;
+function Pic({ id, className, later, style }: { id: PictureId; className?: string; later?: boolean; style?: CSSProperties }) {
+  const { src, width, height } = PICTURES[id];
+  return <img className={className ? `wh-pic ${className}` : 'wh-pic'} src={src} width={width} height={height} style={style} alt="" aria-hidden="true" draggable={false} decoding="async" fetchPriority={later ? 'low' : undefined} />;
+}
+/** Hình ở góc trên trái ô Sắp đến hạn: cỡ và chỗ đặt tính sẵn, CSS co theo bề ngang máy. */
+const fitStyle = (id: PictureId) => { const { width, left, top } = pictureFit(id); return { '--pw': width, '--px': left, '--py': top } as CSSProperties; };
 /** Một số tiền: chữ ₫ nhỏ hơn con số để đọc số trước. */
 const Money = ({ children }: { children: string }) => children.endsWith('₫') ? <>{children.slice(0, -1).trimEnd()}<small>₫</small></> : <>{children}</>;
 /** Số dài thì chữ nhỏ lại để vẫn trọn một dòng (187.500.000 ₫ là 13 ký tự). */
 const sized = (text: string, m = 13, s = 15) => text.length >= s ? 's' : text.length >= m ? 'm' : undefined;
 const signed = (n: number) => n < 0 ? '−' : n > 0 ? '+' : '';
-/** Nhãn dán hình tấm vé, cùng nét cắt với nhãn ở trang Hôm nay và Mặc gì; ở đây ghi hạn hoặc số việc đã xong. */
-const TICKET = 'M19 18H125Q133 18 133 26V43C114 43 114 69 133 69V86Q133 94 125 94H19Q11 94 11 86V69C30 69 30 43 11 43V26Q11 18 19 18Z';
-const Ticket = ({ lines, tone = 'soon' }: { lines: readonly [string, string]; tone?: DueTone }) => <span className="wh-ticket" data-tone={tone} data-wide={tone === 'today' || lines[0].length > 7 || lines[1].length > 6 || undefined}>
-  <svg viewBox="0 0 144 112" fill="none" aria-hidden="true" focusable="false"><path d={TICKET} fill="currentColor" stroke="#fff" strokeWidth="7" strokeLinejoin="round" /><path d={TICKET} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2" /></svg>
-  <span><b>{lines[0]}</b> <b>{lines[1]}</b></span>
-</span>;
+/** Nhãn hạn hình tấm vé, cùng nét cắt với nhãn ở trang Hôm nay và Mặc gì. Mọi nhãn cao bằng nhau; chữ dài hoặc có chữ M thì vé dài thêm
+    để chữ không chạm nét cắt hai bên. */
+const ticketWidth = (lines: readonly string[]) => Math.max(...lines.map(line => line.length > 7 ? 168 : /m/i.test(line) ? 156 : 144));
+function Ticket({ lines, tone }: { lines: readonly [string, string]; tone: DueTone }) {
+  const w = ticketWidth(lines), path = `M19 18H${w - 19}Q${w - 11} 18 ${w - 11} 26V43C${w - 30} 43 ${w - 30} 69 ${w - 11} 69V86Q${w - 11} 94 ${w - 19} 94H19Q11 94 11 86V69C30 69 30 43 11 43V26Q11 18 19 18Z`;
+  return <span className="wh-ticket" data-tone={tone} style={{ aspectRatio: `${w} / 112` }}>
+    <svg viewBox={`0 0 ${w} 112`} fill="none" aria-hidden="true" focusable="false"><path d={path} fill="currentColor" stroke="#fff" strokeWidth="7" strokeLinejoin="round" /><path d={path} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2" /></svg>
+    <span><b>{lines[0]}</b> <b>{lines[1]}</b></span>
+  </span>;
+}
 /** Đầu thẻ: cả thẻ là vùng chạm của nút tên thẻ (xem .wh-cover trong CSS). */
 const Head = ({ onOpen, children }: { onOpen: () => void; children: ReactNode }) => <h3 className="wh-title"><button type="button" className="wh-cover" onClick={onOpen}>{children}<ChevronRight size={19} aria-hidden="true" /></button></h3>;
 
@@ -69,6 +78,7 @@ const tidy = (title: string) => title.replace(/(tháng|kỳ|quý)\s+(?=\d)/giu, 
 const SHOWN = 3, DUE_TONES = ['violet', 'yellow', 'sky', 'peach'];
 // Ô hẹp: số từ mười triệu, hoặc có dấu cộng từ một triệu, viết theo triệu để không tràn; chạm vào là thấy số đầy đủ.
 const tileMoney = (text: string, value: number, income: boolean, hidden: boolean) => !hidden && text.length + Number(income) > 11 ? roundMoney(value) : text;
+const TileMoney = ({ text, income }: { text: string; income: boolean }) => <strong data-size={sized(income ? `+${text}` : text, 11, 12)}>{income && '+'}<Money>{text}</Money></strong>;
 function Due({ due, unknown, hidden, amount, onOpen, onOpenDue, onAddDue }: { due: readonly WalletDue[]; unknown: number; hidden: boolean; amount: Amount; onOpen: (tool: Tool) => void; onOpenDue: (row: WalletDue) => void; onAddDue: () => void }) {
   const [all, setAll] = useState(false), rows = all ? due : due.slice(0, SHOWN);
   let tone = 0;
@@ -76,9 +86,8 @@ function Due({ due, unknown, hidden, amount, onOpen, onOpenDue, onAddDue }: { du
     <div className="wh-head"><h3 className="wh-title" id="wh-due">Sắp đến hạn</h3>{due.length > SHOWN && <button type="button" className="wh-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Thu gọn' : `Xem cả ${due.length} khoản`}<ChevronDown size={17} aria-hidden="true" /></button>}</div>
     {rows.length ? <ul className="wh-tickets">{rows.map(row => <li key={row.key}><button type="button" data-tone={row.tone === 'late' ? 'late' : row.income ? 'mint' : DUE_TONES[tone++ % DUE_TONES.length]} onClick={() => onOpenDue(row)}
         aria-label={`${row.title}, ${row.label}, ${row.amount === null ? 'chưa có số tiền' : `${row.income ? 'thu ' : ''}${amount(row.amount)}`}`}>
-        <span className="wh-art"><Pic id={row.picture} /><Ticket lines={row.ticket} tone={row.tone} /></span>
-        <span className="wh-name">{tidy(row.title)}</span>
-        {row.amount === null ? <span className="wh-fill">Nhập số tiền</span> : <strong>{row.income && '+'}<Money>{tileMoney(amount(row.amount), row.amount, row.income, hidden)}</Money></strong>}
+        <span className="wh-art"><Pic id={row.picture} style={fitStyle(row.picture)} /><Ticket lines={row.ticket} tone={row.tone} /></span>
+        <span className="wh-info"><span className="wh-name">{tidy(row.title)}</span>{row.amount === null ? <span className="wh-fill">Nhập số tiền</span> : <TileMoney text={tileMoney(amount(row.amount), row.amount, row.income, hidden)} income={row.income} />}</span>
       </button></li>)}</ul>
       : <div className="wh-empty"><Pic id="due" /><span><p>Chưa có khoản nào sắp đến hạn.</p><button type="button" className="wh-cta" onClick={onAddDue}><Plus size={17} aria-hidden="true" />Thêm khoản sắp chi</button></span></div>}
     {unknown > 0 && <button type="button" className="wh-note" onClick={() => onOpen('budget')}>{unknown} khoản cần dành chưa có số tiền<ChevronRight size={17} aria-hidden="true" /></button>}
@@ -113,9 +122,9 @@ function Ledger({ ledger, hidden, amount, onOpen, onRecord }: { ledger: HomeLedg
 /** Số liệu đọc từ cả cuốn sổ, nên chỉ tính lại khi sổ hoặc ngày thay đổi. */
 export function useHomeBook(own: readonly LifeItem[], items: readonly LifeItem[], today: string) {
   return useMemo(() => {
-    const info = tetInfo(today), done = info ? checklistOf(items, tetPrepId(info.lunarYear)) : [];
+    const info = tetInfo(today);
     return { recurring: dueSoon(own, today, 7), month: monthSummary(items, monthOf(today), today), week: weeklyBudget(items, today)?.total ?? null,
-      tet: info?.season ? { name: info.name, day: info.day, days: info.days, during: info.during, done: TET_PREP.filter(([key]) => done.includes(key)).length, total: TET_PREP.length } satisfies HomeTet : null };
+      tet: info?.season ? { name: `${info.name} ${info.lunarYear}`, day: info.day, days: info.days, during: info.during } satisfies HomeTet : null };
   }, [own, items, today]);
 }
 export function WalletHomeCards({ today, hidden, amount, forecast, later, cutoff, outside, due, unknown, tet, ledger, fund, reserved, end, onOpen, onOpenDue, onEditBalance, onAddDue, onRecord }: {
@@ -125,7 +134,6 @@ export function WalletHomeCards({ today, hidden, amount, forecast, later, cutoff
   fund: { title: string; saved: number; target: number | null; progress: number | null }; reserved: number; end: string | null;
   onOpen: (tool: Tool) => void; onOpenDue: (row: WalletDue) => void; onEditBalance: () => void; onAddDue: () => void; onRecord: () => void;
 }) {
-  const tetWork: readonly [string, string] | null = !tet || tet.during ? null : tet.done === 0 ? [`${tet.total} việc`, 'cần làm'] : tet.done === tet.total ? ['Xong cả', `${tet.total} việc`] : ['Xong', `${tet.done}/${tet.total} việc`];
   return <div className="wh">
     <section className="wh-card wh-week" aria-label="Dự tính 7 ngày">
       <h3 className="wh-tag"><button type="button" onClick={() => onOpen('cash')}>Dự tính 7 ngày<ArrowUpRight size={16} aria-hidden="true" /></button></h3>
@@ -143,8 +151,7 @@ export function WalletHomeCards({ today, hidden, amount, forecast, later, cutoff
       <h3 className="wh-title"><button type="button" className="wh-cover" onClick={() => onOpen('tet')}>Tết {tet.name}</button></h3>
       <strong>{tet.during ? `Mùng ${1 - tet.days}` : `${tet.days} ngày nữa`}</strong>
       <p>{tet.during ? 'Chúc mừng năm mới' : `Mùng 1 là ${weekdayName(tet.day)}, ${dayMonth(tet.day)}`}</p>
-      {tetWork && <p className="wh-done">{tetWork.join(' ')}</p>}
-      <span className="wh-gift"><Pic id="tet" later />{tetWork && <Ticket lines={tetWork} />}</span>
+      <Pic id="tet" className="wh-gift" later />
     </section>}
 
     {ledger && <Ledger ledger={ledger} hidden={hidden} amount={amount} onOpen={onOpen} onRecord={onRecord} />}

@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { balanceSeries, compactMoney, dayMonth, dayName, dayPhrase, roundMoney, weekForecast, weekdayName, weekdayShort } from '../lib/wallet-widget.ts';
 import { walletDueList } from '../lib/wallet-due.ts';
-import { CATEGORY_PICTURES, PICTURES, linePicture, wordPicture } from '../lib/wallet-picture.ts';
+import { CATEGORY_PICTURES, PICTURES, PICTURE_FIT, linePicture, pictureFit, wordPicture } from '../lib/wallet-picture.ts';
 import { EXPENSE_CATEGORIES } from '../lib/life-spaces.ts';
 import { dueSoon } from '../lib/commitments.ts';
+import { tetInfo } from '../lib/money-long.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const TODAY = '2026-12-23';
@@ -83,6 +84,12 @@ test('Hình cho từng khoản: đoán theo tên, có dấu hay không dấu đ�
   assert.equal(linePicture({ title: 'Trả Nhà Thuốc Long', income: false, kind: 'owe' }), 'wallet', 'nợ mang tên người, không đoán theo tên');
   assert.equal(linePicture({ title: 'Gói tháng', income: false, kind: 'sub', category: 'Giải trí' }), 'fun'); assert.equal(linePicture({ title: 'Gói tháng', income: false, kind: 'sub', category: 'Khác' }), 'phone'); assert.equal(linePicture({ title: 'Khoản lạ', income: false }), 'bill');
   assert.deepEqual(Object.keys(CATEGORY_PICTURES).sort(), [...EXPENSE_CATEGORIES].sort(), 'danh mục nào cũng có hình');
+  // Hình ở góc trên trái ô: hình ngang, hình dọc đều to như nhau, mép trái và chân hình thẳng hàng, không tính lề trong suốt của tệp.
+  for (const [id, { width, height, box: [left, top, right, bottom] }] of Object.entries(PICTURES)) {
+    assert.ok(left >= 0 && top >= 0 && right <= width && bottom <= height && right > left && bottom > top, id);
+    const fit = pictureFit(id), k = fit.width / width, w = (right - left) * k, h = (bottom - top) * k;
+    assert.ok(Math.abs(fit.left + left * k) < .1 && Math.abs(fit.top + bottom * k - PICTURE_FIT.foot) < .1, id); assert.ok(w <= PICTURE_FIT.width + .1 && h <= PICTURE_FIT.height + .1 && w * h <= PICTURE_FIT.area + 9 && w * h > PICTURE_FIT.area * .7, `${id}: ${w.toFixed(0)}x${h.toFixed(0)}`);
+  }
   for (const [id, { src: file, width, height }] of Object.entries(PICTURES)) { assert.ok(existsSync(new URL('../public' + file, import.meta.url)), `${id}: ${file}`); assert.ok(width > 0 && height > 0); assert.ok(statSync(new URL('../public' + file, import.meta.url)).size < 26_000, `${id} nặng`); }
   // Hình mới thêm cho riêng các thẻ này: đều đang được dùng.
   const used = new Set(Object.values(PICTURES).map(p => p.src)); for (const name of readdirSync(new URL('../public/wallet-cards/', import.meta.url))) assert.ok(used.has('/wallet-cards/' + name), name);
@@ -111,8 +118,10 @@ test('Năm thẻ: đúng thứ tự, nút Ẩn số tiền che hết, chỗ nào
   assert.doesNotMatch(page, /loading=/); assert.match(page, /fetchPriority=\{later \? 'low' : undefined\}/);
   // Chưa có dữ liệu thì chỉ đúng việc cần làm.
   for (const text of ['Nhập số tiền hiện có để xem 7 ngày tới còn bao nhiêu.', 'Chưa có khoản thu, chi nào trong 7 ngày tới.', 'Chưa có khoản nào sắp đến hạn.', 'Tháng này chưa ghi khoản nào.', 'Chưa đặt mục tiêu', 'Chưa chọn ngày cuối kỳ']) assert.ok(page.includes(text), text);
-  // Việc trước Tết đếm theo danh sách ở Trung tâm Tết; danh mục nào cũng có màu riêng.
-  assert.match(page, /TET_PREP\.filter\(\(\[key\]\) => done\.includes\(key\)\)\.length/);
+  // Thẻ Tết ghi rõ năm và không dán nhãn (chủ app chọn ngày 25/12/2026); mùng 1 năm sau thì tên và năm cùng đổi.
+  assert.match(page, /tet: info\?\.season \? \{ name: `\$\{info\.name\} \$\{info\.lunarYear\}`/); const tet = tetInfo(TODAY); assert.equal(`Tết ${tet.name} ${tet.lunarYear}`, 'Tết Đinh Mùi 2027'); assert.equal(tetInfo('2027-12-01').lunarYear, 2028);
+  assert.equal((page.match(/<Ticket /g) || []).length, 1, 'chỉ Sắp đến hạn có nhãn'); assert.match(page, /<Pic id="tet" className="wh-gift" later \/>\n\s*<\/section>/);
+  // Danh mục nào cũng có màu riêng.
   const tones = page.match(/const CATEGORY_TONES[^=]*= \{([^}]*)\}/)[1]; const list = [...tones.matchAll(/'([^']+)': '([a-z]+)'/g)]; assert.deepEqual(list.map(m => m[1]).sort(), [...EXPENSE_CATEGORIES].sort()); assert.equal(new Set(list.map(m => m[2])).size, list.length, 'không hai danh mục nào trùng màu');
 });
 
@@ -130,10 +139,15 @@ test('Năm thẻ: chữ đủ to, đủ tương phản cả sáng lẫn tối, c
   // Vùng chạm phủ cả thẻ: nút không được co lại khi nhấn, nếu không vùng phủ thu về bằng cái nút và chạm hụt.
   assert.match(css, /\.wh \.wh-cover:active \{ transform: none; \}/); assert.match(css, /\.wh-cta \{ position: relative; z-index: 1;/);
   // Sắp đến hạn: hàng cuối thiếu ô thì các ô còn lại rộng ra cho kín hàng; chữ lớn trên máy hẹp thì hai ô một hàng.
-  assert.match(css, /\.wh-tickets \{ display: grid; grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/); assert.match(css, /\.wh-tickets > li:is\(:nth-child\(3n \+ 1\):nth-last-child\(2\), :nth-child\(3n \+ 2\):last-child\) \{ grid-column: span 3; \}/); assert.match(css, /\.wh-tickets > li:nth-child\(3n \+ 1\):last-child \{ grid-column: 1 \/ -1; \}/);
-  for (const [width, size] of [[401, 'xlarge'], [343, 'large']]) assert.match(css, new RegExp(`@media \\(max-width: ${width}px\\) \\{ html\\[data-text-size="${size}"\\] \\.wallet-genz\\.bento \\.wh \\.wh-tickets > li:nth-child\\(n\\) \\{ grid-column: span 3; \\}`), size);
+  assert.match(css, /\.wh-tickets \{ display: grid; grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/); assert.match(css, /\.wh-tickets > li:is\(:nth-child\(3n \+ 1\):nth-last-child\(2\), :nth-child\(3n \+ 2\):last-child\) \{ grid-column: span 3; \}/); assert.match(css, /\.wh-tickets > li:nth-child\(3n \+ 1\):last-child \{ grid-column: 1 \/ -1; --g: auto \/ auto minmax\(0, 1fr\); --c: center;/);
+  for (const [width, size] of [[401, 'xlarge'], [343, 'large']]) assert.match(css, new RegExp(`@media \\(max-width: ${width}px\\) \\{ html\\[data-text-size="${size}"\\] \\.wallet-genz\\.bento \\.wh \\.wh-tickets > li:nth-child\\(n\\) \\{ grid-column: span 3; --g: initial; --c: initial; --f: initial; --s: initial; \\}`), size);
+  // Hình ở phía trên bên trái, nhãn ở phía dưới bên phải và chỉ hơi chồng lên góc phải dưới của hình; nhãn không nhỏ đi vì thế (mẫu 151).
+  const page = src('components/wallet-home-cards.tsx'); assert.match(page, /<span className="wh-art"><Pic id=\{row\.picture\} style=\{fitStyle\(row\.picture\)\} \/><Ticket lines=\{row\.ticket\} tone=\{row\.tone\} \/><\/span>/); assert.match(page, /line\.length > 7 \? 168 : \/m\/i\.test\(line\) \? 156 : 144/);
+  const [, foot, lift, size] = css.match(/\.wh-ticket \{ position: absolute; right: -3px; top: calc\(var\(--a\) \* (\d+) - (\d+)px[^}]*? height: calc\(([.\d]+)px - var\(--step\) \* 3\.9px\);/).map(Number), over = foot - (foot - lift + 14.5 * size / 112);
+  assert.equal(foot, PICTURE_FIT.foot); assert.equal(size, 57.5, 'cỡ nhãn giữ nguyên'); assert.ok(over >= 8 && over <= 13, `nhãn chồng lên chân hình ${over.toFixed(1)}px`);
+  assert.match(css, /\.wh-art \{ --a: var\(--u\); position: relative; width: calc\(var\(--a\) \* 100\); max-width: calc\(100% \+ 6px/, 'ô rộng ra thì nhãn vẫn sát góc hình');
   // Cỡ chữ: mỗi bậc nhỏ lại một chút, bậc hẹp nhất vẫn từ 10,5px.
-  const steps = [...code.matchAll(/font-size: calc\(([.\d]+)rem - var\(--step\) \* ([.\d]+)rem\)/g)]; assert.ok(steps.length > 12);
+  const steps = [...code.matchAll(/calc\(([.\d]+)rem - var\(--step\) \* ([.\d]+)rem\)/g)]; assert.ok(steps.length > 12);
   for (const [text, base, step] of steps) assert.ok((base - 2 * step) * 16 >= 9.99, text);
   for (const [text, least] of code.matchAll(/max\(([.\d]+)rem, calc\(var\(--u\)/g)) assert.ok(least * 16 >= 10.5, text);
   for (const [, size, unit] of code.matchAll(/font-size: ([.\d]+)(rem|px)/g)) assert.ok(unit === 'rem' && Number(size) * 16 >= 11.5, size + unit);

@@ -3,17 +3,28 @@
 import type { Expense } from './life-spaces.ts';
 import { stripVi } from './ledger.ts';
 
-const at = (src: string, width: number, height: number) => ({ src, width, height });
+type Box = readonly [left: number, top: number, right: number, bottom: number];
+// `box` là khung thật của vật trong hình, bỏ lề trong suốt: nhờ vậy các hình đặt cạnh nhau thẳng hàng và to đều.
+const at = (src: string, width: number, height: number, box: Box = [0, 0, width, height]) => ({ src, width, height, box });
 export const PICTURES = {
-  week: at('/wallet-cards/week-v1.webp', 392, 386), tet: at('/wallet-cards/lixi-v1.webp', 440, 370), due: at('/fix-art/viec-v4.webp', 256, 256), notes: at('/fix-art/t-planner.webp', 256, 256), savings: at('/wallet-cards/savings-v1.webp', 240, 238),
+  week: at('/wallet-cards/week-v1.webp', 392, 386), tet: at('/wallet-cards/lixi-v1.webp', 440, 370, [1, 1, 439, 369]), due: at('/fix-art/viec-v4.webp', 256, 256, [6, 18, 250, 237]), notes: at('/fix-art/t-planner.webp', 256, 256, [7, 20, 249, 237]), savings: at('/wallet-cards/savings-v1.webp', 240, 238),
   water: at('/wallet-cards/water-v1.webp', 204, 240), power: at('/wallet-cards/plug-v1.webp', 160, 240), wifi: at('/wallet-cards/router-v1.webp', 240, 229), meal: at('/wallet-cards/meal-v1.webp', 240, 227),
-  bus: at('/transport-art/transit-v2.webp', 360, 260), fuel: at('/transport-art/fuel-v2.webp', 313, 360), scooter: at('/fix-art/t-scooter-fix.webp', 256, 256), travel: at('/fix-art/di-v4.webp', 256, 256), trip: at('/fix-art/t-weekender.webp', 256, 256),
-  rent: at('/fix-art/t-rent.webp', 256, 256), home: at('/fix-art/nha-v4.webp', 256, 256), repair: at('/fix-art/t-repair-kit.webp', 256, 256), laundry: at('/fix-art/giat-v4.webp', 256, 256), trash: at('/fix-art/t-wastebasket.webp', 256, 256),
-  gift: at('/fix-art/t-gift-box.webp', 256, 256), market: at('/fix-art/mua-v4.webp', 256, 256), shopping: at('/fix-art/t-shopping-pause.webp', 256, 256), clothes: at('/fix-art/t-shirt.webp', 256, 256),
-  phone: at('/fix-art/t-online.webp', 256, 256), fun: at('/fix-art/t-headphones.webp', 256, 256), sport: at('/fix-art/t-sneakers.webp', 256, 256), study: at('/fix-art/t-book.webp', 256, 256),
-  health: at('/fix-art/suckhoe-v4.webp', 256, 256), papers: at('/fix-art/giayto-v4.webp', 256, 256), bill: at('/fix-art/t-shared-bill.webp', 256, 256), pay: at('/explore-topics/money.webp', 320, 320), wallet: at('/fix-art/tien-v4.webp', 256, 256),
+  bus: at('/transport-art/transit-v2.webp', 360, 260, [0, 0, 360, 258]), fuel: at('/transport-art/fuel-v2.webp', 313, 360), scooter: at('/fix-art/t-scooter-fix.webp', 256, 256, [14, 7, 242, 249]), travel: at('/fix-art/di-v4.webp', 256, 256, [6, 18, 250, 238]), trip: at('/fix-art/t-weekender.webp', 256, 256, [7, 9, 249, 247]),
+  rent: at('/fix-art/t-rent.webp', 256, 256, [7, 22, 249, 233]), home: at('/fix-art/nha-v4.webp', 256, 256, [7, 11, 249, 246]), repair: at('/fix-art/t-repair-kit.webp', 256, 256, [7, 9, 249, 246]), laundry: at('/fix-art/giat-v4.webp', 256, 256, [6, 13, 250, 243]), trash: at('/fix-art/t-wastebasket.webp', 256, 256, [28, 7, 228, 249]),
+  gift: at('/fix-art/t-gift-box.webp', 256, 256, [7, 12, 248, 244]), market: at('/fix-art/mua-v4.webp', 256, 256, [6, 11, 250, 244]), shopping: at('/fix-art/t-shopping-pause.webp', 256, 256, [7, 9, 249, 246]), clothes: at('/fix-art/t-shirt.webp', 256, 256, [13, 7, 243, 249]),
+  phone: at('/fix-art/t-online.webp', 256, 256, [10, 7, 246, 249]), fun: at('/fix-art/t-headphones.webp', 256, 256, [7, 13, 249, 243]), sport: at('/fix-art/t-sneakers.webp', 256, 256, [7, 22, 249, 233]), study: at('/fix-art/t-book.webp', 256, 256, [7, 25, 249, 231]),
+  health: at('/fix-art/suckhoe-v4.webp', 256, 256, [10, 6, 245, 250]), papers: at('/fix-art/giayto-v4.webp', 256, 256, [7, 8, 249, 249]), bill: at('/fix-art/t-shared-bill.webp', 256, 256, [6, 19, 249, 236]), pay: at('/explore-topics/money.webp', 320, 320, [31, 27, 296, 285]), wallet: at('/fix-art/tien-v4.webp', 256, 256, [8, 6, 247, 250]),
 } as const;
 export type PictureId = keyof typeof PICTURES;
+
+/** Cỡ và chỗ đặt hình ở góc trên trái một ô, tính theo khung thật: hình nào cũng chiếm cùng một diện tích, mép trái và chân hình thẳng hàng.
+    Trả về bề ngang, mép trái, mép trên của tệp hình; `foot` là chỗ chân hình chạm tới. Đơn vị: điểm của bản vẽ rộng 412. */
+export const PICTURE_FIT = { area: 5100, width: 78, height: 74, foot: 82 } as const;
+export function pictureFit(id: PictureId) {
+  const { width, box: [left, top, right, bottom] } = PICTURES[id], w = right - left, h = bottom - top;
+  const scale = Math.min(Math.sqrt(PICTURE_FIT.area / (w * h)), PICTURE_FIT.width / w, PICTURE_FIT.height / h), round = (n: number) => Math.round(n * 100) / 100;
+  return { width: round(width * scale), left: round(-left * scale), top: round(PICTURE_FIT.foot - bottom * scale) };
+}
 
 // Xét từ trên xuống: từ nói rõ hơn đứng trước (“xăng xe” là xăng, “phòng tập” là thể thao, “nhà thuốc” là sức khoẻ).
 const WORDS: readonly [PictureId, readonly string[]][] = [
