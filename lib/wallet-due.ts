@@ -30,6 +30,14 @@ export function dueIdeas(taken: ReadonlySet<PictureId>, tetSeason: boolean): Due
   const pool = tetSeason ? IDEAS : IDEAS.filter(idea => idea.picture !== 'bus'), had = (idea: DueIdea) => Number(taken.has(idea.picture));
   return pool.slice().sort((a, b) => had(a) - had(b));
 }
+/** Ngày chưa có khoản nào trong Dự tính 7 ngày: mỗi thứ một gợi ý quen thuộc (từ Chủ nhật tới Thứ bảy), gắn cố định với thứ để hình không đổi mỗi
+    lần mở. Hình nào đã thuộc về một khoản thật trong tuần thì đổi sang gợi ý dự phòng, để không có hai hình giống nhau. */
+const DAY_IDEAS: readonly DueIdea[] = [{ title: 'Xem phim', picture: 'fun' }, { title: 'Đổ xăng', picture: 'fuel' }, { title: 'Đi chợ', picture: 'market' }, { title: 'Giặt đồ', picture: 'laundry' }, { title: 'Mua quà', picture: 'gift' }, { title: 'Đi ăn', picture: 'meal' }, { title: 'Mua sắm', picture: 'shopping' }];
+const SPARE_IDEAS: readonly DueIdea[] = [{ title: 'Gửi xe', picture: 'scooter' }, { title: 'Mua quần áo', picture: 'clothes' }, { title: 'Mua thuốc', picture: 'health' }];
+export function dayIdeas(emptyDays: readonly string[], used: ReadonlySet<PictureId>): Map<string, DueIdea> {
+  const spare = SPARE_IDEAS.filter(idea => !used.has(idea.picture));
+  return new Map(emptyDays.map(day => { const idea = DAY_IDEAS[new Date(day + 'T00:00:00Z').getUTCDay()]!; return [day, used.has(idea.picture) ? spare.shift() ?? idea : idea]; }));
+}
 /** Hình của các khoản định kỳ đã khai, kể cả khoản chưa tới hạn trong tuần, để không gợi ý lại đúng khoản ấy. */
 export const regularPictures = (items: readonly LifeItem[]): PictureId[] => items.filter(item => item.kind === 'bill' || item.kind === 'sub' || item.kind === 'installment')
   .map(item => { const { name, category } = item.data as unknown as { name: string; category: Expense['category'] }; return linePicture({ title: name, income: false, category, kind: item.kind }); });

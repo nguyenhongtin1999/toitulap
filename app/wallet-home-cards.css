@@ -35,7 +35,8 @@
 .wallet-genz.bento .wh :is(b, strong) { font-weight: 750; }
 .wallet-genz.bento .wh em { font-style: normal; }
 .wallet-genz.bento .wh small { margin-left: .2em; font-size: .74em; font-weight: 700; letter-spacing: 0; }
-.wallet-genz.bento .wh button { min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; }
+/* `align-items: normal`: Safari trên iPhone mặc định xếp nội dung nút lên mép trên, khác Chrome và Safari trên máy tính, nên ô có tên ngắn bị lệch lên. */
+.wallet-genz.bento .wh button { align-items: normal; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; }
 .wallet-genz.bento .wh-pic { display: block; max-width: 100%; height: auto; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .wallet-genz.bento .wh .wh-title { font-size: var(--wh-title); font-weight: 780; line-height: 1.25; letter-spacing: -.04em; color: inherit; }
 .wallet-genz.bento .wh .wh-cover { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
@@ -78,9 +79,9 @@
 .wallet-genz.bento .wh-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 72px; margin-top: 5px; padding: 6px 0; border-radius: 14px; background: var(--wh-slot); color: var(--wh-slot-ink); }
 .wallet-genz.bento .wh-tile > .wh-pic { width: calc(100% - var(--u) * 9); max-width: 38px; height: 37px; }
 .wallet-genz.bento .wh .wh-tile > b { font-size: var(--wh-chip); line-height: 1.2; letter-spacing: calc(-.05em - var(--step) * .01em); white-space: nowrap; }
-.wallet-genz.bento .wh-tile:is([data-tone="none"], [data-tone="add"]) { background: rgb(255 255 255 / .13); }
-.wallet-genz.bento .wh-tile[data-tone="add"] { justify-content: center; color: rgb(255 255 255 / .66); }
-.wallet-genz.bento .wh-tile[data-tone="add"] > svg { stroke-width: 2.6; }
+/* Ngày chưa có khoản: vẫn đủ hình và chữ, nền trong để khoản thật (nền trắng) nổi lên trước. */
+.wallet-genz.bento .wh-tile[data-tone="idea"] { background: rgb(255 255 255 / .11); color: var(--wh-on-blue); }
+.wallet-genz.bento .wh .wh-tile[data-tone="idea"] > b { font-weight: 650; letter-spacing: -.03em; }
 .wallet-genz.bento .wh-tile[data-tone="late"] { background: var(--wh-slot-late); color: var(--wh-slot-late-ink); }
 .wallet-genz.bento .wh-tile[data-tone="in"] { background: var(--wh-slot-in); color: var(--wh-slot-in-ink); }
 .wallet-genz.bento .wh-tile > i { position: absolute; top: -5px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--wh-yellow); color: var(--wh-tag-ink); font-size: .71875rem; font-style: normal; font-weight: 800; line-height: 18px; }
@@ -97,8 +98,6 @@
 .wallet-genz.bento .wh-lines > li > span { overflow-wrap: anywhere; }
 .wallet-genz.bento .wh-lines em { color: var(--wh-on-blue-red); }
 .wallet-genz.bento .wh .wh-lines b { flex: none; letter-spacing: -.035em; white-space: nowrap; }
-.wallet-genz.bento .wh .wh-add { position: relative; flex: none; display: inline-flex; align-items: center; gap: 3px; font-weight: 750; color: var(--wh-yellow); }
-.wallet-genz.bento .wh-add::after { content: ""; position: absolute; inset: -13px -10px; }
 .wallet-genz.bento .wh .wh-week .wh-note { margin-top: 10px; background: rgb(255 255 255 / .15); }
 .wallet-genz.bento .wh .wh-small { margin-top: 9px; font-size: .8125rem; line-height: 1.4; letter-spacing: -.01em; color: var(--wh-on-blue-soft); }
 .wallet-genz.bento .wh .wh-small + .wh-small { margin-top: 2px; }
@@ -154,7 +153,7 @@
 .wallet-genz.bento .wh .wh-sums b[data-size="s"] { font-size: calc(var(--u) * 17.5); line-height: 1.7; }
 .wallet-genz.bento .wh-bar { display: flex; gap: 3px; height: 16px; margin-top: 12px; }
 .wallet-genz.bento .wh-bar > i { flex: 0 1 8px; min-width: 8px; border-radius: 5px; background: var(--wh-b, var(--wh-b-gray)); }
-.wallet-genz.bento .wh .wh-bar > i[data-tone="none"] { background: var(--wh-soft-line); }
+.wallet-genz.bento .wh .wh-bar > i[data-idle] { background: var(--wh-c); }
 .wallet-genz.bento .wh .wh-cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(122px, 40%), 1fr)); gap: var(--wh-gap); margin-top: 11px; }
 .wallet-genz.bento .wh .wh-cats > li { display: grid; border-radius: 16px; background: var(--wh-c); color: var(--wh-t); }
 .wallet-genz.bento .wh .wh-cat { display: flex; align-items: center; gap: calc(9px - var(--step) * 1.5px); padding: 8px 6px 8px calc(9px - var(--step) * 1px); border-radius: 16px; }
