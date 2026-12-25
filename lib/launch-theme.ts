@@ -12,6 +12,9 @@ export function rememberAppearance(mode: string, dark: boolean) {
   for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="apple-touch-startup-image"]')) { const next = link.href.replace(/\/(?:light|dark)-(\d+x\d+\.png)$/, `/${dark ? 'dark' : 'light'}-$1`); if (next !== link.href) link.href = next; }
 }
 
+/** Mã của app đã chạy: cho đoạn mã canh lúc mở app (lib/launch-guard.ts) nghỉ. Trả về true nếu bảng báo của nó đang hiện và vừa bắt đầu lùi xuống. */
+export function wakeLaunchGuard() { return !!(window as { __ttlLaunchWake?: () => boolean }).__ttlLaunchWake?.(); }
+
 /** Trả thanh trạng thái của trình duyệt về màu của app khi màn hình khởi động rút đi. */
 export function endLaunchTint() { document.getElementById('launch-tint')?.remove(); }
 
