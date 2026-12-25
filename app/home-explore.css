@@ -231,6 +231,15 @@
 .ex-door-faces>* { width:32px!important; height:32px!important; min-width:32px; border:2px solid var(--door-bg); border-radius:50%!important; margin-left:-8px; }
 .ex-door-faces>*:first-child { margin-left:0; }
 .ex-door-face-empty { display:grid; place-items:center; background:#ffffff; color:var(--door-ink); }
+/* Khi khoá mini game và Góc cộng đồng (lib/launch-locks.ts): ô Đọc rộng cả hàng, ô cộng đồng chỉ báo Sắp ra mắt. */
+.ex-doors.is-three .ex-door-read { grid-column:span 2; }
+.ex-door.is-soon,.ex-door.is-soon:active { transform:none; }
+.ex-door.is-soon>img { opacity:.6; }
+.ex-door.is-soon .ex-door-story-copy { width:58%; align-items:flex-start; }
+.ex-door.is-soon strong { font-size:26px; line-height:1.1; white-space:nowrap; }
+.ex-door.is-soon small { max-width:172px; }
+.ex-door-soon { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 13px 0 11px; border-radius:999px; background:#ffffffb8; color:var(--door-ink); font-size:14px; font-weight:750; }
+@media(max-width:340px){.ex-door.is-soon>img{top:auto;bottom:10px;width:104px;height:90px}}
 .ex-topic-chips { margin:0 0 26px; }
 .ex-topic-chips h3 { margin:0 1px 12px; font-size:18px; font-weight:740; letter-spacing:-.025em; }
 .ex-topic-chips>div { display:flex; flex-wrap:wrap; gap:8px; }

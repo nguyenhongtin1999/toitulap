@@ -1,8 +1,13 @@
+import {COMMUNITY_OPEN} from './launch-locks.ts';
 /** Shortcuts navigate or open an unsaved editor. No timer or source record is changed. */
 export type QuickActionIcon='search'|'list'|'calendar'|'edit'|'book'|'wallet'|'basket'|'shirt'|'timer'|'home'|'heart'|'users'|'message'|'folder'|'sparkles'|'music'|'shield'|'file'|'bag';
 export type AppQuickTarget={app:string;view?:string}|{action:'incident-search'|'incident-tickets'|'help'|'saved'|'collections'|'checklist'|'music'|'coach-history'};
 export type AppQuickAction={id:string;title:string;note:string;icon:QuickActionIcon;target:AppQuickTarget};
 const item=(id:string,title:string,note:string,icon:QuickActionIcon,target:AppQuickTarget):AppQuickAction=>({id,title,note,icon,target});
+/** Lối tắt của Khám phá: khi Góc cộng đồng còn khoá thì mở thẳng phần đọc, xem, nghe. */
+const explore=COMMUNITY_OPEN
+ ?[item('community','Bảng tin cộng đồng','Xem chia sẻ và nội dung mới','book',{app:'explore',view:'community'}),item('friends','Bảng tin bạn bè','Xem nội dung từ những người bạn','users',{app:'explore',view:'friends'}),item('groups','Nhóm của tôi','Tìm cộng đồng cùng điều quan tâm','users',{app:'explore',view:'groups'})]
+ :[item('read','Đọc bài viết ngắn','Đọc vài phút là xong','book',{app:'explore',view:'read'}),item('videos','Xem video mẹo hay','Xem trong vài phút','sparkles',{app:'explore',view:'videos'}),item('podcasts','Nghe podcast','Chậm lại một nhịp để lắng nghe','music',{app:'explore',view:'podcasts'})];
 export const APP_QUICK_ACTIONS={
  incident:[item('search','Tìm tình huống cần xử lý','Tìm theo điều vừa xảy ra với bạn','search',{action:'incident-search'}),item('tickets','Phiếu đang xử lý','Tiếp tục các bước trong phiếu của bạn','list',{action:'incident-tickets'}),item('help','Danh bạ trợ giúp','Tìm đúng kênh liên hệ khi cần','shield',{action:'help'})],
  laundry:[item('plan','Chọn cách giặt','Xem nhãn, chất liệu và cách phân loại','shirt',{app:'laundry',view:'plan'}),item('dose','Đong nước giặt','Tính lượng dùng theo mẻ đồ','edit',{app:'laundry',view:'dose'}),item('dry','Phơi & làm khô','Chọn cách làm khô phù hợp','home',{app:'laundry',view:'dry'})],
@@ -23,7 +28,7 @@ export const APP_QUICK_ACTIONS={
  today:[item('today','Nhịp hôm nay','Xem việc và gợi ý theo nhịp ngày','calendar',{app:'today'}),item('checklist','Checklist gợi ý','Chọn danh sách phù hợp với hôm nay','list',{action:'checklist'}),item('calendar','Lịch cần nhớ','Xem những mốc bạn đã đặt','calendar',{app:'calendar'})],
  tasks:[item('mine','Việc của tôi','Tiếp tục các dự định và việc đang dở','list',{app:'tasks'}),item('library','Mẫu việc & kế hoạch','Chọn một mẫu để bắt đầu','book',{app:'tasks',view:'library'}),item('checklist','Checklist của bạn','Xem các danh sách và tiến độ','list',{action:'checklist'})],
  coach:[item('chat','Trò chuyện cùng Cò Vàng','Tiếp tục trao đổi và chọn việc tiếp theo','message',{app:'coach'}),item('history','Các cuộc trò chuyện','Tìm lại nội dung đã trao đổi','book',{action:'coach-history'}),item('tasks','Việc đang cần xử lý','Mở nơi tổng hợp các việc của bạn','list',{app:'tasks'})],
- explore:[item('community','Bảng tin cộng đồng','Xem chia sẻ và nội dung mới','book',{app:'explore',view:'community'}),item('friends','Bảng tin bạn bè','Xem nội dung từ những người bạn','users',{app:'explore',view:'friends'}),item('groups','Nhóm của tôi','Tìm cộng đồng cùng điều quan tâm','users',{app:'explore',view:'groups'})],
+ explore,
  profile:[item('collections','Bộ sưu tập của tôi','Sắp lại những điều muốn giữ gần','folder',{action:'collections'}),item('saved','Mục đã lưu','Tìm lại nội dung đã giữ','book',{action:'saved'})],
  focus:[item('session','Phiên tập trung','Xem thời gian; bắt đầu khi bạn sẵn sàng','timer',{app:'focus'}),item('tasks','Chọn việc để tập trung','Xem các việc muốn dành thời gian','list',{app:'tasks'}),item('music','Âm thanh thư giãn','Mở phần âm thanh ở Tiện ích','music',{action:'music'})],
  pack:[item('current','Hành trang hiện tại','Xem và kiểm tra các món cần mang','bag',{app:'pack'}),item('shopping','Đồ còn cần mua','Xem danh sách mua trước khi đi','basket',{app:'shopping',view:'now'}),item('clothing','Chuẩn bị trang phục','Sắp đồ mặc cho lần ra ngoài','shirt',{app:'clothing',view:'prepare'})],

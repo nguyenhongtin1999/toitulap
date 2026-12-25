@@ -1,7 +1,7 @@
 'use client';
 import {useSystemBack} from './use-system-back';
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
-import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronDown,ChevronRight,ChevronUp,CircleAlert,CircleCheck,Clock3,Coffee,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Plus,Radio,RefreshCw,Search,Settings2,ShieldAlert,SlidersHorizontal,Smile,SmilePlus,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,X,Zap,type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarClock,CalendarDays,CalendarHeart,Check,ChevronDown,ChevronRight,ChevronUp,CircleAlert,CircleCheck,Clock3,Coffee,Compass,CookingPot,FolderOpen,GraduationCap,HeartPulse,House,Layers3,LayoutGrid,ListTodo,LockKeyhole,MapPinned,Music2,NotebookPen,Package,PenLine,PhoneCall,PiggyBank,Pin,Plus,Radio,RefreshCw,Search,Settings2,ShieldAlert,SlidersHorizontal,Smile,SmilePlus,Sparkles,Target,UserPlus,Users,UtensilsCrossed,WalletCards,Wrench,X,Zap,type LucideIcon} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
@@ -33,6 +33,7 @@ import {useWeatherCity} from './weather-city';
 import {useMusic} from './music-provider';
 import {communityRequest} from '../lib/community-request.mjs';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
+import {COMMUNITY_OPEN} from '../lib/launch-locks';
 import {weatherName} from '../lib/home-widgets.mjs';
 import {loadWidgetWeather,WEATHER_CITIES} from '../lib/widget-weather.mjs';
 // Đợt 3: Xem nhanh tải riêng (components/quick-view-lazy.tsx), nên CSS của trang cũng đi cùng gói này thay vì gói chính.
@@ -140,7 +141,7 @@ export function TodayView(props:Props) {
   const refreshAll=async()=>{
     if(refreshLock.current)return;refreshLock.current=true;setRefreshing(true);setRefreshMessage('');
     const localOK=readChecklists();setCheckedAt(Date.now());
-    try{const [socialOK,weatherOK]=await Promise.all([activity.reload(),reloadWeather(),new Promise(resolve=>setTimeout(resolve,850))]);
+    try{const [socialOK,weatherOK]=await Promise.all([!COMMUNITY_OPEN||activity.reload(),reloadWeather(),new Promise(resolve=>setTimeout(resolve,850))]);
       if(mounted.current){setCheckedAt(Date.now());setRefreshMessage(localOK&&socialOK&&weatherOK?'Đã làm mới nội dung.':'Một số nội dung chưa cập nhật được. Bạn có thể thử lại.');}
     }finally{refreshLock.current=false;if(mounted.current)setRefreshing(false);}
   };
@@ -150,7 +151,7 @@ export function TodayView(props:Props) {
   const summary=useMemo(()=>quickSummary(life.values,props.items,at,{...sources.extras,schedule:overview.schedule}),[life.values,props.items,at,sources.extras,overview.schedule]);
   const stats:Record<string,QuickStat>={...summary.stats,...props.runtimeStats,
     profile:{value:account.isMember?'Đã đăng nhập':'Khách',label:'không gian của bạn',detail:account.isMember?account.session.account?.name||'Tài khoản của bạn':'Dùng ứng dụng không cần tài khoản'},
-    explore:{value:activity.fresh?String((activity.data?.friends?.new_posts||0)+(activity.data?.groups.reduce((n,g)=>n+g.new_posts,0)||0)):'—',label:activity.fresh?'bài mới trong vòng tròn':account.isMember?'chưa cập nhật bài mới':'chủ đề và chuyện cộng đồng',detail:'Bạn bè, nhóm và nội dung cộng đồng'},
+    explore:!COMMUNITY_OPEN?{value:'—',label:'bài đọc, video và podcast',detail:''}:{value:activity.fresh?String((activity.data?.friends?.new_posts||0)+(activity.data?.groups.reduce((n,g)=>n+g.new_posts,0)||0)):'—',label:activity.fresh?'bài mới trong vòng tròn':account.isMember?'chưa cập nhật bài mới':'chủ đề và chuyện cộng đồng',detail:'Bạn bè, nhóm và nội dung cộng đồng'},
   };
   const w=weather?.cityId===cityId?weather:null,weatherOld=!!w&&(w.status==='cached'||props.now.getTime()-w.observedAt>4*3600000);
   const city=WEATHER_CITIES[cityId as keyof typeof WEATHER_CITIES]?.name??'Cần Thơ';
@@ -234,7 +235,7 @@ export function TodayView(props:Props) {
     </button></li>;
   };
   // Bạn bè, nhóm và cộng đồng nằm trong góc Khám phá & kết nối thay vì chiếm gần một màn.
-  const socialRows=<>
+  const socialRows=!COMMUNITY_OPEN?<li><div className="qv-area-soon"><span className="qv-area-mark"><LockKeyhole size={18}/></span><span className="qv-area-text"><strong>Góc cộng đồng, bạn bè và nhóm</strong><small>Sắp ra mắt</small></span></div></li>:<>
     {account.isMember?<>
       <li><button type="button" onClick={()=>pick(()=>props.onExplore({filter:'friends',connect:!friends?.total}))}><span className="qv-area-mark"><Users size={18}/></span><span className="qv-area-text"><strong>Bạn bè</strong><small>{activity.fresh?`${friends?.active||0} đang hoạt động · ${friends?.new_posts||0} bài mới`:'Chưa cập nhật hoạt động'}</small></span><ChevronRight size={16} aria-hidden="true"/></button></li>
       <li><button type="button" onClick={()=>{setCorner(null);setGroupPanel({});}}><span className="qv-area-mark"><Layers3 size={18}/></span><span className="qv-area-text"><strong>Nhóm của bạn</strong><small>{activity.fresh?`${groups.length} nhóm · ${groupNew} bài mới`:groups.length?groups.length+' nhóm':'Tạo hoặc tham gia nhóm'}</small></span><ChevronRight size={16} aria-hidden="true"/></button></li>
@@ -362,7 +363,7 @@ export function TodayView(props:Props) {
     {wallEditing&&<QuickWallCustomize look={wallLook} today={today} page={root} space={layoutSpace} error={wallError} onChange={saveWall} onClose={()=>setWallEditing(false)}
       preview={<div className="qv-room" data-wall={wallLook.style}><QuickWall look={wallLook} tet={tetOn} data={wallData}/><div className="qv-sill"/></div>}/>}
     {customizing&&<QuickViewCustomize areas={AREA_KEYS.map(key=>({key,title:groupByKey.get(key)!.title,...lookFor(key)}))} layout={layout} space={layoutSpace} onChange={saveLayout} onClose={()=>setCustomizing(false)}/>}
-    {groupPanel&&<CommunityGroups initialGroupId={groupPanel.id} onClose={()=>setGroupPanel(null)} onChange={activity.refresh}/>}
+    {COMMUNITY_OPEN&&groupPanel&&<CommunityGroups initialGroupId={groupPanel.id} onClose={()=>setGroupPanel(null)} onChange={activity.refresh}/>}
     {preferences&&<LifeDialog title="Trạng thái hoạt động" onClose={()=>setPreferences(false)} initialFocus="panel"><div className="ex-dialog"><p>Bạn bè đã kết nối và các nhóm bạn tham gia có thể thấy bạn đang hoạt động khi đang sử dụng ứng dụng.</p><label className="tv-presence-setting"><span>Hiển thị trạng thái hoạt động</span><input type="checkbox" role="switch" disabled={savingPreference} checked={!!social?.profile?.show_activity} onChange={event=>void updatePreference(event.target.checked)}/></label><p className="ex-caption">Có thể ẩn trạng thái của bạn bất cứ lúc nào.</p>{preferenceError&&<p className="ex-notice ex-error" role="alert">{preferenceError}</p>}<button className="ex-primary ex-full" onClick={()=>setPreferences(false)}>Xong</button></div></LifeDialog>}
   </div>;
 }

@@ -194,7 +194,7 @@ const SOURCE_STATE_LABEL={ready:'Có dữ liệu',empty:'Chưa ghi',disabled:'Đ
  * Chạm một công cụ để bật/tắt riêng và xem điều được xem, không được xem. */
 export function CoachDataPanel({context,onPreferences,onOpen,sourcesOff=[],onSourcesOff}:{context:AssistantContext;onPreferences:Props['onPreferences'];onOpen:Props['onOpen'];sourcesOff?:string[];onSourcesOff?:(ids:string[])=>void}){
  const [selected,setSelected]=useState<string|null>(null);
- const tools=context.sources.filter(source=>source.scope!==null&&source.id!=='coach'),used=tools.filter(source=>source.state==='ready').length;
+ const tools=context.sources.filter(source=>COACH_DATA_SCOPES.some(scope=>scope.id===source.scope)&&source.id!=='coach'),used=tools.filter(source=>source.state==='ready').length;
  const nodes=coachDataMapNodes(context) as typeof ASSISTANT_APPS,layout=coachDataMapLayout(nodes.length),W=340,H=300,CX=W/2,CY=H/2-6;
  const scopeOn=(scope:string|null)=>!!scope&&context.preferences[scope as AssistantScope];
  const toolOn=(id:string,scope:string|null)=>scopeOn(scope)&&!sourcesOff.includes(id);

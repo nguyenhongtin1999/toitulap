@@ -1,4 +1,5 @@
 import { HOME_APP_NAME } from '../lib/app-names.mjs';
+import { COMMUNITY_OPEN, GAMES_OPEN } from '../lib/launch-locks.ts';
 
 // Canonical copy used by the launcher, library and editorial studio.
 export const MINI_APP_DIRECTORY = [
@@ -10,7 +11,7 @@ export const MINI_APP_DIRECTORY = [
   { id: "today", title: "Hôm nay", shortTitle: "Hôm nay", subtitle: "Hoạt động hằng ngày", keywords: ["khám phá nhẹ", "gỡ rối", "mẹo đời sống", "chuẩn bị ngày mai"], tone: "blue" },
   { id: "tasks", title: "Việc", shortTitle: "Việc", subtitle: "Mọi dự định, về một chỗ", keywords: ["checklist", "to do", "dự định", "dang dở", "đang chờ", "tiến độ", "hoàn thành"], tone: "violet" },
   { id: "coach", title: "Trợ lý", shortTitle: "Trợ lý", subtitle: "Hỏi Cò Vàng khi cần", keywords: ["gỡ rối", "không biết làm gì", "mệt", "quá tải", "hỏi Cò Vàng", "trợ lý Cò Vàng", "chat"], tone: "yellow" },
-  { id: "explore", title: "Khám phá", shortTitle: "Khám phá", subtitle: "Cộng đồng, học nhanh và thư giãn", keywords: ["hướng dẫn", "kỹ năng sống", "thư viện", "cộng đồng", "video", "podcast", "mini game"], tone: "mint" },
+  { id: "explore", title: "Khám phá", shortTitle: "Khám phá", subtitle: "Đọc, xem, nghe và thư giãn", keywords: ["hướng dẫn", "kỹ năng sống", "thư viện", "video", "podcast", ...(COMMUNITY_OPEN ? ["cộng đồng"] : []), ...(GAMES_OPEN ? ["mini game"] : [])], tone: "mint" },
   { id: "profile", title: "Tôi", shortTitle: "Tôi", subtitle: "Trang cá nhân", keywords: ["hồ sơ", "cá nhân", "giới thiệu", "ảnh đại diện", "ghi chép"], tone: "ink" },
   { id: "incident", title: "Trung tâm Sự Cố", shortTitle: "Sự Cố", subtitle: "Xử lý việc cần ngay", keywords: ["nghi lừa đảo", "otp", "quên chìa", "hết tiền", "điện nước gas", "đi muộn", "mất điện thoại", "mất giấy tờ", "xe hỏng", "tiền trọ", "cháy ngập", "ốm một mình", "khẩn cấp", "an toàn số"], tone: "coral" },
   { id: "money", title: "Ví tự lập", shortTitle: "Ví", subtitle: "Chủ động từng khoản tiền", keywords: ["chia tiền", "ngân sách", "ghi chi", "tiền mỗi ngày", "cuối tháng", "chi tiêu"], tone: "mint" },

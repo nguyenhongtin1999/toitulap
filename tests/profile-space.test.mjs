@@ -27,13 +27,13 @@ function harness(){
  }
  async function request(path,who=null,method='GET',body,headers={}){
   const h={'X-TTL-Request':'1',Origin:'https://app.test'};if(who){h.Authorization=`Bearer ${people[who].token}`;h['X-TTL-Account']=people[who].id;}if(body!==undefined)h['Content-Type']='application/json';Object.assign(h,headers);
-  return handleCommunityRequest(new Request(`https://app.test/api/community${path}`,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)}),env);
+  return handleCommunityRequest(new Request(`https://app.test/api/community${path}`,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)}),env,true);
  }
  async function profile(who){const r=await request('/profile',who,'POST',{name:`Tên cộng đồng ${who}`});assert.equal(r.status,200);return (await r.json()).profile;}
  async function post(who,audience='community',body='Một câu chuyện tự lập.'){const r=await request('/posts',who,'POST',{body,audience,topic:'Chuyện tự lập'});assert.equal(r.status,201);return (await r.json()).id;}
  const feed=async(who=null,scope='all')=>(await (await request(`/feed?scope=${scope}`,who)).json());
  const bucket=new Map();env.BUCKET={async put(key,data,options){bucket.set(key,{data,type:options.httpMetadata.contentType});},async get(key){const f=bucket.get(key);return f?{body:new Response(f.data).body,httpMetadata:{contentType:f.type}}:null;},async delete(key){bucket.delete(key);}};
- async function upload(who,bytes=new Uint8Array([255,216,255,224,...new Array(20).fill(0)]),type='image/jpeg'){const form=new FormData();form.set('photo',new File([bytes],'photo.jpg',{type}));const encoded=new Response(form),raw=await encoded.arrayBuffer();return handleCommunityRequest(new Request('https://app.test/api/community/media',{method:'POST',headers:{Origin:'https://app.test','X-TTL-Request':'1','X-TTL-Account':people[who].id,Authorization:'Bearer '+people[who].token,'Content-Type':encoded.headers.get('Content-Type'),'Content-Length':String(raw.byteLength)},body:raw}),env);}
+ async function upload(who,bytes=new Uint8Array([255,216,255,224,...new Array(20).fill(0)]),type='image/jpeg'){const form=new FormData();form.set('photo',new File([bytes],'photo.jpg',{type}));const encoded=new Response(form),raw=await encoded.arrayBuffer();return handleCommunityRequest(new Request('https://app.test/api/community/media',{method:'POST',headers:{Origin:'https://app.test','X-TTL-Request':'1','X-TTL-Account':people[who].id,Authorization:'Bearer '+people[who].token,'Content-Type':encoded.headers.get('Content-Type'),'Content-Length':String(raw.byteLength)},body:raw}),env,true);}
  return {sqlite,env,people,request,profile,post,feed,bucket,upload};
 }
 const payload=(patch={})=>({body:'Một ngày bình thường đáng nhớ.',topic:'Chuyện tự lập',audience:'private',kind:'memory',occurredOn:'2026-10-24',mood:'chill',photos:[],pinned:false,...patch});

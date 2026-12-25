@@ -97,6 +97,9 @@
 .ps-social-links>button {min-height:46px;font-size:14px;gap:7px;border-radius:12px}
 .ps-social-links>button>svg:first-child {width:18px;height:18px}
 .ps-social-links small {font-size:12px}
+.ps-social-soon {display:flex;align-items:center;gap:8px;min-height:46px;margin:0 0 16px;padding:0 14px;border:1px dashed var(--ps-line);border-radius:12px;color:var(--ps-muted);font-size:14px;line-height:1.5}
+.ps-social-soon>span {flex:1}
+.ps-social-soon>small {font-size:13px;font-weight:650}
 .ps-tabs {grid-template-columns:1.45fr .65fr 1.05fr .85fr;margin-bottom:18px}
 .ps-tabs>button {font-size:14px;gap:5px;min-height:52px;padding:12px 2px}
 .ps-tabs>button>svg {width:15px;height:15px}
@@ -214,6 +217,7 @@
 .ps-public .ps-public-meta {font-size:14px;line-height:1.75;padding:14px 4px}
 .ps-public .ps-public-tabs>button {font-size:15px;min-height:48px;padding:11px}
 .ps-public .ps-public-empty {font-size:16px;line-height:1.75}
+.ps-public .ps-public-empty>.ps-public-link {margin-top:16px}
 .ps-public .ps-public-link {font-size:14px;min-height:48px;padding:10px}
 /* Keep the Avatar destination readable as well as the entry point. */
 .pr-workspace .frame-option strong {font-size:14px;line-height:1.5}

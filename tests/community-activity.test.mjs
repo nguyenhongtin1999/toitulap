@@ -33,7 +33,7 @@ function harness(){
   const h={'X-TTL-Request':'1',Origin:'https://app.test'};
   if(who){h.Authorization=`Bearer ${people[who].token}`;h['X-TTL-Account']=people[who].id;}
   if(body!==undefined)h['Content-Type']='application/json';Object.assign(h,headers);
-  return handleCommunityRequest(new Request(`https://app.test/api/community${path}`,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)}),env);
+  return handleCommunityRequest(new Request(`https://app.test/api/community${path}`,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)}),env,true);
  }
  const summary=async(who='A')=>{const r=await request('/activity',who);assert.equal(r.status,200);return r.json();};
  const heartbeat=(who,connection,active=true)=>request('/activity/presence',who,'POST',{connectionId:connection,active});

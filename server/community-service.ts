@@ -5,6 +5,8 @@ import {COMMUNITY_POST_VISIBILITY,COMMUNITY_FRIEND_FILTER} from '../lib/communit
 import {handleCommunityActivity,requireGroupMember} from './community-activity.ts';
 import {createSpacePost,updateSpacePost,deleteSpacePost,handleCommunitySpace,SPACE_PROFILE_COLUMNS,SPACE_POST_SELECT} from './community-space.ts';
 import {assertClean,blockedBetween,handleCommunitySafety,insertReport,notBlocked,requireTerms,REPORT_REASONS} from './community-safety.ts';
+import {handleCommunityLock} from './community-lock.ts';
+import {COMMUNITY_OPEN} from '../lib/launch-locks.ts';
 
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store, private','Vary':'Cookie, Authorization','X-Content-Type-Options':'nosniff'}});
 type Profile={account_id:string;display_name:string;friend_code:string};
@@ -18,13 +20,15 @@ async function rate(db:D1Database,table:'community_posts'|'community_comments',a
  const count=await db.prepare(`SELECT COUNT(*) n FROM ${table} WHERE author_id=? AND created_at>?`).bind(author,Date.now()-3600000).first<{n:number}>();
  if((count?.n||0)>=limit)throw new HttpError(429,'Bạn đã chia sẻ nhiều trong giờ qua. Hãy quay lại sau một chút.');
 }
-export async function handleCommunityRequest(request:Request,env:AccountEnv):Promise<Response> {
+/** open: mặc định theo khoá ra mắt; các bài kiểm thử truyền true để kiểm phần cộng đồng khi mở. */
+export async function handleCommunityRequest(request:Request,env:AccountEnv,open=COMMUNITY_OPEN):Promise<Response> {
  try {
   const url=new URL(request.url),path=url.pathname.slice('/api/community'.length),db=dbFor(env);
   const mutation=!['GET','HEAD'].includes(request.method);if(mutation)checkMutation(request);
   const session=requestToken(request)?await accountFor(request,env):null,viewer=session?.account||null;
   if(mutation&&!viewer)throw new HttpError(401,'Đăng nhập để chia sẻ và kết nối với mọi người.');
   const viewerId=viewer?.id||'';
+  if(!open){const closed=await handleCommunityLock(request,db,viewerId,path);if(closed)return closed;}
   const safety=await handleCommunitySafety(request,db,viewerId,path);if(safety)return safety;
   const space=await handleCommunitySpace(request,env,db,viewerId,path);if(space)return space;
   const activity=await handleCommunityActivity(request,db,viewerId,path);if(activity)return activity;

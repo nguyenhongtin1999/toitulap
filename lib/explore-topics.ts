@@ -1,4 +1,5 @@
 import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog.ts';
+import {COMMUNITY_OPEN} from './launch-locks.ts';
 
 /** One tile per community topic, so a post's topic always has a place to live. */
 export const EXPLORE_TOPICS=[
@@ -21,3 +22,6 @@ export function exploreTopicContent(name:string){
   podcasts:EXPLORE_PODCASTS.filter(item=>item.topic===name),
  };
 }
+
+/** Nút chủ đề trên Bảng tin. Khi Góc cộng đồng còn khoá, chủ đề chưa có bài, video hay podcast nào thì chưa hiện. */
+export const EXPLORE_TOPIC_CHIPS=EXPLORE_TOPICS.filter(topic=>COMMUNITY_OPEN||Object.values(exploreTopicContent(topic.name)).some(list=>list.length>0));

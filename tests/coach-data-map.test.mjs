@@ -6,6 +6,7 @@ import {buildAssistantContext} from '../lib/assistant-context.mjs';
 import {COACH_DATA_SCOPES,COACH_DATA_TOOLS,cleanCoachSourcesOff,toggleCoachSourceOff,coachDataMapLayout,coachDataMapNodes,coachSourceReads,validCoachSourcesOff} from '../lib/coach-data-map.mjs';
 import {coachAttachableRecords} from '../lib/coach-attachments.mjs';
 import {restoreCoachHistory,validCoachHistoryRecord} from '../lib/coach-history.mjs';
+import {COMMUNITY_OPEN} from '../lib/launch-locks.ts';
 
 const at=Date.parse('2026-12-15T12:00:00Z'),all={plans:true,life:true,wellbeing:true,community:true};
 const values={finance:{...emptyFinance(),updatedAt:1,balance:'4800000',lines:[{id:'bill',title:'Tiền điện',amount:'420000',day:'2026-12-16',kind:'reserve',paid:false}]},papers:{...emptyPapers(),updatedAt:1,items:[{id:'cccd',title:'Căn cước',category:'identity',format:'original',state:'have',place:'',note:'',expiry:'2026-12-20',archived:false}]}};
@@ -34,7 +35,8 @@ test('the source map: eight tools, every group present, stable layout', ()=>{
  assert.ok(nodes.some(app=>app.id==='money')&&nodes.some(app=>app.id==='documents'));
  const layout=coachDataMapLayout(8);assert.deepEqual(layout[0],{x:170,y:40});
  assert.ok(layout.every(p=>p.x>=40&&p.x<=300&&p.y>=20&&p.y<=280));
- assert.deepEqual(COACH_DATA_SCOPES.map(s=>s.short),['Việc & lịch','Đời sống','Hoạt động & lựa chọn','Bạn bè & nhóm']);
+ assert.deepEqual(COACH_DATA_SCOPES.map(s=>s.short),['Việc & lịch','Đời sống','Hoạt động & lựa chọn',...(COMMUNITY_OPEN?['Bạn bè & nhóm']:[])]);
+ assert.equal(nodes.some(app=>app.id==='explore'),COMMUNITY_OPEN,'Khám phá only reads friends and groups, so it leaves the map while they are locked');
  assert.match(coachSourceReads('documents').no,/Số giấy tờ/);assert.match(coachSourceReads('journal').no,/nhật ký riêng/);
  assert.ok(COACH_DATA_TOOLS.every(app=>coachSourceReads(app.id).yes&&coachSourceReads(app.id).no));
 });

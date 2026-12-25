@@ -4,6 +4,7 @@ import {useAccount} from './account-provider';
 import {communityRequest} from '../lib/community-request.mjs';
 import {COMMUNITY_ACTIVITY_CHANGED,PRESENCE_HEARTBEAT_MS} from '../lib/community-activity.mjs';
 import {createRecordId} from '../lib/record-id.mjs';
+import {COMMUNITY_OPEN} from '../lib/launch-locks';
 
 export type CommunityGroup={id:string;name:string;description:string;join_code:string;owner_id:string;joined_at:number;members:number;active:number;new_posts:number};
 export type CommunityActivity={
@@ -18,7 +19,7 @@ export function CommunityActivityTracker({enabled}:{enabled:boolean}) {
   const account=useAccount(),owner=account.session.account?.id||'';
   const [connection]=useState(()=>createRecordId());
   useEffect(()=>{
-    if(!enabled||!account.isMember||!owner)return;
+    if(!COMMUNITY_OPEN||!enabled||!account.isMember||!owner)return;
     const controller=new AbortController();
     let pending=false;
     const send=async(active:boolean,keepalive=false)=>{
@@ -38,7 +39,8 @@ export function CommunityActivityTracker({enabled}:{enabled:boolean}) {
   },[enabled,account.isMember,owner,connection]);
   return null;
 }
-export function useCommunityActivity(active:boolean) {
+export function useCommunityActivity(wanted:boolean) {
+  const active=COMMUNITY_OPEN&&wanted;
   const account=useAccount(),owner=account.session.account?.id||'';
   const [result,setResult]=useState<{owner:string;data:CommunityActivity|null;loadedAt:number;error:string}>({owner:'',data:null,loadedAt:0,error:''});
   const [loading,setLoading]=useState(false);

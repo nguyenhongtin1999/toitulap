@@ -558,6 +558,7 @@ button.qv-tv-knobs:active>i:first-child { filter:brightness(.9); }
 :is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>li+li { border-top:1px solid var(--app-line); }
 :is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>li:not(.qv-area-note)>button { display:flex;align-items:center;gap:11px;width:100%;min-height:60px;margin:0;padding:9px 0;border:0;background:none;color:var(--tv-ink);font:inherit;text-align:left;cursor:pointer; }
 :is(.quick-view-overlay,.qv-corner-dialog) .qv-area-list>li>button>svg { flex:none;color:var(--tv-muted); }
+:is(.quick-view-overlay,.qv-corner-dialog) .qv-area-soon { display:flex;align-items:center;gap:11px;min-height:60px;padding:9px 0; }
 .qv-area-list .app-glyph { flex:none;width:36px!important;height:36px!important;border-radius:11px!important; }
 .qv-area-mark { flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--app-soft);color:var(--tv-ink); }
 .qv-area-text { flex:1;display:grid;gap:1px; }

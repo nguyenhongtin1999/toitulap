@@ -30,7 +30,7 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
     {"id":"documents","group":"Đi lại & giấy tờ","label":"Giấy tờ","hint":"Không gian hồ sơ riêng"},
     {"id":"fixes","group":"Gỡ rối & sự cố","label":"Gỡ rối","hint":"Trục trặc nhỏ, gỡ từng bước"},
     {"id":"incident","group":"Gỡ rối & sự cố","label":"Sự Cố","hint":"Xử lý việc cần ngay"},
-    {"id":"explore","group":"Khám phá & kết nối","label":"Khám phá","hint":"Cộng đồng, học nhanh và thư giãn"},
+    {"id":"explore","group":"Khám phá & kết nối","label":"Khám phá","hint":"Đọc, xem, nghe và thư giãn"},
     {"id":"message","group":"Khám phá & kết nối","label":"Soạn lời","hint":"Tin nhắn khó nói"},
     {"id":"people","group":"Khám phá & kết nối","label":"Liên lạc","hint":"Hỏi thăm & ngày quan trọng"},
     {"id":"profile","group":"Khám phá & kết nối","label":"Tôi","hint":"Trang cá nhân"},

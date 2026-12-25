@@ -6,6 +6,7 @@ import {CoachWorkspace,CoachToolsHub,CoachQuickChip,CoachAttachPanel,CoachAttach
 import {CoachComposer} from '../components/coach-composer';
 import {CoachHistoryPanel} from '../components/coach-history-panel';
 import {ASSISTANT_APPS,ASSISTANT_MODES} from '../lib/assistant-catalog.mjs';
+import {COMMUNITY_OPEN} from '../lib/launch-locks';
 import {buildAssistantContext} from '../lib/assistant-context.mjs';
 import {respondAssistant} from '../lib/assistant-engine.mjs';
 import {assistantRecordSelection} from '../lib/assistant-conversation.mjs';
@@ -138,7 +139,7 @@ assert.match(renderToStaticMarkup(modePanel),/Áp dụng cho câu hỏi tiếp t
  assert.equal((dataMarkup.match(/class="cg-data-node"/g)||[]).length,8,'Eight tools around Cò Vàng');
  assert.match(dataMarkup,/aria-label="Giấy tờ: đã tắt\. Xem chi tiết"/,'A tool switched off on its own is drawn dashed');
  assert.match(dataMarkup,/class="is-off"/);assert.match(dataMarkup,/class="is-on"/);
- assert.equal((dataMarkup.match(/role="switch" aria-checked="(?:true|false)" aria-label="Sử dụng dữ liệu /g)||[]).length,4,'Four group switches');
+ assert.equal((dataMarkup.match(/role="switch" aria-checked="(?:true|false)" aria-label="Sử dụng dữ liệu /g)||[]).length,COMMUNITY_OPEN?4:3,'Four group switches, three while the community is locked');
  assert.match(dataMarkup,/Chưa gửi dữ liệu tới dịch vụ AI bên ngoài|chưa gửi dữ liệu tới dịch vụ AI bên ngoài/);
  assert.match(dataMarkup,/Tất cả nguồn <span>/);assert.match(dataMarkup,/aria-label="Cho Cò Vàng xem Ví tự lập"/);
  assert.doesNotMatch(dataMarkup,/Dữ liệu Cò Vàng/);

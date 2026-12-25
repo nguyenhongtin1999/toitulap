@@ -8,6 +8,10 @@ import {MomentCard} from './profile-home';
 import {UserAvatar} from './user-avatar';
 import {MomentDetail} from './profile-space-dialogs';
 type Page={profile:Partial<ProfileStyle>;details:boolean;posts:ProfilePost[];highlights:ProfilePost[];stats:{posts:number;photos:number};next:string|null};
+/** Thay cho trang cá nhân chia sẻ khi Góc cộng đồng còn khoá: không gọi máy chủ, không hiện dữ liệu của ai. */
+export function PublicProfileSoon(){
+ return <main className="ps-public-stage"><div className="iphone-shell ps-public" data-style="sunny"><div className="account-underlay"><nav className="ps-public-nav"><a href="/"><ArrowLeft size={15}/>Tôi Tự Lập</a><small>TRANG CÁ NHÂN</small></nav><div className="ps-public-body"><div className="ps-public-empty"><LockKeyhole size={29} aria-hidden="true"/><p><strong>Trang cá nhân chia sẻ sắp ra mắt.</strong><br/>Góc cộng đồng của Tôi Tự Lập chưa mở.</p><a className="ps-public-link" href="/">Mở Tôi Tự Lập<ArrowUpRight size={14}/></a></div></div></div></div></main>;
+}
 export function PublicProfile({accountId}:{accountId:string}){
  const [publicPreview,setPublicPreview]=useState(false);
  const [data,setData]=useState<Page|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[tab,setTab]=useState<'posts'|'photos'>('posts'),[detail,setDetail]=useState<{post:ProfilePost;index:number}|null>(null),[revision,setRevision]=useState(0),sequence=useRef(0),next=data?.next;

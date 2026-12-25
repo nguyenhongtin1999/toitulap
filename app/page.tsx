@@ -2782,7 +2782,7 @@ function HomePage() {
     else if(id==='moving')openMiniApp(id,undefined,undefined,undefined,{movingView:view as 'rooms'|'plan'|'handover'});
     else if(id==='laundry')openMiniApp(id,undefined,undefined,undefined,{laundryTool:view as 'plan'|'dose'|'dry'});
     else if(id==='message')openMiniApp(id,undefined,undefined,undefined,{writing:{scenario:view!,source:writingSource}});
-    else if(id==='explore')openMiniApp(id,undefined,undefined,undefined,{explore:view==='groups'?{groups:true}:{filter:view as 'community'|'friends'}});
+    else if(id==='explore')openMiniApp(id,undefined,undefined,undefined,{explore:view==='groups'?{groups:true}:{filter:view as ExploreLaunch['filter']}});
     else if(id==='tasks')openMiniApp(id,undefined,undefined,undefined,view==='library'?{planLibrary:true}:undefined);
     else openMiniApp(id,undefined,undefined,undefined,view?{quickView:view}:undefined);
   };
