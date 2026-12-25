@@ -85,15 +85,20 @@ export function spendingBook(finance: Finance, items: readonly LifeItem[], today
   return { rows, groups, total: sumRows(rows), count: rows.length, unknown: unknownRows(rows), undated: finance.lines.filter(l => l.kind === 'expense' && l.paid && !l.day).length, refunded: rows.reduce((n, r) => n + r.refunded, 0) };
 }
 
+export type BookMatch = { id: string; kind: 'expense' | 'income'; day: string; title: string; amount: number };
+// Khoản đã chi, đã thu dưới dạng một dòng để đọc, mới nhất trước. `text` là chữ để tìm, đã bỏ dấu.
+const bookLines = (items: readonly LifeItem[]): (BookMatch & { text: string })[] => items.filter(i => i.kind === 'expense' || i.kind === 'income').map(i => {
+  const d = i.data as { amount: number; note: string; category?: string; source?: string }, group = d.category ?? d.source ?? '';
+  return { id: i.id, kind: i.kind as BookMatch['kind'], day: i.day ?? '', title: cap(d.note || group), amount: d.amount, text: foldText([d.note, group, i.day].join(' ')) as string };
+}).reverse().sort((a, b) => b.day.localeCompare(a.day));
+const plainLine = ({ id, kind, day, title, amount }: BookMatch): BookMatch => ({ id, kind, day, title, amount });
 /** Tìm trong Sổ chi tiêu theo ghi chú, danh mục, nguồn thu hoặc ngày; gõ không dấu cũng được. Mới nhất trước. */
-export function ledgerMatches(items: readonly LifeItem[], query: string, limit = 20): { id: string; kind: 'expense' | 'income'; day: string; title: string; amount: number }[] {
+export function ledgerMatches(items: readonly LifeItem[], query: string, limit = 20): BookMatch[] {
   const q = foldText(query.trim());
-  if (!q) return [];
-  return items.filter(i => i.kind === 'expense' || i.kind === 'income').map(i => {
-    const d = i.data as { amount: number; note: string; category?: string; source?: string }, group = d.category ?? d.source ?? '';
-    return { id: i.id, kind: i.kind as 'expense' | 'income', day: i.day ?? '', title: cap(d.note || group), amount: d.amount, text: foldText([d.note, group, i.day].join(' ')) as string };
-  }).filter(row => row.text.includes(q)).reverse().sort((a, b) => b.day.localeCompare(a.day)).slice(0, limit).map(({ id, kind, day, title, amount }) => ({ id, kind, day, title, amount }));
+  return q ? bookLines(items).filter(row => row.text.includes(q)).slice(0, limit).map(plainLine) : [];
 }
+/** Vài khoản ghi gần đây nhất, để mở lại nhanh ở bảng Tìm kiếm. */
+export const ledgerRecent = (items: readonly LifeItem[], limit = 3): BookMatch[] => bookLines(items).slice(0, limit).map(plainLine);
 
 /** Ghi một khoản đã chi vào một hũ của kỳ đang dùng. Danh mục đi theo khoản, để Sổ chi tiêu xếp đúng chỗ. */
 export function addEnvelopeExpense(finance: Finance, entry: { title: string; amount: number; day: string; envelopeId: string; category: Expense['category'] }, id: string = uid(), at = Date.now()): Finance {

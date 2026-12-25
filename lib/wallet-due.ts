@@ -13,12 +13,13 @@ const when = (daysLeft: number) => daysLeft < 0 ? `trễ ${-daysLeft} ngày` : d
 /** Hai dòng trên nhãn: trong tuần thì nói thứ và ngày, xa hơn thì nói còn bao nhiêu ngày. */
 const ticketOf = (day: string, daysLeft: number): readonly [string, string] => daysLeft < 0 ? ['Trễ', `${-daysLeft} ngày`] : daysLeft === 0 ? ['Hôm nay', dayMonth(day)] : daysLeft === 1 ? ['Ngày mai', dayMonth(day)]
   : daysLeft <= 7 ? [weekdayName(day), dayMonth(day)] : ['Còn', `${daysLeft} ngày`];
+/** Hạn của một ngày: màu, lời và hai dòng trên nhãn vé. Ô Sắp đến hạn và đầu bảng nhập khoản dùng chung nên luôn nói giống nhau. */
+export const dueMark = (day: string, today: string, daysLeft = dueState(day, today).daysLeft): { tone: DueTone; label: string; ticket: readonly [string, string] } => ({ tone: daysLeft < 0 ? 'late' : daysLeft === 0 ? 'today' : 'soon', label: when(daysLeft), ticket: ticketOf(day, daysLeft) });
 
 export function walletDueList(lines: readonly ScheduledLine[], items: readonly DueItem[], today: string): WalletDue[] {
-  const row = (day: string, daysLeft: number) => ({ tone: (daysLeft < 0 ? 'late' : daysLeft === 0 ? 'today' : 'soon') as DueTone, label: when(daysLeft), ticket: ticketOf(day, daysLeft) });
   return [
-    ...lines.map((line): WalletDue => { const income = line.kind === 'income'; return { key: line.id, title: line.title || 'Khoản chưa đặt tên', day: line.day, income, amount: line.amount, ...row(line.day, dueState(line.day, today).daysLeft), picture: linePicture({ title: line.title, income }), line: line.id, item: null }; }),
-    ...items.map((item): WalletDue => { const income = item.kind === 'lent'; return { key: item.key + item.kind, title: item.title, day: item.due.date, income, amount: item.amount, ...row(item.due.date, item.due.daysLeft), picture: linePicture({ title: item.title, income: false, category: item.category, kind: item.kind }), line: null, item }; }),
+    ...lines.map((line): WalletDue => { const income = line.kind === 'income'; return { key: line.id, title: line.title || 'Khoản chưa đặt tên', day: line.day, income, amount: line.amount, ...dueMark(line.day, today), picture: linePicture({ title: line.title, income }), line: line.id, item: null }; }),
+    ...items.map((item): WalletDue => { const income = item.kind === 'lent'; return { key: item.key + item.kind, title: item.title, day: item.due.date, income, amount: item.amount, ...dueMark(item.due.date, today, item.due.daysLeft), picture: linePicture({ title: item.title, income: false, category: item.category, kind: item.kind }), line: null, item }; }),
   ].sort((a, b) => a.day.localeCompare(b.day) || a.title.localeCompare(b.title, 'vi'));
 }
 
@@ -26,6 +27,9 @@ export function walletDueList(lines: readonly ScheduledLine[], items: readonly D
     dùng nhập, nên không bao giờ trông như một khoản đã ghi. Khoản nào đã có trong Ví (nhận ra theo hình) thì xếp sau cùng. */
 export type DueIdea = { title: string; picture: PictureId };
 const IDEAS: readonly DueIdea[] = [{ title: 'Tiền nước', picture: 'water' }, { title: 'Tiền mạng', picture: 'wifi' }, { title: 'Vé xe về quê', picture: 'bus' }, { title: 'Tiền nhà', picture: 'rent' }, { title: 'Tiền điện', picture: 'power' }, { title: 'Tiền điện thoại', picture: 'phone' }, { title: 'Quà sinh nhật', picture: 'gift' }, { title: 'Học phí', picture: 'study' }, { title: 'Tiền tập gym', picture: 'sport' }];
+/** Gợi ý tên cho khoản sắp thu và khoản cần dành ở bảng nhập, cùng luật: chỉ tên và hình, không số tiền. */
+export const INCOME_IDEAS: readonly DueIdea[] = [{ title: 'Lương', picture: 'pay' }, { title: 'Làm thêm', picture: 'desk' }, { title: 'Thưởng', picture: 'tet' }, { title: 'Bố mẹ gửi', picture: 'pay' }, { title: 'Tiền mừng', picture: 'gift' }];
+export const RESERVE_IDEAS: readonly DueIdea[] = [{ title: 'Tiền nhà', picture: 'rent' }, { title: 'Học phí', picture: 'study' }, { title: 'Dự phòng', picture: 'savings' }, { title: 'Khám sức khoẻ', picture: 'health' }, { title: 'Vé xe về quê', picture: 'bus' }, { title: 'Quà cưới', picture: 'gift' }];
 export function dueIdeas(taken: ReadonlySet<PictureId>, tetSeason: boolean): DueIdea[] {
   const pool = tetSeason ? IDEAS : IDEAS.filter(idea => idea.picture !== 'bus'), had = (idea: DueIdea) => Number(taken.has(idea.picture));
   return pool.slice().sort((a, b) => had(a) - had(b));

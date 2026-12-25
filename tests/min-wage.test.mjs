@@ -49,6 +49,7 @@ test('Ca làm thêm nhắc ở nơi làm, ở ca và ngay dưới danh sách nơ
   assert.match(screen, /shiftWage && <WageNote check=\{shiftWage\}/);
   assert.match(screen, /lowPlaces\.length > 0 && <WageNote/);
   assert.match(screen, /wageCheck\(amountOf\(shift\.rate\), shift\.day, false\)/, 'ca xét theo ngày làm, không theo hôm nay');
-  const example = Number(screen.match(/value=\{place\.rate\} placeholder="(\d+)k"/)[1]) * 1000;
-  assert.ok(example >= Math.max(...MIN_HOURLY.at(-1).hourly));
+  // Ô lương không còn số ví dụ; nếu sau này có lại thì ví dụ không được thấp hơn mức tối thiểu cao nhất.
+  for (const [, example] of screen.matchAll(/value=\{(?:place|shift)\.rate\}[^>]*placeholder="(\d+)k"/g)) assert.ok(Number(example) * 1000 >= Math.max(...MIN_HOURLY.at(-1).hourly));
+  assert.match(screen, /<PanelAmount big label="Lương mỗi giờ" value=\{place\.rate\}/);
 });

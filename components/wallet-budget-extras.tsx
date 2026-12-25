@@ -1,11 +1,13 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
-import {ArrowUpRight,CalendarDays,Check,Download,FileText,Link2,ListTodo,RotateCcw,StickyNote} from 'lucide-react';
-import {LifeDialog} from './life-dialog';
+import {ArrowUpRight,CalendarDays,Check,Download,FileText,Link2,ListTodo,StickyNote} from 'lucide-react';
+import {PanelActions,PanelDay,PanelGroup,PanelList,PanelMoney,PanelNote,PanelPick,PanelText,WalletPanel} from './wallet-panel';
 import {CollectionSaveButton} from './collection-save';
 import {useLife} from './life-workspace';
 import {useBudgetCommands} from './use-wallet-budget';
-import {BudgetMoneyField,walletDate} from './wallet-budget-ui';
+import {walletDate} from './wallet-budget-ui';
+import {dueMark} from '../lib/wallet-due';
+import {linePicture} from '../lib/wallet-picture';
 import {localDay,validDay} from '../lib/task-board';
 import {money,uid,type MoneyLine} from '../lib/everyday';
 import {readAmount} from '../lib/everyday-math.mjs';
@@ -23,9 +25,17 @@ export function WalletRefundDialog({expense,onClose,notify}:{expense:MoneyLine;o
  const editableParent=!!parent&&!parent.carriedTo&&findBudget(finance,parent.budget?.cycleId)?.status==='active';
  const [amount,setAmount]=useState<number|null>(null),[date,setDate]=useState(localDay()),[note,setNote]=useState(''),[expected,setExpected]=useState<number|null>(parent?readAmount(parent.amount):null);
  const available=original?Math.max(0,(readAmount(original.amount)??0)-refundedAmount(finance,original.id)):0;
- return <LifeDialog className="wallet-genz-sheet wb-panel" title="Ghi khoản được hoàn" onClose={onClose} scrollBody footer={<><button type="button" className="life-primary full" disabled={!amount||!original||amount>available} onClick={()=>run('refund',{expenseId:expense.id,amountVnd:amount,day:date,note,...(editableParent?{expectedVnd:expected}:{})},()=>{notify('Đã ghi khoản hoàn. Đối chiếu lại tiền hiện có.');onClose();})}><Check size={18}/>Xác nhận tiền đã được hoàn</button>{error&&<p role="alert" className="wb-message">{error}</p>}</>}>
-  <div className="wb-form"><p><strong>{original?.title||expense.title}</strong></p><p>Có thể ghi hoàn thêm {money(available)}. Chỉ ghi khi tiền đã thực sự được hoàn về.</p><BudgetMoneyField label="Số tiền thực nhận lại" value={amount} onChange={setAmount}/><label className="wb-field">Ngày nhận lại<input type="date" max={localDay()} value={date} onInput={e=>setDate(e.currentTarget.value)} onChange={e=>setDate(e.target.value)}/></label>{editableParent&&<><BudgetMoneyField label="Tổng phải trả của khoản gốc sau hoàn" value={expected} onChange={setExpected}/><p className="wb-muted">Giữ số cũ nếu vẫn phải trả đủ. Nếu đã hủy hoặc giảm tiền khoản gốc, sửa tổng mới để phần còn phải trả được tính đúng.</p></>}{parent&&!editableParent&&<p className="wb-message">Khoản gốc thuộc kỳ đã chốt. Lần hoàn vẫn liên kết với khoản chi gốc; khoản chuyển tiếp sẽ được đánh dấu cần đối chiếu. Mở khoản đó trong kỳ đang dùng, xác nhận lại tổng phải trả trước khi ghi trả tiếp.</p>}<label className="wb-field">Lý do · tùy chọn<textarea maxLength={200} rows={2} value={note} onChange={e=>setNote(e.target.value)}/></label><p className="wb-muted">Khoản hoàn giảm chi ròng và giữ liên kết khoản gốc; không thành lương mới, không tự sửa tiền hiện có.</p>{original&&refundEntries(finance,original.id).map((row:MoneyLine)=><div className="wb-line" key={row.id}><span><strong>Đã hoàn {money(Number(row.amount))}</strong><small>{walletDate(row.day)}{row.note?' · '+row.note:''}</small></span><button type="button" className="wb-icon" aria-label={'Gỡ lần hoàn '+money(Number(row.amount))} onClick={()=>run('remove-refund',{lineId:row.id},()=>notify('Đã gỡ lần hoàn. Kiểm tra lại tổng phải trả và đối chiếu tiền hiện có.'))}><RotateCcw size={18}/></button></div>)}</div>
- </LifeDialog>;
+ const past=original?refundEntries(finance,original.id):[];
+ return <WalletPanel title="Ghi khoản được hoàn" note={`Cho ${original?.title||expense.title}. Chỉ ghi khi tiền đã về.`} picture={linePicture({title:original?.title||expense.title,income:false})} tone="mint" onClose={onClose} error={error} footer={<PanelActions save="Đã nhận tiền hoàn" disabled={!amount||!original||amount>available} onSave={()=>run('refund',{expenseId:expense.id,amountVnd:amount,day:date,note,...(editableParent?{expectedVnd:expected}:{})},()=>{notify('Đã ghi khoản hoàn. Đối chiếu lại tiền hiện có.');onClose();})}/>}>
+  <PanelMoney big income label="Số tiền thực nhận lại" value={amount} max={available} onChange={setAmount}/>
+  <PanelPick hide label="Điền nhanh" value={amount} onChange={setAmount} options={available>0?[{id:available,label:`Hoàn đủ, ${money(available)}`}]:[]}/>
+  <PanelDay label="Ngày nhận lại" side="past" max={localDay()} value={date} today={localDay()} onChange={setDate}/>
+  {editableParent&&<PanelMoney label="Tổng phải trả của khoản gốc sau hoàn" value={expected} onChange={setExpected} hint="Vẫn phải trả đủ thì giữ số cũ. Đã huỷ hoặc giảm tiền thì sửa tổng mới."/>}
+  {parent&&!editableParent&&<PanelNote tone="warn">Khoản gốc thuộc kỳ đã chốt. Lần hoàn vẫn gắn với khoản chi gốc; khoản chuyển tiếp được đánh dấu cần đối chiếu. Mở khoản đó trong kỳ đang dùng, xác nhận lại tổng phải trả trước khi ghi trả tiếp.</PanelNote>}
+  <PanelText label="Lý do" optional rows={2} value={note} max={200} placeholder="Huỷ đơn, trả hàng, trả thừa…" onChange={setNote}/>
+  {past.length>0&&<PanelGroup label="Các lần đã hoàn"><PanelList rows={past.map((row:MoneyLine)=>({key:row.id,title:money(Number(row.amount)),note:walletDate(row.day)+(row.note?', '+row.note:''),action:'Gỡ',onAction:()=>{run('remove-refund',{lineId:row.id},()=>notify('Đã gỡ lần hoàn. Kiểm tra lại tổng phải trả và đối chiếu tiền hiện có.'));}}))}/></PanelGroup>}
+  <PanelNote>Tiền hoàn trừ vào khoản đã chi, không thành lương mới và không tự đổi tiền hiện có.</PanelNote>
+ </WalletPanel>;
 }
 
 export function WalletSourceReview({line,catalog,unavailable,onOpen,onUpdate}:{line:MoneyLine;catalog:any[];unavailable:string[];onOpen?:WalletOpenSource;onUpdate:(candidate:any)=>void}){
@@ -44,6 +54,7 @@ export function WalletLinkedWorkDialog({cycle,line,onClose,onTask,tasks=[],notif
  const draft=drafts[mode],patch=(value:Partial<typeof draft>)=>setDrafts(current=>({...current,[mode]:{...current[mode],...value}}));
  const currentStamp=mode==='task'?walletTaskStamp(existingTask):reminderStamp,changed=currentStamp!==baseline[mode];
  const currentTitle=mode==='task'?existingTask?.text:existing?.title,currentDay=mode==='task'?existingTask?.dueOn:existing?.day;
+ const today=localDay(),mark=dueMark(draft.day||today,today);
  const save=()=>{
   if(!draft.title.trim()||!validDay(draft.day)||mode==='reminder'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)){setError('Kiểm tra tên, ngày và giờ muốn nhớ.');return;}
   if(changed){setError('Nội dung liên kết đã thay đổi. So sánh hai bản trước khi chọn tiếp tục.');return;}
@@ -58,15 +69,14 @@ export function WalletLinkedWorkDialog({cycle,line,onClose,onTask,tasks=[],notif
   if(life.set('diary',{...life.values.diary,reminders,updatedAt:Date.now()})){notify(existing?'Đã cập nhật mốc liên kết trong Lịch.':'Đã lưu mốc có liên kết trong Lịch.');onClose();}
   else setError('Chưa lưu được mốc. Phần đang nhập vẫn được giữ.');
  };
- return <LifeDialog className="wallet-genz-sheet wb-panel" title="Nhớ đúng khoản, mở đúng chỗ" onClose={onClose} scrollBody footer={<><button type="button" className="life-primary full" onClick={save}><Check size={18}/>{mode==='task'?(existingTask?'Cập nhật việc liên kết':'Giữ vào Việc'):existing?'Cập nhật mốc trong Lịch':'Lưu mốc vào Lịch'}</button>{error&&<div className="wb-message" role="alert"><p>{error}</p>{mode==='reminder'&&!life.conflicts.diary&&<button type="button" className="wb-link" onClick={()=>{if(life.reload('diary'))setError('Đã mở bản Lịch đang lưu. Kiểm tra lại hai bản trước khi xác nhận.');}}>Xem bản Lịch đang lưu</button>}</div>}</>}>
-  <div className="wb-form"><div className="wb-switch" role="group" aria-label="Nơi giữ việc đối chiếu"><button type="button" aria-pressed={mode==='reminder'} onClick={()=>{setMode('reminder');setError('');}}><CalendarDays size={18}/>Lịch</button><button type="button" disabled={!onTask} aria-pressed={mode==='task'} onClick={()=>{setMode('task');setError('');}}><ListTodo size={18}/>Việc</button></div>
-   <p>Liên kết tới {line?line.title:cycle.title}. Mở mốc hoặc việc để trở lại đúng nội dung, không tự xác nhận đã trả.</p>
-   {mode==='task'&&existingTask&&!changed&&<p className="wb-muted">Đang chỉnh việc đã liên kết: {existingTask.text}. Lần lưu này cập nhật cùng một việc, giữ ghi chú và trạng thái hiện có.</p>}
-   {changed&&<div className="wb-message"><strong>Bản đang lưu đã thay đổi</strong><p>Đang lưu: {currentTitle||'Liên kết chưa có hoặc đã kết thúc'}{currentDay?' · '+walletDate(currentDay):''}</p><p>Đang nhập: {draft.title} · {walletDate(draft.day)}</p><div className="wb-actions"><button type="button" className="life-secondary" onClick={()=>{patch({title:currentTitle||fallbackTitle,day:currentDay||fallbackDay,...(mode==='reminder'?{time:existing?.time||'18:00'}:{})});setBaseline(v=>({...v,[mode]:currentStamp}));setError('');}}>Dùng bản đang lưu</button><button type="button" className="life-secondary" onClick={()=>{setBaseline(v=>({...v,[mode]:currentStamp}));setError('Đã giữ phần đang nhập. Nhấn nút lưu để xác nhận.');}}>Giữ phần đang nhập</button></div></div>}
-   <label className="wb-field">Điều muốn nhớ<input maxLength={150} value={draft.title} onChange={e=>patch({title:e.target.value})}/></label><label className="wb-field">Ngày<input type="date" value={draft.day} onInput={e=>patch({day:e.currentTarget.value})} onChange={e=>patch({day:e.target.value})}/></label>{mode==='reminder'&&<label className="wb-field">Giờ<input type="time" value={draft.time} onInput={e=>patch({time:e.currentTarget.value})} onChange={e=>patch({time:e.target.value})}/></label>}
-   <p className="wb-muted">Mốc hiện khi mở ứng dụng. Lịch có thể xuất .ics để bạn tự nhập vào ứng dụng lịch và kiểm tra thông báo.</p>
-  </div>
- </LifeDialog>;
+ return <WalletPanel title="Nhớ đúng khoản" note={`${line?line.title:cycle.title}. Mở mốc là trở lại đúng chỗ này.`} picture="due" ticket={{lines:mark.ticket,tone:mark.tone}} tone="violet" onClose={onClose} footer={<>{error&&<div className="wp-error" role="alert"><span>{error}{mode==='reminder'&&!life.conflicts.diary&&<button type="button" onClick={()=>{if(life.reload('diary'))setError('Đã mở bản Lịch đang lưu. Kiểm tra lại hai bản trước khi xác nhận.');}}>Xem bản Lịch đang lưu</button>}</span></div>}<PanelActions save={mode==='task'?(existingTask?'Cập nhật việc':'Giữ vào Việc'):existing?'Cập nhật mốc':'Lưu mốc vào Lịch'} onSave={save}/></>}>
+  <PanelPick hide look="segment" label="Nơi giữ việc đối chiếu" value={mode} onChange={next=>{if(next==='task'&&!onTask)return;setMode(next);setError('');}} options={[{id:'reminder',label:'Lịch',icon:<CalendarDays size={18} aria-hidden="true"/>},...(onTask?[{id:'task' as const,label:'Việc cần làm',icon:<ListTodo size={18} aria-hidden="true"/>}]:[])] as {id:'task'|'reminder';label:string;icon:React.ReactNode}[]}/>
+  {changed&&<div className="wp-note" data-tone="warn"><div><b>Bản đang lưu đã thay đổi</b><p>Đang lưu: {currentTitle||'Liên kết chưa có hoặc đã kết thúc'}{currentDay?', '+walletDate(currentDay):''}</p><p>Đang nhập: {draft.title}, {walletDate(draft.day)}</p><div className="wp-chips"><button type="button" onClick={()=>{patch({title:currentTitle||fallbackTitle,day:currentDay||fallbackDay,...(mode==='reminder'?{time:existing?.time||'18:00'}:{})});setBaseline(v=>({...v,[mode]:currentStamp}));setError('');}}>Dùng bản đang lưu</button><button type="button" onClick={()=>{setBaseline(v=>({...v,[mode]:currentStamp}));setError('Đã giữ phần đang nhập. Nhấn nút lưu để xác nhận.');}}>Giữ phần đang nhập</button></div></div></div>}
+  <PanelText label="Điều muốn nhớ" rows={2} value={draft.title} max={150} onChange={title=>patch({title:title.replace(/\n/g,' ')})}/>
+  <PanelDay label="Ngày nhắc" value={draft.day} today={localDay()} onChange={day=>patch({day})}/>
+  {mode==='reminder'&&<div className="wp-group"><PanelText label="Giờ" type="time" value={draft.time} onChange={time=>patch({time})}/><PanelPick hide label="Giờ hay chọn" value={draft.time} onChange={time=>patch({time})} options={[{id:'08:00',label:'Sáng 8:00'},{id:'12:00',label:'Trưa 12:00'},{id:'18:00',label:'Chiều 18:00'},{id:'21:00',label:'Tối 21:00'}]}/></div>}
+  <PanelNote>{mode==='task'&&existingTask&&!changed?`Đang chỉnh việc đã liên kết: ${existingTask.text}. Ghi chú và trạng thái hiện có vẫn giữ.`:'Mốc hiện khi mở ứng dụng. Muốn chuông trên máy, xuất tệp .ics ở Lịch rồi thêm vào ứng dụng lịch.'}</PanelNote>
+ </WalletPanel>;
 }
 
 export function WalletPeriodFiles({cycle,notify,onDocument}:{cycle:BudgetCycle;notify:(text:string)=>void;onDocument:(id:string)=>void}){
@@ -81,5 +91,9 @@ export function WalletDocumentDialog({document,onClose}:{document:WalletDocument
  const [url,setUrl]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),ref=useRef(''),mounted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;const pendingUrl=ref.current;if(pendingUrl)window.setTimeout(()=>URL.revokeObjectURL(pendingUrl),60000);};},[]);
  const prepare=async()=>{setBusy(true);setError('');try{const {createWalletPdf,walletPdfUrl}=await import('../lib/wallet-pdf.mjs');const bytes=await createWalletPdf(document.title,document.text);if(!mounted.current)return;if(ref.current)URL.revokeObjectURL(ref.current);ref.current=walletPdfUrl(bytes);setUrl(ref.current);}catch(cause){if(mounted.current)setError(cause instanceof Error?cause.message:'Chưa chuẩn bị được PDF. Bản tài liệu vẫn được giữ.');}finally{if(mounted.current)setBusy(false);}};
- return <LifeDialog className="wallet-genz-sheet wb-panel" title="Tài liệu kế hoạch PDF" onClose={onClose} scrollBody footer={<><div className="wb-actions">{url?<a className="life-primary" href={url} download={'toi-tu-lap-ke-hoach-'+document.id+'.pdf'}><Download size={18}/>Tải PDF</a>:<button type="button" className="life-primary" disabled={busy} onClick={prepare}><Download size={18}/>{busy?'Đang chuẩn bị PDF…':'Chuẩn bị tải PDF'}</button>}{url&&<a className="life-secondary" href={url} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={18}/>Mở PDF</a>}<CollectionSaveButton source={{kind:'record',refId:'wallet-document',runId:document.id,title:document.title}}/></div>{error&&<p className="wb-message" role="alert">{error}</p>}</>}><div className="wb-form"><h4>{document.title}</h4><p className="wb-muted">Bản chụp nội dung lúc tạo, giữ riêng trong Ví. Chỉ lưu vào thư mục Tệp; thẻ kế hoạch trực tiếp vẫn ở thư mục Thẻ.</p><pre className="wb-document-preview">{document.text}</pre></div></LifeDialog>;
+ return <WalletPanel title="Tài liệu kế hoạch PDF" note={`${document.title}. Bản chụp lúc tạo.`} picture="files" tone="sky" onClose={onClose} error={error} footer={<div className="wp-actions"><CollectionSaveButton source={{kind:'record',refId:'wallet-document',runId:document.id,title:document.title}}/>{url?<a className="life-primary" href={url} download={'toi-tu-lap-ke-hoach-'+document.id+'.pdf'}><Download size={18}/>Tải PDF</a>:<button type="button" className="life-primary" disabled={busy} onClick={prepare}><Download size={18}/>{busy?'Đang chuẩn bị PDF…':'Chuẩn bị tải PDF'}</button>}</div>}>
+  <pre className="wp-paper">{document.text}</pre>
+  {url&&<a className="wp-link" href={url} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={18}/>Mở PDF để xem</a>}
+  <PanelNote>Giữ riêng trong Ví, chỉ lưu được vào thư mục Tệp. Thẻ kế hoạch trực tiếp vẫn ở thư mục Thẻ.</PanelNote>
+ </WalletPanel>;
 }

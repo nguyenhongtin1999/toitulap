@@ -1,6 +1,6 @@
 // Ví · Hình cho từng khoản và từng danh mục. Tên khoản do người dùng tự gõ nên chỉ đoán theo từ nguyên vẹn; không chắc thì lấy hình
 // theo danh mục đã chọn, rồi mới tới hình chung. Hình chỉ để nhận ra nhanh, tên khoản luôn được viết kèm.
-import type { Expense } from './life-spaces.ts';
+import type { Expense, Income } from './life-spaces.ts';
 import { stripVi } from './ledger.ts';
 
 type Box = readonly [left: number, top: number, right: number, bottom: number];
@@ -13,20 +13,25 @@ export const PICTURES = {
   rent: at('/fix-art/t-rent.webp', 256, 256, [7, 22, 249, 233]), home: at('/fix-art/nha-v4.webp', 256, 256, [7, 11, 249, 246]), repair: at('/fix-art/t-repair-kit.webp', 256, 256, [7, 9, 249, 246]), laundry: at('/fix-art/giat-v4.webp', 256, 256, [6, 13, 250, 243]), trash: at('/fix-art/t-wastebasket.webp', 256, 256, [28, 7, 228, 249]),
   gift: at('/fix-art/t-gift-box.webp', 256, 256, [7, 12, 248, 244]), market: at('/fix-art/mua-v4.webp', 256, 256, [6, 11, 250, 244]), shopping: at('/fix-art/t-shopping-pause.webp', 256, 256, [7, 9, 249, 246]), clothes: at('/fix-art/t-shirt.webp', 256, 256, [13, 7, 243, 249]),
   phone: at('/fix-art/t-online.webp', 256, 256, [10, 7, 246, 249]), fun: at('/fix-art/t-headphones.webp', 256, 256, [7, 13, 249, 243]), sport: at('/fix-art/t-sneakers.webp', 256, 256, [7, 22, 249, 233]), study: at('/fix-art/t-book.webp', 256, 256, [7, 25, 249, 231]),
-  health: at('/fix-art/suckhoe-v4.webp', 256, 256, [10, 6, 245, 250]), papers: at('/fix-art/giayto-v4.webp', 256, 256, [7, 8, 249, 249]), bill: at('/fix-art/t-shared-bill.webp', 256, 256, [6, 19, 249, 236]), pay: at('/explore-topics/money.webp', 320, 320, [31, 27, 296, 285]), wallet: at('/fix-art/tien-v4.webp', 256, 256, [8, 6, 247, 250]),
+  health: at('/fix-art/suckhoe-v4.webp', 256, 256, [10, 6, 245, 250]), papers: at('/fix-art/giayto-v4.webp', 256, 256, [7, 8, 249, 249]), bill: at('/fix-art/t-shared-bill.webp', 256, 256, [6, 19, 249, 236]),
+  due: at('/fix-art/viec-v4.webp', 256, 256, [6, 18, 250, 237]), shift: at('/fix-art/t-alarm.webp', 256, 256, [7, 29, 249, 227]), desk: at('/fix-art/t-work-desk.webp', 256, 256, [7, 13, 249, 243]), friends: at('/fix-art/t-friends.webp', 256, 256, [7, 29, 249, 227]), family: at('/fix-art/t-family.webp', 256, 256, [12, 7, 243, 249]),
+  goals: at('/fix-art/t-goals.webp', 256, 256, [7, 10, 248, 245]), notes: at('/fix-art/t-notepad.webp', 256, 256, [7, 8, 249, 248]), boxes: at('/fix-art/t-moving-box.webp', 256, 256, [7, 30, 249, 225]), map: at('/transport-art/trip-v2.webp', 360, 287, [0, 0, 360, 286]), files: at('/fix-art/t-documents.webp', 256, 256, [10, 7, 246, 249]),
+  pay: at('/explore-topics/money.webp', 320, 320, [31, 27, 296, 285]), wallet: at('/fix-art/tien-v4.webp', 256, 256, [8, 6, 247, 250]),
 } as const;
 export type PictureId = keyof typeof PICTURES;
 
 /** Cỡ và chỗ đặt hình ở góc trên trái một ô, tính theo khung thật: hình nào cũng chiếm cùng một diện tích, mép trái và chân hình thẳng hàng.
     Trả về bề ngang, mép trái, mép trên của tệp hình; `foot` là chỗ chân hình chạm tới. Đơn vị: điểm của bản vẽ rộng 412. */
 export const PICTURE_FIT = { area: 5100, width: 78, height: 74, foot: 82 } as const;
+/** Bề ngang thật của vật sau khi co như trên, để đặt vật vào giữa một khung. */
+export const pictureWide = (id: PictureId) => { const { width, box: [left, , right] } = PICTURES[id]; return Math.round((right - left) * pictureFit(id).width / width * 100) / 100; };
 export function pictureFit(id: PictureId) {
   const { width, box: [left, top, right, bottom] } = PICTURES[id], w = right - left, h = bottom - top;
   const scale = Math.min(Math.sqrt(PICTURE_FIT.area / (w * h)), PICTURE_FIT.width / w, PICTURE_FIT.height / h), round = (n: number) => Math.round(n * 100) / 100;
   return { width: round(width * scale), left: round(-left * scale), top: round(PICTURE_FIT.foot - bottom * scale) };
 }
 
-// Xét từ trên xuống: từ nói rõ hơn đứng trước (“xăng xe” là xăng, “phòng tập” là thể thao, “nhà thuốc” là sức khoẻ).
+// Xét từ trên xuống: từ nói rõ hơn đứng trước (“xăng xe” là xăng, “phòng tập” là thể thao, “nhà thuốc” là sức khoẻ, “dự phòng” là để dành).
 const WORDS: readonly [PictureId, readonly string[]][] = [
   ['fuel', ['xăng', 'dầu nhớt', 'nhớt']],
   ['phone', ['điện thoại', 'sim', '4g', '5g', 'nạp thẻ', 'di động', 'icloud', 'google one', 'chatgpt', 'canva', 'tên miền', 'hosting']],
@@ -48,9 +53,12 @@ const WORDS: readonly [PictureId, readonly string[]][] = [
   ['laundry', ['giặt', 'giặt ủi', 'giặt là']],
   ['shopping', ['mua sắm', 'shopee', 'lazada', 'tiktok shop', 'mỹ phẩm']],
   ['trash', ['rác', 'vệ sinh']],
+  ['savings', ['dự phòng', 'tiết kiệm', 'để dành', 'quỹ']],
   ['rent', ['nhà', 'trọ', 'phòng', 'thuê', 'chung cư', 'ký túc xá', 'ktx', 'cọc', 'quản lý']],
   ['papers', ['hộ chiếu', 'căn cước', 'giấy tờ', 'hồ sơ', 'công chứng', 'lệ phí', 'thuế', 'bằng lái']],
-  ['pay', ['lương', 'thưởng', 'làm thêm', 'dạy kèm']],
+  ['tet', ['thưởng']],
+  ['desk', ['làm thêm', 'tăng ca', 'dạy kèm', 'gia sư', 'freelance']],
+  ['pay', ['lương']],
 ];
 // Bỏ dấu câu, gom khoảng trắng, đưa hai cách đặt dấu “hoá/hóa”, “khoá/khóa” về một.
 const plain = (text: string) => ` ${text.normalize('NFC').toLocaleLowerCase('vi-VN').replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/oá/g, 'óa').replace(/uý/g, 'úy').trim()} `;
@@ -62,11 +70,13 @@ export function wordPicture(title: string): PictureId | null {
 }
 
 export const CATEGORY_PICTURES: Record<Expense['category'], PictureId> = { 'Ăn uống': 'meal', 'Đi lại': 'travel', 'Nhà ở': 'home', 'Mua sắm': 'shopping', 'Hóa đơn': 'bill', 'Sức khỏe': 'health', 'Học tập': 'study', 'Giải trí': 'fun', 'Khác': 'wallet' };
+export const INCOME_PICTURES: Record<Income['source'], PictureId> = { 'Lương': 'pay', 'Thưởng': 'tet', 'Làm thêm': 'desk', 'Kinh doanh': 'market', 'Được tặng': 'gift', 'Khác': 'wallet' };
+const INCOME_WORDS: ReadonlySet<PictureId> = new Set(['gift', 'tet', 'desk']);
 
-/** Hình cho một khoản có ngày: theo tên, theo danh mục, rồi theo loại. Tiền vào luôn là chiếc ví có tiền, trừ khoản mừng, quà. */
+/** Hình cho một khoản có ngày: theo tên, theo danh mục, rồi theo loại. Tiền vào là chiếc ví có tiền, trừ khi tên nói rõ là thưởng, làm thêm, quà. */
 export function linePicture({ title, income, category, kind }: { title: string; income: boolean; category?: Expense['category'] | null; kind?: string }): PictureId {
   const word = wordPicture(title);
-  if (income) return word === 'gift' ? 'gift' : 'pay';
+  if (income) return word && INCOME_WORDS.has(word) ? word : 'pay';
   // Nợ và thẻ tín dụng mang tên người hoặc ngân hàng, không phải tên món chi.
   if (kind === 'owe' || kind === 'lent' || kind === 'card') return 'wallet';
   if (word) return word;

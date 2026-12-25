@@ -1,0 +1,370 @@
+/* Ví · Khung chung cho mọi bảng trượt lên (components/wallet-panel.tsx). Cùng nét với năm thẻ ở trang chủ Ví (wallet-home-cards.css): đầu bảng một màu nhạt có hình,
+   thân nền trắng, ô nhập nền xám ấm không viền, xanh cobalt chỉ dành cho nút chính và lựa chọn đang bật. Màu tiền vào luôn là xanh lá, trễ hạn luôn là hồng đỏ. */
+.iphone-shell .wp.wb-panel {
+  --wp-paper: #FFFFFF; --wp-ink: #202227; --wp-soft: #57555F; --wp-hint: #66636F; --wp-fill: #F4F2ED; --wp-fill-2: #E9E6DF; --wp-line: #ECEAE4; --wp-key: #FFFFFF;
+  --wp-blue: #345BDD; --wp-blue-ink: #1F47C4; --wp-blue-soft: #E8EDFE; --wp-on-blue: #FFFFFF; --wp-red: #A82018; --wp-red-soft: #FFE4DF; --wp-good: #0E5A34; --wp-good-soft: #DDF5E6; --wp-off: #8E8996;
+  --wp-violet: #E3D9FF; --wp-yellow: #FFE79A; --wp-sky: #D3E7FF; --wp-peach: #FFE0C7; --wp-mint: #CDF1DA; --wp-pink: #FFD9E1; --wp-aqua: #CDF0F2; --wp-lime: #E7F0BE; --wp-gray: #ECE9E2; --wp-late: #FFDAD4;
+  --life-text: var(--wp-ink); --life-muted: var(--wp-soft); --life-surface: var(--wp-paper); --life-soft: var(--wp-fill); --life-border: var(--wp-line); --life-accent: var(--wp-blue-ink);
+  --ink: var(--wp-ink); --ink-secondary: var(--wp-soft); --canvas: var(--wp-paper); --glass-high: var(--wp-paper); --wb-line: var(--wp-line); --cobalt: var(--wp-blue-ink); --danger: var(--wp-red);
+  padding: 0; border: 0; border-radius: 30px; background: var(--wp-paper); color: var(--wp-ink); font-size: 1rem; line-height: 1.45; letter-spacing: -.01em; box-shadow: 0 22px 60px rgb(12 16 32 / .32); container-type: normal; -webkit-tap-highlight-color: transparent;
+}
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .wp.wb-panel {
+  --wp-paper: #1F1F23; --wp-ink: #F2F2EF; --wp-soft: #BDBCB6; --wp-hint: #ABAAA5; --wp-fill: #2C2C32; --wp-fill-2: #3A3A42; --wp-line: #34343B; --wp-key: #3D3D46;
+  --wp-blue: #3D63E0; --wp-blue-ink: #AFC3FF; --wp-blue-soft: #283455; --wp-on-blue: #FFFFFF; --wp-red: #FFB0A5; --wp-red-soft: #4A2723; --wp-good: #A6E7C2; --wp-good-soft: #1E4030; --wp-off: #7A7984;
+  --wp-violet: #3B2F63; --wp-yellow: #4B3E16; --wp-sky: #213C5E; --wp-peach: #533620; --wp-mint: #1E4633; --wp-pink: #512834; --wp-aqua: #1A464E; --wp-lime: #3E481E; --wp-gray: #3B3A36; --wp-late: #552A25;
+}
+.wp[data-tone="violet"], .wp [data-tone="violet"] { --wp-tone: var(--wp-violet); }
+.wp[data-tone="yellow"], .wp [data-tone="yellow"] { --wp-tone: var(--wp-yellow); }
+.wp[data-tone="sky"], .wp [data-tone="sky"] { --wp-tone: var(--wp-sky); }
+.wp[data-tone="peach"], .wp [data-tone="peach"] { --wp-tone: var(--wp-peach); }
+.wp[data-tone="mint"], .wp [data-tone="mint"] { --wp-tone: var(--wp-mint); }
+.wp[data-tone="pink"], .wp [data-tone="pink"] { --wp-tone: var(--wp-pink); }
+.wp[data-tone="aqua"], .wp [data-tone="aqua"] { --wp-tone: var(--wp-aqua); }
+.wp[data-tone="lime"], .wp [data-tone="lime"] { --wp-tone: var(--wp-lime); }
+.wp[data-tone="gray"], .wp [data-tone="gray"] { --wp-tone: var(--wp-gray); }
+.wp[data-tone="late"], .wp [data-tone="late"] { --wp-tone: var(--wp-late); }
+.iphone-shell .wp.wb-panel:is(:focus, :focus-visible) { outline: none; }
+.iphone-shell .wp.wb-panel :is(p, h4, h5, ul, ol, dl, dd, fieldset, legend) { margin: 0; padding: 0; }
+/* `align-items: normal`: Safari trên iPhone mặc định xếp nội dung nút lên mép trên, khác Chrome và Safari trên máy tính. */
+.iphone-shell .wp.wb-panel button { align-items: normal; min-width: 0; min-height: 0; margin: 0; border: 0; box-shadow: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+.iphone-shell .wp.wb-panel :is(button, summary, a):focus-visible { outline: 2.5px solid var(--wp-blue-ink); outline-offset: 2px; }
+.wp .wh-pic { display: block; height: auto; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+/* Đầu bảng. Phần hình và nhãn vé nằm ở bên phải, dưới nút đóng; vé chỉ chạm góc phải dưới của hình. */
+.iphone-shell .wp.wb-panel[data-scroll-body] > header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; flex: none; min-height: 112px; margin: 0; padding: 14px 66px 14px 18px; border: 0; background: var(--wp-tone, var(--wp-sky)); }
+.iphone-shell .wp.wb-panel[data-scroll-body] > header:has(.wp-art) { padding-right: 148px; }
+.iphone-shell .wp.wb-panel > header h3 { margin: 0; font-size: 1.3125rem; font-weight: 780; line-height: 1.2; letter-spacing: -.04em; color: var(--wp-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.iphone-shell .wp.wb-panel > header p { margin-top: 5px; font-size: .84375rem; font-weight: 500; line-height: 1.38; letter-spacing: -.015em; color: var(--wp-soft); text-wrap: pretty; }
+.iphone-shell .wp.wb-panel > header .life-icon { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 38px; height: 38px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--wp-paper); color: var(--wp-ink); }
+.wp > header .life-icon::after { content: ""; position: absolute; inset: -6px; }
+.wp > header .life-icon svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.wp-art { position: absolute; top: 0; right: 0; bottom: 0; width: 148px; pointer-events: none; }
+.wp .wp-art > .wh-pic { position: absolute; top: calc(50% - 47px + var(--py) * 1.04px); left: calc(90px - var(--pv) * 1.04px + var(--px) * 1.04px); width: calc(var(--pw) * 1.04px); max-width: none; }
+.wp .wh-ticket { position: absolute; right: 6px; bottom: 4px; display: grid; place-items: center; height: 53px; color: #FFD51E; filter: drop-shadow(0 2px 2px rgb(32 34 39 / .14)); transform: rotate(-6deg); }
+.wp .wh-ticket[data-tone="late"] { color: #D2362A; }
+.wp .wh-ticket[data-tone="today"] { color: #345BDD; }
+.wp .wh-ticket[data-tone="done"] { color: #1C8450; }
+.wp .wh-ticket > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wp .wh-ticket > span { position: relative; display: grid; justify-items: center; color: #202227; font-size: .625rem; line-height: 1.14; letter-spacing: -.035em; word-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+.wp .wh-ticket:is([data-tone="late"], [data-tone="today"], [data-tone="done"]) > span { color: #FFFFFF; }
+.wp .wh-ticket b { font-weight: 850; }
+/* Bàn phím đang mở hoặc máy thấp: đầu bảng chỉ còn tên và hình nhỏ, nhường chỗ cho ô đang nhập. */
+.iphone-shell .wp.wb-panel[data-short][data-scroll-body] > header { min-height: 62px; padding-block: 10px; }
+.iphone-shell .wp.wb-panel[data-short] > header:has(.wp-art) { padding-right: 112px; }
+.iphone-shell .wp.wb-panel[data-short] > header h3 { font-size: 1.1875rem; }
+.wp[data-short] > header p, .wp[data-short] .wh-ticket { display: none; }
+.wp[data-short] .wp-art { width: 112px; }
+.wp[data-short] .wp-art > .wh-pic { top: calc(50% - 26px + var(--py) * .58px); left: calc(52px - var(--pv) * .58px + var(--px) * .58px); width: calc(var(--pw) * .58px); }
+
+/* Thân và chân bảng. */
+.iphone-shell .wp.wb-panel > .life-editor-scroll-body { flex: 1 1 auto; min-width: 0; min-height: 0; padding: 18px 16px 20px; overflow: hidden auto; overscroll-behavior: contain; scroll-padding-block: 18px; outline: none; background: var(--wp-paper); }
+.wp-form { display: grid; gap: 17px; min-width: 0; }
+.wp-form > * { min-width: 0; }
+.iphone-shell .wp.wb-panel > .life-editor-footer { flex: none; display: grid; gap: 10px; max-height: 42svh; padding: 12px 16px 16px; border-top: 1px solid var(--wp-line); background: var(--wp-paper); }
+.wp-actions { display: flex; gap: 10px; }
+.iphone-shell .wp.wb-panel :is(.life-primary, .life-secondary) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 50px; margin: 0; padding: 10px 16px; border: 0; border-radius: 17px; box-shadow: none; font-size: 1rem !important; font-weight: 720; line-height: 1.25; letter-spacing: -.02em; text-align: center; text-decoration: none; }
+.iphone-shell .wp.wb-panel .life-primary { background: var(--wp-blue); color: var(--wp-on-blue); }
+.iphone-shell .wp.wb-panel .life-secondary { background: var(--wp-fill); color: var(--wp-ink); }
+.iphone-shell .wp.wb-panel .life-primary:disabled { opacity: 1; background: var(--wp-fill-2); color: var(--wp-hint); cursor: not-allowed; }
+.iphone-shell .wp.wb-panel .life-secondary:disabled { opacity: .5; }
+.wp-actions > .life-primary { flex: 1.35 1 0; }
+.wp-actions > .life-secondary { flex: 1 1 0; }
+.iphone-shell .wp.wb-panel .wp-trash { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 17px; background: var(--wp-red-soft); color: var(--wp-red); }
+.iphone-shell .wp.wb-panel .wp-error { display: flex; align-items: flex-start; gap: 7px; padding: 10px 12px; border-radius: 14px; background: var(--wp-red-soft); color: var(--wp-red); font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.wp-error > svg { flex: none; margin-top: 2px; }
+
+/* Nhóm nhập. */
+.wp-group { display: grid; gap: 9px; min-width: 0; }
+.iphone-shell .wp.wb-panel .wp-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; font-size: .9375rem; font-weight: 680; line-height: 1.35; letter-spacing: -.02em; color: var(--wp-ink); }
+.wp-label em { margin-left: 6px; font-size: .8125rem; font-style: normal; font-weight: 500; color: var(--wp-hint); }
+.wp-label small { flex: 0 1 auto; font-size: .84375rem; font-weight: 550; letter-spacing: -.015em; color: var(--wp-soft); text-align: right; }
+.wp-label small[data-tone="late"] { color: var(--wp-red); }
+.iphone-shell .wp.wb-panel .wp-hint { margin-top: -2px; font-size: .84375rem; line-height: 1.45; letter-spacing: -.01em; color: var(--wp-hint); }
+.wp [data-over] .wp-hint { color: var(--wp-red); font-weight: 600; }
+/* Ô nhập một dòng: nền xám ấm, chữ 17px để iPhone không tự phóng to màn hình khi chạm vào. */
+.iphone-shell .wp.wb-panel :is(input:not([type="checkbox"], [type="radio"], [type="date"]), select, textarea) { display: block; width: 100%; min-width: 0; min-height: 50px; margin: 0; padding: 12px 14px; border: 0; border-radius: 15px; background: var(--wp-fill); box-shadow: none; color: var(--wp-ink); font: inherit; font-size: 1.0625rem; font-weight: 580; line-height: 1.4; letter-spacing: -.015em; outline: none; appearance: none; -webkit-appearance: none; }
+.iphone-shell .wp.wb-panel textarea { min-height: 84px; max-height: 240px; resize: none; }
+.iphone-shell .wp.wb-panel :is(input, textarea)::placeholder { color: var(--wp-hint); font-weight: 450; opacity: 1; }
+.iphone-shell .wp.wb-panel :is(input:not([type="checkbox"], [type="radio"], [type="date"]), select, textarea):is(:focus, :focus-visible) { outline: none; box-shadow: inset 0 0 0 2px var(--wp-blue); background: var(--wp-paper); }
+.iphone-shell .wp.wb-panel :is(input, select, textarea):disabled { opacity: .6; }
+.wp-box { position: relative; display: block; min-width: 0; }
+.wp-box > i { position: absolute; top: 0; right: 14px; bottom: 0; display: grid; place-items: center; font-style: normal; font-weight: 650; color: var(--wp-soft); pointer-events: none; }
+.iphone-shell .wp.wb-panel .wp-box > input:not(:last-child) { padding-right: 40px; font-variant-numeric: tabular-nums; }
+.wp-box[data-select]::after { content: ""; position: absolute; top: 50%; right: 17px; width: 9px; height: 9px; margin-top: -7px; border: solid var(--wp-soft); border-width: 0 2px 2px 0; border-radius: 1px; transform: rotate(45deg); pointer-events: none; }
+.iphone-shell .wp.wb-panel .wp-box[data-select] > select { padding-right: 38px; text-overflow: ellipsis; }
+/* Ô chọn có hình bên trái. */
+.wp .wp-box[data-art] > .wh-pic { position: absolute; top: 9px; left: 10px; width: 33px; height: 32px; }
+.iphone-shell .wp.wb-panel .wp-box[data-art] > select { padding-left: 52px; }
+
+/* Ô tiền chính: số to như ở thẻ số dư, nền riêng, dưới có hàng cộng nhanh. */
+.iphone-shell .wp.wb-panel .wp-money { gap: 4px; padding: 13px 14px 13px; border-radius: 22px; background: var(--wp-fill); }
+.wp-money:focus-within { box-shadow: inset 0 0 0 2px var(--wp-blue); }
+.wp-money[data-over] { box-shadow: inset 0 0 0 2px var(--wp-red); }
+.wp-number { position: relative; display: flex; align-items: baseline; gap: 5px; min-height: 50px; padding-right: 36px; font-size: 2.25rem; font-weight: 820; line-height: 50px; letter-spacing: -.055em; font-variant-numeric: tabular-nums; cursor: text; }
+.wp-number[data-size="m"] { font-size: 2rem; }
+.wp-number[data-size="s"] { font-size: 1.625rem; }
+.wp-number > b { font-size: .56em; font-weight: 700; letter-spacing: 0; color: var(--wp-soft); pointer-events: none; }
+.wp-fit { position: relative; display: inline-block; min-width: .7em; max-width: 100%; }
+.wp-fit > i { font-style: normal; white-space: pre; visibility: hidden; }
+.iphone-shell .wp.wb-panel .wp-fit > input { position: absolute; inset: 0 -.35em 0 0; width: calc(100% + .35em); max-width: none; height: 100%; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; letter-spacing: inherit; font-variant-numeric: inherit; }
+.iphone-shell .wp.wb-panel .wp-fit > input:is(:focus, :focus-visible) { background: none; box-shadow: none; }
+.iphone-shell .wp.wb-panel .wp-fit > input::placeholder { font-weight: inherit; color: #A9A5AE; }
+.iphone-shell .wp.wb-panel .wp-money[data-income] .wp-fit > input { color: var(--wp-good); }
+.iphone-shell .wp.wb-panel .wp-clear { position: absolute; top: 50%; right: 0; display: grid; place-items: center; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--wp-fill-2); color: var(--wp-soft); }
+.wp-clear::after { content: ""; position: absolute; inset: -9px; }
+.wp-clear svg { stroke-width: 2.8; }
+.wp-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+.iphone-shell .wp.wb-panel .wp-steps > button { position: relative; height: 36px; padding: 0 2px; border-radius: 12px; background: var(--wp-key); font-size: .875rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.wp-steps > button::after { content: ""; position: absolute; inset: -4px -3px; }
+.iphone-shell .wp.wb-panel .wp-steps > button:disabled { opacity: 1; color: var(--wp-hint); background: none; box-shadow: inset 0 0 0 1.5px var(--wp-fill-2); cursor: default; }
+.iphone-shell .wp.wb-panel .wp-money > .wp-hint { margin-top: 7px; }
+
+/* Dải bảy ngày và ô mở lịch của máy. */
+.wp-days { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.iphone-shell .wp.wb-panel .wp-days > :is(button, label) { position: relative; display: grid; align-content: center; justify-items: center; gap: 1px; height: 56px; margin: 0; padding: 0; border-radius: 15px; background: var(--wp-fill); font-size: .75rem; font-weight: 580; line-height: 1.3; letter-spacing: -.02em; color: var(--wp-soft); text-align: center; cursor: pointer; }
+.wp-days b { font-size: 1.0625rem; font-weight: 750; line-height: 1.3; letter-spacing: -.04em; color: var(--wp-ink); }
+.wp-days label b { font-size: .875rem; line-height: 1.6; white-space: nowrap; }
+.wp-days label > svg { margin: 2px 0 1px; color: var(--wp-blue-ink); }
+.iphone-shell .wp.wb-panel .wp-days > :is(button[aria-pressed="true"], label[data-on]) { background: var(--wp-blue); color: #FFFFFF; }
+.wp-days > :is(button[aria-pressed="true"], label[data-on]) b { color: #FFFFFF; }
+.iphone-shell .wp.wb-panel .wp-days > button:disabled { opacity: .4; cursor: default; }
+.wp-days > button[data-mark]::after { content: ""; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.iphone-shell .wp.wb-panel .wp-days input[type="date"] { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 15px; background: none; opacity: 0; font-size: 1rem; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.wp-days label:has(input:focus-visible) { outline: 2.5px solid var(--wp-blue-ink); outline-offset: 2px; }
+
+/* Vài mốc có tên thay cho bảy ngày: đủ một hàng cùng ô mở lịch; máy hẹp hoặc chữ lớn thì xếp hai cột cho khỏi lẻ ô. */
+.wp-days[data-named] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wp-days[data-named="2"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wp-days[data-named="1"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.iphone-shell .wp.wb-panel .wp-days[data-named] > :is(button, label) { height: auto; min-height: 58px; padding: 5px 3px; font-size: .8125rem; letter-spacing: -.035em; }
+.wp-days[data-named] label b { font-size: 1.0625rem; line-height: 1.3; }
+/* Lựa chọn. */
+.wp-segment { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; padding: 4px; border-radius: 17px; background: var(--wp-fill); }
+.iphone-shell .wp.wb-panel .wp-segment > button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 5px 6px; border-radius: 14px; background: none; font-size: .9375rem; font-weight: 640; line-height: 1.2; letter-spacing: -.025em; color: var(--wp-soft); text-align: center; }
+.iphone-shell .wp.wb-panel .wp-segment > button[aria-pressed="true"] { background: var(--wp-key); color: var(--wp-ink); font-weight: 730; box-shadow: 0 1px 4px rgb(32 34 39 / .13); }
+.wp-segment small { display: block; font-size: .78125rem; font-weight: 500; letter-spacing: -.02em; color: var(--wp-soft); }
+.wp-segment > button > svg { flex: none; color: var(--wp-hint); }
+.wp-segment > button[aria-pressed="true"] > svg { color: var(--wp-blue-ink); }
+.wp-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.iphone-shell .wp.wb-panel .wp-chips > button { display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 6px 14px; border-radius: 21px; background: var(--wp-fill); font-size: .9375rem; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; text-align: left; }
+.iphone-shell .wp.wb-panel .wp-chips > button[aria-pressed="true"] { background: var(--wp-blue); color: var(--wp-on-blue); font-weight: 700; }
+.wp-chips small { display: block; font-size: .8125rem; font-weight: 500; opacity: .85; }
+.iphone-shell .wp.wb-panel .wp-chips > button:has(small) { padding-block: 8px; border-radius: 18px; }
+.wp .wp-chips .wh-pic { width: 26px; height: 24px; margin-left: -5px; }
+.wp .wp-chips > button:has(small) .wh-pic { width: 34px; height: 33px; margin-left: -6px; }
+.wp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.iphone-shell .wp.wb-panel .wp-grid > button { position: relative; display: flex; align-items: center; gap: 7px; min-height: 54px; padding: 6px 6px 6px 8px; border-radius: 16px; background: var(--wp-fill); font-size: .875rem; font-weight: 600; line-height: 1.25; letter-spacing: -.03em; text-align: left; }
+.wp .wp-grid .wh-pic { flex: none; width: 33px; height: 32px; }
+.iphone-shell .wp.wb-panel .wp-grid > button[aria-pressed="true"] { background: var(--wp-tone, var(--wp-blue-soft)); box-shadow: inset 0 0 0 2px var(--wp-blue); font-weight: 720; }
+.wp-grid small { display: block; font-size: .78125rem; font-weight: 500; color: var(--wp-soft); }
+.wp-grid[data-count="2"], .wp-grid[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Hàng gợi ý trượt ngang sát mép bảng; ô cuối luôn lộ một phần để biết còn nữa. */
+.wp-ideas { display: flex; gap: 7px; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 16px; scrollbar-width: none; }
+.wp-ideas::-webkit-scrollbar { display: none; }
+.iphone-shell .wp.wb-panel .wp-ideas > button { flex: none; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 5px 13px 5px 8px; border-radius: 15px; background: var(--wp-paper); box-shadow: inset 0 0 0 1.5px var(--wp-fill-2); font-size: .9375rem; font-weight: 600; line-height: 1.2; letter-spacing: -.025em; text-align: left; white-space: nowrap; }
+.wp-ideas b { display: block; font-size: .8125rem; font-weight: 700; letter-spacing: -.03em; color: var(--wp-soft); }
+.wp .wp-ideas .wh-pic { flex: none; width: 30px; height: 29px; }
+.iphone-shell .wp.wb-panel .wp-ideas > button[aria-pressed="true"] { background: var(--wp-blue-soft); box-shadow: inset 0 0 0 2px var(--wp-blue); }
+.wp-group > .wp-ideas { margin-top: 1px; }
+
+/* Công tắc, lời nhắc, con số cần thấy, phần gập lại. */
+.iphone-shell .wp.wb-panel .wp-switch { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; margin: 0; padding: 10px 14px; border-radius: 18px; background: var(--wp-fill); cursor: pointer; }
+.wp-switch > span { flex: 1; min-width: 0; }
+.wp-switch b { display: block; font-size: .96875rem; font-weight: 680; line-height: 1.35; letter-spacing: -.02em; }
+.wp-switch small { display: block; margin-top: 1px; font-size: .84375rem; font-weight: 480; line-height: 1.4; letter-spacing: -.01em; color: var(--wp-soft); }
+.iphone-shell .wp.wb-panel .wp-switch > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wp-switch > i { flex: none; position: relative; width: 50px; height: 30px; border-radius: 15px; background: var(--wp-off); transition: background .18s ease; }
+.wp-switch > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 4px rgb(0 0 0 / .25); transition: transform .18s ease; }
+.wp-switch > input:checked + i { background: var(--wp-blue); }
+.wp-switch > input:checked + i::after { transform: translateX(20px); }
+.wp-switch:has(input:focus-visible) { outline: 2.5px solid var(--wp-blue-ink); outline-offset: 2px; }
+.iphone-shell .wp.wb-panel .wp-note { display: flex; align-items: flex-start; gap: 8px; font-size: .875rem; line-height: 1.5; letter-spacing: -.01em; color: var(--wp-soft); overflow-wrap: anywhere; }
+.wp-note > svg { flex: none; margin-top: 3px; color: var(--wp-hint); }
+.iphone-shell .wp.wb-panel .wp-note[data-tone] { padding: 11px 13px; border-radius: 16px; font-weight: 560; }
+.iphone-shell .wp.wb-panel .wp-note[data-tone="good"] { background: var(--wp-good-soft); color: var(--wp-good); }
+.iphone-shell .wp.wb-panel .wp-note[data-tone="warn"] { background: var(--wp-red-soft); color: var(--wp-red); }
+.wp-note[data-tone] > svg { color: inherit; }
+.wp-facts { display: grid; gap: 9px; padding: 13px 14px !important; border-radius: 18px; background: var(--wp-fill); }
+.wp-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: .9375rem; line-height: 1.4; letter-spacing: -.015em; }
+.wp-facts dt { color: var(--wp-soft); }
+.wp-facts dd { flex: none; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.wp-facts [data-tone="good"] dd { color: var(--wp-good); }
+.wp-facts [data-tone="bad"] dd { color: var(--wp-red); }
+/* Số này tính gì, không tính gì. */
+.wp-split { display: grid; gap: 7px; list-style: none; }
+.wp-split > li { display: flex; align-items: flex-start; gap: 8px; font-size: .90625rem; line-height: 1.45; letter-spacing: -.015em; color: var(--wp-soft); }
+.wp-split > li > svg { flex: none; margin-top: 2px; color: #1C8450; }
+.wp-split > li[data-off] > svg { color: var(--wp-hint); }
+.wp-split b { font-weight: 700; color: var(--wp-ink); }
+.wp-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 2px; list-style: none; font-size: .9375rem; font-weight: 680; letter-spacing: -.02em; color: var(--wp-blue-ink); cursor: pointer; }
+.wp-more > summary::-webkit-details-marker { display: none; }
+.wp-more > summary::after { content: ""; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .18s ease; }
+.wp-more[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.wp-more > div { display: grid; gap: 18px; padding: 8px 0 2px; }
+.wp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wp-two[data-wide="first"] { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+/* Các lần đã ghi. */
+.wp-list { display: grid; list-style: none; border-radius: 18px; background: var(--wp-fill); }
+.wp-list > li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 6px 7px 14px; }
+.wp-list > li + li { background: linear-gradient(var(--wp-fill-2), var(--wp-fill-2)) 14px 0 / calc(100% - 28px) 1px no-repeat; }
+.wp-list > li:has(> .wp-row-art) { min-height: 60px; padding-left: 8px; }
+.wp-list > li + li:has(> .wp-row-art) { background-position: 64px 0; background-size: calc(100% - 78px) 1px; }
+.wp-list > li > span:not(.wp-row-art) { flex: 1; min-width: 0; font-size: .9375rem; line-height: 1.35; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.wp-list b { font-weight: 650; }
+.wp-list small { display: block; font-size: .84375rem; color: var(--wp-soft); }
+.wp-list strong { flex: none; padding-right: 8px; font-size: .9375rem; font-weight: 740; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.iphone-shell .wp.wb-panel .wp-list button { flex: none; min-height: 40px; padding: 0 12px; border-radius: 13px; background: none; font-size: .9375rem; font-weight: 680; color: var(--wp-red); }
+.iphone-shell .wp.wb-panel .wp-list button[data-calm] { color: var(--wp-blue-ink); }
+
+/* Máy hẹp (iPhone SE đời đầu, chế độ Thu phóng màn hình) và cỡ chữ Lớn, Rất lớn: ô chọn ngày xếp hai hàng, ô có hình đặt hình lên trên chữ,
+   số tiền và nút cộng nhanh thu nhỏ vừa đủ để không cắt chữ nào. */
+@media (max-width: 359px) {
+  .wp-days:not([data-named]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wp-days[data-named="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .iphone-shell .wp.wb-panel .wp-grid:not([data-count="2"], [data-count="4"]) > button { flex-direction: column; justify-content: center; gap: 4px; min-height: 76px; padding: 7px 4px; text-align: center; }
+  .wp-steps { gap: 5px; }
+  .iphone-shell .wp.wb-panel .wp-steps > button { font-size: .8125rem; letter-spacing: -.05em; }
+  .wp-number { font-size: 1.875rem; }
+  .wp-number[data-size="m"] { font-size: 1.625rem; }
+  .wp-number[data-size="s"] { font-size: 1.375rem; }
+}
+html:is([data-text-size="large"], [data-text-size="xlarge"]) .wp-days:not([data-named]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html:is([data-text-size="large"], [data-text-size="xlarge"]) .wp-days[data-named="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html:is([data-text-size="large"], [data-text-size="xlarge"]) .iphone-shell .wp.wb-panel .wp-grid:not([data-count="2"], [data-count="4"]) > button { flex-direction: column; justify-content: center; gap: 4px; min-height: 76px; padding: 7px 4px; text-align: center; }
+@media (max-width: 400px) {
+  html[data-text-size="xlarge"] .iphone-shell .wp.wb-panel .wp-pages > button { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px 10px; }
+  html[data-text-size="xlarge"] .iphone-shell .wp.wb-panel .wp-steps > button { font-size: .8125rem; letter-spacing: -.05em; }
+  html[data-text-size="xlarge"] .wp-number { font-size: 2rem; }
+  html[data-text-size="xlarge"] .wp-number[data-size="m"] { font-size: 1.75rem; }
+  html[data-text-size="xlarge"] .wp-number[data-size="s"] { font-size: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-motion="true"])) .wp :is(.wp-steps, .wp-days, .wp-chips, .wp-grid, .wp-ideas) > button { transition: transform .16s ease; }
+  :where(html:not([data-reduce-motion="true"])) .wp :is(.wp-steps, .wp-days, .wp-chips, .wp-grid, .wp-ideas) > button:active { transform: scale(.96); }
+}
+@media (prefers-reduced-motion: reduce) { .wp-switch > i, .wp-switch > i::after, .wp-more > summary::after { transition: none; } }
+
+/* Bảng tìm kiếm, chuyển trang, sổ tay (components/wallet-browse-panels.tsx). */
+.wp-browse .wallet-photo-art { display: block; object-fit: contain; pointer-events: none; }
+.wp .wp-art[data-photo] > img { position: absolute; top: calc(50% - 45px); left: 4px; width: 90px; height: 90px; }
+.wp[data-short] .wp-art[data-photo] > img { top: calc(50% - 25px); left: 4px; width: 50px; height: 50px; }
+.wp-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.iphone-shell .wp.wb-panel .wp-pages > button { display: flex; align-items: center; gap: 8px; min-height: 66px; padding: 7px 8px 7px 7px; border-radius: 18px; background: var(--wp-fill); text-align: left; }
+.wp-pages .wallet-photo-art { flex: none; width: 48px; height: 48px; }
+.wp-pages b { display: block; text-wrap: balance; font-size: .9375rem; font-weight: 700; line-height: 1.25; letter-spacing: -.035em; }
+.wp-pages small { display: block; margin-top: 1px; font-size: .8125rem; font-weight: 480; line-height: 1.3; letter-spacing: -.02em; color: var(--wp-soft); overflow-wrap: anywhere; }
+.iphone-shell .wp.wb-panel .wp-pages > button[aria-current] { background: var(--wp-blue-soft); box-shadow: inset 0 0 0 2px var(--wp-blue); }
+.wp-pages > button[aria-current] small { font-weight: 650; color: var(--wp-blue-ink); }
+/* Bảng tìm kiếm cao cố định để không nhảy lên xuống theo số kết quả khi đang gõ; ô tìm nằm yên ở đầu bảng khi cuộn. */
+.iphone-shell .wp.wb-panel.wp-finder { height: 100%; }
+.iphone-shell .wp.wb-panel .wp-find { position: sticky; top: -18px; z-index: 2; display: flex; align-items: center; gap: 9px; min-height: 52px; margin: -18px -16px -4px; padding: 16px 32px 12px; background: var(--wp-paper); color: var(--wp-soft); }
+.wp-find::before { content: ""; position: absolute; inset: 14px 16px 10px; border-radius: 17px; background: var(--wp-fill); pointer-events: none; }
+.wp-find:focus-within::before { box-shadow: inset 0 0 0 2px var(--wp-blue); background: var(--wp-paper); }
+.wp-find > * { position: relative; }
+.wp-find > svg { flex: none; }
+.iphone-shell .wp.wb-panel .wp-find > input:is(input, :focus, :focus-visible) { flex: 1; min-height: 50px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.iphone-shell .wp.wb-panel .wp-find > button { flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-right: -4px; border-radius: 50%; background: var(--wp-fill-2); color: var(--wp-soft); }
+.wp-find > button::after { content: ""; position: absolute; inset: -9px; }
+.wp-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; }
+.iphone-shell .wp.wb-panel .wp-quick > button { display: grid; justify-items: center; align-content: start; gap: 5px; border-radius: 16px; background: none; font-size: .8125rem; font-weight: 600; line-height: 1.25; letter-spacing: -.025em; text-align: center; }
+.wp-quick span { text-wrap: balance; }
+.wp-quick .wallet-photo-art { width: 60px; height: 60px; padding: 4px; border-radius: 19px; background: var(--wp-fill); }
+.wp-rows { display: grid; list-style: none; border-radius: 20px; background: var(--wp-fill); }
+.iphone-shell .wp.wb-panel .wp-rows > li > button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 64px; padding: 8px 14px 8px 9px; border-radius: 20px; background: none; text-align: left; }
+.wp-rows > li + li { background: linear-gradient(var(--wp-fill-2), var(--wp-fill-2)) 66px 0 / calc(100% - 80px) 1px no-repeat; }
+.wp-row-art { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--wp-paper); }
+.wp-row-art > .wh-pic { width: 36px; height: 35px; }
+.wp-row-art > .wallet-photo-art { width: 42px; height: 42px; }
+.wp-rows button > span:not(.wp-row-art) { flex: 1; min-width: 0; }
+.wp-rows b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: .96875rem; font-weight: 680; line-height: 1.3; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.wp-rows small { display: block; margin-top: 1px; font-size: .84375rem; line-height: 1.35; letter-spacing: -.015em; color: var(--wp-soft); }
+.wp-rows small[data-tone="late"] { color: var(--wp-red); }
+.wp-rows strong { flex: none; font-size: .9375rem; font-weight: 740; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.wp-rows strong[data-tone="in"] { color: var(--wp-good); }
+.wp-rows button > svg { flex: none; color: var(--wp-hint); }
+.wp-none { display: grid; justify-items: center; gap: 6px; padding: 18px 8px 6px; text-align: center; }
+.wp-none > .wh-pic { width: 96px; margin-bottom: 4px; }
+.wp-none > b { font-size: 1.0625rem; font-weight: 740; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.iphone-shell .wp.wb-panel .wp-none > p { max-width: 30ch; margin-bottom: 8px; font-size: .9375rem; line-height: 1.5; color: var(--wp-soft); }
+/* Các bước nối nhau bằng một đường dọc để thấy thứ tự. */
+.wp-ol { display: grid; list-style: none; counter-reset: buoc; }
+.wp-ol > li { position: relative; counter-increment: buoc; padding: 0 0 18px 44px; }
+.wp-ol > li:last-child { padding-bottom: 0; }
+.wp-ol > li::before { content: counter(buoc); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--wp-blue); color: #FFFFFF; font-size: .9375rem; font-weight: 760; }
+.wp-ol > li:not(:last-child)::after { content: ""; position: absolute; top: 34px; bottom: 4px; left: 14px; width: 2px; border-radius: 1px; background: var(--wp-fill-2); }
+.iphone-shell .wp.wb-panel .wp-ol > li > p { padding-top: 3px; font-size: 1rem; line-height: 1.55; letter-spacing: -.015em; text-wrap: pretty; }
+.wp-ticks { display: grid; gap: 7px; list-style: none; }
+.iphone-shell .wp.wb-panel .wp-ticks button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 50px; padding: 9px 13px; border-radius: 16px; background: var(--wp-fill); font-size: .96875rem; font-weight: 560; line-height: 1.35; letter-spacing: -.02em; text-align: left; }
+.wp-ticks i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--wp-paper); box-shadow: inset 0 0 0 2px var(--wp-off); color: transparent; }
+.wp-ticks svg { stroke-width: 3.2; }
+.iphone-shell .wp.wb-panel .wp-ticks button[aria-pressed="true"] { background: var(--wp-good-soft); color: var(--wp-good); }
+.wp-ticks button[aria-pressed="true"] i { background: #1C8450; box-shadow: none; color: #FFFFFF; }
+.iphone-shell .wp.wb-panel .wp-link { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; font-size: .9375rem; font-weight: 620; letter-spacing: -.02em; color: var(--wp-blue-ink); text-underline-offset: 3px; }
+
+/* Kế hoạch theo kỳ (components/wallet-budget-workspace.tsx): bốn bước, thẻ hũ, danh sách hũ. */
+.iphone-shell .wp.wb-panel .wb-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: -4px 0 -9px; padding: 0; border: 0; }
+.iphone-shell .wp.wb-panel .wb-steps > button { display: grid; align-content: start; justify-items: start; gap: 6px; min-height: 44px; padding: 4px 0 0; border-radius: 6px; background: none; font-size: .8125rem; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; color: var(--wp-hint); text-align: left; }
+.wp .wb-steps > button::before { content: ""; width: 100%; height: 6px; border-radius: 3px; background: var(--wp-fill-2); }
+.wp .wb-steps > button:has(~ button[aria-current="step"])::before, .wp .wb-steps > button[aria-current="step"]::before { background: var(--wp-blue); }
+.iphone-shell .wp.wb-panel .wb-steps > button[aria-current="step"] { font-weight: 730; color: var(--wp-ink); }
+.iphone-shell .wp.wb-panel .wb-steps > button > span { display: none; }
+.iphone-shell .wp.wb-panel .wb-steps small { font-size: inherit; color: inherit; }
+.iphone-shell .wp.wb-panel .wp-back { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 17px; background: var(--wp-fill); }
+/* Thẻ một hũ: nền xám ấm nên ô nhập bên trong đổi sang trắng để vẫn thấy là ô nhập. */
+.iphone-shell .wp.wb-panel .wp-jar { display: grid; gap: 10px; padding: 12px; border-radius: 22px; background: var(--wp-fill); }
+.iphone-shell .wp.wb-panel .wp-jar > header { display: flex; align-items: center; gap: 10px; }
+.wp-jar > header > .wh-pic { flex: none; width: 40px; height: 40px; }
+.wp-jar > header > b { flex: 1; min-width: 0; font-size: 1rem; font-weight: 720; line-height: 1.3; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.wp-jar > header small { display: block; font-size: .84375rem; font-weight: 500; letter-spacing: -.015em; color: var(--wp-soft); }
+.wp .wb-jar.is-small { flex: none; width: 40px; height: 45px; filter: none; }
+.wp .wp-art[data-photo] > .wb-jar { position: absolute; top: calc(50% - 46px); left: 8px; width: 82px; height: 92px; }
+.wp[data-short] .wp-art[data-photo] > .wb-jar { top: calc(50% - 24px); left: 8px; width: 43px; height: 48px; }
+.iphone-shell .wp.wb-panel .wp-jar :is(input, select):not([type="checkbox"], [type="date"]) { background: var(--wp-key); }
+.iphone-shell .wp.wb-panel .wp-jar > header > input { flex: 1; min-height: 44px; padding: 8px 12px; border-radius: 13px; font-weight: 700; }
+.iphone-shell .wp.wb-panel .wp-jar > header > button { flex: none; display: grid; place-items: center; width: 36px; height: 44px; border-radius: 12px; background: none; color: var(--wp-soft); }
+.iphone-shell .wp.wb-panel .wp-jar > header > button:disabled { opacity: .3; }
+.iphone-shell .wp.wb-panel .wp-jar .wp-chips > button:not([aria-pressed="true"]) { background: var(--wp-key); }
+.wp-jars { display: grid; list-style: none; border-radius: 20px; background: var(--wp-fill); }
+.wp-jars > li { display: flex; align-items: center; gap: 11px; min-height: 60px; padding: 7px 14px 7px 12px; }
+.wp-jars > li + li { background: linear-gradient(var(--wp-fill-2), var(--wp-fill-2)) 63px 0 / calc(100% - 77px) 1px no-repeat; }
+.wp-jars > li > .wh-pic { flex: none; width: 40px; height: 40px; }
+.wp-jars > li > span:not(.wb-jar) { flex: 1; min-width: 0; font-size: .96875rem; font-weight: 640; line-height: 1.3; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.wp-jars small { display: block; font-size: .84375rem; font-weight: 500; color: var(--wp-soft); }
+.wp-jars > li > b { flex: none; font-size: .9375rem; font-weight: 740; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.wp-jars > li[data-changed] > b { color: var(--wp-blue-ink); }
+.wp-meter { height: 14px; border-radius: 7px; background: var(--wp-fill-2); overflow: hidden; }
+.wp-meter > i { display: block; height: 100%; min-width: 14px; border-radius: 7px; background: var(--wp-blue); }
+.wp-meter > i[data-over] { background: #D2362A; }
+.wp-meter > i[data-none] { display: none; }
+/* Bản tài liệu, phần so hai bản, lời báo lỗi có kèm lối xử lý. */
+.iphone-shell .wp.wb-panel .wp-paper { margin: 0; padding: 14px 15px; border-radius: 18px; background: var(--wp-fill); font: inherit; font-size: .9375rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wp-note > div { display: grid; gap: 8px; min-width: 0; }
+.wp .wb-conflict-comparison { display: grid; gap: 8px; margin: 2px 0; }
+.iphone-shell .wp.wb-panel .wb-conflict-comparison > section { padding: 11px 12px; border: 0; border-radius: 14px; background: var(--wp-paper); color: var(--wp-ink); }
+.iphone-shell .wp.wb-panel .wb-conflict-comparison :is(h4, p) { font-size: .875rem; }
+.iphone-shell .wp.wb-panel .wb-conflict-comparison h4 { font-weight: 720; letter-spacing: -.02em; }
+.iphone-shell .wp.wb-panel .wp-note[data-tone] .wp-chips > button { background: var(--wp-paper); color: var(--wp-ink); }
+.iphone-shell .wp.wb-panel .wb-message { margin: 0; padding: 11px 13px; border: 0; border-radius: 15px; background: var(--wp-red-soft); color: var(--wp-red); font-size: .90625rem; line-height: 1.45; }
+.iphone-shell .wp.wb-panel .wb-message .wb-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
+.iphone-shell .wp.wb-panel :is(.wb-message .wb-link, .wp-error button) { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; background: none; color: inherit; font-size: .875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.wp-error > span { display: grid; gap: 4px; }
+/* Các mảnh có sẵn đặt trong bảng: liên kết nguồn, bản để sao chép, tài liệu của kỳ. */
+.iphone-shell .wp.wb-panel :is(.wb-source-review, .wb-period-files) { gap: 11px; margin: 0; padding: 14px; border: 0; border-radius: 20px; background: var(--wp-fill); }
+.iphone-shell .wp.wb-panel :is(.wb-source-review, .wb-period-files) .life-secondary { background: var(--wp-key); }
+.iphone-shell .wp.wb-panel .wb-period-files textarea { background: var(--wp-key); }
+.iphone-shell .wp.wb-panel .life-details { margin: 0; padding: 0; border: 0; }
+.iphone-shell .wp.wb-panel .life-details > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0; padding: 10px 2px; list-style: none; font-size: .9375rem; font-weight: 680; letter-spacing: -.02em; color: var(--wp-blue-ink); }
+.wp .life-details > summary::-webkit-details-marker { display: none; }
+.wp .life-details > summary::after { content: ""; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.wp .life-details[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.iphone-shell .wp.wb-panel .life-details .life-actions { display: flex; gap: 10px; margin: 10px 0 0; }
+.iphone-shell .wp.wb-panel .life-details .life-actions > button { flex: 1; }
+.iphone-shell .wp.wb-panel .everyday-export-preview { margin: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--wp-fill); font-size: .875rem; line-height: 1.6; }
+.iphone-shell .wp.wb-panel .wage-note { margin: 0; }
+.iphone-shell .wp.wb-panel .wb-period-files h4 { margin: 0; font-size: .96875rem; font-weight: 700; line-height: 1.35; letter-spacing: -.025em; }
+.iphone-shell .wp.wb-panel .wb-period-files h4:not(:first-child) { margin-top: 8px; }
+.wp .wb-period-files h4 > svg { flex: none; color: var(--wp-soft); }
+.iphone-shell .wp.wb-panel .wb-field { display: grid; gap: 7px; margin: 0; font-size: .875rem; font-weight: 600; letter-spacing: -.015em; color: var(--wp-soft); }
+.iphone-shell .wp.wb-panel .wb-period-files .wb-actions { display: grid; gap: 8px; margin: 0; }
+.iphone-shell .wp.wb-panel .cs-save-button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; padding: 10px 16px; border-radius: 17px; background: var(--wp-fill); color: var(--wp-ink); font-size: 1rem; font-weight: 720; letter-spacing: -.02em; }

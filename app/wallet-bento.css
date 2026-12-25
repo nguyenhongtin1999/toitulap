@@ -46,9 +46,6 @@
 .wallet-genz.bento .wb-eye { position: relative; z-index: 1; display: grid; flex: none; place-items: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 1px solid var(--bt-line); border-radius: 50%; background: var(--bt-surface-2); color: var(--bt-muted); cursor: pointer; }
 .wallet-genz.bento .wb-eye[aria-pressed="true"] { background: var(--bt-ink); border-color: var(--bt-ink); color: var(--bt-surface); }
 .wallet-genz.bento .wb-eye:focus-visible { outline: 2px solid var(--bt-ink); outline-offset: 2px; }
-.wallet-os-switcher > .wallet-switcher-note { grid-column: 1 / -1; margin: 0 0 2px; color: var(--bt-muted, inherit); font-size: .875rem; line-height: 1.55; }
-.wallet-os-switcher > button[aria-current="page"] { border-color: var(--bt-ink, currentColor); }
-.wallet-switcher-preview:empty { display: none; }
 /* Ô tìm kiếm trong Ví: kính lúp và ô nhập cùng một dòng; viền đổi màu thay cho viền focus vuông. */
 :is(.life-app, .life-editor) label.wallet-os-search { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0 14px; font-weight: 400; }
 :is(.life-app, .life-editor) label.wallet-os-search input { flex: 1; min-height: 48px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }

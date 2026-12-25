@@ -5405,8 +5405,8 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   justify-content: center;
   padding: max(18px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));
   background: rgba(10,12,18,.28);
-  backdrop-filter: blur(14px) saturate(.92);
   -webkit-backdrop-filter: blur(14px) saturate(.92);
+  backdrop-filter: blur(14px) saturate(.92);
   animation: backdrop-in 170ms ease both;
 }
 
@@ -5432,8 +5432,8 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   border: 1px solid rgba(255,255,255,.8);
   background: rgba(250,251,254,.87);
   box-shadow: 0 18px 45px rgba(15,17,25,.2);
-  backdrop-filter: blur(30px) saturate(1.15);
   -webkit-backdrop-filter: blur(30px) saturate(1.15);
+  backdrop-filter: blur(30px) saturate(1.15);
 }
 
 .quick-action-menu > header {

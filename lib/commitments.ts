@@ -130,6 +130,11 @@ export function jarViews(items: readonly LifeItem[], today: string): JarView[] {
 }
 export const jarChange = (id: string | null, jar: SavingsJar): LifeChange => ({ id: id ?? rid('j'), kind: 'jar', day: null, data: jar as unknown as Record<string, unknown> });
 export function billChange(id: string | null, bill: Bill): LifeChange { return { id: id ?? rid('b'), kind: 'bill', day: null, data: bill as unknown as Record<string, unknown> }; }
+/** Thêm một hóa đơn hằng tháng. `settled`: người dùng nói tháng này đã trả rồi, nên hóa đơn mới không báo quá hạn ngay; chỉ đánh dấu, không ghi thêm khoản chi nào. */
+export function newBill(bill: Bill, today: string, settled = false): LifeChange[] {
+  const change = billChange(null, bill), month = monthOfDay(today), due = dueInMonth(bill.dueDay, month);
+  return settled ? [change, { id: billPayId(change.id, month), kind: 'billpay', day: due < today ? due : today, data: { billId: change.id, month, amount: bill.amount, expenseId: null } }] : [change];
+}
 
 // What is fixed every month, and what is still unpaid this month.
 export function monthlyCommitments(items: readonly LifeItem[], today: string) {

@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarRange, Check, ChevronDown, Plane, Plus, Repeat, Settings2, TrendingDown, Wallet } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
+import { PanelActions, PanelAmount, PanelCategory, PanelDay, PanelMonthDay, PanelNote, PanelPick, PanelSwitch, PanelText, WalletPanel } from './wallet-panel';
 import { useLifeSpace } from './use-life-space';
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
-import { EXPENSE_CATEGORIES, INCOME_SOURCES, type LifeChange, type LifeItem, type RecurItem, type RunwaySettings } from '../lib/life-spaces';
+import { INCOME_PICTURES, linePicture } from '../lib/wallet-picture';
+import { INCOME_SOURCES, type Expense, type Income, type LifeChange, type LifeItem, type RecurItem, type RunwaySettings } from '../lib/life-spaces';
 import { WEEKDAY_LABELS, cashForecast, firstRecurDate, monthLabel, moneyYear, processRecurring, recurChange, recurMonthly, recurRows, recurWhen, runwayNote, runwaySettingsChange, runwaySnapChange, runwayView, settleOccurrence, type RecurRow } from '../lib/cash-plan';
 
 type Apply = (changes: LifeChange[], message: string) => boolean;
@@ -48,7 +49,6 @@ export function RecurAutoTab({ items, today, apply }: { items: readonly LifeItem
     const r: RecurItem = { kind: form.kind, title: form.title.trim(), amount, category: form.category, note: form.note.trim(), ...shape, nextDate, mode: form.mode, active: form.active, lastDate: form.lastDate };
     if (apply([recurChange(form.id, r)], form.id ? 'Đã lưu khoản định kỳ.' : `Đã thêm. Kỳ đầu: ${full(nextDate)}.`)) setForm(null);
   };
-  const cats: readonly string[] = form?.kind === 'income' ? INCOME_SOURCES : EXPENSE_CATEGORIES;
   return <section aria-label="Thu chi tự ghi">
     <p className="life-caption">Khoản tự vào hay tự trừ đều đặn: lương, phí gym tự gia hạn, tiền chuyển tự động. Đến kỳ app tự ghi vào Sổ chi tiêu, hoặc hỏi bạn trước. Hóa đơn cần tự tay trả thì để ở tab Hóa đơn.</p>
     {rows.length > 0 && <section className="ledger-summary" aria-label="Tổng mỗi tháng">
@@ -69,25 +69,21 @@ export function RecurAutoTab({ items, today, apply }: { items: readonly LifeItem
     {!rows.length && <p className="commit-empty">Chưa có khoản nào. Thêm lương để app biết kỳ nhận tiền, và tính được số tiền an toàn chi mỗi ngày ở Tài sản › Lịch tiền.</p>}
     <div className="life-actions recur-add"><button type="button" className="life-secondary" onClick={() => setForm(blank('income'))}><Plus size={16} aria-hidden="true" />Khoản thu</button><button type="button" className="life-secondary" onClick={() => setForm(blank('expense'))}><Plus size={16} aria-hidden="true" />Khoản chi</button></div>
 
-    {form && <LifeDialog title={form.id ? 'Sửa khoản định kỳ' : form.kind === 'income' ? 'Khoản thu định kỳ' : 'Khoản chi định kỳ'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">
-      {form.id && <button type="button" className="life-secondary" onClick={() => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá khoản định kỳ. Các khoản đã ghi trước đó vẫn giữ.')) setForm(null); }}>Xoá</button>}
-      <button type="button" className="life-primary" onClick={save}>Lưu</button></div>}>
-      <div className="life-chips" role="group" aria-label="Loại">{(['income', 'expense'] as const).map(k => <button type="button" key={k} className={form.kind === k ? 'selected' : ''} aria-pressed={form.kind === k} onClick={() => setForm({ ...form, kind: k, category: k === 'income' ? 'Lương' : 'Hóa đơn' })}>{k === 'income' ? 'Khoản thu' : 'Khoản chi'}</button>)}</div>
-      <label>Tên khoản<input maxLength={80} value={form.title} placeholder={form.kind === 'income' ? 'Lương công ty' : 'Phí gym, tiền gửi về nhà…'} onChange={e => setForm({ ...form, title: e.target.value, error: '' })} /></label>
-      <label>Số tiền mỗi kỳ<input inputMode="decimal" value={form.amount} placeholder={form.kind === 'income' ? '15tr' : '400k'} onChange={e => setForm({ ...form, amount: e.target.value, error: '' })} /></label>
-      {amountOf(form.amount) ? <p className="life-caption">= {vnd(amountOf(form.amount)!)}</p> : null}
-      <label>{form.kind === 'income' ? 'Nguồn thu' : 'Danh mục'}<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{cats.map(c => <option key={c}>{c}</option>)}</select></label>
-      <div className="life-chips" role="group" aria-label="Chu kỳ">{(['monthly', 'weekly'] as const).map(f => <button type="button" key={f} className={form.frequency === f ? 'selected' : ''} aria-pressed={form.frequency === f} onClick={() => setForm({ ...form, frequency: f })}>{f === 'monthly' ? 'Hằng tháng' : 'Hằng tuần'}</button>)}</div>
-      {form.frequency === 'monthly'
-        ? <label>Ngày trong tháng<select value={form.dayOfMonth} onChange={e => setForm({ ...form, dayOfMonth: Number(e.target.value) })}>{Array.from({ length: 28 }, (_, i) => i + 1).map(d => <option key={d} value={d}>Ngày {d}</option>)}</select></label>
-        : <label>Thứ<select value={form.weekday} onChange={e => setForm({ ...form, weekday: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6, 0].map(d => <option key={d} value={d}>{WEEKDAY_LABELS[d]}</option>)}</select></label>}
-      <label>Bắt đầu từ<input type="date" value={form.start} onChange={e => setForm({ ...form, start: e.target.value || today })} /></label>
-      <div className="life-chips" role="group" aria-label="Cách ghi">{(['auto', 'confirm'] as const).map(m => <button type="button" key={m} className={form.mode === m ? 'selected' : ''} aria-pressed={form.mode === m} onClick={() => setForm({ ...form, mode: m })}>{m === 'auto' ? 'Tự ghi khi đến kỳ' : 'Hỏi tôi trước'}</button>)}</div>
-      <p className="life-caption">{form.mode === 'auto' ? 'Mỗi khi mở app, các kỳ đã đến được ghi thành khoản thật với ghi chú “Định kỳ”.' : 'Đến kỳ, khoản này hiện trong mục Chờ xác nhận để bạn ghi hoặc bỏ qua.'}</p>
-      <label>Ghi chú<input maxLength={200} value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></label>
-      {form.id && <label className="commit-check"><input type="checkbox" checked={!form.active} onChange={e => setForm({ ...form, active: !e.target.checked })} />Tạm dừng khoản này</label>}
-      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-    </LifeDialog>}
+    {form && <WalletPanel title={form.id ? 'Sửa khoản định kỳ' : form.kind === 'income' ? 'Khoản thu định kỳ' : 'Khoản chi định kỳ'} note="Tự vào, tự trừ đều đặn: lương, phí tự gia hạn." picture={form.kind === 'income' ? INCOME_PICTURES[form.category as Income['source']] ?? 'pay' : linePicture({ title: form.title, income: false, category: form.category as Expense['category'] })} tone={!form.active ? 'gray' : form.kind === 'income' ? 'mint' : 'violet'} onClose={() => setForm(null)} error={form.error}
+      footer={<PanelActions save="Lưu khoản định kỳ" onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá khoản định kỳ. Các khoản đã ghi trước đó vẫn giữ.')) setForm(null); } : undefined} />}>
+      <PanelPick hide look="segment" label="Loại" value={form.kind} onChange={kind => setForm({ ...form, kind, category: kind === 'income' ? 'Lương' : 'Hóa đơn' })} options={[{ id: 'income', label: 'Khoản thu' }, { id: 'expense', label: 'Khoản chi' }] as const} />
+      <PanelText label="Tên khoản" value={form.title} max={80} placeholder={form.kind === 'income' ? 'Lương công ty' : 'Phí gym, tiền gửi về nhà…'} onChange={title => setForm({ ...form, title, error: '' })} />
+      <PanelAmount big label="Số tiền mỗi kỳ" income={form.kind === 'income'} steps={form.kind === 'income' ? [100_000, 500_000, 1_000_000, 5_000_000] : undefined} value={form.amount} onChange={amount => setForm({ ...form, amount, error: '' })} />
+      {form.kind === 'income' ? <PanelPick look="grid" label="Nguồn thu" value={form.category} onChange={category => setForm({ ...form, category })} options={INCOME_SOURCES.map(id => ({ id: id as string, label: id, picture: INCOME_PICTURES[id], tone: 'mint' as const }))} /> : <PanelCategory label="Danh mục" value={form.category as Expense['category']} onChange={category => setForm({ ...form, category })} />}
+      <PanelPick look="segment" label="Lặp lại" value={form.frequency} onChange={frequency => setForm({ ...form, frequency })} options={[{ id: 'monthly', label: 'Hằng tháng' }, { id: 'weekly', label: 'Hằng tuần' }] as const} />
+      {form.frequency === 'monthly' ? <PanelMonthDay label="Vào ngày" last={28} value={form.dayOfMonth} today={today} onChange={dayOfMonth => setForm({ ...form, dayOfMonth })} />
+        : <PanelPick label="Vào thứ" value={form.weekday} onChange={weekday => setForm({ ...form, weekday })} options={[1, 2, 3, 4, 5, 6, 0].map(id => ({ id, label: WEEKDAY_LABELS[id]! }))} />}
+      <PanelDay label="Bắt đầu từ" value={form.start} today={today} onChange={start => setForm({ ...form, start: start || today })} />
+      <PanelPick look="segment" label="Đến kỳ thì" value={form.mode} onChange={mode => setForm({ ...form, mode })} options={[{ id: 'auto', label: 'Tự ghi' }, { id: 'confirm', label: 'Hỏi tôi trước' }] as const} />
+      <PanelNote>{form.mode === 'auto' ? 'Mỗi khi mở app, các kỳ đã đến được ghi thành khoản thật với ghi chú “Định kỳ”.' : 'Đến kỳ, khoản này hiện trong mục Chờ xác nhận để bạn ghi hoặc bỏ qua.'}</PanelNote>
+      <PanelText label="Ghi chú" optional value={form.note} max={200} placeholder="Trừ từ tài khoản nào…" onChange={note => setForm({ ...form, note })} />
+      {form.id && <PanelSwitch label="Tạm dừng khoản này" note="Không ghi thêm kỳ nào cho tới khi bật lại." checked={!form.active} onChange={off => setForm({ ...form, active: !off })} />}
+    </WalletPanel>}
   </section>;
 }
 
@@ -127,12 +123,12 @@ export function RunwayPanel({ items, today, apply, onAddCash }: { items: readonl
     {v.history.length > 1 && <><h3 className="records-subhead">Xu hướng theo tháng</h3>
       <ol className="runway-trend">{v.history.slice(-12).map(h => <li key={h.month}><i><b style={{ height: Math.round(h.months / top * 100) + '%' }} /></i><small>{Number(h.month.slice(5, 7))}</small><span className="day-visually-hidden">{monthLabel(h.month)}: {months1(h.months)} tháng</span></li>)}</ol></>}
     <p className="life-caption">Chi phí sống = các khoản chi đã ghi + hóa đơn tháng chưa đánh dấu trả, trung bình 3 tháng trọn vẹn gần nhất. Mỗi tháng app giữ một mốc để thấy xu hướng.</p>
-    {settings && <LifeDialog title="Cài đặt đường băng" onClose={() => setSettings(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-primary" onClick={() => { if (apply([runwaySettingsChange(settings)], 'Đã lưu cài đặt.')) setSettings(null); }}>Lưu</button></div>}>
-      <fieldset className="life-scale"><legend>Tính bao nhiêu phần đầu tư</legend><div className="life-chips">{([100, 80, 50] as const).map(f => <button type="button" key={f} className={settings.factor === f ? 'selected' : ''} aria-pressed={settings.factor === f} onClick={() => setSettings({ ...settings, factor: f })}>{f}%</button>)}</div></fieldset>
-      <p className="life-caption">Bán gấp khoản đầu tư có thể lỗ, nên nhiều người chỉ tính một phần.</p>
-      <fieldset className="life-scale"><legend>Thử cắt chi tiêu</legend><div className="life-chips">{[10, 20, 30, 50].map(c => <button type="button" key={c} className={settings.cutPercent === c ? 'selected' : ''} aria-pressed={settings.cutPercent === c} onClick={() => setSettings({ ...settings, cutPercent: c })}>{c}%</button>)}</div></fieldset>
-      <fieldset className="life-scale"><legend>Mục tiêu đường băng</legend><div className="life-chips">{[3, 6, 9, 12].map(g => <button type="button" key={g} className={settings.goalMonths === g ? 'selected' : ''} aria-pressed={settings.goalMonths === g} onClick={() => setSettings({ ...settings, goalMonths: g })}>{g} tháng</button>)}</div></fieldset>
-    </LifeDialog>}
+    {settings && <WalletPanel title="Cài đặt đường băng" note="Nếu dừng thu nhập, tiền đang có đủ mấy tháng." picture="map" tone="sky" onClose={() => setSettings(null)} footer={<PanelActions save="Lưu cài đặt" onSave={() => { if (apply([runwaySettingsChange(settings)], 'Đã lưu cài đặt.')) setSettings(null); }} />}>
+      <PanelPick look="segment" label="Tính bao nhiêu phần đầu tư" value={settings.factor} onChange={factor => setSettings({ ...settings, factor })} options={([100, 80, 50] as const).map(id => ({ id, label: `${id}%` }))} />
+      <PanelNote>Bán gấp khoản đầu tư có thể lỗ, nên nhiều người chỉ tính một phần.</PanelNote>
+      <PanelPick look="segment" label="Thử cắt chi tiêu" value={settings.cutPercent} onChange={cutPercent => setSettings({ ...settings, cutPercent })} options={[10, 20, 30, 50].map(id => ({ id, label: `${id}%` }))} />
+      <PanelPick look="segment" label="Mục tiêu đường băng" side="đủ sống mấy tháng" value={settings.goalMonths} onChange={goalMonths => setSettings({ ...settings, goalMonths })} options={[3, 6, 9, 12].map(id => ({ id, label: `${id} tháng` }))} />
+    </WalletPanel>}
   </>;
 }
 

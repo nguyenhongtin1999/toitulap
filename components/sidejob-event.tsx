@@ -1,13 +1,17 @@
 'use client';
 import { useState } from 'react';
 import { BriefcaseBusiness, CalendarHeart, ChevronLeft, ChevronRight, Link2, Luggage, Plane, Plus, X } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
+import { PanelActions, PanelAmount, PanelCategory, PanelChecks, PanelDay, PanelFacts, PanelGroup, PanelList, PanelNote, PanelPick, PanelSelect, PanelSwitch, PanelText, WalletPanel } from './wallet-panel';
+import { Pic } from './wallet-home-cards';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
 import { WageNote } from './wage-note';
-import { EXPENSE_CATEGORIES, SIDE_KINDS, type EventBudget, type Expense, type LifeChange, type LifeItem, type SideSource, type WorkPlace } from '../lib/life-spaces';
+import { SIDE_KINDS, type EventBudget, type Expense, type LifeChange, type LifeItem, type SideSource, type WorkPlace } from '../lib/life-spaces';
 import { amountOf, expenseChange, incomeChange, shiftMonth as nextMonth, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
+import { dueMark } from '../lib/wallet-due';
+import { upperFirst } from '../lib/wallet-panel';
+import { CATEGORY_PICTURES, linePicture, wordPicture, type PictureId } from '../lib/wallet-picture';
 import { wageCheck } from '../lib/min-wage';
 import { tripNights, tripSavings, tripWith } from '../lib/money-long';
 import { TRIP_TASK_LIMIT, addTripTasks, missingTripIdeas, removeTripTask, toggleTripTask, tripTaskProgress, tripTasks } from '../lib/tidy-more';
@@ -17,7 +21,8 @@ const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.sli
 const hours = (minutes: number) => `${Math.floor(minutes / 60)}g${minutes % 60 ? String(minutes % 60).padStart(2, '0') : ''}`;
 const big = (n: number) => Math.abs(n) >= 1e9 ? `${String(Math.round(n / 1e8) / 10).replace('.', ',')} tỷ` : Math.abs(n) >= 1e6 ? `${String(Math.round(n / 1e5) / 10).replace('.', ',')} tr` : vnd(n);
 const k = (n: number) => n >= 1_000_000 ? `${String(Math.round(n / 100_000) / 10).replace('.', ',')}tr` : `${Math.round(n / 1000)}k`;
-const Footer = ({ onDelete, onCancel, onSave, saveLabel = 'Lưu' }: { onDelete?: () => void; onCancel: () => void; onSave: () => void; saveLabel?: string }) => <div className="life-actions">{onDelete ? <button type="button" className="life-secondary" onClick={onDelete}>Xoá</button> : <button type="button" className="life-secondary" onClick={onCancel}>Huỷ</button>}<button type="button" className="life-primary" onClick={onSave}>{saveLabel}</button></div>;
+const SIDE_PICTURES: Record<SideSource['kind'], PictureId> = { freelance: 'desk', sales: 'market', content: 'phone', tutor: 'study', other: 'pay' };
+const LINE_IDEAS = ['Quà', 'Ăn uống', 'Đi lại', 'Chỗ ở', 'Trang phục', 'Vé', 'Lì xì', 'Dự phòng'];
 function Tabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (t: T) => void }) {
   return <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={value === id} onClick={() => onChange(id)}>{label}</button>)}</div>;
 }
@@ -68,6 +73,7 @@ export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
     if (amount === null || !income.day) { setIncome({ ...income, error: 'Ghi số tiền và ngày nhận.' }); return; }
     if (apply([incomeChange(null, income.day, { amount, source: income.kind === 'sales' ? 'Kinh doanh' : 'Làm thêm', note: income.note.trim() || income.name, sideId: income.sideId })], `Đã ghi ${vnd(amount)} vào Sổ chi tiêu.`)) setIncome(null);
   };
+  const pickPlace = (placeId: string) => { if (!shift) return; const p = places.find(x => x.id === placeId); setShift({ ...shift, placeId, rate: p ? String(p.p.hourlyRate) : shift.rate, error: '' }); };
   const preview = shift && amountOf(shift.rate) && shift.start && shift.end && shift.start !== shift.end ? shiftPay({ start: shift.start, end: shift.end, rate: amountOf(shift.rate)!, bonus: amountOf(shift.bonus) ?? 0 }) : null;
 
   return <section className="life-records money-more" aria-label="Làm thêm">
@@ -96,33 +102,35 @@ export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
     </>}
     <Sync space={space} notify={notify} />
 
-    {shift && <LifeDialog title={shift.id ? 'Sửa ca làm' : 'Ghi một ca'} onClose={() => setShift(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setShift(null)} onDelete={shift.id ? () => { if (apply([{ id: shift.id!, deleted: true }], 'Đã xoá ca.')) setShift(null); } : undefined} onSave={saveShift} />}>
-      <label>Nơi làm<select value={shift.placeId} onChange={e => { const p = places.find(x => x.id === e.target.value); setShift({ ...shift, placeId: e.target.value, rate: p ? String(p.p.hourlyRate) : shift.rate, error: '' }); }}>{places.map(p => <option key={p.id} value={p.id}>{p.p.name}</option>)}</select></label>
-      <label>Ngày<input type="date" value={shift.day} onChange={e => setShift({ ...shift, day: e.target.value })} /></label>
-      <div className="records-two"><label>Bắt đầu<input type="time" value={shift.start} onChange={e => setShift({ ...shift, start: e.target.value, error: '' })} /></label><label>Kết thúc<input type="time" value={shift.end} onChange={e => setShift({ ...shift, end: e.target.value, error: '' })} /></label></div>
-      <div className="records-two"><label>Lương mỗi giờ<input inputMode="text" value={shift.rate} onChange={e => setShift({ ...shift, rate: e.target.value, error: '' })} /></label><label>Phụ cấp, tiền thêm<input inputMode="text" value={shift.bonus} placeholder="0" onChange={e => setShift({ ...shift, bonus: e.target.value })} /></label></div>
+    {shift && <WalletPanel title={shift.id ? 'Sửa ca làm' : 'Ghi một ca'} note="Giờ làm nhân lương giờ, cuối tháng chốt một lần." picture="shift" tone="peach" onClose={() => setShift(null)} error={shift.error}
+      footer={<PanelActions save="Lưu ca" onSave={saveShift} deleteLabel="Xoá ca này" onDelete={shift.id ? () => { if (apply([{ id: shift.id!, deleted: true }], 'Đã xoá ca.')) setShift(null); } : undefined} />}>
+      {places.length > 4 ? <PanelSelect label="Nơi làm" value={shift.placeId} onChange={pickPlace}>{places.map(p => <option key={p.id} value={p.id}>{p.p.name}</option>)}</PanelSelect>
+        : <PanelPick label="Nơi làm" value={shift.placeId} onChange={pickPlace} options={places.map(p => ({ id: p.id, label: p.p.name }))} />}
+      <PanelDay label="Ngày làm" side={shift.day > today ? 'next' : 'past'} value={shift.day} today={today} onChange={day => setShift({ ...shift, day })} />
+      <div className="wp-two"><PanelText label="Bắt đầu" type="time" value={shift.start} onChange={start => setShift({ ...shift, start, error: '' })} /><PanelText label="Kết thúc" type="time" value={shift.end} onChange={end => setShift({ ...shift, end, error: '' })} /></div>
+      <PanelPick hide label="Ca hay làm" value={`${shift.start}-${shift.end}`} onChange={id => { const [start, end] = id.split('-'); setShift({ ...shift, start: start!, end: end!, error: '' }); }} options={[{ id: '07:00-11:00', label: 'Sáng' }, { id: '13:00-17:00', label: 'Chiều' }, { id: '18:00-22:00', label: 'Tối' }, { id: '08:00-17:00', label: 'Cả ngày' }]} />
+      <div className="wp-two"><PanelAmount label="Lương mỗi giờ" value={shift.rate} onChange={rate => setShift({ ...shift, rate, error: '' })} /><PanelAmount label="Tiền thêm" optional value={shift.bonus} onChange={bonus => setShift({ ...shift, bonus })} /></div>
       {shiftWage && <WageNote check={shiftWage} />}
-      <label>Ghi chú<input maxLength={200} value={shift.note} onChange={e => setShift({ ...shift, note: e.target.value })} /></label>
-      {preview !== null && <p className="life-caption">{hours(shiftMinutes({ start: shift.start, end: shift.end }))}{shift.end <= shift.start ? ' (qua đêm)' : ''} · {vnd(preview)}</p>}
-      {shift.error && <p className="habits-error" role="alert">{shift.error}</p>}
-    </LifeDialog>}
-    {place && <LifeDialog title={place.id ? 'Sửa nơi làm' : 'Thêm nơi làm'} onClose={() => setPlace(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setPlace(null)} onDelete={place.id ? () => { if (apply([{ id: place.id!, deleted: true }], 'Đã xoá nơi làm. Các ca cũ vẫn giữ.')) setPlace(null); } : undefined} onSave={savePlace} />}>
-      <label>Tên nơi làm<input maxLength={60} value={place.name} placeholder="Quán cà phê A, trung tâm gia sư B…" onChange={e => setPlace({ ...place, name: e.target.value, error: '' })} /></label>
-      <label>Lương mỗi giờ<input inputMode="text" value={place.rate} placeholder="28k" onChange={e => setPlace({ ...place, rate: e.target.value, error: '' })} /></label>
+      {preview !== null && <PanelFacts rows={[{ label: 'Số giờ', value: `${hours(shiftMinutes({ start: shift.start, end: shift.end }))}${shift.end <= shift.start ? ', qua đêm' : ''}` }, { label: 'Tiền công ca này', value: vnd(preview), tone: 'good' }]} />}
+      <PanelText label="Ghi chú" optional value={shift.note} max={200} placeholder="Đổi ca, làm thay…" onChange={note => setShift({ ...shift, note })} />
+    </WalletPanel>}
+    {place && <WalletPanel title={place.id ? 'Sửa nơi làm' : 'Thêm nơi làm'} note="Ghi một lần, các ca sau tự lấy lương giờ này." picture="desk" tone="sky" onClose={() => setPlace(null)} error={place.error}
+      footer={<PanelActions save="Lưu nơi làm" onSave={savePlace} deleteLabel="Xoá nơi làm" onDelete={place.id ? () => { if (apply([{ id: place.id!, deleted: true }], 'Đã xoá nơi làm. Các ca cũ vẫn giữ.')) setPlace(null); } : undefined} />}>
+      <PanelText label="Tên nơi làm" value={place.name} max={60} placeholder="Quán cà phê A, trung tâm B…" onChange={name => setPlace({ ...place, name, error: '' })} />
+      <PanelAmount big label="Lương mỗi giờ" value={place.rate} steps={[1_000, 5_000, 10_000, 20_000]} onChange={rate => setPlace({ ...place, rate, error: '' })} />
       {placeWage && <WageNote check={placeWage} />}
-      <label>Thuộc nguồn thu phụ (tuỳ chọn)<select value={place.sideId} onChange={e => setPlace({ ...place, sideId: e.target.value })}><option value="">Không gắn</option>{sides.map(s => <option key={s.id} value={s.id}>{s.side.name}</option>)}</select></label>
-      {place.error && <p className="habits-error" role="alert">{place.error}</p>}
-    </LifeDialog>}
-    {side && <LifeDialog title={side.id ? 'Sửa nguồn thu' : 'Nguồn thu phụ'} onClose={() => setSide(null)} className="habits-sheet" footer={<Footer onCancel={() => setSide(null)} onDelete={side.id ? () => { if (apply([{ id: side.id!, deleted: true }], 'Đã xoá nguồn thu. Khoản thu cũ vẫn trong Sổ chi tiêu.')) setSide(null); } : undefined} onSave={saveSide} />}>
-      <label>Tên<input maxLength={60} value={side.name} placeholder="Bán hàng Shopee, dạy kèm toán…" onChange={e => setSide({ ...side, name: e.target.value, error: '' })} /></label>
-      <label>Loại<select value={side.kind} onChange={e => setSide({ ...side, kind: e.target.value as SideSource['kind'] })}>{SIDE_KINDS.map(x => <option key={x} value={x}>{SIDE_LABELS[x]}</option>)}</select></label>
-      {side.error && <p className="habits-error" role="alert">{side.error}</p>}
-    </LifeDialog>}
-    {income && <LifeDialog title={`Khoản thu · ${income.name}`} onClose={() => setIncome(null)} className="habits-sheet" footer={<Footer onCancel={() => setIncome(null)} onSave={saveIncome} />}>
-      <div className="records-two"><label>Số tiền<input inputMode="text" value={income.amount} placeholder="500k" onChange={e => setIncome({ ...income, amount: e.target.value, error: '' })} /></label><label>Ngày nhận<input type="date" value={income.day} max={today} onChange={e => setIncome({ ...income, day: e.target.value })} /></label></div>
-      <label>Ghi chú<input maxLength={200} value={income.note} placeholder={income.name} onChange={e => setIncome({ ...income, note: e.target.value })} /></label>
-      {income.error && <p className="habits-error" role="alert">{income.error}</p>}
-    </LifeDialog>}
+      {sides.length > 0 && <PanelSelect label="Thuộc nguồn thu phụ" optional value={place.sideId} onChange={sideId => setPlace({ ...place, sideId })}><option value="">Không gắn</option>{sides.map(s => <option key={s.id} value={s.id}>{s.side.name}</option>)}</PanelSelect>}
+    </WalletPanel>}
+    {side && <WalletPanel title={side.id ? 'Sửa nguồn thu' : 'Nguồn thu phụ'} note="Mỗi nguồn một dòng để biết nguồn nào đều." picture={SIDE_PICTURES[side.kind]} tone="mint" onClose={() => setSide(null)} error={side.error}
+      footer={<PanelActions save="Lưu nguồn thu" onSave={saveSide} deleteLabel="Xoá nguồn thu" onDelete={side.id ? () => { if (apply([{ id: side.id!, deleted: true }], 'Đã xoá nguồn thu. Khoản thu cũ vẫn trong Sổ chi tiêu.')) setSide(null); } : undefined} />}>
+      <PanelPick look="grid" label="Loại" value={side.kind} onChange={kind => setSide({ ...side, kind })} options={SIDE_KINDS.map(id => ({ id, label: SIDE_LABELS[id], picture: SIDE_PICTURES[id], tone: 'mint' as const }))} />
+      <PanelText label="Tên" value={side.name} max={60} placeholder="Bán hàng online, dạy kèm toán…" onChange={name => setSide({ ...side, name, error: '' })} />
+    </WalletPanel>}
+    {income && <WalletPanel title={`Tiền từ ${income.name}`} note="Vào Sổ chi tiêu, tính ngay vào Đã thu." picture={SIDE_PICTURES[income.kind]} tone="mint" onClose={() => setIncome(null)} error={income.error} footer={<PanelActions save="Lưu khoản thu" disabled={!amountOf(income.amount)} onSave={saveIncome} />}>
+      <PanelAmount big income label="Số tiền" value={income.amount} steps={[50_000, 100_000, 500_000, 1_000_000]} onChange={amount => setIncome({ ...income, amount, error: '' })} />
+      <PanelDay label="Ngày nhận" side="past" max={today} value={income.day} today={today} onChange={day => setIncome({ ...income, day })} />
+      <PanelText label="Ghi chú" optional value={income.note} max={200} placeholder={income.name} onChange={note => setIncome({ ...income, note })} />
+    </WalletPanel>}
   </section>;
 }
 
@@ -195,42 +203,39 @@ export function EventBudgetWorkspace({ notify, onOpenPacking }: { notify: (m: st
     </>}
     <Sync space={space} notify={notify} />
 
-    {form && <LifeDialog title={form.id ? 'Sửa sự kiện' : 'Sự kiện mới'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onDelete={form.id ? () => { if (apply(deleteEvent(items, form.id!), 'Đã xoá sự kiện. Các khoản chi vẫn trong Sổ chi tiêu.')) { setForm(null); setOpenId(null); } } : undefined} onSave={saveForm} />}>
-      <label>Tên sự kiện<input maxLength={80} value={form.name} placeholder="Tết 2027, đám cưới Lan…" onChange={e => setForm({ ...form, name: e.target.value, error: '' })} /></label>
-      <label className="commit-check"><input type="checkbox" checked={form.trip} onChange={e => setForm({ ...form, trip: e.target.checked })} />Đây là chuyến đi</label>
-      <label>{form.trip ? 'Ngày đi' : 'Ngày diễn ra (tuỳ chọn)'}<input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value, error: '' })} /></label>
+    {form && <WalletPanel title={form.id ? 'Sửa sự kiện' : 'Sự kiện mới'} note={form.trip ? 'Chi phí, ngày đi, tiền để dành ở một chỗ.' : 'Dự kiến trước, chi tới đâu biết tới đó.'} picture={form.trip ? 'trip' : wordPicture(form.name) ?? 'week'} ticket={form.date && !form.closed ? (mark => ({ lines: mark.ticket, tone: mark.tone }))(dueMark(form.date, today)) : null} tone="pink" onClose={() => setForm(null)} error={form.error}
+      footer={<PanelActions save="Lưu sự kiện" onSave={saveForm} deleteLabel="Xoá sự kiện" onDelete={form.id ? () => { if (apply(deleteEvent(items, form.id!), 'Đã xoá sự kiện. Các khoản chi vẫn trong Sổ chi tiêu.')) { setForm(null); setOpenId(null); } } : undefined} />}>
+      <PanelText label="Tên sự kiện" value={form.name} max={80} placeholder="Tết 2027, đám cưới Lan…" onChange={name => setForm({ ...form, name, error: '' })} />
+      <PanelSwitch label="Đây là chuyến đi" note="Có thêm ngày về, điểm đến và tiền để dành." checked={form.trip} onChange={trip => setForm({ ...form, trip })} />
+      <PanelDay label={form.trip ? 'Ngày đi' : 'Ngày diễn ra'} optional value={form.date} today={today} onChange={date => setForm({ ...form, date, error: '' })} />
       {form.trip && <>
-        <label>Ngày về (tuỳ chọn)<input type="date" value={form.endDate} min={form.date || undefined} onChange={e => setForm({ ...form, endDate: e.target.value, error: '' })} /></label>
-        <label>Điểm đến (tuỳ chọn)<input maxLength={80} value={form.destination} placeholder="Đà Lạt" onChange={e => setForm({ ...form, destination: e.target.value })} /></label>
-        <label>Mục tiêu tiết kiệm cho chuyến đi (tuỳ chọn)<input inputMode="text" value={form.target} placeholder="5tr" onChange={e => setForm({ ...form, target: e.target.value, error: '' })} /></label>
-        <p className="life-caption">Mục tiêu tiết kiệm tách riêng với số dự kiến chi: số đã để dành vẫn giữ khi bạn sửa mục tiêu.</p>
+        <PanelDay label="Ngày về" optional value={form.endDate} min={form.date || undefined} today={form.date && form.date > today ? form.date : today} relative={false} onChange={endDate => setForm({ ...form, endDate, error: '' })} />
+        <PanelText label="Điểm đến" optional value={form.destination} max={80} placeholder="Đà Lạt" onChange={destination => setForm({ ...form, destination })} />
+        <PanelAmount label="Mục tiêu để dành cho chuyến đi" optional value={form.target} onChange={target => setForm({ ...form, target, error: '' })} hint="Tách riêng với số dự kiến chi. Số đã để dành vẫn giữ khi bạn sửa mục tiêu." />
       </>}
-      {!form.id && <label>Hạng mục (mỗi dòng một mục)<textarea rows={4} value={form.lines} placeholder={'Quà\nĂn uống\nĐi lại'} onChange={e => setForm({ ...form, lines: e.target.value })} /></label>}
-      {form.id && <label className="commit-check"><input type="checkbox" checked={form.closed} onChange={e => setForm({ ...form, closed: e.target.checked })} />Sự kiện đã xong</label>}
-      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-    </LifeDialog>}
-    {saving && <LifeDialog title={saving.sign > 0 ? 'Để dành thêm cho chuyến đi' : 'Rút ra khỏi phần đã để dành'} onClose={() => setSaving(null)} className="habits-sheet" footer={<Footer onCancel={() => setSaving(null)} onSave={saveSaving} />}>
-      <label>Số tiền<input inputMode="text" value={saving.amount} placeholder="500k" onChange={e => setSaving({ ...saving, amount: e.target.value, error: '' })} /></label>
-      {amountOf(saving.amount) !== null && <p className="life-caption">= {vnd(amountOf(saving.amount)!)}</p>}
-      <p className="life-caption">Chỉ ghi số đã để dành riêng cho chuyến đi, không chuyển tiền thật.</p>
-      {saving.error && <p className="habits-error" role="alert">{saving.error}</p>}
-    </LifeDialog>}
-    {line && <LifeDialog title={line.id ? 'Sửa hạng mục' : 'Thêm hạng mục'} onClose={() => setLine(null)} className="habits-sheet" footer={<Footer onCancel={() => setLine(null)} onDelete={line.id ? () => { if (apply(deleteEventItem(items, line.eventId, line.id!), 'Đã xoá hạng mục.')) setLine(null); } : undefined} onSave={saveLine} />}>
-      <label>Hạng mục<input maxLength={60} value={line.name} onChange={e => setLine({ ...line, name: e.target.value, error: '' })} /></label>
-      <label>Dự kiến chi<input inputMode="text" value={line.planned} placeholder="2tr" onChange={e => setLine({ ...line, planned: e.target.value, error: '' })} /></label>
-      {line.error && <p className="habits-error" role="alert">{line.error}</p>}
-    </LifeDialog>}
-    {spend && <LifeDialog title="Ghi khoản chi cho sự kiện" onClose={() => setSpend(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setSpend(null)} onSave={saveSpend} />}>
-      <div className="records-two"><label>Số tiền<input inputMode="text" value={spend.amount} placeholder="500k" onChange={e => setSpend({ ...spend, amount: e.target.value, error: '' })} /></label><label>Ngày<input type="date" value={spend.day} max={today} onChange={e => setSpend({ ...spend, day: e.target.value })} /></label></div>
-      <label>Hạng mục<select value={spend.itemId} onChange={e => setSpend({ ...spend, itemId: e.target.value })}><option value="">Chưa xếp</option>{events.find(e => e.id === spend.eventId)?.rows.map(r => <option key={r.id} value={r.id}>{r.item.name}</option>)}</select></label>
-      <label>Nhóm chi trong sổ<select value={spend.category} onChange={e => setSpend({ ...spend, category: e.target.value as Expense['category'] })}>{EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
-      <label>Ghi chú<input maxLength={200} value={spend.note} onChange={e => setSpend({ ...spend, note: e.target.value })} /></label>
-      {spend.error && <p className="habits-error" role="alert">{spend.error}</p>}
-    </LifeDialog>}
-    {linking && <LifeDialog title="Gắn khoản đã ghi" onClose={() => setLinking(null)} className="habits-sheet" scrollBody>
-      <p className="life-caption">Khoản chi 45 ngày gần đây trong Sổ chi tiêu. Chạm để gắn vào sự kiện.</p>
-      <ul className="records-plain event-expenses">{recentExpenses(items, today).filter(x => x.data.eventId !== linking).slice(0, 60).map(x => <li key={x.id}><span><strong>{x.data.note || x.data.category}</strong><small>{shortDate(x.day)} · {x.data.category}{x.data.eventId ? ' · đang ở sự kiện khác' : ''}</small></span><b>{vnd(x.data.amount)}</b><button type="button" className="life-secondary" onClick={() => apply([linkExpense(x.id, x.day, x.data, linking)], 'Đã gắn vào sự kiện.')}>Gắn</button></li>)}</ul>
-    </LifeDialog>}
+      {!form.id && <div className="wp-group"><PanelText label="Hạng mục" optional rows={3} value={form.lines} placeholder={'Mỗi dòng một mục, ví dụ:\nQuà\nĂn uống'} onChange={lines => setForm({ ...form, lines })} />
+        <PanelChecks label="Thêm nhanh hạng mục" options={LINE_IDEAS.map(id => ({ id, label: id }))} value={form.lines.split('\n').map(l => l.trim())} onChange={next => setForm({ ...form, lines: next.filter(Boolean).join('\n') })} /></div>}
+      {form.id && <PanelSwitch label="Sự kiện đã xong" note="Giữ lại để xem, không nhắc nữa." checked={form.closed} onChange={closed => setForm({ ...form, closed })} />}
+    </WalletPanel>}
+    {saving && (() => { const trip = events.find(e => e.id === saving.eventId)?.ev.trip, now = Math.max(0, (trip?.saved ?? 0) + saving.sign * (amountOf(saving.amount) ?? 0)); return <WalletPanel title={saving.sign > 0 ? 'Để dành cho chuyến đi' : 'Rút phần đã để dành'} note="Chỉ ghi số để riêng, không chuyển tiền thật." picture="trip" tone={saving.sign > 0 ? 'mint' : 'peach'} onClose={() => setSaving(null)} error={saving.error} footer={<PanelActions save={saving.sign > 0 ? 'Để dành thêm' : 'Rút ra'} disabled={!amountOf(saving.amount)} onSave={saveSaving} />}>
+      <PanelAmount big label="Số tiền" income={saving.sign > 0} value={saving.amount} onChange={amount => setSaving({ ...saving, amount, error: '' })} />
+      <PanelFacts rows={[{ label: 'Đang để dành', value: vnd(trip?.saved ?? 0) }, { label: 'Sau lần này', value: vnd(now), tone: 'good' }, ...(trip?.savingsTarget ? [{ label: 'Mục tiêu', value: vnd(trip.savingsTarget) }] : [])]} />
+    </WalletPanel>; })()}
+    {line && <WalletPanel title={line.id ? 'Sửa hạng mục' : 'Thêm hạng mục'} note="Đặt số dự kiến để biết khi nào sắp vượt." picture={wordPicture(line.name) ?? 'bill'} tone="yellow" onClose={() => setLine(null)} error={line.error}
+      footer={<PanelActions save="Lưu hạng mục" onSave={saveLine} deleteLabel="Xoá hạng mục" onDelete={line.id ? () => { if (apply(deleteEventItem(items, line.eventId, line.id!), 'Đã xoá hạng mục.')) setLine(null); } : undefined} />}>
+      <PanelText label="Hạng mục" value={line.name} max={60} placeholder="Quà, ăn uống, đi lại…" onChange={name => setLine({ ...line, name, error: '' })} />
+      <PanelAmount big label="Dự kiến chi" blank="chưa biết thì để trống" value={line.planned} onChange={planned => setLine({ ...line, planned, error: '' })} />
+    </WalletPanel>}
+    {spend && (() => { const event = events.find(e => e.id === spend.eventId), row = event?.rows.find(r => r.id === spend.itemId), sum = (row?.spent ?? 0) + (amountOf(spend.amount) ?? 0); return <WalletPanel title="Ghi khoản chi" note={`Cho ${event?.ev.name ?? 'sự kiện'}, vào cả Sổ chi tiêu.`} picture={spend.note.trim() ? linePicture({ title: spend.note, income: false, category: spend.category }) : wordPicture(row?.item.name ?? '') ?? CATEGORY_PICTURES[spend.category]} tone="pink" onClose={() => setSpend(null)} error={spend.error} footer={<PanelActions save="Lưu khoản chi" disabled={!amountOf(spend.amount)} onSave={saveSpend} />}>
+      <PanelAmount big label="Số tiền" value={spend.amount} onChange={amount => setSpend({ ...spend, amount, error: '' })} />
+      {event && event.rows.length > 0 && <PanelPick label="Hạng mục" side={row?.item.planned ? sum > row.item.planned ? `vượt ${vnd(sum - row.item.planned)}` : `còn ${vnd(row.item.planned - sum)}` : undefined} alert={!!row?.item.planned && sum > row.item.planned} value={spend.itemId} onChange={itemId => setSpend({ ...spend, itemId })} options={[...event.rows.map(r => ({ id: r.id, label: r.item.name })), { id: '', label: 'Chưa xếp' }]} />}
+      <PanelDay label="Ngày chi" side="past" max={today} value={spend.day} today={today} onChange={day => setSpend({ ...spend, day })} />
+      <PanelCategory label="Danh mục trong sổ" value={spend.category} onChange={category => setSpend({ ...spend, category })} />
+      <PanelText label="Ghi chú" optional value={spend.note} max={200} placeholder="Mua ở đâu, cho ai…" onChange={note => setSpend({ ...spend, note })} />
+    </WalletPanel>; })()}
+    {linking && (() => { const rows = recentExpenses(items, today).filter(x => x.data.eventId !== linking).slice(0, 60); return <WalletPanel title="Gắn khoản đã ghi" note="Khoản chi 45 ngày gần đây trong Sổ chi tiêu." picture="notes" tone="sky" className="wp-browse" onClose={() => setLinking(null)}>
+      {rows.length ? <PanelGroup label="Chạm Gắn để tính vào sự kiện" side={`${rows.length} khoản`}><PanelList rows={rows.map(x => ({ key: x.id, art: <Pic id={linePicture({ title: x.data.note, income: false, category: x.data.category })} />, title: upperFirst(x.data.note || x.data.category), note: `${shortDate(x.day)}, ${x.data.category}${x.data.eventId ? ', đang ở sự kiện khác' : ''}`, value: vnd(x.data.amount), action: 'Gắn', calm: true, onAction: () => { apply([linkExpense(x.id, x.day, x.data, linking)], 'Đã gắn vào sự kiện.'); } }))} /></PanelGroup> : <PanelNote>Chưa có khoản chi nào trong 45 ngày qua để gắn. Bấm Ghi khoản chi để thêm khoản mới.</PanelNote>}
+    </WalletPanel>; })()}
   </section>;
 }
 

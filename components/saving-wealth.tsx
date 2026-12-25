@@ -1,13 +1,16 @@
 'use client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CalendarCheck, Landmark, PiggyBank, Plus, RefreshCw, ShoppingBag, TrendingDown, TrendingUp } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
+import { PanelActions, PanelAmount, PanelDay, PanelFacts, PanelIdeas, PanelNote, PanelPick, PanelSelect, PanelSwitch, PanelText, WalletPanel } from './wallet-panel';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
 import { useMoneyBook } from './use-money-book';
 import { ASSET_KINDS, INVEST_KINDS, type Asset, type Challenge52, type Investment, type LifeChange, type LifeItem, type RetireProfile, type SavingsJar } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey, monthGrid } from '../lib/habits';
+import { dueMark } from '../lib/wallet-due';
+import { monthEnd } from '../lib/wallet-panel';
+import { wordPicture, type PictureId } from '../lib/wallet-picture';
 import { addToPurchase, etaLabel, purchaseChange, purchaseViews, type PurchaseView } from '../lib/money-plans';
 import { CashPlanPanel, RunwayPanel } from './cash-plan-panels';
 import { WishList } from './wish-list';
@@ -19,7 +22,11 @@ const longDate = (day: string) => `${shortDate(day)}/${day.slice(0, 4)}`;
 const big = (n: number) => Math.abs(n) >= 1e9 ? `${String(Math.round(n / 1e8) / 10).replace('.', ',')} tỷ` : Math.abs(n) >= 1e6 ? `${String(Math.round(n / 1e5) / 10).replace('.', ',')} tr` : vnd(n);
 const k = (n: number) => n >= 1_000_000 ? `${String(Math.round(n / 100_000) / 10).replace('.', ',')}tr` : `${Math.round(n / 1000)}k`;
 const pct = (n: number) => String(n).replace('.', ',') + '%';
-const Footer = ({ onDelete, onCancel, onSave, saveLabel = 'Lưu' }: { onDelete?: () => void; onCancel: () => void; onSave: () => void; saveLabel?: string }) => <div className="life-actions">{onDelete ? <button type="button" className="life-secondary" onClick={onDelete}>Xoá</button> : <button type="button" className="life-secondary" onClick={onCancel}>Huỷ</button>}<button type="button" className="life-primary" onClick={onSave}>{saveLabel}</button></div>;
+const BUY_IDEAS = ([['Laptop', 'desk'], ['Điện thoại', 'phone'], ['Xe máy', 'scooter'], ['Tủ lạnh', 'home'], ['Máy giặt', 'laundry'], ['Du lịch', 'trip']] as const).map(([title, picture]) => ({ key: title, title, picture: picture as PictureId, data: title as string }));
+const ASSET_PICTURES: Record<Asset['kind'], PictureId> = { cash: 'pay', bank: 'savings', gold: 'wallet', vehicle: 'scooter', property: 'home', other: 'boxes' };
+const INVEST_PICTURES: Record<Investment['kind'], PictureId> = { savings: 'savings', gold: 'wallet', stocks: 'goals', fund: 'pay', other: 'files' };
+/** Cùng ngày của `n` tháng sau; tháng ngắn hơn thì lấy ngày cuối tháng. */
+const addMonthsTo = (day: string, n: number) => { const last = monthEnd(day, n), same = last.slice(0, 8) + day.slice(8); return same < last ? same : last; };
 function Tabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (t: T) => void }) {
   // Keep the chosen tab visible when the row scrolls sideways (e.g. opened straight on "Chờ mua").
   const row = useRef<HTMLDivElement>(null);
@@ -82,15 +89,14 @@ export function SavingWorkspace({ notify }: { notify: (m: string) => void }) {
     </>}
     {tab === 'bigbuy' && <BigBuyPanel items={items} today={today} apply={apply} />}
     <Sync space={space} notify={notify} />
-    {setup && <LifeDialog title="Thử thách 52 tuần" onClose={() => setSetup(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setSetup(null)} onSave={start} saveLabel="Bắt đầu" />}>
-      <label>Số tiền tuần nhỏ nhất<input inputMode="text" value={setup.base} onChange={e => setSetup({ ...setup, base: e.target.value, error: '' })} /></label>
-      <div className="life-chips">{[5000, 10000, 20000, 50000].map(n => <button type="button" key={n} className={amountOf(setup.base) === n ? 'selected' : ''} onClick={() => setSetup({ ...setup, base: String(n) })}>{k(n)}</button>)}</div>
-      <fieldset className="life-scale"><legend>Thứ tự</legend><div className="life-chips">{([['asc', 'Tăng dần (dễ lúc đầu)'], ['desc', 'Giảm dần (nặng lúc đầu)']] as const).map(([mode, label]) => <button type="button" key={mode} className={setup.mode === mode ? 'selected' : ''} onClick={() => setSetup({ ...setup, mode })}>{label}</button>)}</div></fieldset>
-      <label>Gắn với hũ (tuỳ chọn)<select value={setup.jarId} onChange={e => setSetup({ ...setup, jarId: e.target.value })}><option value="">Không gắn</option>{jars.map(j => <option key={j.id} value={j.id}>{j.jar.name}</option>)}</select></label>
-      {setup.jarId && <label className="commit-check"><input type="checkbox" checked={setup.auto} onChange={e => setSetup({ ...setup, auto: e.target.checked })} />Đánh dấu tuần thì tự cộng tiền vào hũ</label>}
-      {amountOf(setup.base) ? <p className="life-caption">Sau 52 tuần: {vnd(c52Target(amountOf(setup.base)!))}. Bắt đầu thứ Hai {shortDate(mondayOf(today))}.</p> : null}
-      {setup.error && <p className="habits-error" role="alert">{setup.error}</p>}
-    </LifeDialog>}
+    {setup && <WalletPanel title="Thử thách 52 tuần" note="Mỗi tuần bỏ một khoản, cuối năm nhìn lại." picture="savings" tone="yellow" onClose={() => setSetup(null)} error={setup.error} footer={<PanelActions save="Bắt đầu tuần này" onSave={start} />}>
+      <PanelAmount big label="Tuần nhỏ nhất bỏ" value={setup.base} max={10_000_000} steps={[1_000, 5_000, 10_000, 50_000]} onChange={base => setSetup({ ...setup, base, error: '' })} />
+      <PanelPick look="segment" label="Thứ tự" value={setup.mode} onChange={mode => setSetup({ ...setup, mode })} options={[{ id: 'asc', label: 'Tăng dần', note: 'dễ lúc đầu' }, { id: 'desc', label: 'Giảm dần', note: 'nhẹ dịp cuối năm' }] as const} />
+      {!!amountOf(setup.base) && <PanelFacts rows={[{ label: 'Tuần đầu', value: vnd(weekAmount({ mode: setup.mode, base: amountOf(setup.base)! }, 1)) }, { label: 'Tuần cuối', value: vnd(weekAmount({ mode: setup.mode, base: amountOf(setup.base)! }, 52)) }, { label: 'Sau 52 tuần', value: vnd(c52Target(amountOf(setup.base)!)), tone: 'good' }]} />}
+      <PanelSelect label="Gắn với hũ" optional value={setup.jarId} hint={jars.length ? undefined : 'Chưa có hũ nào. Tạo hũ ở Quỹ nhỏ nếu muốn gắn.'} onChange={jarId => setSetup({ ...setup, jarId })}><option value="">Không gắn</option>{jars.map(j => <option key={j.id} value={j.id}>{j.jar.name}</option>)}</PanelSelect>
+      {setup.jarId && <PanelSwitch label="Tự cộng tiền vào hũ" note="Đánh dấu tuần nào thì cộng tuần đó vào hũ." checked={setup.auto} onChange={auto => setSetup({ ...setup, auto })} />}
+      <PanelNote>Bắt đầu tính từ thứ Hai {shortDate(mondayOf(today))}.</PanelNote>
+    </WalletPanel>}
   </section>;
 }
 
@@ -140,24 +146,25 @@ function BigBuyPanel({ items, today, apply }: { items: readonly LifeItem[]; toda
     <button type="button" className="life-secondary commit-add" onClick={() => setForm({ id: null, name: '', target: '', monthly: '', startDate: today, note: '', saved: '', error: '' })}><Plus size={17} aria-hidden="true" />Lập kế hoạch mới</button>
     {done.length > 0 && <details className="commit-form-more"><summary>Đã mua ({done.length})</summary><ul className="records-plain">{done.map(v => <li key={v.id}><span>{v.p.name}</span><strong>{vnd(v.p.target)} · {shortDate(v.p.boughtDay!)}</strong></li>)}</ul></details>}
 
-    {form && <LifeDialog title={form.id ? 'Sửa kế hoạch' : 'Kế hoạch mua món lớn'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá kế hoạch.')) setForm(null); } : undefined} />}>
-      <label>Món muốn mua<input maxLength={80} value={form.name} placeholder="Laptop mới, xe máy, tủ lạnh…" onChange={e => setForm({ ...form, name: e.target.value, error: '' })} /></label>
-      <label>Giá mục tiêu<input inputMode="decimal" value={form.target} placeholder="25tr" onChange={e => setForm({ ...form, target: e.target.value, error: '' })} /></label>
-      <label>Để dành mỗi tháng<input inputMode="decimal" value={form.monthly} placeholder="2tr" onChange={e => setForm({ ...form, monthly: e.target.value, error: '' })} /></label>
-      {!form.id && <label>Đã có sẵn (tuỳ chọn)<input inputMode="decimal" value={form.saved} placeholder="0" onChange={e => setForm({ ...form, saved: e.target.value, error: '' })} /></label>}
-      <label>Bắt đầu từ<input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value || today })} /></label>
-      <label>Ghi chú<input maxLength={300} value={form.note} placeholder="Mẫu, nơi mua, lý do…" onChange={e => setForm({ ...form, note: e.target.value })} /></label>
-      {plan !== null && <p className="life-caption">{plan === 0 ? 'Đã đủ tiền ngay từ đầu.' : `Với mức này, khoảng ${plan} tháng nữa là đủ.`}</p>}
-      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-    </LifeDialog>}
-    {add && <LifeDialog title={add.out ? `Rút bớt · ${add.v.p.name}` : `Góp thêm · ${add.v.p.name}`} onClose={() => setAdd(null)} className="habits-sheet" footer={<Footer onCancel={() => setAdd(null)} onSave={saveAdd} saveLabel={add.out ? 'Rút' : 'Góp'} />}>
-      <label>Số tiền<input inputMode="decimal" value={add.amount} onChange={e => setAdd({ ...add, amount: e.target.value, error: '' })} /></label>
-      {amountOf(add.amount) ? <p className="life-caption">= {vnd(amountOf(add.amount)!)}. {add.out ? 'Ghi khi bạn dùng tạm tiền này vào việc khác.' : 'Chỉ ghi trong kế hoạch, không đổi Sổ chi tiêu.'}</p> : null}
-      {add.error && <p className="habits-error" role="alert">{add.error}</p>}
-    </LifeDialog>}
-    {buy && <LifeDialog title={`Đã mua ${buy.p.name}?`} onClose={() => setBuy(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => markBought(buy, false)}>Chỉ đánh dấu</button><button type="button" className="life-primary" onClick={() => markBought(buy, true)}>Ghi khoản chi {big(buy.p.target)}</button></div>}>
-      <p className="life-caption">Ghi khoản chi {vnd(buy.p.target)} danh mục Mua sắm hôm nay, hoặc chỉ đánh dấu đã mua nếu bạn sẽ tự ghi giá thật.</p>
-    </LifeDialog>}
+    {form && <WalletPanel title={form.id ? 'Sửa kế hoạch' : 'Kế hoạch mua món lớn'} note="Để dành trước rồi mua, khỏi phải trả góp." picture={wordPicture(form.name) ?? 'shopping'} tone="violet" onClose={() => setForm(null)} error={form.error}
+      footer={<PanelActions save="Lưu kế hoạch" onSave={save} deleteLabel="Xoá kế hoạch" onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá kế hoạch.')) setForm(null); } : undefined} />}>
+      <div className="wp-group"><PanelText label="Món muốn mua" value={form.name} max={80} placeholder="Laptop mới, xe máy, tủ lạnh…" onChange={name => setForm({ ...form, name, error: '' })} />
+        {!form.id && <PanelIdeas label="Gợi ý món" ideas={BUY_IDEAS} picked={name => name === form.name} onPick={name => setForm({ ...form, name, error: '' })} />}</div>
+      <PanelAmount big label="Giá mục tiêu" value={form.target} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={target => setForm({ ...form, target, error: '' })} />
+      <PanelAmount label="Để dành mỗi tháng" value={form.monthly} onChange={monthly => setForm({ ...form, monthly, error: '' })} />
+      {!form.id && <PanelAmount label="Đã có sẵn" optional value={form.saved} onChange={saved => setForm({ ...form, saved, error: '' })} />}
+      {plan !== null && <PanelNote tone="good">{plan === 0 ? 'Đã đủ tiền ngay từ đầu.' : `Với mức này, khoảng ${plan} tháng nữa là đủ.`}</PanelNote>}
+      <PanelDay label="Bắt đầu từ" value={form.startDate} side={form.startDate < today ? 'past' : 'next'} today={today} onChange={startDate => setForm({ ...form, startDate: startDate || today })} />
+      <PanelText label="Ghi chú" optional value={form.note} max={300} placeholder="Mẫu, nơi mua, lý do…" onChange={note => setForm({ ...form, note })} />
+    </WalletPanel>}
+    {add && <WalletPanel title={add.out ? `Rút bớt từ ${add.v.p.name}` : `Góp thêm cho ${add.v.p.name}`} note={add.out ? 'Ghi khi bạn dùng tạm tiền này vào việc khác.' : 'Chỉ ghi trong kế hoạch, không đổi Sổ chi tiêu.'} picture={wordPicture(add.v.p.name) ?? 'shopping'} tone={add.out ? 'peach' : 'mint'} onClose={() => setAdd(null)} error={add.error} footer={<PanelActions save={add.out ? 'Rút khỏi kế hoạch' : 'Góp vào kế hoạch'} disabled={!amountOf(add.amount)} onSave={saveAdd} />}>
+      <PanelAmount big label="Số tiền" income={!add.out} value={add.amount} onChange={amount => setAdd({ ...add, amount, error: '' })} />
+      <PanelFacts rows={(() => { const now = Math.max(0, add.v.saved + (amountOf(add.amount) ?? 0) * (add.out ? -1 : 1)), left = add.v.p.target - now; return [{ label: 'Đang có', value: vnd(add.v.saved) }, { label: 'Sau lần này', value: `${vnd(now)} (${Math.min(100, Math.floor(now / add.v.p.target * 100))}%)`, tone: add.out ? undefined : 'good' as const }, left > 0 ? { label: 'Còn thiếu', value: vnd(left) } : { label: 'Mục tiêu', value: 'Đã đủ', tone: 'good' as const }]; })()} />
+    </WalletPanel>}
+    {buy && <WalletPanel title={`Đã mua ${buy.p.name}?`} note="Để dành đủ rồi mới mua, làm tốt lắm." picture={wordPicture(buy.p.name) ?? 'shopping'} ticket={{ lines: ['Đã', 'đủ'], tone: 'done' }} tone="mint" onClose={() => setBuy(null)} footer={<PanelActions save={`Ghi chi ${big(buy.p.target)}`} onSave={() => markBought(buy, true)} second="Chỉ đánh dấu" onSecond={() => markBought(buy, false)} />}>
+      <PanelFacts rows={[{ label: 'Giá mục tiêu', value: vnd(buy.p.target) }, { label: 'Đã để dành', value: vnd(buy.saved), tone: 'good' }]} />
+      <PanelNote>Ghi chi thì khoản {vnd(buy.p.target)} vào Sổ chi tiêu hôm nay, mục Mua sắm. Nếu giá thật khác, chọn Chỉ đánh dấu rồi tự ghi.</PanelNote>
+    </WalletPanel>}
   </>;
 }
 
@@ -265,36 +272,38 @@ export function WealthWorkspace({ notify }: { notify: (m: string) => void }) {
     </>}
     <Sync space={space} notify={notify} />
 
-    {asset && <LifeDialog title={asset.id ? 'Sửa tài sản' : 'Thêm tài sản'} onClose={() => setAsset(null)} className="habits-sheet" footer={<Footer onCancel={() => setAsset(null)} onDelete={asset.id ? () => { if (apply([{ id: asset.id!, deleted: true }], 'Đã xoá.')) setAsset(null); } : undefined} onSave={saveAsset} />}>
-      <label>Tên<input maxLength={60} value={asset.name} placeholder="Tài khoản ngân hàng, vàng 2 chỉ, xe máy…" onChange={e => setAsset({ ...asset, name: e.target.value, error: '' })} /></label>
-      <label>Loại<select value={asset.kind} onChange={e => setAsset({ ...asset, kind: e.target.value as Asset['kind'] })}>{ASSET_KINDS.map(x => <option key={x} value={x}>{ASSET_LABELS[x]}</option>)}</select></label>
-      <label>Giá trị ước tính<input inputMode="text" value={asset.amount} placeholder="20tr" onChange={e => setAsset({ ...asset, amount: e.target.value, error: '' })} /></label>
-      <label>Ghi chú<input maxLength={200} value={asset.note} onChange={e => setAsset({ ...asset, note: e.target.value })} /></label>
-      {asset.error && <p className="habits-error" role="alert">{asset.error}</p>}
-    </LifeDialog>}
-    {inv && <LifeDialog title={inv.id ? 'Sửa khoản đầu tư' : 'Thêm khoản đầu tư'} onClose={() => setInv(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setInv(null)} onDelete={inv.id ? () => { if (apply(deleteInvest(items, inv.id!), 'Đã xoá khoản đầu tư.')) setInv(null); } : undefined} onSave={saveInv} />}>
-      <label>Tên<input maxLength={60} value={inv.name} placeholder="Sổ tiết kiệm 6 tháng, vàng SJC…" onChange={e => setInv({ ...inv, name: e.target.value, error: '' })} /></label>
-      <div className="records-two"><label>Loại<select value={inv.kind} onChange={e => setInv({ ...inv, kind: e.target.value as Investment['kind'] })}>{INVEST_KINDS.map(x => <option key={x} value={x}>{INVEST_LABELS[x]}</option>)}</select></label><label>Tiền gốc<input inputMode="text" value={inv.principal} placeholder="50tr" onChange={e => setInv({ ...inv, principal: e.target.value, error: '' })} /></label></div>
-      <label>Ngày bắt đầu<input type="date" value={inv.startDate} onChange={e => setInv({ ...inv, startDate: e.target.value })} /></label>
-      {inv.kind === 'savings' && <><div className="records-two"><label>Kỳ hạn (tháng)<input inputMode="numeric" value={inv.termMonths} placeholder="6" onChange={e => setInv({ ...inv, termMonths: e.target.value.replace(/\D/g, '') })} /></label><label>Lãi suất %/năm<input inputMode="decimal" value={inv.interestRate} placeholder="4,7" onChange={e => setInv({ ...inv, interestRate: e.target.value })} /></label></div>
-        <label>Ngày đáo hạn<input type="date" value={inv.maturityDate} onChange={e => setInv({ ...inv, maturityDate: e.target.value })} /></label></>}
-      <label>Ghi chú<input maxLength={300} value={inv.note} placeholder="Ngân hàng, nơi cất sổ…" onChange={e => setInv({ ...inv, note: e.target.value })} /></label>
-      {inv.error && <p className="habits-error" role="alert">{inv.error}</p>}
-    </LifeDialog>}
-    {value && <LifeDialog title={value.close ? `Chốt: ${value.name}` : `Giá trị: ${value.name}`} onClose={() => setValue(null)} className="habits-sheet" footer={<Footer onCancel={() => setValue(null)} onSave={saveValue} saveLabel={value.close ? 'Chốt khoản này' : 'Lưu'} />}>
-      <label>{value.close ? 'Số tiền nhận về' : 'Giá trị hiện tại'}<input inputMode="text" value={value.value} onChange={e => setValue({ ...value, value: e.target.value, error: '' })} /></label>
-      <label>Ngày<input type="date" value={value.day} max={today} onChange={e => setValue({ ...value, day: e.target.value })} /></label>
-      {value.close && <p className="life-caption">Khoản đã chốt không còn tính vào tài sản ròng. Nếu nhận tiền về tài khoản, ghi thêm một khoản thu trong Sổ chi tiêu.</p>}
-      {value.error && <p className="habits-error" role="alert">{value.error}</p>}
-    </LifeDialog>}
-    {retire && <LifeDialog title="Hồ sơ hưu trí" onClose={() => setRetire(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setRetire(null)} onSave={saveRetire} />}>
-      <div className="records-two"><label>Năm sinh<input inputMode="numeric" value={retire.birthYear} placeholder="1999" onChange={e => setRetire({ ...retire, birthYear: e.target.value.replace(/\D/g, '').slice(0, 4), error: '' })} /></label><label>Giới tính<select value={retire.gender} onChange={e => { const g = e.target.value as RetireProfile['gender']; setRetire({ ...retire, gender: g, age: String(RETIRE_DEFAULT_AGE[g]) }); }}><option value="male">Nam</option><option value="female">Nữ</option></select></label></div>
-      <div className="records-two"><label>Số năm đã đóng BHXH<input inputMode="decimal" value={retire.years} placeholder="4" onChange={e => setRetire({ ...retire, years: e.target.value, error: '' })} /></label><label>Tuổi nghỉ hưu dự kiến<input inputMode="numeric" value={retire.age} onChange={e => setRetire({ ...retire, age: e.target.value.replace(/\D/g, '').slice(0, 2), error: '' })} /></label></div>
-      <label>Mức lương đóng bảo hiểm bình quân/tháng<input inputMode="text" value={retire.salary} placeholder="12tr" onChange={e => setRetire({ ...retire, salary: e.target.value, error: '' })} /></label>
-      <label>Muốn chi mỗi tháng khi nghỉ hưu (theo giá hôm nay)<input inputMode="text" value={retire.desired} placeholder="10tr" onChange={e => setRetire({ ...retire, desired: e.target.value, error: '' })} /></label>
-      <label className="commit-check"><input type="checkbox" checked={retire.still} onChange={e => setRetire({ ...retire, still: e.target.checked })} />Vẫn đóng BHXH đều tới lúc nghỉ hưu</label>
-      <p className="life-caption">Tuổi nghỉ hưu đang tăng dần theo Bộ luật Lao động 2019: nam 62 tuổi từ năm 2028, nữ 60 tuổi từ năm 2035.</p>
-      {retire.error && <p className="habits-error" role="alert">{retire.error}</p>}
-    </LifeDialog>}
+    {asset && <WalletPanel title={asset.id ? 'Sửa tài sản' : 'Thêm tài sản'} note="Giá trị do bạn ước tính, cập nhật khi thay đổi." picture={ASSET_PICTURES[asset.kind]} tone="aqua" onClose={() => setAsset(null)} error={asset.error}
+      footer={<PanelActions save="Lưu tài sản" onSave={saveAsset} deleteLabel="Xoá tài sản" onDelete={asset.id ? () => { if (apply([{ id: asset.id!, deleted: true }], 'Đã xoá.')) setAsset(null); } : undefined} />}>
+      <PanelPick look="grid" label="Loại" value={asset.kind} onChange={kind => setAsset({ ...asset, kind })} options={ASSET_KINDS.map(id => ({ id, label: id === 'bank' ? 'Ngân hàng' : ASSET_LABELS[id], picture: ASSET_PICTURES[id], tone: 'aqua' as const }))} />
+      <PanelText label="Tên" value={asset.name} max={60} placeholder="Tài khoản ngân hàng, vàng 2 chỉ…" onChange={name => setAsset({ ...asset, name, error: '' })} />
+      <PanelAmount big label="Giá trị ước tính" value={asset.amount} steps={[500_000, 1_000_000, 5_000_000, 10_000_000]} onChange={amount => setAsset({ ...asset, amount, error: '' })} />
+      <PanelText label="Ghi chú" optional value={asset.note} max={200} placeholder="Cất ở đâu, mua khi nào…" onChange={note => setAsset({ ...asset, note })} />
+    </WalletPanel>}
+    {inv && <WalletPanel title={inv.id ? 'Sửa khoản đầu tư' : 'Thêm khoản đầu tư'} note="Ghi tiền gốc, rồi tự cập nhật giá trị theo thời gian." picture={INVEST_PICTURES[inv.kind]} ticket={inv.kind === 'savings' && inv.maturityDate ? (mark => ({ lines: mark.ticket, tone: mark.tone }))(dueMark(inv.maturityDate, today)) : null} tone="lime" onClose={() => setInv(null)} error={inv.error}
+      footer={<PanelActions save="Lưu khoản đầu tư" onSave={saveInv} deleteLabel="Xoá khoản đầu tư" onDelete={inv.id ? () => { if (apply(deleteInvest(items, inv.id!), 'Đã xoá khoản đầu tư.')) setInv(null); } : undefined} />}>
+      <PanelPick look="grid" label="Loại" value={inv.kind} onChange={kind => setInv({ ...inv, kind })} options={INVEST_KINDS.map(id => ({ id, label: INVEST_LABELS[id], picture: INVEST_PICTURES[id], tone: 'lime' as const }))} />
+      <PanelText label="Tên" value={inv.name} max={60} placeholder="Sổ tiết kiệm 6 tháng, vàng nhẫn…" onChange={name => setInv({ ...inv, name, error: '' })} />
+      <PanelAmount big label="Tiền gốc" value={inv.principal} steps={[500_000, 1_000_000, 5_000_000, 10_000_000]} onChange={principal => setInv({ ...inv, principal, error: '' })} />
+      <PanelDay label="Ngày bắt đầu" side={inv.startDate > today ? 'next' : 'past'} value={inv.startDate} today={today} onChange={startDate => setInv({ ...inv, startDate })} />
+      {inv.kind === 'savings' && <><div className="wp-two"><PanelText label="Kỳ hạn" value={inv.termMonths} inputMode="numeric" suffix="tháng" placeholder="6" onChange={text => setInv({ ...inv, termMonths: text.replace(/\D/g, '') })} /><PanelText label="Lãi suất" value={inv.interestRate} inputMode="decimal" suffix="%/năm" placeholder="4,7" onChange={interestRate => setInv({ ...inv, interestRate })} /></div>
+        <PanelDay label="Ngày đáo hạn" optional value={inv.maturityDate} today={today} cells={[3, 6, 12].map(n => { const day = addMonthsTo(inv.startDate || today, n); return { day, top: `${n} tháng`, text: `${shortDate(day)}/${day.slice(2, 4)}` }; })} onChange={maturityDate => setInv({ ...inv, maturityDate })} /></>}
+      <PanelText label="Ghi chú" optional value={inv.note} max={300} placeholder="Ngân hàng, nơi cất sổ…" onChange={note => setInv({ ...inv, note })} />
+      <PanelNote>App không lấy giá thị trường và không gợi ý mua bán.</PanelNote>
+    </WalletPanel>}
+    {value && (() => { const row = invs.find(x => x.id === value.id), now = amountOf(value.value), gain = row && now !== null ? now - row.inv.principal : null; return <WalletPanel title={value.close ? `Chốt ${value.name}` : `Giá trị ${value.name}`} note={value.close ? 'Khoản đã chốt không còn tính vào tài sản ròng.' : 'Nhập giá trị hôm nay để thấy lãi hay lỗ.'} picture={row ? INVEST_PICTURES[row.inv.kind] : 'savings'} tone={value.close ? 'peach' : 'lime'} onClose={() => setValue(null)} error={value.error} footer={<PanelActions save={value.close ? 'Chốt khoản này' : 'Lưu giá trị'} onSave={saveValue} />}>
+      <PanelAmount big label={value.close ? 'Số tiền nhận về' : 'Giá trị hiện tại'} value={value.value} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={next => setValue({ ...value, value: next, error: '' })} />
+      {row && gain !== null && <PanelFacts rows={[{ label: 'Tiền gốc', value: vnd(row.inv.principal) }, { label: gain < 0 ? 'Đang lỗ' : gain ? 'Đang lãi' : 'Chưa lãi, chưa lỗ', value: `${vnd(Math.abs(gain))}${row.inv.principal ? ` (${pct(Math.round(Math.abs(gain) / row.inv.principal * 1000) / 10)})` : ''}`, tone: gain < 0 ? 'bad' : gain ? 'good' : undefined }]} />}
+      <PanelDay label="Ngày" side="past" max={today} value={value.day} today={today} onChange={day => setValue({ ...value, day })} />
+      {value.close && <PanelNote>Nếu nhận tiền về tài khoản, ghi thêm một khoản thu trong Sổ chi tiêu.</PanelNote>}
+    </WalletPanel>; })()}
+    {retire && <WalletPanel title="Hồ sơ hưu trí" note="Số năm đóng xem trong ứng dụng VssID." picture="family" tone="aqua" onClose={() => setRetire(null)} error={retire.error} footer={<PanelActions save="Lưu hồ sơ" onSave={saveRetire} />}>
+      <PanelPick look="segment" label="Giới tính" value={retire.gender} onChange={gender => setRetire({ ...retire, gender, age: String(RETIRE_DEFAULT_AGE[gender]) })} options={[{ id: 'male', label: 'Nam' }, { id: 'female', label: 'Nữ' }] as const} />
+      <div className="wp-two"><PanelText label="Năm sinh" value={retire.birthYear} inputMode="numeric" placeholder="1999" onChange={text => setRetire({ ...retire, birthYear: text.replace(/\D/g, '').slice(0, 4), error: '' })} /><PanelText label="Nghỉ hưu lúc" value={retire.age} inputMode="numeric" suffix="tuổi" onChange={text => setRetire({ ...retire, age: text.replace(/\D/g, '').slice(0, 2), error: '' })} /></div>
+      <PanelText label="Đã đóng BHXH" value={retire.years} inputMode="decimal" suffix="năm" placeholder="4" onChange={years => setRetire({ ...retire, years, error: '' })} />
+      <PanelAmount label="Lương đóng bảo hiểm mỗi tháng" value={retire.salary} onChange={salary => setRetire({ ...retire, salary, error: '' })} hint="Mức bình quân, xem trên bảng lương." />
+      <PanelAmount label="Muốn chi mỗi tháng khi nghỉ hưu" value={retire.desired} onChange={desired => setRetire({ ...retire, desired, error: '' })} hint="Tính theo giá hôm nay." />
+      <PanelSwitch label="Vẫn đóng BHXH đều" note="Tới lúc nghỉ hưu." checked={retire.still} onChange={still => setRetire({ ...retire, still })} />
+      <PanelNote>Tuổi nghỉ hưu đang tăng dần theo Bộ luật Lao động 2019: nam 62 tuổi từ năm 2028, nữ 60 tuổi từ năm 2035.</PanelNote>
+    </WalletPanel>}
   </section>;
 }

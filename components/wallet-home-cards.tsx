@@ -24,7 +24,7 @@ export type HomeTet = { name: string; day: string; days: number; during: boolean
 
 /** Hình minh hoạ: chỉ để nhận ra nhanh, nên trình đọc màn hình bỏ qua. Hình ở các thẻ dưới tải sau (`later`) nhưng không chờ tới lúc cuộn tới,
     vì Safari chỉ bắt đầu tải hình `lazy` khi nó đã hiện trong khung cuộn, ô sẽ trống một nhịp. */
-function Pic({ id, className, later, style }: { id: PictureId; className?: string; later?: boolean; style?: CSSProperties }) {
+export function Pic({ id, className, later, style }: { id: PictureId; className?: string; later?: boolean; style?: CSSProperties }) {
   const { src, width, height } = PICTURES[id];
   return <img className={className ? `wh-pic ${className}` : 'wh-pic'} src={src} width={width} height={height} style={style} alt="" aria-hidden="true" draggable={false} decoding="async" fetchPriority={later ? 'low' : undefined} />;
 }
@@ -38,7 +38,7 @@ const signed = (n: number) => n < 0 ? '−' : n > 0 ? '+' : '';
 /** Nhãn hạn hình tấm vé, cùng nét cắt với nhãn ở trang Hôm nay và Mặc gì. Mọi nhãn cao bằng nhau; chữ dài hoặc có chữ M thì vé dài thêm
     để chữ không chạm nét cắt hai bên. */
 const ticketWidth = (lines: readonly string[]) => Math.max(...lines.map(line => line.length > 7 ? 168 : /m/i.test(line) ? 156 : 144));
-function Ticket({ lines, tone }: { lines: readonly [string, string]; tone: DueTone }) {
+export function Ticket({ lines, tone }: { lines: readonly [string, string]; tone: DueTone | 'done' }) {
   const w = ticketWidth(lines), path = `M19 18H${w - 19}Q${w - 11} 18 ${w - 11} 26V43C${w - 30} 43 ${w - 30} 69 ${w - 11} 69V86Q${w - 11} 94 ${w - 19} 94H19Q11 94 11 86V69C30 69 30 43 11 43V26Q11 18 19 18Z`;
   return <span className="wh-ticket" data-tone={tone} style={{ aspectRatio: `${w} / 112` }}>
     <svg viewBox={`0 0 ${w} 112`} fill="none" aria-hidden="true" focusable="false"><path d={path} fill="currentColor" stroke="#fff" strokeWidth="7" strokeLinejoin="round" /><path d={path} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2" /></svg>
@@ -117,7 +117,7 @@ function Due({ due, ideas, unknown, hidden, amount, onOpen, onOpenDue, onAddDue 
 
 // ---------------------------------------------------------------- Sổ chi tiêu
 // Màu gắn với danh mục, không theo thứ hạng: tháng nào Ăn uống cũng vàng, Nhà ở cũng xanh trời.
-const CATEGORY_TONES: Record<Category, string> = { 'Ăn uống': 'yellow', 'Đi lại': 'peach', 'Nhà ở': 'sky', 'Mua sắm': 'violet', 'Hóa đơn': 'mint', 'Sức khỏe': 'pink', 'Học tập': 'aqua', 'Giải trí': 'lime', 'Khác': 'gray' };
+export const CATEGORY_TONES: Record<Category, string> = { 'Ăn uống': 'yellow', 'Đi lại': 'peach', 'Nhà ở': 'sky', 'Mua sắm': 'violet', 'Hóa đơn': 'mint', 'Sức khỏe': 'pink', 'Học tập': 'aqua', 'Giải trí': 'lime', 'Khác': 'gray' };
 // Luôn đủ bốn ô: tháng chưa ghi hoặc mới có vài danh mục thì các ô còn lại là lối ghi nhanh đúng danh mục đó.
 const TOP = 4, COMMON: readonly Category[] = ['Nhà ở', 'Ăn uống', 'Hóa đơn', 'Mua sắm'];
 function Ledger({ ledger, hidden, amount, onOpen, onRecord }: { ledger: HomeLedger; hidden: boolean; amount: Amount; onOpen: (tool: Tool) => void; onRecord: (category: Category) => void }) {

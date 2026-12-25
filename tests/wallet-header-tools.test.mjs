@@ -8,6 +8,7 @@ const wallet=read('components/wallet-workspace.tsx');
 const tools=read('components/use-app-tool.ts');
 const quick=read('components/app-quick-action-panel.tsx');
 const css=read('app/wallet-bento.css');
+const browse=read('components/wallet-browse-panels.tsx'),lines=read('components/wallet-line-panels.tsx');
 
 test('Ví bỏ hàng tiêu đề Ví tự lập cùng 3 nút',()=>{
  assert.doesNotMatch(top,/<h2>Ví tự lập<\/h2>|Kỳ đến|WalletBentoTools|wb-head/);
@@ -29,10 +30,10 @@ test('nút ẩn/hiện số tiền nằm trong thẻ Tiền thực có',()=>{
 
 test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang Ví',()=>{
  assert.match(wallet,/\{id:'switch',label:'Chuyển hướng trang Ví',short:'Các trang',icon:Layers3,onClick:\(\)=>setPanel\('switcher'\)\}/);
- assert.match(wallet,/title="Chuyển hướng trang"/);
- assert.match(wallet,/WALLET_APPS\.map\(\(\{id,note\}\)=><button key=\{id\} aria-current=\{view===id\?'page':undefined\}/);
+ assert.match(wallet,/panel==='switcher'&&<WalletPagesPanel view=\{view\}/);
+ assert.match(browse,/title="Chuyển hướng trang"/);
+ assert.match(browse,/group\.pages\.map\(id => <button type="button" key=\{id\} aria-current=\{view === id \? 'page' : undefined\}/);
  assert.doesNotMatch(wallet,/setRecents|Các app Ví gần đây/);
- assert.match(css,/:is\(\.life-app, \.life-editor\) label\.wallet-os-search \{ display: flex;/);
 });
 
 test('thẻ Số dư của bạn: không còn khoảng trống phía trên, mắt ở bên phải, nhãn mới trong panel số tiền',()=>{
@@ -40,9 +41,8 @@ test('thẻ Số dư của bạn: không còn khoảng trống phía trên, mắ
  assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%;/);
  assert.doesNotMatch(css,/\.wb-balance-art \{ top: 50px; \}/);
  assert.doesNotMatch(top,/TIỀN THỰC CÓ/);
- const finance=read('components/finance-workspace.tsx');
- assert.match(finance,/<AmountInput label="Nhập số dư hiện tại" max=\{BALANCE_MAX_VND\} value=\{balanceEditor\.balance\}/);
- assert.doesNotMatch(finance,/Tiền thực còn hiện tại/);
+ assert.match(lines,/<PanelAmount big label="Số dư hiện tại" value=\{draft\.balance\} max=\{BALANCE_MAX_VND\}/);
+ assert.doesNotMatch(lines+read('components/finance-workspace.tsx'),/Tiền thực còn hiện tại/);
 });
 
 test('nút Nhập số tiền hiện có và số dư trọn một dòng: ảnh ví nhường chỗ, không nút nào đè chữ',()=>{
@@ -71,13 +71,13 @@ test('ẩn số dư: mỗi chữ số một dấu chấm, nút mắt nằm cạn
 });
 
 test('số dư nhập tối đa 200 triệu đồng',()=>{
- const finance=read('components/finance-workspace.tsx'),shared=read('components/everyday-shared.tsx');
- assert.match(finance,/export const BALANCE_MAX_VND=200_000_000;/);
- assert.match(finance,/<AmountInput label="Nhập số dư hiện tại" max=\{BALANCE_MAX_VND\}/);
- assert.match(finance,/disabled=\{amountOverMax\(balanceEditor\.balance,BALANCE_MAX_VND\)\|\|/);
- assert.match(finance,/onClick=\{\(\)=>\{if\(amountOverMax\(balanceEditor\.balance,BALANCE_MAX_VND\)\)return;/);
- assert.match(shared,/maxLength=\{max!==undefined\?String\(max\)\.length:11\}/);
- assert.match(shared,/Số dư nhập tối đa \$\{max\.toLocaleString\('vi-VN'\)\} đ\./);
- const over=(v,m)=>/^\d+$/.test(v)&&Number(v)>m;
- assert.equal(over('200000000',200_000_000),false);assert.equal(over('200000001',200_000_000),true);assert.equal(over('',200_000_000),false);
+ const panel=read('components/wallet-panel.tsx');
+ assert.match(lines,/export const BALANCE_MAX_VND = 200_000_000;/);
+ assert.match(lines,/over = value !== null && value > BALANCE_MAX_VND/);
+ assert.match(lines,/disabled=\{over \|\| /);
+ assert.match(lines,/if \(!over && onSave\(\{ \.\.\.draft, balance: settled \}\)\) onClose\(\);/);
+ // Chín chữ số là đủ cho 200.000.000; gõ quá thì ô báo ngay tại chỗ, nút Lưu khoá lại.
+ assert.match(lines,/max=\{BALANCE_MAX_VND\} digits=\{9\}/);
+ assert.match(panel,/over = max !== undefined && amount !== null && amount > max/);
+ assert.match(panel,/Nhập tối đa \$\{max!\.toLocaleString\('vi-VN'\)\} ₫\./);
 });

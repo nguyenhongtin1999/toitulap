@@ -3,7 +3,8 @@
 // hai công cụ mới trong Ví (Thuế TNCN, Trung tâm Tết).
 import { useMemo, useState } from 'react';
 import { AlertCircle, CalendarClock, Check, Gift, Landmark, Minus, PartyPopper, Plus, Receipt, Sparkles, Sprout, TrendingDown, TrendingUp } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
+import { PanelActions, PanelAmount, PanelDay, PanelFacts, PanelNote, PanelPick, WalletPanel } from './wallet-panel';
+import { wordPicture } from '../lib/wallet-picture';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
 import { BONUS_KEYS, type EventBudget, type LifeChange, type LifeItem, type SavingsJar } from '../lib/life-spaces';
@@ -223,18 +224,15 @@ export function TetWorkspace({ notify, onOpen }: { notify: (m: string) => void; 
     </section>
     <LifeSyncCard space={space} what="sổ tiền" stored="Kế hoạch thưởng Tết và việc chuẩn bị Tết, cùng sổ tiền trong Ví." notify={notify} />
 
-    {dialog?.kind === 'receive' && <LifeDialog title="Thưởng đã nhận" onClose={() => setDialog(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setDialog(null)}>Huỷ</button><button type="button" className="life-primary" onClick={saveReceive}>Chốt số này</button></div>}>
-      <label>Số thưởng thật đã nhận<input inputMode="text" value={dialog.amount} onChange={e => setDialog({ ...dialog, amount: e.target.value, error: '' })} /></label>
-      {amountOf(dialog.amount) !== null && <p className="life-caption">= {vnd(amountOf(dialog.amount)!)}</p>}
-      <label>Ngày nhận<input type="date" value={dialog.day} max={today} onChange={e => setDialog({ ...dialog, day: e.target.value })} /></label>
-      <p className="life-caption">Từ đây các phần được tính trên số thật này. Ghi khoản thu vào Sổ chi tiêu riêng nếu bạn muốn nó vào báo cáo thu nhập.</p>
-      {dialog.error && <p className="habits-error" role="alert">{dialog.error}</p>}
-    </LifeDialog>}
-    {dialog?.kind === 'apply' && <LifeDialog title={dialog.key === 'savings' ? 'Cộng vào hũ tiết kiệm' : 'Ghi trả nợ'} onClose={() => setDialog(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setDialog(null)}>Huỷ</button><button type="button" className="life-primary" disabled={!dialog.target} onClick={() => runApply(dialog.key, dialog.target)}>Áp dụng</button></div>}>
-      {dialog.key === 'savings' ? (jars.length ? <label>Chọn hũ<select value={dialog.target} onChange={e => setDialog({ ...dialog, target: e.target.value, error: '' })}><option value="">Chọn…</option>{jars.map(j => <option key={j.id} value={j.id}>{j.jar.name} · đang có {vnd(j.jar.saved)}</option>)}</select></label> : <p className="life-caption">Chưa có hũ tiết kiệm nào. Tạo hũ trong Quỹ nhỏ trước.</p>)
-        : (debts.length ? <label>Chọn khoản nợ<select value={dialog.target} onChange={e => setDialog({ ...dialog, target: e.target.value, error: '' })}><option value="">Chọn…</option>{debts.map(d => <option key={d.id} value={d.id}>{d.debt.title} · còn {vnd(d.remaining)}</option>)}</select></label> : <p className="life-caption">Không có khoản nợ nào đang trả.</p>)}
-      <p className="life-caption">Mỗi phần chỉ áp dụng một lần. Trả nợ không ghi quá số còn nợ.</p>
-      {dialog.error && <p className="habits-error" role="alert">{dialog.error}</p>}
-    </LifeDialog>}
+    {dialog?.kind === 'receive' && <WalletPanel title="Thưởng đã nhận" note="Từ đây các phần được chia trên số thật này." picture="tet" tone="late" onClose={() => setDialog(null)} error={dialog.error} footer={<PanelActions save="Chốt số này" onSave={saveReceive} />}>
+      <PanelAmount big income label="Số thưởng thật đã nhận" value={dialog.amount} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={amount => setDialog({ ...dialog, amount, error: '' })} />
+      <PanelDay label="Ngày nhận" side="past" max={today} value={dialog.day} today={today} onChange={day => setDialog({ ...dialog, day })} />
+      <PanelNote>Muốn có trong báo cáo thu nhập thì ghi thêm một khoản thu ở Sổ chi tiêu.</PanelNote>
+    </WalletPanel>}
+    {dialog?.kind === 'apply' && <WalletPanel title={dialog.key === 'savings' ? 'Cộng vào hũ tiết kiệm' : 'Ghi trả nợ'} note={dialog.key === 'savings' ? 'Mỗi phần chỉ áp dụng một lần.' : 'Không ghi quá số còn nợ, mỗi phần một lần.'} picture={dialog.key === 'savings' ? 'savings' : 'wallet'} tone={dialog.key === 'savings' ? 'mint' : 'peach'} onClose={() => setDialog(null)} error={dialog.error} footer={<PanelActions save="Áp dụng" disabled={!dialog.target} onSave={() => runApply(dialog.key, dialog.target)} />}>
+      {dialog.key === 'savings' ? (jars.length ? <PanelPick label="Chọn hũ" value={dialog.target} onChange={target => setDialog({ ...dialog, target, error: '' })} options={jars.map(j => ({ id: j.id, label: j.jar.name, note: `đang có ${vnd(j.jar.saved)}`, picture: wordPicture(j.jar.name) ?? 'savings' }))} /> : <PanelNote>Chưa có hũ tiết kiệm nào. Tạo hũ trong Quỹ nhỏ trước.</PanelNote>)
+        : (debts.length ? <PanelPick label="Chọn khoản nợ" value={dialog.target} onChange={target => setDialog({ ...dialog, target, error: '' })} options={debts.map(d => ({ id: d.id, label: d.debt.title, note: `còn ${vnd(d.remaining)}`, picture: 'wallet' as const }))} /> : <PanelNote>Không có khoản nợ nào đang trả.</PanelNote>)}
+      {dialog.target && (() => { const r = applyBonusPart(items, today, tet.lunarYear, dialog.key, dialog.target); return r.ok ? <PanelFacts rows={[{ label: dialog.key === 'savings' ? 'Cộng vào hũ' : 'Ghi đã trả', value: vnd(r.amount), tone: 'good' }]} /> : null; })()}
+    </WalletPanel>}
   </section>;
 }

@@ -1,12 +1,17 @@
 'use client';
 // Biểu mẫu ghi một khoản đã chi, đã thu. Sổ chi tiêu và mọi nút “Ghi chi”, “Ghi thu” của Ví dùng chung một biểu mẫu này,
 // nên bấm ở đâu thì khoản vừa ghi cũng vào Sổ chi tiêu và tính ngay vào “Đã chi”, “Đã thu”.
-import { useState } from 'react';
-import { LifeDialog } from './life-dialog';
+import { useMemo, useState } from 'react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, CreditCard, Smartphone } from 'lucide-react';
+import { PanelActions, PanelAmount, PanelDay, PanelIdeas, PanelMore, PanelNote, PanelPick, PanelSelect, PanelText, WalletPanel, type PanelTone } from './wallet-panel';
+import { CATEGORY_TONES } from './wallet-home-cards';
+import { useMoneyBook } from './use-money-book';
 import { useLife } from './life-workspace';
-import { useLifeSpace } from './use-life-space';
 import { EXPENSE_CATEGORIES, EXPENSE_EMOTIONS, INCOME_SOURCES, PAYMENT_METHODS } from '../lib/life-spaces';
-import { EMOTION_LABELS, METHOD_LABELS, amountOf, expenseChange, incomeChange, vnd, type Expense, type Income } from '../lib/ledger';
+import { EMOTION_LABELS, METHOD_LABELS, amountOf, expenseChange, guessExpenseCategory, guessIncomeSource, incomeChange, learnedCategory, expenseHistory, monthOf, monthSummary, templateChange, templatesOf, vnd, type Expense, type Income } from '../lib/ledger';
+import { frequentExpenses, type Frequent } from '../lib/wallet-panel';
+import { compactMoney } from '../lib/wallet-widget';
+import { CATEGORY_PICTURES, INCOME_PICTURES, linePicture } from '../lib/wallet-picture';
 import { addEnvelopeExpense } from '../lib/money-book';
 import { activeBudget } from '../lib/wallet-budget.mjs';
 
@@ -19,46 +24,68 @@ export const entryOf = (row: { id: string; day: string; kind: string; data: unkn
   return { ...newEntry('expense', row.day), id: row.id, amount: String(e.amount), category: e.category, note: e.note, method: e.method, emotion: e.emotion };
 };
 
-export function LedgerEntryDialog({ entry, today, notify, onClose, onSaved }: { entry: LedgerEntry; today: string; notify: (message: string) => void; onClose: () => void; onSaved?: (saved: LedgerSaved) => void }) {
-  const money = useLifeSpace('money'), life = useLife();
-  const [form, setForm] = useState(entry), [envelope, setEnvelope] = useState(''), [error, setError] = useState('');
+const METHOD_ICONS = { cash: Banknote, transfer: ArrowLeftRight, card: CreditCard, ewallet: Smartphone } as const;
+/** `hidden`: đang ẩn số tiền ở trang Ví thì bảng này cũng không nêu tổng đã chi. */
+export function LedgerEntryDialog({ entry, today, hidden, notify, onClose, onSaved }: { entry: LedgerEntry; today: string; hidden?: boolean; notify: (message: string) => void; onClose: () => void; onSaved?: (saved: LedgerSaved) => void }) {
+  const money = useMoneyBook(), life = useLife();
+  // `chosen`: người dùng đã tự chạm chọn danh mục hay nguồn thu thì ghi chú không đổi lựa chọn ấy nữa. `done`: khoản vừa lưu bằng “Lưu, ghi tiếp”.
+  const [form, setForm] = useState(entry), [envelope, setEnvelope] = useState(''), [error, setError] = useState(''), [chosen, setChosen] = useState(!!entry.id || entry.category !== 'Ăn uống'), [picked, setPicked] = useState<Frequent | null>(null), [done, setDone] = useState('');
   const patch = (next: Partial<LedgerEntry>) => { setForm({ ...form, ...next }); setError(''); };
-  const open = life.ready && !life.conflicts.finance, finance = life.values.finance;
+  const spending = form.kind === 'expense', open = life.ready && !life.conflicts.finance, finance = life.values.finance;
   // Kỳ này đang chia tiền theo phần thì khoản mới có thể trừ thẳng vào một phần; để trống là ghi vào Sổ chi tiêu.
-  const cycle = open && !form.id && form.kind === 'expense' ? activeBudget(finance) as NonNullable<typeof finance.budget>['cycles'][number] | null : null;
-  const linked = cycle?.envelopes.find(e => e.id === envelope) ?? null;
-  const apply = (changes: Parameters<typeof money.apply>[0], message: string) => { const r = money.apply(changes); if (r.ok) notify(message); else setError(r.reason); return r.ok; };
-  const save = () => {
+  const cycle = open && !form.id && spending ? activeBudget(finance) as NonNullable<typeof finance.budget>['cycles'][number] | null : null;
+  const linked = cycle?.envelopes.find(e => e.id === envelope) ?? null, typed = amountOf(form.amount);
+  const often = useMemo(() => entry.id ? [] : frequentExpenses(money.own, today), [money.own, today, entry.id]), history = useMemo(() => expenseHistory(money.own), [money.own]);
+  // Đã chi bao nhiêu cho danh mục này trong tháng của khoản, kể cả khoản đang nhập, để biết còn trong hạn mức hay không.
+  const month = useMemo(() => monthSummary(money.items, monthOf(form.day || today), today), [money.items, form.day, today]), group = month.categories.find(c => c.category === form.category);
+  const old = entry.id && entry.kind === 'expense' && entry.category === form.category && monthOf(entry.day) === month.month ? amountOf(entry.amount) ?? 0 : 0, sum = (group?.spent ?? 0) - old + (typed ?? 0), left = group?.limit ? group.limit - sum : null;
+  const status = hidden || !spending || !sum ? '' : left === null ? `tháng ${Number(month.month.slice(5))}: ${vnd(sum)}` : left < 0 ? `vượt hạn mức ${vnd(-left)}` : `còn ${vnd(left)} trong hạn mức`;
+  const write = (note: string) => {
+    const next: Partial<LedgerEntry> = { note };
+    if (!chosen && note.trim().length > 1) { if (spending) { const guess = learnedCategory(note, history) ?? guessExpenseCategory(note); if (guess !== 'Khác') next.category = guess; } else { const guess = guessIncomeSource(note); if (guess !== 'Khác') next.source = guess; } }
+    patch(next);
+  };
+  const reuse = (f: Frequent) => { setPicked(f); setChosen(true); patch({ amount: String(f.amount), category: f.category, note: f.title, method: f.method ?? form.method }); };
+  const save = (more: boolean) => {
     const amount = amountOf(form.amount), note = form.note.trim();
     if (!amount || amount > 2_000_000_000) { setError('Nhập số tiền, ví dụ 35000 hoặc 35k.'); return; }
     if (!form.day || form.day > today) { setError('Chọn ngày không ở tương lai.'); return; }
+    let message: string;
     if (linked) {
       try { if (!life.set('finance', addEnvelopeExpense(finance, { title: note, amount, day: form.day, envelopeId: linked.id, category: form.category }))) { setError('Chưa lưu được. Kiểm tra bộ nhớ của trình duyệt rồi thử lại.'); return; } }
       catch (cause) { setError((cause as Error).message); return; }
-      notify(`Đã ghi khoản chi ${vnd(amount)} vào phần ${linked.name}.`);
+      message = `Đã ghi khoản chi ${vnd(amount)} vào phần ${linked.name}.`;
     } else {
-      const change = form.kind === 'expense'
+      const change = spending
         ? expenseChange(form.id, form.day, { amount, category: form.category, note, method: form.method, emotion: form.emotion })
         : incomeChange(form.id, form.day, { amount, source: form.source, note });
-      if (!apply([change], form.id ? 'Đã lưu thay đổi.' : `Đã ghi ${form.kind === 'expense' ? 'khoản chi' : 'khoản thu'} ${vnd(amount)}.`)) return;
+      const template = spending && picked?.template && picked.title === note ? templatesOf(money.own).find(t => t.id === picked.template) : undefined;
+      const result = money.apply(template ? [change, templateChange(template.id, { ...template.template, uses: template.template.uses + 1 })] : [change]);
+      if (!result.ok) { setError(result.reason); return; }
+      message = form.id ? 'Đã lưu thay đổi.' : `Đã ghi ${spending ? 'khoản chi' : 'khoản thu'} ${vnd(amount)}.`;
     }
-    onClose();
-    onSaved?.({ kind: form.kind, amount, emotion: linked ? null : form.emotion, isNew: !form.id });
+    onSaved?.({ kind: form.kind, amount, emotion: linked || !spending ? null : form.emotion, isNew: !form.id });
+    if (!more) { notify(message); onClose(); return; }
+    // Ghi tiếp: giữ ngày, danh mục, cách trả vừa chọn; số tiền và ghi chú trống để nhập khoản sau.
+    setDone(message); setPicked(null); setChosen(true); setForm({ ...form, amount: '', note: '', emotion: null });
   };
-  const typed = form.amount ? amountOf(form.amount) : null;
-  return <LifeDialog title={form.id ? 'Sửa khoản' : form.kind === 'expense' ? 'Ghi khoản chi' : 'Ghi khoản thu'} onClose={onClose} className="wallet-genz-sheet wb-panel ledger-entry" initialFocus={form.id ? 'first-control' : 'field'} scrollBody footer={<div className="life-actions">{form.id ? <button type="button" className="life-secondary" onClick={() => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá khoản này.')) onClose(); }}>Xoá</button> : <button type="button" className="life-secondary" onClick={onClose}>Huỷ</button>}<button type="button" className="life-primary" onClick={save}>Lưu</button></div>}>
-    {!form.id && <div className="life-chips" role="group" aria-label="Loại khoản">{(['expense', 'income'] as const).map(k => <button type="button" key={k} className={form.kind === k ? 'selected' : ''} aria-pressed={form.kind === k} onClick={() => patch({ kind: k })}>{k === 'expense' ? 'Khoản chi' : 'Khoản thu'}</button>)}</div>}
-    <label>Số tiền<input inputMode="decimal" value={form.amount} placeholder="35000 hoặc 35k" onChange={e => patch({ amount: e.target.value })} /></label>
-    {typed !== null && <p className="life-caption">= {vnd(typed)}</p>}
-    {form.kind === 'expense'
-      ? <label>Danh mục<select value={form.category} onChange={e => patch({ category: e.target.value as Expense['category'] })}>{EXPENSE_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
-      : <label>Nguồn thu<select value={form.source} onChange={e => patch({ source: e.target.value as Income['source'] })}>{INCOME_SOURCES.map(c => <option key={c}>{c}</option>)}</select></label>}
-    <label>Ngày<input type="date" max={today} value={form.day} onChange={e => patch({ day: e.target.value })} /></label>
-    <label>Ghi chú<input maxLength={linked ? 120 : 200} value={form.note} placeholder={form.kind === 'expense' ? 'cơm trưa, đổ xăng…' : 'lương tháng 11…'} onChange={e => patch({ note: e.target.value })} /></label>
-    {cycle && cycle.envelopes.length > 0 && <label>Phần dành của kỳ (tuỳ chọn)<select value={envelope} onChange={e => { setEnvelope(e.target.value); setError(''); }}><option value="">Không trừ vào phần nào</option>{cycle.envelopes.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>}
-    {form.kind === 'expense' && !linked && <details className="life-details" open={!!(entry.method || entry.emotion) || undefined}><summary>Thêm cách trả, cảm xúc (tuỳ chọn)</summary><label>Cách trả<select value={form.method ?? ''} onChange={e => patch({ method: (e.target.value || null) as Expense['method'] })}><option value="">Không ghi</option>{PAYMENT_METHODS.map(m => <option key={m} value={m}>{METHOD_LABELS[m]}</option>)}</select></label>
-      <label>Lúc chi, mình đang…<select value={form.emotion ?? ''} onChange={e => patch({ emotion: (e.target.value || null) as Expense['emotion'] })}><option value="">Không ghi</option>{EXPENSE_EMOTIONS.map(m => <option key={m} value={m}>{EMOTION_LABELS[m]}</option>)}</select></label></details>}
-    {!form.id && open && finance.balance !== '' && <p className="life-caption">Số dư trong Ví là số bạn tự nhập, khoản này không tự {form.kind === 'expense' ? 'trừ' : 'cộng'} vào đó.</p>}
-    {error && <p className="habits-error" role="alert">{error}</p>}
-  </LifeDialog>;
+  return <WalletPanel key={form.kind} title={form.id ? (spending ? 'Sửa khoản đã chi' : 'Sửa khoản đã thu') : spending ? 'Ghi khoản chi' : 'Ghi khoản thu'} note={spending ? 'Vào Sổ chi tiêu, tính ngay vào Đã chi.' : 'Vào Sổ chi tiêu, tính ngay vào Đã thu.'}
+    picture={spending ? (form.note.trim() ? linePicture({ title: form.note, income: false, category: form.category }) : CATEGORY_PICTURES[form.category]) : INCOME_PICTURES[form.source]} tone={spending ? CATEGORY_TONES[form.category] as PanelTone : 'mint'}
+    initialFocus={form.id ? 'panel' : 'field'} onClose={onClose} error={error}
+    footer={form.id ? <PanelActions save="Lưu thay đổi" onSave={() => save(false)} onDelete={() => { const r = money.apply([{ id: form.id!, deleted: true }]); if (r.ok) { notify('Đã xoá khoản này.'); onClose(); } else setError(r.reason); }} /> : <PanelActions save={spending ? 'Lưu khoản chi' : 'Lưu khoản thu'} onSave={() => save(false)} second="Lưu, ghi tiếp" onSecond={() => save(true)} />}>
+    {!form.id && <PanelPick hide look="segment" label="Loại khoản" value={form.kind} onChange={kind => { setChosen(false); setPicked(null); patch({ kind }); }} options={[{ id: 'expense', label: 'Khoản chi', icon: <ArrowUpRight size={18} aria-hidden="true" /> }, { id: 'income', label: 'Khoản thu', icon: <ArrowDownLeft size={18} aria-hidden="true" /> }] as const} />}
+    {done && !form.amount && <PanelNote tone="good">{done} Nhập khoản tiếp theo.</PanelNote>}
+    <PanelAmount big label="Số tiền" value={form.amount} income={!spending} steps={spending ? undefined : [50_000, 100_000, 500_000, 1_000_000]} onChange={amount => patch({ amount })} />
+    <div className="wp-group"><PanelText label={spending ? 'Chi cho việc gì' : 'Tiền từ đâu'} optional value={form.note} max={linked ? 120 : 200} placeholder={spending ? 'cơm trưa, đổ xăng…' : `lương tháng ${Number(today.slice(5, 7))}…`} onChange={write} />
+      {spending && <PanelIdeas label="Khoản hay ghi, chạm để điền sẵn" ideas={often.map(f => ({ key: f.key, title: f.title.charAt(0).toLocaleUpperCase('vi') + f.title.slice(1), note: hidden ? undefined : compactMoney(f.amount).join(''), picture: linePicture({ title: f.title, income: false, category: f.category }), data: f }))} picked={f => picked?.key === f.key && form.note === f.title} onPick={reuse} />}</div>
+    {spending ? <PanelPick label="Danh mục" look="grid" side={status} alert={left !== null && left < 0} value={form.category} onChange={category => { setChosen(true); patch({ category }); }} options={EXPENSE_CATEGORIES.map(c => ({ id: c, label: c, picture: CATEGORY_PICTURES[c], tone: CATEGORY_TONES[c] as PanelTone }))} />
+      : <PanelPick label="Nguồn thu" look="grid" value={form.source} onChange={source => { setChosen(true); patch({ source }); }} options={INCOME_SOURCES.map(c => ({ id: c, label: c, picture: INCOME_PICTURES[c], tone: 'mint' as const }))} />}
+    <PanelDay label={spending ? 'Ngày chi' : 'Ngày nhận'} value={form.day} side="past" max={today} today={today} onChange={day => patch({ day })} />
+    {cycle && cycle.envelopes.length > 0 && <PanelSelect label="Phần dành của kỳ" optional value={envelope} onChange={id => { setEnvelope(id); setError(''); }}><option value="">Không trừ vào phần nào</option>{cycle.envelopes.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</PanelSelect>}
+    {spending && !linked && <PanelMore label="Cách trả, cảm xúc lúc chi" open={!!(entry.method || entry.emotion)}>
+      <PanelPick label="Cách trả" value={form.method} onChange={method => patch({ method: method === form.method ? null : method })} options={PAYMENT_METHODS.map(m => { const Icon = METHOD_ICONS[m]; return { id: m, label: METHOD_LABELS[m], icon: <Icon size={17} aria-hidden="true" /> }; })} />
+      <PanelPick label="Lúc chi, mình đang…" value={form.emotion} onChange={emotion => patch({ emotion: emotion === form.emotion ? null : emotion })} options={EXPENSE_EMOTIONS.map(m => ({ id: m, label: EMOTION_LABELS[m] }))} />
+    </PanelMore>}
+    {!form.id && open && finance.balance !== '' && <PanelNote>Số dư trong Ví là số bạn tự nhập, khoản này không tự {spending ? 'trừ' : 'cộng'} vào đó.</PanelNote>}
+  </WalletPanel>;
 }

@@ -4,8 +4,8 @@
 // rò rỉ tiền, thu nhập cả năm, xuất CSV). Mọi con số tính từ Sổ chi tiêu trên máy.
 import { useMemo, useState } from 'react';
 import { CalendarRange, ChartColumn, Download, Hourglass, Leaf, ReceiptText, Smile, Sparkles, Target, TrendingDown, TrendingUp, Wallet, X } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
-import type { LifeChange, LifeItem } from '../lib/life-spaces';
+import { PanelActions, PanelAmount, PanelFacts, PanelNote, PanelPick, WalletPanel } from './wallet-panel';
+import { EXPENSE_CATEGORIES, type LifeChange, type LifeItem } from '../lib/life-spaces';
 import { amountOf, monthOf, monthSummary, shiftMonth, vnd, type Expense, type MonthSummary } from '../lib/ledger';
 import {
   PACE_LABELS, budgetProposal, dailyLivingView, emotionReport, envelopes, incomeYear, methodReport, monthBudget, monthBudgetChange, monthBudgetView, monthCsv,
@@ -26,6 +26,8 @@ function Change({ diff, pct, flat = 'Ngang tháng trước', label = '' }: { dif
 // ===================== Ngân sách =====================
 export function LedgerBudgetTab({ items, month, summary, today, apply, onEditLimit }: { items: readonly LifeItem[]; month: string; summary: MonthSummary; today: string; apply: Apply; onEditLimit: (category: Expense['category'], limit: number | null) => void }) {
   const current = month === monthOf(today);
+  // Nút “Đặt hạn mức” mở sẵn danh mục đang chi nhiều nhất mà chưa có hạn mức.
+  const unlimited = summary.categories.find(c => !c.limit)?.category ?? EXPENSE_CATEGORIES.find(c => !summary.categories.some(x => x.category === c)) ?? 'Ăn uống';
   const mb = useMemo(() => monthBudgetView(items, today), [items, today]);
   const week = useMemo(() => weeklyBudget(items, today), [items, today]);
   const env = useMemo(() => envelopes(items, month), [items, month]);
@@ -71,7 +73,7 @@ export function LedgerBudgetTab({ items, month, summary, today, apply, onEditLim
     </section>}
 
     <section className="ledger-categories" aria-labelledby="ledger-cat-title">
-      <header><h3 id="ledger-cat-title">Theo danh mục</h3><button type="button" className="life-text-button" onClick={() => onEditLimit('Ăn uống', null)}><Target size={15} aria-hidden="true" />Đặt hạn mức</button></header>
+      <header><h3 id="ledger-cat-title">Theo danh mục</h3><button type="button" className="life-text-button" onClick={() => onEditLimit(unlimited, summary.categories.find(c => c.category === unlimited)?.limit ?? null)}><Target size={15} aria-hidden="true" />Đặt hạn mức</button></header>
       <div className="commit-tabs records-tabs mi-mode" role="tablist" aria-label="Cách xem">{([['limit', 'Hạn mức'], ['envelope', 'Phong bì']] as const).map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={mode === id} onClick={() => setMode(id)}>{label}</button>)}</div>
       {mode === 'limit'
         ? summary.categories.length ? <ul>{summary.categories.map(row => {
@@ -111,12 +113,13 @@ export function LedgerBudgetTab({ items, month, summary, today, apply, onEditLim
       </>}
     </section>
 
-    {edit !== null && <LifeDialog title="Ngân sách cả tháng" onClose={() => setEdit(null)} className="habits-sheet" footer={<div className="life-actions">{monthBudget(items) !== null ? <button type="button" className="life-secondary" onClick={() => { if (apply([monthBudgetChange(null)], 'Đã bỏ ngân sách tháng.')) setEdit(null); }}>Bỏ ngân sách</button> : <button type="button" className="life-secondary" onClick={() => setEdit(null)}>Huỷ</button>}<button type="button" className="life-primary" disabled={!amountOf(edit)} onClick={saveMonth}>Lưu</button></div>}>
-      <label>Tổng chi tối đa mỗi tháng<input inputMode="decimal" value={edit} placeholder="8tr" onChange={e => setEdit(e.target.value)} /></label>
-      {edit && amountOf(edit) !== null && <p className="life-caption">= {vnd(amountOf(edit)!)} mỗi tháng</p>}
-      {average3 > 0 && <p className="life-caption">Ba tháng trước bạn chi trung bình {vnd(average3)} mỗi tháng.</p>}
-      <p className="life-caption">App chia con số này theo số ngày để ra phần của từng tuần. Ngân sách chỉ để bạn tự theo dõi.</p>
-    </LifeDialog>}
+    {edit !== null && <WalletPanel title="Ngân sách cả tháng" note="Ví chia đều theo ngày để ra phần từng tuần." picture="goals" tone="yellow" onClose={() => setEdit(null)}
+      footer={<PanelActions save="Lưu ngân sách" disabled={!amountOf(edit)} onSave={saveMonth} deleteLabel="Bỏ ngân sách tháng" onDelete={monthBudget(items) !== null ? () => { if (apply([monthBudgetChange(null)], 'Đã bỏ ngân sách tháng.')) setEdit(null); } : undefined} />}>
+      <PanelAmount big label="Tổng chi tối đa mỗi tháng" value={edit} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={setEdit} />
+      {average3 > 0 && <PanelPick hide label="Điền nhanh" value={edit} onChange={setEdit} options={[{ id: String(Math.ceil(average3 / 10_000) * 10_000), label: `Bằng trung bình 3 tháng, ${vnd(Math.ceil(average3 / 10_000) * 10_000)}` }]} />}
+      <PanelFacts rows={[...(average3 > 0 ? [{ label: 'Ba tháng trước, trung bình', value: vnd(average3) }] : []), ...(amountOf(edit) ? [{ label: 'Mỗi ngày khoảng', value: vnd(Math.round(amountOf(edit)! / 30)) }, { label: 'Mỗi tuần khoảng', value: vnd(Math.round(amountOf(edit)! / 30 * 7)), tone: 'good' as const }] : [])]} />
+      <PanelNote>Ngân sách chỉ để bạn tự theo dõi, không chặn khoản chi nào.</PanelNote>
+    </WalletPanel>}
   </div>;
 }
 

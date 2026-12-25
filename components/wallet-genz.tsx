@@ -1,6 +1,6 @@
-import {ArrowUpRight,ArrowRight,BookOpen} from 'lucide-react';
+import {ArrowUpRight,ArrowRight} from 'lucide-react';
 import {WALLET_APPS,type WalletTool,type WalletGuide} from '../content/wallet-guides';
-import {WalletPhoto,WalletSticker} from './wallet-genz-art';
+import {WalletPhoto} from './wallet-genz-art';
 
 export function WalletGenZHeading({id}:{id:WalletTool}){
  const app=WALLET_APPS.find(item=>item.id===id)!;
@@ -14,8 +14,4 @@ export function WalletGenZTools({onNavigate}:{onNavigate:(id:WalletTool)=>void})
 
 export function WalletGenZGuides({guides,onOpen,compact=false}:{guides:WalletGuide[];onOpen:(guide:WalletGuide)=>void;compact?:boolean}){
  return <div className={'wallet-genz-guides'+(compact?' is-compact':'')}>{guides.map((guide,index)=><button type="button" key={guide.id} className="wallet-genz-guide-card" data-wallet-topic={guide.app} aria-label={'Xem hướng dẫn '+guide.title} onClick={()=>onOpen(guide)}><div className="wallet-genz-guide-top"><span>{WALLET_APPS.find(app=>app.id===guide.app)!.title}</span><span>{guide.steps.length} bước<ArrowUpRight size={14}/></span></div><div className="wallet-genz-guide-focus"><WalletPhoto id={guide.app}/><span><strong>{guide.title}</strong><small>{guide.note}</small></span></div>{compact&&index===0&&<span className="wallet-genz-guide-link">Bắt đầu từ ghi chép của bạn<ArrowRight size={15}/></span>}</button>)}</div>;
-}
-
-export function WalletGenZGuideCover({guide}:{guide:WalletGuide}){
- return <div className="wallet-genz-guide-cover" data-wallet-topic={guide.app}><div><span className="wallet-genz-tag"><BookOpen size={13}/>SỔ TAY · {guide.steps.length} BƯỚC</span><p>{guide.note}</p></div><WalletSticker id={guide.app}/></div>;
 }

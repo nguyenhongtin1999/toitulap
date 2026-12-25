@@ -90,7 +90,7 @@ test('tìm trong Ví thấy cả khoản ở Sổ chi tiêu, gõ không dấu, m
 });
 
 test('mọi nút Ghi chi, Ghi thu của Ví mở cùng một biểu mẫu khoản đã chi; Dòng tiền nói rõ là khoản sắp chi', () => {
-  const wallet = src('components/wallet-workspace.tsx'), finance = src('components/finance-workspace.tsx'), ledger = src('components/ledger-workspace.tsx'), entry = src('components/ledger-entry.tsx');
+  const wallet = src('components/wallet-workspace.tsx'), finance = src('components/finance-workspace.tsx'), ledger = src('components/ledger-workspace.tsx'), entry = src('components/ledger-entry.tsx'), lines = src('components/wallet-line-panels.tsx');
   // Ô danh mục ở Sổ chi tiêu mở cùng biểu mẫu ấy, chỉ chọn sẵn danh mục.
   assert.match(wallet, /const record=\(kind:LedgerEntry\['kind'\],start\?:Partial<Pick<LedgerEntry,'category'>>\)=>\{setPanel\(null\);setEntry\(\{\.\.\.newEntry\(kind,today\),\.\.\.start\}\);\};/);
   assert.match(wallet, /onExpense=\{\(\)=>record\('expense'\)\} onIncome=\{\(\)=>record\('income'\)\}/);
@@ -99,8 +99,9 @@ test('mọi nút Ghi chi, Ghi thu của Ví mở cùng một biểu mẫu khoả
   assert.match(wallet, /onRecord=\{record\} onOpenEntry=\{openEntry\}/);
   assert.match(ledger, /onEntry\(newEntry\('expense', today\)\)/);
   assert.match(ledger, /if \(isWalletRecord\(row\.id\)\) onOpenRecord\(walletRecordLine\(row\.id\)\); else onEntry\(entryOf\(row\)\);/);
-  for (const words of ['Thêm khoản sắp chi', 'Thêm khoản sắp thu', 'Đã chi rồi · tính vào Đã chi', 'Đã nhận tiền · tính vào Đã thu']) assert.ok(finance.includes(words), words);
-  assert.doesNotMatch(finance + wallet, /Đã phát sinh|đã phát sinh/);
+  for (const words of ['Thêm khoản sắp chi', 'Thêm khoản sắp thu', 'Đã chi rồi · tính vào Đã chi', 'Đã nhận tiền · tính vào Đã thu']) assert.ok(lines.includes(words), words);
+  assert.match(finance, /\{lineEditor&&<LinePanel /);
+  assert.doesNotMatch(finance + wallet + lines, /Đã phát sinh|đã phát sinh/);
   assert.match(entry, /Số dư trong Ví là số bạn tự nhập, khoản này không tự/);
   // Nơi chỉ xem thì đọc sổ chung; nơi ghi, sửa vẫn dùng kho riêng của mình.
   for (const file of ['coach-card', 'progress-today', 'review-panels', 'reflect-today', 'wellbeing-health', 'saving-wealth', 'ledger-workspace']) assert.match(src(`components/${file}.tsx`), /useMoneyBook\(\)/, file);

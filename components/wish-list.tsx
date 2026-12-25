@@ -3,9 +3,10 @@
 // "Vẫn mua" ghi luôn khoản chi vào Sổ chi tiêu; "Thôi" cộng giá vào số tiền đã giữ lại.
 import { useEffect, useState } from 'react';
 import { Check, Hourglass, Plus, ShoppingBag, Undo2, X } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
+import { PanelActions, PanelAmount, PanelCategory, PanelPick, PanelText, WalletPanel } from './wallet-panel';
+import { wordPicture } from '../lib/wallet-picture';
 import { useLifeSpace } from './use-life-space';
-import { EXPENSE_CATEGORIES, WISH_WAITS, type LifeChange, type LifeItem, type Wish } from '../lib/life-spaces';
+import { WISH_WAITS, type LifeChange, type LifeItem, type Wish } from '../lib/life-spaces';
 import { amountOf, vnd, type Expense } from '../lib/ledger';
 import { decideWish, newWish, shortDay, undoWish, wishStats, wishViews, type WishView } from '../lib/money-insights';
 
@@ -61,22 +62,14 @@ export function WishList({ items, apply, today, notify }: { items: readonly Life
       <button type="button" className="life-text-button" onClick={() => apply(undoWish(v), v.wish.decision === 'bought' ? 'Đã đưa món về danh sách chờ và xoá khoản chi tự ghi.' : 'Đã đưa món về danh sách chờ.')}><Undo2 size={14} aria-hidden="true" />Đổi ý</button>
     </li>)}</ul></details>}
 
-    {form && <LifeDialog title="Món muốn mua" onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setForm(null)}>Huỷ</button><button type="button" className="life-primary" onClick={save}>Bắt đầu chờ</button></div>}>
-      <WishFields form={form} onChange={setForm} />
-    </LifeDialog>}
+    {form && <WalletPanel title="Món muốn mua" note="Chờ một hai ngày, còn thích thì mua." picture={wordPicture(form.name) ?? 'shopping'} tone="pink" onClose={() => setForm(null)} error={form.error} footer={<PanelActions save="Bắt đầu chờ" onSave={save} icon={<Hourglass size={19} aria-hidden="true" />} />}>
+      <PanelText label="Tên món" value={form.name} max={80} placeholder="Tai nghe, giày chạy…" onChange={name => setForm({ ...form, name, error: '' })} />
+      <PanelAmount big label="Giá" value={form.price} onChange={price => setForm({ ...form, price, error: '' })} />
+      <PanelPick look="segment" label="Chờ bao lâu" side="hết giờ mới quyết" value={form.waitHours} onChange={waitHours => setForm({ ...form, waitHours })} options={WISH_WAITS.map(id => ({ id, label: `${id} giờ` }))} />
+      <PanelText label="Vì sao muốn mua" optional value={form.reason} max={200} placeholder="Đôi cũ đã mòn đế…" onChange={reason => setForm({ ...form, reason })} />
+      <PanelCategory label="Nếu mua, ghi vào danh mục" value={form.category} onChange={category => setForm({ ...form, category })} />
+    </WalletPanel>}
   </div>;
-}
-
-function WishFields({ form, onChange }: { form: Form; onChange: (f: Form) => void }) {
-  return <>
-    <label>Tên món<input maxLength={80} value={form.name} placeholder="Tai nghe, giày chạy…" onChange={e => onChange({ ...form, name: e.target.value, error: '' })} /></label>
-    <label>Giá<input inputMode="decimal" value={form.price} placeholder="890k" onChange={e => onChange({ ...form, price: e.target.value, error: '' })} /></label>
-    {form.price && amountOf(form.price) !== null && <p className="life-caption">= {vnd(amountOf(form.price)!)}</p>}
-    <label>Vì sao muốn mua (tuỳ chọn)<input maxLength={200} value={form.reason} placeholder="Đôi cũ đã mòn đế…" onChange={e => onChange({ ...form, reason: e.target.value })} /></label>
-    <label>Nếu mua, ghi vào danh mục<select value={form.category} onChange={e => onChange({ ...form, category: e.target.value as Expense['category'] })}>{EXPENSE_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
-    <div className="life-chips" role="group" aria-label="Thời gian chờ">{WISH_WAITS.map(h => <button type="button" key={h} aria-pressed={form.waitHours === h} className={form.waitHours === h ? 'selected' : ''} onClick={() => onChange({ ...form, waitHours: h })}>Chờ {h} giờ</button>)}</div>
-    {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-  </>;
 }
 
 // Từ "Đừng mua vội": cho món đang cân nhắc vào danh sách chờ chỉ với một chạm.

@@ -65,7 +65,7 @@ test('Sắp đến hạn: gộp Dòng tiền với hóa đơn, đăng ký, nợ 
   assert.deepEqual(rows.map(r => r.ticket.join(' ')), ['Trễ 2 ngày', 'Trễ 1 ngày', 'Hôm nay 23/12', 'Ngày mai 24/12', 'Ngày mai 24/12', 'Chủ Nhật 27/12', 'Còn 13 ngày']);
   assert.deepEqual(rows.map(r => r.tone), ['late', 'late', 'today', 'soon', 'soon', 'soon', 'soon']);
   assert.deepEqual(rows.map(r => r.income), [false, true, true, false, true, false, false]);
-  assert.deepEqual(rows.map(r => r.picture), ['water', 'pay', 'pay', 'rent', 'wallet', 'bill', 'rent']);
+  assert.deepEqual(rows.map(r => r.picture), ['water', 'pay', 'tet', 'rent', 'wallet', 'bill', 'rent']);
   // Mỗi khoản nhớ nơi đã ghi để mở đúng chỗ; khoản chưa có số tiền giữ nguyên là chưa có, không thành 0.
   assert.deepEqual(rows.map(r => r.line ?? r.item.tool), ['l1', 'l4', 'l2', 'recurring', 'debt', 'l3', 'l5']); assert.equal(rows[5].amount, null);
   assert.equal(new Set(rows.map(r => r.key)).size, rows.length);

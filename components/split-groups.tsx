@@ -3,17 +3,19 @@
 // xem ai còn nợ ai và cách trả ít lần nhất; ghi lại mỗi lần trả để cả nhóm về cân bằng.
 import { useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Plus, Users } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
+import { PanelActions, PanelAmount, PanelCategory, PanelChecks, PanelDay, PanelGroup, PanelPick, PanelSwitch, PanelText, WalletPanel } from './wallet-panel';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
-import { EXPENSE_CATEGORIES, SPLIT_KINDS, type Expense, type LifeChange, type LifeItem, type SplitGroup } from '../lib/life-spaces';
+import { SPLIT_KINDS, type Expense, type LifeChange, type LifeItem, type SplitGroup } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
+import { linePicture, type PictureId } from '../lib/wallet-picture';
 import { SETTLE_EPSILON, SPLIT_KIND_LABELS, addGroupExpense, canSaveMembers, deleteGroup, groupChange, groupViews, parseMembers, removeGroupExpense, settleChange, shares, type GroupView } from '../lib/split-groups';
 
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 type GroupForm = { id: string | null; name: string; kind: SplitGroup['kind']; me: string; others: string; note: string; error: string };
 type ExpForm = { title: string; amount: string; day: string; payer: string; participants: string[]; logMine: boolean; category: Expense['category']; error: string };
+const KIND_PICTURES: Record<SplitGroup['kind'], PictureId> = { house: 'home', trip: 'trip', party: 'meal', custom: 'friends' };
 const status = (v: GroupView) => v.settled ? { tone: 'done', text: 'Đã cân bằng' } : !v.expenses.length ? { tone: 'later', text: 'Chưa có khoản chi' } : v.myBalance > SETTLE_EPSILON ? { tone: 'later', text: `Bạn được nhận ${vnd(v.myBalance)}` } : v.myBalance < -SETTLE_EPSILON ? { tone: 'soon', text: `Bạn cần trả ${vnd(-v.myBalance)}` } : { tone: 'done', text: 'Phần bạn đã xong' };
 
 export function SplitGroupWorkspace({ notify }: { notify: (m: string) => void }) {
@@ -84,26 +86,23 @@ export function SplitGroupWorkspace({ notify }: { notify: (m: string) => void })
     </>}
     <LifeSyncCard space={space} what="sổ tiền" stored="Nhóm chia tiền, khoản chi chung và các lần trả, cùng sổ tiền trong Ví." notify={notify} />
 
-    {form && <LifeDialog title={form.id ? 'Sửa nhóm' : 'Nhóm chia tiền mới'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setForm(null)}>Huỷ</button><button type="button" className="life-primary" onClick={saveGroup}>Lưu</button></div>}>
-      <label>Tên nhóm hoặc dịp<input maxLength={60} value={form.name} placeholder="Phòng 302, Đà Lạt tháng 12…" onChange={e => setForm({ ...form, name: e.target.value, error: '' })} /></label>
-      <div className="life-chips" role="group" aria-label="Loại nhóm">{SPLIT_KINDS.map(k => <button type="button" key={k} aria-pressed={form.kind === k} className={form.kind === k ? 'selected' : ''} onClick={() => setForm({ ...form, kind: k })}>{SPLIT_KIND_LABELS[k]}</button>)}</div>
-      <label>Tên của bạn trong nhóm<input maxLength={30} value={form.me} disabled={!!form.id} onChange={e => setForm({ ...form, me: e.target.value, error: '' })} /></label>
-      <label>Những người khác (cách nhau bằng dấu phẩy)<textarea rows={2} value={form.others} placeholder="Lan, Minh, Tuấn" onChange={e => setForm({ ...form, others: e.target.value, error: '' })} /></label>
-      <label>Ghi chú (tuỳ chọn)<input maxLength={200} value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></label>
-      <p className="life-caption">Tên người khác chỉ nằm trong sổ của bạn, không gửi cho ai.</p>
-      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-    </LifeDialog>}
-    {exp && open && <LifeDialog title="Khoản chi chung" onClose={() => setExp(null)} className="habits-sheet" scrollBody footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setExp(null)}>Huỷ</button><button type="button" className="life-primary" onClick={saveExp}>Lưu</button></div>}>
-      <label>Nội dung<input maxLength={80} value={exp.title} placeholder="Tiền điện, ăn tối, xăng xe…" onChange={e => setExp({ ...exp, title: e.target.value, error: '' })} /></label>
-      <div className="records-two"><label>Số tiền<input inputMode="text" value={exp.amount} placeholder="450k" onChange={e => setExp({ ...exp, amount: e.target.value, error: '' })} /></label><label>Ngày<input type="date" value={exp.day} max={today} onChange={e => setExp({ ...exp, day: e.target.value })} /></label></div>
-      <label>Ai trả<select value={exp.payer} onChange={e => setExp({ ...exp, payer: e.target.value })}>{open.group.members.map(m => <option key={m} value={m}>{m}{m === open.group.me ? ' (bạn)' : ''}</option>)}</select></label>
-      <fieldset className="split-people"><legend>Chia đều cho</legend>{open.group.members.map(m => <label key={m} className="commit-check"><input type="checkbox" checked={exp.participants.includes(m)} onChange={e => setExp({ ...exp, participants: e.target.checked ? open.group.members.filter(x => x === m || exp.participants.includes(x)) : exp.participants.filter(x => x !== m), error: '' })} />{m}</label>)}</fieldset>
+    {form && (() => { const others = parseMembers(form.others, form.me.trim() || 'Mình').slice(1); return <WalletPanel title={form.id ? 'Sửa nhóm' : 'Nhóm chia tiền mới'} note="Tên người khác chỉ nằm trong sổ của bạn." picture={KIND_PICTURES[form.kind]} tone="yellow" onClose={() => setForm(null)} error={form.error} footer={<PanelActions save="Lưu nhóm" onSave={saveGroup} />}>
+      <PanelPick look="grid" label="Nhóm này để" value={form.kind} onChange={kind => setForm({ ...form, kind })} options={SPLIT_KINDS.map(id => ({ id, label: SPLIT_KIND_LABELS[id], picture: KIND_PICTURES[id], tone: 'yellow' as const }))} />
+      <PanelText label="Tên nhóm hoặc dịp" value={form.name} max={60} placeholder="Phòng 302, Đà Lạt tháng 12…" onChange={name => setForm({ ...form, name, error: '' })} />
+      <PanelText label="Những người khác" rows={2} value={form.others} placeholder="Lan, Minh, Tuấn" onChange={text => setForm({ ...form, others: text, error: '' })} hint={others.length ? `${others.length + 1} người: ${[form.me.trim() || 'Mình', ...others].join(', ')}.` : 'Cách nhau bằng dấu phẩy.'} />
+      <PanelText label="Tên của bạn trong nhóm" value={form.me} max={30} disabled={!!form.id} onChange={me => setForm({ ...form, me, error: '' })} />
+      <PanelText label="Ghi chú" optional value={form.note} max={200} placeholder="Quy ước chia, ngày chốt…" onChange={note => setForm({ ...form, note })} />
+    </WalletPanel>; })()}
+    {exp && open && (() => { const amount = amountOf(exp.amount) ?? 0, each = exp.participants.length ? Math.ceil(amount / exp.participants.length) : 0; return <WalletPanel title="Khoản chi chung" note={`Nhóm ${open.group.name}.`} picture={linePicture({ title: exp.title, income: false, category: exp.category })} tone="peach" onClose={() => setExp(null)} error={exp.error} footer={<PanelActions save="Lưu khoản chung" onSave={saveExp} />}>
+      <PanelText label="Chi cho việc gì" value={exp.title} max={80} placeholder="Tiền điện, ăn tối, xăng xe…" onChange={title => setExp({ ...exp, title, error: '' })} />
+      <PanelAmount big label="Số tiền cả nhóm" value={exp.amount} onChange={next => setExp({ ...exp, amount: next, error: '' })} />
+      <PanelPick label="Ai trả" value={exp.payer} onChange={payer => setExp({ ...exp, payer })} options={open.group.members.map(m => ({ id: m, label: m === open.group.me ? `${m} (bạn)` : m }))} />
+      <PanelGroup label="Chia đều cho" side={amount && each ? `mỗi người ${vnd(each)}` : `${exp.participants.length}/${open.group.members.length} người`}><PanelChecks label="Chia đều cho" options={open.group.members.map(m => ({ id: m, label: m }))} value={exp.participants} onChange={next => setExp({ ...exp, participants: open.group.members.filter(m => next.includes(m)), error: '' })} /></PanelGroup>
+      <PanelDay label="Ngày chi" side="past" max={today} value={exp.day} today={today} onChange={day => setExp({ ...exp, day })} />
       {exp.participants.includes(open.group.me) && <>
-        <label className="commit-check"><input type="checkbox" checked={exp.logMine} onChange={e => setExp({ ...exp, logMine: e.target.checked })} />Ghi phần của mình{myPart ? ` (${vnd(myPart)})` : ''} vào Sổ chi tiêu</label>
-        {exp.logMine && <label>Nhóm chi trong sổ<select value={exp.category} onChange={e => setExp({ ...exp, category: e.target.value as Expense['category'] })}>{EXPENSE_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}</select></label>}
-        <p className="life-caption">Sổ chi tiêu chỉ ghi phần bạn chịu, không ghi số bạn trả hộ người khác.</p>
+        <PanelSwitch label="Ghi phần của mình vào Sổ chi tiêu" note={myPart ? `${vnd(myPart)}, không gồm phần bạn trả hộ người khác.` : 'Chỉ ghi phần bạn chịu, không ghi phần trả hộ.'} checked={exp.logMine} onChange={logMine => setExp({ ...exp, logMine })} />
+        {exp.logMine && <PanelCategory label="Danh mục trong sổ" value={exp.category} onChange={category => setExp({ ...exp, category })} />}
       </>}
-      {exp.error && <p className="habits-error" role="alert">{exp.error}</p>}
-    </LifeDialog>}
+    </WalletPanel>; })()}
   </section>;
 }

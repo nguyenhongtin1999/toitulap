@@ -1,14 +1,17 @@
 'use client';
 import { ArticleLink } from './life-article';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { CalendarClock, ChevronRight, Copy, CreditCard as CardIcon, PiggyBank, Plus, Undo2 } from 'lucide-react';
-import { LifeDialog } from './life-dialog';
+import { PanelActions, PanelAmount, PanelCategory, PanelDay, PanelFacts, PanelGroup, PanelIdeas, PanelList, PanelMonthDay, PanelMore, PanelNote, PanelPick, PanelSwitch, PanelText, WalletPanel, nextDueDay, type PanelTicket } from './wallet-panel';
 import { LifeSyncCard } from './life-sync-card';
 import { useLifeSpace } from './use-life-space';
 import { EXPENSE_CATEGORIES, INSTALLMENT_PLATFORMS, type LifeChange, type LifeItem } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
-import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, debtOrder, debtViews, dueSoon, installmentChange, installmentDue, jarChange, jarViews, monthlyCommitments, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type Debt, type DebtView, type DueState, type Installment, type JarView, type SubView, type Subscription } from '../lib/commitments';
+import { PLATFORM_LABELS, addDebtPayment, billChange, daysBetween, debtChange, dueInMonth, dueState, newBill, debtOrder, debtViews, dueSoon, installmentChange, installmentDue, jarChange, jarViews, monthlyCommitments, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type Debt, type DebtView, type DueState, type Installment, type JarView, type SubView, type Subscription } from '../lib/commitments';
 import { dayKey } from '../lib/habits';
+import { dueMark } from '../lib/wallet-due';
+import { monthEnd } from '../lib/wallet-panel';
+import { linePicture, wordPicture, type PictureId } from '../lib/wallet-picture';
 import { cardChange, cardLabel, cardTotals, cardViews, payCard, type CardView } from '../lib/money-plans';
 import { RecurAutoTab, RecurringRunner } from './cash-plan-panels';
 import { garageDue } from '../lib/vehicle-book';
@@ -23,7 +26,6 @@ type Notify = (message: string) => void;
 type Undo = { message: string; changes: LifeChange[] } | null;
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const longDate = (day: string) => `${shortDate(day)}/${day.slice(0, 4)}`;
-const DUE_DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 // Every change can be undone by putting back what was there before it.
 function inverseOf(items: readonly LifeItem[], changes: readonly LifeChange[]): LifeChange[] {
@@ -43,14 +45,16 @@ function useMoney(notify: Notify) {
   return { money, apply, undoBar };
 }
 const DueChip = ({ due }: { due: DueState | null }) => due ? <span className="due-chip" data-tone={due.tone}>{due.label}</span> : null;
-function MoneyField({ label, value, onChange, placeholder, hint }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; hint?: ReactNode }) {
-  const parsed = value ? amountOf(value) : null;
-  return <><label>{label}<input inputMode="decimal" value={value} placeholder={placeholder ?? '500k, 1tr2…'} onChange={e => onChange(e.target.value)} /></label>
-    {value ? <p className="life-caption">{parsed === null ? 'Chưa đọc được số tiền.' : `= ${vnd(parsed)}`}</p> : hint ? <p className="life-caption">{hint}</p> : null}</>;
-}
-const CategorySelect = ({ value, onChange }: { value: Category; onChange: (value: Category) => void }) => <label>Ghi vào danh mục<select value={value} onChange={e => onChange(e.target.value as Category)}>{EXPENSE_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>;
-const DueDaySelect = ({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) => <label>{label}<select value={value} onChange={e => onChange(Number(e.target.value))}>{DUE_DAYS.map(d => <option key={d} value={d}>{d === 31 ? 'Ngày cuối tháng' : `Ngày ${d}`}</option>)}</select></label>;
-const Footer = ({ onDelete, onCancel, onSave, saveLabel = 'Lưu' }: { onDelete?: () => void; onCancel: () => void; onSave: () => void; saveLabel?: string }) => <div className="life-actions">{onDelete ? <button type="button" className="life-secondary" onClick={onDelete}>Xoá</button> : <button type="button" className="life-secondary" onClick={onCancel}>Huỷ</button>}<button type="button" className="life-primary" onClick={onSave}>{saveLabel}</button></div>;
+const PayeeLines = [['payeeName', 'Người nhận', 80, 'Nguyễn Thị Hạnh'], ['payeeBank', 'Ngân hàng', 60, 'Vietcombank'], ['payeeAccount', 'Số tài khoản người nhận', 40, '0123 456 789'], ['payeeContent', 'Nội dung chuyển khoản', 120, 'Tien nha thang 12 P302']] as const;
+const ideasOf = (list: readonly (readonly [string, PictureId])[]) => list.map(([title, picture]) => ({ key: title, title, picture, data: title }));
+const BILL_IDEAS = ideasOf([['Tiền điện', 'power'], ['Tiền nước', 'water'], ['Tiền mạng', 'wifi'], ['Tiền nhà', 'rent'], ['Điện thoại', 'phone'], ['Gửi xe', 'scooter'], ['Phí quản lý', 'home'], ['Tiền rác', 'trash']]);
+const SUB_IDEAS = ideasOf([['Netflix', 'fun'], ['iCloud+', 'phone'], ['Phòng gym', 'sport'], ['Spotify', 'fun'], ['Google One', 'phone'], ['YouTube Premium', 'fun']]);
+const INST_IDEAS = ideasOf([['Điện thoại', 'phone'], ['Laptop', 'desk'], ['Xe máy', 'scooter'], ['Tủ lạnh', 'home'], ['Máy giặt', 'laundry']]);
+const JAR_IDEAS = ideasOf([['Về quê ăn Tết', 'bus'], ['Du lịch', 'trip'], ['Laptop mới', 'desk'], ['Học phí', 'study'], ['Đóng cọc nhà', 'rent'], ['Khám răng', 'health']]);
+const payTicket = (due: DueState | null, today: string): PanelTicket | null => { if (!due || due.tone === 'done') return null; const mark = dueMark(due.date, today, due.daysLeft); return { lines: mark.ticket, tone: mark.tone }; };
+const jarAfter = (saved: number, target: number, change: number) => { const now = Math.max(0, saved + change), left = target - now; return [{ label: change ? 'Trong hũ sau lần này' : 'Đang có', value: `${vnd(now)} (${Math.min(100, Math.floor(now / target * 100))}%)` }, left > 0 ? { label: 'Còn thiếu', value: vnd(left) } : { label: 'Mục tiêu', value: 'Đã đủ', tone: 'good' as const }]; };
+/** Còn lại bao nhiêu sau lần ghi này; trả quá số còn nợ thì nói rõ trước khi bấm lưu. */
+const leftAfter = (before: number, amount: number | null) => amount === null ? [{ label: 'Đang còn', value: vnd(before) }] : [{ label: 'Đang còn', value: vnd(before) }, amount > before ? { label: 'Nhiều hơn số còn lại', value: vnd(amount - before), tone: 'bad' as const } : { label: 'Còn sau lần này', value: vnd(before - amount), tone: 'good' as const }];
 const copy = (value: string, what: string, notify: Notify) => { void navigator.clipboard?.writeText(value).then(() => notify(`Đã chép ${what}.`), () => notify('Chưa chép được. Giữ ngón tay lên chữ để chọn.')); };
 
 // ---------------------------------------------------------------- Hóa đơn & định kỳ
@@ -58,7 +62,7 @@ type RecurringTab = 'bill' | 'sub' | 'inst' | 'card' | 'auto';
 // A card elsewhere (Sắp đến hạn) can ask this screen to open on one tab.
 const opening: { tab: RecurringTab | null } = { tab: null };
 export const openRecurringTab = (tab: RecurringTab) => { opening.tab = tab; };
-type BillForm = { id: string | null; name: string; amount: string; dueDay: number; category: Category; note: string; payeeName: string; payeeBank: string; payeeAccount: string; payeeContent: string; error: string };
+type BillForm = { id: string | null; name: string; amount: string; dueDay: number; category: Category; note: string; payeeName: string; payeeBank: string; payeeAccount: string; payeeContent: string; settled: boolean; error: string };
 type SubForm = { id: string | null; name: string; kind: Subscription['kind']; amount: string; cycle: Subscription['cycle']; nextRenewal: string; category: Category; note: string; status: Subscription['status']; trialEnd: string; registrar: string; autoRenew: boolean; error: string };
 type InstForm = { id: string | null; name: string; platform: Installment['platform']; total: string; perPeriod: string; periods: string; dueDay: number; startDate: string; fee: string; paidPeriods: string; category: Category; note: string; error: string };
 
@@ -78,7 +82,9 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
     if (!bill) return;
     const amount = amountOf(bill.amount), name = bill.name.trim();
     if (!name || !amount) { setBill({ ...bill, error: 'Nhập tên và số tiền mỗi tháng.' }); return; }
-    if (apply([billChange(bill.id, { name, amount, dueDay: bill.dueDay, category: bill.category, note: bill.note.trim(), payeeName: bill.payeeName.trim(), payeeBank: bill.payeeBank.trim(), payeeAccount: bill.payeeAccount.trim(), payeeContent: bill.payeeContent.trim() })], bill.id ? 'Đã lưu hóa đơn.' : `Đã thêm ${name}.`)) setBill(null);
+    const data = { name, amount, dueDay: bill.dueDay, category: bill.category, note: bill.note.trim(), payeeName: bill.payeeName.trim(), payeeBank: bill.payeeBank.trim(), payeeAccount: bill.payeeAccount.trim(), payeeContent: bill.payeeContent.trim() };
+    // Hóa đơn mới mà ngày trả tháng này đã qua: người dùng nói đã trả rồi thì không báo quá hạn ngay khi vừa thêm.
+    if (apply(bill.id ? [billChange(bill.id, data)] : newBill(data, today, bill.settled && dueInMonth(bill.dueDay, today.slice(0, 7)) < today), bill.id ? 'Đã lưu hóa đơn.' : `Đã thêm ${name}.`)) setBill(null);
   };
   const saveSub = () => {
     if (!sub) return;
@@ -95,7 +101,13 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
     if (!Number.isInteger(paid) || paid < 0 || paid > periods) { setInst({ ...inst, error: `Số kỳ đã đóng từ 0 đến ${periods}.` }); return; }
     if (apply([installmentChange(inst.id, { name, platform: inst.platform, total, perPeriod: per, periods, dueDay: inst.dueDay, startDate: inst.startDate, fee, paidPeriods: paid, category: inst.category, note: inst.note.trim() })], inst.id ? 'Đã lưu khoản trả góp.' : `Đã thêm ${name}.`)) setInst(null);
   };
-  const instPreview = inst && inst.startDate ? (() => { const n = Number(inst.periods); const first = installmentDue({ dueDay: inst.dueDay, startDate: inst.startDate }, 1); return n >= 1 && n <= 120 ? `Kỳ đầu ${longDate(first)}, kỳ cuối ${longDate(installmentDue({ dueDay: inst.dueDay, startDate: inst.startDate }, n))}.` : `Kỳ đầu ${longDate(first)}.`; })() : '';
+  // Xem trước khoản trả góp từ chính số đang nhập: mỗi kỳ đóng bao nhiêu, còn lại bao nhiêu, kỳ cuối ngày nào.
+  const instFacts = inst && inst.startDate ? (() => {
+    const total = amountOf(inst.total), n = Number(inst.periods), per = amountOf(inst.perPeriod) ?? (total && n ? Math.ceil(total / n) : null), paid = Math.min(n, Number(inst.paidPeriods || 0)), at = (k: number) => longDate(installmentDue({ dueDay: inst.dueDay, startDate: inst.startDate }, k));
+    if (!per || n < 1 || n > 120) return null;
+    const each = per + (amountOf(inst.fee) ?? 0);
+    return [{ label: 'Mỗi kỳ đóng', value: vnd(each) }, { label: 'Kỳ đầu, kỳ cuối', value: `${at(1)} – ${at(n)}` }, { label: `Còn ${n - paid} kỳ`, value: vnd(each * (n - paid)), tone: n > paid ? undefined : 'good' as const }];
+  })() : null;
 
   return <div className="commit">
     <section className="ledger-summary" aria-label="Tháng này">
@@ -108,7 +120,7 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
     {tab === 'bill' && <section aria-label="Hóa đơn hằng tháng">
       <p className="life-caption">Điện, nước, internet, tiền nhà… Đánh dấu đã trả để khoản chi vào Sổ chi tiêu.</p>
       <ul className="commit-list">{m.bills.map(view => <li key={view.id} data-done={!!view.payment || undefined}>
-        <button type="button" className="commit-main" onClick={() => setBill({ id: view.id, ...view.bill, amount: String(view.bill.amount), error: '' })}><span><strong>{view.bill.name}</strong><small>Ngày {view.bill.dueDay === 31 ? 'cuối tháng' : view.bill.dueDay} hằng tháng · {view.payment ? `đã trả ${vnd(view.payment.amount)} ngày ${shortDate(view.paidDay!)}` : vnd(view.bill.amount)}</small></span><DueChip due={view.due} /></button>
+        <button type="button" className="commit-main" onClick={() => setBill({ id: view.id, ...view.bill, amount: String(view.bill.amount), settled: true, error: '' })}><span><strong>{view.bill.name}</strong><small>Ngày {view.bill.dueDay === 31 ? 'cuối tháng' : view.bill.dueDay} hằng tháng · {view.payment ? `đã trả ${vnd(view.payment.amount)} ngày ${shortDate(view.paidDay!)}` : vnd(view.bill.amount)}</small></span><DueChip due={view.due} /></button>
         <div className="commit-row-actions">
           {view.payment ? <button type="button" className="life-text-button" onClick={() => apply(unpayBill(view), `Đã bỏ đánh dấu ${view.bill.name}.`, true)}>Bỏ đánh dấu</button> : <button type="button" className="life-secondary" onClick={() => setPaying({ view, amount: String(view.bill.amount) })}>Đã trả</button>}
           {(view.bill.payeeAccount || view.bill.payeeContent) && <details className="commit-payee"><summary>Chuyển khoản</summary>
@@ -117,7 +129,7 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
         </div>
       </li>)}</ul>
       {!m.bills.length && <p className="commit-empty">Chưa có hóa đơn nào. Thêm những khoản trả mỗi tháng để không quên hạn.</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setBill({ id: null, name: '', amount: '', dueDay: 5, category: 'Hóa đơn', note: '', payeeName: '', payeeBank: '', payeeAccount: '', payeeContent: '', error: '' })}><Plus size={17} aria-hidden="true" />Thêm hóa đơn</button>
+      <button type="button" className="life-secondary commit-add" onClick={() => setBill({ id: null, name: '', amount: '', dueDay: 5, category: 'Hóa đơn', note: '', payeeName: '', payeeBank: '', payeeAccount: '', payeeContent: '', settled: true, error: '' })}><Plus size={17} aria-hidden="true" />Thêm hóa đơn</button>
     </section>}
 
     {tab === 'sub' && <section aria-label="Đăng ký">
@@ -154,62 +166,65 @@ export function RecurringWorkspace({ notify }: { notify: Notify }) {
 
     <LifeSyncCard space={money} what="hóa đơn và các khoản định kỳ" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
 
-    {paying && <LifeDialog title={`Đã trả ${paying.view.bill.name}`} onClose={() => setPaying(null)} className="habits-sheet" footer={<Footer onCancel={() => setPaying(null)} saveLabel="Ghi đã trả" onSave={() => { const amount = amountOf(paying.amount); if (!amount) { notify('Nhập số tiền đã trả.'); return; } if (apply(payBill(paying.view, today, amount), `Đã ghi ${paying.view.bill.name}: ${vnd(amount)}.`, true)) setPaying(null); }} />}>
-      <MoneyField label="Số tiền thực trả tháng này" value={paying.amount} onChange={amount => setPaying({ ...paying, amount })} />
-      <p className="life-caption">Khoản này được ghi vào Sổ chi tiêu hôm nay, danh mục {paying.view.bill.category}.</p>
-    </LifeDialog>}
+    {paying && <WalletPanel title={`Đã trả ${paying.view.bill.name}`} note={`Vào Sổ chi tiêu hôm nay, mục ${paying.view.bill.category}.`} picture={linePicture({ title: paying.view.bill.name, income: false, category: paying.view.bill.category, kind: 'bill' })} ticket={payTicket(paying.view.due, today)} tone={paying.view.due.tone === 'late' ? 'late' : 'mint'} onClose={() => setPaying(null)}
+      footer={<PanelActions save="Ghi đã trả" disabled={!amountOf(paying.amount)} onSave={() => { const amount = amountOf(paying.amount); if (!amount) { notify('Nhập số tiền đã trả.'); return; } if (apply(payBill(paying.view, today, amount), `Đã ghi ${paying.view.bill.name}: ${vnd(amount)}.`, true)) setPaying(null); }} />}>
+      <PanelAmount big label="Số tiền thực trả tháng này" value={paying.amount} onChange={amount => setPaying({ ...paying, amount })} />
+      <PanelFacts rows={[{ label: 'Thường trả mỗi tháng', value: vnd(paying.view.bill.amount) }, ...(amountOf(paying.amount) && amountOf(paying.amount) !== paying.view.bill.amount ? [{ label: amountOf(paying.amount)! > paying.view.bill.amount ? 'Tháng này nhiều hơn' : 'Tháng này ít hơn', value: vnd(Math.abs(amountOf(paying.amount)! - paying.view.bill.amount)), tone: amountOf(paying.amount)! > paying.view.bill.amount ? 'bad' as const : 'good' as const }] : [])]} />
+    </WalletPanel>}
 
-    {bill && <LifeDialog title={bill.id ? 'Sửa hóa đơn' : 'Hóa đơn hằng tháng'} onClose={() => setBill(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setBill(null)} onSave={saveBill} onDelete={bill.id ? () => { if (apply([{ id: bill.id!, deleted: true }], `Đã xoá ${bill.name}. Các khoản đã ghi vẫn còn trong Sổ chi tiêu.`)) setBill(null); } : undefined} />}>
-      <label>Tên<input maxLength={60} value={bill.name} placeholder="Tiền điện, tiền nhà…" onChange={e => setBill({ ...bill, name: e.target.value, error: '' })} /></label>
-      <MoneyField label="Số tiền thường trả mỗi tháng" value={bill.amount} onChange={amount => setBill({ ...bill, amount, error: '' })} />
-      <DueDaySelect label="Hạn trả" value={bill.dueDay} onChange={dueDay => setBill({ ...bill, dueDay })} />
-      <CategorySelect value={bill.category} onChange={category => setBill({ ...bill, category })} />
-      <label>Ghi chú<input maxLength={200} value={bill.note} placeholder="Mã khách hàng, chủ nhà…" onChange={e => setBill({ ...bill, note: e.target.value })} /></label>
-      <details className="commit-form-more" open={!!(bill.payeeAccount || bill.payeeContent)}><summary>Thông tin chuyển khoản (tuỳ chọn)</summary>
-        <p className="life-caption">Để chép nhanh khi mở app ngân hàng. Chỉ lưu thông tin người nhận, không lưu gì của tài khoản bạn.</p>
-        <label>Người nhận<input maxLength={80} value={bill.payeeName} onChange={e => setBill({ ...bill, payeeName: e.target.value })} /></label>
-        <label>Ngân hàng<input maxLength={60} value={bill.payeeBank} onChange={e => setBill({ ...bill, payeeBank: e.target.value })} /></label>
-        <label>Số tài khoản người nhận<input maxLength={40} inputMode="numeric" value={bill.payeeAccount} onChange={e => setBill({ ...bill, payeeAccount: e.target.value })} /></label>
-        <label>Nội dung chuyển khoản<input maxLength={120} value={bill.payeeContent} placeholder="Tien nha thang 12 P302" onChange={e => setBill({ ...bill, payeeContent: e.target.value })} /></label>
-      </details>
-      {bill.error && <p className="habits-error" role="alert">{bill.error}</p>}
-    </LifeDialog>}
+    {bill && <WalletPanel title={bill.id ? 'Sửa hóa đơn' : 'Hóa đơn hằng tháng'} note="Khoản trả đều mỗi tháng, tới ngày hiện ở Sắp đến hạn." picture={linePicture({ title: bill.name, income: false, category: bill.category, kind: 'bill' })} ticket={payTicket(dueState(nextDueDay(bill.dueDay, today), today), today)} tone="peach" onClose={() => setBill(null)} error={bill.error}
+      footer={<PanelActions save="Lưu hóa đơn" onSave={saveBill} deleteLabel="Xoá hóa đơn" onDelete={bill.id ? () => { if (apply([{ id: bill.id!, deleted: true }], `Đã xoá ${bill.name}. Các khoản đã ghi vẫn còn trong Sổ chi tiêu.`)) setBill(null); } : undefined} />}>
+      <div className="wp-group"><PanelText label="Tên hóa đơn" value={bill.name} max={60} placeholder="Tiền điện, tiền nhà…" onChange={name => setBill({ ...bill, name, error: '' })} />
+        {!bill.id && <PanelIdeas label="Gợi ý tên hóa đơn" ideas={BILL_IDEAS} picked={name => name === bill.name} onPick={name => setBill({ ...bill, name, error: '' })} />}</div>
+      <PanelAmount big label="Thường trả mỗi tháng" value={bill.amount} onChange={amount => setBill({ ...bill, amount, error: '' })} />
+      <PanelMonthDay label="Hạn trả" value={bill.dueDay} today={today} onChange={dueDay => setBill({ ...bill, dueDay })} />
+      {!bill.id && dueInMonth(bill.dueDay, today.slice(0, 7)) < today && <PanelSwitch label={`Tháng ${Number(today.slice(5, 7))} đã trả rồi`} note={bill.settled ? `Kỳ tới là ngày ${shortDate(nextDueDay(bill.dueDay, today))}.` : 'Tắt thì tháng này hiện là quá hạn cho tới khi bạn bấm Đã trả.'} checked={bill.settled} onChange={settled => setBill({ ...bill, settled })} />}
+      <PanelCategory value={bill.category} onChange={category => setBill({ ...bill, category })} />
+      <PanelText label="Ghi chú" optional value={bill.note} max={200} placeholder="Mã khách hàng, tên chủ nhà…" onChange={note => setBill({ ...bill, note })} />
+      <PanelMore label="Thông tin chuyển khoản" open={!!(bill.payeeAccount || bill.payeeContent)}>
+        <PanelNote>Để chép nhanh khi mở app ngân hàng. Chỉ lưu thông tin người nhận, không lưu gì của tài khoản bạn.</PanelNote>
+        {PayeeLines.map(([key, label, max, placeholder]) => <PanelText key={key} label={label} value={bill[key]} max={max} placeholder={placeholder} inputMode={key === 'payeeAccount' ? 'numeric' : undefined} onChange={text => setBill({ ...bill, [key]: text })} />)}
+      </PanelMore>
+    </WalletPanel>}
 
-    {sub && <LifeDialog title={sub.id ? 'Sửa đăng ký' : 'Thêm đăng ký'} onClose={() => setSub(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setSub(null)} onSave={saveSub} onDelete={sub.id ? () => { if (apply([{ id: sub.id!, deleted: true }], `Đã xoá ${sub.name}.`)) setSub(null); } : undefined} />}>
-      <div className="life-chips" role="group" aria-label="Loại">{([['service', 'Dịch vụ'], ['domain', 'Tên miền']] as const).map(([k, label]) => <button type="button" key={k} className={sub.kind === k ? 'selected' : ''} aria-pressed={sub.kind === k} onClick={() => setSub({ ...sub, kind: k })}>{label}</button>)}</div>
-      <label>{sub.kind === 'domain' ? 'Tên miền' : 'Tên dịch vụ'}<input maxLength={60} value={sub.name} placeholder={sub.kind === 'domain' ? 'tenban.vn' : 'Netflix, iCloud+, YouTube Premium…'} onChange={e => setSub({ ...sub, name: e.target.value, error: '' })} /></label>
-      <MoneyField label="Phí mỗi kỳ" value={sub.amount} onChange={amount => setSub({ ...sub, amount, error: '' })} />
-      <label>Chu kỳ<select value={sub.cycle} onChange={e => setSub({ ...sub, cycle: e.target.value as Subscription['cycle'] })}><option value="monthly">Mỗi tháng</option><option value="yearly">Mỗi năm</option></select></label>
-      <label>Trạng thái<select value={sub.status} onChange={e => setSub({ ...sub, status: e.target.value as Subscription['status'], error: '' })}><option value="active">Đang dùng</option><option value="trial">Đang dùng thử miễn phí</option><option value="cancelled">Đã huỷ</option></select></label>
-      {sub.status === 'trial' && <label>Ngày hết dùng thử (bắt đầu tính phí)<input type="date" value={sub.trialEnd} onChange={e => setSub({ ...sub, trialEnd: e.target.value, nextRenewal: sub.nextRenewal || e.target.value, error: '' })} /></label>}
-      <label>Ngày gia hạn tiếp theo<input type="date" value={sub.nextRenewal} onChange={e => setSub({ ...sub, nextRenewal: e.target.value, error: '' })} /></label>
-      {sub.kind === 'domain' && <><label>Nhà đăng ký<input maxLength={60} value={sub.registrar} placeholder="Mắt Bão, PA Việt Nam, Cloudflare…" onChange={e => setSub({ ...sub, registrar: e.target.value })} /></label>
-        <label className="commit-check"><input type="checkbox" checked={sub.autoRenew} onChange={e => setSub({ ...sub, autoRenew: e.target.checked })} />Đã bật tự động gia hạn</label></>}
-      <CategorySelect value={sub.category} onChange={category => setSub({ ...sub, category })} />
-      <label>Ghi chú<input maxLength={200} value={sub.note} placeholder="Tài khoản dùng chung với…" onChange={e => setSub({ ...sub, note: e.target.value })} /></label>
-      {sub.error && <p className="habits-error" role="alert">{sub.error}</p>}
-    </LifeDialog>}
+    {sub && <WalletPanel title={sub.id ? 'Sửa đăng ký' : 'Thêm đăng ký'} note="Dịch vụ tự trừ tiền, app dùng thử, tên miền." picture={linePicture({ title: sub.name, income: false, category: sub.category, kind: 'sub' })} ticket={sub.status === 'cancelled' ? null : payTicket((sub.status === 'trial' ? sub.trialEnd : sub.nextRenewal) ? dueState((sub.status === 'trial' ? sub.trialEnd : sub.nextRenewal)!, today) : null, today)} tone={sub.status === 'cancelled' ? 'gray' : 'violet'} onClose={() => setSub(null)} error={sub.error}
+      footer={<PanelActions save="Lưu đăng ký" onSave={saveSub} deleteLabel="Xoá đăng ký" onDelete={sub.id ? () => { if (apply([{ id: sub.id!, deleted: true }], `Đã xoá ${sub.name}.`)) setSub(null); } : undefined} />}>
+      <PanelPick hide look="segment" label="Loại" value={sub.kind} onChange={kind => setSub({ ...sub, kind })} options={[{ id: 'service', label: 'Dịch vụ' }, { id: 'domain', label: 'Tên miền' }] as const} />
+      <div className="wp-group"><PanelText label={sub.kind === 'domain' ? 'Tên miền' : 'Tên dịch vụ'} value={sub.name} max={60} placeholder={sub.kind === 'domain' ? 'tenban.vn' : 'Netflix, iCloud+…'} onChange={name => setSub({ ...sub, name, error: '' })} />
+        {!sub.id && sub.kind === 'service' && <PanelIdeas label="Gợi ý dịch vụ" ideas={SUB_IDEAS} picked={name => name === sub.name} onPick={name => setSub({ ...sub, name, error: '' })} />}</div>
+      <PanelAmount big label="Phí mỗi kỳ" value={sub.amount} onChange={amount => setSub({ ...sub, amount, error: '' })} />
+      <PanelPick look="segment" label="Chu kỳ" value={sub.cycle} onChange={cycle => setSub({ ...sub, cycle })} options={[{ id: 'monthly', label: 'Mỗi tháng' }, { id: 'yearly', label: 'Mỗi năm' }] as const} side={sub.cycle === 'yearly' && amountOf(sub.amount) ? `khoảng ${vnd(Math.round(amountOf(sub.amount)! / 12))}/tháng` : undefined} />
+      <PanelPick look="segment" label="Tình trạng" value={sub.status} onChange={status => setSub({ ...sub, status, error: '' })} options={[{ id: 'active', label: 'Đang dùng' }, { id: 'trial', label: 'Dùng thử' }, { id: 'cancelled', label: 'Đã huỷ' }] as const} />
+      {sub.status === 'trial' && <PanelDay label="Hết dùng thử, bắt đầu tính phí" value={sub.trialEnd} today={today} onChange={trialEnd => setSub({ ...sub, trialEnd, nextRenewal: sub.nextRenewal || trialEnd, error: '' })} />}
+      <PanelDay label="Gia hạn tiếp theo" value={sub.nextRenewal} today={today} onChange={nextRenewal => setSub({ ...sub, nextRenewal, error: '' })} />
+      {sub.kind === 'domain' && <><PanelText label="Nhà đăng ký" optional value={sub.registrar} max={60} placeholder="Mắt Bão, PA Việt Nam…" onChange={registrar => setSub({ ...sub, registrar })} />
+        <PanelSwitch label="Đã bật tự động gia hạn" note="Để biết tên miền có tự trừ tiền hay phải tự trả." checked={sub.autoRenew} onChange={autoRenew => setSub({ ...sub, autoRenew })} /></>}
+      <PanelCategory value={sub.category} onChange={category => setSub({ ...sub, category })} />
+      <PanelText label="Ghi chú" optional value={sub.note} max={200} placeholder="Tài khoản dùng chung với…" onChange={note => setSub({ ...sub, note })} />
+    </WalletPanel>}
 
-    {inst && <LifeDialog title={inst.id ? 'Sửa khoản trả góp' : 'Thêm khoản trả góp'} onClose={() => setInst(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setInst(null)} onSave={saveInst} onDelete={inst.id ? () => { if (apply([{ id: inst.id!, deleted: true }], `Đã xoá ${inst.name}. Các kỳ đã ghi vẫn còn trong Sổ chi tiêu.`)) setInst(null); } : undefined} />}>
-      <label>Tên khoản<input maxLength={60} value={inst.name} placeholder="Điện thoại, laptop…" onChange={e => setInst({ ...inst, name: e.target.value, error: '' })} /></label>
-      <label>Hình thức<select value={inst.platform} onChange={e => setInst({ ...inst, platform: e.target.value as Installment['platform'] })}>{INSTALLMENT_PLATFORMS.map(p => <option key={p} value={p}>{PLATFORM_LABELS[p]}</option>)}</select></label>
-      <MoneyField label="Tổng tiền gốc" value={inst.total} onChange={total => setInst({ ...inst, total, error: '' })} />
-      <label>Số kỳ<input inputMode="numeric" value={inst.periods} onChange={e => setInst({ ...inst, periods: e.target.value.replace(/\D/g, '').slice(0, 3), error: '' })} /></label>
-      <MoneyField label="Tiền gốc mỗi kỳ" value={inst.perPeriod} onChange={perPeriod => setInst({ ...inst, perPeriod, error: '' })} placeholder="Để trống: chia đều" hint={amountOf(inst.total) && Number(inst.periods) > 0 ? `Để trống thì tính ${vnd(Math.ceil(amountOf(inst.total)! / Number(inst.periods)))} mỗi kỳ.` : undefined} />
-      <MoneyField label="Lãi, phí mỗi kỳ (nếu có)" value={inst.fee} onChange={fee => setInst({ ...inst, fee, error: '' })} placeholder="0" />
-      <label>Ngày mua hoặc giải ngân<input type="date" max={today} value={inst.startDate} onChange={e => setInst({ ...inst, startDate: e.target.value, error: '' })} /></label>
-      <DueDaySelect label="Ngày đóng mỗi tháng" value={inst.dueDay} onChange={dueDay => setInst({ ...inst, dueDay })} />
-      {instPreview && <p className="life-caption">{instPreview} Kiểm tra lại với lịch trên app trả góp.</p>}
-      <label>Đã đóng bao nhiêu kỳ<input inputMode="numeric" value={inst.paidPeriods} onChange={e => setInst({ ...inst, paidPeriods: e.target.value.replace(/\D/g, '').slice(0, 3), error: '' })} /></label>
-      <CategorySelect value={inst.category} onChange={category => setInst({ ...inst, category })} />
-      {inst.error && <p className="habits-error" role="alert">{inst.error}</p>}
-    </LifeDialog>}
+    {inst && <WalletPanel title={inst.id ? 'Sửa khoản trả góp' : 'Thêm khoản trả góp'} note="Biết còn mấy kỳ, mỗi kỳ bao nhiêu, bao giờ xong." picture={linePicture({ title: inst.name, income: false, category: inst.category, kind: 'installment' })} tone="aqua" onClose={() => setInst(null)} error={inst.error}
+      footer={<PanelActions save="Lưu trả góp" onSave={saveInst} deleteLabel="Xoá khoản trả góp" onDelete={inst.id ? () => { if (apply([{ id: inst.id!, deleted: true }], `Đã xoá ${inst.name}. Các kỳ đã ghi vẫn còn trong Sổ chi tiêu.`)) setInst(null); } : undefined} />}>
+      <div className="wp-group"><PanelText label="Mua gì" value={inst.name} max={60} placeholder="Điện thoại, laptop…" onChange={name => setInst({ ...inst, name, error: '' })} />
+        {!inst.id && <PanelIdeas label="Gợi ý món trả góp" ideas={INST_IDEAS} picked={name => name === inst.name} onPick={name => setInst({ ...inst, name, error: '' })} />}</div>
+      <PanelPick label="Trả qua đâu" value={inst.platform} onChange={platform => setInst({ ...inst, platform })} options={INSTALLMENT_PLATFORMS.map(id => ({ id, label: PLATFORM_LABELS[id] }))} />
+      <PanelAmount big label="Tổng tiền gốc" value={inst.total} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={total => setInst({ ...inst, total, error: '' })} />
+      <div className="wp-group"><PanelText label="Số kỳ" value={inst.periods} inputMode="numeric" suffix="kỳ" onChange={text => setInst({ ...inst, periods: text.replace(/\D/g, '').slice(0, 3), error: '' })} />
+        <PanelPick hide label="Số kỳ hay gặp" value={Number(inst.periods)} onChange={n => setInst({ ...inst, periods: String(n), error: '' })} options={[3, 6, 9, 12, 24].map(id => ({ id, label: `${id} kỳ` }))} /></div>
+      <PanelAmount label="Tiền gốc mỗi kỳ" optional value={inst.perPeriod} placeholder="Để trống: chia đều" onChange={perPeriod => setInst({ ...inst, perPeriod, error: '' })} hint={!inst.perPeriod && amountOf(inst.total) && Number(inst.periods) > 0 ? `Để trống thì tính ${vnd(Math.ceil(amountOf(inst.total)! / Number(inst.periods)))} mỗi kỳ.` : undefined} />
+      <PanelAmount label="Lãi, phí mỗi kỳ" optional value={inst.fee} onChange={fee => setInst({ ...inst, fee, error: '' })} />
+      <PanelDay label="Ngày mua hoặc giải ngân" side="past" max={today} value={inst.startDate} today={today} onChange={startDate => setInst({ ...inst, startDate, error: '' })} />
+      <PanelMonthDay label="Ngày đóng" value={inst.dueDay} today={today} onChange={dueDay => setInst({ ...inst, dueDay })} />
+      <PanelText label="Đã đóng bao nhiêu kỳ" value={inst.paidPeriods} inputMode="numeric" suffix="kỳ" onChange={text => setInst({ ...inst, paidPeriods: text.replace(/\D/g, '').slice(0, 3), error: '' })} />
+      {instFacts && <PanelFacts rows={instFacts} />}
+      <PanelCategory value={inst.category} onChange={category => setInst({ ...inst, category })} />
+      <PanelNote>Kiểm tra lại ngày và số tiền với lịch trên app trả góp.</PanelNote>
+    </WalletPanel>}
   </div>;
 }
 
 // Thẻ tín dụng (ported from credit_cards): hạn mức, ngày sao kê, hạn trả và dư nợ do bạn tự cập nhật.
 type CardForm = { id: string | null; bank: string; last4: string; limit: string; debt: string; statementDay: number; dueDay: number; note: string; payments: CardView['card']['payments']; error: string };
-const CARD_DAYS = Array.from({ length: 28 }, (_, i) => i + 1);
 function CardsTab({ items, today, apply }: { items: readonly LifeItem[]; today: string; apply: (changes: LifeChange[], message: string, undoable?: boolean) => boolean }) {
   const views = useMemo(() => cardViews(items, today), [items, today]), totals = cardTotals(views);
   const [form, setForm] = useState<CardForm | null>(null);
@@ -251,24 +266,24 @@ function CardsTab({ items, today, apply }: { items: readonly LifeItem[]; today: 
     <button type="button" className="life-secondary commit-add" onClick={() => setForm({ id: null, bank: '', last4: '', limit: '', debt: '', statementDay: 20, dueDay: 5, note: '', payments: [], error: '' })}><Plus size={17} aria-hidden="true" />Thêm thẻ</button>
     <p className="life-caption">Ngày sao kê và hạn trả xem trên sao kê hoặc app ngân hàng. Dư nợ do bạn cập nhật; ghi một lần trả sẽ tự trừ vào dư nợ.</p>
 
-    {form && <LifeDialog title={form.id ? 'Sửa thẻ' : 'Thêm thẻ tín dụng'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá thẻ.', true)) setForm(null); } : undefined} />}>
-      <label>Ngân hàng<input maxLength={60} value={form.bank} placeholder="Vietcombank, TPBank…" onChange={e => setForm({ ...form, bank: e.target.value, error: '' })} /></label>
-      <label>4 số cuối<input inputMode="numeric" maxLength={4} value={form.last4} placeholder="1234" onChange={e => setForm({ ...form, last4: e.target.value.replace(/\D/g, '').slice(0, 4), error: '' })} /></label>
-      <MoneyField label="Hạn mức" value={form.limit} onChange={limit => setForm({ ...form, limit, error: '' })} placeholder="30tr" />
-      <MoneyField label="Dư nợ hiện tại" value={form.debt} onChange={debt => setForm({ ...form, debt, error: '' })} placeholder="0 nếu chưa dùng" />
-      <label>Ngày chốt sao kê<select value={form.statementDay} onChange={e => setForm({ ...form, statementDay: Number(e.target.value) })}>{CARD_DAYS.map(d => <option key={d} value={d}>Ngày {d}</option>)}</select></label>
-      <label>Hạn thanh toán<select value={form.dueDay} onChange={e => setForm({ ...form, dueDay: Number(e.target.value) })}>{CARD_DAYS.map(d => <option key={d} value={d}>Ngày {d}</option>)}</select></label>
-      <label>Ghi chú<input maxLength={200} value={form.note} placeholder="Thẻ chính, hoàn tiền siêu thị…" onChange={e => setForm({ ...form, note: e.target.value })} /></label>
-      {form.payments.length > 0 && <details className="commit-form-more"><summary>Các lần trả ({form.payments.length})</summary><ul className="records-plain">{form.payments.slice(0, 12).map((p, i) => <li key={i}><span>{longDate(p.day)}</span><strong>{vnd(p.amount)}</strong></li>)}</ul></details>}
-      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-    </LifeDialog>}
-    {pay && <LifeDialog title={`Trả thẻ ${cardLabel(pay.view.card)}`} onClose={() => setPay(null)} className="habits-sheet" footer={<Footer onCancel={() => setPay(null)} onSave={confirmPay} saveLabel="Ghi đã trả" />}>
-      <p className="life-caption">Dư nợ hiện tại {vnd(pay.view.card.debt)}.</p>
-      <MoneyField label="Số tiền vừa trả" value={pay.amount} onChange={amount => setPay({ ...pay, amount, error: '' })} />
-      <label className="commit-check"><input type="checkbox" checked={pay.asExpense} onChange={e => setPay({ ...pay, asExpense: e.target.checked })} />Cũng ghi vào Sổ chi tiêu</label>
-      <p className="life-caption">{pay.asExpense ? 'Lần trả này thành một khoản chi danh mục Hóa đơn hôm nay.' : 'Để trống nếu bạn đã ghi các món quẹt thẻ lúc mua, tránh tính chi hai lần.'}</p>
-      {pay.error && <p className="habits-error" role="alert">{pay.error}</p>}
-    </LifeDialog>}
+    {form && <WalletPanel title={form.id ? 'Sửa thẻ' : 'Thêm thẻ tín dụng'} note="Chỉ cần 4 số cuối, đừng nhập đủ số thẻ." picture="savings" ticket={amountOf(form.debt) ? payTicket(dueState(nextDueDay(form.dueDay, today), today), today) : null} tone="sky" onClose={() => setForm(null)} error={form.error}
+      footer={<PanelActions save="Lưu thẻ" onSave={save} deleteLabel="Xoá thẻ" onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá thẻ.', true)) setForm(null); } : undefined} />}>
+      <div className="wp-two" data-wide="first"><PanelText label="Ngân hàng" value={form.bank} max={60} placeholder="Vietcombank…" onChange={bank => setForm({ ...form, bank, error: '' })} />
+        <PanelText label="4 số cuối" value={form.last4} max={4} inputMode="numeric" placeholder="1234" onChange={text => setForm({ ...form, last4: text.replace(/\D/g, '').slice(0, 4), error: '' })} /></div>
+      <PanelAmount big label="Dư nợ hiện tại" blank="chưa dùng thì để trống" value={form.debt} onChange={debt => setForm({ ...form, debt, error: '' })} />
+      <PanelAmount label="Hạn mức thẻ" value={form.limit} onChange={limit => setForm({ ...form, limit, error: '' })} />
+      <PanelMonthDay label="Ngày chốt sao kê" value={form.statementDay} last={28} today={today} onChange={statementDay => setForm({ ...form, statementDay })} />
+      <PanelMonthDay label="Hạn thanh toán" value={form.dueDay} last={28} today={today} onChange={dueDay => setForm({ ...form, dueDay })} />
+      {!!amountOf(form.limit) && <PanelFacts rows={[{ label: 'Đã dùng', value: `${Math.round((amountOf(form.debt) ?? 0) / amountOf(form.limit)! * 100)}% hạn mức`, tone: (amountOf(form.debt) ?? 0) > amountOf(form.limit)! ? 'bad' : undefined }, { label: 'Còn dùng được', value: vnd(Math.max(0, amountOf(form.limit)! - (amountOf(form.debt) ?? 0))) }]} />}
+      <PanelText label="Ghi chú" optional value={form.note} max={200} placeholder="Thẻ chính, hoàn tiền siêu thị…" onChange={note => setForm({ ...form, note })} />
+      {form.payments.length > 0 && <PanelMore label={`Các lần trả (${form.payments.length})`}><PanelList rows={form.payments.slice(0, 12).map((p, k) => ({ key: p.day + k, title: longDate(p.day), value: vnd(p.amount) }))} /></PanelMore>}
+    </WalletPanel>}
+    {pay && <WalletPanel title={`Trả thẻ ${cardLabel(pay.view.card)}`} note="Ghi lại lần vừa trả, Ví trừ vào dư nợ." picture="savings" tone="mint" onClose={() => setPay(null)} error={pay.error} footer={<PanelActions save="Ghi đã trả" disabled={!amountOf(pay.amount)} onSave={confirmPay} />}>
+      <PanelAmount big label="Số tiền vừa trả" value={pay.amount} onChange={amount => setPay({ ...pay, amount, error: '' })} />
+      <PanelPick hide label="Điền nhanh" value={pay.amount} onChange={amount => setPay({ ...pay, amount, error: '' })} options={[{ id: String(pay.view.card.debt), label: `Trả hết, ${vnd(pay.view.card.debt)}` }]} />
+      <PanelFacts rows={leftAfter(pay.view.card.debt, amountOf(pay.amount))} />
+      <PanelSwitch label="Cũng ghi vào Sổ chi tiêu" note={pay.asExpense ? 'Lần trả này thành một khoản chi mục Hóa đơn hôm nay.' : 'Đã ghi từng món lúc quẹt thẻ thì để tắt, tránh tính chi hai lần.'} checked={pay.asExpense} onChange={asExpense => setPay({ ...pay, asExpense })} />
+    </WalletPanel>}
   </section>;
 }
 
@@ -326,26 +341,27 @@ export function DebtWorkspace({ notify }: { notify: Notify }) {
     <ArticleLink id="tra-no" />
     <LifeSyncCard space={money} what="sổ nợ" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
 
-    {pay && <LifeDialog title={pay.view.debt.kind === 'owe' ? 'Ghi một lần trả' : 'Ghi một lần nhận lại'} onClose={() => setPay(null)} className="habits-sheet" footer={<Footer onCancel={() => setPay(null)} onSave={() => { const amount = amountOf(pay.amount); if (!amount) { notify('Nhập số tiền.'); return; } const change = addDebtPayment(pay.view, pay.day, amount); if (typeof change === 'string') { notify(change); return; } if (apply([change], `Đã ghi ${vnd(amount)} cho ${pay.view.debt.title}.`, true)) setPay(null); }} />}>
-      <p className="life-caption">{pay.view.debt.title}: còn {vnd(pay.view.remaining)}.</p>
-      <MoneyField label="Số tiền" value={pay.amount} onChange={amount => setPay({ ...pay, amount })} />
-      <div className="life-chips"><button type="button" onClick={() => setPay({ ...pay, amount: String(pay.view.remaining) })}>{pay.view.debt.kind === 'owe' ? 'Trả hết' : 'Nhận đủ'} · {vnd(pay.view.remaining)}</button></div>
-      <label>Ngày<input type="date" max={today} value={pay.day} onChange={e => setPay({ ...pay, day: e.target.value || today })} /></label>
-      <p className="life-caption">Trả nợ không ghi thành khoản chi mới trong Sổ chi tiêu, vì món tiền đó đã chi hoặc đã vay từ trước.</p>
-    </LifeDialog>}
+    {pay && <WalletPanel title={pay.view.debt.kind === 'owe' ? 'Ghi một lần trả' : 'Ghi một lần nhận lại'} note={`${pay.view.debt.title}${pay.view.debt.counterparty ? `, ${pay.view.debt.counterparty}` : ''}.`} picture={pay.view.debt.kind === 'owe' ? 'wallet' : 'friends'} ticket={payTicket(pay.view.due, today)} tone={pay.view.debt.kind === 'owe' ? 'peach' : 'mint'} onClose={() => setPay(null)}
+      footer={<PanelActions save={pay.view.debt.kind === 'owe' ? 'Ghi đã trả' : 'Ghi đã nhận'} disabled={!amountOf(pay.amount)} onSave={() => { const amount = amountOf(pay.amount); if (!amount) { notify('Nhập số tiền.'); return; } const change = addDebtPayment(pay.view, pay.day, amount); if (typeof change === 'string') { notify(change); return; } if (apply([change], `Đã ghi ${vnd(amount)} cho ${pay.view.debt.title}.`, true)) setPay(null); }} />}>
+      <PanelAmount big label="Số tiền" value={pay.amount} income={pay.view.debt.kind === 'lent'} onChange={amount => setPay({ ...pay, amount })} />
+      <PanelPick hide label="Điền nhanh" value={pay.amount} onChange={amount => setPay({ ...pay, amount })} options={[{ id: String(pay.view.remaining), label: `${pay.view.debt.kind === 'owe' ? 'Trả hết' : 'Nhận đủ'}, ${vnd(pay.view.remaining)}` }, ...(pay.view.remaining >= 2000 ? [{ id: String(Math.ceil(pay.view.remaining / 2000) * 1000), label: 'Một nửa' }] : [])]} />
+      <PanelDay label={pay.view.debt.kind === 'owe' ? 'Ngày trả' : 'Ngày nhận'} side="past" max={today} value={pay.day} today={today} onChange={day => setPay({ ...pay, day: day || today })} />
+      <PanelFacts rows={leftAfter(pay.view.remaining, amountOf(pay.amount))} />
+      <PanelNote>{pay.view.debt.kind === 'owe' ? 'Trả nợ không thành khoản chi mới trong Sổ chi tiêu, vì món tiền đó đã chi hoặc đã vay từ trước.' : 'Nhận lại tiền cho mượn không tính là thu nhập mới.'}</PanelNote>
+    </WalletPanel>}
 
-    {form && <LifeDialog title={form.id ? 'Sửa khoản' : form.kind === 'owe' ? 'Khoản mình nợ' : 'Khoản cho vay'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], `Đã xoá ${form.title}.`, true)) setForm(null); } : undefined} />}>
-      <div className="life-chips" role="group" aria-label="Loại">{([['owe', 'Mình nợ'], ['lent', 'Mình cho vay']] as const).map(([k, label]) => <button type="button" key={k} className={form.kind === k ? 'selected' : ''} aria-pressed={form.kind === k} onClick={() => setForm({ ...form, kind: k })}>{label}</button>)}</div>
-      <label>Tên khoản<input maxLength={80} value={form.title} placeholder={form.kind === 'owe' ? 'Vay mua xe, thẻ tín dụng…' : 'Cho bạn mượn tiền nhà…'} onChange={e => setForm({ ...form, title: e.target.value, error: '' })} /></label>
-      <label>{form.kind === 'owe' ? 'Nợ ai' : 'Ai mượn'}<input maxLength={60} value={form.counterparty} onChange={e => setForm({ ...form, counterparty: e.target.value })} /></label>
-      <MoneyField label="Tổng số tiền" value={form.total} onChange={total => setForm({ ...form, total, error: '' })} />
-      {!form.id && <MoneyField label={form.kind === 'owe' ? 'Đã trả được (nếu có)' : 'Đã nhận lại (nếu có)'} value={form.paidBefore} onChange={paidBefore => setForm({ ...form, paidBefore, error: '' })} placeholder="0" />}
-      <label>Hạn trả (tuỳ chọn)<input type="date" value={form.dueDate} onChange={e => setForm({ ...form, dueDate: e.target.value })} /></label>
-      {form.kind === 'owe' && <label>Lãi suất %/năm (tuỳ chọn)<input inputMode="decimal" value={form.rate} placeholder="Không có lãi thì để trống" onChange={e => setForm({ ...form, rate: e.target.value, error: '' })} /></label>}
-      <label>Ghi chú<input maxLength={200} value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></label>
-      {form.id && form.payments.length > 0 && <><h4 className="ledger-subhead">Các lần đã {form.kind === 'owe' ? 'trả' : 'nhận'}</h4><ul className="ledger-template-list">{form.payments.map((row, index) => <li key={row.day + index}><span>{longDate(row.day)} · {vnd(row.amount)}</span><button type="button" className="life-text-button" onClick={() => setForm({ ...form, payments: form.payments.filter((_, i) => i !== index) })}>Bỏ</button></li>)}</ul><p className="life-caption">Bỏ một lần ghi rồi bấm Lưu để sửa.</p></>}
-      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-    </LifeDialog>}
+    {form && <WalletPanel title={form.id ? 'Sửa khoản' : form.kind === 'owe' ? 'Khoản mình nợ' : 'Khoản cho vay'} note={form.kind === 'owe' ? 'Ghi rõ nợ ai, bao nhiêu, bao giờ trả.' : 'Ghi rõ ai mượn, bao nhiêu, hẹn bao giờ.'} picture={form.kind === 'owe' ? 'wallet' : 'friends'} ticket={payTicket(form.dueDate ? dueState(form.dueDate, today) : null, today)} tone={form.kind === 'owe' ? 'peach' : 'mint'} onClose={() => setForm(null)} error={form.error}
+      footer={<PanelActions save="Lưu khoản" onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], `Đã xoá ${form.title}.`, true)) setForm(null); } : undefined} />}>
+      <PanelPick hide look="segment" label="Loại" value={form.kind} onChange={kind => setForm({ ...form, kind })} options={[{ id: 'owe', label: 'Mình nợ' }, { id: 'lent', label: 'Mình cho vay' }] as const} />
+      <PanelText label="Tên khoản" value={form.title} max={80} placeholder={form.kind === 'owe' ? 'Vay mua xe, mượn tiền nhà…' : 'Cho bạn mượn tiền nhà…'} onChange={title => setForm({ ...form, title, error: '' })} />
+      <PanelText label={form.kind === 'owe' ? 'Nợ ai' : 'Ai mượn'} optional value={form.counterparty} max={60} placeholder="Tên người hoặc nơi vay" onChange={counterparty => setForm({ ...form, counterparty })} />
+      <PanelAmount big label="Tổng số tiền" value={form.total} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={total => setForm({ ...form, total, error: '' })} />
+      {!form.id && <PanelAmount label={form.kind === 'owe' ? 'Đã trả được' : 'Đã nhận lại'} optional value={form.paidBefore} onChange={paidBefore => setForm({ ...form, paidBefore, error: '' })} />}
+      <PanelDay label="Hẹn trả" optional value={form.dueDate} today={today} onChange={dueDate => setForm({ ...form, dueDate })} />
+      {form.kind === 'owe' && <PanelText label="Lãi suất" optional value={form.rate} inputMode="decimal" suffix="%/năm" placeholder="Không lãi thì để trống" onChange={rate => setForm({ ...form, rate, error: '' })} />}
+      <PanelText label="Ghi chú" optional value={form.note} max={200} placeholder="Chuyển khoản, giấy vay…" onChange={note => setForm({ ...form, note })} />
+      {form.id && form.payments.length > 0 && <PanelGroup label={`Các lần đã ${form.kind === 'owe' ? 'trả' : 'nhận'}`} side="gỡ rồi bấm Lưu để sửa"><PanelList rows={form.payments.map((row, index) => ({ key: row.day + index, title: vnd(row.amount), note: longDate(row.day), action: 'Gỡ', onAction: () => setForm({ ...form, payments: form.payments.filter((_, i) => i !== index) }) }))} /></PanelGroup>}
+    </WalletPanel>}
   </div>;
 }
 
@@ -374,6 +390,8 @@ export function SavingsJars({ notify }: { notify: Notify }) {
     if (saved === null) { setForm({ ...form, error: 'Số đã có chưa đọc được.' }); return; }
     if (apply([jarChange(form.id, { name, target, saved, deadline: form.deadline || null, note: form.note.trim() })], form.id ? 'Đã lưu hũ.' : `Đã tạo hũ ${name}.`)) setForm(null);
   };
+  // Mỗi tháng cần để dành bao nhiêu để kịp ngày đã chọn, tính từ số đang nhập.
+  const monthly = (() => { const target = form && amountOf(form.target), left = target ? target - (amountOf(form.saved) ?? 0) : 0; if (!form?.deadline || form.deadline <= today || left <= 0) return null; return Math.ceil(left / Math.max(1, Math.round(daysBetween(today, form.deadline) / 30))); })();
   return <section className="commit jars" aria-labelledby="jars-title">
     <header className="jars-head"><h3 id="jars-title"><PiggyBank size={19} aria-hidden="true" />Hũ tiết kiệm theo mục tiêu</h3>{views.length > 0 && <strong>{vnd(total)}</strong>}</header>
     <p className="life-caption">Mỗi hũ một mục tiêu: chuyến đi, laptop, học phí… Ghi số tiền bạn thật sự đã để vào.</p>
@@ -389,19 +407,21 @@ export function SavingsJars({ notify }: { notify: Notify }) {
     <button type="button" className="life-secondary commit-add" onClick={() => setForm({ id: null, name: '', target: '', saved: '', deadline: '', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Tạo hũ mới</button>
     {views.length > 0 && <p className="life-caption">Hũ được lưu cùng chỗ với Sổ chi tiêu; bật lưu vào tài khoản ở cuối Sổ chi tiêu.</p>}
 
-    {move && <LifeDialog title={move.dir === 'in' ? `Bỏ vào ${move.view.jar.name}` : `Lấy ra từ ${move.view.jar.name}`} onClose={() => setMove(null)} className="habits-sheet" footer={<Footer onCancel={() => setMove(null)} onSave={saveMove} />}>
-      <p className="life-caption">Hũ đang có {vnd(move.view.jar.saved)}{move.dir === 'in' && !move.view.full ? `, còn thiếu ${vnd(move.view.left)}` : ''}.</p>
-      <MoneyField label="Số tiền" value={move.amount} onChange={amount => setMove({ ...move, amount })} />
-      {move.dir === 'in' && move.view.perMonth && <div className="life-chips"><button type="button" onClick={() => setMove({ ...move, amount: String(move.view.perMonth) })}>Phần của tháng này · {vnd(move.view.perMonth)}</button></div>}
-    </LifeDialog>}
-    {form && <LifeDialog title={form.id ? 'Sửa hũ' : 'Hũ mới'} onClose={() => setForm(null)} className="habits-sheet" scrollBody footer={<Footer onCancel={() => setForm(null)} onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], `Đã xoá hũ ${form.name}.`, true)) setForm(null); } : undefined} />}>
-      <label>Tên hũ<input maxLength={60} value={form.name} placeholder="Đi Đà Lạt, laptop mới…" onChange={e => setForm({ ...form, name: e.target.value, error: '' })} /></label>
-      <MoneyField label="Mục tiêu" value={form.target} onChange={target => setForm({ ...form, target, error: '' })} />
-      <MoneyField label="Đang có" value={form.saved} onChange={saved => setForm({ ...form, saved, error: '' })} placeholder="0" />
-      <label>Muốn đủ trước ngày (tuỳ chọn)<input type="date" min={today} value={form.deadline} onChange={e => setForm({ ...form, deadline: e.target.value })} /></label>
-      <label>Ghi chú<input maxLength={200} value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></label>
-      {form.error && <p className="habits-error" role="alert">{form.error}</p>}
-    </LifeDialog>}
+    {move && <WalletPanel title={move.dir === 'in' ? `Bỏ vào ${move.view.jar.name}` : `Lấy ra từ ${move.view.jar.name}`} note={move.dir === 'in' ? 'Ghi số bạn thật sự vừa để riêng.' : 'Ghi số vừa lấy ra dùng việc khác.'} picture={wordPicture(move.view.jar.name) ?? 'savings'} tone={move.dir === 'in' ? 'mint' : 'peach'} onClose={() => setMove(null)} footer={<PanelActions save={move.dir === 'in' ? 'Bỏ vào hũ' : 'Lấy ra khỏi hũ'} disabled={!amountOf(move.amount)} onSave={saveMove} />}>
+      <PanelAmount big label="Số tiền" value={move.amount} income={move.dir === 'in'} max={move.dir === 'out' ? move.view.jar.saved : undefined} onChange={amount => setMove({ ...move, amount })} />
+      <PanelPick hide label="Điền nhanh" value={move.amount} onChange={amount => setMove({ ...move, amount })} options={move.dir === 'in' ? [...(move.view.perMonth ? [{ id: String(move.view.perMonth), label: `Phần tháng này, ${vnd(move.view.perMonth)}` }] : []), ...(move.view.left > 0 && move.view.left !== move.view.perMonth ? [{ id: String(move.view.left), label: 'Cho đủ mục tiêu' }] : [])] : [{ id: String(move.view.jar.saved), label: `Lấy hết, ${vnd(move.view.jar.saved)}` }]} />
+      <PanelFacts rows={jarAfter(move.view.jar.saved, move.view.jar.target, (amountOf(move.amount) ?? 0) * (move.dir === 'in' ? 1 : -1))} />
+    </WalletPanel>}
+    {form && <WalletPanel title={form.id ? 'Sửa hũ' : 'Hũ mới'} note="Mỗi hũ một mục tiêu, biết mỗi tháng cần bao nhiêu." picture={wordPicture(form.name) ?? 'savings'} ticket={payTicket(form.deadline ? dueState(form.deadline, today) : null, today)} tone="yellow" onClose={() => setForm(null)} error={form.error}
+      footer={<PanelActions save="Lưu hũ" onSave={save} deleteLabel="Xoá hũ" onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], `Đã xoá hũ ${form.name}.`, true)) setForm(null); } : undefined} />}>
+      <div className="wp-group"><PanelText label="Để dành cho việc gì" value={form.name} max={60} placeholder="Đi Đà Lạt, laptop mới…" onChange={name => setForm({ ...form, name, error: '' })} />
+        {!form.id && <PanelIdeas label="Gợi ý mục tiêu" ideas={JAR_IDEAS} picked={name => name === form.name} onPick={name => setForm({ ...form, name, error: '' })} />}</div>
+      <PanelAmount big label="Mục tiêu" value={form.target} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={target => setForm({ ...form, target, error: '' })} />
+      <PanelAmount label="Đang có" optional value={form.saved} onChange={saved => setForm({ ...form, saved, error: '' })} />
+      <PanelDay label="Muốn đủ trước ngày" optional min={today} value={form.deadline} today={today} cells={[1, 3, 6].map(n => ({ day: monthEnd(today, n), top: `${n} tháng nữa`, text: shortDate(monthEnd(today, n)) }))} onChange={deadline => setForm({ ...form, deadline })} />
+      {!!amountOf(form.target) && <PanelFacts rows={[...jarAfter(amountOf(form.saved) ?? 0, amountOf(form.target)!, 0), ...(monthly !== null ? [{ label: 'Mỗi tháng cần để dành', value: vnd(monthly), tone: 'good' as const }] : [])]} />}
+      <PanelText label="Ghi chú" optional value={form.note} max={200} placeholder="Cất ở đâu, dùng khi nào…" onChange={note => setForm({ ...form, note })} />
+    </WalletPanel>}
   </section>;
 }
 

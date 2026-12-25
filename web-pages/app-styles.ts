@@ -70,6 +70,7 @@ import "../app/housing-upgrade.css";
 import "../app/pet-genz.css";
 import "../app/habits.css";
 import "../app/habit-bento.css";
+import "../app/wallet-panel.css";
 import "../app/life-items.css";
 import "../app/people-bento.css";
 import "../app/growth-bento.css";

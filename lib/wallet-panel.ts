@@ -1,0 +1,90 @@
+// Ví · Phần tính cho các bảng nhập (components/wallet-panel.tsx): số tiền tự chấm hàng nghìn khi gõ, đọc số tiền thành lời ngắn,
+// dải bảy ngày để chọn nhanh, và những khoản hay ghi. Chỉ tính và đọc, không lưu gì.
+import type { Expense, ExpenseTemplate, LifeItem } from './life-spaces.ts';
+import { amountOf, stripVi } from './ledger.ts';
+import { addDay, dayMonth, daysUntil, weekdayName, weekdayShort } from './wallet-widget.ts';
+
+/** Viết hoa chữ đầu cho ghi chú người dùng gõ thường, để danh sách đọc đều nhau. */
+export const upperFirst = (text: string) => text.charAt(0).toLocaleUpperCase('vi-VN') + text.slice(1);
+
+/** Chấm hàng nghìn cho một chuỗi toàn chữ số: “12500000” thành “12.500.000”. */
+export const groupDigits = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Nội dung ô tiền sau mỗi lần gõ. Chỉ có số (kể cả dấu chấm, chữ đ dán kèm) thì trả về chữ số; có chữ hoặc dấu phẩy thập phân
+    (“35k”, “1tr2”, “1,5tr”) thì giữ nguyên để người dùng gõ nốt, đọc thành số khi rời ô. */
+export function typedAmount(raw: string, digits = 10): string {
+  const bare = raw.replace(/[\s.₫đĐ]/g, '');
+  return /^\d*$/.test(bare) ? bare.replace(/^0+(?=\d)/, '').slice(0, digits) : raw.slice(0, 16);
+}
+
+/** Sửa giữa số đang có dấu chấm: trả về chữ số mới và số chữ số đứng sau con trỏ, để đặt lại con trỏ đúng chỗ sau khi chấm lại.
+    Xoá trúng dấu chấm thì xoá luôn chữ số đứng trước nó, nếu không người dùng bấm xoá mà không thấy gì đổi. */
+export function editAmount(before: string, raw: string, caret: number, digits = 10): { value: string; after: number } {
+  const after = raw.slice(caret).replace(/\D/g, '').length;
+  let value = typedAmount(raw, digits);
+  // Chỉ mất đúng một dấu chấm và còn chữ số sau con trỏ mới là xoá trúng dấu chấm; dán lại cùng số ấy không có dấu chấm thì giữ nguyên.
+  if (/^\d+$/.test(before) && value === before && after > 0 && raw.length === groupDigits(before).length - 1) {
+    const at = value.length - after;
+    if (at > 0) value = value.slice(0, at - 1) + value.slice(at);
+  }
+  return { value, after: Math.min(after, value.length) };
+}
+
+/** Số tiền đọc thành lời ngắn (35 nghìn, 12,5 triệu, 1,2 tỷ) để thấy ngay khi gõ thừa hay thiếu số 0. */
+export function amountWords(value: number | null): string {
+  if (value === null || value < 1000) return '';
+  const [unit, name] = value >= 1e9 ? [1e9, 'tỷ'] : value >= 1e6 ? [1e6, 'triệu'] : [1e3, 'nghìn'], scaled = value / (unit as number), short = Math.round(scaled * 100) / 100;
+  return `${Math.abs(short - scaled) > 1e-9 ? 'khoảng ' : ''}${short.toLocaleString('vi-VN')} ${name}`;
+}
+
+/** Đổi chữ đang gõ dở (“35k”) thành chữ số lúc lưu; không đọc được thì trả về chuỗi trống. Cần vì bấm Lưu trên iPhone không làm ô nhập mất con trỏ,
+    nên phần đổi số khi rời ô chưa kịp chạy. */
+export const settleAmount = (value: string) => /^\d*$/.test(value) ? value : String(amountOf(value) ?? '');
+
+/** Cộng nhanh vào số đang có; không vượt giới hạn của ô. */
+export const addAmount = (value: string, step: number, max = 2_000_000_000) => String(Math.min(max, (amountOf(value) ?? 0) + step));
+/** Thêm ba số 0 vào sau; null khi chưa có số hoặc đã vượt giới hạn. */
+export function thousandfold(value: string, max = 2_000_000_000): string | null {
+  const now = amountOf(value);
+  return now && now * 1000 <= max ? String(now * 1000) : null;
+}
+
+/** Ngày cuối tháng của `day`, hoặc của tháng sau đó `step` tháng. */
+export const monthEnd = (day: string, step = 0) => new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) + step, 0)).toISOString().slice(0, 10);
+/** Chủ nhật tới; hôm nay là Chủ nhật thì lấy Chủ nhật tuần sau, để “Hết tuần” luôn còn ngày. */
+export const weekEnd = (day: string) => addDay(day, 7 - new Date(day + 'T00:00:00Z').getUTCDay());
+
+export type DaySide = 'next' | 'past';
+export type DayCell = { day: string; top: string; date: number };
+/** Bảy ngày để chạm chọn: từ hôm nay trở đi cho khoản sắp tới, hoặc tới hôm nay cho khoản đã qua. */
+export function dayCells(today: string, side: DaySide, relative = true): DayCell[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = addDay(today, side === 'next' ? i : i - 6), gap = daysUntil(today, day);
+    return { day, top: !relative ? weekdayShort(day) : gap === 0 ? 'Nay' : gap === 1 ? 'Mai' : gap === -1 ? 'Qua' : weekdayShort(day), date: Number(day.slice(8)) };
+  });
+}
+/** Ngày đang chọn, nói bằng lời: “Thứ Hai 28/12, còn 3 ngày”. Khác năm thì ghi cả năm. */
+export function dayWords(day: string, today: string, side: DaySide = 'next', relative = true): string {
+  const gap = daysUntil(today, day), full = `${weekdayName(day)} ${dayMonth(day)}${day.slice(0, 4) === today.slice(0, 4) ? '' : `/${day.slice(0, 4)}`}`;
+  if (!relative) return full;
+  const near = gap === 0 ? 'hôm nay' : gap === 1 ? 'ngày mai' : gap === -1 && side === 'past' ? 'hôm qua' : gap > 0 ? `còn ${gap} ngày` : side === 'past' ? `${-gap} ngày trước` : `trễ ${-gap} ngày`;
+  return `${full}, ${near}`;
+}
+
+/** Khoản hay ghi: mẫu chi người dùng tự tạo đứng trước, rồi tới khoản có cùng ghi chú đã ghi từ hai lần trong 60 ngày qua, lấy số tiền
+    và danh mục của lần gần nhất. Chưa đủ thì trả về danh sách trống, không bịa ra gợi ý. */
+export type Frequent = { key: string; title: string; amount: number; category: Expense['category']; method: Expense['method']; template: string | null };
+export function frequentExpenses(items: readonly LifeItem[], today: string, limit = 6): Frequent[] {
+  const since = addDay(today, -60), groups = new Map<string, { count: number; last: string; row: Frequent }>(), name = (text: string) => stripVi(text).replace(/\s+/g, ' ');
+  for (const item of items) {
+    if (item.kind !== 'expense' || !item.day || item.day < since || item.day > today) continue;
+    const e = item.data as unknown as Expense, title = e.note.trim(), key = name(title);
+    if (!key || title.length > 28) continue;
+    const old = groups.get(key), row: Frequent = { key, title, amount: e.amount, category: e.category, method: e.method, template: null };
+    groups.set(key, { count: (old?.count ?? 0) + 1, last: old && old.last > item.day ? old.last : item.day, row: old && old.last > item.day ? old.row : row });
+  }
+  const templates = items.filter(item => item.kind === 'template').map(item => ({ id: item.id, t: item.data as unknown as ExpenseTemplate })).sort((a, b) => b.t.uses - a.t.uses || a.t.name.localeCompare(b.t.name, 'vi'))
+    .map(({ id, t }): Frequent => ({ key: name(t.name), title: t.name, amount: t.amount, category: t.category, method: null, template: id }));
+  const had = new Set(templates.map(t => t.key));
+  return [...templates, ...[...groups.values()].filter(g => g.count > 1 && !had.has(g.row.key)).sort((a, b) => b.count - a.count || b.last.localeCompare(a.last)).map(g => g.row)].slice(0, limit);
+}
