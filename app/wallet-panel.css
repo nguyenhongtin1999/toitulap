@@ -142,6 +142,7 @@
 .wp-segment { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; padding: 4px; border-radius: 17px; background: var(--wp-fill); }
 .iphone-shell .wp.wb-panel .wp-segment > button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 5px 6px; border-radius: 14px; background: none; font-size: .9375rem; font-weight: 640; line-height: 1.2; letter-spacing: -.025em; color: var(--wp-soft); text-align: center; }
 .iphone-shell .wp.wb-panel .wp-segment > button[aria-pressed="true"] { background: var(--wp-key); color: var(--wp-ink); font-weight: 730; box-shadow: 0 1px 4px rgb(32 34 39 / .13); }
+.iphone-shell .wp.wb-panel .wp-segment[data-count="3"] > button { gap: 4px; padding-inline: 3px; letter-spacing: -.035em; }
 .wp-segment small { display: block; font-size: .78125rem; font-weight: 500; letter-spacing: -.02em; color: var(--wp-soft); }
 .wp-segment > button > svg { flex: none; color: var(--wp-hint); }
 .wp-segment > button[aria-pressed="true"] > svg { color: var(--wp-blue-ink); }
@@ -218,6 +219,7 @@
 
 /* Máy hẹp (iPhone SE đời đầu, chế độ Thu phóng màn hình) và cỡ chữ Lớn, Rất lớn: ô chọn ngày xếp hai hàng, ô có hình đặt hình lên trên chữ,
    số tiền và nút cộng nhanh thu nhỏ vừa đủ để không cắt chữ nào. */
+@media (max-width: 380px) { .iphone-shell .wp.wb-panel .wp-segment[data-count="3"] > button { font-size: .90625rem; } }
 @media (max-width: 359px) {
   .wp-days:not([data-named]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .wp-days[data-named="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
