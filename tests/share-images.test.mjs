@@ -1,4 +1,4 @@
-// Ảnh hiện ra khi gửi link và biểu tượng khi thêm app ra màn hình iPhone: có tệp, đúng cỡ, cả hai bản cùng dùng.
+// Ảnh hiện ra khi gửi link, biểu tượng khi thêm app ra màn hình iPhone và biểu tượng trên thẻ trình duyệt: có tệp, đúng cỡ, cả hai bản cùng dùng.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -20,4 +20,12 @@ test('biểu tượng iPhone: PNG 180×180 kín nền, khai báo ở app chính 
   assert.equal(file[25], 2); assert.ok(file.length < 60_000);
   assert.match(layout, /apple: \[\{ url: "\/apple-touch-icon\.png", sizes: "180x180", type: "image\/png" \}\]/); assert.match(guest, /<link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon\.png" \/>/);
   for (const [, path] of guest.matchAll(/(?:href)="%BASE_URL%([^"]+)"/g)) assert.ok(existsSync(at('public/' + path)), path);
+});
+
+test('biểu tượng thẻ trình duyệt: Cò Vàng cỡ 32 và 96, góc bo trong suốt, không còn hình ô vuông xanh', () => {
+  for (const size of [32, 96]) {
+    const file = readFileSync(at(`public/favicon-${size}.png`)); assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20), file[25]], [size, size, 6]); assert.ok(file.length < 24_000);
+    assert.ok(layout.includes(`{ url: "/favicon-${size}.png", sizes: "${size}x${size}", type: "image/png" }`)); assert.ok(guest.includes(`<link rel="icon" type="image/png" sizes="${size}x${size}" href="%BASE_URL%favicon-${size}.png" />`));
+  }
+  assert.match(layout, /shortcut: "\/favicon-32\.png"/); assert.doesNotMatch(layout + guest, /favicon\.svg/); assert.equal(existsSync(at('public/favicon.svg')), false);
 });
