@@ -1,5 +1,5 @@
 /* Kho màn hình khởi động, xem ở Quản trị nội dung, mục Màn hình khởi động. App chưa dùng mẫu nào ở đây: màn hình đang chạy là mẫu 850, components/launch-screen.tsx.
- * Bốn mẫu trong tệp này là hàm vẽ theo thời gian (components/launch-kit.ts). Mẫu 777 Lỗ khoá vẽ bằng CSS, nằm ở components/launch-keyhole.tsx.
+ * Các mẫu vẽ bằng hàm theo thời gian (components/launch-kit.ts): bốn mẫu 870, 882, 892, 909 trong tệp này, ba mẫu 918, 937, 944 ở components/launch-openings.ts. Mẫu 777 Lỗ khoá vẽ bằng CSS, nằm ở components/launch-keyhole.tsx.
  *
  * Khi dùng một mẫu cho app:
  * 1. Đưa vào components/launch-screen.tsx, giữ nguyên phần khung: chờ app sẵn sàng, mạng chậm, mất mạng, giảm chuyển động, bay về đúng logo đang hiện.
@@ -7,6 +7,7 @@
  * 3. Đổi màu nền ở LAUNCH_BASE (lib/launch-theme.ts), ba đầu trang, app Android, rồi chạy scripts/build-launch-images.mjs để ảnh mở app của iPhone trùng khung hình đầu.
  * 4. Mẫu 892 cần ô ứng dụng thật: các khối bay về đúng những ô người dùng đang để ở trang Hôm nay. Trang không có lưới ứng dụng (Đăng nhập, màn hình khoá) cần một đoạn kết riêng. */
 import { CX, CY, FULL_NAME, H, HEADER, LETTERS, Lettering, NAME, PI, W, add, blend, centre, clamp, cos, dice, ease, glide, launchArt, mix, move, n, notches, overshoot, part, popIn, rounded, set, settle, shake, show, sin, slowIn, slowOut, spring, swell, tossHats, type Draw, type Stage } from './launch-kit';
+import { chalkDoor, partingClouds, shiftingFrame } from './launch-openings';
 
 /** seconds: cả mẫu dài bao lâu. still: giây có khung hình dùng cho hình nhỏ trong danh sách. */
 export type LaunchDesign = { id: string; name: string; note: string; seconds: number; still: number; build: (stage: Stage) => Draw };
@@ -203,10 +204,13 @@ function newtonCradle(stage: Stage): Draw {
   };
 }
 
-/** Bốn mẫu vẽ theo thời gian, được chọn ngày 24/12/2026. Tên và số là tên đã gửi trong các đợt mẫu. */
+/** Bảy mẫu vẽ theo thời gian, được chọn ngày 24 và 25/12/2026. Tên và số là tên đã gửi trong các đợt mẫu. */
 export const LAUNCH_DESIGNS: readonly LaunchDesign[] = [
   { id: '870', name: 'Tường chữ', note: 'Tường chữ sáng dần từ hai đầu vào giữa, rồi trượt sang hai bên.', seconds: 4.65, still: 2.3, build: wallOfNames },
   { id: '882', name: 'Hoa mai nở', note: 'Cành mai nở dần quanh tên app, một bông lớn bung ra thành app. Hợp dịp Tết.', seconds: 4.75, still: 2.44, build: apricotBlossom },
   { id: '892', name: 'Khối chữ rơi', note: 'Tám khối rơi xuống chồng thành tên app, sàn nhún tung về thành các ô ứng dụng.', seconds: 4.85, still: 2.4, build: fallingBlocks },
   { id: '909', name: 'Con lắc Newton', note: 'Mỗi cú chạm sáng thêm hai chữ, cú cuối là cả màn hình app đu vào.', seconds: 4.9, still: 1.42, build: newtonCradle },
+  { id: '918', name: 'Khung biến hình', note: 'Khung nhìn đổi từ lỗ khoá sang cửa vòm, cửa tròn rồi ngôi nhà, căn phòng cuối cùng là app.', seconds: 4.7, still: 2.3, build: shiftingFrame },
+  { id: '937', name: 'Cửa vẽ phấn', note: 'Cò Vàng vẽ cánh cửa bằng phấn rồi đẩy ra, sau cửa là chính màn hình chính của app.', seconds: 5.4, still: 3.2, build: chalkDoor },
+  { id: '944', name: 'Rẽ mây', note: 'Mây rẽ ra lộ khu phố nhìn từ trên cao, cửa mái nhà vàng mở, Cò Vàng dẫn vào app.', seconds: 4.7, still: 2.3, build: partingClouds },
 ];

@@ -1,6 +1,6 @@
 "use client";
 // Mục Màn hình khởi động ở Quản trị nội dung: các màn hình lúc mở app giữ lại để dùng sau, chạy thử được từ đầu tới lúc vào trang Hôm nay.
-// Mẫu 777 vẽ bằng CSS (components/launch-keyhole.tsx), bốn mẫu còn lại là hàm vẽ theo thời gian (components/launch-designs.ts). Trang Hôm nay ở dưới là ảnh chụp với dữ liệu mẫu.
+// Mẫu 777 vẽ bằng CSS (components/launch-keyhole.tsx), các mẫu còn lại là hàm vẽ theo thời gian (components/launch-designs.ts). Trang Hôm nay ở dưới là ảnh chụp với dữ liệu mẫu.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, LockKeyhole, Moon, Play, Rocket, RotateCcw, Sun, X } from "lucide-react";
 import { LAUNCH_DESIGNS, type LaunchDesign } from "./launch-designs";
