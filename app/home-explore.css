@@ -231,7 +231,7 @@
 .ex-door-faces>* { width:32px!important; height:32px!important; min-width:32px; border:2px solid var(--door-bg); border-radius:50%!important; margin-left:-8px; }
 .ex-door-faces>*:first-child { margin-left:0; }
 .ex-door-face-empty { display:grid; place-items:center; background:#ffffff; color:var(--door-ink); }
-/* Khi khoá mini game và Góc cộng đồng (lib/launch-locks.ts): ô Đọc rộng cả hàng, ô cộng đồng chỉ báo Sắp ra mắt. */
+/* Khi khoá mini game và Góc cộng đồng (lib/launch-locks.ts): ô Đọc rộng cả hàng, ô cộng đồng có khoá, không bấm được. */
 .ex-doors.is-three .ex-door-read { grid-column:span 2; }
 .ex-door.is-soon,.ex-door.is-soon:active { transform:none; }
 .ex-door.is-soon>img { opacity:.6; }

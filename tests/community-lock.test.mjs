@@ -71,7 +71,7 @@ async function seeded(){
 const tables=['community_profiles','community_posts','community_friends','community_groups','community_group_members','community_comments','community_reactions','community_saves','community_presence','community_reports','community_blocks'];
 const counts=h=>Object.fromEntries(tables.map(t=>[t,h.sqlite.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n]));
 
-test('khi khoá, mọi việc chạm tới người khác đều bị từ chối với câu Sắp ra mắt, dù gọi thẳng máy chủ',async()=>{
+test('khi khoá, mọi việc chạm tới người khác đều bị từ chối, dù gọi thẳng máy chủ',async()=>{
  const {h,ids}=await seeded(),before=counts(h),{A,B}=h.people;
  const closed=[
   ['GET',`/posts/${ids.publicB}`],['GET',`/posts/${ids.publicA}`],['GET',`/posts/${ids.publicB}/comments`],['POST',`/posts/${ids.publicB}/comments`,{body:'Bình luận'}],

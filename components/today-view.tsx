@@ -33,7 +33,7 @@ import {useWeatherCity} from './weather-city';
 import {useMusic} from './music-provider';
 import {communityRequest} from '../lib/community-request.mjs';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
-import {COMMUNITY_OPEN} from '../lib/launch-locks';
+import {COMMUNITY_OPEN,LOCKED_LABEL} from '../lib/launch-locks';
 import {weatherName} from '../lib/home-widgets.mjs';
 import {loadWidgetWeather,WEATHER_CITIES} from '../lib/widget-weather.mjs';
 // Đợt 3: Xem nhanh tải riêng (components/quick-view-lazy.tsx), nên CSS của trang cũng đi cùng gói này thay vì gói chính.
@@ -235,7 +235,7 @@ export function TodayView(props:Props) {
     </button></li>;
   };
   // Bạn bè, nhóm và cộng đồng nằm trong góc Khám phá & kết nối thay vì chiếm gần một màn.
-  const socialRows=!COMMUNITY_OPEN?<li><div className="qv-area-soon"><span className="qv-area-mark"><LockKeyhole size={18}/></span><span className="qv-area-text"><strong>Góc cộng đồng, bạn bè và nhóm</strong><small>Sắp ra mắt</small></span></div></li>:<>
+  const socialRows=!COMMUNITY_OPEN?<li><div className="qv-area-soon"><span className="qv-area-mark"><LockKeyhole size={18}/></span><span className="qv-area-text"><strong>Góc cộng đồng, bạn bè và nhóm</strong><small>{LOCKED_LABEL}</small></span></div></li>:<>
     {account.isMember?<>
       <li><button type="button" onClick={()=>pick(()=>props.onExplore({filter:'friends',connect:!friends?.total}))}><span className="qv-area-mark"><Users size={18}/></span><span className="qv-area-text"><strong>Bạn bè</strong><small>{activity.fresh?`${friends?.active||0} đang hoạt động · ${friends?.new_posts||0} bài mới`:'Chưa cập nhật hoạt động'}</small></span><ChevronRight size={16} aria-hidden="true"/></button></li>
       <li><button type="button" onClick={()=>{setCorner(null);setGroupPanel({});}}><span className="qv-area-mark"><Layers3 size={18}/></span><span className="qv-area-text"><strong>Nhóm của bạn</strong><small>{activity.fresh?`${groups.length} nhóm · ${groupNew} bài mới`:groups.length?groups.length+' nhóm':'Tạo hoặc tham gia nhóm'}</small></span><ChevronRight size={16} aria-hidden="true"/></button></li>

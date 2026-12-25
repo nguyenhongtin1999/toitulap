@@ -8,7 +8,7 @@ import {ProfileHome} from '../components/profile-home';
 import {PublicProfileSoon} from '../components/public-profile';
 import {AudiencePicker} from '../components/profile-space-dialogs';
 import {CommunityActivityTracker,useCommunityActivity} from '../components/community-activity';
-import {GAMES_OPEN} from '../lib/launch-locks';
+import {GAMES_OPEN,LOCKED_LABEL,lockedText} from '../lib/launch-locks';
 import type {ProfileTab} from '../lib/profile-community';
 
 // Mở thật các màn có lối vào cộng đồng khi đang khoá, với khách và với người đã đăng nhập, rồi xem màn hình và các lệnh gọi máy chủ.
@@ -28,7 +28,7 @@ globalThis.fetch=(async(path:string,options:RequestInit={})=>{
  if(path.includes('scope=mine'))return Response.json({posts:[post],profile,saved:[],next:null,stats:{posts:1,friends:4,groups:2},spaceStats:{memories:0,photos:0,private:0},highlights:[]});
  if(path.includes('/feed'))return Response.json({posts:[],profile,saved:['editorial:first-meal'],checkedAt:1,next:null});
  if(path.endsWith('/avatar'))return Response.json({profile});
- return Response.json({error:'Góc cộng đồng, kết nối bạn bè và nhóm sắp ra mắt.',code:'community-locked'},{status:403});
+ return Response.json({error:'Góc cộng đồng đang khoá.',code:'community-locked'},{status:403});
 }) as typeof fetch;
 const {createRoot}=await import('react-dom/client'),noop=()=>{};
 const settle=(work:()=>void=noop)=>React.act(async()=>{work();for(let i=0;i<4;i++)await new Promise(resolve=>setTimeout(resolve,2));});
@@ -38,7 +38,7 @@ const press=(name:string)=>{const el=button(name);assert.ok(el,'Có nút '+name)
 const social=/Kết nối bạn bè|Nhóm của (?:bạn|tôi)|Quản lý bạn bè|Mã kết nối|Chia sẻ trang cá nhân|Xem & chia sẻ|Kể chuyện (?:về|đầu tiên)|Viết một bài|bạn muốn kể điều gì|Bình luận|bình luận|cảm xúc/;
 const clean=(where:string)=>{
  const names=[...document.querySelectorAll('button,a')].map(el=>(el.getAttribute('aria-label')||'')+' '+(el.textContent||''));
- for(const name of names){assert.doesNotMatch(name,social,where+': còn nút '+name);assert.doesNotMatch(name,/Góc cộng đồng|Sắp ra mắt/,where+': ô Sắp ra mắt không được là nút');}
+ for(const name of names){assert.doesNotMatch(name,social,where+': còn nút '+name);assert.doesNotMatch(name,/Góc cộng đồng/,where+': ô đang khoá không được là nút');assert.ok(!name.includes(LOCKED_LABEL),where+': ô đang khoá không được là nút');}
  assert.equal(document.querySelectorAll('[role="dialog"]').length,0,where+': không tự mở hộp thoại nào');
  if(!GAMES_OPEN)assert.doesNotMatch(screen(),/Chơi|[Mm]ini ?game|[Tt]rò chơi|Bóp bong bóng|Ghép đôi/,where+': còn chữ về trò chơi');
 };
@@ -50,7 +50,7 @@ for(member of [false,true]){
  function Stage(){useAccount();return <><div hidden={!!tab}><HomeExplore active={!tab} ready onOpen={noop} embedded launch={launch}/></div>{tab&&<ProfileHome identity={{name:'Người A',bio:'',location:'',avatar:'',avatarFrame:'none',cover:'aura'}} captures={[]} completedTasks={[]} focusArea="Nhà cửa" timeBudget="15 phút" supportStyle="Nhẹ" tab={tab} onTab={noop} onEdit={noop} onFrames={noop} frameEntry={{current:null}} onCollections={noop} onSaved={noop} onCapture={noop} onOpenTasks={noop} onPreferences={noop} onOpenCommunity={value=>{opened.push(value);}} onOpenModelTool={noop}/>}{watching&&<Presence/>}</>;}
  const draw=()=>settle(()=>root.render(<AccountProvider><ExploreDraftProvider><Stage/></ExploreDraftProvider></AccountProvider>));
  await draw();
- assert.match(screen(),/Góc cộng đồng/);assert.match(screen(),/Sắp ra mắt/);for(const door of ['Đọc','Xem','Nghe'])assert.ok(button(door),door);clean(who+', Bảng tin');
+ assert.match(screen(),/Góc cộng đồng/);assert.ok(screen().includes(LOCKED_LABEL));for(const door of ['Đọc','Xem','Nghe'])assert.ok(button(door),door);clean(who+', Bảng tin');
  // Lối tắt, câu trả lời cũ của Cò Vàng hay liên kết cũ đều chỉ về đầu Bảng tin.
  for(const [nonce,wanted] of ([{filter:'community'},{filter:'friends',connect:true},{groups:true,groupId:other},{filter:'community',compose:true},{postId:other}] as Omit<ExploreLaunch,'nonce'>[]).entries()){
   launch={nonce:nonce+1,...wanted};await draw();assert.match(screen(),/Bạn muốn làm gì lúc này/,JSON.stringify(wanted));clean(who+', mở '+JSON.stringify(wanted));
@@ -63,7 +63,7 @@ for(member of [false,true]){
  assert.deepEqual([...new Set(calls)].sort(),member?['GET /feed?scope=all','GET /feed?scope=saved']:[],who+': Khám phá chỉ hỏi dấu lưu của chính mình');
  // Trang Tôi: còn khoảnh khắc và hồ sơ riêng, không còn bạn bè, nhóm, mã kết nối, chia sẻ và bình luận.
  for(tab of ['posts','about'] as const){
-  await draw();assert.match(screen(),/Bạn bè và nhóm\s*Sắp ra mắt/);assert.match(screen(),/Chỉ mình bạn xem được/);assert.doesNotMatch(screen(),/ABCDEF123456/);
+  await draw();assert.ok(screen().includes('Bạn bè và nhóm'+LOCKED_LABEL));assert.match(screen(),/Chỉ mình bạn xem được/);assert.doesNotMatch(screen(),/ABCDEF123456/);
   if(member&&tab==='posts')assert.match(screen(),/Góc nhà hôm nay/);
   for(const el of document.querySelectorAll('.ps-space button'))assert.doesNotMatch((el.getAttribute('aria-label')||'')+' '+(el.textContent||''),social);
  }
@@ -81,5 +81,5 @@ for(const [value,open] of [['private',['Chỉ mình tôi']],['community',['Chỉ
  assert.deepEqual([...document.querySelectorAll('button')].filter(el=>!el.hasAttribute('disabled')).map(el=>el.textContent),open);await settle(()=>root.unmount());
 }
 const shared=createRoot(document.querySelector('#root')!);await settle(()=>shared.render(<PublicProfileSoon/>));
-assert.match(screen(),/Trang cá nhân chia sẻ sắp ra mắt/);assert.equal(document.querySelector('.ps-public-link')!.getAttribute('href'),'/');await settle(()=>shared.unmount());
+assert.ok(screen().includes('Trang cá nhân chia sẻ '+lockedText));assert.equal(document.querySelector('.ps-public-link')!.getAttribute('href'),'/');await settle(()=>shared.unmount());
 console.log('PASS: Khám phá, Tôi, trang chia sẻ và chọn người xem khi cộng đồng đang khoá, với khách và người đã đăng nhập.');

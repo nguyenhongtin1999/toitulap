@@ -6,11 +6,12 @@ import {parseProfilePosts,mergeProfilePosts,type ProfilePost} from '../lib/profi
 import {mediaURL,PROFILE_MOODS,profileStyle,type ProfileStyle} from '../lib/profile-space';
 import {MomentCard} from './profile-home';
 import {UserAvatar} from './user-avatar';
+import {lockedText} from '../lib/launch-locks';
 import {MomentDetail} from './profile-space-dialogs';
 type Page={profile:Partial<ProfileStyle>;details:boolean;posts:ProfilePost[];highlights:ProfilePost[];stats:{posts:number;photos:number};next:string|null};
 /** Thay cho trang cá nhân chia sẻ khi Góc cộng đồng còn khoá: không gọi máy chủ, không hiện dữ liệu của ai. */
 export function PublicProfileSoon(){
- return <main className="ps-public-stage"><div className="iphone-shell ps-public" data-style="sunny"><div className="account-underlay"><nav className="ps-public-nav"><a href="/"><ArrowLeft size={15}/>Tôi Tự Lập</a><small>TRANG CÁ NHÂN</small></nav><div className="ps-public-body"><div className="ps-public-empty"><LockKeyhole size={29} aria-hidden="true"/><p><strong>Trang cá nhân chia sẻ sắp ra mắt.</strong><br/>Góc cộng đồng của Tôi Tự Lập chưa mở.</p><a className="ps-public-link" href="/">Mở Tôi Tự Lập<ArrowUpRight size={14}/></a></div></div></div></div></main>;
+ return <main className="ps-public-stage"><div className="iphone-shell ps-public" data-style="sunny"><div className="account-underlay"><nav className="ps-public-nav"><a href="/"><ArrowLeft size={15}/>Tôi Tự Lập</a><small>TRANG CÁ NHÂN</small></nav><div className="ps-public-body"><div className="ps-public-empty"><LockKeyhole size={29} aria-hidden="true"/><p><strong>Trang cá nhân chia sẻ {lockedText}.</strong><br/>Các công cụ khác của Tôi Tự Lập vẫn dùng được.</p><a className="ps-public-link" href="/">Mở Tôi Tự Lập<ArrowUpRight size={14}/></a></div></div></div></div></main>;
 }
 export function PublicProfile({accountId}:{accountId:string}){
  const [publicPreview,setPublicPreview]=useState(false);

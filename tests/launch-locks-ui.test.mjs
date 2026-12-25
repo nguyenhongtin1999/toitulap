@@ -5,7 +5,7 @@ import {mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {build} from 'esbuild';
-import {COMMUNITY_OPEN,GAMES_OPEN} from '../lib/launch-locks.ts';
+import {COMMUNITY_OPEN,GAMES_OPEN,LOCKED_LABEL,lockedText} from '../lib/launch-locks.ts';
 import {MINI_APP_DIRECTORY} from '../content/mini-app-directory.ts';
 import {appQuickActions} from '../lib/app-quick-actions.ts';
 import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics.ts';
@@ -32,11 +32,18 @@ test('tìm kiếm, lối tắt và Cò Vàng nói đúng phần đang mở',()=>
  assert.equal(EXPLORE_TOPIC_CHIPS.some(topic=>topic.name==='Ở ghép'),COMMUNITY_OPEN,'chủ đề chưa có nội dung biên tập');
  if(COMMUNITY_OPEN)return;
  const context=buildAssistantContext({at:Date.parse('2026-12-26T03:00:00Z'),values:{},tasks:[],ready:true,conflicts:{}});
- assert.equal(context.sources.find(source=>source.id==='explore').summary,'Góc cộng đồng, bạn bè và nhóm sắp ra mắt');
+ assert.equal(context.sources.find(source=>source.id==='explore').summary,'Góc cộng đồng, bạn bè và nhóm '+lockedText);
  for(const question of [assistantApp('explore').prompt,'Bạn bè có gì mới?','Nhóm của tôi','Góc cộng đồng ở đâu?']){
   const reply=respondAssistant(question,context);
-  assert.match(reply.text,/Góc cộng đồng, kết nối bạn bè và nhóm sắp ra mắt/,question);assert.equal(reply.detail.title,question===assistantApp('explore').prompt?'Đọc, xem và nghe trong Khám phá':'Bạn bè và nhóm sắp ra mắt',question);
+  assert.ok(reply.text.includes('Góc cộng đồng, kết nối bạn bè và nhóm '+lockedText),question);assert.equal(reply.detail.title,question===assistantApp('explore').prompt?'Đọc, xem và nghe trong Khám phá':'Bạn bè và nhóm '+lockedText,question);
   assert.deepEqual(reply.detail.actions.map(action=>[action.appId,action.variant]),[['explore',undefined]],question);
+ }
+});
+
+test('chữ trên ô đang khoá nằm một chỗ, mọi màn hình và máy chủ đều lấy từ đó',()=>{
+ assert.ok(LOCKED_LABEL.length>=4&&LOCKED_LABEL.length<=16,LOCKED_LABEL);assert.equal(lockedText,LOCKED_LABEL.toLocaleLowerCase('vi-VN'));
+ for(const path of ['components/explore-doors.tsx','components/profile-home.tsx','components/profile-space-dialogs.tsx','components/public-profile.tsx','components/today-view.tsx','lib/assistant-context.mjs','lib/assistant-engine.mjs','server/community-lock.ts']){
+  const source=read(path);assert.match(source,/LOCKED_LABEL|lockedText/,path);assert.doesNotMatch(source,/[Ss]ắp ra mắt/,path);
  }
 });
 

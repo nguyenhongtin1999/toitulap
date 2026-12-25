@@ -1,7 +1,8 @@
 import {bodyJson} from './account-service.ts';
 import {SPACE_PROFILE_COLUMNS} from './community-space.ts';
+import {lockedText} from '../lib/launch-locks.ts';
 
-export const COMMUNITY_LOCKED_MESSAGE='Góc cộng đồng, kết nối bạn bè và nhóm sắp ra mắt.';
+export const COMMUNITY_LOCKED_MESSAGE=`Góc cộng đồng, kết nối bạn bè và nhóm ${lockedText}.`;
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store, private','Vary':'Cookie, Authorization','X-Content-Type-Options':'nosniff'}});
 const ID='([a-f0-9-]{36})',at=(path:string,pattern:string)=>new RegExp('^'+pattern+'$').exec(path)?.[1]||'';
 // Đọc bản sao để dịch vụ phía sau vẫn đọc được thân yêu cầu.
