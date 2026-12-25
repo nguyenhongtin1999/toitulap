@@ -87,12 +87,6 @@
 .today-daily .quick-log{margin:0}
 
 /* Sổ chi tiêu */
-.ledger-home-card{display:grid;gap:8px;width:100%;margin:12px 0;padding:16px;border-radius:22px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-text);text-align:left}
-.ledger-home-kicker{font-size:.72rem;font-weight:800;letter-spacing:.07em;color:var(--life-muted)}
-.ledger-home-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ledger-home-row small{display:block;font-size:.78rem;color:var(--life-muted)}
-.ledger-home-row strong{font-size:1.15rem;font-weight:800}
-.ledger-home-note{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--life-muted)}
 .ledger-month{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px}
 .ledger-month button{width:42px;height:42px;border-radius:13px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-text);display:grid;place-items:center}
 .ledger-month button:disabled{opacity:.35}
@@ -186,7 +180,6 @@
 .due-soon li button>.due-soon-text{flex:1;min-width:0;display:grid;gap:1px}
 .due-soon li button strong{font-size:.92rem;font-weight:700;overflow-wrap:anywhere}
 .due-soon li button small{font-size:.78rem;color:var(--life-muted,#657087)}
-.wallet-workspace .due-soon,.ledger-home-card+.due-soon{margin:0 0 12px}
 .iphone-shell[data-theme="dark"] .commit,.iphone-shell[data-theme="dark"] .due-soon{--life-surface:#202735;--life-soft:#293243;--life-border:rgba(220,230,255,.12);--life-text:#f1f4fa;--life-muted:#acb8cc;--life-accent:#a5bbff;--life-tint:#293c66}
 
 /* Sổ sức khoẻ */
@@ -1203,8 +1196,6 @@
 .iphone-shell[data-theme="dark"] .lib-read{background:rgba(46,204,143,.16);color:#6fe0b1}
 /* Giai đoạn 10.1 · Tiền hằng ngày: ngân sách tháng/tuần, phong bì, đề xuất, phân tích, danh sách chờ mua */
 .ledger-tabs{margin:12px 0}
-.ledger-home-week{display:block;font-size:.82rem;font-weight:720;color:#1f8a5b}
-.ledger-home-week[data-over]{color:#c2361b}
 .ledger-over-link{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 12px;padding:10px 12px;border-radius:13px;border:1px solid rgba(217,69,43,.35);background:rgba(217,69,43,.07);color:var(--life-text);font:inherit;font-size:.86rem;font-weight:700;text-align:left}
 .mi-tab{display:grid;gap:0}
 .mi-tab .records-card .money-stats{margin:6px 0 8px}
@@ -1315,11 +1306,11 @@
 .pausebuy-genz-wish{margin:14px 0}
 .pausebuy-genz-wish .life-chips{margin:8px 0}
 .pausebuy-genz-wish .life-text-button{margin-top:4px;padding-left:0}
-.iphone-shell[data-theme="dark"] :is(.mi-tab,.mi-nudge,.wish-list,.pausebuy-genz-wish,.ledger-home-card){--mi-now:#5f82e6;--mi-prev:#d08a3c}
-.iphone-shell[data-theme="dark"] .ledger-categories .mi-envelopes .mi-tone,.iphone-shell[data-theme="dark"] .mi-chip,.iphone-shell[data-theme="dark"] .wish-ready,.iphone-shell[data-theme="dark"] .ledger-home-week,.iphone-shell[data-theme="dark"] .mi-pace[data-pace="behind"],.iphone-shell[data-theme="dark"] .wish-rows>li[data-decision="dropped"] b{color:#6fdcad}
+.iphone-shell[data-theme="dark"] :is(.mi-tab,.mi-nudge,.wish-list,.pausebuy-genz-wish){--mi-now:#5f82e6;--mi-prev:#d08a3c}
+.iphone-shell[data-theme="dark"] .ledger-categories .mi-envelopes .mi-tone,.iphone-shell[data-theme="dark"] .mi-chip,.iphone-shell[data-theme="dark"] .wish-ready,.iphone-shell[data-theme="dark"] .mi-pace[data-pace="behind"],.iphone-shell[data-theme="dark"] .wish-rows>li[data-decision="dropped"] b{color:#6fdcad}
 .iphone-shell[data-theme="dark"] .mi-chip[data-flat]{color:var(--life-muted)}
 .iphone-shell[data-theme="dark"] .mi-pace[data-pace="ahead"],.iphone-shell[data-theme="dark"] .ledger-categories .mi-envelopes .mi-tone[data-tone="low"],.iphone-shell[data-theme="dark"] .mi-leaks small,.iphone-shell[data-theme="dark"] .mi-nudge>svg{color:#ffcf73}
-.iphone-shell[data-theme="dark"] .mi-pace[data-pace="over"],.iphone-shell[data-theme="dark"] .ledger-categories .mi-envelopes .mi-tone[data-tone="over"],.iphone-shell[data-theme="dark"] .mi-chip[data-up],.iphone-shell[data-theme="dark"] .mi-delta[data-up],.iphone-shell[data-theme="dark"] .mi-alert,.iphone-shell[data-theme="dark"] .ledger-home-week[data-over]{color:#ff9b80}
+.iphone-shell[data-theme="dark"] .mi-pace[data-pace="over"],.iphone-shell[data-theme="dark"] .ledger-categories .mi-envelopes .mi-tone[data-tone="over"],.iphone-shell[data-theme="dark"] .mi-chip[data-up],.iphone-shell[data-theme="dark"] .mi-delta[data-up],.iphone-shell[data-theme="dark"] .mi-alert{color:#ff9b80}
 .iphone-shell[data-theme="dark"] .mi-bars li[data-top] .ledger-bar b{background:#5f82e6}
 .iphone-shell[data-theme="dark"] :is(.mi-week-hero strong[data-negative],.mi-env-left b[data-negative]){color:#ff9b80}
 .wish-done{padding:2px 14px 12px;border:1px solid var(--life-border);border-radius:16px;background:var(--life-surface)}
@@ -1375,11 +1366,6 @@
 .ml-share b{min-width:40px;text-align:center;font-size:.9rem}
 .ml-share-total{margin:6px 0 10px;font-size:.84rem;font-weight:700;color:var(--life-muted)}
 .ml-share-total[data-over]{color:#c0392b}
-.ml-tet-home{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:13px 14px;border-radius:18px;border:1px solid rgba(214,52,52,.25);background:linear-gradient(150deg,rgba(214,52,52,.1),rgba(242,166,0,.1));color:var(--life-text,inherit);font:inherit;text-align:left}
-.ml-tet-home>svg{color:#c2361b;flex:none}
-.ml-tet-home span{display:grid;gap:2px}
-.ml-tet-home strong{font-size:.95rem}
-.ml-tet-home small{font-size:.78rem;opacity:.75}
 .trip-card{display:grid;gap:4px}
 .trip-line{display:flex;align-items:center;gap:6px;margin:0;font-weight:740;font-size:.9rem}
 .commit-main strong>svg{vertical-align:-2px;margin-right:4px}
@@ -1390,7 +1376,7 @@
 .split-people{border:0;margin:4px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .split-people legend{font-size:.84rem;font-weight:700;margin-bottom:4px}
 .split-groups .records-plain .danger,.split-groups .commit-row-actions .danger{color:#c0392b}
-.iphone-shell[data-theme="dark"] :is(.ml-tet-home,.ml-tet-hero)>svg{color:#ff9b80}
+.iphone-shell[data-theme="dark"] .ml-tet-hero>svg{color:#ff9b80}
 .iphone-shell[data-theme="dark"] .ml-alert>svg{color:#ffcf73}
 .iphone-shell[data-theme="dark"] .ml-alert-inline{color:#ffcf73}
 .iphone-shell[data-theme="dark"] .ml-parts>li[data-applied] svg{color:#6fdcad}

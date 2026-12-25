@@ -100,7 +100,7 @@
    keep their dedicated shapes and state colors. */
 :root .iphone-shell .mini-app-screen :is(
   .life-card,.calendar-surface,.today-task-surface,.home-zone-surface,
-  .pack-progress-card,.wallet-widget-stack,.wallet-month-summary,
+  .pack-progress-card,.wallet-month-summary,
   .papers-widget-stack,.papers-group,.papers-archive,
   .health-panel,.health-widget,.transport-panel,.transport-widget,
   .mood-card,.mood-cover-card,.mood-widget,

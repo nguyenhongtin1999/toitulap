@@ -1,6 +1,6 @@
 /* Thẻ tương tác theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations),
    MIT License, Copyright (c) 2026 Feiyu (Alan) Chang. Làm lại bằng CSS cho Tôi Tự Lập.
-   Lò xo lấy từ motion-springs.css: --mo-cardflip, --mo-wallet, --mo-notify, --mo-reward. */
+   Lò xo lấy từ motion-springs.css: --mo-cardflip, --mo-notify, --mo-reward. */
 .mc-number{font-variant-numeric:tabular-nums}
 
 /* Flip Card: thẻ ghi nhớ */
@@ -19,33 +19,6 @@
 .mc-flip-ask{font-size:.92rem;font-weight:700;line-height:1.35;color:var(--mc-dim);overflow-wrap:anywhere}
 .mc-flip-answer{flex:1;display:grid;place-items:center;padding-bottom:10px;font-size:1.15rem;font-weight:650;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .mc-flip-holo{position:absolute;right:16px;bottom:14px;width:30px;height:21px;border-radius:5px;background:conic-gradient(from 40deg,#8FDCFF,#C8F560,#FFB45C,#FF8AD0,#8FDCFF);opacity:.7}
-
-/* Wallet Stack: chồng thẻ Ví */
-.mc-wallet{position:relative;list-style:none;margin:6px 0 4px;padding:0;overflow-x:visible;overflow-y:clip;transition:height var(--mo-wallet-dur,.64s) var(--mo-wallet,ease)}
-.mc-wallet-card{position:absolute;left:0;right:0;top:0;height:168px;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#3A3C45,#1C1D22);box-shadow:0 6px 12px rgb(0 0 0 / .2),inset 0 0 0 1px rgb(255 255 255 / .1);transform-origin:50% 0;transition:transform var(--mo-wallet-dur,.64s) var(--mo-wallet,ease) calc(var(--i,0) * 35ms),filter .3s}
-.mc-wallet-card::before{content:"";position:absolute;right:-38px;top:-52px;width:150px;height:150px;border-radius:50%;background:rgb(255 255 255 / .08);pointer-events:none}
-.mc-wallet-card[data-tone="sun"]{background:linear-gradient(135deg,#FFDA55,#F4B400);color:#2A1F00;box-shadow:0 6px 12px rgb(0 0 0 / .16),inset 0 0 0 1px rgb(0 0 0 / .06)}
-.mc-wallet-card[data-tone="sun"]::before{background:rgb(255 255 255 / .28)}
-.mc-wallet-card[data-tone="violet"]{background:linear-gradient(135deg,#A08AF7,#6A4FD6)}
-/* Giao diện sáng: thẻ thứ ba màu trời thay cho thẻ than chì; giao diện tối giữ thẻ than chì. */
-.mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#6CB8FF,#2F6FE0)}
-:is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .mc-wallet-card[data-tone="graphite"]{background:linear-gradient(135deg,#3A3C45,#1C1D22)}
-.mc-wallet-card[data-tucked]{filter:brightness(.96)}
-:root .mc-wallet .mc-wallet-head{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:46px;min-height:0;margin:0;padding:0 14px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
-.mc-wallet-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;background:rgb(255 255 255 / .2)}
-.mc-wallet-card[data-tone="sun"] .mc-wallet-icon{background:rgb(0 0 0 / .08)}
-.mc-wallet-name{flex:1;min-width:0;font-size:14px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mc-wallet-amount{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mc-wallet-body{position:relative;display:flex;flex-direction:column;gap:9px;height:122px;padding:2px 14px 13px}
-.mc-wallet-body p{margin:0;font-size:12.5px;line-height:1.4;opacity:.85}
-.mc-wallet-bar{display:block;height:6px;border-radius:3px;background:rgb(255 255 255 / .22);overflow:hidden}
-.mc-wallet-card[data-tone="sun"] .mc-wallet-bar{background:rgb(0 0 0 / .1)}
-.mc-wallet-bar i{display:block;height:100%;border-radius:inherit;background:currentColor}
-.mc-wallet-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:650}
-.mc-wallet-foot span{min-width:0;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:root .mc-wallet .mc-wallet-foot button{display:inline-flex;align-items:center;gap:2px;flex:none;width:auto;height:30px;min-height:0;margin:0;padding:0 10px 0 12px;border:0;border-radius:15px;background:rgb(255 255 255 / .2);box-shadow:none;color:inherit;font:inherit;font-size:12px;font-weight:750}
-.mc-wallet-card[data-tone="sun"] .mc-wallet-foot button{background:rgb(0 0 0 / .1)}
-.mc-wallet-tip{font-size:.75rem;color:var(--wg-muted,var(--life-muted))}
 
 /* Notification Stack: việc hẹn làm tiếp trên Hôm nay */
 :root .mc-notify-pill{position:relative;display:grid;width:auto;height:26px;min-height:0;margin:0;padding:0 11px;border:0;border-radius:13px;background:var(--life-soft,#eef1f6);box-shadow:none;color:var(--life-text);font:inherit;font-size:12px;font-weight:700;white-space:nowrap}
@@ -119,5 +92,5 @@
 @keyframes mc-spark{0%{opacity:1;transform:rotate(var(--a)) translateX(24px) scale(.3)}55%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(92px) scale(1)}}
 
 /* Giảm chuyển động (hệ thống hoặc tuỳ chọn trong app): lật, trượt, xoè đổi ngay. */
-@media (prefers-reduced-motion: reduce){:root .mc-flip .mc-flip-inner,.mc-wallet,.mc-wallet-card,.mc-notify,.today-daily-card .mc-notify .mc-notify-card,.mc-notify-tint,.mc-notify-content,:root .mc-stamp .mc-stamp-card{transition-duration:1ms;transition-delay:0s}}
-html[data-reduce-motion="true"] :is(.mc-flip .mc-flip-inner,.mc-wallet,.mc-wallet-card,.mc-notify,.today-daily-card .mc-notify .mc-notify-card,.mc-notify-tint,.mc-notify-content,.mc-stamp .mc-stamp-card){transition-duration:1ms;transition-delay:0s}
+@media (prefers-reduced-motion: reduce){:root .mc-flip .mc-flip-inner,.mc-notify,.today-daily-card .mc-notify .mc-notify-card,.mc-notify-tint,.mc-notify-content,:root .mc-stamp .mc-stamp-card{transition-duration:1ms;transition-delay:0s}}
+html[data-reduce-motion="true"] :is(.mc-flip .mc-flip-inner,.mc-notify,.today-daily-card .mc-notify .mc-notify-card,.mc-notify-tint,.mc-notify-content,.mc-stamp .mc-stamp-card){transition-duration:1ms;transition-delay:0s}

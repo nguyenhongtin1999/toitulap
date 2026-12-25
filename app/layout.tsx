@@ -53,6 +53,7 @@ import "./desk-decor.css";
 import "./wallet-genz.css";
 import "./bento.css";
 import "./wallet-bento.css";
+import "./wallet-home-cards.css";
 import "./wallet-budget.css";
 import "./mood-genz.css";
 import "./today-bold.css";

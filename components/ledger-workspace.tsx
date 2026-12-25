@@ -11,7 +11,6 @@ import { amountOf, budgetChange, expenseChange, monthOf, monthRows, monthSummary
 import { isWalletRecord, walletRecordLine } from '../lib/money-book';
 import { dayKey } from '../lib/habits';
 import { EmotionNudge, LedgerBudgetTab, LedgerReportTab } from './ledger-insights';
-import { weeklyBudget } from '../lib/money-insights';
 
 type LedgerTab = 'book' | 'budget' | 'report';
 // Cò or another screen can ask the ledger to open on one tab (same pattern as openSavingTab).
@@ -23,20 +22,6 @@ const dayLabel = (day: string, today: string) => day === today ? 'Hôm nay' : ca
 
 // Khoản đọc từ phần khác của Ví nói rõ nơi đã ghi; chạm vào sẽ mở đúng khoản ở đó.
 const placeOf = (row: LedgerRow) => isWalletRecord(row.id) ? `Ghi ở ${(row.data as { place?: string }).place}` : '';
-
-export function LedgerHomeCard({ onOpen }: { onOpen: () => void }) {
-  const money = useMoneyBook();
-  const today = dayKey(new Date());
-  const s = useMemo(() => monthSummary(money.items, monthOf(today), today), [money.items, today]);
-  const week = useMemo(() => weeklyBudget(money.items, today)?.total ?? null, [money.items, today]);
-  if (!money.ready) return null;
-  return <button type="button" className="ledger-home-card" onClick={onOpen}>
-    <span className="ledger-home-kicker">SỔ CHI TIÊU · THÁNG {Number(today.slice(5, 7))}</span>
-    <span className="ledger-home-row"><span><small>Đã chi</small><strong>{vnd(s.spent)}</strong></span><span><small>Đã thu</small><strong>{vnd(s.income)}</strong></span></span>
-    {week && <span className="ledger-home-week" data-over={week.remaining < 0 || undefined}>{week.remaining >= 0 ? `Tuần này còn an toàn ${vnd(week.remaining)}` : `Tuần này đã vượt ${vnd(-week.remaining)}`}</span>}
-    <span className="ledger-home-note">{s.count ? `${s.count} khoản đã ghi${s.overBudget ? ` · ${s.overBudget} danh mục vượt hạn mức` : ''}` : 'Ghi khoản đầu tiên: “chi 35k cơm trưa”'}<ChevronRight size={16} aria-hidden="true" /></span>
-  </button>;
-}
 
 // Biểu mẫu ghi khoản nằm ở Ví (components/ledger-entry.tsx): onEntry mở nó, onOpenRecord mở khoản ghi ở phần khác của Ví.
 export function LedgerWorkspace({ notify, onEntry, onOpenRecord, nudge, onNudgeClose, onOpenWish, onOpenTool }: { notify: (message: string) => void; onEntry: (entry: LedgerEntry) => void; onOpenRecord: (lineId: string) => void; nudge?: string | null; onNudgeClose?: () => void; onOpenWish?: () => void; onOpenTool?: (tool: string) => void }) {

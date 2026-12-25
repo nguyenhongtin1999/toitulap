@@ -147,7 +147,7 @@ export function monthlyCommitments(items: readonly LifeItem[], today: string) {
 }
 
 // Everything due within a few days (or late), for Hôm nay and the Ví home card.
-export type DueItem = { key: string; title: string; amount: number; due: DueState; tool: 'recurring' | 'debt'; kind: 'bill' | 'sub' | 'trial' | 'installment' | 'owe' | 'lent' | 'card' };
+export type DueItem = { key: string; title: string; amount: number; due: DueState; tool: 'recurring' | 'debt'; kind: 'bill' | 'sub' | 'trial' | 'installment' | 'owe' | 'lent' | 'card'; category?: Bill['category'] };
 // The next date on or after `today` on day-of-month `dom` (1–28, so every month has that day).
 export function nextMonthDay(today: string, dom: number) {
   const at = (m: number) => new Date(Date.UTC(Number(today.slice(0, 4)), m, dom)).toISOString().slice(0, 10), m = Number(today.slice(5, 7)) - 1;
@@ -156,9 +156,9 @@ export function nextMonthDay(today: string, dom: number) {
 export function dueSoon(items: readonly LifeItem[], today: string, horizon = 3): DueItem[] {
   const near = (due: DueState | null): due is DueState => !!due && due.tone !== 'done' && due.daysLeft <= horizon;
   const out: DueItem[] = [];
-  for (const view of billViews(items, today)) if (near(view.due)) out.push({ key: view.id, title: view.bill.name, amount: view.bill.amount, due: view.due, tool: 'recurring', kind: 'bill' });
-  for (const view of subViews(items, today)) if (near(view.due)) out.push({ key: view.id, title: view.sub.status === 'trial' ? `${view.sub.name} hết dùng thử` : view.sub.name, amount: view.sub.amount, due: view.due, tool: 'recurring', kind: view.sub.status === 'trial' ? 'trial' : 'sub' });
-  for (const view of installmentViews(items, today)) if (near(view.due)) out.push({ key: view.id, title: `${view.inst.name} · kỳ ${view.next}`, amount: view.inst.perPeriod + (view.inst.fee ?? 0), due: view.due, tool: 'recurring', kind: 'installment' });
+  for (const view of billViews(items, today)) if (near(view.due)) out.push({ key: view.id, title: view.bill.name, amount: view.bill.amount, due: view.due, tool: 'recurring', kind: 'bill', category: view.bill.category });
+  for (const view of subViews(items, today)) if (near(view.due)) out.push({ key: view.id, title: view.sub.status === 'trial' ? `${view.sub.name} hết dùng thử` : view.sub.name, amount: view.sub.amount, due: view.due, tool: 'recurring', kind: view.sub.status === 'trial' ? 'trial' : 'sub', category: view.sub.category });
+  for (const view of installmentViews(items, today)) if (near(view.due)) out.push({ key: view.id, title: `${view.inst.name} · kỳ ${view.next}`, amount: view.inst.perPeriod + (view.inst.fee ?? 0), due: view.due, tool: 'recurring', kind: 'installment', category: view.inst.category });
   for (const view of debtViews(items, today)) if (near(view.due)) out.push({ key: view.id, title: view.debt.kind === 'owe' ? `Trả ${view.debt.counterparty || view.debt.title}` : `${view.debt.counterparty || view.debt.title} hẹn trả`, amount: view.remaining, due: view.due, tool: 'debt', kind: view.debt.kind });
   // Credit cards with a balance: the next due day (as the person entered it).
   for (const item of items) if (item.kind === 'ccard') {

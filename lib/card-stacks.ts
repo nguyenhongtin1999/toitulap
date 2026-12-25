@@ -1,23 +1,8 @@
-// Vị trí các thẻ trong chồng thẻ theo Motionary (cards.wallet-stack, cards.notification-stack, cards.stamp-card).
+// Vị trí các thẻ trong chồng thẻ theo Motionary (cards.notification-stack, cards.stamp-card).
 // Chỉ là phép tính vị trí và lịch dấu; dữ liệu thật do màn hình gọi truyền vào.
 import { computeStreak, shiftDay } from './habits.ts';
 
 export type CardSlot = { y: number; scale: number; z: number; covered: boolean };
-
-// Chồng thẻ Ví: xoè ra thì mỗi thẻ đè thẻ trước, chỉ lộ dải đầu `peek`.
-// Chọn một thẻ thì thẻ đó lên đầu, các thẻ còn lại xếp gọn ở đáy, cách nhau `step`, thu nhỏ từ 90% (thẻ sau cùng) lên dần 3% mỗi thẻ.
-// Chiều cao khi đã chọn chừa đủ dải đầu của thẻ gần nhất trong xấp để còn chạm được.
-export function walletStackLayout(count: number, selected: number | null, card = 168, peek = 46, step = 10) {
-  if (selected === null || selected < 0 || selected >= count) {
-    const slots: CardSlot[] = Array.from({ length: count }, (_, i) => ({ y: i * peek, scale: 1, z: i + 1, covered: i < count - 1 }));
-    return { slots, height: count ? (count - 1) * peek + card : 0 };
-  }
-  const rest = Array.from({ length: count }, (_, i) => i).filter(i => i !== selected);
-  const slots: CardSlot[] = [];
-  rest.forEach((index, k) => { slots[index] = { y: card + step + k * step, scale: Math.round((0.9 + k * 0.03) * 1000) / 1000, z: index + 1, covered: k < rest.length - 1 }; });
-  slots[selected] = { y: 0, scale: 1, z: count + 1, covered: false };
-  return { slots, height: rest.length ? card + step + (rest.length - 1) * step + peek : card };
-}
 
 // Chồng thông báo: thu lại thì chỉ thẻ trước hiện nội dung, hai tấm phía sau lộ ra, mỗi tấm thấp hơn `drop` và nhỏ đi 5%.
 // Xoè ra thì thành danh sách cách nhau `gap`.

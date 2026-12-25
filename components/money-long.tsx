@@ -1,6 +1,6 @@
 'use client';
 // Giai đoạn 10.2 · Tiền dài hạn và Tết: khối mới trong Tài sản (đầu tư, tự do tài chính, lãi kép),
-// hai công cụ mới trong Ví (Thuế TNCN, Trung tâm Tết) và thẻ Tết ở trang chủ Ví.
+// hai công cụ mới trong Ví (Thuế TNCN, Trung tâm Tết).
 import { useMemo, useState } from 'react';
 import { AlertCircle, CalendarClock, Check, Gift, Landmark, Minus, PartyPopper, Plus, Receipt, Sparkles, Sprout, TrendingDown, TrendingUp } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
@@ -237,11 +237,4 @@ export function TetWorkspace({ notify, onOpen }: { notify: (m: string) => void; 
       {dialog.error && <p className="habits-error" role="alert">{dialog.error}</p>}
     </LifeDialog>}
   </section>;
-}
-
-// Thẻ nhỏ ở trang chủ Ví khi còn 90 ngày tới Tết hoặc đang Tết.
-export function TetHomeCard({ onOpen }: { onOpen: () => void }) {
-  const today = dayKey(new Date()), tet = tetInfo(today);
-  if (!tet || !tet.season) return null;
-  return <button type="button" className="ml-tet-home" onClick={onOpen}><PartyPopper size={22} aria-hidden="true" /><span><strong>{tet.during ? `Đang Tết ${tet.name}` : `Tết ${tet.name} còn ${tet.days} ngày`}</strong><small>Thưởng Tết, ngân sách, quà và việc chuẩn bị</small></span></button>;
 }
