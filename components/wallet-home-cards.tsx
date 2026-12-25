@@ -96,13 +96,15 @@ function DueTile({ tone, picture, ticket, due = 'soon', name, label, onClick, ch
   </button>;
 }
 function Due({ due, ideas, unknown, hidden, amount, onOpen, onOpenDue, onAddDue }: { due: readonly WalletDue[]; ideas: readonly DueIdea[]; unknown: number; hidden: boolean; amount: Amount; onOpen: (tool: Tool) => void; onOpenDue: (row: WalletDue) => void; onAddDue: AddDue }) {
-  const [all, setAll] = useState(false), rows = all ? due : due.slice(0, ROW);
+  const [all, setAll] = useState(false), rows = all ? due : due.slice(0, ROW), long = due.length > ROW;
   let next = 0;
   const tones = rows.map(row => row.tone === 'late' ? 'late' : row.income ? 'mint' : DUE_TONES[next++ % DUE_TONES.length]!);
   // Hàng cuối luôn đủ ba ô: chỗ chưa có khoản là ô mời thêm, màu khác các ô cùng hàng.
   const last = rows.length % ROW, spare = rows.length && !last ? 0 : ROW - last, free = IDEA_TONES.filter(tone => !tones.slice(rows.length - last).includes(tone));
   return <section className="wh-card wh-due" aria-labelledby="wh-due">
-    <div className="wh-head"><h3 className="wh-title" id="wh-due">Sắp đến hạn</h3>{due.length > ROW ? <button type="button" className="wh-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Thu gọn' : `Xem cả ${due.length} khoản`}<ChevronDown size={17} aria-hidden="true" /></button> : !due.length && <span className="wh-none">Chưa có khoản nào</span>}</div>
+    <div className="wh-head"><h3 className="wh-title" id="wh-due">Sắp đến hạn</h3>
+      {long && <button type="button" className="wh-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Thu gọn' : <span>Xem cả {due.length}<i> khoản</i></span>}<ChevronDown size={17} aria-hidden="true" /></button>}
+      <button type="button" className="wh-new" data-round={long || undefined} aria-label="Thêm khoản mới" onClick={() => onAddDue()}><Plus size={16} aria-hidden="true" />{!long && 'Thêm mới'}</button></div>
     <ul className="wh-tickets">
       {rows.map((row, i) => <li key={row.key}><DueTile tone={tones[i]!} picture={row.picture} ticket={row.ticket} due={row.tone} name={row.title} onClick={() => onOpenDue(row)}
         label={`${row.title}, ${row.label}, ${row.amount === null ? 'chưa có số tiền' : `${row.income ? 'thu ' : ''}${amount(row.amount)}`}`}>

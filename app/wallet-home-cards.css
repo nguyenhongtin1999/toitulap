@@ -103,12 +103,19 @@
 .wallet-genz.bento .wh .wh-small + .wh-small { margin-top: 2px; }
 
 /* Sắp đến hạn: mỗi khoản một ô. Hình ở phía trên bên trái, nhãn hạn ở phía dưới bên phải, chỉ hơi chồng lên góc phải dưới của hình; chữ căn trái theo hình. */
-.wallet-genz.bento .wh-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.wallet-genz.bento .wh .wh-more { position: relative; display: inline-flex; flex: none; align-items: center; gap: 2px; margin-right: -3px; font-size: calc(.90625rem - var(--step) * .03125rem); font-weight: 650; letter-spacing: -.02em; white-space: nowrap; }
-.wallet-genz.bento .wh-more::after { content: ""; position: absolute; inset: -13px -10px; }
+.wallet-genz.bento .wh-head { display: flex; align-items: center; gap: calc(12px - var(--step) * 2.5px); }
+.wallet-genz.bento .wh .wh-head > .wh-title { flex: 1 0 auto; }
+.wallet-genz.bento .wh .wh-more { position: relative; display: inline-flex; flex: none; align-items: center; gap: 2px; font-size: calc(.90625rem - var(--step) * .03125rem); font-weight: 650; letter-spacing: -.02em; white-space: nowrap; }
+.wallet-genz.bento .wh-more::after { content: ""; position: absolute; inset: -13px -3px -13px -8px; }
+.wallet-genz.bento .wh-more i { font-style: normal; }
+/* Nút thêm khoản mới luôn ở góc phải trên của thẻ, cùng kiểu với nút “Dành riêng” ở thẻ số dư. Có lối “Xem cả” bên cạnh thì chỉ còn dấu cộng trong vòng tròn.
+   Lề âm để nút cao hơn dòng tên mà không đẩy các ô bên dưới xuống. */
+.wallet-genz.bento .wh .wh-new { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 3px; height: 34px; margin: -5px -4px -5px 0; padding: 0 calc(13px - var(--step) * 1px) 0 calc(10px - var(--step) * 1px); border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); font-size: calc(.875rem - var(--step) * .03125rem); font-weight: 700; letter-spacing: -.025em; white-space: nowrap; }
+.wallet-genz.bento .wh .wh-new[data-round] { width: 34px; padding: 0; }
+.wallet-genz.bento .wh-new::after { content: ""; position: absolute; inset: -5px -5px -5px -4px; }
+.wallet-genz.bento .wh-new > svg { flex: none; stroke-width: 2.7; }
 .wallet-genz.bento .wh-more[aria-expanded="true"] > svg { transform: rotate(180deg); }
 /* Ba ô một hàng và hàng nào cũng đủ ba: chỗ chưa có khoản là ô mời thêm (data-idea), cùng hình dáng với các ô khác. */
-.wallet-genz.bento .wh-none { font-size: calc(.90625rem - var(--step) * .03125rem); font-weight: 550; letter-spacing: -.02em; color: var(--wh-soft); white-space: nowrap; }
 .wallet-genz.bento .wh .wh-tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wh-gap); margin-top: 12px; }
 .wallet-genz.bento .wh .wh-tickets > li { display: grid; }
 .wallet-genz.bento .wh .wh-tickets button { display: grid; grid-template: var(--g, auto 1fr / minmax(0, 1fr)); column-gap: 16px; justify-items: start; padding: 0 calc(6px - var(--step) * 1.5px) 12px calc(11px - var(--step) * 2px); border-radius: 19px; background: var(--wh-due-violet); text-align: left; }
@@ -190,8 +197,8 @@
 
 /* Phản hồi khi chạm. */
 @media (prefers-reduced-motion: no-preference) {
-  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh :is(.wh-tickets button, .wh-strip > button, .wh-notes li > button, button.wh-cat) { transition: transform .16s ease; }
-  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh :is(.wh-tickets button, .wh-strip > button, .wh-notes li > button, button.wh-cat):active { transform: scale(.965); }
+  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh :is(.wh-tickets button, .wh-strip > button, .wh-notes li > button, button.wh-cat, .wh-new) { transition: transform .16s ease; }
+  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh :is(.wh-tickets button, .wh-strip > button, .wh-notes li > button, button.wh-cat, .wh-new):active { transform: scale(.965); }
   :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh-card:has(.wh-cover) { transition: transform .16s ease; }
   :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh-card:has(.wh-cover:active) { transform: scale(.985); }
 }
@@ -213,6 +220,10 @@ html[data-text-size="xlarge"] .wallet-genz.bento .wh { --step: 2; }
 @media (max-width: 395px) { .wallet-genz.bento .wh { --step: 1; } }
 @media (max-width: 375px) { html[data-text-size="large"] .wallet-genz.bento .wh { --step: 2; } }
 @media (max-width: 335px) { .wallet-genz.bento .wh { --step: 2; } }
+/* Chỗ hẹp: “Xem cả 6 khoản” còn “Xem cả 6” để nhường chỗ cho nút thêm. */
+html[data-text-size="xlarge"] .wallet-genz.bento .wh-more i { display: none; }
+@media (max-width: 392px) { html[data-text-size="large"] .wallet-genz.bento .wh-more i { display: none; } }
+@media (max-width: 359px) { .wallet-genz.bento .wh-more i { display: none; } }
 /* Ba ô một hàng không còn đủ chỗ cho chữ lớn: hai ô một hàng. Ô lẻ cuối cùng nằm ngang cho kín hàng: hình và nhãn bên trái, tên và số tiền bên phải,
    chữ to hơn (bốn biến --g, --c, --f, --s); nếu ô lẻ chỉ là ô mời thêm thì ẩn đi. */
 @media (max-width: 401px) {
