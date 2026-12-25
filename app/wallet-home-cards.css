@@ -104,54 +104,52 @@
 .wallet-genz.bento .wh .wh-small { margin-top: 9px; font-size: .8125rem; line-height: 1.4; letter-spacing: -.01em; color: var(--wh-on-blue-soft); }
 .wallet-genz.bento .wh .wh-small + .wh-small { margin-top: 2px; }
 
-/* Sắp đến hạn: mỗi khoản một ô hình, nhãn dán ghi hạn. */
+/* Sắp đến hạn: mỗi khoản một ô. Nhãn hạn dán ở mép trên ô, hình nằm trọn bên dưới: nhãn không che hình. */
 .wallet-genz.bento .wh-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .wallet-genz.bento .wh .wh-more { position: relative; display: inline-flex; flex: none; align-items: center; gap: 2px; margin-right: -3px; font-size: calc(.90625rem - var(--step) * .03125rem); font-weight: 650; letter-spacing: -.02em; white-space: nowrap; }
 .wallet-genz.bento .wh-more::after { content: ""; position: absolute; inset: -13px -10px; }
 .wallet-genz.bento .wh-more[aria-expanded="true"] > svg { transform: rotate(180deg); }
 /* Lưới sáu cột, thường ba ô một hàng. Hàng cuối thiếu ô thì các ô còn lại rộng ra cho kín hàng, không để chỗ trống. */
-.wallet-genz.bento .wh .wh-tickets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--wh-gap); margin-top: 12px; }
+.wallet-genz.bento .wh .wh-tickets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px var(--wh-gap); margin-top: 24px; }
 .wallet-genz.bento .wh .wh-tickets > li { display: grid; grid-column: span 2; }
 .wallet-genz.bento .wh .wh-tickets > li:is(:nth-child(3n + 1):nth-last-child(2), :nth-child(3n + 2):last-child) { grid-column: span 3; }
 .wallet-genz.bento .wh .wh-tickets > li:nth-child(3n + 1):last-child { grid-column: 1 / -1; }
-.wallet-genz.bento .wh .wh-tickets button { display: flex; flex-direction: column; align-items: center; padding: 11px 4px 12px; border-radius: 19px; background: var(--wh-due-violet); text-align: center; }
+.wallet-genz.bento .wh .wh-tickets button { display: grid; grid-template: 38px 78px 1fr auto / minmax(0, 1fr); justify-items: center; padding: 0 4px 12px; border-radius: 19px; background: var(--wh-due-violet); text-align: center; }
 .wallet-genz.bento .wh .wh-tickets button[data-tone="late"] { background: var(--wh-due-late); }
 .wallet-genz.bento .wh .wh-tickets button[data-tone="yellow"] { background: var(--wh-due-yellow); }
 .wallet-genz.bento .wh .wh-tickets button[data-tone="sky"] { background: var(--wh-due-sky); }
 .wallet-genz.bento .wh .wh-tickets button[data-tone="peach"] { background: var(--wh-due-peach); }
 .wallet-genz.bento .wh .wh-tickets button[data-tone="mint"] { background: var(--wh-due-mint); }
-/* Ô rộng ra thì hình vẫn giữ bề ngang này, để nhãn hạn luôn nằm cạnh hình chứ không trôi ra mép ô. */
-.wallet-genz.bento .wh-art { position: relative; flex: none; display: grid; place-items: center; width: 100%; max-width: 120px; height: 84px; }
-.wallet-genz.bento .wh-art > .wh-pic { width: auto; max-width: calc(78px - var(--step) * 6px); height: 72px; }
-.wallet-genz.bento .wh-ticket { position: absolute; right: -3px; bottom: -11px; display: grid; place-items: center; width: calc(74px - var(--step) * 5px); aspect-ratio: 144 / 112; color: #FFD51E; filter: drop-shadow(0 2px 2px rgb(32 34 39 / .14)); transform: rotate(-6deg); }
-.wallet-genz.bento .wh-ticket[data-wide] { width: calc(84px - var(--step) * 6px); }
+.wallet-genz.bento .wh-tickets .wh-pic { width: auto; max-width: calc(92px - var(--step) * 6px); height: 78px; }
+/* Chân nhãn dừng ngay trên đầu hình, đầu nhãn nhô lên khỏi mép ô. */
+.wallet-genz.bento .wh-ticket { position: relative; align-self: end; margin-bottom: -4px; display: grid; place-items: center; height: calc(57.5px - var(--step) * 3.9px); color: #FFD51E; filter: drop-shadow(0 2px 2px rgb(32 34 39 / .14)); transform: rotate(-6deg); }
 .wallet-genz.bento .wh-ticket[data-tone="late"] { color: #D2362A; }
 .wallet-genz.bento .wh-ticket[data-tone="today"] { color: #345BDD; }
 .wallet-genz.bento .wh-ticket > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wallet-genz.bento .wh-ticket > span { position: relative; display: grid; justify-items: center; color: #202227; font-size: calc(.6875rem - var(--step) * .03125rem); line-height: 1.14; letter-spacing: -.035em; text-transform: uppercase; white-space: nowrap; }
+.wallet-genz.bento .wh-ticket > span { position: relative; display: grid; justify-items: center; color: #202227; font-size: calc(.6875rem - var(--step) * .03125rem); line-height: 1.14; letter-spacing: -.035em; word-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
 .wallet-genz.bento .wh-ticket:is([data-tone="late"], [data-tone="today"]) > span { color: #FFFFFF; }
 .wallet-genz.bento .wh .wh-ticket b { font-weight: 850; }
-.wallet-genz.bento .wh-tickets .wh-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 12px 0 1px; font-size: calc(.90625rem - var(--step) * .03125rem); font-weight: 600; line-height: 1.3; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
-.wallet-genz.bento .wh .wh-tickets strong { margin-top: auto; font-size: calc(1.03125rem - var(--step) * .0625rem); line-height: 1.35; letter-spacing: -.05em; white-space: nowrap; }
+.wallet-genz.bento .wh-tickets .wh-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 5px 0 1px; font-size: calc(.90625rem - var(--step) * .03125rem); font-weight: 600; line-height: 1.3; letter-spacing: -.03em; overflow-wrap: anywhere; text-wrap: balance; }
+.wallet-genz.bento .wh .wh-tickets strong { font-size: calc(1.03125rem - var(--step) * .0625rem); line-height: 1.35; letter-spacing: -.05em; white-space: nowrap; }
 .wallet-genz.bento .wh-tickets button[data-tone="mint"] strong { color: var(--wh-in); }
-.wallet-genz.bento .wh-fill { margin-top: auto; font-size: calc(.875rem - var(--step) * .03125rem); font-weight: 700; line-height: 1.5; letter-spacing: -.03em; color: var(--wh-link); text-decoration: underline; text-underline-offset: 3px; }
-/* Ô chiếm trọn một hàng thì nằm ngang, hình bên trái chữ; ở cỡ chữ lớn chỉ khi có đúng một khoản. */
-:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) > button { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-content: center; justify-items: start; column-gap: 12px; padding: 12px 12px 14px 8px; text-align: left; }
-:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) .wh-art { grid-row: span 2; }
-:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) .wh-name { align-self: end; margin: 0; font-size: 1.03125rem; }
-:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) strong { margin: 0; font-size: 1.25rem; }
-:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) .wh-fill { margin: 0; font-size: .9375rem; }
+.wallet-genz.bento .wh-fill { font-size: calc(.875rem - var(--step) * .03125rem); font-weight: 700; line-height: 1.5; letter-spacing: -.03em; color: var(--wh-link); text-decoration: underline; text-underline-offset: 3px; }
+/* Ô chiếm trọn một hàng thì nằm ngang, hình bên trái, nhãn và chữ bên phải; ở cỡ chữ lớn chỉ khi có đúng một khoản. */
+:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) > button { grid-template: 38px auto auto / 112px minmax(0, 1fr); justify-items: start; column-gap: 8px; padding: 0 12px 14px 6px; text-align: left; }
+:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) .wh-ticket { grid-column: 2; margin-left: -4px; }
+:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) .wh-pic { grid-area: 1 / 1 / -1; place-self: center; margin-top: 14px; }
+:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) .wh-name { margin: 3px 0 0; font-size: 1.03125rem; }
+:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) strong { font-size: 1.25rem; }
+:is(.wh-tickets > li:only-child, html:not([data-text-size="large"], [data-text-size="xlarge"]) .wh-tickets > li:nth-child(3n + 1):last-child) .wh-fill { font-size: .9375rem; }
 
-/* Tết: hình nhô lên khỏi mép thẻ. */
+/* Tết: hình nhô lên khỏi mép thẻ; nhãn số việc treo bên mép trái hình, phía trên số ngày, không che hình và không chạm chữ. */
 .wallet-genz.bento .wh .wh-tet { background: var(--wh-tet); color: var(--wh-on-tet); }
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wh-tet { border-color: var(--wh-tet-line); }
 .wallet-genz.bento .wh .wh-tet > strong { display: block; font-size: calc(var(--u) * (34 - var(--step) * 2)); font-weight: 820; line-height: 1.15; letter-spacing: -.058em; color: var(--wh-tet-big); white-space: nowrap; }
 .wallet-genz.bento .wh .wh-tet > p { font-size: max(.8125rem, calc(var(--u) * 15)); line-height: 1.4; letter-spacing: -.015em; }
 .wallet-genz.bento .wh-gift { position: absolute; top: -12px; right: 6px; width: calc(var(--u) * 140); pointer-events: none; }
 .wallet-genz.bento .wh-gift > .wh-pic { width: 100%; filter: drop-shadow(0 5px 5px rgb(32 34 39 / .18)); }
-.wallet-genz.bento .wh .wh-gift > .wh-ticket { right: auto; bottom: 2px; left: calc(var(--u) * -26); width: calc(var(--u) * 74); transform: rotate(-7deg); }
-.wallet-genz.bento .wh-gift > .wh-ticket > span { font-size: calc(var(--u) * 11); }
-/* Chỗ hẹp thì nhãn không còn đủ to để đọc: số việc đã xong viết thành một dòng chữ. */
+.wallet-genz.bento .wh .wh-gift > .wh-ticket { position: absolute; top: -1px; right: calc(100% - var(--u) * 22); margin: 0; }
+/* Chữ lớn trên máy hẹp thì nhãn chạm tên Tết: số việc đã xong viết thành một dòng chữ. */
 .wallet-genz.bento .wh .wh-tet > .wh-done { display: none; }
 .wallet-genz.bento .wh .wh-tet .wh-cover:focus-visible::after { outline-color: var(--wh-tet-big); outline-offset: -5px; }
 
@@ -216,10 +214,8 @@ html[data-text-size="xlarge"] .wallet-genz.bento .wh { --step: 2; }
 @media (max-width: 395px) { .wallet-genz.bento .wh { --step: 1; } }
 @media (max-width: 375px) { html[data-text-size="large"] .wallet-genz.bento .wh { --step: 2; } }
 @media (max-width: 335px) { .wallet-genz.bento .wh { --step: 2; } }
-html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-gift > .wh-ticket { display: none; }
-html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-tet > .wh-done { display: block; }
-@media (max-width: 375px) { html[data-text-size="large"] .wallet-genz.bento .wh .wh-gift > .wh-ticket { display: none; } html[data-text-size="large"] .wallet-genz.bento .wh .wh-tet > .wh-done { display: block; } }
-@media (max-width: 335px) { .wallet-genz.bento .wh .wh-gift > .wh-ticket { display: none; } .wallet-genz.bento .wh .wh-tet > .wh-done { display: block; } }
+@media (max-width: 411px) { html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-gift > .wh-ticket { display: none; } html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-tet > .wh-done { display: block; } }
+@media (max-width: 343px) { html[data-text-size="large"] .wallet-genz.bento .wh .wh-gift > .wh-ticket { display: none; } html[data-text-size="large"] .wallet-genz.bento .wh .wh-tet > .wh-done { display: block; } }
 /* Ba ô một hàng không còn đủ chỗ cho chữ lớn: hai ô một hàng. */
 @media (max-width: 401px) { html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-tickets > li:nth-child(n) { grid-column: span 3; } html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-tickets > li:nth-child(odd):last-child { grid-column: 1 / -1; } }
 @media (max-width: 343px) { html[data-text-size="large"] .wallet-genz.bento .wh .wh-tickets > li:nth-child(n) { grid-column: span 3; } html[data-text-size="large"] .wallet-genz.bento .wh .wh-tickets > li:nth-child(odd):last-child { grid-column: 1 / -1; } }
