@@ -1,0 +1,48 @@
+/* Mục Màn hình chính ở Quản trị nội dung (components/home-library.tsx): lưới hình nhỏ, chạm một hình để xem đúng cỡ điện thoại.
+   Mọi mẫu vẽ trên khung 414 × 896 điểm, biến --hml-scale (đo từ bề ngang chỗ chứa) thu nhỏ cho vừa. Kiểu của mẫu nằm trong home-designs.css. */
+.hml-hint { margin:0 0 14px !important; }
+.hml-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 7px),230px),1fr)); gap:22px 14px; }
+.hml-item { min-width:0; }
+.hml-item h2 { margin:10px 0 0; font-size:.95rem; font-weight:760; line-height:1.4; letter-spacing:-.015em; }
+.hml-item h2 b { display:inline-block; margin-right:3px; padding:0 8px; border-radius:8px; background:#ffd51e; color:#2a2104; font-weight:780; }
+.hml-item p { margin:4px 0 0; font-size:.8rem; line-height:1.45; }
+.hml-shot { position:relative; overflow:hidden; border-radius:20px; box-shadow:0 0 0 1px var(--ce-edge),0 8px 20px #2822431a; }
+.hml-open { position:absolute; inset:0; width:100%; height:100%; border-radius:inherit; cursor:zoom-in; }
+.hml-open:active { transform:none; background:#1e202814; }
+.hml-open:focus-visible { outline:3px solid var(--ce-accent); outline-offset:-3px; }
+.hml-stage { position:relative; overflow:hidden; width:100%; aspect-ratio:414/896; background:#fffaf1; }
+/* Hình nhỏ cắt ngay dưới ba hàng công cụ. */
+.hml-stage[data-short] { aspect-ratio:414/604; }
+.hml-canvas { position:absolute; left:0; top:0; width:414px; height:896px; transform:scale(var(--hml-scale,.44)); transform-origin:0 0; }
+/* Phần giữ nguyên của trang: logo, ba nút góc phải vẽ bằng nét của app; đảo động, lưới công cụ và hai thanh dưới là ảnh. */
+.hml-frame { position:absolute; z-index:5; left:0; top:0; display:block; pointer-events:none; }
+.hml-top { position:absolute; z-index:6; left:0; right:0; top:0; height:52px; color:#111318; pointer-events:none; }
+.hml-top[data-night] { color:#fff; }
+.hml-top>* { position:absolute; display:block; }
+.hml-logo { left:16.98px; top:12.55px; width:80.06px; height:auto; max-width:none; }
+.hml-name { left:18px; top:16px; width:80px; height:19.9px; }
+.hml-top>.lucide { top:16px; }
+.hml-top>.lucide-bell { left:304px; }
+.hml-top>.lucide-sun { left:340px; }
+.hml-top>.lucide-settings-2 { left:376px; }
+
+/* Xem đúng cỡ */
+.hml-view { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; background:#101218; color:#fff; }
+.hml-view::backdrop { background:#101218; }
+.hml-view-scroll { height:100%; overflow:auto; overscroll-behavior:contain; }
+.hml-view-scroll>.hml-stage { width:min(100vw,414px); margin:0 auto; }
+.hml-bar { position:absolute; left:50%; bottom:max(12px,env(safe-area-inset-bottom)); display:flex; align-items:center; gap:6px; width:min(100% - 24px,400px); padding:8px; border:1px solid #ffffff2e; border-radius:31px;
+  background:#14161de8; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); box-shadow:0 18px 44px #0000006b; transform:translateX(-50%); transition:opacity .2s,transform .2s; }
+.hml-bar[data-hidden] { opacity:0; transform:translate(-50%,16px); pointer-events:none; }
+.hml-bar-text { flex:1; min-width:0; text-align:center; }
+.hml-bar h2 { margin:0; font-size:.92rem; font-weight:690; line-height:1.25; outline:none; text-wrap:balance; }
+.hml-bar p { margin:1px 0 0; color:#c3c8d4; font-size:.8rem; line-height:1.3; }
+.hml-round { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:50%; background:#ffffff1f; color:#fff; }
+.hml-view .hml-round:focus-visible { outline:3px solid #ffd51e; outline-offset:2px; }
+@media(max-width:899px) { .hml-view-scroll { padding-bottom:84px; background:#fffaf1; } }
+@media(min-width:900px) {
+  .hml-view-scroll { padding:24px 24px 96px; }
+  .hml-view-scroll>.hml-stage { border-radius:34px; }
+}
+@media(max-width:460px) { .hml .ce-wrap { width:calc(100% - 26px); } }
+@media(prefers-reduced-motion:reduce) { .hml-bar { transition:none; } }
