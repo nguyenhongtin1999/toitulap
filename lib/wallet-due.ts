@@ -1,6 +1,7 @@
 // Ví · Sắp đến hạn: một danh sách cho mọi khoản có ngày, gồm khoản ghi ở Dòng tiền và khoản ở Hóa đơn & định kỳ, Nợ & cho vay.
 // Chỉ đọc và xếp theo ngày; mỗi khoản vẫn mở đúng nơi đã ghi.
 import { dueState, type DueItem } from './commitments.ts';
+import type { Expense, LifeItem } from './life-spaces.ts';
 import { linePicture, type PictureId } from './wallet-picture.ts';
 import { dayMonth, weekdayName } from './wallet-widget.ts';
 
@@ -20,3 +21,15 @@ export function walletDueList(lines: readonly ScheduledLine[], items: readonly D
     ...items.map((item): WalletDue => { const income = item.kind === 'lent'; return { key: item.key + item.kind, title: item.title, day: item.due.date, income, amount: item.amount, ...row(item.due.date, item.due.daysLeft), picture: linePicture({ title: item.title, income: false, category: item.category, kind: item.kind }), line: null, item }; }),
   ].sort((a, b) => a.day.localeCompare(b.day) || a.title.localeCompare(b.title, 'vi'));
 }
+
+/** Ô mời thêm: khi một hàng chưa đủ ba khoản, chỗ còn lại gợi ý khoản người ở riêng hay phải trả. Chỉ có tên và hình; ngày, số tiền để người
+    dùng nhập, nên không bao giờ trông như một khoản đã ghi. Khoản nào đã có trong Ví (nhận ra theo hình) thì xếp sau cùng. */
+export type DueIdea = { title: string; picture: PictureId };
+const IDEAS: readonly DueIdea[] = [{ title: 'Tiền nước', picture: 'water' }, { title: 'Tiền mạng', picture: 'wifi' }, { title: 'Vé xe về quê', picture: 'bus' }, { title: 'Tiền nhà', picture: 'rent' }, { title: 'Tiền điện', picture: 'power' }, { title: 'Tiền điện thoại', picture: 'phone' }, { title: 'Quà sinh nhật', picture: 'gift' }, { title: 'Học phí', picture: 'study' }, { title: 'Tiền tập gym', picture: 'sport' }];
+export function dueIdeas(taken: ReadonlySet<PictureId>, tetSeason: boolean): DueIdea[] {
+  const pool = tetSeason ? IDEAS : IDEAS.filter(idea => idea.picture !== 'bus'), had = (idea: DueIdea) => Number(taken.has(idea.picture));
+  return pool.slice().sort((a, b) => had(a) - had(b));
+}
+/** Hình của các khoản định kỳ đã khai, kể cả khoản chưa tới hạn trong tuần, để không gợi ý lại đúng khoản ấy. */
+export const regularPictures = (items: readonly LifeItem[]): PictureId[] => items.filter(item => item.kind === 'bill' || item.kind === 'sub' || item.kind === 'installment')
+  .map(item => { const { name, category } = item.data as unknown as { name: string; category: Expense['category'] }; return linePicture({ title: name, income: false, category, kind: item.kind }); });

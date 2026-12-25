@@ -7,7 +7,7 @@ type Box = readonly [left: number, top: number, right: number, bottom: number];
 // `box` là khung thật của vật trong hình, bỏ lề trong suốt: nhờ vậy các hình đặt cạnh nhau thẳng hàng và to đều.
 const at = (src: string, width: number, height: number, box: Box = [0, 0, width, height]) => ({ src, width, height, box });
 export const PICTURES = {
-  week: at('/wallet-cards/week-v1.webp', 392, 386), tet: at('/wallet-cards/lixi-v1.webp', 440, 370, [1, 1, 439, 369]), due: at('/fix-art/viec-v4.webp', 256, 256, [6, 18, 250, 237]), notes: at('/fix-art/t-planner.webp', 256, 256, [7, 20, 249, 237]), savings: at('/wallet-cards/savings-v1.webp', 240, 238),
+  week: at('/wallet-cards/week-v1.webp', 392, 386), tet: at('/wallet-cards/lixi-v1.webp', 440, 370, [1, 1, 439, 369]), savings: at('/wallet-cards/savings-v1.webp', 240, 238),
   water: at('/wallet-cards/water-v1.webp', 204, 240), power: at('/wallet-cards/plug-v1.webp', 160, 240), wifi: at('/wallet-cards/router-v1.webp', 240, 229), meal: at('/wallet-cards/meal-v1.webp', 240, 227),
   bus: at('/transport-art/transit-v2.webp', 360, 260, [0, 0, 360, 258]), fuel: at('/transport-art/fuel-v2.webp', 313, 360), scooter: at('/fix-art/t-scooter-fix.webp', 256, 256, [14, 7, 242, 249]), travel: at('/fix-art/di-v4.webp', 256, 256, [6, 18, 250, 238]), trip: at('/fix-art/t-weekender.webp', 256, 256, [7, 9, 249, 247]),
   rent: at('/fix-art/t-rent.webp', 256, 256, [7, 22, 249, 233]), home: at('/fix-art/nha-v4.webp', 256, 256, [7, 11, 249, 246]), repair: at('/fix-art/t-repair-kit.webp', 256, 256, [7, 9, 249, 246]), laundry: at('/fix-art/giat-v4.webp', 256, 256, [6, 13, 250, 243]), trash: at('/fix-art/t-wastebasket.webp', 256, 256, [28, 7, 228, 249]),

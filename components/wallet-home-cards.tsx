@@ -2,10 +2,11 @@
 // Ví · Năm thẻ dưới thẻ số dư, theo mẫu người dùng đã chọn ngày 25/12/2026: Dự tính 7 ngày (thẻ xanh, mỗi ngày một ô hình), Sắp đến hạn
 // (mỗi khoản một ô, hình ở trên bên trái, nhãn hạn ở dưới bên phải), Tết (thẻ đỏ), Sổ chi tiêu (thanh màu và các danh mục lớn nhất), Theo ghi chép. Kiểu dáng ở app/wallet-home-cards.css.
 // Chỉ trình bày số người dùng đã ghi: khoản chưa có số tiền không tính là 0, mọi số tiền đi qua `amount` hoặc tự che khi `hidden`.
+// Ví chưa ghi gì hay mới ghi một hai khoản vẫn giữ nguyên khung ấy: đủ bảy ngày, đủ ba ô khoản, đủ bốn ô danh mục. Ô chưa có số liệu là lời mời nhập, không bao giờ là số giả.
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { compactMoney, dayMonth, dayName, dayPhrase, roundMoney, weekdayName, weekdayShort, type weekForecast } from '../lib/wallet-widget';
-import type { DueTone, WalletDue } from '../lib/wallet-due';
+import { dueIdeas, regularPictures, type DueIdea, type DueTone, type WalletDue } from '../lib/wallet-due';
 import { CATEGORY_PICTURES, PICTURES, linePicture, pictureFit, type PictureId } from '../lib/wallet-picture';
 import { dueSoon } from '../lib/commitments';
 import { monthOf, monthSummary, type MonthSummary } from '../lib/ledger';
@@ -16,6 +17,8 @@ import { tetInfo } from '../lib/money-long';
 type Tool = 'cash' | 'budget' | 'fund' | 'small' | 'ledger' | 'tet';
 type Forecast = ReturnType<typeof weekForecast>;
 type Amount = (n: number | null) => string;
+type AddDue = (start?: { title?: string; day?: string }) => void;
+type Category = HomeLedger['categories'][number]['category'];
 export type HomeLedger = { month: number; count: number; income: number; spent: number; unknown: number; over: number; weekLeft: number | null; categories: MonthSummary['categories'] };
 export type HomeTet = { name: string; day: string; days: number; during: boolean };
 
@@ -47,74 +50,88 @@ const Head = ({ onOpen, children }: { onOpen: () => void; children: ReactNode })
 
 // ---------------------------------------------------------------- Dự tính 7 ngày
 const Short = ({ value }: { value: number }) => { const [digits, unit] = compactMoney(value); return <>{digits}{unit}</>; };
-// Chạm một ngày để đầu thẻ nói ngày đó còn bao nhiêu và chân thẻ nêu từng khoản; chạm lại để về cuối tuần.
-function Week({ forecast, today, hidden, amount, onAddDue }: { forecast: Forecast; today: string; hidden: boolean; amount: Amount; onAddDue: () => void }) {
+// Chạm một ngày để đầu thẻ nói ngày đó còn bao nhiêu và chân thẻ nêu từng khoản; chạm lại để về cuối tuần. Chưa nhập số dư (`known` là false)
+// thì bảy ngày vẫn xếp đủ các khoản, riêng chỗ của con số là nút nhập.
+function Week({ plan, known, today, hidden, amount, onEditBalance, onAddDue }: { plan: Forecast; known: boolean; today: string; hidden: boolean; amount: Amount; onEditBalance: () => void; onAddDue: AddDue }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const { days, watch } = forecast, chosen = days.find(d => d.day === picked) ?? null, shown = chosen ?? days[days.length - 1]!, lines = days.flatMap(d => d.lines), busy = lines.length > 0, left = amount(Math.abs(shown.value));
+  const { days } = plan, lines = days.flatMap(d => d.lines), watch = known ? plan.watch : null, chosen = (lines.length && days.find(d => d.day === picked)) || null, shown = chosen ?? days[days.length - 1]!, left = amount(Math.abs(shown.value)), short = known && shown.value < 0;
   const total = (income: boolean) => lines.reduce((n, l) => l.amount !== null && l.amount > 0 === income ? n + Math.abs(l.amount) : n, 0), brief = (n: number) => hidden ? '••••' : roundMoney(n);
   const watchDay = watch && (watch.day === days[0]!.day ? 'ngày mai' : weekdayName(watch.day));
   const stats: [string, string][] = [[brief(total(true)), 'Sắp thu'], [brief(total(false)), 'Sắp chi'], watch ? [brief(watch.value), `${watch.value < 0 ? 'Thiếu' : 'Ít nhất'}, ${watchDay}`] : [`${lines.length} khoản`, 'Trong 7 ngày']];
+  const spoken = (d: Forecast['days'][number]) => !known ? 'chưa nhập số dư' : hidden ? 'số dư đang ẩn' : `${d.value < 0 ? 'thiếu' : 'còn'} ${amount(Math.abs(d.value))}`;
   return <>
-    <div className="wh-say" aria-live="polite"><p>{dayPhrase(shown.day, today)} {shown.value < 0 ? 'thiếu' : busy ? 'còn' : 'vẫn còn'}</p><strong data-short={shown.value < 0 || undefined} data-size={sized(left)}>{left}</strong></div>
-    {busy ? <>
-      <div className="wh-strip" role="group" aria-label="Chọn một ngày để xem chi tiết">{days.map(d => {
-        const known = d.lines.filter(l => l.amount !== null), sum = known.reduce((n, l) => n + l.amount!, 0), late = d.lines.some(l => l.day < today);
-        const lead = d.lines.reduce<(typeof d.lines)[number] | null>((a, l) => !a || Math.abs(l.amount ?? 0) > Math.abs(a.amount ?? 0) ? l : a, null);
-        return <button type="button" key={d.day} aria-pressed={d.day === picked} onClick={() => setPicked(d.day === picked ? null : d.day)}
-          aria-label={`${dayName(d.day)}: ${hidden ? 'số dư đang ẩn' : `${d.value < 0 ? 'thiếu' : 'còn'} ${amount(Math.abs(d.value))}`}${d.lines.length ? `. ${d.lines.map(l => l.title || 'Khoản chưa đặt tên').join(', ')}` : ''}`}>
-          <span className="wh-day">{weekdayShort(d.day)}<b>{Number(d.day.slice(8))}</b></span>
-          <span className="wh-tile" data-tone={!lead ? 'none' : sum > 0 ? 'in' : late ? 'late' : undefined}>{lead && <><Pic id={linePicture(lead)} />{d.lines.length > 1 && <i>{d.lines.length}</i>}<b>{hidden ? '••' : known.length ? <>{signed(sum)}<Short value={sum} /></> : '? ₫'}</b></>}</span>
-        </button>;
-      })}</div>
-      {chosen ? <ul className="wh-foot wh-lines">{chosen.lines.length ? chosen.lines.map(l => <li key={l.id}><span>{l.title || 'Khoản chưa đặt tên'}{l.day < today && <em> trễ từ {dayMonth(l.day)}</em>}</span><b>{l.amount === null ? 'Chưa có số tiền' : <>{signed(l.amount)}{amount(Math.abs(l.amount))}</>}</b></li>) : <li><span>Không có khoản thu, chi nào</span></li>}</ul>
-        : <div className="wh-foot wh-stats">{stats.map(([value, label]) => <p key={label} data-short={label.startsWith('Thiếu') || undefined}><b>{value}</b>{label}</p>)}</div>}
-    </> : <div className="wh-foot wh-ask"><p>Chưa có khoản thu, chi nào trong 7 ngày tới.</p><button type="button" className="wh-cta" onClick={onAddDue}><Plus size={17} aria-hidden="true" />Thêm khoản sắp chi</button></div>}
+    <div className="wh-say" aria-live="polite"><p>{dayPhrase(shown.day, today)} {short ? 'thiếu' : !known || lines.length ? 'còn' : 'vẫn còn'}</p>
+      {known ? <strong data-short={short || undefined} data-size={sized(left)}>{left}</strong> : <button type="button" className="wh-enter" aria-label="Nhập số tiền hiện có để xem còn bao nhiêu" onClick={onEditBalance}>Nhập số tiền<Plus aria-hidden="true" /></button>}</div>
+    <div className="wh-strip" role="group" aria-label={lines.length ? 'Chọn một ngày để xem chi tiết' : 'Chọn một ngày để thêm khoản'}>{days.map(d => {
+      const head = <span className="wh-day">{weekdayShort(d.day)}<b>{Number(d.day.slice(8))}</b></span>;
+      // Cả tuần chưa có khoản nào thì chạm ngày nào là thêm khoản cho ngày ấy.
+      if (!lines.length) return <button type="button" key={d.day} aria-label={`Thêm khoản cho ${dayName(d.day)}`} onClick={() => onAddDue({ day: d.day })}>{head}<span className="wh-tile" data-tone="add"><Plus size={18} aria-hidden="true" /></span></button>;
+      const priced = d.lines.filter(l => l.amount !== null), sum = priced.reduce((n, l) => n + l.amount!, 0), late = d.lines.some(l => l.day < today);
+      const lead = d.lines.reduce<(typeof d.lines)[number] | null>((a, l) => !a || Math.abs(l.amount ?? 0) > Math.abs(a.amount ?? 0) ? l : a, null);
+      return <button type="button" key={d.day} aria-pressed={d.day === picked} onClick={() => setPicked(d.day === picked ? null : d.day)}
+        aria-label={`${dayName(d.day)}: ${spoken(d)}${d.lines.length ? `. ${d.lines.map(l => l.title || 'Khoản chưa đặt tên').join(', ')}` : ''}`}>
+        {head}
+        <span className="wh-tile" data-tone={!lead ? 'none' : sum > 0 ? 'in' : late ? 'late' : undefined}>{lead && <><Pic id={linePicture(lead)} />{d.lines.length > 1 && <i>{d.lines.length}</i>}<b>{hidden ? '••' : priced.length ? <>{signed(sum)}<Short value={sum} /></> : '? ₫'}</b></>}</span>
+      </button>;
+    })}</div>
+    {chosen ? <ul className="wh-foot wh-lines">{chosen.lines.length ? chosen.lines.map(l => <li key={l.id}><span>{l.title || 'Khoản chưa đặt tên'}{l.day < today && <em> trễ từ {dayMonth(l.day)}</em>}</span><b>{l.amount === null ? 'Chưa có số tiền' : <>{signed(l.amount)}{amount(Math.abs(l.amount))}</>}</b></li>)
+      : <li><span>Chưa có khoản thu, chi nào</span><button type="button" className="wh-add" aria-label={`Thêm khoản cho ${dayName(chosen.day)}`} onClick={() => onAddDue({ day: chosen.day })}><Plus size={16} aria-hidden="true" />Thêm</button></li>}</ul>
+      : <div className="wh-foot wh-stats">{stats.map(([value, label]) => <p key={label} data-short={label.startsWith('Thiếu') || undefined}><b>{value}</b>{label}</p>)}</div>}
   </>;
 }
 
 // ---------------------------------------------------------------- Sắp đến hạn
 /** Tên xuống dòng thì “tháng 12” đi liền nhau, không để số lẻ loi ở dòng dưới. */
 const tidy = (title: string) => title.replace(/(tháng|kỳ|quý)\s+(?=\d)/giu, '$1\u00a0');
-const SHOWN = 3, DUE_TONES = ['violet', 'yellow', 'sky', 'peach'];
+const ROW = 3, DUE_TONES = ['violet', 'yellow', 'sky', 'peach'], IDEA_TONES = ['sky', 'violet', 'yellow', 'peach'];
 // Ô hẹp: số từ mười triệu, hoặc có dấu cộng từ một triệu, viết theo triệu để không tràn; chạm vào là thấy số đầy đủ.
 const tileMoney = (text: string, value: number, income: boolean, hidden: boolean) => !hidden && text.length + Number(income) > 11 ? roundMoney(value) : text;
 const TileMoney = ({ text, income }: { text: string; income: boolean }) => <strong data-size={sized(income ? `+${text}` : text, 11, 12)}>{income && '+'}<Money>{text}</Money></strong>;
-function Due({ due, unknown, hidden, amount, onOpen, onOpenDue, onAddDue }: { due: readonly WalletDue[]; unknown: number; hidden: boolean; amount: Amount; onOpen: (tool: Tool) => void; onOpenDue: (row: WalletDue) => void; onAddDue: () => void }) {
-  const [all, setAll] = useState(false), rows = all ? due : due.slice(0, SHOWN);
-  let tone = 0;
+function DueTile({ tone, picture, ticket, due = 'soon', name, label, onClick, children }: { tone: string; picture: PictureId; ticket: readonly [string, string]; due?: DueTone; name: string; label: string; onClick: () => void; children: ReactNode }) {
+  return <button type="button" data-tone={tone} aria-label={label} onClick={onClick}>
+    <span className="wh-art"><Pic id={picture} style={fitStyle(picture)} /><Ticket lines={ticket} tone={due} /></span>
+    <span className="wh-info"><span className="wh-name">{tidy(name)}</span>{children}</span>
+  </button>;
+}
+function Due({ due, ideas, unknown, hidden, amount, onOpen, onOpenDue, onAddDue }: { due: readonly WalletDue[]; ideas: readonly DueIdea[]; unknown: number; hidden: boolean; amount: Amount; onOpen: (tool: Tool) => void; onOpenDue: (row: WalletDue) => void; onAddDue: AddDue }) {
+  const [all, setAll] = useState(false), rows = all ? due : due.slice(0, ROW);
+  let next = 0;
+  const tones = rows.map(row => row.tone === 'late' ? 'late' : row.income ? 'mint' : DUE_TONES[next++ % DUE_TONES.length]!);
+  // Hàng cuối luôn đủ ba ô: chỗ chưa có khoản là ô mời thêm, màu khác các ô cùng hàng.
+  const last = rows.length % ROW, spare = rows.length && !last ? 0 : ROW - last, free = IDEA_TONES.filter(tone => !tones.slice(rows.length - last).includes(tone));
   return <section className="wh-card wh-due" aria-labelledby="wh-due">
-    <div className="wh-head"><h3 className="wh-title" id="wh-due">Sắp đến hạn</h3>{due.length > SHOWN && <button type="button" className="wh-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Thu gọn' : `Xem cả ${due.length} khoản`}<ChevronDown size={17} aria-hidden="true" /></button>}</div>
-    {rows.length ? <ul className="wh-tickets">{rows.map(row => <li key={row.key}><button type="button" data-tone={row.tone === 'late' ? 'late' : row.income ? 'mint' : DUE_TONES[tone++ % DUE_TONES.length]} onClick={() => onOpenDue(row)}
-        aria-label={`${row.title}, ${row.label}, ${row.amount === null ? 'chưa có số tiền' : `${row.income ? 'thu ' : ''}${amount(row.amount)}`}`}>
-        <span className="wh-art"><Pic id={row.picture} style={fitStyle(row.picture)} /><Ticket lines={row.ticket} tone={row.tone} /></span>
-        <span className="wh-info"><span className="wh-name">{tidy(row.title)}</span>{row.amount === null ? <span className="wh-fill">Nhập số tiền</span> : <TileMoney text={tileMoney(amount(row.amount), row.amount, row.income, hidden)} income={row.income} />}</span>
-      </button></li>)}</ul>
-      : <div className="wh-empty"><Pic id="due" /><span><p>Chưa có khoản nào sắp đến hạn.</p><button type="button" className="wh-cta" onClick={onAddDue}><Plus size={17} aria-hidden="true" />Thêm khoản sắp chi</button></span></div>}
+    <div className="wh-head"><h3 className="wh-title" id="wh-due">Sắp đến hạn</h3>{due.length > ROW ? <button type="button" className="wh-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Thu gọn' : `Xem cả ${due.length} khoản`}<ChevronDown size={17} aria-hidden="true" /></button> : !due.length && <span className="wh-none">Chưa có khoản nào</span>}</div>
+    <ul className="wh-tickets">
+      {rows.map((row, i) => <li key={row.key}><DueTile tone={tones[i]!} picture={row.picture} ticket={row.ticket} due={row.tone} name={row.title} onClick={() => onOpenDue(row)}
+        label={`${row.title}, ${row.label}, ${row.amount === null ? 'chưa có số tiền' : `${row.income ? 'thu ' : ''}${amount(row.amount)}`}`}>
+        {row.amount === null ? <span className="wh-fill">Nhập số tiền</span> : <TileMoney text={tileMoney(amount(row.amount), row.amount, row.income, hidden)} income={row.income} />}</DueTile></li>)}
+      {ideas.slice(0, spare).map((idea, i) => <li key={idea.title} data-idea=""><DueTile tone={free[i]!} picture={idea.picture} ticket={['Chọn', 'ngày']} name={idea.title} label={`Thêm ${idea.title}`} onClick={() => onAddDue({ title: idea.title })}><span className="wh-plus"><Plus size={16} aria-hidden="true" />Thêm</span></DueTile></li>)}
+    </ul>
     {unknown > 0 && <button type="button" className="wh-note" onClick={() => onOpen('budget')}>{unknown} khoản cần dành chưa có số tiền<ChevronRight size={17} aria-hidden="true" /></button>}
   </section>;
 }
 
 // ---------------------------------------------------------------- Sổ chi tiêu
 // Màu gắn với danh mục, không theo thứ hạng: tháng nào Ăn uống cũng vàng, Nhà ở cũng xanh trời.
-const CATEGORY_TONES: Record<HomeLedger['categories'][number]['category'], string> = { 'Ăn uống': 'yellow', 'Đi lại': 'peach', 'Nhà ở': 'sky', 'Mua sắm': 'violet', 'Hóa đơn': 'mint', 'Sức khỏe': 'pink', 'Học tập': 'aqua', 'Giải trí': 'lime', 'Khác': 'gray' };
-const TOP = 4;
-function Ledger({ ledger, hidden, amount, onOpen, onRecord }: { ledger: HomeLedger; hidden: boolean; amount: Amount; onOpen: (tool: Tool) => void; onRecord: () => void }) {
-  const paid = amount(ledger.spent), earned = ledger.income > 0 ? amount(ledger.income) : 'Chưa ghi', size = sized(paid.length > earned.length ? paid : earned, 13, 14);
-  const spent = ledger.categories.filter(c => c.spent > 0), top = spent.slice(0, TOP), rest = spent.slice(TOP).reduce((n, c) => n + c.spent, 0);
+const CATEGORY_TONES: Record<Category, string> = { 'Ăn uống': 'yellow', 'Đi lại': 'peach', 'Nhà ở': 'sky', 'Mua sắm': 'violet', 'Hóa đơn': 'mint', 'Sức khỏe': 'pink', 'Học tập': 'aqua', 'Giải trí': 'lime', 'Khác': 'gray' };
+// Luôn đủ bốn ô: tháng chưa ghi hoặc mới có vài danh mục thì các ô còn lại là lối ghi nhanh đúng danh mục đó.
+const TOP = 4, COMMON: readonly Category[] = ['Nhà ở', 'Ăn uống', 'Hóa đơn', 'Mua sắm'];
+function Ledger({ ledger, hidden, amount, onOpen, onRecord }: { ledger: HomeLedger; hidden: boolean; amount: Amount; onOpen: (tool: Tool) => void; onRecord: (category: Category) => void }) {
+  const paid = ledger.count ? amount(ledger.spent) : 'Chưa ghi', earned = ledger.income > 0 ? amount(ledger.income) : 'Chưa ghi', size = sized(paid.length > earned.length ? paid : earned, 13, 14);
+  const spent = ledger.categories.filter(c => c.spent > 0), top = spent.slice(0, TOP), rest = spent.slice(TOP).reduce((n, c) => n + c.spent, 0), idle = COMMON.filter(c => !top.some(t => t.category === c)).slice(0, TOP - top.length);
   return <section className="wh-card wh-ledger" aria-label={`Sổ chi tiêu tháng ${ledger.month}`}>
     <Head onOpen={() => onOpen('ledger')}>Sổ chi tiêu tháng {ledger.month}</Head>
-    {ledger.count === 0 ? <div className="wh-empty"><Pic id="notes" later /><span><p>Tháng này chưa ghi khoản nào.</p><button type="button" className="wh-cta" onClick={onRecord}><Plus size={17} aria-hidden="true" />Ghi khoản chi</button></span></div> : <>
-      <div className="wh-sums"><p>Đã chi<b data-size={size}>{paid}</b></p><p>Đã thu<b data-size={size}>{earned}</b></p></div>
-      {top.length > 0 && <>
-        <div className="wh-bar" aria-hidden="true">{top.map(c => <i key={c.category} data-tone={CATEGORY_TONES[c.category]} style={{ flexGrow: c.spent }} />)}{rest > 0 && <i data-tone="gray" style={{ flexGrow: rest }} />}</div>
-        <ul className="wh-cats">{top.map(c => <li key={c.category} data-tone={CATEGORY_TONES[c.category]}><Pic id={CATEGORY_PICTURES[c.category]} later /><span>{c.category}<b><Money>{tileMoney(amount(c.spent), c.spent, false, hidden)}</Money></b>{c.limit !== null && c.spent > c.limit && <em>Vượt mức</em>}</span></li>)}</ul>
-      </>}
-      {(ledger.weekLeft !== null || ledger.over > 0 || ledger.unknown > 0) && <ul className="wh-extra">
-        {ledger.weekLeft !== null && <li data-alert={ledger.weekLeft < 0 || undefined}><span>{ledger.weekLeft < 0 ? 'Tuần này đã vượt' : 'Tuần này còn chi được'}</span><b>{amount(Math.abs(ledger.weekLeft))}</b></li>}
-        {ledger.over > 0 && <li data-alert=""><span>{ledger.over} danh mục vượt hạn mức</span></li>}
-        {ledger.unknown > 0 && <li><span>{ledger.unknown} khoản chi thiếu số tiền</span></li>}
-      </ul>}
-    </>}
+    <div className="wh-sums"><p>Đã chi<b data-size={size}>{paid}</b></p><p>Đã thu<b data-size={size}>{earned}</b></p></div>
+    <div className="wh-bar" aria-hidden="true">{top.length ? top.map(c => <i key={c.category} data-tone={CATEGORY_TONES[c.category]} style={{ flexGrow: c.spent }} />) : <i data-tone="none" style={{ flexGrow: 1 }} />}{rest > 0 && <i data-tone="gray" style={{ flexGrow: rest }} />}</div>
+    <ul className="wh-cats">
+      {top.map(c => <li key={c.category} data-tone={CATEGORY_TONES[c.category]}><span className="wh-cat"><Pic id={CATEGORY_PICTURES[c.category]} later /><span>{c.category}<b><Money>{tileMoney(amount(c.spent), c.spent, false, hidden)}</Money></b>{c.limit !== null && c.spent > c.limit && <em>Vượt mức</em>}</span></span></li>)}
+      {idle.map(c => <li key={c} data-tone={CATEGORY_TONES[c]}><button type="button" className="wh-cat" aria-label={`Ghi khoản chi ${c}`} onClick={() => onRecord(c)}><Pic id={CATEGORY_PICTURES[c]} later /><span>{c}<b className="wh-plus"><Plus size={15} aria-hidden="true" />Ghi chi</b></span></button></li>)}
+    </ul>
+    {(ledger.weekLeft !== null || ledger.over > 0 || ledger.unknown > 0) && <ul className="wh-extra">
+      {ledger.weekLeft !== null && <li data-alert={ledger.weekLeft < 0 || undefined}><span>{ledger.weekLeft < 0 ? 'Tuần này đã vượt' : 'Tuần này còn chi được'}</span><b>{amount(Math.abs(ledger.weekLeft))}</b></li>}
+      {ledger.over > 0 && <li data-alert=""><span>{ledger.over} danh mục vượt hạn mức</span></li>}
+      {ledger.unknown > 0 && <li><span>{ledger.unknown} khoản chi thiếu số tiền</span></li>}
+    </ul>}
   </section>;
 }
 
@@ -123,29 +140,29 @@ function Ledger({ ledger, hidden, amount, onOpen, onRecord }: { ledger: HomeLedg
 export function useHomeBook(own: readonly LifeItem[], items: readonly LifeItem[], today: string) {
   return useMemo(() => {
     const info = tetInfo(today);
-    return { recurring: dueSoon(own, today, 7), month: monthSummary(items, monthOf(today), today), week: weeklyBudget(items, today)?.total ?? null,
+    return { recurring: dueSoon(own, today, 7), regular: regularPictures(own), month: monthSummary(items, monthOf(today), today), week: weeklyBudget(items, today)?.total ?? null,
       tet: info?.season ? { name: `${info.name} ${info.lunarYear}`, day: info.day, days: info.days, during: info.during } satisfies HomeTet : null };
   }, [own, items, today]);
 }
-export function WalletHomeCards({ today, hidden, amount, forecast, later, cutoff, outside, due, unknown, tet, ledger, fund, reserved, end, onOpen, onOpenDue, onEditBalance, onAddDue, onRecord }: {
+export function WalletHomeCards({ today, hidden, amount, plan, known, later, cutoff, outside, due, regular, unknown, tet, ledger, fund, reserved, end, onOpen, onOpenDue, onEditBalance, onAddDue, onRecord }: {
   today: string; hidden: boolean; amount: Amount;
-  forecast: Forecast | null; later: { day: string; amount: number } | null; cutoff: string | null; outside: number;
-  due: readonly WalletDue[]; unknown: number; tet: HomeTet | null; ledger: HomeLedger | null;
+  plan: Forecast; known: boolean; later: { day: string; amount: number } | null; cutoff: string | null; outside: number;
+  due: readonly WalletDue[]; regular: readonly PictureId[]; unknown: number; tet: HomeTet | null; ledger: HomeLedger | null;
   fund: { title: string; saved: number; target: number | null; progress: number | null }; reserved: number; end: string | null;
-  onOpen: (tool: Tool) => void; onOpenDue: (row: WalletDue) => void; onEditBalance: () => void; onAddDue: () => void; onRecord: () => void;
+  onOpen: (tool: Tool) => void; onOpenDue: (row: WalletDue) => void; onEditBalance: () => void; onAddDue: AddDue; onRecord: (category: Category) => void;
 }) {
+  const ideas = dueIdeas(new Set([...due.map(row => row.picture), ...regular]), tet !== null);
   return <div className="wh">
     <section className="wh-card wh-week" aria-label="Dự tính 7 ngày">
       <h3 className="wh-tag"><button type="button" onClick={() => onOpen('cash')}>Dự tính 7 ngày<ArrowUpRight size={16} aria-hidden="true" /></button></h3>
       <Pic id="week" className="wh-scene" />
-      {forecast ? <Week forecast={forecast} today={today} hidden={hidden} amount={amount} onAddDue={onAddDue} />
-        : <div className="wh-ask wh-start"><p>Nhập số tiền hiện có để xem 7 ngày tới còn bao nhiêu.</p><button type="button" className="wh-cta" onClick={onEditBalance}><Plus size={17} aria-hidden="true" />Nhập số tiền</button></div>}
+      <Week plan={plan} known={known} today={today} hidden={hidden} amount={amount} onEditBalance={onEditBalance} onAddDue={onAddDue} />
       {later && <button type="button" className="wh-note" onClick={() => onOpen('cash')}>Sau đó thiếu {amount(later.amount)} vào {dayMonth(later.day)}<ChevronRight size={17} aria-hidden="true" /></button>}
       {cutoff && <p className="wh-small">Chỉ tính tới hết kỳ, ngày {dayMonth(cutoff)}.</p>}
       {outside > 0 && <p className="wh-small">Chưa tính {outside} khoản hóa đơn, định kỳ, nợ.</p>}
     </section>
 
-    <Due due={due} unknown={unknown} hidden={hidden} amount={amount} onOpen={onOpen} onOpenDue={onOpenDue} onAddDue={onAddDue} />
+    <Due due={due} ideas={ideas} unknown={unknown} hidden={hidden} amount={amount} onOpen={onOpen} onOpenDue={onOpenDue} onAddDue={onAddDue} />
 
     {tet && <section className="wh-card wh-tet" aria-label={`Tết ${tet.name}`}>
       <h3 className="wh-title"><button type="button" className="wh-cover" onClick={() => onOpen('tet')}>Tết {tet.name}</button></h3>

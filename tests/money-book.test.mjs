@@ -91,7 +91,8 @@ test('tìm trong Ví thấy cả khoản ở Sổ chi tiêu, gõ không dấu, m
 
 test('mọi nút Ghi chi, Ghi thu của Ví mở cùng một biểu mẫu khoản đã chi; Dòng tiền nói rõ là khoản sắp chi', () => {
   const wallet = src('components/wallet-workspace.tsx'), finance = src('components/finance-workspace.tsx'), ledger = src('components/ledger-workspace.tsx'), entry = src('components/ledger-entry.tsx');
-  assert.match(wallet, /const record=\(kind:LedgerEntry\['kind'\]\)=>\{setPanel\(null\);setEntry\(newEntry\(kind,today\)\);\};/);
+  // Ô danh mục ở Sổ chi tiêu mở cùng biểu mẫu ấy, chỉ chọn sẵn danh mục.
+  assert.match(wallet, /const record=\(kind:LedgerEntry\['kind'\],start\?:Partial<Pick<LedgerEntry,'category'>>\)=>\{setPanel\(null\);setEntry\(\{\.\.\.newEntry\(kind,today\),\.\.\.start\}\);\};/);
   assert.match(wallet, /onExpense=\{\(\)=>record\('expense'\)\} onIncome=\{\(\)=>record\('income'\)\}/);
   assert.match(wallet, /add=\{\{label:'Ghi chi',onClick:\(\)=>record\('expense'\)\}\}/);
   assert.match(wallet, /\{id:'ledger',label:'Thu chi',icon:NotebookPen\}/);
