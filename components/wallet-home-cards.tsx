@@ -27,16 +27,12 @@ const Money = ({ children }: { children: string }) => children.endsWith('₫') ?
 /** Số dài thì chữ nhỏ lại để vẫn trọn một dòng (187.500.000 ₫ là 13 ký tự). */
 const sized = (text: string, m = 13, s = 15) => text.length >= s ? 's' : text.length >= m ? 'm' : undefined;
 const signed = (n: number) => n < 0 ? '−' : n > 0 ? '+' : '';
-/** Nhãn dán hình tấm vé, cùng nét cắt với nhãn ở trang Hôm nay và Mặc gì; ở đây ghi hạn hoặc số việc đã xong. Mọi nhãn cao bằng nhau,
-    chữ dài hoặc có chữ M thì vé dài thêm để chữ không chạm nét cắt hai bên. */
-const ticketWidth = (lines: readonly string[]) => Math.max(...lines.map(line => line.length > 7 ? 168 : /m/i.test(line) ? 156 : 144));
-function Ticket({ lines, tone = 'soon', width: w = ticketWidth(lines) }: { lines: readonly [string, string]; tone?: DueTone; width?: number }) {
-  const path = `M19 18H${w - 19}Q${w - 11} 18 ${w - 11} 26V43C${w - 30} 43 ${w - 30} 69 ${w - 11} 69V86Q${w - 11} 94 ${w - 19} 94H19Q11 94 11 86V69C30 69 30 43 11 43V26Q11 18 19 18Z`;
-  return <span className="wh-ticket" data-tone={tone} style={{ aspectRatio: `${w} / 112` }}>
-    <svg viewBox={`0 0 ${w} 112`} fill="none" aria-hidden="true" focusable="false"><path d={path} fill="currentColor" stroke="#fff" strokeWidth="7" strokeLinejoin="round" /><path d={path} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2" /></svg>
-    <span><b>{lines[0]}</b> <b>{lines[1]}</b></span>
-  </span>;
-}
+/** Nhãn dán hình tấm vé, cùng nét cắt với nhãn ở trang Hôm nay và Mặc gì; ở đây ghi hạn hoặc số việc đã xong. */
+const TICKET = 'M19 18H125Q133 18 133 26V43C114 43 114 69 133 69V86Q133 94 125 94H19Q11 94 11 86V69C30 69 30 43 11 43V26Q11 18 19 18Z';
+const Ticket = ({ lines, tone = 'soon' }: { lines: readonly [string, string]; tone?: DueTone }) => <span className="wh-ticket" data-tone={tone} data-wide={tone === 'today' || lines[0].length > 7 || lines[1].length > 6 || undefined}>
+  <svg viewBox="0 0 144 112" fill="none" aria-hidden="true" focusable="false"><path d={TICKET} fill="currentColor" stroke="#fff" strokeWidth="7" strokeLinejoin="round" /><path d={TICKET} stroke="#202227" strokeOpacity=".35" strokeWidth="1.2" /></svg>
+  <span><b>{lines[0]}</b> <b>{lines[1]}</b></span>
+</span>;
 /** Đầu thẻ: cả thẻ là vùng chạm của nút tên thẻ (xem .wh-cover trong CSS). */
 const Head = ({ onOpen, children }: { onOpen: () => void; children: ReactNode }) => <h3 className="wh-title"><button type="button" className="wh-cover" onClick={onOpen}>{children}<ChevronRight size={19} aria-hidden="true" /></button></h3>;
 
@@ -80,8 +76,7 @@ function Due({ due, unknown, hidden, amount, onOpen, onOpenDue, onAddDue }: { du
     <div className="wh-head"><h3 className="wh-title" id="wh-due">Sắp đến hạn</h3>{due.length > SHOWN && <button type="button" className="wh-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Thu gọn' : `Xem cả ${due.length} khoản`}<ChevronDown size={17} aria-hidden="true" /></button>}</div>
     {rows.length ? <ul className="wh-tickets">{rows.map(row => <li key={row.key}><button type="button" data-tone={row.tone === 'late' ? 'late' : row.income ? 'mint' : DUE_TONES[tone++ % DUE_TONES.length]} onClick={() => onOpenDue(row)}
         aria-label={`${row.title}, ${row.label}, ${row.amount === null ? 'chưa có số tiền' : `${row.income ? 'thu ' : ''}${amount(row.amount)}`}`}>
-        <Ticket lines={row.ticket} tone={row.tone} />
-        <Pic id={row.picture} />
+        <span className="wh-art"><Pic id={row.picture} /><Ticket lines={row.ticket} tone={row.tone} /></span>
         <span className="wh-name">{tidy(row.title)}</span>
         {row.amount === null ? <span className="wh-fill">Nhập số tiền</span> : <strong>{row.income && '+'}<Money>{tileMoney(amount(row.amount), row.amount, row.income, hidden)}</Money></strong>}
       </button></li>)}</ul>
@@ -149,7 +144,7 @@ export function WalletHomeCards({ today, hidden, amount, forecast, later, cutoff
       <strong>{tet.during ? `Mùng ${1 - tet.days}` : `${tet.days} ngày nữa`}</strong>
       <p>{tet.during ? 'Chúc mừng năm mới' : `Mùng 1 là ${weekdayName(tet.day)}, ${dayMonth(tet.day)}`}</p>
       {tetWork && <p className="wh-done">{tetWork.join(' ')}</p>}
-      <span className="wh-gift"><Pic id="tet" later />{tetWork && <Ticket lines={tetWork} width={156} />}</span>
+      <span className="wh-gift"><Pic id="tet" later />{tetWork && <Ticket lines={tetWork} />}</span>
     </section>}
 
     {ledger && <Ledger ledger={ledger} hidden={hidden} amount={amount} onOpen={onOpen} onRecord={onRecord} />}
