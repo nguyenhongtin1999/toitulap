@@ -23,7 +23,7 @@ html:is([data-launch~=dark],[data-theme=dark]:not([data-launch])) .launch { --la
 
 /* Tên app */
 .launch-name { position:absolute; top:50%; top:min(50%,50dvh); left:50%; transform:translate(-50%,-50%); transition:transform .46s .14s cubic-bezier(.3,.7,.3,1); }
-.launch[data-stuck] .launch-name { transform:translate(-50%,calc(-50% - 13vh)); transition-delay:0s; }
+:is(html[data-launch-held] .launch,.launch[data-stuck]) .launch-name { transform:translate(-50%,calc(-50% - 13vh)); transition-delay:0s; }
 .launch-across,.launch-up,.launch-beat { position:absolute; inset:0; }
 .launch-up { transform-origin:0 0; }
 .launch[data-phase=leave] :is(.launch-across,.launch-up) { will-change:transform; }

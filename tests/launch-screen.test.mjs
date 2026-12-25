@@ -105,11 +105,12 @@ test('chữ trong bảng báo đủ rõ ở cả sáng lẫn tối, nút đủ l
 });
 
 /** Trang giả đủ để chạy trình tự vào app: có logo ở đầu trang, có bộ chuyển động ghi lại những gì được gọi. */
-async function stage(t, { calm = false, covered = false, signIn = false, broken = false } = {}) {
+async function stage(t, { calm = false, covered = false, signIn = false, broken = false, elapsed = 0, guard } = {}) {
   const { window, document } = parseHTML(`<html data-theme="light" data-launch="light${calm ? ' calm' : ''}"><head><meta id="launch-tint"></head><body><div class="app-utility-wordmark"><span class="app-utility-logo app-utility-logo-light"><img src="/logo.webp"></span></div><div class="cover"></div><svg class="auth-logo"><path></path></svg><main id="root"></main></body></html>`);
+  if (guard) window.__ttlLaunchWake = guard;
   const played = [], logo = document.querySelector('img'), wordmark = document.querySelector('.app-utility-wordmark'), box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
   logo.complete = true; logo.naturalWidth = broken ? 0 : 1080; logo.getBoundingClientRect = () => box(18, 15, 80, 26.67); document.querySelector('.auth-logo').getBoundingClientRect = () => signIn ? box(167, 52, 80, 19.9) : box(0, 0, 0, 0); document.elementsFromPoint = () => [signIn ? document.querySelector('.auth-logo path') : covered ? document.querySelector('.cover') : wordmark];
-  Object.assign(window.HTMLElement.prototype, { getAnimations: () => [{ currentTime: 0 }], animate(frames, options) { played.push([this.getAttribute('class') ?? '', frames, options]); } });
+  Object.assign(window.HTMLElement.prototype, { getAnimations: () => [{ currentTime: elapsed }], animate(frames, options) { played.push([this.getAttribute('class') ?? '', frames, options]); } });
   Object.defineProperty(window.SVGElement?.prototype ?? window.HTMLElement.prototype, 'animate', { configurable: true, value(frames, options) { played.push([this.getAttribute('class') ?? '', frames, options]); } });
   window.HTMLElement.prototype.getBoundingClientRect = () => box(61, 412, 292, 72.6);
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -164,6 +165,11 @@ test('mạng chậm và mất mạng: có lời báo, nối lại được, luô
   await show({ waiting: true, error: 'Máy chủ tài khoản đang bận.' }); assert.equal(document.querySelector('.launch').dataset.stuck, 'error'); assert.equal(panel().getAttribute('role'), 'alert'); assert.match(panel().textContent, /Chưa kết nối được.*Máy chủ tài khoản đang bận\./);
   await act(async () => button('Kết nối lại').click()); assert.deepEqual(calls, ['xem thử', 'nối lại']);
   await show({ waiting: false }); assert.equal(panel().dataset.closing, 'true'); assert.match(panel().textContent, /Máy chủ tài khoản đang bận\./, 'bảng giữ nguyên chữ trong lúc lùi xuống'); await wait(300); assert.equal(phase(), 'show'); await wait(1100); assert.equal(phase(), 'leave');
+});
+
+test('bảng của đoạn canh (lib/launch-guard.ts) đang lùi xuống: chờ xong mới rút màn hình khởi động', async t => {
+  let woken = 0; const { show, wait, phase } = await stage(t, { elapsed: 9600, guard: () => { woken++; return true; } });
+  await show({ waiting: true }); assert.equal(woken, 1, 'báo cho đoạn canh biết app đã chạy'); await show({ waiting: false }); await wait(360); assert.equal(phase(), 'show'); await wait(260); assert.equal(phase(), 'leave');
 });
 
 test('trang không có màn hình khởi động thì trả màu thanh trạng thái về ngay; mọi bản đều nạp kiểu dáng', () => {

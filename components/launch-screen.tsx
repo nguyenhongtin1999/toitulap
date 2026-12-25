@@ -3,7 +3,7 @@
  * ba lớp màu rút lên theo sóng để lộ app, còn tên app bay về đúng chỗ của logo ở đầu trang.
  * Phần mở đầu và lúc chờ chạy hoàn toàn bằng CSS nên hiện và chuyển động ngay khi trang vừa về, chưa cần chờ mã của app. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { announceAppShown, endLaunchTint } from '../lib/launch-theme';
+import { announceAppShown, endLaunchTint, wakeLaunchGuard } from '../lib/launch-theme';
 import { WORDMARK } from './brand-wordmark';
 
 /** Tên app rộng 292 điểm trên mọi máy (máy nhỏ nhất còn chừa 14 điểm mỗi bên). */
@@ -74,12 +74,15 @@ export function LaunchScreen({ waiting, error, onRetry, onGuest }: { waiting: bo
   const [phase, setPhase] = useState<'show' | 'leave' | 'gone'>('show'), [round, setRound] = useState(0), [slow, setSlow] = useState(false), [retrying, setRetrying] = useState(false);
   // Bảng báo mạng chậm hoặc lỗi. Hết lỗi thì bảng giữ nguyên chữ và lùi xuống, chứ không biến mất đột ngột.
   const [help, setHelp] = useState<{ error: string; closing: boolean } | null>(null);
-  const shell = useRef<HTMLDivElement>(null);
+  const shell = useRef<HTMLDivElement>(null), clear = useRef(0);
   if (waiting && phase !== 'show') { setPhase('show'); setRound(round + 1); setSlow(false); setHelp(null); }
   const stuck = waiting && !!(error || slow);
   if (stuck && (help?.error !== error || help.closing)) setHelp({ error, closing: false });
   if (!stuck && help && !help.closing) setHelp({ ...help, closing: true });
   const helped = !!help;
+
+  // Mã của app đã chạy nên phần canh lúc mở app nghỉ. Bảng báo của nó còn đang lùi xuống thì chờ xong rồi mới đi tiếp.
+  useEffect(() => { if (wakeLaunchGuard()) clear.current = performance.now() + CLOSE; }, []);
 
   useEffect(() => {
     if (!waiting) return;
@@ -90,7 +93,7 @@ export function LaunchScreen({ waiting, error, onRetry, onGuest }: { waiting: bo
   useEffect(() => {
     if (waiting || phase !== 'show') return;
     const least = round ? AGAIN : SHOW, shown = wantsCalm() ? least : Math.max(0, ...(shell.current?.getAnimations?.({ subtree: true }) ?? []).map(motion => Number(motion.currentTime) || 0));
-    let frame = 0; const timer = setTimeout(() => { frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPhase('leave')); }); }, Math.max(helped ? CLOSE : 60, least - shown));
+    let frame = 0; const timer = setTimeout(() => { frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPhase('leave')); }); }, Math.max(helped ? CLOSE : 60, least - shown, clear.current - performance.now()));
     return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
   }, [waiting, phase, round, helped]);
 

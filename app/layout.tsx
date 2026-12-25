@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { AppViewportGuard } from "../components/app-viewport-guard";
 import { launchImages } from "../lib/launch-theme";
+import { LAUNCH_GUARD } from "../lib/launch-guard";
 import "./fonts.css";
 import "./globals.css";
 import "./accounts.css";
@@ -134,17 +135,19 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     title: "Tôi Tự Lập",
     description: "Hãy dành năng lượng cho những điều thật sự quan trọng. Việc nhỏ, cứ để Cò Vàng lo.",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Tôi Tự Lập và mascot Cò Vàng" }],
+    // Zalo, Messenger nhớ ảnh theo địa chỉ: đổi ảnh thì tăng số v ở đây và trong web-pages/index.html.
+    images: [{ url: "/og.jpg?v=2", width: 1200, height: 630, alt: "Tôi Tự Lập và mascot Cò Vàng" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Tôi Tự Lập",
     description: "Việc nhỏ, cứ để Cò Vàng lo.",
-    images: ["/og.jpg"],
+    images: ["/og.jpg?v=2"],
   },
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -174,6 +177,7 @@ export default function RootLayout({
             __html: `try{var m=localStorage.getItem("ttl-device-appearance")||localStorage.getItem("ttl-os-appearance")||"light";var d=m==="dark"||((m==="auto"||m==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";document.documentElement.dataset.reduceMotion=localStorage.getItem("ttl-device-reduce-motion")||localStorage.getItem("ttl-os-reduce-motion")||"false";document.documentElement.dataset.textSize=localStorage.getItem("ttl-device-text-size")||"default";document.documentElement.dataset.launch=(d?"dark":"light")+(document.documentElement.dataset.reduceMotion==="true"?" calm":"");var t=document.createElement("meta");t.id="launch-tint";t.name="theme-color";t.content=d?"#0D1329":"#FFC71A";document.head.prepend(t)}catch(e){}`,
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: LAUNCH_GUARD }} />
       </head>
       <body
         className="antialiased"
