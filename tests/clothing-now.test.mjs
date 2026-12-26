@@ -95,3 +95,12 @@ test('thao tác thật trên trang: đổi món, mặc hôm nay, dán bảng, h�
   const result=await promisify(execFile)(process.execPath,['--enable-source-maps',outfile],{cwd:new URL('../',import.meta.url),timeout:30000,maxBuffer:2*1024*1024});console.log(result.stdout.trim());
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('câu Đi đâu gọn, ô chọn mở bảng nhỏ của app thay bảng chọn của máy',()=>{
+ const css=text('app/clothing-now.css'),pick=text('components/clothing-pick.tsx');
+ // Cỡ chữ của câu không vượt quá 20px; viên màu thấp hơn nhưng vùng chạm vẫn đủ 44px.
+ const size=css.match(/\.cl \.cl-say>h2 \{[^}]*font-size:clamp\((\d+)px,[^;]*,(\d+)px\);line-height:(\d+)px/);assert.ok(size);assert.ok(Number(size[2])<=20&&Number(size[1])>=18);assert.ok(Number(size[3])>=44);
+ assert.match(css,/\.cl \.cl-blank \{[^}]*min-height:44px/);assert.match(css,/\.cl \.cl-pick \[role=option\] \{[^}]*min-height:44px/);
+ for(const file of ['clothing-ask','clothing-now','clothing-week','clothing-rail','clothing-workspace','clothing-pick'])assert.doesNotMatch(text('components/'+file+'.tsx'),/<select/,file+' không mở bảng chọn của máy');
+ assert.match(pick,/role="dialog" aria-modal="true"/);assert.match(pick,/useSystemBack\(panel,onClose\)/);assert.match(pick,/aria-label="Đóng bảng chọn"/);
+});

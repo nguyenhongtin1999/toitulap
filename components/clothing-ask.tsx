@@ -1,29 +1,24 @@
 'use client';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {Bookmark,Check,ChevronDown,ChevronRight,Shirt,SlidersHorizontal} from 'lucide-react';
-import {CLOTHING_OCCASIONS,type ClothingPalette,type ClothingWearer,type ClothingLook,type ClothingOccasion,type ClothingPiece,type ClothingSelection} from '../content/clothing-catalog';
+import {Bookmark,Check,ChevronRight,Shirt,SlidersHorizontal} from 'lucide-react';
+import {type ClothingPalette,type ClothingWearer,type ClothingLook,type ClothingOccasion,type ClothingPiece,type ClothingSelection} from '../content/clothing-catalog';
 import type {ClothingBoard,ClothingWeather} from '../lib/clothing-types';
-import {CLOTHING_WEATHER} from '../lib/clothing-records.mjs';
 import {clothingOccasionMinute} from '../lib/clothing-day-station.mjs';
 import {clothingToneBands} from '../lib/clothing-fit.mjs';
 import {GarmentPhoto,OutfitFit,outfitTitle} from './clothing-fit';
 import type {ClothingWardrobe} from './clothing-now';
+import {ClothingPick,occasionChoices,weatherChoices,type ClothingChoice} from './clothing-pick';
 
 export type ClothingAnswer={look:ClothingLook;reason:string;available:number;total:number;laundry:string[]};
 const SKY:Record<ClothingWeather,string>={'Chưa chọn':'chưa rõ thời tiết','Nóng':'trời nóng','Có thể mưa':'trời có thể mưa','Phòng máy lạnh':'ngồi phòng máy lạnh','Se lạnh':'trời se lạnh'};
 const TONES=['sky','sun','pink','lime','lilac','peach'] as const;
 
-/** Chỗ trống trong câu: nhìn là một viên màu, chạm vào mở đúng bảng chọn của máy. */
-function Blank({value,label,options,say,tone,onChange}:{value:string;label:string;options:readonly string[];say:(value:string)=>string;tone:string;onChange:(value:string)=>void}){
- return <span className="cl-blank" data-tone={tone}><span aria-hidden="true">{say(value)}<ChevronDown size={20} strokeWidth={2.6}/></span><select aria-label={label} value={value} onChange={event=>onChange(event.target.value)}>{options.map(option=><option key={option} value={option}>{say(option).replace(/^./,letter=>letter.toUpperCase())}</option>)}</select></span>;
-}
-
 /** Câu có ba chỗ trống: đi đâu, trời thế nào, thích kiểu gì. Đầu trang chính và trang Đi đâu dùng chung một câu này. */
-export function ClothingSentence({occasion,weather,style,styles,onOccasion,onWeather,onStyle}:{occasion:ClothingOccasion;weather:ClothingWeather;style:string;styles:string[];onOccasion:(value:ClothingOccasion)=>void;onWeather:(value:ClothingWeather)=>void;onStyle:(value:string)=>void}){
- return <section className="cl-stage cl-say" data-wide={weather==='Phòng máy lạnh'||undefined} aria-label="Đi đâu"><h2>Hôm nay <span className="cl-hold"><Blank value={occasion} label="Chọn dịp mặc" options={CLOTHING_OCCASIONS.map(item=>item.id)} say={value=>value.toLowerCase()} tone="sun" onChange={value=>onOccasion(value as ClothingOccasion)}/>,</span> <span className="cl-hold"><Blank value={weather} label="Chọn điều kiện nơi đến" options={CLOTHING_WEATHER} say={value=>SKY[value as ClothingWeather]} tone="peach" onChange={value=>onWeather(value as ClothingWeather)}/>,</span> thích mặc kiểu <Blank value={style} label="Chọn gu" options={['Tất cả',...styles]} say={value=>value==='Tất cả'?'nào cũng được':value.toLowerCase()} tone="sky" onChange={onStyle}/></h2><p>Thời tiết do bạn chọn, không phải dự báo.</p></section>;
+export function ClothingSentence({occasion,weather,style,styles,onOccasion,onWeather,onStyle}:{occasion:ClothingOccasion;weather:ClothingWeather;style:string;styles:ClothingChoice[];onOccasion:(value:ClothingOccasion)=>void;onWeather:(value:ClothingWeather)=>void;onStyle:(value:string)=>void}){
+ return <section className="cl-stage cl-say" data-long={SKY[weather].length>12||undefined} aria-label="Đi đâu"><h2>Hôm nay <span className="cl-hold"><ClothingPick label="Chọn dịp mặc" value={occasion} choices={occasionChoices()} say={occasion.toLowerCase()} tone="sun" onChange={value=>onOccasion(value as ClothingOccasion)}/>,</span> <span className="cl-hold"><ClothingPick label="Chọn điều kiện nơi đến" value={weather} choices={weatherChoices()} say={SKY[weather]} tone="peach" onChange={value=>onWeather(value as ClothingWeather)}/>,</span> <span className="cl-phrase">thích mặc kiểu <ClothingPick label="Chọn gu" value={style} choices={styles} say={style==='Tất cả'?'nào cũng được':style.toLowerCase()} tone="sky" onChange={onStyle}/></span></h2><p>Thời tiết do bạn chọn, không phải dự báo.</p></section>;
 }
 
-export function ClothingAsk({occasion,weather,style,styles,exact,near,boards,catalog,wardrobe,pins,items,checked,isWorn,onOccasion,onWeather,onStyle,onOpen,onWear,onTune,onPin,onBoard,onCheck,onPrepare,onGuide}:{occasion:ClothingOccasion;weather:ClothingWeather;style:string;styles:string[];exact:ClothingAnswer[];near:ClothingAnswer[];boards:ClothingBoard[];catalog:ClothingPiece[];wardrobe:ClothingWardrobe;pins:string[];items:string[];checked:string[];isWorn:(selection:ClothingSelection)=>boolean;
+export function ClothingAsk({occasion,weather,style,styles,exact,near,boards,catalog,wardrobe,pins,items,checked,isWorn,onOccasion,onWeather,onStyle,onOpen,onWear,onTune,onPin,onBoard,onCheck,onPrepare,onGuide}:{occasion:ClothingOccasion;weather:ClothingWeather;style:string;styles:ClothingChoice[];exact:ClothingAnswer[];near:ClothingAnswer[];boards:ClothingBoard[];catalog:ClothingPiece[];wardrobe:ClothingWardrobe;pins:string[];items:string[];checked:string[];isWorn:(selection:ClothingSelection)=>boolean;
  onOccasion:(value:ClothingOccasion)=>void;onWeather:(value:ClothingWeather)=>void;onStyle:(value:string)=>void;onOpen:(look:ClothingLook)=>void;onWear:(title:string,selection:ClothingSelection)=>void;onTune:(title:string,selection:ClothingSelection)=>void;onPin:(id:string)=>void;onBoard:(board:ClothingBoard)=>void;onCheck:(item:string)=>void;onPrepare:()=>void;onGuide:(id:string)=>void}){
  const rail=useRef<HTMLDivElement>(null),[at,setAt]=useState(0),index=Math.min(at,Math.max(0,exact.length-1)),answer=exact[index],minute=clothingOccasionMinute(occasion),saved=boards.filter(board=>board.occasion===occasion),worn=!!answer&&isWorn(answer.look.selection);
  const measure=()=>{const box=rail.current;if(!box)return;const first=box.children[0] as HTMLElement|undefined,second=box.children[1] as HTMLElement|undefined;if(!first)return;const step=second?second.offsetLeft-first.offsetLeft:first.offsetWidth;setAt(Math.max(0,Math.min(exact.length-1,Math.round(box.scrollLeft/step))));};

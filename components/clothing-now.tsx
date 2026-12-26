@@ -1,16 +1,16 @@
 'use client';
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
-import {ArrowLeftRight,BookOpen,Bookmark,Briefcase,Camera,Check,ChevronRight,ClipboardCheck,Coffee,Columns2,GraduationCap,Heart,Palette,PartyPopper,Repeat2,Shuffle,SlidersHorizontal,TrainFront,TreePalm,Undo2,WashingMachine,type LucideIcon} from 'lucide-react';
+import {ArrowLeftRight,BookOpen,Bookmark,Camera,Check,ChevronRight,ClipboardCheck,Columns2,Heart,Palette,Repeat2,Shuffle,SlidersHorizontal,Undo2,WashingMachine,type LucideIcon} from 'lucide-react';
 import {CLOTHING_OCCASIONS,type ClothingLook,type ClothingOccasion,type ClothingPiece,type ClothingSelection,type ClothingSlot,type ClothingWearer} from '../content/clothing-catalog';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {sameClothingSelection} from '../lib/clothing-remix.mjs';
 import {CLOTHING_WEAR,fitLayout,isVest,swapClothingPiece} from '../lib/clothing-fit.mjs';
 import {wearerSwap} from '../lib/clothing-wearer.mjs';
 import {GarmentPhoto,GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
+import {OCCASION_ICONS} from './clothing-pick';
 
 export type ClothingWardrobe=Record<string,'ready'|'laundry'>;
 const TONES=['sky','pink','lime'] as const;
-const OCCASION_ICONS:Record<ClothingOccasion,LucideIcon>={'Đi học':GraduationCap,'Đi làm':Briefcase,'Đi chơi':TreePalm,'Hẹn gặp':Coffee,'Dự tiệc':PartyPopper,'Di chuyển':TrainFront};
 
 /** Lựa chọn cho một phần: món sẵn sàng trong tủ đứng trước, món đang giặt đứng cuối. */
 export function clothingChoices(slot:ClothingSlot,catalog:ClothingPiece[],wardrobe:ClothingWardrobe,current:string){

@@ -1,16 +1,17 @@
 'use client';
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
-import {Check,ChevronDown,ChevronRight,MapPin,Pencil,Plus,Search,Shuffle,Tags,Trash2,WashingMachine} from 'lucide-react';
+import {Check,ChevronRight,MapPin,Pencil,Plus,Search,Shuffle,Tags,Trash2,WashingMachine} from 'lucide-react';
 import {CLOTHING_SLOTS,type ClothingLook,type ClothingPiece,type ClothingSelection,type ClothingSlot,type ClothingWearer} from '../content/clothing-catalog';
 import type {ClothingBoard} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {goesWithClothing} from '../lib/clothing-fit.mjs';
 import {wearerSlot} from '../lib/clothing-wearer.mjs';
 import {GarmentPhoto,GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
+import {ClothingPick} from './clothing-pick';
 import type {ClothingWardrobe} from './clothing-now';
 import type {ClothingGarmentState} from './clothing-sections';
 
-const FILTERS=[['Tất cả','Tất cả món'],['Sẵn sàng','Món sẵn sàng'],['Đang giặt','Món đang giặt'],['Chưa ghi','Món chưa ghi']] as const;
+const FILTERS=[{id:'Tất cả',title:'Tất cả món'},{id:'Sẵn sàng',title:'Món sẵn sàng'},{id:'Đang giặt',title:'Món đang giặt'},{id:'Chưa ghi',title:'Món chưa ghi'}];
 const TONES=['sun','pink','sky','lime'] as const;
 const useMeasure=typeof window==='undefined'?useEffect:useLayoutEffect;
 
@@ -38,7 +39,7 @@ export function ClothingRail({who,slot,filter,pieces,catalog,wardrobe,looks,boar
    {(personal||label||state!=='unrecorded')&&<div className="cl-links">{personal&&<button type="button" onClick={()=>onEdit(piece)}><Pencil size={16} strokeWidth={2.1}/>Sửa món</button>}{label&&<button type="button" onClick={()=>onDetail(piece.id)}><Tags size={16} strokeWidth={2.1}/>{label}</button>}{!personal&&state!=='unrecorded'&&<button type="button" onClick={()=>onState(piece.id,'unrecorded')}>Bỏ ghi món này</button>}{personal&&<button type="button" aria-label={'Bỏ món '+piece.name} onClick={()=>onRemove(piece)}><Trash2 size={16} strokeWidth={2.1}/>Bỏ</button>}</div>}</>}
    {piece&&pairs.length>0&&<><div className="cl-line"><h2>Hợp với</h2></div><div className="cl-pairs">{pairs.map((other,index)=><button type="button" key={other.id} aria-label={'Phối '+piece.name.toLowerCase()+' với '+other.name.toLowerCase()} onClick={()=>onPair(piece,other)}><span className="cl-tile" data-tone={TONES[index]}><GarmentTile piece={other}/></span>{other.name}</button>)}</div></>}
    {piece&&(inBoards.length+inLooks.length)>0&&<><div className="cl-line"><h2>Bộ đang có món này</h2></div><div className="cl-shelf">{inBoards.map((board,index)=><button type="button" key={board.id} data-tone={TONES[index%4]} aria-label={'Mở bản phối '+board.name} onClick={()=>onBoard(board)}><OutfitFit selection={board.selection} catalog={catalog} bag={false}/><strong>{outfitTitle(board.name)}</strong></button>)}{inLooks.map((look,index)=><button type="button" key={look.id} data-tone={TONES[(index+inBoards.length)%4]} aria-label={'Xem outfit '+look.title} onClick={()=>onLook(look)}><OutfitFit selection={look.selection} catalog={catalog} bag={false} label={look.alt}/><strong>{outfitTitle(look.title)}</strong></button>)}<button type="button" className="is-new" onClick={()=>onUse(piece)}><Plus size={24} strokeWidth={2.2}/><strong>Phối bộ mới</strong></button></div></>}
-   <section className="cl-sum"><div><h3>{ready+wash?'Tủ của bạn':'Tủ còn trống'}</h3><p>{ready+wash?[ready+' món sẵn sàng',wash?wash+' món đang giặt':'','ghép được '+combos+' bộ'].filter(Boolean).join(', ')+'. ':'Đánh dấu “Tôi có món này” ở món giống đồ của bạn, hoặc chụp món thật. '}Đồ bạn tự thêm: {own} trên 16 món.</p></div>{ready+wash>0&&<div className="cl-sum-line"><span className="cl-blank is-small" data-tone="soft"><span aria-hidden="true">{FILTERS.find(([id])=>id===filter)?.[1]||'Tất cả món'}<ChevronDown size={17} strokeWidth={2.4}/></span><select aria-label="Trạng thái món muốn xem" value={filter} onChange={event=>filterBy(event.target.value)}>{FILTERS.map(([id,text])=><option key={id} value={id}>{text}</option>)}</select></span><button type="button" className="cl-pill" onClick={onAdd}><Plus size={18} strokeWidth={2.4}/>Thêm món</button></div>}<button type="button" className="cl-button is-ink" onClick={ready?onMix:onAdd}>{ready?<><Shuffle size={20} strokeWidth={2.2}/>Phối từ đồ trong tủ</>:<><Plus size={20} strokeWidth={2.4}/>Thêm món của bạn</>}</button><button type="button" className="cl-go" onClick={onLaundry}><WashingMachine size={20} strokeWidth={2.1}/>Mở Giặt đồ<ChevronRight size={19} strokeWidth={2.1}/></button></section>
+   <section className="cl-sum"><div><h3>{ready+wash?'Tủ của bạn':'Tủ còn trống'}</h3><p>{ready+wash?[ready+' món sẵn sàng',wash?wash+' món đang giặt':'','ghép được '+combos+' bộ'].filter(Boolean).join(', ')+'. ':'Đánh dấu “Tôi có món này” ở món giống đồ của bạn, hoặc chụp món thật. '}Đồ bạn tự thêm: {own} trên 16 món.</p></div>{ready+wash>0&&<div className="cl-sum-line"><ClothingPick small label="Trạng thái món muốn xem" value={filter} choices={FILTERS} say={FILTERS.find(item=>item.id===filter)?.title||'Tất cả món'} tone="soft" onChange={filterBy}/><button type="button" className="cl-pill" onClick={onAdd}><Plus size={18} strokeWidth={2.4}/>Thêm món</button></div>}<button type="button" className="cl-button is-ink" onClick={ready?onMix:onAdd}>{ready?<><Shuffle size={20} strokeWidth={2.2}/>Phối từ đồ trong tủ</>:<><Plus size={20} strokeWidth={2.4}/>Thêm món của bạn</>}</button><button type="button" className="cl-go" onClick={onLaundry}><WashingMachine size={20} strokeWidth={2.1}/>Mở Giặt đồ<ChevronRight size={19} strokeWidth={2.1}/></button></section>
    {children}
   </section>
  </div>;

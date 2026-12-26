@@ -35,6 +35,13 @@ Xem kỹ một bộ, so sánh, mặc lại, chuẩn bị, chăm đồ, cẩm nan
 - Đổi bên ở ô cuối trang chính hoặc đầu bảng Chuyển hướng trang. Bộ đã lưu có món của bên kia được cất riêng và báo số lượng trong Đã lưu; không xóa gì. Món người dùng tự thêm luôn hiện ở cả hai bên.
 - Trang chính mở bằng đúng câu của Đi đâu (“Hôm nay hẹn gặp, trời se lạnh, thích mặc kiểu nào cũng được”), dùng chung thành phần `ClothingSentence`; không rút gọn và không thêm tiêu đề. Bộ lớn ngay bên dưới là bộ hợp nhất với câu đó, nút đổi bộ đi qua các bộ còn lại.
 - “Mặc cho buổi nào?” đứng ngay trên ba bộ của buổi đang chọn và luôn cùng một buổi với câu trên đầu trang.
+- Câu trên đầu trang chỉ 18 đến 20px, thường gọn trong hai dòng. Thời tiết chữ dài đứng riêng một dòng để đổi buổi không làm trang nhảy.
+
+## Ô chọn và bảng chọn nhỏ
+
+- Mọi viên có mũi tên trên trang dùng `ClothingPick` (`components/clothing-pick.tsx`), không dùng `<select>` của máy. Biểu mẫu trong bảng từ đáy (thêm món, nơi cất…) vẫn dùng ô chọn của máy.
+- Bảng mở ngay dưới viên vừa chạm, mũi nhọn chỉ vào viên; sát thanh đáy thì bật lên trên. Chọn xong tự đóng; chạm ra ngoài, nút quay lại của máy hay Escape chỉ đóng bảng.
+- Có biểu tượng thì ba ô một hàng (máy hẹp dưới 386px là hai ô), chỉ có chữ thì một cột kèm dấu chọn. Mỗi gu dùng ảnh thật của món nổi nhất trong bộ đầu tiên thuộc gu đó.
 - Bộ có tên nói thẳng một dịp thì ghi `says`. `recommendClothing` đưa bộ đúng dịp lên và lùi bộ mang tên dịp khác xuống.
 
 ## Ảnh
