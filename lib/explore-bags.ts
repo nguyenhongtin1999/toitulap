@@ -12,6 +12,15 @@ export const BAG_ITEMS: readonly BagItem[] = Array.from({ length: Math.max(reads
 export const bagsOf = (kind: BagKind) => BAG_ITEMS.filter(item => item.kind === kind);
 export const bagsAbout = (topic: string) => BAG_ITEMS.filter(item => item.topic === topic);
 
+/** Các màu của túi Hôm nay, cũng là tên ảnh trong public/explore-bags/. Ảnh nào cũng cùng dáng, khít nhau từng điểm, nên đường xé và miệng túi dùng chung số đo. */
+export const BAG_LOOKS = ['today', 'today-yellow', 'today-blue', 'today-pink', 'today-green', 'today-sky', 'today-violet', 'today-lime'] as const;
+export type BagLook = typeof BAG_LOOKS[number];
+/** Màu của túi kế tiếp: ngẫu nhiên, trừ các màu vừa ra ở ba túi gần nhất. */
+export function nextBagLook(recent: readonly BagLook[], random: () => number = Math.random): BagLook {
+  const fresh = BAG_LOOKS.filter(look => !recent.slice(-3).includes(look));
+  return fresh[Math.floor(random() * fresh.length)];
+}
+
 const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
 /** Số thứ tự của ngày theo giờ Việt Nam. */
 export const bagDay = (time = Date.now()) => Math.floor((time + 7 * 3_600_000) / 86_400_000);

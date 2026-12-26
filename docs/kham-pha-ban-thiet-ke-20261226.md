@@ -19,9 +19,17 @@ Vào `/quan-tri/noi-dung`, mục **Trang Khám phá**. **Bấm thử** mở tran
 
 - Túi Hôm nay lấy từ mọi bài viết, video, podcast trong `content/explore-catalog.ts` (`lib/explore-bags.ts`). Mỗi ngày bắt đầu từ một món khác, ra hết các món rồi mới lặp lại. Không lưu gì về người xé, không điểm, không phần thưởng.
 - Xé bằng cách vuốt ngang miệng túi, chạm một cái, hoặc bấm Enter. Kéo dọc trên túi vẫn cuộn trang.
-- Phần đang khoá vẫn theo `lib/launch-locks.ts`: túi Chơi ghi “Chưa mở”, túi Góc cộng đồng ghi “Sắp ra mắt” và không bấm được.
+- Túi đầu tiên màu cam. Mỗi lần bấm **Xé túi khác**, túi Hôm nay đổi ngẫu nhiên sang một màu khác ba túi vừa ra (`BAG_LOOKS`, `nextBagLook`). Ảnh của màu kế tiếp tải ngay khi túi vừa rách, nên bấm là hiện.
+- Phần đang khoá vẫn theo `lib/launch-locks.ts`: túi Chơi ghi “Chưa mở”, túi Góc cộng đồng ghi “Sắp ra mắt”. Hai túi này mở được nhưng bên trong trống, chỉ mời sang ba túi có nội dung; không hỏi máy chủ, không có lối vào bạn bè hay nhóm.
+- Thanh đầu trang (logo, đảo, chuông, nút nhà, tên trang) giữ nền kính chung của app như mọi trang khác. Màu túi chỉ trải từ dưới thanh đó (`--eb-bar`).
 - Màu của từng túi ở đầu `app/explore-bags.css`: `--eb-page`, `--eb-on` cho trang, `--eb-strong`, `--eb-strong-ink` cho đầu bảng, đủ nền sáng và tối. Mọi dòng trong tệp chỉ có tác dụng với bản này.
 - Ảnh túi trong `public/explore-bags/` là hình dựng 3D riêng cho app. Số bài không in lên túi vì đổi theo nội dung thật, nên nằm ở dòng chữ dưới túi.
+
+## Thêm một màu cho túi Hôm nay
+
+1. Dựng ảnh cùng dáng, cùng cỡ 640 × 949 với `today.webp`, đặt tên `today-<màu>.webp`.
+2. Thêm tên đó vào `BAG_LOOKS` (`lib/explore-bags.ts`).
+3. Thêm một dòng `.eb-bag[data-look="today-<màu>"]` trong `app/explore-bags.css`: `--bag-ink` là màu chữ in trên túi, `--bag-in` là lòng túi.
 
 ## Thêm một bản mới
 

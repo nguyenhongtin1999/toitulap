@@ -11,8 +11,8 @@ import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/expl
 import {ExploreEditorialCard,ExploreVideoCard,ExplorePodcastCard} from './explore-content-card';
 import {ExploreEditorialRow} from './explore-topics';
 import {ExploreDoors,ExploreTopicChips} from './explore-doors';
-import {BagCard,BagHome,BagRoom,BagShelf,BagTopics,type BagOnShelf} from './explore-bags';
-import {BAG_ITEMS,bagDay,bagPick,bagsAbout,bagsOf,type BagItem} from '../lib/explore-bags';
+import {BagCard,BagHome,BagRoom,BagShelf,BagTopics,loadBag,type BagOnShelf} from './explore-bags';
+import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsAbout,bagsOf,nextBagLook,type BagItem,type BagLook} from '../lib/explore-bags';
 import {useExploreDesign} from '../lib/explore-design-live';
 import {exploreTopicContent,findExploreTopic} from '../lib/explore-topics';
 import {findExploreContent} from '../lib/explore-content';
@@ -24,7 +24,7 @@ import {MomentDetail} from './profile-space-dialogs';
 import {parseProfilePosts} from '../lib/profile-community';
 import {postPhotos,mediaURL} from '../lib/profile-space';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
-import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL} from '../lib/launch-locks';
+import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL,lockedText} from '../lib/launch-locks';
 
 type FeedFilter='all'|'read'|'community'|'friends'|'videos'|'play'|'podcasts'|'saved';
 type Post={id:string;author_id:string;author_name:string;author_avatar_version?:number;audience:string;topic:string;body:string;created_at:number;likes:number;comments:number;liked:number;saved:number;group_name?:string;photos_json?:string;kind?:string;mood?:string;occurred_on?:string;pinned?:number};
@@ -43,12 +43,16 @@ const ROOMS:Record<Exclude<FeedFilter,'all'>,{tone:string;title:string;note:stri
 };
 /** Phần đang khoá (lib/launch-locks.ts) đưa về đầu Bảng tin, kể cả khi mở từ lối tắt hay câu trả lời cũ. */
 const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='community'||value==='friends')?'all':value;
+/** Bảng tin cần hỏi máy chủ cho một ô. Ô đang khoá thì không hỏi gì thêm. */
+const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
 /** Trang Khám phá. Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
 export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}:{active:boolean;ready:boolean;onOpen:(id:string)=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
- const [filter,setFilter]=useState<FeedFilter>('all'),[posts,setPosts]=useState<Post[]>([]),[profile,setProfile]=useState<Profile|null>(null),[saved,setSaved]=useState<string[]>([]),[next,setNext]=useState<string|null>(null);
+ // Chỉ bản “Túi mù” mở được túi Góc cộng đồng khi còn khoá (bên trong trống như túi Chơi); bản “Năm cánh cửa” thì về đầu Bảng tin.
+ const bags=useExploreDesign()==='tui-mu',[picked,setFilter]=useState<FeedFilter>('all'),filter=bags?picked:openFilter(picked);
+ const [posts,setPosts]=useState<Post[]>([]),[profile,setProfile]=useState<Profile|null>(null),[saved,setSaved]=useState<string[]>([]),[next,setNext]=useState<string|null>(null);
  const [loading,setLoading]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[revision,setRevision]=useState(0);
  const [dialog,setDialog]=useState<'compose'|'friends'|'profile'|null>(null),[afterProfile,setAfterProfile]=useState<'compose'|'friends'>('compose'),[name,setName]=useState(account.session.account?.name||''),[code,setCode]=useState(''),[friends,setFriends]=useState<ExploreFriend[]>([]),[friendsLoading,setFriendsLoading]=useState(false);
  const [entry,setEntry]=useState<string|null>(null),[commentPost,setCommentPost]=useState<Post|null>(null),[comments,setComments]=useState<Comment[]>([]),[commentsLoading,setCommentsLoading]=useState(false),[commentsError,setCommentsError]=useState('');
@@ -60,15 +64,15 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const [focusTopic,setFocusTopic]=useState<string|null>(null),rootRef=useRef<HTMLDivElement>(null),doorRect=useRef<DOMRect|null>(null);
  const consumedLaunch=useRef<number|null>(null);
  const [safety,setSafety]=useState<SafetyTarget|null>(null),terms=useTermsGate(userId);
- // Bản “Túi mù”: túi Hôm nay đang ở lần xé thứ mấy, đã xé chưa, và chỗ đang xem trên trang chính để quay lại đúng chỗ đó.
- const bags=useExploreDesign()==='tui-mu',[bag,setBag]=useState({turn:0,open:false}),[today]=useState(()=>bagDay()),homeTop=useRef(0),shownPlace=useRef('');
- const requestNo=useRef(0),commentNo=useRef(0),currentCommentId=useRef<string|null>(null),profileReady=useRef(false),scope=['community','friends','saved'].includes(filter)?filter:'all';
+ // Bản “Túi mù”: túi Hôm nay đang ở lần xé thứ mấy, đã xé chưa, ba màu túi gần nhất (cuối cùng là màu đang hiện), màu của túi kế tiếp; và chỗ đang xem trên trang chính để quay lại đúng chỗ đó.
+ const [bag,setBag]=useState<{turn:number;open:boolean;looks:BagLook[];next:BagLook}>({turn:0,open:false,looks:[BAG_LOOKS[0]],next:BAG_LOOKS[0]}),[today]=useState(()=>bagDay()),homeTop=useRef(0),shownPlace=useRef('');
+ const requestNo=useRef(0),commentNo=useRef(0),currentCommentId=useRef<string|null>(null),profileReady=useRef(false),scope=scopeOf(filter);
  currentCommentId.current=commentPost?.id||null;
  const api=useCallback((path:string,options:RequestInit={})=>communityRequest(path,userId,options),[userId]);
  const mutate=(path:string,body:unknown,method='POST')=>api(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const reveal=()=>bags?0:requestAnimationFrame(()=>{const el=rootRef.current,scroller=el?.closest('.mini-app-scroll');if(!el||!scroller)return;const top=el.getBoundingClientRect().top-scroller.getBoundingClientRect().top;if(top<0)scroller.scrollTop+=top-8;});
  const leaveHome=()=>{if(filter==='all'&&!focusTopic)homeTop.current=rootRef.current?.closest('.mini-app-scroll')?.scrollTop||0;};
- const choose=(wanted:FeedFilter)=>{const value=openFilter(wanted),nextScope=['community','friends','saved'].includes(value)?value:'all';leaveHome();setFilter(value);setFocusTopic(null);setMessage('');if(nextScope!==scope)setError('');reveal();};
+ const choose=(wanted:FeedFilter)=>{const value=bags&&wanted==='community'?wanted:openFilter(wanted);leaveHome();setFilter(value);setFocusTopic(null);setMessage('');if(scopeOf(value)!==scope)setError('');reveal();};
  const pickTopic=(name:string)=>{leaveHome();if(filter!=='all')setFilter('all');setFocusTopic(name);setMessage('');reveal();};
  useEffect(()=>{
   if(!active||!ready)return;
@@ -109,7 +113,7 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const saveButton=(id:string,label:string)=><button className="ex-icon" disabled={busy} aria-label={`${saved.includes(id)?'Bỏ lưu':'Lưu'} ${label}`} aria-pressed={saved.includes(id)} onClick={()=>toggleSave(id)}><Bookmark size={18} fill={saved.includes(id)?'currentColor':'none'}/></button>;
  const video=EXPLORE_VIDEOS.find(v=>v.id===entry),podcast=EXPLORE_PODCASTS.find(v=>v.id===entry),editorial=EXPLORE_EDITORIAL.find(v=>v.id===entry);
  const topicInfo=filter==='all'?findExploreTopic(focusTopic):null,topicItems=topicInfo?exploreTopicContent(topicInfo.name):null;
- const socialVisible=COMMUNITY_OPEN&&!!topicInfo||['community','friends','saved'].includes(filter),editorialItems=filter==='saved'?EXPLORE_EDITORIAL.filter(e=>saved.includes(e.id)):[];
+ const socialVisible=COMMUNITY_OPEN&&!!topicInfo||scope!=='all',editorialItems=filter==='saved'?EXPLORE_EDITORIAL.filter(e=>saved.includes(e.id)):[];
  const videos=filter==='saved'?EXPLORE_VIDEOS.filter(v=>saved.includes(v.id)):filter==='videos'?EXPLORE_VIDEOS:topicItems?topicItems.videos:[];
  const podcasts=filter==='saved'?EXPLORE_PODCASTS.filter(p=>saved.includes(p.id)):filter==='podcasts'?EXPLORE_PODCASTS:topicItems?topicItems.podcasts:[];
  const shownPosts=topicInfo?posts.filter(p=>p.topic===topicInfo.name):posts,composeAbout=(name=topicInfo?.name)=>{if(name&&!draft)setTopic(name);begin('compose');};
@@ -133,8 +137,13 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const kept=BAG_ITEMS.filter(item=>saved.includes(item.id)),keptCount=kept.length+(COMMUNITY_OPEN?saved.filter(id=>id.startsWith('post:')).length:0);
  const bagItems=topicInfo?bagsAbout(topicInfo.name):filter==='saved'?kept:filter==='read'?bagsOf('read'):filter==='videos'?bagsOf('watch'):filter==='podcasts'?bagsOf('listen'):[];
  const shelf:BagOnShelf[]=[{art:'read',name:'Đọc',note:counts.read,onPick:()=>choose('read')},{art:'watch',name:'Xem',note:counts.videos,onPick:()=>choose('videos')},{art:'listen',name:'Nghe',note:counts.podcasts,onPick:()=>choose('podcasts')},
-  {art:'play',name:'Chơi',note:counts.play,locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',...(COMMUNITY_OPEN?{note:'Kể và đọc',onPick:()=>choose('community')}:{note:LOCKED_LABEL,locked:true})},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
- const bagName=!room?null:topicInfo?room:filter==='community'?{title:'Góc cộng đồng',note:room.note}:filter in counts?{title:'Túi '+room.title,note:counts[filter as keyof typeof counts]}:room;
+  {art:'play',name:'Chơi',note:counts.play,locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',note:COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL,locked:!COMMUNITY_OPEN,onPick:()=>choose('community')},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
+ const bagName=!room?null:topicInfo?room:filter==='community'?{title:'Góc cộng đồng',note:COMMUNITY_OPEN?room.note:LOCKED_LABEL}:filter in counts?{title:'Túi '+room.title,note:counts[filter as keyof typeof counts]}:room;
+ // Túi mở ra còn trống: tên phần đó và chữ báo của nó, lấy từ lib/launch-locks.ts.
+ const empty=filter==='play'?{name:'Chơi',text:'Phần Chơi '+PLAY_LABEL.toLocaleLowerCase('vi-VN')}:filter==='community'&&!COMMUNITY_OPEN?{name:'Góc cộng đồng',text:'Góc cộng đồng '+lockedText}:null;
+ // Túi vừa rách thì chọn luôn màu cho túi sau và tải ảnh trước, để bấm “Xé túi khác” là túi mới hiện ngay.
+ const tearBag=()=>{const next=nextBagLook(bag.looks);void loadBag(next);setBag(now=>({...now,open:true,next}));};
+ const anotherBag=()=>void loadBag(bag.next).then(look=>setBag(now=>now.open?{...now,turn:now.turn+1,open:false,looks:[...now.looks,look].slice(-3)}:now));
  // Vào một túi thì xem từ đầu trang; quay lại thì về đúng chỗ đang chọn dở trên kệ.
  const place=room?room.tone+room.title:'';
  useLayoutEffect(()=>{if(shownPlace.current===place)return;shownPlace.current=place;const scroller=bags&&rootRef.current?.closest('.mini-app-scroll');if(scroller)scroller.scrollTop=place?0:homeTop.current;},[bags,place]);
@@ -157,12 +166,12 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  return <div className={bags?'home-explore eb':'home-explore'} data-room={room?.tone} ref={rootRef} onClickCapture={noteDoor}>
   {bags?<>
    {room&&bagName?<BagRoom tone={room.tone} title={bagName.title} note={bagName.note} onBack={()=>choose('all')} from={takeDoor}/>
-   :<BagHome pick={bagPick(today,bag.turn)} open={bag.open} onTorn={()=>setBag(now=>({...now,open:true}))} onOpen={openItem} onNext={()=>setBag(now=>({turn:now.turn+1,open:false}))}/>}
+   :<BagHome pick={bagPick(today,bag.turn)} look={bag.looks[bag.looks.length-1]} open={bag.open} onTorn={tearBag} onOpen={openItem} onNext={anotherBag}/>}
    <div className="eb-sheet">{notices}
-    {!room&&<><section aria-label="Sáu túi chọn sẵn"><h3>Hoặc chọn sẵn một túi</h3><BagShelf bags={shelf}/></section><BagTopics onPick={pickTopic}/></>}
+    {!room&&<><section aria-label="Sáu túi chọn sẵn"><h3>Hoặc chọn sẵn một{'\u00a0'}túi</h3><BagShelf bags={shelf}/></section><BagTopics onPick={pickTopic}/></>}
     {COMMUNITY_OPEN&&(filter==='community'||filter==='friends')&&<div className="eb-social"><button type="button" onClick={()=>begin('friends')}><Users size={19} aria-hidden="true"/>Kết nối bạn bè</button><button type="button" onClick={()=>setGroupsOpen(true)}><Layers3 size={19} aria-hidden="true"/>Nhóm của bạn</button></div>}
     {composing&&<ExploreComposer avatar={<UserAvatar accountId={userId} name={myName}/>} title={composeTitle} onOpen={()=>composeAbout()}/>}
-    {filter==='play'&&<section className="eb-sealed" aria-label="Chơi"><h3>Túi này còn niêm phong</h3><p>Phần Chơi {PLAY_LABEL.toLocaleLowerCase('vi-VN')}. Trong lúc này, xé thử túi khác nhé.</p><BagShelf bags={shelf.slice(0,3)}/></section>}
+    {empty&&<section className="eb-sealed" aria-label={empty.name}><h3>Túi này còn niêm{'\u00a0'}phong</h3><p>{empty.text}. Trong lúc này, xé thử túi khác{'\u00a0'}nhé.</p><BagShelf bags={shelf.slice(0,3)}/></section>}
     {!!bagItems.length&&<section aria-label="Món trong túi"><h3>Bên trong có gì</h3><div className="eb-grid" data-count={bagItems.length}>{bagItems.map(item=><BagCard key={item.id} item={item} mixed={mixed} onOpen={()=>openItem(item)} action={saveButton(item.id,item.title)}/>)}</div></section>}
     {feed}{tail}
    </div>

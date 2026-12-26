@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,statSync} from 'node:fs';
 import postcss from 'postcss';
-import {BAG_ITEMS,bagDay,bagPick,bagsAbout,bagsOf} from '../lib/explore-bags.ts';
+import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsAbout,bagsOf,nextBagLook} from '../lib/explore-bags.ts';
 import {EXPLORE_TOPICS} from '../lib/explore-topics.ts';
 import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog.ts';
 
@@ -30,10 +30,31 @@ test('mỗi ngày bắt đầu từ một món khác, xé hết các món rồi 
 });
 
 test('túi nào cũng có hình, nhẹ, và phông tiêu đề nằm sẵn trong app kèm giấy phép',()=>{
- let sum=0;for(const name of ['today',...ROOMS,...TOPICS]){const file=at(`public/explore-bags/${name}.webp`);assert.ok(existsSync(file),name);sum+=statSync(file).size;}
- assert.ok(sum<450_000,sum+' byte');
+ const weigh=names=>names.reduce((sum,name)=>{const file=at(`public/explore-bags/${name}.webp`);assert.ok(existsSync(file),name);return sum+statSync(file).size;},0);
+ assert.ok(weigh([BAG_LOOKS[0],'today-shadow',...ROOMS])<200_000,'phần tải khi mở trang');assert.ok(weigh(TOPICS)<200_000);
+ // Mỗi màu của túi Hôm nay chỉ tải khi sắp tới lượt; mọi ảnh cùng cỡ để đường xé và miệng túi khít nhau.
+ for(const look of BAG_LOOKS){assert.ok(weigh([look])<45_000,look);const head=readFileSync(at(`public/explore-bags/${look}.webp`));assert.equal(head.toString('latin1',12,16),'VP8X',look);assert.deepEqual([head.readUIntLE(24,3)+1,head.readUIntLE(27,3)+1],[640,949],look);}
  const fonts=read('app/fonts.css');for(const file of ['dela-gothic-one-latin.woff2','dela-gothic-one-vietnamese.woff2']){assert.ok(fonts.includes('/fonts/'+file),file);assert.ok(existsSync(at('public/fonts/'+file)),file);}
  assert.match(read('public/fonts/dela-gothic-one-OFL.txt'),/SIL OPEN FONT LICENSE Version 1\.1/);assert.match(read('THIRD_PARTY_NOTICES.md'),/Dela Gothic One/);
+});
+
+test('xé túi khác thì túi Hôm nay đổi sang một màu ngẫu nhiên, khác ba túi vừa ra',()=>{
+ assert.equal(BAG_LOOKS[0],'today');assert.equal(new Set(BAG_LOOKS).size,BAG_LOOKS.length);assert.ok(BAG_LOOKS.length>=8);
+ for(const edge of [0,.5,.999999]){let looks=['today'];for(let turn=0;turn<30;turn++){const next=nextBagLook(looks,()=>edge);assert.ok(BAG_LOOKS.includes(next));assert.ok(!looks.slice(-3).includes(next),next);looks.push(next);}}
+ // Màu nào cũng có dịp ra, và không ra theo một thứ tự cố định.
+ const run=()=>{const looks=['today'];for(let turn=0;turn<400;turn++)looks.push(nextBagLook(looks));return looks;},first=run();assert.equal(new Set(first).size,BAG_LOOKS.length);assert.notDeepEqual(first,run());
+ // Màu chữ in trên túi (đường xé dùng lại) và màu lòng túi khai báo đủ cho từng màu.
+ for(const look of BAG_LOOKS){const rule=rules.find(item=>item.selector===(look==='today'?'.eb-bag':`.eb-bag[data-look="${look}"]`)&&item.nodes.some(node=>node.prop==='--bag-in'));assert.ok(rule,look);const value=name=>rule.nodes.find(node=>node.prop===name)?.value||'';for(const name of ['--bag-ink','--bag-in'])assert.match(value(name),/^#[0-9a-f]{6}$/,look+name);}
+ const bags=read('components/explore-bags.tsx');assert.equal(bags.match(/bagArt\(look\)/g).length,4,'thân, mép, túi đã xé và ảnh tải trước cùng một màu');assert.doesNotMatch(bags,/bagArt\('today'\)/);
+});
+
+test('thanh đầu trang giữ nền chung của app: màu túi chỉ trải từ dưới thanh đó',()=>{
+ for(const rule of rules)assert.doesNotMatch(rule.selector,/\.mini-app-header|\.mini-app-screen[^,]*::before|\.app-explore[^,]*::before/,rule.selector);
+ const page=rules.find(rule=>/\.app-explore:has\(\[data-view="feed"\] \.eb\)$/.test(rule.selector)&&rule.nodes.some(node=>node.prop==='background'));
+ assert.equal(page.nodes.find(node=>node.prop==='background').value,'linear-gradient(var(--eb-page) 0 0) 0 var(--eb-bar)/100% 100% no-repeat,var(--app-canvas)');
+ // Đúng chiều cao thanh kính chung (app/globals.css), cả trên điện thoại có tai thỏ.
+ const bars=rules.flatMap(rule=>rule.nodes.filter(node=>node.prop==='--eb-bar').map(node=>node.value)),globals=read('app/globals.css'),glass=globals.slice(globals.indexOf('.mini-app-screen::before {'));
+ assert.deepEqual(bars,['114px','calc(110px + env(safe-area-inset-top))']);for(const bar of bars)assert.ok(glass.slice(0,1500).includes('height: '+bar),bar);
 });
 
 const channels=hex=>[1,3,5].map(i=>Number.parseInt(hex.slice(i,i+2),16)/255);

@@ -35,12 +35,14 @@ globalThis.fetch=(async(path:string,options:RequestInit={})=>{
 }) as typeof fetch;
 const {createRoot}=await import('react-dom/client'),noop=()=>{};
 const settle=(work:()=>void=noop)=>React.act(async()=>{work();for(let i=0;i<4;i++)await new Promise(resolve=>setTimeout(resolve,2));});
-const screen=()=>document.body.textContent||'';
+const screen=()=>(document.body.textContent||'').replaceAll('\u00a0',' ');
 const button=(name:string)=>[...document.querySelectorAll('button')].find(el=>(el.getAttribute('aria-label')||el.textContent||'').includes(name));
 const press=(name:string)=>{const el=button(name);assert.ok(el,'Có nút '+name);return settle(()=>{el!.dispatchEvent(new window.Event('click',{bubbles:true}));});};
 const social=/Kết nối bạn bè|Nhóm của (?:bạn|tôi)|Quản lý bạn bè|Mã kết nối|Chia sẻ trang cá nhân|Xem & chia sẻ|Kể chuyện (?:về|đầu tiên)|Viết một bài|bạn muốn kể|Bình luận|bình luận|cảm xúc/;
+/** Bản “Túi mù” có đúng một nút nhắc tới cộng đồng: túi Góc cộng đồng trên kệ, mở ra trang trống. */
+const storyBag=(el:Element)=>el.classList.contains('eb-item')&&el.getAttribute('aria-label')===`Góc cộng đồng, ${LOCKED_LABEL}`;
 const clean=(where:string)=>{
- const names=[...document.querySelectorAll('button,a')].map(el=>(el.getAttribute('aria-label')||'')+' '+(el.textContent||''));
+ const buttons=[...document.querySelectorAll('button,a')],names=buttons.filter(el=>!storyBag(el)).map(el=>(el.getAttribute('aria-label')||'')+' '+(el.textContent||''));assert.ok(buttons.length-names.length<=1,where);
  for(const name of names){assert.doesNotMatch(name,social,where+': còn nút '+name);assert.doesNotMatch(name,/Góc cộng đồng/,where+': ô đang khoá không được là nút');assert.ok(!name.includes(LOCKED_LABEL),where+': ô đang khoá không được là nút');}
  assert.equal(document.querySelectorAll('[role="dialog"]').length,0,where+': không tự mở hộp thoại nào');
  assert.doesNotMatch(screen(),/[Mm]ini ?game|[Tt]rò chơi|Bóp bong bóng|Ghép đôi/,where+': còn chữ về trò chơi');
@@ -56,12 +58,18 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[])for(member of [fals
  assert.match(screen(),home);
  if(bags){
   const shelf=[...document.querySelectorAll('.eb-item')],names=shelf.map(el=>el.getAttribute('aria-label')||el.querySelector('img')!.getAttribute('alt'));
-  assert.deepEqual(names.map(name=>name!.split(',')[0]),['Đọc','Xem','Nghe','Chơi','Góc cộng đồng','Đã lưu']);assert.deepEqual(shelf.map(el=>el.tagName),['BUTTON','BUTTON','BUTTON','BUTTON','DIV','BUTTON'],'chỉ túi Góc cộng đồng không bấm được');
+  assert.deepEqual(names.map(name=>name!.split(',')[0]),['Đọc','Xem','Nghe','Chơi','Góc cộng đồng','Đã lưu']);assert.ok(shelf.every(el=>el.tagName==='BUTTON'),'túi nào cũng bấm được');
   for(const [index,label] of [[3,PLAY_LABEL],[4,LOCKED_LABEL]] as const){const caption=shelf[index].querySelector('small')!;assert.equal(caption.textContent,label);assert.equal(caption.firstElementChild!.tagName.toLowerCase(),'svg','ổ khoá nằm bên trái nhãn');}
   // Xé túi Hôm nay: nhận một món có thật, mở đúng món đó; xé túi khác thì ra món khác.
-  document.documentElement.dataset.reduceMotion='true';await press('Xé túi Hôm nay');await settle();assert.match(screen(),/Mở được rồi nè!Bạn mở trúng một (?:bài đọc|video|tập podcast)/);const first=document.querySelector('.eb-found strong')!.textContent!;
+  const look=()=>document.querySelector('.eb-bag')!.getAttribute('data-look')!,looks=[look()];assert.equal(looks[0],'today','túi đầu tiên giữ màu cam');
+  document.documentElement.dataset.reduceMotion='true';await press('Xé túi Hôm nay');await settle();assert.equal(look(),looks[0],'túi đã xé cùng màu với túi còn kín');assert.match(screen(),/Mở được rồi nè!Bạn mở trúng một (?:bài đọc|video|tập podcast)/);const first=document.querySelector('.eb-found strong')!.textContent!;
   assert.ok(document.querySelector('.eb-top [role="status"]')!.textContent!.endsWith(first));assert.ok(button(' ngay: '+first));clean(who+', đã xé túi');
-  await press('Xé túi khác');assert.match(screen(),home);await press('Xé túi Hôm nay');await settle();assert.notEqual(document.querySelector('.eb-found strong')!.textContent,first);await press('Xé túi khác');delete document.documentElement.dataset.reduceMotion;
+  await press('Xé túi khác');assert.match(screen(),home);looks.push(look());await press('Xé túi Hôm nay');await settle();assert.notEqual(document.querySelector('.eb-found strong')!.textContent,first);await press('Xé túi khác');looks.push(look());delete document.documentElement.dataset.reduceMotion;
+  assert.equal(new Set(looks).size,3,'mỗi lần xé túi khác là một màu khác: '+looks);assert.ok([...document.querySelectorAll('.eb-bag img')].every(img=>img.getAttribute('src')===`/explore-bags/${look()}.webp`));
+  // Túi Góc cộng đồng mở được, bên trong trống như túi Chơi: không bảng tin, không ô viết bài, không hỏi máy chủ gì thêm.
+  const asked=calls.length;await settle(()=>{shelf[4].dispatchEvent(new window.Event('click',{bubbles:true}));});assert.equal(document.querySelector('.eb')!.getAttribute('data-room'),'story');
+  assert.ok(screen().includes('Túi này còn niêm phongGóc cộng đồng '+LOCKED_LABEL.toLocaleLowerCase('vi-VN')));assert.deepEqual([...document.querySelectorAll('.eb-item')].map(el=>el.getAttribute('aria-label')!.split(',')[0]),['Đọc','Xem','Nghe']);
+  assert.equal(document.querySelectorAll('.ex-feed,.ex-composer,.eb-social,[role="alert"]').length,0);assert.equal(calls.length,asked);clean(who+', túi Góc cộng đồng');await press('Quay lại');assert.match(screen(),home);
  }else{
   assert.match(screen(),/Góc cộng đồng/);assert.ok(screen().includes(LOCKED_LABEL));for(const door of ['Đọc','Xem','Nghe','Chơi'])assert.ok(button(door)?.querySelector('.ex-door-arrow'),door+' bấm được và có nút chuyển');
   const play=button('Chơi')!,story=document.querySelector('.ex-door-story')!,status=[...story.querySelector('.ex-door-status')!.children];

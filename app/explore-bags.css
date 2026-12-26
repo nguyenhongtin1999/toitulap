@@ -1,6 +1,6 @@
 /* Khám phá, bản “Túi mù”. Nạp ngay sau home-explore.css và chỉ có tác dụng trong .eb (trang), .eb-panel (bảng) và khung có data-design="tui-mu",
    nên bản “Năm cánh cửa” giữ nguyên. --eb-page, --eb-on: nền trang và chữ trên nền đó. --eb-strong, --eb-strong-ink: màu túi và chữ trên túi.
-   --eb-sheet: tờ trắng bên dưới; --ex-paper, --ex-soft: hai lớp thẻ trên tờ đó. Nút chính luôn là màu cam của túi Hôm nay. */
+   --eb-sheet: tờ trắng bên dưới; --ex-paper, --ex-soft: hai lớp thẻ trên tờ đó. Nút chính luôn là màu cam của túi Hôm nay đầu tiên, dù túi sau đổi màu. */
 /* Đặt trong :where để độ ưu tiên chỉ còn phần :root .iphone-shell: đủ thắng màu của bản cũ mà không lấn các dòng riêng bên dưới. */
 :root .iphone-shell :where(.eb,.eb-panel,.eb-panel .ex-dialog) { --eb-font:'Dela Gothic One',var(--font-geist-sans,Geist),sans-serif; --eb-sheet:#ffffff; --eb-chip:#f1ecff; --eb-pick:#24124d; --eb-pick-ink:#ffffff; --eb-rib:#0000001a;
   --ex-ink:#24124d; --ex-muted:#5f5280; --ex-line:#24124d17; --ex-paper:#f5f2fc; --ex-soft:#ffffff; --ex-red:#b3261e; --ex-red-soft:#ffe3dd; }
@@ -39,10 +39,11 @@
 .iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="rhythm"]),.eb[data-room="rhythm"]) { --eb-page:#0b3f45; --eb-on:#cdf3f6; --eb-strong:#1baeb9; --eb-strong-ink:#00282d; }
 .iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="first"]),.eb[data-room="first"]) { --eb-page:#4e1b15; --eb-on:#ffddd8; --eb-strong:#e9665a; --eb-strong-ink:#330402; }
 
-/* Nền cả màn hình theo màu túi, kể cả sau thanh tiêu đề; trang cao tới hết màn hình để tờ trắng không bị hụt. */
-:root .iphone-shell .mini-app-screen.app-explore:has([data-view="feed"] .eb) { background:var(--eb-page); }
-:root .iphone-shell .mini-app-screen.app-explore:has([data-view="feed"] .eb) .mini-app-header { border-bottom-color:transparent; }
-:root .iphone-shell .mini-app-screen.app-explore:has([data-view="feed"] .eb)::before { background:color-mix(in srgb,var(--eb-page) 86%,transparent); }
+/* Màu túi trải từ ngay dưới thanh đầu trang (--eb-bar) tới đáy màn hình. Thanh đó (logo, đảo, chuông, nút nhà, tên trang) để nguyên nền kính
+   và đường kẻ chung của app, không đổi màu theo túi. Trang cao tới hết màn hình để tờ trắng không bị hụt. */
+.app-explore { --eb-bar:114px; }
+@media (max-width:600px) { .app-explore { --eb-bar:calc(110px + env(safe-area-inset-top)); } }
+:root .iphone-shell .mini-app-screen.app-explore:has([data-view="feed"] .eb) { background:linear-gradient(var(--eb-page) 0 0) 0 var(--eb-bar)/100% 100% no-repeat,var(--app-canvas); }
 .mini-app-scroll:has(>.explore-workspace[data-design="tui-mu"][data-view="feed"]) { display:flex; flex-direction:column; }
 :root .iphone-shell .mini-app-screen>.mini-app-scroll>.explore-workspace[data-design="tui-mu"][data-view="feed"] { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; padding:0; }
 .explore-workspace[data-design="tui-mu"][data-view="feed"]>div:not([hidden]) { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; }
@@ -50,8 +51,8 @@
 
 /* Ba mục Bảng tin, Cẩm nang, Thư viện: chữ đứng giữa, mục đang mở nằm trong viên thuốc đậm. Trong một túi thì nút Quay lại thay chỗ. */
 .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { position:relative; z-index:2; justify-content:center; gap:4px; margin:0 0 14px; padding:0; border:0; border-radius:0; background:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
-.explore-workspace[data-design="tui-mu"][data-view="feed"]>.explore-workspace-switch { margin-top:5px; }
-.explore-workspace[data-design="tui-mu"]:not([data-view="feed"])>.explore-workspace-switch { margin-top:-12px; }
+.explore-workspace[data-design="tui-mu"][data-view="feed"]>.explore-workspace-switch { margin-top:12px; }
+.explore-workspace[data-design="tui-mu"]:not([data-view="feed"])>.explore-workspace-switch { margin-top:-5px; }
 .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { flex:none; min-height:44px; padding:0 17px; border-radius:999px; color:#24124d; font-size:14.5px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
 .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button>svg { display:none; }
 .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"] { background:#24124d; color:#ffffff; }
@@ -64,26 +65,39 @@
 
 .eb { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; padding:0; }
 .eb :is(h2,h3) { font-family:var(--eb-font); font-weight:400; letter-spacing:-.025em; word-spacing:.1em; }
-.eb h3 { color:var(--ex-ink); font-size:1.25rem; line-height:1.2; text-wrap:balance; }
+.eb h3 { color:var(--ex-ink); font-size:1.25rem; line-height:1.2; }
+/* Tiêu đề ngắn luôn nằm gọn một dòng: có máy iPhone tự bẻ “Hoặc chọn sẵn một / túi” dù còn thừa chỗ. */
+@container explore (width >= 340px) { .eb-sheet>section>h3 { white-space:nowrap; } }
 
+/* Các màu của túi Hôm nay (lib/explore-bags.ts, BAG_LOOKS): --bag-ink là màu chữ trên túi, --bag-in là lòng túi nhìn qua miệng đã xé. */
+.eb-bag { --bag-ink:#fff4df; --bag-in:#8f1d0c; }
+.eb-bag[data-look="today-yellow"] { --bag-ink:#4a1fb0; --bag-in:#8a5600; }
+.eb-bag[data-look="today-blue"] { --bag-ink:#fff1a8; --bag-in:#12267f; }
+.eb-bag[data-look="today-pink"] { --bag-ink:#4d0a45; --bag-in:#8c144f; }
+.eb-bag[data-look="today-green"] { --bag-ink:#06314f; --bag-in:#065a3c; }
+.eb-bag[data-look="today-sky"] { --bag-ink:#10235f; --bag-in:#075a78; }
+.eb-bag[data-look="today-violet"] { --bag-ink:#dcff66; --bag-in:#2c117a; }
+.eb-bag[data-look="today-lime"] { --bag-ink:#1d4420; --bag-in:#4a6d06; }
 /* Túi Hôm nay. --tear chạy từ 0 tới 1 theo ngón tay: kéo thẳng tới đâu, kéo cắt và mép túi đi theo tới đó. */
 .eb-top { position:relative; flex:none; padding:0 18px 34px; color:var(--eb-on); text-align:center; }
 .eb-top>:not(.eb-rays) { position:relative; z-index:1; }
-.eb-top h2 { max-width:310px; margin:0 auto 12px; font-size:2.0625rem; line-height:1.12; text-wrap:balance; }
-/* Tia sáng toả sau túi, kéo lên tận sau ba mục đầu trang; khung ngoài cắt đúng bề ngang trang. */
-.eb-rays { position:absolute; z-index:0; inset:-86px 0 0; overflow:hidden; pointer-events:none; }
-.eb-rays::before { content:""; position:absolute; left:50%; top:318px; width:880px; height:880px; margin:-440px; border-radius:50%; background:repeating-conic-gradient(var(--eb-ray) 0 9deg,transparent 9deg 18deg); -webkit-mask:radial-gradient(closest-side,#000 32%,transparent 98%); mask:radial-gradient(closest-side,#000 32%,transparent 98%); }
+.eb-top h2 { margin:0 auto 12px; font-size:2.0625rem; line-height:1.12; white-space:nowrap; }
+/* Tia sáng toả sau túi, kéo lên sau ba mục (12 + 44 + 14 = 70px) tới sát thanh đầu trang; khung ngoài cắt đúng bề ngang trang. */
+.eb-rays { position:absolute; z-index:0; inset:-70px 0 0; overflow:hidden; pointer-events:none; }
+.eb-rays::before { content:""; position:absolute; left:50%; top:302px; width:880px; height:880px; margin:-440px; border-radius:50%; background:repeating-conic-gradient(var(--eb-ray) 0 9deg,transparent 9deg 18deg); -webkit-mask:radial-gradient(closest-side,#000 32%,transparent 98%); mask:radial-gradient(closest-side,#000 32%,transparent 98%); }
 .eb-bag { --tear:0; position:relative; display:block; width:min(214px,56cqi); aspect-ratio:640/949; margin:0 auto; padding:0; border:0; background:none; transform:rotate(-3deg); }
 button.eb-bag { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; animation:eb-bag-in .5s cubic-bezier(.2,1.25,.35,1) backwards; }
 button.eb-bag:active { cursor:grabbing; transform:rotate(-3deg); }
 .iphone-shell button.eb-bag:focus-visible { outline:3px solid var(--eb-on); outline-offset:6px; border-radius:18px; }
 .eb-bag img { display:block; width:100%; height:auto; pointer-events:none; }
-.eb-bag-body { display:block; filter:drop-shadow(0 20px 18px #43207838); }
+/* Bóng túi là ảnh làm mờ sẵn: Safari đời cũ cắt cụt bóng vẽ bằng filter mỗi lần một túi mới bay vào. */
+.eb-bag::before { content:""; position:absolute; inset:-17.6% -26.1% -23.92%; background:url(/explore-bags/today-shadow.webp) 0 0/100% 100%; pointer-events:none; }
+.eb-bag-body { position:relative; display:block; }
 /* Mép túi chia làm hai tại lưỡi kéo: bên phải còn dính (held), bên trái đã cắt (off) nên bật lên. */
 .eb-bag>:is(.eb-bag-held,.eb-bag-off) { position:absolute; inset:0; }
 .eb-bag-held { clip-path:inset(-12% -12% 78% calc(var(--tear)*100%)); }
 .eb-bag-off { clip-path:inset(-12% calc(100% - var(--tear)*100%) 78% -12%); transform-origin:calc(var(--tear)*100%) 16.4%; transform:rotate(calc(min(var(--tear)*30deg,7deg) + var(--tear)*7deg)); }
-.eb-bag-line { position:absolute; left:7%; right:7%; top:16.3%; border-top:2.5px dashed #fff4df; clip-path:inset(-3px 0 -3px calc(var(--tear)*100%)); }
+.eb-bag-line { position:absolute; left:7%; right:7%; top:16.3%; border-top:2.5px dashed var(--bag-ink); clip-path:inset(-3px 0 -3px calc(var(--tear)*100%)); }
 .eb-bag-cut { position:absolute; left:calc(-4% + var(--tear)*96%); top:16.2%; display:grid; place-items:center; width:42px; height:42px; margin:-21px 0 0 -21px; border-radius:50%; background:#ffffff; color:#24124d; box-shadow:0 5px 14px #24124d33; animation:eb-nudge 1.5s .9s ease-in-out 2; }
 .eb-bag[data-state="back"]>:is(.eb-bag-held,.eb-bag-off,.eb-bag-cut,.eb-bag-line) { transition:transform .3s,transform-origin .3s,left .3s,clip-path .3s; }
 .eb-bag[data-state="torn"]>.eb-bag-off { opacity:0; transform:translate(70px,-170px) rotate(64deg); transition:transform .5s cubic-bezier(.3,.6,.6,1),opacity .5s .06s; }
@@ -94,10 +108,10 @@ button.eb-bag:active { cursor:grabbing; transform:rotate(-3deg); }
 /* Đã xé: nhân vật ló ra khỏi miệng túi, thẻ trắng nói rõ vừa nhận được món gì. */
 .eb-top[data-open] { padding-bottom:26px; }
 .eb-bag.is-open { --w:min(196px,51cqi); width:var(--w); margin:calc(var(--w)*.44) auto calc(var(--w)*-.57); transform:none; animation:eb-settle .42s cubic-bezier(.2,1.1,.3,1) backwards; }
-.eb-bag-mouth { position:absolute; left:4.5%; right:4.5%; top:12.6%; height:9%; border-radius:50%; background:#8f1d0c; }
+.eb-bag-mouth { position:absolute; left:4.5%; right:4.5%; top:12.6%; height:9%; border-radius:50%; background:var(--bag-in); }
 .eb-bag.is-open>.eb-bag-friend { position:absolute; left:9.7%; top:-27%; width:80.6%; animation:eb-pop .62s cubic-bezier(.2,1.5,.4,1) backwards; }
-.eb-bag.is-open>.eb-bag-body { position:relative; }
-.eb-top[data-open]>.eb-rays::before { top:346px; animation:eb-turn 7s cubic-bezier(.1,.7,.3,1); }
+.eb-bag.is-open::before { -webkit-mask:linear-gradient(#0000 20%,#000 36%); mask:linear-gradient(#0000 20%,#000 36%); }
+.eb-top[data-open]>.eb-rays::before { top:330px; animation:eb-turn 7s cubic-bezier(.1,.7,.3,1); }
 @keyframes eb-settle { from { transform:translateY(-34px) scale(1.09) rotate(-3deg); } }
 @keyframes eb-pop { from { transform:translateY(84%) scale(.7); } }
 @keyframes eb-turn { from { transform:rotate(-72deg); } }
@@ -126,14 +140,14 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 .eb-topics img { width:32px; height:32px; border-radius:50%; object-fit:contain; }
 
 /* Trang của một túi. */
-.eb-room { position:relative; flex:none; display:flex; flex-direction:column; align-items:flex-start; min-height:186px; padding:6px 18px 30px; color:var(--eb-on); }
+.eb-room { position:relative; flex:none; display:flex; flex-direction:column; align-items:flex-start; min-height:192px; padding:12px 18px 30px; color:var(--eb-on); }
 .eb-back { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 17px 0 13px; border:0; border-radius:999px; background:var(--eb-on); color:var(--eb-page); font-size:.9375rem; font-weight:720; letter-spacing:-.02em; white-space:nowrap; }
 .iphone-shell .eb .eb-back:focus-visible { outline:3px solid var(--eb-on); outline-offset:2px; }
 .eb-room>div { display:flex; flex:1; flex-direction:column; justify-content:flex-end; max-width:calc(100% - 140px); padding-top:26px; }
 .eb-room h2 { font-size:2.5625rem; line-height:1.04; }
 .eb-room h2[data-long] { font-size:1.9375rem; line-height:1.1; }
 .eb-room p { margin-top:8px; font-size:1rem; font-weight:650; line-height:1.32; letter-spacing:-.018em; text-wrap:pretty; }
-.eb-room-bag { position:absolute; right:14px; top:3px; width:138px; height:auto; transform:rotate(7deg); filter:drop-shadow(0 16px 14px #00000030); }
+.eb-room-bag { position:absolute; right:14px; top:9px; width:138px; height:auto; transform:rotate(7deg); filter:drop-shadow(0 16px 14px #00000030); }
 .eb-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .eb-card { position:relative; min-width:0; border-radius:26px; background:var(--ex-paper); }
 .eb-card-open { display:flex; flex-direction:column; width:100%; height:100%; padding:8px 8px 10px; border:0; border-radius:inherit; background:none; color:var(--ex-ink); text-align:left; }
@@ -210,7 +224,7 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 /* Máy nhỏ, hoặc máy thường đang để cỡ chữ Lớn hay Rất lớn. */
 @container explore (width < 350px) {
   .eb-top h2 { font-size:1.75rem; }
-  .eb-room { min-height:172px; }
+  .eb-room { min-height:178px; }
   .eb-room>div { max-width:calc(100% - 118px); padding-top:20px; }
   .eb-room h2 { font-size:2.125rem; }
   .eb-room h2[data-long] { font-size:1.625rem; }
@@ -222,6 +236,7 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
   .iphone-shell .eb-found .ex-secondary { padding-inline:13px; }
 }
 @container explore (width < 300px) {
+  .eb-room h2[data-long] { font-size:1.375rem; }
   .eb-sheet { padding-inline:14px; }
   .eb-top { padding-inline:14px; }
   .eb-found>div { flex-direction:column; }

@@ -4,7 +4,7 @@
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent,type ReactNode,type RefObject} from 'react';
 import {ArrowLeft,Headphones,LockKeyhole,Play,Scissors} from 'lucide-react';
 import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
-import type {BagItem,BagKind} from '../lib/explore-bags';
+import {BAG_LOOKS,type BagItem,type BagKind,type BagLook} from '../lib/explore-bags';
 
 export const bagArt=(name:string)=>`/explore-bags/${name}.webp`;
 const KIND:Record<BagKind,{found:string;name:string;now:string;open:string;art:string}>={
@@ -12,16 +12,25 @@ const KIND:Record<BagKind,{found:string;name:string;now:string;open:string;art:s
  watch:{found:'một video',name:'Video',now:'Xem ngay',open:'Mở video ',art:'/assets/watch-tv.webp'},
  listen:{found:'một tập podcast',name:'Podcast',now:'Nghe ngay',open:'Mở podcast ',art:'/assets/mood-cloud.webp'},
 };
+// Giữ luôn thẻ ảnh đã tải để trình duyệt lấy lại từ bộ nhớ, không hỏi máy chủ lần nữa.
+const bagImages=new Map<BagLook,{image:HTMLImageElement;ready:Promise<BagLook>}>();
+/** Tải trước ảnh một màu của túi Hôm nay, rồi trả về màu nên hiện: chính màu đó, hoặc màu đầu tiên (đã có sẵn) khi mất mạng. Mạng chậm thì chỉ chờ một nhịp. */
+export function loadBag(look:BagLook):Promise<BagLook>{
+ const kept=bagImages.get(look);if(kept)return kept.ready;
+ if(typeof Image==='undefined')return Promise.resolve(look);
+ const image=new Image(),ready=new Promise<BagLook>(done=>{const late=setTimeout(()=>done(look),900);image.onload=()=>{clearTimeout(late);done(look);};image.onerror=()=>{clearTimeout(late);bagImages.delete(look);done(BAG_LOOKS[0]);};});
+ bagImages.set(look,{image,ready});image.src=bagArt(look);return ready;
+}
 const still=()=>typeof window==='undefined'||document.documentElement.dataset.reduceMotion==='true'||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// Đường xé răng cưa ngang miệng túi: cùng một đường chia ảnh túi thành thân và mép.
-const TEETH=Array.from({length:23},(_,i)=>`${(i/22*100).toFixed(1)}% ${((i%2?15.4:17.2)+(i%3)*.35).toFixed(1)}%`);
-const BODY=`polygon(${TEETH.join(',')},100% 101%,0 101%)`,STRIP=`polygon(0 -2%,100% -2%,${[...TEETH].reverse().join(',')})`;
+// Đường xé răng cưa ngang miệng túi: cùng một đường chia ảnh túi thành thân và mép. Mép phủ xuống thân một chút để chỗ giáp nhau không hở ra một đường mảnh.
+const teeth=(lap:number)=>Array.from({length:23},(_,i)=>`${(i/22*100).toFixed(1)}% ${((i%2?15.4:17.2)+(i%3)*.35+lap).toFixed(1)}%`);
+const BODY=`polygon(${teeth(0).join(',')},100% 101%,0 101%)`,STRIP=`polygon(0 -2%,100% -2%,${teeth(.4).reverse().join(',')})`;
 /** Kéo quá phần này của bề ngang thì túi rách hẳn, chưa tới thì mép túi khép lại. */
 const ENOUGH=.42;
 
 /** Túi còn kín: vuốt ngang miệng túi để xé, hoặc chạm một cái (hay bấm Enter) để túi tự xé. Phần mép đã cắt bật lên quanh lưỡi kéo, phần chưa cắt còn dính. */
-function SealedBag({onTorn}:{onTorn:(byKeyboard:boolean)=>void}){
+function SealedBag({look,onTorn}:{look:BagLook;onTorn:(byKeyboard:boolean)=>void}){
  const bag=useRef<HTMLButtonElement>(null),drag=useRef<{x:number;p:number;moved:boolean}|null>(null),skipClick=useRef(false),frame=useRef(0),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [state,setState]=useState<'sealed'|'back'|'torn'>('sealed');
  const place=(p:number)=>bag.current?.style.setProperty('--tear',String(p));
@@ -37,36 +46,32 @@ function SealedBag({onTorn}:{onTorn:(byKeyboard:boolean)=>void}){
  const down=(event:PointerEvent)=>{if(event.button||timer.current||frame.current)return;drag.current={x:event.clientX,p:0,moved:false};skipClick.current=false;setState('sealed');try{bag.current?.setPointerCapture(event.pointerId);}catch{/* Con trỏ đã nhả. */}};
  const move=(event:PointerEvent)=>{const held=drag.current,width=bag.current?.clientWidth;if(!held||!width)return;const far=event.clientX-held.x;if(Math.abs(far)>6)held.moved=true;if(held.moved){held.p=Math.min(1,Math.max(0,far/(width*.9)));place(held.p);}};
  const up=(cancelled:boolean)=>{const held=drag.current;drag.current=null;if(!held?.moved)return;skipClick.current=true;if(!cancelled&&held.p>ENOUGH)finish(held.p);else{setState('back');place(0);}};
- const strip=<img src={bagArt('today')} alt="" width={640} height={949} draggable={false} style={{clipPath:STRIP}}/>;
- return <button ref={bag} type="button" className="eb-bag" data-state={state} aria-label="Xé túi Hôm nay để nhận một món" onPointerDown={down} onPointerMove={move} onPointerUp={()=>up(false)} onPointerCancel={()=>up(true)}
+ const strip=<img src={bagArt(look)} alt="" width={640} height={949} draggable={false} style={{clipPath:STRIP}}/>;
+ return <button ref={bag} type="button" className="eb-bag" data-look={look} data-state={state} aria-label="Xé túi Hôm nay để nhận một món" onPointerDown={down} onPointerMove={move} onPointerUp={()=>up(false)} onPointerCancel={()=>up(true)}
   onClick={event=>{if(skipClick.current){skipClick.current=false;return;}finish(0,event.detail===0);}}>
-  <span className="eb-bag-body"><img src={bagArt('today')} alt="" width={640} height={949} draggable={false} style={{clipPath:BODY}}/></span>
+  <span className="eb-bag-body"><img src={bagArt(look)} alt="" width={640} height={949} draggable={false} style={{clipPath:BODY}}/></span>
   <span className="eb-bag-held">{strip}</span><span className="eb-bag-off">{strip}</span>
   <span className="eb-bag-line" aria-hidden="true"/><i className="eb-bag-cut" aria-hidden="true"><Scissors size={21} strokeWidth={2.2}/></i>
  </button>;
 }
 
-/** Phần đầu Bảng tin: túi Hôm nay, và món vừa nhận được sau khi xé. */
-export function BagHome({pick,open,onTorn,onOpen,onNext}:{pick:BagItem;open:boolean;onTorn:()=>void;onOpen:(item:BagItem)=>void;onNext:()=>void}){
+/** Phần đầu Bảng tin: túi Hôm nay với màu `look`, và món vừa nhận được sau khi xé. */
+export function BagHome({pick,look,open,onTorn,onOpen,onNext}:{pick:BagItem;look:BagLook;open:boolean;onTorn:()=>void;onOpen:(item:BagItem)=>void;onNext:()=>void}){
  const main=useRef<HTMLButtonElement>(null),focusNext=useRef(false),kind=KIND[pick.kind];
  useEffect(()=>{if(open&&focusNext.current){focusNext.current=false;main.current?.focus({preventScroll:true});}},[open]);
  return <div className="eb-top" data-open={open||undefined}>
   <span className="eb-rays" aria-hidden="true"/>
-  <h2>{open?'Mở được rồi nè!':'Hôm nay mở được gì?'}</h2>
-  {open?<><div className="eb-bag is-open" aria-hidden="true"><span className="eb-bag-mouth"/><img className="eb-bag-friend" src={kind.art} alt="" width={158} height={158}/><span className="eb-bag-body"><img src={bagArt('today')} alt="" width={640} height={949} draggable={false} style={{clipPath:BODY}}/></span></div>
+  <h2>{open?'Mở được rồi nè!':<>Hôm nay <br/>mở được gì?</>}</h2>
+  {open?<><div className="eb-bag is-open" data-look={look} aria-hidden="true"><span className="eb-bag-mouth"/><img className="eb-bag-friend" src={kind.art} alt="" width={158} height={158}/><span className="eb-bag-body"><img src={bagArt(look)} alt="" width={640} height={949} draggable={false} style={{clipPath:BODY}}/></span></div>
    <div className="eb-found"><p>Bạn mở trúng {kind.found}</p><strong>{pick.title}</strong><div><button ref={main} type="button" className="ex-primary" aria-label={kind.now+': '+pick.title} onClick={()=>onOpen(pick)}>{kind.now}</button><button type="button" className="ex-secondary" onClick={onNext}>Xé túi khác</button></div></div></>
-  :<><SealedBag key={pick.id} onTorn={byKeyboard=>{focusNext.current=byKeyboard;onTorn();}}/><p className="eb-hint" aria-hidden="true">Vuốt ngang miệng túi để xé</p></>}
+  :<><SealedBag key={pick.id} look={look} onTorn={byKeyboard=>{focusNext.current=byKeyboard;onTorn();}}/><p className="eb-hint" aria-hidden="true">Vuốt ngang miệng túi để xé</p></>}
   <p className="ex-sr-only" role="status">{open?`Bạn mở trúng ${kind.found}: ${pick.title}`:''}</p>
  </div>;
 }
 
-export type BagOnShelf={art:string;name:string;note:string;locked?:boolean;/** Không có thì túi chỉ để nhìn, không bấm được. */onPick?:()=>void};
+export type BagOnShelf={art:string;name:string;note:string;/** Túi mở ra còn trống: có ổ khoá nhỏ bên trái dòng chữ. */locked?:boolean;onPick:()=>void};
 export function BagShelf({bags}:{bags:BagOnShelf[]}){
- return <div className="eb-shelf">{bags.map(({art,name,note,locked,onPick})=>{
-  const caption=<small>{locked&&<LockKeyhole size={13} strokeWidth={2.4} aria-hidden="true"/>}{note}</small>;
-  return onPick?<button key={art} type="button" className="eb-item" aria-label={`${name}, ${note}`} onClick={onPick}><img src={bagArt(art)} alt="" width={400} height={593} loading="lazy"/>{caption}</button>
-   :<div key={art} className="eb-item is-soon"><img src={bagArt(art)} alt={name} width={400} height={593} loading="lazy"/>{caption}</div>;
- })}</div>;
+ return <div className="eb-shelf">{bags.map(({art,name,note,locked,onPick})=><button key={art} type="button" className="eb-item" aria-label={`${name}, ${note}`} onClick={onPick}><img src={bagArt(art)} alt="" width={400} height={593} loading="lazy"/><small>{locked&&<LockKeyhole size={13} strokeWidth={2.4} aria-hidden="true"/>}{note}</small></button>)}</div>;
 }
 export function BagTopics({onPick}:{onPick:(name:string)=>void}){
  return <section className="eb-topics" aria-label="Chọn theo chủ đề"><h3>Theo chủ đề</h3><div>{EXPLORE_TOPIC_CHIPS.map(topic=><button key={topic.name} type="button" onClick={()=>onPick(topic.name)}><img src={topic.art} alt="" width={32} height={32} loading="lazy"/>{topic.name}</button>)}</div></section>;
