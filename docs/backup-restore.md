@@ -5,7 +5,7 @@
 | Dữ liệu | Nơi lưu | Cách khôi phục |
 | --- | --- | --- |
 | Tài khoản, dữ liệu đồng bộ, cộng đồng, báo cáo | Cloudflare D1 `toi-tu-lap-db` | Time Travel: quay về bất kỳ thời điểm nào trong 30 ngày gần nhất |
-| Ảnh đại diện, hình nền, ảnh kỷ niệm, ảnh bài viết, ảnh biên tập | Cloudflare R2 `toi-tu-lap-uploads` | Bản sao mỗi giờ ở bucket `toi-tu-lap-uploads-backup`; ảnh đã xoá còn trong bản sao tối đa 30 ngày (xem dưới) |
+| Ảnh đại diện, hình nền, ảnh kỷ niệm, ảnh món đồ của Mặc gì (khi người dùng bật lưu vào tài khoản), ảnh bài viết, ảnh biên tập | Cloudflare R2 `toi-tu-lap-uploads` | Bản sao mỗi giờ ở bucket `toi-tu-lap-uploads-backup`; ảnh đã xoá còn trong bản sao tối đa 30 ngày (xem dưới) |
 | Danh tính đăng nhập | Firebase Authentication | Do Google quản lý |
 | Dữ liệu chế độ khách | Trên máy người dùng | Người dùng tự xuất bản sao |
 

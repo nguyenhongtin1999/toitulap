@@ -3,18 +3,33 @@ import {Fragment,type CSSProperties,type ReactNode} from 'react';
 import type {ClothingPiece,ClothingSelection} from '../content/clothing-catalog';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {fitLayout,garmentCut} from '../lib/clothing-fit.mjs';
+import {opensUp} from '../lib/clothing-kinds.mjs';
+import {useGarmentImage} from './garment-images';
 
+type PhotoProps={piece:ClothingPiece;open?:boolean;alt?:string;eager?:boolean};
+type Cut=NonNullable<ReturnType<typeof garmentCut>>;
 // Ảnh món đồ của trang Mặc gì: món mẫu dùng ảnh thật đã tách nền; món người dùng tự thêm thì dùng ảnh họ chụp,
 // chưa có ảnh thì lấy đúng dáng món rồi tô bằng màu họ chọn.
-export function GarmentPhoto({piece,open=false,alt='',eager=false}:{piece:ClothingPiece;open?:boolean;alt?:string;eager?:boolean}){
+export function GarmentPhoto({piece,open=false,alt='',eager=false}:PhotoProps){
  const cut=garmentCut(piece,open);
- if(!cut)return null;
+ return !cut?null:cut.photo?<OwnGarment {...{piece,open,alt,eager,cut}}/>:<StillGarment {...{alt,eager,cut}}/>;
+}
+function StillGarment({cut,alt,eager}:{cut:Cut;alt:string;eager:boolean}){
  const load=eager?'eager':'lazy' as const;
  if(cut.kind==='shape')return <span className="cl-tint" role={alt?'img':undefined} aria-label={alt||undefined} aria-hidden={alt?undefined:true} style={{backgroundColor:cut.tint,WebkitMaskImage:'url("'+cut.src+'")',maskImage:'url("'+cut.src+'")',aspectRatio:String(1/cut.ratio),'--ratio':String(cut.ratio)} as CSSProperties}>
   {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app, chỉ là lớp nếp vải của món */}
   <img src={cut.src} alt="" loading={load} decoding="async" draggable={false}/></span>;
  // eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app hoặc ảnh nhỏ lưu trong máy, không cần bộ xử lý ảnh
  return <img className={cut.kind==='photo'?'cl-own':'cl-cut'} src={cut.src} alt={alt} loading={load} decoding="async" draggable={false} style={{aspectRatio:String(1/cut.ratio)}}/>;
+}
+/** Món tự chụp. Ảnh đang đọc thì chừa đúng chỗ; máy này không có ảnh thì hiện dáng món tô màu. Áo khoác được mở vạt để thấy áo bên trong. */
+function OwnGarment({cut,piece,open,alt,eager}:Required<PhotoProps>&{cut:Cut}){
+ const image=useGarmentImage(cut.photo),shape={aspectRatio:String(1/cut.ratio),'--ratio':String(cut.ratio)} as CSSProperties;
+ if(image.state==='missing'){const still={...piece};delete still.photo;const spare=garmentCut(still,open);return spare?<StillGarment {...{alt,eager}} cut={spare}/>:null;}
+ if(!image.url)return <span className="cl-tint is-waiting" aria-hidden="true" style={shape}/>;
+ /* eslint-disable @next/next/no-img-element -- ảnh người dùng tự chụp, đọc từ kho ảnh trên máy */
+ return open&&opensUp(piece)?<span className="cl-split" style={shape}><img src={image.url} alt={alt} decoding="async" draggable={false}/><img src={image.url} alt="" decoding="async" draggable={false}/></span>:<img className="cl-cut" src={image.url} alt={alt} decoding="async" draggable={false} style={{aspectRatio:String(1/cut.ratio)}}/>;
+ /* eslint-enable @next/next/no-img-element */
 }
 
 // Tên bộ đặt cỡ chữ lớn nên từ ghép phải đi liền nhau khi xuống dòng.

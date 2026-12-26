@@ -1,0 +1,44 @@
+/* Cẩm nang có hình của Mặc gì: kệ bài làm theo hình và trang từng bước. Hình là món đồ thật cắt nền đặt trên nền màu phẳng của bài. */
+.cl-howto-art {display:grid;place-items:center;overflow:hidden;background:var(--tone);color:var(--cl-ink)}
+.cl-howto-art>img {display:block;width:100%;max-width:340px!important;height:auto;object-fit:contain}
+.cl-howto-shelf {display:flex;gap:10px;overflow-x:auto;padding:4px 16px 6px;scroll-snap-type:x proximity;scroll-padding-left:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.cl-howto-shelf::-webkit-scrollbar {display:none}
+.cl .cl-howto-shelf>button {display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:none;width:196px;padding:0 0 4px;border:0;background:none;color:var(--cl-text);font:inherit;text-align:left;scroll-snap-align:start}
+.cl-howto-shelf .cl-howto-art {height:148px;border-radius:30px}
+.cl-howto-shelf .cl-howto-art>img {width:auto;max-width:100%!important;height:auto;max-height:148px}
+.cl-howto-shelf strong {margin:10px 6px 0;font-size:16.5px;font-weight:680;letter-spacing:-.026em;line-height:1.24}
+.cl-howto-shelf small {margin:3px 6px 0;font-size:14.5px;letter-spacing:-.012em;color:var(--cl-muted)}
+.cl .cl-howto-shelf>button:active .cl-howto-art {transform:scale(.98)}
+.cl-howto-shelf.is-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;overflow:visible;padding-bottom:14px}
+.cl .cl-howto-shelf.is-grid>button {width:auto}
+.cl-howto-shelf.is-grid .cl-howto-art {height:128px;border-radius:28px}
+.cl-howto-shelf.is-grid .cl-howto-art>img {max-height:128px}
+
+.cl-howto-facts {display:flex;flex-wrap:wrap;gap:8px;margin:18px 18px 0}
+.cl-howto-facts>span {display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 14px 0 11px;border-radius:17px;background:#ffffffc9;font-size:15px;font-weight:600;letter-spacing:-.018em}
+.cl-howto-steps {display:grid;gap:12px;margin:14px 12px 0;padding:0;list-style:none}
+.cl-howto-steps>li {padding:8px 8px 20px;border-radius:36px;background:var(--cl-card)}
+.cl-howto-steps .cl-howto-art {padding:8px 6px;border-radius:29px}
+.cl-howto-steps>li>div {display:flex;gap:13px;padding:16px 12px 0 8px}
+.cl-howto-steps b {display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--cl-yellow);color:#1b1812;font-family:Bricolage,Geist,sans-serif;font-size:18px;font-weight:800}
+.cl-howto-steps strong {display:block;padding-top:6px;font-size:19px;font-weight:720;letter-spacing:-.032em;line-height:1.22}
+.cl .cl-howto-steps p {margin:6px 0 0;font-size:16.5px;letter-spacing:-.014em;line-height:1.46}
+
+.cl-codes {display:grid;gap:10px;margin-top:8px}
+.cl-codes>article {display:grid;grid-template-columns:124px minmax(0,1fr);margin:0 12px;border-radius:34px;background:var(--cl-card);overflow:hidden}
+.cl-code-doll {display:grid;place-items:center;min-height:208px;padding:16px 10px;background:var(--tone);color:var(--cl-ink)}
+.cl-code-doll>.cl-fit {width:min(100%,calc(182px*var(--fit-ratio)))}
+.cl-code-doll>img {display:block;width:auto;max-width:100%!important;height:180px;object-fit:contain}
+.cl-codes>article>div {padding:16px 16px 14px 16px}
+.cl .cl-codes h3 {font-family:Bricolage,Geist,sans-serif;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.14}
+.cl-codes small {display:block;margin-top:3px;font-size:14.5px;letter-spacing:-.012em;color:var(--cl-muted)}
+.cl .cl-codes p {margin:8px 0 0;font-size:15.5px;letter-spacing:-.014em;line-height:1.42}
+.cl .cl-codes .cl-quiet {margin:4px 0 0;padding:0 12px 0 0}
+
+.cl-howto-notes {display:grid;gap:8px;margin:12px 12px 0;padding:0;list-style:none}
+.cl-howto-notes>li {display:flex;gap:12px;padding:16px 18px 16px 16px;border-radius:28px;background:var(--cl-card);font-size:16px;letter-spacing:-.014em;line-height:1.42}
+.cl-howto-notes svg {flex:none;margin-top:1px}
+.cl-howto-sources {display:grid;margin:16px 20px 6px;font-size:15px;letter-spacing:-.014em}
+.cl-howto-sources p {display:flex;align-items:center;gap:8px;margin:0;color:var(--cl-muted)}
+.cl .cl-howto-sources a {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--cl-text);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.cl-howto-sources a>svg {flex:none}

@@ -1,0 +1,95 @@
+/* Trang chụp món đồ của Mặc gì: ảnh vừa chụp bên trái, món đã tách nền treo trên thanh bên phải, thẻ ba dòng đã điền sẵn ở dưới. */
+.cl-snap {padding-bottom:12px}
+.cl-snap>header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:8px 16px 0 20px}
+.cl :is(.cl-snap,.cl-snap-fix)>header h2 {font-family:Bricolage,Geist,sans-serif;font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.08}
+.cl :is(.cl-snap,.cl-snap-fix)>header p {grid-column:1/-1;margin:3px 0 0;font-size:15.5px;letter-spacing:-.014em;line-height:1.4;color:var(--cl-muted);text-wrap:balance}
+.cl .cl-snap-close {width:44px;height:44px}
+.cl-snap-pair {position:relative;display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:10px;height:268px;margin:14px 16px 0}
+.cl-snap-pair[data-solo] {grid-template-columns:minmax(0,1fr)}
+.cl-snap-before,.cl-snap-after {position:relative;min-width:0;min-height:0;border-radius:34px;overflow:hidden}
+.cl-snap-before {background:var(--cl-soft)}
+.cl-snap-before>img {display:block;width:100%;height:100%;max-width:none!important;object-fit:cover}
+.cl-snap-pair>i {position:absolute;left:calc((100% - 10px)*.3976 + 5px);top:50%;display:grid;place-items:center;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#1b1812;color:#fff;box-shadow:0 0 0 5px #fff}
+.cl .cl-snap-pair .cl-round {position:absolute;bottom:10px;width:44px;height:44px;background:#fff;color:#1b1812;box-shadow:0 2px 8px #1b181226}
+.cl .cl-snap-before>.cl-round {left:10px}
+.cl .cl-snap-after>.cl-round {right:10px;top:44px;bottom:auto}
+.cl .cl-snap-after[data-kind=stand]>.cl-round {top:10px}
+/* Sân khấu bạc hà: thanh treo cho quần áo, mặt kệ cho giày và túi. */
+.cl-snap-after {display:grid;justify-items:center;align-items:start;padding:51px 16px 18px;background:var(--cl-mint);color:var(--cl-ink)}
+.cl-snap-after::before {content:"";position:absolute;left:0;right:0;top:27px;height:6px;background:#1b1812}
+.cl-snap-after>svg {position:absolute;z-index:1;left:50%;top:18px;stroke:#1b1812;stroke-width:2.6;stroke-linecap:round;transform:translateX(-50%)}
+.cl-snap-after[data-kind=clip] {padding-top:52px}
+.cl-snap-after[data-kind=stand] {align-items:end;padding:18px 16px 34px}
+.cl-snap-after[data-kind=stand]::before {top:auto;bottom:30px;height:6px;background:#1b181226}
+.cl-snap-after>:is(img,.cl-tint) {position:relative;width:auto;height:auto;max-width:100%!important;max-height:199px;filter:drop-shadow(0 6px 8px #1b2a2030)}
+.cl-snap-after[data-kind=stand]>:is(img,.cl-tint) {max-height:190px;max-width:84%!important}
+.cl-snap-wait,.cl-snap-lost {align-self:center;display:grid;justify-items:center;gap:10px;margin-top:6px;font-size:15px;font-weight:620;letter-spacing:-.016em;line-height:1.35;text-align:center;text-wrap:balance}
+.cl-snap-lost {gap:4px;font-weight:500}
+.cl-snap-lost strong {font-size:17px;font-weight:700;letter-spacing:-.024em}
+.cl-snap-wait>b {width:74px;height:84px;background:#1b1812;opacity:.16;animation:cl-snap-wait 1.3s ease-in-out infinite alternate}
+@keyframes cl-snap-wait {to{opacity:.42;transform:translateY(-3px)}}
+.cl .cl-snap-edge {margin:10px 20px 0;font-size:14.5px;letter-spacing:-.012em;line-height:1.4;color:var(--cl-text)}
+.cl-snap-go {display:flex;gap:8px;padding:12px 16px 0}
+.cl-snap-go .cl-button {padding-inline:14px}
+.cl .cl-snap-full {margin:14px 16px 0;padding:14px 18px;border-radius:24px;background:var(--cl-card);font-size:15.5px;letter-spacing:-.014em;line-height:1.42}
+.cl-snap-tips {display:grid;gap:11px;margin:16px 16px 0;padding:16px 18px;border-radius:28px;background:var(--cl-card);list-style:none}
+.cl-snap-tips li {display:flex;align-items:center;gap:11px;font-size:15px;letter-spacing:-.014em;line-height:1.35}
+.cl-snap-tips svg {flex:none;color:var(--cl-muted)}
+.cl .cl-snap-plain {display:flex;align-items:center;justify-content:center;width:calc(100% - 32px);min-height:48px;margin:6px 16px 0;font-size:15.5px;font-weight:640;letter-spacing:-.02em;text-align:center;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.cl .cl-snap-note {margin:6px 20px 0;font-size:14px;letter-spacing:-.01em;line-height:1.42;color:var(--cl-muted);text-wrap:pretty}
+/* Thẻ ba dòng: cả hàng là một nút, tên hàng bên trái, giá trị bên phải. */
+.cl-snap-card {margin:10px 16px 0;padding:2px 18px;border-radius:28px;background:var(--cl-card)}
+.cl .cl-blank.is-row {display:flex;flex-direction:row-reverse;justify-content:space-between;gap:12px;width:100%;min-height:54px;border-radius:0}
+.cl-snap-card>:is(.is-row,label)+.is-row {border-top:1px solid var(--cl-line)!important}
+.cl-blank.is-row>span {flex:0 1 auto;gap:8px;height:auto;min-width:0;padding:0;background:none;font-size:16px;font-weight:680;letter-spacing:-.024em;line-height:1.25;text-align:right;white-space:normal}
+.cl-blank.is-row>em,.cl-snap-card>label>em {flex:none;font-size:15.5px;font-style:normal;letter-spacing:-.014em;color:var(--cl-muted)}
+.cl-snap-card>label {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}
+.cl .cl-snap-card>label>input {flex:1;min-width:0;height:44px;padding:0 0 0 12px;border:0;background:none;color:inherit;font:inherit;font-size:16px;font-weight:680;letter-spacing:-.024em;text-align:right}
+.cl-snap-days {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 0 13px}
+.cl .cl-snap-days>button {display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;border-radius:22px;background:var(--cl-soft);font-size:14.5px;font-weight:620;letter-spacing:-.02em;text-align:center}
+.cl .cl-snap-days>button[aria-pressed=true] {background:var(--cl-sun);color:#1b1812}
+.app-clothing .cl-snap-bar {position:absolute;z-index:40;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,var(--cl-page) 34%)}
+.app-clothing .cl-snap-bar .cl-button {display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:54px;padding:0 16px;border:0;border-radius:27px;color:var(--cl-text);font:inherit;font-size:16.5px;font-weight:690;letter-spacing:-.024em;box-shadow:0 6px 18px #1b18121f}
+.app-clothing .cl-snap-bar .cl-button.is-sun {color:#1b1812}
+.app-clothing .cl-snap-bar .cl-button.is-card {background:var(--cl-card)}
+.app-clothing .cl-snap-bar .cl-button:disabled {opacity:.62}
+.app-clothing .cl-snap-bar .cl-button:only-child {flex:0 1 auto;margin:0 auto;padding-inline:26px}
+/* Hàng nhóm trong bảng chọn loại đồ. */
+.cl-pick>nav {display:flex;gap:2px;margin-bottom:-14px;padding:5px 5px 17px;border-radius:18px 18px 0 0;background:var(--cl-pop);box-shadow:0 0 0 .5px var(--cl-pop-edge),0 10px 24px var(--cl-pop-shade)}
+.cl .cl-pick>nav>button {position:relative;isolation:isolate;flex:1 1 auto;min-width:44px;min-height:44px;padding:0 9px;font-size:14.5px;font-weight:640;letter-spacing:-.024em;text-align:center;color:var(--cl-muted)}
+.cl-pick>nav>button::before {content:"";position:absolute;z-index:-1;inset:4px 0;border-radius:13px}
+.cl .cl-pick>nav>button[aria-pressed=true] {color:var(--cl-press-ink)}
+.cl-pick>nav>button[aria-pressed=true]::before {background:var(--cl-press)}
+.cl-pick>nav+div[data-pair] {position:relative;grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:0 10px 24px var(--cl-pop-shade);clip-path:inset(0 -30px -40px)}
+.cl .cl-pick>div[data-pair]:not([data-grid])>[role=option] {justify-content:flex-start;gap:7px;padding:0 10px 0 7px;font-size:14.5px}
+/* Áo khoác tự chụp thường đóng khoá: tách ảnh làm hai vạt và mở ra để thấy áo bên trong. */
+.cl-split {display:block;position:relative;width:100%}
+.cl-split>img {position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none!important}
+.cl-split>img:first-child {clip-path:inset(0 50% 0 0);transform:translateX(-5%) rotate(3.4deg);transform-origin:30% 6%}
+.cl-split>img:last-child {clip-path:inset(0 0 0 50%);transform:translateX(5%) rotate(-3.4deg);transform-origin:70% 6%}
+.cl-tint.is-waiting {background:none}
+.clothing-own-photo.is-cut {background:none;border-radius:0;box-shadow:none}
+/* Sửa nét cắt bằng ngón tay. */
+.cl-snap-fix {padding-bottom:10px}
+.cl-snap-fix>header {padding:8px 20px 0}
+.cl-snap-canvas {display:grid;place-items:center;margin:12px 16px 0;padding:10px;border-radius:34px;background:var(--cl-mint)}
+.cl-snap-canvas>canvas {display:block;width:min(100%,calc(380px/var(--shape)));height:auto;border-radius:26px;background:#fff;touch-action:none;cursor:crosshair;transition:opacity .16s}
+.cl-snap-canvas[data-busy]>canvas {opacity:.72}
+.cl-snap-tools {display:flex;justify-content:space-between;gap:8px;padding:10px 16px 0}
+.cl-snap-tools>div {display:flex;gap:4px;padding:4px;border-radius:26px;background:var(--cl-card)}
+.cl .cl-snap-tools button {display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 14px;border-radius:22px;font-size:15px;font-weight:640;letter-spacing:-.02em;white-space:nowrap}
+.cl .cl-snap-tools>div[aria-label="Cỡ nét"]>button {padding:0}
+.cl .cl-snap-tools button[aria-pressed=true] {background:var(--cl-press);color:var(--cl-press-ink)}
+.cl-snap-tools i {border-radius:50%;background:currentColor}
+.cl .cl-snap-tools.is-low>button {background:var(--cl-card)}
+.cl .cl-snap-tools button:disabled {opacity:.45}
+@media (prefers-reduced-motion:reduce) {.cl-snap-wait>b {animation:none;opacity:.3}}
+.clothing-still .cl-snap-wait>b {animation:none;opacity:.3}
+@container clothing (width < 372px) {.cl :is(.cl-snap,.cl-snap-fix)>header h2 {font-size:27px}.cl-snap-pair {height:236px}.cl-snap-after>:is(img,.cl-tint) {max-height:167px}.app-clothing .cl-snap-bar .cl-button {padding:0 11px;font-size:15.5px}.cl-snap-go .cl-button {padding-inline:10px;font-size:15px}.cl .cl-snap-tools button {padding:0 10px;font-size:14px}}
+/* Phiếu ghi món không cần ảnh: món đang ghi hiện ngay bên cạnh nút chụp. */
+.cl-item-look {display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:16px}
+.cl-item-look>span {display:grid;place-items:center;height:128px;padding:10px;border-radius:28px;background:var(--cl-sky)}
+.cl-item-look>span>:is(img,.cl-tint) {width:auto;max-width:100%!important;height:auto;max-height:108px;object-fit:contain}
+.cl-item-look>span>.cl-tint {width:92%}
+.cl-item-look .cl-button {width:max-content}
+.cl-item-look small {display:block;margin-top:8px;font-size:14.5px;letter-spacing:-.012em;line-height:1.4;color:var(--cl-muted)}

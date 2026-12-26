@@ -2,7 +2,7 @@ import {handleAccountDeletion,registrationGeneration} from './account-deletion.t
 import {nativeBearerRequest} from './native-cors.ts';
 import {ownedUpload} from './account-uploads.ts';
 import { ACCOUNT_KEYS, normalizeRecords, isObject } from '../lib/account-data.mjs';
-import { assertLifeConsent } from '../lib/life-records.mjs';
+import { assertLifeConsent, LIFE_CONSENT_KEY } from '../lib/life-records.mjs';
 import { HOME_WALLPAPER_KEY, DEFAULT_HOME_WALLPAPER } from '../lib/home-wallpapers.mjs';
 import {membershipFromGrants} from '../lib/membership.mjs';
 import {petThemesAuthorized} from '../lib/pet-identity.mjs';
@@ -184,6 +184,8 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
     }
     // Ký ức photos: account-only, one object per photo, kept until the memory or the account is deleted.
     if(path==='/api/account/memory-photo') return await memoryPhoto(request,env);
+    // Ảnh món đồ đã tách nền của Mặc gì: chỉ nhận khi người dùng đang bật lưu Mặc gì vào tài khoản.
+    if(path==='/api/account/garment-photo') return await garmentPhoto(request,env);
     const imageKind=path==='/api/account/avatar'?'avatar':path==='/api/account/wallpaper'?'wallpaper':null;
     if(imageKind && request.method==='POST') {
       const {account}=await accountFor(request,env),db=dbFor(env);
@@ -196,7 +198,7 @@ export async function handleAccountRequest(request:Request,env:AccountEnv):Promi
       const bytes=await file.arrayBuffer(),b=new Uint8Array(bytes);
       const valid=(file.type==='image/jpeg'&&b[0]===255&&b[1]===216&&b[2]===255)||(file.type==='image/png'&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v))||(file.type==='image/webp'&&String.fromCharCode(...b.slice(0,4))==='RIFF'&&String.fromCharCode(...b.slice(8,12))==='WEBP');
       if(!valid) throw new HttpError(400,'Nội dung ảnh không hợp lệ.');
-      const count=await db.prepare("SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND created_at > ? AND object_key NOT LIKE 'memories/%'").bind(account.id,Date.now()-3600000).first<{count:number}>();
+      const count=await db.prepare("SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND created_at > ? AND object_key NOT LIKE 'memories/%' AND object_key NOT LIKE 'garments/%'").bind(account.id,Date.now()-3600000).first<{count:number}>();
       if((count?.count||0)>=20) throw new HttpError(429,'Bạn đã đổi nhiều ảnh trong giờ qua. Hãy thử lại sau.');
       const id=crypto.randomUUID(),key=`${imageKind}s/${account.id}/${id}`;
       await ownedUpload(env,account.id,key,async()=>{
@@ -260,6 +262,50 @@ async function memoryPhoto(request:Request,env:AccountEnv):Promise<Response>{
   }
   if(request.method==='DELETE'){
     await env.BUCKET.delete(file.object_key);
+    await db.prepare('DELETE FROM account_files WHERE id = ? AND account_id = ?').bind(id,account.id).run();
+    return json({ok:true});
+  }
+  throw new HttpError(405,'Không hỗ trợ.');
+}
+
+export const GARMENT_PHOTO_LIMITS={bytes:400_000,perHour:120,total:160} as const;
+/** Mã ảnh do máy người dùng tạo, nên ảnh trên máy và trên tài khoản là một; gửi lại cùng mã không tạo thêm bản. */
+async function garmentPhoto(request:Request,env:AccountEnv):Promise<Response>{
+  const {account,role}=await accountFor(request,env),db=dbFor(env),prefix=`garments/${account.id}/`,id=new URL(request.url).searchParams.get('id')||'';
+  if(!env.BUCKET) throw new HttpError(503,'Chưa kết nối được kho ảnh.');
+  if(!PHOTO_ID_RE.test(id)) throw new HttpError(404,'Không tìm thấy ảnh.');
+  const file=await db.prepare('SELECT account_id, object_key, content_type FROM account_files WHERE id = ?').bind(id).first<{account_id:string;object_key:string;content_type:string}>();
+  const own=file&&file.account_id===account.id&&file.object_key===prefix+id?file:null;
+  if(request.method==='POST'){
+    if(own) return json({id});
+    if(file) throw new HttpError(409,'Mã ảnh đã được dùng.');
+    let consent:{clothing?:boolean}={};try{consent=JSON.parse((await stateFor(db,account.id,role)).data[LIFE_CONSENT_KEY]||'{}');}catch{}
+    if(consent.clothing!==true) throw new HttpError(403,'Hãy bật lưu Mặc gì vào tài khoản trước.');
+    if(Number(request.headers.get('Content-Length')||0)>GARMENT_PHOTO_LIMITS.bytes+50_000) throw new HttpError(413,'Ảnh món đồ quá lớn.');
+    const bytesBody=await boundedBody(request,GARMENT_PHOTO_LIMITS.bytes+50_000);
+    let form:FormData;try{form=await new Response(bytesBody,{headers:{'Content-Type':request.headers.get('Content-Type')||''}}).formData();}catch{throw new HttpError(400,'Tệp tải lên không đúng định dạng.');}
+    const photo=form.get('file');
+    if(!(photo instanceof File)||photo.size>GARMENT_PHOTO_LIMITS.bytes||!['image/png','image/webp'].includes(photo.type)) throw new HttpError(400,'Ảnh món đồ chưa đúng định dạng.');
+    const bytes=await photo.arrayBuffer();
+    if(!validImage(photo.type,new Uint8Array(bytes))) throw new HttpError(400,'Nội dung ảnh không hợp lệ.');
+    const recent=await db.prepare('SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND created_at > ? AND object_key LIKE ?').bind(account.id,Date.now()-3600000,prefix+'%').first<{count:number}>();
+    if((recent?.count||0)>=GARMENT_PHOTO_LIMITS.perHour) throw new HttpError(429,'Bạn đã thêm nhiều ảnh trong giờ qua. Hãy thử lại sau.');
+    const total=await db.prepare('SELECT COUNT(*) AS count FROM account_files WHERE account_id = ? AND object_key LIKE ?').bind(account.id,prefix+'%').first<{count:number}>();
+    if((total?.count||0)>=GARMENT_PHOTO_LIMITS.total) throw new HttpError(409,'Tài khoản đã đủ ảnh món đồ. Bỏ bớt món cũ trước khi thêm.');
+    await ownedUpload(env,account.id,prefix+id,async()=>{
+      await env.BUCKET!.put(prefix+id,bytes,{httpMetadata:{contentType:photo.type}});
+      await db.prepare('INSERT INTO account_files (id, account_id, object_key, content_type, created_at) VALUES (?, ?, ?, ?, ?)').bind(id,account.id,prefix+id,photo.type,Date.now()).run();
+    });
+    return json({id},201);
+  }
+  if(!own) throw new HttpError(404,'Không tìm thấy ảnh.');
+  if(request.method==='GET'){
+    const object=await env.BUCKET.get(own.object_key);
+    if(!object) throw new HttpError(404,'Không tìm thấy ảnh.');
+    return new Response(object.body,{headers:{'Content-Type':own.content_type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'"}});
+  }
+  if(request.method==='DELETE'){
+    await env.BUCKET.delete(own.object_key);
     await db.prepare('DELETE FROM account_files WHERE id = ? AND account_id = ?').bind(id,account.id).run();
     return json({ok:true});
   }

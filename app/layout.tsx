@@ -50,6 +50,8 @@ import "./onboarding.css";
 import "./clothing-bold.css";
 import "./clothing-find.css";
 import "./clothing-now.css";
+import "./clothing-snap.css";
+import "./clothing-howto.css";
 import "./house-genz.css";
 import "./house-cleaning.css";
 import "./house-desk.css";

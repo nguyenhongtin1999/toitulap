@@ -36,7 +36,7 @@ export const MEDIA_BACKUP_STATE = "_backup/state.json";
 export const MEDIA_BACKUP_RETENTION_MS = 30 * 86_400_000;
 export const MEDIA_BACKUP_MAX_BYTES = 50 * 1024 * 1024;
 const INTERNAL = "_backup/";
-const OWNED = /^(avatars|wallpapers|memories|community)\/([A-Za-z0-9_-]{1,80})\//;
+const OWNED = /^(avatars|wallpapers|memories|garments|community)\/([A-Za-z0-9_-]{1,80})\//;
 
 type Pass = { startedAt: number; objects: number; bytes: number; copied: number; identical: number; failed: number; skippedLarge: number };
 export type MediaBackupState = {

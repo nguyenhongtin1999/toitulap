@@ -11,6 +11,7 @@ import {CLOTHING_WEAR,clothingLookTone,fitLayout} from '../lib/clothing-fit.mjs'
 import {wearerSlot} from '../lib/clothing-wearer.mjs';
 import {GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
 import {GuideEditorialPicture} from './guide-editorial-picture';
+import {ClothingHowtoBody,ClothingHowtoFacts,ClothingHowtoSources,guideHowto} from './clothing-howto';
 import {CmsGuideContent,CmsGuideUnavailable} from './cms-guide-content';
 import {titleSize,type ClothingWardrobe} from './clothing-now';
 
@@ -97,8 +98,14 @@ export function ClothingCareFolds({entries,selectedId,guides,onGroup,onGuide}:{e
 }
 
 /** Một bài cẩm nang: tên bài trên nền màu của nhóm, các bước đọc liền một mạch, rồi tới đúng chỗ để làm thử. */
-export function ClothingGuidePage({guide,onBack,onUse}:{guide:ClothingGuide&EditorialGuidePresentation;onBack:()=>void;onUse:()=>void}){
- const {Icon,tone}=GUIDE_LOOK[guide.category]||{Icon:Shirt,tone:'sun'},source=!guide.cmsDocument&&guide.source?CLOTHING_SOURCES[guide.source]:null;
+export function ClothingGuidePage({guide,who,catalog,onBack,onUse,onTry}:{guide:ClothingGuide&EditorialGuidePresentation;who:ClothingWearer;catalog:ClothingPiece[];onBack:()=>void;onUse:()=>void;onTry:(title:string,selection:ClothingSelection)=>void}){
+ const {Icon,tone}=GUIDE_LOOK[guide.category]||{Icon:Shirt,tone:'sun'},source=!guide.cmsDocument&&guide.source?CLOTHING_SOURCES[guide.source]:null,howto=guideHowto(guide);
+ if(howto)return <article className="cl-guide is-howto">
+  <header className="cl-stage cl-guide-top" data-tone={howto.tone}><div className="cl-look-top"><Back onBack={onBack}/></div><h2 tabIndex={-1} data-page-title>{guide.title}</h2><p>{guide.editorialHint||guide.note}</p><ClothingHowtoFacts howto={howto}/></header>
+  <ClothingHowtoBody howto={howto} who={who} catalog={catalog} onTry={onTry}/>
+  <div className="cl-bar"><button type="button" className="cl-button is-sun" onClick={onUse}>{GUIDE_GOES[guide.target]||'Thử ngay'}<ArrowRight size={19} strokeWidth={2.2}/></button></div>
+  <ClothingHowtoSources howto={howto}/>
+ </article>;
  return <article className="cl-guide">
   <header className="cl-stage cl-guide-top" data-tone={tone}><div className="cl-look-top"><Back onBack={onBack}/></div><span className="cl-guide-mark"><GuideEditorialPicture src={guide.editorialImage} size={64} fallback={<Icon size={30} strokeWidth={1.8}/>}/></span><h2 tabIndex={-1} data-page-title>{guide.title}</h2>{guide.cmsVisibility!=='withdrawn'&&<p>{guide.editorialHint||guide.note}</p>}</header>
   {guide.cmsVisibility==='withdrawn'?<div className="cl-pad"><CmsGuideUnavailable/></div>:<>

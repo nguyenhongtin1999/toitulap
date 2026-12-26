@@ -374,6 +374,14 @@
       "scope": "wardrobe day notes on this device: occasion, chosen weather, daily checks"
     },
     {
+      "store": "IndexedDB toi-tu-lap-garments",
+      "scope": "owner garment photos after on-device background removal; original photos are never stored; uploaded only while the clothing group is saved to the account"
+    },
+    {
+      "store": "ttl-garment-photos-v1:<owner>",
+      "scope": "marker that this device holds garment photos, and whether the account has copies"
+    },
+    {
       "store": "ttl-profile-model-decor-v1:<owner>",
       "scope": "model decoration preferences"
     },
@@ -400,7 +408,7 @@
   ],
   "serverStores": [
     "D1 accounts/account_data/account_files and community/checklist tables",
-    "R2 uploaded account and community images",
+    "R2 uploaded account and community images, including cut-out garment photos only with the clothing sync choice",
     "R2 backup bucket <bucket>-backup: hourly copy of uploaded images; copies of deleted images kept at most 30 days; removed immediately with account deletion",
     "Firebase Authentication identities",
     "D1 account_deletions/account_deletion_files only while deletion is incomplete",

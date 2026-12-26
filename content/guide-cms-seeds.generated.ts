@@ -3949,6 +3949,578 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "imageScope": "legacy"
   },
   {
+    "id": "clothing:do-do",
+    "area": "clothing",
+    "title": "Đo đồ đang vừa để mua online",
+    "category": "Mua đồ",
+    "description": "Bốn số đo của món bạn thích nhất đáng tin hơn chữ S, M, L.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Trải món đang vừa nhất: Cài hết khuy, kéo khóa, vuốt phẳng trên sàn hoặc giường. Đừng kéo căng vải."
+      },
+      {
+        "id": "step_1",
+        "text": "Áo: đo bốn chỗ: A là ngang ngực, từ nách này sang nách kia. B là dài áo, từ đỉnh vai sát cổ thẳng xuống gấu. C là ngang vai, từ đường may vai này sang vai kia. D là dài tay, từ đường may vai xuống cửa tay."
+      },
+      {
+        "id": "step_2",
+        "text": "Quần: đo bốn chỗ: A là ngang cạp khi cạp nằm phẳng. B là ngang mông, chỗ rộng nhất. C là đáy, từ đường may đáy lên mép cạp. D là dài trong, từ đáy xuống gấu."
+      },
+      {
+        "id": "step_3",
+        "text": "Đặt cạnh bảng size của shop: Shop có thể ghi số đo phẳng hoặc số đo vòng. Ngang ngực 52 cm và vòng ngực 104 cm là cùng một chiếc áo: lấy số phẳng nhân đôi rồi mới so."
+      },
+      {
+        "id": "step_4",
+        "text": "Phân vân hai size: Áo thì ưu tiên số vai và ngực, quần thì ưu tiên số cạp và mông. Chiều dài thừa còn lên gấu được, chỗ chật thì khó nới."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Bridge & Burn, hướng dẫn đo đồ",
+        "url": "https://www.bridgeandburn.com/pages/fit-guide",
+        "note": ""
+      },
+      {
+        "title": "Printful, cách đo áo thun",
+        "url": "https://www.printful.com/blog/how-to-measure-a-t-shirt",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:do-chan",
+    "area": "clothing",
+    "title": "Đo chân trước khi đặt giày",
+    "category": "Mua đồ",
+    "description": "Một tờ giấy, một cây bút, và đo vào cuối ngày.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Chờ tới chiều tối: Chân nở ra sau một ngày đứng và đi, nên đo lúc này đôi giày sẽ không bị chật. Mang đúng loại tất bạn định đi cùng."
+      },
+      {
+        "id": "step_1",
+        "text": "Vẽ khi đang đứng: Đặt giấy sát tường, gót chạm tường, đứng dồn đều hai chân. Vạch một nét ngay đầu ngón dài nhất, không nhất thiết là ngón cái."
+      },
+      {
+        "id": "step_2",
+        "text": "Đo từ mép giấy tới vạch: Làm cả hai chân. Hai bên thường lệch nhau một chút, lấy số của bên dài hơn."
+      },
+      {
+        "id": "step_3",
+        "text": "Chừa khoảng 1 cm ở mũi: Từ ngón dài nhất tới mũi giày nên còn chừng 1 đến 1,3 cm. So với cột dài chân trong bảng size của đúng hãng đó, vì cùng số 40 mỗi hãng một cỡ."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Hội Phẫu thuật chỉnh hình Hoa Kỳ (AAOS)",
+        "url": "https://orthoinfo.aaos.org/en/staying-healthy/footwear-guide",
+        "note": ""
+      },
+      {
+        "title": "Trường Y Harvard",
+        "url": "https://www.health.harvard.edu/pain/10-tips-for-finding-the-right-shoes",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:la-so-mi",
+    "area": "clothing",
+    "title": "Là một chiếc sơ mi",
+    "category": "Chăm đồ",
+    "description": "Đi từ phần nhỏ tới phần lớn thì chỗ vừa là xong không nhăn lại.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Xem nhãn, làm ẩm nhẹ: Ba chấm trên hình bàn là: tối đa 200°C, hợp cotton và lanh. Hai chấm: 150°C, hợp polyester, len, lụa. Một chấm: 110°C. Vải hơi ẩm dễ phẳng hơn vải khô."
+      },
+      {
+        "id": "step_1",
+        "text": "Cổ áo: Dựng cổ lên, là mặt trong rồi mặt ngoài. Đi từ hai đầu nhọn vào giữa để cổ không bị dồn nếp."
+      },
+      {
+        "id": "step_2",
+        "text": "Cổ tay và tay áo: Mở khuy cổ tay, là phẳng cổ tay trước. Rồi vuốt tay áo theo đường may và là từ vai xuống."
+      },
+      {
+        "id": "step_3",
+        "text": "Cầu vai: Mắc một bên vai vào đầu nhọn của cầu là, là từ vai vào giữa lưng. Làm nốt bên kia."
+      },
+      {
+        "id": "step_4",
+        "text": "Thân sau, rồi hai thân trước: Là theo đường thẳng từ trên xuống, không xoay tròn. Tới hàng khuy thì lách mũi bàn là quanh khuy, đừng đè lên khuy."
+      },
+      {
+        "id": "step_5",
+        "text": "Treo lên ngay: Cài khuy trên cùng cho cổ đứng, để áo nguội hẳn rồi mới mặc hoặc cất. Mặc lúc vải còn nóng rất dễ nhăn lại."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "GINETEX, ký hiệu chăm sóc vải",
+        "url": "https://www.ginetex.net/userfiles/files/gin_bro_gb_rz_brochure_web.pdf",
+        "note": ""
+      },
+      {
+        "title": "Downy, cách là sơ mi",
+        "url": "https://downy.com/en-us/fabric-softener-tips/wrinkle-prevention-tips/how-to-iron-a-dress-shirt",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:nhan-giat",
+    "area": "clothing",
+    "title": "Đọc nhãn giặt trong nửa phút",
+    "category": "Chăm đồ",
+    "description": "Chỉ có năm hình. Biết năm hình này là không còn giặt hỏng đồ.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Chậu nước là giặt: Số trong chậu là nhiệt độ nước cao nhất. Bàn tay là giặt tay. Gạch dưới chậu là chọn chế độ nhẹ. Gạch chéo là không giặt nước."
+      },
+      {
+        "id": "step_1",
+        "text": "Tam giác là thuốc tẩy: Tam giác trống: tẩy được. Có hai vạch chéo bên trong: chỉ dùng loại tẩy oxy, không có clo. Gạch chéo cả hình: không tẩy."
+      },
+      {
+        "id": "step_2",
+        "text": "Hình vuông là làm khô: Có vòng tròn bên trong là sấy máy được, một chấm thì sấy nhẹ. Vạch đứng là phơi trên dây, vạch ngang là phơi nằm phẳng."
+      },
+      {
+        "id": "step_3",
+        "text": "Bàn là đếm chấm: Một chấm tối đa 110°C, hai chấm 150°C, ba chấm 200°C. Gạch chéo là không là."
+      },
+      {
+        "id": "step_4",
+        "text": "Vòng tròn là mang ra tiệm: Vòng tròn có chữ là giặt khô chuyên nghiệp, chữ cái dành cho thợ. Gạch chéo là không giặt khô."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "GINETEX, hiệp hội quản lý bộ ký hiệu",
+        "url": "https://www.ginetex.net/userfiles/files/gin_bro_gb_rz_brochure_web.pdf",
+        "note": ""
+      },
+      {
+        "title": "Bosch, giải thích ký hiệu giặt",
+        "url": "https://www.bosch-home.com/mt/bosch-innovations/washing-symbols",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:vet-ban",
+    "area": "clothing",
+    "title": "Dính bẩn: làm gì trong 5 phút đầu",
+    "category": "Chăm đồ",
+    "description": "Thấm chứ đừng chà, và khoan dùng nước nóng.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Vết nào cũng vậy: thấm trước: Ấn khăn sạch để hút, đổi mặt khăn liên tục. Chà mạnh chỉ làm vết loang và lún sâu hơn."
+      },
+      {
+        "id": "step_1",
+        "text": "Cà phê, trà, nước ngọt: Xả nước mát từ mặt sau của vải cho vết trôi ngược ra. Thoa nước giặt, chờ vài phút rồi giặt như thường."
+      },
+      {
+        "id": "step_2",
+        "text": "Dầu mỡ: Nước không kéo được dầu. Thoa một giọt nước rửa bát hoặc nước giặt, xoa nhẹ, để vài phút, rồi giặt ở mức nước ấm nhất mà nhãn cho phép."
+      },
+      {
+        "id": "step_3",
+        "text": "Máu, sữa, trứng: Chỉ dùng nước lạnh. Nước nóng làm chất đạm bám chặt vào sợi vải. Ngâm lạnh, xoa nước giặt rồi mới giặt."
+      },
+      {
+        "id": "step_4",
+        "text": "Mực bút bi: Lót khăn dưới vết, chấm cồn rửa tay bằng bông, thay bông khi đã lem mực. Thử trước ở gấu áo xem có phai màu không."
+      },
+      {
+        "id": "step_5",
+        "text": "Còn vết thì đừng sấy: Hơi nóng của máy sấy và bàn là làm vết bám luôn. Giặt lại tới khi sạch rồi mới làm khô bằng nhiệt."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Mississippi State University Extension",
+        "url": "https://extension.msstate.edu/sites/default/files/publications/publications/p1400.pdf",
+        "note": ""
+      },
+      {
+        "title": "Iowa State University Extension",
+        "url": "https://blogs.extension.iastate.edu/answerline/2022/12/13/holiday-stains",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:gap-ao",
+    "area": "clothing",
+    "title": "Gấp áo đứng được trong vali",
+    "category": "Tủ đồ",
+    "description": "Mở ra là thấy hết, rút một chiếc không làm đổ cả chồng.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Trải áo, vuốt phẳng: Tưởng tượng thân áo chia làm ba phần dọc bằng nhau."
+      },
+      {
+        "id": "step_1",
+        "text": "Gấp một bên vào giữa: Gấp cả tay áo theo, mép gấp chạy thẳng từ cạnh cổ xuống gấu."
+      },
+      {
+        "id": "step_2",
+        "text": "Gấp nốt bên kia: Áo thành một dải dài, hai cạnh song song."
+      },
+      {
+        "id": "step_3",
+        "text": "Gấp gấu lên gần cổ: Chừa khoảng hai ngón tay phía dưới cổ để phần dày nằm trong."
+      },
+      {
+        "id": "step_4",
+        "text": "Gấp làm ba rồi dựng đứng: Miếng áo chắc tay là tự đứng được. Xếp cạnh nhau như gáy sách."
+      },
+      {
+        "id": "step_5",
+        "text": "Vào vali: Giày và đồ nặng nằm sát phía bánh xe, áo dựng đứng ở giữa, đồ dễ nhăn trải trên cùng."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:treo-gap",
+    "area": "clothing",
+    "title": "Món nào treo, món nào gấp",
+    "category": "Tủ đồ",
+    "description": "Đồ dệt thoi thì treo, đồ dệt kim thì gấp.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Treo lên: Sơ mi, blazer, váy, chân váy, quần tây. Đây là những món dễ nhăn. Cài khuy trên cùng của sơ mi để cổ không đổ."
+      },
+      {
+        "id": "step_1",
+        "text": "Gấp lại: Áo len, cardigan, đồ thun, đồ tập. Treo lâu thì sức nặng kéo vai và cổ áo giãn ra."
+      },
+      {
+        "id": "step_2",
+        "text": "Sao cũng được: Áo thun dày, quần jean, áo khoác jean. Chọn cách nào giúp bạn dễ nhìn thấy đồ hơn."
+      },
+      {
+        "id": "step_3",
+        "text": "Để hở một chút: Đưa cả bàn tay vào giữa các móc được là vừa. Nhét chật thì đồ vừa nhăn vừa bí hơi ẩm."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Irish Times, dẫn lời The Woolmark Company",
+        "url": "https://www.irishtimes.com/life-style/fashion/2022/06/02/how-to-organise-your-wardrobe-to-make-getting-dressed-easier",
+        "note": ""
+      },
+      {
+        "title": "IKEA, sắp xếp quần áo",
+        "url": "https://www.ikea.com/us/en/rooms/bedroom/how-to/how-to-organize-your-clothes-pub9c325b77",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:mua-nom",
+    "area": "clothing",
+    "title": "Giữ tủ không mốc mùa nồm",
+    "category": "Chăm đồ",
+    "description": "Mốc cần ẩm. Bớt ẩm là bớt mốc.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Khô hẳn mới cất: Sờ gấu và nách áo, còn mát tay là còn ẩm. Đồ ướt nên được làm khô trong vòng một tới hai ngày để mốc không kịp mọc."
+      },
+      {
+        "id": "step_1",
+        "text": "Giữ phòng dưới 60% ẩm: Ngày nồm thì đóng cửa sổ, bật máy hút ẩm hoặc chế độ Dry của điều hoà. Một chiếc ẩm kế nhỏ cho bạn biết khi nào cần bật."
+      },
+      {
+        "id": "step_2",
+        "text": "Chừa chỗ cho gió: Kê tủ cách tường vài phân, không nhét chật. Ngày nắng khô mở cửa tủ nửa buổi."
+      },
+      {
+        "id": "step_3",
+        "text": "Đồ da và đồ ít mặc: Lau khô, để nơi thoáng, đừng bọc kín trong túi nilon. Thêm gói hút ẩm và thay khi đã no nước."
+      },
+      {
+        "id": "step_4",
+        "text": "Lỡ có đốm mốc: Mang ra ngoài trời, đeo khẩu trang, chải nhẹ cho sạch bụi mốc rồi giặt riêng theo nhãn và phơi thật khô. Đồ da hay đồ quý thì hỏi tiệm."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Cơ quan Bảo vệ Môi trường Mỹ (EPA)",
+        "url": "https://www.epa.gov/mold/ten-things-you-should-know-about-mold",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:so-vin",
+    "area": "clothing",
+    "title": "Ba kiểu sơ vin dễ mặc",
+    "category": "Phối đồ",
+    "description": "Cùng một áo một quần, đổi cách nhét gấu là ra vẻ khác.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Nhét gọn cả vòng: Hợp đi làm, dự tiệc. Kéo phẳng trước, gấp phần vải thừa hai bên hông ra sau rồi mới nhét để eo không phồng."
+      },
+      {
+        "id": "step_1",
+        "text": "Nhét nửa vạt trước: Hợp đi chơi, hẹn cà phê. Chỉ nhét một nắm tay vải phía trước, hai bên và phía sau thả tự nhiên."
+      },
+      {
+        "id": "step_2",
+        "text": "Thả ngoài: Áo gấu ngang, dài tới khoảng giữa khoá quần là vừa. Dài hơn thì chân trông ngắn lại."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:xan-tay",
+    "area": "clothing",
+    "title": "Xắn tay sơ mi không tuột",
+    "category": "Phối đồ",
+    "description": "Ba lần gấp, cả ngày không phải kéo lại.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Mở hết khuy tay: Cả khuy cổ tay lẫn khuy nhỏ ở khe tay. Vuốt tay áo cho thẳng."
+      },
+      {
+        "id": "step_1",
+        "text": "Lật một lần thật dài: Lộn cổ tay ngược ra ngoài, kéo lên tới ngay dưới khuỷu."
+      },
+      {
+        "id": "step_2",
+        "text": "Gấp phần dưới lên: Gấp phần vải còn lại che lên cổ tay, chừa mép cổ tay ló ra một chút. Chính nếp này giữ cho tay áo không tuột."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:dress-code",
+    "area": "clothing",
+    "title": "Thiệp ghi dress code thì mặc gì",
+    "category": "Theo dịp",
+    "description": "Sáu chữ hay gặp trên thiệp mời, kèm bộ mẫu để hình dung.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Đọc hết tấm thiệp trước: Giờ, địa điểm và cách in thiệp nói rất nhiều: tiệc tối ở khách sạn trang trọng hơn tiệc trưa ngoài trời. Chưa rõ thì nhắn hỏi chủ tiệc, không ai thấy phiền vì câu hỏi này."
+      },
+      {
+        "id": "step_1",
+        "text": "Casual: Đồ sạch, phẳng, lành lặn là được. Jean, áo thun, sneaker đều ổn."
+      },
+      {
+        "id": "step_2",
+        "text": "Smart casual: Nam: Đổi áo thun lấy polo hoặc sơ mi, đổi sneaker lấy giày lười. Nữ: Đổi áo thun lấy sơ mi hoặc áo kiểu, đổi sneaker lấy giày lười hoặc giày bệt."
+      },
+      {
+        "id": "step_3",
+        "text": "Business casual: Nam: Sơ mi có cổ với quần tây, giày da. Tránh jean rách, dép và áo in chữ to. Nữ: Sơ mi hoặc áo kiểu với quần tây hay chân váy. Tránh jean rách, dép lê và áo in chữ to."
+      },
+      {
+        "id": "step_4",
+        "text": "Cocktail, semi-formal: Nam: Đúng chuẩn là bộ vest tối màu với sơ mi. Chưa có vest thì sơ mi tối màu, quần tây và giày da là bộ gần nhất. Nữ: Váy dài khoảng gối, bộ đồ lụa hoặc bộ vest nữ. Giày kín mũi hoặc gót thấp."
+      },
+      {
+        "id": "step_5",
+        "text": "Formal, black tie: Nam: Tuxedo hoặc vest đen với nơ. Thiệp cưới Việt ghi mức này thì áo dài nam cũng rất đẹp. Thuê cho một buổi thường lợi hơn mua. Nữ: Đầm dạ hội dài. Thiệp cưới Việt ghi mức này thì áo dài là lựa chọn đẹp. Thuê cho một buổi thường lợi hơn mua."
+      },
+      {
+        "id": "step_6",
+        "text": "Theo màu: Nam: Mặc đúng một trong các màu ghi trên thiệp là đủ, không cần cả bộ. Sơ mi trắng với quần be là đã đúng rồi. Nữ: Mặc đúng một trong các màu ghi trên thiệp là đủ, không cần cả bộ. Với đám cưới, nhường màu trắng tinh cho cô dâu trừ khi thiệp có ghi."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Viện Emily Post, hướng dẫn dress code",
+        "url": "https://emilypost.com/advice/attire-guide-dress-codes-from-casual-to-white-tie",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
     "id": "meal:first-cook",
     "area": "meal",
     "title": "Mới nấu? Bắt đầu từ đây",

@@ -154,6 +154,9 @@ const LICENSES = [
   { name: "Colorfigures", file: "/licenses/colorfigures.txt", use: "Phong cách minh hoạ màu và đạo cụ 3D", owner: "© 2026 April Zhu" },
   { name: "Motionary", file: "/licenses/motionary.txt", use: "Chuyển động, widget và thẻ kiểu iOS", owner: "© 2026 Feiyu (Alan) Chang" },
   { name: "ScreenBench", file: "/licenses/screenbench.txt", use: "Hệ thiết kế Bento cho Ví, Thói quen và các sổ", owner: "© 2026 ScreenBench" },
+  { name: "U²-Net", file: "/licenses/cutout-model.txt", use: "Tách nền ảnh món đồ trong Mặc gì, chạy ngay trên máy", owner: "© 2020 Xuebin Qin và cộng sự" },
+  { name: "libwebp", file: "/licenses/libwebp.txt", use: "Nén ảnh món đồ đã tách nền", owner: "© 2010 Google Inc." },
+  { name: "Clothing dataset", file: "/licenses/clothing-photos.txt", use: "Ảnh gốc của một số món mẫu trong Mặc gì", owner: "Phạm vi công cộng, CC0 1.0" },
 ];
 const PRIVACY_ICONS: Record<string, LucideIcon> = { identity: UserRound, profile: Users, tools: ListChecks, wellbeing: HeartHandshake, safety: ShieldAlert, collections: Bookmark, assistant: Bird, voice: Mic, music: Smartphone, explore: Compass, media: CirclePlay, network: Globe };
 const PRIVACY_SOURCES = [

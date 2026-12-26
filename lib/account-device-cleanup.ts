@@ -1,5 +1,6 @@
 import {recentScreenStore} from './recent-screen-persistence.ts';
 import {clearIncidentActions} from './incident-action-repository.ts';
+import {clearGarmentPhotos} from './garment-photos.ts';
 // Only the selected owner's device namespace is removed. Guest and other owners stay intact.
 export function ownedDeviceKey(key:string,owner:string){
  if(!owner||owner==='guest'||!key.startsWith('ttl-'))return false;
@@ -10,6 +11,7 @@ export async function clearOwnedDeviceData(owner:string){
  for(const storage of [localStorage,sessionStorage])for(const key of Object.keys(storage))if(ownedDeviceKey(key,owner))storage.removeItem(key);
  await recentScreenStore.retain(owner,new Set());
  await clearIncidentActions(owner);
+ await clearGarmentPhotos(owner);
  await new Promise<void>((resolve,reject)=>{
   let abandoned=false;
   const opening=indexedDB.open('toi-tu-lap-music',2);

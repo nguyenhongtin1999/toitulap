@@ -1,4 +1,4 @@
-// Ảnh của tài khoản (ảnh đại diện, hình nền, ảnh kỷ niệm, ảnh cộng đồng) nằm sau /api và cần token.
+// Ảnh của tài khoản (ảnh đại diện, hình nền, ảnh kỷ niệm, ảnh món đồ, ảnh cộng đồng) nằm sau /api và cần token.
 // Thẻ <img> và background-image không tự gửi token, nên ở app native ta tải ảnh qua fetch (đã kèm token)
 // rồi thay bằng địa chỉ blob trên máy. Bản web không dùng tệp này.
 import { nativeApiOrigin } from '../lib/native-session';

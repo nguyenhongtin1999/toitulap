@@ -63,10 +63,24 @@ Không làm: chấm điểm gu, chuỗi ngày, mời mua hàng, gửi ảnh ngư
 ## Ảnh
 
 - `public/clothing-assets/cut/` là ảnh cắt từ chính các ảnh minh họa có sẵn của app (xem `clothing-assets-20261003.json`): 30 ảnh món đồ, 4 ảnh người mặc cả bộ (`wear-*`) và 24 dáng trống (`shape-*`).
-- Món tự thêm không có ảnh thì tô màu người dùng chọn lên dáng trống. Món có ảnh thì hiện đúng ảnh đó trong khung bo góc; app chưa tự xóa nền.
+- Món tự thêm không có ảnh thì tô màu người dùng chọn lên dáng trống. Món chụp ở trang chụp thì nền được tách sẵn và hiện như món mẫu. Món thêm từ trước, chỉ có ảnh thu nhỏ, vẫn hiện trong khung bo góc; phiếu sửa có nút “Chụp món này” để thay bằng ảnh tách nền.
+- 17 món thêm ngày 27/12/2026 (polo, quần jean, quần short, blazer, hoodie khoá kéo, áo khoác gió, sandal, dép) dựng từ ảnh chụp thật thuộc phạm vi công cộng: tách nền bằng chính bộ tách nền của app, dựng thẳng, bỏ nhãn hiệu, chỉnh màu. Nguồn ghi ở `public/licenses/clothing-photos.txt`. Chưa có áo dài vì chưa tìm được ảnh dùng được.
 - 14 món thêm ngày 26/12/2026 (áo thun đen, xanh nhạt, vàng bơ; sơ mi đen, hồng nhạt; váy liền hồng phấn; quần kaki be; chân váy kem; khoác navy, khoác kem; gile đỏ rượu; loafer nâu; giày gót kem; túi đeo vai đen) là bản đổi màu của chính ảnh món đã tách nền. 12 ảnh trải phẳng `nam-*.webp`, `nu-*.webp` ghép từ các ảnh món đó.
 - `sporty.webp` cũ còn nhãn hiệu giày thật nên đã thay bằng `sporty-v203.webp`. Đừng đưa ảnh cũ trở lại.
 - Chỉ bốn bộ có ảnh người mặc. Đổi một món trên các bộ này thì hình chuyển sang bộ ghép từ ảnh món.
+
+## Đợt 2: đồ thật lên hình (27/12/2026)
+
+**Chụp món đồ** (`components/clothing-snap.tsx`, `clothing-snap-fix.tsx`). Chụp hoặc chọn tối đa 20 ảnh, app tự tách nền, gỡ móc áo, dựng thẳng, đoán loại đồ, màu và buổi hay mặc. Người dùng chỉ sửa chỗ chưa đúng; vết cắt sót thì tô bằng ngón tay. Mọi thứ chạy trong máy ở một luồng riêng, xem `scripts/garment-cutter/README.md`.
+
+- Loại đồ nằm ở `lib/clothing-kinds.mjs`: mỗi loại có món mẫu cùng kiểu cho từng bên (`like.nam`, `like.nu`), cỡ thật theo cm và những buổi hay mặc.
+- Đọc màu, dựng thẳng, tìm móc áo ở `lib/clothing-snap.mjs`, chỉ tính trên con số nên kiểm thử được trong Node.
+
+**Ảnh cất riêng** (`lib/garment-photos.ts`, `components/garment-images.tsx`). Trong dữ liệu tủ đồ, một món chỉ thêm `photo` (mã ảnh), `ratio`, `make`, `for`. Ảnh nằm ở IndexedDB `toi-tu-lap-garments`. Bật lưu Mặc gì vào tài khoản thì ảnh lên `/api/account/garment-photo` (R2, `garments/<tài khoản>/`), tắt thì tải về đủ rồi gỡ khỏi tài khoản. Món đã bỏ thì ảnh giữ thêm một ngày để kịp hoàn tác. Nhờ vậy tủ nhận 60 món tự thêm (`PERSONAL_LIMIT`).
+
+**Ghép bộ** (`lib/clothing-match.mjs`). Thêm luật cho quần short, sandal, hoodie, áo gió, blazer, polo. Món người dùng ghi “hay mặc khi” buổi nào thì máy tin lời đó và nói ra trong lý do.
+
+**Cẩm nang có hình** (`content/clothing-howto.ts`, `components/clothing-howto.tsx`, `app/clothing-howto.css`). 11 bài, mỗi bước một hình rộng 340 điểm ở `public/clothing-assets/cam-nang/`, nền trong suốt đặt trên màu phẳng của bài. Các bài này cũng nằm trong `CLOTHING_GUIDES` nên tìm được và sửa được trong Quản trị nội dung; bài đã sửa ở đó thì hiện bản đã sửa. Sửa chữ xong phải chạy `node scripts/generate-editorial-directory.mjs` rồi `node scripts/generate-guide-cms-seeds.mjs`.
 
 ## Dữ liệu
 
@@ -86,12 +100,12 @@ Ba khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở t�
 - `components/clothing-now|ask|studio|rail|week|detail|fit.tsx`: các màn.
 - `lib/clothing-match.mjs`, `lib/clothing-day.mjs`, `lib/clothing-roll.mjs`: ghép bộ, sổ trong ngày, điểm danh.
 - `components/use-clothing-day.ts`, `components/clothing-why.tsx`, `components/clothing-roll.tsx`, `components/clothing-find.tsx`: trời và ngày, lý do, điểm danh, bảng Tìm và Chuyển trang.
-- `app/clothing-now.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx` và `web-pages/app-styles.ts`.
+- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx` và `web-pages/app-styles.ts`.
 - Các tệp `clothing-atelier`, `-bold`, `-color-desk`, `-day-station`, `-departure`, `-look-studio`, `-retro-desk`, `-sample-bench`, `-style-lab`, `-volumes` không còn được trang gọi tới, giữ lại để tái sử dụng.
 
 ## Kiểm
 
-`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
+`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Đợt 2 có `clothing-snap`, `garment-cutter`, `garment-photos-device`, `garment-photo-account` và `clothing-howto`. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
 
 ## Khi cần trở về bản trước
 
