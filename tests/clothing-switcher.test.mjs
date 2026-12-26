@@ -8,7 +8,7 @@ test('Mặc gì: bỏ 3 nút nổi; nút Chuyển hướng trang tròn cạnh k�
  assert.doesNotMatch(s,/aria-label="Trung tâm điều khiển Mặc gì"/);
  assert.match(s,/tools=\{<><button type="button" className="clothing-round" aria-label="Tìm outfit và cẩm nang"[^]*?<\/button>\{switcher\('clothing-round'\)\}<\/>\}/);
  assert.equal((s.match(/<\/label>\{switcher\('clothing-page-switch'\)\}<\/div>/g)||[]).length,2,'Lookbook và Cẩm nang: nút nằm ngay cạnh ô tìm kiếm');
- const now=readFileSync(new URL('../components/clothing-now.tsx',import.meta.url),'utf8');assert.match(now,/aria-label="Đi đâu"><div className="cl-line"><h2>Đi đâu hôm nay\?<\/h2><div className="cl-tools">\{tools\}<\/div><\/div>\{sentence\}<\/section>/,'Đi đâu đứng đầu trang chính, hai nút nằm cùng hàng');
+ const now=readFileSync(new URL('../components/clothing-now.tsx',import.meta.url),'utf8');assert.match(now,/<div className="cl-home">\s*\{sentence\}/,'Câu “Hôm nay…” của Đi đâu đứng đầu trang chính');assert.match(now,/<h2>Mặc cho buổi nào\?<\/h2><div className="cl-tools">\{tools\}<\/div>/,'Hai nút nằm cùng hàng với “Mặc cho buổi nào?”');
  assert.match(s,/panel==='switcher'\?'Chuyển hướng trang'/);
  assert.doesNotMatch(s,/MỞ GẦN ĐÂY/);
 });

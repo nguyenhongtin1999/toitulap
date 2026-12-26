@@ -18,7 +18,7 @@ export function GarmentPhoto({piece,open=false,alt='',eager=false}:{piece:Clothi
 }
 
 // Tên bộ đặt cỡ chữ lớn nên từ ghép phải đi liền nhau khi xuống dòng.
-const PAIRS=/sơ mi|cà phê|chân váy|áo đấu|túi đen|quần be|mặc đen|đi tiệc|đi làm|đi học|cả ngày|cuối tuần|ngày nắng|màu xanh|dạo phố|có gu|ngày dài|nhịp riêng|nổi bật|ngoài sân|gile đỏ|thun đen|váy hồng|váy kem|trắng kem|buổi hẹn/gi;
+const PAIRS=/sơ mi|cà phê|chân váy|áo đấu|túi đen|quần be|quần navy|hồng dịu|mặc đen|đi tiệc|đi làm|đi học|cả ngày|cuối tuần|ngày nắng|màu xanh|dạo phố|có gu|ngày dài|nhịp riêng|nổi bật|ngoài sân|gile đỏ|thun đen|váy hồng|váy kem|trắng kem|buổi hẹn/gi;
 export const outfitTitle=(title:string)=>title.replace(PAIRS,words=>words.replace(' ','\u00a0'));
 
 /** Một món đứng trong ô: tự co theo khung, không méo. */

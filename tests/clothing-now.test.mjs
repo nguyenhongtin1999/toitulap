@@ -85,7 +85,7 @@ test('kiểu dáng mới chỉ nằm trong Mặc gì, chuyển động ngắn v�
  assert.doesNotMatch(css,/text-transform:uppercase|url\(|repeating-linear-gradient|rotate[XYZ]\(|preserve-3d/);
  for(const path of ['app/layout.tsx','web-pages/app-styles.ts']){const list=text(path);assert.ok(list.indexOf('clothing-now.css')>list.indexOf('clothing-find.css')&&list.indexOf('clothing-find.css')>0,path);}
  const font=text('app/fonts.css').match(/font-family: 'Bricolage';[^}]*url\((\/fonts\/bricolage-[0-9a-f]{8}\.woff2)\)/);assert.ok(font);assert.ok(existsSync(file('public'+font[1])));assert.match(text('public/fonts/bricolage-OFL.txt'),/SIL OPEN FONT LICENSE Version 1\.1/i);
- for(const [ink,ground] of [['#1b1812','#ffd43a'],['#1b1812','#ff9fbf'],['#1b1812','#cc8199'],['#1b1812','#93b04a'],['#1b1812','#cb966a'],['#1b1812','#aa9cd2'],['#5d5749','#f1f4f9'],['#5d5749','#e9edf5'],['#5d5749','#e8e4fa'],['#bfb8ab','#1f2533'],['#bfb8ab','#10141d'],['#f7f3ea','#2b3344']])assert.ok(contrast(ink,ground)>=4.5,ink+' trên '+ground);
+ for(const [ink,ground] of [['#1b1812','#ffd43a'],['#1b1812','#ff9fbf'],['#1b1812','#cc8199'],['#1b1812','#93b04a'],['#1b1812','#cb966a'],['#1b1812','#aa9cd2'],['#5d5749','#f1f4f9'],['#5d5749','#e9edf5'],['#5d5749','#e8e4fa'],['#5d5749','#ece5ff'],['#bfb8ab','#282341'],['#1b1812','#9aa4b7'],['#bfb8ab','#1f2533'],['#bfb8ab','#10141d'],['#f7f3ea','#2b3344']])assert.ok(contrast(ink,ground)>=4.5,ink+' trên '+ground);
 });
 
 test('thao tác thật trên trang: đổi món, mặc hôm nay, dán bảng, hẹn ngày, quẹt gu, xem kỹ một bộ',async()=>{

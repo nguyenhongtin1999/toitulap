@@ -1,12 +1,12 @@
 /* Mặc gì, bản 2027: mảng màu phẳng và ảnh quần áo thật đã tách nền (mẫu 1158, 1161, 1167, 1169, 1170, 1174; thêm 1159 và 1163).
    Mỗi mảng màu là một sân khấu cho đồ nên chữ trên đó luôn đậm; phần trang quanh sân khấu mới đổi theo giao diện sáng, tối. */
 :is(.app-clothing,.clothing-sheet,.clothing-care-dialog,.clothing-store-dialog) {
- --cl-ink:#1b1812;--cl-page:#f1f4f9;--cl-card:#ffffff;--cl-tile:#ffffff;--cl-soft:#e9edf5;--cl-text:#1b1812;--cl-muted:#5d5749;--cl-line:#1b18121a;
+ --cl-ink:#1b1812;--cl-page:#f1f4f9;--cl-card:#ffffff;--cl-tile:#ffffff;--cl-say:#ece5ff;--cl-soft:#e9edf5;--cl-text:#1b1812;--cl-muted:#5d5749;--cl-line:#1b18121a;
  --cl-sun:#ffd43a;--cl-sky:#bcd5ff;--cl-pink:#ffbfd3;--cl-lime:#dcebad;--cl-grass:#b9df5a;--cl-lilac:#ddd0ff;--cl-mint:#b9e8d8;--cl-peach:#ffbf80;--cl-rose:#ff9fbf;--cl-white:#ffffff;--cl-plain:#ffffff;--cl-pick:#fff1c6;--cl-veil:#ffffffb8;
  --cl-press:#1b1812;--cl-press-ink:#ffffff;--cl-yellow:linear-gradient(#ffe25a,#ffd51e 55%,#ffcb14);--cl-shade:#3a280024;
 }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.app-clothing,.clothing-sheet,.clothing-care-dialog,.clothing-store-dialog) {
- --cl-page:#10141d;--cl-card:#1f2533;--cl-tile:#9aa4b7;--cl-soft:#2b3344;--cl-text:#f7f3ea;--cl-muted:#bfb8ab;--cl-line:#ffffff1f;
+ --cl-page:#10141d;--cl-card:#1f2533;--cl-tile:#9aa4b7;--cl-say:#282341;--cl-soft:#2b3344;--cl-text:#f7f3ea;--cl-muted:#bfb8ab;--cl-line:#ffffff1f;
  --cl-sun:#cfa93a;--cl-sky:#8fabd8;--cl-pink:#cf92a7;--cl-lime:#a9b87a;--cl-grass:#93b04a;--cl-lilac:#aa9cd2;--cl-mint:#86b8a7;--cl-peach:#cb966a;--cl-rose:#cc8199;--cl-white:#c9c7cf;--cl-plain:#1f2533;--cl-pick:#3a3322;--cl-veil:#ffffff4d;
  --cl-press:#f7f3ea;--cl-press-ink:#1b1812;--cl-shade:#00000047;
 }
@@ -134,16 +134,13 @@
 .cl-who button>strong {display:grid;place-items:center;width:100%;min-height:56px;border-radius:30px;background:#1b1812;color:#fff;font-size:18px;font-weight:700;letter-spacing:-.028em}
 .cl .cl-who>.cl-note {margin:14px 2px 0;font-size:14.5px}
 
-/* Trang chính mở bằng “Đi đâu”: chọn ở đây thì bộ lớn ngay bên dưới đổi theo */
-.cl-where {padding:4px 0 14px}
-.cl-where>.cl-line {margin-top:0;padding:0 16px 0 18px}
-.cl .cl-where>.cl-line>h2 {font-family:Bricolage,Geist,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.028em;line-height:1.12}
-.cl .cl-tell {margin:8px 0 0;padding:0 18px;font-size:23px;font-weight:660;letter-spacing:-.034em;line-height:50px;color:var(--cl-text)}
-.cl-tell .cl-blank {color:var(--cl-ink)}
-.cl .cl-near {margin:0 18px 10px;font-size:15px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted)}
+/* Trang chính mở bằng câu “Đi đâu” (mẫu 1161): đổi một chỗ trống thì bộ lớn ngay bên dưới đổi theo */
+.cl-home>.cl-say {margin-bottom:8px}
+.cl .cl-near {margin:2px 26px 10px;font-size:15px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted)}
 
 /* 1158, Chạm là đổi */
-.cl-now {height:478px;overflow:hidden}
+/* overflow-anchor: đổi buổi ở hàng bên dưới thì hình trong bộ lớn thay đổi, trang không được tự cuộn theo. */
+.cl-now {height:478px;overflow:hidden;overflow-anchor:none}
 .cl-now-copy {position:absolute;z-index:2;left:18px;top:16px;width:47%}
 .cl-now-copy h2 {font-size:43px;line-height:.98}
 .cl-now-copy h2[data-long="1"] {font-size:36px;line-height:1.01}
@@ -200,9 +197,11 @@
 .cl-corners small {font-size:13.5px;letter-spacing:-.014em;line-height:1.25}
 
 /* 1161, Kể một câu */
-.cl-stage.cl-say {margin-inline:0;padding:12px 18px 6px;border-radius:0;background:none;color:var(--cl-text)}
+.cl-stage.cl-say {padding:14px 18px 18px;background:var(--cl-say);color:var(--cl-text)}
 .cl-say .cl-blank {color:var(--cl-ink)}
-.cl .cl-say>h2 {font-size:33px;line-height:56px;letter-spacing:-.03em;text-wrap:wrap}
+/* Cỡ chữ co theo bề ngang trang để viên dài nhất vẫn nằm trọn trong tấm, kể cả máy hẹp hay chữ rất to. */
+.cl .cl-say>h2 {font-size:33px;font-size:min(33px,calc((100cqw - 104px)/var(--wide,8.95)));line-height:max(50px,1.7em);letter-spacing:-.03em;text-wrap:wrap}
+.cl-say[data-wide] {--wide:9.8}
 .cl-hold {white-space:nowrap}
 .cl .cl-say>p {margin:8px 0 0;font-size:14.5px;letter-spacing:-.012em;color:var(--cl-muted)}
 .cl-answers {display:flex;gap:12px;padding:4px 16px 0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -717,12 +716,9 @@ html:not([data-theme=dark]) .iphone-shell:not([data-theme=dark]) .clothing-store
 /* Ô tìm kiếm: viền chọn nằm ở cả khung, không vẽ thêm một khung nữa bên trong. */
 .iphone-shell .app-clothing .cl :is(.cs-search,.wc-search,.clothing-search,.cl-find) input:focus-visible {outline:0;box-shadow:none}
 .iphone-shell .app-clothing .cl :is(.cs-search,.wc-search,.clothing-search):focus-within {outline:3px solid var(--cl-text);outline-offset:2px;box-shadow:none}
-@container clothing (width < 400px) {.cl .cl-tell {font-size:21.5px;line-height:49px}.cl-tell .cl-blank>span {padding:0 11px 0 13px}.cl-tell .cl-blank svg {margin-left:5px}}
 @container clothing (width < 392px) {.cl-board-tools {gap:6px}.cl .cl-board-tools>.cl-round {width:46px;height:46px}}
 @container clothing (width < 372px) {
  .cl-now-copy h2 {font-size:36px}.cl-now-copy h2[data-long="1"] {font-size:30px}.cl-now-copy h2[data-long="2"] {font-size:26px}
- .cl .cl-say>h2 {font-size:28px;line-height:52px}
- .cl .cl-where>.cl-line>h2 {font-size:26px}.cl .cl-tell {font-size:19.5px;line-height:48px}
  .cl-now[data-figure=wear] .cl-now-figure {right:8px;height:440px}
  .cl-now-swap {width:min(188px,57%)}.cl .cl-today-figure {top:22px;right:2px;width:152px;height:262px}.cl-today-figure.is-empty {right:16px}
  .cl-pairs:not(.is-pick) {grid-template-columns:repeat(3,minmax(0,1fr))}.cl-pairs:not(.is-pick)>button:nth-child(4) {display:none}
@@ -730,7 +726,7 @@ html:not([data-theme=dark]) .iphone-shell:not([data-theme=dark]) .clothing-store
  .cl .cl-button {padding-inline:14px;font-size:15px}.cl-look-stage[data-figure=fit] .cl-look-figure {height:min(340px,196px/var(--ratio))}
  .cl .cl-deck-card .cl-deck-open>strong {font-size:25px}.cl-today-copy ul {font-size:14.5px}
 }
-@container clothing (width < 332px) {.cl .cl-where>.cl-line>h2 {font-size:22.5px}.cl-where>.cl-line {gap:8px}.cl .cl-tell {font-size:17.6px}.cl-tell .cl-blank>span {padding:0 10px 0 12px}.cl .cl-who>h2 {font-size:31px}}
+@container clothing (width < 332px) {.cl .cl-who>h2 {font-size:31px}}
 /* Chữ rất to trên máy hẹp: bớt món phụ, thu nhỏ hình và cho nút chính xuống một hàng riêng để chữ không bị che. */
 @container clothing (width < 316px) {
  .cl-day-outfit>span:nth-of-type(n+3) {display:none}

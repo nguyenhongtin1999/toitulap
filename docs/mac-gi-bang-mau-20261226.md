@@ -33,7 +33,8 @@ Xem kỹ một bộ, so sánh, mặc lại, chuẩn bị, chăm đồ, cẩm nan
 - `who` trên món và bảng màu cho biết thuộc bên nào; không ghi là đồ ai cũng mặc được. Mỗi bộ mẫu phải ghi `who`. Mỗi bên có 10 bộ, dịp nào cũng có ít nhất 3 bộ.
 - Các thành phần của trang chỉ nhận danh sách đã lọc (`looks`, `closet`, `boards`, `wardrobe`), không tự lấy từ danh mục. Khi ghi vẫn dùng `os.*` đầy đủ.
 - Đổi bên ở ô cuối trang chính hoặc đầu bảng Chuyển hướng trang. Bộ đã lưu có món của bên kia được cất riêng và báo số lượng trong Đã lưu; không xóa gì. Món người dùng tự thêm luôn hiện ở cả hai bên.
-- Trang chính mở bằng câu “Đi đâu hôm nay?”; bộ lớn ngay bên dưới là bộ hợp nhất với câu đó, nút đổi bộ đi qua các bộ còn lại.
+- Trang chính mở bằng đúng câu của Đi đâu (“Hôm nay hẹn gặp, trời se lạnh, thích mặc kiểu nào cũng được”), dùng chung thành phần `ClothingSentence`; không rút gọn và không thêm tiêu đề. Bộ lớn ngay bên dưới là bộ hợp nhất với câu đó, nút đổi bộ đi qua các bộ còn lại.
+- “Mặc cho buổi nào?” đứng ngay trên ba bộ của buổi đang chọn và luôn cùng một buổi với câu trên đầu trang.
 - Bộ có tên nói thẳng một dịp thì ghi `says`. `recommendClothing` đưa bộ đúng dịp lên và lùi bộ mang tên dịp khác xuống.
 
 ## Ảnh

@@ -16,7 +16,8 @@ test('mỗi bên có tủ riêng, đủ bộ cho mọi dịp và không món nà
   assert.ok(looks.length>=8,who);assert.ok(looks.every(look=>look.who===who));assert.equal(new Set(looks.map(look=>look.title)).size,looks.length);assert.ok(looks[0].id in CLOTHING_WEAR,'Bộ đứng đầu có người mặc mẫu đúng bên');
   for(const look of looks){assert.ok(clothingReady(look.selection,pieces),look.id);for(const slot of CLOTHING_SLOTS)assert.ok(pieces.some(piece=>piece.id===look.selection[slot.id]),look.id+' '+slot.id);}
   for(const occasion of CLOTHING_OCCASIONS)assert.ok(recommendClothing(looks,pieces,{occasion:occasion.id}).length>=3,who+' '+occasion.id);
-  // Bộ đứng đầu không được mang tên một dịp khác với dịp đang hỏi.
+  // Bộ đứng đầu không được mang tên một dịp khác với dịp đang hỏi; bộ nào nói tên một dịp thì phải ghi `says`.
+  for(const look of looks)assert.equal(/(?<!\p{L})(đi làm|đi học|đi tiệc|dự tiệc|hẹn)(?!\p{L})/iu.test(look.title.normalize('NFC')),!!look.says,look.title);
   for(const occasion of CLOTHING_OCCASIONS){const first=recommendClothing(looks,pieces,{occasion:occasion.id})[0].look;assert.ok(!first.says||first.says===occasion.id||first.says==='Hẹn gặp',who+' '+occasion.id+' → '+first.title);}
   for(const slot of ['top','bottom','layer','shoes','bag'])assert.ok(pieces.filter(piece=>piece.slot===slot&&piece.kind!=='none').length>=3,who+' '+slot);
   for(const palette of wearerPalettes(who)){assert.ok(looks.some(look=>palette.looks.includes(look.id)),who+' '+palette.id);const bands=clothingToneBands(palette,pieces,{},who);assert.ok(bands.length>=4&&bands.every(band=>band.piece),who+' '+palette.id);assert.equal(new Set(bands.map(band=>band.piece.id)).size,bands.length);}
