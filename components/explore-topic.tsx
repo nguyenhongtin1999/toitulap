@@ -1,9 +1,10 @@
 'use client';
-// Khám phá · Bản “Túi mù”: thẻ của từng món và trang bên trong túi chủ đề, túi Đọc.
+// Khám phá · Bản “Túi mù”: thẻ của từng bài và trang bên trong túi chủ đề, túi Đọc. Video và podcast ở components/explore-media.tsx.
 // Túi chủ đề mở ra: món dùng được ngay, các món còn lại, video và podcast, bài liên quan trong Thư viện, rồi túi khác. Kiểu dáng ở app/explore-finds.css.
 import type {ReactNode} from 'react';
-import {ArrowUpRight,BookOpen,Calculator,Check,ChevronRight,Hand,Headphones,Layers2,ListChecks,MessageCircle,Phone,Play,Timer,TriangleAlert} from 'lucide-react';
+import {ArrowUpRight,BookOpen,Calculator,Check,ChevronRight,Hand,Layers2,ListChecks,MessageCircle,Phone,Timer,TriangleAlert} from 'lucide-react';
 import {FindBlocks} from './explore-finds';
+import {MediaRow} from './explore-media';
 import {FINDS,TOPIC_ROOMS} from '../content/explore-finds';
 import {libraryArticle} from '../content/library-articles';
 import {formOf,tidy,type Find,type FindBlock,type FindCover} from '../lib/explore-finds';
@@ -13,7 +14,7 @@ import {EXPLORE_TOPIC_CHIPS,findExploreTopic} from '../lib/explore-topics';
 import {dayKey} from '../lib/habits';
 
 type Shared={onOpen:(item:BagItem)=>void;action:(item:BagItem)=>ReactNode};
-const MARKS:Partial<Record<FindBlock['type'],typeof Play>>={calc:Calculator,combine:Hand,flip:Layers2,tick:ListChecks,timer:Timer,breath:Timer,count:Hand,messages:MessageCircle,choose:Hand,tally:ListChecks,danger:TriangleAlert,facts:Phone};
+const MARKS:Partial<Record<FindBlock['type'],typeof BookOpen>>={calc:Calculator,combine:Hand,flip:Layers2,tick:ListChecks,timer:Timer,breath:Timer,count:Hand,messages:MessageCircle,choose:Hand,tally:ListChecks,danger:TriangleAlert,facts:Phone};
 const toneOf=(item:BagItem)=>findExploreTopic(item.topic)?.tone;
 
 /** Mặt trước của thẻ nói luôn điều đáng nhớ nhất, không chỉ có tên bài. */
@@ -33,12 +34,6 @@ export function FindCard({item,wide,onOpen,action}:{item:BagItem;wide?:boolean}&
  const find=FINDS[item.id],Mark=MARKS[find.blocks[0].type]||BookOpen;
  return <article className="ef-card eb-tint" data-tone={toneOf(item)} data-look={find.look} data-cover={find.cover.kind} data-wide={wide||undefined}><button type="button" className="ef-card-open" aria-label={'Đọc '+item.title} onClick={()=>onOpen(item)}><span className="ef-cover" aria-hidden="true"><span><Cover cover={find.cover} find={find}/></span><img src={item.art} alt="" width={200} height={200} loading="lazy"/></span><strong>{tidy(item.title)}</strong><small><Mark size={15} strokeWidth={2.4} aria-hidden="true"/>{formOf(find).use}</small></button>{action(item)}</article>;
 }
-/** Video và podcast: một dòng có khung hình bên trái. */
-export function MediaRow({item,onOpen,action}:{item:BagItem}&Shared){
- const video=item.kind==='watch',Mark=video?Play:Headphones;
- return <article className="ef-media" data-kind={item.kind}><button type="button" aria-label={(video?'Mở video ':'Mở podcast ')+item.title} onClick={()=>onOpen(item)}><span className="ef-shot"><img src={item.image} alt="" width={264} height={176} loading="lazy"/><i aria-hidden="true"><Mark size={17} strokeWidth={2.5} fill={video?'currentColor':'none'}/></i></span><span><strong>{tidy(item.title)}</strong><small>{item.meta}</small></span></button>{action(item)}</article>;
-}
-
 /** Trang bên trong một túi chủ đề. */
 export function BagTopic({topic,onOpen,action,onArticle,onTopic}:{topic:string;onArticle?:(id:string)=>void;onTopic:(name:string)=>void}&Shared){
  const items=bagsAbout(topic),room=TOPIC_ROOMS[topic],hero=items.find(item=>item.id===room.hero)!,find=FINDS[hero.id],cards=items.filter(item=>item.kind==='read'&&item!==hero),media=items.filter(item=>item.kind!=='read'),articles=onArticle?room.read.flatMap(id=>libraryArticle(id)??[]):[],others=EXPLORE_TOPIC_CHIPS.filter(chip=>chip.name!==topic);

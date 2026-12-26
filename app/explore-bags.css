@@ -148,25 +148,6 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 .eb-room h2[data-long] { font-size:1.9375rem; line-height:1.1; }
 .eb-room p { margin-top:8px; font-size:1rem; font-weight:650; line-height:1.32; letter-spacing:-.018em; text-wrap:pretty; }
 .eb-room-bag { position:absolute; right:14px; top:9px; width:138px; height:auto; transform:rotate(7deg); filter:drop-shadow(0 16px 14px #00000030); }
-.eb-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.eb-card { position:relative; min-width:0; border-radius:26px; background:var(--ex-paper); }
-.eb-card-open { display:flex; flex-direction:column; width:100%; height:100%; padding:8px 8px 10px; border:0; border-radius:inherit; background:none; color:var(--ex-ink); text-align:left; }
-.eb-card-art { position:relative; display:block; width:100%; }
-.eb-card-art>img { display:block; width:100%; aspect-ratio:1/1.02; border-radius:20px; background:var(--eb-chip); object-fit:cover; }
-.eb-card-art>i { position:absolute; left:8px; bottom:8px; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#ffffff; color:#24124d; }
-.eb-card[data-kind="watch"] .eb-card-art>i { padding-left:2px; }
-.eb-card strong { display:block; margin:12px 6px 7px; font-size:1.0625rem; font-weight:780; line-height:1.18; letter-spacing:-.04em; overflow-wrap:break-word; }
-.eb-card small { display:flex; align-items:center; min-height:44px; margin:auto 6px 0; padding-right:42px; color:var(--ex-muted); font-size:.875rem; font-weight:580; line-height:1.28; letter-spacing:-.015em; }
-.eb-card small>span { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-.iphone-shell .eb-card>.ex-icon { position:absolute; right:9px; bottom:9px; background:var(--ex-soft); color:var(--ex-ink); }
-/* Túi chỉ có một món thì món đó nằm ngang hết tờ giấy, không để nửa bên trống. */
-.eb-grid[data-count="1"] { grid-template-columns:minmax(0,1fr); }
-.eb-grid[data-count="1"] .eb-card { border-radius:30px; }
-.eb-grid[data-count="1"] .eb-card-open { padding:10px 10px 12px; }
-.eb-grid[data-count="1"] .eb-card-art>img { aspect-ratio:16/10.4; border-radius:22px; }
-.eb-grid[data-count="1"] .eb-card-art>i { left:10px; bottom:10px; width:44px; height:44px; }
-.eb-grid[data-count="1"] .eb-card strong { margin:14px 8px 5px; font-size:1.375rem; line-height:1.16; }
-.eb-grid[data-count="1"] .eb-card small { margin-inline:8px; font-size:.9375rem; }
 .eb-sealed>p { margin:-4px 0 20px; color:var(--ex-muted); font-size:1rem; line-height:1.5; }
 
 /* Nút, bài đăng, trạng thái trống lấy từ home-explore.css, đổi màu và phông cho hợp. */
@@ -235,7 +216,6 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
   .eb-room h2 { font-size:2.125rem; }
   .eb-room h2[data-long] { font-size:1.625rem; }
   .eb-room-bag { right:10px; width:114px; }
-  .eb-card strong { font-size:1rem; }
   .eb-shelf { gap:16px 5px; }
   .eb-item>small { font-size:.78125rem; }
   .iphone-shell .eb-found .ex-primary { padding-inline:12px; white-space:nowrap; }
@@ -249,7 +229,6 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
   .eb-sheet { padding-inline:14px; }
   .eb-top { padding-inline:14px; }
   .eb-found>div { flex-direction:column; }
-  .eb-grid:not([data-count="1"]) { gap:8px; }
 }
 @container explore-switch (width < 320px) { .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { padding:0 12px; font-size:14px; } }
 @container explore-switch (width < 274px) { .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { gap:2px; } .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { padding:0 8px; font-size:13.5px; } }

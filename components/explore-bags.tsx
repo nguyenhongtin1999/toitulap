@@ -1,13 +1,12 @@
 'use client';
 // Khám phá · Bản “Túi mù”: mỗi loại nội dung là một chiếc túi giấy bạc. Túi Hôm nay xé ra một món bất kỳ, các túi còn lại chọn sẵn.
 // Phần xử lý (lọc, lưu, bài đăng, bảng) nằm ở home-explore.tsx, dùng chung với bản “Năm cánh cửa”. Kiểu dáng ở app/explore-bags.css.
-import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent,type ReactNode,type RefObject} from 'react';
-import {ArrowLeft,Headphones,LockKeyhole,Play,Scissors} from 'lucide-react';
+import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent,type RefObject} from 'react';
+import {ArrowLeft,LockKeyhole,Scissors} from 'lucide-react';
 import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
-import {BAG_LOOKS,type BagItem,type BagKind,type BagLook} from '../lib/explore-bags';
+import {BAG_LOOKS,type BagItem,type BagLook} from '../lib/explore-bags';
 
 export const bagArt=(name:string)=>`/explore-bags/${name}.webp`;
-const KIND:Record<BagKind,{name:string;open:string}>={read:{name:'Bài viết',open:'Đọc '},watch:{name:'Video',open:'Mở video '},listen:{name:'Podcast',open:'Mở podcast '}};
 // Giữ luôn thẻ ảnh đã tải để trình duyệt lấy lại từ bộ nhớ, không hỏi máy chủ lần nữa.
 const bagImages=new Map<BagLook,{image:HTMLImageElement;ready:Promise<BagLook>}>();
 /** Tải trước ảnh một màu của túi Hôm nay, rồi trả về màu nên hiện: chính màu đó, hoặc màu đầu tiên (đã có sẵn) khi mất mạng. Mạng chậm thì chỉ chờ một nhịp. */
@@ -95,10 +94,4 @@ export function BagRoom({tone,title,note,onBack,from}:{tone:string;title:string;
  // Tên từ ba chữ trở lên thì hai chữ cuối đi cùng nhau: “Góc / cộng đồng”, “Chuyện / tự lập”.
  const words=title.split(' '),name=words.length>2?words.slice(0,-1).join(' ')+'\u00a0'+words.at(-1):title;
  return <header className="eb-room"><button type="button" className="eb-back" onClick={onBack}><ArrowLeft size={19} strokeWidth={2.4} aria-hidden="true"/>Quay lại</button><div><h2 data-long={title.length>9||undefined}>{name}</h2><p>{note}</p></div><img ref={bag} className="eb-room-bag" src={bagArt(tone)} alt="" width={400} height={593}/></header>;
-}
-
-/** Một món trong túi. `mixed`: túi có nhiều loại nên ghi rõ đây là bài viết, video hay podcast. */
-export function BagCard({item,mixed,onOpen,action}:{item:BagItem;mixed?:boolean;onOpen:()=>void;action?:ReactNode}){
- const kind=KIND[item.kind],Badge=item.kind==='watch'?Play:item.kind==='listen'?Headphones:null;
- return <article className="eb-card" data-kind={item.kind}><button type="button" className="eb-card-open" aria-label={kind.open+item.title} onClick={onOpen}><span className="eb-card-art"><img src={item.image} alt={item.alt} width={300} height={300} loading="lazy"/>{Badge&&<i aria-hidden="true"><Badge size={17} strokeWidth={2.4} fill={item.kind==='watch'?'currentColor':'none'}/></i>}</span><strong>{item.title}</strong><small><span>{mixed?kind.name:item.meta}</span></small></button>{action}</article>;
 }

@@ -7,9 +7,11 @@ import {HomeExplore} from '../components/home-explore';
 import {ExploreDesignPin} from '../lib/explore-design-live';
 import type {ExploreDesign} from '../lib/explore-design';
 import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
-import {EXPLORE_EDITORIAL} from '../content/explore-catalog';
+import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog';
 import {FINDS,TOPIC_ROOMS} from '../content/explore-finds';
+import {MEDIA} from '../content/explore-media';
 import {bagsAbout,bagsOf} from '../lib/explore-bags';
+import {MEDIA_SPANS,secondsOf,spanOf} from '../lib/explore-media';
 
 // Mở thật từng túi chủ đề và bảng của cả danh mục với một vị khách, bấm thử các khối, ở cả hai bản thiết kế của Khám phá.
 const {window,document}=parseHTML('<html><body></body></html>');
@@ -24,7 +26,8 @@ const plain=(text:string|null|undefined)=>(text||'').replaceAll('\u00a0',' '),al
 const press=(el:Element|undefined|null,name:string)=>{assert.ok(el,'Có '+name);return settle(()=>{el!.dispatchEvent(new window.Event('click',{bubbles:true}));});};
 const named=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent)===name),starts=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent).startsWith(name));
 const panel=()=>document.querySelector('[role="dialog"]')!,close=()=>press(panel().querySelector('header .life-icon'),'nút đóng');
-let opened:string[]=[],articles:string[]=[],seen=0;
+let opened:string[]=[],articles:string[]=[],seen=0,played=0;
+const YOUTUBE='https://www.youtube-nocookie.com',title=()=>plain(panel().querySelector('header h3,header h2')!.textContent);
 
 for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
  const bags=design==='tui-mu';/* Bảng nào cũng vẽ vào trong khung .iphone-shell. */document.body.innerHTML='<div class="iphone-shell"><div id="root"></div></div>';opened=[];articles=[];
@@ -74,6 +77,38 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
   }
   await press(starts('Quay lại'),'nút quay lại');
  }
+ // Video và podcast: mở từ túi (hay ô) Xem và Nghe, nhảy tới từng đoạn, rồi sang bài đi cùng.
+ for(const kind of ['watch','listen'] as const){
+  const list=bagsOf(kind),{spans}=MEDIA_SPANS[kind];
+  await press(bags?starts(kind==='watch'?'Xem, ':'Nghe, '):document.querySelector('.ex-door-'+kind),kind);
+  if(bags){
+   const chips=()=>all('.ef-spans button');assert.equal(chips().length,spans.length+1);assert.equal(all('.ef-card').length,list.length);assert.ok(all('.ef-card').every(card=>/^\d+phút/.test(plain(card.querySelector('.ef-big')!.textContent))));
+   for(const [index] of spans.entries()){await press(chips()[index+1],'nhóm '+index);const count=list.filter(item=>spanOf(kind,item.minutes!)===index).length;assert.equal(all('.ef-card').length,count);assert.ok(plain(document.querySelector('.ef-spans [role="status"]')!.textContent).startsWith(count+' '));assert.equal(chips().filter(chip=>chip.getAttribute('aria-pressed')==='true').length,1);assert.equal(all('.ef-card').filter(card=>!card.hasAttribute('data-wide')).length%2,0);}
+   await press(chips()[0],'Tất cả');
+  }
+  for(const item of kind==='watch'?EXPLORE_VIDEOS:EXPLORE_PODCASTS){
+   const name='title' in item?item.title:item.episode,{moments=[],points=[],asks=[],pair}=MEDIA[item.id],mate=EXPLORE_EDITORIAL.find(entry=>entry.id===pair)!;
+   await press(starts((kind==='watch'?'Mở video ':'Mở podcast ')+name),'thẻ '+name);played++;const dialog=panel(),frame=()=>panel().querySelector('iframe')!;
+   assert.equal(title(),name);assert.ok(plain(dialog.querySelector('header')!.textContent).includes(item.minutes+' phút'));assert.ok(plain(dialog.textContent).includes(item.description));assert.equal(dialog.querySelector('.ex-panel-art')!.getAttribute('src'),item.image);
+   assert.equal(all('.ef-marks button',dialog).length,moments.length);assert.equal(all('.ef-points li',dialog).length,points.length);assert.equal(all('.ef-keep li',dialog).length,asks.length);assert.equal(dialog.querySelectorAll('button button,a button,button a').length,0);
+   for(const link of all('a',dialog)){assert.equal(link.getAttribute('target'),'_blank');assert.match(link.getAttribute('rel')||'',/noopener/);}
+   if('youtube' in item){
+    assert.ok(frame().getAttribute('src')!.startsWith(`${YOUTUBE}/embed/${item.youtube}?`));assert.doesNotMatch(frame().getAttribute('src')!,/autoplay|start=/,'mở bảng thì chưa tự phát');
+    if(moments.length){
+     // Chưa phát: khung nạp lại từ đúng giây. Đang phát: tua thẳng, không nạp lại; tin từ nơi khác thì bỏ qua.
+     const marks=()=>all('.ef-marks button',panel()),lit=()=>marks().findIndex(mark=>mark.getAttribute('aria-current')==='true');assert.equal(lit(),-1);await press(marks()[1],'đoạn thứ hai');assert.ok(frame().getAttribute('src')!.endsWith(`&start=${secondsOf(moments[1][0])}&autoplay=1`));assert.equal(lit(),1);
+     const sent:string[]=[],tell=(data:unknown,origin=YOUTUBE)=>settle(()=>{window.dispatchEvent(Object.assign(new window.Event('message'),{data:JSON.stringify(data),origin,source:frame().contentWindow}));});Object.defineProperty(frame(),'contentWindow',{value:{postMessage:(message:string,origin:string)=>{assert.equal(origin,YOUTUBE);sent.push(JSON.parse(message).func);}}});
+     await tell({event:'infoDelivery',info:{playerState:1,currentTime:0}},'https://example.test');await press(marks()[0],'đoạn đầu');assert.equal(sent.length,0,'tin lạ thì không tính là đang phát');assert.ok(frame().getAttribute('src')!.includes(`&start=${secondsOf(moments[0][0])}&`));
+     Object.defineProperty(frame(),'contentWindow',{configurable:true,value:{postMessage:(message:string,origin:string)=>{assert.equal(origin,YOUTUBE);sent.push(JSON.parse(message).func);}}});
+     await tell({event:'onStateChange',info:1});await tell({event:'infoDelivery',info:{currentTime:secondsOf(moments.at(-1)![0])+1}});assert.equal(lit(),moments.length-1,'đoạn đang phát sáng lên theo');
+     const before=frame().getAttribute('src');await press(marks()[1],'đoạn thứ hai');assert.deepEqual(sent,['seekTo','playVideo']);assert.equal(frame().getAttribute('src'),before);assert.equal(lit(),1);
+    }
+    if(!bags){await press(panel().querySelector('.ex-primary'),'nút chính');assert.equal(opened.at(-1),item.tool);assert.equal(document.querySelector('[role="dialog"]'),null);continue;}
+   }else assert.ok(frame().getAttribute('src')!.endsWith('/'+item.spotify));
+   assert.ok(plain(panel().querySelector('.ef-next')!.textContent).includes(mate.title));await press(panel().querySelector('.ef-next'),'bài đi cùng');assert.equal(title(),mate.title);assert.equal(all('.ef-keep li',panel()).length,3);await close();
+  }
+  await press(starts('Quay lại'),'nút quay lại');
+ }
  if(bags){
   // Túi Đọc: mỗi chủ đề một hàng; mở túi chủ đề từ đây thì quay lại vẫn về túi Đọc.
   await press(starts('Đọc, '),'túi Đọc');assert.equal(all('.ef-lane').length,EXPLORE_TOPIC_CHIPS.length);assert.equal(all('.ef-lane .ef-card').length,bagsOf('read').length);
@@ -84,5 +119,5 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
  }
  await settle(()=>root.unmount());
 }
-assert.equal(seen,EXPLORE_EDITORIAL.length*2);assert.deepEqual(errors,[],'không có lỗi nào khi vẽ');
-console.log(`PASS: mở ${seen} bảng ở hai bản thiết kế, bấm thử thẻ lật, lựa chọn, câu hỏi, bộ đếm, bộ ghép, tin nhắn mẫu, món kế tiếp và Thư viện.`);
+assert.equal(seen,EXPLORE_EDITORIAL.length*2);assert.equal(played,(EXPLORE_VIDEOS.length+EXPLORE_PODCASTS.length)*2);assert.deepEqual(errors,[],'không có lỗi nào khi vẽ');
+console.log(`PASS: mở ${seen} bài, ${played} video và podcast ở hai bản thiết kế, bấm thử từng đoạn video, thẻ lật, lựa chọn, câu hỏi, bộ đếm, bộ ghép, tin nhắn mẫu, món kế tiếp và Thư viện.`);

@@ -11,9 +11,11 @@ import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/expl
 import {ExploreEditorialCard,ExploreVideoCard,ExplorePodcastCard} from './explore-content-card';
 import {ExploreEditorialRow} from './explore-topics';
 import {ExploreDoors,ExploreTopicChips} from './explore-doors';
-import {BagCard,BagHome,BagRoom,BagShelf,BagTopics,loadBag,type BagOnShelf} from './explore-bags';
+import {BagHome,BagRoom,BagShelf,BagTopics,loadBag,type BagOnShelf} from './explore-bags';
 import {BagReads,BagTopic,FindCard} from './explore-topic';
-import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsOf,nextBagLook,type BagItem,type BagLook} from '../lib/explore-bags';
+import {BagMedia,MediaCard} from './explore-media';
+import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,nextBagLook,type BagItem,type BagLook} from '../lib/explore-bags';
+import {isWide} from '../lib/explore-media';
 import {useExploreDesign} from '../lib/explore-design-live';
 import {exploreTopicContent,findExploreTopic} from '../lib/explore-topics';
 import {findExploreContent} from '../lib/explore-content';
@@ -136,7 +138,7 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
  // Bản “Túi mù”: món trong túi đang mở, sáu túi trên kệ và tên túi ở đầu trang.
  const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),counts={read:`${EXPLORE_EDITORIAL.length} bài viết ngắn`,videos:`${EXPLORE_VIDEOS.length} video mẹo hay`,podcasts:`${EXPLORE_PODCASTS.length} tập podcast`,play:PLAY_LABEL};
  const kept=BAG_ITEMS.filter(item=>saved.includes(item.id)),keptCount=kept.length+(COMMUNITY_OPEN?saved.filter(id=>id.startsWith('post:')).length:0);
- const bagItems=filter==='saved'?kept:filter==='videos'?bagsOf('watch'):filter==='podcasts'?bagsOf('listen'):[],cardOf={onOpen:openItem,action:(item:BagItem)=>saveButton(item.id,item.title)};
+ const cardOf={onOpen:openItem,action:(item:BagItem)=>saveButton(item.id,item.title)};
  const shelf:BagOnShelf[]=[{art:'read',name:'Đọc',note:counts.read,onPick:()=>choose('read')},{art:'watch',name:'Xem',note:counts.videos,onPick:()=>choose('videos')},{art:'listen',name:'Nghe',note:counts.podcasts,onPick:()=>choose('podcasts')},
   {art:'play',name:'Chơi',note:counts.play,locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',note:COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL,locked:!COMMUNITY_OPEN,onPick:()=>choose('community')},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
  const bagName=!room?null:topicInfo?room:filter==='community'?{title:'Góc cộng đồng',note:COMMUNITY_OPEN?room.note:LOCKED_LABEL}:filter in counts?{title:'Túi '+room.title,note:counts[filter as keyof typeof counts]}:room;
@@ -150,7 +152,7 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
  useLayoutEffect(()=>{if(shownPlace.current===place)return;shownPlace.current=place;const scroller=bags&&rootRef.current?.closest('.mini-app-scroll');if(scroller)scroller.scrollTop=place?0:homeTop.current;},[bags,place]);
  // Hai bản thiết kế chỉ khác cách bày: báo tin, bảng tin cộng đồng, chân trang và mọi bảng bên dưới là một.
  const notices=!dialog&&!commentPost&&!entry&&!confirmDelete&&(socialVisible||!error)&&notice;
- const feedVisible=socialVisible&&!(bags&&filter==='saved'&&!!bagItems.length&&!posts.length);
+ const feedVisible=socialVisible&&!(bags&&filter==='saved'&&!!kept.length&&!posts.length);
  const feed=feedVisible&&<section className="ex-feed" aria-label={filter==='friends'?'Bài đăng từ bạn bè':filter==='saved'?'Bài viết đã lưu':'Bài đăng từ cộng đồng'}>
   {(bags&&filter==='saved'?posts.length>0:!(filter==='saved'&&!loading&&!posts.length&&!editorialItems.length&&(videos.length||podcasts.length)))&&<div className="ex-section-head"><h3>{feedTitle}</h3><button className="ex-icon" disabled={loading} onClick={()=>setRevision(n=>n+1)} aria-label="Làm mới bảng tin"><RefreshCw size={18} className={loading?'ex-loading':''}/></button></div>}
   {!bags&&editorialItems.map(item=><ExploreEditorialCard key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}
@@ -175,7 +177,8 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
     {empty&&<section className="eb-sealed" aria-label={empty.name}><h3>Túi này còn niêm{'\u00a0'}phong</h3><p>{empty.text}. Trong lúc này, xé thử túi khác{'\u00a0'}nhé.</p><BagShelf bags={shelf.slice(0,3)}/></section>}
     {topicInfo&&<BagTopic key={topicInfo.name} topic={topicInfo.name} onTopic={pickTopic} onArticle={onArticle} {...cardOf}/>}
     {filter==='read'&&!topicInfo&&<BagReads onTopic={pickTopic} {...cardOf}/>}
-    {!!bagItems.length&&<section aria-label="Món trong túi"><h3>Bên trong có gì</h3><div className="eb-grid" data-count={bagItems.length}>{bagItems.map(item=>item.kind==='read'?<FindCard key={item.id} item={item} {...cardOf}/>:<BagCard key={item.id} item={item} mixed={mixed} onOpen={()=>openItem(item)} action={saveButton(item.id,item.title)}/>)}</div></section>}
+    {(filter==='videos'||filter==='podcasts')&&<BagMedia key={filter} kind={filter==='videos'?'watch':'listen'} {...cardOf}/>}
+    {filter==='saved'&&!!kept.length&&<section aria-label="Món đã lưu"><h3>Bên trong có gì</h3><div className="ef-grid">{kept.map((item,index)=>{const Card=item.kind==='read'?FindCard:MediaCard;return <Card key={item.id} item={item} wide={isWide(index,kept.length)} {...cardOf}/>;})}</div></section>}
     {feed}{tail}
    </div>
   </>:<>
@@ -201,8 +204,8 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
    onAccept={id=>void action(async()=>{await mutate('/friends',{id,action:'accept'});await readFriends();setRevision(n=>n+1);})}
    onRemove={id=>void action(async()=>{await mutate('/friends',{id,action:'remove'});await readFriends();setRevision(n=>n+1);})}/>}
   {editorial&&<ArticlePanel item={editorial} save={saveState(editorial.id)} notice={notice} onOpen={onOpen} onClose={closeEntry} onNext={setEntry} onArticle={onArticle}/>}
-  {video&&<VideoPanel item={video} save={saveState(video.id)} notice={notice} onOpen={onOpen} onClose={closeEntry}/>}
-  {podcast&&<PodcastPanel item={podcast} save={saveState(podcast.id)} notice={notice} onClose={closeEntry}/>}
+  {video&&<VideoPanel item={video} save={saveState(video.id)} notice={notice} onOpen={onOpen} onClose={closeEntry} onNext={setEntry}/>}
+  {podcast&&<PodcastPanel item={podcast} save={saveState(podcast.id)} notice={notice} onClose={closeEntry} onNext={setEntry}/>}
   {commentPost&&<ExplorePanel art="/incident-detail/conversation-v2.webp" title="Cùng trò chuyện" onClose={()=>setCommentPost(null)} footer={profile?<ExploreReply value={comment} busy={busy} onChange={setComment} onSend={publishComment}/>:<button className="ex-primary" onClick={()=>{setCommentPost(null);begin('compose');}}>{account.isMember?'Tạo tên để bình luận':'Đăng nhập để bình luận'}<ArrowUpRight size={20}/></button>}>
    <ExploreThread post={commentPost} photos={photosOf(commentPost)} comments={comments} loading={commentsLoading} owner={userId} empty="Chưa có bình luận. Gửi một lời động viên nhé." menu={c=>c.author_id!==userId&&<SafetyMenuButton label={`Báo cáo hoặc chặn · bình luận của ${c.author_name}`} onOpen={()=>openSafety({kind:'comment',id:c.id,authorId:c.author_id,authorName:c.author_name})}/>}/>
    {commentsError&&<p className="ex-notice ex-error" role="alert">{commentsError}</p>}{notice}

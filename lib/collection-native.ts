@@ -63,8 +63,8 @@ export const COLLECTION_NATIVE_LIBRARY:CollectionNativeRecord[]=[
   ...PAPER_FORMS.map(g=>make('paper-form',g.id,g.title,lines(g.note,g.use,g.caution),{library:true,view:'forms'})),
   ...currentPaperLines(PAPER_GUIDES,localDay()).map(g=>make('paper-guide',g.id,g.title,lines(g.note,g.steps,(g.sources||[]).map(s=>s.label+' · '+s.url)),{library:true,view:'learn'})),
   ...EXPLORE_EDITORIAL.map(g=>make('editorial',g.id,g.title,lines(g.intro,g.steps),{library:true,image:g.image})),
-  ...EXPLORE_VIDEOS.map(g=>make('media',g.id,g.title,lines(g.creator,g.description,'Nguồn: '+g.source),{library:true,image:g.image,url:g.source})),
-  ...EXPLORE_PODCASTS.map(g=>make('media',g.id,g.episode,lines(g.name,g.creator,g.description,'Nguồn: '+g.source),{library:true,image:g.image,url:g.source})),
+  ...EXPLORE_VIDEOS.map(g=>make('media',g.id,g.title,lines(g.creator+', '+g.minutes+' phút',g.description,'Nguồn: '+g.source),{library:true,image:g.image,url:g.source})),
+  ...EXPLORE_PODCASTS.map(g=>make('media',g.id,g.episode,lines(g.name+', '+g.minutes+' phút',g.creator,g.description,'Nguồn: '+g.source),{library:true,image:g.image,url:g.source})),
 ];
 
 /** Live, read-only projections. Never writes progress, promotes a note, or copies private bodies into a folder. */

@@ -1,4 +1,4 @@
-/* Khám phá: phần bên trong từng món (components/explore-finds.tsx) và trang của túi chủ đề, túi Đọc (components/explore-topic.tsx).
+/* Khám phá: phần bên trong từng món (components/explore-finds.tsx), trang của túi chủ đề, túi Đọc (components/explore-topic.tsx), video và podcast (components/explore-media.tsx).
    Nạp ngay sau explore-bags.css. Mỗi khối lấy màu của chỗ chứa nó: --f-box là nền khối, --f-ink là chữ trên nền đó, --f-face là mặt giấy bên trong.
    Bảng của bản “Năm cánh cửa” không có biến --eb-*, nên mọi biến ở đây đều có giá trị thay từ home-explore.css. */
 .ef,.ef-hero,.ef-card,.ef-keep,.ef-sources,.ef-next,.ef-deep { --f-font:var(--eb-font,inherit); --f-bold:800; --f-tight:-.05em; --f-box:var(--eb-page,var(--room-tint)); --f-ink:var(--eb-on,var(--room-deep)); --f-btn:var(--eb-on,var(--room-deep)); --f-btn-ink:var(--eb-page,var(--room-tint)); --f-strong:var(--eb-strong,var(--door-bg)); --f-strong-ink:var(--eb-strong-ink,var(--door-ink)); --f-face:var(--eb-sheet,var(--ex-paper)); --f-pick:var(--eb-pick,var(--room-deep)); --f-pick-ink:var(--eb-pick-ink,var(--ex-paper)); --f-line:var(--ex-line); }
@@ -352,19 +352,39 @@
 .ef-card[data-wide] .ef-cover em { font-size:1rem; line-height:1.34; }
 .ef-card[data-wide] strong { font-size:1.1875rem; }
 
-/* Video và podcast. */
+/* Video và podcast: số phút là con số lớn trên thẻ, nút phát gắn ở chân nhân vật. */
+.ef-play { position:absolute; display:grid; place-items:center; width:32px; height:32px; box-sizing:content-box; border:4px solid var(--c-bg); border-radius:50%; background:var(--c-ink); color:var(--c-bg); font-style:normal; }
+.ef-play>.lucide-play { margin-left:2px; }
+.ef-card[data-cover="mins"] .ef-big { font-size:min(2.75rem,calc(17cqi - 16px)); }
+.ef-card[data-cover="mins"] .ef-big>i { margin-left:.2em; font-size:.46em; letter-spacing:-.02em; }
+.ef-card[data-cover="mins"][data-wide] .ef-big { font-size:min(4rem,14.4cqi); }
+.ef-cover>.ef-play { right:61px; bottom:-5px; }
+.ef-card[data-wide] .ef-cover>.ef-play { right:calc(var(--wide-art) - 42px); bottom:-4px; }
+/* Tên kênh có khi là một chữ dài (Vietsuccess), nên co theo bề ngang thẻ để không chạm nút lưu. */
+.ef-card[data-cover="mins"]:not([data-wide]) small { font-size:min(.90625rem,calc(6.6cqi - 8.9px)); }
+.ef-spans { gap:11px; margin-bottom:16px; }
+.ef-spans>p { color:var(--ex-muted); font-size:.96875rem; font-weight:560; line-height:1.4; letter-spacing:-.015em; }
+.eb .ef-spans .ef-chips button { min-height:48px; padding-inline:15px; border-radius:24px; background:var(--ex-paper); font-size:1rem; font-weight:700; }
+.eb .ef-spans .ef-chips button[aria-pressed="true"] { background:var(--f-pick); color:var(--f-pick-ink); }
 .ef-medias { display:grid; gap:9px; }
 .ef-media { position:relative; min-width:0; border-radius:26px; background:var(--ex-paper); }
-.ef-media>button:first-child { display:flex; align-items:center; gap:14px; width:100%; min-width:0; padding:9px 60px 9px 9px; border:0; border-radius:inherit; background:none; color:var(--ex-ink); text-align:left; }
-.ef-shot { position:relative; flex:none; width:112px; height:84px; }
-.ef-shot>img { display:block; width:100%; height:100%; border-radius:18px; background:var(--eb-chip); object-fit:cover; }
-.ef-media[data-kind="listen"] .ef-shot { width:84px; }
-.ef-media[data-kind="listen"] .ef-shot>img { border-radius:50%; }
-.ef-shot>i { position:absolute; right:-6px; bottom:-4px; display:grid; place-items:center; width:36px; height:36px; border:4px solid var(--ex-paper); border-radius:50%; background:var(--eb-pick); color:var(--eb-pick-ink); box-sizing:content-box; }
-.ef-media[data-kind="watch"] .ef-shot>i>svg { margin-left:2px; }
+.ef-media>button:first-child { display:flex; align-items:center; gap:15px; width:100%; min-width:0; padding:8px 60px 8px 8px; border:0; border-radius:inherit; background:none; color:var(--ex-ink); text-align:left; }
+.ef-shot { --c-ink:var(--eb-pick); --c-bg:var(--eb-pick-ink); position:relative; display:grid; place-items:center; flex:none; width:92px; height:92px; border-radius:20px; background:var(--eb-page); }
+.ef-shot>img { display:block; width:78px; height:78px; object-fit:contain; }
+.ef-shot>.ef-play { right:-8px; bottom:-4px; border-color:var(--ex-paper); }
 .ef-media strong { display:block; font-size:1.0625rem; font-weight:770; line-height:1.24; letter-spacing:-.037em; }
 .ef-media small { display:block; margin-top:5px; color:var(--ex-muted); font-size:.9375rem; font-weight:580; line-height:1.3; letter-spacing:-.015em; }
 .iphone-shell .ef-media>.ex-icon { position:absolute; right:10px; top:50%; margin-top:-22px; background:var(--ex-soft); color:var(--ex-ink); }
+/* Các đoạn trong video: giờ bên trái, bấm là khung phát nhảy tới đoạn đó. Đoạn đang phát sáng lên. */
+.ef-marks,.ef-points { gap:0; }
+.ef-marks>ol { display:grid; gap:2px; overflow:hidden; border-radius:26px; list-style:none; }
+.ef-marks button { display:flex; align-items:center; gap:12px; width:100%; min-height:54px; padding:9px 12px 9px 17px; border:0; border-radius:0; background:var(--ex-soft); color:var(--ex-ink); text-align:left; transition:background .16s,color .16s; }
+.ef-marks b { flex:none; min-width:3.15em; font-family:var(--f-font); font-size:1.0625rem; font-weight:var(--f-bold); letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.ef-marks span { flex:1; min-width:0; font-size:1.03125rem; font-weight:620; line-height:1.32; letter-spacing:-.022em; }
+.ef-marks button>svg { flex:none; box-sizing:content-box; padding:9px 8px 9px 10px; border-radius:50%; background:var(--f-face); color:var(--ex-ink); }
+.ef-marks button[aria-current="true"] { background:var(--f-pick); color:var(--f-pick-ink); }
+.ef-marks button[aria-current="true"]>svg { background:var(--f-strong); color:var(--f-strong-ink); }
+.iphone-shell .ef-marks button:focus-visible { outline:3px solid var(--f-pick); outline-offset:-3px; }
 
 /* Bài trong Thư viện: hàng chữ, đường kẻ mảnh. */
 .ef-shelf { list-style:none; }
@@ -385,10 +405,10 @@
 .ef-rail>.ef-card { flex:none; width:min(184px,46cqi); scroll-snap-align:start; }
 
 /* Nhân vật là hình vuông nền trong. Khung ảnh của bản “Năm cánh cửa”, của mục Đã lưu và của bộ sưu tập vốn cắt ảnh cho đầy khung, nên ở đó hình phải hiện trọn. */
-:is(.ex-editorial-image,.ex-row-open,.ex-podcast-art,.sv-item-art,.sv-post-open,.cs-item-glyph,.eb-card-art,.ef-shot) img[src^="/explore-finds/"] { object-fit:contain; }
+:is(.ex-editorial-image,.ex-row-open,.ex-video-art,.ex-podcast-art,.sv-item-art,.sv-post-open,.cs-item-glyph) img[src^="/explore-finds/"] { object-fit:contain; }
 .ex-editorial-image img[src^="/explore-finds/"] { padding:10px 0; }
-.eb-card-art img[src^="/explore-finds/"] { padding:16px; }
-:is(.ex-podcast-art,.ef-shot) img[src^="/explore-finds/"] { padding:9px; }
+.ex-video-art img[src^="/explore-finds/"] { padding:16px 0; }
+.ex-podcast-art img[src^="/explore-finds/"] { padding:9px; }
 
 /* Máy nhỏ, hoặc cỡ chữ Lớn và Rất lớn. */
 @container explore (width < 350px) {
@@ -400,8 +420,9 @@
   .ef-cover>img { width:76px; height:76px; }
   .ef-card:not([data-wide]) small>svg { display:none; }
   .ef-card[data-cover="quote"]:not([data-wide]) .ef-cover { grid-template-columns:minmax(0,1fr) 52px; }
-  .ef-shot { width:88px; height:72px; }
-  .ef-media[data-kind="listen"] .ef-shot { width:72px; }
+  .ef-shot { width:76px; height:76px; }
+  .ef-shot>img { width:64px; height:64px; }
+  .eb .ef-spans .ef-chips button { padding-inline:13px; }
   .ef-rail>.ef-card { width:168px; }
 }
 @container explore (width < 300px) {

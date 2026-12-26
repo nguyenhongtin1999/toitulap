@@ -4,8 +4,11 @@ import {useEffect,useRef,type ReactNode} from 'react';
 import {ArrowUpRight,BookOpen,Bookmark,Check,ChevronRight,Copy,Globe,Plus,Send,Trash2,Users} from 'lucide-react';
 import {ExplorePanel} from './explore-panel';
 import {FindBlocks} from './explore-finds';
+import {MediaAsks,NextUp,VideoStage} from './explore-media';
 import {FINDS,FINDS_REVIEWED} from '../content/explore-finds';
-import {formOf,tidy} from '../lib/explore-finds';
+import {MEDIA} from '../content/explore-media';
+import {tidy} from '../lib/explore-finds';
+import {lasting} from '../lib/explore-media';
 import {useExploreDesign} from '../lib/explore-design-live';
 import {UserAvatar} from './user-avatar';
 import {COMMUNITY_TOPICS} from '../lib/explore-feed.mjs';
@@ -29,21 +32,27 @@ export function ArticlePanel({item,save,notice,onOpen,onClose,onNext,onArticle}:
   <section className="ef-keep" aria-label="Nhớ nhanh"><h4 className="ef-head">Nhớ nhanh</h4><ul>{item.steps.map(step=><li key={step}><Check size={16} strokeWidth={3} aria-hidden="true"/><span>{tidy(step)}</span></li>)}</ul></section>
   {onArticle&&find.read&&<button type="button" className="ef-deep" onClick={()=>{onClose();onArticle(find.read!);}}><BookOpen size={19} strokeWidth={2.2} aria-hidden="true"/><span>Đọc kỹ hơn trong Thư viện</span><ChevronRight size={18} strokeWidth={2.4} aria-hidden="true"/></button>}
   {find.sources&&<details className="ef-sources"><summary>Nguồn tham khảo<ChevronRight size={17} strokeWidth={2.4} aria-hidden="true"/></summary><ul>{find.sources.map(([name,href])=><li key={href}><a href={href} target="_blank" rel="noopener noreferrer">{name}</a></li>)}</ul><p>Đối chiếu tháng {FINDS_REVIEWED}. Bài viết để tham khảo, không thay cho tư vấn của người có chuyên môn.</p></details>}
-  {onNext&&next!==item&&<button type="button" className="ef-next" onClick={()=>onNext(next.id)}><img src={FINDS[next.id].art||next.image} alt="" width={72} height={72} loading="lazy"/><span><small>Món kế tiếp trong túi</small><strong>{tidy(next.title)}</strong><em>{formOf(FINDS[next.id]).use}</em></span><ChevronRight size={21} strokeWidth={2.4} aria-hidden="true"/></button>}
+  {onNext&&next!==item&&<NextUp id={next.id} label="Món kế tiếp trong túi" onNext={onNext}/>}
  </ExplorePanel>;
 }
-export function VideoPanel({item,save,notice,onOpen,onClose}:{item:ExploreVideo;save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void}){
- return <ExplorePanel tone="watch" art="/assets/watch-tv.webp" title={item.title} note={item.creator} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>Mở công cụ liên quan<ArrowUpRight size={20} aria-hidden="true"/></button><SaveCircle {...save}/></div>}>
-  <div className="ex-video-player"><iframe title={item.title} src={`https://www.youtube-nocookie.com/embed/${item.youtube}?rel=0`} allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
-  <p className="ex-lead">{tidy(item.description)}</p><div className="ex-links"><Outside href={`https://www.youtube.com/watch?v=${item.youtube}`}>Mở trên YouTube</Outside><Outside href={item.source}>Trang của tác giả</Outside></div>{notice}
+/** Bảng của một video: khung phát, vì sao nên xem, các đoạn bấm là nhảy tới, và bài trong app làm được ngay sau đó. */
+export function VideoPanel({item,save,notice,onOpen,onClose,onNext}:{item:ExploreVideo;save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void;onNext?:(id:string)=>void}){
+ return <ExplorePanel tone="watch" art={item.image} title={tidy(item.title)} note={`${item.creator}, ${lasting(item.minutes)}`} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>{item.cta}<ArrowUpRight size={20} aria-hidden="true"/></button><SaveCircle {...save}/></div>}>
+  <VideoStage key={item.id} item={item}><p className="ex-lead">{tidy(item.description)}</p>{notice}</VideoStage>
+  {onNext&&<NextUp id={MEDIA[item.id].pair} label="Xem xong, làm luôn" onNext={onNext}/>}
+  <div className="ex-links"><Outside href={`https://www.youtube.com/watch?v=${item.youtube}`}>Mở trên YouTube</Outside><Outside href={item.source}>Trang của tác giả</Outside></div>
  </ExplorePanel>;
 }
 /** Tên kênh, kèm người làm khi tên kênh chưa nhắc tới người đó. */
 const byline=({name,creator}:ExplorePodcast)=>name.toLocaleLowerCase('vi-VN').includes(creator.toLocaleLowerCase('vi-VN'))?name:name+', '+creator;
-export function PodcastPanel({item,save,notice,onClose}:{item:ExplorePodcast;save:Save;notice:ReactNode;onClose:()=>void}){
- return <ExplorePanel tone="listen" art="/assets/mood-cloud.webp" title={item.episode} note={byline(item)} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><SaveCircle {...save}/></div>}>
-  <iframe className="ex-podcast-player" title={`${item.name} – ${item.episode}`} src={`https://open.spotify.com/embed/episode/${item.spotify}`} allow="encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"/>
-  <p className="ex-lead">{tidy(item.description)}</p><div className="ex-links"><Outside href={item.source}>Trang của kênh</Outside></div>{notice}
+/** Bảng của một tập podcast: khung phát, vì sao nên nghe, hai câu để tự hỏi, và bài trong app đi cùng. */
+export function PodcastPanel({item,save,notice,onClose,onNext}:{item:ExplorePodcast;save:Save;notice:ReactNode;onClose:()=>void;onNext?:(id:string)=>void}){
+ return <ExplorePanel tone="listen" art={item.image} title={tidy(item.episode)} note={`${byline(item)}, ${lasting(item.minutes)}`} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><SaveCircle {...save}/></div>}>
+  <div className="ex-podcast-player"><iframe title={`${item.name} – ${item.episode}`} src={`https://open.spotify.com/embed/episode/${item.spotify}`} allow="encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"/></div>
+  <p className="ex-lead">{tidy(item.description)}</p>{notice}
+  <MediaAsks id={item.id}/>
+  {onNext&&<NextUp id={MEDIA[item.id].pair} label="Nghe xong, thử luôn" onNext={onNext}/>}
+  <div className="ex-links"><Outside href={item.source}>Trang của kênh</Outside></div>
  </ExplorePanel>;
 }
 

@@ -27,7 +27,7 @@ Vào `/quan-tri/noi-dung`, mục **Trang Khám phá**. **Bấm thử** mở tran
 
 ## Nội dung trong túi chủ đề
 
-Danh mục có 44 bài viết, 8 video và 6 podcast, chia cho bảy chủ đề. Mỗi túi chủ đề mở ra: một món dùng được ngay ở đầu trang, các món còn lại, video và podcast, vài bài liên quan trong Thư viện, rồi các túi khác. Túi Đọc xếp mỗi chủ đề một hàng kéo ngang.
+Danh mục có 44 bài viết, 12 video và 10 podcast, chia cho bảy chủ đề; chủ đề nào cũng có cả video lẫn podcast. Mỗi túi chủ đề mở ra: một món dùng được ngay ở đầu trang, các món còn lại, video và podcast, vài bài liên quan trong Thư viện, rồi các túi khác. Túi Đọc xếp mỗi chủ đề một hàng kéo ngang.
 
 | Tệp | Có gì |
 |---|---|
@@ -36,15 +36,32 @@ Danh mục có 44 bài viết, 8 video và 6 podcast, chia cho bảy chủ đề
 | `lib/explore-finds.ts` | Các loại khối: tính thử, ghép thử, lật thẻ, đánh dấu, làm theo giờ, thở, đếm, tin nhắn mẫu, chọn thử, năm câu hỏi, so từng cặp, tra nhanh… |
 | `lib/explore-calcs.ts` | Mười một phép tính. Giá điện, thuế và bảo hiểm lấy từ đúng nơi Ví đang dùng, nên hai chỗ luôn ra cùng một số |
 | `lib/explore-combines.ts` | Ghép đồ trong tủ thành một chảo, ghép lúc và việc thành một câu hẹn |
+| `content/explore-media.ts` | Phần bên trong từng video và podcast (`MEDIA`): câu trên mặt thẻ, giờ của từng đoạn, hai câu để tự hỏi, bài đi cùng |
+| `lib/explore-media.ts` | Nhóm theo số phút, giờ đang phát tới đoạn nào, cách xếp thẻ kín hàng |
 | `components/explore-finds.tsx`, `components/explore-topic.tsx` | Vẽ các khối; vẽ thẻ, trang túi chủ đề và túi Đọc |
+| `components/explore-media.tsx` | Thẻ video và podcast, túi Xem, túi Nghe, khung phát nhảy được tới từng đoạn |
 | `app/explore-finds.css` | Kiểu dáng, dùng chung cho cả hai bản thiết kế |
 
 - Bản “Năm cánh cửa” dùng chung danh mục và các khối, chỉ khác khung bày.
 - Không gửi gì lên máy chủ. Số đang nhập mất khi đóng bảng; dấu đã đánh trong danh sách nằm trên máy (`ttl-explore-ticks`), danh sách theo ngày tự trống khi sang ngày mới.
 - Trên thẻ, hình đứng sau chữ trong cùng một dòng chảy nên chữ dài thì thẻ cao thêm, chữ không đè lên hình. Con số lớn co theo bề ngang thẻ.
 - Lật thẻ quay từng mặt và ẩn mặt kia, không dùng lớp 3D của trình duyệt: Safari đời cũ không dựng lớp đó sẽ hiện chữ ngược.
-- Nhân vật trong `public/explore-finds/` là hình dựng 3D riêng cho app: 400 × 400, nền trong, dưới 24 KB. Mỗi bài một nhân vật.
-- Video và podcast phát từ YouTube và Spotify. Tên, kênh và mã nhúng đã đối chiếu với hai nơi đó; phần mô tả chỉ nói điều đọc được từ trang của tác giả.
+- Nhân vật trong `public/explore-finds/` là hình dựng 3D riêng cho app: 400 × 400, nền trong, dưới 24 KB. Mỗi món một nhân vật.
+
+### Video và podcast
+
+- Phát từ YouTube và Spotify. Tên, kênh, độ dài và mã nhúng đã đối chiếu với hai nơi đó.
+- Túi Xem lọc theo số phút đang rảnh, túi Nghe lọc theo việc đang làm tay (`MEDIA_SPANS`). Bấm một đoạn trong bảng video thì khung phát nhảy tới giây đó: đang phát thì tua thẳng, chưa phát thì nạp lại khung từ giây đó và người xem bấm phát một lần, vì iPhone không cho tự phát tiếng.
+- Khung phát báo giờ qua tin nhắn của trình phát YouTube, app chỉ nghe tin từ `youtube-nocookie.com`. YouTube không báo thì danh sách đoạn vẫn dùng được, chỉ không sáng theo.
+- Trước khi thêm một video, đọc lời thoại hoặc mục lục của nó. Không nhận video nói sai về sức khoẻ, bán hàng mà không nói rõ, hoặc không có cách nào kiểm nội dung. Ngày 26/12/2026 đã gỡ hai video vì lý do đó: `video:learn-sleep` (nói về “khung giờ thải độc” của nội tạng) và `video:live-with-friend` (không có lời thoại để kiểm).
+- `video:planner` giới thiệu cuốn sổ kênh tác giả bán; lời giới thiệu trong app nói rõ điều đó.
+- Podcast mới đối chiếu tên, phần mô tả và độ dài, chưa nghe hết từng tập; lời giới thiệu trong app không nói quá những điều đó.
+
+### Thêm một video hay podcast
+
+1. Thêm một dòng trong `EXPLORE_VIDEOS` hoặc `EXPLORE_PODCASTS`: tên theo tác giả, số phút, hình riêng, lời giới thiệu từ 50 tới 175 ký tự.
+2. Thêm phần bên trong vào `MEDIA`: câu trên mặt thẻ (viết thường, không dấu chấm), bài đi cùng, 3 tới 6 đoạn hoặc vài ý chính cho video, hai câu hỏi cho podcast.
+3. Thêm mã vào `DISCOVERY_ENTRY_IDS`. `tests/explore-media.test.mjs` báo chỗ còn thiếu.
 
 ### Thêm hoặc sửa một bài
 
@@ -66,4 +83,4 @@ Danh mục có 44 bài viết, 8 video và 6 podcast, chia cho bảy chủ đề
 2. Vẽ phần trình bày trong `components/home-explore.tsx`, kiểu dáng ở một tệp riêng chỉ có tác dụng với mã của bản đó.
 3. Trang quản trị tự có thêm thẻ xem thử và nút dùng bản mới.
 
-Kiểm thử: `tests/explore-bags.test.mjs`, `tests/explore-finds.test.mjs` (mở thật bảng của mọi bài), `tests/explore-design.test.mjs`, `tests/launch-locks-ui.test.mjs` (chạy cả hai bản).
+Kiểm thử: `tests/explore-bags.test.mjs`, `tests/explore-finds.test.mjs` (mở thật bảng của mọi bài, video, podcast), `tests/explore-media.test.mjs`, `tests/explore-design.test.mjs`, `tests/launch-locks-ui.test.mjs` (chạy cả hai bản).
