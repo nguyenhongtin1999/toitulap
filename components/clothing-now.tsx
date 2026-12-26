@@ -30,7 +30,7 @@ const CORNERS:{id:ClothingCorner;title:string;note:string;Icon:LucideIcon;tone:s
 /** Bộ này ở đâu ra, đủ ngắn để nằm dưới hình nhỏ. */
 export const outfitLabel=(outfit:ClothingOutfit)=>outfit.mine?'Từ tủ của bạn':outfit.available?'Có '+outfit.available+' trên '+outfit.total+' món':'Bộ mẫu';
 /** Tên dài thì chữ nhỏ dần để vẫn gọn trong nửa bên trái của bộ lớn. */
-export const titleSize=(title:string)=>{const parts=title.split(', '),half=parts.length>1?Math.max(...parts.map(part=>part.length)):0;return half>12||title.length>30?'3':title.length>20||half>9?'2':title.length>14||half>7?'1':undefined;};
+export const titleSize=(title:string)=>{const parts=title.split(', '),half=parts.length>1?Math.max(...parts.map(part=>part.length)):0;return half>15?'4':half>12||title.length>30?'3':title.length>20||half>9?'2':title.length>14||half>7?'1':undefined;};
 
 type Props={who:ClothingWearer;pick:ClothingOutfit;plan:ClothingBoard|null;target:'today'|'tomorrow';total:number;matched:number;others:ClothingOutfit[];worn:boolean;saved:boolean;missing:string;occasion:ClothingOccasion;catalog:ClothingPiece[];closet:ClothingPiece[];wardrobe:ClothingWardrobe;sentence:ReactNode;tools:ReactNode;
  fix:{piece:ClothingPiece;other:ClothingPiece|null;rest:string}|null;tonight:{items:string[];checked:string[]}|null;/** Bộ của hôm nay, nhắc lại vào buổi tối: chưa ghi đã mặc, hoặc ghi rồi và còn món có thể cần giặt. */earlier:{board:ClothingBoard;wash:ClothingPiece[]|null}|null;mixing:{name:string;selection:ClothingSelection;count:number}|null;explain:(selection:ClothingSelection)=>ClothingReason[];/** Bộ này hợp buổi và trời tới đâu, để xếp món thay. */rate:(selection:ClothingSelection)=>number;

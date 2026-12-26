@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {existsSync,readFileSync} from 'node:fs';
 import {CLOTHING_OCCASIONS,CLOTHING_PIECES} from '../content/clothing-catalog.ts';
 import {GARMENT_GROUPS,GARMENT_KINDS,garmentKind,garmentKinds,kindWidth,opensUp,rankKinds,turnNeeded} from '../lib/clothing-kinds.mjs';
-import {hangerHook,lab,mainColour,nameColour,snapName,snapPiece,straighten} from '../lib/clothing-snap.mjs';
+import {hangerHook,lab,mainColour,nameColour,overGone,snapName,snapPiece,straighten,turnCells} from '../lib/clothing-snap.mjs';
 import {ROLL_COLOURS} from '../lib/clothing-roll.mjs';
 import {PERSONAL_LIMIT,emptyClothing,validClothing,validPersonalClothing} from '../lib/clothing-records.mjs';
 import {prepareClothingWrite} from '../lib/wardrobe-domain.mjs';
@@ -49,6 +49,11 @@ test('món treo lệch được dựng thẳng, móc áo được bỏ mà dây 
  const t=12*Math.PI/180,leaning=draw((x,y)=>shirt((x-60)*Math.cos(t)-(y-75)*Math.sin(t)+60,(x-60)*Math.sin(t)+(y-75)*Math.cos(t)+75)),turn=straighten(leaning,W,H);assert.ok(Math.abs(Math.abs(turn)-12)<=2,'góc tìm được '+turn);
  const hook=draw((x,y)=>shirt(x,y)||Math.abs(x-60)<2&&y>14&&y<=36||y>10&&y<=14&&x>=58&&x<70),gone=hangerHook(hook,W,H);assert.ok(gone);assert.equal(gone[20*W+60],2);assert.equal(gone[80*W+60],0,'thân áo còn nguyên');
  assert.equal(hangerHook(draw((x,y)=>shirt(x,y)||(Math.abs(x-40)<2||Math.abs(x-80)<2)&&y>12&&y<=36),W,H),null,'hai dây áo không phải là móc');
+ // Cổ rộng lộ cả vai mắc: móc đi, vai mắc ở lại để móc vẽ sẵn của trang nối vào.
+ const open=draw((x,y)=>Math.abs(x-60)<28&&y>54&&y<128||Math.abs(x-60)<30&&Math.abs(y-40-Math.abs(x-60)*.55)<2||Math.abs(x-60)<2&&y>14&&y<=40||y>10&&y<=14&&x>=58&&x<70),only=hangerHook(open,W,H);assert.ok(only,'có móc');assert.equal(only[20*W+60],2);assert.equal(only[47*W+72],0,'vai mắc còn nguyên');assert.equal(open[47*W+72],1);assert.equal(only[90*W+60],0);
+ // Sửa tay thêm một nét thì móc vẫn được bỏ; chỉ tô “Giữ lại” ngay trên móc mới lấy móc về. Xoay ảnh thì phần đã bỏ xoay theo.
+ const mine=new Uint8Array(W*H);mine[100*W+30]=2;mine[20*W+60]=1;const both=overGone(mine,only);assert.deepEqual([both[100*W+30],both[20*W+60],both[22*W+60],both[90*W+60]],[2,1,2,0]);assert.equal(mine[22*W+60],0,'nét của người dùng không bị đổi');assert.deepEqual(overGone(mine,only.slice(1)),mine,'lưới khác cỡ thì bỏ qua');assert.deepEqual(overGone(mine),mine);
+ const side=turnCells(only,W,H);assert.equal(side[60*H+H-1-20],2,'góc trên quay sang phải');assert.deepEqual(turnCells(turnCells(turnCells(side,H,W),W,H),H,W),only,'bốn lần xoay về như cũ');
 });
 
 const made=(over={})=>snapPiece({id:'own-'+crypto.randomUUID(),kindId:'polo',who:'nam',colour:colour('Hồng'),occasions:['Đi làm','Đi chơi'],photo:photo(),ratio:1.12345,...over});

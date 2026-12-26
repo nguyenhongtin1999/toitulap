@@ -1,12 +1,12 @@
 // Từ một tấm ảnh chụp tới món đồ đã tách nền. Việc nặng chạy ở một luồng riêng (public/cutout) nên trang vẫn mượt; ảnh không rời khỏi máy.
-import {hangerHook,mainColour,straighten} from './clothing-snap.mjs';
+import {hangerHook,mainColour,overGone,straighten,turnCells} from './clothing-snap.mjs';
 import {turnNeeded} from './clothing-kinds.mjs';
 
 const CUTTER='/cutout/cutter-1.js',LONG=1280,KEEP=900,REST=45000;
 export type CutColour={name:string;hex:string;share:number};
 /** Ảnh gốc đã thu gọn, nằm trong bộ nhớ của trang cho tới khi cất xong món. */
 export type ShotPhoto={canvas:HTMLCanvasElement;width:number;height:number};
-export type CutShot={photo:ShotPhoto;cut:HTMLCanvasElement;logits:ArrayBuffer;box:number[];guess:number[];labels:string[];colour:CutColour|null;/** Số độ xoay nhẹ cho món đứng thẳng. */tilt:number;/** Phần cạnh ảnh mà món chạm vào: lớn là chụp thiếu một góc món. */edge:number};
+export type CutShot={photo:ShotPhoto;cut:HTMLCanvasElement;logits:ArrayBuffer;box:number[];guess:number[];labels:string[];colour:CutColour|null;/** Số độ xoay nhẹ cho món đứng thẳng. */tilt:number;/** Phần cạnh ảnh mà món chạm vào: lớn là chụp thiếu một góc món. */edge:number;/** Các ô máy đã tự bỏ (cái móc áo), giữ lại để những lần sửa tay sau vẫn bỏ. */gone?:Uint8Array};
 type Reply={pixels:ArrayBuffer;logits:ArrayBuffer;box:number[]|null;guess:number[];labels:string[]};
 
 let worker:Worker|null=null,counter=0,rest=0;
@@ -56,7 +56,7 @@ function small(source:HTMLCanvasElement,box:number[],side:number){
  return {data:pen.getImageData(0,0,canvas.width,canvas.height).data,width:canvas.width,height:canvas.height};
 }
 const solidOf=({data,width,height}:{data:Uint8ClampedArray;width:number;height:number})=>{const solid=new Uint8Array(width*height);for(let i=0;i<solid.length;i++)solid[i]=data[i*4+3]>127?1:0;return solid;};
-function read(photo:ShotPhoto,reply:Reply,known?:Pick<CutShot,'tilt'|'guess'|'labels'>):CutShot|null{
+function read(photo:ShotPhoto,reply:Reply,known?:Pick<CutShot,'tilt'|'guess'|'labels'|'gone'>):CutShot|null{
  if(!reply.box)return null;const {width,height}=photo,cut=canvasOf(width,height),image=new ImageData(new Uint8ClampedArray(reply.pixels),width,height);penOf(cut).putImageData(image,0,0);
  const [x0,y0,x1,y1]=reply.box;if((x1-x0)*(y1-y0)<width*height*.012)return null;
  // Món chạm mép ảnh nhiều nghĩa là chụp thiếu một góc.
@@ -72,11 +72,13 @@ function tiltOf(shot:CutShot){
  if(topOf(shot)==='flat')return 0;
  const view=small(shot.cut,shot.box,96);return straighten(solidOf(view),view.width,view.height) as number;
 }
+/** Cùng cách tính lưới nét tô với bộ tính toán (scripts/garment-cutter/mask.c). */
+const gridOf=(width:number,height:number)=>{const k=Math.min(1,360/Math.max(width,height));return {columns:Math.max(1,Math.floor(width*k+.5)),rows:Math.max(1,Math.floor(height*k+.5))};};
 /** Xoay cả ảnh gốc, món đã cắt và kết quả thô, để nét tô sau đó vẫn khớp. */
 export function turnShot(shot:CutShot,quarters=1):CutShot{
- let {box}=shot,raw=new Float32Array(shot.logits),{width,height}=shot.photo;const side=Math.round(Math.sqrt(raw.length));
- for(let n=0;n<quarters;n++){const next=new Float32Array(raw.length);for(let y=0;y<side;y++)for(let x=0;x<side;x++)next[x*side+side-1-y]=raw[y*side+x];raw=next;box=[height-box[3],box[0],height-box[1],box[2]];[width,height]=[height,width];}
- const canvas=turned(shot.photo.canvas,quarters);return {...shot,photo:{canvas,width:canvas.width,height:canvas.height},cut:turned(shot.cut,quarters),logits:raw.buffer,box,tilt:0};
+ let {box,gone}=shot,raw=new Float32Array(shot.logits),{width,height}=shot.photo;const side=Math.round(Math.sqrt(raw.length));
+ for(let n=0;n<quarters;n++){const next=new Float32Array(raw.length);for(let y=0;y<side;y++)for(let x=0;x<side;x++)next[x*side+side-1-y]=raw[y*side+x];raw=next;if(gone){const {columns,rows}=gridOf(width,height);gone=gone.length===columns*rows?turnCells(gone,columns,rows) as Uint8Array:undefined;}box=[height-box[3],box[0],height-box[1],box[2]];[width,height]=[height,width];}
+ const canvas=turned(shot.photo.canvas,quarters);return {...shot,photo:{canvas,width:canvas.width,height:canvas.height},cut:turned(shot.cut,quarters),logits:raw.buffer,box,gone,tilt:0};
 }
 
 /** Tách nền một ảnh; trả về null khi không thấy rõ món nào. */
@@ -86,14 +88,14 @@ export async function cutShot(photo:ShotPhoto):Promise<CutShot|null>{
  const quarters=turnNeeded(shot.guess,shot.labels) as number;
  if(quarters){shot=turnShot(shot,quarters);const data=pixelsOf(shot.cut);shot.guess=(await ask<Reply>({type:'name',width:shot.cut.width,height:shot.cut.height,pixels:data},[data])).guess;}
  // Áo chụp lúc đang treo: bỏ luôn cái móc còn dính ở cổ.
- if(topOf(shot)!=='flat'){const {columns,rows}=await shotGrid(shot.photo),view=canvasOf(columns,rows);penOf(view).drawImage(shot.cut,0,0,columns,rows);const hook=hangerHook(solidOf({data:penOf(view).getImageData(0,0,columns,rows).data,width:columns,height:rows}),columns,rows) as Uint8Array|null;if(hook)shot=await recut(shot,hook)||shot;}
+ if(topOf(shot)!=='flat'){const {columns,rows}=await shotGrid(shot.photo),view=canvasOf(columns,rows);penOf(view).drawImage(shot.cut,0,0,columns,rows);const hook=hangerHook(solidOf({data:penOf(view).getImageData(0,0,columns,rows).data,width:columns,height:rows}),columns,rows) as Uint8Array|null;if(hook)shot=await recut({...shot,gone:hook},new Uint8Array(hook.length))||shot;}
  shot.tilt=tiltOf(shot);return shot;
 }
 export const shotGrid=(photo:ShotPhoto)=>ask<{columns:number;rows:number}>({type:'grid',width:photo.width,height:photo.height});
 /** Chỉnh lại theo nét tô: 1 là giữ lại, 2 là xoá bớt. */
 export async function recut(shot:CutShot,strokes:Uint8Array):Promise<CutShot|null>{
- const pixels=pixelsOf(shot.photo.canvas),drawn=strokes.slice().buffer,logits=shot.logits.slice(0),reply=await ask<Reply>({type:'cut',width:shot.photo.width,height:shot.photo.height,pixels,logits,strokes:drawn},[pixels,logits,drawn]);
- return read(shot.photo,reply,{tilt:shot.tilt,guess:shot.guess,labels:shot.labels});
+ const pixels=pixelsOf(shot.photo.canvas),drawn=(overGone(strokes,shot.gone) as Uint8Array<ArrayBuffer>).buffer,logits=shot.logits.slice(0),reply=await ask<Reply>({type:'cut',width:shot.photo.width,height:shot.photo.height,pixels,logits,strokes:drawn},[pixels,logits,drawn]);
+ return read(shot.photo,reply,{tilt:shot.tilt,guess:shot.guess,labels:shot.labels,gone:shot.gone});
 }
 /** Món đã xoay thẳng và cắt sát, cạnh dài tối đa 900 điểm ảnh. */
 export function trimmed(shot:CutShot,most=KEEP):HTMLCanvasElement{

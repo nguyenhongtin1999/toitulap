@@ -121,3 +121,8 @@ test('câu Đi đâu gọn, ô chọn mở bảng nhỏ của app thay bảng ch
  assert.match(css,/\.cl-pick>div \{[^}]*box-shadow:0 0 0 \.5px var\(--cl-pop-edge\)/);assert.match(css,/\.cl-pick-tip>path\+path \{fill:none;stroke:var\(--cl-pop-edge\);stroke-width:\.5px\}/);assert.match(css,/\.cl-pick-tip \{[^}]*bottom:calc\(100% - 1px\)[^}]*fill:var\(--cl-pop\)/);assert.doesNotMatch(css,/\.cl-pick(?:>div)? \{[^}]*filter:/);const tip=Number(pick.match(/className="cl-pick-tip" viewBox="0 0 (\d+) 13" width="\1"/)[1]);assert.ok(tip>=30);assert.ok(css.includes('left:calc(var(--notch) - '+tip/2+'px)'));assert.match(pick,/x=\(pill\.left\+pill\.width\/2-page\.left\)\/scale/);
  assert.match(pick,/role="dialog" aria-modal="true"/);assert.match(pick,/useSystemBack\(panel,onClose\)/);assert.match(pick,/aria-label="Đóng bảng chọn"/);
 });
+
+test('tên bộ dài vẫn đứng gọn: cỡ chữ nào trong mã cũng có trong kiểu chữ',()=>{
+ const code=text('components/clothing-now.tsx'),css=text('app/clothing-now.css'),sizes=[...code.match(/titleSize=.*/)[0].matchAll(/\?'(\d)'/g)].map(found=>found[1]);
+ assert.deepEqual([...sizes].sort(),['1','2','3','4']);for(const size of sizes)assert.ok(css.includes('.cl-now-copy h2[data-long="'+size+'"] {font-size:'),'thiếu cỡ '+size);
+});

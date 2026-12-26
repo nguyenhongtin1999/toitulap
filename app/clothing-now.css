@@ -179,6 +179,9 @@
 .cl-now-copy h2[data-long="1"] {font-size:36px;line-height:1.01}
 .cl-now-copy h2[data-long="2"] {font-size:30px;line-height:1.1}
 .cl-now-copy h2[data-long="3"] {font-size:26px;line-height:1.12}
+.cl-now-copy h2[data-long="4"] {font-size:22px;line-height:1.18}
+/* Cổ áo trong hình nằm thấp hơn hai dòng tên, nên tên dài được lấn sang phải thay vì gãy giữa “quần short kem”. */
+.cl-now-copy h2:is([data-long="2"],[data-long="3"],[data-long="4"]) {width:122%}
 .cl .cl-now-copy p {max-width:172px;text-wrap:balance;margin:11px 0 0;font-size:15.5px;letter-spacing:-.014em;line-height:1.4;color:#1b1812}
 .cl-now-figure {position:absolute;z-index:1;right:18px;bottom:8px;height:466px}
 .cl .cl-now-open {display:block;height:100%}
@@ -661,7 +664,7 @@
 .cl-look-copy h2 {font-family:Bricolage,Geist,sans-serif;font-size:39px;font-weight:800;letter-spacing:-.025em;line-height:1;text-wrap:balance}
 .cl-look-copy h2[data-long="1"] {font-size:34px;line-height:1.03}
 .cl-look-copy h2[data-long="2"] {font-size:30px;line-height:1.05}
-.cl-look-copy h2[data-long="3"] {font-size:26px;line-height:1.1}
+.cl-look-copy h2:is([data-long="3"],[data-long="4"]) {font-size:26px;line-height:1.1}
 .cl .cl-look-copy p {max-width:172px;margin:12px 0 0;font-size:15.5px;letter-spacing:-.014em;line-height:1.4;text-wrap:balance}
 .cl-look-figure {position:absolute;z-index:1;right:16px;bottom:8px;height:552px}
 .cl-look-figure>img {display:block;width:auto;height:100%;max-width:none!important}
@@ -731,7 +734,8 @@
 .cl-go>svg {flex:none}
 .cl-guide-top {padding-bottom:26px}
 .cl-guide-mark {display:grid;place-items:center;width:64px;height:64px;margin:14px 0 14px 18px;border-radius:22px;background:#ffffffc9}
-.cl .cl-guide-top>h2 {padding:0 18px;font-size:33px;line-height:1.08}
+/* Giãn dòng đủ để dấu hỏi của dòng dưới không thành dấu nặng của dòng trên (“Đo đồ… để”). */
+.cl .cl-guide-top>h2 {padding:12px 18px 0;font-size:33px;line-height:1.19}
 .cl .cl-guide-top>p {max-width:340px;margin:10px 18px 0;font-size:16px;letter-spacing:-.014em;line-height:1.42}
 .cl-guide-steps {display:grid;gap:9px;margin:16px 16px 0;padding:0;list-style:none}
 .cl-guide-steps>li {display:flex;gap:14px;padding:16px 18px 16px 14px;border-radius:28px;background:var(--cl-card)}
@@ -876,7 +880,7 @@ html:not([data-theme=dark]) .iphone-shell:not([data-theme=dark]) .clothing-store
 /* Máy rất hẹp: hai cột để chữ không bị ép. */
 @container clothing (width < 366px) {.cl-pick>div[data-grid] {grid-template-columns:repeat(2,auto)}.cl-pick>[data-grid]>:nth-child(n) {grid-column:auto;justify-self:stretch}.cl .cl-pick>[data-grid]>[role=option] {padding-inline:8px 12px;font-size:15px}}
 @container clothing (width < 372px) {
- .cl-now-copy h2 {font-size:36px}.cl-now-copy h2[data-long="1"] {font-size:30px}.cl-now-copy h2[data-long="2"] {font-size:26px}.cl-now-copy h2[data-long="3"] {font-size:23px}
+ .cl-now-copy h2 {font-size:36px}.cl-now-copy h2[data-long="1"] {font-size:30px}.cl-now-copy h2[data-long="2"] {font-size:26px}.cl-now-copy h2[data-long="3"] {font-size:23px}.cl-now-copy h2[data-long="4"] {font-size:19.5px}
  .cl-now[data-figure=wear] .cl-now-figure {right:8px;height:440px}
  .cl-now-swap {width:min(188px,57%)}.cl-now-swap:is([data-card=why],[data-card=fix],[data-card=wash]) {left:12px;width:min(188px,55%);padding:12px 9px 11px}.cl-roll-grid {gap:7px;padding-inline:12px}.cl .cl-today-figure {top:22px;right:2px;width:152px;height:262px}.cl-today-figure.is-empty {right:16px}
  .cl-pairs:not(.is-pick) {grid-template-columns:repeat(3,minmax(0,1fr))}.cl-pairs:not(.is-pick)>button:nth-child(4) {display:none}
@@ -891,8 +895,8 @@ html:not([data-theme=dark]) .iphone-shell:not([data-theme=dark]) .clothing-store
  .cl-day-outfit>span:nth-of-type(n+3) {display:none}
  .cl .cl-today-figure {top:104px;right:3px;width:112px;height:184px}.cl-today-figure.is-empty {right:14px}
  .cl .cl-cards footer>button:first-child>svg {display:none}.cl .cl-cards footer>button {font-size:14px}
- .cl-now-copy h2 {font-size:31px}.cl-now-copy h2[data-long="1"] {font-size:26px}.cl-now-copy h2[data-long="2"] {font-size:23px}.cl-now-copy h2[data-long="3"] {font-size:21px}.cl-say-note {height:auto;flex-wrap:wrap}.cl-roll-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
- .cl-look-copy {width:46%}.cl-look-copy h2 {font-size:29px}.cl-look-copy h2[data-long="1"] {font-size:25px}.cl-look-copy h2[data-long="2"] {font-size:22px}.cl-look-copy h2[data-long="3"] {font-size:20px}.cl .cl-look-copy p {max-width:118px;font-size:14.5px}
+ .cl-now-copy h2 {font-size:31px}.cl-now-copy h2[data-long="1"] {font-size:26px}.cl-now-copy h2[data-long="2"] {font-size:23px}.cl-now-copy h2:is([data-long="3"],[data-long="4"]) {font-size:21px}.cl-say-note {height:auto;flex-wrap:wrap}.cl-roll-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cl-look-copy {width:46%}.cl-look-copy h2 {font-size:29px}.cl-look-copy h2[data-long="1"] {font-size:25px}.cl-look-copy h2[data-long="2"] {font-size:22px}.cl-look-copy h2:is([data-long="3"],[data-long="4"]) {font-size:20px}.cl .cl-look-copy p {max-width:118px;font-size:14.5px}
  .cl-look-stage[data-figure=wear] .cl-look-figure {right:0;height:476px}.cl-look-stage[data-figure=fit] .cl-look-figure {right:0;height:min(300px,172px/var(--ratio))}
  .cl-bar {flex-wrap:wrap}.cl .cl-bar>:is(.is-ink,.is-sun) {flex:1 1 100%}
  .cl-deck-note {display:none}.cl .cl-deck-card .cl-deck-open>strong {width:50%;font-size:21px}.cl .cl-deck-card[data-figure=fit] .cl-deck-open>strong {width:74%}.cl-deck-card[data-figure=wear] .cl-deck-figure {right:0;height:470px;top:70px}.cl-deck-actions {gap:9px}
