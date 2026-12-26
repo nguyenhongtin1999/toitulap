@@ -25,7 +25,7 @@ test('rewear finds the same declared piece in references and personal boards wit
  const own={id:'own-shirt',slot:'top',name:'Áo riêng',hex:'#fafafa',color:'Trắng',note:''},pieces=[...catalog,own];
  const boards=[{id:'mine',name:'Mặc lại áo mình',occasion:'Đi chơi',note:'',day:'',selection:{...looks[0].selection,top:own.id}},{id:'reference',name:'Bộ mẫu',occasion:'Đi chơi',note:'',day:'',selection:looks[2].selection}],before=structuredClone(boards);
  const result=findClothingRewear(own.id,looks,boards,pieces);assert.equal(result.piece.id,own.id);assert.equal(result.looks.length,0);assert.deepEqual(result.boards.map(board=>board.id),['mine']);
- assert.deepEqual(findClothingRewear('tee-white',looks,boards,pieces).looks.map(look=>look.id),['denim','utility']);assert.deepEqual(boards,before);
+ assert.deepEqual(findClothingRewear('tee-white',looks,boards,pieces).looks.map(look=>look.id),looks.filter(look=>look.selection.top==='tee-white').map(look=>look.id));assert.deepEqual(findClothingRewear('tee-white',looks.slice(0,8),boards,pieces).looks.map(look=>look.id),['denim','utility']);assert.deepEqual(boards,before);
  assert.deepEqual(findClothingRewear('layer-none',looks,boards,pieces),{piece:null,looks:[],boards:[]});assert.deepEqual(findClothingRewear('missing',looks,boards,pieces),{piece:null,looks:[],boards:[]});
 });
 

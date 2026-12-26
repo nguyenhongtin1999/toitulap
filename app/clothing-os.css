@@ -13,7 +13,7 @@
 .app-clothing .mini-app-heading {justify-self:center;text-align:center;max-width:100%}
 .app-clothing .mini-app-heading span {font-size:.75rem;max-width:100%}
 .app-clothing .mini-app-header>.round-icon-button:last-child {justify-self:end}
-.app-clothing .mini-app-scroll {height:calc(100% - 100px);padding-bottom:148px;scroll-padding-bottom:160px;--scroll-fade-end:0px}
+.app-clothing .mini-app-scroll {height:calc(100% - 100px);padding-bottom:148px;scroll-padding-bottom:160px}
 .app-clothing .mini-app-spacer {height:8px}
 .clothing-os {padding:12px 18px 24px;min-height:100%;overflow-wrap:anywhere;container-type:inline-size;container-name:clothing}
 .clothing-os :is(button,input,select,textarea),.clothing-sheet :is(button,input,select,textarea),.clothing-footer button {font-family:inherit}

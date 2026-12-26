@@ -17,6 +17,10 @@ export function GarmentPhoto({piece,open=false,alt='',eager=false}:{piece:Clothi
  return <img className={cut.kind==='photo'?'cl-own':'cl-cut'} src={cut.src} alt={alt} loading={load} decoding="async" draggable={false} style={{aspectRatio:String(1/cut.ratio)}}/>;
 }
 
+// Tên bộ đặt cỡ chữ lớn nên từ ghép phải đi liền nhau khi xuống dòng.
+const PAIRS=/sơ mi|cà phê|chân váy|áo đấu|túi đen|quần be|mặc đen|đi tiệc|đi làm|đi học|cả ngày|cuối tuần|ngày nắng|màu xanh|dạo phố|có gu|ngày dài|nhịp riêng|nổi bật|ngoài sân|gile đỏ|thun đen|váy hồng|váy kem|trắng kem|buổi hẹn/gi;
+export const outfitTitle=(title:string)=>title.replace(PAIRS,words=>words.replace(' ','\u00a0'));
+
 /** Một món đứng trong ô: tự co theo khung, không méo. */
 export function GarmentTile({piece,size=1}:{piece:ClothingPiece;size?:number}){
  const cut=garmentCut(piece);

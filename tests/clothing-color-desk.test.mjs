@@ -17,8 +17,8 @@ test('color matching uses only declared same-color garments with recorded status
  assert.equal(clothingColorItems(CLOTHING_PALETTES[1],'removed',catalog,wardrobe).label,CLOTHING_PALETTES[1].colors[0][0]);assert.deepEqual({catalog,wardrobe},before);
 });
 
-test('ten palettes resolve real references and finish colors keep dark labels readable',()=>{
- assert.equal(CLOTHING_PALETTES.length,10);assert.equal(new Set(CLOTHING_PALETTES.map(item=>item.id)).size,10);
+test('every palette resolves real references and finish colors keep dark labels readable',()=>{
+ assert.equal(CLOTHING_PALETTES.filter(item=>!item.who).length,10);assert.equal(new Set(CLOTHING_PALETTES.map(item=>item.id)).size,CLOTHING_PALETTES.length);
  for(const palette of CLOTHING_PALETTES){assert.equal(palette.colors.length,3);for(const [,hex] of palette.colors){assert.match(hex,/^#[0-9a-f]{6}$/i);assert.ok(CLOTHING_PIECES.some(piece=>piece.hex.toLowerCase()===hex.toLowerCase()));}for(const id of palette.looks)assert.ok(CLOTHING_LOOKS.some(look=>look.id===id));}
  const luminance=hex=>{const channels=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;};
  for(const finish of CLOTHING_MATERIAL_FINISHES)for(const bg of [finish.shell,finish.liner])assert.ok((luminance(bg)+.05)/(luminance('#26343c')+.05)>=4.5);

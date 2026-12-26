@@ -20,14 +20,27 @@ Xem kỹ một bộ, so sánh, mặc lại, chuẩn bị, chăm đồ, cẩm nan
 ## Quy ước màu
 
 - Mỗi mảng màu là một sân khấu cho đồ. Chữ trên sân khấu luôn đậm (`--cl-ink`), phần trang quanh sân khấu mới đổi theo giao diện sáng, tối.
-- `data-tone` trên phần tử chọn màu sân khấu, `data-cl-tone` trên `.app-clothing` chọn màu đầu trang. Màu đầu trang phải đi theo nội dung cuộn, không đặt làm nền đứng yên của màn hình.
-- Giao diện tối: sân khấu thu vào 8px và bo góc, màu trầm hơn, nền trang tối.
+- `data-tone` trên phần tử chọn màu sân khấu.
+- Thanh trên cùng, nút tròn hai đầu và nền trang dùng nguyên kiểu chung của app ở mọi mục. Trang Mặc gì không đặt màu cho `.mini-app-header`, `.mini-app-screen::before` hay logo, và không tắt `--scroll-fade-end`: lúc cuộn, mảng màu phải mờ dần dưới thanh chứ không lọt lên làm đổi màu thanh (có bài kiểm tra giữ điều này).
+- Mỗi sân khấu là một tấm bo góc 40px, cách mép 8px, nằm dưới thanh trên cùng; sáng và tối dùng chung một bố cục, tối chỉ trầm màu hơn.
+- Safari trên iPhone canh nội dung nút lên đầu. Nút xếp bằng flex hay grid phải tự ghi `align-items`, nếu không ô bên trong bị bóp hẹp.
 - Tiêu đề dùng Bricolage Grotesque 800, chỉ tải khi mở Mặc gì; giấy phép ở `public/fonts/bricolage-OFL.txt`.
+
+## Đồ nam, đồ nữ
+
+- Lần đầu mở trang, `ClothingWho` hỏi “Bạn mặc đồ nam hay đồ nữ?”. Chưa trả lời thì không mục nào bày đồ và chưa có thanh đáy.
+- Câu trả lời nằm trong khóa `shape` có sẵn của dữ liệu Mặc gì: `separates` là đồ nam, `dress` là đồ nữ. Khóa này đã được mọi bản app cũ chấp nhận nên không cần thêm khóa mới. Đọc và ghi qua `lib/clothing-wearer.mjs`, không so chuỗi trực tiếp ở chỗ khác.
+- `who` trên món và bảng màu cho biết thuộc bên nào; không ghi là đồ ai cũng mặc được. Mỗi bộ mẫu phải ghi `who`. Mỗi bên có 10 bộ, dịp nào cũng có ít nhất 3 bộ.
+- Các thành phần của trang chỉ nhận danh sách đã lọc (`looks`, `closet`, `boards`, `wardrobe`), không tự lấy từ danh mục. Khi ghi vẫn dùng `os.*` đầy đủ.
+- Đổi bên ở ô cuối trang chính hoặc đầu bảng Chuyển hướng trang. Bộ đã lưu có món của bên kia được cất riêng và báo số lượng trong Đã lưu; không xóa gì. Món người dùng tự thêm luôn hiện ở cả hai bên.
+- Trang chính mở bằng câu “Đi đâu hôm nay?”; bộ lớn ngay bên dưới là bộ hợp nhất với câu đó, nút đổi bộ đi qua các bộ còn lại.
+- Bộ có tên nói thẳng một dịp thì ghi `says`. `recommendClothing` đưa bộ đúng dịp lên và lùi bộ mang tên dịp khác xuống.
 
 ## Ảnh
 
 - `public/clothing-assets/cut/` là ảnh cắt từ chính các ảnh minh họa có sẵn của app (xem `clothing-assets-20261003.json`): 30 ảnh món đồ, 4 ảnh người mặc cả bộ (`wear-*`) và 7 dáng trống (`shape-*`).
 - Món tự thêm không có ảnh thì tô màu người dùng chọn lên dáng trống. Món có ảnh thì hiện đúng ảnh đó trong khung bo góc; app chưa tự xóa nền.
+- 14 món thêm ngày 26/12/2026 (áo thun đen, xanh nhạt, vàng bơ; sơ mi đen, hồng nhạt; váy liền hồng phấn; quần kaki be; chân váy kem; khoác navy, khoác kem; gile đỏ rượu; loafer nâu; giày gót kem; túi đeo vai đen) là bản đổi màu của chính ảnh món đã tách nền. 12 ảnh trải phẳng `nam-*.webp`, `nu-*.webp` ghép từ các ảnh món đó.
 - `sporty.webp` cũ còn nhãn hiệu giày thật nên đã thay bằng `sporty-v203.webp`. Đừng đưa ảnh cũ trở lại.
 - Chỉ bốn bộ có ảnh người mặc. Đổi một món trên các bộ này thì hình chuyển sang bộ ghép từ ảnh món.
 
@@ -43,10 +56,16 @@ Hai khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở t
 ## Tệp
 
 - `lib/clothing-fit.mjs`: tỉ lệ ảnh, xếp bộ đồ, thang màu, bảy ngày, bố cục bảng dán.
+- `lib/clothing-wearer.mjs`: đồ nam hay đồ nữ, lọc món, bộ, bảng màu, bộ đã lưu và tên nhóm đồ.
+- `components/clothing-who.tsx`: câu hỏi đầu tiên và hai nút đổi bên.
 - `components/clothing-now|ask|studio|rail|week|detail|fit.tsx`: các màn.
 - `app/clothing-now.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx` và `web-pages/app-styles.ts`.
 - Các tệp `clothing-atelier`, `-bold`, `-color-desk`, `-day-station`, `-departure`, `-look-studio`, `-retro-desk`, `-sample-bench`, `-style-lab`, `-volumes` không còn được trang gọi tới, giữ lại để tái sử dụng.
 
 ## Kiểm
 
-`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
+`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
+
+## Khi cần trở về bản trước
+
+Đưa giao diện về bản trước thì vẫn giữ danh mục món và bộ mới trong `content/clothing-catalog.ts`: bộ người dùng đã lưu có thể đang dùng các món đó, bỏ đi là dữ liệu Mặc gì của họ không còn hợp lệ.

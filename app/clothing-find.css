@@ -50,7 +50,7 @@
 
 :is(.clothing-find,.page-find) .cf-looks{display:grid;grid-auto-flow:column;grid-auto-columns:118px;gap:10px;margin:0 -4px;padding:2px 4px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 :is(.clothing-find,.page-find) .cf-looks::-webkit-scrollbar{display:none}
-:is(.clothing-find,.page-find) .cf-looks>button{display:grid;gap:3px;align-content:start;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;scroll-snap-align:start;cursor:pointer}
+:is(.clothing-find,.page-find) .cf-looks>button{display:grid;align-items:stretch;gap:3px;align-content:start;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;scroll-snap-align:start;cursor:pointer}
 :is(.clothing-find,.page-find) .cf-look-img{display:block;aspect-ratio:4/5;overflow:hidden;margin-bottom:5px;border:1px solid var(--cf-line);border-radius:16px;background:var(--cf-soft)}
 :is(.clothing-find,.page-find) .cf-look-img>img{display:block;width:100%;height:100%;object-fit:cover}
 :is(.clothing-find,.page-find) .cf-looks small{color:var(--cf-blue);font-size:.6875rem;font-weight:800;letter-spacing:.02em}
@@ -101,7 +101,7 @@
 .csw-switch .csw-home{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border:1px solid var(--cf-line);border-radius:999px;background:var(--cf-paper);color:var(--cf-ink);font:inherit;font-size:.75rem;font-weight:800;white-space:nowrap;cursor:pointer}
 .csw-switch .csw-group{display:grid;gap:9px;min-width:0}
 .csw-switch .csw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.csw-switch .csw-grid>button{display:grid;grid-template-rows:auto 1fr auto;gap:9px;min-width:0;min-height:132px;padding:12px;border:1px solid var(--cf-line);border-radius:18px;background:var(--cf-paper);color:var(--cf-ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
+.csw-switch .csw-grid>button{display:grid;align-items:stretch;grid-template-rows:auto 1fr auto;gap:9px;min-width:0;min-height:132px;padding:12px;border:1px solid var(--cf-line);border-radius:18px;background:var(--cf-paper);color:var(--cf-ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s ease,border-color .15s ease}
 .csw-switch .csw-grid>button:active{transform:scale(.98)}
 .csw-switch .csw-grid>button[aria-current=page]{border-color:var(--chip-ink);background:color-mix(in srgb,var(--chip-bg) 55%,var(--cf-paper))}
 .csw-switch .csw-icon{display:grid;width:38px;height:38px;place-items:center;border-radius:12px;background:var(--chip-bg);color:var(--chip-ink)}
