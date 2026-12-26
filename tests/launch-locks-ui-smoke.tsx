@@ -8,7 +8,7 @@ import {ProfileHome} from '../components/profile-home';
 import {PublicProfileSoon} from '../components/public-profile';
 import {AudiencePicker} from '../components/profile-space-dialogs';
 import {CommunityActivityTracker,useCommunityActivity} from '../components/community-activity';
-import {GAMES_OPEN,LOCKED_LABEL,lockedText} from '../lib/launch-locks';
+import {LOCKED_LABEL,PLAY_LABEL,lockedText} from '../lib/launch-locks';
 import type {ProfileTab} from '../lib/profile-community';
 
 // Mở thật các màn có lối vào cộng đồng khi đang khoá, với khách và với người đã đăng nhập, rồi xem màn hình và các lệnh gọi máy chủ.
@@ -40,7 +40,7 @@ const clean=(where:string)=>{
  const names=[...document.querySelectorAll('button,a')].map(el=>(el.getAttribute('aria-label')||'')+' '+(el.textContent||''));
  for(const name of names){assert.doesNotMatch(name,social,where+': còn nút '+name);assert.doesNotMatch(name,/Góc cộng đồng/,where+': ô đang khoá không được là nút');assert.ok(!name.includes(LOCKED_LABEL),where+': ô đang khoá không được là nút');}
  assert.equal(document.querySelectorAll('[role="dialog"]').length,0,where+': không tự mở hộp thoại nào');
- if(!GAMES_OPEN)assert.doesNotMatch(screen(),/Chơi|[Mm]ini ?game|[Tt]rò chơi|Bóp bong bóng|Ghép đôi/,where+': còn chữ về trò chơi');
+ assert.doesNotMatch(screen(),/[Mm]ini ?game|[Tt]rò chơi|Bóp bong bóng|Ghép đôi/,where+': còn chữ về trò chơi');
 };
 
 for(member of [false,true]){
@@ -50,13 +50,17 @@ for(member of [false,true]){
  function Stage(){useAccount();return <><div hidden={!!tab}><HomeExplore active={!tab} ready onOpen={noop} embedded launch={launch}/></div>{tab&&<ProfileHome identity={{name:'Người A',bio:'',location:'',avatar:'',avatarFrame:'none',cover:'aura'}} captures={[]} completedTasks={[]} focusArea="Nhà cửa" timeBudget="15 phút" supportStyle="Nhẹ" tab={tab} onTab={noop} onEdit={noop} onFrames={noop} frameEntry={{current:null}} onCollections={noop} onSaved={noop} onCapture={noop} onOpenTasks={noop} onPreferences={noop} onOpenCommunity={value=>{opened.push(value);}} onOpenModelTool={noop}/>}{watching&&<Presence/>}</>;}
  const draw=()=>settle(()=>root.render(<AccountProvider><ExploreDraftProvider><Stage/></ExploreDraftProvider></AccountProvider>));
  await draw();
- assert.match(screen(),/Góc cộng đồng/);assert.ok(screen().includes(LOCKED_LABEL));for(const door of ['Đọc','Xem','Nghe'])assert.ok(button(door),door);clean(who+', Bảng tin');
+ assert.match(screen(),/Góc cộng đồng/);assert.ok(screen().includes(LOCKED_LABEL));for(const door of ['Đọc','Xem','Nghe','Chơi'])assert.ok(button(door)?.querySelector('.ex-door-arrow'),door+' bấm được và có nút chuyển');
+ const play=button('Chơi')!,story=document.querySelector('.ex-door-story')!,status=[...story.querySelector('.ex-door-status')!.children];
+ assert.equal(play.textContent,'Chơi'+PLAY_LABEL,'ô Chơi chỉ có tên ô và chữ chưa mở');assert.equal(play.querySelector('img')!.getAttribute('src'),'/assets/play-kite.webp');
+ assert.notEqual(story.tagName,'BUTTON');assert.ok(status[0].classList.contains('ex-door-face-empty')&&status[0].querySelector('svg'),'biểu tượng nằm bên trái nhãn');assert.equal(status[1].textContent,LOCKED_LABEL);clean(who+', Bảng tin');
  // Lối tắt, câu trả lời cũ của Cò Vàng hay liên kết cũ đều chỉ về đầu Bảng tin.
  for(const [nonce,wanted] of ([{filter:'community'},{filter:'friends',connect:true},{groups:true,groupId:other},{filter:'community',compose:true},{postId:other}] as Omit<ExploreLaunch,'nonce'>[]).entries()){
   launch={nonce:nonce+1,...wanted};await draw();assert.match(screen(),/Bạn muốn làm gì lúc này/,JSON.stringify(wanted));clean(who+', mở '+JSON.stringify(wanted));
  }
  // Các phần đọc, xem, nghe, chủ đề và Đã lưu vẫn mở được.
  for(const [filter,title] of [['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']] as const){launch={nonce:10+title.length,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
+ await press('Chơi');assert.ok(screen().includes('Phần này '+PLAY_LABEL.toLocaleLowerCase('vi-VN')));assert.equal(button('Chơi'),undefined);clean(who+', Chơi');await press('Xem phần khác');assert.match(screen(),/Bạn muốn làm gì lúc này/);
  assert.equal(button('Ở ghép'),undefined,'Chủ đề chưa có nội dung biên tập thì chưa hiện');
  await press('Bữa ăn');assert.match(screen(),/Đọc nhanh/);assert.doesNotMatch(screen(),/Chuyện về Bữa ăn/);clean(who+', chủ đề');await press('Quay lại');
  await press('Bộ sưu tập đã lưu');assert.match(screen(),member?/Bài viết đã lưu/:/Giữ lại điều bạn thích/);clean(who+', Đã lưu');

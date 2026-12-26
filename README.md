@@ -124,6 +124,6 @@ Kiểm tra chuyên biệt: `node --test tests/paper-forms.test.mjs tests/papers-
 
 Page 2 mở thẳng **thư viện Checklist hai cột**, dòng nhỏ “Chọn nhanh, kiểm tra đủ”. Có 24 checklist và 4 khảo sát dùng ngay, sáu nhóm chủ đề, tìm không dấu và thanh lọc thời gian 40px. Widget vòng tiến độ, card kiểm tra, thẻ tập trung, thẻ kế hoạch, thẻ mềm và một số mẫu giấy/vé xen kẽ trong cùng danh sách. Người dùng chọn mẫu, đánh dấu hoặc trả lời Có / Chưa / Không áp dụng rồi xác nhận lượt kiểm tra; tạo bản riêng là tùy chọn phụ. Ghim và lịch sử nằm trong menu; Công cụ đời sống cùng các lối tắt vẫn trên page 2.
 
-Ứng dụng **Khám phá** mở nội dung chính bằng bảng tin đã chuyển từ v41: cộng đồng/bạn bè, video, mini game, podcast và các thao tác đã lưu. Thư viện hướng dẫn cũ nằm trong Cẩm nang, giữ liên kết từ tìm kiếm và mục đã lưu.
+Ứng dụng **Khám phá** mở nội dung chính bằng bảng tin đã chuyển từ v41: cộng đồng/bạn bè, video, podcast và các thao tác đã lưu. Thư viện hướng dẫn cũ nằm trong Cẩm nang, giữ liên kết từ tìm kiếm và mục đã lưu.
 
 Tiến độ Checklist dùng dữ liệu tài khoản hiện có ở D1; khách dùng bản trên thiết bị. Xuất/nhập bản sao nhận diện khóa mới, tuần bắt đầu thứ Hai và thời điểm chuyển ngày theo giờ Việt Nam. Xem [phạm vi ban đầu](docs/checklist-and-explore-20261004.md) và [thư viện cập nhật](docs/checklist-library-20261004.md).

@@ -28,9 +28,9 @@ test('Bảng tin mở bằng bốn cánh cửa Đọc, Xem, Nghe, Chơi và ô K
   const page=read('components/home-explore.tsx'),doors=read('components/explore-doors.tsx'),css=read('app/home-explore.css');
   assert.match(page,/<ExploreDoors reads=\{EXPLORE_EDITORIAL\.length\} videos=\{EXPLORE_VIDEOS\.length\} podcasts=\{EXPLORE_PODCASTS\.length\}/);
   assert.match(page,/<ExploreTopicChips onPick=\{pickTopic\}\/>/);
-  for(const [door,filter] of [['Đọc','read'],['Xem','videos'],['Nghe','podcasts'],['Chơi','games'],['Kể và đọc','community']])
+  for(const [door,filter] of [['Đọc','read'],['Xem','videos'],['Nghe','podcasts'],['Chơi','play'],['Kể và đọc','community']])
     assert.match(doors,new RegExp(`onPick\\('${filter}'\\)[^]*?<strong>${door}</strong>`),door);
-  for(const image of ['/house-assets/desk.webp','/meal-assets/coffee.webp','/assets/mood-cloud.webp','/assets/mood-friends.webp'])
+  for(const image of ['/house-assets/desk.webp','/meal-assets/coffee.webp','/assets/mood-cloud.webp','/assets/play-kite.webp','/assets/mood-friends.webp'])
     assert.ok(existsSync(new URL('../public'+image,import.meta.url)),image);
   assert.match(page,/Quay lại/);
   assert.doesNotMatch(page,/ex-filters|ex-invitation|ExploreTopicGrid|ExploreQuizCard/);

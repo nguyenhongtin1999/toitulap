@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
-import {ArrowUpRight,Bookmark,Check,ChevronLeft,ChevronRight,Gamepad2,Headphones,Heart,Layers3,MessageCircle,Plus,RefreshCw,Send,SlidersHorizontal,Trash2,Users,Video} from 'lucide-react';
+import {ArrowUpRight,Bookmark,Check,ChevronLeft,ChevronRight,Headphones,Heart,Layers3,MessageCircle,Plus,RefreshCw,Send,SlidersHorizontal,Trash2,Users,Video} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {UserAvatar} from './user-avatar';
 import {useMusic} from './music-provider';
@@ -11,7 +11,7 @@ import {ExploreEditorialRow,ExploreTopicHero} from './explore-topics';
 import {ExploreDoors,ExploreTopicChips} from './explore-doors';
 import {exploreTopicContent,findExploreTopic} from '../lib/explore-topics';
 import {findExploreContent} from '../lib/explore-content';
-import {COMMUNITY_TOPICS,postAge,shufflePairs} from '../lib/explore-feed.mjs';
+import {COMMUNITY_TOPICS,postAge} from '../lib/explore-feed.mjs';
 import {communityRequest} from '../lib/community-request.mjs';
 import {useExploreDrafts} from './explore-drafts';
 import {SafetyMenuButton,SafetySheet,useTermsGate,type SafetyTarget} from './community-safety-ui';
@@ -20,17 +20,17 @@ import {MomentDetail} from './profile-space-dialogs';
 import {parseProfilePosts} from '../lib/profile-community';
 import {postPhotos,mediaURL,audienceName,PROFILE_MOODS} from '../lib/profile-space';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
-import {COMMUNITY_OPEN,GAMES_OPEN} from '../lib/launch-locks';
+import {COMMUNITY_OPEN,PLAY_LABEL} from '../lib/launch-locks';
 
-type FeedFilter='all'|'read'|'community'|'friends'|'videos'|'games'|'podcasts'|'saved';
+type FeedFilter='all'|'read'|'community'|'friends'|'videos'|'play'|'podcasts'|'saved';
 type Post={id:string;author_id:string;author_name:string;author_avatar_version?:number;audience:string;topic:string;body:string;created_at:number;likes:number;comments:number;liked:number;saved:number;group_name?:string;photos_json?:string;kind?:string;mood?:string;occurred_on?:string;pinned?:number};
 export type ExploreLaunch={nonce:number;filter?:'all'|'read'|'videos'|'podcasts'|'community'|'friends'|'saved';connect?:boolean;compose?:boolean;postId?:string;entryId?:string;groups?:boolean;groupId?:string};
 type Profile={account_id:string;display_name:string;friend_code:string;avatar_id?:string|null;avatar_updated_at?:number;updated_at?:number};
 type Friend={id:string;account_id:string;display_name:string;friend_code:string;avatar_version?:number;requester_id:string;status:'pending'|'accepted'};
 type Comment={id:string;author_id:string;author_name:string;author_avatar_version?:number;body:string;created_at:number};
-const VIEW_TEXT:Record<Exclude<FeedFilter,'all'>,[string,string]>={read:['Đọc','Bài viết ngắn, đọc vài phút là xong'],community:['Kể và đọc','Chuyện đời thường từ mọi người trong Góc cộng đồng'],friends:['Bạn bè','Chia sẻ từ những người bạn đã kết nối'],videos:['Video','Mẹo hay, xem trong vài phút'],games:['Mini game','Nghỉ tay một chút cho nhẹ đầu'],podcasts:['Podcast','Chậm lại một nhịp để lắng nghe'],saved:['Đã lưu','Những gì bạn giữ lại để xem sau']};
+const VIEW_TEXT:Record<Exclude<FeedFilter,'all'>,[string,string]>={read:['Đọc','Bài viết ngắn, đọc vài phút là xong'],community:['Kể và đọc','Chuyện đời thường từ mọi người trong Góc cộng đồng'],friends:['Bạn bè','Chia sẻ từ những người bạn đã kết nối'],videos:['Video','Mẹo hay, xem trong vài phút'],play:['Chơi','Nghỉ tay một chút cho nhẹ đầu'],podcasts:['Podcast','Chậm lại một nhịp để lắng nghe'],saved:['Đã lưu','Những gì bạn giữ lại để xem sau']};
 /** Phần đang khoá (lib/launch-locks.ts) đưa về đầu Bảng tin, kể cả khi mở từ lối tắt hay câu trả lời cũ. */
-const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='community'||value==='friends')||!GAMES_OPEN&&value==='games'?'all':value;
+const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='community'||value==='friends')?'all':value;
 
 export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}:{active:boolean;ready:boolean;onOpen:(id:string)=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
@@ -42,7 +42,7 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const {body:draft,audience,topic}=drafts.compose,busy=drafts.busy,comment=commentPost?drafts.comments[commentPost.id]||'':'';
  const setDraft=(body:string)=>drafts.editCompose({body}),setAudience=(value:'community'|'friends')=>drafts.editCompose({audience:value}),setTopic=(value:string)=>drafts.editCompose({topic:value});
  const setComment=(body:string)=>{if(commentPost)drafts.editComment(commentPost.id,body);};
- const [confirmDelete,setConfirmDelete]=useState<Post|null>(null),[game,setGame]=useState<'bubbles'|'pairs'|null>(null);
+ const [confirmDelete,setConfirmDelete]=useState<Post|null>(null);
  const [groupsOpen,setGroupsOpen]=useState(false),[connectRequested,setConnectRequested]=useState(false),[composeRequested,setComposeRequested]=useState(false);
  const [focusTopic,setFocusTopic]=useState<string|null>(null),rootRef=useRef<HTMLDivElement>(null);
  const consumedLaunch=useRef<number|null>(null);
@@ -61,7 +61,7 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
   void api(`/feed?scope=${scope}`,{signal:controller.signal}).then(data=>{if(number!==requestNo.current||controller.signal.aborted)return;setPosts(data.posts);setProfile(data.profile);if(data.profile)account.applyProfileAvatar(data.profile);profileReady.current=true;setSaved(data.saved);setNext(data.next);if(scope==='friends'&&account.isMember)void api('/activity/seen',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:'friends',at:data.checkedAt}),signal:controller.signal}).then(()=>communityActivityChanged()).catch(()=>{});}).catch(e=>{if(!controller.signal.aborted&&number===requestNo.current)setError(e.message);}).finally(()=>{if(!controller.signal.aborted&&number===requestNo.current)setLoading(false);});
   return ()=>{controller.abort();if(requestNo.current===number)requestNo.current++;};
  },[active,ready,scope,api,revision,account.isMember]);
- useEffect(()=>{if(!active){setEntry(null);setGame(null);setCommentPost(null);setDialog(null);setConfirmDelete(null);setGroupsOpen(false);}},[active]);
+ useEffect(()=>{if(!active){setEntry(null);setCommentPost(null);setDialog(null);setConfirmDelete(null);setGroupsOpen(false);}},[active]);
  const login=()=>{void account.navigate('login');};
  const begin=(kind:'compose'|'friends')=>{setMessage('');setError('');if(!account.isMember){login();return;}if(!profileReady.current){setError('Đang chờ thông tin cộng đồng của bạn. Hãy thử lại sau khi bảng tin tải xong.');setRevision(n=>n+1);return;}setAfterProfile(kind);setDialog(profile?kind:'profile');if(profile&&kind==='friends')void readFriends();};
  async function action(work:()=>Promise<void>){const token=drafts.lock();if(!token)return;setError('');setMessage('');try{await work();}catch(e){if(!terms.needTerms(e))setError(e instanceof Error?e.message:'Hãy thử lại.');}finally{drafts.release(token);}}
@@ -101,7 +101,7 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const feedTitle=topicInfo?`Chuyện về ${topicInfo.name}`:filter==='friends'?'Bài mới từ bạn bè':filter==='saved'?'Bài viết đã lưu':'Bài mới nhất';
  const notice=<>{error&&<div className="ex-notice ex-error" role="alert"><p>{error}</p><button disabled={busy} onClick={()=>setRevision(n=>n+1)}>Thử lại</button></div>}{message&&<p className="ex-notice" role="status">{message}</p>}</>;
  const actions=<div className="ex-heading-actions">{COMMUNITY_OPEN&&<><button className="ex-icon" onClick={()=>begin('friends')} aria-label="Kết nối bạn bè"><Users size={20}/></button><button className="ex-icon" onClick={()=>setGroupsOpen(true)} aria-label="Nhóm của bạn"><Layers3 size={20}/></button></>}<button className="ex-icon" onClick={()=>choose('saved')} aria-label="Bộ sưu tập đã lưu"><Bookmark size={20}/></button></div>;
- const mediaSections=<>{!!videos.length&&<section className="ex-videos" aria-label="Video mẹo sống tự lập"><div className="ex-section-head"><h3>{topicInfo?'Video':'Mẹo hay, xem ngay'}</h3><Video size={21}/></div><div className="ex-video-grid">{videos.map(v=><ExploreVideoCard key={v.id} item={v} onOpen={()=>showMedia(v.id)} action={saveButton(v.id,v.title)}/>)}</div></section>}{GAMES_OPEN&&filter==='games'&&<section className="ex-games" aria-label="Mini game xả stress"><div className="ex-section-head"><h3>Chơi cho nhẹ đầu</h3><Gamepad2 size={22}/></div><div className="ex-game-grid"><button className="ex-game-card ex-bubble-card" onClick={()=>setGame('bubbles')}><span className="ex-game-visual" aria-hidden="true"><i/><i/><i/><i/><i/></span><strong>Bóp bong bóng</strong><small>Chạm. Bụp. Nhẹ hơn.</small><span className="ex-game-cta">Chơi ngay <ArrowUpRight size={15}/></span></button><button className="ex-game-card ex-pair-card" onClick={()=>setGame('pairs')}><span className="ex-pair-visual" aria-hidden="true"><i>🍋</i><i>?</i><i>?</i><i>🍋</i></span><strong>Ghép đôi vui vẻ</strong><small>Tìm 4 cặp trái cây</small><span className="ex-game-cta">Chơi ngay <ArrowUpRight size={15}/></span></button></div></section>}{!!podcasts.length&&<section className="ex-podcasts" aria-label="Kênh podcast thư giãn"><div className="ex-section-head"><h3>{topicInfo?'Podcast':'Một chút dịu dàng'}</h3><Headphones size={22}/></div>{podcasts.map(p=><ExplorePodcastCard key={p.id} item={p} onOpen={()=>showMedia(p.id)} action={saveButton(p.id,p.name)}/>)}</section>}</>;
+ const mediaSections=<>{!!videos.length&&<section className="ex-videos" aria-label="Video mẹo sống tự lập"><div className="ex-section-head"><h3>{topicInfo?'Video':'Mẹo hay, xem ngay'}</h3><Video size={21}/></div><div className="ex-video-grid">{videos.map(v=><ExploreVideoCard key={v.id} item={v} onOpen={()=>showMedia(v.id)} action={saveButton(v.id,v.title)}/>)}</div></section>}{!!podcasts.length&&<section className="ex-podcasts" aria-label="Kênh podcast thư giãn"><div className="ex-section-head"><h3>{topicInfo?'Podcast':'Một chút dịu dàng'}</h3><Headphones size={22}/></div>{podcasts.map(p=><ExplorePodcastCard key={p.id} item={p} onOpen={()=>showMedia(p.id)} action={saveButton(p.id,p.name)}/>)}</section>}</>;
  return <div className="home-explore" ref={rootRef}>
   {home?<header className="utilities-heading ex-heading ex-home-heading"><div><h2>Bạn muốn làm gì lúc này?</h2></div>{actions}</header>
   :<header className="ex-subhead"><button type="button" className="ex-back" onClick={()=>choose('all')}><ChevronLeft size={18}/>Quay lại</button>{actions}</header>}
@@ -112,6 +112,7 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
   {topicInfo&&<><ExploreTopicHero topic={topicInfo}/>{!!topicItems?.editorial.length&&<section className="ex-quick" aria-label="Bài viết"><div className="ex-section-head"><h3>Đọc nhanh</h3></div>{topicItems.editorial.map(item=><ExploreEditorialRow key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}{mediaSections}</>}
   {!home&&!topicInfo&&filter!=='all'&&<div className="ex-view-title"><h2>{VIEW_TEXT[filter][0]}</h2><p>{VIEW_TEXT[filter][1]}</p></div>}
   {filter==='read'&&<section className="ex-read" aria-label="Bài viết ngắn">{EXPLORE_EDITORIAL.map((item,index)=><ExploreEditorialCard key={item.id} item={item} featured={index===0} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}
+  {filter==='play'&&<section className="ex-empty ex-play-closed" aria-label="Chơi"><img src="/assets/play-kite.webp" alt="" width={180} height={180}/><h4>Phần này {PLAY_LABEL.toLocaleLowerCase('vi-VN')}</h4><p>Trong lúc này, bạn có thể đọc, xem hoặc nghe một chút.</p><button className="ex-primary" onClick={()=>choose('all')}>Xem phần khác<ChevronRight size={16}/></button></section>}
   {COMMUNITY_OPEN&&socialVisible&&<button className="ex-composer" onClick={()=>composeAbout()}><UserAvatar accountId={userId} name={profile?.display_name||account.session.account?.name||""}/><span><strong>{draft?'Tiếp tục bài viết của bạn':topicInfo?`Kể chuyện về ${topicInfo.name}`:'Hôm nay, bạn muốn kể điều gì?'}</strong><small>Chia sẻ một mẹo hay, một chuyện nhỏ</small></span><span className="ex-compose-plus"><Plus size={17}/></span></button>}
   {!dialog&&!commentPost&&!entry&&!confirmDelete&&(socialVisible||!error)&&notice}
   {socialVisible&&<section className="ex-feed" aria-label={filter==='friends'?'Bài đăng từ bạn bè':filter==='saved'?'Bài viết đã lưu':'Bài đăng từ cộng đồng'}>
@@ -139,18 +140,5 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
   {photoPost&&parseProfilePosts([photoPost],photoPost.author_id)[0]&&<MomentDetail post={parseProfilePosts([photoPost],photoPost.author_id)[0]} onClose={()=>setPhotoPost(null)}/>}
   {safety&&<SafetySheet target={safety} owner={userId} onClose={()=>setSafety(null)} onBlocked={afterBlock}/>}
   {terms.gate}
-  {GAMES_OPEN&&game&&<LifeDialog title={game==='bubbles'?'Bóp bong bóng':'Ghép đôi vui vẻ'} onClose={()=>setGame(null)}>{game==='bubbles'?<BubbleGame/>:<PairGame/>}</LifeDialog>}
  </div>;
-}
-
-function BubbleGame(){
- const [popped,setPopped]=useState<number[]>([]),[round,setRound]=useState(1);
- return <div className="ex-dialog ex-playground"><p>Chạm vào từng bong bóng. Không có đồng hồ, cứ chơi theo nhịp của bạn.</p><div className="ex-bubble-board" key={round}>{Array.from({length:20},(_,i)=><button key={i} className={popped.includes(i)?'is-popped':''} disabled={popped.includes(i)} aria-label={`Bong bóng ${i+1}${popped.includes(i)?', đã bóp':''}`} onClick={()=>setPopped(current=>current.includes(i)?current:[...current,i])}><span/></button>)}</div><p className="ex-game-status" role="status">{popped.length===20?'Bụp! Một khay mới đang chờ bạn.':`${popped.length} / 20 bong bóng`}</p><button className="ex-primary ex-full" onClick={()=>{setPopped([]);setRound(n=>n+1);}}><RefreshCw size={16}/> Khay mới</button></div>;
-}
-function PairGame(){
- const [cards,setCards]=useState(()=>shufflePairs() as {id:number;symbol:string}[]),[flipped,setFlipped]=useState<number[]>([]),[matched,setMatched]=useState<number[]>([]),[moves,setMoves]=useState(0),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const reset=()=>{if(timer.current)clearTimeout(timer.current);timer.current=null;setCards(shufflePairs());setFlipped([]);setMatched([]);setMoves(0);};
- useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
- const flip=(id:number)=>{if(flipped.length===2||flipped.includes(id)||matched.includes(id))return;const next=[...flipped,id];setFlipped(next);if(next.length===2){setMoves(n=>n+1);const [a,b]=next.map(i=>cards.find(c=>c.id===i)!);if(a.symbol===b.symbol){setMatched(current=>[...current,...next]);setFlipped([]);}else timer.current=setTimeout(()=>{setFlipped([]);timer.current=null;},850);}};
- return <div className="ex-dialog ex-playground"><p>Lật hai thẻ và tìm trái cây giống nhau. Bạn có thể chơi bằng bàn phím hoặc chạm.</p><div className="ex-memory-board">{cards.map((card,i)=>{const face=flipped.includes(card.id)||matched.includes(card.id);return <button key={card.id} className={`${face?'is-face':''} ${matched.includes(card.id)?'is-matched':''}`} disabled={matched.includes(card.id)||flipped.includes(card.id)||flipped.length===2} aria-label={`Thẻ ${i+1}: ${face?card.symbol:'úp'}`} aria-pressed={face} onClick={()=>flip(card.id)}><span>{face?card.symbol:'?'}</span></button>;})}</div><p className="ex-game-status" role="status">{matched.length===8?`Đủ 4 cặp rồi! Bạn đã chơi ${moves} lượt.`:`${matched.length/2} / 4 cặp · ${moves} lượt lật`}</p><button className="ex-primary ex-full" onClick={reset}><RefreshCw size={16}/> Chơi lại</button></div>;
 }

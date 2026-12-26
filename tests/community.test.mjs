@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {COMMUNITY_TERMS_VERSION} from '../server/community-safety.ts';
 import {readFileSync,readdirSync} from 'node:fs';
 import {handleCommunityRequest} from '../server/community-service.ts';
-import {communityPost,feedCursor,shufflePairs} from '../lib/explore-feed.mjs';
+import {communityPost,feedCursor} from '../lib/explore-feed.mjs';
 
 const identities=new Map(),project='community-test';
 mock.method(globalThis,'fetch',async(url,options)=>{
@@ -125,11 +125,10 @@ test('feed cursor includes id to page equal timestamps without missing posts',as
  assert.equal(new Set([...first.posts,...second.posts].map(p=>p.id)).size,26);
  assert.equal((await h.request('/feed?before=bad')).status,400);
 });
-test('bounded plain text and memory game pairs retain expected content',()=>{
+test('bounded plain text retains expected content',()=>{
  assert.throws(()=>communityPost({body:'x',topic:'Nhà cửa',audience:'community'}));assert.throws(()=>communityPost({body:'x'.repeat(1201),topic:'Nhà cửa',audience:'community'}));
  assert.throws(()=>communityPost({body:'Valid',topic:'bad',audience:'community'}));
  assert.equal(communityPost({body:'<img src=x onerror=alert(1)>',topic:'Nhà cửa',audience:'community'}).body,'<img src=x onerror=alert(1)>');
- const cards=shufflePairs(()=>.5);assert.equal(cards.length,8);assert.equal(new Set(cards.map(c=>c.id)).size,8);for(const s of new Set(cards.map(c=>c.symbol)))assert.equal(cards.filter(c=>c.symbol===s).length,2);
  assert.throws(()=>feedCursor('1700000000000:broken'));
 });
 test('authors can edit text without expanding the original post audience',async()=>{

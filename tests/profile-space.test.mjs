@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {COMMUNITY_TERMS_VERSION} from '../server/community-safety.ts';
 import {readFileSync,readdirSync} from 'node:fs';
 import {handleCommunityRequest} from '../server/community-service.ts';
-import {communityPost,feedCursor,shufflePairs} from '../lib/explore-feed.mjs';
+import {communityPost,feedCursor} from '../lib/explore-feed.mjs';
 import {momentFields,validateProfileStyle} from '../lib/profile-space.ts';
 
 const identities=new Map(),project='community-test';
