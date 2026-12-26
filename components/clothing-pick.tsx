@@ -10,31 +10,34 @@ import {useSystemBack} from './use-system-back';
 
 export type ClothingChoice={id:string;title:string;mark?:ReactNode};
 export const OCCASION_ICONS:Record<ClothingOccasion,LucideIcon>={'Đi học':GraduationCap,'Đi làm':Briefcase,'Đi chơi':TreePalm,'Hẹn gặp':Coffee,'Dự tiệc':PartyPopper,'Di chuyển':TrainFront};
-const WEATHER:Record<ClothingWeather,[string,LucideIcon]>={'Chưa chọn':['Chưa rõ thời tiết',CircleHelp],'Nóng':['Trời nóng',Sun],'Có thể mưa':['Có thể mưa',CloudRain],'Phòng máy lạnh':['Phòng máy lạnh',AirVent],'Se lạnh':['Se lạnh',Wind]};
-/** Lựa chọn “không kén”: khi số ô bị lẻ thì ô này nằm trọn một hàng. */
-const ANY=['Tất cả','Chưa chọn'];
+const WEATHER:Record<ClothingWeather,[string,LucideIcon]>={'Chưa chọn':['Chưa rõ',CircleHelp],'Nóng':['Trời nóng',Sun],'Có thể mưa':['Có thể mưa',CloudRain],'Phòng máy lạnh':['Máy lạnh',AirVent],'Se lạnh':['Se lạnh',Wind]};
 const mark=(Icon:LucideIcon)=><Icon size={19} strokeWidth={2.1}/>;
 
 export const occasionChoices=(all=''):ClothingChoice[]=>[...(all?[{id:'Tất cả',title:all}]:[]),...CLOTHING_OCCASIONS.map(({id})=>({id,title:id,mark:mark(OCCASION_ICONS[id])}))];
-export const weatherChoices=():ClothingChoice[]=>(['Nóng','Se lạnh','Có thể mưa','Phòng máy lạnh','Chưa chọn'] as ClothingWeather[]).map(id=>({id,title:WEATHER[id][0],mark:mark(WEATHER[id][1])}));
+export const weatherChoices=():ClothingChoice[]=>(['Chưa chọn','Nóng','Có thể mưa','Phòng máy lạnh','Se lạnh'] as ClothingWeather[]).map(id=>({id,title:WEATHER[id][0],mark:mark(WEATHER[id][1])}));
 /** Mỗi gu đi kèm đúng món nổi nhất của một bộ trong gu đó, nhìn là hiểu Preppy hay Utility nghĩa là gì. */
 export const styleChoices=(all:string,looks:ClothingLook[],catalog:ClothingPiece[]):ClothingChoice[]=>[{id:'Tất cả',title:all},...[...new Set(looks.map(look=>look.style))].map(style=>{
  const pieces=effectiveClothing(looks.find(look=>look.style===style)!.selection,catalog) as ClothingPiece[],piece=pieces.find(item=>item.slot==='layer')||pieces.find(item=>item.slot==='top');
  return {id:style,title:style,mark:piece?<GarmentPhoto piece={piece} eager/>:undefined};})];
 
+/** Khoảng từ viên tới bảng (vừa đúng chiều cao mũi tên) và khoảng tối thiểu từ mũi tên tới góc bo của bảng. */
+const GAP=12,CORNER=36;
 const useMeasure=typeof window==='undefined'?useEffect:useLayoutEffect;
 
 function PickPanel({label,value,choices,tone,from,host,byKeys,onPick,onClose}:{label:string;value:string;choices:ClothingChoice[];tone:string;from:HTMLElement;host:HTMLElement;byKeys:boolean;onPick:(value:string)=>void;onClose:()=>void}){
- const panel=useRef<HTMLDivElement>(null),marked=choices.some(choice=>choice.mark);
+ const panel=useRef<HTMLDivElement>(null),cover=useRef<HTMLSpanElement>(null),marked=choices.some(choice=>choice.mark);
  useSystemBack(panel,onClose);
- // Bảng đứng dưới ô vừa chạm, mũi nhọn chỉ đúng ô; dưới không đủ chỗ (sát thanh đáy) thì mở lên trên.
+ // Mũi tên chỉ đúng giữa viên vừa chạm. Bảng của câu luôn thẳng mép trái trang, bảng của ô lọc thẳng mép với ô;
+ // chỉ dời sang phải khi viên nằm quá góc bảng. Dưới không đủ chỗ (sát thanh đáy) thì mở lên trên.
  useMeasure(()=>{const place=()=>{
    const box=panel.current;if(!box)return;
    const page=host.getBoundingClientRect(),pill=(from.firstElementChild||from).getBoundingClientRect(),scale=page.width/host.offsetWidth||1,scroller=from.closest('.mini-app-scroll'),view=scroller?.getBoundingClientRect();
-   const x=(pill.left+pill.width/2-page.left)/scale,top=(pill.top-page.top)/scale,bottom=(pill.bottom-page.top)/scale,width=box.offsetWidth,height=box.offsetHeight,left=Math.max(12,Math.min(x-width/2,host.offsetWidth-width-12));
-   const floor=view?(view.bottom-page.top)/scale-104:Infinity,roof=view?(view.top-page.top)/scale+118:0,up=bottom+height+12>floor&&top-height-12>=roof;
-   box.toggleAttribute('data-up',up);box.style.left=left+'px';box.style.top=(up?top-height-8:bottom+8)+'px';box.style.setProperty('--notch',(x-left).toFixed(1)+'px');
-   if(!up&&bottom+height+12>floor)scroller?.scrollBy({top:(bottom+height+12-floor)*scale,behavior:'smooth'});
+   const x=(pill.left+pill.width/2-page.left)/scale,top=(pill.top-page.top)/scale,bottom=(pill.bottom-page.top)/scale,width=box.offsetWidth,height=box.offsetHeight,edge=from.classList.contains('is-small')?(pill.left-page.left)/scale-4:12,left=Math.max(12,Math.min(Math.max(edge,x-width+CORNER),host.offsetWidth-width-12));
+   const floor=view?(view.bottom-page.top)/scale-104:Infinity,roof=view?(view.top-page.top)/scale+118:0,up=bottom+height+GAP+8>floor&&top-height-GAP-8>=roof;
+   box.toggleAttribute('data-up',up);box.style.left=left+'px';box.style.top=(up?top-height-GAP:bottom+GAP)+'px';box.style.setProperty('--notch',(x-left).toFixed(1)+'px');
+   // Câu có nhiều dòng: che phần chữ và viên của dòng dưới ló ra quanh mũi tên và góc bo của bảng.
+   if(cover.current)Object.assign(cover.current.style,{display:up?'none':'',left:left+'px',top:bottom+1+'px',width:width+'px',height:GAP+20+'px'});
+   if(!up&&bottom+height+GAP+8>floor)scroller?.scrollBy({top:(bottom+height+GAP+8-floor)*scale,behavior:'smooth'});
   };
   place();window.addEventListener('resize',place);return ()=>window.removeEventListener('resize',place);
  },[from,host]);
@@ -46,8 +49,8 @@ function PickPanel({label,value,choices,tone,from,host,byKeys,onPick,onClose}:{l
   const step=({ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1} as Record<string,number>)[event.key],edge=event.key==='Home'?0:event.key==='End'?choices.length-1:-1;if(!step&&edge<0)return;
   event.preventDefault();const items=[...event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')],here=items.indexOf(document.activeElement as HTMLElement),at=here<0?choices.findIndex(choice=>choice.id===value)-(step||0):here;items[edge>=0?edge:(at+step+items.length)%items.length]?.focus();
  };
- return <div className="cl-pick-layer"><button type="button" className="cl-pick-veil" tabIndex={-1} aria-label="Đóng bảng chọn" onClick={onClose}/>
-  <div ref={panel} className="cl-pick" role="dialog" aria-modal="true" tabIndex={-1} aria-label={label} data-tone={tone} onKeyDown={keys}><div role="listbox" aria-label={label} data-grid={marked?choices.length%3:undefined} data-odd={marked&&choices.length%2===1||undefined}>{choices.map(choice=><button type="button" role="option" key={choice.id} aria-selected={choice.id===value} data-any={ANY.includes(choice.id)||undefined} tabIndex={choice.id===value?0:-1} onClick={()=>onPick(choice.id)}>{choice.mark?<i aria-hidden="true">{choice.mark}</i>:null}<span>{choice.title}</span>{!marked&&choice.id===value&&<Check size={18} strokeWidth={2.7} aria-hidden="true"/>}</button>)}</div></div></div>;
+ return <div className="cl-pick-layer"><button type="button" className="cl-pick-veil" tabIndex={-1} aria-label="Đóng bảng chọn" onClick={onClose}/>{!from.classList.contains('is-small')&&<span ref={cover} className="cl-pick-cover" aria-hidden="true"/>}
+  <div ref={panel} className="cl-pick" role="dialog" aria-modal="true" tabIndex={-1} aria-label={label} data-tone={tone} onKeyDown={keys}><svg className="cl-pick-tip" viewBox="0 0 34 13" width="34" height="13" aria-hidden="true"><path d="M0 12C3.6 12 5.6 11.2 7.4 9.3L14.6 1.4C15.9 0 18.1 0 19.4 1.4L26.6 9.3C28.4 11.2 30.4 12 34 12V13H0Z"/><path d="M0 11.75C3.6 11.75 5.6 10.95 7.4 9.05L14.6 1.15C15.9 -.25 18.1 -.25 19.4 1.15L26.6 9.05C28.4 10.95 30.4 11.75 34 11.75"/></svg><div role="listbox" aria-label={label} data-grid={marked?choices.length%3:undefined}>{choices.map(choice=><button type="button" role="option" key={choice.id} aria-selected={choice.id===value} tabIndex={choice.id===value?0:-1} onClick={()=>onPick(choice.id)}>{choice.mark?<i aria-hidden="true">{choice.mark}</i>:null}<span>{choice.title}</span>{!marked&&choice.id===value&&<Check size={18} strokeWidth={2.7} aria-hidden="true"/>}</button>)}</div></div></div>;
 }
 
 /** Ô chọn của trang Mặc gì: một viên màu, chạm vào thì mở bảng chọn nhỏ ngay bên dưới, chọn xong bảng tự đóng. */

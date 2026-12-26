@@ -41,7 +41,9 @@ Xem kỹ một bộ, so sánh, mặc lại, chuẩn bị, chăm đồ, cẩm nan
 
 - Mọi viên có mũi tên trên trang dùng `ClothingPick` (`components/clothing-pick.tsx`), không dùng `<select>` của máy. Biểu mẫu trong bảng từ đáy (thêm món, nơi cất…) vẫn dùng ô chọn của máy.
 - Bảng mở ngay dưới viên vừa chạm, mũi nhọn chỉ vào viên; sát thanh đáy thì bật lên trên. Chọn xong tự đóng; chạm ra ngoài, nút quay lại của máy hay Escape chỉ đóng bảng.
-- Có biểu tượng thì ba ô một hàng (máy hẹp dưới 386px là hai ô), chỉ có chữ thì một cột kèm dấu chọn. Mỗi gu dùng ảnh thật của món nổi nhất trong bộ đầu tiên thuộc gu đó.
+- Bảng ôm sát nội dung. Có biểu tượng thì ba cột thẳng hàng (máy hẹp dưới 366px là hai cột), chỉ có chữ thì một cột kèm dấu chọn; lựa chọn “không kén” luôn đứng đầu. Hàng cao 40px, vùng chạm mỗi ô vẫn 44px.
+- Mũi tên là SVG liền khối với bảng: viền mảnh của bảng nối liền hai cạnh mũi tên, nền mũi tên phủ kín đoạn viền ở chân nên không có vạch cắt ngang. Không đặt `filter` lên cả bảng vì Safari có thể vẽ chữ bên trong kém nét. Tâm mũi tên trùng tâm viên vừa chạm.
+- Mỗi gu dùng ảnh thật của món nổi nhất trong bộ đầu tiên thuộc gu đó. Cỡ chữ, biểu tượng và hình trong bảng là cỡ đã duyệt, không thu nhỏ thêm.
 - Bộ có tên nói thẳng một dịp thì ghi `says`. `recommendClothing` đưa bộ đúng dịp lên và lùi bộ mang tên dịp khác xuống.
 
 ## Ảnh

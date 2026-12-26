@@ -1,12 +1,12 @@
 /* Mặc gì, bản 2027: mảng màu phẳng và ảnh quần áo thật đã tách nền (mẫu 1158, 1161, 1167, 1169, 1170, 1174; thêm 1159 và 1163).
    Mỗi mảng màu là một sân khấu cho đồ nên chữ trên đó luôn đậm; phần trang quanh sân khấu mới đổi theo giao diện sáng, tối. */
 :is(.app-clothing,.clothing-sheet,.clothing-care-dialog,.clothing-store-dialog) {
- --cl-ink:#1b1812;--cl-page:#f1f4f9;--cl-card:#ffffff;--cl-tile:#ffffff;--cl-say:#ece5ff;--cl-soft:#e9edf5;--cl-text:#1b1812;--cl-muted:#5d5749;--cl-line:#1b18121a;
+ --cl-ink:#1b1812;--cl-page:#f1f4f9;--cl-card:#ffffff;--cl-tile:#ffffff;--cl-pop:#ffffff;--cl-pop-edge:#1b18123d;--cl-pop-shade:#2a1c5c38;--cl-say:#ece5ff;--cl-soft:#e9edf5;--cl-text:#1b1812;--cl-muted:#5d5749;--cl-line:#1b18121a;
  --cl-sun:#ffd43a;--cl-sky:#bcd5ff;--cl-pink:#ffbfd3;--cl-lime:#dcebad;--cl-grass:#b9df5a;--cl-lilac:#ddd0ff;--cl-mint:#b9e8d8;--cl-peach:#ffbf80;--cl-rose:#ff9fbf;--cl-white:#ffffff;--cl-plain:#ffffff;--cl-pick:#fff1c6;--cl-veil:#ffffffb8;
  --cl-press:#1b1812;--cl-press-ink:#ffffff;--cl-yellow:linear-gradient(#ffe25a,#ffd51e 55%,#ffcb14);--cl-shade:#3a280024;
 }
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.app-clothing,.clothing-sheet,.clothing-care-dialog,.clothing-store-dialog) {
- --cl-page:#10141d;--cl-card:#1f2533;--cl-tile:#9aa4b7;--cl-say:#282341;--cl-soft:#2b3344;--cl-text:#f7f3ea;--cl-muted:#bfb8ab;--cl-line:#ffffff1f;
+ --cl-page:#10141d;--cl-card:#1f2533;--cl-tile:#9aa4b7;--cl-pop:#303a4e;--cl-pop-edge:#ffffff52;--cl-pop-shade:#00000080;--cl-say:#282341;--cl-soft:#2b3344;--cl-text:#f7f3ea;--cl-muted:#bfb8ab;--cl-line:#ffffff1f;
  --cl-sun:#cfa93a;--cl-sky:#8fabd8;--cl-pink:#cf92a7;--cl-lime:#a9b87a;--cl-grass:#93b04a;--cl-lilac:#aa9cd2;--cl-mint:#86b8a7;--cl-peach:#cb966a;--cl-rose:#cc8199;--cl-white:#c9c7cf;--cl-plain:#1f2533;--cl-pick:#3a3322;--cl-veil:#ffffff4d;
  --cl-press:#f7f3ea;--cl-press-ink:#1b1812;--cl-shade:#00000047;
 }
@@ -122,20 +122,25 @@
 /* Bảng chọn nhỏ: mở ngay dưới ô vừa chạm, thay bảng chọn của máy */
 .cl-pick-layer {position:absolute;z-index:30;inset:0}
 .cl .cl-pick-veil {position:absolute;inset:0;width:100%;height:100%;cursor:default}
-.cl-pick {position:absolute;width:max-content;min-width:196px;max-width:calc(100cqw - 24px);padding:7px;border-radius:26px;background:var(--cl-card);color:var(--cl-text);box-shadow:0 0 0 1px var(--cl-line),0 18px 44px #2a1c5c38;transform-origin:var(--notch) 0;animation:cl-pick-in .17s cubic-bezier(.2,.8,.3,1)}
-.cl-pick[data-up] {transform-origin:var(--notch) 100%}
-.cl-pick::before {content:"";position:absolute;z-index:-1;left:calc(var(--notch) - 9px);top:-6px;width:18px;height:18px;border-radius:5px;background:inherit;transform:rotate(45deg)}
-.cl-pick[data-up]::before {top:auto;bottom:-6px}
-.cl-pick>div {display:grid;gap:2px}
-/* Ba ô một hàng; lẻ hai ô thì hàng cuối chia đôi, lẻ một ô thì ô đầu nằm trọn hàng. */
-.cl-pick>div[data-grid] {grid-template-columns:repeat(6,minmax(0,1fr));width:min(440px,calc(100cqw - 38px))}
-.cl-pick>[data-grid]>* {grid-column:span 2}
-.cl-pick>[data-grid="2"]>:nth-last-child(-n+2) {grid-column:span 3}
-.cl-pick>[data-grid="1"]>[data-any] {grid-column:1/-1}
-.cl .cl-pick [role=option] {display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:4px 5px 4px 8px;border-radius:19px;font-size:14.5px;font-weight:600;letter-spacing:-.024em;line-height:1.18}
-.cl .cl-pick>div:not([data-grid])>[role=option] {justify-content:space-between;gap:14px;padding-inline:14px;font-size:15px}
-.cl .cl-pick [aria-selected=true] {background:var(--tone);color:var(--cl-ink)}
-.cl .cl-pick>[data-grid]>[role=option]:not(:has(>i)) {padding-left:14px}
+/* Bảng và mũi tên nhìn như một khối: viền mảnh của bảng nối liền hai cạnh mũi tên, phần nền mũi tên phủ kín đoạn viền ở chân.
+   Không đặt filter lên cả bảng: Safari có thể vẽ chữ bên trong kém nét. */
+.cl-pick {position:absolute;width:max-content;max-width:calc(100cqw - 24px);color:var(--cl-text);transform-origin:var(--notch) -12px;animation:cl-pick-in .17s cubic-bezier(.2,.8,.3,1)}
+.cl-pick[data-up] {transform-origin:var(--notch) calc(100% + 12px)}
+.cl-pick-cover {position:absolute;background:var(--cl-say);pointer-events:none}
+.cl-pick-tip {position:absolute;left:calc(var(--notch) - 17px);bottom:calc(100% - 1px);display:block;overflow:visible;fill:var(--cl-pop)}
+.cl-pick-tip>path+path {fill:none;stroke:var(--cl-pop-edge);stroke-width:.5px}
+.cl-pick[data-up]>.cl-pick-tip {top:calc(100% - 1px);bottom:auto;transform:rotate(180deg)}
+/* Bảng ôm sát nội dung, ba cột thẳng hàng. Hàng cao 40px cho gọn; mỗi ô vẫn nhận chạm đủ 44px. */
+.cl-pick>div {display:grid;column-gap:2px;padding:3px 5px;border-radius:18px;background:var(--cl-pop);box-shadow:0 0 0 .5px var(--cl-pop-edge),0 10px 24px var(--cl-pop-shade)}
+.cl-pick>div[data-grid] {grid-template-columns:repeat(3,auto)}
+.cl-pick>[data-grid="1"]>:first-child {grid-column:1/-1;justify-self:start}
+.cl .cl-pick [role=option] {position:relative;isolation:isolate;display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;margin-block:-2px;padding:0 10px 0 7px;font-size:14.5px;font-weight:600;letter-spacing:-.024em;line-height:1.18;white-space:nowrap}
+.cl .cl-pick>div:not([data-grid])>[role=option] {justify-content:space-between;gap:22px;padding-inline:12px;font-size:15px}
+.cl .cl-pick>[data-grid]>[role=option]:not(:has(>i)) {padding-inline:11px}
+.cl-pick [role=option]::before {content:"";position:absolute;z-index:-1;inset:4px 0;border-radius:13px}
+.cl-pick [role=option]:active::before {background:var(--cl-soft)}
+.cl .cl-pick [aria-selected=true] {color:var(--cl-ink)}
+.cl-pick [aria-selected=true]::before,.cl-pick [aria-selected=true]:active::before {background:var(--tone)}
 .cl-pick i {display:grid;place-items:center;flex:none;width:25px;height:30px}
 .cl-pick i>:is(img,.cl-tint) {width:auto;height:auto;max-width:27px!important;max-height:28px;filter:drop-shadow(0 1px 1px var(--cl-shade))}
 /* Giao diện tối: món sẫm màu cần một ô sáng phía sau mới thấy rõ. */
@@ -744,9 +749,9 @@ html:not([data-theme=dark]) .iphone-shell:not([data-theme=dark]) .clothing-store
 .iphone-shell .app-clothing .cl :is(.cs-search,.wc-search,.clothing-search,.cl-find) input:focus-visible {outline:0;box-shadow:none}
 .iphone-shell .app-clothing .cl :is(.cs-search,.wc-search,.clothing-search):focus-within {outline:3px solid var(--cl-text);outline-offset:2px;box-shadow:none}
 @container clothing (width < 392px) {.cl-board-tools {gap:6px}.cl .cl-board-tools>.cl-round {width:46px;height:46px}}
-@container clothing (width < 406px) {.cl .cl-pick>[data-grid]>[role=option] {gap:6px;padding-inline:7px 3px;font-size:14px}.cl-pick i {width:23px}.cl-pick i>:is(img,.cl-tint) {max-width:24px!important}}
-/* Máy hẹp: bảng chọn về hai ô một hàng để chữ không bị ép. */
-@container clothing (width < 386px) {.cl-pick>div[data-grid] {grid-template-columns:repeat(2,minmax(0,1fr))}.cl-pick>[data-grid]>:nth-child(n) {grid-column:auto}.cl-pick>[data-odd]>[data-any] {grid-column:1/-1}.cl .cl-pick>[data-grid]>[role=option] {gap:8px;font-size:15px}}
+@container clothing (width < 406px) {.cl .cl-pick>[data-grid]>[role=option] {padding-inline:6px 8px;font-size:14px}.cl .cl-pick>[data-grid]>[role=option]:not(:has(>i)) {padding-inline:9px}.cl-pick i {width:23px}.cl-pick i>:is(img,.cl-tint) {max-width:24px!important}}
+/* Máy rất hẹp: hai cột để chữ không bị ép. */
+@container clothing (width < 366px) {.cl-pick>div[data-grid] {grid-template-columns:repeat(2,auto)}.cl-pick>[data-grid]>:nth-child(n) {grid-column:auto;justify-self:stretch}.cl .cl-pick>[data-grid]>[role=option] {padding-inline:8px 12px;font-size:15px}}
 @container clothing (width < 372px) {
  .cl-now-copy h2 {font-size:36px}.cl-now-copy h2[data-long="1"] {font-size:30px}.cl-now-copy h2[data-long="2"] {font-size:26px}
  .cl-now[data-figure=wear] .cl-now-figure {right:8px;height:440px}
