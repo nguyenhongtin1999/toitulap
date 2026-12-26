@@ -38,8 +38,10 @@ export function VideoPanel({item,save,notice,onOpen,onClose}:{item:ExploreVideo;
   <p className="ex-lead">{tidy(item.description)}</p><div className="ex-links"><Outside href={`https://www.youtube.com/watch?v=${item.youtube}`}>Mở trên YouTube</Outside><Outside href={item.source}>Trang của tác giả</Outside></div>{notice}
  </ExplorePanel>;
 }
+/** Tên kênh, kèm người làm khi tên kênh chưa nhắc tới người đó. */
+const byline=({name,creator}:ExplorePodcast)=>name.toLocaleLowerCase('vi-VN').includes(creator.toLocaleLowerCase('vi-VN'))?name:name+', '+creator;
 export function PodcastPanel({item,save,notice,onClose}:{item:ExplorePodcast;save:Save;notice:ReactNode;onClose:()=>void}){
- return <ExplorePanel tone="listen" art="/assets/mood-cloud.webp" title={item.episode} note={item.name===item.creator?item.name:item.name+', '+item.creator} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><SaveCircle {...save}/></div>}>
+ return <ExplorePanel tone="listen" art="/assets/mood-cloud.webp" title={item.episode} note={byline(item)} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><SaveCircle {...save}/></div>}>
   <iframe className="ex-podcast-player" title={`${item.name} – ${item.episode}`} src={`https://open.spotify.com/embed/episode/${item.spotify}`} allow="encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"/>
   <p className="ex-lead">{tidy(item.description)}</p><div className="ex-links"><Outside href={item.source}>Trang của kênh</Outside></div>{notice}
  </ExplorePanel>;

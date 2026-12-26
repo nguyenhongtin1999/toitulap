@@ -40,6 +40,9 @@ test('bài nào cũng có phần bên trong, ba điều để nhớ, hình thậ
  }
  for(const item of media){assert.ok(apps.has(item.tool||'today'),item.id);assert.equal(new URL(item.source).protocol,'https:');assert.ok(existsSync(at('public'+item.image)),item.image);assert.match(item.youtube||item.spotify,/^[\w-]{11}$|^\w{22}$/,item.id);}
  assert.equal(new Set(media.map(item=>item.youtube||item.spotify)).size,media.length);
+ // share.webp và mood-friends.webp là cùng một bức hình.
+ const look=item=>item.image.split('/').at(-1).replace('share.webp','mood-friends.webp');for(const list of [EXPLORE_VIDEOS,EXPLORE_PODCASTS])assert.equal(new Set(list.map(look)).size,list.length,'hai thẻ trong một túi không dùng chung hình');
+ for(const item of EXPLORE_PODCASTS)assert.ok(!item.source.includes(item.spotify),item.id+': trang của kênh, không phải trang của tập này');
 });
 
 test('mỗi túi chủ đề có một món dùng được ngay ở đầu, thẻ xếp kín hàng, bài Thư viện có thật',()=>{
@@ -129,7 +132,7 @@ test('dấu đã đánh nằm trên máy: nhớ đúng bài, danh sách theo ng�
 });
 
 test('nhân vật nhẹ, cùng cỡ, hình nào cũng có bài dùng',()=>{
- const dir=at('public/explore-finds/'),files=readdirSync(dir),used=new Set([...EXPLORE_EDITORIAL.map(item=>item.image),...Object.values(FINDS).map(find=>find.art)].filter(image=>image?.startsWith('/explore-finds/')).map(image=>image.split('/').at(-1)));
+ const dir=at('public/explore-finds/'),files=readdirSync(dir),used=new Set([...[...EXPLORE_EDITORIAL,...media].map(item=>item.image),...Object.values(FINDS).map(find=>find.art)].filter(image=>image?.startsWith('/explore-finds/')).map(image=>image.split('/').at(-1)));
  assert.deepEqual(files.sort(),[...used].sort());let total=0;
  for(const name of files){const size=statSync(new URL(name,dir)).size,head=readFileSync(new URL(name,dir));total+=size;assert.ok(size<24_000,name+' '+size);assert.equal(head.toString('latin1',12,16),'VP8X',name+' phải có nền trong');assert.deepEqual([head.readUIntLE(24,3)+1,head.readUIntLE(27,3)+1],[400,400],name);}
  assert.ok(total<700_000);assert.equal(new Set(BAG_ITEMS.filter(item=>item.kind==='read').map(item=>item.art)).size,EXPLORE_EDITORIAL.length,'mỗi bài một nhân vật riêng');

@@ -385,8 +385,10 @@
 .ef-rail>.ef-card { flex:none; width:min(184px,46cqi); scroll-snap-align:start; }
 
 /* Nhân vật là hình vuông nền trong. Khung ảnh của bản “Năm cánh cửa”, của mục Đã lưu và của bộ sưu tập vốn cắt ảnh cho đầy khung, nên ở đó hình phải hiện trọn. */
-:is(.ex-editorial-image,.ex-row-open,.sv-item-art,.sv-post-open,.cs-item-glyph) img[src^="/explore-finds/"] { object-fit:contain; }
+:is(.ex-editorial-image,.ex-row-open,.ex-podcast-art,.sv-item-art,.sv-post-open,.cs-item-glyph,.eb-card-art,.ef-shot) img[src^="/explore-finds/"] { object-fit:contain; }
 .ex-editorial-image img[src^="/explore-finds/"] { padding:10px 0; }
+.eb-card-art img[src^="/explore-finds/"] { padding:16px; }
+:is(.ex-podcast-art,.ef-shot) img[src^="/explore-finds/"] { padding:9px; }
 
 /* Máy nhỏ, hoặc cỡ chữ Lớn và Rất lớn. */
 @container explore (width < 350px) {
