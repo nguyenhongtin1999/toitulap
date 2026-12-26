@@ -48,7 +48,7 @@ test('lựa chọn đi cùng dữ liệu Mặc gì, bản app cũ vẫn đọc �
 
 test('trang hỏi trước khi bày đồ và không còn đổi màu thanh trên cùng',()=>{
  const page=source('components/clothing-workspace.tsx'),css=source('app/clothing-now.css');
- assert.match(page,/\{!who\?<ClothingWho onPick=\{next=>pickWearer\(next\)\}\/>/);assert.match(page,/\{host&&who&&createPortal\(footer,host\)\}/);
+ assert.match(page,/\{!who\?<ClothingWho onPick=\{next=>pickWearer\(next\)\}\/>/);assert.match(page,/\{host&&who&&createPortal\(detail==='roll'\?<ClothingRollBar [^]*?:footer,host\)\}/);
  assert.doesNotMatch(page,/clTone|clView|--cl-band'/);assert.doesNotMatch(css,/data-cl-tone|data-cl-view|--cl-head|app-utility-wordmark|mini-app-heading|mini-app-header/);assert.doesNotMatch(css,/mini-app-screen[^{]*::before/);
  // Lúc cuộn, mảng màu của trang phải mờ dần dưới thanh như các trang khác, không được lọt lên làm đổi màu thanh.
  assert.doesNotMatch(css+source('app/clothing-os.css'),/--scroll-fade-end|\.mini-app-scroll[^{]*\{[^}]*mask/);

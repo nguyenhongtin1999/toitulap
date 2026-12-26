@@ -1,10 +1,11 @@
 'use client';
 import {useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {AirVent,Briefcase,Check,ChevronDown,CircleHelp,CloudRain,Coffee,GraduationCap,PartyPopper,Sun,TrainFront,TreePalm,Wind,type LucideIcon} from 'lucide-react';
+import {AirVent,Briefcase,Check,ChevronDown,CircleHelp,CloudRain,CloudSun,Coffee,GraduationCap,PartyPopper,Sun,TrainFront,TreePalm,Wind,type LucideIcon} from 'lucide-react';
 import {CLOTHING_OCCASIONS,type ClothingLook,type ClothingOccasion,type ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingWeather} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
+import {WEATHER_CITIES} from '../lib/widget-weather.mjs';
 import {GarmentPhoto} from './clothing-fit';
 import {useSystemBack} from './use-system-back';
 
@@ -14,7 +15,9 @@ const WEATHER:Record<ClothingWeather,[string,LucideIcon]>={'Chưa chọn':['Chư
 const mark=(Icon:LucideIcon)=><Icon size={19} strokeWidth={2.1}/>;
 
 export const occasionChoices=(all=''):ClothingChoice[]=>[...(all?[{id:'Tất cả',title:all}]:[]),...CLOTHING_OCCASIONS.map(({id})=>({id,title:id,mark:mark(OCCASION_ICONS[id])}))];
-export const weatherChoices=():ClothingChoice[]=>(['Chưa chọn','Nóng','Có thể mưa','Phòng máy lạnh','Se lạnh'] as ClothingWeather[]).map(id=>({id,title:WEATHER[id][0],mark:mark(WEATHER[id][1])}));
+/** Có dự báo thì mục đầu là “Theo dự báo”; chưa có thì mục đầu là “Chưa rõ”. */
+export const weatherChoices=(forecast=false):ClothingChoice[]=>[...(forecast?[{id:'auto',title:'Theo dự báo',mark:mark(CloudSun)}]:[]),...(['Chưa chọn','Nóng','Có thể mưa','Phòng máy lạnh','Se lạnh'] as ClothingWeather[]).slice(forecast?1:0).map(id=>({id,title:WEATHER[id][0],mark:mark(WEATHER[id][1])}))];
+export const cityChoices:ClothingChoice[]=Object.entries(WEATHER_CITIES).map(([id,{name}])=>({id,title:name}));
 /** Mỗi gu đi kèm đúng món nổi nhất của một bộ trong gu đó, nhìn là hiểu Preppy hay Utility nghĩa là gì. */
 export const styleChoices=(all:string,looks:ClothingLook[],catalog:ClothingPiece[]):ClothingChoice[]=>[{id:'Tất cả',title:all},...[...new Set(looks.map(look=>look.style))].map(style=>{
  const pieces=effectiveClothing(looks.find(look=>look.style===style)!.selection,catalog) as ClothingPiece[],piece=pieces.find(item=>item.slot==='layer')||pieces.find(item=>item.slot==='top');
@@ -24,15 +27,15 @@ export const styleChoices=(all:string,looks:ClothingLook[],catalog:ClothingPiece
 const GAP=12,CORNER=36;
 const useMeasure=typeof window==='undefined'?useEffect:useLayoutEffect;
 
-function PickPanel({label,value,choices,tone,from,host,byKeys,onPick,onClose}:{label:string;value:string;choices:ClothingChoice[];tone:string;from:HTMLElement;host:HTMLElement;byKeys:boolean;onPick:(value:string)=>void;onClose:()=>void}){
- const panel=useRef<HTMLDivElement>(null),cover=useRef<HTMLSpanElement>(null),marked=choices.some(choice=>choice.mark);
+function PickPanel({label,value,choices,tone,columns,from,host,byKeys,onPick,onClose}:{label:string;value:string;choices:ClothingChoice[];tone:string;columns:boolean;from:HTMLElement;host:HTMLElement;byKeys:boolean;onPick:(value:string)=>void;onClose:()=>void}){
+ const panel=useRef<HTMLDivElement>(null),cover=useRef<HTMLSpanElement>(null),marked=columns||choices.some(choice=>choice.mark),beside=from.matches('.is-small,.is-text,.is-face');
  useSystemBack(panel,onClose);
  // Mũi tên chỉ đúng giữa viên vừa chạm. Bảng của câu luôn thẳng mép trái trang, bảng của ô lọc thẳng mép với ô;
  // chỉ dời sang phải khi viên nằm quá góc bảng. Dưới không đủ chỗ (sát thanh đáy) thì mở lên trên.
  useMeasure(()=>{const place=()=>{
    const box=panel.current;if(!box)return;
    const page=host.getBoundingClientRect(),pill=(from.firstElementChild||from).getBoundingClientRect(),scale=page.width/host.offsetWidth||1,scroller=from.closest('.mini-app-scroll'),view=scroller?.getBoundingClientRect();
-   const x=(pill.left+pill.width/2-page.left)/scale,top=(pill.top-page.top)/scale,bottom=(pill.bottom-page.top)/scale,width=box.offsetWidth,height=box.offsetHeight,edge=from.classList.contains('is-small')?(pill.left-page.left)/scale-4:12,left=Math.max(12,Math.min(Math.max(edge,x-width+CORNER),host.offsetWidth-width-12));
+   const x=(pill.left+pill.width/2-page.left)/scale,top=(pill.top-page.top)/scale,bottom=(pill.bottom-page.top)/scale,width=box.offsetWidth,height=box.offsetHeight,edge=beside?(pill.left-page.left)/scale-4:12,left=Math.max(12,Math.min(Math.max(edge,x-width+CORNER),host.offsetWidth-width-12));
    const floor=view?(view.bottom-page.top)/scale-104:Infinity,roof=view?(view.top-page.top)/scale+118:0,up=bottom+height+GAP+8>floor&&top-height-GAP-8>=roof;
    box.toggleAttribute('data-up',up);box.style.left=left+'px';box.style.top=(up?top-height-GAP:bottom+GAP)+'px';box.style.setProperty('--notch',(x-left).toFixed(1)+'px');
    // Câu có nhiều dòng: che phần chữ và viên của dòng dưới ló ra quanh mũi tên và góc bo của bảng.
@@ -40,7 +43,7 @@ function PickPanel({label,value,choices,tone,from,host,byKeys,onPick,onClose}:{l
    if(!up&&bottom+height+GAP+8>floor)scroller?.scrollBy({top:(bottom+height+GAP+8-floor)*scale,behavior:'smooth'});
   };
   place();window.addEventListener('resize',place);return ()=>window.removeEventListener('resize',place);
- },[from,host]);
+ },[from,host,beside]);
  // Mở bằng bàn phím thì đứng sẵn ở mục đang chọn; mở bằng ngón tay thì chỉ chuyển tiêu điểm vào bảng, không vẽ viền.
  useEffect(()=>{const box=panel.current;(byKeys&&box?.querySelector<HTMLElement>('[aria-selected="true"]')||box)?.focus({preventScroll:true});},[byKeys]);
  useEffect(()=>{const outside=(event:Event)=>{if(!host.contains(event.target as Node))onClose();};document.addEventListener('pointerdown',outside);return ()=>document.removeEventListener('pointerdown',outside);});
@@ -49,14 +52,14 @@ function PickPanel({label,value,choices,tone,from,host,byKeys,onPick,onClose}:{l
   const step=({ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1} as Record<string,number>)[event.key],edge=event.key==='Home'?0:event.key==='End'?choices.length-1:-1;if(!step&&edge<0)return;
   event.preventDefault();const items=[...event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')],here=items.indexOf(document.activeElement as HTMLElement),at=here<0?choices.findIndex(choice=>choice.id===value)-(step||0):here;items[edge>=0?edge:(at+step+items.length)%items.length]?.focus();
  };
- return <div className="cl-pick-layer"><button type="button" className="cl-pick-veil" tabIndex={-1} aria-label="Đóng bảng chọn" onClick={onClose}/>{!from.classList.contains('is-small')&&<span ref={cover} className="cl-pick-cover" aria-hidden="true"/>}
+ return <div className="cl-pick-layer"><button type="button" className="cl-pick-veil" tabIndex={-1} aria-label="Đóng bảng chọn" onClick={onClose}/>{!beside&&<span ref={cover} className="cl-pick-cover" aria-hidden="true"/>}
   <div ref={panel} className="cl-pick" role="dialog" aria-modal="true" tabIndex={-1} aria-label={label} data-tone={tone} onKeyDown={keys}><svg className="cl-pick-tip" viewBox="0 0 34 13" width="34" height="13" aria-hidden="true"><path d="M0 12C3.6 12 5.6 11.2 7.4 9.3L14.6 1.4C15.9 0 18.1 0 19.4 1.4L26.6 9.3C28.4 11.2 30.4 12 34 12V13H0Z"/><path d="M0 11.75C3.6 11.75 5.6 10.95 7.4 9.05L14.6 1.15C15.9 -.25 18.1 -.25 19.4 1.15L26.6 9.05C28.4 10.95 30.4 11.75 34 11.75"/></svg><div role="listbox" aria-label={label} data-grid={marked?choices.length%3:undefined}>{choices.map(choice=><button type="button" role="option" key={choice.id} aria-selected={choice.id===value} tabIndex={choice.id===value?0:-1} onClick={()=>onPick(choice.id)}>{choice.mark?<i aria-hidden="true">{choice.mark}</i>:null}<span>{choice.title}</span>{!marked&&choice.id===value&&<Check size={18} strokeWidth={2.7} aria-hidden="true"/>}</button>)}</div></div></div>;
 }
 
 /** Ô chọn của trang Mặc gì: một viên màu, chạm vào thì mở bảng chọn nhỏ ngay bên dưới, chọn xong bảng tự đóng. */
-export function ClothingPick({label,value,choices,say,tone,small=false,onChange}:{label:string;value:string;choices:ClothingChoice[];say:string;tone:string;small?:boolean;onChange:(value:string)=>void}){
+export function ClothingPick({label,value,choices,say,tone,small=false,text=false,columns=false,face,onChange}:{label:string;value:string;choices:ClothingChoice[];say:string;tone:string;small?:boolean;/** Ô chọn nằm lẫn trong dòng chữ nhỏ, không có viên màu. */text?:boolean;columns?:boolean;/** Mặt ô chọn thay cho chữ và mũi tên, ví dụ một chấm màu. */face?:ReactNode;onChange:(value:string)=>void}){
  const [open,setOpen]=useState<{host:HTMLElement;from:HTMLElement;byKeys:boolean}|null>(null),[quiet,setQuiet]=useState(false);
  const close=()=>{open?.from.focus({preventScroll:true});setOpen(null);};
  const toggle=(from:HTMLElement,byKeys:boolean)=>{const host=from.closest<HTMLElement>('.clothing-os');setQuiet(!byKeys);setOpen(open||!host?null:{host,from,byKeys});};
- return <><button type="button" className={'cl-blank'+(small?' is-small':'')} data-tone={tone} data-quiet={quiet||undefined} aria-haspopup="listbox" aria-expanded={!!open} aria-label={label+': '+say} onBlur={()=>{if(!open)setQuiet(false);}} onClick={event=>toggle(event.currentTarget,event.detail===0)}><span>{say}<ChevronDown size={16} strokeWidth={2.7} aria-hidden="true"/></span></button>{open&&createPortal(<PickPanel {...{label,value,choices}} host={open.host} from={open.from} byKeys={open.byKeys} tone={small?'sun':tone} onPick={next=>{close();if(next!==value)onChange(next);}} onClose={close}/>,open.host)}</>;
+ return <><button type="button" className={'cl-blank'+(small?' is-small':text?' is-text':face?' is-face':'')} data-tone={tone} data-quiet={quiet||undefined} aria-haspopup="listbox" aria-expanded={!!open} aria-label={label+': '+say} onBlur={()=>{if(!open)setQuiet(false);}} onClick={event=>toggle(event.currentTarget,event.detail===0)}><span>{face||<>{say}<ChevronDown size={text?14:16} strokeWidth={2.7} aria-hidden="true"/></>}</span></button>{open&&createPortal(<PickPanel {...{label,value,choices,columns}} host={open.host} from={open.from} byKeys={open.byKeys} tone={small||text||face?'sun':tone} onPick={next=>{close();if(next!==value)onChange(next);}} onClose={close}/>,open.host)}</>;
 }

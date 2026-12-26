@@ -1,5 +1,5 @@
 'use client';
-import type {CSSProperties} from 'react';
+import {Fragment,type CSSProperties,type ReactNode} from 'react';
 import type {ClothingPiece,ClothingSelection} from '../content/clothing-catalog';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {fitLayout,garmentCut} from '../lib/clothing-fit.mjs';
@@ -19,7 +19,9 @@ export function GarmentPhoto({piece,open=false,alt='',eager=false}:{piece:Clothi
 
 // Tên bộ đặt cỡ chữ lớn nên từ ghép phải đi liền nhau khi xuống dòng.
 const PAIRS=/sơ mi|cà phê|chân váy|áo đấu|túi đen|quần be|quần navy|hồng dịu|mặc đen|đi tiệc|đi làm|đi học|cả ngày|cuối tuần|ngày nắng|màu xanh|dạo phố|có gu|ngày dài|nhịp riêng|nổi bật|ngoài sân|gile đỏ|thun đen|váy hồng|váy kem|trắng kem|buổi hẹn/gi;
-export const outfitTitle=(title:string)=>title.replace(PAIRS,words=>words.replace(' ','\u00a0'));
+const joined=(text:string)=>text.replace(PAIRS,words=>words.replace(' ','\u00a0'));
+/** Tên ghép kiểu “sơ mi xanh, quần xám”: mỗi nửa là một khối, xuống dòng thì xuống cả nửa; nửa nào dài hơn chỗ đang hiện mới ngắt ở khoảng trắng. */
+export const outfitTitle=(title:string):ReactNode=>{const parts=title.split(', ');return parts.length===1?joined(title):parts.map((part,index)=><Fragment key={index}>{index>0&&' '}<span className="cl-half">{joined(part)}{index<parts.length-1&&','}</span></Fragment>);};
 
 /** Một món đứng trong ô: tự co theo khung, không méo. */
 export function GarmentTile({piece,size=1}:{piece:ClothingPiece;size?:number}){

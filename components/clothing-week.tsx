@@ -2,7 +2,7 @@
 import {useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
 import {ArrowLeftRight,ArrowRight,Bookmark,CalendarDays,CalendarPlus,Check,Heart,Plus,RotateCcw,Search,Shuffle,Trash2,Undo2,WashingMachine,X} from 'lucide-react';
 import {type ClothingLook,type ClothingPiece} from '../content/clothing-catalog';
-import type {ClothingBoard} from '../lib/clothing-types';
+import type {ClothingBoard,ClothingOutfit} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {CLOTHING_WEAR,clothingWeek,pinnedClothingStyles} from '../lib/clothing-fit.mjs';
 import type {ClothingAlbumSort} from './clothing-discovery';
@@ -32,10 +32,10 @@ export function ClothingWeek({today,boards,catalog,wardrobe,onOpen,onPlan,onChoo
  </section>;
 }
 
-/** Bảng chọn bộ cho một ngày: bộ đã lưu trước, rồi tới các bộ mẫu. */
-export function ClothingDayPicker({boards,looks,catalog,onBoard,onLook,onMix}:{boards:ClothingBoard[];looks:ClothingLook[];catalog:ClothingPiece[];onBoard:(board:ClothingBoard)=>void;onLook:(look:ClothingLook)=>void;onMix:()=>void}){
+/** Bảng chọn bộ cho một ngày: bộ ghép từ tủ thật trước, rồi bộ đã lưu, rồi tới các bộ mẫu. */
+export function ClothingDayPicker({boards,own,when,looks,catalog,onBoard,onOwn,onLook,onMix}:{boards:ClothingBoard[];own:ClothingOutfit[];/** Buổi hay đi vào ngày đó. */when:string;onOwn:(outfit:ClothingOutfit)=>void;looks:ClothingLook[];catalog:ClothingPiece[];onBoard:(board:ClothingBoard)=>void;onLook:(look:ClothingLook)=>void;onMix:()=>void}){
  const sorted=[...boards].sort((a,b)=>Number(!!a.day)-Number(!!b.day));
- return <div className="cl-picker">{sorted.length>0&&<><h3>Bộ bạn đã lưu</h3><div>{sorted.map((board,index)=><button type="button" key={board.id} data-tone={CARD_TONES[index%6]} aria-label={'Chọn '+board.name} onClick={()=>onBoard(board)}><OutfitFit selection={board.selection} catalog={catalog} bag={false}/><strong>{outfitTitle(board.name)}</strong><small>{board.day?'Đang hẹn '+dateText(board.day).slice(0,5):board.occasion}</small></button>)}</div></>}<h3>Bộ mẫu trong Lookbook</h3><div>{looks.map((look,index)=><button type="button" key={look.id} data-tone={CARD_TONES[(index+3)%6]} aria-label={'Chọn '+look.title} onClick={()=>onLook(look)}><OutfitFit selection={look.selection} catalog={catalog} bag={false} label={look.alt}/><strong>{outfitTitle(look.title)}</strong><small>{look.style}</small></button>)}</div><button type="button" className="cl-button is-soft" onClick={onMix}><Shuffle size={20} strokeWidth={2.2}/>Tự phối một bộ mới</button></div>;
+ return <div className="cl-picker">{own.length>0&&<><h3>Ghép từ tủ của bạn<span>{when.toLowerCase()}</span></h3><div>{own.map((outfit,index)=><button type="button" key={outfit.key} data-tone={CARD_TONES[(index+1)%6]} aria-label={'Chọn '+outfit.title} onClick={()=>onOwn(outfit)}><OutfitFit selection={outfit.selection} catalog={catalog} bag={false}/><strong>{outfitTitle(outfit.title)}</strong></button>)}</div></>}{sorted.length>0&&<><h3>Bộ bạn đã lưu</h3><div>{sorted.map((board,index)=><button type="button" key={board.id} data-tone={CARD_TONES[index%6]} aria-label={'Chọn '+board.name} onClick={()=>onBoard(board)}><OutfitFit selection={board.selection} catalog={catalog} bag={false}/><strong>{outfitTitle(board.name)}</strong><small>{board.day?'Đang hẹn '+dateText(board.day).slice(0,5):board.occasion}</small></button>)}</div></>}<h3>Bộ mẫu trong Lookbook</h3><div>{looks.map((look,index)=><button type="button" key={look.id} data-tone={CARD_TONES[(index+3)%6]} aria-label={'Chọn '+look.title} onClick={()=>onLook(look)}><OutfitFit selection={look.selection} catalog={catalog} bag={false} label={look.alt}/><strong>{outfitTitle(look.title)}</strong><small>{look.style}</small></button>)}</div><button type="button" className="cl-button is-soft" onClick={onMix}><Shuffle size={20} strokeWidth={2.2}/>Tự phối một bộ mới</button></div>;
 }
 
 const SORTS:ClothingChoice[]=[{id:'saved-order',title:'Mới lưu trước'},{id:'planned',title:'Theo ngày mặc'},{id:'name',title:'Theo tên'}];

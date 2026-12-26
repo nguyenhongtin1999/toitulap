@@ -370,6 +370,10 @@
       "scope": "legacy wardrobe backup"
     },
     {
+      "store": "ttl-clothing-day-v1:<owner>",
+      "scope": "wardrobe day notes on this device: occasion, chosen weather, daily checks"
+    },
+    {
       "store": "ttl-profile-model-decor-v1:<owner>",
       "scope": "model decoration preferences"
     },

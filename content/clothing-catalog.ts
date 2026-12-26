@@ -5,7 +5,7 @@ export type ClothingOccasion='Đi học'|'Đi làm'|'Đi chơi'|'Hẹn gặp'|'D
 export type ClothingSelection=Record<ClothingSlot,string>;
 /** Đồ nam, đồ nữ. Món và bộ không ghi gì là đồ ai cũng mặc được. */
 export type ClothingWearer='nam'|'nu';
-export type ClothingPiece={id:string;slot:ClothingSlot;name:string;color:string;hex:string;kind?:'dress'|'skirt'|'none';who?:ClothingWearer;note:string;image?:string};
+export type ClothingPiece={id:string;slot:ClothingSlot;name:string;color:string;hex:string;kind?:'dress'|'skirt'|'none';who?:ClothingWearer;note:string;image?:string;/** Món tự thêm ở Điểm danh: cùng dáng với món mẫu nào, để vẽ đúng dáng và ghép đúng kiểu. */like?:string};
 /** `says` là dịp được nói thẳng trong tên bộ, để không đưa bộ tên “đi làm” lên đầu khi đang hỏi buổi hẹn. */
 export type ClothingLook={id:string;title:string;says?:ClothingOccasion;style:string;note:string;image:string;editorialImage?:string;wearImage?:string;alt:string;occasions:ClothingOccasion[];selection:ClothingSelection;tips:string[];who:ClothingWearer};
 export type ClothingGuide={id:string;title:string;category:string;note:string;steps:string[];target:ClothingView;source?:'city'|'care'|'sport'};

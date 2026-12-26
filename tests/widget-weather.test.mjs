@@ -100,7 +100,7 @@ test('cancelled page request stops before starting the fallback',async()=>{
 test('source uses six fixed city coordinates and explicit Vietnam time, rejects unsupported IDs',async()=>{
  const url=new URL(weatherSourceUrl('can-tho'));
  assert.equal(url.searchParams.get('latitude'),'10.03');assert.equal(url.searchParams.get('timezone'),'Asia/Ho_Chi_Minh');assert.equal(url.searchParams.get('timeformat'),'unixtime');
- assert.equal(url.searchParams.get('forecast_days'),'7');assert.equal(url.searchParams.get('daily'),'weather_code,temperature_2m_max,temperature_2m_min');
+ assert.equal(url.searchParams.get('forecast_days'),'7');assert.equal(url.searchParams.get('daily'),'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max');
  assert.equal(url.searchParams.get('past_days'),'6');
  let calls=0;
  for(const id of ['__proto__','constructor','unknown'])await assert.rejects(loadWidgetWeather(id,{fetcher:async()=>{calls++;return Response.json(raw);}}),/Unknown/);

@@ -9,7 +9,7 @@ import postcss from 'postcss';
 import {CLOTHING_LOOKS,CLOTHING_PALETTES,CLOTHING_PIECES,CLOTHING_SLOTS} from '../content/clothing-catalog.ts';
 import {emptyClothing,validClothing} from '../lib/clothing-records.mjs';
 import {clothingExport,clothingReady,effectiveClothing} from '../lib/clothing-os.mjs';
-import {CLOTHING_TONES,CLOTHING_WEAR,clampPlace,clothingLookTone,clothingPlace,clothingToneBands,clothingWeek,fitLayout,garmentCut,goesWithClothing,inkOn,swapClothingPiece,toneGap,validClothingLayout,wearClothingToday} from '../lib/clothing-fit.mjs';
+import {CLOTHING_TONES,CLOTHING_WEAR,clampPlace,clothingLookTone,clothingPlace,clothingToneBands,clothingWeek,fitLayout,garmentCut,goesWithClothing,inkOn,swapClothingPiece,tidyClothingBoards,toneGap,validClothingLayout,wearClothingToday} from '../lib/clothing-fit.mjs';
 
 const file=path=>new URL('../'+path,import.meta.url),text=path=>readFileSync(file(path),'utf8');
 const size=path=>{const b=readFileSync(file(path)),kind=b.toString('latin1',12,16);if(kind==='VP8X')return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(kind==='VP8L'){const n=b.readUInt32LE(21);return [1+(n&0x3fff),1+((n>>14)&0x3fff)];}return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];};
@@ -62,6 +62,21 @@ test('bảy ngày tới đi qua năm mới, mặc hôm nay không tạo bản tr
  const week=clothingWeek('2026-12-26',boards);assert.deepEqual(week.map(day=>day.weekday+' '+day.day),['Thứ 7 26','CN 27','Thứ 2 28','Thứ 3 29','Thứ 4 30','Thứ 5 31','Thứ 6 1/1']);assert.equal(week[6].key,'2027-01-01');assert.equal(week[6].full,'1 tháng 1');assert.deepEqual(week[6].boards.map(item=>item.id),['a']);
  const again=wearClothingToday(boards,CLOTHING_LOOKS[1].selection,{today:'2026-12-26',name:'Mới',occasion:'Đi làm',id:'new',limit:40});assert.ok(again.ok);assert.equal(again.boards.length,2);assert.equal(again.boards[0].id,'b');assert.equal(again.boards[0].day,'2026-12-26');assert.equal(boards[1].day,'','Bản gốc không bị sửa');
  const fresh=wearClothingToday(boards,CLOTHING_LOOKS[3].selection,{today:'2026-12-26',name:'Mới',occasion:'Đi làm',id:'new',limit:40});assert.equal(fresh.boards.length,3);assert.equal(fresh.boards[0].id,'new');assert.equal(wearClothingToday(boards,CLOTHING_LOOKS[3].selection,{today:'2026-12-26',name:'Mới',occasion:'Đi làm',id:'new',limit:2}).ok,false);
+});
+
+test('mặc mỗi ngày mà album không đầy: chỉ dọn bộ trang tự ghi đã cũ, bộ người dùng lưu còn nguyên',()=>{
+ const tops=CLOTHING_PIECES.filter(piece=>piece.slot==='top'&&piece.kind!=='dress'),bottoms=CLOTHING_PIECES.filter(piece=>piece.slot==='bottom'&&piece.kind!=='none'),wear=index=>({top:tops[index%tops.length].id,bottom:bottoms[Math.floor(index/tops.length)%bottoms.length].id,layer:'layer-none',shoes:'sneaker-white',bag:'bag-none'});
+ for(const saved of [3,30,39]){
+  const mine=Array.from({length:saved},(_,index)=>({id:'luu-'+index,name:'Bộ '+index,note:'',occasion:'Đi chơi',selection:{...CLOTHING_LOOKS[index%CLOTHING_LOOKS.length].selection},day:index?'':'2026-01-01'}));let boards=[...mine];
+  for(let index=0;index<60;index++){
+   const today=new Date(Date.UTC(2026,11,26+index)).toISOString().slice(0,10),result=wearClothingToday(tidyClothingBoards(boards,today,{limit:40}),wear(index),{today,name:'Tự ghi',occasion:'Đi làm',id:'ngay-'+index,limit:40});
+   assert.ok(result.ok,saved+' bộ đã lưu, ngày thứ '+index);boards=result.boards.map((board,at)=>at?board:{...board,auto:true});assert.ok(boards.length<=40);assert.equal(boards.filter(board=>board.id.startsWith('luu-')).length,saved);assert.ok(boards.filter(board=>board.auto).length<=15);
+   if(saved<=3&&index>14)assert.ok(boards.some(board=>board.id==='ngay-'+(index-13)),'Hai tuần gần nhất vẫn xem lại được');
+  }
+ }
+ const full=Array.from({length:40},(_,index)=>({id:'x'+index,name:'Bộ',note:'',occasion:'Đi chơi',selection:{...CLOTHING_LOOKS[0].selection},day:''}));assert.equal(tidyClothingBoards(full,'2026-12-26',{limit:40}),full,'Toàn bộ là của người dùng thì không đụng tới');
+ const later={...full[0],id:'mai',auto:true,day:'2026-12-27'},noted={...full[0],id:'chu',auto:true,day:'2026-01-02',note:'Mặc hôm phỏng vấn'};assert.deepEqual(tidyClothingBoards([later,noted],'2026-12-26',{keep:0,limit:1}).map(board=>board.id),['mai','chu'],'Bộ đang hẹn và bộ có ghi chú ở lại');
+ const state=emptyClothing();assert.ok(validClothing({...state,boards:[{...full[0],auto:true}]}));assert.equal(validClothing({...state,boards:[{...full[0],auto:'có'}]}),false);
 });
 
 test('bố cục bảng dán đi kèm bộ đã lưu, chỉ nhận số hợp lệ và không làm hỏng bản ghi cũ',()=>{

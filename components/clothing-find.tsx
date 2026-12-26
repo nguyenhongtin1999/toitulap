@@ -1,88 +1,52 @@
 'use client';
-import {useEffect,useState} from 'react';
-import Image from 'next/image';
-import {Search,X,ChevronRight,ArrowRight,Home,Bookmark,BookOpen,Briefcase,Heart,Footprints,CloudRain,Plane,WashingMachine,PartyPopper,Shirt,type LucideIcon} from 'lucide-react';
+import {useState,type ReactNode} from 'react';
+import {ArrowRight,BookOpen,Bookmark,Briefcase,ChevronRight,ClipboardCheck,CloudRain,Coffee,Heart,Home,Layers,MapPin,Palette,PartyPopper,Search,Shirt,WashingMachine,X,type LucideIcon} from 'lucide-react';
 import {searchClothing} from '../lib/clothing-os.mjs';
-import type {ClothingGuide,ClothingLook,ClothingView} from '../content/clothing-catalog';
+import type {ClothingGuide,ClothingLook,ClothingPiece,ClothingView} from '../content/clothing-catalog';
+import {GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
+import type {ClothingWardrobe} from './clothing-now';
 
 type App={id:Exclude<ClothingView,'home'>;title:string;note:string;Icon:LucideIcon;tone:string};
-type Kind='all'|'look'|'guide'|'app';
-type Row={kind:'look'|'guide'|'app';id:string;title:string;note:string};
+type Kind='all'|'piece'|'look'|'guide'|'app';
+type Row={kind:Exclude<Kind,'all'>;id:string;title:string;note:string};
 
-/** Gợi ý tìm nhanh: mỗi nhãn có icon và màu riêng; q là từ khóa thật sự được tìm. */
-export const CLOTHING_FIND_SUGGEST:{label:string;q:string;Icon:LucideIcon;tone:string}[]=[
- {label:'Đi làm',q:'đi làm',Icon:Briefcase,tone:'blue'},
- {label:'Hẹn gặp',q:'hẹn gặp',Icon:Heart,tone:'pink'},
- {label:'Giày',q:'giày',Icon:Footprints,tone:'orange'},
- {label:'Trời mưa',q:'mưa',Icon:CloudRain,tone:'teal'},
- {label:'Du lịch',q:'du lịch',Icon:Plane,tone:'green'},
- {label:'Giặt đồ',q:'giặt',Icon:WashingMachine,tone:'mint'},
- {label:'Dự tiệc',q:'tiệc',Icon:PartyPopper,tone:'violet'},
- {label:'Denim',q:'denim',Icon:Shirt,tone:'indigo'},
+/** Gợi ý tìm nhanh; q là từ khóa thật sự được tìm. */
+export const CLOTHING_FIND_SUGGEST:{label:string;q:string;Icon:LucideIcon}[]=[
+ {label:'Đi làm',q:'đi làm',Icon:Briefcase},{label:'Hẹn gặp',q:'hẹn gặp',Icon:Coffee},{label:'Trời mưa',q:'mưa',Icon:CloudRain},{label:'Dự tiệc',q:'tiệc',Icon:PartyPopper},{label:'Sơ mi',q:'sơ mi',Icon:Shirt},{label:'Giặt đồ',q:'giặt',Icon:WashingMachine}
 ];
-const KINDS:{id:Kind;label:string}[]=[{id:'all',label:'Tất cả'},{id:'look',label:'Outfit'},{id:'guide',label:'Cẩm nang'},{id:'app',label:'Công cụ'}];
-const KIND_LABEL={look:'Outfit',guide:'Cẩm nang',app:'Công cụ'} as const;
+const KINDS:{id:Kind;label:string}[]=[{id:'all',label:'Tất cả'},{id:'piece',label:'Món đồ'},{id:'look',label:'Outfit'},{id:'guide',label:'Cẩm nang'},{id:'app',label:'Trang'}];
+const TONES=['sky','pink','sun','lime','lilac','peach'] as const;
 const STEP=8;
+/** Mỗi trang của Mặc gì một biểu tượng và một màu, dùng chung cho ô tìm và bảng Chuyển hướng trang. */
+export const CLOTHING_PAGES:Record<ClothingView,{title:string;Icon:LucideIcon;tone:string}>={home:{title:'Trang chính',Icon:Home,tone:'sun'},occasion:{title:'Đi đâu',Icon:MapPin,tone:'peach'},looks:{title:'Lookbook',Icon:Heart,tone:'pink'},mix:{title:'Phối đồ',Icon:Shirt,tone:'lime'},palette:{title:'Tông màu',Icon:Palette,tone:'sky'},capsule:{title:'Tủ đồ',Icon:Layers,tone:'mint'},care:{title:'Chăm đồ',Icon:WashingMachine,tone:'mint'},prepare:{title:'Chuẩn bị',Icon:ClipboardCheck,tone:'sun'},guides:{title:'Cẩm nang',Icon:BookOpen,tone:'lilac'},saved:{title:'Đã lưu',Icon:Bookmark,tone:'rose'}};
 
-export function ClothingFind({query,onQuery,looks,guides,apps,onLook,onGuide,onApp}:{query:string;onQuery:(q:string)=>void;looks:ClothingLook[];guides:ClothingGuide[];apps:App[];onLook:(l:ClothingLook)=>void;onGuide:(g:ClothingGuide)=>void;onApp:(id:App['id'])=>void}){
- const [kind,setKind]=useState<Kind>('all'),[limit,setLimit]=useState(STEP);
- useEffect(()=>{setKind('all');setLimit(STEP);},[query]);
- const q=query.trim();
- const all=q?searchClothing(q,looks,guides,apps) as Row[]:[];
- const count=(k:Kind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
- const active=kind!=='all'&&count(kind)===0?'all':kind,rows=active==='all'?all:all.filter(r=>r.kind===active),shown=rows.slice(0,limit);
- const chips=(list:typeof CLOTHING_FIND_SUGGEST)=><div className="cf-chips">{list.map(t=><button type="button" key={t.label} data-tone={t.tone} onClick={()=>onQuery(t.q)}><span aria-hidden="true"><t.Icon size={14}/></span>{t.label}</button>)}</div>;
- const open=(r:Row)=>{if(r.kind==='look'){const l=looks.find(x=>x.id===r.id);if(l)onLook(l);}else if(r.kind==='guide'){const g=guides.find(x=>x.id===r.id);if(g)onGuide(g);}else onApp(r.id as App['id']);};
- return <div className="clothing-find">
-  <label className="cf-field"><Search size={19} aria-hidden="true"/><input autoFocus type="search" enterKeyHint="search" aria-label="Từ khóa trong Mặc gì" placeholder="Outfit, denim, đồ len, đi làm…" value={query} onChange={e=>onQuery(e.target.value)}/>{query&&<button type="button" className="cf-clear" aria-label="Xoá từ khóa" onClick={()=>onQuery('')}><X size={16}/></button>}</label>
-  {!q?<>
-   <section className="cf-block" aria-label="Gợi ý tìm nhanh"><div className="cf-head"><strong>Gợi ý tìm nhanh</strong><span>Gõ không dấu cũng được</span></div>{chips(CLOTHING_FIND_SUGGEST)}</section>
-   <section className="cf-block" aria-label="Outfit để bắt đầu"><div className="cf-head"><strong>Outfit để bắt đầu</strong><span>{looks.length} bộ</span></div>
-    <div className="cf-looks">{looks.map(l=><button type="button" key={l.id} onClick={()=>onLook(l)}><span className="cf-look-img"><Image unoptimized src={l.image} alt="" width={240} height={300} loading="lazy" draggable={false}/></span><small>{l.style}</small><strong>{l.title}</strong></button>)}</div>
-   </section>
-   <section className="cf-block" aria-label="Mở nhanh công cụ"><div className="cf-head"><strong>Mở nhanh</strong><span>{apps.length} công cụ</span></div>
-    <div className="cf-apps">{apps.map(({id,title,Icon,tone})=><button type="button" key={id} data-tone={tone} onClick={()=>onApp(id)}><span aria-hidden="true"><Icon size={17}/></span>{title}</button>)}</div>
-   </section>
-  </>:<section className="cf-block cf-results" aria-label="Kết quả tìm trong Mặc gì">
-   <div className="cf-head"><strong>Kết quả cho “{q}”</strong><span aria-live="polite">{all.length} mục</span></div>
-   {all.length>0&&<div className="cf-filters" role="group" aria-label="Lọc tìm kiếm">{KINDS.filter(k=>k.id==='all'||count(k.id)>0).map(k=><button type="button" key={k.id} aria-pressed={active===k.id} onClick={()=>{setKind(k.id);setLimit(STEP);}}>{k.label}<span>{count(k.id)}</span></button>)}</div>}
-   {shown.length>0?<ul className="cf-list">{shown.map(r=>{const l=r.kind==='look'?looks.find(x=>x.id===r.id):undefined,g=r.kind==='guide'?guides.find(x=>x.id===r.id):undefined,a=r.kind==='app'?apps.find(x=>x.id===r.id):undefined,AppIcon=a?.Icon;return <li key={r.kind+'-'+r.id}><button type="button" onClick={()=>open(r)}>
-    <span className="cf-thumb" data-kind={r.kind} data-tone={a?.tone}>{l?<Image unoptimized src={l.image} alt="" width={112} height={140} loading="lazy" draggable={false}/>:AppIcon?<AppIcon size={20}/>:<BookOpen size={20}/>}</span>
-    <span className="cf-text"><small data-kind={r.kind}>{KIND_LABEL[r.kind]}{l?' · '+l.style:g?.category?' · '+g.category:''}</small><strong>{r.title}</strong><span>{r.note}</span></span>
-    <ChevronRight size={17} aria-hidden="true"/></button></li>;})}</ul>
-   :<div className="cf-empty"><strong>Chưa thấy kết quả cho “{q}”</strong><p>Thử từ ngắn hơn, hoặc chọn một gợi ý:</p>{chips(CLOTHING_FIND_SUGGEST.slice(0,4))}</div>}
-   {rows.length>shown.length&&<button type="button" className="cf-more" onClick={()=>setLimit(n=>n+STEP)}>Xem thêm {Math.min(STEP,rows.length-shown.length)} kết quả</button>}
+/** Tìm trong Mặc gì: đồ của mình đứng trước, rồi tới bộ mẫu, bài đọc và các trang. */
+export function ClothingFind({query,onQuery,pieces,wardrobe,looks,guides,apps,catalog,onPiece,onLook,onGuide,onApp}:{query:string;onQuery:(q:string)=>void;pieces:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];guides:ClothingGuide[];apps:App[];catalog:ClothingPiece[];onPiece:(piece:ClothingPiece)=>void;onLook:(l:ClothingLook)=>void;onGuide:(g:ClothingGuide)=>void;onApp:(id:App['id'])=>void}){
+ const q=query.trim(),[work,setWork]=useState<{q:string;kind:Kind;limit:number}>({q:'',kind:'all',limit:STEP}),{kind,limit}=work.q===q?work:{kind:'all' as Kind,limit:STEP};
+ const all=q?searchClothing(q,looks,guides,apps,pieces,catalog) as Row[]:[],count=(k:Kind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
+ const active=kind!=='all'&&count(kind)===0?'all':kind,rows=active==='all'?all:all.filter(r=>r.kind===active),shown=rows.slice(0,limit),mine=pieces.filter(piece=>wardrobe[piece.id]||piece.id.startsWith('own-'));
+ const state=(piece:ClothingPiece)=>wardrobe[piece.id]==='ready'?'Trong tủ, sẵn sàng':wardrobe[piece.id]==='laundry'?'Trong tủ, đang giặt':piece.id.startsWith('own-')?'Trong tủ, chưa ghi tình trạng':'Món mẫu';
+ const line=(r:Row,index:number):{open:()=>void;art:ReactNode;note:string;doll?:boolean}|null=>{
+  if(r.kind==='piece'){const piece=pieces.find(x=>x.id===r.id);return piece?{open:()=>onPiece(piece),art:<GarmentTile piece={piece}/>,note:state(piece)}:null;}
+  if(r.kind==='look'){const look=looks.find(x=>x.id===r.id);return look?{open:()=>onLook(look),art:<OutfitFit selection={look.selection} catalog={catalog} bag={false}/>,note:'Outfit, kiểu '+look.style.toLowerCase(),doll:true}:null;}
+  if(r.kind==='guide'){const guide=guides.find(x=>x.id===r.id);return guide?{open:()=>onGuide(guide),art:<BookOpen size={22} strokeWidth={1.9}/>,note:guide.note}:null;}
+  const page=CLOTHING_PAGES[r.id as App['id']],app=apps.find(x=>x.id===r.id);return app?{open:()=>onApp(app.id),art:<page.Icon size={22} strokeWidth={2}/>,note:app.note}:null;};
+ const chips=(list:typeof CLOTHING_FIND_SUGGEST)=><div className="cl-chips is-wrap" role="group" aria-label="Gợi ý tìm nhanh">{list.map(({label,q:word,Icon})=><button type="button" key={label} onClick={()=>onQuery(word)}><Icon size={17} strokeWidth={2.1} aria-hidden="true"/>{label}</button>)}</div>;
+ return <div className="cl-seek">
+  <label className="cl-seek-field"><Search size={20} strokeWidth={2.2} aria-hidden="true"/><input autoFocus type="search" enterKeyHint="search" aria-label="Từ khóa trong Mặc gì" placeholder="Sơ mi trắng, đi làm, đồ len" value={query} onChange={e=>onQuery(e.target.value)}/>{query&&<button type="button" aria-label="Xoá từ khóa" onClick={()=>onQuery('')}><X size={18} strokeWidth={2.3}/></button>}</label>
+  {!q?<>{chips(CLOTHING_FIND_SUGGEST)}
+   {mine.length>0?<><h3>Trong tủ của bạn</h3><div className="cl-seek-rail">{mine.map((piece,index)=><button type="button" key={piece.id} aria-label={piece.name} onClick={()=>onPiece(piece)}><span className="cl-tile" data-tone={TONES[index%6]}><GarmentTile piece={piece}/></span><strong>{piece.name}</strong></button>)}</div></>
+    :<><h3>Outfit để bắt đầu</h3><div className="cl-seek-rail is-looks">{looks.map((look,index)=><button type="button" key={look.id} aria-label={'Xem outfit '+look.title} onClick={()=>onLook(look)}><span className="cl-tile" data-tone={TONES[index%6]}><OutfitFit selection={look.selection} catalog={catalog} bag={false}/></span><strong>{outfitTitle(look.title)}</strong></button>)}</div></>}
+  </>:<section aria-label="Kết quả tìm trong Mặc gì"><h3 aria-live="polite">{all.length?all.length+' kết quả':'Chưa thấy “'+q+'”'}</h3>
+   {all.length>0&&count('all')!==count(rows[0]?.kind||'all')&&<div className="cl-chips is-wrap" role="group" aria-label="Lọc kết quả">{KINDS.filter(k=>k.id==='all'||count(k.id)>0).map(k=><button type="button" key={k.id} aria-pressed={active===k.id} onClick={()=>setWork({q,kind:k.id,limit:STEP})}>{k.label}</button>)}</div>}
+   {shown.length>0?<div className="cl-rows">{shown.map((r,index)=>{const item=line(r,index);return item&&<button type="button" key={r.kind+'-'+r.id} onClick={item.open}><span className={'cl-tile'+(item.doll?' is-doll':'')} data-tone={r.kind==='app'?CLOTHING_PAGES[r.id as App['id']].tone:r.kind==='guide'?'lilac':TONES[index%6]}>{item.art}</span><span><strong>{r.title}</strong><small>{item.note}</small></span><ChevronRight size={20} strokeWidth={2.1} aria-hidden="true"/></button>;})}</div>:<><p>Thử từ ngắn hơn, hoặc chọn một gợi ý.</p>{chips(CLOTHING_FIND_SUGGEST.slice(0,4))}</>}
+   {rows.length>shown.length&&<button type="button" className="cl-button is-soft" onClick={()=>setWork({q,kind,limit:limit+STEP})}>Xem thêm {Math.min(STEP,rows.length-shown.length)} kết quả<ArrowRight size={18} strokeWidth={2.2}/></button>}
   </section>}
  </div>;
 }
 
-type SwitchView=ClothingView;
-/** Nhóm trang và màu riêng của từng trang trong bảng Chuyển hướng trang. */
-export const CLOTHING_SWITCH_GROUPS:{title:string;ids:App['id'][]}[]=[
- {title:'Chọn cách mặc',ids:['looks','mix','occasion','palette']},
- {title:'Tủ đồ & chăm sóc',ids:['capsule','care','prepare']},
- {title:'Đọc & lưu lại',ids:['guides','saved']},
-];
-export const CLOTHING_SWITCH_TONE:Record<App['id'],string>={looks:'blue',mix:'pink',occasion:'teal',palette:'violet',capsule:'indigo',care:'mint',prepare:'orange',guides:'yellow',saved:'coral'};
-
-export function ClothingSwitch({view,apps,meta,onOpen}:{view:SwitchView;apps:App[];meta:Partial<Record<SwitchView,string>>;onOpen:(v:SwitchView)=>void}){
- const app=(id:App['id'])=>apps.find(a=>a.id===id);
- const current=view==='home'?undefined:app(view as App['id']);
- const CurrentIcon=current?.Icon||Home;
- return <div className="clothing-find csw-switch">
-  <section className="csw-current" data-tone={current?CLOTHING_SWITCH_TONE[current.id]:'yellow'} aria-label="Trang đang xem">
-   <span className="csw-current-icon" aria-hidden="true"><CurrentIcon size={22}/></span>
-   <span className="csw-current-text"><small>Đang xem</small><strong>{current?.title||'Trang chính'}</strong><span>{current?.note||'Gu hôm nay, lookbook và lối tắt'}</span></span>
-   {view!=='home'&&<button type="button" className="csw-home" onClick={()=>onOpen('home')}><Home size={15} aria-hidden="true"/>Trang chính</button>}
-  </section>
-  {CLOTHING_SWITCH_GROUPS.map(g=><section className="csw-group" key={g.title} aria-label={g.title}>
-   <div className="cf-head"><strong>{g.title}</strong><span>{g.ids.length} trang</span></div>
-   <div className="csw-grid">{g.ids.map(id=>{const a=app(id);if(!a)return null;const Icon=id==='saved'?Bookmark:a.Icon,on=view===id;return <button type="button" key={id} data-tone={CLOTHING_SWITCH_TONE[id]} aria-current={on?'page':undefined} onClick={()=>onOpen(id)}>
-    <span className="csw-icon" aria-hidden="true"><Icon size={19}/></span>
-    <span className="csw-text"><strong>{a.title}</strong><small>{a.note}</small></span>
-    <span className="csw-meta">{on?<em>Đang xem</em>:meta[id]?<>{meta[id]}</>:null}<ArrowRight size={15} aria-hidden="true"/></span>
-   </button>;})}</div>
-  </section>)}
-  <p className="csw-note">Chuyển trang không xoá bản phối, tủ đồ hay mục đã lưu.</p>
- </div>;
+/** Bảng Chuyển hướng trang: mười trang trong một khung nhìn, trang đang xem viền đậm. */
+const SWITCH:ClothingView[]=['home','occasion','looks','palette','mix','capsule','care','prepare','guides','saved'];
+export function ClothingSwitch({view,meta,onOpen}:{view:ClothingView;meta:Partial<Record<ClothingView,string>>;onOpen:(view:ClothingView)=>void}){
+ return <nav className="cl-corners is-sheet" aria-label="Các trang của Mặc gì">{SWITCH.map(id=>{const {title,Icon,tone}=CLOTHING_PAGES[id],on=view===id;return <button type="button" key={id} data-tone={tone} aria-current={on?'page':undefined} onClick={()=>onOpen(id)}><Icon size={22} strokeWidth={2} aria-hidden="true"/><strong>{title}</strong><small>{on?'Đang xem':meta[id]}</small></button>;})}</nav>;
 }
