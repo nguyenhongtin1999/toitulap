@@ -9,8 +9,8 @@ import { act, createElement, useState } from 'react';
 const { window, document } = parseHTML('<html><body><div class="iphone-shell"></div></body></html>');
 class InputElement {}
 Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement, HTMLInputElement: InputElement, IS_REACT_ACT_ENVIRONMENT: true, getComputedStyle: () => ({ paddingTop: '0px', paddingBottom: '0px', zoom: '1' }), requestAnimationFrame: run => (run(), 0), cancelAnimationFrame() {} });
-let active = null;
-Object.assign(window.HTMLElement.prototype, { getBoundingClientRect: () => ({ width: 100, height: 100, top: 0, bottom: 100, left: 0, right: 100 }), getClientRects: () => [{}], scrollTo() {}, focus() { active = this; }, blur() { active = null; } });
+let active = null; const hold = element => { active = element; };
+Object.assign(window.HTMLElement.prototype, { getBoundingClientRect: () => ({ width: 100, height: 100, top: 0, bottom: 100, left: 0, right: 100 }), getClientRects: () => [{}], scrollTo() {}, focus() { hold(this); }, blur() { hold(null); } });
 Object.defineProperty(document, 'activeElement', { get: () => active, configurable: true }); window.scrollTo = () => {};
 
 async function load(...entries) {
