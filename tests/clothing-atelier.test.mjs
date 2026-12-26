@@ -64,7 +64,7 @@ test('paper binding keeps its hole pivot fixed and the animated leaf clears the 
  assert.equal(value('.clothing-drawer-unit','transform'),'translateZ(calc(var(--drawer-front-z) + var(--drawer-travel)))');
  assert.equal(value('.clothing-drawer-handle','touch-action'),'pan-y');assert.equal(value('.clothing-drawer-handle','min-height'),'44px');
  const component=await readFile(new URL('../components/clothing-atelier.tsx',import.meta.url),'utf8');assert.doesNotMatch(component,/setInterval|setTimeout|localStorage|sessionStorage|fetch\(/);assert.match(component,/now-started\.current>=450/);assert.match(component,/media\.removeEventListener\('change',sync\)/);
- const workspace=await readFile(new URL('../components/clothing-workspace.tsx',import.meta.url),'utf8');assert.match(workspace,/ClothingDrawerRack key=\{owner\}/);assert.match(workspace,/onCare=\{careDeparturePiece\}/);assert.match(workspace,/ClothingCareBook key=\{owner\}/);
+ const workspace=await readFile(new URL('../components/clothing-workspace.tsx',import.meta.url),'utf8');assert.match(workspace,/onCare=\{careDeparturePiece\}/);assert.match(workspace,/ClothingCareFolds entries=\{CLOTHING_CARE\}/,'Mỗi nhóm chăm đồ vẫn đọc được');
 });
 
 test('drawer and care-book controls render both themes and dispatch exact piece and guide IDs',async()=>{

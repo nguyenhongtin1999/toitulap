@@ -100,3 +100,11 @@
 }
 
 :root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }
+/* Chữ tiêu đề của trang Mặc gì: Bricolage Grotesque, bản ExtraBold rút gọn cho tiếng Việt (SIL OFL 1.1, public/fonts/bricolage-OFL.txt) */
+@font-face {
+  font-family: 'Bricolage';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(/fonts/bricolage-b314109b.woff2) format('woff2');
+}

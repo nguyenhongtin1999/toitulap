@@ -1,0 +1,110 @@
+'use client';
+import {useState} from 'react';
+import {ArrowRight,ArrowUpRight,BookOpen,Bookmark,Briefcase,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,ClipboardCheck,Layers,Palette,Repeat2,RotateCcw,Shirt,SlidersHorizontal,WashingMachine,type LucideIcon} from 'lucide-react';
+import {CLOTHING_LOOKS,CLOTHING_SLOTS,CLOTHING_SOURCES,type ClothingGuide,type ClothingLook,type ClothingOccasion,type ClothingPiece,type ClothingSelection,type ClothingSlot} from '../content/clothing-catalog';
+import type {ClothingBoard} from '../lib/clothing-types';
+import type {EditorialGuidePresentation} from '../lib/editorial-presentation';
+import {effectiveClothing} from '../lib/clothing-os.mjs';
+import {compareClothingLooks,findClothingRewear} from '../lib/clothing-discovery.mjs';
+import {clothingRewearChoice} from '../lib/clothing-style-lab.mjs';
+import {CLOTHING_WEAR,clothingLookTone} from '../lib/clothing-fit.mjs';
+import {GarmentTile,OutfitFit} from './clothing-fit';
+import {GuideEditorialPicture} from './guide-editorial-picture';
+import {CmsGuideContent,CmsGuideUnavailable} from './cms-guide-content';
+import type {ClothingWardrobe} from './clothing-now';
+
+const TILES=['sun','sky','pink','lime','lilac'] as const;
+const CARDS=['sky','pink','lime','lilac','peach','mint'] as const;
+const PART:Record<ClothingSlot,string>={top:'Áo, váy',bottom:'Phần dưới',layer:'Lớp ngoài',shoes:'Giày',bag:'Túi'};
+const stateText=(state:string|undefined)=>state==='ready'?'Sẵn sàng':state==='laundry'?'Đang giặt':'Chưa ghi trong tủ';
+const stateDot=(state:string|undefined)=>state==='ready'?'ready':state==='laundry'?'wash':undefined;
+const dateText=(day:string)=>{const [y,m,d]=day.split('-').map(Number);return ['CN','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][new Date(y,m-1,d).getDay()]+', '+d+'/'+m;};
+const Back=({onBack}:{onBack:()=>void})=><button type="button" className="cl-round cl-back" aria-label="Quay lại" onClick={onBack}><ChevronLeft size={23} strokeWidth={2.2}/></button>;
+
+/** Một bộ mẫu xem kỹ: người mặc hoặc bộ ghép ở trên, từng món và việc làm được với món đó ở dưới. */
+export function ClothingLookPage({look,catalog,wardrobe,onlyOwned,pinned,worn,onBack,onPin,onWear,onUse,onHold,onCare,onPiece}:{look:ClothingLook;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;onlyOwned:boolean;pinned:boolean;worn:boolean;onBack:()=>void;onPin:()=>void;onWear:()=>void;onUse:()=>void;onHold:(piece:ClothingPiece,onUnavailable:(message:string)=>void)=>void;onCare:(piece:ClothingPiece)=>void;onPiece:(piece:ClothingPiece)=>void}){
+ const pieces=effectiveClothing(look.selection,catalog) as ClothingPiece[],[at,setAt]=useState(pieces[0]?.id||''),[message,setMessage]=useState(''),piece=pieces.find(item=>item.id===at)||pieces[0],state=piece?wardrobe[piece.id]:undefined,canHold=!onlyOwned||state==='ready',ready=pieces.filter(item=>wardrobe[item.id]==='ready').length;
+ const wear=(CLOTHING_WEAR as Record<string,{src:string;width:number;height:number;spots:Partial<Record<ClothingSlot,number[]>>}>)[look.id],choose=(id:string)=>{setAt(id);setMessage('');};
+ return <section className="cl-look">
+  <div className="cl-stage cl-look-stage" data-tone={clothingLookTone(look.id)} data-figure={wear?'wear':'fit'}>
+   <div className="cl-look-top"><Back onBack={onBack}/><button type="button" className="cl-round" aria-label={pinned?'Bỏ ghim bộ này':'Ghim bộ này'} aria-pressed={pinned} onClick={onPin}><Bookmark size={21} strokeWidth={2.1} fill={pinned?'currentColor':'none'}/></button></div>
+   <div className="cl-look-copy"><h2 tabIndex={-1} data-page-title data-long={look.title.length>20?'2':look.title.length>14?'1':undefined}>{look.title}</h2><p>{look.note.split(' · ').map(part=>part.replaceAll(' ','\u00a0')).join(', ')}</p></div>
+   <div className="cl-look-figure">{wear?<>
+    {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app, trang này không cần bộ xử lý ảnh */}
+    <img src={wear.src} alt={'Người mặc mẫu: '+look.alt} width={wear.width} height={wear.height} draggable={false}/>{Object.entries(wear.spots).map(([slot,spot])=>{const part=pieces.find(item=>item.slot===slot);return part&&spot?<button type="button" key={slot} className="cl-spot" style={{left:spot[0]*100+'%',top:spot[1]*100+'%'}} aria-label={'Xem món '+part.name} aria-pressed={part.id===piece?.id} onClick={()=>choose(part.id)}/>:null;})}</>:<OutfitFit selection={look.selection} catalog={catalog} label={look.alt} eager/>}</div>
+  </div>
+  <div className="cl-bar"><button type="button" className="cl-button is-ink" data-done={worn||undefined} onClick={onWear}>{worn&&<Check size={19} strokeWidth={2.6}/>}{worn?'Hôm nay mặc bộ này':'Mặc bộ này'}</button><button type="button" className="cl-button is-card" aria-label="Phối từ bộ này" onClick={onUse}><SlidersHorizontal size={20} strokeWidth={2.1}/>Phối lại</button></div>
+  <div className="cl-line"><h2>Bộ này có {pieces.length} món</h2>{ready>0&&<span>Có sẵn {ready}/{pieces.length}</span>}</div>
+  <div className="cl-pairs is-pick" data-count={pieces.length} role="group" aria-label="Chọn một món trong bộ">{pieces.map((item,index)=><button type="button" key={item.id} aria-pressed={item.id===piece?.id} aria-label={item.name+', '+stateText(wardrobe[item.id]).toLowerCase()} onClick={()=>choose(item.id)}><span className="cl-tile" data-tone={TILES[index]}><GarmentTile piece={item}/></span></button>)}</div>
+  {piece&&<section className="cl-piece" aria-live="polite"><h3>{piece.name}</h3><p className="cl-status"><i data-state={stateDot(state)}/>{stateText(state)}<span>{piece.color}</span></p><div className="cl-bar"><button type="button" className="cl-button is-sun" disabled={!canHold} onClick={()=>onHold(piece,setMessage)}><Repeat2 size={20} strokeWidth={2.2}/>Giữ món, tự phối</button>{state==='laundry'?<button type="button" className="cl-button is-soft" onClick={()=>onCare(piece)}><WashingMachine size={20} strokeWidth={2.1}/>Chăm món</button>:<button type="button" className="cl-button is-soft" onClick={()=>onPiece(piece)}>{state?'Xem trong tủ':'Tôi có món này'}</button>}</div>{!canHold&&<p className="cl-piece-note">Đang bật chỉ lấy đồ sẵn sàng trong tủ, nên chưa giữ được món này.</p>}{message&&<p className="cl-say-back" role="status">{message}</p>}</section>}
+  <div className="cl-line"><h2>Để bộ đồ hợp buổi đi</h2></div>
+  <ul className="cl-tips"><li>Hợp để {look.occasions.join(', ').toLowerCase()}.</li>{look.tips.map(tip=><li key={tip}>{tip}</li>)}</ul>
+  <p className="cl-note">Hình để tham khảo cách ghép. Chỉ ghi vào tủ khi bạn có món tương tự, không cần mua giống ảnh.</p>
+ </section>;
+}
+
+/** Hai bộ đặt cạnh nhau, chỗ khác nhau nằm ngay bên dưới. */
+export function ClothingComparePage({looks,catalog,wardrobe,onBack,onUse}:{looks:ClothingLook[];catalog:ClothingPiece[];wardrobe:ClothingWardrobe;onBack:()=>void;onUse:(look:ClothingLook)=>void}){
+ const comparison=compareClothingLooks(looks,catalog,wardrobe);
+ if(!comparison)return <section className="cl-compare"><div className="cl-look-top is-plain"><Back onBack={onBack}/></div><div className="cl-blank-state"><Layers size={26} strokeWidth={1.9}/><p>Chọn hai bộ khác nhau trong Lookbook để đặt cạnh nhau.</p><button type="button" className="cl-button is-sun" onClick={onBack}>Về Lookbook</button></div></section>;
+ const {entries,common}=comparison,part=(index:number,slot:ClothingSlot)=>entries[index].pieces.find(piece=>piece.slot===slot)?.name;
+ return <section className="cl-compare">
+  <div className="cl-stage cl-versus"><div className="cl-look-top"><Back onBack={onBack}/></div><h2 tabIndex={-1} data-page-title>Mặc bộ nào?</h2><b aria-hidden="true">hay</b>{entries.map(({look},index)=><article key={look.id} data-tone={index?'pink':'sky'}><OutfitFit selection={look.selection} catalog={catalog} bag={false} label={look.alt} eager/><h3>{look.title}</h3><button type="button" className="cl-button is-ink" aria-label={'Phối outfit '+look.title} onClick={()=>onUse(look)}>Chọn bộ này</button></article>)}</div>
+  <div className="cl-line"><h2>Khác nhau ở đâu</h2></div>
+  <table className="cl-diff" aria-label="So sánh các món trong hai bộ"><thead><tr><th scope="col">{entries[0].look.title}</th><td/><th scope="col">{entries[1].look.title}</th></tr></thead><tbody>{CLOTHING_SLOTS.filter(slot=>part(0,slot.id)!==part(1,slot.id)).map(slot=><tr key={slot.id}><td>{part(0,slot.id)||'Không có'}</td><th scope="row">{PART[slot.id]}</th><td>{part(1,slot.id)||'Không có'}</td></tr>)}<tr><td>{entries[0].ready.length}/{entries[0].pieces.length} món sẵn</td><th scope="row">Trong tủ</th><td>{entries[1].ready.length}/{entries[1].pieces.length} món sẵn</td></tr></tbody></table>
+  {common.length>0&&<><div className="cl-line"><h2>Dùng chung {common.length} món</h2></div><div className="cl-pairs">{(common as ClothingPiece[]).map((piece,index)=><div key={piece.id}><span className="cl-tile" data-tone={TILES[index]}><GarmentTile piece={piece}/></span>{piece.name}</div>)}</div></>}
+ </section>;
+}
+
+/** Mặc lại: giữ một món quen, xem ngay những bộ có đúng món đó. */
+export function ClothingRewearPage({catalog,wardrobe,boards,slot,selectedId,tab,onlyOwned,message,onBack,onSlot,onPick,onTab,onUsePiece,onUseLook,onOpenBoard,onCare}:{catalog:ClothingPiece[];wardrobe:ClothingWardrobe;boards:ClothingBoard[];slot:ClothingSlot;selectedId:string;tab:'looks'|'boards';onlyOwned:boolean;message?:string;onBack:()=>void;onSlot:(slot:ClothingSlot)=>void;onPick:(id:string)=>void;onTab:(tab:'looks'|'boards')=>void;onUsePiece:(piece:ClothingPiece)=>void;onUseLook:(look:ClothingLook)=>void;onOpenBoard:(board:ClothingBoard)=>void;onCare:(piece:ClothingPiece)=>void}){
+ const {choices,selected}=clothingRewearChoice(catalog,slot,selectedId) as {choices:ClothingPiece[];selected:ClothingPiece|null},found=findClothingRewear(selected?.id,CLOTHING_LOOKS,boards,catalog) as {looks:ClothingLook[];boards:ClothingBoard[]},state=selected?wardrobe[selected.id]:undefined,blocked=onlyOwned&&state!=='ready';
+ return <section className="cl-rewear">
+  <div className="cl-stage cl-rewear-stage" data-tone="lime"><div className="cl-look-top"><Back onBack={onBack}/></div><h2 tabIndex={-1} data-page-title>Một món, nhiều lần mặc</h2>
+   <div className="cl-chips" role="group" aria-label="Chọn nhóm món để mặc lại">{CLOTHING_SLOTS.map(item=><button type="button" key={item.id} aria-pressed={item.id===slot} onClick={()=>onSlot(item.id)}>{item.id==='layer'?'Khoác':PART[item.id]}</button>)}</div>
+   {selected&&<div className="cl-rewear-pick"><span><strong>{selected.name}</strong><small>{stateText(state)}</small></span><GarmentTile piece={selected}/></div>}</div>
+  <div className="cl-tray" role="group" aria-label="Chọn món để tìm cách mặc lại">{choices.map(piece=><button type="button" key={piece.id} aria-label={'Chọn '+piece.name.toLowerCase()} aria-pressed={piece.id===selected?.id} onClick={()=>onPick(piece.id)}><span><GarmentTile piece={piece}/></span></button>)}</div>
+  {selected&&<><div className="cl-bar"><button type="button" className="cl-button is-sun" disabled={blocked} onClick={()=>onUsePiece(selected)}><Repeat2 size={20} strokeWidth={2.2}/>Giữ món này, tự phối</button>{state==='laundry'&&<button type="button" className="cl-button is-card" onClick={()=>onCare(selected)}><WashingMachine size={20} strokeWidth={2.1}/>Chăm món</button>}</div>
+  {blocked&&<p className="cl-note">Đang bật chỉ lấy đồ sẵn sàng trong tủ. Chọn món sẵn sàng, hoặc tắt trong Phối đồ.</p>}{message&&<p className="cl-say-back" role="status">{message}</p>}
+  <div className="cl-line"><h2>Những bộ có món này</h2></div>
+  <div className="cl-switcher" role="group" aria-label="Chọn nguồn bộ đồ"><button type="button" aria-pressed={tab==='looks'} onClick={()=>onTab('looks')}>Bộ mẫu <span>{found.looks.length}</span></button><button type="button" aria-pressed={tab==='boards'} onClick={()=>onTab('boards')}>Bộ đã lưu <span>{found.boards.length}</span></button></div>
+  {tab==='looks'?found.looks.length?<div className="cl-cards">{found.looks.map((look,index)=><article key={look.id} data-tone={CARDS[index%6]}><button type="button" className="cl-card-open" aria-label={'Phối theo '+look.title} onClick={()=>onUseLook(look)}><OutfitFit selection={look.selection} catalog={catalog} label={look.alt}/></button><h3>{look.title}</h3><p>{look.style}</p></article>)}</div>:<div className="cl-blank-state"><Shirt size={26} strokeWidth={1.8}/><p>Chưa có bộ mẫu dùng món này. Giữ món để tự ghép một cách mới.</p></div>
+   :found.boards.length?<div className="cl-cards">{found.boards.map((board,index)=><article key={board.id} data-tone={CARDS[index%6]}><button type="button" className="cl-card-open" aria-label={'Mở bản phối '+board.name} onClick={()=>onOpenBoard(board)}><OutfitFit selection={board.selection} catalog={catalog}/></button><h3>{board.name}</h3><p>{board.occasion}</p></article>)}</div>:<div className="cl-blank-state"><Bookmark size={26} strokeWidth={1.8}/><p>Bạn chưa lưu bộ nào có món này. Phối thử rồi lưu, lần sau bộ đó nằm ở đây.</p></div>}</>}
+ </section>;
+}
+
+/** Một lượt trước khi ra cửa: bộ định mặc, trạng thái từng món, rồi những việc cần kiểm tra. */
+export function ClothingReadyPage({selection,catalog,wardrobe,mixEntered,name,occasion,day,items,checked,onMix,onReplace,onCare,onCheck,onReset,onPack,onCalendar}:{selection:ClothingSelection;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;mixEntered:boolean;name:string;occasion:ClothingOccasion;day:string;items:string[];checked:string[];onMix:()=>void;onReplace:(slot:ClothingSlot)=>void;onCare:(piece:ClothingPiece)=>void;onCheck:(item:string)=>void;onReset:()=>void;onPack:()=>void;onCalendar:()=>void}){
+ const pieces=effectiveClothing(selection,catalog) as ClothingPiece[],wash=pieces.filter(piece=>wardrobe[piece.id]==='laundry').length,done=items.filter(item=>checked.includes(item)).length;
+ return <section className="cl-ready">
+  <div className="cl-stage cl-today" data-tone="sun"><h2>Một lượt trước khi đi</h2><div><div className="cl-today-copy"><p>{occasion}{day?', '+dateText(day):''}</p><h3>{mixEntered?name.trim()||'Bộ của mình':'Đang xem bộ mẫu'}</h3><p>{!mixEntered?'Chọn hoặc chỉnh bộ của bạn để kiểm tra đúng món định mặc.':wash?wash+' món đang giặt. Chăm món hoặc đổi trước khi đi.':'Xem từng món, rồi đi một lượt sáu việc bên dưới.'}</p></div><button type="button" className="cl-today-figure" aria-label="Mở bộ này trong Phối đồ" onClick={onMix}><OutfitFit selection={selection} catalog={catalog} eager/></button><div className="cl-today-actions"><button type="button" className="cl-button is-ink" onClick={onMix}>{mixEntered?'Chỉnh bộ này':'Chọn bộ của mình'}</button></div></div></div>
+  <div className="cl-rows is-ready">{pieces.map((piece,index)=>{const state=wardrobe[piece.id];return <div key={piece.id}><span className="cl-tile" data-tone={TILES[index]}><GarmentTile piece={piece}/></span><span><strong>{piece.name}</strong><small><i data-state={stateDot(state)}/>{stateText(state)}</small></span>{state==='laundry'&&<button type="button" className="cl-pill" aria-label={'Chăm món '+piece.name} onClick={()=>onCare(piece)}>Chăm</button>}<button type="button" className="cl-pill" aria-label={'Đổi món '+piece.name} onClick={()=>onReplace(piece.slot)}>Đổi</button></div>;})}</div>
+  <div className="cl-line"><h2>Trước khi ra cửa</h2><span>{done} trên {items.length}</span></div>
+  <section className="cl-checks">{items.map(item=><label key={item}><input type="checkbox" checked={checked.includes(item)} onChange={()=>onCheck(item)}/><span>{item}</span></label>)}{done>0&&<button type="button" onClick={onReset}><span>Bắt đầu lượt mới</span><RotateCcw size={18} strokeWidth={2.1}/></button>}</section>
+  <button type="button" className="cl-go" onClick={onPack}><ClipboardCheck size={20} strokeWidth={2.1}/>Soạn đồ nhanh cho chuyến đi<ArrowUpRight size={19} strokeWidth={2.1}/></button><button type="button" className="cl-go" onClick={onCalendar}><CalendarDays size={20} strokeWidth={2.1}/>Xem lịch của mình<ArrowUpRight size={19} strokeWidth={2.1}/></button>
+ </section>;
+}
+
+const GUIDE_GOES:Record<string,string>={prepare:'Mở Chuẩn bị',occasion:'Mở Đi đâu',mix:'Mở Phối đồ',capsule:'Mở Tủ đồ',palette:'Mở Tông màu',care:'Mở Chăm đồ',looks:'Mở Lookbook',saved:'Mở Đã lưu'};
+const GUIDE_LOOK:Record<string,{Icon:LucideIcon;tone:string}>={'Chăm đồ':{Icon:WashingMachine,tone:'mint'},'Tủ đồ':{Icon:Layers,tone:'sky'},'Theo dịp':{Icon:Briefcase,tone:'peach'},'Phối đồ':{Icon:Palette,tone:'pink'}};
+export function ClothingGuideRows({guides,onOpen}:{guides:(ClothingGuide&EditorialGuidePresentation)[];onOpen:(guide:ClothingGuide)=>void}){
+ return <div className="cl-rows is-guides">{guides.map(guide=>{const {Icon,tone}=GUIDE_LOOK[guide.category]||{Icon:Shirt,tone:'sun'};return <button type="button" key={guide.id} aria-label={'Xem hướng dẫn '+guide.title} onClick={()=>onOpen(guide)}><span className="cl-tile" data-tone={tone}><GuideEditorialPicture src={guide.editorialImage} size={56} fallback={<Icon size={23} strokeWidth={1.9}/>}/></span><span><strong>{guide.title}</strong><small>{guide.editorialHint||guide.note}</small></span><ChevronRight size={20} strokeWidth={2.1}/></button>;})}</div>;
+}
+
+/** Cách chăm theo nhóm đồ: mở nhóm nào đọc nhóm đó. */
+export function ClothingCareFolds({entries,selectedId,guides,onGroup,onGuide}:{entries:{id:string;title:string;note:string;steps:string[]}[];selectedId:string;guides:ClothingGuide[];onGroup:(id:string)=>void;onGuide:(guide:ClothingGuide)=>void}){
+ return <section className="cl-care"><div className="cl-line"><h2>Chăm từng loại</h2></div>{entries.map(entry=>{const guide=guides.find(item=>item.id===entry.id)||guides.find(item=>item.id==='label');return <details key={entry.id} className="cl-fold" open={entry.id===selectedId} onToggle={event=>{if(event.currentTarget.open&&entry.id!==selectedId)onGroup(entry.id);}}><summary><span>{entry.title}<small>{entry.note}</small></span><ChevronDown size={20} strokeWidth={2.1}/></summary><div><ul className="cl-steps">{entry.steps.map(step=><li key={step}>{step}</li>)}</ul>{guide&&<button type="button" className="cl-quiet" onClick={()=>onGuide(guide)}>Đọc {guide.title.toLowerCase()}<ArrowRight size={17} strokeWidth={2.2}/></button>}</div></details>;})}</section>;
+}
+
+/** Một bài cẩm nang: tên bài trên nền màu của nhóm, các bước đọc liền một mạch, rồi tới đúng chỗ để làm thử. */
+export function ClothingGuidePage({guide,onBack,onUse}:{guide:ClothingGuide&EditorialGuidePresentation;onBack:()=>void;onUse:()=>void}){
+ const {Icon,tone}=GUIDE_LOOK[guide.category]||{Icon:Shirt,tone:'sun'},source=!guide.cmsDocument&&guide.source?CLOTHING_SOURCES[guide.source]:null;
+ return <article className="cl-guide">
+  <header className="cl-stage cl-guide-top" data-tone={tone}><div className="cl-look-top"><Back onBack={onBack}/></div><span className="cl-guide-mark"><GuideEditorialPicture src={guide.editorialImage} size={64} fallback={<Icon size={30} strokeWidth={1.8}/>}/></span><h2 tabIndex={-1} data-page-title>{guide.title}</h2>{guide.cmsVisibility!=='withdrawn'&&<p>{guide.editorialHint||guide.note}</p>}</header>
+  {guide.cmsVisibility==='withdrawn'?<div className="cl-pad"><CmsGuideUnavailable/></div>:<>
+   {guide.cmsDocument?<div className="cl-pad"><CmsGuideContent document={guide.cmsDocument}/></div>:<ol className="cl-guide-steps">{guide.steps.map((step,index)=><li key={step}><b aria-hidden="true">{index+1}</b><p>{step}</p></li>)}</ol>}
+   {!guide.id.startsWith('cms_')&&<div className="cl-bar"><button type="button" className="cl-button is-sun" onClick={onUse}>{GUIDE_GOES[guide.target]||'Thử ngay'}<ArrowRight size={19} strokeWidth={2.2}/></button></div>}
+   {source&&<a className="cl-go" href={source.url} target="_blank" rel="noopener noreferrer"><BookOpen size={20} strokeWidth={2.1}/><span>Nguồn: {source.label}<small>Đọc ngày 03/10/2026</small></span><ArrowUpRight size={19} strokeWidth={2.1}/></a>}</>}
+ </article>;
+}
+export const clothingGuideTone=(category:string)=>GUIDE_LOOK[category]?.tone||'sun';

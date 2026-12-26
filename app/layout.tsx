@@ -46,6 +46,7 @@ import "./system-back-gesture.css";
 import "./onboarding.css";
 import "./clothing-bold.css";
 import "./clothing-find.css";
+import "./clothing-now.css";
 import "./house-genz.css";
 import "./house-cleaning.css";
 import "./house-desk.css";

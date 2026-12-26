@@ -29,37 +29,34 @@ for(const view of ['home',...CLOTHING_APPS.map(a=>a.id)] as ClothingView[])for(c
  for(const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)){
   assert.ok(/aria-label=/.test(match[1])||match[2].replace(/<[^>]*>/g,'').trim().length,'Every rendered control has an accessible name: '+view);buttons++;
  }
- for(const image of html.matchAll(/<img\b([^>]*)>/g))assert.match(image[1],/alt="[^"]+"/,'Images have meaningful alternative text');
+ // Ảnh món đồ nằm trong nút đã có tên nên để alt rỗng; ảnh người mặc mẫu và ảnh đứng một mình phải có lời tả.
+ for(const image of html.matchAll(/<img\b([^>]*)>/g)){assert.match(image[1],/alt="[^"]*"/,'Every image declares its text alternative');if(/\/wear-/.test(image[1]))assert.match(image[1],/alt="[^"]+"/,'Images of people have meaningful alternative text');}
  assert.doesNotMatch(html,/undefined|NaN|Lorem ipsum|placeholder image|LOOKBOOK · CẢM HỨNG 2026/);
 }
-const home=render('home'),homeText=home.replace(/<[^>]*>/g,'');
-for(const name of ['TỦ NHỎ. GU RIÊNG.','Gu hôm nay','ĐỒ QUEN. CÁCH MỚI.','Mặc cho buổi nào?','Đi học','Đi làm','Xem bộ phù hợp','Ngày đến lớp','Buổi đi làm','Ra phố cuối tuần','Một áo.','Hai cách mặc.','Một phút có gu'])assert.ok(homeText.includes(name),name);
-assert.match(home,/clothing-bold-hero/);assert.match(home,/clothing-occasion-tiles/);assert.match(home,/clothing-context-disclosure/);assert.match(home,/clothing-collection-rail/);assert.match(home,/clothing-look-rail/);assert.match(home,/clothing-rewear-story/);assert.match(home,/clothing-cover-preview-strip/);
-assert.match(home,/clothing-assets\/denim-cover-v194.webp/);assert.match(home,/không phải dự báo thời tiết/);assert.match(home,/Xem bộ cảm hứng tiếp theo/);assert.match(home,/Xem bộ cảm hứng trước/);
-assert.match(home,/clothing-sticker-picker/);assert.match(home,/Đổi sticker/);assert.match(home,/data-sticker="gu-rieng"/);assert.match(home,/không lưu khi tải lại/);
-assert.ok(home.indexOf('clothing-style-panel')<home.indexOf('clothing-bold-feature'),'The restored gu rail precedes the outfit card.');assert.doesNotMatch(home,/clothing-bold-gu-disclosure/);assert.match(home,/clothing-style-rail/);assert.match(home,/Chọn một gu/);assert.match(home,/Chọn gu Thanh lịch · 2 bộ tham khảo/);assert.doesNotMatch(home,/clothing-mood-chips/);
-assert.doesNotMatch(home,/clothing-home-hero|clothing-launch-grid/);assert.match(home,/denim-wear-v189/);
-assert.doesNotMatch(render('looks'),/wear-v189/);assert.match(render('looks'),/clothing-look-palette/);
-const mix=render('mix');assert.match(mix,/Chỉ đổi từ đồ sẵn sàng/);assert.match(mix,/Lưu bộ/);assert.match(mix,/clothing-bold-mix-tabs/);assert.doesNotMatch(mix,/clothing-bold-save-form/);
-assert.match(mix,/clothing-bold-mix-intro/);assert.match(mix,/clothing-sample-monitor-screen/);assert.doesNotMatch(mix,/clothing-studio-art/);assert.match(mix,/data-sticker="remix"/);
-assert.equal((mix.match(/<select/g)||[]).length,1);assert.match(mix,/clothing-sample-bench/);assert.match(mix,/Chọn món để xem thử trước khi áp dụng/);assert.match(mix,/clothing-remix-card/);assert.match(mix,/Đổi một món, đổi cảm giác/);assert.match(mix,/Lưu bộ/);assert.match(mix,/clothing-drawer-rack/);assert.doesNotMatch(mix,/clothing-slot-strip/);assert.match(mix,/clothing-pick-grid/);
-assert.match(render('care'),/wardrobe-care wc-hub/);assert.match(render('care'),/Đúng món. Đúng việc./);
+const home=render('home'),homeText=home.replace(/<[^>]*>/g,'').replace(/\u00a0/g,' ');
+for(const name of ['Denim dạo phố','Lớp denim, nền sáng, túi canvas.','Đổi túi','Mặc bộ này','Mặc cho buổi nào?','Đi học','Đi làm','Trong tủ chưa có món nào','Thêm món đầu tiên','Bộ mẫu để tham khảo','Xem hết','Góc khác của trang','Đi đâu','Tông màu','Lookbook','Mặc lại','So sánh','Chăm đồ','Chuẩn bị','Cẩm nang','không phải ảnh sản phẩm hay thử đồ trên người bạn'])assert.ok(homeText.includes(name),name);
+assert.match(home,/class="cl-stage cl-now" data-tone="sun" data-figure="wear"/);assert.match(home,/clothing-assets\/cut\/wear-denim\.webp/);assert.match(home,/aria-label="Xem bộ khác"/);
+for(const piece of effectiveClothing(CLOTHING_LOOKS[2].selection,CLOTHING_PIECES))assert.match(home,new RegExp('class="cl-spot"[^>]*aria-label="Đổi [^"]*: '+piece.name+'"'),'Every worn piece can be tapped: '+piece.name);
+assert.match(home,/aria-label="Tìm outfit và cẩm nang"/);assert.match(home,/aria-label="Chuyển hướng trang Mặc gì"/);assert.doesNotMatch(home,/clothing-bold-hero|clothing-style-rail|clothing-sticker-picker|clothing-physical-surface/);
+const lookbook=render('looks');assert.match(lookbook,/Bộ này có hợp bạn\?/);assert.equal((lookbook.match(/class="cl-card-open"/g)||[]).length,CLOTHING_LOOKS.length);assert.match(lookbook,/aria-label="Bộ 1 trên 8"/);assert.match(lookbook,/Chưa ưng bộ nào/);
+const mix=render('mix');assert.match(mix,/class="cl-stage cl-board" data-tone="grass"/);assert.match(mix,/Dán thêm từ tủ đồ/);assert.match(mix,/Chỉ lấy đồ sẵn sàng trong tủ/);assert.match(mix,/Lưu bảng này/);assert.match(mix,/Vuốt hàng/);assert.match(mix,/aria-label="Quay lại một bước" disabled/);
 assert.equal((mix.match(/<button[^>]*aria-label="Chọn /g)||[]).length,CLOTHING_PIECES.filter(piece=>piece.slot==='top').length);
-const occasion=render('occasion');assert.match(occasion,/Điều kiện do bạn chọn/);assert.match(occasion,/clothing-wallet-choices/);assert.match(occasion,/clothing-context-wallet/);
-assert.match(occasion,/clothing-day-station/);assert.match(occasion,/clothing-occasion-shortlist/);assert.match(occasion,/for-occasion/);assert.match(render('prepare'),/clothing-departure-outfit/);assert.match(render('prepare'),/BỘ MẪU ĐỂ THAM KHẢO/);
-assert.equal((occasion.match(/class="clothing-rec-row"/g)||[]).length,Math.min(3,recommendClothing(CLOTHING_LOOKS,CLOTHING_PIECES,{occasion:fixture.values.clothing.occasion}).length));
-const closet=render('capsule');assert.match(closet,/Thêm món đầu tiên/);assert.match(closet,/ảnh có thể thêm sau/);assert.match(closet,/Món mẫu để ghi nhanh/);assert.ok((closet.match(/aria-label="Trạng thái /g)||[]).length>0);
-assert.match(closet,/clothing-closet-passport/);assert.match(closet,/clothing-wardrobe-tag-card/);assert.match(closet,/MẪU THAM KHẢO/);assert.match(closet,/clothing-blank-art/);
+assert.equal((mix.match(/class="cl-placed-body"/g)||[]).length,effectiveClothing(emptyClothing().selection,CLOTHING_PIECES).length,'The board carries exactly the pieces in the outfit');
+assert.match(render('care'),/wardrobe-care wc-hub/);assert.match(render('care'),/Đúng món. Đúng việc./);
+const occasion=render('occasion'),answers=recommendClothing(CLOTHING_LOOKS,CLOTHING_PIECES,{occasion:fixture.values.clothing.occasion});assert.match(occasion,/không phải dự báo/);assert.equal((occasion.match(/<select/g)||[]).length,3,'The sentence has three real selects');for(const label of ['Chọn dịp mặc','Chọn điều kiện nơi đến','Chọn gu'])assert.ok(occasion.includes('aria-label="'+label+'"'));
+assert.ok(occasion.includes(answers.length+' bộ hợp với câu này'));assert.match(render('prepare'),/Đang xem bộ mẫu/);assert.equal((render('prepare').match(/type="checkbox"/g)||[]).length,CLOTHING_PREPARE.length);
+const closet=render('capsule');assert.match(closet,/Tủ còn trống/);assert.match(closet,/Tôi có món này/);assert.match(closet,/Mẫu tham khảo/);assert.equal((closet.match(/data-piece-id="/g)||[]).length,CLOTHING_PIECES.filter(piece=>piece.slot==='top').length);assert.match(closet,/Nơi cất đồ/);assert.match(closet,/Tủ 3D để tập sắp xếp/);assert.doesNotMatch(closet,/wardrobe-figure/,'The 3D closet loads only when opened');
+const blank=render('saved');assert.match(blank,/Bảy ngày tới mặc gì/);assert.match(blank,/Chưa chọn bộ nào/);assert.equal((blank.match(/class="cl-day-add"/g)||[]).length,6);assert.match(blank,/Phối bộ đầu tiên/);
 const state=emptyClothing() as ClothingState;state.name='Bộ của mình';state.mixEntered=true;state.wardrobe={'tee-white':'ready','shirt-blue':'laundry'};state.boards=[{id:'mine',name:'Bộ cho thứ Hai',note:'Mang áo mỏng',occasion:'Đi làm',selection:CLOTHING_LOOKS[1].selection,day:'2026-10-19'}];state.checks.prepare=[...CLOTHING_PREPARE];fixture.values.clothing=state;
-assert.match(render('saved'),/Bộ cho thứ Hai/);assert.match(render('saved'),/19\/10\/2026/);assert.match(render('saved'),/clothing-album-binder/);assert.match(render('saved'),/Chọn ngày mặc cho Bộ cho thứ Hai/);assert.match(render('prepare'),/Đã tự kiểm tra tất cả các mục/);assert.match(render('prepare'),/Soạn đồ nhanh/);
-assert.match(render('saved'),/clothing-archive-keyring/);assert.match(render('saved'),/Lọc bộ theo ngày đã chọn/);assert.match(render('saved'),/clothing-date-blocks/);assert.match(render('guides'),/clothing-guide-box/);assert.match(render('guides'),/Xem bài nổi bật Mặc lại vẫn có cách mới/);
+const kept=render('saved');assert.match(kept,/Bộ cho thứ Hai/);assert.match(kept,/19\/10\/2026/);assert.match(kept,/Chọn ngày mặc cho Bộ cho thứ Hai/);assert.match(kept,/Xóa bản phối Bộ cho thứ Hai/);assert.match(render('prepare'),/6 trên 6/);assert.match(render('prepare'),/Bắt đầu lượt mới/);assert.match(render('prepare'),/Soạn đồ nhanh/);
+const reading=render('guides');assert.equal((reading.match(/aria-label="Xem hướng dẫn /g)||[]).length,CLOTHING_GUIDES.length);assert.ok(reading.includes(CLOTHING_GUIDES.length+' bài'));
 for(const look of CLOTHING_LOOKS){const html=renderToStaticMarkup(<OutfitCanvas selection={look.selection}/>);const parts=effectiveClothing(look.selection,CLOTHING_PIECES);for(const p of parts)assert.ok(html.includes(p.name));assert.match(html,/is-reference/);assert.ok(html.includes(look.editorialImage||look.image));assert.doesNotMatch(html,/clothing-canvas-piece /);}
 const customSelection={...CLOTHING_LOOKS[0].selection,shoes:'loafer-black'},customArt=renderToStaticMarkup(<OutfitCanvas selection={customSelection}/>);assert.doesNotMatch(customArt,/is-reference/);assert.equal((customArt.match(/class="clothing-canvas-piece /g)||[]).length,effectiveClothing(customSelection,CLOTHING_PIECES).length);
 const own={id:'own-my-shirt',slot:'top' as const,name:'Áo thật của mình',color:'Màu tự chọn',hex:'#345bdd',note:'Đồ của mình',image:'data:image/jpeg;base64,/9j/AA=='};
 state.personal=[own];state.wardrobe[own.id]='ready';state.wardrobe['trouser-navy']='ready';state.wardrobe['sneaker-white']='ready';state.selection={...state.selection,top:own.id};
 assert.match(render('capsule'),/Áo thật của mình/);assert.match(render('capsule'),/Sửa món/);assert.match(render('mix'),/data:image\/jpeg/);
-const ownHome=render('home');assert.match(ownHome,/clothing-bold-hero/);assert.match(ownHome,/data:image\/jpeg/);assert.match(ownHome,/BỘ ĐANG PHỐI/);assert.match(ownHome,/clothing-resume/);
-const palette=render('palette');assert.match(palette,/clothing-palette-lab/);assert.equal((palette.match(/class="clothing-palette-option"/g)||[]).length,CLOTHING_PALETTES.length);assert.equal((palette.match(/class="clothing-palette-stage"/g)||[]).length,1);assert.match(palette,/không tự đổi màu món đồ/);
+const ownHome=render('home');assert.match(ownHome,/class="cl-resume"/);assert.match(ownHome,/data:image\/jpeg/);assert.match(ownHome,/Đang phối dở/);assert.match(ownHome,/Hợp với đồ sẵn có/);assert.doesNotMatch(ownHome,/Trong tủ chưa có món nào/);
+const palette=render('palette');assert.match(palette,/class="cl-stage cl-bands"/);assert.equal((palette.match(/class="cl-chips is-colors"[^]*?<\/div>/)![0].match(/aria-pressed=/g)||[]).length,CLOTHING_PALETTES.length);assert.equal((palette.match(/class="cl-band"/g)||[]).length,5);assert.match(palette,/không tự đổi màu món đồ/);
 assert.match(render('care'),/wc-garments/);assert.match(render('care'),/Thiết bị của bạn/);assert.match(render('care'),/Nhãn/);assert.match(render('guides'),/Mặc lại vẫn có cách mới/);
 const detailParts=effectiveClothing(CLOTHING_LOOKS[0].selection,CLOTHING_PIECES),events:string[]=[];
 const detailProps={look:CLOTHING_LOOKS[0],pieces:detailParts,wardrobe:{},pinned:false,onBack:()=>events.push('back'),onPin:()=>events.push('pin'),onUse:()=>events.push('use'),onPiece:(piece:{id:string})=>events.push(piece.id)};
@@ -173,7 +170,7 @@ for(const group of CLOTHING_CARE){const html=renderToStaticMarkup(<ClothingCareN
 assert.equal(JSON.stringify(state),flowBefore,'New workflow callbacks leave records immutable');
 const discoveryEvents:string[]=[],discoverySnapshot=JSON.stringify(state);
 const deskButtons=controls(ClothingDiscoveryDesk({onCompare:()=>discoveryEvents.push('compare'),onRewear:()=>discoveryEvents.push('rewear')}));assert.equal(deskButtons.length,2);for(const button of deskButtons)button.props.onClick();assert.deepEqual(discoveryEvents.splice(0),['compare','rewear']);
-assert.match(home,/clothing-discovery-desk/);assert.match(home,/clothing-note-clip/);assert.match(render('looks'),/clothing-compare-tray/);assert.equal((render('looks').match(/class="clothing-compare-add"/g)||[]).length,CLOTHING_LOOKS.length);assert.match(render('capsule'),/Tìm cách mặc lại một món/);assert.match(render('saved'),/Tìm bản phối đã lưu/);
+assert.match(render('looks'),/clothing-compare-tray/);assert.equal((render('looks').match(/aria-label="Thêm vào so sánh: /g)||[]).length,CLOTHING_LOOKS.length);assert.match(render('capsule'),/Tìm cách mặc lại một món/);state.boards.push({...state.boards[0],id:'second',name:'Bộ thứ hai',day:''});assert.match(render('saved'),/Tìm bản phối đã lưu/);state.boards.pop();assert.doesNotMatch(render('saved'),/Tìm bản phối đã lưu/,'One outfit needs no search');
 const pair=[CLOTHING_LOOKS[2],CLOTHING_LOOKS[7]],comparisonProps={looks:pair,catalog:flowCatalog,wardrobe:{'tee-white':'ready' as const,'denim-indigo':'laundry' as const},onBack:()=>discoveryEvents.push('back'),onUse:(look:any)=>discoveryEvents.push('use:'+look.id)};
 for(const selected of [[],pair.slice(0,1),pair]){const element=ClothingCompareTray({looks:selected,onRemove:id=>discoveryEvents.push('remove:'+id),onOpen:()=>discoveryEvents.push('open')}),items=controls(element);assert.equal(items.find(button=>button.props['aria-label']==='So sánh hai outfit đã chọn').props.disabled,selected.length!==2);for(const button of items.filter(button=>!button.props.disabled))button.props.onClick();assert.deepEqual(discoveryEvents.splice(0),[...(selected.length===2?['open']:[]),...selected.map(look=>'remove:'+look.id)]);}
 const comparisonMarkup=renderToStaticMarkup(<ClothingCompareDetail {...comparisonProps}/>);assert.match(comparisonMarkup,/<table/);assert.match(comparisonMarkup,/scope="row"/);assert.match(comparisonMarkup,/Có 1 món giống nhau/);assert.match(comparisonMarkup,/1\/5 sẵn sàng/);assert.match(comparisonMarkup,/1 đang giặt/);assert.doesNotMatch(comparisonMarkup,/life-dialog|role="dialog"/);
@@ -198,7 +195,7 @@ for(const dark of [false,true])for(const element of [<ClothingCompareDetail {...
  assert.doesNotMatch(html,/undefined|NaN|Lorem ipsum/);
 }
 const materialEvents:string[]=[],materialSnapshot=JSON.stringify(state);
-assert.match(home,/clothing-physical-surface material-print can-swipe/);assert.match(home,/Dùng mũi tên để đổi bộ/);assert.match(render('palette'),/clothing-swatch-book/);assert.match(render('palette'),/clothing-swatch-rivet/);assert.match(render('palette'),/clothing-color-tray/);assert.doesNotMatch(render('mix'),/clothing-outfit-memo/,'The default Đổi món view keeps memo entry in Lưu bộ.');
+assert.doesNotMatch(render('palette'),/clothing-physical-surface/);
 const physicalMood=nodes(ClothingMoodboard({...moodProps,onPick:look=>materialEvents.push(look.id)})).find(node=>node.type===ClothingPhysicalSurface);physicalMood.props.swipe('next');physicalMood.props.swipe('previous');assert.deepEqual(materialEvents.splice(0),['clean','office']);
 assert.equal(nodes(ClothingMoodboard({...moodProps,total:1,alternatives:[]})).find(node=>node.type===ClothingPhysicalSurface).props.swipe,undefined);
 for(const spread of [false,true])for(const entry of CLOTHING_PALETTES){
@@ -243,7 +240,7 @@ for(const dark of [false,true])for(const element of [<ClothingAlbumBinderView {.
  assert.doesNotMatch(html,/undefined|NaN|Lorem ipsum/);
 }
 const departureObjectEvents:string[]=[],departureObjectSnapshot=JSON.stringify(state),walletBase={occasion:'Đi học' as const,weather:'Chưa chọn' as const,open:true,still:false,onToggle:()=>departureObjectEvents.push('fold'),onOccasion:(value:string)=>departureObjectEvents.push('occasion:'+value),onWeather:(value:string)=>departureObjectEvents.push('weather:'+value)};
-assert.match(render('prepare'),/clothing-departure-focus/);assert.match(render('prepare'),/Đã tự kiểm tra tất cả các mục/);
+assert.equal((render('prepare').match(/type="checkbox"[^>]*checked/g)||[]).length,CLOTHING_PREPARE.length);
 for(const context of CLOTHING_OCCASIONS)for(const open of [false,true]){
  const element=ClothingContextWalletView({...walletBase,occasion:context.id,open}),items=controls(element),html=renderToStaticMarkup(element);
  assert.equal(items.length,1+CLOTHING_OCCASIONS.length+CLOTHING_WEATHER.length);
@@ -276,6 +273,6 @@ for(const dark of [false,true])for(const element of [...CLOTHING_OCCASIONS.flatM
  for(const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)){assert.ok(/aria-label=/.test(match[1])||match[2].replace(/<[^>]*>/g,'').trim().length);buttons++;}
  assert.doesNotMatch(html,/undefined|NaN|Lorem ipsum/);
 }
-fixture.conflicts={clothing:{}};const conflict=render('mix');assert.match(conflict,/Chọn bản Mặc gì/);assert.doesNotMatch(conflict,/Lưu bản phối/);
-fixture.conflicts={};fixture.ready=false;assert.match(render('home'),/Đang mở Mặc gì/);assert.doesNotMatch(render('home'),/clothing-bold-hero/);
+fixture.conflicts={clothing:{}};const conflict=render('mix');assert.match(conflict,/Chọn bản Mặc gì/);assert.doesNotMatch(conflict,/Lưu bản phối|Lưu bảng này/);
+fixture.conflicts={};fixture.ready=false;assert.match(render('home'),/Đang mở Mặc gì/);assert.doesNotMatch(render('home'),/class="cl-home"/);
 console.log(JSON.stringify({screens,buttons,artworks:CLOTHING_LOOKS.length,loaded_and_conflicted_states:true,browser_layout_tested:false}));

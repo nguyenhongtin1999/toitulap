@@ -43,6 +43,7 @@ import "../app/system-back-gesture.css";
 import "../app/onboarding.css";
 import "../app/clothing-bold.css";
 import "../app/clothing-find.css";
+import "../app/clothing-now.css";
 import "../app/house-genz.css";
 import "../app/house-cleaning.css";
 import "../app/house-desk.css";

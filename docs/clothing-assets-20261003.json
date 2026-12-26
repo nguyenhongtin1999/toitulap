@@ -105,14 +105,14 @@
         "transparent_background": false
       },
       "assessment": "Pass visual inspection. Plain cobalt jersey has no number or logo; full relaxed charcoal-black trousers, matching silver-white sneakers and black crossbody are visible. Strong blue accent, realistic textile and soft neutral studio background. No cropped objects observed.",
-      "site_path": "public/clothing-assets/sporty.webp",
+      "site_path": "public/clothing-assets/sporty-v203.webp",
       "site_dimensions": [
         800,
         1000
       ],
-      "site_bytes": 58002,
-      "site_sha256": "2921f00e223c6e285ad68a7bef7e119de621b21f6ff9936dea41739b7382578b",
-      "site_processing": "Format conversion and resize only, no crop or creative edit."
+      "site_bytes": 56786,
+      "site_sha256": "59d59656ca88af459d2d2eaba4b7db9807956929e559e08d3e3aa13065bbd20a",
+      "site_processing": "Format conversion and resize; on 2026-12-26 the marks on both sneakers were painted out so no real brand is shown."
     },
     {
       "id": "preppy",

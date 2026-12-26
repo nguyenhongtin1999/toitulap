@@ -51,7 +51,7 @@ test('new material controls stay native, card layers are clipped and motion pref
  assert.equal(value('.clothing-color-sample-button','touch-action'),'pan-y');assert.equal(value('.clothing-color-sample-button','min-height'),'44px');
  assert.equal(value('.clothing-guide-box-scene','transform-style'),'flat');assert.equal(value('.clothing-guide-box-slot','overflow'),'hidden');assert.equal(value('.clothing-guide-box-slot','z-index'),'2');assert.equal(value('.clothing-guide-box-pocket','z-index'),'3');
  const source=await readFile(new URL('../components/clothing-color-desk.tsx',import.meta.url),'utf8');assert.doesNotMatch(source,/setTimeout|setInterval|fetch\(|localStorage|sessionStorage/);
- const workspace=await readFile(new URL('../components/clothing-workspace.tsx',import.meta.url),'utf8');assert.match(workspace,/ClothingColorTray key=\{owner\}/);assert.match(workspace,/ClothingGuideBox key=\{owner\}/);assert.match(workspace,/onUnavailable\?\.\(message\)/);
+ const workspace=await readFile(new URL('../components/clothing-workspace.tsx',import.meta.url),'utf8');assert.match(workspace,/ClothingTones key=\{owner\}/);assert.match(workspace,/onUnavailable\?\.\(message\)/);
 });
 
 test('both color objects render all finishes and dispatch the right garment, guide and app through filters',async()=>{
