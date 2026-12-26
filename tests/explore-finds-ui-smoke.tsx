@@ -6,14 +6,19 @@ import {ExploreDraftProvider} from '../components/explore-drafts';
 import {HomeExplore} from '../components/home-explore';
 import {ExploreDesignPin} from '../lib/explore-design-live';
 import type {ExploreDesign} from '../lib/explore-design';
-import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
+import {topicChips} from '../lib/explore-topics';
 import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog';
 import {FINDS,TOPIC_ROOMS} from '../content/explore-finds';
 import {MEDIA} from '../content/explore-media';
-import {bagsAbout,bagsOf} from '../lib/explore-bags';
+import {FRIENDS} from '../content/explore-friends';
+import {GUIDES} from '../content/guides';
+import {bagsAbout,bagsNear,bagsOf} from '../lib/explore-bags';
+import {linkPath} from '../lib/explore-links';
 import {MEDIA_SPANS,secondsOf,spanOf} from '../lib/explore-media';
 
 // Mở thật từng túi chủ đề và bảng của cả danh mục với một vị khách, bấm thử các khối, ở cả hai bản thiết kế của Khám phá.
+// Đứng ở giữa mùa Tết 2027 để túi Tết luôn có mặt, chạy ngày nào cũng ra một kết quả.
+const RealDate=Date,NOW=RealDate.parse('2027-01-10T08:00:00+07:00');globalThis.Date=class extends RealDate{constructor(...args:unknown[]){super(...(args.length?args:[NOW]) as [number]);}static now(){return NOW;}} as DateConstructor;
 const {window,document}=parseHTML('<html><body></body></html>');
 class MemoryStorage{values=new Map<string,string>();get length(){return this.values.size;}key(i:number){return [...this.values.keys()][i]||null;}getItem(k:string){return this.values.get(k)||null;}setItem(k:string,v:string){this.values.set(k,String(v));}removeItem(k:string){this.values.delete(k);}}
 Object.assign(globalThis,{window,document,Event:window.Event,CustomEvent:window.CustomEvent,localStorage:new MemoryStorage(),sessionStorage:new MemoryStorage(),HTMLElement:window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(run:()=>void)=>setTimeout(run,0),cancelAnimationFrame:clearTimeout,ResizeObserver:class{observe(){}disconnect(){}},getComputedStyle:()=>({transform:'none',getPropertyValue:()=>''})});
@@ -26,24 +31,31 @@ const plain=(text:string|null|undefined)=>(text||'').replaceAll('\u00a0',' '),al
 const press=(el:Element|undefined|null,name:string)=>{assert.ok(el,'Có '+name);return settle(()=>{el!.dispatchEvent(new window.Event('click',{bubbles:true}));});};
 const named=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent)===name),starts=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent).startsWith(name));
 const panel=()=>document.querySelector('[role="dialog"]')!,close=()=>press(panel().querySelector('header .life-icon'),'nút đóng');
-let opened:string[]=[],articles:string[]=[],seen=0,played=0;
+let opened:string[]=[],articles:string[]=[],guides:string[]=[],seen=0,played=0;
 const YOUTUBE='https://www.youtube-nocookie.com',title=()=>plain(panel().querySelector('header h3,header h2')!.textContent);
 
 for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
  const bags=design==='tui-mu';/* Bảng nào cũng vẽ vào trong khung .iphone-shell. */document.body.innerHTML='<div class="iphone-shell"><div id="root"></div></div>';opened=[];articles=[];
  const root=createRoot(document.querySelector('#root')!);
- await settle(()=>root.render(<ExploreDesignPin.Provider value={design}><AccountProvider><ExploreDraftProvider><HomeExplore active ready embedded onOpen={id=>{opened.push(id);}} onArticle={id=>{articles.push(id);}}/></ExploreDraftProvider></AccountProvider></ExploreDesignPin.Provider>));
- for(const {name:topic} of EXPLORE_TOPIC_CHIPS){
+ const page=<AccountProvider><ExploreDraftProvider><HomeExplore active ready embedded onOpen={id=>{opened.push(id);}} onArticle={id=>{articles.push(id);}} guides={GUIDES} onGuide={id=>{guides.push(id);}}/></ExploreDraftProvider></AccountProvider>;
+ // Bản đang chạy vẽ như trang thật; bản cũ thì ghim lại như trang xem thử của người quản trị, nơi không ghi gì vào Kệ của bạn.
+ localStorage.removeItem('ttl-explore-shelf');await settle(()=>root.render(bags?page:<ExploreDesignPin.Provider value={design}>{page}</ExploreDesignPin.Provider>));
+ for(const {name:topic} of topicChips()){
   const items=bagsAbout(topic),reads=items.filter(item=>item.kind==='read'),hero=reads.find(item=>item.id===TOPIC_ROOMS[topic].hero)!;
-  await press(starts(topic),'chủ đề '+topic);
+  await press(starts(bags&&topic==='Tết'?'Túi Tết, Còn 27 ngày':topic),'chủ đề '+topic);
   if(bags){
+   const near=bagsNear(topic),friends=near.filter(item=>item.kind==='read').length,steps=TOPIC_ROOMS[topic].guides||[],articlesHere=TOPIC_ROOMS[topic].read;
    assert.equal(plain(document.querySelector('.ef-hero h3')!.textContent),hero.title);assert.ok(document.querySelector('.ef-hero .ef'),'món đầu bấm được ngay');
-   assert.equal(all('.ef-card').length,reads.length-1);assert.equal(all('.ef-media').length,items.length-reads.length);assert.equal(all('.ef-shelf li').length,TOPIC_ROOMS[topic].read.length);assert.equal(all('.eb-topics button').length,EXPLORE_TOPIC_CHIPS.length-1);
+   assert.equal(all('.ef-card').length,reads.length-1+friends);assert.equal(all('.ef-media').length,items.length-reads.length+near.length-friends+steps.length);
+   assert.equal(all('.ef-shelf li').length,Math.min(4,articlesHere.length));if(articlesHere.length>4){await press(named(`Xem cả ${articlesHere.length} bài`),'xem cả');assert.equal(all('.ef-shelf li').length,articlesHere.length);await press(named('Thu gọn'),'thu gọn');}
+   for(const id of steps){await press(named('Mở hướng dẫn '+GUIDES.find(guide=>guide.id===id)!.title),'hướng dẫn '+id);assert.equal(guides.at(-1),id);}
+   if(topic==='Tết')assert.equal(plain(document.querySelector('.eb-room p')!.textContent),'Còn 27 ngày là mùng 1');
+  assert.equal(all('.eb-topics button').length,topicChips().length-1);
    assert.ok(all('.ef-card').every(card=>card.querySelector('.ef-cover img')&&plain(card.querySelector('.ef-cover')!.textContent).length>1),'mặt thẻ nào cũng nói được một điều');
   }
   for(const item of EXPLORE_EDITORIAL.filter(entry=>entry.topic===topic)){
    await press(named('Đọc '+item.title),'thẻ '+item.title);const dialog=panel(),find=FINDS[item.id];seen++;
-   assert.equal(plain(dialog.querySelector('header h3,header h2')!.textContent),item.title);assert.ok(plain(dialog.textContent).includes(item.intro));assert.equal(dialog.getAttribute('data-tone')??dialog.closest('[data-tone]')?.getAttribute('data-tone'),bags?EXPLORE_TOPIC_CHIPS.find(chip=>chip.name===topic)!.tone:'read');
+   assert.equal(plain(dialog.querySelector('header h3,header h2')!.textContent),item.title);assert.ok(plain(dialog.textContent).includes(item.intro));assert.equal(dialog.getAttribute('data-tone')??dialog.closest('[data-tone]')?.getAttribute('data-tone'),bags?topicChips().find(chip=>chip.name===topic)!.tone:'read');
    assert.equal(all('.ef-keep li',dialog).length,3);assert.equal(all('.ef-sources a',dialog).length,find.sources?.length||0);for(const link of all('.ef-sources a',dialog)){assert.equal(link.getAttribute('target'),'_blank');assert.match(link.getAttribute('rel')||'',/noopener/);}
    assert.equal(!!dialog.querySelector('.ef-deep'),!!find.read);for(const call of all('.ef-facts a',dialog))assert.match(call.getAttribute('href')||'',/^tel:\d+$/);
    assert.equal(dialog.querySelectorAll('button button,a button,button a').length,0);for(const el of all('button,a,input',dialog))assert.ok(plain(el.getAttribute('aria-label')||el.textContent).trim()||el.closest('label')||el.id||el.getAttribute('aria-labelledby'),item.id+': nút nào cũng có tên '+el.outerHTML.slice(0,120));
@@ -111,13 +123,23 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
  }
  if(bags){
   // Túi Đọc: mỗi chủ đề một hàng; mở túi chủ đề từ đây thì quay lại vẫn về túi Đọc.
-  await press(starts('Đọc, '),'túi Đọc');assert.equal(all('.ef-lane').length,EXPLORE_TOPIC_CHIPS.length);assert.equal(all('.ef-lane .ef-card').length,bagsOf('read').length);
+  await press(starts('Đọc, '),'túi Đọc');assert.equal(all('.ef-lane').length,topicChips().length);assert.equal(all('.ef-lane .ef-card').length,bagsOf('read').length);
   await press(named('Mở túi Tiền bạc'),'mở túi từ hàng');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Tiền bạc');await press(starts('Quay lại'),'nút quay lại');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Túi Đọc');
   await press(starts('Quay lại'),'nút quay lại');assert.match(plain(document.body.textContent),/Hôm nay mở được gì\?/);
+  // Kệ của bạn: đã mở mọi bài nên đủ mặt; bạn mới về đứng đầu, chạm vào thì mở lại bài.
+  const total=EXPLORE_EDITORIAL.length;await press(starts(`Kệ của bạn, Đủ cả ${total} bạn rồi!`),'dải Kệ của bạn');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Kệ của bạn');assert.equal(plain(document.querySelector('.ke-bar b')!.textContent),`${total}/${total}`);
+  assert.equal(all('.ke-row').length,Math.ceil(total/4));assert.equal(all('.ke-row [data-away]').length,0);assert.deepEqual(all('.ke-row span').map(name=>plain(name.textContent)).sort(),Object.values(FRIENDS).sort());assert.equal(Object.keys(JSON.parse(localStorage.getItem('ttl-explore-shelf')!)).length,total,'video và podcast không lên kệ');
+  await press(named('Heo Đất, đọc lại Không có lương, trụ được mấy tháng?'),'Heo Đất');assert.equal(title(),'Không có lương, trụ được mấy tháng?');assert.equal(document.querySelector('.ke-came'),null,'đọc lại thì không báo nữa');
+  // Chia sẻ: máy không vẽ được thẻ thì vẫn chép được link. Đóng bảng chia sẻ thì bài còn nguyên.
+  let copied='';Object.defineProperty(globalThis,'navigator',{configurable:true,value:{clipboard:{writeText:async(text:string)=>{copied=text;}}}});
+  await press(named('Chia sẻ',panel()),'nút chia sẻ');const sheet=all('[role="dialog"]').at(-1)!;assert.equal(plain(sheet.querySelector('header h3,header h2')!.textContent),'Chia sẻ món này');await settle();assert.match(plain(sheet.querySelector('.kt-view')!.textContent),/vẫn gửi được link/);
+  await press(named('Chép link',sheet),'chép link');assert.ok(copied.endsWith(linkPath('editorial:runway')),copied);assert.equal(plain(sheet.querySelector('.kt-said')!.textContent),'Đã chép link.');
+  await press(sheet.querySelector('header .life-icon'),'đóng bảng chia sẻ');assert.equal(all('[role="dialog"]').length,1);assert.equal(title(),'Không có lương, trụ được mấy tháng?');await close();await press(starts('Quay lại'),'nút quay lại');
   // Từ túi này sang thẳng túi khác.
   await press(starts('Bữa ăn'),'chủ đề');await press(named('Nếp sống',document.querySelector('.eb-topics')!),'túi khác');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Nếp sống');
  }
+ if(!bags)assert.equal(localStorage.getItem('ttl-explore-shelf'),null);
  await settle(()=>root.unmount());
 }
 assert.equal(seen,EXPLORE_EDITORIAL.length*2);assert.equal(played,(EXPLORE_VIDEOS.length+EXPLORE_PODCASTS.length)*2);assert.deepEqual(errors,[],'không có lỗi nào khi vẽ');
-console.log(`PASS: mở ${seen} bài, ${played} video và podcast ở hai bản thiết kế, bấm thử từng đoạn video, thẻ lật, lựa chọn, câu hỏi, bộ đếm, bộ ghép, tin nhắn mẫu, món kế tiếp và Thư viện.`);
+console.log(`PASS: mở ${seen} bài, ${played} video và podcast ở hai bản thiết kế, bấm thử từng đoạn video, thẻ lật, lựa chọn, câu hỏi, bộ đếm, bộ ghép, tin nhắn mẫu, món kế tiếp, Thư viện, Kệ của bạn và chia sẻ.`);

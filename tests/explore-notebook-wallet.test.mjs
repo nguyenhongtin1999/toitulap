@@ -147,10 +147,10 @@ test('Thư viện: trang đọc bài kiểu tạp chí, có "Trong bài này", n
   assert.doesNotMatch(src,/Quay lại thư viện|lib-back/,'bỏ nút Quay lại thư viện trong trang');
   assert.match(src,/useEffect\(\(\) => \{ onBackChange\?\.\(openId \? \(\) => closeRef\.current\(\) : null\); return \(\) => onBackChange\?\.\(null\); \}/,'đăng ký và gỡ nút trở về theo bài đang mở');
   assert.match(page,/activeApp === 'explore' && libraryCanGoBack \? \(\) => libraryBack\.current\?\.\(\)/);
-  assert.match(page,/libraryCanGoBack && !exploreCanGoBack \? libraryBackLabel/);
+  assert.match(page,/activeApp==='explore' && libraryCanGoBack \? libraryBackLabel/);
   assert.match(page,/registerLibraryBack=useCallback\(\(back:\(\(\)=>void\)\|null,label='Trở về Thư viện'\)/);
   assert.match(page,/onLibraryBack=\{registerLibraryBack\}/);
-  assert.match(ws,/hidden=\{\(view==='library'&&reading\)\|\|\(view==='guides'&&!!selected\)\}/,'ẩn thanh Bảng tin, Cẩm nang, Thư viện khi đang đọc');
+  assert.match(ws,/hidden=\{screen==='search'\|\|\(screen==='library'&&reading\)\|\|\(screen==='guides'&&!!selected\)\}/,'ẩn thanh Bảng tin, Cẩm nang, Thư viện khi đang đọc hoặc đang tìm');
   assert.match(css,/\.explore-workspace-switch\[hidden\] \{ display: none; \}/);
   assert.match(src,/className=\{`lib-reader lr-mag lw-\$\{WALLET\[open\.topic\]\.tone\}`\}/,'màu theo chủ đề của bài');
   assert.match(src,/<h3 id="lr-toc-title"><List size=\{16\} aria-hidden="true" \/>Trong bài này<\/h3>/);
@@ -193,7 +193,7 @@ test('Cẩm nang: trang chi tiết mẫu 19 "Cờ xanh, cờ đỏ": tiêu đề
   assert.match(lib,/<section className="gd-flag gd-flag-red"[^>]*><h3 id="gd-red-title"><Flag[^>]*\/>Cờ đỏ: tránh nha<\/h3>/);
   assert.doesNotMatch(lib,/gd-tape|gd-note|gd-quick|gd-advice/,'bỏ giấy nhớ, băng dính và khung mẹo cũ');
   assert.match(lib,/if\(selected\)box\.scrollTop=0;else if\(listScroll\.current!=null\)\{box\.scrollTop=listScroll\.current;/);
-  assert.match(ws,/\(view==='guides'&&!!selected\)/,'ẩn thanh chuyển trang khi đọc bài Cẩm nang');
+  assert.match(ws,/\(screen==='guides'&&!!selected\)/,'ẩn thanh chuyển trang khi đọc bài Cẩm nang');
   assert.match(css,/\.gd-tldr \{[^}]*background: #1b2030;/,'thẻ Tóm lại là nền tối');
   assert.match(css,/\.gd-tldr h3 \{[^}]*background: #ffd84a; color: #111111;/,'nhãn vàng chữ đen');
   assert.match(css,/\.gd-flag-green \{ background: #dff8e7; color: #0f3d22; \}/);assert.match(css,/\.gd-flag-red \{ background: #ffe1dc; color: #5c1409; \}/);

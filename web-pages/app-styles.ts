@@ -27,6 +27,7 @@ import "../app/paper-note.css";
 import "../app/home-explore.css";
 import "../app/explore-bags.css";
 import "../app/explore-finds.css";
+import "../app/explore-shelf.css";
 import "../app/home-checklist.css";
 import "../app/home-apps.css";
 import "../app/home-wallpaper.css";

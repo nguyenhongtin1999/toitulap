@@ -1,7 +1,11 @@
 // Khám phá · Phần bên trong từng bài: khối tính thử, thẻ lật, danh sách, tin nhắn mẫu… Tên, lời mở đầu và ba điều để nhớ ở content/explore-catalog.ts.
+// Ba túi Đi làm, Sức khoẻ, Tết nằm ở tệp riêng: content/explore-work.ts, content/explore-health.ts, content/explore-tet.ts.
 // Viết lại từ các nguồn ghi ở `sources`, đối chiếu tháng 12/2026. Số tiền trong ví dụ là ví dụ; giá điện, thuế và số hỗ trợ lấy từ nơi app đang dùng chung.
 import type {Find} from '../lib/explore-finds.ts';
 import {MOOD_HELPLINES} from './mood-catalog.ts';
+import {TET_FINDS} from './explore-tet.ts';
+import {WORK_FINDS} from './explore-work.ts';
+import {HEALTH_FINDS} from './explore-health.ts';
 
 export const FINDS_REVIEWED='12/2026';
 const line=(id:string)=>MOOD_HELPLINES.find(item=>item.id===id)!;
@@ -154,8 +158,9 @@ export const FINDS:Record<string,Find>={
  'editorial:take-home-2026':{look:'page',cover:{kind:'sum',say:'về tay từ mức gross 20 triệu'},blocks:[
   {type:'calc',calc:'salary'},
   {type:'list',title:'Ba câu nên hỏi khi nhận lời mời làm việc',items:['Con số này là gross hay net?','Bảo hiểm đóng trên cả lương hay chỉ một phần?','Thử việc mấy tháng, được bao nhiêu phần trăm?']},
-  {type:'text',title:'Tính theo đâu?',text:'Luật Thuế thu nhập cá nhân số 109/2025/QH15 với biểu 5 bậc, và Nghị quyết 110/2025/UBTVQH15: giảm trừ 15,5 triệu cho bản thân, 6,2 triệu cho mỗi người phụ thuộc.'},
- ]},
+  {type:'facts',title:'Mấy con số của năm 2027',rows:[{big:'15,5 triệu',name:'Giảm trừ cho bản thân mỗi tháng',text:'Giữ nguyên như năm 2026.'},{big:'6,2 triệu',name:'Giảm trừ cho mỗi người phụ thuộc',text:'Phải đăng ký với công ty hoặc cơ quan thuế.'},{big:'50,6 triệu',name:'Mức lương cao nhất tính bảo hiểm xã hội, y tế',text:'Lương cao hơn thì hai khoản này không tăng thêm.'}]},
+  {type:'text',title:'Tính theo đâu?',text:'Luật Thuế thu nhập cá nhân số 109/2025/QH15 với biểu thuế 5 bậc, và mức giảm trừ theo Nghị quyết 110/2025/UBTVQH15. Cả hai vẫn áp dụng trong năm 2027.'},
+ ],sources:[['Thư viện Pháp luật: tính thuế 2027 từ tiền lương','https://thuvienphapluat.vn/phap-luat-doanh-nghiep/bai-viet/cach-tinh-thue-tncn-2027-tu-tien-luong-tien-cong-va-vi-du-minh-hoa-16208.html'],['Luật Việt An: thuế thu nhập cá nhân áp dụng năm 2027','https://luatvietan.vn/cac-quy-dinh-moi-ve-thue-thu-nhap-ca-nhan.html']]},
 
  // ---------------------------------------------------------------- Ở ghép
  'editorial:roommate-talk':{look:'strong',cover:{kind:'chat',lines:['Tối nay ai ăn sau rửa giúp nha','Ok để mình!']},read:'giao-tiep-kho',blocks:[
@@ -349,10 +354,14 @@ export const FINDS:Record<string,Find>={
   {type:'facts',title:'Chạm để gọi, đều miễn phí',rows:[{big:'113',name:'Công an',text:'Từ 1/11/2026, gọi 113 cũng được nối tới bên cấp cứu y tế.',tel:'113'},{big:'114',name:'Cháy, mắc kẹt, đuối nước',tel:'114'},{big:'115',name:'Cấp cứu y tế',tel:'115'},{big:'112',name:'Thiên tai, mất tích',tel:'112'}]},
   {type:'messages',title:'Viết sẵn địa chỉ trong ghi chú',tones:['Mẫu để đọc'],cases:[{name:'Địa chỉ',texts:['Tôi đang ở phòng …, số nhà …, hẻm …, đường …, phường …. Gần …. Số điện thoại của tôi là ….']}]},
  ],sources:[['Thông tư 42/2026/TT-BYT: tiếp nhận cấp cứu qua 113','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/42-byt.signed.pdf'],['Đại biểu Nhân dân: TP.HCM tích hợp 113, 114, 115','https://daibieunhandan.vn/tp-ho-chi-minh-tich-hop-tong-dai-khan-cap-113-114-115-thanh-tong-dai-113-10441635.html'],['Thư viện Pháp luật: số 112 dùng để làm gì','https://thuvienphapluat.vn/phap-luat/112-la-so-dien-thoai-gi-so-dien-thoai-112-goi-cho-ai-goi-cho-so-112-co-mat-phi-khong-theo-nghi-dinh-225537-268000.html']]},
+
+ ...WORK_FINDS,
+ ...HEALTH_FINDS,
+ ...TET_FINDS,
 };
 
-/** Mỗi túi chủ đề: món dùng được ngay ở đầu trang, và vài bài liên quan trong Thư viện. */
-export const TOPIC_ROOMS:Record<string,{hero:string;read:readonly string[]}>={
+export type TopicRoom={/** Món dùng được ngay ở đầu trang. */hero:string;/** Bài liên quan trong Thư viện. */read:readonly string[];/** Hướng dẫn từng bước trong Cẩm nang. */guides?:readonly string[];/** Món của túi khác cũng hợp với túi này. */also?:readonly string[]};
+export const TOPIC_ROOMS:Record<string,TopicRoom>={
  'Bữa ăn':{hero:'editorial:one-pan',read:['mon-mot-chao-20-phut','an-toan-thuc-pham','sap-xep-tu-lanh-nho','gia-vi-co-ban-cach-nem']},
  'Nhà cửa':{hero:'editorial:ten-minute-rescue',read:['don-nha-15-phut','chat-tay-rua-dung-viec','tien-dien-phong-tro','mua-mua-chong-am-moc']},
  'Tiền bạc':{hero:'editorial:price-in-hours',read:['quy-khan-cap','quy-tac-50-30-20','snowball-hay-avalanche','dich-vu-dang-ky-ra-soat']},
@@ -360,4 +369,7 @@ export const TOPIC_ROOMS:Record<string,{hero:string;read:readonly string[]}>={
  'Tâm trạng':{hero:'editorial:one-minute-breath',read:['tam-trang-giac-ngu','giu-lien-lac-khi-song-mot-minh']},
  'Nếp sống':{hero:'editorial:bedtime',read:['ngu-du-giac','cuu-chuoi-thoi-quen','thoi-gian-man-hinh','tong-ket-tuan']},
  'Chuyện tự lập':{hero:'editorial:real-or-scam',read:['song-mot-minh','lo-trinh-30-ngay','giay-to-quan-trong','hop-so-cuu-nho']},
+ 'Đi làm':{hero:'editorial:shift-pay',read:['hoc-ky-nang-moi','quan-ly-thoi-gian','pomodoro','giao-tiep-kho'],guides:['cnt_work_report_delay_v1','cnt_work_notes_to_actions_v1','cnt_daily_income_plan_v1'],also:['editorial:take-home-2026','editorial:price-in-hours','editorial:why-delay','video:desk-setup','podcast:spend-on-self']},
+ 'Sức khoẻ':{hero:'editorial:desk-stretch',read:['ngu-du-giac','uong-du-nuoc','van-dong-30-phut','lich-kham-dinh-ky','the-khan-cap','uong-thuoc-dung-buoi','an-toan-thuc-pham','tap-luyen-tai-nha','pin-co-the-nang-luong','tam-trang-giac-ngu','cai-thoi-quen-xau'],guides:['cnt_health_sick_alone_v1','cnt_health_first_aid_kit_v1','cnt_daily_gentle_day_v1'],also:['editorial:bedtime','editorial:five-fists','editorial:one-minute-breath','video:young-minds','podcast:grownup-overload']},
+ 'Tết':{hero:'editorial:lucky-money',read:['tet-don-nha-7-ngay','chuan-bi-chuyen-di-khong-sot-do','an-toan-dien-gas','cuoi-nam-tong-ket-don-dep'],also:['editorial:real-or-scam','editorial:runway','podcast:lonely-grownup']},
 };

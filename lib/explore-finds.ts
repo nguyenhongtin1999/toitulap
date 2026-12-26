@@ -9,7 +9,7 @@ export type FindBlock=
  |{type:'calc';calc:CalcId}
  |{type:'combine';combine:CombineId}
  |{type:'flip';answers:readonly string[];cards:readonly FlipCard[]}
- |{type:'tick';title:string;groups:readonly {name?:string;items:readonly string[]}[];/** Tự xoá dấu khi sang ngày mới. */daily?:boolean;/** Có nút chép cả danh sách, mở đầu bằng dòng này. */copy?:string;/** Lời hiện theo số việc đã đánh dấu: chưa có, có một ít, đủ cả. */says?:readonly [string,string,string]}
+ |{type:'tick';title:string;groups:readonly {name?:string;items:readonly string[]}[];/** Tự xoá dấu khi sang ngày mới. */daily?:boolean;/** Tự xoá dấu khi sang năm mới. */yearly?:boolean;/** Có nút chép cả danh sách, mở đầu bằng dòng này. */copy?:string;/** Lời hiện theo số việc đã đánh dấu: chưa có, có một ít, đủ cả. */says?:readonly [string,string,string]}
  |{type:'timer';steps:readonly {name:string;text:string;seconds:number}[];done:string}
  |{type:'breath';rounds:number;done:string}
  |{type:'count';steps:readonly {name:string;hint:string}[];done:string}

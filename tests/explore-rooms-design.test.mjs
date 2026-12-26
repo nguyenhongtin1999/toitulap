@@ -23,14 +23,15 @@ const contrast=(a,b)=>{const [hi,lo]=[luminance(a),luminance(b)].sort((x,y)=>y-x
 const rooms=[...page.matchAll(/\{tone:'([a-z]+)',title:'([^']+)',note:'([^']+)',art:'([^']+)'\}/g)].map(([,tone,title,note,art])=>({tone,title,note,art}));
 
 test('mỗi ô ở Bảng tin mở ra một trang cùng tên, có màu và hình riêng',()=>{
-  assert.deepEqual(rooms.map(room=>room.title).sort(),['Bạn bè','Chơi','Kể và đọc','Nghe','Xem','Đã lưu','Đọc'].sort());
+  assert.deepEqual(rooms.map(room=>room.title).sort(),['Bạn bè','Chơi','Kể và đọc','Nghe','Xem','Đã lưu','Đọc','Kệ của bạn'].sort());
   for(const tone of ['read','watch','listen','play','story','saved'])assert.ok(rooms.some(room=>room.tone===tone),tone);
   for(const room of rooms)assert.ok(existsSync(new URL('../public'+room.art,import.meta.url)),room.art);
   assert.match(page,/data-room=\{room\?\.tone\}/);
 });
 
 test('mọi trang con, gồm trang chủ đề, có đủ màu sáng và tối, chữ đọc rõ trên từng màu',()=>{
-  const names=[...new Set([...rooms.map(room=>room.tone),...EXPLORE_TOPICS.map(topic=>topic.tone)])];
+  // Kệ của bạn chỉ có ở bản “Túi mù”, màu của nó ở app/explore-bags.css (tests/explore-bags.test.mjs).
+  const names=[...new Set([...rooms.map(room=>room.tone).filter(tone=>tone!=='shelf'),...EXPLORE_TOPICS.map(topic=>topic.tone)])];
   for(const dark of [false,true]){
     const found=tokens(dark);
     for(const name of names){

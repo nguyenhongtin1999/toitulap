@@ -6,7 +6,7 @@ import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/expl
 import {MEDIA} from '../content/explore-media.ts';
 import {EXPLORE_TOPICS} from '../lib/explore-topics.ts';
 import {DISCOVERY_ENTRY_IDS} from '../lib/explore-feed.mjs';
-import {bagsOf} from '../lib/explore-bags.ts';
+import {bagsAbout,bagsNear,bagsOf} from '../lib/explore-bags.ts';
 import {MEDIA_SPANS,isWide,lasting,momentAt,secondsOf,spanOf,spokenTime} from '../lib/explore-media.ts';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8'),media=[...EXPLORE_VIDEOS,...EXPLORE_PODCASTS];
@@ -29,8 +29,8 @@ test('video, podcast nào cũng có câu trên mặt thẻ, bài đi cùng, và 
  for(const item of EXPLORE_PODCASTS){const {moments,points,asks}=MEDIA[item.id];assert.equal(moments||points,undefined);assert.equal(asks.length,2,item.id);for(const ask of asks)assert.match(ask,/^\p{Lu}.*\?$/u,ask);}
 });
 
-test('túi chủ đề nào cũng có cả video lẫn podcast',()=>{
- for(const {name} of EXPLORE_TOPICS){assert.ok(EXPLORE_VIDEOS.some(item=>item.topic===name),name+' chưa có video');assert.ok(EXPLORE_PODCASTS.some(item=>item.topic===name),name+' chưa có podcast');}
+test('túi chủ đề nào cũng có cả video lẫn podcast, của chính túi đó hoặc mượn từ túi hợp',()=>{
+ for(const {name} of EXPLORE_TOPICS){const kinds=new Set([...bagsAbout(name),...bagsNear(name)].map(item=>item.kind));assert.ok(kinds.has('listen'),name+' chưa có podcast');if(name!=='Tết')assert.ok(kinds.has('watch'),name+' chưa có video');}
 });
 
 test('video đã gỡ thì không còn hiện, nhưng ai từng lưu vẫn bỏ lưu được',()=>{

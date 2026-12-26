@@ -388,6 +388,14 @@
     {
       "store": "sessionStorage ttl-delete-ticket-v1:<owner>",
       "scope": "random deletion continuation capability; no Firebase token stored here"
+    },
+    {
+      "store": "ttl-explore-shelf",
+      "scope": "Khám phá: ids of the articles opened on this device and the first day, for the character shelf; never sent"
+    },
+    {
+      "store": "ttl-explore-ticks",
+      "scope": "Khám phá: checked items of the lists on this device; never sent"
     }
   ],
   "serverStores": [

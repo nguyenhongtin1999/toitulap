@@ -1,5 +1,5 @@
 'use client';
-import {useCallback,useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type MouseEvent,type ReactNode} from 'react';
 import {ArrowUpRight,Bookmark,Layers3,RefreshCw,SlidersHorizontal,Trash2,Users} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {UserAvatar} from './user-avatar';
@@ -12,12 +12,15 @@ import {ExploreEditorialCard,ExploreVideoCard,ExplorePodcastCard} from './explor
 import {ExploreEditorialRow} from './explore-topics';
 import {ExploreDoors,ExploreTopicChips} from './explore-doors';
 import {BagHome,BagRoom,BagShelf,BagTopics,loadBag,type BagOnShelf} from './explore-bags';
-import {BagReads,BagTopic,FindCard} from './explore-topic';
+import {BagReads,BagTopic,FindCard,type StepGuide} from './explore-topic';
 import {BagMedia,MediaCard} from './explore-media';
-import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,nextBagLook,type BagItem,type BagLook} from '../lib/explore-bags';
+import {ShelfBoard,ShelfHead,ShelfStrip} from './explore-shelf';
+import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsOf,bagsOn,nextBagLook,type BagItem,type BagLook} from '../lib/explore-bags';
 import {isWide} from '../lib/explore-media';
 import {useExploreDesign} from '../lib/explore-design-live';
-import {exploreTopicContent,findExploreTopic} from '../lib/explore-topics';
+import {exploreTopicContent,findExploreTopic,hasPosts} from '../lib/explore-topics';
+import {TET,tetCount,tetSeason} from '../lib/explore-season';
+import {dayKey} from '../lib/habits';
 import {findExploreContent} from '../lib/explore-content';
 import {communityRequest} from '../lib/community-request.mjs';
 import {useExploreDrafts} from './explore-drafts';
@@ -29,9 +32,9 @@ import {postPhotos,mediaURL} from '../lib/profile-space';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
 import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL,lockedText} from '../lib/launch-locks';
 
-type FeedFilter='all'|'read'|'community'|'friends'|'videos'|'play'|'podcasts'|'saved';
+type FeedFilter='all'|'read'|'community'|'friends'|'videos'|'play'|'podcasts'|'saved'|'shelf';
 type Post={id:string;author_id:string;author_name:string;author_avatar_version?:number;audience:string;topic:string;body:string;created_at:number;likes:number;comments:number;liked:number;saved:number;group_name?:string;photos_json?:string;kind?:string;mood?:string;occurred_on?:string;pinned?:number};
-export type ExploreLaunch={nonce:number;filter?:'all'|'read'|'videos'|'podcasts'|'community'|'friends'|'saved';connect?:boolean;compose?:boolean;postId?:string;entryId?:string;groups?:boolean;groupId?:string};
+export type ExploreLaunch={nonce:number;filter?:'all'|'read'|'videos'|'podcasts'|'community'|'friends'|'saved';connect?:boolean;compose?:boolean;postId?:string;entryId?:string;/** Một bài trong Thư viện. */articleId?:string;/** Mở ô tìm với chữ này. */search?:string;groups?:boolean;groupId?:string};
 type Profile={account_id:string;display_name:string;friend_code:string;avatar_id?:string|null;avatar_updated_at?:number;updated_at?:number};
 type Comment={id:string;author_id:string;author_name:string;author_avatar_version?:number;body:string;created_at:number};
 /** Mỗi ô ở Bảng tin mở ra một trang cùng tên, cùng màu, cùng nhân vật với ô đó. */
@@ -43,6 +46,7 @@ const ROOMS:Record<Exclude<FeedFilter,'all'>,{tone:string;title:string;note:stri
  community:{tone:'story',title:'Kể và đọc',note:'Chuyện đời thường trong Góc cộng đồng',art:'/assets/mood-friends.webp'},
  friends:{tone:'story',title:'Bạn bè',note:'Chia sẻ từ những người bạn đã kết nối',art:'/assets/mood-friends.webp'},
  saved:{tone:'saved',title:'Đã lưu',note:'Những gì bạn giữ lại để xem sau',art:'/assets/saved-ribbon.webp'},
+ shelf:{tone:'shelf',title:'Kệ của bạn',note:'Nhân vật của những bài bạn đã đọc',art:'/explore-finds/heo.webp'},
 };
 /** Phần đang khoá (lib/launch-locks.ts) đưa về đầu Bảng tin, kể cả khi mở từ lối tắt hay câu trả lời cũ. */
 const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='community'||value==='friends')?'all':value;
@@ -50,11 +54,11 @@ const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='commu
 const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
 /** Trang Khám phá. Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
-export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=false,launch}:{active:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
+export function HomeExplore({active,ready,onOpen,onArticle,guides,onGuide,pick,onShow,children,embedded=false,launch}:{active:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
  // Chỉ bản “Túi mù” mở được túi Góc cộng đồng khi còn khoá (bên trong trống như túi Chơi); bản “Năm cánh cửa” thì về đầu Bảng tin.
- const bags=useExploreDesign()==='tui-mu',[picked,setFilter]=useState<FeedFilter>('all'),filter=bags?picked:openFilter(picked);
+ const bags=useExploreDesign()==='tui-mu',[picked,setFilter]=useState<FeedFilter>('all'),filter=bags?picked:openFilter(picked==='shelf'?'all':picked);
  const [posts,setPosts]=useState<Post[]>([]),[profile,setProfile]=useState<Profile|null>(null),[saved,setSaved]=useState<string[]>([]),[next,setNext]=useState<string|null>(null);
  const [loading,setLoading]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[revision,setRevision]=useState(0);
  const [dialog,setDialog]=useState<'compose'|'friends'|'profile'|null>(null),[afterProfile,setAfterProfile]=useState<'compose'|'friends'>('compose'),[name,setName]=useState(account.session.account?.name||''),[code,setCode]=useState(''),[friends,setFriends]=useState<ExploreFriend[]>([]),[friendsLoading,setFriendsLoading]=useState(false);
@@ -69,6 +73,8 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
  const [safety,setSafety]=useState<SafetyTarget|null>(null),terms=useTermsGate(userId);
  // Bản “Túi mù”: túi Hôm nay đang ở lần xé thứ mấy, đã xé chưa, ba màu túi gần nhất (cuối cùng là màu đang hiện), màu của túi kế tiếp; và chỗ đang xem trên trang chính để quay lại đúng chỗ đó.
  const [bag,setBag]=useState<{turn:number;open:boolean;looks:BagLook[];next:BagLook}>({turn:0,open:false,looks:[BAG_LOOKS[0]],next:BAG_LOOKS[0]}),[today]=useState(()=>bagDay()),homeTop=useRef(0),shownPlace=useRef('');
+ // Món đang bày hôm nay; trong mùa Tết thì có thêm túi Tết trên kệ.
+ const [day]=useState(()=>dayKey(new Date())),stock=useMemo(()=>bagsOn(day),[day]),season=tetSeason(day),picks=useRef(0);
  const requestNo=useRef(0),commentNo=useRef(0),currentCommentId=useRef<string|null>(null),profileReady=useRef(false),scope=scopeOf(filter);
  currentCommentId.current=commentPost?.id||null;
  const api=useCallback((path:string,options:RequestInit={})=>communityRequest(path,userId,options),[userId]);
@@ -113,10 +119,11 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
  const publishPost=()=>void terms.withTerms(()=>void action(async()=>{const submitted={...drafts.compose};await mutate('/posts',submitted);const cleared=drafts.clearComposeIf(submitted);if(cleared)setDialog(null);setFilter(submitted.audience==='friends'?'friends':'community');setRevision(n=>n+1);setMessage(cleared?'Đã chia sẻ câu chuyện của bạn.':'Đã đăng phần đã gửi. Phần bạn vừa sửa vẫn được giữ trong bản nháp.');}));
  const publishComment=()=>void terms.withTerms(()=>void action(async()=>{if(!commentPost)return;const post=commentPost,body=comment;await mutate(`/posts/${post.id}/comments`,{body});drafts.clearCommentIf(post.id,body);setPosts(current=>current.map(p=>p.id===post.id?{...p,comments:p.comments+1}:p));if(currentCommentId.current!==post.id)return;setMessage('Đã đăng bình luận.');const number=++commentNo.current;try{const data=await api(`/posts/${post.id}/comments`);if(number===commentNo.current&&currentCommentId.current===post.id)setComments(data.comments);}catch(e){if(number===commentNo.current&&currentCommentId.current===post.id)setCommentsError('Bình luận đã được đăng; danh sách chưa tải lại được. Hãy mở lại cuộc trò chuyện.');}}));
  const showMedia=(id:string)=>{if(music.playing)music.togglePlay();setEntry(id);};
+ useEffect(()=>{if(!pick||!active||picks.current===pick.nonce)return;picks.current=pick.nonce;if(pick.id.startsWith('editorial:'))setEntry(pick.id);else showMedia(pick.id);},[pick,active]);
  const saveButton=(id:string,label:string)=><button className="ex-icon" disabled={busy} aria-label={`${saved.includes(id)?'Bỏ lưu':'Lưu'} ${label}`} aria-pressed={saved.includes(id)} onClick={()=>toggleSave(id)}><Bookmark size={18} fill={saved.includes(id)?'currentColor':'none'}/></button>;
  const video=EXPLORE_VIDEOS.find(v=>v.id===entry),podcast=EXPLORE_PODCASTS.find(v=>v.id===entry),editorial=EXPLORE_EDITORIAL.find(v=>v.id===entry);
  const topicInfo=filter==='all'?findExploreTopic(focusTopic):null,topicItems=topicInfo?exploreTopicContent(topicInfo.name):null;
- const socialVisible=COMMUNITY_OPEN&&!!topicInfo||scope!=='all',editorialItems=filter==='saved'?EXPLORE_EDITORIAL.filter(e=>saved.includes(e.id)):[];
+ const social=!!topicInfo&&hasPosts(topicInfo.name),socialVisible=COMMUNITY_OPEN&&social||scope!=='all',editorialItems=filter==='saved'?EXPLORE_EDITORIAL.filter(e=>saved.includes(e.id)):[];
  const videos=filter==='saved'?EXPLORE_VIDEOS.filter(v=>saved.includes(v.id)):filter==='videos'?EXPLORE_VIDEOS:topicItems?topicItems.videos:[];
  const podcasts=filter==='saved'?EXPLORE_PODCASTS.filter(p=>saved.includes(p.id)):filter==='podcasts'?EXPLORE_PODCASTS:topicItems?topicItems.podcasts:[];
  const shownPosts=topicInfo?posts.filter(p=>p.topic===topicInfo.name):posts,composeAbout=(name=topicInfo?.name)=>{if(name&&!draft)setTopic(name);begin('compose');};
@@ -125,7 +132,7 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
  const notice=<>{error&&<div className="ex-notice ex-error" role="alert"><p>{error}</p><button disabled={busy} onClick={()=>setRevision(n=>n+1)}>Thử lại</button></div>}{message&&<p className="ex-notice" role="status">{message}</p>}</>;
  const actions=<div className="ex-heading-actions">{COMMUNITY_OPEN&&<><button className="ex-icon" onClick={()=>begin('friends')} aria-label="Kết nối bạn bè"><Users size={20}/></button><button className="ex-icon" onClick={()=>setGroupsOpen(true)} aria-label="Nhóm của bạn"><Layers3 size={20}/></button></>}{filter!=='saved'&&<button className="ex-icon" onClick={()=>choose('saved')} aria-label="Bộ sưu tập đã lưu"><Bookmark size={20}/></button>}</div>;
  const room=topicInfo?{tone:topicInfo.tone,title:topicInfo.name,note:topicInfo.note,art:topicInfo.art}:filter==='all'?null:ROOMS[filter],mixed=!!topicInfo||filter==='saved';
- const composing=COMMUNITY_OPEN&&(!!topicInfo||filter==='community'||filter==='friends'),myName=profile?.display_name||account.session.account?.name||'',composeTitle=draft?'Tiếp tục bài viết của bạn':topicInfo?`Kể chuyện về ${topicInfo.name}`:'Hôm nay bạn muốn kể gì?';
+ const composing=COMMUNITY_OPEN&&(social||filter==='community'||filter==='friends'),myName=profile?.display_name||account.session.account?.name||'',composeTitle=draft?'Tiếp tục bài viết của bạn':topicInfo?`Kể chuyện về ${topicInfo.name}`:'Hôm nay bạn muốn kể gì?';
  const saveState=(id:string)=>({saved:saved.includes(id),busy,onSave:()=>toggleSave(id)}),closeEntry=()=>setEntry(null);
  const photosOf=(post:Post)=>postPhotos(post).length>0&&<button className="ps-moment-photos" data-count={postPhotos(post).length} aria-label="Mở ảnh khoảnh khắc" onClick={()=>setPhotoPost(post)}>{postPhotos(post).map((id,i)=><img key={id} src={mediaURL(id)} alt={'Ảnh khoảnh khắc '+(i+1)} loading="lazy"/>)}</button>;
  const mediaSections=<>
@@ -133,15 +140,16 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
   {!!podcasts.length&&<section aria-label="Kênh podcast thư giãn">{mixed&&<div className="ex-section-head"><h3>Podcast</h3></div>}{podcasts.map(p=><ExplorePodcastCard key={p.id} item={p} onOpen={()=>showMedia(p.id)} action={saveButton(p.id,p.name)}/>)}</section>}
  </>;
  // Nhớ chỗ của ô (hay chiếc túi) vừa bấm: đầu trang mở ra từ đúng chỗ đó, dùng một lần rồi quên.
- const noteDoor=(event:MouseEvent)=>{const door=(event.target as HTMLElement).closest('.ex-door,.ex-mini-door,.ex-topic-chips button,button.eb-item,.eb-topics button,.ef-lane>header button');if(door)doorRect.current=((bags&&door.querySelector('img'))||door).getBoundingClientRect();};
+ const noteDoor=(event:MouseEvent)=>{const door=(event.target as HTMLElement).closest('.ex-door,.ex-mini-door,.ex-topic-chips button,button.eb-item,button.eb-season,.eb-topics button,.ef-lane>header button');if(door)doorRect.current=((bags&&door.querySelector('img'))||door).getBoundingClientRect();};
  const takeDoor=useCallback(()=>{const rect=doorRect.current;doorRect.current=null;return rect;},[]);
  // Bản “Túi mù”: món trong túi đang mở, sáu túi trên kệ và tên túi ở đầu trang.
- const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),counts={read:`${EXPLORE_EDITORIAL.length} bài viết ngắn`,videos:`${EXPLORE_VIDEOS.length} video mẹo hay`,podcasts:`${EXPLORE_PODCASTS.length} tập podcast`,play:PLAY_LABEL};
+ const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),counts={read:`${bagsOf('read',stock).length} bài viết ngắn`,videos:`${EXPLORE_VIDEOS.length} video mẹo hay`,podcasts:`${EXPLORE_PODCASTS.length} tập podcast`,play:PLAY_LABEL};
  const kept=BAG_ITEMS.filter(item=>saved.includes(item.id)),keptCount=kept.length+(COMMUNITY_OPEN?saved.filter(id=>id.startsWith('post:')).length:0);
  const cardOf={onOpen:openItem,action:(item:BagItem)=>saveButton(item.id,item.title)};
  const shelf:BagOnShelf[]=[{art:'read',name:'Đọc',note:counts.read,onPick:()=>choose('read')},{art:'watch',name:'Xem',note:counts.videos,onPick:()=>choose('videos')},{art:'listen',name:'Nghe',note:counts.podcasts,onPick:()=>choose('podcasts')},
   {art:'play',name:'Chơi',note:counts.play,locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',note:COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL,locked:!COMMUNITY_OPEN,onPick:()=>choose('community')},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
- const bagName=!room?null:topicInfo?room:filter==='community'?{title:'Góc cộng đồng',note:COMMUNITY_OPEN?room.note:LOCKED_LABEL}:filter in counts?{title:'Túi '+room.title,note:counts[filter as keyof typeof counts]}:room;
+ const tetBag:BagOnShelf|null=season&&{art:'tet',name:'Túi Tết',note:tetCount(season),onPick:()=>pickTopic(TET)};
+ const bagName=!room?null:topicInfo?{title:room.title,note:topicInfo.name===TET&&season?tetCount(season):room.note}:filter==='community'?{title:'Góc cộng đồng',note:COMMUNITY_OPEN?room.note:LOCKED_LABEL}:filter in counts?{title:'Túi '+room.title,note:counts[filter as keyof typeof counts]}:room;
  // Túi mở ra còn trống: tên phần đó và chữ báo của nó, lấy từ lib/launch-locks.ts.
  const empty=filter==='play'?{name:'Chơi',text:'Phần Chơi '+PLAY_LABEL.toLocaleLowerCase('vi-VN')}:filter==='community'&&!COMMUNITY_OPEN?{name:'Góc cộng đồng',text:'Góc cộng đồng '+lockedText}:null;
  // Túi vừa rách thì chọn luôn màu cho túi sau và tải ảnh trước, để bấm “Xé túi khác” là túi mới hiện ngay.
@@ -168,14 +176,15 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
  const tail=<>{children&&<section className="ex-tools" aria-label="Các công cụ được giữ lại"><div className="ex-section-head"><h3>Công cụ đời sống</h3><SlidersHorizontal size={20}/></div>{children}</section>}<p className="ex-page-footer">{COMMUNITY_OPEN?'Một nơi nhỏ để học, chia sẻ và nghỉ ngơi.':'Một nơi nhỏ để học và nghỉ ngơi.'}</p></>;
  return <div className={bags?'home-explore eb':'home-explore'} data-room={room?.tone} ref={rootRef} onClickCapture={noteDoor}>
   {bags?<>
-   {room&&bagName?<BagRoom tone={room.tone} title={bagName.title} note={bagName.note} onBack={()=>choose(topicInfo&&fromReads.current?'read':'all')} from={takeDoor}/>
-   :<BagHome pick={bagPick(today,bag.turn)} look={bag.looks[bag.looks.length-1]} open={bag.open} onTorn={tearBag} onOpen={openItem} onNext={anotherBag}/>}
+   {filter==='shelf'&&!topicInfo?<ShelfHead today={day} onBack={()=>choose('all')}/>:room&&bagName?<BagRoom tone={room.tone} title={bagName.title} note={bagName.note} onBack={()=>choose(topicInfo&&fromReads.current?'read':'all')} from={takeDoor}/>
+   :<BagHome pick={bagPick(today,bag.turn,stock)} look={bag.looks[bag.looks.length-1]} open={bag.open} onTorn={tearBag} onOpen={openItem} onNext={anotherBag}/>}
    <div className="eb-sheet">{notices}
-    {!room&&<><section aria-label="Sáu túi chọn sẵn"><h3>Hoặc chọn sẵn một{'\u00a0'}túi</h3><BagShelf bags={shelf}/></section><BagTopics onPick={pickTopic}/></>}
+    {!room&&<><section aria-label="Sáu túi chọn sẵn"><h3>Hoặc chọn sẵn một{'\u00a0'}túi</h3><BagShelf bags={shelf} season={tetBag}/></section><BagTopics onPick={pickTopic}/><ShelfStrip today={day} onPick={()=>choose('shelf')}/></>}
+    {filter==='shelf'&&!topicInfo&&<ShelfBoard today={day} onOpen={setEntry}/>}
     {COMMUNITY_OPEN&&(filter==='community'||filter==='friends')&&<div className="eb-social"><button type="button" onClick={()=>begin('friends')}><Users size={19} aria-hidden="true"/>Kết nối bạn bè</button><button type="button" onClick={()=>setGroupsOpen(true)}><Layers3 size={19} aria-hidden="true"/>Nhóm của bạn</button></div>}
     {composing&&<ExploreComposer avatar={<UserAvatar accountId={userId} name={myName}/>} title={composeTitle} onOpen={()=>composeAbout()}/>}
     {empty&&<section className="eb-sealed" aria-label={empty.name}><h3>Túi này còn niêm{'\u00a0'}phong</h3><p>{empty.text}. Trong lúc này, xé thử túi khác{'\u00a0'}nhé.</p><BagShelf bags={shelf.slice(0,3)}/></section>}
-    {topicInfo&&<BagTopic key={topicInfo.name} topic={topicInfo.name} onTopic={pickTopic} onArticle={onArticle} {...cardOf}/>}
+    {topicInfo&&<BagTopic key={topicInfo.name} topic={topicInfo.name} guides={guides} onTopic={pickTopic} onArticle={onArticle} onGuide={onGuide} {...cardOf}/>}
     {filter==='read'&&!topicInfo&&<BagReads onTopic={pickTopic} {...cardOf}/>}
     {(filter==='videos'||filter==='podcasts')&&<BagMedia key={filter} kind={filter==='videos'?'watch':'listen'} {...cardOf}/>}
     {filter==='saved'&&!!kept.length&&<section aria-label="Món đã lưu"><h3>Bên trong có gì</h3><div className="ef-grid">{kept.map((item,index)=>{const Card=item.kind==='read'?FindCard:MediaCard;return <Card key={item.id} item={item} wide={isWide(index,kept.length)} {...cardOf}/>;})}</div></section>}
@@ -203,7 +212,7 @@ export function HomeExplore({active,ready,onOpen,onArticle,children,embedded=fal
    onInvite={()=>void action(async()=>{await mutate('/friends',{action:'request',code});setCode('');await readFriends();setMessage('Đã cập nhật lời mời kết nối.');})}
    onAccept={id=>void action(async()=>{await mutate('/friends',{id,action:'accept'});await readFriends();setRevision(n=>n+1);})}
    onRemove={id=>void action(async()=>{await mutate('/friends',{id,action:'remove'});await readFriends();setRevision(n=>n+1);})}/>}
-  {editorial&&<ArticlePanel item={editorial} save={saveState(editorial.id)} notice={notice} onOpen={onOpen} onClose={closeEntry} onNext={setEntry} onArticle={onArticle}/>}
+  {editorial&&<ArticlePanel item={editorial} save={saveState(editorial.id)} notice={notice} onOpen={onOpen} onClose={closeEntry} onNext={setEntry} onArticle={onArticle} onShelf={bags?()=>{closeEntry();onShow?.();choose('shelf');}:undefined}/>}
   {video&&<VideoPanel item={video} save={saveState(video.id)} notice={notice} onOpen={onOpen} onClose={closeEntry} onNext={setEntry}/>}
   {podcast&&<PodcastPanel item={podcast} save={saveState(podcast.id)} notice={notice} onClose={closeEntry} onNext={setEntry}/>}
   {commentPost&&<ExplorePanel art="/incident-detail/conversation-v2.webp" title="Cùng trò chuyện" onClose={()=>setCommentPost(null)} footer={profile?<ExploreReply value={comment} busy={busy} onChange={setComment} onSend={publishComment}/>:<button className="ex-primary" onClick={()=>{setCommentPost(null);begin('compose');}}>{account.isMember?'Tạo tên để bình luận':'Đăng nhập để bình luận'}<ArrowUpRight size={20}/></button>}>

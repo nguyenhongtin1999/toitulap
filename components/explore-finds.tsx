@@ -51,7 +51,7 @@ function Answer({answer}:{answer:CalcAnswer}){
 function CalcBlock({block}:{block:Of<'calc'>}){
  const calc:Calc=CALCS[block.calc as CalcId],[values,setValues]=useState(()=>startValues(calc)),[today]=useState(()=>dayKey(new Date()));
  return <div className="ef-box"><div className="ef-in">{calc.fields.filter(field=>field.kind!=='count'||!field.when||field.when(values)).map(field=><Field key={field.key} field={field} value={values[field.key]} onChange={value=>setValues(now=>({...now,[field.key]:value}))}/>)}</div>
-  <Answer answer={runCalc(block.calc,values,today)}/>{calc.note&&<p className="ef-note">{tidy(calc.note(today))}</p>}</div>;
+  <Answer answer={runCalc(block.calc,values,today)}/>{calc.note&&<p className="ef-note">{tidy(calc.note(today,values))}</p>}</div>;
 }
 
 // ---------------------------------------------------------------- Ghép thử
@@ -83,7 +83,7 @@ function FlipBlock({block}:{block:Of<'flip'>}){
 
 // ---------------------------------------------------------------- Đánh dấu
 function TickBlock({block,name}:{block:Of<'tick'>;name:string}){
- const all=block.groups.flatMap(group=>group.items),[day]=useState(()=>block.daily?dayKey(new Date()):''),[done,setDone]=useState(()=>readTicks(name,day));
+ const all=block.groups.flatMap(group=>group.items),[day]=useState(()=>block.daily?dayKey(new Date()):block.yearly?dayKey(new Date()).slice(0,4):''),[done,setDone]=useState(()=>readTicks(name,day));
  const change=(next:readonly string[])=>{setDone(next);writeTicks(name,next,day);},count=all.filter(item=>done.includes(item)).length,says=block.says;
  const missing=all.filter(item=>!done.includes(item)),list=block.copy&&block.copy+'\n'+(block.copy.startsWith('Cần')?missing.length?missing:all:all).map(item=>'- '+item).join('\n');
  return <div className="ef-tick"><header><strong className="ef-big">{count}<small>/{all.length}</small></strong><div><h4>{block.title}</h4>{says&&<p role="status">{tidy(says[count===0?0:count===all.length?2:1])}</p>}</div><i style={part(count/all.length)} aria-hidden="true"/></header>

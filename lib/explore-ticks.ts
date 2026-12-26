@@ -2,7 +2,7 @@
 const KEY='ttl-explore-ticks';
 type Saved={day?:string;items:string[]};
 const load=():Record<string,Saved>=>{try{const value=JSON.parse(localStorage.getItem(KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}};
-/** `day`: danh sách theo ngày thì dấu của ngày cũ không còn tính. */
+/** `day`: ngày hoặc năm của danh sách; sang ngày mới, năm mới thì dấu cũ không còn tính. */
 export function readTicks(name:string,day=''):readonly string[]{
  const saved=load()[name];
  return saved&&Array.isArray(saved.items)&&(saved.day||'')===day?saved.items.filter(item=>typeof item==='string'):[];

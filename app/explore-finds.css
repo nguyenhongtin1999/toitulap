@@ -51,7 +51,7 @@
 .ef-btn>svg { flex:none; }
 /* Nút nhẹ: nền là chút màu chữ pha vào. Trên mảng xanh đậm chữ trắng thì pha đen, vì pha trắng làm chữ khó đọc. */
 .ef-btn.ef-quiet { background:var(--f-quiet,color-mix(in srgb,var(--f-ink) 12%,transparent)); color:var(--f-ink); }
-.eb[data-room="home"] .ef-hero { --f-quiet:#00000030; }
+.eb:is([data-room="home"],[data-room="work"],[data-room="tet"]) .ef-hero { --f-quiet:#00000030; }
 .ef-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .ef-actions>.ef-btn { flex:1 1 auto; }
 .ef-note { font-size:.875rem; font-weight:560; line-height:1.45; letter-spacing:-.01em; opacity:.9; }
@@ -348,6 +348,7 @@
 .ef-card[data-wide] .ef-cover>span { margin-bottom:0; }
 .ef-card[data-wide] .ef-cover>img { position:absolute; right:-6px; bottom:-3px; width:var(--wide-art); height:var(--wide-art); margin:0; }
 .ef-card[data-wide] .ef-cover .ef-big { font-size:min(3.125rem,11.4cqi); }
+.ef-card[data-wide] .ef-cover .ef-big[data-six] { font-size:min(2.875rem,10.4cqi); }
 .ef-card[data-wide] .ef-cover .ef-big[data-long] { font-size:min(2rem,7.6cqi); }
 .ef-card[data-wide] .ef-cover em { font-size:1rem; line-height:1.34; }
 .ef-card[data-wide] strong { font-size:1.1875rem; }
@@ -394,6 +395,10 @@
 .ef-shelf strong { display:block; font-size:1.0625rem; font-weight:700; line-height:1.3; letter-spacing:-.03em; }
 .ef-shelf small { display:block; margin-top:3px; color:var(--ex-muted); font-size:.9375rem; }
 .ef-shelf svg { flex:none; color:var(--ex-muted); }
+/* Mở thêm phần còn lại của một danh sách dài. */
+.ef-all { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:50px; margin-top:10px; padding:9px 18px; border:0; border-radius:999px; background:var(--eb-chip,var(--ex-soft)); color:var(--ex-ink); font-size:1rem; font-weight:720; letter-spacing:-.025em; }
+.ef-all>svg { transition:transform .18s; }
+.ef-all[aria-expanded="true"]>svg { transform:rotate(180deg); }
 
 /* Túi Đọc: mỗi chủ đề một hàng kéo ngang. */
 .ef-lane>header { display:flex; align-items:center; gap:10px; margin-bottom:11px; }

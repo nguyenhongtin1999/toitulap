@@ -82,6 +82,8 @@ export const TAX_BRACKETS: readonly [number, number][] = [[10_000_000, 5], [30_0
 export const SELF_DEDUCTION = 15_500_000;
 export const DEPENDENT_DEDUCTION = 6_200_000;
 export const INSURANCE_RATE = 10.5; // BHXH 8% + BHYT 1,5% + BHTN 1% phần người lao động đóng
+/** Lương cao hơn mức này thì phần BHXH và BHYT (9,5%) không tăng thêm: 20 lần mức 2,53 triệu, áp dụng từ 1/7/2026. */
+export const INSURANCE_CAP = 50_600_000;
 export function incomeTax(input: { gross: number; dependents: number; insurance: number }) {
   const deduction = SELF_DEDUCTION + Math.max(0, input.dependents) * DEPENDENT_DEDUCTION;
   const taxable = Math.max(0, input.gross - input.insurance - deduction);

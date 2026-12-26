@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {EXPLORE_TOPICS,exploreTopicContent,findExploreTopic} from '../lib/explore-topics.ts';
+import {EXPLORE_TOPICS,exploreTopicContent,findExploreTopic,hasPosts,topicChips} from '../lib/explore-topics.ts';
+import {bagsNear} from '../lib/explore-bags.ts';
 import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog.ts';
 import {COMMUNITY_TOPICS} from '../lib/explore-feed.mjs';
 
 const read=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('mỗi chủ đề cộng đồng có một nút chủ đề, kèm ảnh có thật', () => {
-  assert.deepEqual(EXPLORE_TOPICS.map(t=>t.name).sort(),[...COMMUNITY_TOPICS].sort());
+  // Đi làm, Sức khoẻ và Tết chỉ có nội dung của app; bài đăng của cộng đồng vẫn theo bảy chủ đề cũ.
+  assert.deepEqual(EXPLORE_TOPICS.map(t=>t.name).filter(hasPosts).sort(),[...COMMUNITY_TOPICS].sort());assert.deepEqual(EXPLORE_TOPICS.map(t=>t.name).filter(name=>!hasPosts(name)).sort(),['Sức khoẻ','Tết','Đi làm'].sort());
   assert.equal(new Set(EXPLORE_TOPICS.map(t=>t.tone)).size,EXPLORE_TOPICS.length);
   for(const topic of EXPLORE_TOPICS){
     assert.ok(existsSync(new URL('../public'+topic.art,import.meta.url)),topic.art);
@@ -21,9 +23,15 @@ test('bài viết, video và podcast đều thuộc một chủ đề có trong 
   for(const item of [...EXPLORE_EDITORIAL,...EXPLORE_VIDEOS,...EXPLORE_PODCASTS])assert.ok(findExploreTopic(item.topic),item.id);
   for(const topic of EXPLORE_TOPICS){
     const {editorial,videos,podcasts}=exploreTopicContent(topic.name);
-    assert.ok(editorial.length>=6,topic.name+': '+editorial.length+' bài');assert.ok(videos.length+podcasts.length>=1,topic.name+' có video hoặc podcast');
+    assert.ok(editorial.length>=6,topic.name+': '+editorial.length+' bài');assert.ok(videos.length+podcasts.length+bagsNear(topic.name).filter(item=>item.kind!=='read').length>=1,topic.name+' có video hoặc podcast');
   }
   assert.deepEqual(exploreTopicContent('Không có'),{editorial:[],videos:[],podcasts:[]});
+});
+
+test('túi Tết chỉ bày trong mùa, đứng đầu hàng; ngoài mùa thì các chủ đề khác còn nguyên', () => {
+  const names=day=>topicChips(day).map(topic=>topic.name),rest=EXPLORE_TOPICS.map(topic=>topic.name).filter(name=>name!=='Tết');
+  for(const day of ['2026-12-26','2027-02-06','2027-02-20'])assert.deepEqual(names(day),['Tết',...rest],day);
+  for(const day of ['2026-12-25','2027-02-21','2027-07-01'])assert.deepEqual(names(day),rest,day);
 });
 
 test('Bảng tin mở bằng bốn cánh cửa Đọc, Xem, Nghe, Chơi và ô Kể và đọc', () => {

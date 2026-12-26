@@ -15,6 +15,9 @@
 [data-room="mood"] { --door-bg:#cdbcff; --door-ink:#291a60; --room-tint:#ece6ff; --room-wash:#f5f2ff; }
 [data-room="rhythm"] { --door-bg:#97dae3; --door-ink:#083c45; --room-tint:#d7f2f5; --room-wash:#ecf9fa; }
 [data-room="first"] { --door-bg:#ffbe85; --door-ink:#4e2703; --room-tint:#ffe9d5; --room-wash:#fff5ec; }
+[data-room="work"] { --door-bg:#b9bff5; --door-ink:#1b2160; --room-tint:#e5e7fd; --room-wash:#f3f4fe; }
+[data-room="health"] { --door-bg:#ffb3c0; --door-ink:#5c0a20; --room-tint:#ffe3e8; --room-wash:#fff2f4; }
+[data-room="tet"] { --door-bg:#ff9d8f; --door-ink:#4f0a10; --room-tint:#ffdfd8; --room-wash:#fff1ed; }
 .home-explore,.ex-panel,.ex-editorial,.ex-row,.ex-podcast,.ex-post { --room-deep:var(--door-ink); --cta-bg:var(--door-ink); --cta-ink:#ffffff; --cta-dot:var(--door-bg); --cta-dot-ink:var(--door-ink); }
 .home-explore[data-room="watch"],.ex-panel[data-tone="watch"],.ex-video { --room-deep:#161a2b; --cta-bg:#161a2b; --cta-ink:#ffffff; --cta-dot:#ffffff; --cta-dot-ink:#161a2b; }
 
@@ -322,6 +325,9 @@ a.ex-post-name::before { content:""; position:absolute; inset:0 54px 0 0; }
 .iphone-shell[data-theme="dark"] [data-room="mood"] { --door-bg:#a995ec; --door-ink:#1d1148; --room-tint:#40356b; --room-wash:#2d2746; }
 .iphone-shell[data-theme="dark"] [data-room="rhythm"] { --door-bg:#71bcc7; --door-ink:#052c33; --room-tint:#20464d; --room-wash:#1d3338; }
 .iphone-shell[data-theme="dark"] [data-room="first"] { --door-bg:#e0a06a; --door-ink:#391b00; --room-tint:#553519; --room-wash:#39281b; }
+.iphone-shell[data-theme="dark"] [data-room="work"] { --door-bg:#949ce2; --door-ink:#10153f; --room-tint:#2e3466; --room-wash:#232745; }
+.iphone-shell[data-theme="dark"] [data-room="health"] { --door-bg:#e78fa0; --door-ink:#3f0514; --room-tint:#57293a; --room-wash:#3a212b; }
+.iphone-shell[data-theme="dark"] [data-room="tet"] { --door-bg:#e5796b; --door-ink:#3a0507; --room-tint:#572722; --room-wash:#3b2220; }
 .iphone-shell[data-theme="dark"] :is(.home-explore,.ex-panel,.ex-editorial,.ex-row,.ex-podcast,.ex-post) { --room-deep:color-mix(in srgb,var(--door-bg) 74%,#fff); --cta-bg:var(--door-bg); --cta-ink:var(--door-ink); --cta-dot:var(--door-ink); --cta-dot-ink:var(--door-bg); }
 .iphone-shell[data-theme="dark"] :is(.home-explore[data-room="watch"],.ex-panel[data-tone="watch"],.ex-video) { --room-deep:#ffffff; --cta-bg:#ffffff; --cta-ink:#161a2b; --cta-dot:#161a2b; --cta-dot-ink:#ffffff; }
 .iphone-shell[data-theme="dark"] :is([data-room="watch"]>.ex-room,.ex-panel[data-tone="watch"]>header,.ex-mini-door.ex-door-watch) { box-shadow:inset 0 0 0 1px #ffffff1f; }

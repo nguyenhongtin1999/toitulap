@@ -2,8 +2,9 @@
 // Khám phá · Bản “Túi mù”: mỗi loại nội dung là một chiếc túi giấy bạc. Túi Hôm nay xé ra một món bất kỳ, các túi còn lại chọn sẵn.
 // Phần xử lý (lọc, lưu, bài đăng, bảng) nằm ở home-explore.tsx, dùng chung với bản “Năm cánh cửa”. Kiểu dáng ở app/explore-bags.css.
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent,type RefObject} from 'react';
-import {ArrowLeft,LockKeyhole,Scissors} from 'lucide-react';
-import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
+import {ArrowLeft,ChevronRight,LockKeyhole,Scissors} from 'lucide-react';
+import {topicChips} from '../lib/explore-topics';
+import {TET} from '../lib/explore-season';
 import {BAG_LOOKS,type BagItem,type BagLook} from '../lib/explore-bags';
 
 export const bagArt=(name:string)=>`/explore-bags/${name}.webp`;
@@ -67,11 +68,12 @@ export function BagHome({pick,look,open,onTorn,onOpen,onNext}:{pick:BagItem;look
 }
 
 export type BagOnShelf={art:string;name:string;note:string;/** Túi mở ra còn trống: có ổ khoá nhỏ bên trái dòng chữ. */locked?:boolean;onPick:()=>void};
-export function BagShelf({bags}:{bags:BagOnShelf[]}){
- return <div className="eb-shelf">{bags.map(({art,name,note,locked,onPick})=><button key={art} type="button" className="eb-item" aria-label={`${name}, ${note}`} onClick={onPick}><img src={bagArt(art)} alt="" width={400} height={593} loading="lazy"/><small>{locked&&<LockKeyhole size={13} strokeWidth={2.4} aria-hidden="true"/>}{note}</small></button>)}</div>;
+export function BagShelf({bags,season}:{bags:BagOnShelf[];/** Túi chỉ bày trong một mùa, nằm hết bề ngang phía trên. */season?:BagOnShelf|null}){
+ return <div className="eb-shelf">{season&&<button type="button" className="eb-season eb-tint" data-tone={season.art} aria-label={`${season.name}, ${season.note}`} onClick={season.onPick}><img src={bagArt(season.art)} alt="" width={400} height={593}/><span><strong>{season.name}</strong><small>{season.note}</small></span><ChevronRight size={22} strokeWidth={2.6} aria-hidden="true"/></button>}{bags.map(({art,name,note,locked,onPick})=><button key={art} type="button" className="eb-item" aria-label={`${name}, ${note}`} onClick={onPick}><img src={bagArt(art)} alt="" width={400} height={593} loading="lazy"/><small>{locked&&<LockKeyhole size={13} strokeWidth={2.4} aria-hidden="true"/>}{note}</small></button>)}</div>;
 }
+/** Các chủ đề ở trang chính. Túi Tết đã nằm trên kệ nên không có thêm nút ở đây. */
 export function BagTopics({onPick}:{onPick:(name:string)=>void}){
- return <section className="eb-topics" aria-label="Chọn theo chủ đề"><h3>Theo chủ đề</h3><div>{EXPLORE_TOPIC_CHIPS.map(topic=><button key={topic.name} type="button" onClick={()=>onPick(topic.name)}><img src={topic.art} alt="" width={32} height={32} loading="lazy"/>{topic.name}</button>)}</div></section>;
+ return <section className="eb-topics" aria-label="Chọn theo chủ đề"><h3>Theo chủ đề</h3><div>{topicChips().filter(topic=>topic.name!==TET).map(topic=><button key={topic.name} type="button" onClick={()=>onPick(topic.name)}><img src={topic.art} alt="" width={32} height={32} loading="lazy"/>{topic.name}</button>)}</div></section>;
 }
 
 /** Túi vừa bấm bay từ chỗ của nó trên kệ lên đầu trang. Tắt khi người dùng giảm chuyển động. */

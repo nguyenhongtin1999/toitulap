@@ -1,7 +1,7 @@
 'use client';
 import type {ReactNode} from 'react';
 import {ArrowUpRight,LockKeyhole,MessageCircle} from 'lucide-react';
-import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
+import {topicChips} from '../lib/explore-topics';
 import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL} from '../lib/launch-locks';
 
 export type ExploreDoor='read'|'videos'|'podcasts'|'play'|'community';
@@ -21,5 +21,5 @@ export function ExploreDoors({reads,videos,podcasts,avatars,onPick}:{reads:numbe
 }
 
 export function ExploreTopicChips({onPick}:{onPick:(name:string)=>void}){
- return <section className="ex-topic-chips" aria-label="Chọn theo chủ đề"><h3>Hoặc chọn theo chủ đề</h3><div>{EXPLORE_TOPIC_CHIPS.map(topic=><button key={topic.name} type="button" onClick={()=>onPick(topic.name)}><img src={topic.art} alt="" width={32} height={32} loading="lazy"/>{topic.name}</button>)}</div></section>;
+ return <section className="ex-topic-chips" aria-label="Chọn theo chủ đề"><h3>Hoặc chọn theo chủ đề</h3><div>{topicChips().map(topic=><button key={topic.name} type="button" onClick={()=>onPick(topic.name)}><img src={topic.art} alt="" width={32} height={32} loading="lazy"/>{topic.name}</button>)}</div></section>;
 }

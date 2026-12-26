@@ -1,6 +1,8 @@
 import { EXPLORE_EDITORIAL, EXPLORE_PODCASTS, EXPLORE_VIDEOS } from '../content/explore-catalog.ts';
-import { FINDS } from '../content/explore-finds.ts';
+import { FINDS, TOPIC_ROOMS } from '../content/explore-finds.ts';
 import { formOf } from './explore-finds.ts';
+import { inSeason } from './explore-season.ts';
+import { dayKey } from './habits.ts';
 
 export type BagKind = 'read' | 'watch' | 'listen';
 /** Một món trong túi: bài viết, video hoặc podcast có thật trong Khám phá. */
@@ -13,8 +15,12 @@ const listens: BagItem[] = EXPLORE_PODCASTS.map(item => ({ id: item.id, kind: 'l
 const byTurns = (items: readonly BagItem[]) => { const topics = [...new Set(items.map(item => item.topic))], seen = new Map<string, number>(); return items.map(item => { const turn = seen.get(item.topic) || 0; seen.set(item.topic, turn + 1); return { item, at: turn * topics.length + topics.indexOf(item.topic) }; }).sort((a, b) => a.at - b.at).map(({ item }) => item); };
 /** Trải đều bài viết, video và podcast, để hai lần xé liền nhau hiếm khi ra cùng một loại. */
 export const BAG_ITEMS: readonly BagItem[] = [byTurns(reads), watches, listens].flatMap(list => list.map((item, index) => ({ item, at: (index + .5) / list.length }))).sort((a, b) => a.at - b.at).map(({ item }) => item);
-export const bagsOf = (kind: BagKind) => BAG_ITEMS.filter(item => item.kind === kind);
+/** Các món đang bày vào ngày `today`: hết mùa thì món của túi Tết không ra nữa, ai đã lưu vẫn mở được. */
+export const bagsOn = (today = dayKey(new Date())) => BAG_ITEMS.filter(item => inSeason(item.topic, today));
+export const bagsOf = (kind: BagKind, items: readonly BagItem[] = BAG_ITEMS) => items.filter(item => item.kind === kind);
 export const bagsAbout = (topic: string) => BAG_ITEMS.filter(item => item.topic === topic);
+/** Món của túi khác cũng hợp với túi này (TOPIC_ROOMS, mục also). */
+export const bagsNear = (topic: string) => (TOPIC_ROOMS[topic]?.also || []).flatMap(id => BAG_ITEMS.find(item => item.id === id) ?? []);
 
 /** Các màu của túi Hôm nay, cũng là tên ảnh trong public/explore-bags/. Ảnh nào cũng cùng dáng, khít nhau từng điểm, nên đường xé và miệng túi dùng chung số đo. */
 export const BAG_LOOKS = ['today', 'today-yellow', 'today-blue', 'today-pink', 'today-green', 'today-sky', 'today-violet', 'today-lime'] as const;

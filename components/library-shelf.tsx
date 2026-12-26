@@ -6,6 +6,8 @@ import { dayKey } from '../lib/habits';
 import { LIBRARY, LIBRARY_REVIEWED, LIBRARY_TOPICS, SEASON_INFO, libraryArticle, type LibraryArticle, type LibraryTopic } from '../content/library-articles';
 import { aliasRecordDeletes, articlePoints, articleStates, currentSeason, filterLibrary, libraryProgress, nextArticle, seasonPicks, toggleRead, toggleSaved } from '../lib/library';
 import { guideScrollMargin } from '../lib/incident-guide-presentation';
+import { ShareButton } from './explore-share';
+import { articleShare } from '../lib/explore-share';
 
 function ArticleRow({ a, read, saved, onOpen }: { a: LibraryArticle; read: boolean; saved: boolean; onOpen: (id: string) => void }) {
   return <li><button type="button" className="lib-row" data-read={read || undefined} onClick={() => onOpen(a.id)} aria-label={`Đọc bài: ${a.title}`}>
@@ -88,6 +90,7 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen:
       <div className="lr-meta">
         <span className="lr-time"><Clock size={15} aria-hidden="true" />Đọc khoảng {open.minutes} phút</span>
         <span className="lr-icons">
+          <ShareButton className="lr-icon" size={17} spec={() => articleShare(open)} />
           <button type="button" className="lr-icon" aria-pressed={!!st?.saved} aria-label={st?.saved ? 'Bỏ lưu bài này' : 'Lưu đọc sau'} title={st?.saved ? 'Đã lưu' : 'Lưu đọc sau'} onClick={() => run(open.id, toggleSaved(states, open.id), st?.saved ? 'Đã bỏ lưu.' : 'Đã lưu để đọc sau.')}>{st?.saved ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}</button>
           <button type="button" className="lr-icon" aria-pressed={!!st?.readOn} aria-label={st?.readOn ? 'Bỏ đánh dấu đã đọc' : 'Đánh dấu đã đọc'} title={st?.readOn ? 'Đã đọc' : 'Đánh dấu đã đọc'} onClick={() => run(open.id, toggleRead(states, open.id, today), st?.readOn ? 'Đã bỏ đánh dấu đã đọc.' : 'Đã đánh dấu đã đọc.')}><Check size={18} aria-hidden="true" /></button>
         </span>
@@ -149,6 +152,6 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen:
         </button>; })}
       </section>}
     </>}
-    <p className="life-caption">Bài đọc mang tính tham khảo chung. Con số pháp lý, giá cả đã rà lại cho năm 2026; khi cần quyết định lớn, hãy hỏi thêm người có chuyên môn.</p>
+    <p className="life-caption">Bài đọc mang tính tham khảo chung. Con số pháp lý, giá cả đã rà lại cho năm 2027; khi cần quyết định lớn, hãy hỏi thêm người có chuyên môn.</p>
   </section>;
 }

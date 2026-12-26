@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Ban, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleCheck, CircleHelp, CirclePlay, CodeXml, Copy, Download, FileText, Globe, HardDrive, HeartHandshake, History, House, Image as ImageIcon, Info, LayoutGrid, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, MonitorSmartphone, Moon, PencilLine, Plus, ScrollText, Search, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Sun, SunMoon, Trash2, UserRound, Users, UserX, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
+import { Accessibility, AppWindow, ArrowDownToLine, ArrowUpRight, Ban, Bell, BellRing, Bird, BookOpen, Bookmark, Check, ChevronRight, CircleCheck, CircleHelp, CirclePlay, CodeXml, Compass, Copy, Download, FileText, Globe, HardDrive, HeartHandshake, History, House, Image as ImageIcon, Info, LayoutGrid, ListChecks, LockKeyhole, Mail, MessageSquare, Mic, MonitorSmartphone, Moon, PencilLine, Plus, ScrollText, Search, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Sun, SunMoon, Trash2, UserRound, Users, UserX, Volume2, WifiOff, X, type LucideIcon } from "lucide-react";
 import { appStorage,subscribeAppStorage } from "../lib/app-storage";
 import {SavedWorkspace} from './saved-workspace';
 import type {CollectionSource} from '../lib/collections';
@@ -155,7 +155,7 @@ const LICENSES = [
   { name: "Motionary", file: "/licenses/motionary.txt", use: "Chuyển động, widget và thẻ kiểu iOS", owner: "© 2026 Feiyu (Alan) Chang" },
   { name: "ScreenBench", file: "/licenses/screenbench.txt", use: "Hệ thiết kế Bento cho Ví, Thói quen và các sổ", owner: "© 2026 ScreenBench" },
 ];
-const PRIVACY_ICONS: Record<string, LucideIcon> = { identity: UserRound, profile: Users, tools: ListChecks, wellbeing: HeartHandshake, safety: ShieldAlert, collections: Bookmark, assistant: Bird, voice: Mic, music: Smartphone, media: CirclePlay, network: Globe };
+const PRIVACY_ICONS: Record<string, LucideIcon> = { identity: UserRound, profile: Users, tools: ListChecks, wellbeing: HeartHandshake, safety: ShieldAlert, collections: Bookmark, assistant: Bird, voice: Mic, music: Smartphone, explore: Compass, media: CirclePlay, network: Globe };
 const PRIVACY_SOURCES = [
   ["Firebase / Google", "https://firebase.google.com/support/privacy"], ["Cloudflare", "https://www.cloudflare.com/privacypolicy/"],
   ["OpenAI, khi bạn chọn dùng phân tích AI", "https://openai.com/policies/privacy-policy/"], ["Open-Meteo, thời tiết", "https://open-meteo.com/en/terms"],

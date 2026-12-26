@@ -1,7 +1,9 @@
 // Khám phá · Các phép tính nhỏ trong túi chủ đề. Tính ngay trên máy, không lưu và không gửi đi đâu.
 // Giá điện, thuế và bảo hiểm lấy từ đúng nơi Ví đang dùng (home-more.ts, money-long.ts) để hai chỗ luôn ra cùng một số.
 import {EVN_TIERS,vatFor} from './home-more.ts';
-import {incomeTax,INSURANCE_RATE} from './money-long.ts';
+import {incomeTax,INSURANCE_CAP} from './money-long.ts';
+import {addDays,weekdayOf} from './money-insights.ts';
+import {MIN_HOURLY,WAGE_ZONES} from './min-wage.ts';
 
 export type CalcField=
  |{key:string;label:string;kind:'money'|'number';/** Các mốc trên thanh kéo; gõ thẳng thì nhận mọi số từ 0 tới mốc cuối. */stops:readonly number[];start:number;unit?:string}
@@ -11,7 +13,7 @@ export type CalcField=
 export type CalcValues=Record<string,number>;
 export type CalcRow={name:string;value:string;/** Phần tô của thanh, từ 0 tới 1. */part?:number;/** Dòng đáng nhìn nhất. */own?:boolean};
 export type CalcAnswer={lead:string;big:string;say:string;rows?:readonly CalcRow[];/** Thanh có mốc: đang ở đâu so với các mốc. */scale?:{at:number;marks:readonly (readonly [number,string])[]};care?:boolean};
-export type Calc={fields:readonly CalcField[];run:(values:CalcValues,today:string)=>CalcAnswer;note?:(today:string)=>string};
+export type Calc={fields:readonly CalcField[];run:(values:CalcValues,today:string)=>CalcAnswer;note?:(today:string,values:CalcValues)=>string};
 
 const WEEKS=52/12,dot=(value:number)=>Math.round(value).toLocaleString('vi-VN'),near=(value:number,unit:number)=>Math.round(value/unit)*unit;
 const one=(value:number)=>(Math.round(value*10)/10).toLocaleString('vi-VN');
@@ -43,6 +45,19 @@ export function splitRent(rent:number,areas:readonly number[]){
  const sum=areas.reduce((total,area)=>total+area,0),shares=areas.map(area=>near(rent/2/areas.length+rent/2*area/sum,1000));
  shares[shares.length-1]+=rent-shares.reduce((total,share)=>total+share,0);return shares;
 }
+
+/** Mức lương giờ thấp nhất đang áp dụng vào ngày `today` (lib/min-wage.ts). */
+const wageNow=(today:string)=>MIN_HOURLY.findLast(table=>table.from<=today)||MIN_HOURLY[0];
+const viDay=(day:string)=>`${Number(day.slice(8))}/${Number(day.slice(5,7))}/${day.slice(0,4)}`;
+/** Ngày sau `count` ngày làm việc, bỏ thứ Bảy và Chủ nhật. */
+const afterWork=(day:string,count:number)=>{let at=day;for(let left=count;left>0;){at=addDays(at,1);if(weekdayOf(at)<5)left--;}return at;};
+/** Đồ ăn Tết: để ngoài bếp, ngăn mát, ngăn đá thì nên ăn trong bao lâu. */
+const TET_FOOD:readonly (readonly (readonly [big:string,say:string,care:boolean])[])[]=[
+ [['3 ngày','Treo chỗ khô, thoáng, khi trời còn mát. Trời nóng hoặc nồm thì cất tủ lạnh từ ngày đầu.',false],['10 ngày','Để nguyên lá, cắt tới đâu ăn tới đó. Ăn thì hấp hoặc rán lại cho nóng tới giữa bánh.',false],['20 ngày','Rã trong ngăn mát một đêm, rồi luộc hoặc hấp lại cho bánh dẻo.',false]],
+ [['2 ngày','Chỉ khi trời dưới 25°C. Nóng hơn thì mang về là cho vào ngăn mát.',true],['4 đến 6 ngày','Thái khoanh vừa một bữa, bọc kín từng khoanh.',false],['10 ngày','Ăn được, nhưng bở và kém thơm hơn.',false]],
+ [['2 giờ','Dọn mâm xong là cất. Trời trên 32°C thì chỉ còn 1 giờ.',true],['3 đến 4 ngày','Chia hộp nhỏ, mỗi bữa hâm đúng một hộp.',false],['2 tháng','Ghi ngày lên nắp hộp trước khi cất.',false]],
+ [['2 giờ','Ra khỏi tủ là chảy, và đã chảy thì mau hỏng.',true],['3 đến 4 ngày','Đổ hộp nhỏ vừa một bữa, đậy kín.',false],['Không hợp','Đông đá rồi rã ra sẽ chảy nước, mất độ sánh.',true]],
+];
 
 export const CALCS={
  cook:{
@@ -81,10 +96,10 @@ export const CALCS={
   note:()=>'Ví dụ với mức tối thiểu 5% dư nợ, không dưới 100.000đ. Số thật nằm trên sao kê của bạn.',
  },
  salary:{
-  fields:[{key:'gross',label:'Lương gross',kind:'money',stops:[5_000_000,6_000_000,7_000_000,8_000_000,9_000_000,10_000_000,12_000_000,15_000_000,18_000_000,20_000_000,25_000_000,30_000_000,35_000_000,40_000_000,45_000_000],start:20_000_000},{key:'kids',label:'Người phụ thuộc đã đăng ký',kind:'count',min:0,max:6,step:1,start:0,unit:'người'}],
-  run:({gross,kids})=>{const insurance=Math.round(gross*INSURANCE_RATE/100),tax=incomeTax({gross,dependents:kids,insurance}),top=Math.max(gross,1);
-   return {lead:'Về tay mỗi tháng khoảng',big:dong(near(tax.net,1000)),say:tax.tax?`Phần phải tính thuế chỉ là ${shortDong(tax.taxable)}, sau khi trừ bảo hiểm và giảm trừ.`:'Chưa tới mức phải đóng thuế thu nhập cá nhân.',rows:[{name:'Về tay',value:dong(tax.net),part:tax.net/top,own:true},{name:'Bảo hiểm 10,5%',value:dong(insurance),part:insurance/top},{name:'Thuế thu nhập',value:dong(tax.tax),part:tax.tax/top}]};},
-  note:()=>'Tính khi bảo hiểm đóng trên cả mức lương gross, tới 45 triệu. Mức giảm trừ áp dụng từ 2026.',
+  fields:[{key:'gross',label:'Lương gross',kind:'money',stops:[5_000_000,6_000_000,7_000_000,8_000_000,9_000_000,10_000_000,12_000_000,15_000_000,18_000_000,20_000_000,25_000_000,30_000_000,35_000_000,40_000_000,45_000_000,50_000_000,60_000_000,80_000_000,100_000_000],start:20_000_000},{key:'kids',label:'Người phụ thuộc đã đăng ký',kind:'count',min:0,max:6,step:1,start:0,unit:'người'}],
+  run:({gross,kids})=>{const insurance=Math.round((Math.min(gross,INSURANCE_CAP)*9.5+gross)/100),tax=incomeTax({gross,dependents:kids,insurance}),top=Math.max(gross,1);
+   return {lead:'Về tay mỗi tháng khoảng',big:dong(near(tax.net,1000)),say:tax.tax?`Phần phải tính thuế chỉ là ${shortDong(tax.taxable)}, sau khi trừ bảo hiểm và giảm trừ.`:'Chưa tới mức phải đóng thuế thu nhập cá nhân.',rows:[{name:'Về tay',value:dong(tax.net),part:tax.net/top,own:true},{name:'Bảo hiểm',value:dong(insurance),part:insurance/top},{name:'Thuế thu nhập',value:dong(tax.tax),part:tax.tax/top}]};},
+  note:()=>'Tính khi bảo hiểm đóng trên cả lương gross: 10,5%, phần xã hội và y tế chỉ tính tới 50,6 triệu. Thuế và giảm trừ giữ nguyên cho năm 2027.',
  },
  split:{
   fields:[{key:'rent',label:'Tiền nhà mỗi tháng',kind:'money',stops:[2_000_000,3_000_000,4_000_000,5_000_000,6_000_000,7_000_000,8_000_000,9_000_000,10_000_000,12_000_000,15_000_000,20_000_000],start:6_000_000},{key:'rooms',label:'Mấy phòng ngủ?',kind:'pick',options:[[2,'2 phòng'],[3,'3 phòng']],start:2},{key:'a',label:'Phòng thứ nhất',kind:'count',min:4,max:60,step:1,start:16,unit:'m²'},{key:'b',label:'Phòng thứ hai',kind:'count',min:4,max:60,step:1,start:10,unit:'m²'},{key:'c',label:'Phòng thứ ba',kind:'count',min:4,max:60,step:1,start:9,unit:'m²',when:values=>values.rooms===3}],
@@ -103,6 +118,53 @@ export const CALCS={
   fields:[{key:'rent',label:'Tiền thuê một tháng',kind:'money',stops:[1_000_000,1_500_000,2_000_000,2_500_000,3_000_000,3_500_000,4_000_000,5_000_000,6_000_000,7_000_000,8_000_000,10_000_000],start:3_500_000},{key:'deposit',label:'Đặt cọc',kind:'pick',options:[[1,'1 tháng'],[2,'2 tháng'],[3,'3 tháng']],start:1},{key:'stuff',label:'Sắm đồ lúc đầu',kind:'money',stops:[0,1_000_000,2_000_000,3_000_000,4_000_000,5_000_000,7_000_000,10_000_000,15_000_000],start:3_000_000},{key:'move',label:'Thuê xe chuyển đồ',kind:'money',stops:[0,200_000,300_000,500_000,700_000,1_000_000,1_500_000,2_000_000],start:500_000},{key:'live',label:'Ăn uống, đi lại một tháng',kind:'money',stops:[1_500_000,2_000_000,3_000_000,4_000_000,5_000_000,6_000_000,8_000_000,10_000_000],start:4_000_000},{key:'buffer',label:'Để dành phòng hờ',kind:'pick',options:[[1,'1 tháng'],[2,'2 tháng'],[3,'3 tháng']],start:1}],
   run:({rent,deposit,stuff,move,live,buffer})=>{const parts=[['Tháng đầu',rent],['Tiền cọc',rent*deposit],['Sắm đồ',stuff],['Chuyển đồ',move],[`Phòng hờ ${buffer} tháng`,(rent+live)*buffer]] as const,total=parts.reduce((sum,[,value])=>sum+value,0),top=Math.max(...parts.map(([,value])=>value),1);
    return {lead:'Nên có sẵn khoảng',big:dong(total),say:`Riêng ngày ký hợp đồng đã cần ${shortDong(rent*(1+deposit))}.`,rows:parts.map(([name,value])=>({name,value:dong(value),part:value/top,own:value===top}))};},
+ },
+ // ---------------------------------------------------------------- Tết
+ lixi:{
+  fields:[{key:'kids',label:'Mấy bé trong nhà',kind:'number',stops:[0,1,2,3,4,5,6,7,8,9,10,12,15,18,20,25,30,40],start:8,unit:'bé'},{key:'each',label:'Mỗi bé',kind:'money',stops:[10_000,20_000,50_000,100_000,200_000,500_000],start:50_000},{key:'elders',label:'Ông bà, ba mẹ',kind:'money',stops:[0,200_000,500_000,1_000_000,1_500_000,2_000_000,3_000_000,5_000_000,10_000_000],start:1_500_000},{key:'income',label:'Tiền về tay mỗi tháng',kind:'money',stops:[2_000_000,3_000_000,4_000_000,5_000_000,6_000_000,7_000_000,8_000_000,9_000_000,10_000_000,12_000_000,15_000_000,18_000_000,20_000_000,25_000_000,30_000_000,40_000_000,50_000_000],start:9_000_000}],
+  run:({kids,each,elders,income})=>{const young=kids*each,total=young+elders,part=income?Math.round(total/income*100):0,top=Math.max(young,elders,1);
+   return {lead:'Năm nay bạn lì xì',big:dong(total),say:!income?'Nhập số tiền về tay để so với lương.':`Bằng ${part}% một tháng lương. ${part>30?'Hơi nặng, giảm mức mỗi bé trước, lời chúc vẫn đủ.':part>15?'Vừa sức, nhớ chừa phần vé xe và sắm Tết.':'Nhẹ nhàng, cứ vậy mà gói.'}`,rows:[{name:`${dot(kids)} bé`,value:dong(young),part:young/top},{name:'Ông bà, ba mẹ',value:dong(elders),part:elders/top}],care:part>30};},
+ },
+ tetbonus:{
+  fields:[{key:'have',label:'Lương và thưởng đang có',kind:'money',stops:[2_000_000,3_000_000,5_000_000,7_000_000,9_000_000,10_000_000,12_000_000,15_000_000,18_000_000,20_000_000,25_000_000,30_000_000,40_000_000,50_000_000,70_000_000,100_000_000],start:18_000_000},{key:'go',label:'Vé xe, quà, lì xì, sắm Tết',kind:'money',stops:[0,1_000_000,2_000_000,3_000_000,4_000_000,5_000_000,6_000_000,7_000_000,8_000_000,10_000_000,12_000_000,15_000_000,20_000_000,30_000_000],start:7_000_000},{key:'bills',label:'Tiền nhà, hoá đơn tháng tới',kind:'money',stops:[0,1_000_000,2_000_000,3_000_000,4_000_000,5_000_000,6_000_000,8_000_000,10_000_000,15_000_000],start:4_000_000},{key:'days',label:'Mấy ngày nữa có lương lại',kind:'number',stops:[7,10,14,20,25,30,35,40,45,50,60,70],start:40,unit:'ngày'},{key:'keep',label:'Để dành ngay phần này',kind:'pick',options:[[0,'Không'],[10,'10%'],[20,'20%'],[30,'30%']],start:10}],
+  run:({have,go,bills,days,keep})=>{const save=have*keep/100,left=have-go-bills-save,daily=near(left/Math.max(1,days),1000),top=Math.max(go,bills,save,Math.abs(left),1),rows=[{name:'Vé xe, quà, sắm Tết',value:dong(go),part:go/top},{name:'Nhà và hoá đơn',value:dong(bills),part:bills/top},{name:'Để dành',value:dong(save),part:save/top},{name:left<0?'Còn thiếu':'Ăn tiêu hằng ngày',value:dong(Math.abs(left)),part:Math.abs(left)/top,own:true}];
+   return left<=0?{lead:'Đang thiếu',big:dong(-left),say:'Bớt phần sắm sửa, hoặc phần để dành, trước. Tiền nhà thì giữ nguyên.',rows,care:true}:{lead:'Mỗi ngày được tiêu',big:dong(daily),say:daily<100_000?'Hơi sát. Bớt một món sắm Tết là dễ thở ngay.':`Đủ đi hết ${dot(days)} ngày, tính cả mấy ngày mùng.`,rows,care:daily<100_000};},
+ },
+ tetfood:{
+  fields:[{key:'dish',label:'Món gì?',kind:'pick',options:[[0,'Bánh chưng, bánh tét'],[1,'Giò, chả'],[2,'Thịt kho, canh'],[3,'Thịt đông']],start:0},{key:'place',label:'Để ở đâu?',kind:'pick',options:[[0,'Ngoài bếp'],[1,'Ngăn mát'],[2,'Ngăn đá']],start:0}],
+  run:({dish,place})=>{const [big,say,care]=TET_FOOD[dish][place];return {lead:big==='Không hợp'?'Món này với ngăn đá':'Nên ăn trong',big,say,care};},
+  note:()=>'Mỗi nơi ghi một khác, app chọn con số dè dặt. Có mùi lạ, nhớt hay lên mốc thì bỏ, chưa hết ngày cũng bỏ.',
+ },
+ // ---------------------------------------------------------------- Đi làm
+ shift:{
+  fields:[{key:'rate',label:'Lương một giờ',kind:'money',stops:[15_000,18_000,20_000,22_000,23_000,24_000,25_000,26_000,27_000,28_000,30_000,32_000,35_000,40_000,50_000,60_000,80_000,100_000],start:25_000},{key:'hours',label:'Ca này mấy giờ',kind:'count',min:1,max:12,step:1,start:5,unit:'giờ'},{key:'late',label:'Trong đó sau 22 giờ',kind:'count',min:0,max:8,step:1,start:0,unit:'giờ'},{key:'day',label:'Làm vào',kind:'pick',options:[[0,'Ngày thường'],[1,'Lễ, Tết']],start:0},{key:'zone',label:'Nơi làm thuộc vùng nào?',kind:'pick',options:WAGE_ZONES.map((zone,index)=>[index,'Vùng '+zone] as const),start:0}],
+  run:({rate,hours,late,day,zone},today)=>{const least=wageNow(today).hourly[zone],night=Math.min(late,hours),times=hours*(day?3:1)+night*(day?.9:.3),pay=near(rate*times,100),floor=near(least*times,100),top=Math.max(pay,floor,1),place='Vùng '+WAGE_ZONES[zone],
+    rows=[{name:'Theo lương của bạn',value:dong(pay),part:pay/top,own:pay>=floor},{name:'Thấp nhất theo luật',value:dong(floor),part:floor/top,own:pay<floor}];
+   return pay<floor?{lead:'Ca này trả thiếu ít nhất',big:dong(floor-pay),say:`Một giờ ở ${place} không được dưới ${dong(least)}.`,rows,care:true}:{lead:'Ca này bạn được',big:dong(pay),say:night||day?`Đã nhân ${day?'ba cho ngày lễ':'phần làm đêm'}${night&&day?', cộng phần làm đêm':''}.`:rate===least?`Vừa đúng mức thấp nhất của ${place}.`:`Cao hơn mức thấp nhất của ${place} ${dong(rate-least)} mỗi giờ.`,rows};},
+  note:(today,{zone})=>{const at=wageNow(today),next=MIN_HOURLY[MIN_HOURLY.indexOf(at)+1];return `Mức thấp nhất ở Vùng ${WAGE_ZONES[zone]}${next?'':` từ ${viDay(at.from)}`}: ${dong(at.hourly[zone])} một giờ${next?`. Từ ${viDay(next.from)} là ${dong(next.hourly[zone])}`:''}. Dành cho người làm theo hợp đồng lao động.`;},
+ },
+ trial:{
+  fields:[{key:'pay',label:'Lương chính thức mỗi tháng',kind:'money',stops:[4_000_000,5_000_000,6_000_000,7_000_000,8_000_000,9_000_000,10_000_000,12_000_000,15_000_000,18_000_000,20_000_000,25_000_000,30_000_000,40_000_000,50_000_000],start:10_000_000},{key:'job',label:'Việc này cần',kind:'pick',options:[[60,'Cao đẳng, đại học'],[30,'Trung cấp, tay nghề'],[6,'Không cần bằng'],[180,'Quản lý doanh nghiệp']],start:60}],
+  run:({pay,job})=>{const least=near(pay*.85,1000);return {lead:'Lương thử việc ít nhất',big:dong(least),say:job===6?'Thử tối đa 6 ngày làm việc, và chỉ một lần.':`Thử tối đa ${job} ngày, và chỉ một lần.`,rows:[{name:'Chính thức',value:dong(pay),part:1},{name:'Thử việc, từ 85%',value:dong(least),part:.85,own:true}]};},
+ },
+ overtime:{
+  fields:[{key:'pay',label:'Lương tháng',kind:'money',stops:[4_000_000,5_000_000,6_000_000,7_000_000,8_000_000,9_000_000,10_000_000,12_000_000,15_000_000,18_000_000,20_000_000,25_000_000,30_000_000,40_000_000],start:10_000_000},{key:'hours',label:'Làm thêm',kind:'count',min:1,max:12,step:1,start:3,unit:'giờ'},{key:'late',label:'Trong đó sau 22 giờ',kind:'count',min:0,max:8,step:1,start:0,unit:'giờ'},{key:'day',label:'Làm vào',kind:'pick',options:[[0,'Ngày thường'],[1,'Ngày nghỉ tuần'],[2,'Lễ, Tết']],start:0}],
+  run:({pay,hours,late,day})=>{const hourly=pay/208,night=Math.min(late,hours),early=hours-night,times=[1.5,2,3][day],after=times+.3+.2*(day?times:early?1.5:1),flat=hourly*hours,owed=near(hourly*(early*times+night*after),1000),top=Math.max(owed,1);
+   return {lead:'Được trả ít nhất',big:dong(owed),say:`Một giờ thường của bạn là ${dong(near(hourly,100))}${night?`, một giờ sau 22 giờ nhân ${one(after)}`:''}.`,rows:[{name:'Nếu tính như giờ thường',value:dong(near(flat,1000)),part:Math.min(1,flat/top)},{name:'Đúng luật',value:dong(owed),part:1,own:true}]};},
+  note:()=>'Chia lương cho 26 ngày, mỗi ngày 8 giờ. Công ty tính 22 ngày thì số được trả còn cao hơn.',
+ },
+ quit:{
+  fields:[{key:'kind',label:'Bạn đang ký loại nào?',kind:'pick',options:[[45,'Không thời hạn'],[30,'Từ 1 tới 3 năm'],[3,'Dưới 1 năm'],[0,'Đang thử việc']],start:30},{key:'wait',label:'Báo nghỉ sau hôm nay',kind:'count',min:0,max:60,step:1,start:0,unit:'ngày'}],
+  run:({kind,wait},today)=>{const tell=addDays(today,wait),end=kind===3?afterWork(tell,3):addDays(tell,kind);
+   return {lead:'Sớm nhất, bạn nghỉ được từ',big:viDay(end),say:kind===0?'Đang thử việc thì nghỉ được ngay, không cần báo trước.':kind===3?'Đủ 3 ngày làm việc kể từ hôm báo.':`Đủ ${kind} ngày kể từ hôm báo.`,rows:[{name:'Báo nghỉ',value:viDay(tell)},{name:'Nghỉ được từ',value:viDay(end),own:true},{name:'Nhận đủ tiền, giấy tờ',value:'trong 14 ngày làm việc'}]};},
+  note:()=>'Vài nghề có luật riêng, như phi công, quản lý doanh nghiệp, phải báo sớm hơn. Hợp đồng ghi dài hơn luật thì hỏi lại trước khi ký.',
+ },
+ // ---------------------------------------------------------------- Sức khoẻ
+ caffeine:{
+  fields:[{key:'coffee',label:'Cà phê',kind:'count',min:0,max:8,step:1,start:2,unit:'ly'},{key:'tea',label:'Trà, trà sữa',kind:'count',min:0,max:8,step:1,start:1,unit:'ly'},{key:'energy',label:'Nước tăng lực',kind:'count',min:0,max:6,step:1,start:0,unit:'lon'},{key:'cola',label:'Nước ngọt có cola',kind:'count',min:0,max:6,step:1,start:0,unit:'lon'},{key:'top',label:'Bạn là',kind:'pick',options:[[400,'Người lớn'],[200,'Đang mang thai'],[150,'Dưới 18 tuổi']],start:400}],
+  run:({coffee,tea,energy,cola,top})=>{const total=coffee*90+tea*50+energy*80+cola*40,left=top-total;
+   return {lead:'Hôm nay khoảng',big:`${dot(total)} mg`,say:left<0?`Vượt mốc ${top} mg. Dừng ở đây, chuyển qua nước lọc.`:left<40?'Vừa chạm mốc. Từ giờ uống nước lọc thôi.':left<90?'Sắp chạm mốc. Thêm một ly trà nữa là hết phần.':total?`Còn cách mốc ${top} mg là ${left} mg.`:`Chưa có gì. Mốc một ngày của bạn là ${top} mg.`,scale:{at:total,marks:[[top/2,`${top/2} mg`],[top,`${top} mg`]]},care:left<0};},
+  note:(_,{top})=>top===150?'Mốc dưới 18 tuổi là 3 mg cho mỗi kg, ở đây tính cho 50 kg. Số trong mỗi ly là ước chừng theo EFSA.':'Số trong mỗi ly là ước chừng theo EFSA. Cà phê phin pha robusta thường đậm hơn nhiều.',
  },
 } satisfies Record<string,Calc>;
 export type CalcId=keyof typeof CALCS;

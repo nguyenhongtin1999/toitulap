@@ -3,13 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync,statSync} from 'node:fs';
 import postcss from 'postcss';
-import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsAbout,bagsOf,nextBagLook} from '../lib/explore-bags.ts';
+import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsAbout,bagsOf,bagsOn,nextBagLook} from '../lib/explore-bags.ts';
 import {EXPLORE_TOPICS} from '../lib/explore-topics.ts';
 import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog.ts';
 
 const at=path=>new URL('../'+path,import.meta.url),read=path=>readFileSync(at(path),'utf8'),css=read('app/explore-bags.css'),rules=[];
 postcss.parse(css).walkRules(rule=>{if(rule.parent.type!=='atrule'||!/keyframes/.test(rule.parent.name))rules.push(rule);});
-const ROOMS=['read','watch','listen','play','story','saved'],TOPICS=EXPLORE_TOPICS.map(topic=>topic.tone);
+const ROOMS=['read','watch','listen','play','story','saved','shelf'],BAGS=ROOMS.filter(room=>room!=='shelf'),TOPICS=EXPLORE_TOPICS.map(topic=>topic.tone);
 
 test('món trong túi là đủ bài viết, video, podcast đang có, xếp xen kẽ',()=>{
  assert.deepEqual(BAG_ITEMS.map(item=>item.id).sort(),[...EXPLORE_EDITORIAL,...EXPLORE_VIDEOS,...EXPLORE_PODCASTS].map(item=>item.id).sort());
@@ -29,9 +29,14 @@ test('mỗi ngày bắt đầu từ một món khác, xé hết các món rồi 
  for(const length of [1,2,5,8,9]){const items=Array.from({length},(_,id)=>({id}));for(let shift=0;shift<12;shift++)assert.equal(new Set(items.map((_,turn)=>bagPick(day+shift,turn,items).id)).size,length);}
 });
 
+test('ngoài mùa Tết thì túi Hôm nay không ra món Tết, trong mùa thì có đủ',()=>{
+ const tet=bagsAbout('Tết').length;assert.ok(tet>=8);assert.equal(bagsOn('2027-01-10').length,BAG_ITEMS.length);assert.equal(bagsOn('2027-06-01').length,BAG_ITEMS.length-tet);assert.ok(bagsOn('2027-06-01').every(item=>item.topic!=='Tết'));
+ const page=read('components/home-explore.tsx');assert.match(page,/bagPick\(today,bag\.turn,stock\)/);assert.match(page,/<BagShelf bags=\{shelf\} season=\{tetBag\}\/>/);assert.match(page,/kept=BAG_ITEMS\.filter/,'món Tết đã lưu thì hết mùa vẫn còn trong Đã lưu');
+});
+
 test('túi nào cũng có hình, nhẹ, và phông tiêu đề nằm sẵn trong app kèm giấy phép',()=>{
  const weigh=names=>names.reduce((sum,name)=>{const file=at(`public/explore-bags/${name}.webp`);assert.ok(existsSync(file),name);return sum+statSync(file).size;},0);
- assert.ok(weigh([BAG_LOOKS[0],'today-shadow',...ROOMS])<200_000,'phần tải khi mở trang');assert.ok(weigh(TOPICS)<200_000);
+ assert.ok(weigh([BAG_LOOKS[0],'today-shadow',...BAGS])<200_000,'phần tải khi mở trang');for(const topic of TOPICS)assert.ok(weigh([topic])<27_000,topic);
  // Mỗi màu của túi Hôm nay chỉ tải khi sắp tới lượt; mọi ảnh cùng cỡ để đường xé và miệng túi khít nhau.
  for(const look of BAG_LOOKS){assert.ok(weigh([look])<45_000,look);const head=readFileSync(at(`public/explore-bags/${look}.webp`));assert.equal(head.toString('latin1',12,16),'VP8X',look);assert.deepEqual([head.readUIntLE(24,3)+1,head.readUIntLE(27,3)+1],[640,949],look);}
  const fonts=read('app/fonts.css');for(const file of ['dela-gothic-one-latin.woff2','dela-gothic-one-vietnamese.woff2']){assert.ok(fonts.includes('/fonts/'+file),file);assert.ok(existsSync(at('public/fonts/'+file)),file);}
@@ -84,12 +89,12 @@ test('kiểu dáng chỉ có tác dụng khi dùng bản Túi mù, nạp ngay sa
  }
  for(const [file,line] of [['app/layout.tsx','import "./home-explore.css";\nimport "./explore-bags.css";'],['web-pages/app-styles.ts','import "../app/home-explore.css";\nimport "../app/explore-bags.css";'],['mobile/app-styles.ts',"import '../app/home-explore.css';\nimport '../app/explore-bags.css';"]])assert.ok(read(file).includes(line),file);
  const page=read('components/home-explore.tsx'),workspace=read('components/explore-workspace.tsx');
- assert.match(page,/useExploreDesign\(\)==='tui-mu'/);assert.match(page,/\{bags\?<>/);assert.match(page,/<ExploreDoors reads=/,'bản Năm cánh cửa còn nguyên');assert.match(workspace,/data-design=\{design\} data-view=\{view\}/);
+ assert.match(page,/useExploreDesign\(\)==='tui-mu'/);assert.match(page,/\{bags\?<>/);assert.match(page,/<ExploreDoors reads=/,'bản Năm cánh cửa còn nguyên');assert.match(workspace,/data-design=\{design\} data-view=\{screen==='search'\?'feed':screen\}/);assert.match(workspace,/design==='tui-mu'&&<button className="ks-open"/,'nút tìm chỉ có ở bản Túi mù');
 });
 
 test('nút đủ to để bấm, chữ không quá nhỏ, chuyển động tắt được, xé được bằng vuốt, chạm và phím',()=>{
  for(const [,size] of css.matchAll(/font-size:([\d.]+)rem/g))assert.ok(Number(size)*16>=12.5,'chữ '+size+'rem');
- for(const name of ['.eb-back','.eb-topics button','.eb-social button']){const rule=rules.find(item=>item.selector===name);assert.ok(Number(/min-height:(\d+)px/.exec(rule.toString())[1])>=44,name);}
+ for(const name of ['.eb-back','.eb-topics button','.eb-social button','.eb-season']){const rule=rules.find(item=>item.selector===name);assert.ok(Number(/min-height:(\d+)px/.exec(rule.toString())[1])>=44,name);}
  assert.match(css,/html\[data-reduce-motion="true"\] :is\(\.eb,\.eb \*,\.eb-panel \*\) \{ animation:none!important; transition:none!important; \}/);
  assert.match(read('app/home-explore.css'),/@media\(prefers-reduced-motion:reduce\)\{\.home-explore \*,\.ex-panel \*\{animation:none!important/,'trang và bảng mới vẫn là .home-explore và .ex-panel');
  const bags=read('components/explore-bags.tsx');assert.match(bags,/<button ref=\{bag\} type="button" className="eb-bag"[^\n]*aria-label="Xé túi Hôm nay để nhận một món" onPointerDown/);assert.match(bags,/event\.detail===0/);assert.match(bags,/role="status"/);assert.match(css,/button\.eb-bag \{[^}]*touch-action:pan-y/);

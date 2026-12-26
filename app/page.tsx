@@ -67,6 +67,9 @@ import type {Incident,IncidentCategory,IncidentTab,IncidentTicket} from '../lib/
 import {MiniAppHeader} from "../components/mini-app-header";
 import {HEADER_TOOL_APPS,requestAppTool} from "../components/use-app-tool";
 import {quickFixesLoader} from "../lib/quick-fixes-loader";
+import {exploreSearchLoader} from "../lib/explore-search-loader";
+import {openAsked,openDone} from "../lib/open-link";
+import {dayKey} from "../lib/habits";
 import {moduleLoader} from "../lib/module-loader";
 import {LazySectionWaiting,useLazyModule} from "../components/lazy-section";
 import type {FixOpen} from "../content/quick-fixes";
@@ -1163,7 +1166,7 @@ const RELEASE_SEEN_KEY = "ttl-release-seen-v1";
 function HomePage() {
   const account = useAccount();
   const life = useLife();
-  const listedExploreGuides=useCmsExploreGuides().filter(cmsListed);
+  const exploreGuides=useCmsExploreGuides(),listedExploreGuides=useMemo(()=>exploreGuides.filter(cmsListed),[exploreGuides]);
   const music = useMusic();
   const [guideSelection, setGuideSelection] = useState<string | null>(null);
   const [taskLaunch,setTaskLaunch]=useState<{id:string;nonce:number}|null>(null);
@@ -1674,7 +1677,9 @@ function HomePage() {
       setCoachHistory(coachHistoryAtStart(restoreCoachHistory(appStorage.getItem(COACH_HISTORY_KEY),legacyCoachState,(appId:string)=>!!appById[appId as MiniAppId])) as CoachHistoryRecord);
       // Cài đặt riêng của máy này cho menu “…” của Trợ lý (không vào tài khoản).
       try{setCoachNoticePrefs(coachNoticeSettings(localStorage.getItem(COACH_NOTICE_KEY)));setCoachVoice(coachVoiceSettings(localStorage.getItem(COACH_VOICE_KEY)) as CoachVoiceSettings);setCoachNewsSeen(localStorage.getItem(COACH_NEWS_KEY)||"");}catch{/* Trình duyệt chặn bộ nhớ: dùng mặc định. */}
-      setOnboardingOpen(!onboardingSeen && window.location.pathname !== "/tai-khoan");
+      // Người bấm vào link của một món thì vào thẳng món đó; màn giới thiệu để dành cho lần mở app sau.
+      if (!onboardingSeen) onboardedHere.current = true;
+      setOnboardingOpen(!onboardingSeen && !openAsked() && window.location.pathname !== "/tai-khoan");
       setHydrated(true);
     });
   }, [setCoachHistory,setCoachNewsSeen,setCoachNoticePrefs,setCoachVoice]);
@@ -1895,7 +1900,11 @@ function HomePage() {
   // Dữ liệu Gỡ rối nhanh tải khi bắt đầu tìm; kết quả hiện ngay khi dữ liệu về.
   const spotlightFixData=useLazyModule(quickFixesLoader,hasSpotlightQuery,false).module;
   const spotlightFixes = hasSpotlightQuery && !spotlightIncidents.length && spotlightFixData ? spotlightFixData.findQuickFixes(searchQuery).slice(0,3) : [];
-  const spotlightResultCount = spotlightIncidents.length + visibleSpotlightApps.length + spotlightGuides.length + spotlightFixes.length;
+  // Bài, video, podcast và Thư viện trong Khám phá; các bài Cẩm nang đã có mục riêng ở trên.
+  const exploreSearch=useLazyModule(exploreSearchLoader,hasSpotlightQuery,false).module;
+  const exploreIndex=useMemo(()=>exploreSearch?exploreSearch.searchIndex(dayKey(new Date())):[],[exploreSearch]);
+  const spotlightExplore=useMemo(()=>exploreSearch&&hasSpotlightQuery?exploreSearch.searchExplore(exploreIndex,searchQuery):[],[exploreSearch,exploreIndex,hasSpotlightQuery,searchQuery]),spotlightExploreShown=spotlightExplore.slice(0,spotlightIncidents.length?2:4);
+  const spotlightResultCount = spotlightIncidents.length + visibleSpotlightApps.length + spotlightGuides.length + spotlightFixes.length + spotlightExplore.length;
   const filteredIncidents = incidentFilter === "Tất cả" ? incidents : incidents.filter((incident) => incident.category === incidentFilter);
   const filteredLibrary = libraryFilter === "Tất cả" ? libraryItems : libraryItems.filter((item) => item.category === libraryFilter);
   const incidentTicketRows=incidentTicketEntries(Object.keys(incidentTickets),incidentTickets);
@@ -2072,6 +2081,22 @@ function HomePage() {
     if (!laundryWardrobeExitGuard.current && !petExitGuard.current && ((id === "health" && !transportExitGuard.current && !moodExitGuard.current && !clothingExitGuard.current && !houseExitGuard.current) || (id === "transport" && !healthExitGuard.current && !moodExitGuard.current && !clothingExitGuard.current && !houseExitGuard.current) || (id === "mood" && !healthExitGuard.current && !transportExitGuard.current && !clothingExitGuard.current && !houseExitGuard.current) || (id === "clothing" && !healthExitGuard.current && !transportExitGuard.current && !moodExitGuard.current && !houseExitGuard.current) || (id === "homecare" && !healthExitGuard.current && !transportExitGuard.current && !moodExitGuard.current && !clothingExitGuard.current && !houseExitGuard.current))) enter(); else requestHealthExit(enter);
   };
 
+  /** Mở một món tìm thấy trong Khám phá: bài của Bảng tin mở thành bảng, bài của Thư viện mở thành trang. */
+  const openExploreFound = (entry:{id:string;kind:string}) => openMiniApp('explore',undefined,undefined,undefined,{explore:entry.kind==='read'?{articleId:entry.id}:{entryId:entry.id}});
+
+  // Mở món trong link /?mo=<tên> khi app đã sẵn sàng và không còn khoá màn hình.
+  const canOpenLink=hydrated&&clockReady&&!isLocked&&!screenLock.flow&&!account.accountScreen;
+  useEffect(()=>{
+    const name=canOpenLink?openAsked():null;if(!name)return;
+    let live=true;
+    void import('../lib/explore-links').then(({linkTarget})=>{
+      if(!live)return;openDone();const target=linkTarget(name);if(!target)return;
+      if(target.kind==='guide'){setGuideSelection(target.id);openMiniApp('explore');}
+      else openMiniApp('explore',undefined,undefined,undefined,{explore:target.kind==='entry'?{entryId:target.id}:{articleId:target.id}});
+    }).catch(()=>{});
+    return()=>{live=false;};
+  },[canOpenLink]);
+
   const openChecklist = (id?:string,runId?:string) => requestHealthExit(() => {
     commitActiveApp(null);
     setMenuOpen(false);
@@ -2098,8 +2123,8 @@ function HomePage() {
   const previousAppRoute = navigation.history.at(-1);
   const localAppBack = activeApp === 'tasks' && taskCanGoBack ? () => taskBack.current?.()
     : activeApp === 'profile' && profileCanGoBack ? () => profileBack.current?.()
-    : activeApp === 'explore' && exploreCanGoBack ? () => setGuideSelection(null)
     : activeApp === 'explore' && libraryCanGoBack ? () => libraryBack.current?.()
+    : activeApp === 'explore' && exploreCanGoBack ? () => setGuideSelection(null)
     : activeApp === 'meal' && mealView !== 'home' ? () => setMealView('home')
     : activeApp === 'money' && financeView !== 'home' ? () => setFinanceView('home')
     : activeApp === 'documents' && papersView !== 'home' ? () => setPapersView('home')
@@ -2110,8 +2135,8 @@ function HomePage() {
     : activeApp === 'homecare' && houseCanGoBack ? () => houseBack.current?.()
     : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
-  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack && !exploreCanGoBack);
-  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack && !exploreCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
+  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack);
+  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
   const handleAppBack = () => requestHealthExit(() => {
@@ -3087,7 +3112,7 @@ function HomePage() {
 
     if (id === "roommate") return <RoommateWorkspace topics={roommateTopics} agreements={roommateAgreements} onToggle={toggleRoommateAgreement} onDraft={draftRoommateMessage} onBills={()=>openMiniApp("money","bill")} onChores={()=>openMiniApp("homecare",undefined,undefined,undefined,{houseView:"chores"})} onExport={() => exportToolText("toi-tu-lap-quy-uoc-o-ghep.txt",checklistText("Quy ước ở ghép",roommateTopics.map(t=>t.title),roommateTopics.filter(t=>roommateAgreements.includes(t.id)).map(t=>t.title),"Bản ghi riêng theo lời bạn; chưa phải xác nhận của người ở cùng."))}/>;
 
-    if (id === "explore") return <ExploreWorkspace key={`explore:${account.session.account?.id||'guest'}`} launch={exploreLaunch} ready={hydrated&&clockReady} active={!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp} onOpen={target=>openMiniApp(target as MiniAppId)} selected={guideSelection} onSelect={setGuideSelection} onLibraryBack={registerLibraryBack} guideLibrary={<GuideLibrary selected={guideSelection} onSelect={setGuideSelection} onTasks={proposeTasks} onTool={(target,variant)=>{
+    if (id === "explore") return <ExploreWorkspace key={`explore:${account.session.account?.id||'guest'}`} launch={exploreLaunch} ready={hydrated&&clockReady} active={!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp} onOpen={target=>openMiniApp(target as MiniAppId)} selected={guideSelection} onSelect={setGuideSelection} guides={listedExploreGuides} onLibraryBack={registerLibraryBack} guideLibrary={<GuideLibrary selected={guideSelection} onSelect={setGuideSelection} onTasks={proposeTasks} onTool={(target,variant)=>{
       if(target==='moving')setMovingView(variant||'rooms');
       if(target==='money')setFinanceView(variant||'budget');
       if(appById[target as MiniAppId])openMiniApp(target as MiniAppId,target==='money'?variant||'budget':undefined,undefined,target==='homecare'?variant:undefined,target==='message'&&variant?{writing:{scenario:variant,source:'Mẫu bạn chọn từ Cẩm nang',...(variant==='decline'?{draft:'Mình không cho mượn khoản hoặc món đồ này được. Mong bạn tìm phương án khác.'}:{})}}:undefined);
@@ -3170,7 +3195,7 @@ function HomePage() {
       <div className="system-overlay spotlight-overlay" role="dialog" aria-modal="true" aria-label="Tìm kiếm">
         <div className="spotlight-wallpaper" aria-hidden="true" />
         <div className="spotlight-shell">
-          <form className="spotlight-search" onSubmit={(event) => { event.preventDefault(); if (spotlightIncidents[0]) openIncidentPlaybook(spotlightIncidents[0]); else if (spotlightGuides[0]) { setGuideSelection(spotlightGuides[0].id); openMiniApp("explore"); } else if (visibleSpotlightApps[0]) openMiniApp(visibleSpotlightApps[0].id); }}>
+          <form className="spotlight-search" onSubmit={(event) => { event.preventDefault(); if (spotlightIncidents[0]) openIncidentPlaybook(spotlightIncidents[0]); else if (spotlightGuides[0]) { setGuideSelection(spotlightGuides[0].id); openMiniApp("explore"); } else if (visibleSpotlightApps[0]) openMiniApp(visibleSpotlightApps[0].id); else if (spotlightExplore[0]) openExploreFound(spotlightExplore[0]); }}>
             <label className="spotlight-search-field">
               <span className="spotlight-search-icon" aria-hidden="true"><Search size={18} /></span>
               <input ref={spotlightInput} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Tìm việc hoặc tình huống" aria-label="Tìm kiếm trong Tôi Tự Lập" autoComplete="off" enterKeyHint="go" />
@@ -3203,11 +3228,12 @@ function HomePage() {
 
             {spotlightGuides.length>0&&<section className="spotlight-results"><div className="spotlight-section-label"><span>Hướng dẫn dùng ngay</span><em>{spotlightGuides.length} mục</em></div><div className="spotlight-result-card">{spotlightGuides.map(guide=><button key={guide.id} type="button" onClick={()=>{setGuideSelection(guide.id);openMiniApp("explore");}}><BookOpen size={21}/><div><strong>{guide.title}</strong><small>{guide.duration} · {guide.category}</small></div><ChevronRight size={17}/></button>)}</div></section>}
             {spotlightFixes.length>0&&<section className="spotlight-results spotlight-fixes" aria-label="Gỡ rối nhanh"><div className="spotlight-section-label"><span>Gỡ rối nhanh</span><em>{spotlightFixes.length} bài</em></div><div className="spotlight-result-card">{spotlightFixes.map(fix=><button key={fix.ref} type="button" onClick={()=>openMiniApp("fixes",undefined,undefined,undefined,{quickView:"fix:"+fix.ref})}><Wrench size={21}/><div><strong>{fix.title}</strong><small>{fix.steps.length} bước · {spotlightFixData?.fixGroupLabel(fix.group)}</small></div><ChevronRight size={17}/></button>)}</div></section>}
-            {(visibleSpotlightApps.length > 0 || spotlightIncidents.length === 0) && <section className="spotlight-results spotlight-app-results" aria-label="Kết quả ứng dụng và công cụ">
+            {(visibleSpotlightApps.length > 0 || spotlightIncidents.length === 0 && !spotlightExplore.length) && <section className="spotlight-results spotlight-app-results" aria-label="Kết quả ứng dụng và công cụ">
               <div className="spotlight-section-label"><span>{hasSpotlightQuery ? "Ứng dụng & công cụ" : "Gợi ý từ Cò Vàng"}</span>{visibleSpotlightApps.length > 0 && <em>{visibleSpotlightApps.length} mục</em>}</div>
               {visibleSpotlightApps.length > 0 && <div className="spotlight-result-card">{visibleSpotlightApps.map((app) => <button type="button" key={app.id} onClick={() => openMiniApp(app.id)}><AppGlyph app={app} size="small" /><div><strong>{app.title}</strong><small>{app.subtitle}</small></div><span className="spotlight-row-trailing"><span>Mở</span><ChevronRight size={17} /></span></button>)}</div>}
               {!spotlightIncidents.length && !visibleSpotlightApps.length && !spotlightGuides.length && <div className="empty-search"><span className="empty-search-icon"><Search size={24} /></span><strong>Chưa tìm thấy “{searchQuery.trim()}”</strong><span>Thử viết ngắn hơn hoặc chọn một tình huống gần nhất.</span><div className="empty-search-actions"><button type="button" onClick={() => setSearchQuery("Mất giấy tờ")}>Mất giấy tờ</button><button type="button" onClick={() => setSearchQuery("Tiền trọ")}>Tiền trọ</button><button type="button" onClick={() => setSearchQuery("Giặt đồ")}>Giặt đồ</button></div></div>}
             </section>}
+            {spotlightExploreShown.length>0&&<section className="spotlight-results spotlight-explore" aria-label="Kết quả trong Khám phá"><div className="spotlight-section-label"><span>Khám phá</span><em>{spotlightExplore.length} món</em></div><div className="spotlight-result-card">{spotlightExploreShown.map(entry=><button key={entry.id} type="button" onClick={()=>openExploreFound(entry)}><img src={entry.art} alt="" width={40} height={40} loading="lazy"/><div><strong>{entry.title}</strong><small>{entry.meta}</small></div><ChevronRight size={17}/></button>)}{spotlightExplore.length>spotlightExploreShown.length&&<button type="button" className="spotlight-explore-all" onClick={()=>openMiniApp("explore",undefined,undefined,undefined,{explore:{search:searchQuery.trim()}})}>Xem thêm trong Khám phá</button>}</div></section>}
           </div>
         </div>
       </div>

@@ -1,0 +1,103 @@
+/* Khám phá: Kệ của bạn (components/explore-shelf.tsx), ô tìm (components/explore-search.tsx) và thẻ chia sẻ (components/explore-share.tsx).
+   Nạp ngay sau explore-finds.css, dùng lại màu của túi: --eb-page, --eb-on, --eb-chip, --ex-ink. */
+:is(.ke,.ke-strip,.ke-came,.ks,.kt) :is(p,ul,h3,h4) { margin:0; padding:0; }
+/* Bạn chưa về: chỉ còn cái bóng, cùng một màu xám dù hình gốc màu gì. */
+.ke [data-away] img,.ke-peek>[data-away],.ke-front>[data-away] { filter:brightness(0) invert(11%) sepia(46%) saturate(2600%) hue-rotate(238deg); opacity:.14; }
+.iphone-shell[data-theme="dark"] :is(.ke [data-away] img,.ke-peek>[data-away],.ke-front>[data-away]) { filter:brightness(0) invert(1); opacity:.17; }
+
+/* Dải ở trang chính: bốn bạn trên ván, chữ bên dưới. */
+.ke-strip { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:0 12px; width:100%; min-width:0; padding:18px 16px 16px; border:0; border-radius:30px; background:var(--ex-paper); color:var(--ex-ink); text-align:left; transition:transform .16s; }
+.ke-strip:active { transform:scale(.985); }
+.iphone-shell button.ke-strip:focus-visible { outline:3px solid var(--ex-ink); outline-offset:3px; }
+.ke-peek { grid-column:1/-1; position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; gap:8px; margin-bottom:26px; padding:0 8px; }
+.ke-peek::after,.ke-row::before { content:""; position:absolute; left:0; right:0; height:13px; border-radius:999px; background:linear-gradient(#e2d6ff,#c9b6ff); box-shadow:0 8px 12px -5px #24124d33; }
+.ke-peek::after { bottom:-12px; }
+.iphone-shell[data-theme="dark"] .ke-peek::after,.iphone-shell[data-theme="dark"] .ke-row::before { background:linear-gradient(#6a55a8,#503c8c); box-shadow:0 8px 12px -5px #0008; }
+.ke-peek>img { position:relative; z-index:1; display:block; justify-self:center; width:100%; max-width:82px; height:auto; aspect-ratio:1; object-fit:contain; transform:translateY(var(--drop)); }
+.ke-words { min-width:0; }
+.ke-words>strong { display:block; font-size:1.0625rem; font-weight:770; line-height:1.24; letter-spacing:-.034em; }
+.ke-words>small { display:block; margin-top:4px; color:var(--ex-muted); font-size:.9375rem; font-weight:570; line-height:1.32; letter-spacing:-.015em; }
+
+/* Đầu trang: ba bạn mới về đứng thành cụm bên phải, thay cho chiếc túi. */
+.ke-front { position:absolute; right:12px; top:10px; width:168px; height:182px; }
+.ke-front>img { position:absolute; width:80px; height:80px; object-fit:contain; }
+.ke-front>img:nth-child(1) { right:14px; bottom:0; width:108px; height:108px; }
+.ke-front>img:nth-child(2) { left:0; top:6px; transform:rotate(-7deg); }
+.ke-front>img:nth-child(3) { right:0; top:0; transform:rotate(7deg); }
+
+/* Kệ: --side là cạnh của một ô, tính từ bề ngang tờ trắng, để tấm ván nằm đúng dưới chân các bạn. */
+.ke { --side:calc((100cqi - 60px)/4); display:grid; gap:20px; }
+.ke-bar { display:flex; align-items:center; gap:14px; }
+.ke-bar>span { flex:1; min-width:0; height:14px; overflow:hidden; border-radius:999px; background:var(--eb-chip); }
+.ke-bar i { display:block; height:100%; border-radius:inherit; background:#ff5a3c; transition:width .5s cubic-bezier(.3,.9,.4,1); }
+.ke-bar>b { flex:none; font-family:var(--eb-font); font-size:1.1875rem; font-weight:400; letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.ke-hello { padding:16px 18px!important; border-radius:24px; background:var(--ex-paper); font-size:1rem; font-weight:600; line-height:1.45; letter-spacing:-.016em; }
+.ke-row { position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 8px; list-style:none; }
+.ke-row::before { top:calc(var(--side) - 3px); }
+.ke-row li { min-width:0; }
+.ke-row button { position:relative; display:block; width:100%; min-width:0; padding:0; border:0; background:none; color:var(--ex-ink); text-align:center; }
+.ke-row button:active>img { transform:translateY(calc(var(--drop) - 6px)); }
+.iphone-shell .ke-row button:focus-visible { outline:3px solid var(--ex-ink); outline-offset:3px; border-radius:16px; }
+.ke-row img { display:block; width:calc(var(--side) - 8px); max-width:100%; height:calc(var(--side) - 8px); margin:8px auto 0; object-fit:contain; transform:translateY(var(--drop)); transition:transform .22s cubic-bezier(.2,1.6,.4,1); }
+.ke-row span { display:block; margin-top:19px; padding:0 1px; color:var(--ex-muted); font-size:.875rem; font-weight:680; line-height:1.22; letter-spacing:-.028em; overflow-wrap:break-word; }
+.ke-foot { color:var(--ex-muted); font-size:.9375rem; font-weight:560; line-height:1.42; letter-spacing:-.012em; }
+
+/* Câu báo khi một bạn vừa về kệ: nằm đè ngay trên chân bảng, không đẩy chữ đang đọc. */
+.eb-panel>.life-editor-footer { position:relative; }
+.ke-came { position:absolute; left:16px; right:16px; bottom:100%; display:flex; justify-content:center; height:0; pointer-events:none; }
+.ke-came>:is(button,p) { position:absolute; bottom:8px; display:flex; align-items:center; gap:9px; max-width:100%; min-height:54px; padding:4px 16px 4px 6px!important; border:0; border-radius:999px; background:var(--eb-pick); color:var(--eb-pick-ink); font-size:.96875rem; font-weight:620; line-height:1.25; letter-spacing:-.022em; text-align:left; box-shadow:0 12px 28px #24124d40; pointer-events:auto; animation:ke-up .5s .7s cubic-bezier(.2,1.35,.4,1) backwards,ke-out .3s 4.9s ease-in forwards; }
+.ke-came img { flex:none; width:46px; height:46px; object-fit:contain; }
+.ke-came strong { font-weight:800; }
+.ke-came svg { flex:none; }
+@keyframes ke-up { from { transform:translateY(34px); opacity:0; } }
+@keyframes ke-out { to { transform:translateY(20px); opacity:0; } }
+@container explore (width < 350px) {
+  .ke-front { right:6px; width:128px; height:150px; }
+  .ke-front>img { width:66px; height:66px; }
+  .ke-front>img:nth-child(1) { width:88px; height:88px; }
+  .ke-row span { font-size:.8125rem; }
+}
+/* ---------- Ô tìm ---------- */
+.ks-field { display:flex; align-items:center; flex:none; gap:12px; min-height:58px; margin:14px 18px 20px; padding:0 8px 0 20px; border-radius:999px; background:#ffffff; color:#24124d; box-shadow:0 10px 24px #24124d1f; }
+.iphone-shell[data-theme="dark"] .ks-field { background:#efe7ff; box-shadow:none; }
+.ks-field>svg { flex:none; }
+.iphone-shell .ks .ks-field>input { flex:1; min-width:0; min-height:48px; margin:0; padding:0; border:0; border-radius:0; outline:none; background:none; box-shadow:none; color:#24124d; caret-color:#ff5a3c; font-family:inherit; font-size:1.125rem; font-weight:650; letter-spacing:-.025em; appearance:none; -webkit-appearance:none; }
+.iphone-shell .ks .ks-field>input::placeholder { color:#6f6391; opacity:1; font-weight:560; }
+.ks-field>input::-webkit-search-cancel-button { display:none; }
+.ks-field>button { display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:#efe9ff; color:#24124d; }
+.ks-kinds { display:flex; gap:7px; margin:0 -18px 20px; padding:0 18px; overflow-x:auto; scrollbar-width:none; overscroll-behavior-x:contain; }
+.ks-kinds::-webkit-scrollbar { display:none; }
+.ks-kinds button { flex:none; min-height:44px; padding:0 16px; border:0; border-radius:999px; background:var(--eb-chip); color:var(--ex-ink); font-size:1rem; font-weight:700; letter-spacing:-.025em; white-space:nowrap; }
+.ks-kinds button[aria-pressed="true"] { background:var(--eb-pick); color:var(--eb-pick-ink); }
+.ks-kinds b { font-weight:700; font-variant-numeric:tabular-nums; }
+.ks-list { display:grid; gap:9px; margin:0; padding:0; list-style:none; }
+.ks-list>li { min-width:0; }
+.ef-media>button:only-child { padding-right:16px; }
+.ks .ks-hints { gap:13px; }
+.eb .ks-hints .ef-chips button { min-height:48px; padding-inline:16px; border-radius:24px; background:var(--eb-chip); font-size:1rem; font-weight:680; }
+.ks-none { margin-bottom:26px; padding:20px 20px 21px; border-radius:28px; background:var(--ex-paper); }
+.ks-none>p { margin-top:8px!important; color:var(--ex-muted); font-size:1rem; line-height:1.46; }
+/* ---------- Chia sẻ ---------- */
+.kt { display:grid; gap:16px; justify-items:center; }
+.kt-shapes { display:flex; gap:4px; width:100%; padding:4px; border-radius:999px; background:var(--eb-chip,var(--ex-soft)); }
+.kt-shapes button { flex:1 1 0; min-width:0; min-height:46px; padding:6px 10px; border:0; border-radius:999px; background:none; color:var(--ex-ink); font-size:1rem; font-weight:700; letter-spacing:-.025em; }
+.kt-shapes button[aria-pressed="true"] { background:var(--eb-sheet,var(--ex-paper)); }
+/* Hai khổ cùng chiều cao, nên đổi khổ thì các nút bên dưới đứng yên. */
+.kt-view { display:flex; align-items:center; justify-content:center; width:100%; height:min(42vh,430px); min-height:240px; }
+.kt-view>img { display:block; flex:none; width:auto; max-width:100%; height:100%; object-fit:contain; border-radius:20px; box-shadow:0 18px 36px -8px #24124d59; animation:kt-in .42s cubic-bezier(.2,1.3,.35,1) backwards; -webkit-touch-callout:default; }
+.kt-view>p { color:var(--ex-muted); font-size:1rem; font-weight:620; text-align:center; }
+@keyframes kt-in { from { opacity:0; transform:translateY(18px) scale(.92) rotate(-3deg); } }
+.kt-more { display:flex; gap:8px; width:100%; }
+.kt-more>:is(a,button) { display:flex; flex:1 1 0; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:66px; padding:9px 6px; border:0; border-radius:22px; background:var(--ex-soft); color:var(--ex-ink); font-size:.9375rem; font-weight:690; line-height:1.15; letter-spacing:-.022em; text-align:center; text-decoration:none; }
+.kt-more>:active { transform:scale(.97); }
+.kt-said { min-height:1.3em; color:var(--ex-ink); font-size:.96875rem; font-weight:690; line-height:1.3; text-align:center; }
+.kt-said:empty { display:none; }
+.kt-link { width:100%; color:var(--ex-muted); font-size:.9375rem; line-height:1.45; text-align:center; }
+.kt-link>b { display:block; margin-top:5px; color:var(--ex-ink); font-size:.875rem; font-weight:620; line-height:1.4; word-break:break-all; user-select:text; -webkit-user-select:text; }
+.iphone-shell .kt-panel .life-editor-footer>.ex-primary { width:100%; }
+.iphone-shell .kt-panel .life-editor-footer>.ex-primary>svg { display:block; }
+/* Mục Khám phá trong ô tìm của app. */
+.spotlight-explore { margin-top:14px; }
+.spotlight-explore img { width:42px; height:42px; object-fit:contain; }
+.spotlight-result-card>button.spotlight-explore-all { display:block; min-height:52px; font-size:14px; font-weight:720; letter-spacing:-.015em; text-align:center; }
+html[data-reduce-motion="true"] :is(.ke,.ke-strip,.ke-came,.kt) * { animation:none!important; transition:none!important; }

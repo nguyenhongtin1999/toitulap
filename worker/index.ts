@@ -62,6 +62,9 @@ const worker = {
     if (url.pathname.startsWith(LIFE_API)) return withNativeCors(request, await handleLifeRequest(request, env), LIFE_API);
     if (url.pathname.startsWith("/api/account/")) return withNativeCors(request, await handleAccountRequest(request, env), LIFE_API);
 
+    // Trang đọc nhẹ của Khám phá là tệp tĩnh (scripts/build-explore-pages.mjs), nên tới được đây là tên gõ sai hoặc món đã gỡ: đưa về trang liệt kê.
+    if (/^\/kham-pha\/./.test(url.pathname)) return Response.redirect(new URL("/kham-pha/", url).href, 302);
+
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
       return handleImageOptimization(request, {

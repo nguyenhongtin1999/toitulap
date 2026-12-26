@@ -13,6 +13,7 @@ import {MEDIA} from '../content/explore-media.ts';
 import {MINI_APP_DIRECTORY} from '../content/mini-app-directory.ts';
 import {MOOD_HELPLINES} from '../content/mood-catalog.ts';
 import {libraryArticle} from '../content/library-articles.ts';
+import {GUIDES} from '../content/guides.ts';
 import {EXPLORE_TOPICS} from '../lib/explore-topics.ts';
 import {DISCOVERY_ENTRY_IDS} from '../lib/explore-feed.mjs';
 import {BAG_ITEMS} from '../lib/explore-bags.ts';
@@ -20,6 +21,7 @@ import {formOf,tidy} from '../lib/explore-finds.ts';
 import {COMBINES} from '../lib/explore-combines.ts';
 import {CALCS,clock,fieldText,minimumPay,payOff,renterPower,runCalc,shortBig,shortDong,splitRent,startValues} from '../lib/explore-calcs.ts';
 import {EVN_TIERS} from '../lib/home-more.ts';
+import {INSURANCE_CAP} from '../lib/money-long.ts';
 import {readTicks,writeTicks} from '../lib/explore-ticks.ts';
 
 const at=path=>new URL('../'+path,import.meta.url),read=path=>readFileSync(at(path),'utf8'),css=read('app/explore-finds.css'),TODAY='2026-12-26';
@@ -50,7 +52,9 @@ test('mỗi túi chủ đề có một món dùng được ngay ở đầu, th�
   const reads=EXPLORE_EDITORIAL.filter(item=>item.topic===topic),hero=reads.find(item=>item.id===room.hero);assert.ok(hero,topic);
   assert.ok(['calc','combine','flip','timer','breath','messages'].includes(FINDS[hero.id].blocks[0].type),topic+': món đầu phải bấm được ngay');
   const half=reads.filter(item=>item!==hero&&!FINDS[item.id].wide).length;assert.equal(half%2,0,topic+': '+half+' thẻ nửa hàng, hàng cuối sẽ hụt một ô');
-  assert.ok(room.read.length>=2);for(const id of room.read)assert.ok(libraryArticle(id),id);
+  assert.ok(room.read.length>=2);assert.equal(new Set(room.read).size,room.read.length);for(const id of room.read)assert.equal(libraryArticle(id)?.id,id);
+  for(const id of room.guides||[])assert.ok(GUIDES.some(guide=>guide.id===id),topic+' → '+id);
+  for(const id of room.also||[]){const near=BAG_ITEMS.find(item=>item.id===id);assert.ok(near,topic+' → '+id);assert.notEqual(near.topic,topic,id+' đã nằm sẵn trong túi');}
  }
 });
 
@@ -68,9 +72,9 @@ test('khối nào cũng đủ dữ liệu: đáp án nằm trong các lựa ch�
   default:
  }
  const total=id=>{const seconds=FINDS[id].blocks[0].steps.reduce((sum,step)=>sum+step.seconds,0);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
- for(const id of ['editorial:ten-minute-rescue','editorial:one-corner','editorial:sunday-twenty'])assert.equal(FINDS[id].cover.big,total(id),id);
- for(const [id,count] of [['editorial:room-viewing',15],['editorial:first-week-rules',10],['editorial:before-deposit',8],['editorial:move-in-photos',12],['editorial:pantry-12',12]])assert.equal(FINDS[id].blocks[0].groups.flatMap(group=>group.items).length,count,id+' đúng với con số trên tên bài');
- assert.equal(FINDS['editorial:seven-questions'].blocks[0].rows.length,7);assert.equal(FINDS['editorial:first-messages'].blocks[0].cases.length,6);
+ for(const id of ['editorial:ten-minute-rescue','editorial:one-corner','editorial:sunday-twenty','editorial:desk-stretch'])assert.equal(FINDS[id].cover.big,total(id),id);
+ for(const [id,count] of [['editorial:room-viewing',15],['editorial:first-week-rules',10],['editorial:before-deposit',8],['editorial:move-in-photos',12],['editorial:pantry-12',12],['editorial:lock-up-home',12],['editorial:contract-lines',9]])assert.equal(FINDS[id].blocks[0].groups.flatMap(group=>group.items).length,count,id+' đúng với con số trên tên bài');
+ assert.equal(FINDS['editorial:seven-questions'].blocks[0].rows.length,7);assert.equal(FINDS['editorial:first-messages'].blocks[0].cases.length,6);assert.equal(FINDS['editorial:interview-answers'].blocks[0].cases.length,6,'Phỏng vấn: sáu câu');assert.equal(FINDS['editorial:medicine-mix'].blocks[0].rows.length,3,'Ba kiểu uống thuốc');
 });
 
 test('số điện thoại khẩn cấp và hỗ trợ khớp với nơi app đang dùng chung',()=>{
@@ -92,7 +96,7 @@ test('chữ gọn, đúng giọng app: không trò chơi, không gạch dài, kh
 
 test('các phép tính ra đúng số, ở mức cho sẵn và ở những mức khó',()=>{
  const start=id=>runCalc(id,startValues(CALCS[id]),TODAY),run=(id,values)=>runCalc(id,{...startValues(CALCS[id]),...values},TODAY);
- assert.deepEqual(Object.fromEntries(Object.keys(CALCS).map(id=>[id,start(id).big])),{cook:'433.000đ',leftover:'Cất được',power:'217.464đ',hours:'21 giờ',runway:'2 tháng 25 ngày',card:'7 năm 5 tháng',salary:'17.780.000đ',split:'3.346.000đ',bedtime:'22:45',screen:'76 ngày',moveout:'18.000.000đ'});
+ assert.deepEqual(Object.fromEntries(Object.keys(CALCS).map(id=>[id,start(id).big])),{cook:'433.000đ',leftover:'Cất được',power:'217.464đ',hours:'21 giờ',runway:'2 tháng 25 ngày',card:'7 năm 5 tháng',salary:'17.780.000đ',split:'3.346.000đ',bedtime:'22:45',screen:'76 ngày',moveout:'18.000.000đ',lixi:'1.900.000đ',tetbonus:'130.000đ',tetfood:'3 ngày',shift:'2.500đ',trial:'8.500.000đ',overtime:'216.000đ',quit:'25/1/2027',caffeine:'230 mg'});
  // Kéo hay gõ kiểu gì cũng không vỡ: thử mọi mốc của từng ô, kể cả 0.
  for(const [id,calc] of Object.entries(CALCS))for(const field of calc.fields){
   const tries=field.kind==='pick'?field.options.map(([value])=>value):field.kind==='count'?[field.min,field.max]:field.kind==='time'?field.stops:[0,1,...field.stops];
@@ -113,6 +117,32 @@ test('các phép tính ra đúng số, ở mức cho sẵn và ở những mức
  assert.deepEqual(['433.000đ','17.780.000đ','7 năm 5 tháng','21 giờ'].map(shortBig),['433K','17,8 triệu','Hơn 7 năm','21 giờ']);
 });
 
+test('đi làm: lương ca đổi đúng ngày 1/1/2027, làm đêm, làm lễ, làm thêm giờ, thử việc và báo nghỉ theo luật',()=>{
+ const run=(id,values,day=TODAY)=>runCalc(id,{...startValues(CALCS[id]),...values},day),rows=answer=>Object.fromEntries(answer.rows.map(row=>[row.name,row.value]));
+ // Vùng I: 25.500đ tới hết 31/12/2026, 27.400đ từ 1/1/2027.
+ assert.equal(run('shift',{},'2026-12-31').big,'2.500đ');assert.equal(run('shift',{},'2027-01-01').big,'12.000đ');assert.equal(run('shift',{rate:27_400},'2027-01-01').lead,'Ca này bạn được');assert.match(run('shift',{rate:27_400},'2027-01-01').say,/đúng mức thấp nhất/);
+ assert.match(CALCS.shift.note('2026-12-31',startValues(CALCS.shift)),/25\.500đ một giờ\. Từ 1\/1\/2027 là 27\.400đ/);assert.match(CALCS.shift.note('2027-01-01',startValues(CALCS.shift)),/Vùng I từ 1\/1\/2027: 27\.400đ một giờ\. Dành/);
+ for(const [zone,least] of [[0,'27.400đ'],[1,'24.400đ'],[2,'21.400đ'],[3,'19.400đ']])assert.match(CALCS.shift.note('2027-01-01',{zone}),new RegExp(least.replace('.','\\.')),'vùng '+zone);
+ // Ngày lễ trả ba lần, giờ sau 22 giờ thêm 30% (ngày lễ thêm 90%).
+ assert.equal(run('shift',{rate:30_000,hours:4,day:1}).big,'360.000đ');assert.equal(run('shift',{rate:30_000,hours:4,late:2}).big,'138.000đ');assert.equal(run('shift',{rate:30_000,hours:4,late:9}).big,run('shift',{rate:30_000,hours:4,late:4}).big,'giờ đêm không vượt quá cả ca');
+ // Làm thêm: 150%, 200%, 300% của giờ thường; chia cho 208 giờ một tháng.
+ for(const [day,times] of [[0,1.5],[1,2],[2,3]])assert.equal(rows(run('overtime',{pay:20_800_000,hours:2,day}))['Đúng luật'],(200_000*times).toLocaleString('vi-VN')+'đ');
+ assert.equal(run('overtime',{pay:20_800_000,hours:2,late:2}).big,'400.000đ','cả hai giờ sau 22 giờ, không làm thêm ban ngày: 200%');assert.equal(run('overtime',{pay:20_800_000,hours:4,late:2}).big,'720.000đ','có làm thêm ban ngày trước đó: 210%');
+ assert.deepEqual([60,30,6,180].map(job=>/(\d+) ngày/.exec(run('trial',{job}).say)[1]),['60','30','6','180']);assert.equal(run('trial',{pay:12_000_000}).big,'10.200.000đ');
+ // Báo nghỉ: 45, 30 ngày theo lịch; hợp đồng dưới một năm thì 3 ngày làm việc, nhảy qua cuối tuần; đang thử việc thì nghỉ được ngay.
+ assert.deepEqual([45,30,3,0].map(kind=>run('quit',{kind}).big),['9/2/2027','25/1/2027','30/12/2026','26/12/2026']);assert.equal(run('quit',{kind:3},'2027-01-07').big,'12/1/2027');
+ // Lương gross trên mức trần: bảo hiểm xã hội và y tế không tăng nữa, thất nghiệp vẫn 1%.
+ assert.equal(rows(run('salary',{gross:100_000_000}))['Bảo hiểm'],Math.round(INSURANCE_CAP*.095+1_000_000).toLocaleString('vi-VN')+'đ');assert.equal(rows(run('salary',{gross:20_000_000}))['Bảo hiểm'],'2.100.000đ');
+});
+
+test('Tết và sức khoẻ: con số dè dặt, vượt mốc thì nói rõ',()=>{
+ const run=(id,values)=>runCalc(id,{...startValues(CALCS[id]),...values},TODAY);
+ assert.equal(run('lixi',{kids:0,elders:0}).big,'0đ');assert.equal(run('lixi',{income:0}).say,'Nhập số tiền về tay để so với lương.');assert.equal(run('lixi',{kids:20,each:200_000}).care,true);
+ assert.equal(run('tetbonus',{go:30_000_000}).lead,'Đang thiếu');assert.equal(run('tetbonus',{have:20_000_000,go:0,bills:0,days:10,keep:0}).big,'2.000.000đ');
+ assert.deepEqual([0,1,2,3].map(dish=>[0,1,2].map(place=>run('tetfood',{dish,place}).big)),[['3 ngày','10 ngày','20 ngày'],['2 ngày','4 đến 6 ngày','10 ngày'],['2 giờ','3 đến 4 ngày','2 tháng'],['2 giờ','3 đến 4 ngày','Không hợp']]);
+ for(const top of [400,200,150]){assert.equal(run('caffeine',{coffee:0,tea:0,top}).care,false);assert.equal(run('caffeine',{coffee:8,top}).care,true);assert.match(run('caffeine',{coffee:8,top}).say,new RegExp('Vượt mốc '+top+' mg'));}
+});
+
 test('ghép kiểu nào cũng ra một món nấu được và một câu hẹn đọc được',()=>{
  const titles=new Set(),pan=COMBINES.pan;
  for(const [a] of pan.groups[0].options.entries())for(const [b] of pan.groups[1].options.entries())for(const [c] of pan.groups[2].options.entries()){const dish=pan.run([a,b,c]);titles.add(dish.title);assert.equal(dish.steps.length,3);assert.match(dish.meta,/^\d+ phút, một cái chảo$/);assert.ok(Number.parseInt(dish.meta)<=20,dish.title);assert.doesNotMatch(JSON.stringify(dish),/undefined/);}
@@ -124,6 +154,8 @@ test('dấu đã đánh nằm trên máy: nhớ đúng bài, danh sách theo ng�
  const kept=new Map();globalThis.localStorage={getItem:key=>kept.get(key)??null,setItem:(key,value)=>{kept.set(key,String(value));},removeItem:key=>{kept.delete(key);}};
  try{
   writeTicks('a',['Gạo','Trứng']);writeTicks('b',['Sáng'],'2026-12-26');assert.deepEqual(readTicks('a'),['Gạo','Trứng']);assert.deepEqual(readTicks('b','2026-12-26'),['Sáng']);assert.deepEqual(readTicks('b','2026-12-27'),[]);assert.deepEqual(readTicks('c'),[]);
+  writeTicks('n',['Khám răng'],'2026');assert.deepEqual(readTicks('n','2026'),['Khám răng']);assert.deepEqual(readTicks('n','2027'),[],'sang năm mới thì danh sách theo năm tự trống');writeTicks('n',[],'2027');
+  for(const id of ['editorial:yearly-checks','editorial:lock-up-home'])assert.ok(FINDS[id].blocks.find(block=>block.type==='tick').yearly,id+': mỗi năm đánh dấu lại từ đầu');
   writeTicks('a',[]);assert.deepEqual(readTicks('a'),[]);assert.deepEqual(Object.keys(JSON.parse(kept.get('ttl-explore-ticks'))),['b'],'bỏ hết dấu thì không giữ lại gì');
   for(const broken of ['{','[]','null','{"a":{"items":"x"}}','{"a":{"items":[1,"Gạo"]}}']){kept.set('ttl-explore-ticks',broken);assert.deepEqual(readTicks('a'),broken.includes('[1')?['Gạo']:[]);}
   localStorage.setItem=()=>{throw Error('hết chỗ');};assert.doesNotThrow(()=>writeTicks('a',['Gạo']));
@@ -134,7 +166,7 @@ test('nhân vật nhẹ, cùng cỡ, hình nào cũng có bài, video hay podcas
  const dir=at('public/explore-finds/'),files=readdirSync(dir),used=new Set([...[...EXPLORE_EDITORIAL,...media].map(item=>item.image),...Object.values(FINDS).map(find=>find.art)].filter(image=>image?.startsWith('/explore-finds/')).map(image=>image.split('/').at(-1)));
  assert.deepEqual(files.sort(),[...used].sort());let total=0;
  for(const name of files){const size=statSync(new URL(name,dir)).size,head=readFileSync(new URL(name,dir));total+=size;assert.ok(size<24_000,name+' '+size);assert.equal(head.toString('latin1',12,16),'VP8X',name+' phải có nền trong');assert.deepEqual([head.readUIntLE(24,3)+1,head.readUIntLE(27,3)+1],[400,400],name);}
- assert.ok(total<1_150_000);assert.equal(new Set(BAG_ITEMS.map(item=>item.art)).size,BAG_ITEMS.length,'mỗi món một nhân vật riêng');
+ assert.ok(total<1_500_000,'cả thư mục '+total);assert.equal(new Set(BAG_ITEMS.map(item=>item.art)).size,BAG_ITEMS.length,'mỗi món một nhân vật riêng');
 });
 
 const rules=[];postcss.parse(css).walkRules(rule=>{if(rule.parent.type!=='atrule'||!/keyframes/.test(rule.parent.name))rules.push(rule);});

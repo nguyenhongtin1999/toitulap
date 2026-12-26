@@ -5,6 +5,9 @@ import {ArrowUpRight,BookOpen,Bookmark,Check,ChevronRight,Copy,Globe,Plus,Send,T
 import {ExplorePanel} from './explore-panel';
 import {FindBlocks} from './explore-finds';
 import {MediaAsks,NextUp,VideoStage} from './explore-media';
+import {FriendCame,useMeetFriend} from './explore-shelf';
+import {ShareButton} from './explore-share';
+import {entryShare} from '../lib/explore-share';
 import {FINDS,FINDS_REVIEWED} from '../content/explore-finds';
 import {MEDIA} from '../content/explore-media';
 import {tidy} from '../lib/explore-finds';
@@ -23,10 +26,10 @@ const Outside=({href,children}:{href:string;children:ReactNode})=><a className="
 const nextOf=(item:ExploreEditorial)=>{const list=EXPLORE_EDITORIAL.filter(other=>other.topic===item.topic);return list[(list.indexOf(item)+1)%list.length];};
 /** Bảng của một bài: lời mở đầu, các khối dùng được ngay (tính thử, lật thẻ, tin nhắn mẫu…), ba điều để nhớ, nguồn, và bài kế tiếp.
     Bản “Túi mù” lấy màu của chủ đề; bản “Năm cánh cửa” giữ màu vàng của ô Đọc và ảnh lớn ở hai bài có ảnh chụp. */
-export function ArticlePanel({item,save,notice,onOpen,onClose,onNext,onArticle}:{item:ExploreEditorial;save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void;onNext?:(id:string)=>void;/** Mở bài dài hơn trong Thư viện. */onArticle?:(id:string)=>void}){
- const bags=useExploreDesign()==='tui-mu',find=FINDS[item.id],art=find.art||item.image,next=nextOf(item),top=useRef<HTMLParagraphElement>(null),shown=useRef(item.id);
+export function ArticlePanel({item,save,notice,onOpen,onClose,onNext,onArticle,onShelf}:{item:ExploreEditorial;save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void;onNext?:(id:string)=>void;/** Mở bài dài hơn trong Thư viện. */onArticle?:(id:string)=>void;/** Sang Kệ của bạn. Chỉ bản “Túi mù” có kệ. */onShelf?:()=>void}){
+ const bags=useExploreDesign()==='tui-mu',find=FINDS[item.id],art=find.art||item.image,next=nextOf(item),top=useRef<HTMLParagraphElement>(null),shown=useRef(item.id),came=useMeetFriend(item.id);
  useEffect(()=>{if(shown.current===item.id)return;shown.current=item.id;const body=top.current?.closest<HTMLElement>('.life-editor-scroll-body');if(body){body.scrollTop=0;body.focus({preventScroll:true});}},[item.id]);
- return <ExplorePanel tone={bags?findExploreTopic(item.topic)?.tone:'read'} art={bags||!find.art?art:'/assets/read-book.webp'} title={tidy(item.title)} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>{item.cta}<ArrowUpRight size={20} aria-hidden="true"/></button><SaveCircle {...save}/></div>}>
+ return <ExplorePanel tone={bags?findExploreTopic(item.topic)?.tone:'read'} art={bags||!find.art?art:'/assets/read-book.webp'} title={tidy(item.title)} onClose={onClose} footer={<>{bags&&came&&<FriendCame key={item.id} id={item.id} art={art} onShelf={onShelf}/>}<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>{item.cta}<ArrowUpRight size={20} aria-hidden="true"/></button><ShareButton spec={()=>entryShare(item.id)}/><SaveCircle {...save}/></div></>}>
   {!bags&&!!find.art&&<img className="ex-detail-image" src={item.image} alt={item.alt}/>}<p className="ex-lead" ref={top}>{tidy(item.intro)}</p>{notice}
   <FindBlocks key={item.id} id={item.id} blocks={find.blocks}/>
   <section className="ef-keep" aria-label="Nhớ nhanh"><h4 className="ef-head">Nhớ nhanh</h4><ul>{item.steps.map(step=><li key={step}><Check size={16} strokeWidth={3} aria-hidden="true"/><span>{tidy(step)}</span></li>)}</ul></section>
@@ -37,7 +40,7 @@ export function ArticlePanel({item,save,notice,onOpen,onClose,onNext,onArticle}:
 }
 /** Bảng của một video: khung phát, vì sao nên xem, các đoạn bấm là nhảy tới, và bài trong app làm được ngay sau đó. */
 export function VideoPanel({item,save,notice,onOpen,onClose,onNext}:{item:ExploreVideo;save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void;onNext?:(id:string)=>void}){
- return <ExplorePanel tone="watch" art={item.image} title={tidy(item.title)} note={`${item.creator}, ${lasting(item.minutes)}`} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>{item.cta}<ArrowUpRight size={20} aria-hidden="true"/></button><SaveCircle {...save}/></div>}>
+ return <ExplorePanel tone="watch" art={item.image} title={tidy(item.title)} note={`${item.creator}, ${lasting(item.minutes)}`} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>{item.cta}<ArrowUpRight size={20} aria-hidden="true"/></button><ShareButton spec={()=>entryShare(item.id)}/><SaveCircle {...save}/></div>}>
   <VideoStage key={item.id} item={item}><p className="ex-lead">{tidy(item.description)}</p>{notice}</VideoStage>
   {onNext&&<NextUp id={MEDIA[item.id].pair} label="Xem xong, làm luôn" onNext={onNext}/>}
   <div className="ex-links"><Outside href={`https://www.youtube.com/watch?v=${item.youtube}`}>Mở trên YouTube</Outside><Outside href={item.source}>Trang của tác giả</Outside></div>
@@ -47,7 +50,7 @@ export function VideoPanel({item,save,notice,onOpen,onClose,onNext}:{item:Explor
 const byline=({name,creator}:ExplorePodcast)=>name.toLocaleLowerCase('vi-VN').includes(creator.toLocaleLowerCase('vi-VN'))?name:name+', '+creator;
 /** Bảng của một tập podcast: khung phát, vì sao nên nghe, hai câu để tự hỏi, và bài trong app đi cùng. */
 export function PodcastPanel({item,save,notice,onClose,onNext}:{item:ExplorePodcast;save:Save;notice:ReactNode;onClose:()=>void;onNext?:(id:string)=>void}){
- return <ExplorePanel tone="listen" art={item.image} title={tidy(item.episode)} note={`${byline(item)}, ${lasting(item.minutes)}`} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><SaveCircle {...save}/></div>}>
+ return <ExplorePanel tone="listen" art={item.image} title={tidy(item.episode)} note={`${byline(item)}, ${lasting(item.minutes)}`} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><ShareButton spec={()=>entryShare(item.id)}/><SaveCircle {...save}/></div>}>
   <div className="ex-podcast-player"><iframe title={`${item.name} – ${item.episode}`} src={`https://open.spotify.com/embed/episode/${item.spotify}`} allow="encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"/></div>
   <p className="ex-lead">{tidy(item.description)}</p>{notice}
   <MediaAsks id={item.id}/>
