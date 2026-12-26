@@ -6,7 +6,7 @@ import {ArrowRight,Brush,Camera,Check,ChevronDown,Images,Shirt,Sun,X} from 'luci
 import {CLOTHING_OCCASIONS,CLOTHING_PIECES,type ClothingPiece,type ClothingWearer} from '../content/clothing-catalog';
 import {GARMENT_GROUPS,garmentKind,garmentKinds,rankKinds} from '../lib/clothing-kinds.mjs';
 import {ROLL_COLOURS} from '../lib/clothing-roll.mjs';
-import {snapName,snapPiece} from '../lib/clothing-snap.mjs';
+import {clothColour,snapName,snapPiece} from '../lib/clothing-snap.mjs';
 import type {CutShot} from '../lib/garment-cutter';
 import {GarmentPhoto} from './clothing-fit';
 import {ClothingPick,type ClothingChoice} from './clothing-pick';
@@ -53,7 +53,7 @@ export function ClothingSnap({who,group,cloud,left,host,edit=null,fixed=false,on
  const fill=(item:Made)=>{
   const ranked=rankKinds(item.shot.guess,{labels:item.shot.labels,who,group,colour:item.shot.colour?.name,ratio:item.ratio}) as Kind[],first=ranked.find(option=>choices.some(choice=>choice.id===option.id))||ranked[0];
   // Món đã có tên và loại thì giữ như người dùng đã ghi; món cũ chưa ghi loại thì đoán trong đúng nhóm của nó.
-  if(!edit||!garmentKind(kindId)){setKindId(first.id);if(!touched)setWhen(first.for);}if(item.shot.colour)setColour({name:item.shot.colour.name,hex:item.shot.colour.hex});setMade(item);setDays(false);
+  if(!edit||!garmentKind(kindId)){setKindId(first.id);if(!touched)setWhen(first.for);}const seen=clothColour(item.shot.colour,edit&&garmentKind(kindId)?kindId:first.id);if(seen)setColour(seen);setMade(item);setDays(false);
  };
  const show=async(queued:File[],index:number)=>{
   const turn=++run.current,file=queued[index];setFiles(queued);setAt(index);setMade(null);setError('');setSlow(false);setStep('work');setQuick(keepUrl(URL.createObjectURL(file)));
@@ -72,7 +72,7 @@ export function ClothingSnap({who,group,cloud,left,host,edit=null,fixed=false,on
  };
  // Bảng chọn ảnh của máy chỉ mở được ngay trong cú chạm, nên mở trước rồi món vừa xong được cất song song.
  const again=()=>{camera.current?.click();void save(true).then(()=>setStep(now=>now==='ready'?'start':now));};
- const mended=async(shot:CutShot,strokes:SnapStroke[])=>{const turn=++run.current;try{const done=await finish(shot),before=await beforeOf(shot);if(run.current!==turn)return;keepUrl(done.after);keepUrl(before);setMade({shot,before,strokes,...done});if(shot.colour&&shot.colour.name!==made?.shot.colour?.name)setColour({name:shot.colour.name,hex:shot.colour.hex});}catch{/* giữ bản đang có */}setStep('ready');};
+ const mended=async(shot:CutShot,strokes:SnapStroke[])=>{const turn=++run.current;try{const done=await finish(shot),before=await beforeOf(shot);if(run.current!==turn)return;keepUrl(done.after);keepUrl(before);setMade({shot,before,strokes,...done});const seen=clothColour(shot.colour,kindId);if(seen&&shot.colour?.name!==made?.shot.colour?.name)setColour(seen);}catch{/* giữ bản đang có */}setStep('ready');};
  const inputs=<><input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label="Chụp món đồ" onChange={event=>pick(event.currentTarget)}/><input ref={library} type="file" accept="image/*" multiple={!edit} hidden aria-label="Chọn ảnh món đồ" onChange={event=>pick(event.currentTarget)}/></>;
  const close=<button type="button" className="cl-round cl-snap-close" aria-label="Đóng trang chụp" onClick={()=>onDone(added.current.last,added.current.count)}><X size={21} strokeWidth={2.3}/></button>;
  if(step==='fix'&&made)return <ClothingSnapFix shot={made.shot} strokes={made.strokes} onDone={mended} onCancel={()=>setStep('ready')}/>;

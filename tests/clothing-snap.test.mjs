@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {existsSync,readFileSync} from 'node:fs';
 import {CLOTHING_OCCASIONS,CLOTHING_PIECES} from '../content/clothing-catalog.ts';
 import {GARMENT_GROUPS,GARMENT_KINDS,garmentKind,garmentKinds,kindWidth,opensUp,rankKinds,turnNeeded} from '../lib/clothing-kinds.mjs';
-import {hangerHook,lab,mainColour,nameColour,overGone,snapName,snapPiece,straighten,turnCells} from '../lib/clothing-snap.mjs';
+import {clothColour,hangerHook,lab,mainColour,nameColour,overGone,snapName,snapPiece,straighten,turnCells} from '../lib/clothing-snap.mjs';
 import {ROLL_COLOURS} from '../lib/clothing-roll.mjs';
 import {PERSONAL_LIMIT,emptyClothing,validClothing,validPersonalClothing} from '../lib/clothing-records.mjs';
 import {prepareClothingWrite} from '../lib/wardrobe-domain.mjs';
@@ -41,6 +41,7 @@ test('tên màu: vải thật ngoài đời gọi đúng tên, áo hai màu lấ
  for(const [hex,name] of [['#e9e7e4','Trắng'],['#1d1e20','Đen'],['#8f1d2c','Đỏ'],['#22304d','Navy'],['#c9b79a','Be'],['#5d7da6','Xanh jean'],['#f3cfd6','Hồng'],['#4b5a3c','Xanh rêu']]){const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));assert.equal(nameColour(lab(...rgb)).name,name,hex);}
  const cloth=(rows)=>{const out=new Uint8Array(rows.reduce((sum,row)=>sum+row[1],0)*4);let at=0;for(const [rgb,count] of rows)for(let i=0;i<count;i++,at+=4)out.set([...rgb.map(v=>Math.max(0,Math.min(255,v+(i%17)-8))),255],at);return out;};
  assert.equal(mainColour(cloth([[[190,45,60],3000]])).name,'Đỏ');assert.equal(mainColour(cloth([[[238,238,236],2300],[[40,80,190],2000]])).name,'Xanh dương');assert.equal(mainColour(new Uint8Array(400)),null);
+ assert.deepEqual(clothColour({name:'Navy',hex:'#26324f',share:1},'jeans'),colour('Xanh jean'));assert.equal(clothColour({name:'Navy',hex:'#26324f'},'trouser').name,'Navy','quần tây navy vẫn là navy');assert.equal(clothColour({name:'Đen',hex:'#23262d'},'jeans').name,'Đen');assert.equal(clothColour(null,'jeans'),null);
 });
 
 test('món treo lệch được dựng thẳng, móc áo được bỏ mà dây áo thì giữ',()=>{
