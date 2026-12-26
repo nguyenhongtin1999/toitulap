@@ -19,11 +19,11 @@ const size=path=>{const b=readFileSync(file(path)),kind=b.toString('latin1',12,1
 test('món nào cũng có phôi đúng dáng để tô màu khác, ảnh nhẹ và không méo',()=>{
  for(const item of CLOTHING_PIECES.filter(entry=>entry.kind!=='none')){
   const family=garmentFamily(item);assert.ok(family,item.id);const own={id:'own-1',slot:item.slot,name:'Món của mình',color:'Đỏ',hex:'#b52d3f',note:'',like:item.id,...(item.kind?{kind:item.kind}:{})};
-  for(const open of [false,true]){const cut=garmentCut(own,open);assert.equal(cut.kind,'shape');assert.equal(cut.tint,'#b52d3f');const [w,h]=size('public'+cut.src);assert.ok(Math.abs(h/w-cut.ratio)<.012,item.id+' '+cut.src);assert.ok(statSync(file('public'+cut.src)).size<42000,cut.src);assert.ok(Math.abs(cut.cm-garmentCut(item).cm)<=8,item.id+' giữ đúng cỡ khi ghép vào bộ');}
+  for(const open of [false,true]){const cut=garmentCut(own,open);assert.equal(cut.kind,'shape');assert.equal(cut.tint,'#b52d3f');const [w,h]=size('public'+cut.src);assert.ok(Math.abs(h/w-cut.ratio)<.012,item.id+' '+cut.src);assert.ok(statSync(file('public'+cut.src)).size<42000,cut.src);assert.ok(Math.abs(cut.cm-garmentCut(item,open).cm)<=8,item.id+' giữ đúng cỡ khi ghép vào bộ');}
  }
  // Gile tô màu vẫn thấy tay áo bên trong; món cũ chỉ có tên thì đọc tên để chọn dáng.
  const vest={id:'own-g',slot:'layer',name:'Gile của mình',color:'Xanh rêu',hex:'#66744f',note:'',like:'vest-ivory'};assert.ok(fitLayout([piece('shirt-white'),piece('trouser-navy'),vest,piece('loafer-black')]).items.find(item=>item.piece.slot==='top').clip===false);
- for(const [slot,name,src] of [['top','Sơ mi trắng đi làm','shape-shirt'],['shoes','Giày lười nâu','shape-loafer'],['bag','Balo đi học','shape-backpack'],['bottom','Quần tây đen','shape-trouser'],['top','Áo của mình','shape-top'],['shoes','Giày mới','shape-shoes']])assert.match(garmentCut({id:'own-x',slot,name,color:'',hex:'#222222',note:''}).src,new RegExp(src+'\\.webp$'),name);
+ for(const [slot,name,src] of [['top','Sơ mi trắng đi làm','shape-shirt'],['shoes','Giày lười nâu','shape-loafer'],['bag','Balo đi học','shape-backpack'],['bottom','Quần tây đen','shape-trouser'],['bottom','Quần jean rách','shape-jean'],['bottom','Quần đùi đá banh','shape-shorts'],['top','Áo polo xám','shape-polo'],['layer','Áo khoác gió đỏ','shape-wind'],['layer','Hoodie nỉ','shape-hoodie'],['shoes','Dép lê','shape-slide'],['top','Áo của mình','shape-top'],['shoes','Giày mới','shape-shoes']])assert.match(garmentCut({id:'own-x',slot,name,color:'',hex:'#222222',note:''}).src,new RegExp(src+'\\.webp$'),name);
 });
 
 test('đổi màu: có sẵn màu đó thì dùng món có sẵn, chưa có thì tạo một món cùng dáng, dữ liệu luôn hợp lệ',()=>{
@@ -33,7 +33,7 @@ test('đổi màu: có sẵn màu đó thì dùng món có sẵn, chưa có thì
  const blue=turn(red.add,'Xanh lá',[red.add]);assert.equal(blue.add.id,'own-moi','Đổi tiếp thì vẫn là món đó');assert.equal(blue.add.name,'Áo thun xanh lá');assert.equal(blue.add.like,'tee-white');assert.equal(blue.remove,'');assert.equal(turn(red.add,'Trắng',[red.add]).add.id,'tee-white');
  assert.equal(turn(piece('tee-black'),'Đỏ',[red.add]).add.id,'own-moi','Đã có áo thun đỏ thì không tạo thêm chiếc nữa');
  const dress=recolour({piece:piece('dress-blue'),colour:colour('Vàng'),pieces:wearerPieces(CLOTHING_PIECES,'nu'),personal:[],id:'own-vay'}).add;assert.equal(dress.kind,'dress');for(const item of [red.add,blue.add,dress])assert.ok(validClothing({...emptyClothing(),personal:[item],wardrobe:{[item.id]:'ready'}}),item.name);
- assert.equal(new Set(ROLL_COLOURS.map(item=>item.name)).size,18);for(const a of ROLL_COLOURS)for(const b of ROLL_COLOURS)if(a!==b)assert.ok(toneGap(a.hex,b.hex)>5,a.name+' và '+b.name+' nhìn ra được');
+ assert.equal(new Set(ROLL_COLOURS.map(item=>item.name)).size,21);for(const a of ROLL_COLOURS)for(const b of ROLL_COLOURS)if(a!==b)assert.ok(toneGap(a.hex,b.hex)>5,a.name+' và '+b.name+' nhìn ra được');
  for(const [id,name] of [['tee-white','Trắng'],['trouser-charcoal','Xám đậm'],['trouser-navy','Navy'],['loafer-brown','Nâu'],['tee-black','Đen'],['shirt-pink','Hồng'],['vest-burgundy','Đỏ rượu']])assert.equal(rollColour(piece(id).hex).name,name,id);
 });
 

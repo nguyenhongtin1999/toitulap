@@ -4489,7 +4489,7 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
       },
       {
         "id": "step_4",
-        "text": "Cocktail, semi-formal: Nam: Đúng chuẩn là bộ vest tối màu với sơ mi. Chưa có vest thì sơ mi tối màu, quần tây và giày da là bộ gần nhất. Nữ: Váy dài khoảng gối, bộ đồ lụa hoặc bộ vest nữ. Giày kín mũi hoặc gót thấp."
+        "text": "Cocktail, semi-formal: Nam: Đúng chuẩn là bộ vest tối màu với sơ mi. Chưa có vest thì blazer tối màu, quần tây và giày da là bộ gần nhất. Nữ: Váy dài khoảng gối, bộ đồ lụa hoặc bộ vest nữ. Giày kín mũi hoặc gót thấp."
       },
       {
         "id": "step_5",
