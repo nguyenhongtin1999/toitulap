@@ -126,4 +126,6 @@ Page 2 mở thẳng **thư viện Checklist hai cột**, dòng nhỏ “Chọn n
 
 Ứng dụng **Khám phá** mở nội dung chính bằng bảng tin đã chuyển từ v41: cộng đồng/bạn bè, video, podcast và các thao tác đã lưu. Thư viện hướng dẫn cũ nằm trong Cẩm nang, giữ liên kết từ tìm kiếm và mục đã lưu.
 
+Từ 26/12/2026, mỗi ô ở Bảng tin mở ra một trang con cùng màu và cùng hình với ô đó. Đầu trang nằm ở `components/explore-rooms.tsx`; mọi bảng trượt lên dùng chung khung `components/explore-panel.tsx`; bộ màu sáng và tối khai báo ở đầu `app/home-explore.css`. `tests/explore-rooms-design.test.mjs` kiểm tra màu, độ tương phản của chữ và hình minh hoạ.
+
 Tiến độ Checklist dùng dữ liệu tài khoản hiện có ở D1; khách dùng bản trên thiết bị. Xuất/nhập bản sao nhận diện khóa mới, tuần bắt đầu thứ Hai và thời điểm chuyển ngày theo giờ Việt Nam. Xem [phạm vi ban đầu](docs/checklist-and-explore-20261004.md) và [thư viện cập nhật](docs/checklist-library-20261004.md).

@@ -35,7 +35,7 @@ const settle=(work:()=>void=noop)=>React.act(async()=>{work();for(let i=0;i<4;i+
 const screen=()=>document.body.textContent||'';
 const button=(name:string)=>[...document.querySelectorAll('button')].find(el=>(el.getAttribute('aria-label')||el.textContent||'').includes(name));
 const press=(name:string)=>{const el=button(name);assert.ok(el,'Có nút '+name);return settle(()=>{el!.dispatchEvent(new window.Event('click',{bubbles:true}));});};
-const social=/Kết nối bạn bè|Nhóm của (?:bạn|tôi)|Quản lý bạn bè|Mã kết nối|Chia sẻ trang cá nhân|Xem & chia sẻ|Kể chuyện (?:về|đầu tiên)|Viết một bài|bạn muốn kể điều gì|Bình luận|bình luận|cảm xúc/;
+const social=/Kết nối bạn bè|Nhóm của (?:bạn|tôi)|Quản lý bạn bè|Mã kết nối|Chia sẻ trang cá nhân|Xem & chia sẻ|Kể chuyện (?:về|đầu tiên)|Viết một bài|bạn muốn kể|Bình luận|bình luận|cảm xúc/;
 const clean=(where:string)=>{
  const names=[...document.querySelectorAll('button,a')].map(el=>(el.getAttribute('aria-label')||'')+' '+(el.textContent||''));
  for(const name of names){assert.doesNotMatch(name,social,where+': còn nút '+name);assert.doesNotMatch(name,/Góc cộng đồng/,where+': ô đang khoá không được là nút');assert.ok(!name.includes(LOCKED_LABEL),where+': ô đang khoá không được là nút');}
@@ -60,7 +60,9 @@ for(member of [false,true]){
  }
  // Các phần đọc, xem, nghe, chủ đề và Đã lưu vẫn mở được.
  for(const [filter,title] of [['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']] as const){launch={nonce:10+title.length,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
- await press('Chơi');assert.ok(screen().includes('Phần này '+PLAY_LABEL.toLocaleLowerCase('vi-VN')));assert.equal(button('Chơi'),undefined);clean(who+', Chơi');await press('Xem phần khác');assert.match(screen(),/Bạn muốn làm gì lúc này/);
+ await press('Chơi');assert.ok(screen().includes('Phần này '+PLAY_LABEL.toLocaleLowerCase('vi-VN')));assert.equal(button('Chơi'),undefined);clean(who+', Chơi');
+ assert.deepEqual([...document.querySelectorAll('.ex-mini-door')].map(el=>el.textContent),['Đọc','Xem','Nghe'],'trang Chơi dẫn sang ba ô đang có nội dung');
+ await press('Xem');assert.match(screen(),/Mẹo hay, xem trong vài phút/);clean(who+', từ Chơi sang Xem');await press('Quay lại');assert.match(screen(),/Bạn muốn làm gì lúc này/);
  assert.equal(button('Ở ghép'),undefined,'Chủ đề chưa có nội dung biên tập thì chưa hiện');
  await press('Bữa ăn');assert.match(screen(),/Đọc nhanh/);assert.doesNotMatch(screen(),/Chuyện về Bữa ăn/);clean(who+', chủ đề');await press('Quay lại');
  await press('Bộ sưu tập đã lưu');assert.match(screen(),member?/Bài viết đã lưu/:/Giữ lại điều bạn thích/);clean(who+', Đã lưu');

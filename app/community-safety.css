@@ -1,36 +1,29 @@
 /* Cộng đồng an toàn: nút “…”, báo cáo, chặn, đồng ý điều khoản, danh sách chặn, trang điều khoản. */
-.cs-more{display:inline-grid;place-items:center;flex:none;margin-left:auto;min-width:40px;min-height:40px;border-radius:12px;color:var(--ex-muted,#667380);font-size:.75rem;font-weight:800;letter-spacing:1px}
-.ex-comments article{position:relative}
-.ex-comments article>.cs-more{align-self:flex-start;min-width:34px;min-height:34px}
-.cs-sheet{display:grid;gap:12px}
+.cs-more{margin-left:auto;font-size:.8125rem;font-weight:800;letter-spacing:1px}
+.ex-comments article>.cs-more{align-self:center;width:38px;height:38px;min-width:38px}
 .cs-menu{display:grid;gap:8px}
-.cs-menu>button{display:grid;grid-template-columns:22px minmax(0,1fr) 16px;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:1px solid var(--ex-line,#293c5314);border-radius:16px;background:var(--ex-surface,#fffefb);color:var(--ex-ink,#253547);text-align:left}
-.cs-menu>button>svg:first-child{color:var(--ex-accent,#6a4d92)}
-.cs-menu>button>span{display:grid;gap:2px;min-width:0}
-.cs-menu strong{font-size:.9375rem;font-weight:750}
-.cs-menu small{color:var(--ex-muted,#667380);font-size:.75rem;line-height:1.45}
-.cs-menu>button.cs-danger>svg:first-child,.cs-menu>button.cs-danger strong{color:#b23a26}
-.cs-reasons{display:grid;gap:7px;margin:0;padding:0;border:0}
-.cs-reasons legend{margin-bottom:8px;font-size:.9375rem;font-weight:750;color:var(--ex-ink,#253547)}
-.ex-dialog .cs-reasons label,.cs-reasons label{display:grid;flex-direction:row;margin:0;color:var(--ex-ink,#253547);font-size:inherit;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;padding:11px 12px;border:1px solid var(--ex-line,#293c5314);border-radius:14px;background:var(--ex-surface,#fffefb);cursor:pointer}
-.cs-reasons label[data-on]{border-color:var(--ex-accent,#6a4d92);box-shadow:inset 0 0 0 1px var(--ex-accent,#6a4d92)}
-.cs-reasons input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--ex-accent,#6a4d92)}
-.cs-reasons label>span{display:grid;gap:2px}
-.cs-reasons strong{font-size:.875rem;font-weight:750}
-.cs-reasons small{color:var(--ex-muted,#667380);font-size:.75rem;line-height:1.45}
-.cs-detail{display:grid;gap:6px;font-size:.8125rem;font-weight:700;color:var(--ex-ink,#253547)}
-.cs-points{display:grid;gap:5px;margin:0;padding:0 0 0 20px;list-style:disc;color:var(--ex-ink,#253547);font-size:.8125rem;line-height:1.5}
-.ex-dialog .cs-points li{margin:0;padding-left:2px}
-.cs-points li::marker{color:var(--ex-accent,#6a4d92)}
-.cs-block-confirm{display:inline-flex;align-items:center;gap:6px;background:#b23a26!important;border-color:#b23a26!important;color:#fff!important}
-.cs-done{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--ex-accent,#6a4d92) 9%,transparent)}
-.cs-done>svg{color:var(--ex-accent,#6a4d92)}
-.cs-done>p{margin:0;font-size:.875rem;line-height:1.6}
-.cs-gate-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
-.cs-gate-head>svg{color:var(--ex-accent,#6a4d92);margin-top:2px}
-.cs-gate-head>p{margin:0;font-size:.875rem;line-height:1.55}
-.ex-dialog label.cs-agree,.cs-agree{display:grid;flex-direction:row;margin:0;color:var(--ex-ink,#253547);grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1px solid var(--ex-line,#293c5314);border-radius:14px;background:var(--ex-surface,#fffefb);font-size:.875rem;font-weight:650;line-height:1.5;cursor:pointer}
-.cs-agree input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ex-accent,#6a4d92)}
+.cs-menu>button{display:grid;grid-template-columns:44px minmax(0,1fr) 18px;align-items:center;gap:13px;width:100%;min-height:68px;padding:11px 16px 11px 12px;border:0;border-radius:26px;background:var(--ex-soft);color:var(--ex-ink);text-align:left}
+.cs-menu>button>i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--room-tint);color:var(--room-deep)}
+.cs-menu>button>svg{color:var(--ex-muted)}
+.cs-menu strong,.cs-reasons strong{display:block;font-size:1rem;font-weight:740;line-height:1.3;letter-spacing:-.02em}
+.cs-menu small,.cs-reasons small{display:block;margin-top:2px;color:var(--ex-muted);font-size:.875rem;font-weight:500;line-height:1.4;letter-spacing:-.01em}
+.cs-menu>button.cs-danger>i{background:var(--ex-red-soft);color:var(--ex-red)}
+.cs-menu>button.cs-danger strong{color:var(--ex-red)}
+.cs-reasons{display:grid;gap:8px}
+.cs-reasons legend{padding:0 0 11px 4px!important;font-size:1.0625rem;font-weight:740;letter-spacing:-.02em}
+.iphone-shell .ex-panel :is(.cs-reasons label,.cs-agree){display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:13px;margin:0;padding:13px 16px;border-radius:24px;background:var(--ex-soft);color:var(--ex-ink);font-size:1rem;font-weight:680;line-height:1.38;letter-spacing:-.02em;cursor:pointer}
+.iphone-shell .ex-panel :is(.cs-reasons label,.cs-agree):has(>input:checked){background:var(--room-tint);color:var(--room-deep)}
+/* Ô chọn vẽ lại: vòng tròn cho một lựa chọn, ô bo góc cho ô đồng ý. */
+.iphone-shell .ex-panel :is(.cs-reasons,.cs-agree) input{appearance:none;-webkit-appearance:none;display:grid;place-items:center;width:26px;height:26px;margin:0;padding:0;border:2.5px solid color-mix(in srgb,var(--ex-ink) 42%,transparent);border-radius:50%;background:var(--ex-paper);cursor:pointer}
+.iphone-shell .ex-panel .cs-agree input{border-radius:9px}
+.iphone-shell .ex-panel :is(.cs-reasons,.cs-agree) input:checked{border-color:var(--cta-bg);background:var(--cta-bg)}
+:is(.cs-reasons,.cs-agree) input:checked::after{content:"";width:12px;height:6px;margin-top:-4px;border:solid var(--cta-dot);border-width:0 0 3px 3px;border-radius:1px;transform:rotate(-45deg)}
+.cs-consent{display:grid;gap:6px}
+.iphone-shell .ex-panel .cs-consent .cs-agree{padding:9px 12px;border-radius:18px;font-size:.9375rem}
+.cs-consent>.ex-primary{margin-top:4px}
+.cs-points{display:grid;gap:8px;list-style:none;font-size:1rem;line-height:1.45;letter-spacing:-.012em}
+.cs-points li{position:relative;padding:1px 0 1px 26px}
+.cs-points li::before{content:"";position:absolute;top:.5em;left:6px;width:9px;height:9px;border-radius:50%;background:var(--door-bg)}
 .cs-terms{color:var(--ink,#202227);line-height:1.7;overflow-wrap:anywhere}
 .cs-terms header>span{font-size:11px;letter-spacing:.04em;font-weight:700;color:var(--ink-secondary,#5d616c)}
 .cs-terms h1{font-size:28px;line-height:1.25;letter-spacing:-.04em;margin:12px 0}
@@ -50,6 +43,3 @@
 .cs-blocked-empty{font-size:13px;color:var(--ink-secondary,#5d616c)}
 .cs-settings>h3+p{margin-top:2px}
 .cs-settings>.personal-primary{margin-top:6px}
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cs-menu>button.cs-danger>svg:first-child,:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cs-menu>button.cs-danger strong{color:#ff9e8a}
-.cs-sheet button:focus-visible,.cs-more:focus-visible{outline:2px solid var(--ex-accent,#6a4d92);outline-offset:2px}
-.cs-age-note{font-size:12.5px;line-height:1.5;color:var(--ink-secondary,#5d616c);margin:2px 2px 12px}

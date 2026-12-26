@@ -5,6 +5,7 @@ import {ArrowLeftRight,Backpack,Bell,BellPlus,BookOpen,CalendarArrowUp,CalendarC
 import {useAccount} from './account-provider';
 import {useLife} from './life-workspace';
 import {LifeDialog} from './life-dialog';
+import {ExplorePanel} from './explore-panel';
 import {CommunityGroups} from './community-groups';
 import {useCommunityActivity} from './community-activity';
 import {DeskSlip,QuickDesk,deskName,deskObject,type DeskArea,type DeskRingButton} from './quick-desk';
@@ -364,6 +365,6 @@ export function TodayView(props:Props) {
       preview={<div className="qv-room" data-wall={wallLook.style}><QuickWall look={wallLook} tet={tetOn} data={wallData}/><div className="qv-sill"/></div>}/>}
     {customizing&&<QuickViewCustomize areas={AREA_KEYS.map(key=>({key,title:groupByKey.get(key)!.title,...lookFor(key)}))} layout={layout} space={layoutSpace} onChange={saveLayout} onClose={()=>setCustomizing(false)}/>}
     {COMMUNITY_OPEN&&groupPanel&&<CommunityGroups initialGroupId={groupPanel.id} onClose={()=>setGroupPanel(null)} onChange={activity.refresh}/>}
-    {preferences&&<LifeDialog title="Trạng thái hoạt động" onClose={()=>setPreferences(false)} initialFocus="panel"><div className="ex-dialog"><p>Bạn bè đã kết nối và các nhóm bạn tham gia có thể thấy bạn đang hoạt động khi đang sử dụng ứng dụng.</p><label className="tv-presence-setting"><span>Hiển thị trạng thái hoạt động</span><input type="checkbox" role="switch" disabled={savingPreference} checked={!!social?.profile?.show_activity} onChange={event=>void updatePreference(event.target.checked)}/></label><p className="ex-caption">Có thể ẩn trạng thái của bạn bất cứ lúc nào.</p>{preferenceError&&<p className="ex-notice ex-error" role="alert">{preferenceError}</p>}<button className="ex-primary ex-full" onClick={()=>setPreferences(false)}>Xong</button></div></LifeDialog>}
+    {preferences&&<ExplorePanel title="Trạng thái hoạt động" art="/assets/mood-friends.webp" onClose={()=>setPreferences(false)} footer={<button type="button" className="ex-primary" onClick={()=>setPreferences(false)}>Xong</button>}><p className="ex-lead">Bạn bè đã kết nối và các nhóm bạn tham gia có thể thấy bạn đang hoạt động khi đang sử dụng ứng dụng.</p><label className="tv-presence-setting"><span>Hiển thị trạng thái hoạt động</span><input type="checkbox" role="switch" disabled={savingPreference} checked={!!social?.profile?.show_activity} onChange={event=>void updatePreference(event.target.checked)}/></label><p className="ex-caption">Có thể ẩn trạng thái của bạn bất cứ lúc nào.</p>{preferenceError&&<p className="ex-notice ex-error" role="alert">{preferenceError}</p>}</ExplorePanel>}
   </div>;
 }

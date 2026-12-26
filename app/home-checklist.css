@@ -340,6 +340,9 @@ html[data-reduce-motion="true"] .ck-card-open .ck-card-art { transform:none; }
 .explore-workspace-switch { display:flex;padding:5px;gap:6px;margin:0 0 16px;background:#ffffff82;border:1px solid #ffffffc9;border-radius:18px;backdrop-filter:blur(18px); }
 .explore-workspace-switch button { display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-height:44px;border:0;border-radius:13px;background:transparent;color:#5c6877;font-family:inherit;font-size:14px;font-weight:700; }
 .explore-workspace-switch button[aria-pressed="true"] { background:#233039;color:#fff; }
+/* Máy rất nhỏ hoặc cỡ chữ Rất lớn: giữ ba nhãn trên một dòng. */
+.explore-workspace-switch { container:explore-switch/inline-size; }
+@container explore-switch (width < 300px){.explore-workspace-switch button{gap:5px;font-size:13px;white-space:nowrap}}
 .explore-workspace .life-discovery,.explore-workspace .life-guide-detail { padding-left:0;padding-right:0; }
 .explore-workspace .ex-heading h2 { font-size:30px; }
 .explore-workspace .ex-heading p { font-size:14px; }

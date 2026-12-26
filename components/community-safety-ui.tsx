@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Ban,Flag,ShieldCheck,UserX,FileText,ChevronRight} from 'lucide-react';
-import {LifeDialog} from './life-dialog';
+import {ArrowUpRight,Ban,ChevronRight,Flag,UserX} from 'lucide-react';
+import {ExplorePanel} from './explore-panel';
 import {communityRequest} from '../lib/community-request.mjs';
 import {COMMUNITY_MIN_AGE,TERMS_SECTIONS,TERMS_SUMMARY,TERMS_UPDATED_AT,TERMS_VERSION,TERMS_REVIEW_HOURS} from '../content/community-terms';
 import {PRIVACY_PUBLICATION} from '../content/privacy-catalog';
@@ -29,26 +29,24 @@ export function SafetySheet({target,owner,onClose,onBlocked,onReported}:{target:
  const send=async()=>{setBusy(true);setError('');try{await communityRequest(reportPath(active),owner,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason,detail:detail.trim()})});setDone(`Đã gửi báo cáo ${kindName[active.kind]}. Chúng tôi xem xét trong vòng ${TERMS_REVIEW_HOURS} giờ. Bạn có thể chặn ${target.authorName} để không thấy nội dung của họ nữa.`);setStep('done');onReported?.();}catch(e){setError(e instanceof Error?e.message:'Chưa gửi được báo cáo. Hãy thử lại.');}finally{setBusy(false);}};
  const block=async()=>{setBusy(true);setError('');try{await communityRequest('/blocks',owner,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accountId:target.authorId})});onBlocked(target.authorId);setDone(`Đã chặn ${target.authorName}. Bạn có thể bỏ chặn trong Cài đặt › Bảo mật và quyền riêng tư › Người đã chặn.`);setStep('done');}catch(e){setError(e instanceof Error?e.message:'Chưa chặn được. Hãy thử lại.');}finally{setBusy(false);}};
  const title=step==='menu'?'Tuỳ chọn':step==='block'?`Chặn ${target.authorName}?`:step==='done'?'Đã ghi nhận':`Báo cáo ${kindName[active.kind]}`;
- return <LifeDialog title={title} onClose={onClose} onBack={step==='report'||step==='report-profile'||step==='block'?()=>{setStep('menu');setError('');}:undefined}><div className="ex-dialog cs-sheet">
+ const back=()=>{setStep('menu');setError('');},reporting=step==='report'||step==='report-profile',problem=error&&<p className="ex-notice ex-error" role="alert">{error}</p>;
+ const footer=reporting?<button type="button" className="ex-primary" disabled={busy||!reason} onClick={()=>void send()}>{busy?'Đang gửi…':'Gửi báo cáo'}<ArrowUpRight size={20} aria-hidden="true"/></button>
+  :step==='block'?<div className="ex-actions"><button type="button" className="ex-secondary" onClick={back}>Huỷ</button><button type="button" className="ex-danger" disabled={busy} onClick={()=>void block()}>{busy?'Đang chặn…':'Chặn'}</button></div>
+  :step==='done'?<div className="ex-actions">{done.startsWith('Đã gửi')&&<button type="button" className="ex-secondary" onClick={()=>setStep('block')}>Chặn {target.authorName}</button>}<button type="button" className="ex-primary" onClick={onClose}>Xong</button></div>:undefined;
+ return <ExplorePanel art={step==='done'?'/fix-art/giayto-v4.webp':'/fix-art/suco-v4.webp'} title={title} onClose={onClose} onBack={reporting||step==='block'?back:undefined} footer={footer}>
   {step==='menu'&&<div className="cs-menu" role="list">
-   <button type="button" role="listitem" onClick={()=>setStep('report')}><Flag size={18} aria-hidden="true"/><span><strong>Báo cáo {kindName[target.kind]}</strong><small>Nội dung vi phạm Quy tắc cộng đồng</small></span><ChevronRight size={16} aria-hidden="true"/></button>
-   {target.kind!=='profile'&&<button type="button" role="listitem" onClick={()=>setStep('report-profile')}><UserX size={18} aria-hidden="true"/><span><strong>Báo cáo tài khoản {target.authorName}</strong><small>Tài khoản giả mạo, quấy rối hoặc spam</small></span><ChevronRight size={16} aria-hidden="true"/></button>}
-   <button type="button" role="listitem" className="cs-danger" onClick={()=>setStep('block')}><Ban size={18} aria-hidden="true"/><span><strong>Chặn {target.authorName}</strong><small>Hai bạn sẽ không thấy nội dung của nhau</small></span><ChevronRight size={16} aria-hidden="true"/></button>
+   <button type="button" role="listitem" onClick={()=>setStep('report')}><i><Flag size={19} aria-hidden="true"/></i><span><strong>Báo cáo {kindName[target.kind]}</strong><small>Nội dung vi phạm Quy tắc cộng đồng</small></span><ChevronRight size={18} aria-hidden="true"/></button>
+   {target.kind!=='profile'&&<button type="button" role="listitem" onClick={()=>setStep('report-profile')}><i><UserX size={19} aria-hidden="true"/></i><span><strong>Báo cáo tài khoản {target.authorName}</strong><small>Tài khoản giả mạo, quấy rối hoặc spam</small></span><ChevronRight size={18} aria-hidden="true"/></button>}
+   <button type="button" role="listitem" className="cs-danger" onClick={()=>setStep('block')}><i><Ban size={19} aria-hidden="true"/></i><span><strong>Chặn {target.authorName}</strong><small>Hai bạn sẽ không thấy nội dung của nhau</small></span><ChevronRight size={18} aria-hidden="true"/></button>
   </div>}
-  {(step==='report'||step==='report-profile')&&<>
-   <fieldset className="cs-reasons"><legend>Vì sao bạn báo cáo {kindName[active.kind]} này?</legend>{REPORT_OPTIONS.map(o=><label key={o.id} data-on={reason===o.id||undefined}><input type="radio" name="cs-reason" value={o.id} checked={reason===o.id} onChange={()=>setReason(o.id)}/><span><strong>{o.label}</strong><small>{o.note}</small></span></label>)}</fieldset>
-   <label className="cs-detail">Mô tả thêm (không bắt buộc)<textarea rows={3} maxLength={400} value={detail} onChange={e=>setDetail(e.target.value)} placeholder="Điều gì khiến bạn lo ngại?"/></label>
-   <p className="ex-caption">Người bị báo cáo không biết ai đã báo cáo. Nếu có ai đang gặp nguy hiểm, hãy gọi 113 hoặc 115.</p>
-   {error&&<p className="ex-notice ex-error" role="alert">{error}</p>}
-   <button type="button" className="ex-primary ex-full" disabled={busy||!reason} onClick={()=>void send()}>{busy?'Đang gửi…':'Gửi báo cáo'}</button>
+  {reporting&&<>
+   <fieldset className="cs-reasons"><legend>Vì sao bạn báo cáo {kindName[active.kind]} này?</legend>{REPORT_OPTIONS.map(o=><label key={o.id}><input type="radio" name="cs-reason" value={o.id} checked={reason===o.id} onChange={()=>setReason(o.id)}/><span><strong>{o.label}</strong><small>{o.note}</small></span></label>)}</fieldset>
+   <label className="ex-field"><span>Mô tả thêm (không bắt buộc)</span><textarea rows={3} maxLength={400} value={detail} onChange={e=>setDetail(e.target.value)} placeholder="Điều gì khiến bạn lo ngại?"/></label>
+   <p className="ex-caption">Người bị báo cáo không biết ai đã báo cáo. Nếu có ai đang gặp nguy hiểm, hãy gọi 113 hoặc 115.</p>{problem}
   </>}
-  {step==='block'&&<>
-   <ul className="cs-points"><li>Hai bạn không còn thấy bài viết, bình luận và trang cá nhân của nhau trong ứng dụng.</li><li>Kết nối bạn bè (nếu có) bị gỡ và người kia không gửi được lời mời mới.</li><li>{target.authorName} không nhận được thông báo nào.</li><li>Bỏ chặn bất cứ lúc nào trong Cài đặt › Bảo mật và quyền riêng tư › Người đã chặn.</li></ul>
-   {error&&<p className="ex-notice ex-error" role="alert">{error}</p>}
-   <div className="ex-dialog-actions"><button type="button" className="ex-secondary" onClick={()=>setStep('menu')}>Huỷ</button><button type="button" className="ex-primary cs-block-confirm" disabled={busy} onClick={()=>void block()}><Ban size={16} aria-hidden="true"/>{busy?'Đang chặn…':'Chặn'}</button></div>
-  </>}
-  {step==='done'&&<><div className="cs-done"><ShieldCheck size={26} aria-hidden="true"/><p role="status">{done}</p></div><div className="ex-dialog-actions">{done.startsWith('Đã gửi')&&<button type="button" className="ex-secondary" onClick={()=>setStep('block')}>Chặn {target.authorName}</button>}<button type="button" className="ex-primary" onClick={onClose}>Xong</button></div></>}
- </div></LifeDialog>;
+  {step==='block'&&<><ul className="cs-points"><li>Hai bạn không còn thấy bài viết, bình luận và trang cá nhân của nhau trong ứng dụng.</li><li>Kết nối bạn bè (nếu có) bị gỡ và người kia không gửi được lời mời mới.</li><li>{target.authorName} không nhận được thông báo nào.</li><li>Bỏ chặn bất cứ lúc nào trong Cài đặt › Bảo mật và quyền riêng tư › Người đã chặn.</li></ul>{problem}</>}
+  {step==='done'&&<p className="ex-lead" role="status">{done}</p>}
+ </ExplorePanel>;
 }
 
 export function TermsInformation({compact=false}:{compact?:boolean}){
@@ -63,18 +61,13 @@ export function TermsInformation({compact=false}:{compact?:boolean}){
 export function TermsGate({owner,onAccepted,onClose}:{owner:string;onAccepted:()=>void;onClose:()=>void}){
  const [checked,setChecked]=useState(false),[adult,setAdult]=useState(false),[full,setFull]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const accept=async()=>{setBusy(true);setError('');try{await communityRequest('/terms',owner,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:TERMS_VERSION,accept:true,ageConfirmed:true})});onAccepted();}catch(e){setError(e instanceof Error?e.message:'Chưa lưu được. Hãy thử lại.');}finally{setBusy(false);}};
- return <LifeDialog title={full?'Điều khoản & Quy tắc cộng đồng':'Trước khi chia sẻ'} onClose={onClose} onBack={full?()=>setFull(false):undefined} scrollBody><div className="ex-dialog cs-sheet">
-  {full?<TermsInformation compact/>:<>
-   <div className="cs-gate-head"><FileText size={22} aria-hidden="true"/><p>Bài viết, bình luận và nhóm hiển thị với người khác. Hãy đọc và đồng ý Quy tắc cộng đồng trước khi chia sẻ.</p></div>
-   <ul className="cs-points">{TERMS_SUMMARY.map(t=><li key={t}>{t}</li>)}</ul>
-   <button type="button" className="ex-secondary ex-full" onClick={()=>setFull(true)}>Đọc toàn bộ Điều khoản & Quy tắc cộng đồng</button>
-  </>}
-  <label className="cs-agree"><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>Tôi đủ {COMMUNITY_MIN_AGE} tuổi trở lên.</span></label>
-  <label className="cs-agree"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/><span>Tôi đã đọc và đồng ý Điều khoản sử dụng & Quy tắc cộng đồng.</span></label>
-  <p className="cs-age-note">Chưa đủ {COMMUNITY_MIN_AGE} tuổi? Bạn vẫn dùng được các công cụ khác của Tôi Tự Lập.</p>
-  {error&&<p className="ex-notice ex-error" role="alert">{error}</p>}
-  <button type="button" className="ex-primary ex-full" disabled={!checked||!adult||busy} onClick={()=>void accept()}>{busy?'Đang lưu…':'Đồng ý và tiếp tục'}</button>
- </div></LifeDialog>;
+ return <ExplorePanel art="/fix-art/giayto-v4.webp" title={full?'Điều khoản & Quy tắc cộng đồng':'Trước khi chia sẻ'} note={full?undefined:'Bài viết, bình luận và nhóm hiển thị với người khác. Hãy đọc và đồng ý Quy tắc cộng đồng.'} onClose={onClose} onBack={full?()=>setFull(false):undefined} footer={<div className="cs-consent">
+   <label className="cs-agree"><input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)}/><span>Tôi đủ {COMMUNITY_MIN_AGE} tuổi trở lên.</span></label>
+   <label className="cs-agree"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/><span>Tôi đã đọc và đồng ý Điều khoản sử dụng & Quy tắc cộng đồng.</span></label>
+   {error&&<p className="ex-notice ex-error" role="alert">{error}</p>}
+   <button type="button" className="ex-primary" disabled={!checked||!adult||busy} onClick={()=>void accept()}>{busy?'Đang lưu…':'Đồng ý và tiếp tục'}<ArrowUpRight size={20} aria-hidden="true"/></button></div>}>
+  {full?<TermsInformation compact/>:<><ul className="cs-points">{TERMS_SUMMARY.map(t=><li key={t}>{t}</li>)}</ul><button type="button" className="ex-secondary ex-full" onClick={()=>setFull(true)}>Đọc toàn bộ điều khoản và quy tắc</button><p className="ex-caption">Chưa đủ {COMMUNITY_MIN_AGE} tuổi? Bạn vẫn dùng được các công cụ khác của Tôi Tự Lập.</p></>}
+ </ExplorePanel>;
 }
 
 /** Hook: chạy việc chia sẻ sau khi chắc chắn người dùng đã đồng ý điều khoản (hỏi máy chủ một lần mỗi phiên). */

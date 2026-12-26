@@ -32,7 +32,7 @@ test('Bảng tin mở bằng bốn cánh cửa Đọc, Xem, Nghe, Chơi và ô K
     assert.match(doors,new RegExp(`onPick\\('${filter}'\\)[^]*?<strong>${door}</strong>`),door);
   for(const image of ['/house-assets/desk.webp','/meal-assets/coffee.webp','/assets/mood-cloud.webp','/assets/play-kite.webp','/assets/mood-friends.webp'])
     assert.ok(existsSync(new URL('../public'+image,import.meta.url)),image);
-  assert.match(page,/Quay lại/);
+  assert.match(read('components/explore-rooms.tsx'),/className="ex-back"[^\n]*Quay lại<\/button>/);
   assert.doesNotMatch(page,/ex-filters|ex-invitation|ExploreTopicGrid|ExploreQuizCard/);
   assert.doesNotMatch(css,/\.ex-filters|\.ex-invitation|\.ex-quiz|\.ex-topic-grid/);
   const block=css.slice(css.indexOf('/* Bảng tin: four doors'));
