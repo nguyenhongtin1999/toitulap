@@ -1,8 +1,8 @@
-import {PRIVACY_PUBLICATION} from './privacy-catalog';
+import {PRIVACY_PUBLICATION} from './privacy-catalog.ts';
 
 /** Đồng bộ với COMMUNITY_TERMS_VERSION ở server/community-safety.ts. */
-export const TERMS_VERSION='2026-12-14';
-export const TERMS_UPDATED_AT='14/12/2026';
+export const TERMS_VERSION='2026-12-26';
+export const TERMS_UPDATED_AT='26/12/2026';
 /** Tuổi tối thiểu để đăng bài, bình luận và tham gia nhóm (đồng bộ với server). */
 export const COMMUNITY_MIN_AGE=16;
 export const TERMS_REVIEW_HOURS=24;
@@ -16,7 +16,7 @@ export const TERMS_SUMMARY=[
  `Báo cáo và chặn luôn có sẵn; báo cáo được xem xét trong vòng ${TERMS_REVIEW_HOURS} giờ.`,
 ];
 
-export const TERMS_SECTIONS:{id:string;title:string;body:string[]}[]=[
+export const TERMS_SECTIONS:{id:string;title:string;body:string[];/** Văn bản của nơi khác được nhắc trong mục. */links?:{label:string;href:string}[]}[]=[
  {id:'scope',title:'1. Phạm vi',body:[
   'Điều khoản này áp dụng khi bạn dùng Tôi Tự Lập trên web, Android và iOS, đặc biệt các phần cộng đồng: trang cá nhân, khoảnh khắc, bài viết, ảnh, bình luận, nhóm và kết nối bạn bè.',
   `Ứng dụng do ${PRIVACY_PUBLICATION.operatorName} phát triển và vận hành. Cách dữ liệu được lưu và xử lý được nêu ở trang Quyền riêng tư.`,
@@ -45,13 +45,24 @@ export const TERMS_SECTIONS:{id:string;title:string;body:string[]}[]=[
   'Bạn giữ quyền với nội dung mình tạo. Khi đăng, bạn cho phép ứng dụng lưu trữ và hiển thị nội dung đó cho đúng những người bạn đã chọn (chỉ mình bạn, bạn bè, nhóm hoặc cộng đồng).',
   'Bạn có thể sửa hoặc xoá bài viết, bình luận của mình bất cứ lúc nào. Người khác có thể đã xem hoặc lưu lại nội dung trước khi bạn xoá.',
  ]},
- {id:'info',title:'6. Thông tin tham khảo',body:[
+ // Câu đồng ý tuân theo Điều khoản của YouTube và đường dẫn tới Điều khoản đó là yêu cầu của YouTube
+ // (YouTube API Services Developer Policies, III.A.1). Còn dùng khung phát YouTube thì giữ nguyên.
+ {id:'media',title:'6. Video YouTube và podcast Spotify',body:[
+  'Video và podcast trong Khám phá phát bằng trình phát chính thức của YouTube và Spotify. Tôi Tự Lập không tải về, không sửa và không giữ bản sao. Quyền với mỗi nội dung thuộc về tác giả hoặc chủ sở hữu.',
+  'Ứng dụng dùng dịch vụ API của YouTube để phát video. Khi dùng ứng dụng, bạn đồng ý tuân theo Điều khoản dịch vụ của YouTube đối với các video này. Với podcast, bạn tuân theo Điều khoản sử dụng của Spotify.',
+  'Tôi Tự Lập không thuộc YouTube, Spotify hay các kênh được giới thiệu, và không được họ bảo trợ.',
+  'Một video hoặc podcast có thể ngừng phát khi tác giả, YouTube hoặc Spotify gỡ xuống. Tác giả hoặc chủ sở hữu muốn gỡ nội dung của mình khỏi Khám phá có thể viết tới email ở mục Liên hệ.',
+ ],links:[
+  {label:'Điều khoản dịch vụ của YouTube',href:'https://www.youtube.com/t/terms'},
+  {label:'Điều khoản sử dụng của Spotify',href:'https://www.spotify.com/legal/end-user-agreement/'},
+ ]},
+ {id:'info',title:'7. Thông tin tham khảo',body:[
   'Nội dung về sức khoẻ, tâm trạng, tiền bạc, giấy tờ trong ứng dụng chỉ để tham khảo và tự chuẩn bị, không thay thế tư vấn của bác sĩ, chuyên gia hay cơ quan có thẩm quyền.',
  ]},
- {id:'changes',title:'7. Thay đổi điều khoản',body:[
+ {id:'changes',title:'8. Thay đổi điều khoản',body:[
   'Khi điều khoản thay đổi đáng kể, ứng dụng sẽ hiển thị bản mới và đề nghị bạn đồng ý lại trước khi tiếp tục chia sẻ.',
  ]},
- {id:'contact',title:'8. Liên hệ',body:[
+ {id:'contact',title:'9. Liên hệ',body:[
   `Câu hỏi về điều khoản, khiếu nại về nội dung hoặc yêu cầu gỡ nội dung: ${PRIVACY_PUBLICATION.supportEmail}.`,
  ]},
 ];

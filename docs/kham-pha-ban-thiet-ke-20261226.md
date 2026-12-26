@@ -57,6 +57,17 @@ Danh mục có 44 bài viết, 12 video và 10 podcast, chia cho bảy chủ đ�
 - `video:planner` giới thiệu cuốn sổ kênh tác giả bán; lời giới thiệu trong app nói rõ điều đó.
 - Podcast mới đối chiếu tên, phần mô tả và độ dài, chưa nghe hết từng tập; lời giới thiệu trong app không nói quá những điều đó.
 
+### Điều khoản của YouTube và Spotify phải giữ
+
+Đối chiếu ngày 26/12/2026 với Điều khoản YouTube, YouTube API Services Developer Policies và Spotify Widget Terms.
+
+- Chỉ phát bằng khung chính thức: không tải về, không tách tiếng, không che hay sửa khung, không phát khi đã đóng bảng. Giữ `referrerPolicy` và `origin` trên khung để YouTube biết app nào đang phát.
+- Không bắt người xem làm gì ngoài bấm phát, không thưởng cho việc xem, không thu tiền để xem. Không bán quảng cáo ở trang mà video là lý do chính để ghé.
+- Điều khoản sử dụng có mục Video YouTube và podcast Spotify: người dùng tuân theo Điều khoản YouTube, kèm đường dẫn. Đổi mục này thì đổi `TERMS_VERSION`, `TERMS_UPDATED_AT` và `COMMUNITY_TERMS_VERSION`; để nguyên `COMMUNITY_TERMS_SINCE`, vì nâng số đó là bắt mọi người đồng ý lại.
+- Quyền riêng tư có nhóm Video YouTube & podcast Spotify: tên YouTube API Services, dữ liệu gửi đi, cookie, đường dẫn tới Chính sách của Google và Spotify. App đọc thêm gì từ khung phát, hoặc bắt đầu lưu lịch sử xem, thì sửa nhóm này trước.
+- YouTube còn yêu cầu người dùng đồng ý với chính sách quyền riêng tư trước khi dùng (III.A.2). App chưa có bước này.
+- Spotify không cho dùng nút phát vào mục đích thương mại. Trước khi bán gói trả phí, hỏi lại Spotify hoặc chuyển podcast thành đường dẫn.
+
 ### Thêm một video hay podcast
 
 1. Thêm một dòng trong `EXPLORE_VIDEOS` hoặc `EXPLORE_PODCASTS`: tên theo tác giả, số phút, hình riêng, lời giới thiệu từ 50 tới 175 ký tự.

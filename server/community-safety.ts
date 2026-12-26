@@ -1,8 +1,14 @@
 import {bodyJson,HttpError} from './account-service.ts';
 import {COMMUNITY_POST_VISIBILITY} from '../lib/community-activity.mjs';
 
-/** Phiên bản Điều khoản & Quy tắc cộng đồng hiện hành. Đổi chuỗi này khi nội dung điều khoản thay đổi đáng kể. */
-export const COMMUNITY_TERMS_VERSION='2026-12-14';
+/** Phiên bản Điều khoản & Quy tắc cộng đồng hiện hành, ghi vào lời đồng ý của từng người. Đổi mỗi khi sửa nội dung điều khoản. */
+export const COMMUNITY_TERMS_VERSION='2026-12-26';
+/**
+ * Bản cũ nhất còn hiệu lực với việc chia sẻ: ai đã đồng ý từ bản này trở đi thì không bị hỏi lại.
+ * Chỉ nâng lên khi điều khoản về việc chia sẻ thay đổi đáng kể. Khi Góc cộng đồng đang khoá thì chưa nâng: cổng khoá không nhận lời đồng ý mới,
+ * nên người từng chia sẻ sẽ không sửa được bài cũ của mình. Bản 26/12/2026 chỉ thêm mục về YouTube và Spotify.
+ */
+export const COMMUNITY_TERMS_SINCE='2026-12-14';
 export const COMMUNITY_MIN_AGE=16;
 export const REPORT_REASONS=['spam','abuse','unsafe','privacy','underage','other'] as const;
 
@@ -37,7 +43,7 @@ export function assertClean(...texts:(string|null|undefined)[]){
 export async function termsAccepted(db:D1Database,viewer:string){
  if(!viewer)return false;
  const row=await db.prepare('SELECT version FROM community_terms WHERE account_id=?').bind(viewer).first<{version:string}>();
- return row?.version===COMMUNITY_TERMS_VERSION;
+ return !!row&&row.version>=COMMUNITY_TERMS_SINCE;
 }
 export async function requireTerms(db:D1Database,viewer:string){
  if(!await termsAccepted(db,viewer))throw new HttpError(428,'Hãy đọc và đồng ý Điều khoản & Quy tắc cộng đồng trước khi chia sẻ với mọi người.');

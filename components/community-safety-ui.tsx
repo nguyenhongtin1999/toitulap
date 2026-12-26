@@ -52,7 +52,7 @@ export function SafetySheet({target,owner,onClose,onBlocked,onReported}:{target:
 export function TermsInformation({compact=false}:{compact?:boolean}){
  return <article className={'cs-terms'+(compact?' is-compact':'')}>
   {!compact&&<header><span>ĐIỀU KHOẢN · CẬP NHẬT {TERMS_UPDATED_AT}</span><h1>Điều khoản sử dụng & Quy tắc cộng đồng</h1><p>Cùng giữ Tôi Tự Lập là nơi an toàn để chia sẻ chuyện đời thường.</p></header>}
-  {TERMS_SECTIONS.map(s=><section key={s.id} id={'terms-'+s.id}><h2>{s.title}</h2>{s.body.map(t=><p key={t}>{t}</p>)}</section>)}
+  {TERMS_SECTIONS.map(s=><section key={s.id} id={'terms-'+s.id}><h2>{s.title}</h2>{s.body.map(t=><p key={t}>{t}</p>)}{s.links&&<ul className="cs-terms-links">{s.links.map(l=><li key={l.href}><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<ArrowUpRight size={16} aria-hidden="true"/></a></li>)}</ul>}</section>)}
   <p className="cs-terms-meta">Người vận hành: {PRIVACY_PUBLICATION.operatorName} · <a href={'mailto:'+PRIVACY_PUBLICATION.supportEmail}>{PRIVACY_PUBLICATION.supportEmail}</a> · Phiên bản {TERMS_VERSION}</p>
  </article>;
 }

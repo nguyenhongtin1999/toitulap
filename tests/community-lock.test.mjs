@@ -2,7 +2,7 @@ import test,{mock} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {COMMUNITY_TERMS_VERSION} from '../server/community-safety.ts';
+import {COMMUNITY_TERMS_SINCE,COMMUNITY_TERMS_VERSION} from '../server/community-safety.ts';
 import {handleCommunityRequest} from '../server/community-service.ts';
 import {COMMUNITY_LOCKED_MESSAGE} from '../server/community-lock.ts';
 import {COMMUNITY_OPEN} from '../lib/launch-locks.ts';
@@ -143,4 +143,19 @@ test('mở lại thì bài, bạn bè và nhóm cũ hiện như trước; bỏ q
  assert.equal((await h.byDefault('/friends','A')).status,COMMUNITY_OPEN?200:403);
  // Cổng vào duy nhất ở máy chủ không tự mở khoá.
  assert.match(readFileSync(new URL('../worker/index.ts',import.meta.url),'utf8'),/await handleCommunityRequest\(request, env\)/);
+});
+
+test('khi khoá, người đã đồng ý bản điều khoản còn hiệu lực vẫn sửa được bài từng chia sẻ, không bị hỏi lại',async()=>{
+ const {h,ids,ok}=await seeded(),agreed=version=>h.sqlite.prepare('UPDATE community_terms SET version=? WHERE account_id=?').run(version,h.people.A.id);
+ // Cổng khoá không nhận lời đồng ý mới, nên đổi phiên bản điều khoản lúc này không được làm hỏng lời đồng ý cũ.
+ assert.ok(COMMUNITY_TERMS_SINCE<=COMMUNITY_TERMS_VERSION);assert.equal(COMMUNITY_OPEN||COMMUNITY_TERMS_SINCE==='2026-12-14',true);
+ agreed('2026-12-14');
+ assert.deepEqual(await ok(await h.call('/terms','A')),{accepted:true,version:COMMUNITY_TERMS_VERSION});
+ await ok(await h.call('/posts/'+ids.publicA,'A','PATCH',moment({audience:'community',body:'Sửa chính tả.'})));
+ // Bản cũ hơn nữa, hoặc chưa đồng ý bao giờ, thì vẫn phải hỏi.
+ agreed('2026-10-31');
+ assert.equal((await ok(await h.call('/terms','A'))).accepted,false);
+ assert.equal((await h.call('/posts/'+ids.publicA,'A','PATCH',moment({audience:'community',body:'Sửa nữa.'}))).status,428);
+ h.sqlite.prepare('DELETE FROM community_terms WHERE account_id=?').run(h.people.A.id);
+ assert.equal((await ok(await h.call('/terms','A'))).accepted,false);
 });

@@ -419,11 +419,11 @@
     },
     {
       "name": "YouTube (Google)",
-      "purpose": "embedded video player, loaded only when the user opens a video in Khám phá"
+      "purpose": "embedded video player controlled through YouTube API Services (IFrame Player API), loaded only when the user opens a video in Khám phá; the app reads the current playback second on the device and stores no watch history"
     },
     {
       "name": "Spotify",
-      "purpose": "embedded podcast player, loaded only when the user opens a podcast in Khám phá"
+      "purpose": "embedded podcast player, loaded only when the user opens a podcast in Khám phá; stores no listening history"
     }
   ],
   "unverified": [
