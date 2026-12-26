@@ -1,14 +1,18 @@
 import { EXPLORE_EDITORIAL, EXPLORE_PODCASTS, EXPLORE_VIDEOS } from '../content/explore-catalog.ts';
+import { FINDS } from '../content/explore-finds.ts';
+import { formOf } from './explore-finds.ts';
 
 export type BagKind = 'read' | 'watch' | 'listen';
 /** Một món trong túi: bài viết, video hoặc podcast có thật trong Khám phá. */
-export type BagItem = { id: string; kind: BagKind; title: string; meta: string; image: string; alt: string; topic: string };
+export type BagItem = { id: string; kind: BagKind; title: string; meta: string; intro: string; image: string; alt: string; topic: string; /** Nhân vật ló ra khỏi túi khi xé trúng, cũng là hình trên thẻ và ở đầu bảng. */ art: string; /** Tên gọi khi xé trúng: “một phép tính nhỏ”, “một video”. */ found: string; /** Chữ trên nút mở. */ now: string };
 
-const reads: BagItem[] = EXPLORE_EDITORIAL.map(item => ({ id: item.id, kind: 'read', title: item.title, meta: `${item.steps.length} bước nhỏ`, image: item.image, alt: item.alt, topic: item.topic }));
-const watches: BagItem[] = EXPLORE_VIDEOS.map(item => ({ id: item.id, kind: 'watch', title: item.title, meta: item.creator, image: item.image, alt: item.alt, topic: item.topic }));
-const listens: BagItem[] = EXPLORE_PODCASTS.map(item => ({ id: item.id, kind: 'listen', title: item.episode, meta: item.name, image: item.image, alt: item.alt, topic: item.topic }));
-/** Xếp xen kẽ bài viết, video, podcast để hai lần xé liền nhau hiếm khi ra cùng một loại. */
-export const BAG_ITEMS: readonly BagItem[] = Array.from({ length: Math.max(reads.length, watches.length, listens.length) }, (_, row) => [reads[row], watches[row], listens[row]]).flat().filter(item => !!item);
+const reads: BagItem[] = EXPLORE_EDITORIAL.map(item => ({ id: item.id, kind: 'read', title: item.title, meta: formOf(FINDS[item.id]).use, intro: item.intro, image: item.image, alt: item.alt, topic: item.topic, art: FINDS[item.id]?.art || item.image, found: formOf(FINDS[item.id]).found, now: formOf(FINDS[item.id]).now }));
+const watches: BagItem[] = EXPLORE_VIDEOS.map(item => ({ id: item.id, kind: 'watch', title: item.title, meta: item.creator, intro: item.description, image: item.image, alt: item.alt, topic: item.topic, art: '/assets/watch-tv.webp', found: 'một video', now: 'Xem ngay' }));
+const listens: BagItem[] = EXPLORE_PODCASTS.map(item => ({ id: item.id, kind: 'listen', title: item.episode, meta: item.name, intro: item.description, image: item.image, alt: item.alt, topic: item.topic, art: '/assets/mood-cloud.webp', found: 'một tập podcast', now: 'Nghe ngay' }));
+/** Chia bài theo lượt, mỗi lượt mỗi chủ đề một bài, để hai món liền nhau không cùng chủ đề. */
+const byTurns = (items: readonly BagItem[]) => { const topics = [...new Set(items.map(item => item.topic))], seen = new Map<string, number>(); return items.map(item => { const turn = seen.get(item.topic) || 0; seen.set(item.topic, turn + 1); return { item, at: turn * topics.length + topics.indexOf(item.topic) }; }).sort((a, b) => a.at - b.at).map(({ item }) => item); };
+/** Trải đều bài viết, video và podcast, để hai lần xé liền nhau hiếm khi ra cùng một loại. */
+export const BAG_ITEMS: readonly BagItem[] = [byTurns(reads), watches, listens].flatMap(list => list.map((item, index) => ({ item, at: (index + .5) / list.length }))).sort((a, b) => a.at - b.at).map(({ item }) => item);
 export const bagsOf = (kind: BagKind) => BAG_ITEMS.filter(item => item.kind === kind);
 export const bagsAbout = (topic: string) => BAG_ITEMS.filter(item => item.topic === topic);
 

@@ -17,11 +17,13 @@ test('mỗi chủ đề cộng đồng có một nút chủ đề, kèm ảnh c�
   assert.equal(findExploreTopic('Không có'),null);
 });
 
-test('bài viết, video và podcast đều thuộc một chủ đề có trong danh sách', () => {
+test('bài viết, video và podcast đều thuộc một chủ đề có trong danh sách, chủ đề nào cũng đủ món', () => {
   for(const item of [...EXPLORE_EDITORIAL,...EXPLORE_VIDEOS,...EXPLORE_PODCASTS])assert.ok(findExploreTopic(item.topic),item.id);
-  assert.deepEqual(exploreTopicContent('Bữa ăn').editorial.map(i=>i.id),['editorial:first-meal']);
-  assert.deepEqual(exploreTopicContent('Tâm trạng').podcasts.map(i=>i.id),['podcast:tun']);
-  assert.deepEqual(exploreTopicContent('Ở ghép'),{editorial:[],videos:[],podcasts:[]});
+  for(const topic of EXPLORE_TOPICS){
+    const {editorial,videos,podcasts}=exploreTopicContent(topic.name);
+    assert.ok(editorial.length>=6,topic.name+': '+editorial.length+' bài');assert.ok(videos.length+podcasts.length>=1,topic.name+' có video hoặc podcast');
+  }
+  assert.deepEqual(exploreTopicContent('Không có'),{editorial:[],videos:[],podcasts:[]});
 });
 
 test('Bảng tin mở bằng bốn cánh cửa Đọc, Xem, Nghe, Chơi và ô Kể và đọc', () => {

@@ -1,9 +1,7 @@
 'use client';
 import type {ReactNode} from 'react';
-import type {EXPLORE_EDITORIAL} from '../content/explore-catalog';
+import type {ExploreEditorial as Editorial} from '../content/explore-catalog';
 import {findExploreTopic} from '../lib/explore-topics';
-
-type Editorial=typeof EXPLORE_EDITORIAL[number];
 
 /** Tên chủ đề kèm hình nhỏ của chủ đề đó, cùng hình với nút chủ đề ở Bảng tin. */
 export function ExploreTopicMark({name}:{name:string}){

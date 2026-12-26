@@ -7,11 +7,7 @@ import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
 import {BAG_LOOKS,type BagItem,type BagKind,type BagLook} from '../lib/explore-bags';
 
 export const bagArt=(name:string)=>`/explore-bags/${name}.webp`;
-const KIND:Record<BagKind,{found:string;name:string;now:string;open:string;art:string}>={
- read:{found:'một bài đọc',name:'Bài viết',now:'Đọc ngay',open:'Đọc ',art:'/assets/read-book.webp'},
- watch:{found:'một video',name:'Video',now:'Xem ngay',open:'Mở video ',art:'/assets/watch-tv.webp'},
- listen:{found:'một tập podcast',name:'Podcast',now:'Nghe ngay',open:'Mở podcast ',art:'/assets/mood-cloud.webp'},
-};
+const KIND:Record<BagKind,{name:string;open:string}>={read:{name:'Bài viết',open:'Đọc '},watch:{name:'Video',open:'Mở video '},listen:{name:'Podcast',open:'Mở podcast '}};
 // Giữ luôn thẻ ảnh đã tải để trình duyệt lấy lại từ bộ nhớ, không hỏi máy chủ lần nữa.
 const bagImages=new Map<BagLook,{image:HTMLImageElement;ready:Promise<BagLook>}>();
 /** Tải trước ảnh một màu của túi Hôm nay, rồi trả về màu nên hiện: chính màu đó, hoặc màu đầu tiên (đã có sẵn) khi mất mạng. Mạng chậm thì chỉ chờ một nhịp. */
@@ -57,15 +53,17 @@ function SealedBag({look,onTorn}:{look:BagLook;onTorn:(byKeyboard:boolean)=>void
 
 /** Phần đầu Bảng tin: túi Hôm nay với màu `look`, và món vừa nhận được sau khi xé. */
 export function BagHome({pick,look,open,onTorn,onOpen,onNext}:{pick:BagItem;look:BagLook;open:boolean;onTorn:()=>void;onOpen:(item:BagItem)=>void;onNext:()=>void}){
- const main=useRef<HTMLButtonElement>(null),focusNext=useRef(false),kind=KIND[pick.kind];
+ const main=useRef<HTMLButtonElement>(null),focusNext=useRef(false);
+ // Tải sẵn nhân vật của món đang nằm trong túi, để túi vừa rách là nó ló ra ngay, không trễ một nhịp.
+ useEffect(()=>{if(typeof Image!=='undefined')new Image().src=pick.art;},[pick.art]);
  useEffect(()=>{if(open&&focusNext.current){focusNext.current=false;main.current?.focus({preventScroll:true});}},[open]);
  return <div className="eb-top" data-open={open||undefined}>
   <span className="eb-rays" aria-hidden="true"/>
   <h2>{open?'Mở được rồi nè!':<>Hôm nay <br/>mở được gì?</>}</h2>
-  {open?<><div className="eb-bag is-open" data-look={look} aria-hidden="true"><span className="eb-bag-mouth"/><img className="eb-bag-friend" src={kind.art} alt="" width={158} height={158}/><span className="eb-bag-body"><img src={bagArt(look)} alt="" width={640} height={949} draggable={false} style={{clipPath:BODY}}/></span></div>
-   <div className="eb-found"><p>Bạn mở trúng {kind.found}</p><strong>{pick.title}</strong><div><button ref={main} type="button" className="ex-primary" aria-label={kind.now+': '+pick.title} onClick={()=>onOpen(pick)}>{kind.now}</button><button type="button" className="ex-secondary" onClick={onNext}>Xé túi khác</button></div></div></>
+  {open?<><div className="eb-bag is-open" data-look={look} aria-hidden="true"><span className="eb-bag-mouth"/><img className="eb-bag-friend" src={pick.art} alt="" width={158} height={158}/><span className="eb-bag-body"><img src={bagArt(look)} alt="" width={640} height={949} draggable={false} style={{clipPath:BODY}}/></span></div>
+   <div className="eb-found"><p>Bạn mở trúng {pick.found}</p><strong>{pick.title}</strong><div><button ref={main} type="button" className="ex-primary" aria-label={pick.now+': '+pick.title} onClick={()=>onOpen(pick)}>{pick.now}</button><button type="button" className="ex-secondary" onClick={onNext}>Xé túi khác</button></div></div></>
   :<><SealedBag key={pick.id} look={look} onTorn={byKeyboard=>{focusNext.current=byKeyboard;onTorn();}}/><p className="eb-hint" aria-hidden="true">Vuốt ngang miệng túi để xé</p></>}
-  <p className="ex-sr-only" role="status">{open?`Bạn mở trúng ${kind.found}: ${pick.title}`:''}</p>
+  <p className="ex-sr-only" role="status">{open?`Bạn mở trúng ${pick.found}: ${pick.title}`:''}</p>
  </div>;
 }
 

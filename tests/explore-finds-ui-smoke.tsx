@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import React from 'react';
+import {parseHTML} from 'linkedom';
+import {AccountProvider} from '../components/account-provider';
+import {ExploreDraftProvider} from '../components/explore-drafts';
+import {HomeExplore} from '../components/home-explore';
+import {ExploreDesignPin} from '../lib/explore-design-live';
+import type {ExploreDesign} from '../lib/explore-design';
+import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics';
+import {EXPLORE_EDITORIAL} from '../content/explore-catalog';
+import {FINDS,TOPIC_ROOMS} from '../content/explore-finds';
+import {bagsAbout,bagsOf} from '../lib/explore-bags';
+
+// Mở thật từng túi chủ đề và bảng của cả danh mục với một vị khách, bấm thử các khối, ở cả hai bản thiết kế của Khám phá.
+const {window,document}=parseHTML('<html><body></body></html>');
+class MemoryStorage{values=new Map<string,string>();get length(){return this.values.size;}key(i:number){return [...this.values.keys()][i]||null;}getItem(k:string){return this.values.get(k)||null;}setItem(k:string,v:string){this.values.set(k,String(v));}removeItem(k:string){this.values.delete(k);}}
+Object.assign(globalThis,{window,document,Event:window.Event,CustomEvent:window.CustomEvent,localStorage:new MemoryStorage(),sessionStorage:new MemoryStorage(),HTMLElement:window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(run:()=>void)=>setTimeout(run,0),cancelAnimationFrame:clearTimeout,ResizeObserver:class{observe(){}disconnect(){}},getComputedStyle:()=>({transform:'none',getPropertyValue:()=>''})});
+window.HTMLElement.prototype.scrollTo=()=>{};document.documentElement.dataset.reduceMotion='true';
+globalThis.fetch=(async(path:string)=>{if(path==='/api/account/auth-session')return Response.json({ok:true});if(path==='/api/account/session')return Response.json({kind:'guest'});throw Error('Khách mở Khám phá thì không được gọi '+path);}) as typeof fetch;
+const errors:string[]=[];console.error=(...args:unknown[])=>{errors.push(args.map(String).join(' ').slice(0,300));};
+const {createRoot}=await import('react-dom/client');
+const settle=(work:()=>void=()=>{})=>React.act(async()=>{work();for(let i=0;i<3;i++)await new Promise(resolve=>setTimeout(resolve,1));});
+const plain=(text:string|null|undefined)=>(text||'').replaceAll('\u00a0',' '),all=(selector:string,from:ParentNode=document)=>[...from.querySelectorAll(selector)] as HTMLElement[];
+const press=(el:Element|undefined|null,name:string)=>{assert.ok(el,'Có '+name);return settle(()=>{el!.dispatchEvent(new window.Event('click',{bubbles:true}));});};
+const named=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent)===name),starts=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent).startsWith(name));
+const panel=()=>document.querySelector('[role="dialog"]')!,close=()=>press(panel().querySelector('header .life-icon'),'nút đóng');
+let opened:string[]=[],articles:string[]=[],seen=0;
+
+for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
+ const bags=design==='tui-mu';/* Bảng nào cũng vẽ vào trong khung .iphone-shell. */document.body.innerHTML='<div class="iphone-shell"><div id="root"></div></div>';opened=[];articles=[];
+ const root=createRoot(document.querySelector('#root')!);
+ await settle(()=>root.render(<ExploreDesignPin.Provider value={design}><AccountProvider><ExploreDraftProvider><HomeExplore active ready embedded onOpen={id=>{opened.push(id);}} onArticle={id=>{articles.push(id);}}/></ExploreDraftProvider></AccountProvider></ExploreDesignPin.Provider>));
+ for(const {name:topic} of EXPLORE_TOPIC_CHIPS){
+  const items=bagsAbout(topic),reads=items.filter(item=>item.kind==='read'),hero=reads.find(item=>item.id===TOPIC_ROOMS[topic].hero)!;
+  await press(starts(topic),'chủ đề '+topic);
+  if(bags){
+   assert.equal(plain(document.querySelector('.ef-hero h3')!.textContent),hero.title);assert.ok(document.querySelector('.ef-hero .ef'),'món đầu bấm được ngay');
+   assert.equal(all('.ef-card').length,reads.length-1);assert.equal(all('.ef-media').length,items.length-reads.length);assert.equal(all('.ef-shelf li').length,TOPIC_ROOMS[topic].read.length);assert.equal(all('.eb-topics button').length,EXPLORE_TOPIC_CHIPS.length-1);
+   assert.ok(all('.ef-card').every(card=>card.querySelector('.ef-cover img')&&plain(card.querySelector('.ef-cover')!.textContent).length>1),'mặt thẻ nào cũng nói được một điều');
+  }
+  for(const item of EXPLORE_EDITORIAL.filter(entry=>entry.topic===topic)){
+   await press(named('Đọc '+item.title),'thẻ '+item.title);const dialog=panel(),find=FINDS[item.id];seen++;
+   assert.equal(plain(dialog.querySelector('header h3,header h2')!.textContent),item.title);assert.ok(plain(dialog.textContent).includes(item.intro));assert.equal(dialog.getAttribute('data-tone')??dialog.closest('[data-tone]')?.getAttribute('data-tone'),bags?EXPLORE_TOPIC_CHIPS.find(chip=>chip.name===topic)!.tone:'read');
+   assert.equal(all('.ef-keep li',dialog).length,3);assert.equal(all('.ef-sources a',dialog).length,find.sources?.length||0);for(const link of all('.ef-sources a',dialog)){assert.equal(link.getAttribute('target'),'_blank');assert.match(link.getAttribute('rel')||'',/noopener/);}
+   assert.equal(!!dialog.querySelector('.ef-deep'),!!find.read);for(const call of all('.ef-facts a',dialog))assert.match(call.getAttribute('href')||'',/^tel:\d+$/);
+   assert.equal(dialog.querySelectorAll('button button,a button,button a').length,0);for(const el of all('button,a,input',dialog))assert.ok(plain(el.getAttribute('aria-label')||el.textContent).trim()||el.closest('label')||el.id||el.getAttribute('aria-labelledby'),item.id+': nút nào cũng có tên '+el.outerHTML.slice(0,120));
+   // Bấm thử khối đầu tiên của bài.
+   const block=find.blocks[0];
+   if(block.type==='flip'){
+    for(const [index,card] of block.cards.entries()){
+     const [front,back]=all('.ef-side',dialog);assert.ok(plain(front.textContent).endsWith(card.say));assert.equal(back.getAttribute('aria-hidden'),'true','chưa đoán thì chưa đọc ra đáp án');
+     await press(named(block.answers[index?card.right:(card.right+1)%block.answers.length],dialog),'nút đoán');assert.equal(all('.ef-side',dialog)[0].getAttribute('aria-hidden'),'true');assert.ok(dialog.querySelector('.ef-flip[data-seen]'));
+     await press(starts(index===block.cards.length-1?'Xem kết quả':'Thẻ kế tiếp',dialog),'nút sang thẻ kế');
+    }
+    assert.equal(plain(dialog.querySelector('.ef-score .ef-big')!.textContent),`${block.cards.length-1}/${block.cards.length}`);assert.equal(all('.ef-review li',dialog).length,block.cards.length);
+   }else if(block.type==='choose'){
+    assert.equal(all('.ef-ticket',dialog).length,0);for(const option of block.options){await press(named(option.name,dialog),option.name);assert.equal(plain(dialog.querySelector('.ef-ticket strong')!.textContent),option.head);}
+   }else if(block.type==='tally'){
+    for(const [index] of block.asks.entries())await press(all('.ef-tally .ef-field',dialog)[index].querySelectorAll('button')[index%2],'câu '+index);assert.equal(plain(dialog.querySelector('.ef-answer .ef-big')!.textContent),block.sides[0]);
+   }else if(block.type==='count'){
+    const total=block.steps.reduce((sum,_,index)=>sum+block.steps.length-index,0);for(let i=0;i<total;i++)await press(starts('Tìm thấy',dialog),'nút đếm');assert.ok(plain(dialog.querySelector('.ef-sense')!.textContent).includes(block.done.slice(0,20)));
+   }else if(block.type==='combine'){
+    const groups=all('.ef-field',dialog),before=plain(dialog.querySelector('.ef-ticket strong')!.textContent);await press(groups[0].querySelectorAll('button')[1],'lựa chọn khác');assert.notEqual(plain(dialog.querySelector('.ef-ticket strong')!.textContent),before);
+   }else if(block.type==='messages'){
+    const chips=all('.ef-chips button',dialog),tones=all('.ef-tones button',dialog);await press(chips.at(-1),'tình huống cuối');if(tones.length)await press(tones.at(-1),'giọng cuối');assert.equal(plain(dialog.querySelector('.ef-sent')!.textContent),block.cases.at(-1)!.texts.at(-1));
+   }else if(block.type==='calc'){
+    assert.ok(plain(dialog.querySelector('.ef-answer .ef-big')!.textContent));assert.ok(all('.ef-slide',dialog).every(slide=>slide.getAttribute('aria-label')||slide.getAttribute('aria-labelledby')));
+   }
+   if(bags){
+    // Sang món kế tiếp ngay trong bảng, rồi mở bài dài hơn ở Thư viện.
+    const list=EXPLORE_EDITORIAL.filter(entry=>entry.topic===topic),next=list[(list.indexOf(item)+1)%list.length];await press(panel().querySelector('.ef-next'),'món kế tiếp');assert.equal(plain(panel().querySelector('header h3,header h2')!.textContent),next.title);
+    if(FINDS[next.id].read){await press(panel().querySelector('.ef-deep'),'đọc kỹ hơn');assert.equal(articles.at(-1),FINDS[next.id].read);assert.equal(document.querySelector('[role="dialog"]'),null);}else await close();
+   }else{await press(panel().querySelector('.ex-primary'),'nút chính');assert.equal(opened.at(-1),item.tool);assert.equal(document.querySelector('[role="dialog"]'),null);}
+  }
+  await press(starts('Quay lại'),'nút quay lại');
+ }
+ if(bags){
+  // Túi Đọc: mỗi chủ đề một hàng; mở túi chủ đề từ đây thì quay lại vẫn về túi Đọc.
+  await press(starts('Đọc, '),'túi Đọc');assert.equal(all('.ef-lane').length,EXPLORE_TOPIC_CHIPS.length);assert.equal(all('.ef-lane .ef-card').length,bagsOf('read').length);
+  await press(named('Mở túi Tiền bạc'),'mở túi từ hàng');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Tiền bạc');await press(starts('Quay lại'),'nút quay lại');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Túi Đọc');
+  await press(starts('Quay lại'),'nút quay lại');assert.match(plain(document.body.textContent),/Hôm nay mở được gì\?/);
+  // Từ túi này sang thẳng túi khác.
+  await press(starts('Bữa ăn'),'chủ đề');await press(named('Nếp sống',document.querySelector('.eb-topics')!),'túi khác');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Nếp sống');
+ }
+ await settle(()=>root.unmount());
+}
+assert.equal(seen,EXPLORE_EDITORIAL.length*2);assert.deepEqual(errors,[],'không có lỗi nào khi vẽ');
+console.log(`PASS: mở ${seen} bảng ở hai bản thiết kế, bấm thử thẻ lật, lựa chọn, câu hỏi, bộ đếm, bộ ghép, tin nhắn mẫu, món kế tiếp và Thư viện.`);

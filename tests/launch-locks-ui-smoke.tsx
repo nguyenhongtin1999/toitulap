@@ -12,6 +12,7 @@ import {LOCKED_LABEL,PLAY_LABEL,lockedText} from '../lib/launch-locks';
 import type {ProfileTab} from '../lib/profile-community';
 import {ExploreDesignPin} from '../lib/explore-design-live';
 import type {ExploreDesign} from '../lib/explore-design';
+import {bagsOf,bagsAbout} from '../lib/explore-bags';
 
 // Mở thật các màn có lối vào cộng đồng khi đang khoá, với khách và với người đã đăng nhập, rồi xem màn hình và các lệnh gọi máy chủ.
 // Khám phá có hai bản thiết kế (lib/explore-design.ts): bản nào cũng phải khoá như nhau.
@@ -62,7 +63,7 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[])for(member of [fals
   for(const [index,label] of [[3,PLAY_LABEL],[4,LOCKED_LABEL]] as const){const caption=shelf[index].querySelector('small')!;assert.equal(caption.textContent,label);assert.equal(caption.firstElementChild!.tagName.toLowerCase(),'svg','ổ khoá nằm bên trái nhãn');}
   // Xé túi Hôm nay: nhận một món có thật, mở đúng món đó; xé túi khác thì ra món khác.
   const look=()=>document.querySelector('.eb-bag')!.getAttribute('data-look')!,looks=[look()];assert.equal(looks[0],'today','túi đầu tiên giữ màu cam');
-  document.documentElement.dataset.reduceMotion='true';await press('Xé túi Hôm nay');await settle();assert.equal(look(),looks[0],'túi đã xé cùng màu với túi còn kín');assert.match(screen(),/Mở được rồi nè!Bạn mở trúng một (?:bài đọc|video|tập podcast)/);const first=document.querySelector('.eb-found strong')!.textContent!;
+  document.documentElement.dataset.reduceMotion='true';await press('Xé túi Hôm nay');await settle();assert.equal(look(),looks[0],'túi đã xé cùng màu với túi còn kín');assert.match(screen(),/Mở được rồi nè!Bạn mở trúng (?:một|năm) /);const first=document.querySelector('.eb-found strong')!.textContent!;
   assert.ok(document.querySelector('.eb-top [role="status"]')!.textContent!.endsWith(first));assert.ok(button(' ngay: '+first));clean(who+', đã xé túi');
   await press('Xé túi khác');assert.match(screen(),home);looks.push(look());await press('Xé túi Hôm nay');await settle();assert.notEqual(document.querySelector('.eb-found strong')!.textContent,first);await press('Xé túi khác');looks.push(look());delete document.documentElement.dataset.reduceMotion;
   assert.equal(new Set(looks).size,3,'mỗi lần xé túi khác là một màu khác: '+looks);assert.ok([...document.querySelectorAll('.eb-bag img')].every(img=>img.getAttribute('src')===`/explore-bags/${look()}.webp`));
@@ -82,12 +83,12 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[])for(member of [fals
   launch={nonce:nonce+1,...wanted};await draw();assert.match(screen(),home,JSON.stringify(wanted));clean(who+', mở '+JSON.stringify(wanted));
  }
  // Các phần đọc, xem, nghe, chủ đề và Đã lưu vẫn mở được.
- for(const [index,[filter,title]] of ((bags?[['read','Túi Đọc2 bài viết ngắn'],['videos','Túi Xem2 video mẹo hay'],['podcasts','Túi Nghe2 tập podcast']]:[['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']]) as ['read'|'videos'|'podcasts',string][]).entries()){launch={nonce:20+index,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
+ for(const [index,[filter,title]] of ((bags?[['read',`Túi Đọc${bagsOf('read').length} bài viết ngắn`],['videos',`Túi Xem${bagsOf('watch').length} video mẹo hay`],['podcasts',`Túi Nghe${bagsOf('listen').length} tập podcast`]]:[['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']]) as ['read'|'videos'|'podcasts',string][]).entries()){launch={nonce:20+index,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
  await press('Chơi');assert.ok(screen().includes((bags?'Túi này còn niêm phongPhần Chơi ':'Phần này ')+PLAY_LABEL.toLocaleLowerCase('vi-VN')));assert.equal(button('Chơi'),undefined);clean(who+', Chơi');
  assert.deepEqual([...document.querySelectorAll(bags?'.eb-item':'.ex-mini-door')].map(el=>(el.getAttribute('aria-label')||el.textContent)!.split(',')[0]),['Đọc','Xem','Nghe'],'trang Chơi dẫn sang ba ô đang có nội dung');
- await press('Xem');assert.match(screen(),bags?/Túi Xem2 video/:/Mẹo hay, xem trong vài phút/);clean(who+', từ Chơi sang Xem');await press('Quay lại');assert.match(screen(),home);
- assert.equal(button('Ở ghép'),undefined,'Chủ đề chưa có nội dung biên tập thì chưa hiện');
- await press('Bữa ăn');assert.match(screen(),bags?/Bên trong có gì/:/Đọc nhanh/);assert.doesNotMatch(screen(),/Chuyện về Bữa ăn/);clean(who+', chủ đề');await press('Quay lại');
+ await press('Xem');assert.match(screen(),bags?/Túi Xem\d+ video/:/Mẹo hay, xem trong vài phút/);clean(who+', từ Chơi sang Xem');await press('Quay lại');assert.match(screen(),home);
+ // Chủ đề nào cũng mở được khi đang khoá, kể cả Ở ghép, và chỉ có nội dung biên tập, không có bài của ai.
+ for(const topic of ['Bữa ăn','Ở ghép']){const reads=bagsAbout(topic).filter(item=>item.kind==='read').length;await press(topic);assert.match(screen(),bags?new RegExp(`Trong túi còn ${reads-1} món`):/Đọc nhanh/);assert.doesNotMatch(screen(),new RegExp('Chuyện về '+topic));clean(who+', '+topic);await press('Quay lại');}
  await press(bags?'Đã lưu, ':'Bộ sưu tập đã lưu');assert.match(screen(),member?bags?/Bên trong có gì/:/Bài viết đã lưu/:/Giữ lại điều bạn thích/);clean(who+', Đã lưu');
  assert.deepEqual([...new Set(calls)].sort(),member?['GET /feed?scope=all','GET /feed?scope=saved']:[],who+': Khám phá chỉ hỏi dấu lưu của chính mình');
  // Trang Tôi: còn khoảnh khắc và hồ sơ riêng, không còn bạn bè, nhóm, mã kết nối, chia sẻ và bình luận.

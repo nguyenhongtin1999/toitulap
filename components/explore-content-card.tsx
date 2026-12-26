@@ -2,11 +2,7 @@
 import type {ReactNode} from 'react';
 import {ArrowUpRight,Play} from 'lucide-react';
 import {ExploreTopicMark} from './explore-topics';
-import type {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog';
-
-type Editorial=typeof EXPLORE_EDITORIAL[number];
-type Video=typeof EXPLORE_VIDEOS[number];
-type Podcast=typeof EXPLORE_PODCASTS[number];
+import type {ExploreEditorial as Editorial,ExplorePodcast as Podcast,ExploreVideo as Video} from '../content/explore-catalog';
 
 /* Bài viết màu vàng, video màu xanh đêm, podcast màu tím: đúng màu ba ô Đọc, Xem, Nghe, nằm ở trang nào cũng vậy. */
 export function ExploreEditorialCard({item,onOpen,action}:{item:Editorial;onOpen:()=>void;action?:ReactNode}){

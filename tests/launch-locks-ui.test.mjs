@@ -8,7 +8,7 @@ import {build} from 'esbuild';
 import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL,lockedText} from '../lib/launch-locks.ts';
 import {MINI_APP_DIRECTORY} from '../content/mini-app-directory.ts';
 import {appQuickActions} from '../lib/app-quick-actions.ts';
-import {EXPLORE_TOPIC_CHIPS} from '../lib/explore-topics.ts';
+import {EXPLORE_TOPIC_CHIPS,EXPLORE_TOPICS} from '../lib/explore-topics.ts';
 import {assistantApp} from '../lib/assistant-catalog.mjs';
 import {buildAssistantContext} from '../lib/assistant-context.mjs';
 import {respondAssistant} from '../lib/assistant-engine.mjs';
@@ -29,7 +29,7 @@ test('tìm kiếm, lối tắt và Cò Vàng nói đúng phần đang mở',()=>
  const card=MINI_APP_DIRECTORY.find(app=>app.id==='explore'),shortcuts=appQuickActions('explore').map(action=>action.target.view);
  assert.equal(card.keywords.includes('cộng đồng'),COMMUNITY_OPEN);
  assert.deepEqual(shortcuts,COMMUNITY_OPEN?['community','friends','groups']:['read','videos','podcasts']);
- assert.equal(EXPLORE_TOPIC_CHIPS.some(topic=>topic.name==='Ở ghép'),COMMUNITY_OPEN,'chủ đề chưa có nội dung biên tập');
+ assert.deepEqual(EXPLORE_TOPIC_CHIPS.map(topic=>topic.name),EXPLORE_TOPICS.map(topic=>topic.name),'chủ đề nào cũng có nội dung biên tập nên khoá hay mở đều hiện đủ');
  if(COMMUNITY_OPEN)return;
  const context=buildAssistantContext({at:Date.parse('2026-12-26T03:00:00Z'),values:{},tasks:[],ready:true,conflicts:{}});
  assert.equal(context.sources.find(source=>source.id==='explore').summary,'Góc cộng đồng, bạn bè và nhóm '+lockedText);

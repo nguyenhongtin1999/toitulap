@@ -4,7 +4,7 @@
 
 ## Khám phá — 26/12/2026
 
-Bảng tin của Khám phá dùng bản thiết kế “Túi mù”: vuốt ngang miệng túi Hôm nay để nhận một bài viết, video hoặc podcast; bên dưới là sáu túi chọn sẵn và các chủ đề. Bản trước, “Năm cánh cửa”, được giữ trong **Quản trị nội dung → Trang Khám phá**, xem thử và bật lại được bất cứ lúc nào. Xem [các bản thiết kế và cách thêm bản mới](docs/kham-pha-ban-thiet-ke-20261226.md).
+Bảng tin của Khám phá dùng bản thiết kế “Túi mù”: vuốt ngang miệng túi Hôm nay để nhận một bài viết, video hoặc podcast; bên dưới là sáu túi chọn sẵn và bảy túi chủ đề. Mỗi túi chủ đề có một món dùng được ngay ở đầu trang (ghép món, tính tiền điện, đoán tin giả, đồng hồ dọn phòng…) và những bài ngắn bấm thử được. Bản trước, “Năm cánh cửa”, được giữ trong **Quản trị nội dung → Trang Khám phá**, xem thử và bật lại được bất cứ lúc nào. Xem [các bản thiết kế và cách thêm bản mới](docs/kham-pha-ban-thiet-ke-20261226.md).
 
 ## Bộ sưu tập của tôi — 24/10/2026
 

@@ -147,7 +147,8 @@ test('Thư viện: trang đọc bài kiểu tạp chí, có "Trong bài này", n
   assert.doesNotMatch(src,/Quay lại thư viện|lib-back/,'bỏ nút Quay lại thư viện trong trang');
   assert.match(src,/useEffect\(\(\) => \{ onBackChange\?\.\(openId \? \(\) => closeRef\.current\(\) : null\); return \(\) => onBackChange\?\.\(null\); \}/,'đăng ký và gỡ nút trở về theo bài đang mở');
   assert.match(page,/activeApp === 'explore' && libraryCanGoBack \? \(\) => libraryBack\.current\?\.\(\)/);
-  assert.match(page,/libraryCanGoBack && !exploreCanGoBack \? 'Trở về Thư viện'/);
+  assert.match(page,/libraryCanGoBack && !exploreCanGoBack \? libraryBackLabel/);
+  assert.match(page,/registerLibraryBack=useCallback\(\(back:\(\(\)=>void\)\|null,label='Trở về Thư viện'\)/);
   assert.match(page,/onLibraryBack=\{registerLibraryBack\}/);
   assert.match(ws,/hidden=\{\(view==='library'&&reading\)\|\|\(view==='guides'&&!!selected\)\}/,'ẩn thanh Bảng tin, Cẩm nang, Thư viện khi đang đọc');
   assert.match(css,/\.explore-workspace-switch\[hidden\] \{ display: none; \}/);

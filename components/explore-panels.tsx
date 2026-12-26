@@ -1,33 +1,47 @@
 'use client';
 // Khám phá · Các bảng mở từ Bảng tin: đọc bài, xem video, nghe podcast, kể chuyện, đặt tên cộng đồng, bạn bè, xoá bài.
-import type {ReactNode} from 'react';
-import {ArrowUpRight,Bookmark,Check,Copy,Globe,Plus,Send,Trash2,Users} from 'lucide-react';
+import {useEffect,useRef,type ReactNode} from 'react';
+import {ArrowUpRight,BookOpen,Bookmark,Check,ChevronRight,Copy,Globe,Plus,Send,Trash2,Users} from 'lucide-react';
 import {ExplorePanel} from './explore-panel';
+import {FindBlocks} from './explore-finds';
+import {FINDS,FINDS_REVIEWED} from '../content/explore-finds';
+import {formOf,tidy} from '../lib/explore-finds';
+import {useExploreDesign} from '../lib/explore-design-live';
 import {UserAvatar} from './user-avatar';
 import {COMMUNITY_TOPICS} from '../lib/explore-feed.mjs';
 import {findExploreTopic} from '../lib/explore-topics';
-import type {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog';
+import {EXPLORE_EDITORIAL,type ExploreEditorial,type ExplorePodcast,type ExploreVideo} from '../content/explore-catalog';
 
 type Save={saved:boolean;busy:boolean;onSave:()=>void};
 const SaveCircle=({saved,busy,onSave}:Save)=><button type="button" className="ex-save" disabled={busy} aria-pressed={saved} aria-label={saved?'Bỏ lưu nội dung':'Lưu để xem sau'} onClick={onSave}><Bookmark size={21} fill={saved?'currentColor':'none'} aria-hidden="true"/></button>;
 const Outside=({href,children}:{href:string;children:ReactNode})=><a className="ex-secondary" href={href} target="_blank" rel="noopener noreferrer">{children}<ArrowUpRight size={16} aria-hidden="true"/></a>;
 
-export function ArticlePanel({item,save,notice,onOpen,onClose}:{item:typeof EXPLORE_EDITORIAL[number];save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void}){
- return <ExplorePanel tone="read" art="/assets/read-book.webp" title={item.title} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>{item.cta}<ArrowUpRight size={20} aria-hidden="true"/></button><SaveCircle {...save}/></div>}>
-  <img className="ex-detail-image" src={item.image} alt={item.alt}/><p className="ex-lead">{item.intro}</p>
-  <ol className="ex-steps">{item.steps.map((step,i)=><li key={step}><b>{i+1}</b><span>{step}</span></li>)}</ol>{notice}
+/** Bài kế tiếp trong cùng chủ đề; hết bài thì vòng lại bài đầu. */
+const nextOf=(item:ExploreEditorial)=>{const list=EXPLORE_EDITORIAL.filter(other=>other.topic===item.topic);return list[(list.indexOf(item)+1)%list.length];};
+/** Bảng của một bài: lời mở đầu, các khối dùng được ngay (tính thử, lật thẻ, tin nhắn mẫu…), ba điều để nhớ, nguồn, và bài kế tiếp.
+    Bản “Túi mù” lấy màu của chủ đề; bản “Năm cánh cửa” giữ màu vàng của ô Đọc và ảnh lớn ở hai bài có ảnh chụp. */
+export function ArticlePanel({item,save,notice,onOpen,onClose,onNext,onArticle}:{item:ExploreEditorial;save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void;onNext?:(id:string)=>void;/** Mở bài dài hơn trong Thư viện. */onArticle?:(id:string)=>void}){
+ const bags=useExploreDesign()==='tui-mu',find=FINDS[item.id],art=find.art||item.image,next=nextOf(item),top=useRef<HTMLParagraphElement>(null),shown=useRef(item.id);
+ useEffect(()=>{if(shown.current===item.id)return;shown.current=item.id;const body=top.current?.closest<HTMLElement>('.life-editor-scroll-body');if(body){body.scrollTop=0;body.focus({preventScroll:true});}},[item.id]);
+ return <ExplorePanel tone={bags?findExploreTopic(item.topic)?.tone:'read'} art={bags||!find.art?art:'/assets/read-book.webp'} title={tidy(item.title)} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>{item.cta}<ArrowUpRight size={20} aria-hidden="true"/></button><SaveCircle {...save}/></div>}>
+  {!bags&&!!find.art&&<img className="ex-detail-image" src={item.image} alt={item.alt}/>}<p className="ex-lead" ref={top}>{tidy(item.intro)}</p>{notice}
+  <FindBlocks key={item.id} id={item.id} blocks={find.blocks}/>
+  <section className="ef-keep" aria-label="Nhớ nhanh"><h4 className="ef-head">Nhớ nhanh</h4><ul>{item.steps.map(step=><li key={step}><Check size={16} strokeWidth={3} aria-hidden="true"/><span>{tidy(step)}</span></li>)}</ul></section>
+  {onArticle&&find.read&&<button type="button" className="ef-deep" onClick={()=>{onClose();onArticle(find.read!);}}><BookOpen size={19} strokeWidth={2.2} aria-hidden="true"/><span>Đọc kỹ hơn trong Thư viện</span><ChevronRight size={18} strokeWidth={2.4} aria-hidden="true"/></button>}
+  {find.sources&&<details className="ef-sources"><summary>Nguồn tham khảo<ChevronRight size={17} strokeWidth={2.4} aria-hidden="true"/></summary><ul>{find.sources.map(([name,href])=><li key={href}><a href={href} target="_blank" rel="noopener noreferrer">{name}</a></li>)}</ul><p>Đối chiếu tháng {FINDS_REVIEWED}. Bài viết để tham khảo, không thay cho tư vấn của người có chuyên môn.</p></details>}
+  {onNext&&next!==item&&<button type="button" className="ef-next" onClick={()=>onNext(next.id)}><img src={FINDS[next.id].art||next.image} alt="" width={72} height={72} loading="lazy"/><span><small>Món kế tiếp trong túi</small><strong>{tidy(next.title)}</strong><em>{formOf(FINDS[next.id]).use}</em></span><ChevronRight size={21} strokeWidth={2.4} aria-hidden="true"/></button>}
  </ExplorePanel>;
 }
-export function VideoPanel({item,save,notice,onOpen,onClose}:{item:typeof EXPLORE_VIDEOS[number];save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void}){
+export function VideoPanel({item,save,notice,onOpen,onClose}:{item:ExploreVideo;save:Save;notice:ReactNode;onOpen:(id:string)=>void;onClose:()=>void}){
  return <ExplorePanel tone="watch" art="/assets/watch-tv.webp" title={item.title} note={item.creator} onClose={onClose} footer={<div className="ex-actions"><button type="button" className="ex-primary" onClick={()=>{onClose();onOpen(item.tool);}}>Mở công cụ liên quan<ArrowUpRight size={20} aria-hidden="true"/></button><SaveCircle {...save}/></div>}>
   <div className="ex-video-player"><iframe title={item.title} src={`https://www.youtube-nocookie.com/embed/${item.youtube}?rel=0`} allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
-  <p className="ex-lead">{item.description}</p><div className="ex-links"><Outside href={`https://www.youtube.com/watch?v=${item.youtube}`}>Mở trên YouTube</Outside><Outside href={item.source}>Trang của tác giả</Outside></div>{notice}
+  <p className="ex-lead">{tidy(item.description)}</p><div className="ex-links"><Outside href={`https://www.youtube.com/watch?v=${item.youtube}`}>Mở trên YouTube</Outside><Outside href={item.source}>Trang của tác giả</Outside></div>{notice}
  </ExplorePanel>;
 }
-export function PodcastPanel({item,save,notice,onClose}:{item:typeof EXPLORE_PODCASTS[number];save:Save;notice:ReactNode;onClose:()=>void}){
- return <ExplorePanel tone="listen" art="/assets/mood-cloud.webp" title={item.episode} note={item.name+', '+item.creator} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><SaveCircle {...save}/></div>}>
+export function PodcastPanel({item,save,notice,onClose}:{item:ExplorePodcast;save:Save;notice:ReactNode;onClose:()=>void}){
+ return <ExplorePanel tone="listen" art="/assets/mood-cloud.webp" title={item.episode} note={item.name===item.creator?item.name:item.name+', '+item.creator} onClose={onClose} footer={<div className="ex-actions"><a className="ex-primary" href={`https://open.spotify.com/episode/${item.spotify}`} target="_blank" rel="noopener noreferrer">Nghe trên Spotify<ArrowUpRight size={20} aria-hidden="true"/></a><SaveCircle {...save}/></div>}>
   <iframe className="ex-podcast-player" title={`${item.name} – ${item.episode}`} src={`https://open.spotify.com/embed/episode/${item.spotify}`} allow="encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"/>
-  <p className="ex-lead">{item.description}</p><div className="ex-links"><Outside href={item.source}>Trang của kênh</Outside></div>{notice}
+  <p className="ex-lead">{tidy(item.description)}</p><div className="ex-links"><Outside href={item.source}>Trang của kênh</Outside></div>{notice}
  </ExplorePanel>;
 }
 

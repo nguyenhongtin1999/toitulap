@@ -1295,7 +1295,9 @@ function HomePage() {
   const registerFixesBack=useCallback((back:(()=>void)|null)=>{fixesBack.current=back;setFixesCanGoBack(!!back);},[]);
   const libraryBack=useRef<(()=>void)|null>(null);
   const [libraryCanGoBack,setLibraryCanGoBack]=useState(false);
-  const registerLibraryBack=useCallback((back:(()=>void)|null)=>{libraryBack.current=back;setLibraryCanGoBack(!!back);},[]);
+  // Bài mở từ một túi ở Bảng tin thì nút này về lại túi đó, nên tên nút do Khám phá đưa lên.
+  const [libraryBackLabel,setLibraryBackLabel]=useState('Trở về Thư viện');
+  const registerLibraryBack=useCallback((back:(()=>void)|null,label='Trở về Thư viện')=>{libraryBack.current=back;setLibraryCanGoBack(!!back);setLibraryBackLabel(label);},[]);
   const [houseView,setHouseView]=useState<HouseView>("home");
   const [houseLive,setHouseLive]=useState<HouseLive>(null);
   const registerHouseExitGuard=useCallback((guard:HouseExitGuard|null)=>{houseExitGuard.current=guard;},[]);
@@ -2109,7 +2111,7 @@ function HomePage() {
     : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
   const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack && !exploreCanGoBack);
-  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack && !exploreCanGoBack ? 'Trở về Thư viện' : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
+  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack && !exploreCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
   const handleAppBack = () => requestHealthExit(() => {
