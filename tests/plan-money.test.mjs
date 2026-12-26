@@ -99,6 +99,9 @@ test('big purchases: saved, months left, behind the pace, withdrawals', () => {
   const s = smartSuggestions({ money: items }, T).find(x => x.key === 'bigbuy-mlsamplebuy001');
   assert.ok(s, 'a plan behind by a month of savings gets a suggestion');
   assert.equal(addToPurchase(v.p, -5_000_000, T).ok, false);
+  // Rút bớt: số âm nằm đầu danh sách vẫn là bản ghi hợp lệ, kho phải nhận.
+  const back = purchaseViews(store('money', [purchaseChange('mlsamplebuy001', addToPurchase(v.p, -500_000, T).p)], items), T)[0];
+  assert.equal(back.saved, 3_500_000); assert.deepEqual(back.p.adds[0], { day: T, amount: -500_000 });
   const r = addToPurchase(v.p, 20_000_000, T);
   items = store('money', [purchaseChange('mlsamplebuy001', r.p)], items);
   [v] = purchaseViews(items, T);

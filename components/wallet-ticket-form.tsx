@@ -87,7 +87,9 @@ export function TicketForm({ title, tag, Icon, tone, className, swap, picture = 
     const body = mark.current?.parentElement, box = body?.querySelector<HTMLElement>('.wt-list'), field = find(name.replace(CALENDAR, ''))?.field;
     dropKeyboard(); setSay(null);
     if (!from.length && body && box && field) {
-      const edge = getComputedStyle(body), line = (box.querySelector<HTMLElement>('.wt-row')?.offsetHeight ?? 46) + 16, own = box.offsetHeight - line, all = Math.floor(body.clientHeight - parseFloat(edge.paddingTop) - parseFloat(edge.paddingBottom)) - line, cover = need(field) > own + 40;
+      const edge = getComputedStyle(body), line = (box.querySelector<HTMLElement>('.wt-row')?.offsetHeight ?? 46) + 16, own = box.offsetHeight - line, all = Math.floor(body.clientHeight - parseFloat(edge.paddingTop) - parseFloat(edge.paddingBottom)) - line;
+      // Vé còn cao thêm được bao nhiêu trước khi phải thu gọn: chỉ cho danh sách nở trong khoảng ấy.
+      const sheet = body.closest<HTMLElement>('.wt'), view = sheet?.parentElement, pad = view && getComputedStyle(view), spare = sheet && view && pad ? view.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom) - sheet.offsetHeight : 0, cover = need(field) > own + Math.max(0, Math.min(40, spare));
       setRoom({ tall: cover ? all : own, cover });
     }
     if (field?.kind === 'page' && field.rows && !(name in opens)) setOpens({ ...opens, [name]: firstFold(clean(field.rows)) });

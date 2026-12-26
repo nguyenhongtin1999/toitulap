@@ -118,6 +118,6 @@ export function JarLevel({ item, level, size = [50, 56] }: { item: JarLook; leve
 }
 /** Lưới sáu hũ. `badge` gắn trên hũ nhận tiền; không có `onPick` thì chỉ để xem. */
 export const TicketJars = ({ label, items, picked, onPick }: { label: string; items: readonly (JarLook & { id: string; name: string; level: number; value: string; badge?: string; bad?: boolean })[]; picked?: string; onPick?: (id: string) => void }) => <div className="wt-jars" role="group" aria-label={label}>{items.map(h => {
-  const inside = <><JarLevel item={h} level={h.level} /><b>{h.name}</b><span data-bad={h.bad || undefined}>{h.value}</span>{h.badge && <em>{h.badge}</em>}</>;
+  const inside = <><JarLevel item={h} level={h.level} /><b data-long={h.name.length > 13 || undefined}>{h.name}</b><span data-bad={h.bad || undefined}>{h.value}</span>{h.badge && <em>{h.badge}</em>}</>;
   return onPick ? <button type="button" key={h.id} aria-pressed={h.id === picked} onClick={() => onPick(h.id)}>{inside}</button> : <div key={h.id}>{inside}</div>;
 })}</div>;

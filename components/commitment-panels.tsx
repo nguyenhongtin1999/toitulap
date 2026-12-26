@@ -47,7 +47,7 @@ export function BillPayPanel({ view, today, spent, onCopy, onSave, onClose }: { 
     lead={`${bill.name} tháng ${Number(due.date.slice(5, 7))}`} amount={{ label: 'Số tiền thực trả tháng này', value, onChange: setValue }} sub={`Hạn ${dayName(due.date)}, ${dueMark(due.date, today, due.daysLeft).label}`} bad={due.daysLeft < 0}
     rows={[
       bill.payeeAccount !== '' && { kind: 'custom', name: 'account', body: <TicketPayee name={bill.payeeName || 'Số tài khoản'} detail={[bill.payeeBank, bill.payeeAccount].filter(Boolean).join(' ')} copied={copied === 'số tài khoản'} onCopy={take(bill.payeeAccount, 'số tài khoản')} /> },
-      bill.payeeContent !== '' && { kind: 'custom', name: 'content', body: <TicketPayee name="Nội dung chuyển khoản" detail={bill.payeeContent} copied={copied === 'nội dung'} onCopy={take(bill.payeeContent, 'nội dung')} /> },
+      bill.payeeContent !== '' && { kind: 'custom', name: 'content', body: <TicketPayee name="Nội dung" detail={bill.payeeContent} copied={copied === 'nội dung'} onCopy={take(bill.payeeContent, 'nội dung')} /> },
       categoryField(category, setCategory, 'Ghi vào sổ, mục'),
       amount > 0 && gap !== 0 ? { kind: 'fact', name: 'gap', tone: gap > 0 ? 'late' : 'mint', Icon: gap > 0 ? TrendingUp : TrendingDown, label: `${gap > 0 ? 'Nhiều' : 'Ít'} hơn mọi tháng`, value: vnd(Math.abs(gap)), bad: gap > 0, good: gap < 0 } : { kind: 'fact', name: 'next', tone: 'yellow', Icon: Repeat, label: 'Kỳ tới', value: dayName(next) },
       { kind: 'fact', name: 'month', tone: 'violet', Icon: TrendingDown, label: `Tháng ${month} sẽ chi`, value: vnd(spent + amount) },
@@ -144,7 +144,7 @@ export function CardPanel({ form, today, onChange, onSave, onDelete, onClose }: 
 export function CardPayPanel({ view, error, onSave, onClose }: { view: CardView; error: string; onSave: (amount: string, asExpense: boolean) => void; onClose: () => void }) {
   const { card, lastPayment } = view, [value, setValue] = useState(String(card.debt)), [asExpense, setAsExpense] = useState(false), amount = amountOf(value) ?? 0;
   return <TicketForm title={`Trả thẻ ${cardLabel(card)}`} tag="Trả thẻ" Icon={CreditCard} tone="blue" picture="card" onClose={onClose} error={error}
-    lead={`Trả thẻ ${cardLabel(card)}`} amount={{ label: 'Số tiền vừa trả', value, onChange: setValue, max: card.debt }} sub={amount >= card.debt ? 'Thẻ sẽ sạch nợ' : `Sẽ còn nợ ${vnd(card.debt - amount)}`}
+    lead={cardLabel(card)} amount={{ label: 'Số tiền vừa trả', value, onChange: setValue, max: card.debt }} sub={amount >= card.debt ? 'Thẻ sẽ sạch nợ' : `Sẽ còn nợ ${vnd(card.debt - amount)}`}
     before={<><TicketSums value={value} onPick={setValue} items={[{ label: 'Trả hết', sum: card.debt }, ...half(card.debt), ...last(lastPayment, card.debt)]} /><TicketGoal before={0} change={amount} target={card.debt} what="trả được của" left="còn" done="Trả xong" /></>}
     rows={[{ kind: 'switch', name: 'expense', tone: 'sky', Icon: NotebookPen, label: 'Ghi vào Sổ chi tiêu', checked: asExpense, onChange: setAsExpense }]}
     notes={[asExpense ? 'Lần trả này thành một khoản chi mục Hóa đơn hôm nay.' : 'Đã ghi từng món lúc quẹt thẻ thì để tắt, tránh tính chi hai lần.']}

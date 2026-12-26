@@ -10,7 +10,7 @@ import type { CostLine } from '../lib/everyday';
 import { readAmount } from '../lib/everyday-math.mjs';
 import { amountOf, vnd } from '../lib/ledger';
 import { settleAmount } from '../lib/wallet-panel';
-import { dayMonth, weekdayName } from '../lib/wallet-widget';
+import { dayMonth, weekdayShort } from '../lib/wallet-widget';
 import { linePicture, wordPicture, type PictureId } from '../lib/wallet-picture';
 
 const listed = (names: readonly string[], everyone: number) => names.length === everyone ? `cả ${everyone} người` : `${names.length} người`;
@@ -47,7 +47,7 @@ export function GroupSpendPanel({ form, group, today, onChange, onSave, onClose 
       { kind: 'pick', name: 'payer', tone: 'yellow', Icon: HandCoins, label: 'Ai trả trước', items: members.map(m => ({ id: m, label: called(m) })), value: form.payer, onChange: payer => patch({ payer }) },
       dayField('Ngày chi', form.day, day => patch({ day }), today, { side: 'past', max: today }),
       mine && { kind: 'switch', name: 'mine', tone: 'sky', Icon: NotebookPen, label: 'Ghi phần mình vào sổ', hint: 'chỉ phần bạn chịu, không gồm phần trả hộ người khác', checked: form.logMine, onChange: logMine => patch({ logMine }) },
-      mine && form.logMine && categoryField(form.category, category => patch({ category }), amount ? `Ghi ${vnd(parts.get(me) ?? 0)} vào mục` : 'Ghi vào mục'),
+      mine && form.logMine && categoryField(form.category, category => patch({ category }), amount ? `Ghi ${vnd(parts.get(me) ?? 0)} vào` : 'Ghi vào mục'),
     ]}
     checks={[{ bad: !title, text: 'Ghi chi cho việc gì.', at: 'title' }, { bad: !amount, text: 'Nhập số tiền cả nhóm.', at: 'amount' }, { bad: !n, text: 'Chọn ít nhất một người chia phần.' }, { bad: !form.day, text: 'Chọn ngày chi.', at: 'day' }]} save="Lưu khoản chung" onSave={onSave} />;
 }
@@ -78,7 +78,7 @@ const WISH_IDEAS = ideas([['Tai nghe', 'fun'], ['Giày chạy', 'sport'], ['Áo 
 export function WishPanel({ form, onChange, onSave, onClose }: { form: WishForm; onChange: (form: WishForm) => void; onSave: () => void; onClose: () => void }) {
   const patch = (next: Partial<WishForm>) => onChange({ ...form, error: '', ...next }), name = form.name.trim(), [opened] = useState(() => Date.now()), end = new Date(opened + form.waitHours * 3_600_000), day = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
   return <TicketForm title="Món muốn mua" tag="Chờ mua" Icon={Hourglass} tone="yellow" picture={wordPicture(form.name) ?? 'shopping'} onClose={onClose} error={form.error}
-    lead={name || 'Đang muốn mua gì?'} amount={{ label: 'Giá', value: form.price, onChange: price => patch({ price }) }} sub={`Quyết sau ${end.getHours()}:${String(end.getMinutes()).padStart(2, '0')} ${weekdayName(day)} ${dayMonth(day)}`}
+    lead={name || 'Đang muốn mua gì?'} amount={{ label: 'Giá', value: form.price, onChange: price => patch({ price }) }} sub={`Quyết sau ${end.getHours()}:${String(end.getMinutes()).padStart(2, '0')} ${weekdayShort(day)} ${dayMonth(day)}`}
     rows={[
       { kind: 'text', name: 'name', tone: 'yellow', Icon: Tag, label: 'Tên món', value: form.name, max: 80, placeholder: 'tai nghe, giày chạy…', ideas: WISH_IDEAS, onChange: next => patch({ name: next }) },
       { kind: 'pick', name: 'wait', tone: 'late', Icon: CalendarDays, label: 'Chờ bao lâu', fold: true, items: WISH_WAITS.map(h => ({ id: String(h), label: `${h} giờ` })), value: String(form.waitHours), onChange: id => patch({ waitHours: Number(id) as Wish['waitHours'] }) },

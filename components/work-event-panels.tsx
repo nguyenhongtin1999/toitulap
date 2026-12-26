@@ -132,7 +132,7 @@ export type EventLineForm = { eventId: string; id: string | null; name: string; 
 export function EventLinePanel({ form, event, spent, others, onChange, onSave, onDelete, onClose }: { form: EventLineForm; event: string; spent: number; /** Số dự kiến của các hạng mục khác. */ others: number; onChange: (form: EventLineForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
   const patch = (next: Partial<EventLineForm>) => onChange({ ...form, error: '', ...next }), name = form.name.trim(), planned = amountOf(form.planned) ?? 0, over = planned > 0 && spent > planned;
   return <TicketForm title={form.id ? 'Sửa hạng mục' : 'Thêm hạng mục'} tag="Hạng mục" Icon={Layers} tone="yellow" picture={wordPicture(form.name) ?? 'bill'} onClose={onClose} error={form.error}
-    lead={name || 'Chi cho việc gì?'} amount={{ label: 'Dự kiến chi', value: form.planned, onChange: next => patch({ planned: next }) }} bad={over} sub={over ? `Đã chi vượt ${vnd(spent - planned)}` : planned && spent ? `Còn được chi ${vnd(planned - spent)}` : 'Số dự kiến, chưa biết thì để trống'}
+    lead={name || 'Chi cho việc gì?'} amount={{ label: 'Dự kiến chi', value: form.planned, onChange: next => patch({ planned: next }) }} bad={over} sub={over ? `Đã chi vượt ${vnd(spent - planned)}` : planned && spent ? `Còn được chi ${vnd(planned - spent)}` : 'Chưa biết thì để trống'}
     rows={[
       { kind: 'text', name: 'name', tone: 'yellow', Icon: Tag, label: 'Hạng mục', value: form.name, max: 60, placeholder: 'quà, ăn uống, đi lại…', ideas: form.id ? undefined : LINE_IDEAS, onChange: next => patch({ name: next }) },
       !!form.id && { kind: 'fact', name: 'spent', tone: over ? 'late' : 'sky', Icon: TrendingDown, label: 'Đã chi', value: vnd(spent), bad: over },

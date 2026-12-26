@@ -37,7 +37,7 @@ function useTicketFit() {
         body.toggleAttribute('data-still', body.scrollHeight - body.clientHeight < 3);   // Lệch một hai điểm do làm tròn thì không để thân vé nhún theo ngón tay.
         before = now(); figure = '';
       }
-      const line = top.querySelector<HTMLElement>('.wt-figure'), note = top.querySelector<HTMLElement>('.wt-sub'), text = `${line?.textContent}|${note?.textContent}`;
+      const line = top.querySelector<HTMLElement>('.wt-figure'), note = top.querySelector<HTMLElement>('.wt-sub'), lead = top.querySelector<HTMLElement>('.wt-lead'), text = `${line?.textContent}|${note?.textContent}|${lead?.textContent}`;
       if (text === figure) return;
       figure = text;
       const shrink = (el: HTMLElement | null, need: (el: HTMLElement) => number, most: (el: HTMLElement) => number, least: number) => {
@@ -46,7 +46,9 @@ function useTicketFit() {
         const ratio = most(el) / need(el);
         if (ratio < 1) el.style.setProperty('--fit', String(Math.max(least, Math.floor(ratio * 200) / 200)));
       };
-      shrink(line, el => el.offsetWidth, el => el.parentElement!.clientWidth, .3); shrink(note, el => el.scrollWidth, el => el.clientWidth, .86);
+      shrink(line, el => el.offsetWidth, el => el.parentElement!.clientWidth, .3); // Dòng nhỏ chỉ thu tới cỡ còn đọc được, dài hơn nữa thì để dấu ba chấm.
+      const least = (el: HTMLElement | null) => el ? Math.min(1, Math.max(.78, 12.6 / (parseFloat(getComputedStyle(el).fontSize) * zoom))) : 1;
+      for (const el of [note, lead]) { el?.style.removeProperty('--fit'); shrink(el, e => e.scrollWidth, e => e.clientWidth, least(el)); }
     };
     fit.current = measure; measure();
     if (typeof ResizeObserver === 'undefined') return;
@@ -148,7 +150,8 @@ export function TicketChips<T>({ label, items, picked, onPick, hold }: { label: 
   useLayoutEffect(() => {
     const box = row.current, on = box?.querySelector<HTMLElement>('[aria-pressed="true"]'), first = box?.firstElementChild as HTMLElement | null | undefined;
     if (!box || !first) return;
-    const left = on ? ((on.previousElementSibling as HTMLElement | null)?.offsetLeft ?? first.offsetLeft) - first.offsetLeft : 0;
+    // Nút đang chọn luôn thấy trọn, chừa cho thấy nút đứng trước nó; hai nút không vừa một hàng thì chỉ hé một chút nút trước.
+    const from = on ? (on.previousElementSibling as HTMLElement | null)?.offsetLeft ?? first.offsetLeft : first.offsetLeft, left = on && on.offsetLeft + on.offsetWidth - from > box.clientWidth - 34 ? on.offsetLeft - first.offsetLeft - 24 : from - first.offsetLeft;
     if (shown.current && !calm()) box.scrollTo({ left, behavior: 'smooth' }); else box.scrollLeft = left;
     shown.current = true;
   }, [picked, items.length]);

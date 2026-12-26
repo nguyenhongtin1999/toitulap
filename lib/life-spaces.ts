@@ -1233,9 +1233,11 @@ export function normalizeBigPurchase(_id: string, day: string | null, data: unkn
   let total = 0;
   for (const a of data.adds) {
     if (!obj(a) || !validDay(a.day) || !Number.isSafeInteger(a.amount) || a.amount === 0 || Math.abs(a.amount as number) > 2_000_000_000) return null;
-    total += a.amount as number; if (total < 0) return null;
+    total += a.amount as number;
     adds.push({ day: a.day, amount: a.amount as number });
   }
+  // Lần ghi mới nhất nằm đầu danh sách, nên chỉ xét tổng cuối cùng: rút bớt là một số âm đứng trước các lần góp.
+  if (total < 0) return null;
   return { name, target, monthly, startDate: data.startDate, note: text(data.note, 300), adds, boughtDay };
 }
 

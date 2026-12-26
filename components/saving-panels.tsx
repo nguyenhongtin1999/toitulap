@@ -107,7 +107,7 @@ export type InvForm = { id: string | null; name: string; kind: Investment['kind'
 /** Khoản đầu tư (mẫu 269). Sổ tiết kiệm có thêm kỳ hạn, lãi suất và ngày đáo hạn. */
 export function InvestPanel({ form, today, onChange, onSave, onDelete, onClose }: { form: InvForm; today: string; onChange: (form: InvForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
   const patch = (next: Partial<InvForm>) => onChange({ ...form, error: '', ...next }), name = form.name.trim(), start = form.startDate || today, term = Number(form.termMonths) || 0, rate = Number(form.interestRate.replace(',', '.')) || 0, principal = amountOf(form.principal), saving = form.kind === 'savings';
-  const marks = [3, 6, 12].map(n => { const day = addMonthsTo(start, n); return { day, top: `${n} tháng`, text: `${dayMonth(day)}/${day.slice(2, 4)}` }; }), gain = saving && principal && term && rate ? Math.round(principal * rate / 100 * term / 12) : 0;
+  const marks = [3, 6, 12].map(n => { const day = addMonthsTo(start, n); return { day, top: `${n} tháng`, text: dayMonth(day) }; }), gain = saving && principal && term && rate ? Math.round(principal * rate / 100 * term / 12) : 0;
   return <TicketForm title={form.id ? 'Sửa khoản đầu tư' : 'Thêm khoản đầu tư'} tag="Đầu tư" Icon={TrendingUp} tone="yellow" picture={INVEST_PICTURES[form.kind]} onClose={onClose} error={form.error}
     lead={name || 'Khoản đầu tư nào?'} amount={{ label: 'Tiền gốc', value: form.principal, steps: WEALTH_STEPS, onChange: next => patch({ principal: next }) }} sub={saving && form.maturityDate ? `Đáo hạn ${dayMonth(form.maturityDate)}, ${dueMark(form.maturityDate, today).label}` : 'Tiền gốc lúc bắt đầu'}
     rows={[
