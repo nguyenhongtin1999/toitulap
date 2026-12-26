@@ -31,6 +31,11 @@ async function api(path:string,options:RequestInit={}) {
   if(!response.ok) throw Object.assign(new Error(body.error||'Chưa kết nối được tài khoản.'),{status:response.status,body});
   return body;
 }
+/** Khách giả cho trang xem thử ở Quản trị nội dung (explore-preview.tsx): không gọi máy chủ, không đọc hay ghi dữ liệu của ai. */
+export function PreviewAccount({children,onSignIn}:{children:ReactNode;onSignIn:()=>void}) {
+  const none=()=>{},idle=async()=>{};
+  return <AccountContext.Provider value={{appearance:{avatar:'',frame:'none'},applyProfileAvatar:none,saveProfileAvatar:idle,authReady:true,authBusy:false,authAction:idle,refreshAuthentication:idle,accountScreen:null,closeAccount:none,connectionError:'',retrySession:idle,session:{kind:'guest'},isMember:false,status:'guest',error:'',lastSaved:0,flush:idle,membershipPlan:'Plus',navigate:async()=>onSignIn(),logout:idle,register:idle,uploadAvatar:async()=>'',resolveConflict:idle,exportData:none}}>{children}</AccountContext.Provider>;
+}
 export function AccountProvider({children,initialOpen=false}:{children:ReactNode;initialOpen?:boolean}) {
   const [authReady,setAuthReady]=useState(false),[authBusy,setAuthBusy]=useState(false);
   const authOperations=useRef(0),appliedIdentity=useRef('initial'),authQueue=useRef<Promise<void>>(Promise.resolve());

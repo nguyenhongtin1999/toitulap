@@ -6,6 +6,7 @@
 import {createElement,useEffect,useState,type ComponentType,type ReactNode} from "react";
 import {moduleLoader} from "../lib/module-loader";
 import {LazySectionWaiting,saveDataOn,whenIdle} from "../components/lazy-section";
+import {warmExploreDesign} from "../lib/explore-design-live";
 import {MINI_APP_DIRECTORY} from "../content/mini-app-directory";
 
 // Thứ tự cũng là thứ tự tải sẵn: ứng dụng hay dùng trước.
@@ -76,7 +77,8 @@ export function usePrefetchAppScreens(){
       cancel=whenIdle(()=>{SCREENS[APP_SCREEN_PREFETCH_ORDER[index]].load().catch(()=>undefined).finally(()=>next(index+1));});
     };
     next(0);
-    return()=>{stopped=true;cancel();};
+    const cancelWarm=whenIdle(()=>{void warmExploreDesign();});
+    return()=>{stopped=true;cancel();cancelWarm();};
   },[]);
 }
 

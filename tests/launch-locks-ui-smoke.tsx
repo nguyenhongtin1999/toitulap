@@ -10,8 +10,11 @@ import {AudiencePicker} from '../components/profile-space-dialogs';
 import {CommunityActivityTracker,useCommunityActivity} from '../components/community-activity';
 import {LOCKED_LABEL,PLAY_LABEL,lockedText} from '../lib/launch-locks';
 import type {ProfileTab} from '../lib/profile-community';
+import {ExploreDesignPin} from '../lib/explore-design-live';
+import type {ExploreDesign} from '../lib/explore-design';
 
 // Mở thật các màn có lối vào cộng đồng khi đang khoá, với khách và với người đã đăng nhập, rồi xem màn hình và các lệnh gọi máy chủ.
+// Khám phá có hai bản thiết kế (lib/explore-design.ts): bản nào cũng phải khoá như nhau.
 const {window,document}=parseHTML('<html><body><div id="root"></div></body></html>');
 class MemoryStorage{values=new Map<string,string>();get length(){return this.values.size;}key(i:number){return [...this.values.keys()][i]||null;}getItem(k:string){return this.values.get(k)||null;}setItem(k:string,v:string){this.values.set(k,String(v));}removeItem(k:string){this.values.delete(k);}}
 Object.assign(globalThis,{window,document,localStorage:new MemoryStorage(),sessionStorage:new MemoryStorage(),HTMLElement:window.HTMLElement,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(run:()=>void)=>setTimeout(run,0),cancelAnimationFrame:clearTimeout,ResizeObserver:class{observe(){}disconnect(){}}});
@@ -43,29 +46,41 @@ const clean=(where:string)=>{
  assert.doesNotMatch(screen(),/[Mm]ini ?game|[Tt]rò chơi|Bóp bong bóng|Ghép đôi/,where+': còn chữ về trò chơi');
 };
 
-for(member of [false,true]){
- const who=member?'đã đăng nhập':'khách';document.body.innerHTML='<div id="root"></div>';calls=[];
+for(const design of ['tui-mu','canh-cua'] as ExploreDesign[])for(member of [false,true]){
+ const bags=design==='tui-mu',home=bags?/Hôm nay mở được gì\?/:/Bạn muốn làm gì lúc này/,who=design+', '+(member?'đã đăng nhập':'khách');document.body.innerHTML='<div id="root"></div>';calls=[];
  const root=createRoot(document.querySelector('#root')!);const opened:unknown[]=[];let launch:ExploreLaunch|null=null,tab:ProfileTab|null=null,watching=false;
  function Presence(){useCommunityActivity(true);return <CommunityActivityTracker enabled/>;}
  function Stage(){useAccount();return <><div hidden={!!tab}><HomeExplore active={!tab} ready onOpen={noop} embedded launch={launch}/></div>{tab&&<ProfileHome identity={{name:'Người A',bio:'',location:'',avatar:'',avatarFrame:'none',cover:'aura'}} captures={[]} completedTasks={[]} focusArea="Nhà cửa" timeBudget="15 phút" supportStyle="Nhẹ" tab={tab} onTab={noop} onEdit={noop} onFrames={noop} frameEntry={{current:null}} onCollections={noop} onSaved={noop} onCapture={noop} onOpenTasks={noop} onPreferences={noop} onOpenCommunity={value=>{opened.push(value);}} onOpenModelTool={noop}/>}{watching&&<Presence/>}</>;}
- const draw=()=>settle(()=>root.render(<AccountProvider><ExploreDraftProvider><Stage/></ExploreDraftProvider></AccountProvider>));
+ const draw=()=>settle(()=>root.render(<ExploreDesignPin.Provider value={design}><AccountProvider><ExploreDraftProvider><Stage/></ExploreDraftProvider></AccountProvider></ExploreDesignPin.Provider>));
  await draw();
- assert.match(screen(),/Góc cộng đồng/);assert.ok(screen().includes(LOCKED_LABEL));for(const door of ['Đọc','Xem','Nghe','Chơi'])assert.ok(button(door)?.querySelector('.ex-door-arrow'),door+' bấm được và có nút chuyển');
- const play=button('Chơi')!,story=document.querySelector('.ex-door-story')!,status=[...story.querySelector('.ex-door-status')!.children];
+ assert.match(screen(),home);
+ if(bags){
+  const shelf=[...document.querySelectorAll('.eb-item')],names=shelf.map(el=>el.getAttribute('aria-label')||el.querySelector('img')!.getAttribute('alt'));
+  assert.deepEqual(names.map(name=>name!.split(',')[0]),['Đọc','Xem','Nghe','Chơi','Góc cộng đồng','Đã lưu']);assert.deepEqual(shelf.map(el=>el.tagName),['BUTTON','BUTTON','BUTTON','BUTTON','DIV','BUTTON'],'chỉ túi Góc cộng đồng không bấm được');
+  for(const [index,label] of [[3,PLAY_LABEL],[4,LOCKED_LABEL]] as const){const caption=shelf[index].querySelector('small')!;assert.equal(caption.textContent,label);assert.equal(caption.firstElementChild!.tagName.toLowerCase(),'svg','ổ khoá nằm bên trái nhãn');}
+  // Xé túi Hôm nay: nhận một món có thật, mở đúng món đó; xé túi khác thì ra món khác.
+  document.documentElement.dataset.reduceMotion='true';await press('Xé túi Hôm nay');await settle();assert.match(screen(),/Mở được rồi nè!Bạn mở trúng một (?:bài đọc|video|tập podcast)/);const first=document.querySelector('.eb-found strong')!.textContent!;
+  assert.ok(document.querySelector('.eb-top [role="status"]')!.textContent!.endsWith(first));assert.ok(button(' ngay: '+first));clean(who+', đã xé túi');
+  await press('Xé túi khác');assert.match(screen(),home);await press('Xé túi Hôm nay');await settle();assert.notEqual(document.querySelector('.eb-found strong')!.textContent,first);await press('Xé túi khác');delete document.documentElement.dataset.reduceMotion;
+ }else{
+  assert.match(screen(),/Góc cộng đồng/);assert.ok(screen().includes(LOCKED_LABEL));for(const door of ['Đọc','Xem','Nghe','Chơi'])assert.ok(button(door)?.querySelector('.ex-door-arrow'),door+' bấm được và có nút chuyển');
+  const play=button('Chơi')!,story=document.querySelector('.ex-door-story')!,status=[...story.querySelector('.ex-door-status')!.children];
  assert.equal(play.textContent,'Chơi'+PLAY_LABEL,'ô Chơi chỉ có tên ô và chữ chưa mở');assert.equal(play.querySelector('img')!.getAttribute('src'),'/assets/play-kite.webp');
- assert.notEqual(story.tagName,'BUTTON');assert.ok(status[0].classList.contains('ex-door-face-empty')&&status[0].querySelector('svg'),'biểu tượng nằm bên trái nhãn');assert.equal(status[1].textContent,LOCKED_LABEL);clean(who+', Bảng tin');
+  assert.notEqual(story.tagName,'BUTTON');assert.ok(status[0].classList.contains('ex-door-face-empty')&&status[0].querySelector('svg'),'biểu tượng nằm bên trái nhãn');assert.equal(status[1].textContent,LOCKED_LABEL);
+ }
+ clean(who+', Bảng tin');
  // Lối tắt, câu trả lời cũ của Cò Vàng hay liên kết cũ đều chỉ về đầu Bảng tin.
  for(const [nonce,wanted] of ([{filter:'community'},{filter:'friends',connect:true},{groups:true,groupId:other},{filter:'community',compose:true},{postId:other}] as Omit<ExploreLaunch,'nonce'>[]).entries()){
-  launch={nonce:nonce+1,...wanted};await draw();assert.match(screen(),/Bạn muốn làm gì lúc này/,JSON.stringify(wanted));clean(who+', mở '+JSON.stringify(wanted));
+  launch={nonce:nonce+1,...wanted};await draw();assert.match(screen(),home,JSON.stringify(wanted));clean(who+', mở '+JSON.stringify(wanted));
  }
  // Các phần đọc, xem, nghe, chủ đề và Đã lưu vẫn mở được.
- for(const [filter,title] of [['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']] as const){launch={nonce:10+title.length,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
- await press('Chơi');assert.ok(screen().includes('Phần này '+PLAY_LABEL.toLocaleLowerCase('vi-VN')));assert.equal(button('Chơi'),undefined);clean(who+', Chơi');
- assert.deepEqual([...document.querySelectorAll('.ex-mini-door')].map(el=>el.textContent),['Đọc','Xem','Nghe'],'trang Chơi dẫn sang ba ô đang có nội dung');
- await press('Xem');assert.match(screen(),/Mẹo hay, xem trong vài phút/);clean(who+', từ Chơi sang Xem');await press('Quay lại');assert.match(screen(),/Bạn muốn làm gì lúc này/);
+ for(const [index,[filter,title]] of ((bags?[['read','Túi Đọc2 bài viết ngắn'],['videos','Túi Xem2 video mẹo hay'],['podcasts','Túi Nghe2 tập podcast']]:[['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']]) as ['read'|'videos'|'podcasts',string][]).entries()){launch={nonce:20+index,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
+ await press('Chơi');assert.ok(screen().includes((bags?'Túi này còn niêm phongPhần Chơi ':'Phần này ')+PLAY_LABEL.toLocaleLowerCase('vi-VN')));assert.equal(button('Chơi'),undefined);clean(who+', Chơi');
+ assert.deepEqual([...document.querySelectorAll(bags?'.eb-item':'.ex-mini-door')].map(el=>(el.getAttribute('aria-label')||el.textContent)!.split(',')[0]),['Đọc','Xem','Nghe'],'trang Chơi dẫn sang ba ô đang có nội dung');
+ await press('Xem');assert.match(screen(),bags?/Túi Xem2 video/:/Mẹo hay, xem trong vài phút/);clean(who+', từ Chơi sang Xem');await press('Quay lại');assert.match(screen(),home);
  assert.equal(button('Ở ghép'),undefined,'Chủ đề chưa có nội dung biên tập thì chưa hiện');
- await press('Bữa ăn');assert.match(screen(),/Đọc nhanh/);assert.doesNotMatch(screen(),/Chuyện về Bữa ăn/);clean(who+', chủ đề');await press('Quay lại');
- await press('Bộ sưu tập đã lưu');assert.match(screen(),member?/Bài viết đã lưu/:/Giữ lại điều bạn thích/);clean(who+', Đã lưu');
+ await press('Bữa ăn');assert.match(screen(),bags?/Bên trong có gì/:/Đọc nhanh/);assert.doesNotMatch(screen(),/Chuyện về Bữa ăn/);clean(who+', chủ đề');await press('Quay lại');
+ await press(bags?'Đã lưu, ':'Bộ sưu tập đã lưu');assert.match(screen(),member?bags?/Bên trong có gì/:/Bài viết đã lưu/:/Giữ lại điều bạn thích/);clean(who+', Đã lưu');
  assert.deepEqual([...new Set(calls)].sort(),member?['GET /feed?scope=all','GET /feed?scope=saved']:[],who+': Khám phá chỉ hỏi dấu lưu của chính mình');
  // Trang Tôi: còn khoảnh khắc và hồ sơ riêng, không còn bạn bè, nhóm, mã kết nối, chia sẻ và bình luận.
  for(tab of ['posts','about'] as const){

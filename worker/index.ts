@@ -14,6 +14,8 @@ import {handleGuideCmsRequest} from "../server/guide-cms-service";
 import {handleCmsCardDelivery} from "../server/cms-card-delivery";
 import {TV_CMS_ADMIN,TV_CMS_READ} from "../lib/tv-channel-cms";
 import {handleTvChannelCms} from "../server/tv-channel-cms";
+import {EXPLORE_DESIGN_ADMIN,EXPLORE_DESIGN_READ} from "../lib/explore-design";
+import {handleExploreDesign} from "../server/explore-design";
 import { EDITORIAL_CATALOG_PATH } from "../lib/editorial-catalog";
 import { accountsThatExist, runMediaBackup, workersMd5, type MediaBucket } from "../server/media-backup";
 /** Cloudflare Worker entry point for the vinext-starter template. */
@@ -51,6 +53,7 @@ const worker = {
     if(url.pathname.startsWith(CMS_ADMIN+"/")||url.pathname.startsWith(CMS_READ+"/"))return handleGuideCmsRequest(request,env);
     if(url.pathname.startsWith(CMS_CARD_ADMIN+"/"))return handleCmsCardDelivery(request,env);
     if(url.pathname===TV_CMS_ADMIN||url.pathname.startsWith(TV_CMS_ADMIN+"/")||url.pathname===TV_CMS_READ)return handleTvChannelCms(request,env);
+    if(url.pathname===EXPLORE_DESIGN_ADMIN||url.pathname===EXPLORE_DESIGN_READ)return handleExploreDesign(request,env);
     if (url.pathname === EDITORIAL_CATALOG_PATH || url.pathname === LAUNDRY_WEB_EDITORIAL_PATH || editorialFeedArea(url.pathname) || matchEditorialRoute(url.pathname)) return handleEditorialRequest(request, env);
     const preflight = nativePreflight(request, LIFE_API); if (preflight) return preflight;
     if (url.pathname.startsWith("/api/widgets/")) return withNativeCors(request, await handleWidgetsRequest(request), LIFE_API);

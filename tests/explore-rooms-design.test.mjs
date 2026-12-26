@@ -52,7 +52,8 @@ test('mọi bảng trong Khám phá dùng chung một khung, hình minh hoạ c�
   }
   assert.ok(arts.size>=8);for(const art of arts)assert.ok(existsSync(new URL('../public'+art,import.meta.url)),art);
   for(const file of ['components/home-explore.tsx','components/explore-panels.tsx','components/community-groups.tsx','components/community-safety-ui.tsx'])assert.doesNotMatch(read(file),/<LifeDialog/,file+' đi qua ExplorePanel');
-  assert.match(read('components/explore-panel.tsx'),/className=\{\('ex-panel '\+className\)\.trim\(\)\} tone=\{tone\}/);
+  // Bảng theo bản thiết kế đang dùng: bản “Túi mù” chỉ thêm một lớp, khung và phần xử lý vẫn là một.
+  const panel=read('components/explore-panel.tsx');assert.match(panel,/useExploreDesign\(\)==='tui-mu'\?'ex-panel eb-panel ':'ex-panel '/);assert.match(panel,/className=\{\(skin\+className\)\.trim\(\)\} tone=\{tone\}/);
   assert.match(read('components/life-dialog.tsx'),/ex-panel/,'bảng có ô nhập thu gọn khi bàn phím mở');
 });
 

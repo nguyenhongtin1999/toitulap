@@ -1,0 +1,232 @@
+/* Khám phá, bản “Túi mù”. Nạp ngay sau home-explore.css và chỉ có tác dụng trong .eb (trang), .eb-panel (bảng) và khung có data-design="tui-mu",
+   nên bản “Năm cánh cửa” giữ nguyên. --eb-page, --eb-on: nền trang và chữ trên nền đó. --eb-strong, --eb-strong-ink: màu túi và chữ trên túi.
+   --eb-sheet: tờ trắng bên dưới; --ex-paper, --ex-soft: hai lớp thẻ trên tờ đó. Nút chính luôn là màu cam của túi Hôm nay. */
+/* Đặt trong :where để độ ưu tiên chỉ còn phần :root .iphone-shell: đủ thắng màu của bản cũ mà không lấn các dòng riêng bên dưới. */
+:root .iphone-shell :where(.eb,.eb-panel,.eb-panel .ex-dialog) { --eb-font:'Dela Gothic One',var(--font-geist-sans,Geist),sans-serif; --eb-sheet:#ffffff; --eb-chip:#f1ecff; --eb-pick:#24124d; --eb-pick-ink:#ffffff; --eb-rib:#0000001a;
+  --ex-ink:#24124d; --ex-muted:#5f5280; --ex-line:#24124d17; --ex-paper:#f5f2fc; --ex-soft:#ffffff; --ex-red:#b3261e; --ex-red-soft:#ffe3dd; }
+:root .iphone-shell :where(.eb-panel,.eb-panel .ex-dialog) { --ex-paper:#ffffff; --ex-soft:#f5f2fc; }
+:root .iphone-shell[data-theme="dark"] :where(.eb,.eb-panel,.eb-panel .ex-dialog) { --eb-sheet:#150e28; --eb-chip:#2b2046; --eb-pick:#efe7ff; --eb-pick-ink:#24124d; --eb-rib:#00000026;
+  --ex-ink:#f4efff; --ex-muted:#b9aed6; --ex-line:#ffffff1a; --ex-paper:#221839; --ex-soft:#32264f; --ex-red:#ff9d8c; --ex-red-soft:#4a221d; }
+:root .iphone-shell[data-theme="dark"] :where(.eb-panel,.eb-panel .ex-dialog) { --ex-paper:#150e28; --ex-soft:#241a3c; }
+
+/* Màu từng túi. Trang con dùng màu nhạt của túi, đầu bảng dùng màu đậm. */
+.app-explore,.eb,.eb-panel { --eb-page:#dccfff; --eb-on:#24124d; --eb-ray:#e7ddff; --eb-strong:#4ecb91; --eb-strong-ink:#083a26; }
+.app-explore:has([data-view="feed"] .eb[data-room="read"]),.eb[data-room="read"],.eb-panel[data-tone="read"] { --eb-page:#ffedb0; --eb-on:#3d2a00; --eb-strong:#ffc928; --eb-strong-ink:#3d2a00; }
+.app-explore:has([data-view="feed"] .eb[data-room="watch"]),.eb[data-room="watch"],.eb-panel[data-tone="watch"] { --eb-page:#ccd3ff; --eb-on:#1a237f; --eb-strong:#3a49e8; --eb-strong-ink:#ffffff; }
+.app-explore:has([data-view="feed"] .eb[data-room="listen"]),.eb[data-room="listen"],.eb-panel[data-tone="listen"] { --eb-page:#e4daff; --eb-on:#2c1a72; --eb-strong:#a98bff; --eb-strong-ink:#22145c; }
+.app-explore:has([data-view="feed"] .eb[data-room="play"]),.eb[data-room="play"],.eb-panel[data-tone="play"] { --eb-page:#ffd0e2; --eb-on:#6b0f3b; --eb-strong:#ff7fb0; --eb-strong-ink:#560c30; }
+.app-explore:has([data-view="feed"] .eb[data-room="story"]),.eb[data-room="story"],.eb-panel[data-tone="story"] { --eb-page:#c6f2dc; --eb-on:#083a26; --eb-strong:#4ecb91; --eb-strong-ink:#083a26; }
+.app-explore:has([data-view="feed"] .eb[data-room="saved"]),.eb[data-room="saved"],.eb-panel[data-tone="saved"] { --eb-page:#cfe8ff; --eb-on:#0a3157; --eb-strong:#6fbcff; --eb-strong-ink:#06294a; }
+.app-explore:has([data-view="feed"] .eb[data-room="meal"]),.eb[data-room="meal"] { --eb-page:#ffe0ba; --eb-on:#4a2000; --eb-strong:#ff9a2b; --eb-strong-ink:#3b1800; }
+.app-explore:has([data-view="feed"] .eb[data-room="home"]),.eb[data-room="home"] { --eb-page:#d0e1ff; --eb-on:#12316f; --eb-strong:#2f6fe4; --eb-strong-ink:#ffffff; }
+.app-explore:has([data-view="feed"] .eb[data-room="money"]),.eb[data-room="money"] { --eb-page:#c5f0da; --eb-on:#04371f; --eb-strong:#23b777; --eb-strong-ink:#04301c; }
+.app-explore:has([data-view="feed"] .eb[data-room="share"]),.eb[data-room="share"] { --eb-page:#e3f4bf; --eb-on:#2a4300; --eb-strong:#a4d64f; --eb-strong-ink:#1f3300; }
+.app-explore:has([data-view="feed"] .eb[data-room="mood"]),.eb[data-room="mood"] { --eb-page:#f4d6ff; --eb-on:#4a0d6b; --eb-strong:#e07bff; --eb-strong-ink:#3b0758; }
+.app-explore:has([data-view="feed"] .eb[data-room="rhythm"]),.eb[data-room="rhythm"] { --eb-page:#c1eff3; --eb-on:#003e46; --eb-strong:#1fc4d0; --eb-strong-ink:#003238; }
+.app-explore:has([data-view="feed"] .eb[data-room="first"]),.eb[data-room="first"] { --eb-page:#ffd5cf; --eb-on:#5a1009; --eb-strong:#ff6f61; --eb-strong-ink:#430804; }
+.iphone-shell[data-theme="dark"] :is(.app-explore,.eb,.eb-panel) { --eb-page:#26184a; --eb-on:#f4efff; --eb-ray:#30205b; --eb-strong:#3fae7b; --eb-strong-ink:#03251a; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="read"]),.eb[data-room="read"],.eb-panel[data-tone="read"]) { --eb-page:#43300a; --eb-on:#ffe39a; --eb-strong:#e6b41f; --eb-strong-ink:#2e2000; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="watch"]),.eb[data-room="watch"],.eb-panel[data-tone="watch"]) { --eb-page:#1a2263; --eb-on:#dfe4ff; --eb-strong:#3a49e8; --eb-strong-ink:#ffffff; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="listen"]),.eb[data-room="listen"],.eb-panel[data-tone="listen"]) { --eb-page:#2f2266; --eb-on:#e8e0ff; --eb-strong:#9a7cf0; --eb-strong-ink:#160b42; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="play"]),.eb[data-room="play"],.eb-panel[data-tone="play"]) { --eb-page:#4b1531; --eb-on:#ffd9e8; --eb-strong:#e56d9d; --eb-strong-ink:#3d0620; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="story"]),.eb[data-room="story"],.eb-panel[data-tone="story"]) { --eb-page:#0f3b2a; --eb-on:#cff5e2; --eb-strong:#3fae7b; --eb-strong-ink:#03251a; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="saved"]),.eb[data-room="saved"],.eb-panel[data-tone="saved"]) { --eb-page:#123456; --eb-on:#d6ebff; --eb-strong:#5ba6e6; --eb-strong-ink:#041d36; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="meal"]),.eb[data-room="meal"]) { --eb-page:#48290c; --eb-on:#ffe3c2; --eb-strong:#e98a22; --eb-strong-ink:#2e1300; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="home"]),.eb[data-room="home"]) { --eb-page:#173366; --eb-on:#dbe8ff; --eb-strong:#2f6fe4; --eb-strong-ink:#ffffff; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="money"]),.eb[data-room="money"]) { --eb-page:#0d3c28; --eb-on:#cdf3df; --eb-strong:#20a56b; --eb-strong-ink:#021d11; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="share"]),.eb[data-room="share"]) { --eb-page:#2f420f; --eb-on:#e9f7cd; --eb-strong:#94c246; --eb-strong-ink:#192a00; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="mood"]),.eb[data-room="mood"]) { --eb-page:#45195a; --eb-on:#f7e0ff; --eb-strong:#c969e6; --eb-strong-ink:#2c0443; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="rhythm"]),.eb[data-room="rhythm"]) { --eb-page:#0b3f45; --eb-on:#cdf3f6; --eb-strong:#1baeb9; --eb-strong-ink:#00282d; }
+.iphone-shell[data-theme="dark"] :is(.app-explore:has([data-view="feed"] .eb[data-room="first"]),.eb[data-room="first"]) { --eb-page:#4e1b15; --eb-on:#ffddd8; --eb-strong:#e9665a; --eb-strong-ink:#330402; }
+
+/* Nền cả màn hình theo màu túi, kể cả sau thanh tiêu đề; trang cao tới hết màn hình để tờ trắng không bị hụt. */
+:root .iphone-shell .mini-app-screen.app-explore:has([data-view="feed"] .eb) { background:var(--eb-page); }
+:root .iphone-shell .mini-app-screen.app-explore:has([data-view="feed"] .eb) .mini-app-header { border-bottom-color:transparent; }
+:root .iphone-shell .mini-app-screen.app-explore:has([data-view="feed"] .eb)::before { background:color-mix(in srgb,var(--eb-page) 86%,transparent); }
+.mini-app-scroll:has(>.explore-workspace[data-design="tui-mu"][data-view="feed"]) { display:flex; flex-direction:column; }
+:root .iphone-shell .mini-app-screen>.mini-app-scroll>.explore-workspace[data-design="tui-mu"][data-view="feed"] { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; padding:0; }
+.explore-workspace[data-design="tui-mu"][data-view="feed"]>div:not([hidden]) { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; }
+.explore-workspace[data-design="tui-mu"][data-view="feed"]+.mini-app-spacer { display:none; }
+
+/* Ba mục Bảng tin, Cẩm nang, Thư viện: chữ đứng giữa, mục đang mở nằm trong viên thuốc đậm. Trong một túi thì nút Quay lại thay chỗ. */
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { position:relative; z-index:2; justify-content:center; gap:4px; margin:0 0 14px; padding:0; border:0; border-radius:0; background:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.explore-workspace[data-design="tui-mu"][data-view="feed"]>.explore-workspace-switch { margin-top:5px; }
+.explore-workspace[data-design="tui-mu"]:not([data-view="feed"])>.explore-workspace-switch { margin-top:-12px; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { flex:none; min-height:44px; padding:0 17px; border-radius:999px; color:#24124d; font-size:14.5px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button>svg { display:none; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"] { background:#24124d; color:#ffffff; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button:focus-visible { outline:3px solid #24124d; outline-offset:2px; }
+.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { background:none; }
+.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { color:#efe7ff; }
+.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"] { background:#efe7ff; color:#24124d; }
+.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button:focus-visible { outline-color:#efe7ff; }
+.explore-workspace[data-design="tui-mu"][data-view="feed"]:has(.eb[data-room])>.explore-workspace-switch { display:none; }
+
+.eb { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; padding:0; }
+.eb :is(h2,h3) { font-family:var(--eb-font); font-weight:400; letter-spacing:-.025em; word-spacing:.1em; }
+.eb h3 { color:var(--ex-ink); font-size:1.25rem; line-height:1.2; text-wrap:balance; }
+
+/* Túi Hôm nay. --tear chạy từ 0 tới 1 theo ngón tay: kéo thẳng tới đâu, kéo cắt và mép túi đi theo tới đó. */
+.eb-top { position:relative; flex:none; padding:0 18px 34px; color:var(--eb-on); text-align:center; }
+.eb-top>:not(.eb-rays) { position:relative; z-index:1; }
+.eb-top h2 { max-width:310px; margin:0 auto 12px; font-size:2.0625rem; line-height:1.12; text-wrap:balance; }
+/* Tia sáng toả sau túi, kéo lên tận sau ba mục đầu trang; khung ngoài cắt đúng bề ngang trang. */
+.eb-rays { position:absolute; z-index:0; inset:-86px 0 0; overflow:hidden; pointer-events:none; }
+.eb-rays::before { content:""; position:absolute; left:50%; top:318px; width:880px; height:880px; margin:-440px; border-radius:50%; background:repeating-conic-gradient(var(--eb-ray) 0 9deg,transparent 9deg 18deg); -webkit-mask:radial-gradient(closest-side,#000 32%,transparent 98%); mask:radial-gradient(closest-side,#000 32%,transparent 98%); }
+.eb-bag { --tear:0; position:relative; display:block; width:min(214px,56cqi); aspect-ratio:640/949; margin:0 auto; padding:0; border:0; background:none; transform:rotate(-3deg); }
+button.eb-bag { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; animation:eb-bag-in .5s cubic-bezier(.2,1.25,.35,1) backwards; }
+button.eb-bag:active { cursor:grabbing; transform:rotate(-3deg); }
+.iphone-shell button.eb-bag:focus-visible { outline:3px solid var(--eb-on); outline-offset:6px; border-radius:18px; }
+.eb-bag img { display:block; width:100%; height:auto; pointer-events:none; }
+.eb-bag-body { display:block; filter:drop-shadow(0 20px 18px #43207838); }
+/* Mép túi chia làm hai tại lưỡi kéo: bên phải còn dính (held), bên trái đã cắt (off) nên bật lên. */
+.eb-bag>:is(.eb-bag-held,.eb-bag-off) { position:absolute; inset:0; }
+.eb-bag-held { clip-path:inset(-12% -12% 78% calc(var(--tear)*100%)); }
+.eb-bag-off { clip-path:inset(-12% calc(100% - var(--tear)*100%) 78% -12%); transform-origin:calc(var(--tear)*100%) 16.4%; transform:rotate(calc(min(var(--tear)*30deg,7deg) + var(--tear)*7deg)); }
+.eb-bag-line { position:absolute; left:7%; right:7%; top:16.3%; border-top:2.5px dashed #fff4df; clip-path:inset(-3px 0 -3px calc(var(--tear)*100%)); }
+.eb-bag-cut { position:absolute; left:calc(-4% + var(--tear)*96%); top:16.2%; display:grid; place-items:center; width:42px; height:42px; margin:-21px 0 0 -21px; border-radius:50%; background:#ffffff; color:#24124d; box-shadow:0 5px 14px #24124d33; animation:eb-nudge 1.5s .9s ease-in-out 2; }
+.eb-bag[data-state="back"]>:is(.eb-bag-held,.eb-bag-off,.eb-bag-cut,.eb-bag-line) { transition:transform .3s,transform-origin .3s,left .3s,clip-path .3s; }
+.eb-bag[data-state="torn"]>.eb-bag-off { opacity:0; transform:translate(70px,-170px) rotate(64deg); transition:transform .5s cubic-bezier(.3,.6,.6,1),opacity .5s .06s; }
+.eb-bag[data-state="torn"]>:is(.eb-bag-cut,.eb-bag-line) { opacity:0; transition:opacity .16s; }
+.eb-hint { margin-top:15px!important; font-size:.96875rem; font-weight:650; letter-spacing:-.015em; }
+@keyframes eb-bag-in { from { opacity:0; transform:rotate(5deg) translateY(26px) scale(.9); } }
+@keyframes eb-nudge { 40% { transform:translateX(16px); } 70% { transform:none; } }
+/* Đã xé: nhân vật ló ra khỏi miệng túi, thẻ trắng nói rõ vừa nhận được món gì. */
+.eb-top[data-open] { padding-bottom:26px; }
+.eb-bag.is-open { --w:min(196px,51cqi); width:var(--w); margin:calc(var(--w)*.44) auto calc(var(--w)*-.57); transform:none; animation:eb-settle .42s cubic-bezier(.2,1.1,.3,1) backwards; }
+.eb-bag-mouth { position:absolute; left:4.5%; right:4.5%; top:12.6%; height:9%; border-radius:50%; background:#8f1d0c; }
+.eb-bag.is-open>.eb-bag-friend { position:absolute; left:9.7%; top:-27%; width:80.6%; animation:eb-pop .62s cubic-bezier(.2,1.5,.4,1) backwards; }
+.eb-bag.is-open>.eb-bag-body { position:relative; }
+.eb-top[data-open]>.eb-rays::before { top:346px; animation:eb-turn 7s cubic-bezier(.1,.7,.3,1); }
+@keyframes eb-settle { from { transform:translateY(-34px) scale(1.09) rotate(-3deg); } }
+@keyframes eb-pop { from { transform:translateY(84%) scale(.7); } }
+@keyframes eb-turn { from { transform:rotate(-72deg); } }
+@keyframes eb-rise { from { opacity:0; transform:translateY(26px); } }
+.eb-top>.eb-found { z-index:3; padding:20px 18px 18px; border-radius:30px; background:var(--eb-sheet); color:var(--ex-ink); text-align:left; box-shadow:0 18px 40px #24124d26; animation:eb-rise .42s .1s cubic-bezier(.2,.9,.3,1) backwards; }
+.eb-found p { color:var(--ex-muted); font-size:.90625rem; font-weight:650; letter-spacing:-.015em; }
+.eb-found strong { display:block; margin:5px 0 15px; font-size:1.375rem; font-weight:800; line-height:1.17; letter-spacing:-.045em; text-wrap:balance; }
+.eb-found>div { display:flex; gap:8px; }
+.eb-found .ex-primary { flex:1; min-width:0; }
+.eb-found .ex-secondary { flex:none; padding-inline:20px; white-space:nowrap; }
+
+/* Tờ trắng: kệ túi, chủ đề, thẻ nội dung và bảng tin cộng đồng. */
+.eb-sheet { position:relative; z-index:1; flex:1 0 auto; min-width:0; padding:26px 18px calc(30px + env(safe-area-inset-bottom)); border-radius:34px 34px 0 0; background:var(--eb-sheet); }
+.eb-sheet>section { margin:0 0 28px; }
+.eb-sheet>section>h3 { margin-bottom:14px; }
+.eb-shelf { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 8px; }
+.eb-item { display:block; min-width:0; padding:0; border:0; background:none; color:var(--ex-ink); text-align:center; transition:transform .2s; }
+button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
+.iphone-shell button.eb-item:focus-visible { outline:3px solid var(--ex-ink); outline-offset:3px; border-radius:16px; }
+.eb-item>img { display:block; width:100%; max-width:122px; height:auto; margin:0 auto; filter:drop-shadow(0 9px 8px #24124d2b); }
+.eb-item>small { display:flex; align-items:center; justify-content:center; gap:4px; min-height:18px; margin-top:9px; color:var(--ex-muted); font-size:.8125rem; font-weight:650; line-height:1.3; letter-spacing:-.02em; }
+.eb-item>small>svg { flex:none; }
+.eb-topics>div { display:flex; flex-wrap:wrap; gap:8px; }
+.eb-topics button { display:flex; align-items:center; gap:7px; min-height:46px; padding:0 15px 0 7px; border:0; border-radius:999px; background:var(--eb-chip); color:var(--ex-ink); font-size:.9375rem; font-weight:680; letter-spacing:-.02em; transition:transform .16s; }
+.eb-topics button:active { transform:scale(.96); }
+.eb-topics img { width:32px; height:32px; border-radius:50%; object-fit:contain; }
+
+/* Trang của một túi. */
+.eb-room { position:relative; flex:none; display:flex; flex-direction:column; align-items:flex-start; min-height:186px; padding:6px 18px 30px; color:var(--eb-on); }
+.eb-back { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 17px 0 13px; border:0; border-radius:999px; background:var(--eb-on); color:var(--eb-page); font-size:.9375rem; font-weight:720; letter-spacing:-.02em; white-space:nowrap; }
+.iphone-shell .eb .eb-back:focus-visible { outline:3px solid var(--eb-on); outline-offset:2px; }
+.eb-room>div { display:flex; flex:1; flex-direction:column; justify-content:flex-end; max-width:calc(100% - 140px); padding-top:26px; }
+.eb-room h2 { font-size:2.5625rem; line-height:1.04; }
+.eb-room h2[data-long] { font-size:1.9375rem; line-height:1.1; }
+.eb-room p { margin-top:8px; font-size:1rem; font-weight:650; line-height:1.32; letter-spacing:-.018em; text-wrap:pretty; }
+.eb-room-bag { position:absolute; right:14px; top:3px; width:138px; height:auto; transform:rotate(7deg); filter:drop-shadow(0 16px 14px #00000030); }
+.eb-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.eb-card { position:relative; min-width:0; border-radius:26px; background:var(--ex-paper); }
+.eb-card-open { display:flex; flex-direction:column; width:100%; height:100%; padding:8px 8px 10px; border:0; border-radius:inherit; background:none; color:var(--ex-ink); text-align:left; }
+.eb-card-art { position:relative; display:block; width:100%; }
+.eb-card-art>img { display:block; width:100%; aspect-ratio:1/1.02; border-radius:20px; background:var(--eb-chip); object-fit:cover; }
+.eb-card-art>i { position:absolute; left:8px; bottom:8px; display:grid; place-items:center; width:36px; height:36px; border-radius:50%; background:#ffffff; color:#24124d; }
+.eb-card[data-kind="watch"] .eb-card-art>i { padding-left:2px; }
+.eb-card strong { display:block; margin:12px 6px 7px; font-size:1.0625rem; font-weight:780; line-height:1.18; letter-spacing:-.04em; overflow-wrap:break-word; text-wrap:balance; }
+.eb-card small { display:flex; align-items:center; min-height:44px; margin:auto 6px 0; padding-right:42px; color:var(--ex-muted); font-size:.875rem; font-weight:580; line-height:1.28; letter-spacing:-.015em; }
+.eb-card small>span { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.iphone-shell .eb-card>.ex-icon { position:absolute; right:9px; bottom:9px; background:var(--ex-soft); color:var(--ex-ink); }
+/* Túi chỉ có một món thì món đó nằm ngang hết tờ giấy, không để nửa bên trống. */
+.eb-grid[data-count="1"] { grid-template-columns:minmax(0,1fr); }
+.eb-grid[data-count="1"] .eb-card { border-radius:30px; }
+.eb-grid[data-count="1"] .eb-card-open { padding:10px 10px 12px; }
+.eb-grid[data-count="1"] .eb-card-art>img { aspect-ratio:16/10.4; border-radius:22px; }
+.eb-grid[data-count="1"] .eb-card-art>i { left:10px; bottom:10px; width:44px; height:44px; }
+.eb-grid[data-count="1"] .eb-card strong { margin:14px 8px 5px; font-size:1.375rem; line-height:1.16; }
+.eb-grid[data-count="1"] .eb-card small { margin-inline:8px; font-size:.9375rem; }
+.eb-sealed>p { margin:-4px 0 20px; color:var(--ex-muted); font-size:1rem; line-height:1.5; }
+
+/* Nút, bài đăng, trạng thái trống lấy từ home-explore.css, đổi màu và phông cho hợp. */
+:root .iphone-shell.iphone-shell :is(.eb.eb,.eb-panel.eb-panel) { --room-deep:var(--ex-ink); --room-tint:var(--eb-chip); --room-wash:var(--ex-soft); --door-bg:var(--eb-strong); --door-ink:var(--eb-strong-ink); --cta-bg:#ff5a3c; --cta-ink:#2a0800; --cta-dot:#2a0800; --cta-dot-ink:#ffffff; }
+:root .iphone-shell.iphone-shell .eb.eb { --room-wash:var(--ex-paper); }
+:root .iphone-shell :is(.eb,.eb-panel) .ex-post { --room-deep:var(--ex-ink); --room-tint:var(--eb-chip); --cta-bg:#ff5a3c; --cta-dot:#2a0800; }
+.iphone-shell :is(.eb,.eb-panel) .ex-primary { justify-content:center; padding:8px 22px; text-align:center; font-weight:780!important; letter-spacing:-.025em; }
+.iphone-shell :is(.eb,.eb-panel) .ex-primary>svg { width:19px; height:19px; padding:0; border-radius:0; background:none; color:inherit; }
+.iphone-shell :is(.eb,.eb-panel) button.ex-primary>.lucide-arrow-up-right { display:none; }
+.iphone-shell :is(.eb,.eb-panel) .ex-primary:disabled { background:var(--eb-chip); color:var(--ex-muted); }
+.iphone-shell :is(.eb,.eb-panel) .ex-secondary { background:var(--eb-chip); color:var(--ex-ink); }
+.iphone-shell :is(.eb,.eb-panel) :is(.ex-icon,.ex-save)[aria-pressed="true"] { background:var(--eb-pick); color:var(--eb-pick-ink); }
+.eb-social { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 10px; }
+.eb-social button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:0 14px; border:0; border-radius:999px; background:var(--eb-chip); color:var(--ex-ink); font-size:.9375rem; font-weight:700; letter-spacing:-.02em; }
+.eb .ex-composer { min-height:64px; margin:0 0 22px; padding:9px; background:var(--ex-paper); }
+.eb .ex-composer .ex-go { width:46px; height:46px; }
+.eb .ex-feed { margin-bottom:22px; }
+.eb .ex-section-head { margin:0 0 10px; }
+.eb .ex-section-head h3 { font-size:1.25rem; font-weight:400; line-height:1.2; letter-spacing:-.025em; }
+.eb .ex-section-head .ex-icon { background:var(--eb-chip); }
+.eb .ex-post { border-radius:28px; }
+.eb .ex-post>footer>button:not(.ex-icon),.eb .ex-post .ex-mark { background:var(--ex-soft); }
+.eb .ex-post>footer>button[aria-pressed="true"]:not(.ex-icon) { background:#ffb3cf; color:#5a1033; }
+.eb .ex-post .ex-icon:not([aria-pressed="true"]) { background:var(--ex-soft); }
+.eb .ex-empty { padding:22px 20px 20px; }
+.eb .ex-empty h4 { font-family:var(--eb-font); font-size:1.1875rem; font-weight:400; line-height:1.25; letter-spacing:-.02em; }
+.home-explore.eb .ex-page-footer { margin:0; }
+
+/* Bảng: miệng túi có răng cưa và gân dập, tràn hết bề ngang và sát đáy màn hình. Răng cưa chỉ cắt trên dải miệng túi (::before), không phủ mặt nạ
+   lên cả bảng, để phần cuộn và khung video, podcast bên trong chạy nhẹ. Nền bảng bắt đầu từ dưới dải đó. */
+.life-editor-backdrop:has(>.eb-panel) { padding:18px 0 0; }
+.iphone-shell .ex-panel.eb-panel[data-scroll-body] { --eb-strip:36px; width:100%; max-width:none; max-height:95%; border-radius:0; background:linear-gradient(var(--eb-sheet) 0 0) 0 calc(var(--eb-strip) - 1px)/100% 100% no-repeat; color:var(--ex-ink); box-shadow:none; }
+.iphone-shell .ex-panel.eb-panel[data-short] { --eb-strip:22px; }
+.ex-panel.eb-panel::before { content:""; flex:none; height:var(--eb-strip); margin-bottom:-.5px; background:repeating-linear-gradient(90deg,var(--eb-rib) 0 1.5px,transparent 1.5px 6px),var(--eb-strong); -webkit-mask:conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 0 0/12px 6px repeat-x,linear-gradient(#000 0 0) 0 5.5px/100% 100% no-repeat; mask:conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 0 0/12px 6px repeat-x,linear-gradient(#000 0 0) 0 5.5px/100% 100% no-repeat; }
+.iphone-shell.iphone-shell .ex-panel.eb-panel>header { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:88px; padding:12px 74px 18px 20px; background:var(--eb-strong); color:var(--eb-strong-ink); box-shadow:none; }
+.iphone-shell.iphone-shell .ex-panel.eb-panel>header:has(>.ex-panel-art) { min-height:112px; padding-right:116px; }
+.iphone-shell .ex-panel.eb-panel>header h3 { font-family:var(--eb-font); font-size:1.375rem; font-weight:400; line-height:1.17; letter-spacing:-.025em; word-spacing:.08em; }
+.iphone-shell .ex-panel.eb-panel>header p { margin-top:6px; font-size:.9375rem; font-weight:600; opacity:1; }
+.iphone-shell .ex-panel.eb-panel>header>.life-icon { top:-26px; right:14px; width:44px; height:44px; background:var(--eb-strong-ink); color:var(--eb-strong); }
+.eb-panel>header>.ex-panel-art { right:16px; bottom:-14px; width:94px; height:94px; z-index:1; }
+.iphone-shell .ex-panel.eb-panel>.life-editor-scroll-body { padding:22px 18px 18px; }
+.iphone-shell .ex-panel.eb-panel>.life-editor-footer { padding:10px 16px calc(16px + env(safe-area-inset-bottom)); background:var(--eb-sheet); }
+.iphone-shell .ex-panel.eb-panel:not(:has(>.life-editor-footer))>.life-editor-scroll-body { padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+.iphone-shell.iphone-shell .ex-panel.eb-panel[data-short]>header { min-height:52px; padding:6px 74px 12px 20px; }
+.iphone-shell .ex-panel.eb-panel[data-short]>header>.life-icon { top:-14px; }
+.eb-panel .ex-dialog { gap:15px; }
+.eb-panel .ex-dialog :is(.ex-panel-head,.ex-section-head h3,.ex-empty h4) { font-family:var(--eb-font); font-weight:400; letter-spacing:-.02em; }
+.eb-panel .ex-panel-head { font-size:1.125rem; }
+.eb-panel .ex-section-head h3 { font-size:1.1875rem; }
+.eb-panel .ex-steps li { border-radius:22px; font-weight:620; }
+.eb-panel .ex-steps b { font-family:var(--eb-font); font-size:1.0625rem; font-weight:400; }
+.eb-panel .ex-nametag strong { font-family:var(--eb-font); font-size:1.75rem; font-weight:400; letter-spacing:-.02em; }
+.iphone-shell .eb-panel :is(.ex-segment,.ex-topic-pick) input:checked+span { background:var(--eb-pick); color:var(--eb-pick-ink); }
+
+/* Máy nhỏ, hoặc máy thường đang để cỡ chữ Lớn hay Rất lớn. */
+@container explore (width < 350px) {
+  .eb-top h2 { font-size:1.75rem; }
+  .eb-room { min-height:172px; }
+  .eb-room>div { max-width:calc(100% - 118px); padding-top:20px; }
+  .eb-room h2 { font-size:2.125rem; }
+  .eb-room h2[data-long] { font-size:1.625rem; }
+  .eb-room-bag { right:10px; width:114px; }
+  .eb-card strong { font-size:1rem; }
+  .eb-shelf { gap:16px 5px; }
+  .eb-item>small { font-size:.78125rem; }
+  .iphone-shell .eb-found .ex-primary { padding-inline:12px; white-space:nowrap; }
+  .iphone-shell .eb-found .ex-secondary { padding-inline:13px; }
+}
+@container explore (width < 300px) {
+  .eb-sheet { padding-inline:14px; }
+  .eb-top { padding-inline:14px; }
+  .eb-found>div { flex-direction:column; }
+  .eb-grid:not([data-count="1"]) { gap:8px; }
+}
+@container explore-switch (width < 320px) { .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { padding:0 12px; font-size:14px; } }
+@container explore-switch (width < 274px) { .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { gap:2px; } .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { padding:0 8px; font-size:13.5px; } }
+html[data-reduce-motion="true"] :is(.eb,.eb *,.eb-panel *) { animation:none!important; transition:none!important; }

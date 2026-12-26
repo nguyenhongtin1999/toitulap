@@ -2,6 +2,10 @@
 
 Ứng dụng web cho việc hằng ngày, với màn hình chính, mascot Cò Vàng, hồ sơ, ghi chú, lịch nhỏ, thư viện mini app và hướng dẫn xử lý tình huống.
 
+## Khám phá — 26/12/2026
+
+Bảng tin của Khám phá dùng bản thiết kế “Túi mù”: vuốt ngang miệng túi Hôm nay để nhận một bài viết, video hoặc podcast; bên dưới là sáu túi chọn sẵn và các chủ đề. Bản trước, “Năm cánh cửa”, được giữ trong **Quản trị nội dung → Trang Khám phá**, xem thử và bật lại được bất cứ lúc nào. Xem [các bản thiết kế và cách thêm bản mới](docs/kham-pha-ban-thiet-ke-20261226.md).
+
 ## Bộ sưu tập của tôi — 24/10/2026
 
 Vào **Tôi → Bộ sưu tập của tôi** để gom checklist, cẩm nang, công cụ, việc liên kết, ghi chú, ảnh và liên kết theo từng dự định. Thư mục kính có ảnh xếp lớp, sticker và Sáng/Tối chung. Có ba mẫu bắt đầu nhanh, tìm kiếm, sửa ảnh bìa và ghim một bộ lên Màn hình chính. Việc dùng chung trạng thái với trang Việc; checklist/cẩm nang mở từ nguồn và hiện tiến độ hiện tại. Bộ đã xoá có thể khôi phục. Dữ liệu nằm trong cơ chế khách/tài khoản và bản sao JSON hiện có. Xem [phạm vi và kiểm chứng](docs/collections-20261024.md).

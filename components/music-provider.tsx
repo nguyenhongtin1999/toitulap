@@ -46,6 +46,16 @@ export function useMusic() {
   return value;
 }
 
+/** Trình phát trống cho trang xem thử ở Quản trị nội dung: không mở thư viện nhạc trên máy, không phát gì. */
+export function SilentMusic({ children }: { children: ReactNode }) {
+  const none = () => {}, no = async () => false;
+  return <MusicContext.Provider value={{
+    tracks: [], collections: [], activeCollection: null, current: null, playing: false, time: 0, duration: 0, volume: 1, muted: false, shuffle: false, repeat: "off", loading: false, importing: false, error: "",
+    addFiles: async () => {}, removeTrack: async () => {}, playTrack: none, playCollection: none, createCollection: async () => null, renameCollection: no, removeCollection: no, toggleCollectionTrack: no, togglePlay: none, next: none, previous: none, seek: none, setVolume: none,
+    toggleMute: none, toggleShuffle: none, cycleRepeat: none, clearError: none,
+  }}>{children}</MusicContext.Provider>;
+}
+
 export function MusicProvider({ children }: { children: ReactNode }) {
   const account = useAccount();
   const owner = account.isMember ? `member:${account.session.account?.id}` : "guest";

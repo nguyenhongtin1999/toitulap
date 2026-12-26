@@ -1,5 +1,5 @@
 'use client';
-import {useCallback,useEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
 import {ArrowUpRight,Bookmark,Layers3,RefreshCw,SlidersHorizontal,Trash2,Users} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {UserAvatar} from './user-avatar';
@@ -11,6 +11,9 @@ import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/expl
 import {ExploreEditorialCard,ExploreVideoCard,ExplorePodcastCard} from './explore-content-card';
 import {ExploreEditorialRow} from './explore-topics';
 import {ExploreDoors,ExploreTopicChips} from './explore-doors';
+import {BagCard,BagHome,BagRoom,BagShelf,BagTopics,type BagOnShelf} from './explore-bags';
+import {BAG_ITEMS,bagDay,bagPick,bagsAbout,bagsOf,type BagItem} from '../lib/explore-bags';
+import {useExploreDesign} from '../lib/explore-design-live';
 import {exploreTopicContent,findExploreTopic} from '../lib/explore-topics';
 import {findExploreContent} from '../lib/explore-content';
 import {communityRequest} from '../lib/community-request.mjs';
@@ -21,7 +24,7 @@ import {MomentDetail} from './profile-space-dialogs';
 import {parseProfilePosts} from '../lib/profile-community';
 import {postPhotos,mediaURL} from '../lib/profile-space';
 import {communityActivityChanged} from '../lib/community-activity.mjs';
-import {COMMUNITY_OPEN,PLAY_LABEL} from '../lib/launch-locks';
+import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL} from '../lib/launch-locks';
 
 type FeedFilter='all'|'read'|'community'|'friends'|'videos'|'play'|'podcasts'|'saved';
 type Post={id:string;author_id:string;author_name:string;author_avatar_version?:number;audience:string;topic:string;body:string;created_at:number;likes:number;comments:number;liked:number;saved:number;group_name?:string;photos_json?:string;kind?:string;mood?:string;occurred_on?:string;pinned?:number};
@@ -41,6 +44,7 @@ const ROOMS:Record<Exclude<FeedFilter,'all'>,{tone:string;title:string;note:stri
 /** Phần đang khoá (lib/launch-locks.ts) đưa về đầu Bảng tin, kể cả khi mở từ lối tắt hay câu trả lời cũ. */
 const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='community'||value==='friends')?'all':value;
 
+/** Trang Khám phá. Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
 export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}:{active:boolean;ready:boolean;onOpen:(id:string)=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
@@ -56,13 +60,16 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const [focusTopic,setFocusTopic]=useState<string|null>(null),rootRef=useRef<HTMLDivElement>(null),doorRect=useRef<DOMRect|null>(null);
  const consumedLaunch=useRef<number|null>(null);
  const [safety,setSafety]=useState<SafetyTarget|null>(null),terms=useTermsGate(userId);
+ // Bản “Túi mù”: túi Hôm nay đang ở lần xé thứ mấy, đã xé chưa, và chỗ đang xem trên trang chính để quay lại đúng chỗ đó.
+ const bags=useExploreDesign()==='tui-mu',[bag,setBag]=useState({turn:0,open:false}),[today]=useState(()=>bagDay()),homeTop=useRef(0),shownPlace=useRef('');
  const requestNo=useRef(0),commentNo=useRef(0),currentCommentId=useRef<string|null>(null),profileReady=useRef(false),scope=['community','friends','saved'].includes(filter)?filter:'all';
  currentCommentId.current=commentPost?.id||null;
  const api=useCallback((path:string,options:RequestInit={})=>communityRequest(path,userId,options),[userId]);
  const mutate=(path:string,body:unknown,method='POST')=>api(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const reveal=()=>requestAnimationFrame(()=>{const el=rootRef.current,scroller=el?.closest('.mini-app-scroll');if(!el||!scroller)return;const top=el.getBoundingClientRect().top-scroller.getBoundingClientRect().top;if(top<0)scroller.scrollTop+=top-8;});
- const choose=(wanted:FeedFilter)=>{const value=openFilter(wanted),nextScope=['community','friends','saved'].includes(value)?value:'all';setFilter(value);setFocusTopic(null);setMessage('');if(nextScope!==scope)setError('');reveal();};
- const pickTopic=(name:string)=>{if(filter!=='all')setFilter('all');setFocusTopic(name);setMessage('');reveal();};
+ const reveal=()=>bags?0:requestAnimationFrame(()=>{const el=rootRef.current,scroller=el?.closest('.mini-app-scroll');if(!el||!scroller)return;const top=el.getBoundingClientRect().top-scroller.getBoundingClientRect().top;if(top<0)scroller.scrollTop+=top-8;});
+ const leaveHome=()=>{if(filter==='all'&&!focusTopic)homeTop.current=rootRef.current?.closest('.mini-app-scroll')?.scrollTop||0;};
+ const choose=(wanted:FeedFilter)=>{const value=openFilter(wanted),nextScope=['community','friends','saved'].includes(value)?value:'all';leaveHome();setFilter(value);setFocusTopic(null);setMessage('');if(nextScope!==scope)setError('');reveal();};
+ const pickTopic=(name:string)=>{leaveHome();if(filter!=='all')setFilter('all');setFocusTopic(name);setMessage('');reveal();};
  useEffect(()=>{
   if(!active||!ready)return;
   const controller=new AbortController(),number=++requestNo.current;setLoading(true);setError('');setPosts([]);setNext(null);
@@ -83,7 +90,7 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const openComments=async(post:Post)=>{const number=++commentNo.current;currentCommentId.current=post.id;setCommentPost(post);setComments([]);setCommentsError('');setCommentsLoading(true);try{const data=await api(`/posts/${post.id}/comments`);if(number===commentNo.current&&currentCommentId.current===post.id)setComments(data.comments);}catch(e){if(number===commentNo.current&&currentCommentId.current===post.id)setCommentsError((e as Error).message);}finally{if(number===commentNo.current&&currentCommentId.current===post.id)setCommentsLoading(false);}};
  useEffect(()=>{
   if(!active||!ready||!launch||consumedLaunch.current===launch.nonce)return;
-  consumedLaunch.current=launch.nonce;
+  consumedLaunch.current=launch.nonce;homeTop.current=0;
   const controller=new AbortController();
   setFilter(openFilter(launch.filter||'all'));setFocusTopic(null);
   if(COMMUNITY_OPEN&&launch.connect)setConnectRequested(true);
@@ -111,40 +118,68 @@ export function HomeExplore({active,ready,onOpen,children,embedded=false,launch}
  const notice=<>{error&&<div className="ex-notice ex-error" role="alert"><p>{error}</p><button disabled={busy} onClick={()=>setRevision(n=>n+1)}>Thử lại</button></div>}{message&&<p className="ex-notice" role="status">{message}</p>}</>;
  const actions=<div className="ex-heading-actions">{COMMUNITY_OPEN&&<><button className="ex-icon" onClick={()=>begin('friends')} aria-label="Kết nối bạn bè"><Users size={20}/></button><button className="ex-icon" onClick={()=>setGroupsOpen(true)} aria-label="Nhóm của bạn"><Layers3 size={20}/></button></>}{filter!=='saved'&&<button className="ex-icon" onClick={()=>choose('saved')} aria-label="Bộ sưu tập đã lưu"><Bookmark size={20}/></button>}</div>;
  const room=topicInfo?{tone:topicInfo.tone,title:topicInfo.name,note:topicInfo.note,art:topicInfo.art}:filter==='all'?null:ROOMS[filter],mixed=!!topicInfo||filter==='saved';
- const composing=COMMUNITY_OPEN&&(!!topicInfo||filter==='community'||filter==='friends'),myName=profile?.display_name||account.session.account?.name||'';
+ const composing=COMMUNITY_OPEN&&(!!topicInfo||filter==='community'||filter==='friends'),myName=profile?.display_name||account.session.account?.name||'',composeTitle=draft?'Tiếp tục bài viết của bạn':topicInfo?`Kể chuyện về ${topicInfo.name}`:'Hôm nay bạn muốn kể gì?';
  const saveState=(id:string)=>({saved:saved.includes(id),busy,onSave:()=>toggleSave(id)}),closeEntry=()=>setEntry(null);
  const photosOf=(post:Post)=>postPhotos(post).length>0&&<button className="ps-moment-photos" data-count={postPhotos(post).length} aria-label="Mở ảnh khoảnh khắc" onClick={()=>setPhotoPost(post)}>{postPhotos(post).map((id,i)=><img key={id} src={mediaURL(id)} alt={'Ảnh khoảnh khắc '+(i+1)} loading="lazy"/>)}</button>;
  const mediaSections=<>
   {!!videos.length&&<section aria-label="Video mẹo sống tự lập">{mixed&&<div className="ex-section-head"><h3>Video</h3></div>}{videos.map(v=><ExploreVideoCard key={v.id} item={v} onOpen={()=>showMedia(v.id)} action={saveButton(v.id,v.title)}/>)}</section>}
   {!!podcasts.length&&<section aria-label="Kênh podcast thư giãn">{mixed&&<div className="ex-section-head"><h3>Podcast</h3></div>}{podcasts.map(p=><ExplorePodcastCard key={p.id} item={p} onOpen={()=>showMedia(p.id)} action={saveButton(p.id,p.name)}/>)}</section>}
  </>;
- // Nhớ chỗ của ô vừa bấm: đầu trang mở ra từ đúng ô đó, dùng một lần rồi quên.
- const noteDoor=(event:MouseEvent)=>{const door=(event.target as HTMLElement).closest('.ex-door,.ex-mini-door,.ex-topic-chips button');if(door)doorRect.current=door.getBoundingClientRect();};
+ // Nhớ chỗ của ô (hay chiếc túi) vừa bấm: đầu trang mở ra từ đúng chỗ đó, dùng một lần rồi quên.
+ const noteDoor=(event:MouseEvent)=>{const door=(event.target as HTMLElement).closest('.ex-door,.ex-mini-door,.ex-topic-chips button,button.eb-item,.eb-topics button');if(door)doorRect.current=((bags&&door.querySelector('img'))||door).getBoundingClientRect();};
  const takeDoor=useCallback(()=>{const rect=doorRect.current;doorRect.current=null;return rect;},[]);
- return <div className="home-explore" data-room={room?.tone} ref={rootRef} onClickCapture={noteDoor}>
-  {room?<ExploreRoom title={room.title} note={room.note} art={room.art} onBack={()=>choose('all')} actions={actions} from={takeDoor}>{composing&&<ExploreComposer avatar={<UserAvatar accountId={userId} name={myName}/>} title={draft?'Tiếp tục bài viết của bạn':topicInfo?`Kể chuyện về ${topicInfo.name}`:'Hôm nay bạn muốn kể gì?'} onOpen={()=>composeAbout()}/>}</ExploreRoom>
-  :<><header className="utilities-heading ex-heading ex-home-heading"><div><h2>Bạn muốn làm gì lúc này?</h2></div>{actions}</header>
-   <ExploreDoors reads={EXPLORE_EDITORIAL.length} videos={EXPLORE_VIDEOS.length} podcasts={EXPLORE_PODCASTS.length} avatars={faces} onPick={choose}/>
-   <ExploreTopicChips onPick={pickTopic}/></>}
-  {!dialog&&!commentPost&&!entry&&!confirmDelete&&(socialVisible||!error)&&notice}
-  {!!topicItems?.editorial.length&&<section aria-label="Bài viết"><div className="ex-section-head"><h3>Đọc nhanh</h3></div>{topicItems.editorial.map(item=><ExploreEditorialRow key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}
-  {topicInfo&&mediaSections}
-  {filter==='read'&&<section aria-label="Bài viết ngắn">{EXPLORE_EDITORIAL.map(item=><ExploreEditorialCard key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}
-  {filter==='play'&&<section className="ex-closed" aria-label="Chơi"><h3>Phần này {PLAY_LABEL.toLocaleLowerCase('vi-VN')}</h3><p>Trong lúc này, ghé một ô khác nhé.</p><div className="ex-mini-doors">{([['read','Đọc','ex-door-read'],['videos','Xem','ex-door-watch'],['podcasts','Nghe','ex-door-listen']] as const).map(([door,label,tone])=><button key={door} type="button" className={'ex-mini-door '+tone} onClick={()=>choose(door)}><strong>{label}</strong><i className="ex-go" aria-hidden="true"><ArrowUpRight size={18}/></i></button>)}</div></section>}
-  {socialVisible&&<section className="ex-feed" aria-label={filter==='friends'?'Bài đăng từ bạn bè':filter==='saved'?'Bài viết đã lưu':'Bài đăng từ cộng đồng'}>
-   {!(filter==='saved'&&!loading&&!posts.length&&!editorialItems.length&&(videos.length||podcasts.length))&&<div className="ex-section-head"><h3>{feedTitle}</h3><button className="ex-icon" disabled={loading} onClick={()=>setRevision(n=>n+1)} aria-label="Làm mới bảng tin"><RefreshCw size={18} className={loading?'ex-loading':''}/></button></div>}
-   {editorialItems.map(item=><ExploreEditorialCard key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}
-   {shownPosts.map(post=><ExplorePost key={post.id} post={post} href={'/u/'+post.author_id} busy={busy} photos={photosOf(post)} save={saveButton(`post:${post.id}`,'bài viết')} onLike={()=>react(post)} onComments={()=>void openComments(post)}
-    menu={post.author_id===userId?<button className="ex-icon" aria-label="Xóa bài viết của tôi" onClick={()=>setConfirmDelete(post)}><Trash2 size={18}/></button>:<SafetyMenuButton label={`Báo cáo hoặc chặn · bài của ${post.author_name}`} onOpen={()=>openSafety({kind:'post',id:post.id,authorId:post.author_id,authorName:post.author_name})}/>}/>)}
-   {loading&&!posts.length&&<p className="ex-caption" role="status">Đang cập nhật bảng tin…</p>}
-   {filter==='community'&&!loading&&!error&&!posts.length&&<ExploreEmpty title="Chưa có bài nào" text="Góc cộng đồng đang chờ câu chuyện đầu tiên của bạn."><button className="ex-secondary" onClick={()=>begin('compose')}>Viết một bài</button></ExploreEmpty>}
-   {topicInfo&&!loading&&!error&&!shownPosts.length&&<ExploreEmpty title={'Chưa có chuyện về '+topicInfo.name} text="Bảng tin gần đây chưa ai kể. Bạn mở lời trước nhé?"><button className="ex-secondary" onClick={()=>composeAbout()}>Kể chuyện đầu tiên</button></ExploreEmpty>}
-   {filter==='friends'&&!loading&&!error&&!posts.length&&<ExploreEmpty title={account.isMember?'Bạn bè chưa đăng bài nào':'Đăng nhập để xem bài từ bạn bè'} text={account.isMember?'Kết nối bằng mã bạn bè để xem các chia sẻ của nhau.':'Bài dành cho bạn bè chỉ hiện với người đã kết nối.'}><button className="ex-primary" onClick={()=>begin('friends')}>{account.isMember?'Kết nối bạn bè':'Đăng nhập'}<ArrowUpRight size={20}/></button></ExploreEmpty>}
-   {filter==='saved'&&!loading&&!error&&!posts.length&&!editorialItems.length&&!videos.length&&!podcasts.length&&<ExploreEmpty title={account.isMember?'Chưa lưu nội dung nào':'Giữ lại điều bạn thích'} text={account.isMember?'Chạm biểu tượng lưu trên một bài viết, video hoặc podcast.':'Đăng nhập để lưu các nội dung vào tài khoản.'}><button className="ex-primary" onClick={()=>account.isMember?choose('all'):login()}>{account.isMember?'Khám phá nội dung':'Đăng nhập'}<ArrowUpRight size={20}/></button></ExploreEmpty>}
-   {next&&<button className="ex-secondary ex-full" disabled={loading} onClick={()=>void loadMore()}>{loading?'Đang tải…':'Xem thêm bài viết'}</button>}
-  </section>}
-  {!topicInfo&&mediaSections}
-  {children&&<section className="ex-tools" aria-label="Các công cụ được giữ lại"><div className="ex-section-head"><h3>Công cụ đời sống</h3><SlidersHorizontal size={20}/></div>{children}</section>}<p className="ex-page-footer">{COMMUNITY_OPEN?'Một nơi nhỏ để học, chia sẻ và nghỉ ngơi.':'Một nơi nhỏ để học và nghỉ ngơi.'}</p>
+ // Bản “Túi mù”: món trong túi đang mở, sáu túi trên kệ và tên túi ở đầu trang.
+ const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),counts={read:`${EXPLORE_EDITORIAL.length} bài viết ngắn`,videos:`${EXPLORE_VIDEOS.length} video mẹo hay`,podcasts:`${EXPLORE_PODCASTS.length} tập podcast`,play:PLAY_LABEL};
+ const kept=BAG_ITEMS.filter(item=>saved.includes(item.id)),keptCount=kept.length+(COMMUNITY_OPEN?saved.filter(id=>id.startsWith('post:')).length:0);
+ const bagItems=topicInfo?bagsAbout(topicInfo.name):filter==='saved'?kept:filter==='read'?bagsOf('read'):filter==='videos'?bagsOf('watch'):filter==='podcasts'?bagsOf('listen'):[];
+ const shelf:BagOnShelf[]=[{art:'read',name:'Đọc',note:counts.read,onPick:()=>choose('read')},{art:'watch',name:'Xem',note:counts.videos,onPick:()=>choose('videos')},{art:'listen',name:'Nghe',note:counts.podcasts,onPick:()=>choose('podcasts')},
+  {art:'play',name:'Chơi',note:counts.play,locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',...(COMMUNITY_OPEN?{note:'Kể và đọc',onPick:()=>choose('community')}:{note:LOCKED_LABEL,locked:true})},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
+ const bagName=!room?null:topicInfo?room:filter==='community'?{title:'Góc cộng đồng',note:room.note}:filter in counts?{title:'Túi '+room.title,note:counts[filter as keyof typeof counts]}:room;
+ // Vào một túi thì xem từ đầu trang; quay lại thì về đúng chỗ đang chọn dở trên kệ.
+ const place=room?room.tone+room.title:'';
+ useLayoutEffect(()=>{if(shownPlace.current===place)return;shownPlace.current=place;const scroller=bags&&rootRef.current?.closest('.mini-app-scroll');if(scroller)scroller.scrollTop=place?0:homeTop.current;},[bags,place]);
+ // Hai bản thiết kế chỉ khác cách bày: báo tin, bảng tin cộng đồng, chân trang và mọi bảng bên dưới là một.
+ const notices=!dialog&&!commentPost&&!entry&&!confirmDelete&&(socialVisible||!error)&&notice;
+ const feedVisible=socialVisible&&!(bags&&filter==='saved'&&!!bagItems.length&&!posts.length);
+ const feed=feedVisible&&<section className="ex-feed" aria-label={filter==='friends'?'Bài đăng từ bạn bè':filter==='saved'?'Bài viết đã lưu':'Bài đăng từ cộng đồng'}>
+  {(bags&&filter==='saved'?posts.length>0:!(filter==='saved'&&!loading&&!posts.length&&!editorialItems.length&&(videos.length||podcasts.length)))&&<div className="ex-section-head"><h3>{feedTitle}</h3><button className="ex-icon" disabled={loading} onClick={()=>setRevision(n=>n+1)} aria-label="Làm mới bảng tin"><RefreshCw size={18} className={loading?'ex-loading':''}/></button></div>}
+  {!bags&&editorialItems.map(item=><ExploreEditorialCard key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}
+  {shownPosts.map(post=><ExplorePost key={post.id} post={post} href={'/u/'+post.author_id} busy={busy} photos={photosOf(post)} save={saveButton(`post:${post.id}`,'bài viết')} onLike={()=>react(post)} onComments={()=>void openComments(post)}
+   menu={post.author_id===userId?<button className="ex-icon" aria-label="Xóa bài viết của tôi" onClick={()=>setConfirmDelete(post)}><Trash2 size={18}/></button>:<SafetyMenuButton label={`Báo cáo hoặc chặn · bài của ${post.author_name}`} onOpen={()=>openSafety({kind:'post',id:post.id,authorId:post.author_id,authorName:post.author_name})}/>}/>)}
+  {loading&&!posts.length&&<p className="ex-caption" role="status">Đang cập nhật bảng tin…</p>}
+  {filter==='community'&&!loading&&!error&&!posts.length&&<ExploreEmpty title="Chưa có bài nào" text="Góc cộng đồng đang chờ câu chuyện đầu tiên của bạn."><button className="ex-secondary" onClick={()=>begin('compose')}>Viết một bài</button></ExploreEmpty>}
+  {topicInfo&&!loading&&!error&&!shownPosts.length&&<ExploreEmpty title={'Chưa có chuyện về '+topicInfo.name} text="Bảng tin gần đây chưa ai kể. Bạn mở lời trước nhé?"><button className="ex-secondary" onClick={()=>composeAbout()}>Kể chuyện đầu tiên</button></ExploreEmpty>}
+  {filter==='friends'&&!loading&&!error&&!posts.length&&<ExploreEmpty title={account.isMember?'Bạn bè chưa đăng bài nào':'Đăng nhập để xem bài từ bạn bè'} text={account.isMember?'Kết nối bằng mã bạn bè để xem các chia sẻ của nhau.':'Bài dành cho bạn bè chỉ hiện với người đã kết nối.'}><button className="ex-primary" onClick={()=>begin('friends')}>{account.isMember?'Kết nối bạn bè':'Đăng nhập'}<ArrowUpRight size={20}/></button></ExploreEmpty>}
+  {filter==='saved'&&!loading&&!error&&!posts.length&&!editorialItems.length&&!videos.length&&!podcasts.length&&<ExploreEmpty title={account.isMember?'Chưa lưu nội dung nào':'Giữ lại điều bạn thích'} text={account.isMember?'Chạm biểu tượng lưu trên một bài viết, video hoặc podcast.':'Đăng nhập để lưu các nội dung vào tài khoản.'}><button className="ex-primary" onClick={()=>account.isMember?choose('all'):login()}>{account.isMember?'Khám phá nội dung':'Đăng nhập'}<ArrowUpRight size={20}/></button></ExploreEmpty>}
+  {next&&<button className="ex-secondary ex-full" disabled={loading} onClick={()=>void loadMore()}>{loading?'Đang tải…':'Xem thêm bài viết'}</button>}
+ </section>;
+ const tail=<>{children&&<section className="ex-tools" aria-label="Các công cụ được giữ lại"><div className="ex-section-head"><h3>Công cụ đời sống</h3><SlidersHorizontal size={20}/></div>{children}</section>}<p className="ex-page-footer">{COMMUNITY_OPEN?'Một nơi nhỏ để học, chia sẻ và nghỉ ngơi.':'Một nơi nhỏ để học và nghỉ ngơi.'}</p></>;
+ return <div className={bags?'home-explore eb':'home-explore'} data-room={room?.tone} ref={rootRef} onClickCapture={noteDoor}>
+  {bags?<>
+   {room&&bagName?<BagRoom tone={room.tone} title={bagName.title} note={bagName.note} onBack={()=>choose('all')} from={takeDoor}/>
+   :<BagHome pick={bagPick(today,bag.turn)} open={bag.open} onTorn={()=>setBag(now=>({...now,open:true}))} onOpen={openItem} onNext={()=>setBag(now=>({turn:now.turn+1,open:false}))}/>}
+   <div className="eb-sheet">{notices}
+    {!room&&<><section aria-label="Sáu túi chọn sẵn"><h3>Hoặc chọn sẵn một túi</h3><BagShelf bags={shelf}/></section><BagTopics onPick={pickTopic}/></>}
+    {COMMUNITY_OPEN&&(filter==='community'||filter==='friends')&&<div className="eb-social"><button type="button" onClick={()=>begin('friends')}><Users size={19} aria-hidden="true"/>Kết nối bạn bè</button><button type="button" onClick={()=>setGroupsOpen(true)}><Layers3 size={19} aria-hidden="true"/>Nhóm của bạn</button></div>}
+    {composing&&<ExploreComposer avatar={<UserAvatar accountId={userId} name={myName}/>} title={composeTitle} onOpen={()=>composeAbout()}/>}
+    {filter==='play'&&<section className="eb-sealed" aria-label="Chơi"><h3>Túi này còn niêm phong</h3><p>Phần Chơi {PLAY_LABEL.toLocaleLowerCase('vi-VN')}. Trong lúc này, xé thử túi khác nhé.</p><BagShelf bags={shelf.slice(0,3)}/></section>}
+    {!!bagItems.length&&<section aria-label="Món trong túi"><h3>Bên trong có gì</h3><div className="eb-grid" data-count={bagItems.length}>{bagItems.map(item=><BagCard key={item.id} item={item} mixed={mixed} onOpen={()=>openItem(item)} action={saveButton(item.id,item.title)}/>)}</div></section>}
+    {feed}{tail}
+   </div>
+  </>:<>
+   {room?<ExploreRoom title={room.title} note={room.note} art={room.art} onBack={()=>choose('all')} actions={actions} from={takeDoor}>{composing&&<ExploreComposer avatar={<UserAvatar accountId={userId} name={myName}/>} title={composeTitle} onOpen={()=>composeAbout()}/>}</ExploreRoom>
+   :<><header className="utilities-heading ex-heading ex-home-heading"><div><h2>Bạn muốn làm gì lúc này?</h2></div>{actions}</header>
+    <ExploreDoors reads={EXPLORE_EDITORIAL.length} videos={EXPLORE_VIDEOS.length} podcasts={EXPLORE_PODCASTS.length} avatars={faces} onPick={choose}/>
+    <ExploreTopicChips onPick={pickTopic}/></>}
+   {notices}
+   {!!topicItems?.editorial.length&&<section aria-label="Bài viết"><div className="ex-section-head"><h3>Đọc nhanh</h3></div>{topicItems.editorial.map(item=><ExploreEditorialRow key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}
+   {topicInfo&&mediaSections}
+   {filter==='read'&&<section aria-label="Bài viết ngắn">{EXPLORE_EDITORIAL.map(item=><ExploreEditorialCard key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}
+   {filter==='play'&&<section className="ex-closed" aria-label="Chơi"><h3>Phần này {PLAY_LABEL.toLocaleLowerCase('vi-VN')}</h3><p>Trong lúc này, ghé một ô khác nhé.</p><div className="ex-mini-doors">{([['read','Đọc','ex-door-read'],['videos','Xem','ex-door-watch'],['podcasts','Nghe','ex-door-listen']] as const).map(([door,label,tone])=><button key={door} type="button" className={'ex-mini-door '+tone} onClick={()=>choose(door)}><strong>{label}</strong><i className="ex-go" aria-hidden="true"><ArrowUpRight size={18}/></i></button>)}</div></section>}
+   {feed}
+   {!topicInfo&&mediaSections}
+   {tail}
+  </>}
   {COMMUNITY_OPEN&&groupsOpen&&<CommunityGroups initialGroupId={launch?.groupId} onClose={()=>setGroupsOpen(false)} onChange={()=>setRevision(n=>n+1)}/>}
   {dialog==='profile'&&<NamePanel name={name} busy={busy} notice={notice} onName={setName} onClose={()=>setDialog(null)} onSave={()=>void terms.withTerms(()=>void action(async()=>{const data=await mutate('/profile',{name:name.trim()});setProfile(data.profile);setDialog(afterProfile);if(afterProfile==='friends')await readFriends();setMessage('Đã tạo tên cộng đồng. Bạn có thể bắt đầu chia sẻ.');}))}/>}
   {dialog==='compose'&&<ComposePanel name={profile?.display_name||name} userId={userId} draft={draft} audience={audience} topic={topic} busy={busy} notice={notice} onDraft={setDraft} onAudience={setAudience} onTopic={setTopic} onPublish={publishPost} onClose={()=>setDialog(null)}/>}

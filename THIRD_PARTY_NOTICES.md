@@ -64,3 +64,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Dela Gothic One
+
+Phông tiêu đề của trang Khám phá, bản “Túi mù” (`app/explore-bags.css`), và chữ in trên các túi trong `public/explore-bags/`. Tệp
+`public/fonts/dela-gothic-one-latin.woff2` và `public/fonts/dela-gothic-one-vietnamese.woff2` lấy nguyên từ gói `@fontsource/dela-gothic-one`.
+
+Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic). Giấy phép SIL Open Font License 1.1, bản đầy đủ ở
+`public/fonts/dela-gothic-one-OFL.txt`.
