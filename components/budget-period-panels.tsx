@@ -26,7 +26,7 @@ function JarStep({ id, name, label, value, onChange, max, step = 50_000, placeho
   const [text, setText] = useMoneyText(value, onChange);
   return <TicketStep id={id} name={name} label={label} value={text} onChange={setText} max={max} step={step} placeholder={placeholder} />;
 }
-const JarName = ({ item, note }: { item: Jar; note?: ReactNode }) => <span className="wt-jarname"><JarLevel item={item} level={.6} size={[30, 34]} /><span>{item.name}{note && <small>{note}</small>}</span></span>;
+const JarName = ({ item, note }: { item: Jar; note?: ReactNode }) => <span className="wt-jarname"><JarLevel item={item} level={.6} size={[30, 34]} /><span><b>{item.name}</b>{note && <small>{note}</small>}</span></span>;
 /** Chưa lưu được thì phần đang nhập vẫn còn: tải về, hoặc mở bản đang lưu để so. */
 export type Rescue = { error: string; onDownload: () => void; onReload: () => void };
 const rescued = ({ error, onDownload, onReload }: Rescue, more?: ReactNode): Pick<TicketFormProps, 'error' | 'after'> => ({ error, after: error || more ? <>{more}{error && <TicketList rows={2}><TicketLink tone="sky" Icon={Download} label="Tải phần đang nhập" onOpen={onDownload} /><TicketLink tone="yellow" Icon={RefreshCw} label="Xem bản đang lưu" onOpen={onReload} /></TicketList>}</> : undefined });
