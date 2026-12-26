@@ -1,8 +1,9 @@
 'use client';
-// Ví · Khung chung cho mọi bảng trượt lên trong Ví (thêm khoản, ghi chi, sửa số dư, hóa đơn, nợ, hũ…). Đầu bảng có màu, hình và một dòng nói bảng này để làm gì;
+// Ví · Khung chung cho các bảng trượt lên trong Ví (sửa số dư, hóa đơn, nợ, hũ, chia tiền, tìm kiếm…). Ba bảng Ghi khoản chi, Khoản sắp chi, Chuyển trang có hình tấm vé,
+// xem wallet-ticket.tsx. Đầu bảng có màu, hình và một dòng nói bảng này để làm gì;
 // thân bảng cuộn riêng; chân bảng luôn thấy nút chính. Các ô nhập cũng dùng chung: ô tiền tự chấm hàng nghìn, dải bảy ngày, lưới hình để chọn, công tắc.
 // Kiểu dáng ở app/wallet-panel.css, phần tính ở lib/wallet-panel.ts. Class `wb-panel` để LifeDialog canh bảng theo bàn phím iPhone.
-import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { CalendarDays, Check, ChevronRight, CircleAlert, Info, Trash2, X } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { Pic, Ticket } from './wallet-home-cards';
@@ -76,12 +77,9 @@ export function PanelMonthDay({ label, value, onChange, today, last = 31 }: { la
     <span className="wp-box" data-select=""><select id={id} value={value} onChange={e => onChange(Number(e.target.value))}>{Array.from({ length: last }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d === 31 ? 'Ngày cuối tháng' : `Ngày ${d} mỗi tháng`}</option>)}</select></span></div>;
 }
 
-/** Ô tiền. `big`: số to có nền riêng và hàng nút cộng nhanh, dùng cho số tiền chính của bảng; mặc định là ô một dòng cho các số tiền phụ.
-    `value` là chữ số, hoặc đúng chữ người dùng đang gõ dở như “35k”, “1tr2”; rời ô thì đổi thành số. */
-const STEPS = [10_000, 50_000, 100_000, 500_000] as const;
-export function PanelAmount({ label, hide, value, onChange, big, steps = STEPS, max, digits, hint, blank, optional, income, placeholder = '0' }: {
-  label: string; /** Tên ô đã có ngay phía trên (tên hũ) thì không viết lại. */ hide?: boolean; value: string; onChange: (value: string) => void; big?: boolean; steps?: readonly number[]; max?: number; digits?: number; hint?: ReactNode; /** Lời ngắn bên phải tên ô khi chưa nhập gì. */ blank?: string; optional?: boolean; income?: boolean; placeholder?: string;
-}) {
+/** Cách gõ số tiền, dùng chung cho ô tiền ở dưới và số tiền viết trên cuống vé (wallet-ticket.tsx): tự chấm hàng nghìn, nhận cả “35k”, “1tr2”,
+    con trỏ đứng đúng chỗ khi sửa giữa số. `input` là phần gắn thẳng vào thẻ input. */
+export function useAmountField({ value, onChange, max, digits }: { value: string; onChange: (value: string) => void; max?: number; digits?: number }) {
   const id = useId(), field = useRef<HTMLInputElement>(null), caret = useRef<number | null>(null);
   const plain = /^\d*$/.test(value), shown = plain ? groupDigits(value) : value, amount = plain ? (value === '' ? null : Number(value)) : amountOf(value), over = max !== undefined && amount !== null && amount > max;
   // Chấm lại hàng nghìn làm chuỗi dài ra hoặc ngắn đi: đặt con trỏ về đúng sau chữ số vừa gõ.
@@ -93,9 +91,22 @@ export function PanelAmount({ label, hide, value, onChange, big, steps = STEPS, 
     el.setSelectionRange(at, at);
   });
   const type = (raw: string, at: number) => { const next = editAmount(value, raw, at, digits); caret.current = /^\d*$/.test(next.value) ? next.after : null; onChange(next.value); };
+  const input = {
+    ref: field, id, type: 'text', inputMode: 'numeric', autoComplete: 'off', value: shown, 'aria-invalid': over || undefined,
+    onChange: (e: ChangeEvent<HTMLInputElement>) => type(e.target.value, e.target.selectionStart ?? e.target.value.length), onBlur: () => { if (!plain && amount !== null) onChange(String(amount)); },
+  } as const;
+  return { id, field, plain, shown, amount, over, input };
+}
+
+/** Ô tiền. `big`: số to có nền riêng và hàng nút cộng nhanh, dùng cho số tiền chính của bảng; mặc định là ô một dòng cho các số tiền phụ.
+    `value` là chữ số, hoặc đúng chữ người dùng đang gõ dở như “35k”, “1tr2”; rời ô thì đổi thành số. */
+const STEPS = [10_000, 50_000, 100_000, 500_000] as const;
+export function PanelAmount({ label, hide, value, onChange, big, steps = STEPS, max, digits, hint, blank, optional, income, placeholder = '0' }: {
+  label: string; /** Tên ô đã có ngay phía trên (tên hũ) thì không viết lại. */ hide?: boolean; value: string; onChange: (value: string) => void; big?: boolean; steps?: readonly number[]; max?: number; digits?: number; hint?: ReactNode; /** Lời ngắn bên phải tên ô khi chưa nhập gì. */ blank?: string; optional?: boolean; income?: boolean; placeholder?: string;
+}) {
+  const { id, field, plain, shown, amount, over, input: control } = useAmountField({ value, onChange, max, digits });
   const words = !plain ? (amount === null ? 'Chưa đọc được số này' : `= ${vnd(amount)}`) : value === '' ? blank : amountWords(amount), more = thousandfold(value, max);
-  const input = <input ref={field} id={id} type="text" inputMode="numeric" autoComplete="off" value={shown} placeholder={placeholder} aria-label={hide ? label : undefined} aria-invalid={over || undefined} aria-describedby={hint || over ? `${id}-hint` : undefined}
-    onChange={e => type(e.target.value, e.target.selectionStart ?? e.target.value.length)} onBlur={() => { if (!plain && amount !== null) onChange(String(amount)); }} />;
+  const input = <input {...control} placeholder={placeholder} aria-label={hide ? label : undefined} aria-describedby={hint || over ? `${id}-hint` : undefined} />;
   const clear = value !== '' && <button type="button" className="wp-clear" aria-label={`Xoá ${label.toLocaleLowerCase('vi')}`} onClick={e => { e.stopPropagation(); onChange(''); field.current?.focus(); }}><X size={15} aria-hidden="true" /></button>;
   const keep = (e: { preventDefault: () => void }) => e.preventDefault();   // Bấm nút cộng nhanh mà ô vẫn giữ con trỏ, bàn phím không tụt xuống.
   return <div className={big ? 'wp-group wp-money' : 'wp-group'} data-over={over || undefined} data-income={income || undefined}>

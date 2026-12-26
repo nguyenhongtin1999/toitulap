@@ -99,10 +99,12 @@ test('mọi nút Ghi chi, Ghi thu của Ví mở cùng một biểu mẫu khoả
   assert.match(wallet, /onRecord=\{record\} onOpenEntry=\{openEntry\}/);
   assert.match(ledger, /onEntry\(newEntry\('expense', today\)\)/);
   assert.match(ledger, /if \(isWalletRecord\(row\.id\)\) onOpenRecord\(walletRecordLine\(row\.id\)\); else onEntry\(entryOf\(row\)\);/);
-  for (const words of ['Thêm khoản sắp chi', 'Thêm khoản sắp thu', 'Đã chi rồi · tính vào Đã chi', 'Đã nhận tiền · tính vào Đã thu']) assert.ok(lines.includes(words), words);
+  // Nhãn, tên bảng và nút lưu đều ghép từ cùng một chữ nên luôn nói giống nhau; dòng cuối nói khoản này tính vào đâu.
+  assert.match(lines, /noun = reserve \? 'khoản cần dành' : `khoản \$\{paid \? \(income \? 'đã thu' : 'đã chi'\) : income \? 'sắp thu' : 'sắp chi'\}`/); assert.match(lines, /title=\{isNew \? `Thêm \$\{noun\}`/); assert.match(lines, /save=\{isNew \? `Lưu \$\{noun\}`/);
+  for (const words of ['Đã chi rồi', 'Đã nhận tiền', 'Tính vào Đã chi', 'Tính vào Đã thu']) assert.ok(lines.includes(words), words);
   assert.match(finance, /\{lineEditor&&<LinePanel /);
   assert.doesNotMatch(finance + wallet + lines, /Đã phát sinh|đã phát sinh/);
-  assert.match(entry, /Số dư trong Ví là số bạn tự nhập, khoản này không tự/);
+  assert.match(entry, /Số dư là số bạn tự nhập, không tự đổi theo\./);
   // Nơi chỉ xem thì đọc sổ chung; nơi ghi, sửa vẫn dùng kho riêng của mình.
   for (const file of ['coach-card', 'progress-today', 'review-panels', 'reflect-today', 'wellbeing-health', 'saving-wealth', 'ledger-workspace']) assert.match(src(`components/${file}.tsx`), /useMoneyBook\(\)/, file);
   for (const file of ['quick-log', 'vehicle-book', 'split-groups', 'sidejob-event', 'wish-list', 'commitments-workspace']) assert.doesNotMatch(src(`components/${file}.tsx`), /useMoneyBook/, file);

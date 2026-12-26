@@ -43,5 +43,5 @@ export function dayIdeas(emptyDays: readonly string[], used: ReadonlySet<Picture
   return new Map(emptyDays.map(day => { const idea = DAY_IDEAS[new Date(day + 'T00:00:00Z').getUTCDay()]!; return [day, used.has(idea.picture) ? spare.shift() ?? idea : idea]; }));
 }
 /** Hình của các khoản định kỳ đã khai, kể cả khoản chưa tới hạn trong tuần, để không gợi ý lại đúng khoản ấy. */
-export const regularPictures = (items: readonly LifeItem[]): PictureId[] => items.filter(item => item.kind === 'bill' || item.kind === 'sub' || item.kind === 'installment')
-  .map(item => { const { name, category } = item.data as unknown as { name: string; category: Expense['category'] }; return linePicture({ title: name, income: false, category, kind: item.kind }); });
+export const regularPictures = (items: readonly LifeItem[]): PictureId[] => items.filter(item => item.kind === 'bill' || item.kind === 'sub' || item.kind === 'installment' || item.kind === 'recur' && item.data.kind === 'expense')
+  .map(item => { const { name, title, category } = item.data as unknown as { name?: string; title?: string; category: Expense['category'] }; return linePicture({ title: name ?? title ?? '', income: false, category, kind: item.kind }); });

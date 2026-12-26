@@ -8,7 +8,7 @@ import { ArrowUpRight, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { compactMoney, dayMonth, dayName, dayPhrase, roundMoney, weekdayName, weekdayShort, type weekForecast } from '../lib/wallet-widget';
 import { dayIdeas, dueIdeas, regularPictures, type DueIdea, type DueTone, type WalletDue } from '../lib/wallet-due';
 import { CATEGORY_PICTURES, PICTURES, linePicture, pictureFit, type PictureId } from '../lib/wallet-picture';
-import { dueSoon } from '../lib/commitments';
+import { dueSoon, recurSoon } from '../lib/commitments';
 import { monthOf, monthSummary, type MonthSummary } from '../lib/ledger';
 import type { LifeItem } from '../lib/life-spaces';
 import { weeklyBudget } from '../lib/money-insights';
@@ -144,7 +144,7 @@ function Ledger({ ledger, hidden, amount, onOpen, onRecord }: { ledger: HomeLedg
 export function useHomeBook(own: readonly LifeItem[], items: readonly LifeItem[], today: string) {
   return useMemo(() => {
     const info = tetInfo(today);
-    return { recurring: dueSoon(own, today, 7), regular: regularPictures(own), month: monthSummary(items, monthOf(today), today), week: weeklyBudget(items, today)?.total ?? null,
+    return { recurring: [...dueSoon(own, today, 7), ...recurSoon(own, today)].sort((a, b) => a.due.date.localeCompare(b.due.date) || a.title.localeCompare(b.title, 'vi')), regular: regularPictures(own), month: monthSummary(items, monthOf(today), today), week: weeklyBudget(items, today)?.total ?? null,
       tet: info?.season ? { name: `${info.name} ${info.lunarYear}`, day: info.day, days: info.days, during: info.during } satisfies HomeTet : null };
   }, [own, items, today]);
 }

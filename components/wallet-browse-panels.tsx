@@ -1,12 +1,13 @@
 'use client';
 // Ví · Ba bảng để tìm và đi tới: tìm kiếm, chuyển trang, đọc một bài trong sổ tay. Chỉ đọc số liệu đang có rồi báo nơi cần mở cho wallet-workspace.tsx.
-import { useState } from 'react';
-import { ArrowRight, BookOpen, Check, Search, X } from 'lucide-react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowRight, BookOpen, Check, Map as MapIcon, Search, X } from 'lucide-react';
 import { PanelActions, PanelGroup, PanelRows, WalletPanel, type PanelTone } from './wallet-panel';
+import { TicketArt, TicketPic, TicketTear, WalletTicket, type RowTone } from './wallet-ticket';
 import { Pic } from './wallet-home-cards';
 import { WalletPhoto } from './wallet-genz-art';
 import { WALLET_APPS, type WalletGuide, type WalletTool } from '../content/wallet-guides';
-import { linePicture } from '../lib/wallet-picture';
+import { linePicture, type PictureId } from '../lib/wallet-picture';
 
 const appOf = (id: WalletTool) => WALLET_APPS.find(app => app.id === id)!;
 /** Tên ngắn cho ô hẹp; trang vẫn giữ tên đầy đủ. */
@@ -21,10 +22,25 @@ export const PAGE_GROUPS: readonly { title: string; pages: readonly WalletTool[]
   { title: 'Để dành, thu nhập', pages: ['fund', 'saving', 'wealth', 'sidejob'] },
   { title: 'Khi cần tới', pages: ['event', 'tet', 'outing', 'compare', 'tax', 'learn'] },
 ];
-export function WalletPagesPanel({ view, status, onOpen, onClose }: { view: string; status: Record<WalletTool, string>; onOpen: (id: WalletTool) => void; onClose: () => void }) {
-  return <WalletPanel title="Chuyển hướng trang" note="Đổi trang không xoá số tiền hay khoản đã ghi." picture="map" tone="sky" className="wp-browse" onClose={onClose}>
-    {PAGE_GROUPS.map(group => <PanelGroup key={group.title} label={group.title}><div className="wp-pages">{group.pages.map(id => <button type="button" key={id} aria-current={view === id ? 'page' : undefined} onClick={() => onOpen(id)}><WalletPhoto id={id} /><span><b>{shortName(id)}</b><small>{view === id ? 'Đang xem' : status[id]}</small></span></button>)}</div></PanelGroup>)}
-  </WalletPanel>;
+/** Màu nền ô biểu tượng của từng nhóm, theo mẫu 156. */
+const GROUP_TONES: readonly RowTone[] = ['sky', 'yellow', 'mint', 'pink'];
+const PAGE_PICTURES: Record<WalletTool, PictureId> = { ledger: 'notes', cash: 'week', budget: 'wallet', small: 'bill', recurring: 'due', debt: 'pay', bill: 'market', group: 'friends', fund: 'savings', saving: 'goals', wealth: 'home', sidejob: 'desk', event: 'gift', tet: 'tet', outing: 'map', compare: 'shopping', tax: 'papers', learn: 'study' };
+type PagesProps = { view: string; status: Record<WalletTool, string>; onOpen: (id: WalletTool) => void };
+function PageList({ view, status, onOpen }: PagesProps) {
+  const list = useRef<HTMLDivElement>(null);
+  // Trang đang mở nằm ở nhóm dưới thì cuộn tới, để mở bảng ra là thấy mình đang ở đâu.
+  useLayoutEffect(() => {
+    const box = list.current?.parentElement, here = list.current?.querySelector<HTMLElement>('[aria-current]');
+    if (!box || !here) return;
+    const gap = here.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+    if (gap > -12) box.scrollTop += gap + 90;
+  }, []);
+  return <div ref={list}>{PAGE_GROUPS.map((group, i) => <Fragment key={group.title}><h4>{group.title}</h4><div className="wt-pages" data-tone={GROUP_TONES[i]}>{group.pages.map(id => <button type="button" key={id} aria-current={view === id ? 'page' : undefined} onClick={() => onOpen(id)}><em aria-hidden="true"><TicketPic id={PAGE_PICTURES[id]} frame={[35, 33]} /></em><span><b>{shortName(id)}</b><small>{view === id ? 'Đang xem' : status[id]}</small></span></button>)}</div></Fragment>)}</div>;
+}
+export function WalletPagesPanel({ onSearch, onClose, ...pages }: PagesProps & { onSearch: () => void; onClose: () => void }) {
+  return <WalletTicket title="Chuyển hướng trang" tag="Chuyển trang" Icon={MapIcon} className="wt-pages-panel" long onClose={onClose} art={<TicketArt id="map" frame={[142, 124]} />}
+    stub={<><p className="wt-big">Đi tới trang nào?</p><p className="wt-sub">Số tiền và khoản đã ghi vẫn giữ nguyên</p></>}
+    tear={<TicketTear save="Tìm trong Ví" Icon={Search} before onSave={onSearch} />}><PageList {...pages} /></WalletTicket>;
 }
 
 // ---------------------------------------------------------------- Tìm kiếm

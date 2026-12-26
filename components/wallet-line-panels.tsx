@@ -1,14 +1,17 @@
 'use client';
 // Ví · Ba bảng nhập của bảng tiền: số dư đang có và kỳ tính; một khoản sắp chi, sắp thu hoặc cần dành; một món trong hóa đơn chung hay buổi đi chơi.
 // Chỉ gom phần người dùng nhập rồi trả về cho finance-workspace.tsx lưu; không tự đổi số dư, không tự điền số tiền.
-import { useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, CalendarClock, CalendarSync, CheckCheck, CircleCheck, CircleX, RotateCcw } from 'lucide-react';
-import { PanelActions, PanelAmount, PanelDay, PanelFacts, PanelGroup, PanelIdeas, PanelNote, PanelPick, PanelSelect, PanelSwitch, PanelText, WalletPanel, type PanelTicket } from './wallet-panel';
+import { useId, useState } from 'react';
+import { CalendarClock, CalendarDays, CheckCheck, CircleCheck, CircleX, NotebookPen, PiggyBank, ReceiptText, Repeat as RepeatIcon, RotateCcw, Trash2, Wallet } from 'lucide-react';
+import { PanelActions, PanelAmount, PanelDay, PanelFacts, PanelGroup, PanelIdeas, PanelNote, PanelSwitch, PanelText, WalletPanel } from './wallet-panel';
+import { RowInput, TicketAdds, TicketAmount, TicketArt, TicketCalendar, TicketChips, TicketDays, TicketFold, TicketLink, TicketList, TicketRow, TicketSwitch, TicketTear, TicketText, TicketWords, WalletTicket, dropKeyboard, type TicketSay } from './wallet-ticket';
 import { money, type CostLine, type MoneyLine } from '../lib/everyday';
 import { readAmount } from '../lib/everyday-math.mjs';
-import { monthEnd, settleAmount, weekEnd } from '../lib/wallet-panel';
-import { dayMonth } from '../lib/wallet-widget';
-import { INCOME_IDEAS, RESERVE_IDEAS, dueIdeas, dueMark } from '../lib/wallet-due';
+import type { RepeatEvery } from '../lib/commitments';
+import { vnd } from '../lib/ledger';
+import { dayBrief, monthEnd, settleAmount, upperFirst, weekEnd } from '../lib/wallet-panel';
+import { dayMonth, daysUntil, weekdayName } from '../lib/wallet-widget';
+import { INCOME_IDEAS, RESERVE_IDEAS, dueIdeas } from '../lib/wallet-due';
 import { linePicture, type PictureId } from '../lib/wallet-picture';
 import { tetInfo } from '../lib/money-long';
 
@@ -31,43 +34,63 @@ export function BalancePanel({ balance, end, reserved, cycle, today, error, onSa
   </WalletPanel>;
 }
 
-type When = 'later' | 'month' | 'paid';
-export type RepeatDraft = { title: string; amount: number; day: string; settled: boolean };
-/** Một khoản tiền. Tên và ngày đổi thì hình và nhãn ở đầu bảng đổi theo, đúng như ô sẽ hiện ở Sắp đến hạn. */
-export function LinePanel({ line, isNew, today, envelopes, taken, remaining, onSave, onRepeat, onDelete, onRefund, onClose }: {
-  line: MoneyLine; isNew: boolean; today: string; envelopes: readonly { id: string; name: string }[] | null; taken: ReadonlySet<PictureId>; remaining: number | null;
+type Repeat = 'once' | RepeatEvery;
+export type RepeatDraft = { title: string; amount: number; day: string; every: RepeatEvery };
+const REPEATS: readonly { id: Repeat; label: string }[] = [{ id: 'once', label: 'Một lần' }, { id: 'week', label: 'Mỗi tuần' }, { id: 'month', label: 'Mỗi tháng' }, { id: 'year', label: 'Mỗi năm' }];
+/** Khoản sắp chi, sắp thu hoặc cần dành, trình bày theo mẫu 260: dòng nào đang mở thì lựa chọn nằm ngay dưới dòng ấy, các dòng khác vẫn thấy giá trị.
+    Tên và ngày đổi thì hình và lời trên cuống vé đổi theo, đúng như ô sẽ hiện ở Sắp đến hạn. */
+export function LinePanel({ line, isNew, today, hidden, envelopes, taken, marks, remaining, after, onSave, onRepeat, onDelete, onRefund, onClose }: {
+  line: MoneyLine; isNew: boolean; today: string; /** Đang ẩn số tiền ở trang Ví. */ hidden?: boolean; envelopes: readonly { id: string; name: string }[] | null; taken: ReadonlySet<PictureId>; /** Ngày đã có khoản khác, chấm trên lịch. */ marks: ReadonlySet<string>;
+  /** Tiền còn chưa phân, cho khoản cần dành. */ remaining: number | null; /** Số dư dự tính cuối ngày ấy khi có thêm khoản này; null khi chưa nhập số dư. */ after: (line: { id: string; day: string; amount: number }) => number | null;
   /** `envelopeId` chỉ có khi người dùng vừa đổi hũ; không đổi thì khoản giữ nguyên kỳ và hũ đã gán. */ onSave: (line: MoneyLine, envelopeId?: string | null) => boolean; onRepeat: ((draft: RepeatDraft) => boolean) | null; /** Trả về lời giải thích khi chưa xoá được. */ onDelete: () => string | null; onRefund: (() => void) | null; onClose: () => void;
 }) {
-  const [draft, setDraft] = useState(line), [monthly, setMonthly] = useState(false), [settled, setSettled] = useState(true), [envelope, setEnvelope] = useState(line.budget?.envelopeId ?? ''), [error, setError] = useState('');
-  const patch = (next: Partial<MoneyLine>) => setDraft({ ...draft, ...next }), reserve = draft.kind === 'reserve', income = draft.kind === 'income', title = draft.title.trim(), settledAmount = settleAmount(draft.amount), amount = readAmount(settledAmount), unread = draft.amount !== '' && amount === null;
-  const when: When = draft.paid ? 'paid' : monthly && !income && !reserve ? 'month' : 'later', nextMonth = when === 'month' && draft.day.slice(0, 7) > today.slice(0, 7), dayOfMonth = Number(draft.day.slice(8));
-  const pick = (next: When) => { setMonthly(next === 'month'); patch({ paid: next === 'paid', ...(next === 'paid' && !reserve && (!draft.day || draft.day > today) ? { day: today } : next !== 'paid' && !reserve && !draft.day ? { day: today } : {}) }); };
-  const mark = !reserve && draft.day ? dueMark(draft.day, today) : null, picture: PictureId = title || income ? linePicture({ title, income }) : reserve ? 'savings' : 'due';
-  const ticket: PanelTicket | null = draft.paid ? { lines: ['Đã', income ? 'nhận' : reserve ? 'trả' : 'chi'], tone: 'done' } : mark && { lines: mark.ticket, tone: mark.tone };
-  const ideas = reserve ? RESERVE_IDEAS : income ? INCOME_IDEAS : dueIdeas(taken, !!tetInfo(today)?.season);
-  const options = (reserve ? [['later', 'Đang dành', CalendarClock], ['paid', 'Đã trả', CheckCheck]] : income ? [['later', 'Sắp nhận', CalendarClock], ['paid', 'Đã nhận', CheckCheck]] : [['later', isNew ? 'Một lần' : 'Chưa chi', CalendarClock], ...(onRepeat ? [['month', 'Mỗi tháng', CalendarSync]] : []), ['paid', 'Đã chi rồi', CheckCheck]]) as [When, string, typeof CalendarClock][];
-  // Mỗi trạng thái nói đúng khoản sẽ nằm ở đâu, để không phải đoán vì sao “Đã chi” tăng hay không tăng.
-  const note = reserve ? (draft.paid ? 'Khoản này thôi trừ vào phần còn chưa phân. Nhớ cập nhật số dư sau khi trả.' : 'Trừ vào phần còn chưa phân, chưa tính vào Đã chi.')
-    : when === 'paid' ? (income ? 'Đã nhận tiền · tính vào Đã thu' : 'Đã chi rồi · tính vào Đã chi') + '. Số dư là số bạn tự nhập, không tự đổi theo.'
-    : when === 'month' ? `Lặp lại ngày ${dayOfMonth === 31 ? 'cuối' : dayOfMonth} mỗi tháng, giữ ở Hóa đơn & định kỳ.`
-    : `Chưa tính vào ${income ? 'Đã thu' : 'Đã chi'} cho tới khi bạn đánh dấu.`;
-  const save = () => { if (when === 'month' && onRepeat ? onRepeat({ title, amount: amount!, day: draft.day, settled: nextMonth && settled }) : onSave({ ...draft, title, amount: settledAmount }, envelope === (line.budget?.envelopeId ?? '') ? undefined : envelope || null)) onClose(); };
-  return <WalletPanel title={!isNew ? 'Chỉnh khoản tiền' : reserve ? 'Thêm khoản cần dành' : income ? 'Thêm khoản sắp thu' : 'Thêm khoản sắp chi'}
-    note={reserve ? 'Giữ riêng cho việc cần, khỏi tiêu nhầm.' : draft.paid ? `Đã nằm trong Sổ chi tiêu, phần ${income ? 'đã thu' : 'đã chi'}.` : mark?.tone === 'late' ? `Đã ${mark.label}, ${income ? 'nhận' : 'trả'} xong nhớ đánh dấu.` : income ? 'Cộng vào dự tính đúng ngày tiền về.' : 'Hiện ở Sắp đến hạn theo đúng ngày.'} picture={picture} ticket={ticket} tone={draft.paid ? 'gray' : mark?.tone === 'late' ? 'late' : reserve ? 'yellow' : income ? 'mint' : 'violet'} onClose={onClose} error={error}
-    footer={<PanelActions save={when === 'month' ? 'Lưu, lặp mỗi tháng' : 'Lưu khoản'} disabled={!title || unread || (when === 'month' && (!amount || !draft.day))} onSave={save} onDelete={isNew ? undefined : () => setError(onDelete() ?? '')} />}>
-    {!reserve && <PanelPick hide look="segment" label="Loại khoản" value={draft.kind} onChange={kind => { if (kind !== 'expense') setMonthly(false); patch({ kind }); }} options={[{ id: 'expense', label: draft.paid ? 'Khoản chi' : 'Sắp chi', icon: <ArrowUpRight size={18} aria-hidden="true" /> }, { id: 'income', label: draft.paid ? 'Khoản thu' : 'Sắp thu', icon: <ArrowDownLeft size={18} aria-hidden="true" /> }] as { id: MoneyLine['kind']; label: string; icon: React.ReactNode }[]} />}
-    <div className="wp-group"><PanelText label="Tên khoản" value={draft.title} max={120} placeholder={income ? 'Ví dụ: lương tháng 1' : 'Ví dụ: tiền nhà'} onChange={next => patch({ title: next })} />
-      {(isNew || !title) && <PanelIdeas label="Gợi ý tên khoản" ideas={ideas.map(idea => ({ key: idea.title, title: idea.title, picture: idea.picture, data: idea.title }))} picked={name => name === title} onPick={name => patch({ title: name === title ? '' : name })} />}</div>
-    <PanelAmount big label={reserve ? 'Số tiền cần dành' : !draft.paid ? 'Số tiền dự kiến' : income ? 'Số tiền đã thu' : 'Số tiền đã chi'} value={draft.amount} digits={11} max={99_999_999_999} income={income} onChange={next => patch({ amount: next })}
-      blank={when === 'month' ? 'cần có để lặp mỗi tháng' : 'chưa biết thì để trống'} />
-    <PanelPick hide look="segment" label="Trạng thái" value={when} onChange={pick} options={options.map(([id, label, Icon]) => ({ id, label, icon: <Icon size={17} aria-hidden="true" /> }))} />
-    {!reserve && <PanelDay key={when === 'paid' ? 'past' : 'next'} label={when === 'paid' ? (income ? 'Ngày nhận' : 'Ngày chi') : when === 'month' ? 'Hạn trả gần nhất' : income ? 'Ngày tiền về' : 'Ngày đến hạn'} value={draft.day} onChange={day => patch({ day })} today={today} side={when === 'paid' ? 'past' : 'next'} max={when === 'paid' ? today : undefined} />}
-    {nextMonth && <PanelSwitch label={`Tháng ${Number(today.slice(5, 7))} đã trả rồi`} note={settled ? `Kỳ tới là ngày ${dayMonth(draft.day)}.` : `Tháng ${Number(today.slice(5, 7))} sẽ hiện là quá hạn cho tới khi bạn bấm Đã trả.`} checked={settled} onChange={setSettled} />}
-    {envelopes && draft.kind === 'expense' && when !== 'month' && <PanelSelect label="Phần dành của kỳ" optional value={envelope} onChange={setEnvelope}><option value="">Chưa gán hũ</option>{envelopes.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</PanelSelect>}
-    {reserve && remaining !== null && !draft.paid && amount !== null && <PanelFacts rows={[{ label: 'Còn chưa phân lúc này', value: money(remaining) }, remaining < amount ? { label: 'Sau khoản này còn thiếu', value: money(amount - remaining), tone: 'bad' } : { label: 'Sau khoản này còn', value: money(remaining - amount), tone: 'good' }]} />}
-    <PanelNote>{note}</PanelNote>
-    {onRefund && draft.paid && draft.kind === 'expense' && <button type="button" className="life-secondary" onClick={onRefund}><RotateCcw size={18} aria-hidden="true" />Ghi tiền được hoàn</button>}
-  </WalletPanel>;
+  const field = useId(), titleField = `${field}title`, amountField = `${field}amount`;
+  const [draft, setDraft] = useState(line), [repeat, setRepeat] = useState<Repeat>('once'), [envelope, setEnvelope] = useState(line.budget?.envelopeId ?? ''), [say, setSay] = useState<TicketSay | null>(null);
+  const [open, setOpen] = useState<'title' | 'day' | 'repeat' | 'envelope'>(line.title ? 'day' : 'title'), [calendar, setCalendar] = useState(false), [seen, setSeen] = useState(today.slice(0, 7));
+  const patch = (next: Partial<MoneyLine>) => { setDraft({ ...draft, ...next }); setSay(null); }, focus = (id: string) => () => { setCalendar(false); document.getElementById(id)?.focus(); };
+  // Luôn có đúng một dòng đang mở: khép dòng này thì phần chọn ngày (hoặc gợi ý tên) mở ra, vé không đổi chiều cao.
+  const toggle = (row: typeof open) => () => { dropKeyboard(); setOpen(open !== row ? row : row === 'day' ? 'title' : 'day'); };
+  const reserve = draft.kind === 'reserve', income = draft.kind === 'income', paid = draft.paid, title = draft.title.trim(), settled = settleAmount(draft.amount), amount = readAmount(settled), unread = draft.amount !== '' && amount === null, side = paid ? 'past' as const : 'next' as const;
+  const every = repeat !== 'once' && !income && !reserve && !paid && onRepeat ? repeat : null, days = draft.day ? daysUntil(today, draft.day) : null, late = !paid && !reserve && days !== null && days < 0, picture: PictureId = title || income ? linePicture({ title, income }) : reserve ? 'savings' : 'due';
+  const ideas = reserve ? RESERVE_IDEAS : income ? INCOME_IDEAS : dueIdeas(taken, !!tetInfo(today)?.season), noun = reserve ? 'khoản cần dành' : `khoản ${paid ? (income ? 'đã thu' : 'đã chi') : income ? 'sắp thu' : 'sắp chi'}`;
+  const left = reserve ? (remaining === null ? null : remaining - (amount ?? 0)) : draft.day ? after({ id: draft.id, day: draft.day, amount: (amount ?? 0) * (income ? 1 : -1) }) : null, foldable = isNew || !line.title;
+  const save = () => {
+    if (!title) { setSay({ text: 'Đặt tên khoản trước khi lưu.', fix: focus(titleField) }); return; }
+    if (unread) { setSay({ text: 'Chưa đọc được số tiền. Ví dụ: 500000 hoặc 500k.', fix: focus(amountField) }); return; }
+    if (every) {
+      if (!amount) { setSay({ text: 'Khoản lặp lại cần có số tiền.', fix: focus(amountField) }); return; }
+      if (onRepeat!({ title, amount, day: draft.day || today, every })) onClose(); else setSay({ text: 'Chưa lưu được. Thử lại sau giây lát.' });
+      return;
+    }
+    if (onSave({ ...draft, title, amount: settled }, envelope === (line.budget?.envelopeId ?? '') ? undefined : envelope || null)) onClose(); else setSay({ text: 'Chưa lưu được. Kiểm tra bộ nhớ của trình duyệt rồi thử lại.' });
+  };
+  const settle = (next: boolean) => patch({ paid: next, ...(reserve ? {} : next && (!draft.day || draft.day > today) || !next && !draft.day ? { day: today } : {}) });
+  const pick = { value: draft.day, today, side, marks, onPick: (day: string) => { patch({ day }); setCalendar(false); } }, dayLabel = paid ? (income ? 'Ngày nhận' : 'Ngày chi') : income ? 'Ngày tiền về' : 'Đến hạn';
+  const nameProps = { id: titleField, label: 'Khoản', value: draft.title, max: 120, placeholder: income ? `lương tháng ${Number(today.slice(5, 7))}…` : reserve ? 'tiền nhà, học phí…' : 'tiền điện, tiền nhà…', onChange: (next: string) => patch({ title: next }) };
+  const rows = 3 + Number(!isNew) + Number(!!onRefund && paid && !income) + Number(isNew && !income && !!onRepeat) + Number(!!envelopes && !income && !every);
+  return <WalletTicket title={isNew ? `Thêm ${noun}` : 'Chỉnh khoản tiền'} tag={upperFirst(noun)} Icon={reserve ? PiggyBank : paid ? CheckCheck : CalendarClock} tone={income ? 'green' : 'yellow'} className="wt-due" onClose={onClose}
+    swap={reserve ? undefined : { label: income ? 'chạm để đổi sang tiền ra' : 'chạm để đổi sang tiền vào', onSwap: () => { setRepeat('once'); if (open === 'repeat' || open === 'envelope') setOpen('day'); patch({ kind: income ? 'expense' : 'income' }); } }}
+    art={<TicketArt id={picture} frame={[118, 134]} />} say={say} onHush={() => setSay(null)}
+    stub={<><p className="wt-lead">{title || (reserve ? 'Để dành cho việc gì?' : paid ? 'Khoản này là gì?' : income ? 'Sắp nhận khoản nào?' : 'Sắp chi cho việc gì?')}</p>
+      <TicketAmount id={amountField} label={reserve ? 'Số tiền cần dành' : !paid ? 'Số tiền dự kiến' : income ? 'Số tiền đã thu' : 'Số tiền đã chi'} value={draft.amount} digits={11} max={99_999_999_999} onChange={next => patch({ amount: next })} />
+      <p className="wt-sub" data-bad={late || undefined}>{reserve ? (paid ? 'Đã trả, thôi giữ riêng' : 'Giữ riêng, khỏi tiêu nhầm') : days === null ? 'Chưa chọn ngày' : `${days > 180 || days < -180 ? dayBrief(draft.day, today) : `${weekdayName(draft.day)} ${dayMonth(draft.day)}`}, ${days === 0 ? 'hôm nay' : days === 1 ? 'ngày mai' : days > 0 ? `còn ${days} ngày` : paid ? (days === -1 ? 'hôm qua' : `${-days} ngày trước`) : `trễ ${-days} ngày`}`}</p>
+      <TicketAdds value={draft.amount} max={99_999_999_999} steps={income ? [50_000, 100_000, 500_000, 1_000_000] : undefined} onChange={next => patch({ amount: next })} /></>}
+    tear={<TicketTear save={isNew ? `Lưu ${noun}` : 'Lưu thay đổi'} onSave={save} side={isNew ? undefined : { label: 'Xoá', Icon: Trash2, aria: 'Xoá khoản này', onClick: () => setSay({ text: 'Chạm vào đây để xoá khoản này.', fix: () => { const why = onDelete(); if (why) setSay({ text: why }); } }) }} />}>
+    <TicketList rows={rows} open={calendar ? { name: 'day', tone: 'late', Icon: CalendarDays, label: dayLabel, value: `Tháng ${Number(seen.slice(5))}${seen.slice(0, 4) === today.slice(0, 4) ? '' : `/${seen.slice(0, 4)}`}`, onClose: () => setCalendar(false), body: <TicketCalendar key={side} {...pick} onMonth={setSeen} /> } : null}>
+      {foldable ? <TicketFold tone="yellow" Icon={ReceiptText} label="Khoản" open={reserve || open === 'title'} onOpen={toggle('title')} fixed={reserve} field={<RowInput {...nameProps} onFocus={() => setOpen('title')} />}>
+        <TicketChips hold label="Gợi ý tên khoản" items={ideas.map(idea => ({ key: idea.title, label: idea.title, picture: idea.picture, data: idea.title }))} picked={ideas.some(idea => idea.title === title) ? title : null} onPick={item => { patch({ title: item.data === title ? '' : item.data }); if (item.data !== title) dropKeyboard(); }} /></TicketFold>
+        : <TicketText tone="yellow" Icon={ReceiptText} {...nameProps} />}
+      {!reserve && <TicketFold tone="late" Icon={CalendarDays} label={dayLabel} value={!draft.day ? 'Chưa chọn' : days === 0 ? 'Hôm nay' : days === 1 ? 'Ngày mai' : days === -1 && paid ? 'Hôm qua' : dayBrief(draft.day, today)} soft={!draft.day} open={open === 'day' || !foldable && open === 'title'} fixed={!foldable && open !== 'envelope'} onOpen={toggle('day')}><TicketDays key={side} {...pick} onMore={() => { dropKeyboard(); setCalendar(true); }} /></TicketFold>}
+      {isNew && !income && !reserve && onRepeat && <TicketFold tone="mint" Icon={RepeatIcon} label="Lặp lại" value={REPEATS.find(r => r.id === repeat)!.label} open={open === 'repeat'} onOpen={toggle('repeat')}><TicketWords label="Lặp lại" value={repeat} onPick={next => { setSay(null); setRepeat(next); }} items={REPEATS} /></TicketFold>}
+      {envelopes && !income && !reserve && !every && <TicketFold tone="violet" Icon={PiggyBank} label="Phần dành của kỳ" value={envelopes.find(e => e.id === envelope)?.name ?? 'Chưa gán'} soft={!envelope} open={open === 'envelope'} onOpen={toggle('envelope')}><TicketChips label="Phần dành của kỳ" picked={envelope} onPick={item => { setSay(null); setEnvelope(item.data); }} items={[{ key: '', label: 'Chưa gán', data: '' }, ...envelopes.map(e => ({ key: e.id, label: e.name, data: e.id }))]} /></TicketFold>}
+      {!isNew && <TicketSwitch tone="mint" Icon={CheckCheck} label={reserve ? 'Đã trả' : income ? 'Đã nhận tiền' : 'Đã chi rồi'} hint={reserve ? 'thôi trừ vào phần còn chưa phân' : `tính vào ${income ? 'Đã thu' : 'Đã chi'}`} checked={paid} onChange={settle} />}
+      {!isNew && onRefund && paid && !income && !reserve && <TicketLink tone="sky" Icon={RotateCcw} label="Ghi tiền được hoàn" onOpen={onRefund} />}
+      {/* Dòng cuối nói khoản này làm số nào thay đổi, để không phải đoán vì sao “Đã chi” tăng hay không tăng. */}
+      {paid ? (reserve ? <TicketRow tone="sky" Icon={Wallet} label="Nhớ sửa lại số dư" value="sau khi trả" soft /> : <TicketRow tone="sky" Icon={NotebookPen} label={income ? 'Tính vào Đã thu' : 'Tính vào Đã chi'} value={`Tháng ${Number((draft.day || today).slice(5, 7))}`} />)
+        : left === null ? <TicketRow tone="sky" Icon={Wallet} label="Sau khoản này còn" value={reserve || draft.day ? 'Chưa nhập số dư' : 'Chọn ngày để xem'} soft />
+        : <TicketRow tone="sky" Icon={Wallet} label={!amount ? (reserve ? 'Còn chưa phân' : left < 0 ? 'Tới hôm đó thiếu' : 'Tới hôm đó còn') : `Sau khoản này ${left < 0 ? 'thiếu' : 'còn'}`} value={hidden ? '••••' : vnd(Math.abs(left))} sum bad={left < 0} />}
+    </TicketList>
+  </WalletTicket>;
 }
 
 /** Một món trong hóa đơn đang chia hoặc một chi phí của buổi đi chơi. `people`: có danh sách tên khi chia theo món. */

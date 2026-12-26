@@ -1,5 +1,5 @@
 // Hóa đơn hằng tháng, đăng ký, trả góp, nợ & cho vay, hũ tiết kiệm: pure views over the money space.
-import type { Bill, BillPayment, CreditCard, Debt, Installment, LifeChange, LifeItem, SavingsJar, Subscription } from './life-spaces.ts';
+import type { Bill, BillPayment, CreditCard, Debt, Installment, LifeChange, LifeItem, RecurItem, SavingsJar, Subscription } from './life-spaces.ts';
 import { expenseChange } from './ledger.ts';
 
 export type { Bill, BillPayment, Debt, Installment, SavingsJar, Subscription } from './life-spaces.ts';
@@ -152,7 +152,7 @@ export function monthlyCommitments(items: readonly LifeItem[], today: string) {
 }
 
 // Everything due within a few days (or late), for Hôm nay and the Ví home card.
-export type DueItem = { key: string; title: string; amount: number; due: DueState; tool: 'recurring' | 'debt'; kind: 'bill' | 'sub' | 'trial' | 'installment' | 'owe' | 'lent' | 'card'; category?: Bill['category'] };
+export type DueItem = { key: string; title: string; amount: number; due: DueState; tool: 'recurring' | 'debt'; kind: 'bill' | 'sub' | 'trial' | 'installment' | 'owe' | 'lent' | 'card' | 'recur'; category?: Bill['category'] };
 // The next date on or after `today` on day-of-month `dom` (1–28, so every month has that day).
 export function nextMonthDay(today: string, dom: number) {
   const at = (m: number) => new Date(Date.UTC(Number(today.slice(0, 4)), m, dom)).toISOString().slice(0, 10), m = Number(today.slice(5, 7)) - 1;
@@ -171,6 +171,25 @@ export function dueSoon(items: readonly LifeItem[], today: string, horizon = 3):
     if (near(due)) out.push({ key: item.id, title: `Trả thẻ ${card.bank} ••${card.last4}`, amount: card.debt, due, tool: 'recurring', kind: 'card' });
   }
   return out.sort((a, b) => a.due.date.localeCompare(b.due.date) || a.title.localeCompare(b.title, 'vi'));
+}
+
+/** Khoản chi định kỳ loại hỏi trước khi ghi (tab Tự ghi, ví dụ khoản lặp mỗi tuần): kỳ sắp tới, hoặc kỳ đã qua mà chưa xác nhận.
+    Chỉ thẻ Sắp đến hạn ở Ví dùng; loại tự ghi thì không cần nhắc. */
+export function recurSoon(items: readonly LifeItem[], today: string, horizon = 7): DueItem[] {
+  return of<RecurItem>(items, 'recur').filter(({ data }) => data.active && data.kind === 'expense' && data.mode === 'confirm')
+    .map(({ id, data }): DueItem => ({ key: id, title: data.title, amount: data.amount, due: dueState(data.nextDate, today), tool: 'recurring', kind: 'recur', category: data.category as Bill['category'] }))
+    .filter(row => row.due.daysLeft <= horizon);
+}
+
+export type RepeatEvery = 'week' | 'month' | 'year';
+/** Khoản sắp chi lặp lại, thêm từ bảng Khoản sắp chi: mỗi tháng là một hóa đơn, mỗi năm là một đăng ký trả theo năm, mỗi tuần là khoản định kỳ hỏi
+    trước khi ghi. Ngày đã chọn là kỳ đầu tiên; kỳ đầu rơi vào tháng sau thì hóa đơn tháng này coi như xong, không báo quá hạn. */
+export function repeatChanges({ title, amount, day, every }: { title: string; amount: number; day: string; every: RepeatEvery }, category: Bill['category'], today: string): LifeChange[] {
+  const name = title.trim().slice(0, 60);
+  if (every === 'month') return newBill({ name, amount, dueDay: Number(day.slice(8, 10)), category, note: '', payeeName: '', payeeBank: '', payeeAccount: '', payeeContent: '' }, today, monthOfDay(day) > monthOfDay(today));
+  if (every === 'year') return [subChange(null, { name, kind: 'service', amount, cycle: 'yearly', nextRenewal: day, category, note: '', status: 'active', trialEnd: null, registrar: '', autoRenew: false })];
+  const weekly: RecurItem = { kind: 'expense', title: title.trim().slice(0, 80), amount, category, note: '', frequency: 'weekly', dayOfMonth: null, weekday: new Date(day + 'T00:00:00Z').getUTCDay(), nextDate: day, mode: 'confirm', active: true, lastDate: null };
+  return [{ id: rid('rc'), kind: 'recur', day: null, data: weekly as unknown as Record<string, unknown> }];
 }
 
 const byDue = (a: BillView, b: BillView) => Number(!!a.payment) - Number(!!b.payment) || a.due.date.localeCompare(b.due.date) || a.bill.name.localeCompare(b.bill.name, 'vi');

@@ -54,6 +54,12 @@ export const monthEnd = (day: string, step = 0) => new Date(Date.UTC(Number(day.
 /** Chủ nhật tới; hôm nay là Chủ nhật thì lấy Chủ nhật tuần sau, để “Hết tuần” luôn còn ngày. */
 export const weekEnd = (day: string) => addDay(day, 7 - new Date(day + 'T00:00:00Z').getUTCDay());
 
+/** Gõ gọn vài chữ số (35) thì mời luôn các số tròn hay gặp (35 nghìn, 350 nghìn, 3,5 triệu, 35 triệu) thay cho hàng cộng nhanh. */
+export function roundIdeas(value: string, max = 2_000_000_000): number[] {
+  const now = /^\d+$/.test(value) ? Number(value) : 0;
+  return now > 0 && now < 1000 ? [1e3, 1e4, 1e5, 1e6].map(step => now * step).filter(sum => sum <= max) : [];
+}
+
 export type DaySide = 'next' | 'past';
 export type DayCell = { day: string; top: string; date: number };
 /** Bảy ngày để chạm chọn: từ hôm nay trở đi cho khoản sắp tới, hoặc tới hôm nay cho khoản đã qua. */
@@ -69,6 +75,23 @@ export function dayWords(day: string, today: string, side: DaySide = 'next', rel
   if (!relative) return full;
   const near = gap === 0 ? 'hôm nay' : gap === 1 ? 'ngày mai' : gap === -1 && side === 'past' ? 'hôm qua' : gap > 0 ? `còn ${gap} ngày` : side === 'past' ? `${-gap} ngày trước` : `trễ ${-gap} ngày`;
   return `${full}, ${near}`;
+}
+
+/** Ngày viết gọn cho một dòng hẹp: “T2 28/12”; cách hôm nay từ nửa năm trở lên thì ghi cả năm. */
+export const dayBrief = (day: string, today: string) => `${weekdayShort(day)} ${dayMonth(day)}${day.slice(0, 4) !== today.slice(0, 4) && Math.abs(daysUntil(today, day)) > 180 ? `/${day.slice(0, 4)}` : ''}`;
+/** Thứ Hai của tuần chứa `day`. */
+export const weekStart = (day: string) => addDay(day, -((new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7));
+/** Các ngày của tờ lịch cuộn dọc, từ Thứ Hai tới Chủ Nhật. Khoản sắp tới: lùi lại tám tuần (khoản đã trễ) và tới hơn một năm sau.
+    Khoản đã qua: hai năm trước cho tới tuần này. Ngày đang chọn nằm ngoài khoảng ấy thì lịch kéo dài tới đúng ngày đó. */
+export function calendarDays(today: string, side: DaySide, value = ''): string[] {
+  const here = weekStart(today), far = side === 'next' ? [addDay(here, -56), addDay(here, 7 * 57 - 1)] as const : [addDay(here, -7 * 104), addDay(here, 6)] as const;
+  const from = value && value < far[0] ? weekStart(value) : far[0], to = value > far[1] ? addDay(weekStart(value), 6) : far[1];
+  return Array.from({ length: daysUntil(from, to) + 1 }, (_, i) => addDay(from, i));
+}
+/** Số dư dự tính cuối ngày `day` khi có thêm khoản đang nhập: số dư đang có, cộng trừ mọi khoản ở Dòng tiền tới hạn trong khoảng ấy.
+    `points` là các khoản đã ghi (`amount` có dấu); khoản đang sửa thì bỏ bản cũ ra để không tính hai lần. Chưa nhập số dư thì chưa nói được. */
+export function balanceAfter(balance: number | null, points: readonly { id: string; day: string; amount: number }[], line: { id: string; day: string; amount: number }): number | null {
+  return balance === null ? null : points.reduce((sum, p) => p.id !== line.id && p.day <= line.day ? sum + p.amount : sum, balance + line.amount);
 }
 
 /** Khoản hay ghi: mẫu chi người dùng tự tạo đứng trước, rồi tới khoản có cùng ghi chú đã ghi từ hai lần trong 60 ngày qua, lấy số tiền

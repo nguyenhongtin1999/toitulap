@@ -1,19 +1,19 @@
 'use client';
 // Biểu mẫu ghi một khoản đã chi, đã thu. Sổ chi tiêu và mọi nút “Ghi chi”, “Ghi thu” của Ví dùng chung một biểu mẫu này,
 // nên bấm ở đâu thì khoản vừa ghi cũng vào Sổ chi tiêu và tính ngay vào “Đã chi”, “Đã thu”.
-import { useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Banknote, CreditCard, Smartphone } from 'lucide-react';
-import { PanelActions, PanelAmount, PanelDay, PanelIdeas, PanelMore, PanelNote, PanelPick, PanelSelect, PanelText, WalletPanel, type PanelTone } from './wallet-panel';
-import { CATEGORY_TONES } from './wallet-home-cards';
+// Trình bày theo mẫu 256: số tiền trên cuống vé, hàng danh mục, rồi mỗi thông tin một dòng (wallet-ticket.tsx).
+import { useEffect, useId, useMemo, useState } from 'react';
+import { Annoyed, ArrowDownLeft, ArrowUpRight, Banknote, CalendarDays, CircleSlash, CreditCard, Frown, Gift, Landmark, Laugh, Pencil, PiggyBank, Plus, Smartphone, Smile, SmilePlus, Trash2, TrendingDown, TrendingUp, Users, Wallet, Zap, type LucideIcon } from 'lucide-react';
+import { TicketAdds, TicketAmount, TicketArt, TicketCalendar, TicketChips, TicketDays, TicketList, TicketRow, TicketTear, TicketText, TicketTiles, WalletTicket, dropKeyboard, type RowTone, type TicketSay } from './wallet-ticket';
 import { useMoneyBook } from './use-money-book';
 import { useLife } from './life-workspace';
-import { EXPENSE_CATEGORIES, EXPENSE_EMOTIONS, INCOME_SOURCES, PAYMENT_METHODS } from '../lib/life-spaces';
-import { EMOTION_LABELS, METHOD_LABELS, amountOf, expenseChange, guessExpenseCategory, guessIncomeSource, incomeChange, learnedCategory, expenseHistory, monthOf, monthSummary, templateChange, templatesOf, vnd, type Expense, type Income } from '../lib/ledger';
-import { frequentExpenses, type Frequent } from '../lib/wallet-panel';
-import { compactMoney } from '../lib/wallet-widget';
+import { INCOME_SOURCES } from '../lib/life-spaces';
+import { EMOTION_LABELS, METHOD_LABELS, amountOf, expenseChange, guessExpenseCategory, guessIncomeSource, incomeChange, learnedCategory, expenseHistory, monthOf, monthSummary, stripVi, templateChange, templatesOf, vnd, type Expense, type Income } from '../lib/ledger';
+import { dayBrief, frequentExpenses, upperFirst, type Frequent } from '../lib/wallet-panel';
+import { addDay, compactMoney, roundMoney } from '../lib/wallet-widget';
 import { CATEGORY_PICTURES, INCOME_PICTURES, linePicture } from '../lib/wallet-picture';
 import { addEnvelopeExpense } from '../lib/money-book';
-import { activeBudget } from '../lib/wallet-budget.mjs';
+import { activeBudget, budgetCycleSummary } from '../lib/wallet-budget.mjs';
 
 export type LedgerEntry = { id: string | null; kind: 'expense' | 'income'; amount: string; day: string; category: Expense['category']; source: Income['source']; note: string; method: Expense['method']; emotion: Expense['emotion'] };
 export type LedgerSaved = { kind: LedgerEntry['kind']; amount: number; emotion: Expense['emotion']; isNew: boolean };
@@ -24,36 +24,50 @@ export const entryOf = (row: { id: string; day: string; kind: string; data: unkn
   return { ...newEntry('expense', row.day), id: row.id, amount: String(e.amount), category: e.category, note: e.note, method: e.method, emotion: e.emotion };
 };
 
-const METHOD_ICONS = { cash: Banknote, transfer: ArrowLeftRight, card: CreditCard, ewallet: Smartphone } as const;
+type Method = NonNullable<Expense['method']>;
+type Emotion = NonNullable<Expense['emotion']>;
+/** Danh mục xếp theo mức hay dùng khi ở riêng; Khác luôn đứng cuối. */
+const CATEGORIES: readonly Expense['category'][] = ['Ăn uống', 'Đi lại', 'Mua sắm', 'Nhà ở', 'Hóa đơn', 'Sức khỏe', 'Học tập', 'Giải trí', 'Khác'];
+const METHODS: readonly { id: Method; picture: string; Icon: LucideIcon }[] = [{ id: 'transfer', picture: '/wallet-cards/pay-transfer-v1.webp', Icon: Landmark }, { id: 'cash', picture: '/wallet-cards/pay-cash-v1.webp', Icon: Banknote }, { id: 'card', picture: '/wallet-cards/pay-card-v1.webp', Icon: CreditCard }, { id: 'ewallet', picture: '/wallet-cards/pay-ewallet-v1.webp', Icon: Smartphone }];
+const MOODS: readonly { id: Emotion | 'none'; label: string; Icon: LucideIcon; tone: RowTone }[] = [
+  { id: 'vui', label: 'Vui vẻ', Icon: Laugh, tone: 'yellow' }, { id: 'binh-thuong', label: 'Bình thường', Icon: Smile, tone: 'mint' }, { id: 'tu-thuong', label: 'Tự thưởng', Icon: Gift, tone: 'pink' }, { id: 'buon', label: 'Buồn', Icon: Frown, tone: 'sky' },
+  { id: 'buon-chan', label: 'Buồn chán', Icon: Annoyed, tone: 'violet' }, { id: 'cang-thang', label: 'Căng thẳng', Icon: Zap, tone: 'late' }, { id: 'ap-luc-xa-hoi', label: 'Áp lực bạn bè', Icon: Users, tone: 'mint' }, { id: 'none', label: 'Không ghi', Icon: CircleSlash, tone: 'sky' },
+];
+/** Lời dẫn trên cuống vé khi ghi khoản thu. */
+const INCOME_LEADS: Record<Income['source'], string> = { 'Lương': 'Nhận lương', 'Thưởng': 'Nhận tiền thưởng', 'Làm thêm': 'Tiền làm thêm', 'Kinh doanh': 'Tiền bán hàng', 'Được tặng': 'Được tặng', 'Khác': 'Khoản thu khác' };
+const INCOME_STEPS = [50_000, 100_000, 500_000, 1_000_000] as const;
+type Open = 'day' | 'calendar' | 'method' | 'mood' | 'envelope';
+
 /** `hidden`: đang ẩn số tiền ở trang Ví thì bảng này cũng không nêu tổng đã chi. */
 export function LedgerEntryDialog({ entry, today, hidden, notify, onClose, onSaved }: { entry: LedgerEntry; today: string; hidden?: boolean; notify: (message: string) => void; onClose: () => void; onSaved?: (saved: LedgerSaved) => void }) {
-  const money = useMoneyBook(), life = useLife();
-  // `chosen`: người dùng đã tự chạm chọn danh mục hay nguồn thu thì ghi chú không đổi lựa chọn ấy nữa. `done`: khoản vừa lưu bằng “Lưu, ghi tiếp”.
-  const [form, setForm] = useState(entry), [envelope, setEnvelope] = useState(''), [error, setError] = useState(''), [chosen, setChosen] = useState(!!entry.id || entry.category !== 'Ăn uống'), [picked, setPicked] = useState<Frequent | null>(null), [done, setDone] = useState('');
-  const patch = (next: Partial<LedgerEntry>) => { setForm({ ...form, ...next }); setError(''); };
-  const spending = form.kind === 'expense', open = life.ready && !life.conflicts.finance, finance = life.values.finance;
+  const money = useMoneyBook(), life = useLife(), field = useId(), amountField = `${field}amount`, noteField = `${field}note`;
+  // `chosen`: người dùng đã tự chạm chọn danh mục hay nguồn thu thì ghi chú không đổi lựa chọn ấy nữa. `typing`: đang gõ ghi chú, hàng danh mục nhường chỗ cho khoản hay ghi.
+  const [form, setForm] = useState(entry), [envelope, setEnvelope] = useState(''), [say, setSay] = useState<TicketSay | null>(null), [chosen, setChosen] = useState(!!entry.id || entry.category !== 'Ăn uống'), [picked, setPicked] = useState<Frequent | null>(null);
+  const [open, setOpen] = useState<Open | null>(null), [typing, setTyping] = useState(false), [seen, setSeen] = useState(today.slice(0, 7));
+  const patch = (next: Partial<LedgerEntry>) => { setForm({ ...form, ...next }); setSay(null); };
+  const focus = (id: string) => () => { setOpen(null); document.getElementById(id)?.focus(); }, show = (next: Open | null) => { dropKeyboard(); setOpen(next); };
+  useEffect(() => { if (!say?.good) return; const timer = setTimeout(() => setSay(null), 2600); return () => clearTimeout(timer); }, [say]);
+  const spending = form.kind === 'expense', ready = life.ready && !life.conflicts.finance, finance = life.values.finance;
   // Kỳ này đang chia tiền theo phần thì khoản mới có thể trừ thẳng vào một phần; để trống là ghi vào Sổ chi tiêu.
-  const cycle = open && !form.id && spending ? activeBudget(finance) as NonNullable<typeof finance.budget>['cycles'][number] | null : null;
-  const linked = cycle?.envelopes.find(e => e.id === envelope) ?? null, typed = amountOf(form.amount);
+  const cycle = ready && !form.id && spending ? activeBudget(finance) as NonNullable<typeof finance.budget>['cycles'][number] | null : null, shares = cycle?.envelopes ?? [];
+  const linked = shares.find(e => e.id === envelope) ?? null, typed = amountOf(form.amount);
   const often = useMemo(() => entry.id ? [] : frequentExpenses(money.own, today), [money.own, today, entry.id]), history = useMemo(() => expenseHistory(money.own), [money.own]);
-  // Đã chi bao nhiêu cho danh mục này trong tháng của khoản, kể cả khoản đang nhập, để biết còn trong hạn mức hay không.
-  const month = useMemo(() => monthSummary(money.items, monthOf(form.day || today), today), [money.items, form.day, today]), group = month.categories.find(c => c.category === form.category);
-  const old = entry.id && entry.kind === 'expense' && entry.category === form.category && monthOf(entry.day) === month.month ? amountOf(entry.amount) ?? 0 : 0, sum = (group?.spent ?? 0) - old + (typed ?? 0), left = group?.limit ? group.limit - sum : null;
-  const status = hidden || !spending || !sum ? '' : left === null ? `tháng ${Number(month.month.slice(5))}: ${vnd(sum)}` : left < 0 ? `vượt hạn mức ${vnd(-left)}` : `còn ${vnd(left)} trong hạn mức`;
   const write = (note: string) => {
     const next: Partial<LedgerEntry> = { note };
     if (!chosen && note.trim().length > 1) { if (spending) { const guess = learnedCategory(note, history) ?? guessExpenseCategory(note); if (guess !== 'Khác') next.category = guess; } else { const guess = guessIncomeSource(note); if (guess !== 'Khác') next.source = guess; } }
     patch(next);
   };
-  const reuse = (f: Frequent) => { setPicked(f); setChosen(true); patch({ amount: String(f.amount), category: f.category, note: f.title, method: f.method ?? form.method }); };
-  const save = (more: boolean) => {
+  const reuse = (f: Frequent) => { setPicked(f); setChosen(true); patch({ amount: String(f.amount), category: f.category, note: f.title, method: f.method ?? form.method }); dropKeyboard(); };
+  const save = (more: boolean, sure = false) => {
     const amount = amountOf(form.amount), note = form.note.trim();
-    if (!amount || amount > 2_000_000_000) { setError('Nhập số tiền, ví dụ 35000 hoặc 35k.'); return; }
-    if (!form.day || form.day > today) { setError('Chọn ngày không ở tương lai.'); return; }
+    if (!amount || amount > 2_000_000_000) { setSay({ text: amount ? 'Số tiền lớn nhất ghi được là 2 tỷ.' : form.amount ? 'Chưa đọc được số tiền. Ví dụ: 35000 hoặc 35k.' : 'Nhập số tiền trước khi lưu.', fix: focus(amountField) }); return; }
+    if (!form.day || form.day > today) { setSay({ text: 'Chọn ngày không ở tương lai.', fix: () => show('day') }); return; }
+    // “35” thường là 35 nghìn: hỏi lại một lần rồi mới ghi đúng 35 đồng.
+    if (amount < 1000 && !sure) { setSay({ text: `Ghi đúng ${vnd(amount)}? Chạm lần nữa để lưu.`, fix: () => save(more, true) }); return; }
     let message: string;
     if (linked) {
-      try { if (!life.set('finance', addEnvelopeExpense(finance, { title: note, amount, day: form.day, envelopeId: linked.id, category: form.category }))) { setError('Chưa lưu được. Kiểm tra bộ nhớ của trình duyệt rồi thử lại.'); return; } }
-      catch (cause) { setError((cause as Error).message); return; }
+      try { if (!life.set('finance', addEnvelopeExpense(finance, { title: note, amount, day: form.day, envelopeId: linked.id, category: form.category }))) { setSay({ text: 'Chưa lưu được. Kiểm tra bộ nhớ của trình duyệt rồi thử lại.' }); return; } }
+      catch (cause) { setSay({ text: (cause as Error).message }); return; }
       message = `Đã ghi khoản chi ${vnd(amount)} vào phần ${linked.name}.`;
     } else {
       const change = spending
@@ -61,31 +75,53 @@ export function LedgerEntryDialog({ entry, today, hidden, notify, onClose, onSav
         : incomeChange(form.id, form.day, { amount, source: form.source, note });
       const template = spending && picked?.template && picked.title === note ? templatesOf(money.own).find(t => t.id === picked.template) : undefined;
       const result = money.apply(template ? [change, templateChange(template.id, { ...template.template, uses: template.template.uses + 1 })] : [change]);
-      if (!result.ok) { setError(result.reason); return; }
+      if (!result.ok) { setSay({ text: result.reason }); return; }
       message = form.id ? 'Đã lưu thay đổi.' : `Đã ghi ${spending ? 'khoản chi' : 'khoản thu'} ${vnd(amount)}.`;
     }
     onSaved?.({ kind: form.kind, amount, emotion: linked || !spending ? null : form.emotion, isNew: !form.id });
-    if (!more) { notify(message); onClose(); return; }
-    // Ghi tiếp: giữ ngày, danh mục, cách trả vừa chọn; số tiền và ghi chú trống để nhập khoản sau.
-    setDone(message); setPicked(null); setChosen(true); setForm({ ...form, amount: '', note: '', emotion: null });
+    // Số dư trong Ví là số bạn tự nhập, khoản này không tự đổi số ấy: nói ngay trong lời báo để không phải đoán.
+    if (!more) { notify(!form.id && ready && finance.balance !== '' ? `${message} Số dư là số bạn tự nhập, không tự đổi theo.` : message); onClose(); return; }
+    // Ghi tiếp: giữ ngày, danh mục, cách trả vừa chọn; số tiền và ghi chú trống để nhập khoản sau. Bàn phím đang mở thì đưa con trỏ về ô số tiền để gõ luôn.
+    if (document.activeElement?.matches('input')) document.getElementById(amountField)?.focus();
+    setOpen(null); setPicked(null); setChosen(true); setForm({ ...form, amount: '', note: '', emotion: null }); setSay({ text: message, more: 'Nhập khoản tiếp theo', good: true });
   };
-  return <WalletPanel key={form.kind} title={form.id ? (spending ? 'Sửa khoản đã chi' : 'Sửa khoản đã thu') : spending ? 'Ghi khoản chi' : 'Ghi khoản thu'} note={spending ? 'Vào Sổ chi tiêu, tính ngay vào Đã chi.' : 'Vào Sổ chi tiêu, tính ngay vào Đã thu.'}
-    picture={spending ? (form.note.trim() ? linePicture({ title: form.note, income: false, category: form.category }) : CATEGORY_PICTURES[form.category]) : INCOME_PICTURES[form.source]} tone={spending ? CATEGORY_TONES[form.category] as PanelTone : 'mint'}
-    initialFocus={form.id ? 'panel' : 'field'} onClose={onClose} error={error}
-    footer={form.id ? <PanelActions save="Lưu thay đổi" onSave={() => save(false)} onDelete={() => { const r = money.apply([{ id: form.id!, deleted: true }]); if (r.ok) { notify('Đã xoá khoản này.'); onClose(); } else setError(r.reason); }} /> : <PanelActions save={spending ? 'Lưu khoản chi' : 'Lưu khoản thu'} onSave={() => save(false)} second="Lưu, ghi tiếp" onSecond={() => save(true)} />}>
-    {!form.id && <PanelPick hide look="segment" label="Loại khoản" value={form.kind} onChange={kind => { setChosen(false); setPicked(null); patch({ kind }); }} options={[{ id: 'expense', label: 'Khoản chi', icon: <ArrowUpRight size={18} aria-hidden="true" /> }, { id: 'income', label: 'Khoản thu', icon: <ArrowDownLeft size={18} aria-hidden="true" /> }] as const} />}
-    {done && !form.amount && <PanelNote tone="good">{done} Nhập khoản tiếp theo.</PanelNote>}
-    <PanelAmount big label="Số tiền" value={form.amount} income={!spending} steps={spending ? undefined : [50_000, 100_000, 500_000, 1_000_000]} onChange={amount => patch({ amount })} />
-    <div className="wp-group"><PanelText label={spending ? 'Chi cho việc gì' : 'Tiền từ đâu'} optional value={form.note} max={linked ? 120 : 200} placeholder={spending ? 'cơm trưa, đổ xăng…' : `lương tháng ${Number(today.slice(5, 7))}…`} onChange={write} />
-      {spending && <PanelIdeas label="Khoản hay ghi, chạm để điền sẵn" ideas={often.map(f => ({ key: f.key, title: f.title.charAt(0).toLocaleUpperCase('vi') + f.title.slice(1), note: hidden ? undefined : compactMoney(f.amount).join(''), picture: linePicture({ title: f.title, income: false, category: f.category }), data: f }))} picked={f => picked?.key === f.key && form.note === f.title} onPick={reuse} />}</div>
-    {spending ? <PanelPick label="Danh mục" look="grid" side={status} alert={left !== null && left < 0} value={form.category} onChange={category => { setChosen(true); patch({ category }); }} options={EXPENSE_CATEGORIES.map(c => ({ id: c, label: c, picture: CATEGORY_PICTURES[c], tone: CATEGORY_TONES[c] as PanelTone }))} />
-      : <PanelPick label="Nguồn thu" look="grid" value={form.source} onChange={source => { setChosen(true); patch({ source }); }} options={INCOME_SOURCES.map(c => ({ id: c, label: c, picture: INCOME_PICTURES[c], tone: 'mint' as const }))} />}
-    <PanelDay label={spending ? 'Ngày chi' : 'Ngày nhận'} value={form.day} side="past" max={today} today={today} onChange={day => patch({ day })} />
-    {cycle && cycle.envelopes.length > 0 && <PanelSelect label="Phần dành của kỳ" optional value={envelope} onChange={id => { setEnvelope(id); setError(''); }}><option value="">Không trừ vào phần nào</option>{cycle.envelopes.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</PanelSelect>}
-    {spending && !linked && <PanelMore label="Cách trả, cảm xúc lúc chi" open={!!(entry.method || entry.emotion)}>
-      <PanelPick label="Cách trả" value={form.method} onChange={method => patch({ method: method === form.method ? null : method })} options={PAYMENT_METHODS.map(m => { const Icon = METHOD_ICONS[m]; return { id: m, label: METHOD_LABELS[m], icon: <Icon size={17} aria-hidden="true" /> }; })} />
-      <PanelPick label="Lúc chi, mình đang…" value={form.emotion} onChange={emotion => patch({ emotion: emotion === form.emotion ? null : emotion })} options={EXPENSE_EMOTIONS.map(m => ({ id: m, label: EMOTION_LABELS[m] }))} />
-    </PanelMore>}
-    {!form.id && open && finance.balance !== '' && <PanelNote>Số dư trong Ví là số bạn tự nhập, khoản này không tự {spending ? 'trừ' : 'cộng'} vào đó.</PanelNote>}
-  </WalletPanel>;
+  const remove = () => { const result = money.apply([{ id: form.id!, deleted: true }]); if (result.ok) { notify('Đã xoá khoản này.'); onClose(); } else setSay({ text: result.reason }); };
+  const swap = () => { setChosen(false); setPicked(null); setOpen(null); patch({ kind: spending ? 'income' : 'expense' }); };
+
+  // Đã chi (hoặc đã thu) bao nhiêu trong tháng của khoản, trước và sau khi tính khoản đang nhập.
+  const month = useMemo(() => monthSummary(money.items, monthOf(form.day || today), today), [money.items, form.day, today]), group = month.categories.find(c => c.category === form.category), monthName = `Tháng ${Number(month.month.slice(5))}`;
+  const same = entry.id && entry.kind === form.kind && monthOf(entry.day) === month.month && (!spending || entry.category === form.category), before = (spending ? group?.spent ?? 0 : month.income) - (same ? amountOf(entry.amount) ?? 0 : 0), sum = before + (typed ?? 0);
+  const limit = spending ? group?.limit ?? null : null, sumText = (value: number) => hidden ? '••••' : vnd(value), brief = (value: number) => hidden ? '••••' : value < 10_000_000 ? vnd(value) : roundMoney(value);
+  const room = limit === null ? null : { before: limit - before, after: limit - sum }, broken = room !== null && room.after < 0;
+  const share = linked ? (budgetCycleSummary(finance)?.envelopes.find((e: { id: string }) => e.id === linked.id) as { keep: number | null } | undefined)?.keep ?? null : null, shareLeft = share === null ? null : share - (typed ?? 0);
+  const mark = useMemo(() => new Set(money.items.filter(item => item.kind === form.kind && item.day).map(item => item.day!)), [money.items, form.kind]);
+  const dayText = form.day === today ? 'Hôm nay' : form.day === addDay(today, -1) ? 'Hôm qua' : dayBrief(form.day, today), dayLabel = spending ? 'Ngày' : 'Ngày nhận', mood = MOODS.find(m => m.id === form.emotion), method = METHODS.find(m => m.id === form.method);
+  const words = stripVi(form.note.trim()), ideas = typing && spending ? often.filter(f => !words || stripVi(f.title).includes(words)) : [];
+  const days = { value: form.day, today, side: 'past' as const, marks: mark, onPick: (day: string) => { patch({ day }); setOpen(null); } }, close = () => setOpen(null);
+  const panel = open === 'day' ? { name: 'day', tone: 'late' as const, Icon: CalendarDays, label: dayLabel, value: dayText, onClose: close, body: <TicketDays weeks {...days} onMore={() => setOpen('calendar')} /> }
+    : open === 'calendar' ? { name: 'day', tone: 'late' as const, Icon: CalendarDays, label: dayLabel, value: `Tháng ${Number(seen.slice(5))}${seen.slice(0, 4) === today.slice(0, 4) ? '' : `/${seen.slice(0, 4)}`}`, onClose: close, body: <TicketCalendar {...days} onMonth={setSeen} /> }
+    : open === 'method' ? { name: 'method', tone: 'mint' as const, Icon: method?.Icon ?? Wallet, label: 'Trả bằng', value: form.method ? METHOD_LABELS[form.method] : 'Chưa chọn', onClose: close, body: <TicketTiles label="Cách trả" value={form.method} onPick={id => { patch({ method: id === form.method ? null : id }); setOpen(null); }} items={METHODS.map(m => ({ id: m.id, label: METHOD_LABELS[m.id], picture: m.picture }))} /> }
+    : open === 'mood' ? { name: 'mood', tone: mood?.tone ?? 'yellow' as const, Icon: mood?.Icon ?? SmilePlus, label: 'Lúc chi, mình', value: mood?.label ?? 'Chưa ghi', onClose: close, body: <TicketTiles label="Cảm xúc lúc chi" columns={4} value={form.emotion ?? 'none'} onPick={id => { patch({ emotion: id === 'none' ? null : id }); setOpen(null); }} items={MOODS.map(m => ({ ...m, aria: m.id === 'none' ? 'Không ghi cảm xúc' : EMOTION_LABELS[m.id] }))} /> }
+    : open === 'envelope' ? { name: 'envelope', tone: 'violet' as const, Icon: PiggyBank, label: 'Phần dành của kỳ', value: linked?.name ?? 'Không trừ', onClose: close, body: <TicketTiles label="Phần dành của kỳ" value={envelope} onPick={id => { setEnvelope(id); setSay(null); setOpen(null); }} items={[{ id: '', label: 'Không trừ vào phần nào' }, ...shares.map(e => ({ id: e.id, label: e.name }))]} /> } : null;
+  const picture = spending ? (form.note.trim() ? linePicture({ title: form.note, income: false, category: form.category }) : CATEGORY_PICTURES[form.category]) : INCOME_PICTURES[form.source];
+  return <WalletTicket title={form.id ? (spending ? 'Sửa khoản đã chi' : 'Sửa khoản đã thu') : spending ? 'Ghi khoản chi' : 'Ghi khoản thu'} tag={`${form.id ? 'Sửa' : 'Ghi'} khoản ${spending ? 'chi' : 'thu'}`} Icon={spending ? ArrowUpRight : ArrowDownLeft} tone={spending ? 'blue' : 'green'} onClose={onClose}
+    swap={form.id ? undefined : { label: spending ? 'chạm để ghi khoản thu' : 'chạm để ghi khoản chi', onSwap: swap }} art={<TicketArt id={picture} />} say={say} onHush={() => setSay(null)}
+    stub={<><p className="wt-lead">{spending ? (form.category === 'Khác' ? 'Chi cho việc khác' : `Chi cho ${form.category}`) : INCOME_LEADS[form.source]}</p>
+      <TicketAmount id={amountField} value={form.amount} onChange={amount => patch({ amount })} />
+      <p className="wt-sub" data-bad={(room !== null && room.before < 0) || undefined}>{room ? (room.before < 0 ? `Vượt hạn mức ${brief(-room.before)}` : `Hạn mức còn ${brief(room.before)}`) : before > 0 ? `${monthName} đã ${spending ? 'chi' : 'thu'} ${brief(before)}` : `Khoản đầu tiên trong ${monthName.toLocaleLowerCase('vi')}`}</p>
+      <TicketAdds value={form.amount} steps={spending ? undefined : INCOME_STEPS} onChange={amount => patch({ amount })} /></>}
+    tear={form.id ? <TicketTear save="Lưu thay đổi" onSave={() => save(false)} side={{ label: 'Xoá', Icon: Trash2, aria: 'Xoá khoản này', onClick: () => setSay({ text: 'Chạm vào đây để xoá hẳn khoản này.', fix: remove }) }} /> : <TicketTear save={spending ? 'Lưu khoản chi' : 'Lưu khoản thu'} onSave={() => save(false)} side={{ label: 'Ghi tiếp', Icon: Plus, aria: 'Lưu rồi ghi tiếp khoản khác', onClick: () => save(true) }} />}>
+    {open !== 'calendar' && (ideas.length > 0 ? <TicketChips key="often" hold label="Khoản hay ghi, chạm để điền sẵn" items={ideas.map(f => ({ key: f.key, label: upperFirst(f.title), note: hidden ? undefined : compactMoney(f.amount).join(''), picture: linePicture({ title: f.title, income: false, category: f.category }), data: f }))} picked={picked && form.note === picked.title ? picked.key : null} onPick={item => reuse(item.data)} />
+      : spending ? <TicketChips key="category" label="Danh mục" items={CATEGORIES.map(c => ({ key: c, label: c, picture: CATEGORY_PICTURES[c], data: c }))} picked={form.category} onPick={item => { setChosen(true); patch({ category: item.data }); }} />
+      : <TicketChips key="source" label="Nguồn thu" items={INCOME_SOURCES.map(c => ({ key: c, label: c, picture: INCOME_PICTURES[c], data: c }))} picked={form.source} onPick={item => { setChosen(true); patch({ source: item.data }); }} />)}
+    <TicketList rows={spending ? shares.length ? 5 : 4 : 3} open={panel} tall={open === 'calendar'}>
+      <TicketText id={noteField} tone="yellow" Icon={Pencil} label={spending ? 'Chi cho việc gì' : 'Tiền từ đâu'} value={form.note} max={linked ? 120 : 200} placeholder={spending ? 'cơm trưa, đổ xăng…' : `lương tháng ${Number(today.slice(5, 7))}…`} onChange={write} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
+        after={spending && !linked && <button type="button" className="wt-mood" data-row="mood" data-on={mood ? '' : undefined} aria-label={mood ? `Cảm xúc lúc chi: ${mood.label}` : 'Ghi cảm xúc lúc chi'} onClick={() => show('mood')}>{mood ? <mood.Icon size={20} strokeWidth={2.3} aria-hidden="true" /> : <SmilePlus size={19} strokeWidth={2.2} aria-hidden="true" />}</button>} />
+      <TicketRow name="day" tone="late" Icon={CalendarDays} label={dayLabel} value={dayText} onOpen={() => show('day')} />
+      {spending && !linked && <TicketRow name="method" tone="mint" Icon={method?.Icon ?? Wallet} label="Trả bằng" value={form.method ? METHOD_LABELS[form.method] : 'Chưa chọn'} soft={!form.method} onOpen={() => show('method')} />}
+      {shares.length > 0 && <TicketRow name="envelope" tone="violet" Icon={PiggyBank} label="Phần dành của kỳ" value={linked?.name ?? 'Không trừ'} soft={!linked} onOpen={() => show('envelope')} />}
+      {linked && <TicketRow tone="mint" Icon={Wallet} label={shareLeft !== null && shareLeft < 0 ? 'Phần này thiếu' : 'Phần này sẽ còn'} value={shareLeft === null ? 'Chưa đặt mức' : sumText(Math.abs(shareLeft))} sum soft={shareLeft === null} bad={shareLeft !== null && shareLeft < 0} />}
+      {room ? <TicketRow tone="sky" Icon={TrendingDown} label={broken ? 'Vượt hạn mức' : typed ? 'Hạn mức sẽ còn' : 'Hạn mức còn'} value={sumText(Math.abs(room.after))} sum bad={broken} /> : <TicketRow tone="sky" Icon={spending ? TrendingDown : TrendingUp} label={`Tổng ${monthName.toLocaleLowerCase('vi')}`} value={sumText(sum)} sum />}
+    </TicketList>
+  </WalletTicket>;
 }

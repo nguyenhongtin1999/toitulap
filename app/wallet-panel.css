@@ -1,4 +1,4 @@
-/* Ví · Khung chung cho mọi bảng trượt lên (components/wallet-panel.tsx). Cùng nét với năm thẻ ở trang chủ Ví (wallet-home-cards.css): đầu bảng một màu nhạt có hình,
+/* Ví · Khung chung cho các bảng trượt lên (components/wallet-panel.tsx); ba bảng hình tấm vé ở wallet-ticket.css. Cùng nét với năm thẻ ở trang chủ Ví (wallet-home-cards.css): đầu bảng một màu nhạt có hình,
    thân nền trắng, ô nhập nền xám ấm không viền, xanh cobalt chỉ dành cho nút chính và lựa chọn đang bật. Màu tiền vào luôn là xanh lá, trễ hạn luôn là hồng đỏ. */
 .iphone-shell .wp.wb-panel {
   --wp-paper: #FFFFFF; --wp-ink: #202227; --wp-soft: #57555F; --wp-hint: #66636F; --wp-fill: #F4F2ED; --wp-fill-2: #E9E6DF; --wp-line: #ECEAE4; --wp-key: #FFFFFF;
@@ -234,7 +234,6 @@ html:is([data-text-size="large"], [data-text-size="xlarge"]) .wp-days:not([data-
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .wp-days[data-named="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .iphone-shell .wp.wb-panel .wp-grid:not([data-count="2"], [data-count="4"]) > button { flex-direction: column; justify-content: center; gap: 4px; min-height: 76px; padding: 7px 4px; text-align: center; }
 @media (max-width: 400px) {
-  html[data-text-size="xlarge"] .iphone-shell .wp.wb-panel .wp-pages > button { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px 10px; }
   html[data-text-size="xlarge"] .iphone-shell .wp.wb-panel .wp-steps > button { font-size: .8125rem; letter-spacing: -.05em; }
   html[data-text-size="xlarge"] .wp-number { font-size: 2rem; }
   html[data-text-size="xlarge"] .wp-number[data-size="m"] { font-size: 1.75rem; }
@@ -251,13 +250,6 @@ html:is([data-text-size="large"], [data-text-size="xlarge"]) .iphone-shell .wp.w
 .wp-browse .wallet-photo-art { display: block; object-fit: contain; pointer-events: none; }
 .wp .wp-art[data-photo] > img { position: absolute; top: calc(50% - 45px); left: 4px; width: 90px; height: 90px; }
 .wp[data-short] .wp-art[data-photo] > img { top: calc(50% - 25px); left: 4px; width: 50px; height: 50px; }
-.wp-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.iphone-shell .wp.wb-panel .wp-pages > button { display: flex; align-items: center; gap: 8px; min-height: 66px; padding: 7px 8px 7px 7px; border-radius: 18px; background: var(--wp-fill); text-align: left; }
-.wp-pages .wallet-photo-art { flex: none; width: 48px; height: 48px; }
-.wp-pages b { display: block; text-wrap: balance; font-size: .9375rem; font-weight: 700; line-height: 1.25; letter-spacing: -.035em; }
-.wp-pages small { display: block; margin-top: 1px; font-size: .8125rem; font-weight: 480; line-height: 1.3; letter-spacing: -.02em; color: var(--wp-soft); overflow-wrap: anywhere; }
-.iphone-shell .wp.wb-panel .wp-pages > button[aria-current] { background: var(--wp-blue-soft); box-shadow: inset 0 0 0 2px var(--wp-blue); }
-.wp-pages > button[aria-current] small { font-weight: 650; color: var(--wp-blue-ink); }
 /* Bảng tìm kiếm cao cố định để không nhảy lên xuống theo số kết quả khi đang gõ; ô tìm nằm yên ở đầu bảng khi cuộn. */
 .iphone-shell .wp.wb-panel.wp-finder { height: 100%; }
 .iphone-shell .wp.wb-panel .wp-find { position: sticky; top: -18px; z-index: 2; display: flex; align-items: center; gap: 9px; min-height: 52px; margin: -18px -16px -4px; padding: 16px 32px 12px; background: var(--wp-paper); color: var(--wp-soft); }

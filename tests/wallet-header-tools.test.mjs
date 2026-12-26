@@ -31,6 +31,8 @@ test('nút ẩn/hiện số tiền nằm trong thẻ Tiền thực có',()=>{
 test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang Ví',()=>{
  assert.match(wallet,/\{id:'switch',label:'Chuyển hướng trang Ví',short:'Các trang',icon:Layers3,onClick:\(\)=>setPanel\('switcher'\)\}/);
  assert.match(wallet,/panel==='switcher'&&<WalletPagesPanel view=\{view\}/);
+ // Chân bảng là lối sang tìm kiếm, mở ra với ô tìm trống.
+ assert.match(wallet,/onSearch=\{\(\)=>\{setQuery\(''\);setPanel\('search'\);\}\}/);
  assert.match(browse,/title="Chuyển hướng trang"/);
  assert.match(browse,/group\.pages\.map\(id => <button type="button" key=\{id\} aria-current=\{view === id \? 'page' : undefined\}/);
  assert.doesNotMatch(wallet,/setRecents|Các app Ví gần đây/);

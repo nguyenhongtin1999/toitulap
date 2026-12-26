@@ -106,8 +106,8 @@ test('Hình cho từng khoản: đoán theo tên, có dấu hay không dấu đ�
     assert.ok(Math.abs(fit.left + left * k) < .1 && Math.abs(fit.top + bottom * k - PICTURE_FIT.foot) < .1, id); assert.ok(w <= PICTURE_FIT.width + .1 && h <= PICTURE_FIT.height + .1 && w * h <= PICTURE_FIT.area + 9 && w * h > PICTURE_FIT.area * .7, `${id}: ${w.toFixed(0)}x${h.toFixed(0)}`);
   }
   for (const [id, { src: file, width, height }] of Object.entries(PICTURES)) { assert.ok(existsSync(new URL('../public' + file, import.meta.url)), `${id}: ${file}`); assert.ok(width > 0 && height > 0); assert.ok(statSync(new URL('../public' + file, import.meta.url)).size < 26_000, `${id} nặng`); }
-  // Hình mới thêm cho riêng các thẻ này: đều đang được dùng.
-  const used = new Set(Object.values(PICTURES).map(p => p.src)); for (const name of readdirSync(new URL('../public/wallet-cards/', import.meta.url))) assert.ok(used.has('/wallet-cards/' + name), name);
+  // Hình mới thêm cho riêng các thẻ và bảng của Ví: đều đang được dùng.
+  const used = new Set([...Object.values(PICTURES).map(p => p.src), ...src('components/ledger-entry.tsx').match(/\/wallet-cards\/[a-z0-9-]+\.webp/g)]); for (const name of readdirSync(new URL('../public/wallet-cards/', import.meta.url))) assert.ok(used.has('/wallet-cards/' + name), name);
 });
 
 test('Năm thẻ: đúng thứ tự, nút Ẩn số tiền che hết, chỗ nào cũng mở đúng nơi', () => {
@@ -121,7 +121,7 @@ test('Năm thẻ: đúng thứ tự, nút Ẩn số tiền che hết, chỗ nào
   assert.equal((page.match(/roundMoney\(/g) || []).length, 3, 'chỗ nào viết gọn cũng phải biết chế độ ẩn');
   // Các lối đi của những thẻ cũ vẫn còn đủ.
   for (const tool of ['cash', 'ledger', 'tet', 'fund', 'budget']) assert.ok(page.includes(`onOpen('${tool}')`), tool);
-  assert.match(wallet, /if\(line\)\{edit\('line',line\);return;\}/); assert.match(wallet, /openDebtTab\(kind\)/); assert.match(wallet, /openRecurringTab\(kind==='trial'\?'sub':kind==='installment'\?'inst':kind\)/);
+  assert.match(wallet, /if\(line\)\{edit\('line',line\);return;\}/); assert.match(wallet, /openDebtTab\(kind\)/); assert.match(wallet, /openRecurringTab\(kind==='trial'\?'sub':kind==='installment'\?'inst':kind==='recur'\?'auto':kind\)/);
   assert.match(wallet, /onEditBalance=\{\(\)=>edit\('balance'\)\} onAddDue=\{start=>edit\('expense',undefined,start\)\} onRecord=\{category=>record\('expense',category&&\{category\}\)\}/);
   // Chạm một ngày hay một ô gợi ý: biểu mẫu mở ra đã có sẵn ngày, tên khoản hoặc danh mục đó, vẫn phải bấm Lưu.
   assert.match(src('components/finance-workspace.tsx'), /kind,paid:false,\.\.\.start\}\)/); assert.match(wallet, /setEntry\(\{\.\.\.newEntry\(kind,today\),\.\.\.start\}\)/);
