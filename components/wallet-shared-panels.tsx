@@ -41,7 +41,7 @@ export function SyncTicket({ on, what, title, text, confirm, onConfirm, onClose 
   return <TicketForm title={title} tag={on ? 'Lưu vào tài khoản' : 'Ngừng lưu'} Icon={on ? Cloud : CloudOff} tone={on ? 'green' : 'yellow'} className="wt-ask" picture={on ? 'phone' : 'notes'} onClose={onClose} big={title}
     before={<div className="wt-paper"><p>{text}</p></div>}
     rows={[{ kind: 'fact', name: 'here', tone: 'mint', Icon: Smartphone, label: 'Máy này', value: 'Vẫn giữ đủ' }, { kind: 'fact', name: 'there', tone: on ? 'sky' : 'late', Icon: on ? Cloud : CloudOff, label: 'Máy khác của bạn', value: on ? `Mở được ${what}` : 'Không cập nhật nữa' }]}
-    save={confirm} onSave={onConfirm} side={{ label: 'Để sau', Icon: Clock3, onClick: onClose }} />;
+    save={on ? confirm : 'Ngừng và xoá'} onSave={onConfirm} side={{ label: 'Để sau', Icon: Clock3, onClick: onClose }} />;
 }
 
 /** Xem và sửa trước khi thêm vào Việc (mẫu 277). */

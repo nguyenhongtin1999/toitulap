@@ -33,7 +33,11 @@ function useTicketFit() {
       const now = () => [wide, free, zoom, top.offsetHeight, tall(), tear.offsetHeight].join();
       if (now() !== before) {
         sheet.dataset.wide = wide < 318 ? 'xs' : wide < 348 ? 's' : wide < 382 ? 'm' : 'l';
-        for (const level of ['0', '1', '2']) { sheet.dataset.tight = level; if ((top.offsetHeight + tall() + tear.offsetHeight) * zoom <= free + 3) break; }
+        // Chỉ dư vài điểm thì sít các dòng lại một chút (`data-snug`), giữ cuống vé và hình đúng cỡ; dư nhiều mới thu gọn cả vé.
+        for (const [level, snug] of [['0', false], ['0', true], ['1', false], ['2', false]] as const) {
+          if (snug && !sheet.classList.contains('wt-form')) continue;
+          sheet.dataset.tight = level; sheet.toggleAttribute('data-snug', snug); if ((top.offsetHeight + tall() + tear.offsetHeight) * zoom <= free + 3) break;
+        }
         body.toggleAttribute('data-still', body.scrollHeight - body.clientHeight < 3);   // Lệch một hai điểm do làm tròn thì không để thân vé nhún theo ngón tay.
         before = now(); figure = '';
       }
