@@ -485,9 +485,9 @@
 .cl-row[data-slot=top] .cl-row-scroll>button>:is(img,.cl-tint) {width:204px;max-height:222px;object-fit:contain;object-position:50% 0}
 .cl-row[data-dress] .cl-row-scroll {height:398px}
 .cl-row[data-dress] .cl-row-scroll>button {height:380px}
-.cl-row[data-dress] .cl-row-scroll>button>:is(img,.cl-tint) {max-height:none}
+.cl-row[data-dress] .cl-row-scroll>button>:is(img,.cl-tint) {max-height:378px}
 .cl-row[data-dress] .cl-row-scroll>button[data-kind=dress]>:is(img,.cl-tint) {width:232px}
-.cl-row[data-slot=top]:not([data-dress]) .cl-row-scroll>button[data-kind=dress]>:is(img,.cl-tint) {width:132px;max-height:none}
+.cl-row[data-slot=top]:not([data-dress]) .cl-row-scroll>button[data-kind=dress]>:is(img,.cl-tint) {width:132px;max-height:215px}
 .cl-row[data-slot=bottom] .cl-row-scroll {top:-28px;height:282px;padding:0 calc(50% - 93px)}
 .cl-row[data-slot=bottom] .cl-row-scroll>button {width:186px;height:282px}
 .cl-row[data-slot=bottom] .cl-row-scroll>button>:is(img,.cl-tint) {width:auto;height:276px;max-width:172px!important;object-fit:contain;object-position:50% 0}
@@ -518,6 +518,8 @@
 .cl-hang .cl-hang-rail>button[data-photo]>span {width:196px;margin-left:-98px;transform:scale(.62)}
 .cl-hang[data-kind=stand] .cl-hang-rail>button>span {top:auto;bottom:22px;width:176px;margin-left:-88px;transform-origin:50% 100%;transform:scale(.58)}
 .cl-hang[data-slot=bag] .cl-hang-rail>button>span {width:196px;margin-left:-98px}
+/* Ảnh tự chụp cao thấp đủ kiểu: món nào cũng nằm trọn giữa sào và đáy khung. */
+.cl .cl-hang .cl-hang-rail>button[data-photo=cut]>span {--wide:min(196px,268px/var(--tall,1));width:var(--wide);margin-left:calc(var(--wide)/-2)}
 .cl-hang .cl-hang-rail>button[data-on]>span {transform:none!important}
 .cl-hang-empty {display:grid;place-content:center;justify-items:center;gap:12px;height:300px;margin-top:20px;padding:0 40px;text-align:center}
 .cl .cl-hang-empty>p {margin:0;font-size:16px;color:#1b1812}
