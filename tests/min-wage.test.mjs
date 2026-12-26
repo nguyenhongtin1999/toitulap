@@ -44,12 +44,13 @@ test('chưa nhập, đang gõ dở hoặc ca trước khi có bảng thì không
 });
 
 test('Ca làm thêm nhắc ở nơi làm, ở ca và ngay dưới danh sách nơi làm; ví dụ không thấp hơn mức nào', () => {
-  const screen = readFileSync(new URL('../components/sidejob-event.tsx', import.meta.url), 'utf8');
-  assert.match(screen, /placeWage && <WageNote check=\{placeWage\}/);
-  assert.match(screen, /shiftWage && <WageNote check=\{shiftWage\}/);
+  const [screen, panels] = ['sidejob-event', 'work-event-panels'].map(name => readFileSync(new URL(`../components/${name}.tsx`, import.meta.url), 'utf8'));
+  // Lời nhắc nằm ngay trong bảng nơi làm và bảng ca làm, chạm vào dòng đỏ là thấy bảng so mức.
+  assert.match(panels, /const wageRow = \(check: WageCheck \| null\) => !!check && \{ kind: 'page', name: 'wage',[^\n]*body: <WageNote check=\{check\} \/> \}/); assert.equal((panels.match(/\bwageRow\(wage\)/g) ?? []).length, 2);
+  assert.match(screen, /<PlacePanel [^>]*wage=\{placeWage \|\| null\}|<PlacePanel [^>]*wage=\{placeWage\}/); assert.match(screen, /<ShiftPanel [^>]*wage=\{shiftWage\}/);
   assert.match(screen, /lowPlaces\.length > 0 && <WageNote/);
   assert.match(screen, /wageCheck\(amountOf\(shift\.rate\), shift\.day, false\)/, 'ca xét theo ngày làm, không theo hôm nay');
   // Ô lương không còn số ví dụ; nếu sau này có lại thì ví dụ không được thấp hơn mức tối thiểu cao nhất.
-  for (const [, example] of screen.matchAll(/value=\{(?:place|shift)\.rate\}[^>]*placeholder="(\d+)k"/g)) assert.ok(Number(example) * 1000 >= Math.max(...MIN_HOURLY.at(-1).hourly));
-  assert.match(screen, /<PanelAmount big label="Lương mỗi giờ" value=\{place\.rate\}/);
+  for (const [, example] of (screen + panels).matchAll(/value[:=] ?\{?(?:form|place|shift)\.rate\b[^\n]*?placeholder[:=] ?["'](\d+)k/g)) assert.ok(Number(example) * 1000 >= Math.max(...MIN_HOURLY.at(-1).hourly));
+  assert.match(panels, /amount=\{\{ label: 'Lương mỗi giờ', value: form\.rate,/);
 });

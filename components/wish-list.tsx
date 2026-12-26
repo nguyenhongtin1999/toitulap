@@ -3,16 +3,14 @@
 // "Vẫn mua" ghi luôn khoản chi vào Sổ chi tiêu; "Thôi" cộng giá vào số tiền đã giữ lại.
 import { useEffect, useState } from 'react';
 import { Check, Hourglass, Plus, ShoppingBag, Undo2, X } from 'lucide-react';
-import { PanelActions, PanelAmount, PanelCategory, PanelPick, PanelText, WalletPanel } from './wallet-panel';
-import { wordPicture } from '../lib/wallet-picture';
+import { WishPanel, type WishForm } from './share-panels';
 import { useLifeSpace } from './use-life-space';
 import { WISH_WAITS, type LifeChange, type LifeItem, type Wish } from '../lib/life-spaces';
-import { amountOf, vnd, type Expense } from '../lib/ledger';
+import { amountOf, vnd } from '../lib/ledger';
 import { decideWish, newWish, shortDay, undoWish, wishStats, wishViews, type WishView } from '../lib/money-insights';
 
 type Apply = (changes: LifeChange[], message: string) => boolean;
-type Form = { name: string; price: string; reason: string; category: Expense['category']; waitHours: Wish['waitHours']; error: string };
-const blank = (name = '', price = ''): Form => ({ name, price, reason: '', category: 'Mua sắm', waitHours: 48, error: '' });
+const blank = (name = '', price = ''): WishForm => ({ name, price, reason: '', category: 'Mua sắm', waitHours: 48, error: '' });
 // Re-render every 30 seconds so the countdown and the "đã hết giờ chờ" state stay current.
 function useNow() {
   const [now, setNow] = useState(() => Date.now());
@@ -24,7 +22,7 @@ export function WishList({ items, apply, today, notify }: { items: readonly Life
   const now = useNow();
   const views = wishViews(items, now), stats = wishStats(views);
   const waiting = views.filter(v => !v.wish.decision), decided = views.filter(v => v.wish.decision);
-  const [form, setForm] = useState<Form | null>(null);
+  const [form, setForm] = useState<WishForm | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const save = () => {
     if (!form) return;
@@ -62,13 +60,7 @@ export function WishList({ items, apply, today, notify }: { items: readonly Life
       <button type="button" className="life-text-button" onClick={() => apply(undoWish(v), v.wish.decision === 'bought' ? 'Đã đưa món về danh sách chờ và xoá khoản chi tự ghi.' : 'Đã đưa món về danh sách chờ.')}><Undo2 size={14} aria-hidden="true" />Đổi ý</button>
     </li>)}</ul></details>}
 
-    {form && <WalletPanel title="Món muốn mua" note="Chờ một hai ngày, còn thích thì mua." picture={wordPicture(form.name) ?? 'shopping'} tone="pink" onClose={() => setForm(null)} error={form.error} footer={<PanelActions save="Bắt đầu chờ" onSave={save} icon={<Hourglass size={19} aria-hidden="true" />} />}>
-      <PanelText label="Tên món" value={form.name} max={80} placeholder="Tai nghe, giày chạy…" onChange={name => setForm({ ...form, name, error: '' })} />
-      <PanelAmount big label="Giá" value={form.price} onChange={price => setForm({ ...form, price, error: '' })} />
-      <PanelPick look="segment" label="Chờ bao lâu" side="hết giờ mới quyết" value={form.waitHours} onChange={waitHours => setForm({ ...form, waitHours })} options={WISH_WAITS.map(id => ({ id, label: `${id} giờ` }))} />
-      <PanelText label="Vì sao muốn mua" optional value={form.reason} max={200} placeholder="Đôi cũ đã mòn đế…" onChange={reason => setForm({ ...form, reason })} />
-      <PanelCategory label="Nếu mua, ghi vào danh mục" value={form.category} onChange={category => setForm({ ...form, category })} />
-    </WalletPanel>}
+    {form && <WishPanel form={form} onChange={setForm} onSave={save} onClose={() => setForm(null)} />}
   </div>;
 }
 

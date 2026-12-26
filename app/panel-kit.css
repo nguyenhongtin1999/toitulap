@@ -1,6 +1,6 @@
 /* Kiểu chung của các mẫu panel (components/panel-kit.tsx), xem ở Quản trị nội dung, mục Panel. App chưa dùng mẫu nào ở đây: các tệp panel-*.css của kho chỉ tải khi người quản trị mở mục đó.
    .pnl-host là khung chứa: panel nằm sát đáy khung, bề ngang của khung quyết định lúc nào chữ và hình thu gọn. Dùng thật thì đặt lớp này lên lớp phủ của panel.
-   Màu lấy theo các bảng Ví đang dùng trong app (wallet-panel.css). data-tone trên một phần tử cho ba màu: --pnl-tint nền nhạt, --pnl-tone đậm hơn, --pnl-deep cho chữ trên nền nhạt. --pnl-glass là độ rõ của các lớp trắng trong suốt.
+   Màu lấy theo các bảng Ví đang dùng trong app (wallet-ticket.css). data-tone trên một phần tử cho ba màu: --pnl-tint nền nhạt, --pnl-tone đậm hơn, --pnl-deep cho chữ trên nền nhạt. --pnl-glass là độ rõ của các lớp trắng trong suốt.
    Ô nhập phải ghi cỡ chữ hai lần, một lần qua --app-input-font-size: trên máy chạm, app-viewport.css đặt lại cỡ chữ của mọi ô nhập theo biến đó. */
 .pnl-host { position:relative; display:flex; flex-direction:column; justify-content:flex-end; width:100%; height:100%; container:pnl/inline-size; }
 .pnl { --pnl-paper:#fff; --pnl-ink:#202227; --pnl-mid:#43414b; --pnl-soft:#57555f; --pnl-hint:#66636f; --pnl-fill:#f4f2ed; --pnl-fill-2:#e9e6df; --pnl-line:#eceae4; --pnl-dash:#c4c1cb; --pnl-off:#8e8996;

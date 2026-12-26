@@ -1,12 +1,18 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
-import {ArrowUpRight,CalendarDays,Check,Download,FileText,Link2,ListTodo,StickyNote} from 'lucide-react';
-import {PanelActions,PanelDay,PanelGroup,PanelList,PanelMoney,PanelNote,PanelPick,PanelText,WalletPanel} from './wallet-panel';
-import {CollectionSaveButton} from './collection-save';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {ArrowUpRight,Bell,Check,Clock3,Copy,Download,FileText,FolderPlus,History,Link2,ListTodo,NotebookPen,RefreshCw,RotateCcw,StickyNote,Target,TriangleAlert} from 'lucide-react';
+import {TicketLink,TicketList,TicketTear} from './wallet-ticket';
+import {TicketFound,TicketSums} from './wallet-ticket-parts';
+import {TicketForm,dayField,noteField,type TicketRows} from './wallet-ticket-form';
+import {CollectionTicket} from './wallet-shared-panels';
+import {useMoneyText} from './wallet-amount';
+import {downloadText} from './everyday-shared';
+import {CollectionSaveButton,useCollectionCount} from './collection-save';
 import {useLife} from './life-workspace';
 import {useBudgetCommands} from './use-wallet-budget';
 import {walletDate} from './wallet-budget-ui';
 import {dueMark} from '../lib/wallet-due';
+import {dayName} from '../lib/wallet-widget';
 import {linePicture} from '../lib/wallet-picture';
 import {localDay,validDay} from '../lib/task-board';
 import {money,uid,type MoneyLine} from '../lib/everyday';
@@ -26,16 +32,19 @@ export function WalletRefundDialog({expense,onClose,notify}:{expense:MoneyLine;o
  const [amount,setAmount]=useState<number|null>(null),[date,setDate]=useState(localDay()),[note,setNote]=useState(''),[expected,setExpected]=useState<number|null>(parent?readAmount(parent.amount):null);
  const available=original?Math.max(0,(readAmount(original.amount)??0)-refundedAmount(finance,original.id)):0;
  const past=original?refundEntries(finance,original.id):[];
- return <WalletPanel title="Ghi khoản được hoàn" note={`Cho ${original?.title||expense.title}. Chỉ ghi khi tiền đã về.`} picture={linePicture({title:original?.title||expense.title,income:false})} tone="mint" onClose={onClose} error={error} footer={<PanelActions save="Đã nhận tiền hoàn" disabled={!amount||!original||amount>available} onSave={()=>run('refund',{expenseId:expense.id,amountVnd:amount,day:date,note,...(editableParent?{expectedVnd:expected}:{})},()=>{notify('Đã ghi khoản hoàn. Đối chiếu lại tiền hiện có.');onClose();})}/>}>
-  <PanelMoney big income label="Số tiền thực nhận lại" value={amount} max={available} onChange={setAmount}/>
-  <PanelPick hide label="Điền nhanh" value={amount} onChange={setAmount} options={available>0?[{id:available,label:`Hoàn đủ, ${money(available)}`}]:[]}/>
-  <PanelDay label="Ngày nhận lại" side="past" max={localDay()} value={date} today={localDay()} onChange={setDate}/>
-  {editableParent&&<PanelMoney label="Tổng phải trả của khoản gốc sau hoàn" value={expected} onChange={setExpected} hint="Vẫn phải trả đủ thì giữ số cũ. Đã huỷ hoặc giảm tiền thì sửa tổng mới."/>}
-  {parent&&!editableParent&&<PanelNote tone="warn">Khoản gốc thuộc kỳ đã chốt. Lần hoàn vẫn gắn với khoản chi gốc; khoản chuyển tiếp được đánh dấu cần đối chiếu. Mở khoản đó trong kỳ đang dùng, xác nhận lại tổng phải trả trước khi ghi trả tiếp.</PanelNote>}
-  <PanelText label="Lý do" optional rows={2} value={note} max={200} placeholder="Huỷ đơn, trả hàng, trả thừa…" onChange={setNote}/>
-  {past.length>0&&<PanelGroup label="Các lần đã hoàn"><PanelList rows={past.map((row:MoneyLine)=>({key:row.id,title:money(Number(row.amount)),note:walletDate(row.day)+(row.note?', '+row.note:''),action:'Gỡ',onAction:()=>{run('remove-refund',{lineId:row.id},()=>notify('Đã gỡ lần hoàn. Kiểm tra lại tổng phải trả và đối chiếu tiền hiện có.'));}}))}/></PanelGroup>}
-  <PanelNote>Tiền hoàn trừ vào khoản đã chi, không thành lương mới và không tự đổi tiền hiện có.</PanelNote>
- </WalletPanel>;
+ const title=original?.title||expense.title,today=localDay(),[text,setText]=useMoneyText(amount,setAmount),[whole,setWhole]=useMoneyText(expected,setExpected),kept=Math.max(0,available-(amount||0));
+ return <TicketForm title="Ghi khoản được hoàn" tag="Tiền được hoàn" Icon={RotateCcw} tone="green" picture={linePicture({title,income:false})} onClose={onClose} error={error}
+  lead={`Hoàn lại từ ${title}`} amount={{label:'Số tiền thực nhận lại',value:text,digits:11,max:available,onChange:setText}} sub={amount?`Khoản này còn đã chi ${money(kept)}`:`Hoàn được tới ${money(available)}`}
+  before={available>0?<TicketSums value={text} onPick={setText} items={[{label:'Hoàn đủ',sum:available},...(available>=2000?[{label:'Một nửa',sum:Math.ceil(available/2000)*1000}]:[])]}/>:undefined}
+  rows={[
+   dayField('Ngày nhận lại',date,next=>setDate(next||today),today,{side:'past',max:today}),
+   editableParent&&{kind:'money',name:'whole',tone:'yellow',Icon:Target,label:'Tổng phải trả sau hoàn',value:whole,digits:11,placeholder:'chưa biết',onChange:setWhole},
+   noteField(note,setNote,'huỷ đơn, trả hàng…',{label:'Lý do'}),
+   past.length>0&&{kind:'page',name:'past',tone:'violet',Icon:History,label:'Các lần đã hoàn',value:`${past.length} lần`,body:<TicketFound label="Các lần đã hoàn" items={past.map((row:MoneyLine)=>({key:row.id,title:money(Number(row.amount)),detail:walletDate(row.day)+(row.note?', '+row.note:''),acts:[{label:'Gỡ',aria:`Gỡ lần hoàn ${money(Number(row.amount))}`,onClick:()=>{run('remove-refund',{lineId:row.id},()=>notify('Đã gỡ lần hoàn. Kiểm tra lại tổng phải trả và đối chiếu tiền hiện có.'));}}]}))}/>},
+  ]}
+  notes={[!!parent&&!editableParent&&{warn:'Khoản gốc thuộc kỳ đã chốt. Khoản chuyển tiếp được đánh dấu cần đối chiếu: mở khoản đó trong kỳ đang dùng, xác nhận lại tổng phải trả trước khi ghi trả tiếp.'},editableParent&&'Vẫn phải trả đủ thì giữ số cũ ở “Tổng phải trả sau hoàn”. Đã huỷ hoặc giảm tiền thì sửa tổng mới.','Tiền hoàn trừ vào khoản đã chi, không thành lương mới và không tự đổi tiền hiện có.']}
+  checks={[{bad:!original,text:'Khoản gốc không còn trong Ví.'},{bad:available<=0,text:'Khoản này đã được hoàn đủ.'},{bad:!amount,text:'Nhập số tiền thực nhận lại.',at:'amount'},{bad:(amount||0)>available,text:`Chỉ hoàn được tới ${money(available)}.`,at:'amount'}]}
+  save="Đã nhận tiền hoàn" onSave={()=>run('refund',{expenseId:expense.id,amountVnd:amount,day:date,note,...(editableParent?{expectedVnd:expected}:{})},()=>{notify('Đã ghi khoản hoàn. Đối chiếu lại tiền hiện có.');onClose();})}/>;
 }
 
 export function WalletSourceReview({line,catalog,unavailable,onOpen,onUpdate}:{line:MoneyLine;catalog:any[];unavailable:string[];onOpen?:WalletOpenSource;onUpdate:(candidate:any)=>void}){
@@ -54,7 +63,7 @@ export function WalletLinkedWorkDialog({cycle,line,onClose,onTask,tasks=[],notif
  const draft=drafts[mode],patch=(value:Partial<typeof draft>)=>setDrafts(current=>({...current,[mode]:{...current[mode],...value}}));
  const currentStamp=mode==='task'?walletTaskStamp(existingTask):reminderStamp,changed=currentStamp!==baseline[mode];
  const currentTitle=mode==='task'?existingTask?.text:existing?.title,currentDay=mode==='task'?existingTask?.dueOn:existing?.day;
- const today=localDay(),mark=dueMark(draft.day||today,today);
+ const today=localDay(),task=mode==='task',when=draft.day?`${dayName(draft.day)}${task?'':` lúc ${draft.time}`}, ${dueMark(draft.day,today).label}`:'Chưa chọn ngày';
  const save=()=>{
   if(!draft.title.trim()||!validDay(draft.day)||mode==='reminder'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)){setError('Kiểm tra tên, ngày và giờ muốn nhớ.');return;}
   if(changed){setError('Nội dung liên kết đã thay đổi. So sánh hai bản trước khi chọn tiếp tục.');return;}
@@ -69,31 +78,61 @@ export function WalletLinkedWorkDialog({cycle,line,onClose,onTask,tasks=[],notif
   if(life.set('diary',{...life.values.diary,reminders,updatedAt:Date.now()})){notify(existing?'Đã cập nhật mốc liên kết trong Lịch.':'Đã lưu mốc có liên kết trong Lịch.');onClose();}
   else setError('Chưa lưu được mốc. Phần đang nhập vẫn được giữ.');
  };
- return <WalletPanel title="Nhớ đúng khoản" note={`${line?line.title:cycle.title}. Mở mốc là trở lại đúng chỗ này.`} picture="due" ticket={{lines:mark.ticket,tone:mark.tone}} tone="violet" onClose={onClose} footer={<>{error&&<div className="wp-error" role="alert"><span>{error}{mode==='reminder'&&!life.conflicts.diary&&<button type="button" onClick={()=>{if(life.reload('diary'))setError('Đã mở bản Lịch đang lưu. Kiểm tra lại hai bản trước khi xác nhận.');}}>Xem bản Lịch đang lưu</button>}</span></div>}<PanelActions save={mode==='task'?(existingTask?'Cập nhật việc':'Giữ vào Việc'):existing?'Cập nhật mốc':'Lưu mốc vào Lịch'} onSave={save}/></>}>
-  <PanelPick hide look="segment" label="Nơi giữ việc đối chiếu" value={mode} onChange={next=>{if(next==='task'&&!onTask)return;setMode(next);setError('');}} options={[{id:'reminder',label:'Lịch',icon:<CalendarDays size={18} aria-hidden="true"/>},...(onTask?[{id:'task' as const,label:'Việc cần làm',icon:<ListTodo size={18} aria-hidden="true"/>}]:[])] as {id:'task'|'reminder';label:string;icon:React.ReactNode}[]}/>
-  {changed&&<div className="wp-note" data-tone="warn"><div><b>Bản đang lưu đã thay đổi</b><p>Đang lưu: {currentTitle||'Liên kết chưa có hoặc đã kết thúc'}{currentDay?', '+walletDate(currentDay):''}</p><p>Đang nhập: {draft.title}, {walletDate(draft.day)}</p><div className="wp-chips"><button type="button" onClick={()=>{patch({title:currentTitle||fallbackTitle,day:currentDay||fallbackDay,...(mode==='reminder'?{time:existing?.time||'18:00'}:{})});setBaseline(v=>({...v,[mode]:currentStamp}));setError('');}}>Dùng bản đang lưu</button><button type="button" onClick={()=>{setBaseline(v=>({...v,[mode]:currentStamp}));setError('Đã giữ phần đang nhập. Nhấn nút lưu để xác nhận.');}}>Giữ phần đang nhập</button></div></div></div>}
-  <PanelText label="Điều muốn nhớ" rows={2} value={draft.title} max={150} onChange={title=>patch({title:title.replace(/\n/g,' ')})}/>
-  <PanelDay label="Ngày nhắc" value={draft.day} today={localDay()} onChange={day=>patch({day})}/>
-  {mode==='reminder'&&<div className="wp-group"><PanelText label="Giờ" type="time" value={draft.time} onChange={time=>patch({time})}/><PanelPick hide label="Giờ hay chọn" value={draft.time} onChange={time=>patch({time})} options={[{id:'08:00',label:'Sáng 8:00'},{id:'12:00',label:'Trưa 12:00'},{id:'18:00',label:'Chiều 18:00'},{id:'21:00',label:'Tối 21:00'}]}/></div>}
-  <PanelNote>{mode==='task'&&existingTask&&!changed?`Đang chỉnh việc đã liên kết: ${existingTask.text}. Ghi chú và trạng thái hiện có vẫn giữ.`:'Mốc hiện khi mở ứng dụng. Muốn chuông trên máy, xuất tệp .ics ở Lịch rồi thêm vào ứng dụng lịch.'}</PanelNote>
- </WalletPanel>;
+ const useSaved=()=>{patch({title:currentTitle||fallbackTitle,day:currentDay||fallbackDay,...(task?{}:{time:existing?.time||'18:00'})});setBaseline(v=>({...v,[mode]:currentStamp}));setError('');},keepTyped=()=>{setBaseline(v=>({...v,[mode]:currentStamp}));setError('Đã giữ phần đang nhập. Nhấn nút lưu để xác nhận.');};
+ return <TicketForm title="Nhớ đúng khoản" tag={task?'Việc cần làm':'Nhắc trong Lịch'} Icon={task?ListTodo:Bell} tone="yellow" className="wt-ask" picture="due" view={mode} onClose={onClose} error={error}
+  swap={onTask?{label:task?'chạm để đổi sang nhắc trong Lịch':'chạm để đổi sang việc cần làm',onSwap:()=>{setMode(task?'reminder':'task');setError('');}}:undefined}
+  big={task?'Giữ thành việc?':'Nhắc vào lúc nào?'} sub={when}
+  rows={[
+   changed&&{kind:'page',name:'conflict',tone:'late',Icon:TriangleAlert,label:'Bản đang lưu đã đổi',bad:true,value:'So hai bản',body:<div className="wt-compare"><div><section><h5>Bản đang lưu</h5><p>{currentTitle||'Liên kết chưa có hoặc đã kết thúc'}</p>{currentDay&&<p>{walletDate(currentDay)}</p>}</section><section><h5>Phần đang nhập</h5><p>{draft.title}</p><p>{walletDate(draft.day)}</p></section></div><button type="button" className="wt-press" onClick={useSaved}>Dùng bản đang lưu</button><button type="button" className="wt-press" onClick={keepTyped}>Giữ phần đang nhập</button></div>},
+   {kind:'text',name:'title',tone:'yellow',Icon:NotebookPen,label:'Điều muốn nhớ',value:draft.title,max:150,placeholder:'việc cần nhớ…',onChange:title=>patch({title})},
+   dayField(task?'Hạn làm':'Ngày nhắc',draft.day,day=>patch({day}),today,{fold:true}),
+   !task&&{kind:'time',name:'time',tone:'violet',Icon:Clock3,label:'Giờ nhắc',value:draft.time,ideas:[{id:'08:00',label:'8:00'},{id:'12:00',label:'12:00'},{id:'18:00',label:'18:00'},{id:'21:00',label:'21:00'}],onChange:time=>patch({time})},
+   {kind:'fact',name:'about',tone:'mint',Icon:Link2,label:'Mở lại đúng chỗ',value:line?line.title:cycle.title},
+  ]}
+  after={error&&!task&&!life.conflicts.diary?<TicketList rows={1}><TicketLink tone="sky" Icon={RefreshCw} label="Xem bản Lịch đang lưu" onOpen={()=>{if(life.reload('diary'))setError('Đã mở bản Lịch đang lưu. Kiểm tra lại hai bản trước khi xác nhận.');}}/></TicketList>:undefined}
+  notes={[task&&existingTask&&!changed?`Đang chỉnh việc đã liên kết: ${existingTask.text}. Ghi chú và trạng thái hiện có vẫn giữ.`:task?'Việc nằm ở mục Việc, chạm vào là mở lại khoản này trong Ví.':'Mốc hiện khi mở ứng dụng. Muốn chuông trên máy, xuất tệp .ics ở Lịch rồi thêm vào ứng dụng lịch.']}
+  checks={[{bad:!draft.title.trim(),text:'Ghi điều muốn nhớ.',at:'title'},{bad:!validDay(draft.day),text:'Chọn ngày muốn nhớ.',at:'day'},{bad:changed,text:'Nội dung liên kết đã thay đổi. So hai bản trước khi lưu.',at:'conflict'}]}
+  save={task?(existingTask?'Cập nhật việc':'Giữ vào Việc'):existing?'Cập nhật mốc':'Lưu mốc vào Lịch'} onSave={save}/>;
 }
 
-export function WalletPeriodFiles({cycle,notify,onDocument}:{cycle:BudgetCycle;notify:(text:string)=>void;onDocument:(id:string)=>void}){
- const {finance,error,run}=useBudgetCommands(),saved=finance.budget?.notes?.find(n=>n.cycleId===cycle.id),[review,setReview]=useState(saved?.text||''),[busy,setBusy]=useState(false),[localError,setLocalError]=useState(''),baseline=useRef(saved?.text||''),mounted=useRef(false);
+type PeriodFiles={cycle:BudgetCycle;notify:(text:string)=>void;onDocument:(id:string)=>void};
+/** Ghi chú tổng kết và bản PDF của một kỳ; dùng cho phần nằm trong trang Kỳ này lẫn các dòng trong bảng tấm vé. `cycle` null khi chưa mở kỳ nào. */
+function usePeriodFiles(cycle:BudgetCycle|null,notify:(text:string)=>void){
+ const {finance,error,run}=useBudgetCommands(),saved=cycle?finance.budget?.notes?.find(n=>n.cycleId===cycle.id):undefined,[seen,setSeen]=useState(cycle?.id),[review,setReview]=useState(saved?.text||''),[busy,setBusy]=useState(false),[localError,setLocalError]=useState(''),[baseline,setBaseline]=useState(saved?.text||''),mounted=useRef(false);
+ if(seen!==cycle?.id){setSeen(cycle?.id);setReview(saved?.text||'');setBaseline(saved?.text||'');setLocalError('');}
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
- const saveReview=()=>{if((saved?.text||'')!==baseline.current){setLocalError('Ghi chú đã được sửa ở nơi khác. So sánh hai bản bên dưới trước khi chọn bản muốn giữ.');return;}run('review',{cycleId:cycle.id,text:review},()=>{baseline.current=review;setLocalError('');notify('Đã lưu ghi chú tổng kết riêng.');});};
- const create=async()=>{if(busy)return;setBusy(true);setLocalError('');try{const text=budgetText(finance,cycle)+(saved?.text?'\n\nNHÌN LẠI KỲ\n'+saved.text:''),title='Kế hoạch · '+cycle.title;const {createWalletPdf}=await import('../lib/wallet-pdf.mjs');await createWalletPdf(title,text);if(!mounted.current)return;run('document',{cycleId:cycle.id,title,text},()=>{notify('Đã tạo bản tài liệu PDF riêng. Mở tài liệu mới để tải hoặc giữ vào thư mục Tệp.');},finance.budget?.revision||0);}catch(cause){if(mounted.current)setLocalError(cause instanceof Error?cause.message:'Chưa tạo được tài liệu. Giữ bản đang mở và thử lại.');}finally{if(mounted.current)setBusy(false);}};
- return <section className="wb-period-files" aria-label="Tổng kết và tài liệu kỳ"><h4><StickyNote size={18}/>Một điều muốn nhớ cho kỳ sau</h4><label className="wb-field">Ghi chú tổng kết<textarea rows={3} maxLength={1500} value={review} onChange={e=>setReview(e.target.value)} placeholder="Điều muốn giữ, khoản cần chỉnh, việc muốn làm khác…"/></label><div className="wb-actions"><button type="button" className="life-secondary" disabled={!review.trim()} onClick={saveReview}><Check size={17}/>Lưu ghi chú</button>{saved&&<CollectionSaveButton source={{kind:'record',refId:'wallet-review',runId:saved.id,title:saved.title}}/>}</div>{(saved?.text||'')!==baseline.current&&<div className="wb-message"><p>Bản đang lưu: {saved?.text||'Chưa có ghi chú'}</p><p>Bản đang nhập: {review||'Chưa có nội dung'}</p><div className="wb-actions"><button type="button" className="life-secondary" onClick={()=>{setReview(saved?.text||'');baseline.current=saved?.text||'';setLocalError('');}}>Dùng bản đang lưu</button><button type="button" className="life-secondary" onClick={()=>{baseline.current=saved?.text||'';setLocalError('Đã chọn bản đang nhập. Nhấn Lưu ghi chú để xác nhận.');}}>Giữ bản đang nhập</button></div></div>}{saved&&review!==saved.text&&<small>Phần vừa sửa chưa lưu; tài liệu dùng ghi chú đã lưu.</small>}<h4><FileText size={18}/>Bản tài liệu của kỳ</h4><button type="button" className="life-secondary full" disabled={busy} onClick={create}><FileText size={18}/>{busy?'Đang tạo tài liệu…':'Tạo bản PDF để giữ riêng'}</button>{finance.budget?.documents?.filter(d=>d.cycleId===cycle.id).map(d=><button className="wb-line" type="button" key={d.id} onClick={()=>onDocument(d.id)}><FileText size={19}/><span><strong>{d.title}</strong><small>PDF · bản chụp tại lúc tạo</small></span><ArrowUpRight size={17}/></button>)}{(error||localError)&&<p className="wb-message" role="alert">{error||localError}</p>}</section>;
+ const changed=(saved?.text||'')!==baseline;
+ const saveReview=()=>{if(!cycle)return;if(changed){setLocalError('Ghi chú đã được sửa ở nơi khác. So sánh hai bản bên dưới trước khi chọn bản muốn giữ.');return;}run('review',{cycleId:cycle.id,text:review},()=>{setBaseline(review);setLocalError('');notify('Đã lưu ghi chú tổng kết riêng.');});};
+ const takeSaved=()=>{setReview(saved?.text||'');setBaseline(saved?.text||'');setLocalError('');},keepTyped=()=>{setBaseline(saved?.text||'');setLocalError('Đã chọn bản đang nhập. Nhấn Lưu ghi chú để xác nhận.');};
+ const create=async()=>{if(busy||!cycle)return;setBusy(true);setLocalError('');try{const text=budgetText(finance,cycle)+(saved?.text?'\n\nNHÌN LẠI KỲ\n'+saved.text:''),title='Kế hoạch · '+cycle.title;const {createWalletPdf}=await import('../lib/wallet-pdf.mjs');await createWalletPdf(title,text);if(!mounted.current)return;run('document',{cycleId:cycle.id,title,text},()=>{notify('Đã tạo bản tài liệu PDF riêng. Mở tài liệu mới để tải hoặc giữ vào thư mục Tệp.');},finance.budget?.revision||0);}catch(cause){if(mounted.current)setLocalError(cause instanceof Error?cause.message:'Chưa tạo được tài liệu. Giữ bản đang mở và thử lại.');}finally{if(mounted.current)setBusy(false);}};
+ return {saved,review,setReview,saveReview,changed,takeSaved,keepTyped,busy,create,documents:finance.budget?.documents?.filter(d=>d.cycleId===cycle?.id)||[],error:error||localError,text:cycle?budgetText(finance,cycle):''};
+}
+export function WalletPeriodFiles({cycle,notify,onDocument}:PeriodFiles){
+ const {saved,review,setReview,saveReview,changed,takeSaved,keepTyped,busy,create,documents,error}=usePeriodFiles(cycle,notify);
+ return <section className="wb-period-files" aria-label="Tổng kết và tài liệu kỳ"><h4><StickyNote size={18}/>Một điều muốn nhớ cho kỳ sau</h4><label className="wb-field">Ghi chú tổng kết<textarea rows={3} maxLength={1500} value={review} onChange={e=>setReview(e.target.value)} placeholder="Điều muốn giữ, khoản cần chỉnh, việc muốn làm khác…"/></label><div className="wb-actions"><button type="button" className="life-secondary" disabled={!review.trim()} onClick={saveReview}><Check size={17}/>Lưu ghi chú</button>{saved&&<CollectionSaveButton Panel={CollectionTicket} source={{kind:'record',refId:'wallet-review',runId:saved.id,title:saved.title}}/>}</div>{changed&&<div className="wb-message"><p>Bản đang lưu: {saved?.text||'Chưa có ghi chú'}</p><p>Bản đang nhập: {review||'Chưa có nội dung'}</p><div className="wb-actions"><button type="button" className="life-secondary" onClick={takeSaved}>Dùng bản đang lưu</button><button type="button" className="life-secondary" onClick={keepTyped}>Giữ bản đang nhập</button></div></div>}{saved&&review!==saved.text&&<small>Phần vừa sửa chưa lưu; tài liệu dùng ghi chú đã lưu.</small>}<h4><FileText size={18}/>Bản tài liệu của kỳ</h4><button type="button" className="life-secondary full" disabled={busy} onClick={create}><FileText size={18}/>{busy?'Đang tạo tài liệu…':'Tạo bản PDF để giữ riêng'}</button>{documents.map(d=><button className="wb-line" type="button" key={d.id} onClick={()=>onDocument(d.id)}><FileText size={19}/><span><strong>{d.title}</strong><small>PDF · bản chụp tại lúc tạo</small></span><ArrowUpRight size={17}/></button>)}{error&&<p className="wb-message" role="alert">{error}</p>}</section>;
+}
+/** Ba dòng dẫn tới phần giữ lại của một kỳ, đặt trong bảng Các kỳ đã lưu và Kết thúc kỳ. */
+export function PeriodRows({cycle,notify,onDocument,children}:{cycle:BudgetCycle|null;notify:PeriodFiles['notify'];onDocument:PeriodFiles['onDocument'];children:(rows:TicketRows)=>ReactNode}){
+ const {saved,review,setReview,saveReview,changed,takeSaved,keepTyped,busy,create,documents,error,text}=usePeriodFiles(cycle,notify),[keeping,setKeeping]=useState(false),source={kind:'record' as const,refId:'wallet-cycle',runId:cycle?.id||'',title:cycle?.title||''},{count}=useCollectionCount(source);
+ const copy=()=>void navigator.clipboard?.writeText(text).then(()=>notify('Đã chép bản tổng kết.'),()=>notify('Chưa chép được. Giữ ngón tay lên chữ để chọn.')),download=()=>{try{downloadText(`toi-tu-lap-ky-${cycle?.id}.txt`,text);notify('Đã yêu cầu tải tệp .txt. Kiểm tra mục Tải xuống của trình duyệt.');}catch{notify('Chưa tạo được tệp. Dùng Chép thay thế.');}};
+ const rows:TicketRows=!cycle?[]:[
+  {kind:'link',name:'keep',tone:'yellow',Icon:FolderPlus,label:'Giữ vào bộ sưu tập',value:count?`${count} bộ`:undefined,onOpen:()=>setKeeping(true)},
+  {kind:'page',name:'review',tone:'violet',Icon:StickyNote,label:'Điều muốn nhớ',value:saved?.text?'Đã ghi':undefined,tall:270,body:<div className="wt-lines"><textarea className="wt-area" rows={6} maxLength={1500} value={review} aria-label="Ghi chú tổng kết của kỳ" placeholder="Điều muốn giữ, khoản cần chỉnh, việc muốn làm khác…" onChange={e=>setReview(e.target.value)}/>
+   {changed&&<div className="wt-compare"><p>Bản đang lưu: {saved?.text||'Chưa có ghi chú'}</p><button type="button" className="wt-press" onClick={takeSaved}>Dùng bản đang lưu</button><button type="button" className="wt-press" onClick={keepTyped}>Giữ bản đang nhập</button></div>}<button type="button" className="wt-press" disabled={!review.trim()} onClick={saveReview}><Check size={17} aria-hidden="true"/>Lưu ghi chú</button>{error&&<p className="wt-note" data-warn="" role="alert">{error}</p>}</div>},
+  {kind:'page',name:'text',tone:'sky',Icon:FileText,label:'Bản chép, tải, PDF',value:documents.length?`${documents.length} bản PDF`:undefined,tall:300+documents.length*62,body:<div className="wt-lines">
+   {documents.length>0&&<TicketFound label="Bản PDF của kỳ" end={<ArrowUpRight size={17} aria-hidden="true"/>} items={documents.map(d=>({key:d.id,picture:'files' as const,title:d.title,detail:'PDF, bản chụp tại lúc tạo',onClick:()=>onDocument(d.id)}))}/>}
+   <pre className="wt-paper">{text}</pre><div className="wt-presses" data-three=""><button type="button" className="wt-press" onClick={copy}><Copy size={16} aria-hidden="true"/>Chép</button><button type="button" className="wt-press" onClick={download}><Download size={16} aria-hidden="true"/>Tải .txt</button><button type="button" className="wt-press" disabled={busy} aria-label="Tạo bản PDF để giữ riêng" onClick={()=>void create()}><FileText size={16} aria-hidden="true"/>{busy?'Đang tạo…':'Tạo PDF'}</button></div>{error&&<p className="wt-note" data-warn="" role="alert">{error}</p>}</div>},
+ ];
+ return <>{children(rows)}{keeping&&cycle&&<CollectionTicket source={source} onClose={()=>setKeeping(false)}/>}</>;
 }
 
 export function WalletDocumentDialog({document,onClose}:{document:WalletDocument;onClose:()=>void}){
- const [url,setUrl]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),ref=useRef(''),mounted=useRef(false);
+ const [url,setUrl]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[keeping,setKeeping]=useState(false),ref=useRef(''),mounted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;const pendingUrl=ref.current;if(pendingUrl)window.setTimeout(()=>URL.revokeObjectURL(pendingUrl),60000);};},[]);
  const prepare=async()=>{setBusy(true);setError('');try{const {createWalletPdf,walletPdfUrl}=await import('../lib/wallet-pdf.mjs');const bytes=await createWalletPdf(document.title,document.text);if(!mounted.current)return;if(ref.current)URL.revokeObjectURL(ref.current);ref.current=walletPdfUrl(bytes);setUrl(ref.current);}catch(cause){if(mounted.current)setError(cause instanceof Error?cause.message:'Chưa chuẩn bị được PDF. Bản tài liệu vẫn được giữ.');}finally{if(mounted.current)setBusy(false);}};
- return <WalletPanel title="Tài liệu kế hoạch PDF" note={`${document.title}. Bản chụp lúc tạo.`} picture="files" tone="sky" onClose={onClose} error={error} footer={<div className="wp-actions"><CollectionSaveButton source={{kind:'record',refId:'wallet-document',runId:document.id,title:document.title}}/>{url?<a className="life-primary" href={url} download={'toi-tu-lap-ke-hoach-'+document.id+'.pdf'}><Download size={18}/>Tải PDF</a>:<button type="button" className="life-primary" disabled={busy} onClick={prepare}><Download size={18}/>{busy?'Đang chuẩn bị…':'Chuẩn bị PDF'}</button>}</div>}>
-  <pre className="wp-paper">{document.text}</pre>
-  {url&&<a className="wp-link" href={url} target="_blank" rel="noopener noreferrer"><ArrowUpRight size={18}/>Mở PDF để xem</a>}
-  <PanelNote>Giữ riêng trong Ví, chỉ lưu được vào thư mục Tệp. Thẻ kế hoạch trực tiếp vẫn ở thư mục Thẻ.</PanelNote>
- </WalletPanel>;
+ return <><TicketForm title="Tài liệu kế hoạch PDF" tag="Tài liệu PDF" Icon={FileText} tone="lilac" className="wt-guide" picture="files" onClose={onClose} error={error} big={document.title.replace(' · ',': ')} sub="Bản chụp lúc tạo" long
+  before={<><pre className="wt-paper">{document.text}</pre>{url&&<div className="wt-list"><a className="wt-row wt-link" href={url} target="_blank" rel="noopener noreferrer"><i className="wt-ic" data-tone="sky" aria-hidden="true"><ArrowUpRight size={18} strokeWidth={2.3}/></i><span>Mở PDF để xem</span></a></div>}</>}
+  notes={['Giữ riêng trong Ví, chỉ lưu được vào thư mục Tệp. Thẻ kế hoạch trực tiếp vẫn ở thư mục Thẻ.']}
+  tear={<TicketTear save={url?'Tải PDF':busy?'Đang chuẩn bị…':'Chuẩn bị PDF'} Icon={Download} link={url?{href:url,download:'toi-tu-lap-ke-hoach-'+document.id+'.pdf'}:undefined} onSave={()=>{if(!busy)void prepare();}} side={{label:'Bộ sưu tập',Icon:FolderPlus,aria:'Giữ tài liệu vào bộ sưu tập',onClick:()=>setKeeping(true)}}/>}/>
+  {keeping&&<CollectionTicket source={{kind:'record',refId:'wallet-document',runId:document.id,title:document.title}} onClose={()=>setKeeping(false)}/>}</>;
 }

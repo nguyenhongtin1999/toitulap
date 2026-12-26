@@ -16,7 +16,7 @@ export const PICTURES = {
   health: at('/fix-art/suckhoe-v4.webp', 256, 256, [10, 6, 245, 250]), papers: at('/fix-art/giayto-v4.webp', 256, 256, [7, 8, 249, 249]), bill: at('/fix-art/t-shared-bill.webp', 256, 256, [6, 19, 249, 236]),
   due: at('/fix-art/viec-v4.webp', 256, 256, [6, 18, 250, 237]), shift: at('/fix-art/t-alarm.webp', 256, 256, [7, 29, 249, 227]), desk: at('/fix-art/t-work-desk.webp', 256, 256, [7, 13, 249, 243]), friends: at('/fix-art/t-friends.webp', 256, 256, [7, 29, 249, 227]), family: at('/fix-art/t-family.webp', 256, 256, [12, 7, 243, 249]),
   goals: at('/fix-art/t-goals.webp', 256, 256, [7, 10, 248, 245]), notes: at('/fix-art/t-notepad.webp', 256, 256, [7, 8, 249, 248]), boxes: at('/fix-art/t-moving-box.webp', 256, 256, [7, 30, 249, 225]), map: at('/transport-art/trip-v2.webp', 360, 287, [0, 0, 360, 286]), files: at('/fix-art/t-documents.webp', 256, 256, [10, 7, 246, 249]),
-  pay: at('/explore-topics/money.webp', 320, 320, [31, 27, 296, 285]), wallet: at('/fix-art/tien-v4.webp', 256, 256, [8, 6, 247, 250]),
+  card: at('/wallet-cards/pay-card-v1.webp', 250, 230), pay: at('/explore-topics/money.webp', 320, 320, [31, 27, 296, 285]), wallet: at('/fix-art/tien-v4.webp', 256, 256, [8, 6, 247, 250]),
 } as const;
 export type PictureId = keyof typeof PICTURES;
 

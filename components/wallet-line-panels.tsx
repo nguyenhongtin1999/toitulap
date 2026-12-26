@@ -1,11 +1,12 @@
 'use client';
-// Ví · Ba bảng nhập của bảng tiền: số dư đang có và kỳ tính; một khoản sắp chi, sắp thu hoặc cần dành; một món trong hóa đơn chung hay buổi đi chơi.
+// Ví · Hai bảng nhập của bảng tiền: số dư đang có và kỳ tính (mẫu 268); một khoản sắp chi, sắp thu hoặc cần dành (mẫu 260).
 // Chỉ gom phần người dùng nhập rồi trả về cho finance-workspace.tsx lưu; không tự đổi số dư, không tự điền số tiền.
 import { useId, useState } from 'react';
-import { CalendarClock, CalendarDays, CheckCheck, CircleCheck, CircleX, NotebookPen, PiggyBank, ReceiptText, Repeat as RepeatIcon, RotateCcw, Trash2, Wallet } from 'lucide-react';
-import { PanelActions, PanelAmount, PanelDay, PanelFacts, PanelGroup, PanelIdeas, PanelNote, PanelSwitch, PanelText, WalletPanel } from './wallet-panel';
+import { CalendarClock, CalendarDays, CheckCheck, CircleCheck, CircleX, NotebookPen, PiggyBank, ReceiptText, Repeat as RepeatIcon, RotateCcw, Trash2, Wallet, WalletCards } from 'lucide-react';
 import { RowInput, TicketAdds, TicketAmount, TicketArt, TicketCalendar, TicketChips, TicketDays, TicketFold, TicketLink, TicketList, TicketRow, TicketSwitch, TicketTear, TicketText, TicketWords, WalletTicket, dropKeyboard, type TicketSay } from './wallet-ticket';
-import { money, type CostLine, type MoneyLine } from '../lib/everyday';
+import { TicketPair } from './wallet-ticket-parts';
+import { TicketForm } from './wallet-ticket-form';
+import { money, type MoneyLine } from '../lib/everyday';
 import { readAmount } from '../lib/everyday-math.mjs';
 import type { RepeatEvery } from '../lib/commitments';
 import { vnd } from '../lib/ledger';
@@ -21,17 +22,20 @@ export const BALANCE_MAX_VND = 200_000_000;
 export type BalanceDraft = { balance: string; end: string; excludesFund: boolean };
 /** `cycle`: đang dùng kế hoạch theo kỳ thì chỉ đối chiếu số tiền, ngày cuối kỳ nằm trong kế hoạch. */
 export function BalancePanel({ balance, end, reserved, cycle, today, error, onSave, onClose }: { balance: string; end: string; reserved: number; cycle: boolean; today: string; error?: string; onSave: (draft: BalanceDraft) => boolean; onClose: () => void }) {
-  const [draft, setDraft] = useState<BalanceDraft>({ balance, end, excludesFund: false }), settled = settleAmount(draft.balance), value = readAmount(settled), before = readAmount(balance), gap = value !== null && before !== null ? value - before : 0, over = value !== null && value > BALANCE_MAX_VND;
-  const week = weekEnd(today), month = monthEnd(today), cells = [...(week < month ? [{ day: week, top: 'Hết tuần', text: dayMonth(week) }] : []), { day: month, top: 'Cuối tháng', text: dayMonth(month) }, ...(week < month ? [] : [{ day: monthEnd(month, 1), top: 'Hết tháng sau', text: dayMonth(monthEnd(month, 1)) }])];
-  return <WalletPanel title={cycle ? 'Đối chiếu tiền hiện có' : 'Số tiền & kỳ tính'} note="Số tiền bạn đang có thật lúc này." picture="wallet" tone="sky" initialFocus={balance ? 'panel' : 'field'} onClose={onClose} error={error}
-    footer={<PanelActions save="Lưu số tiền" disabled={over || (draft.balance !== '' && value === null) || (cycle && (!draft.excludesFund || value === null))} onSave={() => { if (!over && onSave({ ...draft, balance: settled })) onClose(); }} />}>
-    <PanelAmount big label="Số dư hiện tại" value={draft.balance} max={BALANCE_MAX_VND} digits={9} steps={[100_000, 500_000, 1_000_000, 5_000_000]} onChange={next => setDraft({ ...draft, balance: next })}
-      hint={gap ? `${gap > 0 ? 'Nhiều hơn' : 'Ít hơn'} số đang ghi ${money(Math.abs(gap))}.` : `Nhập được tới ${money(BALANCE_MAX_VND)}.`} />
-    {!cycle && <PanelDay label="Tính đến ngày" optional value={draft.end} onChange={day => setDraft({ ...draft, end: day })} today={today} cells={cells} empty="Tính mọi khoản đã ghi" />}
-    {value !== null && !over && <PanelFacts rows={[{ label: 'Cần dành riêng', value: money(reserved) }, value < reserved ? { label: 'Còn thiếu', value: money(reserved - value), tone: 'bad' } : { label: 'Còn chưa phân', value: money(value - reserved), tone: 'good' }]} />}
-    <ul className="wp-split"><li><CircleCheck size={17} aria-hidden="true" /><span><b>Tính cả</b> tiền mặt, tài khoản, ví điện tử.</span></li><li data-off=""><CircleX size={17} aria-hidden="true" /><span><b>Không tính</b> thu chưa về, cọc, quỹ để riêng.</span></li></ul>
-    {cycle && <PanelSwitch label="Đã trừ phần quỹ để riêng" note="Bật khi số trên không còn gồm quỹ bạn đang giữ riêng." checked={draft.excludesFund} onChange={excludesFund => setDraft({ ...draft, excludesFund })} />}
-  </WalletPanel>;
+  const [draft, setDraft] = useState<BalanceDraft>({ balance, end, excludesFund: false }), settled = settleAmount(draft.balance), value = readAmount(settled), before = readAmount(balance), gap = value !== null && before !== null ? value - before : 0, over = value !== null && value > BALANCE_MAX_VND, short = value !== null && value < reserved;
+  const week = weekEnd(today), month = monthEnd(today), marks = [...(week < month ? [{ day: week, top: 'Hết tuần', text: dayMonth(week) }] : []), { day: month, top: 'Cuối tháng', text: dayMonth(month) }, ...(week < month ? [] : [{ day: monthEnd(month, 1), top: 'Hết tháng sau', text: dayMonth(monthEnd(month, 1)) }])];
+  return <TicketForm title={cycle ? 'Đối chiếu tiền hiện có' : 'Số tiền & kỳ tính'} tag="Tiền hiện có" Icon={Wallet} tone="blue" picture="wallet" onClose={onClose} error={error}
+    lead="Đang có trong tay" amount={{ label: 'Số dư hiện tại', value: draft.balance, max: BALANCE_MAX_VND, digits: 9, steps: [100_000, 500_000, 1_000_000, 5_000_000], onChange: next => setDraft({ ...draft, balance: next }) }} bad={over}
+    sub={over || !gap ? `Nhập được tới ${money(BALANCE_MAX_VND)}` : `${gap > 0 ? 'Hơn' : 'Ít hơn'} lần trước ${money(Math.abs(gap))}`}
+    rows={[
+      !cycle && { kind: 'day', name: 'end', tone: 'late', Icon: CalendarDays, label: 'Tính đến', fold: true, optional: true, empty: 'Mọi khoản đã ghi', marks, value: draft.end, today, onChange: next => setDraft({ ...draft, end: next }) },
+      { kind: 'fact', name: 'keep', tone: 'yellow', Icon: PiggyBank, label: 'Cần dành riêng', value: money(reserved) },
+      { kind: 'fact', name: 'free', tone: short ? 'late' : 'mint', Icon: WalletCards, label: short ? 'Còn thiếu' : 'Còn chưa phân', value: value === null ? 'Chưa nhập số dư' : money(Math.abs(value - reserved)), soft: value === null, bad: short },
+      cycle && { kind: 'switch', name: 'fund', tone: 'violet', Icon: CheckCheck, label: 'Đã trừ phần quỹ để riêng', hint: 'bật khi số trên không còn gồm quỹ bạn đang giữ riêng', checked: draft.excludesFund, onChange: excludesFund => setDraft({ ...draft, excludesFund }) },
+    ]}
+    after={<TicketPair items={[{ tone: 'mint', Icon: CircleCheck, title: 'Tính cả', text: 'Tiền\u00a0mặt, tài\u00a0khoản, ví\u00a0điện\u00a0tử.' }, { tone: 'late', Icon: CircleX, title: 'Không tính', text: 'Tiền\u00a0chưa\u00a0về, tiền\u00a0cọc, quỹ\u00a0để\u00a0riêng.' }]} />}
+    checks={[{ bad: draft.balance !== '' && value === null, text: 'Chưa đọc được số tiền. Ví dụ: 5000000 hoặc 5tr.', at: 'amount' }, { bad: over, text: `Nhập được tới ${money(BALANCE_MAX_VND)}.`, at: 'amount' }, { bad: cycle && value === null, text: 'Nhập số tiền đang có.', at: 'amount' }, { bad: cycle && !draft.excludesFund, text: 'Trừ phần quỹ để riêng ra rồi bật dòng cuối.', at: 'fund' }]}
+    save="Lưu số tiền" onSave={() => { if (onSave({ ...draft, balance: settled })) onClose(); }} />;
 }
 
 type Repeat = 'once' | RepeatEvery;
@@ -91,22 +95,4 @@ export function LinePanel({ line, isNew, today, hidden, envelopes, taken, marks,
         : <TicketRow tone="sky" Icon={Wallet} label={!amount ? (reserve ? 'Còn chưa phân' : left < 0 ? 'Tới hôm đó thiếu' : 'Tới hôm đó còn') : `Sau khoản này ${left < 0 ? 'thiếu' : 'còn'}`} value={hidden ? '••••' : vnd(Math.abs(left))} sum bad={left < 0} />}
     </TicketList>
   </WalletTicket>;
-}
-
-/** Một món trong hóa đơn đang chia hoặc một chi phí của buổi đi chơi. `people`: có danh sách tên khi chia theo món. */
-const COST_IDEAS: Record<'outing' | 'bill', readonly { title: string; picture: PictureId }[]> = {
-  bill: [{ title: 'Đồ ăn', picture: 'meal' }, { title: 'Đồ uống', picture: 'market' }, { title: 'Phòng', picture: 'home' }, { title: 'Đi lại', picture: 'travel' }, { title: 'Quà', picture: 'gift' }],
-  outing: [{ title: 'Vé vào cửa', picture: 'fun' }, { title: 'Ăn uống', picture: 'meal' }, { title: 'Đi lại', picture: 'scooter' }, { title: 'Cà phê', picture: 'friends' }, { title: 'Quà', picture: 'gift' }],
-};
-export function CostPanel({ type, line, isNew, names, count, onSave, onDelete, onClose }: { type: 'outing' | 'bill'; line: CostLine; isNew: boolean; names: readonly string[] | null; count: number; onSave: (line: CostLine) => boolean; onDelete: () => void; onClose: () => void }) {
-  const [draft, setDraft] = useState(line), title = draft.title.trim(), settled = settleAmount(draft.amount), amount = readAmount(settled), sharing = names ? draft.people.length : count;
-  const toggle = (id: string) => setDraft({ ...draft, people: draft.people.includes(id) ? draft.people.filter(p => p !== id) : [...draft.people, id] });
-  return <WalletPanel title={isNew ? (type === 'bill' ? 'Thêm món, khoản chi' : 'Thêm chi phí') : 'Sửa món, khoản chi'} note={type === 'bill' ? 'Ghi đúng giá trên hóa đơn để chia cho đủ.' : 'Dự tính trước cho buổi hẹn, chưa phải hóa đơn.'} picture={title ? linePicture({ title, income: false }) : type === 'bill' ? 'bill' : 'friends'} tone={type === 'bill' ? 'peach' : 'pink'} onClose={onClose}
-    footer={<PanelActions save="Lưu khoản" disabled={!title || (draft.amount !== '' && amount === null)} onSave={() => { if (onSave({ ...draft, title, amount: settled })) onClose(); }} onDelete={isNew ? undefined : onDelete} />}>
-    <div className="wp-group"><PanelText label="Tên khoản" value={draft.title} max={120} placeholder={type === 'bill' ? 'Ví dụ: lẩu, đồ uống' : 'Ví dụ: vé xem phim'} onChange={next => setDraft({ ...draft, title: next })} />
-      {(isNew || !title) && <PanelIdeas label="Gợi ý tên khoản" ideas={COST_IDEAS[type].map(i => ({ key: i.title, title: i.title, picture: i.picture, data: i.title }))} picked={name => name === title} onPick={name => setDraft({ ...draft, title: name === title ? '' : name })} />}</div>
-    <PanelAmount big label="Số tiền" value={draft.amount} digits={11} max={99_999_999_999} onChange={next => setDraft({ ...draft, amount: next })} blank="chưa biết giá thì để trống" />
-    {names && <PanelGroup label="Ai dùng món này" side={`${draft.people.length}/${names.length} người`}><div className="wp-chips">{names.map((name, i) => <button type="button" key={i} aria-pressed={draft.people.includes(String(i))} onClick={() => toggle(String(i))}><span>{name || `Người ${i + 1}`}</span></button>)}</div></PanelGroup>}
-    {amount !== null && amount > 0 && sharing > 1 && <PanelNote tone="good">Chia đều {sharing} người: mỗi người khoảng {money(Math.ceil(amount / sharing))}.</PanelNote>}
-  </WalletPanel>;
 }

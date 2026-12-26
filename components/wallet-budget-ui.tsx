@@ -1,7 +1,6 @@
 'use client';
-import {useEffect,useId,useRef,useState} from 'react';
-import {PanelFacts,PanelNote,PanelPick} from './wallet-panel';
-import {ArrowUpRight,Check,GraduationCap,Heart,House,PiggyBank,ShieldCheck,ShoppingBasket,Sparkles} from 'lucide-react';
+import {useId} from 'react';
+import {GraduationCap,Heart,House,PiggyBank,ShieldCheck,ShoppingBasket,Sparkles} from 'lucide-react';
 import {money} from '../lib/everyday';
 import type {BudgetEnvelope,BudgetTone} from '../lib/wallet-budget-types';
 const icons={emergency:ShieldCheck,required:House,groceries:ShoppingBasket,essentials:Heart,learning:GraduationCap,leisure:Sparkles};
@@ -11,13 +10,3 @@ export function BudgetJar({item,small=false}:{item:Pick<BudgetEnvelope,'key'|'to
 export function BudgetJarArt(){return <div className="wb-jar-art" aria-hidden="true">{(['blue','mint','peach'] as BudgetTone[]).map((tone,i)=><BudgetJar key={tone} item={{key:['required','emergency','groceries'][i],tone}}/>)}</div>;}
 export function BudgetNumber({value}:{value:number|null}){return <>{value===null?'Chưa biết':money(value)}</>;}
 export function BudgetStatus({children,warning=false}:{children:React.ReactNode;warning?:boolean}){return <span className="wb-status" data-warning={warning||undefined}>{children}</span>;}
-export function BudgetSteps({step,onStep}:{step:number;onStep:(step:number)=>void}){const ref=useRef<HTMLElement>(null);useEffect(()=>{ref.current?.closest('.life-editor-scroll-body')?.scrollTo({top:0,behavior:'instant' as ScrollBehavior});},[step]);return <nav ref={ref} className="wb-steps" aria-label="Các bước lập kế hoạch">{['Tiền & kỳ','Ưu tiên','Phân bổ','Xem lại'].map((label,i)=><button type="button" key={label} aria-label={'Bước '+(i+1)+': '+label} aria-current={i===step?'step':undefined} onClick={()=>onStep(i)}><span>{i<step?<Check size={15}/>:i+1}</span><small>{label}</small></button>)}</nav>;}
-const EXAMPLE:readonly {key:BudgetEnvelope['key'];tone:BudgetTone;name:string;first:number;then:number}[]=[{key:'emergency',tone:'mint',name:'Dự phòng',first:600_000,then:600_000},{key:'required',tone:'blue',name:'Bắt buộc',first:2_000_000,then:2_000_000},{key:'groceries',tone:'peach',name:'Tiền chợ',first:850_000,then:2_050_000},{key:'essentials',tone:'lavender',name:'Đồ thiết yếu',first:850_000,then:450_000},{key:'learning',tone:'yellow',name:'Học và phát triển',first:850_000,then:450_000},{key:'leisure',tone:'rose',name:'Vui chơi',first:850_000,then:450_000}];
-/** Ví dụ minh hoạ: chia 6 triệu vào sáu hũ, rồi chuyển phần giữa các hũ mà tổng không đổi. Không ghi gì vào Ví. */
-export function BudgetExample(){const [adjusted,setAdjusted]=useState(false);return <>
- <PanelPick look="segment" label="Từ 6 triệu, chia thử rồi chỉnh" value={adjusted?'then':'first'} onChange={id=>setAdjusted(id==='then')} options={[{id:'first',label:'Lần chia đầu'},{id:'then',label:'Sau khi chỉnh'}] as const}/>
- <ul className="wp-jars">{EXAMPLE.map(e=><li key={e.key} data-changed={adjusted&&e.first!==e.then||undefined}><BudgetJar item={e} small/><span>{e.name}{adjusted&&e.first!==e.then&&<small>{e.then>e.first?'nhận thêm ':'bớt '}{money(Math.abs(e.then-e.first))}</small>}</span><b>{money(adjusted?e.then:e.first)}</b></li>)}</ul>
- <PanelFacts rows={[{label:'Tổng kế hoạch',value:money(6_000_000),tone:'good'}]}/>
- <PanelNote>{adjusted?'Chuyển 400.000 ₫ từ ba hũ sang Tiền chợ, tổng vẫn 6 triệu.':'Mỗi hũ một việc. Chạm “Sau khi chỉnh” để xem cách dồn thêm cho Tiền chợ.'}</PanelNote>
- <a className="wp-link" href="https://www.youtube.com/watch?v=FzPQdifOn9Q" target="_blank" rel="noopener noreferrer">Nguồn: video Quản lý tài chính của Giang Ơi<ArrowUpRight size={16} aria-hidden="true"/></a>
-</>;}

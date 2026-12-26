@@ -53,7 +53,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
  const openEntry=(id:string)=>{const item=ledger.own.find(i=>i.id===id);setPanel(null);if(item)setEntry(entryOf({...item,day:item.day??today}));};
  const openRecord=(id:string)=>{const line=f.lines.find(l=>l.id===id);if(line)edit('line',line);};
  const openGuide=(g:WalletGuide)=>{setPanel(null);setGuide(g);};
- const nextGuide=(g:WalletGuide)=>{const same=WALLET_GUIDES.filter(x=>x.app===g.app&&x.series===g.series);return same[same.findIndex(x=>x.id===g.id)+1]??null;};
+ const nextGuide=(g:WalletGuide)=>{const same=WALLET_GUIDES.filter(x=>x.app===g.app&&x.series===g.series);const here=WALLET_GUIDES.findIndex(x=>x.id===g.id);return same[same.findIndex(x=>x.id===g.id)+1]??WALLET_GUIDES.find((x,i)=>i>here&&x.app!==g.app)??WALLET_GUIDES[0]!;};
  // Dòng trong bảng tìm kiếm: khoản đã ghi mở lại đúng nơi đã ghi, khoản sắp tới mở ngay bảng chỉnh khoản.
  const onDay=(day:string)=>day?dayMonth(day)+(day.slice(0,4)===today.slice(0,4)?'':'/'+day.slice(0,4)):'chưa có ngày';
  const bookRow=(r:{id:string;kind:'expense'|'income';title:string;day:string;amount:number}):FoundRow=>({id:r.id,title:r.title,detail:`${r.kind==='income'?'Đã thu':'Đã chi'} ${r.day===today?'hôm nay':onDay(r.day)}`,value:(privateAmounts?'':r.kind==='income'?'+':'−')+amount(r.amount),income:r.kind==='income',onOpen:()=>isWalletRecord(r.id)?openRecord(walletRecordLine(r.id)):openEntry(r.id)});
@@ -128,9 +128,9 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
    <WorkspaceFooter group="finance"/>
    <BentoDock label="Dock Ví" accent="mint" current={view} onPick={id=>open(id)} items={[{id:'home',label:'Ví',icon:Home},{id:'ledger',label:'Thu chi',icon:NotebookPen},{id:'bill',label:'Chia tiền',icon:ReceiptText},{id:'fund',label:'Quỹ',icon:PiggyBank},{id:'switch',label:'Chuyển hướng trang Ví',short:'Các trang',icon:Layers3,onClick:()=>setPanel('switcher')}]} add={{label:'Ghi chi',onClick:()=>record('expense')}}/>
   </>:<><LifeSaveStatus group="finance"/><p>{life.ready?'Hãy chọn bản ghi muốn tiếp tục trước khi chỉnh Ví.':'Đang mở dữ liệu Ví…'}</p></>}
-  {panel==='search'&&<WalletSearchPanel query={query} onQuery={setQuery} apps={search.apps} guides={search.guides} rows={[...search.lines.filter((l:MoneyLine)=>!found.some(r=>isWalletRecord(r.id)&&walletRecordLine(r.id)===l.id)).map(lineRow),...found.map(bookRow)]} recent={recent} onOpen={open} onGuide={openGuide} onClose={()=>setPanel(null)}/>}
+  {panel==='search'&&<WalletSearchPanel query={query} onQuery={setQuery} apps={search.apps} guides={search.guides} rows={[...search.lines.filter((l:MoneyLine)=>!found.some(r=>isWalletRecord(r.id)&&walletRecordLine(r.id)===l.id)).map(lineRow),...found.map(bookRow)]} recent={recent} onOpen={open} onGuide={openGuide} onPages={()=>setPanel('switcher')} onClose={()=>setPanel(null)}/>}
   {panel==='switcher'&&<WalletPagesPanel view={view} status={pageStatus()} onOpen={open} onSearch={()=>{setQuery('');setPanel('search');}} onClose={()=>setPanel(null)}/>}
   {entry&&<LedgerEntryDialog key={entry.id??`new-${entry.kind}`} entry={entry} today={today} hidden={privateAmounts} notify={notify} onClose={()=>setEntry(null)} onSaved={saved=>{if(view==='ledger'&&saved.isNew&&saved.kind==='expense')setNudge(emotionNudge(saved));}}/>}
-  {guide&&<WalletGuidePanel key={guide.id} guide={guide} next={nextGuide(guide)} onOpen={()=>{open(guide.app);setGuide(null);}} onNext={()=>setGuide(nextGuide(guide))} onClose={()=>setGuide(null)}/>}
+  {guide&&<WalletGuidePanel guide={guide} next={nextGuide(guide)} onOpen={()=>{open(guide.app);setGuide(null);}} onNext={()=>setGuide(nextGuide(guide))} onClose={()=>setGuide(null)}/>}
  </div>;
 }

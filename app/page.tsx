@@ -704,6 +704,8 @@ function AppUtilityBar({ isDark, unreadCount, quiet = false, disabled, onControl
 }
 
 const FocusActivityIsland = lazy(() => import("../components/focus-activity-island"));
+// Việc đề nghị từ Ví mở trong bảng tấm vé của Ví; mã của bảng nằm chung gói với trang Ví nên lúc này đã có sẵn.
+const WalletTaskPanel = lazy(() => import("../components/wallet-shared-panels").then((panels) => ({ default: panels.TaskTicket })));
 // Gói nhẹ hơn: Gỡ rối nhanh và trang hướng dẫn của từng sự cố tải riêng (tải sẵn lúc máy rảnh, tải ngay khi mở).
 const fixesUiLoader=moduleLoader(()=>import("../components/fixes-workspace"));
 const incidentDetailLoader=moduleLoader(()=>import("../components/incident-detail-ui"));
@@ -1209,10 +1211,11 @@ function HomePage() {
   const [homeCardTool,setHomeCardTool]=useState<{kind:HomeCardTool;owner:string}|null>(null);
   const [houseTaskLaunch,setHouseTaskLaunch]=useState<(HouseTaskTarget&{nonce:number})|null>(null);
   const [homeSeed, setHomeSeed] = useState<{id:number;zone:string}>();
-  const [taskProposal, setTaskProposal] = useState<{id:string;titles:string[];source:string}|null>(null);
+  const [taskProposal, setTaskProposal] = useState<{id:string;titles:string[];source:string;wallet?:boolean}|null>(null);
   const [taskReceipt, setTaskReceipt] = useState<string[]>([]);
   const appliedProposal = useRef<string | null>(null);
-  const proposeTasks = (titles:string[], source:string) => setTaskProposal({id:createRecordId(),titles:titles.slice(0,7).map(t=>t.slice(0,500)),source});
+  const proposeTasks = (titles:string[], source:string, wallet=false) => setTaskProposal({id:createRecordId(),titles:titles.slice(0,7).map(t=>t.slice(0,500)),source,wallet});
+  const TaskPanel = taskProposal?.wallet ? WalletTaskPanel : LifeTaskPreview;
   const screenLock = useScreenLock(account.isMember ? `member:${account.session.account?.id}` : "guest");
   const isLocked = screenLock.locked;
   const storageLabel = account.isMember ? "Trong tài khoản của bạn" : "Trên trình duyệt này";
@@ -3080,7 +3083,7 @@ function HomePage() {
       onFilter={setIncidentFilter} onOpen={openIncidentPlaybook} onHelp={()=>setHelpOpen(true)} onSearch={()=>setIncidentSearchOpen(true)}
       ticketFilter={incidentTicketFilter.owner===navigationOwner?incidentTicketFilter.value:'all'} onTicketFilter={value=>{if(hydrated&&navigationOwnerRef.current===navigationOwner)setIncidentTicketFilter({owner:navigationOwner,value});}}/>;
 
-    if (id === "money") return <WalletWorkspace view={financeView} onOpenSource={openWalletSource} onWalletTask={saveWalletTask} walletTasks={quickCaptures} key={`wallet:${account.session.account?.id||'guest'}`} initialItem={paymentLaunch} onLaunchHandled={()=>setPaymentLaunch(null)} onViewChange={setFinanceView} notify={setToast} onTask={(title,source)=>proposeTasks([title],source)} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")}/>;
+    if (id === "money") return <WalletWorkspace view={financeView} onOpenSource={openWalletSource} onWalletTask={saveWalletTask} walletTasks={quickCaptures} key={`wallet:${account.session.account?.id||'guest'}`} initialItem={paymentLaunch} onLaunchHandled={()=>setPaymentLaunch(null)} onViewChange={setFinanceView} notify={setToast} onTask={(title,source)=>proposeTasks([title],source,true)} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")}/>;
     if (id === "meal") return <PantryWorkspace key={`meal:${account.session.account?.id||'guest'}`} initialRecord={mealLaunch} onLaunchHandled={()=>setMealLaunch(null)} initialFilter={recipeFilterLaunch} onFilterHandled={()=>setRecipeFilterLaunch(null)} notify={setToast} onMoving={()=>openMiniApp("moving")} onShopping={()=>openMiniApp("shopping")} view={mealView} onViewChange={setMealView}/>;
     if (id === "clothing") return <ClothingWorkspace resume={navigation.current.clothing} onCaptureView={registerClothingView} onWardrobeNote={note=>openMiniApp('notes',undefined,undefined,undefined,{note})} key={`clothing:${account.session.account?.id||'guest'}`} initialWardrobe={wardrobeLaunch} onWardrobeHandled={()=>setWardrobeLaunch(null)} onWardrobeLaundry={target=>openMiniApp('laundry',undefined,undefined,undefined,{laundryWardrobe:target})} onWardrobeRelated={(app,id)=>openMiniApp(app,undefined,undefined,undefined,{wardrobeScopeId:id,...(app==='homecare'?{houseView:'organize' as const}:{movingView:'plan' as const})})} view={clothingView} onViewChange={setClothingView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerClothingExitGuard} onLiveChange={updateClothingLive}/>;
     if (id === "transport") return <TransportWorkspace view={transportView} onViewChange={setTransportView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerTransportExitGuard}/>;
@@ -3352,14 +3355,14 @@ function HomePage() {
           if(!hydrated||navigationOwnerRef.current!==navigationOwner||homeCardTool.owner!==navigationOwner)return false;
           try{const next=applyTaskAction(quickCaptures,{type:'save',item});if(!saveQuickTasks(next.items))return false;setHomeCardTool(null);setToast('Đã lưu vào Việc.');openMiniApp('tasks',undefined,undefined,undefined,{taskId:item.id});return true;}catch(error){setToast(error instanceof Error?error.message:'Chưa lưu được bản ghi.');return false;}
         }}/>}
-        {!isLocked && !screenLock.flow && taskProposal && <LifeTaskPreview key={taskProposal.id} titles={taskProposal.titles} source={taskProposal.source} existingTitles={quickCaptures.filter(i=>!i.deletedAt).map(i=>i.text)} onClose={()=>setTaskProposal(null)} onConfirm={titles=>{
+        {!isLocked && !screenLock.flow && taskProposal && <Suspense fallback={null}><TaskPanel key={taskProposal.id} titles={taskProposal.titles} source={taskProposal.source} existingTitles={quickCaptures.filter(i=>!i.deletedAt).map(i=>i.text)} onClose={()=>setTaskProposal(null)} onConfirm={titles=>{
           if(appliedProposal.current===taskProposal.id)return;
           if(quickCaptures.length+titles.length>1000){setToast("Khay việc đã đầy. Hãy xuất và dọn dữ liệu trước khi thêm.");return;}
           const entries=titles.map((text,index)=>({id:`action-${taskProposal.id}-${index}`,text,createdAt:new Intl.DateTimeFormat("vi-VN",{hour:"2-digit",minute:"2-digit",timeZone:APP_TIME_ZONE}).format(new Date()),promoted:true,done:false,source:taskProposal.source}));
           if(JSON.stringify([...entries,...quickCaptures]).length>140000){setToast("Khay việc đã đầy. Hãy xuất và dọn dữ liệu trước khi thêm.");return;}
           appliedProposal.current=taskProposal.id;
           setQuickCaptures(current=>[...entries,...current]);setTaskReceipt(entries.map(e=>e.id));setTaskProposal(null);openMiniApp("tasks");setToast(`Đã thêm ${entries.length} việc, chưa đặt hạn.`);
-        }}/>}
+        }}/></Suspense>}
         {!isLocked && !screenLock.flow && taskSheet && <div className="sheet-backdrop" onClick={() => setTaskSheet(null)}><section className="ios-sheet task-sheet" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}><span className="sheet-grabber" /><header><div className={`sheet-icon tone-${taskSheet.tone}`}><taskSheet.Icon size={24} /></div><div><span>{taskSheet.eyebrow}</span><h2>{taskSheet.title}</h2></div><button onClick={() => setTaskSheet(null)}><X size={19} /></button></header><div className="sheet-meta"><span><Clock3 size={15} /> {taskSheet.duration}</span><span><Zap size={15} /> {taskSheet.energy}</span></div><div className="done-when"><span>ĐỦ XONG KHI</span><p>{taskSheet.doneWhen}</p></div><ol>{taskSheet.steps.map((step, index) => <li key={step}><span>{index + 1}</span><p>{step}</p></li>)}</ol><div className="light-version"><Lightbulb size={19} /><p><span>Nếu hôm nay quá mệt</span>{taskSheet.lightVersion}</p></div><div className="sheet-actions"><button onClick={() => { setTaskSheet(null); setToast("Đã đóng gợi ý. Chưa thay đổi hạn hoặc tạo lời nhắc."); }}>Để sau</button><button className="primary" onClick={() => { toggleTask(taskSheet.id); setTaskSheet(null); setToast(completed.includes(taskSheet.id) ? "Đã mở lại việc" : "Xong vừa đủ rồi"); }}>{completed.includes(taskSheet.id) ? "Mở lại" : "Xong vừa đủ"}</button></div></section></div>}
         {!isLocked && !screenLock.flow && !account.accountScreen && !onboardingOpen && !overlay && !menuOpen && activeApp==='incident' && incidentScreen.kind==='list' && incidentSearchOpen && <IncidentSearchDialog key={navigationOwner} tickets={incidentTickets} onClose={()=>setIncidentSearchOpen(false)} onIncident={(incident,tab,branchId,guideTarget)=>{setIncidentSearchOpen(false);openIncidentPlaybook(incident,tab,branchId,guideTarget);}} onTool={tool=>{setIncidentSearchOpen(false);if(tool.target.kind==='help')setHelpOpen(true);else if(tool.target.kind==='app')openMiniApp(tool.target.app);}}/>}
         {!isLocked && !screenLock.flow && helpOpen && <HelpDirectory onClose={()=>setHelpOpen(false)}/>}

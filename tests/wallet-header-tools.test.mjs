@@ -43,7 +43,7 @@ test('thẻ Số dư của bạn: không còn khoảng trống phía trên, mắ
  assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%;/);
  assert.doesNotMatch(css,/\.wb-balance-art \{ top: 50px; \}/);
  assert.doesNotMatch(top,/TIỀN THỰC CÓ/);
- assert.match(lines,/<PanelAmount big label="Số dư hiện tại" value=\{draft\.balance\} max=\{BALANCE_MAX_VND\}/);
+ assert.match(lines,/amount=\{\{ label: 'Số dư hiện tại', value: draft\.balance, max: BALANCE_MAX_VND, digits: 9,/);
  assert.doesNotMatch(lines+read('components/finance-workspace.tsx'),/Tiền thực còn hiện tại/);
 });
 
@@ -73,13 +73,11 @@ test('ẩn số dư: mỗi chữ số một dấu chấm, nút mắt nằm cạn
 });
 
 test('số dư nhập tối đa 200 triệu đồng',()=>{
- const panel=read('components/wallet-panel.tsx');
+ const form=read('components/wallet-ticket-form.tsx');
  assert.match(lines,/export const BALANCE_MAX_VND = 200_000_000;/);
  assert.match(lines,/over = value !== null && value > BALANCE_MAX_VND/);
- assert.match(lines,/disabled=\{over \|\| /);
- assert.match(lines,/if \(!over && onSave\(\{ \.\.\.draft, balance: settled \}\)\) onClose\(\);/);
- // Chín chữ số là đủ cho 200.000.000; gõ quá thì ô báo ngay tại chỗ, nút Lưu khoá lại.
- assert.match(lines,/max=\{BALANCE_MAX_VND\} digits=\{9\}/);
- assert.match(panel,/over = max !== undefined && amount !== null && amount > max/);
- assert.match(panel,/Nhập tối đa \$\{max!\.toLocaleString\('vi-VN'\)\} ₫\./);
+ assert.match(lines,/if \(onSave\(\{ \.\.\.draft, balance: settled \}\)\) onClose\(\);/);
+ // Chín chữ số là đủ cho 200.000.000; gõ quá thì chữ dưới số tiền đổi màu, bấm Lưu thì báo và đưa về đúng ô, không lưu.
+ assert.match(lines,/\{ bad: over, text: `Nhập được tới \$\{money\(BALANCE_MAX_VND\)\}\.`, at: 'amount' \}/);
+ assert.match(form,/const wrong = checks\?\.find\(\(c\): c is TicketCheck => !!c && c\.bad\);\s*if \(wrong\) \{[^\n]*return; \}/);
 });

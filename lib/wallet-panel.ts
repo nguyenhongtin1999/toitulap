@@ -1,7 +1,8 @@
-// Ví · Phần tính cho các bảng nhập (components/wallet-panel.tsx): số tiền tự chấm hàng nghìn khi gõ, đọc số tiền thành lời ngắn,
+// Ví · Phần tính cho các bảng tấm vé (components/wallet-ticket.tsx, wallet-ticket-form.tsx): số tiền tự chấm hàng nghìn khi gõ,
 // dải bảy ngày để chọn nhanh, và những khoản hay ghi. Chỉ tính và đọc, không lưu gì.
 import type { Expense, ExpenseTemplate, LifeItem } from './life-spaces.ts';
-import { amountOf, stripVi } from './ledger.ts';
+import { amountOf, shiftMonth, stripVi } from './ledger.ts';
+import { dueInMonth, monthOfDay } from './commitments.ts';
 import { addDay, dayMonth, daysUntil, weekdayName, weekdayShort } from './wallet-widget.ts';
 
 /** Viết hoa chữ đầu cho ghi chú người dùng gõ thường, để danh sách đọc đều nhau. */
@@ -30,29 +31,28 @@ export function editAmount(before: string, raw: string, caret: number, digits = 
   return { value, after: Math.min(after, value.length) };
 }
 
-/** Số tiền đọc thành lời ngắn (35 nghìn, 12,5 triệu, 1,2 tỷ) để thấy ngay khi gõ thừa hay thiếu số 0. */
-export function amountWords(value: number | null): string {
-  if (value === null || value < 1000) return '';
-  const [unit, name] = value >= 1e9 ? [1e9, 'tỷ'] : value >= 1e6 ? [1e6, 'triệu'] : [1e3, 'nghìn'], scaled = value / (unit as number), short = Math.round(scaled * 100) / 100;
-  return `${Math.abs(short - scaled) > 1e-9 ? 'khoảng ' : ''}${short.toLocaleString('vi-VN')} ${name}`;
-}
-
 /** Đổi chữ đang gõ dở (“35k”) thành chữ số lúc lưu; không đọc được thì trả về chuỗi trống. Cần vì bấm Lưu trên iPhone không làm ô nhập mất con trỏ,
     nên phần đổi số khi rời ô chưa kịp chạy. */
 export const settleAmount = (value: string) => /^\d*$/.test(value) ? value : String(amountOf(value) ?? '');
 
 /** Cộng nhanh vào số đang có; không vượt giới hạn của ô. */
 export const addAmount = (value: string, step: number, max = 2_000_000_000) => String(Math.min(max, (amountOf(value) ?? 0) + step));
-/** Thêm ba số 0 vào sau; null khi chưa có số hoặc đã vượt giới hạn. */
-export function thousandfold(value: string, max = 2_000_000_000): string | null {
-  const now = amountOf(value);
-  return now && now * 1000 <= max ? String(now * 1000) : null;
-}
-
 /** Ngày cuối tháng của `day`, hoặc của tháng sau đó `step` tháng. */
 export const monthEnd = (day: string, step = 0) => new Date(Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) + step, 0)).toISOString().slice(0, 10);
 /** Chủ nhật tới; hôm nay là Chủ nhật thì lấy Chủ nhật tuần sau, để “Hết tuần” luôn còn ngày. */
 export const weekEnd = (day: string) => addDay(day, 7 - new Date(day + 'T00:00:00Z').getUTCDay());
+
+/** Ngày đến hạn gần nhất của một khoản trả vào ngày cố định mỗi tháng; đã qua thì sang tháng sau. */
+export const nextDueDay = (dueDay: number, today: string) => { const now = dueInMonth(dueDay, monthOfDay(today)); return now >= today ? now : dueInMonth(dueDay, shiftMonth(monthOfDay(today), 1)); };
+
+/** Các bậc để dành (mẫu 271): bậc đầu là số đang có, bậc cuối là mục tiêu, mỗi bậc giữa là số cần có cuối tháng ấy. `months` là số tháng còn lại, `last` là tháng cuối;
+    nhiều hơn bốn tháng thì lấy bốn mốc cách đều. Chưa biết bao lâu (`months` null) thì chia thành bốn mốc bằng nhau. */
+export type SavingStep = { top: string; sum: number };
+export function savingSteps(saved: number, target: number, months: number | null, last = ''): SavingStep[] {
+  const have = Math.max(0, Math.min(saved, target)), n = months === null ? 4 : Math.max(1, months), at = n <= 4 ? Array.from({ length: n }, (_, i) => i + 1) : [1, 2, 3, 4].map(q => Math.round(n * q / 4)), each = (target - have) / n;
+  const name = (i: number) => { if (months === null) return i === n ? 'Đủ' : `Mốc ${i}`; const month = shiftMonth(last, i - n); return `Tháng ${Number(month.slice(5))}${n > 12 ? `/${month.slice(2, 4)}` : ''}`; };
+  return [{ top: 'Đang có', sum: have }, ...at.map(i => ({ top: name(i), sum: i === n ? target : have + each * i }))];
+}
 
 /** Gõ gọn vài chữ số (35) thì mời luôn các số tròn hay gặp (35 nghìn, 350 nghìn, 3,5 triệu, 35 triệu) thay cho hàng cộng nhanh. */
 export function roundIdeas(value: string, max = 2_000_000_000): number[] {

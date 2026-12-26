@@ -1,5 +1,5 @@
 /* Ví · Bảng hình tấm vé (components/wallet-ticket.tsx), theo mẫu 156, 256 và 260: cuống màu, thân trắng, phần xé là nút lưu, hai đường khuyết ở mép.
-   Màu của thân lấy theo các bảng Ví khác (wallet-panel.css); cuống có ba màu: xanh lam cho khoản chi, vàng cho khoản sắp chi, xanh lá cho tiền vào.
+   Cuống có bốn màu theo loại việc: xanh lam cho khoản chi và tìm kiếm, vàng cho khoản đặt trước, xanh lá cho tiền vào và để dành, tím nhạt để đọc và xem lại (wallet-ticket-parts.css).
    data-wide (l, m, s, xs) và data-tight (0, 1, 2) do useTicketFit đo rồi ghi lên .wt. Cỡ chữ lớn phóng cả .wt-stub, .wt-art, .wt-body, .wt-tear bằng zoom nên mọi số đo ở đây là cỡ thường. */
 .life-card-backdrop:has(> .wt) { align-items:flex-end; padding:max(18px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom)); background:rgb(20 22 34/.5); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 .wt { --wt-paper:#fff; --wt-ink:#202227; --wt-mid:#4a4853; --wt-soft:#57555f; --wt-hint:#66636f; --wt-fill:#f4f2ed; --wt-line:#e9e6df; --wt-key:#fff; --wt-dash:#c4c1cb; --wt-off:#8e8996; --wt-faint:#6d6a75;

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { addAmount, amountWords, dayCells, dayWords, editAmount, frequentExpenses, groupDigits, monthEnd, settleAmount, thousandfold, typedAmount, weekEnd } from '../lib/wallet-panel.ts';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { addAmount, dayCells, dayWords, editAmount, frequentExpenses, groupDigits, monthEnd, nextDueDay, savingSteps, settleAmount, typedAmount, weekEnd } from '../lib/wallet-panel.ts';
 import { INCOME_IDEAS, RESERVE_IDEAS, dueMark } from '../lib/wallet-due.ts';
-import { linePicture } from '../lib/wallet-picture.ts';
+import { PICTURES, linePicture } from '../lib/wallet-picture.ts';
 import { billViews, dueSoon, newBill } from '../lib/commitments.ts';
 import { ledgerMatches, ledgerRecent } from '../lib/money-book.ts';
 import { monthSummary } from '../lib/ledger.ts';
-import { WALLET_APPS } from '../content/wallet-guides.ts';
+import { WALLET_APPS, WALLET_GUIDES } from '../content/wallet-guides.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const TODAY = '2026-12-25';   // Thứ Sáu
@@ -20,7 +20,6 @@ test('Ô tiền: tự chấm hàng nghìn khi gõ, vẫn nhận “35k”, “1t
   assert.deepEqual(['35k', '1,5tr', '12500000', '', '0', 'abc'].map(settleAmount), ['35000', '1500000', '12500000', '', '0', '']);
   assert.equal(typedAmount('123456789012'), '1234567890', 'quá số chữ số cho phép thì dừng, không nhận thêm');
   assert.equal(typedAmount('2.000.000.009', 9), '200000000');
-  assert.deepEqual([500, 35_000, 12_500_000, 1_234_567, 1_200_000_000].map(amountWords), ['', '35 nghìn', '12,5 triệu', 'khoảng 1,23 triệu', '1,2 tỷ']); assert.equal(amountWords(null), '');
 });
 
 test('Ô tiền: sửa giữa số không làm con trỏ nhảy, xoá trúng dấu chấm thì xoá luôn chữ số trước nó', () => {
@@ -34,9 +33,8 @@ test('Ô tiền: sửa giữa số không làm con trỏ nhảy, xoá trúng d�
   assert.deepEqual(editAmount('12500000', '12500000', 8), { value: '12500000', after: 0 }); assert.deepEqual(editAmount('35000', '35000', 5), { value: '35000', after: 0 });
 });
 
-test('Nút cộng nhanh và nút ba số 0 không vượt giới hạn của ô', () => {
+test('Nút cộng nhanh không vượt giới hạn của ô', () => {
   assert.equal(addAmount('', 50_000), '50000'); assert.equal(addAmount('35k', 10_000), '45000'); assert.equal(addAmount('199900000', 500_000, 200_000_000), '200000000');
-  assert.equal(thousandfold('35'), '35000'); assert.equal(thousandfold(''), null); assert.equal(thousandfold('0'), null); assert.equal(thousandfold('250000', 200_000_000), null);
 });
 
 test('Chọn ngày: bảy ngày gần nhất, cuối tháng, cuối tuần và lời đọc ngày', () => {
@@ -86,20 +84,59 @@ test('Bảng Chuyển hướng trang đủ mọi trang của Ví, mỗi trang đ
   assert.equal(groups.length, 4); assert.deepEqual(groups.flat().sort(), WALLET_APPS.map(a => a.id).sort()); assert.ok(groups.every(g => g.length % 2 === 0));
 });
 
-test('Mọi bảng nhập của Ví dùng chung một khung: đầu bảng có hình, nút chính ở chân bảng, không còn ô ngày hay ô tiền kiểu cũ', () => {
-  const files = ['wallet-line-panels', 'wallet-browse-panels', 'ledger-entry', 'commitments-workspace', 'cash-plan-panels', 'saving-wealth', 'wish-list', 'sidejob-event', 'split-groups', 'money-long', 'ledger-workspace', 'ledger-insights', 'wallet-fund-workspace', 'wallet-budget-extras', 'wallet-budget-workspace'];
-  let panels = 0;
-  for (const file of files) {
-    const text = src(`components/${file}.tsx`); assert.doesNotMatch(text, /<LifeDialog/, file);
-    for (const m of text.matchAll(/<WalletPanel [^]*?(?:picture|photo)=/g)) { panels++; assert.ok(!m[0].slice(13).includes('<WalletPanel'), `${file}: bảng thiếu hình`); }
-    assert.equal((text.match(/<WalletPanel /g) ?? []).length, (text.match(/<WalletPanel [^]*?(?:picture|photo)=/g) ?? []).length, file);
+test('Bậc thang để dành: bậc đầu là số đang có, bậc cuối đúng bằng mục tiêu, tháng cuối đúng tháng đã chọn', () => {
+  assert.deepEqual(savingSteps(1_250_000, 5_000_000, 3, '2027-03'), [{ top: 'Đang có', sum: 1_250_000 }, { top: 'Tháng 1', sum: 2_500_000 }, { top: 'Tháng 2', sum: 3_750_000 }, { top: 'Tháng 3', sum: 5_000_000 }]);
+  // Dài hơn bốn tháng thì vẫn chỉ bốn mốc, cách đều; dài hơn một năm thì ghi kèm năm.
+  assert.deepEqual(savingSteps(0, 12_000_000, 12, '2027-12').map(s => `${s.top} ${s.sum}`), ['Đang có 0', 'Tháng 3 3000000', 'Tháng 6 6000000', 'Tháng 9 9000000', 'Tháng 12 12000000']);
+  assert.deepEqual(savingSteps(0, 24_000_000, 24, '2028-12').map(s => s.top), ['Đang có', 'Tháng 6/27', 'Tháng 12/27', 'Tháng 6/28', 'Tháng 12/28']);
+  // Chưa biết bao lâu thì chia đều bốn mốc; đã đủ hoặc quá mục tiêu thì không vẽ bậc cao hơn mục tiêu.
+  assert.deepEqual(savingSteps(0, 1_000_000, null).map(s => `${s.top} ${s.sum}`), ['Đang có 0', 'Mốc 1 250000', 'Mốc 2 500000', 'Mốc 3 750000', 'Đủ 1000000']);
+  for (const [saved, target, months] of [[9_000_000, 5_000_000, 3], [-1, 100, 0], [0, 0, null]]) { const steps = savingSteps(saved, target, months, '2027-03'); assert.equal(steps.at(-1).sum, target); assert.ok(steps.every((s, i) => s.sum >= 0 && s.sum <= target && (!i || s.sum >= steps[i - 1].sum)), JSON.stringify(steps)); }
+});
+
+test('Hạn trả mỗi tháng: chưa qua thì lấy tháng này, đã qua thì sang tháng sau, tháng ngắn thì lấy ngày cuối', () => {
+  assert.equal(nextDueDay(28, TODAY), '2026-12-28'); assert.equal(nextDueDay(25, TODAY), TODAY, 'đúng hôm nay thì vẫn là hôm nay'); assert.equal(nextDueDay(5, TODAY), '2027-01-05');
+  assert.equal(nextDueDay(31, '2027-02-10'), '2027-02-28'); assert.equal(nextDueDay(31, '2028-02-10'), '2028-02-29');
+});
+
+const PANELS = { 'wallet-line-panels': 2, 'wallet-browse-panels': 3, 'ledger-entry': 1, 'commitment-panels': 10, 'ledger-panels': 7, 'saving-panels': 8, 'work-event-panels': 10, 'share-panels': 4, 'budget-period-panels': 15, 'wallet-fund-workspace': 2, 'wallet-budget-extras': 3, 'wallet-budget-workspace': 1, 'wallet-shared-panels': 4 };
+test('Mọi bảng của Ví đều là tấm vé: đủ nhãn, hình và màu theo loại việc; không trang nào còn hộp thoại kiểu cũ', () => {
+  const places = ['commitments-workspace', 'cash-plan-panels', 'saving-wealth', 'wish-list', 'sidejob-event', 'split-groups', 'money-long', 'ledger-workspace', 'ledger-insights', 'wallet-workspace', ...Object.keys(PANELS)];
+  for (const file of places) assert.doesNotMatch(src(`components/${file}.tsx`), /<LifeDialog|<WalletPanel |<select\b|type="date"/, file);
+  for (const [file, count] of Object.entries(PANELS)) {
+    const text = src(`components/${file}.tsx`), opened = [...text.matchAll(/<(?:TicketForm|WalletTicket) /g)]; assert.equal(opened.length, count, file);
+    // Hình lấy từ kho chung nên tên hình phải có thật.
+    for (const [, id] of text.matchAll(/\bpicture[=:] ?\{?["']([a-z]+)["']/g)) assert.ok(id in PICTURES, `${file}: ${id}`);
+    for (const [, tone] of text.matchAll(/<(?:TicketForm|WalletTicket) [^>]*?tone="([a-z]+)"/g)) assert.ok(['blue', 'yellow', 'green', 'lilac'].includes(tone), `${file}: ${tone}`);
   }
-  assert.ok(panels >= 50, String(panels));
-  // Kiểu dáng nạp ở cả app chính lẫn bản khách.
-  assert.match(src('app/layout.tsx'), /wallet-panel\.css/); assert.match(src('web-pages/app-styles.ts'), /wallet-panel\.css/);
-  // Nút Bộ sưu tập ở chân bảng không được đẩy nút chính ra ngoài mép.
-  assert.match(src('app/wallet-panel.css'), /\.wp-actions > \.cs-save-button \{ flex: 1 1 0; width: auto;/);
-  // iPhone tự phóng to màn hình khi chữ trong ô nhập nhỏ hơn 16px.
-  assert.match(src('app/wallet-panel.css'), /:is\(input:not\(\[type="checkbox"\], \[type="radio"\], \[type="date"\]\), select, textarea\) \{[^}]*font-size: 1\.0625rem;/);
-  assert.match(src('app/wallet-panel.css'), /\.iphone-shell \.wp\.wb-panel button \{ align-items: normal;/);
+  for (const { src: file } of Object.values(PICTURES)) assert.ok(existsSync(new URL('../public' + file, import.meta.url)), file);
+  // Khung cũ đã bỏ hẳn, không để lại tệp mồ côi.
+  assert.ok(!existsSync(new URL('../components/wallet-panel.tsx', import.meta.url))); assert.ok(!existsSync(new URL('../app/wallet-panel.css', import.meta.url)));
+});
+
+test('Khung điền: xoá luôn hỏi lại, thiếu gì báo trước khi lưu, ô nhập đủ to để iPhone không phóng màn hình', () => {
+  const form = src('components/wallet-ticket-form.tsx'), css = src('app/wallet-ticket-parts.css');
+  // Chạm Xoá chỉ hiện câu hỏi; phải chạm thêm lần nữa vào câu hỏi thì mới xoá.
+  assert.match(form, /remove \? \{ label: 'Xoá',[^\n]*onClick: \(\) => setSay\(\{ text: remove\.ask, fix: remove\.run \}\) \}/);
+  for (const file of Object.keys(PANELS)) for (const [line] of src(`components/${file}.tsx`).matchAll(/remove=\{[^\n]*/g)) assert.match(line, /ask: [`'"]Chạm vào đây để |ask: \w/, `${file}: ${line.slice(0, 120)}`);
+  // Ô nhập ghi cỡ chữ hai lần, vì trên máy chạm app-viewport.css đặt lại cỡ chữ của mọi ô nhập theo biến này.
+  for (const [, rule] of css.matchAll(/(?:^|\})[^{}]*\binput(?:\[[^\]]*\])? \{([^}]*)\}/g)) for (const [, size] of rule.matchAll(/(?<!input-)font-size:([\d.]+)px/g)) { assert.ok(Number(size) >= 16, rule); assert.ok(rule.includes(`--app-input-font-size:${size}px`), rule); }
+  assert.match(css, /@media \(prefers-reduced-motion:reduce\)/); assert.doesNotMatch(css, /@container|\dcq[wi]/);
+});
+
+test('Bảng dùng chung với trang khác: Ví mở bản tấm vé, trang khác giữ hộp thoại cũ', () => {
+  const shared = src('components/wallet-shared-panels.tsx');
+  for (const name of ['ArticleTicket', 'CollectionTicket', 'SyncTicket', 'TaskTicket']) assert.match(shared, new RegExp(`export function ${name}\\(`));
+  const wallet = readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx') && /<(?:ArticleLink|LifeSyncCard|CollectionSaveButton)\b/.test(src('components/' + name)) && /from '\.\/wallet-shared-panels'/.test(src('components/' + name)));
+  assert.ok(wallet.length >= 3, wallet.join());
+  for (const name of wallet) for (const [tag] of src('components/' + name).matchAll(/<(?:ArticleLink|LifeSyncCard|CollectionSaveButton)\b[^>]*/g)) assert.match(tag, /Panel=\{(?:ArticleTicket|SyncTicket|CollectionTicket)\}/, `${name}: ${tag}`);
+  // Đề nghị thêm việc từ Ví dùng bản tấm vé, tải riêng theo gói của trang Ví; nơi khác vẫn dùng bảng chung.
+  const page = src('app/page.tsx'); assert.match(page, /const TaskPanel = taskProposal\?\.wallet \? WalletTaskPanel : LifeTaskPreview;/); assert.match(page, /onTask=\{\(title,source\)=>proposeTasks\(\[title\],source,true\)\}/);
+});
+
+test('Sổ tay: bài nào cũng có bài tiếp theo, nhãn nút nhắc trong bài còn đúng', () => {
+  const workspace = src('components/wallet-workspace.tsx'); assert.match(workspace, /\?\?WALLET_GUIDES\.find\(\(x,i\)=>i>here&&x\.app!==g\.app\)\?\?WALLET_GUIDES\[0\]!/);
+  const ids = WALLET_GUIDES.map(g => g.id); assert.equal(new Set(ids).size, ids.length);
+  const code = readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx')).map(name => src('components/' + name)).join('\n');
+  for (const label of ['Mẫu mới', 'Gắn khoản đã ghi', 'Đã trả được', 'Kỳ đầu, kỳ cuối', 'Gia hạn kỳ mới', 'Chốt, bán', 'Ghi phần mình vào sổ', 'Đã chi rồi', 'Theo người dùng từng món']) if (WALLET_GUIDES.some(g => [...g.steps, ...g.check].some(text => text.includes(`“${label}”`)))) assert.ok(code.includes(label), label);
 });

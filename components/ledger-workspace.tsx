@@ -1,17 +1,14 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, Plus, Target } from 'lucide-react';
-import { PanelActions, PanelAmount, PanelCategory, PanelFacts, PanelGroup, PanelList, PanelPick, PanelText, WalletPanel, type PanelTone } from './wallet-panel';
-import { CATEGORY_TONES } from './wallet-home-cards';
-import { CATEGORY_PICTURES, linePicture } from '../lib/wallet-picture';
+import { LimitPanel, TemplatePanel, type TemplateForm } from './ledger-panels';
 import { LifeSyncCard } from './life-sync-card';
+import { SyncTicket } from './wallet-shared-panels';
 import { QuickLog } from './quick-log';
 import { useMoneyBook } from './use-money-book';
 import { entryOf, newEntry, type LedgerEntry } from './ledger-entry';
-import { EXPENSE_CATEGORIES } from '../lib/life-spaces';
 import { amountOf, budgetChange, expenseChange, monthOf, monthRows, monthSummary, shiftMonth, templateChange, templatesOf, vnd, type Expense, type LedgerRow } from '../lib/ledger';
 import { isWalletRecord, walletRecordLine } from '../lib/money-book';
-import { compactMoney } from '../lib/wallet-widget';
 import { dayKey } from '../lib/habits';
 import { EmotionNudge, LedgerBudgetTab, LedgerReportTab } from './ledger-insights';
 
@@ -33,7 +30,7 @@ export function LedgerWorkspace({ notify, onEntry, onOpenRecord, nudge, onNudgeC
   const [month, setMonth] = useState(monthOf(today));
   const [tab, setTab] = useState<LedgerTab>(() => { const t = opening.tab ?? 'book'; opening.tab = null; return t; });
   const [limitFor, setLimitFor] = useState<{ category: Expense['category']; value: string } | null>(null);
-  const [templateForm, setTemplateForm] = useState<{ name: string; amount: string; category: Expense['category']; error: string } | null>(null);
+  const [templateForm, setTemplateForm] = useState<TemplateForm | null>(null);
   const summary = useMemo(() => monthSummary(money.items, month, today), [money.items, month, today]);
   const days = useMemo(() => monthRows(money.items, month), [money.items, month]);
   const templates = useMemo(() => templatesOf(money.items), [money.items]);
@@ -74,22 +71,15 @@ export function LedgerWorkspace({ notify, onEntry, onOpenRecord, nudge, onNudgeC
 
     </>}
 
-    <LifeSyncCard space={money} what="sổ chi tiêu" stored="Thu chi, hạn mức, ngân sách tháng, mẫu chi, hóa đơn, đăng ký, trả góp, nợ, hũ tiết kiệm và danh sách chờ mua" notify={notify} />
+    <LifeSyncCard Panel={SyncTicket} space={money} what="sổ chi tiêu" stored="Thu chi, hạn mức, ngân sách tháng, mẫu chi, hóa đơn, đăng ký, trả góp, nợ, hũ tiết kiệm và danh sách chờ mua" notify={notify} />
 
-    {limitFor && (() => { const row = summary.categories.find(c => c.category === limitFor.category), limit = amountOf(limitFor.value), spent = row?.spent ?? 0, limitOf = (c: Expense['category']) => summary.categories.find(x => x.category === c)?.limit; return <WalletPanel title="Hạn mức chi mỗi tháng" note="Chỉ để tự theo dõi, không chặn khoản nào." picture={CATEGORY_PICTURES[limitFor.category]} tone={CATEGORY_TONES[limitFor.category] as PanelTone} onClose={() => setLimitFor(null)}
-      footer={<PanelActions save="Lưu hạn mức" disabled={!limit} deleteLabel="Bỏ hạn mức này" onDelete={row?.limit ? () => { if (apply([budgetChange(limitFor.category, null)], `Đã bỏ hạn mức ${limitFor.category}.`)) setLimitFor(null); } : undefined} onSave={() => { if (!limit) { notify('Nhập hạn mức, ví dụ 3tr hoặc 3000000.'); return; } if (apply([budgetChange(limitFor.category, limit)], `Hạn mức ${limitFor.category}: ${vnd(limit)}/tháng.`)) setLimitFor(null); }} />}>
-      <PanelAmount big label="Chi tối đa mỗi tháng" value={limitFor.value} steps={[50_000, 100_000, 500_000, 1_000_000]} onChange={value => setLimitFor({ ...limitFor, value })} />
-      <PanelPick look="grid" label="Danh mục" value={limitFor.category} onChange={category => { const has = limitOf(category); setLimitFor({ category, value: has ? String(has) : limitFor.value === String(row?.limit) ? '' : limitFor.value }); }}
-        options={EXPENSE_CATEGORIES.map(c => ({ id: c, label: c, picture: CATEGORY_PICTURES[c], tone: CATEGORY_TONES[c] as PanelTone, note: limitOf(c) ? compactMoney(limitOf(c)!).join('') : undefined }))} side="số nhỏ là hạn mức đang đặt" />
-      <PanelFacts rows={[{ label: `Tháng ${Number(month.slice(5))} đã chi`, value: vnd(spent) }, ...(limit ? [spent > limit ? { label: 'Đang vượt', value: vnd(spent - limit), tone: 'bad' as const } : { label: 'Còn được chi', value: vnd(limit - spent), tone: 'good' as const }] : [])]} />
-    </WalletPanel>; })()}
+    {limitFor && (() => { const { category, value } = limitFor, row = summary.categories.find(c => c.category === category), limitOf = (c: Expense['category']) => summary.categories.find(x => x.category === c)?.limit;
+      return <LimitPanel category={category} value={value} month={month} spent={row?.spent ?? 0} limitOf={limitOf} onClose={() => setLimitFor(null)} onChange={next => setLimitFor({ category, value: next })}
+        onPick={next => { const has = limitOf(next); setLimitFor({ category: next, value: has ? String(has) : value === String(row?.limit) ? '' : value }); }}
+        onSave={limit => { if (apply([budgetChange(category, limit)], `Hạn mức ${category}: ${vnd(limit)}/tháng.`)) setLimitFor(null); }}
+        onRemove={row?.limit ? () => { if (apply([budgetChange(category, null)], `Đã bỏ hạn mức ${category}.`)) setLimitFor(null); } : undefined} />; })()}
 
-    {templateForm && <WalletPanel title="Mẫu chi lặp lại" note="Tạo một lần, sau chỉ chạm là ghi xong." picture={linePicture({ title: templateForm.name, income: false, category: templateForm.category })} tone={CATEGORY_TONES[templateForm.category] as PanelTone} onClose={() => setTemplateForm(null)} error={templateForm.error}
-      footer={<PanelActions save="Lưu mẫu" onSave={() => { const amount = amountOf(templateForm.amount), name = templateForm.name.trim(); if (!name || !amount) { setTemplateForm({ ...templateForm, error: 'Nhập tên và số tiền.' }); return; } if (apply([templateChange(null, { name, amount, category: templateForm.category, note: '', uses: 0 })], `Đã thêm mẫu “${name}”.`)) setTemplateForm(null); }} />}>
-      <PanelText label="Tên mẫu" value={templateForm.name} max={60} placeholder="Gửi xe, cà phê sáng…" onChange={name => setTemplateForm({ ...templateForm, name, error: '' })} />
-      <PanelAmount big label="Số tiền mỗi lần" value={templateForm.amount} steps={[5_000, 10_000, 50_000, 100_000]} onChange={amount => setTemplateForm({ ...templateForm, amount, error: '' })} />
-      <PanelCategory label="Danh mục" value={templateForm.category} onChange={category => setTemplateForm({ ...templateForm, category })} />
-      {templates.length > 0 && <PanelGroup label="Mẫu đang có" side={`${templates.length} mẫu`}><PanelList rows={templates.map(({ id, template }) => ({ key: id, title: template.name, note: template.category, value: vnd(template.amount), action: 'Xoá', onAction: () => { apply([{ id, deleted: true }], `Đã xoá mẫu “${template.name}”.`); } }))} /></PanelGroup>}
-    </WalletPanel>}
+    {templateForm && <TemplatePanel form={templateForm} templates={templates} onChange={setTemplateForm} onClose={() => setTemplateForm(null)} onRemove={(id, name) => { apply([{ id, deleted: true }], `Đã xoá mẫu “${name}”.`); }}
+      onSave={() => { const amount = amountOf(templateForm.amount), name = templateForm.name.trim(); if (!name || !amount) { setTemplateForm({ ...templateForm, error: 'Nhập tên và số tiền.' }); return; } if (apply([templateChange(null, { name, amount, category: templateForm.category, note: '', uses: 0 })], `Đã thêm mẫu “${name}”.`)) setTemplateForm(null); }} />}
   </div>;
 }

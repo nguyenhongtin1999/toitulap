@@ -1,13 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarRange, Check, ChevronDown, Plane, Plus, Repeat, Settings2, TrendingDown, Wallet } from 'lucide-react';
-import { PanelActions, PanelAmount, PanelCategory, PanelDay, PanelMonthDay, PanelNote, PanelPick, PanelSwitch, PanelText, WalletPanel } from './wallet-panel';
+import { RecurPanel, RunwaySettingsPanel, type RecurForm } from './ledger-panels';
 import { useLifeSpace } from './use-life-space';
 import { amountOf, vnd } from '../lib/ledger';
 import { dayKey } from '../lib/habits';
-import { INCOME_PICTURES, linePicture } from '../lib/wallet-picture';
-import { INCOME_SOURCES, type Expense, type Income, type LifeChange, type LifeItem, type RecurItem, type RunwaySettings } from '../lib/life-spaces';
-import { WEEKDAY_LABELS, cashForecast, firstRecurDate, monthLabel, moneyYear, processRecurring, recurChange, recurMonthly, recurRows, recurWhen, runwayNote, runwaySettingsChange, runwaySnapChange, runwayView, settleOccurrence, type RecurRow } from '../lib/cash-plan';
+import type { LifeChange, LifeItem, RecurItem, RunwaySettings } from '../lib/life-spaces';
+import { cashForecast, firstRecurDate, monthLabel, moneyYear, processRecurring, recurChange, recurMonthly, recurRows, recurWhen, runwayNote, runwaySettingsChange, runwaySnapChange, runwayView, settleOccurrence, type RecurRow } from '../lib/cash-plan';
 
 type Apply = (changes: LifeChange[], message: string) => boolean;
 const short = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
@@ -29,7 +28,6 @@ export function RecurringRunner() {
 }
 
 // ---------------------------------------------------------------- Tab "Tự ghi" trong Hóa đơn & định kỳ
-type RecurForm = { id: string | null; kind: RecurItem['kind']; title: string; amount: string; category: string; frequency: RecurItem['frequency']; dayOfMonth: number; weekday: number; start: string; mode: RecurItem['mode']; note: string; active: boolean; nextDate: string | null; lastDate: string | null; error: string };
 export function RecurAutoTab({ items, today, apply }: { items: readonly LifeItem[]; today: string; apply: Apply }) {
   const rows = useMemo(() => recurRows(items), [items]);
   const pending = useMemo(() => processRecurring(items, today).pending, [items, today]);
@@ -69,21 +67,7 @@ export function RecurAutoTab({ items, today, apply }: { items: readonly LifeItem
     {!rows.length && <p className="commit-empty">Chưa có khoản nào. Thêm lương để app biết kỳ nhận tiền, và tính được số tiền an toàn chi mỗi ngày ở Tài sản › Lịch tiền.</p>}
     <div className="life-actions recur-add"><button type="button" className="life-secondary" onClick={() => setForm(blank('income'))}><Plus size={16} aria-hidden="true" />Khoản thu</button><button type="button" className="life-secondary" onClick={() => setForm(blank('expense'))}><Plus size={16} aria-hidden="true" />Khoản chi</button></div>
 
-    {form && <WalletPanel title={form.id ? 'Sửa khoản định kỳ' : form.kind === 'income' ? 'Khoản thu định kỳ' : 'Khoản chi định kỳ'} note="Tự vào, tự trừ đều đặn: lương, phí tự gia hạn." picture={form.kind === 'income' ? INCOME_PICTURES[form.category as Income['source']] ?? 'pay' : linePicture({ title: form.title, income: false, category: form.category as Expense['category'] })} tone={!form.active ? 'gray' : form.kind === 'income' ? 'mint' : 'violet'} onClose={() => setForm(null)} error={form.error}
-      footer={<PanelActions save="Lưu khoản định kỳ" onSave={save} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá khoản định kỳ. Các khoản đã ghi trước đó vẫn giữ.')) setForm(null); } : undefined} />}>
-      <PanelPick hide look="segment" label="Loại" value={form.kind} onChange={kind => setForm({ ...form, kind, category: kind === 'income' ? 'Lương' : 'Hóa đơn' })} options={[{ id: 'income', label: 'Khoản thu' }, { id: 'expense', label: 'Khoản chi' }] as const} />
-      <PanelText label="Tên khoản" value={form.title} max={80} placeholder={form.kind === 'income' ? 'Lương công ty' : 'Phí gym, tiền gửi về nhà…'} onChange={title => setForm({ ...form, title, error: '' })} />
-      <PanelAmount big label="Số tiền mỗi kỳ" income={form.kind === 'income'} steps={form.kind === 'income' ? [100_000, 500_000, 1_000_000, 5_000_000] : undefined} value={form.amount} onChange={amount => setForm({ ...form, amount, error: '' })} />
-      {form.kind === 'income' ? <PanelPick look="grid" label="Nguồn thu" value={form.category} onChange={category => setForm({ ...form, category })} options={INCOME_SOURCES.map(id => ({ id: id as string, label: id, picture: INCOME_PICTURES[id], tone: 'mint' as const }))} /> : <PanelCategory label="Danh mục" value={form.category as Expense['category']} onChange={category => setForm({ ...form, category })} />}
-      <PanelPick look="segment" label="Lặp lại" value={form.frequency} onChange={frequency => setForm({ ...form, frequency })} options={[{ id: 'monthly', label: 'Hằng tháng' }, { id: 'weekly', label: 'Hằng tuần' }] as const} />
-      {form.frequency === 'monthly' ? <PanelMonthDay label="Vào ngày" last={28} value={form.dayOfMonth} today={today} onChange={dayOfMonth => setForm({ ...form, dayOfMonth })} />
-        : <PanelPick label="Vào thứ" value={form.weekday} onChange={weekday => setForm({ ...form, weekday })} options={[1, 2, 3, 4, 5, 6, 0].map(id => ({ id, label: WEEKDAY_LABELS[id]! }))} />}
-      <PanelDay label="Bắt đầu từ" value={form.start} today={today} onChange={start => setForm({ ...form, start: start || today })} />
-      <PanelPick look="segment" label="Đến kỳ thì" value={form.mode} onChange={mode => setForm({ ...form, mode })} options={[{ id: 'auto', label: 'Tự ghi' }, { id: 'confirm', label: 'Hỏi tôi trước' }] as const} />
-      <PanelNote>{form.mode === 'auto' ? 'Mỗi khi mở app, các kỳ đã đến được ghi thành khoản thật với ghi chú “Định kỳ”.' : 'Đến kỳ, khoản này hiện trong mục Chờ xác nhận để bạn ghi hoặc bỏ qua.'}</PanelNote>
-      <PanelText label="Ghi chú" optional value={form.note} max={200} placeholder="Trừ từ tài khoản nào…" onChange={note => setForm({ ...form, note })} />
-      {form.id && <PanelSwitch label="Tạm dừng khoản này" note="Không ghi thêm kỳ nào cho tới khi bật lại." checked={!form.active} onChange={off => setForm({ ...form, active: !off })} />}
-    </WalletPanel>}
+    {form && <RecurPanel form={form} today={today} onChange={setForm} onSave={save} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá khoản định kỳ. Các khoản đã ghi trước đó vẫn giữ.')) setForm(null); } : undefined} />}
   </section>;
 }
 
@@ -123,12 +107,7 @@ export function RunwayPanel({ items, today, apply, onAddCash }: { items: readonl
     {v.history.length > 1 && <><h3 className="records-subhead">Xu hướng theo tháng</h3>
       <ol className="runway-trend">{v.history.slice(-12).map(h => <li key={h.month}><i><b style={{ height: Math.round(h.months / top * 100) + '%' }} /></i><small>{Number(h.month.slice(5, 7))}</small><span className="day-visually-hidden">{monthLabel(h.month)}: {months1(h.months)} tháng</span></li>)}</ol></>}
     <p className="life-caption">Chi phí sống = các khoản chi đã ghi + hóa đơn tháng chưa đánh dấu trả, trung bình 3 tháng trọn vẹn gần nhất. Mỗi tháng app giữ một mốc để thấy xu hướng.</p>
-    {settings && <WalletPanel title="Cài đặt đường băng" note="Nếu dừng thu nhập, tiền đang có đủ mấy tháng." picture="map" tone="sky" onClose={() => setSettings(null)} footer={<PanelActions save="Lưu cài đặt" onSave={() => { if (apply([runwaySettingsChange(settings)], 'Đã lưu cài đặt.')) setSettings(null); }} />}>
-      <PanelPick look="segment" label="Tính bao nhiêu phần đầu tư" value={settings.factor} onChange={factor => setSettings({ ...settings, factor })} options={([100, 80, 50] as const).map(id => ({ id, label: `${id}%` }))} />
-      <PanelNote>Bán gấp khoản đầu tư có thể lỗ, nên nhiều người chỉ tính một phần.</PanelNote>
-      <PanelPick look="segment" label="Thử cắt chi tiêu" value={settings.cutPercent} onChange={cutPercent => setSettings({ ...settings, cutPercent })} options={[10, 20, 30, 50].map(id => ({ id, label: `${id}%` }))} />
-      <PanelPick look="segment" label="Mục tiêu đường băng" side="đủ sống mấy tháng" value={settings.goalMonths} onChange={goalMonths => setSettings({ ...settings, goalMonths })} options={[3, 6, 9, 12].map(id => ({ id, label: `${id} tháng` }))} />
-    </WalletPanel>}
+    {settings && <RunwaySettingsPanel items={items} today={today} start={settings} onClose={() => setSettings(null)} onSave={next => { if (apply([runwaySettingsChange(next)], 'Đã lưu cài đặt.')) setSettings(null); }} />}
   </>;
 }
 

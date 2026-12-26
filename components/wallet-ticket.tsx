@@ -1,11 +1,11 @@
 'use client';
-// Ví · Bảng hình tấm vé, theo các mẫu người dùng chọn ngày 26/12/2026: Ghi khoản chi (mẫu 256), Khoản sắp chi (mẫu 260), Chuyển trang (mẫu 156).
+// Ví · Khung của mọi bảng hình tấm vé, theo các mẫu người dùng chọn ngày 26/12/2026: Ghi khoản chi (mẫu 256), Khoản sắp chi (mẫu 260), Chuyển trang (mẫu 156) và mẫu 266 đến 277.
 // Cuống màu ghi số tiền; thân trắng xếp mỗi thông tin thành một dòng, chạm dòng nào thì lựa chọn mở ngay tại chỗ mà vé không đổi chiều cao; phần xé ở chân là nút lưu.
-// Kiểu dáng ở app/wallet-ticket.css, phần tính ở lib/wallet-panel.ts. Các bảng nhập khác của Ví dùng khung ở wallet-panel.tsx.
+// Kiểu dáng ở app/wallet-ticket.css, phần tính ở lib/wallet-panel.ts. Phần trình bày riêng của từng việc (thẻ đục lỗ, bậc thang, sáu hũ…) ở wallet-ticket-parts.tsx; khung điền dùng chung ở wallet-ticket-form.tsx.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, CircleAlert, X, type LucideIcon } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
-import { useAmountField } from './wallet-panel';
+import { useAmountField } from './wallet-amount';
 import { addAmount, calendarDays, dayCells, dayWords, roundIdeas, type DaySide } from '../lib/wallet-panel';
 import { addDay, compactMoney, dayMonth, weekdayShort } from '../lib/wallet-widget';
 import { PICTURES, type PictureId } from '../lib/wallet-picture';
@@ -66,17 +66,21 @@ function useTicketFit() {
   return stub;
 }
 
-export type TicketTone = 'blue' | 'yellow' | 'green';
+/** Màu cuống vé nói loại việc: xanh lam là tiền ra và tìm kiếm, vàng là khoản đặt trước, theo dõi, xanh lá là tiền vào, để dành, tím nhạt là đọc hướng dẫn. */
+export type TicketTone = 'blue' | 'yellow' | 'green' | 'lilac';
+type Frame = readonly [number, number];
+/** Chữ trên cuống vé chừa chỗ theo đúng khung của hình dán. */
+const artSize = ([w, h]: Frame) => ({ '--art-w': `${w}px`, '--art-h': `${h}px` }) as CSSProperties;
 /** Lời báo hiện đè lên phần xé, ngay chỗ ngón tay vừa bấm: thiếu gì trước khi lưu, hoặc vừa ghi xong. `fix` đưa người dùng về đúng ô cần sửa. */
 export type TicketSay = { text: string; /** Dòng nhỏ thứ hai. */ more?: string; good?: boolean; fix?: () => void };
 type SheetProps = {
   /** Chữ ngắn trên nhãn ở góc vé. */ tag: string; Icon: LucideIcon; /** Chạm nhãn để đổi giữa tiền ra và tiền vào. */ swap?: { label: string; onSwap: () => void };
-  art: ReactNode; stub: ReactNode; tear: ReactNode; say?: TicketSay | null; onHush?: () => void; onClose: () => void; /** Thân vé là danh sách dài để cuộn. */ long?: boolean; children: ReactNode;
+  art: ReactNode; /** Khung của hình dán khi khác cỡ thường. */ frame?: Frame; stub: ReactNode; tear: ReactNode; say?: TicketSay | null; onHush?: () => void; onClose: () => void; /** Thân vé là danh sách dài để cuộn. */ long?: boolean; children: ReactNode;
 };
-function TicketSheet({ tag, Icon, swap, art, stub, tear, say, onHush, onClose, long, children }: SheetProps) {
+function TicketSheet({ tag, Icon, swap, art, frame, stub, tear, say, onHush, onClose, long, children }: SheetProps) {
   const top = useTicketFit(), name = <><Icon size={17} strokeWidth={2.3} aria-hidden="true" />{tag}</>;
   return <>
-    <div className="wt-stub" ref={top}>
+    <div className="wt-stub" ref={top} style={frame && artSize(frame)}>
       <div className="wt-head"><h3>{swap ? <button type="button" className="wt-tag" onClick={swap.onSwap}>{name}<ChevronsUpDown size={14} strokeWidth={2.6} aria-hidden="true" /><span className="wt-hear">, {swap.label}</span></button> : <span className="wt-tag">{name}</span>}</h3>
         <button type="button" className="wt-close" aria-label="Đóng" onClick={onClose}><X size={19} strokeWidth={2.5} aria-hidden="true" /></button></div>
       {stub}
@@ -95,19 +99,19 @@ export function WalletTicket({ title, tone = 'blue', className, ...sheet }: Shee
 
 type Boxed = { src: string; width: number; height: number; box: readonly [number, number, number, number] };
 /** Đặt hình vừa khung theo khung thật của vật, bỏ lề trong suốt của tệp: hình nào cũng to đều và nằm giữa. */
-function BoxedImage({ from: { src, width, height, box: [left, top, right, bottom] }, frame: [w, h], edge = 0 }: { from: Boxed; frame: readonly [number, number]; edge?: number }) {
+function BoxedImage({ from: { src, width, height, box: [left, top, right, bottom] }, frame: [w, h], edge = 0 }: { from: Boxed; frame: Frame; edge?: number }) {
   const scale = Math.min(w / (right - left), h / (bottom - top)), px = (n: number) => `${Math.round(n * 100) / 100}px`;
   return <img src={src} width={width} height={height} alt="" decoding="async" draggable={false} style={{ width: px(width * scale), left: px(edge + (w - (right + left) * scale) / 2), top: px(edge + (h - (bottom + top) * scale) / 2) }} />;
 }
 /** Hình nhỏ trong nút và trong ô trang. */
-export const TicketPic = ({ id, frame }: { id: PictureId; frame: readonly [number, number] }) => <span className="wt-pic" aria-hidden="true" style={{ width: frame[0], height: frame[1] }}><BoxedImage from={PICTURES[id]} frame={frame} /></span>;
+export const TicketPic = ({ id, frame }: { id: PictureId; frame: Frame }) => <span className="wt-pic" aria-hidden="true" style={{ width: frame[0], height: frame[1] }}><BoxedImage from={PICTURES[id]} frame={frame} /></span>;
 
 /** Safari cắt bóng của hình ngay sát khung có bộ lọc, nên khung hình dán chừa thêm khoảng này mỗi bên (cùng số với --art-edge). */
 const EDGE = 22;
 /** Hình dán trên cuống vé. Ba hình hay gặp nhất có bản nét hơn: hiện bản đã có sẵn trước, bản nét tải xong thì thay vào đúng chỗ. */
 const sharp = (src: string, width: number, height: number): Boxed => ({ src, width, height, box: [0, 0, width, height] });
 const SHARP: Partial<Record<PictureId, Boxed>> = { meal: sharp('/panel-designs/meal-large-v1.webp', 620, 586), power: sharp('/panel-designs/power-large-v1.webp', 414, 620), shopping: sharp('/panel-designs/shopping-large-v1.webp', 560, 549) };
-export function TicketArt({ id, frame = [138, 131] }: { id: PictureId; frame?: readonly [number, number] }) {
+export function TicketArt({ id, frame = [138, 131] }: { id: PictureId; frame?: Frame }) {
   const better = SHARP[id], [ready, setReady] = useState<PictureId | null>(null);
   useEffect(() => {
     if (!better || typeof Image === 'undefined') return;
@@ -115,8 +119,10 @@ export function TicketArt({ id, frame = [138, 131] }: { id: PictureId; frame?: r
     image.decode().then(() => { if (here) setReady(id); }, () => { /* chưa tải được thì giữ bản đang có */ });
     return () => { here = false; };
   }, [id, better]);
-  return <span className="wt-art" aria-hidden="true" style={{ width: frame[0] + 2 * EDGE, height: frame[1] + 2 * EDGE }}><BoxedImage key={id} from={better && ready === id ? better : PICTURES[id]} frame={frame} edge={EDGE} /></span>;
+  return <TicketSticker frame={frame}><BoxedImage key={id} from={better && ready === id ? better : PICTURES[id]} frame={frame} edge={EDGE} /></TicketSticker>;
 }
+/** Hình dán không nằm trong kho hình chung, ví dụ chiếc hũ vẽ theo mức tiền. */
+export const TicketSticker = ({ frame, children }: { frame: Frame; children: ReactNode }) => <span className="wt-art" aria-hidden="true" style={{ width: frame[0] + 2 * EDGE, height: frame[1] + 2 * EDGE, ...artSize(frame) }}>{children}</span>;
 
 /* ---- Cuống vé */
 /** Số tiền viết to trên cuống vé, chạm vào là gõ. Số vừa có từ nút cộng nhanh hay gợi ý thì chạm vào sẽ chọn cả số, gõ là thay luôn. */
@@ -154,52 +160,59 @@ export type RowTone = 'yellow' | 'late' | 'mint' | 'sky' | 'violet' | 'pink';
 type RowHead = { tone: RowTone; Icon: LucideIcon; label: string };
 export const RowIcon = ({ tone, Icon }: Omit<RowHead, 'label'>) => <i className="wt-ic" data-tone={tone} aria-hidden="true"><Icon size={18} strokeWidth={2.3} /></i>;
 /** Một dòng: biểu tượng, tên, giá trị. Có `onOpen` thì chạm vào để chọn; `soft` là giá trị chưa có gì, chữ nhạt hơn; `sum` là số tiền, chữ số đều bề ngang. */
-export function TicketRow({ tone, Icon, label, value, soft, bad, sum, name, onOpen }: RowHead & { value: ReactNode; soft?: boolean; bad?: boolean; sum?: boolean; /** Để trả con trỏ bàn phím về đúng dòng khi chọn xong. */ name?: string; onOpen?: () => void }) {
-  const inside = <><RowIcon tone={tone} Icon={Icon} /><span>{label}</span><b data-soft={soft || undefined} data-bad={bad || undefined} data-sum={sum || undefined}>{value}</b></>;
+export function TicketRow({ tone, Icon, label, value, soft, bad, good, sum, name, onOpen }: RowHead & { value: ReactNode; soft?: boolean; bad?: boolean; good?: boolean; sum?: boolean; /** Để trả con trỏ bàn phím về đúng dòng khi chọn xong. */ name?: string; onOpen?: () => void }) {
+  const inside = <><RowIcon tone={tone} Icon={Icon} /><span>{label}</span><b data-soft={soft || undefined} data-bad={bad || undefined} data-good={good || undefined} data-sum={sum || undefined}>{value}</b></>;
   return onOpen ? <button type="button" className="wt-row" data-row={name} aria-expanded="false" onClick={onOpen}>{inside}<ChevronsUpDown size={15} strokeWidth={2.5} aria-hidden="true" /></button> : <div className="wt-row">{inside}</div>;
 }
-/** Dòng dẫn sang một bảng khác. */
-export const TicketLink = ({ tone, Icon, label, onOpen }: RowHead & { onOpen: () => void }) => <button type="button" className="wt-row wt-link" onClick={onOpen}><RowIcon tone={tone} Icon={Icon} /><span>{label}</span><ChevronRight size={18} strokeWidth={2.5} aria-hidden="true" /></button>;
-type TextProps = { label: string; value: string; onChange: (value: string) => void; placeholder: string; max: number; id: string; onFocus?: () => void; onBlur?: () => void };
+/** Dòng dẫn sang một bảng khác, hoặc mở trang chi tiết trong cùng bảng. */
+export const TicketLink = ({ tone, Icon, label, value, bad, name, onOpen }: RowHead & { value?: string; bad?: boolean; name?: string; onOpen: () => void }) => <button type="button" className="wt-row wt-link" data-row={name} data-bad={bad || undefined} onClick={onOpen}><RowIcon tone={tone} Icon={Icon} /><span>{label}</span>{value && <b>{value}</b>}<ChevronRight size={18} strokeWidth={2.5} aria-hidden="true" /></button>;
+type TextProps = { label: string; value: string; onChange: (value: string) => void; placeholder: string; max: number; id: string; /** Chỉ gõ số thì mở bàn phím số. */ keys?: 'numeric' | 'decimal'; onFocus?: () => void; onBlur?: () => void };
 /** Ô gõ nằm ở phần giá trị của một dòng, chữ căn phải như các dòng khác. */
-export const RowInput = ({ label, value, onChange, placeholder, max, id, onFocus, onBlur }: TextProps) => <input id={id} value={value} maxLength={max} placeholder={placeholder} aria-label={label} autoComplete="off" enterKeyHint="done" onFocus={onFocus} onBlur={onBlur} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); dropKeyboard(); } }} />;
-/** Dòng gõ chữ; `after` là nút nhỏ ở cuối dòng. */
-export function TicketText({ tone, Icon, after, ...text }: Omit<RowHead, 'label'> & TextProps & { after?: ReactNode }) {
-  return <div className="wt-row" data-field=""><label><RowIcon tone={tone} Icon={Icon} /><span>{text.label}</span><RowInput {...text} /></label>{after}</div>;
+export const RowInput = ({ label, value, onChange, placeholder, max, id, keys, onFocus, onBlur }: TextProps) => <input id={id} value={value} maxLength={max} inputMode={keys} placeholder={placeholder} aria-label={label} autoComplete="off" enterKeyHint="done" onFocus={onFocus} onBlur={onBlur} onChange={e => onChange(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); dropKeyboard(); } }} />;
+/** Dòng gõ chữ; `after` là nút nhỏ ở cuối dòng, `unit` là đơn vị viết liền sau số đang gõ. */
+export function TicketText({ tone, Icon, after, unit, ...text }: Omit<RowHead, 'label'> & TextProps & { after?: ReactNode; unit?: string }) {
+  return <div className="wt-row" data-field=""><label><RowIcon tone={tone} Icon={Icon} /><span>{text.label}</span><RowInput {...text} />{unit && text.value !== '' && <em>{unit}</em>}</label>{after}</div>;
+}
+/** Dòng gõ một số tiền phụ (hạn mức, đang có, lương mỗi giờ), cùng cách gõ với số tiền trên cuống vé. */
+export function TicketMoney({ tone, Icon, label, value, onChange, placeholder = '0 ₫', max, digits, id }: RowHead & { value: string; onChange: (value: string) => void; placeholder?: string; max?: number; digits?: number; id: string }) {
+  const { plain, input } = useAmountField({ value, onChange, max, digits });
+  return <div className="wt-row" data-field="" data-money=""><label><RowIcon tone={tone} Icon={Icon} /><span>{label}</span><input {...input} id={id} placeholder={placeholder} aria-label={label} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); dropKeyboard(); } }} />{plain && value !== '' && <em aria-hidden="true">₫</em>}</label></div>;
 }
 /** Dòng có công tắc, cả dòng là vùng chạm. */
 export function TicketSwitch({ tone, Icon, label, hint, checked, onChange }: RowHead & { hint?: string; checked: boolean; onChange: (on: boolean) => void }) {
   return <button type="button" className="wt-row wt-switch" role="switch" aria-checked={checked} aria-label={hint ? `${label}, ${hint}` : label} onClick={() => onChange(!checked)}><RowIcon tone={tone} Icon={Icon} /><span>{label}</span><u aria-hidden="true" /></button>;
 }
 /** Danh sách các dòng. Mở một dòng (`open`) thì dòng ấy lên đầu, lựa chọn nằm ngay dưới, khung vẫn cao như cũ; `tall` lấy thêm chỗ của hàng nút phía trên cho tờ lịch.
+    `fold`: trong danh sách có một dòng gập đang mở. `least`: chỗ chọn cần ít nhất bấy nhiêu điểm. `page`: phần mở ra là một trang có các dòng riêng, cao theo nội dung.
     Mở và khép xong con trỏ bàn phím đi theo, người dùng bàn phím hay trình đọc màn hình không bị rơi về đầu trang. */
-export function TicketList({ rows, open, tall, children }: { rows: number; open?: (RowHead & { name: string; value: string; onClose: () => void; body: ReactNode }) | null; tall?: boolean; children: ReactNode }) {
+export function TicketList({ rows, open, tall, fold, children }: { rows: number; open?: (RowHead & { name: string; value: string; least?: number; page?: boolean; onClose: () => void; body: ReactNode }) | null; tall?: boolean; fold?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null), last = useRef<string | null>(null), name = open?.name ?? null;
   useEffect(() => {
     const before = last.current; last.current = name;
     if (before === name || !box.current?.isConnected) return;
     if (document.activeElement && document.activeElement !== document.body) return;
-    (name ? box.current.querySelector<HTMLElement>('.wt-row') : box.current.querySelector<HTMLElement>(`[data-row="${before}"]`))?.focus({ preventScroll: true });
+    (name ? box.current.querySelector<HTMLElement>('.wt-row') : box.current.querySelector<HTMLElement>(`[data-row="${before!.split('/')[0]}"]`))?.focus({ preventScroll: true });
   }, [name]);
-  return <div className="wt-list" ref={box} data-open={open ? '' : undefined} data-tall={tall || undefined} style={{ '--rows': rows } as CSSProperties}>{open ? <>
+  return <div className="wt-list" ref={box} data-open={open ? '' : undefined} data-tall={tall || undefined} data-fold={fold || undefined} style={{ '--rows': rows, ...(open?.least ? { '--least': `${open.least}px`, '--weeks': Math.max(5, Math.floor((open.least - 20) / 42)) } : {}) } as CSSProperties}>{open ? <>
     <button type="button" className="wt-row" aria-expanded="true" onClick={open.onClose}><RowIcon tone={open.tone} Icon={open.Icon} /><span>{open.label}</span><b>{open.value}</b><ChevronUp size={18} strokeWidth={2.6} aria-hidden="true" /></button>
-    <div className="wt-choose" key={open.name}>{open.body}</div></> : children}</div>;
+    <div className="wt-choose" data-page={open.page || undefined} key={open.name}>{open.body}</div></> : children}</div>;
 }
 /** Dòng mở tại chỗ: lựa chọn thả xuống ngay dưới dòng, các dòng khác vẫn thấy giá trị. `field` là ô gõ thay cho giá trị ở bên phải;
     `fixed`: bảng chỉ có một dòng để chọn nên dòng này luôn mở, không có mũi tên. */
-export function TicketFold({ tone, Icon, label, value, field, soft, open, fixed, onOpen, children }: RowHead & { value?: string; field?: ReactNode; soft?: boolean; open: boolean; fixed?: boolean; onOpen: () => void; children: ReactNode }) {
+export function TicketFold({ tone, Icon, label, value, field, soft, name: row, open, fixed, onOpen, children }: RowHead & { value?: string; /** Để trả con trỏ bàn phím về đúng dòng khi đóng tờ lịch. */ name?: string; field?: ReactNode; soft?: boolean; open: boolean; fixed?: boolean; onOpen: () => void; children: ReactNode }) {
   const turn = !fixed && <ChevronDown size={18} strokeWidth={2.5} aria-hidden="true" />, name = <><RowIcon tone={tone} Icon={Icon} /><span>{label}</span></>, shown = <b data-soft={soft || undefined}>{value}</b>;
   return <>
     {field ? <div className="wt-row" data-field=""><label>{name}{field}</label>{turn && <button type="button" className="wt-turn" aria-expanded={open} aria-label={`Gợi ý ${label.toLocaleLowerCase('vi')}`} onMouseDown={keep} onClick={onOpen}>{turn}</button>}</div>
-      : fixed ? <div className="wt-row">{name}{shown}</div> : <button type="button" className="wt-row wt-turn" aria-expanded={open} onClick={onOpen}>{name}{shown}{turn}</button>}
+      : fixed ? <div className="wt-row">{name}{shown}</div> : <button type="button" className="wt-row wt-turn" data-row={row} aria-expanded={open} onClick={onOpen}>{name}{shown}{turn}</button>}
     <div className="wt-fold" data-open={open || undefined} inert={!open}><div>{children}</div></div>
   </>;
 }
 
 /* ---- Lựa chọn trong một dòng */
-type DayPick = { value: string; onPick: (day: string) => void; today: string; side: DaySide; /** Ngày đã có khoản khác. */ marks?: ReadonlySet<string> };
+type DayPick = { value: string; onPick: (day: string) => void; today: string; side: DaySide; /** Ngày đã có khoản khác. */ marks?: ReadonlySet<string>; /** Chỉ chọn được trong khoảng này. */ min?: string; max?: string };
+const outside = (day: string, { min, max }: Pick<DayPick, 'min' | 'max'>) => (!!min && day < min) || (!!max && day > max);
 const near = (day: string, today: string) => day === today ? 'Nay' : day === addDay(today, 1) ? 'Mai' : day === addDay(today, -1) ? 'Qua' : weekdayShort(day);
-const DayCell = ({ day, value, onPick, today, side, marks }: DayPick & { day: string }) => <button type="button" aria-pressed={day === value} aria-label={`${dayWords(day, today, side)}${marks?.has(day) ? ', đã có khoản' : ''}`} onClick={() => onPick(day)}><span>{near(day, today)}</span><b>{Number(day.slice(8))}</b></button>;
+const DayCell = ({ day, value, onPick, today, side, marks, min, max }: DayPick & { day: string }) => <button type="button" aria-pressed={day === value} disabled={outside(day, { min, max })} aria-label={`${dayWords(day, today, side)}${marks?.has(day) ? ', đã có khoản' : ''}`} onClick={() => onPick(day)}><span>{near(day, today)}</span><b>{Number(day.slice(8))}</b></button>;
 /** Ô cuối của dải ngày: mở lịch cho mọi ngày khác; đang chọn một ngày xa thì ô này ghi luôn ngày đó. */
 const MoreDays = ({ value, far, onMore }: { value: string; far: boolean; onMore: () => void }) => <button type="button" aria-pressed={far} aria-label={far ? `Đang chọn ${dayMonth(value)}, mở lịch để đổi` : 'Chọn ngày khác trên lịch'} onClick={onMore}><span>{far ? weekdayShort(value) : 'Khác'}</span>{far ? <b data-far="">{dayMonth(value)}</b> : <CalendarDays size={21} strokeWidth={2.2} aria-hidden="true" />}</button>;
 /** Dải bảy ô: sáu ngày gần nhất và ô mở lịch. Khoản đã qua thì ô mở lịch đứng đầu, hôm nay đứng cuối. `weeks`: hai hàng, mười ba ngày. */
@@ -209,7 +222,7 @@ export function TicketDays({ onMore, weeks, ...pick }: DayPick & { onMore: () =>
   return <div className="wt-days" data-weeks={weeks || undefined} role="group" aria-label="Chọn ngày">{side === 'next' ? <>{cells}{more}</> : <>{more}{cells}</>}</div>;
 }
 /** Tờ lịch cuộn dọc, mỗi hàng một tuần, ngày đầu tháng ghi kèm tháng. `onMonth` báo tháng đang thấy để ghi lên dòng đầu. */
-export function TicketCalendar({ value, onPick, today, side, marks, onMonth }: DayPick & { onMonth: (month: string) => void }) {
+export function TicketCalendar({ value, onPick, today, side, marks, min, max, onMonth }: DayPick & { onMonth: (month: string) => void }) {
   const [days] = useState(() => calendarDays(today, side, value)), grid = useRef<HTMLDivElement>(null), said = useRef('');
   const row = () => grid.current ? grid.current.scrollHeight / (days.length / 7) : 0;
   const tell = () => {
@@ -226,19 +239,27 @@ export function TicketCalendar({ value, onPick, today, side, marks, onMonth }: D
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ đặt chỗ đứng một lần khi tờ lịch vừa mở
   }, []);
   return <div className="wt-calendar"><p aria-hidden="true">{['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(name => <span key={name}>{name}</span>)}</p>
-    <div ref={grid} role="group" aria-label="Chọn ngày trên lịch" onScroll={tell}>{days.map(day => { const first = day.endsWith('-01'), past = day < today; return <button type="button" key={day} aria-pressed={day === value} disabled={side === 'past' && day > today} data-off={(side === 'next' && past) || undefined} data-today={day === today || undefined} aria-label={`${dayWords(day, today, side)}${marks?.has(day) ? ', đã có khoản' : ''}`} onClick={() => onPick(day)}>{first ? <em>1/{Number(day.slice(5, 7))}</em> : Number(day.slice(8))}{marks?.has(day) && <i aria-hidden="true" />}</button>; })}</div></div>;
+    <div ref={grid} role="group" aria-label="Chọn ngày trên lịch" onScroll={tell}>{days.map(day => { const first = day.endsWith('-01'), past = day < today; return <button type="button" key={day} aria-pressed={day === value} disabled={(side === 'past' && day > today) || outside(day, { min, max })} data-off={(side === 'next' && past) || undefined} data-today={day === today || undefined} aria-label={`${dayWords(day, today, side)}${marks?.has(day) ? ', đã có khoản' : ''}`} onClick={() => onPick(day)}>{first ? <em>1/{Number(day.slice(5, 7))}</em> : Number(day.slice(8))}{marks?.has(day) && <i aria-hidden="true" />}</button>; })}</div></div>;
 }
-/** Vài lựa chọn xếp ô. `picture` là hình 3D bên trái; `Icon` là biểu tượng ở trên, chữ ở dưới. Chạm lại ô đang chọn để bỏ khi `onPick` cho phép. */
-export type TicketTile<T> = { id: T; label: string; picture?: string; Icon?: LucideIcon; tone?: RowTone; aria?: string };
-export function TicketTiles<T extends string>({ label, items, value, onPick, columns = 2 }: { label: string; items: readonly TicketTile<T>[]; value: T | null; onPick: (id: T) => void; columns?: 2 | 4 }) {
-  return <div className="wt-tiles" role="group" aria-label={label} data-columns={columns} data-many={items.length > columns * 2 || undefined}>{items.map(({ id, label: text, picture, Icon, tone, aria }) => <button type="button" key={id} data-plain={picture || Icon ? undefined : ''} aria-pressed={id === value} aria-label={aria} onClick={() => onPick(id)}>{picture && <img src={picture} alt="" width={45} height={41} draggable={false} />}{Icon && tone && <RowIcon tone={tone} Icon={Icon} />}<span>{text}</span></button>)}</div>;
+/** Vài lựa chọn xếp ô. `picture` là hình 3D bên trái, `art` là hình trong kho hình chung; `Icon` là biểu tượng ở trên, chữ ở dưới. Ba cột: hình ở trên, đủ chín danh mục trong một lưới.
+    Chạm lại ô đang chọn để bỏ khi `onPick` cho phép. */
+export type TicketTile<T> = { id: T; label: string; note?: string; picture?: string; art?: PictureId; Icon?: LucideIcon; tone?: RowTone; aria?: string };
+export function TicketTiles<T extends string>({ label, items, value, onPick, columns = 2 }: { label: string; items: readonly TicketTile<T>[]; value: T | null; onPick: (id: T) => void; columns?: 2 | 3 | 4 }) {
+  return <div className="wt-tiles" role="group" aria-label={label} data-columns={columns} data-many={items.length > columns * 2 || undefined}>{items.map(({ id, label: text, note, picture, art, Icon, tone, aria }) => <button type="button" key={id} data-plain={picture || art || Icon ? undefined : ''} aria-pressed={id === value} aria-label={aria} onClick={() => onPick(id)}>{picture && <img src={picture} alt="" width={45} height={41} draggable={false} />}{art && <TicketPic id={art} frame={columns === 3 ? [44, 38] : [38, 35]} />}{Icon && tone && <RowIcon tone={tone} Icon={Icon} />}<span>{text}{note && <small>{note}</small>}</span></button>)}</div>;
 }
 /** Vài lựa chọn chỉ có chữ, chia đều một hàng. */
-export const TicketWords = <T extends string>({ label, items, value, onPick }: { label: string; items: readonly { id: T; label: string }[]; value: T; onPick: (id: T) => void }) => <div className="wt-words" role="group" aria-label={label}>{items.map(({ id, label: text }) => <button type="button" key={id} aria-pressed={id === value} onClick={() => onPick(id)}>{text}</button>)}</div>;
+export const TicketWords = <T extends string>({ label, items, value, onPick }: { label: string; items: readonly { id: T; label: string; aria?: string }[]; value: T; onPick: (id: T) => void }) => <div className="wt-words" role="group" aria-label={label} data-many={items.length > 5 || undefined}>{items.map(({ id, label: text, aria }) => <button type="button" key={id} aria-label={aria === text ? undefined : aria} aria-pressed={id === value} onClick={() => onPick(id)}>{text}</button>)}</div>;
+
+/** Vài mốc ngày có tên (hết tuần, cuối tháng) thay cho dải bảy ngày; ô cuối mở lịch cho mọi ngày khác. */
+export const TicketMarks = ({ items, value, onPick, onMore }: { items: readonly { day: string; top: string; text: string }[]; value: string; onPick: (day: string) => void; /** Không có khi tờ lịch đã nằm ngay dưới. */ onMore?: () => void }) => {
+  const far = value !== '' && !items.some(m => m.day === value);
+  return <div className="wt-marks" role="group" aria-label="Chọn mốc ngày">{items.map(m => <button type="button" key={m.day} aria-pressed={m.day === value} onClick={() => onPick(m.day)}><span>{m.top}</span><b>{m.text}</b></button>)}
+    {onMore && <button type="button" aria-pressed={far} aria-label={far ? `Đang chọn ${dayMonth(value)}, mở lịch để đổi` : 'Chọn ngày khác trên lịch'} onClick={onMore}><span>Ngày khác</span>{far ? <b>{dayMonth(value)}</b> : <CalendarDays size={21} strokeWidth={2.2} aria-hidden="true" />}</button>}</div>;
+};
 
 /* ---- Phần xé */
 /** Nút lưu chiếm phần rộng; phần nhỏ bên trái (ghi tiếp, xoá) ngăn bằng nét đứt. */
-export const TicketTear = ({ save, onSave, Icon = Check, before, side }: { save: string; onSave: () => void; Icon?: LucideIcon; /** Biểu tượng đứng trước chữ. */ before?: boolean; side?: { label: string; Icon: LucideIcon; aria?: string; onClick: () => void } }) => {
+export const TicketTear = ({ save, onSave, Icon = Check, before, side, link }: { save: string; onSave: () => void; Icon?: LucideIcon; /** Biểu tượng đứng trước chữ. */ before?: boolean; /** Nút lưu là một lối tải tệp. */ link?: { href: string; download: string }; side?: { label: string; Icon: LucideIcon; aria?: string; onClick: () => void } }) => {
   const mark = <Icon size={22} strokeWidth={before ? 2.6 : 2.8} aria-hidden="true" />;
-  return <>{side && <button type="button" className="wt-side" aria-label={side.aria} onMouseDown={keep} onClick={side.onClick}><side.Icon size={20} strokeWidth={2.5} aria-hidden="true" />{side.label}</button>}<button type="button" className="wt-save" onClick={onSave}>{before && mark}<span>{save}</span>{!before && mark}</button></>;
+  return <>{side && <button type="button" className="wt-side" aria-label={side.aria} onMouseDown={keep} onClick={side.onClick}><side.Icon size={20} strokeWidth={2.5} aria-hidden="true" />{side.label}</button>}{link ? <a className="wt-save" {...link}><span>{save}</span>{mark}</a> : <button type="button" className="wt-save" onClick={onSave}>{before && mark}<span>{save}</span>{!before && mark}</button>}</>;
 };
