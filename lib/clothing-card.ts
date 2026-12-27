@@ -66,3 +66,32 @@ export async function friendCardFile(card:FriendCard,catalog:ClothingPiece[],pho
  const canvas=sheet(...FRIEND_CARD),ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');await drawFriendCard(ctx,card,catalog,photoOf);
  const blob=await new Promise<Blob|null>(done=>canvas.toBlob(done,'image/jpeg',.92));if(!blob)throw new Error('canvas');return new File([blob],'mac-bo-nao.jpg',{type:'image/jpeg'});
 }
+
+// Ảnh “Hẹn màu”: mỗi người một ô với đúng bộ gợi ý, chấm màu và tên gọi, để cả nhóm nhìn một tấm là hiểu.
+export const GROUP_CARD=[1080,1350] as const;
+const HEAD=222,FOOT=66;
+export type GroupCard={title:string;note:string;people:{name:string;shade:{name:string;hex:string};panel:string;selection:ClothingSelection}[];/** Số ô mỗi hàng. */rows:number[];site:string};
+/** Chỗ của từng ô trên ảnh, tính theo phần trăm, để đặt vùng chạm đúng lên từng người. */
+export function groupBoxes(rows:number[]){
+ const [width,height]=GROUP_CARD,each=(height-HEAD-FOOT)/rows.length;return rows.flatMap((size,row)=>Array.from({length:size},(_,at)=>({x:width*at/size,y:HEAD+each*row,w:width/size,h:each})));
+}
+const fitText=(ctx:Ctx,text:string,width:number,weight:number,size:number,least:number,face:string)=>{let now=size;do ctx.font=weight+' '+now+'px '+face;while(ctx.measureText(text).width>width&&--now>least);return now;};
+export async function drawGroupCard(ctx:Ctx,{title,note,people,rows,site}:GroupCard,catalog:ClothingPiece[],photoOf:PhotoOf){
+ const [width,height]=GROUP_CARD,boxes=groupBoxes(rows);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);ctx.fillStyle=INK;ctx.textBaseline='alphabetic';ctx.textAlign='left';
+ spaced(ctx,-2.2);fitText(ctx,title,width-108,800,92,48,DISPLAY);ctx.fillText(title,52,116);spaced(ctx,-1.1);fitText(ctx,note,width-108,520,45,28,TEXT);ctx.fillText(note,56,182);
+ for(const [index,person] of people.entries()){
+  const {x,y,w,h}=boxes[index],tight=w<400,label=tight?122:92;ctx.fillStyle=person.panel;ctx.fillRect(x,y,Math.ceil(w),Math.ceil(h));
+  await drawOutfit(ctx,person.selection,catalog,{x:x+20,y:y+26,w:w-40,h:h-label-34},photoOf);
+  const line=y+h-(tight?74:40),dot=tight?18:23,left=x+(tight?20:34);ctx.beginPath();ctx.arc(left+dot,line-dot*.62,dot+4,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.beginPath();ctx.arc(left+dot,line-dot*.62,dot-1,0,Math.PI*2);ctx.fillStyle=person.shade.hex;ctx.fill();
+  ctx.fillStyle=INK;const at=left+dot*2+18,shade=person.shade.name.toLowerCase();
+  if(tight){spaced(ctx,-1);fitText(ctx,person.name,x+w-at-12,740,44,24,TEXT);ctx.fillText(person.name,at,line);spaced(ctx,-.8);fitText(ctx,shade,w-34,540,38,22,TEXT);ctx.fillText(shade,left,line+48);}
+  else{spaced(ctx,-.9);ctx.font='540 41px '+TEXT;const wide=ctx.measureText(shade).width;ctx.textAlign='right';ctx.fillText(shade,x+w-32,line);ctx.textAlign='left';spaced(ctx,-1.4);fitText(ctx,person.name,x+w-32-wide-22-at,740,51,26,TEXT);ctx.fillText(person.name,at,line);}
+ }
+ ctx.fillStyle=INK;spaced(ctx,-.6);ctx.font='560 31px '+TEXT;ctx.fillText('Hẹn màu bằng Tôi Tự Lập',56,height-22);ctx.textAlign='right';ctx.fillText(site,width-56,height-22);ctx.textAlign='left';
+}
+export async function groupCardFile(card:GroupCard,catalog:ClothingPiece[],photoOf:PhotoOf):Promise<File>{
+ const text=[card.title,card.note,...card.people.map(person=>person.name+' '+person.shade.name.toLowerCase()),'Hẹn màu bằng Tôi Tự Lập '+card.site].join(' ');
+ await Promise.all(['800 92px Bricolage','520 45px Geist','740 51px Geist','560 31px Geist'].map(font=>document.fonts?.load(font,text).catch(()=>[])));
+ const canvas=sheet(...GROUP_CARD),ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');await drawGroupCard(ctx,card,catalog,photoOf);
+ const blob=await new Promise<Blob|null>(done=>canvas.toBlob(done,'image/jpeg',.92));if(!blob)throw new Error('canvas');return new File([blob],'hen-mau.jpg',{type:'image/jpeg'});
+}

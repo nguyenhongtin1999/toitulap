@@ -5,7 +5,7 @@ import type {ClothingLook,ClothingPiece,ClothingSelection,ClothingWearer} from '
 import {dayAfter,daySky} from '../lib/clothing-day.mjs';
 import {garmentShort} from '../lib/clothing-match.mjs';
 import {packTrip} from '../lib/clothing-plan.mjs';
-import {TRIP_KINDS,tripSky,type ClothingTrip} from '../lib/clothing-trip';
+import {TRIP_KINDS,tripSky,tripUse,type ClothingTrip} from '../lib/clothing-trip';
 import {WEATHER_CITIES,loadWidgetWeather} from '../lib/widget-weather.mjs';
 import {ClothingBack} from './clothing-detail';
 import {GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
@@ -18,11 +18,32 @@ const ICONS={personal:Palmtree,visit:Home,work:BriefcaseBusiness},KINDS:Clothing
 const TONES=['sky','pink','lime','lilac','peach','mint','sun'] as const;
 
 /** Những gì đã chọn cho chuyến, giữ lại khi mở xem một bộ rồi quay về. */
-export type TripDraft={days:number;kind:'personal'|'work'|'visit';place:string;drop:string[]};
+export type TripDraft={days:number;kind:'personal'|'work'|'visit';place:string;drop:string[];/** Vali đã có sẵn món từ lịch Tết: mang đúng những món đó, không chọn lại. */given?:TripGiven};
+export type TripGiven={name:string;pieces:ClothingPiece[];outfits:{label:string;selection:ClothingSelection;title:string}[];sky:Sky};
 export const FIRST_TRIP:TripDraft={days:3,kind:'personal',place:'',drop:[]};
 type Props={draft:TripDraft;onDraft:(draft:TripDraft)=>void;who:ClothingWearer;today:string;cityId:string;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];onBack:()=>void;onLook:(title:string,selection:ClothingSelection)=>void;onRoll:()=>void;onPack:(trip:ClothingTrip)=>void};
+/** Hàng trong vali: áo trên cùng, quần và khoác ở giữa, giày túi dưới đáy; nhiều món thì mỗi ngăn thêm hàng. */
+const layers=(pieces:ClothingPiece[])=>[pieces.filter(piece=>piece.slot==='top'),[...pieces.filter(piece=>piece.slot==='bottom'),...pieces.filter(piece=>piece.slot==='layer')],[...pieces.filter(piece=>piece.slot==='shoes'),...pieces.filter(piece=>piece.slot==='bag')]].flatMap((row,kind)=>{const lines=Math.ceil(row.length/5),each=Math.ceil(row.length/(lines||1));return Array.from({length:lines},(_,index)=>({kind,row:row.slice(index*each,index*each+each)}));});
+/** Vali mang đúng những món đã xếp trong lịch: chạm một món để xem mặc ngày nào. */
+function GivenTrip({given,catalog,onBack,onLook,onPack,onFewer}:{given:TripGiven;catalog:ClothingPiece[];onBack:()=>void;onLook:Props['onLook'];onPack:Props['onPack'];onFewer:()=>void}){
+ const {pieces,outfits,sky,name}=given,[on,setOn]=useState(''),piece=pieces.find(item=>item.id===on),first=outfits[0]?.label,last=outfits.at(-1)?.label.toLowerCase();
+ return <section className="cl-trip">
+  <section className="cl-stage cl-say cl-trip-say"><div className="cl-look-top"><ClothingBack onBack={onBack}/><h2 tabIndex={-1} data-page-title>Vali {name.toLowerCase().replace('tết','Tết')}</h2></div><p className="cl-trip-given">{first}{last!==first?.toLowerCase()&&' đến '+last}, mang đúng những món trong lịch.</p></section>
+  <div className="cl-line"><h2>{pieces.length} món cho {outfits.length} ngày</h2><button type="button" className="cl-quiet" onClick={onFewer}>Xếp ít món hơn</button></div>
+  <div className="cl-case is-given" role="group" aria-label="Những món trong vali, chạm một món để xem mặc ngày nào"><i aria-hidden="true"/>{layers(pieces).map(({kind,row},index)=><div key={index} data-kind={kind} data-count={row.length}>{row.map(item=><button type="button" key={item.id} aria-pressed={on===item.id} aria-label={item.name+', '+tripUse(item,outfits).toLowerCase()} data-slot={item.slot} onClick={()=>setOn(on===item.id?'':item.id)}><GarmentTile piece={item} size={1.16}/></button>)}</div>)}</div>
+  <p className="cl-trip-said" role="status">{piece?garmentShort(piece)+': '+tripUse(piece,outfits).toLowerCase()+'.':'Chạm một món để xem mặc ngày nào.'}</p>
+  <div className="cl-line"><h2>Mỗi ngày một bộ</h2></div>
+  <div className="cl-shelf">{outfits.map((outfit,index)=><button type="button" key={index} data-tone={TONES[index%7]} aria-label={outfit.label+', xem bộ '+outfit.title} onClick={()=>onLook(outfit.title,outfit.selection)}><OutfitFit selection={outfit.selection} catalog={catalog} bag={false}/><strong>{outfit.label}</strong><small>{outfitTitle(outfit.title)}</small></button>)}</div>
+  <div className="cl-bar"><button type="button" className="cl-button is-sun" onClick={()=>onPack({days:outfits.length,purpose:'visit',name,place:'',sky,pieces,outfits})}><Luggage size={20} strokeWidth={2.1}/>Chuyển sang Soạn đồ<ArrowUpRight size={19} strokeWidth={2.2}/></button></div>
+  <p className="cl-note">Bên Soạn đồ có sẵn từng món, mở ra là thấy ngày mặc, kèm giấy tờ, sạc và đồ cá nhân. Chuyến đang soạn dở được cất vào Chuyến đã lưu.</p>
+ </section>;
+}
 /** Vali gọn: chọn số ngày, trang chọn ít món mà ngày nào cũng có bộ; chạm một món để đổi món khác. */
-export function ClothingTripPage({draft,onDraft,who,today,cityId,catalog,wardrobe,looks,onBack,onLook,onRoll,onPack}:Props){
+export function ClothingTripPage(props:Props){
+ const {draft,onDraft,catalog,onBack,onLook,onPack}=props,{given}=draft;
+ return given?<GivenTrip {...{given,catalog,onBack,onLook,onPack}} onFewer={()=>onDraft({...draft,given:undefined,place:given.sky.t<22?'lanh':given.sky.t<28?'mat':'nong'})}/>:<FreeTrip {...props}/>;
+}
+function FreeTrip({draft,onDraft,who,today,cityId,catalog,wardrobe,looks,onBack,onLook,onRoll,onPack}:Props){
  const {days,kind:kindId,place,drop}=draft,setDrop=(next:string[])=>onDraft({...draft,drop:next}),[said,setSaid]=useState(''),[skies,setSkies]=useState<Record<string,(Sky|null)[]>>({}),kind=TRIP_KINDS.find(item=>item.id===kindId)!;
  // Dự báo của sáu thành phố có sẵn trong app, đọc một lần khi mở trang; nơi khác thì tự chọn trời.
  useEffect(()=>{const controller=new AbortController();for(const id of Object.keys(WEATHER_CITIES))loadWidgetWeather(id,{signal:controller.signal}).then(reading=>{if(!controller.signal.aborted)setSkies(now=>({...now,[id]:Array.from({length:6},(_,index)=>daySky(reading,dayAfter(today,index+1)) as Sky|null)}));}).catch(()=>{/* chưa có dự báo cho nơi này: vẫn tự chọn trời được */});return()=>controller.abort();},[today]);

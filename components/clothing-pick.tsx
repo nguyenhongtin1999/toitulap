@@ -1,11 +1,12 @@
 'use client';
 import {createElement,Fragment,useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {AirVent,Briefcase,Check,ChevronDown,CircleHelp,Cloud,CloudRain,CloudSun,Coffee,FileUser,Flower2,Gem,GraduationCap,House,PartyPopper,Ribbon,Sun,TrainFront,TreePalm,Wind,type LucideIcon} from 'lucide-react';
+import {AirVent,Briefcase,BrushCleaning,Bus,Check,ChevronDown,CircleHelp,Cloud,CloudRain,CloudSun,Coffee,FileUser,Flower,Flower2,Gem,Gift,GraduationCap,House,MoonStar,PartyPopper,Ribbon,School,Soup,Sun,TrainFront,TreePalm,Users,UsersRound,Wind,type LucideIcon} from 'lucide-react';
 import {CLOTHING_OCCASIONS,type ClothingLook,type ClothingOccasion,type ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingWeather} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
+import {TET_EVENTS} from '../lib/clothing-tet.mjs';
 import {WEATHER_CITIES} from '../lib/widget-weather.mjs';
 import {GarmentPhoto} from './clothing-fit';
 import {useSystemBack} from './use-system-back';
@@ -13,7 +14,7 @@ import {useSystemBack} from './use-system-back';
 export type ClothingChoice={id:string;title:string;mark?:ReactNode;/** Nhóm chứa lựa chọn này, khi bảng có hàng nhóm ở trên. */group?:string;/** Tên phần, viết một dòng nhỏ trước lựa chọn đầu tiên của phần đó. */section?:string;/** Chữ nhỏ bên phải, ví dụ trời của ngày đó. */note?:ReactNode};
 export type ClothingChoiceGroup={id:string;title:string};
 export const OCCASION_ICONS:Record<ClothingOccasion,LucideIcon>={'Đi học':GraduationCap,'Đi làm':Briefcase,'Đi chơi':TreePalm,'Hẹn gặp':Coffee,'Dự tiệc':PartyPopper,'Di chuyển':TrainFront};
-export const EVENT_ICONS:Record<string,LucideIcon>={'phong-van':FileUser,'dam-cuoi':Gem,'le-chua':Flower2,'vieng-tang':Ribbon,'tet':House};
+export const EVENT_ICONS:Record<string,LucideIcon>={'phong-van':FileUser,'dam-cuoi':Gem,'le-chua':Flower2,'vieng-tang':Ribbon,'tet':House,'tet-don':BrushCleaning,'tet-tat-nien':Soup,'tet-giao-thua':MoonStar,'tet-chuc':Gift,'tet-ngoai':UsersRound,'tet-thay':School,'tet-xuan':Flower,'tet-ban':Users,'tet-duong':Bus};
 export const whenIcon=(occasion:ClothingOccasion,event?:string)=>event&&EVENT_ICONS[event]||OCCASION_ICONS[occasion];
 /** Biểu tượng trời của một ngày trong bảng chọn ngày và trong lịch bảy ngày. */
 export const skyIcon=(sky:{t:number;rain:boolean;text:string}):LucideIcon=>sky.rain?CloudRain:/nắng/.test(sky.text)?Sun:/râm|mát/.test(sky.text)?CloudSun:sky.t<22?Cloud:Sun;
@@ -22,8 +23,10 @@ const WEATHER:Record<ClothingWeather,[string,LucideIcon]>={'Chưa chọn':['Chư
 const mark=(Icon:LucideIcon)=><Icon size={19} strokeWidth={2.1}/>;
 
 export const occasionChoices=(all=''):ClothingChoice[]=>[...(all?[{id:'Tất cả',title:all}]:[]),...CLOTHING_OCCASIONS.map(({id})=>({id,title:id,mark:mark(OCCASION_ICONS[id])}))];
-/** Buổi thường ngày, rồi tới những dịp cần để ý hơn; chọn dịp nào thì cả trang ghép theo dịp đó. */
-export const whenChoices=():ClothingChoice[]=>[...occasionChoices(),...CLOTHING_EVENTS.map(({id,title})=>({id,title,section:'Dịp cần để ý hơn',mark:mark(EVENT_ICONS[id])}))];
+/** Việc của một ngày Tết, thêm đi lễ chùa. */
+export const tetChoices=():ClothingChoice[]=>[...TET_EVENTS,...CLOTHING_EVENTS.filter(event=>event.id==='le-chua')].map(({id,title})=>({id,title,mark:mark(EVENT_ICONS[id])}));
+/** Buổi thường ngày, rồi tới những dịp cần để ý hơn; chọn dịp nào thì cả trang ghép theo dịp đó. Từ 28 Chạp tới mùng 5 thì việc ngày Tết đứng trước. */
+export const whenChoices=(tet=false):ClothingChoice[]=>[...(tet?tetChoices():[]),...occasionChoices().map(choice=>tet?{...choice,section:'Buổi thường ngày'}:choice),...CLOTHING_EVENTS.filter(event=>!tet||!['le-chua','tet'].includes(event.id)).map(({id,title})=>({id,title,section:'Dịp cần để ý hơn',mark:mark(EVENT_ICONS[id])}))];
 /** Có dự báo thì mục đầu là “Theo dự báo”; chưa có thì mục đầu là “Chưa rõ”. */
 export const weatherChoices=(forecast=false):ClothingChoice[]=>[...(forecast?[{id:'auto',title:'Theo dự báo',mark:mark(CloudSun)}]:[]),...(['Chưa chọn','Nóng','Có thể mưa','Phòng máy lạnh','Se lạnh'] as ClothingWeather[]).slice(forecast?1:0).map(id=>({id,title:WEATHER[id][0],mark:mark(WEATHER[id][1])}))];
 export const cityChoices:ClothingChoice[]=Object.entries(WEATHER_CITIES).map(([id,{name}])=>({id,title:name}));

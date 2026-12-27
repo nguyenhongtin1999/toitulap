@@ -33,7 +33,7 @@ const CORNERS:{id:ClothingCorner;title:string;note:string;Icon:LucideIcon;tone:s
 /** Bộ này ở đâu ra, đủ ngắn để nằm dưới hình nhỏ. */
 export const outfitLabel=(outfit:ClothingOutfit)=>outfit.label||(outfit.mine?'Từ tủ của bạn':outfit.available?'Có '+outfit.available+' trên '+outfit.total+' món':'Bộ mẫu');
 /** Nền của dịp; áo hay váy gần trùng màu nền thì đổi sang nền khác để bộ đồ vẫn nổi rõ. */
-const TONE_HEX:Record<string,string>={sky:'#bcd5ff',pink:'#ffbfd3',mint:'#b9e8d8',ash:'#d9dee8',peach:'#ffbf80'},TONE_SPARE:Record<string,string>={sky:'peach',pink:'lilac',mint:'sky',ash:'lilac',peach:'sun'};
+const TONE_HEX:Record<string,string>={sky:'#bcd5ff',pink:'#ffbfd3',mint:'#b9e8d8',ash:'#d9dee8',peach:'#ffbf80',sun:'#ffd43a',lilac:'#ddd0ff'},TONE_SPARE:Record<string,string>={sky:'peach',pink:'lilac',mint:'sky',ash:'lilac',peach:'sun',sun:'sky',lilac:'mint'};
 const eventTone=(event:ClothingEvent,pieces:ClothingPiece[])=>{const upper=pieces.find(piece=>piece.slot==='layer')||pieces.find(piece=>piece.slot==='top');return upper&&toneGap(upper.hex,TONE_HEX[event.tone])<8?TONE_SPARE[event.tone]:event.tone;};
 /** Tên dài thì chữ nhỏ dần để vẫn gọn trong nửa bên trái của bộ lớn. */
 export const titleSize=(title:string)=>{const parts=title.split(', '),half=parts.length>1?Math.max(...parts.map(part=>part.length)):0;return half>15?'4':half>12||title.length>30?'3':title.length>20||half>9?'2':title.length>14||half>7?'1':undefined;};
