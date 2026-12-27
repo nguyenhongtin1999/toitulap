@@ -94,10 +94,25 @@ test('kiểu dáng chỉ có tác dụng khi dùng bản Túi mù, nạp ngay sa
 
 test('nút đủ to để bấm, chữ không quá nhỏ, chuyển động tắt được, xé được bằng vuốt, chạm và phím',()=>{
  for(const [,size] of css.matchAll(/font-size:([\d.]+)rem/g))assert.ok(Number(size)*16>=12.5,'chữ '+size+'rem');
- for(const name of ['.eb-back','.eb-topics button','.eb-social button','.eb-season']){const rule=rules.find(item=>item.selector===name);assert.ok(Number(/min-height:(\d+)px/.exec(rule.toString())[1])>=44,name);}
+ for(const name of ['.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button','.eb-topics button','.eb-social button','.eb-season']){const rule=rules.find(item=>item.selector===name);assert.ok(Number(/min-height:(\d+)px/.exec(rule.toString())[1])>=44,name);}
  assert.match(css,/html\[data-reduce-motion="true"\] :is\(\.eb,\.eb \*,\.eb-panel \*\) \{ animation:none!important; transition:none!important; \}/);
  assert.match(read('app/home-explore.css'),/@media\(prefers-reduced-motion:reduce\)\{\.home-explore \*,\.ex-panel \*\{animation:none!important/,'trang và bảng mới vẫn là .home-explore và .ex-panel');
  const bags=read('components/explore-bags.tsx');assert.match(bags,/<button ref=\{bag\} type="button" className="eb-bag"[^\n]*aria-label="Xé túi Hôm nay để nhận một món" onPointerDown/);assert.match(bags,/event\.detail===0/);assert.match(bags,/role="status"/);assert.match(css,/button\.eb-bag \{[^}]*touch-action:pan-y/);
  // Không gợi trò chơi, may rủi hay phần thưởng: túi nào cũng ra một món để đọc, xem hoặc nghe.
  assert.doesNotMatch(bags+read('components/home-explore.tsx'),/[Tt]rò chơi|trúng thưởng|may mắn|vòng quay|phần thưởng|điểm thưởng/);
+});
+
+test('ba mục ghi đúng số món, nút quay lại của túi nằm ở thanh tiêu đề, đầu trang có nhãn và lời mô tả',()=>{
+ const page=read('components/home-explore.tsx'),workspace=read('components/explore-workspace.tsx'),bags=read('components/explore-bags.tsx'),shelf=read('components/explore-shelf.tsx'),preview=read('components/explore-preview.tsx');
+ // Số món lấy từ danh mục đang bày, không gõ tay; hết mùa Tết thì tự bớt.
+ assert.match(workspace,/count:bagsOn\(today\)\.length,unit:'món'/);assert.match(workspace,/count:guides\?\.length\|\|0,unit:'hướng dẫn'/);assert.match(workspace,/count:LIBRARY\.length,unit:'bài'/);
+ assert.match(workspace,/aria-label=\{count\?`\$\{name\}, \$\{count\} \$\{unit\}`:undefined\}/);assert.match(workspace,/<sup aria-hidden="true">\{count\}<\/sup>/);assert.match(workspace,/<Icon size=\{18\}\/>\{name\}/,'bản Năm cánh cửa giữ biểu tượng');
+ // Quay lại: trang gửi cách về, khung ba mục đăng ký với thanh tiêu đề, dùng chung chỗ với bài Thư viện và Cẩm nang.
+ assert.match(page,/onRoom\?\.\(backTo\?\{back:\(\)=>goBack\.current\(\),label:backTo\}:null\)/);assert.match(workspace,/if\(screen!=='feed'\|\|!room\)return;onLibraryBack\?\.\(room\.back,room\.label\);return\(\)=>onLibraryBack\?\.\(null\);/);
+ assert.match(preview,/leading=\{back&&<button type="button" className="round-icon-button app-header-back"/);for(const [file,text] of [['túi',bags],['kệ',shelf]])assert.doesNotMatch(text,/Quay lại|onBack|eb-back/,file);assert.doesNotMatch(css,/eb-back/);
+ // Lời mô tả ngắn để vừa một dòng trên máy thường, và không nhắc lại con số đã nằm ở nhãn.
+ const notes=[...page.matchAll(/const BAG_NOTES[^=]*=\{([^}]*)\}/g)].flatMap(match=>[...match[1].matchAll(/(\w+):'([^']+)'/g)]).map(([,room,note])=>({room,note}));
+ assert.deepEqual(notes.map(item=>item.room),['read','videos','podcasts','play','community']);for(const {room,note} of [...notes,...EXPLORE_TOPICS.map(topic=>({room:topic.name,note:topic.note}))]){assert.ok(note.length<=26,room+': '+note);assert.doesNotMatch(note,/\d|bài viết|podcast|[.!]$/,room);}
+ // Chữ của ba mục đọc rõ trên nền trang chính, ở cả hai nền.
+ for(const [ink,muted,paper] of [['#24124d','#5b4b82','#dccfff'],['#efe7ff','#c3b6e6','#26184a']]){assert.ok(css.includes(ink)&&css.includes(muted)&&css.includes(paper));assert.ok(contrast(ink,paper)>=7);assert.ok(contrast(muted,paper)>=4.5,muted);}
 });

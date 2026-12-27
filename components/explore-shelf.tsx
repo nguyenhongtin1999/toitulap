@@ -2,11 +2,11 @@
 // Khám phá · Kệ của bạn: nhân vật của những bài đã đọc đứng trên kệ, bốn bạn một tấm ván. Bạn nào chưa về thì chỉ thấy cái bóng.
 // Dữ liệu ở lib/explore-shelf.ts, tên ở content/explore-friends.ts, kiểu dáng ở app/explore-shelf.css.
 import {useContext,useEffect,useState,useSyncExternalStore,type CSSProperties} from 'react';
-import {ArrowLeft,ChevronRight} from 'lucide-react';
+import {ChevronRight} from 'lucide-react';
 import {FINDS} from '../content/explore-finds';
 import {FRIENDS,FRIEND_DROP} from '../content/explore-friends';
 import type {ExploreEditorial} from '../content/explore-catalog';
-import {meetFriend,readShelf,shelfCount,shelfFriends,watchShelf,type Shelf} from '../lib/explore-shelf';
+import {meetFriend,readShelf,shelfCount,shelfFriends,shelfTag,watchShelf,type Shelf} from '../lib/explore-shelf';
 import {ExploreDesignPin} from '../lib/explore-design-live';
 import {dayKey} from '../lib/habits';
 
@@ -37,9 +37,9 @@ export function ShelfStrip({today,onPick}:{today:string;onPick:()=>void}){
 }
 
 /** Đầu trang của kệ, cùng dáng với đầu trang của một túi, ba bạn đứng thay chỗ chiếc túi. */
-export function ShelfHead({today,onBack}:{today:string;onBack:()=>void}){
+export function ShelfHead({today}:{today:string}){
  const {home,away}=shelfFriends(useShelf(),today);
- return <header className="eb-room"><button type="button" className="eb-back" onClick={onBack}><ArrowLeft size={19} strokeWidth={2.4} aria-hidden="true"/>Quay lại</button><div><h2>Kệ của{'\u00a0'}bạn</h2><p>{shelfCount(home.length,away.length)}</p></div><span className="ke-front" aria-hidden="true">{[...home,...away].slice(0,3).map((item,index)=><img key={item.id} src={artOf(item)} alt="" width={200} height={200} data-away={index>=home.length||undefined}/>)}</span></header>;
+ return <header className="eb-room"><p className="eb-tag">{shelfTag(home.length,away.length)}</p><div><h2>Kệ của{'\u00a0'}bạn</h2><p>Đọc một bài, đón một{'\u00a0'}bạn</p></div><span className="ke-front" aria-hidden="true">{[...home,...away].slice(0,3).map((item,index)=><img key={item.id} src={artOf(item)} alt="" width={200} height={200} data-away={index>=home.length||undefined}/>)}</span></header>;
 }
 export function ShelfBoard({today,onOpen}:{today:string;onOpen:(id:string)=>void}){
  const {home,away,total}=shelfFriends(useShelf(),today),shown=home.length;

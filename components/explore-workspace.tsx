@@ -2,15 +2,16 @@
 import {useCallback,useContext,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {flushSync} from 'react-dom';
 import {BookOpen,Compass,Library} from 'lucide-react';
-import {HomeExplore,type ExploreLaunch} from './home-explore';
+import {HomeExplore,type ExploreLaunch,type RoomBack} from './home-explore';
 import {ExploreSearch,SEARCH_START,type ExploreSearchState} from './explore-search';
 import {LibraryShelf} from './library-shelf';
 import {useAppTool} from './use-app-tool';
 import type {StepGuide} from './explore-topic';
 import type {SearchEntry} from '../lib/explore-search';
+import {bagsOn} from '../lib/explore-bags';
 import {checkExploreDesign,ExploreDesignPin,useExploreDesign} from '../lib/explore-design-live';
 import {dayKey} from '../lib/habits';
-import {libraryArticle} from '../content/library-articles';
+import {LIBRARY,libraryArticle} from '../content/library-articles';
 
 type Tab='feed'|'guides'|'library';
 export function ExploreWorkspace({ready,active,onOpen,selected,onSelect,guides,guideLibrary,library,launch,onLibraryBack}:{ready:boolean;active:boolean;onOpen:(id:string)=>void;selected:string|null;onSelect:(id:string|null)=>void;/** Các bài Cẩm nang đang phát hành. Trang xem thử không có. */guides?:readonly StepGuide[];guideLibrary:ReactNode;/** Thay cho Thư viện thật ở trang xem thử. */library?:ReactNode;launch?:ExploreLaunch|null;onLibraryBack?:(back:(()=>void)|null,label?:string)=>void}) {
@@ -26,6 +27,8 @@ export function ExploreWorkspace({ready,active,onOpen,selected,onSelect,guides,g
   useEffect(()=>{if(selected&&!borrowed){setView('guides');setArticle(null);setSearch(null);}if(!selected&&borrowed)setBorrowed(false);},[selected]);
   // While a library article is open the top bar's back button closes it, so the workspace switch steps aside.
   const [reading,setReading]=useState(false);
+  // Cách quay lại của túi đang mở: nút nằm ở thanh tiêu đề, bên phải nút Màn hình chính, cùng chỗ với nút quay lại lúc đọc bài Thư viện hay Cẩm nang.
+  const [room,setRoom]=useState<RoomBack|null>(null);
   const screen=article?'library':selected&&(borrowed||view==='guides')?'guides':search?'search':view;
   const scroller=()=>root.current?.closest<HTMLElement>('.mini-app-scroll')||null;
   const leave=()=>{keptTop.current=scroller()?.scrollTop||0;},label=search?'Trở về kết quả tìm':from==='link'?'Về Khám phá':from==='list'?undefined:'Trở về túi đang xem';
@@ -33,6 +36,7 @@ export function ExploreWorkspace({ready,active,onOpen,selected,onSelect,guides,g
   useEffect(()=>{if(!launch)return;const wanted=launch.articleId&&libraryArticle(launch.articleId)?.id||null;under.current=null;setView('feed');setArticle(wanted);setFrom(wanted?'link':'bag');setSearch(launch.search?{...SEARCH_START,query:launch.search}:null);},[launch?.nonce]);
   const registerReader=useCallback((back:(()=>void)|null)=>{setReading(!!back);if(back&&article)onLibraryBack?.(()=>setArticle(null),label);else onLibraryBack?.(back);},[onLibraryBack,article,label]);
   useEffect(()=>{if(!selected||!borrowed)return;onLibraryBack?.(()=>onSelect(null),label);return()=>onLibraryBack?.(null);},[selected,borrowed,label,onLibraryBack]);
+  useEffect(()=>{if(screen!=='feed'||!room)return;onLibraryBack?.(room.back,room.label);return()=>onLibraryBack?.(null);},[screen,room,onLibraryBack]);
   useLayoutEffect(()=>{if(screen!=='feed'&&screen!=='search'||keptTop.current===null)return;const box=scroller();if(box)box.scrollTop=keptTop.current;keptTop.current=null;},[screen]);
   // iPhone chỉ mở bàn phím khi ô nhận chữ ngay trong cú chạm, nên vẽ ô tìm xong là chọn ô liền.
   // Đang ở ô tìm, hay đang đọc một bài mở từ kết quả tìm, thì chỉ đưa ô chữ lên lại, chữ đã gõ còn nguyên.
@@ -53,14 +57,14 @@ export function ExploreWorkspace({ready,active,onOpen,selected,onSelect,guides,g
   // Đổi chữ hay đổi loại thì xem lại từ món đầu; bày thêm thì đứng yên.
   const changeSearch=(next:ExploreSearchState)=>{if(!next.shown){const box=scroller();if(box)box.scrollTop=0;}setSearch(next);};
   const go=(tab:Tab)=>{if(tab!=='guides')onSelect(null);setArticle(null);setView(tab);};
+  // Bản “Túi mù” ghi số món đang bày cạnh tên từng mục; bản “Năm cánh cửa” giữ biểu tượng.
+  const tabs=[{tab:'feed',name:'Bảng tin',Icon:Compass,count:bagsOn(today).length,unit:'món'},{tab:'guides',name:'Cẩm nang',Icon:BookOpen,count:guides?.length||0,unit:'hướng dẫn'},{tab:'library',name:'Thư viện',Icon:Library,count:LIBRARY.length,unit:'bài'}] as const;
   return <div className="mini-app-content explore-workspace" data-design={design} data-view={screen==='search'?'feed':screen} ref={root}>
     <nav className="explore-workspace-switch" aria-label="Không gian Khám phá" hidden={screen==='search'||(screen==='library'&&reading)||(screen==='guides'&&!!selected)}>
-      <button aria-pressed={screen==='feed'} onClick={()=>go('feed')}><Compass size={18}/>Bảng tin</button>
-      <button aria-pressed={screen==='guides'} onClick={()=>go('guides')}><BookOpen size={18}/>Cẩm nang</button>
-      <button aria-pressed={screen==='library'} onClick={()=>go('library')}><Library size={18}/>Thư viện</button>
+      {tabs.map(({tab,name,Icon,count,unit})=>design==='tui-mu'?<button key={tab} aria-pressed={screen===tab} aria-label={count?`${name}, ${count} ${unit}`:undefined} onClick={()=>go(tab)}><span>{name}</span>{!!count&&<sup aria-hidden="true">{count}</sup>}</button>:<button key={tab} aria-pressed={screen===tab} onClick={()=>go(tab)}><Icon size={18}/>{name}</button>)}
     </nav>
     {search&&<div hidden={screen!=='search'}><ExploreSearch today={today} guides={library?undefined:guides} state={search} field={field} onState={changeSearch} onClose={()=>closeSearch()} onOpen={openFound}/></div>}
-    <div hidden={screen!=='feed'}><HomeExplore active={active&&(screen==='feed'||screen==='search')} covered={screen==='search'} ready={ready} onOpen={onOpen} onArticle={library?undefined:openArticle} guides={guides} onGuide={library?undefined:openGuide} pick={pick} onShow={()=>{if(search)closeSearch('feed');}} embedded launch={launch}/></div>
+    <div hidden={screen!=='feed'}><HomeExplore active={active&&(screen==='feed'||screen==='search')} covered={screen==='search'} ready={ready} onOpen={onOpen} onArticle={library?undefined:openArticle} guides={guides} onGuide={library?undefined:openGuide} pick={pick} onShow={()=>{if(search)closeSearch('feed');}} onRoom={setRoom} embedded launch={launch}/></div>
     {screen==='guides'&&guideLibrary}
     {screen==='library'&&(library??<LibraryShelf key={article||'all'} onOpen={onOpen} focusId={article} onBackChange={registerReader} onReading={noteReader}/>)}
   </div>;

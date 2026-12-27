@@ -2,7 +2,7 @@
 // Khám phá · Bản “Túi mù”: mỗi loại nội dung là một chiếc túi giấy bạc. Túi Hôm nay xé ra một món bất kỳ, các túi còn lại chọn sẵn.
 // Phần xử lý (lọc, lưu, bài đăng, bảng) nằm ở home-explore.tsx, dùng chung với bản “Năm cánh cửa”. Kiểu dáng ở app/explore-bags.css.
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent,type RefObject} from 'react';
-import {ArrowLeft,ChevronRight,LockKeyhole,Scissors} from 'lucide-react';
+import {ChevronRight,LockKeyhole,Scissors} from 'lucide-react';
 import {topicChips} from '../lib/explore-topics';
 import {TET} from '../lib/explore-season';
 import {BAG_LOOKS,type BagItem,type BagLook} from '../lib/explore-bags';
@@ -90,10 +90,10 @@ function useBagFlight(bag:RefObject<HTMLImageElement|null>,from:(()=>DOMRect|nul
   return()=>cancelAnimationFrame(frame);
  },[bag,from,key]);
 }
-/** Đầu trang của một túi: tên, số món bên trong và chính chiếc túi vừa bấm. */
-export function BagRoom({tone,title,note,onBack,from}:{tone:string;title:string;note:string;onBack:()=>void;from?:()=>DOMRect|null}){
+/** Đầu trang của một túi: nhãn dính mép trái (có bao nhiêu món, hay chưa mở), tên, một dòng mô tả và chính chiếc túi vừa bấm. Nút quay lại nằm ở thanh tiêu đề. */
+export function BagRoom({tone,title,tag,note,from}:{tone:string;title:string;tag:string;note:string;from?:()=>DOMRect|null}){
  const bag=useRef<HTMLImageElement>(null);useBagFlight(bag,from,title);
  // Tên từ ba chữ trở lên thì hai chữ cuối đi cùng nhau: “Góc / cộng đồng”, “Chuyện / tự lập”.
  const words=title.split(' '),name=words.length>2?words.slice(0,-1).join(' ')+'\u00a0'+words.at(-1):title;
- return <header className="eb-room"><button type="button" className="eb-back" onClick={onBack}><ArrowLeft size={19} strokeWidth={2.4} aria-hidden="true"/>Quay lại</button><div><h2 data-long={title.length>9||undefined}>{name}</h2><p>{note}</p></div><img ref={bag} className="eb-room-bag" src={bagArt(tone)} alt="" width={400} height={593}/></header>;
+ return <header className="eb-room"><p className="eb-tag">{tag}</p><div><h2 data-long={title.length>9||undefined}>{name}</h2><p>{note}</p></div><img ref={bag} className="eb-room-bag" src={bagArt(tone)} alt="" width={400} height={593}/></header>;
 }
