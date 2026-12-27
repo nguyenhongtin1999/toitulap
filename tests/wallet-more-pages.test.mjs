@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { cashPlan, costBlocks, lineScale, monthDues, outingMessage, placePins, recentMonths, settleLine, usualCosts } from '../lib/wallet-pages.ts';
+import { cashPlan, costBlocks, lineScale, monthDues, outingMessage, placePins, recentMonths, settleLine, usualCosts, usualSpending } from '../lib/wallet-pages.ts';
 import { insuranceOf, INSURANCE_CAP, tetGiftRows, tetGifts } from '../lib/money-long.ts';
 import { groupMessage, groupViews } from '../lib/split-groups.ts';
 import { cashProjection } from '../lib/everyday-math.mjs';
@@ -20,6 +20,8 @@ test('Dòng tiền: số dư cuối mỗi ngày, khoản trễ tính vào hôm n
   const normal = plan(5_000_000, [line('nuoc', 120_000, '2026-12-21'), line('nha', 3_200_000, '2026-12-30'), line('luong', 9_500_000, '2027-01-05', 'income')], '2027-01-05');
   assert.equal(normal.days.length, 12); assert.equal(normal.days[0].value, 4_880_000, 'khoản trễ trừ ngay hôm nay'); assert.equal(normal.last, 11_180_000); assert.deepEqual([normal.low.day, normal.low.value], ['2026-12-30', 1_680_000]); assert.equal(normal.short, null);
   const thin = plan(2_000_000, [line('nha', 3_200_000, '2026-12-28')]); assert.equal(thin.days.length, 7, 'chưa chọn ngày cuối thì ít nhất bảy ngày'); assert.equal(thin.short.day, '2026-12-28'); assert.equal(thin.last, -1_200_000); assert.equal(thin.low, null, 'chỗ thấp nhất là ngày cuối thì không nêu riêng');
+  // Câu dẫn trên thẻ: vơi dần thì nói vơi bao nhiêu, chỉ khi không ngày nào xuống dưới số đang có mới nói vậy.
+  const down = plan(12_500_000, [line('mang', 340_000, '2026-12-27'), line('xe', 1_000_000, '2026-12-30')]); assert.equal(down.low, null); assert.equal(down.drop, 1_340_000); assert.equal(normal.drop, 0); const up = plan(1_000_000, [line('luong', 500_000, '2026-12-28', 'income')]); assert.deepEqual([up.low, up.drop], [null, 0]);
   assert.equal(plan(1_000_000, []).last, 1_000_000); assert.ok(plan(1_000_000, [line('xa', 10, '2028-01-01')]).days.length <= 92);
 });
 test('Đánh dấu đã xong ngay ở danh sách: ngày chưa tới thì ghi hôm nay, thiếu tiền hoặc thuộc kế hoạch kỳ thì mở bảng', () => {
@@ -58,6 +60,8 @@ test('Tin nhắn cho nhóm và cho buổi đi chơi: nói đủ số, người d
 });
 test('Cân nhắc mua: mức so sánh lấy từ chính sổ, chưa đủ thì để trống chứ không đoán', () => {
   assert.deepEqual(usualCosts([], TODAY), { day: null, meal: null, hour: null });
+  // Mức chi một ngày đếm từ ngày đầu có ghi chép: ghi đều 100 nghìn trong chín ngày thì là 100 nghìn, không bị chia cho cả tháng; mới ghi vài ngày thì chưa nói gì.
+  const daily = Array.from({ length: 9 }, (_, i) => spend(`2026-12-${17 + i}`, 100_000)); assert.equal(usualCosts(daily, TODAY).day, 100_000); assert.equal(usualCosts(daily.slice(0, 6), TODAY).day, null, 'sáu ngày có ghi thì chưa đủ'); assert.equal(usualCosts([spend('2026-08-01', 9_000_000), ...daily], TODAY).day, 15_000, 'đã dùng lâu thì chia cho cả 60 ngày, khoản cũ hơn không tính'); assert.deepEqual(usualSpending(daily, TODAY), { loose: 100_000, fixed: 0 });
   const meals = [20, 30, 35, 40, 900].map((k, i) => spend(`2026-12-${10 + i}`, k * 1000)); assert.equal(usualCosts(meals, TODAY).meal, 35_000, 'lấy khoản ở giữa nên một bữa tiệc không làm lệch'); assert.equal(usualCosts(meals.slice(1), TODAY).meal, null, 'bốn khoản thì chưa đủ'); assert.equal(usualCosts([spend('2026-09-01', 50_000), ...meals.slice(1)], TODAY).meal, null, 'khoản quá 60 ngày không tính');
   assert.equal(usualCosts([pay('2026-12-05', 10_400_000)], TODAY).hour, 50_000); const shift = row('f0000000000001', 'shift', '2026-12-20', { placeId: 'p0000000000001', placeName: 'Quán', start: '18:00', end: '22:00', rate: 28_000, bonus: 0, note: '' });
   assert.equal(usualCosts([shift], TODAY).hour, 28_000); assert.equal(usualCosts([shift, pay('2026-12-05', 10_400_000)], TODAY).hour, 50_000, 'có lương thì tính theo lương');
@@ -85,6 +89,8 @@ test('Mười lăm trang dùng chung khung với Thu chi, Chia tiền, Quỹ: c�
   const inside = hosted.match(/const DONE_INSIDE:readonly string\[\]=\[([^\]]+)\]/)[1].replaceAll("'", '').split(','); assert.match(hosted, /\{undo&&!DONE_INSIDE\.includes\(tab\)&&<div className="life-undo">/); for (const view of inside) assert.match(hosted, new RegExp(`\\{tab==='${view}'&&<\\w+ [^\\n]*done=\\{done\\}`), view);
   // Món đã đủ tiền không còn nút Góp, nên lối rút bớt nằm ngay trong bảng sửa món ấy.
   assert.match(src('components/saving-wealth.tsx'), /onTake=\{/); assert.match(src('components/saving-panels.tsx'), /kind: 'link', name: 'have'[^}]*onOpen: onTake/);
+  // Sổ mới ghi vài hôm thì không kết luận sống được bao lâu hay cần bao nhiêu tiền; tiền gốc vừa bỏ vào không bị kể là lãi trong tháng.
+  const plans = src('components/cash-plan-panels.tsx'); assert.match(plans, /thin = useMemo\(\(\) => usualSpending\(items, today\) === null/); assert.match(plans, /months = thin \? null : v\.months/); assert.equal((plans.match(/\bv\.months\b/g) ?? []).length, 1, 'mọi chỗ khác đọc months đã xét sổ mỏng'); assert.match(src('components/money-long.tsx'), /usualSpending\(items, today\) && financialFreedom\(items, today\)/); assert.match(src('components/saving-wealth.tsx'), /moved = x\.month\.diff - active\.filter\(v => v\.inv\.startDate > x\.month\.start\)/);
   // Việc nào bản cũ làm được thì bản mới vẫn có lối: gia hạn sớm, rút sổ trước hạn, xoá thử thách đã đi hết, mở đúng sự kiện Tết.
   assert.match(src('components/commitments-workspace.tsx'), /onRenew=\{sub\.id && sub\.status === 'active' \? renewNow : undefined\}/); assert.match(src('components/saving-wealth.tsx'), /onShut=\{active\.some\(v => v\.id === inv\.id\) \? shut : undefined\}/); assert.match(src('components/saving-wealth.tsx'), /Xoá thử thách từ /); assert.match(src('components/money-long.tsx'), /openEvent\(budget\.id\); onOpen\('event'\);/);
   for (const file of FILES) { const text = src(`components/${file}.tsx`); for (const [, id] of text.matchAll(/\bpicture[=:] ?\{?["']([a-z]+)["']/g)) assert.ok(id in PICTURES, `${file}: ${id}`); assert.equal((text.match(/<MoneyLine /g) ?? []).length, (text.match(/<MoneyLine [^>]*?hidden=\{hidden\}/g) ?? []).length, `${file}: ô tiền phụ cũng phải che`); }

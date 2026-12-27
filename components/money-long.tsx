@@ -24,6 +24,7 @@ import {
   DEPENDENT_DEDUCTION, INSURANCE_CAP, SELF_DEDUCTION, TAX_PAPERS, TET_PREP, WEEKDAY_NAMES, applyBonusPart, bonusChange, bonusView, checklistOf, compound, currentSettlement,
   financialFreedom, incomeTax, insuranceOf, isoDate, monthsFromNow, receiveBonus, taxCheckId, tetEvent, tetGiftRows, tetInfo, tetPrepId, toggleCheck, unreceiveBonus,
 } from '../lib/money-long';
+import { usualSpending } from '../lib/wallet-pages';
 import type { PictureId } from '../lib/wallet-picture';
 import { dayMonth, roundMoney } from '../lib/wallet-widget';
 
@@ -31,7 +32,7 @@ const pct = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',') + '
 
 // ===================== Tài sản → Tài sản ròng: tự do tài chính =====================
 export function FreedomCard({ items, today, hidden }: { items: readonly LifeItem[]; today: string; hidden: boolean }) {
-  const fi = useMemo(() => financialFreedom(items, today), [items, today]), brief = (n: number) => hidden ? '••••' : roundMoney(n);
+  const fi = useMemo(() => usualSpending(items, today) && financialFreedom(items, today), [items, today]), brief = (n: number) => hidden ? '••••' : roundMoney(n);
   return <section className="wh-card" aria-labelledby="wq-freedom"><div className="wh-head"><h3 className="wh-title" id="wq-freedom">Mốc tự do tài chính</h3>{fi && <span className="wq-chip">{pct(fi.pct)}</span>}</div>
     {fi ? <><p className="wq-figure"><b>{brief(fi.target)}</b><span>bằng 25 năm chi phí sống</span></p><Meter value={Math.max(.01, fi.pct / 100)} label={`Đã đạt ${pct(fi.pct)}`} />
       <Facts rows={[{ label: 'Chi phí sống một ngày', value: hidden ? '••••' : vnd(fi.daily) }, { label: 'Tài sản ròng hiện có', value: brief(fi.net), bad: fi.net < 0 }, { label: 'Còn thiếu', value: brief(fi.remaining), total: true }]} />

@@ -4,6 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { RotateCcw, Scale, X } from 'lucide-react';
 import { useLife } from './life-workspace';
+import { useMoneyBook } from './use-money-book';
 import { useMoneyChanges } from './use-money-changes';
 import { Pic } from './wallet-home-cards';
 import { HeroAmount, HeroTag, MoneyLine, PageHero, WalletPage, WayRow } from './wallet-page-kit';
@@ -27,7 +28,7 @@ const stamp = () => Date.now();
 type Legacy = { buyName?: string; buyPrice?: string };
 
 export function CompareWorkspace({ finance, hidden, eye, tips, done, legacy, notify, onSave, onOpen }: { finance: Finance; hidden: boolean; eye: ReactNode; tips: ReactNode; done: ReactNode; /** Món ghi ở bản app rất cũ, nếu còn. */ legacy: Legacy; notify: (text: string) => void; onSave: (next: Finance, keep?: boolean) => boolean; onOpen: (tool: string) => void }) {
-  const life = useLife(), { money: book, apply, done: added } = useMoneyChanges(notify), { compare } = finance, title = compare.title.trim(), price = readAmount(compare.price), today = dayKey(new Date()), usual = usualCosts(book.items as readonly LifeItem[], today), [jar, setJar] = useState('');
+  const life = useLife(), book = useMoneyBook(), { apply, done: added } = useMoneyChanges(notify, book), { compare } = finance, title = compare.title.trim(), price = readAmount(compare.price), today = dayKey(new Date()), usual = usualCosts(book.items as readonly LifeItem[], today), [jar, setJar] = useState('');
   const brief = (n: number) => hidden ? '••••' : roundMoney(n), set = (patch: Partial<Finance['compare']>, keep = false) => onSave({ ...finance, compare: { ...compare, ...patch } }, keep), typedDay = readAmount(compare.dayCost), typedMeal = readAmount(compare.mealCost), day = typedDay ?? usual.day, meal = typedMeal ?? usual.meal;
   const per = (unit: number | null) => price !== null && unit ? price / unit : null, days = per(day), blocks = costBlocks(days ?? 0), picture: PictureId = title ? wordPicture(title) ?? 'shopping' : 'shopping';
   const measures: readonly { name: string; unit: string; value: number | null; one: number | null; picture: PictureId; tone: PageTone }[] = [{ name: 'Ngày chi tiêu', unit: 'ngày', value: days, one: day, picture: 'week', tone: 'sky' }, { name: 'Bữa ăn', unit: 'bữa', value: per(meal), one: meal, picture: 'meal', tone: 'peach' }, { name: 'Giờ làm', unit: 'giờ', value: per(usual.hour), one: usual.hour, picture: 'work', tone: 'mint' }];
@@ -52,8 +53,8 @@ export function CompareWorkspace({ finance, hidden, eye, tips, done, legacy, not
       {!title && legacy.buyName && <WayRow plain picture="boxes" tone="gray" title={`Lấy lại món cũ: ${legacy.buyName}`} text={`Ghi ở bản trước${readAmount(legacy.buyPrice) ? `, giá ${brief(readAmount(legacy.buyPrice)!)}` : ''}`} onClick={() => set({ title: legacy.buyName!.slice(0, 120), price: readAmount(legacy.buyPrice) === null ? '' : legacy.buyPrice! }, true)} />}</section>
 
     <section className="wh-card" aria-labelledby="wq-base"><div className="wh-head"><h3 className="wh-title" id="wq-base">So với mức nào</h3></div>
-      <MoneyLine label="Chi một ngày" value={compare.dayCost} hint={usual.day ? brief(usual.day) : undefined} hidden={hidden} onChange={value => set({ dayCost: value })} /><MoneyLine label="Chi một bữa" value={compare.mealCost} hint={usual.meal ? brief(usual.meal) : undefined} hidden={hidden} onChange={value => set({ mealCost: value })} />
-      <p className="wq-note">{typedDay === 0 || typedMeal === 0 ? 'Mức 0 đồng không so được. ' : ''}{usual.day || usual.meal ? 'Số mờ là mức trung bình trong sổ của bạn, gõ số khác để so theo ý mình.' : 'Gõ mức chi của bạn, hoặc ghi chi tiêu vài tuần để app tự lấy từ sổ.'}{usual.hour ? ` Mỗi giờ làm tính là ${brief(usual.hour)}, theo khoản thu đã ghi.` : ''}</p></section>
+      <MoneyLine label="Chi một ngày" value={compare.dayCost} hint={usual.day ? brief(usual.day) : 'Nhập mức'} hidden={hidden} onChange={value => set({ dayCost: value })} /><MoneyLine label="Chi một bữa" value={compare.mealCost} hint={usual.meal ? brief(usual.meal) : 'Nhập mức'} hidden={hidden} onChange={value => set({ mealCost: value })} />
+      <p className="wq-note">{typedDay === 0 || typedMeal === 0 ? 'Mức 0 đồng không so được. ' : ''}{usual.day || usual.meal ? 'Số mờ lấy từ sổ của bạn trong 60 ngày qua, gõ số khác để so theo ý mình.' : 'Gõ mức chi của bạn, hoặc ghi chi tiêu vài tuần để app tự lấy từ sổ.'}{usual.hour ? ` Mỗi giờ làm tính là ${brief(usual.hour)}, theo lương hoặc ca làm bạn đã ghi.` : ''}</p></section>
 
     {plan && envelope ? <section className="wh-card" aria-labelledby="wq-jarfit"><div className="wh-head"><h3 className="wh-title" id="wq-jarfit">Nếu lấy tiền từ hũ</h3><button type="button" className="wh-new" onClick={() => onOpen('budget')}>Xem kỳ này</button></div>
       <PickRow label="Chọn hũ để thử" value={envelope.id}>{plan.envelopes.map(e => <button type="button" key={e.id} data-pic="" aria-pressed={e.id === envelope.id} onClick={() => setJar(e.id)}><span className="wq-tile" data-tone={jarTone(e.tone)}><Pic id={JAR_PICTURES[e.key ?? ''] ?? 'wallet'} later /></span>{e.name}</button>)}</PickRow>

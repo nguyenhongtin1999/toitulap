@@ -16,14 +16,13 @@ import { Facts, GhostLine, GoalRow, HeroLine, HeroSplit, HeroStairs, IconTabs, I
 import { SyncTicket } from './wallet-shared-panels';
 import { WishList, useNow } from './wish-list';
 import type { Asset, Challenge52, Investment, LifeChange, LifeItem, RetireProfile, SavingsJar } from '../lib/life-spaces';
-import { cashForecast } from '../lib/cash-plan';
 import { dayKey } from '../lib/habits';
 import { amountOf, expenseChange, monthOf, monthSummary, shiftMonth, vnd } from '../lib/ledger';
 import { wishStats, wishViews } from '../lib/money-insights';
 import { ASSET_LABELS, INVEST_LABELS, RETIRE_DEFAULT_AGE, assetChange, c52Target, c52Views, deleteInvest, investChange, investValueChange, investViews, markWeek, mondayOf, netWorth, newC52, noSpendView, renewSaving, retireChange, retirementPlan, snapshotChange, snapshots, toggleNoSpend, weekAmount } from '../lib/money-more';
 import { addToPurchase, etaLabel, purchaseChange, purchaseViews, type PurchaseView } from '../lib/money-plans';
 import { investExtras } from '../lib/money-long';
-import { openFundTab } from '../lib/wallet-pages';
+import { openFundTab, usualSpending } from '../lib/wallet-pages';
 import { wordPicture, type PictureId } from '../lib/wallet-picture';
 import { addDay, compactMoney, dayMonth, roundMoney, weekdayShort } from '../lib/wallet-widget';
 
@@ -57,7 +56,7 @@ export function SavingWorkspace({ notify, hidden, eye, tips }: PageProps) {
 
 /** Ngày không chi: tuần này trên thẻ, cả tháng trên lịch; ngày liền nhau nối thành dải. Người dùng tự đánh dấu, app không tự suy từ sổ. */
 function NoSpendTab({ items, today, hidden, eye, done, apply }: TabProps) {
-  const [month, setMonth] = useState(monthOf(today)), ns = useMemo(() => noSpendView(items, today), [items, today]), daily = useMemo(() => cashForecast(items, today).avgDaily, [items, today]);
+  const [month, setMonth] = useState(monthOf(today)), ns = useMemo(() => noSpendView(items, today), [items, today]), daily = useMemo(() => Math.round((usualSpending(items, today)?.loose ?? 0) / 1000) * 1000, [items, today]);
   const monday = mondayOf(today), inMonth = [...ns.marked].filter(d => d.startsWith(month)).length, current = month === monthOf(today), kept = inMonth * daily, brief = (n: number) => hidden ? '••••' : roundMoney(n);
   const toggle = (day: string) => apply([toggleNoSpend(items, day)], ns.marked.has(day) ? `Đã bỏ dấu ngày ${dayMonth(day)}.` : day === today ? 'Tuyệt, thêm một ngày không chi.' : `Đã đánh dấu ngày ${dayMonth(day)}.`, true);
   const spoken = (day: string) => `Ngày ${dayMonth(day)}: ${ns.marked.has(day) ? 'không chi' : ns.spentOn(day) ? `đã ghi ${ns.spentOn(day)} khoản chi` : 'chưa đánh dấu'}`;
@@ -234,7 +233,7 @@ function NetWorthTab({ items, today, hidden, eye, done, apply, onAsset, onBlank,
 
 /** Tiền gốc, giá trị hiện tại và ngày đáo hạn; giá do người dùng tự cập nhật. */
 function InvestTab({ items, today, hidden, eye, done, apply }: TabProps) {
-  const [inv, setInv] = useState<InvForm | null>(null), [value, setValue] = useState<ValueForm | null>(null), all = investViews(items, today), active = all.filter(v => v.inv.status === 'active'), closed = all.filter(v => v.inv.status === 'closed'), x = useMemo(() => investExtras(items, today), [items, today]);
+  const [inv, setInv] = useState<InvForm | null>(null), [value, setValue] = useState<ValueForm | null>(null), all = investViews(items, today), active = all.filter(v => v.inv.status === 'active'), closed = all.filter(v => v.inv.status === 'closed'), x = investExtras(items, today), moved = x.month.diff - active.filter(v => v.inv.startDate > x.month.start).reduce((n, v) => n + v.inv.principal, 0);
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), worth = active.reduce((n, v) => n + v.value, 0), base = active.reduce((n, v) => n + v.inv.principal, 0), gain = worth - base, big = amount(worth), sign = (n: number) => hidden ? '••••' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${roundMoney(Math.abs(n))}`, due = active.filter(v => v.maturityIn !== null && v.maturityIn <= 7);
   const blank = (name = '', kind: Investment['kind'] = 'savings') => setInv({ id: null, name, kind, principal: '', startDate: today, note: '', maturityDate: '', interestRate: '', termMonths: '', error: '' }), price = (v: InvestView, close = false) => setValue({ id: v.id, name: v.inv.name, value: String(v.value), day: today, close, error: '' });
   const edit = (v: InvestView) => setInv({ id: v.id, name: v.inv.name, kind: v.inv.kind, principal: String(v.inv.principal), startDate: v.inv.startDate, note: v.inv.note, maturityDate: v.inv.maturityDate ?? '', interestRate: v.inv.interestRate != null ? String(v.inv.interestRate).replace('.', ',') : '', termMonths: v.inv.termMonths ? String(v.inv.termMonths) : '', error: '' });
@@ -259,7 +258,7 @@ function InvestTab({ items, today, hidden, eye, done, apply }: TabProps) {
   return <>
     <PageHero hue="green" label="Các khoản đầu tư đang giữ" picture="goals" tag={<HeroTag Icon={TrendingUp}>Đầu tư</HeroTag>} lead={<>Giá trị hiện tại{eye}</>} value={big} size={sized(big)} sub={active.length ? gain ? <>{gain > 0 ? 'Đang lãi' : 'Đang lỗ'} <b>{amount(Math.abs(gain))}</b>{base > 0 && ` (${percent(Math.abs(gain) / base * 100)})`}</> : 'Bằng tiền gốc đã bỏ ra' : 'Sổ tiết kiệm, vàng, quỹ, chứng khoán'}>
       <HeroSplit label="Phần của từng loại" show={brief} parts={x.allocation.length ? x.allocation.map(a => ({ key: a.kind, label: INVEST_LABELS[a.kind as Investment['kind']], value: a.value, tone: INVEST_TONES[a.kind as Investment['kind']] })) : (['savings', 'gold', 'fund', 'stocks'] as const).map(k => ({ key: k, label: INVEST_LABELS[k], value: 0, tone: INVEST_TONES[k] }))} />
-      <HeroStats items={[[brief(base), 'Tiền gốc'], [sign(gain), 'Lãi, lỗ', gain < 0], [sign(x.month.diff), 'Từ đầu tháng', x.month.diff < 0]]} />
+      <HeroStats items={[[brief(base), 'Tiền gốc'], [sign(gain), 'Lãi, lỗ', gain < 0], [sign(moved), 'Từ đầu tháng', moved < 0]]} />
       <div className="wq-do"><button type="button" data-main="" onClick={() => blank()}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Khoản đầu tư</button></div>
     </PageHero>
     {done}

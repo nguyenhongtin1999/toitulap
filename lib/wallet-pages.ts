@@ -9,7 +9,8 @@ import { wordPicture, type PictureId } from './wallet-picture.ts';
 import { addDay, balanceSeries, daysUntil, type ProjectionPoint } from './wallet-widget.ts';
 import type { MoneyLine } from './everyday.ts';
 import { billViews, installmentViews, subViews } from './commitments.ts';
-import { averageSalary, financialFreedom } from './money-long.ts';
+import { averageSalary } from './money-long.ts';
+import { billExpenseIds, dailyLiving } from './money-insights.ts';
 import { shiftMinutes, shiftPay } from './money-more.ts';
 import { cardViews } from './money-plans.ts';
 
@@ -195,7 +196,8 @@ export function lineScale(values: readonly number[]) {
 export function cashPlan(balance: number, projection: readonly ProjectionPoint[], today: string, end: string) {
   const far = [end || projection.reduce((a, p) => p.day > a ? p.day : a, today), addDay(today, 6)].sort()[1]!, { points } = balanceSeries(balance, projection, today, Math.min(91, daysUntil(today, far)));
   const low = points.reduce((a, p) => p.value < a.value ? p : a, points[0]!), last = points[points.length - 1]!;
-  return { days: points, last: projection.length ? projection[projection.length - 1]!.balance : balance, low: low.value < Math.min(balance, last.value) ? low : null, short: points.find(p => p.value < 0) ?? null };
+  const after = projection.length ? projection[projection.length - 1]!.balance : balance;
+  return { days: points, last: after, /** Ngày thấp hơn cả hiện có lẫn lúc cuối; không có thì null. */ low: low.value < Math.min(balance, last.value) ? low : null, short: points.find(p => p.value < 0) ?? null, /** Sau mọi khoản thì vơi đi bao nhiêu so với hiện có. */ drop: Math.max(0, balance - after) };
 }
 /** Đánh dấu một khoản sắp thu, sắp chi là đã xong: ngày còn ở phía trước hoặc chưa có thì lấy hôm nay, đúng như khi bật công tắc trong bảng sửa. Khoản thiếu số tiền hoặc thuộc kế hoạch kỳ thì trả về null để mở bảng. */
 export const settleLine = (line: MoneyLine, today: string): MoneyLine | null => line.paid || line.kind !== 'expense' && line.kind !== 'income' || line.paymentFor || line.amount === '' ? null : { ...line, paid: true, day: !line.day || line.day > today ? today : line.day };
@@ -245,12 +247,21 @@ export function outingMessage(outing: Finance['outing'], view: { total: number; 
   ].filter(Boolean).join('\n');
 }
 
+/** Chi trung bình một ngày trong 60 ngày qua: `loose` là chi tiêu thường ngày, `fixed` là hóa đơn cố định chia đều cho tháng.
+    Đếm từ ngày đầu tiên có ghi chép, để người mới dùng không bị chia cho cả những ngày chưa dùng app; chưa đủ bảy ngày có ghi thì trả về null chứ không đoán. */
+export function usualSpending(items: readonly LifeItem[], today: string): { loose: number; fixed: number } | null {
+  const spent = items.filter(i => i.kind === 'expense' && !!i.day && i.day <= today), from = [spent.reduce((a, i) => i.day! < a ? i.day! : a, today), addDay(today, -59)].sort()[1]!, rows = spent.filter(i => i.day! >= from), paid = billExpenseIds(items);
+  if (new Set(rows.map(i => i.day)).size < 7) return null;
+  return { loose: rows.reduce((n, i) => n + (paid.has(i.id) ? 0 : (i.data as unknown as Expense).amount), 0) / (daysUntil(from, today) + 1), fixed: dailyLiving(items, today.slice(0, 7), today)?.fixedDaily ?? 0 };
+}
+
 /** Mức chi quen thuộc lấy từ chính sổ của người dùng, để so với giá một món. Sổ chưa đủ thì trả về null chứ không đoán.
-    `day`: trung bình ba tháng trọn gần nhất. `meal`: khoản ăn uống ở giữa trong 60 ngày, cần ít nhất năm khoản. `hour`: lương trung bình chia 208 giờ, không có lương thì lấy tiền công mỗi giờ của các ca làm thêm. */
+    `day`: chi trung bình một ngày, gồm cả hóa đơn. `meal`: khoản ăn uống ở giữa trong 60 ngày, cần ít nhất năm khoản. `hour`: lương trung bình chia 208 giờ, không có lương thì lấy tiền công mỗi giờ của các ca làm thêm. */
 export function usualCosts(items: readonly LifeItem[], today: string): { day: number | null; meal: number | null; hour: number | null } {
   const since = addDay(today, -60), meals = items.filter(i => i.kind === 'expense' && !!i.day && i.day > since && i.day <= today && (i.data as unknown as Expense).category === 'Ăn uống').map(i => (i.data as unknown as Expense).amount).sort((a, b) => a - b);
   const shifts = items.filter(i => i.kind === 'shift' && !!i.day && i.day > since && i.day <= today).map(i => i.data as unknown as WorkShift), minutes = shifts.reduce((n, s) => n + shiftMinutes(s), 0), salary = averageSalary(items, today);
-  return { day: financialFreedom(items, today)?.daily ?? null, meal: meals.length >= 5 ? Math.round(meals[Math.floor(meals.length / 2)]! / 1000) * 1000 : null,
+  const usual = usualSpending(items, today);
+  return { day: usual && Math.round((usual.loose + usual.fixed) / 1000) * 1000 || null, meal: meals.length >= 5 ? Math.round(meals[Math.floor(meals.length / 2)]! / 1000) * 1000 : null,
     hour: salary ? Math.round(salary.average / 208 / 100) * 100 : minutes ? Math.round(shifts.reduce((n, s) => n + shiftPay(s), 0) / minutes * .6) * 100 : null };
 }
 

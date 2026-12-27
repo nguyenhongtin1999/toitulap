@@ -48,7 +48,7 @@ export function OutingWorkspace({ finance, hidden, eye, tips, done, notify, onSa
         <p className="wq-grand"><span>Tổng dự tính</span><b><Sum>{big}</Sum></b></p></div>
       <p className="wq-note">{sum.unknown ? 'Tổng chỉ gồm khoản đã có giá. ' : ''}Chia đều để tham khảo, khoản lẻ làm tròn lên.</p></section>
 
-    {lines.length > 0 && <section className="wh-card" aria-labelledby="wq-send"><div className="wh-head"><h3 className="wh-title" id="wq-send">Tin nhắn cho nhóm</h3></div><p className="wq-bubble">{hidden ? outingMessage(outing, { total: sum.total, unknown: sum.unknown, each }, () => '••••') : text}</p><TextCopy file="di-choi" text={text} notify={notify} bare /></section>}
+    {sum.total > 0 && <section className="wh-card" aria-labelledby="wq-send"><div className="wh-head"><h3 className="wh-title" id="wq-send">Tin nhắn cho nhóm</h3></div><p className="wq-bubble">{hidden ? outingMessage(outing, { total: sum.total, unknown: sum.unknown, each }, () => '••••') : text}</p><TextCopy file="di-choi" text={text} notify={notify} bare /></section>}
 
     <section className="wh-card wq-tips" aria-labelledby="wq-next"><div className="wh-head"><h3 className="wh-title" id="wq-next">Làm tiếp</h3></div>
       <ul><li><WayRow picture="bill" tone="yellow" title="Đi về rồi, chia theo giá thật" text="Đưa các khoản sang trang Chia tiền" onClick={toBill} /></li><li><WayRow picture="friends" tone="mint" title="Đi nhiều ngày, nhiều người trả" text="Chia tiền nhóm: cộng dồn ai nợ ai" onClick={() => onOpen('group')} /></li><li><WayRow picture="trip" tone="sky" title="Để dành cho chuyến xa" text="Sự kiện: ngân sách, tiền để dành, việc cần làm" onClick={() => onOpen('event')} /></li></ul></section>

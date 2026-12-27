@@ -11,6 +11,7 @@ import { dayKey } from '../lib/habits';
 import type { Expense, LifeChange, LifeItem, RecurItem, RunwaySettings } from '../lib/life-spaces';
 import { linePicture } from '../lib/wallet-picture';
 import { upperFirst } from '../lib/wallet-panel';
+import { usualSpending } from '../lib/wallet-pages';
 import { addDay, dayName, roundMoney } from '../lib/wallet-widget';
 import { cashForecast, firstRecurDate, monthLabel, moneyYear, processRecurring, recurChange, recurMonthly, recurRows, recurWhen, runwayNote, runwaySettingsChange, runwaySnapChange, runwayView, settleOccurrence, type RecurRow } from '../lib/cash-plan';
 
@@ -38,7 +39,7 @@ const AUTO_IDEAS: readonly (Idea & { kind: RecurItem['kind']; category: string }
 /** Khoản tự vào, tự trừ đều đặn: đến kỳ app tự ghi vào sổ, hoặc hỏi trước. */
 export function RecurAutoTab({ items, today, hidden, eye, apply, done }: { items: readonly LifeItem[]; today: string; hidden: boolean; eye: ReactNode; apply: Apply; done: ReactNode }) {
   const rows = useMemo(() => recurRows(items), [items]), pending = useMemo(() => processRecurring(items, today).pending, [items, today]), [form, setForm] = useState<RecurForm | null>(null);
-  const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), asked = new Set(pending.map(p => p.row.id)), active = rows.filter(r => r.r.active), coming = active.filter(r => !asked.has(r.id)), paused = rows.filter(r => !r.r.active), totals = active.reduce((t, r) => ({ ...t, [r.r.kind]: t[r.r.kind] + recurMonthly(r.r) }), { income: 0, expense: 0 }), net = totals.income - totals.expense, big = `${hidden || net <= 0 ? '' : '+'}${net < 0 && !hidden ? '−' : ''}${amount(Math.abs(net))}`;
+  const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), asked = new Set(pending.map(p => p.row.id)), active = rows.filter(r => r.r.active), own = active.filter(r => r.r.mode === 'auto').length, coming = active.filter(r => !asked.has(r.id)), paused = rows.filter(r => !r.r.active), totals = active.reduce((t, r) => ({ ...t, [r.r.kind]: t[r.r.kind] + recurMonthly(r.r) }), { income: 0, expense: 0 }), net = totals.income - totals.expense, big = `${hidden || net <= 0 ? '' : '+'}${net < 0 && !hidden ? '−' : ''}${amount(Math.abs(net))}`;
   const blank = (kind: RecurItem['kind'], title = '', category = kind === 'income' ? 'Lương' : 'Hóa đơn'): void => setForm({ id: null, kind, title, amount: '', category, frequency: 'monthly', dayOfMonth: Number(today.slice(8, 10)) > 28 ? 28 : Number(today.slice(8, 10)), weekday: 1, start: today, mode: 'auto', note: '', active: true, nextDate: null, lastDate: null, error: '' });
   const edit = (row: RecurRow) => setForm({ id: row.id, kind: row.r.kind, title: row.r.title, amount: String(row.r.amount), category: row.r.category, frequency: row.r.frequency, dayOfMonth: row.r.dayOfMonth ?? 1, weekday: row.r.weekday ?? 1, start: row.r.nextDate, mode: row.r.mode, note: row.r.note, active: row.r.active, nextDate: row.r.nextDate, lastDate: row.r.lastDate, error: '' });
   const save = () => {
@@ -56,7 +57,7 @@ export function RecurAutoTab({ items, today, hidden, eye, apply, done }: { items
   const look = (r: RecurItem) => ({ picture: linePicture({ title: r.title, income: r.kind === 'income', category: r.kind === 'income' ? undefined : r.category as Expense['category'] }), tone: (r.kind === 'income' ? 'mint' : CATEGORY_TONES[r.category as Expense['category']] ?? 'gray') as PageTone, income: r.kind === 'income', value: <Sum>{`${hidden ? '' : r.kind === 'income' ? '+' : '−'}${amount(r.amount)}`}</Sum> });
   const rowOf = (row: RecurRow): AgendaRow => ({ id: row.id, ...look(row.r), title: row.r.title, detail: `${recurWhen(row.r)}, ${row.r.mode === 'auto' ? 'tự ghi' : 'hỏi trước'}`, onOpen: () => edit(row) }), dates = [...new Set(coming.map(r => r.r.nextDate))];
   return <>
-    <PageHero hue="blue" label="Thu chi tự ghi mỗi tháng" picture="shift" tag={<HeroTag Icon={CalendarClock}>Tự ghi</HeroTag>} lead={<>Thu trừ chi mỗi tháng{eye}</>} value={big} size={sized(big)} bad={net < 0} sub={active.length ? `${active.length} khoản đến kỳ là vào sổ` : 'Lương, phí tự gia hạn, tiền chuyển đều đặn'}>
+    <PageHero hue="blue" label="Thu chi tự ghi mỗi tháng" picture="shift" tag={<HeroTag Icon={CalendarClock}>Tự ghi</HeroTag>} lead={<>Thu trừ chi mỗi tháng{eye}</>} value={big} size={sized(big)} bad={net < 0} sub={active.length ? [own && `${own} khoản tự vào sổ`, own < active.length && `${active.length - own} khoản hỏi trước`].filter(Boolean).join(', ') : 'Lương, phí tự gia hạn, tiền chuyển đều đặn'}>
       <HeroSplit label="Thu và chi định kỳ mỗi tháng" show={brief} parts={[{ key: 'in', label: 'Thu vào', value: totals.income, tone: 'mint' }, { key: 'out', label: 'Chi ra', value: totals.expense, tone: 'peach' }]} />
       <div className="wq-do"><button type="button" data-main="" onClick={() => blank('income')}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Khoản thu</button><button type="button" onClick={() => blank('expense')}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Khoản chi</button></div>
     </PageHero>
@@ -77,28 +78,29 @@ export function RecurAutoTab({ items, today, hidden, eye, apply, done }: { items
 type PanelProps = { items: readonly LifeItem[]; today: string; hidden: boolean; eye: ReactNode; apply: Apply; done: ReactNode; onAddCash: () => void };
 /** Nếu thu nhập dừng thì khoản đệm đủ sống thêm bao lâu, so với mục tiêu số tháng tự đặt. */
 export function RunwayPanel({ items, today, hidden, eye, apply, done, onAddCash }: PanelProps) {
-  const v = useMemo(() => runwayView(items, today), [items, today]), [settings, setSettings] = useState<RunwaySettings | null>(null);
+  // Mới ghi vài ngày chi tiêu thì chi phí sống tính ra quá thấp, nên chưa kết luận sống được bao lâu.
+  const v = useMemo(() => runwayView(items, today), [items, today]), thin = useMemo(() => usualSpending(items, today) === null, [items, today]), months = thin ? null : v.months, [settings, setSettings] = useState<RunwaySettings | null>(null);
   // One mark a month, updated whenever the runway is looked at (as the package's trend).
   const money = useLifeSpace('money'), tried = useRef<string>(''), month = today.slice(0, 7), mark = v.history.find(h => h.month === month)?.months;
   useEffect(() => {
-    const key = `${month}:${v.months}`;
-    if (v.months === null || mark === v.months || tried.current === key || !money.ready) return;
+    const key = `${month}:${months}`;
+    if (months === null || mark === months || tried.current === key || !money.ready) return;
     tried.current = key;
-    money.apply([runwaySnapChange(month, v.months)]);
-  }, [v.months, mark, month, money]);
-  const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), history = v.history.slice(-8), low = v.months !== null && v.months < 1;
+    money.apply([runwaySnapChange(month, months)]);
+  }, [months, mark, month, money]);
+  const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), history = v.history.slice(-8), low = months !== null && months < 1;
   return <>
-    <PageHero hue="green" label="Khoản đệm đủ sống bao lâu" picture="map" bad={low} tag={<HeroTag Icon={Plane} label="Cài đặt đường băng" end={<Pencil size={14} strokeWidth={2.5} aria-hidden="true" />} onClick={() => setSettings(v.settings)}>Đích {v.goal.months} tháng</HeroTag>} lead={<>Đủ sống thêm{eye}</>} value={v.months === null ? 'Chưa tính được' : `${months1(v.months)} tháng`} size={v.months === null ? 's' : undefined} sub={v.until ? <>Thu nhập dừng vẫn đủ chi tới <b>{full(v.until)}</b></> : 'Ghi chi tiêu vài tuần để biết chi phí sống'}>
-      <Meter value={v.months === null ? 0 : v.months / v.goal.months > 1 ? 1 : v.months / v.goal.months} label={`Đạt ${v.months === null ? 0 : Math.round(v.months / v.goal.months * 100)}% mục tiêu`} />
-      <p className="wq-ends"><span>{v.months === null ? 'Chưa có số liệu' : v.goal.reached ? 'Đã đạt mục tiêu' : `Cần thêm ${brief(v.goal.shortfall)}`}</span><span>{v.goal.months} tháng</span></p>
-      <HeroStats items={[[brief(v.buffer), 'Khoản đệm'], [brief(v.basis.monthlyCost), 'Chi mỗi tháng'], [v.goal.perMonth ? brief(v.goal.perMonth) : '0 ₫', 'Nên để dành']]} />
+    <PageHero hue="green" label="Khoản đệm đủ sống bao lâu" picture="map" bad={low} tag={<HeroTag Icon={Plane} label="Cài đặt đường băng" end={<Pencil size={14} strokeWidth={2.5} aria-hidden="true" />} onClick={() => setSettings(v.settings)}>Đích {v.goal.months} tháng</HeroTag>} lead={<>Đủ sống thêm{eye}</>} value={months === null ? 'Chưa tính được' : `${months1(months)} tháng`} size={months === null ? 's' : undefined} sub={months !== null && v.until ? <>Thu nhập dừng vẫn đủ chi tới <b>{full(v.until)}</b></> : 'Ghi chi tiêu vài tuần để biết chi phí sống'}>
+      <Meter value={months === null ? 0 : Math.min(1, months / v.goal.months)} label={`Đạt ${months === null ? 0 : Math.round(months / v.goal.months * 100)}% mục tiêu`} />
+      <p className="wq-ends"><span>{months === null ? 'Chưa đủ số liệu' : v.goal.reached ? 'Đã đạt mục tiêu' : `Cần thêm ${brief(v.goal.shortfall)}`}</span><span>{v.goal.months} tháng</span></p>
+      <HeroStats items={[[brief(v.buffer), 'Khoản đệm'], [months === null ? 'Chưa rõ' : brief(v.basis.monthlyCost), 'Chi mỗi tháng'], [months === null ? 'Chưa rõ' : v.goal.perMonth ? brief(v.goal.perMonth) : '0 ₫', 'Nên để dành']]} />
     </PageHero>
     {done}
     <section className="wh-card" aria-labelledby="wq-buffer"><div className="wh-head"><h3 className="wh-title" id="wq-buffer">Khoản đệm gồm</h3>{!v.hasCash && <button type="button" className="wh-new" data-tone="mint" onClick={onAddCash}><Plus size={16} aria-hidden="true" />Số dư</button>}</div>
       <Facts rows={[{ label: 'Tiền mặt, tài khoản', value: v.hasCash ? amount(v.cash) : 'Chưa ghi' }, { label: 'Hũ mục tiêu', value: amount(v.jars) }, { label: `Đầu tư, tính ${v.settings.factor}%`, value: amount(v.investCounted) }, { label: 'Cộng lại', value: amount(v.buffer), total: true }]} />
-      <p className="wq-note">{runwayNote(v.months)}{!v.hasCash && ' Thêm số dư tiền mặt hay tài khoản để con số sát hơn.'}</p></section>
-    {v.months !== null && v.cut.months !== null && <section className="wh-card" aria-labelledby="wq-cut"><div className="wh-head"><h3 className="wh-title" id="wq-cut">Nếu bớt chi {v.settings.cutPercent}%</h3><span className="wq-chip">Thêm {months1(v.cut.extra ?? 0)} tháng</span></div>
-      <ul className="wq-pairs"><li><span>Như bây giờ</span><i aria-hidden="true"><u style={{ width: `${Math.max(2, v.months / Math.max(v.months, v.cut.months) * 100)}%` }} /></i><b>{months1(v.months)} tháng</b></li><li data-now=""><span>Bớt {v.settings.cutPercent}%</span><i aria-hidden="true"><u style={{ width: `${Math.max(2, v.cut.months / Math.max(v.months, v.cut.months) * 100)}%` }} /></i><b>{months1(v.cut.months)} tháng</b></li></ul>
+      <p className="wq-note">{runwayNote(months)}{!v.hasCash && ' Thêm số dư tiền mặt hay tài khoản để con số sát hơn.'}</p></section>
+    {months !== null && v.cut.months !== null && <section className="wh-card" aria-labelledby="wq-cut"><div className="wh-head"><h3 className="wh-title" id="wq-cut">Nếu bớt chi {v.settings.cutPercent}%</h3><span className="wq-chip">Thêm {months1(v.cut.extra ?? 0)} tháng</span></div>
+      <ul className="wq-pairs"><li><span>Như bây giờ</span><i aria-hidden="true"><u style={{ width: `${Math.max(2, months / Math.max(months, v.cut.months) * 100)}%` }} /></i><b>{months1(months)} tháng</b></li><li data-now=""><span>Bớt {v.settings.cutPercent}%</span><i aria-hidden="true"><u style={{ width: `${Math.max(2, v.cut.months / Math.max(months, v.cut.months) * 100)}%` }} /></i><b>{months1(v.cut.months)} tháng</b></li></ul>
       <p className="wq-note">Chi phí còn {brief(v.cut.monthlyCost)} mỗi tháng{v.cut.until ? `, đủ sống tới khoảng ${full(v.cut.until)}` : ''}.</p></section>}
     {history.length > 1 && <section className="wh-card wq-light" aria-labelledby="wq-trend"><div className="wh-head"><h3 className="wh-title" id="wq-trend">Qua từng tháng</h3></div><HeroCols label="Số tháng đủ sống theo từng tháng" picked={null} hidden={false} whole items={history.map(h => ({ key: h.month, label: `Th ${Number(h.month.slice(5))}`, sum: h.months, text: months1(h.months), spoken: `${monthLabel(h.month)}: đủ ${months1(h.months)} tháng` }))} /></section>}
     <p className="wq-note wq-foot">Chi phí sống lấy trung bình {v.basis.months.length ? `${v.basis.months.length} tháng trọn vẹn gần nhất` : 'các tháng đã ghi'}, gồm khoản đã chi và hóa đơn chưa đánh dấu trả.</p>
@@ -124,7 +126,7 @@ export function CashPlanPanel({ items, today, hidden, eye, done, onAddCash, onOp
     {done}
     <section className="wh-card" aria-labelledby="wq-coming"><div className="wh-head"><h3 className="wh-title" id="wq-coming">Khoản sắp tới</h3></div>
       <Agenda label="Khoản cố định sắp tới" today={today} withMonth days={byDay.length ? byDay.map(day => ({ day, rows: f.upcoming.filter(u => u.day === day).map(rowOf) })) : [{ day: today, rows: [], ask: <span>Chưa có khoản cố định nào trong 30 ngày tới</span> }]} />
-      <p className="wq-note">{f.avgDaily ? `Đường trên thẻ đã trừ mức chi thường ngày ${brief(f.avgDaily)}, lấy trung bình 30 ngày qua.` : 'Lấy từ hóa đơn, đăng ký, trả góp và khoản tự ghi của bạn.'}</p></section>
+      <p className="wq-note">{f.avgDaily && usualSpending(items, today) === null ? 'Bạn mới ghi vài ngày chi tiêu nên đường trên thẻ gần như chỉ tính khoản cố định.' : f.avgDaily ? `Đường trên thẻ đã trừ mức chi thường ngày ${brief(f.avgDaily)}, lấy trung bình 30 ngày qua.` : 'Lấy từ hóa đơn, đăng ký, trả góp và khoản tự ghi của bạn.'}</p></section>
     <section className="wh-card" aria-labelledby="wq-months"><div className="wh-head"><h3 className="wh-title" id="wq-months">12 tháng tới</h3><span className="wq-side">{brief(year.yearTotal)}</span></div>
       {year.yearTotal === 0 && !year.unknown ? <ul className="wq-tips-list"><li><WayRow picture="bill" tone="peach" title="Thêm hóa đơn mỗi tháng" text="Có rồi mới biết tháng nào nặng tiền" onClick={() => onOpen('recurring')} /></li></ul> : <>
       {year.heavyNext && <p className="wq-note"><span data-late="">Tháng {Number(year.heavyNext.month.slice(5, 7))} nặng tiền hơn hẳn, nên để dành dần từ bây giờ.</span></p>}
