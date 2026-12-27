@@ -89,6 +89,12 @@ test('mỗi món một trang mở là đọc được: nhẹ, không có mã ch�
  const text=byPath.get(linkPath('editorial:never-mix'));assert.match(text,/Khí clo/);assert.match(byPath.get(linkPath('editorial:emergency-numbers')),/<a href="tel:115">/);
 });
 
+test('dấu tích và dấu đầu dòng trên trang nhẹ thấy rõ ở mọi màu túi, sáng lẫn tối',()=>{
+ const light=hex=>[1,3,5].map(at=>parseInt(hex.slice(at,at+2),16)/255).map(part=>part<=.04045?part/12.92:((part+.055)/1.055)**2.4).reduce((sum,part,at)=>sum+part*[.2126,.7152,.0722][at],0),contrast=(a,b)=>{const [x,y]=[light(a),light(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05);};
+ const night=/@media\(prefers-color-scheme:dark\)\{:root\{[^}]*--paper:(#[0-9a-f]{6})[^}]*--night:(#[0-9a-f]{6})/.exec(pages[0].html);assert.ok(night,'có nền tối');
+ for(const {path,html} of pages){const value=name=>new RegExp(`${name}:(#[0-9a-f]{6})`).exec(/<body style="([^"]+)"/.exec(html)[1])[1];for(const [name,ground] of [['--tick',NIGHT],['--tick-dark',night[2]],['--dot-dark',night[1]]])assert.ok(contrast(value(name),ground)>=3,`${path} ${name} ${contrast(value(name),ground).toFixed(1)}`);}
+});
+
 test('trang nhẹ nằm yên giữa hai lần đưa app lên nên không được ghi điều chỉ đúng trong ngày dựng',()=>{
  for(const day of ['2026-12-27','2026-12-31','2027-01-01','2027-08-20'])for(const {path,html} of explorePages(day))assert.equal(html,byPath.get(path),`${path} đổi theo ngày dựng ${day}`);
  const [shift,power,quit]=['shift-pay','room-power','quit-well'].map(name=>byPath.get(linkPath('editorial:'+name)).replaceAll('\u00a0',' '));
