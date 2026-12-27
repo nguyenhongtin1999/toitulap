@@ -758,26 +758,14 @@
 .cl :is(.clothing-kicker,.wc-kicker,.ww-kicker) {display:none}
 .cl .clothing-storage {--c-card:var(--cl-card);--c-line:transparent;--c-soft:var(--cl-soft);--c-muted:var(--cl-muted);margin:6px 16px 0}
 html:not([data-theme=dark]) .iphone-shell:not([data-theme=dark]) .cl .clothing-storage {--cs-mint:var(--cl-mint);--cs-peach:var(--cl-peach);--cs-blue:var(--cl-sky);--cs-lilac:var(--cl-lilac);--cs-yellow:var(--cl-sun)}
-.cl .cs-cover {padding:22px 16px 20px 20px;border-radius:32px}
-.cl .cs-cover h3 {margin:0 0 9px;font-size:25px;font-weight:740}
-.cl .cs-cover p {font-size:14.5px;color:inherit}
-.cl .cs-stats {border-radius:28px}
-.cl .cs-stats>span+span {border-left-color:var(--cl-line)}
-.cl .cs-stats>span,.cl .clothing-storage p.cs-source-note {font-size:14px}
 .cl .cs-section-title h4 {font-size:18px;font-weight:720;letter-spacing:-.034em}
 .cl .cs-add-button {font-size:15px}
 .cl .cs-search {min-height:50px;padding-left:17px;border-radius:25px}
 .app-clothing .cl .cs-search input::placeholder {font-size:15.5px;color:var(--cl-muted);opacity:1}
-.cl .cs-empty {padding:20px 18px;border:0;border-radius:28px;background:var(--cl-card)}
-.cl .cs-empty p,.cl .cs-empty-copy,.cl .cs-add-garment p {font-size:15px;color:var(--cl-muted)}
-.cl .cs-template-rail>button {padding:8px 15px;border-radius:22px;background:var(--cl-page);font-size:14.5px;font-weight:620}
 .cl :is(.cs-location-row,.cs-runs>button) {border-radius:26px}
 .cl .cs-location-glyph {border-radius:18px}
 .cl .wc-location-card.cs-location-row {grid-template-columns:66px minmax(0,1fr) 18px;gap:14px}
 .cl .cs-location-row small {font-size:13.5px;letter-spacing:-.01em;text-transform:none}
-.cl .cs-care-entry {padding:16px;border:0;border-radius:30px}
-.cl .cs-care-entry p {font-size:14.5px;color:inherit}
-.cl .cs-care-icon {border-radius:19px}
 .cl .cs-circle-button {border:0}
 .iphone-shell .app-clothing .cl :is(.wardrobe-care,.wc-garment-card,.wc-location-card,.wc-run-card,.wc-guide-card) {--wc-paper:var(--cl-card);--wc-ink:var(--cl-text);--wc-muted:var(--cl-muted);--wc-line:transparent}
 .cl .wardrobe-care {margin:10px 16px 0}
@@ -798,12 +786,6 @@ html:not([data-theme=dark]) .iphone-shell:not([data-theme=dark]) .cl :is(.wardro
 .iphone-shell .app-clothing .cl .wc-location-filter select {min-height:50px;padding:11px 16px;border:0;border-radius:25px;background-color:var(--cl-card);color:var(--cl-text)}
 .cl .wc-garments {display:grid;gap:9px}
 /* Việc cần làm: mỗi món một thẻ, nút làm xong nằm ngay trong thẻ. */
-.cl .wc-todo {margin:12px 0 4px}
-.cl .wc-todo>div {border-radius:30px;background:var(--cl-card);overflow:hidden}
-.cl .wc-todo>div:nth-child(4n+2) .wc-garment-art {background:var(--cl-pink)}
-.cl .wc-todo>div:nth-child(4n+3) .wc-garment-art {background:var(--cl-sun)}
-.cl .wc-todo>div:nth-child(4n) .wc-garment-art {background:var(--cl-lime)}
-.app-clothing .cl .wc-todo .wc-done {display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 20px);min-height:48px;margin:0 10px 10px;border:0;border-radius:22px;background:var(--cl-yellow);color:#1b1812;font-size:15.5px;font-weight:660;letter-spacing:-.02em}
 .cl .wc-closet {margin-inline:0}
 .cl .wc-closet .wc-garment-card {padding-inline:0;background:none}
 .cl .wc-closet .wc-search {background:var(--cl-soft)}

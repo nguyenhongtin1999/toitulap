@@ -43,7 +43,7 @@ export const CLOTHING_ISSUES:ClothingIssue[]=[
  {id:'di-lam',title:'Sáng thứ Hai, năm phút là xong',short:'sáng thứ Hai, năm phút',say:'Ba bộ làm sẵn cho buổi sáng không muốn nghĩ.',tone:'sky',
   art:{shape:'clock',nam:[['shirt-blue',65,13,68,5]],nu:[['blazer-cream',65,18,70,5]]},
   trio:{title:'Sáng nay thế nào?',nam:[['nam-lam-polo','Không kịp ủi'],['nam-office','Có buổi họp'],['nam-lam-blazer','Chiều có hẹn']],nu:[['nu-lam-polo','Không kịp ủi'],['office','Có buổi họp'],['nu-lam-blazer','Chiều có hẹn']]},
-  formula:both({id:'mot-mau',say:'Sơ mi xanh nhạt với quần navy: không phải nghĩ mà vẫn có ý.'}),
+  formula:{nam:{id:'mot-mau',say:'Áo trắng kem với quần be: không phải nghĩ mà vẫn có ý.'},nu:{id:'mot-mau',say:'Sơ mi xanh nhạt với jean xanh: không phải nghĩ mà vẫn có ý.'}},
   tip:both({guide:'cuc-ao',step:3,title:'Đứt cúc buổi sáng, năm phút là xong',say:'Kê một chiếc tăm dưới chỉ để cúc có chân, cài vào không bị rúm.'}),
   mine:{title:'Bộ đi làm từ tủ của bạn',miss:'Tủ bạn chưa ghép được bộ thật hợp đi làm, đây là bộ gần nhất.'}},
  {id:'se-lanh',title:'Se lạnh, mặc ba lớp mỏng',short:'se lạnh, ba lớp mỏng',say:'Ba lớp mỏng dễ hơn một lớp dày: vào phòng ấm thì cởi bớt.',tone:'peach',season:{bac:['11-10','02-25'],trung:['12-01','02-10'],cao:['10-15','02-28']},
