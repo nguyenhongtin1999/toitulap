@@ -3,6 +3,7 @@
 import {FINDS} from '../content/explore-finds.ts';
 import {MEDIA} from '../content/explore-media.ts';
 import {LIBRARY,type LibraryTopic} from '../content/library-articles.ts';
+import {LIBRARY_BOOKS} from '../content/library-books.ts';
 import {EXPLORE_EDITORIAL} from '../content/explore-catalog.ts';
 import type {Guide} from '../content/guides.ts';
 import {formOf} from './explore-finds.ts';
@@ -37,7 +38,7 @@ function bagEntry(item:BagItem):SearchEntry{
 }
 const TONES:Record<string,{tone:string}>={'Tết':{tone:'tet'},'Bữa ăn':{tone:'meal'},'Nhà cửa':{tone:'home'},'Tiền bạc':{tone:'money'},'Ở ghép':{tone:'share'},'Tâm trạng':{tone:'mood'},'Nếp sống':{tone:'rhythm'},'Chuyện tự lập':{tone:'first'},'Đi làm':{tone:'work'},'Sức khoẻ':{tone:'health'}};
 const guideEntry=(guide:Guide):SearchEntry=>({id:guide.id,kind:'steps',title:guide.title,meta:`Từng bước, ${guide.duration}`,art:'',tone:guideLook(guide.category),guide,fields:[field(10,[guide.title]),field(6,[guide.category,'cẩm nang hướng dẫn từng bước']),field(4,guide.summary),field(1,[...guide.steps,...(guide.how||[]),...(guide.tips||[]),guide.example?.title||'',guide.example?.text||''])]});
-const libraryEntries=():SearchEntry[]=>LIBRARY.map(article=>({id:article.id,kind:'read',title:article.title,meta:`Đọc kỹ, ${article.minutes}\u00a0phút`,...LIBRARY_LOOK[article.topic],fields:[field(10,[article.title]),field(6,[article.topic,'thư viện đọc']),field(4,[article.lead,...article.sections.map(section=>section.heading)]),field(1,[...article.sections.flatMap(section=>section.paragraphs),...article.tryToday,article.example.title,article.example.text])]}));
+const libraryEntries=():SearchEntry[]=>LIBRARY.map(article=>({id:article.id,kind:'read',title:article.title,meta:`Đọc kỹ, ${article.minutes}\u00a0phút`,...LIBRARY_LOOK[article.topic],fields:[field(10,[article.title,(LIBRARY_BOOKS[article.id]?.[0]||'').replaceAll('\n',' ')]),field(6,[article.topic,'thư viện đọc']),field(4,[article.lead,...article.sections.map(section=>section.heading)]),field(1,[...article.sections.flatMap(section=>section.paragraphs),...article.tryToday,article.example.title,article.example.text])]}));
 
 let library:SearchEntry[]|null=null;
 /** Mọi món đang bày vào ngày `today`, cộng các bài Cẩm nang đang phát hành. */
@@ -78,5 +79,7 @@ export function searchExplore(index:readonly SearchEntry[],query:string):SearchE
  let found=run(false);if(!found.length)found=run(true);
  return found.sort((a,b)=>b.points-a.points||ORDER[a.entry.kind]-ORDER[b.entry.kind]||a.at-b.at).map(({entry})=>entry);
 }
+/** Ô tìm riêng của Thư viện: cùng cách tìm, chỉ trong các bài đọc kỹ. Trả mã bài, bài khớp nhất đứng trước. */
+export const findLibrary=(query:string)=>searchExplore(library??=libraryEntries(),query).map(entry=>entry.id);
 /** Gợi ý khi chưa gõ gì. Mùa Tết thì có thêm hai chữ hay tìm trong mùa. */
 export const searchHints=(tet:boolean)=>[...(tet?['lì xì','bánh chưng']:[]),'tiền điện','lương','đồ ăn thừa','phỏng vấn','mốc','mất ngủ','đặt cọc','podcast'];
