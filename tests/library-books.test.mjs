@@ -89,6 +89,18 @@ test('kiểu dáng: ô tìm chỉ dùng trắng, xám, đen; vùng chạm đủ 
  assert.match(rules,/background: linear-gradient\(var\(--lb-page\) 0 0\) 0 var\(--eb-bar\)\/100% 100% no-repeat, var\(--app-canvas\)/);
 });
 
+test('lòng kệ cùng tông với nền trang mà vẫn ra cái kệ, ở cả nền sáng và nền tối; mặt kệ của sáu ngăn và của quầy là một',()=>{
+ const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),light=hex=>rgb(hex).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+ const hue=hex=>{const [r,g,b]=rgb(hex),top=Math.max(r,g,b),span=top-Math.min(r,g,b);return 60*(top===r?((g-b)/span+6)%6:top===g?(b-r)/span+2:(r-g)/span+4);},apart=(a,b)=>{const [x,y]=[light(a),light(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+ const all=name=>[...rules.matchAll(new RegExp(`${name}: (#[0-9a-f]{6});`,'g'))].map(([,hex])=>hex),page=['#eaf1ff','#10142e'],inside=all('--lb-case'),top=all('--lb-case-deep');
+ for(const name of ['--lb-case','--lb-case-deep','--lb-board','--lb-board-edge'])assert.equal(all(name).length,2,name+': một màu cho nền sáng, một màu cho nền tối');
+ page.forEach((hex,i)=>{for(const tone of [inside[i],top[i]])assert.ok(Math.abs(hue(tone)-hue(hex))<=12,`${tone} lệch tông với nền ${hex}`);assert.ok(Math.max(apart(inside[i],hex),apart(top[i],hex))>=1.3,`lòng kệ ${inside[i]}, ${top[i]} tan vào nền ${hex}`);});
+ // Lòng kệ nhạt gần bằng nền trang, nên cái kệ phải có đủ bóng trong khung, bóng dưới ván và bóng sách.
+ const rule=start=>rules.slice(rules.indexOf('\n'+start+' {')).split('}')[0];
+ assert.match(rule('.lb-case > div'),/linear-gradient\(var\(--lb-case-deep\), var\(--lb-case\) \d+%\)[^}]*inset 0 \d+px \d+px -\d+px var\(--lb-nook\)/);
+ assert.match(rule('.lb-case .lb-board'),/box-shadow: 0 10px 14px -5px var\(--lb-cast\)/,'ván cao 13px: co bóng từ 7px trở lên thì mất bóng');for(const book of ['.lb .lb-spine','.lb-case .lb-front .lb-cover'])assert.match(rule(book),/0 0 5px var\(--lb-cast\)/,book);
+});
+
 test('hai tệp kiểu dáng được nạp ở cả app và bản web, trước motion.css; không trang nào khác dùng chung tên lớp',()=>{
  for(const [file,prefix] of [['app/layout.tsx','./'],['web-pages/app-styles.ts','../app/']]){const src=read(file);assert.ok(src.includes(`import "${prefix}library-books.css";\nimport "${prefix}library-reader.css";`),file);assert.ok(src.indexOf('library-reader.css')<src.indexOf('motion.css'),file);}
  for(const file of readdirSync(at('app')).filter(name=>name.endsWith('.css')&&!name.startsWith('library-')))assert.doesNotMatch(read('app/'+file).replace(/\/\*[\s\S]*?\*\//g,''),/\.l[br]\b/,file);

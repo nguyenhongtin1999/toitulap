@@ -3,10 +3,10 @@
    Mọi dòng chỉ có tác dụng trong .lb. Màu chủ đề nằm ở .lb-money…; năm kiểu bìa ở .lb-look-a…e, gáy và bìa của một cuốn luôn cùng màu. */
 .lb { --lb-font: 'Dela Gothic One', var(--font-geist-sans, Geist), sans-serif; --lb-ink: #24124d; --lb-muted: #5b4b82; --lb-paper: #ffffff; --lb-line: #24124d1f; --lb-mark: #ff5a3c; --lb-haze: #24124d3b; --lb-shadow: #24124d5c; --lb-dusk: #24124d80;
   --lb-rail: #cbd6f3; --lb-dot: #24124d38; --lb-tag: #24124d17;
-  --lb-field-ink: #111318; --lb-field-hint: #666a74; --lb-case: #c5b3fb; --lb-case-deep: #ab95ef; --lb-board: #f3edff; --lb-board-edge: #d3c4ff;
+  --lb-field-ink: #111318; --lb-field-hint: #666a74; --lb-case: #dde8ff; --lb-case-deep: #bccdf6; --lb-case-lip: #0000; --lb-nook: #1a357a5c; --lb-nook-soft: #1a357a38; --lb-cast: #1a357a50; --lb-board: #ffffff; --lb-board-edge: #d3dcf5;
   display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; overflow-x: clip; color: var(--lb-ink); font-size: 16px; font-weight: 500; line-height: 1.45; letter-spacing: -.012em; container-type: inline-size; }
 .iphone-shell[data-theme="dark"] .lb { --lb-ink: #f1eaff; --lb-muted: #c3b6e6; --lb-paper: #1c2143; --lb-line: #ffffff24; --lb-haze: #00000080; --lb-shadow: #0000009e; --lb-dusk: #000000b8; --lb-rail: #4a4f86; --lb-dot: #ffffff40; --lb-tag: #ffffff26;
-  --lb-field-ink: #f4f6ff; --lb-field-hint: #a59fba; --lb-case: #32235e; --lb-case-deep: #1a1034; --lb-board: #6a55a8; --lb-board-edge: #4b3885; }
+  --lb-field-ink: #f4f6ff; --lb-field-hint: #a59fba; --lb-case: #354180; --lb-case-deep: #182048; --lb-case-lip: #ffffff14; --lb-nook: #0000009e; --lb-nook-soft: #00000070; --lb-cast: #00000070; --lb-board: #4a4f86; --lb-board-edge: #2b2f5c; }
 
 /* Màu sáu ngăn. --tone, --on-tone: nền chính và chữ trên đó; --deep: chữ cùng tông trên nền trang; --pale, --pale-ink: nền nhạt và chữ. */
 .lb-money { --tone: #23b777; --on-tone: #04301c; --deep: #0b6b43; --pale: #c5f0da; --pale-ink: #04371f; --light: #72d1a8; --dark: #0b6b43; --night: #04301c; --night-ink: #23b777; }
@@ -106,13 +106,12 @@
 .lb-place i[data-on] { width: 26px; background: var(--deep); }
 
 /* “Nên đọc lúc này”: bìa lớn dưới đèn, cuốn giữa nói rõ tên và vì sao nên đọc. Quầng sáng mang màu cuốn đang đứng giữa, mặt kệ trắng như mẫu 1C. */
-.lb-now { --lb-board: #ffffff; --lb-board-edge: #d3dcf5; position: relative; isolation: isolate; margin-top: 18px; }
+.lb-now { position: relative; isolation: isolate; margin-top: 18px; }
 .lb-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 20px; }
 .lb-line h3 { font-size: 20px; line-height: 1.2; letter-spacing: -.025em; }
 .lb-line small { flex: none; color: var(--lb-muted); font-size: 14.5px; font-weight: 660; letter-spacing: -.01em; }
 .lb-now .lb-stand { --sky: 34px; }
 .lb-now .lb-stand::before { content: ""; position: absolute; z-index: -1; inset: -26px 0 -10px; background: radial-gradient(56% 60% at 50% 48%, var(--tone), transparent 76%); opacity: .42; }
-.iphone-shell[data-theme="dark"] .lb-now { --lb-board: #4a4f86; --lb-board-edge: #2b2f5c; }
 .lb-now .lb-board { height: 20px; margin: -6px 14px 0; border-radius: 5px; background: linear-gradient(var(--lb-haze), transparent 9px), linear-gradient(var(--lb-board) 0 12px, var(--lb-board-edge) 12px); z-index: -1; }
 .lb-about { padding: 14px 24px 0; text-align: center; }
 .lb-about > div:first-child { display: grid; align-content: center; min-height: 80px; }
@@ -139,11 +138,14 @@
 .lb-shelf > header > div { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 10px; min-width: 0; }
 .lb-shelf header small { padding-top: 3px; color: var(--lb-muted); font-size: 14.5px; font-weight: 660; letter-spacing: -.01em; white-space: nowrap; }
 .lb-case { position: relative; margin: 7px 12px 0; }
-/* Khung ngăn không tự cắt mép: hàng gáy phải vuốt ngang được, còn quầy bìa thì Safari cắt lẹm mặt 3D nằm trong khung bo góc. */
-.lb-case > div { border-radius: 18px 18px 0 0; background: linear-gradient(var(--lb-case-deep), var(--lb-case) 34%); box-shadow: inset 0 10px 16px -8px var(--lb-shadow), inset 9px 0 12px -10px var(--lb-haze), inset -9px 0 12px -10px var(--lb-haze); }
+/* Lòng kệ xanh rất nhạt, gần như nền trang. Cái kệ hiện ra nhờ phần trên sậm dần (--lb-case-deep), bóng trong khung (--lb-nook), ván trắng như quầy ở trên, bóng dưới ván và bóng sách in lên lưng kệ (--lb-cast):
+   bỏ một trong các thứ đó thì kệ tan vào nền, và gáy xanh nhạt của ngăn Nhà cửa chìm theo.
+   Khung ngăn không tự cắt mép: hàng gáy phải vuốt ngang được, còn quầy bìa thì Safari cắt lẹm mặt 3D nằm trong khung bo góc. */
+.lb-case > div { border-radius: 18px 18px 0 0; background: linear-gradient(var(--lb-case-deep), var(--lb-case) 30%); box-shadow: inset 0 0 0 1px var(--lb-case-lip), inset 0 10px 14px -9px var(--lb-nook), inset 9px 0 12px -10px var(--lb-nook-soft), inset -9px 0 12px -10px var(--lb-nook-soft); }
+.lb-case .lb-board { box-shadow: 0 10px 14px -5px var(--lb-cast), inset 0 1px 0 #ffffff80; }
 .lb-row { display: flex; align-items: flex-end; gap: 2px; min-height: 198px; padding: 22px 14px 0; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
 .lb-row::-webkit-scrollbar { display: none; }
-.lb .lb-spine { position: relative; display: grid; flex: none; place-items: center; padding: 16px 0 26px; border-radius: 5px 5px 2px 2px; background: linear-gradient(90deg, #0000002b, transparent 16% 80%, #00000024), var(--bg); color: var(--fg); box-shadow: inset 0 1px 0 #ffffff52; transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+.lb .lb-spine { position: relative; display: grid; flex: none; place-items: center; padding: 16px 0 26px; border-radius: 5px 5px 2px 2px; background: linear-gradient(90deg, #0000002b, transparent 16% 80%, #00000024), var(--bg); color: var(--fg); box-shadow: inset 0 1px 0 #ffffff52, 0 0 5px var(--lb-cast); transition: transform .3s cubic-bezier(.3, 1.5, .5, 1); }
 .lb-spine > span { max-height: 100%; writing-mode: vertical-rl; font-size: 14px; font-weight: 760; line-height: 1.12; letter-spacing: -.02em; white-space: nowrap; }
 .lb-spine:is(.lb-look-a, .lb-look-e) > span { font-family: var(--lb-font); font-size: 13px; font-weight: 400; }
 .lb-spine::before, .lb-spine::after { content: ""; position: absolute; right: 0; left: 0; height: 3px; background: currentColor; opacity: .55; }
@@ -154,8 +156,9 @@
 :root .iphone-shell .lb .lb-spine[aria-expanded="true"] { transform: translateY(-16px); }
 .lb-spine > .lb-done { bottom: 3px; left: 50%; display: grid; place-items: center; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--fg); color: var(--bg); }
 .lb-spine > .lb-kept { top: -7px; right: 7px; width: 9px; height: 23px; background: var(--lb-mark); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
-.lb-end { flex: none; width: 88px; height: 88px; margin: 0 8px 0 7px; object-fit: contain; filter: drop-shadow(0 5px 5px #24124d40); }
+.lb-end { flex: none; width: 88px; height: 88px; margin: 0 8px 0 7px; object-fit: contain; filter: drop-shadow(0 5px 5px var(--lb-nook-soft)); }
 .lb-case .lb-stand { --sky: 26px; }
+.lb-case .lb-front .lb-cover { box-shadow: 0 0 5px var(--lb-cast); }
 .lb-card { display: flex; gap: 14px; margin: 12px 12px 0; padding: 13px; border-radius: 22px; background: var(--lb-paper); box-shadow: 0 12px 24px -14px var(--lb-shadow); }
 .lb-card > div { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .lb .lb-card-cover { flex: none; width: 96px; height: 135px; perspective: 700px; }
