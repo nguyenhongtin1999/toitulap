@@ -13,6 +13,7 @@ import type {ProfileTab} from '../lib/profile-community';
 import {ExploreDesignPin} from '../lib/explore-design-live';
 import type {ExploreDesign} from '../lib/explore-design';
 import {bagsOf,bagsAbout} from '../lib/explore-bags';
+import {WithTitleBar} from './explore-title-bar';
 
 // Mở thật các màn có lối vào cộng đồng khi đang khoá, với khách và với người đã đăng nhập, rồi xem màn hình và các lệnh gọi máy chủ.
 // Khám phá có hai bản thiết kế (lib/explore-design.ts): bản nào cũng phải khoá như nhau.
@@ -53,7 +54,7 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[])for(member of [fals
  const bags=design==='tui-mu',home=bags?/Hôm nay mở được gì\?/:/Bạn muốn làm gì lúc này/,who=design+', '+(member?'đã đăng nhập':'khách');document.body.innerHTML='<div id="root"></div>';calls=[];
  const root=createRoot(document.querySelector('#root')!);const opened:unknown[]=[];let launch:ExploreLaunch|null=null,tab:ProfileTab|null=null,watching=false;
  function Presence(){useCommunityActivity(true);return <CommunityActivityTracker enabled/>;}
- function Stage(){useAccount();return <><div hidden={!!tab}><HomeExplore active={!tab} ready onOpen={noop} embedded launch={launch}/></div>{tab&&<ProfileHome identity={{name:'Người A',bio:'',location:'',avatar:'',avatarFrame:'none',cover:'aura'}} captures={[]} completedTasks={[]} focusArea="Nhà cửa" timeBudget="15 phút" supportStyle="Nhẹ" tab={tab} onTab={noop} onEdit={noop} onFrames={noop} frameEntry={{current:null}} onCollections={noop} onSaved={noop} onCapture={noop} onOpenTasks={noop} onPreferences={noop} onOpenCommunity={value=>{opened.push(value);}} onOpenModelTool={noop}/>}{watching&&<Presence/>}</>;}
+ function Stage(){useAccount();return <><div hidden={!!tab}><WithTitleBar>{onRoom=><HomeExplore active={!tab} ready onOpen={noop} onRoom={onRoom} embedded launch={launch}/>}</WithTitleBar></div>{tab&&<ProfileHome identity={{name:'Người A',bio:'',location:'',avatar:'',avatarFrame:'none',cover:'aura'}} captures={[]} completedTasks={[]} focusArea="Nhà cửa" timeBudget="15 phút" supportStyle="Nhẹ" tab={tab} onTab={noop} onEdit={noop} onFrames={noop} frameEntry={{current:null}} onCollections={noop} onSaved={noop} onCapture={noop} onOpenTasks={noop} onPreferences={noop} onOpenCommunity={value=>{opened.push(value);}} onOpenModelTool={noop}/>}{watching&&<Presence/>}</>;}
  const draw=()=>settle(()=>root.render(<ExploreDesignPin.Provider value={design}><AccountProvider><ExploreDraftProvider><Stage/></ExploreDraftProvider></AccountProvider></ExploreDesignPin.Provider>));
  await draw();
  assert.match(screen(),home);
@@ -69,6 +70,7 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[])for(member of [fals
   assert.equal(new Set(looks).size,3,'mỗi lần xé túi khác là một màu khác: '+looks);assert.ok([...document.querySelectorAll('.eb-bag img')].every(img=>img.getAttribute('src')===`/explore-bags/${look()}.webp`));
   // Túi Góc cộng đồng mở được, bên trong trống như túi Chơi: không bảng tin, không ô viết bài, không hỏi máy chủ gì thêm.
   const asked=calls.length;await settle(()=>{shelf[4].dispatchEvent(new window.Event('click',{bubbles:true}));});assert.equal(document.querySelector('.eb')!.getAttribute('data-room'),'story');
+  assert.ok(screen().includes(LOCKED_LABEL+'Góc cộng đồngKể và nghe chuyện ở riêng'),'nhãn mép trái ghi chữ đang khoá');assert.equal(document.querySelectorAll('.eb-room button').length,0,'nút quay lại nằm ở thanh tiêu đề');
   assert.ok(screen().includes('Túi này còn niêm phongGóc cộng đồng '+LOCKED_LABEL.toLocaleLowerCase('vi-VN')));assert.deepEqual([...document.querySelectorAll('.eb-item')].map(el=>el.getAttribute('aria-label')!.split(',')[0]),['Đọc','Xem','Nghe']);
   assert.equal(document.querySelectorAll('.ex-feed,.ex-composer,.eb-social,[role="alert"]').length,0);assert.equal(calls.length,asked);clean(who+', túi Góc cộng đồng');await press('Quay lại');assert.match(screen(),home);
  }else{
@@ -83,10 +85,10 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[])for(member of [fals
   launch={nonce:nonce+1,...wanted};await draw();assert.match(screen(),home,JSON.stringify(wanted));clean(who+', mở '+JSON.stringify(wanted));
  }
  // Các phần đọc, xem, nghe, chủ đề và Đã lưu vẫn mở được.
- for(const [index,[filter,title]] of ((bags?[['read',`Túi Đọc${bagsOf('read').length} bài viết ngắn`],['videos',`Túi Xem${bagsOf('watch').length} video mẹo hay`],['podcasts',`Túi Nghe${bagsOf('listen').length} tập podcast`]]:[['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']]) as ['read'|'videos'|'podcasts',string][]).entries()){launch={nonce:20+index,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
+ for(const [index,[filter,title]] of ((bags?[['read',`${bagsOf('read').length} bài viết ngắnTúi ĐọcĐọc vài phút, dùng liền`],['videos',`${bagsOf('watch').length} video mẹo hayTúi XemXem rồi làm theo cho dễ`],['podcasts',`${bagsOf('listen').length} tập podcastTúi NgheNghe lúc làm việc nhà`]]:[['read','Bài viết ngắn, đọc vài phút là xong'],['videos','Mẹo hay, xem trong vài phút'],['podcasts','Chậm lại một nhịp để lắng nghe']]) as ['read'|'videos'|'podcasts',string][]).entries()){launch={nonce:20+index,filter};await draw();assert.match(screen(),new RegExp(title));clean(who+', '+filter);await press('Quay lại');}
  await press('Chơi');assert.ok(screen().includes((bags?'Túi này còn niêm phongPhần Chơi ':'Phần này ')+PLAY_LABEL.toLocaleLowerCase('vi-VN')));assert.equal(button('Chơi'),undefined);clean(who+', Chơi');
  assert.deepEqual([...document.querySelectorAll(bags?'.eb-item':'.ex-mini-door')].map(el=>(el.getAttribute('aria-label')||el.textContent)!.split(',')[0]),['Đọc','Xem','Nghe'],'trang Chơi dẫn sang ba ô đang có nội dung');
- await press('Xem');assert.match(screen(),bags?/Túi Xem\d+ video/:/Mẹo hay, xem trong vài phút/);clean(who+', từ Chơi sang Xem');await press('Quay lại');assert.match(screen(),home);
+ await press('Xem');assert.match(screen(),bags?/\d+ video mẹo hayTúi Xem/:/Mẹo hay, xem trong vài phút/);clean(who+', từ Chơi sang Xem');await press('Quay lại');assert.match(screen(),home);
  // Chủ đề nào cũng mở được khi đang khoá, kể cả Ở ghép, và chỉ có nội dung biên tập, không có bài của ai.
  for(const topic of ['Bữa ăn','Ở ghép']){const reads=bagsAbout(topic).filter(item=>item.kind==='read').length;await press(topic);assert.match(screen(),bags?new RegExp(`Trong túi còn ${reads-1} món`):/Đọc nhanh/);assert.doesNotMatch(screen(),new RegExp('Chuyện về '+topic));clean(who+', '+topic);await press('Quay lại');}
  await press(bags?'Đã lưu, ':'Bộ sưu tập đã lưu');assert.match(screen(),member?bags?/Bên trong có gì/:/Bài viết đã lưu/:/Giữ lại điều bạn thích/);clean(who+', Đã lưu');

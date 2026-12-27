@@ -48,13 +48,16 @@ const ROOMS:Record<Exclude<FeedFilter,'all'>,{tone:string;title:string;note:stri
  saved:{tone:'saved',title:'Đã lưu',note:'Những gì bạn giữ lại để xem sau',art:'/assets/saved-ribbon.webp'},
  shelf:{tone:'shelf',title:'Kệ của bạn',note:'Nhân vật của những bài bạn đã đọc',art:'/explore-finds/heo.webp'},
 };
+/** Bản “Túi mù”: dòng mô tả dưới tên túi. Số món đã nằm ở nhãn mép trái nên dòng này nói túi giúp được gì. Túi không có ở đây thì dùng `note` của ROOMS. */
+const BAG_NOTES:Partial<Record<FeedFilter,string>>={read:'Đọc vài phút, dùng liền',videos:'Xem rồi làm theo cho dễ',podcasts:'Nghe lúc làm việc nhà',play:'Nghỉ tay cho nhẹ đầu',community:'Kể và nghe chuyện ở riêng'};
 /** Phần đang khoá (lib/launch-locks.ts) đưa về đầu Bảng tin, kể cả khi mở từ lối tắt hay câu trả lời cũ. */
 const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='community'||value==='friends')?'all':value;
 /** Bảng tin cần hỏi máy chủ cho một ô. Ô đang khoá thì không hỏi gì thêm. */
 const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
 /** Trang Khám phá. Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
-export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
+export type RoomBack={/** Về chỗ đã mở túi này. */back:()=>void;/** Tên nút, đọc bằng giọng nói. */label:string};
+export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
  // Chỉ bản “Túi mù” mở được túi Góc cộng đồng khi còn khoá (bên trong trống như túi Chơi); bản “Năm cánh cửa” thì về đầu Bảng tin.
@@ -149,7 +152,9 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  const shelf:BagOnShelf[]=[{art:'read',name:'Đọc',note:counts.read,onPick:()=>choose('read')},{art:'watch',name:'Xem',note:counts.videos,onPick:()=>choose('videos')},{art:'listen',name:'Nghe',note:counts.podcasts,onPick:()=>choose('podcasts')},
   {art:'play',name:'Chơi',note:counts.play,locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',note:COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL,locked:!COMMUNITY_OPEN,onPick:()=>choose('community')},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
  const tetBag:BagOnShelf|null=season&&{art:'tet',name:'Túi Tết',note:tetCount(season),onPick:()=>pickTopic(TET)};
- const bagName=!room?null:topicInfo?{title:room.title,note:topicInfo.name===TET&&season?tetCount(season):room.note}:filter==='community'?{title:'Góc cộng đồng',note:COMMUNITY_OPEN?room.note:LOCKED_LABEL}:filter in counts?{title:'Túi '+room.title,note:counts[filter as keyof typeof counts]}:room;
+ const savedTag=keptCount?`${keptCount} món đã lưu`:loading?'Để xem sau':'Chưa lưu món nào';
+ const bagTag=topicInfo?topicInfo.name===TET&&season?tetCount(season):`${topicItems!.editorial.length} bài viết ngắn`:filter in counts?counts[filter as keyof typeof counts]:filter==='saved'?savedTag:filter==='community'?COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL:'Bài từ bạn bè';
+ const bagName=room&&{title:filter==='community'?'Góc cộng đồng':filter in counts?'Túi '+room.title:room.title,tag:bagTag,note:BAG_NOTES[filter]||room.note};
  // Túi mở ra còn trống: tên phần đó và chữ báo của nó, lấy từ lib/launch-locks.ts.
  const empty=filter==='play'?{name:'Chơi',text:'Phần Chơi '+PLAY_LABEL.toLocaleLowerCase('vi-VN')}:filter==='community'&&!COMMUNITY_OPEN?{name:'Góc cộng đồng',text:'Góc cộng đồng '+lockedText}:null;
  // Túi vừa rách thì chọn luôn màu cho túi sau và tải ảnh trước, để bấm “Xé túi khác” là túi mới hiện ngay.
@@ -158,6 +163,9 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  // Vào một túi thì xem từ đầu trang; quay lại thì về đúng chỗ đang chọn dở trên kệ.
  const place=room?room.tone+room.title:'';
  useLayoutEffect(()=>{if(shownPlace.current===place)return;shownPlace.current=place;const scroller=bags&&rootRef.current?.closest('.mini-app-scroll');if(scroller)scroller.scrollTop=place?0:homeTop.current;},[bags,place]);
+ // Nút quay lại của túi nằm ở thanh tiêu đề. Chủ đề mở từ túi Đọc thì về túi Đọc, còn lại về Bảng tin. Bản “Năm cánh cửa” vẫn có nút riêng trong trang.
+ const backTo=bags&&room?topicInfo&&fromReads.current?'Quay lại túi Đọc':'Quay lại Bảng tin':'',goBack=useRef(()=>{});goBack.current=()=>choose(topicInfo&&fromReads.current?'read':'all');
+ useEffect(()=>{onRoom?.(backTo?{back:()=>goBack.current(),label:backTo}:null);},[backTo,onRoom]);
  // Hai bản thiết kế chỉ khác cách bày: báo tin, bảng tin cộng đồng, chân trang và mọi bảng bên dưới là một.
  const notices=!dialog&&!commentPost&&!entry&&!confirmDelete&&(socialVisible||!error)&&notice;
  const feedVisible=socialVisible&&!(bags&&filter==='saved'&&!!kept.length&&!posts.length);
@@ -176,7 +184,7 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  const tail=<>{children&&<section className="ex-tools" aria-label="Các công cụ được giữ lại"><div className="ex-section-head"><h3>Công cụ đời sống</h3><SlidersHorizontal size={20}/></div>{children}</section>}<p className="ex-page-footer">{COMMUNITY_OPEN?'Một nơi nhỏ để học, chia sẻ và nghỉ ngơi.':'Một nơi nhỏ để học và nghỉ ngơi.'}</p></>;
  return <div className={bags?'home-explore eb':'home-explore'} data-room={covered?undefined:room?.tone} ref={rootRef} onClickCapture={noteDoor}>
   {bags?<>
-   {filter==='shelf'&&!topicInfo?<ShelfHead today={day} onBack={()=>choose('all')}/>:room&&bagName?<BagRoom tone={room.tone} title={bagName.title} note={bagName.note} onBack={()=>choose(topicInfo&&fromReads.current?'read':'all')} from={takeDoor}/>
+   {filter==='shelf'&&!topicInfo?<ShelfHead today={day}/>:room&&bagName?<BagRoom tone={room.tone} {...bagName} from={takeDoor}/>
    :<BagHome pick={bagPick(today,bag.turn,stock)} look={bag.looks[bag.looks.length-1]} open={bag.open} onTorn={tearBag} onOpen={openItem} onNext={anotherBag}/>}
    <div className="eb-sheet">{notices}
     {!room&&<><section aria-label="Sáu túi chọn sẵn"><h3>Hoặc chọn sẵn một{'\u00a0'}túi</h3><BagShelf bags={shelf} season={tetBag}/></section><BagTopics onPick={pickTopic}/><ShelfStrip today={day} onPick={()=>choose('shelf')}/></>}

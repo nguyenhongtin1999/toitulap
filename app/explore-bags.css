@@ -57,18 +57,26 @@
 .explore-workspace[data-design="tui-mu"][data-view="feed"]>div:not([hidden]) { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; }
 .explore-workspace[data-design="tui-mu"][data-view="feed"]+.mini-app-spacer { display:none; }
 
-/* Ba mục Bảng tin, Cẩm nang, Thư viện bên trái, mục đang mở nằm trong viên thuốc đậm; nút tìm tròn ở cuối hàng. Trong một túi thì nút Quay lại thay chỗ. */
-.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { position:relative; z-index:2; justify-content:center; gap:4px; margin:0 0 14px; padding:0; border:0; border-radius:0; background:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
-.explore-workspace[data-design="tui-mu"][data-view="feed"]>.explore-workspace-switch { margin-top:12px; }
+/* Ba mục Bảng tin, Cẩm nang, Thư viện: chữ lớn kèm số món, trải đều bề ngang; mục đang mở đậm lên và có gạch cam dưới tên. Cỡ chữ co theo bề ngang
+   của hàng nên máy nhỏ hay chữ rất lớn vẫn đủ một dòng. Trong một túi thì hàng này nhường chỗ, nút quay lại nằm ở thanh tiêu đề. */
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { position:relative; z-index:2; justify-content:space-between; gap:0; margin:0 0 14px; padding:0; border:0; border-radius:0; background:none; backdrop-filter:none; }
+.explore-workspace[data-design="tui-mu"][data-view="feed"]>.explore-workspace-switch { margin:12px 18px 14px; }
 .explore-workspace[data-design="tui-mu"]:not([data-view="feed"])>.explore-workspace-switch { margin-top:-5px; }
-.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { flex:none; min-height:44px; padding:0 17px; border-radius:999px; color:#24124d; font-size:14.5px; font-weight:700; letter-spacing:-.02em; white-space:nowrap; }
-.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button>svg { display:none; }
-.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"] { background:#24124d; color:#ffffff; }
-.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button:focus-visible { outline:3px solid #24124d; outline-offset:2px; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { position:relative; flex:none; align-items:flex-start; justify-content:flex-start; gap:2px; min-height:44px; padding:13px 0 0; border-radius:8px; background:none; color:#5b4b82; font:400 clamp(11px,4.8cqi,17px)/1.1 'Dela Gothic One',var(--font-geist-sans,Geist),sans-serif; letter-spacing:-.01em; white-space:nowrap; transition:color .2s; }
+/* Chỗ chạm rộng hơn chữ, để khoảng trống giữa hai mục cũng bấm được. */
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button::before { content:""; position:absolute; inset:0 -9px; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button>span { position:relative; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button>span::after { content:""; position:absolute; left:0; right:0; bottom:-9px; height:4px; border-radius:4px; background:#ff5a3c; transform:scaleX(0); transform-origin:0 50%; transition:transform .24s cubic-bezier(.3,.9,.4,1); }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button>sup { top:0; margin-top:-3px; font:760 max(.65em,9.5px)/1 var(--font-geist-sans,Geist),sans-serif; letter-spacing:0; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"] { background:none; color:#24124d; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"]>span::after { transform:none; }
+.explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button:focus-visible { outline:3px solid #24124d; outline-offset:3px; }
 .iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { background:none; }
-.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { color:#efe7ff; }
-.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"] { background:#efe7ff; color:#24124d; }
+.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { color:#c3b6e6; }
+.iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button[aria-pressed="true"] { background:none; color:#efe7ff; }
 .iphone-shell[data-theme="dark"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button:focus-visible { outline-color:#efe7ff; }
+html[data-reduce-motion="true"] .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch :is(button,span::after) { transition:none; }
+@media (prefers-reduced-motion:reduce) { .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch :is(button,span::after) { transition:none; } }
 .explore-workspace[data-design="tui-mu"][data-view="feed"]:has(.eb[data-room])>.explore-workspace-switch { display:none; }
 
 .eb { flex:1 0 auto; display:flex; flex-direction:column; min-width:0; padding:0; }
@@ -158,12 +166,12 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 
 /* Trang của một túi. */
 .eb-room { position:relative; flex:none; display:flex; flex-direction:column; align-items:flex-start; min-height:192px; padding:12px 18px 30px; color:var(--eb-on); }
-.eb-back { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 17px 0 13px; border:0; border-radius:999px; background:var(--eb-on); color:var(--eb-page); font-size:.9375rem; font-weight:720; letter-spacing:-.02em; white-space:nowrap; }
-.iphone-shell .eb .eb-back:focus-visible { outline:3px solid var(--eb-on); outline-offset:2px; }
+/* Nhãn dính mép trái màn hình, cùng màu với túi: trong túi có bao nhiêu món, còn mấy ngày tới Tết, hay chưa mở. Chỉ để đọc, không bấm. */
+.eb-room>.eb-tag { display:flex; align-items:center; min-height:48px; margin:0 0 0 -18px; padding:6px 21px 6px 18px; border-radius:0 24px 24px 0; background:var(--eb-strong); color:var(--eb-strong-ink); font-size:.9375rem; font-weight:720; line-height:1.2; letter-spacing:-.02em; white-space:nowrap; }
 .eb-room>div { display:flex; flex:1; flex-direction:column; justify-content:flex-end; max-width:calc(100% - 140px); padding-top:26px; }
 .eb-room h2 { font-size:2.5625rem; line-height:1.04; }
 .eb-room h2[data-long] { font-size:1.9375rem; line-height:1.1; }
-.eb-room p { margin-top:8px; font-size:1rem; font-weight:650; line-height:1.32; letter-spacing:-.018em; text-wrap:pretty; }
+.eb-room>div>p { margin-top:8px; font-size:1rem; font-weight:650; line-height:1.32; letter-spacing:-.018em; text-wrap:pretty; }
 .eb-room-bag { position:absolute; right:14px; top:9px; width:138px; height:auto; transform:rotate(7deg); filter:drop-shadow(0 16px 14px #00000030); }
 .eb-sealed>p { margin:-4px 0 20px; color:var(--ex-muted); font-size:1rem; line-height:1.5; }
 
@@ -229,6 +237,7 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 @container explore (width < 350px) {
   .eb-top h2 { font-size:1.75rem; }
   .eb-room { min-height:178px; }
+  .eb-room>.eb-tag { padding-right:16px; font-size:.875rem; }
   .eb-room>div { max-width:calc(100% - 118px); padding-top:20px; }
   .eb-room h2 { font-size:2.125rem; }
   .eb-room h2[data-long] { font-size:1.625rem; }
@@ -243,10 +252,9 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 @container eb-panel (width < 370px) { .iphone-shell.iphone-shell .ex-panel.eb-panel>header:has(>.ex-panel-art) { --art:84px; } }
 @container explore (width < 300px) {
   .eb-room h2[data-long] { font-size:1.375rem; }
+  .eb-room>.eb-tag { padding-right:13px; font-size:.8125rem; }
   .eb-sheet { padding-inline:14px; }
   .eb-top { padding-inline:14px; }
   .eb-found>div { flex-direction:column; }
 }
-@container explore-switch (width < 320px) { .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { padding:0 12px; font-size:14px; } }
-@container explore-switch (width < 274px) { .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch { gap:2px; } .explore-workspace[data-design="tui-mu"]>.explore-workspace-switch button { padding:0 8px; font-size:13.5px; } }
 html[data-reduce-motion="true"] :is(.eb,.eb *,.eb-panel *) { animation:none!important; transition:none!important; }

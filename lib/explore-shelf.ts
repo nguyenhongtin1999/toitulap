@@ -37,3 +37,5 @@ export function shelfFriends(shelf:Shelf,today:string){
 }
 /** “12 bạn đã về, còn 54 bạn trong túi”. */
 export const shelfCount=(home:number,away:number)=>!home?`${away} bạn đang chờ trong túi`:!away?`Đủ cả ${home} bạn rồi!`:`${home} bạn đã về, còn ${away}\u00a0bạn trong\u00a0túi`;
+/** Nhãn ngắn ở đầu trang của kệ, bên cạnh ba bạn mới về. */
+export const shelfTag=(home:number,away:number)=>!home?`${away} bạn đang chờ`:!away?`Đủ cả ${home} bạn`:`${home} bạn đã về`;
