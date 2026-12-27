@@ -54,7 +54,7 @@ export const COLLECTION_NATIVE_LIBRARY:CollectionNativeRecord[]=[
   ...MOOD_GUIDES.map(g=>make('mood-guide',g.id,g.title,lines(g.summary,g.steps),{library:true,view:g.target})),
   ...WARDROBE_GUIDES.map(g=>make('wardrobe-guide',g.id,g.title,lines(g.scope,g.steps,g.stop,'Đối chiếu '+WARDROBE_REVIEWED,sources(WARDROBE_SOURCES,g.sources)),{library:true,view:'care'})),
   ...CLOTHING_GUIDES.map(g=>make('clothing-guide',g.id,g.title,lines(g.note,g.steps),{library:true,view:g.target})),
-  ...CLOTHING_LOOKS.map(g=>make('clothing-look',g.id,g.title,lines(g.style,g.note,g.occasions),{library:true,image:g.image,view:'looks'})),
+  ...CLOTHING_LOOKS.map(g=>make('clothing-look',g.id,g.title,lines(g.style,g.note,g.occasions),{library:true,...(g.image?{image:g.image}:{}),view:'looks'})),
   ...[...HOUSE_CLEAN,...HOUSE_ORGANIZE,...HOUSE_LOOKS].map(g=>make('house-plan',g.id,g.title,lines(g.note,g.steps),{library:true,view:g.id.startsWith('clean-')?'clean':g.id.startsWith('organize-')?'organize':'decor'})),
   ...PET_GUIDES.map(g=>make('pet-guide',g.id,g.title,lines(g.tag,g.points,sources(PET_SOURCES,g.source?[g.source]:[])),{library:true,view:'guides'})),
   ...LAUNDRY_FLOW_GUIDES.map(g=>make('laundry-guide','flow-'+g.id,g.title,lines(g.body,'Đối chiếu 01/11/2026',g.sources.map(k=>LAUNDRY_SOURCES[k].name+' · '+LAUNDRY_SOURCES[k].url)),{library:true})),

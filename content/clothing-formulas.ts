@@ -46,5 +46,5 @@ export const CLOTHING_FORMULAS:ClothingFormula[]=[
   words:'column of color cùng màu trên dưới nhìn cao cây',sources:[{label:'Kettlewell',url:'https://kettlewellcolours.com/blogs/the-colour-blog/what-is-the-column-of-colour'},{label:'The Wardrobe Consultant',url:'https://www.thewardrobeconsultant.com/blog/easy-outfit-formula-the-2-out-of-3-rule'}]}
 ];
 export const clothingFormula=(id:string)=>CLOTHING_FORMULAS.find(item=>item.id===id)||null;
-/** Những bài chữ về phối đồ đã có công thức làm theo hình thay cho: không bày trong Cẩm nang và ô Tìm nữa, nhưng ai đã lưu đường dẫn thì vẫn mở được. */
-export const REPLACED_GUIDES=['color','layer','sporty','personal','one-accent'];
+/** Hai mươi bài chỉ có chữ, đã có công thức, bài làm theo hình hoặc một trang làm thẳng việc đó thay cho: không bày trong Cẩm nang và ô Tìm nữa, nhưng ai đã lưu đường dẫn thì vẫn mở được. */
+export const REPLACED_GUIDES=['color','layer','sporty','personal','one-accent','fit','weather','office','school','event','repeat','capsule','buy','shoes','label','denim','knit','tomorrow','laundry-plan','trip-light'];

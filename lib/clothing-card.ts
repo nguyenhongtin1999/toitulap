@@ -95,3 +95,29 @@ export async function groupCardFile(card:GroupCard,catalog:ClothingPiece[],photo
  const canvas=sheet(...GROUP_CARD),ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');await drawGroupCard(ctx,card,catalog,photoOf);
  const blob=await new Promise<Blob|null>(done=>canvas.toBlob(done,'image/jpeg',.92));if(!blob)throw new Error('canvas');return new File([blob],'hen-mau.jpg',{type:'image/jpeg'});
 }
+
+// Ảnh “Nhìn lại tháng”: ba từ gọi tên tháng, dải màu hay mặc, ba món chủ lực và tờ lịch những bộ đã mặc.
+export const MONTH_CARD=[1080,1350] as const;
+export type MonthCard={/** “Tháng 12 của tôi”. */name:string;title:string;colours:{hex:string;share:number}[];heroes:{piece:ClothingPiece;name:string;times:number}[];/** Từng tuần của tháng; ngày nào có bộ thì kèm bộ đó. */weeks:{date:number;selection:ClothingSelection|null}[][];site:string};
+export async function drawMonthCard(ctx:Ctx,{name,title,colours,heroes,weeks,site}:MonthCard,catalog:ClothingPiece[],photoOf:PhotoOf){
+ const [width,height]=MONTH_CARD,left=56,wide=width-112;ctx.fillStyle='#ddd0ff';ctx.fillRect(0,0,width,height);ctx.fillStyle=INK;ctx.textBaseline='alphabetic';ctx.textAlign='left';
+ ctx.font='560 40px '+TEXT;spaced(ctx,-1);ctx.fillText(name,left+2,92);spaced(ctx,-2.8);fitText(ctx,title,wide,800,104,56,DISPLAY);ctx.fillText(title,left,196);
+ ctx.save();ctx.beginPath();const round=28,bar={x:left,y:232,w:wide,h:56};ctx.moveTo(bar.x+round,bar.y);ctx.arcTo(bar.x+bar.w,bar.y,bar.x+bar.w,bar.y+bar.h,round);ctx.arcTo(bar.x+bar.w,bar.y+bar.h,bar.x,bar.y+bar.h,round);ctx.arcTo(bar.x,bar.y+bar.h,bar.x,bar.y,round);ctx.arcTo(bar.x,bar.y,bar.x+bar.w,bar.y,round);ctx.closePath();ctx.clip();let from=bar.x;for(const {hex,share} of colours){const size=bar.w*share/100;ctx.fillStyle=hex;ctx.fillRect(from,bar.y,size+1,bar.h);from+=size;}ctx.restore();
+ const each=(wide-32)/3;for(const [index,hero] of heroes.entries()){
+  const box={x:left+index*(each+16),y:312,w:each,h:304};panel(ctx,box,46,'#f6f2ff');const image=await art(hero.piece,false,photoOf);if(image){const ratio=Math.min((each-70)/image.width,170/image.height),w=image.width*ratio,h=image.height*ratio;ctx.save();ctx.shadowColor='#1b181230';ctx.shadowBlur=14;ctx.shadowOffsetY=8;ctx.drawImage(image,box.x+(each-w)/2,box.y+22+(170-h)/2,w,h);ctx.restore();}
+  ctx.fillStyle=INK;ctx.textAlign='center';spaced(ctx,-1.2);fitText(ctx,hero.name,each-28,700,36,24,TEXT);ctx.fillText(hero.name,box.x+each/2,box.y+242);spaced(ctx,-.6);ctx.font='500 31px '+TEXT;ctx.fillText(hero.times+' lần',box.x+each/2,box.y+282);ctx.textAlign='left';
+ }
+ const board={x:36,y:640,w:width-72,h:632};panel(ctx,board,54,'#f1f4f9');const cell=(board.w-36)/7,tall=(board.h-82)/weeks.length;ctx.textAlign='center';
+ ['T2','T3','T4','T5','T6','T7','CN'].forEach((day,index)=>{ctx.fillStyle='#5d5749';ctx.font='560 27px '+TEXT;spaced(ctx,-.4);ctx.fillText(day,board.x+18+cell*(index+.5),board.y+46);});
+ for(const [row,week] of weeks.entries())for(const [column,{date,selection}] of week.entries()){
+  if(!date)continue;const box={x:board.x+18+cell*column+4,y:board.y+64+tall*row+4,w:cell-8,h:tall-8};if(!selection){ctx.fillStyle='#8a8477';ctx.font='500 26px '+TEXT;ctx.fillText(String(date),box.x+box.w/2,box.y+box.h/2+9);continue;}
+  panel(ctx,box,24,'#ffffff');await drawOutfit(ctx,{...selection,bag:'bag-none'},catalog,{x:box.x+30,y:box.y+10,w:box.w-38,h:box.h-18},photoOf);ctx.fillStyle='#5d5749';ctx.font='560 22px '+TEXT;ctx.textAlign='left';ctx.fillText(String(date),box.x+12,box.y+30);ctx.textAlign='center';
+ }
+ ctx.textAlign='left';ctx.fillStyle=INK;spaced(ctx,-.6);ctx.font='560 31px '+TEXT;ctx.fillText('Mặc gì, Tôi Tự Lập',left+2,height-32);ctx.textAlign='right';ctx.fillText(site,width-left-2,height-32);ctx.textAlign='left';
+}
+export async function monthCardFile(card:MonthCard,catalog:ClothingPiece[],photoOf:PhotoOf):Promise<File>{
+ const text=[card.name,card.title,...card.heroes.map(hero=>hero.name),'0123456789 lần T2 CN Mặc gì, Tôi Tự Lập '+card.site].join(' ');
+ await Promise.all(['800 104px Bricolage','560 40px Geist','700 36px Geist','500 31px Geist'].map(font=>document.fonts?.load(font,text).catch(()=>[])));
+ const canvas=sheet(...MONTH_CARD),ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');await drawMonthCard(ctx,card,catalog,photoOf);
+ const blob=await new Promise<Blob|null>(done=>canvas.toBlob(done,'image/jpeg',.92));if(!blob)throw new Error('canvas');return new File([blob],'nhin-lai-thang.jpg',{type:'image/jpeg'});
+}

@@ -1,4 +1,5 @@
 'use client';
+import {useCareWord} from './clothing-care-word';
 import {Check,CircleAlert,CloudRain,CloudSun,History,Palette,Sun,WashingMachine,Wind,X,type LucideIcon} from 'lucide-react';
 import type {ClothingOccasion,ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingReason} from '../lib/clothing-types';
@@ -13,15 +14,19 @@ const LOOKS:Record<ClothingReason['icon'],[LucideIcon|null,string]>={rain:[Cloud
 
 // Từ ghép đi liền nhau khi xuống dòng, để thẻ hẹp vẫn dễ đọc.
 const PAIRS=/quần short|áo thun|quần jean|áo ba lỗ|đồ jean|đồ ngắn|hở vai|bó sát|màu tươi|màu chói|màu sắc|màu nhã|phụ kiện|quá cao|họa tiết|mùng 1|sặc sỡ|cô dâu|đen, trắng|ngồi mâm|một tay|cả bộ|không khí|phỏng vấn|tiệc cưới|ngày vui|mưa dễ lấm|trời mưa/gi,tight=(text:string)=>text.replace(PAIRS,words=>words.replaceAll(' ','\u00a0'));
+/** Những lý do ngắn, mỗi dòng một biểu tượng. */
+export function ReasonList({reasons,occasion}:{reasons:ClothingReason[];occasion:ClothingOccasion}){
+ return <ul>{reasons.map(({icon,text})=>{const [known,tone]=LOOKS[icon],Icon=known||whenIcon(occasion);return <li key={text}><i data-tone={tone} aria-hidden="true"><Icon size={18} strokeWidth={2.1}/></i><span>{tight(text)}</span></li>;})}</ul>;
+}
 /** Vì sao bộ này: tối đa ba lý do ngắn. Dịp cần để ý hơn thì là điều nên và tránh của dịp đó. */
 export function ClothingWhy({reasons,occasion,event,changed}:{reasons:ClothingReason[];occasion:ClothingOccasion;event:ClothingEvent|null;changed:boolean}){
- return <><h3>{event?event.head:changed?'Bộ này thế nào?':'Vì sao bộ này?'}</h3><ul>{reasons.map(({icon,text})=>{const [known,tone]=LOOKS[icon],Icon=known||whenIcon(occasion);return <li key={text}><i data-tone={tone} aria-hidden="true"><Icon size={18} strokeWidth={2.1}/></i><span>{tight(text)}</span></li>;})}</ul></>;
+ return <><h3>{event?event.head:changed?'Bộ này thế nào?':'Vì sao bộ này?'}</h3><ReasonList {...{reasons,occasion}}/></>;
 }
 
 /** Món trong bộ đã chọn còn đang giặt: nói trước, kèm đúng một món thay được. */
 export function ClothingFix({piece,other,rest,onSwap,onKeep}:{piece:ClothingPiece;other:ClothingPiece|null;rest:string;onSwap:()=>void;onKeep:()=>void}){
- const call=garmentCall(piece) as string,word=isAoDai(piece)?'áo dài':piece.kind==='dress'?'váy':call.split(' ')[0]==='Chân'?'chân váy':piece.slot==='layer'?'khoác':call.split(' ')[0]==='Sơ'?'áo':call.split(' ')[0].toLowerCase();
- return <><h3>{call} còn đang giặt</h3><p>{other?other.name+(rest?' cũng hợp với '+rest+'.':' cũng hợp với bộ này.'):'Tủ chưa có món nào thay được. Bạn chạm vào món để tự đổi.'}</p><div>{other&&<button type="button" className="cl-button is-ink" onClick={onSwap}>Đổi {word}</button>}<button type="button" className="cl-button is-soft" onClick={onKeep}>{other?'Giữ':'Cứ để vậy'}</button></div></>;
+ const careWord=useCareWord(),call=garmentCall(piece) as string,word=isAoDai(piece)?'áo dài':piece.kind==='dress'?'váy':call.split(' ')[0]==='Chân'?'chân váy':piece.slot==='layer'?'khoác':call.split(' ')[0]==='Sơ'?'áo':call.split(' ')[0].toLowerCase();
+ return <><h3>{call} còn {careWord(piece.id).toLowerCase()}</h3><p>{other?other.name+(rest?' cũng hợp với '+rest+'.':' cũng hợp với bộ này.'):'Tủ chưa có món nào thay được. Bạn chạm vào món để tự đổi.'}</p><div>{other&&<button type="button" className="cl-button is-ink" onClick={onSwap}>Đổi {word}</button>}<button type="button" className="cl-button is-soft" onClick={onKeep}>{other?'Giữ':'Cứ để vậy'}</button></div></>;
 }
 
 /** Mặc xong: món nào cần giặt thì chạm một cái, chạm nhầm thì chạm lại. */

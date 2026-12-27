@@ -26,7 +26,8 @@ export function OutfitCanvas({selection,small=false,catalog=CLOTHING_PIECES,comp
 }
 function DrawnOutfit({selection,small,catalog,composed}:Required<CanvasProps>){
  const pieces=effectiveClothing(selection,catalog) as ClothingPiece[];
- const reference=CLOTHING_LOOKS.find(look=>CLOTHING_SLOTS.every(slot=>look.selection[slot.id]===selection[slot.id]));
+ // Bộ mẫu mới ghép từ từng món, không có ảnh cả bộ: vẽ các món như mọi bộ khác.
+ const reference=CLOTHING_LOOKS.find(look=>(look.editorialImage||look.image)&&CLOTHING_SLOTS.every(slot=>look.selection[slot.id]===selection[slot.id]));
  if(reference&&!composed)return <div className={'clothing-outfit-canvas is-reference'+(small?' is-small':'')} role="img" aria-label={'Minh hoạ bản phối: '+pieces.map(piece=>piece.name).join(', ')}><img className="clothing-canvas-reference" src={reference.editorialImage||reference.image} alt={reference.alt}/></div>;
  return <div className={'clothing-outfit-canvas'+(small?' is-small':'')} role="img" aria-label={'Minh hoạ bản phối: '+pieces.map(p=>p.name).join(', ')}>{pieces.map(p=><div key={p.id} className={'clothing-canvas-piece slot-'+p.slot+(p.kind==='dress'?' is-dress':'')}><GarmentSketch piece={p}/>{!small&&<span title={p.name}>{p.name}</span>}</div>)}</div>;
 }

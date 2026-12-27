@@ -1,7 +1,7 @@
 import React from 'react';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {CLOTHING_LOOKS,CLOTHING_PIECES,CLOTHING_PALETTES} from '../content/clothing-catalog';
+import {CLOTHING_LOOKS as ALL_LOOKS,CLOTHING_PIECES,CLOTHING_PALETTES} from '../content/clothing-catalog';
 import {ClothingBoldHero,ClothingBoldHeroView,ClothingBoldQuick} from '../components/clothing-bold';
 import {ClothingSampleBenchView} from '../components/clothing-sample-bench';
 import {OutfitCanvas} from '../components/clothing-art';
@@ -9,6 +9,8 @@ import {effectiveClothing} from '../lib/clothing-os.mjs';
 
 const noop=()=>{},events:string[]=[],nodes=(element:any):any[]=>!element||typeof element!=='object'?[]:Array.isArray(element)?element.flatMap(nodes):[element,...nodes(element.props?.children),...nodes(element.props?.front),...nodes(element.props?.back)];
 const controls=(element:any)=>nodes(element).filter(node=>node.type==='button');
+// Bìa kiểu cũ chỉ bày những bộ có ảnh chụp cả bộ; bộ mẫu ghép từ từng món thì không vào đây.
+const CLOTHING_LOOKS=ALL_LOOKS.filter(look=>look.image);
 const featured=CLOTHING_LOOKS[2],alternatives=[...CLOTHING_LOOKS.slice(3),...CLOTHING_LOOKS.slice(0,2)];
 const props={look:featured,alternatives,index:2,total:CLOTHING_LOOKS.length,looks:CLOTHING_LOOKS,catalog:CLOTHING_PIECES,pinned:false,stickerId:'gu-rieng' as const,still:false,onOpen:(look:any)=>events.push('open:'+look.id),onUse:(look:any)=>{assert.deepEqual(look.selection,featured.selection);events.push('use:'+look.id);},onPick:(look:any)=>events.push('pick:'+look.id),onPin:()=>events.push('pin'),onStickerPick:noop,onMotionToggle:noop};
 const before=JSON.stringify({looks:CLOTHING_LOOKS,pieces:CLOTHING_PIECES});

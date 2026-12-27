@@ -7,6 +7,7 @@ import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {isAoDai} from '../lib/clothing-kinds.mjs';
 import {CLOTHING_TONES,clampPlace,clothingPlace,garmentCut,swapClothingPiece} from '../lib/clothing-fit.mjs';
 import {wearerSlot} from '../lib/clothing-wearer.mjs';
+import {useCareWord} from './clothing-care-word';
 import {GarmentPhoto,GarmentTile,OutfitFit} from './clothing-fit';
 import {clothingChoices,type ClothingWardrobe} from './clothing-now';
 import {CLOTHING_STICKERS,ClothingSticker,type ClothingStickerId} from './clothing-stickers';
@@ -51,10 +52,10 @@ function Placed({id,label,place,width,ratio,z,selected,children,onSelect,onPlace
 
 /** Hàng món để chọn; dùng chung cho bảng dán và cho phần thêm lớp ngoài, túi. */
 function Tray({who,slot,selection,catalog,wardrobe,onlyOwned,onPick}:{who:ClothingWearer;slot:ClothingSlot;selection:ClothingSelection;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;onlyOwned:boolean;onPick:(slot:ClothingSlot,id:string)=>void}){
- const choices=clothingChoices(slot,catalog,wardrobe,'').filter(piece=>!onlyOwned||piece.kind==='none'||wardrobe[piece.id]==='ready'||piece.id===selection[slot]);
+ const careWord=useCareWord(),choices=clothingChoices(slot,catalog,wardrobe,'').filter(piece=>!onlyOwned||piece.kind==='none'||wardrobe[piece.id]==='ready'||piece.id===selection[slot]);
  const top=catalog.find(piece=>piece.id===selection.top);
  if(slot==='bottom'&&top?.kind==='dress')return <p className="cl-tray-note">{isAoDai(top)?'Áo dài đã kèm quần nên không cần chọn thêm.':'Bộ này đang mặc váy liền nên không cần phần dưới.'} Chọn một chiếc áo khác để ghép {who==='nam'?'quần':'quần hoặc chân váy'}.</p>;
- return <div className="cl-tray" role="group" aria-label={'Chọn '+tabTitle(slot,who).toLowerCase()}>{choices.map(piece=><button type="button" key={piece.id} aria-label={'Chọn '+piece.name.toLowerCase()} aria-pressed={selection[slot]===piece.id} onClick={()=>onPick(slot,piece.id)}><span>{piece.kind==='none'?<i aria-hidden="true">Không dùng</i>:<GarmentTile piece={piece}/>}</span>{wardrobe[piece.id]==='laundry'&&<small>Đang giặt</small>}</button>)}{onlyOwned&&choices.filter(piece=>piece.kind!=='none').length<2&&<p className="cl-tray-note">Nhóm này chưa có món sẵn sàng nào khác trong tủ.</p>}</div>;
+ return <div className="cl-tray" role="group" aria-label={'Chọn '+tabTitle(slot,who).toLowerCase()}>{choices.map(piece=><button type="button" key={piece.id} aria-label={'Chọn '+piece.name.toLowerCase()} aria-pressed={selection[slot]===piece.id} onClick={()=>onPick(slot,piece.id)}><span>{piece.kind==='none'?<i aria-hidden="true">Không dùng</i>:<GarmentTile piece={piece}/>}</span>{wardrobe[piece.id]==='laundry'&&<small>{careWord(piece.id)}</small>}</button>)}{onlyOwned&&choices.filter(piece=>piece.kind!=='none').length<2&&<p className="cl-tray-note">Nhóm này chưa có món sẵn sàng nào khác trong tủ.</p>}</div>;
 }
 
 /** Một hàng để vuốt: món nằm giữa là món đang chọn. */

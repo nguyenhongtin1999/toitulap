@@ -4521,6 +4521,677 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "imageScope": "legacy"
   },
   {
+    "id": "clothing:cuc-ao",
+    "area": "clothing",
+    "title": "Đính lại cúc áo",
+    "category": "Chăm đồ",
+    "description": "Một cây kim, một chiếc tăm, và cúc không bung lại nữa.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Xỏ kim, thắt nút: Cắt khoảng 50 cm chỉ cùng màu với chỉ ở những cúc khác. Xỏ kim, chập đôi sợi chỉ rồi thắt nút ở cuối."
+      },
+      {
+        "id": "step_1",
+        "text": "Tìm đúng chỗ cũ: Cài những cúc còn lại cho hai vạt khớp nhau. Điểm nằm giữa khuyết áo là chỗ đặt cúc, chấm một dấu bút chì nhỏ."
+      },
+      {
+        "id": "step_2",
+        "text": "Đặt cúc, kê một chiếc tăm: Đâm kim từ mặt trái lên để nút thắt nằm khuất. Đặt chiếc tăm ngang mặt cúc, tăm giữ cho chỉ không bị rút quá sát vải."
+      },
+      {
+        "id": "step_3",
+        "text": "Khâu 5 đến 6 lượt: Lên lỗ này, xuống lỗ kia, kéo chỉ vừa tay. Cúc bốn lỗ thì đi chéo chữ X hoặc hai vạch song song, nhìn theo những cúc còn lại trên áo."
+      },
+      {
+        "id": "step_4",
+        "text": "Rút tăm, quấn chân cúc: Rút tăm ra rồi nhấc cúc lên. Quấn chỉ vài vòng quanh đoạn chỉ giữa cúc và vải, cúc sẽ đứng và cài vào không bị rúm."
+      },
+      {
+        "id": "step_5",
+        "text": "Khoá chỉ ở mặt trái: Đâm kim xuống mặt trái, khâu ba mũi nhỏ chồng lên nhau, luồn kim qua vòng chỉ cuối rồi cắt."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "University of Florida IFAS Extension",
+        "url": "https://ask.ifas.ufl.edu/publication/4H414",
+        "note": ""
+      },
+      {
+        "title": "University of Arkansas Extension",
+        "url": "https://www.uaex.uada.edu/publications/pdf/FSFCS241.pdf",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:giay-trang",
+    "area": "clothing",
+    "title": "Giày trắng lại trắng",
+    "category": "Chăm đồ",
+    "description": "Đế chà mạnh, thân nhẹ tay, rồi hong chỗ râm.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Tháo dây, chải khô: Rút dây và miếng lót ra. Chải hết bụi cát ở thân và đế khi giày còn khô, để bụi không thành bùn lúc gặp nước."
+      },
+      {
+        "id": "step_1",
+        "text": "Ngâm dây riêng: Pha nước ấm với vài giọt nước rửa bát. Ngâm dây, vò bằng tay rồi xả sạch."
+      },
+      {
+        "id": "step_2",
+        "text": "Chà đế trước: Đế cao su chịu được chà mạnh hơn thân giày. Nhúng bàn chải vào nước xà phòng, đi một vòng quanh mép đế."
+      },
+      {
+        "id": "step_3",
+        "text": "Thân giày thì nhẹ tay: Vải thì chải xoay tròn với ít bọt, da thì lau bằng khăn ẩm. Thấm bọt bẩn bằng khăn sạch, đừng dội ướt cả đôi."
+      },
+      {
+        "id": "step_4",
+        "text": "Nhét giấy, hong chỗ râm: Nhét giấy trắng vào trong để giày giữ dáng và mau khô. Để chỗ thoáng ít nhất 8 giờ, đừng sấy nóng hay phơi nắng gắt."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Nike, cách làm sạch giày",
+        "url": "https://www.nike.com/a/how-to-clean-shoes",
+        "note": ""
+      },
+      {
+        "title": "Nike, làm sạch giày trắng",
+        "url": "https://www.nike.com/au/a/how-to-clean-white-shoes",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:do-cu",
+    "area": "clothing",
+    "title": "Chọn đồ cũ không hớ",
+    "category": "Mua đồ",
+    "description": "Bảy chỗ cần xem trước khi trả tiền, hai phút một món.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Giơ lên chỗ sáng: Ánh sáng xuyên qua vải làm lộ lỗ thủng nhỏ, chỗ sờn và vết vá mà nhìn trên móc không thấy."
+      },
+      {
+        "id": "step_1",
+        "text": "Nách và cổ áo: Vết ố vàng ở hai chỗ này rất khó giặt hết. Thấy rồi thì coi như nó sẽ ở lại."
+      },
+      {
+        "id": "step_2",
+        "text": "Kéo nhẹ đường may: Cầm hai bên đường may kéo nhẹ. Chỉ hở ra thì sẽ phải khâu lại."
+      },
+      {
+        "id": "step_3",
+        "text": "Khoá kéo, thử vài lần: Kéo lên kéo xuống hết chiều dài. Khoá kẹt hoặc hở răng thì tiền thay có khi bằng tiền mua."
+      },
+      {
+        "id": "step_4",
+        "text": "Đếm cúc: Đủ số chưa, có chiếc nào khác hẳn không. Cúc sơ mi trắng dễ tìm, cúc kiểu riêng thì khó."
+      },
+      {
+        "id": "step_5",
+        "text": "Đáy quần, khuỷu, đầu gối: Đây là những chỗ mòn trước. Vải mỏng đi hoặc bóng lên là sắp rách."
+      },
+      {
+        "id": "step_6",
+        "text": "Ngửi, rồi đọc nhãn: Mùi ẩm mốc bám rất lâu. Nhãn cho biết chất vải và có giặt được ở nhà không."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Chatelaine",
+        "url": "https://www.chatelaine.com/style/fashion/second-hand-thrifting-tips/",
+        "note": ""
+      },
+      {
+        "title": "The Ethos",
+        "url": "https://the-ethos.co/how-to-spot-hidden-flaws-in-secondhand-clothing-before-you-buy/",
+        "note": ""
+      },
+      {
+        "title": "Money Talks News",
+        "url": "https://www.moneytalksnews.com/how-to-find-quality-clothing-at-thrift-shops/",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:len-gau",
+    "area": "clothing",
+    "title": "Lên gấu bằng tay",
+    "category": "Chăm đồ",
+    "description": "Khâu giấu mũi, nhìn từ ngoài không thấy chỉ.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Mang đúng đôi giày: Mặc quần cùng đôi giày hay đi. Gập gấu vào trong tới khi vải vừa chạm mặt giày rồi ghim lại, xem hai ống đã bằng nhau chưa."
+      },
+      {
+        "id": "step_1",
+        "text": "Lộn trái, ghim đều: Gập mép vải thô vào trong cho gọn. Ghim cách nhau 5 đến 8 cm, kim nằm vuông góc với gấu."
+      },
+      {
+        "id": "step_2",
+        "text": "Khâu giấu mũi: Lấy một mũi nhỏ ở nếp gập, rồi gắp đúng vài sợi vải của mặt ngoài. Đi chéo sang mũi kế, đừng kéo chỉ căng."
+      },
+      {
+        "id": "step_3",
+        "text": "Là phẳng nếp gấu: Tháo ghim, phủ một chiếc khăn mỏng rồi là nhẹ. Lộn phải ra, nhìn từ ngoài không thấy chỉ là đạt."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "University of Arkansas Extension",
+        "url": "https://uaex.uada.edu/publications/pdf/FSFCS244.pdf",
+        "note": ""
+      },
+      {
+        "title": "Oregon State University Extension",
+        "url": "https://extension.oregonstate.edu/sites/default/files/documents/4-h320-32.pdf",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:cat-do-am",
+    "area": "clothing",
+    "title": "Cất đồ ấm sau Tết",
+    "category": "Tủ đồ",
+    "description": "Sạch, khô, kín. Mùa sau mở ra là mặc được ngay.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Giặt sạch trước: Mồ hôi và vết ăn uống chưa nhìn thấy sẽ ngả vàng dần và dễ kéo mọt tới. Món chỉ mặc một lần cũng nên giặt."
+      },
+      {
+        "id": "step_1",
+        "text": "Lộn túi, cài khoá: Lấy hết giấy và tiền lẻ trong túi. Kéo khoá, cài cúc để món đồ giữ dáng và không móc vào nhau."
+      },
+      {
+        "id": "step_2",
+        "text": "Hong thêm một đêm: Sờ thấy khô rồi vẫn nên treo chỗ thoáng qua đêm. Còn chút ẩm trong lớp lót là dễ mốc."
+      },
+      {
+        "id": "step_3",
+        "text": "Đồ len thì gấp: Món nặng nằm dưới, món nhẹ nằm trên, đừng nhét chật. Treo lâu thì vai áo len giãn ra."
+      },
+      {
+        "id": "step_4",
+        "text": "Hộp kín, chỗ mát và khô: Dùng hộp có nắp hoặc túi vải có khoá, thêm gói hút ẩm. Để xa nắng, vài tháng mở ra một lần cho thoáng."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "University of Kentucky Extension",
+        "url": "https://exclusives.ca.uky.edu/sites/exclusives.ca.uky.edu/files/fcs051603.doc",
+        "note": ""
+      },
+      {
+        "title": "Iowa State University Extension",
+        "url": "https://blogs.extension.iastate.edu/answerline/2017/05/18/prevent-clothing-moths/",
+        "note": ""
+      },
+      {
+        "title": "Mississippi State University Extension",
+        "url": "https://extension.msstate.edu/news/feature-story/2010/prep-winter-items-for-safe-seasonal-storage",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:ao-dai-xe-may",
+    "area": "clothing",
+    "title": "Mặc áo dài đi xe máy",
+    "category": "Theo dịp",
+    "description": "Gom hai tà trước khi nổ máy, một phút là xong.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Gom hai tà khi còn đứng: Đứng cạnh xe, vén tà trước và tà sau lên ngang đùi. Ngồi lên rồi mới gom thì rất dễ sót một bên."
+      },
+      {
+        "id": "step_1",
+        "text": "Ngồi đè lên tà sau: Gấp tà sau lên rồi ngồi đè cho khỏi tuột. Người ngồi sau cũng làm như vậy, đừng thả tà xuống hông xe."
+      },
+      {
+        "id": "step_2",
+        "text": "Tà trước nằm gọn trên đùi: Gấp đôi tà trước rồi đặt lên đùi. Đi xa thì cài thêm một chiếc ghim băng cho chắc."
+      },
+      {
+        "id": "step_3",
+        "text": "Nhìn hai bên bánh rồi hãy chạy: Không để mảnh vải nào buông gần bánh sau và xích. Xe số, xe côn tay dễ cuốn hơn xe ga. Dọc đường thấy vướng thì dừng hẳn rồi chỉnh."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Người Lao Động",
+        "url": "https://nld.com.vn/gia-dinh/de-chiec-ao-dai-them-duyen-20230311201906423.htm",
+        "note": ""
+      },
+      {
+        "title": "Báo Lâm Đồng",
+        "url": "https://baolamdong.vn/can-than-voi-ao-dai-311554.html",
+        "note": ""
+      },
+      {
+        "title": "Đại Đoàn Kết",
+        "url": "https://daidoanket.vn/canh-bao-nguy-hiem-khi-mac-vay-ao-chong-nang-10194528.html",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:xu-long",
+    "area": "clothing",
+    "title": "Gỡ xù lông trên áo",
+    "category": "Chăm đồ",
+    "description": "Nhẹ tay, một chiều, áo trông mới lại.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Trải áo trên mặt cứng: Vuốt cho vải nằm phẳng rồi giữ một bên. Vải bị nhăn thì lưỡi cạo dễ cắn vào sợi."
+      },
+      {
+        "id": "step_1",
+        "text": "Cạo thật nhẹ, một chiều: Dùng máy cắt xù hoặc lược gỡ xù, đi từng vùng nhỏ. Để dụng cụ lướt trên mặt vải, đừng ấn xuống."
+      },
+      {
+        "id": "step_2",
+        "text": "Lăn sạch vụn vải: Dùng cây lăn bụi, hoặc quấn băng dính ngược ra ngoài bàn tay rồi chấm nhẹ."
+      },
+      {
+        "id": "step_3",
+        "text": "Để lần sau bớt xù: Lộn trái khi giặt, bỏ bớt nước xả vải, và để ý chỗ hay cọ với quai balo."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "The Woolmark Company",
+        "url": "https://www.woolmark.com/care/pilling/",
+        "note": ""
+      },
+      {
+        "title": "Bob Vila",
+        "url": "https://www.bobvila.com/articles/how-to-remove-pilling-from-clothes",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:mui-giay",
+    "area": "clothing",
+    "title": "Khử mùi giày qua một đêm",
+    "category": "Chăm đồ",
+    "description": "Một thìa muối nở, sáng mai đổ ra là đi được.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Rút lót, nới dây: Lấy miếng lót ra hong riêng. Nới dây cho gió vào được tới mũi giày."
+      },
+      {
+        "id": "step_1",
+        "text": "Rắc một thìa muối nở: Rắc vào mỗi chiếc rồi lắc cho bột xuống tới mũi. Để qua đêm, lâu nhất là một ngày."
+      },
+      {
+        "id": "step_2",
+        "text": "Đổ bột ra, lau khô: Úp giày gõ nhẹ cho bột rơi hết rồi lau lại. Giày da thì đựng bột trong chiếc tất cũ rồi nhét vào."
+      },
+      {
+        "id": "step_3",
+        "text": "Đi xen hai đôi: Cho mỗi đôi nghỉ một ngày để khô hẳn, và thay tất sạch mỗi ngày. Mùi quay lại chậm hơn nhiều."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Nike, cách khử mùi giày",
+        "url": "https://www.nike.com/a/how-to-remove-shoe-smell",
+        "note": ""
+      },
+      {
+        "title": "Consumer Reports",
+        "url": "https://www.consumerreports.org/health/athletic-shoes/smarter-how-to-stop-shoes-from-smelling-a4685770889",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:giat-len",
+    "area": "clothing",
+    "title": "Giặt đồ len không co",
+    "category": "Chăm đồ",
+    "description": "Nước mát, ấn nhẹ, phơi nằm.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Đọc nhãn, lộn trái: Nhãn ghi giặt tay hoặc chế độ len thì làm ở nhà được. Ghi chỉ giặt khô thì mang ra tiệm."
+      },
+      {
+        "id": "step_1",
+        "text": "Nước khoảng 30°C: Hoà nước giặt dành cho len vào chậu, tan đều rồi mới thả áo xuống."
+      },
+      {
+        "id": "step_2",
+        "text": "Ngâm 10 phút, ấn nhẹ: Ấn cho nước đi qua vải. Đừng vò, đừng xoắn, vì len co lại khi bị cọ mạnh trong nước."
+      },
+      {
+        "id": "step_3",
+        "text": "Xả sạch, cuộn khăn ép nước: Xả tới khi hết bọt. Trải áo lên khăn tắm, cuộn lại rồi ấn, nước sẽ sang khăn."
+      },
+      {
+        "id": "step_4",
+        "text": "Phơi nằm trong bóng râm: Kéo nhẹ về đúng dáng, để nằm trên khăn khô hoặc lưới phơi. Treo lên thì nước nặng kéo áo dài ra."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "The Woolmark Company, giặt áo len",
+        "url": "https://www.woolmark.com/care/how-to-wash-wool-sweater/",
+        "note": ""
+      },
+      {
+        "title": "The Woolmark Company, giặt đồ len",
+        "url": "https://www.woolmark.com/care/how-to-wash-wool/",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:vai-mat",
+    "area": "clothing",
+    "title": "Nhận ra vải mát khi đi mua",
+    "category": "Mua đồ",
+    "description": "Đừng chỉ đọc nhãn, hãy giơ vải lên chỗ sáng.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Giơ lên chỗ sáng: Thấy nhiều khe sáng li ti là dệt thưa, gió đi qua được. Vải dày đặc thì vẫn bí, dù nhãn ghi cotton."
+      },
+      {
+        "id": "step_1",
+        "text": "Thổi thử qua vải: Áp vải gần miệng rồi thổi nhẹ. Hơi qua dễ là vải thoáng."
+      },
+      {
+        "id": "step_2",
+        "text": "Đọc nhãn xem sợi gì: Lanh và cotton dệt thưa dễ chịu khi đi lại nhẹ nhàng. Chơi thể thao thì chọn vải khô nhanh, vì cotton ướt mồ hôi rất nặng."
+      },
+      {
+        "id": "step_3",
+        "text": "Rộng hơn một chút: Khoảng hở giữa áo và người để gió luồn qua. Đứng ngoài nắng thì màu nhạt đỡ nóng hơn."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "REI, vải thoáng khí",
+        "url": "https://www.rei.com/learn/expert-advice/how-to-pick-the-most-breathable-fabrics.html",
+        "note": ""
+      },
+      {
+        "title": "CTV News",
+        "url": "https://www.ctvnews.ca/climate-and-environment/article/the-best-fabric-for-extreme-heat-its-more-complicated-than-you-think/",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:ca-vat",
+    "area": "clothing",
+    "title": "Thắt cà vạt kiểu dễ nhất",
+    "category": "Theo dịp",
+    "description": "Năm bước, nút hơi lệch một chút là đúng kiểu.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Đầu to dài hơn đầu nhỏ: Dựng cổ áo, cài cúc trên cùng, vắt cà vạt qua cổ. Đầu to dài hơn đầu nhỏ khoảng 30 cm."
+      },
+      {
+        "id": "step_1",
+        "text": "Vắt qua trước, vòng ra sau: Đặt đầu to chéo lên trên đầu nhỏ, rồi đưa vòng ra phía sau."
+      },
+      {
+        "id": "step_2",
+        "text": "Vòng qua trước lần nữa: Kéo đầu to ngang qua mặt trước. Đây là mảnh sẽ thành mặt nút, giữ cho phẳng."
+      },
+      {
+        "id": "step_3",
+        "text": "Luồn từ dưới lên ở cổ: Đưa đầu to từ phía sau chui lên qua vòng ở cổ."
+      },
+      {
+        "id": "step_4",
+        "text": "Xỏ xuống, đẩy nút lên: Xỏ đầu to xuống qua vòng phía trước rồi siết. Giữ đầu nhỏ, đẩy nút lên sát cổ. Chóp cà vạt vừa chạm khoá thắt lưng là đẹp."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Charles Tyrwhitt",
+        "url": "https://www.charlestyrwhitt.com/intl/editorial-style-tips/how-to-tie-a-four-in-hand-knot.html",
+        "note": ""
+      },
+      {
+        "title": "The Art of Manliness",
+        "url": "https://www.artofmanliness.com/style/ties/how-to-tie-a-tie/",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:quang-khan",
+    "area": "clothing",
+    "title": "Ba cách quàng khăn không vướng",
+    "category": "Phối đồ",
+    "description": "Một chiếc khăn dài, ba kiểu cho ba lúc khác nhau.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Gập đôi, luồn qua vòng: Gập đôi khăn theo chiều dài, vắt qua cổ, luồn hai đầu qua vòng rồi kéo vừa. Kín cổ nhất, hợp sáng sớm."
+      },
+      {
+        "id": "step_1",
+        "text": "Quấn một vòng, thả hai đầu: Để một bên dài hơn rồi quấn bên đó một vòng. Hai đầu thả trước ngực, hợp khi đi bộ."
+      },
+      {
+        "id": "step_2",
+        "text": "Đi xe máy thì nhét vào trong: Quấn một vòng, nhét cả hai đầu vào trong áo khoác rồi kéo khoá lên. Đầu khăn bay phía sau có thể cuốn vào bánh xe."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "The Manual",
+        "url": "https://themanual.com/fashion/how-to-tie-a-scarf",
+        "note": ""
+      },
+      {
+        "title": "Primer Magazine",
+        "url": "https://www.primermagazine.com/2026/learn/scarf-knots",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
     "id": "meal:first-cook",
     "area": "meal",
     "title": "Mới nấu? Bắt đầu từ đây",

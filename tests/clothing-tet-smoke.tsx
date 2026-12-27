@@ -74,6 +74,6 @@ await open('home');await seek('ao nhan');assert.equal(hits()[0],'Áo nhăn');awa
 
 // Đúng mùng 1: câu đầu trang tự nói chuyện chúc Tết. Hết mùa thì thẻ đỏ và mục tìm đều lui.
 clock=new RealDate(2027,1,6,7,10).getTime();turn++;fixture.values.clothing=fresh();await open('home');assert.match(document.querySelector('.cl-say')!.textContent!,/^Hôm nay chúc Tết/);assert.match(document.querySelector('.cl-say')!.textContent!,/Mùng 1 Tết/);await tap(pill('Chọn dịp mặc'));assert.deepEqual(options().slice(0,4).map(e=>e.textContent),['Dọn nhà','Ăn tất niên','Giao thừa','Chúc Tết']);
-clock=new RealDate(2027,2,20,7,10).getTime();turn++;await open('saved');assert.equal(document.querySelector('.cl-tet-card'),null);await open('capsule');assert.ok(find('Dọn tủ mười lăm phút'));await open('home');await seek('tet');assert.ok(!hits().includes('Tết này mặc gì'));
+clock=new RealDate(2027,2,20,7,10).getTime();turn++;await open('saved');assert.equal(document.querySelector('.cl-tet-card'),null);await open('capsule');assert.match(find('Dọn tủ').textContent!,/^Dọn tủMặc tiếp hay cho đi$/);await open('home');await seek('tet');assert.ok(!hits().includes('Tết này mặc gì'));
 await React.act(async()=>root.unmount());
 console.log('Mặc gì: lịch Tết, dọn tủ, hẹn màu và cứu nguy chạy đúng trên dữ liệu thật của người dùng.');

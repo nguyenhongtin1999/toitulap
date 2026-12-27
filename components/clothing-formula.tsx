@@ -49,6 +49,12 @@ export function FormulaWipe({formula,who,still}:{formula:ClothingFormula;who:Clo
  </div>;
 }
 
+/** Trước và sau đứng cạnh nhau, dùng ở chỗ không kéo được như trang tạp chí vuốt ngang. */
+export function FormulaPair({formula,who}:{formula:ClothingFormula;who:ClothingWearer}){
+ const [before,after]=layoutsOf(formula,who),height=Math.max(before.height,after.height),colours=formula.mark.count?formula.pair[who].map(selection=>(countColours((effectiveClothing(selection,CLOTHING_PIECES) as ClothingPiece[]).map(piece=>piece.hex)) as string[]).length):null,shape=(layout:Layout)=>({aspectRatio:layout.width+' / '+height.toFixed(1),'--fit-ratio':(layout.width/height).toFixed(4)} as CSSProperties);
+ return <div className="cl-formula-pair"><div data-tone={formula.tones[0]}><span className="cl-formula-stack" style={shape(before)}><Doll layout={before} height={height}/></span><em>Trước{colours&&', '+colours[0]+' màu'}</em></div><div data-tone={formula.tones[1]}><span className="cl-formula-stack" style={shape(after)}><Doll layout={after} height={height}/><Marks formula={formula} layout={after} height={height}/></span><em>Sau{colours&&', '+colours[1]+' màu'}</em></div></div>;
+}
+
 /** Kệ công thức trong Cẩm nang: mỗi ô là bộ sau, có dấu khoanh đúng chỗ cần nhìn. */
 export function ClothingFormulaShelf({who,onOpen,grid=false,items=CLOTHING_FORMULAS}:{who:ClothingWearer;onOpen:(id:string)=>void;grid?:boolean;items?:ClothingFormula[]}){
  return <div className={'cl-formulas'+(grid?' is-grid':'')}>{items.map(formula=>{const [,after]=layoutsOf(formula,who);return <button type="button" key={formula.id} data-tone={formula.tones[1]} aria-label={'Công thức '+formula.title+'. '+formula.say} onClick={()=>onOpen(formula.id)}><span className="cl-formula-stack" style={{aspectRatio:after.width+' / '+after.height.toFixed(1)}}><Doll layout={after}/><Marks formula={formula} layout={after} height={after.height}/></span><strong>{formula.title}</strong><small>{formula.short}</small></button>;})}</div>;
