@@ -9,6 +9,7 @@ import { Pic } from './wallet-home-cards';
 import { useAmountField, useDigitsText } from './wallet-amount';
 import { barScale, type DaySpent } from '../lib/wallet-pages';
 import { compactMoney, weekdayShort } from '../lib/wallet-widget';
+import { inSight } from '../lib/in-sight';
 import type { PictureId } from '../lib/wallet-picture';
 import { WALLET_GUIDES, type WalletGuide, type WalletTool } from '../content/wallet-guides';
 import '../app/wallet-pages.css';
@@ -121,8 +122,7 @@ export type Notify = (message: string, undo?: () => void) => void;
 export function DoneLine({ text, bad, onUndo, notify }: { text: string; bad?: boolean; onUndo?: () => void; notify?: Notify }) {
   const line = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    const at = line.current?.getBoundingClientRect(), view = line.current?.closest('.mini-app-scroll')?.getBoundingClientRect();
-    if (at && view && (at.top < view.top + 12 || at.bottom > view.bottom - 92)) notify?.(text, onUndo); else notify?.('');   // Dòng này đã thấy rõ thì cất thông báo của việc trước, để không có hai nút Hoàn tác cho hai việc.
+    if (inSight(line.current)) notify?.(''); else notify?.(text, onUndo);   // Dòng này đã thấy rõ thì cất thông báo của việc trước, để không có hai nút Hoàn tác cho hai việc.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ xét một lần khi dòng vừa hiện, cuộn đi chỗ khác sau đó thì không báo lại
   }, []);
   return <p className="wq-done" role="status" data-bad={bad || undefined} ref={line}><span>{text}</span>{onUndo && <button type="button" onClick={onUndo}><Undo2 size={16} strokeWidth={2.5} aria-hidden="true" />Hoàn tác</button>}</p>;

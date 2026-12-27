@@ -13,6 +13,7 @@ import { billChange, billViews, debtChange, editBillPayment, followExpense, jarC
 import { c52Change, followIncome, markWeek, newC52, placeChange, settleMonth, shiftChange, shiftMonth } from '../lib/money-more.ts';
 import { applyBonusPart, bonusView, receiveBonus, unapplyBonusPart, unreceiveBonus } from '../lib/money-long.ts';
 import { isStrayTap } from '../components/use-steady-taps.ts';
+import { inSight } from '../lib/in-sight.ts';
 import { addGroupExpense, canSaveMembers, editGroupExpense, groupChange, groupViews, saveGroup, settleChange } from '../lib/split-groups.ts';
 
 const TODAY = '2026-12-25', src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -148,4 +149,18 @@ test('Chạm đúp: vé vừa đóng hay vừa mở mà lần chạm thứ hai r
   assert.equal(isStrayTap({ ...first, sign: 'Đóng kỳ 2' }, { ...at(save, 1200), sign: 'Đóng kỳ 3' }), true); assert.equal(isStrayTap(first, { ...at(save, 1200, 260), once: true }), true); assert.equal(isStrayTap(first, { ...at(save, 1600), once: true }), false, 'nửa giây sau ghi thêm lần nữa được');
   for (const [file, mark] of [['wallet-page-kit', /className="wq-now"[^>]*data-once=""/], ['ledger-workspace', /data-once="" aria-label=\{`Ghi ngay /], ['cash-plan-panels', /data-once="" onClick=\{\(\) => apply\(settleOccurrence\(p\.row, true\)/]]) assert.match(src(`components/${file}.tsx`), mark, file);
   assert.match(src('components/wallet-workspace.tsx'), /useSteadyTaps\(\);/);
+});
+
+test('Lời báo trong trang khuất dưới thanh tiêu đề hay thanh trang thì báo bằng thông báo nổi, để nút Hoàn tác lúc nào cũng thấy được', () => {
+  // Khung cuộn cao 714, thanh tiêu đề tới 110, thanh trang của Ví từ 636 trên iPhone khung 414.
+  const box = (top, bottom, width = 414) => ({ top, bottom, width, height: bottom - top }), node = rect => ({ getBoundingClientRect: () => rect });
+  const line = (top, { zoom = 1, old = false, bars = true } = {}) => {
+    const k = old ? zoom : 1, page = node(box(-200, 1500, 414 / k)), scroll = { ...node(box(0, 714)), clientWidth: 414, parentElement: { querySelector: () => bars ? node(box(44, 110)) : null }, querySelector: () => bars ? node(box(636, 698)) : null };
+    return { ...node(box(top / k, (top + 48) / k)), closest: q => q === '.mini-app-scroll' ? scroll : page };
+  };
+  assert.deepEqual([-31, 29, 89, 107, 149, 569, 588, 600, 700].map(top => inSight(line(top))), [false, false, false, true, true, true, true, false, false]);
+  // Chữ phóng to: Safari bản cũ trả toạ độ chia cho độ phóng, kết quả vẫn phải như nhau.
+  for (const zoom of [1.12, 1.25]) for (const top of [29, 89, 149, 569, 600]) assert.equal(inSight(line(top, { zoom, old: true })), inSight(line(top, { zoom })), `${zoom} ${top}`);
+  assert.equal(inSight(line(20, { bars: false })), true, 'không có thanh nào đè lên thì tính theo mép khung'); assert.equal(inSight(null), true); assert.equal(inSight({ closest: () => null }), true);
+  assert.match(src('components/wallet-page-kit.tsx'), /if \(inSight\(line\.current\)\) notify\?\.\(''\); else notify\?\.\(text, onUndo\);/);
 });
