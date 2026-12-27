@@ -1,9 +1,17 @@
 /* Cẩm nang: a dotted notebook with coloured index tabs and taped paper notes. */
-.gn-searchrow { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; }
+/* The search field and the saved-only button are two blocks of the same height. The whole row uses only the app's own white, grey and text colours,
+   also while typing or showing saved guides: the owner wants no blue or any other colour here. So the button never takes .is-saved, which is blue. */
+.gn-searchrow { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 18px 0 12px; }
 .explore-workspace .life-discovery { padding-top: 0; }
 .explore-workspace .gn-searchrow { margin-top: 0; }
-.gn-searchrow > .life-search { flex: 1; min-width: 0; margin: 0; }
-.gn-searchrow > .life-icon { flex: none; }
+.workspace-v69 .gn-searchrow > :is(.life-search, .life-icon) { box-sizing: border-box; height: 52px; min-height: 0; margin: 0; border: 1px solid var(--life-border); border-radius: 18px; background: var(--life-surface); box-shadow: var(--workspace-shadow); }
+.workspace-v69 .gn-searchrow > .life-search { flex: 1; gap: 10px; min-width: 0; padding: 0 5px 0 15px; }
+.workspace-v69 .gn-searchrow > .life-icon { flex: none; width: 52px; }
+.workspace-v69 .gn-searchrow > .life-icon[aria-pressed="true"] { border-color: color-mix(in srgb, var(--life-text) 18%, transparent); background: color-mix(in srgb, var(--life-text) 6%, var(--life-surface)); }
+.gn-searchrow .life-search > svg { flex: none; }
+.workspace-v69 .gn-searchrow .life-search input { flex: 1; align-self: stretch; padding: 1px 0 0; font-weight: 560; letter-spacing: -.015em; }
+.gn-clear { display: grid; place-items: center; flex: none; width: 40px; height: 44px; padding: 0; border: 0; border-radius: 13px; background: none; color: var(--life-muted); }
+.gn-searchrow :is(.life-icon, .gn-clear):focus-visible { outline: 2px solid var(--life-text); outline-offset: 2px; }
 .gn-searchrow .life-search:focus-within { border-color: var(--life-border); }
 .gn-searchrow .life-search input:focus, .gn-searchrow .life-search input:focus-visible { outline: none; box-shadow: none; }
 .gn-tabs { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 4px; height: 54px; overflow-x: auto; overflow-y: hidden; margin: 6px -2px -12px; padding: 0 32px 0 16px; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x; -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 16px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to right, transparent 4px, #000 16px, #000 calc(100% - 30px), transparent); }
@@ -21,11 +29,13 @@
 .gn-tone-safe { --gn-soft: #ffdcd5; --gn-strong: #ffc0b3; --gn-ink: #7a1f12; --gn-tape: rgba(255, 140, 120, .78); }
 .gn-tone-docs { --gn-soft: #e1e6ef; --gn-strong: #c9d2e2; --gn-ink: #27344d; --gn-tape: rgba(150, 170, 205, .78); }
 .gn-page { position: relative; z-index: 2; padding: 20px 14px 24px; border-radius: 24px; background-color: #fffcf4; background-image: radial-gradient(#d9d2c2 1.1px, transparent 1.2px); background-size: 20px 20px; box-shadow: 0 18px 40px -22px rgba(60, 50, 30, .4); }
-.gn-sticker { position: absolute; top: 6px; right: 6px; width: 64px; height: 64px; object-fit: contain; transform: rotate(14deg); filter: drop-shadow(2px 4px 4px rgba(60, 50, 30, .25)); pointer-events: none; }
+.gn-sticker { position: absolute; top: 8px; right: 8px; width: 74px; height: 74px; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(60, 50, 30, .2)); pointer-events: none; }
+/* Without the lead line the notes start right under the title: a smaller picture stays clear of the tape. */
+.gn-sticker-small { top: 4px; width: 58px; height: 58px; }
 .gn-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding-right: 72px; }
 .gn-head h3 { margin: 0; color: #2a2620; font-size: 26px; line-height: 1.15; font-weight: 800; letter-spacing: -.03em; }
 .gn-head small { color: #7a705e; font-size: 13px; font-weight: 600; }
-.gn-lead { margin: 6px 0 0; padding-right: 36px; color: #625b50; font-size: 14px; line-height: 1.5; }
+.gn-lead { margin: 6px 0 0; padding-right: 74px; color: #625b50; font-size: 14px; line-height: 1.5; }
 .gn-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; margin-top: 22px; }
 .gn-note { position: relative; min-width: 0; border-radius: 4px 4px 16px 4px; background: var(--gn-soft); color: var(--gn-ink); box-shadow: 0 8px 14px -6px rgba(60, 50, 30, .3); transition: transform .15s; }
 .gn-tilt-0 { transform: rotate(-1.6deg); } .gn-tilt-1 { transform: rotate(1.2deg); } .gn-tilt-2 { transform: rotate(.8deg); } .gn-tilt-3 { transform: rotate(-1deg); }

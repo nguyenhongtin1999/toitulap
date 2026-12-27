@@ -71,6 +71,22 @@ test('dải tab Cẩm nang chỉ cuộn ngang, chữ tab nằm gọn phần nhì
   }
 });
 
+test('Cẩm nang: ô tìm và nút lưu là hai khối cao bằng nhau, chỉ dùng màu trắng, xám và màu chữ của app; hình góc phải là hộp thẻ mục lục', () => {
+  const lib=read('components/guide-library.tsx'),css=read('app/guide-notebook.css');
+  assert.match(lib,/<button type="button" className="life-icon" aria-label=\{onlySaved\?/,'nút lọc đã lưu không mang lớp is-saved, vì lớp đó tô xanh');
+  assert.match(lib,/className="gn-clear" aria-label="Xoá chữ đang tìm" onClick=\{\(\)=>\{setQuery\(''\);searchBox\.current\?\.focus\(\);\}\}/);
+  assert.match(css,/\.gn-searchrow > :is\(\.life-search, \.life-icon\) \{ box-sizing: border-box; height: 52px;/);
+  assert.match(css,/\.gn-clear \{[^}]*width: 40px; height: 44px;/);
+  const row=css.replace(/\/\*[\s\S]*?\*\//g,'').split('}').filter(rule=>/\.gn-(searchrow|clear)/.test(rule));
+  assert.ok(row.length>=10,'đọc được luật của hàng ô tìm');
+  for(const rule of row)assert.doesNotMatch(rule,/#[0-9a-f]{3,8}\b|rgba?\(|hsl|oklch|--(?!life-(?:text|muted|surface|border)\b|workspace-shadow\b)[a-z]/i,'hàng ô tìm có màu lạ: '+rule.trim());
+  assert.ok(existsSync(new URL('../public/guide-art/card-box-v1.webp',import.meta.url)));
+  assert.match(lib,/<img className=\{'gn-sticker'\+\(lead\?'':' gn-sticker-small'\)\} src="\/guide-art\/card-box-v1\.webp" alt=""/);
+  // Không có dòng dẫn thì thẻ bắt đầu ngay dưới tiêu đề (20 + 30 + 22px), băng dính nhô lên 9px: hình phải hết trước đó.
+  const small=css.match(/\.gn-sticker-small \{ top: (\d+)px; width: (\d+)px; height: (\d+)px; \}/);
+  assert.ok(small&&Number(small[1])+Number(small[3])<=63&&small[2]===small[3]);
+});
+
 test('Thư viện: thẻ màu Hoàng hôn, chữ trắng nằm trên tông đậm đủ tương phản, hàng lọc sát ô tìm kiếm và thẻ', () => {
   const css=read('app/library-wallet.css');
   const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};

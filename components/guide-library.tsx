@@ -30,7 +30,7 @@ type Props={selected:string|null;onSelect:(id:string|null)=>void;onTool:(target:
 export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
  const life=useLife(),r=life.values.guides,[query,setQuery]=useState(''),[category,setCategory]=useState('Tất cả'),[onlySaved,setOnlySaved]=useState(false);
  // Opening a guide starts at its top; going back returns to the same spot in the notebook.
- const rootRef=useRef<HTMLDivElement>(null),listScroll=useRef<number|null>(null);
+ const rootRef=useRef<HTMLDivElement>(null),listScroll=useRef<number|null>(null),searchBox=useRef<HTMLInputElement>(null);
  const scroller=()=>rootRef.current?.closest<HTMLElement>('.mini-app-scroll')??null;
  const openGuide=(id:string)=>{listScroll.current=scroller()?.scrollTop??0;onSelect(id);};
  useEffect(()=>{const box=scroller();if(!box)return;if(selected)box.scrollTop=0;else if(listScroll.current!=null){box.scrollTop=listScroll.current;listScroll.current=null;}},[selected]);
@@ -51,6 +51,7 @@ export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
  const categories=['Tất cả',...new Set(allGuides.filter(cmsListed).map(g=>g.category))];
 
  const filtered=findGuides(query,releases,cms).filter(g=>(category==='Tất cả'||g.category===category)&&(!onlySaved||r.saved.includes(g.id))).sort((a,b)=>Number((r.interests||[]).map(homeAppSourceLabel).includes(b.category))-Number((r.interests||[]).map(homeAppSourceLabel).includes(a.category)));
+ const lead=category==='Tất cả'&&!onlySaved&&!query.trim();
  if(!life.ready)return <div className="mini-app-content life-app">Đang mở hướng dẫn…</div>;
  if(life.conflicts.guides)return <div className="mini-app-content life-app"><h2>Hướng dẫn đã lưu</h2><LifeSaveStatus group="guides"/></div>;
  if(selected&&cmsGuideRecord(cms,selected)?.visibility==='withdrawn')return <div className="mini-app-content life-app"><CmsGuideUnavailable/><button className="life-secondary" onClick={()=>onSelect(null)}>Xem các cẩm nang</button></div>;
@@ -71,13 +72,13 @@ export function GuideLibrary({selected,onSelect,onTool,onTasks}:Props){
  </div>;}
  return <div ref={rootRef} className="mini-app-content life-app life-discovery workspace-v69">
   <WorkspaceAlert/>
-  <div className="gn-searchrow"><label className="life-search explore-search"><Search size={20}/><input aria-label="Tìm trong các hướng dẫn" placeholder="Tìm hướng dẫn…" value={query} onChange={e=>setQuery(e.target.value)}/></label><button className={`life-icon ${onlySaved?'is-saved':''}`} aria-label={onlySaved?'Xem tất cả hướng dẫn':'Xem hướng dẫn đã lưu'} aria-pressed={onlySaved} onClick={()=>setOnlySaved(!onlySaved)}><Bookmark size={19} fill={onlySaved?'currentColor':'none'}/></button></div>
+  <div className="gn-searchrow"><label className="life-search explore-search"><Search size={21} strokeWidth={2.2} aria-hidden="true"/><input ref={searchBox} aria-label="Tìm trong các hướng dẫn" placeholder="Tìm hướng dẫn…" enterKeyHint="search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur();}}/>{query&&<button type="button" className="gn-clear" aria-label="Xoá chữ đang tìm" onClick={()=>{setQuery('');searchBox.current?.focus();}}><X size={18} strokeWidth={2.4} aria-hidden="true"/></button>}</label><button type="button" className="life-icon" aria-label={onlySaved?'Xem tất cả hướng dẫn':'Xem hướng dẫn đã lưu'} aria-pressed={onlySaved} onClick={()=>setOnlySaved(!onlySaved)}><Bookmark size={21} strokeWidth={2.2} fill={onlySaved?'currentColor':'none'} aria-hidden="true"/></button></div>
   <section className="explore-catalog" aria-label="Các hướng dẫn">
    <div className="gn-tabs" role="group" aria-label="Lọc theo chủ đề">{categories.map(c=><button key={c} className={'gn-tab gn-tone-'+(c==='Tất cả'?'all':guideTone(c))} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div>
    <div className="gn-page">
-    <img className="gn-sticker" src="/incident-art/key-v1.webp" alt="" width={84} height={84} loading="lazy"/>
+    <img className={'gn-sticker'+(lead?'':' gn-sticker-small')} src="/guide-art/card-box-v1.webp" alt="" width={74} height={74} loading="lazy"/>
     <div className="gn-head"><h3>{onlySaved?'Hướng dẫn đã lưu':category==='Tất cả'?'Sổ tay cẩm nang':category}</h3><small role="status">{filtered.length} bài</small></div>
-    {category==='Tất cả'&&!onlySaved&&!query.trim()&&<p className="gn-lead">Mỗi tờ là một việc nhỏ, làm trong vài phút. Chạm để mở từng bước.</p>}
+    {lead&&<p className="gn-lead">Mỗi tờ là một việc nhỏ, làm trong vài phút. Chạm để mở từng bước.</p>}
     <div className="gn-board">{filtered.map((g,i)=><GuideNote key={g.id} guide={g} index={i} onOpen={()=>openGuide(g.id)} onSave={()=>toggleSaved(g)} saved={r.saved.includes(g.id)}/>)}</div>
     {filtered.length===0&&<section className="gn-empty"><Search size={26}/><h3>{onlySaved?'Chưa có bài đã lưu phù hợp':'Chưa tìm thấy hướng dẫn'}</h3><p>Thử “dọn bếp”, “báo trễ” hoặc “mua đồ”.</p><button className="life-secondary" onClick={()=>{setQuery('');setCategory('Tất cả');setOnlySaved(false);}}>Xem tất cả</button></section>}
    </div>
