@@ -10,46 +10,52 @@ export const QUICK_EXAMPLES = ['chi 35k cơm trưa', 'chi 1tr2 tiền điện', 
 export const stripVi = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 export const vnd = (n: number) => n.toLocaleString('vi-VN') + '\u00a0₫';
 
+/** Chữ số trong câu thành con số. Dấu chấm, dấu phẩy sau mỗi ba chữ số là ngăn hàng nghìn; một, hai chữ số sau dấu cuối là phần lẻ.
+    App ngân hàng và bảng tính hay viết “1,250,000.00” hoặc “1250000,00”: phần xu ấy bỏ đi, không đọc thành số lớn gấp trăm lần. */
 function numberFromToken(raw: string) {
-  if (/^\d{1,3}(\.\d{3})+$/.test(raw)) return Number(raw.replace(/\./g, ''));
-  if (/^\d{1,3}(,\d{3})+$/.test(raw)) return Number(raw.replace(/,/g, ''));
-  return Number(raw.replace(',', '.'));
+  const text = raw.replace(/[.,]+$/, ''), whole = /^(\d{1,3}(?:([.,])\d{3})(?:\2\d{3})*|\d{4,})(?:[.,]\d{1,2})?$/.exec(text);
+  if (whole) return Number(whole[1]!.replace(/[.,]/g, ''));
+  return Number(text.replace(',', '.'));
 }
-// First amount in the sentence: k/nghìn ×1.000, tr/triệu ×1.000.000; "1tr2" = 1.200.000.
+const MILLION = 1_000_000, BILLION = 1_000_000_000, MOST = 2_000_000_000;
+const unitOf = (unit: string) => { const u = unit.toLowerCase(); return u.startsWith('t') ? /^t[ỷỉy]/.test(u) ? BILLION : MILLION : u.startsWith('c') ? MILLION : 1_000; };
+const PLACES = { 'trăm': 100, 'tram': 100, 'chục': 10, 'chuc': 10 } as const;
+/** Chữ “củ” đứng sau số thường là triệu, trừ khi đang nói tới củ khoai, củ hành… */
+const ROOTS = /^\s*(khoai|sắn|san|mì|hành|hanh|tỏi|toi|gừng|gung|nghệ|nghe|riềng|rieng|cà|ca|cải|cai|su|dền|den|đậu|dau|kiệu|kieu|sen|từ|tu|năng|nang|ấu|au|lạc|lac|sâm|sam)(?![\p{L}])/iu;
+const sum = (amount: number, matched: string) => amount > 0 && amount <= MOST ? { amount, matched } : null;
+// First amount in the sentence: k/nghìn ×1.000, tr/triệu ×1.000.000, tỷ ×1.000.000.000; "1tr2" = 1.200.000, "2 triệu rưỡi" = 2.500.000.
 export function parseMoneyToken(text: string): { amount: number; matched: string } | null {
-  const short = text.match(/(\d+)\s*(?:tr|triệu|trieu)\s*(\d{1,3})(?![\d.,])/i);
-  if (short) {
-    const tail = short[2]!, amount = Number(short[1]) * 1_000_000 + Number(tail) * 10 ** (6 - tail.length);
-    return amount > 0 && amount <= 2_000_000_000 ? { amount, matched: short[0] } : null;
+  const short = text.match(/(\d+)\s*(tr|triệu|trieu|tỷ|tỉ|ty)\s*(\d{1,3})(?![\d.,])/i);
+  if (short) { const one = unitOf(short[2]!); return sum(Number(short[1]) * one + Number(short[3]) * one / 10 ** short[3]!.length, short[0]); }
+  const units = [...text.matchAll(/(\d[\d.,]*)\s*(?:(trăm|tram|chục|chuc)\s*)?(triệu|trieu|tr|tỷ|tỉ|ty|nghìn|nghin|ngàn|ngan|k|củ)(?![\p{L}\d])(\s*(?:rưỡi|ruoi)(?![\p{L}]))?/giu)].filter(m => !/^c/i.test(m[3]!) || !ROOTS.test(text.slice(m.index! + m[0].length)));
+  const unit = units.find(m => !/^c/i.test(m[3]!)) ?? units[0];
+  if (unit) {
+    const value = numberFromToken(unit[1]!), one = unitOf(unit[3]!) * (unit[2] ? PLACES[unit[2].toLowerCase() as keyof typeof PLACES] : 1);
+    return Number.isFinite(value) ? sum(Math.round(value * one) + (unit[4] ? one / 2 : 0), unit[0]) : null;
   }
-  const withUnit = text.match(/(\d[\d.,]*)\s*(triệu|trieu|tr|nghìn|nghin|ngàn|ngan|k)\b/i);
-  const m = withUnit ?? text.match(/\d[\d.,]*/);
-  if (!m) return null;
-  let value = numberFromToken(withUnit ? withUnit[1]! : m[0]);
-  const unit = withUnit ? withUnit[2]!.toLowerCase() : '';
-  if (!Number.isFinite(value)) return null;
-  if (unit === 'tr' || unit.startsWith('tri')) value *= 1_000_000;
-  else if (unit === 'k' || unit.startsWith('ngh') || unit.startsWith('ng')) value *= 1_000;
-  const amount = Math.round(value);
-  return amount > 0 && amount <= 2_000_000_000 ? { amount, matched: m[0] } : null;
+  // Không có chữ k, triệu đi kèm: lấy số có dấu ngăn hàng nghìn trước, rồi tới số lớn nhất, nên “2 ly trà sữa 50000” là 50.000. “1 250 000” là một số viết cách.
+  const plain = [...text.matchAll(/\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?![\d.,]*\d)|\d[\d.,]*/g)].map(m => ({ text: m[0].replace(/[.,]+$/, ''), value: numberFromToken(m[0].replace(/[ \u00a0\u202f]/g, '')) })).filter(p => p.value > 0);
+  const best = plain.find(p => /^\d{1,3}[ .,\u00a0\u202f]\d{3}(?!\d)/.test(p.text)) ?? plain.reduce<(typeof plain)[number] | undefined>((a, p) => !a || p.value > a.value ? p : a, undefined);
+  return best ? sum(Math.round(best.value), best.text) : null;
 }
 
 const EXPENSE_KEYWORDS: [Expense['category'], string[]][] = [
   ['Hóa đơn', ['tien dien', 'tien nuoc', 'internet', 'wifi', 'dien thoai', 'nap the', 'tien mang', 'cuoc phi']],
   ['Nhà ở', ['tien nha', 'tien tro', 'thue nha', 'phong tro', 'chung cu']],
-  ['Đi lại', ['xang', 'gui xe', 'grab', 'taxi', 've xe', 'xe om', 'xe buyt', 'di lai', 'do xang']],
+  ['Đi lại', ['xang', 'gui xe', 'grab', 'grabbike', 'grabcar', 'taxi', 've xe', 'xe om', 'xe buyt', 'di lai', 'do xang']],
   ['Sức khỏe', ['thuoc', 'kham', 'benh vien', 'nha khoa', 'vitamin', 'gym', 'the duc']],
   ['Học tập', ['khoa hoc', 'hoc phi', 'mua sach', 'lop hoc', 'udemy', 'tieng anh']],
   ['Giải trí', ['xem phim', 'choi game', 'du lich', 'karaoke', 'nhac', 've concert']],
-  ['Ăn uống', ['com', 'an trua', 'an toi', 'an sang', 'bua', 'pho', 'bun', 'banh', 'tra sua', 'ca phe', 'cafe', 'di cho', 'sieu thi', 'thit', 'rau', 'trai cay', 'do an', 'thuc pham', 'xoi', 'chao', 'lau', 'an vat', 'uong']],
+  ['Ăn uống', ['com', 'an trua', 'an toi', 'an sang', 'bua', 'pho', 'bun', 'banh', 'tra sua', 'ca phe', 'cafe', 'di cho', 'sieu thi', 'thit', 'rau', 'trai cay', 'do an', 'thuc pham', 'xoi', 'chao', 'lau', 'an vat', 'uong', 'grabfood', 'shopeefood']],
   ['Mua sắm', ['mua', 'ao', 'quan', 'giay', 'dep', 'my pham', 'do dung', 'thiet bi']],
 ];
 // Amount typed in a form: plain digits, or the same words Ghi nhanh understands (35k, 1tr2…).
 export const amountOf = (raw: string) => { const t = raw.trim(); if (!t) return null; if (/^\d+$/.test(t)) return Number(t) || null; return parseMoneyToken(t)?.amount ?? null; };
 
 export function guessExpenseCategory(note: string): Expense['category'] {
-  const padded = ` ${stripVi(note)} `;
-  for (const [category, keys] of EXPENSE_KEYWORDS) if (keys.some(key => padded.includes(` ${key} `) || padded.includes(` ${key}`))) return category;
+  // So nguyên từ: “vé xem phim” không thành “vé xe”, “phòng” không thành “phở”.
+  const padded = ` ${stripVi(note).replace(/[^a-z0-9]+/g, ' ')} `;
+  for (const [category, keys] of EXPENSE_KEYWORDS) if (keys.some(key => padded.includes(` ${key} `))) return category;
   return 'Khác';
 }
 export function guessIncomeSource(note: string): Income['source'] {
@@ -91,18 +97,24 @@ export type QuickResult =
   | { kind: 'memory'; title: string; story: string; summary: string }
   | { kind: 'unknown'; summary: string };
 
+/** Phần chữ còn lại của câu sau khi bỏ số tiền, làm ghi chú của khoản. */
+const noteWithout = (text: string, matched: string) => text.replace(matched, ' ').replace(/\s+/g, ' ').replace(/^[\s.,;:–-]+/, '').trim().slice(0, 200);
+const expenseOf = (raw: string, amount: number, note: string, history: readonly Expense[]): QuickResult => {
+  const category = learnedCategory(note, history) ?? guessExpenseCategory(note);
+  return { kind: 'expense', expense: { amount, category, note, method: null, emotion: guessExpenseEmotion(raw) }, summary: `Chi ${vnd(amount)} · ${category}${note ? ` · ${note}` : ''}` };
+};
 // Understand one short sentence. Nothing is saved here: the screen shows the result first.
 export function parseQuickLog(input: string, habits: readonly QuickHabit[] = [], history: readonly Expense[] = []): QuickResult {
   const raw = input.trim().slice(0, 300), t = stripVi(raw);
   const starts = (word: string) => t === word || t.startsWith(word + ' ');
   if (starts('chi') || starts('thu')) {
     const money = parseMoneyToken(raw);
-    if (!money) return { kind: 'unknown', summary: `Chưa thấy số tiền. Ví dụ: “${starts('chi') ? 'chi 35k cơm trưa' : 'thu 500k làm thêm'}”.` };
-    const note = raw.replace(/^\s*\S+/, ' ').replace(money.matched, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!money) return { kind: 'unknown', summary: /\d/.test(raw) ? 'Chưa đọc được số tiền. Mỗi khoản ghi được tới 2 tỷ.' : `Chưa thấy số tiền. Ví dụ: “${starts('chi') ? 'chi 35k cơm trưa' : 'thu 500k làm thêm'}”.` };
+    const note = noteWithout(raw.replace(/^\s*\S+/, ' '), money.matched);
+    // “chi 35 cơm trưa” là 35 nghìn: không ai ghi khoản 35 đồng, và màn hình hiện rõ số đã hiểu trước khi lưu.
+    if (money.amount < 1000 && /^[\d.,]+$/.test(money.matched)) money.amount = Math.round(numberFromToken(money.matched) * 1000);
     if (starts('thu')) { const source = guessIncomeSource(note); return { kind: 'income', income: { amount: money.amount, source, note }, summary: `Thu ${vnd(money.amount)} · ${source}${note ? ` · ${note}` : ''}` }; }
-    const category = learnedCategory(note, history) ?? guessExpenseCategory(note);
-    const emotion = guessExpenseEmotion(raw);
-    return { kind: 'expense', expense: { amount: money.amount, category, note, method: null, emotion }, summary: `Chi ${vnd(money.amount)} · ${category}${note ? ` · ${note}` : ''}` };
+    return expenseOf(raw, money.amount, note, history);
   }
   // “Ký ức: bữa cơm cả nhà ở quê” cất một ký ức mang ngày hôm nay vào Ký ức & bài học.
   if (/^ky uc(\s*[:\-–]|\s|$)/.test(t)) {
@@ -125,6 +137,9 @@ export function parseQuickLog(input: string, habits: readonly QuickHabit[] = [],
     if (!found && !rest && habits.length === 1) found = habits[0];
     return found ? { kind: 'habit', habitId: found.id, name: found.name, summary: `Điểm danh “${found.name}” hôm nay` } : { kind: 'unknown', summary: `Chưa tìm thấy thói quen “${rest}”. Gõ đúng tên, ví dụ “điểm danh ${habits[0]!.name.toLowerCase()}”.` };
   }
+  // “cơm trưa 35k”: có số tiền mà không nói chi hay thu thì hiểu là khoản chi, người dùng vẫn thấy trước khi ghi.
+  const money = parseMoneyToken(raw);
+  if (money && money.amount >= 1000) return expenseOf(raw, money.amount, noteWithout(raw, money.matched), history);
   return { kind: 'unknown', summary: 'Mình chưa hiểu câu này. Bắt đầu bằng “chi”, “thu”, “điểm danh” hoặc “ký ức:”.' };
 }
 

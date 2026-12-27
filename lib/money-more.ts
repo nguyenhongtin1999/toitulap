@@ -40,6 +40,7 @@ export function c52View(id: string, c: Challenge52, today: string) {
 }
 export const c52Views = (items: readonly LifeItem[], today: string) => of<Challenge52>(items, 'c52').map(r => c52View(r.id, r.data, today)).sort((a, b) => Number(a.done) - Number(b.done) || b.c.startDate.localeCompare(a.c.startDate));
 export const newC52 = (c: Challenge52): LifeChange => put(rid('c52-', 10), 'c52', null, c);
+export const c52Change = (id: string, c: Challenge52): LifeChange => put(id, 'c52', null, c);
 // Marking a week can also move the same amount into the linked jar (and back when unmarked).
 export function markWeek(items: readonly LifeItem[], id: string, c: Challenge52, week: number): LifeChange[] {
   const on = !c.marked.includes(week);
@@ -120,7 +121,7 @@ export const settleId = (placeId: string, month: string) => `st-${placeId}-${mon
 export function shiftMonth(items: readonly LifeItem[], month: string) {
   const settled = new Map(of<ShiftSettlement>(items, 'settle').map(s => [s.id, s.data]));
   const places = new Map(of<WorkPlace>(items, 'place').map(p => [p.id, p.data]));
-  const rows = of<WorkShift>(items, 'shift').filter(s => s.day!.startsWith(month)).map(s => ({ id: s.id, day: s.day!, shift: s.data, minutes: shiftMinutes(s.data), pay: shiftPay(s.data) })).sort((a, b) => b.day.localeCompare(a.day) || b.shift.start.localeCompare(a.shift.start));
+  const rows = of<WorkShift>(items, 'shift').filter(s => s.day!.startsWith(month)).map(s => ({ id: s.id, day: s.day!, shift: { ...s.data, /* Nơi làm đổi tên thì các ca cũ hiện tên mới; nơi đã xoá thì giữ tên lúc ghi ca. */ placeName: places.get(s.data.placeId)?.name ?? s.data.placeName }, minutes: shiftMinutes(s.data), pay: shiftPay(s.data) })).sort((a, b) => b.day.localeCompare(a.day) || b.shift.start.localeCompare(a.shift.start));
   const byPlace = new Map<string, { placeId: string; name: string; minutes: number; pay: number; count: number }>();
   for (const r of rows) { const p = byPlace.get(r.shift.placeId) ?? { placeId: r.shift.placeId, name: places.get(r.shift.placeId)?.name ?? r.shift.placeName, minutes: 0, pay: 0, count: 0 }; p.minutes += r.minutes; p.pay += r.pay; p.count++; byPlace.set(r.shift.placeId, p); }
   return { rows, places: [...byPlace.values()].map(p => ({ ...p, settled: settled.get(settleId(p.placeId, month)) ?? null })), minutes: rows.reduce((s, r) => s + r.minutes, 0), pay: rows.reduce((s, r) => s + r.pay, 0) };
@@ -130,6 +131,8 @@ export function settleMonth(placeId: string, place: WorkPlace | undefined, name:
   const incomeId = rid('i');
   return [put(incomeId, 'income', day, { amount, source: 'Làm thêm', note: `Ca làm tháng ${Number(month.slice(5))}/${month.slice(0, 4)} · ${name}`, ...(place?.sideId ? { sideId: place.sideId } : {}) } satisfies Income), put(settleId(placeId, month), 'settle', null, { incomeId, amount } satisfies ShiftSettlement)];
 }
+/** Khoản thu do chốt lương ghi ra vừa được sửa hoặc xoá ở Thu chi: phần đã chốt đổi theo số mới, hoặc mở lại để chốt lần nữa. */
+export const followIncome = (items: readonly LifeItem[], incomeId: string, amount: number | null): LifeChange[] => items.filter(i => i.kind === 'settle' && (i.data as unknown as ShiftSettlement).incomeId === incomeId).map(i => amount === null ? { id: i.id, deleted: true as const } : put(i.id, 'settle', null, { incomeId, amount } satisfies ShiftSettlement));
 export const unsettleMonth = (placeId: string, month: string, s: ShiftSettlement): LifeChange[] => [{ id: s.incomeId, deleted: true }, { id: settleId(placeId, month), deleted: true }];
 export function sideViews(items: readonly LifeItem[], today: string) {
   const month = today.slice(0, 7), year = today.slice(0, 4);

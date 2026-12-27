@@ -22,13 +22,16 @@ import { addDays, dayDiff, weekdayOf } from '../lib/money-insights';
 import { EVENT_IDEAS, eventChange, eventItemChange, eventViews } from '../lib/money-more';
 import {
   DEPENDENT_DEDUCTION, INSURANCE_CAP, SELF_DEDUCTION, TAX_PAPERS, TET_PREP, WEEKDAY_NAMES, applyBonusPart, bonusChange, bonusView, checklistOf, compound, currentSettlement,
-  financialFreedom, incomeTax, insuranceOf, isoDate, monthsFromNow, receiveBonus, taxCheckId, tetEvent, tetGiftRows, tetInfo, tetPrepId, toggleCheck, unreceiveBonus,
+  financialFreedom, incomeTax, insuranceOf, isoDate, monthsFromNow, receiveBonus, taxCheckId, tetEvent, tetGiftRows, tetInfo, tetPrepId, toggleCheck, unapplyBonusPart, unreceiveBonus,
 } from '../lib/money-long';
 import { usualSpending } from '../lib/wallet-pages';
 import type { PictureId } from '../lib/wallet-picture';
 import { dayMonth, roundMoney } from '../lib/wallet-widget';
 
 const pct = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',') + '%';
+/** Số đang tính thử ở Lãi kép và Thuế: không lưu vào máy, nhưng còn mở app thì sang trang khác rồi quay lại vẫn thấy đúng số vừa gõ. */
+const trying = { compound: { principal: '10000000', monthly: '2000000', rate: 6, years: 10, goal: '' }, tax: { salary: '', people: 0, slip: '' } };
+const keepTrying = (next: Partial<typeof trying>) => { Object.assign(trying, next); };
 
 // ===================== Tài sản → Tài sản ròng: tự do tài chính =====================
 export function FreedomCard({ items, today, hidden }: { items: readonly LifeItem[]; today: string; hidden: boolean }) {
@@ -44,7 +47,7 @@ export function FreedomCard({ items, today, hidden }: { items: readonly LifeItem
 // ===================== Tài sản → Lãi kép =====================
 /** Kéo vài thanh để thấy tiền lớn lên theo từng năm; chỉ tính thử, không lưu. */
 export function CompoundPanel({ today, hidden, eye }: { today: string; hidden: boolean; eye: ReactNode }) {
-  const [principal, setPrincipal] = useState('10000000'), [monthly, setMonthly] = useState('2000000'), [rate, setRate] = useState(6), [years, setYears] = useState(10), [goal, setGoal] = useState(''), [picked, setPicked] = useState<string | null>(null), [all, setAll] = useState(false);
+  const [typed, setTyped] = useState(trying.compound), { principal, monthly, rate, years, goal } = typed, set = (patch: Partial<typeof typed>) => { const next = { ...typed, ...patch }; keepTrying({ compound: next }); setTyped(next); }, [picked, setPicked] = useState<string | null>(null), [all, setAll] = useState(false);
   const first = amountOf(principal) ?? 0, each = amountOf(monthly) ?? 0, target = goal ? amountOf(goal) : null, c = useMemo(() => compound({ principal: first, monthly: each, ratePct: rate, years, goal: target }), [first, each, rate, years, target]);
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), at = picked ? c.rows.find(r => String(r.year) === picked) ?? null : c.rows.at(-1)!, now = at ?? { year: 0, balance: first, contributed: first, interest: 0 }, big = amount(now.balance), gap = Math.max(1, Math.ceil(years / 5));
   const points = [{ key: '0', value: first, tick: 'Nay' }, ...c.rows.map(r => ({ key: String(r.year), value: r.balance, tick: r.year === years ? `${years} năm` : r.year % gap === 0 && r.year <= years - gap * .7 ? String(r.year) : undefined }))], table = all ? c.rows : c.rows.slice(0, 5);
@@ -54,9 +57,9 @@ export function CompoundPanel({ today, hidden, eye }: { today: string; hidden: b
       <HeroStats items={[[brief(now.contributed), 'Tiền góp'], [brief(Math.max(0, now.interest)), 'Tiền lãi'], [now.contributed ? `${String(Math.round(now.balance / now.contributed * 10) / 10).replace('.', ',')} lần` : '1 lần', 'So với góp']]} />
     </PageHero>
     <section className="wh-card" aria-labelledby="wq-setup"><div className="wh-head"><h3 className="wh-title" id="wq-setup">Đổi thử con số</h3></div>
-      <MoneyLine label="Tiền ban đầu" value={principal} hidden={hidden} onChange={setPrincipal} /><MoneyLine label="Góp mỗi tháng" value={monthly} hidden={hidden} onChange={setMonthly} />
-      <SlideRow label="Lãi suất mỗi năm" value={rate} min={0} max={20} step={.1} show={pct(rate)} onChange={setRate} /><SlideRow label="Thời gian" value={years} min={1} max={40} step={1} show={`${years} năm`} onChange={n => { setYears(n); setPicked(null); }} />
-      <MoneyLine label="Mốc muốn chạm" value={goal} hidden={hidden} onChange={setGoal} />
+      <MoneyLine label="Tiền ban đầu" value={principal} hidden={hidden} onChange={next => set({ principal: next })} /><MoneyLine label="Góp mỗi tháng" value={monthly} hidden={hidden} onChange={next => set({ monthly: next })} />
+      <SlideRow label="Lãi suất mỗi năm" value={rate} min={0} max={20} step={.1} show={pct(rate)} onChange={next => set({ rate: next })} /><SlideRow label="Thời gian" value={years} min={1} max={40} step={1} show={`${years} năm`} onChange={n => { set({ years: n }); setPicked(null); }} />
+      <MoneyLine label="Mốc muốn chạm" value={goal} hidden={hidden} onChange={next => set({ goal: next })} />
       <p className="wq-note">{target ? c.goalMonth === 0 ? 'Số tiền ban đầu đã đạt mốc.' : c.goalMonth !== null ? `Chạm mốc ${brief(target)} sau ${Math.floor(c.goalMonth / 12) ? `${Math.floor(c.goalMonth / 12)} năm ` : ''}${c.goalMonth % 12 ? `${c.goalMonth % 12} tháng` : ''}, khoảng tháng ${monthsFromNow(today, c.goalMonth)}.` : `Chưa chạm mốc ${brief(target)} trong ${years} năm. Thử góp thêm, kéo dài thời gian hoặc hạ mốc.` : 'Lãi nhập gốc hằng tháng, giả định lãi suất không đổi. Chỉ là phép tính minh hoạ, không lưu lại.'}</p></section>
     <section className="wh-card" aria-labelledby="wq-years"><div className="wh-head"><h3 className="wh-title" id="wq-years">Từng năm</h3></div>
       <table className="wq-table"><thead><tr><th scope="col">Năm</th><th scope="col">Đã góp</th><th scope="col">Tiền lãi</th><th scope="col">Có được</th></tr></thead><tbody>{table.map(r => <tr key={r.year} data-on={picked === String(r.year) || undefined}><th scope="row">{r.year}</th><td>{brief(r.contributed)}</td><td>{brief(Math.max(0, r.interest))}</td><td>{brief(r.balance)}</td></tr>)}</tbody></table>
@@ -68,20 +71,20 @@ export function CompoundPanel({ today, hidden, eye }: { today: string; hidden: b
 const TIER_TONES: readonly PageTone[] = ['mint', 'lime', 'yellow', 'peach', 'pink'];
 export function TaxWorkspace({ notify, hidden, eye, tips }: PageProps) {
   const { money: space, quiet } = useMoneyChanges(notify), today = dayKey(new Date()), items = space.items as readonly LifeItem[];
-  const [salary, setSalary] = useState(''), [people, setPeople] = useState(0), [slip, setSlip] = useState('');
+  const [typed, setTyped] = useState(trying.tax), { salary, people, slip } = typed, set = (patch: Partial<typeof typed>) => { const next = { ...typed, ...patch }; keepTrying({ tax: next }); setTyped(next); };
   if (!space.ready) return <p role="status">Đang mở…</p>;
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), gross = amountOf(salary) ?? 0, t = incomeTax({ gross, dependents: people, insurance: slip ? amountOf(slip) ?? 0 : insuranceOf(gross) }), net = amount(Math.max(0, t.net)), capped = !hidden && !slip && gross > INSURANCE_CAP;
   const s = currentSettlement(today), checkId = taxCheckId(s.taxYear), papers = checklistOf(items, checkId), ready = TAX_PAPERS.filter(([k]) => papers.includes(k)).length, left = (n: number) => n < 0 ? 'Đã qua' : n === 0 ? 'Hôm nay' : `Còn ${n} ngày`;
   const deadline = (d: typeof s.self, days: number, title: string, picture: PictureId, tone: PageTone): AgendaRow => ({ id: title, picture, tone, title, detail: d.moved ? `Hạn gốc ${dayMonth(d.legal)} trùng ngày nghỉ` : 'Hạn nộp hồ sơ', value: left(days), soft: days < 0 });
   return <WalletPage name="tax">
-    <PageHero hue="lilac" label="Ước tính thuế từ lương" picture="papers" tag={<HeroTag Icon={Receipt}>Thuế thu nhập</HeroTag>} lead={<>Lương trước thuế{gross > 0 && eye}</>} value={hidden && gross ? amount(gross) : <HeroAmount label="Lương trước thuế mỗi tháng" value={salary} onChange={setSalary} hint="Nhập lương" />}>
+    <PageHero hue="lilac" label="Ước tính thuế từ lương" picture="papers" tag={<HeroTag Icon={Receipt}>Thuế thu nhập</HeroTag>} lead={<>Lương trước thuế{gross > 0 && eye}</>} value={hidden && gross ? amount(gross) : <HeroAmount label="Lương trước thuế mỗi tháng" value={salary} onChange={next => set({ salary: next })} hint="Nhập lương" />}>
       <div className="wq-result"><p aria-live="polite"><span>Thực nhận mỗi tháng</span><b data-size={sized(net, 11, 13)}><Sum>{net}</Sum></b></p>
-        <div className="wq-count" role="group" aria-label="Số người phụ thuộc"><button type="button" aria-label="Bớt một người phụ thuộc" disabled={people <= 0} onClick={() => setPeople(people - 1)}><Minus size={19} strokeWidth={2.8} aria-hidden="true" /></button><b aria-live="polite">{people}<small>phụ thuộc</small></b><button type="button" aria-label="Thêm một người phụ thuộc" disabled={people >= 9} onClick={() => setPeople(people + 1)}><Plus size={19} strokeWidth={2.8} aria-hidden="true" /></button></div></div>
+        <div className="wq-count" role="group" aria-label="Số người phụ thuộc"><button type="button" aria-label="Bớt một người phụ thuộc" disabled={people <= 0} onClick={() => set({ people: people - 1 })}><Minus size={19} strokeWidth={2.8} aria-hidden="true" /></button><b aria-live="polite">{people}<small>phụ thuộc</small></b><button type="button" aria-label="Thêm một người phụ thuộc" disabled={people >= 9} onClick={() => set({ people: people + 1 })}><Plus size={19} strokeWidth={2.8} aria-hidden="true" /></button></div></div>
       <HeroSplit label="Lương chia thành" show={brief} parts={[{ key: 'net', label: 'Thực nhận', value: Math.max(0, t.net), tone: 'mint' }, { key: 'ins', label: 'Bảo hiểm', value: t.insurance, tone: 'sky' }, { key: 'tax', label: 'Thuế', value: t.tax, tone: 'pink' }]} />
     </PageHero>
     <section className="wh-card" aria-labelledby="wq-how"><div className="wh-head"><h3 className="wh-title" id="wq-how">Tính thế nào</h3>{gross > 0 && <span className="wq-side">Thuế {brief(t.tax)}</span>}</div>
       <Facts rows={[{ label: 'Lương trước thuế', value: amount(gross) }, { label: slip ? 'Bảo hiểm theo phiếu lương' : capped ? 'Bảo hiểm, đã tới mức trần' : 'Bảo hiểm bắt buộc 10,5%', value: `${t.insurance ? '−' : ''}${amount(t.insurance)}` }, { label: 'Giảm trừ bản thân', value: `−${vnd(SELF_DEDUCTION)}` }, ...(people ? [{ label: `Giảm trừ ${people} người phụ thuộc`, value: `−${vnd(people * DEPENDENT_DEDUCTION)}` }] : []), { label: 'Phần phải tính thuế', value: brief(t.taxable), total: true }]} />
-      <MoneyLine label="Bảo hiểm trên phiếu lương" value={slip} hidden={hidden} onChange={setSlip} />
+      <MoneyLine label="Bảo hiểm trên phiếu lương" value={slip} hidden={hidden} onChange={next => set({ slip: next })} />
       <p className="wq-note">{gross > 0 && !t.tax ? 'Với mức này bạn chưa phải nộp thuế. ' : gross > 0 ? `Cả năm nộp khoảng ${brief(t.taxYear)}, thực nhận ${brief(t.netYear)}, chưa gồm thưởng. ` : ''}{capped ? `Bảo hiểm xã hội và y tế chỉ tính trên ${roundMoney(INSURANCE_CAP)} đầu của lương. ` : ''}Để trống dòng bảo hiểm thì app tự tính. Số trên phiếu lương khác thì nhập vào.</p></section>
     <section className="wh-card" aria-labelledby="wq-tiers"><div className="wh-head"><h3 className="wh-title" id="wq-tiers">Thuế từng bậc</h3>{t.tax > 0 && !hidden && <span className="wq-side">Bằng {pct(t.effective)} lương</span>}</div>
       <ul className="wq-tiers">{t.rows.map((r, i) => <li key={r.step} data-tone={TIER_TONES[i]} data-off={!r.part || undefined}><b>{r.rate}%</b><span className="wq-body"><span><em>{r.to === Infinity ? `Phần trên ${roundMoney(r.from)}` : r.from ? `Từ ${roundMoney(r.from)} đến ${roundMoney(r.to)}` : `Đến ${roundMoney(r.to)}`}</em><strong>{amount(r.amount)}</strong></span><Meter value={r.part ? Math.max(.03, r.to === Infinity ? 1 : r.part / (r.to - r.from)) : 0} /></span></li>)}</ul></section>
@@ -121,6 +124,7 @@ export function TetWorkspace({ notify, hidden, eye, tips, onOpen }: PageProps) {
     if (!r.ok) { if (dialog) setDialog({ ...(dialog as Extract<BonusDialog, { kind: 'apply' }>), error: r.reason }); else notify(r.reason); return; }
     if (apply(r.changes, key === 'savings' ? `Đã cộng ${vnd(r.amount)} vào hũ.` : key === 'debt' ? `Đã ghi trả nợ ${vnd(r.amount)}.` : `Đã để riêng ${vnd(r.amount)}.`, true)) setDialog(null);
   };
+  const unapply = (key: BonusKey) => { const label = b.parts.find(p => p.key === key)!.label, sum = plan.applied[key]?.amount ?? 0, r = unapplyBonusPart(items, today, tet.lunarYear, key); apply(r.changes, r.from ? `Đã bỏ phần ${label}, lấy lại ${vnd(sum)} khỏi ${r.from}.` : `Đã bỏ dấu phần ${label}.`, true); };
   const saveReceive = () => {
     if (dialog?.kind !== 'receive') return;
     const sum = amountOf(dialog.amount);
@@ -157,9 +161,9 @@ export function TetWorkspace({ notify, hidden, eye, tips, onOpen }: PageProps) {
       <div className="wq-light"><HeroSplit label="Thưởng chia thành" show={brief} legend={false} parts={b.parts.map(p => ({ key: p.key, label: p.label, value: p.share, tone: PART_LOOKS[p.key][1] }))} /></div>
       <ul className="wq-shares">{b.parts.map(p => <li key={p.key}><span className="wq-tile" data-tone={PART_LOOKS[p.key][1]}><Pic id={PART_LOOKS[p.key][0]} later /></span>
         <span className="wq-name">{p.label}<small>{amount(p.applied?.amount ?? p.amount)}{p.applied && (p.key === 'savings' ? ` vào ${p.applied.target}` : p.key === 'debt' ? ` trả ${p.applied.target}` : ' đã để riêng')}</small></span>
-        {p.applied ? <i role="img" aria-label="Đã xong phần này"><Check size={17} strokeWidth={3.2} aria-hidden="true" /></i> : tuning ? <Stepper small label={p.label} value={`${p.share}%`} less={`Bớt 5% ${p.label}`} more={`Thêm 5% ${p.label}`} onLess={p.share > 0 ? () => step(p.key, -5) : null} onMore={p.share < 100 ? () => step(p.key, 5) : null} />
+        {p.applied ? <button type="button" className="wq-tick" aria-label={`Đã xong ${p.label}, chạm để làm lại`} onClick={() => unapply(p.key)}><Check size={17} strokeWidth={3.2} aria-hidden="true" /></button> : tuning ? <Stepper small label={p.label} value={`${p.share}%`} less={`Bớt 5% ${p.label}`} more={`Thêm 5% ${p.label}`} onLess={p.share > 0 ? () => step(p.key, -5) : null} onMore={p.share < 100 ? () => step(p.key, 5) : null} />
           : p.amount > 0 && <NowButton text={p.key === 'savings' ? 'Vào hũ' : p.key === 'debt' ? 'Trả nợ' : 'Để riêng'} label={`${p.key === 'savings' ? 'Cộng vào hũ' : p.key === 'debt' ? 'Ghi trả nợ' : 'Đánh dấu đã để riêng'}: ${p.label}`} onClick={() => start(p.key)} />}</li>)}</ul>
-      <p className="wq-note" data-bad={over || undefined}><span>{over ? `Đang chia ${b.shareTotal}%, quá 100%. Bớt một phần nhé.` : b.shareTotal < 100 ? `Còn ${b.unallocated}% chưa chia.` : got ? 'Mỗi phần làm một lần, xong thì có dấu tích.' : b.salary ? `Theo lương trung bình ${amount(b.salary.average)} của ${b.salary.months} tháng gần nhất.` : 'Ghi một khoản thu nguồn “Lương” trong Thu chi để app ước tính, hoặc chốt số thật khi nhận.'}</span></p>
+      <p className="wq-note" data-bad={over || undefined}><span>{over ? `Đang chia ${b.shareTotal}%, quá 100%. Bớt một phần nhé.` : b.shareTotal < 100 ? `Còn ${b.unallocated}% chưa chia.` : got ? applied ? 'Mỗi phần làm một lần. Chọn nhầm thì chạm dấu tích để làm lại.' : 'Mỗi phần làm một lần, xong thì có dấu tích.' : b.salary ? `Theo lương trung bình ${amount(b.salary.average)} của ${b.salary.months} tháng gần nhất.` : 'Ghi một khoản thu nguồn “Lương” trong Thu chi để app ước tính, hoặc chốt số thật khi nhận.'}</span></p>
       {!got ? <div className="wq-do"><button type="button" data-main="" onClick={() => setDialog({ kind: 'receive', amount: b.expected ? String(b.expected) : '', day: today, error: '' })}><Check size={18} strokeWidth={3} aria-hidden="true" />Đã nhận thưởng</button></div> : !applied && <button type="button" className="wq-peek" onClick={undoReceive}>Bỏ chốt số đã nhận</button>}</section>
 
     <section className="wh-card" aria-labelledby="wq-gifts"><div className="wh-head"><h3 className="wh-title" id="wq-gifts">Quà Tết</h3>{gifts.length > 0 && <span className="wq-side">{sent} trên {gifts.length} món</span>}</div>

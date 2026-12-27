@@ -5,7 +5,7 @@ import {TicketLink,TicketList,TicketTear} from './wallet-ticket';
 import {TicketFound,TicketSums} from './wallet-ticket-parts';
 import {TicketForm,dayField,noteField,type TicketRows} from './wallet-ticket-form';
 import {CollectionTicket} from './wallet-shared-panels';
-import {RowInside} from './wallet-page-kit';
+import {RowInside,type Notify} from './wallet-page-kit';
 import {useMoneyText} from './wallet-amount';
 import {downloadText} from './everyday-shared';
 import {useCollectionCount} from './collection-save';
@@ -27,8 +27,8 @@ import {findWalletTask,walletTaskStamp,type WalletTaskRequest,type WalletTaskRes
 export type {WalletTaskRequest,WalletTaskResult} from '../lib/wallet-linked-work';
 export type WalletOpenSource=(source:WalletSourceRef)=>void;
 
-export function WalletRefundDialog({expense,onClose,notify}:{expense:MoneyLine;onClose:()=>void;notify:(text:string)=>void}){
- const {finance,error,run}=useBudgetCommands(),original=finance.lines.find(l=>l.id===expense.id),parent=finance.lines.find(l=>l.id===original?.paymentFor);
+export function WalletRefundDialog({expense,onClose,notify}:{expense:MoneyLine;onClose:()=>void;notify:Notify}){
+ const {finance,error,run}=useBudgetCommands(notify),original=finance.lines.find(l=>l.id===expense.id),parent=finance.lines.find(l=>l.id===original?.paymentFor);
  const editableParent=!!parent&&!parent.carriedTo&&findBudget(finance,parent.budget?.cycleId)?.status==='active';
  const [amount,setAmount]=useState<number|null>(null),[date,setDate]=useState(localDay()),[note,setNote]=useState(''),[expected,setExpected]=useState<number|null>(parent?readAmount(parent.amount):null);
  const available=original?Math.max(0,(readAmount(original.amount)??0)-refundedAmount(finance,original.id)):0;
@@ -41,11 +41,11 @@ export function WalletRefundDialog({expense,onClose,notify}:{expense:MoneyLine;o
    dayField('Ngày nhận lại',date,next=>setDate(next||today),today,{side:'past',max:today}),
    editableParent&&{kind:'money',name:'whole',tone:'yellow',Icon:Target,label:'Tổng phải trả sau hoàn',value:whole,digits:11,placeholder:'chưa biết',onChange:setWhole},
    noteField(note,setNote,'huỷ đơn, trả hàng…',{label:'Lý do'}),
-   past.length>0&&{kind:'page',name:'past',tone:'violet',Icon:History,label:'Các lần đã hoàn',value:`${past.length} lần`,body:<TicketFound label="Các lần đã hoàn" items={past.map((row:MoneyLine)=>({key:row.id,title:money(Number(row.amount)),detail:walletDate(row.day)+(row.note?', '+row.note:''),acts:[{label:'Gỡ',aria:`Gỡ lần hoàn ${money(Number(row.amount))}`,onClick:()=>{run('remove-refund',{lineId:row.id},()=>notify('Đã gỡ lần hoàn. Kiểm tra lại tổng phải trả và đối chiếu tiền hiện có.'));}}]}))}/>},
+   past.length>0&&{kind:'page',name:'past',tone:'violet',Icon:History,label:'Các lần đã hoàn',value:`${past.length} lần`,body:<TicketFound label="Các lần đã hoàn" items={past.map((row:MoneyLine)=>({key:row.id,title:money(Number(row.amount)),detail:walletDate(row.day)+(row.note?', '+row.note:''),acts:[{label:'Gỡ',aria:`Gỡ lần hoàn ${money(Number(row.amount))}`,onClick:()=>{run('remove-refund',{lineId:row.id},back=>notify('Đã gỡ lần hoàn. Đối chiếu lại tiền hiện có.',back));}}]}))}/>},
   ]}
   notes={[!!parent&&!editableParent&&{warn:'Khoản gốc thuộc kỳ đã chốt. Khoản chuyển tiếp được đánh dấu cần đối chiếu: mở khoản đó trong kỳ đang dùng, xác nhận lại tổng phải trả trước khi ghi trả tiếp.'},editableParent&&'Vẫn phải trả đủ thì giữ số cũ ở “Tổng phải trả sau hoàn”. Đã huỷ hoặc giảm tiền thì sửa tổng mới.','Tiền hoàn trừ vào khoản đã chi, không thành lương mới và không tự đổi tiền hiện có.']}
   checks={[{bad:!original,text:'Khoản gốc không còn trong Ví.'},{bad:available<=0,text:'Khoản này đã được hoàn đủ.'},{bad:!amount,text:'Nhập số tiền thực nhận lại.',at:'amount'},{bad:(amount||0)>available,text:`Chỉ hoàn được tới ${money(available)}.`,at:'amount'}]}
-  save="Đã nhận tiền hoàn" onSave={()=>run('refund',{expenseId:expense.id,amountVnd:amount,day:date,note,...(editableParent?{expectedVnd:expected}:{})},()=>{notify('Đã ghi khoản hoàn. Đối chiếu lại tiền hiện có.');onClose();})}/>;
+  save="Đã nhận tiền hoàn" onSave={()=>run('refund',{expenseId:expense.id,amountVnd:amount,day:date,note,...(editableParent?{expectedVnd:expected}:{})},back=>{notify('Đã ghi khoản hoàn. Đối chiếu lại tiền hiện có.',back);onClose();})}/>;
 }
 
 export function WalletSourceReview({line,catalog,unavailable,onOpen,onUpdate}:{line:MoneyLine;catalog:any[];unavailable:string[];onOpen?:WalletOpenSource;onUpdate:(candidate:any)=>void}){
@@ -96,10 +96,10 @@ export function WalletLinkedWorkDialog({cycle,line,onClose,onTask,tasks=[],notif
   save={task?(existingTask?'Cập nhật việc':'Giữ vào Việc'):existing?'Cập nhật mốc':'Lưu mốc vào Lịch'} onSave={save}/>;
 }
 
-type PeriodFiles={cycle:BudgetCycle;notify:(text:string)=>void;onDocument:(id:string)=>void};
+type PeriodFiles={cycle:BudgetCycle;notify:Notify;onDocument:(id:string)=>void};
 /** Ghi chú tổng kết và bản PDF của một kỳ; dùng cho thẻ trong trang Kỳ này lẫn các dòng trong bảng tấm vé. `cycle` null khi chưa mở kỳ nào. */
-function usePeriodFiles(cycle:BudgetCycle|null,notify:(text:string)=>void){
- const {finance,error,run}=useBudgetCommands(),saved=cycle?finance.budget?.notes?.find(n=>n.cycleId===cycle.id):undefined,[seen,setSeen]=useState(cycle?.id),[review,setReview]=useState(saved?.text||''),[busy,setBusy]=useState(false),[localError,setLocalError]=useState(''),[baseline,setBaseline]=useState(saved?.text||''),mounted=useRef(false);
+function usePeriodFiles(cycle:BudgetCycle|null,notify:Notify){
+ const {finance,error,run}=useBudgetCommands(notify),saved=cycle?finance.budget?.notes?.find(n=>n.cycleId===cycle.id):undefined,[seen,setSeen]=useState(cycle?.id),[review,setReview]=useState(saved?.text||''),[busy,setBusy]=useState(false),[localError,setLocalError]=useState(''),[baseline,setBaseline]=useState(saved?.text||''),mounted=useRef(false);
  if(seen!==cycle?.id){setSeen(cycle?.id);setReview(saved?.text||'');setBaseline(saved?.text||'');setLocalError('');}
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  const changed=(saved?.text||'')!==baseline;

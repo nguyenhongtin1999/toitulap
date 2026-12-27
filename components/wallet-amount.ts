@@ -28,11 +28,12 @@ export function useAmountField({ value, onChange, max, digits }: { value: string
 export function useMoneyText(value: number | null, onChange: (value: number | null) => void) {
   const [typing, setTyping] = useState<string | null>(null);
   const set = (next: string) => { const digits = /^\d*$/.test(next); setTyping(digits ? null : next); onChange(digits ? (next === '' ? null : Number(next)) : amountOf(next)); };
-  return [typing ?? (value === null ? '' : String(value)), set] as const;
+  return [typing !== null && amountOf(typing) === value ? typing : value === null ? '' : String(value), set] as const;
 }
 /** Ô tiền gõ thẳng trên trang (tổng hóa đơn, giảm giá, phí): nơi lưu chỉ nhận chữ số, nên “860k”, “1tr2” đang gõ dở được giữ ở đây và số đã đọc được thì lưu ngay. */
 export function useDigitsText(value: string, onChange: (value: string) => void) {
   const [typing, setTyping] = useState<string | null>(null);
   const set = (next: string) => { const digits = /^\d*$/.test(next); setTyping(digits ? null : next); onChange(digits ? next : String(amountOf(next) ?? '')); };
-  return [typing ?? value, set] as const;
+  // Nơi khác vừa đổi số (bấm “Xem món khác”, “Hoàn tác”) thì chữ đang gõ dở không còn đúng nữa, hiện số mới.
+  return [typing !== null && String(amountOf(typing) ?? '') === value ? typing : value, set] as const;
 }

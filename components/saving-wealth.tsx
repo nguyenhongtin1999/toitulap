@@ -19,7 +19,7 @@ import type { Asset, Challenge52, Investment, LifeChange, LifeItem, RetireProfil
 import { dayKey } from '../lib/habits';
 import { amountOf, expenseChange, monthOf, monthSummary, shiftMonth, vnd } from '../lib/ledger';
 import { wishStats, wishViews } from '../lib/money-insights';
-import { ASSET_LABELS, INVEST_LABELS, RETIRE_DEFAULT_AGE, assetChange, c52Target, c52Views, deleteInvest, investChange, investValueChange, investViews, markWeek, mondayOf, netWorth, newC52, noSpendView, renewSaving, retireChange, retirementPlan, snapshotChange, snapshots, toggleNoSpend, weekAmount } from '../lib/money-more';
+import { ASSET_LABELS, INVEST_LABELS, RETIRE_DEFAULT_AGE, assetChange, c52Change, c52Target, c52Views, deleteInvest, investChange, investValueChange, investValueId, investViews, markWeek, mondayOf, netWorth, newC52, noSpendView, renewSaving, retireChange, retirementPlan, snapshotChange, snapshots, toggleNoSpend, weekAmount } from '../lib/money-more';
 import { addToPurchase, etaLabel, purchaseChange, purchaseViews, type PurchaseView } from '../lib/money-plans';
 import { investExtras } from '../lib/money-long';
 import { openFundTab, usualSpending } from '../lib/wallet-pages';
@@ -85,14 +85,15 @@ function WeeksTab({ items, today, hidden, eye, done, apply }: TabProps) {
     if (!setup) return;
     const sum = amountOf(setup.base);
     if (!sum || sum < 1000 || sum > 10_000_000) { setSetup({ ...setup, error: 'Số tiền tuần nhỏ nhất từ 1.000 đến 10 triệu.' }); return; }
-    if (apply([newC52({ mode: setup.mode, base: sum, jarId: setup.jarId || null, autoRecord: !!setup.jarId && setup.auto, startDate: mondayOf(today), marked: [] })], 'Đã bắt đầu thử thách 52 tuần.')) setSetup(null);
+    const fields = { mode: setup.mode, base: sum, jarId: setup.jarId || null, autoRecord: !!setup.jarId && setup.auto };
+    if (apply([setup.id && run ? c52Change(run.id, { ...run.c, ...fields }) : newC52({ ...fields, startDate: mondayOf(today), marked: [] })], setup.id ? 'Đã sửa thử thách 52 tuần.' : 'Đã bắt đầu thử thách 52 tuần.', true)) setSetup(null);
   };
   const weeks = Array.from({ length: 52 }, (_, i) => i + 1), mark = (w: number) => run && apply(markWeek(items, run.id, run.c, w), run.c.marked.includes(w) ? `Đã bỏ dấu tuần ${w}.` : `Tuần ${w}: đã bỏ ${vnd(weekAmount(run.c, w))}.`, true);
   const pastCard = past.length > 0 && <section className="wh-card" aria-labelledby="wq-weeksdone"><div className="wh-head"><h3 className="wh-title" id="wq-weeksdone">Đã đi hết 52 tuần</h3></div><ul className="wq-rows">{past.map(v => <li key={v.id} className="wq-acted"><div className="wq-row"><RowInside picture="goals" tone="yellow" title={`Từ ${dayMonth(v.c.startDate)}/${v.c.startDate.slice(0, 4)}`} detail="Đủ cả 52 tuần" value={<Sum>{amount(v.saved)}</Sum>} /></div><button type="button" className="wq-act" aria-label={`Xoá thử thách từ ${dayMonth(v.c.startDate)}/${v.c.startDate.slice(0, 4)}`} onClick={() => apply([{ id: v.id, deleted: true }], 'Đã xoá thử thách. Tiền trong hũ giữ nguyên.', true)}><Trash2 size={17} strokeWidth={2.2} aria-hidden="true" /></button></li>)}</ul></section>;
   if (!run) { const total = amount(c52Target(base)); return <>
     <PageHero hue="green" label="Thử thách 52 tuần" picture="due" tag={<HeroTag Icon={PiggyBank}>Thử thách 52 tuần</HeroTag>} lead={<>Sau 52 tuần có{eye}</>} value={total} size={sized(total)} sub={mode === 'asc' ? <>Tuần đầu bỏ <b>{short(base)}</b>, tuần cuối <b>{short(base * 52)}</b></> : <>Tuần đầu bỏ <b>{short(base * 52)}</b>, tuần cuối <b>{short(base)}</b></>}>
       <HeroStairs label={mode === 'asc' ? 'Mỗi tuần bỏ nhiều hơn tuần trước' : 'Mỗi tuần bỏ ít hơn tuần trước'} bars={weeks.map(w => ({ h: weekAmount({ mode, base }, w) / (base * 52), state: 'done' }))} />
-      <div className="wq-do"><button type="button" data-main="" onClick={() => setSetup({ base: String(base), mode, jarId: '', auto: true, error: '' })}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Bắt đầu tuần này</button></div>
+      <div className="wq-do"><button type="button" data-main="" onClick={() => setSetup({ id: null, marked: 0, base: String(base), mode, jarId: '', auto: true, error: '' })}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Bắt đầu tuần này</button></div>
     </PageHero>
     {done}
     <section className="wh-card" aria-labelledby="wq-try"><div className="wh-head"><h3 className="wh-title" id="wq-try">Thử mức vừa sức</h3></div>
@@ -104,7 +105,7 @@ function WeeksTab({ items, today, hidden, eye, done, apply }: TabProps) {
   </>; }
   const at = Math.min(52, Math.max(1, run.current)), thisWeek = run.c.marked.includes(at), late = run.behind.filter(w => w < at), jar = jars.find(j => j.id === run.c.jarId)?.jar.name, big = amount(run.saved);
   return <>
-    <PageHero hue="green" label="Thử thách 52 tuần đang chạy" picture="due" tag={<HeroTag Icon={PiggyBank}>Tuần {at} trên 52</HeroTag>} lead={<>Đã bỏ vào{eye}</>} value={big} size={sized(big)} sub={<>trên mục tiêu <b>{amount(run.target)}</b></>}>
+    <PageHero hue="green" label="Thử thách 52 tuần đang chạy" picture="due" tag={<HeroTag Icon={PiggyBank} label="Sửa thử thách 52 tuần" end={<Pencil size={14} strokeWidth={2.5} aria-hidden="true" />} onClick={() => setSetup({ id: run.id, marked: run.c.marked.length, base: String(run.c.base), mode: run.c.mode, jarId: jars.some(j => j.id === run.c.jarId) ? run.c.jarId! : '', auto: run.c.autoRecord, error: '' })}>Tuần {at} trên 52</HeroTag>} lead={<>Đã bỏ vào{eye}</>} value={big} size={sized(big)} sub={<>trên mục tiêu <b>{amount(run.target)}</b></>}>
       <HeroStairs label={`Đã bỏ ${run.c.marked.length} trên 52 tuần`} bars={weeks.map(w => ({ h: weekAmount(run.c, w) / (run.c.base * 52), state: run.c.marked.includes(w) ? 'done' : w === at ? 'now' : w < at ? 'late' : 'wait' }))} />
       <HeroStats items={[[`${run.c.marked.length} tuần`, 'Đã bỏ'], [`${late.length} tuần`, 'Còn sót', late.length > 0], [`${String(run.progress).replace('.', ',')}%`, 'Đi được']]} />
       <div className="wq-do"><button type="button" data-main={thisWeek ? undefined : ''} aria-pressed={thisWeek} onClick={() => mark(at)}>{thisWeek ? `Bỏ dấu tuần ${at}` : <>Bỏ tuần {at}: {amount(weekAmount(run.c, at))}</>}</button></div>
@@ -115,6 +116,7 @@ function WeeksTab({ items, today, hidden, eye, done, apply }: TabProps) {
       <p className="wq-note">{jar ? `${run.c.autoRecord ? 'Tiền tự cộng vào' : 'Đang gắn với'} hũ ${jar}. ` : ''}Ô viền cam là tuần còn sót, bù dần lúc nào cũng được.</p></section>
     {pastCard}
     <div className="wq-do wq-quiet">{asking ? <><button type="button" data-bad="" onClick={() => { if (apply([{ id: run.id, deleted: true }], 'Đã xoá thử thách. Tiền trong hũ giữ nguyên.', true)) setAsking(false); }}>Xoá thử thách</button><button type="button" onClick={() => setAsking(false)}>Giữ lại</button></> : <button type="button" onClick={() => setAsking(true)}><Trash2 size={16} strokeWidth={2.3} aria-hidden="true" />Xoá thử thách này</button>}</div>
+    {setup && <C52Panel form={setup} today={today} start={run.c.startDate} jars={jars} onChange={setSetup} onSave={start} onClose={() => setSetup(null)} onDelete={() => { if (apply([{ id: run.id, deleted: true }], 'Đã xoá thử thách. Tiền trong hũ giữ nguyên.', true)) setSetup(null); }} />}
   </>;
 }
 
@@ -123,16 +125,17 @@ const BUY_IDEAS: readonly Idea[] = [{ title: 'Laptop', picture: 'desk', tone: 's
 function BigBuyTab({ items, today, hidden, eye, done, apply }: TabProps) {
   const views = purchaseViews(items, today), [form, setForm] = useState<BuyForm | null>(null), [add, setAdd] = useState<{ id: string; amount: string; out: boolean; error: string } | null>(null), [buy, setBuy] = useState<PurchaseView | null>(null), moving = add ? views.find(v => v.id === add.id) : undefined;
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), open = views.filter(v => !v.bought), bought = views.filter(v => v.bought), saved = open.reduce((n, v) => n + v.saved, 0), target = open.reduce((n, v) => n + v.p.target, 0), monthly = open.filter(v => !v.ready).reduce((n, v) => n + v.p.monthly, 0), soon = open.filter(v => v.eta && !v.ready).sort((a, b) => a.eta!.localeCompare(b.eta!))[0], big = amount(saved);
-  const blank = (name = '') => setForm({ id: null, name, target: '', monthly: '', startDate: today, note: '', saved: '', error: '' }), pictureOf = (v: PurchaseView) => wordPicture(v.p.name) ?? 'shopping';
+  const blank = (name = '') => setForm({ id: null, name, target: '', monthly: '', startDate: today, note: '', saved: '', adds: [], boughtDay: null, error: '' }), edit = (v: PurchaseView) => setForm({ id: v.id, name: v.p.name, target: String(v.p.target), monthly: String(v.p.monthly), startDate: v.p.startDate, note: v.p.note, saved: '', adds: v.p.adds, boughtDay: v.p.boughtDay, error: '' }), pictureOf = (v: PurchaseView) => wordPicture(v.p.name) ?? 'shopping';
   const read = (): PurchaseView['p'] | null => {
     if (!form) return null;
     const name = form.name.trim(), goal = amountOf(form.target), each = amountOf(form.monthly), have = form.saved.trim() ? amountOf(form.saved) : 0;
     if (!name || !goal || !each) { setForm({ ...form, error: 'Nhập tên món, giá mục tiêu và số tiền để dành mỗi tháng.' }); return null; }
     if (have === null || have > goal * 2) { setForm({ ...form, error: 'Số tiền đã có chưa hợp lệ.' }); return null; }
     const old = form.id ? views.find(v => v.id === form.id)?.p : null;
-    return old ? { ...old, name, target: goal, monthly: each, startDate: form.startDate, note: form.note.trim() } : { name, target: goal, monthly: each, startDate: form.startDate, note: form.note.trim(), adds: have ? [{ day: today, amount: have }] : [], boughtDay: null };
+    return old ? { ...old, name, target: goal, monthly: each, startDate: form.startDate, note: form.note.trim(), adds: form.adds, boughtDay: form.boughtDay } : { name, target: goal, monthly: each, startDate: form.startDate, note: form.note.trim(), adds: have ? [{ day: today, amount: have }] : [], boughtDay: null };
   };
-  const save = () => { const p = read(); if (form && p && apply([purchaseChange(form.id, p)], form.id ? 'Đã lưu kế hoạch.' : `Đã lập kế hoạch cho ${p.name}.`)) setForm(null); };
+  const save = () => { const p = read(); if (form && p && apply([purchaseChange(form.id, p)], form.id ? `Đã lưu ${p.name}.` : `Đã lập kế hoạch cho ${p.name}.`, true)) setForm(null); };
+  const reopen = () => { const v = views.find(x => x.id === form?.id); if (v && apply([purchaseChange(v.id, { ...v.p, boughtDay: null })], `Đã đưa ${v.p.name} về danh sách để dành. Khoản chi đã ghi, nếu có, vẫn ở Thu chi.`, true)) setForm(null); };
   // Sang bảng rút bớt thì lưu phần đang sửa trước, để không mất chữ vừa gõ.
   const take = () => { const v = views.find(x => x.id === form?.id), p = read(); if (!v || !p || !same(p, v.p) && !apply([purchaseChange(v.id, p)], 'Đã lưu kế hoạch.')) return; setForm(null); setAdd({ id: v.id, amount: '', out: true, error: '' }); };
   const saveAdd = (value: string, out: boolean) => {
@@ -156,13 +159,13 @@ function BigBuyTab({ items, today, hidden, eye, done, apply }: TabProps) {
     {done}
     <section className="wh-card" aria-labelledby="wq-buys"><div className="wh-head"><h3 className="wh-title" id="wq-buys">{open.length ? 'Từng món' : 'Bạn đang muốn mua gì?'}</h3></div>
       {open.length > 0 && <ul className="wq-limits">{open.map(v => <GoalRow key={v.id} picture={pictureOf(v)} tone="yellow" title={v.p.name} value={<Sum>{amount(v.saved)}</Sum>} level={v.saved / v.p.target} mark={!v.ready && v.expected > 0 ? Math.min(1, v.expected / v.p.target) : null}
-        detail={v.ready ? 'Đủ tiền rồi, mua khi sẵn sàng' : v.behind > 0 ? <span data-late="">Chậm {brief(v.behind)}, đủ {etaLabel(v.eta)}</span> : `Còn ${brief(v.left)}, đủ ${etaLabel(v.eta)}`} onOpen={() => setForm({ id: v.id, name: v.p.name, target: String(v.p.target), monthly: String(v.p.monthly), startDate: v.p.startDate, note: v.p.note, saved: '', error: '' })}
+        detail={v.ready ? 'Đủ tiền rồi, mua khi sẵn sàng' : v.behind > 0 ? <span data-late="">Chậm {brief(v.behind)}, đủ {etaLabel(v.eta)}</span> : `Còn ${brief(v.left)}, đủ ${etaLabel(v.eta)}`} onOpen={() => edit(v)}
         now={v.ready ? { text: 'Đã mua', label: `Đã mua ${v.p.name}`, onClick: () => setBuy(v) } : { Icon: Plus, text: 'Góp', label: `Góp thêm cho ${v.p.name}`, soft: true, onClick: () => setAdd({ id: v.id, amount: String(v.p.monthly), out: false, error: '' }) }} />)}</ul>}
       {open.length < 2 && <IdeaTiles label="Món hay để dành" items={BUY_IDEAS.filter(i => !open.some(v => v.p.name.toLocaleLowerCase('vi').startsWith(i.title.toLocaleLowerCase('vi')))).slice(0, open.length ? 2 : 4)} onPick={i => blank(i.title)} />}
       <p className="wq-note">{open.length ? 'Vạch trên thanh là nơi đáng ra phải tới. Muốn rút bớt thì chạm vào món ấy.' : 'Đặt giá và số tiền mỗi tháng, app tính khi nào đủ để khỏi mua trả góp.'}</p></section>
-    {bought.length > 0 && <section className="wh-card" aria-labelledby="wq-bought"><div className="wh-head"><h3 className="wh-title" id="wq-bought">Đã mua</h3></div><ul className="wq-rows">{bought.map(v => <li key={v.id}><div className="wq-row"><RowInside picture={pictureOf(v)} tone="mint" title={v.p.name} detail={`Mua ${dayMonth(v.p.boughtDay!)}/${v.p.boughtDay!.slice(0, 4)}`} value={<Sum>{amount(v.p.target)}</Sum>} /></div></li>)}</ul></section>}
+    {bought.length > 0 && <section className="wh-card" aria-labelledby="wq-bought"><div className="wh-head"><h3 className="wh-title" id="wq-bought">Đã mua</h3></div><ul className="wq-rows">{bought.map(v => <li key={v.id}><button type="button" className="wq-row" aria-label={`Sửa ${v.p.name}`} onClick={() => edit(v)}><RowInside picture={pictureOf(v)} tone="mint" title={v.p.name} detail={`Mua ${dayMonth(v.p.boughtDay!)}/${v.p.boughtDay!.slice(0, 4)}`} value={<Sum>{amount(v.p.target)}</Sum>} /></button></li>)}</ul></section>}
 
-    {form && <BuyPlanPanel form={form} today={today} have={views.find(v => v.id === form.id)?.saved ?? 0} onTake={take} onChange={setForm} onSave={save} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], 'Đã xoá kế hoạch.', true)) setForm(null); } : undefined} />}
+    {form && <BuyPlanPanel form={form} today={today} onTake={form.boughtDay ? undefined : take} onReopen={form.boughtDay ? reopen : undefined} onChange={setForm} onSave={save} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], `Đã xoá ${form.name}.`, true)) setForm(null); } : undefined} />}
     {add && moving && <BuyMovePanel view={moving} start={add.amount} startOut={add.out} error={add.error} onSave={saveAdd} onClose={() => setAdd(null)} />}
     {buy && <BoughtPanel view={buy} today={today} spentIn={day => monthSummary(items, monthOf(day), today).spent} onSave={markBought} onClose={() => setBuy(null)} />}
   </>;
@@ -187,7 +190,7 @@ export function WealthWorkspace({ notify, hidden, eye, tips, onOpen }: PageProps
     if (!asset) return;
     const sum = asset.amount.trim() ? amountOf(asset.amount) : 0;
     if (!asset.name.trim() || sum === null) { setAsset({ ...asset, error: 'Ghi tên và giá trị ước tính.' }); return; }
-    if (apply([assetChange(asset.id, { name: asset.name.trim(), kind: asset.kind, amount: sum, note: asset.note.trim() })], 'Đã lưu tài sản.')) setAsset(null);
+    if (apply([assetChange(asset.id, { name: asset.name.trim(), kind: asset.kind, amount: sum, note: asset.note.trim() })], `Đã lưu ${asset.name.trim()}.`, true)) setAsset(null);
   };
   return <WalletPage name="wealth">
     <IconTabs label="Phần của trang Tài sản" value={tab} onPick={setTab} items={[{ id: 'networth', label: 'Tài sản', Icon: Landmark }, { id: 'invest', label: 'Đầu tư', Icon: TrendingUp, badge: investViews(items, today).filter(v => v.maturityIn !== null && v.maturityIn <= 7).length }, { id: 'cashplan', label: 'Lịch tiền', Icon: CalendarRange }, { id: 'runway', label: 'Đường băng', Icon: Plane }, { id: 'compound', label: 'Lãi kép', Icon: Sparkles }, { id: 'retire', label: 'Hưu trí', Icon: Sunset }]} />
@@ -199,15 +202,15 @@ export function WealthWorkspace({ notify, hidden, eye, tips, onOpen }: PageProps
     {tab === 'retire' && <RetireTab {...common} />}
     {tips}
     <Sync space={space} notify={notify} />
-    {asset && <AssetPanel form={asset} before={asset.id ? (items.find(i => i.id === asset.id)?.data as unknown as Asset | undefined)?.amount ?? null : null} onChange={setAsset} onSave={saveAsset} onClose={() => setAsset(null)} onDelete={asset.id ? () => { if (apply([{ id: asset.id!, deleted: true }], 'Đã xoá tài sản.', true)) setAsset(null); } : undefined} />}
+    {asset && <AssetPanel form={asset} before={asset.id ? (items.find(i => i.id === asset.id)?.data as unknown as Asset | undefined)?.amount ?? null : null} onChange={setAsset} onSave={saveAsset} onClose={() => setAsset(null)} onDelete={asset.id ? () => { if (apply([{ id: asset.id!, deleted: true }], `Đã xoá ${asset.name}.`, true)) setAsset(null); } : undefined} />}
   </WalletPage>;
 }
 
 /** Có gì trừ nợ gì; đường trên thẻ nối các mốc tháng đã lưu tới hôm nay. */
 function NetWorthTab({ items, today, hidden, eye, done, apply, onAsset, onBlank, onInvest, onOpen }: TabProps & { onAsset: (form: AssetForm) => void; onBlank: (name?: string, kind?: Asset['kind']) => void; onInvest: () => void; onOpen: PageProps['onOpen'] }) {
-  const [picked, setPicked] = useState<string | null>(null), nw = netWorth(items, today), snaps = snapshots(items), month = today.slice(0, 7), before = snaps.filter(s => s.month < month), last = before.at(-1), assets = items.filter(i => i.kind === 'asset').map(i => ({ id: i.id, a: i.data as unknown as Asset })).sort((a, b) => b.a.amount - a.a.amount);
+  const [picked, setPicked] = useState<string | null>(null), nw = netWorth(items, today), snaps = snapshots(items), month = today.slice(0, 7), before = snaps.filter(s => s.month < month), assets = items.filter(i => i.kind === 'asset').map(i => ({ id: i.id, a: i.data as unknown as Asset })).sort((a, b) => b.a.amount - a.a.amount);
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), signed = (n: number) => `${n < 0 && !hidden ? '−' : ''}${amount(Math.abs(n))}`, own = nw.net + nw.debts, name = (m: string) => `${Number(m.slice(5))}/${m.slice(2, 4)}`;
-  const line = [...before.slice(-11).map(s => ({ key: s.month, value: s.net })), { key: month, value: nw.net }], gap = Math.max(1, Math.ceil((line.length - 1) / 5)), points = line.map((p, i) => ({ ...p, tick: i === line.length - 1 ? 'Nay' : i % gap === 0 && i <= line.length - 1 - gap * .7 ? name(p.key) : undefined })), here = picked ? line.find(p => p.key === picked) : undefined, shown = here?.value ?? nw.net, big = signed(shown), diff = last ? nw.net - last.net : 0;
+  const line = [...before.slice(-11).map(s => ({ key: s.month, value: s.net })), { key: month, value: nw.net }], gap = Math.max(1, Math.ceil((line.length - 1) / 5)), points = line.map((p, i) => ({ ...p, tick: i === line.length - 1 ? 'Nay' : i % gap === 0 && i <= line.length - 1 - gap * .7 ? name(p.key) : undefined })), here = picked ? line.find(p => p.key === picked) : undefined, shown = here?.value ?? nw.net, big = signed(shown), at = here ? line.indexOf(here) : line.length - 1, from = at > 0 ? line[at - 1]! : null, diff = from ? shown - from.value : 0;
   const parts: { key: string; title: string; picture: PictureId; tone: PageTone; sum: number; note: string; onOpen: () => void; bad?: boolean }[] = [
     { key: 'assets', title: 'Tài sản tự ghi', picture: 'bank', tone: 'sky', sum: nw.assets, note: assets.length ? `${assets.length} khoản` : 'Tài khoản, tiền mặt, vàng, xe', onOpen: () => assets.length ? document.getElementById('wq-assets')?.scrollIntoView({ block: 'center' }) : onBlank() },
     { key: 'invest', title: 'Đầu tư đang giữ', picture: 'goals', tone: 'violet', sum: nw.investments, note: 'Theo giá bạn cập nhật', onOpen: onInvest },
@@ -215,10 +218,10 @@ function NetWorthTab({ items, today, hidden, eye, done, apply, onAsset, onBlank,
     { key: 'debts', title: 'Nợ còn phải trả', picture: 'bill', tone: 'peach', sum: nw.debts, note: nw.debts ? 'Trừ khỏi tài sản' : 'Không nợ ai', bad: nw.debts > 0, onOpen: () => { openDebtTab('owe'); onOpen('debt'); } },
   ];
   return <>
-    <PageHero hue="green" label="Tài sản ròng" picture="wallet" bad={shown < 0} tag={<HeroTag Icon={Landmark}>Tài sản ròng</HeroTag>} lead={<>{here && here.key !== month ? `Cuối tháng ${name(here.key)}` : 'Có gì trừ nợ gì'}{eye}</>} value={big} size={sized(big)} sub={last ? diff ? <>{diff > 0 ? 'Tăng' : 'Giảm'} <b>{brief(Math.abs(diff))}</b> từ mốc tháng {name(last.month)}</> : `Bằng mốc tháng ${name(last.month)}` : 'Lưu một mốc mỗi tháng để thấy tăng hay giảm'}>
+    <PageHero hue="green" label="Tài sản ròng" picture="wallet" bad={shown < 0} tag={<HeroTag Icon={Landmark}>Tài sản ròng</HeroTag>} lead={<>{here && here.key !== month ? `Cuối tháng ${name(here.key)}` : 'Có gì trừ nợ gì'}{eye}</>} value={big} size={sized(big)} sub={from ? diff ? <>{diff > 0 ? 'Tăng' : 'Giảm'} <b>{brief(Math.abs(diff))}</b> từ mốc tháng {name(from.key)}</> : `Bằng mốc tháng ${name(from.key)}` : line.length > 1 ? 'Mốc đầu tiên bạn lưu' : 'Lưu một mốc mỗi tháng để thấy tăng hay giảm'}>
       {line.length > 1 ? <HeroLine label="Tài sản ròng từng tháng" points={points} picked={picked} now={line.length - 1} onPick={setPicked} hidden={hidden} spoken={key => `${key === month ? 'Hôm nay' : `Tháng ${name(key)}`}: ${signed(line.find(p => p.key === key)!.value)}`} /> : <GhostLine ticks={Array.from({ length: 6 }, (_, i) => i === 5 ? 'Nay' : `Th ${Number(shiftMonth(month, i - 5).slice(5))}`)} />}
       <HeroStats items={[[brief(own), 'Đang có'], [brief(nw.debts), 'Đang nợ', nw.debts > own], [`${snaps.length} mốc`, 'Đã lưu']]} />
-      <div className="wq-do"><button type="button" data-main="" onClick={() => apply([snapshotChange(month, nw)], `Đã lưu mốc tháng ${Number(month.slice(5))}.`, true)}>{snaps.some(s => s.month === month) ? 'Cập nhật mốc' : 'Lưu mốc'} tháng {Number(month.slice(5))}</button><button type="button" onClick={() => onBlank()}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Tài sản</button></div>
+      <div className="wq-do">{here && here.key !== month ? <button type="button" onClick={() => { if (apply([{ id: `nw-${here.key.replace('-', '')}`, deleted: true }], `Đã xoá mốc tháng ${name(here.key)}.`, true)) setPicked(null); }}><Trash2 size={17} strokeWidth={2.3} aria-hidden="true" />Xoá mốc tháng {name(here.key)}</button> : <button type="button" data-main="" data-once="" onClick={() => apply([snapshotChange(month, nw)], `Đã lưu mốc tháng ${Number(month.slice(5))}.`, true)}>{snaps.some(s => s.month === month) ? 'Cập nhật mốc' : 'Lưu mốc'} tháng {Number(month.slice(5))}</button>}<button type="button" onClick={() => onBlank()}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Tài sản</button></div>
     </PageHero>
     {done}
     <section className="wh-card" aria-labelledby="wq-parts"><div className="wh-head"><h3 className="wh-title" id="wq-parts">Gồm những gì</h3></div>
@@ -235,7 +238,7 @@ function NetWorthTab({ items, today, hidden, eye, done, apply, onAsset, onBlank,
 function InvestTab({ items, today, hidden, eye, done, apply }: TabProps) {
   const [inv, setInv] = useState<InvForm | null>(null), [value, setValue] = useState<ValueForm | null>(null), all = investViews(items, today), active = all.filter(v => v.inv.status === 'active'), closed = all.filter(v => v.inv.status === 'closed'), x = investExtras(items, today), moved = x.month.diff - active.filter(v => v.inv.startDate > x.month.start).reduce((n, v) => n + v.inv.principal, 0);
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), worth = active.reduce((n, v) => n + v.value, 0), base = active.reduce((n, v) => n + v.inv.principal, 0), gain = worth - base, big = amount(worth), sign = (n: number) => hidden ? '••••' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${roundMoney(Math.abs(n))}`, due = active.filter(v => v.maturityIn !== null && v.maturityIn <= 7);
-  const blank = (name = '', kind: Investment['kind'] = 'savings') => setInv({ id: null, name, kind, principal: '', startDate: today, note: '', maturityDate: '', interestRate: '', termMonths: '', error: '' }), price = (v: InvestView, close = false) => setValue({ id: v.id, name: v.inv.name, value: String(v.value), day: today, close, error: '' });
+  const blank = (name = '', kind: Investment['kind'] = 'savings') => setInv({ id: null, name, kind, principal: '', startDate: today, note: '', maturityDate: '', interestRate: '', termMonths: '', error: '' }), price = (v: InvestView, close = false) => setValue({ id: v.id, name: v.inv.name, value: String(v.value), day: v.inv.closedDate ?? today, close, error: '' });
   const edit = (v: InvestView) => setInv({ id: v.id, name: v.inv.name, kind: v.inv.kind, principal: String(v.inv.principal), startDate: v.inv.startDate, note: v.inv.note, maturityDate: v.inv.maturityDate ?? '', interestRate: v.inv.interestRate != null ? String(v.inv.interestRate).replace('.', ',') : '', termMonths: v.inv.termMonths ? String(v.inv.termMonths) : '', error: '' });
   const readInv = (): Investment | null => {
     if (!inv) return null;
@@ -244,15 +247,16 @@ function InvestTab({ items, today, hidden, eye, done, apply }: TabProps) {
     const before = inv.id ? all.find(v => v.id === inv.id)?.inv : undefined;
     return { name: inv.name.trim(), kind: inv.kind, principal, startDate: inv.startDate, note: inv.note.trim(), status: before?.status ?? 'active', closedValue: before?.closedValue ?? null, closedDate: before?.closedDate ?? null, maturityDate: inv.kind === 'savings' ? inv.maturityDate || null : null, interestRate: inv.kind === 'savings' && rate !== null && Number.isFinite(rate) ? rate : null, termMonths: inv.kind === 'savings' && term ? term : null };
   };
-  const saveInv = () => { const data = readInv(); if (inv && data && apply([investChange(inv.id, data)], inv.id ? 'Đã lưu.' : 'Đã thêm khoản đầu tư.')) setInv(null); };
+  const saveInv = () => { const data = readInv(); if (inv && data && apply([investChange(inv.id, data)], inv.id ? `Đã lưu ${data.name}.` : `Đã thêm ${data.name}.`, true)) setInv(null); };
+  const reopen = () => { const v = closed.find(x => x.id === inv?.id); if (v && apply([investChange(v.id, { ...v.inv, status: 'active', closedValue: null, closedDate: null })], `Đã mở lại ${v.inv.name}.`, true)) setInv(null); };
   // Rút trước hạn hay bán lúc nào cũng được, mở từ bảng sửa; phần đang sửa dở được lưu trước.
-  const shut = () => { const v = active.find(x => x.id === inv?.id), data = readInv(); if (!v || !data || !same(data, v.inv) && !apply([investChange(v.id, data)], 'Đã lưu.')) return; setInv(null); price(v, true); };
+  const shut = () => { const v = all.find(x => x.id === inv?.id), data = readInv(); if (!v || !data || !same(data, v.inv) && !apply([investChange(v.id, data)], 'Đã lưu.')) return; setInv(null); price(v, true); };
   const saveValue = () => {
     if (!value) return;
     const v = amountOf(value.value);
     if (v === null || !value.day) { setValue({ ...value, error: 'Ghi giá trị hiện tại.' }); return; }
     const row = all.find(r => r.id === value.id)!, changes = value.close ? [investChange(value.id, { ...row.inv, status: 'closed', closedValue: v, closedDate: value.day })] : [investValueChange(value.id, value.day, v)];
-    if (apply(changes, value.close ? `Đã chốt ${row.inv.name}.` : `Đã cập nhật giá ${row.inv.name}.`, true)) setValue(null);
+    if (apply(changes, value.close ? row.inv.status === 'closed' ? `Đã sửa số nhận về từ ${row.inv.name}.` : `Đã chốt ${row.inv.name}.` : `Đã cập nhật giá ${row.inv.name}.`, true)) setValue(null);
   };
   const detail = (v: InvestView) => v.inv.kind === 'savings' ? `${v.inv.interestRate != null ? `${percent(v.inv.interestRate)} mỗi năm` : 'Gửi tiết kiệm'}${v.inv.maturityDate ? `, đáo hạn ${dayMonth(v.inv.maturityDate)}/${v.inv.maturityDate.slice(2, 4)}` : ''}` : v.gain ? <><span data-late={v.gain < 0 ? '' : undefined} data-up={v.gain > 0 ? '' : undefined}>{v.gain > 0 ? 'Lãi' : 'Lỗ'} {percent(Math.abs(v.gainPct ?? 0))}</span>, giá ngày {dayMonth(v.updated)}</> : `Giá ngày ${dayMonth(v.updated)}`;
   return <>
@@ -269,7 +273,7 @@ function InvestTab({ items, today, hidden, eye, done, apply }: TabProps) {
       {active.length < 2 && <IdeaTiles label="Khoản hay có" items={INVEST_IDEAS.filter(i => !active.some(v => v.inv.kind === i.kind)).slice(0, active.length ? 2 : 4)} onPick={i => blank(i.fill ?? i.title, INVEST_IDEAS.find(k => k.title === i.title)!.kind)} />}
       <p className="wq-note">{x.concentrated ? `${INVEST_LABELS[x.concentrated.kind as Investment['kind']]} đang chiếm ${percent(x.concentrated.pct)}, dồn vào một loại thì lên xuống cùng lúc. ` : ''}App không lấy giá thị trường và không gợi ý mua bán.</p></section>
     {closed.length > 0 && <section className="wh-card" aria-labelledby="wq-shut"><div className="wh-head"><h3 className="wh-title" id="wq-shut">Đã chốt</h3></div><ul className="wq-rows">{closed.map(v => <li key={v.id}><button type="button" className="wq-row" onClick={() => edit(v)}><RowInside picture={INVEST_PICTURES[v.inv.kind]} tone="gray" title={v.inv.name} detail={`Chốt ${v.inv.closedDate ? dayMonth(v.inv.closedDate) : ''}, ${v.gain < 0 ? 'lỗ' : 'lãi'} ${brief(Math.abs(v.gain))}`} value={<Sum>{amount(v.value)}</Sum>} soft /></button></li>)}</ul></section>}
-    {inv && <InvestPanel form={inv} today={today} worth={active.find(v => v.id === inv.id)?.value} onShut={active.some(v => v.id === inv.id) ? shut : undefined} onChange={setInv} onSave={saveInv} onClose={() => setInv(null)} onDelete={inv.id ? () => { if (apply(deleteInvest(items, inv.id!), 'Đã xoá khoản đầu tư.', true)) setInv(null); } : undefined} />}
+    {inv && <InvestPanel form={inv} today={today} worth={all.find(v => v.id === inv.id)?.value} closed={closed.some(v => v.id === inv.id)} prices={all.find(v => v.id === inv.id)?.history} onShut={inv.id ? shut : undefined} onReopen={closed.some(v => v.id === inv.id) ? reopen : undefined} onDropPrice={day => { apply([{ id: investValueId(inv.id!, day), deleted: true }], `Đã xoá giá ghi ngày ${dayMonth(day)}.`, true); }} onChange={setInv} onSave={saveInv} onClose={() => setInv(null)} onDelete={inv.id ? () => { if (apply(deleteInvest(items, inv.id!), `Đã xoá ${inv.name}.`, true)) setInv(null); } : undefined} />}
     {value && (() => { const row = all.find(r => r.id === value.id); return row && <InvestValuePanel form={value} today={today} inv={row.inv} last={{ value: row.value, day: row.updated }} onChange={setValue} onSave={saveValue} onClose={() => setValue(null)} />; })()}
   </>;
 }

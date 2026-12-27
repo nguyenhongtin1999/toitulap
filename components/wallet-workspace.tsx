@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {useSteadyTaps} from './use-steady-taps';
 import {ArrowUpRight,Home,Layers3,NotebookPen,PiggyBank,ReceiptText,ShieldCheck} from 'lucide-react';
 import { BentoDock } from './bento-dock';
 import type {WalletOpenSource,WalletTaskRequest,WalletTaskResult} from './wallet-budget-extras';
@@ -32,15 +33,15 @@ import {WalletHomeCards,useHomeBook} from './wallet-home-cards';
 import {useAppTool} from './use-app-tool';
 import {WalletGenZTools,WalletGenZGuides} from './wallet-genz';
 import {LearnWorkspace} from './learn-workspace';
-import {HideButton,PageTips} from './wallet-page-kit';
+import {HideButton,PageTips,type Notify} from './wallet-page-kit';
 import {WalletGuidePanel,WalletPagesPanel,WalletSearchPanel,type FoundRow} from './wallet-browse-panels';
 
 export type WalletView='home'|WalletTool;
 // Trang do FinanceWorkspace vẽ trọn, nên khung nội dung ở trên không có gì để hiện.
 const HOSTED_PAGES:readonly string[]=['budget','cash','small','outing','compare'];
 
-export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,onAppearance,initialItem,onLaunchHandled,onOpenSource,onWalletTask,walletTasks=[]}:{view:string;onViewChange:(v:WalletView)=>void;notify:(s:string)=>void;onTask:(s:string,source:string)=>void;isDark:boolean;onAppearance:()=>void;initialItem?:{id:string;nonce:number}|null;onLaunchHandled?:()=>void;onOpenSource?:WalletOpenSource;onWalletTask?:(request:WalletTaskRequest)=>WalletTaskResult;walletTasks?:import('../lib/task-board').PersonalTask[]}){
- const life=useLife(),f=life.values.finance,today=localDay(),view=walletView(rawView) as WalletView;
+export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,onAppearance,initialItem,onLaunchHandled,onOpenSource,onWalletTask,walletTasks=[]}:{view:string;onViewChange:(v:WalletView)=>void;/** Lời báo; đưa thêm việc làm thì kèm nút Hoàn tác. */notify:Notify;onTask:(s:string,source:string)=>void;isDark:boolean;onAppearance:()=>void;initialItem?:{id:string;nonce:number}|null;onLaunchHandled?:()=>void;onOpenSource?:WalletOpenSource;onWalletTask?:(request:WalletTaskRequest)=>WalletTaskResult;walletTasks?:import('../lib/task-board').PersonalTask[]}){
+ const life=useLife(),f=life.values.finance,today=localDay(),view=walletView(rawView) as WalletView;useSteadyTaps();
  const [panel,setPanel]=useState<'search'|'switcher'|null>(null),[query,setQuery]=useState(''),[privateAmounts,setPrivateAmounts]=useState(false),[guide,setGuide]=useState<WalletGuide|null>(null),[action,setAction]=useState<FinanceAction>(),[guideFilter,setGuideFilter]=useState<WalletTool|'all'>('all'),[learnQuery,setLearnQuery]=useState('');
  const counter=useRef(0),pageRef=useRef<HTMLDivElement>(null),s=walletInsights(f,today),search=searchWallet(f,WALLET_APPS,WALLET_GUIDES,query);
  // Khoản đã chi, đã thu: ghi ở Sổ chi tiêu hay ở phần khác của Ví đều nằm chung trong một sổ (lib/money-book.ts).

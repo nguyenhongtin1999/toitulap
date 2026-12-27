@@ -1383,6 +1383,18 @@ function HomePage() {
   const [calendarDraft, setCalendarDraft] = useState("");
   const [selectedCalendarOffset, setSelectedCalendarOffset] = useState(0);
   const [toast, setToast] = useState("");
+  // Ví: vừa lưu, sửa hay xoá xong thì lời báo hiện chữ to hơn, kèm nút Hoàn tác nếu có, đang ở đâu trong trang cũng thấy.
+  const [moneyNote, setMoneyNote] = useState<{ text: string; run?: () => void; at: number } | null>(null);
+  const moneySaid = useRef("");
+  // Đưa chữ trống là cất lời báo của Ví; lời báo của phần khác đang hiện thì để yên.
+  const notifyMoney = useCallback((text: string, run?: () => void) => { const said = moneySaid.current; moneySaid.current = text; setMoneyNote(text ? { text, run, at: performance.now() } : null); setToast(now => text || (now === said ? "" : now)); }, [setToast]);
+  // Mở một bảng khác của Ví thì cất lời báo của việc trước, để không nằm đè lên bảng; lời báo vừa hiện cùng lúc với bảng thì giữ.
+  useEffect(() => {
+    if (!moneyNote) return;
+    const clear = () => { if (performance.now() - moneyNote.at > 600) { setMoneyNote(null); setToast(now => now === moneyNote.text ? "" : now); } };
+    window.addEventListener("ttl-ticket-open", clear);
+    return () => window.removeEventListener("ttl-ticket-open", clear);
+  }, [moneyNote]);
   // Lời báo một lần sau mỗi bản cập nhật; nút trên lời báo mở trang Về Tôi Tự Lập (Có gì mới).
   const [releaseToast, setReleaseToast] = useState("");
   // Hoàn tác trong dòng báo của Thông báo: danh sách đã xem trước đó và mốc "Đã xem" cũ của các lời nhắc.
@@ -1819,9 +1831,9 @@ function HomePage() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => { setToast(""); setNoticeUndo(null); setReleaseToast(""); }, noticeUndo?.text === toast ? 6000 : releaseToast === toast ? 7000 : 2300);
+    const timer = window.setTimeout(() => { setToast(""); setNoticeUndo(null); setMoneyNote(null); setReleaseToast(""); }, noticeUndo?.text === toast || moneyNote?.run && moneyNote.text === toast ? 6000 : releaseToast === toast ? 7000 : 2300);
     return () => window.clearTimeout(timer);
-  }, [toast, noticeUndo, releaseToast]);
+  }, [toast, noticeUndo, moneyNote, releaseToast]);
 
   useEffect(() => {
     if (!screenLock.message) return;
@@ -2305,7 +2317,7 @@ function HomePage() {
     return saved ? changed.map((r) => [r.id, r.ack] as [string, string]) : [] as [string, string][];
   };
   const showUndoToast = (text: string, read: string[], acks: [string, string][]) => { setNoticeUndo({ text, read, acks }); setToast(text); };
-  const toastAction = noticeUndo && noticeUndo.text === toast ? { label: "Hoàn tác" } : releaseToast && releaseToast === toast ? { label: "Xem có gì mới" } : null;
+  const toastAction = noticeUndo && noticeUndo.text === toast || moneyNote?.run && moneyNote.text === toast ? { label: "Hoàn tác" } : releaseToast && releaseToast === toast ? { label: "Xem có gì mới" } : null;
   // Mở trang Thông báo (settings: mở thẳng màn Cài đặt thông báo).
   const openNotifications = (settings = false) => { setNoticeSettingsOpen(settings); setSnoozeMenuFor(null); setOverlay("notifications"); };
   // Mở màn Cài đặt thông báo từ trong trang (nút cạnh nút đóng, nút Cài đặt cuối trang).
@@ -2318,6 +2330,7 @@ function HomePage() {
   };
   const runToastAction = () => {
     if (releaseToast && releaseToast === toast) { setReleaseToast(""); setToast(""); openUtilityMenu("about"); return; }
+    if (moneyNote?.run && moneyNote.text === toast) { setMoneyNote(null); setToast(""); moneyNote.run(); return; }
     const undo = noticeUndo;
     if (!undo) return;
     setNoticeUndo(null);
@@ -3085,7 +3098,7 @@ function HomePage() {
       onFilter={setIncidentFilter} onOpen={openIncidentPlaybook} onHelp={()=>setHelpOpen(true)} onSearch={()=>setIncidentSearchOpen(true)}
       ticketFilter={incidentTicketFilter.owner===navigationOwner?incidentTicketFilter.value:'all'} onTicketFilter={value=>{if(hydrated&&navigationOwnerRef.current===navigationOwner)setIncidentTicketFilter({owner:navigationOwner,value});}}/>;
 
-    if (id === "money") return <WalletWorkspace view={financeView} onOpenSource={openWalletSource} onWalletTask={saveWalletTask} walletTasks={quickCaptures} key={`wallet:${account.session.account?.id||'guest'}`} initialItem={paymentLaunch} onLaunchHandled={()=>setPaymentLaunch(null)} onViewChange={setFinanceView} notify={setToast} onTask={(title,source)=>proposeTasks([title],source,true)} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")}/>;
+    if (id === "money") return <WalletWorkspace view={financeView} onOpenSource={openWalletSource} onWalletTask={saveWalletTask} walletTasks={quickCaptures} key={`wallet:${account.session.account?.id||'guest'}`} initialItem={paymentLaunch} onLaunchHandled={()=>setPaymentLaunch(null)} onViewChange={setFinanceView} notify={notifyMoney} onTask={(title,source)=>proposeTasks([title],source,true)} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")}/>;
     if (id === "meal") return <PantryWorkspace key={`meal:${account.session.account?.id||'guest'}`} initialRecord={mealLaunch} onLaunchHandled={()=>setMealLaunch(null)} initialFilter={recipeFilterLaunch} onFilterHandled={()=>setRecipeFilterLaunch(null)} notify={setToast} onMoving={()=>openMiniApp("moving")} onShopping={()=>openMiniApp("shopping")} view={mealView} onViewChange={setMealView}/>;
     if (id === "clothing") return <ClothingWorkspace resume={navigation.current.clothing} onCaptureView={registerClothingView} onWardrobeNote={note=>openMiniApp('notes',undefined,undefined,undefined,{note})} key={`clothing:${account.session.account?.id||'guest'}`} initialWardrobe={wardrobeLaunch} onWardrobeHandled={()=>setWardrobeLaunch(null)} onWardrobeLaundry={target=>openMiniApp('laundry',undefined,undefined,undefined,{laundryWardrobe:target})} onWardrobeRelated={(app,id)=>openMiniApp(app,undefined,undefined,undefined,{wardrobeScopeId:id,...(app==='homecare'?{houseView:'organize' as const}:{movingView:'plan' as const})})} view={clothingView} onViewChange={setClothingView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerClothingExitGuard} onLiveChange={updateClothingLive}/>;
     if (id === "transport") return <TransportWorkspace view={transportView} onViewChange={setTransportView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerTransportExitGuard}/>;
@@ -3374,7 +3387,7 @@ function HomePage() {
         {!isLocked&&!screenLock.flow&&collectionRecord?.owner===navigationOwner&&<CollectionRecordDialog source={collectionRecord.source} onClose={()=>setCollectionRecord(null)} onContinue={continueCollectionRecord}/>}
         {!isLocked && !screenLock.flow && quickActionApp && <AppQuickActionPanel key={quickActionApp} app={appById[quickActionApp]} icon={<AppGlyph app={appById[quickActionApp]}/>} onAction={key=>runAppQuickAction(quickActionApp,key)} onClose={()=>setQuickActionApp(null)}/>}
         <MotionTouch />
-        {!isLocked && !screenLock.flow && toast && <div className="ios-toast" role="status"><CheckCircle2 size={19} /><span>{toast}</span>{toastAction && <button type="button" className="ios-toast-action" onClick={runToastAction}>{toastAction.label}</button>}</div>}
+        {!isLocked && !screenLock.flow && toast && <div className="ios-toast" role="status" data-wallet={moneyNote?.text === toast || undefined}><CheckCircle2 size={19} /><span>{toast}</span>{toastAction && <button type="button" className="ios-toast-action" onClick={runToastAction}>{toastAction.label}</button>}</div>}
         </div>
         {!isLocked && !screenLock.flow && !account.accountScreen && onboardingOpen && <OnboardingScreen isMember={account.isMember} onSkip={closeOnboarding} onFinish={finishOnboarding} />}
         {!isLocked && !screenLock.flow && account.accountScreen && <AccountPanel onProfile={() => { account.closeAccount(); setMenuOpen(false); setActiveApp("profile"); }} onData={() => { account.closeAccount(); openUtilityMenu("data"); }} onSaved={() => { account.closeAccount(); openUtilityMenu("saved"); }} />}

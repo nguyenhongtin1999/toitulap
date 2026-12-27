@@ -6,7 +6,7 @@ import { Check, Copy, Divide, Download, HandCoins, Minus, Pencil, Percent, Plus,
 import { useLife } from './life-workspace';
 import { newEntry, type LedgerEntry } from './ledger-entry';
 import { BillPeoplePanel, BillPersonPanel, CostPanel } from './share-panels';
-import { DoneLine, Face, HeroAmount, HeroTag, HideButton, MoneyLine, PageHero, PageTabs, RowInside, Sum, WalletPage, WayRow, sized } from './wallet-page-kit';
+import { DoneLine, Face, HeroAmount, HeroTag, HideButton, MoneyLine, PageHero, PageTabs, RowInside, Sum, WalletPage, WayRow, sized, type Notify } from './wallet-page-kit';
 import { billMessage, billView, changeBill, dropBillPerson, evenWeights, everyone, freshBill, itemPicture, knownTotal, markPaid, payFirst, personName, setBillCount, setBillMethod, setBillPeople, setBillTotal, type Bill, type BillRow } from '../lib/wallet-pages';
 import { guessExpenseCategory, vnd } from '../lib/ledger';
 import { uid, type CostLine, type Finance } from '../lib/everyday';
@@ -14,18 +14,19 @@ import { roundMoney } from '../lib/wallet-widget';
 import { upperFirst } from '../lib/wallet-panel';
 import { downloadText } from '../lib/text-download.mjs';
 import { dayKey } from '../lib/habits';
+import { whyNotSaved } from '../lib/money-undo';
 
 const digits = (text: string) => /^\d+$/.test(text) ? Number(text) : 0;
 const withBill = (finance: Finance, bill: Bill): Finance => ({ ...finance, bill, updatedAt: Date.now() });
 const HOW = { equal: 'chia đều', items: 'chia theo món', weights: 'chia theo tỷ lệ' } as const;
 
-export function BillWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpen, tips }: { notify: (message: string) => void; hidden: boolean; onToggleHidden: () => void; onEntry: (entry: LedgerEntry) => void; onOpen: (tool: string) => void; tips?: ReactNode }) {
+export function BillWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpen, tips }: { notify: Notify; hidden: boolean; onToggleHidden: () => void; onEntry: (entry: LedgerEntry) => void; onOpen: (tool: string) => void; tips?: ReactNode }) {
   const life = useLife(), finance = life.values.finance, bill = finance.bill, view = billView(bill), today = dayKey(new Date());
-  const [undo, setUndo] = useState<{ text: string; bill: Bill } | null>(null), [cost, setCost] = useState<CostLine | null>(null), [who, setWho] = useState<number | null>(null), [people, setPeople] = useState(false), [each, setEach] = useState(false), [lead, setLead] = useState<number | null>(null);
+  const [undo, setUndo] = useState<{ text: string; bill: Bill; turn: number } | null>(null), [cost, setCost] = useState<CostLine | null>(null), [who, setWho] = useState<number | null>(null), [people, setPeople] = useState(false), [each, setEach] = useState(false), [lead, setLead] = useState<number | null>(null);
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n);
   const save = (next: Bill) => life.set('finance', withBill(life.values.finance, next));
   /** Đổi thứ khó làm lại bằng tay thì giữ bản trước để hoàn tác. */
-  const put = (next: Bill, text?: string) => { const before = bill; if (!save(next)) { notify('Chưa lưu được. Kiểm tra bộ nhớ của trình duyệt rồi thử lại.'); return false; } setUndo(text ? { text, bill: before } : null); return true; };
+  const put = (next: Bill, text?: string) => { const before = bill; if (!save(next)) { notify(whyNotSaved(withBill(finance, next))); return false; } setUndo(old => text ? { text, bill: before, turn: (old?.turn ?? 0) + 1 } : null); return true; };
 
   const n = bill.names.length, count = bill.lines.length, items = bill.method === 'items', weights = bill.method === 'weights', ready = !view.error && view.total > 0, extra = digits(bill.discount) > 0 || digits(bill.fee) > 0;
   // Hóa đơn chỉ có một dòng thì gõ thẳng tổng tiền trên thẻ; đã có nhiều món, giảm giá hay phí thì tổng là số cộng lại.
@@ -55,7 +56,7 @@ export function BillWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpen,
       {weights && <><strong className="wq-part"><Sum>{amount(r.share)}</Sum></strong><label className="wq-percent"><input inputMode="decimal" value={bill.weights[r.i] ?? ''} placeholder="0" aria-label={`Phần trăm của ${r.name}`} onChange={e => { const value = e.target.value.replace(',', '.'); if (/^\d{0,3}(?:\.\d{0,2})?$/.test(value)) put(changeBill(bill, { weights: bill.weights.map((w, k) => k === r.i ? value : w) })); }} /><em>%</em></label></>}
       {tick(r)}</li>)}</ul>
     {weights && <p className="wq-note wq-tail" data-bad={percent !== 100 || undefined}><span>{percent === 100 ? 'Vừa đủ 100%.' : percent < 100 ? `Mới được ${String(percent).replace('.', ',')}%, còn ${String(Math.round((100 - percent) * 100) / 100).replace('.', ',')}% chưa chia.` : `Đang quá 100% một khoảng ${String(Math.round((percent - 100) * 100) / 100).replace('.', ',')}%.`}</span><button type="button" onClick={() => put(changeBill(bill, { weights: evenWeights(n) }), 'Đã chia đều phần trăm.')}>Chia đều lại</button></p>}
-    {undo && <DoneLine text={undo.text} onUndo={() => { if (save(undo.bill)) setUndo(null); }} />}
+    {undo && <DoneLine key={undo.turn} text={undo.text} notify={notify} onUndo={() => { if (save(undo.bill)) setUndo(null); }} />}
   </section>;
 
   const subtotal = view.subtotal, after = Math.max(0, subtotal - digits(bill.discount));
@@ -74,7 +75,7 @@ export function BillWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpen,
   return <WalletPage name="bill">
     <PageTabs label="Cách chia hóa đơn" value={bill.method} onPick={method => put(setBillMethod(bill, method))} items={[{ id: 'equal', label: 'Chia đều', Icon: Divide }, { id: 'items', label: 'Theo món', Icon: UtensilsCrossed }, { id: 'weights', label: 'Tỷ lệ', Icon: Percent }]} />
     <PageHero hue="yellow" label="Hóa đơn đang chia" picture="friends" tag={<HeroTag Icon={ReceiptText}>Hóa đơn chung</HeroTag>} lead={<>Tổng tiền{view.total > 0 && <HideButton hidden={hidden} onToggle={onToggleHidden} />}</>}
-      value={typed && !hidden ? <HeroAmount label="Tổng tiền hóa đơn" value={bill.lines[0]?.amount ?? ''} onChange={value => put(setBillTotal(bill, value, uid()))} /> : items && !count ? <button type="button" className="wh-enter" onClick={() => setCost({ id: uid(), title: '', amount: '', people: everyone(bill) })}>Thêm món<Plus aria-hidden="true" /></button> : whole} size={sized(whole)}>
+      value={typed && !hidden ? <HeroAmount label="Tổng tiền hóa đơn" value={bill.lines[0]?.amount ?? ''} onChange={value => put(setBillTotal(bill, value, uid()))} /> : !count && !hidden ? <button type="button" className="wh-enter" onClick={() => setCost({ id: uid(), title: items ? '' : 'Hóa đơn', amount: '', people: everyone(bill) })}>{items ? 'Thêm món' : 'Nhập số tiền'}<Plus aria-hidden="true" /></button> : whole} size={sized(whole)}>
       <div className="wq-result" data-bad={(!!view.error && used) || undefined}><p aria-live="polite">{view.error && used ? <><span>Chưa chia được</span><b data-words="">{view.error}</b></> : <><span>{items || weights ? `Phần của ${personName(bill, 0) === 'Bạn' ? 'bạn' : personName(bill, 0)}` : n > 1 ? 'Mỗi người' : 'Một mình trả'}</span><b data-size={sized(result, 11, 13)}><Sum>{result}</Sum></b></>}</p>
         <div className="wq-count" role="group" aria-label="Số người cùng chia"><button type="button" aria-label="Bớt một người" disabled={n <= 1} onClick={() => put(setBillCount(bill, n - 1), bill.paid[n - 1] || !/^Người \d+$/.test(personName(bill, n - 1)) ? `Đã bớt ${personName(bill, n - 1)}.` : undefined)}><Minus size={19} strokeWidth={2.8} aria-hidden="true" /></button><b aria-live="polite">{n}<small>người</small></b><button type="button" aria-label="Thêm một người" disabled={n >= 30} onClick={() => put(setBillCount(bill, n + 1))}><Plus size={19} strokeWidth={2.8} aria-hidden="true" /></button></div></div>
       {used && <div className="wq-do"><button type="button" data-main="" disabled={!ready} onClick={() => void send()}><Send size={18} strokeWidth={2.3} aria-hidden="true" />Nhắn cho nhóm</button><button type="button" onClick={start}><RotateCcw size={17} strokeWidth={2.4} aria-hidden="true" />Hóa đơn mới</button></div>}
@@ -93,9 +94,9 @@ export function BillWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpen,
     {tips}
 
     {cost && <CostPanel key={cost.id} type="bill" line={cost} isNew={!bill.lines.some(l => l.id === cost.id)} names={items ? bill.names : null} count={bill.method === 'equal' ? n : 1} onClose={() => setCost(null)}
-      onSave={line => put(changeBill(bill, { lines: bill.lines.some(l => l.id === line.id) ? bill.lines.map(l => l.id === line.id ? line : l) : [...bill.lines, line] }))} onDelete={() => { if (put(changeBill(bill, { lines: bill.lines.filter(l => l.id !== cost.id) }), `Đã xoá ${cost.title || 'một khoản'}.`)) setCost(null); }} />}
-    {people && <BillPeoplePanel names={bill.names} onClose={() => setPeople(false)} onSave={names => { if (put(setBillPeople(bill, names))) setPeople(false); }} />}
+      onSave={line => put(changeBill(bill, { lines: bill.lines.some(l => l.id === line.id) ? bill.lines.map(l => l.id === line.id ? line : l) : [...bill.lines, line] }), `${bill.lines.some(l => l.id === line.id) ? 'Đã sửa' : 'Đã thêm'} ${line.title}.`)} onDelete={() => { if (put(changeBill(bill, { lines: bill.lines.filter(l => l.id !== cost.id) }), `Đã xoá ${cost.title || 'một khoản'}.`)) setCost(null); }} />}
+    {people && <BillPeoplePanel names={bill.names} onClose={() => setPeople(false)} onSave={names => { if (put(setBillPeople(bill, names), names.length < n ? `Đã bớt ${n - names.length} người khỏi hóa đơn.` : 'Đã lưu tên người cùng chia.')) setPeople(false); }} />}
     {who !== null && view.rows[who] && <BillPersonPanel key={who} name={bill.names[who]!} share={view.error ? null : view.rows[who]!.share} total={knownTotal(bill)} paid={bill.paid[who] ?? ''} only={n <= 1} onClose={() => setWho(null)}
-      onSave={next => { if (put({ ...bill, names: bill.names.map((x, k) => k === who ? next.name : x), paid: bill.paid.map((x, k) => k === who ? next.paid : x) })) setWho(null); }} onRemove={() => { const name = personName(bill, who); if (put(dropBillPerson(bill, who), `Đã bỏ ${name} khỏi hóa đơn.`)) setWho(null); }} />}
+      onSave={next => { if (put({ ...bill, names: bill.names.map((x, k) => k === who ? next.name : x), paid: bill.paid.map((x, k) => k === who ? next.paid : x) }, `Đã lưu phần của ${next.name.trim() || personName(bill, who)}.`)) setWho(null); }} onRemove={() => { const name = personName(bill, who); if (put(dropBillPerson(bill, who), `Đã bỏ ${name} khỏi hóa đơn.`)) setWho(null); }} />}
   </WalletPage>;
 }

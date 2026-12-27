@@ -46,7 +46,7 @@ const REPEATS: readonly { id: Repeat; label: string }[] = [{ id: 'once', label: 
 export function LinePanel({ line, isNew, today, hidden, envelopes, taken, marks, remaining, after, onSave, onRepeat, onDelete, onRefund, onClose }: {
   line: MoneyLine; isNew: boolean; today: string; /** Đang ẩn số tiền ở trang Ví. */ hidden?: boolean; envelopes: readonly { id: string; name: string }[] | null; taken: ReadonlySet<PictureId>; /** Ngày đã có khoản khác, chấm trên lịch. */ marks: ReadonlySet<string>;
   /** Tiền còn chưa phân, cho khoản cần dành. */ remaining: number | null; /** Số dư dự tính cuối ngày ấy khi có thêm khoản này; null khi chưa nhập số dư. */ after: (line: { id: string; day: string; amount: number }) => number | null;
-  /** `envelopeId` chỉ có khi người dùng vừa đổi hũ; không đổi thì khoản giữ nguyên kỳ và hũ đã gán. */ onSave: (line: MoneyLine, envelopeId?: string | null) => boolean; onRepeat: ((draft: RepeatDraft) => boolean) | null; /** Trả về lời giải thích khi chưa xoá được. */ onDelete: () => string | null; onRefund: (() => void) | null; onClose: () => void;
+  /** `envelopeId` chỉ có khi người dùng vừa đổi hũ; không đổi thì khoản giữ nguyên kỳ và hũ đã gán. */ /** Trả về true khi đã lưu, hoặc lời giải thích vì sao chưa lưu được. */ onSave: (line: MoneyLine, envelopeId?: string | null) => true | string; onRepeat: ((draft: RepeatDraft) => boolean) | null; /** Trả về lời giải thích khi chưa xoá được. */ onDelete: () => string | null; onRefund: (() => void) | null; onClose: () => void;
 }) {
   const field = useId(), titleField = `${field}title`, amountField = `${field}amount`;
   const [draft, setDraft] = useState(line), [repeat, setRepeat] = useState<Repeat>('once'), [envelope, setEnvelope] = useState(line.budget?.envelopeId ?? ''), [say, setSay] = useState<TicketSay | null>(null);
@@ -66,13 +66,14 @@ export function LinePanel({ line, isNew, today, hidden, envelopes, taken, marks,
       if (onRepeat!({ title, amount, day: draft.day || today, every })) onClose(); else setSay({ text: 'Chưa lưu được. Thử lại sau giây lát.' });
       return;
     }
-    if (onSave({ ...draft, title, amount: settled }, envelope === (line.budget?.envelopeId ?? '') ? undefined : envelope || null)) onClose(); else setSay({ text: 'Chưa lưu được. Kiểm tra bộ nhớ của trình duyệt rồi thử lại.' });
+    const saved = onSave({ ...draft, title, amount: settled }, envelope === (line.budget?.envelopeId ?? '') ? undefined : envelope || null);
+    if (saved === true) onClose(); else setSay({ text: saved });
   };
   const settle = (next: boolean) => patch({ paid: next, ...(reserve ? {} : next && (!draft.day || draft.day > today) || !next && !draft.day ? { day: today } : {}) });
   const pick = { value: draft.day, today, side, marks, onPick: (day: string) => { patch({ day }); setCalendar(false); } }, dayLabel = paid ? (income ? 'Ngày nhận' : 'Ngày chi') : income ? 'Ngày tiền về' : 'Đến hạn';
   const nameProps = { id: titleField, label: 'Khoản', value: draft.title, max: 120, placeholder: income ? `lương tháng ${Number(today.slice(5, 7))}…` : reserve ? 'tiền nhà, học phí…' : 'tiền điện, tiền nhà…', onChange: (next: string) => patch({ title: next }) };
   const rows = 3 + Number(!isNew) + Number(!!onRefund && paid && !income) + Number(isNew && !income && !!onRepeat) + Number(!!envelopes && !income && !every);
-  return <WalletTicket title={isNew ? `Thêm ${noun}` : 'Chỉnh khoản tiền'} tag={upperFirst(noun)} Icon={reserve ? PiggyBank : paid ? CheckCheck : CalendarClock} tone={income ? 'green' : 'yellow'} className="wt-due" onClose={onClose}
+  return <WalletTicket asks title={isNew ? `Thêm ${noun}` : 'Chỉnh khoản tiền'} tag={upperFirst(noun)} Icon={reserve ? PiggyBank : paid ? CheckCheck : CalendarClock} tone={income ? 'green' : 'yellow'} className="wt-due" onClose={onClose}
     swap={reserve ? undefined : { label: income ? 'chạm để đổi sang tiền ra' : 'chạm để đổi sang tiền vào', onSwap: () => { setRepeat('once'); if (open === 'repeat' || open === 'envelope') setOpen('day'); patch({ kind: income ? 'expense' : 'income' }); } }}
     art={<TicketArt id={picture} frame={[118, 134]} />} say={say} onHush={() => setSay(null)}
     stub={<><p className="wt-lead">{title || (reserve ? 'Để dành cho việc gì?' : paid ? 'Khoản này là gì?' : income ? 'Sắp nhận khoản nào?' : 'Sắp chi cho việc gì?')}</p>

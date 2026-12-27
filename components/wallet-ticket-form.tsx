@@ -8,6 +8,7 @@ import { CalendarDays, Pencil, Tag, Trash2, type LucideIcon } from 'lucide-react
 import { RowInput, TicketAdds, TicketAmount, TicketArt, TicketCalendar, TicketChips, TicketDays, TicketFold, TicketLink, TicketList, TicketMarks, TicketMoney, TicketRow, TicketSwitch, TicketTear, TicketText, TicketTiles, TicketWords, WalletTicket, dropKeyboard, type RowTone, type TicketSay, type TicketTone } from './wallet-ticket';
 import { TicketNote, TicketStep } from './wallet-ticket-parts';
 import { dayBrief, type DaySide } from '../lib/wallet-panel';
+import { amountOf } from '../lib/ledger';
 import { addDay } from '../lib/wallet-widget';
 import { CATEGORY_PICTURES, type PictureId } from '../lib/wallet-picture';
 import type { Expense } from '../lib/life-spaces';
@@ -44,6 +45,9 @@ export const ideas = (list: readonly (readonly [label: string, picture: PictureI
 
 const isFold = (f: TicketField) => f.kind === 'text' ? !!f.ideas?.length : f.kind === 'time' || f.kind !== 'custom' && !!f.fold;
 const clean = (rows: TicketRows | undefined) => (rows ?? []).filter((f): f is TicketField => !!f);
+/** Mỗi số tiền trong sổ ghi được tới 2 tỷ. Ô mười một chữ số (kế hoạch của kỳ, hóa đơn đang chia) có nơi lưu riêng, nhận hết những gì gõ được. */
+const MOST_VND = 2_000_000_000;
+const moneyRows = (rows: TicketRows | undefined): readonly Field<'money'>[] => clean(rows).flatMap(f => f.kind === 'page' ? moneyRows(f.rows) : f.kind === 'money' ? [f] : []);
 /** Dòng gập mở sẵn: chưa có tên thì mời đặt tên, có tên rồi thì mở phần chọn ngày. */
 const firstFold = (list: readonly TicketField[]) => { const folds = list.filter(isFold); return (folds.find(f => f.kind === 'text' && !f.value) ?? folds.find(f => f.kind === 'day' || f.kind === 'date') ?? folds[0])?.name ?? ''; };
 const dayText = (f: Field<'day'>) => !f.value ? f.empty ?? 'Chưa chọn' : f.value === f.today ? 'Hôm nay' : f.value === addDay(f.today, 1) ? 'Ngày mai' : f.value === addDay(f.today, -1) && f.side === 'past' ? 'Hôm qua' : dayBrief(f.value, f.today);
@@ -105,7 +109,8 @@ export function TicketForm({ title, tag, Icon, tone, className, swap, picture = 
     if (typed) document.getElementById(id(name))?.focus();
   };
   const submit = () => {
-    const wrong = checks?.find((c): c is TicketCheck => !!c && c.bad);
+    const sums = [...(amount ? [{ ...amount, name: 'amount' }] : []), ...moneyRows(rows)], odd = sums.find(m => !/^\d*$/.test(m.value) && amountOf(m.value) === null), huge = sums.find(m => (m.digits ?? 10) === 10 && (amountOf(m.value) ?? 0) > MOST_VND);
+    const wrong = checks?.find((c): c is TicketCheck => !!c && c.bad) ?? (odd ? { text: 'Chưa đọc được số tiền. Ví dụ: 500000 hoặc 500k.', at: odd.name } : huge && { text: 'Số tiền lớn nhất ghi được là 2 tỷ.', at: huge.name });
     if (wrong) { const { text, at } = wrong; setSay({ text, fix: at ? () => go(at) : undefined }); return; }
     setSay(null); setHushed(''); (onSave ?? onClose)();
   };
@@ -157,7 +162,7 @@ export function TicketForm({ title, tag, Icon, tone, className, swap, picture = 
   };
 
   const at = path.at(-1), chosen = at ? chooser(at) : null, folded = list.some(isFold) && !loose, asked = say ?? tell ?? (error && error !== hushed ? { text: error } : null), busy = typing !== '' || !!chosen && room.cover;
-  return <WalletTicket title={title} tag={tag} Icon={Icon} tone={tone} className={`wt-form${list.length + Number(folded) + Number(!!after) > 4 ? ' wt-dense' : ''}${className ? ` ${className}` : ''}`} swap={swap && { ...swap, onSwap: () => { setPath([]); setSay(null); swap.onSwap(); } }} long={long} frame={frame} art={art ?? <TicketArt id={picture} frame={frame} />} onClose={onClose}
+  return <WalletTicket asks={!!onSave} title={title} tag={tag} Icon={Icon} tone={tone} className={`wt-form${list.length + Number(folded) + Number(!!after) > 4 ? ' wt-dense' : ''}${className ? ` ${className}` : ''}`} swap={swap && { ...swap, onSwap: () => { setPath([]); setSay(null); swap.onSwap(); } }} long={long} frame={frame} art={art ?? <TicketArt id={picture} frame={frame} />} onClose={onClose}
     say={asked} onHush={() => { setSay(null); if (error) setHushed(error); onHush?.(); }}
     stub={<>{big !== undefined ? <p className="wt-big" data-long={big.length > 24 || undefined}>{big}</p> : <p className="wt-lead">{lead}</p>}
       {amount && <TicketAmount id={id('amount')} label={amount.label} value={amount.value} max={amount.max} digits={amount.digits} onChange={touch(amount.onChange)} />}

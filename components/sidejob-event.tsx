@@ -13,6 +13,7 @@ import { GhostLine, GoalRow, HeroCols, IdeaTiles, Rooms, Ticks, type Idea } from
 import { SyncTicket } from './wallet-shared-panels';
 import { EventLinePanel, EventLinkPanel, EventPanel, EventSpendPanel, PlacePanel, ShiftPanel, SideIncomePanel, SidePanel, TripSavePanel, type EventForm, type EventLineForm, type PlaceForm, type ShiftForm, type SideForm, type SideIncomeForm, type SpendForm } from './work-event-panels';
 import type { EventBudget, Expense, Income, LifeChange, LifeItem, SideSource, WorkPlace, WorkShift } from '../lib/life-spaces';
+import { followExpense } from '../lib/commitments';
 import { dayKey } from '../lib/habits';
 import { amountOf, expenseChange, incomeChange, shiftMonth as nextMonth, vnd } from '../lib/ledger';
 import { wageCheck } from '../lib/min-wage';
@@ -57,12 +58,12 @@ export function SideJobWorkspace({ notify, hidden, eye, tips }: PageProps) {
     if (!place) return;
     const rate = amountOf(place.rate);
     if (!place.name.trim() || rate === null) { setPlace({ ...place, error: 'Ghi tên nơi làm và lương mỗi giờ.' }); return; }
-    if (apply([placeChange(place.id, { name: place.name.trim(), hourlyRate: rate, sideId: place.sideId || null, note: place.note.trim() })], 'Đã lưu nơi làm.')) setPlace(null);
+    if (apply([placeChange(place.id, { name: place.name.trim(), hourlyRate: rate, sideId: place.sideId || null, note: place.note.trim() })], `Đã lưu ${place.name.trim()}.`, true)) setPlace(null);
   };
   const saveSide = () => {
     if (!side) return;
     if (!side.name.trim()) { setSide({ ...side, error: 'Đặt tên cho nguồn thu.' }); return; }
-    if (apply([sideChange(side.id, { name: side.name.trim(), kind: side.kind, note: side.note.trim() })], 'Đã lưu nguồn thu.')) setSide(null);
+    if (apply([sideChange(side.id, { name: side.name.trim(), kind: side.kind, note: side.note.trim() })], `Đã lưu ${side.name.trim()}.`, true)) setSide(null);
   };
   const saveIncome = () => {
     if (!income) return;
@@ -146,7 +147,7 @@ export function EventBudgetWorkspace({ notify, hidden, eye, tips, onOpenPacking 
     const ev = eventChange(id, form.trip ? tripWith(base, { destination: form.destination.trim(), endDate: form.endDate || null, savingsTarget: target, saved: before?.trip?.saved ?? 0, ...(before?.trip?.tasks ? { tasks: before.trip.tasks } : {}) }) : base);
     changes.push(ev);
     if (!form.id) form.lines.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 20).forEach((name, i) => changes.push(eventItemChange(ev.id, null, { name: name.slice(0, 60), planned: 0, sort: i })));
-    if (apply(changes, form.id ? 'Đã lưu.' : 'Đã tạo sự kiện. Đặt số tiền dự kiến cho từng hạng mục nhé.')) { setForm(null); if (!form.id) pick(ev.id); }
+    if (apply(changes, form.id ? `Đã lưu ${form.name.trim()}.` : 'Đã tạo sự kiện. Đặt số tiền dự kiến cho từng hạng mục nhé.', !!form.id)) { setForm(null); if (!form.id) pick(ev.id); }
   };
   const saveSaving = (value: string, sign: 1 | -1) => {
     if (!saving) return;
@@ -159,21 +160,22 @@ export function EventBudgetWorkspace({ notify, hidden, eye, tips, onOpenPacking 
     if (!line) return;
     const planned = line.planned.trim() ? amountOf(line.planned) : 0;
     if (!line.name.trim() || planned === null) { setLine({ ...line, error: 'Ghi tên hạng mục và số tiền dự kiến.' }); return; }
-    if (apply([eventItemChange(line.eventId, line.id, { name: line.name.trim(), planned, sort: line.sort })], 'Đã lưu hạng mục.')) setLine(null);
+    if (apply([eventItemChange(line.eventId, line.id, { name: line.name.trim(), planned, sort: line.sort })], `Đã lưu ${line.name.trim()}.`, true)) setLine(null);
   };
-  const newSpend = (eventId: string, itemId = '') => setSpend({ eventId, itemId, amount: '', day: today, category: 'Mua sắm', note: '', error: '' });
+  const newSpend = (eventId: string, itemId = '') => setSpend({ id: null, eventId, itemId, amount: '', day: today, category: 'Mua sắm', note: '', error: '' });
   const saveSpend = () => {
     if (!spend) return;
     const sum = amountOf(spend.amount);
     if (sum === null || !spend.day) { setSpend({ ...spend, error: 'Ghi số tiền và ngày chi.' }); return; }
-    const ev = events.find(e => e.id === spend.eventId);
+    const ev = events.find(e => e.id === spend.eventId), old = ev?.expenses.find(x => x.id === spend.id)?.data;
+    if (old) { const row: Expense = { ...old, amount: sum, category: spend.category, note: spend.note.trim(), eventItemId: spend.itemId }; if (!spend.itemId) delete row.eventItemId; if (apply([expenseChange(spend.id, spend.day, row), ...followExpense(items, spend.id!, { amount: sum, day: spend.day })], `Đã sửa ${upperFirst(spend.note.trim() || 'khoản chi')}.`, true)) setSpend(null); return; }
     if (apply([expenseChange(null, spend.day, { amount: sum, category: spend.category, note: spend.note.trim() || ev?.ev.name || '', method: null, emotion: null, eventId: spend.eventId, ...(spend.itemId ? { eventItemId: spend.itemId } : {}) })], `Đã ghi ${vnd(sum)} vào Thu chi.`, true)) setSpend(null);
   };
   const forms = <>
     {form && <EventPanel form={form} today={today} saved={events.find(e => e.id === form.id)?.ev.trip?.saved ?? 0} onChange={setForm} onSave={saveForm} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply(deleteEvent(items, form.id!), 'Đã xoá sự kiện. Các khoản chi vẫn trong Thu chi.', true)) { setForm(null); setOpenId(null); } } : undefined} />}
     {saving && (() => { const ev = events.find(e => e.id === saving.eventId)?.ev; return ev && <TripSavePanel name={ev.name} saved={ev.trip?.saved ?? 0} target={ev.trip?.savingsTarget ?? null} startOut={saving.sign < 0} error={saving.error} onSave={saveSaving} onClose={() => setSaving(null)} />; })()}
     {line && (() => { const event = events.find(e => e.id === line.eventId), row = event?.rows.find(r => r.id === line.id); return <EventLinePanel form={line} event={event?.ev.name ?? ''} spent={row?.spent ?? 0} others={(event?.planned ?? 0) - (row?.item.planned ?? 0)} onChange={setLine} onSave={saveLine} onClose={() => setLine(null)} onDelete={line.id ? () => { if (apply(deleteEventItem(items, line.eventId, line.id!), 'Đã xoá hạng mục.', true)) setLine(null); } : undefined} />; })()}
-    {spend && (() => { const event = events.find(e => e.id === spend.eventId); return <EventSpendPanel form={spend} today={today} event={event?.ev.name ?? 'sự kiện'} lines={event?.rows ?? []} onChange={setSpend} onSave={saveSpend} onClose={() => setSpend(null)} />; })()}
+    {spend && (() => { const event = events.find(e => e.id === spend.eventId); const old = event?.expenses.find(x => x.id === spend.id)?.data; return <EventSpendPanel form={spend} today={today} event={event?.ev.name ?? 'sự kiện'} lines={event?.rows ?? []} before={old && { itemId: old.eventItemId, amount: old.amount }} onChange={setSpend} onSave={saveSpend} onClose={() => setSpend(null)} onDelete={spend.id ? () => { if (apply([{ id: spend.id!, deleted: true }, ...followExpense(items, spend.id!, null)], 'Đã xoá khoản chi, cả trong Thu chi.', true)) setSpend(null); } : undefined} />; })()}
     {linking && (() => { const event = events.find(e => e.id === linking), rows = recentExpenses(items, today).filter(x => x.data.eventId !== linking).slice(0, 60); return <EventLinkPanel event={event?.ev.name ?? 'sự kiện'} picture={event ? eventLook(event.ev)[0] : 'due'} rows={rows} onClose={() => setLinking(null)} onSpend={() => { setLinking(null); newSpend(linking, event?.rows[0]?.id); }}
       onSave={ids => { if (apply(rows.filter(x => ids.includes(x.id)).map(x => linkExpense(x.id, x.day, x.data, linking)), `Đã gắn ${ids.length} khoản vào ${event?.ev.name ?? 'sự kiện'}.`, true)) setLinking(null); }} />; })()}
   </>;
@@ -199,19 +201,19 @@ export function EventBudgetWorkspace({ notify, hidden, eye, tips, onOpenPacking 
       {open.rows.length > 0 && <ul className="wq-limits">{open.rows.map(r => <GoalRow key={r.id} picture={linePictureOf(r.item.name, look[0])} tone={look[1]} title={r.item.name} value={<Sum>{amount(r.spent)}</Sum>} bad={r.over} level={r.item.planned ? r.spent / r.item.planned : 0} detail={r.over ? <span data-late="">Vượt {brief(r.spent - r.item.planned)}</span> : r.item.planned ? `trên ${amount(r.item.planned)}` : 'Chạm để đặt mức'} onOpen={() => setLine({ eventId: open.id, id: r.id, name: r.item.name, planned: r.item.planned ? String(r.item.planned) : '', sort: r.item.sort, error: '' })} now={{ Icon: Plus, text: 'Chi', label: `Ghi khoản chi cho ${r.item.name}`, soft: true, onClick: () => newSpend(open.id, r.id) }} />)}</ul>}
       {!open.rows.length && <p className="wq-note">Chia thành vài mục như quà, đi lại, ăn uống để thấy tiền đi đâu.</p>}
       {open.loose > 0 && <p className="wq-note">Còn {amount(open.loose)} chưa xếp vào mục nào.</p>}</section>
-    {ev.trip && <TripCards ev={ev} planned={open.planned} today={today} amount={amount} brief={brief} onOpenPacking={onOpenPacking} onTasks={next => quiet([eventChange(open.id, next)])} onAdjust={sign => setSaving({ eventId: open.id, sign, error: '' })} onSetTarget={() => edit(open.id, ev, open.planned || undefined)} />}
+    {ev.trip && <TripCards ev={ev} planned={open.planned} today={today} amount={amount} brief={brief} onOpenPacking={onOpenPacking} onTasks={(next, text) => text ? apply([eventChange(open.id, next)], text, true) : quiet([eventChange(open.id, next)])} onAdjust={sign => setSaving({ eventId: open.id, sign, error: '' })} onSetTarget={() => edit(open.id, ev, open.planned || undefined)} />}
     {open.expenses.length > 0 && <section className="wh-card" aria-labelledby="wq-linked"><div className="wh-head"><h3 className="wh-title" id="wq-linked">Khoản chi đã gắn<small>{open.expenses.length} khoản</small></h3></div>
-      <Agenda label="Khoản chi của sự kiện" today={today} withMonth days={shown.map(g => ({ day: g.day, rows: g.rows.map((x): AgendaRow => ({ id: x.id, picture: linePicture({ title: x.data.note, income: false, category: x.data.category }), tone: CATEGORY_TONES[x.data.category as Expense['category']] as PageTone, title: upperFirst(x.data.note || x.data.category), detail: open.rows.find(r => r.id === x.data.eventItemId)?.item.name ?? 'Chưa xếp mục', value: <Sum>{amount(x.data.amount)}</Sum>, act: { Icon: Unlink, label: `Gỡ ${x.data.note || x.data.category} khỏi sự kiện`, onClick: () => apply([linkExpense(x.id, x.day, x.data, null)], 'Đã gỡ khỏi sự kiện. Khoản chi vẫn trong Thu chi.', true) } })) }))} />
+      <Agenda label="Khoản chi của sự kiện" today={today} withMonth days={shown.map(g => ({ day: g.day, rows: g.rows.map((x): AgendaRow => ({ id: x.id, picture: linePicture({ title: x.data.note, income: false, category: x.data.category }), tone: CATEGORY_TONES[x.data.category as Expense['category']] as PageTone, title: upperFirst(x.data.note || x.data.category), detail: open.rows.find(r => r.id === x.data.eventItemId)?.item.name ?? 'Chưa xếp mục', value: <Sum>{amount(x.data.amount)}</Sum>, onOpen: () => setSpend({ id: x.id, eventId: open.id, itemId: open.rows.some(r => r.id === x.data.eventItemId) ? x.data.eventItemId! : '', amount: String(x.data.amount), day: x.day, category: x.data.category, note: x.data.note, error: '' }), act: { Icon: Unlink, label: `Gỡ ${x.data.note || x.data.category} khỏi sự kiện`, onClick: () => apply([linkExpense(x.id, x.day, x.data, null)], 'Đã gỡ khỏi sự kiện. Khoản chi vẫn trong Thu chi.', true) } })) }))} />
       {more > 0 && <button type="button" className="wq-more" onClick={() => setAll(true)}>Xem cả {open.expenses.length} khoản</button>}</section>}
     {tips}<Sync space={space} notify={notify} />{forms}
   </WalletPage>;
 }
 
 /** Riêng cho chuyến đi: tiền để dành trước ngày đi, việc cần xong trước khi đi, và lối sang Soạn đồ. */
-function TripCards({ ev, planned, today, amount, brief, onAdjust, onSetTarget, onTasks, onOpenPacking }: { ev: EventBudget; planned: number; today: string; amount: (n: number) => string; brief: (n: number) => string; onAdjust: (sign: 1 | -1) => void; onSetTarget: () => void; onTasks: (next: EventBudget) => boolean; onOpenPacking?: () => void }) {
+function TripCards({ ev, planned, today, amount, brief, onAdjust, onSetTarget, onTasks, onOpenPacking }: { ev: EventBudget; planned: number; today: string; amount: (n: number) => string; brief: (n: number) => string; onAdjust: (sign: 1 | -1) => void; onSetTarget: () => void; /** `text`: việc khó làm lại bằng tay (xoá, thêm một loạt) thì báo kèm nút Hoàn tác. */ onTasks: (next: EventBudget, text?: string) => boolean; onOpenPacking?: () => void }) {
   const s = tripSavings(ev, today), nights = tripNights(ev), t = ev.trip!, [draft, setDraft] = useState(''), [error, setError] = useState(''), tasks = tripTasks(ev), ideas = missingTripIdeas(ev), progress = tripTaskProgress(ev), weeks = s?.daysTo ? Math.max(1, Math.ceil(s.daysTo / 7)) : null;
   const where = [t.destination, ev.eventDate && t.endDate && `từ ${dayMonth(ev.eventDate)} đến ${dayMonth(t.endDate)}`].filter(Boolean).join(', ');
-  const add = (titles: readonly string[]) => { const r = addTripTasks(ev, titles); if (!r.added) { setError(r.full ? `Tối đa ${TRIP_TASK_LIMIT} việc cho một chuyến.` : 'Việc này đã có trong danh sách.'); return; } setError(r.full ? `Đã thêm ${r.added} việc; danh sách đã đủ ${TRIP_TASK_LIMIT} việc.` : ''); if (onTasks(r.ev)) setDraft(''); };
+  const add = (titles: readonly string[]) => { const r = addTripTasks(ev, titles); if (!r.added) { setError(r.full ? `Tối đa ${TRIP_TASK_LIMIT} việc cho một chuyến.` : 'Việc này đã có trong danh sách.'); return; } setError(r.full ? `Đã thêm ${r.added} việc; danh sách đã đủ ${TRIP_TASK_LIMIT} việc.` : ''); if (onTasks(r.ev, r.added > 1 ? `Đã thêm ${r.added} việc.` : undefined)) setDraft(''); };
   return <>
     <section className="wh-card" aria-labelledby="wq-tripsave"><div className="wh-head"><h3 className="wh-title" id="wq-tripsave">Để dành cho chuyến đi</h3>{nights !== null && <span className="wq-side">{nights + 1} ngày {nights} đêm</span>}</div>
       {where && <p className="wq-spot"><MapPin size={16} strokeWidth={2.3} aria-hidden="true" /><span>{upperFirst(where)}</span></p>}
@@ -220,7 +222,7 @@ function TripCards({ ev, planned, today, amount, brief, onAdjust, onSetTarget, o
         <div className="wq-do"><button type="button" data-main="" onClick={() => onAdjust(1)}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Để dành thêm</button>{s.saved > 0 && <button type="button" onClick={() => onAdjust(-1)}>Rút ra</button>}</div></>
         : <><p className="wq-note">Đặt mục tiêu riêng{t.destination ? ` cho ${t.destination}` : ''}{planned ? `, gợi ý bằng số dự kiến ${brief(planned)}` : ''} để biết mỗi tuần cần bỏ ra bao nhiêu.</p><div className="wq-do"><button type="button" onClick={onSetTarget}>Đặt mục tiêu</button></div></>}</section>
     <section className="wh-card" aria-labelledby="wq-triptasks"><div className="wh-head"><h3 className="wh-title" id="wq-triptasks">Việc trước chuyến đi</h3>{progress.total > 0 && <span className="wq-side">{progress.done} trên {progress.total}</span>}</div>
-      {tasks.length > 0 && <Ticks label="Việc trước chuyến đi" items={tasks.map((t, i) => [String(i), t.title] as const)} done={tasks.flatMap((t, i) => t.done ? [String(i)] : [])} onToggle={key => onTasks(toggleTripTask(ev, Number(key)))} onRemove={key => onTasks(removeTripTask(ev, Number(key)))} />}
+      {tasks.length > 0 && <Ticks label="Việc trước chuyến đi" items={tasks.map((t, i) => [String(i), t.title] as const)} done={tasks.flatMap((t, i) => t.done ? [String(i)] : [])} onToggle={key => onTasks(toggleTripTask(ev, Number(key)))} onRemove={key => onTasks(removeTripTask(ev, Number(key)), `Đã xoá việc ${tasks[Number(key)]!.title}.`)} />}
       <form className="wq-type" onSubmit={e => { e.preventDefault(); add([draft]); }}><input value={draft} maxLength={80} enterKeyHint="done" autoComplete="off" placeholder="gửi chìa khóa cho bạn" aria-label="Việc cần làm trước chuyến đi" onChange={e => { setDraft(e.target.value); setError(''); }} /><button type="submit" disabled={!draft.trim()} aria-label="Thêm việc"><Plus size={20} strokeWidth={2.6} aria-hidden="true" /></button></form>
       {ideas.length > 0 && <div className="wq-picks" role="group" aria-label="Việc hay quên">{ideas.slice(0, 5).map(x => <button type="button" key={x} onClick={() => add([x])}><Plus size={14} strokeWidth={2.8} aria-hidden="true" />{x}</button>)}{ideas.length > 1 && <button type="button" onClick={() => add(ideas)}>Thêm cả {ideas.length} việc</button>}</div>}
       {error && <p className="wq-note" data-bad="" role="alert"><span>{error}</span></p>}</section>

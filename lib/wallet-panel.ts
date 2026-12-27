@@ -18,10 +18,19 @@ export function typedAmount(raw: string, digits = 10): string {
   return /^\d*$/.test(bare) ? bare.replace(/^0+(?=\d)/, '').slice(0, digits) : raw.slice(0, 16);
 }
 
+/** Có đúng một ký tự vừa thêm hoặc vừa xoá so với số đang hiện: người dùng đang gõ, không phải dán cả đoạn. */
+function oneKey(shown: string, raw: string): boolean {
+  const [long, short] = raw.length > shown.length ? [raw, shown] : [shown, raw];
+  if (long.length - short.length !== 1) return false;
+  let at = 0; while (at < short.length && long[at] === short[at]) at++;
+  return long.slice(at + 1) === short.slice(at);
+}
 /** Sửa giữa số đang có dấu chấm: trả về chữ số mới và số chữ số đứng sau con trỏ, để đặt lại con trỏ đúng chỗ sau khi chấm lại.
-    Xoá trúng dấu chấm thì xoá luôn chữ số đứng trước nó, nếu không người dùng bấm xoá mà không thấy gì đổi. */
+    Xoá trúng dấu chấm thì xoá luôn chữ số đứng trước nó, nếu không người dùng bấm xoá mà không thấy gì đổi.
+    Dán cả đoạn (“Số dư: 1,250,000.00 VND”, “1250000.00”) thì đọc ngay thành số, phần xu bỏ đi, không để thành số lớn gấp trăm lần. */
 export function editAmount(before: string, raw: string, caret: number, digits = 10): { value: string; after: number } {
-  const after = raw.slice(caret).replace(/\D/g, '').length;
+  const after = raw.slice(caret).replace(/\D/g, '').length, shown = /^\d*$/.test(before) ? groupDigits(before) : before;
+  if (raw.trim().length > 1 && !oneKey(shown, raw) && !/^[\s\d]*(?:\.\d{3})*[\s₫đĐ]*$/.test(raw)) { const sum = amountOf(raw); if (sum !== null && (sum >= 1000 || /\p{L}/u.test(raw))) return { value: String(sum).slice(0, Math.max(digits, 12)), after: 0 }; }
   let value = typedAmount(raw, digits);
   // Chỉ mất đúng một dấu chấm và còn chữ số sau con trỏ mới là xoá trúng dấu chấm; dán lại cùng số ấy không có dấu chấm thì giữ nguyên.
   if (/^\d+$/.test(before) && value === before && after > 0 && raw.length === groupDigits(before).length - 1) {

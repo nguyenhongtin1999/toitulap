@@ -23,7 +23,7 @@ type Consent=Record<LifeGroup,boolean>&{version:1;updatedAt:number};
 const initial=():LifeValues=>({packing:emptyPacking(),writing:emptyWriting(),home:emptyHome(),guides:emptyReading(),shopping:emptyShopping(),finance:emptyFinance(),diary:emptyDiary(),pantry:emptyPantry(),moving:emptyMoving(),papers:emptyPapers() as LifeValues['papers'],clothing:emptyClothing() as LifeValues['clothing'],pets:emptyPets()});
 const initialConsent=():Consent=>({version:1,updatedAt:0,packing:false,writing:false,home:false,guides:false,shopping:false,finance:false,diary:false,pantry:false,moving:false,papers:false,clothing:false,pets:false});
 type Conflicts=Partial<LifeValues>;
-type Context={recovery:Partial<Record<LifeGroup,unknown>>;conflicts:Conflicts;resolve:(group:LifeGroup,local:boolean)=>void;reload:(group:LifeGroup)=>LifeValues|null;values:LifeValues;ready:boolean;localError:string;activityError:string;consent:Consent;set:<G extends LifeGroup>(group:G,value:LifeValues[G],options?:{track?:boolean;base?:LifeValues[G]})=>boolean;sync:(group:LifeGroup,on:boolean)=>void};
+type Context={recovery:Partial<Record<LifeGroup,unknown>>;conflicts:Conflicts;resolve:(group:LifeGroup,local:boolean)=>void;reload:(group:LifeGroup)=>LifeValues|null;values:LifeValues;ready:boolean;localError:string;activityError:string;consent:Consent;/** `value` là bản mới, hoặc hàm nhận bản đang lưu lúc này rồi trả về bản mới (trả về null thì thôi, không lưu). */set:<G extends LifeGroup>(group:G,value:LifeValues[G]|((now:LifeValues[G])=>LifeValues[G]|null),options?:{track?:boolean;base?:LifeValues[G]})=>boolean;sync:(group:LifeGroup,on:boolean)=>void};
 const LifeContext=createContext<Context|null>(null);
 export function useLife(){const c=useContext(LifeContext);if(!c)throw new Error('LifeWorkspace missing');return c;}
 export function LifeWorkspaceProvider({children}:{children:ReactNode}){
@@ -66,10 +66,11 @@ export function LifeWorkspaceProvider({children}:{children:ReactNode}){
    baseline.current={...baseline.current,[group]:loaded.stored};current.current=next;setValues(next);setLocalError('');return next;
   }catch(error){setLocalError(error instanceof Error?error.message:'Chưa đọc được bản công cụ. Nội dung đang nhập vẫn được giữ.');return null;}
  };
- const set=<G extends LifeGroup>(group:G,incoming:LifeValues[G],options?:{track?:boolean;base?:LifeValues[G]})=>{
+ const set=<G extends LifeGroup>(group:G,given:LifeValues[G]|((now:LifeValues[G])=>LifeValues[G]|null),options?:{track?:boolean;base?:LifeValues[G]})=>{
   if(!ready||loadedOwner.current!==owner){setLocalError('Đang mở dữ liệu của bạn. Thử lưu lại khi bản đã mở.');return false;}
   if(blocked.current[group]){setLocalError('Hãy chọn bản trên thiết bị hoặc bản tài khoản trước khi sửa.');return false;}
   if(Object.hasOwn(recoveryRef.current,group)){setLocalError('Bản dữ liệu gốc chưa đọc được. Tải bản gốc trong Lưu trữ và sao lưu để kiểm tra; chưa ghi đè thành bản rỗng.');return false;}
+  const made=typeof given==='function'?given(current.current[group]):given;if(!made)return false;let incoming:LifeValues[G]=made;
   if(options?.base&&JSON.stringify(current.current[group])!==JSON.stringify(options.base)){setLocalError('Công cụ đã đổi sau khi mở bản xem trước. Nội dung đang nhập được giữ; xem lại bản mới trước khi lưu.');return false;}
   if(group==='clothing'){
    if(current.current.clothing.version===2&&(incoming as {version:number}).version!==2){setLocalError('Tủ đang dùng dữ liệu mới. Tải lại trước khi sửa.');return false;}

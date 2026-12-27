@@ -1,7 +1,7 @@
 'use client';
 // Ví · Bảng tấm vé của Sổ chi tiêu, khoản tự ghi định kỳ, đường băng và thưởng Tết (mẫu 266, 267, 269). Bảng chỉ gom phần người dùng nhập; kiểm tra và lưu vẫn ở nơi mở bảng.
 import { useMemo, useState } from 'react';
-import { ArrowDownLeft, CalendarDays, CalendarRange, ChartNoAxesColumn, CirclePause, FileText, Flag, Gift, HandCoins, Layers, PiggyBank, Plane, Repeat, Scissors, ShieldCheck, Sparkles, Tag, Target, TrendingDown, Wallet } from 'lucide-react';
+import { ArrowDownLeft, CalendarDays, CalendarRange, ChartNoAxesColumn, ChevronRight, CirclePause, FileText, Flag, Gift, HandCoins, Layers, PiggyBank, Plane, Repeat, Scissors, ShieldCheck, Sparkles, Tag, Target, TrendingDown, Wallet } from 'lucide-react';
 import { TicketChips } from './wallet-ticket';
 import { TicketFound, TicketGoal, TicketNote, TicketSums } from './wallet-ticket-parts';
 import { CATEGORY_CHOICES, TicketForm, categoryField, dayField, figureOf, ideas, noteField } from './wallet-ticket-form';
@@ -98,20 +98,20 @@ export function LimitPanel({ category, value, month, spent, limitOf, onPick, onC
     notes={['Chỉ để tự theo dõi, không chặn khoản nào.']} checks={[{ bad: !limit, text: 'Nhập hạn mức, ví dụ 3.000.000.', at: 'amount' }]}
     save="Lưu hạn mức" onSave={() => onSave(limit)} remove={onRemove && { ask: `Chạm vào đây để bỏ hạn mức ${category}.`, run: onRemove }} />;
 }
-/** Mẫu chi lặp lại (mẫu 269): tạo một lần, sau chỉ chạm là ghi xong. */
-export type TemplateForm = { name: string; amount: string; category: Category; error: string };
+/** Mẫu chi lặp lại (mẫu 269): tạo một lần, sau chỉ chạm là ghi xong. `id` có khi đang sửa mẫu đã lưu. */
+export type TemplateForm = { id?: string | null; name: string; amount: string; category: Category; error: string };
 const TEMPLATE_IDEAS = ideas([['Gửi xe', 'scooter'], ['Cà phê', 'meal'], ['Ăn sáng', 'meal'], ['Cơm trưa', 'meal'], ['Đổ xăng', 'fuel'], ['Vé xe buýt', 'bus'], ['Đi chợ', 'market']]);
 const TEMPLATE_CATEGORY: Record<string, Category> = { 'Gửi xe': 'Đi lại', 'Cà phê': 'Ăn uống', 'Ăn sáng': 'Ăn uống', 'Cơm trưa': 'Ăn uống', 'Đổ xăng': 'Đi lại', 'Vé xe buýt': 'Đi lại', 'Đi chợ': 'Ăn uống' };
-export function TemplatePanel({ form, templates, onChange, onSave, onRemove, onClose }: { form: TemplateForm; templates: readonly { id: string; template: ExpenseTemplate }[]; onChange: (form: TemplateForm) => void; onSave: () => void; onRemove: (id: string, name: string) => void; onClose: () => void }) {
-  const patch = (next: Partial<TemplateForm>) => onChange({ ...form, error: '', ...next }), name = form.name.trim();
-  return <TicketForm title="Mẫu chi lặp lại" tag="Mẫu chi" Icon={Repeat} tone="yellow" picture={linePicture({ title: form.name, income: false, category: form.category })} onClose={onClose} error={form.error}
+export function TemplatePanel({ form, templates, onChange, onSave, onRemove, onClose }: { form: TemplateForm; templates: readonly { id: string; template: ExpenseTemplate }[]; onChange: (form: TemplateForm) => void; onSave: () => void; onRemove: (id: string) => void; onClose: () => void }) {
+  const patch = (next: Partial<TemplateForm>) => onChange({ ...form, error: '', ...next }), name = form.name.trim(), { id } = form, others = templates.filter(t => t.id !== id);
+  return <TicketForm view={id ?? 'new'} title={id ? 'Sửa mẫu chi' : 'Mẫu chi lặp lại'} tag={id ? 'Sửa mẫu chi' : 'Mẫu chi'} Icon={Repeat} tone="yellow" picture={linePicture({ title: form.name, income: false, category: form.category })} onClose={onClose} error={form.error}
     lead={name || 'Khoản nào hay lặp lại?'} amount={{ label: 'Số tiền mỗi lần', value: form.amount, steps: [5_000, 10_000, 50_000, 100_000], onChange: amount => patch({ amount }) }} sub="Lần sau chạm là ghi xong"
     rows={[
       { kind: 'text', name: 'name', tone: 'yellow', Icon: Tag, label: 'Tên mẫu', value: form.name, max: 60, placeholder: 'gửi xe, cà phê sáng…', ideas: TEMPLATE_IDEAS, onChange: next => patch({ name: next, ...(TEMPLATE_CATEGORY[next] ? { category: TEMPLATE_CATEGORY[next] } : {}) }) },
       { ...categoryField(form.category, category => patch({ category })), fold: true } as ReturnType<typeof categoryField>,
-      templates.length > 0 && { kind: 'page', name: 'all', tone: 'violet', Icon: Layers, label: 'Mẫu đang có', value: `${templates.length} mẫu`, body: <TicketFound label="Mẫu đang có" items={templates.map(({ id, template: t }) => ({ key: id, picture: linePicture({ title: t.name, income: false, category: t.category }), title: t.name, detail: t.category, value: vnd(t.amount), acts: [{ label: 'Xoá', aria: `Xoá mẫu ${t.name}`, onClick: () => onRemove(id, t.name) }] }))} /> },
+      others.length > 0 && { kind: 'page', name: 'all', tone: 'violet', Icon: Layers, label: id ? 'Mẫu khác' : 'Mẫu đang có', value: `${others.length} mẫu`, body: <TicketFound label="Mẫu đang có, chạm để sửa" end={<ChevronRight size={17} aria-hidden="true" />} items={others.map(({ id: key, template: t }) => ({ key, picture: linePicture({ title: t.name, income: false, category: t.category }), title: t.name, detail: t.category, value: vnd(t.amount), onClick: () => onChange({ id: key, name: t.name, amount: String(t.amount), category: t.category, error: '' }) }))} /> },
     ]}
-    checks={[{ bad: !name, text: 'Đặt tên mẫu trước khi lưu.', at: 'name' }, { bad: !amountOf(form.amount), text: 'Nhập số tiền mỗi lần.', at: 'amount' }]} save="Lưu mẫu" onSave={onSave} />;
+    checks={[{ bad: !name, text: 'Đặt tên mẫu trước khi lưu.', at: 'name' }, { bad: !amountOf(form.amount), text: 'Nhập số tiền mỗi lần.', at: 'amount' }]} save={id ? 'Lưu thay đổi' : 'Lưu mẫu'} onSave={onSave} remove={!!id && { ask: 'Chạm vào đây để xoá mẫu này.', run: () => onRemove(id) }} />;
 }
 
 /* ---- Thưởng Tết */

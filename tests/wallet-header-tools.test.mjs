@@ -79,5 +79,5 @@ test('số dư nhập tối đa 200 triệu đồng',()=>{
  assert.match(lines,/if \(onSave\(\{ \.\.\.draft, balance: settled \}\)\) onClose\(\);/);
  // Chín chữ số là đủ cho 200.000.000; gõ quá thì chữ dưới số tiền đổi màu, bấm Lưu thì báo và đưa về đúng ô, không lưu.
  assert.match(lines,/\{ bad: over, text: `Nhập được tới \$\{money\(BALANCE_MAX_VND\)\}\.`, at: 'amount' \}/);
- assert.match(form,/const wrong = checks\?\.find\(\(c\): c is TicketCheck => !!c && c\.bad\);\s*if \(wrong\) \{[^\n]*return; \}/);
+ assert.match(form,/const wrong = checks\?\.find\(\(c\): c is TicketCheck => !!c && c\.bad\)[^\n]*;\s*if \(wrong\) \{[^\n]*return; \}/);
 });

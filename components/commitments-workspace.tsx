@@ -10,12 +10,12 @@ import { useLifeSpace } from './use-life-space';
 import { useMoneyChanges } from './use-money-changes';
 import { useMonthSpent } from './use-money-book';
 import { CATEGORY_TONES } from './wallet-home-cards';
-import { Agenda, HeroStats, HeroTag, Meter, PageHero, PageTabs, RowInside, Sum, WalletPage, WayRow, sized, type AgendaRow, type PageTone } from './wallet-page-kit';
+import { Agenda, HeroStats, HeroTag, Meter, PageHero, PageTabs, RowInside, Sum, WalletPage, WayRow, sized, type AgendaRow, type Notify, type PageTone } from './wallet-page-kit';
 import { GoalRow, HeroSplit, IconTabs, IdeaTiles, MonthPins, type Idea, type Pin } from './wallet-page-parts';
 import { ArticleTicket, SyncTicket } from './wallet-shared-panels';
 import type { Expense, LifeChange, LifeItem } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
-import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, debtOrder, debtViews, dueInMonth, dueSoon, installmentChange, monthlyCommitments, newBill, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type Debt, type DebtView, type DueState, type InstallmentView, type SubView, type Subscription } from '../lib/commitments';
+import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, debtOrder, debtViews, dueInMonth, dueSoon, editBillPayment, installmentChange, monthlyCommitments, newBill, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type Debt, type DebtView, type DueState, type InstallmentView, type SubView, type Subscription } from '../lib/commitments';
 import { processRecurring } from '../lib/cash-plan';
 import { dayKey } from '../lib/habits';
 import { cardChange, cardLabel, cardTotals, cardViews, payCard, type CardView } from '../lib/money-plans';
@@ -32,7 +32,6 @@ import type { WalletTool } from '../content/wallet-guides';
 
 const KIT_DUE_INFO = Object.fromEntries(Object.entries(KIT_ITEMS).map(([k, v]) => [k, { name: v.name, recommended: v.recommended }]));
 
-type Notify = (message: string) => void;
 /** Phần chung mà trang Ví đưa cho mọi trang con. */
 export type PageProps = { notify: Notify; /** Đang ẩn số tiền ở trang Ví. */ hidden: boolean; /** Nút ẩn, hiện số tiền trên thẻ đầu trang. */ eye: ReactNode; tips?: ReactNode; /** Mở một trang khác của Ví. */ onOpen: (tool: WalletTool) => void };
 type Apply = (changes: LifeChange[], message: string, undoable?: boolean) => boolean;
@@ -65,7 +64,7 @@ export function RecurringWorkspace({ notify, hidden, eye, tips }: PageProps) {
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), month = Number(today.slice(5, 7));
   const pending = processRecurring(money.items, today).pending.length, trials = m.subs.filter(v => v.sub.status === 'trial'), late = (due: DueState | null) => !!due && due.daysLeft < 0;
   const newBillForm = (name = '', category: Expense['category'] = 'Hóa đơn') => setBill({ id: null, name, amount: '', dueDay: 5, category, note: '', payeeName: '', payeeBank: '', payeeAccount: '', payeeContent: '', settled: true, error: '' }), newSub = (name = '') => setSub({ id: null, name, kind: 'service', amount: '', cycle: 'monthly', nextRenewal: '', category: 'Giải trí', note: '', status: 'active', trialEnd: '', registrar: '', autoRenew: false, error: '' });
-  const newInst = (name = '') => setInst({ id: null, name, platform: 'spaylater', total: '', perPeriod: '', periods: '6', dueDay: 10, startDate: today, fee: '', paidPeriods: '0', category: 'Mua sắm', note: '', error: '' }), editInst = (v: InstallmentView) => setInst({ id: v.id, ...v.inst, total: String(v.inst.total), perPeriod: String(v.inst.perPeriod), periods: String(v.inst.periods), fee: v.inst.fee === null ? '' : String(v.inst.fee), paidPeriods: String(v.inst.paidPeriods), error: '' });
+  const newInst = (name = '') => setInst({ id: null, name, platform: 'spaylater', total: '', perPeriod: '', periods: '6', dueDay: 10, startDate: today, fee: '', paidPeriods: '0', category: 'Mua sắm', note: '', error: '' }), editInst = (v: InstallmentView) => setInst({ id: v.id, ...v.inst, total: String(v.inst.total), /* Gốc chia đều thì để trống, đổi tổng tiền hay số kỳ là tự tính lại. */ perPeriod: v.inst.perPeriod === Math.ceil(v.inst.total / v.inst.periods) ? '' : String(v.inst.perPeriod), periods: String(v.inst.periods), fee: v.inst.fee === null ? '' : String(v.inst.fee), paidPeriods: String(v.inst.paidPeriods), error: '' });
 
   const saveBill = () => {
     if (!bill) return;
@@ -96,10 +95,11 @@ export function RecurringWorkspace({ notify, hidden, eye, tips }: PageProps) {
 
   /* ---- Hóa đơn: cả tháng trên một trục, khoản chưa trả xếp theo ngày hạn */
   const openBills = m.bills.filter(v => !v.payment), paidBills = m.bills.filter(v => v.payment), waiting = dues.filter(d => d.state !== 'done'), lateAll = waiting.filter(d => d.state === 'late').length, next = waiting[0], editBill = (v: BillView) => setBill({ id: v.id, ...v.bill, amount: String(v.bill.amount), settled: true, error: '' });
-  const billRow = (v: BillView): AgendaRow => ({ id: v.id, picture: linePicture({ title: v.bill.name, income: false, category: v.bill.category, kind: 'bill' }), tone: toneOf(v.bill.category), title: upperFirst(v.bill.name), value: <Sum>{amount(v.payment?.amount ?? v.bill.amount)}</Sum>, onOpen: () => editBill(v),
+  const billRow = (v: BillView): AgendaRow => ({ id: v.id, picture: linePicture({ title: v.bill.name, income: false, category: v.bill.category, kind: 'bill' }), tone: toneOf(v.bill.category), title: upperFirst(v.bill.name), value: <Sum>{amount(v.payment?.amount ?? v.bill.amount)}</Sum>, onOpen: () => v.payment ? setPaying(v) : editBill(v),
     detail: v.payment ? `Đã trả ${dayMonth(v.paidDay!)}` : <DueText due={v.due} />, act: v.payment ? { Icon: Undo2, label: `Bỏ đánh dấu đã trả ${v.bill.name}`, onClick: () => apply(unpayBill(v), `Đã bỏ đánh dấu ${v.bill.name}.`, true) } : undefined,
     now: v.payment ? undefined : { text: 'Đã trả', label: `Đã trả ${v.bill.name}`, soft: v.due.daysLeft > 0, onClick: () => setPaying(v) } });
-  const pick = (key: string) => { const d = dues.find(x => x.key === key)!, view = m.bills.find(v => v.id === key); if (view) { if (view.payment) editBill(view); else setPaying(view); } else setTab(d.kind as RecurringTab); };
+  const paidEntry = (v: BillView) => { const item = v.payment?.expenseId ? money.items.find(i => i.id === v.payment!.expenseId) : undefined; return item ? { ...(item.data as unknown as Expense), day: item.day! } : null; };
+  const pick = (key: string) => { const d = dues.find(x => x.key === key)!, view = m.bills.find(v => v.id === key); if (view) setPaying(view); else setTab(d.kind as RecurringTab); };
   const pins: Pin[] = dues.map(d => ({ key: d.key, date: Number(d.day.slice(8)), title: d.title, state: d.state, picture: d.kind === 'card' ? 'card' : linePicture({ title: d.title, income: false, category: d.category, kind: d.kind === 'inst' ? 'installment' : d.kind }) })), days = daysOf(today.slice(0, 7)), date = Number(today.slice(8));
 
   /* ---- Đăng ký, trả góp */
@@ -134,7 +134,7 @@ export function RecurringWorkspace({ notify, hidden, eye, tips }: PageProps) {
       </PageHero>
       {done}
       {trials.length > 0 && <section className="wh-card" aria-labelledby="wq-trials"><div className="wh-head"><h3 className="wh-title" id="wq-trials">Đang dùng thử</h3></div>
-        <ul className="wq-asks">{trials.map(v => <li key={v.id}><div className="wq-row"><RowInside {...subRow(v)} detail={<><span data-late={v.due!.daysLeft <= 3 ? '' : undefined}>Tính phí từ {dayMonth(v.sub.trialEnd!)}</span></>} /></div><div className="wq-do"><button type="button" onClick={() => apply([subChange(v.id, { ...v.sub, status: 'cancelled' })], `Đã ghi huỷ ${v.sub.name}.`, true)}>Đã huỷ</button><button type="button" onClick={() => apply([subChange(v.id, { ...v.sub, status: 'active', nextRenewal: v.sub.trialEnd!, trialEnd: null })], `${v.sub.name} sẽ tính phí từ ${dayMonth(v.sub.trialEnd!)}.`, true)}>Giữ lại, trả phí</button></div></li>)}</ul>
+        <ul className="wq-asks">{trials.map(v => <li key={v.id}><button type="button" className="wq-row" aria-label={`Sửa ${v.sub.name}`} onClick={subRow(v).onOpen}><RowInside {...subRow(v)} detail={<><span data-late={v.due!.daysLeft <= 3 ? '' : undefined}>Tính phí từ {dayMonth(v.sub.trialEnd!)}</span></>} /></button><div className="wq-do"><button type="button" onClick={() => apply([subChange(v.id, { ...v.sub, status: 'cancelled' })], `Đã ghi huỷ ${v.sub.name}.`, true)}>Đã huỷ</button><button type="button" onClick={() => apply([subChange(v.id, { ...v.sub, status: 'active', nextRenewal: v.sub.trialEnd!, trialEnd: null })], `${v.sub.name} sẽ tính phí từ ${dayMonth(v.sub.trialEnd!)}.`, true)}>Giữ lại, trả phí</button></div></li>)}</ul>
         <p className="wq-note">Nhớ huỷ trong app gốc trước, rồi mới bấm Đã huỷ ở đây.</p></section>}
       <section className="wh-card" aria-labelledby="wq-subs"><div className="wh-head"><h3 className="wh-title" id="wq-subs">Ngày gia hạn</h3>{plus('Thêm', () => newSub())}</div>
         <Agenda label="Các đăng ký" today={today} withMonth days={using.length ? byDay(using, v => v.due!.date, today, subRow) : [{ day: today, rows: [], ask: <span>Chưa có dịch vụ nào đang trả tiền</span> }]} />
@@ -162,7 +162,8 @@ export function RecurringWorkspace({ notify, hidden, eye, tips }: PageProps) {
     {tips}
     <LifeSyncCard Panel={SyncTicket} space={money} what="hóa đơn và các khoản định kỳ" stored="Thu chi, hạn mức, mẫu chi, hóa đơn, đăng ký, trả góp, nợ và hũ tiết kiệm" notify={notify} />
 
-    {paying && <BillPayPanel view={paying} today={today} spent={spent} onCopy={(text, what) => copy(text, what, notify)} onClose={() => setPaying(null)} onSave={(sum, category) => { if (apply(payBill({ ...paying, bill: { ...paying.bill, category } }, today, sum), `Đã ghi ${paying.bill.name}: ${vnd(sum)}.`, true)) setPaying(null); }} />}
+    {paying && <BillPayPanel key={paying.id} view={paying} entry={paidEntry(paying)} today={today} spent={spent} onCopy={(text, what) => copy(text, what, notify)} onClose={() => setPaying(null)} onEditBill={() => { setPaying(null); editBill(paying); }} onUnpay={() => { if (apply(unpayBill(paying), `Đã xoá lần trả ${paying.bill.name}.`, true)) setPaying(null); }}
+      onSave={(sum, category, day) => { if (apply(paying.payment ? editBillPayment(money.items, paying, day, sum, category) : payBill({ ...paying, bill: { ...paying.bill, category } }, day, sum), paying.payment ? `Đã sửa lần trả ${paying.bill.name}.` : `Đã ghi ${paying.bill.name}: ${vnd(sum)}.`, true)) setPaying(null); }} />}
     {bill && <BillPanel form={bill} today={today} onChange={setBill} onSave={saveBill} onClose={() => setBill(null)} onDelete={bill.id ? () => { if (apply([{ id: bill.id!, deleted: true }], `Đã xoá ${bill.name}. Các khoản đã ghi vẫn còn trong Thu chi.`)) setBill(null); } : undefined} />}
     {sub && <SubPanel form={sub} today={today} onChange={setSub} onSave={saveSub} onRenew={sub.id && sub.status === 'active' ? renewNow : undefined} onClose={() => setSub(null)} onDelete={sub.id ? () => { if (apply([{ id: sub.id!, deleted: true }], `Đã xoá ${sub.name}.`)) setSub(null); } : undefined} />}
     {inst && <InstallmentPanel form={inst} today={today} onChange={setInst} onSave={saveInst} onClose={() => setInst(null)} onDelete={inst.id ? () => { if (apply([{ id: inst.id!, deleted: true }], `Đã xoá ${inst.name}. Các kỳ đã ghi vẫn còn trong Thu chi.`)) setInst(null); } : undefined} />}

@@ -7,8 +7,9 @@ import { parseHTML } from 'linkedom';
 import { act, createElement, useState } from 'react';
 
 const { window, document } = parseHTML('<html><body><div class="iphone-shell"></div></body></html>');
-class InputElement {}
-Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement, HTMLInputElement: InputElement, IS_REACT_ACT_ENVIRONMENT: true, getComputedStyle: () => ({ paddingTop: '0px', paddingBottom: '0px', zoom: '1' }), requestAnimationFrame: run => (run(), 0), cancelAnimationFrame() {} });
+// Trong linkedom mọi ô nhập cùng một lớp chung, nên nhận ra theo tên thẻ.
+const kindOf = name => class { static [Symbol.hasInstance](el) { return el?.localName === name; } };
+Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement, Element: window.Element, HTMLInputElement: kindOf('input'), HTMLTextAreaElement: kindOf('textarea'), IS_REACT_ACT_ENVIRONMENT: true, getComputedStyle: () => ({ paddingTop: '0px', paddingBottom: '0px', zoom: '1' }), requestAnimationFrame: run => (run(), 0), cancelAnimationFrame() {} });
 let active = null; const hold = element => { active = element; };
 Object.assign(window.HTMLElement.prototype, { getBoundingClientRect: () => ({ width: 100, height: 100, top: 0, bottom: 100, left: 0, right: 100 }), getClientRects: () => [{}], scrollTo() {}, focus() { hold(this); }, blur() { hold(null); } });
 Object.defineProperty(document, 'activeElement', { get: () => active, configurable: true }); window.scrollTo = () => {};
@@ -86,4 +87,24 @@ test('xoá luôn hỏi lại một lần; lỗi do nơi lưu trả về hiện t
   function Sheet() { const [error, setError] = useState(''); state = setError; return createElement(TicketForm, { ...BASE, big: 'Tiền nhà', error, remove: { ask: 'Chạm vào đây để xoá hóa đơn này.', run: () => { gone++; } } }); }
   const close = await show(Sheet), trash = button('Xoá hóa đơn này'); await press(trash); assert.equal(gone, 0); assert.match(said(), /Chạm vào đây để xoá hóa đơn này\./); await press(one('.wt-say')); assert.equal(gone, 1);
   await act(async () => state('Hũ chỉ còn 2.500.000 ₫.')); assert.match(said(), /Hũ chỉ còn/); await press(one('.wt-say')); assert.equal(said(), ''); await close();
+});
+
+test('đang gõ dở mà lỡ chạm ra ngoài thì hỏi một câu; nút X đóng ngay; chưa gõ gì hoặc đã trả về như cũ thì không hỏi', async () => {
+  let closed = 0;
+  const sheet = more => () => { const [name, setName] = useState('Tiền mạng'); return createElement(TicketForm, { ...BASE, onClose: () => { closed++; }, save: 'Lưu', onSave() {}, rows: [{ kind: 'text', name: 'name', tone: 'yellow', Icon, label: 'Tên', value: name, placeholder: 'tên', onChange: setName }], ...more }); };
+  const outside = () => press(document.querySelector('.life-editor-backdrop')), type = async text => { const field = one('input'); await act(async () => { field.dispatchEvent(new window.Event('focusin', { bubbles: true })); field.value = text; field.dispatchEvent(new window.Event('input', { bubbles: true })); }); };
+  let close = await show(sheet()); await outside(); assert.equal(closed, 1, 'chưa gõ gì thì đóng luôn'); await close();
+  close = await show(sheet()); await type('Tiền mạng nhà'); await outside(); assert.equal(closed, 1); assert.match(one('.wt-leave').textContent, /Bỏ phần vừa nhập\?/); await press(button('Nhập tiếp')); assert.equal(one('.wt-leave'), undefined); await outside(); await press(one('.wt-leave button')); assert.equal(closed, 2);
+  await press(button('Đóng')); assert.equal(closed, 3, 'nút X là chủ ý đóng, không hỏi'); await close();
+  close = await show(sheet()); await type('Tiền'); await type('Tiền mạng'); await outside(); assert.equal(closed, 4, 'gõ rồi trả về như cũ thì coi như chưa gõ'); await close();
+  close = await show(sheet({ save: undefined, onSave: undefined })); await type('x'); await outside(); assert.equal(closed, 5, 'bảng chỉ để xem thì không hỏi'); await close();
+});
+
+test('số tiền quá lớn hoặc không đọc được: mọi bảng đều báo ngay tại chỗ và đưa về đúng ô, kể cả ô nằm trong trang chi tiết', async () => {
+  let saved = 0;
+  const sheet = (sum, fee, digits) => () => createElement(TicketForm, { ...BASE, lead: 'Tiền nhà', amount: { label: 'Số tiền', value: sum, digits, onChange() {} }, save: 'Lưu', onSave: () => { saved++; }, rows: [{ kind: 'page', name: 'more', tone: 'violet', Icon, label: 'Thêm', rows: [{ kind: 'money', name: 'fee', tone: 'mint', Icon, label: 'Phí', value: fee, onChange() {} }] }] });
+  let close = await show(sheet('9999999999', '0')); await press(one('.wt-save')); assert.match(said(), /lớn nhất ghi được là 2 tỷ/); await press(one('.wt-say')); assert.equal(active?.getAttribute('aria-label'), 'Số tiền'); await close();
+  close = await show(sheet('500000', '9999999999')); await press(one('.wt-save')); assert.match(said(), /2 tỷ/); await press(one('.wt-say')); assert.equal(active?.getAttribute('aria-label'), 'Phí'); await close();
+  close = await show(sheet('abc', '')); await press(one('.wt-save')); assert.match(said(), /Chưa đọc được số tiền/); await close(); assert.equal(saved, 0);
+  close = await show(sheet('9999999999', '', 11)); await press(one('.wt-save')); assert.equal(saved, 1, 'ô mười một chữ số có nơi lưu riêng'); await close(); close = await show(sheet('0', '')); await press(one('.wt-save')); assert.equal(saved, 2, 'số 0 vẫn là số'); await close();
 });

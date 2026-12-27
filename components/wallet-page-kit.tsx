@@ -3,7 +3,7 @@
 // các thẻ trắng bên dưới, rồi phần mẹo. Cùng khung, cùng bảng màu với các thẻ ở trang chính (app/wallet-home-cards.css); phần riêng ở app/wallet-pages.css.
 // Màu của thẻ đậm theo loại việc, giống các bảng tấm vé: xanh lam là tiền ra, vàng là đặt trước và cùng chia, xanh lá là để dành, tím nhạt là đọc lại.
 // Chỉ trình bày số liệu nơi gọi đưa vào, không tự tính và không lưu gì.
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, Plus, Undo2, type LucideIcon } from 'lucide-react';
 import { Pic } from './wallet-home-cards';
 import { useAmountField, useDigitsText } from './wallet-amount';
@@ -100,7 +100,7 @@ export const Slots = ({ label, items, hidden }: { label: string; items: readonly
 
 /** Nút đánh dấu xong nằm dưới số tiền của hàng; `soft` là khoản chưa tới ngày, làm sớm vẫn được. */
 export type NowAction = { text: string; label: string; soft?: boolean; /** Dấu đứng trước chữ, mặc định là dấu tích. */ Icon?: LucideIcon; onClick: () => void };
-export const NowButton = ({ text, label, soft, Icon = Check, onClick }: NowAction) => <button type="button" className="wq-now" data-soft={soft || undefined} aria-label={label} onClick={onClick}><Icon size={14} strokeWidth={3.2} aria-hidden="true" />{text}</button>;
+export const NowButton = ({ text, label, soft, Icon = Check, onClick }: NowAction) => <button type="button" className="wq-now" data-soft={soft || undefined} data-once="" aria-label={label} onClick={onClick}><Icon size={14} strokeWidth={3.2} aria-hidden="true" />{text}</button>;
 
 /* ---- Danh sách khoản theo ngày */
 export type AgendaRow = { id: string; picture?: PictureId; /** Biểu tượng thay cho hình khi khoản không có hình riêng. */ Icon?: LucideIcon; tone: PageTone; title: string; detail?: ReactNode; value: ReactNode; income?: boolean; soft?: boolean; onOpen?: () => void; label?: string; /** Nút nhỏ ở cuối hàng. */ act?: { Icon: LucideIcon; label: string; onClick: () => void }; /** Khoản đã tới ngày: nút dưới số tiền để đánh dấu xong ngay tại hàng. */ now?: NowAction };
@@ -114,10 +114,21 @@ export const Agenda = ({ label, today, withMonth, days }: { label: string; today
 </li>)}</ol>;
 
 /* ---- Lời báo, lối đi và mẹo */
-/** Vừa ghi, vừa xoá xong: nói đã làm gì và cho hoàn tác ngay tại chỗ. */
-export const DoneLine = ({ text, bad, onUndo }: { text: string; bad?: boolean; onUndo?: () => void }) => <p className="wq-done" role="status" data-bad={bad || undefined}><span>{text}</span>{onUndo && <button type="button" onClick={onUndo}><Undo2 size={16} strokeWidth={2.5} aria-hidden="true" />Hoàn tác</button>}</p>;
+/** Thông báo chung của app; có `undo` thì kèm nút Hoàn tác. */
+export type Notify = (message: string, undo?: () => void) => void;
+/** Vừa ghi, vừa xoá xong: nói đã làm gì và cho hoàn tác ngay tại chỗ. Dòng này nằm ở đầu trang hay đầu thẻ, nên khi người dùng vừa bấm ở phía dưới thì không thấy:
+    lúc ấy `notify` báo bằng thông báo nổi, cũng có nút Hoàn tác. Nơi gọi đổi `key` cho mỗi lần làm để lời báo giống nhau vẫn được báo lại. */
+export function DoneLine({ text, bad, onUndo, notify }: { text: string; bad?: boolean; onUndo?: () => void; notify?: Notify }) {
+  const line = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const at = line.current?.getBoundingClientRect(), view = line.current?.closest('.mini-app-scroll')?.getBoundingClientRect();
+    if (at && view && (at.top < view.top + 12 || at.bottom > view.bottom - 92)) notify?.(text, onUndo); else notify?.('');   // Dòng này đã thấy rõ thì cất thông báo của việc trước, để không có hai nút Hoàn tác cho hai việc.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ xét một lần khi dòng vừa hiện, cuộn đi chỗ khác sau đó thì không báo lại
+  }, []);
+  return <p className="wq-done" role="status" data-bad={bad || undefined} ref={line}><span>{text}</span>{onUndo && <button type="button" onClick={onUndo}><Undo2 size={16} strokeWidth={2.5} aria-hidden="true" />Hoàn tác</button>}</p>;
+}
 /** Một hàng dẫn tới việc khác: hình, tên việc, lời ngắn, dấu mũi tên. */
-export const WayRow = ({ picture, tone, title, text, end, plain, onClick }: { picture: PictureId; tone: PageTone; title: string; text: ReactNode; end?: ReactNode; /** Nền trắng, chỉ ô hình có màu: dành cho phần đọc thêm, không tranh chỗ với việc cần làm. */ plain?: boolean; onClick: () => void }) => <button type="button" className="wq-way" data-tone={tone} data-plain={plain || undefined} onClick={onClick}><span className="wh-frame"><Pic id={picture} later /></span><span className="wq-name">{title}<small>{text}</small></span>{end ?? <ChevronRight size={19} aria-hidden="true" />}</button>;
+export const WayRow = ({ picture, tone, title, text, end, plain, onClick }: { picture: PictureId; tone: PageTone; title: string; text: ReactNode; end?: ReactNode; /** Nền trắng, chỉ ô hình có màu: dành cho phần đọc thêm, không tranh chỗ với việc cần làm. */ plain?: boolean; onClick: () => void }) => <button type="button" className="wq-way" data-tone={tone} data-plain={plain || undefined} data-once="" onClick={onClick}><span className="wh-frame"><Pic id={picture} later /></span><span className="wq-name">{title}<small>{text}</small></span>{end ?? <ChevronRight size={19} aria-hidden="true" />}</button>;
 /** Hình và màu của từng bài mẹo. Bài chưa có trong bảng thì dùng hình cuốn sách. */
 const TIP_LOOKS: Partial<Record<string, readonly [PictureId, PageTone]>> = {
   'ledger-quick': ['notes', 'sky'], 'ledger-limit': ['goals', 'yellow'], 'ledger-repeat': ['scooter', 'mint'], 'bill-even': ['bill', 'yellow'], 'bill-items': ['meal', 'mint'], 'bill-paid': ['wallet', 'sky'],

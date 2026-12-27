@@ -1,7 +1,7 @@
 // Giai đoạn 10.2 · Chia tiền nhóm: nhóm ở ghép, đi chơi, liên hoan… lưu lại các khoản chi chung, ai đã
 // trả, ai còn nợ ai, và cách trả ít lần nhất để cả nhóm cân bằng. Ported from the package's
 // splitBalances / splitSuggestedTransfers (greedy, bỏ qua lệch dưới 500 đ).
-import { SPLIT_KINDS, type LifeChange, type LifeItem, type SplitExpense, type SplitGroup, type SplitSettle } from './life-spaces.ts';
+import { SPLIT_KINDS, type Expense, type LifeChange, type LifeItem, type SplitExpense, type SplitGroup, type SplitSettle } from './life-spaces.ts';
 import { expenseChange } from './ledger.ts';
 
 type Row<T> = { id: string; day: string | null; data: T };
@@ -64,7 +64,21 @@ export function parseMembers(text: string, me: string) {
   for (const raw of [me, ...text.split(/[\n,;]/)]) { const n = raw.trim().slice(0, 30); if (n && !seen.has(key(n))) { seen.add(key(n)); list.push(n); } }
   return list;
 }
-// Đổi tên/bớt thành viên chỉ được khi người đó không còn trong khoản chi hay lần trả nào.
+/** Ai được đổi tên khi sửa danh sách: tên cũ đứng ở đâu thì tên mới ở đúng chỗ ấy (thêm người vào cuối không ảnh hưởng). Trả về tên cũ (chữ thường) và tên mới. */
+export function renamedMembers(view: GroupView, members: readonly string[]): Map<string, string> {
+  const { me } = view.group, old = [me, ...view.group.members.filter(m => key(m) !== key(me))], had = new Set(old.map(key)), now = new Map(members.map(m => [key(m), m])), map = new Map<string, string>();
+  old.forEach((name, i) => { const same = now.get(key(name)), next = members[i]; if (same !== undefined) { if (same !== name) map.set(key(name), same); } else if (next && !had.has(key(next))) map.set(key(name), next); });
+  return map;
+}
+/** Lưu nhóm; ai đổi tên thì mọi khoản chi chung và lần trả đã ghi mang tên mới theo. */
+export function saveGroup(view: GroupView | null, group: SplitGroup): LifeChange[] {
+  const change = groupChange(view?.id ?? null, group), map = view ? renamedMembers(view, group.members) : new Map<string, string>(), to = (name: string) => map.get(key(name)) ?? name;
+  if (!view || !map.size) return [change];
+  return [change,
+    ...view.expenses.filter(e => [e.data.payer, ...e.data.participants].some(n => to(n) !== n)).map(e => ({ id: e.id, kind: 'sexp', day: e.day, data: { ...e.data, payer: to(e.data.payer), participants: e.data.participants.map(to) } })),
+    ...view.settles.filter(s => to(s.data.from) !== s.data.from || to(s.data.to) !== s.data.to).map(s => ({ id: s.id, kind: 'ssettle', day: s.day, data: { ...s.data, from: to(s.data.from), to: to(s.data.to) } }))];
+}
+// Bớt thành viên chỉ được khi người đó không còn trong khoản chi hay lần trả nào; đổi tên thì được.
 export function membersInUse(view: GroupView) {
   const used = new Set<string>();
   for (const e of view.expenses) { used.add(key(e.data.payer)); e.data.participants.forEach(p => used.add(key(p))); }
@@ -73,7 +87,7 @@ export function membersInUse(view: GroupView) {
 }
 export function canSaveMembers(view: GroupView | null, members: readonly string[]) {
   if (!view) return null;
-  const now = new Set(members.map(key)), missing = [...membersInUse(view)].filter(k => !now.has(k));
+  const now = new Set(members.map(key)), renamed = renamedMembers(view, members), missing = [...membersInUse(view)].filter(k => !now.has(k) && !renamed.has(k));
   return missing.length ? `Không bớt được ${view.balances.find(b => key(b.name) === missing[0])?.name ?? missing[0]} vì người này còn trong khoản chi hoặc lần trả.` : null;
 }
 // Thêm một khoản chi chung. Tuỳ chọn: ghi phần của chính mình vào Sổ chi tiêu (phần mình chịu, không
@@ -82,11 +96,20 @@ export function addGroupExpense(view: GroupView, day: string, input: { title: st
   const mine = shares(input.amount, input.participants).find(([p]) => key(p) === key(view.group.me))?.[1] ?? 0;
   const expenseId = input.logMine && mine > 0 ? rid('x') : null;
   const changes: LifeChange[] = [{ id: rid('kx'), kind: 'sexp', day, data: { groupId: view.id, title: input.title.trim().slice(0, 80), amount: input.amount, payer: input.payer, participants: input.participants, expenseId } }];
-  if (expenseId) changes.push(expenseChange(expenseId, day, { amount: mine, category: input.category ?? 'Ăn uống', note: `${input.title.trim()} · phần của mình (${view.group.name})`.slice(0, 200), method: null, emotion: null }));
+  if (expenseId) changes.push(expenseChange(expenseId, day, { amount: mine, category: input.category ?? 'Ăn uống', note: myNote(input.title, view), method: null, emotion: null }));
   return changes;
 }
+const myNote = (title: string, view: GroupView) => `${title.trim()} · phần của mình (${view.group.name})`.slice(0, 200);
+/** Sửa một khoản chi chung đã ghi. Phần của mình đang nằm trong Thu chi thì đổi theo (giữ ghi chú và cách trả nếu người dùng đã tự sửa ở đó); tắt “Ghi phần mình” thì khoản ấy được bỏ khỏi sổ. */
+export function editGroupExpense(items: readonly LifeItem[], view: GroupView, row: Row<SplitExpense>, day: string, input: Parameters<typeof addGroupExpense>[2]): LifeChange[] {
+  const mine = shares(input.amount, input.participants).find(([p]) => key(p) === key(view.group.me))?.[1] ?? 0;
+  const old = row.data.expenseId ? items.find(i => i.id === row.data.expenseId && i.kind === 'expense') : undefined, was = old?.data as unknown as Expense | undefined, expenseId = input.logMine && mine > 0 ? old?.id ?? rid('x') : null;
+  return [{ id: row.id, kind: 'sexp', day, data: { groupId: view.id, title: input.title.trim().slice(0, 80), amount: input.amount, payer: input.payer, participants: input.participants, expenseId } },
+    ...(expenseId ? [expenseChange(expenseId, day, { method: null, emotion: null, ...was, amount: mine, category: input.category ?? was?.category ?? 'Ăn uống', note: !was || was.note === myNote(row.data.title, view) ? myNote(input.title, view) : was.note })] : old ? [{ id: old.id, deleted: true as const }] : [])];
+}
 export const removeGroupExpense = (row: Row<SplitExpense>): LifeChange[] => [{ id: row.id, deleted: true }, ...(row.data.expenseId ? [{ id: row.data.expenseId, deleted: true as const }] : [])];
-export const settleChange = (groupId: string, day: string, from: string, to: string, amount: number): LifeChange => ({ id: rid('ks'), kind: 'ssettle', day, data: { groupId, from, to, amount } });
+/** Một lần trả; có `id` là sửa lại lần đã ghi. */
+export const settleChange = (groupId: string, day: string, from: string, to: string, amount: number, id: string | null = null): LifeChange => ({ id: id ?? rid('ks'), kind: 'ssettle', day, data: { groupId, from, to, amount } });
 /** Tin nhắn gửi cả nhóm: đã chi chung bao nhiêu, ai chuyển cho ai. */
 export function groupMessage(view: GroupView, money: (n: number) => string): string {
   const called = (name: string) => key(name) === key(view.group.me) && key(name) === 'mình' ? 'mình' : name, up = (text: string) => text.charAt(0).toLocaleUpperCase('vi') + text.slice(1);

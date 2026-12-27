@@ -3,7 +3,7 @@
 // tiết kiệm cho chuyến đi. Ported from the package's investment, FI, compound, IncomeTaxBlock,
 // TaxSettlementBlock, getTetBonus and TetHubCard features, with the tax rules updated to 2026.
 import { BONUS_KEYS, type BonusApplied, type Debt, type EventBudget, type Expense, type GiftPlan, type Income, type LifeChange, type LifeItem, type SavingsJar, type TetBonus, type TripInfo, type YearChecklist } from './life-spaces.ts';
-import { addDebtPayment, debtViews, jarChange } from './commitments.ts';
+import { addDebtPayment, debtChange, debtViews, jarChange } from './commitments.ts';
 import { shiftMonth, stripVi } from './ledger.ts';
 import { lunarToSolar, lunarYearName } from './lunar.ts';
 import { investViews, netWorth } from './money-more.ts';
@@ -214,7 +214,7 @@ export function receiveBonus(lunarYear: number, plan: TetBonus, amount: number, 
 }
 // Bỏ chốt chỉ được khi chưa áp dụng phần nào, để số trong hũ và khoản nợ không lệch với kế hoạch.
 export function unreceiveBonus(lunarYear: number, plan: TetBonus): LifeChange | string {
-  if (Object.keys(plan.applied).length) return 'Đã áp dụng một phần thưởng nên không bỏ chốt được.';
+  if (Object.keys(plan.applied).length) return 'Có phần thưởng đã làm xong. Chạm dấu tích để bỏ từng phần trước, rồi mới bỏ chốt.';
   return bonusChange(lunarYear, { ...plan, received: null, receivedOn: null });
 }
 // Áp dụng một phần: tiết kiệm cộng vào hũ đã chọn; trả nợ ghi một lần trả (không quá số còn nợ);
@@ -241,6 +241,19 @@ export function applyBonusPart(items: readonly LifeItem[], today: string, lunarY
   }
   changes.push(bonusChange(lunarYear, { ...view.plan, applied: { ...view.plan.applied, [key]: applied } }));
   return { ok: true, changes, amount: applied.amount };
+}
+/** Bỏ dấu một phần đã làm (chọn nhầm hũ, nhầm khoản nợ): số ấy được lấy lại khỏi hũ hoặc khỏi các lần trả nợ rồi phần thưởng mở lại. Hũ, khoản nợ đã xoá hay đổi tên thì chỉ bỏ dấu. */
+export function unapplyBonusPart(items: readonly LifeItem[], today: string, lunarYear: number, key: typeof BONUS_KEYS[number]): { changes: LifeChange[]; from: string | null } {
+  const { plan } = bonusView(items, today, lunarYear), part = plan.applied[key], changes: LifeChange[] = [], applied = { ...plan.applied }; delete applied[key];
+  let from: string | null = null;
+  if (part && key === 'savings') {
+    const jar = of<SavingsJar>(items, 'jar').find(j => j.data.name === part.target);
+    if (jar) { changes.push(jarChange(jar.id, { ...jar.data, saved: Math.max(0, jar.data.saved - part.amount) })); from = `hũ ${jar.data.name}`; }
+  } else if (part && key === 'debt') {
+    const debt = of<Debt>(items, 'debt').find(d => d.data.title === part.target), at = debt ? debt.data.payments.findIndex(p => p.day === part.day && p.amount === part.amount) : -1;
+    if (debt && at >= 0) { changes.push(debtChange(debt.id, { ...debt.data, payments: debt.data.payments.filter((_, i) => i !== at) })); from = `khoản nợ ${debt.data.title}`; }
+  }
+  return { changes: [...changes, bonusChange(lunarYear, { ...plan, applied })], from };
 }
 
 // ---------- Tiết kiệm cho chuyến đi ----------

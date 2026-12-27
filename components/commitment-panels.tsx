@@ -38,21 +38,25 @@ const half = (sum: number) => sum >= 2000 ? [{ label: 'Một nửa', sum: Math.c
 const last = (payment?: { amount: number } | null, most = Infinity) => payment && payment.amount <= most ? [{ label: 'Như lần trước', sum: payment.amount }] : [];
 
 /* ---- Hóa đơn hằng tháng */
-/** Đã trả một hóa đơn (mẫu 267): người nhận có sẵn để chép sang app ngân hàng, thấy tháng này sẽ chi bao nhiêu trước khi ghi. */
-export function BillPayPanel({ view, today, spent, onCopy, onSave, onClose }: { view: BillView; today: string; /** Đã chi trong tháng này, chưa tính lần trả đang ghi. */ spent: number; onCopy: (text: string, what: string) => void; onSave: (amount: number, category: Category) => void; onClose: () => void }) {
-  const { bill, due } = view, [value, setValue] = useState(String(bill.amount)), [category, setCategory] = useState(bill.category), [copied, setCopied] = useState('');
+/** Đã trả một hóa đơn (mẫu 267): người nhận có sẵn để chép sang app ngân hàng, thấy tháng này sẽ chi bao nhiêu trước khi ghi. Tháng này đã ghi trả rồi thì bảng để sửa lại lần trả ấy. */
+export function BillPayPanel({ view, today, spent, entry, onCopy, onSave, onEditBill, onUnpay, onClose }: { view: BillView; today: string; /** Đã chi trong tháng này, chưa tính lần trả đang ghi. */ spent: number; /** Khoản chi đã ghi kèm lần trả đang sửa; null khi tháng này chỉ đánh dấu đã trả. */ entry: { amount: number; category: Category; day: string } | null; onCopy: (text: string, what: string) => void; onSave: (amount: number, category: Category, day: string) => void; onEditBill: () => void; onUnpay: () => void; onClose: () => void }) {
+  const { bill, due, payment, paidDay } = view, again = !!payment, [value, setValue] = useState(String(payment?.amount ?? bill.amount)), [category, setCategory] = useState(entry?.category ?? bill.category), [day, setDay] = useState(paidDay ?? today), [copied, setCopied] = useState(''), logged = !again || !!entry, now = day.slice(0, 7) === today.slice(0, 7), before = spent - (entry && entry.day.slice(0, 7) === today.slice(0, 7) ? entry.amount : 0);
   const amount = amountOf(value) ?? 0, gap = amount - bill.amount, month = Number(today.slice(5, 7)), take = (text: string, what: string) => () => { onCopy(text, what); setCopied(what); };
   const next = dueInMonth(bill.dueDay, monthEnd(due.date, 1).slice(0, 7));
-  return <TicketForm title={`Đã trả ${bill.name}`} tag="Trả hóa đơn" Icon={ReceiptText} tone="blue" picture={linePicture({ title: bill.name, income: false, category: bill.category, kind: 'bill' })} onClose={onClose}
-    lead={`${bill.name} tháng ${Number(due.date.slice(5, 7))}`} amount={{ label: 'Số tiền thực trả tháng này', value, onChange: setValue }} sub={`Hạn ${dayName(due.date)}, ${dueMark(due.date, today, due.daysLeft).label}`} bad={due.daysLeft < 0}
+  return <TicketForm title={again ? `Sửa lần trả ${bill.name}` : `Đã trả ${bill.name}`} tag="Trả hóa đơn" Icon={ReceiptText} tone="blue" picture={linePicture({ title: bill.name, income: false, category: bill.category, kind: 'bill' })} onClose={onClose}
+    lead={`${bill.name} tháng ${Number(due.date.slice(5, 7))}`} amount={{ label: 'Số tiền thực trả tháng này', value, onChange: setValue }} sub={again ? `Đã trả ${dayName(day)}` : `Hạn ${dayName(due.date)}, ${dueMark(due.date, today, due.daysLeft).label}`} bad={!again && due.daysLeft < 0}
     rows={[
       bill.payeeAccount !== '' && { kind: 'custom', name: 'account', body: <TicketPayee name={bill.payeeName || 'Số tài khoản'} detail={[bill.payeeBank, bill.payeeAccount].filter(Boolean).join(' ')} copied={copied === 'số tài khoản'} onCopy={take(bill.payeeAccount, 'số tài khoản')} /> },
       bill.payeeContent !== '' && { kind: 'custom', name: 'content', body: <TicketPayee name="Nội dung" detail={bill.payeeContent} copied={copied === 'nội dung'} onCopy={take(bill.payeeContent, 'nội dung')} /> },
-      categoryField(category, setCategory, 'Ghi vào sổ, mục'),
+      dayField('Ngày trả', day, next => setDay(next || today), today, { side: 'past', max: today }),
+      logged && categoryField(category, setCategory, 'Ghi vào sổ, mục'),
       amount > 0 && gap !== 0 ? { kind: 'fact', name: 'gap', tone: gap > 0 ? 'late' : 'mint', Icon: gap > 0 ? TrendingUp : TrendingDown, label: `${gap > 0 ? 'Nhiều' : 'Ít'} hơn mọi tháng`, value: vnd(Math.abs(gap)), bad: gap > 0, good: gap < 0 } : { kind: 'fact', name: 'next', tone: 'yellow', Icon: Repeat, label: 'Kỳ tới', value: dayName(next) },
-      { kind: 'fact', name: 'month', tone: 'violet', Icon: TrendingDown, label: `Tháng ${month} sẽ chi`, value: vnd(spent + amount) },
+      logged && now && { kind: 'fact', name: 'month', tone: 'violet', Icon: TrendingDown, label: `Tháng ${month} sẽ chi`, value: vnd(before + amount) },
+      again && { kind: 'link', name: 'bill', tone: 'yellow', Icon: Repeat, label: 'Sửa hóa đơn mỗi tháng', onOpen: onEditBill },
     ]}
-    checks={[{ bad: !amount, text: 'Nhập số tiền đã trả.', at: 'amount' }]} save="Ghi đã trả" onSave={() => onSave(amount, category)} />;
+    notes={[!logged && 'Tháng này chỉ đánh dấu đã trả, không có khoản chi nào trong Thu chi.']}
+    checks={[{ bad: !amount, text: 'Nhập số tiền đã trả.', at: 'amount' }]} save={again ? 'Lưu thay đổi' : 'Ghi đã trả'} onSave={() => onSave(amount, category, day)}
+    remove={again && { ask: 'Chạm vào đây để xoá lần trả này.', run: onUnpay }} />;
 }
 /** Khoản trả đều mỗi tháng (mẫu 269). */
 export function BillPanel({ form, today, onChange, onSave, onDelete, onClose }: Form<BillForm>) {
@@ -136,7 +140,7 @@ export function CardPanel({ form, today, onChange, onSave, onDelete, onClose }: 
       { kind: 'date', name: 'due', tone: 'late', Icon: CalendarDays, label: 'Hạn trả', fold: true, last: 28, value: form.dueDay, onChange: dueDay => patch({ dueDay }) },
       { kind: 'money', name: 'limit', tone: 'yellow', Icon: Target, label: 'Hạn mức', value: form.limit, onChange: next => patch({ limit: next }) },
       noteField(form.note, note => patch({ note }), 'thẻ chính, hoàn tiền siêu thị…'),
-      form.payments.length > 0 && { kind: 'page', name: 'paid', tone: 'mint', Icon: History, label: 'Các lần trả', value: `${form.payments.length} lần`, body: <TicketFound label="Các lần trả" items={form.payments.slice(0, 12).map((p, k) => ({ key: p.day + k, title: longDate(p.day), value: vnd(p.amount) }))} /> },
+      form.payments.length > 0 && { kind: 'page', name: 'paid', tone: 'mint', Icon: History, label: 'Các lần trả', value: `${form.payments.length} lần`, notes: ['Gỡ một lần thì số tiền ấy cộng lại vào dư nợ. Bấm Lưu thẻ mới thay đổi.'], body: <TicketFound label="Các lần trả" items={form.payments.slice(0, 12).map((p, k) => ({ key: p.day + k, title: vnd(p.amount), detail: longDate(p.day), acts: [{ label: 'Gỡ', aria: `Gỡ lần trả ${vnd(p.amount)} ngày ${longDate(p.day)}`, onClick: () => patch({ payments: form.payments.filter((_, i) => i !== k), debt: String((amountOf(form.debt) ?? 0) + p.amount) }) }] }))} /> },
     ]}
     checks={[{ bad: !form.bank.trim(), text: 'Nhập tên ngân hàng.', at: 'bank' }, { bad: !/^\d{4}$/.test(form.last4), text: 'Nhập đúng 4 số cuối của thẻ.', at: 'last4' }, { bad: !limit, text: 'Nhập hạn mức thẻ.', at: 'limit' }, { bad: form.debt.trim() !== '' && amountOf(form.debt) === null, text: 'Chưa đọc được số dư nợ.', at: 'amount' }]}
     save="Lưu thẻ" onSave={onSave} remove={onDelete && { ask: 'Chạm vào đây để xoá thẻ này.', run: onDelete }} />;

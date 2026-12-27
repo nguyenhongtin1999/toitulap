@@ -22,14 +22,14 @@ import { roundMoney } from '../lib/wallet-widget';
 import type { LifeItem } from '../lib/life-spaces';
 import type { PageTone } from './wallet-page-kit';
 
-/** 0,4 · 6,5 · 48: số nhỏ giữ một chữ số lẻ, số lớn thì làm tròn. */
-const times = (n: number) => (n >= 20 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('vi-VN');
+/** 0,4 · 6,5 · 48 · 178 nghìn: số nhỏ giữ một chữ số lẻ, số lớn thì làm tròn, rất lớn (đang gõ dở mức chi, món tiền tỷ) thì viết gọn để không tràn ô. */
+const times = (n: number) => n >= 999_950 ? `${(Math.round(n / 1e5) / 10).toLocaleString('vi-VN')} triệu` : n >= 10_000 ? `${Math.round(n / 1000).toLocaleString('vi-VN')} nghìn` : (n >= 20 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('vi-VN');
 const stamp = () => Date.now();
 type Legacy = { buyName?: string; buyPrice?: string };
 
-export function CompareWorkspace({ finance, hidden, eye, tips, done, legacy, notify, onSave, onOpen }: { finance: Finance; hidden: boolean; eye: ReactNode; tips: ReactNode; done: ReactNode; /** Món ghi ở bản app rất cũ, nếu còn. */ legacy: Legacy; notify: (text: string) => void; onSave: (next: Finance, keep?: boolean) => boolean; onOpen: (tool: string) => void }) {
+export function CompareWorkspace({ finance, hidden, eye, tips, done, legacy, notify, onSave, onOpen }: { finance: Finance; hidden: boolean; eye: ReactNode; tips: ReactNode; done: ReactNode; /** Món ghi ở bản app rất cũ, nếu còn. */ legacy: Legacy; notify: (text: string) => void; /** `text`: báo vừa làm gì, kèm nút Hoàn tác. */ onSave: (next: Finance, text?: string) => boolean; onOpen: (tool: string) => void }) {
   const life = useLife(), book = useMoneyBook(), { apply, done: added } = useMoneyChanges(notify, book), { compare } = finance, title = compare.title.trim(), price = readAmount(compare.price), today = dayKey(new Date()), usual = usualCosts(book.items as readonly LifeItem[], today), [jar, setJar] = useState('');
-  const brief = (n: number) => hidden ? '••••' : roundMoney(n), set = (patch: Partial<Finance['compare']>, keep = false) => onSave({ ...finance, compare: { ...compare, ...patch } }, keep), typedDay = readAmount(compare.dayCost), typedMeal = readAmount(compare.mealCost), day = typedDay ?? usual.day, meal = typedMeal ?? usual.meal;
+  const brief = (n: number) => hidden ? '••••' : roundMoney(n), set = (patch: Partial<Finance['compare']>, text?: string) => onSave({ ...finance, compare: { ...compare, ...patch } }, text), typedDay = readAmount(compare.dayCost), typedMeal = readAmount(compare.mealCost), day = typedDay ?? usual.day, meal = typedMeal ?? usual.meal;
   const per = (unit: number | null) => price !== null && unit ? price / unit : null, days = per(day), blocks = costBlocks(days ?? 0), picture: PictureId = title ? wordPicture(title) ?? 'shopping' : 'shopping';
   const measures: readonly { name: string; unit: string; value: number | null; one: number | null; picture: PictureId; tone: PageTone }[] = [{ name: 'Ngày chi tiêu', unit: 'ngày', value: days, one: day, picture: 'week', tone: 'sky' }, { name: 'Bữa ăn', unit: 'bữa', value: per(meal), one: meal, picture: 'meal', tone: 'peach' }, { name: 'Giờ làm', unit: 'giờ', value: per(usual.hour), one: usual.hour, picture: 'work', tone: 'mint' }];
   const plan = budgetCycleSummary(finance), envelope = plan && (plan.envelopes.find(e => e.id === jar) ?? plan.envelopes.find(e => e.key === 'leisure') ?? plan.envelopes[0]), left = envelope && envelope.keep !== null && price !== null ? envelope.keep - price : null;
@@ -43,14 +43,14 @@ export function CompareWorkspace({ finance, hidden, eye, tips, done, legacy, not
       sub={days !== null ? <>Bằng <b>{times(days)} ngày</b> chi tiêu của bạn</> : price === null ? 'Xem nó bằng mấy ngày chi tiêu của bạn' : 'Ghi chi tiêu vài tuần để so được'}>
       <HeroBlocks label={days === null ? 'Chưa đủ số để so' : `Khoảng ${times(blocks.count)} trên ${blocks.total} ô, mỗi ô một ${blocks.unit}`} count={blocks.count} total={blocks.total} />
       <p className="wq-ends"><span>Mỗi ô là một {blocks.unit}</span><span>{day ? `${brief(day)} mỗi ngày` : 'Chưa có mức chi'}</span></p>
-      {(title || compare.price) && <div className="wq-do"><button type="button" onClick={() => { set({ title: '', price: '' }, true); }}><RotateCcw size={17} strokeWidth={2.4} aria-hidden="true" />Xem món khác</button></div>}
+      {(title || compare.price) && <div className="wq-do"><button type="button" onClick={() => { set({ title: '', price: '' }, title ? `Đã xoá ${title}. Nhập món khác nhé.` : 'Đã xoá giá vừa nhập.'); }}><RotateCcw size={17} strokeWidth={2.4} aria-hidden="true" />Xem món khác</button></div>}
     </PageHero>
     {done}{added}
 
     <section className="wh-card" aria-labelledby="wq-item"><div className="wh-head"><h3 className="wh-title" id="wq-item">Món đang cân nhắc</h3></div>
       <label className="wq-find"><input value={compare.title} maxLength={120} enterKeyHint="done" autoComplete="off" placeholder="tai nghe, giày, máy lọc khí…" aria-label="Tên món đang cân nhắc" onChange={e => set({ title: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />{compare.title && <button type="button" aria-label="Xoá tên món" onClick={() => set({ title: '' })}><X size={18} strokeWidth={2.4} aria-hidden="true" /></button>}</label>
-      <ul className="wq-trio">{measures.map(m => <li key={m.name} data-tone={m.tone}><Pic id={m.picture} later /><b>{m.value === null && price !== null ? 'Chưa rõ' : <>{times(m.value ?? 0)}<small>{m.unit}</small></>}</b><span>{m.name}</span></li>)}</ul>
-      {!title && legacy.buyName && <WayRow plain picture="boxes" tone="gray" title={`Lấy lại món cũ: ${legacy.buyName}`} text={`Ghi ở bản trước${readAmount(legacy.buyPrice) ? `, giá ${brief(readAmount(legacy.buyPrice)!)}` : ''}`} onClick={() => set({ title: legacy.buyName!.slice(0, 120), price: readAmount(legacy.buyPrice) === null ? '' : legacy.buyPrice! }, true)} />}</section>
+      <ul className="wq-trio">{measures.map(m => <li key={m.name} data-tone={m.tone}><Pic id={m.picture} later /><b data-size={(m.value ?? 0) >= 10_000 ? 's' : (m.value ?? 0) >= 1000 ? 'm' : undefined}>{m.value === null && price !== null ? 'Chưa rõ' : <>{times(m.value ?? 0)}{(m.value ?? 0) < 10_000 && <small>{m.unit}</small>}</>}</b><span>{m.name}</span></li>)}</ul>
+      {!title && legacy.buyName && <WayRow plain picture="boxes" tone="gray" title={`Lấy lại món cũ: ${legacy.buyName}`} text={`Ghi ở bản trước${readAmount(legacy.buyPrice) ? `, giá ${brief(readAmount(legacy.buyPrice)!)}` : ''}`} onClick={() => set({ title: legacy.buyName!.slice(0, 120), price: readAmount(legacy.buyPrice) === null ? '' : legacy.buyPrice! }, `Đã lấy lại ${legacy.buyName}.`)} />}</section>
 
     <section className="wh-card" aria-labelledby="wq-base"><div className="wh-head"><h3 className="wh-title" id="wq-base">So với mức nào</h3></div>
       <MoneyLine label="Chi một ngày" value={compare.dayCost} hint={usual.day ? brief(usual.day) : 'Nhập mức'} hidden={hidden} onChange={value => set({ dayCost: value })} /><MoneyLine label="Chi một bữa" value={compare.mealCost} hint={usual.meal ? brief(usual.meal) : 'Nhập mức'} hidden={hidden} onChange={value => set({ mealCost: value })} />

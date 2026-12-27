@@ -10,7 +10,8 @@ import { useQuickLog } from './use-quick-log';
 import { useMoneyBook } from './use-money-book';
 import { entryOf, newEntry, type LedgerEntry } from './ledger-entry';
 import { CATEGORY_TONES, Pic } from './wallet-home-cards';
-import { Agenda, DoneLine, HeroStats, HideButton, MonthBars, MonthTag, PageHero, PageTabs, Sum, WalletPage, sized, type AgendaRow, type PageTone } from './wallet-page-kit';
+import { Agenda, DoneLine, HeroStats, HideButton, MonthBars, MonthTag, PageHero, PageTabs, Sum, WalletPage, sized, type AgendaRow, type Notify, type PageTone } from './wallet-page-kit';
+import { inverseOf } from './use-money-changes';
 import { amountOf, budgetChange, expenseChange, METHOD_LABELS, monthOf, monthRows, monthSummary, shiftMonth, templateChange, templatesOf, vnd, type Expense, type Income, type LedgerRow } from '../lib/ledger';
 import { isWalletRecord, walletRecordLine } from '../lib/money-book';
 import { periodCompare } from '../lib/money-insights';
@@ -32,7 +33,7 @@ const placeOf = (row: LedgerRow) => isWalletRecord(row.id) ? `Ghi ở ${(row.dat
 /** Chưa có mẫu, chưa có khoản nào lặp lại: vài việc quen thuộc để chạm thử. Chỉ có tên, số tiền do người dùng nhập. */
 const IDEAS: readonly { title: string; picture: PictureId; category: Expense['category'] }[] = [{ title: 'Cơm trưa', picture: 'meal', category: 'Ăn uống' }, { title: 'Đổ xăng', picture: 'fuel', category: 'Đi lại' }, { title: 'Đi chợ', picture: 'market', category: 'Ăn uống' }];
 
-export function LedgerWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpenRecord, nudge, onNudgeClose, onOpenWish, onOpenTool, tips }: { notify: (message: string) => void; hidden: boolean; onToggleHidden: () => void; onEntry: (entry: LedgerEntry) => void; onOpenRecord: (lineId: string) => void; nudge?: string | null; onNudgeClose?: () => void; onOpenWish?: () => void; onOpenTool?: (tool: string) => void; tips?: ReactNode }) {
+export function LedgerWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpenRecord, nudge, onNudgeClose, onOpenWish, onOpenTool, tips }: { notify: Notify; hidden: boolean; onToggleHidden: () => void; onEntry: (entry: LedgerEntry) => void; onOpenRecord: (lineId: string) => void; nudge?: string | null; onNudgeClose?: () => void; onOpenWish?: () => void; onOpenTool?: (tool: string) => void; tips?: ReactNode }) {
   const money = useMoneyBook(), today = dayKey(new Date()), quick = useQuickLog(today);
   const [month, setMonth] = useState(monthOf(today)), [tab, setTab] = useState<LedgerTab>(() => { const t = opening.tab ?? 'book'; opening.tab = null; return t; });
   const [picked, setPicked] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null), [all, setAll] = useState(false), [allOnce, setAllOnce] = useState(false);
@@ -40,7 +41,11 @@ export function LedgerWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpe
   const summary = useMemo(() => monthSummary(money.items, month, today), [money.items, month, today]), days = useMemo(() => monthRows(money.items, month), [money.items, month]), series = useMemo(() => monthDays(money.items, month), [money.items, month]);
   const templates = useMemo(() => templatesOf(money.items), [money.items]), often = useMemo(() => frequentExpenses(money.own, today, 40), [money.own, today]);
   const current = month === monthOf(today), compare = useMemo(() => current ? periodCompare(money.items, today) : null, [current, money.items, today]);
-  const apply = (changes: Parameters<typeof money.apply>[0], message: string) => { const r = money.apply(changes); notify(r.ok ? message : r.reason); return r.ok; };
+  const apply = (changes: Parameters<typeof money.apply>[0], message: string) => {
+    const inverse = inverseOf(money.own, changes), r = money.apply(changes);
+    if (r.ok) notify(message, () => { const back = money.apply(inverse); notify(back.ok ? 'Đã hoàn tác.' : back.reason); }); else notify(r.reason);
+    return r.ok;
+  };
   const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n);
   const go = (step: 1 | -1) => { setMonth(shiftMonth(month, step)); setPicked(null); setOnly(null); setAll(false); };
   const show = (next: LedgerTab) => { setTab(next); setPicked(null); };
@@ -110,12 +115,12 @@ export function LedgerWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpe
             {sure && <div className="wq-picks" role="group" aria-label="Đổi danh mục">{[...EXPENSE_CATEGORIES].sort((a, b) => Number(b === quick.guess) - Number(a === quick.guess)).map(c => <button type="button" key={c} aria-pressed={sure.category === c} onClick={() => quick.setCategory(c)}>{c}</button>)}</div>}
           </> : <p>{shown.summary}</p>}</div>}
           {!shown && <ul className="wq-once" aria-label="Chạm là ghi ngay cho hôm nay">
-            {once.map(f => <li key={f.key} data-tone={CATEGORY_TONES[f.category]}><button type="button" aria-label={`Ghi ngay ${f.title}, ${vnd(f.amount)}`} onClick={() => tap(f)}><Pic id={linePicture({ title: f.title, income: false, category: f.category })} later /><span><em><span>{upperFirst(f.title)}</span></em><b><Sum>{hidden ? '••••' : f.amount >= 10_000_000 ? compactMoney(f.amount).join('') : vnd(f.amount)}</Sum></b></span></button></li>)}
+            {once.map(f => <li key={f.key} data-tone={CATEGORY_TONES[f.category]}><button type="button" data-once="" aria-label={`Ghi ngay ${f.title}, ${vnd(f.amount)}`} onClick={() => tap(f)}><Pic id={linePicture({ title: f.title, income: false, category: f.category })} later /><span><em><span>{upperFirst(f.title)}</span></em><b><Sum>{hidden ? '••••' : f.amount >= 10_000_000 ? compactMoney(f.amount).join('') : vnd(f.amount)}</Sum></b></span></button></li>)}
             {ideas.map(i => <li key={i.title} data-tone={CATEGORY_TONES[i.category]}><button type="button" aria-label={`Ghi khoản chi ${i.title}`} onClick={() => onEntry({ ...newEntry('expense', today), category: i.category, note: i.title.toLocaleLowerCase('vi') })}><Pic id={i.picture} later /><span><em><span>{i.title}</span></em><b>Nhập tiền</b></span></button></li>)}
             {!even && <li data-tone="gray"><button type="button" onClick={manage}><Plus size={18} strokeWidth={2.6} aria-hidden="true" /><span><em><span>Mẫu riêng</span></em><b>{templates.length ? 'Thêm, sửa' : 'Tạo mẫu'}</b></span></button></li>}
           </ul>}
           {!shown && often.length > 5 && <button type="button" className="wq-more" aria-expanded={allOnce} onClick={() => setAllOnce(!allOnce)}>{allOnce ? 'Thu gọn' : `Xem cả ${often.length} khoản hay ghi`}</button>}
-          {quick.done && <DoneLine text={quick.done.summary} bad={quick.done.error} onUndo={quick.done.undo ? quick.undo : undefined} />}
+          {quick.done && <DoneLine key={quick.done.undo?.changes[0]?.id ?? quick.done.summary} text={quick.done.summary} bad={quick.done.error} notify={notify} onUndo={quick.done.undo ? quick.undo : undefined} />}
           {!shown && !quick.done && once.length > 0 && <p className="wq-note wq-tail"><span>Chạm một ô là ghi ngay cho hôm nay.</span>{even && <button type="button" onClick={manage}>Mẫu riêng</button>}</p>}
         </>}
       </section>
@@ -138,7 +143,7 @@ export function LedgerWorkspace({ notify, hidden, onToggleHidden, onEntry, onOpe
         onSave={limit => { if (apply([budgetChange(category, limit)], `Hạn mức ${category}: ${vnd(limit)}/tháng.`)) setLimitFor(null); }}
         onRemove={row?.limit ? () => { if (apply([budgetChange(category, null)], `Đã bỏ hạn mức ${category}.`)) setLimitFor(null); } : undefined} />; })()}
 
-    {templateForm && <TemplatePanel form={templateForm} templates={templates} onChange={setTemplateForm} onClose={() => setTemplateForm(null)} onRemove={(id, name) => { apply([{ id, deleted: true }], `Đã xoá mẫu “${name}”.`); }}
-      onSave={() => { const sum = amountOf(templateForm.amount), name = templateForm.name.trim(); if (!name || !sum) { setTemplateForm({ ...templateForm, error: 'Nhập tên và số tiền.' }); return; } if (apply([templateChange(null, { name, amount: sum, category: templateForm.category, note: '', uses: 0 })], `Đã thêm mẫu “${name}”.`)) setTemplateForm(null); }} />}
+    {templateForm && <TemplatePanel form={templateForm} templates={templates} onChange={setTemplateForm} onClose={() => setTemplateForm(null)} onRemove={id => { if (apply([{ id, deleted: true }], `Đã xoá mẫu “${templates.find(t => t.id === id)?.template.name ?? ''}”.`)) setTemplateForm(null); }}
+      onSave={() => { const sum = amountOf(templateForm.amount), name = templateForm.name.trim(); if (!name || !sum) { setTemplateForm({ ...templateForm, error: 'Nhập tên và số tiền.' }); return; } const old = templates.find(t => t.id === templateForm.id)?.template; if (apply([templateChange(templateForm.id ?? null, { note: '', uses: 0, ...old, name, amount: sum, category: templateForm.category })], old ? `Đã lưu mẫu “${name}”.` : `Đã thêm mẫu “${name}”.`)) setTemplateForm(null); }} />}
   </WalletPage>;
 }

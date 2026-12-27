@@ -7,6 +7,13 @@
 .wallet-genz.bento .wq .wq-hear { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wallet-genz.bento .wq :is(svg) { display: block; flex: none; }
 
+/* Lời báo của Ví: chữ to bằng chữ trong trang, nút Hoàn tác rõ và nằm trên thanh dưới cùng, để đọc kịp và bấm trúng. */
+.ios-toast[data-wallet] { right: 14px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px); left: 14px; justify-content: flex-start; min-height: 58px; gap: 11px; padding: 8px 8px 8px 16px; border-radius: 20px; font-size: 15px; font-weight: 620; line-height: 1.3; letter-spacing: -.025em; }
+.ios-toast[data-wallet] > * { zoom: var(--ttl-text-zoom, 1); }   /* lời báo nằm ngoài khung cuộn nên tự phóng theo cỡ chữ đã chọn */
+.ios-toast[data-wallet] > svg { flex: none; color: #7FE3AE; }
+.ios-toast[data-wallet] > span { flex: 1; min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; }
+.ios-toast[data-wallet] .ios-toast-action { margin: 0; padding: 0 15px; border-radius: 14px; font-size: 15px; font-weight: 720; letter-spacing: -.025em; }
+
 /* ---- Thanh chọn phần */
 .wallet-genz.bento .wq .wq-tabs { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 50px; padding: 4px; border-radius: var(--bt-pill); background: var(--wh-paper); }
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wq-tabs { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }

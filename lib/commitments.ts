@@ -1,5 +1,5 @@
 // Hóa đơn hằng tháng, đăng ký, trả góp, nợ & cho vay, hũ tiết kiệm: pure views over the money space.
-import type { Bill, BillPayment, CreditCard, Debt, Installment, LifeChange, LifeItem, RecurItem, SavingsJar, Subscription } from './life-spaces.ts';
+import type { Bill, BillPayment, CreditCard, Debt, Expense, Installment, LifeChange, LifeItem, RecurItem, SavingsJar, Subscription } from './life-spaces.ts';
 import { expenseChange } from './ledger.ts';
 
 export type { Bill, BillPayment, Debt, Installment, SavingsJar, Subscription } from './life-spaces.ts';
@@ -44,12 +44,23 @@ export function billViews(items: readonly LifeItem[], today: string, month = mon
     return { id, bill: data, payment: paid?.payment ?? null, paidDay: paid?.day ?? null, due: dueState(dueInMonth(data.dueDay, month), today, !!paid) };
   }).sort(byDue);
 }
-export function payBill(view: BillView, today: string, amount = view.bill.amount): LifeChange[] {
+/** `day`: ngày thật sự trả, có thể trước hôm nay. */
+export function payBill(view: BillView, day: string, amount = view.bill.amount): LifeChange[] {
   const month = view.due.date.slice(0, 7), expenseId = rid('x');
   return [
-    expenseChange(expenseId, today, { amount, category: view.bill.category, note: `${view.bill.name} tháng ${Number(month.slice(5))}`, method: null, emotion: null }),
-    { id: billPayId(view.id, month), kind: 'billpay', day: today, data: { billId: view.id, month, amount, expenseId } },
+    expenseChange(expenseId, day, { amount, category: view.bill.category, note: `${view.bill.name} tháng ${Number(month.slice(5))}`, method: null, emotion: null }),
+    { id: billPayId(view.id, month), kind: 'billpay', day, data: { billId: view.id, month, amount, expenseId } },
   ];
+}
+/** Sửa lần trả đã ghi của tháng này. Khoản chi ghi kèm trong Thu chi đổi theo và giữ nguyên ghi chú, cách trả; tháng chỉ đánh dấu “đã trả” thì vẫn không thêm khoản chi nào. */
+export function editBillPayment(items: readonly LifeItem[], view: BillView, day: string, amount: number, category: Expense['category']): LifeChange[] {
+  if (!view.payment) return [];
+  const { month, expenseId } = view.payment, old = expenseId ? items.find(item => item.id === expenseId) : undefined;
+  return [{ id: billPayId(view.id, month), kind: 'billpay', day, data: { ...view.payment, amount } }, ...(old ? [expenseChange(old.id, day, { ...(old.data as unknown as Expense), amount, category })] : [])];
+}
+/** Khoản chi vừa sửa hoặc xoá ở Thu chi mà do “Đã trả” một hóa đơn ghi ra: lần trả của hóa đơn đổi theo, để hai nơi không nói hai số khác nhau. */
+export function followExpense(items: readonly LifeItem[], expenseId: string, now: { amount: number; day: string } | null): LifeChange[] {
+  return items.filter(item => item.kind === 'billpay' && (item.data as unknown as BillPayment).expenseId === expenseId).map(item => { const pay = item.data as unknown as BillPayment; return { id: item.id, kind: 'billpay', day: now?.day ?? item.day, data: now ? { ...pay, amount: now.amount } : { ...pay, expenseId: null } }; });
 }
 export const unpayBill = (view: BillView): LifeChange[] => view.payment ? [
   { id: billPayId(view.id, view.payment.month), deleted: true },

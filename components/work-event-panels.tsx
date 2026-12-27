@@ -57,6 +57,7 @@ export function PlacePanel({ form, sides, wage, onChange, onSave, onDelete, onCl
       sides.length > 0 && { kind: 'pick', name: 'side', tone: 'sky', Icon: Link2, label: 'Thuộc nguồn thu', items: [{ id: '', label: 'Không gắn' }, ...sides.map(s => ({ id: s.id, label: s.side.name }))], value: form.sideId, onChange: sideId => patch({ sideId }) },
       { kind: 'fact', name: 'four', tone: 'mint', Icon: Clock3, label: 'Một ca 4 giờ được', value: vnd((rate ?? 0) * 4), soft: !rate },
       { kind: 'fact', name: 'eight', tone: 'violet', Icon: Coins, label: 'Một ngày 8 giờ được', value: vnd((rate ?? 0) * 8), soft: !rate },
+      noteField(form.note, note => patch({ note }), 'ngày trả lương, quản lý…'),
       wageRow(wage),
     ]}
     checks={[{ bad: !name, text: 'Đặt tên nơi làm trước khi lưu.', at: 'name' }, { bad: !rate, text: 'Nhập lương mỗi giờ.', at: 'amount' }]}
@@ -73,6 +74,7 @@ export function SidePanel({ form, totals, onChange, onSave, onDelete, onClose }:
       { kind: 'text', name: 'name', tone: 'yellow', Icon: Tag, label: 'Tên', value: form.name, max: 60, placeholder: 'bán hàng online, dạy kèm…', onChange: next => patch({ name: next }) },
       !!totals && { kind: 'fact', name: 'month', tone: 'sky', Icon: CalendarDays, label: 'Tháng này đã thu', value: vnd(totals.month) },
       !!totals && { kind: 'fact', name: 'year', tone: 'violet', Icon: Wallet, label: 'Năm nay đã thu', value: vnd(totals.year) },
+      noteField(form.note, note => patch({ note }), 'shop trên Facebook, bạn giới thiệu…'),
     ]}
     checks={[{ bad: !name, text: 'Đặt tên cho nguồn thu.', at: 'name' }]} save="Lưu nguồn thu" onSave={onSave} remove={onDelete && { ask: 'Chạm vào đây để xoá nguồn thu này.', run: onDelete }} />;
 }
@@ -106,6 +108,7 @@ export function EventPanel({ form, today, saved, onChange, onSave, onDelete, onC
     trip && { kind: 'text', name: 'place', tone: 'sky', Icon: MapPin, label: 'Điểm đến', value: form.destination, max: 80, placeholder: 'Đà Lạt', onChange: destination => patch({ destination }) },
     !form.id && { kind: 'page', name: 'lines', tone: 'mint', Icon: Layers, label: 'Hạng mục chi', value: lines.length ? `${lines.length} mục` : undefined,
       body: <div className="wt-lines"><TicketMany label="Hạng mục chi" value={lines} onToggle={toggle} items={[...LINE_IDEAS, ...own.map(line => ({ id: line, label: line, picture: wordPicture(line) ?? 'bill' }))]} /><TicketAddLine label="Mục khác" placeholder="tự đặt tên…" onAdd={line => { if (!lines.includes(line) && lines.length < 20) patch({ lines: [...lines, line].join('\n') }); }} /></div> },
+    noteField(form.note, note => patch({ note }), trip ? 'đi cùng ai, giờ xe chạy…' : 'mặc gì, mang gì…'),
     !!form.id && { kind: 'switch', name: 'closed', tone: 'mint', Icon: CheckCheck, label: trip ? 'Chuyến đi đã xong' : 'Sự kiện đã xong', hint: 'giữ lại để xem, không nhắc nữa', checked: form.closed, onChange: closed => patch({ closed }) },
   ];
   const checks = [{ bad: !name, text: trip ? 'Đặt tên cho chuyến đi.' : 'Đặt tên cho sự kiện.', at: 'name' }, { bad: trip && form.target.trim() !== '' && !target, text: 'Chưa đọc được số tiền để dành.', at: 'amount' }, { bad: trip && !!form.endDate && !!form.date && form.endDate < form.date, text: 'Ngày về phải sau ngày đi.', at: 'end' }];
@@ -142,19 +145,20 @@ export function EventLinePanel({ form, event, spent, others, onChange, onSave, o
     checks={[{ bad: !name, text: 'Đặt tên hạng mục trước khi lưu.', at: 'name' }, { bad: form.planned.trim() !== '' && amountOf(form.planned) === null, text: 'Chưa đọc được số dự kiến.', at: 'amount' }]}
     save="Lưu hạng mục" onSave={onSave} remove={onDelete && { ask: 'Chạm vào đây để xoá hạng mục này.', run: onDelete }} />;
 }
-export type SpendForm = { eventId: string; itemId: string; amount: string; day: string; category: Expense['category']; note: string; error: string };
+export type SpendForm = { /** Có khi đang sửa khoản đã gắn. */ id: string | null; eventId: string; itemId: string; amount: string; day: string; category: Expense['category']; note: string; error: string };
 type Line = { id: string; item: { name: string; planned: number }; spent: number };
 /** Ghi khoản chi cho sự kiện (mẫu 267): thanh cho thấy hạng mục ấy còn bao nhiêu sau khoản này. */
-export function EventSpendPanel({ form, today, event, lines, onChange, onSave, onClose }: { form: SpendForm; today: string; event: string; lines: readonly Line[]; onChange: (form: SpendForm) => void; onSave: () => void; onClose: () => void }) {
+export function EventSpendPanel({ form, today, event, lines: all, before: was, onChange, onSave, onDelete, onClose }: { form: SpendForm; today: string; event: string; lines: readonly Line[]; /** Khoản đang sửa đã tính vào mục nào, bao nhiêu: trừ ra để không tính hai lần. */ before?: { itemId?: string; amount: number }; onChange: (form: SpendForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
+  const lines = was?.itemId ? all.map(l => l.id === was.itemId ? { ...l, spent: l.spent - was.amount } : l) : all;
   const patch = (next: Partial<SpendForm>) => onChange({ ...form, error: '', ...next }), amount = amountOf(form.amount) ?? 0, line = lines.find(l => l.id === form.itemId), planned = line?.item.planned ?? 0, left = planned - (line?.spent ?? 0) - amount;
-  return <TicketForm title="Ghi khoản chi" tag="Chi cho sự kiện" Icon={ArrowUpRight} tone="blue" picture={form.note.trim() ? linePicture({ title: form.note, income: false, category: form.category }) : wordPicture(line?.item.name ?? '') ?? CATEGORY_PICTURES[form.category]} onClose={onClose} error={form.error}
+  return <TicketForm title={form.id ? 'Sửa khoản chi' : 'Ghi khoản chi'} tag="Chi cho sự kiện" Icon={ArrowUpRight} tone="blue" picture={form.note.trim() ? linePicture({ title: form.note, income: false, category: form.category }) : wordPicture(line?.item.name ?? '') ?? CATEGORY_PICTURES[form.category]} onClose={onClose} error={form.error}
     lead={`Chi cho ${event}`} amount={{ label: 'Số tiền', value: form.amount, onChange: next => patch({ amount: next }) }} bad={planned > 0 && left < 0} sub={planned ? left < 0 ? `${line!.item.name} vượt ${vnd(-left)}` : `${line!.item.name} còn ${vnd(left)}` : 'Vào cả Thu chi'}
     before={planned ? <TicketGoal cap before={line!.spent} change={amount} target={planned} what="đã chi của" left="còn" done="vừa hết" /> : undefined}
     rows={[
       lines.length > 0 && { kind: 'pick', name: 'line', tone: 'yellow', Icon: Layers, label: 'Hạng mục', items: [...lines.map(l => ({ id: l.id, label: l.item.name, picture: wordPicture(l.item.name) ?? 'bill' as PictureId, note: l.item.planned ? `còn ${vnd(Math.max(0, l.item.planned - l.spent))}` : undefined })), { id: '', label: 'Chưa xếp' }], value: form.itemId, onChange: itemId => patch({ itemId }) },
       dayField('Ngày chi', form.day, day => patch({ day }), today, { side: 'past', max: today }), categoryField(form.category, category => patch({ category }), 'Danh mục trong sổ'), noteField(form.note, note => patch({ note }), 'mua ở đâu, cho ai…'),
     ]}
-    checks={[{ bad: !amount, text: 'Nhập số tiền đã chi.', at: 'amount' }, { bad: !form.day, text: 'Chọn ngày chi.', at: 'day' }]} save="Lưu khoản chi" onSave={onSave} />;
+    checks={[{ bad: !amount, text: 'Nhập số tiền đã chi.', at: 'amount' }, { bad: !form.day, text: 'Chọn ngày chi.', at: 'day' }]} save={form.id ? 'Lưu thay đổi' : 'Lưu khoản chi'} onSave={onSave} remove={onDelete && { ask: 'Chạm vào đây để xoá hẳn khoản này.', run: onDelete }} />;
 }
 /** Gắn khoản đã ghi vào sự kiện (mẫu 274): đánh dấu nhiều khoản rồi gắn một lần. */
 export function EventLinkPanel({ event, picture, rows, onSave, onSpend, onClose }: { event: string; picture: ReactNode | PictureId; rows: readonly { id: string; day: string; data: Expense }[]; onSave: (ids: readonly string[]) => void; onSpend: () => void; onClose: () => void }) {

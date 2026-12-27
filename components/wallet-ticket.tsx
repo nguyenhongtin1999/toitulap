@@ -2,7 +2,7 @@
 // Ví · Khung của mọi bảng hình tấm vé, theo các mẫu người dùng chọn ngày 26/12/2026: Ghi khoản chi (mẫu 256), Khoản sắp chi (mẫu 260), Chuyển trang (mẫu 156) và mẫu 266 đến 277.
 // Cuống màu ghi số tiền; thân trắng xếp mỗi thông tin thành một dòng, chạm dòng nào thì lựa chọn mở ngay tại chỗ mà vé không đổi chiều cao; phần xé ở chân là nút lưu.
 // Kiểu dáng ở app/wallet-ticket.css, phần tính ở lib/wallet-panel.ts. Phần trình bày riêng của từng việc (thẻ đục lỗ, bậc thang, sáu hũ…) ở wallet-ticket-parts.tsx; khung điền dùng chung ở wallet-ticket-form.tsx.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { CalendarDays, Check, ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, CircleAlert, X, type LucideIcon } from 'lucide-react';
 import { LifeDialog } from './life-dialog';
 import { useAmountField } from './wallet-amount';
@@ -54,22 +54,49 @@ function useTicketFit() {
       const least = (el: HTMLElement | null) => el ? Math.min(1, Math.max(.78, 12.6 / (parseFloat(getComputedStyle(el).fontSize) * zoom))) : 1;
       for (const el of [note, lead]) { el?.style.removeProperty('--fit'); shrink(el, e => e.scrollWidth, e => e.clientWidth, least(el)); }
     };
-    fit.current = measure; measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    let frame = 0;
-    const watch = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
-      measure();
-      // Bàn phím vừa mở hoặc đóng: ô đang gõ phải còn trong phần thấy được của thân vé.
+    /** Ô đang gõ và chỗ của nó trong thân vé. Khung ô tính theo điểm đã phóng, `scrollTop` thì chưa: chia cho `k` để cỡ chữ lớn không cuộn quá đà. */
+    const typing = () => {
       const body = sheet.querySelector<HTMLElement>('.wt-in'), field = document.activeElement;
-      if (!body || !field?.matches('input') || !body.contains(field)) return;
-      const a = field.getBoundingClientRect(), b = body.getBoundingClientRect(), gap = 14;
-      if (a.bottom > b.bottom - gap) body.scrollTop += a.bottom - b.bottom + gap; else if (a.top < b.top + gap) body.scrollTop -= b.top + gap - a.top;
-    }); });
+      if (!body || !field?.matches('input,textarea') || !body.contains(field)) return null;
+      const a = field.getBoundingClientRect(), b = body.getBoundingClientRect(), k = b.height / body.offsetHeight || 1;
+      return { body, field, a, b, k, at: (a.top - b.top) / k + body.scrollTop };
+    };
+    /** Đưa ô đang gõ về phần thấy được. Ghi chú dài cao hơn cả thân vé thì giữ đầu ô; ô một dòng mà thân vé còn thấp hơn (máy nhỏ, bàn phím đang mở) thì đặt chữ vào giữa phần còn thấy. */
+    const reveal = () => {
+      const now = typing(); if (!now) return;
+      const { body, field, a, b, k } = now, gap = 14 * k;
+      if (field.matches('input') && a.height + 2 * gap > b.height) { body.scrollTop += (a.top + a.bottom - b.top - b.bottom) / 2 / k; return; }
+      if (a.bottom > b.bottom - gap) body.scrollTop += Math.min(a.bottom - b.bottom + gap, a.top - b.top - gap) / k; else if (a.top < b.top + gap) body.scrollTop -= (b.top + gap - a.top) / k;
+    };
+    // Gõ tới đâu vé đổi tới đó (gõ tên thì hàng người cùng chia dài thêm): ô đang gõ bị đẩy đi thì cuộn theo, người dùng tự cuộn thì để yên.
+    let held = typing();
+    const follow = () => { const now = typing(); if (now && held?.field === now.field && Math.abs(held.at - now.at) > 2) reveal(); held = typing(); }, hold = () => { held = typing(); };
+    fit.current = () => { measure(); follow(); }; measure();
+    sheet.addEventListener('focusin', hold);
+    if (typeof ResizeObserver === 'undefined') return () => sheet.removeEventListener('focusin', hold);
+    let frame = 0;
+    // Bàn phím vừa mở hoặc đóng: ô đang gõ phải còn trong phần thấy được của thân vé.
+    const watch = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { measure(); reveal(); hold(); }); });
     watch.observe(room);
-    return () => { watch.disconnect(); cancelAnimationFrame(frame); };
+    return () => { sheet.removeEventListener('focusin', hold); watch.disconnect(); cancelAnimationFrame(frame); };
   }, []);
   useLayoutEffect(() => fit.current());
   return stub;
+}
+
+/** Theo dõi từng ô gõ trong vé để biết đã gõ dở gì chưa. `onType` nhận tên ô và chữ đang có trong ô; ghi xong một khoản mà giữ bảng để ghi tiếp (`done`) thì gọi `onFresh`. */
+function useTyped(stub: RefObject<HTMLDivElement | null>, on: boolean, done: boolean, onType: (field: string, text: string) => void, onFresh: () => void) {
+  const latest = useRef({ onType, onFresh });
+  useEffect(() => { latest.current = { onType, onFresh }; });
+  useEffect(() => { if (done) latest.current.onFresh(); }, [done]);
+  useEffect(() => {
+    const sheet = stub.current?.parentElement;
+    if (!on || !sheet) return;
+    const read = (e: Event) => { const el = e.target; if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) latest.current.onType(el.id || el.getAttribute('aria-label') || el.type, el.value); };
+    const add = (e: Event) => { if (e.target instanceof Element && e.target.closest('.wt-adds button')) { latest.current.onType('+', ''); latest.current.onType('+', '+'); } };
+    sheet.addEventListener('focusin', read); sheet.addEventListener('input', read); sheet.addEventListener('click', add);
+    return () => { sheet.removeEventListener('focusin', read); sheet.removeEventListener('input', read); sheet.removeEventListener('click', add); };
+  }, [stub, on]);
 }
 
 /** Màu cuống vé nói loại việc: xanh lam là tiền ra và tìm kiếm, vàng là khoản đặt trước, theo dõi, xanh lá là tiền vào, để dành, tím nhạt là đọc hướng dẫn. */
@@ -83,8 +110,9 @@ type SheetProps = {
   /** Chữ ngắn trên nhãn ở góc vé. */ tag: string; Icon: LucideIcon; /** Chạm nhãn để đổi giữa tiền ra và tiền vào. */ swap?: { label: string; onSwap: () => void };
   art: ReactNode; /** Khung của hình dán khi khác cỡ thường. */ frame?: Frame; stub: ReactNode; tear: ReactNode; say?: TicketSay | null; onHush?: () => void; onClose: () => void; /** Thân vé là danh sách dài để cuộn. */ long?: boolean; children: ReactNode;
 };
-function TicketSheet({ tag, Icon, swap, art, frame, stub, tear, say, onHush, onClose, long, children }: SheetProps) {
-  const top = useTicketFit(), name = <><Icon size={17} strokeWidth={2.3} aria-hidden="true" />{tag}</>;
+function TicketSheet({ tag, Icon, swap, art, frame, stub, tear, say, onHush, onClose, long, children, asks, leaving, onStay, onType, onFresh }: SheetProps & { asks: boolean; /** Đang hỏi có bỏ phần vừa nhập không. */ leaving: boolean; onStay: () => void; onType: (field: string, text: string) => void; onFresh: () => void }) {
+  const top = useTicketFit(); useTyped(top, asks, !!say?.good, onType, onFresh);
+  const name = <><Icon size={17} strokeWidth={2.3} aria-hidden="true" />{tag}</>;
   return <>
     <div className="wt-stub" ref={top} style={frame && artSize(frame)}>
       <div className="wt-head"><h3>{swap ? <button type="button" className="wt-tag" onClick={swap.onSwap}>{name}<ChevronsUpDown size={14} strokeWidth={2.6} aria-hidden="true" /><span className="wt-hear">, {swap.label}</span></button> : <span className="wt-tag">{name}</span>}</h3>
@@ -95,12 +123,19 @@ function TicketSheet({ tag, Icon, swap, art, frame, stub, tear, say, onHush, onC
     <div className="wt-body"><div className="wt-in" data-long={long ? '' : undefined}>{children}</div></div>
     <div className="wt-tear">{tear}
       {say && (say.good ? <p className="wt-say" data-good="" role="status"><Check size={21} strokeWidth={2.8} aria-hidden="true" /><span>{say.text}{say.more && <small>{say.more}</small>}</span></p>
-        : <div role="alert"><button type="button" className="wt-say" onClick={() => { onHush?.(); say.fix?.(); }}><CircleAlert size={21} strokeWidth={2.4} aria-hidden="true" /><span>{say.text}</span></button></div>)}</div>
+        : <div role="alert"><button type="button" className="wt-say" onClick={() => { onHush?.(); say.fix?.(); }}><CircleAlert size={21} strokeWidth={2.4} aria-hidden="true" /><span>{say.text}</span></button></div>)}
+      {leaving && <div className="wt-leave" role="alert"><span>Bỏ phần vừa nhập?</span><button type="button" onClick={onClose}>Bỏ</button><button type="button" data-main="" onClick={onStay}>Nhập tiếp</button></div>}</div>
   </>;
 }
-/** `title` là tên đầy đủ của bảng cho trình đọc màn hình; `tag` là chữ in trên nhãn. */
-export function WalletTicket({ title, tone = 'blue', className, ...sheet }: SheetProps & { title: string; tone?: TicketTone; className?: string }) {
-  return <LifeDialog presentation="card" className={className ? `wt ${className}` : 'wt'} title={title} tone={tone} initialFocus="panel" onClose={sheet.onClose}><TicketSheet {...sheet} /></LifeDialog>;
+/** `title` là tên đầy đủ của bảng cho trình đọc màn hình; `tag` là chữ in trên nhãn. `asks`: bảng để nhập, nên lỡ chạm ra ngoài hoặc vuốt quay lại khi đã gõ dở thì hỏi một câu; nút X thì đóng ngay. */
+export function WalletTicket({ title, tone = 'blue', className, asks, ...sheet }: SheetProps & { title: string; tone?: TicketTone; className?: string; asks?: boolean }) {
+  // Mỗi ô nhớ chữ lúc đầu và chữ lúc này: gõ rồi trả về như cũ thì coi như chưa gõ gì.
+  const fields = useRef(new Map<string, readonly [first: string, now: string]>()), [leaving, setLeaving] = useState(false), stay = () => setLeaving(false);
+  const type = (field: string, text: string) => { fields.current.set(field, [fields.current.get(field)?.[0] ?? text, text]); stay(); };
+  // Vé vừa mở thì lời báo nổi của việc trước được cất đi (app/page.tsx nghe sự kiện này), để không nằm đè lên vé.
+  useEffect(() => { window.dispatchEvent(new window.Event('ttl-ticket-open')); }, []);
+  const away = () => { if (leaving) stay(); else if ([...fields.current.values()].some(([first, now]) => first !== now)) setLeaving(true); else sheet.onClose(); };
+  return <LifeDialog presentation="card" className={className ? `wt ${className}` : 'wt'} title={title} tone={tone} initialFocus="panel" onClose={away}><TicketSheet {...sheet} asks={!!asks} leaving={leaving} onStay={stay} onType={type} onFresh={() => fields.current.clear()} /></LifeDialog>;
 }
 
 type Boxed = { src: string; width: number; height: number; box: readonly [number, number, number, number] };
@@ -183,7 +218,7 @@ export function TicketText({ tone, Icon, after, unit, ...text }: Omit<RowHead, '
 /** Dòng gõ một số tiền phụ (hạn mức, đang có, lương mỗi giờ), cùng cách gõ với số tiền trên cuống vé. */
 export function TicketMoney({ tone, Icon, label, value, onChange, placeholder = '0 ₫', max, digits, id }: RowHead & { value: string; onChange: (value: string) => void; placeholder?: string; max?: number; digits?: number; id: string }) {
   const { plain, input } = useAmountField({ value, onChange, max, digits });
-  return <div className="wt-row" data-field="" data-money=""><label><RowIcon tone={tone} Icon={Icon} /><span>{label}</span><input {...input} id={id} placeholder={placeholder} aria-label={label} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); dropKeyboard(); } }} />{plain && value !== '' && <em aria-hidden="true">₫</em>}</label></div>;
+  return <div className="wt-row" data-field="" data-money=""><label><RowIcon tone={tone} Icon={Icon} /><span>{label}</span><input {...input} data-long={input.value.length > 11 || undefined} id={id} placeholder={placeholder} aria-label={label} enterKeyHint="done" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); dropKeyboard(); } }} />{plain && value !== '' && <em aria-hidden="true">₫</em>}</label></div>;
 }
 /** Dòng có công tắc, cả dòng là vùng chạm. */
 export function TicketSwitch({ tone, Icon, label, hint, checked, onChange }: RowHead & { hint?: string; checked: boolean; onChange: (on: boolean) => void }) {

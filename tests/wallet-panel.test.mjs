@@ -28,7 +28,7 @@ test('Ô tiền: sửa giữa số không làm con trỏ nhảy, xoá trúng d�
   // Bấm xoá ngay sau dấu chấm đầu: trình duyệt chỉ bỏ dấu chấm (“12500.000”), phải hiểu là xoá số 2.
   assert.deepEqual(editAmount('12500000', '12500.000', 2), { value: '1500000', after: 6 });
   assert.deepEqual(editAmount('5000', '.000', 0), { value: '0', after: 1 });
-  assert.deepEqual(editAmount('', '35k', 3), { value: '35k', after: 0 });
+  assert.deepEqual(editAmount('35', '35k', 3), { value: '35k', after: 0 }, 'gõ từng phím thì giữ chữ đang gõ dở'); assert.deepEqual(editAmount('', '35k', 3), { value: '35000', after: 0 }, 'dán cả đoạn thì đọc ngay thành số');
   // Dán lại đúng số đang có, không kèm dấu chấm: giữ nguyên, không mất chữ số nào.
   assert.deepEqual(editAmount('12500000', '12500000', 8), { value: '12500000', after: 0 }); assert.deepEqual(editAmount('35000', '35000', 5), { value: '35000', after: 0 });
 });
@@ -99,7 +99,7 @@ test('Hạn trả mỗi tháng: chưa qua thì lấy tháng này, đã qua thì 
   assert.equal(nextDueDay(31, '2027-02-10'), '2027-02-28'); assert.equal(nextDueDay(31, '2028-02-10'), '2028-02-29');
 });
 
-const PANELS = { 'wallet-line-panels': 2, 'wallet-browse-panels': 3, 'ledger-entry': 1, 'commitment-panels': 10, 'ledger-panels': 7, 'saving-panels': 8, 'work-event-panels': 10, 'share-panels': 6, 'budget-period-panels': 15, 'wallet-fund-workspace': 2, 'wallet-budget-extras': 3, 'wallet-budget-workspace': 1, 'wallet-shared-panels': 4 };
+const PANELS = { 'wallet-line-panels': 2, 'wallet-browse-panels': 3, 'ledger-entry': 1, 'commitment-panels': 10, 'ledger-panels': 7, 'saving-panels': 8, 'work-event-panels': 10, 'share-panels': 7, 'budget-period-panels': 15, 'wallet-fund-workspace': 2, 'wallet-budget-extras': 3, 'wallet-budget-workspace': 1, 'wallet-shared-panels': 4 };
 test('Mọi bảng của Ví đều là tấm vé: đủ nhãn, hình và màu theo loại việc; không trang nào còn hộp thoại kiểu cũ', () => {
   const places = ['commitments-workspace', 'cash-plan-panels', 'saving-wealth', 'wish-list', 'sidejob-event', 'split-groups', 'money-long', 'ledger-workspace', 'ledger-insights', 'bill-workspace', 'wallet-jars', 'wallet-page-kit', 'wallet-workspace', ...Object.keys(PANELS)];
   for (const file of places) assert.doesNotMatch(src(`components/${file}.tsx`), /<LifeDialog|<WalletPanel |<select\b|type="date"/, file);
