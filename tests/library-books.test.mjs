@@ -82,6 +82,9 @@ test('kiểu dáng: ô tìm chỉ dùng trắng, xám, đen; vùng chạm đủ 
  assert.doesNotMatch(rules+reader,/preserve-3d|backface-visibility|text-wrap/);assert.doesNotMatch(rules+reader,/font: [^;]*\d+px[^;]* inherit;/);
  for(const file of [css,reader]){assert.match(file,/@media \(prefers-reduced-motion: reduce\)/);assert.match(file,/html\[data-reduce-motion="true"\]/);}
  assert.match(reader,/\.explore-workspace-switch\[hidden\] \{ display: none; \}/);
+ // Thẻ khi “Xem bìa” (không có bìa nhỏ) căn giữa; thẻ của cuốn vừa rút không căn giữa.
+ assert.match(rule('.lb-card > div:only-child'),/^ text-align: center; $/);assert.match(rule('.lb-card > div:only-child > .lb-do'),/^ justify-content: center; $/);for(const selector of ['.lb-card','.lb-card > div','.lb-card .lb-do','.lb-do'])assert.doesNotMatch(rule(selector),/text-align|justify-content/,selector);
+ assert.match(read('components/library-shelf.tsx'),/\{!faced && <button type="button" className="lb-card-cover"/);
  // Khung ngăn mà đặt overflow thì đè mất kiểu vuốt ngang của hàng gáy bên trong nó.
  assert.match(rule('.lb-row'),/overflow: auto hidden/);assert.match(rule('.lb-turn'),/overflow: auto hidden/);assert.doesNotMatch(rule('.lb-case > div'),/overflow/);
  // Nền trang là đúng hai màu của mẫu 1C. Thanh đầu trang giữ nền kính chung của app: màu trang chỉ bắt đầu từ dưới thanh đó.

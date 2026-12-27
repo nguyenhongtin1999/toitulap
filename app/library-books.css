@@ -166,6 +166,9 @@
 .lb-card h4 { font-size: 18px; font-weight: 780; line-height: 1.2; letter-spacing: -.035em; }
 .lb-card p { margin-top: 4px; color: var(--lb-muted); font-size: 14.5px; line-height: 1.36; }
 .lb-card .lb-do { margin-top: auto; padding-top: 10px; }
+/* Đang “Xem bìa” thì thẻ không có bìa nhỏ bên trái: tên, dòng mô tả và hai nút đứng giữa, thẳng với cuốn giữa quầy và hàng chấm. Thẻ của cuốn vừa rút giữ chữ sát bìa. */
+.lb-card > div:only-child { text-align: center; }
+.lb-card > div:only-child > .lb-do { justify-content: center; }
 
 /* Máy hẹp hay cỡ chữ lớn: ba nút lọc sát lại cho đủ một hàng; bìa trong thẻ nhỏ lại, để nút đọc và nút lưu luôn nằm gọn trong thẻ. */
 @container (width < 380px) { .lb-filters { gap: 6px; } .lb .lb-filters button { gap: 5px; padding: 0 11px; } }
