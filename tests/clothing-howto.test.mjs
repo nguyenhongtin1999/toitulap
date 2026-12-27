@@ -11,7 +11,7 @@ function size(path){const bytes=readFileSync(at(path)),kind=bytes.toString('lati
 const said=howto=>[howto.title,howto.note,howto.tip||'',...howto.steps.flatMap(step=>[step.title,step.text,step.alt]),...(howto.codes||[]).flatMap(code=>[code.title,code.also,code.say.nam,code.say.nu])];
 
 test('cẩm nang có hình: đủ các bài đã hứa, bước nào cũng có hình thật và lời mô tả',()=>{
- for(const id of ['do-do','do-chan','la-so-mi','nhan-giat','vet-ban','gap-ao','treo-gap','mua-nom','so-vin','xan-tay','dress-code','cuc-ao','giay-trang','do-cu','len-gau','cat-do-am','ao-dai-xe-may','xu-long','mui-giay','giat-len','vai-mat','ca-vat','quang-khan'])assert.ok(clothingHowto(id),id);
+ for(const id of ['do-do','do-chan','la-so-mi','nhan-giat','vet-ban','gap-ao','treo-gap','mua-nom','so-vin','xan-tay','dress-code','cuc-ao','giay-trang','do-cu','len-gau','cat-do-am','ao-dai-xe-may','xu-long','mui-giay','giat-len','vai-mat','ca-vat','quang-khan','phu-kien','cung-mau','kinh-ram','giu-phu-kien'])assert.ok(clothingHowto(id),id);
  assert.equal(clothingHowto('khong-co'),null);assert.equal(new Set(CLOTHING_HOWTOS.map(howto=>howto.id)).size,CLOTHING_HOWTOS.length);const used=new Set();
  for(const howto of CLOTHING_HOWTOS){
   assert.ok(howto.steps[howto.cover],howto.id+' bìa');assert.ok(howto.time&&howto.note.length<=80,howto.id);

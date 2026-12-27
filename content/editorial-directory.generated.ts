@@ -140,6 +140,10 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
     {"id":"vai-mat","group":"Mua đồ","label":"Nhận ra vải mát khi đi mua","hint":"Đừng chỉ đọc nhãn, hãy giơ vải lên chỗ sáng."},
     {"id":"ca-vat","group":"Theo dịp","label":"Thắt cà vạt kiểu dễ nhất","hint":"Năm bước, nút hơi lệch một chút là đúng kiểu."},
     {"id":"quang-khan","group":"Phối đồ","label":"Ba cách quàng khăn không vướng","hint":"Một chiếc khăn dài, ba kiểu cho ba lúc khác nhau."},
+    {"id":"phu-kien","group":"Phối đồ","label":"Đeo mấy món là vừa","hint":"Một món nổi, vài món nhỏ, còn lại để yên."},
+    {"id":"cung-mau","group":"Phối đồ","label":"Thắt lưng, giày, túi cùng họ màu","hint":"Ba món này gọi nhau là bộ đồ gọn ngay."},
+    {"id":"kinh-ram","group":"Mua đồ","label":"Chọn kính râm che được nắng","hint":"Tròng đậm chưa chắc đã chống tia UV."},
+    {"id":"giu-phu-kien","group":"Chăm đồ","label":"Giữ phụ kiện bền và sáng","hint":"Bạc xỉn, da nứt, mũ ố: phần lớn tránh được."},
   ],
   meal: [
     {"id":"first-cook","group":"Công thức","label":"Mới nấu? Bắt đầu từ đây","hint":"Một món quen, ít nguyên liệu, đúng dụng cụ."},

@@ -2,6 +2,7 @@ import React from 'react';
 import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {ClothingWorkspace} from '../components/clothing-workspace';
+import {ClothingDeck} from '../components/clothing-week';
 import {CLOTHING_APPS,CLOTHING_LOOKS,CLOTHING_PIECES,CLOTHING_PALETTES,CLOTHING_PREPARE,type ClothingView} from '../content/clothing-catalog';
 import {CLOTHING_FORMULAS,REPLACED_GUIDES} from '../content/clothing-formulas';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
@@ -49,7 +50,8 @@ assert.match(home,/class="cl-stage cl-now" data-tone="sun"/);assert.match(home,/
 assert.match(home,/<div class="cl-home"><section class="cl-stage cl-say"[^>]*aria-label="Đi đâu"><h2>Hôm nay /,'Câu của Đi đâu nằm trên cùng của trang chính');assert.ok(home.indexOf('cl-stage cl-now')<home.indexOf('cl-start')&&home.indexOf('cl-start')<home.indexOf('Mặc cho buổi nào?')&&home.indexOf('Mặc cho buổi nào?')<home.indexOf('cl-trio'),'Tủ trống thì lời mời điểm danh nằm ngay dưới bộ lớn; chọn buổi đứng ngay trên ba bộ của buổi đó');const listed=Number(homeText.match(/Xem cả (\d+) bộ để đi chơi/)![1]);assert.ok(listed>=6);
 assert.ok((home.match(/class="cl-spot"[^>]*aria-label="Đổi [^"]*: [^"]+"/g)||[]).length>=3,'Món nào trong bộ cũng chạm để đổi được');
 assert.match(home,/aria-label="Tìm outfit và cẩm nang"/);assert.match(home,/aria-label="Chuyển hướng trang Mặc gì"/);assert.doesNotMatch(home,/clothing-bold-hero|clothing-style-rail|clothing-sticker-picker|clothing-physical-surface/);
-const lookbook=render('looks');assert.match(lookbook,/<section class="cl-stand" aria-label="Số tuần này">/);assert.ok(lookbook.indexOf('cl-stand')<lookbook.indexOf('cl-look-tabs')&&lookbook.indexOf('cl-look-tabs')<lookbook.indexOf('cl-deck'),'Số tuần này đứng trên, rồi mới tới quẹt chọn gu');assert.match(lookbook,/Bộ này có hợp bạn\?/);assert.ok(lookbook.includes('Cả '+NAM.length+' bộ')&&NAM.length>=40);assert.doesNotMatch(lookbook,/class="cl-card-open"/,'Thư viện chỉ mở khi bấm xem cả');assert.ok(lookbook.includes('aria-label="Bộ 1 trên 12"'));assert.match(lookbook,/Chưa ưng bộ nào/);
+const lookbook=render('looks');assert.match(lookbook,/<section class="cl-stand" aria-label="Số tuần này">/);assert.ok(lookbook.indexOf('cl-stand')<lookbook.indexOf('cl-look-tabs')&&lookbook.indexOf('cl-look-tabs')<lookbook.indexOf('cl-trends'),'Số tuần này đứng trên, rồi mới tới những gu đang hot');assert.ok(lookbook.includes('Cả '+NAM.length+' bộ')&&NAM.length>=60);assert.doesNotMatch(lookbook,/class="cl-card-open"/,'Thư viện chỉ mở khi bấm xem cả');
+const deck=renderToStaticMarkup(<ClothingDeck looks={NAM} today="2026-12-26" catalog={CLOTHING_PIECES} pins={[]} still onPin={noop} onOpen={noop}/>);assert.match(deck,/Bộ này có hợp bạn\?/);assert.ok(deck.includes('aria-label="Bộ 1 trên 12"'));assert.match(deck,/Chưa ưng bộ nào/);
 const mix=render('mix');assert.match(mix,/class="cl-stage cl-board" data-tone="grass"/);assert.match(mix,/Dán thêm từ tủ đồ/);assert.match(mix,/Chỉ lấy đồ sẵn sàng trong tủ/);assert.match(mix,/Lưu bảng này/);assert.match(mix,/Vuốt hàng/);assert.match(mix,/aria-label="Quay lại một bước" disabled/);
 assert.equal((mix.match(/<button[^>]*aria-label="Chọn /g)||[]).length,TU_NAM.filter(piece=>piece.slot==='top').length);
 assert.equal((mix.match(/class="cl-placed-body"/g)||[]).length,effectiveClothing(emptyClothing().selection,CLOTHING_PIECES).length,'The board carries exactly the pieces in the outfit');

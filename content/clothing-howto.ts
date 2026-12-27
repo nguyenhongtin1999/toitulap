@@ -166,7 +166,27 @@ export const CLOTHING_HOWTOS:ClothingHowto[]=[
   {title:'Gập đôi, luồn qua vòng',text:'Gập đôi khăn theo chiều dài, vắt qua cổ, luồn hai đầu qua vòng rồi kéo vừa. Kín cổ nhất, hợp sáng sớm.',alt:'Khăn gập đôi quanh cổ áo khoác, hai đầu luồn qua vòng'},
   {title:'Quấn một vòng, thả hai đầu',text:'Để một bên dài hơn rồi quấn bên đó một vòng. Hai đầu thả trước ngực, hợp khi đi bộ.',alt:'Khăn quấn một vòng, hai đầu thả trước ngực'},
   {title:'Đi xe máy thì nhét vào trong',text:'Quấn một vòng, nhét cả hai đầu vào trong áo khoác rồi kéo khoá lên. Đầu khăn bay phía sau có thể cuốn vào bánh xe.',alt:'Khăn quấn gọn, hai đầu nằm trong áo khoác đã kéo khoá'}],
-  sources:[{label:'The Manual',url:'https://themanual.com/fashion/how-to-tie-a-scarf'},{label:'Primer Magazine',url:'https://www.primermagazine.com/2026/learn/scarf-knots'}]}
+  sources:[{label:'The Manual',url:'https://themanual.com/fashion/how-to-tie-a-scarf'},{label:'Primer Magazine',url:'https://www.primermagazine.com/2026/learn/scarf-knots'}]},
+ {id:'phu-kien',cover:0,title:'Đeo mấy món là vừa',category:'Phối đồ',note:'Một món nổi, vài món nhỏ, còn lại để yên.',tone:'lilac',target:'mix',time:'1 phút',steps:[
+  {title:'Soi gương rồi bớt một món',text:'Mắt dừng lại ở hai chỗ trở lên thì tháo bớt. Cả bộ chỉ nên có một món nổi, những món còn lại nhỏ và cùng tông.',alt:'Gương có áo thun đen, dây bạc và mũ đỏ; kính tráng gương bị gạch, đồng hồ đen được giữ lại'},
+  {title:'Áo có hình thì phụ kiện để trơn',text:'Áo kẻ, áo in hay đồ hoa nhí đã đủ chuyện để nhìn, phụ kiện chọn màu trơn. Áo trơn mới là lúc đeo món nổi.',alt:'Polo kẻ đi với thắt lưng đen trơn, thun trắng đi với khăn bandana đỏ'},
+  {title:'Mỗi chỗ một món',text:'Đầu, mắt, cổ, tay, eo: chỗ nào cũng chỉ một món là đẹp. Cổ đã có dây chuyền thì khăn treo vào quai túi.',alt:'Áo thun trắng và năm chỗ đeo đánh dấu A tới E: mũ, kính, dây chuyền, đồng hồ, thắt lưng'}],
+  tip:'Không chắc thì chọn đồng hồ hoặc thắt lưng trước, hai món này đi với gần như mọi bộ.',sources:[{label:'Kidat, xu hướng của Gen Z',url:'https://kidat.in/blog/gen-z-fashion-trends/'}]},
+ {id:'cung-mau',unit:'điều',cover:0,title:'Thắt lưng, giày, túi cùng họ màu',category:'Phối đồ',note:'Ba món này gọi nhau là bộ đồ gọn ngay.',tone:'peach',target:'mix',time:'1 phút',steps:[
+  {title:'Đen theo đen, nâu theo nâu',text:'Giày đen thì thắt lưng đen, giày nâu thì thắt lưng nâu. Đậm nhạt lệch nhau một chút vẫn ổn.',alt:'Bên trái thắt lưng, loafer và túi màu đen; bên phải thắt lưng, loafer và kính màu nâu'},
+  {title:'Kim loại cũng một màu',text:'Khoá bạc đi với dây chuyền bạc, kính gọng bạc. Khoá vàng hợp đồng hồ vàng, trâm vàng và những màu nâu, kem, be.',alt:'Bên trái khoá bạc, dây bạc, kính gọng bạc; bên phải khoá vàng, đồng hồ vàng, trâm vàng'},
+  {title:'Chỉ sắm một chiếc thắt lưng',text:'Chọn màu đen, khoá bạc nhỏ, mặt da trơn. Chiếc này đi được với jean, quần tây và cả quần be.',alt:'Thắt lưng đen khoá bạc bên cạnh quần be, quần jean và quần xám đậm'}],
+  sources:[]},
+ {id:'kinh-ram',cover:0,title:'Chọn kính râm che được nắng',category:'Mua đồ',note:'Tròng đậm chưa chắc đã chống tia UV.',tone:'sky',target:'capsule',time:'2 phút',steps:[
+  {title:'Đọc tem trước khi thử',text:'Tìm chữ UV400, hoặc dòng chống 100% tia UVA và UVB. Tem không ghi gì thì để lại kệ, tròng đậm mấy cũng vậy.',alt:'Kính râm có tem ghi UV400, bên cạnh là mặt trời'},
+  {title:'Đeo lên, cúi xuống lắc nhẹ',text:'Kính không tuột, gọng không tì vào má khi cười, hai bên thái dương không bị siết là vừa.',alt:'Khuôn mặt đeo kính râm, hai mũi tên chỉ động tác lắc đầu'},
+  {title:'Trời tối thì tháo ra',text:'Kính râm chỉ để ban ngày. Chạy xe lúc chập tối hoặc trời mưa thì cất đi, mắt cần đủ sáng để thấy đường.',alt:'Trời tối có trăng và mưa, chiếc kính râm bị gạch đi'}],
+  sources:[]},
+ {id:'giu-phu-kien',unit:'món',cover:2,title:'Giữ phụ kiện bền và sáng',category:'Chăm đồ',note:'Bạc xỉn, da nứt, mũ ố: phần lớn tránh được.',tone:'mint',target:'care',time:'2 phút',steps:[
+  {title:'Đồ bạc: cất kín, lau khô',text:'Cất trong túi có khoá kéo. Xỉn thì lau bằng khăn mềm khô. Tháo ra khi tắm, đi bơi và lúc xịt nước hoa.',alt:'Dây chuyền bạc trong túi khoá kéo, nhẫn nằm trên khăn mềm'},
+  {title:'Thắt lưng da: tránh nắng',text:'Lau bụi bằng khăn hơi ẩm rồi để khô chỗ mát. Phơi nắng hay sấy nóng làm da khô và nứt.',alt:'Thắt lưng nâu được lau bằng khăn, mặt trời bị gạch đi'},
+  {title:'Mũ: lau viền trán, phơi giữ dáng',text:'Lau viền trán bằng khăn ẩm sau mỗi lần đội. Muốn giặt thì đọc nhãn trước, giặt xong úp lên một chiếc bát cho giữ dáng.',alt:'Mũ lưỡi trai màu kem úp trên một chiếc bát'}],
+  care:true,sources:[]}
 ];
 export const clothingHowto=(id:string)=>CLOTHING_HOWTOS.find(item=>item.id===id)||null;
 export const howtoPicture=(id:string,step:number,who:ClothingWearer='nu')=>'/clothing-assets/cam-nang/'+id+'-'+(step+1)+(who==='nam'&&clothingHowto(id)?.steps[step]?.nam?'-nam':'')+'.webp';

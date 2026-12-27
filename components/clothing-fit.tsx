@@ -2,6 +2,7 @@
 import {Fragment,type CSSProperties,type ReactNode} from 'react';
 import type {ClothingPiece,ClothingSelection} from '../content/clothing-catalog';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
+import {extraSrc,placeExtras} from '../lib/clothing-extras.mjs';
 import {fitLayout,garmentCut} from '../lib/clothing-fit.mjs';
 import {opensUp} from '../lib/clothing-kinds.mjs';
 import {useGarmentImage} from './garment-images';
@@ -47,10 +48,13 @@ export function GarmentTile({piece,size=1}:{piece:ClothingPiece;size?:number}){
  return <span className="cl-tile-fit" data-tall={cut.ratio>1.35||undefined} style={{'--fit':String(size)} as CSSProperties}><GarmentPhoto piece={piece}/></span>;
 }
 
-/** Cả bộ xếp như đang mặc. Hình minh hoạ cách ghép, không phải thử đồ trên cơ thể. */
-export function OutfitFit({selection,catalog,bag=true,className='',label,eager=false}:{selection:ClothingSelection;catalog:ClothingPiece[];bag?:boolean;className?:string;label?:string;eager?:boolean}){
- const pieces=effectiveClothing(selection,catalog) as ClothingPiece[],fit=fitLayout(pieces,{bag});
+/** Cả bộ xếp như đang mặc. Hình minh hoạ cách ghép, không phải thử đồ trên cơ thể. `extras`: dây chuyền, cà vạt, trâm được đeo ngay trên hình; món khác do trang bày bên cạnh. */
+export function OutfitFit({selection,catalog,bag=true,className='',label,eager=false,extras}:{selection:ClothingSelection;catalog:ClothingPiece[];bag?:boolean;className?:string;label?:string;eager?:boolean;extras?:string[]}){
+ const pieces=effectiveClothing(selection,catalog) as ClothingPiece[],fit=fitLayout(pieces,{bag}),{worn}=placeExtras(extras||[],pieces,fit);
  return <span className={'cl-fit'+(className?' '+className:'')} role="img" aria-label={label||'Minh hoạ bản phối: '+pieces.map(piece=>piece.name).join(', ')} style={{aspectRatio:fit.width+' / '+fit.height.toFixed(1),'--fit-ratio':(fit.width/fit.height).toFixed(4)} as CSSProperties}>
   {fit.items.map(item=><span key={item.piece.id} className="cl-fit-item" data-clip={item.clip||undefined} style={{left:(item.x/fit.width*100).toFixed(2)+'%',top:(item.y/fit.height*100).toFixed(2)+'%',width:(item.w/fit.width*100).toFixed(2)+'%',zIndex:item.z}}><GarmentPhoto piece={item.piece} open={item.piece.slot==='layer'&&item.z===4} eager={eager}/></span>)}
+  {worn.map(({extra,x,y,w,z,crop})=><span key={extra.id} className="cl-fit-item cl-fit-extra" style={{left:(x/fit.width*100).toFixed(2)+'%',top:(y/fit.height*100).toFixed(2)+'%',width:(w/fit.width*100).toFixed(2)+'%',zIndex:z,...(crop?{clipPath:'inset('+crop+'% 0 0 0)'}:{})}}>
+   {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app */}
+   <img className="cl-cut" src={extraSrc(extra)} alt="" loading={eager?'eager':'lazy'} decoding="async" draggable={false} style={{aspectRatio:extra.width+' / '+extra.height}}/></span>)}
  </span>;
 }

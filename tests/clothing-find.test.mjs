@@ -31,7 +31,7 @@ test('tìm được món trong tủ: đồ của mình đứng đầu, gõ khôn
 
 test('kết quả có lọc theo loại, ảnh thu nhỏ, xem thêm và trạng thái trống',()=>{
  assert.match(find,/role="group" aria-label="Lọc kết quả"/);
- assert.match(find,/\{id:'piece',label:'Món đồ'\},\{id:'look',label:'Outfit'\},\{id:'guide',label:'Cẩm nang'\},\{id:'app',label:'Trang'\}/);
+ assert.match(find,/\{id:'piece',label:'Món đồ'\},\{id:'extra',label:'Phụ kiện'\},\{id:'look',label:'Outfit'\},\{id:'guide',label:'Cẩm nang'\},\{id:'app',label:'Trang'\}/);
  assert.match(find,/Xem thêm \{Math\.min\(STEP,rows\.length-shown\.length\)\} kết quả/);assert.match(find,/'Chưa thấy “'\+q\+'”'/);assert.match(find,/aria-label="Xoá từ khóa"/);
 });
 

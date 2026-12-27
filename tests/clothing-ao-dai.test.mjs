@@ -50,13 +50,13 @@ test('xếp hình: giày nằm dưới ống quần, không có phần dưới n
  }
 });
 
-test('chỉ được gợi ý cho buổi cần trang trọng, đi với giày kín, không khoác thêm; trời mưa thì nhắc',()=>{
+test('chỉ được gợi ý cho buổi cần trang trọng, đi với giày kín hoặc guốc mộc, không khoác thêm; trời mưa thì nhắc',()=>{
  for(const [who,top] of [['nam','ao-dai-navy'],['nu','ao-dai-red']]){
   const catalog=wearerPieces(CLOTHING_PIECES,who),wardrobe=Object.fromEntries(catalog.filter(item=>item.kind!=='none').map(item=>[item.id,'ready'])),looks=wearerLooks(who,CLOTHING_LOOKS);let party=0;
   for(const {id:occasion} of CLOTHING_OCCASIONS)for(const sky of [{t:33},{t:24},{t:18}])for(const day of ['2027-02-04','2027-02-05','2027-02-06','2027-02-07']){
    const list=suggestOutfits({catalog,wardrobe,occasion,sky,looks,day,limit:8});
    for(const [index,outfit] of list.entries())if(outfit.selection.top===top){
-    assert.equal(outfit.selection.bottom,'bottom-none');assert.equal(outfit.selection.layer,'layer-none');assert.equal(['leather','heel'].includes(garmentTraits(piece(outfit.selection.shoes)).type),true,outfit.selection.shoes);
+    assert.equal(outfit.selection.bottom,'bottom-none');assert.equal(outfit.selection.layer,'layer-none');assert.equal(['leather','heel','moc'].includes(garmentTraits(piece(outfit.selection.shoes)).type),true,outfit.selection.shoes);
     if(occasion==='Dự tiệc')party++;else assert.ok(index>0,occasion+': áo dài không đứng đầu ngày thường');
    }
   }

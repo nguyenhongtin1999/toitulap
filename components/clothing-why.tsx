@@ -3,9 +3,11 @@ import {useCareWord} from './clothing-care-word';
 import {Check,CircleAlert,CloudRain,CloudSun,History,Palette,Sun,WashingMachine,Wind,X,type LucideIcon} from 'lucide-react';
 import type {ClothingOccasion,ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingReason} from '../lib/clothing-types';
+import type {ClothingExtra} from '../content/clothing-extras';
 import {garmentCall} from '../lib/clothing-day.mjs';
 import {isAoDai} from '../lib/clothing-kinds.mjs';
 import type {ClothingEvent} from '../lib/clothing-events.mjs';
+import {ExtraTile} from './clothing-extras';
 import {whenIcon} from './clothing-pick';
 import type {ClothingWardrobe} from './clothing-now';
 
@@ -15,12 +17,12 @@ const LOOKS:Record<ClothingReason['icon'],[LucideIcon|null,string]>={rain:[Cloud
 // Từ ghép đi liền nhau khi xuống dòng, để thẻ hẹp vẫn dễ đọc.
 const PAIRS=/quần short|áo thun|quần jean|áo ba lỗ|đồ jean|đồ ngắn|hở vai|bó sát|màu tươi|màu chói|màu sắc|màu nhã|phụ kiện|quá cao|họa tiết|mùng 1|sặc sỡ|cô dâu|đen, trắng|ngồi mâm|một tay|cả bộ|không khí|phỏng vấn|tiệc cưới|ngày vui|mưa dễ lấm|trời mưa/gi,tight=(text:string)=>text.replace(PAIRS,words=>words.replaceAll(' ','\u00a0'));
 /** Những lý do ngắn, mỗi dòng một biểu tượng. */
-export function ReasonList({reasons,occasion}:{reasons:ClothingReason[];occasion:ClothingOccasion}){
- return <ul>{reasons.map(({icon,text})=>{const [known,tone]=LOOKS[icon],Icon=known||whenIcon(occasion);return <li key={text}><i data-tone={tone} aria-hidden="true"><Icon size={18} strokeWidth={2.1}/></i><span>{tight(text)}</span></li>;})}</ul>;
+export function ReasonList({reasons,occasion,extras=[],worn=false}:{reasons:ClothingReason[];occasion:ClothingOccasion;/** Phụ kiện nên thêm, hoặc đang đeo kèm bộ đã chọn. */extras?:ClothingExtra[];worn?:boolean}){
+ return <ul>{reasons.map(({icon,text})=>{const [known,tone]=LOOKS[icon],Icon=known||whenIcon(occasion);return <li key={text}><i data-tone={tone} aria-hidden="true"><Icon size={18} strokeWidth={2.1}/></i><span>{tight(text)}</span></li>;})}{extras.length>0&&<li key="phu-kien"><i data-tone="lilac" className="is-extra" aria-hidden="true"><ExtraTile extra={extras[0]} size={extras[0].height>extras[0].width*.7?.96:1.2}/></i><span>{(worn?'Đeo kèm ':'Thêm ')+extras.map(extra=>extra.short.replaceAll(' ','\u00a0')).join(', ')}</span></li>}</ul>;
 }
 /** Vì sao bộ này: tối đa ba lý do ngắn. Dịp cần để ý hơn thì là điều nên và tránh của dịp đó. */
-export function ClothingWhy({reasons,occasion,event,changed}:{reasons:ClothingReason[];occasion:ClothingOccasion;event:ClothingEvent|null;changed:boolean}){
- return <><h3>{event?event.head:changed?'Bộ này thế nào?':'Vì sao bộ này?'}</h3><ReasonList {...{reasons,occasion}}/></>;
+export function ClothingWhy({reasons,occasion,event,changed,extras,worn}:{reasons:ClothingReason[];occasion:ClothingOccasion;event:ClothingEvent|null;changed:boolean;extras?:ClothingExtra[];worn?:boolean}){
+ return <><h3>{event?event.head:changed?'Bộ này thế nào?':'Vì sao bộ này?'}</h3><ReasonList {...{reasons,occasion,extras,worn}}/></>;
 }
 
 /** Món trong bộ đã chọn còn đang giặt: nói trước, kèm đúng một món thay được. */

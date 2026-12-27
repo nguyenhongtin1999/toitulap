@@ -5,6 +5,7 @@ import {type ClothingPalette,type ClothingWearer,type ClothingLook,type Clothing
 import type {ClothingBoard,ClothingOutfit,ClothingWeather} from '../lib/clothing-types';
 import {clockText,type dayNames} from '../lib/clothing-day.mjs';
 import type {ClothingEvent} from '../lib/clothing-events.mjs';
+import {styleWord} from '../lib/clothing-trends.mjs';
 import {tetDay} from '../lib/clothing-tet.mjs';
 import {clothingToneBands} from '../lib/clothing-fit.mjs';
 import {GarmentPhoto,OutfitFit,outfitTitle} from './clothing-fit';
@@ -22,7 +23,7 @@ type SentenceProps={names:ClothingDayNames;day:string;/** Bảy ngày để ch�
  * Đầu trang chính và trang Đi đâu dùng chung một câu này. */
 export function ClothingSentence({names,day,days,occasion,event,called,weather,sky,cityId,style,styles,onDay,onOccasion,onWeather,onCity,onStyle}:SentenceProps){
  const auto=!weather&&!!sky,say=auto?sky.text:SKY[weather||'Chưa chọn'],today=day===days[0]?.id;
- return <section className="cl-stage cl-say" data-long={say.length>13||undefined} aria-label="Đi đâu"><h2>{names.title} <span className="cl-hold"><ClothingPick label="Chọn dịp mặc" value={event?.id||occasion} choices={whenChoices(!!tetDay(day))} say={event?.say||occasion.toLowerCase()} tone="sun" onChange={onOccasion}/>,</span> <span className="cl-hold"><ClothingPick label="Chọn điều kiện nơi đến" value={auto?'auto':weather||'Chưa chọn'} choices={weatherChoices(!!sky)} say={say} tone="peach" onChange={value=>onWeather(value==='auto'?'':value as ClothingWeather)}/>,</span> <span className="cl-phrase">thích mặc kiểu <ClothingPick label="Chọn gu" value={style} choices={styles} say={style==='Tất cả'?'nào cũng được':style.toLowerCase()} tone="sky" onChange={onStyle}/></span></h2>
+ return <section className="cl-stage cl-say" data-long={say.length>13||undefined} aria-label="Đi đâu"><h2>{names.title} <span className="cl-hold"><ClothingPick label="Chọn dịp mặc" value={event?.id||occasion} choices={whenChoices(!!tetDay(day))} say={event?.say||occasion.toLowerCase()} tone="sun" onChange={onOccasion}/>,</span> <span className="cl-hold"><ClothingPick label="Chọn điều kiện nơi đến" value={auto?'auto':weather||'Chưa chọn'} choices={weatherChoices(!!sky)} say={say} tone="peach" onChange={value=>onWeather(value==='auto'?'':value as ClothingWeather)}/>,</span> <span className="cl-phrase">thích mặc kiểu <ClothingPick label="Chọn gu" value={style} choices={styles} say={style==='Tất cả'?'nào cũng được':styleWord(style)} tone="sky" onChange={onStyle}/></span></h2>
   <div className="cl-say-note"><p>{auto?<>Trời <ClothingPick text columns label="Đổi thành phố xem thời tiết" value={cityId} choices={cityChoices} say={sky.city} tone="sun" onChange={onCity}/>, {today?'cập nhật '+clockText(sky.at):names.title==='Ngày mai'?'dự báo ngày mai':'dự báo cho '+names.date}</>:weather?'Trời do bạn chọn cho '+names.low+'.':'Chưa có dự báo, chạm để tự chọn trời.'}</p><ClothingPick text label="Đổi ngày" value={day} choices={days} say={names.title} face={<>Đổi ngày<ChevronDown size={14} strokeWidth={2.7} aria-hidden="true"/></>} tone="sun" onChange={onDay}/></div>
   {called&&<p className="cl-say-called"><CalendarDays size={16} strokeWidth={2.2} aria-hidden="true"/><span>{called.title}{called.time&&', '+called.time.replace(/^0/,'')}</span></p>}</section>;
 }

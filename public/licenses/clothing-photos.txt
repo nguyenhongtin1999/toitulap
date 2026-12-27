@@ -6,9 +6,14 @@ What Tôi Tự Lập uses it for:
 - The pictures of these sample pieces in Mặc gì were cut out, straightened, retouched and
   recoloured from photos in this set: polo, jeans, shorts, blazer, zip hoodie, windbreaker,
   sandals and slides (public/clothing-assets/cut), and the two pictures on the photo page.
+- Three later sample pieces, the wide jeans, the long jean shorts and the striped polo, were reshaped
+  and recoloured on a computer from the jeans and polo above. The stripes were drawn for the app.
 - The small on-device guesser that fills in the garment type (public/cutout/kind-1.bin)
   was trained from scratch on this set.
 Brand labels and logos were removed. The app is not affiliated with any brand.
+
+Accessory pictures (public/clothing-assets/extra), the wooden clogs and the straw bag do not come from
+this set. They are renders of 3D models made for Tôi Tự Lập and are not modelled on any brand's product.
 
 Creative Commons Legal Code
 

@@ -13,7 +13,7 @@ type Drawn={key:string;url:string;file:File};
 /** Hỏi bạn bè: hai bộ trên một tấm ảnh có đánh số, người nhận chỉ cần trả lời 1 hoặc 2. */
 export function ClothingFriendsPage({first,second=null,options,catalog,when,owner,cloud,onBack}:Props){
  const list=useMemo(()=>[first,...(second?[second]:[]),...options].filter((item,index,all)=>all.findIndex(other=>outfitKey(other.selection)===outfitKey(item.selection))===index),[first,second,options]);
- const [pair,setPair]=useState<[number,number]>([0,1]),[drawn,setDrawn]=useState<Drawn|null>(null),[failed,setFailed]=useState(''),[said,setSaid]=useState(''),a=list[pair[0]],b=list[Math.min(pair[1],list.length-1)],key=JSON.stringify([a?.selection,b?.selection,when]);
+ const [pair,setPair]=useState<[number,number]>([0,1]),[drawn,setDrawn]=useState<Drawn|null>(null),[failed,setFailed]=useState(''),[said,setSaid]=useState(''),a=list[pair[0]],b=list[Math.min(pair[1],list.length-1)],key=JSON.stringify([a?.selection,a?.extras,b?.selection,b?.extras,when]);
  // Vẽ sẵn ngay khi mở: iPhone chỉ cho gửi ảnh trong đúng cú chạm, không chờ vẽ xong được.
  useEffect(()=>{if(!a||!b)return;let live=true,url='';friendCardFile({outfits:[a,b],when,site:siteName()},catalog,id=>loadGarmentPhoto(owner,id,cloud)).then(file=>{if(!live)return;url=URL.createObjectURL(file);setFailed('');setDrawn({key,url,file});}).catch(()=>{if(live)setFailed(key);});return()=>{live=false;if(url)window.setTimeout(()=>URL.revokeObjectURL(url),400);};
   // eslint-disable-next-line react-hooks/exhaustive-deps -- key gom đủ hai bộ và dòng chữ trên ảnh

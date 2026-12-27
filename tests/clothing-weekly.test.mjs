@@ -24,10 +24,10 @@ const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8'),SIDES=
 const CLOSET={nam:['tee-white','tee-black','shirt-blue','shirt-white','polo-navy','jean-blue','trouser-charcoal','trouser-khaki','sneaker-white','loafer-black','overshirt-navy','crossbody-black'],nu:['tee-white','tee-butter','shirt-pink','shirt-blue','dress-blue','dress-rose','trouser-navy','skirt-charcoal','jean-blue','sneaker-white','loafer-black','heel-cream','overshirt-cream','tote-black']};
 const WOMEN=/(?<!\p{L})(?:váy|đầm|gót nhọn|gót thấp|nữ)(?!\p{L})/iu,PRESSURE=/(?<!\p{L})(?:điểm số|xếp hạng|thứ hạng|chuỗi ngày|huy hiệu|thành tích|kỷ lục|mua ngay|giảm giá)(?!\p{L})/iu;
 
-test('Lookbook: khoảng bốn mươi bộ mỗi bên, bộ nào cũng mặc được, đúng bên và không trùng',()=>{
+test('Lookbook: hơn sáu mươi bộ mỗi bên, bộ nào cũng mặc được, đúng bên và không trùng',()=>{
  assert.equal(new Set(CLOTHING_LOOKS.map(look=>look.id)).size,CLOTHING_LOOKS.length);
  for(const who of SIDES){
-  const looks=wearerLooks(who),seen=new Map();assert.ok(looks.length>=40&&looks.length<=46,who+' '+looks.length);
+  const looks=wearerLooks(who),seen=new Map();assert.ok(looks.length>=60&&looks.length<=80,who+' '+looks.length);
   for(const look of looks){
    assert.ok(clothingReady(look.selection,CLOTHING_PIECES),look.id);for(const piece of effectiveClothing(look.selection,CLOTHING_PIECES))assert.ok(fitsWearer(piece,who),look.id+' '+piece.id);
    const key=[look.selection.top,look.selection.bottom,look.selection.layer,look.selection.shoes].join();assert.ok(!seen.has(key),look.id+' trùng '+seen.get(key));seen.set(key,look.id);
@@ -77,9 +77,9 @@ test('bộ từ tủ của số: chỉ dùng món thật trong tủ, thiếu mó
  }
 });
 
-test('quẹt chọn gu: mỗi ngày mười hai bộ, bốn ngày là đi hết một vòng',()=>{
+test('quẹt chọn gu: mỗi ngày mười hai bộ, một tuần là đi hết một vòng',()=>{
  for(const who of SIDES){const looks=wearerLooks(who),today=dealLooks(looks,'2026-12-27'),seen=new Set();assert.equal(today.length,12);assert.deepEqual(today,dealLooks(looks,'2026-12-27'));assert.equal(new Set(today.map(look=>look.id)).size,12);
-  for(let at=0;at<4;at++)for(const look of dealLooks(looks,plus('2026-12-27',at)))seen.add(look.id);assert.equal(seen.size,looks.length,who);assert.notDeepEqual(dealLooks(looks,'2026-12-27',{turn:1}).map(look=>look.id),today.map(look=>look.id));const lead=[today[5].id];assert.equal(dealLooks(looks,'2026-12-27',{lead})[0].id,lead[0]);}
+  for(let at=0;at<7;at++)for(const look of dealLooks(looks,plus('2026-12-27',at)))seen.add(look.id);assert.equal(seen.size,looks.length,who);assert.notDeepEqual(dealLooks(looks,'2026-12-27',{turn:1}).map(look=>look.id),today.map(look=>look.id));const lead=[today[5].id];assert.equal(dealLooks(looks,'2026-12-27',{lead})[0].id,lead[0]);}
  assert.equal(dealLooks(wearerLooks('nam').slice(0,5),'2026-12-27').length,5);
 });
 

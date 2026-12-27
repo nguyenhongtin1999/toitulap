@@ -9,6 +9,8 @@ import {migrateClothing} from '../lib/wardrobe-domain.mjs';
 import {chooseWearer} from '../lib/clothing-wearer.mjs';
 import {CLOTHING_PIECES,type ClothingView} from '../content/clothing-catalog';
 import {validLifeRecord} from '../lib/life-records.mjs';
+// Đồng hồ đứng yên ở buổi sáng: tới tối trang đổi sang hỏi ngày mai, nút cũng đổi chữ theo.
+const RealDate=Date,clock=new RealDate(2026,11,26,7,10).getTime();globalThis.Date=class extends RealDate{constructor(...input:any[]){if(input.length)super(...(input as [any]));else super(clock);}static now(){return clock;}} as DateConstructor;
 const {window,document}=parseHTML('<html><body><div class="iphone-shell"><section class="mini-app-screen app-clothing"><div class="mini-app-scroll"><main id="root"></main></div></section></div></body></html>');
 Object.assign(globalThis,{window,document,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(fn:any)=>{fn();return 1;},cancelAnimationFrame:()=>{}});
 (window as any).matchMedia=()=>({matches:true,addEventListener:()=>{},removeEventListener:()=>{}});

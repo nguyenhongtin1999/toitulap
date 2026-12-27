@@ -13,9 +13,9 @@ const NAM:Row[]=[
  // Một chiếc jean, đi đủ nơi
  ['nam-jean-khoac','Khoác olive, jean xanh','Utility',[HOC,CHOI,DI],'tee-white','jean-blue','sneaker-white','overshirt-olive','backpack-black','Khoác olive · thun trắng · jean xanh',['Để mở vạt khoác cho thấy áo trắng bên trong.','Trưa nóng thì cởi khoác, bộ vẫn đủ.']],
  ['nam-jean-blazer','Blazer navy, jean đen','Thanh lịch',[HEN,LAM],'tee-white','jean-black','loafer-black','blazer-navy',TAY,'Blazer navy · thun trắng · jean đen',['Jean trơn, không rách, thì đi với blazer rất ổn.','Áo thun bên trong phải phẳng và mới.']],
- ['nam-jean-polo','Polo navy, jean xanh','Tối giản',[CHOI,HOC,DI],'polo-navy','jean-blue','sneaker-white',KHONG,'crossbody-black','Polo navy · jean xanh · sneaker trắng',['Áo đậm hơn quần một nấc nên nhìn rõ từng món.','Đổi sang giày lười là đi ăn tối được.']],
+ ['nam-jean-polo','Polo navy, jean xanh','Clean fit',[CHOI,HOC,DI],'polo-navy','jean-blue','sneaker-white',KHONG,'crossbody-black','Polo navy · jean xanh · sneaker trắng',['Áo đậm hơn quần một nấc nên nhìn rõ từng món.','Đổi sang giày lười là đi ăn tối được.']],
  // Đen trắng mà không chán
- ['nam-den-duoi','Thun trắng, jean đen','Tối giản',[HOC,CHOI,DI],'tee-white','jean-black','sneaker-black',KHONG,'crossbody-black','Thun trắng · jean đen · sneaker đen',['Quần và giày cùng đen thì chân trông liền một mạch.','Áo trắng nên chọn loại vải dày, đỡ lộ.']],
+ ['nam-den-duoi','Thun trắng, jean đen','Clean fit',[HOC,CHOI,DI],'tee-white','jean-black','sneaker-black',KHONG,'crossbody-black','Thun trắng · jean đen · sneaker đen',['Quần và giày cùng đen thì chân trông liền một mạch.','Áo trắng nên chọn loại vải dày, đỡ lộ.']],
  ['nam-den-tren','Sơ mi đen, quần trắng ngà','Thanh lịch',[HEN,CHOI,TIEC],'shirt-black','trouser-cream','loafer-black',KHONG,TAY,'Sơ mi đen · quần trắng ngà · loafer đen',['Đen ở trên, sáng ở dưới, bộ nhẹ hẳn đi.','Soi quần dưới nắng một lần trước khi mặc.']],
  ['nam-den-short','Polo trắng, short đen','Sporty',[CHOI,DI],'polo-white','short-black','sneaker-black',KHONG,'crossbody-black','Polo trắng · short đen · sneaker đen',['Có cổ áo nên đi cà phê vẫn gọn.','Tất ngắn dưới mắt cá thì chân thoáng hơn.']],
  // Sáng thứ Hai, năm phút là xong
@@ -30,7 +30,7 @@ const NAM:Row[]=[
  ['nam-tiec-blazer','Blazer navy, sơ mi trắng','Thanh lịch',[TIEC,HEN,LAM],'shirt-white','trouser-navy','loafer-black','blazer-navy',TAY,'Blazer navy · sơ mi trắng · quần navy',['Blazer và quần khác bộ thì chọn hai sắc navy hơi lệch nhau.','Đánh giày trước, ảnh chụp cả nhóm hay thấy chân.']],
  ['nam-tiec-gile','Gile đỏ, quần xám','Preppy',[TIEC,HEN],'shirt-white','trouser-charcoal','loafer-black','vest-burgundy',TAY,'Gile đỏ rượu · sơ mi trắng · quần xám đậm',['Màu đỏ nằm ở một món, phần còn lại để yên.','Phòng tiệc nóng thì cởi gile, vẫn còn một bộ gọn.']],
  // Tết, đỏ một món thôi
- ['nam-tet-aodai','Áo dài navy, giày đen','Thanh lịch',[TIEC],'ao-dai-navy',LIEN,'loafer-black',KHONG,TAY,'Áo dài navy · quần trắng · loafer đen',['Quần trắng đã đi kèm nên không phải chọn thêm quần.','Đi xe máy thì gấp gọn hai tà trước khi ngồi lên yên.']],
+ ['nam-tet-aodai','Áo dài navy, giày đen','Nét Việt',[TIEC],'ao-dai-navy',LIEN,'loafer-black',KHONG,TAY,'Áo dài navy · quần trắng · loafer đen',['Quần trắng đã đi kèm nên không phải chọn thêm quần.','Đi xe máy thì gấp gọn hai tà trước khi ngồi lên yên.']],
  ['nam-tet-gile','Gile đỏ, sơ mi xanh','Preppy',[HEN,CHOI,HOC],'shirt-blue','trouser-khaki','loafer-brown','vest-burgundy',TAY,'Gile đỏ rượu · sơ mi xanh · quần be',['Đỏ trầm đi với xanh nhạt nên không bị chói.','Hợp buổi đi chúc Tết nhà bạn bè.']],
  // Du xuân, đi bộ cả ngày
  ['nam-xuan-polo','Polo trắng, quần be','Nhẹ nhàng',[CHOI,HEN,DI],'polo-white','trouser-khaki','sneaker-white',KHONG,'crossbody-black','Polo trắng · quần be · sneaker trắng',['Mang đôi giày đã quen chân, đừng mang giày mới.','Túi đeo chéo để hai tay rảnh.']],
@@ -49,7 +49,7 @@ const NAM:Row[]=[
  ['nam-bien-toi','Sơ mi xanh, sandal nâu','Nhẹ nhàng',[HEN,CHOI],'shirt-blue','trouser-cream','sandal-brown',KHONG,TAY,'Sơ mi xanh nhạt · quần trắng ngà · sandal nâu',['Bộ đi ăn tối ven biển, vẫn đôi sandal ban ngày.','Quần dài cũng che muỗi buổi tối.']],
  // Mưa rào giữa chiều
  ['nam-rao-short','Thun đen, short be','Sporty',[CHOI,DI],'tee-black','short-khaki','slide-black',KHONG,'backpack-black','Thun đen · short be · dép đen',['Quần ngắn không quét gấu xuống vũng nước.','Nhét một áo thun khô trong túi ni lông.']],
- ['nam-rao-polo','Polo navy, short đen','Tối giản',[CHOI,HOC,DI],'polo-navy','short-black','sneaker-black',KHONG,'backpack-black','Polo navy · short đen · sneaker đen',['Cả bộ tối màu nên vết nước không lộ.','Mang thêm đôi tất khô, ướt giày mới thấy quý.']],
+ ['nam-rao-polo','Polo navy, short đen','Clean fit',[CHOI,HOC,DI],'polo-navy','short-black','sneaker-black',KHONG,'backpack-black','Polo navy · short đen · sneaker đen',['Cả bộ tối màu nên vết nước không lộ.','Mang thêm đôi tất khô, ướt giày mới thấy quý.']],
  ['nam-rao-gio','Khoác gió xanh, short đen','Sporty',[DI,CHOI],'tee-white','short-black','slide-black','wind-blue','backpack-black','Khoác gió xanh · thun trắng · short đen',['Mưa to thì mặc áo mưa bên ngoài khoác gió.','Đường trơn thì dép quai bản to giữ chân chắc hơn dép xỏ ngón.']]
 ];
 
@@ -64,8 +64,8 @@ const NU:Row[]=[
  ['nu-jean-hong','Sơ mi hồng, jean đen','Nhẹ nhàng',[HEN,HOC,CHOI],'shirt-pink','jean-black','loafer-black',KHONG,'bag-black','Sơ mi hồng · jean đen · loafer đen',['Đen ở dưới giữ cho màu hồng không bị ngọt quá.','Giày và túi cùng đen là đủ, khỏi thêm gì.']],
  // Đen trắng mà không chán
  ['nu-den-kem','Thun đen, chân váy kem','Preppy',[CHOI,HEN,HOC],'tee-black','skirt-cream','loafer-black',KHONG,'bag-black','Thun đen · chân váy kem · loafer đen',['Đen ở trên, sáng ở dưới, bộ nhẹ hẳn đi.','Lót thêm quần short mỏng nếu vải váy mỏng.']],
- ['nu-den-jean','Thun trắng, jean đen','Tối giản',[HOC,CHOI,DI],'tee-white','jean-black','sneaker-white',KHONG,'crossbody-black','Thun trắng · jean đen · sneaker trắng',['Áo và giày cùng trắng kẹp quần đen ở giữa.','Sơ vin một bên cho bộ đỡ phẳng.']],
- ['nu-den-vay','Váy đen, sneaker trắng','Tối giản',[CHOI,HEN,DI],'dress-black',LIEN,'sneaker-white',KHONG,'crossbody-black','Váy đen · sneaker trắng · túi đeo chéo',['Đôi sneaker làm chiếc váy đi tiệc thành đồ đi chơi.','Giữ giày thật trắng vì đó là chỗ sáng nhất.']],
+ ['nu-den-jean','Thun trắng, jean đen','Clean fit',[HOC,CHOI,DI],'tee-white','jean-black','sneaker-white',KHONG,'crossbody-black','Thun trắng · jean đen · sneaker trắng',['Áo và giày cùng trắng kẹp quần đen ở giữa.','Sơ vin một bên cho bộ đỡ phẳng.']],
+ ['nu-den-vay','Váy đen, sneaker trắng','Clean fit',[CHOI,HEN,DI],'dress-black',LIEN,'sneaker-white',KHONG,'crossbody-black','Váy đen · sneaker trắng · túi đeo chéo',['Đôi sneaker làm chiếc váy đi tiệc thành đồ đi chơi.','Giữ giày thật trắng vì đó là chỗ sáng nhất.']],
  // Sáng thứ Hai, năm phút là xong
  ['nu-lam-kem','Sơ mi xanh, quần trắng ngà','Thanh lịch',[LAM,HEN],'shirt-blue','trouser-cream','loafer-black',KHONG,'tote-black','Sơ mi xanh · quần trắng ngà · loafer đen',['Treo sẵn cả bộ tối hôm trước, sáng khỏi tìm.','Soi quần dưới nắng một lần trước khi mặc.']],
  ['nu-lam-blazer','Blazer kem, quần navy','Thanh lịch',[LAM,HEN],'tee-white','trouser-navy','loafer-black','blazer-cream','tote-black','Blazer kem · thun trắng · quần navy',['Để sẵn blazer ở chỗ làm, có hẹn thì khoác vào.','Áo thun bên trong phải phẳng và mới.']],
@@ -78,7 +78,7 @@ const NU:Row[]=[
  ['nu-tiec-hong','Váy hồng, blazer kem','Thanh lịch',[TIEC,HEN],'dress-rose',LIEN,'heel-cream','blazer-cream','bag-silver','Váy hồng · blazer kem · giày gót kem',['Khoác hờ blazer trên vai khi chụp ảnh.','Túi bạc là chỗ sáng duy nhất, khỏi đeo thêm nhiều trang sức.']],
  ['nu-tiec-den','Blazer kem, thun đen','Thanh lịch',[TIEC,HEN,LAM],'tee-black','trouser-charcoal','heel-black','blazer-cream','bag-silver','Blazer kem · thun đen · quần xám đậm',['Tan làm đi tiệc luôn: chỉ đổi giày và túi.','Màu kem gần mặt giúp ảnh trong phòng tối sáng hơn.']],
  // Tết, đỏ một món thôi
- ['nu-tet-aodai','Áo dài đỏ, giày kem','Thanh lịch',[TIEC],'ao-dai-red',LIEN,'heel-cream',KHONG,TAY,'Áo dài đỏ · quần trắng · giày gót kem',['Đỏ đã nằm ở áo, giày và túi để màu nhạt.','Đi xe máy thì gấp gọn hai tà trước khi ngồi lên yên.']],
+ ['nu-tet-aodai','Áo dài đỏ, giày kem','Nét Việt',[TIEC],'ao-dai-red',LIEN,'heel-cream',KHONG,TAY,'Áo dài đỏ · quần trắng · giày gót kem',['Đỏ đã nằm ở áo, giày và túi để màu nhạt.','Đi xe máy thì gấp gọn hai tà trước khi ngồi lên yên.']],
  ['nu-tet-tui','Sơ mi trắng, túi đỏ','Preppy',[HEN,LAM,CHOI],'shirt-white','trouser-navy','loafer-black',KHONG,'bag-burgundy','Sơ mi trắng · quần navy · túi đỏ trầm',['Chiếc túi là món đỏ duy nhất, vậy là đủ Tết.','Hợp buổi đi chúc Tết đồng nghiệp.']],
  ['nu-tet-xanh','Váy xanh, túi đỏ','Mềm mại',[CHOI,HEN],'dress-blue',LIEN,'heel-cream',KHONG,'bag-burgundy','Váy xanh nhạt · giày gót kem · túi đỏ trầm',['Đỏ trầm trên nền xanh nhạt nên không bị chói.','Mang theo khoác mỏng nếu đi về buổi tối.']],
  // Du xuân, đi bộ cả ngày
@@ -93,13 +93,13 @@ const NU:Row[]=[
  ['nu-nang-bo','Thun vàng bơ, short xám','Nhẹ nhàng',[CHOI,DI],'tee-butter','short-grey','slide-cream',KHONG,'canvas-cream','Thun vàng bơ · short xám · sandal kem',['Màu nhạt đỡ hút nắng hơn màu đậm.','Áo rộng hơn người một chút cho gió lùa qua.']],
  ['nu-nang-xanh','Sơ mi xanh, short kem','Nhẹ nhàng',[CHOI,DI,HEN],'shirt-blue','short-cream','sneaker-white',KHONG,'canvas-cream','Sơ mi xanh · short kem · sneaker trắng',['Sơ mi tay dài mỏng che nắng tốt hơn áo thun.','Nhét nửa vạt trước cho thấy cạp cao.']],
  // Hai ngày đi biển, một túi
- ['nu-bien-thun','Thun đen, short kem','Tối giản',[CHOI,DI],'tee-black','short-cream','slide-cream',KHONG,'canvas-cream','Thun đen · short kem · sandal kem',['Bộ ngồi xe đi biển: thoáng và không cấn.','Áo thun này tối còn mặc ngủ được.']],
+ ['nu-bien-thun','Thun đen, short kem','Clean fit',[CHOI,DI],'tee-black','short-cream','slide-cream',KHONG,'canvas-cream','Thun đen · short kem · sandal kem',['Bộ ngồi xe đi biển: thoáng và không cấn.','Áo thun này tối còn mặc ngủ được.']],
  ['nu-bien-vay','Váy hồng, sandal kem','Mềm mại',[CHOI,HEN],'dress-rose',LIEN,'slide-cream',KHONG,'canvas-cream','Váy hồng · sandal kem · túi vải',['Bộ đi ăn tối ven biển, vẫn đôi sandal ban ngày.','Váy liền chỉ tốn một chỗ trong túi.']],
  ['nu-bien-so-mi','Sơ mi xanh, sandal kem','Nhẹ nhàng',[CHOI,DI],'shirt-blue','short-cream','slide-cream',KHONG,'canvas-cream','Sơ mi xanh · short kem · sandal kem',['Xắn tay lên, ra nắng thì thả xuống che tay.','Sơ mi mỏng phơi quạt một đêm là khô.']],
  // Mưa rào giữa chiều
  ['nu-rao-short','Thun đen, short xám','Sporty',[CHOI,DI],'tee-black','short-grey','slide-cream',KHONG,'backpack-black','Thun đen · short xám · sandal kem',['Quần ngắn không quét gấu xuống vũng nước.','Nhét một áo thun khô trong túi ni lông.']],
  ['nu-rao-gio','Khoác gió xanh, short xám','Sporty',[DI,CHOI],'tee-white','short-grey','slide-cream','wind-blue','backpack-black','Khoác gió xanh · thun trắng · short xám',['Mưa to thì mặc áo mưa bên ngoài khoác gió.','Đường trơn thì dép quai bản to giữ chân chắc hơn dép xỏ ngón.']],
- ['nu-rao-polo','Polo trắng, jean đen','Tối giản',[HOC,CHOI,DI],'polo-white','jean-black','sneaker-black',KHONG,'crossbody-black','Polo trắng · jean đen · sneaker đen',['Quần và giày tối màu thì vết nước không lộ.','Xắn gấu quần một nấc trước khi ra đường.']]
+ ['nu-rao-polo','Polo trắng, jean đen','Clean fit',[HOC,CHOI,DI],'polo-white','jean-black','sneaker-black',KHONG,'crossbody-black','Polo trắng · jean đen · sneaker đen',['Quần và giày tối màu thì vết nước không lộ.','Xắn gấu quần một nấc trước khi ra đường.']]
 ];
 
 const made=(who:ClothingWearer)=>([id,title,style,occasions,top,bottom,shoes,layer,bag,note,tips]:Row):ClothingLook=>({id,who,title,style,note,image:'',alt:'Minh hoạ '+note.replaceAll(' · ',', ').replace(/^./,letter=>letter.toLowerCase()),occasions,selection:{top,bottom,layer,shoes,bag},tips});

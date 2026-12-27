@@ -26,7 +26,7 @@ test('mỗi bên có tủ riêng, đủ bộ cho mọi dịp và không món nà
  // Người mặc mẫu đi đúng với bên của bộ đó.
  assert.deepEqual(Object.keys(CLOTHING_WEAR).map(id=>id+':'+CLOTHING_LOOKS.find(look=>look.id===id).who).sort(),['clean:nam','denim:nam','office:nu','soft:nu']);
  for(const look of wearerLooks('nam'))assert.doesNotMatch([look.title,look.note,look.alt,...look.tips].join(' '),WOMEN,look.id);
- for(const piece of wearerPieces(CLOTHING_PIECES,'nam').filter(piece=>piece.kind!=='none')){assert.doesNotMatch(piece.name+' '+piece.note,WOMEN,piece.id);assert.ok(!piece.kind||piece.id==='ao-dai-navy','đồ nam chỉ có áo dài là món liền bộ: '+piece.id);}
+ for(const piece of wearerPieces(CLOTHING_PIECES,'nam').filter(piece=>piece.kind!=='none')){assert.doesNotMatch(piece.name+' '+piece.note,WOMEN,piece.id);assert.ok(!piece.kind||piece.id.startsWith('ao-dai-'),'đồ nam chỉ có áo dài là món liền bộ: '+piece.id);}
  assert.ok(wearerPieces(CLOTHING_PIECES,'nu').some(piece=>piece.kind==='dress'));assert.equal(otherWearer('nam'),'nu');assert.equal(otherWearer('nu'),'nam');
  assert.equal(wearerSlot('top','nam'),'Áo');assert.equal(wearerSlot('bottom','nam'),'Quần');assert.equal(wearerSlot('top','nu'),'Áo, váy');
 });

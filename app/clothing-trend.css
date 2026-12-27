@@ -1,0 +1,80 @@
+/* Mặc gì: phụ kiện đeo kèm một bộ, và những trang kể về từng gu đang được mặc. Dùng lại nền, thẻ và chữ của trang; chỉ thêm phần còn thiếu. */
+
+/* Phụ kiện đeo ngay trên hình ghép */
+.cl-fit-extra {pointer-events:none;filter:drop-shadow(0 1px 2px var(--cl-shade))}
+/* Phụ kiện bày cạnh bộ đồ: xếp so le như trải đồ ra giường */
+.cl-side-extras {display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
+.cl-side-extras>span {display:block;width:calc(var(--side,96px)*var(--wide,1));filter:drop-shadow(0 4px 5px var(--cl-shade))}
+.cl-side-extras>span:nth-child(even) {margin-left:22px}
+.cl-side-extras[data-count="3"] {--side:82px;gap:8px}
+.cl-side-extras[data-count="4"] {--side:68px;gap:7px}
+.cl-look-stage>.cl-side-extras {position:absolute;z-index:3;left:20px;bottom:30px}
+
+/* Dòng phụ kiện trong thẻ “Vì sao bộ này?” */
+.cl-now-swap i.is-extra {overflow:hidden}
+.cl-now-swap i.is-extra .cl-tile-fit {width:32px;height:32px;filter:none}
+
+/* Danh sách gợi ý phụ kiện dưới một bộ */
+.cl-extra-rows {display:grid;gap:7px;margin:4px 16px 0}
+.cl .cl-extra-rows>button {display:flex;align-items:center;gap:13px;width:100%;min-height:78px;padding:8px 14px 8px 8px;border-radius:26px;background:var(--cl-card);text-align:left}
+.cl .cl-extra-rows>button[aria-pressed=true] {box-shadow:inset 0 0 0 2.5px var(--cl-press)}
+.cl-extra-rows .cl-tile {width:66px;height:62px;border-radius:20px}
+.cl-extra-rows>button>span:nth-child(2) {flex:1;min-width:0}
+.cl-extra-rows strong {display:block;font-size:16px;font-weight:660;letter-spacing:-.026em;line-height:1.24}
+.cl-extra-rows small {display:block;margin-top:2px;font-size:14.5px;letter-spacing:-.012em;line-height:1.34;color:var(--cl-muted);text-wrap:pretty}
+.cl-extra-rows i {display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--cl-soft);color:var(--cl-text)}
+.cl-extra-rows>button[aria-pressed=true]>i {background:var(--cl-press);color:var(--cl-press-ink)}
+
+/* Hàng phụ kiện trong Phối đồ */
+.cl-chips.is-small {margin-top:4px}
+.cl .cl-chips.is-small>button {min-height:44px;padding:0 14px;border-radius:22px;font-size:14.5px}
+.cl .cl-extra-say {margin:8px 16px 0;padding:12px 16px;border-radius:22px;background:var(--cl-card);font-size:14.5px;letter-spacing:-.012em;line-height:1.42;color:var(--cl-muted)}
+.cl-extra-say strong {font-weight:660;color:var(--cl-text)}
+/* Viền nhãn dán mảnh hơn của áo quần, để dây chuyền và gọng kính không bị dày lên */
+.cl-placed[data-key^=pk-] .cl-cutout {display:block;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 5px #1b2a0033)}
+
+/* Phụ kiện trong Tủ đồ. Hàng nhóm dài hơn màn hình nên nút tìm đứng yên ở mép phải. */
+.cl .cl-hang>.cl-chips>.is-icon {position:sticky;right:-4px;z-index:2;flex:none;background:#fff;box-shadow:-10px 0 10px 2px var(--tone)}
+.cl .cl-hang[data-slot=extra] .cl-hang-rail>button>span {--wide:min(196px,232px/var(--tall,1));bottom:34px;width:var(--wide);margin-left:calc(var(--wide)/-2)}
+.cl-hang[data-slot=extra] .cl-hang-rail>button>span {transform:scale(.52)}
+.cl .cl-sheet>.cl-chips.is-small {margin:-8px 0 14px}
+.cl .cl-sheet>.cl-tips {margin-top:14px}
+
+/* Đang hot: mỗi gu một tấm */
+.cl .cl-look-tabs {grid-template-columns:auto auto auto}
+.cl .cl-look-tabs>button {padding:0 6px;white-space:nowrap}
+.cl-trend-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px 0}
+.cl .cl-trend-card {display:flex;flex-direction:column;align-items:stretch;padding:14px 14px 16px;border-radius:30px;background:var(--tone);color:var(--cl-ink);text-align:left}
+.cl-trend-card strong {margin-top:12px;font-size:19px;font-weight:760;letter-spacing:-.036em;line-height:1.14;text-wrap:balance}
+.cl-trend-card small {margin-top:4px;font-size:14.5px;letter-spacing:-.014em;line-height:1.34;text-wrap:pretty}
+.cl-trend-figure {position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:206px;container-type:inline-size}
+.cl-trend-figure>.cl-fit {width:min(60cqw,calc(200px*var(--fit-ratio)));height:auto;margin:0 0 0 auto}
+.cl-trend-figure>.cl-side-extras {--side:34cqw;position:absolute;z-index:2;left:0;bottom:8px;gap:12px}
+.cl-trend-figure>.cl-side-extras>span:nth-child(even) {margin-left:7cqw}
+.cl-shelf.is-extras {padding-top:4px}
+.cl .cl-shelf.is-extras>button {flex-basis:118px;gap:9px;padding:9px 8px 13px}
+.cl-shelf.is-extras>button>span {position:relative;display:grid;place-items:center;width:100%;height:98px}
+.cl-shelf.is-extras em,.cl-trend-keys em {position:absolute;right:4px;top:4px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#1b1812;color:#fff}
+
+/* Trang của một gu */
+.cl-trend-stage {display:flex;flex-direction:column;min-height:470px;overflow:hidden}
+.cl-trend-copy {position:relative;z-index:3;width:56%;padding:14px 0 0 18px}
+.cl-trend-copy h2 {font-family:Bricolage,Geist,sans-serif;font-size:42px;font-weight:800;letter-spacing:-.028em;line-height:1;text-wrap:balance}
+.cl-trend-copy h2[data-long="1"] {font-size:35px;line-height:1.02}
+.cl-trend-copy h2[data-long="2"] {font-size:31px;line-height:1.04}
+.cl .cl-trend-copy p {margin:12px 0 0;font-size:16px;letter-spacing:-.016em;line-height:1.38;text-wrap:balance}
+.cl-trend-stage>.cl-trend-figure {position:absolute;inset:auto 0 20px;height:398px}
+.cl-trend-stage>.cl-trend-figure>.cl-fit {width:min(58cqw,calc(388px*var(--fit-ratio)));margin-right:6px}
+.cl-trend-stage>.cl-trend-figure>.cl-side-extras {--side:112px;left:20px;bottom:8px;gap:16px}
+.cl-trend-stage>.cl-trend-figure>.cl-side-extras>span:nth-child(even) {margin-left:26px}
+.cl-trend-say {margin:14px 18px 0}
+.cl .cl-trend-say p {margin:0;font-size:17px;letter-spacing:-.02em;line-height:1.46;text-wrap:pretty}
+.cl .cl-trend-say a {display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:14px;letter-spacing:-.01em;color:var(--cl-muted);text-underline-offset:3px}
+.cl .cl-trend-say.is-note p {font-size:14.5px;letter-spacing:-.012em;color:var(--cl-muted)}
+.cl-trend-keys.cl-pairs {grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:7px}
+.cl-trend-keys .cl-tile {position:relative;height:92px;border-radius:24px}
+.cl-trend-keys>button {hyphens:none}
+.cl-trend-tips {margin-top:16px!important}
+.cl-trend-tips strong {font-weight:680}
+@container clothing (width < 372px) {.cl-look-stage>.cl-side-extras {left:12px;--side:78px}.cl .cl-look-tabs>button {font-size:14px}}
+@media (prefers-reduced-motion:reduce) {.cl-extra-rows>button,.cl-trend-card {transition:none}}

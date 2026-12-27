@@ -134,6 +134,18 @@ Bốn chỗ mới, không thêm nút nào ở trang chính. Kiểu dáng nằm t
 - **Nơi cất đồ** thành trang riêng (`detail === 'store'`), mở từ Tủ đồ, Chăm đồ, ô Tìm và các trang khác. Mỗi chỗ cất là một ô đúng hình dáng của nó: thanh treo, kệ, ngăn kéo, hộp. “Cất đồ sau giặt” vẫn ở lại Chăm đồ. Dữ liệu nơi cất không đổi.
 - **Tủ đồ** còn sào treo, món hợp với nhau, bộ đang có món đó và sáu ô việc.
 
+## Đợt 7: gu đang được mặc và phụ kiện (27/12/2026)
+
+Đợt này là nội dung: dùng lại nền, thẻ và chữ đang có, không đổi bố cục trang nào. Phần kiểu dáng còn thiếu nằm trong `app/clothing-trend.css`.
+
+- **Đang hot** là thẻ mở đầu của Lookbook (`content/clothing-trends.ts`, `lib/clothing-trends.mjs`, `components/clothing-trend.tsx`). Mỗi bên tám gu: Clean fit, Acubi, Y2K, áo bóng đá, Preppy, Công sở mềm, Nét Việt; đồ nữ thêm Coquette, đồ nam thêm Đường phố. Trang của một gu trả lời bốn câu: trông thế nào, vì sao đang được mặc, bắt đầu từ món nào đang có, hay sai ở đâu. Lý do “đang được mặc” phải có nguồn ghi năm; gu quen lâu nay như Preppy, Coquette thì không ghi nguồn. Cuối năm 2027 đọc lại toàn bộ phần này.
+- “Ghép gu này cho hôm nay” giữ buổi đang chọn nếu gu có bộ cho buổi đó, không thì đổi sang buổi gu hay được mặc và nói rõ là đã đổi (`trendOccasion`). Bộ mẫu luôn được xét khi ghép, kể cả khi từng cặp của nó rớt ở vòng lọc.
+- **Món và bộ mới**: 22 món (`content/clothing-new-pieces.ts`) và 57 bộ (`content/clothing-trend-looks.ts`), thành 71 bộ nam và 73 bộ nữ. Món có hoạ tiết ghi `print`: không đem đổi màu, không dùng cho Hẹn màu chụp ảnh, và được nhắc khi đi phỏng vấn, lễ chùa, viếng tang. Gu cũ “Tối giản” nay tên là “Clean fit”.
+- **Phụ kiện** (`content/clothing-extras.ts`, `lib/clothing-extras.mjs`, `components/clothing-extras.tsx`): 40 món, đồ nam thấy 26, đồ nữ thấy đủ 40. Phụ kiện không phải phần thứ sáu của bộ đồ: thiếu thì bộ vẫn đủ. Ba điều giữ xuyên suốt khi gợi ý: mỗi chỗ đeo một món, cả bộ một món nổi, dịp trang nghiêm thì thật ít (`EVENT_ONLY`). Món nào cũng phải có câu lý do đọc từ chính bộ đồ, trời và buổi đi; món đang có trong tủ đứng trước.
+- Phụ kiện có mặt ở: trang xem kỹ một bộ (đeo thử, tháo ra, ghi kèm khi bấm “Mặc bộ này”), Phối đồ (dán lên bảng), Tủ đồ và Điểm danh (ghi món đang có), dòng cuối của thẻ “Vì sao bộ này?”, Đã lưu, ô Tìm, ảnh Hỏi bạn bè và bản xuất.
+- **Cẩm nang** thêm bốn bài có hình: Đeo mấy món là vừa; Thắt lưng, giày, túi cùng họ màu; Chọn kính râm che được nắng; Giữ phụ kiện bền và sáng.
+- Ảnh phụ kiện do app tự dựng bằng mô hình ba chiều, không chụp hay chép mẫu của hãng nào. Áo quần mới được cắt, may lại trên máy từ chính những ảnh món đồ đã có trong app. Không vẽ logo, huy hiệu đội bóng hay linh vật có bản quyền.
+
 ## Dữ liệu
 
 Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở tầng ngoài; bản app cũ bỏ qua khóa lạ nên vẫn đọc được:
@@ -141,6 +153,7 @@ Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở 
 - `layout`: `{tone, items: {top|bottom|layer|shoes|bag|sticker: [x, y, cỡ, góc]}, sticker?}`, toàn số nguyên. Kiểm bằng `validClothingLayout`.
 - `wornOn`: ngày đã mặc, dạng `2026-12-26`.
 - `event`: mã dịp cần để ý; `occasion` vẫn là một trong sáu buổi.
+- `extras`: tối đa bốn mã phụ kiện đeo kèm; `extraAt`: `{mã: [x, y, cỡ, góc]}`, chỗ dán trên bảng. Phụ kiện đang có thì ghi chung sổ `wardrobe` với quần áo (`EXTRA_PIECES`), và mọi nơi ghi tủ đều phải giữ lại (`prepareClothingWrite`).
 - `uniform`: bộ đồng phục. Bản không có `auto` là bộ mẫu để xếp các ngày mặc đồng phục.
 - `week`: bộ do “Xếp giúp cả tuần” chọn, 1 là trang chọn, 2 là người dùng đã vuốt hoặc đổi buổi.
 - `auto`: trang tự ghi khi bấm “Mặc bộ này” hoặc chọn bộ ghép cho một ngày. Album giữ tối đa 14 bộ loại này đã qua ngày (`tidyClothingBoards`), nên mặc mỗi ngày cũng không đầy 40 chỗ. Người dùng bấm lưu, dán bảng hay ghi chú thì bộ thành của họ: bỏ `auto`, không bao giờ bị dọn, đổi ý mặc bộ khác cũng chỉ bỏ ngày.
@@ -164,13 +177,13 @@ Sổ trong máy `ttl-clothing-day-v1:<chủ>` có thêm sáu phần, dữ liệu
 - `components/clothing-now|ask|studio|rail|week|detail|fit.tsx`: các màn.
 - `lib/clothing-match.mjs`, `lib/clothing-day.mjs`, `lib/clothing-roll.mjs`: ghép bộ, sổ trong ngày, điểm danh.
 - `components/use-clothing-day.ts`, `components/clothing-why.tsx`, `components/clothing-roll.tsx`, `components/clothing-find.tsx`: trời và ngày, lý do, điểm danh, bảng Tìm và Chuyển trang.
-- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`, `clothing-help.css`, `clothing-tet.css`, `clothing-learn.css`, `clothing-weekly.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx`, `web-pages/app-styles.ts` và `mobile/app-styles.ts`.
+- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`, `clothing-help.css`, `clothing-tet.css`, `clothing-learn.css`, `clothing-weekly.css`, `clothing-trend.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx`, `web-pages/app-styles.ts` và `mobile/app-styles.ts`.
 - Các tệp `clothing-atelier`, `-bold`, `-color-desk`, `-day-station`, `-departure`, `-look-studio`, `-retro-desk`, `-sample-bench`, `-style-lab`, `-volumes` không còn được trang gọi tới, giữ lại để tái sử dụng.
 
 ## Kiểm
 
-`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Đợt 2 có `clothing-snap`, `garment-cutter`, `garment-photos-device`, `garment-photo-account` và `clothing-howto`. Đợt 3 có `clothing-help`, Đợt 4 có `clothing-tet`, Đợt 5 có `clothing-learn` (người thử vẽ bằng điểm ảnh trong `clothing-figure.mjs`), Đợt 6 có `clothing-weekly`. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
+`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Đợt 2 có `clothing-snap`, `garment-cutter`, `garment-photos-device`, `garment-photo-account` và `clothing-howto`. Đợt 3 có `clothing-help`, Đợt 4 có `clothing-tet`, Đợt 5 có `clothing-learn` (người thử vẽ bằng điểm ảnh trong `clothing-figure.mjs`), Đợt 6 có `clothing-weekly`, Đợt 7 có `clothing-trends`. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
 
 ## Khi cần trở về bản trước
 
-Đưa giao diện về bản trước thì vẫn giữ danh mục món và bộ mới trong `content/clothing-catalog.ts` và `content/clothing-looks.ts`: bộ người dùng đã lưu có thể đang dùng các món đó, bỏ đi là dữ liệu Mặc gì của họ không còn hợp lệ.
+Đưa giao diện về bản trước thì vẫn giữ danh mục món, bộ mới và phụ kiện trong `content/clothing-catalog.ts`, `clothing-looks.ts`, `clothing-new-pieces.ts`, `clothing-trend-looks.ts` và `clothing-extras.ts`, cùng phần kiểm `extras` trong `lib/clothing-records.mjs`: bộ người dùng đã lưu có thể đang dùng các món đó, bỏ đi là dữ liệu Mặc gì của họ không còn hợp lệ.

@@ -5192,6 +5192,163 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "imageScope": "legacy"
   },
   {
+    "id": "clothing:phu-kien",
+    "area": "clothing",
+    "title": "Đeo mấy món là vừa",
+    "category": "Phối đồ",
+    "description": "Một món nổi, vài món nhỏ, còn lại để yên.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Soi gương rồi bớt một món: Mắt dừng lại ở hai chỗ trở lên thì tháo bớt. Cả bộ chỉ nên có một món nổi, những món còn lại nhỏ và cùng tông."
+      },
+      {
+        "id": "step_1",
+        "text": "Áo có hình thì phụ kiện để trơn: Áo kẻ, áo in hay đồ hoa nhí đã đủ chuyện để nhìn, phụ kiện chọn màu trơn. Áo trơn mới là lúc đeo món nổi."
+      },
+      {
+        "id": "step_2",
+        "text": "Mỗi chỗ một món: Đầu, mắt, cổ, tay, eo: chỗ nào cũng chỉ một món là đẹp. Cổ đã có dây chuyền thì khăn treo vào quai túi."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Kidat, xu hướng của Gen Z",
+        "url": "https://kidat.in/blog/gen-z-fashion-trends/",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:cung-mau",
+    "area": "clothing",
+    "title": "Thắt lưng, giày, túi cùng họ màu",
+    "category": "Phối đồ",
+    "description": "Ba món này gọi nhau là bộ đồ gọn ngay.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Đen theo đen, nâu theo nâu: Giày đen thì thắt lưng đen, giày nâu thì thắt lưng nâu. Đậm nhạt lệch nhau một chút vẫn ổn."
+      },
+      {
+        "id": "step_1",
+        "text": "Kim loại cũng một màu: Khoá bạc đi với dây chuyền bạc, kính gọng bạc. Khoá vàng hợp đồng hồ vàng, trâm vàng và những màu nâu, kem, be."
+      },
+      {
+        "id": "step_2",
+        "text": "Chỉ sắm một chiếc thắt lưng: Chọn màu đen, khoá bạc nhỏ, mặt da trơn. Chiếc này đi được với jean, quần tây và cả quần be."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:kinh-ram",
+    "area": "clothing",
+    "title": "Chọn kính râm che được nắng",
+    "category": "Mua đồ",
+    "description": "Tròng đậm chưa chắc đã chống tia UV.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Đọc tem trước khi thử: Tìm chữ UV400, hoặc dòng chống 100% tia UVA và UVB. Tem không ghi gì thì để lại kệ, tròng đậm mấy cũng vậy."
+      },
+      {
+        "id": "step_1",
+        "text": "Đeo lên, cúi xuống lắc nhẹ: Kính không tuột, gọng không tì vào má khi cười, hai bên thái dương không bị siết là vừa."
+      },
+      {
+        "id": "step_2",
+        "text": "Trời tối thì tháo ra: Kính râm chỉ để ban ngày. Chạy xe lúc chập tối hoặc trời mưa thì cất đi, mắt cần đủ sáng để thấy đường."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:giu-phu-kien",
+    "area": "clothing",
+    "title": "Giữ phụ kiện bền và sáng",
+    "category": "Chăm đồ",
+    "description": "Bạc xỉn, da nứt, mũ ố: phần lớn tránh được.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Đồ bạc: cất kín, lau khô: Cất trong túi có khoá kéo. Xỉn thì lau bằng khăn mềm khô. Tháo ra khi tắm, đi bơi và lúc xịt nước hoa."
+      },
+      {
+        "id": "step_1",
+        "text": "Thắt lưng da: tránh nắng: Lau bụi bằng khăn hơi ẩm rồi để khô chỗ mát. Phơi nắng hay sấy nóng làm da khô và nứt."
+      },
+      {
+        "id": "step_2",
+        "text": "Mũ: lau viền trán, phơi giữ dáng: Lau viền trán bằng khăn ẩm sau mỗi lần đội. Muốn giặt thì đọc nhãn trước, giặt xong úp lên một chiếc bát cho giữ dáng."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
     "id": "meal:first-cook",
     "area": "meal",
     "title": "Mới nấu? Bắt đầu từ đây",
