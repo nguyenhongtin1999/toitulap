@@ -1,0 +1,50 @@
+/* Mặc gì, học phối bằng đồ của mình: công thức phối, ghép lại từ ảnh, màu hợp với bạn, thẻ số đo.
+   Dùng chung mảng màu, cỡ chữ và nút bấm của clothing-now.css, clothing-help.css, clothing-tet.css; ở đây chỉ có phần riêng. */
+
+/* Công thức phối: hai bộ chồng khít lên nhau, kéo vạch giữa để thấy món nào vừa đổi */
+.cl-formula-stage {padding:0;overflow:hidden}
+.cl-formula-stage>header {position:absolute;z-index:6;left:8px;right:16px;top:8px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.cl-formula-stage>header>* {pointer-events:auto}
+.cl-formula-stage>header>span {padding:8px 13px 9px;border-radius:18px;background:#ffffffc7;color:#1b1812;font-size:14.5px;font-weight:620;letter-spacing:-.018em;line-height:1;font-variant-numeric:tabular-nums}
+.cl-formula-wipe {position:relative;height:clamp(338px,100svh - 372px,480px);color:var(--cl-ink);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cl-formula-wipe>div {position:absolute;inset:0;display:grid;place-items:center;padding:52px 0 26px;background:var(--tone)}
+.cl-formula-wipe>div+div {clip-path:inset(0 0 0 var(--at));transition:clip-path .2s cubic-bezier(.2,.8,.3,1)}
+.cl-formula-wipe::after {content:"";position:absolute;z-index:3;top:0;bottom:0;left:var(--at);width:3px;margin-left:-1.5px;background:#fff;transition:left .2s cubic-bezier(.2,.8,.3,1)}
+.cl-formula-wipe[data-live]>div+div,.cl-formula-wipe[data-live]::after,.cl .cl-formula-wipe[data-live]>button {transition:none}
+.cl-formula-wipe .cl-formula-doll,.cl-formula-stack {height:clamp(260px,100svh - 450px,402px)}
+.cl-formula-stack {position:relative;display:block}
+.cl-formula-stack>.cl-formula-doll {height:100%;margin:0}
+/* Khung có túi rộng về một bên: dời cả bộ sang để đường kéo đi đúng giữa người */
+.cl-formula-wipe>div>:is(.cl-formula-doll,.cl-formula-stack)[style*="120 /"] {transform:translateX(11.67%)}
+.cl-formula-marks {position:absolute;z-index:14;inset:0;width:100%;height:100%;overflow:visible;stroke:#1b1812;stroke-width:1.250;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.cl .cl-formula-wipe>button {position:absolute;z-index:4;left:var(--at);top:50%;display:grid;place-items:center;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:26px;background:#fff;color:#1b1812;transition:left .2s cubic-bezier(.2,.8,.3,1)}
+.cl-formula-side {position:absolute;z-index:2;bottom:14px;display:grid;gap:8px}
+.cl-formula-side[data-side=before] {left:14px;justify-items:start}
+.cl-formula-side[data-side=after] {right:14px;justify-items:end}
+.cl-formula-side em {padding:8px 14px 9px;border-radius:18px;background:#fff;color:#1b1812;font-size:15px;font-style:normal;font-weight:640;letter-spacing:-.02em;line-height:1.05}
+.cl-formula-side[data-side=after] em {background:#1b1812;color:#fff}
+.cl-formula-side i {display:grid;gap:5px;padding:0 4px}
+.cl-formula-side b {width:24px;height:24px;border-radius:12px;box-shadow:0 0 0 2.5px #fff}
+.cl-formula-say {padding:16px 18px 0}
+.cl .cl-formula-say h2 {font-family:Bricolage,Geist,sans-serif;font-size:31px;font-weight:800;letter-spacing:-.028em;line-height:1.08;outline:0}
+.cl .cl-formula-say p {margin:6px 0 0;font-size:17px;font-weight:520;letter-spacing:-.018em;line-height:1.42;text-wrap:pretty}
+.cl .cl-formula-found {margin:2px 18px 0;font-size:15.5px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted);text-wrap:pretty}
+.cl-formula-how {display:grid;margin:4px 16px 0;padding:4px 18px 4px 14px;border-radius:30px;background:var(--cl-card);list-style:none}
+.cl-formula-how li {display:flex;align-items:center;gap:12px;min-height:52px;padding:9px 0;font-size:15.5px;font-weight:560;letter-spacing:-.018em;line-height:1.36}
+.cl-formula-how span {text-wrap:pretty}
+.cl-formula-how li+li {border-top:1px solid var(--cl-line)}
+.cl-formula-how b {display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:15px;background:var(--cl-yellow);color:#1b1812;font-size:15px;font-weight:760}
+.cl .cl-formula .cl-note a {display:inline-flex;align-items:center;gap:2px}
+.cl .cl-formula>.cl-go {padding-block:8px}
+.cl-formula-next>.cl-tile {flex:none;width:46px;height:60px;margin-left:-6px;border-radius:16px}
+.cl-formula-next>.cl-tile>.cl-fit {height:52px;margin:auto}
+.cl-formulas {display:flex;gap:9px;overflow-x:auto;padding:4px 16px 6px;scroll-snap-type:x proximity;scroll-padding-left:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.cl-formulas::-webkit-scrollbar {display:none}
+.cl .cl-formulas>button {display:flex;flex-direction:column;align-items:center;flex:none;width:158px;padding:16px 10px 15px;border-radius:30px;background:var(--tone);color:var(--cl-ink);text-align:center;scroll-snap-align:start}
+.cl-formulas .cl-formula-stack {height:182px}
+.cl-formulas>button>strong {margin-top:12px;font-size:16.5px;font-weight:720;letter-spacing:-.034em;line-height:1.2}
+.cl-formulas>button>small {margin-top:4px;font-size:14px;font-weight:500;letter-spacing:-.018em;line-height:1.32;text-wrap:balance}
+.cl-formulas.is-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;padding-bottom:12px}
+.cl .cl-formulas.is-grid>button {width:auto}
+@media (prefers-reduced-motion:reduce) {.cl-formula-wipe>div+div,.cl-formula-wipe::after,.cl .cl-formula-wipe>button {transition:none}}
+.cl-formula-wipe[data-still]>div+div,.cl-formula-wipe[data-still]::after,.cl .cl-formula-wipe[data-still]>button {transition:none}

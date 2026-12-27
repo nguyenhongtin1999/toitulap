@@ -54,6 +54,7 @@ import "./clothing-snap.css";
 import "./clothing-howto.css";
 import "./clothing-help.css";
 import "./clothing-tet.css";
+import "./clothing-learn.css";
 import "./house-genz.css";
 import "./house-cleaning.css";
 import "./house-desk.css";
