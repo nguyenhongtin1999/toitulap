@@ -19,7 +19,7 @@ const monthNote=(story:MonthStory)=>story.words.length?'Đã mặc '+story.days+
 
 /** Dải màu hay mặc trong tháng. Chưa có gì thì để khung trống, không vẽ màu giả. */
 function ColourBar({story,named=false}:{story:MonthStory;named?:boolean}){
- return <span className="cl-month-bar" role="img" aria-label={story.colours.length?'Màu hay mặc: '+story.colours.map(colour=>colour.word+' '+colour.share+'%').join(', '):'Chưa có màu nào'} data-empty={!story.colours.length||undefined}>{story.colours.map(colour=><i key={colour.word} style={{flexGrow:colour.share,background:colour.hex}}>{named&&colour.share>=17&&<em data-ink={/^(?:đen|navy|nâu|đỏ|xám)$/.test(colour.word)||undefined}>{colour.word}</em>}</i>)}</span>;
+ return <span className="cl-month-bar" role="img" aria-label={story.colours.length?'Màu hay mặc: '+story.colours.map(colour=>colour.word+' '+colour.share+'%').join(', '):'Chưa có màu nào'} data-empty={!story.colours.length||undefined}>{story.colours.map(colour=><i key={colour.word} style={{flexGrow:colour.share,background:colour.hex}}>{named&&colour.share>=17&&<em data-ink={colour.dark||undefined}>{colour.word}</em>}</i>)}</span>;
 }
 
 /** Thẻ của tháng trong Đã lưu; cuối tháng và đầu tháng sau thì đứng trên cùng. */

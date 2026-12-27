@@ -31,7 +31,7 @@ export function clothingChoices(slot:ClothingSlot,catalog:ClothingPiece[],wardro
 export type ClothingCorner='palette'|'looks'|'care'|'guides';
 const CORNERS:{id:ClothingCorner;title:string;note:string;Icon:LucideIcon;tone:string}[]=[
  {id:'looks',title:'Lookbook',note:'Quẹt để chọn gu',Icon:Heart,tone:'pink'},{id:'palette',title:'Tông màu',note:'Ghép theo màu',Icon:Palette,tone:'sky'},
- {id:'care',title:'Chăm đồ',note:'Nhãn, giặt, ủi, cất',Icon:WashingMachine,tone:'mint'},{id:'guides',title:'Cẩm nang',note:'Làm theo từng hình',Icon:BookOpen,tone:'lilac'}
+ {id:'care',title:'Chăm đồ',note:'Giặt, ủi hay sửa',Icon:WashingMachine,tone:'mint'},{id:'guides',title:'Cẩm nang',note:'Làm theo từng hình',Icon:BookOpen,tone:'lilac'}
 ];
 /** Bộ này ở đâu ra, đủ ngắn để nằm dưới hình nhỏ. */
 export const outfitLabel=(outfit:ClothingOutfit)=>outfit.label||(outfit.mine?'Từ tủ của bạn':outfit.available?'Có '+outfit.available+' trên '+outfit.total+' món':'Bộ mẫu');
@@ -49,7 +49,7 @@ type Props={who:ClothingWearer;pick:ClothingOutfit;plan:ClothingBoard|null;names
  onTune:(title:string,selection:ClothingSelection)=>void;onKeep:(title:string,selection:ClothingSelection)=>void;onMix:()=>void;onRoll:()=>void;onAll:()=>void;/** Số Lookbook của tuần này, cho ô Lookbook thấy có gì mới. */issue:ClothingIssue;onCorner:(corner:ClothingCorner)=>void;onWho:()=>void};
 
 export function ClothingNow({who,pick,plan,names,ahead,tet,event,total,matched,others,worn,saved,missing,occasion,catalog,closet,wardrobe,sentence,tools,fix,tonight,earlier,mixing,explain,rate,onOccasion,onNext,onPlan,onOpen,onSave,onWear,onWorn,onWeek,onSwap,onWash,onTonight,onClose,onSkip,onTune,onKeep,onMix,onRoll,onAll,issue,onCorner,onWho}:Props){
- const cover=[...issue.art[who]].sort((a,b)=>b[3]-a[3])[0][0],fresh=catalog.find(piece=>piece.id===cover);
+ const cover=[...issue.art[who]].sort((a,b)=>b[3]-a[3])[0][0],fresh=catalog.find(piece=>piece.id===cover),waiting=closet.filter(piece=>wardrobe[piece.id]==='laundry').length;
  // Phần đang đổi thử gắn với đúng bộ đang xem: sang bộ khác là tự về mặc định.
  const [work,setWork]=useState<{pick:string;trial:ClothingSelection|null;open:ClothingSlot|null;kept:boolean}>({pick:'',trial:null,open:null,kept:false}),live=work.pick===pick.key?work:{pick:pick.key,trial:null,open:null,kept:false},{trial,open,kept}=live;
  const setTrial=(next:ClothingSelection|null)=>setWork({...live,trial:next}),setOpen=(next:ClothingSlot|null)=>setWork({...live,open:next});
@@ -92,7 +92,7 @@ export function ClothingNow({who,pick,plan,names,ahead,tet,event,total,matched,o
   {others.length>0&&<><div className="cl-trio" data-count={others.length}>{others.map((entry,index)=><button type="button" key={entry.key} data-tone={TONES[index]} aria-label={'Xem outfit '+entry.title} onClick={()=>onOpen(entry)}><OutfitFit selection={entry.selection} catalog={catalog} bag={false} label={entry.look.alt}/><strong>{outfitTitle(entry.title)}</strong><small>{outfitLabel(entry)}</small></button>)}</div>
   <button type="button" className="cl-go" onClick={onAll}>{matched>1?'Xem cả '+matched+' bộ để ':'Xem thêm gợi ý để '}{event?.go||occasion.toLowerCase()}<ChevronRight size={20} strokeWidth={2.1}/></button></>}
   <div className="cl-line"><h2>Góc khác của trang</h2></div>
-  <div className="cl-corners">{CORNERS.map(({id,title:name,note:hint,Icon,tone})=><button type="button" key={id} data-tone={tone} onClick={()=>onCorner(id)}>{id==='looks'&&fresh?<span className="cl-corner-art" aria-hidden="true"><GarmentPhoto piece={fresh}/></span>:<Icon size={22} strokeWidth={2}/>}<strong>{name}</strong><small>{id==='looks'?'Tuần này: '+issue.short:hint}</small></button>)}</div>
+  <div className="cl-corners">{CORNERS.map(({id,title:name,note:hint,Icon,tone})=><button type="button" key={id} data-tone={tone} onClick={()=>onCorner(id)}>{id==='looks'&&fresh?<span className="cl-corner-art" aria-hidden="true"><GarmentPhoto piece={fresh}/></span>:<Icon size={22} strokeWidth={2}/>}<strong>{name}</strong><small>{id==='looks'?'Tuần này: '+issue.short:id==='care'&&waiting?waiting+' món đang chờ':hint}</small></button>)}</div>
   <button type="button" className="cl-side" onClick={onWho}><ArrowLeftRight size={18} strokeWidth={2.1}/><span>{who==='nam'?'Đang xem đồ nam':'Đang xem đồ nữ'}</span><b>{who==='nam'?'Đổi sang đồ nữ':'Đổi sang đồ nam'}</b></button>
   <p className="cl-note">Hình ghép để hình dung cách phối, không phải ảnh sản phẩm hay thử đồ trên người bạn. Dự báo thời tiết: <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</p>
  </div>;
