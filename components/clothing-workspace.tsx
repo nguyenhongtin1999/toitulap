@@ -373,9 +373,11 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
   const result=wardrobeChange(os,{type:'entry',pieceId:piece.id,baseline:JSON.stringify(entry),value:on?{availability:'unavailable',careStage:'repair',pendingCare:['repair']}:{availability:'ready',careStage:'none',pendingCare:[]}}) as {ok:boolean;value?:ClothingState;error?:string};
   if(result.ok&&result.value)return save(result.value);setFeedback(result.error||'Chưa ghi được món cần sửa.');return false;
  };
- const offerFor=(piece:ClothingPiece,taken:string[],without:string[]):SortOffer|null=>{
-  const dates=Array.from({length:14},(_,index)=>dayAfter(today,index+1)).filter(date=>!taken.includes(date)&&!onDay(date).length&&!whenOn(date).rest&&!whenOn(date).uniform).slice(0,7);
-  for(const date of dates){const [best]=pickFor(date,whenOn(date),boards,weekSpent(boards,date,catalog),{limit:1,must:piece.id,without});if(best?.exact)return {piece:piece.id,day:date,label:tetDay(date)?.label||dayNames(date,today).title,selection:best.selection,title:best.title};}
+ const offerFor=(piece:ClothingPiece,taken:SortOffer[],without:string[]):SortOffer|null=>{
+  // Những bộ vừa gợi trong lượt này cũng tính như đã hẹn, để ba bộ liền nhau không lặp lại một chiếc váy hay áo khoác.
+  const seen=[...boards,...taken.map(offer=>({id:'don-'+offer.piece,name:offer.title,note:'',occasion:whenOn(offer.day).occasion,selection:offer.selection,day:offer.day}) as ClothingBoard)];
+  const dates=Array.from({length:14},(_,index)=>dayAfter(today,index+1)).filter(date=>!taken.some(offer=>offer.day===date)&&!onDay(date).length&&!whenOn(date).rest&&!whenOn(date).uniform).slice(0,7);
+  for(const date of dates){const [best]=pickFor(date,whenOn(date),seen,weekSpent(seen,date,catalog),{limit:1,must:piece.id,without});if(best?.exact)return {piece:piece.id,day:date,label:tetDay(date)?.label||dayNames(date,today).title,selection:best.selection,title:best.title};}
   return null;
  };
  // Cứu nguy: mở thẳng đúng sự cố khi tới từ ô Tìm hay từ món cần sửa ở Dọn tủ.

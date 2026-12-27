@@ -22,7 +22,7 @@ const low=(text:string)=>text.replace(/^./,letter=>letter.toLowerCase()),garment
 const RE_UNIQLO='https://www.uniqlo.com/vn/vi/special-feature/sustainability/re-uniqlo';
 
 type Props={who:ClothingWearer;/** Mùa Tết thì trang gọi là dọn tủ đón Tết. */tet:boolean;today:string;note:ClothingSortNote|undefined;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;entries?:Record<string,{updatedAt:number}>;boards:ClothingBoard[];wears:{pieceId:string;day:string}[];looks:ClothingLook[];t:number|null;dayLabel:(day:string)=>string;
- onNote:(change:(note:ClothingSortNote)=>ClothingSortNote)=>void;/** Ghi món cần sửa vào việc chăm đồ, hoặc trả lại như cũ. */onRepair:(piece:ClothingPiece,on:boolean)=>boolean;/** Tìm một bộ và một ngày trống để mặc lại món này, tránh những món sắp cho đi hay đem sửa. */onOffer:(piece:ClothingPiece,taken:string[],without:string[])=>SortOffer|null;onBook:(offers:SortOffer[])=>SortUndo|null;/** Bỏ hẳn khỏi tủ. */onGive:(pieces:ClothingPiece[])=>Promise<SortUndo|null>;onUndo:(undo:SortUndo)=>boolean;/** Số bộ đã lưu sẽ mất theo khi bỏ những món này. */lost:(pieces:ClothingPiece[])=>number;onFix:(fix:string,piece:ClothingPiece)=>void;canFix:(fix:string)=>boolean;onLook:(offer:SortOffer)=>void;onRoll:()=>void;onBack:()=>void};
+ onNote:(change:(note:ClothingSortNote)=>ClothingSortNote)=>void;/** Ghi món cần sửa vào việc chăm đồ, hoặc trả lại như cũ. */onRepair:(piece:ClothingPiece,on:boolean)=>boolean;/** Tìm một bộ và một ngày trống để mặc lại món này, khác những bộ vừa gợi, tránh những món sắp cho đi hay đem sửa. */onOffer:(piece:ClothingPiece,taken:SortOffer[],without:string[])=>SortOffer|null;onBook:(offers:SortOffer[])=>SortUndo|null;/** Bỏ hẳn khỏi tủ. */onGive:(pieces:ClothingPiece[])=>Promise<SortUndo|null>;onUndo:(undo:SortUndo)=>boolean;/** Số bộ đã lưu sẽ mất theo khi bỏ những món này. */lost:(pieces:ClothingPiece[])=>number;onFix:(fix:string,piece:ClothingPiece)=>void;canFix:(fix:string)=>boolean;onLook:(offer:SortOffer)=>void;onRoll:()=>void;onBack:()=>void};
 /** Dọn tủ: một món treo trên thanh, ba chiếc giỏ bên dưới. Chạm giỏ hoặc kéo món về phía giỏ, món kế tiếp tới ngay. */
 export function ClothingSortPage(props:Props){
  const {who,tet,today,catalog,wardrobe,boards,wears,entries,looks,t,dayLabel,onNote,onRepair,onOffer,onBook,onGive,onUndo,lost,onFix,canFix,onLook,onRoll,onBack}=props;
@@ -37,7 +37,7 @@ export function ClothingSortPage(props:Props){
  const over=!row||note.n>=SORT_ROUND||ended;
  const decide=(way:Way,fix='')=>{
   if(!row)return;const {piece}=row;if(way==='fix'&&!onRepair(piece,true))return;
-  const offer=way==='keep'&&!row.planned?onOffer(piece,steps.flatMap(step=>step.offer?[step.offer.day]:[]),[...note.g,...fixed.map(item=>item.id)]):null;
+  const offer=way==='keep'&&!row.planned?onOffer(piece,steps.flatMap(step=>step.offer||[]),[...note.g,...fixed.map(item=>item.id)]):null;
   write(now=>({...now,n:now.n+1,...(way==='keep'?{k:[...now.k,piece.id]}:way==='fix'?{f:[...now.f,piece.id+(fix&&'|'+fix)]}:{g:[...now.g,piece.id]})}));
   setSteps([...steps,{row,way,offer}]);setAsking(false);setFlown({piece,way});
  };
@@ -83,7 +83,7 @@ type DoneProps=Pick<Props,'tet'|'catalog'|'wardrobe'|'onOffer'|'onBook'|'onGive'
 /** Xong một lượt: hẹn ngày cho món lâu chưa mặc, việc cần sửa, và túi cho đi chờ xác nhận. */
 function SortDone({tet,note,given,fixing,kept,steps,catalog,left,onOffer,onBook,onGive,onUndo,lost,onFix,canFix,onLook,onBack,onUnplan,onGiven,onRegive,onBackOne,onMore}:DoneProps){
  // Bộ gợi lúc giữa lượt có thể dùng món mà sau đó người dùng cho đi, nên soát lại rồi mới bày ra.
- const [offers]=useState<SortOffer[]>(()=>{const without=[...given.map(piece=>piece.id),...fixing.map(item=>item.piece.id)],out:SortOffer[]=[];for(const piece of kept.slice(-SORT_ROUND)){if(out.length>=3)break;const taken=out.map(item=>item.day),old=steps.find(step=>step.row.piece.id===piece.id)?.offer,offer=old&&!taken.includes(old.day)&&!Object.values(old.selection).some(id=>without.includes(id))?old:onOffer(piece,taken,without);if(offer)out.push(offer);}return out.sort((a,b)=>a.day.localeCompare(b.day));});
+ const [offers]=useState<SortOffer[]>(()=>{const without=[...given.map(piece=>piece.id),...fixing.map(item=>item.piece.id)],out:SortOffer[]=[];for(const piece of kept.slice(-SORT_ROUND)){if(out.length>=3)break;const old=steps.find(step=>step.row.piece.id===piece.id)?.offer,offer=old&&!out.some(item=>item.day===old.day)&&!Object.values(old.selection).some(id=>without.includes(id))?old:onOffer(piece,out,without);if(offer)out.push(offer);}return out.sort((a,b)=>a.day.localeCompare(b.day));});
  const [booked,setBooked]=useState<SortUndo|null>(null),[gone,setGone]=useState<{ids:string[];count:number;undo:SortUndo}|null>(null),[busy,setBusy]=useState(false),count=[kept.length?kept.length+' mặc tiếp':'',fixing.length?fixing.length+' đem sửa':'',given.length?given.length+' cho đi':gone?gone.count+' đã cho':''].filter(Boolean).join(', ').replace(/, ([^,]*)$/,' và $1'),boards=lost(given);
  const give=async()=>{setBusy(true);const ids=given.map(piece=>piece.id),undo=await onGive(given);setBusy(false);if(!undo)return;onGiven();setGone({ids,count:ids.length,undo});};
  return <section className="cl-sort is-done">
