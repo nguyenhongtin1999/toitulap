@@ -91,6 +91,8 @@ export async function cutShot(photo:ShotPhoto):Promise<CutShot|null>{
  if(topOf(shot)!=='flat'){const {columns,rows}=await shotGrid(shot.photo),view=canvasOf(columns,rows);penOf(view).drawImage(shot.cut,0,0,columns,rows);const hook=hangerHook(solidOf({data:penOf(view).getImageData(0,0,columns,rows).data,width:columns,height:rows}),columns,rows) as Uint8Array|null;if(hook)shot=await recut({...shot,gone:hook},new Uint8Array(hook.length))||shot;}
  shot.tilt=tiltOf(shot);return shot;
 }
+/** Tách một người khỏi nền: không xoay, không gỡ móc như khi chụp riêng một món. */
+export async function cutWhole(photo:ShotPhoto):Promise<CutShot|null>{const pixels=pixelsOf(photo.canvas);return read(photo,await ask<Reply>({type:'cut',width:photo.width,height:photo.height,pixels},[pixels]));}
 export const shotGrid=(photo:ShotPhoto)=>ask<{columns:number;rows:number}>({type:'grid',width:photo.width,height:photo.height});
 /** Chỉnh lại theo nét tô: 1 là giữ lại, 2 là xoá bớt. */
 export async function recut(shot:CutShot,strokes:Uint8Array):Promise<CutShot|null>{

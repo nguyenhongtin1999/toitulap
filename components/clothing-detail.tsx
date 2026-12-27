@@ -107,7 +107,7 @@ export function ClothingGuidePage({guide,goes,who,catalog,onBack,onUse,onTry}:{g
  if(howto)return <article className="cl-guide is-howto">
   <header className="cl-stage cl-guide-top" data-tone={howto.tone}><div className="cl-look-top"><ClothingBack onBack={onBack}/></div><h2 tabIndex={-1} data-page-title>{guide.title}</h2><p>{guide.editorialHint||guide.note}</p><ClothingHowtoFacts howto={howto}/></header>
   <ClothingHowtoBody howto={howto} who={who} catalog={catalog} onTry={onTry}/>
-  <div className="cl-bar"><button type="button" className="cl-button is-sun" onClick={onUse}>{GUIDE_GOES[guide.target]||'Thử ngay'}<ArrowRight size={19} strokeWidth={2.2}/></button></div>
+  <div className="cl-bar"><button type="button" className="cl-button is-sun" onClick={onUse}>{goes||GUIDE_GOES[guide.target]||'Thử ngay'}<ArrowRight size={19} strokeWidth={2.2}/></button></div>
   <ClothingHowtoSources howto={howto}/>
  </article>;
  return <article className="cl-guide">

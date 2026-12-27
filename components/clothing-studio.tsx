@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent as ReactPointerEvent,type ReactNode} from 'react';
-import {Bookmark,CalendarPlus,Check,ChevronDown,GalleryVertical,LockKeyhole,Scaling,Shuffle,Sticker,Type,Undo2,UnlockKeyhole} from 'lucide-react';
+import {Bookmark,CalendarPlus,Check,ChevronDown,ChevronRight,GalleryVertical,Images,LockKeyhole,Scaling,Shuffle,Sticker,Type,Undo2,UnlockKeyhole} from 'lucide-react';
 import {CLOTHING_OCCASIONS,CLOTHING_SLOTS,type ClothingOccasion,type ClothingPiece,type ClothingSelection,type ClothingSlot,type ClothingWearer} from '../content/clothing-catalog';
 import type {ClothingLayout,ClothingPlace} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
@@ -74,8 +74,8 @@ function SwipeRow({who,slot,tone,selection,catalog,wardrobe,onlyOwned,locked,sti
 const same=(a:ClothingSelection,b:ClothingSelection)=>CLOTHING_SLOTS.every(item=>a[item.id]===b[item.id]);
 type Step={kind:'mix';before:ClothingSelection;after:ClothingSelection}|{kind:'place';before:ClothingLayout};
 export type ClothingStudioMode='board'|'rows';
-export function ClothingStudio({who,mode,slot,selection,catalog,closet,wardrobe,locked,onlyOwned,still,name,occasion,day,note,layout,message,kept,full,onMode,onSlot,onPick,onLock,onShuffle,onRestore,onOwned,onName,onOccasion,onDay,onNote,onLayout,onKeep,onSaved}:{who:ClothingWearer;mode:ClothingStudioMode;slot:ClothingSlot;selection:ClothingSelection;catalog:ClothingPiece[];closet:ClothingPiece[];wardrobe:ClothingWardrobe;locked:ClothingSlot[];onlyOwned:boolean;still:boolean;name:string;occasion:ClothingOccasion;day:string;note:string;layout:ClothingLayout;message:string;kept:boolean;full:boolean;
- onMode:(mode:ClothingStudioMode)=>void;onSlot:(slot:ClothingSlot)=>void;onPick:(slot:ClothingSlot,id:string)=>void;onLock:(slot:ClothingSlot)=>void;onShuffle:()=>ClothingSelection|null;onRestore:(before:ClothingSelection,after:ClothingSelection)=>boolean;onOwned:(value:boolean)=>void;onName:(value:string)=>void;onOccasion:(value:ClothingOccasion)=>void;onDay:(value:string)=>void;onNote:(value:string)=>void;onLayout:(layout:ClothingLayout)=>void;onKeep:()=>void;onSaved:()=>void}){
+export function ClothingStudio({who,mode,slot,selection,catalog,closet,wardrobe,locked,onlyOwned,still,name,occasion,day,note,layout,message,kept,full,onMode,onSlot,onPick,onLock,onShuffle,onRestore,onOwned,onName,onOccasion,onDay,onNote,onLayout,onKeep,onSaved,onPhoto}:{who:ClothingWearer;mode:ClothingStudioMode;slot:ClothingSlot;selection:ClothingSelection;catalog:ClothingPiece[];closet:ClothingPiece[];wardrobe:ClothingWardrobe;locked:ClothingSlot[];onlyOwned:boolean;still:boolean;name:string;occasion:ClothingOccasion;day:string;note:string;layout:ClothingLayout;message:string;kept:boolean;full:boolean;
+ onMode:(mode:ClothingStudioMode)=>void;onSlot:(slot:ClothingSlot)=>void;onPick:(slot:ClothingSlot,id:string)=>void;onLock:(slot:ClothingSlot)=>void;onShuffle:()=>ClothingSelection|null;onRestore:(before:ClothingSelection,after:ClothingSelection)=>boolean;onOwned:(value:boolean)=>void;onName:(value:string)=>void;onOccasion:(value:ClothingOccasion)=>void;onDay:(value:string)=>void;onNote:(value:string)=>void;onLayout:(layout:ClothingLayout)=>void;onKeep:()=>void;onSaved:()=>void;/** Ghép lại từ một tấm ảnh đã lưu. */onPhoto:()=>void}){
  const [tab,setTab]=useState<Tab>(slot),[picked,setPicked]=useState<Key|null>(slot),[steps,setSteps]=useState<Step[]>([]),title=useRef<HTMLInputElement>(null);
  const pieces=effectiveClothing(selection,catalog) as ClothingPiece[],dress=pieces.some(piece=>piece.kind==='dress'),layered=pieces.some(piece=>piece.slot==='layer'),ready=pieces.filter(piece=>wardrobe[piece.id]==='ready').length,wash=pieces.filter(piece=>wardrobe[piece.id]==='laundry').length;
  const sticker=CLOTHING_STICKERS.find(item=>item.id===layout.sticker),keys:Key[]=[...pieces.map(piece=>piece.slot as Key),...(sticker?['sticker' as const]:[])],saved=Object.keys(layout.items) as Key[],stack=[...ORDER.filter(key=>!saved.includes(key)),...saved].filter(key=>keys.includes(key));
@@ -92,6 +92,7 @@ export function ClothingStudio({who,mode,slot,selection,catalog,closet,wardrobe,
  const date=<label className="cl-button is-card cl-date"><CalendarPlus size={20} strokeWidth={2.1}/><span>{day?weekday(day):'Chọn ngày'}</span><input type="date" aria-label="Ngày dự định mặc" value={day} onClick={event=>{try{event.currentTarget.showPicker?.();}catch{/* máy tự mở bảng chọn ngày */}}} onChange={event=>onDay(event.target.value)}/></label>;
  const keep=<button type="button" className="cl-button is-sun" onClick={onKeep}>{kept?<Check size={20} strokeWidth={2.6}/>:<Bookmark size={20} strokeWidth={2.2}/>}{kept?'Đã lưu bộ này':mode==='board'?'Lưu bảng này':'Lưu bộ này'}</button>;
  const more=<details className="cl-fold"><summary><span>Dịp và ghi chú<small>{occasion}{note.trim()?', có ghi chú':''}</small></span><ChevronDown size={20} strokeWidth={2.1}/></summary><div><div className="cl-chips is-wrap" role="group" aria-label="Chọn dịp mặc">{CLOTHING_OCCASIONS.map(item=><button type="button" key={item.id} aria-pressed={occasion===item.id} onClick={()=>onOccasion(item.id)}>{item.id}</button>)}</div>{mode==='rows'&&<label>Tên bộ này<input maxLength={60} placeholder="Ví dụ: cà phê cuối tuần" value={name} onChange={event=>onName(event.target.value)}/></label>}<label>Ghi chú<textarea rows={3} maxLength={500} placeholder="Ví dụ: mang thêm áo mỏng" value={note} onChange={event=>onNote(event.target.value)}/></label><p>Ngày mặc chỉ lưu trong Mặc gì, không tự tạo sự kiện hay thông báo.</p></div></details>;
+ const photo=<button type="button" className="cl-go" onClick={onPhoto}><Images size={20} strokeWidth={2.1}/><span>Ghép lại từ ảnh bạn thích<small>Tìm món giống nhất trong tủ của bạn</small></span><ChevronRight size={19} strokeWidth={2.1}/></button>;
  const owned=<label className="cl-switch"><span>Chỉ lấy đồ sẵn sàng trong tủ<small>Bỏ qua món đang giặt và món mẫu chưa ghi</small></span><input type="checkbox" role="switch" checked={onlyOwned} onChange={event=>onOwned(event.target.checked)}/></label>;
  if(mode==='rows')return <div className="cl-studio" data-mode="rows">
   <div className="cl-stage cl-rowstage"><button type="button" className="cl-mode" onClick={()=>onMode('board')}><Sticker size={18} strokeWidth={2.2}/>Dán hình</button>
@@ -101,7 +102,7 @@ export function ClothingStudio({who,mode,slot,selection,catalog,closet,wardrobe,
    {message&&<p className="cl-say-back" role="status">{message}</p>}
    <div className="cl-line"><h2>Thêm lớp ngoài</h2></div><Tray slot="layer" {...{who,selection,catalog:closet,wardrobe,onlyOwned}} onPick={pick}/><div className="cl-line"><h2>Thêm túi</h2></div><Tray slot="bag" {...{who,selection,catalog:closet,wardrobe,onlyOwned}} onPick={pick}/>
    {recent.length>0&&<><div className="cl-line"><h2>Vừa trộn xong</h2></div><div className="cl-shelf is-dolls">{recent.map((item,index)=><button type="button" key={CLOTHING_SLOTS.map(part=>item[part.id]).join('|')} data-tone={TILES[(index+1)%4]} aria-label={'Lấy lại bộ '+(effectiveClothing(item,catalog) as ClothingPiece[]).slice(0,2).map(piece=>piece.name.toLowerCase()).join(', ')} onClick={()=>bringBack(item)}><OutfitFit selection={item} catalog={catalog} bag={false}/></button>)}</div></>}
-   {owned}<div className="cl-bar">{date}<button type="button" className="cl-button is-card" onClick={onSaved}>Xem đã lưu</button></div>{more}</section>
+   {photo}{owned}<div className="cl-bar">{date}<button type="button" className="cl-button is-card" onClick={onSaved}>Xem đã lưu</button></div>{more}</section>
  </div>;
  return <div className="cl-studio" data-mode="board">
   <section className="cl-stage cl-board" data-tone={layout.tone} aria-label="Bảng dán hình">
@@ -115,6 +116,7 @@ export function ClothingStudio({who,mode,slot,selection,catalog,closet,wardrobe,
   {message&&<p className="cl-say-back" role="status">{message}</p>}
   <div className="cl-bar">{keep}{date}</div>{full&&<p className="cl-note">Album đã đầy. Bỏ bớt một bộ trong Đã lưu trước khi lưu thêm.</p>}
   <p className="cl-status is-line"><i data-state={wash?'wash':ready===pieces.length?'ready':undefined}/>{status}<button type="button" onClick={onSaved}>Xem đã lưu</button></p>
+  {photo}
   <section className="cl-switches">{tab!=='sticker'&&!(tab==='bottom'&&dress)&&<label className="cl-switch"><span>Giữ món này khi trộn<small>{catalog.find(piece=>piece.id===selection[tab])?.name}</small></span><input type="checkbox" role="switch" checked={locked.includes(tab)} onChange={()=>onLock(tab)}/></label>}{owned}</section>{more}
  </div>;
 }
