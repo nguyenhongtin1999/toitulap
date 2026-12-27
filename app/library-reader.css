@@ -2,7 +2,7 @@
    Màu chủ đề và năm kiểu bìa lấy từ app/library-books.css (.lb-money…, .lb-look-a…e). */
 .explore-workspace-switch[hidden] { display: none; }
 .lb-reading { --lr-sheet: #fffefc; --lr-fold: #24124d2b; --lr-fold-soft: #24124d0a; --lr-edge: #e3dfe8; --lr-edge-far: #ccc7d4; padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
-.iphone-shell[data-theme="dark"] .lb-reading { --lr-sheet: #20153d; --lr-fold: #00000066; --lr-fold-soft: #00000022; --lr-edge: #2d2150; --lr-edge-far: #3a2d62; }
+.iphone-shell[data-theme="dark"] .lb-reading { --lb-paper: #1d1238; --lr-sheet: #20153d; --lr-fold: #00000066; --lr-fold-soft: #00000022; --lr-edge: #2d2150; --lr-edge-far: #3a2d62; }
 
 /* Bìa phóng to: tên bài và nhân vật trên đúng kiểu nền của cuốn đó. */
 .lr-cover { position: relative; min-height: 296px; padding: 20px 20px 34px; overflow: hidden; background: var(--bg); color: var(--fg); }

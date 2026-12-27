@@ -2,9 +2,10 @@
    để rút cuốn đó, bấm “Xem bìa” thì cả ngăn quay bìa ra. Tìm và lọc bày bìa nhỏ ba cuốn một hàng. Trang đọc ở app/library-reader.css.
    Mọi dòng chỉ có tác dụng trong .lb. Màu chủ đề nằm ở .lb-money…; năm kiểu bìa ở .lb-look-a…e, gáy và bìa của một cuốn luôn cùng màu. */
 .lb { --lb-font: 'Dela Gothic One', var(--font-geist-sans, Geist), sans-serif; --lb-ink: #24124d; --lb-muted: #5b4b82; --lb-paper: #ffffff; --lb-line: #24124d1f; --lb-mark: #ff5a3c; --lb-haze: #24124d3b; --lb-shadow: #24124d5c; --lb-dusk: #24124d80;
+  --lb-rail: #cbd6f3; --lb-dot: #24124d38; --lb-tag: #24124d17;
   --lb-field-ink: #111318; --lb-field-hint: #666a74; --lb-case: #c5b3fb; --lb-case-deep: #ab95ef; --lb-board: #f3edff; --lb-board-edge: #d3c4ff;
   display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; overflow-x: clip; color: var(--lb-ink); font-size: 16px; font-weight: 500; line-height: 1.45; letter-spacing: -.012em; container-type: inline-size; }
-.iphone-shell[data-theme="dark"] .lb { --lb-ink: #f1eaff; --lb-muted: #c3b6e6; --lb-paper: #1d1238; --lb-line: #ffffff24; --lb-haze: #00000080; --lb-shadow: #0000009e; --lb-dusk: #000000b8;
+.iphone-shell[data-theme="dark"] .lb { --lb-ink: #f1eaff; --lb-muted: #c3b6e6; --lb-paper: #1c2143; --lb-line: #ffffff24; --lb-haze: #00000080; --lb-shadow: #0000009e; --lb-dusk: #000000b8; --lb-rail: #4a4f86; --lb-dot: #ffffff40; --lb-tag: #ffffff26;
   --lb-field-ink: #f4f6ff; --lb-field-hint: #a59fba; --lb-case: #32235e; --lb-case-deep: #1a1034; --lb-board: #6a55a8; --lb-board-edge: #4b3885; }
 
 /* Màu sáu ngăn. --tone, --on-tone: nền chính và chữ trên đó; --deep: chữ cùng tông trên nền trang; --pale, --pale-ink: nền nhạt và chữ. */
@@ -26,8 +27,8 @@
 .lb-look-d { --bg: var(--light); --fg: var(--pale-ink); }
 .lb-look-e { --bg: var(--night); --fg: var(--night-ink); }
 
-/* Nền tím trải từ dưới thanh đầu trang như Bảng tin; lúc đọc thì nền theo màu ngăn của cuốn đang mở. Thanh đầu trang giữ nền kính chung của app. */
-.app-explore { --lb-page: var(--eb-page, #dccfff); }
+/* Nền trang theo mẫu 1C: xanh nhạt ban ngày, xanh đêm ở nền tối, trải từ dưới thanh đầu trang; lúc đọc thì nền theo màu ngăn của cuốn đang mở. Thanh đầu trang giữ nền kính chung của app. */
+.app-explore { --lb-page: #eaf1ff; } .iphone-shell[data-theme="dark"] .app-explore { --lb-page: #10142e; }
 .app-explore:has(.lb-reading.lb-money) { --lb-page: #c5f0da; } .app-explore:has(.lb-reading.lb-health) { --lb-page: #ffdae1; } .app-explore:has(.lb-reading.lb-home) { --lb-page: #d0e1ff; }
 .app-explore:has(.lb-reading.lb-cook) { --lb-page: #ffe0ba; } .app-explore:has(.lb-reading.lb-focus) { --lb-page: #e4daff; } .app-explore:has(.lb-reading.lb-skills) { --lb-page: #c1eff3; }
 .iphone-shell[data-theme="dark"] .app-explore:has(.lb-reading.lb-money) { --lb-page: #0d3c28; } .iphone-shell[data-theme="dark"] .app-explore:has(.lb-reading.lb-health) { --lb-page: #4b1526; } .iphone-shell[data-theme="dark"] .app-explore:has(.lb-reading.lb-home) { --lb-page: #173366; }
@@ -58,11 +59,13 @@
 :root .iphone-shell .lb .lb-search input::placeholder { color: var(--lb-field-hint); opacity: 1; }
 .lb-search input::-webkit-search-cancel-button { display: none; }
 .lb .lb-clear { display: grid; flex: none; place-items: center; width: 40px; height: 44px; border-radius: 13px; color: var(--lb-field-hint); }
-.lb-filters { display: flex; gap: 8px; padding: 10px 18px 4px; overflow-x: auto; scrollbar-width: none; }
+.lb-filters { display: flex; gap: 7px; padding: 10px 18px 4px; overflow-x: auto; scrollbar-width: none; }
 .lb-filters::-webkit-scrollbar { display: none; }
-.lb .lb-filters button, .lb .lb-face { display: flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: #ffffff85; font-size: 14.5px; font-weight: 660; white-space: nowrap; }
+.lb .lb-filters button, .lb .lb-face { display: flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--lb-paper); font-size: 14.5px; font-weight: 660; white-space: nowrap; }
 .iphone-shell[data-theme="dark"] .lb :is(.lb-filters button, .lb-face) { background: #ffffff14; }
-:root .iphone-shell .lb :is(.lb-filters button, .lb-face)[aria-pressed="true"] { background: var(--lb-ink); color: var(--lb-page); }
+:root .iphone-shell .lb :is(.lb-filters button, .lb-face)[aria-pressed="true"] { --lb-tag: #ffffff2e; background: var(--lb-ink); color: var(--lb-page); }
+.iphone-shell[data-theme="dark"] .lb .lb-filters button[aria-pressed="true"] { --lb-tag: #10142e24; }
+.lb-filters b { min-width: 21px; margin-right: -5px; padding: 0 6px; border-radius: 11px; background: var(--lb-tag); font-size: 13px; font-weight: 760; line-height: 21px; text-align: center; letter-spacing: 0; }
 
 /* Bìa sách: năm kiểu nền trong bộ màu của ngăn. Mọi cỡ tính theo bề ngang của chính tấm bìa. */
 .lb-cover { position: relative; display: block; flex: none; width: 100%; height: 100%; overflow: hidden; container-type: inline-size; border-radius: 2px 7px 7px 2px; background: var(--bg); color: var(--fg); text-align: left; }
@@ -97,34 +100,44 @@
 .lb-board { position: relative; z-index: 2; display: block; height: 13px; border-radius: 0 0 12px 12px; background: linear-gradient(var(--lb-board), var(--lb-board-edge)); box-shadow: 0 12px 16px -7px var(--lb-shadow), inset 0 1px 0 #ffffff80; }
 .iphone-shell[data-theme="dark"] .lb-board { box-shadow: 0 12px 16px -7px #000000b3, inset 0 1px 0 #ffffff2e; }
 
-/* “Nên đọc lúc này”: bìa lớn dưới đèn, cuốn giữa nói rõ tên và vì sao nên đọc. */
-.lb-now { position: relative; isolation: isolate; margin-top: 18px; }
+/* Chỉ chỗ, ngay dưới mặt kệ của quầy: mỗi cuốn một chấm, chấm kéo dài là cuốn đang đứng giữa. */
+.lb-place { display: flex; align-items: center; justify-content: center; gap: 6px; height: 8px; margin-top: 20px; }
+.lb-place i { width: 8px; height: 8px; border-radius: 4px; background: var(--lb-dot); transition: width .24s ease, background-color .24s ease; }
+.lb-place i[data-on] { width: 26px; background: var(--deep); }
+
+/* “Nên đọc lúc này”: bìa lớn dưới đèn, cuốn giữa nói rõ tên và vì sao nên đọc. Quầng sáng mang màu cuốn đang đứng giữa, mặt kệ trắng như mẫu 1C. */
+.lb-now { --lb-board: #ffffff; --lb-board-edge: #d3dcf5; position: relative; isolation: isolate; margin-top: 18px; }
 .lb-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 20px; }
 .lb-line h3 { font-size: 20px; line-height: 1.2; letter-spacing: -.025em; }
 .lb-line small { flex: none; color: var(--lb-muted); font-size: 14.5px; font-weight: 660; letter-spacing: -.01em; }
 .lb-now .lb-stand { --sky: 34px; }
-.lb-now .lb-stand::before { content: ""; position: absolute; z-index: -1; inset: -26px 0 -10px; background: radial-gradient(60% 62% at 50% 56%, #ffffffb8, #ffffff00 74%); }
-.iphone-shell[data-theme="dark"] .lb-now .lb-stand::before { background: radial-gradient(60% 62% at 50% 56%, #8d74e060, #8d74e000 74%); }
+.lb-now .lb-stand::before { content: ""; position: absolute; z-index: -1; inset: -26px 0 -10px; background: radial-gradient(56% 60% at 50% 48%, var(--tone), transparent 76%); opacity: .42; }
+.iphone-shell[data-theme="dark"] .lb-now { --lb-board: #4a4f86; --lb-board-edge: #2b2f5c; }
 .lb-now .lb-board { height: 20px; margin: -6px 14px 0; border-radius: 5px; background: linear-gradient(var(--lb-haze), transparent 9px), linear-gradient(var(--lb-board) 0 12px, var(--lb-board-edge) 12px); z-index: -1; }
-.lb-about { padding: 18px 24px 0; text-align: center; }
+.lb-about { padding: 14px 24px 0; text-align: center; }
 .lb-about > div:first-child { display: grid; align-content: center; min-height: 80px; }
 .lb-about h4 { font-family: var(--lb-font); font-size: var(--fit); font-weight: 400; line-height: 1.18; letter-spacing: -.045em; }
 .lb-about p { margin-top: 6px; color: var(--lb-muted); font-size: 16px; font-weight: 560; line-height: 1.36; }
 .lb-do { display: flex; align-items: center; gap: 9px; }
 .lb-about .lb-do { justify-content: center; margin-top: 13px; }
-.lb .lb-read { min-height: 44px; padding: 0 18px; border-radius: 15px; background: var(--tone); color: var(--on-tone); font-size: 15px; font-weight: 760; white-space: nowrap; }
+.lb .lb-read { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 9px 0 17px; border-radius: 15px; background: var(--tone); color: var(--on-tone); font-size: 15px; font-weight: 760; white-space: nowrap; }
+/* Số phút là một nhãn nhỏ nằm trong nút, cùng kiểu với số ở nút “Đã lưu”. Nút xanh dương chữ trắng thì nhãn đậm hơn nền, các màu khác thì nhạt hơn, để chữ luôn đủ rõ. */
+.lb-read small { padding: 4px 9px; border-radius: 10px; background: #ffffff59; font-size: .86em; font-weight: 720; line-height: 1.3; }
+.lb-home .lb-read small { background: #0000002e; }
 .lb .lb-keep { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 15px; background: var(--pale); color: var(--pale-ink); }
 :root .iphone-shell .lb .lb-keep[aria-pressed="true"] { background: var(--pale-ink); color: var(--pale); }
-.lb-about .lb-read { min-height: 52px; padding: 0 25px; border-radius: 18px; font-size: 17px; font-weight: 780; }
+.lb-about .lb-read { gap: 11px; min-height: 52px; padding: 0 12px 0 24px; border-radius: 18px; font-size: 17px; font-weight: 780; }
+.lb-about .lb-read small { padding: 5px 11px; border-radius: 12px; }
 .lb-about .lb-keep { width: 52px; height: 52px; border-radius: 18px; background: var(--lb-paper); color: var(--lb-ink); }
-.lb-do > span { min-width: 68px; color: var(--lb-muted); font-size: 14.5px; font-weight: 680; }
 
 /* Một ngăn: tên, đã đọc mấy cuốn, nút quay bìa; hàng gáy hoặc quầy bìa; cuốn đang rút nằm ngay dưới. */
 .lb-shelf { margin-top: 26px; }
 .lb-now + .lb-shelf { margin-top: 38px; }
 .lb-shelf > header { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 20px; }
 .lb-shelf h3 { font-size: 20px; line-height: 1.2; letter-spacing: -.025em; }
-.lb-shelf header > small { flex: 1; min-width: 0; padding-top: 3px; color: var(--lb-muted); font-size: 14.5px; font-weight: 660; letter-spacing: -.01em; white-space: nowrap; }
+/* Hết chỗ thì số cuốn xuống dòng dưới tên ngăn, không chui xuống dưới nút. */
+.lb-shelf > header > div { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 0 10px; min-width: 0; }
+.lb-shelf header small { padding-top: 3px; color: var(--lb-muted); font-size: 14.5px; font-weight: 660; letter-spacing: -.01em; white-space: nowrap; }
 .lb-case { position: relative; margin: 7px 12px 0; }
 /* Khung ngăn không tự cắt mép: hàng gáy phải vuốt ngang được, còn quầy bìa thì Safari cắt lẹm mặt 3D nằm trong khung bo góc. */
 .lb-case > div { border-radius: 18px 18px 0 0; background: linear-gradient(var(--lb-case-deep), var(--lb-case) 34%); box-shadow: inset 0 10px 16px -8px var(--lb-shadow), inset 9px 0 12px -10px var(--lb-haze), inset -9px 0 12px -10px var(--lb-haze); }
@@ -150,13 +163,18 @@
 .lb-card h4 { font-size: 18px; font-weight: 780; line-height: 1.2; letter-spacing: -.035em; }
 .lb-card p { margin-top: 4px; color: var(--lb-muted); font-size: 14.5px; line-height: 1.36; }
 .lb-card .lb-do { margin-top: auto; padding-top: 10px; }
-.lb-card .lb-do > span { flex: 1; text-align: right; }
+
+/* Máy hẹp hay cỡ chữ lớn: ba nút lọc sát lại cho đủ một hàng; bìa trong thẻ nhỏ lại, để nút đọc và nút lưu luôn nằm gọn trong thẻ. */
+@container (width < 380px) { .lb-filters { gap: 6px; } .lb .lb-filters button { gap: 5px; padding: 0 11px; } }
+@container (width < 350px) { .lb .lb-filters button { padding: 0 9px; font-size: 14px; } }
+@container (width < 340px) { .lb-card { gap: 11px; } .lb .lb-card-cover { width: 78px; height: 109px; } .lb-card .lb-do { gap: 7px; } }
+@container (width < 315px) { .lb .lb-card-cover { width: 62px; height: 87px; } .lb .lb-card .lb-read { gap: 6px; padding: 0 7px 0 12px; } .lb-card .lb-read small { padding: 4px 6px; } }
 
 /* Tìm và lọc: bìa nhỏ ba cuốn một hàng, đứng trên mép kệ. */
 .lb-found { padding: 18px 16px 0; }
 .lb-found > .lb-line { padding: 0 4px; }
 .lb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 13px; margin-top: 14px !important; }
-.lb-grid li { padding-bottom: 9px; box-shadow: 0 5px 0 -1px var(--lb-board); }
+.lb-grid li { padding-bottom: 9px; box-shadow: 0 5px 0 -1px var(--lb-rail); }
 .lb .lb-grid button { display: block; width: 100%; aspect-ratio: 5/7; transition: transform .16s; }
 .lb .lb-grid button:active { transform: translateY(-5px) rotate(-1.5deg); }
 .lb-grid .lb-cover { box-shadow: 0 11px 14px -8px var(--lb-dusk), 2px 2px 0 -.5px #fffdf6, 3px 3px 0 -.5px #c9bfae; }
@@ -175,5 +193,5 @@
 @keyframes lb-turn { from { transform: rotateY(-82deg); } }
 @keyframes lb-rise { from { opacity: 0; translate: 0 34px; } }
 html[data-reduce-motion="true"] .lb :is(.lb-card, .lb-cover, .lb-stage) { animation: none; }
-html[data-reduce-motion="true"] .lb :is(.lb-spine, .lb-grid button) { transition: none; }
-@media (prefers-reduced-motion: reduce) { .lb :is(.lb-card, .lb-cover, .lb-stage) { animation: none; } .lb :is(.lb-spine, .lb-grid button) { transition: none; } }
+html[data-reduce-motion="true"] .lb :is(.lb-spine, .lb-grid button, .lb-place i) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .lb :is(.lb-card, .lb-cover, .lb-stage) { animation: none; } .lb :is(.lb-spine, .lb-grid button, .lb-place i) { transition: none; } }

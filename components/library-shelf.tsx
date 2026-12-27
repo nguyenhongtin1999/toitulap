@@ -2,7 +2,7 @@
 // Thư viện tự lập là một kệ sách. Trên cùng là quầy “Nên đọc lúc này” trưng bìa lớn, vuốt để xoay; bên dưới mỗi chủ đề một ngăn, sách quay gáy ra ngoài:
 // chạm gáy để rút cuốn đó, bấm “Xem bìa” thì cả ngăn quay bìa ra. Tìm và lọc bày bìa nhỏ. Bìa và quầy ở components/library-stand.tsx, trang đọc ở components/library-reader.tsx.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { Bookmark, BookmarkCheck, Check, Circle, GalleryHorizontal, Leaf, Search, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, BookOpen, CalendarDays, Check, GalleryHorizontal, Search, X } from 'lucide-react';
 import { useLifeSpace } from './use-life-space';
 import { dayKey } from '../lib/habits';
 import { LIBRARY_TOPICS, libraryArticle, type LibraryTopic } from '../content/library-articles';
@@ -13,14 +13,15 @@ import { BookCover, BookStand, stillMotion, type BookMark } from './library-stan
 import { LibraryReader } from './library-reader';
 
 type Act = { mark: (id: string) => BookMark; onRead: (id: string) => void; onKeep: (id: string) => void };
-function Do({ book, count, mark, onRead, onKeep }: Act & { book: Book; count?: string }) {
+function Do({ book, mark, onRead, onKeep }: Act & { book: Book }) {
   const { saved } = mark(book.id);
   return <div className="lb-do">
-    <button type="button" className="lb-read" onClick={() => onRead(book.id)} aria-label={`Đọc bài: ${book.article.title}, ${book.minutes} phút`}>Đọc, {book.minutes} phút</button>
+    <button type="button" className="lb-read" onClick={() => onRead(book.id)} aria-label={`Đọc bài: ${book.article.title}, ${book.minutes} phút`}>Đọc<small>{book.minutes} phút</small></button>
     <button type="button" className="lb-keep" aria-pressed={saved} aria-label={(saved ? 'Bỏ lưu ' : 'Lưu đọc sau ') + book.head} onClick={() => onKeep(book.id)}>{saved ? <BookmarkCheck size={20} aria-hidden="true" /> : <Bookmark size={20} aria-hidden="true" />}</button>
-    {count && <span>{count}</span>}
   </div>;
 }
+/** Dưới mặt kệ của quầy: mỗi cuốn một chấm, chấm kéo dài là cuốn đang đứng giữa. */
+const Place = ({ at, of }: { at: number; of: number }) => <div className="lb-place"><span className="lb-said">Cuốn {at + 1} trên {of}</span>{Array.from({ length: of }, (_, i) => <i key={i} data-on={i === at || undefined} aria-hidden="true" />)}</div>;
 const firstLine = (book: Book) => tie(book.sub || book.article.lead.split('. ')[0] + '.');
 
 /** Một ngăn. `pulled`: cuốn đang rút; `faced`: cả ngăn đang quay bìa ra, `at` là cuốn đứng giữa; `rowsRef`: mỗi hàng gáy đang cuộn tới đâu, để đọc xong quay về còn nguyên chỗ. */
@@ -37,7 +38,7 @@ function Shelf({ topic, faced, pulled, at, rowsRef, onFace, onPull, onTurn, ...a
     requestAnimationFrame(() => card.current?.scrollIntoView({ block: 'nearest', behavior }));
   };
   return <section className={`lb-shelf lb-${tone}`} aria-labelledby={id}>
-    <header><h3 id={id}>{topic}</h3><small aria-label={`${books.length} cuốn, đã đọc ${read}`}>{read ? `${read} trên ${books.length}` : `${books.length} cuốn`}</small><button type="button" className="lb-face" aria-pressed={faced} aria-label={`Xem bìa ngăn ${topic}`} onClick={onFace}><GalleryHorizontal size={17} strokeWidth={2.2} aria-hidden="true" />Xem bìa</button></header>
+    <header><div><h3 id={id}>{topic}</h3><small aria-label={`${books.length} cuốn, đã đọc ${read}`}>{read ? `${read} trên ${books.length}` : `${books.length} cuốn`}</small></div><button type="button" className="lb-face" aria-pressed={faced} aria-label={`Xem bìa ngăn ${topic}`} onClick={onFace}><GalleryHorizontal size={17} strokeWidth={2.2} aria-hidden="true" />Xem bìa</button></header>
     <div className="lb-case">
       {faced ? <div><BookStand books={books} start={at} wide={146} label={`Ngăn ${topic}, ${books.length} cuốn`} mark={act.mark} onTurn={onTurn} onRead={act.onRead} /></div>
         : <div className="lb-row" ref={row} onScroll={event => { rowsRef.current[topic] = event.currentTarget.scrollLeft; }}>
@@ -48,9 +49,10 @@ function Shelf({ topic, faced, pulled, at, rowsRef, onFace, onPull, onTurn, ...a
         </div>}
       <i className="lb-board" aria-hidden="true" />
     </div>
+    {faced && <Place at={at} of={books.length} />}
     {shown && <div className="lb-card" key={faced ? 'faced' : shown.id} ref={card} aria-live="polite">
       {!faced && <button type="button" className="lb-card-cover" tabIndex={-1} aria-hidden="true" onClick={() => act.onRead(shown.id)}><BookCover book={shown} mark={act.mark(shown.id)} small eager /></button>}
-      <div><h4>{tie(shown.head)}</h4><p>{firstLine(shown)}</p><Do {...act} book={shown} count={faced ? `${at + 1} trên ${books.length}` : undefined} /></div>
+      <div><h4>{tie(shown.head)}</h4><p>{firstLine(shown)}</p><Do {...act} book={shown} /></div>
     </div>}
   </section>;
 }
@@ -118,9 +120,9 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange, onReading }
     <header className="lb-top"><h2>Thư viện tự lập</h2><p><b>{progress.read}</b> trên {progress.total} cuốn đã đọc</p></header>
     <label className="lb-search"><Search size={21} strokeWidth={2.2} aria-hidden="true" /><input ref={searchBox} type="search" value={query} aria-label="Tìm trong Thư viện" placeholder={`Tìm trong ${progress.total} cuốn`} autoComplete="off" enterKeyHint="search" onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur(); }} />{query && <button type="button" className="lb-clear" aria-label="Xoá chữ đang tìm" onClick={() => { setQuery(''); searchBox.current?.focus(); }}><X size={18} strokeWidth={2.4} aria-hidden="true" /></button>}</label>
     <div className="lb-filters" role="group" aria-label="Lọc sách">
-      <button type="button" aria-pressed={seasonOnly} onClick={() => setSeasonOnly(!seasonOnly)}><Leaf size={16} strokeWidth={2.3} aria-hidden="true" />Mùa này</button>
-      <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}><Bookmark size={16} strokeWidth={2.3} aria-hidden="true" />Đã lưu{progress.saved ? `, ${progress.saved}` : ''}</button>
-      <button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}><Circle size={16} strokeWidth={2.3} aria-hidden="true" />Chưa đọc</button>
+      <button type="button" aria-pressed={seasonOnly} onClick={() => setSeasonOnly(!seasonOnly)}><CalendarDays size={16} strokeWidth={2.3} aria-hidden="true" />Mùa này</button>
+      <button type="button" aria-pressed={savedOnly} aria-label={progress.saved ? `Đã lưu ${progress.saved} cuốn` : undefined} onClick={() => setSavedOnly(!savedOnly)}><Bookmark size={16} strokeWidth={2.3} aria-hidden="true" />Đã lưu{!!progress.saved && <b>{progress.saved}</b>}</button>
+      <button type="button" aria-pressed={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}><BookOpen size={17} strokeWidth={2.2} aria-hidden="true" />Chưa đọc</button>
     </div>
     <p className={failed ? 'lb-fail' : 'lb-said'} role="status">{notice}</p>
     {filtered ? <section className="lb-found" aria-labelledby="lb-found-title">
@@ -132,7 +134,8 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange, onReading }
         <div className="lb-line"><h3 id="lb-now-title">Nên đọc lúc này</h3><small>{pick.why}</small></div>
         <BookStand key={picks.map(p => p.book.id).join()} books={picks.map(p => p.book)} start={front} wide={178} label={`Nên đọc lúc này, ${picks.length} cuốn`} mark={mark} onTurn={setFront} onRead={openArticle} />
         <i className="lb-board" aria-hidden="true" />
-        <div className="lb-about" aria-live="polite"><div><h4 style={{ '--fit': fitSize(pick.book.head, [[24, 24], [38, 21], [99, 18.5]]) + 'px' } as CSSProperties}>{tie(pick.book.head)}</h4><p>{firstLine(pick.book)}</p></div><Do {...act} book={pick.book} count={`${picks.indexOf(pick) + 1} trên ${picks.length}`} /></div>
+        <Place at={picks.indexOf(pick)} of={picks.length} />
+        <div className="lb-about" aria-live="polite"><div><h4 style={{ '--fit': fitSize(pick.book.head, [[24, 24], [38, 21], [99, 18.5]]) + 'px' } as CSSProperties}>{tie(pick.book.head)}</h4><p>{firstLine(pick.book)}</p></div><Do {...act} book={pick.book} /></div>
       </section>}
       {LIBRARY_TOPICS.map(topic => <Shelf key={topic} {...act} topic={topic} faced={faced[topic] !== undefined} at={faced[topic] ?? 0} pulled={pulled[topic] ?? null} rowsRef={rowsRef} onFace={() => face(topic)} onPull={id => setPulled(old => ({ ...old, [topic]: old[topic] === id ? undefined : id }))} onTurn={index => setFaced(old => ({ ...old, [topic]: index }))} />)}
     </>}

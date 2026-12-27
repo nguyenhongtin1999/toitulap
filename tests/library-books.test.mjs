@@ -42,7 +42,10 @@ test('chữ trên gáy, bìa và nút đọc rõ ở cả sáu màu, sáng lẫn
   for(const [theme,color,sheet] of [['sáng',day,'#fffefc'],['tối',night,'#20153d']]){
    const of=value=>value.startsWith('#')?value:color[value.match(/--([a-z-]+)/)[1]];
    for(const [look,[bg,fg]] of Object.entries(looks))assert.ok(ratio(of(bg),of(fg))>=4.5,`${tone} ${theme}, kiểu ${look}: ${ratio(of(bg),of(fg)).toFixed(2)}`);
-   assert.ok(ratio(color['pale-ink'],color.pale)>=4.5&&ratio(color['on-tone'],color.tone)>=4.5,`${tone} ${theme}: nút đọc và nút lưu`);assert.ok(ratio(color.deep,sheet)>=4.5,`${tone} ${theme}: chữ màu trên trang giấy`);
+   assert.ok(ratio(color['pale-ink'],color.pale)>=4.5&&ratio(color['on-tone'],color.tone)>=4.5,`${tone} ${theme}: nút đọc và nút lưu`);
+   // Nhãn số phút trong nút đọc: nền là màu nút pha thêm trắng, riêng nút xanh dương pha thêm đen.
+   const [,tint,alpha]=rules.match(tone==='home'?/\.lb-home \.lb-read small \{ background: (#[0-9a-f]{6})([0-9a-f]{2}); \}/:/\.lb-read small \{[^}]*background: (#[0-9a-f]{6})([0-9a-f]{2});/),share=parseInt(alpha,16)/255,mix='#'+[1,3,5].map(i=>Math.round(parseInt(tint.slice(i,i+2),16)*share+parseInt(color.tone.slice(i,i+2),16)*(1-share)).toString(16).padStart(2,'0')).join('');
+   assert.ok(ratio(color['on-tone'],mix)>=4.5,`${tone} ${theme}: số phút trong nút đọc ${ratio(color['on-tone'],mix).toFixed(2)}`);assert.ok(ratio(color.deep,theme==='sáng'?'#eaf1ff':'#10142e')>=3,`${tone} ${theme}: chấm chỉ chỗ`);assert.ok(ratio(color.deep,sheet)>=4.5,`${tone} ${theme}: chữ màu trên trang giấy`);
   }
  }
  const src=read('components/library-shelf.tsx')+read('components/library-stand.tsx');assert.match(src,/lb-spine lb-look-\$\{b\.look\}/);assert.match(src,/lb-cover lb-\$\{book\.tone\} lb-look-\$\{book\.look\}/);
@@ -81,7 +84,8 @@ test('kiểu dáng: ô tìm chỉ dùng trắng, xám, đen; vùng chạm đủ 
  assert.match(reader,/\.explore-workspace-switch\[hidden\] \{ display: none; \}/);
  // Khung ngăn mà đặt overflow thì đè mất kiểu vuốt ngang của hàng gáy bên trong nó.
  assert.match(rule('.lb-row'),/overflow: auto hidden/);assert.match(rule('.lb-turn'),/overflow: auto hidden/);assert.doesNotMatch(rule('.lb-case > div'),/overflow/);
- // Thanh đầu trang giữ nền kính chung của app: màu trang chỉ bắt đầu từ dưới thanh đó.
+ // Nền trang là đúng hai màu của mẫu 1C. Thanh đầu trang giữ nền kính chung của app: màu trang chỉ bắt đầu từ dưới thanh đó.
+ assert.match(rules,/^\.app-explore \{ --lb-page: #eaf1ff; \} \.iphone-shell\[data-theme="dark"\] \.app-explore \{ --lb-page: #10142e; \}$/m);
  assert.match(rules,/background: linear-gradient\(var\(--lb-page\) 0 0\) 0 var\(--eb-bar\)\/100% 100% no-repeat, var\(--app-canvas\)/);
 });
 

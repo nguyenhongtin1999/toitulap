@@ -36,11 +36,12 @@ assert.equal(plain(one('.lb-top p').textContent),`0 trên ${LIBRARY.length} cu�
 
 // Quầy “Nên đọc lúc này”: năm cuốn, cuốn thứ hai đứng giữa, chạm cuốn bên thì xoay tới, chạm cuốn giữa thì đọc.
 const stand=()=>one('.lb-now .lb-stand'),fronts=()=>all('.lb-front',stand());
-assert.equal(fronts().length,5);assert.equal(plain(one('.lb-about .lb-do span').textContent),'2 trên 5');assert.equal(plain(one('.lb-now .lb-line small').textContent),'Dịp cuối năm');
+const standing=(from:ParentNode)=>{const dots=all('.lb-place i',from);assert.equal(dots.filter(dot=>dot.hasAttribute('data-on')).length,1);assert.equal(plain(one('.lb-place .lb-said',from).textContent),`Cuốn ${dots.findIndex(dot=>dot.hasAttribute('data-on'))+1} trên ${dots.length}`);return plain(one('.lb-place .lb-said',from).textContent);},now=()=>one('.lb-now');
+assert.equal(fronts().length,5);assert.equal(standing(now()),'Cuốn 2 trên 5');assert.equal(plain(one('.lb-about .lb-read').textContent),'Đọc3 phút');assert.equal(plain(one('.lb-now .lb-line small').textContent),'Dịp cuối năm');
 assert.equal(fronts()[1].getAttribute('aria-current'),'true');assert.ok(fronts()[1].getAttribute('aria-label')!.startsWith('Đọc bài: Cuối năm'));
-await press(fronts()[2]);assert.equal(plain(one('.lb-about .lb-do span').textContent),'3 trên 5');assert.equal(reading,null,'chạm cuốn bên chỉ xoay tới');assert.equal(fronts()[1].getAttribute('aria-current'),null);
+await press(fronts()[2]);assert.equal(standing(now()),'Cuốn 3 trên 5');assert.equal(reading,null,'chạm cuốn bên chỉ xoay tới');assert.equal(fronts()[1].getAttribute('aria-current'),null);
 const middle=plain(one('.lb-about h4').textContent);await press(fronts()[2]);assert.ok(reading);assert.equal(plain(books.get(reading!)!.head),middle);assert.equal(plain(one('.lr-cover h2').textContent),middle);
-await goBack();assert.equal(reading,null);assert.equal(plain(one('.lb-about .lb-do span').textContent),'3 trên 5','quay lại thì quầy còn ở cuốn đó');
+await goBack();assert.equal(reading,null);assert.equal(standing(now()),'Cuốn 3 trên 5','quay lại thì quầy còn ở cuốn đó');
 for(const side of all('.lb-side',stand()))assert.match(side.style.cssText||side.getAttribute('style')||'',/perspective\(900px\)|visibility: ?hidden/,'mỗi mặt sách tự mang phép chiếu');
 
 // Sáu ngăn, mỗi cuốn một gáy. Rút cuốn nào ra cuốn đó, chạm lần nữa thì cất vào.
@@ -57,13 +58,13 @@ for(const [at,topic] of LIBRARY_TOPICS.entries()){
  await press(spines().at(-1));assert.equal(all('.lb-card',shelf()).length,0,'chạm lại thì cất vào');
  // Xem bìa: cả ngăn quay bìa, mở đúng cuốn đang rút; bấm lần nữa thì xếp lại thành gáy.
  await press(spines()[3]);await press(one('.lb-face',shelf()));assert.equal(one('.lb-face',shelf()).getAttribute('aria-pressed'),'true');assert.equal(spines().length,0);assert.equal(all('.lb-front',shelf()).length,list.length);
- assert.equal(plain(one('.lb-do span',shelf()).textContent),`4 trên ${list.length}`);assert.equal(plain(one('.lb-card h4',shelf()).textContent),list[3].head);
+ assert.equal(standing(shelf()),`Cuốn 4 trên ${list.length}`);assert.equal(plain(one('.lb-card h4',shelf()).textContent),list[3].head);
  await settle(()=>{one('.lb-stand',shelf()).dispatchEvent(Object.assign(new window.Event('keydown',{bubbles:true}),{key:'ArrowRight'}));});assert.equal(plain(one('.lb-card h4',shelf()).textContent),list[4].head,'phím mũi tên xoay sang cuốn kế');
- await press(one('.lb-face',shelf()));assert.equal(spines().length,list.length);
+ await press(one('.lb-face',shelf()));assert.equal(spines().length,list.length);assert.equal(all('.lb-place',shelf()).length,0);
 }
 
 // Lưu ngay trên kệ: số ở nút lọc, dấu trên gáy và lọc “Đã lưu” cùng đổi.
-await press(one('.lb-card .lb-keep'));assert.equal(said(),'Đã lưu để đọc sau.');assert.equal(plain(all('.lb-filters button')[1].textContent),'Đã lưu, 1');assert.equal(all('.lb-spine .lb-kept').length,1);
+await press(one('.lb-card .lb-keep'));assert.equal(said(),'Đã lưu để đọc sau.');assert.equal(plain(all('.lb-filters button')[1].textContent),'Đã lưu1');assert.equal(one('.lb-filters button b').textContent,'1');assert.equal(all('.lb-filters button')[1].getAttribute('aria-label'),'Đã lưu 1 cuốn');assert.equal(all('.lb-spine .lb-kept').length,1);
 const [season,saved,unread]=[0,1,2].map(i=>()=>all('.lb-filters button')[i]),title=()=>plain(one('#lb-found-title').textContent),cards=()=>all('.lb-grid button');
 await press(saved());assert.equal(title(),'1 cuốn đã lưu');assert.equal(cards().length,1);assert.equal(all('.lb-shelf,.lb-now').length,0);await press(saved());assert.equal(shelves().length,6);
 await press(season());assert.match(title(),/^\d+ cuốn hợp mùa này$/);assert.ok(cards().length>=3);await press(season());
