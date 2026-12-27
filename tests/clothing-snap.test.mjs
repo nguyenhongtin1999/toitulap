@@ -5,7 +5,7 @@ import {clothColour,hangerHook,lab,mainColour,nameColour,overGone,snapName,snapP
 import {ROLL_COLOURS} from '../lib/clothing-roll.mjs';
 import {PERSONAL_LIMIT,emptyClothing,validClothing,validPersonalClothing} from '../lib/clothing-records.mjs';
 import {prepareClothingWrite} from '../lib/wardrobe-domain.mjs';
-import {garmentCut,garmentFamily} from '../lib/clothing-fit.mjs';
+import {fitLayout,garmentCut,garmentFamily} from '../lib/clothing-fit.mjs';
 import {garmentTraits,outfitFit,suggestOutfits} from '../lib/clothing-match.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8'),colour=name=>ROLL_COLOURS.find(item=>item.name===name),photo=()=>crypto.randomUUID();
@@ -65,6 +65,9 @@ test('món vừa chụp: đủ thông tin để cất, ghép bộ và lên hình
  // Đặt tên riêng kiểu gì thì cách ghép vẫn theo loại đồ đã ghi.
  assert.deepEqual(garmentTraits(made({kindId:'knit',name:'Áo bà cho'})),garmentTraits(made({kindId:'knit'})));assert.ok(garmentTraits(made({kindId:'puffer',name:'Áo đỏ'})).warm>=3);
  assert.equal(opensUp(made({kindId:'wind'})),true);assert.equal(opensUp(made({kindId:'hoodie'})),false);
+ // Hoodie tự chụp có mũ dựng cao: áo bên trong nằm gọn sau thân áo, không lộ hai góc bên mũ; áo mở vạt thì vẫn thấy áo trong ở giữa.
+ const basic=id=>CLOTHING_PIECES.find(item=>item.id===id),worn=layer=>fitLayout([basic('tee-white'),basic('trouser-khaki'),layer,basic('sneaker-white')]).items,at=(items,slot)=>items.find(item=>item.piece.slot===slot);
+ const hoodie=worn(made({kindId:'hoodie',ratio:1.05})),inner=at(hoodie,'top'),outer=at(hoodie,'layer');assert.ok(inner.y>=outer.y+outer.h*.2&&inner.y+inner.h<=outer.y+outer.h,'áo trong nằm gọn trong thân hoodie');assert.ok(at(worn(made({kindId:'wind',ratio:1.05})),'top').y<10);
 });
 
 test('tủ nhận 60 món tự thêm mà dữ liệu vẫn nhẹ, ảnh sai mã thì từ chối',()=>{

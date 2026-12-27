@@ -8,7 +8,7 @@ import {build} from 'esbuild';
 import {CLOTHING_GUIDES,CLOTHING_OCCASIONS,CLOTHING_PIECES} from '../content/clothing-catalog.ts';
 import {CLOTHING_EVENTS,boardWhen,calendarCall,clothingEvent} from '../lib/clothing-events.mjs';
 import {forgottenPieces,guessWeek,kinderColours,packTrip,planWeek,tripCounts,tryPurchase,weekSpent,weekWash,weekdayOf} from '../lib/clothing-plan.mjs';
-import {garmentTone,garmentAccent,garmentTraits,outfitKey,suggestOutfits} from '../lib/clothing-match.mjs';
+import {garmentTone,garmentAccent,garmentTraits,suggestOutfits} from '../lib/clothing-match.mjs';
 import {dayAfter,dayNames,emptyDayBook,noteDay,readDayBook,recordWear} from '../lib/clothing-day.mjs';
 import {CLOTHING_WEATHER,emptyClothing,validClothing,validPersonalClothing} from '../lib/clothing-records.mjs';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
@@ -58,7 +58,11 @@ test('xếp cả tuần: ngày nào cũng có bộ, áo không lặp hai ngày l
   const {chosen,empty}=weekOf(who,undefined,day=>day==='2027-01-02'?{occasion:'Dự tiệc',event:clothingEvent('dam-cuoi')}:{});assert.equal(chosen.length,7);assert.equal(empty.length,0);assert.deepEqual(chosen.map(slot=>slot.day),Array.from({length:7},(_,index)=>dayAfter(DAY,index)),'Trả về theo thứ tự ngày');
   for(let index=1;index<7;index++)assert.notEqual(chosen[index].selection.top,chosen[index-1].selection.top,who+' '+chosen[index].day);assert.ok(new Set(chosen.map(slot=>slot.selection.top)).size>=4);
   const uniform={top:'shirt-white',bottom:'trouser-navy',layer:'layer-none',shoes:'sneaker-white',bag:'bag-none'},dressed=weekOf(who,undefined,day=>[1,2,3,4,5].includes(weekdayOf(day))?{uniform}:{}).chosen;for(const slot of dressed.filter(slot=>slot.uniform)){assert.deepEqual(slot.selection,uniform);assert.equal(slot.title,'Đồng phục');}assert.equal(dressed.filter(slot=>slot.uniform).length,5);
-  const again=weekOf(who,undefined,day=>({old:chosen.find(slot=>slot.day===day).selection})).chosen;for(const slot of again)assert.notEqual(outfitKey(slot.selection),outfitKey(chosen.find(old=>old.day===slot.day).selection),'Xếp lại thì ra bộ khác');}
+  const again=weekOf(who,undefined,day=>({old:chosen.find(slot=>slot.day===day).selection})).chosen;const body=selection=>selection.top+'|'+selection.bottom;for(const slot of again)assert.notEqual(body(slot.selection),body(chosen.find(old=>old.day===slot.day).selection),'Xếp lại thì ra bộ khác, không chỉ đổi giày');}
+ // Tủ chỉ có bốn áo cho bảy ngày: áo mặc lại phải cách nhau ít nhất hai ngày để kịp giặt.
+ for(const [who,own] of [['nu',['tee-white','shirt-blue','shirt-pink','dress-rose','trouser-navy','skirt-charcoal','sneaker-white','loafer-black','heel-cream']],['nam',['tee-white','tee-black','shirt-blue','shirt-black','trouser-charcoal','trouser-khaki','sneaker-white','loafer-black']]]){
+  const four=weekOf(who,ready(own),day=>day==='2026-12-31'?{occasion:'Dự tiệc'}:day==='2027-01-02'?{occasion:'Dự tiệc',event:clothingEvent('dam-cuoi')}:{}).chosen,last={};assert.equal(four.length,7);
+  four.forEach((slot,index)=>{const top=slot.selection.top;if(top in last)assert.ok(index-last[top]>=2,who+' mặc lại '+top+' sau '+(index-last[top])+' ngày');last[top]=index;});}
  const bare=weekOf('nam',ready(['tee-white','short-khaki','slide-black']),day=>day===DAY?{occasion:'Hẹn gặp',event:clothingEvent('vieng-tang')}:{occasion:'Đi chơi'});assert.deepEqual(bare.empty.map(slot=>slot.day),[DAY],'Tủ không có bộ hợp để đi viếng thì để trống');assert.equal(bare.chosen.length,6);
  assert.deepEqual(guessWeek(weekday=>weekday===3?'Hẹn gặp':'','Đi học'),['Đi chơi','Đi học','Đi học','Hẹn gặp','Đi học','Đi học','Đi chơi']);
 });
