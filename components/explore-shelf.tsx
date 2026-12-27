@@ -8,6 +8,7 @@ import {FRIENDS,FRIEND_DROP} from '../content/explore-friends';
 import type {ExploreEditorial} from '../content/explore-catalog';
 import {meetFriend,readShelf,shelfCount,shelfFriends,shelfTag,watchShelf,type Shelf} from '../lib/explore-shelf';
 import {ExploreDesignPin} from '../lib/explore-design-live';
+import {BagTag} from './explore-bags';
 import {dayKey} from '../lib/habits';
 
 const EMPTY:Shelf={},PER_ROW=4;
@@ -39,7 +40,7 @@ export function ShelfStrip({today,onPick}:{today:string;onPick:()=>void}){
 /** Đầu trang của kệ, cùng dáng với đầu trang của một túi, ba bạn đứng thay chỗ chiếc túi. */
 export function ShelfHead({today}:{today:string}){
  const {home,away}=shelfFriends(useShelf(),today);
- return <header className="eb-room"><p className="eb-tag">{shelfTag(home.length,away.length)}</p><div><h2>Kệ của{'\u00a0'}bạn</h2><p>Đọc một bài, đón một{'\u00a0'}bạn</p></div><span className="ke-front" aria-hidden="true">{[...home,...away].slice(0,3).map((item,index)=><img key={item.id} src={artOf(item)} alt="" width={200} height={200} data-away={index>=home.length||undefined}/>)}</span></header>;
+ return <header className="eb-room"><BagTag tag={shelfTag(home.length,away.length)}/><div><h2>Kệ của{'\u00a0'}bạn</h2><p>Đọc một bài, đón một{'\u00a0'}bạn</p></div><span className="ke-front" aria-hidden="true">{[...home,...away].slice(0,3).map((item,index)=><img key={item.id} src={artOf(item)} alt="" width={200} height={200} data-away={index>=home.length||undefined}/>)}</span></header>;
 }
 export function ShelfBoard({today,onOpen}:{today:string;onOpen:(id:string)=>void}){
  const {home,away,total}=shelfFriends(useShelf(),today),shown=home.length;

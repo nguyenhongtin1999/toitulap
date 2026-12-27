@@ -2,6 +2,7 @@
 // Chỉ tính bài đọc: điều khoản YouTube không cho thưởng người xem, nên video và podcast không có trên kệ.
 import {EXPLORE_EDITORIAL,type ExploreEditorial} from '../content/explore-catalog.ts';
 import {inSeason} from './explore-season.ts';
+import type {TagParts} from './explore-tag.ts';
 
 const KEY='ttl-explore-shelf',CHANGED='ttl-explore-shelf-changed';
 /** Mã bài và ngày đọc lần đầu, theo thứ tự về kệ. */
@@ -38,4 +39,4 @@ export function shelfFriends(shelf:Shelf,today:string){
 /** “12 bạn đã về, còn 54 bạn trong túi”. */
 export const shelfCount=(home:number,away:number)=>!home?`${away} bạn đang chờ trong túi`:!away?`Đủ cả ${home} bạn rồi!`:`${home} bạn đã về, còn ${away}\u00a0bạn trong\u00a0túi`;
 /** Nhãn ngắn ở đầu trang của kệ, bên cạnh ba bạn mới về. */
-export const shelfTag=(home:number,away:number)=>!home?`${away} bạn đang chờ`:!away?`Đủ cả ${home} bạn`:`${home} bạn đã về`;
+export const shelfTag=(home:number,away:number):TagParts=>!home?{count:away,lines:['bạn','đang chờ']}:{count:home,lines:away?['bạn','đã về']:['bạn đã','về đủ']};

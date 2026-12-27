@@ -30,6 +30,8 @@ const {createRoot}=await import('react-dom/client');
 const settle=(work:()=>void=()=>{})=>React.act(async()=>{work();for(let i=0;i<3;i++)await new Promise(resolve=>setTimeout(resolve,1));});
 const plain=(text:string|null|undefined)=>(text||'').replaceAll('\u00a0',' '),all=(selector:string,from:ParentNode=document)=>[...from.querySelectorAll(selector)] as HTMLElement[];
 const press=(el:Element|undefined|null,name:string)=>{assert.ok(el,'Có '+name);return settle(()=>{el!.dispatchEvent(new window.Event('click',{bubbles:true}));});};
+/** Nhãn mép trái ở đầu trang của túi: trả về câu cho trình đọc màn hình, và phần nhìn thấy phải đúng từng chữ với câu đó. */
+const label=()=>{const [said,...shown]=all('.eb-room>.eb-tag>*'),text=plain(said.textContent);assert.ok(said.matches('.ex-sr-only')&&shown.length===2&&shown.every(part=>part.getAttribute('aria-hidden')==='true'));assert.equal(shown.map(part=>plain(part.textContent)).join('').replaceAll(' ',''),text.replaceAll(' ',''));return text;};
 const named=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent)===name),starts=(name:string,from:ParentNode=document)=>all('button',from).find(el=>plain(el.getAttribute('aria-label')||el.textContent).startsWith(name));
 const panel=()=>document.querySelector('[role="dialog"]')!,close=()=>press(panel().querySelector('header .life-icon'),'nút đóng');
 let opened:string[]=[],articles:string[]=[],guides:string[]=[],seen=0,played=0;
@@ -51,7 +53,7 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
    assert.equal(all('.ef-shelf li').length,Math.min(4,articlesHere.length));if(articlesHere.length>4){await press(named(`Xem cả ${articlesHere.length} bài`),'xem cả');assert.equal(all('.ef-shelf li').length,articlesHere.length);await press(named('Thu gọn'),'thu gọn');}
    for(const id of steps){await press(named('Mở hướng dẫn '+GUIDES.find(guide=>guide.id===id)!.title),'hướng dẫn '+id);assert.equal(guides.at(-1),id);}
    // Nhãn mép trái ghi trong túi có gì, dòng dưới tên túi là lời mô tả; đầu trang không có nút, nút quay lại nằm ở thanh tiêu đề.
-   assert.equal(plain(document.querySelector('.eb-room>.eb-tag')!.textContent),topic==='Tết'?'Còn 27 ngày là mùng 1':`${reads.length} bài viết ngắn`);assert.equal(plain(document.querySelector('.eb-room>div>p')!.textContent),findExploreTopic(topic)!.note);
+   assert.equal(label(),topic==='Tết'?'27 ngày nữa là mùng 1':`${reads.length} bài viết ngắn`);assert.equal(plain(document.querySelector('.eb-room>div>p')!.textContent),findExploreTopic(topic)!.note);
    assert.equal(all('.eb-room button').length,0);assert.equal(starts('Quay lại')!.getAttribute('aria-label'),'Quay lại Bảng tin');
   assert.equal(all('.eb-topics button').length,topicChips().length-1);
    assert.ok(all('.ef-card').every(card=>card.querySelector('.ef-cover img')&&plain(card.querySelector('.ef-cover')!.textContent).length>1),'mặt thẻ nào cũng nói được một điều');
@@ -127,10 +129,10 @@ for(const design of ['tui-mu','canh-cua'] as ExploreDesign[]){
  if(bags){
   // Túi Đọc: mỗi chủ đề một hàng; mở túi chủ đề từ đây thì quay lại vẫn về túi Đọc.
   await press(starts('Đọc, '),'túi Đọc');assert.equal(all('.ef-lane').length,topicChips().length);assert.equal(all('.ef-lane .ef-card').length,bagsOf('read').length);
-  await press(named('Mở túi Tiền bạc'),'mở túi từ hàng');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Tiền bạc');await press(named('Quay lại túi Đọc'),'nút quay lại');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Túi Đọc');assert.equal(plain(document.querySelector('.eb-tag')!.textContent),`${bagsOf('read').length} bài viết ngắn`);
+  await press(named('Mở túi Tiền bạc'),'mở túi từ hàng');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Tiền bạc');await press(named('Quay lại túi Đọc'),'nút quay lại');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Túi Đọc');assert.equal(label(),`${bagsOf('read').length} bài viết ngắn`);
   await press(starts('Quay lại'),'nút quay lại');assert.match(plain(document.body.textContent),/Hôm nay mở được gì\?/);
   // Kệ của bạn: đã mở mọi bài nên đủ mặt; bạn mới về đứng đầu, chạm vào thì mở lại bài.
-  const total=EXPLORE_EDITORIAL.length;await press(starts(`Kệ của bạn, Đủ cả ${total} bạn rồi!`),'dải Kệ của bạn');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Kệ của bạn');assert.equal(plain(document.querySelector('.eb-tag')!.textContent),`Đủ cả ${total} bạn`);assert.equal(plain(document.querySelector('.ke-bar b')!.textContent),`${total}/${total}`);
+  const total=EXPLORE_EDITORIAL.length;await press(starts(`Kệ của bạn, Đủ cả ${total} bạn rồi!`),'dải Kệ của bạn');assert.equal(plain(document.querySelector('.eb-room h2')!.textContent),'Kệ của bạn');assert.equal(label(),`${total} bạn đã về đủ`);assert.equal(plain(document.querySelector('.ke-bar b')!.textContent),`${total}/${total}`);
   assert.equal(all('.ke-row').length,Math.ceil(total/4));assert.equal(all('.ke-row [data-away]').length,0);assert.deepEqual(all('.ke-row span').map(name=>plain(name.textContent)).sort(),Object.values(FRIENDS).sort());assert.equal(Object.keys(JSON.parse(localStorage.getItem('ttl-explore-shelf')!)).length,total,'video và podcast không lên kệ');
   await press(named('Heo Đất, đọc lại Không có lương, trụ được mấy tháng?'),'Heo Đất');assert.equal(title(),'Không có lương, trụ được mấy tháng?');assert.equal(document.querySelector('.ke-came'),null,'đọc lại thì không báo nữa');
   // Chia sẻ: máy không vẽ được thẻ thì vẫn chép được link. Đóng bảng chia sẻ thì bài còn nguyên.

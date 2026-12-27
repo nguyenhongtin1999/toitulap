@@ -9,8 +9,9 @@ import {GUIDES} from '../content/guides.ts';
 import {LIBRARY,LIBRARY_TOPICS} from '../content/library-articles.ts';
 import {EXPLORE_TOPICS} from '../lib/explore-topics.ts';
 import {LIBRARY_LOOK,SEARCH_KINDS,guideLook,searchExplore,searchHints,searchIndex} from '../lib/explore-search.ts';
-import {TET_READY,inSeason,tetCount,tetSeason} from '../lib/explore-season.ts';
-import {meetFriend,readShelf,shelfCount,shelfFriends} from '../lib/explore-shelf.ts';
+import {TET_READY,inSeason,tetCount,tetSeason,tetTag} from '../lib/explore-season.ts';
+import {tagText} from '../lib/explore-tag.ts';
+import {meetFriend,readShelf,shelfCount,shelfFriends,shelfTag} from '../lib/explore-shelf.ts';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8'),IN='2027-01-10',OUT='2027-06-01',index=searchIndex(IN,GUIDES),find=(query,list=index)=>searchExplore(list,query);
 const bare=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
@@ -45,6 +46,8 @@ test('những chữ người dùng hay gõ đều ra bài, kể cả khi bài vi
 test('mùa Tết tính đúng theo âm lịch, và chỉ mở cho năm đã rà nội dung',()=>{
  assert.deepEqual(['2026-12-25','2026-12-26','2027-02-05','2027-02-06','2027-02-20','2027-02-21'].map(day=>tetSeason(day)?.left??null),[null,42,1,0,-14,null]);
  assert.deepEqual(['2026-12-27','2027-02-05','2027-02-06','2027-02-15','2027-02-20'].map(day=>tetCount(tetSeason(day))),['Còn 41 ngày là mùng 1','Mai là mùng 1','Hôm nay là mùng 1','Hôm nay là mùng 10','Hôm nay là 15 tháng Giêng']);
+ const tags=['2026-12-27','2027-02-04','2027-02-05','2027-02-06','2027-02-15','2027-02-20'].map(day=>tetTag(tetSeason(day)));
+ assert.deepEqual(tags.map(tagText),['41 ngày nữa là mùng 1','2 ngày nữa là mùng 1','Mai là mùng 1','Hôm nay là mùng 1','Hôm nay là mùng 10','Hôm nay là 15 tháng Giêng']);assert.deepEqual(tags.map(tag=>tag.count??tag.icon),[41,2,'tet','tet','tet','tet'],'còn từ hai ngày trở lên thì mới đếm bằng số lớn');
  assert.deepEqual([...TET_READY],[...TET_READY].sort());assert.equal(tetSeason('2028-01-20'),null,'năm sau rà lại rồi mới bày');assert.equal(inSeason('Bữa ăn',OUT),true);assert.equal(inSeason('Tết',OUT),false);
 });
 
@@ -67,6 +70,7 @@ test('kệ nằm trên máy: đọc lần đầu thì bạn về, video và podc
   blocked=true;assert.equal(meetFriend('editorial:bedtime',IN),true);assert.equal(readShelf()['editorial:bedtime'],IN,'kệ vẫn đầy lên tới khi đóng trang');assert.equal(meetFriend('editorial:bedtime',IN),false);
  }finally{delete globalThis.localStorage;}
  assert.deepEqual([shelfCount(0,66),shelfCount(12,54),shelfCount(66,0)].map(text=>text.replaceAll('\u00a0',' ')),['66 bạn đang chờ trong túi','12 bạn đã về, còn 54 bạn trong túi','Đủ cả 66 bạn rồi!']);
+ assert.deepEqual([shelfTag(0,66),shelfTag(12,54),shelfTag(66,0)].map(tagText),['66 bạn đang chờ','12 bạn đã về','66 bạn đã về đủ']);
  // Không điểm, không quà, không bảng xếp hạng, và không gửi gì lên máy chủ.
  const source=read('components/explore-shelf.tsx')+read('lib/explore-shelf.ts');assert.doesNotMatch(source,/fetch\(|\/api\//);assert.doesNotMatch(source.replace(/^\s*\/\/.*$/gm,''),/[Đđ]iểm|[Pp]hần thưởng|xếp hạng|[Tt]rò chơi/);
  for(const file of ['content/privacy-catalog.ts','release/data-inventory.json'])assert.match(read(file),/Kệ của bạn|ttl-explore-shelf/,file);

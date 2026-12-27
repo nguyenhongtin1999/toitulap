@@ -19,7 +19,8 @@ import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsOf,bagsOn,nextBagLook,type BagIte
 import {isWide} from '../lib/explore-media';
 import {useExploreDesign} from '../lib/explore-design-live';
 import {exploreTopicContent,findExploreTopic,hasPosts} from '../lib/explore-topics';
-import {TET,tetCount,tetSeason} from '../lib/explore-season';
+import {TET,tetCount,tetSeason,tetTag} from '../lib/explore-season';
+import {tagText,type TagParts} from '../lib/explore-tag';
 import {dayKey} from '../lib/habits';
 import {findExploreContent} from '../lib/explore-content';
 import {communityRequest} from '../lib/community-request.mjs';
@@ -146,15 +147,17 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  const noteDoor=(event:MouseEvent)=>{const door=(event.target as HTMLElement).closest('.ex-door,.ex-mini-door,.ex-topic-chips button,button.eb-item,button.eb-season,.eb-topics button,.ef-lane>header button');if(door)doorRect.current=((bags&&door.querySelector('img'))||door).getBoundingClientRect();};
  const takeDoor=useCallback(()=>{const rect=doorRect.current;doorRect.current=null;return rect;},[]);
  // Bản “Túi mù”: món trong túi đang mở, sáu túi trên kệ và tên túi ở đầu trang.
- const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),counts={read:`${bagsOf('read',stock).length} bài viết ngắn`,videos:`${EXPLORE_VIDEOS.length} video mẹo hay`,podcasts:`${EXPLORE_PODCASTS.length} tập podcast`,play:PLAY_LABEL};
+ const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),readTag=(count:number):TagParts=>({count,lines:['bài viết','ngắn']});
+ const tags={read:readTag(bagsOf('read',stock).length),videos:{count:EXPLORE_VIDEOS.length,lines:['video','mẹo hay']},podcasts:{count:EXPLORE_PODCASTS.length,lines:['tập','podcast']},play:{icon:'lock',lines:[PLAY_LABEL]}} satisfies Record<string,TagParts>;
  const kept=BAG_ITEMS.filter(item=>saved.includes(item.id)),keptCount=kept.length+(COMMUNITY_OPEN?saved.filter(id=>id.startsWith('post:')).length:0);
  const cardOf={onOpen:openItem,action:(item:BagItem)=>saveButton(item.id,item.title)};
- const shelf:BagOnShelf[]=[{art:'read',name:'Đọc',note:counts.read,onPick:()=>choose('read')},{art:'watch',name:'Xem',note:counts.videos,onPick:()=>choose('videos')},{art:'listen',name:'Nghe',note:counts.podcasts,onPick:()=>choose('podcasts')},
-  {art:'play',name:'Chơi',note:counts.play,locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',note:COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL,locked:!COMMUNITY_OPEN,onPick:()=>choose('community')},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
+ const shelf:BagOnShelf[]=[{art:'read',name:'Đọc',note:tagText(tags.read),onPick:()=>choose('read')},{art:'watch',name:'Xem',note:tagText(tags.videos),onPick:()=>choose('videos')},{art:'listen',name:'Nghe',note:tagText(tags.podcasts),onPick:()=>choose('podcasts')},
+  {art:'play',name:'Chơi',note:tagText(tags.play),locked:true,onPick:()=>choose('play')},{art:'story',name:'Góc cộng đồng',note:COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL,locked:!COMMUNITY_OPEN,onPick:()=>choose('community')},{art:'saved',name:'Đã lưu',note:keptCount?`${keptCount} món`:'Để xem sau',onPick:()=>choose('saved')}];
  const tetBag:BagOnShelf|null=season&&{art:'tet',name:'Túi Tết',note:tetCount(season),onPick:()=>pickTopic(TET)};
- const savedTag=keptCount?`${keptCount} món đã lưu`:loading?'Để xem sau':'Chưa lưu món nào';
- const bagTag=topicInfo?topicInfo.name===TET&&season?tetCount(season):`${topicItems!.editorial.length} bài viết ngắn`:filter in counts?counts[filter as keyof typeof counts]:filter==='saved'?savedTag:filter==='community'?COMMUNITY_OPEN?'Kể và đọc':LOCKED_LABEL:'Bài từ bạn bè';
- const bagName=room&&{title:filter==='community'?'Góc cộng đồng':filter in counts?'Túi '+room.title:room.title,tag:bagTag,note:BAG_NOTES[filter]||room.note};
+ const savedTag:TagParts=keptCount?{count:keptCount,lines:['món','đã lưu']}:{icon:'saved',lines:loading?['Để xem sau']:['Chưa lưu','món nào']};
+ const socialTag:TagParts=filter==='friends'?{icon:'friends',lines:['Bài từ','bạn bè']}:COMMUNITY_OPEN?{icon:'friends',lines:['Kể và đọc']}:{icon:'soon',lines:[LOCKED_LABEL]};
+ const bagTag:TagParts=topicInfo?topicInfo.name===TET&&season?tetTag(season):readTag(topicItems!.editorial.length):filter in tags?tags[filter as keyof typeof tags]:filter==='saved'?savedTag:socialTag;
+ const bagName=room&&{title:filter==='community'?'Góc cộng đồng':filter in tags?'Túi '+room.title:room.title,tag:bagTag,note:BAG_NOTES[filter]||room.note};
  // Túi mở ra còn trống: tên phần đó và chữ báo của nó, lấy từ lib/launch-locks.ts.
  const empty=filter==='play'?{name:'Chơi',text:'Phần Chơi '+PLAY_LABEL.toLocaleLowerCase('vi-VN')}:filter==='community'&&!COMMUNITY_OPEN?{name:'Góc cộng đồng',text:'Góc cộng đồng '+lockedText}:null;
  // Túi vừa rách thì chọn luôn màu cho túi sau và tải ảnh trước, để bấm “Xé túi khác” là túi mới hiện ngay.
