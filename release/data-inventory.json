@@ -371,7 +371,7 @@
     },
     {
       "store": "ttl-clothing-day-v1:<owner>",
-      "scope": "wardrobe day notes on this device: occasion, chosen weather, daily checks"
+      "scope": "wardrobe day notes on this device: occasion, special occasion, chosen weather, daily checks, usual week and whether the owner rides a motorbike"
     },
     {
       "store": "IndexedDB toi-tu-lap-garments",

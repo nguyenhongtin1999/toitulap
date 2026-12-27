@@ -57,9 +57,10 @@
 .cl .cl-day .cl-day-add {margin-right:10px}
 
 /* Một tuần của bạn */
-.cl-habits>header {display:grid;justify-items:start;gap:0;padding:8px 18px 4px 16px}
-.cl-habits>header h2 {margin-top:12px;font-family:Bricolage,Geist,sans-serif;font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
-.cl .cl-habits>header p {margin:8px 0 6px;font-size:15.5px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted);text-wrap:pretty}
+.cl-habits>header {padding:8px 16px 2px}
+.cl-habits>header>div,.cl-friends>header {display:flex;align-items:center;gap:12px}
+:is(.cl-habits,.cl-friends)>header h2 {font-family:Bricolage,Geist,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.cl .cl-habits>header p {margin:11px 4px 5px;font-size:15.5px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted);text-wrap:pretty}
 .cl .cl-habits-same {margin:10px 16px 0;padding-block:8px;text-align:left;white-space:normal}
 .cl-habits-uniform {position:relative;overflow:hidden;margin:8px 16px 0;padding:14px 0 14px 128px;border-radius:30px;background:var(--tone);color:var(--cl-ink)}
 .cl-habits-uniform>.cl-fit {position:absolute;left:10px;top:50%;width:112px;height:auto;margin:0;transform:translateY(-50%)}
@@ -124,8 +125,7 @@
 .cl .cl-trip-said {min-height:22px;margin:11px 20px 0;font-size:14.5px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted);text-align:center;text-wrap:balance}
 
 /* Hỏi bạn bè */
-.cl-friends>header {display:flex;align-items:center;gap:12px;padding:8px 16px 0}
-.cl-friends>header h2 {font-family:Bricolage,Geist,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.cl-friends>header {padding:8px 16px 0}
 .cl-friends-card {display:grid;place-items:center;width:min(100% - 32px,440px);margin:14px auto 0;border-radius:30px;background:var(--cl-card);overflow:hidden}
 .cl-friends-card>img {display:block;width:100%;height:auto;max-width:none!important;-webkit-touch-callout:default}
 .cl .cl-friends-card>p {margin:0;font-size:15.5px;color:var(--cl-muted)}

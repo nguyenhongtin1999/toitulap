@@ -46,7 +46,7 @@ import {ClothingStorageWorkspace,type ClothingStorageGuard} from './clothing-sto
 import {reconcileClothingStorage,clothingPlacementLabel} from '../lib/clothing-storage.mjs';
 import {ClothingNow,type ClothingCorner} from './clothing-now';
 import {ClothingAsk,ClothingSentence,ClothingTones} from './clothing-ask';
-import {ClothingPick,skyIcon,styleChoices,whenChoices,type ClothingChoice} from './clothing-pick';
+import {ClothingPick,SkyMark,styleChoices,whenChoices,type ClothingChoice} from './clothing-pick';
 import {ClothingWeekHabits,restChoice,uniformChoice} from './clothing-habits';
 import {ClothingWho,ClothingWhoSwitch} from './clothing-who';
 import {ClothingStudio,emptyClothingLayout,type ClothingStudioMode} from './clothing-studio';
@@ -474,7 +474,7 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
   setHeroPick(0);day.show(date);
  };
  // Bảy ngày để chọn ngay trong câu, mỗi ngày kèm trời của đúng ngày đó.
- const skyNote=(sky:ClothingSky|null)=>{if(!sky)return undefined;const Icon=skyIcon(sky);return <><Icon size={17} strokeWidth={2.1} aria-hidden="true"/>{sky.t}°</>;},days:ClothingChoice[]=Array.from({length:7},(_,index)=>{const date=dayAfter(today,index);return {id:date,title:dayNames(date,today).choice,note:skyNote(day.skyOn(date))};});
+ const skyNote=(sky:ClothingSky|null)=>sky?<><SkyMark sky={sky}/>{sky.t}°</>:undefined,days:ClothingChoice[]=Array.from({length:7},(_,index)=>{const date=dayAfter(today,index);return {id:date,title:dayNames(date,today).choice,note:skyNote(day.skyOn(date))};});
  const sentence=<ClothingSentence names={day.names} day={day.day} days={days} event={event} called={called?{title:called.own?'Lịch của bạn: '+called.title:called.title,time:called.time}:null} {...{occasion,styles}} weather={ownSky} sky={day.sky} cityId={day.cityId} style={askStyle} onDay={changeDay} onOccasion={setOccasion} onWeather={setWeather} onCity={day.chooseCity} onStyle={value=>{freshPick();setAskStyle(value);}}/>;
  const header=(title:string,description:string)=><header className="clothing-heading cl-heading"><h2>{title}</h2><p>{description}</p></header>;
  const ownPieces=(os.personal||[]).filter(p=>p.slot===wardrobeSlot&&(wardrobeFilter==='Tất cả'||(wardrobeFilter==='Sẵn sàng'?os.wardrobe[p.id]==='ready':wardrobeFilter==='Đang giặt'?os.wardrobe[p.id]==='laundry':!os.wardrobe[p.id])));

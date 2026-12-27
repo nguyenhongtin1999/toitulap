@@ -1,7 +1,7 @@
 'use client';
 import {useState,type CSSProperties} from 'react';
 import {ArrowRight,ArrowUpRight,BookOpen,Bookmark,Briefcase,CalendarDays,Check,ChevronDown,ChevronLeft,ChevronRight,ClipboardCheck,Layers,Luggage,MessagesSquare,Palette,Repeat2,RotateCcw,Shirt,SlidersHorizontal,WashingMachine,type LucideIcon} from 'lucide-react';
-import {CLOTHING_SLOTS,CLOTHING_SOURCES,type ClothingWearer,type ClothingGuide,type ClothingLook,type ClothingOccasion,type ClothingPiece,type ClothingSelection,type ClothingSlot} from '../content/clothing-catalog';
+import {CLOTHING_SLOTS,CLOTHING_SOURCES,type ClothingWearer,type ClothingGuide,type ClothingLook,type ClothingPiece,type ClothingSelection,type ClothingSlot} from '../content/clothing-catalog';
 import type {ClothingBoard} from '../lib/clothing-types';
 import type {EditorialGuidePresentation} from '../lib/editorial-presentation';
 import {effectiveClothing} from '../lib/clothing-os.mjs';

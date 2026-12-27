@@ -1,5 +1,5 @@
 'use client';
-import {useMemo,useState,type CSSProperties} from 'react';
+import {useMemo,type CSSProperties} from 'react';
 import {ArrowUpRight,BookOpen,Camera,Check,ChevronRight,Clock3,ListPlus,Shirt} from 'lucide-react';
 import {CLOTHING_PIECES,type ClothingLook,type ClothingPiece,type ClothingSelection,type ClothingWearer} from '../content/clothing-catalog';
 import {garmentShort} from '../lib/clothing-match.mjs';

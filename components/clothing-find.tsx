@@ -28,7 +28,8 @@ export const CLOTHING_PAGES:Record<ClothingView,{title:string;Icon:LucideIcon;to
 /** Tìm trong Mặc gì: đồ của mình đứng trước, rồi tới bộ mẫu, bài đọc và các trang. */
 export function ClothingFind({query,onQuery,pieces,wardrobe,looks,guides,apps,catalog,onPiece,onLook,onGuide,onApp}:{query:string;onQuery:(q:string)=>void;pieces:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];guides:ClothingGuide[];apps:App[];catalog:ClothingPiece[];onPiece:(piece:ClothingPiece)=>void;onLook:(l:ClothingLook)=>void;onGuide:(g:ClothingGuide)=>void;onApp:(id:ClothingPlaceId)=>void}){
  const q=query.trim(),[work,setWork]=useState<{q:string;kind:Kind;limit:number}>({q:'',kind:'all',limit:STEP}),{kind,limit}=work.q===q?work:{kind:'all' as Kind,limit:STEP};
- const all=q?searchClothing(q,looks,guides,[...PLACES,...apps],pieces,catalog) as Row[]:[],count=(k:Kind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
+ // Gõ đúng tên một dịp hay một việc thì chỗ đó đứng đầu, rồi mới tới đồ, bộ mẫu và bài đọc.
+ const found=q?searchClothing(q,looks,guides,[...PLACES,...apps],pieces,catalog) as Row[]:[],place=(row:Row)=>row.kind==='app'&&PLACES.some(item=>item.id===row.id),all=[...found.filter(place),...found.filter(row=>!place(row))],count=(k:Kind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
  const active=kind!=='all'&&count(kind)===0?'all':kind,rows=active==='all'?all:all.filter(r=>r.kind===active),shown=rows.slice(0,limit),mine=pieces.filter(piece=>wardrobe[piece.id]||piece.id.startsWith('own-'));
  const state=(piece:ClothingPiece)=>wardrobe[piece.id]==='ready'?'Trong tủ, sẵn sàng':wardrobe[piece.id]==='laundry'?'Trong tủ, đang giặt':piece.id.startsWith('own-')?'Trong tủ, chưa ghi tình trạng':'Món mẫu';
  const line=(r:Row,index:number):{open:()=>void;art:ReactNode;note:string;doll?:boolean}|null=>{

@@ -84,12 +84,31 @@ Không làm: chấm điểm gu, chuỗi ngày, mời mua hàng, gửi ảnh ngư
 
 **Áo dài** (`ao-dai-red` bên nữ, `ao-dai-navy` bên nam). Ảnh do chủ app tạo và gửi ngày 27/12/2026. Mỗi bên một món, thuộc loại `dress` vì đã kèm quần, nên phần quần để trống. Hàm `isAoDai` trong `lib/clothing-kinds.mjs` nhận ra cả món mẫu lẫn món người dùng tự ghi hay tự chụp. Đổi màu thì chỉ thân áo đổi: `shape-ao-dai…webp` là phôi thân áo, `shape-ao-dai…-quan.webp` là chiếc quần trắng đặt lên trên bằng lớp `.cl-tint-over`. Trang gợi ý áo dài cho “Dự tiệc”, ít khi cho “Đi làm”, không khoác thêm và không đi cùng giày thể thao hay dép; ngày mưa thì hạ xuống. Bấm “Phối với món này” thì `matchAoDai` chọn sẵn giày và túi, trừ phần người dùng đang giữ.
 
+## Đợt 3: nghĩ hộ những lúc khó (27/12/2026)
+
+**Dịp cần để ý hơn** (`lib/clothing-events.mjs`). Phỏng vấn, đám cưới, đi lễ chùa, viếng tang, về quê ăn Tết. Mỗi dịp dựa trên một buổi quen (`base`), nằm chung trong ô chọn buổi, có điều nên, điều tránh, việc chuẩn bị và nguồn đã đọc ngày 27/12/2026. `judgeEvent` chấm bộ theo dịp: điều gần như ai cũng tránh thì bộ đó chỉ hiện khi tủ không còn cách khác. `calendarCall` đọc lời nhắc trong lịch của app để điền sẵn dịp, bỏ qua việc vặt (đóng tiền, gọi điện, mua quà) và lời nhắc của Ví, nhà cửa. Ba ngày Tết tính theo âm lịch. Dịp riêng và ngày xa không đổi buổi mặc định của những ngày khác.
+
+**Đổi ngày.** Câu đầu trang chọn được cả bảy ngày tới, mỗi ngày kèm trời của đúng ngày đó. Vừa chọn dịp rồi mới đổi ngày thì dịp đi theo.
+
+**Xếp giúp cả tuần** (`planWeek`, `weekSpent`, `weekWash` trong `lib/clothing-plan.mjs`; `components/clothing-week.tsx`, `clothing-habits.tsx`). Lần đầu mở trang “Một tuần của bạn” đã điền sẵn, các lần sau chỉ một chạm. Ngày khó mặc xếp trước, các ngày còn lại nhường nhau áo và quần. Ngày người dùng tự chọn luôn đứng yên, ngày đồng phục giữ nguyên bộ đồng phục, ngày ở nhà để trống. Vuốt ngang (hoặc phím trái, phải) để đổi bộ của một ngày, chạm viên bên phải để đổi buổi; lần xếp nào cũng hoàn tác được. Bộ trang xếp không hiện trong album cho tới khi người dùng bấm lưu.
+
+**Có nên mua món này?** (`tryPurchase`, `kinderColours`; `components/clothing-try.tsx`). Chọn loại và màu, hoặc chụp món đang ngắm. Chỉ đếm những bộ mặc được thật (`pairOutfits().fine`), nói ra món gần giống đang có, và gợi ý màu khác khi ghép được nhiều hơn hẳn (từ 1,3 lần). “Để mai tính” vào mục Để sau, “Ghi vào danh sách” vào Cần mua. Ảnh chụp thử chỉ nằm trong bộ nhớ của trang.
+
+**Món bị quên** (`forgottenPieces`). Món sẵn sàng từ 60 ngày chưa mặc được ghép sẵn một bộ, hiện ở Tủ đồ và ở một trong ba thẻ của trang chính. Đồ trái mùa, áo dài và blazer thì không nhắc. Món chưa ghi lần mặc nào chỉ được nhắc khi người dùng ghi đều các món khác.
+
+**Vali gọn** (`packTrip`; `components/clothing-trip.tsx`, `lib/clothing-trip.ts`). Số áo, quần, giày theo số ngày giống cách tính của Soạn đồ. Chạm một món trong vali để đổi. Chuyển sang Soạn đồ thì mỗi món một dòng kèm ngày mặc; chuyến đang soạn dở được cất vào Chuyến đã lưu.
+
+**Hỏi bạn bè** (`lib/clothing-card.ts`, `components/clothing-friends.tsx`). Vẽ hai bộ cạnh nhau lên một ảnh 1080 × 1350 có đánh số 1 và 2, ngay trên máy, chỉ gửi khi người dùng bấm. Áo khoác mở vạt, dáng tô màu và áo dài được vẽ đúng như trên trang.
+
 ## Dữ liệu
 
-Ba khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở tầng ngoài:
+Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở tầng ngoài; bản app cũ bỏ qua khóa lạ nên vẫn đọc được:
 
 - `layout`: `{tone, items: {top|bottom|layer|shoes|bag|sticker: [x, y, cỡ, góc]}, sticker?}`, toàn số nguyên. Kiểm bằng `validClothingLayout`.
 - `wornOn`: ngày đã mặc, dạng `2026-12-26`.
+- `event`: mã dịp cần để ý; `occasion` vẫn là một trong sáu buổi.
+- `uniform`: bộ đồng phục. Bản không có `auto` là bộ mẫu để xếp các ngày mặc đồng phục.
+- `week`: bộ do “Xếp giúp cả tuần” chọn, 1 là trang chọn, 2 là người dùng đã vuốt hoặc đổi buổi.
 - `auto`: trang tự ghi khi bấm “Mặc bộ này” hoặc chọn bộ ghép cho một ngày. Album giữ tối đa 14 bộ loại này đã qua ngày (`tidyClothingBoards`), nên mặc mỗi ngày cũng không đầy 40 chỗ. Người dùng bấm lưu, dán bảng hay ghi chú thì bộ thành của họ: bỏ `auto`, không bao giờ bị dọn, đổi ý mặc bộ khác cũng chỉ bỏ ngày.
 
 “Mặc bộ này” lưu bộ với ngày hôm nay, dùng lại bản trùng nếu có. “Đã giặt xong” đi qua `wardrobeChange` để dấu việc cần giặt được gỡ đúng; món còn cần ủi hoặc sửa thì mở phần chăm đồ.
@@ -102,7 +121,7 @@ Ba khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở t�
 - `components/clothing-now|ask|studio|rail|week|detail|fit.tsx`: các màn.
 - `lib/clothing-match.mjs`, `lib/clothing-day.mjs`, `lib/clothing-roll.mjs`: ghép bộ, sổ trong ngày, điểm danh.
 - `components/use-clothing-day.ts`, `components/clothing-why.tsx`, `components/clothing-roll.tsx`, `components/clothing-find.tsx`: trời và ngày, lý do, điểm danh, bảng Tìm và Chuyển trang.
-- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx` và `web-pages/app-styles.ts`.
+- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`, `clothing-help.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx`, `web-pages/app-styles.ts` và `mobile/app-styles.ts`.
 - Các tệp `clothing-atelier`, `-bold`, `-color-desk`, `-day-station`, `-departure`, `-look-studio`, `-retro-desk`, `-sample-bench`, `-style-lab`, `-volumes` không còn được trang gọi tới, giữ lại để tái sử dụng.
 
 ## Kiểm

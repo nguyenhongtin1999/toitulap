@@ -1,5 +1,5 @@
 'use client';
-import {Fragment,useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode} from 'react';
+import {createElement,Fragment,useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {AirVent,Briefcase,Check,ChevronDown,CircleHelp,Cloud,CloudRain,CloudSun,Coffee,FileUser,Flower2,Gem,GraduationCap,House,PartyPopper,Ribbon,Sun,TrainFront,TreePalm,Wind,type LucideIcon} from 'lucide-react';
 import {CLOTHING_OCCASIONS,type ClothingLook,type ClothingOccasion,type ClothingPiece} from '../content/clothing-catalog';
@@ -17,6 +17,7 @@ export const EVENT_ICONS:Record<string,LucideIcon>={'phong-van':FileUser,'dam-cu
 export const whenIcon=(occasion:ClothingOccasion,event?:string)=>event&&EVENT_ICONS[event]||OCCASION_ICONS[occasion];
 /** Biểu tượng trời của một ngày trong bảng chọn ngày và trong lịch bảy ngày. */
 export const skyIcon=(sky:{t:number;rain:boolean;text:string}):LucideIcon=>sky.rain?CloudRain:/nắng/.test(sky.text)?Sun:/râm|mát/.test(sky.text)?CloudSun:sky.t<22?Cloud:Sun;
+export const SkyMark=({sky,size=17}:{sky:{t:number;rain:boolean;text:string};size?:number})=>createElement(skyIcon(sky),{size,strokeWidth:2.2,'aria-hidden':true});
 const WEATHER:Record<ClothingWeather,[string,LucideIcon]>={'Chưa chọn':['Chưa rõ',CircleHelp],'Nóng':['Trời nóng',Sun],'Có thể mưa':['Có thể mưa',CloudRain],'Phòng máy lạnh':['Máy lạnh',AirVent],'Se lạnh':['Se lạnh',Wind]};
 const mark=(Icon:LucideIcon)=><Icon size={19} strokeWidth={2.1}/>;
 

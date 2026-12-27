@@ -8,7 +8,7 @@ import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {CLOTHING_WEAR,clothingWeek,pinnedClothingStyles} from '../lib/clothing-fit.mjs';
 import type {ClothingAlbumSort} from './clothing-discovery';
 import {GarmentPhoto,GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
-import {ClothingPick,occasionChoices,skyIcon,type ClothingChoice} from './clothing-pick';
+import {ClothingPick,SkyMark,occasionChoices,type ClothingChoice} from './clothing-pick';
 import type {ClothingSky} from './use-clothing-day';
 import type {ClothingWardrobe} from './clothing-now';
 
@@ -27,7 +27,7 @@ const COUNT=['','một','hai','ba','bốn','năm','sáu','bảy'];
 
 /** Một ngày trong tuần: vuốt ngang để đổi bộ, chạm viên bên phải để đổi buổi. Ngày mặc đồng phục và ngày tự chọn thì đứng yên. */
 function DayRow({day,outlook,choices,catalog,onOpen,onPlan,onChoose,plan}:{day:Day;outlook:ClothingDayOutlook;choices:ClothingChoice[];catalog:ClothingPiece[];onOpen:(board:ClothingBoard)=>void;onPlan:(board:ClothingBoard)=>void;onChoose:(day:string)=>void;plan:ClothingWeekPlan}){
- const board=day.boards[0],{sky,say,time,value,rest,turns}=outlook,[drag,setDrag]=useState(0),[came,setCame]=useState<'left'|'right'|''>(''),from=useRef<{x:number;id:number}|null>(null),moved=useRef(false),name=day.weekday+' '+day.full,Icon=sky&&skyIcon(sky);
+ const board=day.boards[0],{sky,say,time,value,rest,turns}=outlook,[drag,setDrag]=useState(0),[came,setCame]=useState<'left'|'right'|''>(''),from=useRef<{x:number;id:number}|null>(null),moved=useRef(false),name=day.weekday+' '+day.full;
  const turn=(step:1|-1)=>{if(plan.onTurn(day.key,step))setCame(step>0?'right':'left');};
  const down=(event:ReactPointerEvent)=>{moved.current=false;if(turns&&event.isPrimary)from.current={x:event.clientX,id:event.pointerId};};
  const move=(event:ReactPointerEvent<HTMLElement>)=>{const start=from.current;if(!start||event.pointerId!==start.id)return;const x=event.clientX-start.x;if(!moved.current&&Math.abs(x)<9)return;if(!moved.current){moved.current=true;event.currentTarget.setPointerCapture?.(event.pointerId);}setDrag(Math.max(-150,Math.min(150,x)));};
@@ -36,7 +36,7 @@ function DayRow({day,outlook,choices,catalog,onOpen,onPlan,onChoose,plan}:{day:D
  return <div className="cl-day" data-tone={DAY_TONES[day.index]} data-day={day.key} data-turns={turns||undefined}>{board?<><button type="button" className="cl-day-date" aria-label={'Đổi ngày mặc '+board.name+', đang là '+name} onClick={()=>onPlan(board)}>{day.weekday}<b>{day.day}</b></button>
    <button type="button" key={JSON.stringify(board.selection)} className="cl-day-outfit" data-came={came||undefined} data-drag={!!drag||undefined} style={drag?{transform:'translateX('+drag+'px)',opacity:1-Math.abs(drag)/320}:undefined} aria-label={'Mở bản phối '+board.name+', '+name+(turns?'. Mũi tên trái phải để đổi bộ':'')} onPointerDown={down} onPointerMove={move} onPointerUp={()=>end(true)} onPointerCancel={()=>end(false)} onKeyDown={keys} onClick={()=>{if(!moved.current)onOpen(board);}}>{dayPieces(effectiveClothing(board.selection,catalog) as ClothingPiece[]).map(piece=><span key={piece.id} data-slot={piece.slot} data-kind={piece.kind||undefined}><GarmentPhoto piece={piece}/></span>)}</button></>
   :<><span className="cl-day-date">{day.weekday}<b>{day.day}</b></span><button type="button" className="cl-day-add" aria-label={'Chọn bộ cho '+name} onClick={()=>onChoose(day.key)}><Plus size={20} strokeWidth={2.4}/>Chọn bộ</button></>}
-  <div className="cl-day-side">{sky&&Icon&&<span role="img" aria-label={sky.text}><Icon size={17} strokeWidth={2.2} aria-hidden="true"/>{sky.t}°</span>}{board&&!turns?<em>{day.boards.length>1?day.boards.length+' bộ':board.uniform?'Đồng phục':say}</em>:(board||rest)&&<ClothingPick small label={'Buổi của '+name} value={value} choices={choices} say={(say+' '+time).trim()} face={<>{say}{time&&<span className="cl-day-time">{time}</span>}<ChevronDown size={16} strokeWidth={2.7} aria-hidden="true"/></>} tone="veil" onChange={next=>plan.onWhen(day.key,next)}/>}</div>
+  <div className="cl-day-side">{sky&&<span role="img" aria-label={sky.text}><SkyMark sky={sky}/>{sky.t}°</span>}{board&&!turns?<em>{day.boards.length>1?day.boards.length+' bộ':board.uniform?'Đồng phục':say}</em>:(board||rest)&&<ClothingPick small label={'Buổi của '+name} value={value} choices={choices} say={(say+' '+time).trim()} face={<>{say}{time&&<span className="cl-day-time">{time}</span>}<ChevronDown size={16} strokeWidth={2.7} aria-hidden="true"/></>} tone="veil" onChange={next=>plan.onWhen(day.key,next)}/>}</div>
  </div>;
 }
 
