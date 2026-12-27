@@ -183,7 +183,8 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
  const firstView=useRef(true),resetOwner=useRef(owner);
  const navigate=useCallback((target:ClothingView)=>{under.current=[];onViewChange(target);setPanel(null);setDetail(null);setRemixMessage('');setCareUndo(null);setCareFeedback('');setFeedback('');page.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[onViewChange]);
  useEffect(()=>setHost(page.current?.closest('.app-clothing')||null),[]);
- useEffect(()=>{if(firstView.current){firstView.current=false;if(restored)return;}setRecent(items=>[view,...items.filter(x=>x!==view)].slice(0,4));page.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[view]);
+ // Nút lùi trên thanh đầu trang đổi mục từ bên ngoài: trang con đang mở khép lại theo, không che mục vừa tới.
+ useEffect(()=>{if(firstView.current){firstView.current=false;if(restored)return;}else{under.current=[];setDetail(null);}setRecent(items=>[view,...items.filter(x=>x!==view)].slice(0,4));page.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[view]);
  useEffect(()=>{if(resetOwner.current===owner)return;resetOwner.current=owner;setDraft(null);setDraftBase(null);setWardrobeLaunch(null);setStorageLaunch(null);setPanel(null);setDetail(null);setUndoBoard(null);setRemoveBoard(null);setReplacement(null);setMixLayout(emptyClothingLayout());setDayPick('');setModelOpen(false);setRemixMessage('');setScheduleBoard(null);setScheduleError('');setEditingItem(null);setRemoveItem(null);setQuery('');setLibraryQuery('');setGuideQuery('');setStyle('Tất cả');setAskStyle('Tất cả');setFilterOccasion('Tất cả');setOnlyPinned(false);setWardrobeSlot('top');setWardrobeFilter('Tất cả');setMixSlot('top');setMixMode('board');setHeroPick(0);setPaletteId(FIRST_PALETTE);detailOrigin.current={panel:null,top:0,focusLabel:''};pending.current=null;},[owner]);
  useEffect(()=>{setCareScope('laundry');setCarePiece('');setCareUndo(null);setCareFeedback('');setWeekUndo(null);setTrial(null);setTrialKept('');trialPhoto.current=null;setTripDraft(FIRST_TRIP);setFriends(null);under.current=[];},[owner]);
  useEffect(()=>{setCompareIds([]);setCompareMessage('');setRewearSlot('top');setRewearPiece('');setRewearTab('looks');setRewearMessage('');setSavedQuery('');setSavedOccasion('Tất cả');setSavedSort('saved-order');},[owner]);
@@ -251,7 +252,7 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
   const result=wearClothingToday(others,selection,{today:day.day,name:title||outfitName(selection,catalog),occasion,id:crypto.randomUUID(),limit:CLOTHING_BOARD_LIMIT});
   if(!result.ok){setFeedback('Đã có '+CLOTHING_BOARD_LIMIT+' bộ trong album. Bỏ bớt một bộ trong Đã lưu rồi chọn lại.');return;}
   const boards=(result.boards as ClothingBoard[]).map((board,index)=>index?board:{...withWhen(board),...(others.some(old=>old.id===board.id)?{}:{auto:true})});
-  if(!patch({boards,occasion,...(add.length?{wardrobe:{...os.wardrobe,...Object.fromEntries(add.map(id=>[id,'ready' as const]))}}:{})}))return;
+  if(!patch({boards,...(event||day.target==='later'?{}:{occasion}),...(add.length?{wardrobe:{...os.wardrobe,...Object.fromEntries(add.map(id=>[id,'ready' as const]))}}:{})}))return;
   day.update(book=>noteDay({...book,skip:[...new Set([...book.skip,...skip])]},day.day,{o:occasion,e:event?.id||''}));setHeroPick(0);setPanel(null);
   setFeedback((add.length?'Đã ghi '+add.length+' món vào tủ. ':'')+(day.target==='today'?'Hôm nay mặc bộ này.':day.target==='tomorrow'?'Mai mặc bộ này.':'Đã hẹn bộ này cho '+day.names.low+'.'));
  };
@@ -341,7 +342,7 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
   patch({boards:[weekBoard(date,when,best,{week:2,...(dressed?{uniform:true}:{})}),...kept]});
  };
  const wash=weekWash(weekDates.flatMap(onDay).filter(board=>!board.uniform&&!board.wornOn),catalog) as {piece:ClothingPiece;day:string}|null,undoable=!!weekUndo&&JSON.stringify(os.boards)===weekUndo.after;
- const outlook=(date:string):ClothingDayOutlook=>{const board=onDay(date)[0],when=whenOn(date),call=when.call;return {sky:day.skyOn(date),rest:!board&&when.rest,say:board?board.uniform?'Đồng phục':call&&call.occasion===board.occasion&&call.event===(board.event||'')?call.word+(call.time?' '+call.time.replace(/^0/,''):''):boardWhen(board):'Ở nhà',value:board?board.uniform?'dong-phuc':board.event||board.occasion:'nghi',turns:!!board&&autoBoard(board)&&!board.uniform};};
+ const outlook=(date:string):ClothingDayOutlook=>{const board=onDay(date)[0],when=whenOn(date),met=board&&!board.uniform&&when.call?.occasion===board.occasion&&when.call.event===(board.event||'')?when.call:null;return {sky:day.skyOn(date),rest:!board&&when.rest,say:board?board.uniform?'Đồng phục':met?met.word:boardWhen(board):'Ở nhà',time:met?.time.replace(/^0/,'')||'',value:board?board.uniform?'dong-phuc':board.event||board.occasion:'nghi',turns:!!board&&autoBoard(board)&&!board.uniform};};
  const showHabits=()=>{captureDetailOrigin();setPanel(null);setDetail('week');setFeedback('');};
  const weekPlan={state:short?'thieu' as const:openDays.length?planned7.length?'not' as const:'xep' as const:planned7.length?'lai' as const:'du' as const,free:openDays.length,done:undoable?weekUndo!.text:'',hint:wash&&planned7.length?(garmentCall(wash.piece) as string)+' mặc lại vào '+dayNames(wash.day,today).low+', nhớ giặt trước.':'',onFill:()=>{if(!habits)showHabits();else fillWeek({again:!openDays.length});},onHabits:showHabits,onUndo:undoable?()=>{if(patch({boards:weekUndo!.before}))setWeekUndo(null);}:null,onRoll:()=>showRoll(),onTurn:turnDay,onWhen:whenDay};
  // Bộ trang xếp cho từng ngày nằm trong lịch, không tính là bộ đã lưu cho tới khi người dùng bấm lưu.
@@ -464,7 +465,8 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
  };
  // Sửa một chỗ trong câu chỉ đúng cho ngày đang xem, hôm sau trang lại tự điền. Bộ đã hẹn nhường chỗ cho gợi ý mới, bấm “Về bộ đã chọn” là quay lại.
  const freshPick=()=>setHeroPick(plan?1:0);
- const setOccasion=(value:string)=>{const special=clothingEvent(value),base=(special?.base||value) as ClothingOccasion;day.update(book=>noteDay(book,day.day,{o:base,e:special?.id||''}));setHeroPick(!dayBoards.length||dayBoards.some(board=>board.occasion===base&&(board.event||'')===(special?.id||''))?0:1);patch({occasion:base});};
+ // Dịp riêng và ngày xa chỉ đúng cho ngày đó, nên không đổi buổi mặc định của những ngày khác.
+ const setOccasion=(value:string)=>{const special=clothingEvent(value),base=(special?.base||value) as ClothingOccasion;day.update(book=>noteDay(book,day.day,{o:base,e:special?.id||''}));setHeroPick(!dayBoards.length||dayBoards.some(board=>board.occasion===base&&(board.event||'')===(special?.id||''))?0:1);if(!special&&day.target!=='later')patch({occasion:base});};
  const setWeather=(value:ClothingWeather|'')=>{day.update(book=>noteDay(book,day.day,{w:value}));freshPick();patch({weather:value||'Chưa chọn'});};
  // Vừa chọn “đám cưới” rồi mới đổi sang thứ Bảy: dịp đi theo sang ngày mới, hôm nay trở lại như thường. Ngày mới đã có dự định riêng thì giữ nguyên.
  const changeDay=(date:string)=>{

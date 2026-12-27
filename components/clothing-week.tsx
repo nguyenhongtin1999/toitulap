@@ -1,6 +1,6 @@
 'use client';
 import {useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type PointerEvent as ReactPointerEvent} from 'react';
-import {ArrowLeftRight,ArrowRight,Bookmark,CalendarCog,CalendarDays,CalendarPlus,Check,Heart,Plus,RotateCcw,Search,Shuffle,Trash2,Undo2,WandSparkles,WashingMachine,X} from 'lucide-react';
+import {ArrowLeftRight,ArrowRight,Bookmark,CalendarCog,CalendarDays,CalendarPlus,Check,ChevronDown,Heart,Plus,RotateCcw,Search,Shuffle,Trash2,Undo2,WandSparkles,WashingMachine,X} from 'lucide-react';
 import {type ClothingLook,type ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingBoard,ClothingOutfit} from '../lib/clothing-types';
 import {boardWhen} from '../lib/clothing-events.mjs';
@@ -13,21 +13,21 @@ import type {ClothingSky} from './use-clothing-day';
 import type {ClothingWardrobe} from './clothing-now';
 
 // Mỗi ngày giữ một màu riêng, có bộ hay chưa đều vậy; khung lúc trống vì thế giống hệt lúc đầy.
-const DAY_TONES=['sun','peach','pink','lilac','plain','sky','mint'] as const;
+const DAY_TONES=['sun','peach','pink','lilac','white','sky','mint'] as const;
 const CARD_TONES=['sky','pink','lime','lilac','peach','mint'] as const;
 const dateText=(day:string)=>{const [y,m,d]=day.split('-');return d+'/'+m+'/'+y;};
 /** Ba món nhận ra bộ đồ nhanh nhất: lớp ngoài cùng, phần dưới, giày; váy liền thì thêm túi. */
 const dayPieces=(pieces:ClothingPiece[])=>{const at=(slot:string)=>pieces.find(piece=>piece.slot===slot&&piece.kind!=='none'),top=at('top');return (top?.kind==='dress'?[top,at('shoes'),at('bag')]:[at('layer')||top,at('bottom'),at('shoes')]).flatMap(piece=>piece?[piece]:[]);};
 type Day={key:string;index:number;weekday:string;day:string;full:string;boards:ClothingBoard[]};
 /** Trời, buổi và dịp của một ngày trong tuần. `turns` là bộ của ngày đó đổi được bằng cách vuốt. */
-export type ClothingDayOutlook={sky:ClothingSky|null;say:string;value:string;rest:boolean;turns:boolean};
+export type ClothingDayOutlook={sky:ClothingSky|null;say:string;/** Giờ của cuộc hẹn trong lịch, nếu bộ này xếp cho cuộc hẹn đó. */time:string;value:string;rest:boolean;turns:boolean};
 /** Việc xếp cả tuần đang ở đâu: tủ thiếu đồ, chưa xếp, còn vài ngày trống, đã đủ và xếp lại được, hay mọi ngày do người dùng chọn. */
 export type ClothingWeekPlan={state:'thieu'|'xep'|'not'|'lai'|'du';free:number;hint:string;done:string;onFill:()=>void;onHabits:()=>void;onUndo:(()=>void)|null;onRoll:()=>void;onTurn:(day:string,step:1|-1)=>boolean;onWhen:(day:string,value:string)=>void};
 const COUNT=['','một','hai','ba','bốn','năm','sáu','bảy'];
 
 /** Một ngày trong tuần: vuốt ngang để đổi bộ, chạm viên bên phải để đổi buổi. Ngày mặc đồng phục và ngày tự chọn thì đứng yên. */
 function DayRow({day,outlook,choices,catalog,onOpen,onPlan,onChoose,plan}:{day:Day;outlook:ClothingDayOutlook;choices:ClothingChoice[];catalog:ClothingPiece[];onOpen:(board:ClothingBoard)=>void;onPlan:(board:ClothingBoard)=>void;onChoose:(day:string)=>void;plan:ClothingWeekPlan}){
- const board=day.boards[0],{sky,say,value,rest,turns}=outlook,[drag,setDrag]=useState(0),[came,setCame]=useState<'left'|'right'|''>(''),from=useRef<{x:number;id:number}|null>(null),moved=useRef(false),name=day.weekday+' '+day.full,Icon=sky&&skyIcon(sky);
+ const board=day.boards[0],{sky,say,time,value,rest,turns}=outlook,[drag,setDrag]=useState(0),[came,setCame]=useState<'left'|'right'|''>(''),from=useRef<{x:number;id:number}|null>(null),moved=useRef(false),name=day.weekday+' '+day.full,Icon=sky&&skyIcon(sky);
  const turn=(step:1|-1)=>{if(plan.onTurn(day.key,step))setCame(step>0?'right':'left');};
  const down=(event:ReactPointerEvent)=>{moved.current=false;if(turns&&event.isPrimary)from.current={x:event.clientX,id:event.pointerId};};
  const move=(event:ReactPointerEvent<HTMLElement>)=>{const start=from.current;if(!start||event.pointerId!==start.id)return;const x=event.clientX-start.x;if(!moved.current&&Math.abs(x)<9)return;if(!moved.current){moved.current=true;event.currentTarget.setPointerCapture?.(event.pointerId);}setDrag(Math.max(-150,Math.min(150,x)));};
@@ -36,7 +36,7 @@ function DayRow({day,outlook,choices,catalog,onOpen,onPlan,onChoose,plan}:{day:D
  return <div className="cl-day" data-tone={DAY_TONES[day.index]} data-day={day.key} data-turns={turns||undefined}>{board?<><button type="button" className="cl-day-date" aria-label={'Đổi ngày mặc '+board.name+', đang là '+name} onClick={()=>onPlan(board)}>{day.weekday}<b>{day.day}</b></button>
    <button type="button" key={JSON.stringify(board.selection)} className="cl-day-outfit" data-came={came||undefined} data-drag={!!drag||undefined} style={drag?{transform:'translateX('+drag+'px)',opacity:1-Math.abs(drag)/320}:undefined} aria-label={'Mở bản phối '+board.name+', '+name+(turns?'. Mũi tên trái phải để đổi bộ':'')} onPointerDown={down} onPointerMove={move} onPointerUp={()=>end(true)} onPointerCancel={()=>end(false)} onKeyDown={keys} onClick={()=>{if(!moved.current)onOpen(board);}}>{dayPieces(effectiveClothing(board.selection,catalog) as ClothingPiece[]).map(piece=><span key={piece.id} data-slot={piece.slot} data-kind={piece.kind||undefined}><GarmentPhoto piece={piece}/></span>)}</button></>
   :<><span className="cl-day-date">{day.weekday}<b>{day.day}</b></span><button type="button" className="cl-day-add" aria-label={'Chọn bộ cho '+name} onClick={()=>onChoose(day.key)}><Plus size={20} strokeWidth={2.4}/>Chọn bộ</button></>}
-  <div className="cl-day-side">{sky&&Icon&&<span role="img" aria-label={sky.text}><Icon size={17} strokeWidth={2.2} aria-hidden="true"/>{sky.t}°</span>}{board&&!turns?<em>{day.boards.length>1?day.boards.length+' bộ':board.uniform?'Đồng phục':say}</em>:(board||rest)&&<ClothingPick small label={'Buổi của '+name} value={value} choices={choices} say={say} tone="veil" onChange={next=>plan.onWhen(day.key,next)}/>}</div>
+  <div className="cl-day-side">{sky&&Icon&&<span role="img" aria-label={sky.text}><Icon size={17} strokeWidth={2.2} aria-hidden="true"/>{sky.t}°</span>}{board&&!turns?<em>{day.boards.length>1?day.boards.length+' bộ':board.uniform?'Đồng phục':say}</em>:(board||rest)&&<ClothingPick small label={'Buổi của '+name} value={value} choices={choices} say={(say+' '+time).trim()} face={<>{say}{time&&<span className="cl-day-time">{time}</span>}<ChevronDown size={16} strokeWidth={2.7} aria-hidden="true"/></>} tone="veil" onChange={next=>plan.onWhen(day.key,next)}/>}</div>
  </div>;
 }
 

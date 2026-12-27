@@ -13,6 +13,8 @@
 .cl .cl-say-called {display:flex;align-items:center;gap:7px;margin:0;padding:7px 0 5px;border-top:1px solid var(--cl-line);font-size:14px;font-weight:580;letter-spacing:-.016em;line-height:1.35}
 .cl-say-called>svg {flex:none}
 .cl-say-called>span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Chữ rất lớn: tên nhóm giữ nguyên một dòng, hàng nhóm cuộn ngang được. */
+.cl .cl-pick>nav>button {flex-shrink:0;white-space:nowrap}
 
 /* Nên và tránh */
 .cl-manner {margin:4px 16px 0;padding:18px 18px 16px;border-radius:30px;background:var(--tone);color:var(--cl-ink)}
@@ -38,6 +40,7 @@
 .cl-week-plan .cl-button.is-calm {background:var(--cl-soft);color:var(--cl-text)}
 .cl-week-plan .cl-button:disabled {background:var(--cl-soft);color:var(--cl-muted);opacity:1}
 .cl-day {position:relative;overflow:hidden}
+.cl .cl-day-date {position:relative;z-index:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:var(--tone)}
 .cl-day[data-turns] .cl-day-outfit {touch-action:pan-y;transition:transform .2s cubic-bezier(.2,.8,.3,1),opacity .2s}
 .cl-day .cl-day-outfit[data-drag] {transition:none}
 .cl-day-outfit[data-came=right] {animation:cl-day-right .26s cubic-bezier(.2,.8,.3,1)}
@@ -45,12 +48,12 @@
 @keyframes cl-day-right {from{opacity:0;transform:translateX(70px)}}
 @keyframes cl-day-left {from{opacity:0;transform:translateX(-70px)}}
 .cl .cl-day .cl-day-outfit {padding-right:6px}
-.cl-day-side {position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:4px;padding-right:12px}
+.cl-day-side {position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;align-self:stretch;justify-content:center;flex:none;background:var(--tone);gap:4px;padding-right:12px}
 .cl-day-side>span {display:flex;align-items:center;gap:5px;padding-right:5px;font-size:14.5px;font-weight:600;letter-spacing:-.018em;font-variant-numeric:tabular-nums}
 .cl-day-side>em {padding:0 13px;border-radius:19px;background:var(--cl-veil);font-size:14.5px;font-style:normal;font-weight:620;letter-spacing:-.02em;line-height:38px;white-space:nowrap}
 .cl .cl-day-side .cl-blank {margin-block:-3px;color:inherit}
 .cl-day-side .cl-blank.is-small>span {gap:3px;height:38px;padding:0 8px 0 13px;border-radius:19px;font-size:14.5px;letter-spacing:-.022em}
-.cl-day[data-tone=plain] .cl-day-side .cl-blank>span,.cl-day[data-tone=plain] .cl-day-side>em {background:var(--cl-soft)}
+.cl-day[data-tone=white] .cl-day-side :is(.cl-blank>span,em),.cl .cl-day[data-tone=white] .cl-day-add {background:#1b18120f}
 .cl .cl-day .cl-day-add {margin-right:10px}
 
 /* Một tuần của bạn */
@@ -132,3 +135,4 @@
 .cl .cl-shelf.is-idle>button {flex-basis:128px}
 .cl-shelf small {font-size:13.5px;letter-spacing:-.012em;line-height:1.25}
 :is(.cl-trio,.cl-shelf) small {text-wrap:balance}
+@container clothing (width < 400px) {.cl-day-time {display:none}.cl .cl-day .cl-day-outfit {gap:7px;padding-right:2px}}
