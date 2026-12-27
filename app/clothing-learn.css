@@ -23,6 +23,9 @@
 .cl-formula-side[data-side=after] {right:14px;justify-items:end}
 .cl-formula-side em {padding:8px 14px 9px;border-radius:18px;background:#fff;color:#1b1812;font-size:15px;font-style:normal;font-weight:640;letter-spacing:-.02em;line-height:1.05}
 .cl-formula-side[data-side=after] em {background:#1b1812;color:#fff}
+/* Kéo hẳn về một bên thì nhãn của bên kia nhường chỗ, không để chữ bị cắt đôi */
+.cl-formula-side {transition:opacity .16s}
+.cl-formula-wipe[data-lone=after] [data-side=before],.cl-formula-wipe[data-lone=before] [data-side=after] {opacity:0}
 .cl-formula-side i {display:grid;gap:5px;padding:0 4px}
 .cl-formula-side b {width:24px;height:24px;border-radius:12px;box-shadow:0 0 0 2.5px #fff}
 .cl-formula-say {padding:16px 18px 0}

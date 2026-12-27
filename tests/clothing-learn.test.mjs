@@ -8,7 +8,7 @@ import {build} from 'esbuild';
 import {CLOTHING_GUIDES,CLOTHING_OCCASIONS,CLOTHING_PIECES} from '../content/clothing-catalog.ts';
 import {CLOTHING_FORMULAS,REPLACED_GUIDES,clothingFormula} from '../content/clothing-formulas.ts';
 import {FORMULA_IDS,countColours,followsFormula,formulaLayout,formulaOutfits,formulasOf} from '../lib/clothing-formulas.mjs';
-import {colourAt,copyNote,copySelection,copyTitle,faceSpot,kindFor,matchOutfit,photoView,pieceKind,readOutfit} from '../lib/clothing-copy.mjs';
+import {colourAt,copyNote,copySelection,copyTitle,faceSpot,headKept,kindFor,matchOutfit,photoView,pieceKind,readOutfit} from '../lib/clothing-copy.mjs';
 import {HUE_ROUNDS,hueFit,hueOf,huePieces,hueSay,hueScore,nearFace,readHue,wornGap} from '../lib/clothing-hue.mjs';
 import {SIZE_TYPES,gridSizes,pickSize,readSizeCard,readSizeTable,sizeAsk,sizeFlat,sizeNumber,sizeParts,sizeSay,sizeText,sizeTwin} from '../lib/clothing-size.mjs';
 import {outfitReasons,suggestOutfits} from '../lib/clothing-match.mjs';
@@ -92,7 +92,9 @@ test('màu hợp với bạn: tám lượt ấm và mát, không xếp loại da
  assert.deepEqual(tops({...COOL,off:1}),tops(null));assert.equal(hueScore([girl.find(piece=>piece.id==='jean-blue')],COOL),0,'Quần không xét');assert.ok(hueScore([girl.find(piece=>piece.id==='shirt-pink')],COOL)>0);assert.ok(Math.abs(hueScore([girl.find(piece=>piece.id==='shirt-pink')],COOL))<1);
  for(const outfit of suggestOutfits({...base,hue:COOL}))assert.equal(outfit.exact,suggestOutfits({...base}).find(item=>item.id===outfit.id)?.exact??outfit.exact,'Bảng màu không biến bộ chưa hợp thành hợp');
  const selection={top:'shirt-pink',bottom:'jean-blue',layer:'layer-none',shoes:'sneaker-white',bag:'bag-none'},why=hue=>outfitReasons({selection,catalog:girl,occasion:'Đi chơi',sky:{t:27},who:'nu',hue}).map(reason=>reason.text).join('|');assert.match(why(COOL),/Áo đúng tông trong bảng màu của bạn/);assert.doesNotMatch(why(WARM),/bảng màu của bạn/);assert.doesNotMatch(why({...COOL,off:1}),/bảng màu của bạn/);
- const face=figure(200,240,{crop:.32,ground:''}),spot=faceSpot(face.data,200,240);assert.ok(spot&&Math.abs(spot.x-.5)<.05&&spot.chin>.2&&spot.chin<.5&&spot.w>.12&&spot.w<.5,JSON.stringify(spot));assert.equal(faceSpot(new Uint8ClampedArray(40*40*4),40,40),null);
+ const face=figure(200,240,{crop:.32,ground:''}),spot=faceSpot(face.data,200,240);assert.ok(spot&&Math.abs(spot.x-.5)<.02&&Math.abs(spot.chin-.421)<.02&&Math.abs(spot.w-.35)<.03&&spot.top>.08&&spot.top<.2,JSON.stringify(spot));assert.equal(faceSpot(new Uint8ClampedArray(40*40*4),40,40),null);
+ // Tóc bị bộ tách nền cắt mất thì phải biết, để bày ảnh gốc thay cho một mái tóc bị xén.
+ const cropped=face.data.slice();for(let at=0;at<cropped.length;at+=4)if(cropped[at]<60)cropped[at+3]=0;assert.ok(headKept(face.data,200,240,spot)>.95);assert.ok(headKept(cropped,200,240,faceSpot(cropped,200,240))<.2);
 });
 
 const TABLES=[

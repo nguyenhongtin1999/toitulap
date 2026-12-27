@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent as ReactPointerEvent,type ReactNode} from 'react';
 import {ArrowUpRight,Camera,Check,Glasses,Images,Move,RefreshCw,Sun,SunDim,Undo2} from 'lucide-react';
 import {type ClothingPiece,type ClothingWearer} from '../content/clothing-catalog';
-import {faceSpot} from '../lib/clothing-copy.mjs';
+import {faceSpot,headKept} from '../lib/clothing-copy.mjs';
 import {HUE_ROUNDS,hueOf,huePieces,hueSay} from '../lib/clothing-hue.mjs';
 import {ClothingBack} from './clothing-detail';
 import {GarmentTile} from './clothing-fit';
@@ -25,11 +25,25 @@ function Portrait({face,hex,children}:{face:Face;hex:string;children?:ReactNode}
  const w=FACE/face.spot.w,h=w*face.ratio*ASPECT;
  return <span className="cl-hue-face"><img src={face.url} alt="" draggable={false} style={{width:w*100+'%',left:(.5-face.spot.x*w)*100+'%',top:(CHIN-face.spot.chin*h)*100+'%'}}/><Drape hex={hex}/>{children}</span>;
 }
+/** Khi bộ tách nền cắt mất tóc: giữ nguyên ảnh gốc quanh khuôn mặt rồi cho mờ dần ra nền trung tính, còn hơn một mái tóc bị xén. */
+function softPortrait(photo:HTMLCanvasElement,spot:Spot){
+ const canvas=document.createElement('canvas'),{width,height}=photo,face=spot.w*width,edge=face*.3;canvas.width=width;canvas.height=height;const pen=canvas.getContext('2d')!,fade=pen.createRadialGradient(0,0,.6,0,0,1);fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000');
+ pen.drawImage(photo,0,0);pen.globalCompositeOperation='destination-in';pen.save();pen.translate(spot.x*width,spot.chin*height-face*.72);pen.scale(face*1.3,face*1.5);pen.fillStyle=fade;pen.fillRect(-60,-60,120,120);pen.restore();
+ // Mặt nằm sát mép ảnh thì mép đó cũng mờ đi, không để lộ một đường cắt thẳng.
+ pen.globalCompositeOperation='destination-out';for(const [x0,y0,x1,y1] of [[0,0,edge,0],[width,0,width-edge,0],[0,0,0,edge]]){const line=pen.createLinearGradient(x0,y0,x1,y1);line.addColorStop(0,'#000');line.addColorStop(1,'#0000');pen.fillStyle=line;pen.fillRect(0,0,width,height);}
+ return canvas;
+}
 /** Đọc ảnh ngay trên máy, bỏ nền rồi tìm khuôn mặt để đặt sẵn vào khung. */
 async function readFace(file:File):Promise<Face>{
- const {openShot,cutWhole,canCut}=await cutter(),photo=await openShot(file),{width,height}=photo;let canvas=photo.canvas,cut=false,spot:(Spot&{light:number})|null=null;
- if(canCut())try{const shot=await cutWhole(photo);if(shot){canvas=shot.cut;cut=true;const scale=240/Math.max(width,height),small=document.createElement('canvas');small.width=Math.max(1,Math.round(width*scale));small.height=Math.max(1,Math.round(height*scale));const pen=small.getContext('2d',{willReadFrequently:true})!;pen.imageSmoothingQuality='high';pen.drawImage(canvas,0,0,small.width,small.height);spot=faceSpot(pen.getImageData(0,0,small.width,small.height).data,small.width,small.height);}}catch{/* không tách được nền: vẫn dùng ảnh gốc, người dùng tự đặt mặt vào khung */}
- const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,cut?'image/webp':'image/jpeg',.9));if(!blob)throw new Error('canvas');
+ const {openShot,cutWhole,canCut}=await cutter(),photo=await openShot(file),{width,height}=photo;let canvas=photo.canvas,spot:ReturnType<typeof faceSpot>=null;
+ if(canCut())try{
+  const shot=await cutWhole(photo);
+  if(shot){
+   const scale=240/Math.max(width,height),small=document.createElement('canvas');small.width=Math.max(1,Math.round(width*scale));small.height=Math.max(1,Math.round(height*scale));const pen=small.getContext('2d',{willReadFrequently:true})!;pen.imageSmoothingQuality='high';pen.drawImage(shot.cut,0,0,small.width,small.height);
+   const {data}=pen.getImageData(0,0,small.width,small.height);spot=faceSpot(data,small.width,small.height);if(spot)canvas=headKept(data,small.width,small.height,spot)>.8?shot.cut:softPortrait(photo.canvas,spot);
+  }
+ }catch{/* không tìm được mặt: giữ ảnh gốc, người dùng tự đặt vào khung */}
+ const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,canvas===photo.canvas?'image/jpeg':'image/webp',.9));if(!blob)throw new Error('canvas');
  return {url:URL.createObjectURL(blob),ratio:height/width,spot:spot||{x:.5,chin:.6,w:.36},found:!!spot,dim:!!spot&&spot.light<47};
 }
 
