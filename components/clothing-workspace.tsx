@@ -328,7 +328,7 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
  /** Vuốt một ngày: bộ kế tiếp hợp với đúng ngày đó, biết những ngày kia đã mặc gì. */
  const turnDay=(date:string,step:1|-1)=>{
   const board=onDay(date)[0];if(!board||!autoBoard(board)||board.uniform||activeOwner.current!==owner)return false;
-  const others=boards.filter(item=>item.id!==board.id),when={occasion:board.occasion,event:clothingEvent(board.event)},list=pickFor(date,when,others,weekSpent(others,date,catalog)).filter((item,_,all)=>item.exact||!all.some(other=>other.exact)),at=list.findIndex(item=>outfitKey(item.selection)===outfitKey(board.selection)),next=list[at<0?0:(at+step+list.length)%list.length];
+  const others=boards.filter(item=>item.id!==board.id),when={occasion:board.occasion,event:clothingEvent(board.event)},list=pickFor(date,when,others,weekSpent(others,date,catalog,when.event?1:6)).filter((item,_,all)=>item.exact||!all.some(other=>other.exact)),at=list.findIndex(item=>outfitKey(item.selection)===outfitKey(board.selection)),next=list[at<0?0:(at+step+list.length)%list.length];
   if(!next||outfitKey(next.selection)===outfitKey(board.selection)){setFeedback('Tủ chưa có bộ sạch nào khác hợp với '+dayNames(date,today).low+'.');return false;}
   return patch({boards:os.boards.map(item=>item.id===board.id?{...item,name:next.title,selection:next.selection,...(item.week?{week:2 as const}:{})}:item)});
  };
@@ -337,7 +337,7 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
   const special=clothingEvent(value),rest=value==='nghi',dressed=value==='dong-phuc'&&uniform,base=(special?.base||(dressed?dressed.occasion:rest?'':value)) as ClothingOccasion,kept=os.boards.filter(board=>!(board.day===date&&autoBoard(board)));
   day.update(book=>noteDay(book,date,{o:rest||dressed?'':base,e:special?.id||'',r:rest?1:0,u:dressed?1:0}));
   if(rest){patch({boards:kept});return;}
-  const others=wearerBoards(kept,side,catalog) as ClothingBoard[],when={occasion:base,event:special},best=dressed?{selection:{...dressed.selection},title:'Đồng phục'}:pickFor(date,when,others,weekSpent(others,date,catalog)).find(item=>item.exact||!special);
+  const others=wearerBoards(kept,side,catalog) as ClothingBoard[],when={occasion:base,event:special},best=dressed?{selection:{...dressed.selection},title:'Đồng phục'}:pickFor(date,when,others,weekSpent(others,date,catalog,special?1:6)).find(item=>item.exact||!special);
   if(!best){patch({boards:kept});setFeedback('Tủ chưa có bộ sạch hợp cho '+dayNames(date,today).low+(special?' '+special.go:'')+'.');return;}
   patch({boards:[weekBoard(date,when,best,{week:2,...(dressed?{uniform:true}:{})}),...kept]});
  };
