@@ -24,10 +24,10 @@ const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8'),SIDES=
 const CLOSET={nam:['tee-white','tee-black','shirt-blue','shirt-white','polo-navy','jean-blue','trouser-charcoal','trouser-khaki','sneaker-white','loafer-black','overshirt-navy','crossbody-black'],nu:['tee-white','tee-butter','shirt-pink','shirt-blue','dress-blue','dress-rose','trouser-navy','skirt-charcoal','jean-blue','sneaker-white','loafer-black','heel-cream','overshirt-cream','tote-black']};
 const WOMEN=/(?<!\p{L})(?:váy|đầm|gót nhọn|gót thấp|nữ)(?!\p{L})/iu,PRESSURE=/(?<!\p{L})(?:điểm số|xếp hạng|thứ hạng|chuỗi ngày|huy hiệu|thành tích|kỷ lục|mua ngay|giảm giá)(?!\p{L})/iu;
 
-test('Lookbook: hơn sáu mươi bộ mỗi bên, bộ nào cũng mặc được, đúng bên và không trùng',()=>{
+test('Lookbook: hơn một trăm bộ mỗi bên, bộ nào cũng mặc được, đúng bên và không trùng',()=>{
  assert.equal(new Set(CLOTHING_LOOKS.map(look=>look.id)).size,CLOTHING_LOOKS.length);
  for(const who of SIDES){
-  const looks=wearerLooks(who),seen=new Map();assert.ok(looks.length>=60&&looks.length<=80,who+' '+looks.length);
+  const looks=wearerLooks(who),seen=new Map();assert.ok(looks.length>=100&&looks.length<=130,who+' '+looks.length);
   for(const look of looks){
    assert.ok(clothingReady(look.selection,CLOTHING_PIECES),look.id);for(const piece of effectiveClothing(look.selection,CLOTHING_PIECES))assert.ok(fitsWearer(piece,who),look.id+' '+piece.id);
    const key=[look.selection.top,look.selection.bottom,look.selection.layer,look.selection.shoes].join();assert.ok(!seen.has(key),look.id+' trùng '+seen.get(key));seen.set(key,look.id);
@@ -39,8 +39,8 @@ test('Lookbook: hơn sáu mươi bộ mỗi bên, bộ nào cũng mặc được
  for(const id of ['soft','clean','weekend','sunny','office','nam-office'])assert.ok(CLOTHING_LOOKS.some(look=>look.id===id)||id==='weekend'||id==='sunny',id);assert.ok(MORE_LOOKS.every(look=>look.image===''));
 });
 
-test('mười hai số: đủ năm trang cho mỗi bên, mọi thứ nhắc tới đều có thật',()=>{
- assert.equal(CLOTHING_ISSUES.length,12);assert.equal(new Set(CLOTHING_ISSUES.map(issue=>issue.id)).size,12);assert.equal(clothingIssue('khong-co'),null);
+test('mười bốn số: đủ năm trang cho mỗi bên, mọi thứ nhắc tới đều có thật',()=>{
+ assert.equal(CLOTHING_ISSUES.length,14);assert.equal(new Set(CLOTHING_ISSUES.map(issue=>issue.id)).size,14);assert.equal(clothingIssue('khong-co'),null);
  for(const issue of CLOTHING_ISSUES){
   assert.ok(issue.title.length<=34,issue.title);assert.ok(issue.short.length<=26&&(issue.short.startsWith('Tết')||issue.short[0]===issue.short[0].toLowerCase()),issue.short);assert.ok(issue.say.length<=96,issue.say);assert.ok(issue.mine.title&&issue.mine.miss);
   for(const who of SIDES){
@@ -57,12 +57,14 @@ test('tuần nào ra số nấy: đổi vào thứ Hai, hợp mùa của từng 
  for(const region of REGIONS){
   const run=issueRun('2028-12-20',region),seen=new Map();assert.ok(run.length>=104);
   run.forEach(({monday,id},week)=>{const issue=clothingIssue(id);assert.equal(monday,plus('2026-12-21',week*7));assert.ok(issueFits(issue,plus(monday,3),region)||!week,region+' '+monday+' '+id);assert.ok(!seen.has(id)||week-seen.get(id)>=4,region+' '+monday+' '+id);seen.set(id,week);});
+  // Số mới viết ra đúng tuần đã hẹn ở mọi vùng, và không ra sớm hơn.
+  for(const issue of CLOTHING_ISSUES.filter(item=>item.debut)){assert.equal(issueMonday(issue.debut),issue.debut,issue.id);assert.equal(run.find(row=>row.id===issue.id).monday,issue.debut,region+' '+issue.id);}
   const used=new Set(run.map(row=>row.id));assert.equal(used.has('mua-phun'),region==='bac');assert.ok(used.size>=10,region+' '+used.size);
   for(const year of [2027,2028]){const first=tetSeason(year+'-01-15').first,before=run.filter(row=>row.id==='tet'&&row.monday<first&&plus(row.monday,45)>first);assert.equal(before.length,1,region+' '+year+' có đúng một số Tết trước mùng Một');assert.equal(run.find(row=>row.monday<=first&&plus(row.monday,6)>=first).id,'du-xuan',region+' '+year);}
  }
  assert.ok(!issueRun('2028-12-20','nam').some(row=>['se-lanh','mua-phun'].includes(row.id)),'Miền Nam không ra số se lạnh hay mưa phùn');
  // Cùng tuần thì cùng một số, sang thứ Hai là tới đúng số đã hẹn; số cũ còn đọc lại được.
- const sunday=issueWeek('2026-12-27','ho-chi-minh'),monday=issueWeek('2026-12-28','ho-chi-minh');assert.equal(sunday.now.id,'so-mi-trang');assert.equal(sunday.sunday,'2026-12-27');assert.deepEqual(sunday.past,[]);assert.equal(monday.now.id,sunday.next.id);assert.equal(monday.past[0].id,sunday.now.id);assert.equal(issueWeek('2026-12-31','ho-chi-minh').now.id,monday.now.id);
+ const sunday=issueWeek('2026-12-27','ho-chi-minh'),monday=issueWeek('2026-12-28','ho-chi-minh');assert.equal(sunday.now.id,'so-mi-trang');assert.equal(sunday.sunday,'2026-12-27');assert.deepEqual(sunday.past,[]);assert.equal(monday.now.id,sunday.next.id);assert.equal(monday.now.id,'douyin','Sang tuần là số Douyin');assert.equal(monday.past[0].id,sunday.now.id);assert.equal(issueWeek('2026-12-31','ho-chi-minh').now.id,monday.now.id);
  for(let day='2026-12-21';day<'2027-12-20';day=plus(day,7)){const week=issueWeek(day,'da-nang');assert.equal(issueWeek(plus(day,7),'da-nang').now.id,week.next.id,day);assert.ok(week.past.length<=6&&!week.past.some(issue=>issue.id===week.now.id||issue.id===week.next.id));}
  assert.equal(issueWeek('2026-11-02','ha-noi').now.id,'so-mi-trang','Máy chỉnh ngày sai thì vẫn có số đầu tiên');
 });
@@ -77,9 +79,9 @@ test('bộ từ tủ của số: chỉ dùng món thật trong tủ, thiếu mó
  }
 });
 
-test('quẹt chọn gu: mỗi ngày mười hai bộ, một tuần là đi hết một vòng',()=>{
+test('quẹt chọn gu: mỗi ngày mười hai bộ nhiều gu khác nhau, mười ngày là đi hết một vòng',()=>{
  for(const who of SIDES){const looks=wearerLooks(who),today=dealLooks(looks,'2026-12-27'),seen=new Set();assert.equal(today.length,12);assert.deepEqual(today,dealLooks(looks,'2026-12-27'));assert.equal(new Set(today.map(look=>look.id)).size,12);
-  for(let at=0;at<7;at++)for(const look of dealLooks(looks,plus('2026-12-27',at)))seen.add(look.id);assert.equal(seen.size,looks.length,who);assert.notDeepEqual(dealLooks(looks,'2026-12-27',{turn:1}).map(look=>look.id),today.map(look=>look.id));const lead=[today[5].id];assert.equal(dealLooks(looks,'2026-12-27',{lead})[0].id,lead[0]);}
+  for(let at=0;at<10;at++){const hand=dealLooks(looks,plus('2026-12-27',at));assert.ok(new Set(hand.map(look=>look.style)).size>=6,who+' ngày '+at+' có nhiều gu');for(const look of hand)seen.add(look.id);}assert.equal(seen.size,looks.length,who);assert.notDeepEqual(dealLooks(looks,'2026-12-27',{turn:1}).map(look=>look.id),today.map(look=>look.id));const lead=[today[5].id];assert.equal(dealLooks(looks,'2026-12-27',{lead})[0].id,lead[0]);}
  assert.equal(dealLooks(wearerLooks('nam').slice(0,5),'2026-12-27').length,5);
 });
 

@@ -8,6 +8,12 @@ What Tôi Tự Lập uses it for:
   sandals and slides (public/clothing-assets/cut), and the two pictures on the photo page.
 - Three later sample pieces, the wide jeans, the long jean shorts and the striped polo, were reshaped
   and recoloured on a computer from the jeans and polo above. The stripes were drawn for the app.
+- The forty-eight sample pieces added for the Douyin and K-pop styles (long shirts, knits, tank and
+  slip tops, wide and cargo trousers, short skirts, two dresses, leather, tweed, faux-fur, trench,
+  varsity, bomber, padded and tailored jackets, cardigans, boots and flats) and the white blanks used
+  to recolour them were cut out, reshaped, recoloured or pieced together on a computer from photos in
+  this set and from sample pieces already in the app. Checks, camouflage, prints and fur edges were
+  drawn for the app.
 - The small on-device guesser that fills in the garment type (public/cutout/kind-1.bin)
   was trained from scratch on this set.
 Brand labels and logos were removed. The app is not affiliated with any brand.

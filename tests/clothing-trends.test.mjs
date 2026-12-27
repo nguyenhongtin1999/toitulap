@@ -7,17 +7,18 @@ import {promisify} from 'node:util';
 import {build} from 'esbuild';
 import {CLOTHING_LOOKS,CLOTHING_OCCASIONS,CLOTHING_PIECES} from '../content/clothing-catalog.ts';
 import {CLOTHING_EXTRAS,EXTRA_GROUPS,EXTRA_PIECES} from '../content/clothing-extras.ts';
-import {CLOTHING_TRENDS,EXTRA_SOURCE,HOT_EXTRAS} from '../content/clothing-trends.ts';
+import {CLOTHING_TRENDS,EXTRA_SOURCE,HOT_EXTRAS,KPOP_NOTE} from '../content/clothing-trends.ts';
 import {clothingHowto} from '../content/clothing-howto.ts';
 import {NEW_PIECES} from '../content/clothing-new-pieces.ts';
 import {TREND_LOOKS} from '../content/clothing-trend-looks.ts';
+import {IDOL_LOOKS} from '../content/clothing-idol-looks.ts';
 import {clothingEvent,CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
 import {EXTRA_LIMIT,clothingExtra,dailyExtra,extraSpot,extrasAdvice,extrasLine,extraWidth,placeExtras,readExtras,sameExtras,suggestExtras,toggleExtra,validExtras,validExtraSpots,wearerExtras} from '../lib/clothing-extras.mjs';
-import {fitLayout} from '../lib/clothing-fit.mjs';
+import {clothingLookTone,fitLayout,garmentCut} from '../lib/clothing-fit.mjs';
 import {clothingMixText,effectiveClothing} from '../lib/clothing-os.mjs';
 import {emptyClothing,validClothing} from '../lib/clothing-records.mjs';
 import {outfitFit,suggestOutfits} from '../lib/clothing-match.mjs';
-import {styleWord,trendKeys,trendLooks,trendOccasion,trendOfStyle,wearerTrends} from '../lib/clothing-trends.mjs';
+import {styleWord,trendBranches,trendKeys,trendLooks,trendOccasion,trendOfStyle,trendParts,trendSources,trendTone,wearerTrends} from '../lib/clothing-trends.mjs';
 import {fitsWearer,wearerLooks,wearerPieces} from '../lib/clothing-wearer.mjs';
 import {migrateClothing,prepareClothingWrite} from '../lib/wardrobe-domain.mjs';
 
@@ -27,8 +28,8 @@ const PRESSURE=/(?<!\p{L})(?:điểm số|xếp hạng|thứ hạng|mua ngay|gi�
 /** Cỡ thật ghi trong tệp webp (VP8, VP8L hoặc VP8X). */
 function webpSize(path){const b=readFileSync(new URL('../'+path,import.meta.url)),kind=b.toString('latin1',12,16);assert.equal(b.toString('latin1',0,4),'RIFF',path);if(kind==='VP8X')return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(kind==='VP8L'){const bits=b.readUInt32LE(21);return [1+(bits&0x3fff),1+(bits>>14&0x3fff)];}return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];}
 
-test('danh mục phụ kiện: bốn mươi món, ảnh có thật và nhẹ, chữ gọn, đúng bên',()=>{
- assert.equal(CLOTHING_EXTRAS.length,40);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.id)).size,40);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.name)).size,40);assert.ok(wearerExtras('nam').length>=24);assert.equal(wearerExtras('nu').length,40);
+test('danh mục phụ kiện: năm mươi ba món, ảnh có thật và nhẹ, chữ gọn, đúng bên',()=>{
+ assert.equal(CLOTHING_EXTRAS.length,53);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.id)).size,53);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.name)).size,53);assert.equal(wearerExtras('nam').length,32);assert.equal(wearerExtras('nu').length,53);
  const places=EXTRA_GROUPS.flatMap(group=>group.places);let weight=0;assert.equal(new Set(places).size,places.length,'Mỗi chỗ đeo nằm trong đúng một nhóm');
  for(const extra of CLOTHING_EXTRAS){
   const path='public/clothing-assets/extra/'+extra.id+'.webp',size=statSync(new URL('../'+path,import.meta.url)).size;weight+=size;assert.ok(size<70_000,extra.id+' '+size);assert.deepEqual(webpSize(path),[extra.width,extra.height],extra.id);
@@ -36,7 +37,7 @@ test('danh mục phụ kiện: bốn mươi món, ảnh có thật và nhẹ, ch
   assert.ok(extra.styles.length&&extra.styles.every(style=>CLOTHING_LOOKS.some(look=>look.style===style)),extra.id+': gu nào cũng có bộ mẫu');for(const line of [extra.note,extra.tip]){assert.ok(line.endsWith('.')&&line.length<=96,line);assert.doesNotMatch(line,PRESSURE,line);assert.doesNotMatch(line,BRANDS,line);if(!extra.who)assert.doesNotMatch(line+' '+extra.name,WOMEN,extra.id+': món dùng chung thì lời cũng dùng chung');}
   const spot=extraSpot(extra);assert.equal(spot.length,4);assert.ok(validExtraSpots({[extra.id]:spot},[extra.id]),extra.id);assert.ok(extraWidth(extra)>=9&&extraWidth(extra)<=34);
  }
- assert.ok(weight<1_100_000,'Cả bộ ảnh phụ kiện nhẹ hơn một tệp 1,1 MB: '+weight);assert.ok(!CLOTHING_PIECES.some(piece=>clothingExtra(piece.id)),'Phụ kiện không trùng mã với quần áo');
+ assert.ok(weight<1_500_000,'Cả bộ ảnh phụ kiện nhẹ hơn một tệp 1,5 MB: '+weight);assert.ok(!CLOTHING_PIECES.some(piece=>clothingExtra(piece.id)),'Phụ kiện không trùng mã với quần áo');
  assert.deepEqual(EXTRA_PIECES.map(piece=>piece.id),CLOTHING_EXTRAS.map(item=>item.id));for(const who of SIDES)for(const id of HOT_EXTRAS[who])assert.ok(clothingExtra(id)&&fitsWearer(clothingExtra(id),who),who+' '+id);
 });
 
@@ -46,7 +47,7 @@ test('gợi ý phụ kiện: mỗi chỗ một món, một món nổi là đủ,
   const input={selection:look.selection,catalog:CLOTHING_PIECES,occasion,sky,who,style:look.style},rows=suggestExtras(input),label=look.id+' '+occasion+' '+JSON.stringify(sky)+': '+rows.map(row=>row.extra.id);shown+=rows.length;
   assert.ok(rows.length<=EXTRA_LIMIT,label);assert.equal(new Set(rows.map(row=>row.extra.place)).size,rows.length,'Mỗi chỗ một món. '+label);assert.ok(rows.filter(row=>row.extra.loud).length<=1,'Một món nổi. '+label);
   for(const {extra,text:reason,owned,picked} of rows){assert.ok(fitsWearer(extra,who),label);assert.ok(reason.length>=8&&reason.length<=56&&!reason.endsWith('.'),reason);assert.doesNotMatch(reason,PRESSURE,reason);assert.doesNotMatch(reason,BRANDS,reason);if(who==='nam')assert.doesNotMatch(reason,WOMEN,reason);assert.equal(owned,false);assert.equal(picked,false);if(sky?.rain)assert.ok(!['kinh-ram','mu','mu-len','non','may-anh'].includes(extra.kind),label);}
-  const pieces=effectiveClothing(look.selection,CLOTHING_PIECES),dress=pieces.some(piece=>piece.kind==='dress'||piece.kind==='skirt');if(dress)assert.ok(!rows.some(row=>row.extra.kind==='that-lung'),label);
+  const pieces=effectiveClothing(look.selection,CLOTHING_PIECES),dress=pieces.some(piece=>piece.kind==='dress'||piece.kind==='skirt'&&piece.id!=='skirt-denim');if(dress)assert.ok(!rows.some(row=>row.extra.kind==='that-lung'),label);
  }
  assert.ok(shown>8000,String(shown));
  // Đi viếng, đi chùa, phỏng vấn thì chỉ còn món kín đáo.
@@ -62,7 +63,7 @@ test('gợi ý phụ kiện: mỗi chỗ một món, một món nổi là đủ,
 });
 
 test('bộ mẫu theo gu: phụ kiện đi kèm đều hợp, đeo đúng chỗ và không bị nhắc là chưa ổn',()=>{
- assert.equal(TREND_LOOKS.length,57);assert.equal(NEW_PIECES.length,22);
+ assert.equal(TREND_LOOKS.length,57);assert.equal(IDOL_LOOKS.length,80);assert.equal(NEW_PIECES.length,70);
  for(const look of CLOTHING_LOOKS){if(!look.extras)continue;
   assert.ok(look.extras.length>=1&&look.extras.length<=2,look.id);assert.ok(validExtras(look.extras),look.id);assert.equal(new Set(look.extras.map(id=>clothingExtra(id).place)).size,look.extras.length,look.id);for(const id of look.extras)assert.ok(fitsWearer(clothingExtra(id),look.who),look.id+' '+id);
   assert.equal(extrasAdvice(look.extras,{selection:look.selection,catalog:CLOTHING_PIECES,occasion:look.occasions[0]}),'',look.id);
@@ -71,9 +72,9 @@ test('bộ mẫu theo gu: phụ kiện đi kèm đều hợp, đeo đúng chỗ 
  for(const piece of NEW_PIECES){assert.ok(existsSync(new URL('../public/clothing-assets/cut/'+piece.id+'.webp',import.meta.url)),piece.id);assert.doesNotMatch(piece.name+' '+piece.note,BRANDS);assert.doesNotMatch(piece.name+' '+piece.note,PRESSURE);}
 });
 
-test('trang gu: mỗi bên tám gu, gu nào cũng có bộ mẫu, món làm nên gu và nguồn mở được',()=>{
+test('trang gu: mỗi bên mười lăm gu, gu nào cũng có bộ mẫu, món làm nên gu và nguồn mở được',()=>{
  for(const who of SIDES){
-  const trends=wearerTrends(who),looks=wearerLooks(who);assert.equal(trends.length,8,who);
+  const trends=wearerTrends(who),looks=wearerLooks(who);assert.equal(trends.length,15,who);
   for(const trend of trends){
    const set=trendLooks(trend,looks);assert.ok(set.length>=4,who+' '+trend.id+' '+set.length);assert.ok(set[0].extras?.length,who+' '+trend.id+': bộ đứng đầu có phụ kiện');assert.equal(trendOfStyle(trend.style,who).id,trend.id);
    const keys=trendKeys(trend,who,{pieces:wearerPieces(CLOTHING_PIECES,who),extras:wearerExtras(who),wardrobe:{[trend.keys[who][0]]:'ready'}});assert.equal(keys.length,trend.keys[who].length,who+' '+trend.id+': món nào cũng có thật và đúng bên');assert.ok(keys.length>=4&&keys.length<=5);assert.equal(keys[0].owned,true);assert.equal(keys.filter(key=>key.owned).length,1);
@@ -81,10 +82,33 @@ test('trang gu: mỗi bên tám gu, gu nào cũng có bộ mẫu, món làm nên
    const words=[trend.title,trend.say,trend.start[who],trend.avoid].join(' ');assert.doesNotMatch(words+trend.why,PRESSURE,trend.id);assert.doesNotMatch(words+trend.why,BRANDS,trend.id);if(who==='nam')assert.doesNotMatch([trend.title,trend.say,trend.start.nam,trend.avoid].join(' '),WOMEN,trend.id);assert.ok(trend.say.length<=48&&trend.why.length<=170&&trend.avoid.length<=110&&trend.start[who].length<=96,trend.id);
   }
  }
- assert.equal(trendOfStyle('Coquette','nam'),null);assert.equal(trendOfStyle('Đường phố','nu'),null);assert.ok(CLOTHING_TRENDS.every(trend=>trend.sources.every(source=>/^https:\/\//.test(source.url)&&/\/2026$/.test(source.label))));assert.match(EXTRA_SOURCE.url,/^https:\/\//);
- assert.equal(styleWord('Thanh lịch'),'thanh lịch');assert.equal(styleWord('Y2K'),'Y2K');assert.equal(styleWord('Nét Việt'),'nét Việt');assert.ok(!CLOTHING_LOOKS.some(look=>look.style==='Tối giản'));
- for(const id of ['phu-kien','cung-mau','kinh-ram','giu-phu-kien']){const guide=clothingHowto(id);assert.ok(guide,id);assert.equal(guide.steps.length,3);assert.doesNotMatch([guide.title,guide.note,...guide.steps.map(step=>step.text)].join(' '),PRESSURE,id);assert.doesNotMatch([guide.title,guide.note,...guide.steps.map(step=>step.text)].join(' '),BRANDS,id);}
+ assert.equal(trendOfStyle('Coquette','nam'),null);assert.equal(trendOfStyle('Đường phố','nu'),null);assert.ok(CLOTHING_TRENDS.every(trend=>trend.sources.every(source=>/^https:\/\//.test(source.url)&&/(?:\/| )20\d\d$/.test(source.label))),'Nguồn nào cũng ghi năm');assert.match(EXTRA_SOURCE.url,/^https:\/\//);
+ assert.equal(styleWord('Thanh lịch'),'thanh lịch');assert.equal(styleWord('Y2K'),'Y2K');assert.equal(styleWord('Nét Việt'),'nét Việt');for(const name of ['Douyin','aespa','NewJeans','LE SSERAFIM','IVE','BLACKPINK','BTS'])assert.equal(styleWord(name),name,'Tên riêng giữ nguyên cách viết');assert.ok(!CLOTHING_LOOKS.some(look=>look.style==='Tối giản'));
+ for(const id of ['phu-kien','cung-mau','kinh-ram','giu-phu-kien','phoi-douyin','di-concert','da-bot']){const guide=clothingHowto(id);assert.ok(guide,id);assert.equal(guide.steps.length,3);assert.doesNotMatch([guide.title,guide.note,...guide.steps.map(step=>step.text)].join(' '),PRESSURE,id);assert.doesNotMatch([guide.title,guide.note,...guide.steps.map(step=>step.text)].join(' '),BRANDS,id);}
  assert.match(clothingHowto('kinh-ram').steps[0].text,/UV400/);
+});
+
+test('Douyin đứng đầu và chia ba nhánh, rồi tới sáu nhóm nhạc; chỉ gọi tên phong cách, không mượn hình ảnh của nhóm',()=>{
+ for(const who of SIDES){
+  const {douyin,kpop,other}=trendParts(who),looks=wearerLooks(who);assert.equal(douyin.id,'douyin');assert.deepEqual(kpop.map(trend=>trend.id).sort(),['aespa','blackpink','bts','ive','le-sserafim','newjeans']);assert.equal(kpop[0].id,who==='nam'?'bts':'aespa');assert.equal(other.length,8);assert.equal(1+kpop.length+other.length,wearerTrends(who).length);
+  const branches=trendBranches(douyin,looks,who);assert.equal(branches.length,3);assert.ok(branches.every(branch=>branch.looks.length===4&&branch.title&&branch.say.endsWith('.')),who);assert.equal(branches.flatMap(branch=>branch.looks).length,trendLooks(douyin,looks).length,'Bộ Douyin nào cũng thuộc đúng một nhánh');
+  for(const trend of [douyin,...kpop]){const sources=trendSources(trend,who);assert.ok(sources.length>=1&&sources.length<=2,who+' '+trend.id);assert.ok(sources.every(source=>!source.who||source.who===who));assert.ok(clothingHowto(trend.guide),trend.id+' có bài đọc kèm');assert.equal(trendBranches(trend,looks,who).length,trend.id==='douyin'?3:1);assert.equal(clothingLookTone(trendLooks(trend,looks)[0].id),trendTone(trend,who),trend.id+': bộ mẫu cùng màu nền với trang của gu');}
+  for(const trend of kpop)assert.match(trend.words,/^kpop k-pop idol hàn quốc nhóm nhạc /,trend.id+': gõ kpop, k-pop hay hàn quốc đều tìm ra');assert.match(douyin.words,/tiktok/);
+ }
+ assert.match(KPOP_NOTE,/không liên kết/);assert.equal(KPOP_NOTE.length<=110,true);
+ // Không tệp ảnh nào mang tên nhóm, không câu nào nói như đồ chính thức.
+ const words=JSON.stringify([CLOTHING_TRENDS,IDOL_LOOKS,NEW_PIECES,CLOTHING_EXTRAS]);assert.doesNotMatch(words,/chính hãng|chính thức của|merch|lightstick|độc quyền/iu);for(const piece of [...NEW_PIECES,...CLOTHING_EXTRAS])assert.doesNotMatch(piece.id+' '+piece.name,/bts|aespa|newjeans|sserafim|\bive\b|blackpink|douyin/i,piece.id);
+});
+
+test('xếp hình: áo khoác ngắn thì áo trong sơ vin, áo tay dài quá thân vẫn liền cạp, bốt cao sát chân váy, khung nới cho áo dang tay',()=>{
+ const lay=(...ids)=>fitLayout(ids.map(id=>CLOTHING_PIECES.find(piece=>piece.id===id))),at=(fit,slot)=>fit.items.find(item=>item.piece.slot===slot);
+ for(const [layer,hem] of [['cardigan-pink',.72],['biker-black',.87],['tweed-cream',.94],['fur-brown',.78]]){const fit=lay('tee-white','skirt-mini-black',layer,'mary-jane-black'),coat=at(fit,'layer'),skirt=at(fit,'bottom'),tee=at(fit,'top');assert.ok(tee.z<skirt.z,'Áo thun nằm dưới cạp váy: '+layer);assert.ok(skirt.y<=coat.y+coat.h*hem,'Cạp váy chạm gấu áo khoác: '+layer);}
+ const plain=lay('tee-white','skirt-mini-black','overshirt-navy','sneaker-white');assert.ok(at(plain,'top').z>at(plain,'bottom').z,'Khoác dài thì áo trong vẫn thả ngoài');
+ const rib=lay('rib-black','cargo-black','boot-black'),top=at(rib,'top');assert.ok(garmentCut(top.piece).hem<1&&at(rib,'bottom').y<=top.y+top.h*garmentCut(top.piece).hem,'Cạp quần dâng theo gấu thân áo, không theo cổ tay');
+ const gap=shoe=>{const fit=lay('rib-black','skirt-leather',shoe);return at(fit,'shoes').y-at(fit,'bottom').y-at(fit,'bottom').h;};assert.ok(gap('boot-tall')<gap('boot-black'),'Bốt cao thì khoảng chân trần ngắn lại');
+ for(const ids of [['knit-navy','wide-grey','trench-beige','loafer-black'],['tee-white','jean-wide-blue','leather-black','boot-black','crossbody-black']]){const fit=lay(...ids);for(const item of fit.items)assert.ok(item.x>=-.01&&item.x+item.w<=fit.width+8,ids.join()+' '+item.piece.id);}
+ // Váy yếm và áo bóng chày đổi màu thì phần trắng, phần tay vẫn giữ nguyên, cả khi mở vạt.
+ for(const [like,open] of [['dress-pinafore',false],['varsity-navy',false],['varsity-navy',true]]){const cut=garmentCut({id:'own-1',slot:like.startsWith('dress')?'top':'layer',name:'Món của mình',color:'Đỏ',hex:'#b52d3f',note:'',like,...(like.startsWith('dress')?{kind:'dress'}:{})},open);assert.ok(cut.over&&existsSync(new URL('../public'+cut.over,import.meta.url)),like);assert.deepEqual(webpSize('public'+cut.over),webpSize('public'+cut.src),like);}
 });
 
 test('ghép thử một gu: buổi không hợp thì đổi buổi, bộ hiện ra nhìn là biết gu, bộ mẫu nào cũng có lúc được gợi',()=>{

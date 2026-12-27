@@ -5349,6 +5349,130 @@ export const CMS_GUIDE_SEEDS:readonly CmsGuide[] = [
     "imageScope": "legacy"
   },
   {
+    "id": "clothing:phoi-douyin",
+    "area": "clothing",
+    "title": "Phối đồ kiểu Douyin",
+    "category": "Phối đồ",
+    "description": "Nửa ôm nửa rộng, nền trầm, thêm một lớp mỏng.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Một nửa ôm, một nửa rộng: Áo vừa người thì quần thả rộng, áo rộng thì phần dưới gọn lại. Rộng cả hai nửa là quần áo nuốt mất người."
+      },
+      {
+        "id": "step_1",
+        "text": "Nền trầm, một món nổi: Be, nâu, đen, trắng làm nền. Rồi chọn đúng một món đáng nhìn: áo da, chân váy caro hay đôi bốt cao."
+      },
+      {
+        "id": "step_2",
+        "text": "Chồng thêm một lớp mỏng: Cardigan, sơ mi mở cúc hay gile đều được, để mở cho thấy áo trong. Trời nóng thì cầm tay, vào phòng lạnh mới mặc."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      },
+      {
+        "title": "Lemon8 Việt Nam, đồ Douyin hằng ngày",
+        "url": "https://www.lemon8-app.com/discover/douyin%20outfit%20h%E1%BA%B1ng%20ng%C3%A0y?region=vn",
+        "note": ""
+      },
+      {
+        "title": "Nobi Fashion, đồ nam kiểu Douyin",
+        "url": "https://nobifashion.vn/blog/thoi-trang-nam-mua-he-outfit-douyin-nang-dong-ca-tinh-hot-nhat",
+        "note": ""
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:di-concert",
+    "area": "clothing",
+    "title": "Đi xem nhạc, mặc sao cho khỏe",
+    "category": "Theo dịp",
+    "description": "Đứng mấy tiếng, chen đông, lúc nóng lúc lạnh.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Giày kín, đã đi quen: Chỗ đông rất dễ bị giẫm chân, lại đứng suốt buổi. Sneaker hoặc bốt đã mềm là hợp nhất, để giày gót và dép ở nhà."
+      },
+      {
+        "id": "step_1",
+        "text": "Túi nhỏ, đeo phía trước: Vé, điện thoại, sạc nhỏ, giấy tờ là đủ. Nhiều nơi giới hạn cỡ túi và không cho mang chai nước vào, xem thông báo của ban tổ chức trước khi đi."
+      },
+      {
+        "id": "step_2",
+        "text": "Một lớp mỏng dễ cởi: Giữa đám đông thì nóng, lúc ra về lại lạnh. Khoác mỏng buộc ngang eo là gọn nhất. Xem ngoài trời thì bỏ thêm chiếc áo mưa mỏng."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
+    "id": "clothing:da-bot",
+    "area": "clothing",
+    "title": "Giữ áo da và bốt khỏi mốc",
+    "category": "Chăm đồ",
+    "description": "Da sợ ẩm, sợ nắng gắt và sợ máy sấy.",
+    "duration": "",
+    "intro": [],
+    "sections": [],
+    "steps": [
+      {
+        "id": "step_0",
+        "text": "Ướt mưa thì thấm khô trước: Thấm bằng khăn mềm, treo chỗ thoáng mát cho khô hẳn. Đừng sấy nóng hay phơi nắng, da sẽ cứng và nứt."
+      },
+      {
+        "id": "step_1",
+        "text": "Nhét giấy vào ống bốt: Giấy hút ẩm và giữ ống bốt đứng dáng. Giày ướt thì thay giấy sau một đêm. Đừng bọc kín bằng túi ni lông."
+      },
+      {
+        "id": "step_2",
+        "text": "Cất chỗ thoáng, thỉnh thoảng mở tủ: Ngày nồm là lúc da dễ mốc nhất. Để hộp hút ẩm trong tủ, vài tuần mở cửa cho thoáng một lần. Thấy mốc thì mang ra ngoài lau bằng khăn khô."
+      }
+    ],
+    "checklist": [],
+    "caution": "",
+    "light": "",
+    "outcome": "",
+    "sources": [
+      {
+        "title": "Tôi Tự Lập · Nội dung biên soạn",
+        "url": "",
+        "note": "Đối chiếu nguồn và ngày rà soát trước khi xuất bản."
+      }
+    ],
+    "reviewedAt": "",
+    "imageId": null,
+    "imageScope": "legacy"
+  },
+  {
     "id": "meal:first-cook",
     "area": "meal",
     "title": "Mới nấu? Bắt đầu từ đây",

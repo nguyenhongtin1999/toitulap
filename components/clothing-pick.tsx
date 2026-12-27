@@ -9,7 +9,7 @@ import {CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
 import {TET_EVENTS} from '../lib/clothing-tet.mjs';
 import {WEATHER_CITIES} from '../lib/widget-weather.mjs';
 import type {ClothingTrend} from '../content/clothing-trends';
-import {trendOfStyle,wearerTrends} from '../lib/clothing-trends.mjs';
+import {trendOfStyle,trendParts} from '../lib/clothing-trends.mjs';
 import {GarmentPhoto} from './clothing-fit';
 import {useSystemBack} from './use-system-back';
 
@@ -34,10 +34,10 @@ export const weatherChoices=(forecast=false):ClothingChoice[]=>[...(forecast?[{i
 export const cityChoices:ClothingChoice[]=Object.entries(WEATHER_CITIES).map(([id,{name}])=>({id,title:name}));
 /** Mỗi gu đi kèm đúng món nổi nhất của một bộ trong gu đó, nhìn là hiểu Preppy hay Utility nghĩa là gì. Gu đang được mặc đứng trước, gu quen thuộc đứng sau. */
 export const styleChoices=(all:string,looks:ClothingLook[],catalog:ClothingPiece[]):ClothingChoice[]=>{
- const who=looks[0]?.who||'nu',used=new Set(looks.map(look=>look.style)),hot=(wearerTrends(who) as ClothingTrend[]).map(trend=>trend.style).filter(style=>used.has(style));
+ const who=looks[0]?.who||'nu',used=new Set(looks.map(look=>look.style)),{douyin,kpop,other}=trendParts(who) as {douyin:ClothingTrend|null;kpop:ClothingTrend[];other:ClothingTrend[]},hot=[...(douyin?[douyin]:[]),...kpop,...other].map(trend=>trend.style).filter(style=>used.has(style));
  return [{id:'Tất cả',title:all},...[...hot,...[...used].filter(style=>!hot.includes(style))].map(style=>{
   const trend=trendOfStyle(style,who) as ClothingTrend|null,pieces=effectiveClothing(looks.find(look=>look.style===style)!.selection,catalog) as ClothingPiece[],piece=trend&&catalog.find(item=>item.id===trend.mark[who])||pieces.find(item=>item.slot==='layer')||pieces.find(item=>item.slot==='top');
-  return {id:style,title:style,section:trend?'Đang hot':'Quen thuộc',mark:piece?<GarmentPhoto piece={piece} eager/>:undefined};})];
+  return {id:style,title:style,section:trend?.part?'Douyin và K-pop':trend?'Gu khác đang hot':'Quen thuộc',mark:piece?<GarmentPhoto piece={piece} eager/>:undefined};})];
 };
 
 /** Khoảng từ viên tới bảng (vừa đúng chiều cao mũi tên) và khoảng tối thiểu từ mũi tên tới góc bo của bảng. */

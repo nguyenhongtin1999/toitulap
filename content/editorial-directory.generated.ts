@@ -144,6 +144,9 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
     {"id":"cung-mau","group":"Phối đồ","label":"Thắt lưng, giày, túi cùng họ màu","hint":"Ba món này gọi nhau là bộ đồ gọn ngay."},
     {"id":"kinh-ram","group":"Mua đồ","label":"Chọn kính râm che được nắng","hint":"Tròng đậm chưa chắc đã chống tia UV."},
     {"id":"giu-phu-kien","group":"Chăm đồ","label":"Giữ phụ kiện bền và sáng","hint":"Bạc xỉn, da nứt, mũ ố: phần lớn tránh được."},
+    {"id":"phoi-douyin","group":"Phối đồ","label":"Phối đồ kiểu Douyin","hint":"Nửa ôm nửa rộng, nền trầm, thêm một lớp mỏng."},
+    {"id":"di-concert","group":"Theo dịp","label":"Đi xem nhạc, mặc sao cho khỏe","hint":"Đứng mấy tiếng, chen đông, lúc nóng lúc lạnh."},
+    {"id":"da-bot","group":"Chăm đồ","label":"Giữ áo da và bốt khỏi mốc","hint":"Da sợ ẩm, sợ nắng gắt và sợ máy sấy."},
   ],
   meal: [
     {"id":"first-cook","group":"Công thức","label":"Mới nấu? Bắt đầu từ đây","hint":"Một món quen, ít nguyên liệu, đúng dụng cụ."},

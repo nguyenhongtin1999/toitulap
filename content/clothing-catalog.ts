@@ -3,6 +3,7 @@ import {CLOTHING_HOWTOS} from './clothing-howto.ts';
 import {MORE_LOOKS} from './clothing-looks.ts';
 import {NEW_PIECES} from './clothing-new-pieces.ts';
 import {TREND_LOOKS} from './clothing-trend-looks.ts';
+import {IDOL_LOOKS} from './clothing-idol-looks.ts';
 export type ClothingView='home'|'looks'|'mix'|'occasion'|'palette'|'capsule'|'care'|'prepare'|'guides'|'saved';
 export type ClothingSlot='top'|'bottom'|'layer'|'shoes'|'bag';
 export type ClothingOccasion='Đi học'|'Đi làm'|'Đi chơi'|'Hẹn gặp'|'Dự tiệc'|'Di chuyển';
@@ -11,7 +12,7 @@ export type ClothingSelection=Record<ClothingSlot,string>;
 export type ClothingWearer='nam'|'nu';
 export type ClothingPiece={id:string;slot:ClothingSlot;name:string;color:string;hex:string;kind?:'dress'|'skirt'|'none';who?:ClothingWearer;/** Có hình in, kẻ, caro hay hoa: đã nổi sẵn nên những món khác để trơn. */print?:boolean;note:string;image?:string;/** Món tự thêm: cùng dáng với món mẫu nào, để vẽ đúng dáng và ghép đúng kiểu. */like?:string;/** Món tự chụp: loại đồ (lib/clothing-kinds), mã ảnh đã tách nền, cao chia rộng, những buổi hay mặc. */make?:string;photo?:string;ratio?:number;for?:ClothingOccasion[]};
 /** `says` là dịp được nói thẳng trong tên bộ, để không đưa bộ tên “đi làm” lên đầu khi đang hỏi buổi hẹn. */
-export type ClothingLook={id:string;title:string;says?:ClothingOccasion;style:string;note:string;/** Ảnh trải phẳng cả bộ; bộ mới để trống vì trang tự vẽ từ ảnh từng món. */image:string;editorialImage?:string;wearImage?:string;alt:string;occasions:ClothingOccasion[];selection:ClothingSelection;tips:string[];/** Phụ kiện đi kèm bộ mẫu (content/clothing-extras). */extras?:string[];who:ClothingWearer;/** Bộ ghép cho một dịp cần để ý hơn: tên dịp viết giữa câu, ví dụ “đi đám cưới”. */go?:string};
+export type ClothingLook={id:string;title:string;says?:ClothingOccasion;style:string;note:string;/** Ảnh trải phẳng cả bộ; bộ mới để trống vì trang tự vẽ từ ảnh từng món. */image:string;editorialImage?:string;wearImage?:string;alt:string;occasions:ClothingOccasion[];selection:ClothingSelection;tips:string[];/** Phụ kiện đi kèm bộ mẫu (content/clothing-extras). */extras?:string[];who:ClothingWearer;/** Bộ ghép cho một dịp cần để ý hơn: tên dịp viết giữa câu, ví dụ “đi đám cưới”. */go?:string;/** Nhánh nhỏ trong gu, khớp với `branches` ở clothing-trends. */branch?:string};
 export type ClothingGuide={id:string;title:string;category:string;note:string;steps:string[];target:ClothingView;source?:'city'|'care'|'sport';/** Bài có hình từng bước, nội dung đầy đủ ở clothing-howto.ts. */howto?:boolean;/** Bài chỉ bày cho một bên. */who?:ClothingWearer;refs?:{title:string;url:string}[]};
 export const CLOTHING_APPS:{id:Exclude<ClothingView,'home'>;title:string;note:string;Icon:LucideIcon;tone:string}[]=[
  {id:'looks',title:'Lookbook',note:'Tìm một cách mặc',Icon:Images,tone:'blue'},{id:'mix',title:'Phối đồ',note:'Chọn món, đổi cách ghép',Icon:Shirt,tone:'pink'},{id:'occasion',title:'Đi đâu',note:'Gợi ý theo dịp và điều kiện',Icon:MapPin,tone:'mint'},{id:'palette',title:'Tông màu',note:'Thử một bảng màu',Icon:Palette,tone:'violet'},{id:'capsule',title:'Tủ đồ',note:'Đồ sẵn sàng và đồ đang giặt',Icon:Layers3,tone:'blue'},{id:'care',title:'Chăm đồ',note:'Giữ đồ để mặc lâu',Icon:WashingMachine,tone:'mint'},{id:'prepare',title:'Chuẩn bị',note:'Một lượt trước khi đi',Icon:ClipboardCheck,tone:'pink'},{id:'guides',title:'Cẩm nang',note:'Mặc theo cách của mình',Icon:BookOpen,tone:'violet'},{id:'saved',title:'Đã lưu',note:'Outfit đã ghim và lịch mặc',Icon:ClipboardCheck,tone:'violet'}
@@ -50,7 +51,8 @@ export const CLOTHING_LOOKS:ClothingLook[]=[
  // Những bộ của Số tuần này, xếp theo đúng thứ tự các số.
  ...MORE_LOOKS,
  // Bộ theo từng gu đang được mặc, có kèm phụ kiện.
- ...TREND_LOOKS
+ ...TREND_LOOKS,
+ ...IDOL_LOOKS
 ];
 export const CLOTHING_OCCASIONS:{id:ClothingOccasion;note:string;checks:string[]}[]=[
  {id:'Đi học',note:'Gọn gàng cho cả buổi học.',checks:['Đối chiếu yêu cầu của lớp / trường','Thử ngồi và mang túi','Chuẩn bị món cần cho buổi học']},{id:'Đi làm',note:'Bắt đầu từ dress code và lịch làm việc.',checks:['Kiểm tra dress code và lịch gặp','Thử độ kín, độ rộng và nếp gấp','Chọn giày hợp quãng đi thực tế']},{id:'Đi chơi',note:'Chọn theo hoạt động đã hẹn.',checks:['Chọn đồ hợp hoạt động','Kiểm tra quãng đi và đôi giày','Xem thời tiết thật trước khi đi']},{id:'Hẹn gặp',note:'Chọn bộ mình thoải mái và tự tin.',checks:['Xác nhận địa điểm và hoạt động','Thử cả bộ trước buổi hẹn','Kiểm tra đồ cần mang trong túi']},{id:'Dự tiệc',note:'Đọc thiệp mời, rồi chọn cách mặc mình thích.',checks:['Xác nhận dress code với người tổ chức','Thử giày theo thời gian đứng / đi','Chuẩn bị đồ sạch và phụ kiện cần dùng']},{id:'Di chuyển',note:'Dễ ngồi lâu, dễ mang túi và đổi lớp.',checks:['Thử ngồi với toàn bộ outfit','Kiểm tra quai túi và đồ gây vướng','Chuẩn bị đồ thay khi thực sự cần']}

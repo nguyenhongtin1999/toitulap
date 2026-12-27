@@ -1,6 +1,6 @@
 import type {ClothingWearer} from './clothing-catalog';
 
-// Số tuần này của Lookbook: mười hai số viết sẵn, mỗi số năm trang (bìa, ba bộ, một công thức, một mẹo chăm, một bộ từ tủ của bạn).
+// Số tuần này của Lookbook: mười bốn số viết sẵn, mỗi số năm trang (bìa, ba bộ, một công thức, một mẹo chăm, một bộ từ tủ của bạn).
 // Tuần nào ra số nào nằm ở lib/clothing-issue.mjs. Bộ mẫu ở clothing-looks.ts, công thức ở clothing-formulas.ts, mẹo chăm ở clothing-howto.ts.
 export type IssueTone='rose'|'pink'|'sun'|'sky'|'lime'|'lilac'|'mint'|'peach'|'white';
 /** Mảng màu phẳng vẽ sau món đồ trên bìa. */
@@ -12,7 +12,7 @@ export type IssueRegion='bac'|'trung'|'nam'|'cao';
 export type IssueLook=[look:string,when:string];
 export type ClothingIssue={
  id:string;title:string;/** Tên thật ngắn, viết như giữa câu, cho ô nhỏ. */short:string;say:string;tone:IssueTone;
- /** Ra trong khoảng nào, tháng-ngày, tính theo từng vùng. */season?:Partial<Record<IssueRegion,[from:string,to:string]>>;/** Hoặc cách mùng Một Tết bao nhiêu ngày. */tet?:[from:number,to:number];
+ /** Ra trong khoảng nào, tháng-ngày, tính theo từng vùng. */season?:Partial<Record<IssueRegion,[from:string,to:string]>>;/** Hoặc cách mùng Một Tết bao nhiêu ngày. */tet?:[from:number,to:number];/** Thứ Hai của tuần ra lần đầu: tuần đó chắc chắn là số này, trước đó thì chưa ra. */debut?:string;
  art:{shape:IssueShape}&Record<ClothingWearer,IssuePiece[]>;
  trio:{title:string}&Record<ClothingWearer,[IssueLook,IssueLook,IssueLook]>;
  formula:Record<ClothingWearer,{id:string;say:string}>;
@@ -40,6 +40,18 @@ export const CLOTHING_ISSUES:ClothingIssue[]=[
   formula:both({id:'mot-phan-ba',say:'Chỉ có hai màu thì tỉ lệ là thứ mắt nhìn thấy trước.'}),
   tip:both({guide:'giay-trang',step:3,title:'Đôi giày trắng quyết định nửa bộ',say:'Vải thì chải xoay tròn với ít bọt, da thì lau khăn ẩm, rồi hong chỗ râm.'}),
   mine:{title:'Đen trắng từ tủ của bạn',miss:'Tủ bạn chưa đủ món đen và trắng, đây là bộ gần ý nhất.'}},
+ {id:'douyin',title:'Douyin, ba kiểu cho một tuần',short:'ba kiểu Douyin',say:'Trên gọn dưới rộng, nền trầm, rồi chọn đúng một món nổi.',tone:'sun',debut:'2026-12-28',
+  art:{shape:'none',nam:[['wide-black',57,46,40,2],['leather-black',57,4,80,-3]],nu:[['skirt-tartan',57,42,56,3],['biker-black',57,3,72,-3]]},
+  trio:{title:'Ba nhánh, ba cách mặc',nam:[['nam-dy-polo','Gọn sạch'],['nam-dy-khoac','Nhiều lớp'],['nam-dy-da','Ngầu']],nu:[['nu-dy-mang-to','Tỷ tỷ'],['nu-dy-hong','Ngọt'],['nu-dy-da','Cá tính']]},
+  formula:both({id:'mon-thu-ba',say:'Áo với quần đã xong, thêm một lớp mỏng để mở là ra kiểu Douyin.'}),
+  tip:both({guide:'da-bot',step:0,title:'Áo da ướt mưa thì thấm khô trước',say:'Thấm bằng khăn mềm rồi treo chỗ thoáng. Đừng sấy nóng hay phơi nắng, da sẽ cứng và nứt.'}),
+  mine:{title:'Kiểu Douyin từ tủ của bạn',miss:'Tủ bạn chưa đủ món cho kiểu này, đây là bộ gần ý nhất.'}},
+ {id:'concert',title:'Đi concert, đứng bốn tiếng',short:'đi concert, đứng bốn tiếng',say:'Giày êm chân, túi nhỏ, một lớp dễ cởi. Thêm một món nhắc tới nhóm bạn thích.',tone:'lilac',debut:'2027-01-11',
+  art:{shape:'party',nam:[['varsity-navy',57,8,80,-4]],nu:[['skirt-denim',57,48,50,3],['tee-print-white',57,6,70,-4]]},
+  trio:{title:'Nhóm nào, kiểu nấy',nam:[['nam-bt-dau','Kiểu BTS'],['nam-nj-bong-chay','Kiểu NewJeans'],['nam-ls-bomber','Kiểu LE\u00a0SSERAFIM']],nu:[['nu-nj-bong-chay','Kiểu NewJeans'],['nu-ae-ran-ri','Kiểu aespa'],['nu-bp-jean','Kiểu BLACKPINK']]},
+  formula:both({id:'mot-mon-noi',say:'Một món nổi thôi, để bạn bè tìm ra bạn giữa đám đông.'}),
+  tip:both({guide:'di-concert',step:1,title:'Túi nhỏ, đeo phía trước',say:'Vé, điện thoại, sạc nhỏ, giấy tờ là đủ. Xem trước ban tổ chức cho mang túi cỡ nào.'}),
+  mine:{title:'Bộ đi concert từ tủ của bạn',miss:'Tủ bạn chưa có giày kín êm chân, đây là bộ gần ý nhất.'}},
  {id:'di-lam',title:'Sáng thứ Hai, năm phút là xong',short:'sáng thứ Hai, năm phút',say:'Ba bộ làm sẵn cho buổi sáng không muốn nghĩ.',tone:'sky',
   art:{shape:'clock',nam:[['shirt-blue',65,13,68,5]],nu:[['blazer-cream',65,18,70,5]]},
   trio:{title:'Sáng nay thế nào?',nam:[['nam-lam-polo','Không kịp ủi'],['nam-office','Có buổi họp'],['nam-lam-blazer','Chiều có hẹn']],nu:[['nu-lam-polo','Không kịp ủi'],['office','Có buổi họp'],['nu-lam-blazer','Chiều có hẹn']]},

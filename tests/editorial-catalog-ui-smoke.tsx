@@ -96,13 +96,13 @@ await setQuery("");
 await click(button("Cẩm nang", ".ce-catalog-areas button"));
 assert.equal(scope().querySelectorAll(".ce-catalog-location select option").length, 4);
 let guideCount = 0;
-for (const [area, expected] of [["house", 24], ["clothing", 47], ["meal", 21], ["explore", 33]] as const) {
+for (const [area, expected] of [["house", 24], ["clothing", 50], ["meal", 21], ["explore", 33]] as const) {
   await change(node(".ce-catalog-location select"), area);
   assert.equal(node(".ce-catalog-grid").getAttribute("data-catalog-area"), area);
   assert.equal(tiles().length, expected);
   guideCount += expected;
 }
-assert.equal(guideCount + 33 + 4, 162, "The two-level navigation still reaches the complete existing catalogue");
+assert.equal(guideCount + 33 + 4, 165, "The two-level navigation still reaches the complete existing catalogue");
 await change(node(".ce-catalog-location select"), "house");
 await click(button("Thẻ gợi ý", ".ce-catalog-areas button"));
 assert.ok(node(".ce-catalog-location output").textContent?.includes("Giặt đồ"));
