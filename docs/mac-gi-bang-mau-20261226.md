@@ -112,6 +112,18 @@ Bốn chỗ mới, không thêm nút nào ở trang chính. Kiểu dáng nằm t
 
 **Cứu nguy trước giờ đi** (`content/clothing-rescue.ts`, `components/clothing-rescue.tsx`, hình ở `public/clothing-assets/cuu-nguy/`). Tám sự cố, chọn 2, 5 hoặc 15 phút thì trang đưa đúng cách kịp giờ, mỗi bước một hình, đồng hồ đếm lùi và không kêu. Mỗi sự cố ghi nguồn. Mở từ Chuẩn bị, Chăm đồ và ô Tìm. Màn thấp thì hình thu lại để nút “Xong bước này” luôn nằm trên thanh chuyển trang.
 
+## Đợt 5: học phối bằng đồ của mình (27/12/2026)
+
+Bốn chỗ mới, không thêm nút nào ở trang chính. Kiểu dáng nằm trong `app/clothing-learn.css`. Không chấm điểm gu, không xếp loại da, không gửi ảnh của người dùng đi đâu.
+
+**Công thức phối** (`content/clothing-formulas.ts`, `lib/clothing-formulas.mjs`, `components/clothing-formula.tsx`). Tám mẹo: kẹp màu, món thứ ba, giày lệch tông, áo một phần ba, một màu nhiều sắc, ba màu, một món nổi, cột màu. Mỗi mẹo có hai bộ chồng khít nhau để kéo vạch giữa mà xem trước và sau, một câu, ba bước, nguồn, rồi tối đa ba bộ ghép từ đúng tủ của người dùng (`formulaOutfits` chạy bộ gợi ý với luật của mẹo đó). Tủ chưa đủ thì nói là bộ mẫu và nói còn thiếu gì. Nằm ở Cẩm nang, thay cho năm bài chữ trong `REPLACED_GUIDES`: các bài đó vẫn còn trong kho, và hiện lại nếu người quản trị soạn lại bài. Trang xem kỹ một bộ cũng nói bộ đang theo mẹo nào.
+
+**Ghép lại từ ảnh bạn thích** (`lib/clothing-copy.mjs`, `components/clothing-copy.tsx`). Ảnh qua bộ tách nền có sẵn (`cutWhole`), rồi `readOutfit` đoán áo, lớp khoác, quần, giày theo tỉ lệ cơ thể và các mảng màu. Không dùng bộ đoán loại đồ cho ảnh có người, vì bộ đó chỉ quen món chụp riêng. Đoán sai thì kéo dấu, đổi loại hoặc đổi màu; không đoán được thì người dùng tự chạm. `matchOutfit` nói một trong bốn điều: có đúng món, gần giống, chưa có nên tạm thay, chưa có gì thay. Màu so bằng `wornGap`, khác sắc bị tính nặng hơn khác độ sáng. Ảnh chỉ nằm trong bộ nhớ của trang, rời trang là bỏ. Mở từ Phối đồ và ô Tìm. Chưa chọn ảnh thì trang bày ảnh mẫu đã đặt dấu sẵn.
+
+**Màu hợp với bạn** (`lib/clothing-hue.mjs`, `components/clothing-hue.tsx`). Tám lượt, mỗi lượt một màu ấm và một màu mát cùng vai trò đặt cạnh chính khuôn mặt người dùng; khó chọn thì “Như nhau”. Mặt được tìm sẵn (`faceSpot`), lệch thì kéo lại. Hai nghiên cứu của Đại học St Andrews (2021 và 2023) ra kết quả trái nhau về tông da và màu mắt, nên trang chỉ giữ màu người dùng tự chọn. Xong là bỏ ảnh. Bảng màu dùng ở ba chỗ: cộng nhẹ khi gợi ý (`hueScore`, tắt được) kèm lý do, một hàng trong Có nên mua món này, và hàng đầu dưới Tông màu. Quần, giày, túi không xét.
+
+**Thẻ số đo của bạn** (`lib/clothing-size.mjs`, `components/clothing-size.tsx`). Bốn số A, B, C, D của chiếc áo, chiếc quần đang vừa nhất và chiều dài bàn chân, đúng cách đo và đúng hình của bài “Đo đồ đang vừa để mua online”. Bảng size của shop thì dán cả đoạn chữ (`readSizeTable` nhận dòng có nhãn, bảng có hàng tiêu đề, bảng xoay ngang, mỗi ô một dòng) hoặc gõ tay. Số vòng tự chia đôi. Bảng ghi cân nặng hay vòng ngực của người thì trang nói rõ là chưa so được, không đoán. Kết luận nói size gần nhất, lệch mấy phân, và không size nào gần thì nói thẳng. Có sẵn câu hỏi để chép gửi shop. Mở từ Tủ đồ, Có nên mua món này, hai bài đo trong Cẩm nang và ô Tìm.
+
 ## Dữ liệu
 
 Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở tầng ngoài; bản app cũ bỏ qua khóa lạ nên vẫn đọc được:
@@ -123,11 +135,13 @@ Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở 
 - `week`: bộ do “Xếp giúp cả tuần” chọn, 1 là trang chọn, 2 là người dùng đã vuốt hoặc đổi buổi.
 - `auto`: trang tự ghi khi bấm “Mặc bộ này” hoặc chọn bộ ghép cho một ngày. Album giữ tối đa 14 bộ loại này đã qua ngày (`tidyClothingBoards`), nên mặc mỗi ngày cũng không đầy 40 chỗ. Người dùng bấm lưu, dán bảng hay ghi chú thì bộ thành của họ: bỏ `auto`, không bao giờ bị dọn, đổi ý mặc bộ khác cũng chỉ bỏ ngày.
 
-Sổ trong máy `ttl-clothing-day-v1:<chủ>` có thêm ba phần, dữ liệu lạ thì bỏ:
+Sổ trong máy `ttl-clothing-day-v1:<chủ>` có thêm năm phần, dữ liệu lạ thì bỏ:
 
 - `tet`: `{y, p, d}`, năm Tết, nơi ăn Tết và những việc đã xong.
 - `sort`: `{day, n, k, f, g}`, lượt dọn tủ đang dở: số món đã xem, món giữ, món sửa kèm việc, món cho đi.
 - `group`: `{t, c, p: [{n, w, s, m?}]}`, kiểu ảnh, bảng màu, và tên, đồ nam hay đồ nữ, màu của từng người.
+- `hue`: `{d, c, off?}`, ngày chọn, tám lựa chọn (0 màu ấm, 1 màu mát, 2 như nhau), và `off` khi không dùng lúc gợi ý.
+- `fit`: `{ao?, quan?, giay?}`, mỗi loại là các số a, b, c, d tính bằng cm.
 
 “Mặc bộ này” lưu bộ với ngày hôm nay, dùng lại bản trùng nếu có. “Đã giặt xong” đi qua `wardrobeChange` để dấu việc cần giặt được gỡ đúng; món còn cần ủi hoặc sửa thì mở phần chăm đồ.
 
@@ -139,12 +153,12 @@ Sổ trong máy `ttl-clothing-day-v1:<chủ>` có thêm ba phần, dữ liệu l
 - `components/clothing-now|ask|studio|rail|week|detail|fit.tsx`: các màn.
 - `lib/clothing-match.mjs`, `lib/clothing-day.mjs`, `lib/clothing-roll.mjs`: ghép bộ, sổ trong ngày, điểm danh.
 - `components/use-clothing-day.ts`, `components/clothing-why.tsx`, `components/clothing-roll.tsx`, `components/clothing-find.tsx`: trời và ngày, lý do, điểm danh, bảng Tìm và Chuyển trang.
-- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`, `clothing-help.css`, `clothing-tet.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx`, `web-pages/app-styles.ts` và `mobile/app-styles.ts`.
+- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`, `clothing-help.css`, `clothing-tet.css`, `clothing-learn.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx`, `web-pages/app-styles.ts` và `mobile/app-styles.ts`.
 - Các tệp `clothing-atelier`, `-bold`, `-color-desk`, `-day-station`, `-departure`, `-look-studio`, `-retro-desk`, `-sample-bench`, `-style-lab`, `-volumes` không còn được trang gọi tới, giữ lại để tái sử dụng.
 
 ## Kiểm
 
-`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Đợt 2 có `clothing-snap`, `garment-cutter`, `garment-photos-device`, `garment-photo-account` và `clothing-howto`. Đợt 3 có `clothing-help`, Đợt 4 có `clothing-tet`. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
+`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Đợt 2 có `clothing-snap`, `garment-cutter`, `garment-photos-device`, `garment-photo-account` và `clothing-howto`. Đợt 3 có `clothing-help`, Đợt 4 có `clothing-tet`, Đợt 5 có `clothing-learn` (người thử vẽ bằng điểm ảnh trong `clothing-figure.mjs`). Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
 
 ## Khi cần trở về bản trước
 

@@ -5,7 +5,7 @@ import {CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
 import {foldClothing,searchClothing} from '../lib/clothing-os.mjs';
 import {CLOTHING_FORMULAS,clothingFormula} from '../content/clothing-formulas';
 import {CLOTHING_RESCUE,rescuePicture} from '../content/clothing-rescue';
-import {CLOTHING_PIECES,type ClothingGuide,type ClothingLook,type ClothingPiece,type ClothingView,type ClothingWearer} from '../content/clothing-catalog';
+import {type ClothingGuide,type ClothingLook,type ClothingPiece,type ClothingView,type ClothingWearer} from '../content/clothing-catalog';
 import {GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
 import type {ClothingWardrobe} from './clothing-now';
 import {EVENT_ICONS} from './clothing-pick';
@@ -42,7 +42,7 @@ export function ClothingFind({tet=false,who='nu',query,onQuery,pieces,wardrobe,l
   if(r.kind==='guide'){const guide=guides.find(x=>x.id===r.id);return guide?{open:()=>onGuide(guide),art:<BookOpen size={22} strokeWidth={1.9}/>,note:guide.note}:null;}
   const place=PLACES.find(x=>x.id===r.id);
   // eslint-disable-next-line @next/next/no-img-element -- hình cắt nền nằm ngay trong app
-  if(place)return {open:()=>onApp(place.id),art:place.id.length>4&&place.id.startsWith('cuu-')?<img className="cl-seek-pic" src={rescuePicture(place.id.slice(4))} alt="" width={160} height={150} loading="lazy" decoding="async" draggable={false}/>:place.id.startsWith('ct-')?<OutfitFit selection={clothingFormula(place.id.slice(3))!.pair[who][1]} catalog={CLOTHING_PIECES} bag={false}/>:<place.Icon size={22} strokeWidth={2}/>,note:place.note,doll:place.id.startsWith('ct-')};
+  if(place)return {open:()=>onApp(place.id),art:place.id.length>4&&place.id.startsWith('cuu-')?<img className="cl-seek-pic" src={rescuePicture(place.id.slice(4))} alt="" width={160} height={150} loading="lazy" decoding="async" draggable={false}/>:place.id.startsWith('ct-')?<OutfitFit selection={clothingFormula(place.id.slice(3))!.pair[who][1]} catalog={catalog} bag={false}/>:<place.Icon size={22} strokeWidth={2}/>,note:place.note,doll:place.id.startsWith('ct-')};
   const page=CLOTHING_PAGES[r.id as App['id']],app=apps.find(x=>x.id===r.id);return app?{open:()=>onApp(app.id),art:<page.Icon size={22} strokeWidth={2}/>,note:app.note}:null;};
  const chips=(list:typeof CLOTHING_FIND_SUGGEST)=><div className="cl-chips is-wrap" role="group" aria-label="Gợi ý tìm nhanh">{list.map(({label,q:word,Icon})=><button type="button" key={label} onClick={()=>onQuery(word)}><Icon size={17} strokeWidth={2.1} aria-hidden="true"/>{label}</button>)}</div>;
  return <div className="cl-seek">

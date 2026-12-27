@@ -143,8 +143,8 @@
 .cl .cl-size-tiles label {display:flex;align-items:center;gap:9px;min-height:54px;padding:4px 7px 4px 11px;border-radius:27px;background:#fff;color:#1b1812;font-size:15px;font-weight:560;letter-spacing:-.02em;cursor:text}
 .cl-size-tiles b {display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:14px;background:#d42844;color:#fff;font-size:14px;font-weight:800;line-height:1}
 .cl-size-tiles span {flex:1;min-width:0;line-height:1.12}
-.cl .cl-size-tiles input {flex:none;width:62px;height:44px;padding:0 9px 0 4px;border:0;border-radius:22px;background:none;color:inherit;font-size:20px;font-weight:760;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums;outline-offset:-2px}
-.cl .cl-size-tiles input::placeholder {color:#6d6656;font-size:15px;font-weight:520;letter-spacing:-.01em}
+.app-clothing .cl .cl-size-tiles input {flex:none;width:62px;height:44px;padding:0 9px 0 4px;border:0;border-radius:22px;background:none;color:#1b1812;font-size:20px;font-weight:760;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums;outline-color:#1b1812;outline-offset:-2px}
+.app-clothing .cl .cl-size-tiles input::placeholder {color:#6d6656;opacity:1;font-size:15px;font-weight:520;letter-spacing:-.01em}
 .cl-size-tiles [data-odd] {box-shadow:inset 0 0 0 2px #d42844}
 .cl .cl-size-hint {margin:9px 4px 0;font-size:15px;font-weight:500;letter-spacing:-.014em;line-height:1.4;text-wrap:pretty}
 .cl-size-shop,.cl-size-ask {margin:9px 8px 0;padding:16px 16px 17px;border-radius:32px;background:var(--cl-card)}
@@ -153,7 +153,7 @@
 .cl .cl-size .cl-pill,.cl .cl-size-shop .cl-round {background:var(--cl-soft)}
 .cl .cl-size-shop .cl-round {width:44px;height:44px}
 .cl .cl-size-shop textarea {display:block;width:100%;margin-top:8px;padding:13px 15px;border:0;border-radius:22px;background:var(--cl-soft);color:inherit;font:inherit;font-size:16px;letter-spacing:-.014em;line-height:1.45;resize:none}
-.cl .cl-size-shop textarea::placeholder {color:var(--cl-muted);opacity:1}
+.app-clothing .cl .cl-size-shop textarea::placeholder {color:var(--cl-muted);opacity:1}
 .cl-size-acts {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cl .cl-size-acts>.cl-button {flex:1 1 auto}
 .cl-size-picks {display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px;margin-top:10px}
@@ -174,9 +174,9 @@
 .cl-size-grid::-webkit-scrollbar {display:none}
 .cl-size-grid em {font-size:15px;font-style:normal;font-weight:560;letter-spacing:-.02em}
 .cl .cl-size-grid input {width:100%;height:46px;padding:0 4px;border:0;border-radius:16px;background:var(--cl-soft);color:inherit;font-size:17px;font-weight:640;letter-spacing:-.02em;text-align:center;font-variant-numeric:tabular-nums}
-.cl .cl-size-grid>span+input,.cl .cl-size-grid>input {font-weight:640}
-.cl .cl-size-grid input::placeholder {color:var(--cl-muted);font-size:14.5px;font-weight:480}
+.app-clothing .cl .cl-size-grid input::placeholder {color:var(--cl-muted);opacity:1;font-size:14.5px;font-weight:480}
 .cl .cl-size-ask p {margin:7px 0 12px;font-size:16px;letter-spacing:-.014em;line-height:1.45;text-wrap:pretty}
 .cl-size-ask [data-done] {color:inherit}
 .cl-hue-mini {display:grid;grid-template-columns:repeat(2,1fr);flex:none;gap:3px;width:34px;margin-left:-5px}
 .cl .cl-try-rows .cl-tile>.cl-hue-dot {width:26px;border-radius:9px}
+@container clothing (width < 392px) {.cl .cl-hue-stage>h2 {font-size:27px}.cl .cl-size-tiles label {gap:7px;padding:4px 4px 4px 9px}.cl-size-tiles b {width:24px;height:24px}.app-clothing .cl .cl-size-tiles input {width:50px;padding:0 7px 0 2px}.cl :is(.cl-size-shop,.cl-size-ask) h2 {font-size:16.5px}}

@@ -371,7 +371,7 @@
     },
     {
       "store": "ttl-clothing-day-v1:<owner>",
-      "scope": "wardrobe day notes on this device: occasion, special occasion, chosen weather, daily checks, usual week, whether the owner rides a motorbike, where the owner spends Tết and which Tết chores are done, progress of the current closet tidying round, and names typed for a group photo colour plan (never sent; only drawn on the picture the owner chooses to share)"
+      "scope": "wardrobe day notes on this device: occasion, special occasion, chosen weather, daily checks, usual week, whether the owner rides a motorbike, where the owner spends Tết and which Tết chores are done, progress of the current closet tidying round, names typed for a group photo colour plan (never sent; only drawn on the picture the owner chooses to share), colours the user picked in the colour test (the portrait itself is never stored), and garment and foot measurements typed for the size card"
     },
     {
       "store": "IndexedDB toi-tu-lap-garments",

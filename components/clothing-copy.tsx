@@ -78,7 +78,6 @@ type Props={who:ClothingWearer;/** Ảnh đang ghép; chưa chọn thì trang b�
 export function ClothingCopyPage({who,shot,closet,wardrobe,complete,onShot,onLook,onBuy,onRoll,onBack}:Props){
  const library=useRef<HTMLInputElement>(null),run=useRef(0),[fix,setFix]=useState(-1),[quick,setQuick]=useState(''),[slow,setSlow]=useState(false),[error,setError]=useState(''),now=shot||SAMPLES[who],own=!!shot,owned=closet.some(piece=>piece.kind!=='none'&&wardrobe[piece.id]);
  useEffect(()=>{let live=true;void cutter().then(({canCut,warmCutter})=>{if(live&&canCut())void warmCutter();});return()=>{live=false;run.current=-1;void cutter().then(({closeCutter})=>closeCutter());};},[]);
- useEffect(()=>()=>{if(quick)URL.revokeObjectURL(quick);},[quick]);
  // Đổi ảnh hay ra vào chỗ sửa dấu thì về đầu trang.
  const page=useRef<HTMLDivElement>(null),fixing=fix>=0,first=useRef(true);
  useEffect(()=>{if(first.current){first.current=false;return;}page.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[fixing,shot?.url]);
@@ -87,10 +86,10 @@ export function ClothingCopyPage({who,shot,closet,wardrobe,complete,onShot,onLoo
   // eslint-disable-next-line react-hooks/exhaustive-deps -- key gom đủ những gì làm kết quả đổi
  },[key]);
  const choose=async(input:HTMLInputElement)=>{
-  const file=input.files?.[0];input.value='';if(!file)return;const turn=++run.current;setError('');setSlow(false);setQuick(URL.createObjectURL(file));const late=window.setTimeout(()=>{if(run.current===turn)setSlow(true);},1800);
+  const file=input.files?.[0];input.value='';if(!file)return;const turn=++run.current,seen=URL.createObjectURL(file);setError('');setSlow(false);setQuick(seen);const late=window.setTimeout(()=>{if(run.current===turn)setSlow(true);},1800);
   try{const next=await readShot(file,who);if(run.current!==turn){URL.revokeObjectURL(next.url);return;}onShot(next);setFix(next.pins.length?-1:0);}
   catch{if(run.current===turn)setError('Chưa đọc được ảnh này. Chọn ảnh JPG, PNG, WebP hoặc HEIC dưới 40 MB.');}
-  finally{window.clearTimeout(late);if(run.current===turn)setQuick('');}
+  finally{window.clearTimeout(late);if(run.current===turn)setQuick('');URL.revokeObjectURL(seen);}
  };
  const input=<input ref={library} type="file" accept="image/*" hidden aria-label="Chọn ảnh bạn thích" onChange={event=>void choose(event.currentTarget)}/>,pick=()=>library.current?.click();
  if(fixing&&shot&&!quick)return <div ref={page}>{input}<CopyFix key={shot.url} shot={shot} who={who} start={fix} onChange={pins=>onShot({...shot,pins})} onDone={()=>setFix(-1)}/></div>;
