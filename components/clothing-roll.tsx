@@ -37,9 +37,9 @@ export function ClothingRollBar({who,count,combos,onDone}:{who:ClothingWearer;co
 }
 
 /** Vừa chọn một bộ mẫu để mặc: những món chưa ghi trong tủ, bạn có món nào giống không. */
-export function ClothingSimilar({pieces,picked,today,onToggle,onKeep,onSkip}:{pieces:ClothingPiece[];picked:string[];today:boolean;onToggle:(id:string)=>void;onKeep:()=>void;onSkip:()=>void}){
+export function ClothingSimilar({pieces,picked,when,onToggle,onKeep,onSkip}:{pieces:ClothingPiece[];picked:string[];/** Ngày sẽ mặc: “hôm nay”, “ngày mai”, “thứ Bảy”. */when:string;onToggle:(id:string)=>void;onKeep:()=>void;onSkip:()=>void}){
  return <div className="cl-similar"><p>Bỏ chọn món bạn không có. Món còn lại được ghi vào tủ, lần sau trang ghép từ đồ thật của bạn.</p>
   <div className="cl-roll-grid">{pieces.map((piece,index)=>{const on=picked.includes(piece.id);return <div key={piece.id} data-tone={TONES[index%TONES.length]} data-on={on||undefined}><button type="button" aria-pressed={on} aria-label={piece.name} onClick={()=>onToggle(piece.id)}><span><GarmentTile piece={piece}/>{on&&<em aria-hidden="true"><Check size={17} strokeWidth={3}/></em>}</span><strong>{piece.name}</strong></button></div>;})}</div>
-  <button type="button" className="cl-button is-sun" onClick={picked.length?onKeep:onSkip}>{picked.length?'Ghi vào tủ và mặc bộ này':today?'Chỉ mặc hôm nay':'Chỉ mặc ngày mai'}</button>{picked.length>0&&<button type="button" className="cl-button is-soft" onClick={onSkip}>{today?'Chỉ mặc hôm nay':'Chỉ mặc ngày mai'}</button>}
+  <button type="button" className="cl-button is-sun" onClick={picked.length?onKeep:onSkip}>{picked.length?'Ghi vào tủ và mặc bộ này':'Chỉ mặc '+when}</button>{picked.length>0&&<button type="button" className="cl-button is-soft" onClick={onSkip}>{'Chỉ mặc '+when}</button>}
  </div>;
 }

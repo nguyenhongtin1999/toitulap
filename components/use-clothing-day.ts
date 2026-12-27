@@ -2,27 +2,29 @@
 import {useCallback,useEffect,useState} from 'react';
 import {CLOTHING_OCCASIONS} from '../content/clothing-catalog';
 import {CLOTHING_WEATHER} from '../lib/clothing-records.mjs';
-import {clothingDayKeyFor,dayAfter,daySky,emptyDayBook,isClothingEvening,readDayBook} from '../lib/clothing-day.mjs';
+import {clothingDayKeyFor,dayAfter,dayNames,daySky,emptyDayBook,isClothingEvening,readDayBook} from '../lib/clothing-day.mjs';
 import {clothingDayKey} from '../lib/clothing-fit.mjs';
 import {loadWidgetWeather} from '../lib/widget-weather.mjs';
 import {useWeatherCity} from './weather-city';
 
-export type ClothingDayBook={v:number;days:Record<string,{o?:string;w?:string}>;checks:string;skip:string[];tonight:{day:string;items:string[]};closed:string};
+/** Một tuần thường, tính từ Chủ nhật, và có đi xe máy không. */
+export type ClothingHabits={o:string[];ride:boolean};
+export type ClothingDayBook={v:number;days:Record<string,{o?:string;e?:string;w?:string;/** Ở nhà, không cần chọn bộ. */r?:number;/** Mặc đồng phục. */u?:number}>;checks:string;skip:string[];tonight:{day:string;items:string[]};closed:string;event?:{day:string;id:string;items:string[]};week?:ClothingHabits};
 export type ClothingSky={text:string;t:number;rain:boolean;at:number;city:string};
 type Reading=Awaited<ReturnType<typeof loadWidgetWeather>>;
 const OCCASIONS=CLOTHING_OCCASIONS.map(item=>item.id);
 const read=(owner:string)=>{try{return readDayBook(localStorage.getItem(clothingDayKeyFor(owner)),OCCASIONS,CLOTHING_WEATHER) as ClothingDayBook;}catch{return emptyDayBook() as ClothingDayBook;}};
 
-/** Hôm nay hay ngày mai, trời của ngày đó và cuốn sổ trong ngày của đúng người đang dùng. Dự báo đi cùng thành phố đã chọn ở Trang chủ. */
+/** Ngày đang xem (một trong bảy ngày tới), trời của ngày đó và cuốn sổ trong ngày của đúng người đang dùng. Dự báo đi cùng thành phố đã chọn ở Trang chủ. */
 export function useClothingDay(owner:string,cityFallback?:string){
- const [now,setNow]=useState(()=>new Date()),[shown,setShown]=useState<'today'|'tomorrow'|null>(null),[cityId,chooseCity]=useWeatherCity(cityFallback),[reading,setReading]=useState<Reading|null>(null);
+ const [now,setNow]=useState(()=>new Date()),[shown,setShown]=useState(''),[cityId,chooseCity]=useWeatherCity(cityFallback),[reading,setReading]=useState<Reading|null>(null);
  const [stored,setStored]=useState(()=>({owner,book:read(owner)})),book=stored.owner===owner?stored.book:read(owner);
  // Để trang mở qua tối hay qua đêm thì lúc quay lại vẫn đúng ngày và đúng trời.
  useEffect(()=>{const wake=()=>{if(!document.hidden)setNow(new Date());},timer=window.setInterval(wake,300000);document.addEventListener('visibilitychange',wake);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',wake);};},[]);
- const today=clothingDayKey(now) as string,tomorrow=dayAfter(today),evening=isClothingEvening(now),target=shown||(evening?'tomorrow':'today'),day=target==='today'?today:tomorrow,slot=Math.floor(now.getTime()/3600000);
+ const today=clothingDayKey(now) as string,tomorrow=dayAfter(today),evening=isClothingEvening(now),start=evening?tomorrow:today,day=shown>=today&&shown<=dayAfter(today,6)?shown:start,target:'today'|'tomorrow'|'later'=day===today?'today':day===tomorrow?'tomorrow':'later',slot=Math.floor(now.getTime()/3600000);
  useEffect(()=>{const controller=new AbortController();loadWidgetWeather(cityId,{signal:controller.signal}).then(value=>{if(!controller.signal.aborted)setReading(value);}).catch(()=>{/* chưa có dự báo: câu đầu trang quay về cách tự chọn */});return()=>controller.abort();},[cityId,today,slot]);
  const update=useCallback((change:(book:ClothingDayBook)=>ClothingDayBook)=>{const next=change(read(owner));setStored({owner,book:next});try{localStorage.setItem(clothingDayKeyFor(owner),JSON.stringify(next));}catch{/* máy không cho ghi: lựa chọn vẫn đúng tới khi rời trang */}},[owner]);
  const own=reading?.cityId===cityId?reading:null,skyOn=(date:string)=>daySky(own,date,now) as ClothingSky|null,sky=skyOn(day);
- return {now,skyOn,today,tomorrow,evening,target,day,show:setShown,sky,cityId,chooseCity,book,update};
+ return {now,skyOn,today,tomorrow,evening,target,day,names:dayNames(day,today),show:setShown,sky,cityId,chooseCity,book,update};
 }
 export type ClothingDay=ReturnType<typeof useClothingDay>;

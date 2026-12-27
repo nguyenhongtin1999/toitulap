@@ -1,18 +1,21 @@
 'use client';
-import {Check,CircleAlert,CloudRain,CloudSun,History,Palette,Sun,WashingMachine,Wind,type LucideIcon} from 'lucide-react';
+import {Check,CircleAlert,CloudRain,CloudSun,History,Palette,Sun,WashingMachine,Wind,X,type LucideIcon} from 'lucide-react';
 import type {ClothingOccasion,ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingReason} from '../lib/clothing-types';
 import {garmentCall} from '../lib/clothing-day.mjs';
 import {isAoDai} from '../lib/clothing-kinds.mjs';
-import {OCCASION_ICONS} from './clothing-pick';
+import type {ClothingEvent} from '../lib/clothing-events.mjs';
+import {whenIcon} from './clothing-pick';
 import type {ClothingWardrobe} from './clothing-now';
 
 // Thẻ trắng ở góc dưới bộ lớn: mỗi lúc chỉ nói một chuyện, đúng chuyện đáng nói nhất lúc đó.
-const LOOKS:Record<ClothingReason['icon'],[LucideIcon|null,string]>={rain:[CloudRain,'sky'],hot:[Sun,'sun'],warm:[CloudSun,'sun'],cold:[Wind,'sky'],occasion:[null,'peach'],again:[History,'lime'],colour:[Palette,'pink'],warn:[CircleAlert,'rose']};
+const LOOKS:Record<ClothingReason['icon'],[LucideIcon|null,string]>={rain:[CloudRain,'sky'],hot:[Sun,'sun'],warm:[CloudSun,'sun'],cold:[Wind,'sky'],occasion:[null,'peach'],again:[History,'lime'],colour:[Palette,'pink'],warn:[CircleAlert,'rose'],do:[Check,'mint'],avoid:[X,'pink']};
 
-/** Vì sao bộ này: tối đa ba lý do ngắn. */
-export function ClothingWhy({reasons,occasion,changed}:{reasons:ClothingReason[];occasion:ClothingOccasion;changed:boolean}){
- return <><h3>{changed?'Bộ này thế nào?':'Vì sao bộ này?'}</h3><ul>{reasons.map(({icon,text})=>{const [known,tone]=LOOKS[icon],Icon=known||OCCASION_ICONS[occasion];return <li key={text}><i data-tone={tone} aria-hidden="true"><Icon size={18} strokeWidth={2.1}/></i><span>{text}</span></li>;})}</ul></>;
+// Từ ghép đi liền nhau khi xuống dòng, để thẻ hẹp vẫn dễ đọc.
+const PAIRS=/quần short|áo thun|quần jean|áo ba lỗ|đồ jean|đồ ngắn|hở vai|bó sát|màu tươi|màu chói|màu sắc|màu nhã|phụ kiện|quá cao|họa tiết|mùng 1|sặc sỡ|cô dâu|đen, trắng|ngồi mâm|một tay|cả bộ|không khí|phỏng vấn|tiệc cưới|ngày vui|mưa dễ lấm|trời mưa/gi,tight=(text:string)=>text.replace(PAIRS,words=>words.replaceAll(' ','\u00a0'));
+/** Vì sao bộ này: tối đa ba lý do ngắn. Dịp cần để ý hơn thì là điều nên và tránh của dịp đó. */
+export function ClothingWhy({reasons,occasion,event,changed}:{reasons:ClothingReason[];occasion:ClothingOccasion;event:ClothingEvent|null;changed:boolean}){
+ return <><h3>{event?event.head:changed?'Bộ này thế nào?':'Vì sao bộ này?'}</h3><ul>{reasons.map(({icon,text})=>{const [known,tone]=LOOKS[icon],Icon=known||whenIcon(occasion);return <li key={text}><i data-tone={tone} aria-hidden="true"><Icon size={18} strokeWidth={2.1}/></i><span>{tight(text)}</span></li>;})}</ul></>;
 }
 
 /** Món trong bộ đã chọn còn đang giặt: nói trước, kèm đúng một món thay được. */

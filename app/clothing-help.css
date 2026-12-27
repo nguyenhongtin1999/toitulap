@@ -1,0 +1,134 @@
+/* Mặc gì, những lúc cần nghĩ hộ: dịp cần để ý hơn, xếp cả tuần, thử trước khi mua, món bị quên, vali gọn, hỏi bạn bè.
+   Dùng chung mảng màu, cỡ chữ và nút bấm của clothing-now.css; ở đây chỉ có phần riêng của từng chỗ. */
+:is(.app-clothing,.clothing-sheet) {--cl-ash:#d9dee8}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) :is(.app-clothing,.clothing-sheet) {--cl-ash:#8d97a8}
+:is(.app-clothing,.clothing-sheet) [data-tone=ash] {--tone:var(--cl-ash)}
+.cl-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Dịp cần để ý hơn: nằm cuối hàng buổi, sau một vạch mảnh, và là phần thứ hai trong bảng chọn */
+.cl-chips-split {flex:none;align-self:center;width:2px;height:22px;margin-inline:3px;border-radius:1px;background:var(--cl-line)}
+.cl .cl-pick p {grid-column:1/-1;margin:3px 0 0;padding:8px 9px 3px;border-top:1px solid var(--cl-line);font-size:13.5px;font-weight:600;letter-spacing:-.016em;line-height:1.3;color:var(--cl-muted)}
+.cl .cl-pick p:first-child {margin-top:0;border-top:0}
+.cl-pick [role=option]>small {display:flex;align-items:center;gap:5px;font-size:14px;font-weight:560;letter-spacing:-.014em;opacity:.78}
+.cl .cl-say-called {display:flex;align-items:center;gap:7px;margin:0;padding:7px 0 5px;border-top:1px solid var(--cl-line);font-size:14px;font-weight:580;letter-spacing:-.016em;line-height:1.35}
+.cl-say-called>svg {flex:none}
+.cl-say-called>span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Nên và tránh */
+.cl-manner {margin:4px 16px 0;padding:18px 18px 16px;border-radius:30px;background:var(--tone);color:var(--cl-ink)}
+.cl-manner ul {display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.cl-manner li {display:flex;gap:12px;font-size:15.5px;font-weight:540;letter-spacing:-.018em;line-height:1.36}
+.cl-manner li>span {padding-top:4px}
+.cl-manner i {display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:#1b1812;color:#fff}
+.cl-manner i[data-do=no] {background:#ffffffc7;color:#1b1812}
+.cl-manner li:has([data-do=yes])+li:has([data-do=no]) {margin-top:4px}
+.cl .cl-manner>p {margin:14px 0 0;font-size:13.5px;letter-spacing:-.012em;line-height:1.42}
+.cl-manner a {display:inline-flex;align-items:center;gap:2px;color:inherit;font-weight:620;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+
+/* Xếp giúp cả tuần: dải ngay dưới bộ hôm nay, rồi mỗi ngày một dòng vuốt được */
+:is(.app-clothing,.clothing-sheet) [data-tone=veil] {--tone:var(--cl-veil)}
+.cl-week-plan {display:grid;gap:9px;padding:14px 16px 13px;background:var(--cl-card)}
+.cl-week-plan>div {display:flex;gap:8px}
+.cl .cl-week-plan .cl-round {background:var(--cl-soft)}
+.cl .cl-week-plan>p {display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:30px;margin:0;padding-inline:2px;font-size:14.5px;letter-spacing:-.014em;line-height:1.4;color:var(--cl-muted)}
+.cl-week-plan strong {font-weight:660;color:var(--cl-text)}
+.cl .cl-week-plan>p>button {display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-7px -4px -7px auto;padding:0 6px;font-size:14.5px;font-weight:660;letter-spacing:-.018em;color:var(--cl-text)}
+.cl .cl-week-plan>.cl-week-hint {flex-wrap:nowrap;align-items:flex-start;gap:8px;min-height:0;margin-top:-2px;padding:9px 13px 10px;border-radius:18px;background:var(--cl-soft);color:var(--cl-text)}
+.cl-week-hint>svg {flex:none;margin-top:2px}
+.cl-week-plan .cl-button.is-calm {background:var(--cl-soft);color:var(--cl-text)}
+.cl-week-plan .cl-button:disabled {background:var(--cl-soft);color:var(--cl-muted);opacity:1}
+.cl-day {position:relative;overflow:hidden}
+.cl-day[data-turns] .cl-day-outfit {touch-action:pan-y;transition:transform .2s cubic-bezier(.2,.8,.3,1),opacity .2s}
+.cl-day .cl-day-outfit[data-drag] {transition:none}
+.cl-day-outfit[data-came=right] {animation:cl-day-right .26s cubic-bezier(.2,.8,.3,1)}
+.cl-day-outfit[data-came=left] {animation:cl-day-left .26s cubic-bezier(.2,.8,.3,1)}
+@keyframes cl-day-right {from{opacity:0;transform:translateX(70px)}}
+@keyframes cl-day-left {from{opacity:0;transform:translateX(-70px)}}
+.cl .cl-day .cl-day-outfit {padding-right:6px}
+.cl-day-side {position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;flex:none;gap:4px;padding-right:12px}
+.cl-day-side>span {display:flex;align-items:center;gap:5px;padding-right:5px;font-size:14.5px;font-weight:600;letter-spacing:-.018em;font-variant-numeric:tabular-nums}
+.cl-day-side>em {padding:0 13px;border-radius:19px;background:var(--cl-veil);font-size:14.5px;font-style:normal;font-weight:620;letter-spacing:-.02em;line-height:38px;white-space:nowrap}
+.cl .cl-day-side .cl-blank {margin-block:-3px;color:inherit}
+.cl-day-side .cl-blank.is-small>span {gap:3px;height:38px;padding:0 8px 0 13px;border-radius:19px;font-size:14.5px;letter-spacing:-.022em}
+.cl-day[data-tone=plain] .cl-day-side .cl-blank>span,.cl-day[data-tone=plain] .cl-day-side>em {background:var(--cl-soft)}
+.cl .cl-day .cl-day-add {margin-right:10px}
+
+/* Một tuần của bạn */
+.cl-habits>header {display:grid;justify-items:start;gap:0;padding:8px 18px 4px 16px}
+.cl-habits>header h2 {margin-top:12px;font-family:Bricolage,Geist,sans-serif;font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.cl .cl-habits>header p {margin:8px 0 6px;font-size:15.5px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted);text-wrap:pretty}
+.cl .cl-habits-same {margin:10px 16px 0;padding-block:8px;text-align:left;white-space:normal}
+.cl-habits-uniform {position:relative;overflow:hidden;margin:8px 16px 0;padding:14px 0 14px 128px;border-radius:30px;background:var(--tone);color:var(--cl-ink)}
+.cl-habits-uniform>.cl-fit {position:absolute;left:10px;top:50%;width:112px;height:auto;margin:0;transform:translateY(-50%)}
+.cl-habits-uniform>div {display:grid;gap:8px;min-width:0}
+.cl-habits-uniform strong {font-size:14.5px;font-weight:640;letter-spacing:-.018em}
+.cl-habits-uniform .cl-tray {gap:7px;padding:5px 14px 0 0}
+.cl .cl-habits-uniform .cl-tray>button {flex-basis:66px}
+.cl-habits-uniform .cl-tray>button>span {height:72px;border-radius:20px;background:#ffffffb8}
+.cl-habits-uniform .cl-tray>button[aria-pressed=true]>span {background:#fff;box-shadow:inset 0 0 0 2.5px #1b1812}
+.cl-habits .cl-switches {margin-top:12px}
+@media (prefers-reduced-motion:reduce) {.cl-day-outfit[data-came] {animation:none}.cl-day[data-turns] .cl-day-outfit {transition:none}}
+.clothing-still .cl-day-outfit[data-came] {animation:none}
+
+/* Có nên mua món này */
+.cl-try-stage {overflow:hidden;padding-bottom:20px}
+.cl .cl-try-stage>h2 {padding:12px 20px 0;font-size:32px;line-height:1.08}
+.cl-try-item {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:6px;min-height:212px;padding:8px 14px 0 20px}
+.cl-try-item>div {display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.cl .cl-try-item .cl-blank {color:var(--cl-ink)}
+.cl-try-item .cl-blank>span {gap:7px;height:44px;padding:0 13px 0 17px;border-radius:22px;font-size:16.5px;font-weight:680;letter-spacing:-.026em}
+.cl .cl-try-item .cl-blank {min-height:50px}
+.cl .cl-try-snap {display:flex;align-items:center;gap:8px;min-height:46px;padding:0 6px 0 4px;font-size:15px;font-weight:640;letter-spacing:-.02em}
+.cl-try-item>.cl-garment {display:grid;place-items:center;height:212px;container-type:size;filter:drop-shadow(0 8px 12px var(--cl-shade))}
+.cl-try-item>.cl-garment>img {width:auto;height:auto;max-width:100%!important;max-height:100%}
+.cl-verdict {margin:18px 18px 2px}
+.cl-verdict h3 {font-size:24px;font-weight:740;letter-spacing:-.042em;line-height:1.18;text-wrap:balance}
+.cl-verdict b {font-weight:inherit;box-shadow:inset 0 -.36em #ffd43a}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cl-verdict b {box-shadow:inset 0 -.12em #cfa93a}
+.cl .cl-verdict p {margin:7px 0 0;font-size:15.5px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted);text-wrap:pretty}
+.cl-trio.is-still>div {display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:14px 7px 13px;border-radius:26px;background:var(--tone);color:var(--cl-ink);text-align:center}
+.cl-trio.is-still>div:only-child {padding-block:20px}
+.cl-try-rows {padding-top:9px}
+.cl-try-rows:empty {display:none}
+.cl-try-better {padding:15px 16px 13px;border-radius:28px;background:var(--cl-card)}
+.cl .cl-try-better strong {font-size:15.5px;font-weight:660;letter-spacing:-.024em}
+.cl-try-better>div {display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.cl .cl-try-better button {display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border-radius:22px;background:var(--cl-soft);font-size:15px;font-weight:640;letter-spacing:-.02em}
+.cl .cl-try-better small {display:inline;margin:0;font-size:14px;font-weight:480;color:var(--cl-muted)}
+.cl .cl-try .cl-button:disabled {opacity:1}
+.cl .cl-try .cl-button:disabled:not([data-done]) {opacity:.5}
+
+/* Vali gọn: chiếc vali mở phẳng, mỗi món nằm đúng ngăn */
+.cl-trip-say {padding:0 0 16px}
+.cl-trip-say .cl-look-top {align-items:center;gap:12px}
+.cl .cl-trip-say h2 {font-family:Bricolage,Geist,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.cl .cl-trip-say>p {margin:12px 0 0;padding:0 18px;font-size:19px;font-weight:660;letter-spacing:-.036em;line-height:44px}
+.cl-case {position:relative;margin:22px 16px 0;padding:14px;border-radius:34px;background:var(--cl-peach)}
+.cl-case>i {position:absolute;left:50%;top:-15px;width:104px;height:30px;margin-left:-52px;border:7px solid var(--cl-peach);border-bottom:0;border-radius:18px 18px 0 0}
+.cl-case>div {position:relative;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));align-items:center;gap:4px;padding:8px 8px;background:#fff7ea}
+.cl-case>div:first-of-type {border-radius:22px 22px 0 0}
+.cl-case>div:last-of-type {border-radius:0 0 22px 22px}
+.cl-case>div+div {margin-top:7px}
+.cl-case>div[data-count="1"] {--n:1}
+.cl-case>div[data-count="2"] {--n:2}
+.cl-case>div[data-count="4"] {--n:4}
+.cl-case>div[data-count="5"] {--n:5}
+.cl .cl-case button {display:block;height:122px;min-width:0;border-radius:18px}
+.cl-case>div:nth-of-type(2) button {height:158px}
+.cl-case>div:last-of-type button[data-slot=shoes] {height:88px}
+.cl .cl-case button:active {background:#ffd43a66}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cl-case>div {background:#dfd3c1}
+.cl .cl-trip-said {min-height:22px;margin:11px 20px 0;font-size:14.5px;letter-spacing:-.014em;line-height:1.42;color:var(--cl-muted);text-align:center;text-wrap:balance}
+
+/* Hỏi bạn bè */
+.cl-friends>header {display:flex;align-items:center;gap:12px;padding:8px 16px 0}
+.cl-friends>header h2 {font-family:Bricolage,Geist,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.cl-friends-card {display:grid;place-items:center;width:min(100% - 32px,440px);margin:14px auto 0;border-radius:30px;background:var(--cl-card);overflow:hidden}
+.cl-friends-card>img {display:block;width:100%;height:auto;max-width:none!important;-webkit-touch-callout:default}
+.cl .cl-friends-card>p {margin:0;font-size:15.5px;color:var(--cl-muted)}
+.cl-friends-swap {display:flex;justify-content:center;gap:10px;padding:12px 16px 0}
+.cl .cl-friends a[aria-disabled] {opacity:.5}
+.cl .cl-friends .cl-trip-said:empty {display:none}
+.cl .cl-shelf.is-idle>button {flex-basis:128px}
+.cl-shelf small {font-size:13.5px;letter-spacing:-.012em;line-height:1.25}
+:is(.cl-trio,.cl-shelf) small {text-wrap:balance}

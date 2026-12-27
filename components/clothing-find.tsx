@@ -1,12 +1,17 @@
 'use client';
 import {useState,type ReactNode} from 'react';
-import {ArrowRight,BookOpen,Bookmark,Briefcase,ChevronRight,ClipboardCheck,CloudRain,Coffee,Heart,Home,Layers,MapPin,Palette,PartyPopper,Search,Shirt,WashingMachine,X,type LucideIcon} from 'lucide-react';
+import {ArrowRight,BookOpen,Bookmark,Briefcase,ChevronRight,ClipboardCheck,CloudRain,Coffee,Heart,Home,Layers,Luggage,MapPin,Palette,PartyPopper,Search,Shirt,ShoppingBag,WandSparkles,WashingMachine,X,type LucideIcon} from 'lucide-react';
+import {CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
 import {searchClothing} from '../lib/clothing-os.mjs';
 import type {ClothingGuide,ClothingLook,ClothingPiece,ClothingView} from '../content/clothing-catalog';
 import {GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
 import type {ClothingWardrobe} from './clothing-now';
+import {EVENT_ICONS} from './clothing-pick';
 
 type App={id:Exclude<ClothingView,'home'>;title:string;note:string;Icon:LucideIcon;tone:string};
+/** Những chỗ mở được từ ô tìm mà không phải một trang riêng: năm dịp cần để ý và ba việc nghĩ hộ. */
+export type ClothingPlaceId=App['id']|`dip-${string}`|'tuan'|'mua'|'vali';
+const PLACES:{id:ClothingPlaceId;title:string;note:string;words:string;Icon:LucideIcon;tone:string}[]=[...CLOTHING_EVENTS.map(({id,title,tone})=>({id:`dip-${id}` as const,title,note:'Nên mặc gì, tránh gì',words:'dịp mặc gì',Icon:EVENT_ICONS[id],tone})),{id:'tuan',title:'Xếp giúp cả tuần',note:'Bảy ngày tới, một chạm',words:'lịch mặc đồng phục tuần này',Icon:WandSparkles,tone:'sun'},{id:'mua',title:'Có nên mua món này?',note:'Ghép thử với tủ đang có',words:'mua sắm định mua trùng món',Icon:ShoppingBag,tone:'lilac'},{id:'vali',title:'Vali gọn',note:'Ít món, ngày nào cũng có bộ',words:'du lịch hành lý chuyến đi soạn đồ',Icon:Luggage,tone:'peach'}];
 type Kind='all'|'piece'|'look'|'guide'|'app';
 type Row={kind:Exclude<Kind,'all'>;id:string;title:string;note:string};
 
@@ -21,15 +26,16 @@ const STEP=8;
 export const CLOTHING_PAGES:Record<ClothingView,{title:string;Icon:LucideIcon;tone:string}>={home:{title:'Trang chính',Icon:Home,tone:'sun'},occasion:{title:'Đi đâu',Icon:MapPin,tone:'peach'},looks:{title:'Lookbook',Icon:Heart,tone:'pink'},mix:{title:'Phối đồ',Icon:Shirt,tone:'lime'},palette:{title:'Tông màu',Icon:Palette,tone:'sky'},capsule:{title:'Tủ đồ',Icon:Layers,tone:'mint'},care:{title:'Chăm đồ',Icon:WashingMachine,tone:'mint'},prepare:{title:'Chuẩn bị',Icon:ClipboardCheck,tone:'sun'},guides:{title:'Cẩm nang',Icon:BookOpen,tone:'lilac'},saved:{title:'Đã lưu',Icon:Bookmark,tone:'rose'}};
 
 /** Tìm trong Mặc gì: đồ của mình đứng trước, rồi tới bộ mẫu, bài đọc và các trang. */
-export function ClothingFind({query,onQuery,pieces,wardrobe,looks,guides,apps,catalog,onPiece,onLook,onGuide,onApp}:{query:string;onQuery:(q:string)=>void;pieces:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];guides:ClothingGuide[];apps:App[];catalog:ClothingPiece[];onPiece:(piece:ClothingPiece)=>void;onLook:(l:ClothingLook)=>void;onGuide:(g:ClothingGuide)=>void;onApp:(id:App['id'])=>void}){
+export function ClothingFind({query,onQuery,pieces,wardrobe,looks,guides,apps,catalog,onPiece,onLook,onGuide,onApp}:{query:string;onQuery:(q:string)=>void;pieces:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];guides:ClothingGuide[];apps:App[];catalog:ClothingPiece[];onPiece:(piece:ClothingPiece)=>void;onLook:(l:ClothingLook)=>void;onGuide:(g:ClothingGuide)=>void;onApp:(id:ClothingPlaceId)=>void}){
  const q=query.trim(),[work,setWork]=useState<{q:string;kind:Kind;limit:number}>({q:'',kind:'all',limit:STEP}),{kind,limit}=work.q===q?work:{kind:'all' as Kind,limit:STEP};
- const all=q?searchClothing(q,looks,guides,apps,pieces,catalog) as Row[]:[],count=(k:Kind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
+ const all=q?searchClothing(q,looks,guides,[...PLACES,...apps],pieces,catalog) as Row[]:[],count=(k:Kind)=>k==='all'?all.length:all.filter(r=>r.kind===k).length;
  const active=kind!=='all'&&count(kind)===0?'all':kind,rows=active==='all'?all:all.filter(r=>r.kind===active),shown=rows.slice(0,limit),mine=pieces.filter(piece=>wardrobe[piece.id]||piece.id.startsWith('own-'));
  const state=(piece:ClothingPiece)=>wardrobe[piece.id]==='ready'?'Trong tủ, sẵn sàng':wardrobe[piece.id]==='laundry'?'Trong tủ, đang giặt':piece.id.startsWith('own-')?'Trong tủ, chưa ghi tình trạng':'Món mẫu';
  const line=(r:Row,index:number):{open:()=>void;art:ReactNode;note:string;doll?:boolean}|null=>{
   if(r.kind==='piece'){const piece=pieces.find(x=>x.id===r.id);return piece?{open:()=>onPiece(piece),art:<GarmentTile piece={piece}/>,note:state(piece)}:null;}
   if(r.kind==='look'){const look=looks.find(x=>x.id===r.id);return look?{open:()=>onLook(look),art:<OutfitFit selection={look.selection} catalog={catalog} bag={false}/>,note:'Outfit, kiểu '+look.style.toLowerCase(),doll:true}:null;}
   if(r.kind==='guide'){const guide=guides.find(x=>x.id===r.id);return guide?{open:()=>onGuide(guide),art:<BookOpen size={22} strokeWidth={1.9}/>,note:guide.note}:null;}
+  const place=PLACES.find(x=>x.id===r.id);if(place)return {open:()=>onApp(place.id),art:<place.Icon size={22} strokeWidth={2}/>,note:place.note};
   const page=CLOTHING_PAGES[r.id as App['id']],app=apps.find(x=>x.id===r.id);return app?{open:()=>onApp(app.id),art:<page.Icon size={22} strokeWidth={2}/>,note:app.note}:null;};
  const chips=(list:typeof CLOTHING_FIND_SUGGEST)=><div className="cl-chips is-wrap" role="group" aria-label="Gợi ý tìm nhanh">{list.map(({label,q:word,Icon})=><button type="button" key={label} onClick={()=>onQuery(word)}><Icon size={17} strokeWidth={2.1} aria-hidden="true"/>{label}</button>)}</div>;
  return <div className="cl-seek">
@@ -39,7 +45,7 @@ export function ClothingFind({query,onQuery,pieces,wardrobe,looks,guides,apps,ca
     :<><h3>Outfit để bắt đầu</h3><div className="cl-seek-rail is-looks">{looks.map((look,index)=><button type="button" key={look.id} aria-label={'Xem outfit '+look.title} onClick={()=>onLook(look)}><span className="cl-tile" data-tone={TONES[index%6]}><OutfitFit selection={look.selection} catalog={catalog} bag={false}/></span><strong>{outfitTitle(look.title)}</strong></button>)}</div></>}
   </>:<section aria-label="Kết quả tìm trong Mặc gì"><h3 aria-live="polite">{all.length?all.length+' kết quả':'Chưa thấy “'+q+'”'}</h3>
    {all.length>0&&count('all')!==count(rows[0]?.kind||'all')&&<div className="cl-chips is-wrap" role="group" aria-label="Lọc kết quả">{KINDS.filter(k=>k.id==='all'||count(k.id)>0).map(k=><button type="button" key={k.id} aria-pressed={active===k.id} onClick={()=>setWork({q,kind:k.id,limit:STEP})}>{k.label}</button>)}</div>}
-   {shown.length>0?<div className="cl-rows">{shown.map((r,index)=>{const item=line(r,index);return item&&<button type="button" key={r.kind+'-'+r.id} onClick={item.open}><span className={'cl-tile'+(item.doll?' is-doll':'')} data-tone={r.kind==='app'?CLOTHING_PAGES[r.id as App['id']].tone:r.kind==='guide'?'lilac':TONES[index%6]}>{item.art}</span><span><strong>{r.title}</strong><small>{item.note}</small></span><ChevronRight size={20} strokeWidth={2.1} aria-hidden="true"/></button>;})}</div>:<><p>Thử từ ngắn hơn, hoặc chọn một gợi ý.</p>{chips(CLOTHING_FIND_SUGGEST.slice(0,4))}</>}
+   {shown.length>0?<div className="cl-rows">{shown.map((r,index)=>{const item=line(r,index);return item&&<button type="button" key={r.kind+'-'+r.id} onClick={item.open}><span className={'cl-tile'+(item.doll?' is-doll':'')} data-tone={r.kind==='app'?PLACES.find(x=>x.id===r.id)?.tone||CLOTHING_PAGES[r.id as App['id']].tone:r.kind==='guide'?'lilac':TONES[index%6]}>{item.art}</span><span><strong>{r.title}</strong><small>{item.note}</small></span><ChevronRight size={20} strokeWidth={2.1} aria-hidden="true"/></button>;})}</div>:<><p>Thử từ ngắn hơn, hoặc chọn một gợi ý.</p>{chips(CLOTHING_FIND_SUGGEST.slice(0,4))}</>}
    {rows.length>shown.length&&<button type="button" className="cl-button is-soft" onClick={()=>setWork({q,kind,limit:limit+STEP})}>Xem thêm {Math.min(STEP,rows.length-shown.length)} kết quả<ArrowRight size={18} strokeWidth={2.2}/></button>}
   </section>}
  </div>;

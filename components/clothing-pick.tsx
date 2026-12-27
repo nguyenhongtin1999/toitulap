@@ -1,21 +1,28 @@
 'use client';
-import {useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode} from 'react';
+import {Fragment,useEffect,useLayoutEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {AirVent,Briefcase,Check,ChevronDown,CircleHelp,CloudRain,CloudSun,Coffee,GraduationCap,PartyPopper,Sun,TrainFront,TreePalm,Wind,type LucideIcon} from 'lucide-react';
+import {AirVent,Briefcase,Check,ChevronDown,CircleHelp,Cloud,CloudRain,CloudSun,Coffee,FileUser,Flower2,Gem,GraduationCap,House,PartyPopper,Ribbon,Sun,TrainFront,TreePalm,Wind,type LucideIcon} from 'lucide-react';
 import {CLOTHING_OCCASIONS,type ClothingLook,type ClothingOccasion,type ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingWeather} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
+import {CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
 import {WEATHER_CITIES} from '../lib/widget-weather.mjs';
 import {GarmentPhoto} from './clothing-fit';
 import {useSystemBack} from './use-system-back';
 
-export type ClothingChoice={id:string;title:string;mark?:ReactNode;/** Nhóm chứa lựa chọn này, khi bảng có hàng nhóm ở trên. */group?:string};
+export type ClothingChoice={id:string;title:string;mark?:ReactNode;/** Nhóm chứa lựa chọn này, khi bảng có hàng nhóm ở trên. */group?:string;/** Tên phần, viết một dòng nhỏ trước lựa chọn đầu tiên của phần đó. */section?:string;/** Chữ nhỏ bên phải, ví dụ trời của ngày đó. */note?:ReactNode};
 export type ClothingChoiceGroup={id:string;title:string};
 export const OCCASION_ICONS:Record<ClothingOccasion,LucideIcon>={'Đi học':GraduationCap,'Đi làm':Briefcase,'Đi chơi':TreePalm,'Hẹn gặp':Coffee,'Dự tiệc':PartyPopper,'Di chuyển':TrainFront};
+export const EVENT_ICONS:Record<string,LucideIcon>={'phong-van':FileUser,'dam-cuoi':Gem,'le-chua':Flower2,'vieng-tang':Ribbon,'tet':House};
+export const whenIcon=(occasion:ClothingOccasion,event?:string)=>event&&EVENT_ICONS[event]||OCCASION_ICONS[occasion];
+/** Biểu tượng trời của một ngày trong bảng chọn ngày và trong lịch bảy ngày. */
+export const skyIcon=(sky:{t:number;rain:boolean;text:string}):LucideIcon=>sky.rain?CloudRain:/nắng/.test(sky.text)?Sun:/râm|mát/.test(sky.text)?CloudSun:sky.t<22?Cloud:Sun;
 const WEATHER:Record<ClothingWeather,[string,LucideIcon]>={'Chưa chọn':['Chưa rõ',CircleHelp],'Nóng':['Trời nóng',Sun],'Có thể mưa':['Có thể mưa',CloudRain],'Phòng máy lạnh':['Máy lạnh',AirVent],'Se lạnh':['Se lạnh',Wind]};
 const mark=(Icon:LucideIcon)=><Icon size={19} strokeWidth={2.1}/>;
 
 export const occasionChoices=(all=''):ClothingChoice[]=>[...(all?[{id:'Tất cả',title:all}]:[]),...CLOTHING_OCCASIONS.map(({id})=>({id,title:id,mark:mark(OCCASION_ICONS[id])}))];
+/** Buổi thường ngày, rồi tới những dịp cần để ý hơn; chọn dịp nào thì cả trang ghép theo dịp đó. */
+export const whenChoices=():ClothingChoice[]=>[...occasionChoices(),...CLOTHING_EVENTS.map(({id,title})=>({id,title,section:'Dịp cần để ý hơn',mark:mark(EVENT_ICONS[id])}))];
 /** Có dự báo thì mục đầu là “Theo dự báo”; chưa có thì mục đầu là “Chưa rõ”. */
 export const weatherChoices=(forecast=false):ClothingChoice[]=>[...(forecast?[{id:'auto',title:'Theo dự báo',mark:mark(CloudSun)}]:[]),...(['Chưa chọn','Nóng','Có thể mưa','Phòng máy lạnh','Se lạnh'] as ClothingWeather[]).slice(forecast?1:0).map(id=>({id,title:WEATHER[id][0],mark:mark(WEATHER[id][1])}))];
 export const cityChoices:ClothingChoice[]=Object.entries(WEATHER_CITIES).map(([id,{name}])=>({id,title:name}));
@@ -55,7 +62,7 @@ function PickPanel({label,value,choices:all,groups,tone,columns,from,host,byKeys
   event.preventDefault();const items=[...event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')],here=items.indexOf(document.activeElement as HTMLElement),at=here<0?choices.findIndex(choice=>choice.id===value)-(step||0):here;items[edge>=0?edge:(at+step+items.length)%items.length]?.focus();
  };
  return <div className="cl-pick-layer"><button type="button" className="cl-pick-veil" tabIndex={-1} aria-label="Đóng bảng chọn" onClick={onClose}/>{!beside&&<span ref={cover} className="cl-pick-cover" aria-hidden="true"/>}
-  <div ref={panel} className="cl-pick" role="dialog" aria-modal="true" tabIndex={-1} aria-label={label} data-tone={tone} onKeyDown={keys}><svg className="cl-pick-tip" viewBox="0 0 34 13" width="34" height="13" aria-hidden="true"><path d="M0 12C3.6 12 5.6 11.2 7.4 9.3L14.6 1.4C15.9 0 18.1 0 19.4 1.4L26.6 9.3C28.4 11.2 30.4 12 34 12V13H0Z"/><path d="M0 11.75C3.6 11.75 5.6 10.95 7.4 9.05L14.6 1.15C15.9 -.25 18.1 -.25 19.4 1.15L26.6 9.05C28.4 10.95 30.4 11.75 34 11.75"/></svg>{groups&&<nav aria-label="Nhóm đồ">{groups.map(item=><button type="button" key={item.id} aria-pressed={item.id===group} onClick={()=>setGroup(item.id)}>{item.title}</button>)}</nav>}<div role="listbox" aria-label={label} data-pair={groups?true:undefined} data-grid={marked&&!groups?choices.length%3:undefined}>{choices.map(choice=><button type="button" role="option" key={choice.id} aria-selected={choice.id===value} tabIndex={choice.id===value?0:-1} onClick={()=>onPick(choice.id)}>{choice.mark?<i aria-hidden="true">{choice.mark}</i>:null}<span>{choice.title}</span>{!marked&&choice.id===value&&<Check size={18} strokeWidth={2.7} aria-hidden="true"/>}</button>)}</div></div></div>;
+  <div ref={panel} className="cl-pick" role="dialog" aria-modal="true" tabIndex={-1} aria-label={label} data-tone={tone} onKeyDown={keys}><svg className="cl-pick-tip" viewBox="0 0 34 13" width="34" height="13" aria-hidden="true"><path d="M0 12C3.6 12 5.6 11.2 7.4 9.3L14.6 1.4C15.9 0 18.1 0 19.4 1.4L26.6 9.3C28.4 11.2 30.4 12 34 12V13H0Z"/><path d="M0 11.75C3.6 11.75 5.6 10.95 7.4 9.05L14.6 1.15C15.9 -.25 18.1 -.25 19.4 1.15L26.6 9.05C28.4 10.95 30.4 11.75 34 11.75"/></svg>{groups&&<nav aria-label="Nhóm đồ">{groups.map(item=><button type="button" key={item.id} aria-pressed={item.id===group} onClick={()=>setGroup(item.id)}>{item.title}</button>)}</nav>}<div role="listbox" aria-label={label} data-pair={groups?true:undefined} data-grid={marked&&!groups?choices.length%3:undefined}>{choices.map((choice,index)=><Fragment key={choice.id}>{choice.section&&choice.section!==choices[index-1]?.section&&<p role="presentation">{choice.section}</p>}<button type="button" role="option" aria-selected={choice.id===value} tabIndex={choice.id===value?0:-1} onClick={()=>onPick(choice.id)}>{choice.mark?<i aria-hidden="true">{choice.mark}</i>:null}<span>{choice.title}</span>{choice.note&&<small>{choice.note}</small>}{!marked&&!choice.note&&choice.id===value&&<Check size={18} strokeWidth={2.7} aria-hidden="true"/>}</button></Fragment>)}</div></div></div>;
 }
 
 /** Ô chọn của trang Mặc gì: một viên màu, chạm vào thì mở bảng chọn nhỏ ngay bên dưới, chọn xong bảng tự đóng. */
