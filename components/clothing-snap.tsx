@@ -51,7 +51,7 @@ export function ClothingSnap({who,group,cloud,left,host,edit=null,fixed=false,on
  useEffect(()=>{const mine=urls.current;let live=true;void cutter().then(({canCut,warmCutter})=>{if(live&&canCut())void warmCutter();});return()=>{live=false;run.current=-1;for(const url of mine)URL.revokeObjectURL(url);void cutter().then(({closeCutter})=>closeCutter());};},[]);
  const job=(file:File)=>{const known=jobs.current.get(file);if(known)return known;const next=make(file).then(item=>{if(item){keepUrl(item.before);keepUrl(item.after);}return item;});jobs.current.set(file,next);return next;};
  const fill=(item:Made)=>{
-  const ranked=rankKinds(item.shot.guess,{labels:item.shot.labels,who,group,colour:item.shot.colour?.name,ratio:item.ratio}) as Kind[],first=ranked.find(option=>choices.some(choice=>choice.id===option.id))||ranked[0];
+  const ranked=rankKinds(item.shot.guess,{labels:item.shot.labels,who,group,colour:item.shot.colour?.name,ratio:item.ratio,twoPart:item.shot.twoPart}) as Kind[],first=ranked.find(option=>choices.some(choice=>choice.id===option.id))||ranked[0];
   // Món đã có tên và loại thì giữ như người dùng đã ghi; món cũ chưa ghi loại thì đoán trong đúng nhóm của nó.
   if(!edit||!garmentKind(kindId)){setKindId(first.id);if(!touched)setWhen(first.for);}const seen=clothColour(item.shot.colour,edit&&garmentKind(kindId)?kindId:first.id);if(seen)setColour(seen);setMade(item);setDays(false);
  };

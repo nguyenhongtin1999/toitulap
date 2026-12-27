@@ -49,6 +49,7 @@
 .cl-cut,.cl-own,.cl-tint {display:block;width:100%;height:auto;max-width:none!important;user-select:none;-webkit-user-drag:none}
 .cl-tint {position:relative;isolation:isolate;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .cl-tint>img {display:block;width:100%;height:100%;max-width:none!important;mix-blend-mode:multiply}
+.cl-tint>.cl-tint-over {position:absolute;inset:0;mix-blend-mode:normal}
 .cl-own {object-fit:cover;border-radius:12%;background:#fff;box-shadow:0 0 0 3px #fff}
 .cl-fit {display:block;position:relative;isolation:isolate;flex:none;width:auto;height:100%;margin:0 auto}
 :is(.cl-trio,.cl-shelf,.cl-answers,.cl-cards,.cl-picker,.cl-versus,.cl-deck-sum) .cl-fit {width:min(100%,calc(var(--tall)*var(--fit-ratio)));height:auto}
@@ -514,7 +515,7 @@
 .cl-hang-rail>button[data-on]>span {transform:none}
 .cl-hang[data-slot=bottom] .cl-hang-rail>button>span {width:134px;margin-left:-67px;transform:scale(.8)}
 .cl-hang[data-slot=bottom] .cl-hang-rail>button[data-kind=skirt]>span,.cl-hang[data-slot=bottom] .cl-hang-rail>button[data-piece-id^=skirt]>span {width:214px;margin-left:-107px;transform:scale(.68)}
-.cl-hang .cl-hang-rail>button[data-kind=dress]>span {width:172px;margin-left:-86px;transform:scale(.72)}
+.cl-hang .cl-hang-rail>button[data-kind=dress]>span {--wide:min(172px,270px/var(--tall,1.57));width:var(--wide);margin-left:calc(var(--wide)/-2);transform:scale(.72)}
 .cl-hang .cl-hang-rail>button[data-photo]>span {width:196px;margin-left:-98px;transform:scale(.62)}
 .cl-hang[data-kind=stand] .cl-hang-rail>button>span {top:auto;bottom:22px;width:176px;margin-left:-88px;transform-origin:50% 100%;transform:scale(.58)}
 .cl-hang[data-slot=bag] .cl-hang-rail>button>span {width:196px;margin-left:-98px}

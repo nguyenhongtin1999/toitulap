@@ -1,12 +1,12 @@
 // Từ một tấm ảnh chụp tới món đồ đã tách nền. Việc nặng chạy ở một luồng riêng (public/cutout) nên trang vẫn mượt; ảnh không rời khỏi máy.
-import {hangerHook,mainColour,overGone,straighten,turnCells} from './clothing-snap.mjs';
+import {hangerHook,mainColour,overGone,straighten,turnCells,twoPart} from './clothing-snap.mjs';
 import {turnNeeded} from './clothing-kinds.mjs';
 
 const CUTTER='/cutout/cutter-1.js',LONG=1280,KEEP=900,REST=45000;
 export type CutColour={name:string;hex:string;share:number};
 /** Ảnh gốc đã thu gọn, nằm trong bộ nhớ của trang cho tới khi cất xong món. */
 export type ShotPhoto={canvas:HTMLCanvasElement;width:number;height:number};
-export type CutShot={photo:ShotPhoto;cut:HTMLCanvasElement;logits:ArrayBuffer;box:number[];guess:number[];labels:string[];colour:CutColour|null;/** Số độ xoay nhẹ cho món đứng thẳng. */tilt:number;/** Phần cạnh ảnh mà món chạm vào: lớn là chụp thiếu một góc món. */edge:number;/** Các ô máy đã tự bỏ (cái móc áo), giữ lại để những lần sửa tay sau vẫn bỏ. */gone?:Uint8Array};
+export type CutShot={photo:ShotPhoto;cut:HTMLCanvasElement;logits:ArrayBuffer;box:number[];guess:number[];labels:string[];colour:CutColour|null;/** Số độ xoay nhẹ cho món đứng thẳng. */tilt:number;/** Dưới gấu còn một phần khác màu, như quần đi kèm áo dài. */twoPart:boolean;/** Phần cạnh ảnh mà món chạm vào: lớn là chụp thiếu một góc món. */edge:number;/** Các ô máy đã tự bỏ (cái móc áo), giữ lại để những lần sửa tay sau vẫn bỏ. */gone?:Uint8Array};
 type Reply={pixels:ArrayBuffer;logits:ArrayBuffer;box:number[]|null;guess:number[];labels:string[]};
 
 let worker:Worker|null=null,counter=0,rest=0;
@@ -62,8 +62,8 @@ function read(photo:ShotPhoto,reply:Reply,known?:Pick<CutShot,'tilt'|'guess'|'la
  // Món chạm mép ảnh nhiều nghĩa là chụp thiếu một góc.
  const data=image.data,touch=(count:number,at:(i:number)=>number)=>{let n=0;for(let i=0;i<count;i++)if(data[at(i)*4+3]>127)n++;return n/count;};
  const edge=Math.max(touch(width,i=>i),touch(width,i=>(height-1)*width+i),touch(height,i=>i*width),touch(height,i=>i*width+width-1));
- const colour=mainColour(small(cut,reply.box,110).data) as CutColour|null;
- return {photo,cut,logits:reply.logits,box:reply.box,colour,edge,...(known||{guess:reply.guess,labels:reply.labels,tilt:0})};
+ const view=small(cut,reply.box,110),colour=mainColour(view.data) as CutColour|null;
+ return {photo,cut,logits:reply.logits,box:reply.box,colour,twoPart:twoPart(view.data,view.width,view.height),edge,...(known||{guess:reply.guess,labels:reply.labels,tilt:0})};
 }
 /** Nhóm lớn mà bộ đoán nghiêng về nhất; giày, mũ và túi là đồ không treo. */
 const topOf=(shot:CutShot)=>{const best=shot.labels.reduce((most,label,index)=>shot.guess[index]>shot.guess[most]?index:most,0);return ['shoes','hat','bag'].includes(shot.labels[best])?'flat':shot.labels[best];};

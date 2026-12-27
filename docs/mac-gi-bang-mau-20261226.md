@@ -82,6 +82,8 @@ Không làm: chấm điểm gu, chuỗi ngày, mời mua hàng, gửi ảnh ngư
 
 **Cẩm nang có hình** (`content/clothing-howto.ts`, `components/clothing-howto.tsx`, `app/clothing-howto.css`). 11 bài, mỗi bước một hình rộng 340 điểm ở `public/clothing-assets/cam-nang/`, nền trong suốt đặt trên màu phẳng của bài. Các bài này cũng nằm trong `CLOTHING_GUIDES` nên tìm được và sửa được trong Quản trị nội dung; bài đã sửa ở đó thì hiện bản đã sửa. Sửa chữ xong phải chạy `node scripts/generate-editorial-directory.mjs` rồi `node scripts/generate-guide-cms-seeds.mjs`.
 
+**Áo dài** (`ao-dai-red` bên nữ, `ao-dai-navy` bên nam). Ảnh do chủ app tạo và gửi ngày 27/12/2026. Mỗi bên một món, thuộc loại `dress` vì đã kèm quần, nên phần quần để trống. Hàm `isAoDai` trong `lib/clothing-kinds.mjs` nhận ra cả món mẫu lẫn món người dùng tự ghi hay tự chụp. Đổi màu thì chỉ thân áo đổi: `shape-ao-dai…webp` là phôi thân áo, `shape-ao-dai…-quan.webp` là chiếc quần trắng đặt lên trên bằng lớp `.cl-tint-over`. Trang gợi ý áo dài cho “Dự tiệc”, ít khi cho “Đi làm”, không khoác thêm và không đi cùng giày thể thao hay dép; ngày mưa thì hạ xuống. Bấm “Phối với món này” thì `matchAoDai` chọn sẵn giày và túi, trừ phần người dùng đang giữ.
+
 ## Dữ liệu
 
 Ba khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở tầng ngoài:

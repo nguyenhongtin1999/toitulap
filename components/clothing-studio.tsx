@@ -4,6 +4,7 @@ import {Bookmark,CalendarPlus,Check,ChevronDown,GalleryVertical,LockKeyhole,Scal
 import {CLOTHING_OCCASIONS,CLOTHING_SLOTS,type ClothingOccasion,type ClothingPiece,type ClothingSelection,type ClothingSlot,type ClothingWearer} from '../content/clothing-catalog';
 import type {ClothingLayout,ClothingPlace} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
+import {isAoDai} from '../lib/clothing-kinds.mjs';
 import {CLOTHING_TONES,clampPlace,clothingPlace,garmentCut,swapClothingPiece} from '../lib/clothing-fit.mjs';
 import {wearerSlot} from '../lib/clothing-wearer.mjs';
 import {GarmentPhoto,GarmentTile,OutfitFit} from './clothing-fit';
@@ -20,7 +21,8 @@ export const emptyClothingLayout=():ClothingLayout=>({tone:'grass',items:{}});
 const weekday=(day:string)=>{const [y,m,d]=day.split('-').map(Number),date=new Date(y,m-1,d);return ['CN','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][date.getDay()]+', '+d+'/'+m;};
 
 /** Bề ngang của một món trên bảng, tính theo phần trăm bề ngang bảng. */
-const boardWidth=(piece:ClothingPiece)=>{if(piece.image)return piece.slot==='shoes'||piece.slot==='bag'?26:36;const cut=garmentCut(piece);return cut?Math.max(20,cut.cm*(piece.slot==='shoes'?.9:.665)):30;};
+// Món liền thân dài hay ngắn đều cao ngang nhau trên bảng, để cổ áo không chui xuống dưới ô tên.
+const boardWidth=(piece:ClothingPiece)=>{if(piece.image)return piece.slot==='shoes'||piece.slot==='bag'?26:36;const cut=garmentCut(piece);return cut?Math.max(20,Math.min(cut.cm*(piece.slot==='shoes'?.9:.665),piece.kind==='dress'?88/cut.ratio:99)):30;};
 
 /** Một món trên bảng: chạm để chọn, kéo để dời, kéo góc (hoặc hai ngón) để xoay và phóng. */
 function Placed({id,label,place,width,ratio,z,selected,children,onSelect,onPlace}:{id:Key;label:string;place:ClothingPlace;width:number;ratio:number;z:number;selected:boolean;children:ReactNode;onSelect:()=>void;onPlace:(place:ClothingPlace)=>void}){
@@ -50,8 +52,8 @@ function Placed({id,label,place,width,ratio,z,selected,children,onSelect,onPlace
 /** Hàng món để chọn; dùng chung cho bảng dán và cho phần thêm lớp ngoài, túi. */
 function Tray({who,slot,selection,catalog,wardrobe,onlyOwned,onPick}:{who:ClothingWearer;slot:ClothingSlot;selection:ClothingSelection;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;onlyOwned:boolean;onPick:(slot:ClothingSlot,id:string)=>void}){
  const choices=clothingChoices(slot,catalog,wardrobe,'').filter(piece=>!onlyOwned||piece.kind==='none'||wardrobe[piece.id]==='ready'||piece.id===selection[slot]);
- const dress=catalog.find(piece=>piece.id===selection.top)?.kind==='dress';
- if(slot==='bottom'&&dress)return <p className="cl-tray-note">Bộ này đang mặc váy liền nên không cần phần dưới. Chọn một chiếc áo để ghép quần hoặc chân váy.</p>;
+ const top=catalog.find(piece=>piece.id===selection.top);
+ if(slot==='bottom'&&top?.kind==='dress')return <p className="cl-tray-note">{isAoDai(top)?'Áo dài đã kèm quần nên không cần chọn thêm.':'Bộ này đang mặc váy liền nên không cần phần dưới.'} Chọn một chiếc áo khác để ghép {who==='nam'?'quần':'quần hoặc chân váy'}.</p>;
  return <div className="cl-tray" role="group" aria-label={'Chọn '+tabTitle(slot,who).toLowerCase()}>{choices.map(piece=><button type="button" key={piece.id} aria-label={'Chọn '+piece.name.toLowerCase()} aria-pressed={selection[slot]===piece.id} onClick={()=>onPick(slot,piece.id)}><span>{piece.kind==='none'?<i aria-hidden="true">Không dùng</i>:<GarmentTile piece={piece}/>}</span>{wardrobe[piece.id]==='laundry'&&<small>Đang giặt</small>}</button>)}{onlyOwned&&choices.filter(piece=>piece.kind!=='none').length<2&&<p className="cl-tray-note">Nhóm này chưa có món sẵn sàng nào khác trong tủ.</p>}</div>;
 }
 
@@ -62,7 +64,7 @@ function SwipeRow({who,slot,tone,selection,catalog,wardrobe,onlyOwned,locked,sti
  useEffect(()=>{const box=row.current,child=box?.querySelector<HTMLElement>('[data-piece="'+current+'"]');if(!box||!child)return;const left=child.offsetLeft+child.offsetWidth/2-box.clientWidth/2;if(Math.abs(left-box.scrollLeft)<3)return;moving.current=true;box.scrollTo({left,behavior:first.current||still?'auto':'smooth'});first.current=false;window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{moving.current=false;},still?60:520);},[current,items.length,still]);
  useEffect(()=>()=>window.clearTimeout(timer.current),[]);
  const settle=()=>{if(moving.current)return;window.clearTimeout(timer.current);timer.current=window.setTimeout(()=>{const box=row.current;if(!box)return;const middle=box.scrollLeft+box.clientWidth/2,near=[...box.querySelectorAll<HTMLElement>('[data-piece]')].sort((a,b)=>Math.abs(a.offsetLeft+a.offsetWidth/2-middle)-Math.abs(b.offsetLeft+b.offsetWidth/2-middle))[0];if(near?.dataset.piece&&near.dataset.piece!==current)onPick(slot,near.dataset.piece);},140);};
- const dress=slot==='top'&&items.find(piece=>piece.id===current)?.kind==='dress',title=slot==='top'?dress?'Váy liền':'Áo':wearerSlot(slot,who) as string;
+ const worn=slot==='top'?items.find(piece=>piece.id===current):undefined,dress=worn?.kind==='dress',title=slot==='top'?dress?isAoDai(worn)?'Áo dài':'Váy liền':'Áo':wearerSlot(slot,who) as string;
  return <section className="cl-row" data-slot={slot} data-tone={tone} data-dress={dress||undefined}>
   <button type="button" className="cl-hold-button" aria-pressed={locked} aria-label={(locked?'Bỏ giữ ':'Giữ ')+name.toLowerCase()} onClick={()=>onLock(slot)}>{locked?<LockKeyhole size={17} strokeWidth={2.3}/>:<UnlockKeyhole size={17} strokeWidth={2.3}/>}{title}</button>
   <div className="cl-row-scroll" ref={row} data-locked={locked||undefined} onScroll={settle} role="group" aria-label={'Vuốt để đổi '+title.toLowerCase()}>{items.map(piece=><button type="button" key={piece.id} data-piece={piece.id} data-kind={piece.kind||undefined} aria-pressed={piece.id===current} aria-label={'Chọn '+piece.name.toLowerCase()} disabled={locked&&piece.id!==current} onClick={()=>{if(piece.id!==current)onPick(slot,piece.id);}}><GarmentPhoto piece={piece} eager={piece.id===current}/></button>)}</div>

@@ -17,6 +17,7 @@ import {CLOTHING_APPS,CLOTHING_SLOTS,CLOTHING_PIECES,CLOTHING_LOOKS,CLOTHING_OCC
 import {clothingView,foldClothing,effectiveClothing,clothingReady,capsuleCombinations,clothingExport} from '../lib/clothing-os.mjs';
 import {CLOTHING_BOARD_LIMIT,PERSONAL_LIMIT} from '../lib/clothing-records.mjs';
 import type {ClothingBoard,ClothingLayout,ClothingOutfit,ClothingReason,ClothingState,ClothingWeather} from '../lib/clothing-types';
+import {isAoDai} from '../lib/clothing-kinds.mjs';
 import {CLOTHING_WEAR,swapClothingPiece,tidyClothingBoards,wearClothingToday} from '../lib/clothing-fit.mjs';
 import {clothingHistory,feltSky,mixClothing,outfitFit,outfitKey,outfitName,outfitReasons,suggestOutfits,swapForReady} from '../lib/clothing-match.mjs';
 import {garmentCall,noteDay,recordWear,tonightList,usualOccasion,wornCount} from '../lib/clothing-day.mjs';
@@ -187,9 +188,10 @@ export function ClothingWorkspace({resume,onCaptureView,initialWardrobe,onWardro
  const startRewear=(piece:ClothingPiece,onUnavailable?:(message:string)=>void)=>{
   if(activeOwner.current!==owner)return;
   const result=holdClothingPiece(os.selection,os.locked,piece.id,closet,{wardrobe:os.wardrobe,onlyOwned:os.onlyOwned});
-  if(!result.ok||!result.selection||!result.locked){const message=result.reason==='locked-pair'?'Phần cần đổi cùng váy liền đang được giữ. Mở khóa ở Phòng phối trước.':result.reason==='missing-pair'?'Tủ chưa có áo hoặc phần dưới sẵn sàng để đổi khỏi váy liền. Cập nhật Tủ đồ trước.':result.reason==='unavailable'?'Món này chưa sẵn sàng. Kiểm tra Tủ đồ hoặc đổi cài đặt chỉ dùng đồ sẵn sàng.':'Món này không còn dùng được trong bản phối. Chọn lại món.';setRewearMessage(message);onUnavailable?.(message);return;}
+  if(!result.ok||!result.selection||!result.locked){const whole=isAoDai(pieces.find(part=>part.kind==='dress')||piece)?'áo dài':'váy liền',message=result.reason==='locked-pair'?'Phần cần đổi cùng '+whole+' đang được giữ. Mở khóa ở Phòng phối trước.':result.reason==='missing-pair'?'Tủ chưa có áo hoặc '+(side==='nam'?'quần':'phần dưới')+' sẵn sàng để đổi khỏi '+whole+'. Cập nhật Tủ đồ trước.':result.reason==='unavailable'?'Món này chưa sẵn sàng. Kiểm tra Tủ đồ hoặc đổi cài đặt chỉ dùng đồ sẵn sàng.':'Món này không còn dùng được trong bản phối. Chọn lại món.';setRewearMessage(message);onUnavailable?.(message);return;}
   const saved=patch({selection:result.selection as ClothingSelection,locked:result.locked as ClothingSlot[],mixEntered:true});
-  setMixSlot(piece.slot==='shoes'?'bag':'shoes');navigate('mix');setFeedback((saved?'Đã giữ ':'Bản đang mở giữ ')+piece.name+'.'+(result.adjusted?' Đã điều chỉnh phần áo, váy và phần dưới cho bản phối này.':'')+' Thử đổi các phần còn lại theo gu của bạn.');
+  const chosen=isAoDai(piece)?(['shoes','bag'] as const).filter(slot=>!result.locked!.includes(slot)&&result.selection![slot]&&result.selection![slot]!==slot+'-none'):[];
+  setMixSlot(piece.slot==='shoes'?'bag':'shoes');navigate('mix');setFeedback((saved?'Đã giữ ':'Bản đang mở giữ ')+piece.name+'.'+(chosen.length?(chosen.length===2?' Giày và túi':chosen[0]==='shoes'?' Đôi giày':' Chiếc túi')+' hợp với áo dài đã được chọn sẵn, bạn đổi lại được.':(result.adjusted?' Đã điều chỉnh phần '+(side==='nam'?'áo và quần':'áo, váy và phần dưới')+' cho bản phối này.':'')+' Thử đổi các phần còn lại theo gu của bạn.'));
  };
  const resetSavedFilters=()=>{setSavedQuery('');setSavedOccasion('Tất cả');setSavedSort('saved-order');setSavedDateScope('all');};
  const shuffle=()=>{

@@ -18,7 +18,9 @@ function StillGarment({cut,alt,eager}:{cut:Cut;alt:string;eager:boolean}){
  const load=eager?'eager':'lazy' as const;
  if(cut.kind==='shape')return <span className="cl-tint" role={alt?'img':undefined} aria-label={alt||undefined} aria-hidden={alt?undefined:true} style={{backgroundColor:cut.tint,WebkitMaskImage:'url("'+cut.src+'")',maskImage:'url("'+cut.src+'")',aspectRatio:String(1/cut.ratio),'--ratio':String(cut.ratio)} as CSSProperties}>
   {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app, chỉ là lớp nếp vải của món */}
-  <img src={cut.src} alt="" loading={load} decoding="async" draggable={false}/></span>;
+  <img src={cut.src} alt="" loading={load} decoding="async" draggable={false}/>
+  {/* eslint-disable-next-line @next/next/no-img-element -- phần giữ nguyên màu, ví dụ quần trắng đi kèm áo dài */}
+  {cut.over&&<img className="cl-tint-over" src={cut.over} alt="" loading={load} decoding="async" draggable={false}/>}</span>;
  // eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app hoặc ảnh nhỏ lưu trong máy, không cần bộ xử lý ảnh
  return <img className={cut.kind==='photo'?'cl-own':'cl-cut'} src={cut.src} alt={alt} loading={load} decoding="async" draggable={false} style={{aspectRatio:String(1/cut.ratio)}}/>;
 }

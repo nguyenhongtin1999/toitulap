@@ -20,7 +20,7 @@ test('loại đồ: tên gọi quen, món mẫu cùng kiểu có thật, đồ n
   assert.ok(GARMENT_GROUPS.some(group=>group.id===kind.group),kind.id);assert.ok(kind.for.length&&kind.for.every(id=>CLOTHING_OCCASIONS.some(item=>item.id===id)),kind.id);
   for(const who of ['nam','nu']){const like=kind.like[who];if(!like)continue;const piece=CLOTHING_PIECES.find(item=>item.id===like);assert.ok(piece&&garmentFamily(piece),kind.id+' '+like);assert.equal(piece.slot,kind.slot,kind.id);}
  }
- const men=garmentKinds('nam');assert.ok(!men.some(kind=>kind.kind||/váy|gót|búp bê/i.test(kind.word)));assert.ok(garmentKinds('nu').some(kind=>kind.word==='Áo dài'));
+ const men=garmentKinds('nam');assert.ok(!men.some(kind=>/váy|gót|búp bê/i.test(kind.word)));assert.deepEqual(men.filter(kind=>kind.kind).map(kind=>kind.word),['Áo dài'],'bên nam chỉ có áo dài là món liền bộ');assert.ok(garmentKinds('nu').some(kind=>kind.word==='Áo dài'));
  for(const word of ['Quần jean','Quần short','Áo polo','Hoodie','Áo khoác gió','Sandal','Blazer'])assert.ok(men.some(kind=>kind.word===word),word);
  // Cùng một loại nhưng dáng của hai bên khác nhau.
  assert.deepEqual([garmentKind('short').like.nam,garmentKind('short').like.nu],['short-khaki','short-cream']);
@@ -87,7 +87,7 @@ test('trang chụp: nằm trong app, nói rõ ảnh đi đâu, không gọi dị
  assert.match(page,/Tách nền ngay trên máy của bạn, ảnh không gửi đi đâu\./);assert.match(page,/capture="environment"/);assert.match(page,/Thêm món không cần ảnh/);
  for(const [name,text] of [['trang',page],['bộ cắt',cutter],['luồng riêng',worker]])assert.doesNotMatch(text,/https?:\/\//,name+' không được gọi ra ngoài');
  // Món tự chụp cao hay thấp đều phải lọt trong thanh treo và hàng vuốt, không bị khung cắt ngang.
- const rail=read('components/clothing-rail.tsx'),size=read('app/clothing-now.css');assert.match(rail,/'--tall':item\.ratio/);assert.match(size,/\.cl \.cl-hang \.cl-hang-rail>button\[data-photo=cut\]>span \{--wide:min\(196px,268px\/var\(--tall,1\)\)/);assert.doesNotMatch(size.match(/\.cl-row\[data-dress\] \.cl-row-scroll>button>:is\(img,\.cl-tint\) \{[^}]*\}/)[0],/max-height:none/);
+ const rail=read('components/clothing-rail.tsx'),size=read('app/clothing-now.css');assert.match(rail,/item\.photo\|\|item\.kind==='dress'\?\{'--tall':garmentCut\(item\)\?\.ratio/);assert.match(size,/\.cl \.cl-hang \.cl-hang-rail>button\[data-photo=cut\]>span \{--wide:min\(196px,268px\/var\(--tall,1\)\)/);assert.doesNotMatch(size.match(/\.cl-row\[data-dress\] \.cl-row-scroll>button>:is\(img,\.cl-tint\) \{[^}]*\}/)[0],/max-height:none/);
  for(const file of ['clothing-assets/chup-truoc.webp','clothing-assets/chup-sau.webp','cutout/cutter-1.js'])assert.ok(existsSync(new URL('../public/'+file,import.meta.url)),file);
  for(const file of ['app/layout.tsx','web-pages/app-styles.ts','mobile/app-styles.ts'])for(const sheet of ['clothing-find.css','clothing-now.css','clothing-snap.css','clothing-howto.css'])assert.ok(read(file).includes(sheet),file+' '+sheet);
  for(const sheet of ['bento.css','bento-dock.css'])assert.ok(read('mobile/app-styles.ts').includes(sheet),'thanh dưới của trang trong bản cài máy cần '+sheet);

@@ -3,6 +3,7 @@ import {Check,CircleAlert,CloudRain,CloudSun,History,Palette,Sun,WashingMachine,
 import type {ClothingOccasion,ClothingPiece} from '../content/clothing-catalog';
 import type {ClothingReason} from '../lib/clothing-types';
 import {garmentCall} from '../lib/clothing-day.mjs';
+import {isAoDai} from '../lib/clothing-kinds.mjs';
 import {OCCASION_ICONS} from './clothing-pick';
 import type {ClothingWardrobe} from './clothing-now';
 
@@ -16,7 +17,7 @@ export function ClothingWhy({reasons,occasion,changed}:{reasons:ClothingReason[]
 
 /** Món trong bộ đã chọn còn đang giặt: nói trước, kèm đúng một món thay được. */
 export function ClothingFix({piece,other,rest,onSwap,onKeep}:{piece:ClothingPiece;other:ClothingPiece|null;rest:string;onSwap:()=>void;onKeep:()=>void}){
- const call=garmentCall(piece) as string,word=piece.kind==='dress'?'váy':call.split(' ')[0]==='Chân'?'chân váy':piece.slot==='layer'?'khoác':call.split(' ')[0]==='Sơ'?'áo':call.split(' ')[0].toLowerCase();
+ const call=garmentCall(piece) as string,word=isAoDai(piece)?'áo dài':piece.kind==='dress'?'váy':call.split(' ')[0]==='Chân'?'chân váy':piece.slot==='layer'?'khoác':call.split(' ')[0]==='Sơ'?'áo':call.split(' ')[0].toLowerCase();
  return <><h3>{call} còn đang giặt</h3><p>{other?other.name+(rest?' cũng hợp với '+rest+'.':' cũng hợp với bộ này.'):'Tủ chưa có món nào thay được. Bạn chạm vào món để tự đổi.'}</p><div>{other&&<button type="button" className="cl-button is-ink" onClick={onSwap}>Đổi {word}</button>}<button type="button" className="cl-button is-soft" onClick={onKeep}>{other?'Giữ':'Cứ để vậy'}</button></div></>;
 }
 
