@@ -143,10 +143,10 @@
 .cl-size-picture {display:block;width:min(100%,(100svh - 470px) * var(--shape));min-width:min(100%,150px * var(--shape));height:auto;margin:8px auto 12px;border-radius:14px}
 .cl-size-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cl-size-tiles[data-count="1"] {grid-template-columns:minmax(0,1fr)}
-.cl .cl-size-tiles label {display:flex;align-items:center;gap:9px;min-height:54px;padding:4px 7px 4px 11px;border-radius:27px;background:#fff;color:#1b1812;font-size:15px;font-weight:560;letter-spacing:-.02em;cursor:text}
+.cl .cl-size-tiles label {display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 7px 4px 11px;border-radius:27px;background:#fff;color:#1b1812;font-size:15px;font-weight:560;letter-spacing:-.02em;cursor:text}
 .cl-size-tiles b {display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:14px;background:#d42844;color:#fff;font-size:14px;font-weight:800;line-height:1}
 .cl-size-tiles span {flex:1;min-width:0;line-height:1.12}
-.app-clothing .cl .cl-size-tiles input {flex:none;width:62px;height:44px;padding:0 9px 0 4px;border:0;border-radius:22px;background:none;color:#1b1812;font-size:20px;font-weight:760;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums;outline-color:#1b1812;outline-offset:-2px}
+.app-clothing .cl .cl-size-tiles input {flex:none;width:54px;height:44px;padding:0 8px 0 0;border:0;border-radius:22px;background:none;color:#1b1812;font-size:20px;font-weight:760;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums;outline-color:#1b1812;outline-offset:-2px}
 .app-clothing .cl .cl-size-tiles input::placeholder {color:#6d6656;opacity:1;font-size:15px;font-weight:520;letter-spacing:-.01em}
 .cl-size-tiles [data-odd] {box-shadow:inset 0 0 0 2px #d42844}
 .cl .cl-size-hint {margin:9px 4px 0;font-size:15px;font-weight:500;letter-spacing:-.014em;line-height:1.4;text-wrap:pretty}
