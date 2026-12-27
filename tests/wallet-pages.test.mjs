@@ -90,7 +90,7 @@ test('Gợi ý nói về hũ thì mở thẳng phần Hũ mục tiêu; vào tran
 
 const PAGES = ['ledger-workspace', 'ledger-insights', 'bill-workspace', 'wallet-fund-workspace', 'wallet-jars', 'wallet-page-kit'];
 test('Ba trang dùng chung một khung, mở đầu bằng thẻ có số liệu, và cùng nghe nút ẩn số tiền', () => {
-  const wallet = src('components/wallet-workspace.tsx'); assert.match(wallet, /const OWN_PAGES:readonly string\[\]=\['ledger','bill','fund'\];/); assert.match(wallet, /!OWN_PAGES\.includes\(view\)&&<WalletGenZHeading/); assert.match(wallet, /!OWN_PAGES\.includes\(view\)&&shelves\(view\)/);
+  const wallet = src('components/wallet-workspace.tsx'); assert.doesNotMatch(wallet, /<WalletGenZHeading|shelves\(view\)/, 'mỗi trang có thẻ đầu trang và ba bài mẹo riêng');
   for (const [view, name] of [['ledger', 'LedgerWorkspace'], ['bill', 'BillWorkspace'], ['fund', 'WalletFundWorkspace']]) assert.match(wallet, new RegExp(`\\{view==='${view}'&&<${name} [^\\n]*hidden=\\{privateAmounts\\} onToggleHidden=\\{\\(\\)=>setPrivateAmounts\\(!privateAmounts\\)\\} tips=\\{tips\\('${view}'\\)\\}`), view);
   for (const file of ['ledger-workspace', 'bill-workspace', 'wallet-fund-workspace']) { const text = src(`components/${file}.tsx`); assert.match(text, /<WalletPage name="/); assert.match(text, /<PageTabs /); assert.match(text, /<PageHero /); assert.match(text, /<HideButton /); assert.match(text, /\{(?:tab === 'book' && )?tips\}/); }
   for (const file of PAGES) for (const [, id] of src(`components/${file}.tsx`).matchAll(/\bpicture[=:] ?\{?["']([a-z]+)["']/g)) assert.ok(id in PICTURES, `${file}: ${id}`);

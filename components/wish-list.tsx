@@ -2,28 +2,32 @@
 // Giai đoạn 10.1 · Danh sách chờ mua: muốn mua gì thì cho vào đây, đợi 24/48/72 giờ rồi mới quyết.
 // "Vẫn mua" ghi luôn khoản chi vào Sổ chi tiêu; "Thôi" cộng giá vào số tiền đã giữ lại.
 import { useEffect, useState } from 'react';
-import { Check, Hourglass, Plus, ShoppingBag, Undo2, X } from 'lucide-react';
+import { Hourglass, Plus, Trash2, Undo2 } from 'lucide-react';
+import type { TabProps } from './saving-wealth';
 import { WishPanel, type WishForm } from './share-panels';
 import { useLifeSpace } from './use-life-space';
-import { WISH_WAITS, type LifeChange, type LifeItem, type Wish } from '../lib/life-spaces';
+import { CATEGORY_TONES } from './wallet-home-cards';
+import { HeroStats, HeroTag, Meter, PageHero, RowInside, Sum, sized, type PageTone } from './wallet-page-kit';
+import { IdeaTiles, type Idea } from './wallet-page-parts';
+import { WISH_WAITS, type Wish } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
 import { decideWish, newWish, shortDay, undoWish, wishStats, wishViews, type WishView } from '../lib/money-insights';
+import { linePicture } from '../lib/wallet-picture';
+import { roundMoney } from '../lib/wallet-widget';
 
-type Apply = (changes: LifeChange[], message: string) => boolean;
 const blank = (name = '', price = ''): WishForm => ({ name, price, reason: '', category: 'Mua sắm', waitHours: 48, error: '' });
+const IDEAS: readonly Idea[] = [{ title: 'Giày mới', picture: 'sport', tone: 'sky', text: 'Để chờ' }, { title: 'Tai nghe', picture: 'fun', tone: 'lime', text: 'Để chờ' }, { title: 'Áo khoác', picture: 'clothes', tone: 'peach', text: 'Để chờ' }, { title: 'Đồ trang trí', picture: 'boxes', tone: 'mint', text: 'Để chờ' }];
 // Re-render every 30 seconds so the countdown and the "đã hết giờ chờ" state stay current.
-function useNow() {
+export function useNow() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(timer); }, []);
   return now;
 }
 
-export function WishList({ items, apply, today, notify }: { items: readonly LifeItem[]; apply: Apply; today: string; notify: (m: string) => void }) {
-  const now = useNow();
-  const views = wishViews(items, now), stats = wishStats(views);
-  const waiting = views.filter(v => !v.wish.decision), decided = views.filter(v => v.wish.decision);
-  const [form, setForm] = useState<WishForm | null>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
+/** Phần Chờ mua của trang Tiết kiệm: món nào hết giờ chờ thì hỏi lại ngay tại hàng, món đã quyết vẫn đổi ý được. */
+export function WishList({ items, apply, today, now, hidden, eye, done, notify }: TabProps & { now: number; notify: (m: string) => void }) {
+  const views = wishViews(items, now), stats = wishStats(views), waiting = views.filter(v => !v.wish.decision).sort((a, b) => Number(b.ready) - Number(a.ready)), decided = views.filter(v => v.wish.decision), [form, setForm] = useState<WishForm | null>(null);
+  const amount = (n: number) => hidden ? '••••' : vnd(n), big = amount(stats.escapedTotal), held = waiting.reduce((n, v) => n + v.wish.price, 0), looks = (v: WishView) => ({ picture: linePicture({ title: v.wish.name, income: false, category: v.wish.category }), tone: CATEGORY_TONES[v.wish.category] as PageTone, title: v.wish.name, value: <Sum>{amount(v.wish.price)}</Sum> });
   const save = () => {
     if (!form) return;
     const name = form.name.trim(), price = amountOf(form.price);
@@ -33,35 +37,24 @@ export function WishList({ items, apply, today, notify }: { items: readonly Life
   const decide = (v: WishView, decision: 'bought' | 'dropped') => {
     const r = decideWish(v, decision, now, today);
     if (!r.ok) { notify(r.reason); return; }
-    apply(r.changes, decision === 'bought' ? `Đã ghi khoản chi ${vnd(v.wish.price)} cho “${v.wish.name}”.` : `Giữ lại được ${vnd(v.wish.price)}. Cò tự hào về bạn!`);
+    apply(r.changes, decision === 'bought' ? `Đã ghi khoản chi ${vnd(v.wish.price)} cho ${v.wish.name}.` : `Giữ lại được ${vnd(v.wish.price)}. Cò tự hào về bạn!`, true);
   };
-
-  return <div className="wish-list">
-    <div className="records-card mm-hero wish-hero"><Hourglass size={22} aria-hidden="true" /><div className="money-stats">
-      <span><small>Đang chờ</small><strong>{stats.waitingCount} món</strong></span>
-      <span data-tone="up"><small>Đã giữ lại</small><strong>{vnd(stats.escapedTotal)}</strong></span>
-      <span><small>Mua sau khi chờ</small><strong>{stats.boughtCount} món</strong></span>
-    </div></div>
-    <button type="button" className="life-primary commit-add" onClick={() => setForm(blank())}><Plus size={18} aria-hidden="true" />Thêm món muốn mua</button>
-    <p className="life-caption">Cơn muốn mua thường dịu đi sau một hai ngày. Hết giờ chờ mà vẫn thấy cần thì mua thoải mái; không còn muốn thì bấm “Thôi” để thấy số tiền mình đã giữ lại.</p>
-
-    {waiting.length > 0 && <ul className="wish-rows" aria-label="Món đang chờ">{waiting.map(v => <li key={v.id} data-ready={v.ready || undefined}>
-      <div className="wish-head"><span><strong>{v.wish.name}</strong><small>{v.wish.category} · thêm ngày {shortDay(v.day)} · chờ {v.wish.waitHours} giờ</small></span><b>{vnd(v.wish.price)}</b></div>
-      {v.wish.reason && <p className="wish-reason">“{v.wish.reason}”</p>}
-      {v.ready ? <div className="wish-actions"><span className="wish-ready"><Check size={15} aria-hidden="true" />Đã hết giờ chờ. Giờ bạn còn muốn không?</span><button type="button" className="life-secondary" onClick={() => decide(v, 'dropped')}>Thôi, không mua</button><button type="button" className="life-primary" onClick={() => decide(v, 'bought')}>Vẫn mua</button></div>
-        : <><i className="ledger-bar" role="progressbar" aria-label={`Giờ chờ của ${v.wish.name}`} aria-valuenow={v.progress} aria-valuemin={0} aria-valuemax={100}><b style={{ width: v.progress + '%' }} /></i><small className="wish-left">Còn {v.left} nữa mới quyết.</small></>}
-      {removing === v.id ? <div className="wish-confirm"><span>Xoá món này khỏi danh sách?</span><button type="button" className="life-text-button" onClick={() => setRemoving(null)}>Không</button><button type="button" className="life-text-button danger" onClick={() => { if (apply([{ id: v.id, deleted: true }], `Đã xoá “${v.wish.name}”.`)) setRemoving(null); }}>Xoá</button></div>
-        : <button type="button" className="life-text-button wish-remove" onClick={() => setRemoving(v.id)}><X size={14} aria-hidden="true" />Xoá</button>}
-    </li>)}</ul>}
-    {!waiting.length && <div className="records-card wish-empty"><ShoppingBag size={22} aria-hidden="true" /><p>Chưa có món nào đang chờ. Lần tới muốn chốt đơn ngay, thử cho vào đây trước.</p></div>}
-
-    {decided.length > 0 && <details className="life-details wish-done"><summary>Đã quyết · {decided.length} món</summary><ul className="wish-rows">{decided.map(v => <li key={v.id} data-decision={v.wish.decision!}>
-      <div className="wish-head"><span><strong>{v.wish.name}</strong><small>{v.wish.decision === 'dropped' ? 'Đã thôi' : 'Đã mua'} ngày {shortDay(v.wish.decidedOn!)}</small></span><b>{vnd(v.wish.price)}</b></div>
-      <button type="button" className="life-text-button" onClick={() => apply(undoWish(v), v.wish.decision === 'bought' ? 'Đã đưa món về danh sách chờ và xoá khoản chi tự ghi.' : 'Đã đưa món về danh sách chờ.')}><Undo2 size={14} aria-hidden="true" />Đổi ý</button>
-    </li>)}</ul></details>}
+  const remove = (v: WishView) => <button type="button" className="wq-act" aria-label={`Xoá ${v.wish.name}`} onClick={() => apply([{ id: v.id, deleted: true }], `Đã xoá ${v.wish.name}.`, true)}><Trash2 size={17} strokeWidth={2.2} aria-hidden="true" /></button>;
+  return <>
+    <PageHero hue="green" label="Danh sách chờ mua" picture="shift" tag={<HeroTag Icon={Hourglass}>Chờ rồi hãy mua</HeroTag>} lead={<>Đã giữ lại{eye}</>} value={big} size={sized(big)} sub={stats.escapedCount ? <>Nhờ <b>{stats.escapedCount} lần</b> thôi không mua</> : 'Đợi một hai ngày, cơn muốn mua thường dịu đi'}>
+      <HeroStats items={[[`${stats.waitingCount} món`, 'Đang chờ'], [waiting.length ? hidden ? '••••' : roundMoney(held) : '0 ₫', 'Đang cân nhắc'], [`${stats.boughtCount} món`, 'Vẫn mua']]} />
+      <div className="wq-do"><button type="button" data-main="" onClick={() => setForm(blank())}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Món muốn mua</button></div>
+    </PageHero>
+    {done}
+    <section className="wh-card" aria-labelledby="wq-wishes"><div className="wh-head"><h3 className="wh-title" id="wq-wishes">{waiting.length ? 'Đang chờ' : 'Lần tới muốn chốt đơn ngay'}</h3>{stats.readyCount > 0 && <span className="wq-chip">{stats.readyCount} món hết giờ chờ</span>}</div>
+      {waiting.length > 0 && <ul className="wq-asks" aria-label="Món đang chờ">{waiting.map(v => <li key={v.id}><div className="wq-acted"><div className="wq-row"><RowInside {...looks(v)} detail={v.wish.reason ? <span className="wq-one">{v.wish.reason}</span> : `Thêm ngày ${shortDay(v.day)}`} /></div>{remove(v)}</div>
+        {v.ready ? <><p className="wq-note">Đã đợi đủ {v.wish.waitHours} giờ. Giờ bạn còn muốn không?</p><div className="wq-do"><button type="button" onClick={() => decide(v, 'bought')}>Vẫn mua</button><button type="button" data-main="" onClick={() => decide(v, 'dropped')}>Thôi, giữ tiền</button></div></> : <div className="wq-wait"><Meter value={v.progress / 100} label={`Đã đợi ${v.progress}%`} /><span>Còn {v.left} nữa mới quyết</span></div>}</li>)}</ul>}
+      {!waiting.length && <IdeaTiles label="Món hay muốn mua" items={IDEAS} onPick={i => setForm(blank(i.title))} />}
+      {!waiting.length && <p className="wq-note">Cho món ấy vào đây trước. Hết giờ chờ, app hỏi lại bạn còn muốn không.</p>}</section>
+    {decided.length > 0 && <section className="wh-card" aria-labelledby="wq-decided"><div className="wh-head"><h3 className="wh-title" id="wq-decided">Đã quyết<small>{decided.length} món</small></h3></div><ul className="wq-rows">{decided.map(v => <li key={v.id} className="wq-acted"><div className="wq-row"><RowInside {...looks(v)} detail={`${v.wish.decision === 'dropped' ? 'Đã thôi' : 'Đã mua'} ngày ${shortDay(v.wish.decidedOn!)}`} income={v.wish.decision === 'dropped'} /></div><button type="button" className="wq-act" aria-label={`Đổi ý về ${v.wish.name}`} onClick={() => apply(undoWish(v), v.wish.decision === 'bought' ? `Đã đưa ${v.wish.name} về danh sách chờ và xoá khoản chi tự ghi.` : `Đã đưa ${v.wish.name} về danh sách chờ.`, true)}><Undo2 size={17} strokeWidth={2.2} aria-hidden="true" /></button></li>)}</ul></section>}
 
     {form && <WishPanel form={form} onChange={setForm} onSave={save} onClose={() => setForm(null)} />}
-  </div>;
+  </>;
 }
 
 // Từ "Đừng mua vội": cho món đang cân nhắc vào danh sách chờ chỉ với một chạm.

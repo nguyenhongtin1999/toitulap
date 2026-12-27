@@ -5,9 +5,10 @@ import {TicketLink,TicketList,TicketTear} from './wallet-ticket';
 import {TicketFound,TicketSums} from './wallet-ticket-parts';
 import {TicketForm,dayField,noteField,type TicketRows} from './wallet-ticket-form';
 import {CollectionTicket} from './wallet-shared-panels';
+import {RowInside} from './wallet-page-kit';
 import {useMoneyText} from './wallet-amount';
 import {downloadText} from './everyday-shared';
-import {CollectionSaveButton,useCollectionCount} from './collection-save';
+import {useCollectionCount} from './collection-save';
 import {useLife} from './life-workspace';
 import {useBudgetCommands} from './use-wallet-budget';
 import {walletDate} from './wallet-budget-ui';
@@ -96,7 +97,7 @@ export function WalletLinkedWorkDialog({cycle,line,onClose,onTask,tasks=[],notif
 }
 
 type PeriodFiles={cycle:BudgetCycle;notify:(text:string)=>void;onDocument:(id:string)=>void};
-/** Ghi chú tổng kết và bản PDF của một kỳ; dùng cho phần nằm trong trang Kỳ này lẫn các dòng trong bảng tấm vé. `cycle` null khi chưa mở kỳ nào. */
+/** Ghi chú tổng kết và bản PDF của một kỳ; dùng cho thẻ trong trang Kỳ này lẫn các dòng trong bảng tấm vé. `cycle` null khi chưa mở kỳ nào. */
 function usePeriodFiles(cycle:BudgetCycle|null,notify:(text:string)=>void){
  const {finance,error,run}=useBudgetCommands(),saved=cycle?finance.budget?.notes?.find(n=>n.cycleId===cycle.id):undefined,[seen,setSeen]=useState(cycle?.id),[review,setReview]=useState(saved?.text||''),[busy,setBusy]=useState(false),[localError,setLocalError]=useState(''),[baseline,setBaseline]=useState(saved?.text||''),mounted=useRef(false);
  if(seen!==cycle?.id){setSeen(cycle?.id);setReview(saved?.text||'');setBaseline(saved?.text||'');setLocalError('');}
@@ -107,9 +108,16 @@ function usePeriodFiles(cycle:BudgetCycle|null,notify:(text:string)=>void){
  const create=async()=>{if(busy||!cycle)return;setBusy(true);setLocalError('');try{const text=budgetText(finance,cycle)+(saved?.text?'\n\nNHÌN LẠI KỲ\n'+saved.text:''),title='Kế hoạch · '+cycle.title;const {createWalletPdf}=await import('../lib/wallet-pdf.mjs');await createWalletPdf(title,text);if(!mounted.current)return;run('document',{cycleId:cycle.id,title,text},()=>{notify('Đã tạo bản tài liệu PDF riêng. Mở tài liệu mới để tải hoặc giữ vào thư mục Tệp.');},finance.budget?.revision||0);}catch(cause){if(mounted.current)setLocalError(cause instanceof Error?cause.message:'Chưa tạo được tài liệu. Giữ bản đang mở và thử lại.');}finally{if(mounted.current)setBusy(false);}};
  return {saved,review,setReview,saveReview,changed,takeSaved,keepTyped,busy,create,documents:finance.budget?.documents?.filter(d=>d.cycleId===cycle?.id)||[],error:error||localError,text:cycle?budgetText(finance,cycle):''};
 }
+/** Thẻ trong phần Nhìn lại: ghi chú cho kỳ sau và các bản PDF của kỳ. */
 export function WalletPeriodFiles({cycle,notify,onDocument}:PeriodFiles){
- const {saved,review,setReview,saveReview,changed,takeSaved,keepTyped,busy,create,documents,error}=usePeriodFiles(cycle,notify);
- return <section className="wb-period-files" aria-label="Tổng kết và tài liệu kỳ"><h4><StickyNote size={18}/>Một điều muốn nhớ cho kỳ sau</h4><label className="wb-field">Ghi chú tổng kết<textarea rows={3} maxLength={1500} value={review} onChange={e=>setReview(e.target.value)} placeholder="Điều muốn giữ, khoản cần chỉnh, việc muốn làm khác…"/></label><div className="wb-actions"><button type="button" className="life-secondary" disabled={!review.trim()} onClick={saveReview}><Check size={17}/>Lưu ghi chú</button>{saved&&<CollectionSaveButton Panel={CollectionTicket} source={{kind:'record',refId:'wallet-review',runId:saved.id,title:saved.title}}/>}</div>{changed&&<div className="wb-message"><p>Bản đang lưu: {saved?.text||'Chưa có ghi chú'}</p><p>Bản đang nhập: {review||'Chưa có nội dung'}</p><div className="wb-actions"><button type="button" className="life-secondary" onClick={takeSaved}>Dùng bản đang lưu</button><button type="button" className="life-secondary" onClick={keepTyped}>Giữ bản đang nhập</button></div></div>}{saved&&review!==saved.text&&<small>Phần vừa sửa chưa lưu; tài liệu dùng ghi chú đã lưu.</small>}<h4><FileText size={18}/>Bản tài liệu của kỳ</h4><button type="button" className="life-secondary full" disabled={busy} onClick={create}><FileText size={18}/>{busy?'Đang tạo tài liệu…':'Tạo bản PDF để giữ riêng'}</button>{documents.map(d=><button className="wb-line" type="button" key={d.id} onClick={()=>onDocument(d.id)}><FileText size={19}/><span><strong>{d.title}</strong><small>PDF · bản chụp tại lúc tạo</small></span><ArrowUpRight size={17}/></button>)}{error&&<p className="wb-message" role="alert">{error}</p>}</section>;
+ const {saved,review,setReview,saveReview,changed,takeSaved,keepTyped,busy,create,documents,error}=usePeriodFiles(cycle,notify),[keeping,setKeeping]=useState(false),dirty=review!==(saved?.text||'');
+ return <section className="wh-card" aria-labelledby="wq-memo"><div className="wh-head"><h3 className="wh-title" id="wq-memo">Điều muốn nhớ cho kỳ sau</h3>{saved&&<button type="button" className="wh-new" data-plain="" aria-label="Giữ ghi chú vào bộ sưu tập" onClick={()=>setKeeping(true)}><FolderPlus size={16} aria-hidden="true"/>Giữ</button>}</div>
+  <textarea className="wq-area" rows={3} maxLength={1500} value={review} aria-label="Ghi chú tổng kết của kỳ" placeholder="Khoản nào nên chỉnh, việc gì muốn làm khác…" onChange={e=>setReview(e.target.value)}/>
+  {changed&&<div className="wq-read"><p>Bản đang lưu: {saved?.text||'chưa có ghi chú'}</p><div className="wq-do"><button type="button" onClick={takeSaved}>Dùng bản đang lưu</button><button type="button" onClick={keepTyped}>Giữ bản đang nhập</button></div></div>}
+  <div className="wq-do"><button type="button" data-main={dirty&&review.trim()?'':undefined} disabled={!review.trim()||!dirty} onClick={saveReview}><Check size={17} strokeWidth={2.5} aria-hidden="true"/>{saved&&!dirty?'Đã lưu':'Lưu ghi chú'}</button><button type="button" disabled={busy} onClick={()=>void create()}><FileText size={17} strokeWidth={2.3} aria-hidden="true"/>{busy?'Đang tạo…':'Tạo bản PDF'}</button></div>
+  {error&&<p className="wq-note" data-bad="" role="alert"><span>{error}</span></p>}
+  {documents.length>0&&<ul className="wq-rows">{documents.map(d=><li key={d.id}><button type="button" className="wq-row" onClick={()=>onDocument(d.id)}><RowInside picture="files" tone="sky" title={d.title.replace(' · ',': ')} detail="PDF, bản chụp lúc tạo" value={<ArrowUpRight size={18} aria-hidden="true"/>}/></button></li>)}</ul>}
+  {keeping&&saved&&<CollectionTicket source={{kind:'record',refId:'wallet-review',runId:saved.id,title:saved.title}} onClose={()=>setKeeping(false)}/>}</section>;
 }
 /** Ba dòng dẫn tới phần giữ lại của một kỳ, đặt trong bảng Các kỳ đã lưu và Kết thúc kỳ. */
 export function PeriodRows({cycle,notify,onDocument,children}:{cycle:BudgetCycle|null;notify:PeriodFiles['notify'];onDocument:PeriodFiles['onDocument'];children:(rows:TicketRows)=>ReactNode}){

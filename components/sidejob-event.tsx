@@ -1,57 +1,55 @@
 'use client';
+// Ví · Trang Làm thêm (ca làm theo giờ, nguồn thu phụ) và trang Sự kiện (ngân sách cho Tết, đám cưới, sinh nhật, chuyến đi).
+// Phép tính ở lib/money-more.ts, lib/money-long.ts, lib/tidy-more.ts; biểu mẫu ở work-event-panels.tsx; khung trang ở wallet-page-kit.tsx và wallet-page-parts.tsx.
 import { useState } from 'react';
-import { BriefcaseBusiness, CalendarHeart, ChevronLeft, ChevronRight, Link2, Luggage, Plane, Plus, X } from 'lucide-react';
-import { EventLinePanel, EventLinkPanel, EventPanel, EventSpendPanel, PlacePanel, ShiftPanel, SideIncomePanel, SidePanel, TripSavePanel, type EventForm, type EventLineForm, type PlaceForm, type ShiftForm, type SideForm, type SideIncomeForm, type SpendForm } from './work-event-panels';
+import { CalendarHeart, Clock, Coins, Link2, MapPin, Pencil, Plus, Undo2, Unlink } from 'lucide-react';
+import type { PageProps } from './commitments-workspace';
 import { LifeSyncCard } from './life-sync-card';
-import { SyncTicket } from './wallet-shared-panels';
-import { useLifeSpace } from './use-life-space';
+import { useMoneyChanges } from './use-money-changes';
 import { WageNote } from './wage-note';
-import type { EventBudget, LifeChange, LifeItem, WorkPlace, WorkShift } from '../lib/life-spaces';
-import { amountOf, expenseChange, incomeChange, shiftMonth as nextMonth, vnd } from '../lib/ledger';
+import { CATEGORY_TONES } from './wallet-home-cards';
+import { Agenda, HeroStats, HeroTag, Meter, MonthBars, MonthTag, NowButton, PageHero, PageTabs, RowInside, Sum, WalletPage, WayRow, sized, type AgendaRow, type PageTone } from './wallet-page-kit';
+import { GhostLine, GoalRow, HeroCols, IdeaTiles, Rooms, Ticks, type Idea } from './wallet-page-parts';
+import { SyncTicket } from './wallet-shared-panels';
+import { EventLinePanel, EventLinkPanel, EventPanel, EventSpendPanel, PlacePanel, ShiftPanel, SideIncomePanel, SidePanel, TripSavePanel, type EventForm, type EventLineForm, type PlaceForm, type ShiftForm, type SideForm, type SideIncomeForm, type SpendForm } from './work-event-panels';
+import type { EventBudget, Expense, Income, LifeChange, LifeItem, SideSource, WorkPlace, WorkShift } from '../lib/life-spaces';
 import { dayKey } from '../lib/habits';
-import { wordPicture } from '../lib/wallet-picture';
+import { amountOf, expenseChange, incomeChange, shiftMonth as nextMonth, vnd } from '../lib/ledger';
 import { wageCheck } from '../lib/min-wage';
 import { tripNights, tripSavings, tripWith } from '../lib/money-long';
-import { TRIP_TASK_LIMIT, addTripTasks, missingTripIdeas, removeTripTask, toggleTripTask, tripTaskProgress, tripTasks } from '../lib/tidy-more';
 import { EVENT_IDEAS, SIDE_LABELS, deleteEvent, deleteEventItem, eventChange, eventItemChange, eventViews, linkExpense, placeChange, recentExpenses, settleMonth, shiftChange, shiftMonth, shiftPay, sideChange, sideViews, unsettleMonth } from '../lib/money-more';
+import { TRIP_TASK_LIMIT, addTripTasks, missingTripIdeas, removeTripTask, toggleTripTask, tripTaskProgress, tripTasks } from '../lib/tidy-more';
+import { firstDays, lastDay, monthDays, recentMonths } from '../lib/wallet-pages';
+import { linePicture, wordPicture, type PictureId } from '../lib/wallet-picture';
+import { upperFirst } from '../lib/wallet-panel';
+import { dayMonth, dayName, roundMoney } from '../lib/wallet-widget';
 
-const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
-const hours = (minutes: number) => `${Math.floor(minutes / 60)}g${minutes % 60 ? String(minutes % 60).padStart(2, '0') : ''}`;
-const big = (n: number) => Math.abs(n) >= 1e9 ? `${String(Math.round(n / 1e8) / 10).replace('.', ',')} tỷ` : Math.abs(n) >= 1e6 ? `${String(Math.round(n / 1e5) / 10).replace('.', ',')} tr` : vnd(n);
-const k = (n: number) => n >= 1_000_000 ? `${String(Math.round(n / 100_000) / 10).replace('.', ',')}tr` : `${Math.round(n / 1000)}k`;
-function Tabs<T extends string>({ tabs, value, onChange }: { tabs: [T, string][]; value: T; onChange: (t: T) => void }) {
-  return <div className="commit-tabs records-tabs" role="tablist" aria-label="Phần">{tabs.map(([id, label]) => <button type="button" role="tab" key={id} aria-selected={value === id} onClick={() => onChange(id)}>{label}</button>)}</div>;
-}
-function useMoney(notify: (m: string) => void) {
-  const space = useLifeSpace('money');
-  const apply = (changes: LifeChange[], done: string) => { const r = space.apply(changes); notify(r.ok ? done : r.reason); return r.ok; };
-  return { space, apply, items: space.items as readonly LifeItem[] };
-}
-const Sync = ({ space, notify }: { space: ReturnType<typeof useLifeSpace>; notify: (m: string) => void }) => <LifeSyncCard Panel={SyncTicket} space={space} what="sổ tiền" stored="Chi tiêu, khoản thu, hóa đơn, nợ, hũ, ngày không chi, thử thách tiết kiệm, tài sản, đầu tư, hưu trí, ca làm thêm và ngân sách sự kiện" notify={notify} />;
+/** Nửa giờ thì viết 4,5 giờ; lẻ hơn thì viết 4g20 để không phải làm tròn. */
+const hours = (minutes: number) => minutes % 30 ? `${Math.floor(minutes / 60)}g${String(minutes % 60).padStart(2, '0')}` : `${String(minutes / 60).replace('.', ',')} giờ`;
+const Sync = ({ space, notify }: { space: ReturnType<typeof useMoneyChanges>['money']; notify: PageProps['notify'] }) => <LifeSyncCard Panel={SyncTicket} space={space} what="sổ tiền" stored="Chi tiêu, khoản thu, hóa đơn, nợ, hũ, ngày không chi, thử thách tiết kiệm, tài sản, đầu tư, hưu trí, ca làm thêm và ngân sách sự kiện" notify={notify} />;
 
 // ---------- Làm thêm: ca làm và nguồn thu phụ ----------
-export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
-  const { space, apply, items } = useMoney(notify);
-  const today = dayKey(new Date());
-  const [tab, setTab] = useState<'shifts' | 'sources'>('shifts');
-  const [month, setMonth] = useState(today.slice(0, 7));
-  const [shift, setShift] = useState<ShiftForm | null>(null);
-  const [place, setPlace] = useState<PlaceForm | null>(null);
-  const [side, setSide] = useState<SideForm | null>(null);
-  const [income, setIncome] = useState<SideIncomeForm | null>(null);
+const PLACE_IDEAS: readonly Idea[] = [{ title: 'Quán cà phê', picture: 'meal', tone: 'peach', text: 'Lương giờ' }, { title: 'Gia sư', picture: 'study', tone: 'yellow', text: 'Lương giờ' }, { title: 'Giao hàng', picture: 'scooter', tone: 'mint', text: 'Lương giờ' }, { title: 'Cửa hàng', picture: 'shopping', tone: 'violet', text: 'Lương giờ' }];
+const SIDE_LOOKS: Record<SideSource['kind'], readonly [PictureId, PageTone]> = { freelance: ['desk', 'sky'], sales: ['shopping', 'pink'], content: ['phone', 'violet'], tutor: ['study', 'yellow'], other: ['work', 'gray'] };
+const SIDE_IDEAS: readonly (Idea & { kind: SideSource['kind'] })[] = [{ title: 'Bán hàng', picture: 'shopping', tone: 'pink', text: 'Thêm mới', kind: 'sales' }, { title: 'Dạy kèm', picture: 'study', tone: 'yellow', text: 'Thêm mới', kind: 'tutor' }, { title: 'Viết bài', picture: 'phone', tone: 'violet', text: 'Thêm mới', kind: 'content' }, { title: 'Thiết kế', picture: 'desk', tone: 'sky', text: 'Thêm mới', kind: 'freelance' }];
+
+export function SideJobWorkspace({ notify, hidden, eye, tips }: PageProps) {
+  const { money: space, apply, done } = useMoneyChanges(notify), today = dayKey(new Date()), items = space.items as readonly LifeItem[];
+  const [tab, setTab] = useState<'shifts' | 'sources'>('shifts'), [month, setMonth] = useState(today.slice(0, 7)), [picked, setPicked] = useState<string | null>(null), [all, setAll] = useState(false);
+  const [shift, setShift] = useState<ShiftForm | null>(null), [place, setPlace] = useState<PlaceForm | null>(null), [side, setSide] = useState<SideForm | null>(null), [income, setIncome] = useState<SideIncomeForm | null>(null);
   if (!space.ready) return <p role="status">Đang mở…</p>;
-  const places = items.filter(i => i.kind === 'place').map(i => ({ id: i.id, p: i.data as unknown as WorkPlace })).sort((a, b) => a.p.name.localeCompare(b.p.name, 'vi'));
-  const sides = sideViews(items, today), m = shiftMonth(items, month);
+  const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), places = items.filter(i => i.kind === 'place').map(i => ({ id: i.id, p: i.data as unknown as WorkPlace })).sort((a, b) => a.p.name.localeCompare(b.p.name, 'vi')), sides = sideViews(items, today), m = shiftMonth(items, month);
   const lowPlaces = places.flatMap(p => { const check = wageCheck(p.p.hourlyRate, today); return check ? [{ name: p.p.name, check }] : []; });
   const placeWage = place && wageCheck(amountOf(place.rate), today), shiftWage = shift?.day ? wageCheck(amountOf(shift.rate), shift.day, false) : null;
-  const openShift = () => { const p = places[0]; setShift({ id: null, placeId: p?.id ?? '', day: today, start: '18:00', end: '22:00', rate: p ? String(p.p.hourlyRate) : '', bonus: '', note: '', error: '' }); };
+  const newPlace = (name = '') => setPlace({ id: null, name, rate: '', sideId: '', note: '', error: '' }), newSide = (name = '', kind: SideSource['kind'] = 'freelance') => setSide({ id: null, name, kind, note: '', error: '' }), day = month === today.slice(0, 7) ? today : lastDay(month);
+  const openShift = () => { const p = places[0]; if (!p) { newPlace(); return; } setShift({ id: null, placeId: p.id, day, start: '18:00', end: '22:00', rate: String(p.p.hourlyRate), bonus: '', note: '', error: '' }); };
   const saveShift = (keep = false) => {
     if (!shift) return false;
     const p = places.find(x => x.id === shift.placeId), rate = amountOf(shift.rate), bonus = shift.bonus.trim() ? amountOf(shift.bonus) : 0;
     if (!p || !shift.day || !shift.start || !shift.end || shift.start === shift.end || rate === null || bonus === null) { setShift({ ...shift, error: 'Chọn nơi làm, ngày, giờ bắt đầu, giờ kết thúc và lương giờ.' }); return false; }
     const change = shiftChange(shift.id, shift.day, { placeId: p.id, placeName: p.p.name, start: shift.start, end: shift.end, rate, bonus, note: shift.note.trim() });
     // Ghi tiếp ca khác thì bảng tự báo ngay trên phần xé, không cần thêm thông báo chung.
-    const ok = keep ? space.apply([change]) : { ok: apply([change], shift.id ? 'Đã lưu ca.' : `Đã ghi ca, ${vnd(shiftPay({ start: shift.start, end: shift.end, rate, bonus }))}.`), reason: '' };
+    const ok = keep ? space.apply([change]) : { ok: apply([change], shift.id ? 'Đã lưu ca.' : `Đã ghi ca, ${vnd(shiftPay({ start: shift.start, end: shift.end, rate, bonus }))}.`, true), reason: '' };
     if (ok.ok) setShift(keep ? { ...shift, bonus: '', note: '', error: '' } : null); else if (keep) setShift({ ...shift, error: ok.reason });
     return ok.ok;
   };
@@ -68,57 +66,75 @@ export function SideJobWorkspace({ notify }: { notify: (m: string) => void }) {
   };
   const saveIncome = () => {
     if (!income) return;
-    const amount = amountOf(income.amount);
-    if (amount === null || !income.day) { setIncome({ ...income, error: 'Ghi số tiền và ngày nhận.' }); return; }
-    if (apply([incomeChange(null, income.day, { amount, source: income.kind === 'sales' ? 'Kinh doanh' : 'Làm thêm', note: income.note.trim() || income.name, sideId: income.sideId })], `Đã ghi ${vnd(amount)} vào Sổ chi tiêu.`)) setIncome(null);
+    const sum = amountOf(income.amount);
+    if (sum === null || !income.day) { setIncome({ ...income, error: 'Ghi số tiền và ngày nhận.' }); return; }
+    if (apply([incomeChange(null, income.day, { amount: sum, source: income.kind === 'sales' ? 'Kinh doanh' : 'Làm thêm', note: income.note.trim() || income.name, sideId: income.sideId })], `Đã ghi ${vnd(sum)} từ ${income.name}.`, true)) setIncome(null);
   };
   const recorded = !!shift && !shift.id && items.some(i => { const s = i.data as unknown as WorkShift; return i.kind === 'shift' && i.day === shift.day && s.placeId === shift.placeId && s.start === shift.start && s.end === shift.end; });
 
-  return <section className="life-records money-more" aria-label="Làm thêm">
-    <Tabs tabs={[['shifts', 'Ca làm thêm'], ['sources', 'Nguồn thu phụ']]} value={tab} onChange={setTab} />
+  /* ---- Ca làm */
+  const series = monthDays([], month).map(d => ({ day: d.day, sum: m.rows.filter(r => r.day === d.day).reduce((n, r) => n + r.pay, 0) })), rows = picked ? m.rows.filter(r => r.day === picked) : m.rows, pay = rows.reduce((n, r) => n + r.pay, 0), minutes = rows.reduce((n, r) => n + r.minutes, 0), big = amount(pay), closed = m.places.filter(p => p.settled).length;
+  const groups = [...new Set(rows.map(r => r.day))].map(d => ({ day: d, rows: rows.filter(r => r.day === d) })), shown = all || picked ? groups : firstDays(groups, 6), more = rows.length - shown.reduce((n, g) => n + g.rows.length, 0), placePicture = (name: string): PictureId => wordPicture(name) ?? 'work';
+  const shiftRow = (r: (typeof m.rows)[number]): AgendaRow => ({ id: r.id, picture: placePicture(r.shift.placeName), tone: 'mint', title: `${r.shift.start} – ${r.shift.end}`, detail: r.shift.bonus ? <>{r.shift.placeName}, <b>thêm {brief(r.shift.bonus)}</b></> : r.shift.placeName, value: <><Sum>{amount(r.pay)}</Sum><small data-more="">{hours(r.minutes)}</small></>, onOpen: () => setShift({ id: r.id, placeId: r.shift.placeId, day: r.day, start: r.shift.start, end: r.shift.end, rate: String(r.shift.rate), bonus: r.shift.bonus ? String(r.shift.bonus) : '', note: r.shift.note, error: '' }) });
+  /* ---- Nguồn thu */
+  const gained = items.filter(i => i.kind === 'income' && (i.data as unknown as Income).sideId).map(i => ({ day: i.day ?? '', amount: (i.data as unknown as Income).amount })), months = recentMonths(gained, today, 6), year = sides.reduce((n, s) => n + s.yearTotal, 0), one = picked && tab === 'sources' ? months.find(x => x.month === picked) : undefined, gain = amount(one ? one.sum : year), most = Math.max(1, ...sides.map(s => s.yearTotal));
+
+  return <WalletPage name="sidejob">
+    <PageTabs label="Phần của trang Làm thêm" value={tab} onPick={t => { setTab(t); setPicked(null); }} items={[{ id: 'shifts', label: 'Ca làm', Icon: Clock }, { id: 'sources', label: 'Nguồn thu', Icon: Coins }]} />
     {tab === 'shifts' && <>
-      <header className="ledger-month"><button type="button" aria-label="Tháng trước" onClick={() => setMonth(nextMonth(month, -1))}><ChevronLeft size={20} /></button><strong>Tháng {Number(month.slice(5))}/{month.slice(0, 4)}</strong><button type="button" aria-label="Tháng sau" disabled={month >= today.slice(0, 7)} onClick={() => setMonth(nextMonth(month, 1))}><ChevronRight size={20} /></button></header>
-      <div className="records-card mm-hero"><BriefcaseBusiness size={22} aria-hidden="true" /><div className="money-stats"><span><small>Số ca</small><strong>{m.rows.length}</strong></span><span><small>Giờ làm</small><strong>{hours(m.minutes)}</strong></span><span><small>Tiền công</small><strong>{big(m.pay)}</strong></span></div></div>
-      {m.places.map(p => <div key={p.placeId} className="records-card shift-place"><div><strong>{p.name}</strong><small>{p.count} ca · {hours(p.minutes)} · {vnd(p.pay)}</small></div>
-        {p.settled ? <><span className="due-chip" data-tone="done">Đã chốt {vnd(p.settled.amount)}</span><button type="button" className="life-text-button" onClick={() => apply(unsettleMonth(p.placeId, month, p.settled!), 'Đã bỏ chốt và xoá khoản thu tương ứng.')}>Bỏ chốt</button></>
-          : <button type="button" className="life-secondary" onClick={() => apply(settleMonth(p.placeId, places.find(x => x.id === p.placeId)?.p, p.name, month, p.pay, month === today.slice(0, 7) ? today : `${month}-${String(new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate()).padStart(2, '0')}`), `Đã ghi ${vnd(p.pay)} vào Sổ chi tiêu.`)}>Chốt thành khoản thu</button>}
-        {p.settled && p.settled.amount !== p.pay && <p className="life-caption">Ca trong tháng đã đổi sau khi chốt ({vnd(p.pay)}). Bỏ chốt rồi chốt lại để khớp.</p>}
-      </div>)}
-      <ul className="records-plain shift-list">{m.rows.map(r => <li key={r.id}><button type="button" onClick={() => setShift({ id: r.id, placeId: r.shift.placeId, day: r.day, start: r.shift.start, end: r.shift.end, rate: String(r.shift.rate), bonus: r.shift.bonus ? String(r.shift.bonus) : '', note: r.shift.note, error: '' })}><span><strong>{shortDate(r.day)} · {r.shift.start}–{r.shift.end}</strong><small>{r.shift.placeName} · {hours(r.minutes)}{r.shift.bonus ? ` · thêm ${vnd(r.shift.bonus)}` : ''}</small></span><b>{vnd(r.pay)}</b></button></li>)}</ul>
-      {!m.rows.length && <p className="commit-empty">{places.length ? 'Tháng này chưa có ca nào.' : 'Thêm nơi làm thêm với lương mỗi giờ, rồi ghi từng ca. Cuối tháng chốt thành một khoản thu.'}</p>}
-      {places.length ? <button type="button" className="life-primary commit-add" onClick={openShift}><Plus size={17} aria-hidden="true" />Ghi một ca</button> : null}
-      <div className="life-chips">{places.map(p => <button type="button" key={p.id} onClick={() => setPlace({ id: p.id, name: p.p.name, rate: String(p.p.hourlyRate), sideId: p.p.sideId ?? '', note: p.p.note, error: '' })}>{p.p.name} · {k(p.p.hourlyRate)}/giờ</button>)}<button type="button" onClick={() => setPlace({ id: null, name: '', rate: '', sideId: '', note: '', error: '' })}><Plus size={14} aria-hidden="true" />Nơi làm</button></div>
-      {lowPlaces.length > 0 && <WageNote check={lowPlaces[0].check} lines={lowPlaces.map(p => `${p.name}: ${p.check.title[0].toLowerCase()}${p.check.title.slice(1)}`)} />}
+      <PageHero hue="green" label={`Tiền công tháng ${Number(month.slice(5))}`} picture="work" tag={<MonthTag month={month} today={today} onMonth={step => { setMonth(nextMonth(month, step)); setPicked(null); setAll(false); }} />} lead={<>{picked ? `${dayName(picked)}` : 'Tiền công'}{eye}</>} value={big} size={sized(big)} sub={rows.length ? picked ? `${rows.length} ca trong ${hours(minutes)}` : <>Trung bình <b>{amount(Math.round(pay / minutes * .6) * 100)}</b> mỗi giờ</> : picked ? 'Ngày này không có ca nào' : places.length ? 'Tháng này chưa ghi ca nào' : 'Thêm nơi làm rồi ghi từng ca'}>
+        <MonthBars label="Tiền công từng ngày trong tháng" days={series} today={today} picked={picked} onPick={setPicked} hidden={hidden} spoken={d => { const sum = series.find(x => x.day === d)?.sum ?? 0; return `${dayName(d)}: ${sum ? amount(sum) : 'không có ca'}`; }} />
+        <HeroStats items={[[`${m.rows.length} ca`, 'Đã làm'], [hours(m.minutes), 'Giờ công'], [m.places.length ? `${closed} trên ${m.places.length}` : '0 nơi', 'Đã chốt lương']]} />
+        <div className="wq-do"><button type="button" data-main="" onClick={openShift}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />{places.length ? 'Ghi một ca' : 'Thêm nơi làm'}</button></div>
+      </PageHero>
+      {done}
+      {m.places.length > 0 && <section className="wh-card" aria-labelledby="wq-settle"><div className="wh-head"><h3 className="wh-title" id="wq-settle">Chốt lương tháng {Number(month.slice(5))}</h3></div>
+        <ul className="wq-rows">{m.places.map(p => <li key={p.placeId} data-do={p.settled ? undefined : ''} className={p.settled ? 'wq-acted' : undefined}><div className="wq-row"><RowInside picture={placePicture(p.name)} tone="yellow" title={p.name} detail={p.settled ? p.settled.amount === p.pay ? 'Đã vào Thu chi' : <span data-late="">Đã chốt {brief(p.settled.amount)}, ca vừa đổi</span> : `${p.count} ca trong ${hours(p.minutes)}`} value={<Sum>{amount(p.pay)}</Sum>} income={!!p.settled} /></div>
+          {p.settled ? <button type="button" className="wq-act" aria-label={`Bỏ chốt ${p.name}`} onClick={() => apply(unsettleMonth(p.placeId, month, p.settled!), `Đã bỏ chốt ${p.name} và xoá khoản thu tương ứng.`, true)}><Undo2 size={17} strokeWidth={2.2} aria-hidden="true" /></button> : <NowButton text="Chốt lương" label={`Chốt lương ${p.name} thành khoản thu`} onClick={() => apply(settleMonth(p.placeId, places.find(x => x.id === p.placeId)?.p, p.name, month, p.pay, day), `Đã ghi ${vnd(p.pay)} từ ${p.name} vào Thu chi.`, true)} />}</li>)}</ul>
+        <p className="wq-note">Nhận lương rồi hãy chốt: cả tháng thành một khoản thu trong Thu chi.</p></section>}
+      <section className="wh-card" aria-labelledby="wq-shifts"><div className="wh-head"><h3 className="wh-title" id="wq-shifts">{!places.length ? 'Bạn làm thêm ở đâu?' : picked ? dayName(picked) : 'Các ca'}{!picked && m.rows.length > 0 && <small>{m.rows.length} ca</small>}</h3>{places.length > 0 && <button type="button" className="wh-new" data-tone="mint" aria-label="Ghi một ca" onClick={openShift}><Plus size={16} aria-hidden="true" />Ca</button>}</div>
+        {places.length ? <Agenda label="Các ca trong tháng" today={today} days={shown.length ? shown.map(g => ({ day: g.day, rows: g.rows.map(shiftRow) })) : [{ day: picked ?? day, rows: [], ask: <><span>Chưa có ca nào</span><button type="button" onClick={openShift}>Ghi ca</button></> }]} /> : <IdeaTiles label="Nơi hay làm thêm" items={PLACE_IDEAS} onPick={i => newPlace(i.title)} />}
+        {more > 0 && <button type="button" className="wq-more" onClick={() => setAll(true)}>Xem cả {rows.length} ca</button>}</section>
+      {places.length > 0 && <section className="wh-card" aria-labelledby="wq-places"><div className="wh-head"><h3 className="wh-title" id="wq-places">Nơi làm</h3><button type="button" className="wh-new" onClick={() => newPlace()}><Plus size={16} aria-hidden="true" />Thêm</button></div>
+        <ul className="wq-rows">{places.map(p => <li key={p.id}><button type="button" className="wq-row" onClick={() => setPlace({ id: p.id, name: p.p.name, rate: String(p.p.hourlyRate), sideId: p.p.sideId ?? '', note: p.p.note, error: '' })}><RowInside picture={placePicture(p.p.name)} tone="peach" title={p.p.name} detail={p.p.note || 'Chạm để sửa lương giờ'} value={<><Sum>{amount(p.p.hourlyRate)}</Sum><small data-more="">mỗi giờ</small></>} /></button></li>)}</ul>
+        {lowPlaces.length > 0 && <WageNote check={lowPlaces[0].check} lines={lowPlaces.map(p => `${p.name}: ${p.check.title[0].toLowerCase()}${p.check.title.slice(1)}`)} />}</section>}
     </>}
     {tab === 'sources' && <>
-      <ul className="commit-list">{sides.map(s => <li key={s.id}><button type="button" className="commit-main" onClick={() => setSide({ id: s.id, name: s.side.name, kind: s.side.kind, note: s.side.note, error: '' })}><span><strong>{s.side.name}</strong><small>{SIDE_LABELS[s.side.kind]} · tháng này {vnd(s.monthTotal)} · năm nay {vnd(s.yearTotal)}</small></span>
-        <span className="side-bars" aria-label={`3 tháng gần nhất: ${s.last3.map(vnd).join(', ')}`}>{[...s.last3].reverse().map((v, i) => <i key={i} style={{ height: Math.max(8, Math.round(v / Math.max(1, ...s.last3) * 100)) + '%' }} />)}</span></button>
-        <div className="commit-row-actions"><button type="button" className="life-secondary" onClick={() => setIncome({ sideId: s.id, name: s.side.name, kind: s.side.kind, amount: '', day: today, note: '', error: '' })}>Ghi khoản thu</button></div></li>)}</ul>
-      {!sides.length && <p className="commit-empty">Bán hàng online, nhận dạy kèm, viết bài… Mỗi nguồn một dòng để biết nguồn nào đều, nguồn nào thất thường.</p>}
-      <button type="button" className="life-secondary commit-add" onClick={() => setSide({ id: null, name: '', kind: 'freelance', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Thêm nguồn thu phụ</button>
-      <p className="life-caption">Khoản thu ghi ở đây cũng nằm trong Sổ chi tiêu. Thu nhập từ làm thêm có thể phải kê khai thuế thu nhập cá nhân; hỏi nơi trả tiền hoặc cơ quan thuế khi chưa rõ.</p>
+      <PageHero hue="green" label="Nguồn thu phụ" picture="pay" tag={<HeroTag Icon={Coins}>Nguồn thu phụ</HeroTag>} lead={<>{one ? `Tháng ${Number(one.month.slice(5))} thu thêm` : 'Thu thêm năm nay'}{eye}</>} value={gain} size={sized(gain)} sub={sides.length ? <>Tháng này <b>{brief(sides.reduce((n, s) => n + s.monthTotal, 0))}</b></> : 'Bán hàng, dạy kèm, viết bài, nhận việc lẻ'}>
+        <HeroCols label="Thu thêm sáu tháng gần đây" picked={picked} hidden={hidden} onPick={setPicked} items={months.map(x => ({ key: x.month, label: `Th ${Number(x.month.slice(5))}`, sum: x.sum, spoken: `Tháng ${Number(x.month.slice(5))}: ${x.sum ? amount(x.sum) : 'chưa có'}` }))} />
+        <div className="wq-do"><button type="button" data-main="" onClick={() => newSide()}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Nguồn thu mới</button></div>
+      </PageHero>
+      {done}
+      <section className="wh-card" aria-labelledby="wq-sides"><div className="wh-head"><h3 className="wh-title" id="wq-sides">{sides.length ? 'Nguồn nào đều tay' : 'Bạn kiếm thêm từ đâu?'}</h3></div>
+        {sides.length > 0 && <ul className="wq-limits">{sides.map(s => { const steady = s.last3.filter(Boolean).length; return <GoalRow key={s.id} picture={SIDE_LOOKS[s.side.kind][0]} tone={SIDE_LOOKS[s.side.kind][1]} title={s.side.name} value={<Sum>{amount(s.yearTotal)}</Sum>} level={s.yearTotal / most} detail={steady ? `Có tiền ${steady} trong 3 tháng` : SIDE_LABELS[s.side.kind]} onOpen={() => setSide({ id: s.id, name: s.side.name, kind: s.side.kind, note: s.side.note, error: '' })} now={{ Icon: Plus, text: 'Ghi thu', label: `Ghi khoản thu từ ${s.side.name}`, soft: true, onClick: () => setIncome({ sideId: s.id, name: s.side.name, kind: s.side.kind, amount: '', day: today, note: '', error: '' }) }} />; })}</ul>}
+        {sides.length < 2 && <IdeaTiles label="Nguồn thu hay có" items={SIDE_IDEAS.filter(i => !sides.some(s => s.side.kind === i.kind)).slice(0, sides.length ? 2 : 4)} onPick={i => newSide(i.title, SIDE_IDEAS.find(x => x.title === i.title)!.kind)} />}
+        <p className="wq-note">Khoản thu ghi ở đây cũng nằm trong Thu chi. Thu nhập làm thêm có thể phải kê khai thuế, chưa rõ thì hỏi nơi trả tiền.</p></section>
     </>}
+    {tips}
     <Sync space={space} notify={notify} />
 
-    {shift && <ShiftPanel form={shift} today={today} places={places} wage={shiftWage} recorded={recorded} onChange={setShift} onSave={() => saveShift()} onNext={shift.id ? undefined : () => saveShift(true)} onClose={() => setShift(null)} onDelete={shift.id ? () => { if (apply([{ id: shift.id!, deleted: true }], 'Đã xoá ca.')) setShift(null); } : undefined} />}
-    {place && <PlacePanel form={place} sides={sides} wage={placeWage} onChange={setPlace} onSave={savePlace} onClose={() => setPlace(null)} onDelete={place.id ? () => { if (apply([{ id: place.id!, deleted: true }], 'Đã xoá nơi làm. Các ca cũ vẫn giữ.')) setPlace(null); } : undefined} />}
-    {side && (() => { const row = sides.find(s => s.id === side.id); return <SidePanel form={side} totals={row ? { month: row.monthTotal, year: row.yearTotal } : null} onChange={setSide} onSave={saveSide} onClose={() => setSide(null)} onDelete={side.id ? () => { if (apply([{ id: side.id!, deleted: true }], 'Đã xoá nguồn thu. Khoản thu cũ vẫn trong Sổ chi tiêu.')) setSide(null); } : undefined} />; })()}
+    {shift && <ShiftPanel form={shift} today={today} places={places} wage={shiftWage} recorded={recorded} onChange={setShift} onSave={() => saveShift()} onNext={shift.id ? undefined : () => saveShift(true)} onClose={() => setShift(null)} onDelete={shift.id ? () => { if (apply([{ id: shift.id!, deleted: true }], 'Đã xoá ca.', true)) setShift(null); } : undefined} />}
+    {place && <PlacePanel form={place} sides={sides} wage={placeWage} onChange={setPlace} onSave={savePlace} onClose={() => setPlace(null)} onDelete={place.id ? () => { if (apply([{ id: place.id!, deleted: true }], 'Đã xoá nơi làm. Các ca cũ vẫn giữ.', true)) setPlace(null); } : undefined} />}
+    {side && (() => { const row = sides.find(s => s.id === side.id); return <SidePanel form={side} totals={row ? { month: row.monthTotal, year: row.yearTotal } : null} onChange={setSide} onSave={saveSide} onClose={() => setSide(null)} onDelete={side.id ? () => { if (apply([{ id: side.id!, deleted: true }], 'Đã xoá nguồn thu. Khoản thu cũ vẫn trong Thu chi.', true)) setSide(null); } : undefined} />; })()}
     {income && <SideIncomePanel form={income} today={today} month={sides.find(s => s.id === income.sideId)?.monthTotal ?? 0} onChange={setIncome} onSave={saveIncome} onClose={() => setIncome(null)} />}
-  </section>;
+  </WalletPage>;
 }
 
 // ---------- Ngân sách sự kiện ----------
-export function EventBudgetWorkspace({ notify, onOpenPacking }: { notify: (m: string) => void; onOpenPacking?: () => void }) {
-  const { space, apply, items } = useMoney(notify);
-  const today = dayKey(new Date());
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [form, setForm] = useState<EventForm | null>(null);
-  const [saving, setSaving] = useState<{ eventId: string; sign: 1 | -1; error: string } | null>(null);
-  const [line, setLine] = useState<EventLineForm | null>(null);
-  const [spend, setSpend] = useState<SpendForm | null>(null);
-  const [linking, setLinking] = useState<string | null>(null);
+const eventLook = (ev: Pick<EventBudget, 'name' | 'trip'>): readonly [PictureId, PageTone] => ev.trip ? ['trip', 'sky'] : /tết/i.test(ev.name) ? ['tet', 'peach'] : /cưới|hỏi/i.test(ev.name) ? ['gift', 'pink'] : [wordPicture(ev.name) ?? 'due', 'yellow'];
+/** Tên hạng mục hay gặp của sự kiện; từ lạ thì theo bảng từ chung, cuối cùng lấy hình của chính sự kiện. */
+const linePictureOf = (name: string, fallback: PictureId): PictureId => /lì xì/i.test(name) ? 'tet' : /phong bì|tiền mừng/i.test(name) ? 'cash' : /chỗ ở|khách sạn|homestay/i.test(name) ? 'rent' : /^vé|đi lại|di chuyển/i.test(name) ? 'bus' : /vui chơi|tham quan/i.test(name) ? 'map' : /trang phục/i.test(name) ? 'clothes' : /sắm/i.test(name) ? 'shopping' : wordPicture(name) ?? fallback;
+const EVENT_TILES: readonly Idea[] = [{ title: 'Tết', picture: 'tet', tone: 'peach', text: 'Quà, lì xì' }, { title: 'Đám cưới', fill: 'Đám cưới bạn', picture: 'gift', tone: 'pink', text: 'Phong bì' }, { title: 'Sinh nhật', picture: 'album', tone: 'yellow', text: 'Quà, bánh' }, { title: 'Chuyến đi', picture: 'trip', tone: 'sky', text: 'Vé, chỗ ở' }];
+// Nơi khác trong Ví (Trung tâm Tết) mở thẳng tới một sự kiện, cùng kiểu với openSavingTab.
+const opening: { event: string | null } = { event: null };
+export const openEvent = (id: string) => { opening.event = id; };
+export function EventBudgetWorkspace({ notify, hidden, eye, tips, onOpenPacking }: PageProps & { onOpenPacking?: () => void }) {
+  const { money: space, apply, quiet, done } = useMoneyChanges(notify), today = dayKey(new Date()), items = space.items as readonly LifeItem[];
+  const [openId, setOpenId] = useState<string | null>(() => { const id = opening.event; opening.event = null; return id; }), [form, setForm] = useState<EventForm | null>(null), [saving, setSaving] = useState<{ eventId: string; sign: 1 | -1; error: string } | null>(null), [line, setLine] = useState<EventLineForm | null>(null), [spend, setSpend] = useState<SpendForm | null>(null), [linking, setLinking] = useState<string | null>(null), [all, setAll] = useState(false);
   if (!space.ready) return <p role="status">Đang mở…</p>;
-  const events = eventViews(items, today), open = events.find(e => e.id === openId) ?? null;
+  const amount = (n: number) => hidden ? '••••' : vnd(n), brief = (n: number) => hidden ? '••••' : roundMoney(n), events = eventViews(items, today), open = events.find(e => e.id === openId) ?? events[0] ?? null, pick = (id: string) => { setOpenId(id); setAll(false); };
+  const blank = (name = ''): void => setForm({ id: null, name, date: '', note: '', lines: EVENT_IDEAS.find(([n]) => n === name)?.[1].join('\n') ?? '', closed: false, trip: name === 'Chuyến đi', destination: '', endDate: '', target: '', error: '' });
+  const edit = (id: string, ev: EventBudget, target?: number): void => setForm({ id, name: ev.name, date: ev.eventDate ?? '', note: ev.note, lines: '', closed: ev.closed, trip: !!ev.trip, destination: ev.trip?.destination ?? '', endDate: ev.trip?.endDate ?? '', target: String(ev.trip?.savingsTarget ?? target ?? '') || '', error: '' });
   const saveForm = () => {
     if (!form) return;
     if (!form.name.trim()) { setForm({ ...form, error: 'Đặt tên cho sự kiện.' }); return; }
@@ -127,18 +143,17 @@ export function EventBudgetWorkspace({ notify, onOpenPacking }: { notify: (m: st
     if (form.trip && form.endDate && form.date && form.endDate < form.date) { setForm({ ...form, error: 'Ngày về phải sau ngày đi.' }); return; }
     const id = form.id ?? null, changes: LifeChange[] = [], before = form.id ? events.find(e => e.id === form.id)?.ev : undefined;
     const base: EventBudget = { name: form.name.trim(), eventDate: form.date || null, note: form.note.trim(), closed: form.closed };
-    const ev = eventChange(id, form.trip ? tripWith(base, { destination: form.destination.trim(), endDate: form.endDate || null, savingsTarget: target, saved: before?.trip?.saved ?? 0 }) : base);
+    const ev = eventChange(id, form.trip ? tripWith(base, { destination: form.destination.trim(), endDate: form.endDate || null, savingsTarget: target, saved: before?.trip?.saved ?? 0, ...(before?.trip?.tasks ? { tasks: before.trip.tasks } : {}) }) : base);
     changes.push(ev);
     if (!form.id) form.lines.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 20).forEach((name, i) => changes.push(eventItemChange(ev.id, null, { name: name.slice(0, 60), planned: 0, sort: i })));
-    if (apply(changes, form.id ? 'Đã lưu.' : 'Đã tạo sự kiện. Đặt số tiền dự kiến cho từng hạng mục nhé.')) { setForm(null); if (!form.id) setOpenId(ev.id); }
+    if (apply(changes, form.id ? 'Đã lưu.' : 'Đã tạo sự kiện. Đặt số tiền dự kiến cho từng hạng mục nhé.')) { setForm(null); if (!form.id) pick(ev.id); }
   };
   const saveSaving = (value: string, sign: 1 | -1) => {
     if (!saving) return;
-    const amount = amountOf(value), row = events.find(e => e.id === saving.eventId);
-    if (!amount || !row?.ev.trip) { setSaving({ ...saving, error: 'Ghi số tiền, ví dụ 500k.' }); return; }
-    const next = Math.max(0, row.ev.trip.saved + sign * amount);
-    if (sign < 0 && amount > row.ev.trip.saved) { setSaving({ ...saving, error: `Mới để dành ${vnd(row.ev.trip.saved)}, không rút quá số này.` }); return; }
-    if (apply([eventChange(row.id, tripWith(row.ev, { saved: next }))], sign > 0 ? `Đã để dành thêm ${vnd(amount)} cho chuyến đi.` : `Đã rút ${vnd(amount)}.`)) setSaving(null);
+    const sum = amountOf(value), row = events.find(e => e.id === saving.eventId);
+    if (!sum || !row?.ev.trip) { setSaving({ ...saving, error: 'Ghi số tiền, ví dụ 500k.' }); return; }
+    if (sign < 0 && sum > row.ev.trip.saved) { setSaving({ ...saving, error: `Mới để dành ${vnd(row.ev.trip.saved)}, không rút quá số này.` }); return; }
+    if (apply([eventChange(row.id, tripWith(row.ev, { saved: Math.max(0, row.ev.trip.saved + sign * sum) }))], sign > 0 ? `Đã để dành thêm ${vnd(sum)} cho chuyến đi.` : `Đã rút ${vnd(sum)}.`, true)) setSaving(null);
   };
   const saveLine = () => {
     if (!line) return;
@@ -149,67 +164,66 @@ export function EventBudgetWorkspace({ notify, onOpenPacking }: { notify: (m: st
   const newSpend = (eventId: string, itemId = '') => setSpend({ eventId, itemId, amount: '', day: today, category: 'Mua sắm', note: '', error: '' });
   const saveSpend = () => {
     if (!spend) return;
-    const amount = amountOf(spend.amount);
-    if (amount === null || !spend.day) { setSpend({ ...spend, error: 'Ghi số tiền và ngày chi.' }); return; }
+    const sum = amountOf(spend.amount);
+    if (sum === null || !spend.day) { setSpend({ ...spend, error: 'Ghi số tiền và ngày chi.' }); return; }
     const ev = events.find(e => e.id === spend.eventId);
-    if (apply([expenseChange(null, spend.day, { amount, category: spend.category, note: spend.note.trim() || ev?.ev.name || '', method: null, emotion: null, eventId: spend.eventId, ...(spend.itemId ? { eventItemId: spend.itemId } : {}) })], `Đã ghi ${vnd(amount)} vào Sổ chi tiêu.`)) setSpend(null);
+    if (apply([expenseChange(null, spend.day, { amount: sum, category: spend.category, note: spend.note.trim() || ev?.ev.name || '', method: null, emotion: null, eventId: spend.eventId, ...(spend.itemId ? { eventItemId: spend.itemId } : {}) })], `Đã ghi ${vnd(sum)} vào Thu chi.`, true)) setSpend(null);
   };
-
-  return <section className="life-records money-more" aria-label="Ngân sách sự kiện">
-    {!open ? <>
-      <ul className="commit-list">{events.map(e => <li key={e.id} data-done={e.ev.closed || undefined}><button type="button" className="commit-main" onClick={() => setOpenId(e.id)}><span><strong>{e.ev.trip && <Plane size={14} aria-label="Chuyến đi" />}{e.ev.name}</strong><small>{e.planned ? `Đã chi ${vnd(e.spent)} / dự kiến ${vnd(e.planned)}` : `Đã chi ${vnd(e.spent)}`}{e.ev.eventDate ? ` · ${shortDate(e.ev.eventDate)}/${e.ev.eventDate.slice(0, 4)}` : ''}</small></span>
-        {e.ev.closed ? <span className="due-chip" data-tone="done">Đã xong</span> : e.daysTo !== null ? <span className="due-chip" data-tone={e.daysTo < 0 ? 'done' : e.daysTo <= 14 ? 'soon' : 'later'}>{e.daysTo < 0 ? 'Đã qua' : e.daysTo === 0 ? 'Hôm nay' : `Còn ${e.daysTo} ngày`}</span> : null}</button>
-        {e.planned > 0 && <i className="ledger-bar" data-limit><b data-over={e.spent > e.planned || undefined} style={{ width: Math.min(100, Math.round(e.spent / e.planned * 100)) + '%' }} /></i>}</li>)}</ul>
-      {!events.length && <p className="commit-empty">Tết, đám cưới bạn, sinh nhật, chuyến đi… Chia hạng mục, đặt số dự kiến và gắn các khoản chi để biết còn bao nhiêu.</p>}
-      <div className="life-chips">{EVENT_IDEAS.map(([name, lines]) => <button type="button" key={name} onClick={() => setForm({ id: null, name, date: '', note: '', lines: lines.join('\n'), closed: false, trip: name === 'Chuyến đi', destination: '', endDate: '', target: '', error: '' })}><Plus size={14} aria-hidden="true" />{name}</button>)}<button type="button" onClick={() => setForm({ id: null, name: '', date: '', note: '', lines: '', closed: false, trip: false, destination: '', endDate: '', target: '', error: '' })}><Plus size={14} aria-hidden="true" />Tự đặt</button></div>
-    </> : <>
-      <button type="button" className="life-text-button event-back" onClick={() => setOpenId(null)}><ChevronLeft size={16} aria-hidden="true" />Tất cả sự kiện</button>
-      <div className="records-card mm-hero"><CalendarHeart size={22} aria-hidden="true" /><div className="money-stats"><span><small>Dự kiến</small><strong>{big(open.planned)}</strong></span><span><small>Đã chi</small><strong>{big(open.spent)}</strong></span><span data-tone={open.left < 0 ? 'down' : undefined}><small>{open.left < 0 ? 'Vượt' : 'Còn lại'}</small><strong>{big(Math.abs(open.left))}</strong></span></div></div>
-      <h3 className="records-subhead">{open.ev.name}{open.ev.eventDate ? ` · ${shortDate(open.ev.eventDate)}/${open.ev.eventDate.slice(0, 4)}` : ''}</h3>
-      {open.ev.trip && <TripBlock ev={open.ev} planned={open.planned} today={today} onOpenPacking={onOpenPacking} onTasks={next => apply([eventChange(open.id, next)], 'Đã cập nhật việc trước chuyến đi.')} onAdjust={sign => setSaving({ eventId: open.id, sign, error: '' })} onSetTarget={() => setForm({ id: open.id, name: open.ev.name, date: open.ev.eventDate ?? '', note: open.ev.note, lines: '', closed: open.ev.closed, trip: true, destination: open.ev.trip!.destination, endDate: open.ev.trip!.endDate ?? '', target: open.planned ? String(open.planned) : '', error: '' })} />}
-      <ul className="commit-list">{open.rows.map(r => <li key={r.id}><button type="button" className="commit-main" onClick={() => setLine({ eventId: open.id, id: r.id, name: r.item.name, planned: r.item.planned ? String(r.item.planned) : '', sort: r.item.sort, error: '' })}><span><strong>{r.item.name}</strong><small>{vnd(r.spent)}{r.item.planned ? ` / ${vnd(r.item.planned)}` : ' · chưa đặt dự kiến'}</small></span>{r.over && <span className="due-chip" data-tone="late">Vượt {vnd(r.spent - r.item.planned)}</span>}</button>
-        {r.item.planned > 0 && <i className="ledger-bar" data-limit><b data-over={r.over || undefined} style={{ width: Math.min(100, Math.round(r.spent / r.item.planned * 100)) + '%' }} /></i>}</li>)}</ul>
-      {open.loose > 0 && <p className="life-caption">Chưa xếp hạng mục: {vnd(open.loose)}.</p>}
-      <div className="commit-row-actions"><button type="button" className="life-primary" onClick={() => newSpend(open.id, open.rows[0]?.id)}><Plus size={15} aria-hidden="true" />Ghi khoản chi</button><button type="button" className="life-secondary" onClick={() => setLinking(open.id)}><Link2 size={15} aria-hidden="true" />Gắn khoản đã ghi</button><button type="button" className="life-text-button" onClick={() => setLine({ eventId: open.id, id: null, name: '', planned: '', sort: open.rows.length, error: '' })}>Thêm hạng mục</button></div>
-      {open.expenses.length > 0 && <><h4 className="ledger-subhead">Khoản chi đã gắn</h4><ul className="records-plain event-expenses">{open.expenses.map(x => <li key={x.id}><span><strong>{x.data.note || x.data.category}</strong><small>{shortDate(x.day)} · {open.rows.find(r => r.id === x.data.eventItemId)?.item.name ?? 'Chưa xếp hạng mục'}</small></span><b>{vnd(x.data.amount)}</b><button type="button" className="life-text-button" onClick={() => apply([linkExpense(x.id, x.day, x.data, null)], 'Đã gỡ khỏi sự kiện. Khoản chi vẫn trong sổ.')}>Gỡ</button></li>)}</ul></>}
-      <button type="button" className="life-text-button" onClick={() => setForm({ id: open.id, name: open.ev.name, date: open.ev.eventDate ?? '', note: open.ev.note, lines: '', closed: open.ev.closed, trip: !!open.ev.trip, destination: open.ev.trip?.destination ?? '', endDate: open.ev.trip?.endDate ?? '', target: open.ev.trip?.savingsTarget ? String(open.ev.trip.savingsTarget) : '', error: '' })}>Sửa sự kiện</button>
-    </>}
-    <Sync space={space} notify={notify} />
-
-    {form && <EventPanel form={form} today={today} saved={events.find(e => e.id === form.id)?.ev.trip?.saved ?? 0} onChange={setForm} onSave={saveForm} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply(deleteEvent(items, form.id!), 'Đã xoá sự kiện. Các khoản chi vẫn trong Sổ chi tiêu.')) { setForm(null); setOpenId(null); } } : undefined} />}
+  const forms = <>
+    {form && <EventPanel form={form} today={today} saved={events.find(e => e.id === form.id)?.ev.trip?.saved ?? 0} onChange={setForm} onSave={saveForm} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply(deleteEvent(items, form.id!), 'Đã xoá sự kiện. Các khoản chi vẫn trong Thu chi.', true)) { setForm(null); setOpenId(null); } } : undefined} />}
     {saving && (() => { const ev = events.find(e => e.id === saving.eventId)?.ev; return ev && <TripSavePanel name={ev.name} saved={ev.trip?.saved ?? 0} target={ev.trip?.savingsTarget ?? null} startOut={saving.sign < 0} error={saving.error} onSave={saveSaving} onClose={() => setSaving(null)} />; })()}
-    {line && (() => { const event = events.find(e => e.id === line.eventId), row = event?.rows.find(r => r.id === line.id); return <EventLinePanel form={line} event={event?.ev.name ?? ''} spent={row?.spent ?? 0} others={(event?.planned ?? 0) - (row?.item.planned ?? 0)} onChange={setLine} onSave={saveLine} onClose={() => setLine(null)} onDelete={line.id ? () => { if (apply(deleteEventItem(items, line.eventId, line.id!), 'Đã xoá hạng mục.')) setLine(null); } : undefined} />; })()}
+    {line && (() => { const event = events.find(e => e.id === line.eventId), row = event?.rows.find(r => r.id === line.id); return <EventLinePanel form={line} event={event?.ev.name ?? ''} spent={row?.spent ?? 0} others={(event?.planned ?? 0) - (row?.item.planned ?? 0)} onChange={setLine} onSave={saveLine} onClose={() => setLine(null)} onDelete={line.id ? () => { if (apply(deleteEventItem(items, line.eventId, line.id!), 'Đã xoá hạng mục.', true)) setLine(null); } : undefined} />; })()}
     {spend && (() => { const event = events.find(e => e.id === spend.eventId); return <EventSpendPanel form={spend} today={today} event={event?.ev.name ?? 'sự kiện'} lines={event?.rows ?? []} onChange={setSpend} onSave={saveSpend} onClose={() => setSpend(null)} />; })()}
-    {linking && (() => { const event = events.find(e => e.id === linking), rows = recentExpenses(items, today).filter(x => x.data.eventId !== linking).slice(0, 60); return <EventLinkPanel event={event?.ev.name ?? 'sự kiện'} picture={event?.ev.trip ? 'trip' : wordPicture(event?.ev.name ?? '') ?? 'week'} rows={rows} onClose={() => setLinking(null)} onSpend={() => { setLinking(null); newSpend(linking, event?.rows[0]?.id); }}
-      onSave={ids => { if (apply(rows.filter(x => ids.includes(x.id)).map(x => linkExpense(x.id, x.day, x.data, linking)), `Đã gắn ${ids.length} khoản vào ${event?.ev.name ?? 'sự kiện'}.`)) setLinking(null); }} />; })()}
-  </section>;
+    {linking && (() => { const event = events.find(e => e.id === linking), rows = recentExpenses(items, today).filter(x => x.data.eventId !== linking).slice(0, 60); return <EventLinkPanel event={event?.ev.name ?? 'sự kiện'} picture={event ? eventLook(event.ev)[0] : 'due'} rows={rows} onClose={() => setLinking(null)} onSpend={() => { setLinking(null); newSpend(linking, event?.rows[0]?.id); }}
+      onSave={ids => { if (apply(rows.filter(x => ids.includes(x.id)).map(x => linkExpense(x.id, x.day, x.data, linking)), `Đã gắn ${ids.length} khoản vào ${event?.ev.name ?? 'sự kiện'}.`, true)) setLinking(null); }} />; })()}
+  </>;
+
+  if (!open) return <WalletPage name="event">
+    <PageHero hue="yellow" label="Ngân sách sự kiện" picture="due" tag={<HeroTag Icon={CalendarHeart}>Sự kiện sắp tới</HeroTag>} lead="Lo trước cho dịp lớn" value={<button type="button" className="wh-enter" onClick={() => blank()}>Tạo sự kiện<Plus aria-hidden="true" /></button>} sub="Chia hạng mục, đặt mức, rồi đếm ngược"><GhostLine ticks={['Nay', '2 tuần', '1 tuần', 'Hôm đó']} /></PageHero>
+    {done}
+    <section className="wh-card" aria-labelledby="wq-kinds"><div className="wh-head"><h3 className="wh-title" id="wq-kinds">Dịp nào sắp tới?</h3></div><IdeaTiles label="Dịp hay có" items={EVENT_TILES} onPick={i => blank(i.fill ?? i.title)} /><p className="wq-note">Mẫu có sẵn hạng mục, bạn chỉ cần đặt số tiền. Khoản chi gắn vào sự kiện vẫn nằm trong Thu chi.</p></section>
+    {tips}<Sync space={space} notify={notify} />{forms}
+  </WalletPage>;
+
+  const { ev } = open, look = eventLook(ev), over = open.left < 0, big = amount(open.planned ? Math.abs(open.left) : open.spent), used = open.planned ? open.spent / open.planned : 0, left = open.daysTo, daily = left && left > 0 && open.left > 0 ? Math.floor(open.left / left / 1000) * 1000 : null, days = [...new Set(open.expenses.map(x => x.day))].map(day => ({ day, rows: open.expenses.filter(x => x.day === day) })), shown = all ? days : firstDays(days, 5), more = open.expenses.length - shown.reduce((n, g) => n + g.rows.length, 0);
+  const when = left === null ? 'Chưa chọn ngày' : left < 0 ? 'Đã qua' : left === 0 ? 'Hôm nay' : `${left} ngày`;
+  return <WalletPage name="event">
+    <Rooms label="Các sự kiện" value={open.id} onPick={pick} add="Sự kiện mới" onAdd={() => blank()} items={events.map(e => ({ id: e.id, title: e.ev.name, text: e.ev.closed ? 'Đã xong' : e.daysTo === null ? 'Chưa chọn ngày' : e.daysTo < 0 ? 'Đã qua' : e.daysTo === 0 ? 'Hôm nay' : `Còn ${e.daysTo} ngày`, picture: eventLook(e.ev)[0], tone: eventLook(e.ev)[1], bad: e.left < 0 && e.planned > 0 }))} />
+    <PageHero hue="yellow" label={`Ngân sách ${ev.name}`} picture={look[0]} bad={over && open.planned > 0} tag={<HeroTag Icon={CalendarHeart} label={`Sửa ${ev.name}`} end={<Pencil size={14} strokeWidth={2.5} aria-hidden="true" />} onClick={() => edit(open.id, ev)}>{ev.name}</HeroTag>} lead={<>{!open.planned ? 'Đã chi' : over ? 'Vượt dự kiến' : ev.closed ? 'Còn dư' : 'Còn được chi'}{eye}</>} value={big} size={sized(big)} sub={open.planned ? <>trên dự kiến <b>{amount(open.planned)}</b></> : 'Đặt mức cho từng mục để biết còn bao nhiêu'}>
+      <Meter value={used} label={`Đã chi ${Math.round(used * 100)}% dự kiến`} /><p className="wq-ends"><span>Đã chi {brief(open.spent)}</span><span>{open.planned ? `${Math.round(used * 100)}%` : 'Chưa đặt mức'}</span></p>
+      <HeroStats items={[[when, ev.eventDate ? `${left! > 0 ? 'Tới ngày' : 'Ngày'} ${dayMonth(ev.eventDate)}` : 'Ngày diễn ra'], left !== null && left < 0 ? [brief(open.spent), 'Đã chi'] : [daily ? brief(daily) : '0 ₫', 'Mỗi ngày còn'], [`${open.expenses.length} khoản`, 'Đã gắn']]} />
+      <div className="wq-do"><button type="button" data-main="" onClick={() => newSpend(open.id, open.rows[0]?.id)}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Ghi khoản chi</button><button type="button" onClick={() => setLinking(open.id)}><Link2 size={17} strokeWidth={2.4} aria-hidden="true" />Gắn sẵn có</button></div>
+    </PageHero>
+    {done}
+    <section className="wh-card" aria-labelledby="wq-lines"><div className="wh-head"><h3 className="wh-title" id="wq-lines">Hạng mục</h3><button type="button" className="wh-new" aria-label="Thêm hạng mục" onClick={() => setLine({ eventId: open.id, id: null, name: '', planned: '', sort: open.rows.length, error: '' })}><Plus size={16} aria-hidden="true" />Thêm</button></div>
+      {open.rows.length > 0 && <ul className="wq-limits">{open.rows.map(r => <GoalRow key={r.id} picture={linePictureOf(r.item.name, look[0])} tone={look[1]} title={r.item.name} value={<Sum>{amount(r.spent)}</Sum>} bad={r.over} level={r.item.planned ? r.spent / r.item.planned : 0} detail={r.over ? <span data-late="">Vượt {brief(r.spent - r.item.planned)}</span> : r.item.planned ? `trên ${amount(r.item.planned)}` : 'Chạm để đặt mức'} onOpen={() => setLine({ eventId: open.id, id: r.id, name: r.item.name, planned: r.item.planned ? String(r.item.planned) : '', sort: r.item.sort, error: '' })} now={{ Icon: Plus, text: 'Chi', label: `Ghi khoản chi cho ${r.item.name}`, soft: true, onClick: () => newSpend(open.id, r.id) }} />)}</ul>}
+      {!open.rows.length && <p className="wq-note">Chia thành vài mục như quà, đi lại, ăn uống để thấy tiền đi đâu.</p>}
+      {open.loose > 0 && <p className="wq-note">Còn {amount(open.loose)} chưa xếp vào mục nào.</p>}</section>
+    {ev.trip && <TripCards ev={ev} planned={open.planned} today={today} amount={amount} brief={brief} onOpenPacking={onOpenPacking} onTasks={next => quiet([eventChange(open.id, next)])} onAdjust={sign => setSaving({ eventId: open.id, sign, error: '' })} onSetTarget={() => edit(open.id, ev, open.planned || undefined)} />}
+    {open.expenses.length > 0 && <section className="wh-card" aria-labelledby="wq-linked"><div className="wh-head"><h3 className="wh-title" id="wq-linked">Khoản chi đã gắn<small>{open.expenses.length} khoản</small></h3></div>
+      <Agenda label="Khoản chi của sự kiện" today={today} withMonth days={shown.map(g => ({ day: g.day, rows: g.rows.map((x): AgendaRow => ({ id: x.id, picture: linePicture({ title: x.data.note, income: false, category: x.data.category }), tone: CATEGORY_TONES[x.data.category as Expense['category']] as PageTone, title: upperFirst(x.data.note || x.data.category), detail: open.rows.find(r => r.id === x.data.eventItemId)?.item.name ?? 'Chưa xếp mục', value: <Sum>{amount(x.data.amount)}</Sum>, act: { Icon: Unlink, label: `Gỡ ${x.data.note || x.data.category} khỏi sự kiện`, onClick: () => apply([linkExpense(x.id, x.day, x.data, null)], 'Đã gỡ khỏi sự kiện. Khoản chi vẫn trong Thu chi.', true) } })) }))} />
+      {more > 0 && <button type="button" className="wq-more" onClick={() => setAll(true)}>Xem cả {open.expenses.length} khoản</button>}</section>}
+    {tips}<Sync space={space} notify={notify} />{forms}
+  </WalletPage>;
 }
 
-function TripBlock({ ev, planned, today, onAdjust, onSetTarget, onTasks, onOpenPacking }: { ev: EventBudget; planned: number; today: string; onAdjust: (sign: 1 | -1) => void; onSetTarget: () => void; onTasks: (next: EventBudget) => boolean; onOpenPacking?: () => void }) {
-  const s = tripSavings(ev, today), nights = tripNights(ev), t = ev.trip!;
-  return <div className="records-card trip-card">
-    <p className="trip-line"><Plane size={16} aria-hidden="true" />{t.destination || 'Chuyến đi'}{ev.eventDate ? ` · ${shortDate(ev.eventDate)}${t.endDate ? ` → ${shortDate(t.endDate)}` : ''}` : ''}{nights !== null ? ` · ${nights + 1} ngày ${nights} đêm` : ''}</p>
-    {s ? <>
-      {s.behind && <p className="ml-alert-inline" role="status">Còn {s.daysTo} ngày tới ngày đi mà mới để dành {s.pct}%. Còn thiếu {vnd(s.left)}.</p>}
-      <div className="money-stats"><span><small>Đã để dành</small><strong>{vnd(s.saved)}</strong></span><span><small>Mục tiêu</small><strong>{vnd(s.target)}</strong></span><span data-tone={s.full ? 'up' : undefined}><small>{s.full ? 'Đã đủ' : 'Còn thiếu'}</small><strong>{s.full ? `${s.pct}%` : vnd(s.left)}</strong></span></div>
-      <i className="ledger-bar" data-limit><b style={{ width: s.pct + '%' }} /></i>
-      <div className="commit-row-actions"><button type="button" className="life-secondary" onClick={() => onAdjust(1)}>Để dành thêm</button>{s.saved > 0 && <button type="button" className="life-text-button" onClick={() => onAdjust(-1)}>Rút ra</button>}</div>
-    </> : <><p className="life-caption">Đặt mục tiêu tiết kiệm riêng cho chuyến đi{planned ? ` (gợi ý: bằng số dự kiến chi ${vnd(planned)})` : ''} để biết mỗi tuần cần để dành bao nhiêu.</p><button type="button" className="life-secondary" onClick={onSetTarget}>Đặt mục tiêu tiết kiệm</button></>}
-    <TripTasks ev={ev} onTasks={onTasks} />
-    <div className="trip-pack"><Luggage size={16} aria-hidden="true" /><span>Đồ cần mang soạn ở mục Soạn đồ, có mẫu theo hoàn cảnh.</span>{onOpenPacking && <button type="button" className="life-secondary" onClick={onOpenPacking}>Mở Soạn đồ</button>}</div>
-  </div>;
-}
-
-// Việc cần làm trước chuyến đi: gợi ý sẵn vài việc hay quên, thêm việc riêng, tick khi xong.
-function TripTasks({ ev, onTasks }: { ev: EventBudget; onTasks: (next: EventBudget) => boolean }) {
-  const [draft, setDraft] = useState(''), [error, setError] = useState('');
-  const tasks = tripTasks(ev), ideas = missingTripIdeas(ev), progress = tripTaskProgress(ev);
+/** Riêng cho chuyến đi: tiền để dành trước ngày đi, việc cần xong trước khi đi, và lối sang Soạn đồ. */
+function TripCards({ ev, planned, today, amount, brief, onAdjust, onSetTarget, onTasks, onOpenPacking }: { ev: EventBudget; planned: number; today: string; amount: (n: number) => string; brief: (n: number) => string; onAdjust: (sign: 1 | -1) => void; onSetTarget: () => void; onTasks: (next: EventBudget) => boolean; onOpenPacking?: () => void }) {
+  const s = tripSavings(ev, today), nights = tripNights(ev), t = ev.trip!, [draft, setDraft] = useState(''), [error, setError] = useState(''), tasks = tripTasks(ev), ideas = missingTripIdeas(ev), progress = tripTaskProgress(ev), weeks = s?.daysTo ? Math.max(1, Math.ceil(s.daysTo / 7)) : null;
+  const where = [t.destination, ev.eventDate && t.endDate && `từ ${dayMonth(ev.eventDate)} đến ${dayMonth(t.endDate)}`].filter(Boolean).join(', ');
   const add = (titles: readonly string[]) => { const r = addTripTasks(ev, titles); if (!r.added) { setError(r.full ? `Tối đa ${TRIP_TASK_LIMIT} việc cho một chuyến.` : 'Việc này đã có trong danh sách.'); return; } setError(r.full ? `Đã thêm ${r.added} việc; danh sách đã đủ ${TRIP_TASK_LIMIT} việc.` : ''); if (onTasks(r.ev)) setDraft(''); };
-  return <div className="trip-tasks">
-    <h4>Việc trước chuyến đi{progress.total ? <small> · xong {progress.done}/{progress.total}</small> : null}</h4>
-    {tasks.length > 0 && <ul>{tasks.map((task, i) => <li key={task.title}><label><input type="checkbox" checked={task.done} onChange={() => onTasks(toggleTripTask(ev, i))} /><span data-done={task.done || undefined}>{task.title}</span></label><button type="button" aria-label={`Xoá việc ${task.title}`} onClick={() => onTasks(removeTripTask(ev, i))}><X size={14} aria-hidden="true" /></button></li>)}</ul>}
-    <form className="trip-task-add" onSubmit={e => { e.preventDefault(); add([draft]); }}><input value={draft} maxLength={80} placeholder="Thêm việc, vd. gửi chìa khoá cho bạn" aria-label="Việc cần làm trước chuyến đi" onChange={e => { setDraft(e.target.value); setError(''); }} /><button type="submit" className="life-secondary" disabled={!draft.trim()}>Thêm</button></form>
-    {ideas.length > 0 && <div className="trip-ideas"><small>Hay quên:</small>{ideas.slice(0, 4).map(x => <button type="button" key={x} onClick={() => add([x])}>+ {x}</button>)}{ideas.length > 1 && <button type="button" className="trip-ideas-all" onClick={() => add(ideas)}>Thêm cả {ideas.length} việc</button>}</div>}
-    {error && <p className="habits-error" role="alert">{error}</p>}
-  </div>;
+  return <>
+    <section className="wh-card" aria-labelledby="wq-tripsave"><div className="wh-head"><h3 className="wh-title" id="wq-tripsave">Để dành cho chuyến đi</h3>{nights !== null && <span className="wq-side">{nights + 1} ngày {nights} đêm</span>}</div>
+      {where && <p className="wq-spot"><MapPin size={16} strokeWidth={2.3} aria-hidden="true" /><span>{upperFirst(where)}</span></p>}
+      {s ? <><p className="wq-figure"><b>{amount(s.saved)}</b><span>trên {amount(s.target)}</span></p><Meter value={s.pct / 100} label={`Đã để dành ${s.pct}%`} />
+        <p className="wq-note" data-bad={s.behind || undefined}><span>{s.full ? 'Đã đủ tiền cho chuyến đi.' : `Còn thiếu ${brief(s.left)}${weeks && s.daysTo! > 0 ? `, mỗi tuần để dành khoảng ${brief(Math.ceil(s.left / weeks))}` : ''}.`}</span></p>
+        <div className="wq-do"><button type="button" data-main="" onClick={() => onAdjust(1)}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />Để dành thêm</button>{s.saved > 0 && <button type="button" onClick={() => onAdjust(-1)}>Rút ra</button>}</div></>
+        : <><p className="wq-note">Đặt mục tiêu riêng{t.destination ? ` cho ${t.destination}` : ''}{planned ? `, gợi ý bằng số dự kiến ${brief(planned)}` : ''} để biết mỗi tuần cần bỏ ra bao nhiêu.</p><div className="wq-do"><button type="button" onClick={onSetTarget}>Đặt mục tiêu</button></div></>}</section>
+    <section className="wh-card" aria-labelledby="wq-triptasks"><div className="wh-head"><h3 className="wh-title" id="wq-triptasks">Việc trước chuyến đi</h3>{progress.total > 0 && <span className="wq-side">{progress.done} trên {progress.total}</span>}</div>
+      {tasks.length > 0 && <Ticks label="Việc trước chuyến đi" items={tasks.map((t, i) => [String(i), t.title] as const)} done={tasks.flatMap((t, i) => t.done ? [String(i)] : [])} onToggle={key => onTasks(toggleTripTask(ev, Number(key)))} onRemove={key => onTasks(removeTripTask(ev, Number(key)))} />}
+      <form className="wq-type" onSubmit={e => { e.preventDefault(); add([draft]); }}><input value={draft} maxLength={80} enterKeyHint="done" autoComplete="off" placeholder="gửi chìa khóa cho bạn" aria-label="Việc cần làm trước chuyến đi" onChange={e => { setDraft(e.target.value); setError(''); }} /><button type="submit" disabled={!draft.trim()} aria-label="Thêm việc"><Plus size={20} strokeWidth={2.6} aria-hidden="true" /></button></form>
+      {ideas.length > 0 && <div className="wq-picks" role="group" aria-label="Việc hay quên">{ideas.slice(0, 5).map(x => <button type="button" key={x} onClick={() => add([x])}><Plus size={14} strokeWidth={2.8} aria-hidden="true" />{x}</button>)}{ideas.length > 1 && <button type="button" onClick={() => add(ideas)}>Thêm cả {ideas.length} việc</button>}</div>}
+      {error && <p className="wq-note" data-bad="" role="alert"><span>{error}</span></p>}</section>
+    {onOpenPacking && <section className="wh-card wq-tips"><ul><li><WayRow picture="trip" tone="sky" title="Soạn đồ mang theo" text="Có mẫu theo thời tiết và số ngày" onClick={onOpenPacking} /></li></ul></section>}
+  </>;
 }

@@ -42,16 +42,16 @@ export function C52Panel({ form, today, jars, onChange, onSave, onClose }: { for
 export type BuyForm = { id: string | null; name: string; target: string; monthly: string; startDate: string; note: string; saved: string; error: string };
 const BUY_IDEAS = ideas([['Laptop', 'desk'], ['Điện thoại', 'phone'], ['Xe máy', 'scooter'], ['Tủ lạnh', 'home'], ['Máy giặt', 'laundry'], ['Du lịch', 'trip']]);
 /** Kế hoạch mua món lớn (mẫu 271): bậc thang cho thấy với mức để dành này thì tháng nào đủ. */
-export function BuyPlanPanel({ form, today, have, onChange, onSave, onDelete, onClose }: { form: BuyForm; today: string; /** Đã góp được, khi sửa một kế hoạch. */ have: number; onChange: (form: BuyForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
+export function BuyPlanPanel({ form, today, have, onTake, onChange, onSave, onDelete, onClose }: { form: BuyForm; today: string; /** Đã góp được, khi sửa một kế hoạch. */ have: number; /** Mở bảng rút bớt phần đã góp. */ onTake?: () => void; onChange: (form: BuyForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
   const patch = (next: Partial<BuyForm>) => onChange({ ...form, error: '', ...next }), name = form.name.trim(), target = amountOf(form.target) ?? 0, monthly = amountOf(form.monthly) ?? 0, saved = form.id ? have : amountOf(form.saved) ?? 0;
   const months = target && monthly ? Math.max(0, Math.ceil((target - saved) / monthly)) : null;
   return <TicketForm title={form.id ? 'Sửa kế hoạch' : 'Kế hoạch mua món lớn'} tag={form.id ? 'Sửa kế hoạch' : 'Mua món lớn'} Icon={ShoppingBag} tone="green" picture={wordPicture(form.name) ?? 'shopping'} onClose={onClose} error={form.error}
-    lead={name || 'Muốn mua món gì?'} amount={{ label: 'Giá mục tiêu', value: form.target, steps: BIG_STEPS, onChange: next => patch({ target: next }) }} sub={!target ? 'Để dành trước, khỏi trả góp' : months === null ? `Còn thiếu ${vnd(Math.max(0, target - saved))}` : months === 0 ? 'Đã đủ tiền ngay từ đầu' : `Khoảng ${months} tháng nữa là đủ`}
-    before={<>{!form.id && <TicketChips label="Muốn mua món gì" items={BUY_IDEAS.map(c => ({ key: c.id, label: c.label, picture: c.picture, data: c.id }))} picked={BUY_IDEAS.some(c => c.id === name) ? name : null} onPick={item => patch({ name: item.data === name ? '' : item.data })} />}<TicketStairs steps={savingSteps(saved, target, months || null, months ? shiftMonth(today.slice(0, 7), months) : '')} /></>}
+    lead={name || 'Muốn mua món gì?'} amount={{ label: 'Giá mục tiêu', value: form.target, steps: BIG_STEPS, onChange: next => patch({ target: next }) }} sub={!target ? 'Để dành trước, khỏi trả góp' : months === null ? `Còn thiếu ${vnd(Math.max(0, target - saved))}` : months === 0 ? (form.id ? 'Đã đủ tiền, mua khi sẵn sàng' : 'Đã đủ tiền ngay từ đầu') : `Khoảng ${months} tháng nữa là đủ`}
+    before={<>{!form.id && <TicketChips label="Muốn mua món gì" items={BUY_IDEAS.map(c => ({ key: c.id, label: c.label, picture: c.picture, data: c.id }))} picked={BUY_IDEAS.some(c => c.id === name) ? name : null} onPick={item => patch({ name: item.data === name ? '' : item.data })} />}{target > 0 && saved >= target ? <TicketGoal before={saved} change={0} target={target} what="giá" done="Đủ mua rồi" /> : <TicketStairs steps={savingSteps(saved, target, months || null, months ? shiftMonth(today.slice(0, 7), months) : '')} />}</>}
     rows={[
       { kind: 'text', name: 'name', tone: 'yellow', Icon: Tag, label: 'Món muốn mua', value: form.name, max: 80, placeholder: 'laptop, xe máy…', onChange: next => patch({ name: next }) },
       { kind: 'money', name: 'monthly', tone: 'mint', Icon: CalendarClock, label: 'Mỗi tháng để dành', value: form.monthly, onChange: next => patch({ monthly: next }) },
-      form.id ? { kind: 'fact', name: 'have', tone: 'sky', Icon: PiggyBank, label: 'Đã góp được', value: vnd(have) } : { kind: 'money', name: 'saved', tone: 'sky', Icon: PiggyBank, label: 'Đã có sẵn', value: form.saved, onChange: next => patch({ saved: next }) },
+      form.id ? have > 0 && onTake ? { kind: 'link', name: 'have', tone: 'sky', Icon: PiggyBank, label: 'Đã góp, chạm để rút', value: vnd(have), onOpen: onTake } : { kind: 'fact', name: 'have', tone: 'sky', Icon: PiggyBank, label: 'Đã góp được', value: vnd(have) } : { kind: 'money', name: 'saved', tone: 'sky', Icon: PiggyBank, label: 'Đã có sẵn', value: form.saved, onChange: next => patch({ saved: next }) },
       { kind: 'page', name: 'more', tone: 'violet', Icon: FileText, label: 'Ngày bắt đầu, ghi chú', rows: [dayField('Bắt đầu từ', form.startDate, startDate => patch({ startDate: startDate || today }), today, { side: form.startDate < today ? 'past' : 'next' }), noteField(form.note, note => patch({ note }), 'mẫu, nơi mua, lý do…', { max: 300 })] },
     ]}
     checks={[{ bad: !name, text: 'Ghi món muốn mua.', at: 'name' }, { bad: !target, text: 'Nhập giá mục tiêu.', at: 'amount' }, { bad: !monthly, text: 'Nhập số tiền để dành mỗi tháng.', at: 'monthly' }, { bad: !form.id && saved > target * 2, text: 'Số tiền đã có lớn hơn giá món nhiều quá, xem lại nhé.', at: 'saved' }]}
@@ -66,7 +66,7 @@ export function BuyMovePanel({ view, start, startOut, error, onSave, onClose }: 
     lead={out ? `Rút từ ${p.name}` : `Góp cho ${p.name}`} amount={{ label: out ? 'Số tiền rút' : 'Số tiền góp', value, onChange: setValue, max: out ? saved : undefined }} sub={amount ? `Kế hoạch sẽ ${out ? 'còn' : 'có'} ${vnd(after)}` : `Đang có ${vnd(saved)}`}
     before={<><TicketSums value={value} onPick={setValue} items={quick} /><TicketGoal before={saved} change={out ? -amount : amount} target={p.target} what="giá" done="Đủ mua rồi" /></>}
     rows={[{ kind: 'fact', name: 'after', tone: 'mint', Icon: PiggyBank, label: amount ? 'Để dành được sau lần này' : 'Để dành được', value: vnd(after) }]}
-    notes={[out ? 'Ghi khi bạn dùng tạm tiền này vào việc khác.' : 'Chỉ ghi trong kế hoạch, không đổi Sổ chi tiêu.']}
+    notes={[out ? 'Ghi khi bạn dùng tạm tiền này vào việc khác.' : 'Chỉ ghi trong kế hoạch, không đổi số liệu ở Thu chi.']}
     checks={[{ bad: !amount, text: 'Nhập số tiền trước khi lưu.', at: 'amount' }, { bad: out && amount > saved, text: `Chỉ rút được tối đa ${vnd(saved)}.`, at: 'amount' }]} save={out ? 'Rút khỏi kế hoạch' : 'Góp vào kế hoạch'} onSave={() => onSave(value, out)} />;
 }
 /** Hỏi lại khi đủ tiền (mẫu 277): nói rõ sẽ ghi gì vào sổ, hoặc chỉ đánh dấu đã mua. */
@@ -81,14 +81,14 @@ export function BoughtPanel({ view, today, spentIn, onSave, onClose }: { view: P
       dayField('Ngày mua', day, next => setDay(next || today), today, { side: 'past', max: today }),
       { kind: 'fact', name: 'month', tone: 'sky', Icon: TrendingDown, label: `Tháng ${Number(day.slice(5, 7))} sẽ chi`, value: vnd(spentIn(day) + amount) },
     ]}
-    notes={['Đã ghi khoản này ở Sổ chi tiêu rồi thì chọn Đánh dấu, tránh tính hai lần.']} checks={[{ bad: !amount, text: 'Nhập giá thật đã trả.', at: 'price' }]}
+    notes={['Đã ghi khoản này ở Thu chi rồi thì chọn Đánh dấu, tránh tính hai lần.']} checks={[{ bad: !amount, text: 'Nhập giá thật đã trả.', at: 'price' }]}
     save={amount ? `Ghi chi ${roundMoney(amount)}` : 'Ghi vào sổ'} onSave={() => onSave({ day, expense: { amount, category } })} side={{ label: 'Đánh dấu', Icon: CheckCheck, aria: 'Chỉ đánh dấu đã mua, không ghi khoản chi', onClick: () => onSave({ day, expense: null }) }} />;
 }
 
 /* ---- Tài sản và đầu tư */
 export type AssetForm = { id: string | null; name: string; kind: Asset['kind']; amount: string; note: string; error: string };
-const ASSET_PICTURES: Record<Asset['kind'], PictureId> = { cash: 'pay', bank: 'savings', gold: 'wallet', vehicle: 'scooter', property: 'home', other: 'boxes' };
-const INVEST_PICTURES: Record<Investment['kind'], PictureId> = { savings: 'savings', gold: 'wallet', stocks: 'goals', fund: 'pay', other: 'files' };
+export const ASSET_PICTURES: Record<Asset['kind'], PictureId> = { cash: 'pay', bank: 'savings', gold: 'wallet', vehicle: 'scooter', property: 'home', other: 'boxes' };
+export const INVEST_PICTURES: Record<Investment['kind'], PictureId> = { savings: 'bank', gold: 'wallet', stocks: 'goals', fund: 'pay', other: 'files' };
 const NAME_OF: Partial<Record<Asset['kind'], string>> = { cash: 'tiền mặt ở nhà…', bank: 'tài khoản Vietcombank…', gold: 'vàng nhẫn 2 chỉ…', vehicle: 'xe Vision 2023…', property: 'đất ở quê…' };
 /** Tài sản tự ghi (mẫu 269). */
 export function AssetPanel({ form, before, onChange, onSave, onDelete, onClose }: { form: AssetForm; /** Giá trị đang lưu, khi sửa. */ before: number | null; onChange: (form: AssetForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
@@ -105,7 +105,7 @@ export function AssetPanel({ form, before, onChange, onSave, onDelete, onClose }
 }
 export type InvForm = { id: string | null; name: string; kind: Investment['kind']; principal: string; startDate: string; note: string; maturityDate: string; interestRate: string; termMonths: string; error: string };
 /** Khoản đầu tư (mẫu 269). Sổ tiết kiệm có thêm kỳ hạn, lãi suất và ngày đáo hạn. */
-export function InvestPanel({ form, today, onChange, onSave, onDelete, onClose }: { form: InvForm; today: string; onChange: (form: InvForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
+export function InvestPanel({ form, today, worth, onShut, onChange, onSave, onDelete, onClose }: { form: InvForm; today: string; /** Giá trị hiện tại, khi sửa một khoản đang giữ. */ worth?: number; /** Sang bảng rút tiền, chốt khoản này. */ onShut?: () => void; onChange: (form: InvForm) => void; onSave: () => void; onDelete?: () => void; onClose: () => void }) {
   const patch = (next: Partial<InvForm>) => onChange({ ...form, error: '', ...next }), name = form.name.trim(), start = form.startDate || today, term = Number(form.termMonths) || 0, rate = Number(form.interestRate.replace(',', '.')) || 0, principal = amountOf(form.principal), saving = form.kind === 'savings';
   const marks = [3, 6, 12].map(n => { const day = addMonthsTo(start, n); return { day, top: `${n} tháng`, text: dayMonth(day) }; }), gain = saving && principal && term && rate ? Math.round(principal * rate / 100 * term / 12) : 0;
   return <TicketForm title={form.id ? 'Sửa khoản đầu tư' : 'Thêm khoản đầu tư'} tag="Đầu tư" Icon={TrendingUp} tone="yellow" picture={INVEST_PICTURES[form.kind]} onClose={onClose} error={form.error}
@@ -121,6 +121,7 @@ export function InvestPanel({ form, today, onChange, onSave, onDelete, onClose }
         { kind: 'fact', name: 'gain', tone: 'mint', Icon: Coins, label: 'Tiền lãi cả kỳ, ước tính', value: gain ? vnd(gain) : 'Chưa đủ số', soft: !gain, good: gain > 0 },
       ] },
       noteField(form.note, note => patch({ note }), 'ngân hàng, nơi cất sổ…', { max: 300 }),
+      !!onShut && { kind: 'link', name: 'shut', tone: 'mint', Icon: BadgeCheck, label: saving ? 'Rút, chốt sổ này' : 'Chốt, bán khoản này', value: worth === undefined ? undefined : vnd(worth), onOpen: onShut },
     ]}
     notes={['App không lấy giá thị trường và không gợi ý mua bán.']}
     checks={[{ bad: !name, text: 'Đặt tên khoản đầu tư trước khi lưu.', at: 'name' }, { bad: principal === null, text: 'Nhập tiền gốc.', at: 'amount' }, { bad: !form.startDate, text: 'Chọn ngày bắt đầu.', at: 'day' }]}
@@ -131,7 +132,7 @@ export type ValueForm = { id: string; name: string; value: string; day: string; 
 export function InvestValuePanel({ form, today, inv, last, onChange, onSave, onClose }: { form: ValueForm; today: string; inv: Investment; /** Giá trị ghi lần gần nhất. */ last: { value: number; day: string }; onChange: (form: ValueForm) => void; onSave: () => void; onClose: () => void }) {
   const patch = (next: Partial<ValueForm>) => onChange({ ...form, error: '', ...next }), now = amountOf(form.value), gain = now === null ? null : now - inv.principal, share = gain && inv.principal ? ` (${pct(Math.round(Math.abs(gain) / inv.principal * 1000) / 10)})` : '';
   const word = gain === null ? 'Chưa nhập giá trị' : !gain ? 'Bằng tiền gốc' : `${form.close ? '' : 'Đang '}${gain > 0 ? 'lãi' : 'lỗ'} ${vnd(Math.abs(gain))}${share}`;
-  return <TicketForm title={form.close ? `Chốt ${form.name}` : `Giá trị ${form.name}`} tag={form.close ? 'Chốt, bán' : 'Giá trị mới'} Icon={form.close ? BadgeCheck : TrendingUp} tone={form.close ? 'green' : 'yellow'} picture={INVEST_PICTURES[inv.kind]} onClose={onClose} error={form.error}
+  return <TicketForm title={form.close ? `Chốt ${form.name}` : `Giá trị ${form.name}`} tag={form.close ? 'Chốt, bán' : 'Giá trị mới'} Icon={form.close ? BadgeCheck : TrendingUp} tone={form.close ? 'green' : 'yellow'} picture={INVEST_PICTURES[inv.kind]} onClose={onClose} error={form.error} swap={{ label: form.close ? 'chạm để ghi giá mới' : 'chạm để chốt, bán', onSwap: () => patch({ close: !form.close }) }}
     lead={form.close ? `Nhận về từ ${form.name}` : form.name} amount={{ label: form.close ? 'Số tiền nhận về' : 'Giá trị hiện tại', value: form.value, steps: BIG_STEPS, onChange: value => patch({ value }) }} sub={word.charAt(0).toLocaleUpperCase('vi-VN') + word.slice(1)} bad={gain !== null && gain < 0}
     rows={[
       dayField('Ngày', form.day, day => patch({ day }), today, { side: 'past', max: today }),
@@ -139,7 +140,7 @@ export function InvestValuePanel({ form, today, inv, last, onChange, onSave, onC
       { kind: 'fact', name: 'last', tone: 'sky', Icon: CalendarClock, label: `Ghi ngày ${dayMonth(last.day)}`, value: vnd(last.value) },
       { kind: 'fact', name: 'gain', tone: gain !== null && gain < 0 ? 'late' : 'mint', Icon: gain !== null && gain < 0 ? TrendingDown : TrendingUp, label: gain !== null && gain < 0 ? 'Lỗ so với gốc' : 'Lãi so với gốc', value: vnd(Math.abs(gain ?? 0)), bad: gain !== null && gain < 0, good: !!gain && gain > 0 },
     ]}
-    notes={[form.close ? 'Khoản đã chốt không còn tính vào tài sản ròng. Nhận tiền về tài khoản thì ghi thêm một khoản thu trong Sổ chi tiêu.' : 'App không lấy giá thị trường, bạn tự nhập giá hôm nay.']}
+    notes={[form.close ? 'Khoản đã chốt không còn tính vào tài sản ròng. Nhận tiền về tài khoản thì ghi thêm một khoản thu trong Thu chi.' : 'App không lấy giá thị trường, bạn tự nhập giá hôm nay.']}
     checks={[{ bad: now === null, text: form.close ? 'Nhập số tiền nhận về.' : 'Nhập giá trị hiện tại.', at: 'amount' }, { bad: !form.day, text: 'Chọn ngày.', at: 'day' }]} save={form.close ? 'Chốt khoản này' : 'Lưu giá trị'} onSave={onSave} />;
 }
 

@@ -22,7 +22,7 @@ export const PAGE_GROUPS: readonly { title: string; pages: readonly WalletTool[]
 ];
 /** Màu nền ô biểu tượng của từng nhóm, theo mẫu 156. */
 const GROUP_TONES: readonly RowTone[] = ['sky', 'yellow', 'mint', 'pink'];
-const PAGE_PICTURES: Record<WalletTool, PictureId> = { ledger: 'notes', cash: 'week', budget: 'wallet', small: 'bill', recurring: 'due', debt: 'pay', bill: 'market', group: 'friends', fund: 'savings', saving: 'goals', wealth: 'home', sidejob: 'desk', event: 'gift', tet: 'tet', outing: 'map', compare: 'shopping', tax: 'papers', learn: 'study' };
+export const PAGE_PICTURES: Record<WalletTool, PictureId> = { ledger: 'notes', cash: 'week', budget: 'wallet', small: 'bill', recurring: 'due', debt: 'pay', bill: 'market', group: 'friends', fund: 'savings', saving: 'goals', wealth: 'home', sidejob: 'desk', event: 'gift', tet: 'tet', outing: 'map', compare: 'shopping', tax: 'papers', learn: 'study' };
 type PagesProps = { view: string; status: Record<WalletTool, string>; onOpen: (id: WalletTool) => void };
 function PageList({ view, status, onOpen }: PagesProps) {
   const list = useRef<HTMLDivElement>(null);
@@ -72,7 +72,7 @@ const GUIDE_PICTURES: Partial<Record<string, PictureId>> = {
   'wealth-retire': 'family', 'wealth-saving-book': 'savings', 'sidejob-shifts': 'shift', 'sidejob-settle': 'pay', 'bill-items': 'meal', 'cash-actual': 'due', 'outing-bill': 'bill', 'review-export': 'files', 'compare-later': 'notes', 'fund-correct': 'notes', reserve: 'savings',
   'payday-start': 'pay', 'payday-bills': 'power', 'payday-essentials': 'market', 'payday-learning': 'study', 'payday-fun': 'fun', 'payday-review': 'goals',
 };
-const guidePicture = (guide: WalletGuide) => GUIDE_PICTURES[guide.id] ?? PAGE_PICTURES[guide.app];
+export const guidePicture = (guide: WalletGuide) => GUIDE_PICTURES[guide.id] ?? PAGE_PICTURES[guide.app];
 /** Một bài hướng dẫn (mẫu 275): các bước đánh số vì phải làm theo thứ tự, phần kiểm tra chạm được để tự đánh dấu trong lúc đọc (không lưu lại). */
 export function WalletGuidePanel({ guide, next, onOpen, onNext, onClose }: { guide: WalletGuide; next: WalletGuide | null; onOpen: () => void; onNext: () => void; onClose: () => void }) {
   const [read, setRead] = useState<{ id: string; ticks: readonly number[] }>({ id: guide.id, ticks: [] }), ticks = read.id === guide.id ? read.ticks : [];

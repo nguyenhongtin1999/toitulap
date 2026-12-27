@@ -43,7 +43,7 @@ test('eleven mini apps have actionable guides and use the shared shell and conse
  for(const app of WALLET_APPS.filter(a=>a.id!=='learn'))assert.equal(WALLET_GUIDES.filter(g=>g.app===app.id&&!g.series).length,3);
  assert.ok(WALLET_GUIDES.every(g=>g.steps.length===3&&g.check.length===3));
  const component=readFileSync(new URL('../components/wallet-workspace.tsx',import.meta.url),'utf8'),page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8'),css=readFileSync(new URL('../app/wallet-os.css',import.meta.url),'utf8');
- assert.match(component,/life\.ready&&!life\.conflicts\.finance/);assert.match(component,/FinanceWorkspace embedded/);assert.match(component,/WorkspaceFooter group="finance"/);
+ assert.match(component,/life\.ready&&!life\.conflicts\.finance/);assert.match(component,/<FinanceWorkspace /);assert.match(component,/WorkspaceFooter group="finance"/);
  assert.match(component,/<BentoDock label="Dock Ví"/);assert.doesNotMatch(component,/Trung tâm điều khiển Ví|Các app Ví gần đây/);assert.match(readFileSync(new URL('../components/wallet-browse-panels.tsx',import.meta.url),'utf8'),/title="Chuyển hướng trang"/);assert.match(component,/short:'Các trang'/);
  assert.match(page,/money: 'Về màn hình chính của Ví'/);assert.match(page,/WalletWorkspace view=\{financeView\}/);
  assert.match(css,/--life-surface:var\(--glass-high\)/);assert.match(css,/grid-template-columns:minmax\(0,1fr\) auto minmax\(0,1fr\)/);

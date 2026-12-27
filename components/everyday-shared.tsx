@@ -1,6 +1,6 @@
 'use client';
 import {type ReactNode,useEffect,useState} from 'react';
-import {Download,Plus} from 'lucide-react';
+import {Download} from 'lucide-react';
 import {LifeSaveStatus,useLife} from './life-workspace';
 import {TOOL_EVIDENCE} from '../lib/action-boundaries.mjs';
 import type {LifeGroup} from '../lib/life-tools';
@@ -23,4 +23,3 @@ export function TextExport({title,text}:{title:string;text:string}){
  useEffect(()=>setFeedback(''),[text]);
  return <details className="life-details" onToggle={e=>setPreview(e.currentTarget.open)}><summary>Xem bản để sao chép / tải</summary>{preview&&<><pre className="everyday-export-preview">{text}</pre><div className="life-actions"><button type="button" className="life-secondary" onClick={async()=>{try{await navigator.clipboard.writeText(text);setFeedback('Đã sao chép');}catch{setFeedback('Chưa sao chép được. Hãy chọn văn bản trong bản xem trước để sao chép.');}}}>Sao chép</button><button type="button" className="life-secondary" onClick={()=>{try{downloadText('toi-tu-lap-'+title+'.txt',text);setFeedback('Đã yêu cầu tải tệp .txt. Kiểm tra mục Tải xuống của trình duyệt; nếu chưa thấy tệp, dùng Sao chép.');}catch{setFeedback('Chưa tạo được tệp tải xuống. Giữ trang mở và dùng Sao chép.');}}}><Download size={16}/>Tải văn bản</button></div><p role="status" aria-live="polite">{feedback}</p></>}</details>;
 }
-export function AddRow({onClick,label='Thêm khoản'}:{onClick:()=>void;label?:string}){return <button className="life-add" onClick={onClick}><Plus size={17}/>{label}</button>;}

@@ -87,6 +87,11 @@ export function addGroupExpense(view: GroupView, day: string, input: { title: st
 }
 export const removeGroupExpense = (row: Row<SplitExpense>): LifeChange[] => [{ id: row.id, deleted: true }, ...(row.data.expenseId ? [{ id: row.data.expenseId, deleted: true as const }] : [])];
 export const settleChange = (groupId: string, day: string, from: string, to: string, amount: number): LifeChange => ({ id: rid('ks'), kind: 'ssettle', day, data: { groupId, from, to, amount } });
+/** Tin nhắn gửi cả nhóm: đã chi chung bao nhiêu, ai chuyển cho ai. */
+export function groupMessage(view: GroupView, money: (n: number) => string): string {
+  const called = (name: string) => key(name) === key(view.group.me) && key(name) === 'mình' ? 'mình' : name, up = (text: string) => text.charAt(0).toLocaleUpperCase('vi') + text.slice(1);
+  return [`${view.group.name}: đã chi chung ${money(view.total)}, ${view.group.members.length} người.`, ...(view.transfers.length ? view.transfers.map(t => `- ${up(called(t.from))} chuyển ${called(t.to)} ${money(t.amount)}`) : ['Cả nhóm đã cân bằng, không ai nợ ai.']), view.transfers.length ? 'Tính bằng Tôi Tự Lập, mọi người xem lại giúp nhé.' : ''].filter(Boolean).join('\n');
+}
 // Xoá nhóm xoá luôn khoản chi chung và các lần trả; khoản đã ghi vào Sổ chi tiêu vẫn giữ.
 export const deleteGroup = (view: GroupView): LifeChange[] => [{ id: view.id, deleted: true }, ...view.expenses.map(e => ({ id: e.id, deleted: true as const })), ...view.settles.map(s => ({ id: s.id, deleted: true as const }))];
 export const splitBadgeCounts = (items: readonly LifeItem[]) => { const v = groupViews(items); return { groups: v.length, balanced: v.filter(g => g.settled).length }; };

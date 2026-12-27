@@ -126,7 +126,7 @@ export function BonusReceivePanel({ amount: value, day, error, today, bonus, onC
       dayField('Ngày nhận', day, next => onChange({ day: next }), today, { side: 'past', max: today }),
       ...bonus.parts.filter(p => p.share > 0).map(p => { const [tone, Icon] = PART_LOOK[p.key]; return { kind: 'fact', name: p.key, tone, Icon, label: `${p.label}, ${p.share}%`, value: amount ? vnd(Math.round(amount * p.share / 100)) : '0 ₫', soft: !amount } as const; }),
     ]}
-    notes={['Muốn có trong báo cáo thu nhập thì ghi thêm một khoản thu ở Sổ chi tiêu.']} checks={[{ bad: !amount, text: 'Nhập số thưởng thật đã nhận.', at: 'amount' }, { bad: !day, text: 'Chọn ngày nhận thưởng.', at: 'day' }]} save="Chốt số này" onSave={onSave} />;
+    notes={['Muốn có trong báo cáo thu nhập thì ghi thêm một khoản thu ở Thu chi.']} checks={[{ bad: !amount, text: 'Nhập số thưởng thật đã nhận.', at: 'amount' }, { bad: !day, text: 'Chọn ngày nhận thưởng.', at: 'day' }]} save="Chốt số này" onSave={onSave} />;
 }
 /** Đưa phần thưởng đã chia vào một hũ hoặc một khoản nợ (mẫu 266, chọn trong danh sách). */
 export function BonusApplyPanel({ part, target, error, jars, debts, onPick, onSave, onClose }: { part: Bonus['parts'][number]; target: string; error: string; jars: readonly { id: string; jar: SavingsJar }[]; debts: readonly DebtView[]; onPick: (id: string) => void; onSave: () => void; onClose: () => void }) {

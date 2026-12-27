@@ -86,7 +86,7 @@ export function SideIncomePanel({ form, today, month, onChange, onSave, onClose 
       dayField('Ngày nhận', form.day, day => patch({ day }), today, { side: 'past', max: today, fold: true }),
       noteField(form.note, note => patch({ note }), form.name),
       { kind: 'fact', name: 'month', tone: 'mint', Icon: Wallet, label: `Tháng ${Number(today.slice(5, 7))} từ nguồn này`, value: vnd(month + (now ? amount : 0)) },
-      { kind: 'fact', name: 'book', tone: 'sky', Icon: NotebookPen, label: 'Ghi vào Sổ chi tiêu', value: form.kind === 'sales' ? 'Kinh doanh' : 'Làm thêm' },
+      { kind: 'fact', name: 'book', tone: 'sky', Icon: NotebookPen, label: 'Ghi vào Thu chi', value: form.kind === 'sales' ? 'Kinh doanh' : 'Làm thêm' },
     ]}
     checks={[{ bad: !amount, text: 'Nhập số tiền nhận được.', at: 'amount' }, { bad: !form.day, text: 'Chọn ngày nhận.', at: 'day' }]} save="Lưu khoản thu" onSave={onSave} />;
 }
@@ -148,7 +148,7 @@ type Line = { id: string; item: { name: string; planned: number }; spent: number
 export function EventSpendPanel({ form, today, event, lines, onChange, onSave, onClose }: { form: SpendForm; today: string; event: string; lines: readonly Line[]; onChange: (form: SpendForm) => void; onSave: () => void; onClose: () => void }) {
   const patch = (next: Partial<SpendForm>) => onChange({ ...form, error: '', ...next }), amount = amountOf(form.amount) ?? 0, line = lines.find(l => l.id === form.itemId), planned = line?.item.planned ?? 0, left = planned - (line?.spent ?? 0) - amount;
   return <TicketForm title="Ghi khoản chi" tag="Chi cho sự kiện" Icon={ArrowUpRight} tone="blue" picture={form.note.trim() ? linePicture({ title: form.note, income: false, category: form.category }) : wordPicture(line?.item.name ?? '') ?? CATEGORY_PICTURES[form.category]} onClose={onClose} error={form.error}
-    lead={`Chi cho ${event}`} amount={{ label: 'Số tiền', value: form.amount, onChange: next => patch({ amount: next }) }} bad={planned > 0 && left < 0} sub={planned ? left < 0 ? `${line!.item.name} vượt ${vnd(-left)}` : `${line!.item.name} còn ${vnd(left)}` : 'Vào cả Sổ chi tiêu'}
+    lead={`Chi cho ${event}`} amount={{ label: 'Số tiền', value: form.amount, onChange: next => patch({ amount: next }) }} bad={planned > 0 && left < 0} sub={planned ? left < 0 ? `${line!.item.name} vượt ${vnd(-left)}` : `${line!.item.name} còn ${vnd(left)}` : 'Vào cả Thu chi'}
     before={planned ? <TicketGoal cap before={line!.spent} change={amount} target={planned} what="đã chi của" left="còn" done="vừa hết" /> : undefined}
     rows={[
       lines.length > 0 && { kind: 'pick', name: 'line', tone: 'yellow', Icon: Layers, label: 'Hạng mục', items: [...lines.map(l => ({ id: l.id, label: l.item.name, picture: wordPicture(l.item.name) ?? 'bill' as PictureId, note: l.item.planned ? `còn ${vnd(Math.max(0, l.item.planned - l.spent))}` : undefined })), { id: '', label: 'Chưa xếp' }], value: form.itemId, onChange: itemId => patch({ itemId }) },

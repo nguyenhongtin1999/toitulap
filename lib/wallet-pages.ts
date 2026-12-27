@@ -1,14 +1,20 @@
-// Ví · Phần tính cho ba trang Thu chi, Chia tiền và Quỹ. Chỉ đọc số liệu người dùng đã ghi; hàm nào đổi dữ liệu thì trả về bản mới, nơi gọi tự lưu.
+// Ví · Phần tính để trình bày các trang trong Ví. Chỉ đọc số liệu người dùng đã ghi; hàm nào đổi dữ liệu thì trả về bản mới, nơi gọi tự lưu.
 // Phép tính gốc vẫn ở chỗ cũ (lib/ledger.ts, lib/money-insights.ts, lib/everyday-math.mjs, lib/wallet-budget.mjs); ở đây chỉ xếp lại để trình bày.
-import type { LifeItem } from './life-spaces.ts';
+import type { Expense, LifeItem, WorkShift } from './life-spaces.ts';
 import { shiftMonth, type LedgerRow } from './ledger.ts';
 import type { Finance } from './everyday.ts';
 import { allocateMoney, calculateBill } from './everyday-math.mjs';
 import { SETTLE_EPSILON, transfers } from './split-groups.ts';
 import { wordPicture, type PictureId } from './wallet-picture.ts';
+import { addDay, balanceSeries, daysUntil, type ProjectionPoint } from './wallet-widget.ts';
+import type { MoneyLine } from './everyday.ts';
+import { billViews, installmentViews, subViews } from './commitments.ts';
+import { averageSalary, financialFreedom } from './money-long.ts';
+import { shiftMinutes, shiftPay } from './money-more.ts';
+import { cardViews } from './money-plans.ts';
 
 export type DaySpent = { day: string; sum: number };
-const daysOf = (month: string) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+export const daysOf = (month: string) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
 export const lastDay = (month: string) => `${month}-${String(daysOf(month)).padStart(2, '0')}`;
 
 /** Tiền chi từng ngày trong tháng: đủ mọi ngày, kể cả ngày không chi. */
@@ -177,3 +183,79 @@ export function fundCover(items: readonly LifeItem[], total: number, today: stri
 }
 /** “khoảng 25 ngày”, “khoảng 2,5 tháng”. */
 export const longText = (days: number) => days < 45 ? `${days} ngày` : `${String(Math.round(days / 30.44 * 10) / 10).replace('.', ',')} tháng`;
+
+/* ================================================================ Dòng tiền */
+/** Khung dọc của một đường số dư: chừa lề trên dưới; có số âm thì cho biết vạch 0 nằm ở đâu. Trả về phần trăm tính từ trên xuống. */
+export function lineScale(values: readonly number[]) {
+  const min = Math.min(...values), max = Math.max(...values), span = max - min, hi = max + (span || Math.abs(max) || 1) * .06, lo = min < 0 ? min - span * .06 : Math.max(0, min - (span || max) * .45);
+  const y = (value: number) => Math.round((1 - (value - lo) / (hi - lo || 1)) * 10_000) / 100;
+  return { y, zero: min < 0 ? y(0) : null };
+}
+/** Số dư cuối mỗi ngày, từ hôm nay tới hết kỳ (chưa chọn ngày cuối thì tới khoản xa nhất), ít nhất bảy ngày và nhiều nhất ba tháng. Khoản trễ hạn tính ngay vào hôm nay. */
+export function cashPlan(balance: number, projection: readonly ProjectionPoint[], today: string, end: string) {
+  const far = [end || projection.reduce((a, p) => p.day > a ? p.day : a, today), addDay(today, 6)].sort()[1]!, { points } = balanceSeries(balance, projection, today, Math.min(91, daysUntil(today, far)));
+  const low = points.reduce((a, p) => p.value < a.value ? p : a, points[0]!), last = points[points.length - 1]!;
+  return { days: points, last: projection.length ? projection[projection.length - 1]!.balance : balance, low: low.value < Math.min(balance, last.value) ? low : null, short: points.find(p => p.value < 0) ?? null };
+}
+/** Đánh dấu một khoản sắp thu, sắp chi là đã xong: ngày còn ở phía trước hoặc chưa có thì lấy hôm nay, đúng như khi bật công tắc trong bảng sửa. Khoản thiếu số tiền hoặc thuộc kế hoạch kỳ thì trả về null để mở bảng. */
+export const settleLine = (line: MoneyLine, today: string): MoneyLine | null => line.paid || line.kind !== 'expense' && line.kind !== 'income' || line.paymentFor || line.amount === '' ? null : { ...line, paid: true, day: !line.day || line.day > today ? today : line.day };
+
+/* ================================================================ Chi đã ghi */
+/** Tiền chi của vài tháng gần nhất, tháng này đứng cuối; tháng không ghi khoản nào vẫn có mặt với số 0. */
+export function recentMonths(rows: readonly { day: string; amount: number | null }[], today: string, count: number): { month: string; sum: number }[] {
+  const sums = new Map<string, number>();
+  for (const r of rows) if (r.day) sums.set(r.day.slice(0, 7), (sums.get(r.day.slice(0, 7)) ?? 0) + (r.amount ?? 0));
+  return Array.from({ length: count }, (_, i) => { const month = shiftMonth(today.slice(0, 7), i + 1 - count); return { month, sum: sums.get(month) ?? 0 }; });
+}
+
+/* ================================================================ Hóa đơn & định kỳ */
+/** Xếp ghim trên trục tháng: `left` là phần trăm bề ngang, `level` 1 là tầng trên. Chen quá thì khoản sau gộp vào ghim ngay trước (left là null, ghim trước có `more`). */
+export function placePins(dates: readonly number[], days: number): { left: number | null; level: 0 | 1; more: number }[] {
+  const GAP = 10.4, EDGE = 5, ends = [-Infinity, -Infinity], out: { left: number | null; level: 0 | 1; more: number }[] = [];
+  for (const date of dates) {
+    const want = Math.max(EDGE, Math.min(100 - EDGE, (date - .5) / days * 100)), level = ([0, 1] as const).find(l => want - ends[l]! >= GAP);
+    if (level !== undefined) { ends[level] = want; out.push({ left: want, level, more: 0 }); continue; }
+    const near = ends[0]! <= ends[1]! ? 0 as const : 1 as const, shifted = ends[near]! + GAP;
+    if (shifted - want <= 5 && shifted <= 100 - EDGE) { ends[near] = shifted; out.push({ left: shifted, level: near, more: 0 }); continue; }
+    const host = out.findLast(p => p.left !== null)!; host.more += 1; out.push({ left: null, level: 0, more: 0 });
+  }
+  return out;
+}
+export type MonthDue = { key: string; kind: 'bill' | 'sub' | 'inst' | 'card'; title: string; /** Ngày cắm ghim, luôn trong tháng này. */ day: string; /** Hạn thật, có thể từ tháng trước. */ due: string; amount: number; category?: Expense['category']; state: 'late' | 'open' | 'done' };
+/** Mọi khoản của Hóa đơn & định kỳ có hạn trong tháng này: hóa đơn, lần gia hạn, kỳ trả góp, hạn trả thẻ. Kỳ trả góp trễ từ tháng trước cũng tính, đặt ở ngày 1. */
+export function monthDues(items: readonly LifeItem[], today: string): MonthDue[] {
+  const month = today.slice(0, 7), state = (day: string) => day < today ? 'late' as const : 'open' as const, out: Omit<MonthDue, 'day'>[] = [];
+  for (const v of billViews(items, today)) out.push({ key: v.id, kind: 'bill', title: v.bill.name, due: v.due.date, amount: v.payment?.amount ?? v.bill.amount, category: v.bill.category, state: v.payment ? 'done' : state(v.due.date) });
+  for (const v of subViews(items, today)) if (v.due && v.sub.status === 'active' && v.due.date.slice(0, 7) <= month) out.push({ key: v.id, kind: 'sub', title: v.sub.name, due: v.due.date, amount: v.sub.amount, category: v.sub.category, state: state(v.due.date) });
+  for (const v of installmentViews(items, today)) if (v.due && v.due.date.slice(0, 7) <= month) out.push({ key: v.id, kind: 'inst', title: v.inst.name, due: v.due.date, amount: v.inst.perPeriod + (v.inst.fee ?? 0), category: v.inst.category, state: state(v.due.date) });
+  for (const v of cardViews(items, today)) if (v.due && v.due.date.startsWith(month)) out.push({ key: v.id, kind: 'card', title: `Thẻ ${v.card.bank}`, due: v.due.date, amount: v.card.debt, state: state(v.due.date) });
+  return out.map(d => ({ ...d, day: d.due.startsWith(month) ? d.due : `${month}-01` })).sort((a, b) => a.due.localeCompare(b.due) || a.title.localeCompare(b.title, 'vi'));
+}
+
+/* ================================================================ Đi chơi, Cân nhắc mua */
+/** Dự tính đi chơi viết thành lời nhắn cho nhóm. Khoản chưa biết giá vẫn được kể tên để không ai tưởng là đủ. */
+export function outingMessage(outing: Finance['outing'], view: { total: number; unknown: number; each: number }, money: (n: number) => string): string {
+  const buffer = num(outing.buffer);
+  return [
+    `Dự tính đi chơi cho ${outing.people} người, tổng ${money(view.total)}, mỗi người khoảng ${money(view.each)}.`,
+    ...outing.lines.map(l => `- ${l.title.trim() || 'Khoản chưa đặt tên'}: ${/^\d+$/.test(l.amount) ? money(num(l.amount)) : 'chưa có giá'}`),
+    buffer ? `- Dự phòng: ${money(buffer)}` : '',
+    view.unknown ? `Còn ${view.unknown} khoản chưa có giá nên tổng sẽ tăng thêm.` : '',
+    'Đây là ước tính, chưa phải hóa đơn.',
+  ].filter(Boolean).join('\n');
+}
+
+/** Mức chi quen thuộc lấy từ chính sổ của người dùng, để so với giá một món. Sổ chưa đủ thì trả về null chứ không đoán.
+    `day`: trung bình ba tháng trọn gần nhất. `meal`: khoản ăn uống ở giữa trong 60 ngày, cần ít nhất năm khoản. `hour`: lương trung bình chia 208 giờ, không có lương thì lấy tiền công mỗi giờ của các ca làm thêm. */
+export function usualCosts(items: readonly LifeItem[], today: string): { day: number | null; meal: number | null; hour: number | null } {
+  const since = addDay(today, -60), meals = items.filter(i => i.kind === 'expense' && !!i.day && i.day > since && i.day <= today && (i.data as unknown as Expense).category === 'Ăn uống').map(i => (i.data as unknown as Expense).amount).sort((a, b) => a - b);
+  const shifts = items.filter(i => i.kind === 'shift' && !!i.day && i.day > since && i.day <= today).map(i => i.data as unknown as WorkShift), minutes = shifts.reduce((n, s) => n + shiftMinutes(s), 0), salary = averageSalary(items, today);
+  return { day: financialFreedom(items, today)?.daily ?? null, meal: meals.length >= 5 ? Math.round(meals[Math.floor(meals.length / 2)]! / 1000) * 1000 : null,
+    hour: salary ? Math.round(salary.average / 208 / 100) * 100 : minutes ? Math.round(shifts.reduce((n, s) => n + shiftPay(s), 0) / minutes * .6) * 100 : null };
+}
+
+/** Đổi số ngày ra ô để vẽ: tối đa mười ô, mỗi ô một ngày, một tuần hoặc một tháng tuỳ món đắt tới đâu. */
+export function costBlocks(days: number): { unit: 'ngày' | 'tuần' | 'tháng'; count: number; total: number } {
+  const [unit, size] = days <= 10 ? ['ngày', 1] as const : days <= 70 ? ['tuần', 7] as const : ['tháng', 30] as const, count = days / size;
+  return { unit, count: Math.min(10, count), total: 10 };
+}

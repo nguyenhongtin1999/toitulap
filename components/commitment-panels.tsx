@@ -76,7 +76,7 @@ export function BillPanel({ form, today, onChange, onSave, onDelete, onClose }: 
 /* ---- Đăng ký */
 const CYCLES = [{ id: 'monthly', label: 'Mỗi tháng' }, { id: 'yearly', label: 'Mỗi năm' }], STATES = [{ id: 'active', label: 'Đang dùng' }, { id: 'trial', label: 'Dùng thử' }, { id: 'cancelled', label: 'Đã huỷ' }];
 /** Dịch vụ trả định kỳ, app đang dùng thử, tên miền (mẫu 269). Chạm nhãn để đổi giữa dịch vụ và tên miền. */
-export function SubPanel({ form, today, onChange, onSave, onDelete, onClose }: Form<SubForm>) {
+export function SubPanel({ form, today, onChange, onSave, onRenew, onDelete, onClose }: Form<SubForm> & { /** Vừa trả tiền kỳ mới: ghi chi rồi dời ngày gia hạn. */ onRenew?: () => void }) {
   const patch = (next: Partial<SubForm>) => onChange({ ...form, error: '', ...next }), domain = form.kind === 'domain', trial = form.status === 'trial', name = form.name.trim(), amount = amountOf(form.amount), day = trial ? form.trialEnd : form.nextRenewal;
   const cycle = { kind: 'pick', name: 'cycle', tone: 'mint', Icon: Layers, label: 'Chu kỳ', items: CYCLES, value: form.cycle, onChange: (next: SubForm['cycle']) => patch({ cycle: next }) } as const;
   return <TicketForm title={form.id ? 'Sửa đăng ký' : 'Thêm đăng ký'} tag={domain ? 'Tên miền' : 'Đăng ký'} Icon={domain ? Globe : Repeat} tone="yellow" picture={domain ? 'phone' : linePicture({ title: form.name, income: false, category: form.category, kind: 'sub' })} onClose={onClose} error={form.error}
@@ -89,6 +89,7 @@ export function SubPanel({ form, today, onChange, onSave, onDelete, onClose }: F
       { kind: 'pick', name: 'status', tone: 'violet', Icon: CheckCheck, label: 'Tình trạng', fold: true, items: STATES, value: form.status, onChange: (status: SubForm['status']) => patch({ status }) },
       trial && dayField('Hết dùng thử', form.trialEnd, trialEnd => patch({ trialEnd, nextRenewal: form.nextRenewal || trialEnd }), today, { name: 'trial', fold: true }),
       dayField('Gia hạn tiếp theo', form.nextRenewal, nextRenewal => patch({ nextRenewal }), today, { fold: true }),
+      !!onRenew && { kind: 'link', name: 'renew', tone: 'mint', Icon: CheckCheck, label: 'Vừa gia hạn, ghi chi', value: amount ? vnd(amount) : undefined, onOpen: onRenew },
       domain && { kind: 'switch', name: 'auto', tone: 'mint', Icon: CheckCheck, label: 'Đã bật tự gia hạn', hint: 'để biết tên miền có tự trừ tiền hay phải tự trả', checked: form.autoRenew, onChange: autoRenew => patch({ autoRenew }) },
       { kind: 'page', name: 'more', tone: 'sky', Icon: Tag, label: domain ? 'Chu kỳ và chi tiết khác' : 'Danh mục và ghi chú', value: domain ? CYCLES.find(c => c.id === form.cycle)!.label : form.category, rows: [domain && { ...cycle, fold: true }, categoryField(form.category, category => patch({ category })), domain && { kind: 'text', name: 'registrar', tone: 'mint', Icon: Building2, label: 'Nhà đăng ký', value: form.registrar, max: 60, placeholder: 'Mắt Bão, PA Việt Nam…', onChange: registrar => patch({ registrar }) }, noteField(form.note, note => patch({ note }), 'tài khoản dùng chung với…')] },
     ]}
@@ -146,7 +147,7 @@ export function CardPayPanel({ view, error, onSave, onClose }: { view: CardView;
   return <TicketForm title={`Trả thẻ ${cardLabel(card)}`} tag="Trả thẻ" Icon={CreditCard} tone="blue" picture="card" onClose={onClose} error={error}
     lead={cardLabel(card)} amount={{ label: 'Số tiền vừa trả', value, onChange: setValue, max: card.debt }} sub={amount >= card.debt ? 'Thẻ sẽ sạch nợ' : `Sẽ còn nợ ${vnd(card.debt - amount)}`}
     before={<><TicketSums value={value} onPick={setValue} items={[{ label: 'Trả hết', sum: card.debt }, ...half(card.debt), ...last(lastPayment, card.debt)]} /><TicketGoal before={0} change={amount} target={card.debt} what="trả được của" left="còn" done="Trả xong" /></>}
-    rows={[{ kind: 'switch', name: 'expense', tone: 'sky', Icon: NotebookPen, label: 'Ghi vào Sổ chi tiêu', checked: asExpense, onChange: setAsExpense }]}
+    rows={[{ kind: 'switch', name: 'expense', tone: 'sky', Icon: NotebookPen, label: 'Ghi vào Thu chi', checked: asExpense, onChange: setAsExpense }]}
     notes={[asExpense ? 'Lần trả này thành một khoản chi mục Hóa đơn hôm nay.' : 'Đã ghi từng món lúc quẹt thẻ thì để tắt, tránh tính chi hai lần.']}
     checks={[{ bad: !amount, text: 'Nhập số tiền vừa trả.', at: 'amount' }, { bad: amount > card.debt, text: `Thẻ chỉ còn nợ ${vnd(card.debt)}.`, at: 'amount' }]} save="Ghi đã trả" onSave={() => onSave(value, asExpense)} />;
 }
@@ -160,7 +161,7 @@ export function DebtPayPanel({ view, today, onSave, onClose }: { view: DebtView;
     sub={amount >= remaining ? (owe ? 'Trả xong khoản này' : 'Nhận đủ khoản này') : `${amount ? 'Sẽ còn' : 'Đang còn'} ${owe ? 'nợ ' : ''}${vnd(remaining - amount)}`}
     before={<><TicketSums value={value} onPick={setValue} items={[{ label: owe ? 'Trả hết' : 'Nhận đủ', sum: remaining }, ...half(remaining), ...last(debt.payments.at(-1), remaining)]} /><TicketGoal before={paid} change={amount} target={debt.total} what={owe ? 'đã trả của' : 'đã nhận của'} left="còn" done={owe ? 'Trả xong' : 'Nhận đủ'} /></>}
     rows={[dayField(owe ? 'Ngày trả' : 'Ngày nhận', day, next => setDay(next || today), today, { side: 'past', max: today })]}
-    notes={[owe ? 'Không thành khoản chi mới trong Sổ chi tiêu, vì món tiền ấy đã chi hoặc đã vay từ trước.' : 'Nhận lại tiền cho mượn không tính là thu nhập mới.']}
+    notes={[owe ? 'Không thành khoản chi mới trong Thu chi, vì món tiền ấy đã chi hoặc đã vay từ trước.' : 'Nhận lại tiền cho mượn không tính là thu nhập mới.']}
     checks={[{ bad: !amount, text: 'Nhập số tiền trước khi lưu.', at: 'amount' }, { bad: amount > remaining, text: `Khoản này chỉ còn ${vnd(remaining)}.`, at: 'amount' }]} save={owe ? 'Ghi đã trả' : 'Ghi đã nhận'} onSave={() => onSave(amount, day)} />;
 }
 /** Khoản mình nợ hoặc cho vay (mẫu 269). Chạm nhãn để đổi chiều. */

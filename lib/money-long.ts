@@ -81,9 +81,10 @@ export function compound(input: { principal: number; monthly: number; ratePct: n
 export const TAX_BRACKETS: readonly [number, number][] = [[10_000_000, 5], [30_000_000, 10], [60_000_000, 20], [100_000_000, 30], [Infinity, 35]];
 export const SELF_DEDUCTION = 15_500_000;
 export const DEPENDENT_DEDUCTION = 6_200_000;
-export const INSURANCE_RATE = 10.5; // BHXH 8% + BHYT 1,5% + BHTN 1% phần người lao động đóng
 /** Lương cao hơn mức này thì phần BHXH và BHYT (9,5%) không tăng thêm: 20 lần mức 2,53 triệu, áp dụng từ 1/7/2026. */
 export const INSURANCE_CAP = 50_600_000;
+/** Phần bảo hiểm bắt buộc người lao động đóng mỗi tháng: BHXH 8% và BHYT 1,5% tính tới mức trần, cộng BHTN 1%. */
+export const insuranceOf = (gross: number) => Math.round((Math.min(gross, INSURANCE_CAP) * 9.5 + gross) / 100);
 export function incomeTax(input: { gross: number; dependents: number; insurance: number }) {
   const deduction = SELF_DEDUCTION + Math.max(0, input.dependents) * DEPENDENT_DEDUCTION;
   const taxable = Math.max(0, input.gross - input.insurance - deduction);
@@ -173,11 +174,13 @@ export const TET_PREP = [
 ] as const;
 export const tetPrepId = (lunarYear: number) => `tp-${lunarYear}`;
 // Mùa quà Tết: từ 1/12 năm trước tới 28/2 năm Tết (giống cách tính của gói), hoặc dịp có chữ "Tết".
+const tetGiftList = (people: readonly LifeItem[], lunarYear: number) => { const from = `${lunarYear - 1}-12-01`, to = `${lunarYear}-02-28`; return of<GiftPlan>(people, 'gift').filter(g => g.data.occasionDate ? g.data.occasionDate >= from && g.data.occasionDate <= to : stripVi(g.data.occasion).includes('tet')); };
 export function tetGifts(people: readonly LifeItem[], lunarYear: number) {
-  const from = `${lunarYear - 1}-12-01`, to = `${lunarYear}-02-28`;
-  const gifts = of<GiftPlan>(people, 'gift').filter(g => g.data.occasionDate ? g.data.occasionDate >= from && g.data.occasionDate <= to : stripVi(g.data.occasion).includes('tet'));
+  const gifts = tetGiftList(people, lunarYear);
   return { total: gifts.length, done: gifts.filter(g => g.data.status !== 'pending').length, budget: gifts.reduce((s, g) => s + g.data.budget, 0), actual: gifts.reduce((s, g) => s + (g.data.actual ?? 0), 0) };
 }
+/** Từng món quà của mùa Tết ấy: món chưa mua đứng trước, rồi theo ngày tặng. */
+export const tetGiftRows = (people: readonly LifeItem[], lunarYear: number) => tetGiftList(people, lunarYear).map(g => ({ id: g.id, ...g.data })).sort((a, b) => Number(a.status !== 'pending') - Number(b.status !== 'pending') || (a.occasionDate ?? '9999').localeCompare(b.occasionDate ?? '9999') || a.recipient.localeCompare(b.recipient, 'vi'));
 // Ngân sách Tết là sự kiện chưa đóng có tên chứa "Tết", ưu tiên sự kiện có ngày trong mùa Tết này.
 export function tetEvent(items: readonly LifeItem[], lunarYear: number) {
   const from = `${lunarYear - 1}-11-01`, to = `${lunarYear}-03-31`;
