@@ -2,10 +2,11 @@
 // Khám phá · Bản “Túi mù”: mỗi loại nội dung là một chiếc túi giấy bạc. Túi Hôm nay xé ra một món bất kỳ, các túi còn lại chọn sẵn.
 // Phần xử lý (lọc, lưu, bài đăng, bảng) nằm ở home-explore.tsx, dùng chung với bản “Năm cánh cửa”. Kiểu dáng ở app/explore-bags.css.
 import {useEffect,useLayoutEffect,useRef,useState,type PointerEvent,type RefObject} from 'react';
-import {ChevronRight,LockKeyhole,Scissors} from 'lucide-react';
+import {Bookmark,CalendarDays,ChevronRight,Hourglass,LockKeyhole,Scissors,Users,type LucideIcon} from 'lucide-react';
 import {topicChips} from '../lib/explore-topics';
 import {TET} from '../lib/explore-season';
 import {BAG_LOOKS,type BagItem,type BagLook} from '../lib/explore-bags';
+import {tagText,type TagIcon,type TagParts} from '../lib/explore-tag';
 
 export const bagArt=(name:string)=>`/explore-bags/${name}.webp`;
 // Giữ luôn thẻ ảnh đã tải để trình duyệt lấy lại từ bộ nhớ, không hỏi máy chủ lần nữa.
@@ -90,10 +91,16 @@ function useBagFlight(bag:RefObject<HTMLImageElement|null>,from:(()=>DOMRect|nul
   return()=>cancelAnimationFrame(frame);
  },[bag,from,key]);
 }
+const TAG_ICONS:Record<TagIcon,LucideIcon>={lock:LockKeyhole,soon:Hourglass,saved:Bookmark,tet:CalendarDays,friends:Users};
+/** Nhãn dính mép trái ở đầu trang của túi, chỉ để đọc: con số lớn rồi chữ hai dòng, hoặc hình nhỏ và chữ khi chưa có gì để đếm. Trình đọc màn hình nghe trọn một câu. */
+export function BagTag({tag}:{tag:TagParts}){
+ const Icon='icon' in tag&&TAG_ICONS[tag.icon],[first,second]=tag.lines;
+ return <p className="eb-tag"><span className="ex-sr-only">{tagText(tag)}</span>{Icon?<Icon size={26} strokeWidth={2.3} aria-hidden="true"/>:<strong aria-hidden="true">{'count' in tag&&tag.count}</strong>}<span aria-hidden="true" data-one={!second||undefined}>{first}{second&&<><br/>{second}</>}</span></p>;
+}
 /** Đầu trang của một túi: nhãn dính mép trái (có bao nhiêu món, hay chưa mở), tên, một dòng mô tả và chính chiếc túi vừa bấm. Nút quay lại nằm ở thanh tiêu đề. */
-export function BagRoom({tone,title,tag,note,from}:{tone:string;title:string;tag:string;note:string;from?:()=>DOMRect|null}){
+export function BagRoom({tone,title,tag,note,from}:{tone:string;title:string;tag:TagParts;note:string;from?:()=>DOMRect|null}){
  const bag=useRef<HTMLImageElement>(null);useBagFlight(bag,from,title);
  // Tên từ ba chữ trở lên thì hai chữ cuối đi cùng nhau: “Góc / cộng đồng”, “Chuyện / tự lập”.
  const words=title.split(' '),name=words.length>2?words.slice(0,-1).join(' ')+'\u00a0'+words.at(-1):title;
- return <header className="eb-room"><p className="eb-tag">{tag}</p><div><h2 data-long={title.length>9||undefined}>{name}</h2><p>{note}</p></div><img ref={bag} className="eb-room-bag" src={bagArt(tone)} alt="" width={400} height={593}/></header>;
+ return <header className="eb-room"><BagTag tag={tag}/><div><h2 data-long={title.length>9||undefined}>{name}</h2><p>{note}</p></div><img ref={bag} className="eb-room-bag" src={bagArt(tone)} alt="" width={400} height={593}/></header>;
 }

@@ -166,8 +166,13 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 
 /* Trang của một túi. */
 .eb-room { position:relative; flex:none; display:flex; flex-direction:column; align-items:flex-start; min-height:192px; padding:12px 18px 30px; color:var(--eb-on); }
-/* Nhãn dính mép trái màn hình, cùng màu với túi: trong túi có bao nhiêu món, còn mấy ngày tới Tết, hay chưa mở. Chỉ để đọc, không bấm. */
-.eb-room>.eb-tag { display:flex; align-items:center; min-height:48px; margin:0 0 0 -18px; padding:6px 21px 6px 18px; border-radius:0 24px 24px 0; background:var(--eb-strong); color:var(--eb-strong-ink); font-size:.9375rem; font-weight:720; line-height:1.2; letter-spacing:-.02em; white-space:nowrap; }
+/* Nhãn dính mép trái màn hình, cùng màu với túi: trong túi có bao nhiêu món, còn mấy ngày tới Tết, hay chưa mở. Chỉ để đọc, không bấm.
+   Con số lớn đứng trước, chữ xếp hai dòng. Chưa có gì để đếm thì con số nhường chỗ cho hình; chữ một dòng (data-one) dùng phông của tên túi. */
+.eb-room>.eb-tag { position:relative; display:flex; align-items:center; gap:9px; min-height:48px; margin:0 0 0 -18px; padding:6px 21px 6px 18px; border-radius:0 24px 24px 0; background:var(--eb-strong); color:var(--eb-strong-ink); font-size:.8125rem; font-weight:740; line-height:1.14; letter-spacing:-.02em; white-space:nowrap; }
+.eb-tag>strong { margin-top:-.18em; font-family:var(--eb-font); font-size:1.8125rem; font-weight:400; line-height:1; letter-spacing:-.045em; animation:eb-count .4s .06s cubic-bezier(.2,1.4,.4,1) backwards; }
+.eb-tag>[data-one] { font-family:var(--eb-font); font-size:1rem; font-weight:400; line-height:1; }
+.eb-tag>svg { flex:none; }
+@keyframes eb-count { from { opacity:0; transform:translateY(60%); } }
 .eb-room>div { display:flex; flex:1; flex-direction:column; justify-content:flex-end; max-width:calc(100% - 140px); padding-top:26px; }
 .eb-room h2 { font-size:2.5625rem; line-height:1.04; }
 .eb-room h2[data-long] { font-size:1.9375rem; line-height:1.1; }
@@ -237,7 +242,8 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 @container explore (width < 350px) {
   .eb-top h2 { font-size:1.75rem; }
   .eb-room { min-height:178px; }
-  .eb-room>.eb-tag { padding-right:16px; font-size:.875rem; }
+  .eb-room>.eb-tag { padding-right:16px; font-size:.78125rem; }
+  .eb-tag>strong { font-size:1.6875rem; }
   .eb-room>div { max-width:calc(100% - 118px); padding-top:20px; }
   .eb-room h2 { font-size:2.125rem; }
   .eb-room h2[data-long] { font-size:1.625rem; }
@@ -252,7 +258,8 @@ button.eb-item:active { transform:rotate(-4deg) scale(1.05); }
 @container eb-panel (width < 370px) { .iphone-shell.iphone-shell .ex-panel.eb-panel>header:has(>.ex-panel-art) { --art:84px; } }
 @container explore (width < 300px) {
   .eb-room h2[data-long] { font-size:1.375rem; }
-  .eb-room>.eb-tag { padding-right:13px; font-size:.8125rem; }
+  .eb-room>.eb-tag { padding-right:13px; }
+  .eb-tag>[data-one] { font-size:.875rem; }
   .eb-sheet { padding-inline:14px; }
   .eb-top { padding-inline:14px; }
   .eb-found>div { flex-direction:column; }
