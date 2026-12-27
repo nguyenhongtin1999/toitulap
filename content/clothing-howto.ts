@@ -66,7 +66,7 @@ export const CLOTHING_HOWTOS:ClothingHowto[]=[
   {title:'Đồ da và đồ ít mặc',text:'Lau khô, để nơi thoáng, đừng bọc kín trong túi nilon. Thêm gói hút ẩm và thay khi đã no nước.',alt:'Giày da và túi đặt trên kệ cạnh gói hút ẩm',nam:{alt:'Giày da và balo đặt trên kệ cạnh gói hút ẩm'}},
   {title:'Lỡ có đốm mốc',text:'Mang ra ngoài trời, đeo khẩu trang, chải nhẹ cho sạch bụi mốc rồi giặt riêng theo nhãn và phơi thật khô. Đồ da hay đồ quý thì hỏi tiệm.',alt:'Bàn chải chải đốm mốc trên áo ở ngoài trời'}],
   care:true,sources:[{label:'Cơ quan Bảo vệ Môi trường Mỹ (EPA)',url:'https://www.epa.gov/mold/ten-things-you-should-know-about-mold'}]},
- {id:'so-vin',cover:1,height:280,title:'Ba kiểu sơ vin dễ mặc',category:'Phối đồ',note:'Cùng một áo một quần, đổi cách nhét gấu là ra vẻ khác.',tone:'grass',target:'mix',time:'1 phút',steps:[
+ {id:'so-vin',unit:'kiểu',cover:1,height:280,title:'Ba kiểu sơ vin dễ mặc',category:'Phối đồ',note:'Cùng một áo một quần, đổi cách nhét gấu là ra vẻ khác.',tone:'grass',target:'mix',time:'1 phút',steps:[
   {title:'Nhét gọn cả vòng',text:'Hợp đi làm, dự tiệc. Kéo phẳng trước, gấp phần vải thừa hai bên hông ra sau rồi mới nhét để eo không phồng.',alt:'Sơ mi nhét gọn trong quần, thấy trọn cạp quần'},
   {title:'Nhét nửa vạt trước',text:'Hợp đi chơi, hẹn cà phê. Chỉ nhét một nắm tay vải phía trước, hai bên và phía sau thả tự nhiên.',alt:'Chỉ phần gấu trước của áo nhét vào quần'},
   {title:'Thả ngoài',text:'Áo gấu ngang, dài tới khoảng giữa khoá quần là vừa. Dài hơn thì chân trông ngắn lại.',alt:'Sơ mi thả ngoài, gấu áo ngang giữa khoá quần'}],
@@ -162,7 +162,7 @@ export const CLOTHING_HOWTOS:ClothingHowto[]=[
   {title:'Luồn từ dưới lên ở cổ',text:'Đưa đầu to từ phía sau chui lên qua vòng ở cổ.',alt:'Đầu to chui lên qua vòng cổ, mũi tên chỉ lên'},
   {title:'Xỏ xuống, đẩy nút lên',text:'Xỏ đầu to xuống qua vòng phía trước rồi siết. Giữ đầu nhỏ, đẩy nút lên sát cổ. Chóp cà vạt vừa chạm khoá thắt lưng là đẹp.',alt:'Nút cà vạt đã thắt xong dưới cổ sơ mi'}],
   sources:[{label:'Charles Tyrwhitt',url:'https://www.charlestyrwhitt.com/intl/editorial-style-tips/how-to-tie-a-four-in-hand-knot.html'},{label:'The Art of Manliness',url:'https://www.artofmanliness.com/style/ties/how-to-tie-a-tie/'}]},
- {id:'quang-khan',cover:0,height:244,title:'Ba cách quàng khăn không vướng',category:'Phối đồ',note:'Một chiếc khăn dài, ba kiểu cho ba lúc khác nhau.',tone:'peach',target:'mix',time:'30 giây',steps:[
+ {id:'quang-khan',unit:'cách',cover:0,height:244,title:'Ba cách quàng khăn không vướng',category:'Phối đồ',note:'Một chiếc khăn dài, ba kiểu cho ba lúc khác nhau.',tone:'peach',target:'mix',time:'30 giây',steps:[
   {title:'Gập đôi, luồn qua vòng',text:'Gập đôi khăn theo chiều dài, vắt qua cổ, luồn hai đầu qua vòng rồi kéo vừa. Kín cổ nhất, hợp sáng sớm.',alt:'Khăn gập đôi quanh cổ áo khoác, hai đầu luồn qua vòng'},
   {title:'Quấn một vòng, thả hai đầu',text:'Để một bên dài hơn rồi quấn bên đó một vòng. Hai đầu thả trước ngực, hợp khi đi bộ.',alt:'Khăn quấn một vòng, hai đầu thả trước ngực'},
   {title:'Đi xe máy thì nhét vào trong',text:'Quấn một vòng, nhét cả hai đầu vào trong áo khoác rồi kéo khoá lên. Đầu khăn bay phía sau có thể cuốn vào bánh xe.',alt:'Khăn quấn gọn, hai đầu nằm trong áo khoác đã kéo khoá'}],
