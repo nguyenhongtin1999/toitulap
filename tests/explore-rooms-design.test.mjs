@@ -26,7 +26,7 @@ test('mỗi ô ở Bảng tin mở ra một trang cùng tên, có màu và hình
   assert.deepEqual(rooms.map(room=>room.title).sort(),['Bạn bè','Chơi','Kể và đọc','Nghe','Xem','Đã lưu','Đọc','Kệ của bạn'].sort());
   for(const tone of ['read','watch','listen','play','story','saved'])assert.ok(rooms.some(room=>room.tone===tone),tone);
   for(const room of rooms)assert.ok(existsSync(new URL('../public'+room.art,import.meta.url)),room.art);
-  assert.match(page,/data-room=\{room\?\.tone\}/);
+  assert.match(page,/data-room=\{covered\?undefined:room\?\.tone\}/);
 });
 
 test('mọi trang con, gồm trang chủ đề, có đủ màu sáng và tối, chữ đọc rõ trên từng màu',()=>{

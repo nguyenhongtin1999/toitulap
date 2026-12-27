@@ -10,6 +10,7 @@ export const HEADER_TOOL_APPS:Record<string,{search:string;control?:string}>={
  documents:{search:'Tìm kiếm trong Giấy tờ',control:'Ẩn chi tiết, giao diện, nguồn chính thức'},
  transport:{search:'Tìm kiếm trong Đi lại',control:'Giao diện, đổi widget, xuất phiếu, nguồn'},
  money:{search:'Tìm kiếm trong Ví'},
+ explore:{search:'Tìm trong Khám phá'},
 };
 
 export function requestAppTool(app:string,tool:AppTool){

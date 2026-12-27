@@ -74,7 +74,7 @@ test('kệ nằm trên máy: đọc lần đầu thì bạn về, video và podc
 
 test('kiểu dáng của kệ, ô tìm và chia sẻ: nạp ngay sau phần bên trong túi ở cả ba nơi, nút đủ to, chữ đủ đọc',()=>{
  const css=read('app/explore-shelf.css'),rules=[];postcss.parse(css).walkRules(rule=>{if(rule.parent.type!=='atrule'||!/keyframes/.test(rule.parent.name))rules.push(rule);});
- for(const rule of rules)for(const part of rule.selectors)assert.match(part,/\.(ke|ks|kt)(?![a-z])|\.eb-panel>\.life-editor-footer|\.ef-media>button:only-child|\.spotlight-explore/,part);
+ for(const rule of rules)for(const part of rule.selectors)assert.match(part,/\.(ke|ks|kt)(?![a-z])|\.eb-panel>\.life-editor-footer|\.ef-media>button:only-child|\.spotlight-explore|\.app-header-search/,part);
  for(const [file,line] of [['app/layout.tsx','import "./explore-finds.css";\nimport "./explore-shelf.css";'],['web-pages/app-styles.ts','import "../app/explore-finds.css";\nimport "../app/explore-shelf.css";'],['mobile/app-styles.ts',"import '../app/explore-finds.css';\nimport '../app/explore-shelf.css';"]])assert.ok(read(file).includes(line),file);
  for(const [,size] of css.matchAll(/font-size:([\d.]+)rem/g))assert.ok(Number(size)*16>=12.5,'chữ '+size+'rem');assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g,''),/text-wrap:\s*balance/);
  const rule=name=>rules.filter(item=>item.selectors.includes(name)).map(String).join('\n');for(const name of ['.ks-kinds button','.ke-came>:is(button,p)','.kt-shapes button','.kt-more>:is(a,button)'])assert.ok(Number(/min-height:(\d+)px/.exec(rule(name))?.[1])>=44,name);

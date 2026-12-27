@@ -89,7 +89,7 @@ test('kiểu dáng chỉ có tác dụng khi dùng bản Túi mù, nạp ngay sa
  }
  for(const [file,line] of [['app/layout.tsx','import "./home-explore.css";\nimport "./explore-bags.css";'],['web-pages/app-styles.ts','import "../app/home-explore.css";\nimport "../app/explore-bags.css";'],['mobile/app-styles.ts',"import '../app/home-explore.css';\nimport '../app/explore-bags.css';"]])assert.ok(read(file).includes(line),file);
  const page=read('components/home-explore.tsx'),workspace=read('components/explore-workspace.tsx');
- assert.match(page,/useExploreDesign\(\)==='tui-mu'/);assert.match(page,/\{bags\?<>/);assert.match(page,/<ExploreDoors reads=/,'bản Năm cánh cửa còn nguyên');assert.match(workspace,/data-design=\{design\} data-view=\{screen==='search'\?'feed':screen\}/);assert.match(workspace,/design==='tui-mu'&&<button className="ks-open"/,'nút tìm chỉ có ở bản Túi mù');
+ assert.match(page,/useExploreDesign\(\)==='tui-mu'/);assert.match(page,/\{bags\?<>/);assert.match(page,/<ExploreDoors reads=/,'bản Năm cánh cửa còn nguyên');assert.match(workspace,/data-design=\{design\} data-view=\{screen==='search'\?'feed':screen\}/);assert.match(workspace,/useAppTool\('explore',tool=>\{if\(tool==='search'\)openSearch\(\);\}\)/,'nút tìm nằm ở thanh tiêu đề');assert.doesNotMatch(workspace,/ks-open/);assert.match(read('app/explore-shelf.css'),/\.app-explore:has\(\.explore-workspace\[data-design="canh-cua"\]\) \.app-header-search \{ display:none; \}/,'bản Năm cánh cửa không có ô tìm này');
 });
 
 test('nút đủ to để bấm, chữ không quá nhỏ, chuyển động tắt được, xé được bằng vuốt, chạm và phím',()=>{

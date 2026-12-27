@@ -34,7 +34,7 @@ function WalletCard({ topic, read, total, front, children, onPick, cardRef }: { 
     : <button type="button" className={`lw-card lw-${WALLET[topic].tone}`} onClick={onPick} aria-label={`Mở thẻ ${topic}, ${total} bài, đã đọc ${read}`}><span className="lw-head">{head}</span></button>;
 }
 
-export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen: (app: string) => void; focusId?: string | null; onBackChange?: (back: (() => void) | null) => void }) {
+export function LibraryShelf({ onOpen, focusId = null, onBackChange, onReading }: { onOpen: (app: string) => void; focusId?: string | null; onBackChange?: (back: (() => void) | null) => void; /** Mã bài đang đọc; null khi đang ở danh sách. */ onReading?: (id: string | null) => void }) {
   const learning = useLifeSpace('learning');
   const today = dayKey(new Date());
   const states = useMemo(() => articleStates(learning.items), [learning.items]);
@@ -81,6 +81,7 @@ export function LibraryShelf({ onOpen, focusId = null, onBackChange }: { onOpen:
     else if (restoreList.current) { restoreList.current = false; if (box) box.scrollTop = listScroll.current; }
   }, [openId]);
   useEffect(() => { onBackChange?.(openId ? () => closeRef.current() : null); return () => onBackChange?.(null); }, [!!openId, onBackChange]);
+  useEffect(() => { onReading?.(openId); }, [openId, onReading]);
 
   if (open) {
     const st = states.get(open.id), next = nextArticle(states, open), points = articlePoints(open);

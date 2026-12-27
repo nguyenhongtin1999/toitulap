@@ -18,6 +18,9 @@
 .ke-words>strong { display:block; font-size:1.0625rem; font-weight:770; line-height:1.24; letter-spacing:-.034em; }
 .ke-words>small { display:block; margin-top:4px; color:var(--ex-muted); font-size:.9375rem; font-weight:570; line-height:1.32; letter-spacing:-.015em; }
 
+/* Nút tìm nằm ở thanh tiêu đề, bên trái nút “…”. Bản “Năm cánh cửa” không có ô tìm này. */
+.app-explore:has(.explore-workspace[data-design="canh-cua"]) .app-header-search { display:none; }
+
 /* Đầu trang: ba bạn mới về đứng thành cụm bên phải, thay cho chiếc túi. */
 .ke-front { position:absolute; right:12px; top:10px; width:168px; height:182px; }
 .ke-front>img { position:absolute; width:80px; height:80px; object-fit:contain; }

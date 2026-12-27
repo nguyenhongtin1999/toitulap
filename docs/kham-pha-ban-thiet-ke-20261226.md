@@ -59,9 +59,9 @@ Danh mục có 66 bài viết, 12 video và 10 podcast, chia cho mười chủ �
 
 ### Ô tìm
 
-- Nút kính lúp ở đầu Khám phá mở một ô tìm cho mọi bài, video, podcast, Cẩm nang và Thư viện (`lib/explore-search.ts`, `components/explore-search.tsx`). Ô tìm chính của app có thêm mục Khám phá, dùng chung cách tìm đó và chỉ tải khi bắt đầu gõ.
+- Nút kính lúp ở thanh tiêu đề, bên trái nút “…”, mở một ô tìm cho mọi bài, video, podcast, Cẩm nang và Thư viện (`lib/explore-search.ts`, `components/explore-search.tsx`). Ô tìm chính của app có thêm mục Khám phá, dùng chung cách tìm đó và chỉ tải khi bắt đầu gõ.
 - Tìm hoàn toàn trên máy: không gửi và không lưu chữ đang gõ. Gõ không dấu vẫn ra; gõ có dấu thì khớp đúng dấu. Chữ người dùng hay gõ mà bài viết khác đi thì thêm một cặp vào `ALSO`.
-- Mở một món rồi quay lại thì chữ đã gõ và chỗ đang xem còn nguyên.
+- Mở một món rồi quay lại thì chữ đã gõ và chỗ đang xem còn nguyên. Bấm tìm lúc đang đọc một bài thì đóng ô tìm là về lại đúng bài, đúng dòng đó.
 
 ### Kệ của bạn
 

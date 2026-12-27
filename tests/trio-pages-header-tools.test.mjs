@@ -25,6 +25,9 @@ test('kính lúp nằm ở thanh tiêu đề cạnh nút … và mở tìm kiế
  assert.match(pantry,/useAppTool\('meal'/);
  assert.match(papers,/useAppTool\('documents'/);
  assert.match(transport,/useAppTool\('transport'/);
+ // Khám phá dùng chung nút đó: bấm là ô tìm mở ngay trong cú chạm.
+ assert.match(tools,/\bexplore:\{search:'Tìm trong Khám phá'\}/);
+ assert.match(read('components/explore-workspace.tsx'),/useAppTool\('explore'/);
 });
 
 test('Trung tâm điều khiển chuyển vào menu …',()=>{

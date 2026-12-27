@@ -54,7 +54,7 @@ const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='commu
 const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
 /** Trang Khám phá. Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
-export function HomeExplore({active,ready,onOpen,onArticle,guides,onGuide,pick,onShow,children,embedded=false,launch}:{active:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
+export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
  // Chỉ bản “Túi mù” mở được túi Góc cộng đồng khi còn khoá (bên trong trống như túi Chơi); bản “Năm cánh cửa” thì về đầu Bảng tin.
@@ -174,7 +174,7 @@ export function HomeExplore({active,ready,onOpen,onArticle,guides,onGuide,pick,o
   {next&&<button className="ex-secondary ex-full" disabled={loading} onClick={()=>void loadMore()}>{loading?'Đang tải…':'Xem thêm bài viết'}</button>}
  </section>;
  const tail=<>{children&&<section className="ex-tools" aria-label="Các công cụ được giữ lại"><div className="ex-section-head"><h3>Công cụ đời sống</h3><SlidersHorizontal size={20}/></div>{children}</section>}<p className="ex-page-footer">{COMMUNITY_OPEN?'Một nơi nhỏ để học, chia sẻ và nghỉ ngơi.':'Một nơi nhỏ để học và nghỉ ngơi.'}</p></>;
- return <div className={bags?'home-explore eb':'home-explore'} data-room={room?.tone} ref={rootRef} onClickCapture={noteDoor}>
+ return <div className={bags?'home-explore eb':'home-explore'} data-room={covered?undefined:room?.tone} ref={rootRef} onClickCapture={noteDoor}>
   {bags?<>
    {filter==='shelf'&&!topicInfo?<ShelfHead today={day} onBack={()=>choose('all')}/>:room&&bagName?<BagRoom tone={room.tone} title={bagName.title} note={bagName.note} onBack={()=>choose(topicInfo&&fromReads.current?'read':'all')} from={takeDoor}/>
    :<BagHome pick={bagPick(today,bag.turn,stock)} look={bag.looks[bag.looks.length-1]} open={bag.open} onTorn={tearBag} onOpen={openItem} onNext={anotherBag}/>}
