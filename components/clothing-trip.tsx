@@ -45,6 +45,6 @@ export function ClothingTripPage({draft,onDraft,who,today,cityId,catalog,wardrob
    <div className="cl-line"><h2>Mỗi ngày một bộ</h2></div>
    <div className="cl-shelf">{trip.outfits.map((outfit,index)=><button type="button" key={index} data-tone={TONES[index%7]} aria-label={'Ngày '+(index+1)+', xem bộ '+outfit.title} onClick={()=>onLook(outfit.title,outfit.selection)}><OutfitFit selection={outfit.selection} catalog={catalog} bag={false}/><strong>Ngày {index+1}</strong><small>{outfitTitle(outfit.title)}</small></button>)}</div>
    <div className="cl-bar"><button type="button" className="cl-button is-sun" onClick={()=>onPack({days,purpose:kindId,place:here?.name||'',sky,pieces:trip.pieces,outfits:trip.outfits})}><Luggage size={20} strokeWidth={2.1}/>Chuyển sang Soạn đồ<ArrowUpRight size={19} strokeWidth={2.2}/></button></div>
-   <p className="cl-note">Bên Soạn đồ có sẵn từng món và ngày mặc, kèm giấy tờ, sạc và đồ cá nhân. Chuyến đang soạn dở được cất vào Chuyến đã lưu.</p></>}
+   <p className="cl-note">Bên Soạn đồ có sẵn từng món, mở ra là thấy ngày mặc, kèm giấy tờ, sạc và đồ cá nhân. Chuyến đang soạn dở được cất vào Chuyến đã lưu.</p></>}
  </section>;
 }
