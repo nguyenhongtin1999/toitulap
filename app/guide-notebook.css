@@ -19,15 +19,15 @@
 .gn-tab { display: flex; align-items: center; flex: none; box-sizing: border-box; height: 48px; white-space: nowrap; padding: 0 14px 12px; border: 0; border-radius: 14px 14px 0 0; background: var(--gn-soft); color: var(--gn-ink); font-family: inherit; font-size: 14px; font-weight: 600; line-height: 20px; }
 .gn-tab[aria-pressed="true"] { height: 54px; background: var(--gn-strong); box-shadow: 0 -3px 8px rgba(60, 50, 30, .08); }
 .gn-tone-all { --gn-soft: #ebe6da; --gn-strong: #fffcf4; --gn-ink: #3a342a; --gn-tape: rgba(220, 205, 170, .8); }
-.gn-tone-home { --gn-soft: #d8e8ff; --gn-strong: #bcd7ff; --gn-ink: #123a6b; --gn-tape: rgba(140, 190, 255, .78); }
-.gn-tone-money { --gn-soft: #d6f3e0; --gn-strong: #b3e8c4; --gn-ink: #124a2b; --gn-tape: rgba(120, 210, 160, .78); }
-.gn-tone-meal { --gn-soft: #fff2a8; --gn-strong: #ffe36e; --gn-ink: #4a3b00; --gn-tape: rgba(255, 196, 80, .8); }
-.gn-tone-talk { --gn-soft: #ffdbe7; --gn-strong: #ffc1d5; --gn-ink: #6b1835; --gn-tape: rgba(255, 150, 190, .78); }
-.gn-tone-work { --gn-soft: #ffe3cc; --gn-strong: #ffcea4; --gn-ink: #5f3510; --gn-tape: rgba(255, 170, 110, .78); }
-.gn-tone-learn { --gn-soft: #e8e0fd; --gn-strong: #d5c7fb; --gn-ink: #35246c; --gn-tape: rgba(180, 160, 250, .78); }
-.gn-tone-care { --gn-soft: #d2f1ee; --gn-strong: #ade6e0; --gn-ink: #0b4a46; --gn-tape: rgba(100, 205, 195, .78); }
-.gn-tone-safe { --gn-soft: #ffdcd5; --gn-strong: #ffc0b3; --gn-ink: #7a1f12; --gn-tape: rgba(255, 140, 120, .78); }
-.gn-tone-docs { --gn-soft: #e1e6ef; --gn-strong: #c9d2e2; --gn-ink: #27344d; --gn-tape: rgba(150, 170, 205, .78); }
+.gn-tone-home { --gn-soft: #d8e8ff; --gn-strong: #bcd7ff; --gn-ink: #123a6b; --gn-tape: rgba(140, 190, 255, .78); --gn-saved: #2465bd; }
+.gn-tone-money { --gn-soft: #d6f3e0; --gn-strong: #b3e8c4; --gn-ink: #124a2b; --gn-tape: rgba(120, 210, 160, .78); --gn-saved: #1f8a4c; }
+.gn-tone-meal { --gn-soft: #fff2a8; --gn-strong: #ffe36e; --gn-ink: #4a3b00; --gn-tape: rgba(255, 196, 80, .8); --gn-saved: #b07a00; }
+.gn-tone-talk { --gn-soft: #ffdbe7; --gn-strong: #ffc1d5; --gn-ink: #6b1835; --gn-tape: rgba(255, 150, 190, .78); --gn-saved: #cf3f74; }
+.gn-tone-work { --gn-soft: #ffe3cc; --gn-strong: #ffcea4; --gn-ink: #5f3510; --gn-tape: rgba(255, 170, 110, .78); --gn-saved: #c9621a; }
+.gn-tone-learn { --gn-soft: #e8e0fd; --gn-strong: #d5c7fb; --gn-ink: #35246c; --gn-tape: rgba(180, 160, 250, .78); --gn-saved: #6a4fd0; }
+.gn-tone-care { --gn-soft: #d2f1ee; --gn-strong: #ade6e0; --gn-ink: #0b4a46; --gn-tape: rgba(100, 205, 195, .78); --gn-saved: #0c877d; }
+.gn-tone-safe { --gn-soft: #ffdcd5; --gn-strong: #ffc0b3; --gn-ink: #7a1f12; --gn-tape: rgba(255, 140, 120, .78); --gn-saved: #d0452f; }
+.gn-tone-docs { --gn-soft: #e1e6ef; --gn-strong: #c9d2e2; --gn-ink: #27344d; --gn-tape: rgba(150, 170, 205, .78); --gn-saved: #4a6390; }
 .gn-page { position: relative; z-index: 2; padding: 20px 14px 24px; border-radius: 24px; background-color: #fffcf4; background-image: radial-gradient(#d9d2c2 1.1px, transparent 1.2px); background-size: 20px 20px; box-shadow: 0 18px 40px -22px rgba(60, 50, 30, .4); }
 .gn-sticker { position: absolute; top: 8px; right: 8px; width: 74px; height: 74px; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(60, 50, 30, .2)); pointer-events: none; }
 /* Without the lead line the notes start right under the title: a smaller picture stays clear of the tape. */
@@ -47,7 +47,8 @@
 .gn-open strong { font-size: 15px; line-height: 1.3; font-weight: 720; letter-spacing: -.015em; }
 .gn-time { display: flex; align-items: center; gap: 5px; margin-top: auto; font-size: 12px; font-weight: 600; opacity: .82; }
 .gn-save { position: absolute; top: 8px; right: 6px; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--gn-ink); }
-.gn-save.is-saved { background: rgba(255, 255, 255, .6); }
+/* A saved mark takes its own note's colour, close to the tape. The shared .is-saved rule paints it blue with !important, so this one needs it too. */
+.gn-save.is-saved { background: rgba(255, 255, 255, .6); color: var(--gn-saved) !important; }
 .gn-empty { padding: 12px 10px 4px; color: #625b50; text-align: center; }
 .gn-empty h3 { margin: 8px 0 6px; color: #2a2620; }
 .gn-empty p { margin: 0; }
@@ -59,15 +60,15 @@
 .iphone-shell[data-theme="dark"] .gn-head h3, .iphone-shell[data-theme="dark"] .gn-empty h3 { color: #f1ece2; }
 .iphone-shell[data-theme="dark"] :is(.gn-head small, .gn-lead, .gn-empty) { color: #bdb4a3; }
 .iphone-shell[data-theme="dark"] .gn-tone-all { --gn-soft: #34322c; --gn-strong: #24242c; --gn-ink: #ece4d4; }
-.iphone-shell[data-theme="dark"] .gn-tone-home { --gn-soft: #24365a; --gn-strong: #2e4570; --gn-ink: #d2e2ff; }
-.iphone-shell[data-theme="dark"] .gn-tone-money { --gn-soft: #1f3e2d; --gn-strong: #285039; --gn-ink: #c9eed7; }
-.iphone-shell[data-theme="dark"] .gn-tone-meal { --gn-soft: #4a4222; --gn-strong: #5c522a; --gn-ink: #ffe9a6; }
-.iphone-shell[data-theme="dark"] .gn-tone-talk { --gn-soft: #4b2535; --gn-strong: #5e2f43; --gn-ink: #ffd5e3; }
-.iphone-shell[data-theme="dark"] .gn-tone-work { --gn-soft: #4a3222; --gn-strong: #5c3f2b; --gn-ink: #ffdcbe; }
-.iphone-shell[data-theme="dark"] .gn-tone-learn { --gn-soft: #342c55; --gn-strong: #41376a; --gn-ink: #e1d7ff; }
-.iphone-shell[data-theme="dark"] .gn-tone-care { --gn-soft: #1d3d3b; --gn-strong: #264f4c; --gn-ink: #c4efea; }
-.iphone-shell[data-theme="dark"] .gn-tone-safe { --gn-soft: #4d2620; --gn-strong: #60302a; --gn-ink: #ffd3ca; }
-.iphone-shell[data-theme="dark"] .gn-tone-docs { --gn-soft: #2d3341; --gn-strong: #384052; --gn-ink: #d9e1f0; }
+.iphone-shell[data-theme="dark"] .gn-tone-home { --gn-soft: #24365a; --gn-strong: #2e4570; --gn-ink: #d2e2ff; --gn-saved: #8fbaff; }
+.iphone-shell[data-theme="dark"] .gn-tone-money { --gn-soft: #1f3e2d; --gn-strong: #285039; --gn-ink: #c9eed7; --gn-saved: #7fd9a0; }
+.iphone-shell[data-theme="dark"] .gn-tone-meal { --gn-soft: #4a4222; --gn-strong: #5c522a; --gn-ink: #ffe9a6; --gn-saved: #ffd45e; }
+.iphone-shell[data-theme="dark"] .gn-tone-talk { --gn-soft: #4b2535; --gn-strong: #5e2f43; --gn-ink: #ffd5e3; --gn-saved: #ff9dbf; }
+.iphone-shell[data-theme="dark"] .gn-tone-work { --gn-soft: #4a3222; --gn-strong: #5c3f2b; --gn-ink: #ffdcbe; --gn-saved: #ffb27a; }
+.iphone-shell[data-theme="dark"] .gn-tone-learn { --gn-soft: #342c55; --gn-strong: #41376a; --gn-ink: #e1d7ff; --gn-saved: #b9a6ff; }
+.iphone-shell[data-theme="dark"] .gn-tone-care { --gn-soft: #1d3d3b; --gn-strong: #264f4c; --gn-ink: #c4efea; --gn-saved: #6fd6ca; }
+.iphone-shell[data-theme="dark"] .gn-tone-safe { --gn-soft: #4d2620; --gn-strong: #60302a; --gn-ink: #ffd3ca; --gn-saved: #ff9c8b; }
+.iphone-shell[data-theme="dark"] .gn-tone-docs { --gn-soft: #2d3341; --gn-strong: #384052; --gn-ink: #d9e1f0; --gn-saved: #aebfdc; }
 .iphone-shell[data-theme="dark"] :is(.gn-mark, .gn-save.is-saved) { background: rgba(255, 255, 255, .1); }
 @media (prefers-reduced-motion: reduce) { .gn-note { transition: none; } }
 

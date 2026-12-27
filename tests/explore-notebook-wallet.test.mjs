@@ -87,6 +87,22 @@ test('Cẩm nang: ô tìm và nút lưu là hai khối cao bằng nhau, chỉ d�
   assert.ok(small&&Number(small[1])+Number(small[3])<=63&&small[2]===small[3]);
 });
 
+test('Cẩm nang: dấu đã lưu trên mỗi tờ giấy lấy màu của chính tờ đó, đủ rõ trên nền sáng và tối, không dùng màu xanh chung của app', () => {
+  const css=read('app/guide-notebook.css');
+  assert.match(css,/\.gn-save\.is-saved \{ background: rgba\(255, 255, 255, \.6\); color: var\(--gn-saved\) !important; \}/,'lớp .is-saved chung tô xanh bằng !important nên chỗ này phải mạnh hơn');
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),light=c=>c.map(v=>v/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const contrast=(a,b)=>{const [x,y]=[light(a),light(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+  for(const [theme,start,white] of [['sáng','^',.6],['tối','^\\.iphone-shell\\[data-theme="dark"\\] ',.1]]){
+    const seen=new Set();
+    for(const tone of ['home','money','meal','talk','work','learn','care','safe','docs']){
+      const rule=css.match(new RegExp(start+'\\.gn-tone-'+tone+' \\{([^}]*)\\}','m'))[1],soft=rgb(rule.match(/--gn-soft: (#[0-9a-f]{6})/)[1]),saved=rule.match(/--gn-saved: (#[0-9a-f]{6})/)[1];
+      assert.ok(contrast(rgb(saved),soft.map(v=>v+(255-v)*white))>=3,`${tone} ${theme}: dấu đã lưu phải rõ trên vòng tròn`);
+      seen.add(saved);
+    }
+    assert.equal(seen.size,9,theme+': mỗi màu giấy một màu dấu riêng');
+  }
+});
+
 test('Thư viện: thẻ màu Hoàng hôn, chữ trắng nằm trên tông đậm đủ tương phản, hàng lọc sát ô tìm kiếm và thẻ', () => {
   const css=read('app/library-wallet.css');
   const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
@@ -116,7 +132,7 @@ test('Thư viện chế độ tối: thẻ dùng tông trầm như Cẩm nang, c
     assert.ok(ratio(a,ink)>=7&&ratio(b,ink)>=7,`${name}: chữ ${ink} cần đọc rõ trên ${a} và ${b}`);
   }
   for(const [tone,gn] of [['home','home'],['money','money'],['health','talk'],['cook','work'],['focus','learn']]){
-    const g=nb.match(new RegExp(`\\[data-theme="dark"\\] \\.gn-tone-${gn} \\{ --gn-soft: (#[0-9a-f]{6}); --gn-strong: (#[0-9a-f]{6}); --gn-ink: (#[0-9a-f]{6}); \\}`));
+    const g=nb.match(new RegExp(`\\[data-theme="dark"\\] \\.gn-tone-${gn} \\{ --gn-soft: (#[0-9a-f]{6}); --gn-strong: (#[0-9a-f]{6}); --gn-ink: (#[0-9a-f]{6});`));
     const d=dark.find(x=>x[1]===tone);
     assert.deepEqual([d[2],d[3],d[4]],[g[1],g[2],g[3]],`${tone} dùng đúng màu tối của Cẩm nang (${gn})`);
   }
