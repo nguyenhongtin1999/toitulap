@@ -99,9 +99,9 @@ test('Hạn trả mỗi tháng: chưa qua thì lấy tháng này, đã qua thì 
   assert.equal(nextDueDay(31, '2027-02-10'), '2027-02-28'); assert.equal(nextDueDay(31, '2028-02-10'), '2028-02-29');
 });
 
-const PANELS = { 'wallet-line-panels': 2, 'wallet-browse-panels': 3, 'ledger-entry': 1, 'commitment-panels': 10, 'ledger-panels': 7, 'saving-panels': 8, 'work-event-panels': 10, 'share-panels': 4, 'budget-period-panels': 15, 'wallet-fund-workspace': 2, 'wallet-budget-extras': 3, 'wallet-budget-workspace': 1, 'wallet-shared-panels': 4 };
+const PANELS = { 'wallet-line-panels': 2, 'wallet-browse-panels': 3, 'ledger-entry': 1, 'commitment-panels': 10, 'ledger-panels': 7, 'saving-panels': 8, 'work-event-panels': 10, 'share-panels': 6, 'budget-period-panels': 15, 'wallet-fund-workspace': 2, 'wallet-budget-extras': 3, 'wallet-budget-workspace': 1, 'wallet-shared-panels': 4 };
 test('Mọi bảng của Ví đều là tấm vé: đủ nhãn, hình và màu theo loại việc; không trang nào còn hộp thoại kiểu cũ', () => {
-  const places = ['commitments-workspace', 'cash-plan-panels', 'saving-wealth', 'wish-list', 'sidejob-event', 'split-groups', 'money-long', 'ledger-workspace', 'ledger-insights', 'wallet-workspace', ...Object.keys(PANELS)];
+  const places = ['commitments-workspace', 'cash-plan-panels', 'saving-wealth', 'wish-list', 'sidejob-event', 'split-groups', 'money-long', 'ledger-workspace', 'ledger-insights', 'bill-workspace', 'wallet-jars', 'wallet-page-kit', 'wallet-workspace', ...Object.keys(PANELS)];
   for (const file of places) assert.doesNotMatch(src(`components/${file}.tsx`), /<LifeDialog|<WalletPanel |<select\b|type="date"/, file);
   for (const [file, count] of Object.entries(PANELS)) {
     const text = src(`components/${file}.tsx`), opened = [...text.matchAll(/<(?:TicketForm|WalletTicket) /g)]; assert.equal(opened.length, count, file);
@@ -138,5 +138,5 @@ test('Sổ tay: bài nào cũng có bài tiếp theo, nhãn nút nhắc trong b�
   const workspace = src('components/wallet-workspace.tsx'); assert.match(workspace, /\?\?WALLET_GUIDES\.find\(\(x,i\)=>i>here&&x\.app!==g\.app\)\?\?WALLET_GUIDES\[0\]!/);
   const ids = WALLET_GUIDES.map(g => g.id); assert.equal(new Set(ids).size, ids.length);
   const code = readdirSync(new URL('../components/', import.meta.url)).filter(name => name.endsWith('.tsx')).map(name => src('components/' + name)).join('\n');
-  for (const label of ['Mẫu mới', 'Gắn khoản đã ghi', 'Đã trả được', 'Kỳ đầu, kỳ cuối', 'Gia hạn kỳ mới', 'Chốt, bán', 'Ghi phần mình vào sổ', 'Đã chi rồi', 'Theo người dùng từng món']) if (WALLET_GUIDES.some(g => [...g.steps, ...g.check].some(text => text.includes(`“${label}”`)))) assert.ok(code.includes(label), label);
+  for (const label of ['Mẫu riêng', 'Theo món', 'Tỷ lệ', 'Ai trả phần nấy', 'Cất vào', 'Chép sổ', 'Nhắc tôi xem lại quỹ', 'Gắn khoản đã ghi', 'Đã trả được', 'Kỳ đầu, kỳ cuối', 'Gia hạn kỳ mới', 'Chốt, bán', 'Ghi phần mình vào sổ', 'Đã chi rồi']) if (WALLET_GUIDES.some(g => [...g.steps, ...g.check].some(text => text.includes(`“${label}”`)))) assert.ok(code.includes(label), label);
 });

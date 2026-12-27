@@ -2,7 +2,7 @@
 // Ví · Bảng tấm vé của Chia tiền nhóm, món trong hóa đơn chung và danh sách chờ mua (mẫu 269, 272). Bảng chỉ gom phần người dùng nhập; kiểm tra và lưu vẫn ở nơi mở bảng.
 import { useState } from 'react';
 import { Calculator, CalendarDays, HandCoins, Hourglass, Layers, MessageSquareText, NotebookPen, ReceiptText, Tag, UserRound, Users } from 'lucide-react';
-import { TicketPeople } from './wallet-ticket-parts';
+import { TicketPeople, TicketSums } from './wallet-ticket-parts';
 import { TicketForm, categoryField, dayField, ideas, noteField } from './wallet-ticket-form';
 import { SPLIT_KINDS, WISH_WAITS, type Expense, type SplitGroup, type Wish } from '../lib/life-spaces';
 import { SPLIT_KIND_LABELS, parseMembers, shares } from '../lib/split-groups';
@@ -69,6 +69,35 @@ export function CostPanel({ type, line, isNew, names, count, onSave, onDelete, o
     notes={[bill ? 'Ghi đúng giá trên hóa đơn để chia cho đủ.' : 'Dự tính trước cho buổi hẹn, chưa phải hóa đơn.']}
     checks={[{ bad: !title, text: 'Đặt tên khoản trước khi lưu.', at: 'title' }, { bad: draft.amount !== '' && amount === null, text: 'Chưa đọc được số tiền.', at: 'amount' }]}
     save="Lưu khoản" onSave={() => { if (onSave({ ...draft, title, amount: settled })) onClose(); }} remove={!isNew && { ask: 'Chạm vào đây để xoá khoản này.', run: onDelete }} />;
+}
+
+/** Người cùng chia hóa đơn (mẫu 272): gõ một lượt tên cả nhóm, ai cũ thì giữ nguyên phần đã ghi. */
+export function BillPeoplePanel({ names, onSave, onClose }: { names: readonly string[]; onSave: (names: string[]) => void; onClose: () => void }) {
+  const [me, setMe] = useState(names[0] ?? ''), [others, setOthers] = useState(() => names.slice(1).every((n, i) => n === `Người ${i + 2}`) ? '' : names.slice(1).join(', ')), blank = !others.trim() && names.length > 1;
+  const typed = parseMembers(others, me.trim() || 'Bạn'), list = blank ? [typed[0]!, ...names.slice(1)] : typed;
+  return <TicketForm title="Người cùng chia hóa đơn" tag="Người cùng chia" Icon={Users} tone="yellow" className="wt-ask" picture="friends" onClose={onClose}
+    big="Chia với ai?" sub={list.length > 1 ? `${list.length} người, kể cả bạn` : 'Chỉ có mình bạn'}
+    before={<TicketPeople label="Người cùng chia" people={list.map((n, i) => ({ id: `${i}`, name: n, note: i ? 'cùng chia' : 'là bạn' }))} value={list.map((_, i) => `${i}`)} />}
+    rows={[
+      { kind: 'text', name: 'others', tone: 'sky', Icon: Users, label: 'Người khác', value: others, max: 600, placeholder: 'Lan, Minh, Tuấn', onChange: setOthers },
+      { kind: 'text', name: 'me', tone: 'violet', Icon: UserRound, label: 'Tên của bạn', value: me, max: 30, placeholder: 'Bạn', onChange: setMe },
+    ]}
+    notes={['Các tên cách nhau bằng dấu phẩy. Ai còn trong danh sách thì giữ nguyên món đã chọn và số đã trả.']}
+    checks={[{ bad: list.length > 30, text: 'Một hóa đơn tối đa 30 người.', at: 'others' }]} save="Lưu danh sách" onSave={() => onSave(list)} />;
+}
+/** Một người trong hóa đơn (mẫu 266): tên, và số tiền người ấy đã bỏ ra khi mỗi người trả một ít. */
+export function BillPersonPanel({ name, share, total, paid, only, onSave, onRemove, onClose }: { name: string; /** Phần phải chịu; null khi hóa đơn chưa chia được. */ share: number | null; total: number; paid: string; /** Còn đúng một người thì không bỏ được nữa. */ only: boolean; onSave: (next: { name: string; paid: string }) => void; onRemove: () => void; onClose: () => void }) {
+  const [draft, setDraft] = useState(name), [value, setValue] = useState(paid), settled = settleAmount(value), given = readAmount(settled) ?? 0, left = share === null ? null : share - given;
+  return <TicketForm title="Phần của một người" tag="Phần của một người" Icon={UserRound} tone="yellow" picture="wallet" onClose={onClose}
+    lead={`${draft.trim() || 'Người này'} đã trả`} amount={{ label: 'Số tiền đã trả', value, digits: 11, max: 99_999_999_999, onChange: setValue }} sub={share === null ? 'Hóa đơn chưa chia được' : `Phần phải chịu ${vnd(share)}`}
+    before={<TicketSums value={value} onPick={setValue} items={[...(share ? [{ label: 'Đúng phần mình', sum: share }] : []), ...(total && total !== share ? [{ label: 'Cả hóa đơn', sum: total }] : [])]} />}
+    rows={[
+      { kind: 'text', name: 'name', tone: 'sky', Icon: UserRound, label: 'Tên', value: draft, max: 60, placeholder: 'Lan, Minh…', onChange: setDraft },
+      left !== null && { kind: 'fact', name: 'left', tone: left > 0 ? 'late' : 'mint', Icon: HandCoins, label: left > 0 ? 'Còn phải trả' : left < 0 ? 'Được nhận lại' : 'Còn lại', value: left ? vnd(Math.abs(left)) : 'Vừa đủ', good: left <= 0 },
+    ]}
+    notes={['Số đã trả do bạn ghi để đối chiếu, app không xem được giao dịch ngân hàng.']}
+    checks={[{ bad: value !== '' && readAmount(settled) === null, text: 'Chưa đọc được số tiền.', at: 'amount' }]}
+    save="Lưu" onSave={() => onSave({ name: draft.trim(), paid: given ? String(given) : '' })} remove={!only && { ask: `Chạm vào đây để bỏ ${draft.trim() || 'người này'} khỏi hóa đơn.`, run: onRemove }} />;
 }
 
 /* ---- Chờ mua */

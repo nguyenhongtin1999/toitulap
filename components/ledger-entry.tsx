@@ -28,8 +28,9 @@ type Method = NonNullable<Expense['method']>;
 type Emotion = NonNullable<Expense['emotion']>;
 /** Danh mục xếp theo mức hay dùng khi ở riêng; Khác luôn đứng cuối. */
 const CATEGORIES: readonly Expense['category'][] = ['Ăn uống', 'Đi lại', 'Mua sắm', 'Nhà ở', 'Hóa đơn', 'Sức khỏe', 'Học tập', 'Giải trí', 'Khác'];
-const METHODS: readonly { id: Method; picture: string; Icon: LucideIcon }[] = [{ id: 'transfer', picture: '/wallet-cards/pay-transfer-v1.webp', Icon: Landmark }, { id: 'cash', picture: '/wallet-cards/pay-cash-v1.webp', Icon: Banknote }, { id: 'card', picture: '/wallet-cards/pay-card-v1.webp', Icon: CreditCard }, { id: 'ewallet', picture: '/wallet-cards/pay-ewallet-v1.webp', Icon: Smartphone }];
-const MOODS: readonly { id: Emotion | 'none'; label: string; Icon: LucideIcon; tone: RowTone }[] = [
+/** Hình, màu của từng cách trả và từng cảm xúc: phần Phân tích của trang Thu chi dùng lại đúng những hình này. */
+export const METHODS: readonly { id: Method; picture: string; Icon: LucideIcon; tone: 'sky' | 'mint' | 'violet' | 'pink' }[] = [{ id: 'transfer', picture: '/wallet-cards/pay-transfer-v1.webp', Icon: Landmark, tone: 'sky' }, { id: 'cash', picture: '/wallet-cards/pay-cash-v1.webp', Icon: Banknote, tone: 'mint' }, { id: 'card', picture: '/wallet-cards/pay-card-v1.webp', Icon: CreditCard, tone: 'violet' }, { id: 'ewallet', picture: '/wallet-cards/pay-ewallet-v1.webp', Icon: Smartphone, tone: 'pink' }];
+export const MOODS: readonly { id: Emotion | 'none'; label: string; Icon: LucideIcon; tone: RowTone }[] = [
   { id: 'vui', label: 'Vui vẻ', Icon: Laugh, tone: 'yellow' }, { id: 'binh-thuong', label: 'Bình thường', Icon: Smile, tone: 'mint' }, { id: 'tu-thuong', label: 'Tự thưởng', Icon: Gift, tone: 'pink' }, { id: 'buon', label: 'Buồn', Icon: Frown, tone: 'sky' },
   { id: 'buon-chan', label: 'Buồn chán', Icon: Annoyed, tone: 'violet' }, { id: 'cang-thang', label: 'Căng thẳng', Icon: Zap, tone: 'late' }, { id: 'ap-luc-xa-hoi', label: 'Áp lực bạn bè', Icon: Users, tone: 'mint' }, { id: 'none', label: 'Không ghi', Icon: CircleSlash, tone: 'sky' },
 ];

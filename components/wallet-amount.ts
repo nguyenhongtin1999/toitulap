@@ -30,3 +30,9 @@ export function useMoneyText(value: number | null, onChange: (value: number | nu
   const set = (next: string) => { const digits = /^\d*$/.test(next); setTyping(digits ? null : next); onChange(digits ? (next === '' ? null : Number(next)) : amountOf(next)); };
   return [typing ?? (value === null ? '' : String(value)), set] as const;
 }
+/** Ô tiền gõ thẳng trên trang (tổng hóa đơn, giảm giá, phí): nơi lưu chỉ nhận chữ số, nên “860k”, “1tr2” đang gõ dở được giữ ở đây và số đã đọc được thì lưu ngay. */
+export function useDigitsText(value: string, onChange: (value: string) => void) {
+  const [typing, setTyping] = useState<string | null>(null);
+  const set = (next: string) => { const digits = /^\d*$/.test(next); setTyping(digits ? null : next); onChange(digits ? next : String(amountOf(next) ?? '')); };
+  return [typing ?? value, set] as const;
+}

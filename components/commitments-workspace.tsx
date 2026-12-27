@@ -1,15 +1,15 @@
 'use client';
 import { ArticleLink } from './life-article';
 import { useMemo, useState } from 'react';
-import { CalendarClock, ChevronRight, Copy, CreditCard as CardIcon, PiggyBank, Plus, Undo2 } from 'lucide-react';
-import { BillPanel, BillPayPanel, CardPanel, CardPayPanel, DebtPanel, DebtPayPanel, InstallmentPanel, JarMovePanel, JarPanel, SubPanel, type BillForm, type CardForm, type DebtForm, type InstForm, type JarForm, type SubForm } from './commitment-panels';
+import { CalendarClock, ChevronRight, Copy, CreditCard as CardIcon, Plus, Undo2 } from 'lucide-react';
+import { BillPanel, BillPayPanel, CardPanel, CardPayPanel, DebtPanel, DebtPayPanel, InstallmentPanel, SubPanel, type BillForm, type CardForm, type DebtForm, type InstForm, type SubForm } from './commitment-panels';
 import { LifeSyncCard } from './life-sync-card';
 import { ArticleTicket, SyncTicket } from './wallet-shared-panels';
 import { useLifeSpace } from './use-life-space';
 import { useMonthSpent } from './use-money-book';
 import type { LifeChange, LifeItem } from '../lib/life-spaces';
 import { amountOf, vnd } from '../lib/ledger';
-import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, dueInMonth, newBill, debtOrder, debtViews, dueSoon, installmentChange, jarChange, jarViews, monthlyCommitments, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type DebtView, type DueState, type JarView, type SubView } from '../lib/commitments';
+import { PLATFORM_LABELS, addDebtPayment, billChange, debtChange, dueInMonth, newBill, debtOrder, debtViews, dueSoon, installmentChange, monthlyCommitments, payBill, payInstallment, renewSub, subChange, unpayBill, type BillView, type DebtView, type DueState, type SubView } from '../lib/commitments';
 import { dayKey } from '../lib/habits';
 import { cardChange, cardLabel, cardTotals, cardViews, payCard, type CardView } from '../lib/money-plans';
 import { RecurAutoTab, RecurringRunner } from './cash-plan-panels';
@@ -253,48 +253,6 @@ export function DebtWorkspace({ notify }: { notify: Notify }) {
     {pay && <DebtPayPanel view={pay} today={today} onClose={() => setPay(null)} onSave={(amount, day) => { const change = addDebtPayment(pay, day, amount); if (typeof change === 'string') { notify(change); return; } if (apply([change], `Đã ghi ${vnd(amount)} cho ${pay.debt.title}.`, true)) setPay(null); }} />}
     {form && <DebtPanel form={form} today={today} onChange={setForm} onSave={save} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], `Đã xoá ${form.title}.`, true)) setForm(null); } : undefined} />}
   </div>;
-}
-
-// ---------------------------------------------------------------- Hũ tiết kiệm (trong Quỹ nhỏ)
-export function SavingsJars({ notify }: { notify: Notify }) {
-  const { money, apply, undoBar } = useMoney(notify);
-  const today = dayKey(new Date());
-  const views = useMemo(() => jarViews(money.items, today), [money.items, today]);
-  const [form, setForm] = useState<JarForm | null>(null);
-  const [move, setMove] = useState<{ view: JarView; dir: 'in' | 'out' } | null>(null);
-  if (!money.ready) return null;
-  const total = views.reduce((s, v) => s + v.jar.saved, 0);
-  const saveMove = (amount: number, dir: 'in' | 'out') => {
-    if (!move) return;
-    const { id, jar } = move.view;
-    if (dir === 'out' && amount > jar.saved) { notify(`Hũ chỉ còn ${vnd(jar.saved)}.`); return; }
-    if (apply([jarChange(id, { ...jar, saved: jar.saved + (dir === 'in' ? amount : -amount) })], dir === 'in' ? `Đã bỏ ${vnd(amount)} vào ${jar.name}.` : `Đã lấy ${vnd(amount)} từ ${jar.name}.`, true)) setMove(null);
-  };
-  const save = () => {
-    if (!form) return;
-    const target = amountOf(form.target), saved = form.saved.trim() ? amountOf(form.saved) : 0, name = form.name.trim();
-    if (!name || !target) { setForm({ ...form, error: 'Nhập tên hũ và số tiền mục tiêu.' }); return; }
-    if (saved === null) { setForm({ ...form, error: 'Số đã có chưa đọc được.' }); return; }
-    if (apply([jarChange(form.id, { name, target, saved, deadline: form.deadline || null, note: form.note.trim() })], form.id ? 'Đã lưu hũ.' : `Đã tạo hũ ${name}.`)) setForm(null);
-  };
-  return <section className="commit jars" aria-labelledby="jars-title">
-    <header className="jars-head"><h3 id="jars-title"><PiggyBank size={19} aria-hidden="true" />Hũ tiết kiệm theo mục tiêu</h3>{views.length > 0 && <strong>{vnd(total)}</strong>}</header>
-    <p className="life-caption">Mỗi hũ một mục tiêu: chuyến đi, laptop, học phí… Ghi số tiền bạn thật sự đã để vào.</p>
-    {undoBar}
-    <ul className="commit-list">{views.map(view => <li key={view.id} data-done={view.full || undefined}>
-      <button type="button" className="commit-main" onClick={() => setForm({ id: view.id, name: view.jar.name, target: String(view.jar.target), saved: String(view.jar.saved), deadline: view.jar.deadline ?? '', note: view.jar.note, error: '' })}>
-        <span><strong>{view.jar.name}</strong><small>{vnd(view.jar.saved)} / {vnd(view.jar.target)}{view.full ? ' · đã đủ' : view.perMonth ? ` · cần ${vnd(view.perMonth)}/tháng đến ${shortDate(view.jar.deadline!)}` : ''}</small></span>
-        <span className="jar-pct">{view.progress}%</span>
-      </button>
-      <i className="ledger-bar" data-limit><b style={{ width: view.progress + '%' }} /></i>
-      <div className="commit-row-actions"><button type="button" className="life-secondary" onClick={() => setMove({ view, dir: 'in' })}>Bỏ vào</button>{view.jar.saved > 0 && <button type="button" className="life-text-button" onClick={() => setMove({ view, dir: 'out' })}>Lấy ra</button>}</div>
-    </li>)}</ul>
-    <button type="button" className="life-secondary commit-add" onClick={() => setForm({ id: null, name: '', target: '', saved: '', deadline: '', note: '', error: '' })}><Plus size={17} aria-hidden="true" />Tạo hũ mới</button>
-    {views.length > 0 && <p className="life-caption">Hũ được lưu cùng chỗ với Sổ chi tiêu; bật lưu vào tài khoản ở cuối Sổ chi tiêu.</p>}
-
-    {move && <JarMovePanel view={move.view} start={move.dir} today={today} onSave={saveMove} onClose={() => setMove(null)} />}
-    {form && <JarPanel form={form} today={today} onChange={setForm} onSave={save} onClose={() => setForm(null)} onDelete={form.id ? () => { if (apply([{ id: form.id!, deleted: true }], `Đã xoá hũ ${form.name}.`, true)) setForm(null); } : undefined} />}
-  </section>;
 }
 
 // ---------------------------------------------------------------- Sắp đến hạn (Hôm nay và Ví)

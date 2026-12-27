@@ -7,6 +7,8 @@ import {LifeSaveStatus,useLife} from './life-workspace';
 import {WorkspaceAlert,WorkspaceFooter} from './everyday-shared';
 import {FinanceWorkspace,type FinanceAction} from './finance-workspace';
 import {LedgerWorkspace} from './ledger-workspace';
+import {BillWorkspace} from './bill-workspace';
+import {WalletFundWorkspace} from './wallet-fund-workspace';
 import {LedgerEntryDialog,entryOf,newEntry,type LedgerEntry} from './ledger-entry';
 import {useMoneyBook} from './use-money-book';
 import {TaxWorkspace,TetWorkspace} from './money-long';
@@ -29,9 +31,12 @@ import {WalletBentoTop} from './wallet-bento';
 import {WalletHomeCards,useHomeBook} from './wallet-home-cards';
 import {useAppTool} from './use-app-tool';
 import {WalletGenZHeading,WalletGenZTools,WalletGenZGuides} from './wallet-genz';
+import {PageTips} from './wallet-page-kit';
 import {WalletGuidePanel,WalletPagesPanel,WalletSearchPanel,type FoundRow} from './wallet-browse-panels';
 
 export type WalletView='home'|WalletTool;
+// Ba trang tự có thẻ đầu trang và phần mẹo riêng (wallet-page-kit.tsx), nên không dùng thẻ tiêu đề và kệ hướng dẫn chung của các trang khác.
+const OWN_PAGES:readonly string[]=['ledger','bill','fund'];
 const titleOf=(v:string)=>WALLET_APPS.find(a=>a.id===v)?.title||'Ví';
 
 export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,onAppearance,initialItem,onLaunchHandled,onOpenSource,onWalletTask,walletTasks=[]}:{view:string;onViewChange:(v:WalletView)=>void;notify:(s:string)=>void;onTask:(s:string,source:string)=>void;isDark:boolean;onAppearance:()=>void;initialItem?:{id:string;nonce:number}|null;onLaunchHandled?:()=>void;onOpenSource?:WalletOpenSource;onWalletTask?:(request:WalletTaskRequest)=>WalletTaskResult;walletTasks?:import('../lib/task-board').PersonalTask[]}){
@@ -69,6 +74,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
    event:say(count('event',d=>!d.closed),'sự kiện','Chưa có sự kiện'),tet:tet?(tet.during?'Đang trong Tết':`Còn ${tet.days} ngày`):'Mở lại gần Tết',outing:say(f.outing.lines.length,'khoản dự tính','Chưa có dự tính'),compare:f.compare.title||'Chưa ghi món nào',tax:'Ước tính từ lương',learn:`${WALLET_GUIDES.length} hướng dẫn`};
  };
  const shelves=(app?:WalletTool)=><section className="wallet-guide-shelf"><div className="wallet-os-section"><h3>{app?'Dùng công cụ này rõ hơn':'Sổ tay tiền nhỏ'}</h3>{!app&&<button onClick={()=>open('learn')}>Xem sổ tay<ArrowUpRight size={15}/></button>}</div><WalletGenZGuides compact guides={WALLET_GUIDES.filter(g=>!app||g.app===app).slice(0,3)} onOpen={openGuide}/></section>;
+ const tips=(app:WalletTool)=><PageTips tool={app} onOpen={openGuide} onAll={()=>{setGuideFilter(app);setLearnQuery('');open('learn');}}/>;
  // Khoản có ngày trong kỳ; null là chưa có số tiền.
  const scheduled=s.pending.map((line:NonNullable<FinanceAction['line']>)=>({id:line.id,title:line.title,day:line.day,kind:line.kind,amount:line.kind==='reserve'?billRemaining(f,line):line.amount===''?null:Number(line.amount)}));
  // Chưa nhập số dư thì vẫn xếp được các khoản vào từng ngày; chỉ chưa nói được còn bao nhiêu, nên `forecast` là null.
@@ -109,8 +115,10 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
   <WorkspaceAlert/>
   {life.ready&&!life.conflicts.finance?<>
    <div className="wallet-os-page">{view==='home'?home:<>
-    <WalletGenZHeading id={view}/>
-    {view==='ledger'&&<LedgerWorkspace notify={notify} onEntry={setEntry} onOpenRecord={openRecord} nudge={nudge} onNudgeClose={()=>setNudge(null)} onOpenWish={()=>{openSavingTab('wish');open('saving');}} onOpenTool={tool=>open(tool)}/>}
+    {!OWN_PAGES.includes(view)&&<WalletGenZHeading id={view}/>}
+    {view==='ledger'&&<LedgerWorkspace notify={notify} hidden={privateAmounts} onToggleHidden={()=>setPrivateAmounts(!privateAmounts)} tips={tips('ledger')} onEntry={setEntry} onOpenRecord={openRecord} nudge={nudge} onNudgeClose={()=>setNudge(null)} onOpenWish={()=>{openSavingTab('wish');open('saving');}} onOpenTool={tool=>open(tool)}/>}
+    {view==='bill'&&<BillWorkspace notify={notify} hidden={privateAmounts} onToggleHidden={()=>setPrivateAmounts(!privateAmounts)} tips={tips('bill')} onEntry={setEntry} onOpen={open}/>}
+    {view==='fund'&&<WalletFundWorkspace notify={notify} onTask={onTask} hidden={privateAmounts} onToggleHidden={()=>setPrivateAmounts(!privateAmounts)} tips={tips('fund')} onOpen={open}/>}
     {view==='recurring'&&<RecurringWorkspace notify={notify}/>}
     {view==='debt'&&<DebtWorkspace notify={notify}/>}
     {view==='saving'&&<SavingWorkspace notify={notify}/>}
@@ -124,7 +132,7 @@ export function WalletWorkspace({view:rawView,onViewChange,notify,onTask,isDark,
     {view==='learn'&&<section className="wallet-handbook"><div className="wb-payday-series"><div className="wallet-os-section"><h3>Khi tiền vừa về</h3><span>8 bài thực hành</span></div><p className="wb-muted">Chia phần và xem lại theo nhịp nhận tiền của bạn.</p><WalletGenZGuides compact guides={PAYDAY_GUIDES} onOpen={openGuide}/></div><label className="wallet-os-search"><Search size={20}/><input value={learnQuery} maxLength={120} onChange={e=>setLearnQuery(e.target.value)} placeholder="Tìm một tình huống dùng Ví" aria-label="Tìm trong sổ tay Ví"/></label><nav className="wallet-handbook-filters" aria-label="Chủ đề sổ tay"><button aria-pressed={guideFilter==='all'} onClick={()=>setGuideFilter('all')}>Tất cả</button>{WALLET_APPS.filter(a=>a.id!=='learn').map(a=><button key={a.id} aria-pressed={guideFilter===a.id} onClick={()=>setGuideFilter(a.id)}>{a.title}</button>)}</nav><div className="wallet-os-section"><h3>{guideFilter==='all'?'Sổ tay dùng Ví':titleOf(guideFilter)}</h3><span>{learnGuides.length} hướng dẫn</span></div><WalletGenZGuides guides={learnGuides} onOpen={openGuide}/>{!learnGuides.length&&<div className="wallet-os-empty"><Search size={25}/><strong>Chưa có hướng dẫn phù hợp</strong><p>Thử từ khóa ngắn hơn hoặc chọn Tất cả.</p><button className="life-secondary" onClick={()=>{setLearnQuery('');setGuideFilter('all');}}>Xem tất cả hướng dẫn</button></div>}</section>}
    </>}</div>
    <FinanceWorkspace embedded hidden={privateAmounts} view={view} onViewChange={open} action={action} notify={notify} onTask={onTask} onOpenSource={onOpenSource} onWalletTask={onWalletTask} walletTasks={walletTasks} onRecord={record} onOpenEntry={openEntry}/>
-   {view!=='home'&&view!=='learn'&&shelves(view)}
+   {view!=='home'&&view!=='learn'&&!OWN_PAGES.includes(view)&&shelves(view)}
    <WorkspaceFooter group="finance"/>
    <BentoDock label="Dock Ví" accent="mint" current={view} onPick={id=>open(id)} items={[{id:'home',label:'Ví',icon:Home},{id:'ledger',label:'Thu chi',icon:NotebookPen},{id:'bill',label:'Chia tiền',icon:ReceiptText},{id:'fund',label:'Quỹ',icon:PiggyBank},{id:'switch',label:'Chuyển hướng trang Ví',short:'Các trang',icon:Layers3,onClick:()=>setPanel('switcher')}]} add={{label:'Ghi chi',onClick:()=>record('expense')}}/>
   </>:<><LifeSaveStatus group="finance"/><p>{life.ready?'Hãy chọn bản ghi muốn tiếp tục trước khi chỉnh Ví.':'Đang mở dữ liệu Ví…'}</p></>}

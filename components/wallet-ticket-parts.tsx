@@ -50,7 +50,7 @@ export function TicketPunch({ title, side, total, paid = 0, next, notes, unit = 
 export type TicketPerson = { id: string; name: string; note: string; badge?: string };
 const FACES: readonly RowTone[] = ['sky', 'pink', 'mint', 'yellow', 'violet', 'late'];
 export function TicketPeople({ label, people, value, onToggle }: { label: string; people: readonly TicketPerson[]; value: readonly string[]; onToggle?: (id: string) => void }) {
-  return <div className="wt-people" role="group" aria-label={label} data-many={people.length > 4 || undefined}>{people.map((p, i) => {
+  return <div className="wt-people" role="group" aria-label={label} data-many={people.length > 4 || undefined} data-four={people.length === 4 || undefined}>{people.map((p, i) => {
     const on = value.includes(p.id), inside = <><i aria-hidden="true">{(p.name.trim() || '?').slice(0, 1).toLocaleUpperCase('vi')}{on && onToggle && <Check size={13} strokeWidth={3.6} />}</i><b>{p.name}</b><span>{p.note}</span>{p.badge && <em>{p.badge}</em>}</>;
     return onToggle ? <button type="button" key={p.id} aria-pressed={on} data-tone={FACES[i % FACES.length]} onClick={() => onToggle(p.id)}>{inside}</button> : <div key={p.id} data-tone={FACES[i % FACES.length]}>{inside}</div>;
   })}</div>;

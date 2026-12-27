@@ -47,6 +47,7 @@ import {openHomeBookTab} from "../components/home-book";
 import {openSavingTab, openWealthTab} from "../components/saving-wealth";
 import {openLedgerTab} from "../components/ledger-workspace";
 import {openRecurringTab} from "../components/commitments-workspace";
+import {openFundTab} from "../lib/wallet-pages";
 import type {HousingTarget} from '../lib/housing-types';
 import type {WalletSourceRef} from "../lib/wallet-budget-types";
 import type {WalletTaskRequest,WalletTaskResult} from "../components/wallet-budget-extras";
@@ -1993,6 +1994,7 @@ function HomePage() {
   const openLifeTarget = (app: string, view?: string) => {
     if (app === 'money' && (view === 'bigbuy' || view === 'wish')) { openSavingTab(view); openMiniApp('money', 'saving'); }
     else if (app === 'money' && (view === 'ledger-budget' || view === 'ledger-report')) { openLedgerTab(view === 'ledger-budget' ? 'budget' : 'report'); openMiniApp('money', 'ledger'); }
+    else if (app === 'money' && view === 'fund-jars') { openFundTab('jars'); openMiniApp('money', 'fund'); }
     else if (app === 'money' && (view === 'cashplan' || view === 'moneyyear' || view === 'runway')) { openWealthTab(view === 'runway' ? 'runway' : 'cashplan'); openMiniApp('money', 'wealth'); }
     else if (app === 'money' && view === 'invest') { openWealthTab('invest'); openMiniApp('money', 'wealth'); }
     else if (app === 'money' && view === 'recurring-auto') { openRecurringTab('auto'); openMiniApp('money', 'recurring'); }
