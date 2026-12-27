@@ -29,9 +29,9 @@ function Mai(){
 }
 
 /** Thẻ đỏ trên đầu trang Đã lưu, chỉ có trong mùa Tết. */
-export function ClothingTetCard({tet,onOpen}:{tet:Pick<ClothingTet,'season'|'stage'|'count'>;onOpen:()=>void}){
+export function ClothingTetCard({tet,onOpen}:{tet:Pick<ClothingTet,'season'|'stage'|'todo'>;onOpen:()=>void}){
  const {left}=tet.season;
- return <button type="button" className="cl-tet-card" onClick={onOpen}><Mai/><span><strong>Tết này mặc gì</strong><small>{left>0?'Còn '+left+' ngày'+(tet.stage==='giu'?', đã giữ lịch '+tet.count+' ngày':', mỗi ngày một bộ'):'Hôm nay mùng '+(1-left)+', xem lịch mặc'}</small></span><i aria-hidden="true"><ChevronRight size={22} strokeWidth={2.4}/></i></button>;
+ return <button type="button" className="cl-tet-card" onClick={onOpen}><Mai/><span><strong>Tết này mặc gì</strong><small>{left>0?'Còn '+left+' ngày'+(tet.stage!=='giu'?', mỗi ngày một bộ':tet.todo?' và '+tet.todo+' việc nhỏ':', đồ đã sẵn sàng'):'Hôm nay mùng '+(1-left)+', xem lịch mặc'}</small></span><i aria-hidden="true"><ChevronRight size={22} strokeWidth={2.4}/></i></button>;
 }
 
 type RowProps={row:TetRow;tone:string;catalog:ClothingPiece[];sample:boolean;waiting:boolean;open:boolean;onOpen:()=>void;onTurn:(step:1|-1)=>boolean;onWhen:(value:string)=>void;onChoose:()=>void;onTune:(board:ClothingBoard)=>void;reasons:()=>ClothingReason[]};

@@ -74,11 +74,11 @@ export function useClothingTet({active,owner,who,today,short,boards,all,catalog,
   if(next.length>CLOTHING_BOARD_LIMIT){say('Album chỉ giữ '+CLOTHING_BOARD_LIMIT+' bộ. Bỏ bớt vài bộ trong Đã lưu rồi xếp lại.');return;}if(write(next))setUndo({before:all,after:JSON.stringify(next)});
  };
  const undoable=!!undo&&JSON.stringify(all)===undo.after;
- const history=clothingHistory({boards:boards.filter(board=>board.wornOn),wears,day:today}),plan=shown.filter(board=>board.day>=today),tasks=active&&stage!=='mau'?tetTasks({boards:plan,days,catalog,wardrobe,entries,history,left:season.left,sky:skyOn}).filter(task=>season.left>0||/^(?:giat|sua|lai)-/.test(task.id)):[],done=note?.d||[];
+ const history=clothingHistory({boards:boards.filter(board=>board.wornOn),wears,day:today}),plan=shown.filter(board=>board.day>=today),tasks=season.open&&(active&&stage!=='mau'||stage==='giu')?tetTasks({boards:plan,days,catalog,wardrobe,entries,history,left:season.left,sky:skyOn}).filter(task=>season.left>0||/^(?:giat|sua|lai)-/.test(task.id)):[],done=note?.d||[];
  const write1=(change:Partial<{p:string;d:string[]}>)=>update(book1=>({...book1,tet:{y:season.year,p:note?.p||'',d:done,...change}}));
  return {season,days,stage,place,rows,tasks,done,waiting:active&&!drawn,undo:undoable?()=>{if(undo&&write(undo.before))setUndo(null);}:null,
   reasons:(row:Row)=>row.board?outfitReasons({selection:row.board.selection,catalog,occasion:row.occasion,sky:row.sky,history,looks,event:row.event,who}) as ClothingReason[]:[],
-  trip:()=>tetTrip({boards:plan,days,catalog,from:today}) as {pieces:ClothingPiece[];outfits:{label:string;selection:ClothingSelection;title:string}[]},count:plan.length,
+  trip:()=>tetTrip({boards:plan,days,catalog,from:today}) as {pieces:ClothingPiece[];outfits:{label:string;selection:ClothingSelection;title:string}[]},count:plan.length,/** Số việc nên xong trước Tết còn lại, để thẻ ở Đã lưu nhắc. */todo:tasks.filter(task=>!done.includes(task.id)).length,
   onPlace:(id:string)=>write1({p:id}),onDone:(id:string)=>write1({d:done.includes(id)?done.filter(item=>item!==id):[...done,id]}),onTurn:turn,onWhen:setWhen,onKeep:keep,onAgain:again};
 }
 export type ClothingTet=ReturnType<typeof useClothingTet>;
