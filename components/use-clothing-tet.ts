@@ -18,8 +18,11 @@ type Slot={day:string;occasion:ClothingOccasion;event:ClothingEvent|null;rest:bo
 type Row={day:TetDay;board:ClothingBoard|null;event:ClothingEvent|null;occasion:ClothingOccasion;rest:boolean;sky:Sky;/** Bộ này vuốt đổi được. */turns:boolean};
 /** Lịch Tết đang ở đâu: tủ thiếu đồ nên bày bộ mẫu, đang xem bản trang ghép, hay đã giữ. */
 export type TetStage='mau'|'nhap'|'giu';
-type Input={/** Đang mở trang Tết: chỉ khi đó mới ghép và mới đọc dự báo nơi ăn Tết. */active:boolean;owner:string;who:ClothingWearer;today:string;short:boolean;/** Bộ của bên đang xem. */boards:ClothingBoard[];/** Mọi bộ, để biết lịch vừa xếp có bị đổi tiếp chưa. */all:ClothingBoard[];catalog:ClothingPiece[];closet:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];pins:string[];wears:{pieceId:string;day:string}[];book:ClothingDayBook;cityId:string;ride:boolean;
+type Input={/** Đang mở trang Tết: chỉ khi đó mới ghép và mới đọc dự báo nơi ăn Tết. */active:boolean;owner:string;who:ClothingWearer;today:string;short:boolean;/** Bộ của bên đang xem. */boards:ClothingBoard[];/** Mọi bộ, để biết lịch vừa xếp có bị đổi tiếp chưa. */all:ClothingBoard[];catalog:ClothingPiece[];closet:ClothingPiece[];wardrobe:ClothingWardrobe;entries?:Record<string,{careStage:string}>;looks:ClothingLook[];pins:string[];wears:{pieceId:string;day:string}[];book:ClothingDayBook;cityId:string;ride:boolean;
  update:(change:(book:ClothingDayBook)=>ClothingDayBook)=>void;/** Mọi bộ đang có, đã dọn bộ cũ, để chèn lịch Tết vào. */roomy:()=>ClothingBoard[];write:(boards:ClothingBoard[])=>boolean;say:(text:string)=>void};
+const seasons=new Map<string,{season:ReturnType<typeof tetSeason>;/** Những ngày Tết từ hôm nay trở đi. */days:TetDay[]}>();
+/** Mùa Tết nhìn từ một ngày, mỗi ngày chỉ tính một lần. */
+const seasonOf=(today:string)=>{let row=seasons.get(today);if(!row){const season=tetSeason(today);row={season,days:season.days.filter(item=>item.day>=today)};seasons.clear();seasons.set(today,row);}return row;};
 /** Bộ trang ghép cho một ngày, người dùng chưa mặc và chưa ghi gì: thay được khi xếp lại hay khi vuốt. */
 const loose=(board:ClothingBoard)=>!!board.auto&&!!board.week&&!board.note&&!board.layout&&!board.wornOn;
 
@@ -27,12 +30,12 @@ const loose=(board:ClothingBoard)=>!!board.auto&&!!board.week&&!board.note&&!boa
  * Lịch mặc từ 28 Chạp tới mùng 5. Mở trang là thấy cả lịch đã ghép sẵn; chưa bấm giữ thì chưa ghi gì.
  * Ngày người dùng tự chọn bộ thì luôn đứng yên. Vuốt và đổi việc dùng chung một đường cho bản đang xem và bản đã giữ.
  */
-export function useClothingTet({active,owner,who,today,short,boards,all,catalog,closet,wardrobe,looks,pins,wears,book,cityId,ride,update,roomy,write,say}:Input){
- const season=useMemo(()=>tetSeason(today),[today]),days=useMemo(()=>season.days.filter(item=>item.day>=today),[season,today]),note=book.tet?.y===season.year?book.tet:null,place=note?.p||cityId,near=days.some(item=>item.day<=dayAfter(today,6));
+export function useClothingTet({active,owner,who,today,short,boards,all,catalog,closet,wardrobe,entries,looks,pins,wears,book,cityId,ride,update,roomy,write,say}:Input){
+ const {season,days}=seasonOf(today),note=book.tet?.y===season.year?book.tet:null,place=note?.p||cityId,near=days.some(item=>item.day<=dayAfter(today,6));
  const [reading,setReading]=useState<{place:string;value:Awaited<ReturnType<typeof loadWidgetWeather>>}|null>(null),[draft,setDraft]=useState<{seed:string;boards:ClothingBoard[]}|null>(null),[undo,setUndo]=useState<{before:ClothingBoard[];after:string}|null>(null),[drawn,setDrawn]=useState(false);
  useEffect(()=>{if(!active||!near||!Object.hasOwn(WEATHER_CITIES,place))return;const controller=new AbortController();loadWidgetWeather(place,{signal:controller.signal}).then(value=>{if(!controller.signal.aborted)setReading({place,value});}).catch(()=>{/* chưa có dự báo: dùng mức thường gặp */});return()=>controller.abort();},[active,near,place]);
  // Trang hiện khung bảy ngày trước, ghép bộ ngay nhịp sau, để máy yếu vẫn mở trang tức thì.
- useEffect(()=>{if(!active){setDrawn(false);return;}const frame=requestAnimationFrame(()=>setDrawn(true));return()=>cancelAnimationFrame(frame);},[active]);
+ useEffect(()=>{if(!active)return;const frame=requestAnimationFrame(()=>setDrawn(true));return()=>{cancelAnimationFrame(frame);setDrawn(false);};},[active]);
  const skyOn=(day:string,late:boolean):Sky=>{
   const value=reading?.place===place?reading.value:null,told=value?daySky(value,day):null,row=value&&[...(value.ahead||[]),...(value.forecast||[])].find(item=>item.day===day);
   return told?{t:late&&row?Math.round(row.min)+1:told.t,rain:told.rain,told:true}:tetClimate(place,late);
@@ -71,7 +74,7 @@ export function useClothingTet({active,owner,who,today,short,boards,all,catalog,
   if(next.length>CLOTHING_BOARD_LIMIT){say('Album chỉ giữ '+CLOTHING_BOARD_LIMIT+' bộ. Bỏ bớt vài bộ trong Đã lưu rồi xếp lại.');return;}if(write(next))setUndo({before:all,after:JSON.stringify(next)});
  };
  const undoable=!!undo&&JSON.stringify(all)===undo.after;
- const history=clothingHistory({boards:boards.filter(board=>board.wornOn),wears,day:today}),plan=shown.filter(board=>board.day>=today),tasks=active&&stage!=='mau'?tetTasks({boards:plan,days,catalog,wardrobe,history,sky:skyOn}):[],done=note?.d||[];
+ const history=clothingHistory({boards:boards.filter(board=>board.wornOn),wears,day:today}),plan=shown.filter(board=>board.day>=today),tasks=active&&stage!=='mau'?tetTasks({boards:plan,days,catalog,wardrobe,entries,history,left:season.left,sky:skyOn}).filter(task=>season.left>0||/^(?:giat|sua|lai)-/.test(task.id)):[],done=note?.d||[];
  const write1=(change:Partial<{p:string;d:string[]}>)=>update(book1=>({...book1,tet:{y:season.year,p:note?.p||'',d:done,...change}}));
  return {season,days,stage,place,rows,tasks,done,waiting:active&&!drawn,undo:undoable?()=>{if(undo&&write(undo.before))setUndo(null);}:null,
   reasons:(row:Row)=>row.board?outfitReasons({selection:row.board.selection,catalog,occasion:row.occasion,sky:row.sky,history,looks,event:row.event,who}) as ClothingReason[]:[],

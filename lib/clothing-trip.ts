@@ -5,8 +5,9 @@ import {resetPacking} from './packing-trips.mjs';
 
 export type ClothingTrip={days:number;purpose:PackContext['purpose'];/** Tên chuyến khi trang đã biết đi đâu, ví dụ “Về quê ăn Tết”. */name?:string;place:string;sky:{t:number|null;rain?:boolean};pieces:ClothingPiece[];outfits:{selection:ClothingSelection;/** Tên ngày thay cho số thứ tự, ví dụ “Mùng 1”. */label?:string}[]};
 export const TRIP_KINDS:{id:'personal'|'work'|'visit';title:string;occasion:'Đi chơi'|'Đi làm'}[]=[{id:'personal',title:'Đi chơi',occasion:'Đi chơi'},{id:'visit',title:'Về quê',occasion:'Đi chơi'},{id:'work',title:'Công tác',occasion:'Đi làm'}];
+const low=(text:string)=>text.replace(/^./,letter=>letter.toLowerCase());
 /** Mặc món này vào ngày nào của chuyến. */
-export const tripUse=(piece:ClothingPiece,outfits:ClothingTrip['outfits'])=>{const days=outfits.flatMap(({selection},index)=>selection[piece.slot]===piece.id?[index+1]:[]);if(days.length&&outfits.every(outfit=>outfit.label))return 'Mặc '+days.map(day=>outfits[day-1].label!.toLowerCase()).join(', ');return !days.length?piece.slot==='layer'?'Khoác khi trời mát':'Mang theo để đổi':days.length===outfits.length&&days.length>1?'Mặc cả chuyến':'Mặc ngày '+days.join(', ');};
+export const tripUse=(piece:ClothingPiece,outfits:ClothingTrip['outfits'])=>{const days=outfits.flatMap(({selection},index)=>selection[piece.slot]===piece.id?[index+1]:[]);if(days.length&&outfits.every(outfit=>outfit.label))return 'Mặc '+days.map(day=>low(outfits[day-1].label!)).join(', ');return !days.length?piece.slot==='layer'?'Khoác khi trời mát':'Mang theo để đổi':days.length===outfits.length&&days.length>1?'Mặc cả chuyến':'Mặc ngày '+days.join(', ');};
 /**
  * Dựng danh sách mới cho Soạn đồ. Chuyến đang soạn dở được cất vào Chuyến đã lưu, không bị ghi đè.
  * Hai dòng chung “Áo mặc hằng ngày” và “Quần / váy” nhường chỗ cho đúng những món đã chọn.

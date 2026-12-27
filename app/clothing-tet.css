@@ -16,10 +16,14 @@
 .cl-tet-plan>header {position:relative;padding:8px 8px 17px;background:var(--cl-tet);color:var(--cl-tet-ink);overflow:hidden}
 .cl-tet-plan>header>.cl-tet-mai {right:0;top:0;width:176px}
 .cl-tet-plan .cl-look-top {position:relative}
+.cl .cl-tet-plan .cl-round {background:#fff;color:#1b1812}
 .cl .cl-tet-plan>header h2 {position:relative;margin:14px 12px 0;font-family:Bricolage,Geist,sans-serif;font-size:32px;font-weight:800;letter-spacing:-.026em;line-height:1.08;outline:0}
 .cl .cl-tet-plan>header p {position:relative;margin:7px 12px 0;font-size:15.5px;font-weight:540;letter-spacing:-.018em;line-height:1.4}
 .cl .cl-tet-plan>header .cl-tet-place {margin-top:6px;line-height:44px}
 .cl-tet-place .cl-blank {color:var(--cl-ink)}
+.cl-tet-place>span {white-space:nowrap}
+.cl-tet .cl-checks>label {padding-block:9px}
+:is(.cl-tet,.cl-sort,.cl-group,.cl-rescue)>.cl-go {padding-block:8px}
 .cl-tet-day {flex-wrap:wrap;min-height:92px}
 .cl-tet-when {position:relative;z-index:1;display:grid;align-content:center;gap:2px;flex:none;align-self:stretch;width:108px;padding-left:20px;background:var(--tone)}
 .cl-tet-when b {font-size:17px;font-weight:720;letter-spacing:-.034em;line-height:1.15}
@@ -44,13 +48,22 @@
 .cl .cl-tet-why p {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .cl .cl-tet-why .cl-pill {background:var(--cl-veil);color:inherit}
 .cl-day[data-tone=white] .cl-tet-why li>i,.cl .cl-day[data-tone=white] .cl-tet-why .cl-pill {background:#1b18120f}
+@container clothing (width < 380px) {
+ .cl-tet-plan>header>.cl-tet-mai {width:138px}
+ .cl-tet-card>.cl-tet-mai {width:78px;top:-5px}
+ .cl-tet-when {width:97px;padding-left:15px}
+ .cl .cl-tet-day .cl-day-outfit {gap:5px;padding-right:0}
+ .cl-tet-day .cl-day-outfit>span {min-width:20px}
+ .cl-tet-day .cl-day-side {padding-right:9px}
+ .cl .cl-tet-day .cl-day-side .cl-blank.is-small>span {padding:0 7px 0 11px;font-size:14px}
+}
 .cl .cl-tet .cl-note a {display:inline-flex;align-items:center;gap:2px}
 @keyframes cl-tet-open {from{opacity:0;transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce) {.cl-tet-why {animation:none}}
 .clothing-still .cl-tet-why {animation:none}
 
 /* Vali đã có sẵn món từ lịch Tết: nhiều món hơn vali gọn nên hàng thấp lại */
-.cl .cl-trip-say>.cl-trip-given {font-size:16px;font-weight:540;letter-spacing:-.018em;line-height:1.4}
+.cl .cl-trip-say>.cl-trip-given {font-size:16px;font-weight:540;letter-spacing:-.018em;line-height:1.4;text-wrap:balance}
 .cl .cl-case.is-given>div>button {height:86px}
 .cl .cl-case.is-given>div[data-kind="1"]>button {height:112px}
 .cl .cl-case.is-given>div[data-kind="2"]>button {height:66px}
@@ -59,16 +72,16 @@
 /* Dọn tủ: một món treo trên thanh, ba chiếc giỏ ngay bên dưới */
 .cl-sort-stage {padding:8px 0 14px;overflow:hidden}
 .cl-sort-stage>header {display:flex;align-items:center;gap:12px;padding:0 16px 0 8px}
-.cl .cl-sort-stage h2 {flex:1;min-width:0;font-family:Bricolage,Geist,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.028em;line-height:1.1;outline:0}
+.cl .cl-sort-stage h2 {flex:1;min-width:0;font-family:Bricolage,Geist,sans-serif;font-size:clamp(22px,6.35cqw,26px);font-weight:800;letter-spacing:-.028em;line-height:1.1;outline:0}
 .cl-sort-stage>header>span {flex:none;font-size:15px;font-weight:600;letter-spacing:-.018em;font-variant-numeric:tabular-nums}
 .cl .cl-sort-stage>p:not(.cl-sort-fact) {margin:8px 20px 8px;font-size:16.5px;font-weight:560;letter-spacing:-.022em;line-height:1.35}
-.cl-sort-rail {position:relative;height:clamp(196px,100svh - 540px,286px);margin-top:12px;touch-action:pan-y}
+.cl-sort-rail {position:relative;height:clamp(178px,100svh - 548px,286px);margin-top:12px;touch-action:pan-y}
 .cl-sort-rail::before {content:"";position:absolute;left:0;right:0;top:12px;height:6px;background:#1b1812}
 .cl-sort-stage[data-kind=stand] .cl-sort-rail::before {top:auto;bottom:16px;height:7px;background:#1b181226}
 .cl-sort-hook {position:absolute;z-index:1;left:50%;top:0;margin-left:-15px;stroke:#1b1812;stroke-width:2.600;stroke-linecap:round}
 .cl-sort-piece {position:absolute;inset:0;animation:cl-sort-in .32s cubic-bezier(.2,.8,.3,1);cursor:grab;user-select:none;-webkit-user-select:none}
 .cl-sort-piece[data-drag] {cursor:grabbing}
-.cl-sort-piece>span {--room:clamp(166px,100svh - 570px,254px);position:absolute;z-index:2;left:50%;top:27px;width:min(272px,var(--room)/var(--tall,1));transform:translateX(-50%);filter:drop-shadow(0 7px 9px var(--cl-shade))}
+.cl-sort-piece>span {--room:clamp(148px,100svh - 578px,254px);position:absolute;z-index:2;left:50%;top:27px;width:min(272px,var(--room)/var(--tall,1));transform:translateX(-50%);filter:drop-shadow(0 7px 9px var(--cl-shade))}
 .cl-sort-piece>span>* {display:block;width:100%}
 .cl-sort-stage[data-kind=stand] .cl-sort-piece>span {top:auto;bottom:18px;width:min(210px,(var(--room) - 30px)/var(--tall,1))}
 .cl-sort-piece.is-empty {cursor:default}
@@ -102,10 +115,11 @@
 .cl-sort-said strong {display:block;font-size:15px;font-weight:660;letter-spacing:-.024em;line-height:1.3}
 .cl-sort-said small {display:block;margin-top:1px;font-size:14px;letter-spacing:-.014em;line-height:1.35;color:var(--cl-muted)}
 .cl .cl-sort-said>.cl-round {background:var(--cl-soft)}
-.cl-sort-fixes {display:flex;flex-wrap:wrap;gap:0 6px;margin-top:2px}
-.cl .cl-sort-fixes>button {position:relative;isolation:isolate;min-height:44px;padding:0 13px;font-size:14.5px;font-weight:620;letter-spacing:-.02em}
-.cl-sort-fixes>button::before {content:"";position:absolute;z-index:-1;inset:4px 0;border-radius:18px;background:var(--cl-sky)}
-.cl .cl-sort-fixes>button {color:#1b1812}
+.cl-sort-ask {scroll-margin-bottom:104px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;margin:8px 8px 0;padding:8px 8px 14px 18px;border-radius:32px;background:var(--tone);color:var(--cl-ink);animation:cl-tet-open .2s cubic-bezier(.2,.8,.3,1)}
+.cl .cl-sort-ask h3 {margin:0;font-size:18px;font-weight:720;letter-spacing:-.034em;line-height:1.2;outline:0}
+.cl .cl-sort-ask>.cl-round {width:44px;height:44px;background:#ffffffc7;color:#1b1812}
+.cl-sort-ask>div {display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1;margin-left:-8px}
+.cl .cl-sort-ask>div>button {min-height:44px;padding:0 16px;border-radius:22px;background:#fff;color:#1b1812;font-size:15px;font-weight:640;letter-spacing:-.022em}
 .cl .cl-sort-stage .cl-round {background:#fff;color:#1b1812}
 .cl .cl-sort-offers {padding-top:4px}
 .cl .cl-sort-ok {display:flex;align-items:center;gap:8px;flex:1;min-height:52px;margin:0;padding-left:4px;font-size:15.5px;font-weight:620;letter-spacing:-.022em}
@@ -119,11 +133,12 @@
 .cl .cl-sort-bag>p {margin:14px 0 0;font-size:14.5px;font-weight:520;letter-spacing:-.016em;line-height:1.42;text-wrap:pretty}
 .cl .cl-sort-bag>.cl-button {width:100%;margin-top:12px}
 .cl .cl-sort .cl-note a {display:inline-flex;align-items:center;gap:2px}
-@media (prefers-reduced-motion:reduce) {.cl-sort-piece {animation:none}.cl-sort-piece.is-flown {display:none}.cl .cl-sort-bins>button {transition:none}}
-.clothing-still .cl-sort-piece {animation:none}
+@media (prefers-reduced-motion:reduce) {.cl-sort-piece,.cl-sort-ask {animation:none}.cl-sort-piece.is-flown {display:none}.cl .cl-sort-bins>button {transition:none}}
+.clothing-still :is(.cl-sort-piece,.cl-sort-ask) {animation:none}
 .clothing-still .cl-sort-piece.is-flown {display:none}
 
 /* Hẹn màu chụp ảnh: tấm ảnh sẽ gửi đi nằm ngay trên trang, chạm vào ô của ai thì sửa người đó */
+.cl .cl-group .cl-trip-say h2 {font-size:clamp(23px,6.9cqw,29px)}
 .cl-group>.cl-chips {margin-top:2px}
 .cl-group-card {--wide:min(100% - 16px,470px,max(336px,(100svh - 478px)*.8));position:relative;display:grid;place-items:center;width:var(--wide);margin:4px auto 0;border-radius:32px;background:var(--cl-card)}
 .cl-group-card>img {display:block;width:100%;height:auto;max-width:none!important;border-radius:32px;transition:opacity .16s;-webkit-touch-callout:default}
@@ -150,3 +165,43 @@
 .cl .cl-group .cl-note a {display:inline-flex;align-items:center;gap:2px}
 @media (prefers-reduced-motion:reduce) {.cl-group-edit {animation:none}}
 .clothing-still .cl-group-edit {animation:none}
+
+/* Cứu nguy trước giờ đi: tám ô sự cố, rồi từng bước một hình với đồng hồ đếm lùi */
+.cl-rescue>header {display:flex;align-items:center;gap:12px;padding:8px 16px 0}
+.cl .cl-rescue>header h2 {flex:1;min-width:0;font-family:Bricolage,Geist,sans-serif;font-size:26px;font-weight:800;letter-spacing:-.028em;line-height:1.1;outline:0;text-wrap:balance}
+.cl .cl-rescue>.cl-chips {padding-top:12px}
+.cl .cl-rescue>.cl-chips>button {flex:1;justify-content:center}
+.cl-rescue-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 12px 0}
+.cl .cl-rescue-grid>button {display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;min-width:0;min-height:120px;padding:10px 4px 11px;border-radius:26px;background:var(--tone);color:var(--cl-ink)}
+.cl-rescue-grid>button>img {width:min(100%,84px);height:auto;max-width:none!important}
+.cl-rescue-grid>button>strong {font-size:14.5px;font-weight:680;letter-spacing:-.03em;line-height:1.2;text-align:center}
+.cl .cl-rescue-grid>button[aria-pressed=true] {box-shadow:0 0 0 3px var(--cl-page),0 0 0 6px var(--cl-text)}
+.cl-rescue-bar {display:flex;align-items:center;gap:12px;margin:16px 12px 0;padding:14px 14px 15px 20px;border-radius:32px;background:var(--cl-press);color:var(--cl-press-ink)}
+.cl-rescue-bar>div {flex:1;min-width:0}
+.cl-rescue-bar strong {display:block;font-size:17px;font-weight:700;letter-spacing:-.034em;line-height:1.22;text-wrap:balance}
+.cl-rescue-bar small {display:block;margin-top:3px;font-size:14px;letter-spacing:-.014em;line-height:1.35;opacity:.82;text-wrap:pretty}
+.cl .cl-rescue-bar>.cl-button {flex:none;padding-inline:18px 20px}
+.cl-rescue-swap>.cl-tile {flex:none;width:44px;height:44px;margin-left:-6px;border-radius:15px}
+.cl .cl-rescue .cl-note a {display:inline-flex;align-items:center;gap:2px}
+.cl-rescue.is-run>.cl-stage {padding:8px 8px 16px;overflow:hidden}
+.cl-rescue.is-run header {display:flex;align-items:center;justify-content:space-between}
+.cl .cl-rescue.is-run .cl-back {background:#fff;color:#1b1812}
+.cl-rescue-clock {display:flex;align-items:center;gap:7px;height:44px;padding:0 16px 0 13px;border-radius:22px;background:#1b1812;color:#fff;font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cl-rescue-clock[data-out] {background:#fff;color:#1b1812;font-size:15.5px}
+.cl-rescue.is-run .cl-stage>img {display:block;width:min(100%,410px,max(204px,(100svh - 525px)*1.505));height:auto;max-width:none!important;margin:6px auto 0;animation:cl-rescue-in .26s cubic-bezier(.2,.8,.3,1)}
+@keyframes cl-rescue-in {from{opacity:0;transform:translateX(36px)}}
+.cl-rescue-dots {display:flex;justify-content:center;gap:6px;margin-top:12px}
+.cl-rescue-dots>i {width:34px;height:7px;border-radius:4px;background:#1b181233}
+.cl-rescue-dots>i[data-on] {background:#1b1812}
+.cl-rescue-step {display:flex;gap:14px;margin:8px 8px 0;padding:18px 18px 20px 16px;border-radius:36px;background:var(--cl-card)}
+.cl-rescue-step>b {display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--cl-yellow);color:#1b1812;font-family:Bricolage,Geist,sans-serif;font-size:20px;font-weight:800}
+.cl .cl-rescue-step h2 {padding-top:7px;font-size:21px;font-weight:740;letter-spacing:-.036em;line-height:1.2;outline:0;text-wrap:balance}
+.cl .cl-rescue-step p {margin:7px 0 0;font-size:16.5px;letter-spacing:-.014em;line-height:1.46;text-wrap:pretty}
+.cl-rescue-done {display:grid;justify-items:center;gap:16px;padding:44px 20px 40px;text-align:center}
+.cl-rescue-done>i {display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:#1b1812;color:#fff}
+.cl .cl-rescue-done>h2 {font-family:Bricolage,Geist,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.028em;line-height:1.1;outline:0;text-wrap:balance}
+/* Màn thấp thì gom khoảng trống lại, để nút Xong bước này luôn nằm trên thanh chuyển trang */
+@media (max-height:800px) {.cl-rescue.is-run>.cl-stage {padding-bottom:12px}.cl-rescue.is-run .cl-stage>img {margin-top:0}.cl-rescue-dots {margin-top:8px}.cl-rescue-step {padding-block:12px 15px}.cl .cl-rescue.is-run>.cl-bar {padding-top:8px}.cl .cl-sort-bins>button {min-height:104px}.cl-sort-bins>button>span {height:44px}}
+@media (prefers-reduced-motion:reduce) {.cl-rescue.is-run .cl-stage>img {animation:none}}
+.clothing-still .cl-rescue.is-run .cl-stage>img {animation:none}
+.cl .cl-seek-pic {width:46px;height:auto;max-width:none!important}

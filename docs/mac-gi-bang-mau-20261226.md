@@ -100,6 +100,18 @@ Không làm: chấm điểm gu, chuỗi ngày, mời mua hàng, gửi ảnh ngư
 
 **Hỏi bạn bè** (`lib/clothing-card.ts`, `components/clothing-friends.tsx`). Vẽ hai bộ cạnh nhau lên một ảnh 1080 × 1350 có đánh số 1 và 2, ngay trên máy, chỉ gửi khi người dùng bấm. Áo khoác mở vạt, dáng tô màu và áo dài được vẽ đúng như trên trang.
 
+## Đợt 4: đón Tết và những lúc cần gấp (27/12/2026)
+
+Bốn chỗ mới, không thêm nút nào ở trang chính. Kiểu dáng nằm trong `app/clothing-tet.css`.
+
+**Tết này mặc gì** (`lib/clothing-tet.mjs`, `lib/clothing-tet-plan.mjs`; `components/clothing-tet.tsx`, `use-clothing-tet.ts`). Thẻ đỏ trên đầu Đã lưu, chỉ hiện từ 45 ngày trước mùng 1 tới hết mùng 5 (`tetSeason`, tính theo âm lịch). Bảy ngày từ 28 Chạp tới mùng 5, mỗi ngày một việc theo câu “Mùng một Tết cha, mùng hai Tết mẹ, mùng ba Tết thầy”, đổi được từng ngày. Chín việc ngày Tết là chín dịp có mã `tet-…`, đủ điều nên, điều tránh và nguồn như năm dịp của Đợt 3, và chỉ có mặt trong bảng chọn buổi vào đúng mấy ngày Tết. `planWeek` xếp cả bảy ngày cùng lúc. Trời lấy theo nơi ăn Tết: ngày xa dùng mức nhiệt thường gặp tháng Hai, ngày gần dùng dự báo. Chưa bấm “Giữ lịch này” thì chưa ghi gì vào album. “Nên xong trước Tết” đọc từ chính lịch đó, nhiều nhất năm việc, áo dài luôn đứng đầu. “Mang về quê” chuyển đúng những món trong lịch sang vali, rồi sang Soạn đồ kèm tên ngày.
+
+**Dọn tủ** (`lib/clothing-sort.mjs`, `components/clothing-sort.tsx`). Mỗi lượt mười hai món, món bị quên lâu nhất trước; bỏ qua áo dài, món đang giặt hay sửa và món mới mặc. Mặc tiếp thì có sẵn một bộ và một ngày. Sửa thì hỏi ngay cần sửa gì, ba giỏ nhường chỗ cho câu hỏi. Cho đi thì món vẫn ở trong tủ tới khi bấm “Đã đưa đi, bỏ khỏi tủ”, và hoàn tác được. Dừng giữa chừng thì lần sau làm tiếp từ chỗ đó. Ngoài mùa Tết, mục này tên là “Dọn tủ mười lăm phút”.
+
+**Hẹn màu chụp ảnh** (`lib/clothing-group.mjs`, `components/clothing-group.tsx`, `drawGroupCard` trong `lib/clothing-card.ts`). Ảnh gia đình, hai người, nhóm bạn, kỷ yếu, từ 2 đến 8 người. Cứ ba người thì một người mặc màu nổi, đứng cạnh nhau không trùng màu; phần của người dùng ưu tiên màu tủ đang có. Dùng mười hai bảng màu của Tông màu và thêm bốn bảng cho ảnh nhóm. Ảnh vẽ trên máy, chỉ gửi khi người dùng bấm gửi. Tên từng người chỉ nằm trong sổ của máy, không vào dữ liệu tủ đồ, không gửi lên máy chủ.
+
+**Cứu nguy trước giờ đi** (`content/clothing-rescue.ts`, `components/clothing-rescue.tsx`, hình ở `public/clothing-assets/cuu-nguy/`). Tám sự cố, chọn 2, 5 hoặc 15 phút thì trang đưa đúng cách kịp giờ, mỗi bước một hình, đồng hồ đếm lùi và không kêu. Mỗi sự cố ghi nguồn. Mở từ Chuẩn bị, Chăm đồ và ô Tìm. Màn thấp thì hình thu lại để nút “Xong bước này” luôn nằm trên thanh chuyển trang.
+
 ## Dữ liệu
 
 Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở tầng ngoài; bản app cũ bỏ qua khóa lạ nên vẫn đọc được:
@@ -111,6 +123,12 @@ Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở 
 - `week`: bộ do “Xếp giúp cả tuần” chọn, 1 là trang chọn, 2 là người dùng đã vuốt hoặc đổi buổi.
 - `auto`: trang tự ghi khi bấm “Mặc bộ này” hoặc chọn bộ ghép cho một ngày. Album giữ tối đa 14 bộ loại này đã qua ngày (`tidyClothingBoards`), nên mặc mỗi ngày cũng không đầy 40 chỗ. Người dùng bấm lưu, dán bảng hay ghi chú thì bộ thành của họ: bỏ `auto`, không bao giờ bị dọn, đổi ý mặc bộ khác cũng chỉ bỏ ngày.
 
+Sổ trong máy `ttl-clothing-day-v1:<chủ>` có thêm ba phần, dữ liệu lạ thì bỏ:
+
+- `tet`: `{y, p, d}`, năm Tết, nơi ăn Tết và những việc đã xong.
+- `sort`: `{day, n, k, f, g}`, lượt dọn tủ đang dở: số món đã xem, món giữ, món sửa kèm việc, món cho đi.
+- `group`: `{t, c, p: [{n, w, s, m?}]}`, kiểu ảnh, bảng màu, và tên, đồ nam hay đồ nữ, màu của từng người.
+
 “Mặc bộ này” lưu bộ với ngày hôm nay, dùng lại bản trùng nếu có. “Đã giặt xong” đi qua `wardrobeChange` để dấu việc cần giặt được gỡ đúng; món còn cần ủi hoặc sửa thì mở phần chăm đồ.
 
 ## Tệp
@@ -121,12 +139,12 @@ Các khóa tùy chọn trên từng bộ đã lưu, không thêm khóa nào ở 
 - `components/clothing-now|ask|studio|rail|week|detail|fit.tsx`: các màn.
 - `lib/clothing-match.mjs`, `lib/clothing-day.mjs`, `lib/clothing-roll.mjs`: ghép bộ, sổ trong ngày, điểm danh.
 - `components/use-clothing-day.ts`, `components/clothing-why.tsx`, `components/clothing-roll.tsx`, `components/clothing-find.tsx`: trời và ngày, lý do, điểm danh, bảng Tìm và Chuyển trang.
-- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`, `clothing-help.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx`, `web-pages/app-styles.ts` và `mobile/app-styles.ts`.
+- `app/clothing-now.css`, `clothing-snap.css`, `clothing-howto.css`, `clothing-help.css`, `clothing-tet.css`: toàn bộ kiểu dáng mới; phải có trong cả `app/layout.tsx`, `web-pages/app-styles.ts` và `mobile/app-styles.ts`.
 - Các tệp `clothing-atelier`, `-bold`, `-color-desk`, `-day-station`, `-departure`, `-look-studio`, `-retro-desk`, `-sample-bench`, `-style-lab`, `-volumes` không còn được trang gọi tới, giữ lại để tái sử dụng.
 
 ## Kiểm
 
-`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Đợt 2 có `clothing-snap`, `garment-cutter`, `garment-photos-device`, `garment-photo-account` và `clothing-howto`. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
+`tests/clothing-now.test.mjs` chạy luật tính toán và một lượt thao tác thật trên trang; `tests/clothing-wearer.test.mjs` giữ hai bên không lẫn nhau. `tests/clothing-match.test.mjs` chạy thử mọi buổi với mọi kiểu trời, `tests/clothing-day.test.mjs` giữ luật hôm nay và ngày mai, `tests/clothing-roll.test.mjs` giữ phần điểm danh. Đợt 2 có `clothing-snap`, `garment-cutter`, `garment-photos-device`, `garment-photo-account` và `clothing-howto`. Đợt 3 có `clothing-help`, Đợt 4 có `clothing-tet`. Khi sửa giao diện, xem lại ở bề ngang 320 đến 430px, chữ rất to, hai giao diện, lúc tủ còn trống và lúc đã cuộn xuống.
 
 ## Khi cần trở về bản trước
 

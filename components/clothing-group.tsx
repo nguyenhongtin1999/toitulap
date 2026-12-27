@@ -32,9 +32,9 @@ export function ClothingGroupPage({who,tet,note,start,palettes,catalog,closet,wa
  const myOutfit=useMemo(()=>myPiece?onMine(myPiece):null,
   // eslint-disable-next-line react-hooks/exhaustive-deps -- ghép lại khi đổi món hoặc đổi tủ
   [myPiece?.id,wardrobe]);
- const outfits=useMemo(()=>(groupOutfits({people:group.p,shades,tet:tet&&group.t==='nha'}) as {selection:ClothingSelection;main:ClothingPiece}[]).map((outfit,index)=>index===me&&myOutfit?{...outfit,selection:{...myOutfit.selection,bag:'bag-none'}}:outfit),
+ const people=JSON.stringify(group.p),outfits=useMemo(()=>(groupOutfits({people:group.p,shades,tet:tet&&group.t==='nha'}) as {selection:ClothingSelection;main:ClothingPiece}[]).map((outfit,index)=>index===me&&myOutfit?{...outfit,selection:{...myOutfit.selection,bag:'bag-none'}}:outfit),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- shades suy ra từ group.c
-  [JSON.stringify(group),tet,me,myOutfit]);
+  [people,group.c,group.t,tet,me,myOutfit]);
  const list=useRef<HTMLDivElement>(null);
  useEffect(()=>{const box=list.current,on=box?.querySelector<HTMLElement>('[aria-pressed="true"]');if(box&&on)box.scrollLeft=on.offsetLeft-16;},[]);
  const [open,setOpen]=useState(-1),[drawn,setDrawn]=useState<Drawn|null>(null),[failed,setFailed]=useState(''),[said,setSaid]=useState(''),title=tet?kind.tet:kind.head,line=shadeLine(group.p,shades)+'. '+kind.each,key=JSON.stringify([group,title,outfits.map(outfit=>outfit.selection)]),rows=groupRows(group.p.length),boxes=groupBoxes(rows);

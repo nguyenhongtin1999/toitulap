@@ -87,7 +87,7 @@ export const CLOTHING_RESCUE:RescueProblem[]=[
    {title:'Lau mặt trong nách',text:'Khăn vắt gần khô với một chút xà phòng, lau xong thì lau lại bằng nước sạch.',picture:'mui-2',alt:'Khăn lau hai bên nách áo thun'},
    {title:'Treo trước quạt tới lúc đi',text:'Gió thổi thẳng vào chỗ vừa lau, một hai phút là ráo.',picture:'mui-6',alt:'Áo thun treo trước quạt, cạnh biển đừng xịt nước hoa'}]},
   {minutes:5,title:'Phun sương cồn pha nước',need:'Cồn y tế 70°, bình xịt, quạt',steps:[
-   {title:'Hai phần cồn, một phần nước',text:'Cho vào bình xịt phun sương. Rượu trắng không màu, không đường cũng dùng được.',picture:'mui-4',alt:'Chai cồn 70 độ cộng nước, đổ vào bình xịt'},
+   {title:'Pha loãng với nước',text:'Cồn 70° pha một nửa nước. Rượu trắng không màu, không đường thì hai phần rượu một phần nước.',picture:'mui-4',alt:'Chai cồn 70 độ cộng nước, đổ vào bình xịt'},
    {title:'Phun mặt trong, chỗ nách và cổ',text:'Cách một gang tay, chỉ đủ ẩm. Thử ở gấu trước, tránh lụa và da. Đứng xa bếp và lửa.',picture:'mui-5',alt:'Bình xịt phun vào nách áo, cạnh biển tránh lửa'},
    {title:'Treo trước quạt cho khô hẳn',text:'Cồn bay đi mang theo mùi. Mặc khi áo đã khô.',picture:'mui-6',alt:'Áo thun treo trước quạt, cạnh biển đừng xịt nước hoa'}]},
   {minutes:15,title:'Giặt riêng chỗ nách',need:'Xà phòng, khăn khô, quạt',steps:[
