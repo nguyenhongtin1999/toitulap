@@ -27,7 +27,6 @@ const SCREENS={
   moving:moduleLoader(()=>import("../components/moving-workspace")),
   pets:moduleLoader(()=>import("../components/pet-workspace")),
   explore:moduleLoader(()=>import("../components/explore-workspace")),
-  focus:moduleLoader(()=>import("../components/focus-workspace")),
   pausebuy:moduleLoader(()=>import("../components/pause-buy-workspace")),
   roommate:moduleLoader(()=>import("../components/roommate-workspace")),
   lifeTools:moduleLoader(()=>import("../components/life-tools")),
@@ -98,7 +97,6 @@ export const TransportWorkspace=lazyScreen("transport",screen=>screen.TransportW
 export const MovingWorkspace=lazyScreen("moving",screen=>screen.MovingWorkspace);
 export const PetWorkspace=lazyScreen("pets",screen=>screen.PetWorkspace);
 export const ExploreWorkspace=lazyScreen("explore",screen=>screen.ExploreWorkspace);
-export const FocusWorkspace=lazyScreen("focus",screen=>screen.FocusWorkspace);
 export const PauseBuyWorkspace=lazyScreen("pausebuy",screen=>screen.PauseBuyWorkspace);
 export const RoommateWorkspace=lazyScreen("roommate",screen=>screen.RoommateWorkspace);
 export const PackingWorkspace=lazyScreen("lifeTools",screen=>screen.PackingWorkspace,"pack");

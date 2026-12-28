@@ -83,7 +83,7 @@ test("Control Center contains real app tools with working integration and no pho
   assert.match(controls, /account\.isMember/);
   assert.match(controls, /role="dialog" aria-modal="true" aria-labelledby="control-title"/);
   assert.match(controls, /event\.key !== "Tab"/);
-  assert.match(controls, /Âm thanh nền Focus/);
+  assert.match(controls, /Âm thanh nền khi làm việc/);
   assert.match(styles, /\.cc-content\s*\{[^}]*overflow-y: auto;[^}]*touch-action: pan-y;/);
   assert.match(styles, /\.iphone-shell\[data-theme="dark"\] \.control-center/);
 });

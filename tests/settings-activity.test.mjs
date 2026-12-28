@@ -190,7 +190,7 @@ test('mẫu 2.9: Trợ giúp chia câu hỏi theo chủ đề, có nút mở đ�
 
 test('mẫu 2.6.A: trang Dữ liệu một trang theo thứ tự, khôi phục ở một chỗ có xem trước, phần Xoá ở cuối', () => {
   const data = menu.slice(menu.indexOf('{view === "data" && <>'), menu.indexOf('{view === "data-clear" && <>'));
-  const order = ['personal-overview', 'id="settings-export"', '<LifeBooksBackup part="backup" />', 'Phiên Focus giữ riêng', '<RestoreHub />', '<div id="settings-pack"><ContentPackPanel /></div>', 'personal-danger-zone'];
+  const order = ['personal-overview', 'id="settings-export"', '<LifeBooksBackup part="backup" />', 'Đồng hồ khi làm một việc giữ riêng', '<RestoreHub />', '<div id="settings-pack"><ContentPackPanel /></div>', 'personal-danger-zone'];
   let at = -1;
   for (const mark of order) { const next = data.indexOf(mark); assert.ok(next > at, mark); at = next; }
   assert.match(data, /go\("data-clear", "Xoá dữ liệu ứng dụng"\)/);

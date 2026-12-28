@@ -4,7 +4,6 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
     {"id":"today","group":"Nhịp ngày","label":"Hôm nay","hint":"Hoạt động hằng ngày"},
     {"id":"tasks","group":"Nhịp ngày","label":"Việc","hint":"Mọi dự định, về một chỗ"},
     {"id":"calendar","group":"Nhịp ngày","label":"Lịch","hint":"Hoạt động & lịch hẹn"},
-    {"id":"focus","group":"Nhịp ngày","label":"Focus","hint":"Một nhịp tập trung"},
     {"id":"money","group":"Tiền & mua sắm","label":"Ví","hint":"Chủ động từng khoản tiền"},
     {"id":"shopping","group":"Tiền & mua sắm","label":"Cần mua","hint":"Chọn món cần trước"},
     {"id":"pausebuy","group":"Tiền & mua sắm","label":"Mua vội","hint":"Dừng 30 giây trước khi chốt"},

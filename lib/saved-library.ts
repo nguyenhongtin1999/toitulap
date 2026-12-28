@@ -4,6 +4,7 @@ import type {CollectionFolder,CollectionSource} from './collections';
 import {resolveCollectionContent,type CollectionContentContext} from './collections-content';
 import {nativeCollectionSource,type CollectionNativeRecord} from './collection-native';
 import {COLLECTION_APP_NAMES} from './collection-sources.mjs';
+import {liveAppId} from './retired-apps.mjs';
 import {GUIDES} from '../content/guides';
 import {CHECKLIST_TEMPLATES} from '../content/checklist-catalog.mjs';
 import {LAUNDRY_EDITORIAL_ID, LAUNDRY_EDITORIAL_SAVED_ID, LAUNDRY_EDITORIAL_SOURCE} from './laundry-editorial.ts';
@@ -44,7 +45,7 @@ export function buildSavedLibrary(input:SavedLibraryInput):SavedLibraryItem[]{
  for(const f of folders.filter(f=>!f.deletedAt))for(const item of f.items){
   const view=resolveCollectionContent(item,context),r=item.kind==='record'?native(item.refId,item.runId||''):null;
   const source=item.kind==='record'&&r?nativeCollectionSource(r):item;
-  add(source,{title:view.title,subtitle:view.subtitle,app:r?.app||(item.kind==='tool'?item.refId:item.kind==='guide'?'explore':item.kind==='checklist'?'checklist':item.kind==='task'?'tasks':''),label:view.kindLabel,image:view.image,missing:view.missing,keptAt:item.createdAt},undefined,f,f.id+':'+item.id);
+  add(source,{title:view.title,subtitle:view.subtitle,app:r?.app||(item.kind==='tool'?liveAppId(item.refId):item.kind==='guide'?'explore':item.kind==='checklist'?'checklist':item.kind==='task'?'tasks':''),label:view.kindLabel,image:view.image,missing:view.missing,keptAt:item.createdAt},undefined,f,f.id+':'+item.id);
  }
  for(const id of new Set(savedIds)){
   if(id.startsWith('app:'))continue;

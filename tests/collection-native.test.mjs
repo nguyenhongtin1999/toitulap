@@ -19,10 +19,16 @@ const folder=p=>newCollection({id:'col-'+p,name:p,presentation:p},at);
 const saved=(p,source)=>reduceCollections(emptyCollections(),{type:'create',folder:{...folder(p),items:[newCollectionItem({...source,id:'ci-one'},at)]}},at);
 test('all current mini apps have valid collection tool routes',async()=>{
  const page=await readFile(new URL('../app/page.tsx',import.meta.url),'utf8');
- const ids=MINI_APP_DIRECTORY.map(app=>app.id);assert.equal(ids.length,33);
+ const ids=MINI_APP_DIRECTORY.map(app=>app.id);assert.equal(ids.length,32);
  assert.deepEqual([...Object.keys(COLLECTION_APP_NAMES)].sort(),ids.sort());
  assert.doesNotMatch(page,/<MiniAppHeader[^\n]*collectionAction=/,'Mini app headers keep the collection action hidden');
  for(const refId of ids)assert.ok(validCollectionsRecord(saved('cards',{kind:'tool',refId,title:COLLECTION_APP_NAMES[refId]})));
+});
+test('a saved shortcut to the retired Focus page stays readable and shows where it leads',()=>{
+ const record=saved('cards',{kind:'tool',refId:'focus',title:'Focus'});
+ assert.ok(validCollectionsRecord(record));
+ assert.ok(!Object.hasOwn(COLLECTION_APP_NAMES,'focus'),'not offered for new items');
+ assert.equal(resolveCollectionContent(record.folders[0].items[0],context).title,'Việc');
 });
 test('every native source type stays in its semantic folder and round trips through account backup',()=>{
  for(const [refId,meta] of Object.entries(COLLECTION_RECORD_TYPES)){

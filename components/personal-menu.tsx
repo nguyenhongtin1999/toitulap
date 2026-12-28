@@ -558,7 +558,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
         <article className="personal-prose"><h3>Toàn bộ dữ liệu (JSON)</h3><p>Gồm checklist, ghi chú, mục đã lưu, cài đặt và các sổ ghi chép hiện có. Tệp có thể chứa nội dung cá nhân, hãy cất ở nơi phù hợp. Bạn có thể nhập lại từng nhóm có xem trước ở phần Khôi phục và nhập.</p><button className="personal-primary" onClick={exportData}><Download size={17} />Xuất dữ liệu</button></article>
         <LifeBooksBackup part="backup" />
       </div></section>
-      <Note>Phiên Focus giữ riêng trên thiết bị này, không nằm trong bản sao lưu hay đồng bộ tài khoản. Phần chuẩn bị chỗ làm và nơi cất đồ được giữ trong dữ liệu Nhà ở.</Note>
+      <Note>Đồng hồ khi làm một việc giữ riêng trên thiết bị này, không nằm trong bản sao lưu hay đồng bộ tài khoản. Phần chuẩn bị chỗ làm và nơi cất đồ được giữ trong dữ liệu Nhà ở.</Note>
       <RestoreHub />
       <div id="settings-pack"><ContentPackPanel /></div>
       <section className="personal-section personal-danger-zone"><h3>Xoá</h3><p>Hai việc khác nhau, mỗi việc đều hỏi lại trước khi xoá.</p><div className="personal-group">

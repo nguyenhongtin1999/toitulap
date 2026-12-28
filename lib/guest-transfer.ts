@@ -20,7 +20,7 @@ export async function carryGuestDevice(owner:string):Promise<GuestTransfer>{
  const books:GuestTransfer['books']=[],failed:string[]=[];
  for(const space of LIFE_BOOKS){try{const count=copyGuestLifeSpace(space,owner);if(count)books.push({space,label:bookLabel(space),count});}catch{failed.push(bookLabel(space));}}
  try{copyGuestLifeDevice(owner);}catch{failed.push('Công cụ trên máy');}
- try{copyText(focusDeviceKey('guest'),focusDeviceKey(owner));copyText(clothingDayKeyFor('guest'),clothingDayKeyFor(owner));copyText(modelDecorKey('guest'),modelDecorKey(owner));}catch{failed.push('Focus và lịch mặc đồ');}
+ try{copyText(focusDeviceKey('guest'),focusDeviceKey(owner));copyText(clothingDayKeyFor('guest'),clothingDayKeyFor(owner));copyText(modelDecorKey('guest'),modelDecorKey(owner));}catch{failed.push('Đồng hồ và lịch mặc đồ');}
  try{await copyGuestIncidentActions(owner);}catch{failed.push('Tiến độ sự cố');}
  return {books,failed};
 }

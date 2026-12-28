@@ -116,8 +116,8 @@ const schedule = [
 
 test('every app in the directory gets its own line; none falls back to "Sẵn sàng · mở khi cần"', () => {
   const { stats } = quickSummary(values(), [], NOW, { books: emptyBooks(), schedule: [], score: { total: null, weakest: null }, hasFixes: false, follows: null });
-  // Six of the 33 tiles come from the running app (timers, tickets, chats, account and community activity).
-  const runtime = new Set(['incident', 'coach', 'focus', 'laundry', 'pausebuy', 'roommate', 'profile', 'explore']);
+  // Seven of the 32 tiles come from the running app (timers, tickets, chats, account and community activity).
+  const runtime = new Set(['incident', 'coach', 'laundry', 'pausebuy', 'roommate', 'profile', 'explore']);
   const missing = MINI_APP_DIRECTORY.map(app => app.id).filter(id => !runtime.has(id) && !stats[id]);
   assert.deepEqual(missing, []);
   for (const [id, stat] of Object.entries(stats)) { assert.ok(stat.value && stat.label && stat.detail, id); if (id !== 'mentalMath') assert.doesNotMatch(stat.value + stat.label, /Sẵn sàng|mở khi cần/i, id); }

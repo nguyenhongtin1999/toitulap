@@ -5,6 +5,7 @@ import {CHECKLIST_TEMPLATES} from '../content/checklist-catalog.mjs';
 import {checklistProgress,currentChecklistRuns,checklistRunIsComplete} from './checklists.mjs';
 import {collectionTaskState} from './collections-records.mjs';
 import {COLLECTION_TOOL_NAMES,type CollectionItem,type CollectionSource} from './collections';
+import {liveAppId} from './retired-apps.mjs';
 import type {PersonalTask} from './task-board';
 import {collectionFileLabel} from './collection-presentation.mjs';
 import {collectionRecordMeta} from './collection-sources.mjs';
@@ -39,7 +40,7 @@ export function resolveCollectionContent(item:CollectionItem,context:CollectionC
     const done=guide.steps.filter((text,i)=>(context.reading.checks[guide.id]||[]).includes(guide.cmsDocument?cmsStepKey(guide.cmsDocument.steps[i].id,text):String(i))).length;
     return {...result,title:guide.title,subtitle:done?`${done}/${guide.steps.length} bước đã đánh dấu`:guide.duration+' · '+guide.category,done:done===guide.steps.length,doneCount:done,total:guide.steps.length};
   }
-  if(item.kind==='tool')return {...result,title:COLLECTION_TOOL_NAMES[item.refId]||item.title,subtitle:'Mở công cụ với dữ liệu của bạn'};
+  if(item.kind==='tool')return {...result,title:COLLECTION_TOOL_NAMES[liveAppId(item.refId)]||item.title,subtitle:'Mở công cụ với dữ liệu của bạn'};
   if(item.kind==='link'||item.kind==='file')return {...result,subtitle:item.note||new URL(item.url).hostname};
   return result;
 }

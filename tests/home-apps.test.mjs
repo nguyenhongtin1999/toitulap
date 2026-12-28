@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { addHomeApp, DEFAULT_HOME_APPS, HOME_APPS_KEY, moveHomeApp, removeHomeApp, restoreHomeApps } from '../lib/home-apps.mjs';
 import { normalizeRecords } from '../lib/account-data.mjs';
 
-const allowed=[...DEFAULT_HOME_APPS,'focus','notes'];
-test('Focus stays available but is omitted from the initial home layout',()=>{
-  assert.ok(allowed.includes('focus'));
+const allowed=[...DEFAULT_HOME_APPS,'tasks','notes'];
+test('a new home starts from the default layout; a pinned Focus icon becomes Việc in the same place',()=>{
   assert.ok(!DEFAULT_HOME_APPS.includes('focus'));
+  assert.deepEqual(restoreHomeApps('["money","focus","notes"]',allowed),['money','tasks','notes']);
+  assert.deepEqual(restoreHomeApps('["tasks","focus","notes"]',allowed),['tasks','notes']);
   assert.deepEqual(restoreHomeApps(null,allowed),DEFAULT_HOME_APPS);
 });
 test('restoring a layout preserves chosen order, rejects unknown/duplicate ids and keeps an empty home',()=>{

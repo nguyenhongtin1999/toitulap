@@ -13,13 +13,13 @@ export type ChecklistToolTarget={label:string;description:string}&(
  |{app:'pack';packingItemId?:string;tripId?:string}
  |{app:'message';writing?:{scenario:'work';draft:string;source:string}}
  |{app:'tasks'|'notes';taskId?:string}
- |{app:'today'|'focus'|'roommate'|'pausebuy'|'transport'|'health'|'incident'|'shopping'}
+ |{app:'today'|'roommate'|'pausebuy'|'transport'|'health'|'incident'|'shopping'}
 );
 
 const routes={
  calendar:{app:'calendar',label:'Lịch hẹn',description:'Đối chiếu giờ hẹn và các mốc đã ghi.'},
  tasks:{app:'tasks',label:'Việc của tôi',description:'Xem phần đang dở và chọn việc tiếp theo.'},
- focus:{app:'focus',label:'Tập trung',description:'Chọn một phiên làm việc và lúc nghỉ.'},
+ start:{app:'tasks',label:'Bắt đầu một việc',description:'Chạm Bắt đầu ở việc cần làm, chọn 2 hoặc 25 phút.'},
  pack:{app:'pack',label:'Soạn đồ',description:'Xem đồ còn thiếu và phần đang chờ chuẩn bị.'},
  pantry:{app:'meal',view:'pantry',label:'Tủ lạnh',description:'Đối chiếu nguyên liệu đang có trước khi dùng.'},
  recipes:{app:'meal',view:'recipes',label:'Công thức',description:'Chọn món phù hợp với đồ và thời gian đang có.'},
@@ -44,13 +44,15 @@ const routes={
  today:{app:'today',label:'Hôm nay',description:'Nhìn lịch và chọn điểm bắt đầu cho ngày.'},
 } satisfies Record<string,ChecklistToolTarget>;
 
-const defaults:Record<string,keyof typeof routes>={today:'today',calendar:'calendar',tasks:'tasks',focus:'focus',pack:'pack',meal:'pantry',homecare:'chores',money:'cash',mood:'rest',roommate:'roommate',documents:'papers',moving:'rooms',message:'message',pausebuy:'pausebuy',transport:'transport',health:'health',incident:'incident'};
+const defaults:Record<string,keyof typeof routes>={today:'today',calendar:'calendar',tasks:'tasks',focus:'start',pack:'pack',meal:'pantry',homecare:'chores',money:'cash',mood:'rest',roommate:'roommate',documents:'papers',moving:'rooms',message:'message',pausebuy:'pausebuy',transport:'transport',health:'health',incident:'incident'};
+// Hai mẫu này chuẩn bị cho lúc ngồi vào làm: mở đúng chỗ có nút Bắt đầu.
+const templateRoutes:Record<string,keyof typeof routes>={'study-session':'start','workspace-ready':'start'};
 // Stable item IDs keep saved wording intact. Physical checks have no artificial app action.
 const itemRoutes:Record<string,keyof typeof routes|null>={
  'day-start-1':'calendar','day-start-2':'pack','day-start-3':'meals',
  'leave-home-2':'papers','leave-home-3':null,'leave-home-4':null,'leave-home-5':'transport',
  'close-day-1':'tasks','close-day-2':'calendar','close-day-3':'pack','close-day-4':null,
- 'work-start-1':'calendar','work-start-2':'tasks','work-start-3':'papers','work-start-4':'focus',
+ 'work-start-1':'calendar','work-start-2':'tasks','work-start-3':'papers','work-start-4':'start',
  'quick-meal-1':'pantry','quick-meal-2':'pantry','quick-meal-3':'recipes','quick-meal-4':null,'quick-meal-5':'pantry',
  'weekly-reset-1':'calendar','weekly-reset-2':'chores','weekly-reset-3':'clothes','weekly-reset-4':'papers','weekly-reset-5':'rest',
  'money-week-2':'budget','money-week-4':'budget','money-week-5':'pausebuy',
@@ -68,6 +70,6 @@ const itemRoutes:Record<string,keyof typeof routes|null>={
 
 /** Navigation only. No tasks, reminders, payments or messages are created here. */
 export function checklistToolTarget(template:{id:string;tool:string},item?:{id:string}):ChecklistToolTarget|null{
- const key=item&&Object.hasOwn(itemRoutes,item.id)?itemRoutes[item.id]:Object.hasOwn(defaults,template.tool)?defaults[template.tool]:null;
+ const key=item&&Object.hasOwn(itemRoutes,item.id)?itemRoutes[item.id]:Object.hasOwn(templateRoutes,template.id)?templateRoutes[template.id]:Object.hasOwn(defaults,template.tool)?defaults[template.tool]:null;
  return key?routes[key]:null;
 }

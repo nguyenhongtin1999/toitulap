@@ -46,17 +46,17 @@ export const NANG_SUAT: LibraryDraft[] = [
   example: ['Danh sách tối thứ ba', '22 giờ, Quang chọn cho thứ tư: gửi bản dự toán trước 11 giờ, đóng học phí lớp tiếng Anh, gọi về nhà. Việc nhà: đổ rác, phơi đồ. Quang xếp dự toán vào 8–10 giờ, học phí lúc nghỉ trưa, gọi về nhà khi đi bộ buổi tối. Sáng thứ tư mở máy là vào việc ngay.'],
 },
 {
-  id: 'pomodoro', title: 'Pomodoro: 25 phút tập trung sâu cho người dễ xao nhãng', target: ['focus', 'Mở Focus'],
+  id: 'pomodoro', title: 'Pomodoro: 25 phút tập trung sâu cho người dễ xao nhãng', target: ['tasks', 'Mở Việc'],
   lead: 'Rất khó tập trung liên tục hàng giờ, nhưng ta làm khá tốt những chặng ngắn có đích rõ ràng. Pomodoro chia việc thành các phiên 25 phút tập trung vào đúng một việc, xen giữa là 5 phút nghỉ thật sự. Đơn giản đến mức ai cũng thử được ngay.',
   sections: [
     ['Cách làm',
-      'Viết tên một việc duy nhất. Hẹn giờ 25 phút trong Focus. Úp điện thoại xuống hoặc để ở phòng khác, tắt thông báo. Làm đến khi chuông reo, rồi nghỉ 5 phút: đứng dậy, uống nước, nhìn ra xa. Sau bốn phiên, nghỉ dài 15–30 phút.'],
+      'Viết tên một việc duy nhất. Ở trang Việc, chạm Bắt đầu rồi chọn 25 phút. Úp điện thoại xuống hoặc để ở phòng khác, tắt thông báo. Làm đến khi chuông reo, rồi nghỉ 5 phút: đứng dậy, uống nước, nhìn ra xa. Sau bốn phiên, nghỉ dài 15–30 phút.'],
     ['Mấu chốt là một việc',
       'Con số 25 không có gì thần kỳ; điều quan trọng là cam kết chỉ làm một việc trong phiên. Ý tưởng hay việc khác nảy ra giữa chừng thì ghi nhanh vào giấy hoặc Hộp ghi nhanh rồi quay lại. Bị cắt ngang thật sự thì dừng phiên, xử lý xong rồi bắt đầu phiên mới.'],
     ['Điều chỉnh cho hợp với bạn',
       'Khi đang mệt hoặc ngại bắt đầu, 25 phút vẫn có thể quá dài: thử 15 phút. Việc cần dòng chảy dài như viết, học, lập trình: thử 45–50 phút, nghỉ 10 phút. Dù thế nào, hết phiên thì nghỉ, kể cả khi đang hăng; nghỉ đúng lúc giúp phiên sau vào việc nhanh hơn.'],
     ['Ghi lại để thấy tiến bộ',
-      'Focus lưu số phiên và tổng phút tập trung mỗi ngày. Sau một hai tuần, bạn biết mình thường làm được mấy phiên trước khi đuối, và khung giờ nào tập trung tốt nhất. Dùng con số đó để hẹn với bản thân cho vừa sức: hôm nay 4 phiên cho báo cáo, thay vì "cả buổi chiều".',
+      'Xong mỗi phiên, gạch một vạch vào giấy hoặc Hộp ghi nhanh, kèm giờ bắt đầu. Sau một hai tuần, bạn biết mình thường làm được mấy phiên trước khi đuối, và khung giờ nào tập trung tốt nhất. Dùng con số đó để hẹn với bản thân cho vừa sức: hôm nay 4 phiên cho báo cáo, thay vì "cả buổi chiều".',
       'Lỗi hay gặp: bỏ qua giờ nghỉ để làm tiếp, hoặc dùng giờ nghỉ để lướt mạng xã hội rồi quay lại còn mệt hơn. Nghỉ thật sự là đứng dậy và rời mắt khỏi màn hình.'],
   ],
   tryToday: [

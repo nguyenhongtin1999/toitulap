@@ -21,6 +21,8 @@ export type FocusIslandSession = {
   state: "running" | "paused" | "asking";
   /** Giờ máy bị vặn lùi giữa chừng nên không biết đã đủ phút chưa. */
   clockChanged?: boolean;
+  /** Có việc gắn với đồng hồ để mở ra xem. */
+  hasTask?: boolean;
 };
 
 type FocusIslandCommand = { type: "pause" | "start" } | { type: "end"; confirm: true };
@@ -64,7 +66,7 @@ const FocusIslandContext = createContext<Props | null>(null);
 
 function useFocusIsland() {
   const value = useContext(FocusIslandContext);
-  if (!value) throw new Error("Focus Island requires an active session.");
+  if (!value) throw new Error("The clock island requires an active session.");
   return value;
 }
 
@@ -91,7 +93,7 @@ function CompactFocus() {
   return (
     <span className="focus-island-compact">
       <FocusClock />
-      <span className="oco-caption">{state === "asking" ? "Hết giờ" : state === "paused" ? "Tạm dừng" : "Focus"}</span>
+      <span className="oco-caption">{state === "asking" ? "Hết giờ" : state === "paused" ? "Tạm dừng" : "Đang làm"}</span>
     </span>
   );
 }
@@ -128,9 +130,9 @@ function ExpandedFocus() {
     setBusy(true);
     setError("");
     try {
-      if (!(await onCommand(command))) setError("Chưa lưu được thay đổi. Mở Focus để kiểm tra phiên.");
+      if (!(await onCommand(command))) setError("Chưa lưu được thay đổi. Hãy thử lại.");
     } catch {
-      setError("Chưa lưu được thay đổi. Mở Focus để kiểm tra phiên.");
+      setError("Chưa lưu được thay đổi. Hãy thử lại.");
     } finally {
       pending.current = false;
       setBusy(false);
@@ -150,10 +152,10 @@ function ExpandedFocus() {
     <div className="focus-island-panel" data-paused={!running}>
       <div className="focus-island-head">
         <div className="focus-island-heading">
-          <h2 ref={headingRef} tabIndex={-1}>Phiên Focus</h2>
+          <h2 ref={headingRef} tabIndex={-1}>Đồng hồ</h2>
           <span>{running ? "Đang tập trung" : "Đã tạm dừng"}</span>
         </div>
-        <button type="button" className="focus-island-icon-button" aria-label="Mở Focus" title="Mở Focus" onClick={() => { collapse(false); onOpen(); }}>
+        <button type="button" className="focus-island-icon-button" aria-label={session.hasTask ? "Mở việc này" : "Mở trang Việc"} title={session.hasTask ? "Mở việc này" : "Mở trang Việc"} onClick={() => { collapse(false); onOpen(); }}>
           <ArrowUpRight size={17} aria-hidden="true" />
         </button>
         <button type="button" className="focus-island-icon-button" aria-label="Thu gọn" title="Thu gọn" onClick={() => collapse(true)}>
@@ -268,7 +270,7 @@ function FocusIslandRenderer({ sessionId, collapseRef }: { sessionId: string; co
     // activity and the animation intact, so it can't interrupt a press or an expansion.
     store.instantly(() => store.api.start({
       id: sessionId,
-      label: "Phiên Focus",
+      label: "Đồng hồ đang làm việc",
       onPress: () => store.api.expand(sessionId),
       compact: { leading: <span className="focus-island-compact-space" aria-hidden="true" />, trailing: <CompactFocus /> },
       expanded: { bottom: <OpenFocus /> },
@@ -299,7 +301,7 @@ function FocusIslandRenderer({ sessionId, collapseRef }: { sessionId: string; co
     return () => { open = false; stop(); };
   }, [askClosedRef, asking, sessionId, store]);
 
-  return <Island className="focus-island" locale="vi" label="Hoạt động Focus" keyline="on" surfaceDecoration={<IslandWindow scene="focus" />} />;
+  return <Island className="focus-island" locale="vi" label="Đồng hồ đang làm việc" keyline="on" surfaceDecoration={<IslandWindow scene="focus" />} />;
 }
 
 export default function FocusActivityIsland(props: Props) {

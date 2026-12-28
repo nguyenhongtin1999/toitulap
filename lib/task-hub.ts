@@ -17,6 +17,7 @@ import {PAPER_TEMPLATES} from '../content/papers-catalog';
 import {HOUSE_CLEAN,HOUSE_ORGANIZE,HOUSE_LOOKS,HOUSE_ESSENTIALS} from '../content/house-catalog';
 import {HOME_PLANS} from './life-tools';
 import {TASK_HUB_APP_IDS} from './task-hub-records.mjs';
+import {isRetiredApp,liveAppId} from './retired-apps.mjs';
 import {GUIDES} from '../content/guides';
 import {readChoreDraft,readProjectDraft} from './guide-plans';
 import {PET_SCENARIOS} from '../content/pet-catalog';
@@ -30,13 +31,13 @@ export type HubSession={filter:HubFilter;app:string;query:string;sort:HubSort;vi
 export type HubLink={wardrobeLocationId?:string;app:string;view?:string;recordId?:string;kind?:string;incidentId?:string;runId?:string;petId?:string;status?:'need'|'later'};
 export type HubEntry={id:string;title:string;detail:string;app:string;stage:HubStage;dueOn:string;link:HubLink;records?:PersonalTask[];done?:number;total?:number;updatedAt:number;waitingFor?:string};
 export type HubExtras={checklists:{runs:any[];custom?:any[]}|null;laundry:{receipts:any[]}|null};
-export const HUB_APP_NAMES:Record<string,string>={tasks:'Việc riêng',today:'Hôm nay',coach:'Trợ lý',explore:'Khám phá',profile:'Tôi',incident:'Sự cố',money:'Ví',meal:'Ăn uống',clothing:'Mặc gì',transport:'Đi lại',mood:'Tâm trạng',health:'Sức khoẻ',homecare:HOME_APP_NAME,message:'Soạn lời',laundry:'Giặt đồ',documents:'Giấy tờ',focus:'Tập trung',calendar:'Lịch',pack:'Soạn đồ',pausebuy:'Cân nhắc mua',roommate:'Ở ghép',shopping:'Mua sắm',notes:'Ghi chú',journal:'Nhật ký',mentalMath:'Tính nhanh',moving:'Chuyển phòng',pets:'Thú cưng',checklist:'Checklist'};
-export const HUB_APP_IDS=TASK_HUB_APP_IDS as string[];
+export const HUB_APP_NAMES:Record<string,string>={tasks:'Việc riêng',today:'Hôm nay',coach:'Trợ lý',explore:'Khám phá',profile:'Tôi',incident:'Sự cố',money:'Ví',meal:'Ăn uống',clothing:'Mặc gì',transport:'Đi lại',mood:'Tâm trạng',health:'Sức khoẻ',homecare:HOME_APP_NAME,message:'Soạn lời',laundry:'Giặt đồ',documents:'Giấy tờ',calendar:'Lịch',pack:'Soạn đồ',pausebuy:'Cân nhắc mua',roommate:'Ở ghép',shopping:'Mua sắm',notes:'Ghi chú',journal:'Nhật ký',mentalMath:'Tính nhanh',moving:'Chuyển phòng',pets:'Thú cưng',checklist:'Checklist'};
+export const HUB_APP_IDS=(TASK_HUB_APP_IDS as string[]).filter(id=>!isRetiredApp(id));
 export const HUB_STAGE_NAMES:Record<HubStage,string>={doing:'Đang dở',intention:'Dự định',waiting:'Đang chờ',done:'Đã xong',parked:'Tạm cất',trash:'Đã xoá'};
 const list=<T,>(value:T[]|undefined|null):T[]=>Array.isArray(value)?value:[];
 const date=(v:unknown)=>typeof v==='string'&&validDay(v)?v:'';
 const source=(task:PersonalTask)=>{
- if(task.hub&&HUB_APP_IDS.includes(task.hub.app))return task.hub.app;
+ if(task.hub&&HUB_APP_IDS.includes(liveAppId(task.hub.app)))return liveAppId(task.hub.app);
  const name=foldText(task.source||'');
  const aliases:[string,string[]][]=[['laundry',['giat']],['documents',['giay to','ho so']],['shopping',['mua sam']],['meal',['an uong','bua an']],['moving',['chuyen phong','ra rieng']],['homecare',['nha','don']],['money',['vi','tien','hoa don']],['pack',['soan do']],['message',['soan loi','tin nhan']],['health',['suc khoe','di kham']],['incident',['su co']],['pets',['thu cung']],['clothing',['mac gi','trang phuc']],['checklist',['checklist']]];
  return aliases.find(([,words])=>words.some(word=>(' '+name+' ').includes(' '+word+' ')))?.[0]||'tasks';

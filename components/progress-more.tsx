@@ -10,7 +10,7 @@ type Space = ReturnType<typeof useLifeSpace>;
 export type OpenApp = (app: string, view?: string) => void;
 const shortDate = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 const fmt = (n: number) => n.toLocaleString('vi-VN');
-const APP_NAMES: Record<string, string> = { habits: 'Thói quen', money: 'Ví tự lập', meal: 'Ăn uống', homecare: 'Nhà', growth: 'Học & mục tiêu', documents: 'Giấy tờ', people: 'Giữ liên lạc', health: 'Sổ sức khoẻ', today: 'Hôm nay', focus: 'Focus', mood: 'Tâm trạng', transport: 'Sổ xe', tasks: 'Việc', reflect: 'Ký ức & bài học' };
+const APP_NAMES: Record<string, string> = { habits: 'Thói quen', money: 'Ví tự lập', meal: 'Ăn uống', homecare: 'Nhà', growth: 'Học & mục tiêu', documents: 'Giấy tờ', people: 'Giữ liên lạc', health: 'Sổ sức khoẻ', today: 'Hôm nay', mood: 'Tâm trạng', transport: 'Sổ xe', tasks: 'Việc', reflect: 'Ký ức & bài học' };
 export const appName = (t: P30Target) => APP_NAMES[t.app] ?? 'ứng dụng';
 
 // Lộ trình 30 ngày tự lập, mùa 1 và mùa 2.

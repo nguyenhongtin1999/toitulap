@@ -23,12 +23,10 @@ import { type HouseExitGuard, type HouseLive } from "../components/house-workspa
 import type {FocusIslandSession} from '../components/focus-activity-island';
 import {useFocusSession} from '../components/use-focus-session';
 import {useTaskFocus,type TaskFocusAnswers} from '../components/use-task-focus';
-import {useTaskHubConnections} from '../components/use-task-hub-connections';
-import {focusChoices as buildFocusChoices} from '../lib/focus-targets';
 import {isTaskFocus} from '../lib/focus-session.mjs';
 import {asksAfter} from '../lib/task-focus';
-import {collectTaskHub} from '../lib/task-hub';
-import type {FocusGoal,FocusRecord,FocusSource} from '../lib/focus-types';
+import {liveAppId,liveAppIds} from '../lib/retired-apps.mjs';
+import type {FocusRecord} from '../lib/focus-types';
 import type { HouseView } from "../lib/house-types";
 import type { ClothingView } from "../content/clothing-catalog";
 import { type TransportExitGuard } from "../components/transport-workspace";
@@ -160,7 +158,7 @@ import { DEFAULT_HOME_APPS, HOME_APPS_KEY, restoreHomeApps } from "../lib/home-a
 import { HomeChecklist } from "../components/home-checklist";
 import { SurveyContext } from "../components/checklist-surveys";
 // Gói nhẹ hơn, đợt 2: màn của từng ứng dụng tải riêng, dùng y như màn gốc (xem app/app-screens.tsx).
-import {ClothingWorkspace,ExploreWorkspace,FocusWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
+import {ClothingWorkspace,ExploreWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
 import type { ExploreLaunch } from "../components/home-explore";
 import { TodayView, preloadQuickView, usePrefetchQuickView } from "../components/quick-view-lazy";
 import { CommunityActivityTracker } from "../components/community-activity";
@@ -196,7 +194,6 @@ import {
   Droplets,
   FileText,
   Flame,
-  Focus,
   Gift,
   HeartPulse,
   PawPrint,
@@ -275,7 +272,6 @@ type MiniAppId = "pets"
   | "message"
   | "laundry"
   | "documents"
-  | "focus"
   | "calendar"
   | "pack"
   | "pausebuy"
@@ -469,7 +465,6 @@ const miniAppIcons = {
   message: MessageCircle,
   laundry: Shirt,
   documents: FileText,
-  focus: Timer,
   calendar: CalendarDays,
   pack: ShoppingBasket,
   pausebuy: CreditCard,
@@ -550,7 +545,7 @@ const exploreCategories: Array<{ title: string; note: string; Icon: LucideIcon; 
   { title: "Giao tiếp", note: "12 kịch bản", Icon: MessageCircle, tone: "yellow", target: "message" },
   { title: "An toàn số", note: "7 bộ quét", Icon: LockKeyhole, tone: "coral", target: "incident" },
   { title: "Di chuyển", note: "6 playbook", Icon: MapPin, tone: "mint", target: "incident" },
-  { title: "Học tập", note: "8 phương pháp", Icon: BookOpen, tone: "violet", target: "focus" },
+  { title: "Học tập", note: "8 phương pháp", Icon: BookOpen, tone: "violet", target: "tasks" },
   { title: "Soạn đồ", note: "3 checklist", Icon: ShoppingBasket, tone: "violet", target: "pack" },
   { title: "Mua sắm", note: "Bộ dừng 30 giây", Icon: CreditCard, tone: "pink", target: "pausebuy" },
   { title: "Ở ghép", note: "4 quy ước", Icon: House, tone: "mint", target: "roommate" },
@@ -586,7 +581,7 @@ const libraryItems: LibraryItem[] = [
   { id: "room-five", category: HOME_APP_NAME, eyebrow: "HOME · CHECKLIST", title: "Dọn phòng 5 phút không ngán", note: "Chia phòng thành điểm nhỏ và dừng khi hết giờ.", tags: ["ở trọ", "việc nhỏ"], target: "homecare", tone: "blue", Icon: House },
   { id: "laundry-safe", category: HOME_APP_NAME, eyebrow: "LAUNDRY · BEGINNER", title: "Giặt đồ không làm hỏng áo", note: "Phân màu, xem nhãn và chọn cách phơi cho phòng nhỏ.", tags: ["quần áo", "checklist"], target: "laundry", tone: "violet", Icon: Shirt },
   { id: "mood-short", category: "Mood", eyebrow: "MOOD · 30 GIÂY", title: "Check-in cảm xúc không sến", note: "Chọn trạng thái và nhận đúng một việc nhỏ để ổn hơn.", tags: ["riêng tư", "nhắc nhẹ"], target: "coach", tone: "pink", Icon: CloudRain },
-  { id: "overload-two", category: "Mood", eyebrow: "FOCUS · ANTI-DELAY", title: "Thoát trì hoãn bằng 2 phút", note: "Chuẩn bị bước đầu tiên, chưa cần ép mình làm trọn việc.", tags: ["quá tải", "bắt đầu"], target: "focus", tone: "coral", Icon: Timer },
+  { id: "overload-two", category: "Mood", eyebrow: "VIỆC · 2 PHÚT", title: "Thoát trì hoãn bằng 2 phút", note: "Chuẩn bị bước đầu tiên, chưa cần ép mình làm trọn việc.", tags: ["quá tải", "bắt đầu"], target: "tasks", tone: "coral", Icon: Timer },
   { id: "say-no", category: "Kỹ năng", eyebrow: "TALK · SCRIPT", title: "Mẫu câu từ chối lịch sự", note: "Nói rõ điều mình không nhận mà vẫn giữ sự tôn trọng.", tags: ["giao tiếp", "ranh giới"], target: "message", tone: "yellow", Icon: MessageCircle },
   { id: "documents-ready", category: "Kỹ năng", eyebrow: "DOCUMENT · WALLET", title: "Mang đúng giấy tờ cần thiết", note: "Checklist theo thủ tục, phỏng vấn hoặc thuê trọ.", tags: ["CCCD", "ngoại tuyến"], target: "documents", tone: "ink", Icon: FileText },
   { id: "scam-scan", category: "An toàn", eyebrow: "SAFE · SCAN", title: "Kiểm tra trước khi chuyển khoản", note: "Đọc dấu hiệu mạo danh, liên kết lạ và yêu cầu OTP.", tags: ["lừa đảo", "ngân hàng"], target: "incident", tone: "coral", Icon: ShieldAlert },
@@ -754,7 +749,7 @@ function LiveIsland({ activities, activeIndex, expanded, onToggle, onNext, onOpe
     : activity.kind === "calendar" || activity.kind === "laundry" ? "reminder"
     : activity.kind === "focus" ? "focus" : "idle";
   const caption: Record<Exclude<LiveActivityKind, "incident">, string> = {
-    day: "Một việc nhỏ", calendar: "Lời nhắc", laundry: "Giặt đồ", focus: "Focus",
+    day: "Một việc nhỏ", calendar: "Lời nhắc", laundry: "Giặt đồ", focus: "Đang làm",
     mood: "Tâm trạng", clothing: "Mặc gì", house: HOME_APP_NAME,
   };
   const incident = activity.kind === "incident";
@@ -1430,7 +1425,7 @@ function HomePage() {
   const focusIslandSession: FocusIslandSession | null =
     focusController.ready && focusSession?.mode === "focus" && focusSeconds > 0
       && (focusSession.state === "running" || focusSession.state === "paused")
-      ? { id: focusSession.id, objective: focusSession.objective, duration: focusSession.duration, seconds: focusSeconds, state: focusSession.state }
+      ? { id: focusSession.id, objective: focusSession.objective, duration: focusSession.duration, seconds: focusSeconds, state: focusSession.state, hasTask: !!focusSession.source?.taskId }
       : focusController.ready && asksAfter(focusSession, now.getTime())
         ? { id: focusSession.id, objective: focusSession.objective, duration: focusSession.duration, seconds: 0, state: "asking", clockChanged: focusSession.state === "review" }
         : null;
@@ -1441,12 +1436,13 @@ function HomePage() {
     setIslandOpen(false);
   }, [focusIslandSessionId]);
   const focusAsking = focusIslandSession?.state === "asking";
+  /** Việc đang có giờ, để đồng hồ mở đúng việc đó. */
+  const focusTaskId = focusIslandSession || focusSession?.state === "ready" ? focusSession?.source?.taskId : undefined;
   const focusAskClosedRef = useRef<string | null>(null);
   useEffect(() => { if (focusAsking) setLiveActivityIndex(0); }, [focusAsking]);
   const [focusAudioActive,setFocusAudioActive]=useState(false);
   const [deskPaperGroup,setDeskPaperGroup]=useState<{group:string;nonce:number}|null>(null);
-  const [focusLaunch,setFocusLaunch]=useState<{nonce:number;goal:FocusGoal}|null>(null);
-  useEffect(()=>{setFocusLaunch(null);setDeskPaperGroup(null);},[navigationOwner]);
+  useEffect(()=>{setDeskPaperGroup(null);},[navigationOwner]);
   const [legacyLaundrySeconds, setLaundrySeconds] = useState(35 * 60);
   const [legacyLaundryRunning, setLaundryRunning] = useState(false);
   const [legacyLaundryDurationMinutes,setLaundryDurationMinutes]=useState(35);
@@ -1637,7 +1633,7 @@ function HomePage() {
       const favorites = appStorage.getItem("ttl-os-quick-favorites");
       if (favorites) {
         const parsed = JSON.parse(favorites) as MiniAppId[];
-        savedQuickFavorites = parsed.join(",") === OLD_DEFAULT_QUICK_FAVORITES ? DEFAULT_QUICK_FAVORITES : parsed.filter((id) => Boolean(appById[id])).slice(0, 4);
+        savedQuickFavorites = parsed.join(",") === OLD_DEFAULT_QUICK_FAVORITES ? DEFAULT_QUICK_FAVORITES : (liveAppIds(parsed) as MiniAppId[]).filter((id) => Boolean(appById[id])).slice(0, 4);
       }
       const readNotifications = appStorage.getItem("ttl-os-notification-read");
       if (readNotifications) savedNotificationRead = pruneNoticeRecords(JSON.parse(readNotifications), { today: vietnamNow().day });
@@ -1687,7 +1683,7 @@ function HomePage() {
         const str = (key: string, setter: (v: string) => void, max = 3000) => { if (typeof tool[key] === "string") setter(tool[key].slice(0, max)); };
         const choice = <T extends string,>(key: string, values: T[], setter: (v: T) => void) => { if (values.includes(tool[key])) setter(tool[key]); };
         if (typeof tool.energy === "number") setEnergy(Math.min(100, Math.max(0, tool.energy)));
-        if (Array.isArray(tool.recents)) setRecents([...new Set<MiniAppId>(tool.recents.filter((id: unknown) => typeof id === 'string' && Object.hasOwn(appById, id)))]);
+        if (Array.isArray(tool.recents)) setRecents((liveAppIds(tool.recents) as MiniAppId[]).filter((id: unknown) => typeof id === 'string' && Object.hasOwn(appById, id)));
         str("moneyAvailable", setMoneyAvailable, 20); str("daysLeft", setDaysLeft, 5);
         if (Array.isArray(tool.ingredients)) setIngredients(tool.ingredients.filter((v: unknown) => typeof v === "string").slice(0, 30));
         str("laundryType", setLaundryType, 60);
@@ -1700,12 +1696,11 @@ function HomePage() {
         str("buyName", setBuyName, 200); str("buyPrice", setBuyPrice, 20);
         choice("buyNeed", ["Cần ngay", "Cần sớm", "Muốn thôi"] as BuyNeed[], setBuyNeed);
         if (typeof tool.buyWaited === "boolean") setBuyWaited(tool.buyWaited);
-        // Legacy Focus fields are offered by the device controller as paused only.
         if (typeof tool.laundrySeconds === "number") setLaundrySeconds(Math.max(0, Math.min(14400, tool.laundrySeconds)));
         if (validLaundryMinutes(tool.laundryDurationMinutes)) setLaundryDurationMinutes(tool.laundryDurationMinutes);
       } catch { /* Keep useful defaults for an invalid legacy draft. */ }
       // Mở ứng dụng: Trợ lý luôn bắt đầu ở màn bắt đầu; cuộc trò chuyện cũ nằm trong Lịch sử.
-      setCoachHistory(coachHistoryAtStart(restoreCoachHistory(appStorage.getItem(COACH_HISTORY_KEY),legacyCoachState,(appId:string)=>!!appById[appId as MiniAppId])) as CoachHistoryRecord);
+      setCoachHistory(coachHistoryAtStart(restoreCoachHistory(appStorage.getItem(COACH_HISTORY_KEY),legacyCoachState,(appId:string)=>!!appById[liveAppId(appId) as MiniAppId])) as CoachHistoryRecord);
       // Cài đặt riêng của máy này cho menu “…” của Trợ lý (không vào tài khoản).
       try{setCoachNoticePrefs(coachNoticeSettings(localStorage.getItem(COACH_NOTICE_KEY)));setCoachVoice(coachVoiceSettings(localStorage.getItem(COACH_VOICE_KEY)) as CoachVoiceSettings);setCoachNewsSeen(localStorage.getItem(COACH_NEWS_KEY)||"");}catch{/* Trình duyệt chặn bộ nhớ: dùng mặc định. */}
       // Người bấm vào link của một món thì vào thẳng món đó; màn giới thiệu để dành cho lần mở app sau.
@@ -1926,7 +1921,7 @@ function HomePage() {
   const currentPack = packLists[packMode];
   const currentHomecarePlan = homecarePlans[homecareZone];
   const currentHomecareZone = currentHomecarePlan;
-  const currentFocusTask = {title:focusController.record.session?.objective||'Chưa chọn mục tiêu'};
+  const currentFocusTask = {title:focusController.record.session?.objective||'Chọn một việc để bắt đầu'};
   const visiblePackItems = packLightOnly ? currentPack.light : currentPack.items;
   const packProgress = Math.round((visiblePackItems.filter((item) => packChecks[packMode].includes(item)).length / visiblePackItems.length) * 100);
   const spotlightResults = useMemo(() => {
@@ -1979,7 +1974,7 @@ function HomePage() {
   const runningTicketIncident=runningTicket?.incident;
   const todaySuggestion = dayPlans[dayMode][0];
   const liveActivities: LiveActivity[] = [
-    ...(focusIslandSession ? [{ id: "focus-live", kind: "focus" as const, label: focusRunning ? "FOCUS ĐANG CHẠY" : focusAsking ? "FOCUS HẾT GIỜ" : "FOCUS TẠM DỪNG", title: currentFocusTask.title, detail: `${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: formatClock(focusAsking ? 0 : focusSeconds), tone: "coral" as Tone, Icon: Timer, target: "focus" as MiniAppId }] : []),
+    ...(focusIslandSession ? [{ id: "focus-live", kind: "focus" as const, label: focusRunning ? "ĐỒNG HỒ ĐANG CHẠY" : focusAsking ? "ĐỒNG HỒ HẾT GIỜ" : "ĐỒNG HỒ TẠM DỪNG", title: currentFocusTask.title, detail: `${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: formatClock(focusAsking ? 0 : focusSeconds), tone: "coral" as Tone, Icon: Timer, target: "tasks" as MiniAppId }] : []),
     ...(houseLive ? [{id:"house-live",kind:"house" as const,label:HOME_APP_NAME.toLocaleUpperCase('vi-VN')+" · BƯỚC BẠN ĐÁNH DẤU",title:houseLive.title,detail:houseLive.detail,time:"Việc nhà",tone:"blue" as Tone,Icon:House,target:"homecare" as MiniAppId}] : []),
     ...(clothingLive ? [{id:"clothing-live",kind:"clothing" as const,label:"MẶC GÌ · BẢN ĐANG PHỐI",title:clothingLive.title,detail:clothingLive.detail,time:"Bản phối",tone:"pink" as Tone,Icon:Shirt,target:"clothing" as MiniAppId}] : []),
     ...(moodLive ? [{id:"mood-live",kind:"mood" as const,label:"TÂM TRẠNG · ĐANG DIỄN RA",title:moodLive.title,detail:moodLive.detail,time:moodLive.time,tone:"violet" as Tone,Icon:Smile,target:"mood" as MiniAppId}] : []),
@@ -2015,7 +2010,7 @@ function HomePage() {
     ...(noticePrefs.categories.reminders ? dueReminders(life.values.diary.reminders,now) : []).map((r:{id:string;title:string;time:string;occurrence:string})=>({id:`notify-personal-${r.id}-${r.occurrence}`,group:"Bây giờ" as const,title:r.title,note:"Lời nhắc bạn đã chọn · chạm để xem trong Lịch",...reminderTime(r.occurrence,r.time,noticeDay),minute:clockMinute(r.time),tone:"blue" as Tone,Icon:CalendarDays,target:"calendar" as MiniAppId,reminder: { id: r.id, occurrence: r.occurrence, time: r.time }})),
     ...(runningTicketId && runningTicketIncident ? [{ id: `notify-ticket-${runningTicketId}`, group: "Đang diễn ra" as const, title: `Đang xử lý: ${runningTicketIncident.title}`, note: `${incidentTickets[runningTicketId].completedSteps.length}/${runningTicketIncident.steps.length} bước bạn đánh dấu · ${incidentTickets[runningTicketId].checkpoint}`, time: "Bây giờ", tone: runningTicketIncident.tone, Icon: ShieldAlert, target: "incident" as MiniAppId, ticketId: runningTicketId }] : []),
     ...((flowTimer||laundryRunning) ? [{ id: `notify-laundry-${flowTimer?.id ?? noticeDay}`, group: "Đang diễn ra" as const, title: flowTimer&&laundrySeconds===0?"Kiểm tra máy trước khi lấy đồ":`Hẹn giờ giặt còn ${formatClock(laundrySeconds)}`, note: `${flowTimer?.name||laundryType} · hẹn giờ trong ứng dụng, không kết nối máy`, time: flowTimer&&laundrySeconds===0?"Chờ kiểm tra":"Đang chạy", tone: "violet" as Tone, Icon: Shirt, target: "laundry" as MiniAppId }] : []),
-    ...(focusRunning ? [{ id: `notify-focus-${focusSession?.id ?? noticeDay}`, group: "Đang diễn ra" as const, title: `Focus còn ${formatClock(focusSeconds)}`, note: `${currentFocusTask.title} · ${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: "Đang chạy", tone: "coral" as Tone, Icon: Timer, target: "focus" as MiniAppId }] : []),
+    ...(focusRunning ? [{ id: `notify-focus-${focusSession?.id ?? noticeDay}`, group: "Đang diễn ra" as const, title: `Đồng hồ còn ${formatClock(focusSeconds)}`, note: `${currentFocusTask.title} · ${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: "Đang chạy", tone: "coral" as Tone, Icon: Timer, target: "tasks" as MiniAppId, ...(focusTaskId ? { launch: { kind: "task" as const, id: focusTaskId } } : {}) }] : []),
     // Gợi ý vừa sức lấy từ Việc của bạn (việc chưa đặt hạn), không có chấm và không tính vào số chưa xem.
     ...(suggestedTask && noticePrefs.categories.tray ? [{ id: `notify-suggest-${suggestedTask.id}-${noticeDay}`, quiet: true, days: 999, group: "Nhắc nhẹ" as const, title: suggestedTask.text, note: "Gợi ý từ Việc của bạn, không cần làm ngay", time: "Gợi ý vừa sức", tone: appById.tasks.tone, Icon: appById.tasks.Icon, target: "tasks" as MiniAppId, launch: { kind: "task" as const, id: suggestedTask.id } }] : []),
     ...(trayCount > 0 && noticePrefs.categories.tray ? [{ id: `notify-capture-tray-${noticeDay}`, level: trayCount, group: "Bây giờ" as const, title: `${trayCount} việc trong Khay riêng`, note: "Chỉ những mục bạn tự đưa vào Việc mới xuất hiện ở đây.", time: "Hôm nay", tone: "blue" as Tone, Icon: FileText, target: "tasks" as MiniAppId }] : []),
@@ -2073,7 +2068,9 @@ function HomePage() {
     else return false;
     return true;
   };
-  const openMiniApp = (id: MiniAppId, walletView?: string, targetMealView?: MealView, homeZone?:string, launch?:{wardrobeBoxId?:string;wardrobeScopeId?:string;wardrobe?:WardrobeTarget;laundryWardrobe?:WardrobeTarget&{pieceId?:string};housing?:HousingTarget;quickView?:string;quickIntent?:'incident-search'|'incident-tickets'|'help'|'coach-history';profileModel?:ProfileModelId;clothingView?:ClothingView;houseTask?:HouseTaskTarget;petHub?:{petId:string;view?:string};laundryReceiptId?:string;laundryRunId?:string;laundryTool?:'plan'|'dose'|'dry'|'rescue';laundryCleaning?:{runId:string;region:string};checklist?:ChecklistLocation;buyingDishId?:string;shoppingItemId?:string;movingCostId?:string;taskId?:string;planTemplateId?:string;planLibrary?:boolean;recipeFilter?:'all'|'pantry';recipeCollection?:'morning'|'noheat';reminderId?:string;reminderDraft?:ReminderHandoffDraft;packingItemId?:string;packingTripId?:string;paymentId?:string;roomId?:string;meal?:{kind:'meal'|'pantry'|'recipe'|'portion';id:string;slot?:'sang'|'trua'|'toi'|'phu'};paper?:{kind:'paper'|'dossier'|'form'|'draft';id:string;roomId?:string};papersView?:'vault'|'dossiers'|'forms'|'learn'|'warranty'|'digital'|'expiry';movingView?:'rooms'|'plan'|'handover';houseView?:HouseView;explore?:Omit<ExploreLaunch,'nonce'>;healthView?:HealthView;transportView?:TransportView;moodView?:MoodView;writing?:Omit<WritingSeed,'id'|'owner'>;note?:{title:string;body:string;source?:string}}) => {
+  const openMiniApp = (requested: MiniAppId, walletView?: string, targetMealView?: MealView, homeZone?:string, launch?:{wardrobeBoxId?:string;wardrobeScopeId?:string;wardrobe?:WardrobeTarget;laundryWardrobe?:WardrobeTarget&{pieceId?:string};housing?:HousingTarget;quickView?:string;quickIntent?:'incident-search'|'incident-tickets'|'help'|'coach-history';profileModel?:ProfileModelId;clothingView?:ClothingView;houseTask?:HouseTaskTarget;petHub?:{petId:string;view?:string};laundryReceiptId?:string;laundryRunId?:string;laundryTool?:'plan'|'dose'|'dry'|'rescue';laundryCleaning?:{runId:string;region:string};checklist?:ChecklistLocation;buyingDishId?:string;shoppingItemId?:string;movingCostId?:string;taskId?:string;planTemplateId?:string;planLibrary?:boolean;recipeFilter?:'all'|'pantry';recipeCollection?:'morning'|'noheat';reminderId?:string;reminderDraft?:ReminderHandoffDraft;packingItemId?:string;packingTripId?:string;paymentId?:string;roomId?:string;meal?:{kind:'meal'|'pantry'|'recipe'|'portion';id:string;slot?:'sang'|'trua'|'toi'|'phu'};paper?:{kind:'paper'|'dossier'|'form'|'draft';id:string;roomId?:string};papersView?:'vault'|'dossiers'|'forms'|'learn'|'warranty'|'digital'|'expiry';movingView?:'rooms'|'plan'|'handover';houseView?:HouseView;explore?:Omit<ExploreLaunch,'nonce'>;healthView?:HealthView;transportView?:TransportView;moodView?:MoodView;writing?:Omit<WritingSeed,'id'|'owner'>;note?:{title:string;body:string;source?:string}}) => {
+    // Trang đã gỡ khỏi app thì mở trang thay thế.
+    const id = liveAppId(requested) as MiniAppId;
     const owner = account.session.account?.id || 'guest';
     const enter = () => {
       if (navigationOwnerRef.current !== owner) return;
@@ -2259,6 +2256,8 @@ function HomePage() {
     setRecents(current=>['incident' as MiniAppId,...current.filter(item=>item!=='incident')]);
   });
 
+  // Đồng hồ không có trang riêng: mở đúng việc đang có giờ chạy, không thì mở trang Việc.
+  const openFocusTask = () => openMiniApp('tasks',undefined,undefined,undefined,focusTaskId?{taskId:focusTaskId}:undefined);
   const openLiveActivity = () => {
     setIslandOpen(false);
     const ticketId = currentLiveActivity.ticketId;
@@ -2270,6 +2269,7 @@ function HomePage() {
       openMiniApp("calendar", undefined, undefined, undefined, { reminderId: pendingReminder.reminderId });
       return;
     }
+    if (currentLiveActivity.kind === "focus") { openFocusTask(); return; }
     openMiniApp(currentLiveActivity.target,undefined,undefined,undefined,currentLiveActivity.target==='laundry'&&flowTimer?{laundryRunId:flowTimer.id}:undefined);
   };
 
@@ -2282,10 +2282,9 @@ function HomePage() {
     if(result?.session?.state!=='running')stopFocusAudio();
     return result;
   };
-  const prepareFocus=(goal:FocusGoal,replace=false,legacySeconds?:number)=>focusController.send({type:'prepare',goal,replace,sessionId:createRecordId(),...(legacySeconds?{legacySeconds}:{})});
   const taskFocus=useTaskFocus({controller:focusController,items:quickCaptures,at:now.getTime(),save:items=>saveQuickTasks(items),command:focusCommand,prime:()=>primeFocusAudio(focusSound),inHub:activeApp==='tasks'&&!overlay&&!menuOpen,
     say:(message,undo)=>{if(undo)setNoticeUndo({text:message,read:notificationRead,acks:[],task:undo});setToast(message);}});
-  const toggleFocusTimer=()=>{const session=focusController.record.session;if(!focusController.ready||!session||session.mode!=='focus'||!['ready','running','paused'].includes(session.state)){openMiniApp('focus');return;}void focusCommand({type:focusRunning?'pause':'start'});};
+  const toggleFocusTimer=()=>{const session=focusController.record.session;if(!focusController.ready||!session||session.mode!=='focus'||!['ready','running','paused'].includes(session.state)){openFocusTask();return;}void focusCommand({type:focusRunning?'pause':'start'});};
   const chooseFocusSound=async(sound:FocusSound)=>{const primed=focusRunning?primeFocusAudio(sound):null;const result=await focusController.send({type:'sound',sound});if(result?.session?.state==='running')startFocusAudio(sound,primed);else if(primed)void primed.close();};
 
   const chooseCalendarDay = (offset: number) => {
@@ -2625,7 +2624,7 @@ function HomePage() {
       return;
     }
     if (action.incidentId && incidentById[action.incidentId]) {openIncidentPlaybook(incidentById[action.incidentId]);return;}
-    const appId=action.appId as MiniAppId;
+    const appId=liveAppId(action.appId||"") as MiniAppId;
     if(!appById[appId])return;
     const resolved=resolveAssistantLaunch(action,{values:life.values,tasks:quickCaptures});
     if (!("appId" in resolved)) return;
@@ -2743,11 +2742,9 @@ function HomePage() {
   },[assistantOwner,coachHistory.conversations,coachSessionRef]);
   useEffect(()=>{cancelCoachDictation();return()=>cancelCoachDictation(false);},[assistantOwner,activeApp,coachHistory.activeId,coachHistoryOpen,isLocked,cancelCoachDictation]);
   const assistantConnections=useAssistantConnections(assistantOwner,hydrated,activeApp==="coach"&&!isLocked&&!coachPrivate&&coachHistory.preferences?.community!==false&&!coachHistory.sourcesOff?.includes("explore"));
-  const focusConnections=useTaskHubConnections(navigationOwner,hydrated&&life.ready);
-  const focusChoices=useMemo(()=>hydrated&&life.ready&&focusConnections.ready&&!isLocked?buildFocusChoices(collectTaskHub({items:quickCaptures,values:life.values,extras:focusConnections.extras,tickets:incidentTickets,conflicts:life.conflicts,at:now.getTime()})):[],[hydrated,life.ready,life.values,life.conflicts,focusConnections.ready,focusConnections.extras,quickCaptures,incidentTickets,navigationOwner,isLocked]);
   const assistantMinute=Math.floor(now.getTime()/60000);
   // K2: cách Trợ lý gửi, sửa, lưu và các bảng con nằm ở app/coach-controller.tsx.
-  const {coachContext,setCoachPreferences,setCoachSourcesOff,editCoachQuestion,quoteCoachAnswer,cancelCoachEdit,coachEditingMessage,coachEditingAt,allowCoachSource,undoCoachAllow,coachLength,coachDefault,setCoachDefault,setCoachLength,likeCoachAnswer,setCoachPrivateMode,coachAttachables,startNewCoachConversation,selectCoachConversation,deleteCoachConversation,pinCoachThread,renameCoachThread,coachThreadText,clearOldCoachThreads,clearAllCoachThreads,changeCoachNotices,changeCoachVoice,coachPrevious,coachOpenConversation,coachOpenThread,copyCoachThread,coachOldCount,coachTodayInfo,coachDataInfo,coachVoiceLabel,closeCoachMore,downloadCoachHistory,closeCoachSheet,askCoachFromSheet,openCoachDataPanel,listenCoachAnswer,sendCoach,coachMoreActions}=useCoachActions(coachState,{actionProfile,activeApp,assistantConnections,assistantMinute,assistantOwner,clockReady,commitCoachHistory,focusController,focusRunning,focusSeconds,focusSound,hydrated,incidentTickets,isLocked,laundryRunning,laundrySeconds,life,music,navigationOwnerRef,now,quickCaptures,roommateAgreements,savedIds,setAssistantMusicLaunch,setToast});
+  const {coachContext,setCoachPreferences,setCoachSourcesOff,editCoachQuestion,quoteCoachAnswer,cancelCoachEdit,coachEditingMessage,coachEditingAt,allowCoachSource,undoCoachAllow,coachLength,coachDefault,setCoachDefault,setCoachLength,likeCoachAnswer,setCoachPrivateMode,coachAttachables,startNewCoachConversation,selectCoachConversation,deleteCoachConversation,pinCoachThread,renameCoachThread,coachThreadText,clearOldCoachThreads,clearAllCoachThreads,changeCoachNotices,changeCoachVoice,coachPrevious,coachOpenConversation,coachOpenThread,copyCoachThread,coachOldCount,coachTodayInfo,coachDataInfo,coachVoiceLabel,closeCoachMore,downloadCoachHistory,closeCoachSheet,askCoachFromSheet,openCoachDataPanel,listenCoachAnswer,sendCoach,coachMoreActions}=useCoachActions(coachState,{actionProfile,activeApp,assistantConnections,assistantMinute,assistantOwner,clockReady,commitCoachHistory,hydrated,incidentTickets,isLocked,laundryRunning,laundrySeconds,life,music,navigationOwnerRef,now,quickCaptures,roommateAgreements,savedIds,setAssistantMusicLaunch,setToast});
 
   const copyMessage = async () => {
     try {
@@ -2856,7 +2853,7 @@ function HomePage() {
     openQuickView(target.app,target.view);
   };
   const openQuickView=(app:string,view?:string,writingSource='Tác vụ nhanh · Soạn lời')=>{
-    const id=app as MiniAppId;if(!appById[id])return;
+    const id=liveAppId(app) as MiniAppId;if(!appById[id])return;
     if(id==='money')openMiniApp(id,view);
     else if(id==='meal')openMiniApp(id,undefined,view as MealView);
     else if(id==='clothing')openMiniApp(id,undefined,undefined,undefined,{clothingView:view as ClothingView});
@@ -2886,7 +2883,7 @@ function HomePage() {
     if(source.kind==='task'&&source.refId)openMiniApp('tasks',undefined,undefined,undefined,{taskId:source.refId});
     else if(source.kind==='checklist'&&source.refId)openChecklist(source.refId,source.runId||undefined);
     else if(source.kind==='guide'&&source.refId){setGuideSelection(source.refId);openMiniApp('explore');}
-    else if(source.kind==='tool'&&source.refId&&appById[source.refId as MiniAppId])openMiniApp(source.refId as MiniAppId);
+    else if(source.kind==='tool'&&source.refId&&appById[liveAppId(source.refId) as MiniAppId])openMiniApp(source.refId as MiniAppId);
   };
   const continueCollectionRecord = (record:CollectionNativeRecord) => {
     setCollectionRecord(null);
@@ -2924,7 +2921,7 @@ function HomePage() {
     if(type==='paper-guide'){openMiniApp('documents',undefined,undefined,undefined,{papersView:'learn'});return;}
     if(type==='mood-guide'){openMiniApp('mood',undefined,undefined,undefined,{moodView:record.view as MoodView});return;}
     if(type==='paper-form'||type==='paper-draft'){openMiniApp('documents',undefined,undefined,undefined,{paper:{kind:type==='paper-form'?'form':'draft',id}});return;}
-    if(appById[record.app as MiniAppId])openMiniApp(record.app as MiniAppId);
+    if(appById[liveAppId(record.app) as MiniAppId])openMiniApp(record.app as MiniAppId);
   };
   const openHomeCard = (action:HomeCardAction) => {
     if(navigationOwnerRef.current!==navigationOwner)return;
@@ -3161,8 +3158,6 @@ function HomePage() {
       </div>
     }/>;
 
-    if (id === "focus") return <FocusWorkspace key={'focus:'+navigationOwner} controller={focusController} choices={focusChoices} launch={focusLaunch} onLaunchHandled={()=>setFocusLaunch(null)} onPrepare={prepareFocus} onCommand={focusCommand} onSound={chooseFocusSound} audioActive={focusAudioActive} onResumeAudio={()=>{if(focusRunning)startFocusAudio(focusSound,primeFocusAudio(focusSound));}} onSource={(source:FocusSource)=>{if(source.taskId)openMiniApp('tasks',undefined,undefined,undefined,{taskId:source.taskId});else openTaskHubLink(source.link);}}/>;
-
     if (id === "homecare") return <HouseWorkspace onBackChange={registerHouseBack} onWardrobeChecklist={openChecklist} wardrobeLocationId={wardrobeScope?.owner===navigationOwner&&wardrobeScope.app==='homecare'?wardrobeScope.id:undefined} onReturnWardrobe={()=>{if(wardrobeScope?.owner===navigationOwner)openMiniApp('clothing',undefined,undefined,undefined,{clothingView:'capsule',wardrobe:{kind:'location',id:wardrobeScope.id}});}} key={`house:${navigationOwner}`} initialTask={houseTaskLaunch} onTaskHandled={()=>setHouseTaskLaunch(null)} view={houseView} onViewChange={setHouseView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerHouseExitGuard} onLiveChange={updateHouseLive} onTask={(title,source)=>proposeTasks([title],source)} onOpenCleaningLaundry={context=>openMiniApp('laundry',undefined,undefined,undefined,{laundryCleaning:context})} onOpenShopping={id=>openMiniApp('shopping',undefined,undefined,undefined,{shoppingItemId:id})} onReminder={draft=>openMiniApp('calendar',undefined,undefined,undefined,{reminderDraft:draft})} legacy={<HomecareWorkspace notify={setToast} onTask={(title,source)=>proposeTasks([title],source)} seed={homeSeed} legacyChecks={homecareChecks}/>}/>;
 
     if (id === "pack") return <PackingWorkspace key={`pack:${account.session.account?.id||'guest'}`} initialItem={packingLaunch} onLaunchHandled={()=>setPackingLaunch(null)} initialTrip={packingTripLaunch} onTripHandled={()=>setPackingTripLaunch(null)} notify={setToast} onTask={(title,source)=>proposeTasks([title],source)}/>;
@@ -3196,7 +3191,7 @@ function HomePage() {
   const renderUtilityMenu = () => <section className="mini-app-screen app-utility-menu" aria-label={utilityFromProfile?PERSONAL_TITLES[personalView]:"Cài đặt và hoạt động"}>
     <MiniAppHeader homeExit={false} app={{ ...appById.profile, title: PERSONAL_TITLES[personalView], subtitle: utilityFromProfile?"Trang cá nhân":personalView === "menu" ? "Tôi Tự Lập" : PERSONAL_TITLES[personalBack] }} closeLabel={utilityFromProfile?"Về trang cá nhân":personalView === "menu" ? "Quay lại màn hình trước" : `Về ${PERSONAL_TITLES[personalBack]}`} onClose={closePersonalView} onMore={() => {}} trailing={<button className="round-icon-button" aria-label={utilityFromProfile?(personalView==="saved"?"Đóng mục đã lưu":"Đóng khảo sát"):"Đóng cài đặt"} onClick={() => setMenuOpen(false)}><X size={20} /></button>} />
     <div className="mini-app-scroll"><PersonalMenu renderAppIcon={id=>{const app=appById[id as MiniAppId];return id==='checklist'?<AppGlyph app={{id,tone:'mint',Icon:ListChecks}} size="small"/>:app?<AppGlyph app={app} size="small"/>:null;}} view={personalView} onView={openPersonalView} entries={[...personalEntries,...listedExploreGuides.map(g=>({id:`life:${g.id}`,title:g.title,note:g.done,kind:"Hướng dẫn" as const,Icon:BookOpen,tone:"blue"}))]} guides={[...incidents,...listedExploreGuides.map(g=>({id:g.id,title:g.title,category:g.category,first:g.summary.join(" "),avoid:g.caution,steps:g.steps,light:g.light,done:g.done}))]} savedIds={[...savedIds,...life.values.guides.saved.map(id=>`life:${id}`)]} onToggleSaved={id=>{if(id.startsWith("life:")){if(!life.ready||life.conflicts.guides)return false;const key=id.slice(5),reading=life.values.guides;return life.set("guides",{...reading,saved:reading.saved.includes(key)?reading.saved.filter(v=>v!==key):[...reading.saved,key],updatedAt:Date.now()});}return toggleSaved(id);}} savedReady={savedReady} savedError={savedError} onOpenCollections={id=>openCollection(id||null)} onOpenSavedSource={openCollectionSource} onOpenSavedExplore={postId=>openMiniApp("explore",undefined,undefined,undefined,{explore:{filter:"saved",...(postId?{postId}:{})}})}
-      onOpenEntry={(id) => { const [kind, value] = id.split(":"); if(kind==="life"){setGuideSelection(value);openMiniApp("explore");}else if (kind === "app" && appById[value as MiniAppId]) openMiniApp(value as MiniAppId); else { const guide = incidents.find(item => item.id === value); if (guide) openIncidentPlaybook(guide); } }}
+      onOpenEntry={(id) => { const [kind, value] = id.split(":"); if(kind==="life"){setGuideSelection(value);openMiniApp("explore");}else if (kind === "app" && appById[liveAppId(value) as MiniAppId]) openMiniApp(value as MiniAppId); else { const guide = incidents.find(item => item.id === value); if (guide) openIncidentPlaybook(guide); } }}
       appearance={appearanceMode} onAppearance={chooseAppearance} onEditProfile={() => setProfileEditorOpen(true)} onOnboarding={startOnboarding} onNotifications={() => openNotifications()} onNotificationSettings={() => openNotifications(true)}
       onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
       onAppLibrary={() => { setMenuOpen(false); setOverlay("library"); }} onIncident={() => openMiniApp("incident")}
@@ -3217,7 +3212,6 @@ function HomePage() {
       runtimeStats={{
         incident:{value:String(Object.values(incidentTickets).filter(ticket=>!ticket.safe).length),label:"phiếu sự cố đang mở",detail:"Các bước bạn đã đánh dấu",active:Object.values(incidentTickets).some(ticket=>!ticket.safe)},
         coach:{value:String(coachHistory.conversations.filter(conversation=>conversation.messages.some(message=>message.role==='user')).length),label:"cuộc trò chuyện đã lưu",detail:"Trợ lý cho việc tiếp theo"},
-        focus:{value:focusRunning?formatClock(focusSeconds):"—",label:focusRunning?"nhịp tập trung đang chạy":"chưa chạy hẹn giờ",detail:focusRunning?currentFocusTask.title:"Mở khi muốn tập trung",active:focusRunning},
         laundry:{value:flowTimer||laundryRunning?formatClock(laundrySeconds):"—",label:flowTimer&&laundrySeconds===0?"chờ kiểm tra máy và lấy đồ":laundryRunning?"hẹn giờ giặt đang chạy":"chưa chạy hẹn giờ",detail:flowTimer?.name||(laundryRunning?laundryType:"Hướng dẫn giặt và chăm đồ"),active:!!flowTimer||laundryRunning},
         pausebuy:{value:buyName.trim()?"1":"0",label:"lựa chọn mua đang cân nhắc",detail:buyName.trim()||"Dừng lại trước khi chốt",active:!!buyName.trim()},
         roommate:{value:String(roommateAgreements.length),label:"quy ước đã chọn",detail:"Các thoả thuận cho không gian chung"},
@@ -3235,8 +3229,8 @@ function HomePage() {
       onQuickAction={(app,key)=>runAppQuickAction(app as MiniAppId,key)}/>;
     if (overlay === "control") return (
       <ControlCenter appearance={appearanceMode} onAppearance={chooseAppearance} dayMode={dayMode} energy={energy} onDayMode={chooseDayMode}
-        focusTime={formatClock(focusSeconds)} focusRunning={focusRunning} focusTask={currentFocusTask.title} focusSound={focusSound} focusState={focusController.conflict?"Có bản mới ở tab khác":focusController.record.session?.state} focusAudioActive={focusAudioActive}
-        onFocusSound={chooseFocusSound} onToggleFocus={toggleFocusTimer} onOpenFocus={() => openMiniApp("focus")}
+        focusTime={formatClock(focusSeconds)} focusRunning={focusRunning} focusTask={currentFocusTask.title} focusSound={focusSound} focusState={focusSession?.mode === "focus" ? focusSession.state : undefined} focusAudioActive={focusAudioActive}
+        onFocusSound={chooseFocusSound} onToggleFocus={toggleFocusTimer} onOpenFocus={openFocusTask}
         nextTask={nextPendingTask?.title ?? "Mọi việc đã xong"} nextReminder={pendingReminder?.title ?? "Không có mốc sắp tới"}
         onShortcut={(shortcut) => {
           if (shortcut === "capture") { setOverlay(null); openIdea("Trung tâm điều khiển"); }
@@ -3405,7 +3399,7 @@ function HomePage() {
           note={islandItem.reminder ? "Lời nhắc trong Lịch" : islandItem.note}
           onLater={() => setIslandClosed((current) => [...current, islandItem.id])}
           onOpen={() => { setIslandClosed((current) => [...current, islandItem.id]); openNotification(islandItem); }} />}
-{isLocked ? renderLockScreen() : screenLock.flow ? <PinSetupView controller={screenLock} onCancel={() => { screenLock.cancelFlow(); if (!pinFromSettings.current) setOverlay("control"); pinFromSettings.current = false; }} /> : menuOpen ? renderUtilityMenu() : activeApp ? <section ref={miniAppScreenRef} data-recent-app={activeApp} data-coach-private={activeApp==="coach"&&coachPrivate?"true":undefined} className={`mini-app-screen app-${activeApp}`}><MiniAppHeader app={activeApp === "homecare" && houseCanGoBack ? {...appById.homecare,title:"Bàn làm việc",subtitle:"Decor · Nhà ở"} : activeApp === "profile" ? { ...appById.profile, subtitle: "Trang cá nhân" } : appById[activeApp]} onClose={goHome} homeExit={showAppBack || unifiedAppHeader} centered={unifiedAppHeader || undefined} closeLabel="Thoát về Màn hình chính" leading={showAppBack ? <button type="button" className="round-icon-button app-header-back" aria-label={appBackLabel} title={appBackLabel} disabled={activeApp === "profile" && profileBackDisabled} onClick={handleAppBack}><ChevronLeft size={23} aria-hidden="true" /></button> : undefined} onMore={() => {if(activeApp==="coach"){cancelCoachDictation();coachInputRef.current?.blur();setCoachMoreOpen(open=>!open);}else setQuickActionApp(activeApp);}} moreLabel={activeApp==="coach"?"Tuỳ chọn Trợ lý":undefined} moreExpanded={activeApp==="coach"&&coachMoreOpen} toolAction={HEADER_TOOL_APPS[activeApp] ? <button type="button" className="round-icon-button app-header-search" aria-label={HEADER_TOOL_APPS[activeApp].search} title="Tìm kiếm" onClick={() => requestAppTool(activeApp, "search")}><Search size={21} aria-hidden="true" /></button> : undefined} trailing={activeApp === "profile" ? <button className="round-icon-button" aria-label="Cài đặt và hoạt động" onClick={() => openUtilityMenu()}><Settings size={21} /></button> : activeApp === "incident" ? <button className="round-icon-button danger-button" aria-label="Danh bạ trợ giúp" onClick={() => setHelpOpen(true)}><ShieldAlert size={20} /></button> : undefined} />{activeApp==="coach"&&<div className="coach-toolbar-host" ref={setCoachToolbarHost} data-hidden={coachBarHidden&&coachMessages.length>0||undefined} inert={coachBarHidden&&coachMessages.length>0}/>}{activeApp==="coach"&&coachMoreOpen&&<CoachUi.CoachMoreMenu thread={coachOpenThread} previous={coachPrevious} privateMode={coachPrivate} newsUnseen={coachNewsUnseen(coachNewsSeen)} noticeCount={coachNoticeCount(coachNoticePrefs)} voiceLabel={coachVoiceLabel} historyCount={coachHistory.conversations.length} oldCount={coachOldCount} now={coachContext.at} onClose={closeCoachMore} {...coachMoreActions}/>}{activeApp==="coach"&&coachTourOn&&<CoachUi.CoachTour selector=".mini-app-screen.app-coach" onClose={()=>setCoachTourOn(false)}/>}{activeApp==="coach"&&coachSheet==="tips"&&<CoachUi.CoachTipsSheet onClose={closeCoachSheet} onPick={text=>{setCoachSheet(null);setCoachInput(text);coachInputRef.current?.focus();}}/>}{activeApp==="coach"&&coachSheet==="notices"&&<CoachUi.CoachNoticesSheet settings={coachNoticePrefs} onChange={changeCoachNotices} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="voice"&&<CoachUi.CoachVoiceSheet settings={coachVoice} onChange={changeCoachVoice} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="news"&&<CoachUi.CoachNewsSheet onClose={closeCoachSheet} onTry={askCoachFromSheet}/>}{activeApp==="coach"&&coachSheet==="today"&&<CoachUi.CoachTodaySheet summary={coachTodayInfo} dayLabel={new Intl.DateTimeFormat("vi-VN",{weekday:"long",day:"numeric",month:"long",timeZone:APP_TIME_ZONE}).format(coachContext.at).replace(/^./,letter=>letter.toLocaleUpperCase("vi-VN"))} privateMode={coachPrivate} onAsk={askCoachFromSheet} onOpenData={openCoachDataPanel} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="data"&&<CoachUi.CoachDataUseSheet watching={coachDataInfo.watching} ready={coachDataInfo.ready} off={coachDataInfo.off} accountSaved={!!account.session.account} onOpenData={openCoachDataPanel} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="rename"&&coachOpenConversation&&<CoachUi.CoachRenameSheet key={coachOpenConversation.id} title={coachThreadTitle(coachOpenConversation)} named={!!coachOpenConversation.name} onSave={name=>{const ok=renameCoachThread(coachOpenConversation.id,name);setCoachSheet(null);setToast(ok?"Đã đổi tên cuộc này":"Chưa đổi được tên. Bạn thử lại nhé.");}} onClose={closeCoachSheet}/>}{coachSheet==="delete"&&coachOpenConversation&&<CoachUi.CoachDeleteSheet title={coachThreadTitle(coachOpenConversation)} onCopy={()=>copyCoachThread(coachOpenConversation,true)} onConfirm={()=>{const ok=deleteCoachConversation(coachOpenConversation.id);setCoachSheet(null);setToast(ok?"Đã xóa cuộc trò chuyện":"Chưa xóa được. Bạn thử lại nhé.");}} onClose={closeCoachSheet}/>}{coachSheet==="cleanup"&&<CoachUi.CoachCleanupSheet count={coachOldCount} onDownload={downloadCoachHistory} onConfirm={()=>{const removed=clearOldCoachThreads();setCoachSheet(null);setToast(removed?"Đã dọn "+removed+" cuộc cũ":"Chưa có cuộc nào cũ hơn 30 ngày");}} onClose={closeCoachSheet}/>}<div className="mini-app-scroll" ref={node=>{miniAppScrollRef.current=node;coachScrollRef.current=activeApp==="coach"?node:null;}} onScroll={event=>{if(activeApp!=="coach")return;const el=event.currentTarget;rememberCoachView(assistantOwner,coachHistory.activeId,{scrollTop:el.scrollTop});const bar=coachBarStep(coachBarRef.current,{top:el.scrollTop,max:el.scrollHeight-el.clientHeight,now:event.timeStamp,active:coachMessages.length>0});coachBarRef.current=bar;if(bar.hidden!==coachBarHidden)setCoachBarHidden(bar.hidden);}}>{renderMiniApp(activeApp)}{actionProfile.historyEnabled&&((activeApp==="mood"&&moodView==="home")||(activeApp==="homecare"&&houseView==="home"&&!houseCanGoBack)||(activeApp==="money"&&financeView==="home")||activeApp==="focus")&&<SurveyContext key={`survey:${account.session.account?.id||"guest"}:${activeApp}`} tool={activeApp}/>}<div className="mini-app-spacer" /></div>{activeApp==="coach"&&(()=>{const composer=<CoachUi.CoachComposer value={coachInput} onChange={setCoachInput} onSend={sendCoach} onVoice={toggleVoiceInput} listening={isListening} ready={coachContext.ready} inputRef={coachInputRef} contextHostRef={setCoachContextHost} suggestHostRef={setCoachSuggestHost} floatHostRef={setCoachFloatHost} banner={coachEditingMessage||coachQuote?<>{coachQuote&&<div className="cg-quote-chip" role="status"><Quote size={16} aria-hidden="true"/><span>{coachQuote.text}</span><button type="button" aria-label="Bỏ đoạn trích" onClick={()=>{setCoachQuote(null);coachInputRef.current?.focus();}}><X size={15} aria-hidden="true"/></button></div>}{coachEditingMessage&&<div className="cg-edit-banner" role="status"><Pencil size={16} aria-hidden="true"/><span>Đang sửa câu hỏi{coachEditingAt?" lúc "+new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"}).format(coachEditingAt):""}</span><button type="button" onClick={cancelCoachEdit}>Hủy</button></div>}</>:undefined} variant={coachStartHost?"start":"chat"} placeholder={coachQuick?coachQuickTool(coachQuick)!.placeholder:coachAttached.length?"Hỏi về mục đính kèm…":coachStartHost?"Nhắn cho Cò Vàng…":coachPrivate?"Nhắn riêng tư…":"Nhắn tiếp…"} hasAttachments={!coachQuick&&!coachPrivate&&coachAttached.length>0} attachments={coachQuick?<CoachUi.CoachQuickChip id={coachQuick} onRemove={()=>setCoachQuick(null)}/>:!coachPrivate&&coachAttached.length>0?<div className="cg-composer-attached" role="group" aria-label="Mục đính kèm cho câu hỏi">{coachAttached.map(item=><CoachUi.CoachAttachmentCard key={item.appId+':'+item.recordId} item={item} onRemove={()=>setCoachAttached(current=>current.filter(row=>row.appId!==item.appId||row.recordId!==item.recordId))}/>)}</div>:undefined}/>;return coachStartHost?createPortal(composer,coachStartHost):composer;})()}</section> : renderHome()}
+{isLocked ? renderLockScreen() : screenLock.flow ? <PinSetupView controller={screenLock} onCancel={() => { screenLock.cancelFlow(); if (!pinFromSettings.current) setOverlay("control"); pinFromSettings.current = false; }} /> : menuOpen ? renderUtilityMenu() : activeApp ? <section ref={miniAppScreenRef} data-recent-app={activeApp} data-coach-private={activeApp==="coach"&&coachPrivate?"true":undefined} className={`mini-app-screen app-${activeApp}`}><MiniAppHeader app={activeApp === "homecare" && houseCanGoBack ? {...appById.homecare,title:"Bàn làm việc",subtitle:"Decor · Nhà ở"} : activeApp === "profile" ? { ...appById.profile, subtitle: "Trang cá nhân" } : appById[activeApp]} onClose={goHome} homeExit={showAppBack || unifiedAppHeader} centered={unifiedAppHeader || undefined} closeLabel="Thoát về Màn hình chính" leading={showAppBack ? <button type="button" className="round-icon-button app-header-back" aria-label={appBackLabel} title={appBackLabel} disabled={activeApp === "profile" && profileBackDisabled} onClick={handleAppBack}><ChevronLeft size={23} aria-hidden="true" /></button> : undefined} onMore={() => {if(activeApp==="coach"){cancelCoachDictation();coachInputRef.current?.blur();setCoachMoreOpen(open=>!open);}else setQuickActionApp(activeApp);}} moreLabel={activeApp==="coach"?"Tuỳ chọn Trợ lý":undefined} moreExpanded={activeApp==="coach"&&coachMoreOpen} toolAction={HEADER_TOOL_APPS[activeApp] ? <button type="button" className="round-icon-button app-header-search" aria-label={HEADER_TOOL_APPS[activeApp].search} title="Tìm kiếm" onClick={() => requestAppTool(activeApp, "search")}><Search size={21} aria-hidden="true" /></button> : undefined} trailing={activeApp === "profile" ? <button className="round-icon-button" aria-label="Cài đặt và hoạt động" onClick={() => openUtilityMenu()}><Settings size={21} /></button> : activeApp === "incident" ? <button className="round-icon-button danger-button" aria-label="Danh bạ trợ giúp" onClick={() => setHelpOpen(true)}><ShieldAlert size={20} /></button> : undefined} />{activeApp==="coach"&&<div className="coach-toolbar-host" ref={setCoachToolbarHost} data-hidden={coachBarHidden&&coachMessages.length>0||undefined} inert={coachBarHidden&&coachMessages.length>0}/>}{activeApp==="coach"&&coachMoreOpen&&<CoachUi.CoachMoreMenu thread={coachOpenThread} previous={coachPrevious} privateMode={coachPrivate} newsUnseen={coachNewsUnseen(coachNewsSeen)} noticeCount={coachNoticeCount(coachNoticePrefs)} voiceLabel={coachVoiceLabel} historyCount={coachHistory.conversations.length} oldCount={coachOldCount} now={coachContext.at} onClose={closeCoachMore} {...coachMoreActions}/>}{activeApp==="coach"&&coachTourOn&&<CoachUi.CoachTour selector=".mini-app-screen.app-coach" onClose={()=>setCoachTourOn(false)}/>}{activeApp==="coach"&&coachSheet==="tips"&&<CoachUi.CoachTipsSheet onClose={closeCoachSheet} onPick={text=>{setCoachSheet(null);setCoachInput(text);coachInputRef.current?.focus();}}/>}{activeApp==="coach"&&coachSheet==="notices"&&<CoachUi.CoachNoticesSheet settings={coachNoticePrefs} onChange={changeCoachNotices} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="voice"&&<CoachUi.CoachVoiceSheet settings={coachVoice} onChange={changeCoachVoice} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="news"&&<CoachUi.CoachNewsSheet onClose={closeCoachSheet} onTry={askCoachFromSheet}/>}{activeApp==="coach"&&coachSheet==="today"&&<CoachUi.CoachTodaySheet summary={coachTodayInfo} dayLabel={new Intl.DateTimeFormat("vi-VN",{weekday:"long",day:"numeric",month:"long",timeZone:APP_TIME_ZONE}).format(coachContext.at).replace(/^./,letter=>letter.toLocaleUpperCase("vi-VN"))} privateMode={coachPrivate} onAsk={askCoachFromSheet} onOpenData={openCoachDataPanel} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="data"&&<CoachUi.CoachDataUseSheet watching={coachDataInfo.watching} ready={coachDataInfo.ready} off={coachDataInfo.off} accountSaved={!!account.session.account} onOpenData={openCoachDataPanel} onClose={closeCoachSheet}/>}{activeApp==="coach"&&coachSheet==="rename"&&coachOpenConversation&&<CoachUi.CoachRenameSheet key={coachOpenConversation.id} title={coachThreadTitle(coachOpenConversation)} named={!!coachOpenConversation.name} onSave={name=>{const ok=renameCoachThread(coachOpenConversation.id,name);setCoachSheet(null);setToast(ok?"Đã đổi tên cuộc này":"Chưa đổi được tên. Bạn thử lại nhé.");}} onClose={closeCoachSheet}/>}{coachSheet==="delete"&&coachOpenConversation&&<CoachUi.CoachDeleteSheet title={coachThreadTitle(coachOpenConversation)} onCopy={()=>copyCoachThread(coachOpenConversation,true)} onConfirm={()=>{const ok=deleteCoachConversation(coachOpenConversation.id);setCoachSheet(null);setToast(ok?"Đã xóa cuộc trò chuyện":"Chưa xóa được. Bạn thử lại nhé.");}} onClose={closeCoachSheet}/>}{coachSheet==="cleanup"&&<CoachUi.CoachCleanupSheet count={coachOldCount} onDownload={downloadCoachHistory} onConfirm={()=>{const removed=clearOldCoachThreads();setCoachSheet(null);setToast(removed?"Đã dọn "+removed+" cuộc cũ":"Chưa có cuộc nào cũ hơn 30 ngày");}} onClose={closeCoachSheet}/>}<div className="mini-app-scroll" ref={node=>{miniAppScrollRef.current=node;coachScrollRef.current=activeApp==="coach"?node:null;}} onScroll={event=>{if(activeApp!=="coach")return;const el=event.currentTarget;rememberCoachView(assistantOwner,coachHistory.activeId,{scrollTop:el.scrollTop});const bar=coachBarStep(coachBarRef.current,{top:el.scrollTop,max:el.scrollHeight-el.clientHeight,now:event.timeStamp,active:coachMessages.length>0});coachBarRef.current=bar;if(bar.hidden!==coachBarHidden)setCoachBarHidden(bar.hidden);}}>{renderMiniApp(activeApp)}{actionProfile.historyEnabled&&((activeApp==="mood"&&moodView==="home")||(activeApp==="homecare"&&houseView==="home"&&!houseCanGoBack)||(activeApp==="money"&&financeView==="home"))&&<SurveyContext key={`survey:${account.session.account?.id||"guest"}:${activeApp}`} tool={activeApp}/>}<div className="mini-app-spacer" /></div>{activeApp==="coach"&&(()=>{const composer=<CoachUi.CoachComposer value={coachInput} onChange={setCoachInput} onSend={sendCoach} onVoice={toggleVoiceInput} listening={isListening} ready={coachContext.ready} inputRef={coachInputRef} contextHostRef={setCoachContextHost} suggestHostRef={setCoachSuggestHost} floatHostRef={setCoachFloatHost} banner={coachEditingMessage||coachQuote?<>{coachQuote&&<div className="cg-quote-chip" role="status"><Quote size={16} aria-hidden="true"/><span>{coachQuote.text}</span><button type="button" aria-label="Bỏ đoạn trích" onClick={()=>{setCoachQuote(null);coachInputRef.current?.focus();}}><X size={15} aria-hidden="true"/></button></div>}{coachEditingMessage&&<div className="cg-edit-banner" role="status"><Pencil size={16} aria-hidden="true"/><span>Đang sửa câu hỏi{coachEditingAt?" lúc "+new Intl.DateTimeFormat("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"}).format(coachEditingAt):""}</span><button type="button" onClick={cancelCoachEdit}>Hủy</button></div>}</>:undefined} variant={coachStartHost?"start":"chat"} placeholder={coachQuick?coachQuickTool(coachQuick)!.placeholder:coachAttached.length?"Hỏi về mục đính kèm…":coachStartHost?"Nhắn cho Cò Vàng…":coachPrivate?"Nhắn riêng tư…":"Nhắn tiếp…"} hasAttachments={!coachQuick&&!coachPrivate&&coachAttached.length>0} attachments={coachQuick?<CoachUi.CoachQuickChip id={coachQuick} onRemove={()=>setCoachQuick(null)}/>:!coachPrivate&&coachAttached.length>0?<div className="cg-composer-attached" role="group" aria-label="Mục đính kèm cho câu hỏi">{coachAttached.map(item=><CoachUi.CoachAttachmentCard key={item.appId+':'+item.recordId} item={item} onRemove={()=>setCoachAttached(current=>current.filter(row=>row.appId!==item.appId||row.recordId!==item.recordId))}/>)}</div>:undefined}/>;return coachStartHost?createPortal(composer,coachStartHost):composer;})()}</section> : renderHome()}
         {!isLocked && !screenLock.flow && activeApp==="coach" && coachHistoryOpen && <CoachUi.CoachHistoryPanel items={coachHistoryItems} activeId={coachHistory.activeId} at={Math.max(coachContext.at,...coachHistory.conversations.map(item=>item.updatedAt))} onClose={()=>setCoachHistoryOpen(false)} onNew={startNewCoachConversation} onSelect={selectCoachConversation} onDelete={deleteCoachConversation} onPin={pinCoachThread} onRename={renameCoachThread} textOf={coachThreadText} oldCount={oldCoachConversations(coachHistory,coachContext.at).length} onClearOld={clearOldCoachThreads} onClearAll={clearAllCoachThreads}/>}
         {!isLocked && !screenLock.flow && !menuOpen && !activeApp && !overlay && <><nav className="os-dock" aria-label="Dock Tôi Tự Lập">{(["today", "tasks", "coach", "explore", "profile"] as MiniAppId[]).map((id) => <button key={id} onClick={() => openMiniApp(id)} aria-label={`Mở ${appById[id].shortTitle}`}><AppGlyph app={appById[id]} size="small" /><span>{appById[id].shortTitle}</span></button>)}</nav></>}
         {!isLocked && !screenLock.flow && overlay && renderOverlay()}

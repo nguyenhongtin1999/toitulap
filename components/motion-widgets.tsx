@@ -1,9 +1,9 @@
 'use client';
 // Widget theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations, MIT, © 2026 Feiyu (Alan) Chang):
-// Water Glass Tracker, Daily Steps Ring (dùng cho thói quen), Breathing Flower Guide, Focus Timer Dial.
+// Water Glass Tracker, Daily Steps Ring (dùng cho thói quen), Breathing Flower Guide.
 // Làm lại cho web bằng React + canvas/CSS, giữ thông số chuyển động của bản gốc; dữ liệu vẫn do màn hình gọi truyền vào.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check, CircleCheck, Droplet, Flag, Leaf, Plus, Repeat, Timer } from 'lucide-react';
+import { Check, CircleCheck, Droplet, Flag, Leaf, Plus, Repeat } from 'lucide-react';
 
 // ---------------------------------------------------------------- công cụ chung
 export const SIGNATURE = { accent: '#FF8A1F', accentHot: '#FF5A1F', accentSoft: '#FFB45C', lime: '#C8F560', ink: '#0B0B0D', mint: '#4FE3B0' };
@@ -259,55 +259,5 @@ export function BreathFlowerWidget({ startedAt, seconds, inhale = 5, exhale = 5,
     <div className="mw-breath-cue"><span key={String(inhaling)} className="mw-cue">{inhaling ? 'Hít vào' : 'Thở ra'}</span><strong key={phaseLeft} className="mw-number mw-roll-down">{phaseLeft}</strong></div>
     <div className="mw-breath-dots" aria-hidden="true">{Array.from({ length: total }, (_, i) => <span key={i} data-on={i < breath || undefined} data-now={i === breath || undefined}>{i === breath && <i style={{ width: 6 + 12 * (u / cycle) }} />}</span>)}</div>
     <button type="button" className="mw-pill mw-pill-ghost" onClick={onStop}>Dừng</button>
-  </div>;
-}
-
-// ---------------------------------------------------------------- Focus Timer Dial
-const DIAL = 220;
-export function FocusDialWidget({ seconds, duration, running, label, minutesLabel, ariaLabel }: { seconds: number; duration: number; running: boolean; label: string; minutesLabel: string; ariaLabel: string }) {
-  const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const calm = reducedMotion();
-  const t = useFrame(running && !calm, box) || 0;
-  const ink = useInk(box);
-  const target = duration ? Math.min(Math.max(seconds / duration, 0), 1) : 0;
-  const fraction = useSpring(target, running ? 0.2 : 0.7, running ? 0.8 : 0.7);
-  const zero = duration > 0 && seconds <= 0;
-  const [pop, setPop] = useState(false);
-  const wasZero = useRef(zero);
-  useEffect(() => { if (zero && !wasZero.current && !calm) { setPop(true); const id = window.setTimeout(() => setPop(false), 700); wasZero.current = zero; return () => window.clearTimeout(id); } wasZero.current = zero; }, [zero, calm]);
-  useEffect(() => {
-    const el = canvas.current, g = el?.getContext('2d');
-    if (!el || !g) return;
-    const dpr = Math.max(2, window.devicePixelRatio || 1);
-    if (el.width !== DIAL * dpr) { el.width = DIAL * dpr; el.height = DIAL * dpr; }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, DIAL, DIAL);
-    const c = DIAL / 2, R = 78, start = -Math.PI / 2;
-    // 60 vạch; vạch trong phần còn lại sáng cam, một vệt trắng quét qua mỗi 1,5 s khi đang chạy.
-    const sweep = running && !calm ? (t % 1.5) / 1.5 : -1;
-    for (let i = 0; i < 60; i++) {
-      const p = i / 60, a = start + p * 2 * Math.PI, lit = p < fraction - 0.0001, major = i % 5 === 0;
-      const r1 = 98, r2 = major ? 89 : 92;
-      let color = lit ? SIGNATURE.accent : `rgb(${ink} / .16)`;
-      if (lit && sweep >= 0) { const d = Math.abs(p - sweep * fraction); if (d < 0.04) color = mixHex(0xff8a1f, 0xffffff, 1 - d / 0.04); }
-      g.strokeStyle = color; g.lineWidth = major ? 2.4 : 1.4; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(c + Math.cos(a) * r1, c + Math.sin(a) * r1); g.lineTo(c + Math.cos(a) * r2, c + Math.sin(a) * r2); g.stroke();
-    }
-    g.strokeStyle = `rgb(${ink} / .07)`; g.lineWidth = 13; g.beginPath(); g.arc(c, c, R, 0, Math.PI * 2); g.stroke();
-    if (fraction > 0.001) {
-      const grad = typeof g.createConicGradient === 'function' ? g.createConicGradient(start, c, c) : null;
-      if (grad) { grad.addColorStop(0, SIGNATURE.accentSoft); grad.addColorStop(Math.max(fraction, 0.05) * 0.5, SIGNATURE.accent); grad.addColorStop(Math.max(fraction, 0.05), SIGNATURE.accentHot); }
-      g.strokeStyle = grad ?? SIGNATURE.accent; g.lineWidth = 13; g.lineCap = 'round';
-      g.beginPath(); g.arc(c, c, R, start, start + fraction * 2 * Math.PI); g.stroke();
-    }
-  });
-  const halo = running && !calm ? 0.5 + 0.5 * Math.sin((t / 4) * 2 * Math.PI) : 0.25;
-  const time = `${Math.floor(Math.max(seconds, 0) / 60).toString().padStart(2, '0')}:${(Math.max(seconds, 0) % 60).toString().padStart(2, '0')}`;
-  return <div ref={box} className="mw-card mw-focus" data-running={running || undefined} data-pop={pop || undefined} aria-label={ariaLabel} role="img">
-    <WidgetEyebrow icon={<Timer size={13} strokeWidth={2.6} />} title="Tập trung" trailing={minutesLabel} />
-    <div className="mw-dial">
-      <span className="mw-dial-halo" aria-hidden="true" style={{ opacity: 0.18 + 0.32 * halo, transform: `scale(${0.92 + 0.12 * halo})` }} />
-      <canvas ref={canvas} width={DIAL} height={DIAL} aria-hidden="true" />
-      <span className="mw-dial-center" aria-hidden="true"><strong className="mw-number">{time}</strong><small>{label}</small></span>
-    </div>
   </div>;
 }

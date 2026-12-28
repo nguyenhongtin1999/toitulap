@@ -26,7 +26,7 @@ export const CHECKLIST_TEMPLATES=[
   'Nhìn lại việc chưa xong, chọn để mai hoặc bỏ','Ghi điều ngày mai cần nhớ','Soạn túi và trang phục cần dùng','Cắm sạc thiết bị ở nơi thoáng, an toàn']),
  template('work-start','Vào việc có điểm bắt đầu','Bớt mở nhiều thứ cùng lúc.','Công việc','day','focus',3,'tasks',[
   'Xem cuộc hẹn và hạn gần nhất','Chọn một kết quả cụ thể cần làm','Mở đúng tài liệu và dụng cụ','Tắt thông báo không cần trong lúc tập trung']),
- template('study-session','Một phiên học có đích','Chuẩn bị vừa đủ để bắt đầu học.','Công việc','day','widget',3,'focus',[
+ template('study-session','Một phiên học có đích','Chuẩn bị vừa đủ để bắt đầu học.','Công việc','day','widget',3,'tasks',[
   'Chọn một phần sẽ học trong phiên này','Đặt sẵn tài liệu và chỗ ghi chú','Viết điều muốn hiểu hoặc làm được','Chọn lúc dừng và nghỉ']),
  template('quick-meal','Bữa ăn không cuống','Nhìn đồ đang có rồi mới quyết định nấu.','Nhà & bếp','day','card',3,'meal',[
   'Xem nguyên liệu đang có, ưu tiên món cần dùng sớm','Kiểm tra tình trạng thực phẩm trước khi dùng','Chọn một món vừa với thời gian hiện có','Rửa tay, chuẩn bị dụng cụ sạch','Cất phần còn lại phù hợp sau bữa ăn']),
@@ -68,7 +68,7 @@ export const CHECKLIST_TEMPLATES=[
   'Xem đúng địa chỉ trang hoặc ứng dụng mình cần','Đối chiếu yêu cầu qua kênh chính thức tự mở','Dừng lại nếu bị thúc ép chuyển tiền hoặc cung cấp mã','Mở Trung tâm Sự Cố nếu vẫn nghi ngờ']),
  survey('life-pulse','Nhìn lại nhịp tuần này','Một lượt tự nhìn lại. Câu trả lời chỉ để bạn tham khảo.','Cá nhân','week','soft',2,'mood',[
   'Tôi có thời gian nghỉ phù hợp với nhu cầu của mình?','Tôi đã dành thời gian cho một điều mình thích?','Tôi có người có thể trò chuyện khi cần?','Khối lượng việc tuần này vừa sức với tôi?']),
- survey('workspace-ready','Góc làm việc sẵn sàng?','Kiểm tra không gian trước một phiên tập trung.','Công việc','day','focus',2,'focus',[
+ survey('workspace-ready','Góc làm việc sẵn sàng?','Kiểm tra không gian trước một phiên tập trung.','Công việc','day','focus',2,'tasks',[
   'Tài liệu và dụng cụ cần dùng đã ở gần?','Ánh sáng và chỗ ngồi phù hợp với mình?','Tôi đã giảm những thông báo không cần?','Tôi biết kết quả mình muốn hoàn thành?']),
  survey('home-ready','Phòng đã sẵn sàng?','Kiểm tra lại vài điều trước khi yên tâm ở nhà.','Nhà & bếp','week','card',3,'homecare',[
   'Lối đi và cửa ra vào đang thông thoáng?','Đồ thiết yếu cho vài ngày tới đã đủ?','Tôi biết nơi cất đồ và giấy tờ quan trọng?','Việc cần sửa hoặc xử lý đã được ghi lại?']),

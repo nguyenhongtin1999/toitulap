@@ -6,7 +6,8 @@ import {TaskFocusControls,type TaskFocusRows} from '../components/task-focus-con
 import {SourceContentCard} from '../components/source-content-card';
 import {useTaskFocus} from '../components/use-task-focus';
 import {useFocusSession} from '../components/use-focus-session';
-import {collectTaskHub,hubFocusRecord,type HubEntry} from '../lib/task-hub';
+import {collectTaskHub,hubFocusRecord,HUB_APP_IDS,type HubEntry} from '../lib/task-hub';
+import {validTaskHubMeta} from '../lib/task-hub-records.mjs';
 import {emptyFocus,emptyFocusGoal,focusRemaining,reduceFocus} from '../lib/focus-session.mjs';
 import {focusDeviceKey} from '../lib/focus-device.mjs';
 import type {PersonalTask,TaskUndo} from '../lib/task-board';
@@ -64,18 +65,25 @@ view=await begin('nha',25);items=items.map(item=>item.id==='nha'?{...item,done:t
 items=seed();focusFails=true;said.length=0;await begin('du-dinh',2);assert.match(said[0].message,/Chưa chạy được giờ/);assert.equal(find('du-dinh').hub!.stage,'intention');focusFails=false;
 hooks.__resetHooks();console.log('PASS đồng hồ: bắt đầu, đổi việc, hết giờ, làm tiếp, chia nhỏ, xong, hoàn tác và lỗi lưu');
 
-// Khoá màn hình giữa chừng: phiên từ trang Việc trôi theo giờ thật, phiên của trang Focus vẫn hỏi lại giờ.
+// Phiên cũ không gắn với việc nào (tạo ở trang Focus trước đây): hết giờ thì báo một câu rồi thôi, không hỏi.
+hooks.__resetHooks();items=seed();said.length=0;record=reduceFocus(emptyFocus(),{type:'prepare',goal:{...emptyFocusGoal(),objective:'Đọc chương 3',minutes:'25'},sessionId:'phien-cu',revision:0,opId:'cu-1'},at);record=reduceFocus(record,{type:'start',revision:record.revision,opId:'cu-2'},at);
+view=use();assert.equal(view.ui.active,null);expire(1500);view=use();assert.deepEqual(said,[{message:'Hết 25 phút: Đọc chương 3',undo:undefined}]);use();assert.equal(said.length,1,'chỉ báo một lần');
+// Việc đã lưu với nguồn là trang Focus cũ vẫn còn, và nằm trong Việc riêng.
+const kept=collectTaskHub({items:[task('cu',{hub:{stage:'doing',app:'focus',waitingFor:'',updatedAt:at}})],values:{},at})[0];assert.equal(kept.app,'tasks');assert.ok(validTaskHubMeta({stage:'doing',app:'focus',waitingFor:'',updatedAt:at}));assert.ok(!HUB_APP_IDS.includes('focus'));
+hooks.__resetHooks();console.log('PASS bản lưu cũ: phiên tự do báo hết giờ, việc cũ vẫn còn');
+
+// Khoá màn hình giữa chừng: giờ trôi theo giờ thật, kể cả phiên cũ. Vặn lùi giờ máy: việc thì hỏi, phiên cũ tạm dừng.
 const values=new Map<string,string>(),timers=new Map<number,()=>void>();const mono=0;let timer=0;
 const define=(name:string,value:any)=>Object.defineProperty(globalThis,name,{configurable:true,value});
 define('localStorage',{getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);}});define('window',{setInterval:(fn:()=>void)=>{timers.set(++timer,fn);return timer;},clearInterval:(id:number)=>timers.delete(id),addEventListener(){},removeEventListener(){}});define('document',{hidden:false,addEventListener(){},removeEventListener(){}});define('navigator',{locks:{request:(_:string,__:any,fn:()=>unknown)=>Promise.resolve().then(fn)}});define('performance',{now:()=>mono});
 const device=()=>{hooks.__beginRender();const result=useFocusSession('chu',true,false);hooks.__flushEffects();return result;};
 const tick=async()=>{for(const fn of timers.values())fn();await settle();return device();};
-for(const [sessionId,after] of [['viec:khoa-man','running'],['phien-focus','review']] as const){
+for(const [sessionId,after] of [['viec:khoa-man','review'],['phien-cu','paused']] as const){
  values.clear();hooks.__resetHooks();device();let current=device();await current.send({type:'prepare',goal:{...emptyFocusGoal(),objective:'Một việc'},sessionId});current=device();await current.send({type:'start'});current=device();
- at+=300_000;current=await tick();current=device();assert.equal(current.record.session!.state,after,sessionId);
- if(after==='running'){assert.equal(current.seconds,1200);at+=1_300_000;current=await tick();assert.equal(current.record.session!.state,'expired');
-  await current.send({type:'prepare',goal:{...emptyFocusGoal(),objective:'Một việc'},sessionId:'viec:van-lui'});current=device();await current.send({type:'start'});current=device();at-=7_200_000;current=await tick();assert.equal(device().record.session!.state,'review','vặn lùi giờ máy vẫn phải hỏi');at+=7_200_000;}
+ at+=300_000;current=await tick();current=device();assert.equal(current.record.session!.state,'running',sessionId);
+ {assert.equal(current.seconds,1200);at+=1_300_000;current=await tick();assert.equal(current.record.session!.state,'expired');
+  await current.send({type:'prepare',goal:{...emptyFocusGoal(),objective:'Một việc'},sessionId:sessionId+':van-lui'});current=device();await current.send({type:'start'});current=device();at-=7_200_000;current=await tick();device();await settle();current=device();assert.equal(current.record.session!.state,after,'vặn lùi giờ máy');assert.equal(current.record.session!.remaining,1500);at+=7_200_000;}
 }
 assert.ok(values.has(focusDeviceKey('chu')));hooks.__resetHooks();Date.now=realNow;
-console.log('PASS khoá màn hình: giờ vẫn trôi với việc, trang Focus giữ cách cũ');
+console.log('PASS khoá màn hình: giờ vẫn trôi, vặn lùi giờ máy thì việc được hỏi và phiên cũ tạm dừng');
 process.exit(0);

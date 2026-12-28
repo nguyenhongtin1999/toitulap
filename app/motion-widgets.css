@@ -71,13 +71,6 @@
 .mw-breath-dots span i{position:absolute;left:0;top:0;height:6px;border-radius:3px;background:var(--mw-mint)}
 .quick-breath[data-phase="run"] .mw-breath{margin:0}
 
-/* Focus Timer Dial */
-.mw-focus{flex-direction:column;align-items:stretch;gap:6px;max-width:320px;margin:20px auto 16px}
-.mw-dial{position:relative;align-self:center;width:220px;height:220px}
-.mw-dial-halo{position:absolute;inset:44px;border-radius:50%;background:var(--mw-accent);filter:blur(30px)}
-.mw-dial canvas{position:absolute;inset:0;width:220px;height:220px}
-.mw-dial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.mw-dial-center strong{font-size:40px;line-height:46px}.mw-dial-center small{font-size:12px;font-weight:600;color:var(--mw-dim);max-width:130px;text-align:center}
 
 /* Live Balance Card (Ví) */
 .mw-balance{perspective:1000px;margin:12px 0 4px}
@@ -147,7 +140,6 @@
   :where(html:not([data-reduce-motion="true"])) .mw-cue{animation:mw-blur-replace .5s ease-in-out backwards}
   :where(html:not([data-reduce-motion="true"])) .mw-ring-chip{animation:mw-pop .5s cubic-bezier(.3,1.5,.6,1) backwards}
   :where(html:not([data-reduce-motion="true"])) .mw-burst i{animation:mw-spark .9s cubic-bezier(.2,.7,.4,1) forwards}
-  :where(html:not([data-reduce-motion="true"])) .mw-focus[data-pop] .mw-dial{animation:mw-dial-pop .7s cubic-bezier(.3,1.5,.6,1)}
 }
 @keyframes mw-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes mw-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -158,7 +150,6 @@
 @keyframes mw-blur-replace{from{opacity:0;filter:blur(8px);transform:scale(.9)}}
 @keyframes mw-pop{from{opacity:0;transform:scale(.6)}}
 @keyframes mw-spark{0%{opacity:1;transform:translate(0,0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 18px)) scale(1)}}
-@keyframes mw-dial-pop{0%{transform:scale(1);filter:brightness(1)}25%{transform:scale(1.06);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
 /* Giảm chuyển động: lật thẻ, viên chọn khoảng và khung giờ giãn ra đổi ngay, không trượt. */
 @media (prefers-reduced-motion: reduce){.mw-balance-inner,.mw-range-pill,.mw-agenda-block,.mw-agenda-bar,.mw-agenda-chev,.mw-agenda-now,.mw-agenda-head strong{transition-duration:1ms}}
 html[data-reduce-motion="true"] :is(.mw-balance-inner,.mw-range-pill,.mw-agenda-block,.mw-agenda-bar,.mw-agenda-chev,.mw-agenda-now,.mw-agenda-head strong){transition-duration:1ms}

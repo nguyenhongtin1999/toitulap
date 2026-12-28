@@ -14,6 +14,7 @@ import {useTaskHubConnections} from './use-task-hub-connections';
 import {createRecordId} from '../lib/record-id.mjs';
 import {applyTaskAction,localDay,shiftDay,undoTaskAction,type PersonalTask,type TaskAction,type TaskUndo,type TaskHubMeta} from '../lib/task-board';
 import {collectTaskHub,hubCounts,hubFilterCounts,hubDateLabel,selectHubEntries,hubDue,hubDueEntries,hubDueCounts,hubFocusRecord,hubQuickRecord,hubQuickDays,HUB_APP_IDS,HUB_APP_NAMES,HUB_STAGE_NAMES,type HubEntry,type HubFilter,type HubLink,type HubSession} from '../lib/task-hub';
+import {liveAppId} from '../lib/retired-apps.mjs';
 import type {IncidentTicket} from '../lib/incident-types';
 import type {LifeGroup} from '../lib/life-tools';
 
@@ -170,7 +171,7 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
     <div className="th-form-row"><label>Trạng thái<select value={editorHub.stage} onChange={e=>setEditor({...editor,item:{...editor.item,hub:{...editorHub,stage:e.target.value as 'doing'|'intention'|'waiting'}}})}><option value="intention">Dự định</option><option value="doing">Đang dở</option><option value="waiting">Đang chờ</option></select></label><label>Ngày dự kiến<input type="date" value={editor.item.dueOn||''} onChange={e=>setEditor({...editor,item:{...editor.item,dueOn:e.target.value}})}/></label></div>
     <div className="th-date-chips" role="group" aria-label="Chọn nhanh ngày dự kiến">{[...hubQuickDays(today),{id:'none',label:'Không có ngày',day:''}].map(choice=><button type="button" key={choice.id} aria-pressed={(editor.item.dueOn||'')===choice.day} onClick={()=>setEditor({...editor,item:{...editor.item,dueOn:choice.day}})}>{choice.label}</button>)}</div>
     {editor.item.hub?.stage==='waiting'&&<label>Đang chờ điều gì?<input maxLength={160} value={editor.item.hub.waitingFor} placeholder="Một phản hồi, thời điểm hoặc người hỗ trợ…" onChange={e=>setEditor({...editor,item:{...editor.item,hub:{...editor.item.hub!,waitingFor:e.target.value}}})}/></label>}
-    <label>Thuộc nguồn<select value={editorHub.app} onChange={e=>setEditor({...editor,item:{...editor.item,hub:{...editorHub,app:e.target.value}}})}>{HUB_APP_IDS.map(app=><option key={app} value={app}>{HUB_APP_NAMES[app]}</option>)}</select></label>
+    <label>Thuộc nguồn<select value={liveAppId(editorHub.app)} onChange={e=>setEditor({...editor,item:{...editor.item,hub:{...editorHub,app:e.target.value}}})}>{HUB_APP_IDS.map(app=><option key={app} value={app}>{HUB_APP_NAMES[app]}</option>)}</select></label>
     <p className="th-form-hint">Ngày dự kiến dùng để sắp xếp. Nếu cần nhắc đúng giờ, bạn có thể đặt thêm trong Lịch.</p>
     {(editor.item.done||editor.item.archivedAt||editor.item.deletedAt)&&<p className="th-form-hint">Mục này đang {editor.item.deletedAt?'ở Đã xoá':editor.item.archivedAt?'tạm cất':'hoàn thành'}. Sửa nội dung vẫn giữ trạng thái đó; trở về chi tiết để mở lại.</p>}
     {error&&<p className="th-error" role="alert">{error}</p>}

@@ -44,6 +44,8 @@ test('the source map: eight tools, every group present, stable layout', ()=>{
 test('tool switches are kept with the assistant history', ()=>{
  assert.ok(validCoachSourcesOff(['money','explore']));
  assert.equal(validCoachSourcesOff(['money','money']),false);assert.equal(validCoachSourcesOff(['coach']),false);assert.equal(validCoachSourcesOff(['settings']),false);
+ assert.ok(validCoachSourcesOff(['money','focus']),'a switch saved for the retired Focus page keeps the history valid');
+ assert.deepEqual(cleanCoachSourcesOff(['focus','money']),['money']);
  assert.deepEqual(cleanCoachSourcesOff(['money','nope','money',3]),['money']);
  assert.deepEqual(toggleCoachSourceOff([],'documents'),['documents'],'switching a tool off');
  assert.deepEqual(toggleCoachSourceOff(['documents','money'],'documents'),['money'],'switching it back on');

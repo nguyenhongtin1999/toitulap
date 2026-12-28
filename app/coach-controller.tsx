@@ -23,7 +23,6 @@ import {clearCoachHistory,coachConversationText,coachHistoryText,coachThreadTitl
 import {coachHistoryItems as buildCoachHistoryItems} from "../lib/coach-history-view.mjs";
 import {createCoachSession,readCoachSession,rememberCoachSession,clearCoachSession,latestCoachAnswerId} from "../lib/coach-session.mjs";
 import {type useAssistantConnections} from "../components/use-assistant-connections";
-import {type useFocusSession} from "../components/use-focus-session";
 import type {IncidentTicket} from "../lib/incident-types";
 import {type useLife} from "../components/life-workspace";
 import {useLifeSpace} from "../components/use-life-space";
@@ -108,13 +107,13 @@ export function useCoachState(navigationOwner:string,navigationOwnerRef:React.Mu
 }
 export type CoachState=ReturnType<typeof useCoachState>;
 
-/** Những phần của ứng dụng mà Trợ lý cần dùng: dữ liệu, giờ, tài khoản, nhạc, Focus và thông báo nhỏ. */
-export type CoachAppDeps={actionProfile:{focusArea:string;timeBudget:string;supportStyle:string;historyEnabled:boolean};activeApp:string|null;assistantConnections:ReturnType<typeof useAssistantConnections>;assistantMinute:number;assistantOwner:string;clockReady:boolean;commitCoachHistory:(next:CoachHistoryRecord)=>boolean;focusController:ReturnType<typeof useFocusSession>;focusRunning:ReturnType<typeof useFocusSession>["running"];focusSeconds:ReturnType<typeof useFocusSession>["seconds"];focusSound:ReturnType<typeof useFocusSession>["record"]["sound"];hydrated:boolean;incidentTickets:Record<string,IncidentTicket>;isLocked:boolean;laundryRunning:boolean;laundrySeconds:number;life:ReturnType<typeof useLife>;music:ReturnType<typeof useMusic>;navigationOwnerRef:React.MutableRefObject<string>;now:Date;quickCaptures:PersonalTask[];roommateAgreements:string[];savedIds:ReturnType<typeof useSavedItems>["savedIds"];setAssistantMusicLaunch:React.Dispatch<React.SetStateAction<number>>;setToast:(text:string)=>void};
+/** Những phần của ứng dụng mà Trợ lý cần dùng: dữ liệu, giờ, tài khoản, nhạc và thông báo nhỏ. */
+export type CoachAppDeps={actionProfile:{focusArea:string;timeBudget:string;supportStyle:string;historyEnabled:boolean};activeApp:string|null;assistantConnections:ReturnType<typeof useAssistantConnections>;assistantMinute:number;assistantOwner:string;clockReady:boolean;commitCoachHistory:(next:CoachHistoryRecord)=>boolean;hydrated:boolean;incidentTickets:Record<string,IncidentTicket>;isLocked:boolean;laundryRunning:boolean;laundrySeconds:number;life:ReturnType<typeof useLife>;music:ReturnType<typeof useMusic>;navigationOwnerRef:React.MutableRefObject<string>;now:Date;quickCaptures:PersonalTask[];roommateAgreements:string[];savedIds:ReturnType<typeof useSavedItems>["savedIds"];setAssistantMusicLaunch:React.Dispatch<React.SetStateAction<number>>;setToast:(text:string)=>void};
 
 /** Cách gửi, sửa, lưu lịch sử, menu “…”, đọc to và các bảng con của Trợ lý. */
 export function useCoachActions(state:CoachState,app:CoachAppDeps){
   const {coachHistory,setCoachHistory,setCoachHistoryOpen,coachMode,setCoachMode,activeQuickId,setActiveQuickId,coachScrollRequest,setCoachWorkspaceReset,coachSpeakingId,setCoachSpeakingId,setCoachReveal,coachEditing,setCoachEditing,coachQuote,setCoachQuote,coachAllowNote,setCoachAllowNote,coachPendingAsk,setCoachPendingAsk,coachPrivate,setCoachPrivate,setCoachMoreOpen,setCoachSheet,setCoachTourOn,setCoachNoticePrefs,coachVoice,setCoachVoice,setCoachNewsSeen,setCoachDataRequest,coachSendLatestRef,coachSelectLatestRef,coachAttached,setCoachAttached,coachQuick,setCoachQuick,setCoachPrivateMessages,setCoachPrivateDraft,coachMessages,coachInput,setCoachInput,coachInputRef,coachScrollRef,coachScrollTargetRef,coachShouldScrollRef,coachNextMessageIdRef,coachSessionRef,rememberCoachView,requestCoachMessageScroll,cancelCoachDictation}=state;
-  const {actionProfile,activeApp,assistantConnections,assistantMinute,assistantOwner,clockReady,commitCoachHistory,focusController,focusRunning,focusSeconds,focusSound,hydrated,incidentTickets,isLocked,laundryRunning,laundrySeconds,life,music,navigationOwnerRef,now,quickCaptures,roommateAgreements,savedIds,setAssistantMusicLaunch,setToast}=app;
+  const {actionProfile,activeApp,assistantConnections,assistantMinute,assistantOwner,clockReady,commitCoachHistory,hydrated,incidentTickets,isLocked,laundryRunning,laundrySeconds,life,music,navigationOwnerRef,now,quickCaptures,roommateAgreements,savedIds,setAssistantMusicLaunch,setToast}=app;
   const ledger=useLifeSpace('money').items,kitchen=useLifeSpace('kitchen').items;
   const buildCoachContext=(at:number,messages:CoachMessage[]=coachMessages,query="",selected?:AssistantAction,privateMode=coachPrivate)=>privateMode?buildAssistantContext({
     at,values:{},tasks:[],ready:hydrated&&clockReady,conflicts:{},historyEnabled:false,
@@ -124,12 +123,12 @@ export function useCoachActions(state:CoachState,app:CoachAppDeps){
     at,values:life.values,ledger,kitchen,tasks:quickCaptures,checklists:assistantConnections.checklists,profile:actionProfile,
     ready:hydrated&&clockReady&&life.ready&&assistantConnections.ready,conflicts:life.conflicts,historyEnabled:actionProfile.historyEnabled,
     preferences:coachHistory.preferences,sourcesOff:coachHistory.sourcesOff,community:assistantConnections.community.data,communityFresh:assistantConnections.community.fresh,communityLoading:assistantConnections.community.loading,
-    runtime:{focusRunning,focusSeconds,focusObjective:focusController.ready?focusController.record.session?.objective:undefined,focusState:focusController.ready?focusController.record.session?.state:undefined,focusSound:focusController.ready?focusSound:undefined,laundryRunning,laundrySeconds,musicPlaying:music.playing,musicTracks:music.tracks.length},
+    runtime:{laundryRunning,laundrySeconds,musicPlaying:music.playing,musicTracks:music.tracks.length},
     roommateAgreements,incidentTickets,savedIds,focusTaskId:selected?.recordKind==="task"?selected.recordId:assistantThreadContext(messages)?.focus?.recordId,
     query:assistantFollowUpKind(query)?assistantThreadContext(messages)?.topic:query,
     focusRecord:selected||(assistantFollowUpKind(query)?assistantThreadContext(messages)?.record:undefined),
   });
-  const coachContext=useMemo(()=>buildCoachContext(now.getTime()),[assistantMinute,life.values,ledger,kitchen,life.ready,life.conflicts,quickCaptures,assistantConnections.checklists,assistantConnections.ready,assistantConnections.community.data,assistantConnections.community.fresh,assistantConnections.community.loading,actionProfile,coachHistory.preferences,coachHistory.sourcesOff,coachMessages,hydrated,clockReady,focusRunning,focusSound,focusController.record.session?.objective,focusController.record.session?.state,Math.ceil(focusSeconds/60),laundryRunning,Math.ceil(laundrySeconds/60),music.playing,music.tracks.length,roommateAgreements,incidentTickets,savedIds,coachPrivate]);
+  const coachContext=useMemo(()=>buildCoachContext(now.getTime()),[assistantMinute,life.values,ledger,kitchen,life.ready,life.conflicts,quickCaptures,assistantConnections.checklists,assistantConnections.ready,assistantConnections.community.data,assistantConnections.community.fresh,assistantConnections.community.loading,actionProfile,coachHistory.preferences,coachHistory.sourcesOff,coachMessages,hydrated,clockReady,laundryRunning,Math.ceil(laundrySeconds/60),music.playing,music.tracks.length,roommateAgreements,incidentTickets,savedIds,coachPrivate]);
   useEffect(()=>{setAssistantMusicLaunch(0);setActiveQuickId(null);coachShouldScrollRef.current=false;},[assistantOwner,coachShouldScrollRef,setActiveQuickId,setAssistantMusicLaunch]);
   const setCoachPreferences=(preferences:AssistantPreferences)=>{commitCoachHistory({...coachHistory,preferences});};
   const setCoachSourcesOff=(sourcesOff:string[])=>{commitCoachHistory({...coachHistory,sourcesOff});};

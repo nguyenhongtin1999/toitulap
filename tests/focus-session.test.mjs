@@ -59,7 +59,7 @@ test('replacing active sessions and source detachment are explicit',()=>{
 test('device writes isolate owners, preserve malformed data, and fail before success is reported',async()=>{
  const storage=memory(),c={type:'prepare',goal:goal(),sessionId:'stored',revision:0,opId:'one'};
  const saved=await writeFocusDevice(storage,'a',null,c,at);assert.equal(saved.value.session.id,'stored');assert.equal(readFocusDevice(storage,'b').value.session,null);
- await assert.rejects(writeFocusDevice(storage,'a',null,c,at),/cửa sổ khác/);storage.setItem(focusDeviceKey('bad'),'{broken');assert.throws(()=>readFocusDevice(storage,'bad'),/bản gốc/);assert.equal(storage.getItem(focusDeviceKey('bad')),'{broken');
+ await assert.rejects(writeFocusDevice(storage,'a',null,c,at),/cửa sổ khác/);storage.setItem(focusDeviceKey('bad'),'{broken');assert.throws(()=>readFocusDevice(storage,'bad'),/Bản cũ vẫn được giữ/);assert.equal(storage.getItem(focusDeviceKey('bad')),'{broken');
  const failed={getItem:()=>null,setItem:()=>{throw new Error('quota');}};await assert.rejects(writeFocusDevice(failed,'x',null,c,at),/quota/);assert.equal(readFocusDevice(storage,'a').value.session.id,'stored');
 });
 test('two tabs serialized by Web Locks have exactly one winner for the same baseline',async()=>{

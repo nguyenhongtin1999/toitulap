@@ -1,5 +1,5 @@
 'use client';
-// Nối nút "Bắt đầu" ở trang Việc với phiên Focus sẵn có của app: bắt đầu, hỏi khi hết giờ, chuông.
+// Nối nút "Bắt đầu" ở trang Việc với đồng hồ của app: bắt đầu, hỏi khi hết giờ, chuông.
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FocusController} from './use-focus-session';
 import type {FocusRecord} from '../lib/focus-types';
@@ -16,7 +16,7 @@ export type TaskFocusAnswers={done:()=>Promise<string>;more:()=>Promise<string>;
 type Options={
  controller:FocusController;items:PersonalTask[];at:number;
  save:(items:PersonalTask[])=>boolean;
- /** Lệnh Focus kèm âm nền của app; âm nền phải được mở ngay trong cú chạm nên đưa vào từ ngoài. */
+ /** Lệnh đồng hồ kèm âm nền của app; âm nền phải được mở ngay trong cú chạm nên đưa vào từ ngoài. */
  command:(command:Record<string,unknown>,primed?:AudioContext|null)=>Promise<FocusRecord|null>;
  prime:()=>AudioContext|null;
  /** Trang Việc đang mở: lời báo hiện ngay trong trang; ở trang khác thì dùng lời báo chung của app. */
@@ -98,7 +98,10 @@ export function useTaskFocus(options:Options):{ui:TaskFocusUi;answers:TaskFocusA
  const seen=useRef<{id:string;deadline:number}|null>(null);
  useEffect(()=>{
   const before=seen.current;seen.current=session?.state==='running'&&session.deadline?{id:session.id,deadline:session.deadline}:null;
-  if(before&&session?.state==='expired'&&session.id===before.id&&isTaskFocus(session.id)&&Date.now()-before.deadline<20_000)void bell.current?.ring();
+  if(!before||session?.state!=='expired'||session.id!==before.id)return;
+  if(isTaskFocus(session.id)){if(Date.now()-before.deadline<20_000)void bell.current?.ring();}
+  // Phiên cũ không gắn với việc nào: không có gì để hỏi, chỉ báo là đã hết giờ.
+  else latest.current.say(`Hết ${Math.round(session.duration/60)} phút: ${session.objective}`);
  },[session?.id,session?.state,session?.deadline]);
  // Đánh dấu xong, tạm cất hay xoá việc ở chỗ khác thì đồng hồ của việc đó cũng dừng.
  const task=session&&isTaskFocus(session.id)?items.find(item=>item.id===session.source?.taskId):undefined;
