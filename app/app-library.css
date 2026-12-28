@@ -30,6 +30,9 @@
 }
 .app-library-regroup .app-glyph { width: 44px; height: 44px; border-radius: 14px; }
 .app-library-regroup [data-count="3"] .app-library-app > span:last-child { font-size: 8px; }
+/* Nhóm đầu đứng cạnh một nhóm bốn ứng dụng: giữ hai cột để hai thẻ cao bằng nhau. */
+.app-library-regroup .app-library-folder:first-child > .app-library-app-grid[data-count="3"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.app-library-regroup .app-library-folder:first-child [data-count="3"] .app-library-app > span:last-child { font-size: 9px; }
 .app-library-regroup .app-glyph > svg { width: 23px; height: 23px; }
 .app-library-regroup .app-library-hint { font-size: 9px; line-height: 1.6; margin: 15px 0 0; }
 .app-library-regroup .app-library-result-count { display: block; padding: 14px 14px 7px; font-size: 9px; }
