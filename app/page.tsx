@@ -22,8 +22,11 @@ import { type ClothingExitGuard, type ClothingLive } from "../components/clothin
 import { type HouseExitGuard, type HouseLive } from "../components/house-workspace";
 import type {FocusIslandSession} from '../components/focus-activity-island';
 import {useFocusSession} from '../components/use-focus-session';
+import {useTaskFocus,type TaskFocusAnswers} from '../components/use-task-focus';
 import {useTaskHubConnections} from '../components/use-task-hub-connections';
 import {focusChoices as buildFocusChoices} from '../lib/focus-targets';
+import {isTaskFocus} from '../lib/focus-session.mjs';
+import {asksAfter} from '../lib/task-focus';
 import {collectTaskHub} from '../lib/task-hub';
 import type {FocusGoal,FocusRecord,FocusSource} from '../lib/focus-types';
 import type { HouseView } from "../lib/house-types";
@@ -729,13 +732,17 @@ type LiveIslandProps = {
   focusNavigationKey: string;
   focusCollapseRef: { current: (() => boolean) | null };
   onFocusCommand: (command: Record<string, unknown>) => Promise<FocusRecord | null>;
+  focusAnswers: TaskFocusAnswers;
+  focusAskClosedRef: { current: string | null };
 };
 
-function LiveIsland({ activities, activeIndex, expanded, onToggle, onNext, onOpen, focusSession, focusNavigationKey, focusCollapseRef, onFocusCommand }: LiveIslandProps) {
+function LiveIsland({ activities, activeIndex, expanded, onToggle, onNext, onOpen, focusSession, focusNavigationKey, focusCollapseRef, onFocusCommand, focusAnswers, focusAskClosedRef }: LiveIslandProps) {
   const music = useMusic();
   const [musicPinned, setMusicPinned] = useState(false);
   const showMusic = Boolean(music.current && (music.playing || (expanded && musicPinned)));
-  if (showMusic && music.current) {
+  // Bật nhạc rồi bấm "Bắt đầu" ở trang Việc: vẫn thấy giờ chạy. Chạm "Hoạt động tiếp theo" thì nhạc hiện lại.
+  const taskClock = Boolean(focusSession && isTaskFocus(focusSession.id) && activities[activeIndex % activities.length].kind === "focus");
+  if (showMusic && music.current && !taskClock) {
     return <IslandMusic music={music} track={music.current} expanded={expanded} onToggle={() => { setMusicPinned(!expanded); onToggle(); }} />;
   }
   const index = activeIndex % activities.length;
@@ -821,6 +828,8 @@ function LiveIsland({ activities, activeIndex, expanded, onToggle, onNext, onOpe
           onOpen={onOpen}
           onNext={onNext}
           collapseRef={focusCollapseRef}
+          answers={focusAnswers}
+          askClosedRef={focusAskClosedRef}
         />
       </Suspense>
     </FocusIslandFallback>
@@ -1422,13 +1431,18 @@ function HomePage() {
     focusController.ready && focusSession?.mode === "focus" && focusSeconds > 0
       && (focusSession.state === "running" || focusSession.state === "paused")
       ? { id: focusSession.id, objective: focusSession.objective, duration: focusSession.duration, seconds: focusSeconds, state: focusSession.state }
-      : null;
+      : focusController.ready && asksAfter(focusSession, now.getTime())
+        ? { id: focusSession.id, objective: focusSession.objective, duration: focusSession.duration, seconds: 0, state: "asking", clockChanged: focusSession.state === "review" }
+        : null;
   const focusIslandSessionId = focusIslandSession?.id;
   useEffect(() => {
     if (!focusIslandSessionId) return;
     setLiveActivityIndex(0);
     setIslandOpen(false);
   }, [focusIslandSessionId]);
+  const focusAsking = focusIslandSession?.state === "asking";
+  const focusAskClosedRef = useRef<string | null>(null);
+  useEffect(() => { if (focusAsking) setLiveActivityIndex(0); }, [focusAsking]);
   const [focusAudioActive,setFocusAudioActive]=useState(false);
   const [deskPaperGroup,setDeskPaperGroup]=useState<{group:string;nonce:number}|null>(null);
   const [focusLaunch,setFocusLaunch]=useState<{nonce:number;goal:FocusGoal}|null>(null);
@@ -1965,7 +1979,7 @@ function HomePage() {
   const runningTicketIncident=runningTicket?.incident;
   const todaySuggestion = dayPlans[dayMode][0];
   const liveActivities: LiveActivity[] = [
-    ...(focusIslandSession ? [{ id: "focus-live", kind: "focus" as const, label: focusRunning ? "FOCUS ĐANG CHẠY" : "FOCUS TẠM DỪNG", title: currentFocusTask.title, detail: `${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: formatClock(focusSeconds), tone: "coral" as Tone, Icon: Timer, target: "focus" as MiniAppId }] : []),
+    ...(focusIslandSession ? [{ id: "focus-live", kind: "focus" as const, label: focusRunning ? "FOCUS ĐANG CHẠY" : focusAsking ? "FOCUS HẾT GIỜ" : "FOCUS TẠM DỪNG", title: currentFocusTask.title, detail: `${focusSound} · ${focusAudioActive?"đang phát âm tổng hợp":"âm đang tắt"}`, time: formatClock(focusAsking ? 0 : focusSeconds), tone: "coral" as Tone, Icon: Timer, target: "focus" as MiniAppId }] : []),
     ...(houseLive ? [{id:"house-live",kind:"house" as const,label:HOME_APP_NAME.toLocaleUpperCase('vi-VN')+" · BƯỚC BẠN ĐÁNH DẤU",title:houseLive.title,detail:houseLive.detail,time:"Việc nhà",tone:"blue" as Tone,Icon:House,target:"homecare" as MiniAppId}] : []),
     ...(clothingLive ? [{id:"clothing-live",kind:"clothing" as const,label:"MẶC GÌ · BẢN ĐANG PHỐI",title:clothingLive.title,detail:clothingLive.detail,time:"Bản phối",tone:"pink" as Tone,Icon:Shirt,target:"clothing" as MiniAppId}] : []),
     ...(moodLive ? [{id:"mood-live",kind:"mood" as const,label:"TÂM TRẠNG · ĐANG DIỄN RA",title:moodLive.title,detail:moodLive.detail,time:moodLive.time,tone:"violet" as Tone,Icon:Smile,target:"mood" as MiniAppId}] : []),
@@ -2260,8 +2274,8 @@ function HomePage() {
   };
 
   const primeFocusAudio=(sound:FocusSound)=>{if(sound==='Không âm thanh')return null;try{const context=new AudioContext();void context.resume();return context;}catch{return null;}};
-  const focusCommand=async(command:Record<string,unknown>)=>{
-    const primed=command.type==='start'?primeFocusAudio(focusSound):null;
+  const focusCommand=async(command:Record<string,unknown>,early?:AudioContext|null)=>{
+    const primed=command.type==='start'?early===undefined?primeFocusAudio(focusSound):early:null;
     const result=await focusController.send(command);
     if(result?.session?.state==='running'&&command.type==='start')startFocusAudio(result.sound,primed);
     else if(primed)void primed.close();
@@ -2269,6 +2283,8 @@ function HomePage() {
     return result;
   };
   const prepareFocus=(goal:FocusGoal,replace=false,legacySeconds?:number)=>focusController.send({type:'prepare',goal,replace,sessionId:createRecordId(),...(legacySeconds?{legacySeconds}:{})});
+  const taskFocus=useTaskFocus({controller:focusController,items:quickCaptures,at:now.getTime(),save:items=>saveQuickTasks(items),command:focusCommand,prime:()=>primeFocusAudio(focusSound),inHub:activeApp==='tasks'&&!overlay&&!menuOpen,
+    say:(message,undo)=>{if(undo)setNoticeUndo({text:message,read:notificationRead,acks:[],task:undo});setToast(message);}});
   const toggleFocusTimer=()=>{const session=focusController.record.session;if(!focusController.ready||!session||session.mode!=='focus'||!['ready','running','paused'].includes(session.state)){openMiniApp('focus');return;}void focusCommand({type:focusRunning?'pause':'start'});};
   const chooseFocusSound=async(sound:FocusSound)=>{const primed=focusRunning?primeFocusAudio(sound):null;const result=await focusController.send({type:'sound',sound});if(result?.session?.state==='running')startFocusAudio(sound,primed);else if(primed)void primed.close();};
 
@@ -3094,7 +3110,7 @@ function HomePage() {
       initialScrollTop={navigation.owner===navigationOwner&&navigation.current.app==='tasks'?navigation.current.scrollTop:0}
       onSession={value=>{if(navigationOwnerRef.current===navigationOwner)taskHubSession.current={owner:navigationOwner,value};}}
       receiptIds={taskReceipt} onUndoImport={()=>{if(saveQuickTasks(quickCaptures.filter(item=>!taskReceipt.includes(item.id))))setToast("Đã hoàn tác thêm việc.");}}
-      onOpen={openTaskHubLink}/>;
+      onOpen={openTaskHubLink} focus={taskFocus.ui}/>;
 
     if (id === "coach") return !coachUi.ready ? <CoachUiWaiting failures={coachUi.failures} onRetry={coachUi.retry}/> : <CoachUi.CoachWorkspace
       key={"coach:"+assistantOwner+":"+(coachPrivate?"private":coachHistory.activeId??"new")+":"+coachWorkspaceReset} context={coachContext}
@@ -3382,6 +3398,8 @@ function HomePage() {
           focusNavigationKey={`${navigationOwner}:${activeApp ?? "home"}:${activeView ?? ""}:${menuOpen}`}
           focusCollapseRef={focusCollapseRef}
           onFocusCommand={focusCommand}
+          focusAnswers={taskFocus.answers}
+          focusAskClosedRef={focusAskClosedRef}
         />}
         {islandItem && <NoticeIslandAlert eyebrow={islandItem.reminder ? `Đến giờ · ${islandItem.reminder.time}` : "Nhắc lại"} title={islandItem.title}
           note={islandItem.reminder ? "Lời nhắc trong Lịch" : islandItem.note}

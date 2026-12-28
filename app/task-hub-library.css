@@ -237,3 +237,27 @@
 .iphone-shell[data-theme=dark] .task-hub .th-record-due[data-due=overdue]{background:#5a2620;color:#ffb3a6}
 .iphone-shell[data-theme=dark] .task-hub .th-record-due[data-due=today]{background:#553a1d;color:#ffcf9a}
 .task-hub .th-shelf-lifted{margin:0 0 8px;padding:0 2px;color:var(--th-muted);font-size:11px;line-height:1.5}
+
+/* Nút "Bắt đầu": chọn 2 hoặc 25 phút, giờ chạy ở đồng hồ trên đầu app. */
+.task-hub .th-focus-go{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;gap:4px;min-height:36px;padding:0 10px 0 8px;border:1px solid transparent;border-radius:12px;background:var(--th-soft);color:var(--th-blue);font-size:12px;font-weight:780;line-height:1.2;white-space:nowrap}
+.task-hub .th-focus-go::before{content:"";position:absolute;inset:-5px}
+.task-hub .th-focus-go:active{transform:scale(.97)}
+.task-hub .th-focus-go[aria-expanded=true]{border-color:var(--th-line);background:transparent;color:var(--th-muted)}
+.task-hub li>.th-focus-go{margin:0 3px 0 -4px}
+.task-hub li[data-focus-open]{flex-wrap:wrap}
+.task-hub .th-focus-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));flex:0 0 100%;gap:8px;padding:3px 4px 7px 0}
+.task-hub .th-focus-pick button{display:grid;align-content:center;gap:1px;min-height:56px;padding:7px 8px;border:1px solid var(--th-line);border-radius:13px;background:var(--th-soft);color:var(--th-ink);text-align:center;line-height:1.35}
+.task-hub .th-focus-pick strong{color:var(--th-blue);font-size:14.5px;font-weight:820}
+.task-hub .th-focus-pick small{color:var(--th-muted);font-size:11px;font-weight:560}
+.task-hub .th-focus-tag{display:inline-flex;align-items:center;flex:none;gap:5px;margin-right:8px;color:var(--th-blue);font-size:12px;font-weight:780}
+.task-hub .th-focus-tag i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.task-hub .th-record-main{position:relative;border-radius:inherit}
+.task-hub .th-focus-foot{padding:0 15px 13px}
+.task-hub .th-focus-foot .th-focus-go{width:100%;min-height:42px}
+.task-hub .th-focus-foot .th-focus-pick{padding:0}
+.task-hub .th-focus-foot .th-focus-tag{justify-content:center;width:100%;min-height:42px;margin:0}
+/* Thẻ việc vẫn nền sáng khi app ở nền tối, nên phần chân thẻ cũng theo nền sáng. */
+.iphone-shell[data-theme=dark] .task-hub .th-focus-foot{--th-ink:#2b3446;--th-soft:#dbe5ff;--th-blue:#2f55d4;--th-line:#bfcbe8;--th-muted:#566074}
+/* Chữ Rất lớn trên máy hẹp: nút chỉ còn biểu tượng để chừa chỗ cho tên việc. */
+@media(max-width:389px){html[data-text-size=xlarge] .task-hub li>.th-focus-go>span{display:none}html[data-text-size=xlarge] .task-hub li>.th-focus-go{min-width:40px;padding:0 9px}}
+@media(prefers-reduced-motion:no-preference){html:not([data-reduce-motion=true]) .task-hub .th-focus-pick{transition:opacity .22s ease-out,transform .22s ease-out}@starting-style{html:not([data-reduce-motion=true]) .task-hub .th-focus-pick{opacity:0;transform:translateY(-4px)}}}

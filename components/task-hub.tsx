@@ -6,12 +6,14 @@ import {FolderPlus} from 'lucide-react';
 import {SaveToCollection} from './collection-save';
 import type {CollectionSource} from '../lib/collections';
 import {TaskChoiceRail} from './task-page-controls';
-import {TaskHubLibrary} from './task-hub-library';
+import {TaskHubLibrary,hubSmallStep} from './task-hub-library';
+import {TaskFocusControls,taskFocusOpen,type TaskFocusRows} from './task-focus-controls';
+import type {TaskFocusUi} from './use-task-focus';
 import {useLife} from './life-workspace';
 import {useTaskHubConnections} from './use-task-hub-connections';
 import {createRecordId} from '../lib/record-id.mjs';
 import {applyTaskAction,localDay,shiftDay,undoTaskAction,type PersonalTask,type TaskAction,type TaskUndo,type TaskHubMeta} from '../lib/task-board';
-import {collectTaskHub,hubCounts,hubFilterCounts,hubDateLabel,selectHubEntries,hubDue,hubDueEntries,hubDueCounts,hubQuickRecord,hubQuickDays,HUB_APP_IDS,HUB_APP_NAMES,HUB_STAGE_NAMES,type HubEntry,type HubFilter,type HubLink,type HubSession} from '../lib/task-hub';
+import {collectTaskHub,hubCounts,hubFilterCounts,hubDateLabel,selectHubEntries,hubDue,hubDueEntries,hubDueCounts,hubFocusRecord,hubQuickRecord,hubQuickDays,HUB_APP_IDS,HUB_APP_NAMES,HUB_STAGE_NAMES,type HubEntry,type HubFilter,type HubLink,type HubSession} from '../lib/task-hub';
 import type {IncidentTicket} from '../lib/incident-types';
 import type {LifeGroup} from '../lib/life-tools';
 
@@ -19,11 +21,11 @@ const CONFLICT_APPS:Record<LifeGroup,string>={packing:'pack',writing:'message',h
 const DEFAULT_SESSION:HubSession={filter:'all',app:'all',query:'',sort:'smart'};
 const FILTERS:{id:HubFilter;label:string;Icon:LucideIcon}[]=[{id:'all',label:'Còn giữ',Icon:Layers3},{id:'doing',label:'Đang dở',Icon:Clock3},{id:'intention',label:'Dự định',Icon:Sparkles},{id:'waiting',label:'Đang chờ',Icon:Inbox},{id:'done',label:'Đã xong',Icon:CheckCheck},{id:'parked',label:'Tạm cất',Icon:Archive},{id:'trash',label:'Đã xoá',Icon:Trash2}];
 type Editor={item:PersonalTask;baseline:string|undefined};
-type Props={owner:string;ready:boolean;items:PersonalTask[];tickets:Record<string,IncidentTicket>;onChange:(items:PersonalTask[])=>boolean;notify:(message:string)=>void;onOpen:(link:HubLink)=>void;renderAppIcon:(appId:string,size?:'small'|'regular')=>ReactNode;onBackChange?:(back:(()=>void)|null,sourceFocused?:boolean)=>void;session?:HubSession;onSession?:(value:HubSession)=>void;initialScrollTop?:number;initialItem?:{id:string;nonce:number}|null;initialTemplate?:{id?:string;nonce:number}|null;onLaunchHandled?:()=>void;onTemplateHandled?:()=>void;receiptIds:string[];onUndoImport:()=>void};
+type Props={owner:string;ready:boolean;items:PersonalTask[];tickets:Record<string,IncidentTicket>;onChange:(items:PersonalTask[])=>boolean;notify:(message:string)=>void;onOpen:(link:HubLink)=>void;renderAppIcon:(appId:string,size?:'small'|'regular')=>ReactNode;onBackChange?:(back:(()=>void)|null,sourceFocused?:boolean)=>void;session?:HubSession;onSession?:(value:HubSession)=>void;initialScrollTop?:number;initialItem?:{id:string;nonce:number}|null;initialTemplate?:{id?:string;nonce:number}|null;onLaunchHandled?:()=>void;onTemplateHandled?:()=>void;receiptIds:string[];onUndoImport:()=>void;/** Đồng hồ của app cho nút "Bắt đầu". */focus?:TaskFocusUi};
 
 const retainedRailOffsets=(offsets:HubSession['railOffsets'])=>Object.fromEntries(Object.entries(offsets||{}).filter(([app,left])=>HUB_APP_IDS.includes(app)&&Number.isFinite(left)&&left>=0).map(([app,left])=>[app,Math.min(left,1_000_000)]));
 
-export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onOpen,renderAppIcon,onBackChange,session:initialSession,onSession,initialScrollTop=0,initialItem,initialTemplate,onLaunchHandled,onTemplateHandled,receiptIds,onUndoImport}:Props){
+export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onOpen,renderAppIcon,onBackChange,session:initialSession,onSession,initialScrollTop=0,initialItem,initialTemplate,onLaunchHandled,onTemplateHandled,receiptIds,onUndoImport,focus}:Props){
  const life=useLife(),connections=useTaskHubConnections(owner,rootReady&&life.ready),ready=rootReady&&life.ready&&connections.ready;
  const [collectionSave,setCollectionSave]=useState<{source:CollectionSource;entryId:string}|null>(null);
  const savedLimit=initialSession?.visibleLimit;
@@ -32,6 +34,7 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
  const [purge,setPurge]=useState<PersonalTask|null>(null);
  // Lời báo kèm nút Hoàn tác cho thao tác gần nhất (giữ đúng vị trí state cũ của dải đề xuất).
  const [toastMessage,setToastMessage]=useState('');
+ const [focusOpen,setFocusOpen]=useState<string|null>(null);
  useEffect(()=>{const update=()=>setAt(Date.now());const timer=window.setInterval(update,60_000);window.addEventListener('focus',update);document.addEventListener('visibilitychange',update);return()=>{window.clearInterval(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update);};},[]);
  const today=localDay(new Date(at));
  const entries=useMemo(()=>ready?collectTaskHub({items,values:life.values,extras:connections.extras,tickets,conflicts:life.conflicts,at}):[],[ready,items,life.values,connections.extras,tickets,life.conflicts,at]);
@@ -76,7 +79,7 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
    if(action.type==='save'&&JSON.stringify(current)!==baseline)throw new Error('Việc này đã thay đổi ở bản lưu. Bản nháp vẫn còn; đóng để xem bản mới trước khi sửa lại.');
    if(action.type!=='save'&&!current)throw new Error('Việc này không còn trong bản lưu.');
    const next=applyTaskAction(items,action);if(!onChange(next.items))throw new Error('Chưa lưu được. Nội dung vẫn ở đây; hãy thử lại.');
-   setUndo(next.undo);setToastMessage(message);setError('');if(detailId&&action.type!=='save'&&action.type!=='purge')notify(message);return true;
+   setUndo(next.undo);focus?.onNoticeClose();setToastMessage(message);setError('');if(detailId&&action.type!=='save'&&action.type!=='purge')notify(message);return true;
   }catch(cause){notifyError((cause as Error).message);return false;}
  };
  const openEditor=(item:PersonalTask)=>{setEditor({item:{...item,hub:item.hub?{...item.hub}:undefined},baseline:JSON.stringify(items.find(value=>value.id===item.id))});setError('');};
@@ -92,6 +95,9 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
  useEffect(()=>{if(!ready||!initialTemplate||handledTemplate.current===initialTemplate.nonce)return;handledTemplate.current=initialTemplate.nonce;create();onTemplateHandled?.();},[ready,initialTemplate?.nonce]);
  const openEntry=(entry:HubEntry)=>{setError('');publishSession();if(entry.records)setDetailId(entry.id);else onOpen(entry.link);};
  const completeEntry=(entry:HubEntry)=>{const record=hubQuickRecord(entry);if(record)commit({type:'complete',id:record.id},'Đã ghi nhận hoàn thành.');};
+ const focusRows:TaskFocusRows|undefined=focus&&{active:focus.active,open:focusOpen,onToggle:id=>setFocusOpen(open=>open===id?null:id),onStart:(entry,minutes)=>{const record=hubFocusRecord(entry);setFocusOpen(null);if(record)focus.start(record,entry.app,minutes);}};
+ const focusNotice=focus?.notice;
+ useEffect(()=>{if(focusNotice)setUndo(null);},[focusNotice]);
  const jumpToToday=()=>{updateSession({filter:'all',app:'all',query:''});window.requestAnimationFrame(()=>{const node=root.current,pane=node?.closest<HTMLElement>('.mini-app-scroll'),anchor=node?.querySelector<HTMLElement>('#th-today');if(!pane||!anchor)return;pane.scrollTop=Math.max(0,pane.scrollTop+anchor.getBoundingClientRect().top-pane.getBoundingClientRect().top-124);anchor.querySelector<HTMLElement>('h4')?.focus({preventScroll:true});});};
  useEffect(()=>{if(!undo||layerOpen)return;const timer=setTimeout(()=>setUndo(null),8000);return()=>clearTimeout(timer);},[undo,layerOpen]);
  const saveEditor=(event?:FormEvent)=>{event?.preventDefault();if(!editor)return;const hub=editorHub;const value:PersonalTask={...editor.item,promoted:true,hub:{...hub,waitingFor:hub.stage==='waiting'?hub.waitingFor:'',updatedAt:Date.now()}};if(commit({type:'save',item:value},editor.baseline?'Đã lưu thay đổi.':'Đã giữ dự định mới.',editor.baseline)){setEditor(null);setDiscard(false);if(!editor.baseline)updateSession({filter:'all',app:'all',query:''});}else setDiscard(false);};
@@ -130,13 +136,14 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
    {error&&!editor&&<p className="th-error" role="alert">{error}</p>}
    {ready&&dueEntries.length>0&&<section className="th-today" id="th-today" aria-labelledby="th-today-title">
     <div className="th-today-heading"><h4 id="th-today-title" tabIndex={-1}><CalendarDays size={16} aria-hidden="true"/>Hôm nay</h4><small>{[dueCounts.overdue&&dueCounts.overdue+' quá hạn',dueCounts.today&&dueCounts.today+' đến hạn'].filter(Boolean).join(' · ')}</small></div>
-    <ul>{dueEntries.slice(0,3).map(entry=>{const due=hubDue(entry,today)!,quick=hubQuickRecord(entry);return <li key={entry.id} data-due={due.tone}>
+    <ul>{dueEntries.slice(0,3).map(entry=>{const due=hubDue(entry,today)!,quick=hubQuickRecord(entry),step=hubSmallStep(entry);return <li key={entry.id} data-due={due.tone} data-focus-open={taskFocusOpen(entry,focusRows)}>
      {quick?<button type="button" className="th-today-check" disabled={!ready} aria-label={'Đánh dấu xong: '+entry.title} onClick={()=>completeEntry(entry)}><Check size={14} aria-hidden="true"/></button>:<span className="th-today-glyph" aria-hidden="true">{renderAppIcon(entry.app,'small')}</span>}
-     <button type="button" className="th-today-open" aria-label={'Xem việc hôm nay: '+entry.title} onClick={()=>openEntry(entry)}><span><strong>{entry.title}</strong><small><span className="th-today-due" data-due={due.tone}>{due.label}</span> · {HUB_APP_NAMES[entry.app]}</small></span><ChevronRight size={16} aria-hidden="true"/></button>
+     <button type="button" className="th-today-open" aria-label={'Xem việc hôm nay: '+entry.title} onClick={()=>openEntry(entry)}><span><strong>{entry.title}</strong><small><span className="th-today-due" data-due={due.tone}>{due.label}</span> · {HUB_APP_NAMES[entry.app]}{step&&' · Bước nhỏ: '+step}</small></span><ChevronRight size={16} aria-hidden="true"/></button>
+     <TaskFocusControls entry={entry} focus={focusRows}/>
     </li>;})}</ul>
     {dueEntries.length>3&&<button type="button" className="th-today-more" onClick={()=>updateSession({sort:'date'})}>Còn {dueEntries.length-3} việc có hạn đến hôm nay · Xếp theo ngày<ChevronRight size={14} aria-hidden="true"/></button>}
    </section>}
-   {ready&&<TaskHubLibrary entries={selected} values={life.values} extras={connections.extras} today={today} focused={session.app!=='all'} limit={limit} contextKey={[session.filter,session.query.trim(),session.sort,session.app].join(':')} railOffsets={railOffsets.current} onRailScroll={rememberRail} onOpen={openEntry} onComplete={ready?completeEntry:undefined} inToday={dueEntries.slice(0,3).filter(entry=>entry.records).map(entry=>entry.id)} onSource={focusSource} renderAppIcon={renderAppIcon}/>}
+   {ready&&<TaskHubLibrary entries={selected} values={life.values} extras={connections.extras} today={today} focused={session.app!=='all'} limit={limit} contextKey={[session.filter,session.query.trim(),session.sort,session.app].join(':')} railOffsets={railOffsets.current} onRailScroll={rememberRail} onOpen={openEntry} onComplete={ready?completeEntry:undefined} inToday={dueEntries.slice(0,3).filter(entry=>entry.records).map(entry=>entry.id)} onSource={focusSource} renderAppIcon={renderAppIcon} focus={focusRows}/>}
    {ready&&session.app!=='all'&&selected.length>limit&&<button className="th-load-more" onClick={()=>setLimit(limit+12)}>Xem thêm {Math.min(12,selected.length-limit)} mục<Plus size={16}/></button>}
    {ready&&!selected.length&&<div className="th-empty"><div className="th-empty-art" aria-hidden="true"><img src={'/task-art/empty-'+emptyArt+'-v4.webp'} alt="" width={640} height={640} loading="lazy" decoding="async" draggable={false}/></div><h4>{session.query||session.app!=='all'?'Chưa có việc phù hợp':session.filter==='done'?'Để dành một khoảng cho điều đã xong':session.filter==='all'?'Một chỗ trống, cho dự định mới':'Chưa có mục '+FILTERS.find(f=>f.id===session.filter)?.label.toLowerCase()}</h4><p>{session.query||session.app!=='all'?'Thử từ khoá khác hoặc xem lại mọi nguồn.':'Các việc bạn lưu ở mini app sẽ tự tập hợp ở đây. Bạn cũng có thể bắt đầu bằng một dự định của riêng mình.'}</p>{session.query||session.app!=='all'?<button className="th-secondary" onClick={()=>updateSession({query:'',app:'all'})}>Xem mọi nguồn</button>:<button className="th-primary" onClick={()=>create()}><Plus size={17}/>Giữ một dự định</button>}</div>}
   </section>
@@ -170,6 +177,7 @@ export function TaskHub({owner,ready:rootReady,items,tickets,onChange,notify,onO
    </form>
   </LifeDialog>}
   {undo&&!layerOpen&&<div className="th-undo-toast" role="status"><span>{toastMessage||'Đã cập nhật bản lưu.'}</span><button onClick={undoChange}><RotateCcw size={14}/>Hoàn tác</button><button aria-label="Ẩn thông báo" onClick={()=>setUndo(null)}><X size={15}/></button></div>}
+  {focusNotice&&!undo&&!layerOpen&&<div className="th-undo-toast" role="status"><span>{focusNotice.message}</span><button onClick={focusNotice.undo}><RotateCcw size={14}/>Hoàn tác</button><button aria-label="Ẩn thông báo" onClick={focus!.onNoticeClose}><X size={15}/></button></div>}
   {purge&&<LifeDialog title="Xoá vĩnh viễn việc này?" onClose={()=>setPurge(null)} className="th-dialog th-discard"><p>“{purge.text}” sẽ được xoá khỏi bản lưu. Thao tác này không có hoàn tác.</p><div className="th-discard-actions"><button className="th-secondary" onClick={()=>setPurge(null)}>Giữ lại</button><button className="th-primary" disabled={!ready} onClick={()=>{if(commit({type:'purge',id:purge.id},'Đã xoá vĩnh viễn việc.'))setPurge(null);}}>Xác nhận xoá</button></div></LifeDialog>}
   {discard&&<LifeDialog title="Giữ thay đổi đang sửa?" onClose={()=>setDiscard(false)} className="th-dialog th-discard"><p>Bản nháp chưa được lưu. Bạn có thể lưu lại hoặc bỏ phần vừa chỉnh.</p><div className="th-discard-actions"><button className="th-secondary" onClick={()=>setDiscard(false)}>Sửa tiếp</button><button className="th-secondary" onClick={()=>{setDiscard(false);setEditor(null);setError('');}}>Bỏ thay đổi</button><button className="th-primary" disabled={!editor?.item.text.trim()||!ready} onClick={()=>saveEditor()}>Lưu lại</button></div></LifeDialog>}
  </div>;

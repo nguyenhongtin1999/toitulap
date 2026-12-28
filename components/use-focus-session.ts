@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {appStorage} from '../lib/app-storage';
-import {emptyFocus,focusRemaining,focusClockJump,legacyFocusSeconds} from '../lib/focus-session.mjs';
+import {emptyFocus,focusRemaining,focusClockJump,isTaskFocus,legacyFocusSeconds} from '../lib/focus-session.mjs';
 import {focusDeviceKey,readFocusDevice,writeFocusDevice} from '../lib/focus-device.mjs';
 import {createRecordId} from '../lib/record-id.mjs';
 import type {FocusRecord} from '../lib/focus-types';
@@ -42,7 +42,7 @@ export function useFocusSession(owner:string,enabled:boolean,locked:boolean){
   if(!enabled||locked||loaded.owner!==owner||!loaded.ready||loaded.conflict||loaded.value.session?.state!=='running')return;
   let wall=Date.now(),mono=performance.now(),busy=false;
   const tick=()=>{const current=state.current,s=current.value.session,now=Date.now(),monotonic=performance.now();setAt(now);
-   if(s?.state==='running'&&!busy){const jump=focusClockJump(now-wall,monotonic-mono);if(jump||now<s.updatedAt-1000||focusRemaining(current.value,now)===0){busy=true;void send(jump?{type:'clock-review',seconds:focusRemaining(current.value,wall)}:{type:'reconcile'}).finally(()=>{busy=false;});}}
+   if(s?.state==='running'&&!busy){/* Phiên mở từ trang Việc: khoá màn hình rồi mở lại thì giờ vẫn trôi như thường, không bắt xem lại giờ. */const jump=focusClockJump(now-wall,monotonic-mono)&&!(isTaskFocus(s.id)&&now>=wall);if(jump||now<s.updatedAt-1000||focusRemaining(current.value,now)===0){busy=true;void send(jump?{type:'clock-review',seconds:focusRemaining(current.value,wall)}:{type:'reconcile'}).finally(()=>{busy=false;});}}
    wall=now;mono=monotonic;
   };
   tick();const timer=window.setInterval(tick,1000);const visible=()=>{if(!document.hidden)tick();};window.addEventListener('focus',visible);document.addEventListener('visibilitychange',visible);

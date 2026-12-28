@@ -1,8 +1,10 @@
 "use client";
 
-import { ArrowUpRight, ChevronUp, Ellipsis, Pause, Play } from "lucide-react";
-import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowUpRight, Check, ChevronUp, Ellipsis, ListPlus, Pause, Play } from "lucide-react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { FocusRecord } from "../lib/focus-types";
+import { SMALL_STEP_MAX } from "../lib/task-focus";
+import type { TaskFocusAnswers } from "./use-task-focus";
 import type { IslandMetricsOverrides } from "../lib/islandcn/config";
 import { useIslandContext } from "../lib/islandcn/context";
 import { Island } from "../lib/islandcn/island-root";
@@ -15,7 +17,10 @@ export type FocusIslandSession = {
   objective: string;
   duration: number;
   seconds: number;
-  state: "running" | "paused";
+  /** asking: hết giờ một việc mở từ trang Việc, đang chờ trả lời việc tới đâu. */
+  state: "running" | "paused" | "asking";
+  /** Giờ máy bị vặn lùi giữa chừng nên không biết đã đủ phút chưa. */
+  clockChanged?: boolean;
 };
 
 type FocusIslandCommand = { type: "pause" | "start" } | { type: "end"; confirm: true };
@@ -25,6 +30,9 @@ type Props = {
   onOpen: () => void;
   onNext: () => void;
   collapseRef: { current: (() => boolean) | null };
+  answers: TaskFocusAnswers;
+  /** Mã phiên mà người dùng đã tự thu gọn câu hỏi: sang trang khác không tự mở lại nữa. */
+  askClosedRef: { current: string | null };
 };
 
 const metrics: IslandMetricsOverrides = {
@@ -79,11 +87,11 @@ function FocusClock() {
 }
 
 function CompactFocus() {
-  const paused = useFocusIsland().session.state === "paused";
+  const { state } = useFocusIsland().session;
   return (
     <span className="focus-island-compact">
       <FocusClock />
-      <span className="oco-caption">{paused ? "Tạm dừng" : "Focus"}</span>
+      <span className="oco-caption">{state === "asking" ? "Hết giờ" : state === "paused" ? "Tạm dừng" : "Focus"}</span>
     </span>
   );
 }
@@ -185,8 +193,75 @@ function ExpandedFocus() {
   );
 }
 
+/** Hết giờ: hỏi việc tới đâu, ngay trong đồng hồ. */
+function AskFocus() {
+  const { session, answers } = useFocusIsland();
+  const [splitting, setSplitting] = useState(false);
+  const [step, setStep] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const pending = useRef(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  async function answer(run: () => Promise<string>) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError("");
+    setError(await run());
+    pending.current = false;
+    setBusy(false);
+  }
+
+  function split(event: FormEvent) {
+    event.preventDefault();
+    if (step.trim()) void answer(() => answers.split(step));
+    else input.current?.focus({ preventScroll: true });
+  }
+
+  useLayoutEffect(() => {
+    if (splitting) input.current?.focus({ preventScroll: true });
+  }, [splitting]);
+
+  return (
+    <div className="focus-island-panel focus-island-ask">
+      {splitting ? (
+        <form className="focus-island-split" onSubmit={split}>
+          <label>
+            <span className="focus-island-question">Bước nhỏ nhất bạn làm được ngay?</span>
+            <input ref={input} value={step} maxLength={SMALL_STEP_MAX} autoComplete="off" enterKeyHint="done" placeholder="Ví dụ: chỉ mở ra xem trước" onChange={(event) => setStep(event.target.value)} />
+          </label>
+          <div className="focus-island-actions is-split">
+            <button type="submit" className="focus-island-action is-primary" disabled={busy}>Giữ bước này</button>
+            <button type="button" className="focus-island-action" disabled={busy} onClick={() => { setSplitting(false); setError(""); }}>Để sau</button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <p className="focus-island-question" role="status">
+            <small>{session.objective}</small>
+            <b>{session.clockChanged ? "Giờ trên máy vừa đổi." : `Hết ${Math.round(session.duration / 60)} phút.`}</b> Việc này tới đâu rồi?
+          </p>
+          <div className="focus-island-actions is-answers">
+            <button type="button" className="focus-island-action is-primary" disabled={busy} onClick={() => void answer(answers.done)}><Check size={16} aria-hidden="true" />Xong rồi</button>
+            <button type="button" className="focus-island-action" disabled={busy} aria-label="Làm tiếp 25 phút" onClick={() => void answer(answers.more)}><Play size={14} aria-hidden="true" />Làm tiếp</button>
+            <button type="button" className="focus-island-action" disabled={busy} onClick={() => setSplitting(true)}><ListPlus size={16} aria-hidden="true" />Chia nhỏ</button>
+          </div>
+        </>
+      )}
+      {error && <p className="focus-island-error" role="status">{error}</p>}
+    </div>
+  );
+}
+
+function OpenFocus() {
+  return useFocusIsland().session.state === "asking" ? <AskFocus /> : <ExpandedFocus />;
+}
+
 function FocusIslandRenderer({ sessionId, collapseRef }: { sessionId: string; collapseRef: Props["collapseRef"] }) {
   const { store } = useIslandContext()!;
+  const { session, askClosedRef } = useFocusIsland();
+  const asking = session.state === "asking";
 
   useLayoutEffect(() => {
     // Slot components read the app's session through context. A clock tick leaves the
@@ -196,7 +271,7 @@ function FocusIslandRenderer({ sessionId, collapseRef }: { sessionId: string; co
       label: "Phiên Focus",
       onPress: () => store.api.expand(sessionId),
       compact: { leading: <span className="focus-island-compact-space" aria-hidden="true" />, trailing: <CompactFocus /> },
-      expanded: { bottom: <ExpandedFocus /> },
+      expanded: { bottom: <OpenFocus /> },
     }));
     const collapse = () => {
       if (store.api.presentation !== "expanded") return false;
@@ -210,6 +285,19 @@ function FocusIslandRenderer({ sessionId, collapseRef }: { sessionId: string; co
       store.instantly(() => store.api.end(sessionId));
     };
   }, [collapseRef, sessionId, store]);
+
+  useLayoutEffect(() => {
+    // Câu hỏi tự mở một lần. Chạm ra ngoài là thu gọn, chạm lại vào đồng hồ thì mở lại.
+    if (!asking || askClosedRef.current === sessionId) return;
+    store.api.expand(sessionId);
+    let open = true;
+    const stop = store.subscribe(() => {
+      // Đồng hồ bị gỡ khi sang trang khác không phải là người dùng thu gọn.
+      const kept = store.api.activities.some((activity) => activity.id === sessionId);
+      if (open && kept && store.api.presentation !== "expanded") askClosedRef.current = sessionId;
+    });
+    return () => { open = false; stop(); };
+  }, [askClosedRef, asking, sessionId, store]);
 
   return <Island className="focus-island" locale="vi" label="Hoạt động Focus" keyline="on" surfaceDecoration={<IslandWindow scene="focus" />} />;
 }

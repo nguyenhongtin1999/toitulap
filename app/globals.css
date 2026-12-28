@@ -523,6 +523,50 @@ html[data-reduce-motion="true"] .app-utility-logo { transition: none; }
 }
 .focus-island-confirm .focus-island-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .focus-island-error { color: #ffd0cd; }
+/* Hết giờ: câu hỏi ở trên, nút ở đáy đồng hồ. 126px là phần ruột của đồng hồ khi mở ở cỡ thấp nhất. */
+.focus-island-ask { min-height: 126px; align-content: space-between; }
+.focus-island-question {
+  min-height: 40px;
+  margin: 0;
+  margin-inline-start: min(64px, 21%);
+  color: var(--focus-island-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.focus-island-question b { font-weight: 820; }
+.focus-island-question small {
+  display: block;
+  margin-bottom: 2px;
+  overflow: hidden;
+  color: var(--focus-island-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-island-actions.is-answers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.focus-island-actions.is-answers .focus-island-action { gap: 4px; padding: 0 4px; font-size: 12.5px; white-space: nowrap; }
+.focus-island-actions.is-split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.focus-island-split { display: grid; gap: 9px; margin: 0; }
+.focus-island-split label { display: grid; gap: 12px; }
+.focus-island-split .focus-island-question { display: flex; align-items: center; min-height: 46px; font-size: 13px; font-weight: 760; line-height: 1.45; }
+.focus-island-split input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 12px;
+  background: #2f2c38;
+  color: var(--focus-island-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.focus-island-split input::placeholder { color: var(--focus-island-muted); opacity: 1; }
+.focus-island-split input:focus-visible { outline: 2px solid var(--focus-island-accent); outline-offset: 1px; }
 
 @media (max-width: 600px) {
   .focus-island-anchor { top: calc(8px + env(safe-area-inset-top)); }

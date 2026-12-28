@@ -248,3 +248,11 @@ console.log(`Task hub: ${renders} semantic renders and ${actions} actions verifi
  apply('line',{line:{id:'partial-rent',title:'Tiền nhà còn lại',amountVnd:2000000,envelopeId:null,dueDate:localDay()}});apply('pay',{lineId:'partial-rent',amountVnd:1000000,day:localDay()});apply('refund',{expenseId:finance.lines.find(l=>l.paymentFor)?.id,amountVnd:200000,day:localDay()});
  records=[];view=render({}, {values:{finance}});const card=nodes(view.tree).find(n=>n.type==='article'&&n.props?.['data-source-card']==='payment');assert.ok(card);assert.match(text(card),/Còn phải trả1\.200\.000/);assert.doesNotMatch(text(card),/Số tiền đã ghi2\.000\.000/);
 }
+// Nút "Bắt đầu" chỉ có khi app truyền đồng hồ vào; mở lựa chọn chưa ghi gì, lời báo đổi việc kèm Hoàn tác.
+{
+ records=[task({id:'timed',text:'Đọc mười trang'}),task({id:'timed-wait',text:'Chờ trả lời',hub:{stage:'waiting',app:'tasks',waitingFor:'thư',updatedAt:at}})];view=render();assert.doesNotMatch(view.html,/th-focus/);
+ const started:any[]=[];let undone=0;const focus={active:null,start:(record:PersonalTask,app:string,minutes:number)=>started.push([record.id,app,minutes]),notice:null,onNoticeClose:()=>{}} as any,before=writes;
+ view=render({},{},{},true,{focus});click(view.tree,'Bắt đầu: Đọc mười trang');assert.equal(state(11),'task:timed');assert.ok(!nodes(view.tree).some(n=>n.props?.['aria-label']==='Bắt đầu: Chờ trả lời'));
+ view=render({11:'task:timed'},{},{},true,{focus});click(view.tree,'Chỉ 2 phútViệc đang ngại');assert.deepEqual(started,[['timed','health',2]]);assert.equal(state(11),null);assert.equal(writes,before);
+ view=render({},{},{},true,{focus:{...focus,active:{taskId:'timed',state:'paused'},notice:{id:'n',message:'Đã chuyển sang việc này.',undo:()=>{undone++;}}}});assert.match(view.html,/Tạm dừng/);assert.match(view.html,/Đã chuyển sang việc này\./);click(view.tree,'Hoàn tác');assert.equal(undone,1);
+}

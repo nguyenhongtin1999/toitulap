@@ -217,6 +217,8 @@ export function hubDueCounts(entries:HubEntry[],today:string){
 }
 /** Việc tự ghi một bước, còn mở: được đánh dấu xong ngay trên thẻ. */
 export const hubQuickRecord=(entry:HubEntry)=>entry.records?.length===1&&ACTIVE_STAGES.includes(entry.stage)&&!entry.records[0].done&&!entry.records[0].archivedAt&&!entry.records[0].deletedAt?entry.records[0]:null;
+/** Bản ghi mà nút "Bắt đầu" sẽ chạy: chính việc đó, hoặc bước còn mở đầu tiên của kế hoạch. Việc đang chờ thì chưa có gì để làm. */
+export const hubFocusRecord=(entry:HubEntry)=>entry.stage!=='doing'&&entry.stage!=='intention'?null:entry.records?.find(record=>!record.done&&!record.archivedAt&&!record.deletedAt&&record.hub?.stage!=='waiting')||null;
 /** Ngày gợi nhanh khi đặt hạn: hôm nay, ngày mai, thứ Bảy gần nhất (đang cuối tuần thì sang thứ Bảy tuần sau). */
 export function hubQuickDays(today:string):{id:'today'|'tomorrow'|'weekend';label:string;day:string}[]{
  const weekday=new Date(today+'T12:00:00Z').getUTCDay(),weekend=weekday===6||weekday===0;
