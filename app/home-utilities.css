@@ -5,10 +5,10 @@
 .utilities-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:3px 1px 19px; }
 .utilities-heading p { margin:0 0 4px; color:#375b72; font-size:.875rem; line-height:1.45; font-weight:550; }
 .utilities-heading h2 { margin:0; color:#142d43; font-size:2.25rem; line-height:1.15; font-weight:780; letter-spacing:-.045em; }
-.uw-page-refresh { display:grid; place-items:center; width:46px; height:46px; flex:0 0 auto; color:#285470; border:1px solid #ffffffc7; border-radius:50%; background:linear-gradient(140deg,#ffffffc4,#ffffff4f); box-shadow:inset 0 1px 1px #fff,0 6px 18px #204c7020; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); cursor:pointer; }
+.uw-page-refresh { display:grid; place-items:center; width:46px; height:46px; flex:0 0 auto; color:#285470; border:1px solid #ffffffc7; border-radius:50%; background:linear-gradient(140deg,#ffffffc4,#ffffff4f); box-shadow:inset 0 1px 1px #fff,0 6px 18px #204c7020; -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); cursor:pointer; }
 .uw-page-refresh:disabled { opacity:.5; cursor:default; }
 .utilities-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
-.utility-widget { --uw-fallback:#f5f9ff; position:relative; display:flex; flex-direction:column; border-radius:28px; padding:16px; background:linear-gradient(138deg,#fffffff0,#f4f9ffbd); border:1px solid #ffffffbd; box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px #ffffff54,0 10px 22px #17477120,0 2px 3px #1434580a; backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6); isolation:isolate; }
+.utility-widget { --uw-fallback:#f5f9ff; position:relative; display:flex; flex-direction:column; border-radius:28px; padding:16px; background:linear-gradient(138deg,#fffffff0,#f4f9ffbd); border:1px solid #ffffffbd; box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px #ffffff54,0 10px 22px #17477120,0 2px 3px #1434580a; -webkit-backdrop-filter:blur(24px) saturate(1.6); backdrop-filter:blur(24px) saturate(1.6); isolation:isolate; }
 .utility-widget button { border:0; background:none; color:inherit; cursor:pointer; text-align:left; -webkit-tap-highlight-color:transparent; touch-action:manipulation; font:inherit; transition:background .18s,transform .18s,opacity .18s; }
 .utility-widget button:disabled { cursor:default; opacity:.42; }
 .utility-widget button:focus-visible, .uw-page-refresh:focus-visible { outline:3px solid #146cba; outline-offset:4px; border-radius:12px; }
@@ -172,7 +172,7 @@
 /* Paging is the transition: cards keep their opacity and position throughout it. */
 
 /* Sheets reuse the app's dialog focus and account boundaries. */
-.iphone-shell .life-editor:has(.uw-sheet),.iphone-shell .life-editor:has(.uw-music-sheet) { border-radius:32px; border-color:#ffffffb0; background:linear-gradient(140deg,#fffffff0,#f2f5ffed); box-shadow:0 18px 50px #283e6633,inset 0 1px 1px #fff; backdrop-filter:blur(30px); -webkit-backdrop-filter:blur(30px); }
+.iphone-shell .life-editor:has(.uw-sheet),.iphone-shell .life-editor:has(.uw-music-sheet) { border-radius:32px; border-color:#ffffffb0; background:linear-gradient(140deg,#fffffff0,#f2f5ffed); box-shadow:0 18px 50px #283e6633,inset 0 1px 1px #fff; -webkit-backdrop-filter:blur(30px); backdrop-filter:blur(30px); }
 .life-editor:has(.uw-sheet) > header,.life-editor:has(.uw-music-sheet) > header { margin-bottom:18px; }
 .life-editor:has(.uw-sheet) > header h3,.life-editor:has(.uw-music-sheet) > header h3 { font-size:1.25rem; letter-spacing:-.035em; }
 .life-editor:has(.uw-sheet) > header button,.life-editor:has(.uw-music-sheet) > header button { width:40px; height:40px; flex:0 0 auto; border-radius:50%; border:1px solid #dce3ee; }
@@ -312,7 +312,7 @@
 [data-reduce-motion="true"] .utility-food.shuffling .uw-food-dish,[data-reduce-motion="true"] .utility-food.shuffling .uw-food-shuffle-icon,[data-reduce-motion="true"] .uw-food-sparkle,[data-reduce-motion="true"] .uw-food-progress { animation:none; }
 [data-reduce-motion="true"] .uw-food-progress { transform:scaleX(1); }
 @media (prefers-reduced-transparency:reduce) {
-  .utility-widget { background:var(--uw-fallback)!important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .utility-widget { background:var(--uw-fallback)!important; -webkit-backdrop-filter:none; backdrop-filter:none; }
   .uw-calendar { background:#edf5fc; }
   .iphone-shell[data-theme="dark"] .uw-calendar { background:#364962; }
 }

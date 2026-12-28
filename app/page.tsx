@@ -126,6 +126,7 @@ import {cmsListed} from "../lib/cms-guide-presentation";
 import { AccountProvider, AccountSyncNotice, useAccount } from "../components/account-provider";
 import { AccountPanel } from "../components/account-panel";
 import { appStorage, subscribeAppStorage } from "../lib/app-storage";
+import { mergeRecord } from "../lib/merge-records.mjs";
 import { applyDisplayPrefs, TEXT_SIZE_KEY, textSize } from "../lib/text-size";
 import { rememberAppearance } from "../lib/launch-theme";
 import { RELEASE_NOTES } from "../content/release-notes";
@@ -1699,6 +1700,30 @@ function HomePage() {
       setHydrated(true);
     });
   }, [setCoachHistory,setCoachNewsSeen,setCoachNoticePrefs,setCoachVoice]);
+
+  // Máy khác cùng tài khoản vừa lưu thêm: nhận phần mới ngay khi app đang mở, vẫn giữ điều vừa làm trên máy này.
+  useEffect(() => {
+    if (!hydrated) return;
+    return subscribeAppStorage((key, value, remote) => {
+      if (!remote) return;
+      const take = <T,>(set: (update: (current: T) => T) => void, empty: T) => set((current) => {
+        const merged = mergeRecord(key, remote.before, JSON.stringify(current), value).value;
+        return merged === null ? empty : JSON.parse(merged) as T;
+      });
+      if (key === "ttl-os-completed") take(setCompleted, []);
+      else if (key === "ttl-os-documents") take(setDocumentChecks, defaultDocumentChecks);
+      else if (key === "ttl-os-incident-tickets") take(setIncidentTickets, {});
+      else if (key === "ttl-os-calendar-checks") take(setCalendarChecks, []);
+      else if (key === "ttl-os-custom-reminders") take(setCustomReminders, []);
+      else if (key === "ttl-os-notification-read") take(setNotificationRead, []);
+      else if (key === "ttl-os-notification-dismissed") take(setNotificationDismissed, []);
+      else if (key === NOTICE_SNOOZE_KEY) take(setNoticeSnoozes, []);
+      else if (key === "ttl-os-pack-checks") take<Record<PackMode, string[]>>(setPackChecks, { "Sáng mai": [], "Công tác": [], "Du lịch": [] });
+      else if (key === "ttl-os-roommate-agreements") take(setRoommateAgreements, []);
+      else if (key === "ttl-os-quick-captures") take(setQuickCaptures, []);
+      else if (key === COACH_HISTORY_KEY) take(setCoachHistory, { conversations: [], activeId: null, drafts: {} } as unknown as CoachHistoryRecord);
+    });
+  }, [hydrated, setCoachHistory]);
 
   useEffect(() => {
     if (!hydrated) return;

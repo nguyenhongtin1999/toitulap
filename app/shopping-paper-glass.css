@@ -25,7 +25,7 @@
 :root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--sp-focus);outline-offset:4px}
 :root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) :is(button,a,summary){touch-action:manipulation;min-height:44px}
 :root .iphone-shell .shopping-paper :is(h2,h3,h4,p,strong,small,span){overflow-wrap:anywhere}
-:root .iphone-shell .shopping-paper :is(.shopping-cover,.shopping-toolbar,.everyday-row,.everyday-empty,.shopping-share){border:1px solid var(--sp-line);background:var(--sp-glass);box-shadow:var(--sp-card-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root .iphone-shell .shopping-paper :is(.shopping-cover,.shopping-toolbar,.everyday-row,.everyday-empty,.shopping-share){border:1px solid var(--sp-line);background:var(--sp-glass);box-shadow:var(--sp-card-shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 :root .iphone-shell .shopping-paper .shopping-kicker{display:block;font-size:.59375rem;line-height:1.8;font-weight:800;letter-spacing:.045em;color:var(--sp-label)}
 
 /* A useful overview, with the tote as a separate decorative object. */
@@ -56,7 +56,7 @@
 :root .iphone-shell .shopping-paper .everyday-tabs button[aria-pressed=true]{background:#345bdd;color:#fff;border-color:#263a9d;box-shadow:0 2px 0 #263a9d}
 
 /* The estimate is a receipt, with the missing-price explanation beside the amount. */
-:root .iphone-shell .shopping-paper .everyday-result{position:relative;margin:0 0 27px;padding:17px 18px 16px;border:1px solid var(--sp-line);border-radius:5px 20px 20px 5px;background:linear-gradient(110deg,var(--sp-wash-b),transparent),var(--sp-glass);box-shadow:var(--sp-card-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root .iphone-shell .shopping-paper .everyday-result{position:relative;margin:0 0 27px;padding:17px 18px 16px;border:1px solid var(--sp-line);border-radius:5px 20px 20px 5px;background:linear-gradient(110deg,var(--sp-wash-b),transparent),var(--sp-glass);box-shadow:var(--sp-card-shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 :root .iphone-shell .shopping-paper .everyday-result::before{content:'';position:absolute;top:13px;bottom:13px;left:6px;border-left:1px dashed var(--sp-line)}
 :root .iphone-shell .shopping-paper .everyday-result>span{font-size:.6875rem;font-weight:700;color:var(--sp-muted)}
 :root .iphone-shell .shopping-paper .everyday-result>strong{margin:8px 0;font-size:clamp(1.5rem,7.3cqi,2rem);font-weight:850;color:var(--sp-ink);line-height:1.35;letter-spacing:-.04em}
@@ -104,7 +104,7 @@
 :root .iphone-shell .shopping-paper .tool-evidence{font-size:.6875rem;line-height:1.9;color:var(--sp-muted);margin-top:13px}
 
 /* Portal dialog owns its palette; it is outside the app's DOM subtree. */
-:root .iphone-shell .life-editor.shopping-glass-dialog{display:flex;flex-direction:column;padding:0;overflow:hidden;border-color:var(--sp-line);border-radius:25px;background:var(--sp-glass);color:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-cut),0 18px 50px #0003;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+:root .iphone-shell .life-editor.shopping-glass-dialog{display:flex;flex-direction:column;padding:0;overflow:hidden;border-color:var(--sp-line);border-radius:25px;background:var(--sp-glass);color:var(--sp-ink);box-shadow:0 0 0 2px var(--sp-cut),0 18px 50px #0003;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 :root .iphone-shell .shopping-glass-dialog>header{flex:none;margin:0;padding:14px 16px;border-bottom:1px solid var(--sp-line);background:var(--sp-solid);gap:10px}
 :root .iphone-shell .shopping-glass-dialog>header h3{font-size:1.0625rem;line-height:1.65;font-weight:800;letter-spacing:-.03em;color:var(--sp-ink)}
 :root .iphone-shell .shopping-glass-dialog>header>.life-icon{width:44px;height:44px;border:1px solid var(--sp-line);border-radius:50%;background:var(--sp-glass);color:var(--sp-ink)}
@@ -132,5 +132,5 @@
 }
 @media(max-width:360px){:root .iphone-shell .app-shopping .shopping-paper{padding-inline:14px}:root .iphone-shell .shopping-glass-dialog .everyday-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-@media(prefers-reduced-transparency:reduce){:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog){--sp-glass:var(--sp-solid)}:root .iphone-shell .shopping-paper :is(.shopping-cover,.shopping-toolbar,.everyday-row,.everyday-empty,.shopping-share,.everyday-result),:root .iphone-shell .life-editor.shopping-glass-dialog{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog){--sp-glass:var(--sp-solid)}:root .iphone-shell .shopping-paper :is(.shopping-cover,.shopping-toolbar,.everyday-row,.everyday-empty,.shopping-share,.everyday-result),:root .iphone-shell .life-editor.shopping-glass-dialog{-webkit-backdrop-filter:none;backdrop-filter:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .iphone-shell :is(.app-shopping .shopping-paper,.shopping-glass-dialog){--sp-glass:var(--sp-solid)}}

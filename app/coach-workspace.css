@@ -241,7 +241,7 @@
 .cg-follow-ups {display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
 .cg-follow-ups button {max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--cg-line);border-radius:14px;background:var(--cg-surface);color:var(--cg-ink);font-size:.875rem!important;line-height:1.5;text-align:left;}
 .coach-input-label {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
-.app-coach .coach-chat-composer {position:relative;z-index:36;flex:none;padding:10px 16px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--cg-line);background:var(--cg-surface);color:var(--cg-ink);backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15);box-shadow:0 -6px 20px rgba(32,42,68,.04);}
+.app-coach .coach-chat-composer {position:relative;z-index:36;flex:none;padding:10px 16px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--cg-line);background:var(--cg-surface);color:var(--cg-ink);-webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);box-shadow:0 -6px 20px rgba(32,42,68,.04);}
 .coach-composer-input {display:flex;align-items:flex-end;gap:5px;min-height:56px;padding:5px 6px 5px 12px;border:1px solid var(--cg-line);border-radius:20px;background:var(--cg-paper);box-shadow:inset 0 1px 0 var(--cg-rim);}
 .coach-composer-input:focus-within {border-color:var(--cg-accent);box-shadow:0 0 0 2px var(--cg-selected);}
 .coach-composer-input textarea {flex:1;min-width:0;width:100%;min-height:44px;max-height:min(24dvh,10rem);margin:0;padding:11px 0;border:0;outline:none;resize:none;background:transparent;color:var(--cg-ink);font:inherit;font-size:1rem;line-height:1.5;overflow-y:auto;}
@@ -473,7 +473,7 @@
 .coach-open-action {display:flex;gap:8px;min-height:50px;border-radius:16px;background:var(--cg-strong);color:var(--cg-strong-ink);box-shadow:none;}
 .cg-follow-ups button {border-radius:999px;background:var(--cg-paper);padding:10px 15px;font-weight:650;}
 .app-coach > .mini-app-scroll {-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px);mask-image:linear-gradient(to bottom,transparent 0,#000 12px);}
-.app-coach .coach-chat-composer {border-top:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+.app-coach .coach-chat-composer {border-top:0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;}
 .coach-composer-input {display:grid;grid-template-columns:auto minmax(0,1fr) 44px 44px;grid-template-areas:"ctx text mic send";align-items:end;gap:6px;padding:7px;border:1px solid var(--cg-line);border-radius:24px;background:var(--cg-paper);box-shadow:var(--cg-shadow);}
 .coach-composer-input textarea {grid-area:text;padding:11px 8px;}
 .coach-composer-input .coach-context-host {grid-area:ctx;min-width:0;overflow:hidden;}
@@ -505,7 +505,7 @@
  .coach-answer-footer {grid-template-columns:1fr;}
 
 }
-@media(prefers-reduced-transparency:reduce) {.app-coach {--cg-surface:var(--cg-paper);}.app-coach .coach-chat-composer {backdrop-filter:none;-webkit-backdrop-filter:none;}}
+@media(prefers-reduced-transparency:reduce) {.app-coach {--cg-surface:var(--cg-paper);}.app-coach .coach-chat-composer {-webkit-backdrop-filter:none;backdrop-filter:none;}}
 @media(prefers-reduced-motion:reduce) {:is(.app-coach,.coach-history-overlay,.cg-sheet) *,:is(.app-coach,.coach-history-overlay,.cg-sheet) *::before,:is(.app-coach,.coach-history-overlay,.cg-sheet) *::after {animation:none!important;transition:none!important;}.app-coach :is(button,summary):active,.app-coach .cg-refresh:active svg {transform:none;}}
 html[data-reduce-motion="true"] :is(.app-coach,.coach-history-overlay,.cg-sheet) *,html[data-reduce-motion="true"] :is(.app-coach,.coach-history-overlay,.cg-sheet) *::before,html[data-reduce-motion="true"] :is(.app-coach,.coach-history-overlay,.cg-sheet) *::after {animation:none!important;transition:none!important;}
 html[data-reduce-motion="true"] .app-coach :is(button,summary):active,html[data-reduce-motion="true"] .app-coach .cg-refresh:active svg {transform:none;}

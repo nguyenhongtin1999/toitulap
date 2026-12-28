@@ -5,6 +5,7 @@ import { AccountSyncNotice, useAccount, type AccountMode } from './account-provi
 import { MembershipPlans } from './membership-plans';
 import {useSystemBack} from './use-system-back';
 import { appStorage, readGuestRecords } from '../lib/app-storage';
+import { hasGuestDeviceData } from '../lib/guest-transfer';
 import {AvatarPhoto} from './avatar-photo';
 import { BrandWordmark } from './brand-wordmark';
 import { KeyTag } from './key-tag';
@@ -27,6 +28,9 @@ function Contact({ value = '' }: { value?: string }) {
   return at > 0 ? <>{value.slice(0, at)}<wbr/>{value.slice(at)}</> : <>{value}</>;
 }
 type AccountPanelProps={onProfile:()=>void;onData:()=>void;onSaved:()=>void};
+/** Dòng nhắc ngay dưới nút tạo tài khoản. Mở ở thẻ mới để không mất phần đang điền. */
+function RegisterTerms(){return <p className="auth-terms">Khi tạo tài khoản, bạn đồng ý với <a href="/dieu-khoan" target="_blank" rel="noopener">Điều khoản sử dụng</a> và đã xem <a href="/quyen-rieng-tu" target="_blank" rel="noopener">Quyền riêng tư</a>.</p>;}
+
 export function AccountPanel(props:AccountPanelProps){
   const account=useAccount();
   return account.accountScreen==='plans'?<MembershipPlans/>:<AccountAuthPanel {...props}/>;
@@ -50,7 +54,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
   try { profile = JSON.parse(appStorage.getItem('ttl-os-user-profile') || '{}'); } catch {}
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('mode') === 'register') void a.navigate('register');
-    setHasGuestData(Object.keys(readGuestRecords()).some(key => ['ttl-os-quick-captures','ttl-os-completed','ttl-os-user-profile','ttl-os-tool-state'].includes(key)));
+    setHasGuestData(Object.keys(readGuestRecords()).some(key => ['ttl-os-quick-captures','ttl-os-completed','ttl-os-user-profile','ttl-os-tool-state'].includes(key))||hasGuestDeviceData());
     try { const draft = sessionStorage.getItem(DRAFT_KEY); if (draft) setName(draft.slice(0,60)); } catch {}
     root.current?.focus(); return clearPhoneChallenge;
   }, []);
@@ -145,6 +149,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
             <button onClick={onData}><span className="is-sky"><CloudCheck size={20}/></span><div><strong>Dữ liệu của tôi</strong><small>Quản lý và xuất dữ liệu</small></div><ChevronRight size={18}/></button>
           </section>
           <dl className="member-facts"><div><dt>Đăng nhập bằng</dt><dd>{providerLabel(a.session.account?.provider)}</dd></div><div><dt>Tham gia</dt><dd>{new Date(a.session.account?.createdAt||0).toLocaleDateString('vi-VN')}</dd></div></dl>
+          {a.welcome&&<p className="account-success" role="status"><Check size={18}/>{a.welcome.done}</p>}{a.welcome?.missed&&<p className="account-inline-error" role="alert"><Info size={18}/>{a.welcome.missed}</p>}
           {a.status==='saved'&&a.error&&<p className="account-inline-error" role="alert"><Info size={18}/>{a.error}</p>}
           {confirmLogout?<div className="account-logout-confirm"><strong>Đăng xuất khỏi Tôi Tự Lập?</strong><p>Dữ liệu đã đồng bộ vẫn được giữ trong tài khoản.</p><div><button ref={stayRef} className="account-secondary" disabled={busy} onClick={()=>setConfirmLogout(false)}>Ở lại</button><button className="account-danger" disabled={busy} onClick={()=>void run(a.logout)}>{busy?'Đang lưu…':'Đăng xuất'}</button></div></div>
             :<div className="member-actions"><button className="account-secondary" onClick={a.exportData}><Download size={18}/>Tải bản dự phòng</button><button ref={logoutRef} className="account-secondary account-logout" onClick={()=>setConfirmLogout(true)}><LogOut size={18}/>Đăng xuất</button></div>}{notice}
@@ -161,6 +166,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
             <div className="auth-contact is-verified"><span><ShieldCheck size={20}/></span><div><strong><Contact value={a.session.identity?.email||a.session.identity?.phone}/></strong><small>Đã xác minh, {providerLabel(a.session.identity?.provider)}</small></div></div>
             {hasGuestData&&<label className="account-transfer"><input type="checkbox" checked={importGuest} onChange={event=>setImportGuest(event.target.checked)} disabled={busy}/><span>Mang theo dữ liệu xem thử<small>Chỉ chọn nếu ghi chú và hồ sơ trên trình duyệt này là của bạn.</small></span></label>}
             {notice}<button className="account-primary account-wide auth-submit" disabled={busy}>Tạo tài khoản{spinner}</button>
+            <RegisterTerms/>
           </form>}
           <p className="auth-switch">Không phải bạn?<button type="button" disabled={busy} onClick={()=>void run(a.logout)}>Dùng tài khoản khác</button></p>
         </>:<>
@@ -171,6 +177,7 @@ function AccountAuthPanel({ onProfile, onData, onSaved }: AccountPanelProps) {
             {!resetting&&<div className="account-field"><div className="auth-field-heading"><label htmlFor="account-password">Mật khẩu</label>{!registering&&<button type="button" onClick={()=>switchMode('reset')} disabled={busy}>Quên mật khẩu?</button>}</div><div className="auth-input-wrap"><LockKeyhole size={19}/><input id="account-password" name="password" type={showPassword?'text':'password'} autoComplete={registering?'new-password':'current-password'} required minLength={registering?12:1} maxLength={128} value={password} onChange={event=>setPassword(event.target.value)} placeholder={registering?'Ít nhất 12 ký tự':'Nhập mật khẩu'} disabled={busy||!a.authReady}/><button type="button" aria-label={showPassword?'Ẩn mật khẩu':'Hiện mật khẩu'} aria-pressed={showPassword} onClick={()=>setShowPassword(value=>!value)}>{showPassword?<EyeOff size={20}/>:<Eye size={20}/>}</button></div>{registering&&<p className="auth-field-note">Kết hợp chữ hoa, chữ thường và số để bảo vệ tài khoản.</p>}</div>}
             {notice}<button className="account-primary account-wide auth-submit" disabled={busy||!a.authReady||(resetting&&cooldown>0)}>{busy?'Đang xử lý…':resetting?(cooldown?`Gửi lại sau ${cooldown}s`:'Gửi liên kết khôi phục'):registering?'Tạo tài khoản':'Đăng nhập'}{spinner}</button>
           </form>:<form onSubmit={submitPhone} aria-label={registering?'Đăng ký bằng số điện thoại':'Đăng nhập bằng số điện thoại'}><label className="account-field">Số điện thoại<div className="auth-input-wrap"><Smartphone size={19}/><input type="tel" name="phone" autoComplete="tel" inputMode="tel" required value={phone} onChange={event=>setPhone(event.target.value)} placeholder="0912 345 678" disabled={busy||otpSent||!a.authReady}/></div></label>{otpSent?<><div className="auth-otp-heading"><p>Nhập mã 6 số vừa gửi đến <strong>{phone}</strong>.</p><button type="button" disabled={busy} onClick={()=>{setOtpSent(false);setOtp('');clearPhoneChallenge();}}>Đổi số</button></div><label className="account-field" htmlFor="account-otp">Mã xác minh</label><input id="account-otp" className="auth-otp-input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} onChange={event=>setOtp(event.target.value.replace(/\D/g,''))} placeholder="000000" disabled={busy}/></>:<><p className="auth-field-note">Số Việt Nam bắt đầu bằng 0. Số quốc tế cần có mã quốc gia, ví dụ +84.</p><label className="account-transfer auth-sms-consent"><input type="checkbox" checked={smsConsent} onChange={event=>setSmsConsent(event.target.checked)} required disabled={busy||!a.authReady}/><span>Tôi đồng ý nhận mã xác minh qua SMS.<small>Số điện thoại được gửi tới Google để xác thực và chống lạm dụng. Có thể phát sinh cước SMS.</small></span></label></>}<div ref={captcha} className="auth-captcha"/>{notice}<button className="account-primary account-wide auth-submit" disabled={busy||!a.authReady}>{busy?'Đang xác minh…':otpSent?'Xác nhận và tiếp tục':'Gửi mã xác minh'}{spinner}</button>{otpSent&&<button className="account-link" type="button" disabled={busy||cooldown>0} onClick={()=>void run(sendCode)}>{cooldown?`Gửi lại mã sau ${cooldown}s`:'Gửi lại mã SMS'}</button>}</form>}
+          {registering&&!resetting&&<RegisterTerms/>}
           {!a.authReady&&<div className="auth-service-notice" role="status"><Info size={18}/><div><p>Dịch vụ đăng nhập chưa được kích hoạt. Bạn có thể tiếp tục xem thử.</p><button type="button" disabled={busy} onClick={()=>void run(a.retrySession)}><RefreshCw size={15}/>Thử lại</button></div></div>}
           {resetting&&<p className="auth-switch">Đã nhớ mật khẩu?<button type="button" disabled={busy} onClick={()=>switchMode('login')}>Đăng nhập</button></p>}
         </>}

@@ -20,8 +20,46 @@ export function writeLifeDeviceGroup(owner:string,group:string,value:unknown,exp
  if(['finance','clothing'].includes(group)&&JSON.stringify(readDeviceSnapshot(owner)[group])!==JSON.stringify(value))throw new Error('Công cụ '+(group==='finance'?'Ví':'Mặc gì')+' chưa xác nhận bản vừa ghi. Giữ phần đang nhập để thử lại.');
  return next;
 }
-export function copyGuestLifeDevice(owner:string){const raw=localStorage.getItem(lifeDeviceKey('guest'));if(raw)localStorage.setItem(lifeDeviceKey(owner),raw);}
-export function clearLifeDevice(owner:string){localStorage.removeItem(lifeDeviceKey(owner));localStorage.removeItem(focusDeviceKey(owner));}
+// Công cụ nào tài khoản đã có bản trên máy này thì giữ bản đó; chỉ thêm công cụ còn thiếu.
+export function copyGuestLifeDevice(owner:string){
+ const raw=localStorage.getItem(lifeDeviceKey('guest'));if(!raw)return;
+ if(!localStorage.getItem(lifeDeviceKey(owner))){localStorage.setItem(lifeDeviceKey(owner),raw);return;}
+ localStorage.setItem(lifeDeviceKey(owner),JSON.stringify({...readDeviceSnapshot('guest'),...readDeviceSnapshot(owner)}));
+}
+// Dấu của bản gần nhất mà máy này và tài khoản cùng có, theo từng công cụ. Lần mở sau nhìn dấu này để biết bên nào đã đổi.
+const lifeSyncedKey=(owner:string)=>`ttl-life-synced-v1:${owner}`;
+function markOf(value:unknown){
+ const text=JSON.stringify(value)??'';let a=0xdeadbeef,b=0x41c6ce57;
+ for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+ return `${text.length}.${(a>>>0).toString(36)}.${(b>>>0).toString(36)}`;
+}
+function readMarks(owner:string):Record<string,string>{try{const v=JSON.parse(localStorage.getItem(lifeSyncedKey(owner))||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+/** `records` là bản tài khoản vừa nhận. `sent` là các nhóm chính máy này vừa lưu lên, nên bản trên máy chắc chắn đi tiếp từ đó. */
+export function rememberLifeSync(owner:string,records:Record<string,string>,sent:string[]=[]){
+ try{
+  const local=readLifeDevice(owner),old=readMarks(owner),next:Record<string,string>={};
+  for(const [key,group] of Object.entries(LIFE_RECORD_GROUPS)){
+   if(typeof records[key]!=='string')continue;
+   const mark=markOf(JSON.parse(records[key]));
+   if(sent.includes(key)||local[group]!==undefined&&markOf(local[group])===mark)next[group]=mark;else if(old[group])next[group]=old[group];
+  }
+  if(JSON.stringify(old)!==JSON.stringify(next))localStorage.setItem(lifeSyncedKey(owner),JSON.stringify(next));
+ }catch{/* Không có dấu thì lần sau hỏi người dùng như cũ. */}
+}
+/** Phần chờ lưu của máy này (`changes`) đã được gộp vào bản tài khoản: máy cứ thế lấy bản gộp. */
+export function coverLifeDevice(owner:string,changes:Record<string,string|null>){
+ try{
+  const local=readLifeDevice(owner),marks=readMarks(owner);
+  for(const [key,group] of Object.entries(LIFE_RECORD_GROUPS)){const raw=changes[key];if(typeof raw!=='string'||local[group]===undefined)continue;const mark=markOf(local[group]);if(markOf(JSON.parse(raw))===mark)marks[group]=mark;}
+  localStorage.setItem(lifeSyncedKey(owner),JSON.stringify(marks));
+ }catch{/* Không có dấu thì lần sau hỏi người dùng như cũ. */}
+}
+/** Bản trên máy khác bản tài khoản: chỉ một bên đổi từ lần lưu chung trước thì lấy bên đó; cả hai cùng đổi, hoặc chưa rõ, thì phải hỏi. */
+export function pickLifeCopy(owner:string,group:string,device:unknown,cloud:unknown):'cloud'|'device'|'ask'{
+ const mark=readMarks(owner)[group];
+ return !mark?'ask':mark===markOf(device)?'cloud':mark===markOf(cloud)?'device':'ask';
+}
+export function clearLifeDevice(owner:string){localStorage.removeItem(lifeDeviceKey(owner));localStorage.removeItem(lifeSyncedKey(owner));localStorage.removeItem(focusDeviceKey(owner));}
 // An explicit conflict choice overrides the local cache only for synced tools.
 // Tools that were never opted in stay private and are not discarded.
 export function acceptRemoteLifeDevice(owner:string,remote:Record<string,string>,current:Record<string,string>){

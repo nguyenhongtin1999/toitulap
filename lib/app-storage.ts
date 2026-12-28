@@ -1,9 +1,22 @@
 import { normalizeRecords, ACCOUNT_KEYS } from './account-data.mjs';
+import { mergeRecord } from './merge-records.mjs';
+import { CHECKLIST_KEY } from './checklists.mjs';
+import { COLLECTIONS_KEY } from './collections-records.mjs';
+import { LAUNDRY_RECEIPTS_KEY } from './laundry-records.mjs';
+import { LIFE_CONSENT_KEY, LIFE_RECORD_GROUPS } from './life-records.mjs';
 export type AppRecords = Record<string,string>;
 let mode:'guest'|'member'='guest';
 let records:AppRecords={};
 let guestWriteFailed=false;
-const listeners=new Set<(key:string,value:string|null)=>void>();
+/** Thay đổi vừa gộp từ máy khác, kèm bản mà các màn hình trên máy này đang biết. */
+export type RemoteChange={before:string|null};
+type Listener=(key:string,value:string|null,remote?:RemoteChange)=>void;
+const listeners=new Set<Listener>();
+// Bản mà màn hình đang mở còn biết của những nhóm vừa được gộp từ máy khác. Nhờ vậy màn hình chưa đọc lại
+// không ghi đè lên phần máy kia vừa thêm.
+const seen=new Map<string,string|null>();
+// Mọi nơi sửa các nhóm này đều đọc lại bản mới nhất khi được báo.
+const REREAD=new Set<string>([CHECKLIST_KEY,COLLECTIONS_KEY,LAUNDRY_RECEIPTS_KEY,'ttl-os-saved-items',LIFE_CONSENT_KEY,...Object.keys(LIFE_RECORD_GROUPS)]);
 const GUEST_KEY='ttl-guest-data-v1';
 export function readGuestRecords():AppRecords {
   try {
@@ -17,11 +30,29 @@ export function readGuestRecords():AppRecords {
     return data;
   } catch {return {};}
 }
-export function configureAppStorage(nextMode:'guest'|'member',data:AppRecords={}) {mode=nextMode;records={...data};guestWriteFailed=false;}
+export function configureAppStorage(nextMode:'guest'|'member',data:AppRecords={}) {mode=nextMode;records={...data};guestWriteFailed=false;seen.clear();}
+/** Bản đã lưu trong tài khoản trả về, không phải thay đổi mới. */
+export function refreshRecords(data:AppRecords){records={...data};}
+/** Nhận bản đã gộp với thay đổi của máy khác khi app đang mở, rồi báo cho các màn hình đọc lại. */
+export function receiveRecords(data:AppRecords){
+  const previous=records;records={...data};
+  for(const key of new Set([...Object.keys(previous),...Object.keys(data)])){
+    const before=previous[key]??null,value=data[key]??null;if(before===value)continue;
+    const known=seen.has(key)?seen.get(key)!:before;
+    if(REREAD.has(key))seen.delete(key);else seen.set(key,known);
+    listeners.forEach(listener=>listener(key,value,{before:known}));
+  }
+}
 export function currentRecords():AppRecords {return {...records};}
-export function subscribeAppStorage(listener:(key:string,value:string|null)=>void){listeners.add(listener);return ()=>{listeners.delete(listener);};}
+export function subscribeAppStorage(listener:Listener){listeners.add(listener);return ()=>{listeners.delete(listener);};}
 function write(key:string,value:string|null){
   if(!ACCOUNT_KEYS.has(key)) return false;
+  if(seen.has(key)){
+    const known=seen.get(key)!;
+    if(value===known) return true;
+    if(value===(records[key]??null)) seen.delete(key);
+    else {seen.set(key,value);value=mergeRecord(key,known,value,records[key]??null).value;}
+  }
   if((records[key]??null)===value && !guestWriteFailed) return true;
   const next={...records};
   if(value===null) delete next[key];else next[key]=value;
@@ -53,6 +84,7 @@ export function writeAppItemGuarded(key:string,value:string,expected:string|null
  normalizeRecords({...latest,[key]:value},mode==='guest');
  if(mode==='guest'&&guestWriteFailed&&[...new Set([...Object.keys(records),...Object.keys(latest)])].some(k=>k!==key&&records[k]!==latest[k]))throw new Error('Còn thay đổi khác chưa lưu được. Giữ trang mở và thử lưu lại thay đổi đó trước.');
  if(mode==='guest')records={...latest};
+ seen.delete(key);
  return write(key,value);
 }
 export const appStorage = {

@@ -19,7 +19,7 @@
 
 /* Hôm nay, bạn cần gì? Keep all eight tools and their two-column layout. */
 :root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-tool-count{background:var(--hc-blue);border-color:var(--hc-line);color:var(--hc-label);box-shadow:inset 0 1px 0 var(--hc-rim);border-radius:10px}
-:root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button{background:radial-gradient(ellipse at 80% 0,var(--hc-aura),transparent 80%),var(--hc-glass);border-color:var(--hc-edge);border-radius:25px;box-shadow:var(--hc-elevation);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--hc-ink)}
+:root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button{background:radial-gradient(ellipse at 80% 0,var(--hc-aura),transparent 80%),var(--hc-glass);border-color:var(--hc-edge);border-radius:25px;box-shadow:var(--hc-elevation);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--hc-ink)}
 :root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button[data-health-tool=daily]{background:radial-gradient(ellipse at 50% 0,var(--hc-peach),transparent 82%),var(--hc-glass)}
 :root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button[data-health-tool=visit]{background:radial-gradient(ellipse at 80% 0,var(--hc-aura),transparent 82%),var(--hc-glass)}
 :root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button:is([data-health-tool=online],[data-health-tool=prevent]){background:radial-gradient(ellipse at 50% 0,var(--hc-green),transparent 85%),var(--hc-glass)}
@@ -35,7 +35,7 @@
 :root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button :is(.health-glass-art,.health-paper-object>img){filter:drop-shadow(0 6px 8px #4a426419)}
 
 /* Chuẩn bị trước khi đến: keep v303's ticket; retain the glass BHYT row. */
-:root .iphone-shell .app-health .health-os .health-home>.health-prep-section .health-quick-panels .health-insurance-shortcut{background:linear-gradient(110deg,var(--hc-blue),transparent 75%),var(--hc-glass);border-color:var(--hc-edge);border-radius:21px;box-shadow:var(--hc-elevation);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--hc-ink)}
+:root .iphone-shell .app-health .health-os .health-home>.health-prep-section .health-quick-panels .health-insurance-shortcut{background:linear-gradient(110deg,var(--hc-blue),transparent 75%),var(--hc-glass);border-color:var(--hc-edge);border-radius:21px;box-shadow:var(--hc-elevation);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--hc-ink)}
 :root .iphone-shell .app-health .health-os .health-home>.health-prep-section .health-insurance-shortcut:focus-visible{outline-color:var(--hc-label)}
 :root .iphone-shell .app-health .health-os .health-home>.health-prep-section .health-insurance-shortcut strong{color:var(--hc-ink)}
 :root .iphone-shell .app-health .health-os .health-home>.health-prep-section .health-insurance-shortcut small{color:var(--hc-muted)}
@@ -43,7 +43,7 @@
 
 /* Góc chăm mình: preserve the featured reading cover and existing article grid. */
 :root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-heading-row>button{border-color:var(--hc-line);border-radius:11px;background:var(--hc-blue);color:var(--hc-label);box-shadow:inset 0 1px 0 var(--hc-rim)}
-:root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-guides .health-guide{background:var(--hc-glass);border-color:var(--hc-edge);border-radius:23px;box-shadow:var(--hc-elevation);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:var(--hc-ink)}
+:root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-guides .health-guide{background:var(--hc-glass);border-color:var(--hc-edge);border-radius:23px;box-shadow:var(--hc-elevation);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--hc-ink)}
 :root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-guides[data-layout=editorial]>.health-guide:first-child{background:radial-gradient(ellipse at 100% 0,var(--hc-aura),transparent 82%),var(--hc-glass);border-color:var(--hc-edge);box-shadow:var(--hc-elevation)}
 :root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-guides[data-layout=editorial]>.health-guide.category-prevent{background:radial-gradient(ellipse at 50% 0,var(--hc-green),transparent 85%),var(--hc-glass)}
 :root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-guide>.health-guide-category{color:var(--hc-label)}
@@ -60,7 +60,7 @@
 }
 @media(prefers-reduced-transparency:reduce){
  :root .iphone-shell .app-health .health-os .health-home>:is(.health-tool-section,.health-prep-section,.health-reading-section){--hc-glass:var(--hc-paper)!important}
- :root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button,:root .iphone-shell .app-health .health-os .health-home>.health-prep-section .health-insurance-shortcut,:root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-guides>.health-guide{backdrop-filter:none;-webkit-backdrop-filter:none}
+ :root .iphone-shell .app-health .health-os .health-home>.health-tool-section .health-app-grid>button,:root .iphone-shell .app-health .health-os .health-home>.health-prep-section .health-insurance-shortcut,:root .iphone-shell .app-health .health-os .health-home>.health-reading-section .health-guides>.health-guide{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  :root .iphone-shell .app-health .health-os .health-home>:is(.health-tool-section,.health-prep-section,.health-reading-section){--hc-glass:var(--hc-paper)!important}

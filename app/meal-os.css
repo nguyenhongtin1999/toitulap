@@ -14,7 +14,7 @@
 .meal-kicker{font-size:.75rem;font-weight:700;letter-spacing:.05em;color:var(--m-muted);display:block;line-height:1.5;text-transform:uppercase}
 .meal-circle-add{width:42px;min-height:42px;border:1px solid var(--m-border);border-radius:50%;display:grid;place-items:center;background:var(--m-card);box-shadow:0 5px 13px #182c2310}
 .meal-main{display:grid;gap:12px;animation:meal-view-in .24s ease-out}
-.meal-glass{border:1px solid var(--m-border);border-radius:25px;background:var(--m-card);box-shadow:0 8px 22px #262d4810,inset 0 1px 0 var(--glass-stroke);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
+.meal-glass{border:1px solid var(--m-border);border-radius:25px;background:var(--m-card);box-shadow:0 8px 22px #262d4810,inset 0 1px 0 var(--glass-stroke);-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15)}
 .meal-home-widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .meal-day-widget,.meal-water-widget{padding:15px 14px;min-height:162px;position:relative;text-align:left;overflow:hidden}
 .meal-widget-label{display:flex;align-items:center;gap:6px;font-size:.875rem;font-weight:650;color:var(--m-green)}
@@ -190,7 +190,7 @@
 .meal-storage-note .life-save-status{margin:0}
 .meal-storage-note .meal-text-button{margin:auto}
 .meal-navigation{position:sticky;bottom:14px;z-index:15;display:grid;gap:8px;margin:12px 0 10px;pointer-events:none}
-.meal-dock{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 7px;border-radius:26px;background:var(--m-card);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--m-border);box-shadow:0 8px 28px #262d4822,inset 0 1px 0 var(--glass-stroke);pointer-events:auto}
+.meal-dock{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 7px;border-radius:26px;background:var(--m-card);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);border:1px solid var(--m-border);box-shadow:0 8px 28px #262d4822,inset 0 1px 0 var(--glass-stroke);pointer-events:auto}
 .meal-dock>button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border-radius:18px;min-height:48px;color:var(--m-muted);padding:7px 2px}
 .meal-dock>button>span{font-size:.75rem;font-weight:550}
 .meal-dock>button.active{background:var(--m-soft);color:var(--m-accent)}

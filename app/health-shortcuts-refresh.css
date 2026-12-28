@@ -13,7 +13,7 @@
  flex-direction:column;gap:8px;min-height:88px;padding:11px 3px;border:1px solid var(--hg-line);border-radius:22px;
  background:radial-gradient(ellipse at 100% 0,var(--hs-wash),transparent 78%),radial-gradient(ellipse at 0 100%,var(--hx-aura-b),transparent 82%),var(--hs-glass);
  color:var(--hg-ink);box-shadow:var(--hx-card-shadow);
- backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font-size:.75rem;font-weight:700;line-height:1.5;transform:none;
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:.75rem;font-weight:700;line-height:1.5;transform:none;
 }
 :root .iphone-shell .app-health .health-os .health-home>.health-shortcuts>button:nth-child(2){--hs-icon:var(--hs-note);--hs-icon-ink:var(--hs-note-ink);--hs-wash:var(--hs-note-wash)}
 :root .iphone-shell .app-health .health-os .health-home>.health-shortcuts>button:nth-child(3){--hs-icon:var(--hs-read);--hs-icon-ink:var(--hs-read-ink);--hs-wash:var(--hs-read-wash)}
@@ -32,7 +32,7 @@
 }
 @media(prefers-reduced-transparency:reduce){
  :root .iphone-shell .app-health .health-os .health-home>.health-shortcuts{--hs-glass:var(--hx-raised)!important}
- :root .iphone-shell .app-health .health-os .health-home>.health-shortcuts>button{backdrop-filter:none;-webkit-backdrop-filter:none}
+ :root .iphone-shell .app-health .health-os .health-home>.health-shortcuts>button{-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  :root .iphone-shell .app-health .health-os .health-home>.health-shortcuts{--hs-glass:var(--hx-raised)!important}

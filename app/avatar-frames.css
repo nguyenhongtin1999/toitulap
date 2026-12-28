@@ -144,7 +144,7 @@ img[data-avatar-photo] { position:absolute; inset:0; display:block; width:100%; 
 .frame-premium-grid .frame-option-avatar { width: 70px; height: 70px; }
 .frame-premium-grid .frame-option strong { font-size: 13px; letter-spacing: .2px; }
 .frame-premium-note { margin: 12px 3px 18px; color: var(--ink-secondary); font-size: 12px; line-height: 1.65; }
-.frame-picker-footer { position: sticky; z-index: 3; bottom: 0; margin: 0 -17px -20px; padding: 12px 17px max(15px,env(safe-area-inset-bottom)); border-top: 1px solid var(--frame-line); background: var(--frame-footer); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.frame-picker-footer { position: sticky; z-index: 3; bottom: 0; margin: 0 -17px -20px; padding: 12px 17px max(15px,env(safe-area-inset-bottom)); border-top: 1px solid var(--frame-line); background: var(--frame-footer); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .frame-save-hint { margin-bottom: 10px; text-align: center; color: var(--ink-secondary); font-size: 12px; line-height: 1.5; }
 .frame-picker-footer > div { display: grid; grid-template-columns: .7fr 1.3fr; gap: 9px; }
 .frame-picker-footer button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 10px 8px; border: 1px solid var(--frame-line); border-radius: 14px; background: var(--frame-surface); font-size: 14px; font-weight: 600; }

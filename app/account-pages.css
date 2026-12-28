@@ -102,6 +102,8 @@
 .auth-input-wrap button { display:grid; place-items:center; flex:none; width:44px; height:44px; color:var(--ap-sub); }
 .auth-field-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:20px; }
 .auth-field-heading>button,.auth-switch>button,.auth-otp-heading>button { min-height:44px; margin:-12px 0; color:var(--ap-ink); font-size:14px; font-weight:640; text-decoration:underline; text-decoration-color:var(--ap-rule); text-underline-offset:3px; }
+.auth-terms { margin:12px auto 0; max-width:34ch; color:var(--ap-sub); font-size:13px; line-height:1.6; text-align:center; text-wrap:pretty; }
+.auth-terms a { padding:8px 0; color:var(--ap-ink); font-weight:650; text-decoration:underline; text-underline-offset:3px; }
 .auth-field-note { margin:8px 0 0; color:var(--ap-sub); font-size:13px; font-weight:400; line-height:1.5; }
 .auth-page .account-primary { gap:9px; min-height:54px; margin-top:18px; border-radius:16px; background:linear-gradient(180deg,#ffe25a 0%,#ffd51e 60%,#ffcb14 100%); color:#2a2104; font-size:16px; font-weight:700; box-shadow:inset 0 1px 0 #ffffffa6,0 6px 16px #eba50036; }
 .auth-page .account-secondary { min-height:52px; border-color:var(--ap-line); border-radius:16px; background:var(--ap-raise); color:var(--ap-ink); font-size:15.5px; font-weight:640; }
@@ -137,6 +139,7 @@
 .account-inline-error,.account-success,.auth-service-notice,.account-inline-alert { display:flex; align-items:flex-start; gap:9px; margin-top:16px; padding:12px 13px; border:1px solid; border-radius:14px; font-size:14px; line-height:1.5; text-align:left; }
 .account-inline-error { border-color:#f2c9cb; background:#fff1f1; color:#9c2430; }
 .account-success { border-color:#c9e8d5; background:#effaf3; color:#17683c; }
+:is(.account-success,.account-inline-error) + .member-actions { margin-top:16px; }
 .auth-service-notice,.account-inline-alert { border-color:#f0dfa9; background:#fff9e6; color:#6b4e00; }
 .account-inline-alert { margin:0 0 18px; }
 :is(.account-inline-error,.account-success,.auth-service-notice,.account-inline-alert)>svg { flex:none; margin-top:1px; }

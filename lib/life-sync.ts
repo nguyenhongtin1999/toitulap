@@ -2,7 +2,7 @@
 // Rule kept from the app's other personal tools: nothing leaves the device until the
 // person turns saving to the account on. The account copy exists only while that is on,
 // so a second device that finds rows there knows saving was chosen.
-import { LIFE_BATCH_MAX, checkLifeChange, type LifeChange, type LifeItem } from './life-spaces.ts';
+import { LIFE_BATCH_MAX, checkLifeChange, lifeKindLimit, type LifeChange, type LifeItem } from './life-spaces.ts';
 
 export type LifeSyncMode = 'device' | 'account' | 'unknown';
 export type LifeSyncStatus = 'idle' | 'saving' | 'saved' | 'offline' | 'error';
@@ -197,6 +197,28 @@ export class LifeSpaceStore {
     }
     this.emit();
   }
+}
+
+/** Số mục khách đã ghi trong một sổ trên máy này. */
+export function guestLifeCount(space: string, storage: KeyValue = deviceStorage()) { return Object.keys(readState(space, 'guest', storage).state.items).length; }
+
+// "Mang theo dữ liệu xem thử": the guest's book joins the account's copy on this device. Rows the account already has
+// are kept as they are, so repeating the copy never doubles or overwrites anything; the guest copy stays in place.
+// Saving to the account keeps its own rule: only a book that already has it on sends the new rows.
+export function copyGuestLifeSpace(space: string, owner: string, storage: KeyValue = deviceStorage()): number {
+  if (!owner || owner === 'guest') throw new Error('Thiếu tài khoản để chuyển dữ liệu.');
+  const guest = readState(space, 'guest', storage), mine = readState(space, owner, storage);
+  if (guest.damaged || mine.damaged) throw new Error('Bản lưu trên máy này không đọc được.');
+  const fresh = Object.entries(guest.state.items).filter(([id]) => !Object.hasOwn(mine.state.items, id) && !Object.hasOwn(mine.state.pending, id));
+  if (!fresh.length) return 0;
+  const added = Object.fromEntries(fresh), items = { ...mine.state.items, ...added }, counts = new Map<string, number>();
+  for (const item of Object.values(items)) counts.set(item.kind, (counts.get(item.kind) ?? 0) + 1);
+  for (const [kind, n] of counts) if (n > lifeKindLimit(space, kind)) throw new Error('Sổ này đã đầy.');
+  const next: DeviceState = { ...mine.state, items, pending: mine.state.mode === 'account' ? { ...mine.state.pending, ...added } : mine.state.pending };
+  const raw = JSON.stringify(next), key = lifeDeviceKey(space, owner);
+  storage.setItem(key, raw);
+  if (storage.getItem(key) !== raw) throw new Error('Máy này chưa xác nhận bản vừa ghi.');
+  return fresh.length;
 }
 
 // Copy of every space kept on this device for the owner, for "Tải dữ liệu của tôi".

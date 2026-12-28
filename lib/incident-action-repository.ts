@@ -39,6 +39,25 @@ export async function readIncidentActions(owner: string): Promise<IncidentAction
   });
 }
 
+/** Mang tiến độ sự cố khách đã làm sang tài khoản. Phiếu tài khoản đã có thì giữ nguyên. */
+export async function copyGuestIncidentActions(owner: string): Promise<number> {
+  if (!owner || owner === 'guest') throw new Error('Chưa xác định được tài khoản nhận dữ liệu.');
+  const guest = await readIncidentActions('guest');
+  if (!Object.keys(guest).length) return 0;
+  const mine = await readIncidentActions(owner), next = {...guest, ...mine}, added = Object.keys(next).length - Object.keys(mine).length;
+  if (!added) return 0;
+  readRecords(next);
+  if (typeof indexedDB === 'undefined') {localStorage.setItem(fallbackKey(owner), JSON.stringify(next)); return added;}
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction('records', 'readwrite');
+    transaction.objectStore('records').put(next, owner);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = transaction.onabort = () => reject(new Error('Chưa chuyển được tiến độ sự cố.'));
+  });
+  return added;
+}
+
 export async function clearIncidentActions(owner: string): Promise<void> {
   if (!owner) throw new Error('Chưa xác định được vùng lưu cần xóa.');
   if (typeof indexedDB === 'undefined') {localStorage.removeItem(fallbackKey(owner)); return;}

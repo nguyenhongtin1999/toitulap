@@ -206,7 +206,7 @@ html[data-reduce-motion="true"] .ck-card-open .ck-card-art { transform:none; }
 .ck-analysis-feedback>button[aria-pressed]:focus-visible { outline:2px solid var(--ck-accent);outline-offset:-6px; }
 @media (prefers-reduced-motion:reduce) { .ck-analysis-feedback>button[aria-pressed],.ck-analysis-feedback>button[aria-pressed]>svg { transition:none; } }
 @media (hover:hover) { .ck-analysis-feedback>button:hover { color:var(--ck-accent); }.ck-analysis-feedback>button:not([aria-pressed]):hover { background:color-mix(in srgb,var(--ck-accent) 8%,transparent); } }
-.life-card-backdrop { align-items:center;padding:18px 16px max(18px,env(safe-area-inset-bottom));background:#17213466;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:ck-backdrop-in .3s ease both; }
+.life-card-backdrop { align-items:center;padding:18px 16px max(18px,env(safe-area-inset-bottom));background:#17213466;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:ck-backdrop-in .3s ease both; }
 .ck-expanded-card { --ck-surface:#ffffff90;width:100%;max-height:100%;padding:0;border-radius:30px;outline:0;box-shadow:0 24px 70px #14253442,inset 0 1px 0 #ffffff85;animation:ck-expanded-in .42s cubic-bezier(.2,.85,.25,1) both; }
 .ck-expanded-card:is(.ck-lined,.ck-newspaper) { border-radius:12px 30px 30px 12px; }
 .ck-expanded-card:is(.ck-planner,.ck-dark) { --ck-surface:#ffffff12; }

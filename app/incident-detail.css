@@ -26,7 +26,7 @@
 :root .iphone-shell .incident-detail-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px 15px;padding:12px 0;border-top:1px solid var(--id-hairline);color:var(--id-muted);font-size:.625rem;font-weight:600}
 :root .iphone-shell .incident-detail-meta>span{display:flex;align-items:center;gap:5px}
 :root .iphone-shell .incident-detail-meta svg{color:var(--id-accent)}
-:root .iphone-shell .incident-detail-tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;border:1px solid var(--id-line);border-radius:17px;background:var(--glass-high);box-shadow:var(--app-shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root .iphone-shell .incident-detail-tabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;border:1px solid var(--id-line);border-radius:17px;background:var(--glass-high);box-shadow:var(--app-shadow);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 :root .iphone-shell .incident-detail-tabs>button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 4px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--id-muted);font-size:.75rem;font-weight:700;line-height:1.5}
 :root .iphone-shell .incident-detail-tabs>button[aria-current=page]{border-color:var(--id-line);background:var(--id-paper);box-shadow:0 3px 9px #23325c0d;color:var(--id-ink)}
 :root .iphone-shell .incident-detail-tabs>button[aria-current=page]>svg{color:var(--id-accent)}

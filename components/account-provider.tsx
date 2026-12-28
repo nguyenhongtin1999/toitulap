@@ -1,7 +1,8 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CloudCheck, CloudOff, RefreshCw, Download } from 'lucide-react';
-import { appStorage, configureAppStorage, currentRecords, readGuestRecords, subscribeAppStorage, type AppRecords } from '../lib/app-storage';
+import { appStorage, configureAppStorage, currentRecords, readGuestRecords, receiveRecords, refreshRecords, subscribeAppStorage, type AppRecords } from '../lib/app-storage';
+import { filledLabels, mergeRecord, recordLabels, sameRecord } from '../lib/merge-records.mjs';
 import { browserAuth, observeIdentity, logoutIdentity, authErrorMessage } from '../lib/firebase-client';
 import { exportLifeSpaces } from '../lib/life-sync';
 import { LIFE_SPACES } from '../lib/life-spaces';
@@ -13,14 +14,20 @@ import { preloadKeyTag } from './key-tag';
 import { LiveGuestCard, LiveMemberCard } from './account-card-designs';
 import { HOME_WALLPAPER_KEY, restoreHomeWallpaper } from '../lib/home-wallpapers.mjs';
 import { uploadWallpaperImage } from '../lib/wallpaper-image';
-import { acknowledgeLifeConsent, acceptRemoteLifeDevice, copyGuestLifeDevice, readLifeDevice } from '../lib/life-device';
+import { acknowledgeLifeConsent, acceptRemoteLifeDevice, coverLifeDevice, readLifeDevice, rememberLifeSync } from '../lib/life-device';
+import { carryGuestDevice, transferNote } from '../lib/guest-transfer';
 import { announceRevoked, isRevokedReply } from '../lib/account-sessions-client';
 import { SESSION_REVOKED_EVENT, SESSION_REVOKED_MESSAGE } from '../lib/account-sessions.mjs';
 
 type Session={appearance?:SharedAvatar;kind:'guest'|'unverified'|'unregistered'|'member';account?:{id:string;name:string;email:string;phone:string;provider:string;createdAt:number;role:'admin'|'member'};membership?:{plan:'free'|'plus'|'pro';expiresAt:number};identity?:{name:string;email:string;phone:string;provider:string};data?:AppRecords;revision?:number;updatedAt?:number};
+type Welcome={done:string;missed:string}|null;
+type Remote={data:AppRecords;revision:number;updatedAt?:number};
+// Nhóm còn phải chọn giữ lại bản mà cả hai máy cùng xuất phát, để lần sau so vẫn đúng.
+const baseFor=(remote:AppRecords,previous:Record<string,string|null>,conflicts:string[])=>({...remote,...Object.fromEntries(conflicts.map(key=>[key,previous[key]??null]))}) as AppRecords;
+const bothEdited=(names:string)=>`Hai máy vừa sửa cùng một mục trong: ${names}.`;
 export type AccountMode='login'|'register'|'account'|'reset'|'plans';
 type SyncStatus='guest'|'saved'|'saving'|'pending'|'error'|'conflict';
-type AccountContextType={appearance:ProfileAppearance;applyProfileAvatar:(profile:AvatarProfile)=>void;saveProfileAvatar:(id:string|null)=>Promise<void>;authReady:boolean;authBusy:boolean;authAction:(action:()=>Promise<unknown>)=>Promise<void>;refreshAuthentication:()=>Promise<void>;accountScreen:AccountMode|null;closeAccount:()=>void;connectionError:string;retrySession:()=>Promise<void>;session:Session;isMember:boolean;status:SyncStatus;error:string;lastSaved:number;flush:()=>Promise<void>;membershipPlan:'Plus'|'Pro';navigate:(mode?:AccountMode,plan?:'Plus'|'Pro')=>Promise<void>;logout:()=>Promise<void>;register:(name:string,importGuest:boolean)=>Promise<void>;uploadAvatar:(dataUrl:string)=>Promise<string>;resolveConflict:(keepLocal:boolean)=>Promise<void>;exportData:()=>void};
+type AccountContextType={appearance:ProfileAppearance;applyProfileAvatar:(profile:AvatarProfile)=>void;saveProfileAvatar:(id:string|null)=>Promise<void>;authReady:boolean;authBusy:boolean;authAction:(action:()=>Promise<unknown>)=>Promise<void>;refreshAuthentication:()=>Promise<void>;accountScreen:AccountMode|null;closeAccount:()=>void;connectionError:string;welcome:Welcome;retrySession:()=>Promise<void>;session:Session;isMember:boolean;status:SyncStatus;error:string;lastSaved:number;flush:()=>Promise<void>;membershipPlan:'Plus'|'Pro';navigate:(mode?:AccountMode,plan?:'Plus'|'Pro')=>Promise<void>;logout:()=>Promise<void>;register:(name:string,importGuest:boolean)=>Promise<void>;uploadAvatar:(dataUrl:string)=>Promise<string>;resolveConflict:(keepLocal:boolean)=>Promise<void>;exportData:()=>void};
 const AccountContext=createContext<AccountContextType|null>(null);
 export function useOptionalAccount(){return useContext(AccountContext);}
 export function useAccount(){const value=useContext(AccountContext);if(!value)throw new Error('AccountProvider is required');return value;}
@@ -34,7 +41,7 @@ async function api(path:string,options:RequestInit={}) {
 /** Khách giả cho trang xem thử ở Quản trị nội dung (explore-preview.tsx): không gọi máy chủ, không đọc hay ghi dữ liệu của ai. */
 export function PreviewAccount({children,onSignIn}:{children:ReactNode;onSignIn:()=>void}) {
   const none=()=>{},idle=async()=>{};
-  return <AccountContext.Provider value={{appearance:{avatar:'',frame:'none'},applyProfileAvatar:none,saveProfileAvatar:idle,authReady:true,authBusy:false,authAction:idle,refreshAuthentication:idle,accountScreen:null,closeAccount:none,connectionError:'',retrySession:idle,session:{kind:'guest'},isMember:false,status:'guest',error:'',lastSaved:0,flush:idle,membershipPlan:'Plus',navigate:async()=>onSignIn(),logout:idle,register:idle,uploadAvatar:async()=>'',resolveConflict:idle,exportData:none}}>{children}</AccountContext.Provider>;
+  return <AccountContext.Provider value={{appearance:{avatar:'',frame:'none'},applyProfileAvatar:none,saveProfileAvatar:idle,authReady:true,authBusy:false,authAction:idle,refreshAuthentication:idle,accountScreen:null,closeAccount:none,connectionError:'',welcome:null,retrySession:idle,session:{kind:'guest'},isMember:false,status:'guest',error:'',lastSaved:0,flush:idle,membershipPlan:'Plus',navigate:async()=>onSignIn(),logout:idle,register:idle,uploadAvatar:async()=>'',resolveConflict:idle,exportData:none}}>{children}</AccountContext.Provider>;
 }
 export function AccountProvider({children,initialOpen=false}:{children:ReactNode;initialOpen?:boolean}) {
   const [authReady,setAuthReady]=useState(false),[authBusy,setAuthBusy]=useState(false);
@@ -42,6 +49,8 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
   const [accountScreen,setAccountScreen]=useState<AccountMode|null>(initialOpen?'login':null);
   const [membershipPlan,setMembershipPlan]=useState<'Plus'|'Pro'>('Plus');
   const [connectionError,setConnectionError]=useState('');
+  // Lời báo đã mang theo những gì, chỉ hiện ở màn Tài khoản ngay sau khi tạo tài khoản.
+  const [welcome,setWelcome]=useState<Welcome>(null);
   const requestNumber=useRef(0),returnFocus=useRef<HTMLElement|null>(null);
   const [session,setSession]=useState<Session|null>(null),[loadingError,setLoadingError]=useState(''),[generation,setGeneration]=useState(0);
   const [status,setStatus]=useState<SyncStatus>('guest'),[error,setError]=useState(''),[lastSaved,setLastSaved]=useState(0);
@@ -69,13 +78,14 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
   const persistPending=()=>{if(!member.current||!tab.current)return true;try{savePending(localStorage,accountId.current,tab.current,revision.current,base.current,pending.current);return true;}catch{setError('Bản dự phòng trên máy chưa lưu được. Hãy xuất dữ liệu trước khi đóng trang.');setStatus('error');return false;}};
   const installSession=(next:Session)=>{
     member.current=next.kind==='member';accountId.current=next.account?.id||'';revision.current=next.revision||0;pending.current={};base.current=next.data||{};conflict.current=null;
-    let data=member.current?next.data||{}:readGuestRecords();let restored=false,hasConflict=false,restoreWarning="";
-    if(member.current){try{tab.current=pendingTab(sessionStorage);const draft=readPending(localStorage,accountId.current,tab.current);if(draft){const result=recoverPending(data,draft);data=result.data;pending.current=result.changes as Record<string,string|null>;restored=Object.keys(result.changes).length>0;hasConflict=result.conflicts.length>0;if(hasConflict){conflict.current={data:next.data||{},revision:next.revision||0};base.current={...next.data,...draft.base};}savePending(localStorage,accountId.current,tab.current,revision.current,base.current,pending.current);}setRecoveries(listPending(localStorage,accountId.current).filter((d:{tab:string})=>d.tab!==tab.current));}catch{restoreWarning='Chưa đọc được bản chờ lưu trên thiết bị. Hãy xuất dữ liệu trước khi đóng trang.';}}else setRecoveries([]);
+    let data=member.current?next.data||{}:readGuestRecords();let restored=false,hasConflict=false,restoreWarning="",conflictText='';
+    if(member.current){try{tab.current=pendingTab(sessionStorage);const draft=readPending(localStorage,accountId.current,tab.current);if(draft){const result=recoverPending(data,draft);data=result.data;coverLifeDevice(accountId.current,draft.changes);pending.current=result.changes as Record<string,string|null>;restored=Object.keys(result.changes).length>0;hasConflict=result.conflicts.length>0;if(hasConflict){conflict.current={data:next.data||{},revision:next.revision||0};base.current=baseFor(next.data||{},draft.base,result.conflicts);conflictText=recordLabels(result.conflicts);}savePending(localStorage,accountId.current,tab.current,revision.current,base.current,pending.current);}setRecoveries(listPending(localStorage,accountId.current).filter((d:{tab:string})=>d.tab!==tab.current));}catch{restoreWarning='Chưa đọc được bản chờ lưu trên thiết bị. Hãy xuất dữ liệu trước khi đóng trang.';}}else setRecoveries([]);
+    if(member.current)rememberLifeSync(accountId.current,next.data||{});
     configureAppStorage(member.current?'member':'guest',data);
     adminRef.current=next.account?.role==='admin';
     const stored=readStoredProfileAppearance(appStorage,adminRef.current);setStoredAppearance(stored);
     setSharedAvatar(member.current?{...(next.appearance||{avatar:stored.avatar,version:0,profileVersion:0,canonical:false}),owner:accountId.current}:null);
-    setSession(next);setStatus(hasConflict?'conflict':restoreWarning?'error':restored?'pending':member.current?'saved':'guest');setError(hasConflict?'Bản chờ lưu trên máy khác bản tài khoản. Hãy chọn bản muốn giữ.':restoreWarning);
+    setSession(next);setStatus(hasConflict?'conflict':restoreWarning?'error':restored?'pending':member.current?'saved':'guest');setError(hasConflict?bothEdited(conflictText):restoreWarning);
     if(restored&&!hasConflict){if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>void flushRef.current().catch(()=>{}),900);}setLastSaved(next.updatedAt||0);setLoadingError('');setGeneration(n=>n+1);
   };
   const load=async()=>{
@@ -84,7 +94,7 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
     catch(e){if(request!==requestNumber.current)return;const message=e instanceof Error&&e.name!=='TimeoutError'?e.message:'Kết nối tài khoản đang chậm. Bạn có thể xem thử và kết nối lại sau.';setLoadingError(message);setConnectionError(message);}
   };
   const enterGuest=()=>{requestNumber.current++;installSession({kind:'guest'});};
-  const closeAccount=()=>{setAccountScreen(null);if(window.location.pathname==='/tai-khoan')window.history.replaceState({},'','/');requestAnimationFrame(()=>returnFocus.current?.focus());};
+  const closeAccount=()=>{setAccountScreen(null);setWelcome(null);if(window.location.pathname==='/tai-khoan')window.history.replaceState({},'','/');requestAnimationFrame(()=>returnFocus.current?.focus());};
   const refreshAuthentication=async(force=true)=>{
     const work=async()=>{
       const auth=await browserAuth();setAuthReady(!!auth);
@@ -119,37 +129,54 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
     finally {authOperations.current--;setAuthBusy(false);}
     if(failure){setLoadingError(authErrorMessage(failure));throw new Error(authErrorMessage(failure));}
   };
+  // Tài khoản có bản mới hơn từ máy khác: gộp thay đổi đang chờ lên bản đó theo từng mục, mọi màn hình nhận phần máy kia vừa sửa.
+  // Trả về các nhóm có mục bị cả hai máy cùng sửa; chỉ những mục đó mới cần người dùng chọn.
+  const rebase=(remote:Remote,prefer?:'local'|'remote')=>{
+    const result=recoverPending(remote.data,{base:base.current,changes:pending.current},prefer);
+    revision.current=remote.revision;pending.current=result.changes as Record<string,string|null>;base.current=baseFor(remote.data,base.current,result.conflicts);
+    conflict.current=result.conflicts.length?{data:remote.data,revision:remote.revision}:null;
+    receiveRecords(result.data);acknowledgeLifeConsent(accountId.current,remote.data);rememberLifeSync(accountId.current,remote.data);
+    return result.conflicts;
+  };
   const flush=async():Promise<void>=>{
     if(!member.current||!Object.keys(pending.current).length)return;
     if(conflict.current)throw new Error('Hãy chọn cách xử lý phiên bản dữ liệu.');
     if(inflight.current){await inflight.current;if(Object.keys(pending.current).length)await flush();return;}
     if(timer.current)clearTimeout(timer.current);
-    const changes={...pending.current};setStatus('saving');setError('');
-    const run=(async()=>{
-      try{
-        const requestOwner=accountId.current;
+    setStatus('saving');setError('');
+    const requestOwner=accountId.current;
+    const send=async()=>{
+        const changes={...pending.current};
         const result=await api('/api/account/data',{method:'PUT',headers:{'Content-Type':'application/json','X-TTL-Account':requestOwner},body:JSON.stringify({revision:revision.current,changes})});
-        revision.current=result.revision;base.current=result.data;acknowledgeLifeConsent(accountId.current,result.data);
+        revision.current=result.revision;base.current=result.data;acknowledgeLifeConsent(accountId.current,result.data);rememberLifeSync(accountId.current,result.data,Object.keys(changes));
         if(result.membership)setSession(current=>current?.kind==='member'&&current.account?.id===requestOwner?{...current,membership:result.membership}:current);
         const local=currentRecords();
         for(const key of Object.keys(changes)) {
           if((local[key]??null)===changes[key]){if(result.data[key]===undefined)delete local[key];else local[key]=result.data[key];}
         }
-        configureAppStorage('member',local);
+        refreshRecords(local);
         pending.current={};
         for(const key of new Set([...Object.keys(local),...Object.keys(result.data)]))if((local[key]??null)!==(result.data[key]??null))pending.current[key]=local[key]??null;
         const backedUp=persistPending();setLastSaved(result.updatedAt);if(backedUp)setStatus(Object.keys(pending.current).length?'pending':'saved');
-      }catch(e){const failure=e as Error&{status?:number;body?:{data:AppRecords;revision:number}};
-        if(failure.status===409&&failure.body){conflict.current=failure.body;setStatus('conflict');}else setStatus('error');
-        setError(failure.message);throw e;
+    };
+    const run=(async()=>{
+      for(let turn=0;;turn++){
+        try{await send();return;}
+        catch(e){const failure=e as Error&{status?:number;body?:Partial<Remote>};
+          const remote=failure.status===409&&failure.body?.data&&Number.isInteger(failure.body.revision)?failure.body as Remote:null;
+          if(!remote||accountId.current!==requestOwner||turn>=5){setStatus('error');setError(failure.message);throw e;}
+          const both=rebase(remote),backedUp=persistPending();
+          if(both.length){const text=bothEdited(recordLabels(both));setStatus('conflict');setError(text);throw new Error(text);}
+          if(!Object.keys(pending.current).length){setLastSaved(remote.updatedAt||Date.now());if(backedUp)setStatus('saved');return;}
+        }
       }
     })();inflight.current=run;
     try{await run;}finally{inflight.current=null;}
     if(Object.keys(pending.current).length)await flush();
   };
   const flushRef=useRef(flush);flushRef.current=flush;
-  useEffect(()=>subscribeAppStorage((key,value)=>{
-    if(!member.current)return;
+  useEffect(()=>subscribeAppStorage((key,value,remote)=>{
+    if(!member.current||remote)return;
     if(!inflight.current&&(base.current[key]??null)===value)delete pending.current[key];else pending.current[key]=value;
     const backedUp=persistPending();
     if(!Object.keys(pending.current).length){setStatus('saved');return;}
@@ -181,10 +208,17 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
     if(transfer['ttl-os-user-profile'])transfer['ttl-os-user-profile']=JSON.stringify({...oldProfile,avatar:''});
     if(transfer[HOME_WALLPAPER_KEY])transfer[HOME_WALLPAPER_KEY]=JSON.stringify({preset:oldWallpaper.preset==='photo'?'default':oldWallpaper.preset,photo:null});
     const next=await api('/api/account/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,data:transfer})});
-    let transferError='';
-    if(importGuest&&next.account?.id){try{copyGuestLifeDevice(next.account.id);}catch{transferError='Tài khoản đã tạo; bản công cụ trên thiết bị chưa chuyển được. Dữ liệu khách vẫn được giữ.';}}
+    const moved=importGuest&&next.account?.id?await carryGuestDevice(next.account.id):null;
     installSession(next);
-    if(transferError)setError(transferError);
+    if(moved){
+      // Tài khoản vừa được tạo ở máy khác thì đã có dữ liệu riêng: thêm mục còn thiếu, không ghi đè mục đã có.
+      for(const [key,value] of Object.entries(transfer)){
+        if(key.startsWith('ttl-life-')||key==='ttl-os-user-profile'||key===HOME_WALLPAPER_KEY)continue;
+        const own=next.data?.[key]??null,joined=mergeRecord(key,null,value,own,'remote').value;
+        if(joined!==null&&!sameRecord(joined,own))appStorage.setItem(key,joined);
+      }
+      setWelcome({done:transferNote(moved,filledLabels(transfer)),missed:moved.failed.length?`Chưa mang theo được: ${moved.failed.join(', ')}. Dữ liệu khách vẫn được giữ trên máy này.`:''});
+    }
     // Photos are separate files and are uploaded only after the user opts into transfer.
     if(importGuest){try{const old=oldProfile;if(typeof old.avatar==='string'&&old.avatar.startsWith('data:')){const avatar=await uploadAvatar(old.avatar);const profile=JSON.parse(appStorage.getItem('ttl-os-user-profile')||'{}');appStorage.setItem('ttl-os-user-profile',JSON.stringify({...profile,avatar}));await flushRef.current();}}catch{setError('Tài khoản đã tạo; ảnh cũ chưa chuyển được. Bạn có thể chọn lại ảnh trong hồ sơ.');}}
     if(importGuest&&oldWallpaper.photo?.startsWith('data:')){try{const photo=await uploadWallpaperImage(oldWallpaper.photo,next.account?.id);appStorage.setItem(HOME_WALLPAPER_KEY,JSON.stringify({...oldWallpaper,photo}));await flushRef.current();}catch{setError('Tài khoản đã tạo; hình nền cũ chưa chuyển được. Bạn có thể chọn lại ảnh trong Hình nền.');}}
@@ -208,8 +242,10 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
   useEffect(()=>{const handle=()=>void revokedRef.current();window.addEventListener(SESSION_REVOKED_EVENT,handle);return()=>window.removeEventListener(SESSION_REVOKED_EVENT,handle);},[]);
   const resolveConflict=async(keepLocal:boolean)=>{
     const remote=conflict.current;if(!remote)return;
-    if(keepLocal){revision.current=remote.revision;base.current=remote.data;conflict.current=null;persistPending();await flush();}
-    else {try{acceptRemoteLifeDevice(accountId.current,remote.data,currentRecords());}catch{setError('Chưa thay được bản lưu trên thiết bị. Hãy tải bản dự phòng và thử lại.');return;}pending.current={};conflict.current=null;persistPending();}
+    const chosen=recoverPending(remote.data,{base:base.current,changes:pending.current},keepLocal?'local':'remote');
+    if(!keepLocal){try{acceptRemoteLifeDevice(accountId.current,chosen.data,currentRecords());}catch{setError('Chưa thay được bản lưu trên thiết bị. Hãy tải bản dự phòng và thử lại.');return;}}
+    rebase(remote,keepLocal?'local':'remote');persistPending();
+    await flush();
     await load();
   };
   const resumeDraft=async(draftTab:string)=>{if(Object.keys(pending.current).length){setError('Hãy lưu hoặc xử lý bản đang mở trước khi phục hồi bản khác.');return;}const draft=readPending(localStorage,accountId.current,draftTab);if(!draft)return;try{savePending(localStorage,accountId.current,tab.current,draft.revision,draft.base,draft.changes);localStorage.removeItem(pendingKey(accountId.current,draftTab));await load();}catch{setError('Chưa phục hồi được. Bản cũ vẫn được giữ trên thiết bị.');}};
@@ -220,7 +256,7 @@ export function AccountProvider({children,initialOpen=false}:{children:ReactNode
   // Màn hình khởi động nằm ngoài phần app để còn ở lại một nhịp, đi vào app xong mới gỡ.
   const launch=<LaunchScreen waiting={!session} error={loadingError} onRetry={()=>refreshAuthentication()} onGuest={enterGuest}/>;
   if(!session)return <>{null}{launch}</>;
-  return <><AccountContext.Provider value={{appearance,applyProfileAvatar,saveProfileAvatar,authReady,authBusy,authAction,refreshAuthentication,accountScreen,closeAccount,connectionError,retrySession:refreshAuthentication,session,isMember:session.kind==='member',status,error,lastSaved,flush,membershipPlan,navigate,logout,register,uploadAvatar,resolveConflict,exportData}}><div key={`${session.account?.id||'guest'}-${generation}`} className="account-app-root">{recoveries.length>0&&<aside className="account-sync-notice" role="status"><CloudOff size={20}/><div><strong>Có bản chờ lưu từ lần mở khác</strong><p>Chỉ phục hồi khi cửa sổ cũ đã đóng. Bản tài khoản vẫn được giữ để đối chiếu.</p>{recoveries.map(d=><button key={d.tab} onClick={()=>void resumeDraft(d.tab)} disabled={status!=='saved'}>Phục hồi {new Date(d.updatedAt).toLocaleString('vi-VN')} · {Object.keys(d.changes).length} nhóm</button>)}<button onClick={()=>setRecoveries([])}>Để sau</button></div></aside>}{children}</div></AccountContext.Provider>{launch}</>;
+  return <><AccountContext.Provider value={{appearance,applyProfileAvatar,saveProfileAvatar,authReady,authBusy,authAction,refreshAuthentication,accountScreen,closeAccount,connectionError,welcome,retrySession:refreshAuthentication,session,isMember:session.kind==='member',status,error,lastSaved,flush,membershipPlan,navigate,logout,register,uploadAvatar,resolveConflict,exportData}}><div key={`${session.account?.id||'guest'}-${generation}`} className="account-app-root">{recoveries.length>0&&<aside className="account-sync-notice" role="status"><CloudOff size={20}/><div><strong>Có bản chờ lưu từ lần mở khác</strong><p>Chỉ phục hồi khi cửa sổ cũ đã đóng. Bản tài khoản vẫn được giữ để đối chiếu.</p>{recoveries.map(d=><button key={d.tab} onClick={()=>void resumeDraft(d.tab)} disabled={status!=='saved'}>Phục hồi {new Date(d.updatedAt).toLocaleString('vi-VN')} · {Object.keys(d.changes).length} nhóm</button>)}<button onClick={()=>setRecoveries([])}>Để sau</button></div></aside>}{children}</div></AccountContext.Provider>{launch}</>;
 }
 export function AccountSummary(){
   const a=useAccount();
@@ -252,4 +288,4 @@ export function AccountSummary(){
   }
   return <LiveGuestCard className="account-summary" data={{onLogin:()=>void a.navigate('login'),onRegister:()=>void a.navigate('register')}}/>;
 }
-export function AccountSyncNotice(){const a=useAccount();if(!a.isMember)return a.error?<aside className="account-sync-notice" role="alert"><CloudOff size={20}/><div><strong>Chưa lưu được dữ liệu xem thử</strong><p>{a.error}</p><button onClick={a.exportData}><Download size={14}/>Xuất bản dự phòng</button></div></aside>:null;if(!['error','conflict'].includes(a.status))return null;return <aside className="account-sync-notice" role="alert"><CloudOff size={20}/><div><strong>{a.status==='conflict'?'Có thay đổi ở phiên khác':'Chưa đồng bộ được'}</strong><p>{a.error} Thay đổi hiện tại chưa bị xóa.</p>{a.status==='conflict'?<><p>Chọn bản tài khoản sẽ bỏ thay đổi chưa đồng bộ. Chọn lưu phiên này sẽ thay thế các nhóm dữ liệu bạn vừa sửa.</p><button onClick={()=>void a.resolveConflict(false).catch(()=>{})}>Dùng bản tài khoản</button><button onClick={()=>void a.resolveConflict(true).catch(()=>{})}>Lưu thay đổi phiên này</button></>:<button onClick={()=>void a.flush().catch(()=>{})}><RefreshCw size={14}/>Thử lại</button>}<button onClick={a.exportData}><Download size={14}/>Xuất bản dự phòng</button></div></aside>;}
+export function AccountSyncNotice(){const a=useAccount();if(!a.isMember)return a.error?<aside className="account-sync-notice" role="alert"><CloudOff size={20}/><div><strong>Chưa lưu được dữ liệu xem thử</strong><p>{a.error}</p><button onClick={a.exportData}><Download size={14}/>Xuất bản dự phòng</button></div></aside>:null;if(!['error','conflict'].includes(a.status))return null;return <aside className="account-sync-notice" role="alert"><CloudOff size={20}/><div><strong>{a.status==='conflict'?'Có thay đổi ở phiên khác':'Chưa đồng bộ được'}</strong><p>{a.error} Thay đổi hiện tại chưa bị xóa.</p>{a.status==='conflict'?<><p>Phần còn lại đã gộp xong. Riêng mục này, “Dùng bản tài khoản” lấy theo máy kia, “Lưu thay đổi phiên này” lấy theo máy đang dùng.</p><button onClick={()=>void a.resolveConflict(false).catch(()=>{})}>Dùng bản tài khoản</button><button onClick={()=>void a.resolveConflict(true).catch(()=>{})}>Lưu thay đổi phiên này</button></>:<button onClick={()=>void a.flush().catch(()=>{})}><RefreshCw size={14}/>Thử lại</button>}<button onClick={a.exportData}><Download size={14}/>Xuất bản dự phòng</button></div></aside>;}

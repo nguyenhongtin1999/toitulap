@@ -1,7 +1,7 @@
 .home-app-grid { position:relative; }
 .home-app-slot { min-width:0; }
 .home-app-slot .home-app-icon { width:100%; }
-.home-app-add-glyph { color:#5b6370; background:linear-gradient(145deg,#ffffffdc,#e5e8eab3 55%,#cbd0d780); border-color:#fffffff0; backdrop-filter:blur(12px) saturate(135%); -webkit-backdrop-filter:blur(12px) saturate(135%); box-shadow:0 9px 19px #30375529,inset 0 1px 2px #fff,inset 0 -5px 14px #66727f17; }
+.home-app-add-glyph { color:#5b6370; background:linear-gradient(145deg,#ffffffdc,#e5e8eab3 55%,#cbd0d780); border-color:#fffffff0; -webkit-backdrop-filter:blur(12px) saturate(135%); backdrop-filter:blur(12px) saturate(135%); box-shadow:0 9px 19px #30375529,inset 0 1px 2px #fff,inset 0 -5px 14px #66727f17; }
 .home-app-add-glyph .glyph-shine { background:#ffffffe0; opacity:.6; }
 .home-app-add-glyph>svg { position:relative; z-index:1; filter:drop-shadow(0 1px 0 #fff8); }
 .home-app-add:active .app-glyph { transform:scale(.94); }
