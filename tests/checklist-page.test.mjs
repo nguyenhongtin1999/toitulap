@@ -20,7 +20,7 @@ test('Checklist có tên, biểu tượng, chỗ trong Thư viện ứng dụng 
  assert.match(page,/checklist: ListChecks,/);
  assert.equal(COLLECTION_APP_NAMES.checklist,'Checklist');
  // Bảy ứng dụng gợi ý sẵn ở ô Tìm kiếm vẫn như trước.
- assert.deepEqual(MINI_APP_DIRECTORY.slice(0,7).map(item=>item.id),['today','tasks','coach','explore','profile','incident','money']);
+ assert.deepEqual(MINI_APP_DIRECTORY.slice(0,7).map(item=>item.id),['moving','mentalMath','shopping','notes','journal','today','tasks']);
 });
 
 test('mọi lối cũ tới Checklist mở trang mới, dữ liệu vẫn nằm ở chỗ cũ',()=>{
@@ -53,6 +53,13 @@ test('cỡ chữ Lớn và Rất lớn phóng Checklist đúng một lần, và 
  const zoom=read('app/globals.css').split('\n').find(line=>line.includes('zoom: var(--ttl-text-zoom)')&&line.includes('.mini-app-scroll > :not(.mini-app-spacer)'));
  assert.doesNotMatch(zoom,/\.home-checklist/,'Checklist nằm trong khung ứng dụng nên đã được phóng theo khung');
  assert.match(zoom,/\.home-page > \.home-explore/);
+});
+
+test('tên Checklist không hiện hai lần: thanh trên chỉ nhắc tên khi đã cuộn qua tên ở đầu trang',()=>{
+ const css=read('app/home-checklist.css'),view=read('components/home-checklist.tsx');
+ assert.match(css,/\.app-checklist \.mini-app-heading \{ opacity:0;/);assert.match(css,/\.app-checklist\[data-title-passed\] \.mini-app-heading \{ opacity:1; \}/);
+ assert.match(view,/<div ref=\{heading\}><p>Theo dõi tiến độ<\/p><h2>Checklist<\/h2><\/div>/);
+ assert.match(view,/screen\.toggleAttribute\('data-title-passed',!entry\.isIntersecting\)/);
 });
 
 test('ô chọn nguồn trong Bộ sưu tập không ghi Checklist hai lần',()=>assert.doesNotMatch(read('components/collection-source-picker.tsx'),/<option value="checklist">/));

@@ -7,6 +7,9 @@
 :is(.home-checklist,.ck-dialog) :is(button,input,select,textarea,summary):focus-visible { outline:3px solid #2477ff;outline-offset:3px; }
 .ck-expanded-card :is(button,summary):focus-visible { outline:2px solid var(--ck-accent);outline-offset:3px; }
 .ck-heading { margin-bottom:17px; }
+/* Trang Checklist mở như một ứng dụng: tên lớn ở đầu nội dung, thanh trên chỉ nhắc lại tên khi đã cuộn qua. */
+.app-checklist .mini-app-heading { opacity:0;transition:opacity .2s; }
+.app-checklist[data-title-passed] .mini-app-heading { opacity:1; }
 .ck-heading-actions { display:flex;align-items:center;gap:8px;flex:none; }
 .ck-icon { display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff7a;color:inherit;flex:none; }
 .ck-icon[aria-pressed="true"] { color:#456332;background:#e6efd9; }

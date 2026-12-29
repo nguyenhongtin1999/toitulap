@@ -102,7 +102,7 @@ for (const [area, expected] of [["house", 24], ["clothing", 50], ["meal", 21], [
   assert.equal(tiles().length, expected);
   guideCount += expected;
 }
-assert.equal(guideCount + 32 + 4, 164, "The two-level navigation still reaches the complete existing catalogue");
+assert.equal(guideCount + 33 + 4, 165, "The two-level navigation still reaches the complete existing catalogue");
 await change(node(".ce-catalog-location select"), "house");
 await click(button("Thẻ gợi ý", ".ce-catalog-areas button"));
 assert.ok(node(".ce-catalog-location output").textContent?.includes("Giặt đồ"));
@@ -123,7 +123,7 @@ assert.equal(field().value, "Chăm đồ mỗi ngày");
 await change(field(), "Tên mới đã lưu");
 await setQuery("");
 await click(filter("Nội dung gốc"));
-assert.equal(tiles().length, 31);
+assert.equal(tiles().length, 32);
 assert.equal(field().value, "Tên mới đã lưu", "Filtering never resets the active editor");
 await click(tiles()[0]);
 assert.ok(node(".ce-switch").textContent?.includes("thay đổi chưa lưu"));

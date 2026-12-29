@@ -77,6 +77,15 @@ export function HomeChecklist({initialQuick,active,ready,now,onOpen,onOpenTool,o
   const [detailClosing,setDetailClosing]=useState(false),detailCloseTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const [panel,setPanel]=useState<'filters'|'personal'|null>(null),[confirm,setConfirm]=useState<{kind:'restart'|'remove'|'history';id:string}|null>(null),[toast,setToast]=useState('');
   const restartConfirm=useRef<HTMLDivElement|null>(null);
+  // Tên trang đã nằm ở đầu nội dung, nên thanh trên chỉ hiện tên khi đã cuộn qua tên đó. Kiểu dáng ở app/home-checklist.css.
+  const heading=useRef<HTMLDivElement|null>(null);
+  useEffect(()=>{
+    const title=heading.current,scroller=title?.closest<HTMLElement>('.mini-app-scroll'),screen=title?.closest<HTMLElement>('.mini-app-screen');
+    if(!title||!scroller||!screen||typeof IntersectionObserver!=='function')return;
+    const observer=new IntersectionObserver(([entry])=>screen.toggleAttribute('data-title-passed',!entry.isIntersecting),{root:scroller,rootMargin:`-${Math.round(parseFloat(getComputedStyle(scroller).paddingTop)||0)}px 0px 0px 0px`});
+    observer.observe(title);
+    return()=>{observer.disconnect();screen.removeAttribute('data-title-passed');};
+  },[]);
   useLayoutEffect(()=>{
     if(confirm?.kind!=='restart'||confirm.id!==opened)return;
     const pane=detailScroll.current,confirmation=restartConfirm.current;
@@ -337,7 +346,7 @@ export function HomeChecklist({initialQuick,active,ready,now,onOpen,onOpenTool,o
   };
 
   return <section className="home-checklist" aria-label="Checklist đời sống">
-    <header className="utilities-heading ck-heading"><div><p>Theo dõi tiến độ</p><h2>Checklist</h2></div><div className="ck-heading-actions" data-widget-control><button className="ck-icon" title="Checklist của bạn" aria-label="Checklist của bạn" aria-haspopup="dialog" aria-expanded={panel==='personal'} onClick={()=>setPanel('personal')}><History size={20} strokeWidth={1.8}/></button><button className="ck-icon ck-create-button" title="Tạo danh sách riêng" aria-label="Tạo danh sách riêng" aria-haspopup="dialog" disabled={!loaded} onClick={()=>newEditor()}><Plus size={21} strokeWidth={1.8}/></button></div></header>
+    <header className="utilities-heading ck-heading"><div ref={heading}><p>Theo dõi tiến độ</p><h2>Checklist</h2></div><div className="ck-heading-actions" data-widget-control><button className="ck-icon" title="Checklist của bạn" aria-label="Checklist của bạn" aria-haspopup="dialog" aria-expanded={panel==='personal'} onClick={()=>setPanel('personal')}><History size={20} strokeWidth={1.8}/></button><button className="ck-icon ck-create-button" title="Tạo danh sách riêng" aria-label="Tạo danh sách riêng" aria-haspopup="dialog" disabled={!loaded} onClick={()=>newEditor()}><Plus size={21} strokeWidth={1.8}/></button></div></header>
     <div className="ck-category-rail" data-fade-start={categoryEdges.start} data-fade-end={categoryEdges.end} data-widget-control><nav ref={categoryRail} className="ck-category-tabs" aria-label="Danh mục nội dung">{categoryFilters.map(({id,label})=><button key={id} aria-pressed={activeCategory===id} onClick={()=>selectCategory(id)}>{label}</button>)}</nav></div>
     <div className="ck-search-row"><label className="ck-search"><Search size={18}/><input aria-label="Tìm trong thư viện Checklist" placeholder="Tìm nội dung cần mở…" value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="Xóa tìm kiếm checklist" onClick={()=>setQuery('')}><X size={16}/></button>}</label><button className="ck-filter-button" aria-label="Lọc thư viện checklist" aria-pressed={!!extraFilters} onClick={()=>setPanel('filters')}><SlidersHorizontal size={19}/>{extraFilters>0&&<span>{extraFilters}</span>}</button></div>
     <span className="ck-result-status" role="status" aria-atomic="true">{filtered.length} nội dung phù hợp</span>

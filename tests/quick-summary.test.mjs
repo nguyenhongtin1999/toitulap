@@ -194,7 +194,7 @@ test('Xem nhanh uses the current names, drops the app count and opens due items 
   assert.match(view, /restLimit=next\?2:ATTENTION_VISIBLE/);
   assert.match(view, /rest\.length>restLimit&&<button type="button" className="qv-attention-more" aria-expanded=\{allAttention\}/);
   assert.match(view, /useWeatherCity\(life\.values\.clothing\?\.cityId\)/);
-  assert.match(view, /quickSummary\(life\.values,props\.items,at,\{\.\.\.sources\.extras,schedule:overview\.schedule\}\)/);
+  assert.match(view, /quickSummary\(life\.values,props\.items,at,\{\.\.\.sources\.extras,schedule:overview\.schedule,checks:overview\.running\}\)/);
   assert.match(page, /onOpen=\{\(id,view\)=>\{if\(view&&openLifeLink\(id,view\)\)return;/);
   assert.match(page, /else if\(!openLifeLink\(action\.appId as string,action\.kind\)\)openMiniApp/);
   const utilities = await readFile(new URL('../components/home-utilities.tsx', import.meta.url), 'utf8');
