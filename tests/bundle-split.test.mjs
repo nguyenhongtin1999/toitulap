@@ -39,7 +39,9 @@ function staticGraph(entry) {
 
 const APP_SCREEN_FILES = ['task-hub', 'wallet-workspace', 'pantry-workspace', 'task-board', 'clothing-workspace', 'house-workspace', 'health-workspace', 'wellbeing-workspace', 'laundry-workspace', 'papers-workspace', 'shopping-workspace', 'habit-workspace', 'transport-workspace', 'moving-workspace', 'pet-workspace', 'explore-workspace', 'pause-buy-workspace', 'roommate-workspace', 'life-tools', 'mental-math',
   // Đợt 3: thẻ Hôm nay của bốn ứng dụng này đã sang *-today.tsx.
-  'progress-workspace', 'reflect-workspace', 'growth-workspace', 'people-workspace'].map(name => `components/${name}.tsx`);
+  'progress-workspace', 'reflect-workspace', 'growth-workspace', 'people-workspace',
+  // Trang Checklist, và phần Khám phá ở trang 2 của Màn hình chính.
+  'home-checklist', 'home-explore'].map(name => `components/${name}.tsx`);
 const LAZY_FILES = [
   'components/fixes-workspace.tsx', 'lib/quick-fixes.ts', 'content/quick-fixes.ts', 'content/fix-slips.ts', 'lib/fix-tools.ts',
   'components/incident-guided-detail.tsx', 'components/incident-detail-page.tsx', 'components/lost-prep.tsx',
@@ -134,7 +136,7 @@ test('Đợt 2: tên trên màn chờ lấy từ danh bạ ứng dụng', async 
   const {MINI_APP_DIRECTORY} = await import('../content/mini-app-directory.ts');
   const screens = read('app/app-screens.tsx');
   const ids = [...screens.matchAll(/lazyScreen\("(\w+)",screen=>screen\.\w+(?:,"(\w+)")?\)/g)].map(([, key, app]) => app || key);
-  assert.equal(ids.length, 26);
+  assert.equal(ids.length, 28);
   for (const id of ids.filter(id => id !== 'lifeTools')) assert.ok(MINI_APP_DIRECTORY.some(app => app.id === id && app.shortTitle), id);
 });
 

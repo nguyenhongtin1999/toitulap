@@ -25,6 +25,7 @@ export const MINI_APP_DIRECTORY = [
   { id: "laundry", title: "Giặt đồ", shortTitle: "Giặt đồ", subtitle: "Chăm đồ đúng cách", keywords: ["trợ lý giặt đồ", "áo trắng", "áo màu", "đồ mỏng", "nhãn giặt", "hẹn giờ giặt"], tone: "violet" },
   { id: "documents", title: "Giấy tờ", shortTitle: "Giấy tờ", subtitle: "Không gian hồ sơ riêng", keywords: ["mất giấy tờ", "cccd", "hồ sơ", "làm thủ tục", "đi phỏng vấn", "thuê trọ", "bản photo"], tone: "ink" },
   { id: "calendar", title: "Lịch nhỏ", shortTitle: "Lịch", subtitle: "Hoạt động & lịch hẹn", keywords: ["lịch", "nhắc điện nước", "tiền trọ", "giặt đồ", "chuẩn bị", "mốc tuần"], tone: "blue" },
+  { id: "checklist", title: "Checklist", shortTitle: "Checklist", subtitle: "Theo dõi tiến độ", keywords: ["danh sách kiểm tra", "việc cần kiểm tra", "tích từng mục", "khảo sát", "sự kiện", "trước khi ra khỏi cửa", "đi xem phòng", "chuyển phòng", "phỏng vấn", "dọn cuối tuần"], tone: "mint" },
   { id: "pack", title: "Soạn đồ nhanh", shortTitle: "Soạn đồ", subtitle: "Mang đủ, không mang thừa", keywords: ["soạn đồ", "sáng mai", "du lịch", "công tác", "checklist", "hành lý"], tone: "violet" },
   { id: "pausebuy", title: "Đừng mua vội", shortTitle: "Mua vội", subtitle: "Dừng 30 giây trước khi chốt", keywords: ["mua sắm", "có nên mua", "giá", "đợi 24 giờ", "chi tiêu", "mua vội"], tone: "pink" },
   { id: "roommate", title: "Sống chung", shortTitle: "Ở ghép", subtitle: "Quy ước rõ, đỡ khó nói", keywords: ["ở ghép", "bạn cùng phòng", "chia tiền", "tiếng ồn", "khách", "bếp chung"], tone: "mint" },

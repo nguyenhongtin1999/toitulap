@@ -20,6 +20,7 @@ import {ChecklistActionEditor,ChecklistMemory,ChecklistOutcomeReceipt,checklistO
 import {ChecklistCustomOutputs,type ChecklistDraftItem} from './checklist-custom-outputs';
 import {checklistCustomRuns,checklistDraftItems,reconcileChecklistDraftItems} from '../lib/checklist-custom.mjs';
 import {resolveChecklistLaunch,type ChecklistLaunch,type ChecklistLocation} from '../lib/checklist-navigation';
+import type {QuickViewLaunch} from '../lib/app-quick-actions';
 import {checklistActionSpec,checklistActionBaseline,prepareChecklistAction,mergeChecklistOutcome,checklistOutcomeCounts,checklistOutcomeView,refreshChecklistOutcome,checklistOutcomeFromIds} from '../lib/checklist-outcomes.mjs';
 import type {PersonalTask} from '../lib/task-board';
 import {LIFE_KEYS,type LifeGroup} from '../lib/life-tools';
@@ -43,7 +44,7 @@ type Template={id:string;title:string;description:string;group:string;cadence:Ca
 type Run={id:string;templateId:string;title:string;cadence:Cadence;kind?:Kind;period:string;archived:boolean;updatedAt:number;confirmedAt?:number;reviewedAt?:number;context?:ChecklistContext;feedback?:ChecklistFeedback;items:(Item&{done:boolean})[]};
 type ChecklistState={version:1;updatedAt:number;saved:string[];custom:Template[];runs:Run[]};
 type Editor={id:string|null;title:string;cadence:Cadence;lines:string;items:ChecklistDraftItem[];style:string;kind:Kind};
-type View={group:string;query:string;cadence:string;kind:string;scroll:number;draft:Editor|null};
+type View={group:string;query:string;cadence:string;kind:string;draft:Editor|null};
 const catalog=CHECKLIST_TEMPLATES as Template[];
 const libraryOrder=['day-start','leave-home','work-start','close-day','weekly-reset','life-pulse','money-week','quick-meal','weekly-review','workspace-ready','trip-bag','study-session','meal-week','before-send','home-ready','monthly-bills','weekly-rest','documents-check','buy-smart','digital-care','spending-pulse','roommates','view-room','moving-room','interview','rainy-trip','care-day','account-check'];
 const orderedCatalog=[...libraryOrder.map(id=>catalog.find(t=>t.id===id)!).filter(Boolean),...catalog.filter(t=>!libraryOrder.includes(t.id))];
@@ -56,11 +57,12 @@ const groupIcons:Record<string,LucideIcon>={'Đời sống':Sun,'Nhà & bếp':H
 const styleChoices=[['widget','Widget'],['card','Card'],['focus','Tập trung'],['planner','Kế hoạch'],['soft','Thẻ mềm'],['newspaper','Giấy báo'],['lined','Giấy kẻ']] as const;
 const checklistViews=new Map<string,View>();
 
-export function HomeChecklist({active,ready,now,onOpen,onOpenTool,onChecklistChat,children,useHistory=true,launch,onLaunchHandled,tasks=[],onTasks}:{active:boolean;ready:boolean;now:Date;onOpen:(id:string)=>void;onOpenTool:(target:ChecklistToolTarget,source:ChecklistLocation)=>void;onChecklistChat?:(attachment:ChecklistChatAttachment,source:ChecklistLocation,owner:string)=>boolean;children:ReactNode;useHistory?:boolean;launch?:ChecklistLaunch|null;onLaunchHandled?:()=>void;tasks?:PersonalTask[];onTasks?:(items:PersonalTask[])=>boolean}) {
+/** Trang Checklist, mở như một ứng dụng (Thư viện ứng dụng, Việc, Trợ lý…). Vị trí cuộn do khung ứng dụng giữ. */
+export function HomeChecklist({initialQuick,active,ready,now,onOpen,onOpenTool,onChecklistChat,children,useHistory=true,launch,onLaunchHandled,tasks=[],onTasks}:{/** Tác vụ nhanh vừa chọn: tạo danh sách riêng, hay xem Checklist của bạn. */initialQuick?:QuickViewLaunch|null;active:boolean;ready:boolean;now:Date;onOpen:(id:string)=>void;onOpenTool:(target:ChecklistToolTarget,source:ChecklistLocation)=>void;onChecklistChat?:(attachment:ChecklistChatAttachment,source:ChecklistLocation,owner:string)=>boolean;children:ReactNode;useHistory?:boolean;launch?:ChecklistLaunch|null;onLaunchHandled?:()=>void;tasks?:PersonalTask[];onTasks?:(items:PersonalTask[])=>boolean}) {
   const life=useLife(),account=useAccount(),owner=account.session.account?.id||'guest',remembered=checklistViews.get(owner);
   const [collectionSource,setCollectionSource]=useState<CollectionSource|null>(null);
   const [data,setData]=useState<ChecklistState>(()=>emptyChecklists() as ChecklistState),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[storagePending,setStoragePending]=useState(false);
-  const dataRef=useRef(data),root=useRef<HTMLElement>(null),scroll=useRef(remembered?.scroll||0),draft=useRef<Editor|null>(remembered?.draft||null);
+  const dataRef=useRef(data),draft=useRef<Editor|null>(remembered?.draft||null);
   const categoryRail=useRef<HTMLElement>(null);
   const [categoryEdges,setCategoryEdges]=useState({start:false,end:false});
   const [group,setGroup]=useState(remembered?.group||'Tất cả'),[query,setQuery]=useState(remembered?.query||''),[cadence,setCadence]=useState(remembered&&['day','week','month'].includes(remembered.cadence)?remembered.cadence:'all');
@@ -105,6 +107,12 @@ export function HomeChecklist({active,ready,now,onOpen,onOpenTool,onChecklistCha
     else if(target.view==='missing')setToast(target.message);
     onLaunchHandled?.();
   },[active,loaded,launch?.nonce]);
+  const consumedQuick=useRef<number|null>(null);
+  useEffect(()=>{
+    if(!active||!loaded||!initialQuick||consumedQuick.current===initialQuick.nonce)return;
+    consumedQuick.current=initialQuick.nonce;
+    if(initialQuick.view==='new')newEditor();else if(initialQuick.view==='mine'){setOpened(null);setEditor(null);setPanel('personal');}
+  },[active,loaded,initialQuick?.nonce]);
   useEffect(()=>{setDetailClosing(false);return()=>{if(detailCloseTimer.current!==null){clearTimeout(detailCloseTimer.current);detailCloseTimer.current=null;}};},[opened]);
   useLayoutEffect(()=>{
     const rail=categoryRail.current;if(!active||!rail)return;
@@ -115,11 +123,9 @@ export function HomeChecklist({active,ready,now,onOpen,onOpenTool,onChecklistCha
   },[active]);
   useEffect(()=>{
     if(editor)draft.current=editor;
-    checklistViews.set(owner,{group,query,cadence,kind,scroll:scroll.current,draft:draft.current});
+    checklistViews.set(owner,{group,query,cadence,kind,draft:draft.current});
     if(checklistViews.size>20)checklistViews.delete(checklistViews.keys().next().value!);
   },[owner,group,query,cadence,kind,editor]);
-  useLayoutEffect(()=>{if(loaded){const page=root.current?.closest('.home-page');if(page)page.scrollTop=scroll.current;}},[loaded]);
-  useLayoutEffect(()=>()=>{const page=root.current?.closest('.home-page');if(page)scroll.current=page.scrollTop;const view=checklistViews.get(owner);if(view)view.scroll=scroll.current;},[owner]);
   useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),3500);return()=>clearTimeout(timer);},[toast]);
   const persist=(update:(previous:ChecklistState)=>ChecklistState)=>{
     if(!loaded)return false;
@@ -330,7 +336,7 @@ export function HomeChecklist({active,ready,now,onOpen,onOpenTool,onChecklistCha
     setHistory(null);setConfirm(null);openTemplate(t);
   };
 
-  return <section ref={root} className="home-checklist" aria-label="Checklist đời sống">
+  return <section className="home-checklist" aria-label="Checklist đời sống">
     <header className="utilities-heading ck-heading"><div><p>Theo dõi tiến độ</p><h2>Checklist</h2></div><div className="ck-heading-actions" data-widget-control><button className="ck-icon" title="Checklist của bạn" aria-label="Checklist của bạn" aria-haspopup="dialog" aria-expanded={panel==='personal'} onClick={()=>setPanel('personal')}><History size={20} strokeWidth={1.8}/></button><button className="ck-icon ck-create-button" title="Tạo danh sách riêng" aria-label="Tạo danh sách riêng" aria-haspopup="dialog" disabled={!loaded} onClick={()=>newEditor()}><Plus size={21} strokeWidth={1.8}/></button></div></header>
     <div className="ck-category-rail" data-fade-start={categoryEdges.start} data-fade-end={categoryEdges.end} data-widget-control><nav ref={categoryRail} className="ck-category-tabs" aria-label="Danh mục nội dung">{categoryFilters.map(({id,label})=><button key={id} aria-pressed={activeCategory===id} onClick={()=>selectCategory(id)}>{label}</button>)}</nav></div>
     <div className="ck-search-row"><label className="ck-search"><Search size={18}/><input aria-label="Tìm trong thư viện Checklist" placeholder="Tìm nội dung cần mở…" value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/>{query&&<button aria-label="Xóa tìm kiếm checklist" onClick={()=>setQuery('')}><X size={16}/></button>}</label><button className="ck-filter-button" aria-label="Lọc thư viện checklist" aria-pressed={!!extraFilters} onClick={()=>setPanel('filters')}><SlidersHorizontal size={19}/>{extraFilters>0&&<span>{extraFilters}</span>}</button></div>

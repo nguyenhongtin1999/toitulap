@@ -7605,14 +7605,14 @@ html[data-reduce-motion="true"] .iphone-shell *, html[data-reduce-motion="true"]
 /* Đợt 2: trang Khoá ứng dụng bằng mã, Trợ lý Cò Vàng; các dòng bật tắt nối nhau trong một nhóm. */
 .personal-group > :is(.personal-toggle-row, .personal-coach-lang, .personal-coach-voice) + :is(.personal-toggle-row, .personal-coach-voice) { border-top: 1px solid var(--personal-line); }
 /* Đợt 3, mục 3.1: cỡ chữ cho toàn app. Phóng phần nội dung của các trang (mini app, cài đặt, hộp thoại, danh sách thông báo,
-   trang Việc cần làm và Tiện ích); giữ nguyên thanh trên, Dynamic Island, Màn hình chính, thanh dưới và đầu trang. */
+   trang Khám phá và Tiện ích của Màn hình chính); giữ nguyên thanh trên, Dynamic Island, Màn hình chính, thanh dưới và đầu trang. */
 html[data-text-size="large"] { --ttl-text-zoom: 1.12; --ttl-text-unzoom: .8929; }
 html[data-text-size="xlarge"] { --ttl-text-zoom: 1.25; --ttl-text-unzoom: .8; }
 @media (max-width: 359px) {
   html[data-text-size="large"] { --ttl-text-zoom: 1.06; --ttl-text-unzoom: .9434; }
   html[data-text-size="xlarge"] { --ttl-text-zoom: 1.12; --ttl-text-unzoom: .8929; }
 }
-html:is([data-text-size="large"], [data-text-size="xlarge"]) :is(.mini-app-scroll > :not(.mini-app-spacer), .life-editor > :not(.life-editor-scroll-body), .life-editor-scroll-body > *, .life-card-detail > *, .home-checklist, .utilities-page, .notifications-overlay .notice-summary, .notification-center-scroll > *, .notifications-overlay .notice-settings > *) { zoom: var(--ttl-text-zoom); }
+html:is([data-text-size="large"], [data-text-size="xlarge"]) :is(.mini-app-scroll > :not(.mini-app-spacer), .life-editor > :not(.life-editor-scroll-body), .life-editor-scroll-body > *, .life-card-detail > *, .home-page > .home-explore, .utilities-page, .notifications-overlay .notice-summary, .notification-center-scroll > *, .notifications-overlay .notice-settings > *) { zoom: var(--ttl-text-zoom); }
 /* Thanh đáy của các trang Bento giữ cỡ cũ để nhãn không bị cắt. */
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .mini-app-scroll .bd-wrap { zoom: var(--ttl-text-unzoom); }
 /* Số dư Ví thu nhỏ một bậc khi chữ to để không đè lên nút ẩn số và hình ví. */

@@ -56,7 +56,7 @@ const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='commu
 /** Bảng tin cần hỏi máy chủ cho một ô. Ô đang khoá thì không hỏi gì thêm. */
 const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
-/** Trang Khám phá. Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
+/** Trang Khám phá, dùng ở hai chỗ: ứng dụng Khám phá (kèm Cẩm nang, Thư viện) và trang 2 của Màn hình chính (chỉ phần này, luôn là bản “Năm cánh cửa”). Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
 export type RoomBack={/** Về chỗ đã mở túi này. */back:()=>void;/** Tên nút, đọc bằng giọng nói. */label:string};
 export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
@@ -83,7 +83,7 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  currentCommentId.current=commentPost?.id||null;
  const api=useCallback((path:string,options:RequestInit={})=>communityRequest(path,userId,options),[userId]);
  const mutate=(path:string,body:unknown,method='POST')=>api(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
- const reveal=()=>bags?0:requestAnimationFrame(()=>{const el=rootRef.current,scroller=el?.closest('.mini-app-scroll');if(!el||!scroller)return;const top=el.getBoundingClientRect().top-scroller.getBoundingClientRect().top;if(top<0)scroller.scrollTop+=top-8;});
+ const reveal=()=>bags?0:requestAnimationFrame(()=>{const el=rootRef.current,home=el?.closest('.home-page'),scroller=el?.closest('.mini-app-scroll');if(home){home.scrollTop=0;return;}if(!el||!scroller)return;const top=el.getBoundingClientRect().top-scroller.getBoundingClientRect().top;if(top<0)scroller.scrollTop+=top-8;});
  const leaveHome=()=>{if(filter==='all'&&!focusTopic)homeTop.current=rootRef.current?.closest('.mini-app-scroll')?.scrollTop||0;};
  const choose=(wanted:FeedFilter)=>{const value=bags&&wanted==='community'?wanted:openFilter(wanted);leaveHome();setFilter(value);setFocusTopic(null);setMessage('');if(scopeOf(value)!==scope)setError('');reveal();};
  const fromReads=useRef(false),pickTopic=(name:string)=>{if(!focusTopic)fromReads.current=filter==='read';leaveHome();if(filter!=='all')setFilter('all');setFocusTopic(name);setMessage('');reveal();};

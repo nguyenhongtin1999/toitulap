@@ -27,7 +27,7 @@ export function createLibraryScrollMemory(): LibraryScrollMemory {
 
 // Every mini app belongs to one small, everyday-use category.
 export const APP_LIBRARY_GROUPS = [
-  {key:'day', title:'Nhịp ngày', note:'Hôm nay, việc & lịch', tone:'blue', ids:['today','tasks','calendar']},
+  {key:'day', title:'Nhịp ngày', note:'Hôm nay, việc & lịch', tone:'blue', ids:['today','tasks','checklist','calendar']},
   {key:'money', title:'Tiền & mua sắm', note:'Chi tiêu có tính toán', tone:'mint', ids:['money','shopping','pausebuy','mentalMath']},
   {key:'home', title:'Nhà ở & sinh hoạt', note:'Chăm nhà & sống chung', tone:'violet', ids:['homecare','laundry','moving','roommate']},
   {key:'care', title:'Chăm sóc hằng ngày', note:'Ăn, mặc & chăm bé', tone:'coral', ids:['meal','clothing','health','pets']},

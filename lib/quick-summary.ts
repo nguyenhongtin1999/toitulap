@@ -36,6 +36,8 @@ export type QuickExtras={
  score?:{total:number|null;weakest:string|null}|null;
  /** Saved Gỡ rối nhanh fixes exist; follows is null while their guide data is still loading. */
  hasFixes?:boolean;follows?:readonly QuickFollow[]|null;
+ /** Lượt Checklist đang dở (todayOverview().running), lượt vừa chạm đứng trước. */
+ checks?:readonly {run:{title:string};progress:{reviewed:number;total:number}}[];
 };
 
 const daysAfter=(day:string,offset:number)=>new Date(Date.parse(day+'T12:00:00Z')+offset*86400000).toISOString().slice(0,10);
@@ -104,6 +106,7 @@ export function quickSummary(values:LifeValues,items:PersonalTask[],now:number,e
  const stats:Record<string,QuickStat>={
   tasks:{value:String(pending.length),label:'việc chưa xong',detail:pending.length?pending.filter(t=>t.dueOn===today).length+' việc dự kiến hôm nay':'Chưa thêm việc',active:pending.length>0},
   today:{value:String(pending.filter(t=>!t.dueOn||t.dueOn<=today).length),label:'việc trước mắt',detail:'Nhịp ngày và lựa chọn vừa sức'},
+  checklist:{value:String(extras.checks?.length??0),label:'lượt đang dở',detail:extras.checks?.[0]?`${extras.checks[0].run.title} · ${extras.checks[0].progress.reviewed}/${extras.checks[0].progress.total} mục đã xem`:'Chưa có danh sách nào đang tích dở',active:!!extras.checks?.length},
   calendar:nextMark?{value:clock(nextMark.at),label:'mốc tiếp theo',detail:nextMark.title+' · '+(nextMark.occurrence===today?'Hôm nay':shortDay(nextMark.occurrence)),active:dueMarks.length>0}
    :dueMarks.length?{value:String(dueMarks.length),label:'lời nhắc đến hạn',detail:dueMarks[0].title,active:true}
    :dated.length?{value:String(dated.length),label:'việc có ngày sắp tới',detail:dated[0].text+' · '+(dated[0].dueOn===today?'Hôm nay':shortDay(dated[0].dueOn!))}

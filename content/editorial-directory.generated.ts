@@ -3,6 +3,7 @@ export const EDITORIAL_DIRECTORY_SOURCE = {
   apps: [
     {"id":"today","group":"Nhịp ngày","label":"Hôm nay","hint":"Hoạt động hằng ngày"},
     {"id":"tasks","group":"Nhịp ngày","label":"Việc","hint":"Mọi dự định, về một chỗ"},
+    {"id":"checklist","group":"Nhịp ngày","label":"Checklist","hint":"Theo dõi tiến độ"},
     {"id":"calendar","group":"Nhịp ngày","label":"Lịch","hint":"Hoạt động & lịch hẹn"},
     {"id":"money","group":"Tiền & mua sắm","label":"Ví","hint":"Chủ động từng khoản tiền"},
     {"id":"shopping","group":"Tiền & mua sắm","label":"Cần mua","hint":"Chọn món cần trước"},

@@ -57,7 +57,7 @@ export function HomeWallpaperPicker({value,dark,onChange,onBusy}:{value:HomeWall
     {draft?<WallpaperCropEditor source={draft} busy={busy} error={error} onCancel={clearDraft} onApply={(aspect,crop)=>void apply(aspect,crop)}/>:<>
     <div className="home-wallpaper-preview" style={{backgroundImage:background(value,dark)}}>
       <span className="home-wallpaper-preview-label"><Check size={14}/> {selected}</span>
-      <span className="home-wallpaper-preview-pages">Hôm nay · Checklist · Tiện ích</span>
+      <span className="home-wallpaper-preview-pages">Hôm nay · Khám phá · Tiện ích</span>
     </div>
     <button ref={uploadButton} type="button" className="home-wallpaper-upload" disabled={busy} onClick={()=>input.current?.click()}>
       <span>{busy?<LoaderCircle size={23} className="home-wallpaper-loading"/>:<ImagePlus size={23}/>}</span>

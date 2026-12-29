@@ -24,7 +24,7 @@ const snapshot=(input={})=>buildAssistantContext({at,ready:true,values:empty(),t
 test('every live mini-app and both home pages have a real allowlisted assistant destination',()=>{
  const ids=MINI_APP_DIRECTORY.map(app=>app.id);
  assert.ok(ids.length>=26);
- for(const id of ids)assert.ok(ASSISTANT_APPS.some(app=>app.action.appId===id),'Missing app '+id);
+ for(const id of ids)assert.ok(ASSISTANT_APPS.some(app=>app.action.appId===id||id==='checklist'&&app.action.destination===id),'Missing app '+id);
  for(const id of ['checklist','utilities','music','library','settings','notifications'])assert.ok(ASSISTANT_APPS.some(app=>app.id===id));
  for(const app of ASSISTANT_APPS)assert.equal(validAssistantAction(app.action),true,app.id);
 });

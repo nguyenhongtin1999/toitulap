@@ -8,6 +8,8 @@ export type AppRoute<AppId extends string = string> = {
   entryView?: string;
   scrollTop: number;
   checklist?:ChecklistLocation;
+  /** Đang ở trang Khám phá của Màn hình chính: ứng dụng mở từ đó có nút trở về đúng trang này. */
+  discover?:boolean;
   clothing?:ClothingReturnView;
   laundryRunId?:string;
 };
@@ -47,7 +49,7 @@ export function exitAppNavigation<AppId extends string>(state: AppNavigation<App
 
 /** Home already has its own exit button; Back is reserved for an app or an internal screen. */
 export function hasAppBackDestination<AppId extends string>(state: AppNavigation<AppId>, hasInternalBack = false): boolean {
-  return Boolean(state.current.app && (state.history.at(-1)?.app || state.history.at(-1)?.checklist || hasInternalBack));
+  return Boolean(state.current.app && (state.history.at(-1)?.app || state.history.at(-1)?.checklist || state.history.at(-1)?.discover || hasInternalBack));
 }
 
 /** Explicit internal lists return first; otherwise linked screens keep their original return action. */

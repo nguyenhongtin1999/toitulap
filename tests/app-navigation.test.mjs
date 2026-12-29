@@ -59,8 +59,8 @@ test('apps opened from the home screen keep their existing internal back action'
 test('a focused task source returns internally before the app link, including Checklist and a detail entry',()=>{
  const fromHome=open(createAppNavigation('guest',1),'tasks');
  const fromToday=open(open(createAppNavigation('guest'),'today'),'tasks','detail');
- const checklist={app:null,homePage:1,scrollTop:614,checklist:{view:'list'}};
- const fromChecklist=openAppNavigation(createAppNavigation('guest',1),checklist,route('tasks','detail',0,1));
+ const checklist={...route('checklist','home',614,1),checklist:{view:'list'}};
+ const fromChecklist=openAppNavigation(open(createAppNavigation('guest',1),'checklist'),checklist,route('tasks','detail',0,1));
  for(const state of [fromHome,fromToday,fromChecklist]){
   const before=JSON.stringify(state);
   assert.equal(hasAppBackDestination(state,true),true);
@@ -176,18 +176,18 @@ test('Coach, Writing and Packing return through their source apps and Home clear
 test('tools opened from Checklist expose Back at their entry and restore the exact Checklist location',()=>{
  const checklist={view:'detail',id:'day-start',runId:'run-kept',scrollTop:527,focusIds:['day-start-1']};
  for(const app of ['tasks','notes','calendar','shopping','meal','moving','pack','documents','money','mood','homecare','message','focus','transport','health','incident','roommate','pausebuy']){
-  const source={...route(null,'home',0,1),checklist};
-  const state=open(createAppNavigation('guest',1),app,'detail',source),snapshot=JSON.stringify(state);
+  const source={...route('checklist','home',214,1),checklist};
+  const state=open(open(createAppNavigation('guest',1),'checklist'),app,'detail',source),snapshot=JSON.stringify(state);
   assert.equal(hasAppBackDestination(state),true);assert.equal(shouldUseInternalAppBack(state,'detail',true),false);
   assert.equal(shouldUseInternalAppBack(state,'another-view',true),false);
-  const returned=backAppNavigation(state);assert.equal(returned.current.app,null);assert.equal(returned.current.homePage,1);assert.deepEqual(returned.current.checklist,checklist);
+  const returned=backAppNavigation(state);assert.equal(returned.current.app,'checklist');assert.equal(returned.current.scrollTop,214);assert.equal(returned.current.homePage,1);assert.deepEqual(returned.current.checklist,checklist);
   assert.equal(JSON.stringify(state),snapshot);
  }
 });
 
 test('Checklist returns survive a tool chain, while Home and owner changes clear them',()=>{
  const checklist={view:'history',id:'custom-kept',runId:'old-run',scrollTop:312};
- let state=open(createAppNavigation('member-a',1),'meal','plan',{...route(null,'home',0,1),checklist});
+ let state=open(open(createAppNavigation('member-a',1),'checklist'),'meal','plan',{...route('checklist','home',0,1),checklist});
  state=open(state,'shopping');state=backAppNavigation(state);assert.equal(state.current.app,'meal');assert.equal(hasAppBackDestination(state),true);
  state=backAppNavigation(state);assert.deepEqual(state.current.checklist,checklist);
  const exited=exitAppNavigation(state);assert.deepEqual(exited.history,[]);assert.equal(exited.current.checklist,undefined);
@@ -195,9 +195,18 @@ test('Checklist returns survive a tool chain, while Home and owner changes clear
  const unrelated=open(exited,'notes');assert.equal(hasAppBackDestination(unrelated),false);assert.equal(backAppNavigation(unrelated).current.checklist,undefined);
 });
 
-test('a Checklist list location returns to page two without opening another Checklist',()=>{
- const state=open(createAppNavigation('guest',1),'calendar','home',{...route(null,'home',0,1),checklist:{view:'list'}});
- assert.equal(hasAppBackDestination(state),true);assert.deepEqual(backAppNavigation(state).current.checklist,{view:'list'});
+test('a Checklist list location returns to the Checklist app without opening another list',()=>{
+ const state=open(open(createAppNavigation('guest',1),'checklist'),'calendar','home',{...route('checklist','home',0,1),checklist:{view:'list'}});
+ assert.equal(hasAppBackDestination(state),true);const returned=backAppNavigation(state);assert.equal(returned.current.app,'checklist');assert.deepEqual(returned.current.checklist,{view:'list'});
+ assert.equal(hasAppBackDestination(returned),false,'opened from a home page, Checklist only needs the Home button');
+});
+
+test('apps opened from Khám phá on page two go back to that page; other home pages keep only the Home button',()=>{
+ const state=open(createAppNavigation('guest',1),'transport','home',{...route(null,'home',0,1),discover:true});
+ assert.equal(hasAppBackDestination(state),true);assert.equal(shouldUseInternalAppBack(state,'detail',true),true,'an inner screen still closes first');
+ const returned=backAppNavigation(state);assert.equal(returned.current.app,null);assert.equal(returned.current.homePage,1);assert.equal(returned.current.discover,true);assert.equal(returned.current.checklist,undefined);
+ assert.equal(hasAppBackDestination(open(createAppNavigation('guest',2),'transport')),false);
+ assert.equal(exitAppNavigation(state).current.discover,undefined);
 });
 
 test('desk decor returns inside Nhà ở before following its saved-content source link',()=>{

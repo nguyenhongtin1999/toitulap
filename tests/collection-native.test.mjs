@@ -19,7 +19,7 @@ const folder=p=>newCollection({id:'col-'+p,name:p,presentation:p},at);
 const saved=(p,source)=>reduceCollections(emptyCollections(),{type:'create',folder:{...folder(p),items:[newCollectionItem({...source,id:'ci-one'},at)]}},at);
 test('all current mini apps have valid collection tool routes',async()=>{
  const page=await readFile(new URL('../app/page.tsx',import.meta.url),'utf8');
- const ids=MINI_APP_DIRECTORY.map(app=>app.id);assert.equal(ids.length,32);
+ const ids=MINI_APP_DIRECTORY.map(app=>app.id);assert.equal(ids.length,33);
  assert.deepEqual([...Object.keys(COLLECTION_APP_NAMES)].sort(),ids.sort());
  assert.doesNotMatch(page,/<MiniAppHeader[^\n]*collectionAction=/,'Mini app headers keep the collection action hidden');
  for(const refId of ids)assert.ok(validCollectionsRecord(saved('cards',{kind:'tool',refId,title:COLLECTION_APP_NAMES[refId]})));

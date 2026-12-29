@@ -12,6 +12,9 @@ import {MINI_APP_DIRECTORY} from "../content/mini-app-directory";
 // Thứ tự cũng là thứ tự tải sẵn: ứng dụng hay dùng trước.
 const SCREENS={
   tasks:moduleLoader(()=>import("../components/task-hub")),
+  // Trang 2 của Màn hình chính. Cùng một gói với phần Bảng tin trong ứng dụng Khám phá.
+  homeExplore:moduleLoader(()=>import("../components/home-explore")),
+  checklist:moduleLoader(()=>import("../components/home-checklist")),
   money:moduleLoader(()=>import("../components/wallet-workspace")),
   meal:moduleLoader(()=>import("../components/pantry-workspace")),
   notes:moduleLoader(()=>import("../components/task-board")),
@@ -82,6 +85,8 @@ export function usePrefetchAppScreens(){
 }
 
 export const TaskHub=lazyScreen("tasks",screen=>screen.TaskHub);
+export const HomeExplore=lazyScreen("homeExplore",screen=>screen.HomeExplore,"explore");
+export const HomeChecklist=lazyScreen("checklist",screen=>screen.HomeChecklist);
 export const WalletWorkspace=lazyScreen("money",screen=>screen.WalletWorkspace);
 export const PantryWorkspace=lazyScreen("meal",screen=>screen.PantryWorkspace);
 export const TaskBoard=lazyScreen("notes",screen=>screen.TaskBoard);

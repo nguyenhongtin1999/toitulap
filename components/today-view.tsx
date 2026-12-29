@@ -149,7 +149,7 @@ export function TodayView(props:Props) {
   const overview=useMemo(()=>todayOverview({items:props.items,reminders:life.values.diary.reminders,checklists,now:at}),[props.items,life.values.diary.reminders,checklists,at]);
   const ready=props.ready&&life.ready;
   const sources=useQuickSources(overview.today);
-  const summary=useMemo(()=>quickSummary(life.values,props.items,at,{...sources.extras,schedule:overview.schedule}),[life.values,props.items,at,sources.extras,overview.schedule]);
+  const summary=useMemo(()=>quickSummary(life.values,props.items,at,{...sources.extras,schedule:overview.schedule,checks:overview.running}),[life.values,props.items,at,sources.extras,overview.schedule,overview.running]);
   const stats:Record<string,QuickStat>={...summary.stats,...props.runtimeStats,
     profile:{value:account.isMember?'Đã đăng nhập':'Khách',label:'không gian của bạn',detail:account.isMember?account.session.account?.name||'Tài khoản của bạn':'Dùng ứng dụng không cần tài khoản'},
     explore:!COMMUNITY_OPEN?{value:'—',label:'bài đọc, video và podcast',detail:''}:{value:activity.fresh?String((activity.data?.friends?.new_posts||0)+(activity.data?.groups.reduce((n,g)=>n+g.new_posts,0)||0)):'—',label:activity.fresh?'bài mới trong vòng tròn':account.isMember?'chưa cập nhật bài mới':'chủ đề và chuyện cộng đồng',detail:'Bạn bè, nhóm và nội dung cộng đồng'},

@@ -155,14 +155,14 @@ import { HomeWallpaperLayer } from "../components/home-wallpaper";
 import { DEFAULT_HOME_WALLPAPER, HOME_WALLPAPER_KEY, restoreHomeWallpaper } from "../lib/home-wallpapers.mjs";
 import type { HomeWallpaperState } from "../lib/wallpaper-image";
 import { DEFAULT_HOME_APPS, HOME_APPS_KEY, restoreHomeApps } from "../lib/home-apps.mjs";
-import { HomeChecklist } from "../components/home-checklist";
 import { SurveyContext } from "../components/checklist-surveys";
 // Gói nhẹ hơn, đợt 2: màn của từng ứng dụng tải riêng, dùng y như màn gốc (xem app/app-screens.tsx).
-import {ClothingWorkspace,ExploreWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
+import {ClothingWorkspace,HomeChecklist,HomeExplore,ExploreWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
 import type { ExploreLaunch } from "../components/home-explore";
 import { TodayView, preloadQuickView, usePrefetchQuickView } from "../components/quick-view-lazy";
 import { CommunityActivityTracker } from "../components/community-activity";
 import { ExploreDraftProvider } from "../components/explore-drafts";
+import { ExploreDesignPin } from "../lib/explore-design-live";
 import { ControlCenter } from "../components/control-center";
 import { MusicProvider, useMusic } from "../components/music-provider";
 import { IslandMusic } from "../components/island-music";
@@ -252,6 +252,7 @@ import { Component, lazy, Suspense, type KeyboardEvent as ReactKeyboardEvent, ty
 type MiniAppId = "pets"
   | "fixes"
   | "habits"
+  | "checklist"
   | "people"
   | "growth"
   | "reflect"
@@ -472,6 +473,7 @@ const miniAppIcons = {
   pets: PawPrint,
   fixes: Wrench,
   habits: CalendarCheck2,
+  checklist: ListChecks,
   people: HeartHandshake,
   growth: Sprout,
   reflect: BookHeart,
@@ -851,7 +853,7 @@ function AppIconButton({app,onOpen,onQuickActions}:{app:MiniApp;onOpen:(id:MiniA
  return <LauncherIconButton app={app} onOpen={onOpen} onQuickActions={onQuickActions} icon={<AppGlyph app={app}/>}/>;
 }
 
-const HOME_PAGE_NAMES = ["Hôm nay", "Checklist", "Tiện ích"];
+const HOME_PAGE_NAMES = ["Hôm nay", "Khám phá", "Tiện ích"];
 
 function HomePages({ children, page, onPageChange, showControls, onSearch, onLibrary, onMenu, blocked=false }: {
   children: React.ReactNode[]; blocked?:boolean; page: number; onPageChange: (page: number) => void;
@@ -1368,7 +1370,7 @@ function HomePage() {
     const state = navigationRef.current.owner === navigationOwner ? navigationRef.current : createAppNavigation<MiniAppId>(navigationOwner, homePage);
     if (!id) { commitNavigation(exitAppNavigation(state, homePage)); return; }
     if(id==='incident'&&state.current.app===id&&entryView==='home'&&readIncidentScreen(state.current.view).kind==='detail'){commitNavigation(incidentCatalogueNavigation(state,id));return;}
-    const source: AppRoute<MiniAppId> = { app: activeApp, homePage, view: activeView, scrollTop: miniAppScrollRef.current?.scrollTop || 0, ...(activeApp==='laundry'&&openLaundryRunRef.current?{laundryRunId:openLaundryRunRef.current}:{}), ...(activeApp==='clothing'?{clothing:captureClothingView.current?.()||undefined}:{}), ...(!activeApp&&homePage===1?{checklist:checklist||{view:'list' as const}}:{}) };
+    const source: AppRoute<MiniAppId> = { app: activeApp, homePage, view: activeView, scrollTop: miniAppScrollRef.current?.scrollTop || 0, ...(activeApp==='laundry'&&openLaundryRunRef.current?{laundryRunId:openLaundryRunRef.current}:{}), ...(activeApp==='clothing'?{clothing:captureClothingView.current?.()||undefined}:{}), ...(activeApp==='checklist'?{checklist:checklist||{view:'list' as const}}:{}), ...(!activeApp&&homePage===1&&id!=='explore'?{discover:true}:{}) };
     commitNavigation(openAppNavigation(state, source, { app: id, homePage, view: entryView, entryView, scrollTop: 0 }));
   }, [activeApp, activeView, homePage, navigationOwner, commitNavigation]);
   const setActiveApp = useCallback((id: MiniAppId | null) => { if (id === 'health' && !petExitGuard.current && !transportExitGuard.current && !moodExitGuard.current && !clothingExitGuard.current && !houseExitGuard.current) commitActiveApp(id); else requestHealthExit(() => commitActiveApp(id)); }, [requestHealthExit, commitActiveApp]);
@@ -2068,7 +2070,7 @@ function HomePage() {
     else return false;
     return true;
   };
-  const openMiniApp = (requested: MiniAppId, walletView?: string, targetMealView?: MealView, homeZone?:string, launch?:{wardrobeBoxId?:string;wardrobeScopeId?:string;wardrobe?:WardrobeTarget;laundryWardrobe?:WardrobeTarget&{pieceId?:string};housing?:HousingTarget;quickView?:string;quickIntent?:'incident-search'|'incident-tickets'|'help'|'coach-history';profileModel?:ProfileModelId;clothingView?:ClothingView;houseTask?:HouseTaskTarget;petHub?:{petId:string;view?:string};laundryReceiptId?:string;laundryRunId?:string;laundryTool?:'plan'|'dose'|'dry'|'rescue';laundryCleaning?:{runId:string;region:string};checklist?:ChecklistLocation;buyingDishId?:string;shoppingItemId?:string;movingCostId?:string;taskId?:string;planTemplateId?:string;planLibrary?:boolean;recipeFilter?:'all'|'pantry';recipeCollection?:'morning'|'noheat';reminderId?:string;reminderDraft?:ReminderHandoffDraft;packingItemId?:string;packingTripId?:string;paymentId?:string;roomId?:string;meal?:{kind:'meal'|'pantry'|'recipe'|'portion';id:string;slot?:'sang'|'trua'|'toi'|'phu'};paper?:{kind:'paper'|'dossier'|'form'|'draft';id:string;roomId?:string};papersView?:'vault'|'dossiers'|'forms'|'learn'|'warranty'|'digital'|'expiry';movingView?:'rooms'|'plan'|'handover';houseView?:HouseView;explore?:Omit<ExploreLaunch,'nonce'>;healthView?:HealthView;transportView?:TransportView;moodView?:MoodView;writing?:Omit<WritingSeed,'id'|'owner'>;note?:{title:string;body:string;source?:string}}) => {
+  const openMiniApp = (requested: MiniAppId, walletView?: string, targetMealView?: MealView, homeZone?:string, launch?:{wardrobeBoxId?:string;wardrobeScopeId?:string;wardrobe?:WardrobeTarget;laundryWardrobe?:WardrobeTarget&{pieceId?:string};housing?:HousingTarget;quickView?:string;quickIntent?:'incident-search'|'incident-tickets'|'help'|'coach-history';profileModel?:ProfileModelId;clothingView?:ClothingView;houseTask?:HouseTaskTarget;petHub?:{petId:string;view?:string};laundryReceiptId?:string;laundryRunId?:string;laundryTool?:'plan'|'dose'|'dry'|'rescue';laundryCleaning?:{runId:string;region:string};/** Chỗ đang xem ở trang Checklist, để công cụ mở từ đó quay lại đúng chỗ. */checklist?:ChecklistLocation;/** Danh sách cần mở ngay ở trang Checklist. */checklistTarget?:{id:string;runId?:string};buyingDishId?:string;shoppingItemId?:string;movingCostId?:string;taskId?:string;planTemplateId?:string;planLibrary?:boolean;recipeFilter?:'all'|'pantry';recipeCollection?:'morning'|'noheat';reminderId?:string;reminderDraft?:ReminderHandoffDraft;packingItemId?:string;packingTripId?:string;paymentId?:string;roomId?:string;meal?:{kind:'meal'|'pantry'|'recipe'|'portion';id:string;slot?:'sang'|'trua'|'toi'|'phu'};paper?:{kind:'paper'|'dossier'|'form'|'draft';id:string;roomId?:string};papersView?:'vault'|'dossiers'|'forms'|'learn'|'warranty'|'digital'|'expiry';movingView?:'rooms'|'plan'|'handover';houseView?:HouseView;explore?:Omit<ExploreLaunch,'nonce'>;healthView?:HealthView;transportView?:TransportView;moodView?:MoodView;writing?:Omit<WritingSeed,'id'|'owner'>;note?:{title:string;body:string;source?:string}}) => {
     // Trang đã gỡ khỏi app thì mở trang thay thế.
     const id = liveAppId(requested) as MiniAppId;
     const owner = account.session.account?.id || 'guest';
@@ -2080,6 +2082,7 @@ function HomePage() {
       if(id==='message')setWritingSeed(launch?.writing?{...launch.writing,id:nonce,owner}:undefined);
       setNoteLaunch(id==='notes'&&launch?.note?{...launch.note,nonce,owner}:null);
       setTaskLaunch(launch?.taskId?{id:launch.taskId,nonce}:null);
+      setChecklistLaunch(id==='checklist'&&launch?.checklistTarget?{...launch.checklistTarget,nonce}:null);
       setPlanTemplateLaunch(id==='tasks'&&(launch?.planTemplateId||launch?.planLibrary)?{id:launch.planTemplateId,nonce}:null);
       setRecipeFilterLaunch(id==='meal'&&(launch?.recipeFilter||launch?.recipeCollection)?{filter:launch.recipeFilter||'all',collection:launch.recipeCollection,nonce}:null);
       setReminderLaunch(launch?.reminderId?{id:launch.reminderId,nonce}:null);
@@ -2150,14 +2153,7 @@ function HomePage() {
     return()=>{live=false;};
   },[canOpenLink]);
 
-  const openChecklist = (id?:string,runId?:string) => requestHealthExit(() => {
-    commitActiveApp(null);
-    setMenuOpen(false);
-    setOverlay(null);
-    setIslandOpen(false);
-    setHomePage(1);
-    setChecklistLaunch(id?{id,runId,nonce:++launchSequence.current}:null);
-  });
+  const openChecklist = (id?:string,runId?:string) => openMiniApp('checklist',undefined,undefined,undefined,id?{checklistTarget:{id,runId}}:undefined);
 
   const goHome = () => requestHealthExit(() => {
     commitActiveApp(null);
@@ -2189,7 +2185,7 @@ function HomePage() {
     : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
   const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack);
-  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.checklist ? 'Trở về Checklist' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : 'Trở về Màn hình chính';
+  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : previousAppRoute?.discover ? 'Trở về Khám phá' : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
   const handleAppBack = () => requestHealthExit(() => {
@@ -2208,8 +2204,8 @@ function HomePage() {
     else if (route.app === 'laundry') setLaundryRunLaunch(route.laundryRunId?{id:route.laundryRunId,nonce:++launchSequence.current}:null);
     else if (route.app === 'clothing') {setWardrobeLaunch(null);setClothingView((route.view || 'home') as ClothingView);}
     else if (route.app === 'homecare') setHouseView((route.view || 'home') as HouseView);
+    else if (route.app === 'checklist') setChecklistLaunch(route.checklist?{...route.checklist,nonce:++launchSequence.current}:null);
     setHomePage(route.homePage);
-    if(!route.app&&route.checklist)setChecklistLaunch({...route.checklist,nonce:++launchSequence.current});
     commitNavigation(next);
     setMenuOpen(false);
     setOverlay(null);
@@ -2243,7 +2239,7 @@ function HomePage() {
   const openIncidentPlaybook = (incident: Incident, tab: IncidentTab='guide', branchId?:string, guideTarget?:IncidentGuideTarget, guideSource:'search'|'return'='search') => requestHealthExit(() => {
     if(navigationOwnerRef.current!==navigationOwner||!incidentById[incident.id])return;
     const state=navigationRef.current.owner===navigationOwner?navigationRef.current:createAppNavigation<MiniAppId>(navigationOwner,homePage);
-    const source:AppRoute<MiniAppId>={app:activeApp,homePage,view:activeView,scrollTop:miniAppScrollRef.current?.scrollTop||0,...(!activeApp&&homePage===1?{checklist:{view:'list' as const}}:{})};
+    const source:AppRoute<MiniAppId>={app:activeApp,homePage,view:activeView,scrollTop:miniAppScrollRef.current?.scrollTop||0,...(activeApp==='checklist'?{checklist:{view:'list' as const}}:{}),...(!activeApp&&homePage===1?{discover:true}:{})};
     const target=tab==='guide'&&branchId?readIncidentGuideTarget(incident.id,branchId,guideTarget):undefined;
     const baseWorkspace=incidentWorkspaceForRoute(incidentSessionRef.current,navigationOwner,incident.id,tab,incidentTicketsRef.current[incident.id],branchId);
     const workspace=target?prepareIncidentGuideTarget(incident.id,baseWorkspace,target):baseWorkspace;incidentSessionRef.current=rememberIncidentWorkspace(incidentSessionRef.current,navigationOwner,incident.id,workspace);
@@ -3004,23 +3000,7 @@ function HomePage() {
         <HomeAppGrid apps={miniApps} ids={homeApps} wallpaper={homeWallpaper} onWallpaperChange={setHomeWallpaper} dark={isDarkAppearance} ready={hydrated} open={homeAppsOpen&&!isLocked&&!screenLock.flow&&!overlay&&homePage===0} onChange={setHomeApps} initialTab={homeAppsTab} onOpenChange={(open) => { if (!open) setHomeAppsTab("apps"); setHomeAppsOpen(open); }} renderApp={id=><AppIconButton app={appById[id as MiniAppId]} onOpen={homeEditing ? () => setToast("Giữ app trên Màn hình chính") : openMiniApp} onQuickActions={homeEditing ? undefined : setQuickActionApp}/>} renderGlyph={(id,small)=><AppGlyph app={appById[id as MiniAppId]} size={small?"small":"regular"}/>}/>
         <HomeMotto active={homePage===0&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen&&!homeEditing&&!homeAppsOpen} ready={hydrated&&clockReady}/>
         </>,
-        <HomeChecklist key={`checklist:${account.session.account?.id||'guest'}`} active={homePage===1&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} now={now} tasks={quickCaptures} onTasks={saveQuickTasks} useHistory={actionProfile.historyEnabled} launch={checklistLaunch} onLaunchHandled={()=>setChecklistLaunch(null)} onChecklistChat={transferChecklistToChat} onOpen={id=>openMiniApp(id as MiniAppId)} onOpenTool={(target,source)=>{
-          if(target.app==='meal')openMiniApp('meal',undefined,target.view,undefined,{checklist:source,meal:target.record});
-          else if(target.app==='money')openMiniApp('money',target.view,undefined,undefined,{checklist:source,paymentId:target.paymentId});
-          else if(target.app==='mood')openMiniApp('mood',undefined,undefined,undefined,{checklist:source,moodView:target.view});
-          else if(target.app==='documents')openMiniApp('documents',undefined,undefined,undefined,{checklist:source,papersView:target.view,paper:target.paper});
-          else if(target.app==='moving')openMiniApp('moving',undefined,undefined,undefined,{checklist:source,movingView:target.view,roomId:target.roomId});
-          else if(target.app==='homecare')openMiniApp('homecare',undefined,undefined,target.zone,{checklist:source,houseView:target.view});
-          else if(target.app==='calendar')openMiniApp('calendar',undefined,undefined,undefined,{checklist:source,reminderId:target.reminderId,reminderDraft:target.reminderDraft});
-          else if(target.app==='pack')openMiniApp('pack',undefined,undefined,undefined,{checklist:source,packingItemId:target.packingItemId,packingTripId:target.tripId});
-          else if(target.app==='message')openMiniApp('message',undefined,undefined,undefined,{checklist:source,writing:target.writing});
-          else if(target.app==='tasks'||target.app==='notes')openMiniApp(target.app,undefined,undefined,undefined,{checklist:source,taskId:target.taskId});
-          else openMiniApp(target.app,undefined,undefined,undefined,{checklist:source});
-        }}>
-        <button className="home-tool-search" onClick={() => setOverlay("spotlight")}><Search size={18} /><span>Tìm công cụ hoặc tình huống</span></button>
-        <section className="drive-marquee" aria-label="Tình huống mở nhanh"><div>{["phòng trọ có chuyện", "việc nhà dồn cục", "mai cần mang gì", "ở ghép khó nói", "đừng mua vội", "mưa lớn cần chuẩn bị"].map((item) => <button key={item} onClick={() => { setSearchQuery(item); setOverlay("spotlight"); }}>{item}<span>·</span></button>)}</div></section>
-        <section className="app-grid home-tool-grid" aria-label="Công cụ đời sống">{(["today", "tasks", "coach", "explore", "calendar", "pack", "pausebuy", "roommate"] as MiniAppId[]).map((id) => <AppIconButton key={id} app={appById[id]} onOpen={openMiniApp} onQuickActions={setQuickActionApp} />)}</section>
-        </HomeChecklist>,
+        <ExploreDesignPin.Provider key="home-explore" value="canh-cua"><HomeExplore key={`home-explore:${account.session.account?.id||'guest'}`} active={homePage===1&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} onOpen={target=>openMiniApp(target as MiniAppId)}/></ExploreDesignPin.Provider>,
         <HomeUtilities key={`utilities:${account.session.account?.id||'guest'}`} active={homePage===2&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} now={now} ideas={quickCaptures} ideaDraft={ideaDraft} onIdea={() => openIdea("Tiện ích")} musicLaunch={assistantMusicLaunch} onOpen={openMiniApp} onMeal={view=>openMiniApp("meal",undefined,view)}/>
         ]}
       </HomePages>
@@ -3100,7 +3080,7 @@ function HomePage() {
 
     if (id === "tasks") return <TaskHub key={`task-hub:${navigationOwner}`} owner={navigationOwner} ready={hydrated}
       items={quickCaptures} tickets={incidentTickets} onChange={saveQuickTasks} notify={setToast}
-      renderAppIcon={(appId,size='regular')=>{const app=appById[appId as MiniAppId];return appId==='checklist'?<AppGlyph app={{id:appId,tone:'mint',Icon:ListChecks}} size={size}/>:app?<AppGlyph app={app} size={size}/>:null;}}
+      renderAppIcon={(appId,size='regular')=>{const app=appById[appId as MiniAppId];return app?<AppGlyph app={app} size={size}/>:null;}}
       onBackChange={registerTaskBack} initialItem={taskLaunch} initialTemplate={planTemplateLaunch}
       onLaunchHandled={()=>setTaskLaunch(null)} onTemplateHandled={()=>setPlanTemplateLaunch(null)}
       session={taskHubSession.current?.owner===navigationOwner?taskHubSession.current.value:undefined}
@@ -3162,6 +3142,24 @@ function HomePage() {
 
     if (id === "pack") return <PackingWorkspace key={`pack:${account.session.account?.id||'guest'}`} initialItem={packingLaunch} onLaunchHandled={()=>setPackingLaunch(null)} initialTrip={packingTripLaunch} onTripHandled={()=>setPackingTripLaunch(null)} notify={setToast} onTask={(title,source)=>proposeTasks([title],source)}/>;
 
+    if (id === "checklist") return <div className="mini-app-content checklist-app"><HomeChecklist initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`checklist:${account.session.account?.id||'guest'}`} active={!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp} ready={hydrated&&clockReady} now={now} tasks={quickCaptures} onTasks={saveQuickTasks} useHistory={actionProfile.historyEnabled} launch={checklistLaunch} onLaunchHandled={()=>setChecklistLaunch(null)} onChecklistChat={transferChecklistToChat} onOpen={target=>openMiniApp(target as MiniAppId)} onOpenTool={(target,source)=>{
+          if(target.app==='meal')openMiniApp('meal',undefined,target.view,undefined,{checklist:source,meal:target.record});
+          else if(target.app==='money')openMiniApp('money',target.view,undefined,undefined,{checklist:source,paymentId:target.paymentId});
+          else if(target.app==='mood')openMiniApp('mood',undefined,undefined,undefined,{checklist:source,moodView:target.view});
+          else if(target.app==='documents')openMiniApp('documents',undefined,undefined,undefined,{checklist:source,papersView:target.view,paper:target.paper});
+          else if(target.app==='moving')openMiniApp('moving',undefined,undefined,undefined,{checklist:source,movingView:target.view,roomId:target.roomId});
+          else if(target.app==='homecare')openMiniApp('homecare',undefined,undefined,target.zone,{checklist:source,houseView:target.view});
+          else if(target.app==='calendar')openMiniApp('calendar',undefined,undefined,undefined,{checklist:source,reminderId:target.reminderId,reminderDraft:target.reminderDraft});
+          else if(target.app==='pack')openMiniApp('pack',undefined,undefined,undefined,{checklist:source,packingItemId:target.packingItemId,packingTripId:target.tripId});
+          else if(target.app==='message')openMiniApp('message',undefined,undefined,undefined,{checklist:source,writing:target.writing});
+          else if(target.app==='tasks'||target.app==='notes')openMiniApp(target.app,undefined,undefined,undefined,{checklist:source,taskId:target.taskId});
+          else openMiniApp(target.app,undefined,undefined,undefined,{checklist:source});
+        }}>
+        <button className="home-tool-search" onClick={() => setOverlay("spotlight")}><Search size={18} /><span>Tìm công cụ hoặc tình huống</span></button>
+        <section className="drive-marquee" aria-label="Tình huống mở nhanh"><div>{["phòng trọ có chuyện", "việc nhà dồn cục", "mai cần mang gì", "ở ghép khó nói", "đừng mua vội", "mưa lớn cần chuẩn bị"].map((item) => <button key={item} onClick={() => { setSearchQuery(item); setOverlay("spotlight"); }}>{item}<span>·</span></button>)}</div></section>
+        <section className="app-grid home-tool-grid" aria-label="Công cụ đời sống">{(["today", "tasks", "coach", "explore", "calendar", "pack", "pausebuy", "roommate"] as MiniAppId[]).map((tool) => <AppIconButton key={tool} app={appById[tool]} onOpen={openMiniApp} onQuickActions={setQuickActionApp} />)}</section>
+    </HomeChecklist></div>;
+
     if (id === "pausebuy") return <PauseBuyWorkspace onOpenBudget={()=>openMiniApp('money','budget')} onOpenWish={()=>{openSavingTab('wish');openMiniApp('money','saving');}} key={`pausebuy:${account.session.account?.id||'guest'}`} notify={setToast}/>;
 
     if (id === "roommate") return <RoommateWorkspace topics={roommateTopics} agreements={roommateAgreements} onToggle={toggleRoommateAgreement} onDraft={draftRoommateMessage} onBills={()=>openMiniApp("money","bill")} onChores={()=>openMiniApp("homecare",undefined,undefined,undefined,{houseView:"chores"})} onExport={() => exportToolText("toi-tu-lap-quy-uoc-o-ghep.txt",checklistText("Quy ước ở ghép",roommateTopics.map(t=>t.title),roommateTopics.filter(t=>roommateAgreements.includes(t.id)).map(t=>t.title),"Bản ghi riêng theo lời bạn; chưa phải xác nhận của người ở cùng."))}/>;
@@ -3190,13 +3188,13 @@ function HomePage() {
 
   const renderUtilityMenu = () => <section className="mini-app-screen app-utility-menu" aria-label={utilityFromProfile?PERSONAL_TITLES[personalView]:"Cài đặt và hoạt động"}>
     <MiniAppHeader homeExit={false} app={{ ...appById.profile, title: PERSONAL_TITLES[personalView], subtitle: utilityFromProfile?"Trang cá nhân":personalView === "menu" ? "Tôi Tự Lập" : PERSONAL_TITLES[personalBack] }} closeLabel={utilityFromProfile?"Về trang cá nhân":personalView === "menu" ? "Quay lại màn hình trước" : `Về ${PERSONAL_TITLES[personalBack]}`} onClose={closePersonalView} onMore={() => {}} trailing={<button className="round-icon-button" aria-label={utilityFromProfile?(personalView==="saved"?"Đóng mục đã lưu":"Đóng khảo sát"):"Đóng cài đặt"} onClick={() => setMenuOpen(false)}><X size={20} /></button>} />
-    <div className="mini-app-scroll"><PersonalMenu renderAppIcon={id=>{const app=appById[id as MiniAppId];return id==='checklist'?<AppGlyph app={{id,tone:'mint',Icon:ListChecks}} size="small"/>:app?<AppGlyph app={app} size="small"/>:null;}} view={personalView} onView={openPersonalView} entries={[...personalEntries,...listedExploreGuides.map(g=>({id:`life:${g.id}`,title:g.title,note:g.done,kind:"Hướng dẫn" as const,Icon:BookOpen,tone:"blue"}))]} guides={[...incidents,...listedExploreGuides.map(g=>({id:g.id,title:g.title,category:g.category,first:g.summary.join(" "),avoid:g.caution,steps:g.steps,light:g.light,done:g.done}))]} savedIds={[...savedIds,...life.values.guides.saved.map(id=>`life:${id}`)]} onToggleSaved={id=>{if(id.startsWith("life:")){if(!life.ready||life.conflicts.guides)return false;const key=id.slice(5),reading=life.values.guides;return life.set("guides",{...reading,saved:reading.saved.includes(key)?reading.saved.filter(v=>v!==key):[...reading.saved,key],updatedAt:Date.now()});}return toggleSaved(id);}} savedReady={savedReady} savedError={savedError} onOpenCollections={id=>openCollection(id||null)} onOpenSavedSource={openCollectionSource} onOpenSavedExplore={postId=>openMiniApp("explore",undefined,undefined,undefined,{explore:{filter:"saved",...(postId?{postId}:{})}})}
+    <div className="mini-app-scroll"><PersonalMenu renderAppIcon={id=>{const app=appById[id as MiniAppId];return app?<AppGlyph app={app} size="small"/>:null;}} view={personalView} onView={openPersonalView} entries={[...personalEntries,...listedExploreGuides.map(g=>({id:`life:${g.id}`,title:g.title,note:g.done,kind:"Hướng dẫn" as const,Icon:BookOpen,tone:"blue"}))]} guides={[...incidents,...listedExploreGuides.map(g=>({id:g.id,title:g.title,category:g.category,first:g.summary.join(" "),avoid:g.caution,steps:g.steps,light:g.light,done:g.done}))]} savedIds={[...savedIds,...life.values.guides.saved.map(id=>`life:${id}`)]} onToggleSaved={id=>{if(id.startsWith("life:")){if(!life.ready||life.conflicts.guides)return false;const key=id.slice(5),reading=life.values.guides;return life.set("guides",{...reading,saved:reading.saved.includes(key)?reading.saved.filter(v=>v!==key):[...reading.saved,key],updatedAt:Date.now()});}return toggleSaved(id);}} savedReady={savedReady} savedError={savedError} onOpenCollections={id=>openCollection(id||null)} onOpenSavedSource={openCollectionSource} onOpenSavedExplore={postId=>openMiniApp("explore",undefined,undefined,undefined,{explore:{filter:"saved",...(postId?{postId}:{})}})}
       onOpenEntry={(id) => { const [kind, value] = id.split(":"); if(kind==="life"){setGuideSelection(value);openMiniApp("explore");}else if (kind === "app" && appById[liveAppId(value) as MiniAppId]) openMiniApp(value as MiniAppId); else { const guide = incidents.find(item => item.id === value); if (guide) openIncidentPlaybook(guide); } }}
       appearance={appearanceMode} onAppearance={chooseAppearance} onEditProfile={() => setProfileEditorOpen(true)} onOnboarding={startOnboarding} onNotifications={() => openNotifications()} onNotificationSettings={() => openNotifications(true)}
       onSearch={() => { setMenuOpen(false); setOverlay("spotlight"); }}
       onAppLibrary={() => { setMenuOpen(false); setOverlay("library"); }} onIncident={() => openMiniApp("incident")}
       onRecent={() => { setMenuOpen(false); openRecentApps(); }} onCustomize={() => { setMenuOpen(false); setWidgetGalleryOpen(true); }}
-      onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>requestHealthExit(()=>{setMenuOpen(false);setActiveApp(null);setHomePage(1);})} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }} onReplaceQuickFavorite={(from, to) => { if (appById[from as MiniAppId] && appById[to as MiniAppId]) replaceQuickFavorite(from as MiniAppId, to as MiniAppId); }} tools={QUICK_TOOL_GROUPS}
+      onOpenToday={() => openMiniApp("today")} onOpenChecklist={()=>openChecklist()} quickFavorites={quickFavorites} onToggleQuickFavorite={(id) => { if (appById[id as MiniAppId]) toggleQuickFavorite(id as MiniAppId); }} onReplaceQuickFavorite={(from, to) => { if (appById[from as MiniAppId] && appById[to as MiniAppId]) replaceQuickFavorite(from as MiniAppId, to as MiniAppId); }} tools={QUICK_TOOL_GROUPS}
       lockEnabled={screenLock.enabled} onLock={() => { pinFromSettings.current = true; startScreenLock(); }} onManagePin={(action) => { pinFromSettings.current = true; manageScreenPin(action); }}
       coachVoice={coachVoice} onCoachVoice={changeCoachVoice} coachNotices={coachNoticePrefs} onCoachNotices={changeCoachNotices} noticeCategories={noticePrefs.categories}
       onHomeApps={(tab) => requestHealthExit(() => { setMenuOpen(false); setActiveApp(null); setHomePage(0); setHomeAppsTab(tab); setHomeAppsOpen(true); })}
