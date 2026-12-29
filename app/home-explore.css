@@ -162,8 +162,6 @@ a.ex-post-name::before { content:""; position:absolute; inset:0 54px 0 0; }
 .ex-caption { color:var(--ex-muted); font-size:.875rem; line-height:1.5; }
 .ex-loading { animation:ex-spin .9s linear infinite; }
 @keyframes ex-spin { to {transform:rotate(360deg)} }
-.ex-tools { border-top:1px solid var(--ex-line); padding-top:23px; margin-top:31px; }
-.ex-tools .home-tool-grid { margin-top:15px; }
 .home-explore .ex-page-footer { margin:22px 0 7px; color:var(--ex-muted); text-align:center; font-size:.8125rem; line-height:1.6; }
 
 /* Bảng trượt lên: đầu bảng là một mảnh của ô, thân cuộn riêng, nút chính luôn ở chân bảng. */

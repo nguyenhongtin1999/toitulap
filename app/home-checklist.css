@@ -134,6 +134,8 @@ html[data-reduce-motion="true"] .ck-card-open .ck-card-art { transform:none; }
 .ck-section-heading { display:flex;justify-content:space-between;align-items:center;gap:9px;margin:21px 0 11px; }
 .ck-section-heading h3 { margin:0;font-size:20px;line-height:1.3;letter-spacing:-.035em;font-weight:800; }
 .ck-section-heading p { margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.035em;color:var(--ck-muted); }
+/* Công cụ đời sống ở cuối trang 2 của Màn hình chính (app/page.tsx), giữ kiểu có từ khi trang này còn là Checklist. */
+.home-life-tools { padding-top:0; }
 .ck-tools { margin-top:24px;padding-top:3px;border-top:1px solid var(--ck-line); }
 .ck-tools .home-tool-search { font-size:14px; }
 .ck-tools .home-tool-grid { margin-top:15px; }

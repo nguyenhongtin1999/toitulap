@@ -3,7 +3,7 @@ import {ChecklistSelect} from './checklist-select';
 import {ChecklistAnalysis} from './checklist-analysis';
 import {ChecklistLibraryCard,ChecklistArt,checklistCardVisual as cardVisual} from './checklist-card';
 import type {ChecklistChatAttachment} from '../lib/checklist-chat';
-import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Bell,Bookmark,BriefcaseBusiness,CalendarDays,Check,CheckCheck,CloudCheck,Download,Heart,History,House,LayoutGrid,ListChecks,LockKeyhole,MessageCircle,MoreHorizontal,Plus,RefreshCw,Search,ShieldCheck,SlidersHorizontal,Sun,Trash2,Wallet,X,type LucideIcon} from 'lucide-react';
 import {FolderPlus} from 'lucide-react';
 import {useLife} from './life-workspace';
@@ -58,7 +58,7 @@ const styleChoices=[['widget','Widget'],['card','Card'],['focus','Tập trung'],
 const checklistViews=new Map<string,View>();
 
 /** Trang Checklist, mở như một ứng dụng (Thư viện ứng dụng, Việc, Trợ lý…). Vị trí cuộn do khung ứng dụng giữ. */
-export function HomeChecklist({initialQuick,active,ready,now,onOpen,onOpenTool,onChecklistChat,children,useHistory=true,launch,onLaunchHandled,tasks=[],onTasks}:{/** Tác vụ nhanh vừa chọn: tạo danh sách riêng, hay xem Checklist của bạn. */initialQuick?:QuickViewLaunch|null;active:boolean;ready:boolean;now:Date;onOpen:(id:string)=>void;onOpenTool:(target:ChecklistToolTarget,source:ChecklistLocation)=>void;onChecklistChat?:(attachment:ChecklistChatAttachment,source:ChecklistLocation,owner:string)=>boolean;children:ReactNode;useHistory?:boolean;launch?:ChecklistLaunch|null;onLaunchHandled?:()=>void;tasks?:PersonalTask[];onTasks?:(items:PersonalTask[])=>boolean}) {
+export function HomeChecklist({initialQuick,active,ready,now,onOpen,onOpenTool,onChecklistChat,useHistory=true,launch,onLaunchHandled,tasks=[],onTasks}:{/** Tác vụ nhanh vừa chọn: tạo danh sách riêng, hay xem Checklist của bạn. */initialQuick?:QuickViewLaunch|null;active:boolean;ready:boolean;now:Date;onOpen:(id:string)=>void;onOpenTool:(target:ChecklistToolTarget,source:ChecklistLocation)=>void;onChecklistChat?:(attachment:ChecklistChatAttachment,source:ChecklistLocation,owner:string)=>boolean;useHistory?:boolean;launch?:ChecklistLaunch|null;onLaunchHandled?:()=>void;tasks?:PersonalTask[];onTasks?:(items:PersonalTask[])=>boolean}) {
   const life=useLife(),account=useAccount(),owner=account.session.account?.id||'guest',remembered=checklistViews.get(owner);
   const [collectionSource,setCollectionSource]=useState<CollectionSource|null>(null);
   const [data,setData]=useState<ChecklistState>(()=>emptyChecklists() as ChecklistState),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[storagePending,setStoragePending]=useState(false);
@@ -356,7 +356,6 @@ export function HomeChecklist({initialQuick,active,ready,now,onOpen,onOpenTool,o
     {!filtered.length&&<div className="ck-empty"><Search size={26}/><h3>Chưa có nội dung khớp</h3><p>Thử từ ngắn hơn, bỏ lọc hoặc xem các lượt trong Lịch sử.</p><button className="ck-secondary" onClick={resetFilters}>Xem toàn bộ thư viện</button></div>}
     <div className="ck-library-bottom"><span>{account.isMember?<CloudCheck size={15}/>:<LockKeyhole size={14}/>}<span>{status}</span></span><button onClick={()=>setPanel('personal')}><History size={15}/>Lịch sử</button></div>
     <div className="ck-custom-invitation"><span>Chưa có mẫu đúng việc bạn cần?</span><button disabled={!loaded} onClick={()=>newEditor()}>Tạo danh sách riêng</button></div>
-    <section className="ck-tools" aria-label="Công cụ đời sống"><div className="ck-section-heading"><div><p>MỞ ĐÚNG THỨ ĐANG CẦN</p><h3>Công cụ đời sống</h3></div><SlidersHorizontal size={21}/></div>{children}</section>
     <p className="ck-page-footer">Làm tới đâu, giữ tới đó.</p>
 
     {panel==='filters'&&<LifeDialog title="Lọc thư viện" initialFocus="panel" className="ck-filter-dialog" onClose={()=>setPanel(null)}><div className="ck-dialog ck-filter-sheet">

@@ -213,6 +213,7 @@ import {
   MapPin,
   MessageCircle,
   Settings,
+  SlidersHorizontal,
   Mic,
   Moon,
   MoreHorizontal,
@@ -1370,7 +1371,7 @@ function HomePage() {
     const state = navigationRef.current.owner === navigationOwner ? navigationRef.current : createAppNavigation<MiniAppId>(navigationOwner, homePage);
     if (!id) { commitNavigation(exitAppNavigation(state, homePage)); return; }
     if(id==='incident'&&state.current.app===id&&entryView==='home'&&readIncidentScreen(state.current.view).kind==='detail'){commitNavigation(incidentCatalogueNavigation(state,id));return;}
-    const source: AppRoute<MiniAppId> = { app: activeApp, homePage, view: activeView, scrollTop: miniAppScrollRef.current?.scrollTop || 0, ...(activeApp==='laundry'&&openLaundryRunRef.current?{laundryRunId:openLaundryRunRef.current}:{}), ...(activeApp==='clothing'?{clothing:captureClothingView.current?.()||undefined}:{}), ...(activeApp==='checklist'?{checklist:checklist||{view:'list' as const}}:{}), ...(!activeApp&&homePage===1&&id!=='explore'?{discover:true}:{}) };
+    const source: AppRoute<MiniAppId> = { app: activeApp, homePage, view: activeView, scrollTop: miniAppScrollRef.current?.scrollTop || 0, ...(activeApp==='laundry'&&openLaundryRunRef.current?{laundryRunId:openLaundryRunRef.current}:{}), ...(activeApp==='clothing'?{clothing:captureClothingView.current?.()||undefined}:{}), ...(activeApp==='checklist'?{checklist:checklist||{view:'list' as const}}:{}), ...(!activeApp&&homePage===1?{discover:true}:{}) };
     commitNavigation(openAppNavigation(state, source, { app: id, homePage, view: entryView, entryView, scrollTop: 0 }));
   }, [activeApp, activeView, homePage, navigationOwner, commitNavigation]);
   const setActiveApp = useCallback((id: MiniAppId | null) => { if (id === 'health' && !petExitGuard.current && !transportExitGuard.current && !moodExitGuard.current && !clothingExitGuard.current && !houseExitGuard.current) commitActiveApp(id); else requestHealthExit(() => commitActiveApp(id)); }, [requestHealthExit, commitActiveApp]);
@@ -2185,7 +2186,7 @@ function HomePage() {
     : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
   const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack);
-  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : previousAppRoute?.discover ? 'Trở về Khám phá' : 'Trở về Màn hình chính';
+  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : previousAppRoute?.discover && activeApp !== 'explore' ? 'Trở về Khám phá' : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
   const handleAppBack = () => requestHealthExit(() => {
@@ -3000,7 +3001,13 @@ function HomePage() {
         <HomeAppGrid apps={miniApps} ids={homeApps} wallpaper={homeWallpaper} onWallpaperChange={setHomeWallpaper} dark={isDarkAppearance} ready={hydrated} open={homeAppsOpen&&!isLocked&&!screenLock.flow&&!overlay&&homePage===0} onChange={setHomeApps} initialTab={homeAppsTab} onOpenChange={(open) => { if (!open) setHomeAppsTab("apps"); setHomeAppsOpen(open); }} renderApp={id=><AppIconButton app={appById[id as MiniAppId]} onOpen={homeEditing ? () => setToast("Giữ app trên Màn hình chính") : openMiniApp} onQuickActions={homeEditing ? undefined : setQuickActionApp}/>} renderGlyph={(id,small)=><AppGlyph app={appById[id as MiniAppId]} size={small?"small":"regular"}/>}/>
         <HomeMotto active={homePage===0&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen&&!homeEditing&&!homeAppsOpen} ready={hydrated&&clockReady}/>
         </>,
-        <ExploreDesignPin.Provider key="home-explore" value="canh-cua"><HomeExplore key={`home-explore:${account.session.account?.id||'guest'}`} active={homePage===1&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} onOpen={target=>openMiniApp(target as MiniAppId)}/></ExploreDesignPin.Provider>,
+        <ExploreDesignPin.Provider key="home-explore" value="canh-cua"><HomeExplore key={`home-explore:${account.session.account?.id||'guest'}`} active={homePage===1&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} onOpen={target=>openMiniApp(target as MiniAppId)}>
+        <div className="home-checklist home-life-tools"><section className="ck-tools" aria-label="Công cụ đời sống"><div className="ck-section-heading"><div><p>MỞ ĐÚNG THỨ ĐANG CẦN</p><h3>Công cụ đời sống</h3></div><SlidersHorizontal size={21}/></div>
+        <button className="home-tool-search" onClick={() => setOverlay("spotlight")}><Search size={18} /><span>Tìm công cụ hoặc tình huống</span></button>
+        <section className="drive-marquee" aria-label="Tình huống mở nhanh"><div>{["phòng trọ có chuyện", "việc nhà dồn cục", "mai cần mang gì", "ở ghép khó nói", "đừng mua vội", "mưa lớn cần chuẩn bị"].map((item) => <button key={item} onClick={() => { setSearchQuery(item); setOverlay("spotlight"); }}>{item}<span>·</span></button>)}</div></section>
+        <section className="app-grid home-tool-grid" aria-label="Công cụ đời sống">{(["today", "tasks", "coach", "explore", "calendar", "pack", "pausebuy", "roommate"] as MiniAppId[]).map((tool) => <AppIconButton key={tool} app={appById[tool]} onOpen={openMiniApp} onQuickActions={setQuickActionApp} />)}</section>
+        </section></div>
+        </HomeExplore></ExploreDesignPin.Provider>,
         <HomeUtilities key={`utilities:${account.session.account?.id||'guest'}`} active={homePage===2&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} now={now} ideas={quickCaptures} ideaDraft={ideaDraft} onIdea={() => openIdea("Tiện ích")} musicLaunch={assistantMusicLaunch} onOpen={openMiniApp} onMeal={view=>openMiniApp("meal",undefined,view)}/>
         ]}
       </HomePages>
@@ -3154,11 +3161,7 @@ function HomePage() {
           else if(target.app==='message')openMiniApp('message',undefined,undefined,undefined,{checklist:source,writing:target.writing});
           else if(target.app==='tasks'||target.app==='notes')openMiniApp(target.app,undefined,undefined,undefined,{checklist:source,taskId:target.taskId});
           else openMiniApp(target.app,undefined,undefined,undefined,{checklist:source});
-        }}>
-        <button className="home-tool-search" onClick={() => setOverlay("spotlight")}><Search size={18} /><span>Tìm công cụ hoặc tình huống</span></button>
-        <section className="drive-marquee" aria-label="Tình huống mở nhanh"><div>{["phòng trọ có chuyện", "việc nhà dồn cục", "mai cần mang gì", "ở ghép khó nói", "đừng mua vội", "mưa lớn cần chuẩn bị"].map((item) => <button key={item} onClick={() => { setSearchQuery(item); setOverlay("spotlight"); }}>{item}<span>·</span></button>)}</div></section>
-        <section className="app-grid home-tool-grid" aria-label="Công cụ đời sống">{(["today", "tasks", "coach", "explore", "calendar", "pack", "pausebuy", "roommate"] as MiniAppId[]).map((tool) => <AppIconButton key={tool} app={appById[tool]} onOpen={openMiniApp} onQuickActions={setQuickActionApp} />)}</section>
-    </HomeChecklist></div>;
+        }}/></div>;
 
     if (id === "pausebuy") return <PauseBuyWorkspace onOpenBudget={()=>openMiniApp('money','budget')} onOpenWish={()=>{openSavingTab('wish');openMiniApp('money','saving');}} key={`pausebuy:${account.session.account?.id||'guest'}`} notify={setToast}/>;
 

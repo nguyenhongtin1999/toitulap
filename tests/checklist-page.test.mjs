@@ -41,12 +41,24 @@ test('mọi lối cũ tới Checklist mở trang mới, dữ liệu vẫn nằm 
 
 test('trang 2 của Màn hình chính là Khám phá, luôn là bản “Năm cánh cửa”, không có Cẩm nang và Thư viện',()=>{
  assert.match(page,/const HOME_PAGE_NAMES = \["Hôm nay", "Khám phá", "Tiện ích"\];/);
- const second=page.match(/<ExploreDesignPin\.Provider key="home-explore" value="canh-cua"><HomeExplore [^\n]*<\/ExploreDesignPin\.Provider>/)?.[0];
+ const second=page.match(/<ExploreDesignPin\.Provider key="home-explore" value="canh-cua"><HomeExplore [\s\S]*?<\/ExploreDesignPin\.Provider>/)?.[0];
  assert.ok(second);assert.match(second,/active=\{homePage===1&&!overlay/);
  assert.doesNotMatch(second,/onArticle|guides|onGuide|ExploreWorkspace/);
  // Khám phá ở thanh dưới vẫn theo bản người quản trị đang chọn, đủ ba mục.
  assert.match(page,/<ExploreWorkspace /);
  assert.doesNotMatch(page,/<ExploreDesignPin\.Provider[^>]*><ExploreWorkspace/);
+});
+
+test('Công cụ đời sống nằm ở cuối trang 2, đủ tám ứng dụng như trước, và không còn ở trang Checklist',()=>{
+ const view=read('components/home-checklist.tsx'),explore=read('components/home-explore.tsx'),second=page.match(/<ExploreDesignPin\.Provider key="home-explore"[\s\S]*?<\/ExploreDesignPin\.Provider>/)[0];
+ for(const part of ['<p>MỞ ĐÚNG THỨ ĐANG CẦN</p><h3>Công cụ đời sống</h3>','<SlidersHorizontal size={21}/>','Tìm công cụ hoặc tình huống','className="drive-marquee"','["today", "tasks", "coach", "explore", "calendar", "pack", "pausebuy", "roommate"]'])assert.ok(second.includes(part),part);
+ assert.equal(page.match(/home-tool-search/g).length,1);assert.equal(page.match(/home-tool-grid/g).length,1);
+ assert.doesNotMatch(view,/ck-tools|Công cụ đời sống|children:ReactNode/);
+ // Chỉ ở Bảng tin, không theo vào từng phần Đọc, Xem, Nghe. Mỗi trang một câu kết riêng.
+ assert.match(explore,/\{!room&&children\}<p className="ex-page-footer">/);
+ assert.match(view,/<p className="ck-page-footer">Làm tới đâu, giữ tới đó\.<\/p>/);
+ // Mở một công cụ rồi quay lại thì về đúng chỗ vừa rời.
+ assert.match(explore,/homeSpot\.top=atFront\.current\?page\.scrollTop:0/);
 });
 
 test('cỡ chữ Lớn và Rất lớn phóng Checklist đúng một lần, và vẫn phóng trang 2',()=>{

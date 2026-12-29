@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type MouseEvent,type ReactNode} from 'react';
-import {ArrowUpRight,Bookmark,Layers3,RefreshCw,SlidersHorizontal,Trash2,Users} from 'lucide-react';
+import {ArrowUpRight,Bookmark,Layers3,RefreshCw,Trash2,Users} from 'lucide-react';
 import {useAccount} from './account-provider';
 import {UserAvatar} from './user-avatar';
 import {useMusic} from './music-provider';
@@ -56,9 +56,11 @@ const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='commu
 /** Bảng tin cần hỏi máy chủ cho một ô. Ô đang khoá thì không hỏi gì thêm. */
 const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
+/** Chỗ đang xem trên Bảng tin ở trang 2 của Màn hình chính, giữ trong phiên này. */
+const homeSpot={top:0};
 /** Trang Khám phá, dùng ở hai chỗ: ứng dụng Khám phá (kèm Cẩm nang, Thư viện) và trang 2 của Màn hình chính (chỉ phần này, luôn là bản “Năm cánh cửa”). Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
 export type RoomBack={/** Về chỗ đã mở túi này. */back:()=>void;/** Tên nút, đọc bằng giọng nói. */label:string};
-export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
+export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;/** Phần đặt thêm ở cuối Bảng tin: trang 2 của Màn hình chính để Công cụ đời sống ở đây. */children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
  // Chỉ bản “Túi mù” mở được túi Góc cộng đồng khi còn khoá (bên trong trống như túi Chơi); bản “Năm cánh cửa” thì về đầu Bảng tin.
@@ -166,6 +168,9 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  // Vào một túi thì xem từ đầu trang; quay lại thì về đúng chỗ đang chọn dở trên kệ.
  const place=room?room.tone+room.title:'';
  useLayoutEffect(()=>{if(shownPlace.current===place)return;shownPlace.current=place;const scroller=bags&&rootRef.current?.closest('.mini-app-scroll');if(scroller)scroller.scrollTop=place?0:homeTop.current;},[bags,place]);
+ // Trang 2 của Màn hình chính: mở một ứng dụng rồi quay lại thì đứng đúng chỗ vừa rời Bảng tin.
+ const atFront=useRef(true);atFront.current=!room;
+ useLayoutEffect(()=>{const page=rootRef.current?.closest('.home-page');if(!page)return;page.scrollTop=homeSpot.top;return()=>{homeSpot.top=atFront.current?page.scrollTop:0;};},[]);
  // Nút quay lại của túi nằm ở thanh tiêu đề. Chủ đề mở từ túi Đọc thì về túi Đọc, còn lại về Bảng tin. Bản “Năm cánh cửa” vẫn có nút riêng trong trang.
  const backTo=bags&&room?topicInfo&&fromReads.current?'Quay lại túi Đọc':'Quay lại Bảng tin':'',goBack=useRef(()=>{});goBack.current=()=>choose(topicInfo&&fromReads.current?'read':'all');
  useEffect(()=>{onRoom?.(backTo?{back:()=>goBack.current(),label:backTo}:null);},[backTo,onRoom]);
@@ -184,7 +189,7 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
   {filter==='saved'&&!loading&&!error&&!posts.length&&!editorialItems.length&&!videos.length&&!podcasts.length&&<ExploreEmpty title={account.isMember?'Chưa lưu nội dung nào':'Giữ lại điều bạn thích'} text={account.isMember?'Chạm biểu tượng lưu trên một bài viết, video hoặc podcast.':'Đăng nhập để lưu các nội dung vào tài khoản.'}><button className="ex-primary" onClick={()=>account.isMember?choose('all'):login()}>{account.isMember?'Khám phá nội dung':'Đăng nhập'}<ArrowUpRight size={20}/></button></ExploreEmpty>}
   {next&&<button className="ex-secondary ex-full" disabled={loading} onClick={()=>void loadMore()}>{loading?'Đang tải…':'Xem thêm bài viết'}</button>}
  </section>;
- const tail=<>{children&&<section className="ex-tools" aria-label="Các công cụ được giữ lại"><div className="ex-section-head"><h3>Công cụ đời sống</h3><SlidersHorizontal size={20}/></div>{children}</section>}<p className="ex-page-footer">{COMMUNITY_OPEN?'Một nơi nhỏ để học, chia sẻ và nghỉ ngơi.':'Một nơi nhỏ để học và nghỉ ngơi.'}</p></>;
+ const tail=<>{!room&&children}<p className="ex-page-footer">{COMMUNITY_OPEN?'Một nơi nhỏ để học, chia sẻ và nghỉ ngơi.':'Một nơi nhỏ để học và nghỉ ngơi.'}</p></>;
  return <div className={bags?'home-explore eb':'home-explore'} data-room={covered?undefined:room?.tone} ref={rootRef} onClickCapture={noteDoor}>
   {bags?<>
    {filter==='shelf'&&!topicInfo?<ShelfHead today={day}/>:room&&bagName?<BagRoom tone={room.tone} {...bagName} from={takeDoor}/>
