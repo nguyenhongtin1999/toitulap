@@ -149,9 +149,13 @@ export function collectTaskHub(input:{items:PersonalTask[];values:Partial<LifeVa
  }
  for(const run of input.extras?.checklists?.runs||[]){
   if(run.archived||checklistRunIsComplete(run))continue;
+  // Checklist lặp lại mở lượt mới mỗi kỳ. Lượt tích dở của kỳ đã qua ở lại Lịch sử Checklist, không thành việc quá hạn.
+  // Chỉ giữ mục bạn tự ghi "Cần xử lý" hoặc "Đang chờ" mà chưa có kết quả lưu ở công cụ khác.
+  const ended=run.period!==checklistPeriod(run.cadence,at),pending=run.items.filter((i:any)=>['needs_action','waiting'].includes(i.state)&&!i.outcome);
+  if(ended&&!pending.length)continue;
   const waiting=run.items.filter((i:any)=>i.state==='waiting'),done=run.items.filter((i:any)=>checklistRunIsComplete({...run,items:[i]}));
   const periodDay=run.period.startsWith('d:')?run.period.slice(2):run.period.startsWith('w:')?shiftDay(run.period.slice(2),6):run.period.startsWith('m:')?new Date(Date.UTC(Number(run.period.slice(2,6)),Number(run.period.slice(7,9)),0,12)).toISOString().slice(0,10):'';
-  native('checklist',run.id,run.title,waiting.length?waiting.length+' mục đang chờ':run.period!==checklistPeriod(run.cadence,at)?'Lượt trước còn dở · tiếp tục từ bản đã giữ':'Tiếp tục lượt kiểm tra bạn đã mở',waiting.length>0&&waiting.length===run.items.length-done.length?'waiting':'doing',{recordId:run.templateId,runId:run.id},periodDay,{done:done.length,total:run.items.length},run.updatedAt);
+  native('checklist',run.id,run.title,waiting.length?waiting.length+' mục đang chờ':ended?pending.length+' mục cần xử lý từ lượt trước':'Tiếp tục lượt kiểm tra bạn đã mở',waiting.length>0&&waiting.length===run.items.length-done.length?'waiting':'doing',{recordId:run.templateId,runId:run.id},ended?'':periodDay,{done:done.length,total:run.items.length},run.updatedAt);
  }
  for(const receipt of input.extras?.laundry?.receipts||[])native('laundry','receipt:'+receipt.id,receipt.shop?'Nhận đồ ở '+receipt.shop:'Phiếu gửi giặt đang giữ',receipt.status==='done'?'Bạn đã đối chiếu số món và tình trạng':receipt.items.reduce((n:number,i:any)=>n+i.count,0)+' món đã gửi · mở phiếu để đối chiếu',receipt.status==='done'?'done':'waiting',{view:'receipts',recordId:receipt.id},receipt.pickupDate,undefined,Date.parse(receipt.createdAt)||0);
  for(const row of incidentTicketEntries(Object.keys(input.tickets||{}),input.tickets||{})){

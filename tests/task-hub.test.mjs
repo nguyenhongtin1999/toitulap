@@ -89,11 +89,21 @@ test('reminder acknowledgement is never interpreted as completion; recurring nex
  const v=initial();v.diary.reminders=[{id:'daily',title:'Hẹn xem lại',day:'2026-10-17',time:'08:00',repeat:'daily',active:true,ack:today},{id:'old',title:'Đã xem thông báo',day:'2026-10-17',time:'08:00',repeat:'none',active:true,ack:'2026-10-17'},{id:'future',title:'Lịch tháng',day:'2026-10-31',time:'08:00',repeat:'monthly',active:true,ack:''}];
  const rows=collect(v);assert.equal(rows.length,2);assert.equal(rows.find(r=>r.id==='calendar:daily').dueOn,'2026-10-19');assert.ok(rows.every(r=>r.stage==='intention'));assert.equal(hubCounts(rows).done,0);
 });
-test('checklists retain earlier unfinished runs and do not infer required output from a tick',()=>{
- const run={id:'run-a',templateId:'custom-a',title:'Lượt dở',cadence:'day',period:'d:2026-10-17',archived:false,updatedAt:at,items:[{id:'one',label:'Một',done:false,state:'waiting'}]};
- let rows=collect(initial(),{extras:{checklists:{runs:[run]},laundry:null}});assert.equal(rows.length,1);assert.equal(rows[0].stage,'waiting');assert.equal(rows[0].dueOn,'2026-10-17');assert.equal(rows[0].link.runId,'run-a');
- run.items[0]={id:'one',label:'Một',done:true,state:'checked',action:'task'};rows=collect(initial(),{extras:{checklists:{runs:[run]},laundry:null}});assert.equal(rows.length,1);assert.equal(rows[0].stage,'doing','a checked action without its required saved outcome stays unfinished');
- run.archived=true;assert.deepEqual(collect(initial(),{extras:{checklists:{runs:[run]},laundry:null}}),[]);
+test('an unfinished checklist run is work only while its period lasts',()=>{
+ const run=(cadence,period,items=[{id:'one',label:'Một',done:true,state:'checked'},{id:'two',label:'Hai',done:false}])=>({id:'run-a',templateId:'custom-a',title:'Lượt dở',cadence,period,archived:false,updatedAt:at,items}),rows=value=>collect(initial(),{extras:{checklists:{runs:[value]},laundry:null}});
+ for(const [cadence,period,dueOn] of [['day','d:2026-10-18','2026-10-18'],['week','w:2026-10-12','2026-10-18'],['month','m:2026-10','2026-10-31'],['once','once','']]){const [row]=rows(run(cadence,period));assert.equal(row.stage,'doing');assert.equal(row.dueOn,dueOn,cadence);assert.equal(row.done,1);assert.equal(row.total,2);}
+ for(const [cadence,period] of [['day','d:2026-10-17'],['week','w:2026-10-05'],['month','m:2026-09']])assert.deepEqual(rows(run(cadence,period)),[],cadence+' run from an ended period leaves the board');
+});
+test('an ended checklist run keeps only what the person marked as pending, without a due date',()=>{
+ const run={id:'run-a',templateId:'custom-a',title:'Lượt dở',cadence:'day',period:'d:2026-10-17',archived:false,updatedAt:at,items:[{id:'one',label:'Một',done:false,state:'waiting'}]},rows=()=>collect(initial(),{extras:{checklists:{runs:[run]},laundry:null}});
+ let [row]=rows();assert.equal(row.stage,'waiting');assert.equal(row.detail,'1 mục đang chờ');assert.equal(row.dueOn,'');assert.equal(row.link.runId,'run-a');
+ run.items=[{id:'one',label:'Một',done:false,state:'needs_action'},{id:'two',label:'Hai',done:false}];[row]=rows();assert.equal(row.stage,'doing');assert.equal(row.detail,'1 mục cần xử lý từ lượt trước');assert.equal(row.dueOn,'');
+ run.items=[{id:'one',label:'Một',done:false,state:'waiting',outcome:{summary:'Đã thêm vào Đi chợ'}}];assert.deepEqual(rows(),[],'work already handed to another tool is followed there');
+ run.items=[{id:'one',label:'Một',done:false,state:'waiting'}];run.archived=true;assert.deepEqual(rows(),[]);
+});
+test('a checked action without its required saved outcome stays unfinished',()=>{
+ const run={id:'run-a',templateId:'custom-a',title:'Lượt dở',cadence:'day',period:'d:2026-10-18',archived:false,updatedAt:at,items:[{id:'one',label:'Một',done:true,state:'checked',action:'task'}]};
+ const rows=collect(initial(),{extras:{checklists:{runs:[run]},laundry:null}});assert.equal(rows.length,1);assert.equal(rows[0].stage,'doing');
 });
 test('receipts stay waiting until counts and quality are confirmed in native record',()=>{
  let book=addLaundryReceipt(emptyLaundryReceipts(),{shop:'Tiệm góc phố',note:'',pickupDate:'2026-10-19',estimatedTotal:null,items:[{id:'shirts',count:2}]},'receipt-0001','2026-10-18T03:00:00.000Z');
