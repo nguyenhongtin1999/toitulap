@@ -1,4 +1,4 @@
-// Trang 2 của Màn hình chính: ô Đọc, Xem, Nghe mở ra tại chỗ (components/explore-widget.tsx, lib/explore-widget.ts).
+// Trang 2 của Màn hình chính: ô Đọc, Xem, Nghe, Chơi mở ra tại chỗ (components/explore-widget.tsx, lib/explore-widget.ts, lib/explore-flight.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
@@ -13,10 +13,12 @@ import {MEDIA} from '../content/explore-media.ts';
 import {WIDGET_ART} from '../content/explore-widget-art.ts';
 import {CALCS} from '../lib/explore-calcs.ts';
 import {COMBINES} from '../lib/explore-combines.ts';
+import {spring,stepSpring} from '../lib/explore-flight.ts';
 import {STAGE_ROOM,share,stageFor,videoCues,widgetItems,widgetPages} from '../lib/explore-widget.ts';
 
 const at=path=>new URL('../'+path,import.meta.url),read=path=>readFileSync(at(path),'utf8'),css=read('app/explore-widget.css').replace(/\/\*[\s\S]*?\*\//g,''),part=read('components/explore-widget.tsx');
 /** Mọi giá trị nằm trong một trang, kể cả các khối mà trang giữ nguyên. */
+const SHADE=/^(?:\.iphone-shell\[data-theme="dark"\] )?\.home-page \.ex-doors :is\(\.ex-door-watch,\.xw\[data-room="watch"\]\)$/;
 const inside=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(inside):[];
 
 test('chia trang không làm rơi chữ nào: từng câu, từng số điện thoại, từng nguồn của 66 bài đều có trang',()=>{
@@ -79,10 +81,28 @@ test('chỉ trang 2 của Màn hình chính mở thẻ tại chỗ; trang Khám 
 
 test('kiểu dáng của thẻ không chạm tới trang lúc chưa mở, và khung phát theo đúng điều kiện của YouTube',()=>{
  const root=postcss.parse(css);
- root.walkRules(rule=>{if(rule.parent.type==='atrule'&&/keyframes/.test(rule.parent.name))return;for(const selector of rule.selectors)assert.match(selector,/\.xw|\.ex-doors\[data-opened\]/,'chỉ chạm tới thẻ: '+selector);});
+ root.walkRules(rule=>{if(rule.parent.type==='atrule'&&/keyframes/.test(rule.parent.name))return;for(const selector of rule.selectors){if(!SHADE.test(selector))assert.match(selector,/\.xw|\.ex-doors\[data-(?:opened|flying)\]/,'chỉ chạm tới thẻ: '+selector);}});
  const rule=name=>{let found='';root.walkRules(each=>{if(each.selector===name&&each.parent.type==='root')found=String(each);});assert.ok(found,name);return found;};
  assert.ok(Number(/height:(\d+)px/.exec(rule('.xw-screen'))[1])>=200);assert.doesNotMatch(rule('.xw-screen'),/border-radius|overflow/);assert.ok(Number(/height:(\d+)px/.exec(rule('.xw-spotify'))[1])>=152);
  assert.doesNotMatch(part,/<script|iframe-api|iframe_api/);
+});
+
+test('ô Xem màu nâu chỉ ở trang 2, đủ tương phản cả nền sáng và nền tối; Khám phá giữ màu cũ',()=>{
+ const light=hex=>{const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b;},contrast=(a,b)=>(Math.max(light(a),light(b))+.05)/(Math.min(light(a),light(b))+.05);
+ const blend=(ink,bg,part)=>'#'+[1,3,5].map(i=>Math.round(parseInt(ink.slice(i,i+2),16)*part+parseInt(bg.slice(i,i+2),16)*(1-part)).toString(16).padStart(2,'0')).join('');
+ let shades=0;postcss.parse(css).walkRules(rule=>{if(!SHADE.test(rule.selector))return;shades++;const value=Object.fromEntries(rule.nodes.map(node=>[node.prop,node.value])),bg=value['--door-bg'],ink=value['--door-ink'];
+  const [r,g,b]=[1,3,5].map(i=>parseInt(bg.slice(i,i+2),16));assert.ok(r>g+30&&g>b+30,'nâu ấm: '+bg);
+  assert.ok(contrast(ink,bg)>=4.5);assert.ok(contrast(blend(ink,bg,.82),bg)>=4.5,'chữ phụ trên nền nâu');});
+ assert.equal(shades,2,'một cho nền sáng, một cho nền tối');
+ assert.doesNotMatch(read('components/explore-workspace.tsx'),/home-page/);
+});
+
+test('chuyển động của thẻ: đi thẳng tới nơi, không nảy, máy 30 hay 120 hình một giây ra cùng một đường',()=>{
+ const run=(fps,seconds,start=0)=>{const s=spring(0,100);s.v=start;let top=0;for(let i=0;i<Math.round(fps*seconds);i++){const was=s.x;stepSpring(s,12.5,1/fps);if(!start)assert.ok(s.x>=was);top=Math.max(top,s.x);}return {...s,top};};
+ for(const at of [.1,.3,.6])assert.ok(Math.abs(run(30,at).x-run(120,at).x)<1e-6);
+ assert.ok(run(60,.8).top<=100);assert.ok(run(60,.8).x>99.5,'dưới một giây là tới nơi');
+ // Bấm giữa chừng: đổi đích mà vị trí và đà không nhảy.
+ const s=spring(0,100);for(let i=0;i<8;i++)stepSpring(s,12.5,1/60);const {x,v}=s;s.to=0;stepSpring(s,12.5,1e-6);assert.ok(Math.abs(s.x-x)<.01&&Math.abs(s.v-v)<1);
 });
 
 test('mở thật từng thẻ, đổi thẻ, đóng thẻ và rời trang 2',async()=>{

@@ -1,4 +1,4 @@
-// Trang 2 của Màn hình chính · Chạm Đọc, Xem, Nghe thì thẻ mở ra tại chỗ, dùng ngay trong thẻ. Ở đây: chia một bài thành các trang vừa một thẻ, và món nào mở ra trước.
+// Trang 2 của Màn hình chính · Chạm Đọc, Xem, Nghe, Chơi thì thẻ mở ra tại chỗ, dùng ngay trong thẻ. Ở đây: chia một bài thành các trang vừa một thẻ, và món nào mở ra trước.
 // Nội dung vẫn là của Khám phá (content/explore-finds.ts, content/explore-media.ts), không chép ra chỗ khác. Phần vẽ ở components/explore-widget.tsx.
 import {EXPLORE_EDITORIAL,type ExploreEditorial} from '../content/explore-catalog.ts';
 import {FINDS} from '../content/explore-finds.ts';
@@ -11,6 +11,8 @@ import {secondsOf} from './explore-media.ts';
 import type {FindBlock,FindChoice,FlipCard} from './explore-finds.ts';
 
 export type WidgetKind='read'|'watch'|'listen';
+/** Bốn ô mở ra tại chỗ. Chơi chưa có món nào bên trong nên không có trong WidgetKind. */
+export type WidgetRoom=WidgetKind|'play';
 type Of<T extends FindBlock['type']>=Extract<FindBlock,{type:T}>;
 type Row<T extends 'pairs'|'facts'|'bars'|'danger'|'asks'>=Of<T>['rows'][number];
 /** Một trang trong thẻ. `key` là tên khối trong bài, cũng là tên dùng để nhớ dấu đã đánh (chung với bảng của bài ở Khám phá). */

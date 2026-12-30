@@ -7,7 +7,7 @@ import {HomeExplore} from '../components/home-explore';
 import {ExploreDesignPin} from '../lib/explore-design-live';
 import {EXPLORE_EDITORIAL} from '../content/explore-catalog';
 
-// Trang 2 của Màn hình chính với một vị khách: mở Đọc, Xem, Nghe tại chỗ, qua hết các trang của mọi bài, đổi thẻ, đóng thẻ, rời trang.
+// Trang 2 của Màn hình chính với một vị khách: mở Đọc, Xem, Nghe, Chơi tại chỗ, qua hết các trang của mọi bài, đổi thẻ, đóng thẻ, rời trang.
 const RealDate=Date,NOW=RealDate.parse('2027-01-10T08:00:00+07:00');globalThis.Date=class extends RealDate{constructor(...args:unknown[]){super(...(args.length?args:[NOW]) as [number]);}static now(){return NOW;}} as DateConstructor;
 const {window,document}=parseHTML('<html><body><div class="iphone-shell"><section class="home-page"><div id="root"></div></section></div></body></html>');
 class MemoryStorage{values=new Map<string,string>();get length(){return this.values.size;}key(i:number){return [...this.values.keys()][i]||null;}getItem(k:string){return this.values.get(k)||null;}setItem(k:string,v:string){this.values.set(k,String(v));}removeItem(k:string){this.values.delete(k);}}
@@ -44,7 +44,9 @@ await draw(false);assert.equal(all('iframe').length,0,'rời trang 2 thì gỡ k
 await press(one('.xw-minis .ex-door-read'),'thẻ nhỏ Đọc');assert.equal(all('.xw-steps i[data-on]').length,2);
 await press(all('.xw-pill')[1],'Xem tất cả');assert.deepEqual(seen,['read']);
 await settle(()=>close!());assert.equal(all('.xw').length,0);assert.equal(close,null);assert.equal(one('.home-explore')!.outerHTML,before,'đóng rồi thì trang trở lại đúng như lúc đầu');
-// Ô Chơi vẫn mở như trước.
-await press(one('.ex-door-play'),'ô Chơi');assert.equal(all('.xw').length,0);
+// Chơi cũng mở tại chỗ, nói rõ là chưa mở, không hứa ngày và không nhắc trò nào; đóng lại hay sang thẻ khác như ba thẻ kia.
+const quiet=paused;await press(one('.ex-door-play'),'ô Chơi');assert.equal(one('.xw')!.dataset.room,'play');assert.match(plain(one('.xw')!.textContent),/Chưa mở/);assert.doesNotMatch(plain(one('.xw')!.textContent),/\d|tháng|sắp|trò/i);assert.equal(paused,quiet,'mở Chơi thì không tắt nhạc');assert.deepEqual(all('.xw-mini').map(mini=>plain(mini.textContent)),['Đọc','Xem','Nghe']);assert.deepEqual(opened,[]);
+await press(one('.xw-minis .ex-door-read'),'thẻ nhỏ Đọc');assert.equal(one('.xw')!.dataset.room,'read');await press(one('.xw-minis .ex-door-play'),'thẻ nhỏ Chơi');assert.equal(one('.xw')!.dataset.room,'play');
+await press(one('.xw .xw-x'),'nút đóng');assert.equal(all('.xw,.xw-fly,[data-flying]').length,0);assert.equal(one('.home-explore')!.outerHTML,before);
 assert.deepEqual(errors,[]);await settle(()=>root.unmount());
-console.log(`Trang 2: ${titles.size} bài, ${pages} trang, Xem và Nghe mở tại chỗ; đóng lại đúng như lúc đầu`);process.exit(0);
+console.log(`Trang 2: ${titles.size} bài, ${pages} trang, Xem, Nghe, Chơi mở tại chỗ; đóng lại đúng như lúc đầu`);process.exit(0);

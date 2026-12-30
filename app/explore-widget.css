@@ -1,13 +1,30 @@
-/* Trang 2 của Màn hình chính: ô Đọc, Xem, Nghe mở ra tại chỗ thành một thẻ dùng được ngay (components/explore-widget.tsx).
-   Nạp sau explore-finds.css. Màu lấy từ ô vừa chạm (--door-*, --room-*, --cta-* ở home-explore.css). Lúc chưa mở thẻ nào thì không có dòng nào ở đây chạm tới trang. */
+/* Trang 2 của Màn hình chính: ô Đọc, Xem, Nghe, Chơi mở ra tại chỗ thành một thẻ dùng được ngay (components/explore-widget.tsx).
+   Nạp sau explore-finds.css. Màu lấy từ ô vừa chạm (--door-*, --room-*, --cta-* ở home-explore.css). Lúc chưa mở thẻ nào thì ở đây chỉ có màu của ô Xem chạm tới trang. */
 .ex-doors[data-opened]>.ex-door:not(.ex-door-story) { display:none; }
-.ex-doors:has(>.xw-ghost) { position:relative; }
 .xw { --room-deep:var(--door-ink); --cta-bg:var(--door-ink); --cta-ink:#fff; --cta-dot:var(--door-bg); --cta-dot-ink:var(--door-ink); --soft:#ffffff8f; --quiet:#ffffff57; --line:color-mix(in srgb,var(--ex-ink) 11%,transparent); grid-column:1/-1; position:relative; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr auto; gap:8px; min-width:0; min-height:clamp(396px,calc((100dvh - 236px)/var(--ttl-text-zoom,1)),464px); padding:12px; border-radius:30px; background:var(--door-bg); color:var(--door-ink); outline:none; letter-spacing:-.012em; }
-.xw[data-room="watch"] { --soft:#ffffff24; --quiet:#ffffff17; --room-deep:#161a2b; --cta-bg:#161a2b; --cta-dot:#fff; }
 .iphone-shell[data-theme="dark"] .xw { --room-deep:#eac66d; --cta-bg:var(--door-bg); --cta-ink:var(--door-ink); --cta-dot:var(--door-ink); --cta-dot-ink:var(--door-bg); --soft:#ffffff52; --quiet:#ffffff38; }
 .iphone-shell[data-theme="dark"] .xw[data-room="listen"] { --room-deep:#bcacef; }
-.iphone-shell[data-theme="dark"] .xw[data-room="watch"] { --room-deep:#fff; --cta-bg:#fff; --cta-ink:#161a2b; --cta-dot:#161a2b; --soft:#ffffff1f; --quiet:#ffffff14; box-shadow:inset 0 0 0 1px #ffffff1a; }
-.xw-ghost { position:absolute; z-index:4; top:0; left:0; pointer-events:none; }
+.iphone-shell[data-theme="dark"] .xw[data-room="watch"] { --room-deep:#e0b48f; }
+.iphone-shell[data-theme="dark"] .xw[data-room="play"] { --room-deep:#f0abc7; }
+
+/* Ô Xem ở trang này màu nâu cà phê, cùng tông với tấm hình trên ô, chữ nâu đậm như các ô khác. Trong Khám phá, phần Xem giữ màu cũ. */
+.home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#cb9261; --door-ink:#2e1505; --room-tint:#f5e2d1; --room-wash:#fbf2ea; }
+.iphone-shell[data-theme="dark"] .home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#bb8555; --door-ink:#1e0c02; --room-tint:#4b3423; --room-wash:#35271c; box-shadow:none; }
+
+/* Lúc thẻ đang giãn hoặc thu (lib/explore-flight.ts): bốn tấm màu bay trên lưới, thẻ thật nằm sẵn bên dưới và hiện ra khi tới nơi. */
+.ex-doors[data-flying] { position:relative; }
+.ex-doors[data-flying]>:is(.xw,.xw-minis,.ex-door:not(.ex-door-story)) { opacity:0; }
+.ex-doors[data-flying]>.ex-door { transition:none; }
+.xw-fly { position:absolute; z-index:4; inset:0; pointer-events:none; }
+.xw-fly * { animation:none!important; transition:none!important; }
+.xw-plate { position:absolute; background:var(--door-bg); color:var(--door-ink); will-change:clip-path,transform; transform:translateZ(0); }
+.home-page .xw-plate>.xw-face { position:absolute; top:0; left:0; min-width:0; min-height:0; max-width:none; margin:0; overflow:visible; border-radius:0; background:none; box-shadow:none; transform-origin:0 0; will-change:transform,opacity; }
+.xw-face :is(.ex-door-copy>*,.ex-door-arrow,.xw-x,.xw-art,.xw-wait>img),.ex-door.xw-face>img,.xw-mini.xw-face>* { transform-origin:50% 50%; will-change:transform,opacity; }
+.xw-face :is(.ex-door-copy>strong),.xw-mini.xw-face>strong { transform-origin:0 50%; }
+.xw-face .ex-door-arrow>svg { grid-area:1/1; }
+/* Sang trang mà thẻ thấp đi: phần đáy cũ rút lên. */
+.xw[data-tail] { isolation:isolate; }
+.xw[data-tail]::after { content:""; position:absolute; z-index:-1; inset:0 0 calc(var(--tail)*-1); border-radius:30px; background:var(--door-bg); }
 .xw :is(ol,ul,dl,dd) { margin:0; padding:0; list-style:none; }
 .xw img { display:block; }
 .xw button { border:0; color:inherit; transition:transform .16s,background .16s; }
@@ -22,16 +39,11 @@
 .xw-bar { display:flex; align-items:center; gap:8px; min-width:0; }
 .xw-pill { display:inline-flex; align-items:center; justify-content:center; flex:0 1 auto; gap:7px; min-width:0; min-height:46px; padding:0 15px; border-radius:999px; background:var(--soft); font-size:15px; font-weight:700; letter-spacing:-.025em; white-space:nowrap; }
 .xw .xw-x { display:grid; place-items:center; flex:none; width:46px; height:46px; margin-left:auto; padding:0; border-radius:50%; background:var(--door-ink); color:var(--door-bg); }
-.xw[data-room="watch"] .xw-x { background:#fff; color:#161a2b; }
 .xw-minis { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.home-explore .xw-mini { flex-direction:row; align-items:center; gap:4px; min-height:64px; padding:8px 6px 8px 12px; border-radius:22px; overflow:hidden; animation:xw-drop .34s cubic-bezier(.22,1,.3,1) backwards; }
-.xw-mini:nth-child(2) { animation-delay:.05s; }
-.xw-mini:nth-child(3) { animation-delay:.1s; }
+.home-explore .xw-mini { flex-direction:row; align-items:center; gap:4px; min-height:64px; padding:8px 6px 8px 12px; border-radius:22px; overflow:hidden; }
 .home-explore .xw-mini strong { font-size:18px; }
 .xw-mini>img { flex:none; width:44px; height:44px; border-radius:13px; object-fit:cover; }
 .xw-mini[data-cut]>img { width:39px; border-radius:0; object-fit:contain; }
-.iphone-shell[data-theme="dark"] .xw-mini.ex-door-watch { box-shadow:inset 0 0 0 1px #ffffff1f; }
-.xw-mini>em { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:50%; background:#ffffffb8; color:var(--door-ink); }
 
 /* Chữ. */
 .xw h4 { font-size:23px; font-weight:800; line-height:1.14; letter-spacing:-.042em; text-wrap:balance; }
@@ -201,7 +213,7 @@
 .xw-film { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr auto; gap:7px; min-width:0; margin:0 -12px; text-align:center; }
 .xw-screen { position:relative; height:206px; background:#000; }
 .xw-screen>iframe,.xw-spotify>iframe { position:relative; display:block; width:100%; height:100%; border:0; color-scheme:light; }
-.xw-screen>.xw-wait { position:absolute; inset:0; display:grid; place-items:center; background:#ffc973; }
+.xw-screen>.xw-wait { position:absolute; inset:0; display:grid; place-items:center; background:var(--room-tint); }
 .xw-wait>img { width:150px; height:150px; object-fit:contain; }
 .xw-cap { align-self:center; padding:0 20px; }
 .xw-cap h4 { font-size:22px; line-height:1.12; }
@@ -209,7 +221,7 @@
 .xw-cap small { margin-top:4px; opacity:.8; }
 .xw-cues { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:4px 8px; padding:0 12px; }
 .xw-cues>div { grid-column:1/-1; display:flex; gap:3px; margin:0 4px; }
-.xw-cues>div>i { position:relative; flex:1 1 0; min-width:12px; height:5px; border-radius:9px; background:#ffffff33; overflow:hidden; }
+.xw-cues>div>i { position:relative; flex:1 1 0; min-width:12px; height:5px; border-radius:9px; background:var(--quiet); overflow:hidden; }
 .xw-cues>div>i::before { content:""; position:absolute; inset:0 auto 0 0; width:var(--part); border-radius:inherit; background:currentColor; }
 .xw .xw-cues>p { display:flex; align-items:center; justify-content:center; gap:9px; min-width:0; font-size:15px; font-weight:680; line-height:1.2; letter-spacing:-.025em; }
 .xw .xw-cues>p[data-long] { font-size:13.5px; line-height:1.16; }
@@ -227,12 +239,21 @@
 .xw .xw-question { width:100%; min-height:46px; padding:4px 10px; background:none; font-size:15.5px; font-weight:660; line-height:1.28; letter-spacing:-.026em; text-align:center; }
 .xw-question>span { display:block; text-wrap:balance; animation:xw-rise .3s cubic-bezier(.22,1,.3,1); }
 
+/* Chơi: chưa có gì bên trong nên nhân vật đứng giữa khung, tờ giấy chỉ có hai câu. */
+.xw-closed { grid-template-rows:1fr auto; }
+.xw-closed .xw-stage { height:auto; min-height:150px; }
+.xw-closed .xw-stage>div { --at:198px; }
+.xw-closed .xw-art { margin-bottom:0; }
+.xw-closed .xw-sheet { padding:20px 18px 21px; }
+.xw-closed .xw-lead { color:var(--ex-muted); }
+
 @keyframes xw-step { from { opacity:0; transform:translateX(46px) scale(.7); } }
 @keyframes xw-back { from { opacity:0; transform:translateX(-46px) scale(.7); } }
 @keyframes xw-rise { from { opacity:0; transform:translateY(10px); } }
-@keyframes xw-drop { from { opacity:0; transform:translateY(-18px) scale(.9); } }
 @keyframes xw-sway { from { transform:rotate(-6deg); } to { transform:rotate(6deg); } }
 .xw-body[data-back] .xw-art { animation-name:xw-back; }
+/* Thẻ vừa giãn ra thì nội dung đã bay cùng khung, không chạy thêm lần nữa. */
+.xw-body[data-calm] :is(.xw-art,.xw-sheet>*,.xw-question>span) { animation:none; }
 html[data-reduce-motion="true"] :is(.xw,.xw-minis) * { animation:none!important; transition:none!important; }
 
 /* Máy hẹp, máy thấp, cỡ chữ Lớn và Rất lớn. */
@@ -243,7 +264,6 @@ html:is([data-text-size="large"],[data-text-size="xlarge"]) .home-explore .xw-mi
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .home-explore .xw-mini strong { font-size:17px; }
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .xw-mini>img { width:30px; height:34px; border-radius:9px; }
 html[data-text-size="xlarge"] .xw-mini>img { display:none; }
-html[data-text-size="xlarge"] .xw-mini>em { width:28px; height:28px; }
 @media(max-width:359px){.xw-bar{gap:6px}.xw-pill{padding:0 12px;font-size:14px}.xw-pill svg{display:none}.home-explore .xw-mini{padding-left:10px}.home-explore .xw-mini strong{font-size:17px}.xw-mini>img,.xw-mini[data-cut]>img{width:34px;height:34px;border-radius:10px}}
 @container explore (width < 335px){.xw-picks button{gap:5px;padding:5px 6px;font-size:13.5px}.xw-picks img{width:30px;height:30px}.xw-scene[data-page="cover"] h4{font-size:23px}.xw-guess[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container explore (width < 300px){.xw-picks img{display:none}.xw-picks button{justify-content:center;padding:5px 8px;font-size:14px;text-align:center}.xw-guess[data-count="3"] button{font-size:14.5px}}

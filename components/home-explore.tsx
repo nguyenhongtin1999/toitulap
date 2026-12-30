@@ -12,14 +12,15 @@ import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/expl
 import {ExploreEditorialCard,ExploreVideoCard,ExplorePodcastCard} from './explore-content-card';
 import {ExploreEditorialRow} from './explore-topics';
 import {ExploreDoors,ExploreTopicChips,type ExploreDoor} from './explore-doors';
-import {ExploreWidget,foldWidget,widgetSpot} from './explore-widget';
+import {ExploreWidget,widgetSpot} from './explore-widget';
+import {makeFlight,reach} from '../lib/explore-flight';
 import {BagHome,BagRoom,BagShelf,BagTopics,loadBag,type BagOnShelf} from './explore-bags';
 import {BagReads,BagTopic,FindCard,type StepGuide} from './explore-topic';
 import {BagMedia,MediaCard} from './explore-media';
 import {ShelfBoard,ShelfHead,ShelfStrip} from './explore-shelf';
 import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsOf,bagsOn,nextBagLook,type BagItem,type BagLook} from '../lib/explore-bags';
 import {isWide} from '../lib/explore-media';
-import type {WidgetKind} from '../lib/explore-widget';
+import type {WidgetRoom} from '../lib/explore-widget';
 import {useExploreDesign} from '../lib/explore-design-live';
 import {exploreTopicContent,findExploreTopic,hasPosts} from '../lib/explore-topics';
 import {TET,tetCount,tetSeason,tetTag} from '../lib/explore-season';
@@ -59,13 +60,13 @@ const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='commu
 /** Bảng tin cần hỏi máy chủ cho một ô. Ô đang khoá thì không hỏi gì thêm. */
 const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
-/** Ba ô mở ra tại chỗ ở trang 2 của Màn hình chính, và phần cùng tên trong Khám phá. */
-const WIDGETS={read:'read',videos:'watch',podcasts:'listen'} as const,WIDGET_FILTERS={read:'read',watch:'videos',listen:'podcasts'} as const;
+/** Bốn ô mở ra tại chỗ ở trang 2 của Màn hình chính, và phần cùng tên trong Khám phá. */
+const WIDGETS={read:'read',videos:'watch',podcasts:'listen',play:'play'} as const,WIDGET_FILTERS={read:'read',watch:'videos',listen:'podcasts'} as const;
 /** Chỗ đang xem trên Bảng tin ở trang 2 của Màn hình chính, giữ trong phiên này. */
 const homeSpot={top:0};
 /** Trang Khám phá, dùng ở hai chỗ: ứng dụng Khám phá (kèm Cẩm nang, Thư viện) và trang 2 của Màn hình chính (chỉ phần này, luôn là bản “Năm cánh cửa”). Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
 export type RoomBack={/** Về chỗ đã mở túi này. */back:()=>void;/** Tên nút, đọc bằng giọng nói. */label:string};
-export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,onAll,onWidget,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;/** Có thì ô Đọc, Xem, Nghe mở ra tại chỗ như một tiện ích thay vì sang trang riêng; nút “Xem tất cả” gọi hàm này. Chỉ trang 2 của Màn hình chính truyền. */onAll?:(filter:'read'|'videos'|'podcasts')=>void;/** Thẻ đang mở thì gửi cách đóng, để nút quay lại và phím Esc đóng thẻ trước; đóng rồi thì gửi null. */onWidget?:(close:(()=>void)|null)=>void;/** Phần đặt thêm ở cuối Bảng tin: trang 2 của Màn hình chính để Công cụ đời sống ở đây. */children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
+export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,onAll,onWidget,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;/** Có thì ô Đọc, Xem, Nghe, Chơi mở ra tại chỗ như một tiện ích thay vì sang trang riêng; nút “Xem tất cả” gọi hàm này. Chỉ trang 2 của Màn hình chính truyền. */onAll?:(filter:'read'|'videos'|'podcasts')=>void;/** Thẻ đang mở thì gửi cách đóng, để nút quay lại và phím Esc đóng thẻ trước; đóng rồi thì gửi null. */onWidget?:(close:(()=>void)|null)=>void;/** Phần đặt thêm ở cuối Bảng tin: trang 2 của Màn hình chính để Công cụ đời sống ở đây. */children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
  // Chỉ bản “Túi mù” mở được túi Góc cộng đồng khi còn khoá (bên trong trống như túi Chơi); bản “Năm cánh cửa” thì về đầu Bảng tin.
@@ -153,19 +154,21 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  // Nhớ chỗ của ô (hay chiếc túi) vừa bấm: đầu trang mở ra từ đúng chỗ đó, dùng một lần rồi quên.
  const noteDoor=(event:MouseEvent)=>{const door=(event.target as HTMLElement).closest('.ex-door,.ex-mini-door,.ex-topic-chips button,button.eb-item,button.eb-season,.eb-topics button,.ef-lane>header button');if(door)doorRect.current=((bags&&door.querySelector('img'))||door).getBoundingClientRect();};
  const takeDoor=useCallback(()=>{const rect=doorRect.current;doorRect.current=null;return rect;},[]);
- // Trang 2 của Màn hình chính: Đọc, Xem, Nghe mở ra ngay trong thẻ. Lúc chưa chạm, trang vẽ y như khi không có phần này.
- const inPlace=!bags&&!!onAll,[widget,setWidget]=useState<WidgetKind|null>(()=>inPlace?widgetSpot(userId).open:null),touched=useRef(false),beforeWidget=useRef(0);
- const showWidget=(kind:WidgetKind|null)=>{
-  const page=rootRef.current?.closest<HTMLElement>('.home-page'),doors=rootRef.current?.querySelector('.ex-doors'),was=widget;touched.current=true;widgetSpot(userId).open=kind;setMessage('');
-  if(kind){if(!was)beforeWidget.current=page?.scrollTop||0;setWidget(kind);return;}
-  const fold=foldWidget(doors?.querySelector<HTMLElement>(':scope>.xw'));flushSync(()=>setWidget(null));
-  const door=doors?.querySelector<HTMLElement>(`:scope>.ex-door-${was}`)||null;fold(door);page?.scrollTo?.({top:beforeWidget.current,behavior:document.documentElement.dataset.reduceMotion==='true'?'auto':'smooth'});door?.focus({preventScroll:true});
+ // Trang 2 của Màn hình chính: Đọc, Xem, Nghe, Chơi mở ra ngay trong thẻ. Mở, đổi và thu đều là một chuyển động: chụp trang lúc trước, bày lại, đặt chỗ cuộn, rồi mọi thứ trượt từ chỗ cũ sang chỗ mới.
+ const inPlace=!bags&&!!onAll,[widget,setWidget]=useState<WidgetRoom|null>(()=>inPlace?widgetSpot(userId).open:null),[flight]=useState(makeFlight),touched=useRef(false),beforeWidget=useRef(0);
+ const showWidget=(kind:WidgetRoom|null)=>{
+  const root=rootRef.current,page=root?.closest<HTMLElement>('.home-page'),doors=root?.querySelector<HTMLElement>('.ex-doors'),was=widget;widgetSpot(userId).open=kind;doorRect.current=null;
+  if(kind&&!was)beforeWidget.current=page?.scrollTop||0;
+  const land=flight.lift(doors);touched.current=!!kind;flushSync(()=>{setMessage('');setWidget(kind);});touched.current=false;
+  land(()=>{const card=doors?.querySelector<HTMLElement>(':scope>.xw');if(card)reach(card);else if(page)page.scrollTop=beforeWidget.current;});
+  if(!kind)doors?.querySelector<HTMLElement>(`:scope>.ex-door-${was}`)?.focus({preventScroll:true});
  };
+ useEffect(()=>()=>flight.stop(),[flight]);
  const closeWidget=useRef(()=>{});closeWidget.current=()=>showWidget(null);
  const canClose=active&&!!widget&&filter==='all'&&!focusTopic;
  useEffect(()=>{onWidget?.(canClose?()=>closeWidget.current():null);return()=>onWidget?.(null);},[canClose,onWidget]);
  const openDoor=(door:ExploreDoor)=>{if(inPlace&&door in WIDGETS)showWidget(WIDGETS[door as keyof typeof WIDGETS]);else choose(door);};
- const card=inPlace&&widget&&<ExploreWidget key={widget} kind={widget} owner={userId} today={day} active={active} opened={()=>{const fresh=touched.current;touched.current=false;return fresh;}} from={takeDoor} onKind={showWidget} onClose={()=>showWidget(null)} onAll={kind=>onAll!(WIDGET_FILTERS[kind])} onPlay={()=>choose('play')} onTool={onOpen} onQuiet={()=>{if(music.playing)music.togglePlay();}}/>;
+ const card=inPlace&&widget&&<ExploreWidget key={widget} kind={widget} owner={userId} today={day} active={active} flying={touched.current} flight={flight} onKind={showWidget} onClose={()=>showWidget(null)} onAll={kind=>onAll!(WIDGET_FILTERS[kind])} onTool={onOpen} onQuiet={()=>{if(music.playing)music.togglePlay();}}/>;
  // Bản “Túi mù”: món trong túi đang mở, sáu túi trên kệ và tên túi ở đầu trang.
  const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),readTag=(count:number):TagParts=>({count,lines:['bài viết','ngắn']});
  const tags={read:readTag(bagsOf('read',stock).length),videos:{count:EXPLORE_VIDEOS.length,lines:['video','mẹo hay']},podcasts:{count:EXPLORE_PODCASTS.length,lines:['tập','podcast']},play:{icon:'lock',lines:[PLAY_LABEL]}} satisfies Record<string,TagParts>;

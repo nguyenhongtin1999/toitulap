@@ -1,11 +1,11 @@
 'use client';
-// Trang 2 của Màn hình chính · Chạm Đọc, Xem, Nghe thì chính thẻ đó mở ra tại chỗ, dùng ngay trong thẻ: nhân vật đứng giữa, chữ canh giữa bên dưới.
-// Một bài đi qua từng trang ngắn (lib/explore-widget.ts). Video và podcast phát trong khung thật của YouTube và Spotify. Kiểu dáng ở app/explore-widget.css.
+// Trang 2 của Màn hình chính · Chạm Đọc, Xem, Nghe, Chơi thì chính thẻ đó mở ra tại chỗ, dùng ngay trong thẻ: nhân vật đứng giữa, chữ canh giữa bên dưới.
+// Một bài đi qua từng trang ngắn (lib/explore-widget.ts). Video và podcast phát trong khung thật của YouTube và Spotify. Kiểu dáng ở app/explore-widget.css, chuyển động ở lib/explore-flight.ts.
 // Trang Khám phá không dùng tệp này: ở đó Đọc, Xem, Nghe vẫn là các túi.
 import {createContext,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react';
-import {ArrowRight,ArrowUpRight,BookOpen,Check,ChevronLeft,ChevronRight,CirclePlay,Headphones,LockKeyhole,Pause,Phone,Play,Plus,RotateCcw,Shuffle,SkipForward,X} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,BookOpen,Check,ChevronLeft,ChevronRight,CirclePlay,Headphones,LockKeyhole,Pause,Phone,Play,Plus,RotateCcw,Shuffle,SkipForward,Smile,X} from 'lucide-react';
 import {DOOR_ART} from './explore-doors';
-import {CopyButton,Field,clock,part,still,useBreath,useLegs} from './explore-finds';
+import {CopyButton,Field,clock,part,useBreath,useLegs} from './explore-finds';
 import {useVideo} from './explore-media';
 import {EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog';
 import {FINDS,FINDS_REVIEWED} from '../content/explore-finds';
@@ -14,19 +14,20 @@ import {CALCS,runCalc,startValues,type Calc,type CalcAnswer,type CalcValues} fro
 import {COMBINES,type Combine} from '../lib/explore-combines';
 import {formOf,tidy as tidyText} from '../lib/explore-finds';
 import {readTicks,writeTicks} from '../lib/explore-ticks';
-import {STAGE_ROOM,FACT_ROOM,BAR_ROOM,FIELD_ROOM,LIST_ROOM,PAIR_ROOM,SOURCE_ROOM,TICK_ROOM,chipLines,toneRoom,editorialOf,headRoom,linesOf,stageFor,videoCues,widgetItems,widgetPages,type WidgetKind,type WidgetPage} from '../lib/explore-widget';
+import {STAGE_ROOM,FACT_ROOM,BAR_ROOM,FIELD_ROOM,LIST_ROOM,PAIR_ROOM,SOURCE_ROOM,TICK_ROOM,chipLines,toneRoom,editorialOf,headRoom,linesOf,stageFor,videoCues,widgetItems,widgetPages,type WidgetKind,type WidgetPage,type WidgetRoom} from '../lib/explore-widget';
+import type {Flight,Mark} from '../lib/explore-flight';
 import {PLAY_LABEL} from '../lib/launch-locks';
 import {dayKey} from '../lib/habits';
 
 /** Như trong Khám phá, và số điện thoại không bị cắt đôi khi xuống dòng. */
 const tidy=(text:string)=>tidyText(text).replace(/\b(\d{3}) (\d{3}) (\d{4})\b/g,'$1\u00a0$2\u00a0$3');
 type Page<T extends WidgetPage['t']>=Extract<WidgetPage,{t:T}>;
-const NAMES={read:'Đọc',watch:'Xem',listen:'Nghe'} as const,OTHERS={read:'Bài khác',watch:'Video khác',listen:'Tập khác'} as const;
-const ICONS={read:BookOpen,watch:CirclePlay,listen:Headphones} as const;
+const NAMES={read:'Đọc',watch:'Xem',listen:'Nghe',play:'Chơi'} as const,OTHERS={read:'Bài khác',watch:'Video khác',listen:'Tập khác'} as const;
+const ICONS={read:BookOpen,watch:CirclePlay,listen:Headphones,play:Smile} as const;
 
 // ---------------------------------------------------------------- Chỗ đang xem
 /** Đang mở thẻ nào, món nào, trang nào, đã trả lời gì. Giữ trong phiên này để mở một ứng dụng rồi quay lại vẫn ở đúng chỗ; đổi tài khoản thì bỏ. Không ghi xuống máy, trừ các dấu đã đánh (lib/explore-ticks.ts). */
-type Spot={owner:string;open:WidgetKind|null;item:Partial<Record<WidgetKind,string>>;page:number;kept:Map<string,unknown>};
+type Spot={owner:string;open:WidgetRoom|null;item:Partial<Record<WidgetKind,string>>;page:number;kept:Map<string,unknown>};
 let spot:Spot={owner:'',open:null,item:{},page:0,kept:new Map()};
 export const widgetSpot=(owner:string):Spot=>spot.owner===owner?spot:(spot={owner,open:null,item:{},page:0,kept:new Map()});
 const keepSpot=(owner:string,kind:WidgetKind,id:string,page:number)=>{const at=widgetSpot(owner);at.item[kind]=id;if(kind==='read')at.page=page;};
@@ -232,47 +233,48 @@ function Listen({id,live,onQuiet}:{id:string;live:boolean;onQuiet:()=>void}){
    <button type="button" className="xw-question" aria-label="Câu hỏi khác để tự hỏi" onClick={()=>setTurn(turn+1)}><span role="status" key={turn}>{tidy(asks[turn%asks.length])}</span></button></div></div>;
 }
 
-// ---------------------------------------------------------------- Chuyển động và chỗ đứng
-const OUT='cubic-bezier(.22,1,.3,1)',FULL='inset(0px 0px 0px 0px round 30px)';
-const clipTo=(box:DOMRect,full:DOMRect)=>`inset(${box.top-full.top}px ${full.right-box.right}px ${Math.max(0,full.bottom-box.bottom)}px ${box.left-full.left}px round 30px)`;
-/** Thẻ nằm trọn giữa thanh trên và thanh dưới. Đã thấy đủ thì trang đứng yên, tiêu đề vẫn ở đó. */
-function settle(card:HTMLElement){
- const page=card.closest<HTMLElement>('.home-page'),shell=card.closest('.iphone-shell');if(!page||!shell)return;
- const frame=shell.getBoundingClientRect(),box=card.getBoundingClientRect(),top=frame.top+74,bottom=frame.bottom-150,by=box.top<top||box.height>bottom-top?box.top-top:box.bottom>bottom?box.bottom-bottom:0;
- if(Math.abs(by)>1)page.scrollTo({top:Math.max(0,page.scrollTop+by),behavior:still()?'auto':'smooth'});
-}
-/** Đóng thẻ: một bản sao không có khung phát thu về đúng ô đã mở ra nó. Gọi trước khi thẻ rời trang, chạy phần trả về sau đó. */
-export function foldWidget(card:HTMLElement|null|undefined){
- if(!card?.animate||still())return ()=>{};
- const full=card.getBoundingClientRect(),ghost=card.cloneNode(true) as HTMLElement,grid=card.parentElement!;
- for(const frame of ghost.querySelectorAll('iframe'))frame.remove();
- Object.assign(ghost.style,{width:card.offsetWidth+'px',height:card.offsetHeight+'px'});ghost.className+=' xw-ghost';ghost.setAttribute('aria-hidden','true');ghost.inert=true;
- return (door:HTMLElement|null)=>{if(!door)return;grid.append(ghost);const end=()=>ghost.remove();ghost.animate([{clipPath:FULL,opacity:1},{opacity:1,offset:.6},{clipPath:clipTo(door.getBoundingClientRect(),full),opacity:0}],{duration:300,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).finished.then(end,end);};
-}
-
-// ---------------------------------------------------------------- Thẻ mở ra và ba thẻ nhỏ
-const NONE:readonly WidgetPage[]=[],made=new Map<string,readonly WidgetPage[]>();
+// ---------------------------------------------------------------- Khung thẻ và ba thẻ nhỏ
+const NONE:readonly WidgetPage[]=[],made=new Map<string,readonly WidgetPage[]>(),ROOMS=['read','watch','listen','play'] as const;
 /** Mỗi bài chỉ chia trang một lần. */
 const pagesOf=(id:string)=>{let pages=made.get(id);if(!pages)made.set(id,pages=widgetPages(editorialOf(id)!));return pages;};
-export function ExploreWidget({kind,owner,today,active,opened,from,onKind,onClose,onAll,onPlay,onTool,onQuiet}:{kind:WidgetKind;owner:string;today:string;/** Trang 2 đang hiện. Lật sang trang khác, khoá máy hay mở bảng khác thì video và podcast dừng. */active:boolean;/** Người dùng vừa chạm để mở, không phải quay lại từ một ứng dụng. */opened:()=>boolean;/** Chỗ của ô vừa chạm, để thẻ nở ra từ đó. */from:()=>DOMRect|null;onKind:(kind:WidgetKind)=>void;onClose:()=>void;onAll:(kind:WidgetKind)=>void;/** Mở phần Chơi như ô lớn vẫn làm. */onPlay:()=>void;onTool:(tool:string)=>void;/** Tắt nhạc của app. */onQuiet:()=>void}){
- const spot=widgetSpot(owner),items=widgetItems(kind,today),[id,setId]=useState(()=>items.find(item=>item.id===spot.item[kind])?.id||items[0].id),item=items.find(each=>each.id===id)||items[0];
- const [page,setPage]=useState(()=>kind==='read'&&spot.item.read===id?spot.page:0),[back,setBack]=useState(false),card=useRef<HTMLElement>(null),next=useRef<'on'|'back'|'sheet'|null>(null);
- const pages=kind==='read'?pagesOf(item.id):NONE,at=Math.min(page,Math.max(0,pages.length-1)),Icon=ICONS[kind];
- useEffect(()=>{keepSpot(owner,kind,item.id,at);},[owner,kind,item.id,at]);
- useLayoutEffect(()=>{
-  const el=card.current,door=from();if(!opened()||!el)return;if(kind!=='read')onQuiet();
-  settle(el);el.focus({preventScroll:true});if(!el.animate||still())return;
-  if(door)el.animate([{clipPath:clipTo(door,el.getBoundingClientRect())},{clipPath:FULL}],{duration:460,easing:OUT});else el.animate([{opacity:.2,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:260,easing:OUT});
- },[]);
- // Sang trang thì nút vừa bấm bị vẽ lại: trả con trỏ về đúng nút đó, hoặc vào tờ giấy khi nút đã hết.
- useLayoutEffect(()=>{const want=next.current,el=card.current;next.current=null;if(!want||!el)return;settle(el);const button=want==='sheet'?null:el.querySelector<HTMLButtonElement>(`[data-turn="${want}"]:not(:disabled)`);(button||el).focus({preventScroll:true});},[at,item.id]);
- const go=(to:number)=>{const goal=Math.max(0,Math.min(pages.length-1,to));if(goal===at)return;next.current=(document.activeElement as HTMLElement|null)?.dataset?.turn as 'on'|'back'|undefined||'sheet';setBack(goal<at);setPage(goal);};
- const other=()=>{const to=items[(items.indexOf(item)+1)%items.length];setBack(false);setPage(0);setId(to.id);if(card.current)settle(card.current);};
- const small=(each:WidgetKind)=><button key={each} type="button" className={`ex-mini-door xw-mini ex-door-${each}`} data-cut={each==='listen'||undefined} aria-label={'Mở '+NAMES[each]} onClick={()=>onKind(each)}><strong>{NAMES[each]}</strong><img src={DOOR_ART[each]} alt="" width={44} height={44}/></button>;
+/** Thẻ vừa giãn ra (lib/explore-flight.ts) thì khung YouTube, Spotify chờ thẻ đứng yên mới tải, để lúc giãn không bị khựng. */
+function useArrival(card:RefObject<HTMLElement|null>,flying:boolean,flight:Flight){
+ const [landed,setLanded]=useState(!flying);
+ useLayoutEffect(()=>{if(!flying)return;card.current?.focus({preventScroll:true});return flight.after(()=>setLanded(true));},[]);
+ return landed;
+}
+function Frame({kind,card,aside,calm,back,bar,onKind,onClose,children}:{kind:WidgetRoom;card:RefObject<HTMLElement|null>;aside?:string;calm?:boolean;back?:boolean;bar:ReactNode;onKind:(kind:WidgetRoom)=>void;onClose:()=>void;children:ReactNode}){
+ const Icon=ICONS[kind];
  return <><section ref={card} className="xw" data-room={kind} tabIndex={-1} aria-label={'Tiện ích '+NAMES[kind]}>
-   <header className="xw-top"><h3><Icon size={17} strokeWidth={2.3} aria-hidden="true"/>{NAMES[kind]}</h3><span>{at?item.title:item.topic}</span></header>
-   <div className="xw-body" data-back={back||undefined}>{kind==='read'?<Kept.Provider value={spot.kept}><Turn.Provider value={{at,pages,go}}><PageView key={item.id+at} page={pages[at]} id={item.id} onTool={onTool}/></Turn.Provider></Kept.Provider>:kind==='watch'?/* Rời trang 2 thì khung phát được gỡ ra; quay lại là một khung mới, đứng yên chờ bấm. */<Watch key={item.id+active} id={item.id} live={active} onQuiet={onQuiet}/>:<Listen key={item.id+active} id={item.id} live={active} onQuiet={onQuiet}/>}</div>
-   <footer className="xw-bar"><button type="button" className="xw-pill" onClick={other}><Shuffle size={18} strokeWidth={2.4} aria-hidden="true"/>{OTHERS[kind]}</button><button type="button" className="xw-pill" onClick={()=>onAll(kind)}>Xem tất cả<ArrowUpRight size={16} strokeWidth={2.4} aria-hidden="true"/></button><button type="button" className="xw-x" aria-label={'Đóng '+NAMES[kind]} onClick={onClose}><X size={20} strokeWidth={2.6} aria-hidden="true"/></button></footer>
+   <header className="xw-top"><h3><Icon size={17} strokeWidth={2.3} aria-hidden="true"/>{NAMES[kind]}</h3>{aside&&<span>{aside}</span>}</header>
+   <div className="xw-body" data-back={back||undefined} data-calm={calm||undefined}>{children}</div>
+   <footer className="xw-bar">{bar}<button type="button" className="xw-x" aria-label={'Đóng '+NAMES[kind]} onClick={onClose}><X size={20} strokeWidth={2.6} aria-hidden="true"/></button></footer>
   </section>
-  <div className="xw-minis" role="group" aria-label="Các thẻ còn lại">{(['read','watch','listen'] as const).filter(each=>each!==kind).map(small)}<button type="button" className="ex-mini-door xw-mini ex-door-play" aria-label={`Chơi, ${PLAY_LABEL.toLocaleLowerCase('vi-VN')}`} onClick={onPlay}><strong>Chơi</strong><em aria-hidden="true"><LockKeyhole size={14} strokeWidth={2.2}/></em></button></div></>;
+  <div className="xw-minis" role="group" aria-label="Các thẻ còn lại">{ROOMS.filter(each=>each!==kind).map(each=><button key={each} type="button" className={`ex-mini-door xw-mini ex-door-${each}`} data-cut={each==='listen'||each==='play'||undefined} aria-label={'Mở '+NAMES[each]} onClick={()=>onKind(each)}><strong>{NAMES[each]}</strong><img src={DOOR_ART[each]} alt="" width={44} height={44}/></button>)}</div></>;
+}
+
+// ---------------------------------------------------------------- Thẻ mở ra
+type WidgetProps={owner:string;today:string;/** Trang 2 đang hiện. Lật sang trang khác, khoá máy hay mở bảng khác thì video và podcast dừng. */active:boolean;/** Người dùng vừa chạm để mở, không phải quay lại từ một ứng dụng. */flying:boolean;/** Chuyển động chung của trang. */flight:Flight;onKind:(kind:WidgetRoom)=>void;onClose:()=>void;onAll:(kind:WidgetKind)=>void;onTool:(tool:string)=>void;/** Tắt nhạc của app. */onQuiet:()=>void};
+export const ExploreWidget=({kind,...rest}:WidgetProps&{kind:WidgetRoom})=>kind==='play'?<Closed {...rest}/>:<Items kind={kind} {...rest}/>;
+/** Chơi chưa có gì bên trong: thẻ nói đúng điều đó, không hứa ngày mở và không nhắc trò nào (lib/launch-locks.ts). */
+function Closed({flying,flight,onKind,onClose}:WidgetProps){
+ const card=useRef<HTMLElement>(null);useArrival(card,flying,flight);
+ return <Frame kind="play" card={card} calm={flying} onKind={onKind} onClose={onClose} bar={<span className="xw-pill"><LockKeyhole size={16} strokeWidth={2.4} aria-hidden="true"/>{PLAY_LABEL}</span>}>
+  <div className="xw-scene xw-closed"><div className="xw-stage"><i/><div><img className="xw-art" src={DOOR_ART.play} alt="" width={200} height={200}/></div><i/></div><div className="xw-sheet"><h4>Nghỉ tay một chút cho{'\u00a0'}nhẹ{'\u00a0'}đầu</h4><p className="xw-lead">Phần này {PLAY_LABEL.toLocaleLowerCase('vi-VN')}. Trong lúc này, ghé một ô{'\u00a0'}khác{'\u00a0'}nhé.</p></div></div>
+ </Frame>;
+}
+function Items({kind,owner,today,active,flying,flight,onKind,onClose,onAll,onTool,onQuiet}:WidgetProps&{kind:WidgetKind}){
+ const spot=widgetSpot(owner),items=widgetItems(kind,today),[id,setId]=useState(()=>items.find(item=>item.id===spot.item[kind])?.id||items[0].id),item=items.find(each=>each.id===id)||items[0];
+ const [page,setPage]=useState(()=>kind==='read'&&spot.item.read===id?spot.page:0),[back,setBack]=useState(false),[calm,setCalm]=useState(flying),card=useRef<HTMLElement>(null),next=useRef<'on'|'back'|'sheet'|null>(null),was=useRef<Mark>(null);
+ const pages=kind==='read'?pagesOf(item.id):NONE,at=Math.min(page,Math.max(0,pages.length-1)),live=useArrival(card,flying,flight)&&active;
+ useEffect(()=>{keepSpot(owner,kind,item.id,at);},[owner,kind,item.id,at]);
+ useLayoutEffect(()=>{if(flying&&kind!=='read')onQuiet();},[]);
+ // Sang trang: thẻ cao thấp khác đi thì giãn, co theo cùng một nhịp. Nút vừa bấm bị vẽ lại, nên trả con trỏ về đúng nút đó, hoặc vào tờ giấy khi nút đã hết.
+ useLayoutEffect(()=>{const want=next.current,mark=was.current,el=card.current;next.current=null;was.current=null;if(!el)return;if(mark)flight.stretch(el,mark);if(!want)return;const button=want==='sheet'?null:el.querySelector<HTMLButtonElement>(`[data-turn="${want}"]:not(:disabled)`);(button||el).focus({preventScroll:true});},[at,item.id]);
+ const leave=()=>{was.current=card.current?flight.mark(card.current):null;setCalm(false);};
+ const go=(to:number)=>{const goal=Math.max(0,Math.min(pages.length-1,to));if(goal===at)return;leave();next.current=(document.activeElement as HTMLElement|null)?.dataset?.turn as 'on'|'back'|undefined||'sheet';setBack(goal<at);setPage(goal);};
+ const other=()=>{leave();setBack(false);setPage(0);setId(items[(items.indexOf(item)+1)%items.length].id);};
+ return <Frame kind={kind} card={card} aside={at?item.title:item.topic} calm={calm} back={back} onKind={onKind} onClose={onClose} bar={<><button type="button" className="xw-pill" onClick={other}><Shuffle size={18} strokeWidth={2.4} aria-hidden="true"/>{OTHERS[kind]}</button><button type="button" className="xw-pill" onClick={()=>onAll(kind)}>Xem tất cả<ArrowUpRight size={16} strokeWidth={2.4} aria-hidden="true"/></button></>}>
+  {kind==='read'?<Kept.Provider value={spot.kept}><Turn.Provider value={{at,pages,go}}><PageView key={item.id+at} page={pages[at]} id={item.id} onTool={onTool}/></Turn.Provider></Kept.Provider>:kind==='watch'?/* Rời trang 2 thì khung phát được gỡ ra; quay lại là một khung mới, đứng yên chờ bấm. */<Watch key={item.id+active} id={item.id} live={live} onQuiet={onQuiet}/>:<Listen key={item.id+active} id={item.id} live={live} onQuiet={onQuiet}/>}
+ </Frame>;
 }
