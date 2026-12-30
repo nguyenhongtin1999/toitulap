@@ -1302,6 +1302,9 @@ function HomePage() {
   const registerLaundryWardrobeExitGuard=useCallback((guard:ClothingExitGuard|null)=>{laundryWardrobeExitGuard.current=guard;},[]);
   const clothingExitGuard = useRef<ClothingExitGuard | null>(null);
   const houseExitGuard = useRef<HouseExitGuard | null>(null);
+  // Thẻ Đọc, Xem, Nghe đang mở ở trang 2 của Màn hình chính: nút quay lại và phím Esc đóng thẻ trước.
+  const homeWidgetClose=useRef<(()=>void)|null>(null);
+  const registerHomeWidget=useCallback((close:(()=>void)|null)=>{homeWidgetClose.current=close;},[]);
   const houseBack=useRef<(()=>void)|null>(null);
   const [houseCanGoBack,setHouseCanGoBack]=useState(false);
   const registerHouseBack=useCallback((back:(()=>void)|null)=>{houseBack.current=back;setHouseCanGoBack(!!back);},[]);
@@ -1906,6 +1909,7 @@ function HomePage() {
         else if (menuOpen) closePersonalView();
         else if (activeApp) appBackRef.current?.();
         else if (homeEditing) setHomeEditing(false);
+        else homeWidgetClose.current?.();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -2706,6 +2710,7 @@ function HomePage() {
     else if(menuOpen)closePersonalView();
     else if(activeApp)appBackRef.current?.();
     else if(homeEditing)setHomeEditing(false);
+    else if(homeWidgetClose.current)homeWidgetClose.current();
     else if(homePage!==0)setHomePage(0);
   };
 
@@ -3001,7 +3006,7 @@ function HomePage() {
         <HomeAppGrid apps={miniApps} ids={homeApps} wallpaper={homeWallpaper} onWallpaperChange={setHomeWallpaper} dark={isDarkAppearance} ready={hydrated} open={homeAppsOpen&&!isLocked&&!screenLock.flow&&!overlay&&homePage===0} onChange={setHomeApps} initialTab={homeAppsTab} onOpenChange={(open) => { if (!open) setHomeAppsTab("apps"); setHomeAppsOpen(open); }} renderApp={id=><AppIconButton app={appById[id as MiniAppId]} onOpen={homeEditing ? () => setToast("Giữ app trên Màn hình chính") : openMiniApp} onQuickActions={homeEditing ? undefined : setQuickActionApp}/>} renderGlyph={(id,small)=><AppGlyph app={appById[id as MiniAppId]} size={small?"small":"regular"}/>}/>
         <HomeMotto active={homePage===0&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen&&!homeEditing&&!homeAppsOpen} ready={hydrated&&clockReady}/>
         </>,
-        <ExploreDesignPin.Provider key="home-explore" value="canh-cua"><HomeExplore key={`home-explore:${account.session.account?.id||'guest'}`} active={homePage===1&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} onOpen={target=>openMiniApp(target as MiniAppId)}>
+        <ExploreDesignPin.Provider key="home-explore" value="canh-cua"><HomeExplore key={`home-explore:${account.session.account?.id||'guest'}`} active={homePage===1&&!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp&&!widgetGalleryOpen} ready={hydrated&&clockReady} onOpen={target=>openMiniApp(target as MiniAppId)} onAll={filter=>openMiniApp('explore',undefined,undefined,undefined,{explore:{filter}})} onWidget={registerHomeWidget}>
         <div className="home-checklist home-life-tools"><section className="ck-tools" aria-label="Công cụ đời sống"><div className="ck-section-heading"><div><p>MỞ ĐÚNG THỨ ĐANG CẦN</p><h3>Công cụ đời sống</h3></div><SlidersHorizontal size={21}/></div>
         <button className="home-tool-search" onClick={() => setOverlay("spotlight")}><Search size={18} /><span>Tìm công cụ hoặc tình huống</span></button>
         <section className="drive-marquee" aria-label="Tình huống mở nhanh"><div>{["phòng trọ có chuyện", "việc nhà dồn cục", "mai cần mang gì", "ở ghép khó nói", "đừng mua vội", "mưa lớn cần chuẩn bị"].map((item) => <button key={item} onClick={() => { setSearchQuery(item); setOverlay("spotlight"); }}>{item}<span>·</span></button>)}</div></section>

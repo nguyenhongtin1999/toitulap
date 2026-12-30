@@ -39,30 +39,36 @@ export function NextUp({id,label,onNext}:{id:string;label:string;onNext:(id:stri
 }
 
 const YOUTUBE='https://www.youtube-nocookie.com';
-/** Khung phát YouTube và danh sách đoạn. Video đang chạy thì tua thẳng tới giây đó. Chưa chạy thì nạp lại khung từ giây đó, vì iPhone chỉ cho phát tiếng sau khi người xem tự bấm vào khung;
+/** Khung phát YouTube. Video đang chạy thì tua thẳng tới giây đó. Chưa chạy thì nạp lại khung từ giây đó, vì iPhone chỉ cho phát tiếng sau khi người xem tự bấm vào khung;
     cách này dùng được cả khi khung không trả lời. Khung nào có báo giờ đang phát thì đoạn đó sáng lên theo. */
-export function VideoStage({item,children}:{item:ExploreVideo;/** Lời giới thiệu, nằm giữa khung phát và danh sách đoạn. */children?:ReactNode}){
- const {moments=[],points}=MEDIA[item.id],frame=useRef<HTMLIFrameElement>(null),heard=useRef(false),played=useRef(false),[start,setStart]=useState<{at:number;turn:number}|null>(null),[now,setNow]=useState(-1);
+export function useVideo(item:ExploreVideo,/** Mỗi lần khung báo đang phát tới giây nào. */onTime?:(seconds:number)=>void){
+ const frame=useRef<HTMLIFrameElement>(null),heard=useRef(false),played=useRef(false),[start,setStart]=useState<{at:number;turn:number}|null>(null),told=useRef(onTime);
+ useEffect(()=>{told.current=onTime;});
  const tell=(message:object)=>frame.current?.contentWindow?.postMessage(JSON.stringify(message),YOUTUBE);
  useEffect(()=>{
   const hear=(event:MessageEvent)=>{
    if(event.origin!==YOUTUBE||typeof event.data!=='string'||event.source!==frame.current?.contentWindow)return;
    let data;try{data=JSON.parse(event.data);}catch{return;}
    heard.current=true;const info=data?.info,state=data?.event==='onStateChange'?info:info?.playerState;if(state===1)played.current=true;
-   if(played.current&&typeof info?.currentTime==='number')setNow(momentAt(MEDIA[item.id].moments||[],info.currentTime));
+   if(played.current&&typeof info?.currentTime==='number')told.current?.(info.currentTime);
   };
   window.addEventListener('message',hear);return()=>window.removeEventListener('message',hear);
  },[item.id]);
  // Khung vừa nạp xong thì gõ cửa vài lần, để nó bắt đầu báo đang phát tới đâu.
  const meet=()=>{heard.current=played.current=false;let left=12;const knock=()=>{if(heard.current||!left--||!frame.current)return;tell({event:'listening',id:1,channel:'widget'});setTimeout(knock,400);};knock();};
+ const jump=(at:number)=>{if(played.current){tell({event:'command',func:'seekTo',args:[at,true]});tell({event:'command',func:'playVideo',args:[]});}else setStart(old=>({at,turn:(old?.turn||0)+1}));};
+ const home=typeof location==='undefined'||!location.protocol?.startsWith('http')?'':'&origin='+encodeURIComponent(location.origin);
+ return {frame,jump,view:<iframe key={start?.turn||0} ref={frame} title={item.title} onLoad={meet} src={`https://www.youtube-nocookie.com/embed/${item.youtube}?rel=0&playsinline=1&enablejsapi=1${home}${start?`&start=${start.at}&autoplay=1`:''}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>};
+}
+/** Khung phát, lời giới thiệu, và danh sách đoạn: khung nào có báo giờ đang phát thì đoạn đó sáng lên theo. */
+export function VideoStage({item,children}:{item:ExploreVideo;/** Lời giới thiệu, nằm giữa khung phát và danh sách đoạn. */children?:ReactNode}){
+ const {moments=[],points}=MEDIA[item.id],[now,setNow]=useState(-1),{frame,jump:seek,view}=useVideo(item,seconds=>setNow(momentAt(moments,seconds)));
  const jump=(index:number)=>{
-  const at=secondsOf(moments[index][0]);setNow(index);
-  if(played.current){tell({event:'command',func:'seekTo',args:[at,true]});tell({event:'command',func:'playVideo',args:[]});}else setStart(old=>({at,turn:(old?.turn||0)+1}));
+  setNow(index);seek(secondsOf(moments[index][0]));
   frame.current?.closest<HTMLElement>('.life-editor-scroll-body')?.scrollTo?.({top:0,behavior:document.documentElement.dataset.reduceMotion==='true'?'auto':'smooth'});
  };
- const home=typeof location==='undefined'||!location.protocol?.startsWith('http')?'':'&origin='+encodeURIComponent(location.origin);
  return <>
-  <div className="ex-video-player"><iframe key={start?.turn||0} ref={frame} title={item.title} onLoad={meet} src={`https://www.youtube-nocookie.com/embed/${item.youtube}?rel=0&playsinline=1&enablejsapi=1${home}${start?`&start=${start.at}&autoplay=1`:''}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>
+  <div className="ex-video-player">{view}</div>
   {children}
   {!!moments.length&&<section className="ef ef-marks" aria-label="Các đoạn trong video"><h4 className="ef-head">Nhảy tới đoạn cần xem</h4><ol>{moments.map(([at,name],index)=><li key={at}><button type="button" aria-label={`Phát từ ${spokenTime(at)}: ${name}`} aria-current={now===index?'true':undefined} onClick={()=>jump(index)}><b>{at}</b><span>{tidy(name)}</span><Play size={15} strokeWidth={2.5} fill="currentColor" aria-hidden="true"/></button></li>)}</ol></section>}
   {points&&<section className="ef ef-points" aria-label="Ý chính"><h4 className="ef-head">Ý chính trong video</h4><ul className="ef-list">{points.map(point=><li key={point}>{tidy(point)}</li>)}</ul></section>}

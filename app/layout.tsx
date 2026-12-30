@@ -31,6 +31,7 @@ import "./home-explore.css";
 import "./explore-bags.css";
 import "./explore-finds.css";
 import "./explore-shelf.css";
+import "./explore-widget.css";
 import "./home-checklist.css";
 import "./home-apps.css";
 import "./home-wallpaper.css";

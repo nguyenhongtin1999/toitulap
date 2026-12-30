@@ -1,0 +1,96 @@
+// Trang 2 của Màn hình chính: ô Đọc, Xem, Nghe mở ra tại chỗ (components/explore-widget.tsx, lib/explore-widget.ts).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {mkdir,mkdtemp,rm} from 'node:fs/promises';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {build} from 'esbuild';
+import postcss from 'postcss';
+import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog.ts';
+import {FINDS} from '../content/explore-finds.ts';
+import {MEDIA} from '../content/explore-media.ts';
+import {WIDGET_ART} from '../content/explore-widget-art.ts';
+import {CALCS} from '../lib/explore-calcs.ts';
+import {COMBINES} from '../lib/explore-combines.ts';
+import {STAGE_ROOM,share,stageFor,videoCues,widgetItems,widgetPages} from '../lib/explore-widget.ts';
+
+const at=path=>new URL('../'+path,import.meta.url),read=path=>readFileSync(at(path),'utf8'),css=read('app/explore-widget.css').replace(/\/\*[\s\S]*?\*\//g,''),part=read('components/explore-widget.tsx');
+/** Mọi giá trị nằm trong một trang, kể cả các khối mà trang giữ nguyên. */
+const inside=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(inside):[];
+
+test('chia trang không làm rơi chữ nào: từng câu, từng số điện thoại, từng nguồn của 66 bài đều có trang',()=>{
+ let pages=0;
+ for(const item of EXPLORE_EDITORIAL){
+  const find=FINDS[item.id],made=widgetPages(item),text=new Set(made.flatMap(inside));pages+=made.length;
+  assert.equal(made[0].t,'cover');assert.equal(made.filter(page=>page.t==='keep').length,1);assert.deepEqual(made.find(page=>page.t==='keep').items,item.steps);
+  for(const block of find.blocks){
+   if(block.type==='calc'){const fields=made.filter(page=>page.t==='fields'&&page.calc===block.calc).flatMap(page=>page.fields);assert.deepEqual(fields,CALCS[block.calc].fields,item.id);assert.ok(made.some(page=>page.t==='answer'&&page.calc===block.calc));continue;}
+   if(block.type==='combine'){assert.deepEqual(made.filter(page=>page.t==='mix').map(page=>page.group),COMBINES[block.combine].groups.map((_,index)=>index));assert.ok(made.some(page=>page.t==='mixed'));continue;}
+   // Chỉ có một tình huống, một giọng nhắn thì tên của nó không hiện, giống trong Khám phá.
+   if(block.type==='messages'){for(const [index,each] of block.cases.entries()){const page=made.find(page=>page.t==='message'&&page.texts===each.texts);assert.ok(page,item.id);assert.equal(page.name,block.cases.length>1?each.name:undefined,item.id+index);assert.deepEqual(page.tones,block.tones);}continue;}
+   for(const words of inside(Object.fromEntries(Object.entries(block).filter(([key])=>!['type','look','kind','copy'].includes(key)))))assert.ok(text.has(words),`${item.id}: thiếu “${words}”`);
+  }
+  const phones=find.blocks.flatMap(block=>block.type==='facts'?block.rows.flatMap(row=>row.tel||[]):[]);
+  assert.deepEqual(made.flatMap(page=>page.t==='facts'?page.rows.flatMap(row=>row.tel||[]):[]),phones,item.id+': số gọi nhanh');
+  assert.deepEqual(made.flatMap(page=>page.t==='sources'?page.rows:[]),find.sources||[]);assert.equal(made.filter(page=>page.t==='sources'&&page.last).length,find.sources?.length?1:0,item.id+': lời nhắc cuối nguồn');
+ }
+ assert.ok(pages>400);
+ const sad=EXPLORE_EDITORIAL.find(item=>item.title.startsWith('Bạn mình đang buồn'));
+ assert.ok(widgetPages(sad).some(page=>page.t==='text'&&page.text.includes('096 306 1414')&&page.text.includes('115')));
+});
+
+test('trang nào cũng có một nhân vật có thật, và mỗi lựa chọn một nhân vật',()=>{
+ assert.deepEqual(Object.keys(WIDGET_ART).sort(),EXPLORE_EDITORIAL.map(item=>item.id).sort());
+ for(const item of EXPLORE_EDITORIAL)for(const page of widgetPages(item))for(const art of [page.art,...('arts' in page?page.arts:[])])assert.ok(existsSync(at('public'+art)),`${item.id}: ${art}`);
+});
+
+test('chia đều: ít trang nhất mà trang nào cũng vừa, món phải đi cùng thì không bị tách',()=>{
+ const same=size=>size;
+ assert.deepEqual(share([5,5,5,5,5],same,15),[[5,5,5],[5,5]]);
+ assert.deepEqual(share([9,1,1,9],same,11),[[9,1],[1,9]]);
+ assert.deepEqual(share([40],same,10),[[40]],'món quá dài vẫn có trang của nó');
+ assert.deepEqual(share([6,6,3],same,9,item=>item===3),[[6],[6,3]]);assert.deepEqual(share([],same,9),[]);
+ assert.equal(stageFor(100),'l');assert.equal(stageFor(STAGE_ROOM.m),'m');assert.equal(stageFor(900),'s');
+});
+
+test('mỗi ngày bắt đầu từ một món khác, đi hết một vòng là gặp đủ; ngoài mùa Tết thì không ra bài Tết',()=>{
+ for(const [kind,all] of [['read',EXPLORE_EDITORIAL],['watch',EXPLORE_VIDEOS],['listen',EXPLORE_PODCASTS]]){
+  const today=widgetItems(kind,'2027-01-10',5),next=widgetItems(kind,'2027-01-10',6);
+  assert.equal(new Set(today.map(item=>item.id)).size,all.length,kind);assert.equal(next[0].id,today[1].id);
+ }
+ assert.ok(widgetItems('read','2027-07-10',5).every(item=>item.topic!=='Tết'));
+});
+
+test('các đoạn của video: có giờ thì xếp theo giờ từ 0:00, không có thì đi qua từng ý',()=>{
+ for(const video of EXPLORE_VIDEOS){
+  const cues=videoCues(video.id),{moments,points}=MEDIA[video.id];assert.equal(cues.length,moments?moments.length+1:points.length);
+  if(moments){assert.equal(cues[0].at,0);assert.ok(cues.every((cue,index)=>!index||cue.at>cues[index-1].at&&cue.at<video.minutes*60),video.id);}
+ }
+});
+
+test('chỉ trang 2 của Màn hình chính mở thẻ tại chỗ; trang Khám phá vẫn như cũ',()=>{
+ const page=read('app/page.tsx'),home=/<HomeExplore key=\{`home-explore[\s\S]*?>\n/.exec(page)[0];
+ assert.match(home,/onAll=\{/);assert.match(home,/onWidget=\{registerHomeWidget\}/);
+ assert.doesNotMatch(read('components/explore-workspace.tsx'),/onAll|onWidget|explore-widget/);
+ assert.match(page,/else homeWidgetClose\.current\?\.\(\);/,'phím Esc');assert.match(page,/else if\(homeWidgetClose\.current\)homeWidgetClose\.current\(\);\n\s+else if\(homePage!==0\)/,'nút quay lại đóng thẻ trước khi về trang 1');
+ for(const file of ['app/layout.tsx','web-pages/app-styles.ts','mobile/app-styles.ts'])assert.match(read(file),/explore-widget\.css/,file);
+});
+
+test('kiểu dáng của thẻ không chạm tới trang lúc chưa mở, và khung phát theo đúng điều kiện của YouTube',()=>{
+ const root=postcss.parse(css);
+ root.walkRules(rule=>{if(rule.parent.type==='atrule'&&/keyframes/.test(rule.parent.name))return;for(const selector of rule.selectors)assert.match(selector,/\.xw|\.ex-doors\[data-opened\]/,'chỉ chạm tới thẻ: '+selector);});
+ const rule=name=>{let found='';root.walkRules(each=>{if(each.selector===name&&each.parent.type==='root')found=String(each);});assert.ok(found,name);return found;};
+ assert.ok(Number(/height:(\d+)px/.exec(rule('.xw-screen'))[1])>=200);assert.doesNotMatch(rule('.xw-screen'),/border-radius|overflow/);assert.ok(Number(/height:(\d+)px/.exec(rule('.xw-spotify'))[1])>=152);
+ assert.doesNotMatch(part,/<script|iframe-api|iframe_api/);
+});
+
+test('mở thật từng thẻ, đổi thẻ, đóng thẻ và rời trang 2',async()=>{
+ const runtime=at('.sites-runtime/');await mkdir(runtime,{recursive:true});const dir=await mkdtemp(new URL('explore-widget-test-',runtime));
+ const stubs={'firebase-client':'export const browserAuth=async()=>null, observeIdentity=async()=>()=>{}, logoutIdentity=async()=>{}, authErrorMessage=e=>String(e);','music-provider':'export const useMusic=()=>globalThis.testMusic;'};
+ try{
+  const file=dir+'/smoke.mjs';
+  await build({entryPoints:[at('tests/explore-widget-ui-smoke.tsx').pathname],outfile:file,bundle:true,platform:'node',format:'esm',packages:'external',jsx:'automatic',logLevel:'warning',plugins:[{name:'stubs',setup(b){b.onResolve({filter:/(firebase-client|music-provider)$/},args=>({path:args.path.split('/').at(-1),namespace:'stubs'}));b.onLoad({filter:/.*/,namespace:'stubs'},args=>({contents:stubs[args.path],loader:'js'}));}}]});
+  const result=await promisify(execFile)(process.execPath,[file],{maxBuffer:4e6});console.log(result.stdout.trim());
+ }finally{await rm(dir,{recursive:true,force:true});}
+});

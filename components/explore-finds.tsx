@@ -11,12 +11,12 @@ import {breathAt} from '../lib/calm';
 import {dayKey} from '../lib/habits';
 
 type Of<T extends FindBlock['type']>=Extract<FindBlock,{type:T}>;
-const part=(value:number)=>({'--part':`${Math.round(Math.max(0,Math.min(1,value))*1000)/10}%`} as CSSProperties);
-const still=()=>typeof window==='undefined'||document.documentElement.dataset.reduceMotion==='true'||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const clock=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
+export const part=(value:number)=>({'--part':`${Math.round(Math.max(0,Math.min(1,value))*1000)/10}%`} as CSSProperties);
+export const still=()=>typeof window==='undefined'||document.documentElement.dataset.reduceMotion==='true'||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const clock=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
 
 /** Chép một đoạn chữ. Máy không cho chép thì nói rõ cách làm tay. */
-function CopyButton({text,label}:{text:string;label:string}){
+export function CopyButton({text,label}:{text:string;label:string}){
  // Nhớ kèm đoạn chữ vừa chép: đổi sang đoạn khác thì nút tự về như cũ.
  const [last,setLast]=useState<{text:string;result:'done'|'fail'}|null>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),state=last?.text===text?last.result:'';
  useEffect(()=>()=>clearTimeout(timer.current),[]);
@@ -30,7 +30,7 @@ const Head=({children}:{children:string})=><h4 className="ef-head">{tidy(childre
 
 // ---------------------------------------------------------------- Tính thử
 /** Một ô số: kéo thanh theo các mốc tròn, hoặc gõ thẳng con số của mình. */
-function Field({field,value,onChange}:{field:CalcField;value:number;onChange:(value:number)=>void}){
+export function Field({field,value,onChange}:{field:CalcField;value:number;onChange:(value:number)=>void}){
  const id=useId(),text=fieldText(field,value);
  if(field.kind==='pick')return <div className="ef-field"><span id={id}>{field.label}</span><Chips options={field.options.map(([,name])=>name)} value={field.options.findIndex(([key])=>key===value)} labelledBy={id} onPick={index=>onChange(field.options[index][0])}/></div>;
  if(field.kind==='count'){
@@ -92,9 +92,9 @@ function TickBlock({block,name}:{block:Of<'tick'>;name:string}){
 }
 
 // ---------------------------------------------------------------- Làm theo giờ
-/** Đồng hồ nhiều chặng. Tính theo giờ thật của máy, nên tắt màn hình rồi mở lại vẫn đúng chặng. Đang chạy thì xin máy đừng tắt màn hình. */
-function TimerBlock({block}:{block:Of<'timer'>}){
- const {steps}=block,total=steps.reduce((sum,step)=>sum+step.seconds,0),[passed,setPassed]=useState(0),[on,setOn]=useState(false),from=useRef(0);
+/** Đồng hồ nhiều chặng. Tính theo giờ thật của máy, nên tắt màn hình rồi mở lại vẫn đúng chặng. Đang chạy thì xin máy đừng tắt màn hình. `start`: số giây đã chạy từ lần trước. */
+export function useLegs(steps:Of<'timer'>['steps'],start=0){
+ const total=steps.reduce((sum,step)=>sum+step.seconds,0),[passed,setPassed]=useState(start),[on,setOn]=useState(false),from=useRef(0);
  let at=0,before=0;while(at<steps.length-1&&passed>=before+steps[at].seconds)before+=steps[at++].seconds;
  const over=passed>=total,step=steps[at],left=over?0:Math.ceil(before+step.seconds-passed),shown=useRef(at);
  useEffect(()=>{if(!on)return;from.current=Date.now()-passed*1000;const tick=()=>{const now=Math.min(total,(Date.now()-from.current)/1000);setPassed(now);if(now>=total)setOn(false);},timer=setInterval(tick,250);
@@ -104,24 +104,33 @@ function TimerBlock({block}:{block:Of<'timer'>}){
  },[on]);
  useEffect(()=>{if(shown.current!==at&&on)try{navigator.vibrate?.(180);}catch{/* Máy không rung. */}shown.current=at;},[at,on]);
  const jump=(to:number)=>{const start=steps.slice(0,to).reduce((sum,item)=>sum+item.seconds,0);from.current=Date.now()-start*1000;setPassed(start);};
- return <div className="ef-box ef-timer" data-on={on||undefined}><div className="ef-ring" role="timer" aria-label={over?'Đã xong':`Chặng ${at+1}: ${step.name}, còn ${clock(left)}`}><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" pathLength="1"/><circle cx="100" cy="100" r="88" pathLength="1" style={{strokeDasharray:`${over?1:(passed-before)/step.seconds} 1`}}/></svg><div aria-hidden="true"><strong className="ef-big">{over?'Xong':clock(left)}</strong><small>{over?'cả '+steps.length+' chặng':`chặng ${at+1} trên ${steps.length}`}</small></div></div>
+ return {passed,on,setOn,at,over,step,left,jump,/** Phần đã xong của chặng này, từ 0 tới 1. */done:over?1:(passed-before)/step.seconds};
+}
+function TimerBlock({block}:{block:Of<'timer'>}){
+ const {steps}=block,{passed,on,setOn,at,over,step,left,jump,done}=useLegs(steps);
+ return <div className="ef-box ef-timer" data-on={on||undefined}><div className="ef-ring" role="timer" aria-label={over?'Đã xong':`Chặng ${at+1}: ${step.name}, còn ${clock(left)}`}><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" pathLength="1"/><circle cx="100" cy="100" r="88" pathLength="1" style={{strokeDasharray:`${done} 1`}}/></svg><div aria-hidden="true"><strong className="ef-big">{over?'Xong':clock(left)}</strong><small>{over?'cả '+steps.length+' chặng':`chặng ${at+1} trên ${steps.length}`}</small></div></div>
   <div className="ef-now" role="status"><h4>{over?tidy(block.done):step.name}</h4>{!over&&<p>{tidy(step.text)}</p>}</div>
   <div className="ef-actions">{over?<button type="button" className="ef-btn" onClick={()=>jump(0)}><RotateCcw size={18} aria-hidden="true"/>Làm lại từ đầu</button>:<><button type="button" className="ef-btn" onClick={()=>setOn(!on)}>{on?<Pause size={18} fill="currentColor" aria-hidden="true"/>:<Play size={18} fill="currentColor" aria-hidden="true"/>}{on?'Tạm dừng':passed?'Chạy tiếp':'Bắt đầu'}</button>{at<steps.length-1&&<button type="button" className="ef-btn ef-quiet" onClick={()=>jump(at+1)}><SkipForward size={18} aria-hidden="true"/>Chặng kế</button>}</>}</div>
   <ol className="ef-legs">{steps.map((item,index)=><li key={item.name} data-state={over||index<at?'done':index===at?'now':undefined}><span>{item.name}</span><small>{clock(item.seconds)}</small></li>)}</ol></div>;
 }
 
 // ---------------------------------------------------------------- Thở và đếm
-function BreathBlock({block}:{block:Of<'breath'>}){
- const ball=useRef<HTMLDivElement>(null),[on,setOn]=useState(false),[now,setNow]=useState({phase:'Hít vào',left:5,round:1}),[done,setDone]=useState(false),total=block.rounds*10;
+/** Nhịp thở đều 5 giây vào, 5 giây ra. Vòng tròn lớn nhỏ theo biến --size (0 tới 1) đặt trên `ball`. */
+export function useBreath(rounds:number){
+ const ball=useRef<HTMLDivElement>(null),[on,setOn]=useState(false),[now,setNow]=useState({phase:'Hít vào',left:5,round:1}),[done,setDone]=useState(false),total=rounds*10;
  useEffect(()=>{if(!on)return;const start=performance.now(),calm=still();let frame=0;
   const run=(time:number)=>{const passed=(time-start)/1000;if(passed>=total){setOn(false);setDone(true);ball.current?.style.setProperty('--size','0');return;}
    const beat=breathAt('even',passed);if(!calm)ball.current?.style.setProperty('--size',String(Math.round((beat.scale-1)/.3*1000)/1000));setNow(old=>old.phase===beat.phase&&old.left===beat.left&&old.round===beat.round?old:{phase:beat.phase,left:beat.left,round:beat.round});frame=requestAnimationFrame(run);};
   frame=requestAnimationFrame(run);return()=>cancelAnimationFrame(frame);
  },[on,total]);
  const stop=()=>{setOn(false);ball.current?.style.setProperty('--size','0');};
+ return {ball,on,now,done,toggle:()=>{if(on)stop();else{setDone(false);setNow({phase:'Hít vào',left:5,round:1});setOn(true);}}};
+}
+function BreathBlock({block}:{block:Of<'breath'>}){
+ const {ball,on,now,done,toggle}=useBreath(block.rounds);
  return <div className="ef-box ef-breath" data-on={on||undefined}><div className="ef-ball" ref={ball}><i/><i/><i/><div role="status"><strong>{on?now.phase:done?'Tốt lắm':'Sẵn sàng?'}</strong>{on&&<span aria-hidden="true">{now.left}</span>}</div></div>
   <p>{on?`Nhịp ${now.round} trên ${block.rounds}`:done?tidy(block.done):'Bấm rồi thở theo vòng tròn'}</p>
-  <button type="button" className="ef-btn" onClick={()=>{if(on)stop();else{setDone(false);setNow({phase:'Hít vào',left:5,round:1});setOn(true);}}}>{on?'Dừng lại':done?'Thêm một phút':'Bắt đầu thở'}</button></div>;
+  <button type="button" className="ef-btn" onClick={toggle}>{on?'Dừng lại':done?'Thêm một phút':'Bắt đầu thở'}</button></div>;
 }
 function CountBlock({block}:{block:Of<'count'>}){
  const total=block.steps.length,[at,setAt]=useState(0),[taps,setTaps]=useState(0),need=total-at,over=at>=total,step=block.steps[Math.min(at,total-1)];
