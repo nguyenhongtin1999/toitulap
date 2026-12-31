@@ -115,6 +115,7 @@ import "../app/profile-models.css";
 import "../app/home-highlights.css";
 import "../app/app-library.css";
 import "../app/guide-notebook.css";
+import "../app/guide-page.css";
 import "../app/library-books.css";
 import "../app/library-reader.css";
 import "../app/wellbeing-clarity.css";
