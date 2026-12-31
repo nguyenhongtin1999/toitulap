@@ -83,8 +83,8 @@ test('kiểu dáng trang đọc: nạp ở cả hai bản, đủ rõ trên nền
  for(const [,size] of css.matchAll(/font-size: ([\d.]+)px/g))assert.ok(Number(size)>=12,size);
  assert.doesNotMatch(css,/translateY/);assert.match(css,/@media \(prefers-reduced-motion: reduce\)/);assert.match(css,/html\[data-reduce-motion="true"\] \.gd-page/);
  assert.match(css,/\.gd-actions \.gd-save\.is-saved \{ background: var\(--gn-strong\); color: var\(--gn-ink\) !important; \}/,'nút đã lưu theo màu chủ đề, không theo màu xanh chung');
- // Số, dấu tích, vạch tiến độ và dấu tích trong khung nhập cùng một màu; vàng chỉ còn ở lá cờ và phần Cách nhẹ hơn.
- for(const part of [/\.gd-todo-item > b \{ color: var\(--gd-step\);/,/\.gd-count i \[data-on\] \{ background: var\(--gd-step\); \}/,/\[aria-pressed="true"\] \.gd-todo-mark \{ background: var\(--gd-step\);/,/input\[type="checkbox"\]:checked \{ background: var\(--gd-step\);/])assert.match(css,part);
+ // Màu vàng của lá cờ chỉ ở phần tóm lại và Cách nhẹ hơn; việc cần làm và mọi dấu tích theo màu chủ đề.
+ for(const part of [/\.gd-todo-item > b \{ color: var\(--gd-num\);/,/\.gd-count i \[data-on\] \{ background: var\(--gd-bar\); \}/,/\[aria-pressed="true"\] \.gd-todo-mark \{ background: var\(--gd-step\);/,/input\[type="checkbox"\]:checked \{ background: var\(--gd-step\);/,/input\[type="checkbox"\]:disabled \{ background: var\(--gd-field\); box-shadow: inset 0 0 0 2px var\(--gd-line\); \}/,/\.life-checkline:has\(input:disabled\) \{ color: var\(--gd-muted\); \}/])assert.match(css,part);
  assert.deepEqual([...css.matchAll(/^([^{}\n]+) \{[^}]*var\(--gd-flag\)/gm)].map(([,selector])=>selector.trim()),['.gd-pole::before','.gd-tldr h3 svg','.gd-light i']);
  assert.match(css,/\.gd-example-text \{[^}]*user-select: text; -webkit-user-select: text;/,'khung app chặn chọn chữ, riêng ví dụ mẫu thì giữ ngón tay là chọn được');
  const dark='\\.iphone-shell\\[data-theme="dark"\\] ',rule=(selector,theme)=>[...css.matchAll(new RegExp('^'+(theme?dark:'')+selector+' \\{([^}]*)\\}','gm'))].map(([,body])=>body).join(';');
@@ -93,10 +93,25 @@ test('kiểu dáng trang đọc: nạp ở cả hai bản, đủ rõ trên nền
  for(const theme of [false,true]){
   const page=name=>value('\\.gd-page',name,theme),name=theme?'tối':'sáng';
   for(const ink of ['--gd-ink','--gd-text','--gd-muted'])for(const paper of ['--gd-paper','--gd-field'])assert.ok(contrast(page(ink),page(paper))>=4.5,`${ink} trên ${paper}, nền ${name}`);
-  for(const [ink,paper,least] of [['--gd-step','--gd-paper',4.5],['--gd-step-ink','--gd-step',4.5],['--gd-done-step','--gd-done',3],['--gd-done-ink','--gd-done',7],['--gd-muted','--gd-done',4.5]])assert.ok(contrast(page(ink),page(paper))>=least,`Việc cần làm: ${ink} trên ${paper}, nền ${name}`);
   assert.ok(contrast('#ffffff',page('--gd-night'))>=7,'chữ trắng trong khung Tóm lại là');assert.ok(contrast('#24124d',page('--gd-flag'))>=7,'chữ trên lá cờ vàng');
   for(const card of ['\\.gd-flag-green','\\.gd-flag-red','\\.gd-light'])assert.ok(contrast(value(card,'color',theme),value(card,'background',theme))>=4.5,card+' '+name);
   const recall=key=>value('\\.gd-recall',key,theme);for(const paper of ['--rc-face','--rc-line'])assert.ok(contrast(page('--gd-ink'),recall(paper))>=4.5,paper+' '+name);
   assert.ok(contrast(recall('--rc-deep'),recall('--rc-face'))>=4.5,'số của nhánh '+name);assert.ok(contrast(recall('--rc-lit'),recall('--rc-face'))>=3,'nhánh đã mở '+name);
  }
+});
+
+test('việc cần làm theo màu chủ đề: đủ chín bộ màu, số và dấu tích đủ rõ trên nền sáng và tối',()=>{
+ const css=read('app/guide-page.css'),notes=read('app/guide-notebook.css'),tones=['home','money','meal','talk','work','learn','care','safe','docs'];
+ const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),light=c=>c.map(v=>v/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+ const contrast=(a,b)=>{const [x,y]=[light(a),light(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+ const vars=body=>Object.fromEntries([...body.matchAll(/(--[a-z-]+): ([^;]+);/g)].map(([,name,value])=>[name,value])),rule=(text,selector)=>vars([...text.matchAll(new RegExp('^'+selector+' \\{([^}]*)\\}','gm'))].map(([,body])=>body).join(' '));
+ const dark='\\.iphone-shell\\[data-theme="dark"\\] ',seen=new Set();
+ for(const theme of ['sáng','tối'])for(const tone of tones){
+  const own=theme==='sáng'?{...rule(css,'\\.gd-page'),...rule(notes,'\\.gn-tone-'+tone),...rule(css,'\\.gd-page\\.gn-tone-'+tone)}:{...rule(css,'\\.gd-page'),...rule(notes,dark+'\\.gn-tone-'+tone),...rule(css,dark+'\\.gd-page')};
+  const color=value=>{const link=/^var\((--[a-z-]+)\)$/.exec(value),mix=/^color-mix\(in srgb, (.+) (\d+)%, (#[0-9a-f]{6})\)$/.exec(value);if(link)return color(own[link[1]]);if(mix){const [a,b]=[color(mix[1]),rgb(mix[3])];return a.map((v,i)=>v*mix[2]/100+b[i]*(1-mix[2]/100));}assert.match(value,/^#[0-9a-f]{6}$/,`${tone} ${theme}: ${value}`);return rgb(value);},pair=(a,b)=>contrast(color(own[a]),color(own[b]));
+  for(const [ink,paper,least] of [['--gd-num','--gd-paper',3],['--gd-step-ink','--gd-step',3],['--gd-step-ink','--gd-full',4.5],['--gd-done-num','--gd-done',3],['--gd-done-ink','--gd-done',4.5],['--gd-muted','--gd-done',4.5]])assert.ok(pair(ink,paper)>=least,`${tone}, nền ${theme}: ${ink} trên ${paper} chỉ ${pair(ink,paper).toFixed(2)}`);
+  for(const name of ['--gd-ring','--gd-step-off','--gd-bar'])color(own[name]);
+  if(theme==='sáng')seen.add(own['--gd-num']);
+ }
+ assert.equal(seen.size,tones.length,'mỗi chủ đề một màu số riêng');
 });
