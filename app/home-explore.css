@@ -302,12 +302,12 @@ a.ex-post-name::before { content:""; position:absolute; inset:0 54px 0 0; }
 .ex-door-soon { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 13px 0 11px; border-radius:999px; background:#ffffffb8; color:var(--door-ink); font-size:14px; font-weight:750; }
 @media(max-width:340px){.ex-door.is-soon>img{top:auto;bottom:10px;width:104px;height:90px}.ex-door-play .ex-door-soon{padding:0 7px}.ex-door-play .ex-door-soon svg{display:none}}
 .ex-topic-chips { margin:0 0 26px; }
-.ex-topic-chips h3 { margin:0 1px 12px; font-size:18px; font-weight:740; letter-spacing:-.025em; }
+.ex-topic-chips>h3 { margin:0 1px 12px; font-size:18px; font-weight:740; letter-spacing:-.025em; }
 .ex-topic-chips>div { display:flex; flex-wrap:wrap; gap:8px; }
-.ex-topic-chips button { display:flex; align-items:center; gap:7px; min-height:44px; padding:0 14px 0 6px; border:1px solid #ffffffb0; border-radius:999px; background:#ffffffb3; color:var(--ex-ink); font-size:14px!important; font-weight:650; }
-.ex-topic-chips img { width:32px; height:32px; border-radius:50%; object-fit:contain; }
+.ex-topic-chips>div>button { display:flex; align-items:center; gap:7px; min-height:44px; padding:0 14px 0 6px; border:1px solid #ffffffb0; border-radius:999px; background:#ffffffb3; color:var(--ex-ink); font-size:14px!important; font-weight:650; }
+.ex-topic-chips>div>button>img { width:32px; height:32px; border-radius:50%; object-fit:contain; }
 .iphone-shell[data-theme="dark"] .ex-door-watch { box-shadow:inset 0 0 0 1px #ffffff1a; }
-.iphone-shell[data-theme="dark"] .ex-topic-chips button { background:#ffffff0c; border-color:#ffffff15; }
+.iphone-shell[data-theme="dark"] .ex-topic-chips>div>button { background:#ffffff0c; border-color:#ffffff15; }
 /* Tối: nền chìm xuống, ô vẫn sáng; nút chính đổi thành màu ô để nổi trên nền tối. */
 .iphone-shell[data-theme="dark"] :is(.home-explore,.ex-panel,.ex-dialog) { --ex-ink:#f1f3f8; --ex-muted:#b1b8c8; --ex-paper:#1c202c; --ex-soft:#2a2f3e; --ex-line:#ffffff1a; --ex-red:#ff9d8c; --ex-red-soft:#4a221d; }
 .iphone-shell[data-theme="dark"] :is(.home-explore,.ex-panel,[data-room="story"],.ex-post,.ex-door-story) { --door-bg:#6cc79c; --door-ink:#0b3322; --room-tint:#224637; --room-wash:#1f332b; }

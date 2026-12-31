@@ -1,9 +1,10 @@
 'use client';
 // Trang 2 của Màn hình chính · Chạm Đọc, Xem, Nghe, Chơi thì chính thẻ đó mở ra tại chỗ, dùng ngay trong thẻ: nhân vật đứng giữa, chữ canh giữa bên dưới.
+// Nút chủ đề và nút Đã lưu cũng vậy: thẻ mở ra có danh sách các món, chạm một món thì dùng ngay trong thẻ đó.
 // Một bài đi qua từng trang ngắn (lib/explore-widget.ts). Video và podcast phát trong khung thật của YouTube và Spotify. Kiểu dáng ở app/explore-widget.css, chuyển động ở lib/explore-flight.ts.
 // Trang Khám phá không dùng tệp này: ở đó Đọc, Xem, Nghe vẫn là các túi.
 import {createContext,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react';
-import {ArrowRight,ArrowUpRight,BookOpen,Check,ChevronLeft,ChevronRight,CirclePlay,Headphones,LockKeyhole,Pause,Phone,Play,Plus,RotateCcw,Shuffle,SkipForward,Smile,X} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,BookOpen,Bookmark,BriefcaseBusiness,CalendarCheck,Check,ChevronLeft,ChevronRight,CirclePlay,Cloudy,CookingPot,Gift,Headphones,HeartPulse,House,KeyRound,LockKeyhole,Pause,Phone,Play,Plus,RotateCcw,Shuffle,SkipForward,Smile,Users,Wallet,X,type LucideIcon} from 'lucide-react';
 import {HOME_DOOR_ART as DOOR_ART} from './explore-doors';
 import {CopyButton,Field,clock,part,useBreath,useLegs} from './explore-finds';
 import {useVideo} from './explore-media';
@@ -14,7 +15,9 @@ import {CALCS,runCalc,startValues,type Calc,type CalcAnswer,type CalcValues} fro
 import {COMBINES,type Combine} from '../lib/explore-combines';
 import {formOf,tidy as tidyText} from '../lib/explore-finds';
 import {readTicks,writeTicks} from '../lib/explore-ticks';
-import {STAGE_ROOM,FACT_ROOM,BAR_ROOM,FIELD_ROOM,LIST_ROOM,PAIR_ROOM,SOURCE_ROOM,TICK_ROOM,chipLines,toneRoom,editorialOf,headRoom,linesOf,stageFor,videoCues,widgetItems,widgetPages,type WidgetKind,type WidgetPage,type WidgetRoom} from '../lib/explore-widget';
+import {STAGE_ROOM,FACT_ROOM,BAR_ROOM,FIELD_ROOM,LIST_ROOM,PAIR_ROOM,ROW_ROOM,SOURCE_ROOM,TICK_ROOM,chipLines,countOf,toneRoom,editorialOf,headRoom,linesOf,shelfPages,stageFor,topicItems,topicRoom,videoCues,widgetItems,widgetPages,type HomeRoom,type WidgetKind,type WidgetPage,type WidgetRoom} from '../lib/explore-widget';
+import {BAG_ITEMS,type BagItem} from '../lib/explore-bags';
+import type {ExploreTopic} from '../lib/explore-topics';
 import type {Flight,Mark} from '../lib/explore-flight';
 import {PLAY_LABEL} from '../lib/launch-locks';
 import {dayKey} from '../lib/habits';
@@ -23,14 +26,15 @@ import {dayKey} from '../lib/habits';
 const tidy=(text:string)=>tidyText(text).replace(/\b(\d{3}) (\d{3}) (\d{4})\b/g,'$1\u00a0$2\u00a0$3');
 type Page<T extends WidgetPage['t']>=Extract<WidgetPage,{t:T}>;
 const NAMES={read:'Đọc',watch:'Xem',listen:'Nghe',play:'Chơi'} as const,OTHERS={read:'Bài khác',watch:'Video khác',listen:'Tập khác'} as const;
-const ICONS={read:BookOpen,watch:CirclePlay,listen:Headphones,play:Smile} as const;
+const ICONS={read:BookOpen,watch:CirclePlay,listen:Headphones,play:Smile} as const,KINDS={read:'Bài viết',watch:'Video',listen:'Podcast'} as const;
+const TOPIC_ICONS:Record<ExploreTopic['tone'],LucideIcon>={tet:Gift,meal:CookingPot,home:House,money:Wallet,share:Users,mood:Cloudy,rhythm:CalendarCheck,first:KeyRound,work:BriefcaseBusiness,health:HeartPulse};
 
 // ---------------------------------------------------------------- Chỗ đang xem
 /** Đang mở thẻ nào, món nào, trang nào, đã trả lời gì. Giữ trong phiên này để mở một ứng dụng rồi quay lại vẫn ở đúng chỗ; đổi tài khoản thì bỏ. Không ghi xuống máy, trừ các dấu đã đánh (lib/explore-ticks.ts). */
-type Spot={owner:string;open:WidgetRoom|null;item:Partial<Record<WidgetKind,string>>;page:number;kept:Map<string,unknown>};
-let spot:Spot={owner:'',open:null,item:{},page:0,kept:new Map()};
-export const widgetSpot=(owner:string):Spot=>spot.owner===owner?spot:(spot={owner,open:null,item:{},page:0,kept:new Map()});
-const keepSpot=(owner:string,kind:WidgetKind,id:string,page:number)=>{const at=widgetSpot(owner);at.item[kind]=id;if(kind==='read')at.page=page;};
+type Place={/** Món đang mở; ở thẻ có danh sách, không có nghĩa là đang ở danh sách. */id?:string;page:number;/** Trang đang xem của danh sách. */list:number};
+type Spot={owner:string;open:HomeRoom|null;at:Map<HomeRoom,Place>;kept:Map<string,unknown>};
+let spot:Spot={owner:'',open:null,at:new Map(),kept:new Map()};
+export const widgetSpot=(owner:string):Spot=>spot.owner===owner?spot:(spot={owner,open:null,at:new Map(),kept:new Map()});
 const Kept=createContext<Map<string,unknown>>(new Map());
 /** Giống useState, nhưng nhớ qua các trang của bài. */
 function useKept<T>(key:string,first:()=>T){
@@ -44,10 +48,10 @@ const Turn=createContext<TurnTo>({at:0,pages:[],go:()=>{}});
 function Scene({page,need,art=page.art,ball,behind,over,playing,children}:{page:WidgetPage;/** Phần chữ cần chừng này chỗ (điểm ảnh): càng ít chữ thì sân khấu càng lớn. */need:number;art?:string;ball?:RefObject<HTMLDivElement|null>;/** Vòng tiến độ quanh nhân vật. */behind?:ReactNode;/** Nút nằm giữa mép sân khấu và tờ giấy. */over?:ReactNode;playing?:boolean;children:ReactNode}){
  const {at,pages,go}=useContext(Turn),of=pages.length;
  return <div className="xw-scene" data-page={page.t} data-stage={stageFor(need)} data-dense={need>STAGE_ROOM.s+8||undefined}>
-  <div className="xw-steps"><span className="ex-sr-only" role="status">Trang {at+1} trên {of}</span>{pages.map((_,index)=><i key={index} data-on={index<=at||undefined}/>)}</div>
+  <div className="xw-steps"><span className="ex-sr-only" role="status">Trang {at+1} trên {of}</span>{of>1&&pages.map((_,index)=><i key={index} data-on={index<=at||undefined}/>)}</div>
   <div className="xw-stage">{at?<button type="button" className="xw-round" data-turn="back" aria-label="Trang trước" onClick={()=>go(at-1)}><ChevronLeft size={20} strokeWidth={2.6} aria-hidden="true"/></button>:<i/>}
    <div ref={ball} data-playing={playing||undefined}>{behind}<img key={art} className="xw-art" src={art} alt="" width={200} height={200}/></div>
-   {at?<button type="button" className="xw-round" data-turn="on" aria-label="Trang kế tiếp" disabled={at===of-1} onClick={()=>go(at+1)}><ChevronRight size={20} strokeWidth={2.6} aria-hidden="true"/></button>:<i/>}</div>
+   {at||page.t==='shelf'&&of>1?<button type="button" className="xw-round" data-turn="on" aria-label="Trang kế tiếp" disabled={at===of-1} onClick={()=>go(at+1)}><ChevronRight size={20} strokeWidth={2.6} aria-hidden="true"/></button>:<i/>}</div>
   <div className="xw-sheet" data-over={over?true:undefined}>{over}{children}</div></div>;
 }
 const size=(text:string)=>text.length>95?2:text.length>62?1:undefined;
@@ -205,6 +209,7 @@ function PageView({page,id,onTool}:{page:WidgetPage;id:string;onTool:(tool:strin
   case 'message':return <Message page={page}/>;
   case 'keep':return <Keep page={page} id={id} onTool={onTool}/>;
   case 'sources':return <Sources page={page}/>;
+  case 'shelf':return null;
  }
 }
 
@@ -243,38 +248,79 @@ function useArrival(card:RefObject<HTMLElement|null>,flying:boolean,flight:Fligh
  useLayoutEffect(()=>{if(!flying)return;card.current?.focus({preventScroll:true});return flight.after(()=>setLanded(true));},[]);
  return landed;
 }
-function Frame({kind,card,aside,calm,back,bar,onKind,onClose,children}:{kind:WidgetRoom;card:RefObject<HTMLElement|null>;aside?:string;calm?:boolean;back?:boolean;bar:ReactNode;onKind:(kind:WidgetRoom)=>void;onClose:()=>void;children:ReactNode}){
- const Icon=ICONS[kind];
- return <><section ref={card} className="xw" data-room={kind} tabIndex={-1} aria-label={'Tiện ích '+NAMES[kind]}>
-   <header className="xw-top"><h3><Icon size={17} strokeWidth={2.3} aria-hidden="true"/>{NAMES[kind]}</h3>{aside&&<span>{aside}</span>}</header>
+/** Tên, màu và biểu tượng của một thẻ. */
+type Face={room:HomeRoom;/** Tên bộ màu trong app/home-explore.css. */tone:string;name:string;Icon:LucideIcon};
+const doorFace=(kind:WidgetRoom):Face=>({room:kind,tone:kind,name:NAMES[kind],Icon:ICONS[kind]});
+type FrameProps={face:Face;card:RefObject<HTMLElement|null>;aside?:string;calm?:boolean;back?:boolean;bar:ReactNode;/** Đang xem một món trong thẻ có danh sách: tên thẻ là nút về danh sách. */onList?:()=>void;/** Báo lỗi ngắn ngay trong thẻ. */oops?:string;/** Bốn ô có ba thẻ nhỏ bên dưới. */onKind?:(kind:WidgetRoom)=>void;onClose:()=>void;children:ReactNode};
+function Frame({face:{room,tone,name,Icon},card,aside,calm,back,bar,onList,oops,onKind,onClose,children}:FrameProps){
+ return <><section ref={card} className="xw" data-room={tone} data-card={room} tabIndex={-1} aria-label={'Tiện ích '+name}>
+   <header className="xw-top"><h3>{onList?<button type="button" className="xw-list" aria-label={'Về danh sách '+name} onClick={onList}><ChevronLeft size={19} strokeWidth={2.7} aria-hidden="true"/>{name}</button>:<><Icon size={17} strokeWidth={2.3} aria-hidden="true"/>{name}</>}</h3>{aside&&<span>{aside}</span>}</header>
    <div className="xw-body" data-back={back||undefined} data-calm={calm||undefined}>{children}</div>
-   <footer className="xw-bar">{bar}<button type="button" className="xw-x" aria-label={'Đóng '+NAMES[kind]} onClick={onClose}><X size={20} strokeWidth={2.6} aria-hidden="true"/></button></footer>
+   {oops&&<p className="xw-oops" role="alert">{oops}</p>}
+   <footer className="xw-bar">{bar}<button type="button" className="xw-x" aria-label={'Đóng '+name} onClick={onClose}><X size={20} strokeWidth={2.6} aria-hidden="true"/></button></footer>
   </section>
-  <div className="xw-minis" role="group" aria-label="Các thẻ còn lại">{ROOMS.filter(each=>each!==kind).map(each=><button key={each} type="button" className={`ex-mini-door xw-mini ex-door-${each}`} data-cut={each==='listen'||each==='play'||undefined} aria-label={'Mở '+NAMES[each]} onClick={()=>onKind(each)}><strong>{NAMES[each]}</strong><img src={DOOR_ART[each]} alt="" width={44} height={44}/></button>)}</div></>;
+  {onKind&&<div className="xw-minis" role="group" aria-label="Các thẻ còn lại">{ROOMS.filter(each=>each!==room).map(each=><button key={each} type="button" className={`ex-mini-door xw-mini ex-door-${each}`} data-cut={each==='listen'||each==='play'||undefined} aria-label={'Mở '+NAMES[each]} onClick={()=>onKind(each)}><strong>{NAMES[each]}</strong><img src={DOOR_ART[each]} alt="" width={44} height={44}/></button>)}</div>}</>;
 }
 
+// ---------------------------------------------------------------- Danh sách trong thẻ của một chủ đề và thẻ Đã lưu
+/** Lưu một món: đã lưu chưa, và cách đổi. */
+export type WidgetSaves={has:(id:string)=>boolean;toggle:(id:string)=>void;/** Lần lưu vừa rồi chưa thành. */oops?:string};
+const Shelf=({page,count,saves,onOpen}:{page:Page<'shelf'>;/** “7 bài viết, 2 video”. */count:string;saves:WidgetSaves;onOpen:(item:BagItem)=>void})=><Scene page={page} need={30+page.rows.reduce((sum,item)=>sum+ROW_ROOM(item),0)}><small>{count}</small><ul className="xw-items">{page.rows.map(item=>{const Icon=ICONS[item.kind],kept=saves.has(item.id);return <li key={item.id}><button type="button" className="xw-item" onClick={()=>onOpen(item)}><img src={item.art} alt="" width={44} height={44}/><span><strong>{tidy(item.title)}</strong><small><Icon size={13} strokeWidth={2.5} aria-hidden="true"/>{item.kind==='read'?item.meta:`${KINDS[item.kind]}, ${item.minutes} phút`}</small></span></button><button type="button" className="xw-keep" aria-pressed={kept} aria-label={`${kept?'Bỏ lưu':'Lưu'} ${item.title}`} onClick={()=>saves.toggle(item.id)}><Bookmark size={19} strokeWidth={2.2} fill={kept?'currentColor':'none'} aria-hidden="true"/></button></li>;})}</ul></Scene>;
+
 // ---------------------------------------------------------------- Thẻ mở ra
-type WidgetProps={owner:string;today:string;/** Trang 2 đang hiện. Lật sang trang khác, khoá máy hay mở bảng khác thì video và podcast dừng. */active:boolean;/** Người dùng vừa chạm để mở, không phải quay lại từ một ứng dụng. */flying:boolean;/** Chuyển động chung của trang. */flight:Flight;onKind:(kind:WidgetRoom)=>void;onClose:()=>void;onAll:(kind:WidgetKind)=>void;onTool:(tool:string)=>void;/** Tắt nhạc của app. */onQuiet:()=>void};
-export const ExploreWidget=({kind,...rest}:WidgetProps&{kind:WidgetRoom})=>kind==='play'?<Closed {...rest}/>:<Items kind={kind} {...rest}/>;
+type CardProps={owner:string;/** Trang 2 đang hiện. Lật sang trang khác, khoá máy hay mở bảng khác thì video và podcast dừng. */active:boolean;/** Người dùng vừa chạm để mở, không phải quay lại từ một ứng dụng. */flying:boolean;/** Chuyển động chung của trang. */flight:Flight;onClose:()=>void;onTool:(tool:string)=>void;/** Tắt nhạc của app. */onQuiet:()=>void};
+type WidgetProps=CardProps&{today:string;onKind:(kind:WidgetRoom)=>void;onAll:(kind:WidgetKind)=>void};
+export const ExploreWidget=({kind,today,onKind,onAll,...rest}:WidgetProps&{kind:WidgetRoom})=>kind==='play'?<Closed onKind={onKind} {...rest}/>:<Items face={doorFace(kind)} items={widgetItems(kind,today)} onKind={onKind} more={{name:'Xem tất cả',go:()=>onAll(kind)}} other={OTHERS[kind]} {...rest}/>;
 /** Chơi chưa có gì bên trong: thẻ nói đúng điều đó, không hứa ngày mở và không nhắc trò nào (lib/launch-locks.ts). */
-function Closed({flying,flight,onKind,onClose}:WidgetProps){
+function Closed({flying,flight,onKind,onClose}:CardProps&{onKind:(kind:WidgetRoom)=>void}){
  const card=useRef<HTMLElement>(null);useArrival(card,flying,flight);
- return <Frame kind="play" card={card} calm={flying} onKind={onKind} onClose={onClose} bar={<span className="xw-pill"><LockKeyhole size={16} strokeWidth={2.4} aria-hidden="true"/>{PLAY_LABEL}</span>}>
+ return <Frame face={doorFace('play')} card={card} calm={flying} onKind={onKind} onClose={onClose} bar={<span className="xw-pill"><LockKeyhole size={16} strokeWidth={2.4} aria-hidden="true"/>{PLAY_LABEL}</span>}>
   <div className="xw-scene xw-closed"><div className="xw-stage"><i/><div><img className="xw-art" src={DOOR_ART.play} alt="" width={200} height={200}/></div><i/></div><div className="xw-sheet"><h4>Nghỉ tay một chút cho{'\u00a0'}nhẹ{'\u00a0'}đầu</h4><p className="xw-lead">Phần này {PLAY_LABEL.toLocaleLowerCase('vi-VN')}. Trong lúc này, ghé một ô{'\u00a0'}khác{'\u00a0'}nhé.</p></div></div>
  </Frame>;
 }
-function Items({kind,owner,today,active,flying,flight,onKind,onClose,onAll,onTool,onQuiet}:WidgetProps&{kind:WidgetKind}){
- const spot=widgetSpot(owner),items=widgetItems(kind,today),[id,setId]=useState(()=>items.find(item=>item.id===spot.item[kind])?.id||items[0].id),item=items.find(each=>each.id===id)||items[0];
- const [page,setPage]=useState(()=>kind==='read'&&spot.item.read===id?spot.page:0),[back,setBack]=useState(false),[calm,setCalm]=useState(flying),card=useRef<HTMLElement>(null),next=useRef<'on'|'back'|'sheet'|null>(null),was=useRef<Mark>(null);
- const pages=kind==='read'?pagesOf(item.id):NONE,at=Math.min(page,Math.max(0,pages.length-1)),live=useArrival(card,flying,flight)&&active;
- useEffect(()=>{keepSpot(owner,kind,item.id,at);},[owner,kind,item.id,at]);
- useLayoutEffect(()=>{if(flying&&kind!=='read')onQuiet();},[]);
+type More={name:string;go:()=>void};
+const MorePill=({more}:{more:More})=><button type="button" className="xw-pill" onClick={more.go}>{more.name}<ArrowUpRight size={16} strokeWidth={2.4} aria-hidden="true"/></button>;
+/** Thẻ của một chủ đề: danh sách các món trước, chạm món nào thì món đó mở ngay trong thẻ. */
+export function TopicWidget({topic,onMore,...rest}:CardProps&{topic:ExploreTopic;saves:WidgetSaves;/** Sang đúng chủ đề này trong Khám phá. */onMore:()=>void}){
+ const items=useMemo(()=>topicItems(topic.name),[topic.name]);
+ return <Items face={{room:topicRoom(topic.name),tone:topic.tone,name:topic.name,Icon:TOPIC_ICONS[topic.tone]}} items={items} shelf={{art:topic.art,note:topic.note,count:countOf(items)}} more={{name:'Mở trong Khám phá',go:onMore}} other="Món khác" {...rest}/>;
+}
+const SAVED:Face={room:'saved',tone:'saved',name:'Đã lưu',Icon:Bookmark},SAVED_ART='/assets/saved-ribbon.webp';
+/** Thẻ Đã lưu. Món vừa bỏ lưu vẫn nằm yên trong danh sách tới khi đóng thẻ, để lỡ tay thì chạm lại là lưu lại. */
+export function SavedWidget({ids,state,onLogin,onRetry,onMore,...rest}:CardProps&{/** Món đã lưu, mới nhất đứng đầu. */ids:readonly string[];saves:WidgetSaves;state:'guest'|'loading'|'failed'|'ready';onLogin:()=>void;onRetry:()=>void;/** Sang phần Đã lưu trong Khám phá, hoặc sang Khám phá khi chưa lưu gì. */onMore:(empty:boolean)=>void}){
+ const [seen,setSeen]=useState(ids),fresh=ids.filter(id=>!seen.includes(id));if(fresh.length)setSeen([...fresh,...seen]);
+ const items=useMemo(()=>seen.flatMap(id=>BAG_ITEMS.find(item=>item.id===id)??[]),[seen]),kept=items.filter(item=>ids.includes(item.id));
+ const {flying,flight,onClose}=rest,card=useRef<HTMLElement>(null),bare=state==='guest'||!items.length;
+ if(!bare)return <Items face={SAVED} items={items} shelf={{art:SAVED_ART,note:'Để xem lại',count:kept.length?countOf(kept):'Bạn vừa bỏ lưu hết'}} more={{name:'Mở trong Khám phá',go:()=>onMore(false)}} other="Món khác" {...rest}/>;
+ const [title,text,button]=state==='guest'?['Giữ lại điều bạn thích','Đăng nhập để lưu các nội dung vào tài khoản.',{name:'Đăng nhập',go:onLogin}] as const:state==='loading'?['Đang mở phần đã lưu','Chờ một chút nhé.',null] as const:state==='failed'?['Chưa tải được phần đã lưu','Kiểm tra mạng rồi thử lại nhé.',{name:'Thử lại',go:onRetry}] as const:['Chưa lưu nội dung nào','Chọn một chủ đề, chạm dấu lưu cạnh món bạn thích. Món đó sẽ nằm ở đây.',null] as const;
+ return <Bare card={card} flying={flying} flight={flight} onClose={onClose} title={title} text={text} button={button} more={{name:'Khám phá nội dung',go:()=>onMore(true)}}/>;
+}
+/** Thẻ Đã lưu lúc chưa có món nào để bày. */
+function Bare({card,flying,flight,onClose,title,text,button,more}:Pick<CardProps,'flying'|'flight'|'onClose'>&{card:RefObject<HTMLElement|null>;title:string;text:string;button:More|null;more:More}){
+ useArrival(card,flying,flight);
+ return <Frame face={SAVED} card={card} calm={flying} onClose={onClose} bar={<MorePill more={more}/>}>
+  <div className="xw-scene xw-closed"><div className="xw-stage"><i/><div><img className="xw-art" src={SAVED_ART} alt="" width={200} height={200}/></div><i/></div><div className="xw-sheet"><h4 role="status">{tidy(title)}</h4><p className="xw-lead">{tidy(text)}</p>{button&&<button type="button" className="ex-primary" onClick={button.go}>{button.name}<ArrowUpRight size={20} strokeWidth={2.4} aria-hidden="true"/></button>}</div></div>
+ </Frame>;
+}
+type ItemsProps=CardProps&{face:Face;items:readonly BagItem[];/** Có thì thẻ mở ra ở danh sách các món. */shelf?:{art:string;note:string;count:string};/** Có thì trong thẻ có nút lưu. */saves?:WidgetSaves;more:More;/** Tên nút đổi sang món kế tiếp. */other:string;onKind?:(kind:WidgetRoom)=>void};
+function Items({face,items,shelf,saves,more,other,owner,active,flying,flight,onKind,onClose,onTool,onQuiet}:ItemsProps){
+ const {room}=face,spot=widgetSpot(owner),[was]=useState(()=>spot.at.get(room)),known=(id?:string)=>items.find(item=>item.id===id),[id,setId]=useState(()=>known(was?.id)?.id||(shelf?undefined:items[0].id)),item=known(id)||(shelf?undefined:items[0]);
+ const [page,setPage]=useState(()=>was?.id===id?was?.page||0:0),[list,setList]=useState(was?.list||0),[back,setBack]=useState(false),[calm,setCalm]=useState(flying),card=useRef<HTMLElement>(null),next=useRef<'on'|'back'|'sheet'|null>(null),mark=useRef<Mark>(null);
+ const shelves=useMemo(()=>shelf?shelfPages(items,shelf.art):NONE,[items,shelf?.art]),pages=!item?shelves:item.kind==='read'?pagesOf(item.id):NONE,at=Math.max(0,Math.min(item?page:list,pages.length-1)),live=useArrival(card,flying,flight)&&active;
+ useEffect(()=>{widgetSpot(owner).at.set(room,{id:item?.id,page:item?at:0,list:item?list:at});},[owner,room,item?.id,at,list]);
+ useLayoutEffect(()=>{if(flying&&item&&item.kind!=='read')onQuiet();},[]);
  // Sang trang: thẻ cao thấp khác đi thì giãn, co theo cùng một nhịp. Nút vừa bấm bị vẽ lại, nên trả con trỏ về đúng nút đó, hoặc vào tờ giấy khi nút đã hết.
- useLayoutEffect(()=>{const want=next.current,mark=was.current,el=card.current;next.current=null;was.current=null;if(!el)return;if(mark)flight.stretch(el,mark);if(!want)return;const button=want==='sheet'?null:el.querySelector<HTMLButtonElement>(`[data-turn="${want}"]:not(:disabled)`);(button||el).focus({preventScroll:true});},[at,item.id]);
- const leave=()=>{was.current=card.current?flight.mark(card.current):null;setCalm(false);};
- const go=(to:number)=>{const goal=Math.max(0,Math.min(pages.length-1,to));if(goal===at)return;leave();next.current=(document.activeElement as HTMLElement|null)?.dataset?.turn as 'on'|'back'|undefined||'sheet';setBack(goal<at);setPage(goal);};
- const other=()=>{leave();setBack(false);setPage(0);setId(items[(items.indexOf(item)+1)%items.length].id);};
- return <Frame kind={kind} card={card} aside={at?item.title:item.topic} calm={calm} back={back} onKind={onKind} onClose={onClose} bar={<><button type="button" className="xw-pill" onClick={other}><Shuffle size={18} strokeWidth={2.4} aria-hidden="true"/>{OTHERS[kind]}</button><button type="button" className="xw-pill" onClick={()=>onAll(kind)}>Xem tất cả<ArrowUpRight size={16} strokeWidth={2.4} aria-hidden="true"/></button></>}>
-  {kind==='read'?<Kept.Provider value={spot.kept}><Turn.Provider value={{at,pages,go}}><PageView key={item.id+at} page={pages[at]} id={item.id} onTool={onTool}/></Turn.Provider></Kept.Provider>:kind==='watch'?/* Rời trang 2 thì khung phát được gỡ ra; quay lại là một khung mới, đứng yên chờ bấm. */<Watch key={item.id+active} id={item.id} live={live} onQuiet={onQuiet}/>:<Listen key={item.id+active} id={item.id} live={live} onQuiet={onQuiet}/>}
+ useLayoutEffect(()=>{const want=next.current,before=mark.current,el=card.current;next.current=null;mark.current=null;if(!el)return;if(before)flight.stretch(el,before);if(!want)return;const button=want==='sheet'?null:el.querySelector<HTMLButtonElement>(`[data-turn="${want}"]:not(:disabled)`);(button||el).focus({preventScroll:true});},[at,item?.id]);
+ const leave=()=>{mark.current=card.current?flight.mark(card.current):null;setCalm(false);};
+ const go=(to:number)=>{const goal=Math.max(0,Math.min(pages.length-1,to));if(goal===at)return;leave();next.current=(document.activeElement as HTMLElement|null)?.dataset?.turn as 'on'|'back'|undefined||'sheet';setBack(goal<at);(item?setPage:setList)(goal);};
+ const show=(to?:BagItem)=>{leave();setBack(!to);setPage(0);setId(to?.id);if(to&&to.kind!=='read'&&shelf)onQuiet();};
+ const open=(to:BagItem)=>{next.current='sheet';show(to);},toList=()=>{next.current='sheet';show();};
+ const another=()=>{const to=items[(items.indexOf(item!)+1)%items.length];if(shelf)setList(Math.max(0,shelves.findIndex(shelf=>shelf.t==='shelf'&&shelf.rows.includes(to))));show(to);};
+ const kept=!!item&&!!saves?.has(item.id),aside=!item?shelf!.note:shelf?at?item.title:KINDS[item.kind]:at?item.title:item.topic;
+ const bar=!item?<MorePill more={more}/>:<>{items.length>1&&<button type="button" className="xw-pill" onClick={another}><Shuffle size={18} strokeWidth={2.4} aria-hidden="true"/>{other}</button>}{saves?<button type="button" className="xw-pill xw-save" aria-pressed={kept} aria-label={`${kept?'Bỏ lưu':'Lưu'} ${item.title}`} onClick={()=>saves.toggle(item.id)}><Bookmark size={18} strokeWidth={2.4} fill={kept?'currentColor':'none'} aria-hidden="true"/>{kept?'Đã lưu':'Lưu'}</button>:<MorePill more={more}/>}</>;
+ const shown=pages[at];
+ return <Frame face={face} card={card} aside={aside} calm={calm} back={back} oops={saves?.oops} onList={shelf&&item?toList:undefined} onKind={onKind} onClose={onClose} bar={bar}>
+  {!item?<Turn.Provider value={{at,pages,go}}>{shown?.t==='shelf'&&<Shelf key={at} page={shown} count={shelf!.count} saves={saves!} onOpen={open}/>}</Turn.Provider>
+  :item.kind==='read'?<Kept.Provider value={spot.kept}><Turn.Provider value={{at,pages,go}}><PageView key={item.id+at} page={shown} id={item.id} onTool={onTool}/></Turn.Provider></Kept.Provider>:item.kind==='watch'?/* Rời trang 2 thì khung phát được gỡ ra; quay lại là một khung mới, đứng yên chờ bấm. */<Watch key={item.id+active} id={item.id} live={live} onQuiet={onQuiet}/>:<Listen key={item.id+active} id={item.id} live={live} onQuiet={onQuiet}/>}
  </Frame>;
 }

@@ -1,4 +1,4 @@
-// Trang 2 của Màn hình chính: ô Đọc, Xem, Nghe, Chơi mở ra tại chỗ (components/explore-widget.tsx, lib/explore-widget.ts, lib/explore-flight.ts).
+// Trang 2 của Màn hình chính: ô Đọc, Xem, Nghe, Chơi, nút chủ đề và nút Đã lưu mở ra tại chỗ (components/explore-widget.tsx, lib/explore-widget.ts, lib/explore-flight.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
@@ -14,11 +14,13 @@ import {WIDGET_ART} from '../content/explore-widget-art.ts';
 import {CALCS} from '../lib/explore-calcs.ts';
 import {COMBINES} from '../lib/explore-combines.ts';
 import {spring,stepSpring} from '../lib/explore-flight.ts';
-import {STAGE_ROOM,share,stageFor,videoCues,widgetItems,widgetPages} from '../lib/explore-widget.ts';
+import {STAGE_ROOM,countOf,share,shelfPages,stageFor,topicItems,topicOf,topicRoom,videoCues,widgetItems,widgetPages} from '../lib/explore-widget.ts';
+import {EXPLORE_TOPICS,exploreTopicContent} from '../lib/explore-topics.ts';
+import {TOPIC_ROOMS} from '../content/explore-finds.ts';
 
 const at=path=>new URL('../'+path,import.meta.url),read=path=>readFileSync(at(path),'utf8'),css=read('app/explore-widget.css').replace(/\/\*[\s\S]*?\*\//g,''),part=read('components/explore-widget.tsx');
 /** Mọi giá trị nằm trong một trang, kể cả các khối mà trang giữ nguyên. */
-const SHADE=/^(?:\.iphone-shell\[data-theme="dark"\] )?\.home-page \.ex-doors :is\(\.ex-door-watch,\.xw\[data-room="watch"\]\)$/;
+const SHADE=/^(?:\.iphone-shell\[data-theme="dark"\] )?\.home-page :is\(\.ex-doors,\.xw-fly\) :is\(\.ex-door-watch,\.xw\[data-room="watch"\]\)$/;
 const inside=value=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(inside):[];
 
 test('chia trang không làm rơi chữ nào: từng câu, từng số điện thoại, từng nguồn của 66 bài đều có trang',()=>{
@@ -71,6 +73,18 @@ test('các đoạn của video: có giờ thì xếp theo giờ từ 0:00, khôn
  }
 });
 
+test('thẻ chủ đề: đủ mọi bài, video, podcast của chủ đề, món nên thử trước đứng đầu, mỗi trang nhiều nhất bốn món',()=>{
+ for(const topic of EXPLORE_TOPICS){
+  const items=topicItems(topic.name),{editorial,videos,podcasts}=exploreTopicContent(topic.name),pages=shelfPages(items,topic.art);
+  assert.deepEqual(items.map(item=>item.id).sort(),[...editorial,...videos,...podcasts].map(item=>item.id).sort(),topic.name);assert.equal(items[0].id,TOPIC_ROOMS[topic.name].hero,topic.name);
+  assert.deepEqual(items.slice(1).map(item=>item.kind),items.slice(1).map(item=>item.kind).sort((a,b)=>['read','watch','listen'].indexOf(a)-['read','watch','listen'].indexOf(b)),topic.name+': bài viết, video rồi podcast');
+  assert.deepEqual(pages.flatMap(page=>page.rows),items);assert.ok(pages.every((page,index)=>page.rows.length<=4&&page.rows.length>0&&(!index||page.rows.length<=pages[index-1].rows.length)),topic.name);
+  assert.ok(countOf(items).startsWith(editorial.length+' bài viết'));assert.equal(topicOf(topicRoom(topic.name)),topic.name);
+ }
+ const some=topicItems('Bữa ăn');for(const [count,shape] of [[1,[1]],[4,[4]],[5,[3,2]],[7,[4,3]],[9,[3,3,3]],[10,[4,3,3]]])assert.deepEqual(shelfPages(some.slice(0,count),'').map(page=>page.rows.length),shape);
+ assert.equal(countOf([]),'');assert.equal(topicOf('saved'),null);assert.equal(topicOf(null),null);
+});
+
 test('chỉ trang 2 của Màn hình chính mở thẻ tại chỗ; trang Khám phá vẫn như cũ',()=>{
  const page=read('app/page.tsx'),home=/<HomeExplore key=\{`home-explore[\s\S]*?>\n/.exec(page)[0];
  assert.match(home,/onAll=\{/);assert.match(home,/onWidget=\{registerHomeWidget\}/);
@@ -81,7 +95,7 @@ test('chỉ trang 2 của Màn hình chính mở thẻ tại chỗ; trang Khám 
 
 test('kiểu dáng của thẻ không chạm tới trang lúc chưa mở, và khung phát theo đúng điều kiện của YouTube',()=>{
  const root=postcss.parse(css);
- root.walkRules(rule=>{if(rule.parent.type==='atrule'&&/keyframes/.test(rule.parent.name))return;for(const selector of rule.selectors){if(!SHADE.test(selector))assert.match(selector,/\.xw|\.ex-doors\[data-(?:opened|flying)\]/,'chỉ chạm tới thẻ: '+selector);}});
+ root.walkRules(rule=>{if(rule.parent.type==='atrule'&&/keyframes/.test(rule.parent.name))return;for(const selector of rule.selectors){if(!SHADE.test(selector))assert.match(selector,/\.xw|\.ex-doors\[data-opened\]|\.home-explore\[data-flying\]/,'chỉ chạm tới thẻ: '+selector);}});
  const rule=name=>{let found='';root.walkRules(each=>{if(each.selector===name&&each.parent.type==='root')found=String(each);});assert.ok(found,name);return found;};
  assert.ok(Number(/height:(\d+)px/.exec(rule('.xw-screen'))[1])>=200);assert.doesNotMatch(rule('.xw-screen'),/border-radius|overflow/);assert.ok(Number(/height:(\d+)px/.exec(rule('.xw-spotify'))[1])>=152);
  assert.doesNotMatch(part,/<script|iframe-api|iframe_api/);
@@ -94,7 +108,7 @@ test('ô Xem màu nâu chỉ ở trang 2, đủ tương phản cả nền sáng 
   const [r,g,b]=[1,3,5].map(i=>parseInt(bg.slice(i,i+2),16));assert.ok(r>g+30&&g>b+30,'nâu ấm: '+bg);
   assert.ok(contrast(ink,bg)>=4.5);assert.ok(contrast(blend(ink,bg,.95),bg)>=4.5,'chữ phụ trên nền nâu');
   const soft=value['--soft'];assert.ok(contrast(ink,blend(soft.slice(0,7),bg,parseInt(soft.slice(7),16)/255))>=4.5,'chữ trên nút dài');});
- assert.equal(shades,2,'một cho nền sáng, một cho nền tối');assert.match(css,/\.home-page \.ex-doors :is\(\.ex-door-watch \.ex-door-copy small,\.xw\[data-room="watch"\] :is\(\.xw-top>span,\.xw-cap small\)\) \{ opacity:\.95; \}/);
+ assert.equal(shades,2,'một cho nền sáng, một cho nền tối');assert.match(css,/\.home-page :is\(\.ex-doors,\.xw-fly\) :is\(\.ex-door-watch \.ex-door-copy small,\.xw\[data-room="watch"\] :is\(\.xw-top>span,\.xw-cap small\)\) \{ opacity:\.95; \}/);
  // Ảnh trong khung của ô Xem cũng vậy: tấm mới chỉ ở trang 2, khung thì như ô Đọc.
  const doors=read('components/explore-doors.tsx'),[,old]=/DOOR_ART=\{read:'[^']+',watch:'([^']+)'/.exec(doors),[,shot]=/HOME_DOOR_ART=\{\.\.\.DOOR_ART,watch:'([^']+)'\}/.exec(doors);
  assert.notEqual(shot,old);for(const art of [old,shot])assert.ok(existsSync(at('public'+art)),art);assert.match(doors,/art=home\?HOME_DOOR_ART:DOOR_ART/);assert.doesNotMatch(doors,/data-cut/);assert.match(read('components/home-explore.tsx'),/home=\{inPlace\}/);

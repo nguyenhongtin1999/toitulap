@@ -1,18 +1,22 @@
 // Trang 2 của Màn hình chính · Chạm Đọc, Xem, Nghe, Chơi thì thẻ mở ra tại chỗ, dùng ngay trong thẻ. Ở đây: chia một bài thành các trang vừa một thẻ, và món nào mở ra trước.
 // Nội dung vẫn là của Khám phá (content/explore-finds.ts, content/explore-media.ts), không chép ra chỗ khác. Phần vẽ ở components/explore-widget.tsx.
 import {EXPLORE_EDITORIAL,type ExploreEditorial} from '../content/explore-catalog.ts';
-import {FINDS} from '../content/explore-finds.ts';
+import {FINDS,TOPIC_ROOMS} from '../content/explore-finds.ts';
 import {MEDIA} from '../content/explore-media.ts';
 import {WIDGET_ART} from '../content/explore-widget-art.ts';
 import {CALCS,runCalc,startValues,type Calc,type CalcField,type CalcId} from './explore-calcs.ts';
 import {COMBINES,type Combine,type CombineId} from './explore-combines.ts';
-import {bagDay,bagsOf,bagsOn,type BagItem} from './explore-bags.ts';
+import {bagDay,bagsAbout,bagsOf,bagsOn,type BagItem} from './explore-bags.ts';
 import {secondsOf} from './explore-media.ts';
 import type {FindBlock,FindChoice,FlipCard} from './explore-finds.ts';
 
 export type WidgetKind='read'|'watch'|'listen';
 /** Bốn ô mở ra tại chỗ. Chơi chưa có món nào bên trong nên không có trong WidgetKind. */
 export type WidgetRoom=WidgetKind|'play';
+/** Mọi thẻ mở ra tại chỗ ở trang 2: bốn ô trên, nút Đã lưu ở góc, và mỗi chủ đề một thẻ. */
+export type HomeRoom=WidgetRoom|'saved'|`topic:${string}`;
+export const topicRoom=(name:string)=>`topic:${name}` as const;
+export const topicOf=(room:string|null|undefined)=>room?.startsWith('topic:')?room.slice(6):null;
 type Of<T extends FindBlock['type']>=Extract<FindBlock,{type:T}>;
 type Row<T extends 'pairs'|'facts'|'bars'|'danger'|'asks'>=Of<T>['rows'][number];
 /** Một trang trong thẻ. `key` là tên khối trong bài, cũng là tên dùng để nhớ dấu đã đánh (chung với bảng của bài ở Khám phá). */
@@ -41,6 +45,7 @@ export type WidgetPage={key:string;/** Nhân vật đứng giữa sân khấu. *
  |{t:'count';block:Of<'count'>;arts:readonly string[]}
  |{t:'message';title?:string;tones:readonly string[];/** Tên tình huống, khi có từ hai tình huống. */name?:string;texts:readonly string[]}
  |{t:'keep';items:readonly string[]}
+ |{/** Danh sách các món trong thẻ của một chủ đề hay thẻ Đã lưu. */t:'shelf';rows:readonly BagItem[]}
  |{t:'sources';rows:readonly (readonly [string,string])[];last:boolean});
 
 /** Bề ngang của chữ trong tờ giấy trên iPhone 390 điểm, và phần cao còn lại cho chữ khi sân khấu lớn, vừa, nhỏ. Dùng để đoán trước, không phải để vẽ. */
@@ -120,6 +125,21 @@ export const editorialOf=(id:string)=>EXPLORE_EDITORIAL.find(item=>item.id===id)
 export function widgetItems(kind:WidgetKind,today:string,day=bagDay()):BagItem[]{
  const items=bagsOf(kind,bagsOn(today)),start=((day%items.length)+items.length)%items.length;
  return [...items.slice(start),...items.slice(0,start)];
+}
+
+/** Các món của một chủ đề: món nên thử trước đứng đầu như trong túi ở Khám phá, rồi tới bài viết, video, podcast. */
+export function topicItems(name:string):BagItem[]{
+ const hero=TOPIC_ROOMS[name]?.hero,order:Record<WidgetKind,number>={read:1,watch:2,listen:3},rank=(item:BagItem)=>item.id===hero?0:order[item.kind];
+ return [...bagsAbout(name)].sort((a,b)=>rank(a)-rank(b));
+}
+/** “7 bài viết, 2 video, 1 podcast”. */
+export const countOf=(items:readonly BagItem[])=>([['read','bài viết'],['watch','video'],['listen','podcast']] as const).flatMap(([kind,name])=>{const count=items.filter(item=>item.kind===kind).length;return count?[`${count} ${name}`]:[];}).join(', ');
+/** Một dòng trong danh sách: hình bên trái, tên và loại món ở giữa, nút lưu bên phải. */
+export const ROW_ROOM=(item:BagItem)=>Math.max(56,linesOf(item.title,15,198)*19+30);
+/** Danh sách chia thành ít trang nhất, mỗi trang nhiều nhất bốn món; chia không đều thì trang đầu nhiều hơn. */
+export function shelfPages(items:readonly BagItem[],art:string):WidgetPage[]{
+ const pages=Math.ceil(items.length/4),each=Math.floor(items.length/pages),extra=items.length%pages;
+ return Array.from({length:pages},(_,n)=>{const from=n*each+Math.min(n,extra);return {t:'shelf',key:'ke',art,rows:items.slice(from,from+each+(n<extra?1:0))};});
 }
 
 export type WidgetCue={/** Giờ bắt đầu, hoặc “Ý 1” khi video không chia đoạn. */tag:string;name:string;at?:number};

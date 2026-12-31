@@ -37,7 +37,7 @@ test('túi Tết chỉ bày trong mùa, đứng đầu hàng; ngoài mùa thì c
 test('Bảng tin mở bằng bốn cánh cửa Đọc, Xem, Nghe, Chơi và ô Kể và đọc', () => {
   const page=read('components/home-explore.tsx'),doors=read('components/explore-doors.tsx'),css=read('app/home-explore.css');
   assert.match(page,/<ExploreDoors reads=\{EXPLORE_EDITORIAL\.length\} videos=\{EXPLORE_VIDEOS\.length\} podcasts=\{EXPLORE_PODCASTS\.length\}/);
-  assert.match(page,/<ExploreTopicChips onPick=\{pickTopic\}\/>/);
+  assert.match(page,/<ExploreTopicChips onPick=\{openTopic\} opened=\{topicCard\|\|undefined\}/);
   for(const [door,filter] of [['Đọc','read'],['Xem','videos'],['Nghe','podcasts'],['Chơi','play'],['Kể và đọc','community']])
     assert.match(doors,new RegExp(`onPick\\('${filter}'\\)[^]*?<strong>${door}</strong>`),door);
   for(const image of ['/house-assets/desk.webp','/meal-assets/coffee.webp','/assets/mood-cloud.webp','/assets/play-kite.webp','/assets/mood-friends.webp'])
@@ -47,5 +47,5 @@ test('Bảng tin mở bằng bốn cánh cửa Đọc, Xem, Nghe, Chơi và ô K
   assert.doesNotMatch(css,/\.ex-filters|\.ex-invitation|\.ex-quiz|\.ex-topic-grid/);
   const block=css.slice(css.indexOf('/* Bảng tin: four doors'));
   for(const [,size] of block.matchAll(/font-size:(\d+)px/g))assert.ok(Number(size)>=12,'chữ từ 12px: '+size);
-  assert.match(block,/\.ex-topic-chips button \{[^}]*min-height:44px/);
+  assert.match(block,/\.ex-topic-chips>div>button \{[^}]*min-height:44px/);
 });

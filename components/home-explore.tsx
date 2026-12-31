@@ -12,7 +12,7 @@ import {EXPLORE_EDITORIAL,EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/expl
 import {ExploreEditorialCard,ExploreVideoCard,ExplorePodcastCard} from './explore-content-card';
 import {ExploreEditorialRow} from './explore-topics';
 import {ExploreDoors,ExploreTopicChips,type ExploreDoor} from './explore-doors';
-import {ExploreWidget,widgetSpot} from './explore-widget';
+import {ExploreWidget,SavedWidget,TopicWidget,widgetSpot,type WidgetSaves} from './explore-widget';
 import {makeFlight,reach} from '../lib/explore-flight';
 import {BagHome,BagRoom,BagShelf,BagTopics,loadBag,type BagOnShelf} from './explore-bags';
 import {BagReads,BagTopic,FindCard,type StepGuide} from './explore-topic';
@@ -20,9 +20,9 @@ import {BagMedia,MediaCard} from './explore-media';
 import {ShelfBoard,ShelfHead,ShelfStrip} from './explore-shelf';
 import {BAG_ITEMS,BAG_LOOKS,bagDay,bagPick,bagsOf,bagsOn,nextBagLook,type BagItem,type BagLook} from '../lib/explore-bags';
 import {isWide} from '../lib/explore-media';
-import type {WidgetRoom} from '../lib/explore-widget';
+import {topicOf,topicRoom,type HomeRoom,type WidgetRoom} from '../lib/explore-widget';
 import {useExploreDesign} from '../lib/explore-design-live';
-import {exploreTopicContent,findExploreTopic,hasPosts} from '../lib/explore-topics';
+import {exploreTopicContent,findExploreTopic,hasPosts,topicChips} from '../lib/explore-topics';
 import {TET,tetCount,tetSeason,tetTag} from '../lib/explore-season';
 import {tagText,type TagParts} from '../lib/explore-tag';
 import {dayKey} from '../lib/habits';
@@ -39,7 +39,7 @@ import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL,lockedText} from '../lib/launch-l
 
 type FeedFilter='all'|'read'|'community'|'friends'|'videos'|'play'|'podcasts'|'saved'|'shelf';
 type Post={id:string;author_id:string;author_name:string;author_avatar_version?:number;audience:string;topic:string;body:string;created_at:number;likes:number;comments:number;liked:number;saved:number;group_name?:string;photos_json?:string;kind?:string;mood?:string;occurred_on?:string;pinned?:number};
-export type ExploreLaunch={nonce:number;filter?:'all'|'read'|'videos'|'podcasts'|'community'|'friends'|'saved';connect?:boolean;compose?:boolean;postId?:string;entryId?:string;/** Một bài trong Thư viện. */articleId?:string;/** Mở ô tìm với chữ này. */search?:string;groups?:boolean;groupId?:string};
+export type ExploreLaunch={nonce:number;filter?:'all'|'read'|'videos'|'podcasts'|'community'|'friends'|'saved';/** Mở đúng một chủ đề. */topic?:string;connect?:boolean;compose?:boolean;postId?:string;entryId?:string;/** Một bài trong Thư viện. */articleId?:string;/** Mở ô tìm với chữ này. */search?:string;groups?:boolean;groupId?:string};
 type Profile={account_id:string;display_name:string;friend_code:string;avatar_id?:string|null;avatar_updated_at?:number;updated_at?:number};
 type Comment={id:string;author_id:string;author_name:string;author_avatar_version?:number;body:string;created_at:number};
 /** Mỗi ô ở Bảng tin mở ra một trang cùng tên, cùng màu, cùng nhân vật với ô đó. */
@@ -61,12 +61,12 @@ const openFilter=(value:FeedFilter):FeedFilter=>!COMMUNITY_OPEN&&(value==='commu
 const scopeOf=(value:FeedFilter)=>{const open=openFilter(value);return open==='community'||open==='friends'||open==='saved'?open:'all';};
 
 /** Bốn ô mở ra tại chỗ ở trang 2 của Màn hình chính, và phần cùng tên trong Khám phá. */
-const WIDGETS={read:'read',videos:'watch',podcasts:'listen',play:'play'} as const,WIDGET_FILTERS={read:'read',watch:'videos',listen:'podcasts'} as const;
+const WIDGETS={read:'read',videos:'watch',podcasts:'listen',play:'play'} as const,WIDGET_FILTERS={read:'read',watch:'videos',listen:'podcasts'} as const,WIDGET_DOORS:Record<string,true>={read:true,watch:true,listen:true,play:true};
 /** Chỗ đang xem trên Bảng tin ở trang 2 của Màn hình chính, giữ trong phiên này. */
 const homeSpot={top:0};
 /** Trang Khám phá, dùng ở hai chỗ: ứng dụng Khám phá (kèm Cẩm nang, Thư viện) và trang 2 của Màn hình chính (chỉ phần này, luôn là bản “Năm cánh cửa”). Có hai bản thiết kế dùng chung mọi phần xử lý ở đây (lib/explore-design.ts): “Túi mù” và “Năm cánh cửa”. */
 export type RoomBack={/** Về chỗ đã mở túi này. */back:()=>void;/** Tên nút, đọc bằng giọng nói. */label:string};
-export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,onAll,onWidget,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;/** Có thì ô Đọc, Xem, Nghe, Chơi mở ra tại chỗ như một tiện ích thay vì sang trang riêng; nút “Xem tất cả” gọi hàm này. Chỉ trang 2 của Màn hình chính truyền. */onAll?:(filter:'read'|'videos'|'podcasts')=>void;/** Thẻ đang mở thì gửi cách đóng, để nút quay lại và phím Esc đóng thẻ trước; đóng rồi thì gửi null. */onWidget?:(close:(()=>void)|null)=>void;/** Phần đặt thêm ở cuối Bảng tin: trang 2 của Màn hình chính để Công cụ đời sống ở đây. */children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
+export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuide,pick,onShow,onRoom,onAll,onWidget,children,embedded=false,launch}:{active:boolean;/** Ô tìm đang nằm trên trang này: màu của túi đang mở nhường cho màu của ô tìm. */covered?:boolean;ready:boolean;onOpen:(id:string)=>void;/** Mở một bài trong Thư viện. Trang xem thử không có Thư viện nên không truyền. */onArticle?:(id:string)=>void;/** Các bài Cẩm nang đang phát hành, và cách mở một bài. */guides?:readonly StepGuide[];onGuide?:(id:string)=>void;/** Món vừa chọn ở ô tìm: bảng của món đó mở ngay trên trang tìm. */pick?:{id:string;nonce:number}|null;/** Đưa Bảng tin lên trước khi đang ở ô tìm. */onShow?:()=>void;/** Đang ở trong một túi thì gửi cách quay lại để thanh tiêu đề đặt nút; ra khỏi túi thì gửi null. */onRoom?:(room:RoomBack|null)=>void;/** Có thì ô Đọc, Xem, Nghe, Chơi, các nút chủ đề và nút Đã lưu mở ra tại chỗ như một tiện ích thay vì sang trang riêng; nút “Xem tất cả”, “Mở trong Khám phá” gọi hàm này. Chỉ trang 2 của Màn hình chính truyền. */onAll?:(filter:'all'|'read'|'videos'|'podcasts'|'saved',topic?:string)=>void;/** Thẻ đang mở thì gửi cách đóng, để nút quay lại và phím Esc đóng thẻ trước; đóng rồi thì gửi null. */onWidget?:(close:(()=>void)|null)=>void;/** Phần đặt thêm ở cuối Bảng tin: trang 2 của Màn hình chính để Công cụ đời sống ở đây. */children?:ReactNode;embedded?:boolean;launch?:ExploreLaunch|null}) {
  const account=useAccount(),music=useMusic(),drafts=useExploreDrafts(),userId=account.session.account?.id||'';
  const [photoPost,setPhotoPost]=useState<Post|null>(null);
  // Chỉ bản “Túi mù” mở được túi Góc cộng đồng khi còn khoá (bên trong trống như túi Chơi); bản “Năm cánh cửa” thì về đầu Bảng tin.
@@ -111,13 +111,15 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  async function readFriends(){setFriendsLoading(true);try{const data=await api('/friends');setFriends(data.friends);}catch(e){setError((e as Error).message);}finally{setFriendsLoading(false);}}
  async function loadMore(){if(!next||loading)return;setLoading(true);const number=requestNo.current;try{const data=await api(`/feed?scope=${scope}&before=${encodeURIComponent(next)}`);if(number!==requestNo.current)return;setPosts(current=>[...current,...data.posts.filter((p:Post)=>!current.some(c=>c.id===p.id))]);setNext(data.next);}catch(e){if(number===requestNo.current)setError((e as Error).message);}finally{if(number===requestNo.current)setLoading(false);}}
  const toggleSave=(id:string)=>{if(!account.isMember){login();return;}void action(async()=>{const save=!saved.includes(id);await mutate('/saves',{id,saved:save},'PUT');setSaved(current=>save?[...current,id]:current.filter(s=>s!==id));setMessage(save?'Đã lưu vào bộ sưu tập của bạn.':'Đã bỏ lưu.');if(filter==='saved')setRevision(n=>n+1);});};
+ // Lưu ngay trong thẻ ở trang 2: dấu lưu đổi liền khi chạm; máy chủ báo chưa được thì trả lại như cũ và nói ngay trong thẻ.
+ const [saveFailed,setSaveFailed]=useState(false),keep=(id:string)=>{if(!account.isMember){login();return;}void action(async()=>{const save=!saved.includes(id),put=(on:boolean)=>setSaved(current=>on?[id,...current.filter(s=>s!==id)]:current.filter(s=>s!==id));setSaveFailed(false);put(save);try{await mutate('/saves',{id,saved:save},'PUT');}catch(e){put(!save);setSaveFailed(true);throw e;}});};
  const react=(post:Post)=>{if(!account.isMember){login();return;}void action(async()=>{const liked=!post.liked;await mutate(`/posts/${post.id}/reaction`,{liked},'PUT');setPosts(current=>current.map(p=>p.id===post.id?{...p,liked:liked?1:0,likes:p.likes+(liked?1:-1)}:p));});};
  const openComments=async(post:Post)=>{const number=++commentNo.current;currentCommentId.current=post.id;setCommentPost(post);setComments([]);setCommentsError('');setCommentsLoading(true);try{const data=await api(`/posts/${post.id}/comments`);if(number===commentNo.current&&currentCommentId.current===post.id)setComments(data.comments);}catch(e){if(number===commentNo.current&&currentCommentId.current===post.id)setCommentsError((e as Error).message);}finally{if(number===commentNo.current&&currentCommentId.current===post.id)setCommentsLoading(false);}};
  useEffect(()=>{
   if(!active||!ready||!launch||consumedLaunch.current===launch.nonce)return;
   consumedLaunch.current=launch.nonce;homeTop.current=0;
   const controller=new AbortController();
-  setFilter(openFilter(launch.filter||'all'));setFocusTopic(null);
+  setFilter(openFilter(launch.filter||'all'));setFocusTopic(findExploreTopic(launch.topic)?.name||null);fromReads.current=false;
   if(COMMUNITY_OPEN&&launch.connect)setConnectRequested(true);
   if(COMMUNITY_OPEN&&launch.compose)setComposeRequested(true);
   if(COMMUNITY_OPEN&&launch.groups)setGroupsOpen(true);
@@ -132,6 +134,8 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  const publishComment=()=>void terms.withTerms(()=>void action(async()=>{if(!commentPost)return;const post=commentPost,body=comment;await mutate(`/posts/${post.id}/comments`,{body});drafts.clearCommentIf(post.id,body);setPosts(current=>current.map(p=>p.id===post.id?{...p,comments:p.comments+1}:p));if(currentCommentId.current!==post.id)return;setMessage('Đã đăng bình luận.');const number=++commentNo.current;try{const data=await api(`/posts/${post.id}/comments`);if(number===commentNo.current&&currentCommentId.current===post.id)setComments(data.comments);}catch(e){if(number===commentNo.current&&currentCommentId.current===post.id)setCommentsError('Bình luận đã được đăng; danh sách chưa tải lại được. Hãy mở lại cuộc trò chuyện.');}}));
  const showMedia=(id:string)=>{if(music.playing)music.togglePlay();setEntry(id);};
  useEffect(()=>{if(!pick||!active||picks.current===pick.nonce)return;picks.current=pick.nonce;if(pick.id.startsWith('editorial:'))setEntry(pick.id);else showMedia(pick.id);},[pick,active]);
+ const inPlace=!bags&&!!onAll,openSaved=()=>{if(inPlace)showWidget(widget==='saved'?null:'saved');else choose('saved');};
+ const [widget,setWidget]=useState<HomeRoom|null>(()=>{const open=inPlace?widgetSpot(userId).open:null,name=topicOf(open);return name&&!topicChips(day).some(topic=>topic.name===name)?null:open;}),[flight]=useState(makeFlight),touched=useRef(false),beforeWidget=useRef(0);
  const saveButton=(id:string,label:string)=><button className="ex-icon" disabled={busy} aria-label={`${saved.includes(id)?'Bỏ lưu':'Lưu'} ${label}`} aria-pressed={saved.includes(id)} onClick={()=>toggleSave(id)}><Bookmark size={18} fill={saved.includes(id)?'currentColor':'none'}/></button>;
  const video=EXPLORE_VIDEOS.find(v=>v.id===entry),podcast=EXPLORE_PODCASTS.find(v=>v.id===entry),editorial=EXPLORE_EDITORIAL.find(v=>v.id===entry);
  const topicInfo=filter==='all'?findExploreTopic(focusTopic):null,topicItems=topicInfo?exploreTopicContent(topicInfo.name):null;
@@ -142,7 +146,7 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  const faces=[...new Map(posts.map(p=>[p.author_id,p])).values()].slice(0,3).map(p=><UserAvatar key={p.author_id} accountId={p.author_id} name={p.author_name} version={p.author_avatar_version}/>);
  const feedTitle=topicInfo?`Chuyện về ${topicInfo.name}`:filter==='friends'?'Bài mới từ bạn bè':filter==='saved'?'Bài viết đã lưu':'Bài mới nhất';
  const notice=<>{error&&<div className="ex-notice ex-error" role="alert"><p>{error}</p><button disabled={busy} onClick={()=>setRevision(n=>n+1)}>Thử lại</button></div>}{message&&<p className="ex-notice" role="status">{message}</p>}</>;
- const actions=<div className="ex-heading-actions">{COMMUNITY_OPEN&&<><button className="ex-icon" onClick={()=>begin('friends')} aria-label="Kết nối bạn bè"><Users size={20}/></button><button className="ex-icon" onClick={()=>setGroupsOpen(true)} aria-label="Nhóm của bạn"><Layers3 size={20}/></button></>}{filter!=='saved'&&<button className="ex-icon" onClick={()=>choose('saved')} aria-label="Bộ sưu tập đã lưu"><Bookmark size={20}/></button>}</div>;
+ const actions=<div className="ex-heading-actions">{COMMUNITY_OPEN&&<><button className="ex-icon" onClick={()=>begin('friends')} aria-label="Kết nối bạn bè"><Users size={20}/></button><button className="ex-icon" onClick={()=>setGroupsOpen(true)} aria-label="Nhóm của bạn"><Layers3 size={20}/></button></>}{filter!=='saved'&&<button className="ex-icon" data-saves onClick={openSaved} aria-label="Bộ sưu tập đã lưu" aria-expanded={inPlace&&widget==='saved'||undefined}><Bookmark size={20} fill={inPlace&&widget==='saved'?'currentColor':'none'}/></button>}</div>;
  const room=topicInfo?{tone:topicInfo.tone,title:topicInfo.name,note:topicInfo.note,art:topicInfo.art}:filter==='all'?null:ROOMS[filter],mixed=!!topicInfo||filter==='saved';
  const composing=COMMUNITY_OPEN&&(social||filter==='community'||filter==='friends'),myName=profile?.display_name||account.session.account?.name||'',composeTitle=draft?'Tiếp tục bài viết của bạn':topicInfo?`Kể chuyện về ${topicInfo.name}`:'Hôm nay bạn muốn kể gì?';
  const saveState=(id:string)=>({saved:saved.includes(id),busy,onSave:()=>toggleSave(id)}),closeEntry=()=>setEntry(null);
@@ -154,21 +158,27 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  // Nhớ chỗ của ô (hay chiếc túi) vừa bấm: đầu trang mở ra từ đúng chỗ đó, dùng một lần rồi quên.
  const noteDoor=(event:MouseEvent)=>{const door=(event.target as HTMLElement).closest('.ex-door,.ex-mini-door,.ex-topic-chips button,button.eb-item,button.eb-season,.eb-topics button,.ef-lane>header button');if(door)doorRect.current=((bags&&door.querySelector('img'))||door).getBoundingClientRect();};
  const takeDoor=useCallback(()=>{const rect=doorRect.current;doorRect.current=null;return rect;},[]);
- // Trang 2 của Màn hình chính: Đọc, Xem, Nghe, Chơi mở ra ngay trong thẻ. Mở, đổi và thu đều là một chuyển động: chụp trang lúc trước, bày lại, đặt chỗ cuộn, rồi mọi thứ trượt từ chỗ cũ sang chỗ mới.
- const inPlace=!bags&&!!onAll,[widget,setWidget]=useState<WidgetRoom|null>(()=>inPlace?widgetSpot(userId).open:null),[flight]=useState(makeFlight),touched=useRef(false),beforeWidget=useRef(0);
- const showWidget=(kind:WidgetRoom|null)=>{
-  const root=rootRef.current,page=root?.closest<HTMLElement>('.home-page'),doors=root?.querySelector<HTMLElement>('.ex-doors'),was=widget;widgetSpot(userId).open=kind;doorRect.current=null;
+ // Trang 2 của Màn hình chính: Đọc, Xem, Nghe, Chơi, nút chủ đề và nút Đã lưu mở ra ngay trong thẻ. Mở, đổi và thu đều là một chuyển động: chụp trang lúc trước, bày lại, đặt chỗ cuộn, rồi mọi thứ trượt từ chỗ cũ sang chỗ mới.
+ const originOf=(kind:HomeRoom)=>{const root=rootRef.current,name=topicOf(kind);return kind==='saved'?root?.querySelector<HTMLElement>('[data-saves]'):name?[...root?.querySelectorAll<HTMLElement>('.ex-topic-chips>div>button')||[]].find(chip=>chip.dataset.topic===name):root?.querySelector<HTMLElement>(`.ex-doors>.ex-door-${kind}`);};
+ const showWidget=(kind:HomeRoom|null)=>{
+  const root=rootRef.current,page=root?.closest<HTMLElement>('.home-page'),was=widget;widgetSpot(userId).open=kind;doorRect.current=null;
   if(kind&&!was)beforeWidget.current=page?.scrollTop||0;
-  const land=flight.lift(doors);touched.current=!!kind;flushSync(()=>{setMessage('');setWidget(kind);});touched.current=false;
-  land(()=>{const card=doors?.querySelector<HTMLElement>(':scope>.xw');if(card)reach(card);else if(page)page.scrollTop=beforeWidget.current;});
-  if(!kind)doors?.querySelector<HTMLElement>(`:scope>.ex-door-${was}`)?.focus({preventScroll:true});
+  const land=flight.lift(root,kind);touched.current=!!kind;flushSync(()=>{setMessage('');setSaveFailed(false);setWidget(kind);});touched.current=false;
+  land(()=>{const card=root?.querySelector<HTMLElement>(':is(.ex-doors,.ex-topic-chips)>.xw');if(card){reach(card);return;}if(page)page.scrollTop=beforeWidget.current;const origin=was&&originOf(was);if(origin&&was&&!(was in WIDGET_DOORS))reach(origin);});
+  if(!kind&&was)originOf(was)?.focus({preventScroll:true});
  };
  useEffect(()=>()=>flight.stop(),[flight]);
  const closeWidget=useRef(()=>{});closeWidget.current=()=>showWidget(null);
  const canClose=active&&!!widget&&filter==='all'&&!focusTopic;
  useEffect(()=>{onWidget?.(canClose?()=>closeWidget.current():null);return()=>onWidget?.(null);},[canClose,onWidget]);
  const openDoor=(door:ExploreDoor)=>{if(inPlace&&door in WIDGETS)showWidget(WIDGETS[door as keyof typeof WIDGETS]);else choose(door);};
- const card=inPlace&&widget&&<ExploreWidget key={widget} kind={widget} owner={userId} today={day} active={active} flying={touched.current} flight={flight} onKind={showWidget} onClose={()=>showWidget(null)} onAll={kind=>onAll!(WIDGET_FILTERS[kind])} onTool={onOpen} onQuiet={()=>{if(music.playing)music.togglePlay();}}/>;
+ const openTopic=(name:string)=>{if(inPlace)showWidget(topicRoom(name));else pickTopic(name);};
+ const saves:WidgetSaves={has:id=>saved.includes(id),toggle:keep,oops:saveFailed&&!busy&&error?`Chưa lưu được. ${error}`:undefined};
+ const cardProps={owner:userId,active,flying:touched.current,flight,onClose:()=>showWidget(null),onTool:onOpen,onQuiet:()=>{if(music.playing)music.togglePlay();}};
+ const openedTopic=inPlace?findExploreTopic(topicOf(widget)):null;
+ const card=inPlace&&widget&&(widget==='saved'?<SavedWidget key="saved" ids={saved} saves={saves} state={!account.isMember?'guest':loading?'loading':error&&!saveFailed?'failed':'ready'} onLogin={login} onRetry={()=>setRevision(n=>n+1)} onMore={empty=>onAll!(empty?'all':'saved')} {...cardProps}/>
+  :widget in WIDGET_DOORS&&<ExploreWidget key={widget} kind={widget as WidgetRoom} today={day} onKind={showWidget} onAll={kind=>onAll!(WIDGET_FILTERS[kind])} {...cardProps}/>);
+ const topicCard=openedTopic&&<TopicWidget key={openedTopic.name} topic={openedTopic} saves={saves} onMore={()=>onAll!('all',openedTopic.name)} {...cardProps}/>;
  // Bản “Túi mù”: món trong túi đang mở, sáu túi trên kệ và tên túi ở đầu trang.
  const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),readTag=(count:number):TagParts=>({count,lines:['bài viết','ngắn']});
  const tags={read:readTag(bagsOf('read',stock).length),videos:{count:EXPLORE_VIDEOS.length,lines:['video','mẹo hay']},podcasts:{count:EXPLORE_PODCASTS.length,lines:['tập','podcast']},play:{icon:'lock',lines:[PLAY_LABEL]}} satisfies Record<string,TagParts>;
@@ -230,8 +240,8 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
   </>:<>
    {room?<ExploreRoom title={room.title} note={room.note} art={room.art} onBack={()=>choose('all')} actions={actions} from={takeDoor}>{composing&&<ExploreComposer avatar={<UserAvatar accountId={userId} name={myName}/>} title={composeTitle} onOpen={()=>composeAbout()}/>}</ExploreRoom>
    :<><header className="utilities-heading ex-heading ex-home-heading"><div><h2>Bạn muốn làm gì lúc này?</h2></div>{actions}</header>
-    <ExploreDoors reads={EXPLORE_EDITORIAL.length} videos={EXPLORE_VIDEOS.length} podcasts={EXPLORE_PODCASTS.length} avatars={faces} onPick={openDoor} opened={card||undefined} home={inPlace}/>
-    <ExploreTopicChips onPick={pickTopic}/></>}
+    <ExploreDoors reads={EXPLORE_EDITORIAL.length} videos={EXPLORE_VIDEOS.length} podcasts={EXPLORE_PODCASTS.length} avatars={faces} onPick={openDoor} opened={card||undefined} apart={widget==='saved'} home={inPlace}/>
+    <ExploreTopicChips onPick={openTopic} opened={topicCard||undefined} open={openedTopic?.name}/></>}
    {notices}
    {!!topicItems?.editorial.length&&<section aria-label="Bài viết"><div className="ex-section-head"><h3>Đọc nhanh</h3></div>{topicItems.editorial.map(item=><ExploreEditorialRow key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}
    {topicInfo&&mediaSections}
