@@ -1,9 +1,11 @@
-/* Cẩm nang · Trang đọc một bài (components/guide-page.tsx). Mỗi màu một nghĩa: mực tím và vàng của lá cờ là phần tóm lại cùng phần việc,
-   xanh là nên, đỏ là tránh, vàng nhạt là cách nhẹ hơn, tím nhạt là phần tự nhớ lại. Màu chủ đề (--gn-soft, --gn-strong, --gn-ink trong app/guide-notebook.css)
+/* Cẩm nang · Trang đọc một bài (components/guide-page.tsx). Mỗi màu một nghĩa: mực tím và vàng của lá cờ là phần tóm lại,
+   tím là các bước (Việc cần làm, mọi dấu tích và phần tự nhớ lại), xanh là nên, đỏ là tránh, vàng nhạt là cách nhẹ hơn. Màu chủ đề (--gn-soft, --gn-strong, --gn-ink trong app/guide-notebook.css)
    chỉ ở nhãn, ba nút đầu trang, nút sao chép và lời nhắn mẫu. */
-.gd-page { --gd-font: 'Dela Gothic One', var(--font-geist-sans, Geist), sans-serif; --gd-ink: #24124d; --gd-text: #57497a; --gd-muted: #665982; --gd-paper: #ffffff; --gd-line: #24124d16; --gd-ring: #24124d2b; --gd-field: #f7f5ff; --gd-night: #24124d; --gd-flag: #ffd91f;
+.gd-page { --gd-font: 'Dela Gothic One', var(--font-geist-sans, Geist), sans-serif; --gd-ink: #24124d; --gd-text: #57497a; --gd-muted: #665982; --gd-paper: #ffffff; --gd-line: #24124d16; --gd-ring: #cbbef5; --gd-field: #f7f5ff; --gd-night: #24124d; --gd-flag: #ffd91f;
+  --gd-step: #6347d1; --gd-step-ink: #ffffff; --gd-step-off: #ddd3fb; --gd-done: #f6f2ff; --gd-done-step: #8c74df; --gd-done-ink: #4a3a78;
   --gd-shadow: #24124d2e; --gd-card: 0 0 0 1px var(--gd-line), 0 16px 30px -24px var(--gd-shadow); padding-top: 0; color: var(--gd-ink); font-size: 16.5px; line-height: 1.5; letter-spacing: -.012em; }
-.iphone-shell[data-theme="dark"] .gd-page { --gd-ink: #f4efff; --gd-text: #c2b7dd; --gd-muted: #a99ec6; --gd-paper: #211a35; --gd-line: #ffffff1a; --gd-ring: #ffffff30; --gd-field: #2c2446; --gd-night: #2c2152; --gd-shadow: #00000080; }
+.iphone-shell[data-theme="dark"] .gd-page { --gd-ink: #f4efff; --gd-text: #c2b7dd; --gd-muted: #a99ec6; --gd-paper: #211a35; --gd-line: #ffffff1a; --gd-ring: #5e5290; --gd-field: #2c2446; --gd-night: #2c2152; --gd-shadow: #00000080;
+  --gd-step: #b09dff; --gd-step-ink: #1a1230; --gd-step-off: #4a3e7d; --gd-done: #2a2145; --gd-done-step: #9483d6; --gd-done-ink: #d5cbee; }
 /* Bài do Quản trị nội dung soạn (.ttl-cms-body) giữ khoảng cách và dấu đầu dòng của nó. */
 .gd-page :is(h2, h3, h4, p, ul, ol, dl, dd):where(:not(.ttl-cms-body *)) { margin: 0; }
 .gd-page :is(ul, ol):where(:not(.ttl-cms-body *)) { padding: 0; list-style: none; }
@@ -44,26 +46,28 @@
 .gd-tldr li { padding: 9px 0; font-weight: 560; line-height: 1.44; text-wrap: pretty; }
 .gd-tldr li + li { border-top: 1px solid #ffffff26; }
 
-/* Việc cần làm: số lớn màu mực, xong thì số nhạt đi và dấu tích lên màu vàng. */
+/* Việc cần làm: số lớn, dấu tích và vạch tiến độ cùng một màu tím; việc đã xong nằm trên nền tím nhạt, chữ vẫn rõ. */
 .gd-todo { container: gd-todo / inline-size; margin-top: 30px; }
 .gd-todo-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .gd-todo-head h3 { font-size: 21px; white-space: nowrap; }
-.gd-count { display: flex; flex: none; align-items: center; gap: 9px; min-height: 32px; padding: 0 13px 0 11px; border-radius: 16px; background: var(--gd-night); color: #ffffff; font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
+.gd-count { display: flex; flex: none; align-items: center; gap: 9px; min-height: 32px; padding: 0 13px 0 11px; border-radius: 16px; background: var(--gd-paper); box-shadow: inset 0 0 0 1px var(--gd-line); color: var(--gd-ink); font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
 .gd-count i { display: flex; gap: 3px; }
-.gd-count i b { width: 14px; height: 6px; border-radius: 3px; background: #ffffff38; transition: background .25s; }
-.gd-count i [data-on] { background: var(--gd-flag); }
-.gd-count[data-full] { gap: 6px; background: var(--gd-flag); color: #24124d; }
+.gd-count i b { width: 14px; height: 6px; border-radius: 3px; background: var(--gd-step-off); transition: background .25s; }
+.gd-count i [data-on] { background: var(--gd-step); }
+.gd-count[data-full] { gap: 6px; background: var(--gd-step); box-shadow: none; color: var(--gd-step-ink); }
 .gd-todo-list { overflow: hidden; border-radius: 26px; background: var(--gd-paper); box-shadow: var(--gd-card); }
-.gd-todo-item { display: grid; grid-template-columns: 27px minmax(0, 1fr) 30px; column-gap: 11px; width: 100%; padding: 18px 16px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
+.gd-todo-item { display: grid; grid-template-columns: 27px minmax(0, 1fr) 30px; column-gap: 11px; width: 100%; padding: 18px 16px; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; transition: background-color .25s; }
 .gd-todo-list li + li .gd-todo-item { background: linear-gradient(var(--gd-line), var(--gd-line)) 16px 0 / calc(100% - 32px) 1px no-repeat; }
-.gd-todo-item > b { font: 400 29px/.95 var(--gd-font); letter-spacing: -.04em; transition: color .2s; }
+.gd-todo-item > b { color: var(--gd-step); font: 400 29px/.95 var(--gd-font); letter-spacing: -.04em; transition: color .2s; }
 .gd-step { font-size: 17.5px; font-weight: 720; line-height: 1.32; letter-spacing: -.024em; text-wrap: pretty; }
 .gd-todo-mark { display: grid; place-items: center; width: 30px; height: 30px; margin-top: -3px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gd-ring); color: transparent; }
 .gd-todo-mark svg { transform: scale(.5); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
 .gd-how { grid-column: 2 / -1; margin-top: 5px; color: var(--gd-text); font-size: 16px; text-wrap: pretty; }
-.gd-todo-item[aria-pressed="true"] > b { color: #8b7fae; }
-.gd-todo-item[aria-pressed="true"] :is(.gd-step, .gd-how) { color: var(--gd-muted); }
-.gd-todo-item[aria-pressed="true"] .gd-todo-mark { background: var(--gd-flag); box-shadow: none; color: #24124d; }
+.gd-todo-list .gd-todo-item[aria-pressed="true"] { background-color: var(--gd-done); }
+.gd-todo-item[aria-pressed="true"] > b { color: var(--gd-done-step); }
+.gd-todo-item[aria-pressed="true"] .gd-step { color: var(--gd-done-ink); }
+.gd-todo-item[aria-pressed="true"] .gd-how { color: var(--gd-muted); }
+.gd-todo-item[aria-pressed="true"] .gd-todo-mark { background: var(--gd-step); box-shadow: none; color: var(--gd-step-ink); }
 .gd-todo-item[aria-pressed="true"] .gd-todo-mark svg { transform: none; }
 .gd-page .life-caption { color: var(--gd-muted); font-size: 14.5px; line-height: 1.45; letter-spacing: -.01em; }
 .gd-todo .life-caption { margin-top: 11px; }
@@ -165,8 +169,8 @@
 .gd-page.life-app .life-card :is(input, textarea):focus-visible { outline-color: var(--gd-ink); outline-offset: 2px; }
 .gd-page.life-app .life-card :is(input, textarea)::placeholder { color: var(--gd-muted); font-weight: 440; opacity: 1; }
 .gd-page .life-card input[type="checkbox"] { display: grid; place-items: center; width: 28px; height: 28px; margin: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gd-ring); appearance: none; -webkit-appearance: none; }
-.gd-page .life-card input[type="checkbox"]::after { content: ""; width: 7px; height: 12px; margin-top: -3px; border: solid #24124d; border-width: 0 3px 3px 0; opacity: 0; transform: rotate(42deg); }
-.gd-page .life-card input[type="checkbox"]:checked { background: var(--gd-flag); box-shadow: none; }
+.gd-page .life-card input[type="checkbox"]::after { content: ""; width: 7px; height: 12px; margin-top: -3px; border: solid var(--gd-step-ink); border-width: 0 3px 3px 0; opacity: 0; transform: rotate(42deg); }
+.gd-page .life-card input[type="checkbox"]:checked { background: var(--gd-step); box-shadow: none; }
 .gd-page .life-card input[type="checkbox"]:checked::after { opacity: 1; }
 .gd-page .life-card .life-checkline { min-height: 44px; margin-top: 6px; gap: 11px; font-weight: 600; }
 .gd-page .life-card .life-primary.full { min-height: 52px; margin-top: 16px; border: 0; border-radius: 18px; font-size: 16.5px; font-weight: 740; }
@@ -177,7 +181,7 @@
 .gd-page .life-checklist button + button { border-top: 1px solid var(--gd-line); }
 .gd-page .life-checklist button > span { width: 28px; height: 28px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px var(--gd-ring); font-size: 14px; font-weight: 740; }
 .gd-page .life-checklist strong { font-size: 16px; font-weight: 580; line-height: 1.42; }
-.gd-page .life-checklist .done > span { background: var(--gd-flag); box-shadow: none; color: #24124d; }
+.gd-page .life-checklist .done > span { background: var(--gd-step); box-shadow: none; color: var(--gd-step-ink); }
 .gd-page .life-checklist .done strong { color: var(--gd-muted); }
 .gd-page .guide-project-day { margin: 16px 0 0; padding-top: 15px; border-color: var(--gd-line); }
 .gd-page .guide-project-day h4 { color: var(--gd-ink); font-size: 16px; font-weight: 720; }
@@ -226,5 +230,5 @@
 
 .gd-page :is(button, summary, a):focus-visible { outline: 3px solid var(--gd-ink); outline-offset: 3px; border-radius: 12px; }
 .gd-page .gd-todo-item:focus-visible { outline-offset: -5px; border-radius: 26px; }
-html[data-reduce-motion="true"] .gd-page :is(b, svg, path, span::after) { transition: none; }
-@media (prefers-reduced-motion: reduce) { .gd-page :is(b, svg, path, span::after) { transition: none; } }
+html[data-reduce-motion="true"] .gd-page :is(b, svg, path, span::after, .gd-todo-item) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .gd-page :is(b, svg, path, span::after, .gd-todo-item) { transition: none; } }
