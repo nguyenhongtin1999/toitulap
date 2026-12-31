@@ -4,12 +4,11 @@
 .xw { --room-deep:var(--door-ink); --cta-bg:var(--door-ink); --cta-ink:#fff; --cta-dot:var(--door-bg); --cta-dot-ink:var(--door-ink); --soft:#ffffff8f; --quiet:#ffffff57; --line:color-mix(in srgb,var(--ex-ink) 11%,transparent); grid-column:1/-1; position:relative; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr auto; gap:8px; min-width:0; min-height:clamp(396px,calc((100dvh - 236px)/var(--ttl-text-zoom,1)),464px); padding:12px; border-radius:30px; background:var(--door-bg); color:var(--door-ink); outline:none; letter-spacing:-.012em; }
 .iphone-shell[data-theme="dark"] .xw { --room-deep:#eac66d; --cta-bg:var(--door-bg); --cta-ink:var(--door-ink); --cta-dot:var(--door-ink); --cta-dot-ink:var(--door-bg); --soft:#ffffff52; --quiet:#ffffff38; }
 .iphone-shell[data-theme="dark"] .xw[data-room="listen"] { --room-deep:#bcacef; }
-.iphone-shell[data-theme="dark"] .xw[data-room="watch"] { --room-deep:#e0b48f; }
 .iphone-shell[data-theme="dark"] .xw[data-room="play"] { --room-deep:#f0abc7; }
 
-/* Ô Xem ở trang này màu nâu cà phê, cùng tông với tấm hình trên ô, chữ nâu đậm như các ô khác. Trong Khám phá, phần Xem giữ màu cũ. */
-.home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#cb9261; --door-ink:#2e1505; --room-tint:#f5e2d1; --room-wash:#fbf2ea; }
-.iphone-shell[data-theme="dark"] .home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#bb8555; --door-ink:#1e0c02; --room-tint:#4b3423; --room-wash:#35271c; box-shadow:none; }
+/* Ô Xem ở trang này màu nâu cà phê đậm, cùng tông với tấm hình trên ô, chữ và nút tròn màu kem. Trong Khám phá, phần Xem giữ màu cũ. */
+.home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#8a4f29; --door-ink:#fff6ea; --room-deep:#5c3217; --room-tint:#f3e0cf; --room-wash:#fbf2ea; --soft:#ffffff1f; --quiet:#ffffff33; }
+.iphone-shell[data-theme="dark"] .home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#7d4826; --door-ink:#fff6ea; --room-deep:#e0b48f; --room-tint:#4b3423; --room-wash:#35271c; --soft:#ffffff1f; --quiet:#ffffff33; box-shadow:none; }
 
 /* Lúc thẻ đang giãn hoặc thu (lib/explore-flight.ts): bốn tấm màu bay trên lưới, thẻ thật nằm sẵn bên dưới và hiện ra khi tới nơi. */
 .ex-doors[data-flying] { position:relative; }
