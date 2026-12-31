@@ -57,6 +57,11 @@
 .xw-top { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:32px; padding:0 6px 0 5px; }
 .xw-top h3 { display:flex; align-items:center; flex:none; gap:7px; font-size:16px; font-weight:760; letter-spacing:-.025em; }
 .xw-top>span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; font-weight:620; opacity:.82; }
+/* Bốn ô: “Xem tất cả” nằm cuối dòng đầu, tên chủ đề đứng ngay sau tên ô. Vùng chạm cao 44 điểm, phần nhìn thấy cao bằng dòng đầu. */
+.xw-top[data-more] { padding-right:0; }
+.xw-top[data-more]>span { flex:1; }
+.xw .xw-all { position:relative; display:inline-flex; align-items:center; flex:none; gap:4px; min-height:32px; padding:0 10px 0 13px; border-radius:99px; background:var(--soft); font-size:14px; font-weight:700; letter-spacing:-.025em; white-space:nowrap; }
+.xw-all::after { content:""; position:absolute; inset:-6px 0; }
 .xw-body { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; }
 .xw-bar { display:flex; align-items:center; gap:8px; min-width:0; }
 .xw-pill { display:inline-flex; align-items:center; justify-content:center; flex:0 1 auto; gap:7px; min-width:0; min-height:46px; padding:0 15px; border-radius:999px; background:var(--soft); font-size:15px; font-weight:700; letter-spacing:-.025em; white-space:nowrap; }
@@ -301,11 +306,12 @@ html[data-reduce-motion="true"] :is(.xw,.xw-minis) * { animation:none!important;
 /* Máy hẹp, máy thấp, cỡ chữ Lớn và Rất lớn. */
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .xw-bar { gap:6px; }
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .xw-pill { padding:0 12px; font-size:14px; }
-html:is([data-text-size="large"],[data-text-size="xlarge"]) .xw-pill svg { display:none; }
+html:is([data-text-size="large"],[data-text-size="xlarge"]) :is(.xw-pill,.xw-all) svg { display:none; }
+html:is([data-text-size="large"],[data-text-size="xlarge"]) .xw .xw-all { padding:0 12px; }
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .home-explore .xw-mini { padding:8px 5px 8px 10px; }
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .home-explore .xw-mini strong { font-size:17px; }
 html:is([data-text-size="large"],[data-text-size="xlarge"]) .xw-mini>img { width:30px; height:34px; border-radius:9px; }
 html[data-text-size="xlarge"] .xw-mini>img { display:none; }
-@media(max-width:359px){.xw-bar{gap:6px}.xw-pill{padding:0 12px;font-size:14px}.xw-pill svg{display:none}.home-explore .xw-mini{padding-left:10px}.home-explore .xw-mini strong{font-size:17px}.xw-mini>img,.xw-mini[data-cut]>img{width:34px;height:34px;border-radius:10px}}
+@media(max-width:359px){.xw-bar{gap:6px}.xw-pill{padding:0 12px;font-size:14px}:is(.xw-pill,.xw-all) svg{display:none}.xw .xw-all{padding:0 12px}.home-explore .xw-mini{padding-left:10px}.home-explore .xw-mini strong{font-size:17px}.xw-mini>img,.xw-mini[data-cut]>img{width:34px;height:34px;border-radius:10px}}
 @container explore (width < 335px){.xw-picks button{gap:5px;padding:5px 6px;font-size:13.5px}.xw-picks img{width:30px;height:30px}.xw-scene[data-page="cover"] h4{font-size:23px}.xw-guess[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container explore (width < 300px){.xw-picks img{display:none}.xw-picks button{justify-content:center;padding:5px 8px;font-size:14px;text-align:center}.xw-guess[data-count="3"] button{font-size:14.5px}}

@@ -177,7 +177,7 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
  const cardProps={owner:userId,active,flying:touched.current,flight,onClose:()=>showWidget(null),onTool:onOpen,onQuiet:()=>{if(music.playing)music.togglePlay();}};
  const openedTopic=inPlace?findExploreTopic(topicOf(widget)):null;
  const card=inPlace&&widget&&(widget==='saved'?<SavedWidget key="saved" ids={saved} saves={saves} state={!account.isMember?'guest':loading?'loading':error&&!saveFailed?'failed':'ready'} onLogin={login} onRetry={()=>setRevision(n=>n+1)} onMore={empty=>onAll!(empty?'all':'saved')} {...cardProps}/>
-  :widget in WIDGET_DOORS&&<ExploreWidget key={widget} kind={widget as WidgetRoom} today={day} onKind={showWidget} onAll={kind=>onAll!(WIDGET_FILTERS[kind])} {...cardProps}/>);
+  :widget in WIDGET_DOORS&&<ExploreWidget key={widget} kind={widget as WidgetRoom} today={day} saves={saves} onKind={showWidget} onAll={kind=>onAll!(WIDGET_FILTERS[kind])} {...cardProps}/>);
  const topicCard=openedTopic&&<TopicWidget key={openedTopic.name} topic={openedTopic} saves={saves} onMore={()=>onAll!('all',openedTopic.name)} {...cardProps}/>;
  // Bản “Túi mù”: món trong túi đang mở, sáu túi trên kệ và tên túi ở đầu trang.
  const openItem=(item:BagItem)=>item.kind==='read'?setEntry(item.id):showMedia(item.id),readTag=(count:number):TagParts=>({count,lines:['bài viết','ngắn']});
