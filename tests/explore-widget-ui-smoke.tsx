@@ -24,11 +24,12 @@ const root=createRoot(document.querySelector('#root')!);const seen:string[]=[],o
 const setClose=(next:(()=>void)|null)=>{close=next;};
 const draw=(active:boolean,inPlace=true)=>settle(()=>root.render(<ExploreDesignPin.Provider value="canh-cua"><AccountProvider><ExploreDraftProvider><HomeExplore active={active} ready onOpen={id=>{opened.push(id);}} {...(inPlace?{onAll:(filter:string)=>{seen.push(filter);},onWidget:setClose}:{})}/></ExploreDraftProvider></AccountProvider></ExploreDesignPin.Provider>));
 
-// Lúc chưa chạm: có hay không có phần này thì trang vẽ y như nhau.
-await draw(true,false);const before=one('.home-explore')!.outerHTML;await draw(true);assert.equal(one('.home-explore')!.outerHTML,before);assert.equal(close,null);
+// Lúc chưa chạm: có hay không có phần này thì trang vẽ y như nhau, chỉ khác hình trên ô Xem.
+const watch=()=>one('.ex-doors>.ex-door-watch')!,art=()=>watch().querySelector('img')!.getAttribute('src'),rest=()=>one('.home-explore')!.outerHTML.replace(watch().outerHTML,'');
+await draw(true,false);const plainRest=rest();assert.equal(art(),'/meal-assets/coffee.webp');await draw(true);assert.equal(rest(),plainRest);assert.equal(art(),'/assets/watch-tv.webp');assert.equal(plain(watch().textContent),'Xem12 video mẹo hay');const before=one('.home-explore')!.outerHTML;assert.equal(close,null);
 
 await press(one('.ex-door-read'),'ô Đọc');assert.equal(all('.xw').length,1);assert.equal(typeof close,'function');assert.equal(paused,0,'đọc thì không tắt nhạc');
-assert.deepEqual(all('.xw-mini').map(mini=>plain(mini.textContent)),['Xem','Nghe','Chơi']);
+assert.deepEqual(all('.xw-mini').map(mini=>plain(mini.textContent)),['Xem','Nghe','Chơi']);assert.equal(one('.xw-minis .ex-door-watch img')!.getAttribute('src'),'/assets/watch-tv.webp');
 const titles=new Set<string>();let pages=0;
 for(const _ of EXPLORE_EDITORIAL){
  titles.add(plain(one('.xw h4')!.textContent));const steps=all('.xw-steps i').length;await press(one('.xw .ex-primary'),'nút bắt đầu');

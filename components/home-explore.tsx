@@ -230,7 +230,7 @@ export function HomeExplore({active,covered,ready,onOpen,onArticle,guides,onGuid
   </>:<>
    {room?<ExploreRoom title={room.title} note={room.note} art={room.art} onBack={()=>choose('all')} actions={actions} from={takeDoor}>{composing&&<ExploreComposer avatar={<UserAvatar accountId={userId} name={myName}/>} title={composeTitle} onOpen={()=>composeAbout()}/>}</ExploreRoom>
    :<><header className="utilities-heading ex-heading ex-home-heading"><div><h2>Bạn muốn làm gì lúc này?</h2></div>{actions}</header>
-    <ExploreDoors reads={EXPLORE_EDITORIAL.length} videos={EXPLORE_VIDEOS.length} podcasts={EXPLORE_PODCASTS.length} avatars={faces} onPick={openDoor} opened={card||undefined}/>
+    <ExploreDoors reads={EXPLORE_EDITORIAL.length} videos={EXPLORE_VIDEOS.length} podcasts={EXPLORE_PODCASTS.length} avatars={faces} onPick={openDoor} opened={card||undefined} home={inPlace}/>
     <ExploreTopicChips onPick={pickTopic}/></>}
    {notices}
    {!!topicItems?.editorial.length&&<section aria-label="Bài viết"><div className="ex-section-head"><h3>Đọc nhanh</h3></div>{topicItems.editorial.map(item=><ExploreEditorialRow key={item.id} item={item} onOpen={()=>setEntry(item.id)} action={saveButton(item.id,item.title)}/>)}</section>}

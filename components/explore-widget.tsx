@@ -4,7 +4,7 @@
 // Trang Khám phá không dùng tệp này: ở đó Đọc, Xem, Nghe vẫn là các túi.
 import {createContext,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type RefObject} from 'react';
 import {ArrowRight,ArrowUpRight,BookOpen,Check,ChevronLeft,ChevronRight,CirclePlay,Headphones,LockKeyhole,Pause,Phone,Play,Plus,RotateCcw,Shuffle,SkipForward,Smile,X} from 'lucide-react';
-import {DOOR_ART} from './explore-doors';
+import {HOME_DOOR_ART as DOOR_ART} from './explore-doors';
 import {CopyButton,Field,clock,part,useBreath,useLegs} from './explore-finds';
 import {useVideo} from './explore-media';
 import {EXPLORE_PODCASTS,EXPLORE_VIDEOS} from '../content/explore-catalog';
@@ -250,7 +250,7 @@ function Frame({kind,card,aside,calm,back,bar,onKind,onClose,children}:{kind:Wid
    <div className="xw-body" data-back={back||undefined} data-calm={calm||undefined}>{children}</div>
    <footer className="xw-bar">{bar}<button type="button" className="xw-x" aria-label={'Đóng '+NAMES[kind]} onClick={onClose}><X size={20} strokeWidth={2.6} aria-hidden="true"/></button></footer>
   </section>
-  <div className="xw-minis" role="group" aria-label="Các thẻ còn lại">{ROOMS.filter(each=>each!==kind).map(each=><button key={each} type="button" className={`ex-mini-door xw-mini ex-door-${each}`} data-cut={each==='listen'||each==='play'||undefined} aria-label={'Mở '+NAMES[each]} onClick={()=>onKind(each)}><strong>{NAMES[each]}</strong><img src={DOOR_ART[each]} alt="" width={44} height={44}/></button>)}</div></>;
+  <div className="xw-minis" role="group" aria-label="Các thẻ còn lại">{ROOMS.filter(each=>each!==kind).map(each=><button key={each} type="button" className={`ex-mini-door xw-mini ex-door-${each}`} data-cut={each!=='read'||undefined} aria-label={'Mở '+NAMES[each]} onClick={()=>onKind(each)}><strong>{NAMES[each]}</strong><img src={DOOR_ART[each]} alt="" width={44} height={44}/></button>)}</div></>;
 }
 
 // ---------------------------------------------------------------- Thẻ mở ra

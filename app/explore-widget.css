@@ -6,9 +6,10 @@
 .iphone-shell[data-theme="dark"] .xw[data-room="listen"] { --room-deep:#bcacef; }
 .iphone-shell[data-theme="dark"] .xw[data-room="play"] { --room-deep:#f0abc7; }
 
-/* Ô Xem ở trang này màu nâu cà phê đậm, cùng tông với tấm hình trên ô, chữ và nút tròn màu kem. Trong Khám phá, phần Xem giữ màu cũ. */
-.home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#8a4f29; --door-ink:#fff6ea; --room-deep:#5c3217; --room-tint:#f3e0cf; --room-wash:#fbf2ea; --soft:#ffffff1f; --quiet:#ffffff33; }
-.iphone-shell[data-theme="dark"] .home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#7d4826; --door-ink:#fff6ea; --room-deep:#e0b48f; --room-tint:#4b3423; --room-wash:#35271c; --soft:#ffffff1f; --quiet:#ffffff33; box-shadow:none; }
+/* Ô Xem ở trang này màu nâu tươi, chữ và nút tròn màu kem, nút dài sẫm hơn nền để chữ kem đọc rõ. Trong Khám phá, phần Xem giữ màu cũ. */
+.home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#a3592a; --door-ink:#fffaf3; --room-deep:#5c3217; --room-tint:#f3e0cf; --room-wash:#fbf2ea; --soft:#3a160533; --quiet:#ffffff33; }
+.iphone-shell[data-theme="dark"] .home-page .ex-doors :is(.ex-door-watch,.xw[data-room="watch"]) { --door-bg:#93532a; --door-ink:#fffaf3; --room-deep:#e0b48f; --room-tint:#4b3423; --room-wash:#35271c; --soft:#3a16053d; --quiet:#ffffff33; box-shadow:none; }
+.home-page .ex-doors :is(.ex-door-watch .ex-door-copy small,.xw[data-room="watch"] :is(.xw-top>span,.xw-cap small)) { opacity:.95; }
 
 /* Lúc thẻ đang giãn hoặc thu (lib/explore-flight.ts): bốn tấm màu bay trên lưới, thẻ thật nằm sẵn bên dưới và hiện ra khi tới nơi. */
 .ex-doors[data-flying] { position:relative; }

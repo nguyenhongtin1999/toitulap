@@ -92,8 +92,12 @@ test('ô Xem màu nâu chỉ ở trang 2, đủ tương phản cả nền sáng 
  const blend=(ink,bg,part)=>'#'+[1,3,5].map(i=>Math.round(parseInt(ink.slice(i,i+2),16)*part+parseInt(bg.slice(i,i+2),16)*(1-part)).toString(16).padStart(2,'0')).join('');
  let shades=0;postcss.parse(css).walkRules(rule=>{if(!SHADE.test(rule.selector))return;shades++;const value=Object.fromEntries(rule.nodes.map(node=>[node.prop,node.value])),bg=value['--door-bg'],ink=value['--door-ink'];
   const [r,g,b]=[1,3,5].map(i=>parseInt(bg.slice(i,i+2),16));assert.ok(r>g+30&&g>b+30,'nâu ấm: '+bg);
-  assert.ok(contrast(ink,bg)>=4.5);assert.ok(contrast(blend(ink,bg,.82),bg)>=4.5,'chữ phụ trên nền nâu');});
- assert.equal(shades,2,'một cho nền sáng, một cho nền tối');
+  assert.ok(contrast(ink,bg)>=4.5);assert.ok(contrast(blend(ink,bg,.95),bg)>=4.5,'chữ phụ trên nền nâu');
+  const soft=value['--soft'];assert.ok(contrast(ink,blend(soft.slice(0,7),bg,parseInt(soft.slice(7),16)/255))>=4.5,'chữ trên nút dài');});
+ assert.equal(shades,2,'một cho nền sáng, một cho nền tối');assert.match(css,/\.home-page \.ex-doors :is\(\.ex-door-watch \.ex-door-copy small,\.xw\[data-room="watch"\] :is\(\.xw-top>span,\.xw-cap small\)\) \{ opacity:\.95; \}/);
+ // Hình trên ô Xem cũng vậy: chiếc tivi chỉ ở trang 2.
+ const doors=read('components/explore-doors.tsx'),[,old]=/DOOR_ART=\{read:'[^']+',watch:'([^']+)'/.exec(doors),[,tv]=/HOME_DOOR_ART=\{\.\.\.DOOR_ART,watch:'([^']+)'\}/.exec(doors);
+ assert.notEqual(tv,old);for(const art of [old,tv])assert.ok(existsSync(at('public'+art)),art);assert.match(doors,/art=home\?HOME_DOOR_ART:DOOR_ART/);assert.match(read('components/home-explore.tsx'),/home=\{inPlace\}/);
  assert.doesNotMatch(read('components/explore-workspace.tsx'),/home-page/);
 });
 
