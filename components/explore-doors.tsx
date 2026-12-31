@@ -7,8 +7,8 @@ import {COMMUNITY_OPEN,LOCKED_LABEL,PLAY_LABEL} from '../lib/launch-locks';
 export type ExploreDoor='read'|'videos'|'podcasts'|'play'|'community';
 /** Hình trên bốn ô Đọc, Xem, Nghe, Chơi; thẻ nhỏ ở trang 2 của Màn hình chính dùng HOME_DOOR_ART (components/explore-widget.tsx). */
 export const DOOR_ART={read:'/house-assets/desk.webp',watch:'/meal-assets/coffee.webp',listen:'/assets/mood-cloud.webp',play:'/assets/play-kite.webp'} as const;
-/** Ở trang 2 của Màn hình chính, khung ảnh của ô Xem có tấm khác: buổi tối ngồi xem điện thoại bên cửa sổ, cắt từ /onboarding/companion-v166.webp (docs/onboarding-v166.md). Trong Khám phá, ô Xem giữ tấm hình cũ. */
-export const HOME_DOOR_ART={...DOOR_ART,watch:'/assets/watch-evening.webp'} as const;
+/** Ở trang 2 của Màn hình chính, khung ảnh của ô Xem có tấm khác: ba người bạn xem tivi buổi tối, ảnh chụp của Ron Lach trên Pexels, cắt còn 540x500 (giấy phép Pexels, dùng miễn phí trong app). Trong Khám phá, ô Xem giữ tấm hình cũ. */
+export const HOME_DOOR_ART={...DOOR_ART,watch:'/assets/watch-friends.webp'} as const;
 
 const Arrow=()=><span className="ex-door-arrow" aria-hidden="true"><ArrowUpRight size={17}/></span>;
 
