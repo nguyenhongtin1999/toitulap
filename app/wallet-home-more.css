@@ -1,0 +1,103 @@
+/* Ví · Ba thẻ cuối trang chính (components/wallet-home-more.tsx). Khung thẻ, bảng màu, --u (một điểm của bản vẽ rộng 412, co theo máy) và --step (0 rộng, 1 vừa, 2 hẹp) lấy từ .wh ở
+   wallet-home-cards.css. Mọi luật bắt đầu bằng .wallet-genz.bento .wh để nặng hơn phần xoá kiểu nút chung ở đó, hai tệp nạp theo thứ tự nào cũng ra một kiểu. */
+.wallet-genz.bento .wh {
+  /* Theo chỗ rộng hẹp (các mốc ở cuối tệp): số cột ô lớn, số cột ô nhỏ, có hiện phần nói thêm ở ô lớn, ở tên ô nhỏ hay không. */
+  --main: 3; --rest: 4; --say: inline; --tail: inline;
+  --wh-slip: #F5F4F0; --wh-lilac: #DCCFFF; --wh-lilac-line: #9A84E0; --wh-lilac-ink: #24164F; --wh-lilac-do: #4B2FC4; --wh-on-lilac-do: #FFFFFF; --wh-cover: #FFFFFF; --wh-cover-ink: #202227; --wh-cover-soft: #57555F;
+}
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .wallet-genz.bento .wh {
+  --wh-slip: #2B2B31; --wh-lilac: #43347C; --wh-lilac-line: #8E7AD8; --wh-lilac-ink: #F4F0FF; --wh-lilac-do: #D9CCFF; --wh-on-lilac-do: #2A1A66; --wh-cover: #261F48; --wh-cover-ink: #F4F1FF; --wh-cover-soft: #BFB6E0;
+}
+.wallet-genz.bento .wh .wh-box { position: relative; display: block; flex: none; width: calc(var(--u) * var(--bw)); height: calc(var(--u) * var(--bh)); }
+.wallet-genz.bento .wh .wh-box > .wh-pic { position: absolute; left: calc(var(--u) * var(--px)); top: calc(var(--u) * var(--py)); width: calc(var(--u) * var(--pw)); max-width: none; }
+/* Phần nói thêm trong một dòng: chỗ hẹp thì ẩn, câu còn lại vẫn đủ nghĩa. */
+.wallet-genz.bento .wh :is(.wh-tools, .wh-guides) i { font-style: normal; }
+.wallet-genz.bento .wh .wh-main i { display: var(--say); }
+.wallet-genz.bento .wh .wh-rest i { display: var(--tail); }
+
+/* Công cụ của bạn: sáu ô lớn cùng kiểu với ô ở thẻ Sắp đến hạn. */
+.wallet-genz.bento .wh .wh-main { display: grid; grid-template-columns: repeat(var(--main), minmax(0, 1fr)); gap: var(--wh-gap); margin-top: 12px; }
+.wallet-genz.bento .wh .wh-main > li { display: grid; }
+.wallet-genz.bento .wh .wh-main button { display: grid; align-content: start; justify-items: start; padding: 10px calc(7px - var(--step) * 1.5px) 11px calc(11px - var(--step) * 1.5px); border-radius: 19px; background: var(--wh-c); color: var(--wh-t); }
+.wallet-genz.bento .wh .wh-main b { margin-top: 7px; font-size: calc(.96875rem - var(--step) * .03125rem); font-weight: 770; line-height: 1.3; letter-spacing: -.04em; white-space: nowrap; }
+.wallet-genz.bento .wh .wh-main em { font-size: calc(.8125rem - var(--step) * .015625rem); font-weight: 520; line-height: 1.35; letter-spacing: -.03em; }
+.wallet-genz.bento .wh .wh-main em[data-alert] { font-weight: 640; letter-spacing: -.04em; color: var(--wh-red); }
+/* Mười hai ô nhỏ: nền trung tính để sáu ô màu nổi lên trước, tên nằm dưới ô nên không phải chen vào khung. */
+.wallet-genz.bento .wh .wh-rest { display: grid; grid-template-columns: repeat(var(--rest), minmax(0, 1fr)); gap: 11px var(--wh-gap); margin-top: 14px; }
+.wallet-genz.bento .wh .wh-rest button { display: grid; justify-items: center; gap: 5px; width: 100%; font-size: calc(.78125rem - var(--step) * .015625rem); font-weight: 640; line-height: 1.3; letter-spacing: -.035em; text-align: center; white-space: nowrap; }
+.wallet-genz.bento .wh .wh-slot { display: grid; place-items: center; width: 100%; height: calc(var(--u) * 54 + 8px); border-radius: 18px; background: var(--wh-slip); }
+
+/* Sổ tay tiền nhỏ: thẻ tím nhạt như đầu trang Sổ tay, mỗi bài là một cuốn sổ mỏng có gáy màu. */
+.wallet-genz.bento .wh .wh-guides { background: var(--wh-lilac); color: var(--wh-lilac-ink); }
+:root .iphone-shell .mini-app-screen .wallet-genz.bento .wh-guides { border-color: var(--wh-lilac-line); }
+.wallet-genz.bento .wh .wh-guides .wh-head { justify-content: space-between; }
+.wallet-genz.bento .wh .wh-guides .wh-new { gap: 0; padding: 0 13px; background: var(--wh-lilac-do); color: var(--wh-on-lilac-do); }
+.wallet-genz.bento .wh .wh-guides .wh-new > i { white-space: pre; }
+.wallet-genz.bento .wh .wh-guides button:focus-visible { outline-color: var(--wh-lilac-do); }
+.wallet-genz.bento .wh .wh-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wh-gap); margin-top: 13px; }
+.wallet-genz.bento .wh .wh-books > li { display: grid; }
+.wallet-genz.bento .wh .wh-books button { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; justify-items: start; padding: 11px 6px 11px calc(19px - var(--step) * 1.5px); border-radius: 7px 17px 17px 7px; background: var(--wh-cover); color: var(--wh-cover-ink); overflow: hidden; isolation: isolate; }
+/* Gáy sổ và nếp gấp cạnh gáy. Là hai mảnh riêng chứ không phải dải màu tính bằng px: Safari không phóng px trong dải màu theo cỡ chữ lớn. */
+.wallet-genz.bento .wh .wh-books button::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 9px; background: var(--wh-b); }
+.wallet-genz.bento .wh .wh-books button::after { content: ""; position: absolute; inset: 0 auto 0 9px; width: 6px; background: linear-gradient(90deg, rgb(32 34 39 / .13), transparent); }
+.wallet-genz.bento .wh .wh-books button > span:last-child { display: grid; align-content: space-between; gap: 6px; min-width: 0; }
+.wallet-genz.bento .wh .wh-books b { font-size: calc(.90625rem - var(--step) * .03125rem); font-weight: 720; line-height: 1.24; letter-spacing: -.035em; text-wrap: balance; }
+.wallet-genz.bento .wh .wh-books em { font-size: calc(.8125rem - var(--step) * .015625rem); line-height: 1.3; letter-spacing: -.015em; color: var(--wh-cover-soft); }
+
+/* Ví là sổ ghi chép: lời nói rõ ở trên, hai dòng mở ra xem ở dưới. */
+/* Thẻ cuối chừa thêm một khoảng với thanh dưới. */
+.wallet-genz.bento .wh .wh-about { margin-bottom: 6px; padding-bottom: calc(var(--wh-pad) - 10px); }
+.wallet-genz.bento .wh .wh-vow { display: flex; align-items: center; gap: calc(12px - var(--step) * 1px); padding-bottom: 13px; }
+.wallet-genz.bento .wh .wh-vow > div { min-width: 0; }
+.wallet-genz.bento .wh .wh-vow h3 { font-size: calc(1.0625rem - var(--step) * .03125rem); font-weight: 760; line-height: 1.3; letter-spacing: -.035em; color: inherit; text-wrap: balance; }
+.wallet-genz.bento .wh .wh-vow p { margin-top: 2px; font-size: calc(.875rem - var(--step) * .015625rem); line-height: 1.42; letter-spacing: -.02em; color: var(--wh-soft); text-wrap: pretty; }
+.wallet-genz.bento .wh .wh-about :is(.life-save, details) { margin: 0; border-top: 1.5px solid var(--wh-soft-line); color: inherit; font-size: calc(.9375rem - var(--step) * .03125rem); }
+.wallet-genz.bento .wh .wh-about :is(.life-save-toggle, summary) { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 54px; padding: 0 2px 0 0; font-size: inherit; font-weight: 640; line-height: 1.35; letter-spacing: -.025em; cursor: pointer; list-style: none; }
+.wallet-genz.bento .wh .wh-about summary::-webkit-details-marker { display: none; }
+.wallet-genz.bento .wh .wh-about :is(.life-save-toggle, summary) > span { flex: 1; min-width: 0; }
+.wallet-genz.bento .wh .wh-about :is(.life-save-toggle, summary) > svg { flex: none; width: 18px; height: 18px; stroke-width: 2.3; }
+.wallet-genz.bento .wh .wh-about :is(.life-save-toggle, summary) > svg:first-child { box-sizing: border-box; width: 36px; height: 36px; padding: 9px; border-radius: 12px; background: var(--wh-c-mint); color: var(--wh-t-mint); }
+.wallet-genz.bento .wh .wh-about details > summary > svg:first-child:first-child { background: var(--wh-c-sky); color: var(--wh-t-sky); }
+.wallet-genz.bento .wh .wh-about :is(.life-save-toggle[aria-expanded="true"], details[open] > summary) > svg:last-child { transform: rotate(180deg); }
+.wallet-genz.bento .wh .wh-about summary:focus-visible { outline: 2.5px solid var(--wh-link); outline-offset: 2px; border-radius: 12px; }
+/* Phần mở ra thẳng hàng với chữ của dòng, không đóng khung trong khung. */
+.wallet-genz.bento .wh .wh-about :is(.life-save-detail, details > p) { padding: 0 2px 14px 47px; border: 0; border-radius: 0; background: none; }
+.wallet-genz.bento .wh .wh-about :is(.life-save-detail p, .life-save > p, details > p) { margin: 0; font-size: calc(.875rem - var(--step) * .015625rem); font-weight: 450; line-height: 1.5; letter-spacing: -.015em; color: var(--wh-soft); }
+.wallet-genz.bento .wh .wh-about .life-save-detail p + p { margin-top: 8px; }
+.wallet-genz.bento .wh .wh-about .life-save > p[role="alert"] { padding: 0 0 12px 47px; font-weight: 600; color: var(--wh-red); }
+.wallet-genz.bento .wh .wh-about .life-save-detail > button { display: flex; align-items: center; gap: 7px; min-height: 42px; margin-top: 10px; padding: 9px 15px; border-radius: var(--bt-pill); background: var(--wh-slip); color: var(--wh-ink); font-size: .875rem; font-weight: 680; line-height: 1.3; letter-spacing: -.02em; }
+.wallet-genz.bento .wh .wh-about .life-confirm { margin: 12px 0 0; padding: 14px; border: 0; border-radius: 17px; background: var(--wh-c-sky); color: var(--wh-t-sky); font-size: .875rem; line-height: 1.45; }
+.wallet-genz.bento .wh .wh-about .life-confirm p { margin-top: 6px; color: inherit; }
+.wallet-genz.bento .wh .wh-about .life-actions { gap: 8px; margin-top: 12px; }
+.wallet-genz.bento .wh .wh-about .life-actions > button { display: grid; place-items: center; min-height: 42px; padding: 9px 12px; border-radius: var(--bt-pill); background: var(--wh-frame); color: var(--wh-ink); font-size: .875rem; font-weight: 700; line-height: 1.25; text-align: center; }
+.wallet-genz.bento .wh .wh-about .life-actions > .life-primary { background: var(--wh-blue); color: var(--wh-on-blue); }
+
+/* Phản hồi khi chạm. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh :is(.wh-main button, .wh-rest button, .wh-books button, .wh-about summary > svg, .wh-about .life-save-toggle > svg) { transition: transform .16s ease; }
+  :where(html:not([data-reduce-motion="true"])) .wallet-genz.bento .wh :is(.wh-main button, .wh-rest button, .wh-books button):active { transform: scale(.965); }
+}
+
+/* Chỗ hẹp dần, do máy nhỏ hay do chữ lớn: trước hết ẩn phần nói thêm, rồi bớt cột. Số ô chia hết cho 2, 3 và 4 nên hàng cuối lúc nào cũng đủ. Ô lớn còn hai cột và sổ tay
+   thành từng hàng ngang đúng lúc thẻ Sắp đến hạn còn hai ô một hàng. */
+@media (max-width: 389px) { .wallet-genz.bento .wh { --say: none; } }
+@media (max-width: 374px) { .wallet-genz.bento .wh { --tail: none; } }
+@media (max-width: 343px) { .wallet-genz.bento .wh { --rest: 3; --tail: inline; } }
+@media (max-width: 429px) { html[data-text-size="large"] .wallet-genz.bento .wh { --say: none; } }
+@media (max-width: 401px) { html[data-text-size="large"] .wallet-genz.bento .wh { --tail: none; } }
+@media (max-width: 374px) { html[data-text-size="large"] .wallet-genz.bento .wh { --rest: 3; --tail: inline; } }
+html[data-text-size="xlarge"] .wallet-genz.bento .wh { --say: none; --tail: none; }
+@media (max-width: 429px) { html[data-text-size="xlarge"] .wallet-genz.bento .wh { --rest: 3; --tail: inline; } }
+@media (max-width: 401px) {
+  html[data-text-size="xlarge"] .wallet-genz.bento .wh { --main: 2; --say: inline; }
+  html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-books { grid-template-columns: minmax(0, 1fr); }
+  html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-books button { grid-template: auto / auto minmax(0, 1fr); gap: 12px; align-items: center; }
+  html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-books button > span:last-child { align-content: center; gap: 2px; }
+}
+@media (max-width: 343px) {
+  html[data-text-size="large"] .wallet-genz.bento .wh { --main: 2; --say: inline; }
+  html[data-text-size="large"] .wallet-genz.bento .wh .wh-books { grid-template-columns: minmax(0, 1fr); }
+  html[data-text-size="large"] .wallet-genz.bento .wh .wh-books button { grid-template: auto / auto minmax(0, 1fr); gap: 12px; align-items: center; }
+  html[data-text-size="large"] .wallet-genz.bento .wh .wh-books button > span:last-child { align-content: center; gap: 2px; }
+}
+@media (max-width: 389px) { html[data-text-size="xlarge"] .wallet-genz.bento .wh .wh-guides .wh-new > i { display: none; } }

@@ -19,6 +19,8 @@ export const PICTURES = {
   card: at('/wallet-cards/pay-card-v1.webp', 250, 230), cash: at('/wallet-cards/pay-cash-v1.webp', 250, 227), bank: at('/wallet-cards/pay-transfer-v1.webp', 250, 246), work: at('/explore-topics/work.webp', 320, 320, [7, 27, 313, 293]),
   planner: at('/fix-art/t-planner.webp', 256, 256, [7, 19, 249, 237]), album: at('/fix-art/t-album.webp', 256, 256, [7, 20, 249, 236]), key: at('/fix-art/t-key.webp', 256, 256, [7, 9, 249, 247]), alert: at('/fix-art/suco-v4.webp', 256, 256, [6, 16, 250, 239]),
   pay: at('/explore-topics/money.webp', 320, 320, [31, 27, 296, 285]), wallet: at('/fix-art/tien-v4.webp', 256, 256, [8, 6, 247, 250]),
+  // Lấy từ kho Hình minh hoạ (Quản trị nội dung, lib/art-library.ts): H105, H97, H94, H31, H95, H49. Hũ xu có bản riêng, lót màu kính phía sau để nền tối không lộ chỗ trong suốt.
+  jar: at('/wallet-cards/jar-v1.webp', 260, 330), report: at('/art-library/report-clip-v1.webp', 268, 330), register: at('/art-library/cash-register-v1.webp', 330, 279), piggy: at('/art-library/pig-pink-coin-v1.webp', 254, 330), book: at('/art-library/notebook-pen-v1.webp', 330, 318), safe: at('/art-library/safe-violet-v1.webp', 330, 262),
 } as const;
 export type PictureId = keyof typeof PICTURES;
 
@@ -31,6 +33,13 @@ export function pictureFit(id: PictureId) {
   const { width, box: [left, top, right, bottom] } = PICTURES[id], w = right - left, h = bottom - top;
   const scale = Math.min(Math.sqrt(PICTURE_FIT.area / (w * h)), PICTURE_FIT.width / w, PICTURE_FIT.height / h), round = (n: number) => Math.round(n * 100) / 100;
   return { width: round(width * scale), left: round(-left * scale), top: round(PICTURE_FIT.foot - bottom * scale) };
+}
+
+/** Đặt hình vào một khung bất kỳ, cũng theo khung thật của vật. `area` giữ cho hình dọc, hình ngang đều to như nhau; `corner` là đặt sát góc trái dưới, không thì nằm giữa. Cùng đơn vị với `frame`. */
+export function pictureIn(id: PictureId, [w, h]: readonly [width: number, height: number], area: number, corner = false) {
+  const { width, box: [left, top, right, bottom] } = PICTURES[id], across = right - left, down = bottom - top;
+  const scale = Math.min(Math.sqrt(area / (across * down)), w / across, h / down), round = (n: number) => Math.round(n * 100) / 100;
+  return { width: round(width * scale), left: round((corner ? 0 : (w - across * scale) / 2) - left * scale), top: round((corner ? h - down * scale : (h - down * scale) / 2) - top * scale) };
 }
 
 // Xét từ trên xuống: từ nói rõ hơn đứng trước (“xăng xe” là xăng, “phòng tập” là thể thao, “nhà thuốc” là sức khoẻ, “dự phòng” là để dành).

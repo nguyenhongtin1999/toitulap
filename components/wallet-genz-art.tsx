@@ -37,8 +37,3 @@ export function WalletDeskArt(){
   <path d="M24 20L27 29L36 32L27 35L24 44L21 35L12 32L21 29Z" fill="#ddd1fc" stroke="#ffffff" strokeWidth="3"/><path d="M211 58L213 64L219 66L213 68L211 74L209 68L203 66L209 64Z" fill="#345bdd"/>
  </svg>;
 }
-
-/* Raster set used only inside Ví; other screens keep WalletIllustration. */
-export function WalletPhoto({id}:{id:WalletTool}){
- return <img className={'wallet-genz-art wallet-photo-art art-'+id} data-wallet-art={id} src={'/wallet-art/'+id+'-v2.webp'} alt="" aria-hidden="true" draggable={false} decoding="async"/>;
-}

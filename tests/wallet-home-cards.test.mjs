@@ -112,7 +112,7 @@ test('Hình cho từng khoản: đoán theo tên, có dấu hay không dấu đ�
 
 test('Năm thẻ: đúng thứ tự, nút Ẩn số tiền che hết, chỗ nào cũng mở đúng nơi', () => {
   const wallet = src('components/wallet-workspace.tsx'), page = src('components/wallet-home-cards.tsx');
-  assert.match(wallet, /<WalletHomeCards today=\{today\} hidden=\{privateAmounts\} amount=\{amount\} [^]*?\/>\n\s*<\/WalletBentoTop>\n\s*<WalletGenZTools onNavigate=\{open\}\/>\n\s*<div className="wallet-os-mini-widgets">/);
+  assert.match(wallet, /<WalletHomeCards today=\{today\} hidden=\{privateAmounts\} amount=\{amount\} [^]*?\/>\n\s*<WalletHomeMore [^]*?\/>\n\s*<\/WalletBentoTop>\n\s*<\/>;/, 'năm thẻ, rồi ba thẻ cuối trang, không còn phần nào khác');
   const body = page.slice(page.indexOf('export function WalletHomeCards')), order = ['>Dự tính 7 ngày<', '<Due due=', '>Tết {tet.name}<', '<Ledger ledger=', '>Theo ghi chép<'].map(t => body.indexOf(t));
   assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), String(order));
   // Mọi số tiền đi qua `amount`, hàm biết chế độ ẩn; số viết gọn tự che khi `hidden`.

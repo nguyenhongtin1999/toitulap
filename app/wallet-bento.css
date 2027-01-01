@@ -1,6 +1,6 @@
 /* Ví theo Bento Sống (ScreenBench · Color Bento & Soft Wallet, MIT © 2026 ScreenBench).
-   Tệp này giữ thẻ số dư và khung viền ngoài kiểu Ví cũ (nét mảnh, vòng cắt trắng 2px, bóng dán); năm phần bên dưới ở
-   wallet-home-cards.css dùng cùng khung đó. Ô công cụ và các thẻ, nút khác giữ đúng bản Gen Z ban đầu. */
+   Tệp này giữ thẻ số dư và khung viền ngoài kiểu Ví cũ (nét mảnh, vòng cắt trắng 2px, bóng dán); các phần bên dưới ở
+   wallet-home-cards.css và wallet-home-more.css dùng cùng khung đó. */
 :root .iphone-shell :is(.wallet-genz, .wallet-genz-sheet).bento {
   --wb-frame-line: rgb(32 34 39 / .25); --wb-frame-shadow: 0 0 0 2px #FFFFFF, 0 4px 0 rgb(32 34 39 / .125), 0 10px 18px rgb(32 34 39 / .08);
 }
