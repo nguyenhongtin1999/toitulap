@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { Compass, House, IdCard, LayoutDashboard, LogIn, PanelBottom, PencilLine, Rocket, Tv } from "lucide-react";
+import { Compass, House, IdCard, LayoutDashboard, LogIn, PanelBottom, PencilLine, Rocket, Shapes, Tv } from "lucide-react";
 import { EditorialOverview } from "./editorial-overview";
 import { EditorialStudio } from "./editorial-studio";
 import { TvChannelDesk } from "./tv-channel-desk";
@@ -26,17 +26,19 @@ const openAuthPages = () => import("./auth-page-library").then(module => module.
 const openLaunches = () => import("./launch-library").then(module => module.LaunchLibrary);
 const openHomes = () => import("./home-library").then(module => module.HomeLibrary);
 const openPanels = () => import("./panel-library").then(module => module.PanelLibrary);
+const openArt = () => import("./art-library").then(module => module.ArtLibrary);
 const openExplore = () => import("./explore-library").then(module => module.ExploreLibrary);
 const AuthPages = ({ navigation }: LibraryProps) => <LazyLibrary open={openAuthPages} navigation={navigation}/>;
 const Launches = ({ navigation }: LibraryProps) => <LazyLibrary open={openLaunches} navigation={navigation}/>;
 const Homes = ({ navigation }: LibraryProps) => <LazyLibrary open={openHomes} navigation={navigation}/>;
 const Panels = ({ navigation }: LibraryProps) => <LazyLibrary open={openPanels} navigation={navigation}/>;
+const Art = ({ navigation }: LibraryProps) => <LazyLibrary open={openArt} navigation={navigation}/>;
 const Explore = ({ navigation }: LibraryProps) => <LazyLibrary open={openExplore} navigation={navigation}/>;
 
-type View = "overview" | "editor" | "tv" | "cards" | "pages" | "launches" | "homes" | "explore" | "panels";
+type View = "overview" | "editor" | "tv" | "cards" | "pages" | "launches" | "homes" | "explore" | "panels" | "art";
 export function EditorialWorkspace() {
   const [view, setView] = useState<View>("overview"), [editor, setEditor] = useState<{ key: number; target?: EditorialRef } | null>(null);
-  const [notice, setNotice] = useState(""), [tvOpened, setTvOpened] = useState(false), [cardsOpened, setCardsOpened] = useState(false), [pagesOpened, setPagesOpened] = useState(false), [launchesOpened, setLaunchesOpened] = useState(false), [homesOpened, setHomesOpened] = useState(false), [exploreOpened, setExploreOpened] = useState(false), [panelsOpened, setPanelsOpened] = useState(false);
+  const [notice, setNotice] = useState(""), [tvOpened, setTvOpened] = useState(false), [cardsOpened, setCardsOpened] = useState(false), [pagesOpened, setPagesOpened] = useState(false), [launchesOpened, setLaunchesOpened] = useState(false), [homesOpened, setHomesOpened] = useState(false), [exploreOpened, setExploreOpened] = useState(false), [panelsOpened, setPanelsOpened] = useState(false), [artOpened, setArtOpened] = useState(false);
   const guards = useRef<Partial<Record<"card" | "guide" | "tv", EditGuard>>>({}), serial = useRef(0);
   const report = useCallback<ReportEditGuard>((kind, guard) => {
     if (guard) guards.current[kind] = guard;
@@ -52,6 +54,7 @@ export function EditorialWorkspace() {
     if (next === "homes") setHomesOpened(true);
     if (next === "explore") setExploreOpened(true);
     if (next === "panels") setPanelsOpened(true);
+    if (next === "art") setArtOpened(true);
     setView(next);
   }
   function open(target: EditorialRef) {
@@ -74,6 +77,7 @@ export function EditorialWorkspace() {
     <button type="button" aria-pressed={current === "homes"} onClick={() => choose("homes")}><House size={17}/> Màn hình chính</button>
     <button type="button" aria-pressed={current === "explore"} onClick={() => choose("explore")}><Compass size={17}/> Trang Khám phá</button>
     <button type="button" aria-pressed={current === "panels"} onClick={() => choose("panels")}><PanelBottom size={17}/> Panel</button>
+    <button type="button" aria-pressed={current === "art"} onClick={() => choose("art")}><Shapes size={17}/> Hình minh hoạ</button>
   </nav>;
   return <>
     <div hidden={view !== "overview"} inert={view !== "overview"}>
@@ -102,6 +106,9 @@ export function EditorialWorkspace() {
     </div>}
     {panelsOpened && <div hidden={view !== "panels"} inert={view !== "panels"}>
       <Panels navigation={tabs("panels")}/>
+    </div>}
+    {artOpened && <div hidden={view !== "art"} inert={view !== "art"}>
+      <Art navigation={tabs("art")}/>
     </div>}
   </>;
 }
