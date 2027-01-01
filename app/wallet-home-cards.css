@@ -10,8 +10,8 @@
   --wh-paper: #FFFFFF; --wh-frame: #FFFFFF; --wh-ink: #202227; --wh-soft: #57555F; --wh-red: #A82018; --wh-in: #0E5A34; --wh-link: #1F47C4; --wh-soft-line: #ECEAE4;
   --wh-blue: #345BDD; --wh-blue-line: #263A9D; --wh-on-blue: #FFFDF7; --wh-on-blue-soft: #E2E9FC; --wh-on-blue-red: #FFC7BE; --wh-yellow: #FFD41F; --wh-tag-ink: #202227;
   --wh-tet: #DA3B2C; --wh-tet-line: #9C2418; --wh-on-tet: #FFFFFF; --wh-tet-big: #FFE05C;
-  /* Thẻ Dự tính 7 ngày. Nhóm --wh-blue ở trên dành cho đầu các trang con và nút chính. */
-  --wh-week: #DCCFFF; --wh-week-line: #9A84E0; --wh-week-ink: #24164F; --wh-week-soft: #4A3D79; --wh-week-num: #3D22A8; --wh-week-red: #A32018; --wh-week-idea: #EFE9FF; --wh-week-dash: #A796D2;
+  /* Thẻ Dự tính 7 ngày: nền tím nhạt, số tiền lớn màu xanh (chủ app chọn ngày 1/1/2027). Nhóm --wh-blue ở trên dành cho đầu các trang con và nút chính. */
+  --wh-week: #DCCFFF; --wh-week-line: #9A84E0; --wh-week-ink: #24164F; --wh-week-soft: #4A3D79; --wh-week-num: #1F47C4; --wh-week-red: #A32018; --wh-week-idea: #EFE9FF; --wh-week-dash: #A796D2;
   --wh-slot: #FFFFFF; --wh-slot-ink: #202227; --wh-slot-late: #FFD8D2; --wh-slot-late-ink: #A82018; --wh-slot-in: #C8F0D8; --wh-slot-in-ink: #0E4B2C;
   --wh-due-late: #FFDAD4; --wh-due-violet: #E3D9FF; --wh-due-yellow: #FFEBAA; --wh-due-sky: #D3E7FF; --wh-due-peach: #FFE0C7; --wh-due-mint: #CDF1DA;
   --wh-c-yellow: #FFE79A; --wh-t-yellow: #6B4A00; --wh-b-yellow: #FFC93C; --wh-c-peach: #FFDCBD; --wh-t-peach: #8A4208; --wh-b-peach: #FF9F5A; --wh-c-sky: #CCE4FF; --wh-t-sky: #0E4C8C; --wh-b-sky: #6FA8F5;
@@ -23,7 +23,7 @@
   --wh-paper: #1F1F23; --wh-frame: #34343B; --wh-ink: #F2F2EF; --wh-soft: #B4B3AD; --wh-red: #FFB0A5; --wh-in: #A6E7C2; --wh-link: #AFC3FF; --wh-soft-line: #33333A;
   --wh-blue: #2F52C9; --wh-blue-line: #6D86E6; --wh-on-blue: #FFFDF7; --wh-on-blue-soft: #E2E9FC; --wh-on-blue-red: #FFC7BE; --wh-yellow: #FFD41F; --wh-tag-ink: #202227;
   --wh-tet: #B93024; --wh-tet-line: #E0776C; --wh-on-tet: #FFFFFF; --wh-tet-big: #FFE05C;
-  --wh-week: #43347C; --wh-week-line: #8E7AD8; --wh-week-ink: #F4F0FF; --wh-week-soft: #D3C9F5; --wh-week-num: #DDD0FF; --wh-week-red: #FFC7BE; --wh-week-idea: #55468F; --wh-week-dash: #7D6CB8;
+  --wh-week: #43347C; --wh-week-line: #8E7AD8; --wh-week-ink: #F4F0FF; --wh-week-soft: #D3C9F5; --wh-week-num: #B4CCFF; --wh-week-red: #FFC7BE; --wh-week-idea: #55468F; --wh-week-dash: #7D6CB8;
   --wh-slot: #261F48; --wh-slot-ink: #F4F1FF; --wh-slot-late: #FFD8D2; --wh-slot-late-ink: #A82018; --wh-slot-in: #C8F0D8; --wh-slot-in-ink: #0E4B2C;
   --wh-due-late: #552A25; --wh-due-violet: #3B2F63; --wh-due-yellow: #4B3E16; --wh-due-sky: #213C5E; --wh-due-peach: #533620; --wh-due-mint: #1E4633;
   --wh-c-yellow: #4B3E16; --wh-t-yellow: #FFE28F; --wh-b-yellow: #F2C23C; --wh-c-peach: #533620; --wh-t-peach: #FFD2AC; --wh-b-peach: #F29A5B; --wh-c-sky: #213C5E; --wh-t-sky: #C4DEFF; --wh-b-sky: #6FA8F5;

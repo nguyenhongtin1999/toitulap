@@ -190,7 +190,8 @@ test('Năm thẻ: chữ đủ to, đủ tương phản cả sáng lẫn tối, c
     at('--wh-ink', '--wh-paper', 7); at('--wh-soft', '--wh-paper', 4.5); at('--wh-red', '--wh-paper', 4.5); at('--wh-paper', '--wh-ink', 7);
     // Thẻ xanh, thẻ đỏ: số lớn từ 3, chữ thường từ 4.5.
     at('--wh-on-blue', '--wh-blue', 4.5); at('--wh-on-blue-soft', '--wh-blue', 4.5); at('--wh-yellow', '--wh-blue', 3); at('--wh-on-blue-red', '--wh-blue', 3); at('--wh-tag-ink', '--wh-yellow', 7);
-    // Dự tính 7 ngày (chủ app yêu cầu đổi màu ngày 1/1/2027): nền tím nhạt cùng màu với thẻ Sổ tay tiền nhỏ, số lớn tím đậm, ngày chưa có khoản nhạt hơn thẻ một chút.
+    // Dự tính 7 ngày (chủ app yêu cầu đổi màu ngày 1/1/2027): nền tím nhạt cùng màu với thẻ Sổ tay tiền nhỏ, số lớn màu xanh, ngày chưa có khoản nhạt hơn thẻ một chút.
+    assert.equal(v['--wh-week-num'], name === 'sáng' ? '#1F47C4' : '#B4CCFF', 'số tiền lớn màu xanh, theo ảnh chủ app khoanh');
     at('--wh-week-ink', '--wh-week', 7); at('--wh-week-num', '--wh-week', 4.5); at('--wh-week-soft', '--wh-week', 4.5); at('--wh-week-red', '--wh-week', 4.5); for (const ink of ['--wh-week-soft', '--wh-week-ink']) at(ink, '--wh-week-idea', 4.5);
     at('--wh-on-tet', '--wh-tet', 4.5); at('--wh-tet-big', '--wh-tet', 3);
     for (const slot of ['', '-late', '-in']) at(`--wh-slot${slot}-ink`, `--wh-slot${slot}`, 4.5);
