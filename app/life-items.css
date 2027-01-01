@@ -358,10 +358,6 @@
 .challenge-dots li[data-today]{outline:2px solid #e0a100;outline-offset:1px}
 .life-scale>div.people-date{grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin:0}
 /* Điểm Tự Lập */
-.progress-hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:6px 0 4px;padding:18px;border-radius:24px;border:1px solid rgba(30,110,90,.14);background:linear-gradient(135deg,#e1f5ee,#e6efff);color:#173a33}
-.iphone-shell[data-theme="dark"] .progress-hero{background:linear-gradient(135deg,#183a33,#1d2b47);color:#e6f7f1;border-color:rgba(150,230,210,.15)}
-.progress-hero .habits-kicker{color:inherit;opacity:.7}
-.progress-hero h2{margin:2px 0 6px;font-size:1.3rem;font-weight:820;letter-spacing:-.02em}
 .progress-ring-wrap{position:relative;width:108px;height:108px;flex:none}
 .progress-ring-wrap>span{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;line-height:1}
 .progress-ring-wrap strong{font-size:2rem;font-weight:850;letter-spacing:-.03em}
@@ -373,49 +369,6 @@
 .score-ring-track{stroke:rgba(20,60,50,.1)}
 .iphone-shell[data-theme="dark"] .score-ring-track{stroke:rgba(255,255,255,.12)}
 .score-ring-value{stroke:#1f9d6b;stroke-linecap:round}
-.progress-delta{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(40,60,80,.1);color:#4a5868;font-size:.76rem;font-weight:720}
-.progress-delta[data-up]{background:rgba(31,157,107,.14);color:#157452}
-.iphone-shell[data-theme="dark"] .progress-delta{color:#c4cfdc;background:rgba(255,255,255,.1)}
-.iphone-shell[data-theme="dark"] .progress-delta[data-up]{color:#8be3bd}
-.progress-level-line{display:flex;align-items:center;gap:5px;margin:8px 0 0;font-size:.84rem;opacity:.85}
-.progress-explain{margin:0 0 10px;font-size:.92rem;line-height:1.5}
-.progress-tip{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 13px;border-radius:16px;background:var(--life-tint);border:1px solid var(--life-border)}
-.progress-tip>span{display:grid;gap:3px;flex:1}
-.progress-tip strong{font-size:.88rem}
-.progress-tip small{font-size:.8rem;line-height:1.45;color:var(--life-muted)}
-.progress-tip button{display:inline-flex;align-items:center;gap:2px;flex:none}
-.score-areas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
-.score-areas li{display:grid;gap:7px;padding:12px 13px;border-radius:16px;background:var(--life-surface);border:1px solid var(--life-border)}
-.score-areas li>div{display:flex;align-items:center;gap:8px}
-.score-areas li>div strong{font-size:.92rem;font-weight:760}
-.score-areas li>div b{margin-left:auto;font-size:1.05rem;font-weight:820}
-.score-areas li[data-empty]>div b{font-size:.78rem;font-weight:650;color:var(--life-muted)}
-.score-areas li[data-empty] .ledger-bar{opacity:.5}
-.score-areas small{font-size:.78rem;line-height:1.45;color:var(--life-muted)}
-.score-weight{padding:1px 7px;border-radius:999px;background:var(--life-soft);font-size:.7rem;font-weight:700;color:var(--life-muted)}
-.progress-trend .growth-bar em{font-style:normal;font-size:.72rem;font-weight:750;min-height:1em}
-.badge-grid{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.badge-grid li{display:grid;align-content:start;gap:4px;padding:12px;border-radius:16px;background:var(--life-surface);border:1px solid var(--life-border);color:var(--life-muted)}
-.badge-grid li[data-unlocked]{background:linear-gradient(160deg,#fff6d6,#ffeec4);border-color:#f0d27a;color:#4a3a10}
-.iphone-shell[data-theme="dark"] .badge-grid li[data-unlocked]{background:linear-gradient(160deg,#3d3417,#352a12);border-color:#7a6326;color:#f7e7b4}
-.badge-grid strong{font-size:.86rem;font-weight:780;color:var(--life-text);line-height:1.3}
-.badge-grid li[data-unlocked] strong{color:inherit}
-.badge-grid small{font-size:.74rem;line-height:1.4}
-.badge-grid .ledger-bar{margin-top:4px}
-.badge-count{font-weight:700}
-.badge-medal{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--life-soft);color:var(--life-muted);margin-bottom:2px}
-.badge-grid li[data-unlocked] .badge-medal{background:#ffd51e;color:#5a4300}
-.level-ladder{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.level-ladder li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--life-border);background:var(--life-surface)}
-.level-ladder li>span:nth-child(2){display:grid;gap:2px;flex:1}
-.level-ladder strong{font-size:.9rem}
-.level-ladder small{font-size:.76rem;color:var(--life-muted)}
-.level-dot{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--life-soft);color:var(--life-muted)}
-.level-ladder li[data-state="past"] .level-dot{background:rgba(31,157,107,.16);color:#1f9d6b}
-.level-ladder li[data-state="now"]{border-color:#1f9d6b;background:rgba(31,157,107,.08)}
-.level-ladder li[data-state="now"] .level-dot{background:#1f9d6b;color:#fff}
-.level-ladder li[data-state="next"]{opacity:.7}
-.progress-toggle{margin:16px 2px 8px}
 .score-today-main{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left}
 .score-today-main>span:nth-child(2){display:grid;gap:2px;flex:1}
 .score-today-main strong{font-size:.95rem}
@@ -430,7 +383,6 @@
 .life-backup-pick{cursor:pointer}
 .life-backup-plan{margin:4px 0 0!important;font-size:12px!important;font-weight:650}
 .life-backup-plan[data-problem],.life-backup-error{color:#b4372a}
-.sleep-bars.progress-trend{grid-template-columns:repeat(8,1fr);gap:5px}
 /* Nước & năng lượng */
 .water-head{display:flex;align-items:center;gap:10px;color:#1f74c4}
 .water-head span{display:grid;gap:1px;color:var(--life-text)}
@@ -596,7 +548,7 @@
 .circle-kinds li span{display:grid;gap:2px}
 .circle-kinds small{color:var(--life-muted);font-size:.82rem}
 
-/* Đợt 7.4: học & mục tiêu, tập luyện, lộ trình 30 ngày, kỷ lục, mốc đời, đầu tháng, nhìn lại năm */
+/* Đợt 7.4: học & mục tiêu, tập luyện, đầu tháng, nhìn lại năm */
 .growth-groups{margin:12px 0 0}
 .gm-pick{display:grid;gap:4px;justify-items:start;margin:4px 0 14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#eaf0ff,#fdf0e6);color:#24304e}
 .iphone-shell[data-theme="dark"] .gm-pick{background:linear-gradient(135deg,#202c4a,#3a2c22);color:#e9eeff}
@@ -656,53 +608,8 @@
 .workout-days i{width:5px;height:5px;border-radius:50%;background:var(--life-accent)}
 .workout-kinds span{padding:7px 11px;border-radius:12px;background:var(--life-soft);color:var(--life-muted);font-size:.8rem}
 .workout-weekdays button{min-width:46px;justify-content:center}
-.p30-intro{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;margin:0 0 12px;background:linear-gradient(135deg,#e7f2ff,#f1fae6);color:#1f3046}
-.iphone-shell[data-theme="dark"] .p30-intro{background:linear-gradient(135deg,#1d2c44,#23361f);color:#e6f0ff}
-.p30-intro h3{margin:4px 0 6px;font-size:1.1rem}
-.p30-intro p{margin:0 0 8px;font-size:.88rem;line-height:1.5}
-.p30-preview{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
-.p30-preview li{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:13px;background:var(--life-soft)}
-.p30-preview b{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--life-surface);font-size:.8rem}
-.p30-preview span{display:grid}.p30-preview small{color:var(--life-muted);font-size:.76rem}
-.p30-grid{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0;padding:0}
-.p30-grid button{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-muted);font-weight:780;font-size:.85rem}
-.p30-grid button[data-status="done"]{background:#3d9d6c;border-color:#3d9d6c;color:#fff}
-.p30-grid button[data-status="open"]{color:var(--life-text);border-style:dashed}
-.p30-grid button[data-next]{border:2px solid var(--life-accent);border-style:solid;color:var(--life-text)}
-.p30-grid button[data-status="locked"]{opacity:.5}
-.p30-grid button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--life-tint)}
-.p30-day{display:grid;gap:4px;padding:14px;border-radius:18px;border:1px solid var(--life-border);background:var(--life-surface);margin:0 0 12px}
-.p30-day h3{margin:2px 0;font-size:1.05rem}
-.p30-day p{margin:0;font-size:.9rem;line-height:1.5}
-.p30-done{display:flex;gap:6px;align-items:flex-start;color:#2a7a52;font-weight:650}
-.iphone-shell[data-theme="dark"] .p30-done{color:#8fe0bb}
-.p30-actions{margin-top:6px}
-.p30-actions button{display:inline-flex;align-items:center;gap:4px}
-.p30-mark{display:flex;gap:8px;margin-top:6px}
-.p30-mark input{flex:1;min-width:0}
 .life-confirm{margin:8px 0;padding:12px;border-radius:14px;border:1px dashed var(--life-border)}
 .life-confirm p{margin:0 0 8px;font-size:.86rem}
-.record-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.record-list li{display:grid;gap:3px;padding:14px;border-radius:18px;border:1px solid var(--life-border);background:var(--life-surface)}
-.record-list li[data-near]{border-color:#e0a01b;background:linear-gradient(140deg,var(--life-surface),rgba(224,160,27,.12))}
-.record-list li[data-empty]{opacity:.7}
-.record-title{font-size:.78rem;font-weight:780;letter-spacing:.02em;color:var(--life-muted);text-transform:uppercase}
-.record-list strong{font-size:1.5rem;font-weight:860;color:var(--life-text)}
-.record-list strong small{font-size:.82rem;font-weight:600;color:var(--life-muted)}
-.record-list li>small{color:var(--life-muted);font-size:.82rem}
-.record-now{font-size:.84rem;color:var(--life-text)}
-.record-list .ledger-bar{margin-top:4px}
-.record-hint{margin:4px 0 0;font-size:.84rem;font-weight:650;color:#9a6400}
-.iphone-shell[data-theme="dark"] .record-hint{color:#ffd77a}
-.timeline-list{list-style:none;margin:0 0 8px;padding:0 0 0 6px;border-left:2px solid var(--life-border);display:grid;gap:10px}
-.timeline-list li{position:relative;padding-left:18px}
-.timeline-dot{position:absolute;left:-8px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--life-accent);box-shadow:0 0 0 4px var(--life-soft)}
-.timeline-list li[data-kind="record"] .timeline-dot{background:#e0a01b}.timeline-list li[data-kind="goal"] .timeline-dot{background:#9a5bd6}.timeline-list li[data-kind="journey"] .timeline-dot{background:#3d9d6c}
-.timeline-list li>div{display:grid;gap:3px;padding:11px 13px;border-radius:15px;background:var(--life-surface);border:1px solid var(--life-border)}
-.timeline-meta{display:flex;gap:8px;align-items:center;font-size:.76rem;color:var(--life-muted);font-weight:650}
-.timeline-meta em{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--life-tint);color:var(--life-accent);font-weight:800}
-.timeline-list strong{font-size:.95rem}
-.timeline-list small{color:var(--life-muted);font-size:.82rem}
 .ritual-step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--life-border)}
 .ritual-step>div{flex:1;min-width:0;display:grid;gap:6px}
 .ritual-step h4{margin:3px 0 0;font-size:1rem}
@@ -733,7 +640,7 @@
 .year-key{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}
 .year-story pre{white-space:pre-wrap;font:inherit;font-size:.9rem;line-height:1.6;margin:6px 0 10px}
 .year-story h3{display:flex;align-items:center;gap:6px}
-.ritual-step h4,.year-hero h3,.p30-day h3,.p30-intro h3{font-weight:820}
+.ritual-step h4,.year-hero h3{font-weight:820}
 .ritual-rows li>span{display:grid;gap:2px;min-width:0}
 .ritual-rows small{color:var(--life-muted)}
 .ritual-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -741,7 +648,7 @@
 .gm-task{display:grid;gap:1px}
 .gm-task .gm-done-date{font-size:.74rem;font-weight:600}
 
-/* Đợt 7.5: bài đọc, Cò gợi ý, thư của Cò, thử thách tuần, báo cáo in, gói nội dung */
+/* Đợt 7.5: bài đọc, Cò gợi ý, báo cáo in, gói nội dung */
 .article-link{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0;padding:11px 13px;border-radius:14px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-text);text-align:left}
 .article-link svg{flex:0 0 auto;color:var(--life-accent)}
 .article-link span{display:grid;gap:1px;min-width:0}
@@ -771,18 +678,6 @@
 .coach-rule{align-items:flex-start;margin:8px 0}
 .coach-rule span{display:grid;gap:2px}.coach-rule small{color:var(--life-muted);font-weight:500}
 .coach-log li>span{display:grid;gap:2px}.coach-log small{color:var(--life-muted)}
-.coach-letters li[data-unread] .commit-main strong{color:var(--life-accent)}
-.coach-letters strong svg{vertical-align:-2px}
-.weekly-card{display:flex;gap:12px;align-items:flex-start;padding:15px;border-radius:18px;margin:0 0 12px;background:linear-gradient(135deg,#eef0ff,#fff3e2);color:#2a2b45}
-.weekly-card[data-state="done"]{background:linear-gradient(135deg,#dff4e7,#f2f8d9);color:#1d4a33}
-.weekly-card[data-state="declined"]{opacity:.8}
-.iphone-shell[data-theme="dark"] .weekly-card{background:linear-gradient(135deg,#24284a,#3a2f20);color:#eceeff}
-.iphone-shell[data-theme="dark"] .weekly-card[data-state="done"]{background:#1c3a2b;color:#dff5e8}
-.weekly-card>div{flex:1;min-width:0;display:grid;gap:5px}
-.weekly-card strong{font-size:1.05rem;font-weight:820}
-.weekly-card p{margin:0;font-size:.86rem;line-height:1.5;opacity:.88}
-.weekly-card small{font-size:.8rem;opacity:.85}
-.weekly-history{display:block}
 .print-card h3{display:flex;align-items:center;gap:6px;margin:0 0 4px}
 .print-card .life-chips{margin:8px 0 0}
 .content-pack .pack-group{border:1px solid var(--life-border,rgba(20,35,65,.12));border-radius:12px;padding:8px 12px;margin:10px 0}
@@ -795,7 +690,7 @@
 .content-pack .pack-preview p{margin:0 0 6px}
 .content-pack .pack-preview .life-text-button{margin-top:6px;border:0;background:none;color:var(--personal-muted);font-weight:650;padding:4px 0}
 
-/* Giai đoạn 8: khung giờ, cam kết tuần, thẻ tín dụng, mua món lớn, giấc mơ */
+/* Giai đoạn 8: khung giờ, thẻ tín dụng, mua món lớn, giấc mơ */
 .day-blocks-card .day-blocks-now{margin:0 0 6px;padding:8px 10px;border-radius:12px;background:var(--life-soft,#eef1f6);font-size:.84rem;line-height:1.4}
 .day-blocks-card .day-blocks-now b{font-weight:750}
 .day-blocks-card li[data-now]{margin:0 -8px;padding:0 8px;border-radius:12px;background:rgba(47,111,228,.08)}
@@ -817,11 +712,6 @@
 .day-plan-tpl-save input{flex:1;min-width:0}
 .day-plan-tpl{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--life-border,rgba(20,35,65,.1))}
 .day-plan-tpl>span{flex:1;display:grid;gap:1px}.day-plan-tpl small{color:var(--life-muted);font-size:.76rem}
-.commit-card h3{display:flex;align-items:center;gap:6px;margin:0 0 6px}
-.commit-card blockquote{margin:4px 0 6px;padding:8px 12px;border-left:3px solid var(--life-accent,#254fd8);border-radius:0 12px 12px 0;background:var(--life-soft,#eef1f6);font-size:.95rem;line-height:1.5;font-weight:600}
-.commit-card[data-met] blockquote{border-left-color:#1f9d6b}
-.commit-card .ledger-bar{margin:6px 0 2px}
-.commit-card .weekly-history{margin-top:8px;font-size:.8rem;color:var(--life-muted)}
 .ledger-bar[data-over] b{background:#d9542f}
 .bigbuy-card[data-ready]{border-color:rgba(31,157,107,.45)}
 .bigbuy-actions{justify-content:flex-start;flex-wrap:wrap;margin-top:8px}

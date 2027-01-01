@@ -147,7 +147,7 @@ test('Đợt 3: thẻ Hôm nay của Điểm Tự Lập, Ký ức & bài học, 
     assert.match(read(`components/${file}.tsx`), new RegExp(`export function ${hook}\\(`), hook);
   }
   // Màn Điểm Tự Lập dùng lại phần tính điểm của thẻ, không chép hai nơi.
-  assert.match(read('components/progress-workspace.tsx'), /import \{ Ring, shortDate, useScoreBooks, useScoreCardShown \} from '\.\/progress-today';/);
+  assert.match(read('components/progress-workspace.tsx'), /import \{ useScoreBooks \} from '\.\/progress-today';/); assert.match(read('components/progress-week.tsx'), /import \{ useScoreCardShown \} from '\.\/progress-today';/);
   for (const file of ['people', 'growth', 'reflect']) assert.doesNotMatch(read(`components/${file}-workspace.tsx`), /TodayTileCard/, file);
   const graph = staticGraph('web-pages/main.tsx');
   for (const file of ['progress-today', 'people-today', 'growth-today', 'reflect-today']) assert.ok(graph.files.has(`components/${file}.tsx`), file + ' vẫn trong gói chính');

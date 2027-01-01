@@ -86,6 +86,7 @@ import "./housing-upgrade.css";
 import "./pet-genz.css";
 import "./habits.css";
 import "./habit-bento.css";
+import "./progress-bento.css";
 import "./life-items.css";
 import "./people-bento.css";
 import "./growth-bento.css";

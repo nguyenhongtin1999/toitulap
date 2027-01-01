@@ -122,7 +122,7 @@ export function scoreWeek(books: ScoreBooks, weekStart: string, today: string): 
   return { weekStart, weekEnd, total: weight ? Math.round(sum / weight) : null, areas };
 }
 
-export type SelfScore = WeekScore & { deltaPrev: number | null; strongest: AreaScore | null; weakest: AreaScore | null; explanation: string; trend: { weekStart: string; total: number | null }[] };
+export type SelfScore = WeekScore & { deltaPrev: number | null; strongest: AreaScore | null; weakest: AreaScore | null; explanation: string; trend: { weekStart: string; total: number | null }[]; /** Đủ năm mảng của từng tuần trong `trend`, cho trang Tiến độ. */ weeks: WeekScore[] };
 export function selfScore(books: ScoreBooks, today: string, weeks = 8): SelfScore {
   const monday = mondayOf(today);
   const trend = Array.from({ length: weeks }, (_, i) => scoreWeek(books, addDays(monday, -7 * (weeks - 1 - i)), today));
@@ -136,7 +136,7 @@ export function selfScore(books: ScoreBooks, today: string, weeks = 8): SelfScor
     : strongest && weakest && strongest.key !== weakest.key
       ? `“${strongest.label}” đang kéo điểm lên (${strongest.score}). “${weakest.label}” đang thấp nhất (${weakest.score}), cải thiện mảng này tăng điểm nhanh nhất.`
       : `Mới có ${scored.length} mảng có dữ liệu. Ghi thêm ở các mảng còn trống để điểm phản ánh đủ tuần của bạn.`;
-  return { ...cur, deltaPrev, strongest, weakest, explanation, trend: trend.map(w => ({ weekStart: w.weekStart, total: w.total })) };
+  return { ...cur, deltaPrev, strongest, weakest, explanation, trend: trend.map(w => ({ weekStart: w.weekStart, total: w.total })), weeks: trend };
 }
 
 // Cấp độ: mỗi lần điểm danh thói quen hoặc thử thách là một điểm kinh nghiệm.
@@ -292,8 +292,8 @@ export function badges(books: ScoreBooks, today: string, trend: { total: number 
   const commits = of<{ area: AreaKey; target: number }>(books.goals, 'commit');
   const thisMonday = mondayOf(today);
   const commitsMet = commits.filter(c => { const start = `${c.id.slice(3, 7)}-${c.id.slice(7, 9)}-${c.id.slice(9, 11)}`; if (start >= thisMonday) return false; const sc = scoreWeek(books, start, today).areas.find(a => a.key === c.data.area)?.score ?? null; return sc !== null && sc >= c.data.target; }).length;
-  add('score', 'commit-1', 'Lời hứa với mình', 'Viết cam kết tuần đầu tiên.', commits.length, 1);
-  add('score', 'commit-met-4', 'Giữ lời bốn tuần', 'Đạt mốc cam kết trong 4 tuần.', commitsMet, 4);
+  add('score', 'commit-1', 'Lời hứa với mình', 'Viết lời hứa tuần đầu tiên.', commits.length, 1);
+  add('score', 'commit-met-4', 'Giữ lời bốn tuần', 'Giữ được lời hứa trong 4 tuần.', commitsMet, 4);
   add('money', 'card-clean-1', 'Thẻ sạch nợ', 'Trả hết dư nợ một thẻ tín dụng đã ghi.', of<{ debt: number; payments: unknown[] }>(books.money, 'ccard').filter(c => c.data.debt === 0 && c.data.payments.length > 0).length, 1);
   const buys = of<{ target: number; adds: { amount: number }[] }>(books.money, 'bigbuy');
   add('money', 'bigbuy-1', 'Món lớn có kế hoạch', 'Lập kế hoạch để dành cho một món đồ lớn.', buys.length, 1);

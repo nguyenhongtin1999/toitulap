@@ -121,7 +121,7 @@ test('weekly commitment: Monday ids, progress from the area score, history and l
   assert.equal(v.history.length, 1); assert.equal(v.history[0].met, true); assert.equal(v.metCount, 1);
   assert.match(commitLine({ habits, goals }, last, T), /đã giữ lời/);
   const letter = composeLetter({ habits, goals }, 'week', last, addDays(last, 6), T);
-  assert.match(letter.letter.body, /cam kết tuần “Đi bộ mỗi ngày”/);
+  assert.match(letter.letter.body, /lời hứa tuần “Đi bộ mỗi ngày”/);
   const list = badges({ habits, goals }, T, []);
   assert.ok(list.find(b => b.key === 'commit-1').unlocked);
   assert.equal(list.find(b => b.key === 'commit-met-4').current, 1);

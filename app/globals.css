@@ -1845,7 +1845,6 @@ html[data-reduce-motion="true"] .home-motto:has(.home-motto-hit:active) { transf
   backdrop-filter: blur(24px) saturate(1.2);
 }
 
-.weekly-card,
 .focus-card {
   padding: 14px;
 }

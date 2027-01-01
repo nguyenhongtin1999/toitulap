@@ -38,8 +38,8 @@ export function commitLine(b: ScoreBooks, monday: string, today: string): string
   const row = (b.goals ?? []).find(i => i.kind === 'commit' && i.id === commitId(monday));
   if (!row) return null;
   const c = row.data as unknown as WeekCommitment, final = scoreOf(b, monday, c.area, today);
-  if (final === null) return `Về cam kết tuần “${c.text}”: mảng ${areaLabel(c.area).toLowerCase()} chưa có dữ liệu để tính.`;
+  if (final === null) return `Về lời hứa tuần “${c.text}”: mảng ${areaLabel(c.area).toLowerCase()} chưa có dữ liệu để tính.`;
   return final >= c.target
-    ? `Về cam kết tuần “${c.text}”: bạn đã giữ lời, mảng ${areaLabel(c.area).toLowerCase()} đạt ${final} điểm, qua mốc ${c.target}.`
-    : `Về cam kết tuần “${c.text}”: mảng ${areaLabel(c.area).toLowerCase()} được ${final} điểm, chưa tới mốc ${c.target}. Tuần sau chọn mốc vừa sức hơn cũng là một cách giữ lời.`;
+    ? `Về lời hứa tuần “${c.text}”: bạn đã giữ lời, mảng ${areaLabel(c.area).toLowerCase()} đạt ${final} điểm, qua mốc ${c.target}.`
+    : `Về lời hứa tuần “${c.text}”: mảng ${areaLabel(c.area).toLowerCase()} được ${final} điểm, chưa tới mốc ${c.target}. Tuần sau chọn mốc vừa sức hơn cũng là một cách giữ lời.`;
 }

@@ -115,10 +115,10 @@ export function smartSuggestions(b: CoachBooks, today: string, nowMs = Date.now(
     const days = Array.from({ length: 7 }, (_, i) => addDays(today, -1 - i)), done = days.reduce((s, d) => s + (checksByDay.get(d) ?? 0), 0), rate = done / (habits.length * 7);
     if (rate >= 0.8) out.push({ key: 'habits-good', tone: 'good', title: `7 ngày qua bạn giữ ${Math.round(rate * 100)}% thói quen`, text: 'Nhịp rất tốt. Giữ nguyên, đừng thêm việc mới vội.', target: { app: 'habits' } });
   }
-  // 13) Đầu tuần chưa có cam kết tuần (chỉ khi đã từng viết, để không làm phiền người chưa dùng).
+  // 13) Đầu tuần chưa có lời hứa tuần (chỉ khi đã từng viết, để không làm phiền người chưa dùng).
   const weekday = new Date(today + 'T00:00:00Z').getUTCDay(), monday = mondayOf(today);
   const commits = (b.goals ?? []).filter(i => i.kind === 'commit');
-  if ((weekday === 1 || weekday === 2) && commits.length && !commits.some(c => c.id === commitId(monday))) out.push({ key: 'commit-week', tone: 'info', title: 'Viết cam kết cho tuần này', text: 'Một câu cụ thể, một mảng muốn giữ. Cuối tuần điểm của mảng đó cho biết bạn đã giữ lời chưa.', target: { app: 'progress', view: 'week' } });
+  if ((weekday === 1 || weekday === 2) && commits.length && !commits.some(c => c.id === commitId(monday))) out.push({ key: 'commit-week', tone: 'info', title: 'Viết lời hứa cho tuần này', text: 'Một câu cụ thể, một mảng muốn giữ. Cuối tuần điểm của mảng đó cho biết bạn đã giữ lời chưa.', target: { app: 'progress', view: 'week' } });
   // 14) Kế hoạch mua món lớn chậm hơn nhịp đã đặt từ một tháng tiền góp trở lên.
   for (const v of purchaseViews(b.money ?? [], today)) if (!v.bought && !v.ready && v.behind >= v.p.monthly) { out.push({ key: `bigbuy-${v.id}`, tone: 'info', title: `“${v.p.name}” chậm nhịp ${vnd(v.behind)}`, text: `Theo kế hoạch ${vnd(v.p.monthly)} mỗi tháng, đến nay nên có ${vnd(v.expected)}; bạn đang có ${vnd(v.saved)}. Góp thêm hoặc dời ngày dự kiến cho vừa sức.`, target: { app: 'money', view: 'bigbuy' } }); break; }
   // 16) Thu/chi định kỳ đang chờ xác nhận.
