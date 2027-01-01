@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { SPRINGS, css, springAt, springLinear } from '../scripts/motion-springs.mjs';
 import { balanceRanges, balanceSeries, sparkPath } from '../lib/wallet-widget.ts';
 import { agendaNowY } from '../lib/day-blocks.ts';
-import { bentoLayout, notifyStackLayout, stampCard, stampSeed } from '../lib/card-stacks.ts';
+import { bentoLayout, notifyStackLayout, stampCard } from '../lib/card-stacks.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -126,7 +126,7 @@ test('Chồng thông báo: vị trí đúng thông số Motionary', () => {
   assert.equal(notifyStackLayout(2, false).height, 64 + 12);
 });
 
-test('Thẻ đóng dấu: mỗi ngày trong chuỗi một dấu, đủ 8 là trọn chặng', () => {
+test('Thẻ chuỗi ngày: mỗi ngày trong chuỗi một viên, đủ 8 là đầy thẻ', () => {
   const days = (end, n) => new Set(Array.from({ length: n }, (_, i) => { const d = new Date(end + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - i); return d.toISOString().slice(0, 10); }));
   const today = '2026-12-05';
   const empty = stampCard(new Set(), today);
@@ -147,20 +147,14 @@ test('Thẻ đóng dấu: mỗi ngày trong chuỗi một dấu, đủ 8 là tr�
   assert.equal(nine.chapter, 2); assert.equal(nine.filled, 1); assert.equal(nine.full, false);
   // Đứt chuỗi thì về 0.
   assert.equal(stampCard(days('2026-12-02', 5), today).filled, 0);
-  const a = stampSeed('2026-12-05'), b = stampSeed('2026-12-05');
-  assert.deepEqual(a, b); assert.ok(Math.abs(a.tilt) <= 12); assert.equal(a.specks.length, 7);
-  assert.ok(a.specks.every(p => { const r = Math.hypot(p.x, p.y); return r >= 20.5 && r <= 29.5; }), 'giọt mực văng 3–11 khỏi vành dấu');
-  assert.notDeepEqual(stampSeed('2026-12-06').tilt, a.tilt);
 });
 
-test('Đợt 3: thẻ lật, chồng thông báo và thẻ đóng dấu được nối đúng chỗ', () => {
+test('Đợt 3: thẻ lật và chồng thông báo được nối đúng chỗ', () => {
   const cards = src('components/motion-cards.tsx'), css = src('app/motion-cards.css');
   assert.match(cards, /MIT, © 2026 Feiyu \(Alan\) Chang/); assert.match(css, /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
-  for (const name of ['FlipCard', 'NotifyStack', 'StampCardWidget']) assert.match(cards, new RegExp(`export function ${name}\\(`), name);
-  for (const spring of ['cardflip', 'notify', 'reward']) assert.match(css, new RegExp(`var\\(--mo-${spring}-dur,`), spring);
+  for (const name of ['FlipCard', 'NotifyStack']) assert.match(cards, new RegExp(`export function ${name}\\(`), name);
+  for (const spring of ['cardflip', 'notify']) assert.match(css, new RegExp(`var\\(--mo-${spring}-dur,`), spring);
   assert.match(cards, /\['--d' as string\]: `\$\{order \* 40\}ms`/, 'chồng thông báo lệch nhau 40 ms, thu lại theo thứ tự ngược');
-  assert.match(css, /@keyframes mc-slam\{from\{opacity:0;transform:rotate\(var\(--tilt,0deg\)\) scale\(2\.4\)\}\}/);
-  assert.match(css, /\.mc-stamp-mark\[data-fresh\]\{animation:mc-slam \.16s/);
   for (const gate of ['@media (prefers-reduced-motion: reduce){:root .mc-flip .mc-flip-inner', 'html[data-reduce-motion="true"] :is(.mc-flip .mc-flip-inner']) assert.ok(css.includes(gate), gate);
   assert.match(src('app/layout.tsx'), /import '\.\/motion-widgets\.css';\nimport '\.\/motion-cards\.css';/);
   assert.match(src('web-pages/app-styles.ts'), /import "\.\.\/app\/motion-widgets\.css";\nimport "\.\.\/app\/motion-cards\.css";/);
@@ -174,10 +168,8 @@ test('Đợt 3: thẻ lật, chồng thông báo và thẻ đóng dấu được
   assert.match(today, /<NotifyStack items=\{items\} expanded=\{expanded\}/);
   assert.match(today, /onOpen: \(\) => onOpen\('fixes', 'fix:' \+ row\.fix\.ref\)/);
   assert.match(today, /onSnooze: \(\) => snooze\(i\)/);
-  // Thói quen: chạm thẻ đóng dấu là đánh dấu hôm nay, như nút tròn.
-  const habit = src('components/habit-workspace.tsx');
-  assert.match(habit, /const stamp = stampCard\(view\.dates, today\);/);
-  assert.match(habit, /onStamp=\{\(\) => onToggle\(today\)\}/);
+  // Thẻ đóng dấu của Thói quen đã thay bằng thẻ viên màu ở trang mới (tests/habit-bento.test.mjs), không giữ lại mã cũ.
+  for (const file of [cards, css, src('lib/card-stacks.ts')]) assert.doesNotMatch(file, /StampCardWidget|mc-stamp|stampSeed/);
 });
 
 test('Lưới bento: hai cột, ô lẻ trải ngang; chọn một ô thì ô đó lớn lên, ô khác thành dải giữ thứ tự', () => {

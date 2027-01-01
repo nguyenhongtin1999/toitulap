@@ -1,6 +1,6 @@
 /* Thanh đáy chung Bento Sống (ScreenBench · Color Bento, MIT, Copyright (c) 2026 ScreenBench, https://screenbench.dev).
-   Mẫu 3 + Mẫu 4: viên trắng nổi; mục đang mở giãn thành viên màu riêng của trang (tím Liên lạc, đào Ký ức, chanh Học tập,
-   bạc hà Ví, xanh Thói quen, hồng Tâm trạng, vàng Đi lại, xanh ngọc Sức khoẻ, hồng đào Mặc gì, cát Nhà ở, cam quýt Ăn uống, xanh băng Giấy tờ) có biểu tượng và chữ đầy đủ; mục khác có biểu tượng và chữ nhỏ; nút tròn cùng màu bên phải để thêm mới. */
+   Mẫu 3 + Mẫu 4: viên trắng nổi; mục đang mở giãn thành viên màu riêng của trang (tím Liên lạc, đào Ký ức, chanh Học tập và Thói quen,
+   bạc hà Ví, hồng Tâm trạng, vàng Đi lại, xanh ngọc Sức khoẻ, hồng đào Mặc gì, cát Nhà ở, cam quýt Ăn uống, xanh băng Giấy tờ) có biểu tượng và chữ đầy đủ; mục khác có biểu tượng và chữ nhỏ; nút tròn cùng màu bên phải để thêm mới. */
 /* Viền ngoài nhẹ như các thẻ Tiền thực có, Dự tính 7 ngày, Sắp đến hạn của Ví: nét mảnh, vòng cắt trắng 1px, bóng dán. */
 :root .iphone-shell .bd-wrap { --bd-frame-line: rgb(32 34 39 / .25); --bd-frame-shadow: 0 0 0 1px #FFFFFF, 0 4px 0 rgb(32 34 39 / .125), 0 10px 18px rgb(32 34 39 / .08); --bd-accent: #A79CF4; position: sticky; bottom: 16px; z-index: 15; display: flex; align-items: center; gap: 8px; margin-top: 8px; pointer-events: none; }
 :root .iphone-shell .bd-wrap[data-accent="peach"] { --bd-accent: #FFB899; }

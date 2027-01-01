@@ -1,4 +1,4 @@
-// Vị trí các thẻ trong chồng thẻ theo Motionary (cards.notification-stack, cards.stamp-card).
+// Vị trí các thẻ trong chồng thẻ theo Motionary (cards.notification-stack) và thẻ chuỗi ngày của thói quen (cards.stamp-card).
 // Chỉ là phép tính vị trí và lịch dấu; dữ liệu thật do màn hình gọi truyền vào.
 import { computeStreak, shiftDay } from './habits.ts';
 
@@ -15,7 +15,7 @@ export function notifyStackLayout(count: number, expanded: boolean, row = 64, ga
   return { slots, height: count ? expanded ? count * (row + gap) - gap : row + Math.min(count - 1, 2) * drop : 0 };
 }
 
-// Thẻ đóng dấu cho chuỗi thói quen: mỗi chặng 8 ngày liền, mỗi ngày một dấu.
+// Thẻ chuỗi ngày của thói quen: mỗi thẻ 8 ngày liền, mỗi ngày một viên.
 // Ngày đầu chặng tính lùi từ hôm nay (đã làm) hoặc hôm qua (hôm nay chưa làm, chuỗi vẫn còn).
 export type StampSlot = { day: string; stamped: boolean; today: boolean };
 export function stampCard(dates: ReadonlySet<string>, today: string, size = 8) {
@@ -32,19 +32,6 @@ export function stampCard(dates: ReadonlySet<string>, today: string, size = 8) {
     return { day, stamped: i < shown, today: day === today };
   });
   return { size, streak, filled: shown, full, fresh, chapter: streak ? Math.floor((streak - 1) / size) + 1 : 0, doneToday, slots, next: doneToday ? -1 : shown };
-}
-
-// Độ nghiêng (±12°) và vị trí bảy giọt mực cố định theo ngày, để mở lại vẫn y như lúc đóng.
-export function stampSeed(day: string) {
-  let h = 2166136261;
-  for (let i = 0; i < day.length; i++) { h ^= day.charCodeAt(i); h = Math.imul(h, 16777619); }
-  const rand = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
-  const tilt = Math.round((rand() * 24 - 12) * 10) / 10;
-  const specks = Array.from({ length: 7 }, (_, i) => {
-    const angle = (i / 7) * Math.PI * 2 + rand() * 0.7, dist = 18 + 3 + rand() * 8, size = 1.5 + rand() * 2;
-    return { x: Math.round(Math.cos(angle) * dist * 10) / 10, y: Math.round(Math.sin(angle) * dist * 10) / 10, size: Math.round(size * 10) / 10 };
-  });
-  return { tilt, specks };
 }
 
 // Lưới bento (cards.bento-expand): chưa chọn thì hai cột, ô lẻ cuối trải hết bề ngang.

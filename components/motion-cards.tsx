@@ -1,10 +1,9 @@
 'use client';
 // Thẻ tương tác theo Motionary (https://github.com/alanfeiyuchang/motionary-ios-animations, MIT, © 2026 Feiyu (Alan) Chang):
-// Flip Card cho thẻ ghi nhớ, Notification Stack cho việc hẹn làm tiếp, Stamp Card cho chuỗi thói quen.
+// Flip Card cho thẻ ghi nhớ, Notification Stack cho việc hẹn làm tiếp.
 // Làm lại cho web bằng CSS; dữ liệu do màn hình gọi truyền vào, ở đây chỉ lo hình và chuyển động.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Flame, Gift, Sparkle } from 'lucide-react';
-import { notifyStackLayout, stampSeed, type StampSlot } from '../lib/card-stacks';
+import type { CSSProperties, ReactNode } from 'react';
+import { notifyStackLayout } from '../lib/card-stacks';
 
 // ---------------------------------------------------------------- Flip Card (thẻ ghi nhớ)
 // `turns` chỉ tăng: mỗi lần lật quay thêm 180° cùng một chiều, như cầm thẻ thật.
@@ -49,76 +48,5 @@ export function NotifyStack({ items, expanded, onToggle, icon }: { items: readon
       })}
     </ul>
     {!open && <button type="button" className="mc-notify-more" aria-label={`Xoè cả ${items.length} việc hẹn`} onClick={onToggle} />}
-  </div>;
-}
-
-// ---------------------------------------------------------------- Stamp Card (chuỗi thói quen)
-const SLOT = 36;
-const dayLabel = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
-function StampMark({ day, fresh }: { day: string; fresh: boolean }) {
-  const { tilt, specks } = stampSeed(day);
-  return <>
-    <svg className="mc-stamp-specks" data-fresh={fresh || undefined} width={SLOT * 1.8} height={SLOT * 1.8} viewBox={`${-SLOT * 0.9} ${-SLOT * 0.9} ${SLOT * 1.8} ${SLOT * 1.8}`} aria-hidden="true">
-      {specks.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.size / 2} style={{ ['--x' as string]: `${s.x}px`, ['--y' as string]: `${s.y}px` } as CSSProperties} />)}
-    </svg>
-    <span className="mc-stamp-mark" data-fresh={fresh || undefined} style={{ ['--tilt' as string]: `${tilt}deg` } as CSSProperties} aria-hidden="true">
-      <svg className="mc-stamp-ring" width={SLOT} height={SLOT} viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="currentColor" fillOpacity=".1" /><circle cx="18" cy="18" r="16.8" fill="none" stroke="currentColor" strokeWidth="2.4" /><circle cx="18" cy="18" r="13.05" fill="none" stroke="currentColor" strokeOpacity=".75" strokeWidth=".9" strokeDasharray="9 2 5 2" /></svg>
-      <Flame size={16} strokeWidth={2.6} fill="currentColor" fillOpacity={0.25} />
-    </span>
-  </>;
-}
-
-export function StampCardWidget({ title, slots, filled, size, full, chapter, streak, best, next, onStamp }: {
-  title: string; slots: readonly StampSlot[]; filled: number; size: number; full: boolean; chapter: number; streak: number; best: number; next: number; onStamp: () => void;
-}) {
-  const [turns, setTurns] = useState(full ? 1 : 0);
-  const [fresh, setFresh] = useState<number | null>(null);
-  const [jolt, setJolt] = useState(0);
-  const [sweep, setSweep] = useState(0);
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
-  const later = (ms: number, run: () => void) => { timers.current.push(window.setTimeout(run, ms)); };
-  const flipped = turns % 2 === 1 && full;
-  const angle = (turns + (turns % 2 === 1 && !full ? 1 : 0)) * 180;
-  const canStamp = !flipped && next >= 0 && next < size;
-  const tap = () => {
-    if (flipped) { setTurns(t => t + 1); return; }
-    if (!canStamp) return;
-    const index = next;
-    setFresh(index);
-    onStamp();
-    later(160, () => {
-      setJolt(j => j + 1);
-      if (index === size - 1) later(350, () => { setTurns(t => t % 2 ? t : t + 1); later(340, () => setSweep(s => s + 1)); });
-    });
-  };
-  const hint = flipped ? 'Chạm để lật lại' : canStamp ? 'Chạm thẻ để đóng dấu hôm nay' : 'Hôm nay đã có dấu. Mai quay lại nhé';
-  const face = <>
-    <span className="mc-stamp-face mc-stamp-front" aria-hidden={flipped || undefined}>
-      <span className="mc-stamp-head"><strong>{title}</strong><span className="mc-number">{filled} / {size}</span></span>
-      <small>Đóng đủ {size} dấu liền là trọn một chặng</small>
-      <span className="mc-stamp-grid" role="list">
-        {slots.map((slot, i) => <span key={slot.day} role="listitem" className="mc-stamp-slot" data-next={(canStamp && i === next) || undefined} aria-label={`${slot.today ? 'Hôm nay' : dayLabel(slot.day)}: ${slot.stamped ? 'đã đóng dấu' : 'chưa có dấu'}`}>
-          {slot.stamped ? <StampMark day={slot.day} fresh={fresh === i} /> : i === size - 1 ? <Gift size={15} strokeWidth={2.4} aria-hidden="true" /> : canStamp && i === next ? <em aria-hidden="true">Hôm nay</em> : null}
-        </span>)}
-      </span>
-    </span>
-    <span className="mc-stamp-face mc-stamp-reward" aria-hidden={!flipped || undefined}>
-      <Flame size={40} strokeWidth={2.2} fill="currentColor" fillOpacity={0.35} aria-hidden="true" />
-      <strong>Trọn chặng {chapter}</strong>
-      <small>{size} ngày liền · chuỗi {streak} ngày{best > streak ? ` · dài nhất ${best}` : ''}</small>
-      <i key={sweep} className="mc-stamp-sweep" data-on={sweep > 0 || undefined} aria-hidden="true" />
-      <span key={`s${sweep}`} className="mc-stamp-sparkles" data-on={sweep > 0 || undefined} aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <Sparkle key={i} size={i % 2 ? 10 : 15} fill="currentColor" style={{ ['--a' as string]: `${i * 60 + 23}deg` } as CSSProperties} />)}</span>
-    </span>
-  </>;
-  return <div className="mc-stamp">
-    <div className="mc-stamp-jolt" data-jolt={jolt ? (jolt % 2 ? 'a' : 'b') : undefined}>
-      <div className="mc-stamp-lift" data-lift={turns ? (turns % 2 ? 'a' : 'b') : undefined}>
-        {flipped || canStamp
-          ? <button type="button" className="mc-stamp-card" style={{ transform: `rotateY(${angle}deg)` }} aria-label={flipped ? 'Lật lại mặt đóng dấu' : `Đóng dấu hôm nay cho ${title}`} onClick={tap}>{face}</button>
-          : <div className="mc-stamp-card" style={{ transform: `rotateY(${angle}deg)` }}>{face}</div>}
-      </div>
-    </div>
-    <p className="mc-stamp-hint" aria-live="polite">{hint}</p>
   </div>;
 }

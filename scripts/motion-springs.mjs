@@ -48,7 +48,6 @@ export const SPRINGS = [
   ['agenda', 0.45, 0.78, 'showcase.calendar-agenda: khung giờ giãn ra, khung khác co lại', 'cubic-bezier(.3,1.25,.55,1)'],
   ['cardflip', 0.7, 0.78, 'cards.flip: thẻ ghi nhớ lật 180°, luôn quay cùng một chiều', 'cubic-bezier(.3,1.22,.55,1)'],
   ['notify', 0.5, 0.78, 'cards.notification-stack: chồng thông báo xoè thành danh sách', 'cubic-bezier(.3,1.25,.55,1)'],
-  ['reward', 0.62, 0.7, 'cards.stamp-card: thẻ đủ dấu lật sang mặt thưởng', 'cubic-bezier(.3,1.4,.6,1)'],
   ['accordion', 0.5, 0.82, 'cards.accordion: thẻ giãn ra, thẻ khác nhường chỗ', 'cubic-bezier(.25,1.12,.5,1)'],
   ['bento', 0.5, 0.8, 'cards.bento-expand: ô chọn lớn lên, ô khác thu thành dải', 'cubic-bezier(.25,1.2,.5,1)'],
 ];

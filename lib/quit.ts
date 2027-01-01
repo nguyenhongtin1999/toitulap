@@ -27,7 +27,7 @@ export function quitStats(id: string, habit: QuitHabit, logs: readonly { id: str
   return {
     started: habit.startDate <= today, currentStreak: current, bestStreak: best, cleanDays: clean, totalDays, moneySaved: clean * habit.dailyCost,
     cravings: mine.filter(l => l.data.kind === 'craving').length, cravingsToday: mine.filter(l => l.data.kind === 'craving' && l.day === today).length,
-    slips: slips.size, lastSlip: sorted.at(-1) ?? null, slippedToday: slips.has(today),
+    slips: slips.size, slipDays: sorted, lastSlip: sorted.at(-1) ?? null, slippedToday: slips.has(today),
     recent: mine.filter(l => l.day).sort((a, b) => b.day!.localeCompare(a.day!)).slice(0, 8),
   };
 }
