@@ -54,6 +54,7 @@ import '../app/clothing-tet.css';
 import '../app/clothing-learn.css';
 import '../app/clothing-weekly.css';
 import '../app/clothing-trend.css';
+import '../app/clothing-dresser.css';
 import '../app/house-genz.css';
 import '../app/house-cleaning.css';
 import '../app/house-desk.css';

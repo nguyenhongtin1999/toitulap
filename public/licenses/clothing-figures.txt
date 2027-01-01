@@ -4,8 +4,9 @@ Collected by the MakeHuman community and released into the public domain under C
 The copy used here comes from the data folder of the anny package (mpfb2 data, same licence).
 
 What Tôi Tự Lập uses it for:
-- The figures that wear the sample looks in Mặc gì (public/clothing-assets/mac-thu), the ones that
-  show how to pose for a photo (public/clothing-assets/dang) and the ones that show a haircut
+- The figures that wear the sample looks in Mặc gì (public/clothing-assets/mac-thu), the one that
+  wears the pieces in your own closet (public/clothing-assets/mac-do), the ones that show how to
+  pose for a photo (public/clothing-assets/dang) and the ones that show a haircut
   (public/clothing-assets/toc) start from this body. The face was left blank and body details
   were smoothed away, so the figure stays a plain shop mannequin; no real person was photographed
   or copied. The poses are everyday standing, walking and sitting poses set by hand for this app,

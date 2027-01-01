@@ -1,0 +1,51 @@
+/* Phối đồ: người mẫu mặc đồ của bạn. Hình vẽ trên canvas nên chỉ cần đặt đúng chỗ; sân khấu, nhãn tên và nút lấy lại từ Bảng dán. */
+.cl-modes {display:flex;gap:8px;flex:none}
+.cl .cl-modes>.cl-round {width:46px;height:46px;background:#fff;color:#1b1812}
+.cl-rowstage>.cl-modes {position:absolute;z-index:9;right:14px;top:14px}
+.cl .cl-rowstage>.cl-modes>.cl-mode {position:static}
+.cl-board-top:has(.cl-modes>.cl-round) .cl-board-name {max-width:calc(100% - 196px)}
+.cl-dress-stage {height:min(566px,142cqw)}
+.cl-dress {position:absolute;z-index:1;left:0;right:0;top:0;bottom:0;touch-action:pan-y}
+.cl-dress>canvas {position:absolute;left:61%;bottom:-2px;height:min(518px,128cqw);width:auto;aspect-ratio:600/1060;transform:translateX(-50%);opacity:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cl-dress[data-ready]>canvas {opacity:1;animation:cl-dress-in .34s cubic-bezier(.2,.8,.3,1)}
+.cl-dress[data-ghost]>canvas {left:54%}
+/* Nhìn chéo thì bàn chân sau đưa sang trái: dời người sang phải để không chạm ba hình nhỏ. */
+.cl-dress[data-side]>canvas {left:65%}
+@keyframes cl-dress-in {from {opacity:0;transform:translate(-50%,10px)}}
+.cl-dress.is-flat {display:grid;place-items:center;padding:78px 20px 84px}
+.cl-dress.is-flat>.cl-fit {height:100%;max-width:100%}
+.cl-dress-lost {position:absolute;z-index:5;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:9px;margin:0;padding:4px 5px 4px 16px;border-radius:27px;background:#fff;color:#1b1812;font-size:15px;font-weight:600;letter-spacing:-.016em}
+.cl-dress-lost>span {flex:1;min-width:0}
+.cl .cl-dress-lost>button {min-height:44px;padding:0 17px;border-radius:22px;background:#1b1812;color:#fff;font-weight:640}
+.cl .cl-dress-turn {position:absolute;z-index:4;right:16px;bottom:16px}
+.cl-dress-ideas {position:absolute;z-index:4;left:16px;bottom:16px;display:flex;gap:6px}
+.cl .cl-dress-ideas>button {position:relative;display:block;width:50px;height:72px;border-radius:17px;background:#ffffffa8;overflow:hidden}
+.cl .cl-dress-ideas>button[aria-pressed=true] {background:#fff;box-shadow:0 0 0 2.5px #1b1812}
+.cl-dress-ideas canvas {position:absolute;left:50%;top:3px;width:auto;height:66px;max-width:none!important;transform:translateX(-50%);opacity:0;transition:opacity .22s ease}
+.cl-dress-ideas>button>span[data-ready] canvas {opacity:1}
+.cl-dress-start {position:absolute;z-index:4;left:16px;right:16px;bottom:16px;padding:17px 20px 18px;border-radius:28px;background:#fff;color:#1b1812}
+.cl-dress-start>h2 {font-size:20px;font-weight:720;letter-spacing:-.036em;line-height:1.25}
+.cl .cl-dress-start>p {margin:5px 0 0;font-size:15.5px;letter-spacing:-.016em;line-height:1.42;color:#5d5749;text-wrap:pretty}
+.cl-dress-list {display:grid;gap:8px;margin:8px 16px 0;padding:0;list-style:none}
+.cl-dress-list>li {min-width:0;border-radius:28px;background:var(--cl-card);overflow:hidden}
+.cl-dress-list>li>div:first-child {display:flex;align-items:center;gap:13px;min-height:72px;padding:9px 12px 9px 10px}
+.cl-dress-list .cl-tile {width:54px;height:54px;border-radius:19px}
+.cl-dress-list p {flex:1;min-width:0;margin:0}
+.cl-dress-list strong {display:block;font-size:16px;font-weight:640;letter-spacing:-.024em;line-height:1.28}
+.cl-dress-list small {display:flex;align-items:center;gap:7px;margin-top:3px;font-size:14px;letter-spacing:-.012em;line-height:1.3;color:var(--cl-muted)}
+.cl-dress-list small>i {flex:none;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px #0000002b,0 0 0 1px #ffffff3d}
+.cl .cl-dress-list .cl-pill {padding:0 16px;background:var(--cl-soft)}
+.cl .cl-dress-list .cl-pill[aria-expanded=true] {background:var(--cl-press);color:var(--cl-press-ink)}
+.cl-dress-list .cl-tray {padding:2px 12px 13px;scroll-padding-inline:12px}
+.cl-dress-list .cl-tray>button>span {background:var(--cl-soft)}
+:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cl-dress-list .cl-tray>button>span {background:var(--cl-tile)}
+.cl-dress-list>.cl-dress-more {display:grid;gap:8px;border-radius:0;background:none;overflow:visible}
+.cl-dress-list>.cl-dress-more>div:first-child {gap:8px;min-height:0;padding:0}
+.cl .cl-dress-more>div:first-child>button {display:flex;align-items:center;justify-content:center;gap:7px;flex:1 1 0;min-height:54px;padding:0 14px;border-radius:27px;background:var(--cl-card);font-size:15.5px;font-weight:640;letter-spacing:-.02em}
+.cl .cl-dress-more>div:first-child>button[aria-expanded=true] {background:var(--cl-press);color:var(--cl-press-ink)}
+.cl-dress-more>div+div {padding-top:9px;border-radius:28px;background:var(--cl-card);overflow:hidden}
+.cl-studio[data-mode=figure]>.cl-switches {margin-top:8px}
+.cl-studio[data-mode=figure]>.cl-tray-note {max-width:none;margin:12px 18px 0}
+@container clothing (width < 400px) {.cl .cl-dress-ideas>button {width:47px;height:66px;border-radius:16px}.cl-dress-ideas canvas {height:60px}.cl-dress>canvas {left:62.5%}.cl-dress[data-ghost]>canvas {left:54%}.cl-dress[data-side]>canvas {left:66%}.cl-dress-ideas {left:12px;bottom:12px;gap:5px}.cl .cl-dress-turn {right:12px;bottom:12px}}
+@media (prefers-reduced-motion:reduce) {.cl-dress[data-ready]>canvas {animation:none!important}.cl-dress-ideas canvas {transition:none}}
+.clothing-still :is(.cl-dress[data-ready]>canvas,.cl-dress-ideas canvas) {animation:none!important;transition:none}

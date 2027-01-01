@@ -19,7 +19,7 @@ const shelf=new Map<string,string>();(globalThis as any).localStorage={getItem:(
 globalThis.fetch=(async()=>new Response('',{status:503})) as typeof fetch;
 // Ảnh nào mở ra cũng là một người áo thun trắng, quần jean, sneaker đen; đủ để trang tự đọc và người dùng sửa.
 let look:Record<string,unknown>={};const make=document.createElement.bind(document);
-(document as any).createElement=(tag:string,...rest:any[])=>{if(tag!=='canvas')return (make as any)(tag,...rest);const canvas:any={width:0,height:0,toBlob:(done:(blob:Blob)=>void)=>done(new Blob(['x'],{type:'image/jpeg'}))};canvas.getContext=()=>({drawImage(){},getImageData:(_x:number,_y:number,w:number,h:number)=>figure(w,h,look as any)});return canvas;};
+(document as any).createElement=(tag:string,...rest:any[])=>{const canvas=(make as any)(tag,...rest);if(tag!=='canvas')return canvas;for(const side of ['width','height'])Object.defineProperty(canvas,side,{value:0,writable:true});canvas.toBlob=(done:(blob:Blob)=>void)=>done(new Blob(['x'],{type:'image/jpeg'}));canvas.getContext=()=>({drawImage(){},getImageData:(_x:number,_y:number,w:number,h:number)=>figure(w,h,look as any)});return canvas;};
 let urls=0;const alive=new Set<string>();URL.createObjectURL=()=>{const url='blob:'+ ++urls;alive.add(url);return url;};URL.revokeObjectURL=url=>{alive.delete(url);};
 let copied='';Object.defineProperty(globalThis,'navigator',{configurable:true,value:{userAgent:'node',platform:'node',clipboard:{writeText:async(text:string)=>{copied=text;},readText:async()=>'M: dài 68 rộng 50 vai 44\nL: dài 70 rộng 52 vai 46'}}});
 const {createRoot}=await import('react-dom/client'),root=createRoot(document.getElementById('root')!);

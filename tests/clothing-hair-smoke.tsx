@@ -17,7 +17,7 @@ globalThis.fetch=(async()=>new Response('',{status:503})) as typeof fetch;
 const RealDate=Date,clock=new RealDate(2026,10,12,7,10).getTime();globalThis.Date=class extends RealDate{constructor(...input:any[]){if(input.length)super(...(input as [any]));else super(clock);}static now(){return clock;}} as DateConstructor;
 // Bảng vẽ giả: đủ để vẽ xong tấm thẻ, và để đọc lại những chữ đã viết lên thẻ. `unit` là bề ngang giả của một chữ.
 const drawn:string[]=[],papers:string[]=[];let unit=8;const make=document.createElement.bind(document);const pen=new Proxy({} as any,{get:(target,key)=>key==='measureText'?(words:string)=>({width:words.length*unit}):key==='fillText'?(words:string)=>{drawn.push(words);}:key==='fillRect'?()=>{papers.push(target.fillStyle);}:key in target?target[key]:()=>undefined,set:(target,key,value)=>{target[key]=value;return true;}});
-(document as any).createElement=(tag:string,...rest:any[])=>tag==='canvas'?{width:0,height:0,getContext:()=>pen,toBlob:(done:(blob:Blob)=>void)=>done(new Blob(['x'],{type:'image/jpeg'}))}:(make as any)(tag,...rest);
+(document as any).createElement=(tag:string,...rest:any[])=>{const node=(make as any)(tag,...rest);if(tag==='canvas'){for(const side of ['width','height'])Object.defineProperty(node,side,{value:0,writable:true});node.getContext=()=>pen;node.toBlob=(done:(blob:Blob)=>void)=>done(new Blob(['x'],{type:'image/jpeg'}));}return node;};
 let broken=false,urls=0;(globalThis as any).Image=class{onload:any=null;onerror:any=null;width=10;height=10;set src(_:string){queueMicrotask(()=>broken?this.onerror?.():this.onload?.());}};(globalThis as any).Path2D=class{};URL.createObjectURL=()=>'blob:'+ ++urls;URL.revokeObjectURL=()=>{};
 const sent:any[]=[],copied:string[]=[];let blocked=false;Object.defineProperty(globalThis,'navigator',{configurable:true,value:{userAgent:'thu',onLine:true,language:'vi',canShare:()=>true,share:async(data:any)=>{sent.push(data);},clipboard:{writeText:async(words:string)=>{if(blocked)throw new Error('blocked');copied.push(words);}}}});
 const {createRoot}=await import('react-dom/client'),root=createRoot(document.getElementById('root')!);
@@ -87,7 +87,7 @@ for(const who of ['nu','nam'] as const){
  const go=(await seek('rút thẻ')).find(b=>named(b).includes('Rút một thẻ'))!;assert.ok(go);await tap(go);assert.equal(title(),'Rút một thẻ');
 
  // Phối đồ: bản đang phối cũng làm được thẻ.
- await open('mix');drawn.length=0;await click('Làm thẻ từ bộ này');await wait();assert.equal(title(),'Thẻ outfit');assert.ok(drawn.includes('Tôi Tự Lập'));await click('Quay lại');assert.ok(has('Trộn'));
+ await open('mix');drawn.length=0;await click('Làm thẻ từ bộ này');await wait();assert.equal(title(),'Thẻ outfit');assert.ok(drawn.includes('Tôi Tự Lập'));await click('Quay lại');assert.ok(has('Trộn bộ khác'));
 }
 // Tên bộ ba vế trên thẻ: dồn hai vế ngắn chung một dòng, không mất vế cuối.
 const three=(wearerLooks('nam') as ClothingLook[]).find(item=>item.title.split(', ').length===3)!;await show(three);unit=42;drawn.length=0;await click('Thẻ outfit');await wait();const [one,two,last]=three.title.split(', ');assert.ok(drawn.includes(one+', '+two+',')&&drawn.includes(last),drawn.join(' / '));unit=8;
