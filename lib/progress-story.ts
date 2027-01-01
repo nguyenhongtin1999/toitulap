@@ -40,7 +40,7 @@ export function areaReason({ key, score, detail }: Pick<AreaScore, 'key' | 'scor
 // ---- Bản tin tuần
 export type StoryCard = {
   id: 'score' | 'week' | 'last' | 'best' | 'care' | 'blank' | 'rise' | 'level' | 'record' | 'road';
-  tone: ProgressTone | 'red'; tag: string; title: string; text: string;
+  tone: ProgressTone | 'red' | 'sun'; tag: string; title: string; text: string;
   /** Con số lớn và đơn vị: điểm của tuần hay của mảng, số lần điểm danh còn thiếu, phần còn lại của kỷ lục. */
   big?: { text: string; unit: string };
   /** Hình: đồng hồ có kim chỉ điểm tuần, hoặc một hình 3D. */
@@ -64,13 +64,16 @@ export function storyCards({ score, level, records, road, today }: { score: Self
   };
 
   if (score.total === null) {
+    // Lá thư nền vàng tươi cho phong bì tím nổi rõ. Ghi việc đầu tiên xong thì thẻ này thành đồng hồ điểm nền đỏ.
     cards.push(past.length
-      ? { id: 'week', tone: 'red', tag: 'Tuần mới', title: 'Tuần này chưa có điểm', text: 'Ghi một việc bất kỳ là có điểm ngay.', art: { picture: 'letter' } }
-      : { id: 'week', tone: 'red', tag: 'Bắt đầu', title: 'Bản tin đầu tiên của bạn', text: 'Ghi một việc bất kỳ, thẻ đầu tiên sẽ có điểm.', art: { picture: 'letter' } });
+      ? { id: 'week', tone: 'sun', tag: 'Tuần mới', title: 'Tuần này chưa có điểm', text: 'Ghi một việc bất kỳ là có điểm ngay.', art: { picture: 'letter' } }
+      : { id: 'week', tone: 'sun', tag: 'Bắt đầu', title: 'Bản tin đầu tiên của bạn', text: 'Ghi một việc bất kỳ, thẻ đầu tiên sẽ có điểm.', art: { picture: 'letter' } });
     const last = score.trend.at(-2)?.total ?? null;
-    if (last !== null) cards.push({ id: 'last', tone: 'yellow', tag: 'Tuần trước', title: rankText(last, past) || 'Tuần trước có điểm', big: points(last), text: 'Tuần này giữ nhịp tiếp nhé.', art: { picture: 'star' } });
+    // Điểm tuần trước nền đỏ như đồng hồ điểm, và không trùng màu vàng của lá thư đứng ngay trước nó.
+    if (last !== null) cards.push({ id: 'last', tone: 'red', tag: 'Tuần trước', title: rankText(last, past) || 'Tuần trước có điểm', big: points(last), text: 'Tuần này giữ nhịp tiếp nhé.', art: { picture: 'star' } });
     cards.push(plant);
-    if (road) { const look = roadLook(road.season, road.day); cards.push({ id: 'road', tone: look.tone === 'blue' ? 'violet' : look.tone, tag: `Ngày ${road.day.dayIndex} của lộ trình`, title: road.day.title, text: firstSentence(road.day.desc), art: { picture: look.art } }); }
+    // Thẻ lộ trình đứng giữa cây (xanh dương) và lá thư (vàng), nên ngày nào trùng một trong hai màu đó thì dùng màu tím.
+    if (road) { const look = roadLook(road.season, road.day); cards.push({ id: 'road', tone: look.tone === 'blue' || look.tone === 'yellow' ? 'violet' : look.tone, tag: `Ngày ${road.day.dayIndex} của lộ trình`, title: road.day.title, text: firstSentence(road.day.desc), art: { picture: look.art } }); }
     return cards;
   }
 

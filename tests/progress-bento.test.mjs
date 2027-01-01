@@ -86,6 +86,11 @@ test('Bản tin tuần lúc thiếu dữ liệu: chưa có gì, tuần mới ch�
   const reading = { learning: BOOKS.learning }, day = p30View('s1', { startDate: '2026-12-31', marks: {}, finishedAt: null, runs: 0 }, new Map(), '2027-01-04').next;
   const fresh = story(reading, '2027-01-04', { road: { season: 's1', day } });
   assert.deepEqual(fresh.map(card => card.id), ['week', 'last', 'level', 'road']); assert.equal(fresh[0].title, 'Tuần này chưa có điểm'); assert.equal(fresh[1].big.text, String(selfScore(reading, T).total)); assert.ok(day.desc.startsWith(fresh[3].text) && /[.!?]$/.test(fresh[3].text), 'thẻ lộ trình chỉ lấy câu đầu'); assert.equal(fresh[3].title, day.title); assert.match(fresh[3].tag, /^Ngày 1 của lộ trình$/);
+  // Lá thư tím đứng trên nền vàng, khác nền đỏ của đồng hồ điểm. Băng thẻ nối vòng nên thẻ cuối cũng không được trùng màu thẻ đầu, dù lộ trình đang ở ngày nào; hai màu vàng của trang tính là một.
+  assert.deepEqual([empty[0].tone, fresh[0].tone], ['sun', 'sun']); assert.deepEqual([empty[0].art, fresh[0].art], [{ picture: 'letter' }, { picture: 'letter' }]);
+  for (const season of ['s1', 's2']) for (const now of p30View(season, { startDate: '2026-12-31', marks: {}, finishedAt: null, runs: 0 }, new Map(), '2027-01-04').days) for (const books of [{}, reading]) {
+    const tones = story(books, '2027-01-04', { road: { season, day: now } }).map(card => card.tone === 'yellow' ? 'sun' : card.tone); tones.forEach((tone, i) => assert.notEqual(tone, tones[(i + 1) % tones.length], `${season} ngày ${now.dayIndex}: hai thẻ liền nhau trùng màu`));
+  }
   const one = story({ learning: [read('raaaaaaaaaa1', T, 45)] });
   assert.equal(one[0].title, 'Tuần đầu tiên có điểm'); assert.equal(one[0].text, 'Sang tuần sẽ có điểm để so sánh.'); assert.ok(one.some(card => card.id === 'blank' && card.open && !card.big), 'có thẻ mời ghi mảng còn trống'); assert.ok(!one.some(card => card.id === 'care'));
   // Thứ Ba mà kém tuần trước thì nói tuần mới bắt đầu; tới thứ Sáu mới so hơn kém.
@@ -174,6 +179,8 @@ test('Trang Tiến độ: nối đúng kiểu dáng, màu, thanh đáy, lối t�
   assert.match(css, /\.iphone-shell:has\(\.progress-app\) \.ios-toast \{[^}]*bottom: calc\(max\(12px, env\(safe-area-inset-bottom, 0px\)\) \+ 82px\)/); assert.match(css, /\.td-reel \{[^}]*touch-action: pan-y;/);
   assert.match(parts[5], /REEL_EVERY = 6000;/); assert.match(parts[5], /REEL_EVERY - \(slid \? GLIDE : 0\)/); assert.match(parts[5], /closest\('\[inert\]'\)/); assert.match(parts[5], /document\.hidden && !calmMotion\(\)/);
   assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
+  // Nền của thẻ gọi màu theo tên, nên tên nào cũng phải có màu ở cả giao diện sáng lẫn tối.
+  for (const tone of ['violet', 'yellow', 'blue', 'coral', 'mint', 'pink', 'red', 'sun']) assert.equal([...(css + kit).matchAll(new RegExp(`--tq-${tone}: #[0-9A-F]{6};`, 'g'))].length, 2, tone);
   for (const old of ['progress-hero', 'score-areas', 'badge-grid', 'level-ladder', 'p30-grid', 'record-list', 'timeline-list', 'weekly-card', 'commit-card', 'coach-letters']) { assert.ok(!all.includes(old), old); assert.ok(!src('app/life-items.css').includes('.' + old), old + ' không còn kiểu cũ'); }
   for (const gone of ['components/progress-more.tsx', 'components/coach-panels.tsx']) assert.ok(!existsSync(new URL('../' + gone, import.meta.url)), gone);
   // Mỗi lớp td- viết trong trang đều có kiểu dáng và ngược lại; lớp tq- mượn của trang Thói quen thì bên đó phải có.
