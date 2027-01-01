@@ -66,7 +66,7 @@ test('Hình của trang Tiến độ: tệp nào cũng có đủ cỡ, không th
 test('Bản tin tuần: thẻ điểm tuần trước, rồi mảng sáng nhất, mảng nên chăm, mảng lên nhiều nhất, cây và kỷ lục', () => {
   const score = selfScore(BOOKS, T), cards = story(BOOKS);
   assert.equal(score.weeks.length, 8); assert.equal(score.weeks.at(-1).total, score.total); assert.deepEqual(score.weeks.map(week => week.total), score.trend.map(week => week.total));
-  assert.equal(cards[0].id, 'score'); assert.equal(cards[0].tone, 'black'); assert.deepEqual(cards[0].art, { gauge: score.total }); assert.deepEqual(cards[0].big, { text: String(score.total), unit: 'điểm' }); assert.equal(cards[0].title, deltaText(score.deltaPrev));
+  assert.equal(cards[0].id, 'score'); assert.equal(cards[0].tone, 'red'); assert.deepEqual(cards[0].art, { gauge: score.total }); assert.deepEqual(cards[0].big, { text: String(score.total), unit: 'điểm' }); assert.equal(cards[0].title, deltaText(score.deltaPrev));
   const best = cards.find(card => card.id === 'best'), care = cards.find(card => card.id === 'care');
   assert.equal(best.title, AREA_LOOK[score.strongest.key].name); assert.deepEqual(best.big, { text: String(score.strongest.score), unit: 'điểm' }); assert.ok(!best.open);
   assert.equal(care.title, AREA_LOOK[score.weakest.key].name); assert.equal(care.open, score.weakest.key); assert.equal(care.text, AREAS.find(area => area.key === score.weakest.key).tip);

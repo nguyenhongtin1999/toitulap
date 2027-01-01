@@ -1,7 +1,7 @@
 /* Trang Tiến độ (Tuần này, Lộ trình, Thành tích, Nhìn lại) theo kiểu trang Học tập: ScreenBench · Color Bento, MIT, Copyright (c) 2026 ScreenBench, https://screenbench.dev.
    Nút, ô hình, thẻ trắng, danh sách và khung bảng dùng lớp tq- của trang Thói quen (app/habit-bento.css, nạp trước tệp này); ở đây chỉ có phần riêng của trang, lớp td-. */
-:root .iphone-shell .td { --tq-pink: #F2A6D8; --td-black: #141416; --td-dial: #141416; --td-track: #E1E1E6; --td-rail: #E8E8E6; --td-dot: rgb(20 20 22 / .2); }
-:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .td { --tq-pink: #DF94C6; --td-black: #232328; --td-dial: #3A3A43; --td-track: #33333A; --td-rail: #3A3A41; --td-dot: rgb(255 255 255 / .24); }
+:root .iphone-shell .td { --tq-pink: #F2A6D8; --tq-red: #F2605C; --td-track: #E1E1E6; --td-rail: #E8E8E6; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .td { --tq-pink: #DF94C6; --tq-red: #DE5650; --td-track: #33333A; --td-rail: #3A3A41; }
 :root .iphone-shell :is(.td [data-tone="pink"], .td[data-tone="pink"]) { --tq-tone: var(--tq-pink); }
 :root .iphone-shell .progress-app.tq { container: habits / inline-size; color: var(--tq-ink); }
 :root .iphone-shell .td :where(ol) { margin: 0; padding: 0; list-style: none; }

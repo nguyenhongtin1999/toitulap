@@ -13,7 +13,7 @@ import type { AreaKey } from '../lib/self-score';
 
 /** Cứ bao lâu thì tự sang thẻ sau, tính cả đoạn trượt. Vừa vuốt hay giữ tay xong thì đếm lại từ đầu. */
 export const REEL_EVERY = 6000;
-const toneColor = (tone: StoryCard['tone']) => tone === 'black' ? 'var(--td-dial)' : `var(--tq-${tone})`;
+const toneColor = (tone: StoryCard['tone']) => `var(--tq-${tone})`;
 
 /** Vẽ một chỗ bất kỳ giữa hai thẻ. Chỉ ghi thẳng vào phần tử, không qua React, nên theo kịp ngón tay. */
 function drawReel(root: HTMLElement, cards: readonly StoryCard[], place: number) {

@@ -40,7 +40,7 @@ export function areaReason({ key, score, detail }: Pick<AreaScore, 'key' | 'scor
 // ---- Bản tin tuần
 export type StoryCard = {
   id: 'score' | 'week' | 'last' | 'best' | 'care' | 'blank' | 'rise' | 'level' | 'record' | 'road';
-  tone: ProgressTone | 'black'; tag: string; title: string; text: string;
+  tone: ProgressTone | 'red'; tag: string; title: string; text: string;
   /** Con số lớn và đơn vị: điểm của tuần hay của mảng, số lần điểm danh còn thiếu, phần còn lại của kỷ lục. */
   big?: { text: string; unit: string };
   /** Hình: đồng hồ có kim chỉ điểm tuần, hoặc một hình 3D. */
@@ -65,8 +65,8 @@ export function storyCards({ score, level, records, road, today }: { score: Self
 
   if (score.total === null) {
     cards.push(past.length
-      ? { id: 'week', tone: 'black', tag: 'Tuần mới', title: 'Tuần này chưa có điểm', text: 'Ghi một việc bất kỳ là có điểm ngay.', art: { picture: 'letter' } }
-      : { id: 'week', tone: 'black', tag: 'Bắt đầu', title: 'Bản tin đầu tiên của bạn', text: 'Ghi một việc bất kỳ, thẻ đầu tiên sẽ có điểm.', art: { picture: 'letter' } });
+      ? { id: 'week', tone: 'red', tag: 'Tuần mới', title: 'Tuần này chưa có điểm', text: 'Ghi một việc bất kỳ là có điểm ngay.', art: { picture: 'letter' } }
+      : { id: 'week', tone: 'red', tag: 'Bắt đầu', title: 'Bản tin đầu tiên của bạn', text: 'Ghi một việc bất kỳ, thẻ đầu tiên sẽ có điểm.', art: { picture: 'letter' } });
     const last = score.trend.at(-2)?.total ?? null;
     if (last !== null) cards.push({ id: 'last', tone: 'yellow', tag: 'Tuần trước', title: rankText(last, past) || 'Tuần trước có điểm', big: points(last), text: 'Tuần này giữ nhịp tiếp nhé.', art: { picture: 'star' } });
     cards.push(plant);
@@ -74,7 +74,7 @@ export function storyCards({ score, level, records, road, today }: { score: Self
     return cards;
   }
 
-  cards.push({ id: 'score', tone: 'black', tag: 'Điểm tuần', big: points(score.total), art: { gauge: score.total }, ...(justStarted(score, today)
+  cards.push({ id: 'score', tone: 'red', tag: 'Điểm tuần', big: points(score.total), art: { gauge: score.total }, ...(justStarted(score, today)
     ? { title: 'Tuần mới vừa bắt đầu', text: `Tuần trước ${score.total - score.deltaPrev!} điểm, còn ${dayDiff(today, score.weekEnd)} ngày để đuổi kịp.` }
     : { title: deltaText(score.deltaPrev) || (past.length ? 'Tuần này có điểm lại' : 'Tuần đầu tiên có điểm'), text: (rankText(score.total, score.trend) || 'Sang tuần sẽ có điểm để so sánh') + '.' }) });
   const scored = score.areas.filter(item => item.score !== null), { strongest, weakest } = score, shown = new Set<AreaKey>();
