@@ -265,7 +265,7 @@ test('Bento Sống · Ví: bộ quy chuẩn sáng/tối, ghi công ScreenBench, 
   // Ô công cụ và các thẻ, nút khác giữ đúng bản Gen Z ban đầu: không ghi đè bảng màu --wg-* hay thẻ cũ.
   assert.doesNotMatch(css, /--wg-[a-z-]+\s*:/);
   for (const old of ['.wallet-genz-tool-grid', '.wallet-genz-mini-apps', '.life-card', '.wallet-os-quick', '.wallet-control-grid', '.life-primary']) assert.ok(!css.includes(old), old);
-  // Thanh đáy dùng chung BentoDock (mẫu 3 + 4): màu bạc hà của Ví, nút tròn Ghi chi; không còn kiểu riêng cho dock cũ.
+  // Thanh đáy dùng chung BentoDock (mẫu 3 + 4): màu xanh lá của Ví, nút tròn Ghi chi; không còn kiểu riêng cho dock cũ.
   assert.match(wallet, /<BentoDock label="Dock Ví" accent="mint"[^\n]*add=\{\{label:'Ghi chi',onClick:\(\)=>record\('expense'\)\}\}/);
   assert.ok(!css.includes('.wallet-os-dock'), 'không còn kiểu dock cũ');
   // Viền ngoài kiểu Ví cũ cho thẻ số dư; năm phần bên dưới (tests/wallet-home-cards.test.mjs) dùng cùng khung này.
