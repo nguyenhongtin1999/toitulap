@@ -103,6 +103,16 @@ test('Lời nói khớp với số: ẩn số tiền thì che hết, tháng chư
   const report = src('components/ledger-insights.tsx'); assert.match(report, /chưa hết nên chưa tính/); assert.match(report, /so \{income\.running && 'cùng kỳ '\}\{income\.prevYear\}/); assert.match(report, /moods\.now\.taggedCount\} trên \{/, 'phần trăm cảm xúc chỉ tính trên khoản đã gắn');
   const items = [earn('2026-10-01', 9_500_000), earn('2026-11-01', 10_100_000), earn('2026-12-01', 11_000_000)], year = incomeYear(items, '2026', TODAY); assert.equal(year.average, 9_800_000); assert.equal(year.best.index, 11); assert.equal(year.months[year.upto].index, 12, 'tháng nói “chưa hết” đúng là tháng này');
 });
+test('Nút đang chọn trong các trang con của Ví màu xanh dương, không nền đen, chữ đủ rõ ở cả hai nền', () => {
+  const css = src('app/wallet-pages.css'), more = src('app/wallet-more-pages.css'); assert.doesNotMatch(css + more, /var\(--bt-(?:on-)?primary\)|--hq-do: #202227/, 'không còn nút nền đen');
+  assert.match(css, /\.wq-tabs::before \{[^}]*background: var\(--wq-act\); box-shadow: inset 0 0 0 1px var\(--wq-act-line\);/);
+  for (const rule of [/\.wq-tabs > button\[aria-selected="true"\] \{ color: var\(--wq-on-act\); \}/, /\.wq-picks > button\[aria-pressed="true"\] \{ background: var\(--wq-act\); color: var\(--wq-on-act\); \}/]) assert.match(css, rule);
+  assert.match(more, /\.wq-rooms > \[aria-pressed="true"\] \{ background: var\(--wq-act\); color: var\(--wq-on-act\); \}/);
+  // Thẻ vàng phải có màu nút riêng: màu nút mặc định của thẻ đầu trang cũng là vàng nên nút sẽ chìm vào nền.
+  assert.match(css, /\.wq-hero\[data-hue="yellow"\] \{[^}]*--hq-do: var\(--wq-act\); --hq-on-do: var\(--wq-on-act\); \}/);
+  const light = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const acts = [...css.matchAll(/--wq-act: (#[0-9A-F]{6});/g)]; assert.equal(acts.length, 2, 'nền sáng và nền tối'); assert.match(css, /--wq-on-act: #FFFFFF;/); for (const [, act] of acts) assert.ok(1.05 / (light(act) + .05) >= 4.5, act);
+});
 test('Kiểu dáng ba trang: thắng luật chung dù nạp trước hay sau, ô nhập đủ to, tôn trọng giảm chuyển động', () => {
   const css = src('app/wallet-pages.css').replace(/\/\*[\s\S]*?\*\//g, ''); assert.doesNotMatch(css, /@container|\d(?:dvw|vw|cqw)\b/);
   // Mỗi luật nhắm vào một phần của thẻ trang chính (.wh-…) phải nặng hơn mọi luật cùng đích ở wallet-home-cards.css: hai tệp nạp theo thứ tự nào cũng ra một kiểu.

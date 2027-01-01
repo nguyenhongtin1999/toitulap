@@ -8,7 +8,7 @@
 .wallet-genz.bento .wq-tabs.wq-icons::before { border-radius: 18px; }
 .wallet-genz.bento .wq .wq-tabs.wq-icons > button { flex-direction: column; gap: 3px; border-radius: 18px; font-size: calc(.8125rem - var(--step) * .0390625rem); font-weight: 670; line-height: 1.2; letter-spacing: calc(-.03em - var(--step) * .006em); }
 .wallet-genz.bento .wq .wq-tabs.wq-icons i { position: absolute; top: 3px; left: calc(50% + 7px); height: 17px; margin: 0; box-shadow: 0 0 0 2px var(--wh-paper); line-height: 17px; }
-.wallet-genz.bento .wq .wq-tabs.wq-icons > [aria-selected="true"] i { box-shadow: 0 0 0 2px var(--bt-primary); }
+.wallet-genz.bento .wq .wq-tabs.wq-icons > [aria-selected="true"] i { box-shadow: 0 0 0 2px var(--wq-act); }
 
 .wallet-genz.bento .wq .wq-tabs.wq-icons[data-wide] { --col: calc(var(--u) * 80); grid-template-columns: repeat(var(--n), var(--col)); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
 .wallet-genz.bento .wq .wq-tabs.wq-icons[data-wide]::-webkit-scrollbar { display: none; }
@@ -143,7 +143,7 @@
 .wallet-genz.bento .wq .wq-rooms b { display: block; overflow: hidden; font-size: calc(.9375rem - var(--step) * .015625rem); font-weight: 700; line-height: 1.3; letter-spacing: -.03em; text-overflow: ellipsis; white-space: nowrap; }
 .wallet-genz.bento .wq .wq-rooms small { display: block; margin: 0; overflow: hidden; font-size: calc(.8125rem - var(--step) * .015625rem); font-weight: 560; line-height: 1.35; letter-spacing: -.02em; color: var(--wh-soft); text-overflow: ellipsis; white-space: nowrap; }
 .wallet-genz.bento .wq .wq-rooms small[data-bad] { font-weight: 660; color: var(--wh-red); }
-.wallet-genz.bento .wq .wq-rooms > [aria-pressed="true"] { background: var(--bt-primary); color: var(--bt-on-primary); }
+.wallet-genz.bento .wq .wq-rooms > [aria-pressed="true"] { background: var(--wq-act); color: var(--wq-on-act); }
 .wallet-genz.bento .wq .wq-rooms > [aria-pressed="true"] small { color: inherit; opacity: .86; }
 .wallet-genz.bento .wq .wq-rooms > [data-add] { gap: 6px; padding-inline: 14px 16px; }
 .wallet-genz.bento .wq .wq-crowd { display: flex; align-items: center; margin-top: 13px; }

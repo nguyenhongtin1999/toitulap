@@ -1,8 +1,10 @@
 /* Ví · Ba trang Thu chi, Chia tiền và Quỹ (components/wallet-page-kit.tsx và ba tệp *-workspace.tsx của từng trang).
    Bảng màu, khung thẻ và cỡ chữ theo bề ngang máy lấy từ .wh ở wallet-home-cards.css: --u là một điểm của bản vẽ rộng 412 điểm, --step là 0 rộng, 1 vừa, 2 hẹp.
    Thẻ đầu trang có bốn màu, trùng với bốn màu cuống vé của các bảng: --hq là nền, --hq-num là con số chính, --hq-tag là nhãn. */
-.wallet-genz.bento .wq { --wq-fill: #F4F2ED; --wq-track: #ECE9E2; --wq-act: #345BDD; --wq-on-act: #FFFFFF; --wq-r: 17px; --wq-ease: cubic-bezier(.22, 1, .36, 1); }
-:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .wallet-genz.bento .wq { --wq-fill: #2A2A30; --wq-track: #36363E; --wq-act: #3D63E0; }
+.wallet-genz.bento .wq { --wq-fill: #F4F2ED; --wq-track: #ECE9E2; --wq-act: #345BDD; --wq-on-act: #FFFFFF; --wq-r: 17px; --wq-ease: cubic-bezier(.22, 1, .36, 1);
+  /* Mọi nút đang chọn và nút chính trong trang con của Ví dùng xanh dương --wq-act như nút Ghi chi, không dùng nền đen (chủ app chọn 1/1/2027). */
+  --wq-act-line: #263A9D; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .wallet-genz.bento .wq { --wq-fill: #2A2A30; --wq-track: #36363E; --wq-act: #3D63E0; --wq-act-line: #8CA3F2; }
 .wallet-genz.bento .wq label { margin: 0; }
 .wallet-genz.bento .wq .wq-hear { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wallet-genz.bento .wq :is(svg) { display: block; flex: none; }
@@ -17,14 +19,14 @@
 /* ---- Thanh chọn phần */
 .wallet-genz.bento .wq .wq-tabs { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 50px; padding: 4px; border-radius: var(--bt-pill); background: var(--wh-paper); }
 :root .iphone-shell .mini-app-screen .wallet-genz.bento .wq-tabs { border: 1px solid var(--wb-frame-line); box-shadow: var(--wb-frame-shadow); }
-.wallet-genz.bento .wq-tabs::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: var(--bt-pill); background: var(--bt-primary); transform: translateX(calc(var(--at) * 100%)); }
+.wallet-genz.bento .wq-tabs::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: var(--bt-pill); background: var(--wq-act); box-shadow: inset 0 0 0 1px var(--wq-act-line); transform: translateX(calc(var(--at) * 100%)); }
 .wallet-genz.bento .wq .wq-tabs > button { position: relative; display: flex; align-items: center; justify-content: center; gap: calc(6px - var(--step) * 1px); border-radius: var(--bt-pill); color: var(--wh-soft); font-size: calc(.9375rem - var(--step) * .03125rem); font-weight: 660; letter-spacing: -.03em; white-space: nowrap; }
-.wallet-genz.bento .wq .wq-tabs > button[aria-selected="true"] { color: var(--bt-on-primary); }
+.wallet-genz.bento .wq .wq-tabs > button[aria-selected="true"] { color: var(--wq-on-act); }
 .wallet-genz.bento .wq .wq-tabs i { min-width: 18px; height: 18px; margin-left: -1px; padding: 0 5px; border-radius: 9px; background: #D2362A; color: #FFFFFF; font-size: .71875rem; font-style: normal; font-weight: 800; line-height: 18px; text-align: center; }
 
 /* ---- Thẻ đầu trang */
 .wallet-genz.bento .wq-hero { --hq: var(--wh-blue); --hq-line: var(--wh-blue-line); --hq-ink: var(--wh-on-blue); --hq-soft: var(--wh-on-blue-soft); --hq-num: var(--wh-yellow); --hq-red: var(--wh-on-blue-red); --hq-tag: var(--wh-yellow); --hq-on-tag: var(--wh-tag-ink); --hq-dash: rgb(255 255 255 / .38); --hq-chip: rgb(255 255 255 / .15); --hq-mark: #C3D2FF; --hq-do: var(--wh-yellow); --hq-on-do: var(--wh-tag-ink); }
-.wallet-genz.bento .wq-hero[data-hue="yellow"] { --hq: #FFD41F; --hq-line: #C49A08; --hq-ink: #202227; --hq-soft: #4A3E0C; --hq-num: #202227; --hq-red: #A32018; --hq-tag: #345BDD; --hq-on-tag: #FFFFFF; --hq-dash: rgb(32 34 39 / .3); --hq-chip: rgb(255 255 255 / .55); --hq-mark: #345BDD; --hq-do: #202227; --hq-on-do: #FFFFFF; }
+.wallet-genz.bento .wq-hero[data-hue="yellow"] { --hq: #FFD41F; --hq-line: #C49A08; --hq-ink: #202227; --hq-soft: #4A3E0C; --hq-num: #202227; --hq-red: #A32018; --hq-tag: #345BDD; --hq-on-tag: #FFFFFF; --hq-dash: rgb(32 34 39 / .3); --hq-chip: rgb(255 255 255 / .55); --hq-mark: #345BDD; --hq-do: var(--wq-act); --hq-on-do: var(--wq-on-act); }
 .wallet-genz.bento .wq-hero[data-hue="green"] { --hq: #12704A; --hq-line: #0A4A30; --hq-ink: #FFFFFF; --hq-soft: rgb(255 255 255 / .9); --hq-red: #FFC7BE; --hq-chip: rgb(255 255 255 / .125); --hq-mark: #A9E6C4; }
 .wallet-genz.bento .wq-hero[data-hue="lilac"] { --hq: #DCCFFF; --hq-line: #9A84E0; --hq-ink: #24164F; --hq-soft: #4A3D79; --hq-num: #3D22A8; --hq-red: #A32018; --hq-tag: #4B2FC4; --hq-on-tag: #FFFFFF; --hq-dash: rgb(36 22 79 / .3); --hq-chip: rgb(255 255 255 / .6); --hq-mark: #4B2FC4; --hq-do: #4B2FC4; --hq-on-do: #FFFFFF; }
 :is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .wallet-genz.bento .wq-hero[data-hue="yellow"] { --hq: #F0C419; --hq-line: #FFE27A; }
@@ -148,7 +150,7 @@
 .wallet-genz.bento .wq .wq-read .wq-picks { margin-inline: -12px; padding-inline: 12px; }
 .wallet-genz.bento .wq .wq-picks > button { flex: none; display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 13px; border-radius: var(--bt-pill); background: var(--wq-fill); color: var(--wh-ink); font-size: calc(.875rem - var(--step) * .015625rem); font-weight: 640; letter-spacing: -.025em; white-space: nowrap; }
 .wallet-genz.bento .wq .wq-read .wq-picks > button { background: var(--wh-frame); }
-.wallet-genz.bento .wq .wq-picks > button[aria-pressed="true"] { background: var(--bt-primary); color: var(--bt-on-primary); }
+.wallet-genz.bento .wq .wq-picks > button[aria-pressed="true"] { background: var(--wq-act); color: var(--wq-on-act); }
 .wallet-genz.bento .wq .wq-picks > button em { font-weight: 560; opacity: .74; }
 .wallet-genz.bento .wq .wq-once { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(122px, 40%), 1fr)); gap: var(--wh-gap); margin-top: 10px; }
 .wallet-genz.bento .wq .wq-once > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
