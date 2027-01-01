@@ -1,11 +1,12 @@
 'use client';
-// Phần “Tuần này” của trang Tiến độ: năm vòng nhỏ cho năm mảng, chồng thẻ kể lại tuần (vuốt ngang để sang thẻ khác),
-// việc của tuần (thử thách Cò gợi ý và điều mình tự hứa), tám tuần gần đây.
-import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Lightbulb } from 'lucide-react';
+// Phần “Tuần này” của trang Tiến độ: năm vòng nhỏ cho năm mảng, bản tin tuần (progress-reel.tsx), việc của tuần (thử thách
+// Cò gợi ý và điều mình tự hứa), tám tuần gần đây.
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, ChevronRight, Lightbulb } from 'lucide-react';
 import { ArticleLink } from './life-article';
-import { HabitArticlePanel, calmMotion } from './habit-parts';
-import { Bar, Head, Layer, Panel, PastWeeks, Picture, RingPicture, Tile, order } from './progress-parts';
+import { HabitArticlePanel } from './habit-parts';
+import { Bar, Head, Panel, PastWeeks, RingPicture, Tile, order } from './progress-parts';
+import { WeekReel } from './progress-reel';
 import type { OpenApp } from './progress-road';
 import { useScoreCardShown } from './progress-today';
 import type { useLifeSpace } from './use-life-space';
@@ -13,8 +14,7 @@ import { WEEKLY_DEFS, WEEKLY_TARGET, weeklyChange, weeklyView } from '../lib/coa
 import { shortDay } from '../lib/habit-bento';
 import { WEEKLY_AREAS, type WeekCommitment } from '../lib/life-spaces';
 import { AREA_LOOK } from '../lib/progress-art';
-import { deckPlace, held, playDeck, settleCard, type DeckMove } from '../lib/progress-motion';
-import { areaDelta, areaInSentence, justStarted, keepUnits, promiseTitle, rankText, storyCards, weekSpan, weekStack, type StoryCard } from '../lib/progress-story';
+import { areaDelta, areaInSentence, justStarted, keepUnits, promiseTitle, rankText, storyCards, weekSpan, weekStack } from '../lib/progress-story';
 import { AREAS, type AreaKey, type ScoreBooks, type SelfScore } from '../lib/self-score';
 import { COMMIT_EXAMPLES, COMMIT_TARGETS, commitChange, commitDelete, commitView } from '../lib/week-commit';
 
@@ -30,7 +30,7 @@ export function WeekPart({ goals, books, score, story, today, notify, onOpenArea
     <div className="td-rings" role="group" aria-label="Năm mảng tuần này">{score.areas.map((item, i) => { const look = AREA_LOOK[item.key]; return <button type="button" key={item.key} data-tone={look.tone} data-empty={item.score === null || undefined} style={order(i)} aria-label={`${look.name}: ${item.score === null ? 'chưa tính tuần này' : `${item.score} điểm`}`} onClick={() => setArea(item.key)}>
       <RingPicture name={look.art} percent={item.score ?? 0} /><b>{item.score ?? '–'}</b><small>{look.short}</small>
     </button>; })}</div>
-    <StoryDeck key={fresh ? 'fresh' : 'scored'} cards={cards} onOpenArea={onOpenArea} />
+    <WeekReel key={fresh ? 'fresh' : 'scored'} cards={cards} onOpenArea={onOpenArea} />
     {fresh && <StartList onOpenArea={onOpenArea} onOpenApp={onOpenApp} />}
     {(!fresh || before || (goals.items.some(item => item.kind === 'commit'))) && <WeekTasks goals={goals} books={books} today={today} notify={notify} onOpenArea={onOpenArea} />}
     {(!fresh || before) && <EightWeeks score={score} today={today} />}
@@ -39,72 +39,6 @@ export function WeekPart({ goals, books, score, story, today, notify, onOpenArea
     <p className="tq-note">Điểm chỉ nhìn nhịp sinh hoạt trong tuần, không đánh giá con người bạn. Mảng chưa dùng thì không bị tính, trọng số chia lại cho các mảng còn lại. Mọi phép tính làm ngay trên máy này.</p>
     {area && <AreaPanel area={area} score={score} early={justStarted(score, today)} onClose={() => setArea(null)} onOpenArea={onOpenArea} />}
   </>;
-}
-
-// ---------------------------------------------------------------- Chồng thẻ
-const REACH = 70;
-function StoryDeck({ cards, onOpenArea }: { cards: readonly StoryCard[]; onOpenArea?: Open }) {
-  const [at, setAt] = useState(0), [told, setTold] = useState(false), deck = useRef<HTMLDivElement>(null), move = useRef<DeckMove | null>(null);
-  const drag = useRef<{ id: number; x: number; y: number; zoom: number; on: boolean; moved: number; since: number } | null>(null), swallow = useRef(false);
-  const count = cards.length, front = Math.min(at, count - 1);
-  useLayoutEffect(() => { const now = move.current; move.current = null; if (now && deck.current && !calmMotion()) playDeck(deck.current, now); }, [front]);
-  const flip = (step: 1 | -1, x = 0) => { if (count < 2) return; move.current = { front, step, x }; setAt((front + step + count) % count); setTold(true); };
-  const card = () => deck.current?.children[front] as HTMLElement | undefined;
-  const end = (event: PointerEvent, keep: boolean) => {
-    const now = drag.current;
-    if (!now || now.id !== event.pointerId) return;
-    drag.current = null;
-    if (!now.on) return;
-    const face = card(), speed = now.moved / Math.max(1, event.timeStamp - now.since);
-    face?.removeAttribute('style');
-    if (keep && (now.moved < -REACH || speed < -.45)) flip(1, now.moved);
-    else if (keep && (now.moved > REACH || speed > .45)) flip(-1, now.moved * .45);
-    else if (face && !calmMotion()) settleCard(face, now.moved > 0 ? now.moved * .45 : now.moved);
-  };
-  const handlers = {
-    onPointerDown: (event: PointerEvent) => {
-      swallow.current = false;
-      if (!event.isPrimary || event.button !== 0 || !deck.current || count < 2) return;
-      drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, zoom: deck.current.getBoundingClientRect().width / deck.current.offsetWidth || 1, on: false, moved: 0, since: event.timeStamp };
-    },
-    onPointerMove: (event: PointerEvent) => {
-      const now = drag.current;
-      if (!now || now.id !== event.pointerId) return;
-      const dx = event.clientX - now.x, dy = event.clientY - now.y;
-      if (!now.on) {
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag.current = null; return; }
-        if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-        now.on = true; swallow.current = true;
-        try { deck.current?.setPointerCapture(event.pointerId); } catch { /* Ngón tay vừa rời màn hình. */ }
-      }
-      now.moved = dx / now.zoom;
-      const face = card();
-      // Kéo sang phải là về thẻ trước, thẻ đó bay vào từ bên trái; thẻ đang cầm chỉ nhích theo một phần.
-      if (face) face.style.transform = held(now.moved > 0 ? now.moved * .45 : now.moved);
-    },
-    onPointerUp: (event: PointerEvent) => end(event, true),
-    onPointerCancel: (event: PointerEvent) => end(event, false),
-    // Kéo xong nhả tay trên nút thì không tính là bấm nút.
-    onClickCapture: (event: { preventDefault: () => void; stopPropagation: () => void }) => { if (swallow.current) { swallow.current = false; event.preventDefault(); event.stopPropagation(); } },
-  };
-  return <section className="td-story" aria-roledescription="chồng thẻ" aria-label="Bản tin tuần">
-    <div className="td-deck" ref={deck} {...handlers}>{cards.map((item, i) => { const place = deckPlace(i, front, count); return <article key={item.id} className="td-card" data-at={Math.min(place, 3)} data-tone={item.tone} data-art={'digits' in item.art ? 'digits' : 'level' in item.art ? 'plant' : item.open ? 'small' : undefined} data-scored={item.score !== undefined || undefined} inert={place !== 0}>
-      <span className="tq-tag">{item.tag}</span><h3>{item.title}</h3>
-      {item.score !== undefined && <p className="td-big"><b>{item.score}</b> <small>điểm</small></p>}
-      <p className="td-say">{keepUnits(item.text)}</p>
-      {item.open && onOpenArea && <button type="button" className="tq-main" onClick={() => onOpenArea(item.open!)}><ArrowUpRight size={19} strokeWidth={2.6} aria-hidden="true" />{AREA_LOOK[item.open].open}</button>}
-      {/* Chỉ nạp hình của thẻ đang xem và hai thẻ liền kề. */}
-      <span className="td-card-art">{(place < 2 || place === count - 1) && <CardArt art={item.art} />}</span>
-    </article>; })}</div>
-    {count > 1 && <div className="td-flip"><button type="button" aria-label="Thẻ trước" onClick={() => flip(-1)}><ChevronLeft size={22} strokeWidth={2.5} aria-hidden="true" /></button><span aria-hidden="true">{cards.map((item, i) => <i key={item.id} data-now={i === front || undefined} />)}</span><button type="button" aria-label="Thẻ sau" onClick={() => flip(1)}><ChevronRight size={22} strokeWidth={2.5} aria-hidden="true" /></button></div>}
-    <p className="day-visually-hidden" aria-live="polite">{told ? `Thẻ ${front + 1} trên ${count}: ${cards[front]!.title}` : ''}</p>
-  </section>;
-}
-function CardArt({ art }: { art: StoryCard['art'] }) {
-  if ('picture' in art) return <Picture name={art.picture} size={224} />;
-  if ('level' in art) return <Layer name={`level-${art.level + 1}`} />;
-  const digits = String(art.digits);
-  return <><span className="day-visually-hidden">{art.digits} điểm</span><span className="td-digits" data-count={digits.length} aria-hidden="true">{[...digits].map((digit, i) => <Layer key={i} name={`digit-${Number(digit)}`} />)}</span></>;
 }
 
 // ---------------------------------------------------------------- Chưa có điểm

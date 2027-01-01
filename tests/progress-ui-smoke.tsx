@@ -15,6 +15,9 @@ const shelf = new Map<string, string>(), localStorage = { getItem: (key: string)
 Object.assign(globalThis, { window, document, localStorage, Event: window.Event, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true });
 const frame = (run: () => void) => setTimeout(run, 0) as unknown as number;
 Object.assign(globalThis, { requestAnimationFrame: frame, cancelAnimationFrame: clearTimeout }); Object.assign(window, { scrollX: 0, scrollY: 0, scrollTo() {}, visualViewport: null, localStorage, requestAnimationFrame: frame, cancelAnimationFrame: clearTimeout });
+// Đồng hồ 6 giây của bản tin tuần được giữ riêng để bài thử tự bấm, không phải ngồi chờ.
+const turns = new Map<number, () => void>(), later = setTimeout, cancel = clearTimeout, still = (on: boolean) => { document.documentElement.dataset.reduceMotion = String(on); }; let turn = 1e6;
+Object.assign(window, { setTimeout: (run: () => void, wait = 0) => wait < 5000 ? later(run, wait) : (turns.set(++turn, run), turn), clearTimeout: (id: number) => { if (!turns.delete(id)) cancel(id); } });
 window.HTMLElement.prototype.getBoundingClientRect = () => ({ left: 0, top: 0, width: 390, height: 700, right: 390, bottom: 700 }) as DOMRect;
 Object.defineProperty(window.HTMLElement.prototype, 'getClientRects', { value: () => [{}] }); window.HTMLElement.prototype.scrollTo = () => {};
 const seen: string[] = []; window.HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { seen.push(this.getAttribute('data-part') ?? ''); };
@@ -36,7 +39,7 @@ const show = async (view?: string) => { const root = createRoot(document.querySe
 
 // Chưa có gì: năm vòng trống, thẻ mời, bốn việc để bắt đầu; chưa hiện việc của tuần và tám tuần.
 let root = await show();
-assert.equal(say('.td-head p'), 'Tuần 28/12 – 3/1'); assert.equal(all('.td-rings [data-empty]').length, 5); assert.deepEqual(texts('.td-card h3'), ['Bản tin đầu tiên của bạn', 'Hạt mầm']); gone('.td-tasks'); gone('.td-weeks');
+assert.equal(say('.td-head p'), 'Tuần 28/12 – 3/1'); assert.equal(all('.td-rings [data-empty]').length, 5); assert.deepEqual(texts('.td-news h3'), ['Bản tin đầu tiên của bạn', 'Hạt mầm']); assert.deepEqual(texts('.td-big'), ['7 lần nữa']); gone('.td-tasks'); gone('.td-weeks');
 assert.deepEqual(texts('.tq-idea strong'), ['Điểm danh một thói quen', 'Ghi một khoản chi', 'Ghi giờ ngủ đêm qua', 'Đọc 10 phút rồi ghi lại']);
 await press(all('.tq-idea')[0], 'việc đầu tiên'); await press(all('.tq-idea')[2], 'ghi giờ ngủ'); assert.deepEqual(went.splice(0), ['area:habits', 'health']);
 await press(all('.td-rings button')[1], 'vòng Tiền bạc'); assert.equal(say('.tq-panel h3'), 'Tiền bạc'); assert.equal(say('.tq-cover-note'), 'Chưa tính tuần này'); assert.equal(say('.tq-panel h4'), 'Vì sao chưa có điểm'); assert.equal(all('.td-cols li').length, 8); pictures(); await close(); gone('.tq-panel');
@@ -65,10 +68,16 @@ const read = (n: number, minutes: number): LifeChange => ({ id: `raaaaaaaaa${Str
 const { lifeStoreFor } = await import('../components/use-life-space');
 for (const [space, changes] of [['habits', [habitChange(HABIT, habit), ...Array.from({ length: 26 }, (_, n) => toggleCheck(HABIT, back(n), false))]], ['learning', [read(2, 30), read(8, 30), read(10, 45), read(16, 120)]]] as [string, LifeChange[]][]) { keep(space, changes); lifeStoreFor(space, 'guest', false).reloadFromDevice(); }
 root = await show();
-assert.equal(all('.td-rings [data-empty]').length, 3); const top = () => all('.td-card').filter(el => !el.hasAttribute('inert')), count = all('.td-card').length; assert.equal(top().length, 1); assert.equal(words(top()[0]!.querySelector('.tq-tag')!.textContent), 'Điểm tuần'); assert.match(words(top()[0]!.querySelector('h3')!.textContent), /^Kém tuần trước \d+ điểm$/); pictures();
-const first = words(top()[0]!.querySelector('h3')!.textContent); await press(labelled('Thẻ sau'), 'nút thẻ sau'); assert.equal(words(top()[0]!.querySelector('.tq-tag')!.textContent), 'Sáng nhất'); assert.match(say('.td-story > p'), new RegExp(`^Thẻ 2 trên ${count}: `)); pictures();
-await press(labelled('Thẻ sau'), 'nút thẻ sau'); await press([...top()[0]!.querySelectorAll('button')][0], 'nút trên thẻ Nên chăm'); assert.deepEqual(went.splice(0), ['area:learning']); await press(labelled('Thẻ trước'), 'nút thẻ trước'); await press(labelled('Thẻ trước'), 'nút thẻ trước'); assert.equal(words(top()[0]!.querySelector('h3')!.textContent), first);
-await press(labelled('Thẻ trước'), 'nút thẻ trước'); assert.match(say('.td-story > p'), new RegExp(`^Thẻ ${count} trên ${count}: `), 'từ thẻ đầu lùi về thẻ cuối');
+assert.equal(all('.td-rings [data-empty]').length, 3); const top = () => all('.td-news').filter(el => !el.hasAttribute('inert')), tag = () => words(top()[0]!.querySelector('small')!.textContent), dots = () => all('.td-dots button'), count = all('.td-news').length;
+assert.equal(top().length, 1); assert.equal(dots().length, count); assert.equal(tag(), 'Điểm tuần'); assert.match(words(top()[0]!.querySelector('h3')!.textContent), /^Kém tuần trước \d+ điểm$/); pictures();
+const needle = () => one('.td-shape [data-art="gauge"] img:last-child')!.style.transform, total = Number(say('.td-big b')); assert.ok(total > 0 && total < 100); assert.equal(needle(), `rotate(${(total * 1.8 - 90).toFixed(1)}deg)`, 'kim chỉ đúng điểm tuần');
+// Để yên thì tự sang thẻ sau; ở thẻ cuối nối thẳng về thẻ đầu. Mỗi lúc chỉ có một đồng hồ chạy.
+const tick = async (then: string) => { assert.equal(turns.size, 1, 'một đồng hồ'); const [[id, run]] = [...turns]; turns.delete(id); await React.act(async () => { run(); await new Promise(resolve => later(resolve, 1000)); }); assert.equal(tag(), then); };
+await tick('Sáng nhất'); assert.equal(say('.td-story > p'), '', 'tự sang thì không đọc thành tiếng');
+still(true); await press(dots()[count - 1], 'chấm cuối'); assert.match(say('.td-story > p'), new RegExp(`^Thẻ ${count} trên ${count}: `)); assert.equal(turns.size, 0, 'giảm chuyển động thì không tự sang'); still(false); await press(dots()[count - 1], 'chấm cuối'); pictures();
+await settle(() => { document.dispatchEvent(new window.Event('visibilitychange')); }); await tick('Điểm tuần'); still(true);
+await press(dots()[1], 'chấm thứ hai'); assert.equal(tag(), 'Sáng nhất'); assert.match(say('.td-story > p'), new RegExp(`^Thẻ 2 trên ${count}: `)); assert.equal(dots()[1]!.getAttribute('aria-current'), 'true'); assert.deepEqual(dots().map(el => el.getAttribute('tabindex')), dots().map((_, i) => i === 1 ? '0' : '-1'));
+await press(dots()[2], 'chấm thứ ba'); assert.equal(tag(), 'Nên chăm'); await press([...top()[0]!.querySelectorAll('button')][0], 'nút trên thẻ Nên chăm'); assert.deepEqual(went.splice(0), ['area:learning']); await press(dots()[0], 'chấm đầu'); assert.equal(tag(), 'Điểm tuần'); still(false);
 
 // Thử thách Cò gợi ý: để tuần sau rồi đổi ý nhận; lời hứa: thiếu chữ thì báo, lưu, sửa, xoá.
 assert.equal(say('.td-task small'), 'Cò gợi ý thử thách'); await press(button('Để tuần sau', '.td-tasks'), 'nút để tuần sau'); assert.equal(notes.pop(), 'Đã bỏ qua tuần này.'); assert.match(say('.td-tasks'), /Bạn đã để qua tuần này/); await press(one('.td-task'), 'dòng thử thách'); await press(button('Nhận thử thách', '.tq-panel'), 'nút nhận'); gone('.tq-panel'); gone('.td-duo'); assert.equal(kept('goals')['wc-20261228']!.data.status, 'accepted');
@@ -91,4 +100,4 @@ const marks = all('.td-months li').length; assert.ok(marks > 0); await press(but
 // Lối tắt theo tên mục cũ mở đúng phần, cuộn tới đúng chỗ.
 for (const [view, name, at] of [['week', 'Tiến độ', ''], ['letters', 'Nhìn lại', ''], ['road', 'Lộ trình', ''], ['records', 'Thành tích', 'records'], ['timeline', 'Nhìn lại', 'timeline'], ['badges', 'Thành tích', ''], ['level', 'Thành tích', 'level'], ['không có', 'Tiến độ', '']] as const) { seen.length = 0; root = await show(view); assert.equal(say('.td-head h2'), name, view); assert.deepEqual(seen, at ? [at] : [], view); await settle(() => root.unmount()); }
 assert.deepEqual(errors, []);
-console.log('Trang Tiến độ: chồng thẻ, lộ trình, thử thách, lời hứa, huy hiệu, thư và lối tắt đều chạy đúng, lưu đúng trong máy'); process.exit(0);
+console.log('Trang Tiến độ: bản tin tuần, lộ trình, thử thách, lời hứa, huy hiệu, thư và lối tắt đều chạy đúng, lưu đúng trong máy'); process.exit(0);

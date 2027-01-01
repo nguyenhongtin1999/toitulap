@@ -1,4 +1,4 @@
-// Phần chữ của trang Tiến độ: chồng thẻ “bản tin tuần” và các câu ngắn quanh con số. Chỉ đọc kết quả đã tính ở
+// Phần chữ của trang Tiến độ: các thẻ của “bản tin tuần” và các câu ngắn quanh con số. Chỉ đọc kết quả đã tính ở
 // self-score.ts, records.ts, program30.ts; không tính điểm lại và không thêm số nào không có trong sổ.
 import { shortDay } from './habit-bento.ts';
 import { dayDiff } from './habits.ts';
@@ -37,26 +37,30 @@ export function areaReason({ key, score, detail }: Pick<AreaScore, 'key' | 'scor
   return hit ? `${hit[0]}/150 phút tuần này` : detail;
 }
 
-// ---- Chồng thẻ
+// ---- Bản tin tuần
 export type StoryCard = {
   id: 'score' | 'week' | 'last' | 'best' | 'care' | 'blank' | 'rise' | 'level' | 'record' | 'road';
-  tone: ProgressTone | 'black'; tag: string; title: string; text: string; score?: number;
-  /** Hình: chữ số phồng của điểm tuần, cây của cấp, hoặc một hình 3D. */
-  art: { digits: number } | { level: number } | { picture: ProgressArt };
+  tone: ProgressTone | 'black'; tag: string; title: string; text: string;
+  /** Con số lớn và đơn vị: điểm của tuần hay của mảng, số lần điểm danh còn thiếu, phần còn lại của kỷ lục. */
+  big?: { text: string; unit: string };
+  /** Hình: đồng hồ có kim chỉ điểm tuần, hoặc một hình 3D. */
+  art: { gauge: number } | { picture: ProgressArt };
   /** Thẻ có nút mở thẳng ứng dụng của mảng này. */
   open?: AreaKey;
 };
 type Level = ReturnType<typeof levelOf>;
 export const levelTag = (level: Pick<Level, 'index'>) => `Cấp ${level.index + 1} trên ${LEVELS.length}`;
 export const levelNext = (level: Pick<Level, 'next' | 'toNext'>) => level.next ? `Còn ${level.toNext} lần điểm danh nữa là thành ${level.next.name}.` : 'Bạn đã ở cấp cao nhất.';
+const firstSentence = (text: string) => /^.+?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
 const tipOf = (key: AreaKey) => AREAS.find(area => area.key === key)!.tip;
 
 export function storyCards({ score, level, records, road, today }: { score: SelfScore; level: Level; records: readonly PersonalRecord[]; road?: { season: P30Season; day: P30Day } | null; today: string }): StoryCard[] {
-  const plant: StoryCard = { id: 'level', tone: 'blue', tag: levelTag(level), title: level.level.name, text: levelNext(level), art: { level: level.index } };
+  const points = (value: number) => ({ text: String(value), unit: 'điểm' }), art = { picture: plantArt(level.index) };
+  const plant: StoryCard = { id: 'level', tone: 'blue', tag: levelTag(level), title: level.level.name, art, ...(level.next ? { big: { text: number(level.toNext), unit: 'lần nữa' }, text: `Điểm danh đủ là thành ${level.next.name}.` } : { text: levelNext(level) }) };
   const cards: StoryCard[] = [], past = score.trend.slice(0, -1).filter(week => week.total !== null);
   const area = (id: 'best' | 'care' | 'blank' | 'rise', tag: string, item: Pick<AreaScore, 'key' | 'score' | 'detail'>, text: string): StoryCard => {
     const look = AREA_LOOK[item.key];
-    return { id, tone: look.tone, tag, title: look.name, text, art: { picture: look.art }, ...(item.score === null ? {} : { score: item.score }), ...(id === 'care' || id === 'blank' ? { open: item.key } : {}) };
+    return { id, tone: look.tone, tag, title: look.name, text, art: { picture: look.art }, ...(item.score === null ? {} : { big: points(item.score) }), ...(id === 'care' || id === 'blank' ? { open: item.key } : {}) };
   };
 
   if (score.total === null) {
@@ -64,13 +68,13 @@ export function storyCards({ score, level, records, road, today }: { score: Self
       ? { id: 'week', tone: 'black', tag: 'Tuần mới', title: 'Tuần này chưa có điểm', text: 'Ghi một việc bất kỳ là có điểm ngay.', art: { picture: 'letter' } }
       : { id: 'week', tone: 'black', tag: 'Bắt đầu', title: 'Bản tin đầu tiên của bạn', text: 'Ghi một việc bất kỳ, thẻ đầu tiên sẽ có điểm.', art: { picture: 'letter' } });
     const last = score.trend.at(-2)?.total ?? null;
-    if (last !== null) cards.push({ id: 'last', tone: 'yellow', tag: 'Tuần trước', title: rankText(last, past) || 'Tuần trước có điểm', score: last, text: 'Tuần này giữ nhịp tiếp nhé.', art: { picture: 'star' } });
+    if (last !== null) cards.push({ id: 'last', tone: 'yellow', tag: 'Tuần trước', title: rankText(last, past) || 'Tuần trước có điểm', big: points(last), text: 'Tuần này giữ nhịp tiếp nhé.', art: { picture: 'star' } });
     cards.push(plant);
-    if (road) { const look = roadLook(road.season, road.day); cards.push({ id: 'road', tone: look.tone === 'blue' ? 'violet' : look.tone, tag: `Ngày ${road.day.dayIndex} của lộ trình`, title: road.day.title, text: road.day.desc, art: { picture: look.art } }); }
+    if (road) { const look = roadLook(road.season, road.day); cards.push({ id: 'road', tone: look.tone === 'blue' ? 'violet' : look.tone, tag: `Ngày ${road.day.dayIndex} của lộ trình`, title: road.day.title, text: firstSentence(road.day.desc), art: { picture: look.art } }); }
     return cards;
   }
 
-  cards.push({ id: 'score', tone: 'black', tag: 'Điểm tuần', art: { digits: score.total }, ...(justStarted(score, today)
+  cards.push({ id: 'score', tone: 'black', tag: 'Điểm tuần', big: points(score.total), art: { gauge: score.total }, ...(justStarted(score, today)
     ? { title: 'Tuần mới vừa bắt đầu', text: `Tuần trước ${score.total - score.deltaPrev!} điểm, còn ${dayDiff(today, score.weekEnd)} ngày để đuổi kịp.` }
     : { title: deltaText(score.deltaPrev) || (past.length ? 'Tuần này có điểm lại' : 'Tuần đầu tiên có điểm'), text: (rankText(score.total, score.trend) || 'Sang tuần sẽ có điểm để so sánh') + '.' }) });
   const scored = score.areas.filter(item => item.score !== null), { strongest, weakest } = score, shown = new Set<AreaKey>();
@@ -83,13 +87,18 @@ export function storyCards({ score, level, records, road, today }: { score: Self
   if (rise) cards.push(area('rise', 'Lên nhiều nhất', rise.item, `Hơn tuần trước ${rise.up} điểm.`));
   cards.push(plant);
   const near = nearRecord(records);
-  if (near) cards.push({ id: 'record', tone: 'pink', tag: 'Sắp phá kỷ lục', title: RECORD_LOOK[near.key]?.name ?? near.title, text: recordLine(near) + '.', art: { picture: 'trophy' } });
+  if (near) cards.push({ id: 'record', tone: 'pink', tag: 'Sắp phá kỷ lục', title: RECORD_LOOK[near.key]?.brief ?? near.title, big: recordLeft(near), text: 'Thêm chừng đó là phá kỷ\u00a0lục\u00a0cũ.', art: { picture: 'trophy' } });
   return cards;
 }
 
 // ---- Kỷ lục, huy hiệu
 export const nearRecord = (records: readonly PersonalRecord[]) => records.filter(record => record.near).sort((a, b) => b.current / b.value - a.current / a.value)[0] ?? null;
-export const recordLine = (record: PersonalRecord) => `Đang ${number(record.current)}, còn ${number(record.value - record.current)} nữa là phá`;
+/** Phần còn lại để phá một kỷ lục, viết gọn cho con số lớn; tiền tính theo nghìn hoặc triệu. */
+export function recordLeft({ key, value, current }: Pick<PersonalRecord, 'key' | 'value' | 'current'>) {
+  const left = value - current;
+  if (key !== 'savings-month') return { text: number(left), unit: `${RECORD_LOOK[key]?.unit ?? ''} nữa`.trim() };
+  return left >= 999_500 ? { text: (Math.round(left / 1e5) / 10).toLocaleString('vi-VN'), unit: 'triệu nữa' } : { text: number(Math.max(1, Math.round(left / 1000))), unit: 'nghìn nữa' };
+}
 /** Con số lớn của một kỷ lục; tiền từ một triệu trở lên viết gọn. */
 export const recordValue = ({ key, value }: Pick<PersonalRecord, 'key' | 'value'>) => key === 'savings-month' && value >= 1e6 ? { text: (Math.round(value / 1e5) / 10).toLocaleString('vi-VN'), unit: 'tr' } : { text: number(value), unit: '' };
 /** Dòng nhỏ dưới mỗi kỷ lục: còn bao nhiêu nữa là phá, đang ngang, hoặc lập ngày nào. */

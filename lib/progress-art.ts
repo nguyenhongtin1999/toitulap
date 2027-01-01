@@ -17,8 +17,8 @@ export type ProgressArt = OwnArt | SharedArt;
 
 const own = new Set<string>(PROGRESS_ART);
 export const progressArtSrc = (art: ProgressArt, small = false) => `/${own.has(art) ? 'progress-art' : 'habit-art'}/${art}${small ? '-s' : ''}-v1.webp`;
-/** Lớp hình rời: chữ số phồng, cây đứng cùng một khung cho sáu cấp, huy chương, cột của bậc thang. */
-export const progressLayer = (name: `digit-${number}` | `level-${number}` | `medal-${MedalTone}` | 'step' | 'step-now') => `/progress-art/${name}-v1.webp`;
+/** Lớp hình rời: mặt và kim của đồng hồ điểm, cây đứng cùng một khung cho sáu cấp, huy chương, cột của bậc thang. */
+export const progressLayer = (name: 'gauge' | 'gauge-needle' | `level-${number}` | `medal-${MedalTone}` | 'step' | 'step-now') => `/progress-art/${name}-v1.webp`;
 export const plantArt = (level: number) => `plant-${Math.min(LEVELS.length, Math.max(1, level + 1))}` as ProgressArt;
 
 type Look = { tone: ProgressTone; art: ProgressArt };
@@ -34,16 +34,16 @@ export const GROUP_LOOK: Record<BadgeGroup, Look> = {
   habits: { tone: 'violet', art: 'calendar' }, money: { tone: 'yellow', art: 'savings' }, home: { tone: 'blue', art: 'house' }, health: { tone: 'coral', art: 'heart' },
   learning: { tone: 'mint', art: 'book' }, goals: { tone: 'pink', art: 'target' }, life: { tone: 'blue', art: 'photos' }, score: { tone: 'yellow', art: 'star' },
 };
-/** Kỷ lục: tên ngắn hơn tên trong sổ để vừa một ô nhỏ, kèm đơn vị. */
-export const RECORD_LOOK: Record<string, Look & { name: string; unit: string }> = {
-  'habit-streak': { tone: 'violet', art: 'calendar', name: 'Chuỗi thói quen dài nhất', unit: 'ngày' },
-  'perfect-days': { tone: 'yellow', art: 'star', name: 'Chuỗi ngày trọn vẹn', unit: 'ngày' },
-  'savings-month': { tone: 'yellow', art: 'savings', name: 'Tháng để dành nhiều nhất', unit: 'đồng' },
-  'nospend-streak': { tone: 'pink', art: 'shopping', name: 'Chuỗi ngày không chi', unit: 'ngày' },
-  'quit-streak': { tone: 'blue', art: 'shield', name: 'Chuỗi ngày không trượt', unit: 'ngày' },
-  'water-day': { tone: 'blue', art: 'water', name: 'Ngày uống nhiều nước nhất', unit: 'ml' },
-  'workout-week': { tone: 'coral', art: 'run', name: 'Tuần tập nhiều nhất', unit: 'phút' },
-  'reading-week': { tone: 'mint', art: 'book', name: 'Tuần đọc nhiều nhất', unit: 'phút' },
+/** Kỷ lục: tên ngắn hơn tên trong sổ để vừa một ô nhỏ, tên gọn nhất cho thẻ của bản tin tuần, kèm đơn vị. */
+export const RECORD_LOOK: Record<string, Look & { name: string; brief: string; unit: string }> = {
+  'habit-streak': { tone: 'violet', art: 'calendar', name: 'Chuỗi thói quen dài nhất', brief: 'Chuỗi thói quen', unit: 'ngày' },
+  'perfect-days': { tone: 'yellow', art: 'star', name: 'Chuỗi ngày trọn vẹn', brief: 'Ngày trọn vẹn', unit: 'ngày' },
+  'savings-month': { tone: 'yellow', art: 'savings', name: 'Tháng để dành nhiều nhất', brief: 'Để dành tháng này', unit: 'đồng' },
+  'nospend-streak': { tone: 'pink', art: 'shopping', name: 'Chuỗi ngày không chi', brief: 'Ngày không chi', unit: 'ngày' },
+  'quit-streak': { tone: 'blue', art: 'shield', name: 'Chuỗi ngày không trượt', brief: 'Ngày không trượt', unit: 'ngày' },
+  'water-day': { tone: 'blue', art: 'water', name: 'Ngày uống nhiều nước nhất', brief: 'Uống nước', unit: 'ml' },
+  'workout-week': { tone: 'coral', art: 'run', name: 'Tuần tập nhiều nhất', brief: 'Tập luyện', unit: 'phút' },
+  'reading-week': { tone: 'mint', art: 'book', name: 'Tuần đọc nhiều nhất', brief: 'Đọc sách', unit: 'phút' },
 };
 
 // Lộ trình 30 ngày: hình theo đúng việc của từng ngày, màu theo mảng của ngày đó.
