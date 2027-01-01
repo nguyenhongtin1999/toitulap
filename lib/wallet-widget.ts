@@ -56,6 +56,16 @@ export function weekForecast(balance: number, projection: readonly ProjectionPoi
   };
 }
 
+/** Dòng dự tính ngay dưới số dư. Số dư là 0 thì không chia ra phần trăm được, nên nói thẳng số tiền tăng hay giảm (qua `amount`, đang ẩn số thì vẫn che); có khoản mà
+    thu chi bằng nhau thì nói là không đổi. */
+export function balanceAhead(balance: number | null, forecast: ReturnType<typeof weekForecast> | null, amount: (n: number | null) => string): { text: string; way: 'up' | 'down' | null } {
+  if (balance === null || !forecast) return { text: 'Nhập để xem dự tính', way: null };
+  const { moves, diff, percent } = forecast, end = dayMonth(forecast.end);
+  if (!moves) return { text: '7 ngày tới chưa có khoản nào', way: null };
+  if (diff === 0) return { text: `Không đổi đến ${end}`, way: null };
+  return { text: `${diff > 0 ? 'Tăng' : 'Giảm'} ${percent === null ? amount(Math.abs(diff)) : `${Math.abs(percent).toLocaleString('vi-VN')}%`} đến ${end}`, way: diff > 0 ? 'up' : 'down' };
+}
+
 /** Tên thứ: ngắn (T2 … CN) cho lịch, dài (Thứ Hai … Chủ Nhật) cho câu chữ. */
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'] as const;
 const weekday = (day: string) => new Date(day + 'T00:00:00Z').getUTCDay();

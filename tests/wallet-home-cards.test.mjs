@@ -107,7 +107,7 @@ test('Hình cho từng khoản: đoán theo tên, có dấu hay không dấu đ�
   }
   for (const [id, { src: file, width, height }] of Object.entries(PICTURES)) { assert.ok(existsSync(new URL('../public' + file, import.meta.url)), `${id}: ${file}`); assert.ok(width > 0 && height > 0); assert.ok(statSync(new URL('../public' + file, import.meta.url)).size < 26_000, `${id} nặng`); }
   // Hình mới thêm cho riêng các thẻ và bảng của Ví: đều đang được dùng.
-  const used = new Set([...Object.values(PICTURES).map(p => p.src), ...src('components/ledger-entry.tsx').match(/\/wallet-cards\/[a-z0-9-]+\.webp/g)]); for (const name of readdirSync(new URL('../public/wallet-cards/', import.meta.url))) assert.ok(used.has('/wallet-cards/' + name), name);
+  const used = new Set([...Object.values(PICTURES).map(p => p.src), ...(src('components/ledger-entry.tsx') + src('components/wallet-bento.tsx')).match(/\/wallet-cards\/[a-z0-9-]+\.webp/g)]); for (const name of readdirSync(new URL('../public/wallet-cards/', import.meta.url))) assert.ok(used.has('/wallet-cards/' + name), name);
 });
 
 test('Năm thẻ: đúng thứ tự, nút Ẩn số tiền che hết, chỗ nào cũng mở đúng nơi', () => {

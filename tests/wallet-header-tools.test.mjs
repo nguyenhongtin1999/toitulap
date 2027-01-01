@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,statSync} from 'node:fs';
+import {balanceAhead,weekForecast} from '../lib/wallet-widget.ts';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const top=read('components/wallet-bento.tsx');
@@ -22,10 +23,11 @@ test('kính lúp của Ví ở thanh tiêu đề, không có Trung tâm điều 
  assert.match(quick,/HEADER_TOOL_APPS\[app\.id\]\?\.control&&/);
 });
 
-test('nút ẩn/hiện số tiền nằm trong thẻ Tiền thực có',()=>{
- assert.match(top,/<section className="wb-balance" aria-label="Số dư của bạn">\s*<span className="wb-eyebrow">SỐ DƯ CỦA BẠN<\/span>\s*<div className="wb-amount-row" data-hidden=\{hidden \|\| undefined\}>/);
- assert.match(top,/<\/strong><\/button>\}\s*<button type="button" className="wb-eye" aria-label=\{hidden \? 'Hiện số tiền' : 'Ẩn số tiền'\}/);
- assert.match(css,/\.wb-eye\[aria-pressed="true"\]/);
+test('nút ẩn/hiện số tiền nằm trong thẻ Số dư, ngay sau số dư',()=>{
+ assert.match(top,/<section className="wb-balance" aria-label="Số dư của bạn"[^>]*>\s*<div className="wb-wallet" ref=\{box\} data-hidden=\{hidden \|\| undefined\}>\s*<h3 className="wb-name">Số dư của bạn<\/h3>\s*<div className="wb-amount-row">/);
+ assert.match(top,/<\/strong><\/button>\}\s*<button type="button" className="wb-eye" aria-label=\{hidden \? 'Hiện số tiền' : 'Ẩn số tiền'\}[^>]*aria-pressed=\{hidden\}/);
+ // Nút cài trên quai ví nhỏ 34 điểm, vùng chạm rộng thêm 6 điểm mỗi phía.
+ assert.match(css,/\.wb-eye \{ position: absolute;[^}]*width: 34px; height: 34px;/);assert.match(css,/\.wb-eye::after \{ content: ""; position: absolute; inset: -6px;/);
 });
 
 test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang Ví',()=>{
@@ -38,36 +40,64 @@ test('nút Các trang mở bảng Chuyển hướng trang liệt kê mọi trang
  assert.doesNotMatch(wallet,/setRecents|Các app Ví gần đây/);
 });
 
-test('thẻ Số dư của bạn: không còn khoảng trống phía trên, mắt ở bên phải, nhãn mới trong panel số tiền',()=>{
+test('thẻ Số dư của bạn: không còn khoảng trống phía trên, nhãn mới trong panel số tiền',()=>{
  assert.match(css,/\.wallet-genz\.bento \.wb-top > \.wb-balance \{ margin-top: 0; \}/);
- assert.match(css,/\.wb-amount-row \{ display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%;/);
- assert.doesNotMatch(css,/\.wb-balance-art \{ top: 50px; \}/);
  assert.doesNotMatch(top,/TIỀN THỰC CÓ/);
  assert.match(lines,/amount=\{\{ label: 'Số dư hiện tại', value: draft\.balance, max: BALANCE_MAX_VND, digits: 9,/);
  assert.doesNotMatch(lines+read('components/finance-workspace.tsx'),/Tiền thực còn hiện tại/);
 });
 
-test('nút Nhập số tiền hiện có và số dư trọn một dòng: ảnh ví nhường chỗ, không nút nào đè chữ',()=>{
- const rule=selector=>css.match(new RegExp(`${selector.replace(/[.>]/g,'\\$&')} \\{([^}]*)\\}`))?.[1]??'';
- assert.match(top,/<Eye size=\{16\} aria-hidden="true" \/>\}<\/button>\s*<span className="wb-balance-art" aria-hidden="true"><WalletPhoto id="budget" \/><\/span>\s*<\/div>/,'ảnh ví nằm cuối hàng số dư');
- assert.match(rule('.bento .wb-start'),/flex: none;/);
- assert.match(rule('.bento .wb-start'),/white-space: nowrap;/);
- assert.match(rule('.wb-amount-row > .wb-amount'),/flex: none;/);
- assert.match(rule('.bento .wb-balance-art'),/flex: 0 1 88px;[^}]*min-width: 0;/,'ảnh thu nhỏ theo chỗ còn lại');
- assert.match(rule('.wb-balance-art .wallet-genz-art'),/width: 100%; max-width: calc\(\(100% - 44px\) \* 999\);/,'hẹp quá thì ẩn');
- assert.doesNotMatch(rule('.bento .wb-balance-art'),/position: absolute/);
- assert.match(read('app/globals.css'),/html\[data-text-size="xlarge"\] \.wallet-genz\.bento \.wb-start > svg \{ display: none; \}/);
+test('thẻ Số dư là chiếc ví theo mẫu 441: hai thẻ cài ở miệng ví, tiền cần dành thì khóa, tiền chưa phân thì mở (chủ app chọn ngày 1/1/2027)',()=>{
+ // Thứ tự đọc: số dư, dự tính, rồi hai phần tiền, cuối cùng là ba nút.
+ const order=['className="wb-name"','className="wb-amount-row"','className="wb-eye"','className="wb-ahead"','<Slip part="kept"','<Slip part="free"','<Lock part="kept"','<WalletFront','onClick={onExpense}','onClick={onIncome}','onClick={onReserve}'].map(x=>top.indexOf(x));
+ assert.ok(order.every((n,i)=>n>0&&(!i||n>order[i-1])),order.join());
+ assert.match(top,/<Slip part="kept" tone="violet" name="Cần dành riêng" short="Cần dành" sum=\{reserved\} \/>/);
+ assert.match(top,/free = remainingNegative \? 'pink' : 'mint'/,'thiếu tiền thì thẻ đổi sang hồng, và có chữ nói cùng điều đó');
+ // Ổ khóa chỉ để nhìn, chữ trên thẻ đã nói đủ; hai hình của một màu nằm sẵn để bấm ẩn số là đổi ngay.
+ assert.match(top,/className="wb-lock" data-part=\{part\} aria-hidden="true"/);
+ assert.match(css,/\.wb-wallet\[data-hidden\] \.wb-lock > img\[data-face="open"\] \{ opacity: 0; \}/);
+ for(const file of top.match(/\/wallet-cards\/lock-[a-z0-9-]+\.webp/g)??[])assert.ok(statSync(new URL('../public'+file,import.meta.url)).size<12_000,file);
+ assert.equal((top.match(/\/wallet-cards\/lock-/g)??[]).length,5);
+ // Thẻ đang mở nhô cao hơn 9 điểm, ẩn số thì nằm ngang; tôn trọng cài đặt giảm chuyển động.
+ assert.match(css,/\.wb-wallet \{ --rise: 9px; \}/);assert.match(css,/\.wb-wallet\[data-hidden\] \{ --rise: 0px; \}/);
+ assert.match(css,/@media \(prefers-reduced-motion: no-preference\) \{\s*:where\(html:not\(\[data-reduce-motion="true"\]\)\) \.wallet-genz\.bento :is\(\.wb-slip, \.wb-lock\)\[data-part="free"\] \{ transition: transform/);
 });
 
-test('số dư dài thu nhỏ chữ để không chạm nút mắt',()=>{
- assert.match(top,/data-size=\{hidden \? undefined : amount\(balance\)\.length >= 15 \? 's' : amount\(balance\)\.length >= 13 \? 'm' : undefined\}/);
- assert.match(css,/\.wb-amount strong\[data-size="m"\] \{ font-size: 1\.75rem; \}/);
+test('thẻ Số dư: chữ trên từng nền đủ tương phản, cả giao diện sáng lẫn tối',()=>{
+ const blocks=[...css.matchAll(/\.wallet-genz\.bento \.wb-balance \{\n([^}]*)\}/g)].map(m=>Object.fromEntries([...m[1].matchAll(/--wb-([a-z-]+): (#\w{6});/g)].map(x=>[x[1],x[2]])));
+ assert.equal(blocks.length,2,'sáng và tối');
+ const light=hex=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2];};
+ const ratio=(a,b)=>{const [x,y]=[light(a),light(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05);};
+ for(const [i,c] of blocks.map((b,i)=>[i,{...blocks[0],...b}]))for(const [back,ink] of [['sky','ink'],['sky','sky-ink'],['sky','wait'],['sky','down'],['violet','violet-ink'],['mint','mint-ink'],['pink','pink-ink'],['blue','on-blue'],['yellow','on-yellow'],['plain','ink'],['snap','snap-ink']])assert.ok(ratio(c[back],c[ink])>=4.5,`${i?'tối':'sáng'} ${back}/${ink}: ${ratio(c[back],c[ink]).toFixed(2)}`);
+});
+
+test('số dư, số tiền trên thẻ và nút Nhập số tiền hiện có trọn một dòng: số dài thì chữ nhỏ lại, không cắt chữ số nào',()=>{
+ assert.match(top,/className="wb-start" data-fit=""/);assert.match(top,/className="wb-amount" data-fit=""/);assert.match(top,/<b data-fit=""><Money>\{sum\}<\/Money><\/b>/);
+ assert.match(top,/const need = el\.offsetWidth, room = el\.parentElement!\.clientWidth;/,'hai số đo không đổi theo zoom của cỡ chữ lớn');
+ for(const part of ['.wb-amount','.wb-start','.wb-slip b'])assert.match(css.match(new RegExp(`${part.replaceAll('.','\\.')} \\{([^}]*font-size[^}]*)\\}`))?.[1]??'',/var\(--fit, 1\)/,part);
+ // Kích thước chiếc ví không phụ thuộc `data-room`: nếu phụ thuộc thì bề ngang và cách xếp có thể đổi qua đổi lại mãi.
+ for(const [,rule] of css.matchAll(/\.wb-balance\[data-room[^{]*\{([^}]*)\}/g))assert.doesNotMatch(rule,/padding|margin|width/);
+ assert.doesNotMatch(read('app/globals.css'),/\.wb-(amount|start)/,'cỡ chữ lớn không còn quy tắc riêng cho thẻ cũ');
+});
+
+test('dòng dự tính dưới số dư nói đúng cả khi số dư là 0, khi thu chi bằng nhau và khi chưa có khoản nào',()=>{
+ const amount=n=>n===null?'Chưa nhập':`${n.toLocaleString('vi-VN')} ₫`,day='2026-12-31';
+ const plan=(balance,...moves)=>{let sum=balance;const points=moves.map(([d,n])=>({day:d,balance:sum+=n}));return weekForecast(balance,points,[],day);};
+ const say=(balance,...moves)=>{const {text,way}=balanceAhead(balance,plan(balance,...moves),amount);return [text,way];};
+ assert.deepEqual(say(12_500_000,['2027-01-05',5_110_000]),['Tăng 40,9% đến 7/1','up']);
+ assert.deepEqual(say(8_120_000,['2027-01-03',-1_005_000]),['Giảm 12,4% đến 7/1','down']);
+ assert.deepEqual(say(0,['2027-01-05',5_110_000]),['Tăng 5.110.000 ₫ đến 7/1','up']);
+ assert.deepEqual(say(0,['2027-01-05',-300_000]),['Giảm 300.000 ₫ đến 7/1','down']);
+ assert.deepEqual(say(2_000_000,['2027-01-02',-500_000],['2027-01-05',500_000]),['Không đổi đến 7/1',null]);
+ assert.deepEqual(say(850_000),['7 ngày tới chưa có khoản nào',null]);
+ assert.deepEqual(say(850_000,['2027-02-20',-100_000]),['7 ngày tới chưa có khoản nào',null],'khoản sau bảy ngày không tính');
+ assert.equal(balanceAhead(null,null,amount).text,'Nhập để xem dự tính');
+ assert.equal(balanceAhead(0,plan(0,['2027-01-05',5_110_000]),()=>'••••').text,'Tăng •••• đến 7/1','đang ẩn số thì vẫn che');
 });
 
 test('ẩn số dư: mỗi chữ số một dấu chấm, nút mắt nằm cạnh dấu chấm',()=>{
  assert.match(top,/export const balanceDots = \(n: number\) => '•'\.repeat\(String\(Math\.trunc\(Math\.abs\(n\)\)\)\.length\);/);
- assert.match(top,/\{hidden \? balanceDots\(balance\) : amount\(balance\)\}/);
- assert.doesNotMatch(css,/justify-content: space-between; gap: 8px; width: calc/);
+ assert.match(top,/\{hidden \? balanceDots\(balance\) : <Money>\{amount\(balance\)\}<\/Money>\}/);
  const dots=n=>'•'.repeat(String(Math.trunc(Math.abs(n))).length);
  assert.equal(dots(10_000_000),'••••••••');assert.equal(dots(200_000_000).length,9);assert.equal(dots(5_000).length,4);
 });

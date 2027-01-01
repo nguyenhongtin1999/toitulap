@@ -7615,14 +7615,6 @@ html[data-text-size="xlarge"] { --ttl-text-zoom: 1.25; --ttl-text-unzoom: .8; }
 html:is([data-text-size="large"], [data-text-size="xlarge"]) :is(.mini-app-scroll > :not(.mini-app-spacer), .life-editor > :not(.life-editor-scroll-body), .life-editor-scroll-body > *, .life-card-detail > *, .home-page > .home-explore, .utilities-page, .notifications-overlay .notice-summary, .notification-center-scroll > *, .notifications-overlay .notice-settings > *) { zoom: var(--ttl-text-zoom); }
 /* Thanh đáy của các trang Bento giữ cỡ cũ để nhãn không bị cắt. */
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .mini-app-scroll .bd-wrap { zoom: var(--ttl-text-unzoom); }
-/* Số dư Ví thu nhỏ một bậc khi chữ to để không đè lên nút ẩn số và hình ví. */
-html[data-text-size="large"] .wallet-genz.bento .wb-amount strong { font-size: 1.75rem; }
-html[data-text-size="large"] .wallet-genz.bento .wb-amount strong[data-size="m"] { font-size: 1.5rem; }
-html[data-text-size="large"] .wallet-genz.bento .wb-amount strong[data-size="s"] { font-size: 1.375rem; }
-html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong { font-size: 1.375rem; }
-html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong[data-size="m"] { font-size: 1.25rem; }
-html[data-text-size="xlarge"] .wallet-genz.bento .wb-amount strong[data-size="s"] { font-size: 1.125rem; }
-html[data-text-size="xlarge"] .wallet-genz.bento .wb-start > svg { display: none; }
 /* Cò Vàng: hàng "Cò Vàng trả lời" xuống dòng như trên máy hẹp. */
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .cg-length { flex-wrap: wrap; gap: 6px; }
 html:is([data-text-size="large"], [data-text-size="xlarge"]) .cg-length-options { margin-left: 0; }

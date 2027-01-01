@@ -31,7 +31,7 @@ export function Pic({ id, className, later, style }: { id: PictureId; className?
 /** Hình ở góc trên trái ô Sắp đến hạn: cỡ và chỗ đặt tính sẵn, CSS co theo bề ngang máy. */
 const fitStyle = (id: PictureId) => { const { width, left, top } = pictureFit(id); return { '--pw': width, '--px': left, '--py': top } as CSSProperties; };
 /** Một số tiền: chữ ₫ nhỏ hơn con số để đọc số trước. */
-const Money = ({ children }: { children: string }) => children.endsWith('₫') ? <>{children.slice(0, -1).trimEnd()}<small>₫</small></> : <>{children}</>;
+export const Money = ({ children }: { children: string }) => children.endsWith('₫') ? <>{children.slice(0, -1).trimEnd()}<small>₫</small></> : <>{children}</>;
 /** Số dài thì chữ nhỏ lại để vẫn trọn một dòng (187.500.000 ₫ là 13 ký tự). */
 const sized = (text: string, m = 13, s = 15) => text.length >= s ? 's' : text.length >= m ? 'm' : undefined;
 const signed = (n: number) => n < 0 ? '−' : n > 0 ? '+' : '';
