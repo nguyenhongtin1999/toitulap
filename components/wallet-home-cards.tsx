@@ -1,5 +1,5 @@
 'use client';
-// Ví · Năm thẻ dưới thẻ số dư, theo mẫu người dùng đã chọn ngày 25/12/2026: Dự tính 7 ngày (thẻ xanh, mỗi ngày một ô hình), Sắp đến hạn
+// Ví · Năm thẻ dưới thẻ số dư, theo mẫu người dùng đã chọn ngày 25/12/2026: Dự tính 7 ngày (thẻ tím nhạt, mỗi ngày một ô hình), Sắp đến hạn
 // (mỗi khoản một ô, hình ở trên bên trái, nhãn hạn ở dưới bên phải), Tết (thẻ đỏ), Sổ chi tiêu (thanh màu và các danh mục lớn nhất), Theo ghi chép. Kiểu dáng ở app/wallet-home-cards.css.
 // Chỉ trình bày số người dùng đã ghi: khoản chưa có số tiền không tính là 0, mọi số tiền đi qua `amount` hoặc tự che khi `hidden`.
 // Ví chưa ghi gì hay mới ghi một hai khoản vẫn giữ nguyên khung ấy: đủ bảy ngày, đủ ba ô khoản, đủ bốn ô danh mục. Ô chưa có số liệu là lời mời nhập, không bao giờ là số giả.

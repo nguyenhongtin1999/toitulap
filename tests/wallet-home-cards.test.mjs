@@ -190,14 +190,15 @@ test('Năm thẻ: chữ đủ to, đủ tương phản cả sáng lẫn tối, c
     at('--wh-ink', '--wh-paper', 7); at('--wh-soft', '--wh-paper', 4.5); at('--wh-red', '--wh-paper', 4.5); at('--wh-paper', '--wh-ink', 7);
     // Thẻ xanh, thẻ đỏ: số lớn từ 3, chữ thường từ 4.5.
     at('--wh-on-blue', '--wh-blue', 4.5); at('--wh-on-blue-soft', '--wh-blue', 4.5); at('--wh-yellow', '--wh-blue', 3); at('--wh-on-blue-red', '--wh-blue', 3); at('--wh-tag-ink', '--wh-yellow', 7);
-    // Chữ “Thêm” ở ngày chưa có khoản nằm trên nền trong: tính màu nền sau khi pha.
-    const alpha = Number(css.match(/\[data-tone="idea"\] \{ background: rgb\(255 255 255 \/ ([.\d]+)\); color: var\(--wh-on-blue\); \}/)[1]), mixed = '#' + [1, 3, 5].map(i => Math.round(255 * alpha + parseInt(v['--wh-blue'].slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, '0')).join('');
-    assert.ok(ratio(v['--wh-on-blue'], mixed) >= 4.5, `${name}: “Thêm” trên ${mixed} = ${ratio(v['--wh-on-blue'], mixed).toFixed(2)}`);
+    // Dự tính 7 ngày (chủ app yêu cầu đổi màu ngày 1/1/2027): nền tím nhạt cùng màu với thẻ Sổ tay tiền nhỏ, số lớn tím đậm, ngày chưa có khoản nhạt hơn thẻ một chút.
+    at('--wh-week-ink', '--wh-week', 7); at('--wh-week-num', '--wh-week', 4.5); at('--wh-week-soft', '--wh-week', 4.5); at('--wh-week-red', '--wh-week', 4.5); for (const ink of ['--wh-week-soft', '--wh-week-ink']) at(ink, '--wh-week-idea', 4.5);
     at('--wh-on-tet', '--wh-tet', 4.5); at('--wh-tet-big', '--wh-tet', 3);
     for (const slot of ['', '-late', '-in']) at(`--wh-slot${slot}-ink`, `--wh-slot${slot}`, 4.5);
     for (const due of ['late', 'violet', 'yellow', 'sky', 'peach', 'mint']) at('--wh-ink', `--wh-due-${due}`, 7); at('--wh-in', '--wh-due-mint', 4.5); for (const due of ['late', 'violet', 'yellow', 'sky', 'peach']) at('--wh-link', `--wh-due-${due}`, 4.5);
     for (const tone of ['yellow', 'peach', 'sky', 'violet', 'mint', 'pink', 'aqua', 'lime', 'gray']) { at(`--wh-t-${tone}`, `--wh-c-${tone}`, 4.5); at('--wh-red', `--wh-c-${tone}`, 4.5); }
   }
+  const more = src('app/wallet-home-more.css').replace(/\/\*[^]*?\*\//g, ''), cut = more.indexOf('[data-theme="dark"]'); for (const [v, part] of [[light, more.slice(0, cut)], [dark, more.slice(cut)]]) for (const [week, lilac] of [['--wh-week', '--wh-lilac'], ['--wh-week-line', '--wh-lilac-line'], ['--wh-week-ink', '--wh-lilac-ink']]) assert.equal(v[week], read(part)[lilac], `${week} cùng màu với thẻ Sổ tay`);
+  assert.doesNotMatch(code.slice(code.indexOf('.wh .wh-week {'), code.indexOf('.wh-head {')), /var\(--wh-(?:on-)?blue/, 'thẻ Dự tính 7 ngày không còn dùng màu xanh của đầu trang con');
   // Nhãn dán: chữ trắng trên đỏ và xanh, chữ đen trên vàng.
   for (const [ink, paper] of [['#FFFFFF', '#D2362A'], ['#FFFFFF', '#345BDD'], ['#202227', '#FFD51E']]) { assert.ok(code.includes(paper), paper); assert.ok(ratio(ink, paper) >= 4.5, paper); }
 });
