@@ -36,7 +36,7 @@ function OwnGarment({cut,piece,open,alt,eager}:Required<PhotoProps>&{cut:Cut}){
 }
 
 // Tên bộ đặt cỡ chữ lớn nên từ ghép phải đi liền nhau khi xuống dòng.
-const PAIRS=/sơ mi|cà phê|chân váy|áo đấu|túi đen|quần be|quần navy|hồng dịu|mặc đen|đi tiệc|đi làm|đi học|cả ngày|cuối tuần|ngày nắng|màu xanh|dạo phố|có gu|ngày dài|nhịp riêng|nổi bật|ngoài sân|gile đỏ|thun đen|váy hồng|váy kem|trắng kem|buổi hẹn/gi;
+const PAIRS=/sơ mi|cà phê|chân váy|áo đấu|túi đen|quần be|quần navy|hồng dịu|mặc đen|đi tiệc|đi làm|đi học|cả ngày|cuối tuần|ngày nắng|màu xanh|dạo phố|có gu|ngày dài|nhịp riêng|nổi bật|ngoài sân|gile đỏ|thun đen|váy hồng|váy kem|trắng kem|buổi hẹn|ngang cằm|dấu phẩy|ngựa cao|hush cut|wolf cut|ngang vai|ôm mặt|hất đuôi|uốn rối|mái bay|mái thưa|nửa đầu|cài nơ|búi thấp|uốn phồng|một bên|side part|dựng mái|tỷ tỷ/gi;
 const joined=(text:string)=>text.replace(PAIRS,words=>words.replace(' ','\u00a0'));
 /** Tên ghép kiểu “sơ mi xanh, quần xám”: mỗi nửa là một khối, xuống dòng thì xuống cả nửa; nửa nào dài hơn chỗ đang hiện mới ngắt ở khoảng trắng. */
 export const outfitTitle=(title:string):ReactNode=>{const parts=title.split(', ');return parts.length===1?joined(title):parts.map((part,index)=><Fragment key={index}>{index>0&&' '}<span className="cl-half">{joined(part)}{index<parts.length-1&&','}</span></Fragment>);};

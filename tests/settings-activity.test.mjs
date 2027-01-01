@@ -245,13 +245,14 @@ test('mẫu 2.8.A: Về Tôi Tự Lập có logo thật, phiên bản, Có gì m
   assert.doesNotMatch(menu, /personal-brand-mark">t\./);
   const notes = read('content/release-notes.ts'), version = read('lib/app-version.ts');
   assert.match(notes, new RegExp(`version: '${version.match(/APP_VERSION = '([^']+)'/)[1].replace(/\./g, '\\.')}'`));
-  // Mỗi giấy phép mở toàn văn trong public/licenses: năm giấy phép MIT, rồi tới phần tách nền và ảnh của Mặc gì.
+  // Mỗi giấy phép mở toàn văn trong public/licenses: năm giấy phép MIT, rồi tới phần tách nền, ảnh và người mẫu của Mặc gì.
   const files = [...menu.matchAll(/file: "\/licenses\/([a-z-]+\.txt)"/g)].map(m => m[1]);
-  assert.deepEqual(files, ['three.txt', 'cannon-es.txt', 'colorfigures.txt', 'motionary.txt', 'screenbench.txt', 'cutout-model.txt', 'libwebp.txt', 'clothing-photos.txt']);
+  assert.deepEqual(files, ['three.txt', 'cannon-es.txt', 'colorfigures.txt', 'motionary.txt', 'screenbench.txt', 'cutout-model.txt', 'libwebp.txt', 'clothing-photos.txt', 'clothing-figures.txt']);
   for (const file of files.slice(0, 5)) assert.match(read(`public/licenses/${file}`), /Permission is hereby granted, free of charge/);
   assert.match(read('public/licenses/cutout-model.txt'), /Copyright 2020 Xuebin Qin[\s\S]+Changes made for Tôi Tự Lập[\s\S]+Apache License\s+Version 2\.0/);
   assert.match(read('public/licenses/libwebp.txt'), /Copyright \(c\) 2010, Google Inc\.[\s\S]+Redistributions in binary form must reproduce/);
   assert.match(read('public/licenses/clothing-photos.txt'), /CC0 1\.0[\s\S]+Creative Commons Legal Code/);
+  assert.match(read('public/licenses/clothing-figures.txt'), /MakeHuman[\s\S]+CC0 1\.0[\s\S]+Public License Fallback/);
   assert.match(read('public/licenses/motionary.txt'), /Copyright \(c\) 2026 Feiyu \(Alan\) Chang/);
 });
 

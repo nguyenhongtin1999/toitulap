@@ -4,13 +4,16 @@ import {ArrowUpRight,Bookmark,BookOpen,Check,ChevronRight,Sparkles} from 'lucide
 import type {ClothingBranch,ClothingTrend} from '../content/clothing-trends';
 import {EXTRA_SOURCE,HOT_EXTRAS,KPOP_NOTE} from '../content/clothing-trends';
 import {CLOTHING_EXTRAS} from '../content/clothing-extras';
+import {CLOTHING_HAIR,HOT_HAIR,clothingHair} from '../content/clothing-hair';
 import type {ClothingGuide,ClothingLook,ClothingPiece,ClothingWearer} from '../content/clothing-catalog';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {clothingExtra,placeExtras} from '../lib/clothing-extras.mjs';
 import {trendBranches,trendKeys,trendLooks,trendParts,trendSources,trendTone} from '../lib/clothing-trends.mjs';
 import {ClothingBack} from './clothing-detail';
+import {DrawBand} from './clothing-draw';
 import {ExtraTile,SideExtras} from './clothing-extras';
 import {GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
+import {HairRail} from './clothing-hair-rail';
 import type {ClothingWardrobe} from './clothing-now';
 
 const CARDS=['sky','pink','lime','lilac','peach','mint'] as const,TILES=['sun','sky','pink','lime','lilac'] as const;
@@ -31,12 +34,14 @@ function TrendLead({trend,who,looks,catalog,onOpen}:{trend:ClothingTrend;who:Clo
 }
 
 /** Thẻ “Đang hot” trong Lookbook: Douyin trên cùng, rồi idol K-pop, phụ kiện dễ bắt đầu nhất và những gu khác. */
-export function ClothingTrends({who,looks,catalog,wardrobe,onOpen,onExtra}:{who:ClothingWearer;looks:ClothingLook[];catalog:ClothingPiece[];wardrobe:ClothingWardrobe;onOpen:(id:string)=>void;onExtra:(id:string)=>void}){
- const {douyin,kpop,other}=trendParts(who) as {douyin:ClothingTrend|null;kpop:ClothingTrend[];other:ClothingTrend[]};
+export function ClothingTrends({who,looks,catalog,wardrobe,onOpen,onExtra,onHair,onHairs,onDraw}:{who:ClothingWearer;looks:ClothingLook[];catalog:ClothingPiece[];wardrobe:ClothingWardrobe;onOpen:(id:string)=>void;onExtra:(id:string)=>void;/** Mở một kiểu tóc, kèm cả kệ để xem tiếp. */onHair:(ids:string[],id:string)=>void;onHairs:()=>void;onDraw:()=>void}){
+ const hairs=CLOTHING_HAIR.filter(hair=>hair.who===who),{douyin,kpop,other}=trendParts(who) as {douyin:ClothingTrend|null;kpop:ClothingTrend[];other:ClothingTrend[]};
  const grid=(trends:ClothingTrend[])=><div className="cl-trend-grid">{trends.map(trend=>{const look=trendLooks(trend,looks)[0] as ClothingLook|undefined;return look&&<button type="button" key={trend.id} className="cl-trend-card" data-tone={trend.tone} aria-label={'Đọc về gu '+trend.title} onClick={()=>onOpen(trend.id)}><TrendFigure look={look} catalog={catalog}/><strong>{trend.title}</strong><small>{trend.say}</small></button>;})}</div>;
  return <section className="cl-trends" aria-label="Những gu đang được mặc">
   {douyin&&<TrendLead trend={douyin} who={who} looks={looks} catalog={catalog} onOpen={onOpen}/>}
+  <DrawBand onOpen={onDraw}/>
   {kpop.length>0&&<><div className="cl-line"><h2>Theo idol K-pop</h2></div>{grid(kpop)}<p className="cl-trend-fine">{KPOP_NOTE}</p></>}
+  <HairRail title="Kiểu tóc hợp gu" count={'Cả '+hairs.length+' kiểu'} hairs={HOT_HAIR[who].flatMap(id=>{const hair=clothingHair(id);return hair?[{hair,why:hair.wears}]:[];})} onOpen={id=>onHair(hairs.map(hair=>hair.id),id)} onAll={onHairs}/>
   <div className="cl-line"><h2>Phụ kiện đang hot</h2></div>
   <div className="cl-shelf is-extras">{HOT_EXTRAS[who].flatMap(id=>clothingExtra(id)||[]).map((extra,index)=><button type="button" key={extra.id} data-tone={TILES[index%5]} aria-label={'Xem '+extra.short} onClick={()=>onExtra(extra.id)}><span><ExtraTile extra={extra} size={1.12}/>{wardrobe[extra.id]&&<em aria-hidden="true"><Check size={15} strokeWidth={3}/></em>}</span><strong>{extra.name}</strong></button>)}</div>
   <div className="cl-trend-say is-note"><p>Quần áo để đơn giản, mỗi ngày đổi một món nhỏ là thành bộ khác.</p><a href={EXTRA_SOURCE.url} target="_blank" rel="noopener noreferrer">{EXTRA_SOURCE.label}<ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true"/></a></div>

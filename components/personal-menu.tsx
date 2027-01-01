@@ -157,6 +157,7 @@ const LICENSES = [
   { name: "U²-Net", file: "/licenses/cutout-model.txt", use: "Tách nền ảnh món đồ trong Mặc gì, chạy ngay trên máy", owner: "© 2020 Xuebin Qin và cộng sự" },
   { name: "libwebp", file: "/licenses/libwebp.txt", use: "Nén ảnh món đồ đã tách nền", owner: "© 2010 Google Inc." },
   { name: "Clothing dataset", file: "/licenses/clothing-photos.txt", use: "Ảnh gốc của một số món mẫu trong Mặc gì", owner: "Phạm vi công cộng, CC0 1.0" },
+  { name: "MakeHuman", file: "/licenses/clothing-figures.txt", use: "Cơ thể mẫu của người mẫu mặc thử và dáng chụp trong Mặc gì", owner: "Phạm vi công cộng, CC0 1.0" },
 ];
 const PRIVACY_ICONS: Record<string, LucideIcon> = { identity: UserRound, profile: Users, tools: ListChecks, wellbeing: HeartHandshake, safety: ShieldAlert, collections: Bookmark, assistant: Bird, voice: Mic, music: Smartphone, explore: Compass, media: CirclePlay, network: Globe };
 const PRIVACY_SOURCES = [
