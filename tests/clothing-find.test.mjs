@@ -26,7 +26,7 @@ test('tìm được món trong tủ: đồ của mình đứng đầu, gõ khôn
  const own={id:'own-1',slot:'top',name:'Sơ mi trắng đi làm',color:'Màu tự chọn',hex:'#ffffff',note:''},pieces=[own,...wearerPieces(CLOTHING_PIECES,'nam').map(piece=>piece.id==='shirt-black'?{...piece,recorded:true}:piece)],all=q=>searchClothing(q,wearerLooks('nam'),CLOTHING_GUIDES,CLOTHING_APPS,pieces,[own,...CLOTHING_PIECES]);
  assert.deepEqual(all('so mi trang').slice(0,1).map(row=>[row.kind,row.id]),[['piece','own-1']]);assert.ok(all('so mi trang').some(row=>row.kind==='look'),'Bộ có áo đó cũng hiện ra');assert.equal(all('so mi trang').at(-1).kind,'piece','Món mẫu đứng sau cùng');assert.equal(all('sơ mi')[1].id,'shirt-black','Món mẫu đã ghi trong tủ đứng ngay sau món tự thêm');
  assert.deepEqual(all('không dùng').filter(row=>row.kind==='piece'),[]);assert.deepEqual(searchClothing('denim',wearerLooks('nam')).map(row=>row.kind).filter((kind,index,list)=>list.indexOf(kind)===index),['look']);assert.deepEqual(all('   '),[...all('')]);
- assert.match(workspace,/pieces=\{findable\} wardrobe=\{os\.wardrobe\}/);assert.match(workspace,/onPiece=\{piece=>\{setWardrobeFocus\(piece\.id\)/,'Bấm vào món thì tủ đồ mở đúng món đó');
+ assert.match(workspace,/pieces=\{findable\} wardrobe=\{os\.wardrobe\}/);assert.match(workspace,/<ClothingFind [^\n]*onPiece=\{showPiece\}/);assert.match(workspace,/showPiece=\(piece:ClothingPiece\)=>navigate\('capsule',\{wardrobeFocus:piece\.id/,'Bấm vào món thì tủ đồ mở đúng món đó');
 });
 
 test('kết quả có lọc theo loại, ảnh thu nhỏ, xem thêm và trạng thái trống',()=>{

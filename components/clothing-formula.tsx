@@ -6,7 +6,6 @@ import {CLOTHING_FORMULAS,formulaWords,type ClothingFormula} from '../content/cl
 import {countColours,formulaLayout} from '../lib/clothing-formulas.mjs';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {wearerCatalog} from '../lib/clothing-wearer.mjs';
-import {ClothingBack} from './clothing-detail';
 import {GarmentPhoto,outfitTitle} from './clothing-fit';
 
 type Layout=ReturnType<typeof formulaLayout>;
@@ -62,14 +61,14 @@ export function ClothingFormulaShelf({who,onOpen,grid=false,items=CLOTHING_FORMU
 }
 
 export type FormulaOutfit={selection:ClothingSelection;title:string;occasion:string};
-type Props={formula:ClothingFormula;who:ClothingWearer;catalog:ClothingPiece[];/** Bộ trong tủ đang đúng công thức này; tủ chưa đủ thì là bộ mẫu. */outfits:FormulaOutfit[];sample:boolean;/** Tủ còn trống hẳn. */empty:boolean;still:boolean;guide?:ClothingGuide;onGuide:(guide:ClothingGuide)=>void;onLook:(outfit:FormulaOutfit)=>void;onNext:(id:string)=>void;onBack:()=>void};
+type Props={formula:ClothingFormula;who:ClothingWearer;catalog:ClothingPiece[];/** Bộ trong tủ đang đúng công thức này; tủ chưa đủ thì là bộ mẫu. */outfits:FormulaOutfit[];sample:boolean;/** Tủ còn trống hẳn. */empty:boolean;still:boolean;guide?:ClothingGuide;onGuide:(guide:ClothingGuide)=>void;onLook:(outfit:FormulaOutfit)=>void;onNext:(id:string)=>void};
 const COUNT=['','Một','Hai','Ba'],TRIO=['sky','pink','lime'] as const;
 /** Một công thức: một hình kéo được, một câu, rồi thử ngay bằng đồ của mình. */
-export function ClothingFormulaPage({formula,who,catalog,outfits,sample,empty,still,guide,onGuide,onLook,onNext,onBack}:Props){
+export function ClothingFormulaPage({formula,who,catalog,outfits,sample,empty,still,guide,onGuide,onLook,onNext}:Props){
  const at=CLOTHING_FORMULAS.indexOf(formula),next=CLOTHING_FORMULAS[(at+1)%CLOTHING_FORMULAS.length],title=useRef<HTMLHeadingElement>(null),first=useRef(true),nextLayout=useMemo(()=>layoutsOf(next,who)[1],[next,who]),tuck=!!formula.mark.waist,words=formulaWords(formula,who);
  useEffect(()=>{if(first.current){first.current=false;return;}title.current?.focus({preventScroll:true});title.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[formula.id]);
  return <section className="cl-formula">
-  <section className="cl-stage cl-formula-stage"><header><ClothingBack onBack={onBack}/><span>{at+1} trên {CLOTHING_FORMULAS.length}</span></header><FormulaWipe key={formula.id+who} {...{formula,who,still}}/></section>
+  <section className="cl-stage cl-formula-stage"><header><span>{at+1} trên {CLOTHING_FORMULAS.length}</span></header><FormulaWipe key={formula.id+who} {...{formula,who,still}}/></section>
   <div className="cl-formula-say"><h2 ref={title} tabIndex={-1} data-page-title>{formula.title}</h2><p>{words.say}</p></div>
   <div className="cl-line"><h2>{sample?'Bộ mẫu để xem cách ghép':'Thử với tủ của bạn'}</h2></div>
   <p className="cl-formula-found">{!sample?COUNT[outfits.length]+' bộ trong tủ bạn đang đúng công thức này.':empty?'Ghi vài món đang có, trang sẽ tìm bộ đúng công thức trong tủ của bạn.':'Tủ bạn chưa ghép được công thức này. '+words.need}</p>

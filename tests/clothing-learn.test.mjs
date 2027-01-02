@@ -151,7 +151,7 @@ test('giao diện Đợt 5: đủ chỗ mở, chữ đủ lớn, tắt chuyển 
  for(const file of ['clothing-formula','clothing-copy','clothing-hue','clothing-size'])assert.doesNotMatch(text('components/'+file+'.tsx'),/<select|fetch\(|XMLHttpRequest|sendBeacon|localStorage|indexedDB/,file);
  for(const file of ['clothing-copy','clothing-hue'])assert.match(text('components/'+file+'.tsx'),/revokeObjectURL/,file+' bỏ ảnh khi rời trang');assert.doesNotMatch(text('components/clothing-hue.tsx')+text('lib/clothing-hue.mjs'),/mùa xuân|mùa hè|mùa thu|mùa đông|tông da ấm|da ngăm|da trắng/i,'Không xếp loại da');
  for(const name of ['guong-mat-nu','guong-mat-nam','cam-nang/do-do-2','cam-nang/do-do-3'])assert.ok(existsSync(new URL('../public/clothing-assets/'+name+'.webp',import.meta.url)),name);
- assert.match(workspace,/if\(detail==='copy'\)setCopyShot\(null\)/,'Rời trang ghép là bỏ ảnh');
+ assert.match(workspace,/if\(copyShot&&!after\.some\(page=>page\.detail==='copy'\)\)setCopyShot\(null\)/,'Rời trang ghép là bỏ ảnh');
 });
 
 test('smoke: công thức, ghép từ ảnh, màu hợp và thẻ số đo chạy trên dữ liệu thật',async()=>{

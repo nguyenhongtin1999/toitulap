@@ -6,7 +6,6 @@ import {poseFigure} from '../content/clothing-poses';
 import {wornFigure} from '../content/clothing-worn';
 import type {Drawn} from '../lib/clothing-draw.mjs';
 import {styleWord} from '../lib/clothing-trends.mjs';
-import {ClothingBack} from './clothing-detail';
 import {OutfitFit} from './clothing-fit';
 import {HairFace} from './clothing-hair-rail';
 
@@ -23,10 +22,9 @@ function DrawCards({drawn,opens,children}:{drawn:Drawn;/** Mở bộ, dáng, tó
  const names=[drawn.look.title.split(', ')[0],drawn.pose.pose.title,drawn.hair.hair.title],full=['Xem bộ '+drawn.look.title,'Xem dáng '+drawn.pose.pose.title,'Xem kiểu tóc '+drawn.hair.hair.title];
  return <div className="cl-draw-cards" data-still={still||undefined} role="group" aria-label="Ba thẻ vừa rút">{TILES.map(([tone,Icon],index)=><button type="button" key={tone} data-tone={tone} aria-label={full[index]} onClick={opens[index]}><span>{children[index]}</span><b><Icon size={15} strokeWidth={2.2} aria-hidden="true"/><span>{names[index]}</span></b><i aria-hidden="true"><em><Icon size={27} strokeWidth={2}/></em></i></button>)}</div>;
 }
-export function ClothingDrawPage({drawn,turn,t,catalog,worn,wearLabel,onAgain,onWear,onLook,onPose,onHair,onBack}:{drawn:Drawn;/** Lượt rút thứ mấy: lượt mới thì ba thẻ lật lại. */turn:number;/** Trời của ngày đang xem; chưa rõ thì thôi không nhắc. */t:number|null;catalog:ClothingPiece[];worn:boolean;wearLabel:string;onAgain:()=>void;onWear:()=>void;onLook:()=>void;onPose:()=>void;onHair:()=>void;onBack:()=>void}){
+export function ClothingDrawPage({drawn,turn,t,catalog,worn,wearLabel,onAgain,onWear,onLook,onPose,onHair}:{drawn:Drawn;/** Lượt rút thứ mấy: lượt mới thì ba thẻ lật lại. */turn:number;/** Trời của ngày đang xem; chưa rõ thì thôi không nhắc. */t:number|null;catalog:ClothingPiece[];worn:boolean;wearLabel:string;onAgain:()=>void;onWear:()=>void;onLook:()=>void;onPose:()=>void;onHair:()=>void}){
  const {look,pose,hair}=drawn,figure=wornFigure(look.id),stand=poseFigure(pose.pose);
  return <section className="cl-draw"><div className="cl-stage" data-tone="lilac">
-   <div className="cl-look-top"><ClothingBack onBack={onBack}/></div>
    <h2 tabIndex={-1} data-page-title>Rút một thẻ</h2>
    <p>Bí ý tưởng thì rút: một bộ, một dáng, một kiểu tóc đã khớp gu với nhau.</p>
    <DrawCards key={turn} drawn={drawn} opens={[onLook,onPose,onHair]}>

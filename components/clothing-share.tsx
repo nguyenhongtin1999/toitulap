@@ -12,7 +12,6 @@ import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {GROUND,lookPrompt,promptBackdrops,promptText} from '../lib/clothing-prompt.mjs';
 import {loadGarmentPhoto} from '../lib/garment-photos';
 import {ClothingCardPage} from './clothing-card-page';
-import {ClothingBack} from './clothing-detail';
 
 /* Khoe bộ này: tấm thẻ có tên từng món để gửi bạn bè, và câu lệnh để dán vào công cụ tạo ảnh. Cả hai đều làm ngay trên máy. */
 /** Hai ô dưới phần phụ kiện của trang một bộ. */
@@ -20,17 +19,17 @@ export const ShareTiles=({onCard,onPrompt}:{onCard:()=>void;onPrompt:()=>void})=
 
 const PAPERS:Record<string,string>={pink:'#ffbfd3',rose:'#ff9fbf',sky:'#bcd5ff',lime:'#dcebad',lilac:'#ddd0ff',peach:'#ffbf80',mint:'#b9e8d8',sun:'#ffd43a'},WORDS=GROUND as Record<string,string>;
 /** Thẻ outfit: nền theo màu của bộ, đổi được. Người mẫu chỉ lên thẻ khi vẫn đeo đủ những phụ kiện đang có trên hình. */
-export function ClothingLookCardPage({look,extras,catalog,owner,cloud,onBack}:{look:ClothingLook;extras:string[];catalog:ClothingPiece[];owner:string;cloud:boolean;onBack:()=>void}){
+export function ClothingLookCardPage({look,extras,catalog,owner,cloud}:{look:ClothingLook;extras:string[];catalog:ClothingPiece[];owner:string;cloud:boolean}){
  const own=clothingLookTone(look.id) as string,papers=['rose','sky','lime','lilac','peach','mint','sun'].map(tone=>tone==='rose'&&own==='pink'?'pink':tone),[tone,setTone]=useState(papers.includes(own)?own:'sky');
  const figure=(look.extras||[]).every(id=>extras.includes(id))?wornFigure(look.id):null,names=(effectiveClothing(look.selection,catalog) as ClothingPiece[]).map(piece=>piece.name).join(', ').toLowerCase();
- return <ClothingCardPage title="Thẻ outfit" cardKey={JSON.stringify([look.id,look.title,look.selection,extras,tone])} make={()=>lookCardFile({title:look.title,who:look.who||'nu',panel:PAPERS[tone],figure,selection:look.selection,extras},catalog,id=>loadGarmentPhoto(owner,id,cloud))} size={LOOK_CARD} file="the-outfit.jpg" share={look.title} alt={'Thẻ outfit '+look.title+': '+names} note="Thẻ vẽ ngay trên máy của bạn, chỉ gửi đi khi bạn bấm gửi, không kèm tên hay tài khoản." onBack={onBack}>
+ return <ClothingCardPage title="Thẻ outfit" cardKey={JSON.stringify([look.id,look.title,look.selection,extras,tone])} make={()=>lookCardFile({title:look.title,who:look.who||'nu',panel:PAPERS[tone],figure,selection:look.selection,extras},catalog,id=>loadGarmentPhoto(owner,id,cloud))} size={LOOK_CARD} file="the-outfit.jpg" share={look.title} alt={'Thẻ outfit '+look.title+': '+names} note="Thẻ vẽ ngay trên máy của bạn, chỉ gửi đi khi bạn bấm gửi, không kèm tên hay tài khoản.">
   <div className="cl-card-papers" role="group" aria-label="Màu nền của thẻ">{papers.map(id=><button type="button" key={id} aria-label={'Nền '+WORDS[id]} aria-pressed={id===tone} onClick={()=>setTone(id)}><i style={{background:PAPERS[id]}}/></button>)}</div>
  </ClothingCardPage>;
 }
 
 const PARTS=[['dang','Dáng'],['do','Đồ'],['toc','Tóc'],['may','Máy']] as const;
 /** Câu lệnh cho AI: đoạn chữ ghép sẵn từ bộ đang xem, đổi được dáng, tóc và nền. App không gửi gì đi, người dùng tự chép và tự dán. */
-export function ClothingPromptPage({look,extras,catalog,poses,hairs,onBack}:{look:ClothingLook;extras:string[];catalog:ClothingPiece[];/** Những dáng và kiểu tóc hợp với bộ, hợp nhất đứng trước. */poses:ClothingPose[];hairs:HairStyle[];onBack:()=>void}){
+export function ClothingPromptPage({look,extras,catalog,poses,hairs}:{look:ClothingLook;extras:string[];catalog:ClothingPiece[];/** Những dáng và kiểu tóc hợp với bộ, hợp nhất đứng trước. */poses:ClothingPose[];hairs:HairStyle[]}){
  const [turn,setTurn]=useState({pose:0,hair:0,place:0}),[said,setSaid]=useState(''),[done,setDone]=useState(false),text=useRef<HTMLParagraphElement>(null),timer=useRef(0);
  const pieces=effectiveClothing(look.selection,catalog) as ClothingPiece[],pose=poses[turn.pose%poses.length],hair=hairs[turn.hair%hairs.length],places=promptBackdrops({tone:clothingLookTone(look.id),aodai:pieces.some(isAoDai),mirror:!pose.shot}),place=places[turn.place%places.length],bits=lookPrompt({pieces,extras,who:look.who||'nu',pose,hair,backdrop:place});
  useEffect(()=>()=>window.clearTimeout(timer.current),[]);
@@ -40,7 +39,6 @@ export function ClothingPromptPage({look,extras,catalog,poses,hairs,onBack}:{loo
   catch{setDone(false);const range=text.current&&document.createRange?.();if(range&&text.current){range.selectNodeContents(text.current);const selection=window.getSelection?.();selection?.removeAllRanges();selection?.addRange(range);}setSaid('Máy chưa cho chép. Đoạn chữ đã được chọn sẵn, bạn chạm Sao chép nhé.');}};
  const next=<T,>(list:readonly T[],at:number)=>list[(at+1)%list.length];
  return <section className="cl-prompt"><div className="cl-stage" data-tone="sky">
-  <div className="cl-look-top"><ClothingBack onBack={onBack}/></div>
   <h2 tabIndex={-1} data-page-title>Câu lệnh cho AI</h2>
   <p>Chép rồi dán vào công cụ tạo ảnh bạn đang dùng. App chỉ ghép chữ, không gửi ảnh hay dữ liệu của bạn đi đâu.</p>
   <p className="cl-prompt-text" ref={text}>{bits.map((bit,index)=>bit.part?<mark key={index} data-part={bit.part}>{bit.text}</mark>:<span key={index}>{bit.text}</span>)}</p>

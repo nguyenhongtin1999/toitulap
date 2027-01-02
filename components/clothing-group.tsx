@@ -7,7 +7,6 @@ import {GROUP_KINDS,GROUP_PALETTES,GROUP_SOURCES,closetShades,dealShades,groupOu
 import {garmentShort} from '../lib/clothing-match.mjs';
 import {siteName} from '../lib/explore-links';
 import {loadGarmentPhoto} from '../lib/garment-photos';
-import {ClothingBack} from './clothing-detail';
 import {GarmentTile} from './clothing-fit';
 import type {ClothingWardrobe} from './clothing-now';
 import {ClothingPick,type ClothingChoice} from './clothing-pick';
@@ -15,12 +14,12 @@ import type {ClothingGroupNote} from './use-clothing-day';
 
 type Person=ClothingGroupNote['p'][number];
 type Drawn={key:string;url:string;file:File};
-type Props={who:ClothingWearer;tet:boolean;note:ClothingGroupNote|undefined;/** Bảng màu đang xem ở Tông màu, dùng khi mở lần đầu. */start:string;palettes:ClothingPalette[];/** Mọi món, để vẽ được cả đồ nam lẫn đồ nữ. */catalog:ClothingPiece[];/** Món của bên người dùng. */closet:ClothingPiece[];wardrobe:ClothingWardrobe;owner:string;cloud:boolean;onNote:(note:ClothingGroupNote)=>void;/** Bộ từ tủ thật có đúng món này. */onMine:(piece:ClothingPiece)=>FriendOutfit|null;onLook:(outfit:FriendOutfit)=>void;onRoll:()=>void;onBack:()=>void};
+type Props={who:ClothingWearer;tet:boolean;note:ClothingGroupNote|undefined;/** Bảng màu đang xem ở Tông màu, dùng khi mở lần đầu. */start:string;palettes:ClothingPalette[];/** Mọi món, để vẽ được cả đồ nam lẫn đồ nữ. */catalog:ClothingPiece[];/** Món của bên người dùng. */closet:ClothingPiece[];wardrobe:ClothingWardrobe;owner:string;cloud:boolean;onNote:(note:ClothingGroupNote)=>void;/** Bộ từ tủ thật có đúng món này. */onMine:(piece:ClothingPiece)=>FriendOutfit|null;onLook:(outfit:FriendOutfit)=>void;onRoll:()=>void};
 const COUNTS:ClothingChoice[]=Array.from({length:7},(_,index)=>({id:String(index+2),title:index+2+' người'}));
 const low=(text:string)=>text.replace(/^./,letter=>letter.toLowerCase());
 
 /** Hẹn màu chụp ảnh: chọn bảng màu và số người, trang chia sẵn ai mặc màu gì trên một tấm ảnh để gửi vào nhóm. */
-export function ClothingGroupPage({who,tet,note,start,palettes,catalog,closet,wardrobe,owner,cloud,onNote,onMine,onLook,onRoll,onBack}:Props){
+export function ClothingGroupPage({who,tet,note,start,palettes,catalog,closet,wardrobe,owner,cloud,onNote,onMine,onLook,onRoll}:Props){
  const all=useMemo(()=>[...GROUP_PALETTES,...palettes.map(item=>({id:item.id,title:item.title.replaceAll(' · ',', '),colors:item.colors as string[][]}))],[palettes]);
  const paletteOf=(id:string)=>all.find(item=>item.id===id)||all[0],mineOf=(id:string)=>closetShades({shades:groupShades(paletteOf(id)),closet,wardrobe}) as (ClothingPiece|null)[],able=(id:string)=>mineOf(id).flatMap((piece,index)=>piece?[index]:[]);
  const make=(t:string,c:string,count:number,old:Person[]=[],turn=0):ClothingGroupNote=>({t,c,p:dealShades({people:groupPeople(t,count,who,old) as Person[],shades:groupShades(paletteOf(c)),mine:able(c),turn}) as Person[]});
@@ -49,7 +48,7 @@ export function ClothingGroupPage({who,tet,note,start,palettes,catalog,closet,wa
  const save=(main:boolean)=><a className={'cl-button '+(main?'is-sun':'is-card')} href={ready?.url} download="hen-mau.jpg" aria-disabled={!ready||undefined} onClick={event=>{if(!ready)event.preventDefault();else setSaid('Ảnh nằm trong mục Tải về của máy.');}}><Download size={20} strokeWidth={2.1}/>Lưu ảnh</a>;
  const person=group.p[open],top=boxes[open]&&boxes[open].y>GROUP_CARD[1]/2,wants=me>=0?shades[group.p[me].s].name.toLowerCase():'',better=mine.findIndex(Boolean),owned=Object.keys(wardrobe).length>0;
  return <section className="cl-group">
-  <section className="cl-stage cl-say cl-trip-say"><div className="cl-look-top"><ClothingBack onBack={onBack}/><h2 tabIndex={-1} data-page-title>Hẹn màu chụp ảnh</h2></div>
+  <section className="cl-stage cl-say cl-trip-say"><div className="cl-look-top"><h2 tabIndex={-1} data-page-title>Hẹn màu chụp ảnh</h2></div>
    <p>Ảnh <span className="cl-hold"><ClothingPick label="Chụp cùng ai" value={kind.id} choices={GROUP_KINDS.map(({id,title:name})=>({id,title:name.replace(/^./,letter=>letter.toUpperCase())}))} say={kind.title} tone="sun" onChange={id=>{setOpen(-1);const next=GROUP_KINDS.find(item=>item.id===id)!;write(make(id,group.c,next.count));}}/>{kind.max>kind.min&&','}</span>{kind.max>kind.min&&<> <ClothingPick columns label="Mấy người" value={String(group.p.length)} choices={kind.id==='lop'?COUNTS.map(item=>({...item,title:item.id+' tổ'})):COUNTS} say={group.p.length+(kind.id==='lop'?' tổ':' người')} tone="peach" onChange={value=>{setOpen(-1);write(make(group.t,group.c,Number(value),group.p));}}/></>}</p></section>
   <div className="cl-chips is-colors" ref={list} role="group" aria-label="Chọn bảng màu">{all.map(item=><button type="button" key={item.id} aria-pressed={item.id===palette.id} onClick={()=>{setOpen(-1);write(make(group.t,item.id,group.p.length,group.p));}}><span aria-hidden="true">{item.colors.slice(0,4).map(([name,hex])=><i key={name} style={{background:hex}}/>)}</span>{item.title}</button>)}</div>
   <div className="cl-group-card" style={{aspectRatio:GROUP_CARD.join('/')}} data-old={!!drawn&&!ready||undefined}>{drawn?

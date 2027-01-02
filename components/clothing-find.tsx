@@ -1,5 +1,5 @@
 'use client';
-import {useState,type ReactNode} from 'react';
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {Archive,ArrowRight,Blend,BookOpen,Bookmark,Briefcase,CalendarCheck,Camera,ChevronRight,ClipboardCheck,CloudRain,Coffee,Flame,Gem,Gift,Heart,Home,Images,Layers,LifeBuoy,Luggage,MapPin,Newspaper,PackageOpen,Palette,PartyPopper,Ruler,Scissors,Search,Shirt,ShoppingBag,Shuffle,WandSparkles,WashingMachine,X,type LucideIcon} from 'lucide-react';
 import {CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
 import {foldClothing,searchClothing} from '../lib/clothing-os.mjs';
@@ -27,6 +27,8 @@ const PLACES:{id:ClothingPlaceId;title:string;note:string;words:string;Icon:Luci
 const COMMON=new Set(['ao','quan','giay','tui','do','vay','mac','khoa','mau','len']);
 type Kind='all'|'piece'|'extra'|'pose'|'hair'|'look'|'guide'|'app';
 type Row={kind:Exclude<Kind,'all'>;id:string;title:string;note:string};
+/** Ô tìm đang đứng ở đâu: tìm gì, lọc loại nào, đã mở bao nhiêu kết quả và cuộn tới đâu. Mở một kết quả rồi trở về thì còn nguyên. */
+export type ClothingSeek={q:string;kind:Kind;limit:number;top:number};
 
 /** Gợi ý tìm nhanh; q là từ khóa thật sự được tìm. */
 export const CLOTHING_FIND_SUGGEST:{label:string;q:string;Icon:LucideIcon}[]=[
@@ -39,8 +41,8 @@ const STEP=8;
 export const CLOTHING_PAGES:Record<ClothingView,{title:string;Icon:LucideIcon;tone:string}>={home:{title:'Trang chính',Icon:Home,tone:'sun'},occasion:{title:'Đi đâu',Icon:MapPin,tone:'peach'},looks:{title:'Lookbook',Icon:Heart,tone:'pink'},mix:{title:'Phối đồ',Icon:Shirt,tone:'lime'},palette:{title:'Tông màu',Icon:Palette,tone:'sky'},capsule:{title:'Tủ đồ',Icon:Layers,tone:'mint'},care:{title:'Chăm đồ',Icon:WashingMachine,tone:'mint'},prepare:{title:'Chuẩn bị',Icon:ClipboardCheck,tone:'sun'},guides:{title:'Cẩm nang',Icon:BookOpen,tone:'lilac'},saved:{title:'Đã lưu',Icon:Bookmark,tone:'rose'}};
 
 /** Tìm trong Mặc gì: đồ của mình đứng trước, rồi tới bộ mẫu, bài đọc và các trang. */
-export function ClothingFind({tet=false,who='nu',query,onQuery,pieces,wardrobe,looks,guides,apps,catalog,onPiece,onExtra,onPose,onHair,onLook,onGuide,onApp}:{/** Đang mùa Tết. */tet?:boolean;who?:ClothingWearer;query:string;onQuery:(q:string)=>void;pieces:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];guides:ClothingGuide[];apps:App[];catalog:ClothingPiece[];onPiece:(piece:ClothingPiece)=>void;onExtra?:(id:string)=>void;onPose?:(id:string)=>void;onHair?:(id:string)=>void;onLook:(l:ClothingLook)=>void;onGuide:(g:ClothingGuide)=>void;onApp:(id:ClothingPlaceId)=>void}){
- const q=query.trim(),[work,setWork]=useState<{q:string;kind:Kind;limit:number}>({q:'',kind:'all',limit:STEP}),{kind,limit}=work.q===q?work:{kind:'all' as Kind,limit:STEP};
+export function ClothingFind({tet=false,who='nu',query,onQuery,pieces,wardrobe,looks,guides,apps,catalog,onPiece,onExtra,onPose,onHair,onLook,onGuide,onApp,from=null,onSeek}:{/** Vừa trở về ô tìm từ một kết quả: mở lại đúng chỗ đó, không bật bàn phím lên che mất. */from?:ClothingSeek|null;onSeek?:(seek:ClothingSeek)=>void;/** Đang mùa Tết. */tet?:boolean;who?:ClothingWearer;query:string;onQuery:(q:string)=>void;pieces:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];guides:ClothingGuide[];apps:App[];catalog:ClothingPiece[];onPiece:(piece:ClothingPiece)=>void;onExtra?:(id:string)=>void;onPose?:(id:string)=>void;onHair?:(id:string)=>void;onLook:(l:ClothingLook)=>void;onGuide:(g:ClothingGuide)=>void;onApp:(id:ClothingPlaceId)=>void}){
+ const q=query.trim(),[work,setWork]=useState<{q:string;kind:Kind;limit:number}>(()=>from?.limit?{q:from.q,kind:from.kind,limit:from.limit}:{q:'',kind:'all',limit:STEP}),box=useRef<HTMLDivElement>(null),{kind,limit}=work.q===q?work:{kind:'all' as Kind,limit:STEP};
  // Gõ đúng tên một dịp hay một việc thì chỗ đó đứng đầu, rồi mới tới đồ, bộ mẫu và bài đọc.
  const words=(foldClothing(q) as string).split(/[^a-z0-9]+/).filter(Boolean),plain=words.length>0&&words.every(word=>COMMON.has(word)),starts=(item:(typeof PLACES)[number])=>{const own=(foldClothing([item.title,item.note,item.words].join(' ')) as string).split(/[^a-z0-9]+/);return words.length>0&&words.every(word=>own.some(text=>text.startsWith(word)));},trends=wearerTrends(who).map((trend:{id:string})=>'gu-'+trend.id) as string[],found=q?searchClothing(q,looks,guides,[...PLACES.filter(item=>starts(item)&&(!item.id.startsWith('gu-')||trends.includes(item.id))&&(tet||item.id!=='tet')&&!(plain&&/^(?:cuu|bao)-/.test(item.id))),...apps],pieces,catalog) as Row[]:[],place=(row:Row)=>row.kind==='app'&&PLACES.some(item=>item.id===row.id),// Phụ kiện tìm theo tên, màu và gu; gõ quá chung như “áo” thì không kéo cả danh mục ra.
   extras:Row[]=!q||plain?[]:wearerExtras(who).filter(extra=>{const own=(foldClothing([extra.name,extra.short,extra.color,...extra.styles].join(' ')) as string).split(/[^a-z0-9]+/);return words.every(word=>own.some(text=>text===word||word.length>2&&text.startsWith(word)));}).map(({id,name,note})=>({kind:'extra' as const,id,title:name,note})),
@@ -66,8 +68,12 @@ export function ClothingFind({tet=false,who='nu',query,onQuery,pieces,wardrobe,l
   if(place)return {open:()=>onApp(place.id),art:place.id.length>4&&place.id.startsWith('cuu-')?<img className="cl-seek-pic" src={rescuePicture(place.id.slice(4),who)} alt="" width={160} height={150} loading="lazy" decoding="async" draggable={false}/>:place.id.startsWith('ct-')?<OutfitFit selection={clothingFormula(place.id.slice(3))!.pair[who][1]} catalog={catalog} bag={false}/>:<place.Icon size={22} strokeWidth={2}/>,note:place.id.startsWith('gu-')?clothingTrend(place.id.slice(3),who)?.say||place.note:place.note,doll:place.id.startsWith('ct-')};
   const page=CLOTHING_PAGES[r.id as App['id']],app=apps.find(x=>x.id===r.id);return app?{open:()=>onApp(app.id),art:<page.Icon size={22} strokeWidth={2}/>,note:app.note}:null;};
  const chips=(list:typeof CLOTHING_FIND_SUGGEST)=><div className="cl-chips is-wrap" role="group" aria-label="Gợi ý tìm nhanh">{list.map(({label,q:word,Icon})=><button type="button" key={label} onClick={()=>onQuery(word)}><Icon size={17} strokeWidth={2.1} aria-hidden="true"/>{label}</button>)}</div>;
- return <div className="cl-seek">
-  <label className="cl-seek-field"><Search size={20} strokeWidth={2.2} aria-hidden="true"/><input autoFocus type="search" enterKeyHint="search" aria-label="Từ khóa trong Mặc gì" placeholder="Sơ mi trắng, đi làm, đồ len" value={query} onChange={e=>onQuery(e.target.value)}/>{query&&<button type="button" aria-label="Xoá từ khóa" onClick={()=>onQuery('')}><X size={18} strokeWidth={2.3}/></button>}</label>
+ useEffect(()=>{onSeek?.({q,kind,limit,top:0});},[q,kind,limit,onSeek]);
+ useLayoutEffect(()=>{const panel=box.current?.closest('.life-editor');if(panel&&from?.top)panel.scrollTop=from.top;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ đặt lại chỗ cuộn một lần, lúc vừa mở lại
+ },[]);
+ return <div className="cl-seek" ref={box}>
+  <label className="cl-seek-field"><Search size={20} strokeWidth={2.2} aria-hidden="true"/><input autoFocus={!from} type="search" enterKeyHint="search" aria-label="Từ khóa trong Mặc gì" placeholder="Sơ mi trắng, đi làm, đồ len" value={query} onChange={e=>onQuery(e.target.value)}/>{query&&<button type="button" aria-label="Xoá từ khóa" onClick={()=>onQuery('')}><X size={18} strokeWidth={2.3}/></button>}</label>
   {!q?<>{chips(CLOTHING_FIND_SUGGEST)}
    {mine.length>0?<><h3>Trong tủ của bạn</h3><div className="cl-seek-rail">{mine.map((piece,index)=><button type="button" key={piece.id} aria-label={piece.name} onClick={()=>onPiece(piece)}><span className="cl-tile" data-tone={TONES[index%6]}><GarmentTile piece={piece}/></span><strong>{piece.name}</strong></button>)}</div></>
     :<><h3>Outfit để bắt đầu</h3><div className="cl-seek-rail is-looks">{looks.slice(0,10).map((look,index)=><button type="button" key={look.id} aria-label={'Xem outfit '+look.title} onClick={()=>onLook(look)}><span className="cl-tile" data-tone={TONES[index%6]}><OutfitFit selection={look.selection} catalog={catalog} bag={false}/></span><strong>{outfitTitle(look.title)}</strong></button>)}</div></>}

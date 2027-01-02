@@ -8,7 +8,7 @@ import {GARMENT_GROUPS,garmentKind,kindSure,rankKinds} from '../lib/clothing-kin
 import {garmentShort} from '../lib/clothing-match.mjs';
 import {ROLL_COLOURS,garmentTitle} from '../lib/clothing-roll.mjs';
 import {clothColour} from '../lib/clothing-snap.mjs';
-import {ClothingBack} from './clothing-detail';
+import {useBackStep,useStepPlace} from './clothing-trail';
 import {OutfitFit} from './clothing-fit';
 import type {ClothingWardrobe} from './clothing-now';
 import {ClothingPick} from './clothing-pick';
@@ -64,7 +64,7 @@ function CopyFix({shot,who,start,onChange,onDone}:{shot:CopyShot;who:ClothingWea
  const up=(event:ReactPointerEvent)=>{const start=from.current,box=photo.current?.getBoundingClientRect();from.current=null;setLive(false);if(!start||start.pin||start.moved||!box?.width||pins.length>=MOST)return;add((event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height);};
  const keys=(event:KeyboardEvent,index:number)=>{const by:Record<string,[number,number]>={ArrowLeft:[-.015,0],ArrowRight:[.015,0],ArrowUp:[0,-.015],ArrowDown:[0,.015]},step=by[event.key];if(!step)return;event.preventDefault();setAt(index);shift(index,pins[index].x+step[0],pins[index].y+step[1]);};
  return <section className="cl-copy" data-fix>
-  <section className="cl-stage cl-copy-fix"><header><ClothingBack onBack={onDone}/><span>{pins.length} trên {MOST} dấu</span></header>
+  <section className="cl-stage cl-copy-fix"><header><span>{pins.length} trên {MOST} dấu</span></header>
    <div ref={photo} className="cl-copy-photo" style={{aspectRatio:shot.width+' / '+shot.height,'--shape':(shot.width/shot.height).toFixed(4)} as CSSProperties} onPointerDown={event=>down(event,-1)} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{from.current=null;setLive(false);}}><img src={shot.url} alt="Ảnh bạn chọn" draggable={false}/>
     {pins.map((item,index)=><button type="button" key={index} className="cl-copy-pin" data-on={index===at||undefined} data-live={live&&index===at||undefined} aria-pressed={index===at} aria-label={'Dấu '+(index+1)+', '+pinTitle(item).toLowerCase()+'. Kéo hoặc bấm phím mũi tên để dời'} style={{left:item.x*100+'%',top:item.y*100+'%'}} onPointerDown={event=>down(event,index)} onKeyDown={event=>keys(event,index)} onClick={()=>setAt(index)}>{index+1}{live&&index===at&&<em aria-hidden="true">{colourDot(item.colour.hex)}{item.colour.name}</em>}</button>)}</div></section>
   <div className="cl-formula-say"><h2 tabIndex={-1} data-page-title>{lost&&pins.length<2?'Chạm vào từng món':'Kéo dấu tới đúng món'}</h2><p>{lost&&!pins.length?'Trang chưa tự nhận ra món nào. Chạm vào áo, quần, giày trong ảnh để đặt dấu.':pins.length<MOST?'Chạm chỗ khác trên ảnh để thêm món.':'Đã đủ năm món.'}</p></div>
@@ -73,14 +73,15 @@ function CopyFix({shot,who,start,onChange,onDone}:{shot:CopyShot;who:ClothingWea
  </section>;
 }
 
-type Props={who:ClothingWearer;/** Ảnh đang ghép; chưa chọn thì trang bày ảnh mẫu. */shot:CopyShot|null;closet:ClothingPiece[];wardrobe:ClothingWardrobe;/** Bộ trang tự ghép quanh một món, để thêm phần ảnh không chụp tới. */complete:(must:string)=>ClothingSelection|null;onShot:(shot:CopyShot)=>void;onLook:(selection:ClothingSelection)=>void;onBuy:(kindId:string,colour:Colour)=>void;onRoll:()=>void;onBack:()=>void};
+type Props={who:ClothingWearer;/** Ảnh đang ghép; chưa chọn thì trang bày ảnh mẫu. */shot:CopyShot|null;closet:ClothingPiece[];wardrobe:ClothingWardrobe;/** Bộ trang tự ghép quanh một món, để thêm phần ảnh không chụp tới. */complete:(must:string)=>ClothingSelection|null;onShot:(shot:CopyShot)=>void;onLook:(selection:ClothingSelection)=>void;onBuy:(kindId:string,colour:Colour)=>void;onRoll:()=>void};
 /** Ghép lại từ ảnh bạn thích: ảnh một bên, đồ trong tủ của mình một bên, nói rõ món nào còn thiếu. */
-export function ClothingCopyPage({who,shot,closet,wardrobe,complete,onShot,onLook,onBuy,onRoll,onBack}:Props){
+export function ClothingCopyPage({who,shot,closet,wardrobe,complete,onShot,onLook,onBuy,onRoll}:Props){
  const library=useRef<HTMLInputElement>(null),run=useRef(0),[fix,setFix]=useState(-1),[quick,setQuick]=useState(''),[slow,setSlow]=useState(false),[error,setError]=useState(''),now=shot||SAMPLES[who],own=!!shot,owned=closet.some(piece=>piece.kind!=='none'&&wardrobe[piece.id]);
  useEffect(()=>{let live=true;void cutter().then(({canCut,warmCutter})=>{if(live&&canCut())void warmCutter();});return()=>{live=false;run.current=-1;void cutter().then(({closeCutter})=>closeCutter());};},[]);
- // Đổi ảnh hay ra vào chỗ sửa dấu thì về đầu trang.
+ // Đổi ảnh thì về đầu trang; sửa xong một dấu thì về đúng hàng vừa bấm.
  const page=useRef<HTMLDivElement>(null),fixing=fix>=0,first=useRef(true);
- useEffect(()=>{if(first.current){first.current=false;return;}page.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[fixing,shot?.url]);
+ useStepPlace(fixing&&shot&&!quick?1:0);useBackStep(fixing&&!!shot&&!quick,()=>setFix(-1));
+ useEffect(()=>{if(first.current){first.current=false;return;}page.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[shot?.url]);
  const key=JSON.stringify([now.pins.map(pin=>[pin.kindId,pin.colour.hex]),wardrobe,who,closet.length]),{rows,made}=useMemo(()=>{
   const samples=closet.filter(piece=>piece.kind!=='none'),rows=matchOutfit({pins:now.pins,closet:samples,wardrobe}),bare=copySelection({rows,samples}),full=bare.ready||!bare.selection.top?bare:copySelection({rows,samples,fill:complete(bare.selection.top)});return {rows,made:full};
   // eslint-disable-next-line react-hooks/exhaustive-deps -- key gom đủ những gì làm kết quả đổi
@@ -95,7 +96,7 @@ export function ClothingCopyPage({who,shot,closet,wardrobe,complete,onShot,onLoo
  if(fixing&&shot&&!quick)return <div ref={page}>{input}<CopyFix key={shot.url} shot={shot} who={who} start={fix} onChange={pins=>onShot({...shot,pins})} onDone={()=>setFix(-1)}/></div>;
  const lack=rows.filter(row=>row.grade==='swap'||row.grade==='none'),want=lack.find(row=>row.pin.kindId&&row.slot!=='bag')||lack[0],extra=made.added.map(slot=>({top:'áo',bottom:who==='nam'?'quần':'phần dưới',shoes:'giày'}[slot]||'')).join(' và ');
  return <div ref={page}><section className="cl-copy">{input}
-  <section className="cl-stage cl-copy-stage"><header><ClothingBack onBack={onBack}/></header>
+  <section className="cl-stage cl-copy-stage">
    {quick?<div className="cl-copy-shot"><span className="cl-copy-view is-quick"><img src={quick} alt="Ảnh bạn vừa chọn"/></span></div>
     :own?<button type="button" className="cl-copy-shot" aria-label="Sửa dấu trên ảnh" onClick={()=>setFix(0)}><ShotView shot={now} label=""/><span className="cl-round" aria-hidden="true"><Maximize2 size={19} strokeWidth={2.3}/></span></button>
     :<div className="cl-copy-shot"><ShotView shot={now} label="Ảnh mẫu"/><em className="cl-copy-tag">Ảnh mẫu</em></div>}

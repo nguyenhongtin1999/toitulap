@@ -8,7 +8,6 @@ import {clothingHowto,howtoHeight,howtoPicture,howtoStep} from '../content/cloth
 import type {ClothingReason} from '../lib/clothing-types';
 import {issueWeek} from '../lib/clothing-issue.mjs';
 import {wearerPiece} from '../lib/clothing-wearer.mjs';
-import {ClothingBack} from './clothing-detail';
 import {GarmentPhoto,OutfitFit,outfitTitle} from './clothing-fit';
 import {FormulaPair} from './clothing-formula';
 import {ReasonList} from './clothing-why';
@@ -60,9 +59,9 @@ export function ClothingIssueStand({week,who,looks,catalog,own,onOpen,onLook,onO
  </section>;
 }
 
-type Props={issue:ClothingIssue;/** Số này ra khi nào, viết ở góc bìa. */when:string;who:ClothingWearer;looks:ClothingLook[];catalog:ClothingPiece[];own:IssueOutfit|null;/** Bộ này đã chọn cho ngày đang xem. */worn:boolean;wearLabel:string;/** Trang đang mở, để quay lại từ một bộ thì về đúng chỗ. */page:number;still:boolean;next:ClothingIssue|null;onPage:(page:number)=>void;onLook:(look:ClothingLook)=>void;onFormula:(id:string)=>void;onGuide:(id:string)=>void;onWear:(outfit:IssueOutfit)=>void;onOwn:(outfit:IssueOutfit)=>void;onRoll:()=>void;onNext:(id:string)=>void;onBack:()=>void};
+type Props={issue:ClothingIssue;/** Số này ra khi nào, viết ở góc bìa. */when:string;who:ClothingWearer;looks:ClothingLook[];catalog:ClothingPiece[];own:IssueOutfit|null;/** Bộ này đã chọn cho ngày đang xem. */worn:boolean;wearLabel:string;/** Trang đang mở, để quay lại từ một bộ thì về đúng chỗ. */page:number;still:boolean;next:ClothingIssue|null;onPage:(page:number)=>void;onLook:(look:ClothingLook)=>void;onFormula:(id:string)=>void;onGuide:(id:string)=>void;onWear:(outfit:IssueOutfit)=>void;onOwn:(outfit:IssueOutfit)=>void;onRoll:()=>void;onNext:(id:string)=>void};
 /** Cuốn tạp chí năm trang: vuốt ngang để lật, trang sau trượt lên trên trang trước. */
-export function ClothingIssueReader({issue,when,who,looks,catalog,own,worn,wearLabel,page,still,next,onPage,onLook,onFormula,onGuide,onWear,onOwn,onRoll,onNext,onBack}:Props){
+export function ClothingIssueReader({issue,when,who,looks,catalog,own,worn,wearLabel,page,still,next,onPage,onLook,onFormula,onGuide,onWear,onOwn,onRoll,onNext}:Props){
  const track=useRef<HTMLDivElement>(null),first=useRef(page),[at,setAt]=useState(page),shown=useRef(page),formula=clothingFormula(issue.formula[who].id)!,tip=issue.tip[who],howto=clothingHowto(tip.guide)!,trio=issue.trio[who].flatMap(([id,label])=>{const look=looks.find(item=>item.id===id);return look?[{look,label}]:[];});
  useLayoutEffect(()=>{const box=track.current;if(box){box.scrollLeft=first.current*box.clientWidth;box.style.setProperty('--at',String(first.current));}},[]);
  // Xoay máy hay đổi cỡ cửa sổ thì vẫn đứng ở đúng trang đang đọc.
@@ -72,7 +71,7 @@ export function ClothingIssueReader({issue,when,who,looks,catalog,own,worn,wearL
  const sheet=(index:number,tone:string,name:string,body:ReactNode,action:ReactNode)=><article key={name} className="cl-issue-page" data-page={index} data-tone={tone} style={{'--i':index} as CSSProperties} inert={at!==index||undefined} aria-label={'Trang '+(index+1)+', '+PAGES[index]}><div className="cl-issue-body">{body}</div><div className="cl-issue-action">{action}</div></article>;
  return <section className="cl-issue" aria-label={issue.title}>
   <div className="cl-issue-frame" data-still={still||undefined}>
-   <header><ClothingBack onBack={onBack}/><nav aria-label="Các trang của số này">{PAGES.map((name,index)=><button type="button" key={name} aria-label={'Trang '+(index+1)+', '+name} aria-current={at===index?'page':undefined} data-past={index<=at||undefined} onClick={()=>turn(index)}><i/></button>)}</nav></header>
+   <header><nav aria-label="Các trang của số này">{PAGES.map((name,index)=><button type="button" key={name} aria-label={'Trang '+(index+1)+', '+name} aria-current={at===index?'page':undefined} data-past={index<=at||undefined} onClick={()=>turn(index)}><i/></button>)}</nav></header>
    <div className="cl-issue-track" ref={track} onScroll={follow}><div>
     {sheet(0,issue.tone,'bia',<><IssueArt issue={issue} who={who} eager/><small>{when}</small><h2 data-page-title tabIndex={-1}>{issueTitle(issue.title)}</h2><p>{issue.say}</p></>,<button type="button" className="cl-button is-ink" onClick={()=>turn(1)}>Lật trang</button>)}
     {sheet(1,'white','ba-bo',<><h2>{issue.trio.title}</h2><div className="cl-issue-trio">{trio.map(({look,label},index)=><button type="button" key={look.id} data-tone={TONES[index]} aria-label={label+', xem bộ '+look.title} onClick={()=>onLook(look)}><Fit selection={look.selection} catalog={catalog} bag={false} label={look.alt}/><strong>{label}</strong><small>{outfitTitle(look.title)}</small></button>)}</div></>,<p>Chạm một bộ để xem từng món.</p>)}

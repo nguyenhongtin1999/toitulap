@@ -69,7 +69,7 @@
 
 /* Trang của một gu */
 .cl-trend-stage {display:flex;flex-direction:column;min-height:470px;overflow:hidden}
-.cl-trend-copy {position:relative;z-index:3;width:56%;padding:14px 0 0 18px}
+.cl-trend-copy {position:relative;z-index:3;width:56%;padding:22px 0 0 18px}
 .cl-trend-copy h2 {font-family:Bricolage,Geist,sans-serif;font-size:42px;font-weight:800;letter-spacing:-.028em;line-height:1;text-wrap:balance}
 .cl-trend-copy h2[data-long="1"] {font-size:35px;line-height:1.02}
 .cl-trend-copy h2[data-long="2"] {font-size:31px;line-height:1.04}
@@ -179,8 +179,8 @@
 .cl .cl-card-papers>button {display:grid;place-items:center;width:46px;height:46px;border-radius:50%}
 .cl-card-papers i {width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 3px var(--cl-card),0 2px 6px 2px var(--cl-shade)}
 .cl-card-papers>button[aria-pressed=true] i {box-shadow:0 0 0 3px var(--cl-card),0 0 0 5.5px var(--cl-press)}
-:is(.cl-prompt,.cl-draw)>.cl-stage {padding-bottom:14px}
-.cl :is(.cl-prompt,.cl-draw)>.cl-stage>h2 {margin:16px 20px 0;font-size:36px;line-height:1.05}
+:is(.cl-prompt,.cl-draw)>.cl-stage {padding:20px 0 14px}
+.cl :is(.cl-prompt,.cl-draw)>.cl-stage>h2 {margin:0 20px;font-size:36px;line-height:1.05}
 .cl :is(.cl-prompt,.cl-draw)>.cl-stage>p {margin:9px 20px 0;font-size:16px;letter-spacing:-.016em;line-height:1.42;text-wrap:pretty}
 .cl .cl-prompt>.cl-stage>.cl-prompt-text {margin:16px 12px 0;padding:15px 18px 17px;border-radius:28px;background:#fff;color:#1b1812;font-size:17px;letter-spacing:-.014em;line-height:1.74;text-wrap:wrap;user-select:text;-webkit-user-select:text}
 .cl-prompt [data-part=dang] {--part:#ddd0ff}

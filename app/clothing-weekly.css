@@ -51,7 +51,7 @@
 .cl-issue-stops i {flex:1;scroll-snap-align:start;scroll-snap-stop:always}
 .cl-issue-page {position:sticky;left:0;flex:0 0 20%;height:100%;overflow:hidden;border-radius:40px;background:var(--tone);color:var(--cl-ink);--under:clamp(0,var(--at) - var(--i),1);--come:clamp(0,var(--at) - var(--i) + 1,1);box-shadow:calc(var(--come) * -10px) 0 calc(var(--come) * 30px) rgb(27 24 18 / calc(var(--come) * .2))}
 .cl-issue-page::after {content:"";position:absolute;inset:0;background:#1b1812;opacity:calc(var(--under) * .2);pointer-events:none}
-.cl-issue-body {position:absolute;inset:0 0 82px;display:flex;flex-direction:column;padding:62px 22px 0;transform:translateX(calc(var(--under) * -16%))}
+.cl-issue-body {position:absolute;inset:0 0 82px;display:flex;flex-direction:column;padding:54px 22px 0;transform:translateX(calc(var(--under) * -16%))}
 .cl .cl-issue-body>h2 {position:relative;font-family:Bricolage,Geist,sans-serif;font-size:29px;font-weight:800;letter-spacing:-.028em;line-height:1.07;outline:0;text-wrap:balance}
 .cl .cl-issue-body>p {position:relative;margin:7px 0 0;font-size:16.5px;font-weight:520;letter-spacing:-.018em;line-height:1.38;text-wrap:pretty}
 .cl-issue-body>small {position:relative;font-size:16px;font-weight:540;letter-spacing:-.018em;line-height:1.3}
@@ -91,6 +91,7 @@
 .cl-corner-art {display:grid;place-items:center;grid-row:1/3;align-self:center;width:44px;height:54px;margin-left:-5px;filter:drop-shadow(0 2px 3px #1b181229)}
 .cl-corner-art>:is(img,.cl-tint) {width:auto;height:auto;max-width:44px!important;max-height:54px}
 @container clothing (width < 380px) {.cl-cover>strong {font-size:30px}.cl .cl-issue-body>h2 {font-size:26px}.cl .cl-issue-page[data-page="0"] h2 {font-size:32px}.cl-issue-body {padding-inline:18px}.cl-issue-trio strong {font-size:14.5px}}
+@container clothing (width < 332px) {.cl .cl-issue-page[data-page="0"] h2 {font-size:27px}}
 
 /* Nhìn lại tháng: thẻ ở Đã lưu, rồi trang có dải màu, ba món chủ lực và tờ lịch */
 .cl-month-bar {display:flex;gap:0;width:100%;height:30px;overflow:hidden;border-radius:15px;background:#ffffff8a}
@@ -109,12 +110,13 @@
 .cl-month-peek>span {display:grid;place-items:center;width:46px;height:74px;margin-left:-12px;filter:drop-shadow(0 3px 4px #1b181229)}
 .cl-month-peek>span>:is(img,.cl-tint) {width:auto;height:auto;max-width:58px!important;max-height:74px}
 .cl-stage.cl-month-stage {padding:8px 16px 18px}
-.cl-month-stage>header {display:flex;align-items:center;justify-content:space-between;margin:0 -8px 8px}
-.cl-month-stage>header>div {display:flex;gap:7px}
-.cl .cl-month-stage>header .cl-round {width:46px;height:46px}
+/* Hai mũi tên đổi tháng nằm chung một viên bên phải, để không nhầm với nút trở về trên thanh tiêu đề. */
+.cl-month-stage>header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0 0 6px}
+.cl-month-stage>header>div {display:flex;margin:-9px -4px -7px 0;border-radius:23px;background:#fff}
+.cl .cl-month-stage>header .cl-round {width:46px;height:46px;background:none}
 .cl .cl-month-stage>header .cl-round:disabled {opacity:.38}
-.cl-month-stage>small {display:block;margin:0 6px;font-size:16px;font-weight:540;letter-spacing:-.018em;line-height:1.3}
-.cl .cl-month-stage>h2 {margin:2px 6px 0;font-size:34px;line-height:1.05;outline:0}
+.cl-month-stage>header>small {font-size:16px;font-weight:540;letter-spacing:-.018em;line-height:1.3}
+.cl .cl-month-stage>h2 {margin:3px 6px 0;font-size:34px;line-height:1.05;outline:0}
 .cl .cl-month-stage>p {margin:6px 6px 0;font-size:16px;font-weight:500;letter-spacing:-.016em;line-height:1.38}
 .cl-month-stage>.cl-month-bar {height:36px;margin-top:14px;border-radius:18px}
 .cl-month-heroes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
@@ -197,10 +199,9 @@
 /* Nơi cất đồ: mỗi chỗ một ô đúng hình dáng của nó, nhìn vào là biết món nào nằm đâu */
 .cl .clothing-storage.cl-store {display:block;margin:0;color:inherit}
 .cl-stage.cl-store-top {padding:8px 16px 18px}
-.cl .cl-store-top>h2 {margin:12px 6px 0;font-size:34px;line-height:1.05;outline:0}
+.cl .cl-store-top>h2 {margin:12px 56px 0 6px;font-size:34px;line-height:1.05;outline:0}
 .cl .cl-store-top>p {margin:6px 6px 0;font-size:16px;font-weight:500;letter-spacing:-.016em;line-height:1.38}
-.cl .cl-store-top .cl-look-top {padding:0;margin:0 -8px}
-.cl .cl-store-top .cl-look-top>button:last-child {margin-left:auto}
+.cl .cl-store-top .cl-look-top {position:absolute;right:12px;top:12px;padding:0}
 .cl-store-seek {display:flex;align-items:center;gap:10px;min-height:52px;margin-top:14px;padding:0 6px 0 17px;border-radius:26px;background:#fff;color:#1b1812}
 .app-clothing .cl .cl-store-seek input {flex:1;min-width:0;height:52px;padding:0;border:0;outline:0;background:none;box-shadow:none;color:#1b1812;font-size:16px;letter-spacing:-.014em}
 .app-clothing .cl .cl-store-seek input::placeholder {color:#5d5749;opacity:1}

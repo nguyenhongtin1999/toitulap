@@ -3,7 +3,6 @@
 .cl-snap>header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:8px 16px 0 20px}
 .cl :is(.cl-snap,.cl-snap-fix)>header h2 {font-family:Bricolage,Geist,sans-serif;font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.08}
 .cl :is(.cl-snap,.cl-snap-fix)>header p {grid-column:1/-1;margin:3px 0 0;font-size:15.5px;letter-spacing:-.014em;line-height:1.4;color:var(--cl-muted);text-wrap:balance}
-.cl .cl-snap-close {width:44px;height:44px}
 .cl-snap-pair {position:relative;display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:10px;height:268px;margin:14px 16px 0}
 .cl-snap-pair[data-solo] {grid-template-columns:minmax(0,1fr)}
 .cl-snap-before,.cl-snap-after {position:relative;min-width:0;min-height:0;border-radius:34px;overflow:hidden}

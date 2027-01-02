@@ -14,10 +14,8 @@
 
 /* Lịch: đầu đỏ, rồi mỗi ngày một dải màu như bảy ngày tới */
 .cl-tet-plan>header {position:relative;padding:8px 8px 17px;background:var(--cl-tet);color:var(--cl-tet-ink);overflow:hidden}
-.cl-tet-plan>header>.cl-tet-mai {right:0;top:0;width:176px}
-.cl-tet-plan .cl-look-top {position:relative}
-.cl .cl-tet-plan .cl-round {background:#fff;color:#1b1812}
-.cl .cl-tet-plan>header h2 {position:relative;margin:14px 12px 0;font-family:Bricolage,Geist,sans-serif;font-size:32px;font-weight:800;letter-spacing:-.026em;line-height:1.08;outline:0}
+.cl-tet-plan>header>.cl-tet-mai {right:-6px;top:-9px;width:clamp(96px,60cqw - 96px,146px)}
+.cl .cl-tet-plan>header h2 {position:relative;margin:14px 12px 0;font-family:Bricolage,Geist,sans-serif;font-size:clamp(27px,8.6cqw,32px);font-weight:800;letter-spacing:-.026em;line-height:1.08;outline:0}
 .cl .cl-tet-plan>header p {position:relative;margin:7px 12px 0;font-size:15.5px;font-weight:540;letter-spacing:-.018em;line-height:1.4}
 .cl .cl-tet-plan>header .cl-tet-place {margin-top:6px;line-height:44px}
 .cl-tet-place .cl-blank {color:var(--cl-ink)}
@@ -49,7 +47,6 @@
 .cl .cl-tet-why .cl-pill {background:var(--cl-veil);color:inherit}
 .cl-day[data-tone=white] .cl-tet-why li>i,.cl .cl-day[data-tone=white] .cl-tet-why .cl-pill {background:#1b18120f}
 @container clothing (width < 380px) {
- .cl-tet-plan>header>.cl-tet-mai {width:138px}
  .cl-tet-card>.cl-tet-mai {width:78px;top:-5px}
  .cl-tet-when {width:97px;padding-left:15px}
  .cl .cl-tet-day .cl-day-outfit {gap:5px;padding-right:0}
@@ -71,7 +68,7 @@
 
 /* Dọn tủ: một món treo trên thanh, ba chiếc giỏ ngay bên dưới */
 .cl-sort-stage {padding:8px 0 14px;overflow:hidden}
-.cl-sort-stage>header {display:flex;align-items:center;gap:12px;padding:0 16px 0 8px}
+.cl-sort-stage>header {display:flex;align-items:center;gap:12px;min-height:46px;padding:4px 16px 0 18px}
 .cl .cl-sort-stage h2 {flex:1;min-width:0;font-family:Bricolage,Geist,sans-serif;font-size:clamp(22px,6.35cqw,26px);font-weight:800;letter-spacing:-.028em;line-height:1.1;outline:0}
 .cl-sort-stage>header>span {flex:none;font-size:15px;font-weight:600;letter-spacing:-.018em;font-variant-numeric:tabular-nums}
 .cl .cl-sort-stage>p:not(.cl-sort-fact) {margin:8px 20px 8px;font-size:16.5px;font-weight:560;letter-spacing:-.022em;line-height:1.35}
@@ -184,8 +181,7 @@
 .cl-rescue-swap>.cl-tile {flex:none;width:44px;height:44px;margin-left:-6px;border-radius:15px}
 .cl .cl-rescue .cl-note a {display:inline-flex;align-items:center;gap:2px}
 .cl-rescue.is-run>.cl-stage {padding:8px 8px 16px;overflow:hidden}
-.cl-rescue.is-run header {display:flex;align-items:center;justify-content:space-between}
-.cl .cl-rescue.is-run .cl-back {background:#fff;color:#1b1812}
+.cl-rescue.is-run header {display:flex;align-items:center;justify-content:center;min-height:46px}
 .cl-rescue-clock {display:flex;align-items:center;gap:7px;height:44px;padding:0 16px 0 13px;border-radius:22px;background:#1b1812;color:#fff;font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .cl-rescue-clock[data-out] {background:#fff;color:#1b1812;font-size:15.5px}
 .cl-rescue.is-run .cl-stage>img {display:block;width:min(100%,410px,max(204px,(100svh - 525px)*1.505));height:auto;max-width:none!important;margin:6px auto 0;animation:cl-rescue-in .26s cubic-bezier(.2,.8,.3,1)}

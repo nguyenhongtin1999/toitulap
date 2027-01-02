@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {parseHTML} from 'linkedom';
 import {ClothingWorkspace} from '../components/clothing-workspace';
+import {BACK,trailFrame} from './clothing-trail-fixture';
 import {fixture} from './wardrobe-care-ui-fixture';
 import {emptyClothing} from '../lib/clothing-records.mjs';
 import {migrateClothing} from '../lib/wardrobe-domain.mjs';
@@ -10,6 +11,7 @@ import {CLOTHING_PIECES,type ClothingView} from '../content/clothing-catalog';
 import {dayAfter} from '../lib/clothing-day.mjs';
 import {validLifeRecord} from '../lib/life-records.mjs';
 const {window,document}=parseHTML('<html><body><div class="iphone-shell"><section class="mini-app-screen app-clothing"><div class="mini-app-scroll"><main id="root"></main></div></section></div></body></html>');
+const shell=trailFrame(document);
 Object.assign(globalThis,{window,document,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(fn:any)=>{fn();return 1;},cancelAnimationFrame:()=>{}});
 (window as any).matchMedia=()=>({matches:true,addEventListener:()=>{},removeEventListener:()=>{}});
 (window.Element.prototype as any).getClientRects=()=>[{width:320,height:640}];(window.Element.prototype as any).scrollTo=function(){};
@@ -22,7 +24,7 @@ const OWN=['tee-white','tee-black','shirt-blue','shirt-white','polo-navy','jean-
 const fresh=()=>{const blank=migrateClothing({...emptyClothing(),wardrobe:Object.fromEntries(OWN.map(id=>[id,'ready'])),occasion:'Đi làm'}) as any;return {...blank,...chooseWearer(blank,'nam',CLOTHING_PIECES)} as any;};
 fixture.values.clothing=fresh();
 fixture.values.diary={...fixture.values.diary,reminders:[{id:'r1',title:'Đám cưới chị Hà',day:day(6),time:'11:00',repeat:'none',active:true,ack:''},{id:'r2',title:'Họp nhóm',day:day(2),time:'09:00',repeat:'none',active:true,ack:''},{id:'r3',title:'Đóng tiền điện',day:day(3),time:'08:00',repeat:'none',active:true,ack:''}]} as any;
-let view:ClothingView='home';const opened:string[]=[];let turn=0;const render=()=>root.render(<ClothingWorkspace key={fixture.accountId+turn} view={view} onViewChange={next=>{view=next;render();}} isDark={false} onAppearance={()=>{}} onOpen={app=>opened.push(app)} onExitGuardChange={()=>{}} onLiveChange={()=>{}}/>);fixture.refresh=render;
+let view:ClothingView='home';const opened:string[]=[];let turn=0;const render=()=>root.render(<ClothingWorkspace key={fixture.accountId+turn} view={view} onViewChange={next=>{view=next;render();}} isDark={false} onAppearance={()=>{}} onOpen={app=>opened.push(app)} onExitGuardChange={()=>{}} onLiveChange={()=>{}} onBackChange={shell.onBackChange}/>);fixture.refresh=render;
 const state=()=>fixture.values.clothing,page=()=>document.body.textContent!.replace(/\u00a0/g,' '),named=(e:Element)=>(e.getAttribute('aria-label')||'')+' '+(e.textContent||'').replace(/\u00a0/g,' ').trim();
 const find=(label:string)=>{const all=[...document.querySelectorAll<HTMLButtonElement>('button')],hit=all.find(b=>b.getAttribute('aria-label')===label||b.textContent?.trim()===label)||all.find(b=>named(b).includes(label));assert.ok(hit,'Thấy nút: '+label);return hit!;};
 const props=(e:Element)=>(e as any)[Object.keys(e).find(key=>key.startsWith('__reactProps$'))!],tap=(e:Element)=>React.act(async()=>{e.dispatchEvent(new window.Event('click',{bubbles:true}));}),click=(label:string)=>{const b=find(label);assert.ok(!props(b).disabled,'Nút dùng được: '+label);return tap(b);};
@@ -62,13 +64,13 @@ await click('Có nên mua?');await change('Loại món định mua','Hoodie');aw
 
 // Vali gọn: đổi số ngày, đổi một món, xem một bộ rồi quay về đúng chuyến, chuyển sang Soạn đồ.
 await click('Vali gọn');assert.match(page(),/Chuyến đi chơi 3 ngày,\s*nơi đến trời mát/);assert.equal(document.querySelectorAll('.cl-shelf>button').length,3);await change('Đi mấy ngày','5 ngày');await change('Trời ở nơi đến','Trời lạnh');assert.equal(document.querySelectorAll('.cl-shelf>button').length,5);const inside=()=>[...document.querySelectorAll('.cl-case button')].map(button=>button.getAttribute('aria-label')!);const out=inside()[0];await tap(document.querySelectorAll('.cl-case button')[0]);assert.ok(!inside().includes(out),'Món vừa chạm nhường chỗ');assert.match(document.querySelector('.cl-trip-said')!.textContent!,/^(?:Đổi|Đã bỏ) /);
-await tap(document.querySelectorAll('.cl-shelf>button')[1]);assert.match(page(),/Bộ này có \d món/);await click('Quay lại');assert.equal(document.querySelectorAll('.cl-shelf>button').length,5,'Quay về đúng chuyến đang xếp');assert.ok(!inside().includes(out));
+await tap(document.querySelectorAll('.cl-shelf>button')[1]);assert.match(page(),/Bộ này có \d món/);await click(BACK);assert.equal(document.querySelectorAll('.cl-shelf>button').length,5,'Quay về đúng chuyến đang xếp');assert.ok(!inside().includes(out));
 const count=inside().length;await click('Chuyển sang Soạn đồ');assert.deepEqual(opened,['pack']);const packing=fixture.values.packing;assert.ok(validLifeRecord('ttl-life-packing-v1',packing));assert.equal(packing.title,'Đi chơi 5 ngày');assert.equal(packing.context.weather,'cold');assert.equal(packing.items.filter(item=>item.custom&&item.active).length,count);assert.deepEqual(packing.items.filter(item=>['tops','bottoms','light_layer'].includes(item.id)&&item.active),[]);assert.ok(packing.items.some(item=>/^Mặc (?:ngày|cả chuyến)/.test(item.note)));
 // Chuyến thứ hai: danh sách đang soạn được cất lại, không mất. Trời chỉ mát thì chiếc khoác là món mang thêm, không phải món “để đổi”.
 await change('Trời ở nơi đến','Trời mát');await click('Chuyển sang Soạn đồ');assert.equal(fixture.values.packing.trips!.length,1);assert.equal(fixture.values.packing.trips![0].name,'Đi chơi 5 ngày');assert.ok(fixture.values.packing.items.some(item=>item.custom&&item.note==='Khoác khi trời mát'));
 
 // Hỏi bạn bè mở từ trang xem kỹ và từ trang so sánh; máy không vẽ được thì nói rõ.
-await open('home');await tap(document.querySelector('.cl-now-open')!);await click('Hỏi bạn bè nên mặc bộ nào');assert.match(page(),/Hỏi bạn bè/);await React.act(async()=>{await new Promise(done=>setTimeout(done,30));});assert.match(page(),/Máy chưa vẽ được ảnh|Đang vẽ ảnh/);assert.ok(find('Đổi bộ 2'));await click('Quay lại');assert.match(page(),/Bộ này có \d món/,'Lùi về đúng bộ đang xem');await click('Quay lại');assert.ok(document.querySelector('.cl-home'));
+await open('home');await tap(document.querySelector('.cl-now-open')!);await click('Hỏi bạn bè nên mặc bộ nào');assert.match(page(),/Hỏi bạn bè/);await React.act(async()=>{await new Promise(done=>setTimeout(done,30));});assert.match(page(),/Máy chưa vẽ được ảnh|Đang vẽ ảnh/);assert.ok(find('Đổi bộ 2'));await click(BACK);assert.match(page(),/Bộ này có \d món/,'Lùi về đúng bộ đang xem');await click(BACK);assert.ok(document.querySelector('.cl-home'));
 // Tìm: gõ tên dịp hay việc cần làm là tới đúng chỗ.
 const seek=async(text:string,row:string)=>{await click('Tìm outfit và cẩm nang');await React.act(async()=>props(document.querySelector('.cl-seek input')!).onChange({target:{value:text}}));await click(row);};
 await open('home');await seek('dam cuoi','Đám cướiNên mặc gì, tránh gì');assert.equal(view,'occasion');assert.match(sentence(),/đám cưới/);await open('home');await seek('ca tuan','Xếp giúp cả tuần');assert.equal(view,'saved');await open('home');await seek('dinh mua','Có nên mua món này?');assert.match(document.querySelector('[data-page-title]')!.textContent!,/Có nên mua món này\?/);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import React from 'react';
 import {parseHTML} from 'linkedom';
 import {ClothingWorkspace} from '../components/clothing-workspace';
+import {BACK,trailFrame} from './clothing-trail-fixture';
 import {fixture} from './wardrobe-care-ui-fixture';
 import {emptyClothing} from '../lib/clothing-records.mjs';
 import {migrateClothing} from '../lib/wardrobe-domain.mjs';
@@ -10,6 +11,7 @@ import {CLOTHING_PIECES,type ClothingPiece,type ClothingView} from '../content/c
 import {dayAfter} from '../lib/clothing-day.mjs';
 import {validLifeRecord} from '../lib/life-records.mjs';
 const {window,document}=parseHTML('<html><body><div class="iphone-shell"><section class="mini-app-screen app-clothing"><div class="mini-app-scroll"><main id="root"></main></div></section></div></body></html>');
+const shell=trailFrame(document);
 Object.assign(globalThis,{window,document,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(fn:any)=>{fn();return 1;},cancelAnimationFrame:()=>{}});
 (window as any).matchMedia=()=>({matches:true,addEventListener:()=>{},removeEventListener:()=>{}});
 (window.Element.prototype as any).getClientRects=()=>[{width:320,height:640}];(window.Element.prototype as any).scrollTo=function(){};
@@ -25,7 +27,7 @@ const {createRoot}=await import('react-dom/client'),root=createRoot(document.get
 const OWN=['ao-dai-navy','tee-white','tee-black','shirt-blue','shirt-white','polo-navy','jean-blue','trouser-charcoal','trouser-khaki','sneaker-white','loafer-black','overshirt-navy','crossbody-black','backpack-black'];
 const fresh=()=>{const blank=migrateClothing({...emptyClothing(),wardrobe:Object.fromEntries(OWN.map(id=>[id,'ready'])),occasion:'Đi làm'}) as any;return {...blank,...chooseWearer(blank,'nam',CLOTHING_PIECES)} as any;};
 fixture.values.clothing=fresh();
-let view:ClothingView='saved';const opened:string[]=[];let turn=0;const render=()=>root.render(<ClothingWorkspace key={fixture.accountId+turn} view={view} onViewChange={next=>{view=next;render();}} isDark={false} onAppearance={()=>{}} onOpen={app=>opened.push(app)} onExitGuardChange={()=>{}} onLiveChange={()=>{}}/>);fixture.refresh=render;
+let view:ClothingView='saved';const opened:string[]=[];let turn=0;const render=()=>root.render(<ClothingWorkspace key={fixture.accountId+turn} view={view} onViewChange={next=>{view=next;render();}} isDark={false} onAppearance={()=>{}} onOpen={app=>opened.push(app)} onExitGuardChange={()=>{}} onLiveChange={()=>{}} onBackChange={shell.onBackChange}/>);fixture.refresh=render;
 const state=()=>fixture.values.clothing,page=()=>document.body.textContent!.replace(/\u00a0/g,' '),named=(e:Element)=>(e.getAttribute('aria-label')||'')+' '+(e.textContent||'').replace(/\u00a0/g,' ').trim();
 const find=(label:string)=>{const all=[...document.querySelectorAll<HTMLButtonElement>('button')],hit=all.find(b=>b.getAttribute('aria-label')===label||b.textContent?.trim()===label)||all.find(b=>named(b).includes(label));assert.ok(hit,'Thấy nút: '+label);return hit!;};
 const props=(e:Element)=>(e as any)[Object.keys(e).find(key=>key.startsWith('__reactProps$'))!],tap=(e:Element)=>React.act(async()=>{e.dispatchEvent(new window.Event('click',{bubbles:true}));}),click=(label:string)=>{const b=find(label);assert.ok(!props(b).disabled,'Nút dùng được: '+label);return tap(b);};
@@ -46,9 +48,9 @@ const before=JSON.stringify(state().boards);await click('Xếp lại cả Tết'
 const task=[...document.querySelectorAll('.cl-checks input')][0];await React.act(async()=>props(task).onChange());assert.deepEqual(book().tet,{y:2027,p:'',d:['ao-dai']});await change('Ăn Tết ở đâu','Hà Nội');assert.equal(book().tet.p,'ha-noi');assert.deepEqual(book().tet.d,['ao-dai'],'Đổi nơi thì việc đã xong vẫn còn');assert.match(page(),/thường 16 đến 22°/);
 // Mang về quê: đúng những món trong lịch, có tên ngày, sang Soạn đồ là thấy mặc ngày nào.
 await click('Mang về quê');assert.match(title(),/^Vali về quê ăn Tết$/);const worn=new Set(state().boards.flatMap((board:any)=>Object.values(board.selection)).filter((id:any)=>!/-none$/.test(id)&&!(id==='ao-dai-navy-x')));const packed=document.querySelectorAll('.cl-case button').length;assert.ok(packed<=worn.size&&packed>=worn.size-2);await tap(document.querySelectorAll('.cl-case button')[0]);assert.match(document.querySelector('.cl-trip-said')!.textContent!,/: mặc /);assert.deepEqual([...document.querySelectorAll('.cl-shelf strong')].map(e=>e.textContent),['28 Chạp','29 Chạp','Mùng 1','Mùng 2','Mùng 3','Mùng 4','Mùng 5']);
-await click('Chuyển sang Soạn đồ');assert.deepEqual(opened,['pack']);const packing=fixture.values.packing;assert.ok(validLifeRecord('ttl-life-packing-v1',packing));assert.equal(packing.title,'Về quê ăn Tết 7 ngày');assert.ok(packing.items.some((item:any)=>item.custom&&/^Mặc mùng 1$/.test(item.note)));await click('Xếp ít món hơn');assert.match(title(),/^Vali gọn$/);assert.match(page(),/Chuyến về quê 7 ngày/);await click('Quay lại');assert.equal(title(),'Tết này mặc gì','Lùi về đúng lịch Tết');
+await click('Chuyển sang Soạn đồ');assert.deepEqual(opened,['pack']);const packing=fixture.values.packing;assert.ok(validLifeRecord('ttl-life-packing-v1',packing));assert.equal(packing.title,'Về quê ăn Tết 7 ngày');assert.ok(packing.items.some((item:any)=>item.custom&&/^Mặc mùng 1$/.test(item.note)));await click('Xếp ít món hơn');assert.match(title(),/^Vali gọn$/);assert.match(page(),/Chuyến về quê 7 ngày/);await click(BACK);assert.equal(title(),'Tết này mặc gì','Lùi về đúng lịch Tết');
 
-await click('Quay lại');assert.match(find('Tết này mặc gì').textContent!,/Còn 41 ngày và \d việc nhỏ/,'Đã giữ lịch thì thẻ nhắc số việc còn lại');
+await click(BACK);assert.match(find('Tết này mặc gì').textContent!,/Còn 41 ngày và \d việc nhỏ/,'Đã giữ lịch thì thẻ nhắc số việc còn lại');
 
 // Dọn tủ: mỗi món một câu, giữ thì có bộ và ngày, sửa thì ghi việc, cho đi thì chờ xác nhận.
 await open('capsule');fixture.values.clothing={...state(),care:{...state().care!,wears:[['polo-navy',200],['shirt-white',90],['trouser-khaki',80]].map(([id,gap],index)=>({id:'w'+index,pieceId:id as string,day:day(-Number(gap)),note:'',at:1}))},boards:[]} as any;await open('capsule');
@@ -70,7 +72,7 @@ await tap([...document.querySelectorAll('.cl-group-edit button')].find(b=>b.text
 await open('prepare');await click('Cứu nguy trước giờ đi');assert.match(title(),/Còn mấy phút nữa thì đi\?/);assert.equal(document.querySelectorAll('.cl-rescue-grid button').length,8);await click('2 phút');assert.match(page(),/Vuốt tay ướt rồi che bớt/);await click('15 phút');assert.match(page(),/Treo trong phòng tắm/);await click('Đứt cúc');assert.match(page(),/Mượn chiếc cúc dưới cùng/);
 await click('Bắt đầu');assert.match(page(),/Lấy chiếc cúc ít ai thấy/);assert.match(document.querySelector('[role=timer]')!.textContent!,/^15:00$/);clock+=61000;await wait(620);assert.match(document.querySelector('[role=timer]')!.textContent!,/^13:59$/);await click('Xong bước này');await click('Xong bước này');assert.match(page(),/Quấn chân cúc rồi thắt nút/);clock+=900000;await wait(620);assert.match(document.querySelector('[role=timer]')!.textContent!,/Tới giờ đi/);await click('Xong cả rồi');assert.match(page(),/Xong rồi, đi thôi/);await click('Đi thôi');assert.equal(document.querySelector('.cl-rescue'),null);
 const seek=async(text:string)=>{await click('Tìm outfit và cẩm nang');await React.act(async()=>props(document.querySelector('.cl-seek input')!).onChange({target:{value:text}}));},hits=()=>[...document.querySelectorAll('.cl-seek .cl-rows strong')].map(e=>e.textContent);
-await open('home');await seek('ao nhan');assert.equal(hits()[0],'Áo nhăn');await click('Áo nhănCứu nguy, làm theo hình');assert.match(page(),/Phun ẩm rồi thổi máy sấy tóc/);await click('Quay lại');await seek('ao');assert.ok(!hits().slice(0,8).some(text=>['Áo nhăn','Vali gọn','Tết này mặc gì'].includes(text!)),'Gõ “áo” là đang tìm áo');await React.act(async()=>props(document.querySelector('.cl-seek input')!).onChange({target:{value:'chup anh'}}));assert.equal(hits()[0],'Hẹn màu chụp ảnh');
+await open('home');await seek('ao nhan');assert.equal(hits()[0],'Áo nhăn');await click('Áo nhănCứu nguy, làm theo hình');assert.match(page(),/Phun ẩm rồi thổi máy sấy tóc/);await click(BACK);await seek('ao');assert.ok(!hits().slice(0,8).some(text=>['Áo nhăn','Vali gọn','Tết này mặc gì'].includes(text!)),'Gõ “áo” là đang tìm áo');await React.act(async()=>props(document.querySelector('.cl-seek input')!).onChange({target:{value:'chup anh'}}));assert.equal(hits()[0],'Hẹn màu chụp ảnh');
 
 // Đúng mùng 1: câu đầu trang tự nói chuyện chúc Tết. Hết mùa thì thẻ đỏ và mục tìm đều lui.
 clock=new RealDate(2027,1,6,7,10).getTime();turn++;fixture.values.clothing=fresh();await open('home');assert.match(document.querySelector('.cl-front')!.textContent!,/^Lựa chọnHôm nay chúc Tết/);assert.match(document.querySelector('.cl-front')!.textContent!,/Mùng 1 Tết/);await tap(pill('Chọn dịp mặc'));assert.deepEqual(options().slice(0,4).map(e=>e.textContent),['Dọn nhà','Ăn tất niên','Giao thừa','Chúc Tết']);

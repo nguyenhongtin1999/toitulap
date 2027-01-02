@@ -6,7 +6,6 @@ import type {ClothingBoard,ClothingReason} from '../lib/clothing-types';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {TET_CLIMATE,TET_CLIMATE_SOURCE,TET_FEELS} from '../lib/clothing-tet.mjs';
 import {WEATHER_CITIES} from '../lib/widget-weather.mjs';
-import {ClothingBack} from './clothing-detail';
 import {GarmentPhoto,OutfitFit} from './clothing-fit';
 import {ClothingPick,SkyMark,tetChoices,type ClothingChoice} from './clothing-pick';
 import {restChoice} from './clothing-habits';
@@ -47,13 +46,13 @@ function TetDayRow({row,tone,catalog,sample,waiting,open,onOpen,onTurn,onWhen,on
  </div>;
 }
 
-type Props={tet:ClothingTet;catalog:ClothingPiece[];onBack:()=>void;onRoll:()=>void;onChoose:(day:string)=>void;onTune:(board:ClothingBoard)=>void;onSort:()=>void;onGroup:()=>void;onTrip:()=>void};
+type Props={tet:ClothingTet;catalog:ClothingPiece[];onRoll:()=>void;onChoose:(day:string)=>void;onTune:(board:ClothingBoard)=>void;onSort:()=>void;onGroup:()=>void;onTrip:()=>void};
 /** Tết này mặc gì: từ 28 Chạp tới mùng 5, mỗi ngày một việc, mỗi việc một bộ ghép sẵn từ tủ. */
-export function ClothingTetPage({tet,catalog,onBack,onRoll,onChoose,onTune,onSort,onGroup,onTrip}:Props){
+export function ClothingTetPage({tet,catalog,onRoll,onChoose,onTune,onSort,onGroup,onTrip}:Props){
  const {season,stage,place,rows,tasks,done}=tet,[open,setOpen]=useState(''),city=PLACES.find(item=>item.id===place)||PLACES[0],feel=TET_FEELS.some(item=>item.id===place),told=rows.some(row=>row.sky.told),range=(TET_CLIMATE as Record<string,number[]>)[place],empty=!tet.waiting&&rows.every(row=>!row.board&&!row.rest),luggage=stage!=='mau'&&tet.count>1?tet.trip().pieces.length:0;
  return <section className="cl-tet">
   <div className="cl-week cl-tet-plan" aria-label={'Lịch mặc Tết '+season.year}>
-   <header><Mai/><div className="cl-look-top"><ClothingBack onBack={onBack}/></div><h2 tabIndex={-1} data-page-title>Tết này mặc gì</h2><p>{season.left>1?'Còn '+season.left+' ngày tới mùng 1, '+dateLine(season.first).replace(/^T/,'t'):season.left===1?'Mai là mùng 1':season.left===0?'Hôm nay mùng 1, chúc mừng năm mới':'Hôm nay mùng '+(1-season.left)}</p>
+   <header><Mai/><h2 tabIndex={-1} data-page-title>Tết này mặc gì</h2><p>{season.left>1?'Còn '+season.left+' ngày tới mùng 1, '+dateLine(season.first).replace(/^T/,'t'):season.left===1?'Mai là mùng 1':season.left===0?'Hôm nay mùng 1, chúc mừng năm mới':'Hôm nay mùng '+(1-season.left)}</p>
     <p className="cl-tet-place">Ăn Tết ở <ClothingPick small label="Ăn Tết ở đâu" value={place} choices={PLACES} say={feel?city.title.toLowerCase():city.title} tone="sun" onChange={tet.onPlace}/>{told?', trời theo dự báo':range?<>, <span>{'thường '+range[0]+' đến '+range[1]+'°'}</span></>:''}</p></header>
    <div className="cl-week-plan">{stage==='mau'?<><div><button type="button" className="cl-button is-sun" onClick={onRoll}>Điểm danh tủ đồ</button></div><p>Đây là bộ mẫu để xem cách mặc. Ghi vài món đang có, trang sẽ ghép từ đúng tủ của bạn.</p></>
     :stage==='nhap'?<><div><button type="button" className="cl-button is-sun" disabled={tet.waiting||empty} onClick={tet.onKeep}><Check size={20} strokeWidth={2.5}/>Giữ lịch này</button></div><p>{empty?'Tủ chưa có bộ sạch nào hợp. Đổi việc của ngày, hoặc điểm danh thêm vài món.':'Vuốt một ngày để đổi bộ, chạm để xem vì sao.'}</p></>

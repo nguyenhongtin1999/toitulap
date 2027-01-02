@@ -7,7 +7,6 @@ import {garmentShort} from '../lib/clothing-match.mjs';
 import {packTrip} from '../lib/clothing-plan.mjs';
 import {TRIP_KINDS,tripSky,tripUse,type ClothingTrip} from '../lib/clothing-trip';
 import {WEATHER_CITIES,loadWidgetWeather} from '../lib/widget-weather.mjs';
-import {ClothingBack} from './clothing-detail';
 import {GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
 import type {ClothingWardrobe} from './clothing-now';
 import {ClothingPick,skyIcon,type ClothingChoice} from './clothing-pick';
@@ -21,15 +20,15 @@ const TONES=['sky','pink','lime','lilac','peach','mint','sun'] as const;
 export type TripDraft={days:number;kind:'personal'|'work'|'visit';place:string;drop:string[];/** Vali đã có sẵn món từ lịch Tết: mang đúng những món đó, không chọn lại. */given?:TripGiven};
 export type TripGiven={name:string;pieces:ClothingPiece[];outfits:{label:string;selection:ClothingSelection;title:string}[];sky:Sky};
 export const FIRST_TRIP:TripDraft={days:3,kind:'personal',place:'',drop:[]};
-type Props={draft:TripDraft;onDraft:(draft:TripDraft)=>void;who:ClothingWearer;today:string;cityId:string;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];onBack:()=>void;onLook:(title:string,selection:ClothingSelection)=>void;onRoll:()=>void;onPack:(trip:ClothingTrip)=>void};
+type Props={draft:TripDraft;onDraft:(draft:TripDraft)=>void;who:ClothingWearer;today:string;cityId:string;catalog:ClothingPiece[];wardrobe:ClothingWardrobe;looks:ClothingLook[];onLook:(title:string,selection:ClothingSelection)=>void;onRoll:()=>void;onPack:(trip:ClothingTrip)=>void};
 /** Hàng trong vali: áo trên cùng, quần và khoác ở giữa, giày túi dưới đáy; nhiều món thì mỗi ngăn thêm hàng. */
 const layers=(pieces:ClothingPiece[])=>[pieces.filter(piece=>piece.slot==='top'),[...pieces.filter(piece=>piece.slot==='bottom'),...pieces.filter(piece=>piece.slot==='layer')],[...pieces.filter(piece=>piece.slot==='shoes'),...pieces.filter(piece=>piece.slot==='bag')]].flatMap((row,kind)=>{const lines=Math.ceil(row.length/5),each=Math.ceil(row.length/(lines||1));return Array.from({length:lines},(_,index)=>({kind,row:row.slice(index*each,index*each+each)}));});
 const low=(text:string)=>text.replace(/^./,letter=>letter.toLowerCase());
 /** Vali mang đúng những món đã xếp trong lịch: chạm một món để xem mặc ngày nào. */
-function GivenTrip({given,catalog,onBack,onLook,onPack,onFewer}:{given:TripGiven;catalog:ClothingPiece[];onBack:()=>void;onLook:Props['onLook'];onPack:Props['onPack'];onFewer:()=>void}){
+function GivenTrip({given,catalog,onLook,onPack,onFewer}:{given:TripGiven;catalog:ClothingPiece[];onLook:Props['onLook'];onPack:Props['onPack'];onFewer:()=>void}){
  const {pieces,outfits,sky,name}=given,[on,setOn]=useState(''),piece=pieces.find(item=>item.id===on),first=outfits[0]?.label,last=low(outfits.at(-1)?.label||'');
  return <section className="cl-trip">
-  <section className="cl-stage cl-say cl-trip-say"><div className="cl-look-top"><ClothingBack onBack={onBack}/><h2 tabIndex={-1} data-page-title>Vali {name.toLowerCase().replace('tết','Tết')}</h2></div><p className="cl-trip-given">Mang đúng những món trong lịch, {low(first||'')}{last!==low(first||'')&&' đến '+last}.</p></section>
+  <section className="cl-stage cl-say cl-trip-say"><div className="cl-look-top"><h2 tabIndex={-1} data-page-title>Vali {name.toLowerCase().replace('tết','Tết')}</h2></div><p className="cl-trip-given">Mang đúng những món trong lịch, {low(first||'')}{last!==low(first||'')&&' đến '+last}.</p></section>
   <div className="cl-line"><h2>{pieces.length} món cho {outfits.length} ngày</h2><button type="button" className="cl-quiet" onClick={onFewer}>Xếp ít món hơn</button></div>
   <div className="cl-case is-given" role="group" aria-label="Những món trong vali, chạm một món để xem mặc ngày nào"><i aria-hidden="true"/>{layers(pieces).map(({kind,row},index)=><div key={index} data-kind={kind} data-count={row.length}>{row.map(item=><button type="button" key={item.id} aria-pressed={on===item.id} aria-label={item.name+', '+low(tripUse(item,outfits))} data-slot={item.slot} onClick={()=>setOn(on===item.id?'':item.id)}><GarmentTile piece={item} size={1.16}/></button>)}</div>)}</div>
   <p className="cl-trip-said" role="status">{piece?garmentShort(piece)+': '+low(tripUse(piece,outfits))+'.':'Chạm một món để xem mặc ngày nào.'}</p>
@@ -41,10 +40,10 @@ function GivenTrip({given,catalog,onBack,onLook,onPack,onFewer}:{given:TripGiven
 }
 /** Vali gọn: chọn số ngày, trang chọn ít món mà ngày nào cũng có bộ; chạm một món để đổi món khác. */
 export function ClothingTripPage(props:Props){
- const {draft,onDraft,catalog,onBack,onLook,onPack}=props,{given}=draft;
- return given?<GivenTrip {...{given,catalog,onBack,onLook,onPack}} onFewer={()=>onDraft({...draft,given:undefined,place:given.sky.t<22?'lanh':given.sky.t<28?'mat':'nong'})}/>:<FreeTrip {...props}/>;
+ const {draft,onDraft,catalog,onLook,onPack}=props,{given}=draft;
+ return given?<GivenTrip {...{given,catalog,onLook,onPack}} onFewer={()=>onDraft({...draft,given:undefined,place:given.sky.t<22?'lanh':given.sky.t<28?'mat':'nong'})}/>:<FreeTrip {...props}/>;
 }
-function FreeTrip({draft,onDraft,who,today,cityId,catalog,wardrobe,looks,onBack,onLook,onRoll,onPack}:Props){
+function FreeTrip({draft,onDraft,who,today,cityId,catalog,wardrobe,looks,onLook,onRoll,onPack}:Props){
  const {days,kind:kindId,place,drop}=draft,setDrop=(next:string[])=>onDraft({...draft,drop:next}),[said,setSaid]=useState(''),[skies,setSkies]=useState<Record<string,(Sky|null)[]>>({}),kind=TRIP_KINDS.find(item=>item.id===kindId)!;
  // Dự báo của sáu thành phố có sẵn trong app, đọc một lần khi mở trang; nơi khác thì tự chọn trời.
  useEffect(()=>{const controller=new AbortController();for(const id of Object.keys(WEATHER_CITIES))loadWidgetWeather(id,{signal:controller.signal}).then(reading=>{if(!controller.signal.aborted)setSkies(now=>({...now,[id]:Array.from({length:6},(_,index)=>daySky(reading,dayAfter(today,index+1)) as Sky|null)}));}).catch(()=>{/* chưa có dự báo cho nơi này: vẫn tự chọn trời được */});return()=>controller.abort();},[today]);
@@ -58,7 +57,7 @@ function FreeTrip({draft,onDraft,who,today,cityId,catalog,wardrobe,looks,onBack,
   if(next.missing.length){setSaid('Tủ không còn món sạch nào thay được '+garmentShort(piece).toLowerCase()+'.');return;}setDrop([...drop,piece.id]);setSaid(came?'Đổi '+garmentShort(piece).toLowerCase()+' lấy '+garmentShort(came).toLowerCase()+'.':'Đã bỏ '+garmentShort(piece).toLowerCase()+' ra.');};
  const rows=[trip.pieces.filter(piece=>piece.slot==='top'),[...trip.pieces.filter(piece=>piece.slot==='bottom'),...trip.pieces.filter(piece=>piece.slot==='layer')],trip.pieces.filter(piece=>piece.slot==='shoes')].filter(row=>row.length);
  return <section className="cl-trip">
-  <section className="cl-stage cl-say cl-trip-say"><div className="cl-look-top"><ClothingBack onBack={onBack}/><h2 tabIndex={-1} data-page-title>Vali gọn</h2></div>
+  <section className="cl-stage cl-say cl-trip-say"><div className="cl-look-top"><h2 tabIndex={-1} data-page-title>Vali gọn</h2></div>
    <p>Chuyến <ClothingPick label="Chuyến đi để làm gì" value={kindId} choices={KINDS} say={kind.title.toLowerCase()} tone="sun" onChange={value=>change({kind:value as TripDraft['kind']})}/> <span className="cl-hold"><ClothingPick columns label="Đi mấy ngày" value={String(days)} choices={DAYS} say={days+' ngày'} tone="peach" onChange={value=>change({days:Number(value)})}/>,</span> <span className="cl-phrase">nơi đến <ClothingPick label="Trời ở nơi đến" value={here?.id||feel!.id} choices={places} say={here?here.name+' '+here.sky.t+'°':feel!.say} tone="sky" onChange={value=>change({place:value})}/></span></p></section>
   {trip.missing.length?<div className="cl-blank-state"><Shirt size={26} strokeWidth={1.8}/><p>Tủ còn thiếu {trip.missing.join(', ').replace(/, ([^,]*)$/,' và $1')} sạch để xếp vali.</p><button type="button" className="cl-button is-sun" onClick={onRoll}>Điểm danh tủ đồ</button></div>
   :<><div className="cl-line"><h2>{trip.pieces.length} món, ghép được {trip.total} bộ</h2>{drop.length>0&&<button type="button" className="cl-quiet" onClick={()=>{setDrop([]);setSaid('');}}><RotateCcw size={16} strokeWidth={2.2}/>Đặt lại</button>}</div>

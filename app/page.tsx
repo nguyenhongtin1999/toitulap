@@ -313,7 +313,7 @@ const LOCAL_APP_BACK_LABELS: Partial<Record<MiniAppId, string>> = {
   health: 'Về tổng quan Sức khoẻ',
   transport: 'Về tổng quan Đi lại',
   mood: 'Về tổng quan Tâm trạng',
-  clothing: 'Về thư viện Mặc gì',
+  clothing: 'Về trang chính Mặc gì',
   homecare: 'Về không gian '+HOME_APP_NAME,
 };
 
@@ -1323,6 +1323,9 @@ function HomePage() {
   const [clothingView,setClothingView]=useState<ClothingView>("home");
   const [clothingLive,setClothingLive]=useState<ClothingLive>(null);
   const registerClothingExitGuard=useCallback((guard:ClothingExitGuard|null)=>{clothingExitGuard.current=guard;},[]);
+  // Mặc gì giữ đường đi của riêng nó. `deep` là còn trang nằm bên dưới, khi đó nút trở về gỡ trang đó trước rồi mới tính chuyện rời ứng dụng.
+  const clothingBack=useRef<(()=>void)|null>(null),[clothingBackTo,setClothingBackTo]=useState<'root'|'page'|'section'>('root'),[clothingAsked,setClothingAsked]=useState(0);
+  const registerClothingBack=useCallback((back:(()=>void)|null,deep=false)=>{clothingBack.current=back;setClothingBackTo(back?deep?'page':'section':'root');},[]);
   const updateClothingLive=useCallback((live:ClothingLive)=>setClothingLive(live),[]);
   const [moodView,setMoodView]=useState<MoodView>("home");
   const [moodLive,setMoodLive]=useState<MoodLive>(null);
@@ -2122,7 +2125,7 @@ function HomePage() {
       if (id === "health") setHealthView(launch?.healthView||"home");
       if (id === "transport") setTransportView(launch?.transportView||"home");
       if (id === "mood") setMoodView(launch?.moodView||"home");
-      if (id === "clothing") setClothingView(launch?.clothingView||"home");
+      if (id === "clothing") {setClothingView(launch?.clothingView||"home");setClothingAsked(nonce);}
       if (id === "homecare") {setHouseView(launch?.houseView||(homeZone?"chores":"home"));setHomeSeed(homeZone?{id:Date.now(),zone:homeZone}:undefined);}
       setMenuOpen(false);
       const entryView = id === 'meal' ? targetMealView || 'home' : id === 'money' ? normalizeWalletView(walletView || 'home') : id === 'documents' ? launch?.paper ? launch.paper.kind === 'paper' ? 'vault' : launch.paper.kind === 'dossier' ? 'dossiers' : 'forms' : launch?.papersView || papersView : id === 'moving' && launch?.movingView ? launch.movingView : id === 'mood' ? launch?.moodView || 'home' : id === 'clothing' ? launch?.clothingView || 'home' : id === 'homecare' && (homeZone || launch?.houseView) ? launch?.houseView || 'chores' : id === 'tasks' && (launch?.taskId || launch?.planTemplateId) ? 'detail' : 'home';
@@ -2185,15 +2188,16 @@ function HomePage() {
     : activeApp === 'health' && healthView !== 'home' ? () => setHealthView('home')
     : activeApp === 'transport' && transportView !== 'home' ? () => setTransportView('home')
     : activeApp === 'mood' && moodView !== 'home' ? () => setMoodView('home')
-    : activeApp === 'clothing' && clothingView !== 'home' ? () => setClothingView('home')
+    : activeApp === 'clothing' && clothingBackTo !== 'root' ? () => clothingBack.current?.()
     : activeApp === 'homecare' && houseCanGoBack ? () => houseBack.current?.()
     : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
-  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack);
-  const appBackLabel = useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : previousAppRoute?.discover && activeApp !== 'explore' ? 'Trở về Khám phá' : 'Trở về Màn hình chính';
+  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack || activeApp === 'clothing' && clothingBackTo === 'page');
+  const appBackLabel = useLocalBack && activeApp==='clothing' && clothingBackTo==='page' ? 'Trở về trang trước' : useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : previousAppRoute?.discover && activeApp !== 'explore' ? 'Trở về Khám phá' : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
-  const handleAppBack = () => requestHealthExit(() => {
+  // Đi lại trong Mặc gì không bỏ mất gì nên không hỏi như lúc rời ứng dụng; trang nào đang ghi dở thì trang đó tự hỏi.
+  const handleAppBack = () => activeApp === 'clothing' && useLocalBack && localAppBack ? localAppBack() : requestHealthExit(() => {
     if (navigationOwnerRef.current !== navigationOwner) return;
     if (activeApp === 'profile' && profileBackDisabled) return;
     if (useLocalBack && localAppBack) { localAppBack(); return; }
@@ -3130,7 +3134,7 @@ function HomePage() {
 
     if (id === "money") return <WalletWorkspace view={financeView} onOpenSource={openWalletSource} onWalletTask={saveWalletTask} walletTasks={quickCaptures} key={`wallet:${account.session.account?.id||'guest'}`} initialItem={paymentLaunch} onLaunchHandled={()=>setPaymentLaunch(null)} onViewChange={setFinanceView} notify={notifyMoney} onTask={(title,source)=>proposeTasks([title],source,true)} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")}/>;
     if (id === "meal") return <PantryWorkspace key={`meal:${account.session.account?.id||'guest'}`} initialRecord={mealLaunch} onLaunchHandled={()=>setMealLaunch(null)} initialFilter={recipeFilterLaunch} onFilterHandled={()=>setRecipeFilterLaunch(null)} notify={setToast} onMoving={()=>openMiniApp("moving")} onShopping={()=>openMiniApp("shopping")} view={mealView} onViewChange={setMealView}/>;
-    if (id === "clothing") return <ClothingWorkspace resume={navigation.current.clothing} onCaptureView={registerClothingView} onWardrobeNote={note=>openMiniApp('notes',undefined,undefined,undefined,{note})} key={`clothing:${account.session.account?.id||'guest'}`} initialWardrobe={wardrobeLaunch} onWardrobeHandled={()=>setWardrobeLaunch(null)} onWardrobeLaundry={target=>openMiniApp('laundry',undefined,undefined,undefined,{laundryWardrobe:target})} onWardrobeRelated={(app,id)=>openMiniApp(app,undefined,undefined,undefined,{wardrobeScopeId:id,...(app==='homecare'?{houseView:'organize' as const}:{movingView:'plan' as const})})} view={clothingView} onViewChange={setClothingView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerClothingExitGuard} onLiveChange={updateClothingLive}/>;
+    if (id === "clothing") return <ClothingWorkspace resume={navigation.current.clothing} onCaptureView={registerClothingView} onWardrobeNote={note=>openMiniApp('notes',undefined,undefined,undefined,{note})} key={`clothing:${account.session.account?.id||'guest'}`} initialWardrobe={wardrobeLaunch} onWardrobeHandled={()=>setWardrobeLaunch(null)} onWardrobeLaundry={target=>openMiniApp('laundry',undefined,undefined,undefined,{laundryWardrobe:target})} onWardrobeRelated={(app,id)=>openMiniApp(app,undefined,undefined,undefined,{wardrobeScopeId:id,...(app==='homecare'?{houseView:'organize' as const}:{movingView:'plan' as const})})} view={clothingView} onViewChange={setClothingView} asked={clothingAsked} onBackChange={registerClothingBack} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerClothingExitGuard} onLiveChange={updateClothingLive}/>;
     if (id === "transport") return <TransportWorkspace view={transportView} onViewChange={setTransportView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerTransportExitGuard}/>;
     if (id === "mood") return <MoodWorkspace view={moodView} onViewChange={setMoodView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onTask={proposeTasks} onExitGuardChange={registerMoodExitGuard} onLiveChange={updateMoodLive} notify={setToast}/>;
     if (id === "health") return <HealthWorkspace view={healthView} onViewChange={setHealthView} isDark={isDarkAppearance} onAppearance={()=>chooseAppearance(isDarkAppearance?"light":"dark")} onOpen={openMiniApp} onExitGuardChange={registerHealthExitGuard} onMeal={view=>openMiniApp("meal",undefined,view)}/>;

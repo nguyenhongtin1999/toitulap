@@ -36,6 +36,10 @@
 
 :root .iphone-shell .mini-app-screen>.mini-app-scroll>.clothing-os.cl {padding:8px 0;background:none}
 .clothing-os.cl {position:relative;color:var(--cl-text);font-size:15.5px;line-height:1.42;--ink:var(--cl-text);--ink-secondary:var(--cl-muted)}
+/* Trang mở sau nằm đè lên trang trước. Trang bên dưới giữ nguyên bề rộng, hàng ngang đang kéo và mọi lựa chọn, chỉ khuất mắt và không bấm được. */
+.cl-page[data-under] {position:absolute;inset:0 0 auto;height:0;overflow:hidden;visibility:hidden;content-visibility:hidden;pointer-events:none}
+/* Chạm để mở rồi trở về thì con trỏ đọc về đúng nút vừa chạm, không vẽ thêm viền; đi bằng bàn phím thì viền vẫn hiện. */
+.cl [data-came]:focus-visible {outline:0}
 .cl button:not(:where(.clothing-storage,.wardrobe-care,.wardrobe-figure,.clothing-compare-tray,.clothing-save-error,.clothing-save-status) *),.cl-picker button {border:0;background:none;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
 .cl :is(h2,h3),.cl-picker h3 {margin:0;color:inherit}
 .cl-half {display:inline-block;max-width:100%}
@@ -730,7 +734,7 @@
 .cl-diff thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Mặc lại */
 .cl-rewear-stage {padding-bottom:22px;overflow:hidden}
-.cl .cl-rewear-stage>h2 {margin-top:-38px;padding:0 18px 5px 72px;font-size:27px;line-height:1.12;min-height:49px}
+.cl .cl-rewear-stage>h2 {padding:20px 18px 9px;font-size:27px;line-height:1.12}
 .cl-rewear-pick {position:relative;display:flex;align-items:flex-end;height:232px;margin-top:12px;padding:0 18px}
 .cl-rewear-pick>span:first-child {position:relative;z-index:2;max-width:42%;padding-bottom:6px}
 .cl-rewear-pick strong {display:block;font-size:23px;font-weight:720;letter-spacing:-.04em;line-height:1.16;text-wrap:balance}
@@ -755,10 +759,11 @@
 .cl-go small {display:block;margin-top:1px;font-size:14px;font-weight:450;letter-spacing:-.012em;color:var(--cl-muted)}
 .cl-go {color:inherit;text-decoration:none}
 .cl-go>svg {flex:none}
+.cl-guide:not(.is-howto)>.cl-guide-top {padding-top:20px}
 .cl-guide-top {padding-bottom:26px}
-.cl-guide-mark {display:grid;place-items:center;width:64px;height:64px;margin:14px 0 14px 18px;border-radius:22px;background:#ffffffc9}
+.cl-guide-mark {display:grid;place-items:center;width:64px;height:64px;margin:0 0 -4px 18px;border-radius:22px;background:#ffffffc9}
 /* Giãn dòng đủ để dấu hỏi của dòng dưới không thành dấu nặng của dòng trên (“Đo đồ… để”). */
-.cl .cl-guide-top>h2 {padding:12px 18px 0;font-size:33px;line-height:1.19}
+.cl .cl-guide-top>h2 {padding:18px 18px 0;font-size:33px;line-height:1.19}
 .cl .cl-guide-top>p {max-width:340px;margin:10px 18px 0;font-size:16px;letter-spacing:-.014em;line-height:1.42}
 .cl-guide-steps {display:grid;gap:9px;margin:16px 16px 0;padding:0;list-style:none}
 .cl-guide-steps>li {display:flex;gap:14px;padding:16px 18px 16px 14px;border-radius:28px;background:var(--cl-card)}

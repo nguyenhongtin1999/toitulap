@@ -3,7 +3,7 @@
 
 /* Công thức phối: hai bộ chồng khít lên nhau, kéo vạch giữa để thấy món nào vừa đổi */
 .cl-formula-stage {padding:0;overflow:hidden}
-.cl-formula-stage>header {position:absolute;z-index:6;left:8px;right:16px;top:8px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.cl-formula-stage>header {position:absolute;z-index:6;left:16px;right:16px;top:14px;display:flex;justify-content:flex-end;pointer-events:none}
 .cl-formula-stage>header>* {pointer-events:auto}
 .cl-formula-stage>header>span {padding:8px 13px 9px;border-radius:18px;background:#ffffffc7;color:#1b1812;font-size:14.5px;font-weight:620;letter-spacing:-.018em;line-height:1;font-variant-numeric:tabular-nums}
 .cl-formula-wipe {position:relative;height:clamp(338px,100svh - 372px,480px);color:var(--cl-ink);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -54,7 +54,7 @@
 
 /* Ghép lại từ ảnh bạn thích: ảnh một bên, đồ trong tủ một bên */
 .cl .cl-stage.cl-copy-stage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:clamp(300px,100svh - 418px,452px);overflow:hidden;background:none}
-.cl-copy .cl-stage>header {position:absolute;z-index:6;left:8px;right:16px;top:8px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.cl-copy .cl-stage>header {position:absolute;z-index:6;left:16px;right:16px;top:14px;display:flex;justify-content:flex-end;pointer-events:none}
 .cl-copy .cl-stage>header>* {pointer-events:auto}
 .cl .cl-copy-shot {position:relative;display:block;width:100%;height:100%;padding:0;border-radius:0;overflow:hidden;background:#e7e3da;color:#1b1812}
 .cl-copy-view {position:absolute;inset:0;display:block;overflow:hidden}
@@ -91,9 +91,9 @@
 
 /* Màu hợp với bạn: hai mảnh vải đặt cạnh chính khuôn mặt mình */
 .cl-stage.cl-hue-stage {padding:8px 14px 16px}
-.cl-hue-stage>header {display:flex;align-items:center;justify-content:space-between;margin:0 -6px}
+.cl-hue-stage>header {position:absolute;z-index:2;right:8px;top:8px}
 .cl .cl-hue-stage>header .cl-round {width:46px;height:46px}
-.cl .cl-hue-stage>h2 {margin:8px 6px 0;font-size:30px;line-height:1.08;outline:0}
+.cl .cl-hue-stage>h2 {margin:12px 6px 0;font-size:30px;line-height:1.08;outline:0}
 .cl .cl-hue-stage>p {margin:6px 6px 0;font-size:16.5px;font-weight:520;letter-spacing:-.018em;line-height:1.4;text-wrap:pretty}
 .cl-hue-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:min(100%,(100svh - 408px) * 1.28);min-width:min(100%,250px);margin:13px auto 0}
 .cl .cl-hue-pair>* {display:grid;gap:9px;padding:0;border-radius:30px;background:none;color:inherit;transition:opacity .16s}
@@ -136,16 +136,14 @@
 
 /* Thẻ số đo của bạn: món đang vừa nhất ở trên, bảng size của shop ở dưới */
 .cl-stage.cl-size-stage {padding:8px 12px 13px}
-.cl-size-stage>header {display:flex;align-items:center;gap:8px;margin:0 -4px}
-.cl .cl-size-stage>header .cl-round {width:46px;height:46px}
-.cl .cl-size-stage>header .cl-chips {flex:1;justify-content:flex-end;margin:0;padding:0;overflow:visible}
+.cl .cl-size-stage>header .cl-chips {margin:0;padding:0;overflow:visible}
 .cl .cl-size-stage>h2 {margin:8px 8px 0;font-size:28px;line-height:1.08;outline:0}
 .cl-size-picture {display:block;width:min(100%,(100svh - 470px) * var(--shape));min-width:min(100%,150px * var(--shape));height:auto;margin:8px auto 12px;border-radius:14px}
 .cl-size-tiles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cl-size-tiles[data-count="1"] {grid-template-columns:minmax(0,1fr)}
 .cl .cl-size-tiles label {display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 7px 4px 11px;border-radius:27px;background:#fff;color:#1b1812;font-size:15px;font-weight:560;letter-spacing:-.02em;cursor:text}
 .cl-size-tiles b {display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:14px;background:#d42844;color:#fff;font-size:14px;font-weight:800;line-height:1}
-.cl-size-tiles span {flex:1;min-width:0;line-height:1.12}
+.cl-size-tiles span {flex:1;min-width:0;line-height:1.12;overflow-wrap:normal}
 .app-clothing .cl .cl-size-tiles input {flex:none;width:54px;height:44px;padding:0 8px 0 0;border:0;border-radius:22px;background:none;color:#1b1812;font-size:20px;font-weight:760;letter-spacing:-.03em;text-align:right;font-variant-numeric:tabular-nums;outline-color:#1b1812;outline-offset:-2px}
 .app-clothing .cl .cl-size-tiles input::placeholder {color:#6d6656;opacity:1;font-size:15px;font-weight:520;letter-spacing:-.01em}
 .cl-size-tiles [data-odd] {box-shadow:inset 0 0 0 2px #d42844}

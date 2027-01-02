@@ -3,7 +3,6 @@
 import {useRef,useState,type CSSProperties} from 'react';
 import {BookOpen,Check,ChevronRight,ClipboardPaste,Copy,PencilLine,Plus} from 'lucide-react';
 import {gridSizes,pickSize,readSizeTable,sizeAsk,sizeFlat,sizeNumber,sizeParts,sizeSay,sizeText,sizeTwin,SIZE_TYPES} from '../lib/clothing-size.mjs';
-import {ClothingBack} from './clothing-detail';
 import type {ClothingSizeCard} from './use-clothing-day';
 
 export type ClothingSizeType='ao'|'quan'|'giay';
@@ -17,9 +16,9 @@ const Foot=({text}:{text:string})=><svg className="cl-size-picture" style={{'--s
 type Grid={names:string[];cells:Record<string,string[]>};
 const blankGrid=(type:ClothingSizeType):Grid=>({names:[...BLANK[type]],cells:{}}),gridOf=(type:ClothingSizeType,sizes:Size[]):Grid=>({names:sizes.map(size=>size.name),cells:Object.fromEntries(sizeParts(type).map(part=>[part.id,sizes.map(size=>part.id in size.parts?sizeText(size.parts[part.id]):'')]))});
 
-type Props={/** Mở sẵn áo, quần hay giày. */start:ClothingSizeType;card:ClothingSizeCard|null;onSave:(type:ClothingSizeType,row:Record<string,number>)=>void;/** Bài hướng dẫn đo, nếu đang được đăng. */guide:(type:ClothingSizeType)=>string;onGuide:(type:ClothingSizeType)=>void;onBack:()=>void};
+type Props={/** Mở sẵn áo, quần hay giày. */start:ClothingSizeType;card:ClothingSizeCard|null;onSave:(type:ClothingSizeType,row:Record<string,number>)=>void;/** Bài hướng dẫn đo, nếu đang được đăng. */guide:(type:ClothingSizeType)=>string;onGuide:(type:ClothingSizeType)=>void};
 /** Thẻ số đo của bạn: ghi một lần món đang vừa nhất, lúc mua online chỉ cần dán bảng size của shop. */
-export function ClothingSizePage({start,card,onSave,guide,onGuide,onBack}:Props){
+export function ClothingSizePage({start,card,onSave,guide,onGuide}:Props){
  const [type,setType]=useState<ClothingSizeType>(start),[raw,setRaw]=useState<Record<string,string>>(()=>Object.fromEntries(TYPES.flatMap(id=>Object.entries(card?.[id]||{}).map(([part,value])=>[id+part,sizeText(value)])))),[tables,setTables]=useState<Partial<Record<ClothingSizeType,Grid>>>({}),[lots,setLots]=useState<boolean>(false),[mode,setMode]=useState<'paste'|'grid'|'result'>('paste'),[text,setText]=useState(''),[problem,setProblem]=useState<''|'none'|'body'>(''),[shown,setShown]=useState(''),[copied,setCopied]=useState(false),[halved,setHalved]=useState(''),field=useRef<HTMLTextAreaElement>(null);
  const {parts,mine:title}=SIZE_TYPES[type],mine=card?.[type]||{},ready='a' in mine||Object.keys(mine).length>1,grid=tables[type],sizes=grid?gridSizes(type,grid.names,grid.cells) as Size[]:[],lot=type==='giay'&&lots,picked=pickSize({type,mine,sizes,lot}),seen=picked.rows.find(row=>row.name===shown)||picked.best;
  const turn=(next:ClothingSizeType)=>{setType(next);setText('');setProblem('');setShown('');setCopied(false);setHalved('');setMode(tables[next]?'result':'paste');};
@@ -33,7 +32,7 @@ export function ClothingSizePage({start,card,onSave,guide,onGuide,onBack}:Props)
  const question=sizeAsk(type,mine,mode==='result'?picked.best?.name||'':''),copy=async()=>{try{await navigator.clipboard.writeText(question);setCopied(true);}catch{setCopied(false);}};
  const say=seen?sizeSay(type,seen,lot):null,twin=picked.best&&seen===picked.best?sizeTwin(type,picked.best,picked.next):'',main=(size:Size)=>{const part=sizeParts(type).find(item=>item.id in size.parts);return part?low(type==='giay'?'dài':part.name)+' '+sizeText(size.parts[part.id]):'';},help=guide(type);
  return <section className="cl-size">
-  <section className="cl-stage cl-size-stage" data-tone="sky"><header><ClothingBack onBack={onBack}/><div className="cl-chips" role="group" aria-label="Loại đồ">{TYPES.map(id=><button type="button" key={id} aria-pressed={type===id} onClick={()=>turn(id)}>{SIZE_TYPES[id].title}</button>)}</div></header>
+  <section className="cl-stage cl-size-stage" data-tone="sky"><header><div className="cl-chips" role="group" aria-label="Loại đồ">{TYPES.map(id=><button type="button" key={id} aria-pressed={type===id} onClick={()=>turn(id)}>{SIZE_TYPES[id].title}</button>)}</div></header>
    <h2 tabIndex={-1} data-page-title>{title}</h2>
    {type==='giay'?<Foot text={'a' in mine?sizeText(mine.a)+' cm':'A'}/>:<img className="cl-size-picture" src={PICTURE[type][0]} alt={PICTURE[type][2]} style={{aspectRatio:String(PICTURE[type][1]),'--shape':PICTURE[type][1].toFixed(3)} as CSSProperties} width={340} height={Math.round(340/PICTURE[type][1])} draggable={false}/>}
    <div className="cl-size-tiles" data-count={parts.length}>{parts.map(part=>{const value=raw[type+part.id]||'',odd=!!value.trim()&&sizeNumber(value,part)===null&&sizeFlat(value,part)===null;return <label key={type+part.id} data-odd={odd||undefined}><b aria-hidden="true">{part.id.toUpperCase()}</b><span>{part.name}</span><input type="text" inputMode="decimal" enterKeyHint="next" autoComplete="off" maxLength={5} placeholder="cm" value={value} aria-label={part.name+', cm'} aria-invalid={odd||undefined} onChange={event=>write(part.id,event.target.value)} onBlur={()=>settle(part.id)}/></label>;})}</div>

@@ -6,7 +6,6 @@ import {monthCardFile} from '../lib/clothing-card';
 import {monthGrid,monthName,type monthStory,type monthDays} from '../lib/clothing-month.mjs';
 import {siteName} from '../lib/explore-links';
 import {loadGarmentPhoto} from '../lib/garment-photos';
-import {ClothingBack} from './clothing-detail';
 import {GarmentPhoto,GarmentTile,OutfitFit} from './clothing-fit';
 
 export type MonthStory=ReturnType<typeof monthStory>;
@@ -27,9 +26,9 @@ export function ClothingMonthCard({month,story,due,onOpen}:{month:string;story:M
  return <button type="button" className="cl-month-card" data-tone="lilac" data-due={due||undefined} onClick={onOpen}><span><small>{due&&story.days?'Nhìn lại '+monthName(month).toLowerCase():monthName(month)+' của bạn'}</small><strong>{monthTitle(story)}</strong><em>{monthNote(story)}</em></span><span className="cl-month-peek" aria-hidden="true">{story.heroes.map(({piece})=><span key={piece.id}><GarmentPhoto piece={piece}/></span>)}{!story.heroes.length&&<CalendarCheck size={34} strokeWidth={1.8}/>}</span><ColourBar story={story}/></button>;
 }
 
-type Props={month:string;/** Những tháng có gì để xem, mới nhất đứng trước. */months:string[];today:string;days:MonthDays;story:MonthStory;catalog:ClothingPiece[];owner:string;cloud:boolean;onMonth:(month:string)=>void;onLook:(selection:ClothingSelection,occasion:string)=>void;onChoose:()=>void;onBack:()=>void};
+type Props={month:string;/** Những tháng có gì để xem, mới nhất đứng trước. */months:string[];today:string;days:MonthDays;story:MonthStory;catalog:ClothingPiece[];owner:string;cloud:boolean;onMonth:(month:string)=>void;onLook:(selection:ClothingSelection,occasion:string)=>void;onChoose:()=>void};
 /** Nhìn lại một tháng: màu hay mặc, ba món chủ lực, tờ lịch chạm được, và một tấm ảnh để gửi nếu thích. */
-export function ClothingMonthPage({month,months,today,days,story,catalog,owner,cloud,onMonth,onLook,onChoose,onBack}:Props){
+export function ClothingMonthPage({month,months,today,days,story,catalog,owner,cloud,onMonth,onLook,onChoose}:Props){
  const weeks=useMemo(()=>monthGrid(month),[month]),byDay=useMemo(()=>new Map(days.map(row=>[row.day,row])),[days]),at=months.indexOf(month),ready=story.words.length>0,name=monthName(month),title=monthTitle(story),key=ready?month+JSON.stringify(days.map(row=>[row.day,row.looks.at(-1)!.selection])):'';
  const [drawn,setDrawn]=useState<Drawn|null>(null),[failed,setFailed]=useState(''),[said,setSaid]=useState('');
  // Vẽ sẵn ngay khi mở: iPhone chỉ cho gửi ảnh trong đúng cú chạm, không chờ vẽ xong được.
@@ -40,8 +39,8 @@ export function ClothingMonthPage({month,months,today,days,story,catalog,owner,c
  const send=async()=>{if(!card)return;setSaid('');try{await navigator.share({files:[card.file],title:name+' của tôi'});}catch(error){if((error as Error)?.name!=='AbortError')setSaid('Máy chưa mở được bảng gửi. Bạn lưu ảnh rồi gửi nhé.');}};
  const keep=(main:boolean)=><a className={'cl-button '+(main?'is-sun':'is-card')} href={card?.url} download="nhin-lai-thang.jpg" aria-disabled={!card||undefined} onClick={event=>{if(!card)event.preventDefault();else setSaid('Ảnh nằm trong mục Tải về của máy.');}}><Download size={20} strokeWidth={2.1}/>Lưu ảnh</a>;
  return <section className="cl-month">
-  <section className="cl-stage cl-month-stage" data-tone="lilac"><header><ClothingBack onBack={onBack}/>{months.length>1&&<div><button type="button" className="cl-round" aria-label="Tháng trước" disabled={at>=months.length-1} onClick={()=>{setSaid('');onMonth(months[at+1]);}}><ChevronLeft size={21} strokeWidth={2.2}/></button><button type="button" className="cl-round" aria-label="Tháng sau" disabled={at<=0} onClick={()=>{setSaid('');onMonth(months[at-1]);}}><ChevronRight size={21} strokeWidth={2.2}/></button></div>}</header>
-   <small>{name} của bạn</small><h2 tabIndex={-1} data-page-title>{title}</h2><p>{monthNote(story)}</p>
+  <section className="cl-stage cl-month-stage" data-tone="lilac"><header><small>{name} của bạn</small>{months.length>1&&<div role="group" aria-label="Xem tháng khác"><button type="button" className="cl-round" aria-label="Tháng trước" disabled={at>=months.length-1} onClick={()=>{setSaid('');onMonth(months[at+1]);}}><ChevronLeft size={21} strokeWidth={2.2}/></button><button type="button" className="cl-round" aria-label="Tháng sau" disabled={at<=0} onClick={()=>{setSaid('');onMonth(months[at-1]);}}><ChevronRight size={21} strokeWidth={2.2}/></button></div>}</header>
+   <h2 tabIndex={-1} data-page-title>{title}</h2><p>{monthNote(story)}</p>
    <ColourBar story={story} named/>
    <div className="cl-month-heroes">{[0,1,2].map(index=>{const hero=story.heroes[index];return hero?<span key={hero.piece.id}><GarmentTile piece={hero.piece}/><strong>{hero.name}</strong><small>{hero.times} lần</small></span>:<span key={index} data-empty aria-hidden="true"/>;})}</div></section>
   <div className="cl-month-grid" role="table" aria-label={'Lịch những bộ đã mặc, '+name.toLowerCase()}><div role="row">{WEEK.map(day=><span role="columnheader" key={day}>{day}</span>)}</div>{weeks.map(week=><div role="row" key={week.find(Boolean)}>{week.map((day,index)=>{const row=byDay.get(day),look=row?.looks.at(-1),date=Number(day.slice(8));return <span role="cell" key={day||index} data-today={day===today||undefined}>{look?<button type="button" aria-label={'Ngày '+date+', xem bộ đã mặc'+(row!.looks.length>1?', hôm đó có '+row!.looks.length+' bộ':'')} onClick={()=>onLook(look.selection,look.occasion)}><b>{date}</b><OutfitFit selection={{...look.selection,bag:'bag-none'}} catalog={catalog} bag={false}/></button>:day?<i>{date}</i>:null}</span>;})}</div>)}</div>

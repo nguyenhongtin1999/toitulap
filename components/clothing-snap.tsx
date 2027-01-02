@@ -2,7 +2,8 @@
 /* eslint-disable @next/next/no-img-element -- ảnh người dùng vừa chọn và ảnh tĩnh có sẵn trong app */
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
-import {ArrowRight,Brush,Camera,Check,ChevronDown,Images,Shirt,Sun,X} from 'lucide-react';
+import {ArrowRight,Brush,Camera,Check,ChevronDown,Images,Shirt,Sun} from 'lucide-react';
+import {useBackStep} from './clothing-trail';
 import {CLOTHING_OCCASIONS,type ClothingPiece,type ClothingWearer} from '../content/clothing-catalog';
 import {GARMENT_GROUPS,garmentKind,garmentKinds,rankKinds} from '../lib/clothing-kinds.mjs';
 import {ROLL_COLOURS} from '../lib/clothing-roll.mjs';
@@ -75,11 +76,12 @@ export function ClothingSnap({who,group,cloud,left,host,edit=null,fixed=false,tr
  const again=()=>{camera.current?.click();void save(true).then(()=>setStep(now=>now==='ready'?'start':now));};
  const mended=async(shot:CutShot,strokes:SnapStroke[])=>{const turn=++run.current;try{const done=await finish(shot),before=await beforeOf(shot);if(run.current!==turn)return;keepUrl(done.after);keepUrl(before);setMade({shot,before,strokes,...done});const seen=clothColour(shot.colour,kindId);if(seen&&shot.colour?.name!==made?.shot.colour?.name)setColour(seen);}catch{/* giữ bản đang có */}setStep('ready');};
  const inputs=<><input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label="Chụp món đồ" onChange={event=>pick(event.currentTarget)}/><input ref={library} type="file" accept="image/*" multiple={!edit&&!trial} hidden aria-label="Chọn ảnh món đồ" onChange={event=>pick(event.currentTarget)}/></>;
- const close=<button type="button" className="cl-round cl-snap-close" aria-label="Đóng trang chụp" onClick={()=>onDone(added.current.last,added.current.count)}><X size={21} strokeWidth={2.3}/></button>;
+ // Nút trở về trên thanh tiêu đề: đang sửa nét cắt thì về món vừa tách, còn lại thì đóng trang chụp, món nào đã thêm vẫn được tính.
+ useBackStep(true,()=>{if(step==='fix')setStep('ready');else onDone(added.current.last,added.current.count);});
  if(step==='fix'&&made)return <ClothingSnapFix shot={made.shot} strokes={made.strokes} onDone={mended} onCancel={()=>setStep('ready')}/>;
  const /** Áo mẫu trong hình minh hoạ là áo của bên đang xem. */demo=(step:'truoc'|'sau')=>'/clothing-assets/chup-'+step+(who==='nam'?'-nam':'')+'.webp',picture=made?.after||saved.url,left0=made?.before||(step==='work'?quick:'');
  return <section className="cl-snap" data-step={step}>{inputs}
-  <header><h2 tabIndex={-1} data-page-title>{edit?.photo?'Sửa món đồ':trial?'Chụp món định mua':'Chụp một tấm là xong'}</h2>{close}<p>{queue&&step!=='start'?'Món '+(at+1)+' trên '+files.length+'. Xem lại rồi thêm vào tủ.':edit?.photo?'Đổi loại, màu hay chụp lại tấm khác.':edit?'Ảnh mới sẽ thay hình của “'+edit.name+'”.':trial?'Chụp ở cửa hàng hay lưu ảnh trên mạng đều được. Món này chưa vào tủ.':'Nền tự biến mất, loại đồ và màu được điền sẵn.'}</p></header>
+  <header><h2 tabIndex={-1} data-page-title>{edit?.photo?'Sửa món đồ':trial?'Chụp món định mua':'Chụp một tấm là xong'}</h2><p>{queue&&step!=='start'?'Món '+(at+1)+' trên '+files.length+'. Xem lại rồi thêm vào tủ.':edit?.photo?'Đổi loại, màu hay chụp lại tấm khác.':edit?'Ảnh mới sẽ thay hình của “'+edit.name+'”.':trial?'Chụp ở cửa hàng hay lưu ảnh trên mạng đều được. Món này chưa vào tủ.':'Nền tự biến mất, loại đồ và màu được điền sẵn.'}</p></header>
   {step==='start'?<>
    <div className="cl-snap-pair is-demo" aria-hidden="true"><div className="cl-snap-before"><img src={demo('truoc')} alt=""/></div><Stand kind={garmentKind('polo') as Kind}><img src={demo('sau')} alt=""/></Stand><i><ArrowRight size={24} strokeWidth={2.4}/></i></div>
    {left>0?<div className="cl-snap-go"><button type="button" className="cl-button is-sun" onClick={()=>camera.current?.click()}><Camera size={21} strokeWidth={2.2}/>Chụp ảnh</button><button type="button" className="cl-button is-card" onClick={()=>library.current?.click()}><Images size={20} strokeWidth={2.2}/>Chọn từ thư viện</button></div>:<p className="cl-snap-full">Tủ đã đủ 60 món tự thêm. Bỏ bớt món không còn mặc trong Tủ đồ rồi chụp tiếp.</p>}

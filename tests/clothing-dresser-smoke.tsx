@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import React from 'react';
 import {parseHTML} from 'linkedom';
 import {ClothingWorkspace} from '../components/clothing-workspace';
+import {trailFrame} from './clothing-trail-fixture';
 import {fixture} from './wardrobe-care-ui-fixture';
 import {emptyClothing} from '../lib/clothing-records.mjs';
 import {migrateClothing} from '../lib/wardrobe-domain.mjs';
@@ -11,6 +12,7 @@ import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {dresserShape} from '../lib/clothing-dresser-kit.mjs';
 import {CLOTHING_PIECES,type ClothingPiece,type ClothingView,type ClothingWearer} from '../content/clothing-catalog';
 const {window,document}=parseHTML('<html><body><div class="iphone-shell"><section class="mini-app-screen app-clothing"><div class="mini-app-scroll"><main id="root"></main></div></section></div></body></html>');
+const shell=trailFrame(document);
 Object.assign(globalThis,{window,document,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(fn:any)=>{fn();return 1;},cancelAnimationFrame:()=>{}});
 (window as any).matchMedia=()=>({matches:true,addEventListener:()=>{},removeEventListener:()=>{}});
 (window.Element.prototype as any).getClientRects=()=>[{width:320,height:640}];(window.Element.prototype as any).getBoundingClientRect=()=>({left:0,top:0,width:300,height:400,right:300,bottom:400});(window.Element.prototype as any).scrollTo=function({left,top}:any){if(left!==undefined)this.scrollLeft=left;if(top!==undefined)this.scrollTop=top;};
@@ -26,7 +28,7 @@ const own=(id:string,slot:ClothingPiece['slot'],name:string,color:string,hex:str
 const MINE:Record<ClothingWearer,{wardrobe:string[];personal:ClothingPiece[]}>={nam:{wardrobe:['polo-navy','wide-grey','sneaker-white','jean-blue','tee-white'],personal:[own('own-a','top','Áo polo xanh lá','Xanh lá','#4f9a5b','polo-navy')]},nu:{wardrobe:['tee-white','skirt-mini-black','jean-wide-blue','sneaker-white','cardigan-pink'],personal:[own('own-b','top','Áo kiểu hồng','Hồng','#f2b9c7','shirt-blue')]}};
 let view:ClothingView='home',turn=0;
 const fresh=(who:ClothingWearer,full:boolean,more={})=>{const kit=MINE[who],blank=migrateClothing({...emptyClothing(),wardrobe:full?Object.fromEntries([...kit.wardrobe,...kit.personal.map(piece=>piece.id)].map(id=>[id,'ready'])):{},personal:full?kit.personal:[],occasion:'Đi chơi',still:true}) as any;return {...blank,...chooseWearer(blank,who,[...CLOTHING_PIECES,...kit.personal]),...more} as any;};
-const render=()=>root.render(<ClothingWorkspace key={fixture.accountId+turn} view={view} onViewChange={next=>{view=next;render();}} isDark={false} onAppearance={()=>{}} onOpen={()=>{}} onExitGuardChange={()=>{}} onLiveChange={()=>{}}/>);fixture.refresh=render;
+const render=()=>root.render(<ClothingWorkspace key={fixture.accountId+turn} view={view} onViewChange={next=>{view=next;render();}} isDark={false} onAppearance={()=>{}} onOpen={()=>{}} onExitGuardChange={()=>{}} onLiveChange={()=>{}} onBackChange={shell.onBackChange}/>);fixture.refresh=render;
 const plain=(value:string)=>value.replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim(),page=()=>plain(document.body.textContent!),state=()=>fixture.values.clothing as any,settle=()=>React.act(async()=>{for(let i=0;i<14;i++)await new Promise(done=>setTimeout(done,4));});
 const find=(label:string,box:ParentNode=document)=>{const all=[...box.querySelectorAll<HTMLButtonElement>('button')],hit=all.find(b=>b.getAttribute('aria-label')===label||plain(b.textContent||'')===label)||all.find(b=>((b.getAttribute('aria-label')||'')+' '+plain(b.textContent||'')).includes(label));assert.ok(hit,'Thấy nút: '+label);return hit!;};
 const props=(e:Element)=>(e as any)[Object.keys(e).find(key=>key.startsWith('__reactProps$'))!],tap=async(e:Element)=>{await React.act(async()=>{e.dispatchEvent(new window.Event('click',{bubbles:true}));});await settle();},click=(label:string,box?:ParentNode)=>{const b=find(label,box);assert.ok(!props(b).disabled,'Nút dùng được: '+label);return tap(b);};
@@ -47,7 +49,7 @@ for(const who of ['nam','nu'] as const){
 
  // Ba hình nhỏ là ba bộ khác nhau từ tủ; chạm là mặc ngay, lùi lại được.
  const ideas=()=>[...document.querySelectorAll<HTMLButtonElement>('.cl-dress-ideas>button')];assert.ok(ideas().length>=2,String(ideas().length));assert.equal(ideas().filter(b=>b.getAttribute('aria-pressed')==='true').length,1);assert.ok(ideas().every(b=>b.querySelector('span')!.hasAttribute('data-ready')));
- const before=JSON.stringify(state().selection);await tap(ideas().find(b=>b.getAttribute('aria-pressed')!=='true')!);assert.notEqual(JSON.stringify(state().selection),before);assert.equal(ideas().filter(b=>b.getAttribute('aria-pressed')==='true').length,1);await click('Quay lại một bước');assert.equal(JSON.stringify(state().selection),before);
+ const before=JSON.stringify(state().selection);await tap(ideas().find(b=>b.getAttribute('aria-pressed')!=='true')!);assert.notEqual(JSON.stringify(state().selection),before);assert.equal(ideas().filter(b=>b.getAttribute('aria-pressed')==='true').length,1);await click('Hoàn tác một bước');assert.equal(JSON.stringify(state().selection),before);
 
  // Xoay: nút tròn đi hết ba góc; vuốt ngang cũng xoay, vuốt dọc thì để trang cuộn.
  const angle=()=>/nhìn từ (.+)$/.exec(figure().getAttribute('aria-label')!)![1];await tap(document.querySelector('.cl-dress-turn')!);assert.equal(angle(),'chéo');await tap(document.querySelector('.cl-dress-turn')!);assert.equal(angle(),'sau');await tap(document.querySelector('.cl-dress-turn')!);assert.equal(angle(),'trước');
