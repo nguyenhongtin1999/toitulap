@@ -13,7 +13,7 @@ test('Thanh đáy chung (mẫu 3 + 4): viên trắng, mục đang mở là viên
   assert.match(css, /--bd-frame-line: rgb\(32 34 39 \/ \.25\); --bd-frame-shadow: 0 0 0 1px #FFFFFF, 0 4px 0 rgb\(32 34 39 \/ \.125\)/, 'viền ngoài như thẻ Ví, vòng trắng 1px');
   for (const sel of ['.bd-dock', '.bd-fab']) assert.match(css, new RegExp(sel.replace('.', '\\.') + ' \\{[^}]*border: 1px solid var\\(--bd-frame-line\\)[^}]*box-shadow: var\\(--bd-frame-shadow\\)'), sel);
   assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
-  assert.match(dock, /aria-label=\{name\} aria-current=\{!onClick && current === id \? 'page' : undefined\} style=/, 'mỗi mục có tên đầy đủ cho trình đọc màn hình');
+  assert.match(dock, /aria-label=\{dot \? `\$\{name\}, \$\{dot\}` : name\} aria-current=\{!onClick && current === id \? 'page' : undefined\} style=/, 'mỗi mục có tên đầy đủ cho trình đọc màn hình, có chấm đỏ thì nói thêm vì sao');
   assert.match(dock, /const grow = \(text: string, count: number\) => text\.length <= 4 \? 1\.4 : count >= 5 \? 2\.1 : 1\.9;/, 'viên màu giãn vừa đủ cho chữ');
   assert.match(dock, /<button type="button" className="bd-fab" disabled=\{disabled\} aria-label=\{add\.label\}/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /reflect-bento\.css";\n\s*import "(\.\/|\.\.\/app\/)bento-dock\.css";/, file);

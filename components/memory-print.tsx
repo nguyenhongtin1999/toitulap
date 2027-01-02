@@ -1,148 +1,98 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
-import { BookHeart, CalendarHeart, Download, ImageDown, Printer, RefreshCw, Scale, Share2 } from 'lucide-react';
-import { useLifeSpace } from './use-life-space';
-import { downloadText } from '../lib/text-download.mjs';
+// Những thứ mang ra khỏi trang Ký ức: thẻ ký ức thành một tấm ảnh để giữ hoặc gửi, bản in dòng thời gian, nhật ký năm để in.
+// Tất cả làm ngay trên máy, không gửi đi đâu.
+import { useEffect, useState } from 'react';
+import { Download, RefreshCw, Share2 } from 'lucide-react';
+import { Close, Panel, type Desk } from './memory-parts';
 import type { LifeItem, Memory } from '../lib/life-spaces';
-import { memoryProfile } from '../lib/memories';
-import { photoUrl } from '../lib/reflect';
+import { memoryProfile, tagOf } from '../lib/memories';
+import { SCENE_FOCUS, TAG_LOOK, TONE_HEX, sceneOf, sceneSrc, wholeSentences } from '../lib/memory-look';
 import { memoryTimelineHtml, yearJournalHtml } from '../lib/print-books';
-import { comma, decisionTopicStats, onThisDayAll } from '../lib/wellbeing-more';
+import { photoUrl } from '../lib/reflect';
+import { downloadText } from '../lib/text-download.mjs';
 import { memoryCardText } from '../lib/tidy-more';
 
 const HTML = 'text/html;charset=utf-8';
+const save = (name: string, make: () => string, done: string, notify: Desk['notify']) => { try { downloadText(name, make(), HTML); notify(done); } catch { notify('Chưa tạo được tệp trên trình duyệt này.'); } };
+/** Bản in dòng thời gian ký ức. */
+export const printTimeline = ({ items, today, notify }: Pick<Desk, 'items' | 'today' | 'notify'>) => save(`dong-thoi-gian-ky-uc-${today}.html`, () => memoryTimelineHtml(items, memoryProfile(items).birthYear, today), 'Đã tạo bản in. Mở tệp rồi chọn In hoặc Lưu thành PDF.', notify);
+/** Nhật ký cả năm để in: nhật ký tối, tâm trạng, giấc mơ, ký ức, tổng kết tuần và quyết định, xếp theo từng tháng. */
+export const printYear = (year: string, books: { evening: readonly LifeItem[]; mood: readonly LifeItem[]; reflect: readonly LifeItem[]; health: readonly LifeItem[] }, today: string, notify: Desk['notify']) => save(`nhat-ky-nam-${year}.html`, () => yearJournalHtml(year, books, today), `Đã tạo nhật ký năm ${year}. Mở tệp rồi chọn In hoặc Lưu thành PDF.`, notify);
 
-// ------------------------------------------------------------ Ngày này các năm trước (Ký ức)
-export function OnThisDayCard({ items, today, onOpen }: { items: readonly LifeItem[]; today: string; onOpen: (id: string) => void }) {
-  const evening = useLifeSpace('evening');
-  const list = useMemo(() => evening.ready ? onThisDayAll(items, evening.items, today) : [], [items, evening.ready, evening.items, today]);
-  if (!list.length) return null;
-  return <section className="otd-card" aria-label="Ngày này các năm trước">
-    <span className="memory-visit-kicker"><CalendarHeart size={14} aria-hidden="true" />Ngày này các năm trước · {Number(today.slice(8, 10))}/{Number(today.slice(5, 7))}</span>
-    <ul>{list.slice(0, 5).map(e => <li key={e.id} data-round={e.round || undefined}>
-      {e.kind === 'memory' ? <button type="button" onClick={() => onOpen(e.id)}><b>{e.round ? `Tròn ${e.yearsAgo} năm` : `${e.yearsAgo} năm trước`} · {e.year}</b><strong>{e.title}</strong>{e.text && <small>{e.text}</small>}</button>
-        : <div><b>{e.yearsAgo} năm trước · nhật ký tối</b><strong>{e.title}</strong>{e.text && <small>{e.text}</small>}</div>}
-    </li>)}</ul>
-  </section>;
-}
-
-// ------------------------------------------------------------ Bản in dòng thời gian ký ức
-export function MemoryPrintButton({ items, today, notify }: { items: readonly LifeItem[]; today: string; notify: (m: string) => void }) {
-  const count = items.filter(i => i.kind === 'memory').length;
-  if (!count) return null;
-  return <button type="button" className="life-secondary commit-add" onClick={() => { try { downloadText(`dong-thoi-gian-ky-uc-${today}.html`, memoryTimelineHtml(items, memoryProfile(items).birthYear, today), HTML); notify('Đã tạo bản in. Mở tệp rồi chọn In hoặc Lưu thành PDF.'); } catch { notify('Chưa tạo được tệp trên trình duyệt này.'); } }}>
-    <Printer size={17} aria-hidden="true" />Bản in dòng thời gian ({count} ký ức)
-  </button>;
-}
-
-// ------------------------------------------------------------ Thẻ ký ức để giữ hoặc gửi
-// Có ảnh trong tài khoản thì ảnh làm nền; không có ảnh (hoặc chưa đăng nhập) vẫn tạo được thẻ chữ.
-const CARD_W = 1080, CARD_H = 1350;
-const font = (weight: number, size: number) => `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, maxLines: number) {
-  const words = text.split(/\s+/).filter(Boolean), lines: string[] = [];
-  let line = '';
-  for (const w of words) { const next = line ? `${line} ${w}` : w; if (ctx.measureText(next).width > width && line) { lines.push(line); line = w; } else line = next; }
+// ------------------------------------------------------------ Thẻ ký ức
+const W = 1080, H = 1350, PAD = 76;
+const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error('Ảnh không mở được.')); image.src = src; });
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, most: number) {
+  const lines: string[] = []; let line = '';
+  for (const word of text.split(/\s+/).filter(Boolean)) { const next = line ? `${line} ${word}` : word; if (line && ctx.measureText(next).width > width) { lines.push(line); line = word; } else line = next; }
   if (line) lines.push(line);
-  if (lines.length > maxLines) { lines.length = maxLines; let last = lines[maxLines - 1]!; while (ctx.measureText(last + '…').width > width && last.includes(' ')) last = last.replace(/\s+\S*$/, ''); lines[maxLines - 1] = last + '…'; }
+  if (lines.length > most) { let last = lines[most - 1]!; while (ctx.measureText(last + '…').width > width && last.includes(' ')) last = last.replace(/\s+\S*$/, ''); lines.length = most; lines[most - 1] = last.replace(/[\s,.;:]+$/, '') + '…'; }
   return lines;
 }
-const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = () => reject(new Error('Ảnh không mở được.')); i.src = src; });
-// Cò vàng ở góc thẻ; không tải được thì thẻ vẫn tạo, chỉ thiếu Cò.
-const loadCo = () => loadImage('/island-co-vang.webp').catch(() => null);
-async function drawCard(memory: Memory, birthYear: number | null, photo: Blob | null) {
-  const canvas = document.createElement('canvas'); canvas.width = CARD_W; canvas.height = CARD_H;
-  const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Trình duyệt chưa vẽ được thẻ.');
-  const text = memoryCardText(memory, birthYear), co = await loadCo();
-  if (photo) {
-    const url = URL.createObjectURL(photo);
-    try {
-      const img = await loadImage(url);
-      const scale = Math.max(CARD_W / img.naturalWidth, CARD_H / img.naturalHeight), dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
-      ctx.drawImage(img, (CARD_W - dw) / 2, (CARD_H - dh) / 2, dw, dh);
-    } finally { URL.revokeObjectURL(url); }
-    const shade = ctx.createLinearGradient(0, CARD_H * 0.45, 0, CARD_H); shade.addColorStop(0, 'rgba(12,10,20,0)'); shade.addColorStop(1, 'rgba(12,10,20,.86)');
-    ctx.fillStyle = shade; ctx.fillRect(0, 0, CARD_W, CARD_H);
-    ctx.font = font(800, 72);
-    const lines = wrap(ctx, text.title, CARD_W - 160, 3), first = CARD_H - 200 - (lines.length - 1) * 84;
-    ctx.font = font(700, 28); ctx.fillStyle = '#d9c8ff'; ctx.fillText(text.band.toUpperCase(), 80, first - 92, CARD_W - 160);
-    ctx.font = font(800, 72); ctx.fillStyle = '#ffffff'; lines.forEach((l, n) => ctx.fillText(l, 80, first + n * 84));
-    ctx.font = font(500, 34); ctx.fillStyle = 'rgba(255,255,255,.86)'; ctx.fillText(wrap(ctx, text.footer, CARD_W - 300, 1)[0] ?? '', 80, CARD_H - 124);
-    ctx.font = font(600, 24); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText('Tôi Tự Lập', 80, CARD_H - 60);
-  } else {
-    ctx.fillStyle = '#fbf6ee'; ctx.fillRect(0, 0, CARD_W, CARD_H);
-    ctx.fillStyle = '#4b2f86'; ctx.fillRect(0, 0, CARD_W, 210);
-    ctx.font = font(800, 30); ctx.fillStyle = '#e8dcff'; ctx.fillText('DÒNG THỜI GIAN KÝ ỨC', 80, 96);
-    ctx.font = font(500, 34); ctx.fillStyle = '#ffffff'; ctx.fillText(wrap(ctx, text.band, CARD_W - 160, 1)[0] ?? '', 80, 152);
-    ctx.font = font(800, 76); ctx.fillStyle = '#231b33';
-    const lines = wrap(ctx, text.title, CARD_W - 160, 3);
-    let y = 330; for (const l of lines) { ctx.fillText(l, 80, y); y += 88; }
-    if (text.excerpt) { ctx.font = font(400, 38); ctx.fillStyle = '#3d3547'; y += 24; for (const l of wrap(ctx, text.excerpt, CARD_W - 160, 6)) { ctx.fillText(l, 80, y); y += 56; } }
-    if (text.footer) { ctx.font = font(600, 32); ctx.fillStyle = '#6b5a86'; ctx.fillText(wrap(ctx, text.footer, CARD_W - 360, 1)[0] ?? '', 80, CARD_H - 140); }
-    ctx.font = font(600, 26); ctx.fillStyle = '#8a7fa0'; ctx.fillText('Tôi Tự Lập', 80, CARD_H - 70);
-  }
-  if (co) ctx.drawImage(co, CARD_W - 250, CARD_H - 260, 200, 200);
-  const out = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, photo ? 'image/jpeg' : 'image/png', 0.9));
-  if (!out) throw new Error('Chưa tạo được ảnh.');
-  return out;
+/** Ảnh ở trên nhoà dần vào màu của chủ đề, chữ đen ở dưới; chữ dài thì phần ảnh tự thấp lại. */
+async function drawCard(id: string, memory: Memory, birthYear: number | null, photo: Blob | null) {
+  const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Trình duyệt chưa vẽ được thẻ.');
+  canvas.width = W; canvas.height = H;
+  const tag = tagOf(memory), scene = sceneOf(tag, id, memory.title), tone = TONE_HEX[TAG_LOOK[tag].tone], words = memoryCardText(memory, birthYear), story = wholeSentences(words.excerpt, 170);
+  const family = getComputedStyle(document.querySelector('.iphone-shell') ?? document.body).fontFamily;
+  const type = (weight: number, size: number, tight = -.02) => { ctx.font = `${weight} ${size}px ${family}`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(size * tight * 10) / 10}px`; };
+  const sample = `${words.band} ${words.title} ${story} ${words.footer}`;
+  await Promise.all([830, 680, 520].map(weight => document.fonts?.load(`${weight} 48px ${family}`, sample).catch(() => null)));
+  const url = photo ? URL.createObjectURL(photo) : '';
+  const image = await loadImage(url || sceneSrc(scene)).finally(() => { if (url) URL.revokeObjectURL(url); });
+
+  type(830, 90, -.045); const title = wrap(ctx, words.title, W - PAD * 2, 3);
+  type(520, 43); const body = wrap(ctx, story, W - PAD * 2, 5);
+  const text = 40 + 20 + title.length * 97 + (body.length ? 14 + body.length * 61 : 0) + 92 + 56, top = H - text, shown = Math.round(Math.min(H * .76, Math.max(H * .5, top + 130)));
+  ctx.fillStyle = tone; ctx.fillRect(0, 0, W, H);
+  const scale = Math.max(W / image.naturalWidth, shown / image.naturalHeight), width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, shown); ctx.clip(); ctx.drawImage(image, (W - width) / 2, (shown - height) * (photo ? .5 : SCENE_FOCUS[scene] / 100), width, height); ctx.restore();
+  const fade = ctx.createLinearGradient(0, shown - 330, 0, shown); fade.addColorStop(0, `${tone}00`); fade.addColorStop(.86, tone); ctx.fillStyle = fade; ctx.fillRect(0, shown - 330, W, 331);
+
+  ctx.textBaseline = 'alphabetic'; let y = top + 34;
+  const line = (value: string, colour: string) => { ctx.fillStyle = colour; ctx.fillText(value, PAD, y, W - PAD * 2); };
+  // Chủ đề “Khác” không nói thêm gì nên bỏ khỏi dòng ngày tháng.
+  type(680, 39); line(words.band.split(' · ').filter(part => part !== TAG_LOOK.other.name).join(', '), 'rgb(18 18 20 / .78)'); y += 20;
+  type(830, 90, -.045); for (const part of title) { y += 97; line(part, '#121214'); } y += 14;
+  type(520, 43); for (const part of body) { y += 61; line(part, 'rgb(18 18 20 / .86)'); }
+  y = H - 62; type(780, 36); line('Tôi Tự Lập', '#121214');
+  if (words.footer) { const brand = ctx.measureText('Tôi Tự Lập').width; type(600, 34); const [who] = wrap(ctx, words.footer.split(' · ').join(', '), W - PAD * 2 - brand - 60, 1); ctx.textAlign = 'right'; ctx.fillStyle = 'rgb(18 18 20 / .74)'; ctx.fillText(who ?? '', W - PAD, y); ctx.textAlign = 'left'; }
+  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', .92));
+  if (!blob) throw new Error('Chưa tạo được ảnh.');
+  return blob;
 }
-export function MemoryCard({ memory, accountId, birthYear }: { memory: Memory; accountId: string | null; birthYear: number | null }) {
-  const [index, setIndex] = useState(0), [busy, setBusy] = useState(false), [error, setError] = useState(''), [card, setCard] = useState<{ url: string; ext: string } | null>(null);
+const slug = (title: string) => title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ky-uc';
+
+export function CardPanel({ id, start, desk }: { id: string; start: number; desk: Desk }) {
+  const memory = desk.items.find(i => i.id === id && i.kind === 'memory')?.data as unknown as Memory | undefined, { canPhoto, accountId, birthYear } = desk, photos = memory && canPhoto ? memory.photos : [];
+  const [at, setAt] = useState(start), [card, setCard] = useState<{ url: string; file: File } | null>(null), [note, setNote] = useState(''), shown = photos.length ? photos[at % photos.length] : undefined;
+  useEffect(() => {
+    if (!memory) return;
+    let alive = true;
+    void (async () => {
+      try {
+        let photo: Blob | null = null, said = '';
+        if (shown) {
+          // Lỗi tải ảnh thì vẫn vẽ thẻ với cảnh 3D của chủ đề.
+          const reply = await fetch(photoUrl(shown), { credentials: 'same-origin', headers: { 'X-TTL-Request': '1', 'X-TTL-Account': accountId } }).catch(() => null);
+          if (reply?.ok) photo = await reply.blob(); else said = 'Chưa tải được ảnh của bạn nên thẻ dùng hình theo chủ đề.';
+        }
+        const blob = await drawCard(id, memory, birthYear, photo);
+        if (alive) { setCard({ url: URL.createObjectURL(blob), file: new File([blob], `the-ky-uc-${slug(memory.title)}.jpg`, { type: 'image/jpeg' }) }); setNote(said); }
+      } catch (e) { if (alive) setNote(e instanceof Error ? e.message : 'Chưa tạo được thẻ.'); }
+    })();
+    return () => { alive = false; };
+  }, [id, memory, shown, accountId, birthYear]);
   useEffect(() => () => { if (card) URL.revokeObjectURL(card.url); }, [card]);
-  const photos = accountId ? memory.photos : [];
-  const make = async (at: number) => {
-    setBusy(true); setError('');
-    try {
-      let photo: Blob | null = null;
-      if (photos.length) {
-        // Lỗi tải ảnh thì vẫn tạo thẻ chữ, chỉ thiếu ảnh.
-        const r = await fetch(photoUrl(photos[at % photos.length]!), { credentials: 'same-origin', headers: { 'X-TTL-Request': '1', 'X-TTL-Account': accountId! } }).catch(() => null);
-        if (r?.ok) photo = await r.blob(); else setError('Chưa tải được ảnh nên thẻ chỉ có chữ.');
-      }
-      const blob = await drawCard(memory, birthYear, photo);
-      setCard({ url: URL.createObjectURL(blob), ext: photo ? 'jpg' : 'png' }); setIndex(at);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Chưa tạo được thẻ.'); }
-    finally { setBusy(false); }
-  };
-  const share = async () => {
-    if (!card) return;
-    try {
-      const blob = await (await fetch(card.url)).blob(), file = new File([blob], `the-ky-uc.${card.ext}`, { type: blob.type });
-      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: memory.title });
-    } catch { /* người dùng huỷ chia sẻ */ }
-  };
-  const slug = memory.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ky-uc';
-  const canShare = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function';
-  return <div className="memory-photo-card">
-    {/* eslint-disable-next-line @next/next/no-img-element -- ảnh vừa vẽ trên máy (blob), không qua bộ tối ưu ảnh */}
-    {card ? <><img src={card.url} alt={`Thẻ ký ức ${memory.title}`} />
-      <div className="life-actions"><a className="life-primary" href={card.url} download={`the-ky-uc-${slug}.${card.ext}`}><Download size={16} aria-hidden="true" />Tải thẻ</a>{canShare && <button type="button" className="life-secondary" onClick={() => void share()}><Share2 size={16} aria-hidden="true" />Chia sẻ</button>}{photos.length > 1 && <button type="button" className="life-secondary" disabled={busy} onClick={() => void make(index + 1)}><RefreshCw size={16} aria-hidden="true" />Ảnh khác</button>}</div></>
-      : <button type="button" className="life-secondary" disabled={busy} onClick={() => void make(0)}><ImageDown size={16} aria-hidden="true" />{busy ? 'Đang tạo thẻ…' : 'Tạo thẻ ký ức để giữ hoặc gửi'}</button>}
-    {error && <p className="habits-error" role="alert">{error}</p>}
-    <p className="life-caption">{photos.length ? 'Thẻ được vẽ ngay trên máy từ ảnh trong tài khoản của bạn; app không gửi đi đâu.' : 'Thẻ được vẽ ngay trên máy từ chữ của ký ức này; app không gửi đi đâu.'}</p>
-  </div>;
-}
-
-// ------------------------------------------------------------ Thống kê quyết định theo chủ đề
-export function DecisionTopicStats({ items }: { items: readonly LifeItem[] }) {
-  const s = useMemo(() => decisionTopicStats(items), [items]);
-  if (s.total < 2) return null;
-  const top = Math.max(...s.topics.map(t => t.count));
-  return <div className="records-card decision-topics">
-    <h3><Scale size={18} aria-hidden="true" />Quyết định theo chủ đề</h3>
-    <ul className="topic-bars">{s.topics.map(t => <li key={t.key}><span>{t.label}</span><i aria-hidden="true"><b style={{ width: Math.round(t.count / top * 100) + '%' }} /></i><em>{t.count} · {t.reviewed ? `nhìn lại ${t.reviewed}` : 'chưa nhìn lại'}{t.average !== null ? ` · ${comma(t.average)}★` : ''}</em></li>)}</ul>
-    <p className="life-caption">{s.best && s.weakest && s.best.key !== s.weakest.key ? `Bạn tự chấm cao nhất các quyết định về ${s.best.label.toLowerCase()} (${comma(s.best.average!)}/5), thấp nhất về ${s.weakest.label.toLowerCase()} (${comma(s.weakest.average!)}/5). Lần tới với chủ đề ${s.weakest.label.toLowerCase()}, thử đọc lại bài học cũ trước khi chọn.` : `${s.total} quyết định ở ${s.topicCount} chủ đề. Nhìn lại và tự chấm từ 2 quyết định mỗi chủ đề để thấy mình quyết khéo ở mảng nào.`}</p>
-  </div>;
-}
-
-// ------------------------------------------------------------ Nhật ký năm để in (Nhìn lại năm)
-export function YearJournalButton({ year, reflect, today, notify }: { year: string; reflect: readonly LifeItem[]; today: string; notify: (m: string) => void }) {
-  const evening = useLifeSpace('evening'), mood = useLifeSpace('mood'), health = useLifeSpace('health');
-  if (!evening.ready || !mood.ready || !health.ready) return null;
-  const written = evening.items.filter(i => i.kind === 'entry' && i.day?.startsWith(year + '-')).length + mood.items.filter(i => i.kind === 'entry' && i.day?.startsWith(year + '-')).length + health.items.filter(i => i.kind === 'dream' && i.day?.startsWith(year + '-')).length;
-  return <div className="records-card year-journal">
-    <h3><BookHeart size={18} aria-hidden="true" />Nhật ký năm {year} để in</h3>
-    <p className="life-caption">Gom nhật ký tối, tâm trạng, giấc mơ, ký ức, tổng kết tuần và quyết định của năm {year} thành một tệp theo từng tháng. Mở tệp rồi chọn In hoặc Lưu thành PDF để cất giữ.</p>
-    <button type="button" className="life-secondary" disabled={!written && !reflect.some(i => i.kind === 'memory')} onClick={() => { try { downloadText(`nhat-ky-nam-${year}.html`, yearJournalHtml(year, { evening: evening.items, mood: mood.items, reflect, health: health.items }, today), HTML); notify(`Đã tạo nhật ký năm ${year}.`); } catch { notify('Chưa tạo được tệp trên trình duyệt này.'); } }}><Printer size={16} aria-hidden="true" />Tải bản in</button>
-  </div>;
+  if (!memory) return null;
+  const canShare = !!card && !!navigator.canShare?.({ files: [card.file] });
+  const share = () => { if (card) void navigator.share({ files: [card.file], title: memory.title }).catch(() => { /* Người dùng đóng bảng chia sẻ. */ }); };
+  return <Panel title="Thẻ ký ức" onClose={desk.back} footer={card ? <>{canShare ? <><a className="tq-soft" href={card.url} download={card.file.name}><Download size={18} strokeWidth={2.4} aria-hidden="true" />Tải về</a><button type="button" className="tq-main" onClick={share}><Share2 size={18} strokeWidth={2.4} aria-hidden="true" />Gửi thẻ</button></> : <><Close onClick={desk.back} /><a className="tq-main" href={card.url} download={card.file.name}><Download size={18} strokeWidth={2.4} aria-hidden="true" />Tải thẻ</a></>}</> : <Close onClick={desk.back} />}>
+    {/* eslint-disable-next-line @next/next/no-img-element -- ảnh vừa vẽ trên máy, không qua bộ tối ưu ảnh */}
+    <figure className="hk-card" data-tone={TAG_LOOK[tagOf(memory)].tone}>{card ? <img src={card.url} alt={`Thẻ ký ức ${memory.title}`} /> : <figcaption role="status">{note || 'Đang vẽ thẻ'}</figcaption>}</figure>
+    {photos.length > 1 && <button type="button" className="tq-soft tq-full" onClick={() => setAt(at + 1)}><RefreshCw size={18} strokeWidth={2.4} aria-hidden="true" />Dùng ảnh khác</button>}
+    {card && note && <p className="tq-note" role="status">{note}</p>}
+    <p className="tq-note">Thẻ được vẽ ngay trên máy của bạn, app không gửi đi đâu.</p>
+  </Panel>;
 }

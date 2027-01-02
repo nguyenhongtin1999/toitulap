@@ -1,34 +1,11 @@
-// Ký ức & bài học theo Color Bento và Calm (ScreenBench, MIT © 2026 ScreenBench): việc nổi bật cho khối đầu trang theo nhóm,
-// đoạn trích câu chuyện, quãng đường của thư gửi tương lai và nhịp tổng kết tuần.
+// Phần Thư và Bài học của trang Ký ức: việc nên mở trước, quãng đường của thư gửi tương lai và nhịp tổng kết tuần.
+// Hệ màu và cách xếp thẻ của trang theo Color Bento (ScreenBench, MIT © 2026 ScreenBench).
 
-export type ReflectGroup = 'keep' | 'learn' | 'review';
-export type ReflectFocus<M, L, D> =
-  | { kind: 'letter'; item: L; more: number }
-  | { kind: 'memory'; item: M; more: number }
-  | { kind: 'decision'; item: D; more: number }
-  | { kind: 'week'; monday: string }
-  | null;
-
-/** Điều nên mở trước trong nhóm đang xem. Ký ức: thư đến ngày mở, rồi ngày này năm xưa. Bài học: quyết định đến hẹn, rồi tổng kết tuần.
- *  Nhìn lại không có khối này vì phần Đầu tháng và Nhìn lại năm đã có đầu riêng. */
-export function reflectFocus<M, L, D>(t: { memories: readonly M[]; letters: readonly L[]; decisions: readonly D[]; week: string | null }, group: ReflectGroup = 'keep'): ReflectFocus<M, L, D> {
-  if (group === 'keep') {
-    if (t.letters.length) return { kind: 'letter', item: t.letters[0]!, more: t.letters.length - 1 };
-    if (t.memories.length) return { kind: 'memory', item: t.memories[0]!, more: t.memories.length - 1 };
-  }
-  if (group === 'learn') {
-    if (t.decisions.length) return { kind: 'decision', item: t.decisions[0]!, more: t.decisions.length - 1 };
-    if (t.week) return { kind: 'week', monday: t.week };
-  }
-  return null;
-}
-
-/** Đoạn trích ngắn của câu chuyện: gộp khoảng trắng, cắt ở ranh giới từ và thêm dấu ba chấm. */
-export function storyExcerpt(story: string, max = 90): string {
-  const flat = story.replace(/\s+/g, ' ').trim();
-  if (flat.length <= max) return flat;
-  const cut = flat.slice(0, max), space = cut.lastIndexOf(' ');
-  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–-]+$/, '') + '…';
+/** Điều nên mở trước ở phần Bài học: quyết định tới hẹn nhìn lại, rồi tới tuần chưa tổng kết.
+ *  Mở từ lời nhắc tổng kết tuần (`weekFirst`) thì tuần đứng trước. */
+export function lessonFocus<D>(due: readonly D[], week: string | null, weekFirst = false): { kind: 'decision'; item: D; more: number } | { kind: 'week'; monday: string } | null {
+  if (week && (weekFirst || !due.length)) return { kind: 'week', monday: week };
+  return due.length ? { kind: 'decision', item: due[0]!, more: due.length - 1 } : null;
 }
 
 const dayNo = (day: string) => Math.round(Date.parse(day + 'T00:00:00Z') / 86_400_000);

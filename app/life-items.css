@@ -326,16 +326,6 @@
 .memory-grid button>span:last-child{display:grid;gap:2px;padding:9px 11px 11px}
 .memory-grid strong{font-size:.9rem;font-weight:740;line-height:1.3}
 .memory-grid small{font-size:.74rem;color:var(--life-muted)}
-.memory-photos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
-.memory-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
-.memory-photos img:only-child{grid-column:1/-1;aspect-ratio:4/3}
-.memory-story{white-space:pre-wrap;line-height:1.6;font-size:.96rem}
-.memory-edit-photos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.memory-edit-photos>span{position:relative}
-.memory-edit-photos img{width:72px;height:72px;object-fit:cover;border-radius:12px}
-.memory-edit-photos>span button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#172036;color:#fff;display:grid;place-items:center;padding:0}
-.memory-add-photo{display:grid!important;place-items:center;gap:2px;width:72px;height:72px;border-radius:12px;border:1.5px dashed var(--life-border);color:var(--life-accent);font-size:.7rem;font-weight:700;cursor:pointer;text-align:center}
-.memory-add-photo input{position:absolute;width:1px;height:1px;opacity:0}
 .letter-ready{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px;border-radius:18px;border:1px solid var(--life-border);background:linear-gradient(135deg,#fff3d6,#ffe6ef);color:#3a2a12;text-align:left}
 .iphone-shell[data-theme="dark"] .letter-ready{background:linear-gradient(135deg,#3d3420,#45263a);color:#fff2dc}
 .letter-ready>span{flex:1;display:grid;gap:2px}
@@ -567,9 +557,9 @@
 .gm-tools button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:9px;background:var(--life-soft);color:var(--life-muted)}
 .gm-tools button:disabled{opacity:.35}
 .gm-done-date{color:var(--life-muted);font-weight:500}
-.gm-project .kb-checks,.year-clean{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:2px}
+.gm-project .kb-checks{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:2px}
 .gm-project .kb-checks li{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.gm-project .kb-checks .commit-check,.year-clean .commit-check{margin:4px 0;flex:1}
+.gm-project .kb-checks .commit-check{margin:4px 0;flex:1}
 .gm-project .kb-addcheck{display:flex;gap:8px;margin:6px 0 2px}
 .gm-project .kb-addcheck input{flex:1;min-width:0}
 .gm-pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}
@@ -610,41 +600,6 @@
 .workout-weekdays button{min-width:46px;justify-content:center}
 .life-confirm{margin:8px 0;padding:12px;border-radius:14px;border:1px dashed var(--life-border)}
 .life-confirm p{margin:0 0 8px;font-size:.86rem}
-.ritual-step{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--life-border)}
-.ritual-step>div{flex:1;min-width:0;display:grid;gap:6px}
-.ritual-step h4{margin:3px 0 0;font-size:1rem}
-.ritual-num{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--life-soft);color:var(--life-muted);font-weight:800;font-size:.85rem}
-.ritual-step[data-done] .ritual-num{background:#3d9d6c;color:#fff}
-.ritual-figures{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.ritual-figures li{display:grid;gap:2px;padding:8px;border-radius:12px;background:var(--life-soft)}
-.ritual-figures small{font-size:.7rem;color:var(--life-muted)}
-.ritual-figures b{font-size:.92rem}
-.ritual-rows li{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ritual-focus{border:1px dashed var(--life-border);border-radius:14px;background:var(--life-surface);padding:12px;text-align:left;color:var(--life-text);font-size:.92rem;line-height:1.45}
-.ritual-input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-text);font:inherit}
-.year-hero{display:grid;gap:4px;padding:18px;border-radius:20px;margin:0 0 12px;background:linear-gradient(140deg,#efe9ff,#e6f6ef);color:#25213f}
-.iphone-shell[data-theme="dark"] .year-hero{background:linear-gradient(140deg,#2a2346,#1d3a2e);color:#f0ecff}
-.year-hero h3{margin:2px 0;font-size:1.15rem;line-height:1.3}
-.year-hero p{margin:0;font-size:.88rem;opacity:.85}
-.year-stats{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.year-stats li{display:grid;gap:2px;padding:11px 12px;border-radius:14px;background:var(--life-surface);border:1px solid var(--life-border)}
-.year-stats small{font-size:.74rem;color:var(--life-muted)}
-.year-stats b{font-size:1.05rem}
-.year-months{list-style:none;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:110px;margin:8px 0 4px;padding:0}
-.year-months li{display:grid;grid-template-rows:1fr auto;justify-items:center;height:100%;gap:3px}
-.year-months span{display:flex;align-items:flex-end;gap:2px;height:100%}
-.year-months i{width:6px;min-height:2px;border-radius:3px 3px 1px 1px}
-.year-months i[data-kind="income"],.year-key[data-kind="income"]{background:#3d9d6c}
-.year-months i[data-kind="spent"],.year-key[data-kind="spent"]{background:#e38a6c}
-.year-months small{font-size:.66rem;color:var(--life-muted)}
-.year-key{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px;vertical-align:-1px}
-.year-story pre{white-space:pre-wrap;font:inherit;font-size:.9rem;line-height:1.6;margin:6px 0 10px}
-.year-story h3{display:flex;align-items:center;gap:6px}
-.ritual-step h4,.year-hero h3{font-weight:820}
-.ritual-rows li>span{display:grid;gap:2px;min-width:0}
-.ritual-rows small{color:var(--life-muted)}
-.ritual-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ritual-actions .life-text-button{display:inline-flex;align-items:center;gap:2px}
 .gm-task{display:grid;gap:1px}
 .gm-task .gm-done-date{font-size:.74rem;font-weight:600}
 
@@ -678,8 +633,6 @@
 .coach-rule{align-items:flex-start;margin:8px 0}
 .coach-rule span{display:grid;gap:2px}.coach-rule small{color:var(--life-muted);font-weight:500}
 .coach-log li>span{display:grid;gap:2px}.coach-log small{color:var(--life-muted)}
-.print-card h3{display:flex;align-items:center;gap:6px;margin:0 0 4px}
-.print-card .life-chips{margin:8px 0 0}
 .content-pack .pack-group{border:1px solid var(--life-border,rgba(20,35,65,.12));border-radius:12px;padding:8px 12px;margin:10px 0}
 .content-pack .pack-group legend{font-weight:700;font-size:.85rem;padding:0 4px}
 .content-pack .pack-group small{color:var(--life-muted,#657087)}
@@ -880,55 +833,6 @@
 .iphone-shell[data-theme="dark"] .pill-row>span[role="rowheader"] em{color:#ff9d84}
 .iphone-shell[data-theme="dark"] .meal-pick button[aria-pressed="true"]{background:rgba(120,150,255,.16)}
 /* Giai đoạn 9.3: ký ức bổ sung */
-.memory-modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px}
-.memory-modes::-webkit-scrollbar{display:none}
-.memory-modes button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--life-border);background:var(--life-surface);color:var(--life-text);font:inherit;font-size:.86rem;font-weight:700}
-.memory-modes button[aria-pressed="true"]{background:#7b4fd6;border-color:#7b4fd6;color:#fff}
-.memory-modes small{min-width:18px;padding:0 6px;border-radius:999px;background:#ffd51e;color:#2a2205;font-size:.7rem;font-weight:800}
-.memory-tags{margin:0 0 12px}
-.memory-visit,.memory-prompt{display:grid;gap:4px;width:100%;margin:0 0 14px;padding:14px 16px;border-radius:20px;border:1px solid rgba(123,79,214,.25);background:linear-gradient(140deg,rgba(123,79,214,.10),rgba(255,213,30,.10));color:var(--life-text);text-align:left;font:inherit}
-.memory-prompt{margin:14px 0 0}
-.memory-visit-kicker{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#7b4fd6}
-.memory-visit strong{font-size:1.02rem}
-.memory-visit small{color:var(--life-muted);font-size:.8rem}
-.memory-visit-story{font-size:.86rem;line-height:1.5;color:var(--life-text)}
-.memory-visit-open{display:inline-flex;align-items:center;gap:3px;margin-top:2px;font-size:.84rem;font-weight:750;color:#7b4fd6}
-.memory-prompt p{margin:2px 0 4px;font-size:.95rem;line-height:1.5;font-weight:650}
-.memory-prompt .life-actions{justify-content:space-between;align-items:center}
-.memory-prompt .life-text-button{display:inline-flex;align-items:center;gap:5px}
-.memory-birth{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--life-soft);font-size:.86rem;line-height:1.45}
-.memory-birth .life-text-button{flex:none;padding:0}
-.memory-stage{margin:0 0 14px}
-.memory-stage header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
-.memory-stage h3{margin:0;font-size:1rem;font-weight:800}
-.memory-stage header small{color:var(--life-muted);font-size:.76rem;text-align:right}
-.memory-stage ol{list-style:none;margin:0;padding:0 0 0 10px;border-left:2px solid rgba(123,79,214,.3);display:grid;gap:4px}
-.memory-stage li button{width:100%;display:grid;grid-template-columns:12px 1fr 16px;align-items:center;gap:8px;padding:8px 6px;border:0;border-radius:12px;background:transparent;color:var(--life-text);text-align:left;font:inherit}
-.memory-stage li button:hover{background:var(--life-soft)}
-.memory-dot{width:10px;height:10px;margin-left:-16px;border-radius:50%;background:#7b4fd6;box-shadow:0 0 0 3px var(--life-surface)}
-.memory-stage li strong{display:block;font-size:.9rem}
-.memory-stage li small{display:block;color:var(--life-muted);font-size:.76rem}
-.memory-stage li svg{color:var(--life-muted)}
-.memory-index .life-chips{margin:6px 0}
-.memory-index-detail{margin-top:8px;padding-top:8px;border-top:1px dashed var(--life-border)}
-.interview-card .ledger-bar{margin:8px 0 10px}
-.interview-q{margin:0 0 6px;font-size:1.02rem;line-height:1.5;font-weight:700}
-.interview-more{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:8px 0 2px}
-.interview-more .life-text-button{padding:2px 0;font-size:.82rem}
-.memory-drafts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
-.memory-drafts li{display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:var(--life-soft)}
-.memory-drafts li>span{display:grid;gap:2px}
-.memory-drafts small{color:var(--life-muted);font-size:.74rem}
-.memory-drafts em{font-style:normal;font-size:.84rem;line-height:1.45}
-.memory-drafts .life-actions{justify-content:flex-end;align-items:center;margin:0}
-.memory-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.memory-meta span{padding:3px 10px;border-radius:999px;background:rgba(123,79,214,.12);color:#5b34b0;font-size:.76rem;font-weight:750}
-.memory-quick{margin:-2px 0 8px}
-.memory-quick small{display:block;color:var(--life-muted);font-size:.76rem;margin-bottom:4px}
-.memory-quick .life-chips{margin:0}
-.iphone-shell[data-theme="dark"] .memory-meta span{background:rgba(180,150,255,.16);color:#cdb8ff}
-.iphone-shell[data-theme="dark"] .memory-visit-kicker,.iphone-shell[data-theme="dark"] .memory-visit-open{color:#c4a5ef}
-.iphone-shell[data-theme="dark"] .memory-modes button[aria-pressed="true"]{background:#8d63e3;border-color:#8d63e3}
 /* Giai đoạn 9.3: Góc Bình Yên */
 .peace-corner{display:grid;gap:14px}
 .peace-corner .mood-card h3{margin:0 0 8px}
@@ -1249,29 +1153,15 @@
 .emergency-card dt{font-size:.8rem;color:#7a4a45}.emergency-card dd{margin:0;font-weight:700}
 .emergency-card dd a{color:#b3261e;white-space:nowrap}
 .emergency-card .life-actions{flex-wrap:wrap}
-.emergency-card .life-actions a.life-primary,.memory-photo-card a.life-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.emergency-card .life-actions a.life-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .emergency-blood{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0 0 10px}.emergency-blood legend{font-size:.85rem;font-weight:700;margin-bottom:6px}
 .emergency-big{display:grid;gap:16px;margin:0}.emergency-big dt{font-size:.9rem;color:var(--life-muted)}.emergency-big dd{margin:0;font-size:1.45rem;font-weight:800;line-height:1.3}
 /* Ký ức: ngày này các năm trước, thẻ ảnh; quyết định theo chủ đề */
-.otd-card{display:grid;gap:8px;margin:0 0 14px;padding:14px 16px;border-radius:20px;border:1px solid rgba(123,79,214,.25);background:var(--life-surface)}
-.otd-card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.otd-card li>button,.otd-card li>div{display:grid;gap:2px;width:100%;padding:9px 11px;border-radius:12px;border:0;background:var(--life-soft);color:inherit;font:inherit;text-align:left}
-.otd-card b{font-size:.72rem;color:#7b4fd6}.otd-card li[data-round] b{color:#b07400}
-.otd-card strong{font-size:.95rem}.otd-card small{font-size:.8rem;color:var(--life-muted)}
-.memory-photo-card{display:grid;gap:8px;margin-top:12px}
-.memory-photo-card img{width:100%;border-radius:16px;aspect-ratio:4/5;object-fit:cover}
-.topic-bars{list-style:none;margin:8px 0;padding:0;display:grid;gap:7px}
-.topic-bars li{display:grid;grid-template-columns:104px 1fr;gap:2px 8px;align-items:center}
-.topic-bars span{font-size:.84rem;font-weight:650}
-.topic-bars i{height:10px;border-radius:6px;background:var(--life-soft);overflow:hidden}.topic-bars i b{display:block;height:100%;background:#7b4fd6;border-radius:6px}
-.topic-bars em{grid-column:2;font-style:normal;font-size:.72rem;color:var(--life-muted)}
 .iphone-shell[data-theme="dark"] .pair-card[data-strength="clear"] header span{color:#9fe3bf;background:rgba(60,160,110,.22)}
 .iphone-shell[data-theme="dark"] .pair-card[data-strength="weak"] header span{color:#f4cf7c;background:rgba(220,160,40,.2)}
 .iphone-shell[data-theme="dark"] .emergency-card{background:#2a1513;border-color:#e0675b;color:#f6e6e3}
 .iphone-shell[data-theme="dark"] .emergency-card header,.iphone-shell[data-theme="dark"] .emergency-card dd a{color:#ff9d93}
 .iphone-shell[data-theme="dark"] .emergency-card dt{color:#d6aaa4}
-.iphone-shell[data-theme="dark"] .otd-card b{color:#c4a5ef}.iphone-shell[data-theme="dark"] .otd-card li[data-round] b{color:#f0c060}
-.iphone-shell[data-theme="dark"] .topic-bars i b{background:#9b7be6}
 .iphone-shell[data-theme="dark"] .nap-week i b{background:#c58a14}
 
 /* GĐ10.7 · Thở 60 giây ở Hôm nay */
@@ -1323,11 +1213,6 @@ html[data-reduce-motion="true"] .calm-co{animation:none}
 .trip-pack{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 10px;border-radius:12px;background:var(--life-soft);font-size:.84rem}
 .trip-pack span{flex:1}.trip-pack button{flex:none;width:auto}
 /* Nhìn lại năm: Bình yên & ký ức */
-.year-calm h3{margin:0 0 8px}
-.year-calm-featured{display:grid;gap:1px;margin:6px 0 0;padding:9px 11px;border-radius:12px;background:var(--life-soft)}
-.year-calm-featured span{font-size:.7rem;font-weight:780;letter-spacing:.05em;text-transform:uppercase;color:#7b4fd6}
-.year-calm-featured small{color:var(--life-muted)}
-.iphone-shell[data-theme="dark"] .year-calm-featured span{color:#c4a5ef}
 .iphone-shell[data-theme="dark"] .quick-breath-start>svg{color:#8cc0e8}
 /* Tình huống khẩn: chuẩn bị sẵn khi mất đồ */
 .lost-prep{display:grid;gap:8px;padding:14px;border:1px solid var(--ia-hairline,var(--life-border));border-radius:17px;background:var(--ia-soft,var(--life-soft))}

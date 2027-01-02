@@ -1,20 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { letterJourney, reflectFocus, storyExcerpt, weekRhythm } from '../lib/reflect-bento.ts';
+import { lessonFocus, letterJourney, weekRhythm } from '../lib/reflect-bento.ts';
 
 const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
-test('Khối đầu trang theo nhóm: Ký ức (thư đến ngày mở, rồi ngày này năm xưa), Bài học (quyết định đến hẹn, rồi tổng kết tuần), Nhìn lại không có', () => {
-  const none = { memories: [], letters: [], decisions: [], week: null };
-  const all = { memories: ['m1'], letters: ['l1', 'l2', 'l3'], decisions: ['d1', 'd2'], week: '2026-12-07' };
-  assert.equal(reflectFocus(none, 'keep'), null); assert.equal(reflectFocus(none, 'learn'), null);
-  assert.deepEqual(reflectFocus(all, 'keep'), { kind: 'letter', item: 'l1', more: 2 });
-  assert.deepEqual(reflectFocus({ ...all, letters: [] }, 'keep'), { kind: 'memory', item: 'm1', more: 0 });
-  assert.equal(reflectFocus({ ...none, decisions: ['d1'], week: '2026-12-07' }, 'keep'), null, 'Ký ức không kéo việc của Bài học lên');
-  assert.deepEqual(reflectFocus(all, 'learn'), { kind: 'decision', item: 'd1', more: 1 });
-  assert.deepEqual(reflectFocus({ ...all, decisions: [] }, 'learn'), { kind: 'week', monday: '2026-12-07' });
-  assert.equal(reflectFocus(all, 'review'), null);
+test('Đầu phần Bài học: quyết định tới hẹn trước, rồi tới tuần chưa tổng kết; mở từ lời nhắc tuần thì tuần đứng trước', () => {
+  assert.equal(lessonFocus([], null), null);
+  assert.deepEqual(lessonFocus(['d1', 'd2'], '2026-12-07'), { kind: 'decision', item: 'd1', more: 1 });
+  assert.deepEqual(lessonFocus([], '2026-12-07'), { kind: 'week', monday: '2026-12-07' });
+  assert.deepEqual(lessonFocus(['d1'], '2026-12-07', true), { kind: 'week', monday: '2026-12-07' });
+  assert.deepEqual(lessonFocus(['d1'], null, true), { kind: 'decision', item: 'd1', more: 0 }, 'tuần đã tổng kết rồi thì vẫn hiện quyết định tới hẹn');
 });
 
 test('Quãng đường của thư: từ ngày viết tới ngày mở, giới hạn 0–100', () => {
@@ -35,31 +31,26 @@ test('Nhịp tổng kết tuần: 8 tuần, tuần cuối là tuần này, chu�
   assert.equal(weekRhythm(['2026-11-23'], today).streak, 0, 'bỏ một tuần là đứt chuỗi');
 });
 
-test('Đoạn trích câu chuyện gộp khoảng trắng và cắt ở ranh giới từ', () => {
-  assert.equal(storyExcerpt('  Ngắn   gọn \n thôi '), 'Ngắn gọn thôi');
-  const long = 'Lần đầu tự nấu Tết xa nhà, mình gọi video cho mẹ để hỏi cách gói bánh chưng, cuối cùng bánh méo nhưng ngon.';
-  const cut = storyExcerpt(long, 60);
-  assert.ok(cut.endsWith('…') && cut.length <= 61, cut);
-  assert.ok(long.startsWith(cut.slice(0, -1)), 'cắt từ đầu câu chuyện');
-  assert.ok(!/[ ,]…$/.test(cut), 'không để dấu phẩy hay khoảng trắng trước dấu ba chấm');
-});
-
-test('Ký ức & bài học theo Color Bento và Calm: đầu trang, khối Hôm nay có ảnh, ô phần có ảnh, thẻ ký ức, thanh đáy', () => {
-  const css = src('app/reflect-bento.css'), page = src('components/reflect-workspace.tsx');
-  for (const f of [css, page, src('lib/reflect-bento.ts')]) assert.match(f, /ScreenBench/);
-  assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/); assert.doesNotMatch(css, /border: 1px solid/, 'Color Bento và Calm không viền');
+test('Trang Ký ức: bốn phần ở thanh đáy, lối tắt cũ mở đúng phần, bảng chồng lên nhau và ảnh riêng chỉ hiện khi lưu trong tài khoản', () => {
+  const css = src('app/reflect-bento.css'), page = src('components/reflect-workspace.tsx'), parts = src('components/memory-parts.tsx'), wall = src('components/memory-wall.tsx'), panels = src('components/memory-panels.tsx'), lessons = src('components/memory-lessons.tsx'), mail = src('components/memory-letters.tsx'), review = src('components/review-panels.tsx'), print = src('components/memory-print.tsx');
+  for (const f of [css, page, parts, src('lib/reflect-bento.ts')]) assert.match(f, /ScreenBench/);
+  assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/); assert.doesNotMatch(css, /border: 1px solid/, 'khối màu không viền');
   assert.match(src('THIRD_PARTY_NOTICES.md'), /app\/reflect-bento\.css/);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /growth-bento\.css";\n\s*import "(\.\/|\.\.\/app\/)reflect-bento\.css";/, file);
-  for (const part of ['className="rx-head bento"', 'className="rx-hero bento"', 'className="rx-hero-art"', 'className="rx-note"', 'className="rx-tiles bento" role="tablist" aria-label="Phần"', 'aria-selected={tab === id}', 'className="rx-memories"', 'className="rx-list"', '<BentoDock label="Nhóm" accent="peach"', '<MonthRitualPanel', '<YearPanel', '<MemoryModes', '<MemoryInterviewPanel', '<DecisionTopicStats']) assert.ok(page.includes(part), part);
-  for (const name of ['memory', 'letter', 'decision', 'week', 'month', 'year']) { assert.ok(page.includes(`'/reflect-art/${name}-v1.webp'`), name); assert.ok(existsSync(new URL(`../public/reflect-art/${name}-v1.webp`, import.meta.url)), name); }
-  for (const tag of ['childhood', 'family', 'school', 'friends', 'love', 'homeland', 'milestone', 'other']) { assert.ok(page.includes(`'/reflect-art/tag-${tag}-v1.webp'`), tag); assert.ok(existsSync(new URL(`../public/reflect-art/tag-${tag}-v1.webp`, import.meta.url)), tag); }
-  for (const part of ['className="rx-envelopes"', 'className="rx-journey" role="img"', 'className="rx-rhythm"', 'aria-label="Tổng kết 8 tuần gần nhất"', "group === 'review' ? null", '<div className="rx-section bento"><MonthRitualPanel', '<div className="rx-section bento"><YearPanel']) assert.ok(page.includes(part), part);
-  assert.match(page, /alt="" aria-hidden="true"/, 'ảnh minh hoạ không đọc thành tiếng');
-  assert.doesNotMatch(page, /className="reflect-hero"|commit-tabs records-tabs/, 'khối đầu trang và hàng tab cũ đã thay');
-  // Tiêu đề chữ có chân kiểu Calm cho tên nhóm, ký ức và năm.
-  assert.match(css, /--rx-serif: ui-serif/); for (const sel of ['.rx-head h2', '.rx-note-title', '.rx-memory-body strong', '.rx-year']) assert.match(css, new RegExp(sel.replace(/[.]/g, '\\.') + ' \\{[^}]*font-family: var\\(--rx-serif\\)'), sel);
-  // Ảnh ký ức vẫn chỉ hiện ở chế độ tài khoản.
-  assert.match(page, /m\.data\.photos\[0\] && canPhoto \? <img className="rx-memory-photo" src=\{photoUrl/);
+  for (const part of ["['keep', 'Ký ức', BookHeart]", "['letters', 'Thư', Mail]", "['learn', 'Bài học', Lightbulb]", "['review', 'Nhìn lại', CalendarHeart]", '<WallPart', '<LettersPart', '<LessonsPart', '<ReviewPart', '<BentoDock label="Phần" accent="peach"']) assert.ok(page.includes(part), part);
+  for (const view of ['memories', 'new', 'letters', 'decisions', 'weeks', 'month', 'year']) assert.match(page, new RegExp(`\\b${view}: '(keep|letters|learn|review)'`), `lối tắt ${view}`);
   assert.ok(page.indexOf('<BentoDock') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
-  assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
+  // Thứ tự các khối như mẫu đã chọn.
+  const inOrder = (text, list) => list.reduce((from, piece) => { const at = text.indexOf(piece, from); assert.ok(at >= 0, piece); return at; }, 0);
+  inOrder(wall, ['<InstantCamera key=', '<Wall items=', '{question}', '<Albums desk=', 'Người trong ký ức', '{extras}']);
+  inOrder(mail, ['<Hero tone="sun"', 'Bưu thiếp đang trên đường', 'Đã đọc']);
+  inOrder(lessons, ['Điều mình rút ra', 'Mong và thực tế', '<h3>Tổng kết tuần</h3>']);
+  inOrder(review, ['<MonthPart', '<YearPart', 'Trọng tâm các tháng trước', 'id="dau-thang"', 'Khép lại năm', 'id="nhin-lai-nam"']);
+  // Mọi việc của trang cũ vẫn còn chỗ làm.
+  for (const [file, pieces] of [[panels, ['interviewStop', 'interviewCancel', 'draftDone', 'memoryProfileChange', 'placeIndex', '/api/account/memory-photo', 'Mỗi ký ức tối đa 6 ảnh.']], [wall, ['printTimeline', "kind: 'interview'", "kind: 'birth'"]], [lessons, ['decisionTopicStats', 'weekChange', 'reviewedOn']], [review, ['ritualCheck', 'yearEndToggleClean', 'yearStory', 'periodReport', 'printYear', 'months={r.months}']], [print, ['memoryTimelineHtml', 'yearJournalHtml', 'navigator.share', 'canvas.toBlob']]]) for (const piece of pieces) assert.ok(file.includes(piece), piece);
+  assert.match(page, /canPhoto = space\.member && space\.mode === 'account'/); assert.match(parts, /const on = useContext\(PhotosOn\), shown = on \? /, 'ảnh riêng chỉ hiện ở chế độ tài khoản');
+  assert.match(page, /beforeDisable=\{async \(\) => \{ const ids = allPhotoIds\(items\)/, 'ngừng lưu thì xoá ảnh trong tài khoản trước');
+  for (const colour of ['pink', 'sun', 'green', 'lilac']) assert.match(css, new RegExp(`data-tone="${colour}"`));
+  assert.match(css, /data-theme="dark"/); assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
+  assert.ok(!existsSync(new URL('../components/memory-more.tsx', import.meta.url)), 'tệp cũ đã gỡ');
 });

@@ -1,132 +1,148 @@
 'use client';
-import { YearJournalButton } from './memory-print';
-import { KIND_LABELS } from '../lib/calm';
+// Phần “Nhìn lại”: nghi thức bốn bước đầu tháng và nhìn lại cả năm (số liệu, đoạn tóm tắt, năm bước khép lại năm, bản in).
+// Phép tính ở lib/review.ts; màu, hình và câu chữ của từng bước, từng tấm số liệu ở lib/memory-look.ts.
 import { useMemo, useState, type ReactNode } from 'react';
-import { CalendarCheck, Check, ChevronRight, Copy, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Check, Copy, Printer } from 'lucide-react';
+import { useCoachBooks } from './coach-card';
+import { HabitArticlePanel } from './habit-parts';
+import { ArticleLink } from './life-article';
+import { Art, ArtTile, Chips, Close, Cover, Field, Head, Panel, Progress, Row, Title, order, type Desk } from './memory-parts';
+import { printYear } from './memory-print';
 import { useLifeSpace } from './use-life-space';
 import { useMoneyBook } from './use-money-book';
 import { useMealWater } from './wellness-panel';
-import { YEAR_END_ROOMS, type LifeChange } from '../lib/life-spaces';
-import { YEAR_END_ROOM_ITEMS, monthLabel, monthlyRitual, ritualChange, ritualCheck, yearEndCheck, yearEndGuide, yearEndToggleClean, yearReview, yearStory } from '../lib/review';
-import { minutesText } from '../lib/growth-more';
+import { KIND_LABELS } from '../lib/calm';
 import { vnd } from '../lib/ledger';
+import { YEAR_END_ROOMS } from '../lib/life-spaces';
+import { tagOf } from '../lib/memories';
+import { TAG_LOOK, hoursText, lower, memoryRows, monthSteps, shortMoney, units, yearCards, yearSteps, yearbookSrc, type MonthStep, type YearCard, type YearDetail } from '../lib/memory-look';
 import { currentPeriod, periodReport, previousPeriod, reportHtml, type PeriodType } from '../lib/print-report';
-import { useCoachBooks } from './coach-card';
-import { ArticleLink } from './life-article';
-import { Printer } from 'lucide-react';
+import { YEAR_END_ROOM_ITEMS, monthlyRitual, ritualChange, ritualCheck, yearEndCheck, yearEndGuide, yearEndToggleClean, yearReview, yearStory, type YearReview } from '../lib/review';
 
 export type OpenApp = (app: string, view?: string) => void;
-type Space = ReturnType<typeof useLifeSpace>;
-const fmt = (n: number) => n.toLocaleString('vi-VN');
-const big = (n: number) => Math.abs(n) >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} tr` : fmt(n);
+type PartProps = { desk: Desk; onOpenApp?: OpenApp };
+const num = (n: number) => n.toLocaleString('vi-VN');
+const monthNo = (month: string) => Number(month.slice(5, 7));
+/** Nút sang trang khác của app: đóng bảng rồi mở đúng mục. */
+const Go = ({ children, app, view, onOpenApp, main = false }: { children: ReactNode; app: string; view: string; onOpenApp?: OpenApp; main?: boolean }) => onOpenApp ? <button type="button" className={main ? 'tq-main' : 'tq-soft'} onClick={() => onOpenApp(app, view)}>{children}{main && <ArrowUpRight size={18} strokeWidth={2.4} aria-hidden="true" />}</button> : null;
+const Figures = ({ rows }: { rows: readonly [string, string][] }) => <dl className="hk-four">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{units(value)}</dd></div>)}</dl>;
 
-function Step({ n, done, title, children }: { n: number; done: boolean; title: string; children: ReactNode }) {
-  return <div className="ritual-step" data-done={done || undefined}><span className="ritual-num" aria-hidden="true">{done ? <Check size={14} /> : n}</span><div><h4>{title}</h4>{children}</div></div>;
+export function ReviewPart({ view, onView, ...props }: PartProps & { view: 'month' | 'year'; onView: (view: 'month' | 'year') => void }) {
+  return <>
+    <Head note={view === 'month' ? 'Mười phút đầu tháng' : 'Từ dữ liệu bạn đã ghi'} title="Nhìn lại" side={<div className="tq-switch hk-plain-switch" role="group" aria-label="Nhìn lại theo"><button type="button" aria-pressed={view === 'month'} onClick={() => onView('month')}>Đầu tháng</button><button type="button" aria-pressed={view === 'year'} onClick={() => onView('year')}>Cả năm</button></div>} />
+    {view === 'month' ? <MonthPart {...props} /> : <YearPart {...props} />}
+  </>;
 }
 
-// Nghi thức đầu tháng: bốn bước nhỏ cho tháng mới.
-export function MonthRitualPanel({ reflect, today, notify, onOpenApp }: { reflect: Space; today: string; notify: (m: string) => void; onOpenApp?: OpenApp }) {
-  const money = useMoneyBook(), habits = useLifeSpace('habits');
-  const month = today.slice(0, 7);
-  const r = useMemo(() => monthlyRitual({ money: money.items, habits: habits.items, reflect: reflect.items }, month, today), [money.items, habits.items, reflect.items, month, today]);
-  const [focus, setFocus] = useState<string | null>(null);
+// ---------------------------------------------------------------- Đầu tháng
+function MonthPart({ desk, onOpenApp }: PartProps) {
+  const { items, today } = desk, money = useMoneyBook(), habits = useLifeSpace('habits'), month = today.slice(0, 7), [open, setOpen] = useState<MonthStep['key'] | null>(null);
+  const r = useMemo(() => monthlyRitual({ money: money.items, habits: habits.items, reflect: items }, month, today), [money.items, habits.items, items, month, today]);
   if (!money.ready || !habits.ready) return <p role="status">Đang mở…</p>;
-  const apply = (changes: LifeChange[], done: string) => { const res = reflect.apply(changes); notify(res.ok ? done : res.reason); return res.ok; };
-  const mark = (key: 'review' | 'budget' | 'bills', done: string) => { if (!r.steps[key]) apply([ritualCheck(reflect.items, month, key)], done); };
-  return <section className="life-records" aria-label="Nghi thức đầu tháng">
-    <div className="circle-summary"><CalendarCheck size={20} aria-hidden="true" /><span><strong>Đầu {monthLabel(month)} · {r.done}/4 bước</strong><small>{r.done === 4 ? 'Xong nghi thức tháng này. Tháng mới vững vàng!' : 'Mười phút đầu tháng: nhìn lại, kiểm tra ngân sách, rà hoá đơn và chọn một trọng tâm.'}</small></span></div>
-    <i className="ledger-bar" data-limit><b style={{ width: r.pct + '%' }} /></i>
-    <Step n={1} done={r.steps.review} title={`Nhìn lại ${monthLabel(r.prevMonth)}`}>
-      {r.prev.hasData ? <ul className="ritual-figures"><li><small>Thu</small><b>{big(r.prev.income)}</b></li><li><small>Chi</small><b>{big(r.prev.spent)}</b></li><li><small>{r.prev.balance >= 0 ? 'Còn lại' : 'Hụt'}</small><b>{big(Math.abs(r.prev.balance))}</b></li><li><small>Điểm danh</small><b>{fmt(r.prev.checkins)}</b></li></ul> : <p className="life-caption">Tháng trước chưa có dữ liệu thu chi hay điểm danh.</p>}
-      {r.prev.top && <p className="life-caption">Chi nhiều nhất: {r.prev.top.category} ({vnd(r.prev.top.spent)}).</p>}
-      <div className="ritual-actions">{!r.steps.review && <button type="button" className="life-secondary" onClick={() => mark('review', 'Đã nhìn lại tháng trước.')}>Đã xem</button>}{onOpenApp && <button type="button" className="life-text-button" onClick={() => onOpenApp('money', 'ledger')}>Mở sổ thu chi<ChevronRight size={14} aria-hidden="true" /></button>}</div>
-    </Step>
-    <Step n={2} done={r.steps.budget} title="Ngân sách tháng này">
-      {r.budgets.length ? <ul className="records-plain ritual-rows">{r.budgets.map(b => <li key={b.category}><span><strong>{b.category}</strong><small>Đã chi {vnd(b.spent)} / hạn mức {vnd(b.limit)}{b.over ? ' · vượt' : ''}</small></span></li>)}</ul> : <p className="life-caption">Chưa đặt hạn mức cho danh mục nào. Đặt cho một danh mục bạn hay vượt nhất là đủ.</p>}
-      <div className="ritual-actions">{!r.steps.budget && <button type="button" className="life-secondary" onClick={() => mark('budget', 'Đã kiểm tra ngân sách.')}>Đã kiểm tra</button>}{onOpenApp && <button type="button" className="life-text-button" onClick={() => onOpenApp('money', 'budget')}>Mở ngân sách<ChevronRight size={14} aria-hidden="true" /></button>}</div>
-    </Step>
-    <Step n={3} done={r.steps.bills} title="Hoá đơn tháng này">
-      {r.bills.length ? <><ul className="records-plain ritual-rows">{r.bills.map(b => <li key={b.id}><span><strong>{b.name}</strong><small>{vnd(b.amount)} · ngày {b.dueDay}</small></span><span className="due-chip" data-tone={b.paid ? 'done' : b.late ? 'late' : undefined}>{b.paid ? 'Đã trả' : b.late ? 'Trễ' : 'Chưa trả'}</span></li>)}</ul><p className="life-caption">Tổng {vnd(r.billsTotal)} · {r.unpaid} hoá đơn chưa trả.</p></> : <p className="life-caption">Chưa có hoá đơn định kỳ nào trong Ví.</p>}
-      <div className="ritual-actions">{!r.steps.bills && <button type="button" className="life-secondary" onClick={() => mark('bills', 'Đã rà hoá đơn.')}>Đã rà</button>}{onOpenApp && <button type="button" className="life-text-button" onClick={() => onOpenApp('money', 'bill')}>Mở hoá đơn<ChevronRight size={14} aria-hidden="true" /></button>}</div>
-    </Step>
-    <Step n={4} done={r.steps.focus} title="Một trọng tâm cho tháng">
-      {focus === null ? <button type="button" className="ritual-focus" onClick={() => setFocus(r.ritual.focus)}>{r.ritual.focus ? `“${r.ritual.focus}”` : 'Chạm để viết một điều muốn tập trung tháng này'}</button>
-        : <><textarea className="ritual-input" rows={2} maxLength={300} aria-label="Trọng tâm tháng" value={focus} placeholder="Nấu ăn ở nhà 5 ngày mỗi tuần" onChange={e => setFocus(e.target.value)} /><div className="life-actions"><button type="button" className="life-secondary" onClick={() => setFocus(null)}>Huỷ</button><button type="button" className="life-primary" onClick={() => { if (apply([ritualChange(month, { ...r.ritual, focus: focus.trim() })], 'Đã lưu trọng tâm tháng.')) setFocus(null); }}>Lưu</button></div></>}
-    </Step>
-    <ArticleLink id="dau-thang" />
-    {r.pastFocus.length > 0 && <><h3 className="records-subhead">Trọng tâm các tháng trước</h3><ul className="records-plain">{r.pastFocus.map(p => <li key={p.month}><span><strong>{monthLabel(p.month)}</strong><small>{p.focus}</small></span></li>)}</ul></>}
-  </section>;
+  const steps = monthSteps(r), at = steps.findIndex(step => step.key === open);
+  return <>
+    <section className="hk-hero" data-tone="violet"><div><span className="tq-tag">{units(`${r.done} trên 4 bước`)}</span><h3>Đầu tháng {monthNo(month)}</h3><p>{r.done === 4 ? 'Xong nghi thức tháng này.' : 'Mười phút: nhìn lại, ngân sách, hoá đơn, một trọng tâm.'}</p><span className="hk-dashes" role="img" aria-label={`${r.done} trên 4 bước đã xong`}>{steps.map(step => <i key={step.key} data-on={step.done || undefined} />)}</span></div><span className="hk-hero-art" aria-hidden="true"><Art name="calendar" size={172} /></span></section>
+    <ul className="tq-list" aria-label="Bốn bước đầu tháng">{steps.map((step, i) => <Row key={step.key} i={i} done={step.done} picture={<ArtTile name={step.art} tone={step.tone} />} title={step.title} note={step.note} side={<span className="hk-tick" role="img" aria-label={step.done ? 'Đã xong' : `Bước ${i + 1}`}>{step.done ? <Check size={17} strokeWidth={3} aria-hidden="true" /> : i + 1}</span>} onClick={() => setOpen(step.key)} />)}</ul>
+    {r.pastFocus.length > 0 && <section aria-labelledby="hk-focus"><Title id="hk-focus">Trọng tâm các tháng trước</Title><ul className="hk-focuses">{r.pastFocus.map((p, i) => <li key={p.month} data-tone={(['pink', 'blue', 'yellow'] as const)[i % 3]}><small>Tháng {monthNo(p.month)}{p.month.slice(0, 4) !== month.slice(0, 4) && `/${p.month.slice(0, 4)}`}</small><strong>{p.focus}</strong></li>)}</ul></section>}
+    <ArticleLink id="dau-thang" Panel={HabitArticlePanel} />
+    {open && <StepPanel key={open} step={steps[at]!} at={at} r={r} desk={desk} onOpenApp={onOpenApp} onClose={() => setOpen(null)} />}
+  </>;
+}
+const MARK = { review: ['Đã xem', 'Đã nhìn lại tháng trước.'], budget: ['Đã kiểm tra', 'Đã kiểm tra ngân sách.'], bills: ['Đã rà', 'Đã rà hoá đơn.'] } as const;
+const DOOR = { review: ['Mở sổ thu chi', 'ledger'], budget: ['Mở ngân sách', 'budget'], bills: ['Mở hoá đơn', 'bill'] } as const;
+function StepPanel({ step, at, r, desk, onOpenApp, onClose }: PartProps & { step: MonthStep; at: number; r: ReturnType<typeof monthlyRitual>; onClose: () => void }) {
+  const { key, done } = step, [focus, setFocus] = useState(r.ritual.focus), { prev } = r;
+  const mark = () => { if (key !== 'focus' && desk.apply([ritualCheck(desk.items, r.month, key)], MARK[key][1])) onClose(); };
+  const footer = key === 'focus' ? <><Close onClick={onClose}>Huỷ</Close><button type="button" className="tq-main" onClick={() => { if (desk.apply([ritualChange(r.month, { ...r.ritual, focus: focus.trim() })], 'Đã lưu trọng tâm tháng.')) onClose(); }}>Lưu trọng tâm</button></>
+    : <><Go app="money" view={DOOR[key][1]} onOpenApp={onOpenApp}>{DOOR[key][0]}</Go>{done ? <button type="button" className="tq-main" onClick={onClose}>Đóng</button> : <button type="button" className="tq-main" onClick={mark}><Check size={19} strokeWidth={2.8} aria-hidden="true" />{MARK[key][0]}</button>}</>;
+  return <Panel title={step.title} tone={step.tone} cover={{ tag: `Bước ${at + 1} trên 4`, note: done ? 'Đã xong' : undefined, art: <Art name={step.art} size={116} /> }} className="hk-form" onClose={onClose} footer={footer}>
+    {key === 'review' && (prev.hasData ? <><Figures rows={[['Thu', shortMoney(prev.income)], ['Chi', shortMoney(prev.spent)], [prev.balance >= 0 ? 'Còn lại' : 'Hụt', shortMoney(Math.abs(prev.balance))], ['Điểm danh', `${num(prev.checkins)} lần`]]} />{prev.top && <p className="tq-say">Chi nhiều nhất cho {lower(prev.top.category)}, {vnd(prev.top.spent)}.</p>}</> : <p className="tq-say">Tháng trước chưa có dữ liệu thu chi hay điểm danh.</p>)}
+    {key === 'budget' && (r.budgets.length ? <ul className="hk-limits">{r.budgets.map(b => <li key={b.category}><p><strong>{b.category}</strong><small>{vnd(b.spent)} trên {vnd(b.limit)}{b.over && ', đã vượt'}</small></p><Progress percent={Math.max(2, b.spent / b.limit * 100)} tone={b.over ? 'coral' : 'mint'} /></li>)}</ul> : <p className="tq-say">Chưa đặt hạn mức cho nhóm chi nào. Đặt cho một nhóm bạn hay vượt nhất là đủ.</p>)}
+    {key === 'bills' && (r.bills.length ? <><ul className="hk-bills">{r.bills.map(b => <li key={b.id}><span><strong>{b.name}</strong><small>Hạn ngày {b.dueDay}</small></span><b>{vnd(b.amount)}</b><em data-state={b.paid ? 'paid' : b.late ? 'late' : undefined}>{b.paid ? 'Đã trả' : b.late ? 'Trễ' : 'Chưa trả'}</em></li>)}</ul><p className="tq-say">Tổng {vnd(r.billsTotal)}, {r.unpaid ? `${r.unpaid} hoá đơn chưa trả` : 'đã trả hết'}.</p></> : <p className="tq-say">Chưa có hoá đơn định kỳ nào trong Ví.</p>)}
+    {key === 'focus' && <><Field label="Tháng này mình muốn tập trung vào"><textarea rows={2} maxLength={300} value={focus} placeholder="Nấu ăn ở nhà 5 ngày mỗi tuần" onChange={event => setFocus(event.target.value)} /></Field><p className="tq-note">Một điều thôi, đủ nhỏ để cả tháng vẫn nhớ.</p></>}
+  </Panel>;
 }
 
-// Nhìn lại năm và hướng dẫn tổng kết cuối năm.
-export function YearPanel({ reflect, today, notify, onOpenApp }: { reflect: Space; today: string; notify: (m: string) => void; onOpenApp?: OpenApp }) {
-  const habits = useLifeSpace('habits'), money = useMoneyBook(), learning = useLifeSpace('learning'), goals = useLifeSpace('goals'), health = useLifeSpace('health'), mood = useLifeSpace('mood'), kitchen = useLifeSpace('kitchen');
-  const water = useMealWater();
-  const thisYear = today.slice(0, 4), lastYear = String(Number(thisYear) - 1);
-  const [year, setYear] = useState(Number(today.slice(5, 7)) === 1 ? lastYear : thisYear);
-  const [room, setRoom] = useState<typeof YEAR_END_ROOMS[number] | null>(null);
-  const r = useMemo(() => yearReview({ habits: habits.items, money: money.items, learning: learning.items, goals: goals.items, health: health.items, reflect: reflect.items, mood: mood.items, kitchen: kitchen.items, water: water.rows, waterGoal: water.goal }, year), [habits.items, money.items, learning.items, goals.items, health.items, reflect.items, mood.items, kitchen.items, water.rows, water.goal, year]);
-  const g = useMemo(() => yearEndGuide({ reflect: reflect.items, goals: goals.items }, year), [reflect.items, goals.items, year]);
-  const all = useCoachBooks();
-  const printReport = (type: PeriodType, period: string) => {
-    const html = reportHtml(periodReport({ ...all.books, reflect: reflect.items }, type, period, today), today);
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-    const w = window.open(url, '_blank');
-    if (!w) { const a = document.createElement('a'); a.href = url; a.download = `bao-cao-${period}.html`; a.click(); notify('Đã tải báo cáo. Mở tệp rồi bấm In hoặc lưu PDF.'); }
+// ---------------------------------------------------------------- Cả năm
+type YearSheet = { kind: 'story' } | { kind: 'reports' } | { kind: 'step'; at: number } | { kind: 'detail'; detail: YearDetail };
+function YearPart({ desk, onOpenApp }: PartProps) {
+  const { items, today, notify } = desk, habits = useLifeSpace('habits'), money = useMoneyBook(), learning = useLifeSpace('learning'), goals = useLifeSpace('goals'), health = useLifeSpace('health'), mood = useLifeSpace('mood'), kitchen = useLifeSpace('kitchen'), evening = useLifeSpace('evening'), water = useMealWater(), all = useCoachBooks();
+  const thisYear = today.slice(0, 4), lastYear = String(Number(thisYear) - 1), [year, setYear] = useState(today.slice(5, 7) === '01' ? lastYear : thisYear), other = year === thisYear ? lastYear : thisYear, [sheet, setSheet] = useState<YearSheet | null>(null), close = () => setSheet(null);
+  const r = useMemo(() => yearReview({ habits: habits.items, money: money.items, learning: learning.items, goals: goals.items, health: health.items, reflect: items, mood: mood.items, kitchen: kitchen.items, water: water.rows, waterGoal: water.goal }, year), [habits.items, money.items, learning.items, goals.items, health.items, items, mood.items, kitchen.items, water.rows, water.goal, year]);
+  const guide = useMemo(() => yearEndGuide({ reflect: items, goals: goals.items }, year), [items, goals.items, year]);
+  if (![habits, money, learning, goals, health, mood, kitchen, evening].every(s => s.ready) || !water.ready) return <p role="status">Đang mở…</p>;
+  const cards = yearCards(r), steps = yearSteps(guide), story = () => setSheet({ kind: 'story' });
+  const check: Check = (key, done) => guide.state.checks[key] || desk.apply([yearEndCheck(items, year, key)], done);
+  const inYear = (list: readonly { kind: string; day: string | null }[], kind: string) => list.some(i => i.kind === kind && !!i.day?.startsWith(year + '-')), written = inYear(evening.items, 'entry') || inYear(mood.items, 'entry') || inYear(health.items, 'dream') || items.some(i => i.kind === 'memory');
+  const report = (type: PeriodType, period: string) => {
+    const url = URL.createObjectURL(new Blob([reportHtml(periodReport({ ...all.books, reflect: items }, type, period, today), today)], { type: 'text/html;charset=utf-8' }));
+    if (!window.open(url, '_blank')) { const a = document.createElement('a'); a.href = url; a.download = `bao-cao-${period}.html`; a.click(); notify('Đã tải báo cáo. Mở tệp rồi bấm In hoặc lưu PDF.'); }
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
-  if (![habits, money, learning, goals, health, mood, kitchen].every(s => s.ready) || !water.ready) return <p role="status">Đang mở…</p>;
-  const apply = (changes: LifeChange[], done: string) => { const res = reflect.apply(changes); notify(res.ok ? done : res.reason); return res.ok; };
-  const check = (key: Parameters<typeof yearEndCheck>[2], done: string) => { if (!g.state.checks[key]) apply([yearEndCheck(reflect.items, year, key)], done); };
-  const peak = Math.max(1, ...r.months.map(m => Math.max(m.spent, m.income)));
-  const story = yearStory(r);
-  const stats: [string, string][] = ([
-    ['Lần điểm danh', fmt(r.totalCheckins)], ['Ngày có điểm danh', fmt(r.activeDays)], ['Chuỗi dài nhất', `${r.bestStreak} ngày`], ['Ngày hoàn hảo', fmt(r.perfectDays)],
-    ['Tổng thu', big(r.totalIncome)], ['Tổng chi', big(r.totalSpent)], [r.balance >= 0 ? 'Còn lại' : 'Hụt', big(Math.abs(r.balance))], ['Chi nhiều nhất', r.topCategory?.category ?? '–'],
-    ['Sách đọc xong', fmt(r.booksFinished.length)], ['Thời gian đọc', r.readMinutes ? minutesText(r.readMinutes) : '–'], ['Buổi tập', r.workouts ? `${r.workouts} · ${Math.round(r.workoutMinutes / 60)} giờ` : '–'], ['Giấc ngủ TB', r.avgSleep ? minutesText(r.avgSleep) : '–'],
-    ['Mục tiêu đạt', fmt(r.goalsDone.length)], ['Thử thách xong', fmt(r.challengesDone.length)], ['Ngày đủ nước', fmt(r.waterGoalDays)], ['Ký ức của năm', fmt(r.memories)],
-  ] as [string, string][]).filter(([, v]) => v !== '–' && v !== '0');
-  return <section className="life-records" aria-label="Nhìn lại năm">
-    <div className="life-chips" role="group" aria-label="Năm">{[thisYear, lastYear].map(y => <button type="button" key={y} aria-pressed={year === y} className={year === y ? 'selected' : ''} onClick={() => setYear(y)}>Năm {y}</button>)}</div>
-    <div className="records-card print-card"><h3><Printer size={17} aria-hidden="true" />Báo cáo để in</h3><p className="life-caption">Mở một trang báo cáo gọn để in hoặc lưu PDF. Báo cáo tạo ngay trên máy, không gửi đi đâu.</p>
-      <div className="life-chips">{([['month', currentPeriod('month', today), 'Tháng này'], ['month', previousPeriod('month', currentPeriod('month', today)), 'Tháng trước'], ['quarter', currentPeriod('quarter', today), 'Quý này'], ['year', year, `Năm ${year}`]] as [PeriodType, string, string][]).map(([type, period, label]) => <button type="button" key={label} disabled={!all.ready} onClick={() => printReport(type, period)}>{label}</button>)}</div></div>
-    <div className="year-hero"><span className="habits-kicker">NHÌN LẠI NĂM {year}</span><h3>{r.hasData ? `${fmt(r.activeDays)} ngày bạn đã chăm cho cuộc sống của mình` : 'Năm này chưa có nhiều dữ liệu'}</h3>{r.bestMonth && <p>Tháng chăm nhất: tháng {Number(r.bestMonth.month.slice(5))} với {r.bestMonth.checkins} lần điểm danh.</p>}</div>
-    {stats.length > 0 && <ul className="year-stats">{stats.map(([label, value]) => <li key={label}><small>{label}</small><b>{value}</b></li>)}</ul>}
-    {(r.totalIncome > 0 || r.totalSpent > 0) && <div className="records-card"><h3>Thu chi 12 tháng</h3><ol className="year-months" aria-label="Thu chi theo tháng">{r.months.map(m => <li key={m.month}><span><i data-kind="income" style={{ height: `${Math.round(m.income / peak * 100)}%` }} /><i data-kind="spent" style={{ height: `${Math.round(m.spent / peak * 100)}%` }} /></span><small>{Number(m.month.slice(5))}</small></li>)}</ol><p className="life-caption"><span className="year-key" data-kind="income" /> Thu <span className="year-key" data-kind="spent" /> Chi</p></div>}
-    {r.booksFinished.length > 0 && <p className="life-caption">Sách đã đọc xong: {r.booksFinished.join(', ')}.</p>}
-    {(r.goalsDone.length > 0 || r.challengesDone.length > 0) && <p className="life-caption">Đã hoàn thành: {[...r.goalsDone, ...r.challengesDone].join(', ')}.</p>}
-    {r.hasData && <div className="records-card year-story"><h3><Sparkles size={17} aria-hidden="true" />Năm {year} của tôi</h3><pre>{story.split('\n').slice(1).join('\n')}</pre><div className="life-actions"><button type="button" className="life-secondary" onClick={() => { const fail = () => notify('Chưa chép được, bạn có thể chọn và chép tay.'); const done = () => { if (!g.state.checks.story) apply([yearEndCheck(reflect.items, year, 'story')], 'Đã chép đoạn tóm tắt.'); else notify('Đã chép đoạn tóm tắt.'); }; if (navigator.clipboard) navigator.clipboard.writeText(story).then(done, fail); else fail(); }}><Copy size={15} aria-hidden="true" />Chép đoạn này</button>{!g.state.checks.story && <button type="button" className="life-primary" onClick={() => check('story', 'Đã đọc lại năm của mình.')}>Đã đọc lại</button>}</div></div>}
+  return <>
+    <section className="hk-hero hk-hero-book" data-tone="sun"><div><span className="tq-tag">Nhìn lại năm {year}</span><h3>{r.activeDays ? units(`${num(r.activeDays)} ngày chăm cho mình`) : r.hasData ? 'Một năm của bạn' : 'Năm này chưa ghi gì nhiều'}</h3><p>{r.bestMonth ? `Nhiều nhất là tháng ${monthNo(r.bestMonth.month)}, ${units(`${r.bestMonth.checkins} lần`)} điểm danh.` : 'Ghi dần thói quen, thu chi và ký ức, cuối năm đọc lại ở đây.'}</p>
+      {r.hasData && <button type="button" className="tq-main" onClick={story}><BookOpen size={18} strokeWidth={2.3} aria-hidden="true" />Đọc lại</button>}</div>
+      <span className="hk-hero-art" aria-hidden="true"><img key={year} src={yearbookSrc(year)} width={172} height={172} alt="" draggable={false} decoding="async" /></span><button type="button" className="hk-other-year" onClick={() => setYear(other)}>Xem {other}</button></section>
+    {cards.length > 0 && <ul className="hk-figures" aria-label={`Năm ${year} bằng con số`} key={year}>{cards.map((card, i) => <li key={card.key} style={order(Math.min(i, 8))}><Figure card={card} onOpen={card.detail && (() => setSheet({ kind: 'detail', detail: card.detail! }))} /></li>)}</ul>}
+    <section aria-labelledby="hk-close"><Title id="hk-close" side={<span className="hk-aside">{guide.pct}%</span>}>Khép lại năm {year}</Title>
+      <ul className="tq-list">{steps.map((step, i) => <Row key={step.key} i={i} done={step.progress === 1} picture={<ArtTile name={step.art} tone={step.tone} />} title={step.title} note={step.note} side={<span className="hk-round-bar" style={{ ['--k' as string]: Math.round(step.progress * 100) }} role="img" aria-label={`${Math.round(step.progress * 100)}%`}><b>{step.progress === 1 ? <Check size={16} strokeWidth={3} aria-hidden="true" /> : `${Math.round(step.progress * 100)}%`}</b></span>} onClick={() => setSheet({ kind: 'step', at: i })} />)}</ul></section>
+    <ul className="tq-list" aria-label="Đọc lại và in">
+      {r.hasData && <Row picture={<ArtTile name="journal" tone="violet" />} title={`Năm ${year} của tôi`} note="Đoạn tóm tắt để đọc hoặc chép lại" onClick={story} />}
+      {written && <Row i={1} picture={<ArtTile name="book" tone="green" />} title={`Nhật ký năm ${year} để in`} note="Nhật ký, ký ức, quyết định theo từng tháng" onClick={() => printYear(year, { evening: evening.items, mood: mood.items, reflect: items, health: health.items }, today, notify)} />}
+      <Row i={2} picture={<ArtTile name="papers" tone="blue" />} title="Báo cáo để in" note="Tháng, quý hoặc cả năm" onClick={() => setSheet({ kind: 'reports' })} /></ul>
+    <ArticleLink id="nhin-lai-nam" Panel={HabitArticlePanel} />
+    <p className="tq-note">Mọi con số tính từ dữ liệu bạn đã ghi, không ước đoán.</p>
 
-    {(r.calm || r.memory) && <div className="records-card year-calm">
-      <h3>Bình yên & ký ức năm {year}</h3>
-      {r.calm && <><dl className="peace-sum-grid"><div><dt>Thời gian bình yên</dt><dd>{r.calm.minutes} phút</dd></div><div><dt>Số phiên</dt><dd>{r.calm.sessions}</dd></div><div><dt>Yên sau phiên</dt><dd>{r.calm.avgPeace !== null ? `${String(r.calm.avgPeace).replace('.', ',')}/5` : 'Chưa chấm'}</dd></div><div><dt>Tháng yên nhất</dt><dd>Tháng {r.calm.bestMonth}</dd></div></dl>
-        <p className="life-caption">{(['breath', 'meditation', 'guided', 'scene'] as const).filter(k => r.calm!.byKind[k]).map(k => `${KIND_LABELS[k]} ${r.calm!.byKind[k]}`).join(' · ')}. Tháng {r.calm.bestMonth} bạn dành {r.calm.bestMonthMinutes} phút cho Bình Yên.</p></>}
-      {r.memory && <><p className="life-caption"><b>{r.memory.total} ký ức</b> của năm{r.memory.stage ? `, chặng ${r.memory.stage.toLowerCase()}${r.memory.age !== null ? ` (${r.memory.age} tuổi)` : ''}` : ''}: {r.memory.byTag.map(t => `${t.label.toLowerCase()} (${t.count})`).join(', ')}.</p>
-        <p className="year-calm-featured"><span>Nổi bật</span><strong>{r.memory.featured.title}</strong><small>{r.memory.featured.why}</small></p></>}
-    </div>}
-    <YearJournalButton year={year} reflect={reflect.items} today={today} notify={notify} />
-
-    <h3 className="records-subhead">Tổng kết cuối năm {year} · {g.pct}%</h3>
-    <i className="ledger-bar" data-limit><b style={{ width: g.pct + '%' }} /></i>
-    <Step n={1} done={g.steps[0]!.progress === 1} title="Chốt sổ tiền bạc">
-      <p className="life-caption">Năm {year}: thu {vnd(r.totalIncome)}, chi {vnd(r.totalSpent)}.</p>
-      <div className="ritual-actions">{!g.state.checks.moneyReport && <button type="button" className="life-secondary" onClick={() => check('moneyReport', 'Đã xem thu chi cả năm.')}>Đã xem thu chi năm</button>}{!g.state.checks.budgets && <button type="button" className="life-secondary" onClick={() => check('budgets', 'Đã kiểm tra ngân sách.')}>Đã rà ngân sách</button>}{onOpenApp && <button type="button" className="life-text-button" onClick={() => onOpenApp('money', 'budget')}>Mở Ví<ChevronRight size={14} aria-hidden="true" /></button>}</div>
-    </Step>
-    <Step n={2} done={g.cleanedItems === 20} title={`Dọn nhà lớn · ${g.cleanedItems}/20 việc`}>
-      <div className="life-chips" role="group" aria-label="Phòng">{YEAR_END_ROOMS.map(id => { const n = (g.state.cleaning[id] ?? []).filter(Boolean).length; return <button type="button" key={id} aria-pressed={room === id} className={room === id ? 'selected' : ''} onClick={() => setRoom(room === id ? null : id)}>{YEAR_END_ROOM_ITEMS[id].label} {n}/4</button>; })}</div>
-      {room && <ul className="kb-checks year-clean">{YEAR_END_ROOM_ITEMS[room].items.map((label, i) => <li key={label}><label className="commit-check"><input type="checkbox" checked={!!g.state.cleaning[room]?.[i]} onChange={() => apply([yearEndToggleClean(reflect.items, year, room, i)], g.state.cleaning[room]?.[i] ? 'Đã bỏ đánh dấu.' : 'Xong một việc dọn nhà.')} />{label}</label></li>)}</ul>}
-    </Step>
-    <Step n={3} done={g.steps[2]!.progress === 1} title="Rà quà tặng và ngày quan trọng mùa Tết">
-      <div className="ritual-actions">{!g.state.checks.gifts && <button type="button" className="life-secondary" onClick={() => check('gifts', 'Đã rà quà tặng.')}>Đã rà quà</button>}{!g.state.checks.dates && <button type="button" className="life-secondary" onClick={() => check('dates', 'Đã rà ngày quan trọng.')}>Đã rà ngày quan trọng</button>}{onOpenApp && <button type="button" className="life-text-button" onClick={() => onOpenApp('people', 'gifts')}>Mở sổ quà<ChevronRight size={14} aria-hidden="true" /></button>}</div>
-    </Step>
-    <Step n={4} done={!!g.state.checks.story} title="Đọc lại năm của mình">
-      <p className="life-caption">{g.state.checks.story ? 'Đã đọc lại đoạn tóm tắt năm.' : 'Đọc đoạn “Năm của tôi” ở trên, rồi bấm Đã đọc lại.'}</p>
-    </Step>
-    <Step n={5} done={g.steps[4]!.progress === 1} title={`Đặt tầm nhìn ${g.next}`}>
-      <p className="life-caption">{g.hasMotto ? 'Đã có câu cho năm mới' : 'Chưa có câu cho năm mới'} · {g.visionItems}/3 mục trên bảng tầm nhìn.</p>
-      {onOpenApp && <div className="ritual-actions"><button type="button" className="life-secondary" onClick={() => onOpenApp('growth', 'vision')}>Mở bảng tầm nhìn<ChevronRight size={14} aria-hidden="true" /></button></div>}
-    </Step>
-    <ArticleLink id="nhin-lai-nam" />
-    <p className="life-caption">Mọi con số tính từ dữ liệu bạn đã ghi trên máy này hoặc trong tài khoản, không ước đoán.</p>
-  </section>;
+    {sheet?.kind === 'story' && <StoryPanel r={r} read={!!guide.state.checks.story} notify={notify} onRead={() => check('story', 'Đã đọc lại năm của mình.')} onCopied={() => check('story', 'Đã chép đoạn tóm tắt.')} onClose={close} />}
+    {sheet?.kind === 'reports' && <Panel title="Báo cáo để in" picture={<ArtTile name="papers" tone="blue" large />} onClose={close} footer={<Close onClick={close} />}><ul className="tq-list">{([['month', currentPeriod('month', today), 'Tháng này'], ['month', previousPeriod('month', currentPeriod('month', today)), 'Tháng trước'], ['quarter', currentPeriod('quarter', today), 'Quý này'], ['year', year, `Năm ${year}`]] as [PeriodType, string, string][]).map(([type, period, label], i) => <li key={label} className="tq-row" style={order(i)}><button type="button" className="tq-idea hk-short" disabled={!all.ready} onClick={() => report(type, period)}><span><strong>{label}</strong></span><Printer size={20} strokeWidth={2.1} aria-hidden="true" /></button></li>)}</ul><p className="tq-note">Mở một trang báo cáo gọn để in hoặc lưu PDF. Báo cáo tạo ngay trên máy, không gửi đi đâu.</p></Panel>}
+    {sheet?.kind === 'detail' && <DetailPanel detail={sheet.detail} r={r} card={cards.find(c => c.detail === sheet.detail)!} desk={desk} onClose={close} />}
+    {sheet?.kind === 'step' && <YearStepPanel at={sheet.at} step={steps[sheet.at]!} guide={guide} r={r} desk={desk} check={check} onOpenApp={onOpenApp} onStory={story} onClose={close} />}
+  </>;
 }
+const Figure = ({ card, onOpen }: { card: YearCard; onOpen?: () => void }) => { const inside = <><i data-tone={card.tone} aria-hidden="true"><Art name={card.art} size={112} /></i><strong data-long={card.value.length + card.unit.length > 9 || undefined}>{card.value}<em>{card.unit}</em></strong><small>{card.label}</small></>; return onOpen ? <button type="button" className="hk-figure" onClick={onOpen}>{inside}</button> : <div className="hk-figure">{inside}</div>; };
+
+function StoryPanel({ r, read, notify, onRead, onCopied, onClose }: { r: YearReview; read: boolean; notify: Desk['notify']; onRead: () => void; onCopied: () => void; onClose: () => void }) {
+  const story = yearStory(r), copy = () => { const fail = () => notify('Chưa chép được, bạn có thể chọn và chép tay.'), done = () => { if (read) notify('Đã chép đoạn tóm tắt.'); else onCopied(); }; if (navigator.clipboard) navigator.clipboard.writeText(story).then(done, fail); else fail(); };
+  return <Panel title={`Năm ${r.year} của tôi`} tone="sun" cover={{ tag: read ? 'Đã đọc lại' : 'Đọc lại', note: r.memory ? units(`${r.memory.total} ký ức`) + ' của năm' : undefined, art: <img src={yearbookSrc(r.year)} alt="" width={116} height={116} draggable={false} /> }} onClose={onClose} footer={<><button type="button" className="tq-soft" onClick={copy}><Copy size={17} strokeWidth={2.4} aria-hidden="true" />Chép</button>{read ? <button type="button" className="tq-main" onClick={onClose}>Đóng</button> : <button type="button" className="tq-main" onClick={() => { onRead(); onClose(); }}><Check size={19} strokeWidth={2.8} aria-hidden="true" />Đã đọc lại</button>}</>}>
+    <ul className="hk-story-lines">{story.split('\n').slice(1).map(line => <li key={line}>{units(line.replace(/^• /, ''))}</li>)}</ul>
+  </Panel>;
+}
+
+/** Cột theo 12 tháng; chạm một tháng để xem con số của tháng đó. */
+function Months({ months, series, say }: { months: YearReview['months']; series: readonly { tone: 'mint' | 'coral' | 'violet'; of: (m: YearReview['months'][number]) => number }[]; say: (m: YearReview['months'][number]) => string }) {
+  const filled = months.findLastIndex(m => series.some(s => s.of(m) > 0)), [at, setAt] = useState(Math.max(0, filled)), peak = Math.max(1, ...months.flatMap(m => series.map(s => s.of(m))));
+  return <section className="tq-box hk-months"><p aria-live="polite"><strong>Tháng {at + 1}</strong>{units(say(months[at]!))}</p><ol>{months.map((m, i) => <li key={m.month}><button type="button" aria-pressed={at === i} aria-label={`Tháng ${i + 1}: ${say(m)}`} onClick={() => setAt(i)}><span>{series.map(s => <i key={s.tone} data-tone={s.tone} style={{ height: `${s.of(m) ? Math.max(4, Math.round(s.of(m) / peak * 100)) : 0}%`, ...order(i) }} />)}</span><small>{i + 1}</small></button></li>)}</ol></section>;
+}
+function DetailPanel({ detail, r, card, desk, onClose }: { detail: YearDetail; r: YearReview; card: YearCard; desk: Desk; onClose: () => void }) {
+  const title = { days: 'Chăm cho mình', money: 'Thu chi cả năm', books: 'Sách và giờ đọc', calm: 'Góc Bình Yên', goals: 'Đã hoàn thành', memories: 'Ký ức của năm' }[detail];
+  const featured = r.memory && memoryRows(desk.items).find(row => row.id === r.memory!.featured.id);
+  return <Panel title={title} tone={card.tone} cover={{ tag: `Năm ${r.year}`, note: units(`${card.value} ${card.unit}`), art: <Art name={card.art} size={116} /> }} onClose={onClose} footer={detail === 'memories' ? <><Close onClick={onClose} /><button type="button" className="tq-main" onClick={() => desk.open({ kind: 'album', by: 'year', key: r.year })}>Mở album năm {r.year}</button></> : <Close onClick={onClose} />}>
+    {detail === 'days' && <><Figures rows={[['Lần điểm danh', num(r.totalCheckins)], ['Ngày có điểm danh', num(r.activeDays)], ['Chuỗi dài nhất', `${num(r.bestStreak)} ngày`], ['Ngày trọn vẹn', num(r.perfectDays)]]} /><Months months={r.months} series={[{ tone: 'violet', of: m => m.checkins }]} say={m => `${num(m.checkins)} lần điểm danh`} /></>}
+    {detail === 'money' && <><Figures rows={[['Tổng thu', shortMoney(r.totalIncome)], ['Tổng chi', shortMoney(r.totalSpent)], [r.balance >= 0 ? 'Còn lại' : 'Hụt', shortMoney(Math.abs(r.balance))], ['Chi nhiều nhất', r.topCategory?.category ?? 'Chưa có']]} /><Months months={r.months} series={[{ tone: 'mint', of: m => m.income }, { tone: 'coral', of: m => m.spent }]} say={m => `thu ${shortMoney(m.income)}, chi ${shortMoney(m.spent)}`} /><p className="hk-key"><span data-tone="mint">Thu</span><span data-tone="coral">Chi</span></p></>}
+    {detail === 'books' && <>{r.readMinutes > 0 && <Figures rows={[['Ngồi đọc', hoursText(r.readMinutes)], ['Số trang', num(r.pagesRead)]]} />}{r.booksFinished.length > 0 ? <Names title="Sách đã đọc xong" list={r.booksFinished} /> : <p className="tq-say">Chưa có cuốn nào đọc xong trong năm.</p>}</>}
+    {detail === 'goals' && <>{r.goalsDone.length > 0 && <Names title="Mục tiêu đạt được" list={r.goalsDone} />}{r.challengesDone.length > 0 && <Names title="Thử thách đã xong" list={r.challengesDone} />}</>}
+    {detail === 'calm' && r.calm && <><Figures rows={[['Thời gian', `${num(r.calm.minutes)} phút`], ['Số phiên', num(r.calm.sessions)], ['Yên sau phiên', r.calm.avgPeace !== null ? `${String(r.calm.avgPeace).replace('.', ',')}/5` : 'Chưa chấm'], ['Yên nhất', `Tháng ${r.calm.bestMonth}`]]} /><p className="tq-say">{(['breath', 'meditation', 'guided', 'scene'] as const).filter(k => r.calm!.byKind[k]).map((k, i) => `${i ? lower(KIND_LABELS[k]) : KIND_LABELS[k]} ${r.calm!.byKind[k]} lần`).join(', ')}. Tháng {r.calm.bestMonth} bạn dành {units(`${r.calm.bestMonthMinutes} phút`)} cho Bình Yên.</p></>}
+    {detail === 'memories' && r.memory && <><p className="tq-say">{units(`${r.memory.total} ký ức`)} của năm{r.memory.stage ? `, chặng ${lower(r.memory.stage)}${r.memory.age !== null ? ` (${units(`${r.memory.age} tuổi`)})` : ''}` : ''}: {r.memory.byTag.map(t => `${lower(t.label)} ${t.count}`).join(', ')}.</p>{featured && <section><h4 className="hk-sub">Nổi bật</h4><button type="button" className="hk-shot hk-featured" data-tone={TAG_LOOK[tagOf(featured.data)].tone} onClick={() => desk.open({ kind: 'memory', id: featured.id })}><Cover id={featured.id} data={featured.data} size={390} /><span><strong>{r.memory.featured.title}</strong><small>{r.memory.featured.why.charAt(0).toLocaleUpperCase('vi') + r.memory.featured.why.slice(1)}</small></span></button></section>}</>}
+  </Panel>;
+}
+const Names = ({ title, list }: { title: string; list: readonly string[] }) => <section className="tq-box"><h4>{title}</h4><ul className="tq-tips">{list.map((name, i) => <li key={`${name}${i}`}>{name}</li>)}</ul></section>;
+
+// ---------------------------------------------------------------- Năm bước khép lại năm
+/** `done` để trống thì chỉ đánh dấu, không hiện lời báo: dấu tích trên bảng đã nói đủ. */
+type Check = (key: Parameters<typeof yearEndCheck>[2], done?: string) => unknown;
+function YearStepPanel({ at, step, guide, r, desk, check, onOpenApp, onStory, onClose }: PartProps & { at: number; step: ReturnType<typeof yearSteps>[number]; guide: ReturnType<typeof yearEndGuide>; r: YearReview; check: Check; onStory: () => void; onClose: () => void }) {
+  const { checks, cleaning } = guide.state, [room, setRoom] = useState<typeof YEAR_END_ROOMS[number]>(() => YEAR_END_ROOMS.find(id => (cleaning[id] ?? []).filter(Boolean).length < 4) ?? YEAR_END_ROOMS[0]);
+  const tick = (key: Parameters<Check>[0], title: string, note: string) => <Tick on={!!checks[key]} title={title} note={note} onClick={() => check(key)} />;
+  const shut = <Close onClick={onClose} />;
+  const footer = step.key === 'money' ? <>{shut}<Go app="money" view="budget" onOpenApp={onOpenApp} main>Mở Ví</Go></> : step.key === 'gifts' ? <>{shut}<Go app="people" view="gifts" onOpenApp={onOpenApp} main>Mở sổ quà</Go></> : step.key === 'vision' ? <>{shut}<Go app="growth" view="vision" onOpenApp={onOpenApp} main>Mở bảng tầm nhìn</Go></>
+    : step.key === 'story' ? <>{shut}{r.hasData && <button type="button" className="tq-main" onClick={onStory}><BookOpen size={18} strokeWidth={2.3} aria-hidden="true" />Đọc năm {guide.year}</button>}</> : shut;
+  return <Panel title={step.title} tone={step.tone} cover={{ tag: `Bước ${at + 1} trên 5`, note: step.note, art: <Art name={step.art} size={116} /> }} onClose={onClose} footer={footer}>
+    {step.key === 'money' && <div className="hk-ticks">{tick('moneyReport', 'Xem thu chi cả năm', `Thu ${vnd(r.totalIncome)}, chi ${vnd(r.totalSpent)}`)}{tick('budgets', 'Rà lại ngân sách', 'Hạn mức nào hay vượt thì chỉnh cho năm mới')}</div>}
+    {step.key === 'cleaning' && <><Chips label="Phòng">{YEAR_END_ROOMS.map(id => <button type="button" key={id} aria-pressed={room === id} onClick={() => setRoom(id)}>{YEAR_END_ROOM_ITEMS[id].label}<small>{(cleaning[id] ?? []).filter(Boolean).length}/4</small></button>)}</Chips><div className="hk-ticks">{YEAR_END_ROOM_ITEMS[room].items.map((label, i) => <Tick key={label} on={!!cleaning[room]?.[i]} title={label} undo onClick={() => desk.apply([yearEndToggleClean(desk.items, guide.year, room, i)])} />)}</div></>}
+    {step.key === 'gifts' && <div className="hk-ticks">{tick('gifts', 'Rà quà tặng', 'Ai cần quà, quà nào đã mua')}{tick('dates', 'Rà ngày quan trọng', 'Giỗ, sinh nhật, ngày về quê')}</div>}
+    {step.key === 'story' && <><p className="tq-say">Đọc đoạn “Năm {guide.year} của tôi”, rồi đánh dấu khi xong.</p><div className="hk-ticks">{tick('story', 'Đã đọc lại năm của mình', 'Có thể chép lại để giữ')}</div></>}
+    {step.key === 'vision' && <p className="tq-say">{guide.hasMotto ? `Đã có câu cho năm ${guide.next}.` : `Viết một câu cho năm ${guide.next}.`} {guide.visionItems ? units(`Đã có ${guide.visionItems} trên 3 mục trên bảng tầm nhìn.`) : 'Đặt ba điều bạn muốn lên bảng tầm nhìn.'}</p>}
+  </Panel>;
+}
+/** Việc đánh dấu xong; `undo` là việc bỏ dấu lại được (dọn nhà), việc khác chỉ đánh dấu một chiều. */
+const Tick = ({ on, title, note, undo = false, onClick }: { on: boolean; title: string; note?: string; undo?: boolean; onClick: () => void }) => <button type="button" className="hk-check" aria-pressed={on} aria-disabled={on && !undo || undefined} onClick={onClick}><i aria-hidden="true"><Check size={16} strokeWidth={3} /></i><span><strong>{title}</strong>{note && <small>{note}</small>}</span></button>;

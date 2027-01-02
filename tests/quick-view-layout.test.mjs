@@ -180,7 +180,8 @@ test('closing a dialog opened from Xem nhanh hands the screen back instead of le
   // Xem nhanh is a modal overlay inside the app underlay; a dialog on top makes the underlay inert while open.
   // On close, only dialogs outside the underlay (stacked dialogs) keep it inert.
   const dialog = src('components/life-dialog.tsx');
-  assert.match(dialog, /if\(underlay\)underlay\.inert=wasInert\|\|Array\.from\(host\.querySelectorAll\('\[role=dialog\]\[aria-modal=true\]'\)\)\.some\(modal=>modal!==section&&!underlay\.contains\(modal\)\);/);
+  assert.match(dialog, /if\(underlay\)releaseUnderlay\(underlay,\(\)=>Array\.from\(host\.querySelectorAll\('\[role=dialog\]\[aria-modal=true\]'\)\)\.some\(modal=>modal!==section&&!underlay\.contains\(modal\)\)\);/);
+  assert.match(dialog, /underlay\.inert=hold\.before\|\|keep\(\);/);
 });
 
 test('Xem nhanh: nền như trang Thông báo; Cần để ý có bảng bốn ô số để lọc, Nên làm tiếp với Xong và Để mai, các dòng như thẻ thông báo; Các góc sống là lưới 3 cột có nhãn tình trạng', () => {

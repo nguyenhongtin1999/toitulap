@@ -1,9 +1,10 @@
 import test from 'node:test';
-import {mkdir,mkdtemp,writeFile,rm} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {build} from 'esbuild';
+import {build,transform} from 'esbuild';
 
 test('LifeDialog keeps Close separate from optional local Back, with the existing default and closing guard',async()=>{
  const runtime=new URL('../.sites-runtime/',import.meta.url);await mkdir(runtime,{recursive:true});const dir=await mkdtemp(new URL('dialog-back-',runtime));
@@ -23,4 +24,17 @@ export const useRef=value=>{const f=globalThis.__dialogBackHarness,i=f.index++;r
   }}]});
   const result=await promisify(execFile)(process.execPath,[outfile],{cwd:new URL('../',import.meta.url),maxBuffer:1024*1024});console.log(result.stdout.trim());
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+// Xoá một thứ đang mở ở hai hộp thoại chồng nhau thì cả hai đóng cùng lúc: trang phía sau phải bấm lại được.
+test('Two stacked dialogs closing in the same step unlock the page, and a page that was already locked stays locked',async()=>{
+ const source=await readFile(new URL('../components/life-dialog.tsx',import.meta.url),'utf8');
+ const rules=source.split('\n').filter(line=>/^const (holds|holdUnderlay|releaseUnderlay)=/.test(line));assert.equal(rules.length,3);
+ const {code}=await transform(rules.join('\n')+'\nexport {holdUnderlay,releaseUnderlay};',{loader:'ts',format:'esm'});
+ const {holdUnderlay,releaseUnderlay}=await import('data:text/javascript,'+encodeURIComponent(code)),none=()=>false;
+ const page={inert:false};holdUnderlay(page);holdUnderlay(page);assert.equal(page.inert,true);
+ releaseUnderlay(page,none);assert.equal(page.inert,true);releaseUnderlay(page,none);assert.equal(page.inert,false);
+ holdUnderlay(page);releaseUnderlay(page,()=>true);assert.equal(page.inert,true);
+ const locked={inert:true};holdUnderlay(locked);releaseUnderlay(locked,none);assert.equal(locked.inert,true);
+ assert.match(source,/if\(underlay\)holdUnderlay\(underlay\);/);assert.match(source,/if\(underlay\)releaseUnderlay\(underlay,/);
 });
