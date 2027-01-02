@@ -35,7 +35,7 @@ export function WeekPart({ goals, books, score, story, today, notify, onOpenArea
     {(!fresh || before || (goals.items.some(item => item.kind === 'commit'))) && <WeekTasks goals={goals} books={books} today={today} notify={notify} onOpenArea={onOpenArea} />}
     {(!fresh || before) && <EightWeeks score={score} today={today} />}
     <ArticleLink id="diem-tu-lap" Panel={HabitArticlePanel} />
-    <button type="button" className="td-toggle" role="switch" aria-checked={shown} onClick={() => setShown(!shown)}><strong>Hiện điểm ở trang Hôm nay</strong><i aria-hidden="true" /></button>
+    <button type="button" className="td-toggle" role="switch" aria-checked={shown} onClick={() => setShown(!shown)}><strong>Hiện điểm ở Sổ ghi hôm nay</strong><i aria-hidden="true" /></button>
     <p className="tq-note">Điểm chỉ nhìn nhịp sinh hoạt trong tuần, không đánh giá con người bạn. Mảng chưa dùng thì không bị tính, trọng số chia lại cho các mảng còn lại. Mọi phép tính làm ngay trên máy này.</p>
     {area && <AreaPanel area={area} score={score} early={justStarted(score, today)} onClose={() => setArea(null)} onOpenArea={onOpenArea} />}
   </>;

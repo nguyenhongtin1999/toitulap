@@ -188,7 +188,7 @@ type Faq = { q: string; a: string; go?: { label: string; to: FaqTarget; anchor?:
 /** Câu hỏi thường gặp theo chủ đề; câu nào có nút thì mở thẳng trang cài đặt liên quan. */
 const FAQ_GROUPS: { title: string; items: Faq[] }[] = [
   { title: "Bắt đầu", items: [
-    { q: "Bắt đầu từ đâu?", a: "Mở Hôm nay để chọn một việc vừa sức. Dùng Trợ lý khi chưa biết bắt đầu thế nào, hoặc Tìm kiếm để mở nhanh công cụ và hướng dẫn xử lý tình huống.", go: { label: "Mở Hướng dẫn bắt đầu", to: "start" } },
+    { q: "Bắt đầu từ đâu?", a: "Mở Hôm nay để xem gợi ý theo khung giờ: ăn gì, mặc gì, đi đâu, nghỉ sao. Dùng Trợ lý khi chưa biết bắt đầu thế nào, hoặc Tìm kiếm để mở nhanh công cụ và hướng dẫn xử lý tình huống.", go: { label: "Mở Hướng dẫn bắt đầu", to: "start" } },
     { q: "“Đã lưu” khác “Bộ sưu tập” và “Ngoại tuyến” thế nào?", a: "Đã lưu tổng hợp những nội dung bạn đã giữ ở các mini app. Bộ sưu tập giúp sắp xếp chúng vào thư mục; một nội dung có thể ở nhiều thư mục. Bỏ dấu lưu tại một nguồn không xoá nội dung gốc hoặc mục đã cất trong thư mục. Ngoại tuyến là bản đọc cần tải về riêng để mở khi mất mạng.", go: { label: "Mở Đã lưu", to: "saved" } },
     { q: "“Trên thiết bị” trong Tìm kiếm là gì?", a: "Từ khóa được lọc trực tiếp trong trình duyệt, trên danh sách công cụ và tình huống có sẵn. Nội dung tìm kiếm không được lưu vào lịch sử. Nhãn này không phải nút bật ngoại tuyến hay công cụ tìm tất cả tệp trong điện thoại." },
   ] },
@@ -483,7 +483,7 @@ export function PersonalMenu({ renderAppIcon, view, onView, entries, guides, sav
     {view === "start" && <>
       <PageHead Icon={BookOpen} tint="ink" title="Bắt đầu từ việc nhỏ." text="Không cần tạo tài khoản hay hoàn thành một bảng thiết lập dài để dùng ứng dụng." />
       <div className="personal-start-steps">
-        <article><span className="personal-start-icon" aria-hidden="true"><ListChecks size={19} /></span><div><h3>Có một việc cần làm?</h3><p>Mở Hôm nay để chọn một bước vừa sức. Việc riêng có thể ghi vào Khay trước, chưa cần xếp lịch.</p><button onClick={onOpenToday}>Mở Hôm nay <ChevronRight size={16} /></button></div></article>
+        <article><span className="personal-start-icon" aria-hidden="true"><ListChecks size={19} /></span><div><h3>Đang phân vân điều gì?</h3><p>Mở Hôm nay để xem gợi ý theo khung giờ và chọn nhanh một thứ. Việc riêng có thể ghi vào Khay trước, chưa cần xếp lịch.</p><button onClick={onOpenToday}>Mở Hôm nay <ChevronRight size={16} /></button></div></article>
         <article><span className="personal-start-icon" aria-hidden="true"><Search size={19} /></span><div><h3>Chưa biết dùng công cụ nào?</h3><p>Tìm bằng lời thường dùng như “mất giấy tờ” hoặc “chia tiền”. Kết quả được lọc trên thiết bị.</p><button onClick={onSearch}>Mở Tìm kiếm <ChevronRight size={16} /></button></div></article>
         <article><span className="personal-start-icon" aria-hidden="true"><ShieldAlert size={19} /></span><div><h3>Cần xử lý chuyện gấp?</h3><p>Mở Trung tâm Sự Cố để xem bước an toàn trước, điều cần tránh và cách theo dõi tiếp.</p><button onClick={onIncident}>Mở Sự Cố <ChevronRight size={16} /></button></div></article>
       </div>

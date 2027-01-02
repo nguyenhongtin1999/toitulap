@@ -233,8 +233,7 @@
 html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) button:active {transform:none}
 /* Sổ ghi hôm nay, mở từ nút ba chấm của trang gợi ý */
-:root .iphone-shell .life-day-page .day-back {display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:16px 0 14px;padding:0 16px 0 10px;border:0;border-radius:22px;background:var(--tp-card);color:var(--tp-deep);font-size:.9375rem;font-weight:720;letter-spacing:-.02em}
-.today-book-head {display:flex;flex-direction:column;gap:3px}
+.today-book-head {display:flex;flex-direction:column;gap:3px;margin-top:22px}
 :root .iphone-shell .today-book-head h2 {margin:0;font-size:1.625rem;font-weight:800;line-height:1.15;letter-spacing:-.045em;color:var(--tb-ink)}
 :root .iphone-shell .today-book-head p {margin:0;font-size:.875rem;color:var(--tb-muted)}
 :root .iphone-shell .today-book-all {display:inline-flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:50px;margin:18px 0 0;border:0;border-radius:25px;background:var(--tp-card);color:var(--tp-deep);font-size:.9375rem;font-weight:720;letter-spacing:-.02em}

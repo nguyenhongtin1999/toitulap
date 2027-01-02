@@ -20,7 +20,7 @@ import type {TodayFeature} from '../content/today-content';
 import type {PersonalTask} from '../lib/task-board';
 import type {DayAction} from './day-action-view';
 import {TodayDailyCards,EveningCard} from './today-life-cards';
-import type {BookPart} from './today-picks-sheets';
+import type {BookPart} from '../lib/today-book';
 
 type Props={/** Mở từ tấm Sổ ghi thì chỉ hiện đúng phần này; null là cả sổ. Phần nào chưa có thẻ thì vẫn hiện cả sổ (app/today-bold.css). */part?:BookPart|null;onAll?:()=>void;items:PersonalTask[];now:Date;ready:boolean;useHistory:boolean;onOpen:(action:DayAction)=>void;notify:(message:string)=>void};
 const sameTarget=(a:DayAction,b:DayAction)=>a.kind===b.kind&&a.appId===b.appId&&a.recordId===b.recordId;

@@ -2,23 +2,25 @@
 // Trang Hôm nay: gợi ý theo khung giờ, bám Giờ sinh hoạt. Mỗi lúc hỏi đúng một điều hay phân vân, đưa một gợi ý kèm lý do, rồi tới lựa chọn khác.
 // Không điểm danh, không tự thêm việc; chỉ nhắc khi người dùng đặt. Cách tính ở lib/today-picks.ts, nội dung ở content/today-picks.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BedDouble, BellPlus, Bell, CalendarClock, Check, ChevronRight, Clock3, Hourglass, Lightbulb, ListTodo, MapPin, Moon, RefreshCw, Settings2, Shuffle, Sun, Sunrise, Sunset, Wallet, X } from 'lucide-react';
+import { BedDouble, Bell, BellPlus, BrushCleaning, Cake, CalendarClock, CalendarRange, Check, ChevronDown, ChevronRight, Clock3, HeartPulse, History, Hourglass, Lightbulb, ListTodo, Mail, MapPin, Moon, Pill, RefreshCw, Settings2, Shuffle, Stethoscope, Sun, Sunrise, Sunset, Users, UtensilsCrossed, Wallet, Wrench, X } from 'lucide-react';
 import '../app/today-picks.css';
 import { dayRhythm, emptyDayRhythm, RHYTHM_PHASES, rhythmContext, saveRhythmSettings } from '../lib/day-rhythm.mjs';
 import type { DayRhythm, RhythmContext, RhythmSettings } from '../lib/day-rhythm-types';
 import { actionText, costText, fillText, findPick, nextSlot, pickArt, pickReason, priceText, timeText, tonesOf, type PickQuestion, type PickSlot, type TodayPick } from '../lib/today-picks';
-import { todayReminders } from '../lib/today-view.mjs';
+import type { KeptIcon, KeptRow } from '../lib/kept-today';
+import type { BookPart } from '../lib/today-book';
 import type { Reminder } from '../lib/everyday';
 import { uid } from '../lib/everyday';
 import type { PersonalTask } from '../lib/task-board';
 import { useAccount } from './account-provider';
 import { RecurringRunner } from './cash-plan-panels';
-import { openRecurringTab, useDueSoon, type DueTarget } from './commitments-workspace';
+import { openRecurringTab, type DueTarget } from './commitments-workspace';
 import type { DayAction } from './day-action-view';
 import { useLife } from './life-workspace';
 import { RhythmMusicDialog, RhythmSettingsDialog } from './today-rhythm';
-import { AfterPick, Art, artUrl, BookSheet, copyText, ListSheet, PickSheet, RemindSheet, shortName, type BookPart } from './today-picks-sheets';
+import { AfterPick, Art, artUrl, BookSheet, copyText, ListSheet, PickSheet, RemindSheet, shortName } from './today-picks-sheets';
 import { isNightScene, TodayWindow } from './today-window';
+import { useKeptToday, type DayReminder } from './use-kept-today';
 import { useTodayPicks } from './use-today-picks';
 
 export type TodayPicksProps = {
@@ -27,7 +29,7 @@ export type TodayPicksProps = {
   /** Mở trang ghi chú với câu mở đầu có sẵn. */ onNote: (text: string) => void;
   /** Mở bảng lời nhắc đầy đủ: ngày, giờ, lặp lại. */ onReminder: (draft: Reminder) => void;
   /** Tấm “Sổ ghi của bạn” mở từ nút ba chấm trên hàng thẻ. */ more: boolean; onMore: (open: boolean) => void;
-  onBook: (part: BookPart) => void; onGoal: () => void; onReview: () => void;
+  /** Mở Sổ ghi ở một phần; null là cả sổ. */ onBook: (part: BookPart | null) => void; onGoal: () => void; onReview: () => void;
 };
 type Open = { kind: 'list' } | { kind: 'pick'; pick: string; pool?: string[]; fromList?: boolean } | { kind: 'remind'; text: string } | null;
 const PHASE_ICON = { overnight: Moon, early: Sunrise, homeward: Sunset, evening: Moon, winddown: BedDouble } as Partial<Record<string, typeof Sun>>;
@@ -47,7 +49,7 @@ function Top({ context, scene, slot, preview, turn, onPreview, onSettings, onShu
   return <section className="tp-top" aria-label="Gợi ý theo nhịp 24 giờ">
     <div className="tp-clock"><p><b><Clock3 size={21} strokeWidth={2.3} aria-hidden="true" /><time dateTime={`${context.day}T${context.time}:00+07:00`}>{context.time}</time></b><span>Giờ Việt Nam, {dateText(context.day)}</span></p><button type="button" onClick={onSettings}><Settings2 size={19} strokeWidth={2.2} aria-hidden="true" />Giờ sinh hoạt</button></div>
     <div className="tp-hero"><TodayWindow slot={scene} /><small>{preview && 'Xem thử: '}{context.label}</small><h2>Theo nhịp<br /><em>của bạn.</em></h2>
-      <p>{context.quiet ? <><span>Nhạc nhẹ, góc yên.</span> <span>Chọn một khoảng hợp mình.</span></> : <><span>Ăn gì, nghỉ sao, làm gì cho tiện?</span> <span>Chọn theo ý mình.</span></>}</p>
+      <p>{context.quiet ? <><span>Nhạc nhẹ, góc yên.</span> <span>Chọn một{'\u00a0'}khoảng hợp mình.</span></> : <><span>Ăn gì, nghỉ sao, làm gì cho tiện?</span> <span>Chọn theo ý mình.</span></>}</p>
       <footer><span>{preview ? `Hiện tại ${context.time}` : context.personal ? context.range : 'Gợi ý theo giờ Việt Nam'}</span><button type="button" onClick={onShuffle}><RefreshCw size={18} strokeWidth={2.4} key={turn} data-turn={turn > 0 || undefined} aria-hidden="true" />Đổi gợi ý</button></footer></div>
     <div className="tp-rail" ref={rail} role="group" aria-label="Xem gợi ý theo khung giờ">{RHYTHM_PHASES.map(part => { const Icon = PHASE_ICON[part.id] ?? Sun; return <button type="button" key={part.id} aria-pressed={part.id === shown} onClick={() => onPreview(part.id === slot ? null : part.id)}><span><Icon size={17} strokeWidth={2.2} aria-hidden="true" />{part.short}</span><b>{part.sample}</b>{preview && part.id === slot && <i aria-label="Khung giờ hiện tại" />}</button>; })}</div>
     {preview && <button type="button" className="tp-now" onClick={() => onPreview(null)}><Clock3 size={18} strokeWidth={2.3} aria-hidden="true" />Về khung hiện tại</button>}
@@ -55,12 +57,12 @@ function Top({ context, scene, slot, preview, turn, onPreview, onSettings, onShu
 }
 
 /* ---------------------------------------------------------------- lời nhắc và mốc của người dùng */
-type Kept = { key: string; icon: 'bell' | 'task' | 'due'; when: string; title: string; onOpen: () => void; onSkip?: () => void };
-const KEPT_ICON = { bell: Bell, task: ListTodo, due: CalendarClock };
-/** Chỉ hiện khi hôm nay có lời nhắc đã đặt, việc đã ghi ngày, hay khoản sắp đến hạn. */
-function KeptToday({ rows, rest, onAll }: { rows: Kept[]; rest: number; onAll: () => void }) {
+const KEPT_ICON: Record<KeptIcon, typeof Sun> = { bell: Bell, task: ListTodo, due: CalendarClock, pill: Pill, visit: Stethoscope, sick: HeartPulse, block: CalendarRange, date: Cake, people: Users, meal: UtensilsCrossed, chores: BrushCleaning, fix: Wrench, letter: Mail, look: History };
+/** Chỉ hiện khi người dùng đã ghi gì đó cho hôm nay: lời nhắc, thuốc, việc có ngày, khoản sắp đến hạn, sinh nhật… Bốn dòng đầu, bấm để xem hết. */
+function KeptToday({ rows, onOpen, onSkip }: { rows: readonly KeptRow[]; onOpen: (row: KeptRow) => void; onSkip: (row: KeptRow) => void }) {
+  const [all, setAll] = useState(false), shown = all ? rows : rows.slice(0, rows.length === 5 ? 5 : 4);
   if (!rows.length) return null;
-  return <section className="tp-kept" aria-labelledby="tp-kept-title"><h3 id="tp-kept-title">Hôm nay cần nhớ</h3><ul>{rows.map(row => { const Icon = KEPT_ICON[row.icon]; return <li key={row.key}><button type="button" onClick={row.onOpen}><Icon size={19} strokeWidth={2.2} aria-hidden="true" /><b>{row.when}</b><span>{row.title}</span>{!row.onSkip && <ChevronRight size={19} strokeWidth={2.3} aria-hidden="true" />}</button>{row.onSkip && <button type="button" className="tp-skip" aria-label={`Bỏ nhắc ${row.title}`} onClick={row.onSkip}><X size={19} strokeWidth={2.4} aria-hidden="true" /></button>}</li>; })}</ul>{rest > 0 && <button type="button" className="tp-text" onClick={onAll}>Còn {rest} mốc khác<ChevronRight size={17} strokeWidth={2.6} aria-hidden="true" /></button>}</section>;
+  return <section className="tp-kept" aria-labelledby="tp-kept-title"><h3 id="tp-kept-title">Hôm nay cần nhớ</h3><ul>{shown.map(row => { const Icon = KEPT_ICON[row.icon], bell = row.icon === 'bell'; return <li key={row.key}><button type="button" onClick={() => onOpen(row)}><Icon size={19} strokeWidth={2.2} aria-hidden="true" /><b>{row.when}</b><span>{row.title}</span>{!bell && <ChevronRight size={19} strokeWidth={2.3} aria-hidden="true" />}</button>{bell && <button type="button" className="tp-skip" aria-label={`Bỏ nhắc ${row.title}`} onClick={() => onSkip(row)}><X size={19} strokeWidth={2.4} aria-hidden="true" /></button>}</li>; })}</ul>{rows.length > 5 && <button type="button" className="tp-text" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Thu gọn' : `Xem thêm ${rows.length - 4} mốc`}<ChevronDown size={17} strokeWidth={2.6} aria-hidden="true" style={all ? { transform: 'rotate(180deg)' } : undefined} /></button>}</section>;
 }
 
 /** Ba lựa chọn đứng sau gợi ý đang xem, ưu tiên những thứ không trùng hình nhau. */
@@ -79,7 +81,7 @@ function PicksPage(props: TodayPicksProps & { owner: string }) {
   const stored = life.values.diary.rhythm, rhythm: DayRhythm = useMemo(() => life.conflicts.diary ? emptyDayRhythm() : dayRhythm(stored), [life.conflicts.diary, stored]);
   const [preview, setPreview] = useState<string | null>(null), [asked, setAsked] = useState<Record<string, string>>({}), [turns, setTurns] = useState<Record<string, number>>({}), [spin, setSpin] = useState(0), [open, setOpen] = useState<Open>(null), [listed, setListed] = useState(false), [panel, setPanel] = useState<'settings' | 'music' | null>(null);
   const picks = useTodayPicks({ owner, now: at, rhythm, preview, cityFallback: life.values.clothing?.cityId, remember: useHistory }), { clock, settings, questions, chosen } = picks;
-  const context = rhythmContext(at, rhythm, preview) as RhythmContext, due = useDueSoon(clock.day, 3, 'all'), page = useRef<HTMLDivElement>(null);
+  const context = rhythmContext(at, rhythm, preview) as RhythmContext, kept = useKeptToday({ day: clock.day, minute: clock.minute, at, tasks: items, locked }), page = useRef<HTMLDivElement>(null);
   const slotKey = `${clock.day}:${clock.slot}`, question: PickQuestion | undefined = questions.find(row => row.id === asked[slotKey]) ?? questions[0], turnKey = question ? `${slotKey}:${question.id}` : '', turn = turns[turnKey] ?? 0;
   const pills = useCentered(turnKey), picked = question && chosen[question.id] ? findPick(chosen[question.id]!) : undefined, fit = question ? question.picks.slice(0, question.fit) : [], index = fit.length ? turn % fit.length : 0, pick = picked ?? fit[index];
   const others = pick ? nextThree(fit, index, pick) : [], next = nextSlot(clock);
@@ -108,13 +110,10 @@ function PicksPage(props: TodayPicksProps & { owner: string }) {
     if (!saveReminders([row, ...life.values.diary.reminders])) { notify('Chưa lưu được lời nhắc. Thử lại sau một chút.'); return; }
     setOpen(null); notify(`Sẽ nhắc “${title}” lúc ${time.replace(/^0/, '')}${day === clock.day ? '' : ' ngày mai'}.`);
   };
-  const skip = (row: Reminder & { occurrence: string }) => { const mark = (ack: string) => saveReminders(life.values.diary.reminders.map(item => item.id === row.id ? { ...item, ack } : item)); if (mark(row.occurrence)) notify(`Đã bỏ nhắc “${row.title}” hôm nay.`, () => { void mark(row.ack); }); else notify('Chưa lưu được. Thử lại sau một chút.'); };
+  const skip = (row: DayReminder) => { const mark = (ack: string) => saveReminders(life.values.diary.reminders.map(item => item.id === row.id ? { ...item, ack } : item)); if (mark(row.occurrence)) notify(`Đã bỏ nhắc “${row.title}” hôm nay.`, () => { void mark(row.ack); }); else notify('Chưa lưu được. Thử lại sau một chút.'); };
   const openDue = (target: DueTarget) => onOpen(target === 'garage' ? act('transport', 'transport:garage', 'Xe của tôi') : target === 'home' ? act('homecare', 'house:homebook', 'Sổ nhà') : target === 'papers' ? act('documents', 'papers:warranty', 'Bảo hành và thẻ') : act('money', `wallet:${target}`, 'Ví'));
-  const kept: Kept[] = [
-    ...(locked ? [] : (todayReminders(life.values.diary.reminders, at) as (Reminder & { occurrence: string })[]).filter(row => row.occurrence === clock.day).map(row => ({ key: `r:${row.id}`, icon: 'bell' as const, when: row.time.replace(/^0/, ''), title: row.title, onOpen: () => props.onReminder(row), onSkip: () => skip(row) }))),
-    ...items.filter(row => row.promoted && !row.done && !row.deletedAt && !row.archivedAt && row.dueOn === clock.day).map(row => ({ key: `t:${row.id}`, icon: 'task' as const, when: 'Hôm nay', title: row.text, onOpen: () => onOpen(act('tasks', 'task', 'Việc', row.id)) })),
-    ...due.map(row => ({ key: `d:${row.key}`, icon: 'due' as const, when: row.due.daysLeft < 0 ? 'Trễ hạn' : row.due.daysLeft === 0 ? 'Hôm nay' : row.due.daysLeft === 1 ? 'Mai' : `${row.due.daysLeft} ngày`, title: row.title, onOpen: () => { if (row.card) openRecurringTab('card'); openDue(row.target); } })),
-  ];
+  const openKept = ({ go }: KeptRow) => { if (go.to === 'reminder') { const row = kept.reminders.find(item => item.id === go.id); if (row) props.onReminder(row); } else if (go.to === 'due') { if (go.card) openRecurringTab('card'); openDue(go.target as DueTarget); } else if (go.to === 'book') props.onBook(go.part); else onOpen(act(go.app, go.kind, go.title, go.record)); };
+  const skipKept = ({ go }: KeptRow) => { const row = go.to === 'reminder' && kept.reminders.find(item => item.id === go.id); if (row) skip(row); };
   const saveSettings = (value: RhythmSettings, baseline: string) => { try { return !locked && life.set('diary', { ...life.values.diary, rhythm: saveRhythmSettings(dayRhythm(life.values.diary.rhythm), value, baseline), updatedAt: Date.now() }); } catch { return false; } };
 
   const tones = tonesOf([pick, ...others]), cost = costText(pick, question.id), CostIcon = priceText(pick) || cost.startsWith('Không') ? Wallet : Hourglass, reason = pickReason(clock, question.id, pick, settings), sheet = open?.kind === 'pick' ? findPick(open.pick) : undefined;
@@ -134,7 +133,7 @@ function PicksPage(props: TodayPicksProps & { owner: string }) {
     <span className="day-visually-hidden" role="status" aria-live="polite">{picked ? 'Bạn đã chọn' : 'Gợi ý'}: {pick.name}</span>
     {others.length > 0 && <section className="tp-others" aria-labelledby="tp-others-title"><header><h3 id="tp-others-title">Hoặc chọn</h3><button type="button" className="tp-text" onClick={() => { setListed(true); setOpen({ kind: 'list' }); }}>Xem cả {question.picks.length}<ChevronRight size={17} strokeWidth={2.6} aria-hidden="true" /></button></header>
       <div>{others.map((row, i) => <button type="button" key={row.id} data-tone={tones[i + 1]} onClick={() => setOpen({ kind: 'pick', pick: row.id })}><Art name={pickArt(row)} eager /><b>{shortName(row)}</b><span>{priceText(row) || timeText(row)}</span></button>)}</div></section>}
-    <KeptToday rows={kept.slice(0, 4)} rest={kept.length - 4} onAll={() => onOpen(act('calendar', 'app', 'Lịch'))} />
+    <KeptToday rows={kept.rows} onOpen={openKept} onSkip={skipKept} />
     <button type="button" className="tp-next" onClick={() => { show(next.slot === current ? null : next.slot); page.current?.closest('.mini-app-scroll')?.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); }}><span><small>{next.when}</small><b>{next.title}</b></span><em aria-hidden="true">{next.rows.map((row, i) => <i key={row[0]} data-tone={(['yellow', 'sky', 'pink'] as const)[i]}><Art name={row[2]} /></i>)}</em></button>
     <button type="button" className="tp-row" onClick={() => setOpen({ kind: 'remind', text: '' })}><i><BellPlus size={21} strokeWidth={2.2} aria-hidden="true" /></i><span><b>Nhắc tôi một việc</b>Chỉ nhắc khi bạn đặt</span><ChevronRight size={20} strokeWidth={2.3} aria-hidden="true" /></button>
     {unset && !locked && <button type="button" className="tp-row" onClick={() => setPanel('settings')}><i><Settings2 size={21} strokeWidth={2.2} aria-hidden="true" /></i><span><b>Đặt Giờ sinh hoạt</b>Biết giờ giấc thì gợi ý sát hơn</span><ChevronRight size={20} strokeWidth={2.3} aria-hidden="true" /></button>}

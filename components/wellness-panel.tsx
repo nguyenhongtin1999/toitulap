@@ -64,7 +64,7 @@ export function WaterEnergyPanel({ items, today, apply }: { items: readonly Life
       <p className="life-caption">{week.waterAvg === null ? 'Cột xanh là lượng nước so với mốc, số trên cột là pin trung bình.' : `Trung bình ${ml(week.waterAvg)} mỗi ngày đã ghi, ${week.goalDays}/7 ngày đủ mốc.`}{low && week.energyAvg !== null ? ` Pin thấp nhất vào buổi ${ENERGY_PARTS.find(([p]) => p === low[0])![1].toLowerCase()} (${dec(Math.round(low[1]! * 10) / 10)}/5).` : ''}</p>
     </div>
     <ArticleLink id="pin-co-the" />
-    <label className="commit-check"><input type="checkbox" checked={shown} onChange={e => setShown(e.target.checked)} />Hiện nước và năng lượng ở trang Hôm nay</label>
+    <label className="commit-check"><input type="checkbox" checked={shown} onChange={e => setShown(e.target.checked)} />Hiện nước và năng lượng ở Sổ ghi hôm nay</label>
     <p className="life-caption">2 lít là mức tham khảo. Nhu cầu thật tuỳ cơ thể, thời tiết và vận động; nếu bác sĩ dặn hạn chế nước, hãy làm theo bác sĩ.</p>
     {message && <p className="day-visually-hidden" role="status">{message}</p>}
     {goalEdit !== null && <LifeDialog title="Mốc nước mỗi ngày" onClose={() => setGoalEdit(null)} className="habits-sheet" footer={<div className="life-actions"><button type="button" className="life-secondary" onClick={() => setGoalEdit(null)}>Huỷ</button><button type="button" className="life-primary" onClick={() => { const n = Number(goalEdit.replace(/\D/g, '')); if (n >= 500 && n <= 5000 && water.setGoal(n)) { setGoalEdit(null); setMessage(`Mốc mới: ${ml(n)}.`); } }}>Lưu</button></div>}>

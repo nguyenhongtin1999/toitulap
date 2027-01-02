@@ -152,11 +152,14 @@ export function SickPlanPanel({ items, apply, today }: { items: readonly LifeIte
   </div>;
 }
 
-export function SickTodayCard({ today }: { today: string }) {
-  const health = useLifeSpace('health'), kitchen = useLifeSpace('kitchen');
-  const touched = useRef('');
-  const mode = sickMode(health.items);
+/** Đang bật chế độ ngày ốm thì đếm hôm nay, mỗi ngày một lần. Trang Hôm nay và thẻ dưới đây dùng chung. */
+export function useSickDay(today: string) {
+  const health = useLifeSpace('health'), touched = useRef('');
   useEffect(() => { if (!health.ready || touched.current === today) return; touched.current = today; const c = sickTouch(health.items, today); if (c) health.apply([c]); }, [health.ready, health.items, health, today]);
+  return sickMode(health.items);
+}
+export function SickTodayCard({ today }: { today: string }) {
+  const health = useLifeSpace('health'), kitchen = useLifeSpace('kitchen'), mode = useSickDay(today);
   if (!health.ready || !mode.since) return null;
   const plan = sickPlan(health.items), doses = dosesOn(health.items, today), dishes = kitchen.items.filter(i => i.kind === 'dish');
   const day = mode.days.filter(d => d >= mode.since!).length;

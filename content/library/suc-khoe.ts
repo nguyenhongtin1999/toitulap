@@ -42,7 +42,7 @@ export const SUC_KHOE: LibraryDraft[] = [
       'Bạn hiếm khi thấy khát và nước tiểu trong hoặc vàng nhạt: thường là đã đủ. Nước tiểu vàng sẫm, đau đầu, mệt, khô miệng là dấu hiệu nên uống thêm.'],
     ['Mẹo để uống đều',
       'Để một bình nước trong tầm mắt trên bàn làm việc. Uống một ly khi thức dậy và một ly cạnh mỗi bữa ăn. Ưu tiên nước lọc; nước ngọt, trà sữa có nước nhưng kèm nhiều đường.',
-      'Dùng nút cộng nước ở trang Hôm nay hoặc trong Sức khoẻ, và đặt Lịch uống nước nếu bạn hay quên.'],
+      'Dùng nút cộng nước ở Sổ ghi hôm nay hoặc trong Sức khoẻ, và đặt Lịch uống nước nếu bạn hay quên.'],
     ['Uống gì, hạn chế gì',
       'Nước lọc, nước canh, sữa không đường, trà loãng đều tính vào lượng nước. Cà phê, trà đặc vẫn góp nước nhưng nên giữ ở mức vừa phải và tránh buổi tối. Nước ngọt có ga, trà sữa, nước tăng lực chứa nhiều đường, nên coi là đồ thỉnh thoảng, không phải cách để uống đủ nước. Rượu bia không thay được nước lọc.'],
   ],

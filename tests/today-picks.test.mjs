@@ -7,6 +7,8 @@ import {PICK_LISTS, QUESTION_TEXT, TODAY_PLAN} from '../content/today-questions.
 import {costText, daysBetween, daysToTet, fillText, findPick, isPickSlot, messagesOf, minutesToLeave, momentNote, nextSlot, pickArt, pickClock, pickLink, pickQuestions, pickReason, pickSky, questionNote, questionRows, reminderTimes, shiftDay, sunset, timeText, tonesOf} from '../lib/today-picks.ts';
 import {chosenIn, emptyPicksBook, PICKS_KEEP_DAYS, readPicksBook, recentPicks, setChosen, setHidden} from '../lib/today-picks-book.ts';
 import {emptyDayRhythm} from '../lib/day-rhythm.mjs';
+import {BOOK_PARTS, isBookPart} from '../lib/today-book.ts';
+import {P30_TASKS} from '../lib/program30.ts';
 import {EXPLORE_EDITORIAL, EXPLORE_PODCASTS, EXPLORE_VIDEOS} from '../content/explore-catalog.ts';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -201,4 +203,14 @@ test('trang gợi ý nằm ở gói riêng, chỉ nhắc khi người dùng đ�
   assert.equal(page.match(/saveReminders\(/g).length, 2, 'lời nhắc chỉ được ghi khi bấm Nhắc hoặc Bỏ nhắc');
   // Sổ ghi vẫn còn đủ: bản tin, ghi nhanh, nước, bữa ăn, thói quen, việc nhà, viết buổi tối, xếp khung giờ.
   for (const part of ['brief', 'log', 'water', 'meals', 'habits', 'chores', 'evening', 'blocks']) assert.match(sheets, new RegExp(`\\['${part}', '`), part);
+});
+
+test('Sổ ghi: chọn phần nào hiện đúng phần đó, nút trở về nằm trên thanh tiêu đề, lộ trình 30 ngày mở thẳng Viết buổi tối', () => {
+  const css = read('app/today-bold.css'), day = read('components/day-workspace.tsx'), page = read('app/page.tsx');
+  for (const part of BOOK_PARTS.filter(part => part !== 'habits' && part !== 'chores')) assert.ok(css.includes(`.today-book[data-part="${part}"]:has(`), part);
+  assert.match(day, /const inside=\['daily','goal','review'\]\.includes\(tab\);/); assert.match(day, /onBackChange\?\.\(\(\)=>setTab\(initial\)\)/);
+  assert.match(page, /onBackChange=\{registerDayBack\}/); assert.match(page, /: dayPageOpen \? \(\) => dayBack\.current\?\.\(\)/); assert.match(page, /\|\| dayPageOpen \|\|/);
+  const evening = Object.values(P30_TASKS).flat().filter(task => task.target.app === 'today');
+  assert.ok(evening.length >= 6 && evening.every(task => task.target.view === 'evening' && isBookPart(task.target.view)));
+  assert.ok(!isBookPart('new-entry') && !isBookPart(undefined));
 });

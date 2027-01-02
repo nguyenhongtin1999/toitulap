@@ -7,6 +7,7 @@ import { ArrowUpRight, BellPlus, BookOpen, CalendarPlus, Check, ChevronRight, Cl
 import { LifeDialog } from './life-dialog';
 import { actionText, costText, fillText, hold, messagesOf, pickArt, pickLink, pickReason, priceText, questionNote, reminderTimes, timeText, tonesOf, type PickQuestion, type TodayPick } from '../lib/today-picks';
 import type { TodayPicksState } from './use-today-picks';
+import type { BookPart } from '../lib/today-book';
 
 export const artUrl = (name: string) => `/today-picks/${name}.webp`;
 export const Art = ({ name, eager = false }: { name: string; eager?: boolean }) => <img src={artUrl(name)} alt="" decoding="async" loading={eager ? 'eager' : 'lazy'} draggable={false} />;
@@ -95,7 +96,6 @@ export function RemindSheet({ picks, text, disabled, onSave, onMore, onClose }: 
 }
 
 /* ---------------------------------------------------------------- sổ ghi */
-export type BookPart = 'log' | 'water' | 'meals' | 'habits' | 'chores' | 'evening' | 'blocks' | 'brief';
 const BOOK: readonly [part: BookPart, title: string, art: string][] = [['brief', 'Bản tin', 'radio'], ['log', 'Ghi nhanh', 'so'], ['water', 'Nước, năng lượng', 'binh'], ['meals', 'Bữa ăn, giấc ngủ', 'trang'], ['habits', 'Thói quen', 'tap'], ['chores', 'Việc nhà', 'ke'], ['evening', 'Viết buổi tối', 'nhatky'], ['blocks', 'Xếp khung giờ', 'lich']];
 export function BookSheet({ onPart, onGoal, onReview, onClose }: { onPart: (part: BookPart) => void; onGoal: () => void; onReview: () => void; onClose: () => void }) {
   return <Sheet title="Sổ ghi của bạn" onClose={onClose} className="tp-plain"><h2>Sổ ghi của bạn</h2><p className="tp-line">Chỉ mở khi bạn muốn ghi hay xem lại.</p>

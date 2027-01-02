@@ -314,6 +314,9 @@ const LOCAL_APP_BACK_LABELS: Partial<Record<MiniAppId, string>> = {
   transport: 'Về tổng quan Đi lại',
   mood: 'Về tổng quan Tâm trạng',
   clothing: 'Về trang chính Mặc gì',
+  today: 'Trở về Hôm nay',
+  journal: 'Trở về Nhật ký',
+  calendar: 'Trở về Lịch',
   homecare: 'Về không gian '+HOME_APP_NAME,
 };
 
@@ -1326,6 +1329,9 @@ function HomePage() {
   // Mặc gì giữ đường đi của riêng nó. `deep` là còn trang nằm bên dưới, khi đó nút trở về gỡ trang đó trước rồi mới tính chuyện rời ứng dụng.
   const clothingBack=useRef<(()=>void)|null>(null),[clothingBackTo,setClothingBackTo]=useState<'root'|'page'|'section'>('root'),[clothingAsked,setClothingAsked]=useState(0);
   const registerClothingBack=useCallback((back:(()=>void)|null,deep=false)=>{clothingBack.current=back;setClothingBackTo(back?deep?'page':'section':'root');},[]);
+  // Hôm nay, Nhật ký, Lịch: Sổ ghi, mục tiêu tháng, nhìn lại là trang con, nút trở về đưa về đúng thẻ vừa mở chúng.
+  const dayBack=useRef<(()=>void)|null>(null),[dayCanGoBack,setDayCanGoBack]=useState(false);
+  const registerDayBack=useCallback((back:(()=>void)|null)=>{dayBack.current=back;setDayCanGoBack(!!back);},[]);
   const updateClothingLive=useCallback((live:ClothingLive)=>setClothingLive(live),[]);
   const [moodView,setMoodView]=useState<MoodView>("home");
   const [moodLive,setMoodLive]=useState<MoodLive>(null);
@@ -2178,6 +2184,7 @@ function HomePage() {
   });
 
   const previousAppRoute = navigation.history.at(-1);
+  const dayPageOpen = dayCanGoBack && (activeApp === 'today' || activeApp === 'journal' || activeApp === 'calendar');
   const localAppBack = activeApp === 'tasks' && taskCanGoBack ? () => taskBack.current?.()
     : activeApp === 'profile' && profileCanGoBack ? () => profileBack.current?.()
     : activeApp === 'explore' && libraryCanGoBack ? () => libraryBack.current?.()
@@ -2189,10 +2196,11 @@ function HomePage() {
     : activeApp === 'transport' && transportView !== 'home' ? () => setTransportView('home')
     : activeApp === 'mood' && moodView !== 'home' ? () => setMoodView('home')
     : activeApp === 'clothing' && clothingBackTo !== 'root' ? () => clothingBack.current?.()
+    : dayPageOpen ? () => dayBack.current?.()
     : activeApp === 'homecare' && houseCanGoBack ? () => houseBack.current?.()
     : activeApp === 'fixes' && fixesCanGoBack ? () => fixesBack.current?.()
     : activeApp === 'homecare' && houseView !== 'home' ? () => setHouseView('home') : null;
-  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack || activeApp === 'clothing' && clothingBackTo === 'page');
+  const useLocalBack = shouldUseInternalAppBack(navigation, activeView, Boolean(localAppBack), activeApp === 'tasks' && taskSourceFocused || activeApp === 'homecare' && houseCanGoBack || activeApp === 'fixes' && fixesCanGoBack || activeApp === 'explore' && libraryCanGoBack || dayPageOpen || activeApp === 'clothing' && clothingBackTo === 'page');
   const appBackLabel = useLocalBack && activeApp==='clothing' && clothingBackTo==='page' ? 'Trở về trang trước' : useLocalBack && activeApp==='explore' && libraryCanGoBack ? libraryBackLabel : useLocalBack && activeApp==='homecare' && houseCanGoBack ? 'Trở về Nhà ở' : useLocalBack && activeApp==='fixes' && fixesCanGoBack ? 'Về danh sách bài Gỡ rối' : useLocalBack && activeApp ? LOCAL_APP_BACK_LABELS[activeApp] || 'Trở về trang trước' : previousAppRoute?.app ? `Trở về ${appById[previousAppRoute.app].title}` : previousAppRoute?.discover && activeApp !== 'explore' ? 'Trở về Khám phá' : 'Trở về Màn hình chính';
   const showAppBack = hasAppBackDestination(navigation, Boolean(localAppBack));
   const unifiedAppHeader = Boolean(activeApp);
@@ -3065,7 +3073,7 @@ function HomePage() {
       if(target==='incident'&&variant==='rent'){const incident=incidentById.rent;if(incident)openIncidentPlaybook(incident);return;}
       if(appById[target as MiniAppId])openMiniApp(target as MiniAppId,target==='money'?variant||'budget':undefined,undefined,undefined,target==='message'&&variant?{writing:{scenario:variant,draft,source:'Hồ sơ chỗ ở bạn đã chọn'}}:undefined);
     }}/>;
-    if (["today","calendar","journal"].includes(id)) return <DayWorkspace Picks={TodayPicks} onOpenHousing={target=>openMiniApp('moving',undefined,undefined,undefined,{housing:target,movingView:target.kind==='session'?'handover':'rooms'})} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`${id}:${account.session.account?.id||'guest'}`} initialReminder={reminderLaunch} onLaunchHandled={()=>setReminderLaunch(null)} initialReminderDraft={reminderDraftLaunch} onDraftHandled={()=>setReminderDraftLaunch(null)} onNavigate={openMiniApp} initial={id==="calendar"?"reminders":id==="journal"?"journal":"light"} items={quickCaptures} onChange={saveQuickTasks} onOpenTasks={()=>openMiniApp("tasks")} onCapture={()=>openIdea("Hôm nay")} notify={notifyMoney} now={now} ready={hydrated&&clockReady} timeBudget={actionProfile.timeBudget} focusArea={actionProfile.focusArea} supportStyle={actionProfile.supportStyle} onProfile={()=>setProfileEditorOpen(true)} useHistory={actionProfile.historyEnabled} energy={dayMode==="Mềm"?'low':dayMode==="Bùng"?'high':'medium'} onEnergy={value=>chooseDayMode(value==='low'?"Mềm":value==='high'?"Bùng":"Ổn")} onOpenAction={action=>{
+    if (["today","calendar","journal"].includes(id)) return <DayWorkspace Picks={TodayPicks} onBackChange={registerDayBack} onOpenHousing={target=>openMiniApp('moving',undefined,undefined,undefined,{housing:target,movingView:target.kind==='session'?'handover':'rooms'})} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`${id}:${account.session.account?.id||'guest'}`} initialReminder={reminderLaunch} onLaunchHandled={()=>setReminderLaunch(null)} initialReminderDraft={reminderDraftLaunch} onDraftHandled={()=>setReminderDraftLaunch(null)} onNavigate={openMiniApp} initial={id==="calendar"?"reminders":id==="journal"?"journal":"light"} items={quickCaptures} onChange={saveQuickTasks} onOpenTasks={()=>openMiniApp("tasks")} onCapture={()=>openIdea("Hôm nay")} notify={notifyMoney} now={now} ready={hydrated&&clockReady} timeBudget={actionProfile.timeBudget} focusArea={actionProfile.focusArea} supportStyle={actionProfile.supportStyle} onProfile={()=>setProfileEditorOpen(true)} useHistory={actionProfile.historyEnabled} energy={dayMode==="Mềm"?'low':dayMode==="Bùng"?'high':'medium'} onEnergy={value=>chooseDayMode(value==='low'?"Mềm":value==='high'?"Bùng":"Ổn")} onOpenAction={action=>{
       if(action.kind==='checklist'||action.kind==='survey-step')openChecklist(action.recordId,action.checklistRunId);
       else if(action.kind==='task')openMiniApp("tasks",undefined,undefined,undefined,{taskId:action.recordId});
       else if(action.kind==='reminder')openMiniApp("calendar",undefined,undefined,undefined,{reminderId:action.recordId});
