@@ -39,7 +39,7 @@ test('món nào trong app cũng lên được người mẫu, đúng dáng của
   const rough=[];
   for(const item of CLOTHING_PIECES.filter(item=>item.kind!=='none'&&(!item.who||item.who===who))){
    const shape=dresserShape(item,who);assert.ok(shape,who+' '+item.id);if(item.slot==='bag')continue;if(!shape.own)rough.push(item.id+'→'+shape.name);
-   if(item.print)assert.ok(DRESSER_KIT[who][item.id],who+': thiếu hoạ tiết của '+item.id);
+   if(item.print||item.id==='wind-blue'){assert.ok(DRESSER_KIT[who][item.id],who+': thiếu hoạ tiết của '+item.id);assert.ok(dresserPlan({who,pieces:[item]}).layers.some(layer=>layer.src.endsWith('/'+item.id+'-0.webp')&&!layer.hex),who+': '+item.id+' phải lên đúng màu thật');}
   }
   assert.deepEqual(rough,who==='nam'?[]:['blazer-cream→blazer'],who);
   // Món tự chụp: loại nào cũng có dáng, kể cả loại chưa có món mẫu.

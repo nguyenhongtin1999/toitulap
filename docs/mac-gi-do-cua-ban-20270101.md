@@ -43,6 +43,7 @@ Một bộ ở một góc tải khoảng 55 đến 120 KB, thường gặp nhấ
 
 - Món mẫu mới cùng dáng với món đã có và không có hoạ tiết: chỉ cần ghi nó vào đúng nhóm trong `FAMILIES` của `lib/clothing-fit.mjs`, người mẫu mặc được ngay.
 - Dáng mới hoặc món có hoạ tiết (`print: true`): phải dựng thêm lớp trong xưởng rồi chạy lại bước xuất. Chưa có thì trang dùng dáng gần nhất (`NEAR`) và nói rõ.
+- Món phối nhiều màu mà dáng đã có (như `wind-blue`, tô từ `wind`): chỉ cần thêm lớp màu thật mang đúng mã món, không cần đổi mã nguồn. Trong xưởng là tệp `phoi_gio.py`; sau mỗi lần chạy `xuat_do.py` thì chạy lại tệp này.
 - Xưởng dựng (Blender) nằm ngoài kho mã này. Lưới da của người mẫu trong các lớp bỏ hẳn phần thân luôn nằm dưới quần áo.
 - `tests/clothing-dresser.test.mjs` kiểm: bảng kê khớp tệp, món nào cũng có dáng, màu nhuộm đúng mã, thứ tự chồng lớp, và đường đi trên trang.
 

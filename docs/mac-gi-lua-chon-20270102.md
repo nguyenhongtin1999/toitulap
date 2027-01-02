@@ -24,6 +24,6 @@ Người dùng chọn mẫu **1231 “Bìa tạp chí”** trong mười lăm m�
 - Đã thử ở bề ngang 414, 375, 360, 320, chữ lớn và rất lớn, sáng và tối, đồ nam và đồ nữ, chữ dài nhất của từng viên, lúc có lịch, lúc chưa có dự báo và lúc mất mạng: không viên nào đè nhau.
 - Bìa cao hơn câu cũ 113px ở máy rộng 414, nên nút “Mặc bộ này” nằm thấp hơn chừng đó.
 
-## Chưa làm
+## Áo khoác gió xanh phối xám
 
-- Hai áo khoác phối hai màu (khoác gió xanh phối xám, khoác bóng chày navy tay kem) lên người mẫu vẫn một màu, giống bên Phối đồ.
+Món này hay được gợi ý ngày mưa, mà trước đó lên người mẫu chỉ một màu xanh. Lớp `wind-blue` trong `public/clothing-assets/mac-do` được tô từ lớp `wind` (mũ và cầu vai xám, thân xanh, hai sọc ở gấu và cổ tay), ba góc cho cả nam và nữ, nên Phối đồ cũng đúng theo. Món mẫu nào có lớp mang đúng mã món thì người mẫu dùng lớp đó, không nhuộm.
