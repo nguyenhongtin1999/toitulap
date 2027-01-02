@@ -30,7 +30,6 @@ export function lentSummary(views: readonly LentView[]) {
 }
 
 // ---- Sổ quà tặng ----
-export const GIFT_STATUS_LABELS: Record<GiftPlan['status'], string> = { pending: 'Chưa mua', bought: 'Đã mua', given: 'Đã tặng' };
 export type GiftView = Row<GiftPlan> & { daysLeft: number | null; upcoming: boolean; overBudget: boolean; label: string };
 export function giftViews(items: readonly LifeItem[], today: string): GiftView[] {
   return of<GiftPlan>(items, 'gift').map(row => {

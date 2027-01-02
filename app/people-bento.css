@@ -1,96 +1,268 @@
-/* Giữ liên lạc theo màn Kế hoạch của Color Bento (ScreenBench · Color Bento, MIT, Copyright (c) 2026 ScreenBench, https://screenbench.dev).
-   Hàng chào nhỏ, khối tím có tranh 3D và chồng ảnh đại diện, dải ngày, lưới 2 cột (khối vàng người cần hỏi thăm, khối xanh dịp sắp tới,
-   khối hồng ba nút tròn), hàng trắng có nút viên đen và thanh đáy viên đen. Không viền, không bóng; nền trang, hộp thoại,
-   phần Cho mượn, Quà, Pin xã hội và thẻ lưu trữ giữ như cũ. */
-:root .iphone-shell .people-app .bento { --px-pink: #EFA8D5; --px-lavender: linear-gradient(135deg, #B4A7F8 0%, #9E8EF2 100%); min-width: 0; }
-:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .people-app .bento { --px-pink: #D98FC0; --px-lavender: linear-gradient(135deg, #A497F2 0%, #8C7BE6 100%); }
+/* Trang Liên lạc (Mọi người, Ngày, Mượn, Quà, Pin) theo kiểu trang Học tập: ScreenBench · Color Bento, MIT, Copyright (c) 2026 ScreenBench, https://screenbench.dev.
+   Nút, ô hình, thẻ trắng, danh sách, ô nhập và khung bảng dùng lớp tq- (app/habit-bento.css) và hk- (app/reflect-bento.css);
+   ở đây chỉ có phần riêng của trang, lớp px-. Không viền, không bóng đổ trên khối màu. Tệp này nạp trước reflect-bento.css nên chỗ nào
+   sửa lại một lớp hk- thì bộ chọn phải nặng hơn, không trông vào thứ tự. */
+:root .iphone-shell .hk { --px-full: #2FB57C; --px-due: #F7C9C2; --px-dot: #F2605C; --px-due-soft: #FFE1DB; --px-due-ink: #9C1F12; --px-done-soft: #DDF4E7; --px-done-ink: #14603C; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .hk { --px-full: #3DC48B; --px-due: #6B3A34; --px-dot: #F2716C; --px-due-soft: #4A2420; --px-due-ink: #FFB4A8; --px-done-soft: #203D31; --px-done-ink: #9BE0BF; }
+:root .iphone-shell .people-app.tq { container: habits / inline-size; color: var(--tq-ink); }
+/* Thanh đáy đứng yên sát mép dưới, cả khi phần đang mở còn ngắn hay đã cuộn hết trang. */
+.mini-app-scroll:has(> .people-app) { display: flex; flex-direction: column; }
+:root .iphone-shell .mini-app-scroll > .people-app.tq { display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; padding-bottom: 16px; }
+:root .iphone-shell .people-app > .tq-page { flex: 1 0 auto; align-content: start; }
+.people-app + .mini-app-spacer { display: none; }
+:root .iphone-shell .people-app .tq-page > section:not([class]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+:root .iphone-shell .tq.hk a:is(.tq-main, .tq-soft, .px-way) { text-decoration: none; }
+:root .iphone-shell .people-app .tq-note { text-wrap: pretty; }
 
-/* Hàng chào: huy hiệu tròn, tên trang và ngày, nút thêm tròn trắng. */
-:root .iphone-shell .people-app .px-head { display: flex; align-items: center; gap: 10px; margin: 2px 2px 14px; }
-:root .iphone-shell .people-app .px-head > div { flex: 1; min-width: 0; }
-:root .iphone-shell .people-app .px-head h2 { margin: 0; font-size: 1rem; line-height: 1.3; font-weight: 750; letter-spacing: -.02em; color: var(--bt-ink); }
-:root .iphone-shell .people-app .px-head p { margin: 1px 0 0; font-size: .75rem; color: var(--bt-muted); }
-:root .iphone-shell .people-app .px-head-badge { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--bt-accent); color: #121214; }
+/* Chữ cái đại diện, vòng nhịp, nhãn nhỏ. */
+:root .iphone-shell .hk .px-face { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--hk-track); color: var(--tq-ink); font-size: 1.375rem; font-weight: 810; line-height: 1; letter-spacing: -.04em; }
+:root .iphone-shell .tq.hk .px-face[data-tone] { background: var(--tq-tone); color: var(--tq-black); }
+:root .iphone-shell .hk .px-ring { --s: 60px; position: relative; flex: none; display: grid; place-items: center; width: var(--s); height: var(--s); }
+:root .iphone-shell .hk .px-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); pointer-events: none; }
+:root .iphone-shell .hk .px-ring circle { fill: none; stroke: var(--hk-track); stroke-width: 7.2; }
+:root .iphone-shell .hk .px-ring .px-ring-left { stroke: var(--px-full); stroke-linecap: round; }
+:root .iphone-shell .hk .px-ring .px-ring-left[data-empty] { opacity: 0; }
+:root .iphone-shell .hk .px-ring[data-due] circle:first-child { stroke: var(--px-due); }
+:root .iphone-shell .hk .px-ring[data-none] circle { stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 11; }
+:root .iphone-shell .hk .px-ring .px-face { width: calc(var(--s) * .78); height: calc(var(--s) * .78); font-size: calc(var(--s) * .32); }
+:root .iphone-shell .hk .px-ring[data-due]::after { content: ""; position: absolute; top: 2%; right: 2%; width: 21%; height: 21%; border-radius: 50%; background: var(--px-dot); box-shadow: 0 0 0 2.5px var(--px-under, var(--tq-paper)); }
+:root .iphone-shell .tq-panel.hk { --px-under: var(--tq-sheet); }
+:root .iphone-shell .hk .px-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border-radius: 999px; background: var(--tq-soft); color: var(--tq-text); font-size: .8125rem; font-weight: 700; line-height: 1.2; letter-spacing: -.03em; white-space: nowrap; }
+:root .iphone-shell .hk .px-pill[data-state="due"] { background: var(--px-due-soft); color: var(--px-due-ink); }
+:root .iphone-shell .hk .px-pill[data-state="done"] { background: var(--px-done-soft); color: var(--px-done-ink); }
+:root .iphone-shell .hk .px-left { flex: none; display: grid; justify-items: end; min-width: 30px; font-size: .78125rem; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-left b { font-size: 1.5rem; font-weight: 820; line-height: 1; letter-spacing: -.055em; color: var(--tq-ink); font-variant-numeric: tabular-nums; }
+:root .iphone-shell .hk .px-add { flex: none; display: grid; place-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--tq-main); color: var(--tq-on-main); font-size: .875rem; font-weight: 750; letter-spacing: -.03em; }
+:root .iphone-shell .hk .px-plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tq-main); color: var(--tq-tick); }
+:root .iphone-shell .tq.hk .px-plus svg { color: inherit; }
+:root .iphone-shell .hk .px-badge { display: grid; place-items: center; min-width: 20px; height: 20px; margin: 0 -5px 0 5px; padding: 0 5px; border-radius: 999px; background: #D2352F; color: #FFFFFF; font-size: .75rem; font-weight: 800; letter-spacing: 0; }
+:root .iphone-shell .hk .tq-switch button:has(> .px-badge) { display: inline-flex; align-items: center; }
+:root .iphone-shell .people-app .tq-row :is(strong, small), :root .iphone-shell .hk.tq-panel .tq-row:has(.px-ring, .px-face, .px-pill) :is(strong, small) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:root .iphone-shell .people-app .tq-row small, :root .iphone-shell .hk.tq-panel .tq-row:has(.px-ring, .px-face, .px-pill) small { -webkit-line-clamp: 3; }
 
-/* Khối tím: tiêu đề lớn hai dòng, một dòng chú thích, chồng chữ cái đầu tên, tranh 3D bên phải. */
-:root .iphone-shell .people-app .px-hero { position: relative; display: flex; align-items: center; min-height: 148px; margin-bottom: 14px; padding: 18px 16px; overflow: hidden; border-radius: 28px; background: var(--px-lavender); color: #121214; }
-:root .iphone-shell .people-app .px-hero-text { position: relative; z-index: 2; display: grid; justify-items: start; gap: 5px; max-width: 60%; }
-:root .iphone-shell .people-app .px-hero h3 { margin: 0; font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; color: #121214; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-:root .iphone-shell .people-app .px-hero p { margin: 0; font-size: .75rem; line-height: 1.45; font-weight: 500; color: rgb(18 18 20 / .72); }
-:root .iphone-shell .people-app .px-stack { display: flex; margin-top: 6px; }
-:root .iphone-shell .people-app .px-stack > span { display: grid; place-items: center; width: 26px; height: 26px; margin-left: -8px; border: 2px solid #A899F5; border-radius: 50%; background: #FFFFFF; color: #121214; font-size: .5625rem; font-weight: 800; }
-:root .iphone-shell .people-app .px-stack > span:first-child { margin-left: 0; }
-:root .iphone-shell .people-app .px-stack > .px-stack-more { background: #121214; color: #FFFFFF; font-size: .625rem; }
-:root .iphone-shell .people-app .px-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 6px; padding: 0 16px; border: 0; border-radius: var(--bt-pill); background: #121214; color: #FFFFFF; font-size: .8125rem; font-weight: 750; }
-:root .iphone-shell .people-app .px-hero-art { position: absolute; right: -4px; top: 50%; width: 148px; height: 128px; object-fit: contain; transform: translateY(-50%); filter: drop-shadow(0 8px 10px rgb(18 18 20 / .18)); pointer-events: none; }
+/* Thẻ lớn đầu phần: có hàng nút trải hết bề ngang ở dưới. */
+:root .iphone-shell .hk .px-top > div { position: relative; z-index: 1; }
+:root .iphone-shell .hk .px-top:has(> .px-acts) { padding-right: 16px; padding-bottom: 16px; }
+:root .iphone-shell .hk .px-top:has(> .px-acts) .hk-hero-art { width: 162px; height: 162px; margin: -4px -12px -8px 0; }
+:root .iphone-shell .hk .px-top[data-low] { min-height: 150px; }
+:root .iphone-shell .hk .px-top[data-low] .hk-hero-art { width: 156px; height: 156px; margin: -10px -8px -12px 0; }
+:root .iphone-shell .hk .px-acts { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 14px; }
+:root .iphone-shell .tq.hk .px-top .px-acts > :is(.tq-main, .tq-soft) { flex: 1; min-width: 0; margin: 0; padding: 0 12px; }
+:root .iphone-shell .tq.hk .px-top .px-acts > .tq-main { flex: 1.35; }
+:root .iphone-shell .tq.hk .px-top .px-acts > :is(.tq-soft, .hk-round) { background: rgb(255 255 255 / .62); color: var(--tq-black); }
+:root .iphone-shell .tq.hk .px-top .px-acts > .hk-round { width: 48px; height: 48px; }
+:root .iphone-shell .tq.hk .px-next { position: relative; gap: 3px; min-height: 32px; padding: 0 7px 0 12px; font-family: inherit; }
+:root .iphone-shell .tq.hk .px-next { background: var(--tq-black); color: #FFFFFF; }
+:root .iphone-shell .hk .px-next::before { content: ""; position: absolute; inset: -8px -10px; }
+:root .iphone-shell .hk .px-next svg { color: #D8EE2E; }
+:root .iphone-shell .tq.hk .px-days { margin-top: 12px; font-size: 1.0625rem; font-weight: 720; line-height: 1; letter-spacing: -.03em; color: var(--tq-black); white-space: nowrap; }
+:root .iphone-shell .hk .px-days strong { margin-right: 5px; font-size: calc(var(--u) * 62); font-weight: 850; line-height: .9; letter-spacing: -.07em; }
+:root .iphone-shell .hk .px-days[data-word] strong { font-size: calc(var(--u) * 36); letter-spacing: -.06em; }
 
-/* Dải ngày: cột trắng bo tròn, hôm nay là cột đen (tối: cột sáng), ngày có dịp có chấm. */
-:root .iphone-shell .people-app .px-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px; }
-:root .iphone-shell .people-app .px-week > span { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 9px 2px 11px; border-radius: 18px; background: var(--bt-surface); color: var(--bt-ink); }
-:root .iphone-shell .people-app .px-week small { font-size: .625rem; color: var(--bt-muted); }
-:root .iphone-shell .people-app .px-week b { font-size: 1.125rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-:root .iphone-shell .people-app .px-week i { position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: #D9542F; }
-:root .iphone-shell .people-app .px-week > span[data-today] { background: var(--bt-primary); color: var(--bt-on-primary); }
-:root .iphone-shell .people-app .px-week > span[data-today] small { color: inherit; opacity: .75; }
+/* Lưới vòng nhịp. */
+:root .iphone-shell .hk .px-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px 4px; margin-top: 16px; }
+:root .iphone-shell .hk .px-rings button { display: grid; justify-items: center; align-content: start; width: 100%; padding: 0; border-radius: 20px; background: none; color: var(--tq-ink); text-align: center; }
+:root .iphone-shell .hk .px-rings .px-ring { --s: 68px; }
+:root .iphone-shell .hk .px-rings strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; margin-top: 8px; overflow: hidden; font-size: .90625rem; font-weight: 740; line-height: 1.2; letter-spacing: -.045em; overflow-wrap: anywhere; }
+:root .iphone-shell .hk .px-rings small { margin-top: 1px; font-size: .8125rem; font-weight: 600; line-height: 1.35; letter-spacing: -.035em; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-rings small[data-due] { font-weight: 720; color: #B3341F; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .hk .px-rings small[data-due] { color: #FF9C8D; }
+:root .iphone-shell .tq.hk .px-rest { margin-top: 16px; }
 
-/* Tiêu đề phần và viên đen bên phải. */
-:root .iphone-shell .people-app .px-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 10px; }
-:root .iphone-shell .people-app .px-subhead h3 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--bt-ink); }
-:root .iphone-shell .people-app .px-subhead span { padding: 5px 12px; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-:root .iphone-shell .people-app .px-subhead button { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--bt-pill); background: var(--bt-surface); color: var(--bt-ink); font-size: .75rem; font-weight: 700; }
+/* Vài ngày sắp tới, kéo ngang. */
+:root .iphone-shell .hk .px-dips { --edge: var(--app-gutter, 17px); display: flex; gap: 10px; margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); overflow: auto hidden; scroll-padding: 0 var(--edge); scrollbar-width: none; overscroll-behavior-x: contain; }
+:root .iphone-shell .hk .px-dips::-webkit-scrollbar { display: none; }
+:root .iphone-shell .hk .px-dips > li { flex: none; display: flex; }
+:root .iphone-shell .hk .px-dips button { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: 156px; min-height: 204px; padding: 10px 15px 15px; border-radius: 26px; background: var(--tq-tone); color: var(--tq-black); text-align: left; }
+:root .iphone-shell .hk .px-dips img { align-self: center; width: 108px; height: 108px; object-fit: contain; }
+:root .iphone-shell .hk .px-dips strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin-top: auto; padding-top: 8px; overflow: hidden; font-size: 1.03125rem; font-weight: 780; line-height: 1.18; letter-spacing: -.045em; overflow-wrap: anywhere; text-wrap: balance; }
+:root .iphone-shell .hk .px-dips small { margin-top: 3px; font-size: .875rem; font-weight: 620; line-height: 1.35; color: rgb(18 18 20 / .78); }
 
-/* Lưới 2 cột: khối vàng cao bên trái, khối xanh và khối hồng ba nút bên phải. */
-:root .iphone-shell .people-app .px-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; margin-bottom: 12px; }
-:root .iphone-shell .people-app :is(.px-feature, .px-event) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding: 16px; border: 0; border-radius: var(--bt-r); color: #121214; text-align: left; }
-:root .iphone-shell .people-app .px-feature { grid-row: 1 / span 2; min-height: 236px; background: var(--bt-mint); }
-:root .iphone-shell .people-app .px-feature[data-due] { background: var(--bt-amber); }
-:root .iphone-shell .people-app .px-event { min-height: 150px; background: var(--bt-sky); }
-:root .iphone-shell .people-app .px-event[data-kind="memorial"] { background: var(--bt-lilac); }
-:root .iphone-shell .people-app .px-tag { padding: 3px 9px; border-radius: var(--bt-pill); background: rgb(255 255 255 / .55); font-size: .6875rem; font-weight: 700; }
-:root .iphone-shell .people-app :is(.px-feature, .px-event) > strong { max-width: 100%; margin-top: 4px; font-size: 1.25rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-:root .iphone-shell .people-app :is(.px-feature, .px-event) > small { font-size: .75rem; line-height: 1.5; color: rgb(18 18 20 / .7); }
-:root .iphone-shell .people-app .px-feature-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; }
-:root .iphone-shell .people-app .px-feature-foot > span:last-child { display: grid; }
-:root .iphone-shell .people-app .px-feature-foot small { font-size: .625rem; color: rgb(18 18 20 / .64); }
-:root .iphone-shell .people-app .px-feature-foot b { font-size: .8125rem; font-weight: 750; }
-:root .iphone-shell .people-app .px-mini-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #121214; color: #FFFFFF; font-size: .6875rem; font-weight: 800; }
-:root .iphone-shell .people-app .px-quick { display: flex; align-items: center; justify-content: space-around; gap: 6px; padding: 12px 10px; border-radius: var(--bt-r); background: var(--px-pink); }
-:root .iphone-shell .people-app .px-quick > :is(a, button) { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .72); color: #121214; }
-:root .iphone-shell .people-app .px-quick > button:last-child { background: #121214; color: #FFFFFF; }
+/* Mượn và quà: mỗi món một thẻ. */
+:root .iphone-shell .hk .px-stack { display: grid; gap: 11px; }
+:root .iphone-shell .hk .px-lent { padding: 15px; }
+:root .iphone-shell .hk .px-open { display: flex; align-items: center; gap: 13px; width: 100%; padding: 0; border-radius: 20px; background: none; color: inherit; text-align: left; }
+:root .iphone-shell .hk .px-open > span:not(.tq-tile) { flex: 1; min-width: 0; }
+:root .iphone-shell .tq.hk :is(.px-lent, .px-item) .tq-tile { width: 72px; height: 72px; border-radius: 22px; }
+:root .iphone-shell .tq.hk :is(.px-lent, .px-item) .tq-tile img { width: 68px; height: 68px; }
+:root .iphone-shell .hk .px-lent .px-pill { min-height: 26px; margin: 0 0 5px -2px; }
+:root .iphone-shell .hk .px-lent strong { display: block; font-size: 1.1875rem; font-weight: 800; line-height: 1.2; letter-spacing: -.045em; color: var(--tq-ink); overflow-wrap: anywhere; text-wrap: balance; }
+:root .iphone-shell .hk .px-lent strong[data-long] { font-size: 1.0625rem; letter-spacing: -.04em; }
+:root .iphone-shell .hk .px-lent small { display: block; margin-top: 2px; font-size: .84375rem; font-weight: 540; line-height: 1.35; color: var(--tq-muted); overflow-wrap: anywhere; }
+:root .iphone-shell .hk .px-lent .px-open + :is(div, p) { margin-top: 16px; }
+:root .iphone-shell .hk .px-ends { position: relative; display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: .8125rem; font-weight: 600; line-height: 1.35; letter-spacing: -.02em; color: var(--tq-muted); white-space: nowrap; }
+:root .iphone-shell .hk .px-ends[data-late] span:nth-child(2) { position: absolute; left: var(--at); transform: translateX(-50%); font-weight: 720; color: var(--px-due-ink); }
+:root .iphone-shell .hk .px-late { position: relative; display: block; height: 14px; overflow: hidden; border-radius: 999px; background: var(--px-dot); }
+:root .iphone-shell .hk .px-late b { display: block; width: var(--due); height: 100%; background: #F9BDB2; box-shadow: 3px 0 0 var(--px-under, var(--tq-paper)); }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .hk .px-late b { background: #7C4740; }
+:root .iphone-shell .hk .px-two { display: flex; gap: 8px; margin-top: 14px; }
+:root .iphone-shell .tq.hk .px-two > button { flex: 1; min-width: 0; padding: 0 12px; }
+:root .iphone-shell .hk .px-gift { padding: 16px 16px 16px 18px; border-radius: 28px; background: var(--tq-tone); color: var(--tq-black); }
+:root .iphone-shell .hk .px-gift .px-open { gap: 8px; }
+:root .iphone-shell .hk .px-gift :is(small, strong, em) { display: block; overflow-wrap: anywhere; }
+:root .iphone-shell .hk .px-gift small { font-size: .875rem; font-weight: 620; line-height: 1.35; color: rgb(18 18 20 / .78); }
+:root .iphone-shell .hk .px-gift strong { margin-top: 1px; font-size: 1.5625rem; font-weight: 810; line-height: 1.14; letter-spacing: -.05em; text-wrap: balance; }
+:root .iphone-shell .hk .px-gift strong[data-long] { font-size: 1.1875rem; line-height: 1.18; letter-spacing: -.04em; }
+:root .iphone-shell .hk .px-gift em { margin-top: 4px; font-size: .90625rem; font-weight: 580; line-height: 1.35; color: rgb(18 18 20 / .82); text-wrap: pretty; }
+:root .iphone-shell .hk .px-gift .px-open img { flex: none; width: 104px; height: 104px; margin: -6px -4px -4px 0; object-fit: contain; }
+:root .iphone-shell .hk .px-gift .px-steps { --steps-off: rgb(18 18 20 / .16); --steps-on: #121214; --steps-tick: #D8EE2E; margin-top: 12px; color: rgb(18 18 20 / .74); }
+:root .iphone-shell .hk .px-gift .px-steps [data-on] { color: #121214; }
+:root .iphone-shell .tq.hk .px-gift > .tq-main { width: 100%; margin-top: 14px; background: var(--tq-black); color: #FFFFFF; }
+:root .iphone-shell .tq.hk .px-gift > .tq-main svg { color: #D8EE2E; }
+:root .iphone-shell .hk .px-steps { --steps-off: var(--hk-track); --steps-on: var(--tq-main); --steps-tick: var(--tq-tick); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: .8125rem; font-weight: 620; line-height: 1.35; letter-spacing: -.03em; text-align: center; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-steps li { position: relative; display: grid; justify-items: center; gap: 6px; }
+:root .iphone-shell .hk .px-steps i { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--steps-off); color: var(--steps-tick); }
+:root .iphone-shell .hk .px-steps li + li::before { content: ""; position: absolute; top: 11.5px; right: calc(50% + 13px); width: calc(100% - 26px); height: 3px; background: var(--steps-off); }
+:root .iphone-shell .hk .px-steps [data-on] { font-weight: 740; color: var(--tq-ink); }
+:root .iphone-shell .hk .px-steps [data-on] i, :root .iphone-shell .hk .px-steps li + [data-on]::before { background: var(--steps-on); }
+:root .iphone-shell .hk .px-year { padding: 15px 18px 16px; }
+:root .iphone-shell .hk .px-year p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; font-size: .84375rem; line-height: 1.45; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-year strong { font-size: .96875rem; font-weight: 750; letter-spacing: -.035em; color: var(--tq-ink); }
+:root .iphone-shell .hk .px-year .hk-bar { margin: 11px 0 9px; }
 
-/* Hàng trắng cho từng người: vòng tròn chữ cái đầu màu theo quan hệ, tên đậm, chú thích, viên đen Hỏi thăm khi đến lúc. */
-:root .iphone-shell .people-app .px-rows { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
-:root .iphone-shell .people-app .px-row { --px-dot: var(--bt-mint); display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); }
-:root .iphone-shell .people-app .px-row[data-tone="peach"] { --px-dot: var(--bt-peach); }
-:root .iphone-shell .people-app .px-row[data-tone="sky"] { --px-dot: var(--bt-sky); }
-:root .iphone-shell .people-app .px-row[data-tone="lilac"] { --px-dot: var(--bt-lilac); }
-:root .iphone-shell .people-app .px-row-open { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
-:root .iphone-shell .people-app .px-row-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--px-dot); color: #121214; font-size: .8125rem; font-weight: 800; }
-:root .iphone-shell .people-app .px-row-text { display: grid; gap: 2px; min-width: 0; }
-:root .iphone-shell .people-app .px-row-text strong { font-size: .9375rem; font-weight: 750; overflow-wrap: anywhere; }
-:root .iphone-shell .people-app .px-row-text small { font-size: .75rem; line-height: 1.4; color: var(--bt-muted); }
-:root .iphone-shell .people-app .px-pill { flex: none; min-height: 38px; padding: 0 16px; border: 0; border-radius: var(--bt-pill); background: var(--bt-primary); color: var(--bt-on-primary); font-size: .8125rem; font-weight: 750; }
-:root .iphone-shell .people-app .px-row-note { flex: none; font-size: .75rem; font-weight: 650; color: var(--bt-muted); white-space: nowrap; }
+/* Pin: ô màu, năm mức, bốn tuần. */
+:root .iphone-shell .hk .px-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+:root .iphone-shell .hk .px-tile { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px; overflow: hidden; border-radius: 30px; background: var(--tq-paper); color: var(--tq-ink); }
+:root .iphone-shell .hk .px-tile[data-tone] { background: var(--tq-tone); color: var(--tq-black); }
+:root .iphone-shell .hk .px-charge { align-items: center; padding: 12px 14px 17px; text-align: center; }
+:root .iphone-shell .hk .px-charge img { width: 136px; height: 136px; object-fit: contain; }
+:root .iphone-shell .hk .px-charge h3 { margin-top: auto; padding-top: 6px; font-size: 1.21875rem; font-weight: 800; line-height: 1.15; letter-spacing: -.048em; color: inherit; text-wrap: balance; }
+:root .iphone-shell .hk .px-goal > small { font-size: .875rem; font-weight: 620; letter-spacing: -.03em; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-goal > p { margin-top: 9px; font-size: 1.0625rem; font-weight: 720; letter-spacing: -.04em; white-space: nowrap; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-goal strong { margin-right: 4px; font-size: 3.625rem; font-weight: 850; line-height: .88; letter-spacing: -.07em; color: var(--tq-ink); font-variant-numeric: tabular-nums; }
+:root .iphone-shell .hk .px-cells { display: flex; gap: 5px; margin-top: auto; padding-top: 12px; }
+:root .iphone-shell .hk .px-cells i { flex: 1; height: 13px; border-radius: 999px; background: var(--hk-track); transition: background-color .25s; }
+:root .iphone-shell .hk .px-cells [data-on] { background: var(--px-full); }
+:root .iphone-shell .hk .px-goal > div { display: flex; align-items: center; justify-content: space-between; margin: 14px -5px -4px; }
+:root .iphone-shell .hk .px-goal > div small { font-size: .8125rem; font-weight: 620; line-height: 1.15; letter-spacing: -.03em; text-align: center; color: var(--tq-muted); }
+:root .iphone-shell .tq.hk .px-goal .hk-round { width: 44px; height: 44px; background: var(--tq-soft); }
+:root .iphone-shell .tq.hk .px-goal .hk-round:disabled { opacity: .35; }
+:root .iphone-shell .hk .px-kind { min-height: 152px; padding: 15px 16px; }
+:root .iphone-shell .hk .px-kind h4 { position: relative; z-index: 1; font-size: 1.0625rem; font-weight: 790; line-height: 1.25; letter-spacing: -.045em; }
+:root .iphone-shell .hk .px-kind small { position: relative; z-index: 1; font-size: .84375rem; font-weight: 590; line-height: 1.35; color: rgb(18 18 20 / .78); }
+:root .iphone-shell .hk .px-kind strong { position: relative; z-index: 1; margin-top: auto; font-size: 2.125rem; font-weight: 850; line-height: .9; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .hk .px-kind img { position: absolute; right: 5px; bottom: 6px; width: 78px; height: 78px; object-fit: contain; }
+:root .iphone-shell .hk .px-kind:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 126px; }
+:root .iphone-shell .hk .px-kind:last-child:nth-child(odd) img { right: 14px; bottom: 4px; width: 116px; height: 116px; }
+:root .iphone-shell .hk .px-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+:root .iphone-shell .hk .tq-card > .px-levels { margin-top: 10px; }
+:root .iphone-shell .hk .px-levels button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; padding: 9px 1px 10px; border-radius: 18px; background: none; color: var(--tq-text); text-align: center; }
+:root .iphone-shell .hk .px-levels img { width: 100%; max-width: 56px; height: auto; }
+:root .iphone-shell .hk .px-levels small { font-size: .78125rem; font-weight: 660; line-height: 1.2; letter-spacing: -.045em; text-wrap: balance; }
+/* “Bình thường” dài vừa khít cột thì chữ chạm viền lúc được chọn, nên chừa hai bên cho nó xuống dòng. */
+:root .iphone-shell .hk .px-levels :nth-child(3) small { padding-inline: 6px; }
+:root .iphone-shell .hk .px-levels [aria-pressed="true"] { background: var(--tq-soft); color: var(--tq-ink); box-shadow: inset 0 0 0 2.5px var(--tq-main); }
+:root .iphone-shell .hk .px-levels [aria-pressed="true"] small { font-weight: 760; }
+:root .iphone-shell .hk .px-level { flex: none; display: grid; place-items: center; min-width: 44px; height: 34px; padding: 0 9px; border-radius: 999px; background: var(--hk-track); color: var(--tq-ink); font-size: 1rem; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+:root .iphone-shell .hk .px-level:not([data-level="0"]) { color: var(--tq-black); }
+:root .iphone-shell .hk .px-level[data-level="-2"] { background: #F9BDB2; }
+:root .iphone-shell .hk .px-level[data-level="-1"] { background: #FFE0CB; }
+:root .iphone-shell .hk .px-level[data-level="1"] { background: #E8F58F; }
+:root .iphone-shell .hk .px-level[data-level="2"] { background: #9FE0C8; }
+:root .iphone-shell .hk .px-weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+:root .iphone-shell .hk .px-weeks span { display: flex; align-items: flex-end; height: 126px; overflow: hidden; border-radius: 18px; background: var(--tq-paper); }
+:root .iphone-shell .hk .px-weeks i { display: flex; justify-content: center; width: 100%; height: var(--h); min-height: 36px; padding-top: 7px; border-radius: 18px; background: var(--tq-tone); color: var(--tq-black); font-size: 1.1875rem; font-weight: 820; line-height: 1; }
+:root .iphone-shell .hk .px-weeks small { display: block; margin-top: 8px; font-size: .8125rem; font-weight: 620; letter-spacing: -.035em; text-align: center; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-weeks [data-now] small { font-weight: 760; color: var(--tq-ink); }
 
-/* Ngày quan trọng: hàng trắng, ô ngày tròn màu theo loại dịp, viên số ngày còn lại. */
-:root .iphone-shell .people-app .px-dates { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
-:root .iphone-shell .people-app .px-date > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 12px 10px 10px; border: 0; border-radius: var(--bt-r); background: var(--bt-surface); color: var(--bt-ink); text-align: left; }
-:root .iphone-shell .people-app .px-date-day { flex: none; display: grid; place-items: center; align-content: center; width: 52px; height: 52px; border-radius: 50%; background: var(--bt-peach); color: #121214; }
-:root .iphone-shell .people-app .px-date[data-kind="memorial"] .px-date-day { background: var(--bt-lilac); }
-:root .iphone-shell .people-app .px-date[data-kind="anniversary"] .px-date-day { background: var(--px-pink); }
-:root .iphone-shell .people-app .px-date[data-kind="other"] .px-date-day { background: var(--bt-mint); }
-:root .iphone-shell .people-app .px-date-day b { font-size: 1.125rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
-:root .iphone-shell .people-app .px-date-day small { font-size: .5625rem; font-weight: 700; }
-:root .iphone-shell .people-app .px-date-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
-:root .iphone-shell .people-app .px-date-text strong { font-size: .9375rem; font-weight: 750; overflow-wrap: anywhere; }
-:root .iphone-shell .people-app .px-date-text small { font-size: .75rem; line-height: 1.4; color: var(--bt-muted); }
-:root .iphone-shell .people-app .px-date-left { flex: none; max-width: 40%; padding: 6px 12px; border-radius: var(--bt-pill); background: var(--bt-surface-2); color: var(--bt-ink); font-size: .75rem; font-weight: 750; text-align: center; }
-:root .iphone-shell .people-app .px-date-left[data-tone="soon"] { background: var(--bt-accent); color: #121214; }
-:root .iphone-shell .people-app .px-date-left[data-tone="today"] { background: var(--bt-primary); color: var(--bt-on-primary); }
+/* Bảng của một người. */
+:root .iphone-shell .hk.px-person.tq-cover > header { min-height: 184px; }
+:root .iphone-shell .hk.px-person .tq-cover-art { right: 10px; bottom: 0; width: 134px; height: 134px; }
+:root .iphone-shell .hk .px-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+:root .iphone-shell .hk .px-ways[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:root .iphone-shell .hk .px-way { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 78px; padding: 0 4px; border-radius: 22px; background: var(--tq-soft); color: var(--tq-ink); font-size: .875rem; font-weight: 700; line-height: 1.2; letter-spacing: -.035em; text-align: center; white-space: nowrap; transition: transform .16s; }
+:root .iphone-shell .hk .px-way:active { transform: scale(.97); }
+:root .iphone-shell .hk .px-way svg { width: 22px; height: 22px; }
+:root .iphone-shell .hk .px-way:is([data-main], [aria-pressed="true"]) { background: var(--tq-main); color: var(--tq-on-main); }
+:root .iphone-shell .hk .px-way:is([data-main], [aria-pressed="true"]) svg { color: var(--tq-tick); }
+:root .iphone-shell .hk .px-status { display: flex; align-items: center; gap: 14px; }
+:root .iphone-shell .hk .px-status strong { display: block; font-size: 1.0625rem; font-weight: 770; line-height: 1.3; letter-spacing: -.04em; color: var(--tq-ink); }
+:root .iphone-shell .hk .px-status small { font-size: .875rem; line-height: 1.4; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-talk { padding: 14px 16px 15px; border-radius: 22px 22px 22px 7px; background: var(--hk-wait); }
+:root .iphone-shell .hk .px-talk figcaption { font-size: .84375rem; font-weight: 700; letter-spacing: -.02em; color: #5A4FA6; }
+:root .iphone-shell .hk .px-talk p { margin-top: 4px; font-size: 1.03125rem; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; color: #1B1830; overflow-wrap: anywhere; text-wrap: pretty; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .hk .px-talk figcaption { color: #BDB2EE; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .hk .px-talk p { color: #EFEBFF; }
+:root .iphone-shell .hk .px-lines { display: grid; justify-items: end; gap: 8px; }
+:root .iphone-shell .hk .px-lines button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 11px 15px; border-radius: 20px 20px 7px; background: var(--tq-soft); color: var(--tq-ink); font-size: .96875rem; font-weight: 580; line-height: 1.36; letter-spacing: -.025em; text-align: left; text-wrap: pretty; }
+:root .iphone-shell .hk .px-lines span { min-width: 0; overflow-wrap: anywhere; }
+:root .iphone-shell .hk .px-lines svg { flex: none; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-keep { overflow: hidden; border-radius: 22px; background: var(--tq-soft); }
+:root .iphone-shell .hk .px-keep li + li { border-top: 1px solid var(--tq-line); }
+:root .iphone-shell .hk .px-keep :is(li:not(:has(> button)), button) { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 13px 16px; background: none; color: var(--tq-ink); font-size: .96875rem; font-weight: 570; line-height: 1.4; letter-spacing: -.025em; text-align: left; }
+:root .iphone-shell .hk .px-keep svg { flex: none; margin-top: 1px; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-keep span { min-width: 0; overflow-wrap: anywhere; text-wrap: pretty; }
+:root .iphone-shell .hk .px-logs li { position: relative; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 15px; }
+:root .iphone-shell .hk .px-logs li:not(:last-child)::before { content: ""; position: absolute; top: 38px; bottom: 0; left: 18px; width: 2px; background: var(--hk-track); }
+:root .iphone-shell .hk .px-logs li:last-child { padding-bottom: 0; }
+:root .iphone-shell .hk .px-logs i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--tq-soft); color: var(--tq-text); }
+:root .iphone-shell .hk .px-logs span { flex: 1; min-width: 0; padding-top: 1px; }
+:root .iphone-shell .hk .px-logs strong { display: block; font-size: .9375rem; font-weight: 740; line-height: 1.35; letter-spacing: -.035em; color: var(--tq-ink); }
+:root .iphone-shell .hk .px-logs small { display: block; font-size: .90625rem; line-height: 1.4; color: var(--tq-text); overflow-wrap: anywhere; text-wrap: pretty; }
+:root .iphone-shell .hk .px-logs button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -12px 0 0; padding: 0; background: none; color: var(--tq-muted); }
 
-/* Thanh đáy: viên đen nổi, mục đang mở là viên trắng có chữ ngắn, mục khác chỉ có biểu tượng. */
+/* Ô chọn trong biểu mẫu. */
+:root .iphone-shell .tq.hk .px-when button { font-size: .875rem; letter-spacing: -.045em; }
+:root .iphone-shell .hk .px-looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+:root .iphone-shell .hk .px-looks[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+:root .iphone-shell .hk .px-looks button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; min-width: 0; padding: 4px 0 0; border-radius: 20px; background: none; color: var(--tq-ink); text-align: center; }
+:root .iphone-shell .tq.hk .px-looks .tq-tile { width: min(68px, 92%); height: auto; aspect-ratio: 1; border-radius: 32%; }
+:root .iphone-shell .tq.hk .px-looks .tq-tile img { width: 92%; height: 92%; }
+:root .iphone-shell .hk .px-looks [aria-pressed="true"] .tq-tile { box-shadow: 0 0 0 3px var(--tq-sheet), 0 0 0 5.5px var(--tq-main); }
+:root .iphone-shell .hk .px-looks small { max-width: 100%; font-size: .8125rem; font-weight: 660; line-height: 1.2; letter-spacing: -.045em; text-wrap: balance; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-looks [aria-pressed="true"] small { font-weight: 760; color: var(--tq-ink); }
+:root .iphone-shell .hk .px-who { --edge: calc(20px * var(--ttl-text-unzoom, 1)); display: flex; gap: 7px; margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+:root .iphone-shell .hk .px-who::-webkit-scrollbar { display: none; }
+:root .iphone-shell .hk .px-who button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 46px; max-width: 200px; padding: 0 15px 0 8px; border-radius: 999px; background: var(--tq-soft); color: var(--tq-ink); font-size: .90625rem; font-weight: 690; letter-spacing: -.03em; white-space: nowrap; touch-action: pan-x pan-y; }
+:root .iphone-shell .hk .px-who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root .iphone-shell .hk .px-who .px-face { width: 30px; height: 30px; font-size: .8125rem; }
+:root .iphone-shell .hk .px-who [aria-pressed="true"] { background: var(--tq-main); color: var(--tq-on-main); }
+:root .iphone-shell .hk .px-item { display: flex; align-items: flex-end; gap: 12px; }
+:root .iphone-shell .hk .px-item > .tq-field { flex: 1; min-width: 0; }
+:root .iphone-shell .hk.tq-panel .px-idea { font-size: 1.03125rem; font-weight: 760; line-height: 1.28; letter-spacing: -.04em; text-wrap: balance; }
+:root .iphone-shell .hk .px-draft { display: grid; gap: 8px; margin: 0; font-size: .875rem; font-weight: 640; letter-spacing: -.02em; color: var(--tq-muted); }
+:root .iphone-shell .hk .px-draft textarea { display: block; width: 100%; min-height: 104px; max-height: 40vh; margin: 0; padding: 16px 18px; border: 0; border-radius: 24px 24px 7px; background: var(--tq-violet); color: var(--tq-black); --app-input-font-size: 1.1875rem; font-family: inherit; font-weight: 640; line-height: 1.38; letter-spacing: -.03em; resize: none; field-sizing: content; box-shadow: none; outline: none; -webkit-appearance: none; appearance: none; }
+:root .iphone-shell .hk .px-draft textarea:is(:focus, :focus-visible) { outline: none; box-shadow: inset 0 0 0 2.5px var(--tq-main); }
+:root .iphone-shell .tq.hk .tq-actions > button:disabled { opacity: .45; }
+
+/* Máy hẹp, hoặc máy thường đang để cỡ chữ Lớn hay Rất lớn. */
+@container habits (width < 341px) {
+  :root .iphone-shell .hk .px-rings .px-ring { --s: 60px; }
+  :root .iphone-shell .hk .px-rings strong { font-size: .84375rem; }
+  :root .iphone-shell .hk .px-rings small { font-size: .75rem; letter-spacing: -.045em; }
+  :root .iphone-shell .hk .px-top:has(> .px-acts) .hk-hero-art { width: 134px; height: 134px; }
+  :root .iphone-shell .hk .px-top[data-low] .hk-hero-art { width: 124px; height: 124px; }
+  :root .iphone-shell .hk .px-gift .px-open img { width: 88px; height: 88px; }
+  :root .iphone-shell .hk .px-ring { --s: 54px; }
+  :root .iphone-shell .hk .tq-row .px-face { width: 52px; height: 52px; }
+  :root .iphone-shell .hk .tq-row .px-ring .px-face { width: 42px; height: 42px; }
+  :root .iphone-shell .tq.hk .px-top .px-acts > :is(.tq-main, .tq-soft) { padding: 0 8px; gap: 6px; }
+  :root .iphone-shell .hk .px-charge img { width: 112px; height: 112px; }
+  :root .iphone-shell .hk .px-goal strong { font-size: 3rem; }
+  :root .iphone-shell .hk .px-kind img { width: 64px; height: 64px; right: 0; bottom: 6px; }
+  :root .iphone-shell .hk .px-kind strong { font-size: 1.875rem; }
+}
+@container habits (width < 300px) {
+  :root .iphone-shell .hk .px-rings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :root .iphone-shell .hk .px-charge img { width: 92px; height: 92px; }
+  :root .iphone-shell .hk .px-charge h3 { font-size: 1.0625rem; }
+}
+@container habits (width < 270px) {
+  :root .iphone-shell .hk .px-goal > div small { display: none; }
+  :root .iphone-shell .hk .px-kind img { width: 44px; height: 44px; }
+}
+@container habit-panel (width < 350px) {
+  :root .iphone-shell .hk .px-looks small { font-size: .75rem; }
+  :root .iphone-shell .hk.px-person .tq-cover-art { width: 112px; height: 112px; }
+}
+@container habit-panel (width < 290px) {
+  :root .iphone-shell .hk.px-person .tq-cover-art { width: 92px; height: 92px; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  :where(html:not([data-reduce-motion="true"])) .people-app .px-hero-art { animation: px-float .7s cubic-bezier(.25, 1, .5, 1) backwards; }
+  :where(html:not([data-reduce-motion="true"])) .hk .px-ring .px-ring-left { transition: stroke-dasharray .9s cubic-bezier(.22, 1, .36, 1), opacity .3s; }
+  :where(html:not([data-reduce-motion="true"])) .hk .px-rings .px-ring { animation: tq-in .5s cubic-bezier(.25, 1.3, .5, 1) backwards; animation-delay: calc(var(--i, 0) * 32ms); }
+  :where(html:not([data-reduce-motion="true"])) .hk :is(.px-dips img, .px-gift .px-open img, .px-lent .tq-tile img, .px-charge img, .px-kind img, .px-levels img) { animation: tq-in .5s cubic-bezier(.25, 1.3, .5, 1) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  :where(html:not([data-reduce-motion="true"])) .hk .px-weeks i { animation: px-rise .55s cubic-bezier(.25, 1.1, .5, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
 }
-@keyframes px-float { from { opacity: 0; transform: translateY(-42%) scale(.92); } }
+@keyframes px-rise { from { transform: translateY(100%); } }

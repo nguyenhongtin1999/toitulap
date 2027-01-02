@@ -11,7 +11,6 @@ export const RELATION_LABELS = { family: 'Gia đình', friend: 'Bạn bè', work
 export const CONTACT_LABELS = { call: 'Gọi', message: 'Nhắn tin', meet: 'Gặp', other: 'Khác' } as const;
 export const DATE_LABELS = { birthday: 'Sinh nhật', anniversary: 'Kỷ niệm', memorial: 'Ngày giỗ', other: 'Ngày khác' } as const;
 export const CYCLE_OPTIONS = [[0, 'Không nhắc'], [7, 'Mỗi tuần'], [14, 'Hai tuần'], [30, 'Mỗi tháng'], [60, 'Hai tháng'], [90, 'Ba tháng'], [180, 'Nửa năm'], [365, 'Mỗi năm']] as const;
-export const cycleLabel = (days: number) => CYCLE_OPTIONS.find(([d]) => d === days)?.[1] ?? `${days} ngày`;
 
 // The next time a yearly date comes round, on or after today.
 export function nextOccurrence(date: Pick<ImportantDate, 'month' | 'dayOfMonth' | 'lunar'>, today: string): { day: string; year: number } {

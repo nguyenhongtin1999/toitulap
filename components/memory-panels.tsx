@@ -5,6 +5,7 @@ import { useContext, useMemo, useRef, useState, type ChangeEvent, type ReactNode
 import { ArrowRight, CalendarDays, Camera, Check, MapPin, Pencil, Plus, Search, Share2, X } from 'lucide-react';
 import { Art, Chips, Close, Cover, Feet, Field, MemoryList, Panel, PhotosOn, Progress, Scene, long, order, type Desk } from './memory-parts';
 import { Stack } from './memory-wall';
+import { onlyDigits } from '../lib/bento-look';
 import { MEMORY_TAGS, type Memory, type MemoryTag } from '../lib/life-spaces';
 import { INTERVIEW_TOPICS, draftDone, interviewAnswer, interviewCancel, interviewStart, interviewState, interviewStop, interviewView, memoryProfileChange, memoryTagCounts, peopleIndex, placeIndex, stageOf, tagOf, usedPeople, usedPlaces } from '../lib/memories';
 import { TAG_LOOK, ageNote, albumsOf, hasPerson, lower, memoryForm, memoryFormOf, memoryRows, personTone, readMemoryForm, sceneOf, searchMemories, togglePerson, units, wholeSentences, type AlbumBy, type MemoryForm, type MemoryRow } from '../lib/memory-look';
@@ -49,7 +50,6 @@ async function shrink(file: File): Promise<Blob> {
   }
   throw new Error('Ảnh quá lớn, chọn ảnh khác.');
 }
-const onlyDigits = (text: string, length: number) => text.replace(/\D/g, '').slice(0, length);
 
 export function MemoryFormPanel({ start, desk, onSaved, removePhotos }: { start: MemoryForm; desk: Desk; onSaved: (id: string) => void; removePhotos: (ids: string[]) => Promise<void> }) {
   const [form, setForm] = useState(start), [error, setError] = useState(''), [busy, setBusy] = useState(false);

@@ -1,6 +1,7 @@
 // Màu, cảnh 3D và câu chữ ngắn của trang Ký ức: mỗi chủ đề có màu và cảnh riêng cho ký ức chưa có ảnh, thứ tự các tấm máy ảnh nhả ra,
 // bài học gom từ quyết định và tổng kết tuần, các tấm số liệu của một năm. Chỉ tính toán, không đụng vào dữ liệu đã ghi.
 // Cảnh và món 3D riêng của trang nằm ở public/reflect-art: scene-<tên>-v1.webp (900 × 1125) và scene-<tên>-s-v1.webp (240 × 300).
+import { dayMonth, fullDay, lower, units, type BentoTone } from './bento-look.ts';
 import type { ProgressArt } from './progress-art.ts';
 import type { LifeItem, Memory, MemoryTag } from './life-spaces.ts';
 import { memoryTimeline, splitPeople, stageOf, tagOf, visitMemory } from './memories.ts';
@@ -8,7 +9,7 @@ import { memoryWhen, memoryYears, type Decision, type WeekReview } from './refle
 import type { YearReview, monthlyRitual, yearEndGuide } from './review.ts';
 import { onThisDayAll, type OnThisDayEntry } from './wellbeing-more.ts';
 
-export type MemoryTone = 'violet' | 'yellow' | 'blue' | 'coral' | 'mint' | 'pink' | 'sun' | 'green' | 'lilac';
+export type MemoryTone = BentoTone;
 /** Màu nền của từng tông, dùng khi vẽ thẻ ký ức thành ảnh; trên trang thì màu nằm ở app/reflect-bento.css. */
 export const TONE_HEX: Record<MemoryTone, string> = { violet: '#A79CF4', yellow: '#EDB84E', blue: '#9DC4F2', coral: '#F6A892', mint: '#D8EE2E', pink: '#F2A6D8', sun: '#FFD54F', green: '#9FE0C8', lilac: '#DCD4FB' };
 
@@ -63,12 +64,7 @@ export const TOPIC_LOOK: Record<string, { art: ProgressArt; tone: MemoryTone }> 
 export const topicLook = (topic: string) => TOPIC_LOOK[topic] ?? TOPIC_LOOK.other!;
 
 // ---------------------------------------------------------------- Câu chữ
-const UNITS = /(\d[\d.,]*) (ngày|phút|giờ|lần|ký ức|việc|tuần|tháng|năm|tuổi|bước|thư|triệu|trang|buổi|cuốn|quyết định)(?!\p{L})/gu;
-/** Số và đơn vị đứng liền nhau, không tách thành hai dòng. */
-export const units = (text: string) => text.replace(UNITS, '$1\u00a0$2').replace(/(^|[^\p{L}])(tháng|năm|tuần|ngày) (\d)/giu, '$1$2\u00a0$3');
-export const lower = (text: string) => /^\p{Lu}{2}/u.test(text) ? text : text.charAt(0).toLocaleLowerCase('vi') + text.slice(1);
-export const dayMonth = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
-export const fullDay = (day: string) => `${dayMonth(day)}/${day.slice(0, 4)}`;
+export { dayMonth, fullDay, lower, units };
 /** Thời gian và nơi chốn trên một dòng; `short` chỉ lấy phần đầu của nơi chốn. */
 export const whenWhere = (m: Memory, short = false) => [memoryWhen(m), short ? m.place.split(',')[0]!.trim() : m.place].filter(Boolean).join(', ');
 export function ageNote(year: number | null, birthYear: number | null) {

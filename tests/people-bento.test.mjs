@@ -1,49 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { cycleProgress, initialsOf, nextCheckIn, weekAhead } from '../lib/people-bento.ts';
+import { existsSync, readFileSync } from 'node:fs';
 
-const src = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const person = (name, cycleDays, daysSince, extra = {}) => {
-  const due = cycleDays > 0 && (daysSince === null || daysSince >= cycleDays);
-  return { id: name, person: { name, relation: 'family', phone: '', cycleDays, note: '' }, daysSince, due, overdueDays: due && daysSince !== null ? daysSince - cycleDays : 0, ...extra };
-};
-const date = (title, next) => ({ id: title, next, date: { title } });
+const url = path => new URL('../' + path, import.meta.url), src = path => readFileSync(url(path), 'utf8');
+const PARTS = ['workspace', 'parts', 'home', 'panels', 'lend', 'gifts', 'battery'].map(name => `components/people-${name}.tsx`);
 
-test('Giữ liên lạc · 7 ngày tới: tính cả hôm nay, đánh dấu ngày có dịp đã ghi', () => {
-  const week = weekAhead([date('Sinh nhật Mẹ', '2026-12-15'), date('Giỗ ông nội', '2026-12-16'), date('Tết', '2027-02-17')], '2026-12-10');
-  assert.deepEqual(week.map(c => c.label), ['T5', 'T6', 'T7', 'CN', 'T2', 'T3', 'T4']);
-  assert.deepEqual(week.map(c => c.number), [10, 11, 12, 13, 14, 15, 16]);
-  assert.ok(week[0].today && !week[1].today);
-  assert.deepEqual(week.map(c => c.marks.length), [0, 0, 0, 0, 0, 1, 1]);
-  assert.deepEqual(week[5].marks, ['Sinh nhật Mẹ']);
+test('Trang Liên lạc: năm phần ở thanh đáy, mỗi phần có nút thêm riêng, bảng chồng lên nhau', () => {
+  const page = src('components/people-workspace.tsx');
+  for (const part of ['<PeoplePart', '<DatesPart', '<LendPart', '<GiftsPart', '<BatteryPart', '<BentoDock label="Phần" accent="lavender"', 'Panel={HabitSyncPanel}']) assert.ok(page.includes(part), part);
+  for (const label of ['Thêm người', 'Thêm ngày quan trọng', 'Ghi món cho mượn', 'Ghi quà đã nhận', 'Thêm quà sẽ tặng', 'Ghi buổi gặp']) assert.ok(page.includes(`['${label}', { kind: '`), label);
+  const kinds = [...src('components/people-parts.tsx').match(/export type Sheet =[\s\S]*?;\n/)[0].matchAll(/kind: '([a-z-]+)'/g)].map(m => m[1]); assert.equal(kinds.length, 15);
+  for (const kind of kinds) assert.match(page, new RegExp(`case '${kind}': return <`), `bảng ${kind}`);
+  assert.ok(page.indexOf('<BentoDock') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang'); assert.match(page, /sheets\.filter\(sheet => !\('id' in sheet\) \|\| sheet\.id === null \|\| items\.some/, 'bảng của thứ không còn nữa tự đóng');
+  assert.match(page, /view === 'new' \? \[\{ kind: 'person-form', id: null \}\]/, 'lối tắt Thêm người mở thẳng biểu mẫu');
+  assert.match(src('app/page.tsx'), /<PeopleWorkspace [^\n]*notify=\{notifyMoney\}/, 'lời báo có nút Hoàn tác');
 });
 
-test('Giữ liên lạc · chu kỳ và người nên hỏi thăm trước: không đặt chu kỳ thì không tính; quá hạn lâu nhất đứng trước', () => {
-  assert.deepEqual(cycleProgress(person('Linh', 14, 9)), { ratio: 9 / 14, text: '9/14 ngày' });
-  assert.deepEqual(cycleProgress(person('Mẹ', 7, 12)), { ratio: 1, text: '12/7 ngày' });
-  assert.deepEqual(cycleProgress(person('Bà', 14, null)), { ratio: 1, text: 'Chưa hỏi thăm lần nào' });
-  assert.deepEqual(cycleProgress(person('Sếp', 0, 40)), { ratio: null, text: 'Không đặt chu kỳ' });
-  const sorted = [person('Mẹ', 7, 12), person('Bà', 14, null), person('Linh', 14, 9)];
-  const due = nextCheckIn(sorted);
-  assert.equal(due.view.person.name, 'Mẹ'); assert.equal(due.due, true); assert.equal(due.others, 1);
-  const calm = nextCheckIn([person('Linh', 14, 9), person('Tuấn', 30, 20), person('Sếp', 0, 3)]);
-  assert.equal(calm.view.person.name, 'Linh'); assert.equal(calm.due, false); assert.equal(calm.daysLeft, 5);
-  assert.equal(nextCheckIn([person('Sếp', 0, 3)]), null, 'không ai đặt chu kỳ thì không gợi ý ai');
-  assert.equal(initialsOf('bà ngoại'), 'BN'); assert.equal(initialsOf('  Mẹ '), 'M'); assert.equal(initialsOf(''), '?');
+test('Gọi và nhắn đều do người dùng bấm trong máy của mình; việc ghi nhanh và việc xoá hoàn tác được', () => {
+  const all = PARTS.map(src).join('\n'), parts = src('components/people-parts.tsx'), panels = src('components/people-panels.tsx');
+  assert.match(parts, /href=\{telLink\(view\.person\.phone\)\}/, 'nút Gọi chỉ dùng số người dùng đã lưu'); assert.match(panels, /href=\{smsLink\(phone, ready, apple\)\}/); assert.match(panels, /const \{ person, lines \} = draft, phone = person\?\.person\.phone \?\? ''/);
+  assert.doesNotMatch(all, /fetch\(|sendBeacon|XMLHttpRequest/, 'trang này không tự gửi gì đi');
+  assert.match(parts, /export const tick = [^\n]*'other'\)\], `Đã ghi: [^\n]*, true\);/, 'chỉ bấm dấu thì không ghi là đã gọi');
+  const removes = [...all.matchAll(/<Feet [^\n]*/g)].map(m => m[0]); assert.equal(removes.length, 6, 'người, ngày, món mượn, quà tặng, quà nhận, buổi gặp đều hỏi lại trước khi xoá'); for (const line of removes) assert.match(line, /onRemove=\{\(\) => desk\.save\([^\n]*, true\)\}>/, 'xoá xong hoàn tác được');
+  assert.match(panels, /const drop = |drop = \(row: PersonView/); assert.match(src('components/people-lend.tsx'), /const settle = [^\n]*, true\);/); assert.match(src('components/people-gifts.tsx'), /const step = [^\n]*, true\);/);
+  const page = src('app/page.tsx'); assert.match(page, /<MotionTouch \/>\n\s*<\/div>\n[^\n]*\n\s*\{!isLocked && !screenLock\.flow && toast && <div className="ios-toast"/, 'lời báo nằm ngoài lớp bị khoá khi có bảng mở, nên nút Hoàn tác vẫn bấm được');
 });
 
-test('Giữ liên lạc theo mẫu Bento Sống: đầu trang, khối hỏi thăm, 7 ngày, thẻ người và ngày, thanh đáy; hộp thoại và phần khác giữ nguyên', () => {
-  const css = src('app/people-bento.css'), page = src('components/people-workspace.tsx');
-  for (const f of [css, page, src('lib/people-bento.ts')]) assert.match(f, /ScreenBench/);
+test('Kiểu dáng trang Liên lạc: theo Color Bento, không viền, không còn kiểu cũ, tôn trọng giảm chuyển động', () => {
+  const css = src('app/people-bento.css');
+  assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/); for (const file of PARTS) assert.match(src(file), /ScreenBench/, file); for (const file of [...PARTS, 'components/bento-parts.tsx']) assert.ok(src('THIRD_PARTY_NOTICES.md').includes('`' + file + '`'), file);
   for (const file of ['app/layout.tsx', 'web-pages/app-styles.ts']) assert.match(src(file), /life-items\.css";\n\s*import "(\.\/|\.\.\/app\/)people-bento\.css";/, file);
-  for (const part of ["tab === 'dates' ? 'Thêm ngày quan trọng' : 'Thêm người'", 'Hỏi thăm<br />', 'className="px-hero bento"', 'aria-label="7 ngày tới"', 'className="px-bento"', 'className="px-quick"', 'Ngày sắp tới', '<BentoDock label="Phần" accent="lavender"', '<LendPanel', '<GiftPanel', '<BatteryPanel']) assert.ok(page.includes(part), part);
-  assert.match(page, /href=\{`tel:\$\{phoneOf\(next\.view\.person\.phone\)\}`\}/, 'nút Gọi chỉ dùng số người dùng đã lưu');
-  assert.match(page, /next \? setLog\(\{ view: next\.view, kind: 'call', day: today, note: '' \}\)/, 'nút đã liên lạc mở hộp ghi như cũ, không tự ghi');
-  assert.match(page, /className="px-pill" onClick=\{\(\) => setLog\(\{ view, kind: 'call', day: today, note: '' \}\)\}/);
-  assert.match(css, /MIT, Copyright \(c\) 2026 ScreenBench/); assert.doesNotMatch(css, /border: 1px solid/, 'Color Bento không viền');
-  assert.doesNotMatch(page, /className="commit-tabs commit-tabs-scroll" role="tablist"/, 'thanh đáy thay hàng tab ở đầu trang');
-  assert.ok(page.indexOf('<BentoDock') > page.indexOf('<LifeSyncCard'), 'thanh đáy nằm cuối trang');
-  for (const old of ['.people-hero', '.commit-list', '.habits-sheet', '.life-card']) assert.ok(!css.includes(old), old);
-  assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/);
+  assert.doesNotMatch(css, /border: 1px solid/, 'Color Bento không viền'); for (const old of ['.people-hero', '.commit-list', '.habits-sheet', '.life-card']) assert.ok(!css.includes(old), old);
+  const old = src('app/life-items.css'); for (const name of ['people-hero', 'people-section', 'people-date', 'circle-goal', 'circle-weeks', 'circle-kinds', 'circle-energy', 'circle-switch']) assert.ok(!old.includes(name), name);
+  for (const gone of ['components/people-more.tsx', 'lib/people-bento.ts']) assert.ok(!existsSync(url(gone)), gone);
+  assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/); for (const line of css.split('\n').filter(l => /animation: tq-in|animation: px-|transition: stroke/.test(l))) assert.match(line, /:where\(html:not\(\[data-reduce-motion="true"\]\)\)/);
+  const used = [...new Set(PARTS.flatMap(file => [...src(file).matchAll(/px-[a-z]+/g)].map(m => m[0])))], styled = new Set([...css.matchAll(/\.(px-[a-z]+)/g)].map(m => m[1]));
+  assert.deepEqual(used.filter(name => !styled.has(name) && !/^px-(month|back|missing|given|kinds|meets)$/.test(name)), [], 'lớp nào dùng trong trang cũng có kiểu'); assert.deepEqual([...styled].filter(name => !used.includes(name)), [], 'không để kiểu thừa');
 });
