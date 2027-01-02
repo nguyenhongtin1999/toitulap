@@ -214,3 +214,13 @@ test('Sổ ghi: chọn phần nào hiện đúng phần đó, nút trở về n�
   assert.ok(evening.length >= 6 && evening.every(task => task.target.view === 'evening' && isBookPart(task.target.view)));
   assert.ok(!isBookPart('new-entry') && !isBookPart(undefined));
 });
+
+test('cửa sổ: cửa vuông bốn ô kính, mặt trời và mặt trăng luôn nằm gọn trong một ô, mọc và lặn sát đồi', () => {
+  const code = read('components/today-window.tsx'), css = read('app/today-picks.css');
+  const light = Object.fromEntries([...code.slice(code.indexOf('const LIGHT'), code.indexOf('const SILL')).matchAll(/(\w+): \[([\d.]+), ([\d.]+)\]/g)].map(([, slot, x, y]) => [slot, [Number(x), Number(y)]]));
+  assert.deepEqual(Object.keys(light).sort(), [...SLOTS].sort());
+  for (const [slot, [x, y]] of Object.entries(light)) { assert.ok(Math.abs(x - 25.1) < 3 || Math.abs(x - 74.1) < 3, `${slot}: giữa ô trái hay ô phải`); assert.ok(y < 31 || ['early', 'homeward'].includes(slot) && y > 65, `${slot}: ô trên, riêng lúc mọc và lặn ở ô dưới`); }
+  // Ô kính phẳng cạnh, khớp khung vuông; không còn vòm.
+  assert.match(css, /\.tp-pane \{ position: absolute; left: 30\.1%; top: 7\.4%; width: 40%; height: 76\.4%; overflow: hidden; border-radius: 2px; \}/);
+  for (const name of ['window-day', 'window-night', 'sun', 'sun-cool', 'moon', 'cloud']) assert.ok(existsSync(new URL(`../public/today-picks/scene/${name}.webp`, import.meta.url)), name);
+});
