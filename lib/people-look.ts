@@ -1,14 +1,13 @@
 // Màu, hình 3D và câu chữ ngắn của trang Liên lạc: màu riêng của từng người, vòng nhịp còn đầy bao nhiêu, câu mở lời theo tên và
 // quan hệ, hình của món cho mượn, hộp quà, năm mức pin. Chỉ tính từ những gì người dùng đã ghi, không đoán thêm, không tự gửi gì.
 // Hình riêng của trang nằm ở public/people-art, mỗi hình hai cỡ: <tên>-v1.webp (560px) và <tên>-s-v1.webp (192px, viền trắng, cho ô nhỏ).
-import { dayMonth, fullDay, lower, units, type BentoTone } from './bento-look.ts';
+import { callName, dayMonth, dayWords, fullDay, letterOf, lower, recentDays, units, upper, weekdayOf, type BentoTone } from './bento-look.ts';
 import type { GiftView, LentView } from './circle.ts';
 import { daysBetween } from './commitments.ts';
-import { addDays } from './health-records.ts';
 import type { ContactLog, GiftPlan, ImportantDate, LifeChange, LifeItem, Person, SocialLog } from './life-spaces.ts';
 import { CYCLE_OPTIONS, type DateView, type PersonView } from './people.ts';
 
-export { dayMonth, fullDay, lower, units };
+export { callName, dayMonth, dayWords, fullDay, letterOf, lower, recentDays, units, upper, weekdayOf };
 export const PEOPLE_ART = ['phone', 'cake', 'rings', 'lotus', 'calendar', 'gift-violet', 'gift-coral', 'gift-blue', 'gift-yellow', 'box', 'drill', 'tent', 'pot', 'umbrella', 'charger', 'parcel', 'cups', 'briefcase', 'bouquet', 'battery-1', 'battery-2', 'battery-3', 'battery-4', 'battery-5'] as const;
 /** Hình đã có sẵn ở trang khác thì dùng lại, không chép thêm tệp. */
 const SHARED = { house: ['progress-art/house', 640], letter: ['progress-art/letter', 640], book: ['progress-art/book', 640], bag: ['habit-art/shopping', 480], weights: ['habit-art/gym', 480], camera: ['reflect-art/camera', 560] } as const;
@@ -55,17 +54,8 @@ export const lastText = (v: PersonView) => v.last === null ? v.person.cycleDays 
 export function rhythmText(days: number) { if (!days) return 'không đặt nhắc'; const label = CYCLE_OPTIONS.find(([d]) => d === days)?.[1]; return `hẹn ${label ? lower(label) : units(`${days} ngày`)} một lần`; }
 /** Lần gần nhất có ghi chuyện đã nói, để lần này hỏi tiếp. */
 export const lastTalk = (v: PersonView) => v.logs.find(row => row.log.note) ?? null;
-export const letterOf = (name: string) => (name.trim().split(/\s+/).at(-1) || '?').charAt(0).toLocaleUpperCase('vi');
 
 // ---------------------------------------------------------------- Ngày
-const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-export const upper = (text: string) => text.charAt(0).toLocaleUpperCase('vi') + text.slice(1);
-export const weekdayOf = (day: string) => WEEKDAYS[new Date(`${day}T12:00:00Z`).getUTCDay()]!;
-/** Ngày viết cho người đọc: gần thì gọi tên, xa quá nửa năm thì ghi đủ ngày tháng năm. */
-export function dayWords(day: string, today: string) {
-  const away = daysBetween(today, day);
-  return away === 0 ? 'Hôm nay' : away === 1 ? 'Ngày mai' : away === -1 ? 'Hôm qua' : Math.abs(away) > 180 ? fullDay(day) : `${weekdayOf(day)} ${dayMonth(day)}`;
-}
 export const leftWords = (days: number) => days === 0 ? 'Hôm nay' : days === 1 ? 'Ngày mai' : `Còn\u00a0${days}\u00a0ngày`;
 export const yearsWords = (v: Pick<DateView, 'years' | 'date'>) => v.years === null || v.years <= 0 ? '' : v.date.kind === 'birthday' ? units(`tròn\u00a0${v.years} tuổi`) : v.date.kind === 'memorial' ? `giỗ\u00a0lần\u00a0${v.years}` : units(`${v.years} năm`);
 /** Thứ mấy, ngày dương, ngày âm gốc nếu có, tròn bao nhiêu tuổi: “Thứ Ba 19/1, 12/12 âm lịch, giỗ lần 11”. */
@@ -90,8 +80,6 @@ function speechOf(name: string, relation: Person['relation'] = 'friend') {
 }
 /** Chữ “ạ”, “nha”, “không” cuối câu đi liền chữ đứng trước, không rơi xuống dòng một mình. */
 const tail = (text: string) => text.replace(/ (ạ[?!.,]|nha[.!]|nè\?|không\?|rồi\?|lắm\.)/g, '\u00a0$1');
-/** Cách viết tên giữa câu: “quà cho mẹ”, “quà cho Hân”. */
-export const callName = (name: string) => /^(Mẹ|Má|Ba|Bố|Cha|Bà|Ông|Anh|Chị|Cậu|Dì|Cô|Chú|Bác|Thím|Mợ|Dượng)(\s|$)/.test(name) ? lower(name) : name;
 /** Ba câu mở lời; sinh nhật còn dưới hai tuần thì câu đầu nói về sinh nhật. */
 export function openers({ person, birthday }: Pick<PersonView, 'person' | 'birthday'>): string[] {
   const { Name, name, you, me } = speechOf(person.name, person.relation);
@@ -173,5 +161,3 @@ export function undoOf(items: readonly LifeItem[], changes: readonly LifeChange[
   const before = new Map(items.map(item => [item.id, item]));
   return changes.map(change => { const old = before.get(change.id); return old ? { id: old.id, kind: old.kind, day: old.day, data: old.data } : { id: change.id, deleted: true as const }; });
 }
-/** Ba ngày gần nhất để chọn nhanh: hôm nay, hôm qua, hôm kia gọi theo thứ. */
-export const recentDays = (today: string): [string, string][] => [[today, 'Hôm nay'], [addDays(today, -1), 'Hôm qua'], [addDays(today, -2), weekdayOf(addDays(today, -2))]];

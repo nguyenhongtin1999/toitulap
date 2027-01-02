@@ -37,6 +37,8 @@ Bộ quy chuẩn Bento Sống và giao diện Ví mới trong `app/bento.css`, `
 phần cột dự tính trong `lib/wallet-widget.ts`, cùng trang Thói quen trong `app/habit-bento.css`, `components/habit-workspace.tsx`, `lib/habit-bento.ts`
 trang Giữ liên lạc trong `app/people-bento.css`, `components/people-workspace.tsx`, `components/people-parts.tsx`, `components/people-home.tsx`, `components/people-panels.tsx`,
 `components/people-lend.tsx`, `components/people-gifts.tsx`, `components/people-battery.tsx`, mảnh dùng chung `components/bento-parts.tsx`,
+trang Ở ghép trong `app/roommate-bento.css`, `components/roommate-workspace.tsx`, `components/roommate-parts.tsx`, `components/roommate-home.tsx`, `components/roommate-rules.tsx`,
+`components/roommate-chores.tsx`, `components/roommate-money.tsx`, `components/roommate-talk.tsx`,
 trang Học & mục tiêu trong `app/growth-bento.css`, `components/growth-workspace.tsx`, `lib/growth-bento.ts`
 trang Ký ức & bài học trong `app/reflect-bento.css`, `components/reflect-workspace.tsx`, `components/memory-parts.tsx`, `lib/reflect-bento.ts`
 và thanh đáy chung trong `app/bento-dock.css`, `components/bento-dock.tsx` dựng theo hệ thiết kế Color Bento, Soft Wallet và Calm của

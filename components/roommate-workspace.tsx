@@ -1,88 +1,121 @@
-import {ArrowRight,ArrowUpRight,Check,Download,LockKeyhole,MessageCircle,Plus,ReceiptText,Sparkles} from 'lucide-react';
+'use client';
+// Trang Ở ghép theo kiểu trang Học tập, Thói quen, Tiến độ, Ký ức và Liên lạc (ScreenBench · Color Bento, MIT © 2026 ScreenBench).
+// Năm phần ở thanh đáy: Nhà mình, Quy ước, Việc nhà, Tiền chung, Mở lời. Tệp này giữ hai sổ, phần đang mở và chồng bảng; mỗi phần cùng các
+// bảng của nó nằm ở tệp riêng (roommate-home, -rules, -chores, -money, -talk). Người ở cùng và khoản chung là nhóm chia tiền loại “Ở ghép” trong Ví.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { BrushCleaning, ClipboardCheck, HandCoins, House, MessageCircle, type LucideIcon } from 'lucide-react';
+import { BentoDock } from './bento-dock';
+import { HabitSyncPanel } from './habit-parts';
+import { LifeSyncCard } from './life-sync-card';
+import { ChoresPart, TurnFormPanel, TurnPanel } from './roommate-chores';
+import { AddPanel, GuestFormPanel, GuestPanel, HomePart, HousesPanel, PersonFormPanel, PersonPanel } from './roommate-home';
+import { BillFormPanel, BillPanel, MoneyPart, OwedPanel, SpendFormPanel, SpendPanel } from './roommate-money';
+import type { Desk, Sheet, Tab } from './roommate-parts';
+import { CardPanel, RuleFormPanel, RulePanel, RulesPart } from './roommate-rules';
+import { TalkPart, WritePanel } from './roommate-talk';
+import { useLifeSpace } from './use-life-space';
+import type { QuickViewLaunch } from '../lib/app-quick-actions';
+import { dayKey } from '../lib/habits';
+import { agreedIds, billViews, guestViews, houseOf, ruleViews, turnViews, undoHouse, type HouseChanges } from '../lib/shared-home';
+import type { TalkId } from '../lib/shared-home-look';
 
-type RoommateTopic={id:string;title:string;note:string};
-type RoommateWorkspaceProps={
- topics:readonly RoommateTopic[];
- agreements:readonly string[];
- onToggle:(id:string)=>void;
- onDraft:(id:string)=>void;
- onExport:()=>void;
- onBills:()=>void;
- onChores:()=>void;
+// Thanh đáy: phần đang mở hiện tên đầy đủ, các phần khác hiện chữ ngắn.
+const HOUSE_TABS: [Tab, string, string, LucideIcon][] = [['home', 'Nhà mình', 'Nhà', House], ['rules', 'Quy ước', 'Quy ước', ClipboardCheck], ['chores', 'Việc nhà', 'Việc', BrushCleaning], ['money', 'Tiền chung', 'Tiền', HandCoins], ['talk', 'Mở lời', 'Nhắn', MessageCircle]];
+const ADD: Record<Tab, [string, Sheet]> = {
+  home: ['Thêm vào nhà mình', { kind: 'add' }], rules: ['Thêm một điều', { kind: 'rule-form', id: null }], chores: ['Thêm việc nhà', { kind: 'turn-form', id: null }],
+  money: ['Ghi khoản chung', { kind: 'spend-form', id: null }], talk: ['Soạn lời khác', { kind: 'write', title: 'Soạn lời khác', text: '' }],
 };
-
-/** Decorative objects; completion is shown separately by the user's own controls. */
-export function RoommateTopicArt({id}:{id:string}){
- const body=id==='quiet'?<>
-  <path d="M26 101V43C26 2 99 2 99 43V101Z" fill="#fffdf7" stroke="#263a9d" strokeWidth="2"/>
-  <path d="M35 92V44C35 14 90 14 90 44V92Z" fill="#345bdd"/>
-  <path d="M66 29C55 44 67 62 84 57C78 75 49 72 48 51C48 40 56 31 66 29Z" fill="#ffd51e"/>
-  <path d="M63 77V93M35 77H90M19 102H106" stroke="#263a9d" strokeWidth="4" strokeLinecap="round"/>
-  <circle cx="78" cy="38" r="2" fill="#fffdf7"/>
- </>:id==='kitchen'?<>
-  <path d="M28 51H93V84Q93 101 77 101H44Q28 101 28 84Z" fill="#345bdd" stroke="#263a9d" strokeWidth="2"/>
-  <path d="M28 62H16V76H28M94 62H106V76H94" stroke="#263a9d" strokeWidth="5" strokeLinejoin="round"/>
-  <path d="M23 49Q28 32 60 32Q92 32 98 49Z" fill="#fffdf7" stroke="#263a9d" strokeWidth="2"/>
-  <path d="M52 30V23H69V30" stroke="#263a9d" strokeWidth="4" strokeLinejoin="round"/>
-  <path d="M42 13Q36 19 42 25M81 11Q75 18 81 25" stroke="#263a9d" strokeWidth="2" strokeLinecap="round"/>
-  <path d="M41 64V85" stroke="#bedcff" strokeWidth="4" strokeLinecap="round"/>
- </>:id==='bills'?<>
-  <path d="M29 14L38 20L47 14L56 20L65 14L74 20L83 14L92 20V99L83 105L74 99L65 105L56 99L47 105L38 99L29 105Z" fill="#fffdf7" stroke="#263a9d" strokeWidth="2" strokeLinejoin="round"/>
-  <path d="M43 37H77M43 49H67M43 62H77M43 74H58" stroke="#263a9d" strokeWidth="3" strokeLinecap="round"/>
-  <circle cx="91" cy="85" r="21" fill="#ffd51e" stroke="#263a9d" strokeWidth="2"/>
-  <circle cx="91" cy="85" r="13" stroke="#263a9d" strokeWidth="2"/>
-  <path d="M86 85H96M91 80V90" stroke="#263a9d" strokeWidth="3" strokeLinecap="round"/>
- </>:<>
-  <path d="M29 103V17H91V103" fill="#fffdf7" stroke="#263a9d" strokeWidth="3"/>
-  <path d="M38 26L82 34V103H38Z" fill="#345bdd"/>
-  <path d="M46 35L74 40V65L46 63Z" fill="#ddd1fc"/>
-  <path d="M20 105H103" stroke="#263a9d" strokeWidth="4" strokeLinecap="round"/>
-  <circle cx="73" cy="78" r="3" fill="#ffd51e"/>
-  <rect x="99" y="40" width="15" height="27" rx="7" fill="#ffd51e" stroke="#263a9d" strokeWidth="2"/>
-  <circle cx="106.5" cy="52" r="3" fill="#263a9d"/>
- </>;
- return <svg className="roommate-genz-topic-art" viewBox="0 0 128 120" fill="none" aria-hidden="true" focusable="false"><ellipse cx="66" cy="111" rx="44" ry="5" fill="#202227" fillOpacity=".12"/><g stroke="#fffdf7" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">{body}</g></svg>;
+const minuteOf = (time: Date) => Math.floor(time.getTime() / 60_000);
+/** Giờ hiện tại, tự nhích theo từng phút để “còn bao lâu” và “hôm nay” luôn đúng. */
+function useMinute() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const tick = () => setNow(old => { const next = new Date(); return minuteOf(next) === minuteOf(old) ? old : next; }), timer = setInterval(tick, 5000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, []);
+  return now;
 }
 
-function SharedHomeSticker(){
- return <span className="roommate-genz-sticker" aria-hidden="true"><Sparkles size={14}/><span>CHUNG NHÀ<br/><strong>RIÊNG CHẤT</strong></span></span>;
+type Props = { /** Các điều đã ghi nhận ở bản cũ; cũng là danh sách mà Trợ lý, Xem nhanh và Bộ sưu tập đang đọc. */ agreements: readonly string[]; onAgreements: (ids: string[]) => void; /** Danh sách trên đã đọc xong từ máy. */ ready: boolean; onOpenWallet: () => void; onOpenChores: () => void; notify: (message: string, undo?: () => void) => void; initialQuick?: QuickViewLaunch | null };
+export function RoommateWorkspace({ agreements, onAgreements, ready, onOpenWallet, onOpenChores, notify, initialQuick }: Props) {
+  const book = useLifeSpace('home'), purse = useLifeSpace('money'), home = book.items, money = purse.items, now = useMinute(), today = dayKey(now);
+  const [tab, setTab] = useState<Tab>(() => HOUSE_TABS.find(([id]) => id === initialQuick?.view)?.[0] ?? 'home'), [topic, setTopic] = useState<TalkId>('dishes'), [sheets, setSheets] = useState<Sheet[]>([]);
+  // Điều đã ghi nhận ở bản cũ mà chưa có trong Sổ nhà: chụp lại một lần lúc mở, nên bỏ chốt rồi bấm Hoàn tác vẫn trở về đúng như trước.
+  const [legacy, setLegacy] = useState<readonly string[] | null>(null);
+  if (!legacy && ready && book.ready) setLegacy(agreements.filter(id => !home.some(item => item.id === `hr-${id}`)));
+  const house = useMemo(() => houseOf(home, money), [home, money]), rules = useMemo(() => ruleViews(home, legacy ?? []), [home, legacy]);
+  const turns = useMemo(() => turnViews(home, house, today), [home, house, today]), bills = useMemo(() => billViews(home, house, today), [home, house, today]), guests = useMemo(() => guestViews(home, today), [home, today]);
+  useEffect(() => { if (!legacy) return; const ids = agreedIds(rules); if (ids.join() !== agreements.join()) onAgreements(ids); }, [legacy, rules, agreements, onAgreements]);
+  const page = useRef<HTMLDivElement>(null), shown = useRef(tab);
+  // Sang phần khác thì xem từ đầu trang.
+  useLayoutEffect(() => { if (shown.current === tab) return; shown.current = tab; page.current?.closest('.mini-app-scroll')?.scrollTo({ top: 0 }); }, [tab]);
+  // Bảng nói về thứ không còn nữa thì đóng theo, và bỏ hẳn để bấm Hoàn tác thì nó không tự bật lên lại.
+  const has = (list: readonly { id: string }[], id: string | null) => id === null || list.some(row => row.id === id);
+  const alive = (sheet: Sheet) => sheet.kind === 'rule' || sheet.kind === 'rule-form' ? has(rules, sheet.id) : sheet.kind === 'turn' || sheet.kind === 'turn-form' ? has(turns, sheet.id) : sheet.kind === 'bill' || sheet.kind === 'bill-form' ? has(bills, sheet.id)
+    : sheet.kind === 'spend' || sheet.kind === 'spend-form' ? has(house.group?.expenses ?? [], sheet.id) : sheet.kind === 'guest' || sheet.kind === 'guest-form' ? has(guests, sheet.id) : sheet.kind === 'person' || sheet.kind === 'person-form' ? sheet.name === null || house.people.includes(sheet.name)
+      : sheet.kind === 'owed' ? !!house.group?.transfers.some(row => row.from === sheet.from && row.to === sheet.to) : sheet.kind === 'card' ? rules.some(rule => rule.agreed) : true;
+  const open = sheets.filter(alive), opened = book.ready && purse.ready && !!legacy;
+  useEffect(() => { if (opened && open.length < sheets.length) setSheets(open); });
+  if (!opened) return <div className="mini-app-content life-app roommate-app tq hk"><p role="status">Đang mở sổ nhà…</p></div>;
+
+  /** Sổ tiền lưu trước, Sổ nhà lưu sau; Sổ nhà không lưu được thì sổ tiền trở về như cũ. */
+  const run = (changes: HouseChanges) => {
+    const first = changes.money?.length ? purse.apply(changes.money) : null;
+    if (first && !first.ok) return first;
+    const second = changes.home?.length ? book.apply(changes.home) : null;
+    if (second && !second.ok && first) purse.apply(undoHouse(home, money, changes).money!);
+    return second ?? first ?? { ok: true as const };
+  };
+  // Việc nào cũng cần biết chia cho ai: nhà chưa có ai khác thì thêm một người trước, xong mới mở tiếp biểu mẫu.
+  const needs = (sheet: Sheet): Sheet => house.people.length < 2 && ['turn-form', 'bill-form', 'spend-form', 'guest-form'].includes(sheet.kind) ? { kind: 'person-form', name: null, then: sheet } : sheet;
+  const desk: Desk = {
+    home, money, today, minutes: now.getHours() * 60 + now.getMinutes(), hour: now.getHours(), house, rules, turns, bills, guests, notify,
+    save: (changes, message) => {
+      const before = undoHouse(home, money, changes), result = run(changes);
+      if (!result.ok) { notify(result.reason); return false; }
+      if (message) notify(message, () => { const back = run(before); notify(back.ok ? 'Đã hoàn tác.' : back.reason); });
+      return true;
+    },
+    // Mở lại thứ đang nằm sẵn bên dưới thì quay về đó, không chồng thêm. Lời báo của việc trước được cất đi để không nằm đè lên bảng.
+    open: sheet => { const next = needs(sheet), key = JSON.stringify(next); window.dispatchEvent(new Event('ttl-ticket-open')); setSheets(list => { const at = list.findIndex(other => JSON.stringify(other) === key); return at < 0 ? [...list, next] : list.slice(0, at + 1); }); },
+    back: () => setSheets(list => list.slice(0, -1)),
+    swap: (sheet, sure = false) => setSheets(list => [...list.slice(0, -1), sure ? sheet : needs(sheet)]),
+    show: setTab, talkAbout: id => { setSheets([]); setTopic(id); setTab('talk'); }, openWallet: onOpenWallet, openChores: onOpenChores,
+  };
+
+  return <div className="mini-app-content life-app roommate-app tq hk">
+    <div className="tq-page" ref={page} key={tab}>
+      {tab === 'home' && <HomePart desk={desk} />}
+      {tab === 'rules' && <RulesPart desk={desk} />}
+      {tab === 'chores' && <ChoresPart desk={desk} />}
+      {tab === 'money' && <MoneyPart desk={desk} />}
+      {tab === 'talk' && <TalkPart desk={desk} topic={topic} onTopic={setTopic} />}
+      {tab === 'home' && <LifeSyncCard space={book} what="sổ nhà" stored="Quy ước, việc nhà xoay vòng, khoản hằng tháng, khách ghé và mọi thứ đã ghi trong trang Nhà ở" notify={notify} Panel={HabitSyncPanel} />}
+    </div>
+    <div className="tq-dock"><BentoDock label="Phần" accent="sky" current={tab} onPick={id => setTab(id as Tab)} items={HOUSE_TABS.map(([id, label, short, icon]) => ({ id, label, short: id === tab ? label : short, icon }))} add={{ label: ADD[tab][0], onClick: () => desk.open(ADD[tab][1]) }} /></div>
+    {open.map((sheet, i) => <SheetPanel key={`${i}:${JSON.stringify(sheet)}`} sheet={sheet} desk={desk} />)}
+  </div>;
 }
 
-export function RoommateWorkspace({topics,agreements,onToggle,onDraft,onExport,onBills,onChores}:RoommateWorkspaceProps){
- // Count only displayed topics. Legacy duplicate or unknown IDs never inflate progress.
- const selectedCount=topics.filter(topic=>agreements.includes(topic.id)).length;
- return <div className="mini-app-content roommate-app roommate-genz">
-  <section className="roommate-genz-cover" aria-labelledby="roommate-genz-title">
-   <span className="roommate-genz-tag">MỘT NHÀ · NHIỀU CÁ TÍNH</span>
-   <div className="roommate-genz-cover-focus">
-    <div><h2 id="roommate-genz-title">Ở cùng.<br/><span>Dễ thở hơn.</span></h2><p>Nói rõ chuyện chung, để mỗi người đều có khoảng riêng.</p></div>
-    <div className="roommate-genz-cover-art" aria-hidden="true"><img src="/roommate-art/shared-corner-v1.webp" alt="" width={1254} height={1254} decoding="async"/><SharedHomeSticker/></div>
-   </div>
-   <div className="roommate-genz-record">
-    <div className="roommate-genz-record-top"><div><span>BẢN GHI CỦA BẠN</span><strong aria-live="polite" aria-atomic="true">{selectedCount}<span>/{topics.length} chủ đề</span></strong></div><span className="roommate-genz-record-mark" aria-hidden="true"><ReceiptText size={24}/></span></div>
-    <div className="roommate-genz-meter" role="progressbar" aria-label="Số chủ đề bạn đánh dấu ghi nhận" aria-valuemin={0} aria-valuemax={topics.length} aria-valuenow={selectedCount}>{topics.map(topic=><span key={topic.id} data-checked={agreements.includes(topic.id)} aria-hidden="true"/>)}</div>
-    <p>Theo ghi nhận của bạn; chưa có xác nhận từ tài khoản người ở cùng.</p>
-   </div>
-  </section>
-
-  <section className="roommate-genz-board" aria-labelledby="roommate-genz-board-title">
-   <header className="roommate-genz-section-heading"><span>4 CHỦ ĐỀ · GỢI Ý ĐỂ TRAO ĐỔI</span><h3 id="roommate-genz-board-title">Chuyện chung, nói nhẹ.</h3><p>Chọn một mẫu để sửa theo cách ở chung của bạn.</p></header>
-   <div className="roommate-genz-topics">{topics.map((topic,index)=>{
-    const checked=agreements.includes(topic.id);
-    return <article key={topic.id} className="roommate-genz-topic" data-topic={topic.id} data-recorded={checked} aria-labelledby={`roommate-topic-${topic.id}`}>
-     <div className="roommate-genz-topic-main"><div><span className="roommate-genz-topic-number">CHUYỆN {String(index+1).padStart(2,'0')}</span><h4 id={`roommate-topic-${topic.id}`}>{topic.title}</h4><p>{topic.note}</p></div><RoommateTopicArt id={topic.id}/></div>
-     <div className="roommate-genz-topic-actions"><button type="button" className="roommate-genz-check" aria-pressed={checked} aria-label={`${checked?'Bỏ ghi nhận':'Đánh dấu ghi nhận'}: ${topic.title}`} onClick={()=>onToggle(topic.id)}>{checked?<Check size={17} aria-hidden="true"/>:<Plus size={17} aria-hidden="true"/>}<span>{checked?'Đã ghi nhận':'Ghi nhận'}</span></button><button type="button" className="roommate-genz-draft" onClick={()=>onDraft(topic.id)} aria-label={`Soạn lời về ${topic.title}`}><MessageCircle size={17} aria-hidden="true"/><span>Soạn lời</span><ArrowUpRight size={15} aria-hidden="true"/></button></div>
-    </article>;
-   })}</div>
-  </section>
-
-  <section className="roommate-genz-tools" aria-labelledby="roommate-genz-tools-title">
-   <header className="roommate-genz-section-heading"><span>KHI CẦN CỤ THỂ HƠN</span><h3 id="roommate-genz-tools-title">Chia cho rõ, ở cho vui.</h3></header>
-   <div><button type="button" onClick={onBills}><span className="roommate-genz-tool-icon"><RoommateTopicArt id="bills"/></span><span><strong>Chia hoá đơn</strong><small>Mở công cụ trong Ví</small></span><ArrowUpRight size={19} aria-hidden="true"/></button><button type="button" onClick={onChores}><span className="roommate-genz-tool-icon"><RoommateTopicArt id="kitchen"/></span><span><strong>Việc nhà</strong><small>Mở checklist trong Nhà ở</small></span><ArrowUpRight size={19} aria-hidden="true"/></button></div>
-  </section>
-
-  <aside className="roommate-genz-boundaries"><span className="roommate-genz-boundary-icon" aria-hidden="true"><LockKeyhole size={22}/></span><div><span>CHUNG KHÔNG GIAN, GIỮ KHOẢNG RIÊNG</span><h3>Ranh giới mềm,<br/>quyền riêng tư rõ.</h3><p>Không cần chia sẻ lịch, thu nhập hoặc dữ liệu cá nhân để thống nhất việc chung.</p></div></aside>
-
-  <section className="roommate-genz-export" aria-labelledby="roommate-genz-export-title"><div className="roommate-genz-export-top"><span aria-hidden="true"><ReceiptText size={24}/></span><div><span>GIỮ LẠI ĐỂ DỄ NHỚ</span><h3 id="roommate-genz-export-title">Bản ghi quy ước</h3></div></div><p>Tải tệp văn bản với các mục bạn đã đánh dấu. Đây là bản ghi riêng của bạn.</p><button type="button" onClick={onExport}><Download size={18} aria-hidden="true"/><span>Tải bản ghi quy ước</span><ArrowRight size={18} aria-hidden="true"/></button></section>
- </div>;
+function SheetPanel({ sheet, desk }: { sheet: Sheet; desk: Desk }) {
+  switch (sheet.kind) {
+    case 'rule': return <RulePanel id={sheet.id} desk={desk} />;
+    case 'rule-form': return <RuleFormPanel id={sheet.id} desk={desk} />;
+    case 'card': return <CardPanel desk={desk} />;
+    case 'turn': return <TurnPanel id={sheet.id} desk={desk} />;
+    case 'turn-form': return <TurnFormPanel id={sheet.id} start={sheet.start} desk={desk} />;
+    case 'bill': return <BillPanel id={sheet.id} desk={desk} />;
+    case 'bill-form': return <BillFormPanel id={sheet.id} start={sheet.start} desk={desk} />;
+    case 'spend': return <SpendPanel id={sheet.id} desk={desk} />;
+    case 'spend-form': return <SpendFormPanel id={sheet.id} start={sheet.start} desk={desk} />;
+    case 'owed': return <OwedPanel from={sheet.from} to={sheet.to} desk={desk} />;
+    case 'guest': return <GuestPanel id={sheet.id} desk={desk} />;
+    case 'guest-form': return <GuestFormPanel id={sheet.id} desk={desk} />;
+    case 'person': return <PersonPanel name={sheet.name} desk={desk} />;
+    case 'person-form': return <PersonFormPanel name={sheet.name} then={sheet.then} desk={desk} />;
+    case 'write': return <WritePanel title={sheet.title} text={sheet.text} talk={sheet.talk} desk={desk} />;
+    case 'add': return <AddPanel desk={desk} />;
+    case 'houses': return <HousesPanel desk={desk} />;
+  }
 }

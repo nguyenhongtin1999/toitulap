@@ -4,13 +4,14 @@
 // mang lớp px-, ở app/people-bento.css. Hệ màu theo Color Bento của ScreenBench (MIT © 2026 ScreenBench).
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, Check, ChevronDown, MessageCircle, Phone, Plus } from 'lucide-react';
-import { Chips, Field, Row, long } from './bento-parts';
+import { DayPick, Face, Field, Options, Row, Toggle, long } from './bento-parts';
 import { onlyDigits, type BentoTone } from '../lib/bento-look';
 import type { ContactLog, LifeChange, LifeItem } from '../lib/life-spaces';
 import { contactChange, type DateView, type PersonView } from '../lib/people';
 import type { DateForm, GiftForm, PersonForm } from '../lib/people-forms';
-import { DATE_LOOK, callName, dateWords, letterOf, peopleArt, recentDays, rhythmLeft, sinceText, telLink, turnText, type Look, type PeopleArt } from '../lib/people-look';
+import { DATE_LOOK, callName, dateWords, peopleArt, rhythmLeft, sinceText, telLink, turnText, type Look, type PeopleArt } from '../lib/people-look';
 
+export { DayPick, Face, Options, Toggle };
 /** Mọi bảng mở được trên trang; mở chồng thì bảng sau đứng trên, đóng lại là về bảng trước. */
 export type Sheet =
   | { kind: 'person'; id: string } | { kind: 'log'; id: string; how?: ContactLog['kind'] } | { kind: 'write'; about: 'person' | 'date' | 'lend' | 'got'; id: string; text?: string }
@@ -34,8 +35,6 @@ export function Art({ name, size }: { name: PeopleArt; size: number }) {
   return <img src={large} srcSet={`${small} 192w, ${large} ${width}w`} sizes={`${size}px`} width={size} height={size} alt="" draggable={false} decoding="async" />;
 }
 export const ArtTile = ({ name, tone, size = 53 }: { name: PeopleArt; tone?: BentoTone; size?: number }) => <span className="tq-tile" data-tone={tone} aria-hidden="true"><Art name={name} size={size} /></span>;
-/** Chữ cái đại diện trên nền màu riêng của từng người. */
-export const Face = ({ name, tone }: { name: string; tone?: BentoTone }) => <i className="px-face" data-tone={tone} aria-hidden="true">{letterOf(name)}</i>;
 /** Vòng nhịp quanh chữ cái: vừa liên lạc thì đầy, vơi dần theo ngày; tới lượt thì cạn và có chấm đỏ, không đặt nhắc thì là vòng chấm. */
 export function Ring({ view, tone }: { view: PersonView; tone?: BentoTone }) {
   const left = rhythmLeft(view);
@@ -70,17 +69,8 @@ export const Steps = ({ step, names }: { step: number; names: readonly string[] 
 // ---------------------------------------------------------------- Ô chọn trong các biểu mẫu
 /** Chọn loại bằng ô hình: quan hệ, loại ngày, kiểu gặp. */
 export const LookPick = <K extends string>({ label, options, value, onPick }: { label: string; options: readonly (readonly [K, string, Look])[]; value: K; onPick: (key: K) => void }) => <div className="hk-fill"><p className="hk-label">{label}</p><div className="px-looks" data-count={options.length} role="group" aria-label={label}>{options.map(([key, name, look]) => <button type="button" key={key} aria-pressed={value === key} onClick={() => onPick(key)}><ArtTile name={look.art} tone={look.tone} size={64} /><small>{name}</small></button>)}</div></div>;
-/** Hàng nút chữ, chọn một. */
-export const Options = <K extends string | number>({ label, options, value, onPick }: { label: string; options: readonly (readonly [K, string])[]; value: K; onPick: (key: K) => void }) => <div className="hk-fill"><p className="hk-label">{label}</p><Chips label={label}>{options.map(([key, name]) => <button type="button" key={key} aria-pressed={value === key} onClick={() => onPick(key)}>{name}</button>)}</Chips></div>;
 /** Ngày, tháng, năm gõ bằng số; năm bỏ trống được. */
 export const DayParts = ({ legend, value, onChange, children }: { legend: string; value: { day: string; month: string; year: string }; onChange: (part: Partial<{ day: string; month: string; year: string }>) => void; children?: ReactNode }) => <fieldset className="hk-date"><legend>{legend}</legend><div>{([['day', 'Ngày', 2], ['month', 'Tháng', 2], ['year', 'Năm', 4]] as const).map(([key, name, length]) => <label className="tq-field" key={key}><input aria-label={name} inputMode="numeric" autoComplete="off" placeholder={name} value={value[key]} onChange={event => onChange({ [key]: onlyDigits(event.target.value, length) })} /></label>)}</div>{children}</fieldset>;
-export const Toggle = ({ on, onPick, children }: { on: boolean; onPick: (on: boolean) => void; children: ReactNode }) => <button type="button" className="hk-toggle" role="switch" aria-checked={on} onClick={() => onPick(!on)}>{children}<i aria-hidden="true" /></button>;
-/** Chọn nhanh hôm nay, hôm qua, hôm kia; ngày khác thì mở ô chọn ngày. */
-export function DayPick({ label, value, today, min, onPick }: { label: string; value: string; today: string; min?: string; onPick: (day: string) => void }) {
-  const days = recentDays(today).filter(([day]) => !min || day >= min), [free, setFree] = useState(() => !days.some(([day]) => day === value));
-  return <div className="hk-fill"><p className="hk-label">{label}</p><div className="tq-picks px-when" role="group" aria-label={label}>{days.map(([day, name]) => <button type="button" key={day} aria-pressed={!free && value === day} onClick={() => { setFree(false); onPick(day); }}>{name}</button>)}<button type="button" aria-pressed={free} onClick={() => setFree(true)}>Ngày khác</button></div>
-    {free && <Field label="Chọn ngày"><input type="date" min={min} max={today} value={value} onChange={event => onPick(event.target.value || today)} /></Field>}</div>;
-}
 /** Người có sẵn trong danh bạ: chạm để chọn, chạm lại để bỏ. Danh bạ dài thì chuyển sang ô chọn cho đỡ phải kéo. */
 export function WhoPick({ desk, label, value, onPick }: { desk: Desk; label: string; value: string | null; onPick: (view: PersonView | null) => void }) {
   const [first] = useState(value), people = [...desk.people].sort((a, b) => Number(b.id === first) - Number(a.id === first));

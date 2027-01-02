@@ -465,10 +465,10 @@ html[data-text-size="xlarge"] .iphone-shell .hk-question-art { right: -6px; bott
 }
 
 /* Lời báo đứng trên thanh đáy để vẫn chạm được các phần, như trang Tiến độ. Trang Liên lạc dùng lời báo có nút Hoàn tác của Ví (data-wallet), phần này lo các lời báo khác. */
-.iphone-shell:has(.reflect-app, .people-app) .ios-toast:not([data-wallet]) { right: 14px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px); left: 14px; justify-content: flex-start; min-height: 54px; gap: 11px; padding: 10px 16px; border-radius: 20px; font-size: 15px; font-weight: 620; line-height: 1.3; letter-spacing: -.025em; }
-.iphone-shell:has(.reflect-app, .people-app) .ios-toast:not([data-wallet]) > * { zoom: var(--ttl-text-zoom, 1); }
-.iphone-shell:has(.reflect-app, .people-app) .ios-toast:not([data-wallet]) > svg { flex: none; color: #D8EE2E; }
-.iphone-shell:has(.reflect-app, .people-app) .ios-toast:not([data-wallet]) > span { min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; }
+.iphone-shell:has(.reflect-app, .people-app, .roommate-app) .ios-toast:not([data-wallet]) { right: 14px; bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 82px); left: 14px; justify-content: flex-start; min-height: 54px; gap: 11px; padding: 10px 16px; border-radius: 20px; font-size: 15px; font-weight: 620; line-height: 1.3; letter-spacing: -.025em; }
+.iphone-shell:has(.reflect-app, .people-app, .roommate-app) .ios-toast:not([data-wallet]) > * { zoom: var(--ttl-text-zoom, 1); }
+.iphone-shell:has(.reflect-app, .people-app, .roommate-app) .ios-toast:not([data-wallet]) > svg { flex: none; color: #D8EE2E; }
+.iphone-shell:has(.reflect-app, .people-app, .roommate-app) .ios-toast:not([data-wallet]) > span { min-width: 0; text-wrap: pretty; overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: no-preference) {
   :where(html:not([data-reduce-motion="true"])) .hk .hk-print[data-phase="first"] { animation: hk-print 1.2s .15s cubic-bezier(.3, .7, .3, 1) backwards; }

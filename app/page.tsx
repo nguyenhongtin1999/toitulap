@@ -554,7 +554,7 @@ const exploreCategories: Array<{ title: string; note: string; Icon: LucideIcon; 
   { title: "Học tập", note: "8 phương pháp", Icon: BookOpen, tone: "violet", target: "tasks" },
   { title: "Soạn đồ", note: "3 checklist", Icon: ShoppingBasket, tone: "violet", target: "pack" },
   { title: "Mua sắm", note: "Bộ dừng 30 giây", Icon: CreditCard, tone: "pink", target: "pausebuy" },
-  { title: "Ở ghép", note: "4 quy ước", Icon: House, tone: "mint", target: "roommate" },
+  { title: "Ở ghép", note: "Việc nhà, tiền chung", Icon: House, tone: "mint", target: "roommate" },
 ];
 
 const widgetCatalog: Array<{ id: WidgetId; title: string; note: string; tone: Tone; Icon: LucideIcon }> = HOME_CARD_CATALOG.map(item=>({...item,Icon:({calendar:CalendarDays,meal:UtensilsCrossed,departure:ShoppingBasket,space:House,situations:ShieldAlert,tasks:ListChecks,pro:Sparkles,bill:ReceiptText,gift:Gift,repair:Wrench})[item.id]}));
@@ -594,7 +594,7 @@ const libraryItems: LibraryItem[] = [
   { id: "lost-kit", category: "An toàn", eyebrow: "SOS · OFFLINE", title: "Khi bị lạc hoặc mất đồ", note: "Giữ pin, tìm điểm an toàn và gọi đúng người hỗ trợ.", tags: ["mất điện thoại", "đi xa"], target: "incident", tone: "blue", Icon: MapPin },
   { id: "pack-fast", category: "Kỹ năng", eyebrow: "PACK · 3 PHÚT", title: "Soạn đồ nhanh theo tình huống", note: "Chuyển giữa sáng mai, công tác và du lịch mà không làm lại checklist.", tags: ["chuẩn bị", "ngoại tuyến"], target: "pack", tone: "violet", Icon: ShoppingBasket },
   { id: "pause-buy", category: "Tiền", eyebrow: "BUY · 30 GIÂY", title: "Đừng mua vội", note: "Nhập món, giá và mức cần để thấy điều nên kiểm tra trước khi chốt.", tags: ["24 giờ", "chi tiêu"], target: "pausebuy", tone: "pink", Icon: CreditCard },
-  { id: "shared-home", category: HOME_APP_NAME, eyebrow: "SHARE · HOUSE RULES", title: "Ở ghép đỡ khó nói", note: "Chốt bốn quy ước về tiếng ồn, bếp, tiền chung và khách ghé.", tags: ["sống chung", "mẫu câu"], target: "roommate", tone: "mint", Icon: House },
+  { id: "shared-home", category: HOME_APP_NAME, eyebrow: "SHARE · HOUSE RULES", title: "Ở ghép đỡ khó nói", note: "Chốt quy ước, xoay vòng việc nhà và chia tiền chung.", tags: ["sống chung", "mẫu câu"], target: "roommate", tone: "mint", Icon: House },
 ];
 
 const profileLifeAreas: Array<{ title: string; note: string; target: MiniAppId; tone: Tone; Icon: LucideIcon }> = [
@@ -605,7 +605,7 @@ const profileLifeAreas: Array<{ title: string; note: string; target: MiniAppId; 
   { title: "Giấy tờ", note: "2/4", target: "documents", tone: "ink", Icon: FileText },
   { title: "An toàn", note: "offline", target: "incident", tone: "coral", Icon: ShieldAlert },
   { title: "Soạn đồ", note: "3 chế độ", target: "pack", tone: "violet", Icon: ShoppingBasket },
-  { title: "Ở ghép", note: "4 quy ước", target: "roommate", tone: "mint", Icon: House },
+  { title: "Ở ghép", note: "Việc nhà, tiền chung", target: "roommate", tone: "mint", Icon: House },
 ];
 
 const messagePresets = MESSAGE_PRESETS;
@@ -652,13 +652,6 @@ const packLists: Record<PackMode, { note: string; items: string[]; light: string
     light: ["CCCD và vé", "Tiền dự phòng", "Sạc và pin dự phòng"],
   },
 };
-
-const roommateTopics = [
-  { id: "quiet", title: "Giờ yên lặng", note: "Sau 23:00 · báo trước nếu có việc", tone: "violet" as Tone, Icon: Moon },
-  { id: "kitchen", title: "Bếp chung", note: "Dọn phần mình dùng trong ngày", tone: "yellow" as Tone, Icon: CookingPot },
-  { id: "bills", title: "Tiền chung", note: "Chốt ngày và giữ ảnh hóa đơn", tone: "mint" as Tone, Icon: ReceiptText },
-  { id: "guests", title: "Khách ghé", note: "Nhắn trước và tôn trọng không gian riêng", tone: "pink" as Tone, Icon: Bell },
-];
 
 function normalizeSearch(value: string) {
   return value
@@ -2694,16 +2687,6 @@ function HomePage() {
       ? current[packMode].filter((value) => value !== item)
       : [...current[packMode], item],
   }));
-  const toggleRoommateAgreement = (id: string) => setRoommateAgreements((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
-  const draftRoommateMessage = (topic: string) => {
-    const copy: Record<string, string> = {
-      quiet: "Mình muốn thống nhất giờ yên lặng sau 23:00 để cả hai nghỉ được. Nếu hôm nào cần dùng không gian chung muộn hơn, mình báo nhau trước nhé.",
-      kitchen: "Mình thống nhất dọn phần bếp đã dùng trong ngày nhé. Nếu bận, chỉ cần nhắn trước để người còn lại biết và mình chốt giờ dọn sau.",
-      bills: "Mình gửi lại ảnh hóa đơn và phần chia của tháng này. Mình cùng chốt một ngày chuyển cố định để đỡ phải nhắc nhiều lần nhé.",
-      guests: "Nếu có bạn ghé hoặc ở lại, mình báo nhau trước để tôn trọng không gian riêng và giờ nghỉ của cả hai nhé.",
-    };
-    openMiniApp("message",undefined,undefined,undefined,{writing:{scenario:"roommate",draft:copy[topic] ?? messagePresets.roommate,source:"Mẫu quy ước ở ghép"}});
-  };
 
   const handleSystemBack = (modalOpen:boolean) => {
     if(isLocked||screenLock.flow||onboardingOpen)return;
@@ -3184,7 +3167,7 @@ function HomePage() {
 
     if (id === "pausebuy") return <PauseBuyWorkspace onOpenBudget={()=>openMiniApp('money','budget')} onOpenWish={()=>{openSavingTab('wish');openMiniApp('money','saving');}} key={`pausebuy:${account.session.account?.id||'guest'}`} notify={setToast}/>;
 
-    if (id === "roommate") return <RoommateWorkspace topics={roommateTopics} agreements={roommateAgreements} onToggle={toggleRoommateAgreement} onDraft={draftRoommateMessage} onBills={()=>openMiniApp("money","bill")} onChores={()=>openMiniApp("homecare",undefined,undefined,undefined,{houseView:"chores"})} onExport={() => exportToolText("toi-tu-lap-quy-uoc-o-ghep.txt",checklistText("Quy ước ở ghép",roommateTopics.map(t=>t.title),roommateTopics.filter(t=>roommateAgreements.includes(t.id)).map(t=>t.title),"Bản ghi riêng theo lời bạn; chưa phải xác nhận của người ở cùng."))}/>;
+    if (id === "roommate") return <RoommateWorkspace initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`roommate:${account.session.account?.id||'guest'}`} agreements={roommateAgreements} onAgreements={setRoommateAgreements} ready={hydrated} notify={notifyMoney} onOpenWallet={()=>openMiniApp("money","group")} onOpenChores={()=>openMiniApp("homecare",undefined,undefined,undefined,{houseView:"chores"})}/>;
 
     if (id === "explore") return <ExploreWorkspace key={`explore:${account.session.account?.id||'guest'}`} launch={exploreLaunch} ready={hydrated&&clockReady} active={!overlay&&!isLocked&&!screenLock.flow&&!menuOpen&&!quickActionApp} onOpen={target=>openMiniApp(target as MiniAppId)} selected={guideSelection} onSelect={setGuideSelection} guides={listedExploreGuides} onLibraryBack={registerLibraryBack} guideLibrary={<GuideLibrary selected={guideSelection} onSelect={setGuideSelection} onTasks={proposeTasks} onTool={(target,variant)=>{
       if(target==='moving')setMovingView(variant||'rooms');
@@ -3234,7 +3217,7 @@ function HomePage() {
         coach:{value:String(coachHistory.conversations.filter(conversation=>conversation.messages.some(message=>message.role==='user')).length),label:"cuộc trò chuyện đã lưu",detail:"Trợ lý cho việc tiếp theo"},
         laundry:{value:flowTimer||laundryRunning?formatClock(laundrySeconds):"—",label:flowTimer&&laundrySeconds===0?"chờ kiểm tra máy và lấy đồ":laundryRunning?"hẹn giờ giặt đang chạy":"chưa chạy hẹn giờ",detail:flowTimer?.name||(laundryRunning?laundryType:"Hướng dẫn giặt và chăm đồ"),active:!!flowTimer||laundryRunning},
         pausebuy:{value:buyName.trim()?"1":"0",label:"lựa chọn mua đang cân nhắc",detail:buyName.trim()||"Dừng lại trước khi chốt",active:!!buyName.trim()},
-        roommate:{value:String(roommateAgreements.length),label:"quy ước đã chọn",detail:"Các thoả thuận cho không gian chung"},
+        roommate:{value:String(roommateAgreements.length),label:"quy ước đã chốt",detail:"Các điều cả nhà đã thống nhất"},
       }} quickApps={quickFavorites.map(id=>({id,name:appById[id].shortTitle,icon:<AppGlyph app={appById[id]} size="small"/>}))}
       onClose={()=>setOverlay(null)} onNotifications={()=>openNotifications()} onLibrary={()=>setOverlay("library")}
       onCapture={()=>openIdea("Xem nhanh")}

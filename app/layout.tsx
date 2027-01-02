@@ -80,7 +80,6 @@ import "./laundry-atelier.css";
 import "./laundry-machine.css";
 import "./notes-genz.css";
 import "./transport-genz.css";
-import "./roommate-genz.css";
 import "./moving-genz.css";
 import "./housing-upgrade.css";
 
@@ -93,6 +92,7 @@ import "./people-bento.css";
 import "./growth-bento.css";
 import "./reflect-bento.css";
 import "./bento-dock.css";
+import "./roommate-bento.css";
 import "./incident-detail.css";
 import "./incident-aurora.css";
 import "./incident-playbook.css";

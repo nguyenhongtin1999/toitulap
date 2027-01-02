@@ -34,6 +34,6 @@ test('Kiểu dáng trang Liên lạc: theo Color Bento, không viền, không c�
   const old = src('app/life-items.css'); for (const name of ['people-hero', 'people-section', 'people-date', 'circle-goal', 'circle-weeks', 'circle-kinds', 'circle-energy', 'circle-switch']) assert.ok(!old.includes(name), name);
   for (const gone of ['components/people-more.tsx', 'lib/people-bento.ts']) assert.ok(!existsSync(url(gone)), gone);
   assert.match(css, /prefers-reduced-motion: no-preference/); assert.match(css, /html:not\(\[data-reduce-motion="true"\]\)/); for (const line of css.split('\n').filter(l => /animation: tq-in|animation: px-|transition: stroke/.test(l))) assert.match(line, /:where\(html:not\(\[data-reduce-motion="true"\]\)\)/);
-  const used = [...new Set(PARTS.flatMap(file => [...src(file).matchAll(/px-[a-z]+/g)].map(m => m[0])))], styled = new Set([...css.matchAll(/\.(px-[a-z]+)/g)].map(m => m[1]));
+  const used = [...new Set([...PARTS, 'components/bento-parts.tsx'].flatMap(file => [...src(file).matchAll(/px-[a-z]+/g)].map(m => m[0])))], styled = new Set([...css.matchAll(/\.(px-[a-z]+)/g)].map(m => m[1]));
   assert.deepEqual(used.filter(name => !styled.has(name) && !/^px-(month|back|missing|given|kinds|meets)$/.test(name)), [], 'lớp nào dùng trong trang cũng có kiểu'); assert.deepEqual([...styled].filter(name => !used.includes(name)), [], 'không để kiểu thừa');
 });

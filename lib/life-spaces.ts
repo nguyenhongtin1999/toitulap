@@ -1578,6 +1578,64 @@ export function normalizeSplitSettle(_id: string, day: string | null, data: unkn
   return from && to && amount !== null && from.toLocaleLowerCase('vi') !== to.toLocaleLowerCase('vi') ? { groupId: data.groupId, from, to, amount } : null;
 }
 
+// Ở ghép (trong Sổ nhà): điều cả nhà đã chốt, việc nhà xoay vòng theo người, khoản góp hằng tháng, khách ghé.
+// Danh sách người ở cùng và tiền chung nằm ở nhóm chia tiền loại “Ở ghép” của sổ tiền, không chép lại ở đây.
+export const HOUSE_TOPICS = ['quiet', 'kitchen', 'bills', 'guests', 'bath', 'shared', 'own', 'leave'] as const;
+export const HOUSE_ARTS = ['bin', 'dishes', 'spray', 'bucket', 'broom', 'basket', 'jug', 'fridge', 'plant', 'cook', 'bag', 'house'] as const;
+export const HOUSE_REPEATS = ['daily', 'weekly', 'monthly'] as const;
+export type HouseTopic = typeof HOUSE_TOPICS[number];
+/** Một điều chung. `value` là cách đã chọn trong các cách có sẵn, `text` là câu tự viết (có thì dùng câu này). Bỏ chốt thì vẫn giữ cách đã chọn. */
+export type HouseRule = { topic: HouseTopic | 'custom'; title: string; value: string; text: string; agreed: boolean; agreedOn: string | null };
+/** Việc xoay vòng: `people` là thứ tự lượt, `at` là người đang tới lượt; `everyone` thì ai mới vào nhà cũng vào vòng. */
+export type HouseTurn = { title: string; art: typeof HOUSE_ARTS[number]; repeat: typeof HOUSE_REPEATS[number]; due: string; people: string[]; at: number; everyone: boolean };
+/** Một lượt đã xong, ngày làm nằm ở `day`. */
+export type HouseDone = { turnId: string; title: string; who: string };
+/** Khoản góp hằng tháng: `paidOn` là ngày hạn gần nhất đã đóng, `since` là ngày bắt đầu ghi (hạn trước đó không tính là trễ). */
+export type HouseBill = { title: string; amount: number; dueDay: number; payer: string; since: string; paidOn: string | null };
+/** Khách ghé, ngày tới nằm ở `day`. */
+export type HouseGuest = { name: string; host: string; nights: number };
+/** Nhóm chia tiền nào là nhà đang ở, và ai đã dọn đi (vẫn còn trong khoản chung nên không xoá khỏi nhóm). */
+export type HouseSetup = { groupId: string | null; away: string[] };
+export const HOUSE_RULE_ID = /^hr-(?:([a-z]{3,8})|x[a-z0-9]{10,24})$/;
+export const HOUSE_TURN_ID = /^ht[a-z0-9]{10,24}$/;
+export const HOUSE_DONE_ID = /^hd[a-z0-9]{10,24}$/;
+export const HOUSE_BILL_ID = /^hb[a-z0-9]{10,24}$/;
+export const HOUSE_GUEST_ID = /^hg[a-z0-9]{10,24}$/;
+export const HOUSE_SETUP_ID = /^hs-home$/;
+export function normalizeHouseRule(id: string, day: string | null, data: unknown): HouseRule | null {
+  if (day !== null || !obj(data)) return null;
+  const own = inList(HOUSE_TOPICS, HOUSE_RULE_ID.exec(id)?.[1]) ? id.slice(3) as HouseTopic : null, title = own ? '' : text(data.title, 40), line = text(data.text, 160);
+  if (data.topic !== (own ?? 'custom') || (!own && (!/^hr-x/.test(id) || !title || !line))) return null;
+  const value = own && typeof data.value === 'string' && /^[a-z0-9:]{0,12}$/.test(data.value) ? data.value : '', agreed = data.agreed === true;
+  if (agreed && !value && !line) return null;
+  return { topic: own ?? 'custom', title, value, text: line, agreed, agreedOn: agreed && validDay(data.agreedOn) ? data.agreedOn : null };
+}
+export function normalizeHouseTurn(_id: string, day: string | null, data: unknown): HouseTurn | null {
+  if (day !== null || !obj(data) || !inList(HOUSE_ARTS, data.art) || !inList(HOUSE_REPEATS, data.repeat) || !validDay(data.due)) return null;
+  const title = text(data.title, 60), people = names(data.people, 1, 12), at = level(data.at, 0, 11);
+  return !title || !people || at == null || at >= people.length ? null : { title, art: data.art, repeat: data.repeat, due: data.due, people, at, everyone: data.everyone === true };
+}
+export function normalizeHouseDone(_id: string, day: string | null, data: unknown): HouseDone | null {
+  if (!validDay(day) || !obj(data) || typeof data.turnId !== 'string' || !HOUSE_TURN_ID.test(data.turnId)) return null;
+  const title = text(data.title, 60), who = personName(data.who);
+  return title && who ? { turnId: data.turnId, title, who } : null;
+}
+export function normalizeHouseBill(_id: string, day: string | null, data: unknown): HouseBill | null {
+  if (day !== null || !obj(data) || !validDay(data.since)) return null;
+  const title = text(data.title, 60), amount = vnd(data.amount), dueDay = dueDayOf(data.dueDay), payer = personName(data.payer), paidOn = optDay(data.paidOn);
+  return !title || amount === null || dueDay === null || !payer || paidOn === undefined ? null : { title, amount, dueDay, payer, since: data.since, paidOn };
+}
+export function normalizeHouseGuest(_id: string, day: string | null, data: unknown): HouseGuest | null {
+  if (!validDay(day) || !obj(data)) return null;
+  const name = text(data.name, 40), host = personName(data.host), nights = level(data.nights, 0, 60);
+  return !name || !host || nights == null ? null : { name, host, nights };
+}
+export function normalizeHouseSetup(_id: string, day: string | null, data: unknown): HouseSetup | null {
+  if (day !== null || !obj(data)) return null;
+  const away = Array.isArray(data.away) && !data.away.length ? [] : names(data.away, 1, 12);
+  return away && { groupId: typeof data.groupId === 'string' && SPLIT_GROUP_ID.test(data.groupId) ? data.groupId : null, away };
+}
+
 // Xem nhanh: cách ghim, ẩn và sắp xếp Các góc sống. Một mục duy nhất; khoá lạ (góc đã đổi tên) được giữ để app bỏ qua.
 export const QUICK_LAYOUT_ID = /^layout$/;
 export type QuickLayout = { order: string[]; pinned: string[]; hidden: string[] };
@@ -1701,6 +1759,12 @@ export const LIFE_SPACES: Record<string, SpaceRule> = {
       plant: { idPattern: PLANT_ID, maxItems: 60, maxBytes: 500, normalize: normalizePlant },
       deepclean: { idPattern: DEEP_CLEAN_ID, maxItems: 5, maxBytes: 3000, normalize: normalizeDeepClean },
       lease: { idPattern: LEASE_ID, maxItems: 10, maxBytes: 1200, normalize: normalizeLease },
+      hrule: { idPattern: HOUSE_RULE_ID, maxItems: 40, maxBytes: 600, normalize: normalizeHouseRule },
+      hturn: { idPattern: HOUSE_TURN_ID, maxItems: 40, maxBytes: 900, normalize: normalizeHouseTurn },
+      hdone: { idPattern: HOUSE_DONE_ID, maxItems: 6000, maxBytes: 260, normalize: normalizeHouseDone },
+      hbill: { idPattern: HOUSE_BILL_ID, maxItems: 30, maxBytes: 400, normalize: normalizeHouseBill },
+      hguest: { idPattern: HOUSE_GUEST_ID, maxItems: 400, maxBytes: 260, normalize: normalizeHouseGuest },
+      hsetup: { idPattern: HOUSE_SETUP_ID, maxItems: 1, maxBytes: 700, normalize: normalizeHouseSetup },
     },
   },
   papers: {

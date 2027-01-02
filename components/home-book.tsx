@@ -143,7 +143,7 @@ export function HomeBook() {
       {!lease && <button type="button" className="life-secondary commit-add" onClick={() => setLeaseForm({ id: null, address: '', landlord: '', phone: '', rent: '', deposit: '', startDate: today, endDate: '', payDay: 5, note: '', checks: [], error: '' })}><Plus size={17} aria-hidden="true" />Ghi hợp đồng thuê</button>}
     </>}
 
-    <LifeSyncCard space={home} what="sổ nhà" stored="Lần sửa chữa, chỉ số điện nước, thông tin nhà, an toàn, túi khẩn cấp, cây xanh và hợp đồng thuê" notify={notify} />
+    <LifeSyncCard space={home} what="sổ nhà" stored="Lần sửa chữa, chỉ số điện nước, thông tin nhà, an toàn, túi khẩn cấp, cây xanh, hợp đồng thuê, cùng quy ước và việc nhà ở trang Ở ghép" notify={notify} />
 
     {repair && <LifeDialog title={repair.id ? 'Sửa ghi chép' : 'Lần sửa chữa'} onClose={() => setRepair(null)} className="habits-sheet" scrollBody footer={<div className="life-actions">{repair.id ? <button type="button" className="life-secondary" onClick={() => { if (apply([{ id: repair.id!, deleted: true }], 'Đã xoá.')) setRepair(null); }}>Xoá</button> : <button type="button" className="life-secondary" onClick={() => setRepair(null)}>Huỷ</button>}<button type="button" className="life-primary" onClick={saveRepair}>Lưu</button></div>}>
       <label>Đã sửa gì<input maxLength={100} value={repair.title} placeholder="Nạp gas máy lạnh, thay vòi sen…" onChange={e => setRepair({ ...repair, title: e.target.value, error: '' })} /></label>
