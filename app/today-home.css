@@ -3,7 +3,7 @@
  --th-ink:#263440;--th-muted:#5d6974;--th-paper:#fffdf8;--th-soft:#edf1f5;
  --th-line:#3346551c;--th-accent:#35586c;--th-shadow:0 12px 28px #35465a0d,0 2px 5px #35465a08;
  display:grid;gap:1.45rem;container-type:inline-size;container-name:todayhome;
- font-family:var(--font-body,"Be Vietnam Pro",sans-serif);color:var(--th-ink);
+ font-family:inherit;color:var(--th-ink);
 }
 :is(.iphone-shell[data-theme="dark"],html[data-theme="dark"] .iphone-shell) .today-home {
  --th-ink:#f2f3f5;--th-muted:#b8c1cd;--th-paper:#282b36;--th-soft:#353b49;

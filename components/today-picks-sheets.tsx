@@ -96,7 +96,7 @@ export function RemindSheet({ picks, text, disabled, onSave, onMore, onClose }: 
 }
 
 /* ---------------------------------------------------------------- sổ ghi */
-const BOOK: readonly [part: BookPart, title: string, art: string][] = [['brief', 'Bản tin', 'radio'], ['log', 'Ghi nhanh', 'so'], ['water', 'Nước, năng lượng', 'binh'], ['meals', 'Bữa ăn, giấc ngủ', 'trang'], ['habits', 'Thói quen', 'tap'], ['chores', 'Việc nhà', 'ke'], ['evening', 'Viết buổi tối', 'nhatky'], ['blocks', 'Xếp khung giờ', 'lich']];
+const BOOK: readonly [part: BookPart, title: string, art: string][] = [['brief', 'Bản tin', 'radio'], ['log', 'Ghi nhanh', 'so'], ['water', 'Nước, năng\u00a0lượng', 'binh'], ['meals', 'Bữa ăn, giấc ngủ', 'trang'], ['habits', 'Thói quen', 'tap'], ['chores', 'Việc nhà', 'ke'], ['evening', 'Viết buổi tối', 'nhatky'], ['blocks', 'Xếp khung giờ', 'lich']];
 export function BookSheet({ onPart, onGoal, onReview, onClose }: { onPart: (part: BookPart) => void; onGoal: () => void; onReview: () => void; onClose: () => void }) {
   return <Sheet title="Sổ ghi của bạn" onClose={onClose} className="tp-plain"><h2>Sổ ghi của bạn</h2><p className="tp-line">Chỉ mở khi bạn muốn ghi hay xem lại.</p>
     <div className="tp-book">{BOOK.map(([part, title, art]) => <button type="button" key={part} onClick={() => onPart(part)}><Art name={art} eager />{title}</button>)}</div>
