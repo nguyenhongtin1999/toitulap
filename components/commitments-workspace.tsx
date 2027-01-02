@@ -267,9 +267,11 @@ const DueChip = ({ due }: { due: DueState | null }) => due ? <span className="du
 export type DueTarget = 'recurring' | 'debt' | 'garage' | 'home' | 'papers';
 type AnyDue = { key: string; title: string; detail: string; due: DueState; target: DueTarget; card?: boolean };
 // Ví shows money only; Hôm nay also gathers vehicle papers and care, the home book and paper expiries.
-export function DueSoonCard({ today, onOpen, horizon = 3, scope = 'money' }: { today: string; onOpen: (target: DueTarget) => void; horizon?: number; scope?: 'money' | 'all' }) {
+/** Các khoản và giấy tờ sắp đến hạn, gần nhất đứng trước. Dùng cho thẻ dưới đây và mục “Hôm nay cần nhớ” ở trang Hôm nay. */
+export function useDueSoon(today: string, horizon = 3, scope: 'money' | 'all' = 'money'): AnyDue[] {
   const money = useLifeSpace('money'), garage = useLifeSpace('garage'), home = useLifeSpace('home'), papers = useLifeSpace('papers');
-  const list = useMemo(() => {
+  return useMemo(() => {
+    if (!money.ready) return [];
     const rows: AnyDue[] = dueSoon(money.items, today, horizon).map(d => ({ key: d.key + d.kind, title: d.title, detail: vnd(d.amount), due: d.due, target: d.tool, card: d.kind === 'card' }));
     if (scope === 'all') {
       rows.push(...garageDue(garage.items, today).map(d => ({ ...d, target: 'garage' as const })));
@@ -277,8 +279,11 @@ export function DueSoonCard({ today, onOpen, horizon = 3, scope = 'money' }: { t
       rows.push(...papersDue(papers.items, today).map(d => ({ ...d, target: 'papers' as const })));
     }
     return rows.sort((a, b) => a.due.daysLeft - b.due.daysLeft || a.title.localeCompare(b.title, 'vi'));
-  }, [money.items, garage.items, home.items, papers.items, today, horizon, scope]);
-  if (!money.ready || !list.length) return null;
+  }, [money.ready, money.items, garage.items, home.items, papers.items, today, horizon, scope]);
+}
+export function DueSoonCard({ today, onOpen, horizon = 3, scope = 'money' }: { today: string; onOpen: (target: DueTarget) => void; horizon?: number; scope?: 'money' | 'all' }) {
+  const list = useDueSoon(today, horizon, scope);
+  if (!list.length) return null;
   return <section className="today-daily-card due-soon" aria-labelledby="due-soon-title">
     <header><span id="due-soon-title"><CalendarClock size={17} aria-hidden="true" />Sắp đến hạn</span><strong>{list.length}</strong></header>
     <ul>{list.slice(0, 6).map(item => <li key={item.key}><button type="button" onClick={() => { if (item.card) openRecurringTab('card'); onOpen(item.target); }}><span className="due-soon-text"><strong>{item.title}</strong>{item.detail && <small>{item.detail}</small>}</span><DueChip due={item.due} /><ChevronRight size={16} aria-hidden="true" /></button></li>)}</ul>

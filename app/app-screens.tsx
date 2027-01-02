@@ -2,7 +2,7 @@
 // Gói nhẹ hơn, đợt 2: mỗi ứng dụng có gói riêng, không nằm trong gói chính.
 // Mở ứng dụng nào thì tải ngay ứng dụng đó. Các ứng dụng khác được tải sẵn lần lượt lúc máy rảnh, để lần mở đầu
 // không phải chờ và vẫn mở được nếu mất mạng sau đó; đang bật Tiết kiệm dữ liệu thì chỉ tải khi mở.
-// Màn Hôm nay, danh sách sự cố và thẻ SOS vẫn nằm trong gói chính để mở được ngay.
+// Khung trang Hôm nay, danh sách sự cố và thẻ SOS vẫn nằm trong gói chính để mở được ngay.
 import {createElement,useEffect,useState,type ComponentType,type ReactNode} from "react";
 import {moduleLoader} from "../lib/module-loader";
 import {LazySectionWaiting,saveDataOn,whenIdle} from "../components/lazy-section";
@@ -12,6 +12,8 @@ import {MINI_APP_DIRECTORY} from "../content/mini-app-directory";
 // Thứ tự cũng là thứ tự tải sẵn: ứng dụng hay dùng trước.
 const SCREENS={
   tasks:moduleLoader(()=>import("../components/task-hub")),
+  // Phần gợi ý của trang Hôm nay: nội dung dài nên tải riêng; khung trang và ba thẻ vẫn nằm trong gói chính.
+  today:moduleLoader(()=>import("../components/today-picks")),
   // Trang 2 của Màn hình chính. Cùng một gói với phần Bảng tin trong ứng dụng Khám phá.
   homeExplore:moduleLoader(()=>import("../components/home-explore")),
   checklist:moduleLoader(()=>import("../components/home-checklist")),
@@ -85,6 +87,7 @@ export function usePrefetchAppScreens(){
 }
 
 export const TaskHub=lazyScreen("tasks",screen=>screen.TaskHub);
+export const TodayPicks=lazyScreen("today",screen=>screen.TodayPicks);
 export const HomeExplore=lazyScreen("homeExplore",screen=>screen.HomeExplore,"explore");
 export const HomeChecklist=lazyScreen("checklist",screen=>screen.HomeChecklist);
 export const WalletWorkspace=lazyScreen("money",screen=>screen.WalletWorkspace);

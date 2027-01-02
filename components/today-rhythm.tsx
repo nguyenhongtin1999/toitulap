@@ -35,9 +35,9 @@ export function RhythmCountdownCard({countdown,onOpen}:{countdown:RhythmCountdow
  return <article className="rhythm-countdown"><span className="rhythm-timer-icon"><Timer size={23}/></span><div><small>{countdown.source}</small><strong>{countdown.departure&&seconds===0?'Đến giờ xuất phát bạn chọn':`Còn ${seconds<60?'dưới 1':Math.ceil(seconds/60)} phút${countdown.departure?' để chuẩn bị':''}`}</strong><p>{countdown.departure?'Đi lúc '+countdown.departure+' · ':''}{countdown.title} · {countdown.time}</p><button onClick={()=>onOpen(countdown.action)}>{countdown.action.label}<ArrowUpRight size={16}/></button></div></article>;
 }
 
-export function RhythmIdeas({features,onOpen}:{features:TodayFeature[];onOpen:(action:DayAction)=>void}){
+export function RhythmIdeas({features,title='Cũng hợp lúc này',onOpen}:{features:TodayFeature[];title?:string;onOpen:(action:DayAction)=>void}){
  if(!features.length)return null;
- return <section className="rhythm-ideas" aria-label="Thêm lựa chọn cho khung này"><div className="today-section-heading"><h3>Cũng hợp lúc này</h3></div><div className="rhythm-idea-grid">{features.map(feature=><TodaySuggestionCard key={feature.key} feature={feature} onOpen={onOpen}/>)}</div></section>;
+ return <section className="rhythm-ideas" aria-label="Thêm lựa chọn cho khung này"><div className="today-section-heading"><h3>{title}</h3></div><div className="rhythm-idea-grid">{features.map(feature=><TodaySuggestionCard key={feature.key} feature={feature} onOpen={onOpen}/>)}</div></section>;
 }
 
 export function RhythmMoreIdeas({features,onOpen}:{features:TodayFeature[];onOpen:(action:DayAction)=>void}){

@@ -41,13 +41,17 @@ const APP_SCREEN_FILES = ['task-hub', 'wallet-workspace', 'pantry-workspace', 't
   // Đợt 3: thẻ Hôm nay của bốn ứng dụng này đã sang *-today.tsx.
   'progress-workspace', 'reflect-workspace', 'growth-workspace', 'people-workspace',
   // Trang Checklist, và phần Khám phá ở trang 2 của Màn hình chính.
-  'home-checklist', 'home-explore'].map(name => `components/${name}.tsx`);
+  'home-checklist', 'home-explore',
+  // Gợi ý theo khung giờ của trang Hôm nay.
+  'today-picks'].map(name => `components/${name}.tsx`);
 const LAZY_FILES = [
   'components/fixes-workspace.tsx', 'lib/quick-fixes.ts', 'content/quick-fixes.ts', 'content/fix-slips.ts', 'lib/fix-tools.ts',
   'components/incident-guided-detail.tsx', 'components/incident-detail-page.tsx', 'components/lost-prep.tsx',
   'components/coach-workspace.tsx', 'components/coach-composer.tsx',
   // Đợt 2: màn của từng ứng dụng.
   ...APP_SCREEN_FILES,
+  // Các tấm trượt lên và nội dung gợi ý Hôm nay, hơn 700 mục: chỉ tải cùng trang gợi ý.
+  'components/today-picks-sheets.tsx', 'content/today-picks.ts', 'content/today-places.ts', 'content/today-questions.ts', 'lib/today-picks.ts',
 ];
 
 for (const entry of ['web-pages/main.tsx', 'mobile/main.tsx']) {
@@ -136,7 +140,7 @@ test('Đợt 2: tên trên màn chờ lấy từ danh bạ ứng dụng', async 
   const {MINI_APP_DIRECTORY} = await import('../content/mini-app-directory.ts');
   const screens = read('app/app-screens.tsx');
   const ids = [...screens.matchAll(/lazyScreen\("(\w+)",screen=>screen\.\w+(?:,"(\w+)")?\)/g)].map(([, key, app]) => app || key);
-  assert.equal(ids.length, 28);
+  assert.equal(ids.length, 29);
   for (const id of ids.filter(id => id !== 'lifeTools')) assert.ok(MINI_APP_DIRECTORY.some(app => app.id === id && app.shortTitle), id);
 });
 

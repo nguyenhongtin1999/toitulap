@@ -1,0 +1,22 @@
+/* Vỏ và hàng ba thẻ của trang Hôm nay. Nằm trong gói chính để lúc mở trang, hàng này đứng yên trong khi phần gợi ý tải về (app/today-picks.css). */
+:root .iphone-shell .tp-page { --tp-ink: #141416; --tp-text: #4F4E4B; --tp-blue: #345BDD; --tp-deep: #1E3A9E; --tp-card: #FFFFFF; --tp-rail: #E4E8F2; --tp-chosen: #FFFFFF; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .tp-page { --tp-ink: #F3F3F5; --tp-text: #C3C4CC; --tp-blue: #4A70EE; --tp-deep: #B9C9FF; --tp-card: #212228; --tp-rail: #24262E; --tp-chosen: #3B3E4A; }
+:root .iphone-shell .mini-app-screen .life-day-page.tp-page { padding: 15px 18px 26px; color: var(--tp-ink); background-color: #EDF1F8; background-image: radial-gradient(circle at 90% 190px, rgb(116 84 232 / .13), transparent 380px), linear-gradient(175deg, #F8F9FD, #EDF1F8 900px); }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .mini-app-screen .life-day-page.tp-page { background-color: #121318; background-image: radial-gradient(circle at 90% 190px, rgb(116 84 232 / .2), transparent 380px), linear-gradient(175deg, #181920, #121318 900px); }
+/* Phần đệm dưới cùng của màn cuộn cũng theo màu trang, không lộ nền của khung điện thoại. */
+:root .iphone-shell .mini-app-screen .mini-app-scroll:has(> .tp-page) { background-color: #EDF1F8; }
+:is(.iphone-shell[data-theme="dark"], html[data-theme="dark"] .iphone-shell) .mini-app-screen .mini-app-scroll:has(> .tp-page) { background-color: #121318; }
+:root .iphone-shell .tp-page .day-navigation { display: flex; align-items: center; gap: 9px; margin: 0; }
+:root .iphone-shell .tp-page .day-navigation .workspace-segment { flex: 1; display: grid; grid-template-columns: 1.22fr 1.06fr .88fr; gap: 0; height: 54px; padding: 4px; border: 0; border-radius: 20px; background: var(--tp-rail); box-shadow: none; }
+:root .iphone-shell .tp-page .day-navigation .workspace-segment button { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 0; height: 46px; padding: 0 4px; border: 0; border-radius: 16px; background: none; box-shadow: none; color: var(--tp-text); font-size: .96875rem; font-weight: 660; letter-spacing: -.03em; white-space: nowrap; }
+:root .iphone-shell .tp-page .day-navigation .workspace-segment button svg { flex: none; width: 19px; height: 19px; }
+:root .iphone-shell .tp-page .day-navigation .workspace-segment button[aria-pressed="true"] { background: var(--tp-chosen); color: var(--tp-ink); font-weight: 780; box-shadow: 0 1px 3px rgb(20 30 70 / .12); }
+:root .iphone-shell .tp-page .day-navigation > .life-icon { flex: none; display: grid; place-items: center; width: 54px; height: 54px; min-height: 0; border: 0; border-radius: 20px; background: var(--tp-rail); color: var(--tp-deep); box-shadow: none; }
+:root .iphone-shell .tp-page .day-navigation button:focus-visible { outline: 2.5px solid var(--tp-blue); outline-offset: 2px; }
+:root .iphone-shell .tp-page .lazy-section-waiting { min-height: 420px; }
+:root .iphone-shell .tp-page .workspace-footer { margin-top: 26px; border-top-color: rgb(127 130 150 / .25); }
+@media (max-width: 389px) { :root .iphone-shell .tp-page .day-navigation .workspace-segment button { gap: 5px; font-size: .90625rem; } }
+@media (max-width: 374px) { :root .iphone-shell .tp-page .day-navigation { gap: 7px; } :root .iphone-shell .tp-page .day-navigation .workspace-segment { grid-template-columns: 1.2fr 1.1fr .86fr; } :root .iphone-shell .tp-page .day-navigation .workspace-segment button { gap: 4px; font-size: .84375rem; } :root .iphone-shell .tp-page .day-navigation .workspace-segment button svg { width: 16px; height: 16px; } :root .iphone-shell .tp-page .day-navigation > .life-icon { width: 50px; } }
+/* Cỡ chữ lớn: bỏ hình nhỏ trước chữ để ba tên thẻ không chồng lên nhau. */
+html[data-text-size="large"] .iphone-shell .tp-page .day-navigation .workspace-segment button svg { width: 17px; height: 17px; }
+html[data-text-size="xlarge"] .iphone-shell .tp-page .day-navigation .workspace-segment button svg { display: none; }

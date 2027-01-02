@@ -32,7 +32,7 @@ import type { ClothingView } from "../content/clothing-catalog";
 import { type TransportExitGuard } from "../components/transport-workspace";
 import type { TransportView } from "../content/transport-catalog";
 import { type MoodExitGuard, type MoodLive } from "../components/wellbeing-workspace";
-import { openPeacePreset } from "../components/peace-corner";
+import { openPeacePreset, openPeaceSound } from "../components/peace-corner";
 import { LOST_INCIDENTS } from "../lib/tidy-more";
 import type { MoodView } from "../content/mood-catalog";
 import { type HealthExitGuard } from "../components/health-workspace";
@@ -157,7 +157,7 @@ import type { HomeWallpaperState } from "../lib/wallpaper-image";
 import { DEFAULT_HOME_APPS, HOME_APPS_KEY, restoreHomeApps } from "../lib/home-apps.mjs";
 import { SurveyContext } from "../components/checklist-surveys";
 // Gói nhẹ hơn, đợt 2: màn của từng ứng dụng tải riêng, dùng y như màn gốc (xem app/app-screens.tsx).
-import {ClothingWorkspace,HomeChecklist,HomeExplore,ExploreWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
+import {ClothingWorkspace,HomeChecklist,HomeExplore,ExploreWorkspace,GrowthWorkspace,HabitWorkspace,HealthWorkspace,HomecareWorkspace,HouseWorkspace,LaundryWorkspace,MentalMath,MoodWorkspace,MovingWorkspace,PackingWorkspace,PantryWorkspace,PapersWorkspace,PauseBuyWorkspace,PeopleWorkspace,PetWorkspace,ProgressWorkspace,ReflectWorkspace,RoommateWorkspace,ShoppingWorkspace,TaskBoard,TaskHub, TodayPicks,TransportWorkspace,WalletWorkspace,WritingWorkspace,usePrefetchAppScreens} from "./app-screens";
 import type { ExploreLaunch } from "../components/home-explore";
 import { TodayView, preloadQuickView, usePrefetchQuickView } from "../components/quick-view-lazy";
 import { CommunityActivityTracker } from "../components/community-activity";
@@ -2060,7 +2060,7 @@ function HomePage() {
     else if (app === 'health') { if (view) openHealthTab(view as Parameters<typeof openHealthTab>[0]); openMiniApp('health', undefined, undefined, undefined, { healthView: 'records' }); }
     else if (app === 'transport') openMiniApp('transport', undefined, undefined, undefined, { transportView: 'garage' });
     else if (app === 'documents') openMiniApp('documents', undefined, undefined, undefined, { papersView: 'warranty' });
-    else if (app === 'mood') { if (view === 'peace-release') openPeacePreset('buong-bo'); openMiniApp('mood', undefined, undefined, undefined, view ? { moodView: (view === 'peace-release' ? 'peace' : view) as MoodView } : undefined); }
+    else if (app === 'mood') { if (view === 'peace-release') openPeacePreset('buong-bo'); else if (view?.startsWith('peace-')) openPeaceSound(view.slice(6)); openMiniApp('mood', undefined, undefined, undefined, view ? { moodView: (view.startsWith('peace-') ? 'peace' : view) as MoodView } : undefined); }
     else openMiniApp(app as MiniAppId, undefined, undefined, undefined, view ? { quickView: view } : undefined);
   };
   // Lối mở dùng chung cho thẻ Hôm nay và Xem nhanh: cùng một mục thì mở cùng một chỗ.
@@ -3065,7 +3065,7 @@ function HomePage() {
       if(target==='incident'&&variant==='rent'){const incident=incidentById.rent;if(incident)openIncidentPlaybook(incident);return;}
       if(appById[target as MiniAppId])openMiniApp(target as MiniAppId,target==='money'?variant||'budget':undefined,undefined,undefined,target==='message'&&variant?{writing:{scenario:variant,draft,source:'Hồ sơ chỗ ở bạn đã chọn'}}:undefined);
     }}/>;
-    if (["today","calendar","journal"].includes(id)) return <DayWorkspace onOpenHousing={target=>openMiniApp('moving',undefined,undefined,undefined,{housing:target,movingView:target.kind==='session'?'handover':'rooms'})} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`${id}:${account.session.account?.id||'guest'}`} initialReminder={reminderLaunch} onLaunchHandled={()=>setReminderLaunch(null)} initialReminderDraft={reminderDraftLaunch} onDraftHandled={()=>setReminderDraftLaunch(null)} onNavigate={openMiniApp} initial={id==="calendar"?"reminders":id==="journal"?"journal":"light"} items={quickCaptures} onChange={saveQuickTasks} onOpenTasks={()=>openMiniApp("tasks")} onCapture={()=>openIdea("Hôm nay")} notify={setToast} now={now} ready={hydrated&&clockReady} timeBudget={actionProfile.timeBudget} focusArea={actionProfile.focusArea} supportStyle={actionProfile.supportStyle} onProfile={()=>setProfileEditorOpen(true)} useHistory={actionProfile.historyEnabled} energy={dayMode==="Mềm"?'low':dayMode==="Bùng"?'high':'medium'} onEnergy={value=>chooseDayMode(value==='low'?"Mềm":value==='high'?"Bùng":"Ổn")} onOpenAction={action=>{
+    if (["today","calendar","journal"].includes(id)) return <DayWorkspace Picks={TodayPicks} onOpenHousing={target=>openMiniApp('moving',undefined,undefined,undefined,{housing:target,movingView:target.kind==='session'?'handover':'rooms'})} initialQuick={launcherView?.app===id&&launcherView.owner===navigationOwner?launcherView:null} key={`${id}:${account.session.account?.id||'guest'}`} initialReminder={reminderLaunch} onLaunchHandled={()=>setReminderLaunch(null)} initialReminderDraft={reminderDraftLaunch} onDraftHandled={()=>setReminderDraftLaunch(null)} onNavigate={openMiniApp} initial={id==="calendar"?"reminders":id==="journal"?"journal":"light"} items={quickCaptures} onChange={saveQuickTasks} onOpenTasks={()=>openMiniApp("tasks")} onCapture={()=>openIdea("Hôm nay")} notify={notifyMoney} now={now} ready={hydrated&&clockReady} timeBudget={actionProfile.timeBudget} focusArea={actionProfile.focusArea} supportStyle={actionProfile.supportStyle} onProfile={()=>setProfileEditorOpen(true)} useHistory={actionProfile.historyEnabled} energy={dayMode==="Mềm"?'low':dayMode==="Bùng"?'high':'medium'} onEnergy={value=>chooseDayMode(value==='low'?"Mềm":value==='high'?"Bùng":"Ổn")} onOpenAction={action=>{
       if(action.kind==='checklist'||action.kind==='survey-step')openChecklist(action.recordId,action.checklistRunId);
       else if(action.kind==='task')openMiniApp("tasks",undefined,undefined,undefined,{taskId:action.recordId});
       else if(action.kind==='reminder')openMiniApp("calendar",undefined,undefined,undefined,{reminderId:action.recordId});
@@ -3078,6 +3078,8 @@ function HomePage() {
       else if(action.kind==='clean-run'&&action.recordId)openMiniApp('homecare',undefined,undefined,undefined,{houseView:'clean',houseTask:{kind:'clean-run',id:action.recordId}});
       else if(action.kind==='home')openMiniApp("homecare",undefined,undefined,action.id.slice('home:'.length));
       else if(action.kind==='writing'){setWritingSeed(undefined);openMiniApp("message");}
+      else if(action.kind==='explore-entry'&&action.recordId)openMiniApp('explore',undefined,undefined,undefined,{explore:{entryId:action.recordId}});
+      else if(action.kind==='explore-read'||action.kind==='explore-podcasts')openMiniApp('explore',undefined,undefined,undefined,{explore:{filter:action.kind==='explore-read'?'read':'podcasts'}});
       else if(action.kind==='relief'){
         const route=reliefDestination(action.id);if(!route){setToast('Nội dung này chưa có lối mở phù hợp.');return;}
         if(route.app==='meal')openMiniApp('meal',undefined,route.view,undefined,'filter' in route||'collection' in route?{recipeFilter:'filter' in route?route.filter:'all',recipeCollection:'collection' in route?route.collection:undefined}:undefined);

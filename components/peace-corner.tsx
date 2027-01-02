@@ -22,8 +22,10 @@ const single = (s: Sound): Mix => ({ layers: [{ preset: s, level: 1 }], pad: nul
 const mixOf = (p: SoundPick): Mix => ({ layers: [{ preset: p.sound, level: 1 }, ...(p.sound2 && p.sound2 !== p.sound ? [{ preset: p.sound2, level: p.level2 / 100 }] : [])], pad: p.pad ? p.padLevel / 100 : null });
 const mixName = (c: { sound: Sound; sound2?: Sound | null; pad?: boolean }) => [CALM_SOUND_LABELS[c.sound], c.sound2 ? CALM_SOUND_LABELS[c.sound2] : '', c.pad ? 'đệm nhạc' : ''].filter(Boolean).join(' + ');
 // Mở Bình Yên thẳng vào một phiên chủ đích (vd. Cò gợi ý Buông bỏ khi lòng đang nặng).
-const opening: { preset: string | null } = { preset: null };
+const opening: { preset: string | null; sound: string | null } = { preset: null, sound: null };
 export const openPeacePreset = (preset: string) => { opening.preset = preset; };
+/** Mở thẳng phần âm thanh, chọn sẵn một tiếng nền (mưa, sóng, lửa…); người dùng bấm mới phát. */
+export const openPeaceSound = (sound: string) => { opening.sound = sound; };
 const short = (day: string) => `${Number(day.slice(8, 10))}/${Number(day.slice(5, 7))}`;
 
 // Đồng hồ phiên: cộng dồn theo performance.now nên tạm dừng/tiếp tục không lệch.
@@ -65,7 +67,7 @@ function BreathOrb({ pattern, elapsed, running }: { pattern: string; elapsed: nu
 export function PeaceCorner({ onHelp }: { onHelp?: () => void } = {}) {
   const mood = useLifeSpace('mood');
   const today = localDay();
-  const [tab, setTab] = useState<Tab>(() => opening.preset ? 'guided' : 'breath');
+  const [tab, setTab] = useState<Tab>(() => opening.preset ? 'guided' : opening.sound ? 'corner' : 'breath');
   const [moodBefore, setMoodBefore] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [rating, setRating] = useState<Pending | null>(null);
@@ -88,7 +90,7 @@ export function PeaceCorner({ onHelp }: { onHelp?: () => void } = {}) {
   // Âm thanh & góc riêng
   const scene = useClock(sceneTick);
   const sound = useSound();
-  const [pick, setPick] = useState<SoundPick>({ sound: 'rain', volume: 40, minutes: 15, breath: 'even', sound2: null, level2: 60, pad: false, padLevel: 60 });
+  const [pick, setPick] = useState<SoundPick>(() => { const asked = opening.sound as Sound | null; opening.sound = null; return { sound: asked && CALM_SOUNDS.includes(asked) ? asked : 'rain', volume: 40, minutes: 15, breath: 'even', sound2: null, level2: 60, pad: false, padLevel: 60 }; });
   const [sceneMeta, setSceneMeta] = useState<{ sound: Sound; minutes: number; name: string; detail: string; label: string } | null>(null);
   // Cảnh có thể chọn riêng (vd. nghe mưa mà nhìn rừng); "Theo âm thanh" thì đi theo lớp âm chính.
   const [sceneKey, setSceneKey] = useState<'auto' | Scene>('auto'), [full, setFull] = useState(false);

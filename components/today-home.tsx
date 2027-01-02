@@ -13,15 +13,16 @@ import {todayRhythmFeatures} from '../lib/today-rhythm';
 import {todayChoiceDeck} from '../lib/today-choices';
 import {dayRhythm,emptyDayRhythm,rhythmContext,rhythmCountdown,rhythmQuestion,recordRhythmAnswer,saveRhythmSettings,deleteRhythmAnswer} from '../lib/day-rhythm.mjs';
 import {rhythmGuide,type RhythmGuide} from '../content/today-rhythm';
-import {RhythmHeader,RhythmCountdownCard,RhythmIdeas,RhythmMoreIdeas,RhythmPulse,RhythmSettingsDialog,RhythmStatsDialog,RhythmGuideDialog,RhythmMusicDialog} from './today-rhythm';
+import {RhythmCountdownCard,RhythmIdeas,RhythmMoreIdeas,RhythmPulse,RhythmSettingsDialog,RhythmStatsDialog,RhythmGuideDialog,RhythmMusicDialog} from './today-rhythm';
 import type {RhythmAnswer,RhythmSettings} from '../lib/day-rhythm-types';
 import {vietnamNow} from '../lib/quick-start.mjs';
 import type {TodayFeature} from '../content/today-content';
 import type {PersonalTask} from '../lib/task-board';
 import type {DayAction} from './day-action-view';
 import {TodayDailyCards,EveningCard} from './today-life-cards';
+import type {BookPart} from './today-picks-sheets';
 
-type Props={items:PersonalTask[];now:Date;ready:boolean;useHistory:boolean;onOpen:(action:DayAction)=>void;onOpenTasks:()=>void;notify:(message:string)=>void};
+type Props={/** Mở từ tấm Sổ ghi thì chỉ hiện đúng phần này; null là cả sổ. Phần nào chưa có thẻ thì vẫn hiện cả sổ (app/today-bold.css). */part?:BookPart|null;onAll?:()=>void;items:PersonalTask[];now:Date;ready:boolean;useHistory:boolean;onOpen:(action:DayAction)=>void;notify:(message:string)=>void};
 const sameTarget=(a:DayAction,b:DayAction)=>a.kind===b.kind&&a.appId===b.appId&&a.recordId===b.recordId;
 const choiceGlyphs={meal:CookingPot,rest:Headphones,music:Music2,words:MessageCircle,pack:Backpack,home:House};
 
@@ -36,59 +37,57 @@ export function TodayFeatureCard({feature,onOpen,onSkip}:{feature:TodayFeature;o
 }
 
 /** Presentation has no writes to tasks, checklists or other account records. */
-export function TodayHomeContent({feature,priority,dateLabel,revision,onRefresh,onSkip,onHidePriority,onOpen,notice,intro,countdown,pulse,daily,evening,suggestions=[],quiet=false}:{feature:TodayFeature|null;priority:DayAction|null;dateLabel:string;revision:number;onRefresh:()=>void;onSkip:()=>void;onHidePriority:()=>void;onOpen:Props['onOpen'];notice?:string;intro?:ReactNode;countdown?:ReactNode;pulse?:ReactNode;daily?:ReactNode;evening?:ReactNode;suggestions?:TodayFeature[];quiet?:boolean}){
+/** `feature` bỏ trống (sổ ghi) thì không vẽ thẻ gợi ý nổi bật; null là đã xem hết gợi ý. */
+export function TodayHomeContent({feature,priority,dateLabel,revision,onRefresh,onSkip,onHidePriority,onOpen,notice,intro,countdown,pulse,daily,evening,suggestions=[],ideasTitle,quiet=false}:{feature?:TodayFeature|null;priority:DayAction|null;dateLabel:string;revision:number;onRefresh:()=>void;onSkip:()=>void;onHidePriority:()=>void;onOpen:Props['onOpen'];notice?:string;intro?:ReactNode;countdown?:ReactNode;pulse?:ReactNode;daily?:ReactNode;evening?:ReactNode;suggestions?:TodayFeature[];ideasTitle?:string;quiet?:boolean}){
  return <div className="today-home today-bold" data-quiet={quiet||undefined}>
   {intro||<div className="today-home-topline"><span><Sun size={17}/>{dateLabel}</span><button type="button" onClick={onRefresh} aria-label="Đổi gợi ý Hôm nay"><RefreshCw key={revision} size={17} data-turn={revision>0||undefined}/><span>Đổi gợi ý</span></button></div>}
   {notice&&<p className="today-load-note" role="status">{notice}</p>}
   {priority&&<div className="today-near-date"><button className="today-date-open" onClick={()=>onOpen(priority)}><span className="today-date-glyph"><CalendarDays size={21}/></span><span><small>{priority.source} · {priority.reason}</small><strong>{priority.title}</strong></span><ChevronRight size={18}/></button><button className="today-date-dismiss" onClick={onHidePriority} aria-label="Ẩn mốc này trong lần xem"><X size={16}/></button></div>}
   {countdown}
   {daily}
-  {feature?<TodayFeatureCard feature={feature} onOpen={onOpen} onSkip={onSkip}/>:<section className="today-choice-empty"><RefreshCw size={25}/><h3>Đã xem hết gợi ý cho khung này</h3><button type="button" onClick={onRefresh}>Xem lại gợi ý</button></section>}
-  <span className="day-visually-hidden" role="status" aria-live="polite">{feature?'Gợi ý: '+feature.title:'Đã xem hết gợi ý.'}</span>
-  <RhythmIdeas features={suggestions.slice(0,2)} onOpen={onOpen}/>
+  {feature===undefined?null:feature?<TodayFeatureCard feature={feature} onOpen={onOpen} onSkip={onSkip}/>:<section className="today-choice-empty"><RefreshCw size={25}/><h3>Đã xem hết gợi ý cho khung này</h3><button type="button" onClick={onRefresh}>Xem lại gợi ý</button></section>}
+  {feature!==undefined&&<span className="day-visually-hidden" role="status" aria-live="polite">{feature?'Gợi ý: '+feature.title:'Đã xem hết gợi ý.'}</span>}
+  <RhythmIdeas features={suggestions.slice(0,2)} title={ideasTitle} onOpen={onOpen}/>
   {pulse}
   {evening}
   {suggestions.length>2&&<RhythmMoreIdeas key={feature?.key||'empty'} features={suggestions.slice(2)} onOpen={onOpen}/>}
  </div>;
 }
 
+/** Sổ ghi hôm nay: các thẻ để ghi và xem lại (bản tin, ghi nhanh, nước, thói quen, việc nhà, bữa ăn, viết buổi tối…), mở từ nút ba chấm của trang Hôm nay.
+ * Gợi ý theo khung giờ nằm ở today-picks.tsx; ở đây chỉ giữ gợi ý lấy từ chính dữ liệu của người dùng: bữa đã chọn, đồ trong tủ lạnh, danh sách mua. */
 export function TodayHome(props:Props){
  const life=useLife(),account=useAccount(),owner=account.session.account?.id||'guest',day=vietnamNow(props.now).day;
  const [snapshot,setSnapshot]=useState<{owner:string;value:ReturnType<typeof emptyChecklists>|null;error:boolean}|null>(null);
- const [preferred,setPreferred]=useState<string|null>(null),[hiddenDate,setHiddenDate]=useState<string|null>(null),[revision,setRevision]=useState(0);
- const [preview,setPreview]=useState<string|null>(null),[panel,setPanel]=useState<'settings'|'stats'|'music'|null>(null),[guide,setGuide]=useState<RhythmGuide|null>(null),[saveError,setSaveError]=useState('');
+ const [hiddenDate,setHiddenDate]=useState<string|null>(null),[panel,setPanel]=useState<'settings'|'stats'|'music'|null>(null),[guide,setGuide]=useState<RhythmGuide|null>(null),[saveError,setSaveError]=useState('');
  useEffect(()=>{if(!props.ready||!life.ready)return;const read=()=>{try{const raw=appStorage.getItem(CHECKLIST_KEY),value=raw===null?emptyChecklists():JSON.parse(raw);if(!validChecklistRecord(value))throw new Error('invalid');setSnapshot({owner,value,error:false});}catch{setSnapshot({owner,value:null,error:true});}};read();return subscribeAppStorage(key=>{if(key===CHECKLIST_KEY)read();});},[owner,props.ready,life.ready]);
  const checklists=snapshot?.owner===owner?snapshot.value:null;
  const ownedReady=snapshot?.owner===owner;
  const rhythm=ownedReady?dayRhythm(life.values.diary.rhythm):emptyDayRhythm();
  const contextRhythm=life.conflicts.diary?emptyDayRhythm():props.useHistory?rhythm:{...rhythm,answers:[]};
- const context=rhythmContext(props.now.getTime(),contextRhythm,preview);
- useEffect(()=>{setPreferred(null);setHiddenDate(null);setRevision(0);},[day,owner,props.useHistory,context.phase,preview]);
- useEffect(()=>{setPreview(null);setPanel(null);setGuide(null);setSaveError('');},[owner]);
- const features=useMemo(()=>todayChoiceDeck(todayRhythmFeatures(props.items,life.values,checklists,props.now.getTime(),context,contextRhythm,life.conflicts,props.useHistory&&ownedReady,!!preview),life.values,context,contextRhythm,life.conflicts,props.useHistory&&ownedReady,!!preview),[props.items,life.values,life.conflicts,checklists,props.now,props.useHistory,ownedReady,context.phase,preview]);
- const pool=features;
- const feature=pool.find(item=>item.key===preferred)||pool[0]||null;
- const countdown=!preview&&ownedReady&&!life.conflicts.diary?rhythmCountdown(props.now.getTime(),rhythm,life.values.diary.reminders):null;
- const suggestions=pool.filter(row=>row.key!==feature?.key);
- const priority=!preview&&!context.quiet&&ownedReady?todayPriority(props.items,life.values,props.now.getTime(),life.conflicts):null;
+ const context=rhythmContext(props.now.getTime(),contextRhythm,null);
+ useEffect(()=>{setHiddenDate(null);},[day,owner,props.useHistory]);
+ useEffect(()=>{setPanel(null);setGuide(null);setSaveError('');},[owner]);
+ const own=useMemo(()=>todayChoiceDeck(todayRhythmFeatures(props.items,life.values,checklists,props.now.getTime(),context,contextRhythm,life.conflicts,props.useHistory&&ownedReady,false),life.values,context,contextRhythm,life.conflicts,props.useHistory&&ownedReady,false).filter(row=>row.reason.startsWith('Từ ')),[props.items,life.values,life.conflicts,checklists,props.now,props.useHistory,ownedReady,context.phase]);
+ const countdown=ownedReady&&!life.conflicts.diary?rhythmCountdown(props.now.getTime(),rhythm,life.values.diary.reminders):null;
+ const priority=!context.quiet&&ownedReady?todayPriority(props.items,life.values,props.now.getTime(),life.conflicts):null;
  const marks=useMemo(()=>dayMarks({reminders:life.conflicts.diary?[]:life.values.diary.reminders,tasks:props.items,now:props.now.getTime()}),[props.items,props.now,life.values.diary.reminders,life.conflicts.diary]);
- if(!props.ready||!life.ready)return <p className="today-load-note" role="status">Đang mở Hôm nay…</p>;
- const refresh=()=>{if(!pool.length)setPreferred(null);else{const index=pool.findIndex(item=>item.key===feature?.key);setPreferred(pool[(index+1)%pool.length].key);}setRevision(value=>value+1);};
- const skip=refresh;
- const dateLabel=new Intl.DateTimeFormat('vi-VN',{weekday:'short',day:'numeric',month:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(props.now);
+ if(!props.ready||!life.ready)return <p className="today-load-note" role="status">Đang mở sổ ghi…</p>;
+ const dateLabel=new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'numeric',month:'numeric',timeZone:'Asia/Ho_Chi_Minh'}).format(props.now);
  const open=(action:DayAction)=>{if(action.kind==='rhythm-guide'){const next=rhythmGuide(action.id);if(next)setGuide(next);else props.notify('Chưa tìm được nội dung này.');}else if(action.kind==='rhythm-music'&&action.id==='rhythm:music')setPanel('music');else props.onOpen(action);};
  const persist=(next:ReturnType<typeof dayRhythm>)=>{if(!ownedReady||!life.ready||life.conflicts.diary){setSaveError('Bản lưu đang cần đối chiếu. Câu trả lời hiện tại được giữ để bạn chọn lại sau.');return false;}if(!life.set('diary',{...life.values.diary,rhythm:next,updatedAt:Date.now()})){setSaveError('Chưa lưu được vào bản dữ liệu. Giữ lựa chọn và thử lại sau khi kiểm tra phần lưu bên dưới.');return false;}setSaveError('');return true;};
- const answer=(question:string,value:string,baseline:string|null,food?:string)=>{try{const at=Date.now();if(preview||vietnamNow(new Date(at)).day!==day)throw new Error('Đã sang ngày mới. Xem câu của ngày hiện tại rồi chọn lại.');return persist(recordRhythmAnswer(dayRhythm(life.values.diary.rhythm),question,value,at,baseline,food));}catch(cause){setSaveError((cause as Error).message);return false;}};
+ const answer=(question:string,value:string,baseline:string|null,food?:string)=>{try{const at=Date.now();if(vietnamNow(new Date(at)).day!==day)throw new Error('Đã sang ngày mới. Xem câu của ngày hiện tại rồi chọn lại.');return persist(recordRhythmAnswer(dayRhythm(life.values.diary.rhythm),question,value,at,baseline,food));}catch(cause){setSaveError((cause as Error).message);return false;}};
  const saveSettings=(settings:RhythmSettings,baseline:string)=>{try{return persist(saveRhythmSettings(dayRhythm(life.values.diary.rhythm),settings,baseline));}catch(cause){setSaveError((cause as Error).message);return false;}};
  const remove=(row:RhythmAnswer)=>{try{return persist(deleteRhythmAnswer(dayRhythm(life.values.diary.rhythm),row.day,row.question,JSON.stringify(row)));}catch(cause){setSaveError((cause as Error).message);return false;}};
  const question=context.clockPhase==='overnight'?'night-intent':rhythmQuestion(context.phase);
  const storageLabel=account.isMember&&life.consent.diary?'Lưu cùng Nhật ký theo lựa chọn đồng bộ hiện tại.':'Lưu riêng trên trình duyệt này, theo bản Nhật ký của bạn.';
  const localDay=`${props.now.getFullYear()}-${String(props.now.getMonth()+1).padStart(2,'0')}-${String(props.now.getDate()).padStart(2,'0')}`;
  const openApp=(appId:string,kind:string,title:string)=>props.onOpen({id:appId,kind,title,reason:'',label:'Mở '+title,appId,source:title});
- return <><TodayHomeContent daily={<TodayDailyCards onOpenApp={(app,view)=>openApp(app,'life:'+(view||''),'Mở')} today={localDay} marks={marks} onOpenMark={(kind,id)=>props.onOpen({id:'brief:'+kind+':'+id,kind,recordId:id,title:'',label:'Mở',reason:'Ngày bạn đã chọn',appId:kind==='task'?'tasks':'calendar',source:'Bản tin'})} onOpenHabits={()=>openApp('habits','app','Thói quen')} onOpenChores={()=>openApp('homecare','house-chores','Việc nhà')} onOpenMoney={target=>target==='garage'?openApp('transport','transport:garage','Xe của tôi'):target==='home'?openApp('homecare','house:homebook','Sổ nhà'):target==='papers'?openApp('documents','papers:warranty','Bảo hành & thẻ'):openApp('money','wallet:'+target,target==='debt'?'Nợ & cho vay':'Hóa đơn & định kỳ')} onOpenHealth={()=>openApp('health','health:records','Sổ sức khoẻ')} onOpenPeople={view=>openApp('people',view?'people:'+view:'app','Giữ liên lạc')} onOpenGrowth={()=>openApp('growth','app','Học & mục tiêu')} onOpenReflect={view=>openApp('reflect',view?'reflect:'+view:'app','Ký ức & bài học')} onOpenProgress={()=>openApp('progress','app','Điểm Tự Lập')} onOpenQuit={()=>openApp('habits','habits:quit','Cai thói quen')}/>} evening={!preview?<EveningCard today={localDay} notify={props.notify}/>:undefined} feature={feature} priority={priority&&priority.id!==hiddenDate&&(!countdown||!sameTarget(priority,countdown.action))?priority:null} dateLabel={dateLabel} revision={revision} onRefresh={refresh} onSkip={skip} onHidePriority={()=>setHiddenDate(priority?.id||null)} onOpen={open} quiet={context.quiet} suggestions={suggestions} intro={<RhythmHeader context={context} preview={preview} dateLabel={dateLabel} revision={revision} onPreview={setPreview} onSettings={()=>setPanel('settings')} onRefresh={refresh}/>} countdown={countdown?<RhythmCountdownCard countdown={countdown} onOpen={open}/>:undefined} pulse={!preview?<RhythmPulse key={owner+day+question} rhythm={rhythm} day={day} question={question} onSave={answer} onStats={()=>setPanel('stats')} onSettings={()=>setPanel('settings')} disabled={!ownedReady||!!life.conflicts.diary} storageLabel={storageLabel}/>:<p className="rhythm-preview-note">{context.label} · Xem thử. Câu hỏi và lịch của bạn vẫn ở khung hiện tại.</p>} notice={saveError||(snapshot?.owner===owner&&snapshot.error?'Chưa đọc được lượt Checklist đã lưu. Bản lưu vẫn được giữ; các công cụ khác có thể mở bình thường.':undefined)}/>
+ return <div className="today-book" data-part={props.part||undefined}><TodayHomeContent daily={<TodayDailyCards onOpenApp={(app,view)=>openApp(app,'life:'+(view||''),'Mở')} today={localDay} marks={marks} onOpenMark={(kind,id)=>props.onOpen({id:'brief:'+kind+':'+id,kind,recordId:id,title:'',label:'Mở',reason:'Ngày bạn đã chọn',appId:kind==='task'?'tasks':'calendar',source:'Bản tin'})} onOpenHabits={()=>openApp('habits','app','Thói quen')} onOpenChores={()=>openApp('homecare','house-chores','Việc nhà')} onOpenMoney={target=>target==='garage'?openApp('transport','transport:garage','Xe của tôi'):target==='home'?openApp('homecare','house:homebook','Sổ nhà'):target==='papers'?openApp('documents','papers:warranty','Bảo hành & thẻ'):openApp('money','wallet:'+target,target==='debt'?'Nợ & cho vay':'Hóa đơn & định kỳ')} onOpenHealth={()=>openApp('health','health:records','Sổ sức khoẻ')} onOpenPeople={view=>openApp('people',view?'people:'+view:'app','Giữ liên lạc')} onOpenGrowth={()=>openApp('growth','app','Học & mục tiêu')} onOpenReflect={view=>openApp('reflect',view?'reflect:'+view:'app','Ký ức & bài học')} onOpenProgress={()=>openApp('progress','app','Điểm Tự Lập')} onOpenQuit={()=>openApp('habits','habits:quit','Cai thói quen')}/>} evening={<EveningCard today={localDay} notify={props.notify}/>} priority={priority&&priority.id!==hiddenDate&&(!countdown||!sameTarget(priority,countdown.action))?priority:null} dateLabel={dateLabel} revision={0} onRefresh={()=>undefined} onSkip={()=>undefined} onHidePriority={()=>setHiddenDate(priority?.id||null)} onOpen={open} quiet={context.quiet} suggestions={own} ideasTitle="Từ dữ liệu của bạn" intro={<header className="today-book-head"><h2>Sổ ghi hôm nay</h2><p>{dateLabel}</p></header>} countdown={countdown?<RhythmCountdownCard countdown={countdown} onOpen={open}/>:undefined} pulse={<RhythmPulse key={owner+day+question} rhythm={rhythm} day={day} question={question} onSave={answer} onStats={()=>setPanel('stats')} onSettings={()=>setPanel('settings')} disabled={!ownedReady||!!life.conflicts.diary} storageLabel={storageLabel}/>} notice={saveError||(snapshot?.owner===owner&&snapshot.error?'Chưa đọc được lượt Checklist đã lưu. Bản lưu vẫn được giữ; các công cụ khác có thể mở bình thường.':undefined)}/>
+ {props.part&&<button type="button" className="today-book-all" onClick={props.onAll}>Xem cả sổ ghi<ChevronRight size={18} aria-hidden="true"/></button>}
  {panel==='settings'&&<RhythmSettingsDialog value={rhythm.settings} onSave={saveSettings} onClose={()=>setPanel(null)} storageLabel={storageLabel}/>}
  {panel==='stats'&&<RhythmStatsDialog rhythm={rhythm} day={day} onDelete={remove} onClose={()=>setPanel(null)}/>}
  {panel==='music'&&<RhythmMusicDialog onClose={()=>setPanel(null)}/>}
  {guide&&<RhythmGuideDialog guide={guide} onClose={()=>setGuide(null)} onOpen={open}/>}
- </>;
+ </div>;
 }

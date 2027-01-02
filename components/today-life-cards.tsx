@@ -66,7 +66,7 @@ export function TodayDailyCards({ onOpenApp, today, marks, onOpenMark, onOpenHab
       </li>)}</ul>
       <button type="button" className="today-daily-open" onClick={onOpenHabits}>Mở Thói quen<ChevronRight size={16} aria-hidden="true" /></button>
     </div> : <button type="button" className="today-daily-invite" onClick={onOpenHabits}><Repeat size={18} aria-hidden="true" /><span><strong>Giữ một thói quen nhỏ</strong><small>Điểm danh mỗi ngày, xem chuỗi ngày liên tiếp.</small></span><ChevronRight size={16} aria-hidden="true" /></button>}
-    {(dueChores.length > 0 || overdueLast.length > 0) && <div className="today-daily-card">
+    {(dueChores.length > 0 || overdueLast.length > 0) && <div className="today-daily-card chores-today">
       <header><span><Sparkles size={17} aria-hidden="true" />Việc nhà đến hạn</span><strong>{dueChores.filter(view => !view.done).length}</strong></header>
       <ul>{dueChores.map(view => <li key={view.id} data-overdue={view.overdueDays > 0 || undefined}>
         <button type="button" className="today-daily-check" aria-pressed={view.done} aria-label={`${view.done ? 'Bỏ đánh dấu' : 'Đánh dấu xong'} ${view.chore.title}`} onClick={() => say(chores.apply([choreChange(view.id, toggleChore(view.chore, today))]), view.done ? `Đã bỏ đánh dấu “${view.chore.title}”.` : `Đã xong “${view.chore.title}”.`)}>{view.done && <Check size={16} strokeWidth={3} aria-hidden="true" />}</button>

@@ -10,22 +10,13 @@
 :root .iphone-shell .mini-app-screen .life-day-page:has(.today-bold) {
  --life-text:var(--tb-ink);--life-muted:var(--tb-muted);--life-surface:var(--tb-paper);--life-soft:var(--tb-soft);--life-border:var(--tb-line);--life-accent:var(--tb-label);
  --app-surface:var(--tb-paper);--app-soft:var(--tb-soft);--app-edge:var(--tb-line);--app-line:var(--tb-line);--app-shadow:var(--tb-card-shadow);
- padding:15px 18px 26px;background-color:var(--tb-canvas);background-image:radial-gradient(#20222709 1px,transparent 1px);background-size:18px 18px;color:var(--tb-ink);
 }
-:is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .life-day-page:has(.today-bold) {background-image:radial-gradient(#ffffff09 1px,transparent 1px)}
 :root .iphone-shell .mini-app-screen .today-home.today-bold {
  --th-ink:var(--tb-ink);--th-muted:var(--tb-muted);--th-paper:var(--tb-paper);--th-soft:var(--tb-soft);--th-line:var(--tb-line);--th-accent:var(--tb-label);--th-shadow:var(--tb-card-shadow);
  gap:25px;min-width:0;line-height:1.6;
 }
 :root .iphone-shell .today-bold :is(button,a,input,textarea,select,summary):focus-visible,:root .iphone-shell .today-bold-sheet :is(button,a,input,textarea,select,summary):focus-visible {outline:2px solid var(--tb-label);outline-offset:4px}
 :root .iphone-shell .today-bold :is(button,a),:root .iphone-shell .today-bold-sheet :is(button,a) {touch-action:manipulation}
-:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation {gap:9px;margin-bottom:19px}
-:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation .workspace-segment {gap:4px;padding:4px;border:1px solid var(--tb-line);border-radius:16px;background:var(--tb-paper)}
-:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation .workspace-segment button {min-height:44px;border-radius:12px;font-size:.8125rem;color:var(--tb-muted)}
-:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation .workspace-segment button[aria-pressed=true] {background:var(--tb-yellow);color:var(--tb-pop-ink);box-shadow:0 2px 0 #2022271c}
-:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation>.life-icon {width:44px;min-height:44px;border:1px solid var(--tb-line);border-radius:14px;background:var(--tb-paper);color:var(--tb-label)}
-:root .iphone-shell .life-day-page:has(.today-bold) .day-navigation button:focus-visible {outline:2px solid var(--tb-label);outline-offset:4px}
-:root .iphone-shell .life-day-page:has(.today-bold) .workspace-footer {margin-top:27px;border-top:1px dashed var(--tb-line)}
 :root .iphone-shell .today-bold-tag {display:inline-flex;align-items:center;max-width:100%;padding:5px 8px;border:1px solid #20222735;border-radius:7px;background:var(--tb-yellow);color:var(--tb-pop-ink);font-size:.625rem;font-weight:800;line-height:1.5;letter-spacing:.025em}
 
 /* A composed daily cover: actual context and local artwork, with no invented metrics. */
@@ -241,3 +232,17 @@
 }
 html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) button:active {transform:none}
+/* Sổ ghi hôm nay, mở từ nút ba chấm của trang gợi ý */
+:root .iphone-shell .life-day-page .day-back {display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:16px 0 14px;padding:0 16px 0 10px;border:0;border-radius:22px;background:var(--tp-card);color:var(--tp-deep);font-size:.9375rem;font-weight:720;letter-spacing:-.02em}
+.today-book-head {display:flex;flex-direction:column;gap:3px}
+:root .iphone-shell .today-book-head h2 {margin:0;font-size:1.625rem;font-weight:800;line-height:1.15;letter-spacing:-.045em;color:var(--tb-ink)}
+:root .iphone-shell .today-book-head p {margin:0;font-size:.875rem;color:var(--tb-muted)}
+:root .iphone-shell .today-book-all {display:inline-flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:50px;margin:18px 0 0;border:0;border-radius:25px;background:var(--tp-card);color:var(--tp-deep);font-size:.9375rem;font-weight:720;letter-spacing:-.02em}
+/* Chọn một phần thì chỉ hiện thẻ của phần đó. Thẻ chưa có (đã tắt, chưa tới giờ) thì cả sổ hiện như thường. */
+:is(.today-book[data-part="brief"]:has(.briefing),.today-book[data-part="log"]:has(.quick-log),.today-book[data-part="water"]:has(.water-today),.today-book[data-part="blocks"]:has(.day-blocks-card,.day-blocks-invite)) .today-home>:not(.today-book-head,.today-daily),
+.today-book[data-part="brief"]:has(.briefing) .today-daily>:not(.briefing),
+.today-book[data-part="log"]:has(.quick-log) .today-daily>:not(.quick-log),
+.today-book[data-part="water"]:has(.water-today) .today-daily>:not(.water-today),
+.today-book[data-part="blocks"]:has(.day-blocks-card,.day-blocks-invite) .today-daily>:not(.day-blocks-card,.day-blocks-invite),
+.today-book[data-part="meals"]:has(.rhythm-pulse) .today-home>:not(.today-book-head,.rhythm-pulse),
+.today-book[data-part="evening"]:has(.today-evening) .today-home>:not(.today-book-head,.today-evening) {display:none!important}
