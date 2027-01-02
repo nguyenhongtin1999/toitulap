@@ -20,7 +20,7 @@ Người dùng chọn mẫu **1231 “Bìa tạp chí”** trong mười lăm m�
 
 ## Đã đo
 
-- Lần đầu mở trang tải thêm chừng 80 KB cho người mẫu, kể cả các khung mắt, hình hiện sau khoảng 0,3 giây; máy chậm gấp bốn thì khoảng 1 giây. Đổi món chỉ tải thêm lớp của món đó.
+- Lần đầu mở trang tải thêm chừng 90 KB cho người mẫu, kể cả các khung mắt, hình hiện sau khoảng 0,4 giây; máy chậm gấp bốn thì khoảng 1 giây. Đổi món chỉ tải thêm lớp của món đó.
 - Đã thử ở bề ngang 414, 375, 360, 320, chữ lớn và rất lớn, sáng và tối, đồ nam và đồ nữ, chữ dài nhất của từng viên, lúc có lịch, lúc chưa có dự báo và lúc mất mạng: không viên nào đè nhau.
 - Bìa cao hơn câu cũ 113px ở máy rộng 414, nên nút “Mặc bộ này” nằm thấp hơn chừng đó.
 
