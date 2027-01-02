@@ -82,5 +82,15 @@ export function DresserStage({who,pieces,tuck,selection,catalog,ghost=false,chil
   {!ghost&&<button type="button" className="cl-round cl-dress-turn" aria-label={'Xoay người mẫu, đang nhìn từ '+DRESSER_ANGLES[angle].toLowerCase()} onClick={()=>turn(1)}><RotateCw size={21} strokeWidth={2.2}/></button>}{children}</>;
 }
 
+/** Người mẫu trên bìa “Lựa chọn”: luôn nhìn thẳng và mặc đúng bộ đang gợi ý. Lướt qua nhiều bộ liền tay thì chờ dừng lại rồi mới vẽ; máy không vẽ được thì bày hình phẳng của đúng bộ đó. */
+export function DresserFront({who,pieces,selection,catalog}:{who:ClothingWearer;pieces:ClothingPiece[];selection:ClothingSelection;catalog:ClothingPiece[]}){
+ const next=keyOf({who,pieces,tuck:null},0),[calm,setCalm]=useState({key:next,who,pieces});
+ useEffect(()=>{if(calm.key===next)return;const timer=window.setTimeout(()=>setCalm({key:next,who,pieces}),160);return()=>window.clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- khoá đã gồm bên nam hay nữ và danh sách món
+ },[next,calm.key]);
+ const {figure,missed}=useFigure({who:calm.who,pieces:calm.pieces,tuck:null});
+ return <span className={'cl-front-figure'+(missed?' is-flat':'')} data-ready={missed||!!figure||undefined} aria-hidden="true">{missed?<OutfitFit selection={selection} catalog={catalog} bag={false} eager/>:<Painted figure={figure}/>}</span>;
+}
+
 /** Hình nhỏ của một bộ khác trong tủ; chờ hình lớn xong mới vẽ. */
 export function DresserThumb({wait,...outfit}:Outfit&{wait:boolean}){const {figure}=useFigure(outfit,{step:4,wait});return <span data-ready={!!figure||undefined}><Painted figure={figure}/></span>;}

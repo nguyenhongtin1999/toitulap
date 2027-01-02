@@ -8,6 +8,7 @@ import {emptyClothing} from '../lib/clothing-records.mjs';
 import {migrateClothing} from '../lib/wardrobe-domain.mjs';
 import {chooseWearer} from '../lib/clothing-wearer.mjs';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
+import {dresserShape} from '../lib/clothing-dresser-kit.mjs';
 import {CLOTHING_PIECES,type ClothingPiece,type ClothingView,type ClothingWearer} from '../content/clothing-catalog';
 const {window,document}=parseHTML('<html><body><div class="iphone-shell"><section class="mini-app-screen app-clothing"><div class="mini-app-scroll"><main id="root"></main></div></section></div></body></html>');
 Object.assign(globalThis,{window,document,IS_REACT_ACT_ENVIRONMENT:true,requestAnimationFrame:(fn:any)=>{fn();return 1;},cancelAnimationFrame:()=>{}});
@@ -62,6 +63,17 @@ for(const who of ['nam','nu'] as const){
  // Sang Bảng dán rồi Vuốt hàng, từ đâu cũng quay về người mẫu được.
  await click('Bảng dán');assert.ok(document.querySelector('.cl-board-field'));assert.equal(figure(),null);await click('Xem trên người mẫu');assert.ok(figure());await click('Bảng dán');await click('Vuốt hàng');assert.ok(document.querySelector('.cl-rowstage'));await click('Xem trên người mẫu');assert.ok(figure());
 }
+// Bìa “Lựa chọn”: người mẫu mặc đúng bộ đang gợi ý ở trang chính, đổi thử một món là thay đồ theo; trang Đi đâu cũng vậy.
+const cover=()=>document.querySelector('.cl-front-figure')!,asks=(who:ClothingWearer,piece:ClothingPiece)=>[piece.id,dresserShape(piece,who)!.name].some(name=>asked.some(src=>src.startsWith('/clothing-assets/mac-do/'+who+'/'+name)));
+for(const who of ['nam','nu'] as const){
+ fixture.values.clothing=fresh(who,true);await open('home');assert.equal(document.querySelector('.cl-front')!.getAttribute('data-who'),who);assert.ok(cover().hasAttribute('data-ready'));assert.equal(cover().getAttribute('aria-hidden'),'true');const canvas=cover().querySelector('canvas') as any;assert.ok(canvas.painted>=1);assert.deepEqual([canvas.width,canvas.height],[600,1060]);
+ const shown=(slot:string)=>{const spot=[...document.querySelectorAll('.cl-spot')].map(e=>/^Đổi [^:]*: (.+)$/.exec(e.getAttribute('aria-label')!)![1]),piece=catalog().find(item=>item.slot===slot&&spot.some(name=>plain(name).toLowerCase()===item.name.toLowerCase()));assert.ok(piece,slot+': '+spot.join(' | '));return piece!;};
+ const top=shown('top');assert.ok(asks(who,top),top.id+' chưa lên người mẫu');
+ const painted=canvas.painted;await tap([...document.querySelectorAll('.cl-spot')].find(e=>e.getAttribute('aria-label')!.endsWith(': '+top.name)||plain(e.getAttribute('aria-label')!).toLowerCase().endsWith(': '+top.name.toLowerCase()))!);const other=document.querySelector('#cl-now-card[data-card=swap] button[aria-pressed=false]');assert.ok(other,'Có món khác để đổi thử');await tap(other!);await React.act(async()=>{await new Promise(done=>setTimeout(done,220));});await settle();assert.ok((cover().querySelector('canvas') as any).painted>painted,'Đổi món thì người mẫu thay đồ');
+ await open('occasion');assert.ok(cover().hasAttribute('data-ready'));assert.ok((cover().querySelector('canvas') as any).painted>=1);
+}
 // Mất mạng: bày hình phẳng, nói một câu, bấm thử lại là có.
 away=true;fixture.values.clothing=fresh('nam',true,{selection:{top:'sweat-grey',bottom:'cargo-black',layer:'layer-none',shoes:'boot-black',bag:'bag-none'},mixEntered:true});await open('mix');assert.match(page(),/Chưa tải được người mẫu/);assert.ok(document.querySelector('.cl-dress.is-flat .cl-fit'));away=false;await click('Thử lại');assert.doesNotMatch(page(),/Chưa tải được người mẫu/);assert.ok(figure().hasAttribute('data-ready'));
+// Bìa lúc mất mạng: bày hình phẳng của đúng bộ đó, không hiện câu báo lỗi.
+away=true;fixture.values.clothing=fresh('nam',true,{personal:[own('own-z','top','Áo len tím','Tím','#6c4f9a','knit-cream')],wardrobe:{'own-z':'ready','cargo-black':'ready','boot-black':'ready'}});await open('home');assert.ok(document.querySelector('.cl-front-figure.is-flat .cl-fit'));assert.doesNotMatch(page(),/Chưa tải được người mẫu/);away=false;
 await React.act(async()=>root.unmount());console.log('Mặc gì: người mẫu mặc đồ của bạn chạy đúng.');

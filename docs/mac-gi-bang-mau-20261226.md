@@ -34,7 +34,8 @@ Xem kỹ một bộ, so sánh, mặc lại, chuẩn bị, chăm đồ, cẩm nan
 - Các thành phần của trang chỉ nhận danh sách đã lọc (`looks`, `closet`, `boards`, `wardrobe`), không tự lấy từ danh mục. Khi ghi vẫn dùng `os.*` đầy đủ.
 - Đổi bên ở ô cuối trang chính hoặc đầu bảng Chuyển hướng trang. Bộ đã lưu có món của bên kia được cất riêng và báo số lượng trong Đã lưu; không xóa gì. Món người dùng tự thêm luôn hiện ở cả hai bên.
 - Trang chính mở bằng đúng câu của Đi đâu (“Hôm nay hẹn gặp, trời se lạnh, thích mặc kiểu nào cũng được”), dùng chung thành phần `ClothingSentence`; không rút gọn và không thêm tiêu đề. Bộ lớn ngay bên dưới là bộ hợp nhất với câu đó, nút đổi bộ đi qua các bộ còn lại.
-- “Mặc cho buổi nào?” đứng ngay trên ba bộ của buổi đang chọn và luôn cùng một buổi với câu trên đầu trang.
+- Từ 02/01/2027 câu này được thay bằng bìa “Lựa chọn” (mẫu 1231), xem `docs/mac-gi-lua-chon-20270102.md`.
+- “Mặc cho buổi nào?” đứng ngay trên ba bộ của buổi đang chọn và luôn cùng một buổi với bìa trên đầu trang.
 - Câu trên đầu trang chỉ 18 đến 20px, thường gọn trong hai dòng. Thời tiết chữ dài đứng riêng một dòng để đổi buổi không làm trang nhảy.
 
 ## Mỗi sáng một bộ từ tủ của bạn (Đợt 1)

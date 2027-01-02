@@ -111,12 +111,16 @@ test('thao tác thật trên trang: đổi món, mặc hôm nay, dán bảng, h�
  }finally{await rm(dir,{recursive:true,force:true});}
 });
 
-test('câu Đi đâu gọn, ô chọn mở bảng nhỏ của app thay bảng chọn của máy',()=>{
- const css=text('app/clothing-now.css'),pick=text('components/clothing-pick.tsx');
- // Cỡ chữ của câu không vượt quá 20px; viên màu thấp hơn nhưng vùng chạm vẫn đủ 44px.
- const size=css.match(/\.cl \.cl-say>h2 \{[^}]*font-size:clamp\((\d+)px,[^;]*,(\d+)px\);line-height:(\d+)px/);assert.ok(size);assert.ok(Number(size[2])<=20&&Number(size[1])>=18);assert.ok(Number(size[3])>=44);
+test('bìa “Lựa chọn”: tên to, người mẫu đứng giữa, viên chọn đủ 44px và mở bảng nhỏ của app thay bảng chọn của máy',()=>{
+ const css=text('app/clothing-now.css'),pick=text('components/clothing-pick.tsx'),front=text('components/clothing-front.tsx');
+ // Tên và người mẫu cùng đo theo bề ngang trang nên máy nào cũng đúng tỉ lệ; chữ trong viên giữ nguyên 19px. Viên thấp hơn nhưng vùng chạm vẫn đủ 44px.
+ assert.match(css,/\.cl-stage\.cl-front \{--k:calc\(min\(100cqw,480px\)\/414\)/);assert.match(css,/\.cl \.cl-front h2 \{[^}]*font-size:calc\(84\*var\(--k\)\)/);assert.match(css,/\.cl-front-figure>canvas \{[^}]*height:calc\(474\*var\(--k\)\)/);assert.match(css,/\.cl \.cl-front-picks \.cl-blank:not\(\.is-text\) \{[^}]*font-size:19px/);
+ // Người mẫu chỉ để nhìn: không nhận chạm, nằm dưới các viên; máy không vẽ được thì có hình phẳng; đổi đồ không chớp.
+ assert.match(css,/\.cl-front-figure \{[^}]*z-index:1;[^}]*pointer-events:none/);assert.match(css,/\.cl-front-picks \{[^}]*z-index:2/);assert.match(front,/<h2><span>Lựa<\/span> <span>chọn<\/span><\/h2>/);assert.equal((front.match(/<button/g)||[]).length,0,'Bìa không thêm nút nào ngoài các viên chọn');
+ // Bảng mở ra thì viên nằm dưới bảng lui đi, không vẽ dải màu đè lên người mẫu.
+ assert.match(pick,/\|\|!!from\.closest\('\.cl-front'\)/);assert.match(css,/\.cl-front-picks \[data-at=sky\]:has\(\[aria-expanded=true\]\)~\[data-at\]/);
  assert.match(css,/\.cl \.cl-blank \{[^}]*min-height:44px/);assert.match(css,/\.cl \.cl-pick \[role=option\] \{[^}]*min-height:44px/);
- for(const file of ['clothing-ask','clothing-now','clothing-week','clothing-rail','clothing-workspace','clothing-pick'])assert.doesNotMatch(text('components/'+file+'.tsx'),/<select/,file+' không mở bảng chọn của máy');
+ for(const file of ['clothing-front','clothing-ask','clothing-now','clothing-week','clothing-rail','clothing-workspace','clothing-pick'])assert.doesNotMatch(text('components/'+file+'.tsx'),/<select/,file+' không mở bảng chọn của máy');
  // Mũi tên và bảng nhìn như một khối: nền mũi tên phủ kín đoạn viền ở chân, viền chạy tiếp theo hai cạnh; tâm mũi tên trùng tâm viên. Không đặt filter lên bảng để chữ luôn nét.
  assert.match(css,/\.cl-pick>div \{[^}]*box-shadow:0 0 0 \.5px var\(--cl-pop-edge\)/);assert.match(css,/\.cl-pick-tip>path\+path \{fill:none;stroke:var\(--cl-pop-edge\);stroke-width:\.5px\}/);assert.match(css,/\.cl-pick-tip \{[^}]*bottom:calc\(100% - 1px\)[^}]*fill:var\(--cl-pop\)/);assert.doesNotMatch(css,/\.cl-pick(?:>div)? \{[^}]*filter:/);const tip=Number(pick.match(/className="cl-pick-tip" viewBox="0 0 (\d+) 13" width="\1"/)[1]);assert.ok(tip>=30);assert.ok(css.includes('left:calc(var(--notch) - '+tip/2+'px)'));assert.match(pick,/x=\(pill\.left\+pill\.width\/2-page\.left\)\/scale/);
  assert.match(pick,/role="dialog" aria-modal="true"/);assert.match(pick,/useSystemBack\(panel,onClose\)/);assert.match(pick,/aria-label="Đóng bảng chọn"/);

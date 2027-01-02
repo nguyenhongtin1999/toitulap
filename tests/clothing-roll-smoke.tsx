@@ -34,7 +34,7 @@ assert.ok(met);await click('Chỉ mặc hôm nay');assert.equal(sheet(),null);as
 
 // Thói quen từng thứ: hai thứ Hai liền chọn “Đi làm” thì thứ Hai sau câu đầu trang tự điền “đi làm”.
 for(const day of [4,11]){clock=new RealDate(2027,0,day,7,0).getTime();turn++;await React.act(async()=>render());await click('Đi làm');}clock=new RealDate(2027,0,16,8,0).getTime();turn++;await React.act(async()=>render());await click('Đi chơi');
-clock=new RealDate(2027,0,18,7,0).getTime();turn++;await React.act(async()=>render());assert.match(document.querySelector('.cl-say')!.textContent!,/^Hôm nay đi làm/);assert.ok(title());
+clock=new RealDate(2027,0,18,7,0).getTime();turn++;await React.act(async()=>render());assert.match(document.querySelector('.cl-front')!.textContent!,/^Lựa chọnHôm nay đi làm/);assert.ok(title());
 
 // Tìm: gõ là thấy món trong tủ, bấm vào thì tủ đồ mở đúng món đó.
 const mine=CLOTHING_PIECES.find(piece=>state().wardrobe[piece.id])!;await click('Tìm outfit và cẩm nang');const input=document.querySelector('.cl-seek-field input')!;await React.act(async()=>props(input).onChange({target:{value:mine.name}}));const first=document.querySelector('.cl-seek .cl-rows button')!;assert.match(first.textContent!,new RegExp('^'+mine.name));assert.match(first.textContent!,/Trong tủ, sẵn sàng/);await tap(first);assert.equal(view,'capsule');assert.equal(document.querySelector('.cl-sheet>h2')!.textContent,mine.name);

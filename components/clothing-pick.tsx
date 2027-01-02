@@ -46,9 +46,9 @@ const useMeasure=typeof window==='undefined'?useEffect:useLayoutEffect;
 
 function PickPanel({label,value,choices:all,groups,tone,columns,from,host,byKeys,onPick,onClose}:{label:string;value:string;choices:ClothingChoice[];groups?:ClothingChoiceGroup[];tone:string;columns:boolean;from:HTMLElement;host:HTMLElement;byKeys:boolean;onPick:(value:string)=>void;onClose:()=>void}){
  const [group,setGroup]=useState(all.find(choice=>choice.id===value)?.group||groups?.[0]?.id||''),choices=groups?all.filter(choice=>choice.group===group):all;
- const panel=useRef<HTMLDivElement>(null),cover=useRef<HTMLSpanElement>(null),marked=columns||choices.some(choice=>choice.mark),beside=from.matches('.is-small,.is-text,.is-face,.is-row');
+ const panel=useRef<HTMLDivElement>(null),cover=useRef<HTMLSpanElement>(null),marked=columns||choices.some(choice=>choice.mark),beside=from.matches('.is-small,.is-text,.is-face,.is-row')||!!from.closest('.cl-front');
  useSystemBack(panel,onClose);
- // Mũi tên chỉ đúng giữa viên vừa chạm. Bảng của câu luôn thẳng mép trái trang, bảng của ô lọc thẳng mép với ô;
+ // Mũi tên chỉ đúng giữa viên vừa chạm. Bảng của câu (Vali, Hẹn màu) luôn thẳng mép trái trang, bảng của ô lọc và của bìa “Lựa chọn” thẳng mép với viên;
  // chỉ dời sang phải khi viên nằm quá góc bảng. Dưới không đủ chỗ (sát thanh đáy) thì mở lên trên.
  useMeasure(()=>{const place=()=>{
    const box=panel.current;if(!box)return;

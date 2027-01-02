@@ -19,7 +19,7 @@ test('trời của đúng ngày đang xem, chữ ngắn, không mượn số c�
  assert.equal(read('2026-12-29',vn('2026-12-27','20:00')),'trời mát 24°');assert.equal(read('2026-12-30',vn('2026-12-27','20:00')),'trời mưa 17°');assert.equal(read('2026-12-31',vn('2026-12-27','20:00')),undefined);
  assert.equal(daySky(null,'2026-12-27',new Date()),null);assert.equal(read('2026-12-28',vn('2026-12-27','20:00'),{ahead:undefined}),undefined,'Máy chủ bản cũ: thiếu ngày thì im lặng');
  for(const [code,max,text] of [[0,33.4,'trời nắng 33°'],[3,32,'trời nóng 32°'],[1,28,'trời nắng 28°'],[45,17,'trời lạnh 17°'],[0,12,'trời rét 12°'],[95,30,'trời mưa 30°']])assert.equal(read('2026-12-28',vn('2026-12-27','20:00'),{ahead:[{day:'2026-12-28',code,max,min:10}]}),text);
- const source=readFileSync(new URL('../components/clothing-ask.tsx',import.meta.url),'utf8');assert.match(source,/'Trời do bạn chọn cho '\+names\.low\+'\.'/,'Trời tự chọn thì nói rõ là tự chọn, cho đúng ngày nào');assert.match(source,/Chưa có dự báo, chạm để tự chọn trời\./);
+ const source=readFileSync(new URL('../components/clothing-front.tsx',import.meta.url),'utf8');assert.match(source,/weather\?'Trời do bạn chọn':'Chưa có dự báo'/,'Trời tự chọn thì nói rõ là tự chọn, chưa có dự báo thì nói là chưa có');assert.match(source,/today\?'cập nhật '\+clockText\(sky\.at\):'theo dự báo'/,'Chỉ trời hôm nay mới có giờ cập nhật');
 });
 
 test('sau 18 giờ là chuyện ngày mai; ngày cuối năm nối sang năm mới',()=>{
