@@ -65,7 +65,7 @@ function useFigure(outfit:Outfit,{angle=0,step=1,ghost=false,wait=false}:{angle?
  return {plan,figure:shown?.figure||null,side:shown?.angle===1,fresh:shown?.key===key,missed:missed===key,retry:()=>{setMissed('');setTurn(value=>value+1);}};
 }
 /** Lúc này người mẫu nên đứng yên: trang đang ẩn, máy hoặc ứng dụng bật “Giảm chuyển động”, hay Mặc gì đang để hình đứng yên. */
-const calm=(board:HTMLElement)=>document.hidden||document.documentElement.dataset.reduceMotion==='true'||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!!board.closest('.clothing-still');
+const stillNow=(board:HTMLElement)=>document.hidden||document.documentElement.dataset.reduceMotion==='true'||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!!board.closest('.clothing-still');
 /** `cue`: có thì gương mặt biết chớp mắt; cue đổi (bạn vừa chọn gì đó) thì liếc sang một cái. Hình nhỏ không có cue nên luôn đứng yên. */
 function Painted({figure,cue}:{figure:Figure|null;cue?:string}){
  const canvas=useRef<HTMLCanvasElement>(null),shown=useRef<Figure|null>(null),face=useRef(''),life=useRef<ReturnType<typeof faceLife>|null>(null),asked=useRef(cue),lively=cue!==undefined&&!!figure;
@@ -74,7 +74,7 @@ function Painted({figure,cue}:{figure:Figure|null;cue?:string}){
  useEffect(()=>{
   const board=canvas.current;if(!lively||!board)return;
   let seen=true;const watch=typeof IntersectionObserver==='function'?new IntersectionObserver(list=>{seen=list[list.length-1].isIntersecting;}):null;watch?.observe(board);
-  const one=faceLife(name=>{face.current=name;shown.current?.face(board,name);},{calm:()=>!seen||calm(board)});life.current=one;
+  const one=faceLife(name=>{face.current=name;shown.current?.face(board,name);},{calm:()=>!seen||stillNow(board)});life.current=one;
   return()=>{watch?.disconnect();life.current=null;one.end();};
  },[lively]);
  useEffect(()=>{if(asked.current===cue)return;asked.current=cue;life.current?.glance();},[cue]);

@@ -46,7 +46,7 @@ const useMeasure=typeof window==='undefined'?useEffect:useLayoutEffect;
 
 function PickPanel({label,value,choices:all,groups,tone,columns,from,host,byKeys,onPick,onClose}:{label:string;value:string;choices:ClothingChoice[];groups?:ClothingChoiceGroup[];tone:string;columns:boolean;from:HTMLElement;host:HTMLElement;byKeys:boolean;onPick:(value:string)=>void;onClose:()=>void}){
  const [group,setGroup]=useState(all.find(choice=>choice.id===value)?.group||groups?.[0]?.id||''),choices=groups?all.filter(choice=>choice.group===group):all;
- const panel=useRef<HTMLDivElement>(null),cover=useRef<HTMLSpanElement>(null),marked=columns||choices.some(choice=>choice.mark),beside=from.matches('.is-small,.is-text,.is-face,.is-row')||!!from.closest('.cl-front');
+ const panel=useRef<HTMLDivElement>(null),cover=useRef<HTMLSpanElement>(null),moved=useRef<{scroller:Element;top:number;to:number}|null>(null),marked=columns||choices.some(choice=>choice.mark),beside=from.matches('.is-small,.is-text,.is-face,.is-row')||!!from.closest('.cl-front');
  useSystemBack(panel,onClose);
  // Mũi tên chỉ đúng giữa viên vừa chạm. Bảng của câu (Vali, Hẹn màu) luôn thẳng mép trái trang, bảng của ô lọc và của bìa “Lựa chọn” thẳng mép với viên;
  // chỉ dời sang phải khi viên nằm quá góc bảng. Dưới không đủ chỗ (sát thanh đáy) thì mở lên trên.
@@ -58,10 +58,12 @@ function PickPanel({label,value,choices:all,groups,tone,columns,from,host,byKeys
    box.toggleAttribute('data-up',up);box.style.left=left+'px';box.style.top=(up?top-height-GAP:bottom+GAP)+'px';box.style.setProperty('--notch',(x-left).toFixed(1)+'px');
    // Câu có nhiều dòng: che phần chữ và viên của dòng dưới ló ra quanh mũi tên và góc bo của bảng.
    if(cover.current)Object.assign(cover.current.style,{display:up?'none':'',left:left+'px',top:bottom+1+'px',width:width+'px',height:GAP+20+'px'});
-   if(!up&&bottom+height+GAP+8>floor)scroller?.scrollBy({top:(bottom+height+GAP+8-floor)*scale,behavior:'smooth'});
+   const short=up?0:(bottom+height+GAP+8-floor)*scale;if(short>0&&scroller){if(from.closest('.cl-front'))moved.current={scroller,top:moved.current?.top??scroller.scrollTop,to:scroller.scrollTop+short};scroller.scrollBy({top:short,behavior:'smooth'});}
   };
   place();window.addEventListener('resize',place);return ()=>window.removeEventListener('resize',place);
  },[from,host,beside,group]);
+ // Trên bìa “Lựa chọn”, trang vừa nhích lên cho đủ chỗ thì đóng bảng xong lại về chỗ cũ, để thấy trọn người mẫu vừa thay đồ. Người dùng đã tự cuộn đi chỗ khác thì thôi.
+ useEffect(()=>()=>{const back=moved.current;if(back&&back.scroller.scrollTop>=back.top&&back.scroller.scrollTop<=back.to+8)back.scroller.scrollTo({top:back.top,behavior:'smooth'});},[]);
  // Mở bằng bàn phím thì đứng sẵn ở mục đang chọn; mở bằng ngón tay thì chỉ chuyển tiêu điểm vào bảng, không vẽ viền.
  useEffect(()=>{const box=panel.current;(byKeys&&box?.querySelector<HTMLElement>('[aria-selected="true"]')||box)?.focus({preventScroll:true});},[byKeys]);
  useEffect(()=>{const outside=(event:Event)=>{if(!host.contains(event.target as Node))onClose();};document.addEventListener('pointerdown',outside);return ()=>document.removeEventListener('pointerdown',outside);});
