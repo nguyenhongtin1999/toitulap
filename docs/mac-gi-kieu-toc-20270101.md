@@ -5,7 +5,7 @@ Bốn phần nối tiếp dáng chụp. Trang chính của Mặc gì không thê
 ## Kiểu tóc
 
 - `content/clothing-hair.ts`: `CLOTHING_HAIR`, mười sáu kiểu cho đồ nữ, mười một kiểu cho đồ nam. Mỗi kiểu có ba dòng: câu nói với thợ, mỗi sáng làm gì, giữ nếp được bao lâu. Kiểu tự làm ở nhà (đuôi ngựa cao, nửa đầu cài nơ, búi thấp, hai bím lơi) thì ba dòng là cách làm, mẹo nhỏ, cần có gì, và không có thẻ đưa thợ.
-- `public/clothing-assets/toc/<mã kiểu>-<mặt>.webp`: 0 nhìn thẳng, 1 nghiêng, 2 phía sau. Nữ 720 × 810, nam 900 × 810 vì vai rộng hơn. Người mẫu mặc áo thun trắng, gương mặt mờ như ma-nơ-canh: không có mắt, mũi nhọn, mày và miệng mờ, tất cả cùng một màu với da. Người dùng đã bỏ bản có trang điểm, dùng bản để trống một ngày, xem bản tạc đủ mắt rồi chọn bản mờ này (02/01/2027).
+- `public/clothing-assets/toc/<mã kiểu>-<mặt>.webp`: 0 nhìn thẳng, 1 nghiêng, 2 phía sau. Nữ 720 × 810, nam 900 × 810 vì vai rộng hơn. Người mẫu mặc áo thun trắng, gương mặt nét hoạt hình (`docs/mac-gi-guong-mat-20270102.md`). Người dùng đã bỏ lần lượt bản có trang điểm, bản để trống, bản mờ không có mắt và bản mắt to dễ thương rồi mới chọn gương mặt này (02/01/2027).
 - `cover:1` đặt cho kiểu mà mặt nghiêng mới thấy chỗ buộc (đuôi ngựa, nửa đầu, búi thấp): ô ở dải, ở kệ và trang mở ra đều bắt đầu từ mặt nghiêng.
 - `lib/clothing-hair.mjs`, hàm `hairFor`: trước hết theo gu của bộ, rồi nhìn cổ áo, mũ, khuyên tai, kẹp tóc, lớp ngoài và dịp đi. Mỗi gợi ý kèm một lý do ngắn. Kiểu chỉ có câu nói chung thì vừa đủ để có bốn lựa chọn. `looksForHair` đi chiều ngược lại.
 - Áo dài nữ: búi thấp đứng đầu, rồi thẳng mượt, uốn ôm mặt, nửa đầu cài nơ, sóng Build, hush cut dài; áo dài nam: side part 7/3, mái dấu phẩy, layer rủ, leaf cut. Không bày bob, lob, hime, wolf cut, đuôi ngựa, hai bím hay xoăn lọn nhỏ. Đang đội mũ thì bỏ những kiểu bị mũ đè. Đi viếng thì không hiện dải này; đi lễ chùa, đi phỏng vấn chỉ còn kiểu gọn.
@@ -57,4 +57,4 @@ Trang của bộ, kiểu tóc và dáng chụp mở chồng lên nhau được (
 
 Thêm một mục vào `CLOTHING_HAIR`, ba tệp hình, một dòng trong `RULES`. `tests/clothing-hair.test.mjs` kiểm độ dài câu, cỡ tệp, mỗi bộ còn ít nhất ba kiểu, mỗi kiểu có ít nhất bốn bộ để mặc cùng. Cơ thể và khung xương mặt mẫu là dữ liệu MakeHuman, CC0 1.0 (`public/licenses/clothing-figures.txt`).
 
-Người mẫu của 88 bộ (`mac-thu`) và của 20 dáng chụp (`dang`) dùng cùng gương mặt mờ và cùng bộ tóc này. Kính đặt tựa trên sống mũi. Mỗi bộ mang kiểu tóc đứng đầu gợi ý của chính bộ đó (hàm `hairFor`), riêng hai bộ áo dài đội nón lá thì để tóc thẳng mượt. Đổi luật gợi ý thì hình người mẫu không tự đổi theo, cần dựng lại bằng xưởng người mẫu.
+Người mẫu của 88 bộ (`mac-thu`) và của 20 dáng chụp (`dang`) dùng cùng gương mặt và cùng bộ tóc này. Kính đặt tựa trên sống mũi. Mỗi bộ mang kiểu tóc đứng đầu gợi ý của chính bộ đó (hàm `hairFor`), riêng hai bộ áo dài đội nón lá thì để tóc thẳng mượt. Đổi luật gợi ý thì hình người mẫu không tự đổi theo, cần dựng lại bằng xưởng người mẫu.

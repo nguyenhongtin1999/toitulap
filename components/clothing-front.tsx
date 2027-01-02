@@ -24,7 +24,7 @@ export function ClothingFront({who,wearing,catalog,names,day,days,occasion,event
  const auto=!weather&&!!sky,say=auto?sky.text:SKY[weather||'Chưa chọn'],today=day===days[0]?.id;
  return <section className="cl-stage cl-say cl-front" data-who={who} data-bare={!wearing||undefined} aria-label="Lựa chọn"><div>
   <h2><span>Lựa</span> <span>chọn</span></h2>
-  {wearing&&<DresserFront who={who} pieces={effectiveClothing(wearing,catalog) as ClothingPiece[]} selection={wearing} catalog={catalog}/>}
+  {wearing&&<DresserFront who={who} pieces={effectiveClothing(wearing,catalog) as ClothingPiece[]} selection={wearing} catalog={catalog} cue={[who,day,event?.id||occasion,weather,cityId,style].join('|')}/>}
   <div className="cl-front-picks"><div>
    <span data-at="day"><ClothingPick label="Đổi ngày" value={day} choices={days} say={names.title} tone="sun" onChange={onDay}/></span><span className="cl-hidden"> </span>
    <span data-at="when"><ClothingPick label="Chọn dịp mặc" value={event?.id||occasion} choices={whenChoices(!!tetDay(day))} say={event?.say||occasion.toLowerCase()} tone="sun" onChange={onOccasion}/></span><span className="cl-hidden">, </span></div><div>

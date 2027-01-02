@@ -7,7 +7,7 @@ Người dùng chọn mẫu **1231 “Bìa tạp chí”** trong mười lăm m�
 - Tên **Lựa chọn** to gần hết bề ngang, người mẫu đứng chen giữa hai chữ, tóc nhô khỏi mép thẻ.
 - Người mẫu mặc đúng bộ đang gợi ý ngay bên dưới. Đổi ngày, buổi, trời, kiểu, bấm xem bộ khác hay chạm một món để đổi thử thì người mẫu thay đồ theo. Ở Đi đâu, vuốt tới thẻ nào thì mặc bộ của thẻ đó.
 - Bốn viên chọn: buổi (vàng) bên trái; ngày (trắng), trời (cam), kiểu (xanh) bên phải. Góc trái là thành phố và giờ cập nhật dự báo. Lịch trong app gợi ra buổi nào thì có một dòng dưới đáy bìa.
-- Không thêm nút nào. Người mẫu chỉ để nhìn, không nhận chạm.
+- Không thêm nút nào. Người mẫu chỉ để nhìn, không nhận chạm; thỉnh thoảng chớp mắt, và liếc sang phía các viên khi vừa đổi một lựa chọn (`docs/mac-gi-guong-mat-20270102.md`).
 
 ## Cách dựng
 

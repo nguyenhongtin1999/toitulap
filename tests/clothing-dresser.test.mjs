@@ -6,9 +6,10 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {build} from 'esbuild';
 import {CLOTHING_LOOKS,CLOTHING_PIECES} from '../content/clothing-catalog.ts';
-import {DRESSER_GRIP,DRESSER_KIT} from '../content/clothing-dresser.generated.ts';
+import {DRESSER_FACE,DRESSER_GRIP,DRESSER_KIT} from '../content/clothing-dresser.generated.ts';
 import {DRESSER_HEIGHT,DRESSER_WIDTH,coverOf,dressFigure,dyeOf,readSheet,sheetHeight} from '../lib/clothing-dresser.mjs';
 import {DRESSER_ANGLES,canTuck,dresserHint,dresserLabel,dresserPlan,dresserShape,usualTuck} from '../lib/clothing-dresser-kit.mjs';
+import {BLINK,GLANCE,faceLife,restFor} from '../lib/clothing-face.mjs';
 import {GARMENT_KINDS} from '../lib/clothing-kinds.mjs';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 
@@ -28,7 +29,7 @@ test('bảng kê khớp từng tệp: đủ ba góc, đúng cỡ, nằm trong kh
    });
    if(kit[name].m)assert.ok(kit[name].m[0]>.25&&kit[name].m[0]<1.4&&kit[name].m[1]>=0&&kit[name].m[1]<.35,name+' '+kit[name].m);
   }
-  assert.deepEqual(readdirSync(new URL(who+'/',FOLDER)).sort(),names.flatMap(name=>DRESSER_ANGLES.map((_,angle)=>name+'-'+angle+'.webp')).sort(),who);
+  assert.deepEqual(readdirSync(new URL(who+'/',FOLDER)).sort(),[...names.flatMap(name=>DRESSER_ANGLES.map((_,angle)=>name+'-'+angle+'.webp')),...DRESSER_FACE[who].map((_,angle)=>'mat-'+angle+'.webp')].sort(),who);
   for(const must of ['da','toc','tay-buong','tay-nam'])assert.ok(kit[must],who+' '+must);assert.equal(DRESSER_GRIP[who].length,3);
  }
  assert.ok(weight<8_500_000,'Tất cả lớp đồ: '+weight);
@@ -120,6 +121,40 @@ test('chồng lớp: món ngoài che món trong dù vải lẹm vào nhau, tay t
  const cover=coverOf(coat);assert.deepEqual([cover.left[350],cover.right[350],cover.top],[200,319,300]);assert.equal(cover.hem[260],439);assert.equal(coverOf(cloth({box:full,alpha:0})),null);
 });
 
+test('khung mắt: nhẹ, đủ tên, nằm gọn trong lớp da; đi qua đúng phép chồng lớp nên tóc vẫn rủ trước mắt, da quanh mắt giữ nguyên',()=>{
+ const moves=[...new Set([...BLINK,...GLANCE].map(([name])=>name))];
+ for(const who of SIDES){
+  assert.equal(DRESSER_FACE[who].length,2,'Góc trước và góc chéo; nhìn từ sau thì không có mặt');
+  DRESSER_FACE[who].forEach(({b:[x,y,w,h],f},angle)=>{
+   const where=who+' mat-'+angle,file=readFileSync(new URL(who+'/mat-'+angle+'.webp',FOLDER)),[sx,sy,sw,sh]=DRESSER_KIT[who].da.b[angle];assert.deepEqual(webpSize(file),[w,h*f.length],where);assert.ok(file.length<14_000,where+' '+file.length);assert.ok(x>=sx&&y>=sy&&x+w<=sx+sw&&y+h<=sy+sh&&w<110&&h<110,where);assert.deepEqual(f,angle?['half','shut']:moves,where);
+   const plan=dresserPlan({who,angle,pieces:[piece('tee-white'),piece('jean-blue')]});assert.deepEqual(plan.face,{src:'/clothing-assets/mac-do/'+who+'/mat-'+angle+'.webp',box:[x,y,w,h],names:f});
+  });
+  assert.equal(dresserPlan({who,angle:2,pieces:[piece('tee-white')]}).face,null);
+ }
+ // Mặt 20×20, mái tóc che nửa trái; khung khép đổi ô giữa 8×8 sang màu tối.
+ const skin=cloth({box:[200,100,60,80],colour:[230,190,170,255],far:120}),before=skin.data.slice(),fringe=cloth({box:[210,110,10,20],colour:[60,40,30,255],far:100}),data=new Uint8ClampedArray(20*40*4);
+ for(const [frame,tone] of [[0,90],[1,20]])for(let row=6;row<14;row++)for(let col=6;col<14;col++)data.set([tone,tone,tone,255],((frame*20+row)*20+col)*4);
+ const layers=[{sheet:skin,role:'skin'},{sheet:fringe,role:'hair'}],plain=dressFigure(layers),figure=dressFigure(layers,{faces:{x:210,y:110,w:20,h:20,names:['half','shut'],data}}),[still,half,shut]=figure.faces,spot=(face,col,row)=>[...face.data.slice((row*20+col)*4,(row*20+col)*4+4)];
+ assert.deepEqual(plain.faces,[]);assert.deepEqual(figure.data,plain.data,'Hình đứng yên không đổi');assert.deepEqual(skin.data,before,'Lớp da được trả lại nguyên vẹn');assert.deepEqual(figure.faces.map(face=>[face.name,face.x,face.y,face.width,face.height]),['','half','shut'].map(name=>[name,210,110,20,20]));
+ for(let row=0;row<20;row++)for(let col=0;col<20;col++)assert.deepEqual(spot(still,col,row),at(plain,210+col,110+row));
+ assert.ok(spot(half,12,10)[0]<110&&spot(shut,12,10)[0]<40,'Khung nào ra khung nấy');assert.deepEqual(spot(shut,17,3),spot(still,17,3),'Da quanh mắt giữ nguyên');assert.deepEqual(spot(shut,8,10),spot(still,8,10),'Tóc vẫn rủ trước mắt');
+ for(const options of [{step:4},{ghost:true}])assert.deepEqual(dressFigure(layers,{...options,faces:{x:210,y:110,w:20,h:20,names:['half','shut'],data}}).faces,[],'Hình nhỏ và bóng nhạt thì đứng yên');assert.deepEqual(dressFigure(layers,{faces:{x:190,y:110,w:20,h:20,names:['half'],data}}).faces,[],'Ô mặt lệch khỏi lớp da thì bỏ qua');
+});
+
+/** Đồng hồ giả: chạy tới đúng việc kế tiếp, ghi lại đã trôi bao lâu. */
+function clock(){let now=0,next=null;return {later:(run,ms)=>{next={run,at:now+ms};return next;},drop:timer=>{if(timer&&timer===next)next=null;},step(){const job=next;assert.ok(job,'Còn việc đang chờ');next=null;now=job.at;job.run();return now;},get now(){return now;},get idle(){return !next;}};}
+test('nhịp gương mặt: chớp thật nhanh, cách nhau bốn tới bảy giây; đổi lựa chọn thì liếc rồi nhìn thẳng lại; cần yên thì đứng yên',()=>{
+ assert.ok(BLINK.reduce((sum,[,ms])=>sum+ms,0)<250);assert.deepEqual([restFor(0),restFor(.5),restFor(1)],[4000,5500,7000]);assert.equal(GLANCE[2][0],'aside');assert.ok(GLANCE[2][1]>=1000&&GLANCE[2][1]<=1500);
+ const time=clock(),seen=[];let calm=false,pick=0;const life=faceLife(name=>seen.push([name,time.now]),{later:time.later,drop:time.drop,calm:()=>calm,random:()=>[.2,.9,.4,.6][pick++%4]});
+ for(let i=0;i<4;i++)time.step();assert.deepEqual(seen.map(([name])=>name),['half','shut','half','']);const first=seen[0][1],done=seen[3][1];assert.ok(first>=1600&&first<=3000);assert.ok(done-first<250);
+ time.step();const wait=time.now-done;assert.ok(wait>=4000&&wait<=7000,String(wait));
+ // Đang chớp dở mà người dùng đổi lựa chọn: liếc ngay, xong nhìn thẳng lại.
+ seen.length=0;life.glance();for(let i=0;i<5;i++)time.step();assert.deepEqual(seen.map(([name])=>name),['aside-1','aside-2','aside','aside-2','aside-1','']);assert.ok(seen[5][1]-seen[0][1]<1600);
+ // Giảm chuyển động hay trang bị ẩn: không vẽ gì, vẫn hẹn lại để bật lên là sống tiếp.
+ seen.length=0;calm=true;life.glance();for(let i=0;i<5;i++)time.step();assert.deepEqual(seen,[]);calm=false;time.step();assert.equal(seen[0][0],'half');
+ life.end();assert.deepEqual(seen.at(-1)[0],'');assert.ok(time.idle);life.glance();assert.ok(time.idle);assert.equal(seen.at(-1)[0],'');
+});
+
 test('bóng đổ: món ngoài in bóng nhẹ lên món trong, không tự in lên mình; hình nhỏ và bóng nhạt vẽ được',()=>{
  const lower=cloth({box:[200,300,200,300],colour:[200,200,200,255],far:150}),upper=cloth({box:[200,300,200,100],colour:[90,90,90,255],far:120}),figure=dressFigure([{sheet:lower,role:'bottom'},{sheet:upper,role:'top'}]),alone=dressFigure([{sheet:lower,role:'bottom'}]);
  assert.ok(at(figure,300,404)[0]<at(alone,300,404)[0]-15,'Ngay dưới gấu áo thì tối hơn');assert.deepEqual(at(figure,300,560),at(alone,300,560),'Xa gấu áo thì như cũ');assert.ok(at(figure,300,404)[0]>90,'Bóng nhẹ, không thành vệt đen');
@@ -130,7 +165,7 @@ test('bóng đổ: món ngoài in bóng nhẹ lên món trong, không tự in l�
 });
 
 test('giữ lời: tính hết trên máy, không lưu không gửi; chữ đủ lớn, tôn trọng giảm chuyển động, có ở cả ba bản dựng; trang chính không thêm nút',()=>{
- const view=text('components/clothing-dresser.tsx'),css=text('app/clothing-dresser.css');assert.doesNotMatch(view,/localStorage|sessionStorage|indexedDB|fetch\(|toDataURL|toBlob/);for(const file of ['lib/clothing-dresser.mjs','lib/clothing-dresser-kit.mjs'])assert.doesNotMatch(text(file),/fetch\(|https?:|localStorage/,file);
+ const view=text('components/clothing-dresser.tsx'),css=text('app/clothing-dresser.css');assert.doesNotMatch(view,/localStorage|sessionStorage|indexedDB|fetch\(|toDataURL|toBlob/);for(const file of ['lib/clothing-dresser.mjs','lib/clothing-dresser-kit.mjs','lib/clothing-face.mjs'])assert.doesNotMatch(text(file),/fetch\(|https?:|localStorage/,file);for(const word of [/document\.hidden/,/dataset\.reduceMotion==='true'/,/prefers-reduced-motion: reduce/,/\.clothing-still/,/IntersectionObserver/])assert.match(view,word,'Lúc phải đứng yên');
  assert.doesNotMatch(css,/text-transform:uppercase|repeating-linear-gradient|preserve-3d|url\(/);for(const size of css.matchAll(/font-size:(\d+(?:\.\d+)?)px/g))assert.ok(Number(size[1])>=13.5,size[0]);assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/\.clothing-still :is\(\.cl-dress/);assert.match(css,/touch-action:pan-y/);
  for(const [path,line] of [['app/layout.tsx','import "./clothing-dresser.css";'],['web-pages/app-styles.ts','import "../app/clothing-dresser.css";'],['mobile/app-styles.ts',"import '../app/clothing-dresser.css';"]])assert.ok(text(path).includes(line),path);
  for(const file of ['clothing-now','clothing-trend','clothing-find'])assert.doesNotMatch(text('components/'+file+'.tsx'),/clothing-dresser/,file);

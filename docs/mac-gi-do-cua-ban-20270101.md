@@ -22,7 +22,7 @@ Không có hình dựng sẵn cho từng bộ. Mỗi **dáng** đồ là một l
   2. Ô nửa cỡ bên trái: khoảng cách tới máy ảnh (0 là 4,25 m, 255 là 5,15 m). Bên phải: ánh bóng, phần không đổi theo màu.
   3. Nếu có cờ 1: ô nửa cỡ đánh dấu phần ống tay.
   4. Nếu có cờ 2: ô đúng cỡ đánh dấu chỗ nhìn thấy mặt trong của vải.
-- `content/clothing-dresser.generated.ts`: bảng kê do xưởng dựng sinh ra, không sửa tay. `DRESSER_KIT` ghi khung và cờ của từng góc, cùng độ sáng và độ bóng đo ở giữa món; `DRESSER_GRIP` ghi chỗ nắm tay cầm quai túi.
+- `content/clothing-dresser.generated.ts`: bảng kê do xưởng dựng sinh ra, không sửa tay. `DRESSER_KIT` ghi khung và cờ của từng góc, cùng độ sáng và độ bóng đo ở giữa món; `DRESSER_GRIP` ghi chỗ nắm tay cầm quai túi; `DRESSER_FACE` ghi các khung mắt để chớp và liếc (`docs/mac-gi-guong-mat-20270102.md`).
 - `lib/clothing-dresser.mjs`: phép ghép, chạy được bằng Node.
   - Màu: `dyeOf` tìm độ nhuộm sao cho phần vải sáng trung bình hiện đúng mã đã ghi. Cùng một đường tông với hình 88 bộ.
   - Thứ tự: mỗi điểm ảnh lấy lớp gần máy ảnh nhất. Các món thả vải riêng nên có thể lẹm vào nhau vài xăng-ti-mét; `LEAD` cho món mặc ngoài được ưu tiên đúng chừng đó.
