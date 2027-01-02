@@ -210,6 +210,10 @@ test('Sổ ghi: chọn phần nào hiện đúng phần đó, nút trở về n�
   for (const part of BOOK_PARTS.filter(part => part !== 'habits' && part !== 'chores')) assert.ok(css.includes(`.today-book[data-part="${part}"]:has(`), part);
   assert.match(day, /const inside=\['daily','goal','review'\]\.includes\(tab\);/); assert.match(day, /onBackChange\?\.\(\(\)=>setTab\(initial\)\)/);
   assert.match(page, /onBackChange=\{registerDayBack\}/); assert.match(page, /: dayPageOpen \? \(\) => dayBack\.current\?\.\(\)/); assert.match(page, /\|\| dayPageOpen \|\|/);
+  // Nút cuối hàng thẻ là hình quyển sổ, không trùng nút “…” của thanh tiêu đề; ở trang nào bấm vào cũng có Sổ ghi.
+  assert.match(day, /onClick=\{\(\)=>setMore\(true\)\}><NotebookPen size=\{22\}\/><\/button><\/nav>/); assert.doesNotMatch(day, /MoreHorizontal/);
+  assert.match(day, /<div className="workspace-menu"><button onClick=\{\(\)=>\{if\(initial==='light'\|\|!onOpenBook\)openBook\(null\);else\{setMore\(false\);onOpenBook\(\);\}\}\}>/);
+  assert.match(page, /onOpenBook=\{\(\)=>openMiniApp\('today',undefined,undefined,undefined,\{quickView:'daily'\}\)\}/);
   const evening = Object.values(P30_TASKS).flat().filter(task => task.target.app === 'today');
   assert.ok(evening.length >= 6 && evening.every(task => task.target.view === 'evening' && isBookPart(task.target.view)));
   assert.ok(!isBookPart('new-entry') && !isBookPart(undefined));

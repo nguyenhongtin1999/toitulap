@@ -28,7 +28,7 @@ export type TodayPicksProps = {
   notify: (text: string, undo?: () => void) => void; onOpen: (action: DayAction) => void;
   /** Mở trang ghi chú với câu mở đầu có sẵn. */ onNote: (text: string) => void;
   /** Mở bảng lời nhắc đầy đủ: ngày, giờ, lặp lại. */ onReminder: (draft: Reminder) => void;
-  /** Tấm “Sổ ghi của bạn” mở từ nút ba chấm trên hàng thẻ. */ more: boolean; onMore: (open: boolean) => void;
+  /** Tấm “Sổ ghi của bạn” mở từ nút hình quyển sổ trên hàng thẻ. */ more: boolean; onMore: (open: boolean) => void;
   /** Mở Sổ ghi ở một phần; null là cả sổ. */ onBook: (part: BookPart | null) => void; onGoal: () => void; onReview: () => void;
 };
 type Open = { kind: 'list' } | { kind: 'pick'; pick: string; pool?: string[]; fromList?: boolean } | { kind: 'remind'; text: string } | null;

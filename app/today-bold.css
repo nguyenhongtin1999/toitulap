@@ -232,7 +232,7 @@
 }
 html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-reduce-motion=true] :is(.today-bold,.today-bold-sheet) button:active {transform:none}
-/* Sổ ghi hôm nay, mở từ nút ba chấm của trang gợi ý */
+/* Sổ ghi hôm nay, mở từ nút hình quyển sổ cuối hàng thẻ */
 .today-book-head {display:flex;flex-direction:column;gap:3px;margin-top:22px}
 :root .iphone-shell .today-book-head h2 {margin:0;font-size:1.625rem;font-weight:800;line-height:1.15;letter-spacing:-.045em;color:var(--tb-ink)}
 :root .iphone-shell .today-book-head p {margin:0;font-size:.875rem;color:var(--tb-muted)}

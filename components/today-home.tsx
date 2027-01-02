@@ -54,7 +54,7 @@ export function TodayHomeContent({feature,priority,dateLabel,revision,onRefresh,
  </div>;
 }
 
-/** Sổ ghi hôm nay: các thẻ để ghi và xem lại (bản tin, ghi nhanh, nước, thói quen, việc nhà, bữa ăn, viết buổi tối…), mở từ nút ba chấm của trang Hôm nay.
+/** Sổ ghi hôm nay: các thẻ để ghi và xem lại (bản tin, ghi nhanh, nước, thói quen, việc nhà, bữa ăn, viết buổi tối…), mở từ nút hình quyển sổ của trang Hôm nay.
  * Gợi ý theo khung giờ nằm ở today-picks.tsx; ở đây chỉ giữ gợi ý lấy từ chính dữ liệu của người dùng: bữa đã chọn, đồ trong tủ lạnh, danh sách mua. */
 export function TodayHome(props:Props){
  const life=useLife(),account=useAccount(),owner=account.session.account?.id||'guest',day=vietnamNow(props.now).day;
