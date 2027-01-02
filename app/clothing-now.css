@@ -249,7 +249,7 @@
 .cl-start {margin:14px 16px 0;padding:20px 18px 18px;border-radius:36px;background:var(--cl-card);text-align:center}
 .cl-start>div {display:flex;align-items:center;justify-content:center;gap:18px;height:84px}
 .cl-start>div>img {width:auto;height:58px;opacity:.5}
-.cl-start>div>img:nth-child(2) {height:80px}
+.cl-start>div>img:nth-child(2) {max-width:60px;height:80px;object-fit:contain}
 .cl-start>div>img:nth-child(3) {height:42px}
 /* Đồ sẫm màu chìm mất trên thẻ tối nên được nâng sáng riêng ở giao diện tối. */
 :is(.iphone-shell[data-theme=dark],html[data-theme=dark] .iphone-shell) .cl-start>div>img:nth-child(2) {opacity:.8;filter:brightness(2.7)}

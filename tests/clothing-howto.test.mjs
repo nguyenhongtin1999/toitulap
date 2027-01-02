@@ -25,7 +25,7 @@ test('cẩm nang có hình: đủ các bài đã hứa, bước nào cũng có h
 
 test('cẩm nang có hình: đồ nam không gặp món của nữ, bài chỉ hợp một bên thì chỉ bày bên đó',()=>{
  for(const howto of CLOTHING_HOWTOS.filter(item=>item.who!=='nu'))howto.steps.forEach((_,index)=>{const step=howtoStep(howto,index,'nam');for(const text of [step.title,step.text,step.alt])assert.doesNotMatch(text,/(?<!\p{L})(?:váy|đầm|gót nhọn|nữ)(?!\p{L})/iu,howto.id+' '+(index+1)+': '+text);});
- assert.deepEqual(CLOTHING_HOWTOS.filter(item=>item.who).map(item=>item.id),[],'Bài cà vạt nay dùng chung: đồ nữ cũng có bộ thắt cà vạt');assert.equal(howtoPicture('cuc-ao',0,'nam'),howtoPicture('cuc-ao',0,'nu'),'bước dùng chung thì một hình');assert.notEqual(howtoPicture('ao-dai-xe-may',0,'nam'),howtoPicture('ao-dai-xe-may',0,'nu'));
+ assert.deepEqual(CLOTHING_HOWTOS.filter(item=>item.who).map(item=>item.id+' '+item.who),['ca-vat nam'],'Cà vạt là món của bên đồ nam, bên đồ nữ đeo nơ cổ nên không bày bài này');assert.equal(howtoPicture('cuc-ao',0,'nam'),howtoPicture('cuc-ao',0,'nu'),'bước dùng chung thì một hình');assert.notEqual(howtoPicture('ao-dai-xe-may',0,'nam'),howtoPicture('ao-dai-xe-may',0,'nu'));
  // Hai mươi bài chỉ có chữ lui về sau, vẫn còn trong danh mục để người quản trị soạn lại được.
  assert.equal(REPLACED_GUIDES.length,20);for(const id of REPLACED_GUIDES){assert.ok(CLOTHING_GUIDES.some(guide=>guide.id===id&&!guide.howto),id);}
 });

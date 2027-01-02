@@ -3,6 +3,7 @@ import {useMemo,type CSSProperties} from 'react';
 import {ArrowUpRight,BookOpen,Camera,Check,ChevronRight,Clock3,ListPlus,Palette,Ruler,Shirt} from 'lucide-react';
 import {CLOTHING_PIECES,type ClothingLook,type ClothingPiece,type ClothingSelection,type ClothingWearer} from '../content/clothing-catalog';
 import {garmentShort} from '../lib/clothing-match.mjs';
+import {wornPiece} from '../lib/clothing-fit.mjs';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
 import {GARMENT_GROUPS,garmentKind,garmentKinds} from '../lib/clothing-kinds.mjs';
 import {hueFit,nearFace} from '../lib/clothing-hue.mjs';
@@ -27,7 +28,7 @@ export const firstTrial=(who:ClothingWearer):ClothingTrial=>({kindId:who==='nam'
 /** Dựng món đang cân nhắc thành một món như trong tủ. */
 export function trialGarment(trial:ClothingTrial,who:ClothingWearer,id='own-thu'):ClothingPiece{
  if(trial.photo)return trial.photo;const kind=garmentKind(trial.kindId) as Kind;
- return trialPiece({kind,colour:trial.colour,who,pieces:wearerPieces(CLOTHING_PIECES,who) as ClothingPiece[],id}) as ClothingPiece;
+ return wornPiece(trialPiece({kind,colour:trial.colour,who,pieces:wearerPieces(CLOTHING_PIECES,who) as ClothingPiece[],id}),who) as ClothingPiece;
 }
 const MATE:Record<string,string>={top:'áo',bottom:'quần',shoes:'đôi giày'},small=(items:string[])=>items.map(item=>item.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' và $1');
 

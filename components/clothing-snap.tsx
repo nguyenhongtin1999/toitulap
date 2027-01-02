@@ -3,10 +3,11 @@
 import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {ArrowRight,Brush,Camera,Check,ChevronDown,Images,Shirt,Sun,X} from 'lucide-react';
-import {CLOTHING_OCCASIONS,CLOTHING_PIECES,type ClothingPiece,type ClothingWearer} from '../content/clothing-catalog';
+import {CLOTHING_OCCASIONS,type ClothingPiece,type ClothingWearer} from '../content/clothing-catalog';
 import {GARMENT_GROUPS,garmentKind,garmentKinds,rankKinds} from '../lib/clothing-kinds.mjs';
 import {ROLL_COLOURS} from '../lib/clothing-roll.mjs';
 import {clothColour,snapName,snapPiece} from '../lib/clothing-snap.mjs';
+import {wearerPiece} from '../lib/clothing-wearer.mjs';
 import type {CutShot} from '../lib/garment-cutter';
 import {GarmentPhoto} from './clothing-fit';
 import {ClothingPick,type ClothingChoice} from './clothing-pick';
@@ -21,7 +22,7 @@ export const COLOUR_CHOICES:ClothingChoice[]=ROLL_COLOURS.map(({name,hex}:{name:
 /** Bóng một chiếc áo trong lúc chờ tách nền. */
 const WAIT={WebkitMask:'url(/clothing-assets/cut/shape-top.webp) center/contain no-repeat',mask:'url(/clothing-assets/cut/shape-top.webp) center/contain no-repeat'};
 /** Hình của một loại đồ trong bảng chọn: món mẫu cùng kiểu, chưa có món mẫu thì dáng chung tô màu nhạt. */
-const kindMark=(kind:Kind,who:ClothingWearer)=><GarmentPhoto piece={CLOTHING_PIECES.find(piece=>piece.id===kind.like[who])||{id:'own-mau',slot:kind.slot,name:kind.word,color:'',hex:'#b9b3a6',note:'',...(kind.kind?{kind:kind.kind}:{})}} eager/>;
+const kindMark=(kind:Kind,who:ClothingWearer)=><GarmentPhoto piece={wearerPiece(kind.like[who]||'',who) as ClothingPiece|null||{id:'own-mau',slot:kind.slot,name:kind.word,color:'',hex:'#b9b3a6',note:'',...(kind.kind?{kind:kind.kind}:{})}} eager/>;
 export const kindChoices=(who:ClothingWearer):ClothingChoice[]=>garmentKinds(who).map(kind=>({id:kind.id,title:kind.word,group:kind.group,mark:kindMark(kind,who)}));
 const list=(items:string[])=>items.length===CLOTHING_OCCASIONS.length?'Buổi nào cũng được':items.length?items.map((item,index)=>index?item.toLowerCase():item).slice(0,2).join(', ')+(items.length>2?' và '+(items.length-2)+' buổi nữa':''):'Chưa chọn';
 
@@ -76,11 +77,11 @@ export function ClothingSnap({who,group,cloud,left,host,edit=null,fixed=false,tr
  const inputs=<><input ref={camera} type="file" accept="image/*" capture="environment" hidden aria-label="Chụp món đồ" onChange={event=>pick(event.currentTarget)}/><input ref={library} type="file" accept="image/*" multiple={!edit&&!trial} hidden aria-label="Chọn ảnh món đồ" onChange={event=>pick(event.currentTarget)}/></>;
  const close=<button type="button" className="cl-round cl-snap-close" aria-label="Đóng trang chụp" onClick={()=>onDone(added.current.last,added.current.count)}><X size={21} strokeWidth={2.3}/></button>;
  if(step==='fix'&&made)return <ClothingSnapFix shot={made.shot} strokes={made.strokes} onDone={mended} onCancel={()=>setStep('ready')}/>;
- const picture=made?.after||saved.url,left0=made?.before||(step==='work'?quick:'');
+ const /** Áo mẫu trong hình minh hoạ là áo của bên đang xem. */demo=(step:'truoc'|'sau')=>'/clothing-assets/chup-'+step+(who==='nam'?'-nam':'')+'.webp',picture=made?.after||saved.url,left0=made?.before||(step==='work'?quick:'');
  return <section className="cl-snap" data-step={step}>{inputs}
   <header><h2 tabIndex={-1} data-page-title>{edit?.photo?'Sửa món đồ':trial?'Chụp món định mua':'Chụp một tấm là xong'}</h2>{close}<p>{queue&&step!=='start'?'Món '+(at+1)+' trên '+files.length+'. Xem lại rồi thêm vào tủ.':edit?.photo?'Đổi loại, màu hay chụp lại tấm khác.':edit?'Ảnh mới sẽ thay hình của “'+edit.name+'”.':trial?'Chụp ở cửa hàng hay lưu ảnh trên mạng đều được. Món này chưa vào tủ.':'Nền tự biến mất, loại đồ và màu được điền sẵn.'}</p></header>
   {step==='start'?<>
-   <div className="cl-snap-pair is-demo" aria-hidden="true"><div className="cl-snap-before"><img src="/clothing-assets/chup-truoc.webp" alt=""/></div><Stand kind={garmentKind('polo') as Kind}><img src="/clothing-assets/chup-sau.webp" alt=""/></Stand><i><ArrowRight size={24} strokeWidth={2.4}/></i></div>
+   <div className="cl-snap-pair is-demo" aria-hidden="true"><div className="cl-snap-before"><img src={demo('truoc')} alt=""/></div><Stand kind={garmentKind('polo') as Kind}><img src={demo('sau')} alt=""/></Stand><i><ArrowRight size={24} strokeWidth={2.4}/></i></div>
    {left>0?<div className="cl-snap-go"><button type="button" className="cl-button is-sun" onClick={()=>camera.current?.click()}><Camera size={21} strokeWidth={2.2}/>Chụp ảnh</button><button type="button" className="cl-button is-card" onClick={()=>library.current?.click()}><Images size={20} strokeWidth={2.2}/>Chọn từ thư viện</button></div>:<p className="cl-snap-full">Tủ đã đủ 60 món tự thêm. Bỏ bớt món không còn mặc trong Tủ đồ rồi chụp tiếp.</p>}
    <ul className="cl-snap-tips"><li><Shirt size={20} strokeWidth={2.1}/>Trải phẳng hoặc treo lên, thấy trọn món</li><li><Sun size={20} strokeWidth={2.1}/>Đủ sáng, nền khác màu món đồ</li>{!edit&&!trial&&<li><Images size={20} strokeWidth={2.1}/>Chọn nhiều ảnh một lúc cũng được</li>}</ul>
    {!edit&&!trial&&<button type="button" className="cl-snap-plain" onClick={onPlain}>Thêm món không cần ảnh</button>}</>

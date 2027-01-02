@@ -28,8 +28,8 @@ const PRESSURE=/(?<!\p{L})(?:điểm số|xếp hạng|thứ hạng|mua ngay|gi�
 /** Cỡ thật ghi trong tệp webp (VP8, VP8L hoặc VP8X). */
 function webpSize(path){const b=readFileSync(new URL('../'+path,import.meta.url)),kind=b.toString('latin1',12,16);assert.equal(b.toString('latin1',0,4),'RIFF',path);if(kind==='VP8X')return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(kind==='VP8L'){const bits=b.readUInt32LE(21);return [1+(bits&0x3fff),1+(bits>>14&0x3fff)];}return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];}
 
-test('danh mục phụ kiện: năm mươi ba món, ảnh có thật và nhẹ, chữ gọn, đúng bên',()=>{
- assert.equal(CLOTHING_EXTRAS.length,53);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.id)).size,53);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.name)).size,53);assert.equal(wearerExtras('nam').length,32);assert.equal(wearerExtras('nu').length,53);
+test('danh mục phụ kiện: năm mươi lăm món, ảnh có thật và nhẹ, chữ gọn, đúng bên',()=>{
+ assert.equal(CLOTHING_EXTRAS.length,55);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.id)).size,55);assert.equal(new Set(CLOTHING_EXTRAS.map(item=>item.name)).size,55);assert.equal(wearerExtras('nam').length,31);assert.equal(wearerExtras('nu').length,53);
  const places=EXTRA_GROUPS.flatMap(group=>group.places);let weight=0;assert.equal(new Set(places).size,places.length,'Mỗi chỗ đeo nằm trong đúng một nhóm');
  for(const extra of CLOTHING_EXTRAS){
   const path='public/clothing-assets/extra/'+extra.id+'.webp',size=statSync(new URL('../'+path,import.meta.url)).size;weight+=size;assert.ok(size<70_000,extra.id+' '+size);assert.deepEqual(webpSize(path),[extra.width,extra.height],extra.id);

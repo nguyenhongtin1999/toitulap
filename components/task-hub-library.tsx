@@ -10,12 +10,13 @@ import {MovingGenzArt} from './moving-genz';
 import {PetArt} from './pet-genz';
 import {HouseItemArt} from './house-genz-art';
 import {CHECKLIST_TEMPLATES} from '../content/checklist-catalog.mjs';
-import {CLOTHING_PIECES,type ClothingPiece} from '../content/clothing-catalog';
+import type {ClothingPiece} from '../content/clothing-catalog';
 import {GUIDES} from '../content/guides';
 import {RECIPES} from '../content/meal-catalog';
 import {PAPER_CATEGORIES_LABELS,PAPER_TEMPLATES} from '../content/papers-catalog';
 import {HOUSE_CLEAN,HOUSE_ORGANIZE,HOUSE_LOOKS,HOUSE_ESSENTIALS,HOUSE_SPACES} from '../content/house-catalog';
 import {PET_SCENARIOS} from '../content/pet-catalog';
+import {clothingWearer,wearerCatalog} from '../lib/clothing-wearer.mjs';
 import {money} from '../lib/everyday';
 import {readAmount} from '../lib/everyday-math.mjs';
 import {walletLineRemaining} from '../lib/wallet-ledger.mjs';
@@ -131,7 +132,7 @@ function SourceWorkCard(props:CardProps){
   if(receipt)return <article className="th-record th-record--receipt" data-source-card="receipt" data-entry-id={entry.id} data-stage={entry.stage}><LaundryReceiptCard receipt={receipt} compact ariaLabel={'Mở Giặt đồ: '+entry.title} onOpen={props.onOpen}/></article>;
  }
  if(entry.app==='clothing'&&values.clothing){
-  const clothing=values.clothing,catalog=[...CLOTHING_PIECES,...(clothing.personal||[])] as ClothingPiece[];
+  const clothing=values.clothing,catalog=wearerCatalog(clothingWearer(clothing),clothing.personal||[]) as ClothingPiece[];
   if(entry.link.view==='mix')return <RecordCard {...base} kind="outfit" label="Bản phối đang chuẩn bị" action="Tiếp tục phối" lead={<OutfitCanvas selection={clothing.selection} catalog={catalog} small/>} note={clothing.note||clothing.occasion}/>;
   const pieces=catalog.filter(piece=>clothing.wardrobe[piece.id]==='laundry');
   return <RecordCard {...base} kind="wardrobe" label="Từ tủ đồ của bạn" action="Mở chăm đồ" note="" lead={<span className="th-wardrobe-preview">{pieces.slice(0,3).map(piece=><span key={piece.id}><GarmentSketch piece={piece}/><small>{piece.name}</small></span>)}</span>}/>;

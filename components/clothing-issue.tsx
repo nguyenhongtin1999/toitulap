@@ -1,12 +1,13 @@
 'use client';
 import {Fragment,useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {BookOpen,Check,ChevronRight,ClipboardList} from 'lucide-react';
-import {CLOTHING_PIECES,type ClothingLook,type ClothingOccasion,type ClothingPiece,type ClothingSelection,type ClothingWearer} from '../content/clothing-catalog';
+import {type ClothingLook,type ClothingOccasion,type ClothingPiece,type ClothingSelection,type ClothingWearer} from '../content/clothing-catalog';
 import type {ClothingIssue,IssuePiece,IssueShape} from '../content/clothing-issues';
 import {clothingFormula} from '../content/clothing-formulas';
 import {clothingHowto,howtoHeight,howtoPicture,howtoStep} from '../content/clothing-howto';
 import type {ClothingReason} from '../lib/clothing-types';
 import {issueWeek} from '../lib/clothing-issue.mjs';
+import {wearerPiece} from '../lib/clothing-wearer.mjs';
 import {ClothingBack} from './clothing-detail';
 import {GarmentPhoto,OutfitFit,outfitTitle} from './clothing-fit';
 import {FormulaPair} from './clothing-formula';
@@ -44,7 +45,7 @@ function Shape({shape}:{shape:IssueShape}){
 /** Hình bìa: vài món đồ thật trên mảng màu phẳng. */
 export function IssueArt({issue,who,eager=false}:{issue:ClothingIssue;who:ClothingWearer;eager?:boolean}){
  const rows=issue.art[who] as IssuePiece[];
- return <span className="cl-cover-art" data-shape={issue.art.shape} aria-hidden="true"><Shape shape={issue.art.shape}/>{rows.map(([id,x,y,width,turn=0,half],index)=>{const piece=CLOTHING_PIECES.find(item=>item.id===id);return piece&&<span key={id+index} className="cl-cover-piece" data-half={half} style={{left:x+'%',top:y+'cqw',width:width+'%',transform:'translateX(-50%)'+(turn?' rotate('+turn+'deg)':'')} as CSSProperties}><GarmentPhoto piece={piece} eager={eager}/></span>;})}</span>;
+ return <span className="cl-cover-art" data-shape={issue.art.shape} aria-hidden="true"><Shape shape={issue.art.shape}/>{rows.map(([id,x,y,width,turn=0,half],index)=>{const piece=wearerPiece(id,who) as ClothingPiece|null;return piece&&<span key={id+index} className="cl-cover-piece" data-half={half} style={{left:x+'%',top:y+'cqw',width:width+'%',transform:'translateX(-50%)'+(turn?' rotate('+turn+'deg)':'')} as CSSProperties}><GarmentPhoto piece={piece} eager={eager}/></span>;})}</span>;
 }
 
 /** Đầu trang Lookbook: bìa của tuần này, bốn bộ trong số, số tuần sau và những số vừa qua. */

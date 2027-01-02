@@ -1,6 +1,6 @@
 // Cứu nguy trước giờ đi: tám sự cố hay gặp lúc sắp ra cửa. Mỗi cách ghi rõ mất mấy phút, trang chỉ đưa cách vừa với số phút còn lại.
 // Hình nằm ở public/clothing-assets/cuu-nguy/<mã sự cố>.webp (ô chọn) và <mã sự cố>-<số>.webp (từng bước). Nguồn đọc ngày 27/12/2026.
-import type {ClothingSlot} from './clothing-catalog';
+import type {ClothingSlot,ClothingWearer} from './clothing-catalog';
 
 /** `picture` là tên hình trong thư mục cuu-nguy; có dấu / thì là hình của một bài cẩm nang. */
 export type RescueStep={title:string;text:string;picture:string;/** Lời mô tả hình cho người không nhìn thấy hình. */alt:string};
@@ -9,7 +9,9 @@ export type RescueProblem={id:string;title:string;tone:string;/** Món nào tron
 
 export const RESCUE_MINUTES=[2,5,15] as const;
 export type RescueMinutes=(typeof RESCUE_MINUTES)[number];
-export const rescuePicture=(name:string)=>name.includes('/')?'/clothing-assets/'+name+'.webp':'/clothing-assets/cuu-nguy/'+name+'.webp';
+/** Hình nào vẽ trên món của riêng một bên thì bên đồ nam có bản riêng, tên tệp thêm -nam. */
+export const RESCUE_NAM=['ban-3','cuc','cuc-1','cuc-2','cuc-3','cuc-4','cuc-5','cuc-6','nhan','nhan-3','giay-3'];
+export const rescuePicture=(name:string,who:ClothingWearer='nu')=>name.includes('/')?'/clothing-assets/'+name+'.webp':'/clothing-assets/cuu-nguy/'+name+(who==='nam'&&RESCUE_NAM.includes(name)?'-nam':'')+'.webp';
 
 const WET={title:'Thấm khô, đừng chà',text:'Ấn khăn sạch lên vết để hút, đổi mặt khăn liên tục. Chà mạnh làm vết loang rộng hơn.',picture:'cam-nang/vet-ban-1',alt:'Khăn trắng ấn lên một vết bẩn trên áo'};
 const INSOLE={title:'Rút lót, nới dây',text:'Lấy miếng lót ra lau riêng. Thấm hết nước đọng bên trong giày bằng khăn khô.',picture:'giay-1',alt:'Đôi giày ướt với miếng lót được rút ra ngoài'};
@@ -38,7 +40,7 @@ export const CLOTHING_RESCUE:RescueProblem[]=[
    {title:'Chấm sạch bọt, ép khô',text:'Khăn ẩm chấm tới khi hết bọt, rồi kẹp chỗ ướt giữa hai lớp khăn. Đừng sấy nóng khi còn vết, hơi nóng làm vết bám luôn.',picture:'ban-5',alt:'Vải kẹp giữa hai lớp khăn, cạnh chiếc quạt và biển đừng dùng hơi nóng'}]}]},
  {id:'cuc',title:'Đứt cúc',tone:'lime',slot:'top',words:'rơi cúc mất nút áo bung cúc khâu cúc đính cúc khuy',after:'Cúc dự phòng thường nằm ở mặt trong sườn áo, gần nhãn giặt.',sources:[{label:'University of Florida, cách đính cúc',url:'https://ask.ifas.ufl.edu/publication/4H414'},{label:'University of Arkansas',url:'https://www.uaex.uada.edu/publications/pdf/FSFCS241.pdf'}],ways:[
   {minutes:2,title:'Ghim từ mặt trong',need:'Ghim băng, hoặc băng dính hai mặt',steps:[
-   {title:'Ướm như còn cúc',text:'Chồng hai vạt áo cho đúng, khuyết áo nằm ngay chỗ chiếc cúc cũ.',picture:'cuc-1',alt:'Hai vạt áo hồng chồng lên nhau, chỗ mất cúc khoanh nét đứt'},
+   {title:'Ướm như còn cúc',text:'Chồng hai vạt áo cho đúng, khuyết áo nằm ngay chỗ chiếc cúc cũ.',picture:'cuc-1',alt:'Hai vạt áo chồng lên nhau, chỗ mất cúc khoanh nét đứt'},
    {title:'Luồn ghim ở mặt trong',text:'Chỉ gắp vài sợi của lớp vải ngoài để không ai thấy. Gài đầu ghim thật chắc.',picture:'cuc-2',alt:'Ghim băng nằm ngang ở mặt trong nẹp áo'},
    {title:'Không có ghim thì dán',text:'Một miếng băng dính hai mặt nhỏ giữa hai vạt, ấn mười giây. Tối tháo ra trước khi giặt.',picture:'cuc-3',alt:'Miếng băng dính hai mặt đặt giữa hai vạt áo'}]},
   {minutes:5,title:'Mượn chiếc cúc dưới cùng',need:'Kim, chỉ, kéo nhỏ',steps:[
@@ -68,7 +70,7 @@ export const CLOTHING_RESCUE:RescueProblem[]=[
    {title:'Quấn ngược vào tay',text:'Quấn một vòng quanh bàn tay, mặt dính quay ra ngoài.',picture:'long-1',alt:'Bàn tay quấn băng dính, mặt dính ở phía ngoài'},
    {title:'Lăn một chiều từ trên xuống',text:'Bụi, lông thú và vụn vải đi trước. Hết dính thì quấn vòng mới.',picture:'long-2',alt:'Miếng băng dính lăn từ trên xuống trên áo len đỏ'},
    {title:'Cục nào bám chắc thì để yên',text:'Bứt bằng tay là kéo thêm sợi vải ra, chỗ đó sẽ xù nhiều hơn.',picture:'long-3',alt:'Ngón tay cạnh cục xù và biển đừng kéo'}]},
-  {minutes:5,title:'Dao cạo thật nhẹ',need:'Dao cạo râu còn mới, băng dính',steps:[
+  {minutes:5,title:'Dao cạo thật nhẹ',need:'Dao cạo còn mới, băng dính',steps:[
    {title:'Trải áo lên bàn, kéo căng',text:'Mặt vải phẳng và căng thì lưỡi dao không vấp vào nếp.',picture:'long-4',alt:'Áo len trải phẳng với mũi tên kéo căng ba phía'},
    {title:'Lướt ngắn, một chiều',text:'Để dao nghiêng, gần như không ấn. Thử trước ở sườn áo, chỗ ít ai thấy.',picture:'long-5',alt:'Dao cạo lướt một chiều trên mặt vải có cục xù'},
    {title:'Dán băng dính gom vụn',text:'Dán lên rồi nhấc ra, vài lượt là mặt vải sạch.',picture:'long-6',alt:'Dải băng dính nhấc vụn vải ra khỏi áo'}]}]},

@@ -3,7 +3,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type ReactN
 import {Check,Plus,Search} from 'lucide-react';
 import {EXTRA_GROUPS,type ClothingExtra} from '../content/clothing-extras';
 import {CLOTHING_SLOTS,type ClothingLook,type ClothingPiece,type ClothingSlot,type ClothingWearer} from '../content/clothing-catalog';
-import {EXTRA_LIMIT,clothingExtra,extraSrc,suggestExtras,wearerExtras} from '../lib/clothing-extras.mjs';
+import {EXTRA_LIMIT,clothingExtra,extraGroups,extraSrc,suggestExtras,wearerExtras} from '../lib/clothing-extras.mjs';
 import {wearerSlot} from '../lib/clothing-wearer.mjs';
 import {OutfitFit,outfitTitle} from './clothing-fit';
 import type {ClothingWardrobe} from './clothing-now';
@@ -34,9 +34,9 @@ export function ExtraRows({rows,onToggle}:{rows:ExtraRow[];onToggle:(id:string)=
 
 /** Hàng phụ kiện trong Phối đồ: nhóm “Hợp bộ này” mở sẵn, các nhóm khác để tự chọn. Mỗi chỗ một món, cả bộ tối đa bốn. */
 export function ExtraTray({who,picked,rows,wardrobe,advice,onToggle}:{who:ClothingWearer;picked:string[];rows:ExtraRow[];wardrobe:ClothingWardrobe;/** Nói thẳng khi cách chọn chưa ổn. */advice:string;onToggle:(id:string)=>void}){
- const [group,setGroup]=useState('hop'),all=wearerExtras(who),shown:ClothingExtra[]=group==='hop'?rows.map(row=>row.extra):[...all.filter(extra=>EXTRA_GROUPS.find(item=>item.id===group)?.places.includes(extra.place))].sort((a,b)=>Number(!!wardrobe[b.id])-Number(!!wardrobe[a.id])),row=rows.find(item=>item.extra.id===picked.at(-1))||null,last=clothingExtra(picked.at(-1)||'');
+ const [group,setGroup]=useState('hop'),all=wearerExtras(who),shown:ClothingExtra[]=group==='hop'?rows.map(row=>row.extra):[...all.filter(extra=>EXTRA_GROUPS.find(item=>item.id===group)?.places.includes(extra.place))].sort((a,b)=>Number(!!wardrobe[b.id])-Number(!!wardrobe[a.id])||Number(b.who===who)-Number(a.who===who)),row=rows.find(item=>item.extra.id===picked.at(-1))||null,last=clothingExtra(picked.at(-1)||'',who);
  return <div className="cl-extra-tray">
-  <div className="cl-chips is-small" role="group" aria-label="Nhóm phụ kiện"><button type="button" aria-pressed={group==='hop'} onClick={()=>setGroup('hop')}>Hợp bộ này</button>{EXTRA_GROUPS.map(item=><button type="button" key={item.id} aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{item.title}</button>)}</div>
+  <div className="cl-chips is-small" role="group" aria-label="Nhóm phụ kiện"><button type="button" aria-pressed={group==='hop'} onClick={()=>setGroup('hop')}>Hợp bộ này</button>{extraGroups(who).map(item=><button type="button" key={item.id} aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{item.title}</button>)}</div>
   {shown.length?<div className="cl-tray" role="group" aria-label="Chọn phụ kiện">{shown.map(extra=><button type="button" key={extra.id} aria-label={(picked.includes(extra.id)?'Tháo ':'Đeo ')+extra.short} aria-pressed={picked.includes(extra.id)} onClick={()=>onToggle(extra.id)}><span><ExtraTile extra={extra} size={1.08}/></span>{wardrobe[extra.id]&&<small>Bạn có</small>}</button>)}</div>:<p className="cl-tray-note">Bộ này để nguyên là đẹp nhất. Muốn thử thì chọn một nhóm ở trên.</p>}
   <p className="cl-extra-say" role="status">{advice?<><strong>Nhắc nhỏ.</strong> {advice}</>:last?<><strong>{last.name}.</strong> {row?.text?row.text+'. ':''}{last.tip}</>:'Chạm để đeo thử, chạm lần nữa để tháo. Mỗi bộ tối đa '+EXTRA_LIMIT+' món.'}</p>
  </div>;
@@ -44,7 +44,7 @@ export function ExtraTray({who,picked,rows,wardrobe,advice,onToggle}:{who:Clothi
 
 /** Phụ kiện trong Tủ đồ: vuốt qua từng món, món đứng giữa thì hiện cách đeo và những bộ đang dùng. */
 export function ClothingExtraRail({who,start='',looks,catalog,wardrobe,still,onSlot,onSearch,onState,onLook,onTry,children}:{who:ClothingWearer;start?:string;looks:ClothingLook[];catalog:ClothingPiece[];wardrobe:ClothingWardrobe;still:boolean;onSlot:(slot:ClothingSlot)=>void;onSearch:()=>void;onState:(id:string,own:boolean)=>void;onLook:(look:ClothingLook)=>void;onTry:(extra:ClothingExtra)=>void;children?:ReactNode}){
- const rail=useRef<HTMLDivElement>(null),chips=useRef<HTMLDivElement>(null),[group,setGroup]=useState(()=>EXTRA_GROUPS.find(item=>item.places.includes(clothingExtra(start)?.place as never))?.id||EXTRA_GROUPS[0].id),places=EXTRA_GROUPS.find(item=>item.id===group)!.places,items=wearerExtras(who).filter(extra=>places.includes(extra.place)) as ClothingExtra[],[focus,setFocus]=useState(start),extra=items.find(item=>item.id===focus)||items[0],own=!!wardrobe[extra?.id];
+ const rail=useRef<HTMLDivElement>(null),chips=useRef<HTMLDivElement>(null),[group,setGroup]=useState(()=>EXTRA_GROUPS.find(item=>item.places.includes(clothingExtra(start)?.place as never))?.id||EXTRA_GROUPS[0].id),places=EXTRA_GROUPS.find(item=>item.id===group)!.places,/** Món riêng của bên đang xem đứng trước, món hai bên cùng có theo sau. */items=(wearerExtras(who).filter(extra=>places.includes(extra.place)) as ClothingExtra[]).sort((a,b)=>Number(b.who===who)-Number(a.who===who)),[focus,setFocus]=useState(start),extra=items.find(item=>item.id===focus)||items[0],own=!!wardrobe[extra?.id];
  const center=(id:string,smooth:boolean)=>{const box=rail.current,child=box?.querySelector<HTMLElement>('[data-piece-id="'+id+'"]');if(box&&child)box.scrollTo({left:child.offsetLeft+child.offsetWidth/2-box.clientWidth/2,behavior:smooth&&!still?'smooth':'auto'});};
  useMeasure(()=>{if(chips.current)chips.current.scrollLeft=chips.current.scrollWidth;},[]);
  useMeasure(()=>{const first=items.find(item=>item.id===focus)?.id||items[0]?.id;if(first){setFocus(first);center(first,false);}},[group,who]);
@@ -56,7 +56,7 @@ export function ClothingExtraRail({who,start='',looks,catalog,wardrobe,still,onS
    <div className="cl-hang-rail" ref={rail} onScroll={track}>{items.map(item=><button type="button" key={item.id} data-piece-id={item.id} data-on={item.id===extra?.id||undefined} style={{'--tall':ratio(item).toFixed(3)} as CSSProperties} aria-pressed={item.id===extra?.id} aria-label={item.name+(wardrobe[item.id]?', bạn có':'')} onClick={()=>{setFocus(item.id);center(item.id,true);}}><span><ExtraPhoto extra={item} eager={item.id===extra?.id}/></span></button>)}</div>
   </section>
   <section className="cl-sheet">
-   <div className="cl-chips is-small" role="group" aria-label="Nhóm phụ kiện">{EXTRA_GROUPS.map(item=><button type="button" key={item.id} aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{item.title}</button>)}</div>
+   <div className="cl-chips is-small" role="group" aria-label="Nhóm phụ kiện">{extraGroups(who).map(item=><button type="button" key={item.id} aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{item.title}</button>)}</div>
    {extra&&<><h2>{extra.name}</h2><p className="cl-status"><i data-state={own?'ready':undefined}/>{own?'Bạn có món này':'Món mẫu'}<span>{extra.color}</span></p>
    <div className="cl-bar">{own?<button type="button" className="cl-button is-sun" onClick={()=>onTry(extra)}>Phối với món này</button>:<button type="button" className="cl-button is-sun" onClick={()=>onState(extra.id,true)}><Check size={20} strokeWidth={2.4}/>Tôi có món này</button>}{own?<button type="button" className="cl-button is-soft" onClick={()=>onState(extra.id,false)}>Bỏ ghi</button>:<button type="button" className="cl-button is-soft" onClick={()=>onTry(extra)}>Phối thử</button>}</div>
    <ul className="cl-tips"><li>{extra.note}</li><li>{extra.tip}</li></ul>

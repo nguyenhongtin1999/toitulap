@@ -14,12 +14,18 @@ What Tôi Tự Lập uses it for:
   to recolour them were cut out, reshaped, recoloured or pieced together on a computer from photos in
   this set and from sample pieces already in the app. Checks, camouflage, prints and fur edges were
   drawn for the app.
+- In January 2027 the pieces that both sides share were given a separate men's or women's version where
+  the cut differs (files ending in -nam or -nu: jeans, pleated and straight trousers, jean shorts, short-sleeve
+  shirt, roll-neck, cardigan, trench coat, blazers, polo, laced boots). They were enlarged, cut out, reshaped
+  and recoloured on a computer from other photos in this set and from sample pieces already in the app, and so
+  were the guide pictures that show them.
 - The small on-device guesser that fills in the garment type (public/cutout/kind-1.bin)
   was trained from scratch on this set.
 Brand labels and logos were removed. The app is not affiliated with any brand.
 
-Accessory pictures (public/clothing-assets/extra), the wooden clogs and the straw bag do not come from
-this set. They are renders of 3D models made for Tôi Tự Lập and are not modelled on any brand's product.
+Accessory pictures (public/clothing-assets/extra), the wooden clogs, the straw bag and the men's canvas
+crossbody bag do not come from this set. They are renders of 3D models made for Tôi Tự Lập and are not
+modelled on any brand's product.
 
 Creative Commons Legal Code
 

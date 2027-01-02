@@ -6,6 +6,7 @@ export type FormulaMark={ring?:ClothingSlot[];link?:boolean;waist?:boolean;colum
 export type ClothingFormula={
  id:string;title:string;/** Dòng nhỏ dưới tên. */short:string;/** Một câu là nhớ. */say:string;why:string;how:[string,string,string];/** Khi nào nên thôi. */stop:string;/** Tủ còn thiếu gì khi chưa ghép được. */need:string;
  /** Màu nền phần trước và phần sau. */tones:[FormulaTone,FormulaTone];mark:FormulaMark;/** Hai bộ trước và sau, riêng cho đồ nam và đồ nữ. */pair:Record<ClothingWearer,[ClothingSelection,ClothingSelection]>;
+ /** Lời riêng cho một bên, khi lời chung nhắc tới món chỉ bên kia mặc. */side?:Partial<Record<ClothingWearer,Partial<Pick<ClothingFormula,'say'|'why'|'how'|'stop'|'need'>>>>;
  /** Bài làm theo hình đi kèm. */guide?:string;words:string;sources:{label:string;url:string}[];
 };
 
@@ -23,10 +24,12 @@ export const CLOTHING_FORMULAS:ClothingFormula[]=[
  {id:'giay-lech-tong',title:'Giày lệch tông',short:'Đồ chỉn chu, giày thoải mái',say:'Bộ chỉn chu đi với sneaker, bộ thoải mái đi với giày da.',why:'Đôi giày hơi khác ý làm bộ đồ bớt đoán trước được, như thể bạn cố tình chọn.',
   how:['Mặc sơ mi với quần tây, hoặc một chiếc váy liền','Đổi giày da sang sneaker trơn một màu','Giữ đôi sneaker thật sạch'],stop:'Phỏng vấn, viếng tang hay nơi có quy định thì cứ đi đúng giày.',need:'Cần một đôi sneaker trơn và một bộ chỉn chu.',
   tones:['pink','lime'],mark:{ring:['shoes']},pair:{nam:[bo('shirt-blue','trouser-charcoal','loafer-black'),bo('shirt-blue','trouser-charcoal','sneaker-white')],nu:[bo('dress-rose','bottom-none','heel-cream'),bo('dress-rose','bottom-none','sneaker-white')]},
+  side:{nam:{how:['Mặc sơ mi với quần tây, hoặc polo với quần kaki','Đổi giày da sang sneaker trơn một màu','Giữ đôi sneaker thật sạch']}},
   words:'wrong shoe sneaker quần tây váy giày sai',sources:[{label:'Who What Wear',url:'https://www.whowhatwear.com/wrong-shoe-theory'},{label:'The Everygirl',url:'https://theeverygirl.com/wrong-shoe-theory/'}]},
  {id:'mot-phan-ba',title:'Áo một phần ba',short:'Áo một phần, quần hai phần',say:'Áo chiếm một phần, quần chiếm hai phần. Sơ vin là cách nhanh nhất.',why:'Chia đôi bằng nhau trông nặng. Chia một với hai thì chân có vẻ dài hơn.',
   how:['Chọn quần hoặc chân váy cạp cao','Sơ vin, hoặc mặc áo ngắn ngang cạp','Kéo vải phồng nhẹ ở eo cho tự nhiên'],stop:'Thích áo phủ qua hông thì làm ngược lại: áo hai phần, quần gọn một phần.',need:'Cần một chiếc áo với quần dài hoặc chân váy khác màu.',
   tones:['sky','peach'],mark:{waist:true},pair:{nam:[bo('tee-white','trouser-navy','loafer-brown'),bo('tee-white','trouser-navy','loafer-brown')],nu:[bo('shirt-pink','skirt-charcoal','loafer-black'),bo('shirt-pink','skirt-charcoal','loafer-black')]},
+  side:{nam:{how:['Chọn quần cạp cao ngang rốn','Sơ vin, hoặc mặc áo dài vừa chạm cạp','Kéo vải phồng nhẹ ở eo cho tự nhiên'],need:'Cần một chiếc áo với quần dài khác màu.'}},
   guide:'so-vin',words:'rule of thirds tỉ lệ hack chân dài sơ vin cạp cao',sources:[{label:'HuffPost',url:'https://ca.style.yahoo.com/7-avoidable-style-mistakes-people-080003522.html'},{label:'Eileen Fisher',url:'https://www.eileenfisher.com/a-sustainable-life/journal/a-simple-wardrobe/three-easy-proportions.html'}]},
  {id:'mot-mau',title:'Một màu, nhiều sắc',short:'Đậm nhạt của cùng một họ',say:'Cả bộ cùng một họ màu, đậm nhạt khác nhau.',why:'Các món nối vào nhau nên nhìn liền mạch, mà vẫn thấy từng món nhờ chỗ đậm chỗ nhạt.',
   how:['Chọn một họ màu: xanh, be nâu hoặc xám đen','Áo và quần lệch nhau ít nhất một nấc','Khác chất vải thì càng rõ, như jean với cotton'],stop:'Hai món gần giống mà không trùng hẳn dễ trông như mặc nhầm. Lệch hẳn một nấc thì ổn.',need:'Cần áo và phần dưới cùng họ màu, một đậm một nhạt.',
@@ -45,6 +48,8 @@ export const CLOTHING_FORMULAS:ClothingFormula[]=[
   tones:['sun','mint'],mark:{column:true},pair:{nam:[bo('tee-black','trouser-khaki','sneaker-black','denim-indigo'),bo('tee-black','jean-black','sneaker-black','denim-indigo')],nu:[bo('tee-white','jean-blue','sneaker-white','overshirt-olive'),bo('tee-white','trouser-cream','sneaker-white','overshirt-olive')]},
   words:'column of color cùng màu trên dưới nhìn cao cây',sources:[{label:'Kettlewell',url:'https://kettlewellcolours.com/blogs/the-colour-blog/what-is-the-column-of-colour'},{label:'The Wardrobe Consultant',url:'https://www.thewardrobeconsultant.com/blog/easy-outfit-formula-the-2-out-of-3-rule'}]}
 ];
+/** Công thức đọc đúng cho bên đang xem. */
+export const formulaWords=(formula:ClothingFormula,who:ClothingWearer):ClothingFormula=>formula.side?.[who]?{...formula,...formula.side[who]}:formula;
 export const clothingFormula=(id:string)=>CLOTHING_FORMULAS.find(item=>item.id===id)||null;
 /** Hai mươi bài chỉ có chữ, đã có công thức, bài làm theo hình hoặc một trang làm thẳng việc đó thay cho: không bày trong Cẩm nang và ô Tìm nữa, nhưng ai đã lưu đường dẫn thì vẫn mở được. */
 export const REPLACED_GUIDES=['color','layer','sporty','personal','one-accent','fit','weather','office','school','event','repeat','capsule','buy','shoes','label','denim','knit','tomorrow','laundry-plan','trip-light'];

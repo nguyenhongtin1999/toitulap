@@ -91,7 +91,7 @@ test('trang chụp: nằm trong app, nói rõ ảnh đi đâu, không gọi dị
  for(const [name,text] of [['trang',page],['bộ cắt',cutter],['luồng riêng',worker]])assert.doesNotMatch(text,/https?:\/\//,name+' không được gọi ra ngoài');
  // Món tự chụp cao hay thấp đều phải lọt trong thanh treo và hàng vuốt, không bị khung cắt ngang.
  const rail=read('components/clothing-rail.tsx'),size=read('app/clothing-now.css');assert.match(rail,/item\.photo\|\|item\.kind==='dress'\?\{'--tall':garmentCut\(item\)\?\.ratio/);assert.match(size,/\.cl \.cl-hang \.cl-hang-rail>button\[data-photo=cut\]>span \{--wide:min\(196px,268px\/var\(--tall,1\)\)/);assert.doesNotMatch(size.match(/\.cl-row\[data-dress\] \.cl-row-scroll>button>:is\(img,\.cl-tint\) \{[^}]*\}/)[0],/max-height:none/);
- for(const file of ['clothing-assets/chup-truoc.webp','clothing-assets/chup-sau.webp','cutout/cutter-1.js'])assert.ok(existsSync(new URL('../public/'+file,import.meta.url)),file);
+ for(const file of ['clothing-assets/chup-truoc.webp','clothing-assets/chup-sau.webp','clothing-assets/chup-truoc-nam.webp','clothing-assets/chup-sau-nam.webp','cutout/cutter-1.js'])assert.ok(existsSync(new URL('../public/'+file,import.meta.url)),file);
  for(const file of ['app/layout.tsx','web-pages/app-styles.ts','mobile/app-styles.ts'])for(const sheet of ['clothing-find.css','clothing-now.css','clothing-snap.css','clothing-howto.css'])assert.ok(read(file).includes(sheet),file+' '+sheet);
  for(const sheet of ['bento.css','bento-dock.css'])assert.ok(read('mobile/app-styles.ts').includes(sheet),'thanh dưới của trang trong bản cài máy cần '+sheet);
  assert.match(read('lib/account-device-cleanup.ts'),/clearGarmentPhotos\(owner\)/);

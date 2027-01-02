@@ -6,7 +6,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {build} from 'esbuild';
 import {CLOTHING_OCCASIONS,CLOTHING_PALETTES,CLOTHING_PIECES} from '../content/clothing-catalog.ts';
-import {CLOTHING_RESCUE,RESCUE_MINUTES,rescuePicture,rescueProblem,rescueWay} from '../content/clothing-rescue.ts';
+import {CLOTHING_RESCUE,RESCUE_MINUTES,RESCUE_NAM,rescuePicture,rescueProblem,rescueWay} from '../content/clothing-rescue.ts';
 import {CLOTHING_EVENTS,CLOTHING_EVENT_IDS,boardWhen,clothingEvent} from '../lib/clothing-events.mjs';
 import {TET_CLIMATE,TET_EVENTS,TET_FEELS,tetClimate,tetDay,tetSeason} from '../lib/clothing-tet.mjs';
 import {tetTasks,tetTrip,tetWhen} from '../lib/clothing-tet-plan.mjs';
@@ -94,6 +94,7 @@ test('cứu nguy: tám sự cố, sự cố nào cũng có cách kịp trong hai
   for(const way of problem.ways){assert.ok(RESCUE_MINUTES.includes(way.minutes));assert.equal(way.steps.length,3,problem.title+' '+way.title);assert.ok(way.need.length>3);for(const step of way.steps){if(!step.picture.includes('/'))used.add(step.picture+'.webp');assert.ok(existsSync(new URL('../public'+rescuePicture(step.picture),import.meta.url)),step.picture);assert.ok(step.alt.length>12);assert.ok(step.title.length<=36,step.title);assert.ok(step.text.length<=125,step.title);assert.doesNotMatch(step.title+step.text+step.alt,/[—·]/);}}
   for(const minutes of RESCUE_MINUTES){const way=rescueWay(problem,minutes);assert.ok(way.minutes<=minutes);assert.equal(way,problem.ways.filter(item=>item.minutes<=minutes).at(-1));}
  }
+ for(const name of RESCUE_NAM)used.add(name+'-nam.webp');
  assert.deepEqual(readdirSync(new URL('../public/clothing-assets/cuu-nguy/',import.meta.url)).filter(file=>!used.has(file)),[],'không để hình thừa');
  const say=id=>JSON.stringify(rescueProblem(id));assert.match(say('ban'),/chỉ dùng nước lạnh/);assert.match(say('ban'),/Đừng sấy nóng khi còn vết/);assert.match(say('mui'),/tránh lụa và da\. Đứng xa bếp và lửa/);assert.match(say('giay'),/Đừng sấy nóng/);assert.equal(rescueProblem('khong-co'),null);
 });

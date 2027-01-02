@@ -7,7 +7,7 @@ import {boardWhen} from '../lib/clothing-events.mjs';
 import {extrasLine} from '../lib/clothing-extras.mjs';
 import {styleWord} from '../lib/clothing-trends.mjs';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
-import {CLOTHING_WEAR,clothingWeek,pinnedClothingStyles} from '../lib/clothing-fit.mjs';
+import {CLOTHING_WEAR,clothingWeek,pinnedClothingStyles,wornSide} from '../lib/clothing-fit.mjs';
 import {dealLooks} from '../lib/clothing-issue.mjs';
 import type {ClothingAlbumSort} from './clothing-discovery';
 import {GarmentPhoto,GarmentTile,OutfitFit,outfitTitle} from './clothing-fit';
@@ -45,7 +45,7 @@ export function ClothingWeek({today,boards,catalog,wardrobe,outlook,choices,plan
  return <section className="cl-week" aria-label="Bảy ngày tới">
   <div className="cl-stage cl-today" data-tone="sun"><h2>Bảy ngày tới mặc gì</h2><div>
    <div className="cl-today-copy"><p>Hôm nay, {first.full}</p>{now?<><h3>{outfitTitle(now.name)}</h3><ul>{parts(now).map(piece=><li key={piece.id}>{piece.name}</li>)}{!!now.extras?.length&&<li key="phu-kien">Kèm {extrasLine(now.extras)}</li>}</ul></>:<><h3>Chưa chọn bộ nào</h3><p>Chọn một bộ có sẵn, hoặc phối từ tủ của bạn.</p></>}</div>
-   {now?<button type="button" className="cl-today-figure" aria-label={'Mở bản phối '+now.name} onClick={()=>onOpen(now)}><OutfitFit selection={now.selection} catalog={catalog} extras={now.extras} eager/></button>:<span className="cl-today-figure is-empty" aria-hidden="true"><OutfitFit selection={{top:'tee-white',bottom:'trouser-cream',layer:'layer-none',shoes:'sneaker-white',bag:'bag-none'}} catalog={catalog} bag={false} label="Chỗ cho bộ hôm nay"/></span>}
+   {now?<button type="button" className="cl-today-figure" aria-label={'Mở bản phối '+now.name} onClick={()=>onOpen(now)}><OutfitFit selection={now.selection} catalog={catalog} extras={now.extras} eager/></button>:<span className="cl-today-figure is-empty" aria-hidden="true"><OutfitFit selection={{top:'tee-white',bottom:wornSide(catalog)==='nu'?'skirt-cream':'trouser-cream',layer:'layer-none',shoes:'sneaker-white',bag:'bag-none'}} catalog={catalog} bag={false} label="Chỗ cho bộ hôm nay"/></span>}
    <div className="cl-today-actions">{now?<><button type="button" className="cl-button is-ink" data-done={worn||undefined} aria-pressed={worn} onClick={()=>onWorn(now)}>{worn&&<Check size={19} strokeWidth={2.6}/>}{worn?'Đã mặc hôm nay':'Đã mặc bộ này'}</button>{!worn&&(now.week&&outlook(today).turns?<button type="button" className="cl-round" aria-label="Đổi bộ khác cho hôm nay" onClick={()=>plan.onTurn(today,1)}><Shuffle size={21} strokeWidth={2.1}/></button>:<button type="button" className="cl-round" aria-label={'Đổi ngày mặc '+now.name} onClick={()=>onPlan(now)}><CalendarDays size={21} strokeWidth={2.1}/></button>)}</>:<button type="button" className="cl-button is-ink" onClick={()=>onChoose(today)}>Chọn bộ hôm nay</button>}</div></div>
    {worn&&wash.length>0&&<div className="cl-wash" role="group" aria-label="Món cần giặt sau khi mặc"><p>Món nào cần giặt?</p>{wash.map(piece=><button type="button" key={piece.id} onClick={()=>onWash(piece)}><WashingMachine size={17} strokeWidth={2.1}/>{piece.name}</button>)}</div>}
   </div>

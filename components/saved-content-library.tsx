@@ -5,6 +5,7 @@ import {MovingBoxCard} from './moving-box-card';
 import {WardrobeGarmentCard,WardrobeLocationCard,WardrobeOrganizeCard,WardrobeGuideCard,WardrobeCareSessionCard} from './wardrobe-cards';
 import {WARDROBE_GUIDES} from '../content/wardrobe-guides';
 import {clothingStorage} from '../lib/clothing-storage.mjs';
+import {clothingWearer,wearerCatalog} from '../lib/clothing-wearer.mjs';
 import {wardrobeCare,wardrobeEntry} from '../lib/wardrobe-domain.mjs';
 import type {WardrobeCareState} from '../lib/wardrobe-types';
 import {useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
@@ -25,7 +26,7 @@ import {GuideCard} from './guide-card';
 import {findExploreContent} from '../lib/explore-content';
 import {CHECKLIST_TEMPLATES} from '../content/checklist-catalog.mjs';
 import {RECIPES} from '../content/meal-catalog';
-import {CLOTHING_LOOKS,CLOTHING_PIECES} from '../content/clothing-catalog';
+import {CLOTHING_LOOKS,type ClothingPiece} from '../content/clothing-catalog';
 import {GUIDES} from '../content/guides';
 import {currentChecklistRuns} from '../lib/checklists.mjs';
 import {groupSavedLibrary,type SavedLibraryItem,type SavedFeed} from '../lib/saved-library';
@@ -55,14 +56,14 @@ export function SavedContentCard({row,data,onOpen}:{row:SavedLibraryItem;data:Ca
  if(source.refId==='wardrobe-guide'){const guide=WARDROBE_GUIDES.find(g=>g.id===source.runId);if(guide)return <WardrobeGuideCard guide={guide} onOpen={onOpen}/>;}
  if(data.values.clothing){const c=data.values.clothing;
   if(source.refId==='laundry-run'){const run=laundryFlow(c).runs.find((r:any)=>r.id===source.runId);if(run)return <LaundryRunCard run={run} onOpen={onOpen}/>;}
-  if(source.refId==='clothing-item'){const piece=[...CLOTHING_PIECES,...(c.personal||[])].find(p=>p.id===source.runId);if(piece&&wardrobeEntry(c,piece.id))return <WardrobeGarmentCard piece={piece} state={c} onOpen={onOpen}/>;}
+  if(source.refId==='clothing-item'){const piece=(wearerCatalog(clothingWearer(c),c.personal||[]) as ClothingPiece[]).find(p=>p.id===source.runId);if(piece&&wardrobeEntry(c,piece.id))return <WardrobeGarmentCard piece={piece} state={c} onOpen={onOpen}/>;}
   if(source.refId==='clothing-location'){const location=clothingStorage(c).locations.find((l:any)=>l.id===source.runId);if(location)return <WardrobeLocationCard location={location} state={c} onOpen={onOpen}/>;}
   if(source.refId==='clothing-organize'){const run=clothingStorage(c).runs.find((r:any)=>r.id===source.runId);if(run)return <WardrobeOrganizeCard run={run} onOpen={onOpen}/>;}
   if(source.refId==='clothing-care'){const session=(wardrobeCare(c) as WardrobeCareState).sessions.find(r=>r.id===source.runId);if(session)return <WardrobeCareSessionCard session={session} state={c} onOpen={onOpen}/>;}
  }
  if(source.refId==='clothing-board'||source.refId==='clothing-look'){
   const look=CLOTHING_LOOKS.find(l=>l.id===source.runId),board=source.refId==='clothing-board'?data.values.clothing?.boards.find(b=>b.id===source.runId):look?{id:look.id,name:look.title,note:look.note,occasion:look.occasions[0],selection:look.selection,day:''}:null;
-  if(board)return <ClothingSavedCard board={board} catalog={[...CLOTHING_PIECES,...(data.values.clothing?.personal||[])]} onOpen={onOpen}/>;
+  if(board)return <ClothingSavedCard board={board} catalog={wearerCatalog(look?.who||clothingWearer(data.values.clothing),data.values.clothing?.personal||[]) as ClothingPiece[]} onOpen={onOpen}/>;
  }
  if(source.refId==='laundry-receipt'){const receipt=data.receipts.find(r=>r.id===source.runId);if(receipt)return <article className="th-record th-record--receipt"><LaundryReceiptCard receipt={receipt} compact onOpen={onOpen}/></article>;}
  if(source.kind==='note'||source.refId==='note'){

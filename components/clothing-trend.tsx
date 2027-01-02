@@ -3,11 +3,10 @@ import {Fragment,type CSSProperties} from 'react';
 import {ArrowUpRight,Bookmark,BookOpen,Check,ChevronRight,Sparkles} from 'lucide-react';
 import type {ClothingBranch,ClothingTrend} from '../content/clothing-trends';
 import {EXTRA_SOURCE,HOT_EXTRAS,KPOP_NOTE} from '../content/clothing-trends';
-import {CLOTHING_EXTRAS} from '../content/clothing-extras';
 import {CLOTHING_HAIR,HOT_HAIR,clothingHair} from '../content/clothing-hair';
 import type {ClothingGuide,ClothingLook,ClothingPiece,ClothingWearer} from '../content/clothing-catalog';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
-import {clothingExtra,placeExtras} from '../lib/clothing-extras.mjs';
+import {clothingExtra,placeExtras,wearerExtras} from '../lib/clothing-extras.mjs';
 import {trendBranches,trendKeys,trendLooks,trendParts,trendSources,trendTone} from '../lib/clothing-trends.mjs';
 import {ClothingBack} from './clothing-detail';
 import {DrawBand} from './clothing-draw';
@@ -43,7 +42,7 @@ export function ClothingTrends({who,looks,catalog,wardrobe,onOpen,onExtra,onHair
   {kpop.length>0&&<><div className="cl-line"><h2>Theo idol K-pop</h2></div>{grid(kpop)}<p className="cl-trend-fine">{KPOP_NOTE}</p></>}
   <HairRail title="Kiểu tóc hợp gu" count={'Cả '+hairs.length+' kiểu'} hairs={HOT_HAIR[who].flatMap(id=>{const hair=clothingHair(id);return hair?[{hair,why:hair.wears}]:[];})} onOpen={id=>onHair(hairs.map(hair=>hair.id),id)} onAll={onHairs}/>
   <div className="cl-line"><h2>Phụ kiện đang hot</h2></div>
-  <div className="cl-shelf is-extras">{HOT_EXTRAS[who].flatMap(id=>clothingExtra(id)||[]).map((extra,index)=><button type="button" key={extra.id} data-tone={TILES[index%5]} aria-label={'Xem '+extra.short} onClick={()=>onExtra(extra.id)}><span><ExtraTile extra={extra} size={1.12}/>{wardrobe[extra.id]&&<em aria-hidden="true"><Check size={15} strokeWidth={3}/></em>}</span><strong>{extra.name}</strong></button>)}</div>
+  <div className="cl-shelf is-extras">{HOT_EXTRAS[who].flatMap(id=>clothingExtra(id,who)||[]).map((extra,index)=><button type="button" key={extra.id} data-tone={TILES[index%5]} aria-label={'Xem '+extra.short} onClick={()=>onExtra(extra.id)}><span><ExtraTile extra={extra} size={1.12}/>{wardrobe[extra.id]&&<em aria-hidden="true"><Check size={15} strokeWidth={3}/></em>}</span><strong>{extra.name}</strong></button>)}</div>
   <div className="cl-trend-say is-note"><p>Quần áo để đơn giản, mỗi ngày đổi một món nhỏ là thành bộ khác.</p><a href={EXTRA_SOURCE.url} target="_blank" rel="noopener noreferrer">{EXTRA_SOURCE.label}<ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true"/></a></div>
   <div className="cl-line"><h2>Gu khác đang được mặc</h2></div>{grid(other)}
  </section>;
@@ -51,7 +50,7 @@ export function ClothingTrends({who,looks,catalog,wardrobe,onOpen,onExtra,onHair
 
 /** Trang của một gu: trông thế nào, vì sao, bắt đầu từ đâu, hay sai ở đâu, rồi tới những bộ xem được ngay. */
 export function ClothingTrendPage({trend,who,looks,catalog,wardrobe,personal,pins,onPin,onLook,onPiece,onExtra,onStyle,guide=null,onGuide,onNext,onBack}:{trend:ClothingTrend;who:ClothingWearer;looks:ClothingLook[];catalog:ClothingPiece[];wardrobe:ClothingWardrobe;personal:ClothingPiece[];pins:string[];onPin:(id:string)=>void;onLook:(look:ClothingLook)=>void;onPiece:(piece:ClothingPiece)=>void;onExtra:(id:string)=>void;/** Xem trang chính ghép theo gu này từ tủ của mình. */onStyle:()=>void;/** Bài cẩm nang đọc kèm gu này. */guide?:ClothingGuide|null;onGuide?:(guide:ClothingGuide)=>void;onNext:(id:string)=>void;onBack:()=>void}){
- const set=trendLooks(trend,looks) as ClothingLook[],keys=trendKeys(trend,who,{pieces:catalog,extras:CLOTHING_EXTRAS,wardrobe,personal}) as {id:string;piece:ClothingPiece|null;extra:NonNullable<ReturnType<typeof clothingExtra>>|null;owned:boolean}[],have=keys.filter(item=>item.owned).length,parts=trendParts(who) as {douyin:ClothingTrend|null;kpop:ClothingTrend[];other:ClothingTrend[]},all=[...(parts.douyin?[parts.douyin]:[]),...parts.kpop,...parts.other],next=all[(all.findIndex(item=>item.id===trend.id)+1)%all.length],sources=trendSources(trend,who) as ClothingTrend['sources'],branches=(trendBranches(trend,looks,who) as Branch[]).filter(branch=>branch.looks.length);
+ const set=trendLooks(trend,looks) as ClothingLook[],keys=trendKeys(trend,who,{pieces:catalog,extras:wearerExtras(who),wardrobe,personal}) as {id:string;piece:ClothingPiece|null;extra:NonNullable<ReturnType<typeof clothingExtra>>|null;owned:boolean}[],have=keys.filter(item=>item.owned).length,parts=trendParts(who) as {douyin:ClothingTrend|null;kpop:ClothingTrend[];other:ClothingTrend[]},all=[...(parts.douyin?[parts.douyin]:[]),...parts.kpop,...parts.other],next=all[(all.findIndex(item=>item.id===trend.id)+1)%all.length],sources=trendSources(trend,who) as ClothingTrend['sources'],branches=(trendBranches(trend,looks,who) as Branch[]).filter(branch=>branch.looks.length);
  const card=(look:ClothingLook,index:number)=><article key={look.id} data-tone={CARDS[index%6]}><button type="button" className="cl-card-open" aria-label={'Xem outfit '+look.title} onClick={()=>onLook(look)}><OutfitFit selection={look.selection} catalog={catalog} label={look.alt} extras={look.extras}/></button><button type="button" className="cl-card-pin" aria-label={(pins.includes(look.id)?'Bỏ ghim ':'Ghim ')+look.title} aria-pressed={pins.includes(look.id)} onClick={()=>onPin(look.id)}><Bookmark size={19} strokeWidth={2.1} fill={pins.includes(look.id)?'currentColor':'none'}/></button><h3>{outfitTitle(look.title)}</h3></article>;
  return <section className="cl-trend">
   <div className="cl-stage cl-trend-stage" data-tone={trendTone(trend,who)} data-wide={trend.part==='kpop'&&trend.title.length>7||undefined}><div className="cl-look-top"><ClothingBack onBack={onBack}/></div><div className="cl-trend-copy"><h2 tabIndex={-1} data-page-title data-long={trend.title.length>18?'2':trend.title.length>12?'1':undefined}>{trend.title}</h2><p>{trend.say}</p></div>{set[0]&&<TrendFigure look={set[0]} catalog={catalog} eager/>}</div>

@@ -26,7 +26,7 @@ export const NEW_PIECES:ClothingPiece[]=[
  {id:'guoc-moc',slot:'shoes',name:'Guốc mộc',color:'Gỗ sáng',hex:'#c79a68',note:'Hợp áo dài. Sân ướt thì đổi giày vì gỗ dễ trơn.'},
  {id:'bag-straw',slot:'bag',who:'nu',name:'Túi cói nhỏ',color:'Cói',hex:'#cfa86c',note:'Lau khô, treo chỗ thoáng để cói không mốc.'},
  // Đợt Douyin và idol K-pop. Phần lớn cắt từ ảnh chụp thật của bộ ảnh CC0, đã gỡ mác và đổi màu (nguồn: public/licenses/clothing-photos.txt).
- {id:'shirt-long-white',slot:'top',name:'Sơ mi trắng tay dài',color:'Trắng',hex:'#f3f4f6',note:'Cài hết cúc thì thắt được cà vạt, mở cúc thì thành áo khoác mỏng.'},
+ {id:'shirt-long-white',slot:'top',name:'Sơ mi trắng tay dài',color:'Trắng',hex:'#f3f4f6',note:'Cài hết cúc thì chỉn chu, mở cúc thì thành áo khoác mỏng.'},
  {id:'tee-print-white',print:true,slot:'top',name:'Áo thun trắng in hình',color:'Trắng',hex:'#f4f4f3',note:'Hình ở ngực đã nổi nên quần để trơn.'},
  {id:'polo-brown',slot:'top',who:'nam',name:'Áo polo nâu',color:'Nâu',hex:'#584335',note:'Nâu đi với be, xám và trắng đều ấm.'},
  {id:'tank-white',slot:'top',who:'nam',name:'Áo sát nách trắng',color:'Trắng',hex:'#f3f3f1',note:'Mặc một mình ngày nóng, hoặc nằm dưới sơ mi mở cúc.'},
@@ -67,7 +67,7 @@ export const NEW_PIECES:ClothingPiece[]=[
  {id:'bomber-black',slot:'layer',name:'Áo bomber đen',color:'Đen',hex:'#2b2b30',note:'Bo gấu ngang hông nên chân nhìn dài hơn.'},
  {id:'bomber-olive',slot:'layer',name:'Áo bomber rêu',color:'Rêu',hex:'#474233',note:'Vải bóng nhẹ, chắn gió tốt khi đi xe.'},
  {id:'vest-puffer-black',slot:'layer',name:'Gile phao đen',color:'Đen',hex:'#1f2024',note:'Ấm phần thân mà tay vẫn thoáng.'},
- {id:'vest-black',slot:'layer',name:'Gile len đen',color:'Đen',hex:'#26272c',note:'Cổ chữ V, để thấy cổ sơ mi và nút cà vạt.'},
+ {id:'vest-black',slot:'layer',name:'Gile len đen',color:'Đen',hex:'#26272c',note:'Cổ chữ V nên thấy trọn cổ sơ mi bên trong.'},
  {id:'blazer-check',print:true,slot:'layer',name:'Blazer kẻ ghi',color:'Ghi kẻ',hex:'#6f727a',note:'Vai rộng, hai hàng cúc, mặc mở vạt cho bớt nghiêm.'},
  {id:'blazer-black',slot:'layer',name:'Blazer đen',color:'Đen',hex:'#26272c',note:'Một chiếc dùng được cả đi làm lẫn đi tiệc.'},
  {id:'boot-black',slot:'shoes',name:'Bốt cổ ngắn đen',color:'Đen',hex:'#252627',note:'Có chun hai bên nên xỏ vào là đi.'},

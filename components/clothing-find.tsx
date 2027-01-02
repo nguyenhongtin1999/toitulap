@@ -5,7 +5,7 @@ import {CLOTHING_EVENTS} from '../lib/clothing-events.mjs';
 import {foldClothing,searchClothing} from '../lib/clothing-os.mjs';
 import {CLOTHING_TRENDS} from '../content/clothing-trends';
 import {clothingExtra,wearerExtras} from '../lib/clothing-extras.mjs';
-import {styleWord,wearerTrends} from '../lib/clothing-trends.mjs';
+import {clothingTrend,styleWord,wearerTrends} from '../lib/clothing-trends.mjs';
 import {CLOTHING_FORMULAS,clothingFormula} from '../content/clothing-formulas';
 import {CLOTHING_ISSUES} from '../content/clothing-issues';
 import {CLOTHING_HAIR,clothingHair} from '../content/clothing-hair';
@@ -55,7 +55,7 @@ export function ClothingFind({tet=false,who='nu',query,onQuery,pieces,wardrobe,l
  const careWord=useCareWord(),state=(piece:ClothingPiece)=>wardrobe[piece.id]==='ready'?'Trong tủ, sẵn sàng':wardrobe[piece.id]==='laundry'?'Trong tủ, '+careWord(piece.id).toLowerCase():piece.id.startsWith('own-')?'Trong tủ, chưa ghi tình trạng':'Món mẫu';
  const line=(r:Row,index:number):{open:()=>void;art:ReactNode;note:string;doll?:boolean}|null=>{
   if(r.kind==='piece'){const piece=pieces.find(x=>x.id===r.id);return piece?{open:()=>onPiece(piece),art:<GarmentTile piece={piece}/>,note:state(piece)}:null;}
-  if(r.kind==='extra'){const extra=clothingExtra(r.id);return extra?{open:()=>onExtra?.(extra.id),art:<ExtraTile extra={extra} size={1.06}/>,note:wardrobe[extra.id]?'Phụ kiện, bạn có':'Phụ kiện'}:null;}
+  if(r.kind==='extra'){const extra=clothingExtra(r.id,who);return extra?{open:()=>onExtra?.(extra.id),art:<ExtraTile extra={extra} size={1.06}/>,note:wardrobe[extra.id]?'Phụ kiện, bạn có':'Phụ kiện'}:null;}
   // eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh có sẵn trong app
   if(r.kind==='pose'){const pose=clothingPose(r.id),figure=pose&&poseFigure(pose);return pose&&figure?{open:()=>onPose?.(pose.id),art:<img className="cl-seek-pose" src={figure.src[0]} alt="" width={figure.width} height={figure.height} loading="lazy" decoding="async" draggable={false}/>,note:'Dáng chụp, '+(pose.shot?'kèm thẻ cầm máy':'tự chụp một mình'),doll:true}:null;}
   if(r.kind==='hair'){const hair=clothingHair(r.id);return hair?{open:()=>onHair?.(hair.id),art:<HairFace hair={hair}/>,note:'Kiểu tóc, '+(hair.cut?'kèm thẻ đưa thợ':'tự làm ở nhà'),doll:true}:null;}
@@ -63,7 +63,7 @@ export function ClothingFind({tet=false,who='nu',query,onQuery,pieces,wardrobe,l
   if(r.kind==='guide'){const guide=guides.find(x=>x.id===r.id);return guide?{open:()=>onGuide(guide),art:<BookOpen size={22} strokeWidth={1.9}/>,note:guide.note}:null;}
   const place=PLACES.find(x=>x.id===r.id);
   // eslint-disable-next-line @next/next/no-img-element -- hình cắt nền nằm ngay trong app
-  if(place)return {open:()=>onApp(place.id),art:place.id.length>4&&place.id.startsWith('cuu-')?<img className="cl-seek-pic" src={rescuePicture(place.id.slice(4))} alt="" width={160} height={150} loading="lazy" decoding="async" draggable={false}/>:place.id.startsWith('ct-')?<OutfitFit selection={clothingFormula(place.id.slice(3))!.pair[who][1]} catalog={catalog} bag={false}/>:<place.Icon size={22} strokeWidth={2}/>,note:place.note,doll:place.id.startsWith('ct-')};
+  if(place)return {open:()=>onApp(place.id),art:place.id.length>4&&place.id.startsWith('cuu-')?<img className="cl-seek-pic" src={rescuePicture(place.id.slice(4),who)} alt="" width={160} height={150} loading="lazy" decoding="async" draggable={false}/>:place.id.startsWith('ct-')?<OutfitFit selection={clothingFormula(place.id.slice(3))!.pair[who][1]} catalog={catalog} bag={false}/>:<place.Icon size={22} strokeWidth={2}/>,note:place.id.startsWith('gu-')?clothingTrend(place.id.slice(3),who)?.say||place.note:place.note,doll:place.id.startsWith('ct-')};
   const page=CLOTHING_PAGES[r.id as App['id']],app=apps.find(x=>x.id===r.id);return app?{open:()=>onApp(app.id),art:<page.Icon size={22} strokeWidth={2}/>,note:app.note}:null;};
  const chips=(list:typeof CLOTHING_FIND_SUGGEST)=><div className="cl-chips is-wrap" role="group" aria-label="Gợi ý tìm nhanh">{list.map(({label,q:word,Icon})=><button type="button" key={label} onClick={()=>onQuery(word)}><Icon size={17} strokeWidth={2.1} aria-hidden="true"/>{label}</button>)}</div>;
  return <div className="cl-seek">

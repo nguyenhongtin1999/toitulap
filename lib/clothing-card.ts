@@ -5,7 +5,7 @@ import {HAIR_ANGLES,hairFigure,type HairStyle} from '../content/clothing-hair';
 import {LEVEL_WORDS,poseFigure,STEP_WORDS,type ClothingPose,type PoseLevel,type PoseLook,type PoseShot} from '../content/clothing-poses';
 import type {WornFigure} from '../content/clothing-worn';
 import {clothingExtra,extraSrc,readExtras} from './clothing-extras.mjs';
-import {fitLayout,garmentCut} from './clothing-fit.mjs';
+import {fitLayout,garmentCut,wornCatalog,wornSide} from './clothing-fit.mjs';
 import {opensUp} from './clothing-kinds.mjs';
 import {garmentShort} from './clothing-match.mjs';
 import {effectiveClothing} from './clothing-os.mjs';
@@ -47,8 +47,8 @@ async function drawOutfit(ctx:Ctx,selection:ClothingSelection,catalog:ClothingPi
   ctx.save();if(item.clip){ctx.beginPath();ctx.rect(x+w*.27,y,w*.46,h);ctx.clip();}else{ctx.shadowColor='#1b181238';ctx.shadowBlur=16;ctx.shadowOffsetY=9;}const pad=(image.pad||0)*w;ctx.drawImage(image,x-pad,y-pad,w+2*pad,h+2*pad);ctx.restore();}
 }
 /** Hàng phụ kiện: mỗi món trong một ô tròn trắng để rõ hình trên nền màu nào cũng được. */
-async function drawExtras(ctx:Ctx,ids:string[],x:number,y:number){
- const items=await Promise.all(ids.flatMap(id=>clothingExtra(id)||[]).map(extra=>load(extraSrc(extra))));
+async function drawExtras(ctx:Ctx,ids:string[],who:'nam'|'nu'|null,x:number,y:number){
+ const items=await Promise.all(ids.flatMap(id=>clothingExtra(id,who)||[]).map(extra=>load(extraSrc(extra))));
  for(const [index,image] of items.entries()){const at=x+(index-(items.length-1)/2)*106;ctx.beginPath();ctx.arc(at,y,48,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();if(!image)continue;const scale=Math.min(72/image.width,66/image.height);ctx.drawImage(image,at-image.width*scale/2,y-image.height*scale/2,image.width*scale,image.height*scale);}
 }
 function panel(ctx:Ctx,{x,y,w,h}:Box,radius:number,colour:string){ctx.beginPath();ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();ctx.fillStyle=colour;ctx.fill();}
@@ -66,7 +66,7 @@ export async function drawFriendCard(ctx:Ctx,{outfits,when,site}:FriendCard,cata
  // Một bên có phụ kiện thì cả hai bên cùng chừa hàng đó, để hai bộ vẫn cao ngang nhau.
  const row=outfits.some(outfit=>readExtras(outfit.extras).length)?118:0;
  for(const [index,[box,colour]] of panels.entries()){
-  const outfit=outfits[index],tall=box.h-240-row;panel(ctx,box,58,colour);await drawOutfit(ctx,outfit.selection,catalog,{x:box.x+30,y:box.y+58,w:box.w-60,h:tall},photoOf);if(row)await drawExtras(ctx,readExtras(outfit.extras),box.x+box.w/2,box.y+58+tall+66);
+  const outfit=outfits[index],tall=box.h-240-row;panel(ctx,box,58,colour);await drawOutfit(ctx,outfit.selection,catalog,{x:box.x+30,y:box.y+58,w:box.w-60,h:tall},photoOf);if(row)await drawExtras(ctx,readExtras(outfit.extras),wornSide(catalog),box.x+box.w/2,box.y+58+tall+66);
   ctx.beginPath();ctx.arc(box.x+64,box.y+64,42,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.fillStyle=INK;ctx.textAlign='center';ctx.font='800 52px '+DISPLAY;spaced(ctx,0);ctx.fillText(String(index+1),box.x+64,box.y+82);
   ctx.font='700 38px '+TEXT;spaced(ctx,-1.2);const rows=lines(ctx,outfit.title,box.w-56);rows.forEach((row,at)=>ctx.fillText(row,box.x+box.w/2,box.y+box.h-38-(rows.length-1-at)*46));ctx.textAlign='left';
  }
@@ -82,7 +82,7 @@ export async function friendCardFile(card:FriendCard,catalog:ClothingPiece[],pho
 // Ảnh “Hẹn màu”: mỗi người một ô với đúng bộ gợi ý, chấm màu và tên gọi, để cả nhóm nhìn một tấm là hiểu.
 export const GROUP_CARD=[1080,1350] as const;
 const HEAD=222,FOOT=66;
-export type GroupCard={title:string;note:string;people:{name:string;shade:{name:string;hex:string};panel:string;selection:ClothingSelection}[];/** Số ô mỗi hàng. */rows:number[];site:string};
+export type GroupCard={title:string;note:string;people:{name:string;/** Mỗi người một bên, nên hình đồ theo đúng dáng của người đó. */who:'nam'|'nu';shade:{name:string;hex:string};panel:string;selection:ClothingSelection}[];/** Số ô mỗi hàng. */rows:number[];site:string};
 /** Chỗ của từng ô trên ảnh, tính theo phần trăm, để đặt vùng chạm đúng lên từng người. */
 export function groupBoxes(rows:number[]){
  const [width,height]=GROUP_CARD,each=(height-HEAD-FOOT)/rows.length;return rows.flatMap((size,row)=>Array.from({length:size},(_,at)=>({x:width*at/size,y:HEAD+each*row,w:width/size,h:each})));
@@ -93,7 +93,7 @@ export async function drawGroupCard(ctx:Ctx,{title,note,people,rows,site}:GroupC
  spaced(ctx,-2.2);fitText(ctx,title,width-108,800,92,48,DISPLAY);ctx.fillText(title,52,116);spaced(ctx,-1.1);fitText(ctx,note,width-108,520,45,28,TEXT);ctx.fillText(note,56,182);
  for(const [index,person] of people.entries()){
   const {x,y,w,h}=boxes[index],tight=w<400,label=tight?122:92;ctx.fillStyle=person.panel;ctx.fillRect(x,y,Math.ceil(w),Math.ceil(h));
-  await drawOutfit(ctx,person.selection,catalog,{x:x+20,y:y+26,w:w-40,h:h-label-34},photoOf);
+  await drawOutfit(ctx,person.selection,wornCatalog(catalog,person.who),{x:x+20,y:y+26,w:w-40,h:h-label-34},photoOf);
   const line=y+h-(tight?74:40),dot=tight?18:23,left=x+(tight?20:34);ctx.beginPath();ctx.arc(left+dot,line-dot*.62,dot+4,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.beginPath();ctx.arc(left+dot,line-dot*.62,dot-1,0,Math.PI*2);ctx.fillStyle=person.shade.hex;ctx.fill();
   ctx.fillStyle=INK;const at=left+dot*2+18,shade=person.shade.name.toLowerCase();
   if(tight){spaced(ctx,-1);fitText(ctx,person.name,x+w-at-12,740,44,24,TEXT);ctx.fillText(person.name,at,line);spaced(ctx,-.8);fitText(ctx,shade,w-34,540,38,22,TEXT);ctx.fillText(shade,left,line+48);}
@@ -233,7 +233,7 @@ function titleRows(ctx:Ctx,title:string,wide:number){
  rows.push(row);return rows;
 }
 export async function drawLookCard(ctx:Ctx,{title,who,panel:ground,figure,selection,extras}:LookCard,catalog:ClothingPiece[],photoOf:PhotoOf){
- const [width,height]=LOOK_CARD,left=52,wide=width-104,pieces=cardPieces(selection,catalog),worn=readExtras(extras).flatMap(id=>clothingExtra(id)||[]);
+ const [width,height]=LOOK_CARD,left=52,wide=width-104,pieces=cardPieces(selection,catalog),worn=readExtras(extras).flatMap(id=>clothingExtra(id,who)||[]);
  ctx.fillStyle=ground;ctx.fillRect(0,0,width,height);ctx.fillStyle=INK;ctx.textBaseline='alphabetic';ctx.textAlign='left';
  let size=84,rows:string[]=[];for(;;size-=2){ctx.font='800 '+size+'px '+DISPLAY;spaced(ctx,-size*.025);rows=titleRows(ctx,title,wide);if(size<=58||rows.length<3&&rows.every(row=>ctx.measureText(row).width<=wide))break;}
  if(rows.length>2){let rest=rows.slice(1).join(' ');while(rest.includes(' ')&&ctx.measureText(rest+'…').width>wide)rest=rest.slice(0,rest.lastIndexOf(' '));rows=[rows[0],rest.replace(/,$/,'')+'…'];}

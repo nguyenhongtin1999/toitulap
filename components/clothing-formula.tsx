@@ -1,10 +1,11 @@
 'use client';
 import {useEffect,useMemo,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent as ReactPointerEvent} from 'react';
 import {ArrowUpRight,BookOpen,ChevronRight,ChevronsLeftRight} from 'lucide-react';
-import {CLOTHING_PIECES,type ClothingGuide,type ClothingPiece,type ClothingSelection,type ClothingWearer} from '../content/clothing-catalog';
-import {CLOTHING_FORMULAS,type ClothingFormula} from '../content/clothing-formulas';
+import {type ClothingGuide,type ClothingPiece,type ClothingSelection,type ClothingWearer} from '../content/clothing-catalog';
+import {CLOTHING_FORMULAS,formulaWords,type ClothingFormula} from '../content/clothing-formulas';
 import {countColours,formulaLayout} from '../lib/clothing-formulas.mjs';
 import {effectiveClothing} from '../lib/clothing-os.mjs';
+import {wearerCatalog} from '../lib/clothing-wearer.mjs';
 import {ClothingBack} from './clothing-detail';
 import {GarmentPhoto,outfitTitle} from './clothing-fit';
 
@@ -19,7 +20,7 @@ function Doll({layout,height=layout.height,eager=false,label}:{layout:Layout;hei
 }
 const layoutsOf=(formula:ClothingFormula,who:ClothingWearer)=>{
  const pair=formula.pair[who],bag=pair.some(selection=>selection.bag!=='bag-none'),waist=!!formula.mark.waist;
- return [formulaLayout(pair[0],CLOTHING_PIECES,{bag,loose:waist}),formulaLayout(pair[1],CLOTHING_PIECES,{bag,tuck:waist})] as const;
+ const catalog=wearerCatalog(who) as ClothingPiece[];return [formulaLayout(pair[0],catalog,{bag,loose:waist}),formulaLayout(pair[1],catalog,{bag,tuck:waist})] as const;
 };
 const WAIST=53;
 /** Nét vẽ chỉ chỗ đáng nhìn trên bộ sau, cùng đơn vị cm với vị trí món đồ. */
@@ -37,7 +38,7 @@ const step=(value:number)=>Math.max(4,Math.min(96,value));
 /** Trước và sau chồng lên nhau: kéo vạch giữa để thấy đúng món nào vừa đổi. */
 export function FormulaWipe({formula,who,still}:{formula:ClothingFormula;who:ClothingWearer;still:boolean}){
  const [before,after]=useMemo(()=>layoutsOf(formula,who),[formula,who]),height=Math.max(before.height,after.height),[at,setAt]=useState(50),[live,setLive]=useState(false),from=useRef<{x:number;y:number;at:number;id:number;on:boolean}|null>(null),stage=useRef<HTMLDivElement>(null);
- const pieces=formula.pair[who].map(selection=>effectiveClothing(selection,CLOTHING_PIECES) as ClothingPiece[]),colours=formula.mark.count||formula.mark.shades?pieces.map(items=>countColours(items.filter(piece=>formula.mark.count||piece.slot!=='shoes').map(piece=>piece.hex)) as string[]):null,names=pieces.map(items=>items.map(piece=>piece.name.toLowerCase()).join(', '));
+ const pieces=formula.pair[who].map(selection=>effectiveClothing(selection,wearerCatalog(who)) as ClothingPiece[]),colours=formula.mark.count||formula.mark.shades?pieces.map(items=>countColours(items.filter(piece=>formula.mark.count||piece.slot!=='shoes').map(piece=>piece.hex)) as string[]):null,names=pieces.map(items=>items.map(piece=>piece.name.toLowerCase()).join(', '));
  const move=(event:ReactPointerEvent)=>{const start=from.current;if(!start||start.id!==event.pointerId)return;const x=event.clientX-start.x;if(!start.on){if(Math.abs(x)<6||Math.abs(event.clientY-start.y)>Math.abs(x))return;start.on=true;setLive(true);stage.current?.setPointerCapture?.(event.pointerId);}const wide=stage.current?.clientWidth||1;setAt(step(start.at+x/wide*100));};
  const end=()=>{from.current=null;setLive(false);};
  const keys=(event:KeyboardEvent)=>{const by:Record<string,number>={ArrowLeft:-10,ArrowDown:-10,ArrowRight:10,ArrowUp:10};if(event.key==='Home'||event.key==='End'||by[event.key]){event.preventDefault();setAt(event.key==='Home'?4:event.key==='End'?96:step(at+by[event.key]));}};
@@ -51,7 +52,7 @@ export function FormulaWipe({formula,who,still}:{formula:ClothingFormula;who:Clo
 
 /** Trước và sau đứng cạnh nhau, dùng ở chỗ không kéo được như trang tạp chí vuốt ngang. */
 export function FormulaPair({formula,who}:{formula:ClothingFormula;who:ClothingWearer}){
- const [before,after]=layoutsOf(formula,who),height=Math.max(before.height,after.height),colours=formula.mark.count?formula.pair[who].map(selection=>(countColours((effectiveClothing(selection,CLOTHING_PIECES) as ClothingPiece[]).map(piece=>piece.hex)) as string[]).length):null,shape=(layout:Layout)=>({aspectRatio:layout.width+' / '+height.toFixed(1),'--fit-ratio':(layout.width/height).toFixed(4)} as CSSProperties);
+ const [before,after]=layoutsOf(formula,who),height=Math.max(before.height,after.height),colours=formula.mark.count?formula.pair[who].map(selection=>(countColours((effectiveClothing(selection,wearerCatalog(who)) as ClothingPiece[]).map(piece=>piece.hex)) as string[]).length):null,shape=(layout:Layout)=>({aspectRatio:layout.width+' / '+height.toFixed(1),'--fit-ratio':(layout.width/height).toFixed(4)} as CSSProperties);
  return <div className="cl-formula-pair"><div data-tone={formula.tones[0]}><span className="cl-formula-stack" style={shape(before)}><Doll layout={before} height={height}/></span><em>Trước{colours&&', '+colours[0]+' màu'}</em></div><div data-tone={formula.tones[1]}><span className="cl-formula-stack" style={shape(after)}><Doll layout={after} height={height}/><Marks formula={formula} layout={after} height={height}/></span><em>Sau{colours&&', '+colours[1]+' màu'}</em></div></div>;
 }
 
@@ -65,17 +66,17 @@ type Props={formula:ClothingFormula;who:ClothingWearer;catalog:ClothingPiece[];/
 const COUNT=['','Một','Hai','Ba'],TRIO=['sky','pink','lime'] as const;
 /** Một công thức: một hình kéo được, một câu, rồi thử ngay bằng đồ của mình. */
 export function ClothingFormulaPage({formula,who,catalog,outfits,sample,empty,still,guide,onGuide,onLook,onNext,onBack}:Props){
- const at=CLOTHING_FORMULAS.indexOf(formula),next=CLOTHING_FORMULAS[(at+1)%CLOTHING_FORMULAS.length],title=useRef<HTMLHeadingElement>(null),first=useRef(true),nextLayout=useMemo(()=>layoutsOf(next,who)[1],[next,who]),tuck=!!formula.mark.waist;
+ const at=CLOTHING_FORMULAS.indexOf(formula),next=CLOTHING_FORMULAS[(at+1)%CLOTHING_FORMULAS.length],title=useRef<HTMLHeadingElement>(null),first=useRef(true),nextLayout=useMemo(()=>layoutsOf(next,who)[1],[next,who]),tuck=!!formula.mark.waist,words=formulaWords(formula,who);
  useEffect(()=>{if(first.current){first.current=false;return;}title.current?.focus({preventScroll:true});title.current?.closest('.mini-app-scroll')?.scrollTo({top:0});},[formula.id]);
  return <section className="cl-formula">
   <section className="cl-stage cl-formula-stage"><header><ClothingBack onBack={onBack}/><span>{at+1} trên {CLOTHING_FORMULAS.length}</span></header><FormulaWipe key={formula.id+who} {...{formula,who,still}}/></section>
-  <div className="cl-formula-say"><h2 ref={title} tabIndex={-1} data-page-title>{formula.title}</h2><p>{formula.say}</p></div>
+  <div className="cl-formula-say"><h2 ref={title} tabIndex={-1} data-page-title>{formula.title}</h2><p>{words.say}</p></div>
   <div className="cl-line"><h2>{sample?'Bộ mẫu để xem cách ghép':'Thử với tủ của bạn'}</h2></div>
-  <p className="cl-formula-found">{!sample?COUNT[outfits.length]+' bộ trong tủ bạn đang đúng công thức này.':empty?'Ghi vài món đang có, trang sẽ tìm bộ đúng công thức trong tủ của bạn.':'Tủ bạn chưa ghép được công thức này. '+formula.need}</p>
+  <p className="cl-formula-found">{!sample?COUNT[outfits.length]+' bộ trong tủ bạn đang đúng công thức này.':empty?'Ghi vài món đang có, trang sẽ tìm bộ đúng công thức trong tủ của bạn.':'Tủ bạn chưa ghép được công thức này. '+words.need}</p>
   <div className="cl-trio cl-formula-trio" data-count={outfits.length}>{outfits.map((outfit,index)=><button type="button" key={Object.values(outfit.selection).join('.')} data-tone={TRIO[index]} aria-label={outfit.occasion+', xem bộ '+outfit.title} onClick={()=>onLook(outfit)}><Doll layout={formulaLayout(outfit.selection,catalog,{tuck,bag:formula.mark.count||formula.id==='mot-mon-noi'})}/><strong>{outfit.occasion}</strong><small>{outfitTitle(outfit.title)}</small></button>)}</div>
   <div className="cl-line"><h2>Làm thế nào</h2></div>
-  <ol className="cl-formula-how">{formula.how.map((line,index)=><li key={line}><b aria-hidden="true">{index+1}</b><span>{line}</span></li>)}</ol>
-  <p className="cl-note">{formula.why} {formula.stop} Nguồn: {formula.sources.map((source,index)=><span key={source.url}>{index>0&&', '}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={13} strokeWidth={2.3} aria-hidden="true"/></a></span>)}</p>
+  <ol className="cl-formula-how">{words.how.map((line,index)=><li key={line}><b aria-hidden="true">{index+1}</b><span>{line}</span></li>)}</ol>
+  <p className="cl-note">{words.why} {words.stop} Nguồn: {formula.sources.map((source,index)=><span key={source.url}>{index>0&&', '}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}<ArrowUpRight size={13} strokeWidth={2.3} aria-hidden="true"/></a></span>)}</p>
   {guide&&<button type="button" className="cl-go" onClick={()=>onGuide(guide)}><BookOpen size={20} strokeWidth={2.1}/><span>{guide.title}<small>Làm theo hình</small></span><ChevronRight size={19} strokeWidth={2.1}/></button>}
   <button type="button" className="cl-go cl-formula-next" onClick={()=>onNext(next.id)}><span className="cl-tile" data-tone={next.tones[1]}><Doll layout={nextLayout}/></span><span>{next.title}<small>Công thức kế tiếp</small></span><ChevronRight size={19} strokeWidth={2.1}/></button>
  </section>;
