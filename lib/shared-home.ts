@@ -134,6 +134,27 @@ export function saveTurn(view: TurnView | null, house: House, input: Pick<HouseT
 }
 /** Số lượt mỗi người đã làm trong 30 ngày qua. */
 export const turnsDone = (home: readonly LifeItem[], name: string, today: string) => rowsOf<HouseDone>(home, 'hdone').filter(row => sameName(row.data.who, name) && row.day! > shiftDay(today, -30) && row.day! <= today).length;
+/** Một lượt trên lịch: đã làm thì lấy từ sổ lượt, sắp tới thì tính theo vòng xoay. Lượt trễ đứng chờ ở hôm nay. */
+export type TurnSlot = { day: string; turnId: string; title: string; who: string; done: boolean; late: boolean };
+const startOf = (view: TurnView, today: string) => view.turn.due < today ? today : view.turn.due;
+const slotAt = (view: TurnView, step: number, day: string): TurnSlot => ({ day, turnId: view.id, title: view.turn.title, who: place(view.people, view.at + step), done: false, late: step === 0 && view.daysLeft < 0 });
+function slotsUntil(view: TurnView, until: string, today: string) {
+  const slots: TurnSlot[] = [];
+  for (let step = 0, day = startOf(view, today); day <= until; step++, day = nextDue(view.turn.repeat, day)) slots.push(slotAt(view, step, day));
+  return slots;
+}
+/** Lượt đầu tiên của một việc sau ngày `after`. */
+export function slotAfter(view: TurnView, after: string, today: string): TurnSlot {
+  let step = 0, day = startOf(view, today);
+  while (day <= after) { day = nextDue(view.turn.repeat, day); step++; }
+  return slotAt(view, step, day);
+}
+/** Mọi lượt từ ngày `from` tới hết ngày `until`, xếp theo ngày; cùng ngày thì lượt đã làm đứng trước. */
+export const turnSlots = (home: readonly LifeItem[], turns: readonly TurnView[], from: string, until: string, today: string): TurnSlot[] => [
+  ...rowsOf<HouseDone>(home, 'hdone').map(({ day, data }): TurnSlot => ({ day: day!, turnId: data.turnId, title: data.title, who: data.who, done: true, late: false })), ...turns.flatMap(view => slotsUntil(view, until, today)),
+].filter(slot => slot.day >= from && slot.day <= until).sort((a, b) => a.day.localeCompare(b.day) || Number(b.done) - Number(a.done));
+/** Ngày đầu tiên có ghi một lượt đã làm; chưa ghi lượt nào thì null. */
+export const firstTurnDay = (home: readonly LifeItem[]) => rowsOf<HouseDone>(home, 'hdone').reduce<string | null>((first, { day }) => first === null || day! < first ? day! : first, null);
 
 // ---------------------------------------------------------------- Khoản góp hằng tháng
 export type BillView = { id: string; bill: HouseBill; due: string; /** Âm là trễ. */ daysLeft: number; /** Chia đều cho người đang ở. */ each: number };

@@ -1,12 +1,13 @@
 'use client';
 // Trang Ở ghép theo kiểu trang Học tập, Thói quen, Tiến độ, Ký ức và Liên lạc (ScreenBench · Color Bento, MIT © 2026 ScreenBench).
 // Năm phần ở thanh đáy: Nhà mình, Quy ước, Việc nhà, Tiền chung, Mở lời. Tệp này giữ hai sổ, phần đang mở và chồng bảng; mỗi phần cùng các
-// bảng của nó nằm ở tệp riêng (roommate-home, -rules, -chores, -money, -talk). Người ở cùng và khoản chung là nhóm chia tiền loại “Ở ghép” trong Ví.
+// bảng của nó nằm ở tệp riêng (roommate-home, -rules, -chores, -board, -money, -talk). Người ở cùng và khoản chung là nhóm chia tiền loại “Ở ghép” trong Ví.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BrushCleaning, ClipboardCheck, HandCoins, House, MessageCircle, type LucideIcon } from 'lucide-react';
 import { BentoDock } from './bento-dock';
 import { HabitSyncPanel } from './habit-parts';
 import { LifeSyncCard } from './life-sync-card';
+import { MonthPanel } from './roommate-board';
 import { ChoresPart, TurnFormPanel, TurnPanel } from './roommate-chores';
 import { AddPanel, GuestFormPanel, GuestPanel, HomePart, HousesPanel, PersonFormPanel, PersonPanel } from './roommate-home';
 import { BillFormPanel, BillPanel, MoneyPart, OwedPanel, SpendFormPanel, SpendPanel } from './roommate-money';
@@ -105,6 +106,7 @@ function SheetPanel({ sheet, desk }: { sheet: Sheet; desk: Desk }) {
     case 'card': return <CardPanel desk={desk} />;
     case 'turn': return <TurnPanel id={sheet.id} desk={desk} />;
     case 'turn-form': return <TurnFormPanel id={sheet.id} start={sheet.start} desk={desk} />;
+    case 'month': return <MonthPanel name={sheet.name} desk={desk} />;
     case 'bill': return <BillPanel id={sheet.id} desk={desk} />;
     case 'bill-form': return <BillFormPanel id={sheet.id} start={sheet.start} desk={desk} />;
     case 'spend': return <SpendPanel id={sheet.id} desk={desk} />;

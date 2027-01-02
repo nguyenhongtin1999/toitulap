@@ -15,7 +15,7 @@ export type Tab = 'home' | 'rules' | 'chores' | 'money' | 'talk';
 /** Mọi bảng mở được trên trang; mở chồng thì bảng sau đứng trên, đóng lại là về bảng trước. */
 export type Sheet =
   | { kind: 'rule'; id: string } | { kind: 'rule-form'; id: string | null }
-  | { kind: 'turn'; id: string } | { kind: 'turn-form'; id: string | null; start?: Partial<TurnForm> }
+  | { kind: 'turn'; id: string } | { kind: 'turn-form'; id: string | null; start?: Partial<TurnForm> } | { kind: 'month'; name: string }
   | { kind: 'bill'; id: string } | { kind: 'bill-form'; id: string | null; start?: Partial<BillForm> }
   | { kind: 'spend'; id: string } | { kind: 'spend-form'; id: string | null; start?: Partial<SpendForm> }
   | { kind: 'owed'; from: string; to: string }

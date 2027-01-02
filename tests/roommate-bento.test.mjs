@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const url = path => new URL('../' + path, import.meta.url), src = path => readFileSync(url(path), 'utf8');
-const PARTS = ['workspace', 'parts', 'home', 'rules', 'chores', 'money', 'talk'].map(name => `components/roommate-${name}.tsx`);
+const PARTS = ['workspace', 'parts', 'home', 'rules', 'chores', 'board', 'money', 'talk'].map(name => `components/roommate-${name}.tsx`);
 
 test('Trang Ở ghép: năm phần ở thanh đáy, mỗi phần có nút thêm riêng, bảng chồng lên nhau', () => {
   const page = src('components/roommate-workspace.tsx');
   for (const part of ['<HomePart', '<RulesPart', '<ChoresPart', '<MoneyPart', '<TalkPart', '<BentoDock label="Phần" accent="sky"', 'Panel={HabitSyncPanel}', "useLifeSpace('home')", "useLifeSpace('money')"]) assert.ok(page.includes(part), part);
   for (const label of ['Thêm vào nhà mình', 'Thêm một điều', 'Thêm việc nhà', 'Ghi khoản chung', 'Soạn lời khác']) assert.ok(page.includes(`['${label}', { kind: '`), label);
-  const kinds = [...src('components/roommate-parts.tsx').match(/export type Sheet =[\s\S]*?;\n\/\*\*/)[0].matchAll(/kind: '([a-z-]+)'/g)].map(m => m[1]); assert.equal(new Set(kinds).size, 17); for (const kind of new Set(kinds)) assert.match(page, new RegExp(`case '${kind}': return <`), `bảng ${kind}`);
+  const kinds = [...src('components/roommate-parts.tsx').match(/export type Sheet =[\s\S]*?;\n\/\*\*/)[0].matchAll(/kind: '([a-z-]+)'/g)].map(m => m[1]); assert.equal(new Set(kinds).size, 18); for (const kind of new Set(kinds)) assert.match(page, new RegExp(`case '${kind}': return <`), `bảng ${kind}`);
   assert.match(page, /const open = sheets\.filter\(alive\)/, 'bảng của thứ không còn nữa tự đóng'); assert.match(page, /if \(opened && open\.length < sheets\.length\) setSheets\(open\)/, 'và bỏ hẳn, để hoàn tác không làm nó bật lên lại');
   assert.match(page, /house\.people\.length < 2 && \['turn-form', 'bill-form', 'spend-form', 'guest-form'\]/, 'chưa có người ở cùng thì thêm người trước');
 });
@@ -20,6 +20,13 @@ test('Gắn vào app: mở từ lối tắt đúng phần, sang Ví và Nhà ở
   for (const gone of ['roommateTopics', 'toggleRoommateAgreement', 'draftRoommateMessage', '4 quy ước']) assert.ok(!app.includes(gone), gone);
   const { APP_QUICK_ACTIONS } = await import('../lib/app-quick-actions.ts'), page = src('components/roommate-workspace.tsx'); for (const { target } of APP_QUICK_ACTIONS.roommate) { assert.equal(target.app, 'roommate'); assert.ok(page.includes(`['${target.view}', '`), target.view); }
   assert.match(page, /if \(!legacy && ready && book\.ready\) setLegacy\(/, 'chụp danh sách cũ một lần, sau khi đã đọc xong từ máy'); assert.match(page, /if \(ids\.join\(\) !== agreements\.join\(\)\) onAgreements\(ids\)/);
+});
+
+test('Bảng phân công: nằm cuối phần Việc nhà, kẻ dọc và kẻ ngang cùng một nét, lùi tuần và xem riêng từng người', () => {
+  const chores = src('components/roommate-chores.tsx'), board = src('components/roommate-board.tsx'), css = src('app/roommate-bento.css');
+  assert.match(chores, /<\/ul><TurnBoard desk=\{desk\} \/>\{more\}\{own\}/, 'đứng ngay dưới các thẻ việc'); assert.match(board, /\{now >= 0 && <i className="og-today"/, 'chỉ tuần có hôm nay mới có cột xanh');
+  const line = '1px solid var\\(--tq-line\\)'; assert.match(css, new RegExp(`\\.og-chore \\{ min-height: \\d+px; border-top: ${line}; \\}`)); assert.match(css, new RegExp(`:is\\(\\.og-days, \\.og-chore\\) > :not\\(:first-child\\) \\{ border-left: ${line}; \\}`), 'kẻ dọc chạy từ hàng ngày xuống hết bảng, cùng nét với kẻ ngang');
+  for (const role of ['table', 'row', 'columnheader', 'rowheader', 'cell']) assert.ok(board.includes(`role="${role}"`), role); assert.match(board, /aria-pressed=\{only === name\}/); assert.match(board, /kind: 'month', name: only/, 'mở được lịch cả tháng của người đang xem');
 });
 
 test('Trang không tự gửi gì đi; lưu hai sổ cùng lúc, việc nào cũng hoàn tác được, xoá thì hỏi lại', () => {

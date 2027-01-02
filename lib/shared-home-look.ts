@@ -1,10 +1,10 @@
 // Hình 3D, màu và câu chữ của trang Ở ghép: tám điều nên chốt kèm vài cách chọn sẵn, mười hai loại việc nhà, khoản hằng tháng, năm chuyện khó nói.
 // Chỉ viết từ những gì người dùng đã ghi; câu nhắn là gợi ý để sửa, app không tự gửi gì cho ai. Cách tính ở lib/shared-home.ts.
 // Hình riêng của trang nằm ở public/shared-home-art, mỗi hình hai cỡ: <tên>-v1.webp (560px) và <tên>-s-v1.webp (192px, viền trắng, cho ô nhỏ).
-import { callName, dayMonth, letterOf, lower, units, upper, weekdayOf, type BentoTone } from './bento-look.ts';
-import { shiftDay } from './habits.ts';
+import { callName, dayMonth, dayWords, letterOf, lower, units, upper, weekdayOf, type BentoTone } from './bento-look.ts';
+import { dayDiff, shiftDay } from './habits.ts';
 import type { HouseTopic, HouseTurn } from './life-spaces.ts';
-import { isMe, seatOf, turnAhead, type BillView, type GuestView, type House, type RuleView, type TurnView } from './shared-home.ts';
+import { isMe, seatOf, turnAhead, type BillView, type GuestView, type House, type RuleView, type TurnSlot, type TurnView } from './shared-home.ts';
 
 export { callName, dayMonth, letterOf, lower, units, upper };
 export const HOME_ART = ['basket', 'bin', 'broom', 'bucket', 'chat', 'dishes', 'door', 'guest', 'jug', 'lock', 'router', 'shower', 'slippers-1', 'slippers-2', 'slippers-3', 'slippers-4', 'slippers-5', 'slippers-6', 'speaker', 'suitcase'] as const;
@@ -99,6 +99,26 @@ export const turnWhen = (view: TurnView, hour: number) => whenWords(view.daysLef
 /** “Tối nay bạn đổ rác”, “Trễ 2 ngày, Khoa cọ nhà tắm”. */
 export const turnSay = (view: TurnView, house: House, hour: number) => `${turnWhen(view, hour)}${view.daysLeft < 0 ? ',' : ''} ${calledLow(house, view.who)} ${lower(view.turn.title)}`;
 export const nextSay = (view: TurnView, house: House, today: string) => `${view.turn.repeat === 'daily' ? 'Mai' : 'Lượt sau'} ${view.people.length > 1 ? '' : 'lại '}tới ${calledLow(house, turnAhead(view, 1, today).who)}`;
+// Bảng phân công: chữ cho chỗ hẹp và câu cho từng ngày.
+const SHORT_CHORES: Record<string, string> = { 'cọ nhà tắm': 'Nhà tắm', 'quét và lau nhà': 'Quét nhà', 'mua đồ dùng chung': 'Mua đồ' };
+/** Tên đặt dưới hình: việc có sẵn thì gọi ngắn, việc tự đặt tên thì giữ nguyên. */
+export const shortChore = (title: string) => SHORT_CHORES[title.trim().toLocaleLowerCase('vi')] ?? title;
+/** Tên dài thì gọi bằng chữ cuối, cũng là chữ cho ra chữ cái đại diện. */
+export const shortName = (name: string) => name.length > 10 ? upper(name.trim().split(/\s+/).at(-1)!) : name;
+/** Việc ngắn như “đổ rác” thì không để rớt dòng giữa chừng. */
+const whole = (text: string) => text.length < 15 ? text.replace(/ /g, '\u00a0') : text;
+const joined = (slots: readonly TurnSlot[]) => { const words = slots.map(slot => whole(lower(slot.title))); return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} và ${words.at(-1)}`; };
+export const weekWords = (shift: number) => shift === 0 ? 'Tuần này' : shift === -1 ? 'Tuần trước' : shift === 1 ? 'Tuần sau' : shift < 0 ? units(`${-shift} tuần trước`) : units(`${shift} tuần nữa`);
+/** Một chấm trong bảng, đọc thành câu: “Thứ Tư 30/12, Khoa quét và lau nhà, đã làm”. */
+export const slotSay = (house: House, { day, who, title, done, late }: TurnSlot, today: string) => `${dayWords(day, today)}, ${calledLow(house, who)} ${lower(title)}${done ? ', đã làm' : late ? ', đang trễ' : ''}`;
+/** Một ngày của một người: “Hân đã đổ rác và cọ nhà tắm”, “Tới lượt Hân lau bếp”. */
+export function daySay(house: House, name: string, slots: readonly TurnSlot[]) {
+  const did = slots.filter(slot => slot.done), ahead = slots.filter(slot => !slot.done);
+  if (!slots.length) return `${called(house, name)} không có việc`;
+  return did.length ? `${called(house, name)} đã ${joined(did)}${ahead.length ? `, còn ${joined(ahead)}` : ''}` : `Tới lượt ${calledLow(house, name)} ${joined(ahead)}`;
+}
+/** “Thứ Ba đổ rác”, “Tối nay đổ rác và lau bếp”. */
+export const aheadSay = (slots: readonly TurnSlot[], today: string, hour: number) => `${whenWords(dayDiff(today, slots[0]!.day), slots[0]!.day, hour)} ${joined(slots)}`;
 /** Việc nhà nào cũng có, chạm là điền sẵn. */
 export const CHORE_STARTS = [['Đổ rác', 'bin', 'daily'], ['Rửa chén', 'dishes', 'daily'], ['Lau bếp', 'spray', 'weekly'], ['Cọ nhà tắm', 'bucket', 'weekly'], ['Quét và lau nhà', 'broom', 'weekly']] as const satisfies readonly (readonly [string, HouseTurn['art'], HouseTurn['repeat']])[];
 
@@ -123,6 +143,8 @@ const tail = (text: string) => units(text).replace(/ (nha|nhé|giúp với|ạ)(
 const mine = (house: House, name: string) => isMe(house, name) ? 'mình' : callName(name);
 export const turnNote = (view: TurnView, hour: number) => tail(`${view.who} ơi, ${view.daysLeft < -1 ? 'mấy bữa nay' : view.daysLeft < 0 ? 'từ hôm qua' : lower(turnWhen(view, hour))} tới lượt ${callName(view.who)} ${lower(view.turn.title)} nha. Bận thì nhắn mình đổi lượt.`);
 export const owedNote = (house: House, { from, to, amount }: Owed) => tail(isMe(house, from) ? `${to} ơi, cộng mấy khoản chung thì mình còn gửi ${callName(to)} ${short(amount)}, tối nay mình chuyển nha.` : `${from} ơi, cộng mấy khoản chung thì ${callName(from)} chuyển ${mine(house, to)} ${short(amount)} là đủ nha. Khoản nào chưa rõ thì mình gửi lại danh sách.`);
+/** Nhắn trước lượt kế của một người; cùng ngày có mấy việc thì nói hết trong một câu. */
+export const aheadNote = (slots: readonly TurnSlot[], today: string, hour: number) => { const { who, day, late } = slots[0]!; return tail(`${who} ơi, ${late ? 'mấy bữa nay' : lower(whenWords(dayDiff(today, day), day, hour))} tới lượt ${callName(who)} ${joined(slots)} nha. Bận thì nhắn mình đổi lượt.`); };
 /** Hạn của một khoản, nói cho đúng ngày; sát hạn hay trễ thì nhờ chuyển ngay trong hôm nay. */
 const dueSay = ({ due, daysLeft }: Pick<BillView, 'due' | 'daysLeft'>) => daysLeft < 0 ? `trễ hạn ${-daysLeft} ngày rồi` : daysLeft === 0 ? 'hôm nay tới hạn' : daysLeft === 1 ? 'mai tới hạn' : `hạn ngày ${dayMonth(due)}`;
 export const billNote = (view: BillView, house: House) => tail(`Nhắc nhẹ nè, ${lower(view.bill.title)} ${dueSay(view)}, mỗi người ${short(view.each)}. Cả nhà chuyển cho ${mine(house, view.bill.payer)} ${view.daysLeft > 1 ? 'trước hạn một ngày' : 'trong hôm nay'} nha.`);

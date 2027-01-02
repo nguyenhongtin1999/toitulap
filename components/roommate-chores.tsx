@@ -1,9 +1,10 @@
 'use client';
-// Phần Việc nhà của trang Ở ghép: mỗi góc nhà một thẻ màu, ghi rõ tới lượt ai, hôm nào; xong là tự chuyển sang người kế. Cùng bảng của một
-// việc và bảng thêm, sửa việc. Kiểu dáng ở app/roommate-bento.css (ScreenBench · Color Bento, MIT © 2026 ScreenBench).
+// Phần Việc nhà của trang Ở ghép: mỗi góc nhà một thẻ màu, ghi rõ tới lượt ai, hôm nào; xong là tự chuyển sang người kế; phía dưới là
+// Bảng phân công (roommate-board.tsx). Cùng bảng của một việc và bảng thêm, sửa việc. Kiểu dáng ở app/roommate-bento.css (ScreenBench · Color Bento, MIT © 2026 ScreenBench).
 import { useState } from 'react';
 import { Check, MessageCircle, Pencil, Plus, Repeat2 } from 'lucide-react';
 import { Close, Feet, Field, Head, Hero, Options, order } from './bento-parts';
+import { TurnBoard } from './roommate-board';
 import { Ahead, Art, ArtTile, DoneButton, Go, Out, Panel, People, Starts, Who, finish, swapWithNext, type Desk } from './roommate-parts';
 import { myTurns, saveTurn, turnAhead, waitsForMe, type TurnView } from '../lib/shared-home';
 import { artOf, readTurnForm, turnForm, turnFormOf, type TurnForm } from '../lib/shared-home-forms';
@@ -25,7 +26,7 @@ export function ChoresPart({ desk }: { desk: Desk }) {
     {more}
     {own}
   </>;
-  return <><Head note={mine ? units(`Hôm nay tới lượt bạn, ${mine} việc`) : 'Hôm nay không tới lượt bạn'} title="Việc nhà" /><ul className="og-rooms">{turns.map((view, i) => <Room key={view.id} view={view} desk={desk} i={i} />)}</ul>{more}{own}</>;
+  return <><Head note={mine ? units(`Hôm nay tới lượt bạn, ${mine} việc`) : 'Hôm nay không tới lượt bạn'} title="Việc nhà" /><ul className="og-rooms">{turns.map((view, i) => <Room key={view.id} view={view} desk={desk} i={i} />)}</ul><TurnBoard desk={desk} />{more}{own}</>;
 }
 
 // ---------------------------------------------------------------- Một việc
