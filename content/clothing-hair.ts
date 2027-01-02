@@ -1,7 +1,7 @@
 import type {ClothingWearer} from './clothing-catalog';
 import type {WornFigure} from './clothing-worn.ts';
 // Kiểu tóc hợp gu: mỗi kiểu ba mặt và ba dòng ngắn. Kiểu cần thợ thì có câu đọc cho thợ và thẻ đưa thợ xem; kiểu tự làm thì nói cách làm.
-// Chọn theo những kiểu được cắt nhiều ở Hàn Quốc và trên Douyin năm 2026. Tệp hình nằm ở public/clothing-assets/toc/<mã kiểu>-<mặt>.webp: tóc dựng trên máy, gương mặt để trống, không chụp hay chép ai.
+// Chọn theo những kiểu được cắt nhiều ở Hàn Quốc và trên Douyin năm 2026. Tệp hình nằm ở public/clothing-assets/toc/<mã kiểu>-<mặt>.webp: tóc dựng trên máy, gương mặt mờ như ma-nơ-canh, không có mắt, không chụp hay chép ai.
 // Quãng cắt lại lấy theo lời khuyên chung của các salon (nguồn ghi ở docs/mac-gi-kieu-toc-20270101.md); tóc mỗi người mỗi khác nên chỉ nói chừng.
 
 export type HairLength='dai'|'vai'|'ngan';
