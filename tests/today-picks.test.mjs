@@ -211,7 +211,11 @@ test('Sổ ghi: chọn phần nào hiện đúng phần đó, nút trở về n�
   assert.match(day, /const inside=\['daily','goal','review'\]\.includes\(tab\);/); assert.match(day, /onBackChange\?\.\(\(\)=>setTab\(initial\)\)/);
   assert.match(page, /onBackChange=\{registerDayBack\}/); assert.match(page, /: dayPageOpen \? \(\) => dayBack\.current\?\.\(\)/); assert.match(page, /\|\| dayPageOpen \|\|/);
   // Nút cuối hàng thẻ là hình quyển sổ, không trùng nút “…” của thanh tiêu đề; ở trang nào bấm vào cũng có Sổ ghi.
-  assert.match(day, /onClick=\{\(\)=>setMore\(true\)\}><NotebookPen size=\{22\}\/><\/button><\/nav>/); assert.doesNotMatch(day, /MoreHorizontal/);
+  assert.match(day, /onClick=\{\(\)=>setMore\(true\)\}><NotebookPen size=\{17\}\/><\/button><\/nav>/); assert.match(day, /<Glyph size=\{17\}\/>/); assert.doesNotMatch(day, /MoreHorizontal/);
+  // Biểu tượng Sổ ghi cùng cỡ và cùng màu với ba biểu tượng bên cạnh, ở cả trang Hôm nay lẫn Nhật ký, Lịch.
+  const top = read('app/today-picks-top.css'), genz = read('app/records-genz.css');
+  assert.match(top, /\.day-navigation button svg \{ flex: none; width: 19px; height: 19px; \}/); assert.match(top, /\.workspace-segment button \{[^}]*color: var\(--tp-text\)/); assert.match(top, /> \.life-icon \{[^}]*color: var\(--tp-text\)/);
+  assert.match(genz, /\.workspace-segment button \{[^}]*color:var\(--rg-muted\)/); assert.match(genz, /\.day-navigation>\.life-icon \{[^}]*color:var\(--rg-muted\)/);
   assert.match(day, /<div className="workspace-menu"><button onClick=\{\(\)=>\{if\(initial==='light'\|\|!onOpenBook\)openBook\(null\);else\{setMore\(false\);onOpenBook\(\);\}\}\}>/);
   assert.match(page, /onOpenBook=\{\(\)=>openMiniApp\('today',undefined,undefined,undefined,\{quickView:'daily'\}\)\}/);
   const evening = Object.values(P30_TASKS).flat().filter(task => task.target.app === 'today');

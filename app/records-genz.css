@@ -18,8 +18,9 @@
 :root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation {gap:9px;margin-bottom:21px}
 :root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation .workspace-segment {gap:4px;padding:4px;border:1px solid var(--rg-line);border-radius:16px;background:var(--rg-paper)}
 :root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation .workspace-segment button {min-height:44px;border-radius:12px;color:var(--rg-muted);font-size:.8125rem}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation button svg {flex:none}
 :root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation .workspace-segment button[aria-pressed=true] {background:var(--rg-yellow);color:var(--rg-pop-ink);box-shadow:0 2px 0 #2022271c}
-:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation>.life-icon {width:44px;min-height:44px;border:1px solid var(--rg-line);border-radius:14px;background:var(--rg-paper);color:var(--rg-label)}
+:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation>.life-icon {width:44px;min-height:44px;border:1px solid var(--rg-line);border-radius:14px;background:var(--rg-paper);color:var(--rg-muted)}
 :root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .workspace-footer {margin-top:27px;border-top:1px dashed var(--rg-line)}
 :root .iphone-shell .records-genz {min-width:0;container-type:inline-size;container-name:records;line-height:1.6;color:var(--rg-ink)}
 :root .iphone-shell .records-genz :is(button,input,textarea,select,a,summary):focus-visible,:root .iphone-shell .records-genz-sheet :is(button,input,textarea,select,a,summary):focus-visible,:root .iphone-shell :is(.life-day-page,.life-calendar-page):has(.records-genz) .day-navigation button:focus-visible {outline:2px solid var(--rg-label);outline-offset:4px}
